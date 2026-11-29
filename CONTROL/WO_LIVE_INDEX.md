@@ -19,18 +19,11 @@
 
 ## Active Claims & Lease Health
 
-| WO | Lane | Priority | Owner | Claimed At | Lease Health | Target Scope |
-|---|---|---|---|---|---|---|
-| [WO70074](WO70074.md) | `aistudio` | P2 | `aistudio-sh705x-worker1` | `2026-11-29T22:50:46Z` | OK (0.1h / 24h) | `repo:control/sh705x_investigation_generator_spec.md`, `repo:evidence/wo70074_investigation_gap_model.tsv`, `tool:investigation-generator-spec`, `control:wo70074` |
+_No active CLAIMED work orders._
 
 ## Target Scope Lock Table
 
-| Canonical Scope Lock | Held By | Owner | Lane |
-|---|---|---|---|
-| `control:wo70074` | [WO70074](WO70074.md) | `aistudio-sh705x-worker1` | `aistudio` |
-| `repo:control/sh705x_investigation_generator_spec.md` | [WO70074](WO70074.md) | `aistudio-sh705x-worker1` | `aistudio` |
-| `repo:evidence/wo70074_investigation_gap_model.tsv` | [WO70074](WO70074.md) | `aistudio-sh705x-worker1` | `aistudio` |
-| `tool:investigation-generator-spec` | [WO70074](WO70074.md) | `aistudio-sh705x-worker1` | `aistudio` |
+_No active hex/key scope locks held._
 
 ## Structured Queue & Dependency Unblocking
 
@@ -40,7 +33,7 @@
 | [WO70068](WO70068.md) | `RESERVED` | READY | P2 | `WO70055`, `WO70067` | Retire duplicate A2L parsers and the matcher fixed-buffer ROM loader |
 | [WO70071](WO70071.md) | `RESERVED` | READY | P1 | `WO70067`, `WO70069`, `WO70070` | Implement Reader Trace v0.2 bounded CFG and per-call state propagation |
 | [WO70073](WO70073.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70006`, `WO70058`, `WO70059`, `WO70065`, `WO70067`, `WO70072` | Implement deterministic EL19A 1.0 build and provenance manifest |
-| [WO70075](WO70075.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70059`, `WO70067`, `WO70074` | Implement the deterministic evidence-gap analyzer and draft-WO generator |
+| [WO70075](WO70075.md) | `RESERVED` | READY | P2 | `WO70059`, `WO70067`, `WO70074` | Implement the deterministic evidence-gap analyzer and draft-WO generator |
 | [WO70076](WO70076.md) | `RESERVED` | READY | P3 | `WO70055`, `WO70058`, `WO70059`, `WO70067`, `WO70069` | Implement hash-validated optional evidence providers for the SH705x workbench |
 | [WO70077](WO70077.md) | `RESERVED` | WAITING_DEPS | P3 | `WO70074`, `WO70075`, `WO70076` | Design the optional AI advisory and local-model integration boundary |
 | [WO70079](WO70079.md) | `RESERVED` | READY | P1 | `WO70078` | Complete unresolved EL19A map reader, query-domain and physical-axis classification |
@@ -59,6 +52,7 @@
 | [WO70083](WO70083.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-29T21:19:28Z` | Build an axis-reconciled EL19A 1.1 RomRaider definition candidate |
 | [WO70082](WO70082.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T17:24:59Z` | Complete Stage 3's 541-image XML payload bridge and unified EL19A lead batch |
 | [WO70078](WO70078.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T18:29:55Z` | Reconcile every target EL19A map against the ROM and X/Y axis-link inventory |
+| [WO70074](WO70074.md) | `aistudio` | P2 | `aistudio-sh705x-worker1` | `2026-11-29T22:50:46Z` | Specify a deterministic evidence-gap and investigation work-order generator |
 | [WO70072](WO70072.md) | `aistudio` | P2 | `aistudio-sh705x-worker1` | `2026-11-29T22:19:25Z` | Specify deterministic EL19A 1.0 definition provenance and build manifest |
 | [WO70070](WO70070.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-29T22:08:15Z` | Specify Reader Trace v0.2 control-flow and per-call provenance |
 | [WO70069](WO70069.md) | `aistudio` | P2 | `aistudio-sh705x-worker1` | `2026-11-29T21:53:19Z` | Extract the SH705x processor backend and Nissan ECU profiles |
@@ -80,4 +74,3 @@
 | [WO70052](WO70052.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T03:52:08Z` | Build the reusable ROM address-registry reader and EL19A profile validator |
 | [WO70051](WO70051.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T03:44:30Z` | Freeze EL19A calibration addresses and publish the canonical target register |
 | [WO70050](WO70050.md) | `aistudio` | P1 | `aistudio-findings-reconcile-worker1` | `2026-11-29T06:11:50Z` | Reconcile 0x848A/0x848B object identity and the 0x8550 mDSHCUT contradiction |
-| [WO70049](WO70049.md) | `aistudio` | P1 | `aistudio-romindex-worker2` | `2026-11-29T04:54:02Z` | Implement exact XML-table payload crosswalk across the Nissan ROM corpus |
