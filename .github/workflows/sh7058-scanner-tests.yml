@@ -81,6 +81,10 @@ on:
       - "tools/test_reader_trace_static_flow_adapter.py"
       - "tools/reader_trace_listing_source.py"
       - "tools/test_reader_trace_listing_source.py"
+      - "lib/**"
+      - "tools/validate_address_registry.py"
+      - "tools/test_address_registry.py"
+      - "EVIDENCE/EL19A_CALIBRATION_ADDRESS_REGISTER/**"
       - "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip"
       - "EVIDENCE/READER_TRACE_V0_1/**"
       - "CONTROL/SH705X_READER_TRACE_GRAPH_SCHEMA.md"
@@ -167,4 +171,5 @@ jobs:
           tools/test_reader_trace_pipeline.py
           tools/test_reader_trace_static_flow_adapter.py
           tools/test_reader_trace_listing_source.py
+          tools/test_address_registry.py
           tools/test_rom_access_indexer.py
