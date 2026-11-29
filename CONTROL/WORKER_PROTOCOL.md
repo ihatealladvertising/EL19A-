@@ -4,6 +4,14 @@
 
 **Authority:** CONTROL/active_work_orders.md is the sole live queue and lifecycle authority. This file defines execution rules. These rules supersede older coordinator-only, parity-pick, self-selection prohibition, separate-branch and PR instructions retained in historical notes. Ordinary technical work remains independent across lanes; the temporary integration lock below is the only cross-lane publication pause.
 
+## Permanent EL19A definition-progress override — user-directed
+
+For all definition decisions, apply [`CONTROL/DEFINITION_PROGRESS_POLICY.md`](DEFINITION_PROGRESS_POLICY.md). This is a standing project rule, not an optional suggestion. It overrides any stricter interpretation that treats incomplete physical semantics as a reason to withhold an otherwise structurally established object or delay an incremental EL19A definition release.
+
+Keep structural status, semantic confidence and practical tuneability separate. When structure is established, include the target object as raw or provisional if necessary; state the uncertainty in its name/annotation and manifest. Donor correspondence and matching reader/helper/axis evidence may support a provisional family/category and priority, but must not be presented as confirmed target units or subtype semantics. Missing physical units, MBT reconstruction, a complete downstream actuator path or global axis closure are not HOLD conditions by themselves.
+
+A work order can stop at its own unresolved evidence boundary; **that does not mean definition production stops there**. Record the unresolved boundary, then continue with the highest-confidence raw/provisional representation already justified. Do not guess, but do not turn the absence of a guess into inaction. A definition-building task should produce an actual XML/manifest improvement whenever the existing target evidence permits one; planning and further tracing are not substitutes for that change.
+
 ## Start prompts
 
 Run exactly one session per slot:
