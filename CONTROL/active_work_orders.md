@@ -39,7 +39,7 @@ _No active hex/key scope locks held._
 |---|---|---|---|---|---|
 | [WO70048](WO70048.md) | `RESERVED` | READY | P1 | `WO70017`, `WO70026`, `WO70039` | Recursive EVIDENCE XML inventory and cross-ROM calibration-source reconciliation |
 | [WO70049](WO70049.md) | `RESERVED` | READY | P1 | `WO70017`, `WO70026`, `WO70039` | Implement exact XML-table payload crosswalk across the Nissan ROM corpus |
-| [WO70050](WO70050.md) | `RESERVED` | WAITING_DEPS | P1 | `WO65817`, `WO65847`, `WO65865`, `WO65886`, `WO65045`, `WO65054`, `WO65056`, `WO70026` | Reconcile 0x848A/0x848B object identity and the 0x8550 mDSHCUT contradiction |
+| [WO70050](WO70050.md) | `RESERVED` | READY | P1 | `WO70017`, `WO70026`, `WO70039` | Reconcile 0x848A/0x848B object identity and the 0x8550 mDSHCUT contradiction |
 
 ## Recent Closed Structured Work Orders
 
