@@ -6,24 +6,33 @@
 - **Current Workbook:** `WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V58_WO65114_ThinReferenceCloseout_2026-11-21.xlsx` (149 sheets)
 - **XML Baseline:** `public/assets/aistudio/EL19A_merged_definition_v3_08a300db.xml` + `EL19A_ignition_decoded_fragment_33ea8e67.xml`
 - **Catalog Staging:** `CALIBRATIONS/discovered_tables_catalog.csv`
-- **Parsed Records:** `810` total (`15` structured v4, `795` legacy)
+- **Parsed Records:** `811` total (`16` structured v4, `795` legacy)
 
 ## Lane Allocation (Zero-Collision Prefixes)
 
 | Lane | ID Range | Highest Used | Next Free | Session Assignment |
 |---|---|---|---|---|
 | `git-1` | `WO65200`–`WO69999` | `WO66051` | `WO66052` | Primary Git IDE / coordinator worker lane |
-| `aistudio` | `WO70000`–`WO79999` | `WO70051` | `WO70052` | Stateless AI Studio container lane (no local .git; disjoint files only) |
+| `aistudio` | `WO70000`–`WO79999` | `WO70052` | `WO70053` | Stateless AI Studio container lane (no local .git; disjoint files only) |
 | `git-2` | `WO80000`–`WO89999` | — | `WO80000` | Secondary Git IDE / parallel external worker lane |
 | `reserve` | `WO90000`–`WO99999` | — | `WO90000` | Reserved synthesis / coordinator batch lane |
 
 ## Active Claims & Lease Health
 
-_No active CLAIMED work orders._
+| WO | Lane | Priority | Owner | Claimed At | Lease Health | Target Scope |
+|---|---|---|---|---|---|---|
+| [WO70052](WO70052.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T03:52:08Z` | OK (0.0h / 24h) | `repo:lib/romtool`, `repo:lib/__init__.py`, `repo:tools/validate_address_registry.py`, `repo:tools/test_address_registry.py`, `repo:.github/workflows/sh7058-scanner-tests.yml`, `control:wo70052` |
 
 ## Target Scope Lock Table
 
-_No active hex/key scope locks held._
+| Canonical Scope Lock | Held By | Owner | Lane |
+|---|---|---|---|
+| `control:wo70052` | [WO70052](WO70052.md) | `aistudio-el19a-coordinator` | `aistudio` |
+| `repo:.github/workflows/sh7058-scanner-tests.yml` | [WO70052](WO70052.md) | `aistudio-el19a-coordinator` | `aistudio` |
+| `repo:lib/__init__.py` | [WO70052](WO70052.md) | `aistudio-el19a-coordinator` | `aistudio` |
+| `repo:lib/romtool` | [WO70052](WO70052.md) | `aistudio-el19a-coordinator` | `aistudio` |
+| `repo:tools/test_address_registry.py` | [WO70052](WO70052.md) | `aistudio-el19a-coordinator` | `aistudio` |
+| `repo:tools/validate_address_registry.py` | [WO70052](WO70052.md) | `aistudio-el19a-coordinator` | `aistudio` |
 
 ## Structured Queue & Dependency Unblocking
 
