@@ -379,6 +379,32 @@ class RunnerLooseM4rInputTests(unittest.TestCase):
         self.assertTrue(expected_pairs.issubset(set(runner.DEFAULT_EMS3110_PAIRS)))
         self.assertEqual(runner.M4R_PACKAGE_DIR.as_posix(), 'EVIDENCE/renault new/m4r')
 
+    def test_scan_directory_supports_winols_sh705x_ols(self):
+        import struct
+        import run_nissan_rom_family_index as runner
+
+        self.assertIn('.ols', runner.SUPPORTED)
+        img = bytearray([0xFF] * 0x80000)
+        struct.pack_into('>2I', img, 0, 0x00000400, 0xFFFFB000)
+        loader_tag = b'LOADER80\x00\x00DATABASE\x00SH7058'
+        img[0x00100:0x00100 + len(loader_tag)] = loader_tag
+        fid_hdr = b'1SYNTH00\x00\x00DATABASE\x00SH705822N'
+        img[0x08300:0x08300 + len(fid_hdr)] = fid_hdr
+        winols_hdr = b'\x0b\x00\x00\x00WinOLS File\x00\x2f\x01\x00\x00' + b'Nissan\x00SH705822N\x00' + (b'\x00' * 64)
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            scan_dir = root / 'roms'
+            out_dir = root / 'out'
+            scan_dir.mkdir()
+            (scan_dir / 'gtr_synth.ols').write_bytes(winols_hdr + bytes(img))
+            inv_path = runner.scan_directory(scan_dir, out_dir)
+            with inv_path.open('r', encoding='utf-8', newline='') as f:
+                rows = list(csv.DictReader(f, delimiter='\t'))
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]['status'], 'SCAN_OK')
+            self.assertEqual(rows[0]['fid'], '1SYNTH00')
+            self.assertEqual(rows[0]['loader'], 'LOADER80')
+
 
 class PublishableJsonProjectionTests(unittest.TestCase):
     def test_query_uses_query_level_relationships_and_tsv_pointer(self):

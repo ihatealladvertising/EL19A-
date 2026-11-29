@@ -757,6 +757,59 @@ class WinolsAndOsirisContainerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 wb.load_any_rom(bad_ols)
 
+            # Mixed archive where largest member is non-SH705x must reject bare zip,
+            # while explicit zip!member addressing loads the valid SH705x .ols
+            mixed_zip = root / "mixed.zip"
+            bigger_non_sh = non_sh + (b"\x00" * 4096)
+            with zipfile.ZipFile(mixed_zip, "w") as zf:
+                zf.writestr("larger_other.ols", bigger_non_sh)
+                zf.writestr("valid_sh705x.ols", ols_blob)
+            with self.assertRaises(ValueError):
+                wb.load_any_rom(mixed_zip)
+            from sh705x_rom_loader import container_spec_exists
+            self.assertEqual(wb.load_any_rom(f"{mixed_zip}!valid_sh705x.ols"), img)
+            self.assertTrue(container_spec_exists(f"{mixed_zip}!valid_sh705x.ols"))
+            self.assertFalse(container_spec_exists(f"{mixed_zip}!missing.ols"))
+
+    def test_ref_index_cli_accepts_ems3110_pair_and_isolates_cross_arch(self):
+        wb_path = Path(__file__).resolve().parent / "nissan_sh705x_workbench.py"
+        le_payload = struct.pack("<4H", 100, 200, 300, 400)
+        srec_line = _encode_s3_record(0xA0020100, le_payload)
+        a2l_txt = "\n".join([
+            '/begin MOD_COMMON "test" BYTE_ORDER MSB_LAST /end MOD_COMMON',
+            '/begin COMPU_METHOD CM_DEG "deg" RAT_FUNC "%6.2f" "deg" COEFFS 0 1 0 0 0 1 /end COMPU_METHOD',
+            '/begin RECORD_LAYOUT REC_U2 FNC_VALUES 1 UWORD COLUMN_DIR DIRECT /end RECORD_LAYOUT',
+            '/begin CHARACTERISTIC mEMS_CLI "Spark" CURVE 0xA0020100 REC_U2 0 CM_DEG 0 60',
+            '  /begin AXIS_DESCR COM_AXIS n CM_DEG 4 0 8000 /end AXIS_DESCR',
+            '/end CHARACTERISTIC',
+        ])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            a2l_p = root / "ems.a2l"
+            s19_p = root / "ems.s19"
+            out_p = root / "ref_idx.json"
+            a2l_p.write_text(a2l_txt, encoding="utf-8")
+            s19_p.write_text(srec_line + "\n", encoding="ascii")
+            proc = subprocess.run(
+                [
+                    sys.executable, str(wb_path), "ref-index", "build",
+                    "--out", str(out_p),
+                    "--ems3110-pair", f"{a2l_p}:{s19_p}",
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+            idx = json.loads(out_p.read_text(encoding="utf-8"))
+            self.assertEqual(idx["lookups"]["payload_index"], {})
+            self.assertEqual(idx["lookups"]["a2l_by_addr"], {})
+            cross = idx["cross_arch_references"]
+            self.assertFalse(cross["sh705x_compatible"])
+            self.assertFalse(cross["is_target_proof"])
+            self.assertEqual(len(cross["buckets"]), 1)
+            self.assertEqual(cross["buckets"][0]["entries"][0]["name"], "mEMS_CLI")
+            self.assertFalse(cross["buckets"][0]["entries"][0]["sh705x_compatible"])
+            self.assertFalse(cross["buckets"][0]["entries"][0]["is_target_proof"])
+
     def test_osiris_container_inspection_and_loader_rejection(self):
         # Build synthetic 1 MiB encrypted ROMData payload with deterministic k % 64 lattice in 0x0C0000..0x100000
         payload = bytearray([0x00] * 0x0C0000)

@@ -616,6 +616,32 @@ class XmlIdentityPayloadCrosswalkLayerTests(unittest.TestCase):
         self.assertTrue(compact["compact_projection"]["omitted_full_a2l_objects"])
         self.assertLess(len(json.dumps(compact, sort_keys=True)), len(json.dumps(full, sort_keys=True)))
 
+    def test_build_reference_index_supports_zip_member_rom_spec(self):
+        payload = struct.pack(">4H", 111, 222, 333, 444)
+        sh2_rom = _synth_sh2_rom(payload, table_addr=0x09000)
+        pad_img = bytearray([0xFF] * 0x80000)
+        hdr = b"1SYNTH00\x00\x00DATABASE\x00SH705822N"
+        pad_img[0x08300 : 0x08300 + len(hdr)] = hdr
+        pad_img[0x09000 : 0x0A000] = sh2_rom[0x09000 : 0x0A000]
+        # Build a valid WinOLS SH705x container (trailing 512 KiB image with IVT + FID)
+        struct.pack_into(">2I", pad_img, 0, 0x00000400, 0xFFFFB000)
+        winols_hdr = b"\x0b\x00\x00\x00WinOLS File\x00\x2f\x01\x00\x00" + b"Nissan\x00SH705822N\x00" + (b"\x00" * 64)
+        valid_ols = winols_hdr + bytes(pad_img)
+        bigger_non_sh = winols_hdr + (b"\xAA\x55\x00\xFF" * (0x80000 // 4)) + (b"\x00" * 4096)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            zpath = Path(tmp) / "mixed.zip"
+            with zipfile.ZipFile(zpath, "w") as zf:
+                zf.writestr("valeo_other.ols", bigger_non_sh)
+                zf.writestr("juke_sh705x.ols", valid_ols)
+
+            spec = f"{zpath}!juke_sh705x.ols"
+            ref = ridx.build_reference_index(rom_paths=[spec])
+            donor_roms = ref["sources"]["donor_roms"]
+            self.assertEqual(len(donor_roms), 1)
+            self.assertEqual(donor_roms[0]["path"], spec)
+            self.assertEqual(donor_roms[0]["fid"], "1SYNTH00")
+
 
 if __name__ == "__main__":
     unittest.main()
