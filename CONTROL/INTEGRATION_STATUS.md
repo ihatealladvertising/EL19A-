@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — publish 2026-11-29 programme-direction control updates
+**Purpose:** Align the active project direction, worker protocol, SH705x architecture charter, calibration guidance, repository overview and project-state checkpoint around the user's decision that a usable EL19A definition is a reachable deliverable alongside the reusable ROM toolkit. Preserve existing WOs/FIFOs and all protected calibration/evidence artifacts; no queue lifecycle or XML/workbook/ROM/A2L/tool-code changes are authorized by this control update.
+**Lock acquired:** 2026-11-29 — freshly read main gate UNLOCKED; current operational register read; no work-order lifecycle edits planned beyond a strategic guidance note outside the generated dashboard.
+**State:** LOCKED
+
 **Integrator:** ChatGPT — release after SH705x R1–R8 and automation work-order allocation
 **Purpose:** Published WOs 70065–70077 and the Worker 1/2 FIFO continuation note in allocation commit 13c49c19701e38ef9e819027f2ce276260474ba5. Work-order registry validation and deterministic dashboard/live-index rebuild completed successfully in run 46232847620; generated register commit 5dce441b0fd0d5742c9f6761a840e95dd4621cd1. All 13 new reports, metadata, queue rows, dependency states and live register readbacks verified. 836 records (41 structured v4, 795 legacy); no active CLAIMED WOs or scope locks. Worker 1 current WO70057, Worker 2 current WO70056; Worker 3 unchanged with WO70048 reservation preserved. WO70073 remains WAITING_DEPS on blocked WO70006.
 **Lock released:** 2026-11-29T06:18:54.983Z — post-rebuild main 5dce441b0fd0d5742c9f6761a840e95dd4621cd1; work-order validator and rebuild success.
