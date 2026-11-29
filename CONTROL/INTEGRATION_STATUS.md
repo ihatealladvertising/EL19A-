@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — WO70078 EL19A map-axis reconciliation publication
+**Purpose:** LOCKED — publishing the two verified Phase A axis evidence outputs, WO70078 report, and coordinator lifecycle/dependency updates. No worker FIFO, calibration definition, ROM/LST/A2L, workbook, frozen address register, catalogue or prior Findings record is being changed.
+**Lock acquired:** 2026-11-29T18:32:46.132Z — latest `main` and live gate read; WO70078 package locally validated and ready for publication.
+**State:** LOCKED
+<!-- Previous gate history retained below -->
 **Integrator:** ChatGPT — Stage 3 541-image XML and EL19A cross-match batch (WO70082)
 **Purpose:** CLOSED — BOUNDED COMPLETE. GitHub Actions run #68 successfully built, validated, uploaded and committed the 541-image full-geometry corpus, 431,940-row compressed XML payload crosswalk and Stage 3 ranked EL19A reports in commit ddacff26bb67d805d33ccd06e2f836743f8663a1. The WO register validator also passed after the execution claim timestamp was recorded; WO70082 is CLOSED in the live register. The gate is UNLOCKED. No Worker 1/2/3 FIFO, calibration XML, ROM/LST/A2L, workbook, address register or Findings item was modified.
 **Readback:** WO70082, the coordinator lifecycle row, auto-generated dashboard, family-index outputs and Stage 3 outputs verified from remote main; exact hashes and result metrics are recorded in CONTROL/WO70082.md.
