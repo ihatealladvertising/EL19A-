@@ -346,6 +346,7 @@ def build_xml_payload_crosswalk(
     full_geometry_rows: Sequence[Tuple[str, dict, dict]],
     component_by_image: Optional[Dict[str, str]] = None,
     target_sha256: str = '',
+    identity_binding_summary: Optional[dict] = None,
 ) -> Tuple[List[dict], dict]:
     """
     Join exact XML-derived raw payloads to every table observation in the
@@ -569,18 +570,25 @@ def build_xml_payload_crosswalk(
         str(r.get('identity_match_basis') or 'UNSPECIFIED')
         for r in payload_records
     )
+    binding = identity_binding_summary or {}
     summary = {
         'schema': XML_CROSSWALK_SCHEMA,
         'rows_total': len(rows_out),
         'rows_by_classification': dict(sorted(classification_counts.items())),
         'rows_by_extraction_disposition': dict(sorted(disposition_counts.items())),
         'xml_payload_records': len(payload_records),
-        'docs_total': len(document_ids),
-        'docs_linked_exact_fid': len(linked_document_ids),
-        'docs_unlinked_xml_identity': len(document_ids - linked_document_ids),
-        'linked_candidate_images': len(linked_image_shas),
-        'decoded_roms_with_fid': len(linked_image_shas),
-        'docs_by_match_basis': dict(sorted(identity_match_basis_counts.items())),
+        # Full document denominator comes from the reference-index binding pass;
+        # rows-only counts are retained separately because some XML docs contain
+        # no top-level table payloads and therefore do not appear in this TSV.
+        'docs_total': int(binding.get('docs_total', len(document_ids))),
+        'docs_linked_exact_fid': int(binding.get('docs_linked_exact_fid', len(linked_document_ids))),
+        'docs_unlinked_xml_identity': int(binding.get('docs_unlinked_xml_identity', len(document_ids - linked_document_ids))),
+        'linked_candidate_images': int(binding.get('linked_candidate_images', len(linked_image_shas))),
+        'decoded_roms_with_fid': int(binding.get('decoded_roms_with_fid', len(linked_image_shas))),
+        'docs_by_match_basis': binding.get('docs_by_match_basis') or dict(sorted(identity_match_basis_counts.items())),
+        'table_bearing_docs': len(document_ids),
+        'table_bearing_exact_fid_docs': len(linked_document_ids),
+        'table_bearing_decoded_images': len(linked_image_shas),
         'full_geometry_observation_rows_indexed': len(full_geometry_rows),
         'exact_payload_lookup_keys': len(exact_index),
         'exact_payload_placement_rows': sum(len(v) for v in exact_index.values()),
@@ -989,11 +997,13 @@ def build_index(args: argparse.Namespace) -> dict:
     # WO70049: typed XML-payload evidence crosswalk. It is emitted after the
     # structural components are known but never feeds the clustering algorithm.
     payload_records = list((ref_index_doc.get('xml_table_payload') or {}).get('records') or [])
+    xml_payload_index = ref_index_doc.get('xml_table_payload') or {}
     xml_crosswalk_rows, xml_crosswalk_summary = build_xml_payload_crosswalk(
         payload_records,
         full_geometry_observations,
         component_by_image=component_by_image,
         target_sha256=str(getattr(args, 'target_decoded_sha256', '') or ''),
+        identity_binding_summary=xml_payload_index.get('identity_binding') or {},
     )
 
     by_master_rom: Dict[str, List[str]] = collections.defaultdict(list)
