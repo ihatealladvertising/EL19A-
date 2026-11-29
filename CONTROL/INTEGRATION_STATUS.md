@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — publish WO70078 EL19A map-axis evidence package
+**Purpose:** LOCKED — publish the completed WO70078 report and the two verified plain-text evidence outputs to their authorized paths, then update the WO lifecycle only after remote readback. No calibration XML, ROM/LST/A2L, frozen address register, Findings record, workbook, catalogue or worker FIFO changes are included.
+**Lock acquired:** 2026-11-29T18:55:58.740Z — latest gate fetched from main; prior state UNLOCKED; local report/TSV/JSONL exist and their SHA-256 values have been checked.
+**State:** LOCKED
+<!-- Previous gate history retained below -->
 **Integrator:** ChatGPT — WO70078 EL19A map-axis reconciliation batch
 **Purpose:** UNLOCKED — bounded technical reconciliation is complete locally, but the evidence files could not be published through the available text-only GitHub write interface. No compressed substitute was committed under an uncompressed filename. WO70078 remains RESERVED / READY; do not mark CLOSED until both required evidence files and the final report are published and read back.
 **Publication lock acquired:** 2026-11-29T18:32:46.132Z
