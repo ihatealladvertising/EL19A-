@@ -164,6 +164,25 @@ class Stage3FullCorpusTests(unittest.TestCase):
             "is_target_proof", "table_name",
         ]
         write_tsv(xml_crosswalk, fields, [donor_xml, target_xml])
+        import hashlib
+        run_summary = root / "run_summary.json"
+        run_summary.write_text(json.dumps({
+            "output_hashes": {
+                "nissan_rom_full_geometry_table_objects.tsv.gz": export["sha256"],
+                "nissan_xml_table_payload_crosswalk.tsv": hashlib.sha256(xml_crosswalk.read_bytes()).hexdigest(),
+            },
+            "index_summary": {
+                "full_geometry_table_objects": export,
+                "xml_table_payload_crosswalk_summary": {
+                    "docs_total": 3,
+                    "docs_linked_exact_fid": 2,
+                    "docs_unlinked_xml_identity": 1,
+                    "linked_candidate_images": 4,
+                    "docs_by_match_basis": {"EXACT_XML_CASEID_EQUALS_DECODED_ROM_FID": 2},
+                    "xml_payload_records": 5,
+                },
+            },
+        }), encoding="utf-8")
         return {
             "target_sha": target_sha,
             "payload_sha": psha,
@@ -173,6 +192,7 @@ class Stage3FullCorpusTests(unittest.TestCase):
             "register": register,
             "source_crosswalk": source_crosswalk,
             "xml_crosswalk": xml_crosswalk,
+            "family_run_summary": run_summary,
             "export": export,
         }
 
@@ -193,6 +213,7 @@ class Stage3FullCorpusTests(unittest.TestCase):
             base_table_objects=inputs["objects"],
             family_profiles_tsv=inputs["profile_tsv"],
             family_components_tsv=inputs["components_tsv"],
+            family_run_summary=inputs["family_run_summary"],
             target_sha256=inputs["target_sha"],
         )
 
@@ -208,7 +229,13 @@ class Stage3FullCorpusTests(unittest.TestCase):
             self.assertEqual(base["unique_components"], 2)
             self.assertTrue(base["target_image_present"])
             self.assertEqual(base["target_image_rows"], 1)
-            self.assertEqual(report["provenance"]["xml_payload_crosswalk_stats"]["pinned_exact_rows"], 1)
+            xml_stats = report["provenance"]["xml_payload_crosswalk_stats"]
+            self.assertEqual(xml_stats["pinned_exact_rows"], 1)
+            self.assertEqual(xml_stats["reference_index_xml_documents"], 3)
+            self.assertEqual(xml_stats["reference_index_exact_identity_linked_documents"], 2)
+            self.assertEqual(xml_stats["reference_index_linked_candidate_images"], 4)
+            self.assertEqual(xml_stats["table_bearing_xml_documents"], 1)
+            self.assertEqual(xml_stats["table_bearing_exact_identity_linked_documents"], 1)
             record = report["records"][0]
             a1 = record["axis1_conservation"]
             self.assertEqual(a1["base541_exact_images"], 4)
