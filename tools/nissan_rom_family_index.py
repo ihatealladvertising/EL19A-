@@ -550,12 +550,37 @@ def build_xml_payload_crosswalk(
         str(r.get('classification') or ''), str(r.get('counterpart_image_id') or ''),
         str(r.get('counterpart_address_hex') or ''), str(r.get('crosswalk_id') or ''),
     ))
+    document_ids = {
+        str(r.get('doc_id') or '').strip()
+        for r in payload_records if str(r.get('doc_id') or '').strip()
+    }
+    linked_document_ids = {
+        str(r.get('doc_id') or '').strip()
+        for r in payload_records
+        if str(r.get('doc_id') or '').strip()
+        and r.get('identity_link_status') == 'LINKED_EXACT_FID'
+    }
+    linked_image_shas = {
+        str(r.get('linked_decoded_rom_sha256') or '').strip().lower()
+        for r in payload_records
+        if str(r.get('linked_decoded_rom_sha256') or '').strip()
+    }
+    identity_match_basis_counts = collections.Counter(
+        str(r.get('identity_match_basis') or 'UNSPECIFIED')
+        for r in payload_records
+    )
     summary = {
         'schema': XML_CROSSWALK_SCHEMA,
         'rows_total': len(rows_out),
         'rows_by_classification': dict(sorted(classification_counts.items())),
         'rows_by_extraction_disposition': dict(sorted(disposition_counts.items())),
         'xml_payload_records': len(payload_records),
+        'docs_total': len(document_ids),
+        'docs_linked_exact_fid': len(linked_document_ids),
+        'docs_unlinked_xml_identity': len(document_ids - linked_document_ids),
+        'linked_candidate_images': len(linked_image_shas),
+        'decoded_roms_with_fid': len(linked_image_shas),
+        'docs_by_match_basis': dict(sorted(identity_match_basis_counts.items())),
         'full_geometry_observation_rows_indexed': len(full_geometry_rows),
         'exact_payload_lookup_keys': len(exact_index),
         'exact_payload_placement_rows': sum(len(v) for v in exact_index.values()),
