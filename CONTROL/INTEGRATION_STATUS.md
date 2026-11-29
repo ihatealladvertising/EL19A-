@@ -1,5 +1,5 @@
 **Integrator:** ChatGPT — publish additional SH705x implementation and automation work orders
-**Purpose:** Register WOs 70065–70077 and append the Worker 1/2 FIFO allocations. This is reservation only; it does not claim or close any WO. Preserve WO70050 as PUBLICATION-PENDING and WO70048's existing Worker 3 reservation.
+**Purpose:** Register WOs 70065–70077 and append the Worker 1/2 FIFO allocations. This is reservation only; it does not claim or close any new WO. Preserve WO70050's already-published CLOSED state and WO70048's existing Worker 3 reservation.
 **Lock acquired:** 2026-11-29T06:14:26.951Z — latest main 184975e35d315b8e27fc163d10bc352979c5d2d3; prior gate state UNLOCKED; live register showed no active CLAIMED WOs or scope locks.
 **State:** LOCKED
 
