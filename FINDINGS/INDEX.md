@@ -10,6 +10,10 @@ Finding records use the stable IDs `FND-000001` onward and carry: status; semant
 
 Reconciliation records use `REC-000001` onward and carry: affected address/object; old interpretation and source; corrected/current interpretation and supporting finding(s); reason and discriminating evidence; confidence; status; and affected inventory/XML references. Superseded interpretations are retained as history, never erased. Full normative text is in [README](README.md) §§Finding record minimum fields and Reconciliation record minimum fields.
 
+## Canonical numeric address / structure register
+
+The frozen numeric target-address and structural-evidence companion is [EL19A Calibration Address Register v1](../EVIDENCE/EL19A_CALIBRATION_ADDRESS_REGISTER/README.md) ([canonical JSON](../EVIDENCE/EL19A_CALIBRATION_ADDRESS_REGISTER/EL19A_CALIBRATION_ADDRESS_REGISTER_v1.json), [TSV](../EVIDENCE/EL19A_CALIBRATION_ADDRESS_REGISTER/EL19A_CALIBRATION_ADDRESS_REGISTER_v1.tsv); `WO70051`). It contains **295 target-side object records** (291 baseline target candidates plus four FND-000028 supplemental objects) and **178 separate definition/source-only references**. The register freezes numeric address, address-space, extent, storage and geometry evidence while retaining holds, aliases, overlays, unresolved fields and source conflicts. This Findings index remains authoritative for semantic interpretation; the register does not promote donor names, units, conversions or physical meanings. Future numeric-address corrections must be additive, versioned and tied to new target-side evidence. M4R/EMS3110 remains a separate cross-architecture donor class.
+
 ## Address lookup
 
 | Address / object | Current finding(s) | Reconciliation(s) | One-line disposition |
