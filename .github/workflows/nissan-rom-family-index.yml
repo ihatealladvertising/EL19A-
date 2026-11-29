@@ -70,7 +70,7 @@ jobs:
         run: |
           python3 tools/el19a_stage3_crossmatch.py \
             --base-table-objects "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz" \
-            --xml-crosswalk-tsv "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv" \
+            --xml-crosswalk-tsv "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz" \
             --family-profiles-tsv "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_structural_profiles.tsv" \
             --family-components-tsv "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_candidate_components.tsv" \
             --family-run-summary "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/run_summary.json"
@@ -78,13 +78,14 @@ jobs:
         run: |
           python3 - <<'PY'
           import csv
+          import gzip
           import hashlib
           import json
           from pathlib import Path
 
           index_dir = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX")
           full_path = index_dir / "nissan_rom_full_geometry_table_objects.tsv.gz"
-          crosswalk_path = index_dir / "nissan_xml_table_payload_crosswalk.tsv"
+          crosswalk_path = index_dir / "nissan_xml_table_payload_crosswalk.tsv.gz"
           summary_path = index_dir / "run_summary.json"
           manifest_path = index_dir / "nissan_rom_family_index_manifest.json"
           stage3_path = Path("EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.json")
@@ -105,7 +106,7 @@ jobs:
           xw_summary = idx["xml_table_payload_crosswalk_summary"]
           assert xw_summary.get("docs_total", 0) > 0, xw_summary
           assert xw_summary.get("docs_linked_exact_fid", 0) > 0, xw_summary
-          with crosswalk_path.open("r", encoding="utf-8-sig", newline="") as stream:
+          with gzip.open(crosswalk_path, "rt", encoding="utf-8-sig", newline="") as stream:
               xw = csv.DictReader(stream, delimiter="\t")
               xw_rows = list(xw)
           assert xw_rows, "XML payload crosswalk is empty"
@@ -169,6 +170,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add EVIDENCE/NISSAN_ROM_FAMILY_INDEX/*.tsv EVIDENCE/NISSAN_ROM_FAMILY_INDEX/*.json
           git add EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz
+          git add EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz
           git add EVIDENCE/NISSAN_ROM_FAMILY_INDEX/workbench/scan_inventory.tsv
           git add EVIDENCE/NISSAN_ROM_FAMILY_INDEX/workbench/rr_roms_reference_index.json
           git add EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.json
