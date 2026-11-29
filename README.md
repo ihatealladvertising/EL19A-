@@ -13,22 +13,31 @@ Private repository for the Nissan EL19A / SH7058 ECU reverse-engineering project
 ## Current project pointers
 - [Project state](PROJECT_STATE.md)
 - [Operational work-order control — single source of truth](CONTROL/active_work_orders.md)
-- [Operating protocol v3](CONTROL/protocol_v3.md)
+- [Current worker protocol](CONTROL/WORKER_PROTOCOL.md)
+- [Current project direction](CONTROL/PROJECT_DIRECTION_2026-11-26.md)
+- [SH705x ROM tool plan](CONTROL/SH705X_ROM_TOOL_PLAN.md)
 - [Authority and snapshot conflicts](CONTROL/authority_and_conflicts.md)
-- [Current V54 Master Workbook](WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V54_E974_WO64827_64829_2026-11-15.xlsx)
-- [V54 integration and integrity record](WORKBOOK/V54_E974_INTEGRATION_SUMMARY_2026-11-15.md)
+- [Current V58 Master Workbook](WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V58_WO65114_ThinReferenceCloseout_2026-11-21.xlsx)
 - [V53 historical source manifest](WORKBOOK/V53_SOURCE_MANIFEST.md)
 - [Artifact migration queue](MIGRATION_QUEUE.md)
 - [Calibration register guide](CALIBRATIONS/README.md)
 
+## Programme objective
+
+The project has two co-equal deliverables: a usable, progressively more tuneable EL19A / MR18DE MT RomRaider definition, and a reusable, deterministic SH705x ROM engineering toolkit. The definition must advance with existing tools and evidence now; completion of the generic toolkit is not a prerequisite.
+
+A structurally verified raw/provisional calibration object may be included with honest index axes and raw scaling even when physical semantics remain unresolved. Practical tuneability additionally requires defensible operating-cell selection and an observable relationship to the intended response. Do not let incomplete semantic knowledge block useful definition progress, and do not represent unknown axes or conversions as established facts.
+
 ## Authority and evidence policy
-- `CONTROL/active_work_orders.md` on GitHub: sole operational authority for work-order lifecycle and handoff.
+- `CONTROL/active_work_orders.md` on GitHub: sole operational authority for work-order lifecycle, assignments and FIFO order.
+- `CONTROL/PROJECT_DIRECTION_2026-11-26.md`: current strategic direction and priority standard.
+- `CONTROL/WORKER_PROTOCOL.md`: current worker execution rules.
 - Former OneDrive Control Notebook: superseded historical archive; leave unchanged.
-- Master Workbook: authoritative technical archive for accepted evidence, findings and decisions.
+- Master Workbook and Findings: technical archive for accepted evidence and decisions; use their current repository pointers.
 - Original ROM/LST/XML/reports/scripts: source artifacts with their own provenance.
 - Chat: temporary working context.
 - Preserve conflicting snapshots; never silently merge or promote a hypothesis.
-- Calibration semantics require target reader, lookup mechanics and downstream consumer evidence. Donor names/scaling are not target proof.
+- Structural inclusion requires target-backed address, storage, extent and geometry. Full reader/consumer proof is required only when making the corresponding semantic claim or establishing a specific practical tuning relationship. Donor names/scaling are not target proof.
 
 ## Repository layout
 - `CONTROL/` — operating protocol, work-order state and continuity notes.
@@ -39,7 +48,7 @@ Private repository for the Nissan EL19A / SH7058 ECU reverse-engineering project
 - `WORKBOOK/` — workbook releases and migration manifests.
 
 ## Migration status
-GitHub operational control is established in `CONTROL/active_work_orders.md` (commit `83a9d6c36e65103f0749a26b31a13e8c4389dfc5`). The former OneDrive Control Notebook is retained unchanged as a historical archive. The current V54 Master Workbook is committed in GitHub. Its Git blob SHA matches the previously verified V54 bytes exactly; V53 remains archived under an `OLD_` filename. ROM, LST, XML, scripts and reports remain outside GitHub until added unchanged and verified.
+GitHub operational control is maintained in `CONTROL/active_work_orders.md`; re-read it for current lifecycle and FIFO state. The current Master Workbook pointer is V58 in that register. The former OneDrive Control Notebook is retained unchanged as a historical archive. Earlier V53–V57 workbook releases remain historical; use V58 for the current engineering archive. Original ROM/LST/A2L files and other protected evidence must retain their own provenance and must not be modified as part of definition generation.
 
 ## Safeguards
 - Repository is private.
