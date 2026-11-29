@@ -441,5 +441,62 @@ class PublishableJsonProjectionTests(unittest.TestCase):
             self.assertEqual(doc['relationships_detail']['path'], 'nissan_rom_family_relationships.tsv')
 
 
+class FullGeometryObjectExportTests(unittest.TestCase):
+    def test_export_is_deterministic_and_preserves_distinct_placements(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            target = "a" * 64
+            donor = "b" * 64
+            profile_target = {
+                "decoded_rom_sha256": target,
+                "fid_values": ["8CMCKRN5"],
+                "cpu_tags": ["SH7058"],
+                "rom_size_bytes": 1048576,
+                "source_paths": ["EVIDENCE/VERSA f501.bin"],
+            }
+            profile_donor = {
+                "decoded_rom_sha256": donor,
+                "fid_values": ["DONOR01"],
+                "cpu_tags": ["SH7058"],
+                "rom_size_bytes": 1048576,
+                "source_paths": ["EVIDENCE/donor.bin"],
+            }
+            row_a = {
+                "address": 0x1000, "end_exclusive": 0x1004, "byte_length": 4,
+                "kind": "3D_AXIS", "element_type": "uint8",
+                "element_width_bytes": 1, "byte_order": "byte",
+                "dim1": 4, "dim2": 1, "payload_sha256": "c" * 64,
+                "source": "target_register", "source_path": "target.bin",
+            }
+            row_b = dict(row_a)
+            row_b.update({"address": 0x1100, "end_exclusive": 0x1104, "source_path": "target.bin"})
+            # Same address, different geometry variant: preserve it as another observation.
+            row_c = dict(row_a)
+            row_c.update({"dim1": 2, "dim2": 2, "payload_sha256": "d" * 64})
+            observations = [
+                ("ROMIMG:" + target[:16], profile_target, row_a),
+                ("ROMIMG:" + target[:16], profile_target, row_b),
+                ("ROMIMG:" + target[:16], profile_target, row_c),
+                ("ROMIMG:" + donor[:16], profile_donor, row_a),
+            ]
+            components = {"ROMIMG:" + target[:16]: "CANDIDATE_FAMILY:T", "ROMIMG:" + donor[:16]: "CANDIDATE_FAMILY:D"}
+            first = root / "first.tsv.gz"
+            second = root / "second.tsv.gz"
+            s1 = idx.write_full_geometry_objects(first, observations, components)
+            s2 = idx.write_full_geometry_objects(second, observations, components)
+            self.assertEqual(first.read_bytes(), second.read_bytes())
+            self.assertEqual(s1["sha256"], s2["sha256"])
+            self.assertEqual(s1["schema"], "nissan-rom-full-geometry-table-objects-v1")
+            self.assertEqual(s1["rows"], 4)
+            self.assertEqual(s1["unique_images"], 2)
+            with gzip.open(first, "rt", encoding="utf-8", newline="") as stream:
+                rows = list(csv.DictReader(stream, delimiter="\\t"))
+            self.assertEqual(len(rows), 4)
+            self.assertEqual({r["image_id"] for r in rows}, {"ROMIMG:" + target[:16], "ROMIMG:" + donor[:16]})
+            self.assertEqual(sum(1 for r in rows if r["address"] == "4096"), 2)
+            self.assertEqual(rows[0]["candidate_component_id"], "CANDIDATE_FAMILY:T")
+            self.assertEqual(rows[0]["rom_sha256"], target)
+            self.assertEqual(rows[0]["primary_fid"], "8CMCKRN5")
+            self.assertIn("payload_sha256", rows[0])
 if __name__ == '__main__':
     unittest.main()
