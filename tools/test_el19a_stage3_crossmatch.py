@@ -245,6 +245,16 @@ class Stage3FullCorpusTests(unittest.TestCase):
             self.assertEqual(a1["base541_standalone_images"], 1)
             self.assertTrue(a1["base541_target_exact_present"])
             self.assertEqual(record["axis2_expanded_xml"]["pinned_exact_crosswalk_hits"], 1)
+            rows = stage3.to_tsv_rows(report)
+            self.assertEqual(
+                rows[0]["axis1_conservation_score"],
+                record["score_breakdown"]["axis1_conservation"],
+            )
+            self.assertEqual(
+                rows[0]["axis3_order_bracket_score"],
+                record["score_breakdown"]["axis3_order_bracket"],
+            )
+            self.assertIn("two or more independent evidence channels", stage3.render_markdown_summary(report))
             self.assertTrue(all(r["is_target_proof"] is False for r in report["records"]))
 
     def test_present_but_malformed_full_geometry_schema_fails_loudly(self):
