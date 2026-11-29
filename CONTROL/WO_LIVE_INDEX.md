@@ -19,11 +19,19 @@
 
 ## Active Claims & Lease Health
 
-_No active CLAIMED work orders._
+| WO | Lane | Priority | Owner | Claimed At | Lease Health | Target Scope |
+|---|---|---|---|---|---|---|
+| [WO70072](WO70072.md) | `aistudio` | P2 | `aistudio-sh705x-worker1` | `2026-11-29T22:19:25Z` | OK (0.1h / 24h) | `repo:control/el19a_1_0_build_contract.md`, `repo:evidence/wo70072_definition_lineage_matrix.tsv`, `repo:calibrations/el19a_1.0_manifest.md`, `tool:el19a-definition-build-contract`, `control:wo70072` |
 
 ## Target Scope Lock Table
 
-_No active hex/key scope locks held._
+| Canonical Scope Lock | Held By | Owner | Lane |
+|---|---|---|---|
+| `control:wo70072` | [WO70072](WO70072.md) | `aistudio-sh705x-worker1` | `aistudio` |
+| `repo:calibrations/el19a_1.0_manifest.md` | [WO70072](WO70072.md) | `aistudio-sh705x-worker1` | `aistudio` |
+| `repo:control/el19a_1_0_build_contract.md` | [WO70072](WO70072.md) | `aistudio-sh705x-worker1` | `aistudio` |
+| `repo:evidence/wo70072_definition_lineage_matrix.tsv` | [WO70072](WO70072.md) | `aistudio-sh705x-worker1` | `aistudio` |
+| `tool:el19a-definition-build-contract` | [WO70072](WO70072.md) | `aistudio-sh705x-worker1` | `aistudio` |
 
 ## Structured Queue & Dependency Unblocking
 
@@ -32,7 +40,6 @@ _No active hex/key scope locks held._
 | [WO70048](WO70048.md) | `RESERVED` | READY | P1 | `WO70017`, `WO70026`, `WO70039` | Recursive EVIDENCE XML inventory and cross-ROM calibration-source reconciliation |
 | [WO70068](WO70068.md) | `RESERVED` | READY | P2 | `WO70055`, `WO70067` | Retire duplicate A2L parsers and the matcher fixed-buffer ROM loader |
 | [WO70071](WO70071.md) | `RESERVED` | READY | P1 | `WO70067`, `WO70069`, `WO70070` | Implement Reader Trace v0.2 bounded CFG and per-call state propagation |
-| [WO70072](WO70072.md) | `RESERVED` | READY | P2 | `WO70051`, `WO70055`, `WO70059`, `WO70065`, `WO70067` | Specify deterministic EL19A 1.0 definition provenance and build manifest |
 | [WO70073](WO70073.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70006`, `WO70058`, `WO70059`, `WO70065`, `WO70067`, `WO70072` | Implement deterministic EL19A 1.0 build and provenance manifest |
 | [WO70074](WO70074.md) | `RESERVED` | READY | P2 | `WO70031`, `WO70051`, `WO70055`, `WO70059`, `WO70066`, `WO70067` | Specify a deterministic evidence-gap and investigation work-order generator |
 | [WO70075](WO70075.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70059`, `WO70067`, `WO70074` | Implement the deterministic evidence-gap analyzer and draft-WO generator |
