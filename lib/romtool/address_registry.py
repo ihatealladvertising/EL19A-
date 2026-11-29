@@ -369,7 +369,7 @@ def validate_source_crosswalk(
         }
 
     with stream:
-        reader = csv.DictReader(stream, delimiter="\\t")
+        reader = csv.DictReader(stream, delimiter="\t")
         fieldnames = reader.fieldnames or []
         missing = sorted(required.difference(fieldnames))
         if missing:
