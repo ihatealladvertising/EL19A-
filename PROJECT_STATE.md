@@ -16,6 +16,16 @@ This strategic directive supersedes the 2026-11-26 tool-first/byproduct hierarch
 - **Selective investigation:** prioritize axis/scalar/reader/consumer tracing when it unlocks a high-value object, resolves a release blocker or establishes a practical tuning relationship. Full physical-axis completion for every object is not a prerequisite for a useful definition.
 - **Scope discipline:** preserve current registered WOs/FIFOs; keep explicitly deferred future-version families (including 1D tables, DTC/CID and immobilizer isolation) outside the current release unless the user changes scope. The tool and definition tracks support each other but neither blocks the other.
 
+## EL19A Axis Completion — current dedicated workstream (2026-11-29)
+
+The user has directed a dedicated Axis Completion workstream, independent of generic SH705x tool development. The governing plan is `CONTROL/EL19A_AXIS_COMPLETION_PLAN.md`. Coordinator-owned WOs are registered outside Worker 1/2/3 lanes:
+- WO70078 READY — all target map X/Y axes, exact target-ROM payloads, orientations and sharing.
+- WO70079 WAITING ON WO70078 — unresolved map reader/query domains and target-supported physical conversions.
+- WO70080 WAITING ON WO70079 — exact deferred 185 one-axis curve roster and structural/axis reconciliation.
+- WO70081 WAITING ON WO70080 — reader/query and supported physical-domain completion for those 185 curves.
+
+Two Library copies of `VERSA f501.bin` were read and compared on 2026-11-29. Both are 1,048,576 bytes, byte-identical, MD5 `46991697c502052752a2cabcb84c9e27`, SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`. This enables fresh axis-payload verification. The four WOs are independent of SH705x implementation and leave every worker FIFO unchanged. Donor Nissan definitions are targeted cross-checks only; unresolved physical axes remain raw rather than guessed.
+
 ## Current synchronization — 2026-11-22
 
 This section supersedes the older V55 operational-status statements below. The historical V55 checkpoint is retained; it is not the current workbook or lifecycle state.
