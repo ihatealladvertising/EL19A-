@@ -48,7 +48,6 @@ _No active hex/key scope locks held._
 | WO | Declared Status | Effective State | Priority | Depends On | Title |
 |---|---|---|---|---|---|
 | [WO70048](WO70048.md) | `RESERVED` | READY | P1 | `WO70017`, `WO70026`, `WO70039` | Recursive EVIDENCE XML inventory and cross-ROM calibration-source reconciliation |
-| [WO70059](WO70059.md) | `RESERVED` | READY | P1 | `WO70056`, `WO70057`, `WO70058` | Implement the read-only address dossier command |
 | [WO70061](WO70061.md) | `RESERVED` | READY | P1 | `WO70055`, `WO70056`, `WO70060` | Implement multi-donor scalar alignment and duplicate safeguards |
 | [WO70064](WO70064.md) | `RESERVED` | WAITING_DEPS | P3 | `WO70056`, `WO70058`, `WO70059`, `WO70061`, `WO70063` | Refactor workbench command boundaries after regression hardening |
 | [WO70067](WO70067.md) | `RESERVED` | READY | P1 | `WO70055`, `WO70056`, `WO70066` | Implement the R1 synthetic regression foundation for canonical SH705x data contracts |
@@ -72,6 +71,7 @@ _No active hex/key scope locks held._
 | [WO70063](WO70063.md) | `aistudio` | P2 | `aistudio-workbench-worker2` | `2026-11-29T07:48:37Z` | Build a non-destructive legacy work-order metadata sidecar |
 | [WO70062](WO70062.md) | `aistudio` | P2 | `aistudio-workbench-design-worker1` | `2026-11-29T06:52:40Z` | Audit safe structured-metadata backfill for legacy work orders |
 | [WO70060](WO70060.md) | `aistudio` | P1 | `aistudio-workbench-design-worker1` | `2026-11-29T06:40:10Z` | Specify donor-independence and scalar-alignment safeguards |
+| [WO70059](WO70059.md) | `aistudio` | P1 | `aistudio-workbench-worker2` | `2026-11-29T08:05:00Z` | Implement the read-only address dossier command |
 | [WO70058](WO70058.md) | `aistudio` | P1 | `aistudio-workbench-worker2` | `2026-11-29T07:08:44Z` | Correct the workbench half-open span boundary contract |
 | [WO70057](WO70057.md) | `aistudio` | P1 | `aistudio-workbench-design-worker1` | `2026-11-29T06:24:22Z` | Specify the address dossier contract and source joins |
 | [WO70056](WO70056.md) | `aistudio` | P1 | `aistudio-workbench-worker2` | `2026-11-29T06:48:38Z` | Add XML audit coverage and synthetic workbench regression foundation |
@@ -91,7 +91,6 @@ _No active hex/key scope locks held._
 | [WO70041](WO70041.md) | `aistudio` | P3 | `aistudio-readertrace-worker2-audit` | `2026-11-28T05:22:08Z` | Advisory audit of SH-2 reader-analysis reuse and test coverage |
 | [WO70040](WO70040.md) | `aistudio` | P1 | `aistudio-readertrace-worker1` | `2026-11-28T04:47:27Z` | Reconstruct and evidence-audit the 0x0F10E reader-trace graph |
 | [WO70039](WO70039.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-28T02:32:38Z` | Nissan master-ROM and structural-family index |
-| [WO70002](WO70002.md) | `aistudio` | P1 | `aistudio-el13a-diff` | `2026-11-24T03:34:07Z` | EL19A vs EL13A Same-FID Calibration Diff and Unmapped Target Discovery |
 <!-- WO_AUTO_DASHBOARD_END -->
 
 ## QUICK START — worker entry point
