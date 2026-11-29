@@ -1,3 +1,15 @@
+**Integrator:** ChatGPT — release 2026-11-29 programme-direction control updates
+**Purpose:** Released after remote-main readback of the updated strategic direction, worker protocol, SH705x architecture charter, calibration release guide, repository README, project-state checkpoint and live work-order register. The seven files now express the 2026-11-29 co-equal deliverable decision: a usable EL19A definition proceeds in parallel with the reusable SH705x toolkit; structural inclusion does not require complete semantics, while practical tuneability requires defensible cell selection and observable correlation. Existing WOs, dependencies, lane ownership and FIFO order were preserved. No ROM, LST, A2L, calibration XML, workbook, Findings, tool source, test or workflow was modified.
+**Readback identities:**
+CONTROL/PROJECT_DIRECTION_2026-11-26.md — commit f48285ee531dcc0e30b731123eab15605edf4c8a / blob 5508e4180a3d68bab777941cbd1b483c85cc79f0
+CONTROL/WORKER_PROTOCOL.md — commit 5ca4838da82a0c189a07578391852ec466f82259 / blob a513ba728c8a7b7e90d2371a527764bd6f844c98
+CONTROL/SH705X_ROM_TOOL_PLAN.md — commit 0a0260e2e94c73fe70fe4d71ae0520082a9334eb / blob 93e646d6c5372aaa6b9cb395a6f86459c01e71de
+CALIBRATIONS/README.md — commit a0cd63962404576bf7d486d425d5f7dc42e747bb / blob 158c8af4b71c349c2d1444e30e30283d90a05f7b
+README.md — commit 6bf21af4a1d37215eb6985c9dc338095234f4d5a / blob 7e4ab9f806647b241ebc67bf8a0eea37a8ef6455
+PROJECT_STATE.md — commit 6df2e34151c8e6187790d7f710bb00dcc11ccd75 / blob a056de50c93b3ce1ab2d87b3c60bfc8175693f14
+CONTROL/active_work_orders.md — commit 9fcadcd5348c5682c4dd7f35d203d874728606a3 / blob b719dec48668d47be1a8f2f19829c6f40ff37175
+**Lock released:** 2026-11-29 — final control-register commit 9fcadcd5348c5682c4dd7f35d203d874728606a3; all seven file updates were fetched and compared to intended content.
+**State:** UNLOCKED
 **Integrator:** ChatGPT — publish 2026-11-29 programme-direction control updates
 **Purpose:** Align the active project direction, worker protocol, SH705x architecture charter, calibration guidance, repository overview and project-state checkpoint around the user's decision that a usable EL19A definition is a reachable deliverable alongside the reusable ROM toolkit. Preserve existing WOs/FIFOs and all protected calibration/evidence artifacts; no queue lifecycle or XML/workbook/ROM/A2L/tool-code changes are authorized by this control update.
 **Lock acquired:** 2026-11-29 — freshly read main gate UNLOCKED; current operational register read; no work-order lifecycle edits planned beyond a strategic guidance note outside the generated dashboard.
