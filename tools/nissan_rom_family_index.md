@@ -43,7 +43,7 @@ Generated under EVIDENCE/NISSAN_ROM_FAMILY_INDEX/:
 | nissan_mass_scan_input_hash_links.tsv | One row per SHA-256 key across scan results and inventory | Exact/mass-only/inventory-only dispositions, source cardinalities and paths without false one-to-one joins |
 | nissan_rom_identifier_links.tsv | One row per identifier-to-image link | Identifier namespace, exact/prefix status, confidence, model/year/engine metadata and provenance |
 | nissan_rom_structural_profiles.tsv | One row per image | Full-geometry or summary-only coverage, geometry/signature/payload counts, table-kind counts and scanner aggregates |
-| nissan_xml_table_payload_crosswalk.tsv | One row per XML payload placement or explicit disposition | Exact ECUID→FID binding, raw payload hash + byte length, every counterpart placement, geometry/representation status, weak address leads and target-role provenance |
+| nissan_xml_table_payload_crosswalk.tsv.gz | One row per XML payload placement or explicit disposition | Exact ECUID→FID binding, raw payload hash + byte length, every counterpart placement, geometry/representation status, weak address leads and target-role provenance |
 | nissan_rom_generation_summary.tsv | One row per metadata application group | Year/model/engine/transmission, separated by UpRev-code and exact ECU-FID metadata, image and structure coverage |
 | nissan_rom_family_relationships.tsv | One row per related image pair | Relationship types, strict and shape similarity, payload/code hashes, vehicle metadata and evidence boundary |
 | nissan_rom_candidate_components.tsv | One row per candidate cluster | Connected components formed only by the high-specificity rules below |
@@ -53,6 +53,8 @@ Generated under EVIDENCE/NISSAN_ROM_FAMILY_INDEX/:
 | workbench/ | Per-image scan artefacts | Fresh per-ROM catalogues/manifests, inventory and generated reference index |
 
 TSV files are tab-delimited and open in Excel. JSON is the canonical structured output. Both published JSON files are size-bounded projections: the reference index keeps all provenance, XML documents, WO70017 rows, XML payload records, M4R cross-architecture references and the small downstream lookup maps while omitting the large build-time A2L object tree and address lookup maps (their entry counts are recorded explicitly); the family index keeps query-level relationship fields and points to the relationship TSV for full per-edge evidence. This keeps every required artifact below the repository file-size limit without dropping published evidence.
+
+The XML payload crosswalk is published as deterministic `nissan_xml_table_payload_crosswalk.tsv.gz` because its full placement-level TSV exceeds the repository's per-file push limit. Its hash, compressed size, row count and schema are recorded in the index summary and manifest. `nissan_rom_family_index.json` stores a hash-pinned pointer and summary rather than duplicating the full crosswalk rows inline. Consumers should stream/read the compressed companion; the old zero-byte uncompressed path is a legacy placeholder, not a data source.
 
 ## Relationship interpretation
 
@@ -72,7 +74,7 @@ A high structural match can indicate a likely code/layout lineage, but it does n
 
 ## XML table payload crosswalk
 
-The `nissan_xml_table_payload_crosswalk.tsv` is an additive evidence layer produced only after structural components are known. It does not feed the component algorithm.
+The `nissan_xml_table_payload_crosswalk.tsv.gz` is an additive evidence layer produced only after structural components are known. It does not feed the component algorithm.
 
 - Identity binding uses exact equality between a parsed XML `romid/ecuid` and a decoded ROM's primary FID. Every decoded image with that FID is preserved as a separate candidate. Absent or non-matching ECUIDs are retained as `UNLINKED_XML_IDENTITY`; filename, prefix, address, model text, master group and candidate-family membership are never fallback links.
 - For each top-level XML table, the byte extent is `sizex * sizey * element_width_bytes`. Supported declared/inherited storage types are `uint8`/`ubyte`, `int8`/`sbyte`, `uint16`/`uword`, `int16`/`sword`, `uint32`/`ulong` and `int32`/`slong`. Unsupported, absent-invalid and out-of-range declarations are retained with explicit dispositions (`UNSUPPORTED_STORAGE_TYPE`, `MISSING_GEOMETRY_OR_ADDRESS`, `OUT_OF_BOUNDS`) and no payload hash.
