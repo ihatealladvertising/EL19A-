@@ -1,7 +1,7 @@
 **Integrator:** ChatGPT — user-directed Worker 1 dependency transfer
-**Purpose:** LOCKED — reassign existing AI Studio work orders WO70067 and WO70069 from Worker 2 to Worker 1, and reconcile the live Worker 1 FIFO. Preserve all work-order objectives, dependencies, target scopes and RESERVED status. Do not change Worker 2's remaining assignments or any technical evidence. No calibration/XML/ROM/LST/A2L/Findings/workbook/catalogue/tool source changes are included.
-**Lock acquired:** 2026-11-29T19:15:00Z — latest main fetched; prior state UNLOCKED; WO70067 and WO70069 verified unclaimed and RESERVED.
-**State:** LOCKED
+**Purpose:** UNLOCKED — WO70067 and WO70069 are now assigned to Worker 1. Both work-order reports were read back with owner `aistudio-sh705x-worker1`, `RESERVED`, and `claimed_at: null`; their objectives, dependencies and target scopes remain unchanged. The live register records Worker 1's FIFO as WO70083 → WO70067 → WO70069 → WO70070 → WO70072 → WO70074 → WO70077. Worker 2 retains WO70068, WO70071, WO70073, WO70075 and WO70076. Worker 3 and the coordinator-owned WO70079–WO70081 sequence are unchanged. No technical source, calibration/XML, ROM/LST/A2L, Findings, workbook, catalogue or address register was changed.
+**Lock released:** 2026-11-29T19:18:00Z — final remote readback completed from main. WO70067 blob `ad0aafd54b32461b9d18e3948cdc5fc619b09964`; WO70069 blob `aac754280bdded204455132ecd88b852744553a4`; active register blob `b40a6cd33aa1256236df123e53a4ceaa66242660`.
+**State:** UNLOCKED
 
 <!-- Previous gate history retained below -->
 
