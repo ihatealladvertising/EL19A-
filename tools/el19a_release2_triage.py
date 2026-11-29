@@ -14,7 +14,7 @@ Maintains strict epistemic separation across three classes:
     `EVIDENCE/EL19A_CALIBRATION_ADDRESS_REGISTER/EL19A_CALIBRATION_ADDRESS_REGISTER_v1.json`,
     `.data.l` literal-pool offsets, caller PCs, resolved GBR bases, queries, axes, and sinks.
   - `donor` (`evidence_class="donor"`, `is_target_proof=False`): Stage-1 expanded XML
-    definitions, `nissan_xml_table_payload_crosswalk.tsv`, local SH705x donor ROMs
+    definitions, `nissan_xml_table_payload_crosswalk.tsv.gz`, local SH705x donor ROMs
     (`Juke_1TV1B`, `GTR_1JF51A`) + `CONTROL/WO70017_DONOR_METADATA.tsv`, and `FND-000027`
     pinned conservation anchors.
   - `cross_arch_donor` (`evidence_class="cross_arch_donor"`, `sh705x_compatible=False`,
