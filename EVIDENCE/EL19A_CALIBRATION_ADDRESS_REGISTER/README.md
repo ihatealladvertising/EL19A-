@@ -45,3 +45,7 @@ The future tool should load this JSON as the EL19A target profile and validate `
 ## Revision policy
 
 Version 1 is frozen. Corrections require a new version, pinned inputs, an explicit old/new comparison and an additive reconciliation. Do not edit v1 in place. Physical calibration semantics can remain unresolved without invalidating already-verified numeric address/extent/type/geometry fields.
+
+## Preserved source parse warning
+
+`CALIBRATIONS/RELEASE1_SCOPE_MATRIX_R1.csv` source line 71 (`0x0924E`) has 18 parsed fields for a 17-column header because an embedded comma in `evidence_links` is unquoted. The canonical JSON preserves the exact raw line, source Git blob SHA, line number, parsed/expected field counts and warning. The register does not repair or silently reinterpret that source row; use the independently reconciled WO70031/FND-000004 evidence for its current target-side description.
