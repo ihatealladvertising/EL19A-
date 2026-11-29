@@ -19,19 +19,11 @@
 
 ## Active Claims & Lease Health
 
-| WO | Lane | Priority | Owner | Claimed At | Lease Health | Target Scope |
-|---|---|---|---|---|---|---|
-| [WO70072](WO70072.md) | `aistudio` | P2 | `aistudio-sh705x-worker1` | `2026-11-29T22:19:25Z` | OK (0.1h / 24h) | `repo:control/el19a_1_0_build_contract.md`, `repo:evidence/wo70072_definition_lineage_matrix.tsv`, `repo:calibrations/el19a_1.0_manifest.md`, `tool:el19a-definition-build-contract`, `control:wo70072` |
+_No active CLAIMED work orders._
 
 ## Target Scope Lock Table
 
-| Canonical Scope Lock | Held By | Owner | Lane |
-|---|---|---|---|
-| `control:wo70072` | [WO70072](WO70072.md) | `aistudio-sh705x-worker1` | `aistudio` |
-| `repo:calibrations/el19a_1.0_manifest.md` | [WO70072](WO70072.md) | `aistudio-sh705x-worker1` | `aistudio` |
-| `repo:control/el19a_1_0_build_contract.md` | [WO70072](WO70072.md) | `aistudio-sh705x-worker1` | `aistudio` |
-| `repo:evidence/wo70072_definition_lineage_matrix.tsv` | [WO70072](WO70072.md) | `aistudio-sh705x-worker1` | `aistudio` |
-| `tool:el19a-definition-build-contract` | [WO70072](WO70072.md) | `aistudio-sh705x-worker1` | `aistudio` |
+_No active hex/key scope locks held._
 
 ## Structured Queue & Dependency Unblocking
 
@@ -56,6 +48,7 @@
 | [WO70083](WO70083.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-29T21:19:28Z` | Build an axis-reconciled EL19A 1.1 RomRaider definition candidate |
 | [WO70082](WO70082.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T17:24:59Z` | Complete Stage 3's 541-image XML payload bridge and unified EL19A lead batch |
 | [WO70078](WO70078.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T18:29:55Z` | Reconcile every target EL19A map against the ROM and X/Y axis-link inventory |
+| [WO70072](WO70072.md) | `aistudio` | P2 | `aistudio-sh705x-worker1` | `2026-11-29T22:19:25Z` | Specify deterministic EL19A 1.0 definition provenance and build manifest |
 | [WO70070](WO70070.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-29T22:08:15Z` | Specify Reader Trace v0.2 control-flow and per-call provenance |
 | [WO70069](WO70069.md) | `aistudio` | P2 | `aistudio-sh705x-worker1` | `2026-11-29T21:53:19Z` | Extract the SH705x processor backend and Nissan ECU profiles |
 | [WO70067](WO70067.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-29T21:35:47Z` | Implement the R1 synthetic regression foundation for canonical SH705x data contracts |
@@ -77,4 +70,3 @@
 | [WO70051](WO70051.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T03:44:30Z` | Freeze EL19A calibration addresses and publish the canonical target register |
 | [WO70050](WO70050.md) | `aistudio` | P1 | `aistudio-findings-reconcile-worker1` | `2026-11-29T06:11:50Z` | Reconcile 0x848A/0x848B object identity and the 0x8550 mDSHCUT contradiction |
 | [WO70049](WO70049.md) | `aistudio` | P1 | `aistudio-romindex-worker2` | `2026-11-29T04:54:02Z` | Implement exact XML-table payload crosswalk across the Nissan ROM corpus |
-| [WO70047](WO70047.md) | `aistudio` | P1 | `aistudio-readertrace-worker1` | `2026-11-28T13:55:02Z` | Resolve EL19A 0x0F10E grid wording and Stage-16 listing provenance |
