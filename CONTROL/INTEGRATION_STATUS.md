@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — close WO70078 Phase A publication
+**Purpose:** LOCKED — user has published the two required axis evidence files and the WO70078 report to main. Exact remote Git blob IDs for the TSV/JSONL match the locally validated deliverables; SHA-256, byte counts, row counts and JSONL parse/ROM-vector verification are confirmed. This transaction updates the WO70078 report to CLOSED, lets the WO ownership workflow rebuild the live index/dashboard, synchronizes the coordinator-owned lifecycle rows, and releases the gate after readback. No calibration XML, ROM/LST/A2L, frozen address register, Findings, workbook, catalogue or worker FIFO changes.
+**Lock acquired:** 2026-11-29T19:10:00Z — main head eafe4c9184a2935cb78421022e0de4571cc95477; previous gate state UNLOCKED.
+**State:** LOCKED
+<!-- Previous gate history retained below -->
 **Integrator:** ChatGPT — release WO70078 publication gate after failed transfer
 **Purpose:** UNLOCKED — WO70078 evidence files remain local/session attachments; the GitHub publication attempt did not commit the two required TSV/JSONL outputs or the final report. The gate is released so repository work is not blocked. WO70078 remains RESERVED / READY and must not be marked CLOSED until all required files are published and read back. No calibration XML, ROM/LST/A2L, frozen address register, Findings, workbook, catalogue or worker FIFO was changed.
 **Lock released:** 2026-11-29T18:59:19.684Z — source file transfer from the working container into the GitHub API was unavailable in this session.
