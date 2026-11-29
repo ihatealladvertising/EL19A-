@@ -857,15 +857,20 @@ def _rom_sig_value(rom_sig: dict, *names: str) -> Any:
 
 def bind_xml_documents_to_roms(xml_docs: List[dict], rom_sigs: List[dict]) -> dict:
     """
-    Bind each parsed XML document to decoded ROM images using one evidence path only:
-    exact `romid/ecuid` equality with a parsed primary FID from a decoded ROM.
+    Bind each parsed XML document to decoded ROM images using exact XML-to-ROM
+    primary FID equality only:
+      1. `romid/ecuid == fid` (`EXACT_XML_ECUID_EQUALS_DECODED_ROM_FID`)
+      2. `romid/caseid == fid` (`EXACT_XML_CASEID_EQUALS_DECODED_ROM_FID`)
+      3. `romid/hwid == fid` (`EXACT_XML_HWID_EQUALS_DECODED_ROM_FID`)
 
+    In real Nissan RomRaider XMLs, `<ecuid>` commonly stores calibration/ECU code
+    strings while internal firmware FIDs are stored in `<caseid>` or `<hwid>`.
     Every matching decoded image is preserved. No filename, prefix, model text,
     address overlap, master-ROM group, structural component or shape similarity
-    is consulted. The returned binding is stored on each document under
-    `xml_identity_binding` without altering source identity fields.
+    is consulted.
     """
     by_fid: Dict[str, List[dict]] = defaultdict(list)
+    by_fid_upper: Dict[str, List[dict]] = defaultdict(list)
     for rs in rom_sigs or []:
         fid = _rom_sig_value(rs, "fid")
         if fid is None:
@@ -873,35 +878,65 @@ def bind_xml_documents_to_roms(xml_docs: List[dict], rom_sigs: List[dict]) -> di
         fid_s = str(fid).strip()
         if not fid_s:
             continue
-        by_fid[fid_s].append({
+        entry = {
             "rom_id": _rom_sig_value(rs, "rom_id"),
             "source_path": _rom_sig_value(rs, "source_path"),
             "container_sha256": _rom_sig_value(rs, "container_sha256"),
             "decoded_rom_sha256": _rom_sig_value(rs, "decoded_rom_sha256"),
             "fid": fid_s,
-        })
+        }
+        by_fid[fid_s].append(entry)
+        by_fid_upper[fid_s.upper()].append(entry)
 
     counts = collections.Counter()
+    basis_counts = collections.Counter()
     for doc in xml_docs or []:
-        ecuid = str((doc.get("romid") or {}).get("ecuid") or "").strip()
-        candidates = by_fid.get(ecuid, []) if ecuid else []
-        if not ecuid:
-            status = "UNLINKED_XML_IDENTITY"
-            basis = "ABSENT_XML_ECUID"
-            reason = "XML romid/ecuid is absent or empty"
-        elif not candidates:
-            status = "UNLINKED_XML_IDENTITY"
-            basis = "NO_EXACT_DECODED_ROM_FID"
-            reason = "No decoded ROM has an equal parsed primary FID"
-        else:
+        romid = doc.get("romid") or {}
+        ecuid = str(romid.get("ecuid") or "").strip()
+        caseid = str(romid.get("caseid") or "").strip()
+        hwid = str(romid.get("hwid") or "").strip()
+
+        def _lookup_exact(val: str) -> List[dict]:
+            if not val:
+                return []
+            return by_fid.get(val) or by_fid_upper.get(val.upper(), [])
+
+        candidates: List[dict] = []
+        matched_fid = ""
+        if ecuid and _lookup_exact(ecuid):
+            candidates = _lookup_exact(ecuid)
+            matched_fid = candidates[0]["fid"]
             status = "LINKED_EXACT_FID"
             basis = "EXACT_XML_ECUID_EQUALS_DECODED_ROM_FID"
             reason = ""
+        elif caseid and _lookup_exact(caseid):
+            candidates = _lookup_exact(caseid)
+            matched_fid = candidates[0]["fid"]
+            status = "LINKED_EXACT_FID"
+            basis = "EXACT_XML_CASEID_EQUALS_DECODED_ROM_FID"
+            reason = ""
+        elif hwid and _lookup_exact(hwid):
+            candidates = _lookup_exact(hwid)
+            matched_fid = candidates[0]["fid"]
+            status = "LINKED_EXACT_FID"
+            basis = "EXACT_XML_HWID_EQUALS_DECODED_ROM_FID"
+            reason = ""
+        elif not (ecuid or caseid or hwid):
+            status = "UNLINKED_XML_IDENTITY"
+            basis = "ABSENT_XML_ECUID"
+            reason = "XML romid/ecuid is absent or empty"
+        else:
+            status = "UNLINKED_XML_IDENTITY"
+            basis = "NO_EXACT_DECODED_ROM_FID"
+            reason = "No decoded ROM has an equal parsed primary FID"
+
         binding = {
             "status": status,
             "match_basis": basis,
             "xml_ecuid": ecuid,
-            "linked_fid": ecuid if candidates else "",
+            "xml_caseid": caseid,
+            "xml_hwid": hwid,
+            "linked_fid": matched_fid if candidates else "",
             "reason": reason,
             "candidate_count": len(candidates),
             "candidates": sorted(
@@ -911,12 +946,14 @@ def bind_xml_documents_to_roms(xml_docs: List[dict], rom_sigs: List[dict]) -> di
         }
         doc["xml_identity_binding"] = binding
         counts[status] += 1
+        basis_counts[basis] += 1
         counts["candidate_images"] += len(candidates)
     return {
         "schema": "sh705x-xml-identity-binding-v1",
         "docs_total": len(xml_docs or []),
         "docs_linked_exact_fid": counts["LINKED_EXACT_FID"],
         "docs_unlinked_xml_identity": counts["UNLINKED_XML_IDENTITY"],
+        "docs_by_match_basis": dict(sorted(basis_counts.items())),
         "linked_candidate_images": counts["candidate_images"],
         "decoded_roms_with_fid": sum(len(v) for v in by_fid.values()),
         "exact_fid_groups": len(by_fid),

@@ -29,6 +29,7 @@ DEFAULT_EXTRA_ROMS = [
 ]
 PINNED_EL19A_DECODED_SHA256 = 'bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a'
 PINNED_EL19A_FID = '8CMCKRN5'
+DEFAULT_TARGET_REGISTER = 'EVIDENCE/EL19A_CALIBRATION_ADDRESS_REGISTER/EL19A_CALIBRATION_ADDRESS_REGISTER_v1.json'
 PINNED_TARGET_PROVENANCE = [
     'CONTROL/WO70026.md',
     'FINDINGS/records/FND-000027.md',
@@ -377,6 +378,7 @@ def main(argv=None) -> int:
     ap.add_argument('--mass-scan-results', default='EVIDENCE/mass dat scan/scan_results.tsv')
     ap.add_argument('--mass-file-inventory', default='EVIDENCE/mass dat scan/file_inventory.tsv')
     ap.add_argument('--reference-index', default=None)
+    ap.add_argument('--target-register', default=DEFAULT_TARGET_REGISTER)
     ap.add_argument('--target-decoded-sha256', default=PINNED_EL19A_DECODED_SHA256)
     ap.add_argument('--extra-xml', nargs='*', default=DEFAULT_EXTRA_XML)
     ap.add_argument('--extra-rom', nargs='*', default=DEFAULT_EXTRA_ROMS)
@@ -386,13 +388,20 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    inventory = scan_directory(Path(args.scan_dir), out / 'workbench')
+    scan_dir_path = Path(args.scan_dir)
+    if scan_dir_path.exists():
+        inventory = scan_directory(scan_dir_path, out / 'workbench')
+    else:
+        wb_dir = out / 'workbench'
+        wb_dir.mkdir(parents=True, exist_ok=True)
+        inventory = wb_dir / 'scan_inventory.tsv'
+        inventory.write_text('path\tfilename\tbytes\tcontainer_sha256\tdecoded_rom_sha256\tdecoded_size\tcpu\tfid\tloader\thelper_count\tcall_sites\tresolved_calls\tunique_tables\tstatus\tcatalogue_path\terror\n', encoding='utf-8')
     reference_index = args.reference_index
     reference_inputs = {'xml': {}, 'rom': {}, 'a2l': {}, 'ems3110': {}, 'wo70017': {}}
     if not reference_index:
         with inventory.open('r', encoding='utf-8', newline='') as stream:
             unique_roms = [r['path'] for r in csv.DictReader(stream, delimiter='\t') if r['status'] == 'SCAN_OK']
-        scan_xmls = sorted((str(p) for p in Path(args.scan_dir).rglob('*') if p.is_file() and (p.suffix.lower() == '.xml' or p.name.lower() == 'table_templates')))
+        scan_xmls = sorted((str(p) for p in scan_dir_path.rglob('*') if p.is_file() and (p.suffix.lower() == '.xml' or p.name.lower() == 'table_templates'))) if scan_dir_path.exists() else []
         xml_inputs = _dedup_existing_specs(scan_xmls + list(args.extra_xml or []))
         rom_inputs = _dedup_existing_specs(unique_roms + list(args.extra_rom or []))
         a2l_inputs = _dedup_existing_specs(list(args.a2l or []))
@@ -418,7 +427,28 @@ def main(argv=None) -> int:
         for spec in ems_inputs:
             ref_argv.extend(['--ems3110-pair', spec])
         ref_index_main(ref_argv)
-    ns = argparse.Namespace(rom_id_crosswalk=args.rom_id_crosswalk, vehicle_catalog=args.vehicle_catalog, ecu_fid_catalog=args.ecu_fid_catalog, scan_inventory=str(inventory), catalogue_dir=str(out / 'workbench' / 'scans'), dat_scan_index=args.dat_scan_index, base_table_objects=args.base_table_objects, mass_scan_results=args.mass_scan_results, mass_file_inventory=args.mass_file_inventory, reference_index=reference_index, target_decoded_sha256=args.target_decoded_sha256, out_dir=str(out))
+    def _opt_path(val):
+        return val if (val and Path(val).exists()) else None
+    crosswalk_arg = args.rom_id_crosswalk
+    if not Path(crosswalk_arg).exists():
+        fallback_cross = out / '_empty_crosswalk.tsv'
+        fallback_cross.write_text('ROM_ID_Normalized\tROM_ID_AsListed\tIsMasterROM\tMasterROM_ID\tModel\tMake\tVehicleYear\tEngineCode\tTransmission\tSourceLine\n', encoding='utf-8')
+        crosswalk_arg = str(fallback_cross)
+    ns = argparse.Namespace(
+        rom_id_crosswalk=crosswalk_arg,
+        vehicle_catalog=_opt_path(args.vehicle_catalog),
+        ecu_fid_catalog=_opt_path(args.ecu_fid_catalog),
+        scan_inventory=str(inventory),
+        catalogue_dir=str(out / 'workbench' / 'scans'),
+        dat_scan_index=_opt_path(args.dat_scan_index),
+        base_table_objects=_opt_path(args.base_table_objects),
+        mass_scan_results=_opt_path(args.mass_scan_results),
+        mass_file_inventory=_opt_path(args.mass_file_inventory),
+        reference_index=reference_index,
+        target_register=_opt_path(args.target_register),
+        target_decoded_sha256=args.target_decoded_sha256,
+        out_dir=str(out),
+    )
     summary = family.build_index(ns)
     scan_counts = {}
     with inventory.open('r', encoding='utf-8', newline='') as stream:
@@ -427,6 +457,8 @@ def main(argv=None) -> int:
     tool_paths = {'workbench': Path(wb.__file__), 'family_index': Path(family.__file__), 'scanner': Path(wb.__file__).with_name('sh7058_cross_rom_scanner.py'), 'loader': Path(wb.__file__).with_name('sh705x_rom_loader.py'), 'romraider_ref_index': Path(wb.__file__).with_name('romraider_ref_index.py'), 'runner': Path(__file__)}
     tool_hashes = {name: file_pin(path) for name, path in tool_paths.items() if path.exists()}
     input_paths = [Path(args.rom_id_crosswalk), Path(args.vehicle_catalog), Path(args.ecu_fid_catalog), Path(args.dat_scan_index), Path(args.base_table_objects), Path(args.mass_scan_results), Path(args.mass_file_inventory), Path(args.wo70017_tsv)]
+    if args.target_register:
+        input_paths.append(Path(args.target_register))
     if reference_index:
         input_paths.append(Path(reference_index))
     input_hashes = {str(path): file_pin(path) for path in input_paths if path.exists()}

@@ -152,6 +152,59 @@ def geometry_rows_from_base(path: Optional[Path]) -> Iterable[Tuple[str, str, di
             row = {"address": addr, "end_exclusive": end, "byte_length": extent, "kind": raw.get("table_kind", ""), "element_type": raw.get("element_type", ""), "element_width_bytes": parse_int(raw.get("element_width_bytes")), "byte_order": raw.get("byte_order", ""), "dim1": parse_int(raw.get("dim1")), "dim2": parse_int(raw.get("dim2")), "axis1_storage_type": raw.get("axis1_storage_type", ""), "axis2_storage_type": raw.get("axis2_storage_type", ""), "payload_sha256": raw.get("payload_sha256", ""), "geometry_conflict": False, "axis_conflict": False, "source": "base_table_set", "source_path": raw.get("source_file", ""), "primary_fid": raw.get("primary_fid", ""), "cpu": raw.get("cpu", ""), "rom_size": parse_int(raw.get("rom_size_bytes"))}
             yield (raw.get("rom_sha256", ""), raw.get("image_id", ""), row)
 
+def geometry_rows_from_target_register(path: Optional[Path], target_sha256: str = '') -> List[Tuple[str, dict]]:
+    """
+    Load pinned target (`EL19A`) `TARGET_CANDIDATE` full-geometry table observations
+    from `EL19A_CALIBRATION_ADDRESS_REGISTER_v1.json` when explicitly requested.
+    """
+    if not path or not path.exists():
+        return []
+    doc = load_json(path)
+    target = doc.get('target') or {}
+    default_sha = str(target_sha256 or target.get('rom_sha256') or '').strip().lower()
+    default_fid = str(target.get('fid') or '8CMCKRN5').strip().upper()
+    default_cpu = str(target.get('processor_profile') or 'SH7058').strip()
+    out: List[Tuple[str, dict]] = []
+    for raw in doc.get('records') or []:
+        if raw.get('record_class') != 'TARGET_CANDIDATE':
+            continue
+        addr = parse_int(raw.get('address'))
+        extent = parse_int(raw.get('byte_length'))
+        width = parse_int(raw.get('element_width_bytes'))
+        if addr is None or extent is None or extent <= 0:
+            continue
+        sha = str(raw.get('target_rom_sha256') or default_sha).strip().lower()
+        if not sha:
+            continue
+        etype = str(raw.get('element_type') or '').strip()
+        bo = 'big_endian' if (width and width > 1) else ('byte' if width == 1 else 'unknown')
+        row = {
+            'address': addr,
+            'end_exclusive': parse_int(raw.get('end_exclusive_hex')) or (addr + extent),
+            'byte_length': extent,
+            'kind': str(raw.get('helper_kinds') or ''),
+            'element_type': etype,
+            'element_width_bytes': width,
+            'byte_order': bo,
+            'dim1': parse_int(raw.get('dim1')),
+            'dim2': parse_int(raw.get('dim2')),
+            'axis1_storage_type': '',
+            'axis2_storage_type': '',
+            'payload_sha256': str(raw.get('payload_sha256') or '').strip().lower(),
+            'nontrivial': '0' if str(raw.get('constant', '')).upper() in ('TRUE', '1', 'YES') else '1',
+            'geometry_conflict': False,
+            'axis_conflict': False,
+            'source': 'target_register',
+            'source_path': str(path),
+            'primary_fid': default_fid,
+            'cpu': str(raw.get('processor_profile') or default_cpu),
+            'rom_size': 1048576,
+            'helper_addresses': str(raw.get('helper_addresses') or ''),
+            'call_pcs': str(raw.get('distinct_call_pcs') or ''),
+        }
+        out.append((sha, row))
+    return out
+
 XML_CROSSWALK_SCHEMA = 'nissan-xml-table-payload-crosswalk-v1'
 XML_CROSSWALK_FIELDS = [
     'crosswalk_id', 'classification', 'extraction_disposition', 'identity_link_status',
@@ -366,7 +419,7 @@ def build_xml_payload_crosswalk(
                 order_ok = _normalize_byte_order(record.get('byte_order'), record.get('element_width_bytes')) == _normalize_byte_order(item['byte_order'], item['element_width_bytes'])
                 xml_axes = str(record.get('axis_storage_signature') or '')
                 scan_axes = str(item['axis_storage_signature'] or '')
-                if xml_axes and scan_axes:
+                if xml_axes.replace(';', '') and scan_axes.replace(';', ''):
                     axis_status = 'MATCH' if xml_axes == scan_axes else 'MISMATCH'
                 else:
                     axis_status = 'UNRESOLVED_ONE_SIDE_ABSENT'
@@ -614,6 +667,22 @@ def build_index(args: argparse.Namespace) -> dict:
         if key not in base_rows_by_image:
             image['table_rows'].extend(geometry_rows_from_catalogue(doc))
         catalogue_files += 1
+    if getattr(args, 'target_register', None):
+        target_reg_path = Path(args.target_register)
+        pinned_target_sha = str(getattr(args, 'target_decoded_sha256', '') or '').strip().lower()
+        for sha, row in geometry_rows_from_target_register(target_reg_path, pinned_target_sha):
+            image = add_image(sha, str(target_reg_path))
+            if image['table_rows'] or base_rows_by_image.get(image['image_id']):
+                continue
+            image['source_paths'].add(str(target_reg_path))
+            image['scan_datasets'].add('el19a_target_register')
+            if row.get('primary_fid'):
+                image['fid_values'].add(row['primary_fid'].upper())
+            if row.get('cpu'):
+                image['cpu_tags'].add(row['cpu'])
+            if row.get('rom_size'):
+                image['rom_size_bytes'] = str(row['rom_size'])
+            base_rows_by_image[image['image_id']].append(row)
     fid_by_norm: Dict[str, List[dict]] = collections.defaultdict(list)
     for row in ecu_fid_rows:
         for key_name in ('FID', 'ECUID'):
@@ -965,6 +1034,7 @@ def main(argv: Optional[Sequence[str]]=None) -> int:
     build.add_argument('--mass-scan-results', default='EVIDENCE/mass dat scan/scan_results.tsv')
     build.add_argument('--mass-file-inventory', default='EVIDENCE/mass dat scan/file_inventory.tsv')
     build.add_argument('--reference-index')
+    build.add_argument('--target-register')
     build.add_argument('--target-decoded-sha256', default='')
     build.add_argument('--out-dir', required=True)
     build.set_defaults(func=cmd_build)
