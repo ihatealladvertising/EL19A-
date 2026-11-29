@@ -6,24 +6,32 @@
 - **Current Workbook:** `WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V58_WO65114_ThinReferenceCloseout_2026-11-21.xlsx` (149 sheets)
 - **XML Baseline:** `public/assets/aistudio/EL19A_merged_definition_v3_08a300db.xml` + `EL19A_ignition_decoded_fragment_33ea8e67.xml`
 - **Catalog Staging:** `CALIBRATIONS/discovered_tables_catalog.csv`
-- **Parsed Records:** `809` total (`14` structured v4, `795` legacy)
+- **Parsed Records:** `810` total (`15` structured v4, `795` legacy)
 
 ## Lane Allocation (Zero-Collision Prefixes)
 
 | Lane | ID Range | Highest Used | Next Free | Session Assignment |
 |---|---|---|---|---|
 | `git-1` | `WO65200`–`WO69999` | `WO66051` | `WO66052` | Primary Git IDE / coordinator worker lane |
-| `aistudio` | `WO70000`–`WO79999` | `WO70050` | `WO70051` | Stateless AI Studio container lane (no local .git; disjoint files only) |
+| `aistudio` | `WO70000`–`WO79999` | `WO70051` | `WO70052` | Stateless AI Studio container lane (no local .git; disjoint files only) |
 | `git-2` | `WO80000`–`WO89999` | — | `WO80000` | Secondary Git IDE / parallel external worker lane |
 | `reserve` | `WO90000`–`WO99999` | — | `WO90000` | Reserved synthesis / coordinator batch lane |
 
 ## Active Claims & Lease Health
 
-_No active CLAIMED work orders._
+| WO | Lane | Priority | Owner | Claimed At | Lease Health | Target Scope |
+|---|---|---|---|---|---|---|
+| [WO70051](WO70051.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T03:44:30Z` | OK (0.0h / 24h) | `evidence:el19a_canonical_calibration_address_register`, `repo:evidence/wo70031_el19a_structural_readiness.tsv`, `repo:findings/index.md`, `repo:findings/records/fnd-000028.md`, `control:wo70051` |
 
 ## Target Scope Lock Table
 
-_No active hex/key scope locks held._
+| Canonical Scope Lock | Held By | Owner | Lane |
+|---|---|---|---|
+| `control:wo70051` | [WO70051](WO70051.md) | `aistudio-el19a-coordinator` | `aistudio` |
+| `evidence:el19a_canonical_calibration_address_register` | [WO70051](WO70051.md) | `aistudio-el19a-coordinator` | `aistudio` |
+| `repo:evidence/wo70031_el19a_structural_readiness.tsv` | [WO70051](WO70051.md) | `aistudio-el19a-coordinator` | `aistudio` |
+| `repo:findings/index.md` | [WO70051](WO70051.md) | `aistudio-el19a-coordinator` | `aistudio` |
+| `repo:findings/records/fnd-000028.md` | [WO70051](WO70051.md) | `aistudio-el19a-coordinator` | `aistudio` |
 
 ## Structured Queue & Dependency Unblocking
 
