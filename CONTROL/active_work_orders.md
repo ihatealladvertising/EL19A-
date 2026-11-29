@@ -145,7 +145,9 @@ The controlling execution rules are in [CONTROL/WORKER_PROTOCOL.md](WORKER_PROTO
 
 **Ordered READY backlog (FIFO; one WO at a time per lane):**
 
-**2026-11-29 EL19A definition allocation:** Worker 1's next READY item is [WO70083](WO70083.md), a P1, bounded 1.1 definition-build task using WO70078's verified map/axis inventory. It preserves the 1.0 object scope and scalar/ETC set, updates only a new 1.1 XML/manifest/report, and does not overlap coordinator-owned WO70079–WO70081 query/curve investigations. Worker 2 and Worker 3 FIFOs are unchanged.
+**2026-11-29 EL19A definition allocation:** Worker 1's current head remains [WO70083](WO70083.md), a P1, bounded 1.1 definition-build task using WO70078's verified map/axis inventory. It preserves the 1.0 object scope and scalar/ETC set, updates only a new 1.1 XML/manifest/report, and does not overlap coordinator-owned WO70079–WO70081 query/curve investigations.
+
+**2026-11-29 user-directed dependency acceleration:** Because Worker 2 is temporarily operating with reduced model capability and AI Studio is unavailable for approximately 13 hours, the user directed that Worker 1 absorb selected AI Studio work orders that are dependency blockers. Existing [WO70067](WO70067.md) (R1 synthetic regression foundation) and [WO70069](WO70069.md) (SH705x backend/Nissan profiles) are transferred from `aistudio-sh705x-worker2` to `aistudio-sh705x-worker1`; both remain `RESERVED`, unclaimed, with their objectives, dependencies, target scopes and output contracts unchanged. Worker 1's sequence is **WO70083 → WO70067 → WO70069 → WO70070 → WO70072 → WO70074 → WO70077**. WO70067 is dependency-ready now; WO70069 becomes ready after WO70067 closes. This targets the blockers for Worker 1's Reader Trace/provenance/gap-generator work while preserving WO70083 as the current FIFO head. Worker 2 retains WO70068, WO70071, WO70073, WO70075 and WO70076 under their existing owners and dependencies; Worker 3 is unchanged. No duplicate work orders were created, no other assignments were transferred, and all lanes continue one item at a time.
 
 
 
