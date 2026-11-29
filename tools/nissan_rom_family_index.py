@@ -49,7 +49,7 @@ def write_tsv_gzip(
     with gzip.GzipFile(filename='', mode='wb', fileobj=raw, compresslevel=9, mtime=0) as compressed:
         text_stream = io.TextIOWrapper(compressed, encoding='utf-8', newline='')
         try:
-            writer = csv.writer(text_stream, delimiter='\\t', lineterminator='\\n')
+            writer = csv.writer(text_stream, delimiter='\t', lineterminator='\n')
             writer.writerow(fields)
             for row in rows:
                 writer.writerow(['' if value is None else value for value in row])
