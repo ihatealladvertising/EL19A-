@@ -192,3 +192,6 @@ Allocated from the ranked candidate list supplied by the user. Allocation only: 
 
 
 **2026-11-28 user-directed transfer:** WO70046 is transferred from the coordinator FIFO to Worker 2 as its first READY task. The technical scope, dependencies, evidence inputs, authorized paths and stop boundary are unchanged. Worker 2 must follow its local-execution-only rule and prepare/read back the complete local package; shared publication remains paused by the existing integration lock. Worker 1 has no other eligible READY work order: WO70045 is already CLOSED in its report, and no closed task is reopened or reassigned.
+
+
+**2026-11-29 R1–R8 and automation follow-on allocation:** Preserve all pre-existing lane heads and FIFO entries. Worker 1 current WO70057, then WO70060 → WO70062, followed by WO70065 → WO70066 → WO70070 → WO70072 → WO70074 → WO70077. Worker 2 current WO70056, then WO70058 → WO70059 → WO70061 → WO70063 → WO70064, followed by WO70067 → WO70068 → WO70069 → WO70071 → WO70073 → WO70075 → WO70076. Worker 3 is unchanged; the pre-existing WO70048 reservation is preserved. All new reports are RESERVED, not CLAIMED. WO70073 is dependent on blocked WO70006 and must not bypass its required raw-output gate. WO70050 is already CLOSED with its published Findings package; WO70057 is now READY.
