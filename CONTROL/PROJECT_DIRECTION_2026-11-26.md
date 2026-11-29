@@ -28,6 +28,22 @@ The EL19A definition track proceeds independently and in parallel with the SH705
 
 The current release scope remains versioned and bounded. Keep explicitly deferred families (including the planned later 1D-table, DTC/CID and immobilizer work) deferred unless the user changes the release scope. A usable staged definition is the immediate goal; later releases can add depth and coverage without invalidating earlier, well-labelled structural facts.
 
+## Dedicated EL19A Axis Completion workstream (effective 2026-11-29)
+
+A separate **EL19A Axis Completion** workstream is now active, independent of generic SH705x tool-development WOs. Its purpose is to finish target-side map-axis and query-domain evidence, then carry the same method through the deferred 185 one-axis curves. This is a finite definition-completion workstream, not an invitation to repeat broad scans or chase every internal ECU status path.
+
+Authoritative plan: [CONTROL/EL19A_AXIS_COMPLETION_PLAN.md](EL19A_AXIS_COMPLETION_PLAN.md).
+
+Coordinator-owned sequence outside Worker 1/2/3 FIFOs:
+- **WO70078:** reconcile all target multidimensional map candidates against the target ROM and axis-link inventory; establish X/Y axis address, width, count, endian, raw values, orientation/order and sharing, or record a precise unresolved/held state.
+- **WO70079:** trace only unresolved map readers and classify direct ROM-axis, transformed RAM, timer-derived, inline-index or implicit/fixed query domains; promote physical units/conversions only where EL19A arithmetic supports them.
+- **WO70080:** reproduce the exact deferred 185-curve membership from source records and verify every curve's data extent, raw values, ROM-backed breakpoint vectors and sharing/linked relationships. Reconcile the four ETC schedules rather than assuming a count by subtraction.
+- **WO70081:** complete reader/query-domain and supported physical conversion classification for all 185 curves, reusing prior traces and batching by helper family.
+
+CF48D, CF49A, V6 and other Nissan definitions are targeted discovery/cross-check sources only. They may suggest what to investigate but cannot substitute for EL19A target ROM/code proof or populate an unproven physical axis. Raw/index/timer/RAM-domain axes remain explicitly labelled when physical units cannot be recovered.
+
+This workstream is coordinator-owned, is not a dependency of generic SH705x tool implementation, and does not change existing worker assignments or FIFO order. Structural inclusion and the progress of the current usable definition remain independent of full semantic completion.
+
 ## Current execution — preserve the live queue
 
 At the reviewed repository snapshot, the live register showed no ACTIVE WO and these five READY assignments:
