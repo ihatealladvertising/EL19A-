@@ -1,7 +1,7 @@
-**Integrator:** ChatGPT — complete Stage 3 541-image XML and EL19A cross-match batch
-**Purpose:** Reuse the existing shared-main integration pause for WO70082. Persist the 541-image full-geometry table observations from the family-index build, refresh the exact ECUID/CASEID/HWID-linked XML payload crosswalk against those 541 observations, run the Stage 3 ranked EL19A lead generator, add synthetic regression coverage and integrate all steps into the existing Nissan family-index Actions workflow. The new work order is coordinator-owned outside Worker 1/2/3; it does not reassign or reorder any lane. Existing Axis Completion plan and WO70078–WO70081 were already published and remotely read back; their scope and queue state remain untouched.
-**Lock handoff:** 2026-11-29 — Stage 3 assumes the existing LOCKED shared-main gate; previous Axis Completion control registration is complete. No intermediate batch writes will be published outside this WO.
-**State:** LOCKED
+**Integrator:** ChatGPT — final Stage 3 541-image XML and EL19A cross-match execution
+**Purpose:** WO70082's code, workflow and synthetic regression sources are published and remotely read back. The batch exports the 541-image full-geometry table observations, refreshes the exact ECUID/CASEID/HWID XML payload crosswalk, verifies the full identity denominator separately from table-bearing documents, runs the unified Stage 3 ranked EL19A lead generator, and preserves A1/A2/A3/A4 score breakdowns in JSON and TSV. Target self-matches are excluded from donor counts; all cross-ROM and donor evidence remains non-authoritative. This coordinator-owned WO does not consume or alter Worker 1/2/3 FIFO assignments. The gate is released so the next serialized GitHub Actions run checks out latest main and may publish only if its final freshness check confirms main did not advance during the batch.
+**Lock released:** 2026-11-29 — code/test readbacks complete; final gate-triggered Actions batch requested against current main. WO70082 remains open pending output verification and readback.
+**State:** UNLOCKED
 
 <!-- Previous gate entry (retained as history; Stage 3 now owns the active pause) -->
 **Integrator:** ChatGPT — establish dedicated EL19A Axis Completion workstream
