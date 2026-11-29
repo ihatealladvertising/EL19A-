@@ -17,6 +17,9 @@ on:
       - "tools/test_romraider_ref_index.py"
       - "tools/el19a_stage3_crossmatch.py"
       - "tools/test_el19a_stage3_crossmatch.py"
+      - "tools/el19a_release2_triage.py"
+      - "tools/test_el19a_release2_triage.py"
+      - "tools/nissan_rom_family_index.md"
       - ".github/workflows/nissan-rom-family-index.yml"
       - "EVIDENCE/rr roms/**"
       - "EVIDENCE/CF48D.xml"
@@ -60,7 +63,8 @@ jobs:
           python3 -m unittest -v \
             tools/test_romraider_ref_index.py \
             tools/test_nissan_rom_family_index.py \
-            tools/test_el19a_stage3_crossmatch.py
+            tools/test_el19a_stage3_crossmatch.py \
+            tools/test_el19a_release2_triage.py
       - name: Build scan inventory, refreshed XML reference index and 541-image structural family index
         run: |
           python3 tools/run_nissan_rom_family_index.py \
