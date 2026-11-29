@@ -9,8 +9,8 @@ EL19A `TARGET_CANDIDATE` calibration tables:
      - `EL19A_CALIBRATION_ADDRESS_REGISTER_v1.json` + `EL19A_ADDRESS_SOURCE_CROSSWALK_v1.tsv`
      - Local SH705x donor ROMs (`Juke_1TV1B` 0KHDCFDZ7, `GTR_1JF51A` 8SMF9TDE)
      - `WO65324` V6/Juke exact non-constant matches & `WO70027` V6 A2L alignments
-     - Optional full-corpus `NISSAN_BASE_TABLE_OBJECTS_2026-11-27.tsv.gz` &
-       `NISSAN_ROM_FAMILY_INDEX` components/profiles (auto-consumed in CI or when present)
+     - Required current full-corpus `nissan_rom_full_geometry_table_objects.tsv.gz` (the actual FULL_GEOMETRY observations) &
+       `NISSAN_ROM_FAMILY_INDEX` components/profiles. The older 434-layout base set is historical input only.
   2. Expanded Stage-1 RomRaider XML Corpus (`CF48D.xml`, `NissanDefinitions-master.zip`,
      `NissanDefs-master.zip`, `NissanDefs-master(1).zip`):
      - Exact-payload matches from `nissan_xml_table_payload_crosswalk.tsv` (when present)
@@ -105,7 +105,7 @@ DEFAULT_EMS3110_PAIRS: Tuple[Tuple[str, str, str], ...] = (
     ("kangoo_rd89", "EVIDENCE/renault new/ren.zip!RD89C000_INV.a2l", "EVIDENCE/renault new/ren.zip!Ori Renault Kangoo 1.6i 105cv    (CMD_obd_Ems3110).bin"),
 )
 DEFAULT_XML_CROSSWALK_TSV = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv")
-DEFAULT_BASE_TABLE_OBJECTS = Path("EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_TABLE_OBJECTS_2026-11-27.tsv.gz")
+DEFAULT_BASE_TABLE_OBJECTS = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz")
 DEFAULT_FAMILY_PROFILES_TSV = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_structural_profiles.tsv")
 DEFAULT_FAMILY_COMPONENTS_TSV = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_candidate_components.tsv")
 
@@ -710,22 +710,26 @@ def run_stage3_crossmatch(
     # Axis 1a: Local SH705x donor ROMs (1TV1B, 1JF51A)
     local_donors = _collect_local_donor_roms(donor_rom_specs)
 
-    # Axis 1b: Optional 541-ROM Base Objects + Family Components/Profiles (full CI corpus)
+    # Axis 1b: the persisted FULL_GEOMETRY corpus used by the current family build.
     base_exact_by_key: Dict[str, dict] = {}
-    base_corpus_stats = {"available": False, "rows_indexed": 0, "unique_images": 0}
+    base_corpus_stats = {
+        "available": False, "rows_indexed": 0, "unique_images": 0,
+        "unique_components": 0, "target_image_present": False,
+        "target_image_rows": 0, "path": "", "sha256": "",
+    }
     el19a_component_id = ""
     el19a_component_members: set = set()
     component_by_image: Dict[str, str] = {}
-    for row in _read_tsv(family_profiles_tsv):
+    family_profiles = _read_tsv(family_profiles_tsv)
+    family_components = _read_tsv(family_components_tsv)
+    for row in family_profiles:
         iid = str(row.get("image_id") or "")
         cid = str(row.get("candidate_component_id") or "")
         if iid and cid:
             component_by_image[iid] = cid
         if str(row.get("decoded_rom_sha256") or "").strip().lower() == target_sha256.lower():
             el19a_component_id = cid
-    if not el19a_component_id:
-        for row in _read_tsv(family_components_tsv):
-            pass
+    base_corpus_stats["candidate_components"] = len(family_components)
     if el19a_component_id:
         el19a_component_members = {
             iid for iid, cid in component_by_image.items() if cid == el19a_component_id
@@ -736,34 +740,88 @@ def run_stage3_crossmatch(
         for tc in target_candidates
         if tc.get("payload_sha256") and _parse_int_opt(tc.get("byte_length"))
     }
-    if base_table_objects and Path(base_table_objects).exists():
-        base_corpus_stats["available"] = True
+    if base_table_objects is not None:
         bpath = Path(base_table_objects)
+        if not bpath.is_file():
+            raise FileNotFoundError(f"Required Stage 3 full-geometry corpus is missing: {bpath}")
+        base_corpus_stats.update({
+            "available": True,
+            "path": str(bpath),
+            "sha256": hashlib.sha256(bpath.read_bytes()).hexdigest(),
+        })
         opener = gzip.open if bpath.suffix.lower() == ".gz" else open
+        required = {
+            "image_id", "rom_sha256", "primary_fid", "candidate_component_id",
+            "address", "extent_bytes", "table_kind", "element_type",
+            "element_width_bytes", "dim1", "dim2", "payload_sha256",
+        }
         seen_imgs = set()
+        seen_components = set()
         agg_imgs: Dict[str, set] = defaultdict(set)
         agg_fids: Dict[str, set] = defaultdict(set)
         agg_sibs: Dict[str, set] = defaultdict(set)
+        agg_components: Dict[str, set] = defaultdict(set)
+        agg_standalone: Dict[str, set] = defaultdict(set)
+        agg_target: Dict[str, bool] = defaultdict(bool)
         with opener(bpath, "rt", encoding="utf-8-sig", newline="") as fh:
-            for row in csv.DictReader(fh, delimiter="\t"):
+            reader = csv.DictReader(fh, delimiter="\t")
+            missing = required - set(reader.fieldnames or [])
+            if missing:
+                raise ValueError(
+                    "Full-geometry corpus schema is incomplete; missing: "
+                    + ", ".join(sorted(missing))
+                )
+            for row in reader:
                 base_corpus_stats["rows_indexed"] += 1
-                iid = str(row.get("image_id") or "")
+                iid = str(row.get("image_id") or "").strip()
+                sha = str(row.get("rom_sha256") or "").strip().lower()
+                if not iid or not sha:
+                    raise ValueError("Full-geometry corpus row lacks image_id or rom_sha256")
                 seen_imgs.add(iid)
-                k = f"{str(row.get('payload_sha256') or '').lower()}:{_parse_int_opt(row.get('extent_bytes'))}"
-                if k in target_payload_keys:
-                    agg_imgs[k].add(iid)
-                    fid = str(row.get("primary_fid") or "").strip().upper()
-                    if fid:
-                        agg_fids[k].add(fid)
-                    if el19a_component_id and component_by_image.get(iid) == el19a_component_id:
-                        agg_sibs[k].add(iid)
+                cid = str(row.get("candidate_component_id") or "").strip()
+                if cid:
+                    seen_components.add(cid)
+                    component_by_image.setdefault(iid, cid)
+                if sha == target_sha256.lower():
+                    base_corpus_stats["target_image_present"] = True
+                    base_corpus_stats["target_image_rows"] += 1
+                    if cid and not el19a_component_id:
+                        el19a_component_id = cid
+                    if cid:
+                        el19a_component_members.add(iid)
+                payload_sha = str(row.get("payload_sha256") or "").strip().lower()
+                extent = _parse_int_opt(row.get("extent_bytes"))
+                if not payload_sha or extent is None:
+                    continue
+                k = f"{payload_sha}:{extent}"
+                if k not in target_payload_keys:
+                    continue
+                if sha == target_sha256.lower():
+                    agg_target[k] = True
+                    continue
+                agg_imgs[k].add(iid)
+                fid = str(row.get("primary_fid") or "").strip().upper()
+                if fid:
+                    agg_fids[k].add(fid)
+                if cid:
+                    agg_components[k].add(cid)
+                else:
+                    agg_standalone[k].add(iid)
+                if el19a_component_id and cid == el19a_component_id:
+                    agg_sibs[k].add(iid)
         base_corpus_stats["unique_images"] = len(seen_imgs)
+        base_corpus_stats["unique_components"] = len(seen_components)
+        base_corpus_stats["target_component_id"] = el19a_component_id
         for k in target_payload_keys:
             base_exact_by_key[k] = {
                 "image_count": len(agg_imgs.get(k, set())),
                 "fid_count": len(agg_fids.get(k, set())),
                 "fids_sample": sorted(agg_fids.get(k, set()))[:10],
                 "component_sibling_count": len(agg_sibs.get(k, set())),
+                "component_count": len(agg_components.get(k, set())),
+                "components_sample": sorted(agg_components.get(k, set()))[:10],
+                "standalone_image_count": len(agg_standalone.get(k, set())),
+                "target_exact_present": bool(agg_target.get(k, False)),
             }
 
     # Axis 2: Expanded Stage-1 XML corpus + CI XML payload crosswalk
@@ -932,6 +990,10 @@ def run_stage3_crossmatch(
                 conservation_score += 18.0
             if base_info.get("fid_count", 0) > 1:
                 conservation_score += min(15.0, 3.0 * base_info["fid_count"])
+            # Exact payload recurrence across distinct structural components is
+            # a modest conservation lead, never a family/semantic proof.
+            if base_info.get("component_count", 0) > 0:
+                conservation_score += min(9.0, 3.0 * base_info["component_count"])
 
         # ---- Axis 2: Expanded Stage-1 XML Crosswalk ----
         pinned_xw = xml_xw_pinned_by_key.get(pkey, [])
@@ -1082,7 +1144,7 @@ def run_stage3_crossmatch(
 
         # ---- Synthesis & Priority Tier ----
         active_axes = []
-        if (not is_const) and (reg_donor_cnt > 0 or tv1b_hits or jf51a_hits or v6_a2l_exact_names or base_info.get("image_count", 0) > 1):
+        if (not is_const) and (reg_donor_cnt > 0 or tv1b_hits or jf51a_hits or v6_a2l_exact_names or base_info.get("image_count", 0) > 0 or base_info.get("component_count", 0) > 0):
             active_axes.append("A1_CONSERVATION")
         if pinned_xw or dedup_xml_leads:
             active_axes.append("A2_XML")
@@ -1165,6 +1227,10 @@ def run_stage3_crossmatch(
                 "v6_a2l_exact_symbols": v6_a2l_exact_names,
                 "base541_exact_images": base_info.get("image_count", 0),
                 "base541_exact_fids": base_info.get("fid_count", 0),
+                "base541_component_count": base_info.get("component_count", 0),
+                "base541_components_sample": base_info.get("components_sample", []),
+                "base541_standalone_images": base_info.get("standalone_image_count", 0),
+                "base541_target_exact_present": base_info.get("target_exact_present", False),
                 "component_siblings_conserved": base_info.get("component_sibling_count", 0),
             },
             "axis2_expanded_xml": {
@@ -1250,6 +1316,10 @@ def run_stage3_crossmatch(
             "unresolved_nonconst_with_tight_wo70046_bracket": sum(1 for r in nonconst_unresolved if r["axis3_wo70046_bracket"]["candidate_count"] > 0),
             "unresolved_nonconst_with_tight_juke_bracket": sum(1 for r in nonconst_unresolved if r["axis3_wo70046_bracket"]["juke"]["candidate_count"] > 0),
             "unresolved_nonconst_with_m4r_shape_or_pearson": sum(1 for r in nonconst_unresolved if r["axis4_m4r_cross_arch"]["leads"]),
+            "unresolved_nonconst_with_541_exact_images": sum(1 for r in nonconst_unresolved if r["axis1_conservation"]["base541_exact_images"] > 0),
+            "unresolved_nonconst_with_541_component_support": sum(1 for r in nonconst_unresolved if r["axis1_conservation"]["base541_component_count"] > 0),
+            "unresolved_nonconst_with_541_multi_component_support": sum(1 for r in nonconst_unresolved if r["axis1_conservation"]["base541_component_count"] > 1),
+            "unresolved_nonconst_with_541_target_exact_present": sum(1 for r in nonconst_unresolved if r["axis1_conservation"]["base541_target_exact_present"]),
         },
         "anchor_chain": anchor_chain,
         "juke_anchor_chain": juke_anchor_chain,
@@ -1282,6 +1352,10 @@ TSV_FIELDS: Tuple[str, ...] = (
     "v6_a2l_exact_symbols",
     "base541_exact_images",
     "base541_exact_fids",
+    "base541_component_count",
+    "base541_component_siblings",
+    "base541_standalone_images",
+    "base541_target_exact_present",
     "xml_pinned_exact_hits",
     "xml_same_addr_geom_hits",
     "top_xml_leads",
@@ -1320,6 +1394,10 @@ def to_tsv_rows(report: dict) -> List[Dict[str, Any]]:
             "v6_a2l_exact_symbols": ";".join(a1["v6_a2l_exact_symbols"]),
             "base541_exact_images": a1["base541_exact_images"],
             "base541_exact_fids": a1["base541_exact_fids"],
+            "base541_component_count": a1["base541_component_count"],
+            "base541_component_siblings": a1["component_siblings_conserved"],
+            "base541_standalone_images": a1["base541_standalone_images"],
+            "base541_target_exact_present": str(a1["base541_target_exact_present"]).upper(),
             "xml_pinned_exact_hits": a2["pinned_exact_crosswalk_hits"],
             "xml_same_addr_geom_hits": a2["same_address_geometry_hits"],
             "top_xml_leads": "; ".join(f"{x['name']}({x['xmlid']}:{x['dim_compat']})" for x in a2["leads"][:3]),
@@ -1353,7 +1431,8 @@ def render_markdown_summary(report: dict) -> str:
         f"- **WO70046 Monotonic Anchor Chains:** V6 `{prov['wo70046_v6_monotonic_anchor_chain_len']}` anchored points (`{prov['wo70017_v6_objects']}` V6 A2L objects); Juke `{prov['wo70046_juke_monotonic_anchor_chain_len']}` anchored points (`{prov['wo70017_juke_objects']}` Juke A2L objects)",
         f"- **Local Donor SH705x ROMs:** " + ", ".join(f"{r['label']} (`{r['fid']}`, {r['table_count']} tables)" for r in prov["local_donor_roms"]),
         f"- **EMS3110 / M4R Cross-Arch Vectors:** " + ", ".join(f"{b['cal_family']} ({b['extracted_vectors']} vectors)" for b in prov["ems3110_buckets"]),
-        f"- **541-ROM Full-Corpus Base Objects Attached:** `{prov['full_corpus_base_objects']['available']}` (`{prov['full_corpus_base_objects']['unique_images']}` images, `{prov['full_corpus_base_objects']['rows_indexed']}` rows)",
+        f"- **541-ROM Full-Corpus Base Objects Attached:** `{prov['full_corpus_base_objects']['available']}` (`{prov['full_corpus_base_objects']['unique_images']}` images, `{prov['full_corpus_base_objects']['rows_indexed']}` rows, `{prov['full_corpus_base_objects'].get('unique_components', 0)}` components)",
+        f"- **Full-Corpus Target Link:** target image present=`{prov['full_corpus_base_objects'].get('target_image_present', False)}`, target rows=`{prov['full_corpus_base_objects'].get('target_image_rows', 0)}`, component=`{prov['full_corpus_base_objects'].get('target_component_id', '')}`, source SHA-256=`{prov['full_corpus_base_objects'].get('sha256', '')}`",
         "",
         "## Priority Tiers & Signal Coverage (Unresolved Non-Constant)",
         "",
@@ -1371,6 +1450,8 @@ def render_markdown_summary(report: dict) -> str:
         f"- `WO70046` tight V6 monotonic bracket candidates: **{summ['unresolved_nonconst_with_tight_wo70046_bracket']}**",
         f"- `WO70046` tight Juke monotonic bracket candidates: **{summ['unresolved_nonconst_with_tight_juke_bracket']}**",
         f"- `M4R`/`Kangoo` EMS3110 normalized shape / `r >= 0.990` leads: **{summ['unresolved_nonconst_with_m4r_shape_or_pearson']}**",
+        f"- 541-image exact payload donors: **{summ['unresolved_nonconst_with_541_exact_images']}**",
+        f"- 541-image structural-component support: **{summ['unresolved_nonconst_with_541_component_support']}** (multi-component: **{summ['unresolved_nonconst_with_541_multi_component_support']}**)",
         "",
     ])
 
@@ -1386,7 +1467,7 @@ def render_markdown_summary(report: dict) -> str:
             a2 = r["axis2_expanded_xml"]
             a3 = r["axis3_wo70046_bracket"]
             a4 = r["axis4_m4r_cross_arch"]
-            a1_txt = f"R={a1['register_exact_donor_roms']}, 1TV1B={a1['juke_1tv1b_exact_hits']}, 1JF51A={a1['gtr_1jf51a_exact_hits']}"
+            a1_txt = f"541={a1['base541_exact_images']} donors/{a1['base541_component_count']} comps, R={a1['register_exact_donor_roms']}, 1TV1B={a1['juke_1tv1b_exact_hits']}, 1JF51A={a1['gtr_1jf51a_exact_hits']}"
             if a1["v6_a2l_exact_symbols"]:
                 a1_txt += f", V6={','.join(a1['v6_a2l_exact_symbols'][:2])}"
             xml_txt = f"{a2['leads'][0]['name']} ({a2['leads'][0]['xmlid']})" if a2["leads"] else "-"
