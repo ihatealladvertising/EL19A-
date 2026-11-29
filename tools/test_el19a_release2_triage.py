@@ -20,6 +20,7 @@ from el19a_release2_triage import (  # noqa: E402
     MISSING_15_ADDRESSES,
     _is_constant_step_ramp,
     _pearson,
+    _index_crosswalk_by_sha,
     build_stage2_triage,
     decode_raw_values,
     reconstruct_cal_slice_from_lst,
@@ -78,6 +79,34 @@ class TestEl19aRelease2TriageHelpers(unittest.TestCase):
                     m4r_s19=None,
                     stage1_xml_inputs=(),
                 )
+
+
+class TestCompressedCrosswalkReader(unittest.TestCase):
+    def test_reads_compressed_xml_payload_crosswalk_by_hash(self) -> None:
+        import gzip
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "nissan_xml_table_payload_crosswalk.tsv.gz"
+            fields = [
+                "crosswalk_id", "payload_sha256", "counterpart_payload_sha256",
+                "xml_source_path", "xml_ecuid", "table_name", "storageaddress_hex",
+            ]
+            with gzip.open(path, "wt", encoding="utf-8", newline="") as stream:
+                writer = csv.DictWriter(stream, fieldnames=fields, delimiter="\\t", lineterminator="\\n")
+                writer.writeheader()
+                writer.writerow({
+                    "crosswalk_id": "XW:1",
+                    "payload_sha256": "a" * 64,
+                    "counterpart_payload_sha256": "b" * 64,
+                    "xml_source_path": "donor.xml",
+                    "xml_ecuid": "FID_TEST",
+                    "table_name": "Test table",
+                    "storageaddress_hex": "0x01000",
+                })
+            result = _index_crosswalk_by_sha(path)
+            self.assertEqual(len(result["a" * 64]), 1)
+            self.assertEqual(len(result["b" * 64]), 1)
+            self.assertEqual(result["a" * 64][0]["crosswalk_id"], "XW:1")
 
 
 class TestStage2PinnedRepositoryTriage(unittest.TestCase):
