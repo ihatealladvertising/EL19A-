@@ -19,20 +19,11 @@
 
 ## Active Claims & Lease Health
 
-| WO | Lane | Priority | Owner | Claimed At | Lease Health | Target Scope |
-|---|---|---|---|---|---|---|
-| [WO70052](WO70052.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T03:52:08Z` | OK (0.0h / 24h) | `repo:lib/romtool`, `repo:lib/__init__.py`, `repo:tools/validate_address_registry.py`, `repo:tools/test_address_registry.py`, `repo:.github/workflows/sh7058-scanner-tests.yml`, `control:wo70052` |
+_No active CLAIMED work orders._
 
 ## Target Scope Lock Table
 
-| Canonical Scope Lock | Held By | Owner | Lane |
-|---|---|---|---|
-| `control:wo70052` | [WO70052](WO70052.md) | `aistudio-el19a-coordinator` | `aistudio` |
-| `repo:.github/workflows/sh7058-scanner-tests.yml` | [WO70052](WO70052.md) | `aistudio-el19a-coordinator` | `aistudio` |
-| `repo:lib/__init__.py` | [WO70052](WO70052.md) | `aistudio-el19a-coordinator` | `aistudio` |
-| `repo:lib/romtool` | [WO70052](WO70052.md) | `aistudio-el19a-coordinator` | `aistudio` |
-| `repo:tools/test_address_registry.py` | [WO70052](WO70052.md) | `aistudio-el19a-coordinator` | `aistudio` |
-| `repo:tools/validate_address_registry.py` | [WO70052](WO70052.md) | `aistudio-el19a-coordinator` | `aistudio` |
+_No active hex/key scope locks held._
 
 ## Structured Queue & Dependency Unblocking
 
@@ -46,6 +37,7 @@
 
 | WO | Lane | Priority | Owner | Closed/Claimed Timestamp | Title |
 |---|---|---|---|---|---|
+| [WO70052](WO70052.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T03:52:08Z` | Build the reusable ROM address-registry reader and EL19A profile validator |
 | [WO70051](WO70051.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T03:44:30Z` | Freeze EL19A calibration addresses and publish the canonical target register |
 | [WO70047](WO70047.md) | `aistudio` | P1 | `aistudio-readertrace-worker1` | `2026-11-28T13:55:02Z` | Resolve EL19A 0x0F10E grid wording and Stage-16 listing provenance |
 | [WO70046](WO70046.md) | `aistudio` | P2 | `aistudio-readertrace-worker2` | `2026-11-28T15:40:00Z` | Reproduce donor A2L address-order alphabetical correlation |
