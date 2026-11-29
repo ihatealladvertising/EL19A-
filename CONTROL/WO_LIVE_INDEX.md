@@ -30,14 +30,13 @@ _No active hex/key scope locks held._
 | WO | Declared Status | Effective State | Priority | Depends On | Title |
 |---|---|---|---|---|---|
 | [WO70048](WO70048.md) | `RESERVED` | READY | P1 | `WO70017`, `WO70026`, `WO70039` | Recursive EVIDENCE XML inventory and cross-ROM calibration-source reconciliation |
-| [WO70067](WO70067.md) | `RESERVED` | READY | P1 | `WO70055`, `WO70056`, `WO70066` | Implement the R1 synthetic regression foundation for canonical SH705x data contracts |
-| [WO70068](WO70068.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70055`, `WO70067` | Retire duplicate A2L parsers and the matcher fixed-buffer ROM loader |
-| [WO70069](WO70069.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70055`, `WO70067` | Extract the SH705x processor backend and Nissan ECU profiles |
+| [WO70068](WO70068.md) | `RESERVED` | READY | P2 | `WO70055`, `WO70067` | Retire duplicate A2L parsers and the matcher fixed-buffer ROM loader |
+| [WO70069](WO70069.md) | `RESERVED` | READY | P2 | `WO70055`, `WO70067` | Extract the SH705x processor backend and Nissan ECU profiles |
 | [WO70070](WO70070.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70041`, `WO70042`, `WO70043`, `WO70044`, `WO70067`, `WO70069` | Specify Reader Trace v0.2 control-flow and per-call provenance |
 | [WO70071](WO70071.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70067`, `WO70069`, `WO70070` | Implement Reader Trace v0.2 bounded CFG and per-call state propagation |
-| [WO70072](WO70072.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70051`, `WO70055`, `WO70059`, `WO70065`, `WO70067` | Specify deterministic EL19A 1.0 definition provenance and build manifest |
+| [WO70072](WO70072.md) | `RESERVED` | READY | P2 | `WO70051`, `WO70055`, `WO70059`, `WO70065`, `WO70067` | Specify deterministic EL19A 1.0 definition provenance and build manifest |
 | [WO70073](WO70073.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70006`, `WO70058`, `WO70059`, `WO70065`, `WO70067`, `WO70072` | Implement deterministic EL19A 1.0 build and provenance manifest |
-| [WO70074](WO70074.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70031`, `WO70051`, `WO70055`, `WO70059`, `WO70066`, `WO70067` | Specify a deterministic evidence-gap and investigation work-order generator |
+| [WO70074](WO70074.md) | `RESERVED` | READY | P2 | `WO70031`, `WO70051`, `WO70055`, `WO70059`, `WO70066`, `WO70067` | Specify a deterministic evidence-gap and investigation work-order generator |
 | [WO70075](WO70075.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70059`, `WO70067`, `WO70074` | Implement the deterministic evidence-gap analyzer and draft-WO generator |
 | [WO70076](WO70076.md) | `RESERVED` | WAITING_DEPS | P3 | `WO70055`, `WO70058`, `WO70059`, `WO70067`, `WO70069` | Implement hash-validated optional evidence providers for the SH705x workbench |
 | [WO70077](WO70077.md) | `RESERVED` | WAITING_DEPS | P3 | `WO70074`, `WO70075`, `WO70076` | Design the optional AI advisory and local-model integration boundary |
@@ -52,6 +51,7 @@ _No active hex/key scope locks held._
 | [WO70083](WO70083.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-29T21:19:28Z` | Build an axis-reconciled EL19A 1.1 RomRaider definition candidate |
 | [WO70082](WO70082.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T17:24:59Z` | Complete Stage 3's 541-image XML payload bridge and unified EL19A lead batch |
 | [WO70078](WO70078.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T18:29:55Z` | Reconcile every target EL19A map against the ROM and X/Y axis-link inventory |
+| [WO70067](WO70067.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-29T21:35:47Z` | Implement the R1 synthetic regression foundation for canonical SH705x data contracts |
 | [WO70066](WO70066.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-29T07:18:18Z` | Specify the remaining R1 synthetic regression matrix for canonical SH705x modules |
 | [WO70065](WO70065.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-29T07:03:44Z` | Prove or bound the EL19A file-offset versus ROM-effective-address domain |
 | [WO70064](WO70064.md) | `aistudio` | P3 | `aistudio-workbench-worker2` | `2026-11-29T12:40:00Z` | Refactor workbench command boundaries after regression hardening |
@@ -73,4 +73,3 @@ _No active hex/key scope locks held._
 | [WO70047](WO70047.md) | `aistudio` | P1 | `aistudio-readertrace-worker1` | `2026-11-28T13:55:02Z` | Resolve EL19A 0x0F10E grid wording and Stage-16 listing provenance |
 | [WO70046](WO70046.md) | `aistudio` | P2 | `aistudio-readertrace-worker2` | `2026-11-28T15:40:00Z` | Reproduce donor A2L address-order alphabetical correlation |
 | [WO70045](WO70045.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-28T13:55:00Z` | Reconcile Release 1 scalar alignment against the scope matrix and shipped XML |
-| [WO70044](WO70044.md) | `aistudio` | P1 | `aistudio-readertrace-integrator` | `2026-11-28T05:30:00Z` | Apply production-backed per-call static flow to EL19A 0x10F8A |
