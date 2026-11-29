@@ -2,7 +2,7 @@
 
 **Status:** SEEDED — TWO A2L SYNTHESIS BATCHES MIGRATED; ONGOING  
 **Authority:** This index is the entry point for calibration interpretation. See [README](README.md) for the full schemas and the mandatory XML build gate.  
-**Index revision:** `REC-000029` — WO70054 records the owner-directed EL19A 1.0 scope extension: all seven ETC entries are represented with A2L symbol/description titles and bounded display/scaling; prior target firmware findings remain unchanged. Previous `FND-000028` / `REC-000028` and earlier revisions are retained as history.
+**Index revision:** `FND-000029` / `REC-000030` / `REC-000031` — WO70050 resolves the `0x848A`/`0x848B` address-space and Drive/Neutral identity claims and the `0x8550` `mDSHCUT` interpretation additively: the ROM scalar selection and raw scalar/compare mechanics survive, while the D/N donor assignment and the `FFFF1DB4`-dependent dashpot chain fail. Previous `REC-000029` (WO70054 owner-directed 1.0 scope extension), `FND-000028` / `REC-000028` and earlier revisions are retained as history.
 
 ## Record schema
 
@@ -21,8 +21,8 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 | `0xE678–0xE687`, `0xE688–0xE697` | `FND-000001` | `REC-000001`, `REC-000029` | Both ETC 16-point schedules included; user-finalized RPM/raw×2 display only; timer-derived runtime query remains separate. |
 | `0xF3D6`/`0xF3C6`, `0xF3DE`/`0xF3CE` | `FND-000002` | `REC-000002`, `REC-000029` | Two raw 8-point ETC schedules included on target ROM axes; donor TVO degree/RPM conversions and main/secondary labels remain candidates only. |
 | `0x9B2E`, `0x9C2E`, `0x9DAE`; axes `0xE4AC`/`0xE4BC` | `FND-000003`, `FND-000017` | `REC-000003`, `REC-000019` | Three distinct placements; successor X=`0xE4AC`, Y=`0xE4BC` (baseline child order corrected); axes raw, ignition/knock labels provisional. |
-| `0x848A`, `0x848B`; donor `0x90EA` | `FND-000004` | `REC-000004`, `REC-000029` | Included with A2L candidate titles and user-approved ×0.78125 display; D/N identity remains with WO70050; separate from mDDPAPO. |
-| `0x8550` | — | `REC-000029` | Included as raw UBYTE with `mDSHCUT` candidate title only; no Celsius conversion or physical consumer claim; WO70050 pending. |
+| `0x848A`, `0x848B`; donor `0x90EA` | `FND-000004` | `REC-000004`, `REC-000029`, `REC-000030` | ROM UBYTE pair selection and user-approved ×0.78125 display survive; `FFFF848A` RAM reads are a different address space and `FFFF848B` is unreferenced; D/N donor assignment UNSUPPORTED; `mDDPAPO` donor-only and separate from the screenshot scalar. |
+| `0x8550` | `FND-000029` | `REC-000029`, `REC-000031` | Included as raw UBYTE with `mDSHCUT` candidate title only; reported reader/compare mechanics survive without `FFFF1DB4`; no `FFFF1018` gate, dashpot endpoint, Celsius conversion or donor `0x84C4` claim; true `0x4044A` store destination unresolved. |
 | `0x0E904`; axis `0x0FA62` | `FND-000005` | `REC-000005` | XML v3 static `0–240` axis is wrong; future build uses explicit UWORD axis at `0x0FA62`; no XML edit in this revision. |
 | `0x0F406` | `FND-000006` | `REC-000006` | Strong `mTTWN` donor candidate by geometry/output/context; `20 mV/count` is conditional on unknown board AVref; physical identity MED-LOW and unpromoted. |
 | `0x0B756`, `0x0B7D6`; axes `0x0FCFC`/`0x0FD3C` | `FND-000007` | `REC-000007` | Distinct parallel 8×8 UWORD correction surfaces with raw shared queries; `B7D6` constant-neutral; donor RPM/ms/N×TP semantics unpromoted. |
@@ -118,6 +118,7 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 - F3D6/F3DE donor TVO conversions versus target ×13/clamp path: donor semantics retained as comparison only (`REC-000002`).
 - 9B2E dynamic-axis label and XML ignition/knock overlays versus fixed GBR-rooted axes, identical `9C2E`/`9DAE` payloads and bit-7 disposition (`REC-000003`).
 - 0x848A/B, mDDPAPO and the single 52.34% screenshot scalar: kept as three distinct roles (`REC-000004`).
+- ROM `0x848A`/`0x848B` selection versus WO65847's RAM `FFFF848A` reads and unrefuted ROM mechanics: address spaces separated additively; ROM pair and display preserved, donor D/N assignment downgraded to UNSUPPORTED (`REC-000030`).
 - E904 static inline axis versus verified explicit `0x0FA62` axis and interpolation (`REC-000005`).
 - `0x0F406` exact nominal-5-V `20/160 mV` claim versus external AVref and conditional compatibility (`REC-000006`).
 - `0x0B756/0x0B7D6` compact callsite/“query unavailable” summary versus corrected calls, staged results and parallel first consumers, with physical units still open (`REC-000007`).
@@ -135,12 +136,13 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 - `0x0DE6E`/`0x0E2ED` ordinary independent-curve presentation versus reciprocal R4=data/R5=axis use at `0x05B23A`/`0x05B26A`; linked/edit-coupled handling recorded in `REC-000025`; outside `0x05AB5A` PC is unverified.
 - The matcher lead's "8×8 UWORD … 128 elements / 256 bytes" and its "companion caller reference" framing versus the code-derived 64-element/128-byte extent and same-function sibling-lookup roles; a 256-byte `0x0D856` would overlap the Verified 16×16 table at `0x0D8D6` (`REC-000026`, `FND-000024`).
 - The "`0x77616` six-call V6 function match" framing versus the code: `0x77616` is a `sts.l pr,@-r15` inside `sub_77608`'s prologue, the function performs sixteen indexed lookups over twenty ROM-byte references, the six calls address six objects because `0x103A4` was omitted, and two of six donor symbols (`mTCREM` 4-point UWORD, `mTDLMFD` 8-point UBYTE) have no target object of their point count; WO65319's endpoint boundary stands (`REC-000027`, `FND-000025`).
+- The `0x8550 = mDSHCUT` hysteresis/gate explanation versus WO65865's no-reader/no-writer result for `FFFF1DB4` and WO65886's separate `FFFF355D`/`FFFF34E7` cells: raw scalar and compare mechanics retained, state flag/consumer/dashpot endpoint negated, donor metadata unpromoted (`FND-000029`, `REC-000031`).
 | `0x0DAB6`, `0x0DE6E`, `0x0E2ED`, `0x0E434`, `0x0E590`, `0x0E8B0`, `0x0EB78`, `0x0F536`, `0x10266`, `0x102FC`, `0x1064C`, `0x10CC2`, `0x12A4E`, `0x12D18`, `0x10FFA` (15 non-trivial caller-backed tables absent from Release 1 XML); reciprocal pair `0x0DE6E`/`0x0E2ED`; variant trio `0x10CC2`/`0x12A4E`/`0x12D18` | `FND-000027` (pair mechanics `FND-000022`) | `REC-000028` (pair relationship `REC-000025` upheld) | All 15 missing-XML tables have exact cross-generation donor payload matches (12/15 outside EL13A/8W83B), confirming they are real table payloads with verified geometry/extent and are raw/provisional inclusion candidates; trio is one duplicated 16×1 UWORD vector conserved in EL58B/EL59B (`0x0BE6A`/raw `0x0CE98`) and Juke06/08 (`0x13DDA`/raw `0x16454`) and differing in EL13A/8W83B/8W94B; CF48D `0xD216`/`0xD256` are donor labels only. |
 
 ## EL19A 1.0 owner-directed release scope
 
 - `REC-000029` records the 2026-11-29 direction to include every object from `CALIBRATIONS/f501_ETC.xml` in the user-facing 1.0 definition. Four 2D schedules were added; the three existing scalar entries use A2L symbol/description candidate titles.
-- Runtime/display boundaries remain those recorded by `FND-000001`, `FND-000002` and `FND-000004`. `0x8550` remains raw pending WO70050.
+- Runtime/display boundaries remain those recorded by `FND-000001`, `FND-000002` and `FND-000004`, with the `0x848A`/`0x848B` and `0x8550` reconciliations in `REC-000030`/`REC-000031`. `0x8550` remains raw with a candidate title only; no `FFFF1DB4` consumer, dashpot endpoint, Celsius conversion or donor `mDSHCUT` function is represented.
 - CF48D/CF49A/6J109 XMLs are presentation references only; no donor ROM address, axis or conversion has been transferred.
 
 ## Promotion rule
