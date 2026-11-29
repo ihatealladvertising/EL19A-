@@ -105,7 +105,7 @@ jobs:
           assert xw_summary.get("docs_total", 0) > 0, xw_summary
           assert xw_summary.get("docs_linked_exact_fid", 0) > 0, xw_summary
           with crosswalk_path.open("r", encoding="utf-8-sig", newline="") as stream:
-              xw = csv.DictReader(stream, delimiter="\\t")
+              xw = csv.DictReader(stream, delimiter="\t")
               xw_rows = list(xw)
           assert xw_rows, "XML payload crosswalk is empty"
           assert all(str(row.get("is_target_proof", "")).lower() in ("false", "0", "no") for row in xw_rows), "XML rows may not be target proof"
