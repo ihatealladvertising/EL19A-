@@ -418,7 +418,7 @@ class DeterministicCrosswalkGzipTests(unittest.TestCase):
             b = idx.write_tsv_gzip(second, ["crosswalk_id", "classification", "is_target_proof"], rows)
             self.assertEqual(first.read_bytes(), second.read_bytes())
             self.assertEqual(a["sha256"], b["sha256"])
-            self.assertEqual(a["compression"], "gzip_mtime_0_fixed_filename")
+            self.assertEqual(a["compression"], "gzip_mtime_0_fixed_filename_level_1")
             with gzip.open(first, "rt", encoding="utf-8", newline="") as stream:
                 decoded = list(csv.DictReader(stream, delimiter="\t"))
             self.assertEqual(len(decoded), 2)
