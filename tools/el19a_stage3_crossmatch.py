@@ -13,7 +13,7 @@ EL19A `TARGET_CANDIDATE` calibration tables:
        `NISSAN_ROM_FAMILY_INDEX` components/profiles. The older 434-layout base set is historical input only.
   2. Expanded Stage-1 RomRaider XML Corpus (`CF48D.xml`, `NissanDefinitions-master.zip`,
      `NissanDefs-master.zip`, `NissanDefs-master(1).zip`):
-     - Exact-payload matches from `nissan_xml_table_payload_crosswalk.tsv` (when present)
+     - Exact-payload matches from `nissan_xml_table_payload_crosswalk.tsv.gz` (when present)
        or direct linked-ROM extraction on local donors
      - Exact same-address + geometry-compatible XML leads (`donor`, never target proof)
   3. `WO70046` Monotonic Address-Order Priors + `WO70017` A2L Neighbor Brackets:
@@ -104,7 +104,7 @@ DEFAULT_EMS3110_PAIRS: Tuple[Tuple[str, str, str], ...] = (
     ("m4r712", "EVIDENCE/renault new/m4r/m4r_2/RD96C000_INV.A2L", "EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_BMS.ULP"),
     ("kangoo_rd89", "EVIDENCE/renault new/ren.zip!RD89C000_INV.a2l", "EVIDENCE/renault new/ren.zip!Ori Renault Kangoo 1.6i 105cv    (CMD_obd_Ems3110).bin"),
 )
-DEFAULT_XML_CROSSWALK_TSV = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv")
+DEFAULT_XML_CROSSWALK_TSV = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz")
 DEFAULT_BASE_TABLE_OBJECTS = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz")
 DEFAULT_FAMILY_PROFILES_TSV = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_structural_profiles.tsv")
 DEFAULT_FAMILY_COMPONENTS_TSV = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_candidate_components.tsv")
@@ -880,7 +880,8 @@ def run_stage3_crossmatch(
         xw_path = Path(xml_crosswalk_tsv)
         if not xw_path.is_file():
             raise FileNotFoundError(f"Required refreshed Stage 1 XML crosswalk is missing: {xw_path}")
-        with xw_path.open("r", encoding="utf-8-sig", newline="") as xw_stream:
+        xw_opener = gzip.open if xw_path.suffix.lower() == ".gz" else open
+        with xw_opener(xw_path, "rt", encoding="utf-8-sig", newline="") as xw_stream:
             xw_reader = csv.DictReader(xw_stream, delimiter="\t")
             xw_fields = set(xw_reader.fieldnames or [])
             xw_rows = list(xw_reader)
@@ -952,7 +953,7 @@ def run_stage3_crossmatch(
         family_index_summary = family_run.get("index_summary") or {}
         family_xml_summary = family_index_summary.get("xml_table_payload_crosswalk_summary") or {}
         family_full = family_index_summary.get("full_geometry_table_objects") or {}
-        expected_xw_sha = (family_run.get("output_hashes") or {}).get("nissan_xml_table_payload_crosswalk.tsv", "")
+        expected_xw_sha = (family_run.get("output_hashes") or {}).get(Path(xml_crosswalk_tsv).name, "")
         expected_full_sha = (family_run.get("output_hashes") or {}).get("nissan_rom_full_geometry_table_objects.tsv.gz", "")
         if expected_xw_sha and xml_xw_stats.get("sha256") != expected_xw_sha:
             raise ValueError("Stage 3 XML crosswalk SHA-256 does not match the family-index run summary")
