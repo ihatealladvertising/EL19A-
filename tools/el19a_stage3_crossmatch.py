@@ -1428,6 +1428,10 @@ def run_stage3_crossmatch(
 TSV_FIELDS: Tuple[str, ...] = (
     "priority_tier",
     "composite_stage3_score",
+    "axis1_conservation_score",
+    "axis2_xml_score",
+    "axis3_order_bracket_score",
+    "axis4_m4r_shape_score",
     "address_hex",
     "geometry",
     "element_type",
@@ -1470,6 +1474,10 @@ def to_tsv_rows(report: dict) -> List[Dict[str, Any]]:
         rows.append({
             "priority_tier": rec["priority_tier"],
             "composite_stage3_score": rec["composite_stage3_score"],
+            "axis1_conservation_score": rec["score_breakdown"]["axis1_conservation"],
+            "axis2_xml_score": rec["score_breakdown"]["axis2_xml"],
+            "axis3_order_bracket_score": rec["score_breakdown"]["axis3_order_bracket"],
+            "axis4_m4r_shape_score": rec["score_breakdown"]["axis4_m4r_shape"],
             "address_hex": rec["address_hex"],
             "geometry": rec["geometry"],
             "element_type": rec["element_type"],
@@ -1527,9 +1535,12 @@ def render_markdown_summary(report: dict) -> str:
         f"- **Local Donor SH705x ROMs:** " + ", ".join(f"{r['label']} (`{r['fid']}`, {r['table_count']} tables)" for r in prov["local_donor_roms"]),
         f"- **EMS3110 / M4R Cross-Arch Vectors:** " + ", ".join(f"{b['cal_family']} ({b['extracted_vectors']} vectors)" for b in prov["ems3110_buckets"]),
         f"- **541-ROM Full-Corpus Base Objects Attached:** `{prov['full_corpus_base_objects']['available']}` (`{prov['full_corpus_base_objects']['unique_images']}` images, `{prov['full_corpus_base_objects']['rows_indexed']}` rows, `{prov['full_corpus_base_objects'].get('unique_components', 0)}` components)",
-        f"- **Full-Corpus Target Link:** target image present=`{prov['full_corpus_base_objects'].get('target_image_present', False)}`, target rows=`{prov['full_corpus_base_objects'].get('target_image_rows', 0)}`, component=`{prov['full_corpus_base_objects'].get('target_component_id', '')}`, source SHA-256=`{prov['full_corpus_base_objects'].get('sha256', '')}`",
+        f"- **Full-Corpus Target Link:** target image present=`{prov['full_corpus_base_objects'].get('target_image_present', False)}`, target rows=`{prov['full_corpus_base_objects'].get('target_image_rows', 0)}`, component=`{prov['full_corpus_base_objects'].get('target_component_id', '') or 'NO_MULTI_IMAGE_COMPONENT'}`, source SHA-256=`{prov['full_corpus_base_objects'].get('sha256', '')}`",
         "",
         "## Priority Tiers & Signal Coverage (Unresolved Non-Constant)",
+        "",
+        "> **Tier terminology:** T1/T2 “multi-axis” means two or more independent evidence channels (A1–A4) are active; it does not describe the physical dimensions of the EL19A table. The table geometry remains in the separate Dim column.",
+        "> **Target self-match boundary:** the 541-corpus target-exact flag is a byte-coverage check against the pinned EL19A image. It is not counted as donor image/FID/component support and is not an independent corroboration signal.",
         "",
     ]
     for k, v in sorted(summ["tier_counts"].items()):
