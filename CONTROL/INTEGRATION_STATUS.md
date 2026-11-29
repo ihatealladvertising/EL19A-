@@ -1,19 +1,10 @@
-**Integrator:** ChatGPT — user-directed EL19A ignition-family caller/query/result work orders and payload Finding
-**Purpose:** UNLOCKED — published and verified the three-step Worker 2 ignition-family sequence WO70084–WO70086; stored the full CF48D↔EL19A 256-cell correspondence in `EVIDENCE/EL19A_IGNITION_FAMILY/cross_rom_payload_correspondence_v1.tsv`; published `FND-000030` and `REC-000032`; updated `FINDINGS/INDEX.md`; registered the FIFO in `CONTROL/active_work_orders.md`. WO70084 is READY; WO70085 waits on WO70084; WO70086 waits on WO70085. No calibration XML, ROM/LST/A2L, workbook, catalogue, canonical numeric address register or tool source was modified.
-**Verified artifact blobs:**
-- `CONTROL/WO70084.md` — `29506fa45e328ff96c30670289533a0b395f5075`
-- `CONTROL/WO70085.md` — `53682b17ac47584cb1b8a0f38419d7148b96cb98`
-- `CONTROL/WO70086.md` — `e095c3f45686fac05d5e5a3271449307fae6b4d5`
-- `EVIDENCE/EL19A_IGNITION_FAMILY/cross_rom_payload_correspondence_v1.tsv` — `a5e3e80b9e6af18ae95e488250c25af51064eed9`
-- `FINDINGS/records/FND-000030.md` — `e1a7be147d350134659f8d997aaa5afadf0bd503`
-- `FINDINGS/reconciliations/REC-000032.md` — `36c4cd82b517ae8f07e0be23f52a8776210e219d`
-- `FINDINGS/INDEX.md` — `bd9b209abb3ff295b2bdff13baff3ce4ad9deec8`
-- `CONTROL/active_work_orders.md` — `a47165bf8823fc31068f8d9a45d51eb70c7f34ca`
-- `CONTROL/WO_LIVE_INDEX.md` — `31b4c2ca8c0ee97e6c66a8baa3a3818342b2cbc4`
-**Lock released:** 2026-11-29T22:45:01.682Z — all nine substantive artifacts plus the integration gate were fetched from remote main and content-checked.
-**State:** UNLOCKED
+**Integrator:** ChatGPT — user-directed EL19A 1.2 definition increment and selective non-ignition map follow-up
+**Purpose:** LOCKED — publish WO70087 for the additive EL19A 1.2 definition/metadata revision, WO70088 for a separate Worker 2 targeted non-ignition map consumer trace, and register the two FIFO assignments. The 1.2 definition task is independent of unfinished reader/query investigations; WO70088 is explicitly non-release-blocking. Deferred one-axis curve and diagnostic/DTC/CID/immobilizer scope remains future-version work.
+**Lock acquired:** 2026-11-29T22:54:53.664Z — latest gate fetched from main and verified UNLOCKED; next IDs/paths and REC-000033 path verified unused.
+**State:** LOCKED
 
 <!-- Previous gate history retained below -->
+
 
 
 
