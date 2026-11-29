@@ -27,17 +27,11 @@
 
 ## Active Claims & Lease Health
 
-| WO | Lane | Priority | Owner | Claimed At | Lease Health | Target Scope |
-|---|---|---|---|---|---|---|
-| [WO70053](WO70053.md) | `aistudio` | P1 | `aistudio-el19a-release1-builder` | `2026-11-29T04:11:49Z` | OK (0.0h / 24h) | `repo:calibrations/el19a_1.0.xml`, `repo:calibrations/el19a_1.0_manifest.md`, `control:wo70053` |
+_No active CLAIMED work orders._
 
 ## Target Scope Lock Table
 
-| Canonical Scope Lock | Held By | Owner | Lane |
-|---|---|---|---|
-| `control:wo70053` | [WO70053](WO70053.md) | `aistudio-el19a-release1-builder` | `aistudio` |
-| `repo:calibrations/el19a_1.0.xml` | [WO70053](WO70053.md) | `aistudio-el19a-release1-builder` | `aistudio` |
-| `repo:calibrations/el19a_1.0_manifest.md` | [WO70053](WO70053.md) | `aistudio-el19a-release1-builder` | `aistudio` |
+_No active hex/key scope locks held._
 
 ## Structured Queue & Dependency Unblocking
 
@@ -51,6 +45,7 @@
 
 | WO | Lane | Priority | Owner | Closed/Claimed Timestamp | Title |
 |---|---|---|---|---|---|
+| [WO70053](WO70053.md) | `aistudio` | P1 | `aistudio-el19a-release1-builder` | `2026-11-29T04:11:49Z` | Build EL19A RomRaider 1.0 maps-and-scalars definition |
 | [WO70052](WO70052.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T03:52:08Z` | Build the reusable ROM address-registry reader and EL19A profile validator |
 | [WO70051](WO70051.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T03:44:30Z` | Freeze EL19A calibration addresses and publish the canonical target register |
 | [WO70047](WO70047.md) | `aistudio` | P1 | `aistudio-readertrace-worker1` | `2026-11-28T13:55:02Z` | Resolve EL19A 0x0F10E grid wording and Stage-16 listing provenance |
