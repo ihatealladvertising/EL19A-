@@ -43,11 +43,18 @@ Strategic detail: [CONTROL/PROJECT_DIRECTION_2026-11-26.md](PROJECT_DIRECTION_20
 
 ## Active Claims & Lease Health
 
-_No active CLAIMED work orders._
+| WO | Lane | Priority | Owner | Claimed At | Lease Health | Target Scope |
+|---|---|---|---|---|---|---|
+| [WO70074](WO70074.md) | `aistudio` | P2 | `aistudio-sh705x-worker1` | `2026-11-29T22:50:46Z` | OK (0.0h / 24h) | `repo:control/sh705x_investigation_generator_spec.md`, `repo:evidence/wo70074_investigation_gap_model.tsv`, `tool:investigation-generator-spec`, `control:wo70074` |
 
 ## Target Scope Lock Table
 
-_No active hex/key scope locks held._
+| Canonical Scope Lock | Held By | Owner | Lane |
+|---|---|---|---|
+| `control:wo70074` | [WO70074](WO70074.md) | `aistudio-sh705x-worker1` | `aistudio` |
+| `repo:control/sh705x_investigation_generator_spec.md` | [WO70074](WO70074.md) | `aistudio-sh705x-worker1` | `aistudio` |
+| `repo:evidence/wo70074_investigation_gap_model.tsv` | [WO70074](WO70074.md) | `aistudio-sh705x-worker1` | `aistudio` |
+| `tool:investigation-generator-spec` | [WO70074](WO70074.md) | `aistudio-sh705x-worker1` | `aistudio` |
 
 ## Structured Queue & Dependency Unblocking
 
@@ -57,7 +64,6 @@ _No active hex/key scope locks held._
 | [WO70068](WO70068.md) | `RESERVED` | READY | P2 | `WO70055`, `WO70067` | Retire duplicate A2L parsers and the matcher fixed-buffer ROM loader |
 | [WO70071](WO70071.md) | `RESERVED` | READY | P1 | `WO70067`, `WO70069`, `WO70070` | Implement Reader Trace v0.2 bounded CFG and per-call state propagation |
 | [WO70073](WO70073.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70006`, `WO70058`, `WO70059`, `WO70065`, `WO70067`, `WO70072` | Implement deterministic EL19A 1.0 build and provenance manifest |
-| [WO70074](WO70074.md) | `RESERVED` | READY | P2 | `WO70031`, `WO70051`, `WO70055`, `WO70059`, `WO70066`, `WO70067` | Specify a deterministic evidence-gap and investigation work-order generator |
 | [WO70075](WO70075.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70059`, `WO70067`, `WO70074` | Implement the deterministic evidence-gap analyzer and draft-WO generator |
 | [WO70076](WO70076.md) | `RESERVED` | READY | P3 | `WO70055`, `WO70058`, `WO70059`, `WO70067`, `WO70069` | Implement hash-validated optional evidence providers for the SH705x workbench |
 | [WO70077](WO70077.md) | `RESERVED` | WAITING_DEPS | P3 | `WO70074`, `WO70075`, `WO70076` | Design the optional AI advisory and local-model integration boundary |
