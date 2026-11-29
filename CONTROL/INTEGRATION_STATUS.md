@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — release after SH705x R1–R8 and automation work-order allocation
+**Purpose:** Published WOs 70065–70077 and the Worker 1/2 FIFO continuation note in allocation commit 13c49c19701e38ef9e819027f2ce276260474ba5. Work-order registry validation and deterministic dashboard/live-index rebuild completed successfully in run 46232847620; generated register commit 5dce441b0fd0d5742c9f6761a840e95dd4621cd1. All 13 new reports, metadata, queue rows, dependency states and live register readbacks verified. 836 records (41 structured v4, 795 legacy); no active CLAIMED WOs or scope locks. Worker 1 current WO70057, Worker 2 current WO70056; Worker 3 unchanged with WO70048 reservation preserved. WO70073 remains WAITING_DEPS on blocked WO70006.
+**Lock released:** 2026-11-29T06:18:54.983Z — post-rebuild main 5dce441b0fd0d5742c9f6761a840e95dd4621cd1; work-order validator and rebuild success.
+**State:** UNLOCKED
+
 **Integrator:** ChatGPT — publish additional SH705x implementation and automation work orders
 **Purpose:** Register WOs 70065–70077 and append the Worker 1/2 FIFO allocations. This is reservation only; it does not claim or close any new WO. Preserve WO70050's already-published CLOSED state and WO70048's existing Worker 3 reservation.
 **Lock acquired:** 2026-11-29T06:14:26.951Z — latest main 184975e35d315b8e27fc163d10bc352979c5d2d3; prior gate state UNLOCKED; live register showed no active CLAIMED WOs or scope locks.
