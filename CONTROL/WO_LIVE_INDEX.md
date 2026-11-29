@@ -31,12 +31,12 @@ _No active hex/key scope locks held._
 |---|---|---|---|---|---|
 | [WO70048](WO70048.md) | `RESERVED` | READY | P1 | `WO70017`, `WO70026`, `WO70039` | Recursive EVIDENCE XML inventory and cross-ROM calibration-source reconciliation |
 | [WO70050](WO70050.md) | `RESERVED` | READY | P1 | `WO70017`, `WO70026`, `WO70039` | Reconcile 0x848A/0x848B object identity and the 0x8550 mDSHCUT contradiction |
-| [WO70055](WO70055.md) | `RESERVED` | READY | P1 | `WO70020`, `WO70021`, `WO70022`, `WO70023` | Reconcile WO70020/WO70021/WO70022/WO70023 into one implementation-ready SH705x architecture baseline |
 
 ## Recent Closed Structured Work Orders
 
 | WO | Lane | Priority | Owner | Closed/Claimed Timestamp | Title |
 |---|---|---|---|---|---|
+| [WO70055](WO70055.md) | `aistudio` | P1 | `git-ide-worker3-architecture` | `2026-11-29T05:47:08Z` | Reconcile WO70020/WO70021/WO70022/WO70023 into one implementation-ready SH705x architecture baseline |
 | [WO70054](WO70054.md) | `aistudio` | P1 | `aistudio-el19a-definition-integrator` | `2026-11-29T05:19:33.737Z` | Upgrade EL19A 1.0 to a user-facing tuning definition with the complete ETC set |
 | [WO70053](WO70053.md) | `aistudio` | P1 | `aistudio-el19a-release1-builder` | `2026-11-29T04:11:49Z` | Build EL19A RomRaider 1.0 maps-and-scalars definition |
 | [WO70052](WO70052.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T03:52:08Z` | Build the reusable ROM address-registry reader and EL19A profile validator |
