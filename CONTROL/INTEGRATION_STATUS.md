@@ -1,9 +1,10 @@
-**Integrator:** ChatGPT — user-directed Worker 1 dependency transfer
-**Purpose:** UNLOCKED — WO70067 and WO70069 are now assigned to Worker 1. Both work-order reports were read back with owner `aistudio-sh705x-worker1`, `RESERVED`, and `claimed_at: null`; their objectives, dependencies and target scopes remain unchanged. The live register records Worker 1's FIFO as WO70083 → WO70067 → WO70069 → WO70070 → WO70072 → WO70074 → WO70077. Worker 2 retains WO70068, WO70071, WO70073, WO70075 and WO70076. Worker 3 and the coordinator-owned WO70079–WO70081 sequence are unchanged. No technical source, calibration/XML, ROM/LST/A2L, Findings, workbook, catalogue or address register was changed.
-**Lock released:** 2026-11-29T19:18:00Z — final remote readback completed from main. WO70067 blob `ad0aafd54b32461b9d18e3948cdc5fc619b09964`; WO70069 blob `aac754280bdded204455132ecd88b852744553a4`; active register blob `b40a6cd33aa1256236df123e53a4ceaa66242660`.
-**State:** UNLOCKED
+**Integrator:** ChatGPT — user-directed EL19A definition-progress policy update
+**Purpose:** LOCKED — publish a permanent definition-progress policy and minimal references in the live operational register and worker protocol. No calibration XML, ROM/LST/A2L, workbook, catalogue, address register or Findings content is included.
+**Lock acquired:** 2026-11-29T22:34:57.160Z — latest gate fetched from main; prior state UNLOCKED.
+**State:** LOCKED
 
 <!-- Previous gate history retained below -->
+
 
 **Integrator:** ChatGPT — release WO70078 publication gate after failed transfer
 **Purpose:** UNLOCKED — WO70078 evidence files remain local/session attachments; the GitHub publication attempt did not commit the two required TSV/JSONL outputs or the final report. The gate is released so repository work is not blocked. WO70078 remains RESERVED / READY and must not be marked CLOSED until all required files are published and read back. No calibration XML, ROM/LST/A2L, frozen address register, Findings, workbook, catalogue or worker FIFO was changed.
