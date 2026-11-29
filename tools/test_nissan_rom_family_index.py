@@ -389,8 +389,11 @@ class XmlPayloadCrosswalkTests(unittest.TestCase):
             self.assertEqual(xw_summary['docs_total'], 1)
             self.assertEqual(xw_summary['docs_linked_exact_fid'], 1)
             self.assertEqual(xw_summary['linked_candidate_images'], 1)
-            tsv_path = Path(args.out_dir) / 'nissan_xml_table_payload_crosswalk.tsv'
-            rows = idx.read_tsv(tsv_path)
+            tsv_path = Path(args.out_dir) / 'nissan_xml_table_payload_crosswalk.tsv.gz'
+            self.assertTrue(tsv_path.is_file())
+            self.assertEqual(summary['xml_table_payload_crosswalk_export']['sha256'], idx.sha256_file(tsv_path))
+            with gzip.open(tsv_path, 'rt', encoding='utf-8-sig', newline='') as stream:
+                rows = list(csv.DictReader(stream, delimiter='\\t'))
             self.assertEqual(len(rows), 1)
             self.assertEqual(list(rows[0].keys()), idx.XML_CROSSWALK_FIELDS)
             self.assertEqual(rows[0]['classification'], 'NO_EXACT_SCAN_PAYLOAD_MATCH')
