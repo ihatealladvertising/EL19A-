@@ -14,14 +14,14 @@
 - **Current Workbook:** `WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V58_WO65114_ThinReferenceCloseout_2026-11-21.xlsx` (149 sheets)
 - **XML Baseline:** `public/assets/aistudio/EL19A_merged_definition_v3_08a300db.xml` + `EL19A_ignition_decoded_fragment_33ea8e67.xml`
 - **Catalog Staging:** `CALIBRATIONS/discovered_tables_catalog.csv`
-- **Parsed Records:** `814` total (`19` structured v4, `795` legacy)
+- **Parsed Records:** `823` total (`28` structured v4, `795` legacy)
 
 ## Lane Allocation (Zero-Collision Prefixes)
 
 | Lane | ID Range | Highest Used | Next Free | Session Assignment |
 |---|---|---|---|---|
 | `git-1` | `WO65200`–`WO69999` | `WO66051` | `WO66052` | Primary Git IDE / coordinator worker lane |
-| `aistudio` | `WO70000`–`WO79999` | `WO70055` | `WO70056` | Stateless AI Studio container lane (no local .git; disjoint files only) |
+| `aistudio` | `WO70000`–`WO79999` | `WO70064` | `WO70065` | Stateless AI Studio container lane (no local .git; disjoint files only) |
 | `git-2` | `WO80000`–`WO89999` | — | `WO80000` | Secondary Git IDE / parallel external worker lane |
 | `reserve` | `WO90000`–`WO99999` | — | `WO90000` | Reserved synthesis / coordinator batch lane |
 
@@ -39,6 +39,15 @@ _No active hex/key scope locks held._
 |---|---|---|---|---|---|
 | [WO70048](WO70048.md) | `RESERVED` | READY | P1 | `WO70017`, `WO70026`, `WO70039` | Recursive EVIDENCE XML inventory and cross-ROM calibration-source reconciliation |
 | [WO70050](WO70050.md) | `RESERVED` | READY | P1 | `WO70017`, `WO70026`, `WO70039` | Reconcile 0x848A/0x848B object identity and the 0x8550 mDSHCUT contradiction |
+| [WO70056](WO70056.md) | `RESERVED` | READY | P1 | `WO70055` | Add XML audit coverage and synthetic workbench regression foundation |
+| [WO70057](WO70057.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70050`, `WO70055` | Specify the address dossier contract and source joins |
+| [WO70058](WO70058.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70055`, `WO70056` | Correct the workbench half-open span boundary contract |
+| [WO70059](WO70059.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70056`, `WO70057`, `WO70058` | Implement the read-only address dossier command |
+| [WO70060](WO70060.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70050`, `WO70055`, `WO70057`, `WO70032`, `WO70045`, `WO70049` | Specify donor-independence and scalar-alignment safeguards |
+| [WO70061](WO70061.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70055`, `WO70056`, `WO70060` | Implement multi-donor scalar alignment and duplicate safeguards |
+| [WO70062](WO70062.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70055`, `WO70060` | Audit safe structured-metadata backfill for legacy work orders |
+| [WO70063](WO70063.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70055`, `WO70062` | Build a non-destructive legacy work-order metadata sidecar |
+| [WO70064](WO70064.md) | `RESERVED` | WAITING_DEPS | P3 | `WO70056`, `WO70058`, `WO70059`, `WO70061`, `WO70063` | Refactor workbench command boundaries after regression hardening |
 
 ## Recent Closed Structured Work Orders
 
