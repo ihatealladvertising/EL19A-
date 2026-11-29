@@ -260,6 +260,8 @@ class XmlPayloadCrosswalkTests(unittest.TestCase):
             'doc_id': 'DOC:XML', 'source_path': 'EVIDENCE/defs.xml', 'archive_member': '',
             'source_sha256': 'f' * 64, 'rom_base': '', 'inherited_from': [],
             'xml_ecuid': 'FID00001', 'xmlid': 'XML_ONE', 'table_index': 0,
+            'identity_link_status': 'LINKED_EXACT_FID',
+            'identity_match_basis': 'EXACT_XML_CASEID_EQUALS_DECODED_ROM_FID',
             'table_name': 'Crosswalk Table', 'table_category': 'TEST', 'table_type': '2D',
             'storageaddress_raw': '0x01000', 'storageaddress': 0x1000,
             'storageaddress_hex': '0x01000', 'storagetype_raw': 'uint8',
@@ -354,6 +356,10 @@ class XmlPayloadCrosswalkTests(unittest.TestCase):
             summary = idx.build_index(args)
             self.assertEqual(summary['xml_crosswalk_schema'], idx.XML_CROSSWALK_SCHEMA)
             self.assertEqual(summary['xml_table_payload_crosswalk_rows'], 1)
+            xw_summary = summary['xml_table_payload_crosswalk_summary']
+            self.assertEqual(xw_summary['docs_total'], 1)
+            self.assertEqual(xw_summary['docs_linked_exact_fid'], 1)
+            self.assertEqual(xw_summary['linked_candidate_images'], 1)
             tsv_path = Path(args.out_dir) / 'nissan_xml_table_payload_crosswalk.tsv'
             rows = idx.read_tsv(tsv_path)
             self.assertEqual(len(rows), 1)
