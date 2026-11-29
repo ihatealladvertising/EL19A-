@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — two-worker SH705x workbench improvement allocation (2026-11-29)
+**Purpose:** Register WOs 70056–70064 for XML audit/regression coverage, address dossier tooling, scalar/donor safeguards, non-destructive legacy metadata backfill and post-feature refactoring. Worker 1 and Worker 2 only; preserve Worker 1's existing WO70050 as FIFO head and all unrelated lane reservations.
+**Lock acquired:** 2026-11-29T05:56:55Z — latest main verified at b04157bddbf6b0d53d8fb5d5ba4ed0822ab942b4; prior gate state UNLOCKED; no active CLAIMED work orders or scope locks.
+**State:** LOCKED
+
 **Integrator:** AI Studio — WO70046 address-order audit closeout release (2026-11-28)
 **Purpose:** Published `EVIDENCE/WO70046_address_order_adjacency.tsv` (858,299 B, SHA-256 `fbe222705899a6f93be6e21834b6caacb5ae668265799a6aeaeebe45b4cea91a`), closed `WO70046.md`, repaired `WO70045.md` `claimed_at`, and rebuilt `CONTROL/WO_LIVE_INDEX.md` + `CONTROL/active_work_orders.md`.
 **Lock released:** 2026-11-28 — `wo_registry.py validate` and unit tests PASS.
