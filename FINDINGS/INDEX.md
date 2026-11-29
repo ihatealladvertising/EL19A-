@@ -2,7 +2,7 @@
 
 **Status:** SEEDED — TWO A2L SYNTHESIS BATCHES MIGRATED; ONGOING  
 **Authority:** This index is the entry point for calibration interpretation. See [README](README.md) for the full schemas and the mandatory XML build gate.  
-**Index revision:** `FND-000028` — WO70033 adds the `0x0AFF2`/`0x0E5E8` reader, axis and first-consumer evidence plus the uncatalogued `0x0B002` table (see address lookup). Previous revision `FND-000027` / `REC-000028`: (WO70026: 183 non-trivial EL19A caller-backed tables reproduced; 146/183 conserved in ≥1 non-C11 donor; all 15 missing-XML tables have exact donor payload matches, 12/15 outside EL13A/8W83B; reciprocal `0x0DE6E`/`0x0E2ED` conserved across seven families; Qashqai 68 and CF48D 30 overlaps reproduced; structural evidence only, no donor semantics transferred, 2026-11-27); previous `FND-000026` / `REC-000027` (WO70013: `0x0F10E` is a target-reader-verified 16×1 UBYTE lookup via `sub_22E10` at `0x85B2E`, queried by UBYTE[`FFFF84B8`], with result stored at `FFFF29F6`/`FFFF37AE` and used in an internal zero/nonzero status gate; the provisional cranking-fuel label and donor `mTSTNGTM` identity remain unproven, 2026-11-26); previous `FND-000025` / `REC-000027` (WO70011: `0x77616` is a prologue offset inside `sub_77608`, a sixteen-lookup routine; its reported six calls address six distinct objects because `0x103A4` was omitted, and `mTCREM` (4-point UWORD) plus `mTDLMFD` (8-point UBYTE) have no geometrically compatible target object, 2026-11-26); previous `FND-000024` / `REC-000026` (WO70009: `0x0D856` and `0x0C2D6` are 8×8 UWORD BE maps, with dedicated 8-entry UWORD axes `0x104BC`/`0x104AC` and `0xFDF0`/`0xFE00`, 2026-11-26); earlier records retained as current where applicable.
+**Index revision:** `REC-000029` — WO70054 records the owner-directed EL19A 1.0 scope extension: all seven ETC entries are represented with A2L symbol/description titles and bounded display/scaling; prior target firmware findings remain unchanged. Previous `FND-000028` / `REC-000028` and earlier revisions are retained as history.
 
 ## Record schema
 
@@ -18,10 +18,11 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 
 | Address / object | Current finding(s) | Reconciliation(s) | One-line disposition |
 |---|---|---|---|
-| `0xE678–0xE687`, `0xE688–0xE697` | `FND-000001` | `REC-000001` | User-finalized RPM display presentation retained for these two tables only; timer-derived implicit-grid query remains a separate runtime fact. |
-| `0xF3D6`/`0xF3C6`, `0xF3DE`/`0xF3CE` | `FND-000002` | `REC-000002` | Two distinct generic 8-point UBYTE limit schedules with target-proven ×13/clamp mechanics; donor TVO units and main/sub labels not promoted. |
+| `0xE678–0xE687`, `0xE688–0xE697` | `FND-000001` | `REC-000001`, `REC-000029` | Both ETC 16-point schedules included; user-finalized RPM/raw×2 display only; timer-derived runtime query remains separate. |
+| `0xF3D6`/`0xF3C6`, `0xF3DE`/`0xF3CE` | `FND-000002` | `REC-000002`, `REC-000029` | Two raw 8-point ETC schedules included on target ROM axes; donor TVO degree/RPM conversions and main/secondary labels remain candidates only. |
 | `0x9B2E`, `0x9C2E`, `0x9DAE`; axes `0xE4AC`/`0xE4BC` | `FND-000003`, `FND-000017` | `REC-000003`, `REC-000019` | Three distinct placements; successor X=`0xE4AC`, Y=`0xE4BC` (baseline child order corrected); axes raw, ignition/knock labels provisional. |
-| `0x848A`, `0x848B`; donor `0x90EA` | `FND-000004` | `REC-000004` | `848A/B` paired user-verified donor mapping; separate donor `mDDPAPO` and screenshot scalar roles; numeric coincidence does not merge them. |
+| `0x848A`, `0x848B`; donor `0x90EA` | `FND-000004` | `REC-000004`, `REC-000029` | Included with A2L candidate titles and user-approved ×0.78125 display; D/N identity remains with WO70050; separate from mDDPAPO. |
+| `0x8550` | — | `REC-000029` | Included as raw UBYTE with `mDSHCUT` candidate title only; no Celsius conversion or physical consumer claim; WO70050 pending. |
 | `0x0E904`; axis `0x0FA62` | `FND-000005` | `REC-000005` | XML v3 static `0–240` axis is wrong; future build uses explicit UWORD axis at `0x0FA62`; no XML edit in this revision. |
 | `0x0F406` | `FND-000006` | `REC-000006` | Strong `mTTWN` donor candidate by geometry/output/context; `20 mV/count` is conditional on unknown board AVref; physical identity MED-LOW and unpromoted. |
 | `0x0B756`, `0x0B7D6`; axes `0x0FCFC`/`0x0FD3C` | `FND-000007` | `REC-000007` | Distinct parallel 8×8 UWORD correction surfaces with raw shared queries; `B7D6` constant-neutral; donor RPM/ms/N×TP semantics unpromoted. |
@@ -135,6 +136,12 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 - The matcher lead's "8×8 UWORD … 128 elements / 256 bytes" and its "companion caller reference" framing versus the code-derived 64-element/128-byte extent and same-function sibling-lookup roles; a 256-byte `0x0D856` would overlap the Verified 16×16 table at `0x0D8D6` (`REC-000026`, `FND-000024`).
 - The "`0x77616` six-call V6 function match" framing versus the code: `0x77616` is a `sts.l pr,@-r15` inside `sub_77608`'s prologue, the function performs sixteen indexed lookups over twenty ROM-byte references, the six calls address six objects because `0x103A4` was omitted, and two of six donor symbols (`mTCREM` 4-point UWORD, `mTDLMFD` 8-point UBYTE) have no target object of their point count; WO65319's endpoint boundary stands (`REC-000027`, `FND-000025`).
 | `0x0DAB6`, `0x0DE6E`, `0x0E2ED`, `0x0E434`, `0x0E590`, `0x0E8B0`, `0x0EB78`, `0x0F536`, `0x10266`, `0x102FC`, `0x1064C`, `0x10CC2`, `0x12A4E`, `0x12D18`, `0x10FFA` (15 non-trivial caller-backed tables absent from Release 1 XML); reciprocal pair `0x0DE6E`/`0x0E2ED`; variant trio `0x10CC2`/`0x12A4E`/`0x12D18` | `FND-000027` (pair mechanics `FND-000022`) | `REC-000028` (pair relationship `REC-000025` upheld) | All 15 missing-XML tables have exact cross-generation donor payload matches (12/15 outside EL13A/8W83B), confirming they are real table payloads with verified geometry/extent and are raw/provisional inclusion candidates; trio is one duplicated 16×1 UWORD vector conserved in EL58B/EL59B (`0x0BE6A`/raw `0x0CE98`) and Juke06/08 (`0x13DDA`/raw `0x16454`) and differing in EL13A/8W83B/8W94B; CF48D `0xD216`/`0xD256` are donor labels only. |
+
+## EL19A 1.0 owner-directed release scope
+
+- `REC-000029` records the 2026-11-29 direction to include every object from `CALIBRATIONS/f501_ETC.xml` in the user-facing 1.0 definition. Four 2D schedules were added; the three existing scalar entries use A2L symbol/description candidate titles.
+- Runtime/display boundaries remain those recorded by `FND-000001`, `FND-000002` and `FND-000004`. `0x8550` remains raw pending WO70050.
+- CF48D/CF49A/6J109 XMLs are presentation references only; no donor ROM address, axis or conversion has been transferred.
 
 ## Promotion rule
 
