@@ -62,6 +62,7 @@ from romraider_ref_index import (  # noqa: E402
     match_target_against_index,
 )
 from romraider_xml_export import (  # noqa: E402
+    audit_romraider_xml,
     resolve_candidate_evidence,
     write_preview_bundle,
 )
@@ -1519,6 +1520,42 @@ def cmd_export_xml(args):
     )
 
 
+def cmd_xml_audit(args):
+    xml_text = Path(args.xml).read_text(encoding="utf-8")
+    rom_bytes = load_any_rom(Path(args.rom)) if args.rom else None
+    reader_doc = reader_sha = None
+    if args.reader_source:
+        raw = Path(args.reader_source).read_bytes()
+        reader_sha = hashlib.sha256(raw).hexdigest()
+        reader_doc = json.loads(raw.decode("utf-8"))
+    known_doc = known_sha = None
+    if args.known_bad:
+        raw = Path(args.known_bad).read_bytes()
+        known_sha = hashlib.sha256(raw).hexdigest()
+        known_doc = json.loads(raw.decode("utf-8"))
+    doc = audit_romraider_xml(
+        xml_text,
+        rom_bytes=rom_bytes,
+        reader_source=reader_doc,
+        reader_source_sha256=reader_sha,
+        known_bad_config=known_doc,
+        known_bad_sha256=known_sha,
+        swapxy=args.swapxy,
+    )
+    if args.json_out:
+        atomic_write_json(Path(args.json_out), doc)
+        print(f"Wrote deterministic XML audit JSON -> {args.json_out}")
+    else:
+        print(json.dumps(doc, indent=2, sort_keys=True))
+    summary = doc["summary"]
+    print(
+        f"XML audit: {summary['table_count']} tables, {summary['axis_count']} axes, "
+        f"errors={summary['error_count']}, warnings={summary['warning_count']}, "
+        f"unavailable={summary['unavailable_count']}, valid={doc['valid']}",
+        file=sys.stderr,
+    )
+
+
 def cmd_scalar_alignment_audit(args):
     rom_bytes = load_any_rom(Path(args.rom))
     catalogue_path = Path(args.catalogue) if args.catalogue else None
@@ -1687,6 +1724,19 @@ def main():
     p_exp.add_argument("--index-dir", help="Optional hash-validated prebuilt EL19A INDEX directory")
     p_exp.add_argument("--expected-el19a-sha256", default=EL19A_PINNED_SHA256)
     p_exp.set_defaults(func=cmd_export_xml)
+
+    p_xml_audit = sub.add_parser(
+        "xml-audit",
+        help="Read-only RomRaider XML structural, payload and evidence audit (never rewrites the XML)",
+    )
+    p_xml_audit.add_argument("--xml", required=True, help="RomRaider definition XML to audit")
+    p_xml_audit.add_argument("--rom", help="Optional target ROM (.bin/.zip/.s19/.hex/.dat) for payload checks")
+    p_xml_audit.add_argument("--reader-source", help="Optional reader-observation JSON pinned by target ROM SHA-256")
+    p_xml_audit.add_argument("--known-bad", help="Optional known-bad address JSON pinned by target ROM SHA-256")
+    p_xml_audit.add_argument("--swapxy", choices=["auto", "keep", "swap"], default="auto",
+                             help="Reported axis-orientation override; never rewrites the source XML")
+    p_xml_audit.add_argument("--json-out", help="Optional deterministic audit JSON output path")
+    p_xml_audit.set_defaults(func=cmd_xml_audit)
 
     p_scalar = sub.add_parser(
         "scalar-alignment-audit",

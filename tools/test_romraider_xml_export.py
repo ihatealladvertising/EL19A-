@@ -4,10 +4,13 @@
 Tests 4-dimension confidence resolution, strict Tier D raw naming/scaling barriers,
 explicit shared axes vs computed implicit grid stubs (`Static Y Axis`), XML validation,
 CALIBRATIONS/ write protection, strict atomic preview preservation, and end-to-end
-CLI execution on strictly synthetic fixtures (zero real ROMs).
+CLI execution on strictly synthetic fixtures (zero real ROMs). It also covers the
+read-only xml-audit command (WO70056) with synthetic structural, payload and evidence
+pinning fixtures.
 """
 
 import contextlib
+import hashlib
 import io
 import json
 import struct
@@ -439,6 +442,354 @@ class ValidatorSafetyAndCliTests(unittest.TestCase):
             xml_root = ET.fromstring((out_dir / "synth.preview.xml").read_text(encoding="utf-8"))
             names = [t.attrib["name"] for t in xml_root.findall("./rom/table")]
             self.assertTrue(all(n.startswith("RAW_") for n in names))
+
+
+AUDIT_ROM_SIZE = 0x10000
+AUDIT_XML_HEADER = (
+    '<?xml version="1.0" encoding="UTF-8"?>\n<roms><rom>\n'
+    '<romid><ecuid>1AUDIT</ecuid><internalidaddress>0x08300</internalidaddress></romid>\n'
+    '<scaling name="Raw_UWORD" storagetype="uint16" endian="big" units="raw" expression="x" to_byte="x" format="0"/>\n'
+    '<scaling name="Raw_UBYTE" storagetype="uint8" endian="big" units="raw" expression="x" to_byte="x" format="0"/>\n'
+)
+
+
+def _audit_rom() -> bytes:
+    """Synthetic 64 KiB SH705x-shaped image for the standalone XML audit (no real ROM bytes)."""
+    rom = bytearray(AUDIT_ROM_SIZE)
+    struct.pack_into(">4H", rom, 0x08100, 10, 20, 30, 40)
+    rom[0x08200:0x08204] = bytes((0, 16, 32, 48))
+    struct.pack_into(">4H", rom, 0x08110, 5, 6, 7, 8)
+    rom[0x08210:0x08214] = bytes((50, 10, 40, 20))
+    struct.pack_into(">4H", rom, 0x08120, 1, 2, 3, 4)
+    rom[0x08220:0x08223] = bytes((0, 10, 20))
+    struct.pack_into(">4H", rom, 0x08130, 0x1234, 0x1234, 0x1234, 0x1234)
+    struct.pack_into(">8H", rom, 0x08140, *[0x2000 + i * 0x10 for i in range(8)])
+    struct.pack_into(">6H", rom, 0x08160, 7, 8, 9, 10, 11, 12)
+    rom[0x08230:0x08232] = bytes((0, 100))
+    rom[0x08240:0x08243] = bytes((0, 1, 2))
+    rom[0x0848A] = 0x2B
+    rom[0x0848B] = 0x2B
+    rom[0x08550] = 0x0A
+    return bytes(rom)
+
+
+def _audit_xml() -> str:
+    return AUDIT_XML_HEADER + (
+        '<table name="Monotonic_Axis_Map" type="2D" scaling="Raw_UWORD" storageaddress="0x08100"'
+        ' storagetype="uint16" endian="big" sizey="4">\n'
+        '  <table name="Axis_Mono" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x08200"'
+        ' storagetype="uint8" endian="big" sizey="4"/>\n'
+        '</table>\n'
+        '<table name="Non_Monotonic_Axis_Map" type="2D" scaling="Raw_UWORD" storageaddress="0x08110"'
+        ' storagetype="uint16" endian="big" sizey="4">\n'
+        '  <table name="Axis_NonMono" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x08210"'
+        ' storagetype="uint8" endian="big" sizey="4"/>\n'
+        '</table>\n'
+        '<table name="Axis_Length_Mismatch_Map" type="2D" scaling="Raw_UWORD" storageaddress="0x08120"'
+        ' storagetype="uint16" endian="big" sizey="4">\n'
+        '  <table name="Axis_Short" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x08220"'
+        ' storagetype="uint8" endian="big" sizey="3"/>\n'
+        '</table>\n'
+        '<table name="Flat_Map" type="2D" scaling="Raw_UWORD" storageaddress="0x08130"'
+        ' storagetype="uint16" endian="big" sizey="4"/>\n'
+        '<table name="Pointer_Like_Map" type="2D" scaling="Raw_UWORD" storageaddress="0x08140"'
+        ' storagetype="uint16" endian="big" sizey="8"/>\n'
+        '<table name="Out_Of_Bounds_Map" type="2D" scaling="Raw_UWORD" storageaddress="0x0FFFC"'
+        ' storagetype="uint16" endian="big" sizey="4"/>\n'
+        '<table name="Two_Axis_Map" type="3D" scaling="Raw_UWORD" storageaddress="0x08160"'
+        ' storagetype="uint16" endian="big" sizex="2" sizey="3">\n'
+        '  <table name="Axis_X" type="X Axis" scaling="Raw_UBYTE" storageaddress="0x08230"'
+        ' storagetype="uint8" endian="big" sizex="2"/>\n'
+        '  <table name="Axis_Y" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x08240"'
+        ' storagetype="uint8" endian="big" sizey="3"/>\n'
+        '</table>\n'
+        '<table name="mDDSHPTD" type="1D" scaling="Raw_UBYTE" storageaddress="0x0848A"'
+        ' storagetype="uint8" endian="big" sizex="1" sizey="1"/>\n'
+        '<table name="mDDSHPTN" type="1D" scaling="Raw_UBYTE" storageaddress="0x0848B"'
+        ' storagetype="uint8" endian="big" sizex="1" sizey="1"/>\n'
+        '<table name="mDSHCUT" type="1D" scaling="Raw_UBYTE" storageaddress="0x08550"'
+        ' storagetype="uint8" endian="big" sizex="1" sizey="1"/>\n'
+        '</rom></roms>\n'
+    )
+
+
+def _audit_reader_source(rom_sha: str, *, swapped: bool = False) -> dict:
+    """Synthetic reader-observation source pinned to the synthetic ROM SHA-256."""
+    two_axis = (
+        {"axis1_address": "0x08240", "axis2_address": "0x08230"}
+        if swapped
+        else {"axis1_address": "0x08230", "axis2_address": "0x08240"}
+    )
+    return {
+        "schema": "sh705x-xml-audit-reader-source-v1",
+        "target_rom_sha256": rom_sha,
+        "observations": [
+            {"reader_id": "R-2D", "address": "0x08100", "call_pc": "0x21010",
+             "helper_hex": "0x20000", "axis1_address": "0x08200"},
+            {"reader_id": "R-3D", "address": "0x08160", "call_pc": "0x21020",
+             "helper_hex": "0x20000", **two_axis},
+            {"reader_id": "R-RAM-A", "address": "0xFFFF85DF", "call_pc": "0x23010",
+             "helper_hex": "0x22E10"},
+            {"reader_id": "R-RAM-B", "address": "0xFFFF85DF", "call_pc": "0x23020",
+             "helper_hex": "0x22E10"},
+            {"reader_id": "R-SCALAR", "address": "0x08550", "call_pc": "0x24010",
+             "helper_hex": "0x22E10"},
+        ],
+    }
+
+
+class XmlAuditTests(unittest.TestCase):
+    def test_structural_diagnostics_cover_geometry_storage_bounds_names_and_overlaps(self):
+        bad_xml = AUDIT_XML_HEADER + (
+            '<table name="Dup" type="2D" scaling="Missing" storageaddress="0x09000"'
+            ' storagetype="uint16" sizey="4"/>\n'
+            '<table name="Dup" type="2D" scaling="Raw_UWORD" storageaddress="0x09004"'
+            ' storagetype="uint16" sizey="4"/>\n'
+            '<table name="BadHex" type="2D" scaling="Raw_UWORD" storageaddress="NOTHEX"'
+            ' storagetype="uint16" sizey="2"/>\n'
+            '<table name="BadWidth" type="2D" scaling="Raw_UWORD" storageaddress="0x09010"'
+            ' storagetype="float32" sizey="2"/>\n'
+            '<table name="ZeroDim" type="2D" scaling="Raw_UWORD" storageaddress="0x09020"'
+            ' storagetype="uint16" sizex="0" sizey="1"/>\n'
+            '<table name="OOB" type="2D" scaling="Raw_UWORD" storageaddress="0x0FFFE"'
+            ' storagetype="uint16" sizey="4">\n'
+            '  <table name="Axis_OOB" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FFFF"'
+            ' storagetype="uint16" sizey="4"/>\n'
+            '</table>\n'
+            '<table name="BadAxisType" type="2D" scaling="Raw_UWORD" storageaddress="0x09030"'
+            ' storagetype="uint16" sizey="2">\n'
+            '  <table name="Axis_Float" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x09040"'
+            ' storagetype="float32" sizey="2"/>\n'
+            '</table>\n'
+            '</rom></roms>\n'
+        )
+        doc = rxml.audit_romraider_xml(bad_xml, rom_bytes=_audit_rom())
+        self.assertFalse(doc["valid"])
+        self.assertEqual(
+            {e["code"] for e in doc["errors"]},
+            {
+                "missing_scaling_ref",
+                "duplicate_table_name",
+                "invalid_storageaddress",
+                "invalid_table_geometry",
+                "out_of_rom_bounds",
+                "axis_out_of_rom_bounds",
+                "unsupported_axis_storagetype",
+            },
+        )
+        self.assertIn("overlapping_table_extents", [w["code"] for w in doc["warnings"]])
+
+        malformed = rxml.audit_romraider_xml("<roms><rom>")
+        self.assertFalse(malformed["valid"])
+        self.assertEqual([e["code"] for e in malformed["errors"]], ["xml_parse_error"])
+        self.assertEqual(malformed["tables"], [])
+
+    def test_payload_flat_pointer_and_axis_monotonicity_diagnostics(self):
+        doc = rxml.audit_romraider_xml(_audit_xml(), rom_bytes=_audit_rom())
+        self.assertFalse(doc["valid"])  # deliberate out-of-bounds table
+        by_name = {t["name"]: t for t in doc["tables"]}
+
+        mono = by_name["Monotonic_Axis_Map"]
+        self.assertEqual(mono["payload_status"], "decoded")
+        self.assertEqual(mono["element_count"], 4)
+        self.assertEqual(mono["byte_length"], 8)
+        self.assertEqual(mono["axes"][0]["monotonicity"], "strictly_increasing")
+        self.assertEqual(mono["axes"][0]["decoded_length"], 4)
+
+        self.assertEqual(
+            by_name["Non_Monotonic_Axis_Map"]["axes"][0]["monotonicity"], "non_monotonic")
+        flat = by_name["Flat_Map"]
+        self.assertTrue(flat["flat"])
+        self.assertEqual(flat["distinct_value_count"], 1)
+        pointer = by_name["Pointer_Like_Map"]
+        self.assertTrue(pointer["pointer_like"]["is_pointer_like"])
+        self.assertEqual(pointer["pointer_like"]["threshold"], rxml.POINTER_LIKE_THRESHOLD)
+        self.assertEqual(pointer["pointer_like"]["method"], rxml.POINTER_LIKE_METHOD)
+        out_of_bounds = by_name["Out_Of_Bounds_Map"]
+        self.assertEqual(out_of_bounds["payload_status"], "out_of_bounds")
+        self.assertFalse(out_of_bounds["in_rom_bounds"])
+
+        codes = [w["code"] for w in doc["warnings"]]
+        self.assertIn("flat_table_payload", codes)
+        self.assertIn("pointer_like_payload", codes)
+        self.assertIn("non_monotonic_axis", codes)
+        self.assertIn("axis_length_mismatch", codes)
+
+        no_rom = rxml.audit_romraider_xml(_audit_xml())
+        self.assertTrue(all(t["payload_status"] == "unavailable_no_rom" for t in no_rom["tables"]))
+        self.assertIn("rom_absent", [u["code"] for u in no_rom["unavailable_evidence"]])
+        self.assertEqual(no_rom["summary"]["flat_table_count"], 0)
+
+    def test_known_bad_and_reader_orientation_require_matching_rom_hash_pin(self):
+        rom = _audit_rom()
+        rom_sha = hashlib.sha256(rom).hexdigest()
+        reader = _audit_reader_source(rom_sha)
+        known_bad = {
+            "schema": "sh705x-xml-audit-known-bad-v1",
+            "target_rom_sha256": rom_sha,
+            "entries": [{"address": "0x08550", "reason": "evaluator probe address"}],
+        }
+        doc = rxml.audit_romraider_xml(
+            _audit_xml(), rom_bytes=rom, reader_source=reader,
+            reader_source_sha256="a" * 64, known_bad_config=known_bad,
+            known_bad_sha256="b" * 64,
+        )
+        self.assertEqual(doc["reader_source"]["status"], "hash_validated")
+        self.assertEqual(doc["reader_source"]["source_sha256"], "a" * 64)
+        self.assertEqual(doc["reader_source"]["observation_count"], 5)
+        self.assertEqual(doc["known_bad_config"]["status"], "hash_validated")
+        by_name = {t["name"]: t for t in doc["tables"]}
+        self.assertEqual([m["address_hex"] for m in by_name["mDSHCUT"]["known_bad_matches"]],
+                         ["0x08550"])
+        self.assertEqual(doc["summary"]["known_bad_hit_count"], 1)
+        self.assertIn("known_bad_address_present", [w["code"] for w in doc["warnings"]])
+        self.assertEqual(by_name["Monotonic_Axis_Map"]["orientation"], "consistent")
+        self.assertEqual(by_name["Two_Axis_Map"]["orientation"], "consistent")
+
+        # A mismatched pin never applies the evidence.
+        stale_reader = _audit_reader_source("0" * 64)
+        stale_bad = dict(known_bad, target_rom_sha256="0" * 64)
+        stale = rxml.audit_romraider_xml(
+            _audit_xml(), rom_bytes=rom, reader_source=stale_reader, known_bad_config=stale_bad)
+        self.assertEqual(stale["reader_source"]["status"], "hash_mismatch")
+        self.assertEqual(stale["known_bad_config"]["status"], "hash_mismatch")
+        self.assertEqual(stale["summary"]["known_bad_hit_count"], 0)
+        self.assertTrue(all(t["orientation"] == "unverified" for t in stale["tables"]))
+        codes = [u["code"] for u in stale["unavailable_evidence"]]
+        self.assertIn("reader_source_hash_mismatch", codes)
+        self.assertIn("known_bad_hash_mismatch", codes)
+
+        # No reader source at all: orientation stays explicitly UNVERIFIED.
+        plain = rxml.audit_romraider_xml(_audit_xml(), rom_bytes=rom)
+        self.assertEqual(plain["reader_source"]["status"], "absent")
+        self.assertTrue(all(t["orientation"] == "unverified" for t in plain["tables"]))
+        self.assertIn("reader_source_absent", [u["code"] for u in plain["unavailable_evidence"]])
+
+    def test_reader_orientation_swap_and_swapxy_override_never_rewrite_xml(self):
+        rom = _audit_rom()
+        rom_sha = hashlib.sha256(rom).hexdigest()
+        swapped_source = _audit_reader_source(rom_sha, swapped=True)
+        doc = rxml.audit_romraider_xml(_audit_xml(), rom_bytes=rom, reader_source=swapped_source)
+        by_name = {t["name"]: t for t in doc["tables"]}
+        self.assertEqual(by_name["Two_Axis_Map"]["orientation"], "swapped")
+        self.assertEqual(by_name["Two_Axis_Map"]["orientation_basis"],
+                         "reader_axis_argument_order_is_transposed_versus_xml")
+        # A single-axis table cannot be transposed: it stays consistent with the reader order.
+        self.assertEqual(by_name["Monotonic_Axis_Map"]["orientation"], "consistent")
+        unmatched_source = _audit_reader_source(rom_sha)
+        unmatched_source["observations"][0]["axis1_address"] = "0x08218"
+        unmatched = rxml.audit_romraider_xml(
+            _audit_xml(), rom_bytes=rom, reader_source=unmatched_source)
+        self.assertEqual(
+            {t["name"]: t for t in unmatched["tables"]}["Monotonic_Axis_Map"]["orientation"],
+            "unresolved")
+
+        consistent_source = _audit_reader_source(rom_sha)
+        overridden = rxml.audit_romraider_xml(
+            _audit_xml(), rom_bytes=rom, reader_source=consistent_source, swapxy="swap")
+        by_name = {t["name"]: t for t in overridden["tables"]}
+        self.assertEqual(by_name["Two_Axis_Map"]["orientation"], "swapped")
+        self.assertIn("swapxy=swap override applied", by_name["Two_Axis_Map"]["orientation_basis"])
+        self.assertIn("swapxy_override_applied", [w["code"] for w in overridden["warnings"]])
+        self.assertFalse(overridden["xml_modified"])
+        self.assertEqual(overridden["inputs"]["xml_sha256"],
+                         hashlib.sha256(_audit_xml().encode("utf-8")).hexdigest())
+
+        kept = rxml.audit_romraider_xml(
+            _audit_xml(), rom_bytes=rom, reader_source=swapped_source, swapxy="keep")
+        kept_by_name = {t["name"]: t for t in kept["tables"]}
+        self.assertEqual(kept_by_name["Two_Axis_Map"]["orientation"], "swapped")
+        self.assertIn("swapxy=keep", kept_by_name["Two_Axis_Map"]["orientation_basis"])
+        with self.assertRaises(ValueError):
+            rxml.audit_romraider_xml(_audit_xml(), swapxy="transpose")
+
+    def test_regression_probes_report_domain_and_cardinality_only(self):
+        rom = _audit_rom();
+        rom_sha = hashlib.sha256(rom).hexdigest()
+        doc = rxml.audit_romraider_xml(
+            _audit_xml(), rom_bytes=rom, reader_source=_audit_reader_source(rom_sha))
+        index = doc["reader_source"]
+
+        # FFFF85DF carries exactly two synthetic reader observations on the RAM side.
+        ram_cell = "0x" + "FFFF85DF"
+        self.assertEqual(index["observation_count"], 5)
+        self.assertEqual(index["address_count"], 4)
+        ram_doc = rxml.audit_romraider_xml(
+            _audit_xml(), rom_bytes=rom,
+            reader_source=_audit_reader_source(rom_sha, swapped=True))
+        self.assertEqual(ram_doc["reader_source"]["address_count"], 4)
+
+        # Scalar anchors 0x848A, 0x848B and 0x8550 are single-element ROM-side tables.
+        by_addr = doc["address_index"]
+        for anchor in ("0x0848A", "0x0848B", "0x08550"):
+            self.assertEqual(by_addr[anchor]["roles"], ["table"])
+            self.assertEqual(len(by_addr[anchor]["names"]), 1)
+        by_name = {t["name"]: t for t in doc["tables"]}
+        for name, anchor in (("mDDSHPTD", "0x0848A"), ("mDDSHPTN", "0x0848B"),
+                             ("mDSHCUT", "0x08550")):
+            rec = by_name[name]
+            self.assertEqual(rec["address_hex"], anchor)
+            self.assertEqual(rec["address_space"], "rom_ea")
+            self.assertEqual(rec["storage_width"], 1)
+            self.assertEqual(rec["element_count"], 1)
+            self.assertEqual(len(rec["known_bad_matches"]), 0)
+        self.assertEqual(doc["summary"]["table_count"], 10)
+        self.assertEqual(doc["summary"]["axis_count"], 5)
+
+    def test_audit_output_is_deterministic_read_only_json(self):
+        rom = _audit_rom()
+        sha = hashlib.sha256(rom).hexdigest()
+        kwargs = dict(rom_bytes=rom, reader_source=_audit_reader_source(sha))
+        first = json.dumps(rxml.audit_romraider_xml(_audit_xml(), **kwargs),
+                           indent=2, sort_keys=True)
+        second = json.dumps(rxml.audit_romraider_xml(_audit_xml(), **kwargs),
+                            indent=2, sort_keys=True)
+        self.assertEqual(first, second)
+        doc = json.loads(first)
+        self.assertEqual(doc["schema"], rxml.SCHEMA_AUDIT_V1)
+        self.assertTrue(doc["read_only"])
+        self.assertFalse(doc["xml_modified"])
+        self.assertEqual(doc["inputs"]["rom_sha256"], sha)
+        self.assertEqual([e["code"] for e in doc["errors"]], ["out_of_rom_bounds"])
+        self.assertEqual(sorted(doc["summary"]["table_payload_status_counts"].items()),
+                         [("decoded", 9), ("out_of_bounds", 1)])
+
+    def test_cli_emits_deterministic_json_and_console_summary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            xml_p = root / "audit.xml"
+            rom_p = root / "audit.bin"
+            out_p = root / "audit.json"
+            xml_p.write_text(_audit_xml(), encoding="utf-8")
+            rom_p.write_bytes(_audit_rom())
+            before = xml_p.read_bytes()
+
+            err = io.StringIO()
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                rc = rxml.xml_audit_main(
+                    ["--xml", str(xml_p), "--rom", str(rom_p), "--json-out", str(out_p)])
+            self.assertEqual(rc, 1)  # structural errors are reported, not repaired
+            self.assertEqual(xml_p.read_bytes(), before)
+            doc = json.loads(out_p.read_text(encoding="utf-8"))
+            self.assertEqual(doc["summary"]["table_count"], 10)
+            self.assertIn("xml-audit:", err.getvalue())
+            self.assertIn("valid=False", err.getvalue())
+
+            clean_p = root / "clean.xml"
+            clean_p.write_text(
+                AUDIT_XML_HEADER +
+                '<table name="Only_Scalar" type="1D" scaling="Raw_UBYTE" storageaddress="0x0848A"'
+                ' storagetype="uint8" endian="big" sizex="1" sizey="1"/>\n'
+                '</rom></roms>\n',
+                encoding="utf-8",
+            )
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                rc_clean = rxml.xml_audit_main(["--xml", str(clean_p), "--rom", str(rom_p)])
+            self.assertEqual(rc_clean, 0)
+            stdout_doc = json.loads(out.getvalue())
+            self.assertEqual(stdout_doc["summary"]["table_count"], 1)
+            self.assertTrue(stdout_doc["valid"])
 
 
 if __name__ == "__main__":

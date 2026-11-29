@@ -21,10 +21,14 @@ generator & structural validator) plus Manager Refinements C and D:
   4. Implicit fixed-grid axes (`2D_IMPL`/`3D_IMPL`) emit `Static Y Axis` labeled as
      computed stub grids (never represented as proven physical runtime axes).
   5. Protected baseline guard refuses in-place writes into `CALIBRATIONS/`.
+  6. Read-only `xml-audit` command (`audit_romraider_xml` / `xml_audit_main`): structural
+     diagnostics, optional target-ROM payload/monotonicity/flat/pointer-like checks, hash-pinned
+     known-bad and reader-orientation evidence. It never repairs or transposes the source XML.
 """
 import argparse
 import hashlib
 import json
+import struct
 import sys
 import xml.etree.ElementTree as ET
 from collections import defaultdict
@@ -35,7 +39,6 @@ TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-from nissan_sh705x_workbench import load_any_rom, parse_nissan_metadata  # noqa: E402
 from romraider_ref_index import match_target_against_index  # noqa: E402
 from sh7058_cross_rom_scanner import (  # noqa: E402
     _address_hex,
@@ -502,13 +505,35 @@ def generate_romraider_preview(
     return xml_text, provenance_report, validation_report, unresolved_report
 
 
+SUPPORTED_STORAGE_WIDTHS = {"uint8": 1, "int8": 1, "uint16": 2, "int16": 2}
+
+
+def _storage_width(storagetype: Optional[str]) -> int:
+    return SUPPORTED_STORAGE_WIDTHS.get((storagetype or "").strip().lower(), 0)
+
+
+def _parse_int_attr(raw: Optional[str], default: int) -> Optional[int]:
+    if raw is None or not str(raw).strip():
+        return default
+    try:
+        return int(str(raw).strip(), 0)
+    except ValueError:
+        return None
+
+
 def validate_romraider_xml(
     xml_text: str,
     *,
     rom_size: Optional[int] = None,
     emitted_records: Optional[List[dict]] = None,
+    rom_bytes: Optional[bytes] = None,
 ) -> dict:
-    """Validate structure, scaling references, unique names, bounds, and byte overlaps."""
+    """Validate structure, scaling refs, unique names, bounds, nested axis extents and overlaps.
+
+    Structural diagnostics only. Payload decoding, monotonicity, flat/pointer-like
+    heuristics, known-bad matches and reader-orientation checks live in
+    `audit_romraider_xml`, which calls this function and reuses its result.
+    """
     errors: List[dict] = []
     warnings: List[dict] = []
     try:
@@ -519,13 +544,14 @@ def validate_romraider_xml(
             "valid": False,
             "errors": [{"code": "xml_parse_error", "message": str(exc)}],
             "warnings": [],
-            "summary": {"table_count": 0},
+            "summary": {"table_count": 0, "axis_count": 0},
         }
 
     rom_el = root.find(".//rom")
     if rom_el is None:
         errors.append({"code": "missing_rom_element", "message": "Missing <rom> root element"})
-        return {"schema": SCHEMA_VALIDATION_V1, "valid": False, "errors": errors, "warnings": warnings, "summary": {"table_count": 0}}
+        return {"schema": SCHEMA_VALIDATION_V1, "valid": False, "errors": errors,
+                "warnings": warnings, "summary": {"table_count": 0, "axis_count": 0}}
 
     romid = rom_el.find("./romid")
     if romid is None or romid.findtext("./ecuid") is None:
@@ -534,7 +560,9 @@ def validate_romraider_xml(
     declared_scalings = {s.attrib.get("name") for s in rom_el.findall("./scaling") if s.attrib.get("name")}
     seen_names: Dict[str, int] = defaultdict(int)
     spans: List[Tuple[int, int, str]] = []
+    axis_spans: List[Tuple[int, int, str]] = []
     top_tables = rom_el.findall("./table")
+    axis_count = 0
 
     for tbl in top_tables:
         tname = tbl.attrib.get("name", "")
@@ -545,26 +573,71 @@ def validate_romraider_xml(
 
         sa_s = tbl.attrib.get("storageaddress", "")
         st = tbl.attrib.get("storagetype", "uint16")
-        width = {"uint8": 1, "int8": 1, "uint16": 2, "int16": 2}.get(st, 0)
+        width = _storage_width(st)
         try:
             sa = int(sa_s, 16)
         except ValueError:
             errors.append({"code": "invalid_storageaddress", "table": tname, "storageaddress": sa_s})
             continue
-        sx = int(tbl.attrib.get("sizex", "1") or "1")
-        sy = int(tbl.attrib.get("sizey", "1") or "1")
-        if width <= 0 or sx <= 0 or sy <= 0:
-            errors.append({"code": "invalid_table_geometry", "table": tname, "storagetype": st, "sizex": sx, "sizey": sy})
+        sx = _parse_int_attr(tbl.attrib.get("sizex"), 1)
+        sy = _parse_int_attr(tbl.attrib.get("sizey"), 1)
+        if width <= 0 or sx is None or sy is None or sx <= 0 or sy <= 0:
+            errors.append({"code": "invalid_table_geometry", "table": tname, "storagetype": st,
+                           "sizex": tbl.attrib.get("sizex"), "sizey": tbl.attrib.get("sizey")})
             continue
         end_ex = sa + sx * sy * width
         if rom_size is not None and end_ex > rom_size:
-            errors.append({"code": "out_of_rom_bounds", "table": tname, "storageaddress": sa_s, "end_exclusive": end_ex, "rom_size": rom_size})
+            errors.append({"code": "out_of_rom_bounds", "table": tname, "storageaddress": sa_s,
+                           "end_exclusive": end_ex, "rom_size": rom_size})
         spans.append((sa, end_ex, tname))
 
+        seen_axis_names: Dict[str, int] = defaultdict(int)
         for ch in tbl.findall("./table"):
+            axis_count += 1
+            cname = ch.attrib.get("name", "")
+            seen_axis_names[cname] += 1
             csc = ch.attrib.get("scaling", "")
             if csc and csc not in declared_scalings:
-                errors.append({"code": "missing_axis_scaling_ref", "table": tname, "axis": ch.attrib.get("name", ""), "scaling": csc})
+                errors.append({"code": "missing_axis_scaling_ref", "table": tname,
+                               "axis": cname, "scaling": csc})
+            atype = ch.attrib.get("type", "")
+            cst = ch.attrib.get("storagetype")
+            csx = _parse_int_attr(ch.attrib.get("sizex"), 1)
+            csy = _parse_int_attr(ch.attrib.get("sizey"), 1)
+            if csx is None or csy is None or csx <= 0 or csy <= 0:
+                errors.append({"code": "invalid_axis_geometry", "table": tname, "axis": cname,
+                               "sizex": ch.attrib.get("sizex"), "sizey": ch.attrib.get("sizey")})
+                continue
+            if cst and _storage_width(cst) <= 0:
+                errors.append({"code": "unsupported_axis_storagetype", "table": tname,
+                               "axis": cname, "storagetype": cst})
+                continue
+            is_x_axis = atype in ("X Axis", "Static X Axis")
+            declared_len = csx if is_x_axis else csy
+            parent_len = sx if is_x_axis else sy
+            if declared_len != parent_len:
+                warnings.append({"code": "axis_length_mismatch", "table": tname, "axis": cname,
+                                 "axis_type": atype, "declared_length": declared_len,
+                                 "parent_dimension": parent_len})
+            csa_s = ch.attrib.get("storageaddress", "")
+            if csa_s:
+                try:
+                    csa = int(csa_s, 16)
+                except ValueError:
+                    errors.append({"code": "invalid_axis_storageaddress", "table": tname,
+                                   "axis": cname, "storageaddress": csa_s})
+                    continue
+                cwidth = _storage_width(cst or "uint8") or 1
+                cend = csa + csx * csy * cwidth
+                if rom_size is not None and cend > rom_size:
+                    errors.append({"code": "axis_out_of_rom_bounds", "table": tname, "axis": cname,
+                                   "storageaddress": csa_s, "end_exclusive": cend, "rom_size": rom_size})
+                axis_spans.append((csa, cend, f"{tname}/{cname}"))
+
+        for aname, acnt in sorted(seen_axis_names.items()):
+            if aname and acnt > 1:
+                warnings.append({"code": "duplicate_axis_name", "table": tname, "axis": aname,
+                                 "count": acnt})
 
     for tname, cnt in sorted(seen_names.items()):
         if cnt > 1:
@@ -576,7 +649,17 @@ def validate_romraider_xml(
         s1, e1, n1 = spans_sorted[idx]
         s2, e2, n2 = spans_sorted[idx + 1]
         if s2 < e1:
-            warnings.append({"code": "overlapping_table_extents", "table_a": n1, "span_a": [s1, e1], "table_b": n2, "span_b": [s2, e2]})
+            warnings.append({"code": "overlapping_table_extents", "table_a": n1, "span_a": [s1, e1],
+                             "table_b": n2, "span_b": [s2, e2]})
+
+    # Axis extents: an exactly shared span is a legal shared axis, a partial overlap is a diagnostic
+    axis_sorted = sorted(axis_spans, key=lambda x: (x[0], x[1], x[2]))
+    for idx in range(len(axis_sorted) - 1):
+        s1, e1, n1 = axis_sorted[idx]
+        s2, e2, n2 = axis_sorted[idx + 1]
+        if s2 < e1 and (s1, e1) != (s2, e2):
+            warnings.append({"code": "overlapping_axis_extents", "axis_a": n1, "span_a": [s1, e1],
+                             "axis_b": n2, "span_b": [s2, e2]})
 
     raw_count = sum(1 for r in (emitted_records or []) if r.get("semantic_confidence") == "unknown_raw_only")
     prov_count = sum(1 for r in (emitted_records or []) if r.get("semantic_confidence") == "provisional_donor_lead")
@@ -589,6 +672,7 @@ def validate_romraider_xml(
         "warnings": warnings,
         "summary": {
             "table_count": len(top_tables),
+            "axis_count": axis_count,
             "declared_scaling_count": len(declared_scalings),
             "overlap_warning_count": len(warnings),
             "target_verified_count": ver_count,
@@ -644,6 +728,499 @@ def write_preview_bundle(
         "unresolved_path": str(unres_path),
         "validation": val,
     }
+
+
+# ---------------------------------------------------------------------------
+# 3. Read-only XML Audit (WO70056)
+# ---------------------------------------------------------------------------
+
+SCHEMA_AUDIT_V1 = "sh705x-xml-audit-v1"
+FLAT_DATA_METHOD = "all decoded elements share one value"
+POINTER_LIKE_METHOD = "unsigned element value in [0x1000, rom_size) and 4-byte aligned"
+POINTER_LIKE_THRESHOLD = 0.75
+POINTER_LIKE_MIN_ELEMENTS = 4
+
+
+def _sha256_hex(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _canonical_hex(value: int) -> str:
+    return f"0x{value:05X}"
+
+
+def _address_space_for(value: int) -> str:
+    return "ram" if value >= 0xFFFF0000 else "rom_ea"
+
+
+def _decode_storage(rom: bytes, offset: int, count: int, storagetype: str) -> Optional[List[int]]:
+    """Decode big-endian elements for a supported raw storage type; None when undecodable."""
+    width = _storage_width(storagetype)
+    if width <= 0 or count <= 0 or offset < 0 or offset + count * width > len(rom):
+        return None
+    if width == 1:
+        raw = rom[offset:offset + count]
+        if storagetype.strip().lower() == "int8":
+            return [b - 256 if b > 127 else b for b in raw]
+        return list(raw)
+    fmt = ">%dh" % count if storagetype.strip().lower() == "int16" else ">%dH" % count
+    return list(struct.unpack_from(fmt, rom, offset))
+
+
+def _monotonicity(values: List[int]) -> str:
+    if len(values) < 2:
+        return "single_point"
+    pairs = list(zip(values, values[1:]))
+    if all(b == a for a, b in pairs):
+        return "constant"
+    if all(b > a for a, b in pairs):
+        return "strictly_increasing"
+    if all(b < a for a, b in pairs):
+        return "strictly_decreasing"
+    if all(b >= a for a, b in pairs):
+        return "non_decreasing"
+    if all(b <= a for a, b in pairs):
+        return "non_increasing"
+    return "non_monotonic"
+
+
+def _index_reader_source(reader_source, rom_sha, reader_source_sha256, unavailable):
+    """Index reader observations only when the source is pinned to the supplied ROM bytes."""
+    src = reader_source or {}
+    info = {
+        "status": "absent",
+        "schema": src.get("schema"),
+        "source_sha256": reader_source_sha256,
+        "declared_target_rom_sha256": src.get("target_rom_sha256"),
+        "rom_sha256": rom_sha,
+        "observation_count": 0,
+        "address_count": 0,
+    }
+    if not reader_source:
+        unavailable.append({
+            "code": "reader_source_absent",
+            "detail": "No hash-validated target reader source supplied; axis orientation versus "
+                      "reader argument order is UNVERIFIED.",
+        })
+        return info, {}
+    if rom_sha is None:
+        info["status"] = "unverifiable_no_rom"
+        unavailable.append({
+            "code": "reader_source_unverifiable",
+            "detail": "Reader orientation is validated against the target ROM SHA-256; no ROM bytes "
+                      "were supplied, so no orientation evidence was applied.",
+        })
+        return info, {}
+    if src.get("target_rom_sha256") != rom_sha:
+        info["status"] = "hash_mismatch"
+        unavailable.append({
+            "code": "reader_source_hash_mismatch",
+            "detail": "Reader source target_rom_sha256 does not match the supplied ROM; orientation "
+                      "evidence was not applied.",
+        })
+        return info, {}
+    index = {}
+    for obs in src.get("observations", []) or []:
+        try:
+            addr = int(str(obs.get("address", "")), 16)
+        except ValueError:
+            continue
+        key = _canonical_hex(addr)
+        entry = index.setdefault(key, {
+            "address": addr,
+            "address_hex": key,
+            "address_space": _address_space_for(addr),
+            "observations": [],
+        })
+        entry["observations"].append({k: obs[k] for k in (
+            "reader_id", "call_pc", "helper_hex", "axis1_address", "axis2_address", "axis_order",
+        ) if obs.get(k) is not None})
+    for entry in index.values():
+        entry["observations"].sort(key=lambda o: json.dumps(o, sort_keys=True))
+    info["status"] = "hash_validated"
+    info["observation_count"] = sum(len(v["observations"]) for v in index.values())
+    info["address_count"] = len(index)
+    return info, index
+
+
+def _index_known_bad(config, rom_sha, config_sha, unavailable):
+    """Index known-bad addresses only from a configuration pinned to the supplied ROM bytes."""
+    info = {
+        "status": "absent",
+        "source_sha256": config_sha,
+        "declared_target_rom_sha256": (config or {}).get("target_rom_sha256"),
+        "entry_count": 0,
+        "addresses": [],
+    }
+    if not config:
+        return info, []
+    entries = config.get("entries") or []
+    info["entry_count"] = len(entries)
+    if rom_sha is None:
+        info["status"] = "unverifiable_no_rom"
+        unavailable.append({
+            "code": "known_bad_unverifiable",
+            "detail": "Known-bad input is pinned to a target ROM SHA-256; no ROM bytes were supplied, "
+                      "so no known-bad rule was applied.",
+        })
+        return info, []
+    if config.get("target_rom_sha256") != rom_sha:
+        info["status"] = "hash_mismatch"
+        unavailable.append({
+            "code": "known_bad_hash_mismatch",
+            "detail": "Known-bad input target_rom_sha256 does not match the supplied ROM; no "
+                      "known-bad rule was applied.",
+        })
+        return info, []
+    resolved = []
+    for entry in entries:
+        try:
+            addr = int(str(entry.get("address", "")), 16)
+        except ValueError:
+            continue
+        resolved.append({"address": addr, "address_hex": _canonical_hex(addr),
+                         "reason": entry.get("reason")})
+    resolved.sort(key=lambda e: e["address"])
+    info["status"] = "hash_validated"
+    info["addresses"] = [e["address_hex"] for e in resolved]
+    return info, resolved
+
+
+def _axis_orientation(xml_axes, observations):
+    """Compare XML axis order with reader argument order; never transposes the source XML."""
+    if not observations:
+        return "unverified", "no_hash_validated_reader_observation"
+    xml_by_role = {a["role"]: a for a in xml_axes if a.get("address") is not None}
+    xml_axis1 = xml_by_role.get("axis1", {}).get("address")
+    xml_axis2 = xml_by_role.get("axis2", {}).get("address")
+    for obs in observations:
+        order = obs.get("axis_order")
+        if isinstance(order, list) and len(order) == 2:
+            try:
+                read1, read2 = int(str(order[0]), 16), int(str(order[1]), 16)
+            except ValueError:
+                continue
+        elif obs.get("axis1_address") is not None:
+            try:
+                read1 = int(str(obs["axis1_address"]), 16)
+                read2 = None
+                if obs.get("axis2_address") is not None:
+                    read2 = int(str(obs["axis2_address"]), 16)
+            except ValueError:
+                continue
+        else:
+            continue
+        if read2 is None:
+            if xml_axis1 == read1:
+                return "consistent", "reader_axis_argument_order_matches_xml_order"
+            if xml_axis2 == read1:
+                return "swapped", "reader_axis_argument_order_is_transposed_versus_xml"
+            continue
+        if xml_axis1 == read1 and (xml_axis2 is None or xml_axis2 == read2):
+            return "consistent", "reader_axis_argument_order_matches_xml_order"
+        if xml_axis1 == read2 and (xml_axis2 is None or xml_axis2 == read1):
+            return "swapped", "reader_axis_argument_order_is_transposed_versus_xml"
+    return "unresolved", "reader_axis_addresses_do_not_match_xml_axes"
+
+
+def audit_romraider_xml(
+    xml_text: str,
+    *,
+    rom_bytes: Optional[bytes] = None,
+    rom_size: Optional[int] = None,
+    reader_source: Optional[dict] = None,
+    reader_source_sha256: Optional[str] = None,
+    known_bad_config: Optional[dict] = None,
+    known_bad_sha256: Optional[str] = None,
+    swapxy: str = "auto",
+) -> dict:
+    """Read-only, deterministic RomRaider XML audit.
+
+    Structural diagnostics come from `validate_romraider_xml`. Optional target-ROM bytes add
+    payload decoding, axis length/monotonicity and flat/pointer-like heuristics; known-bad and
+    reader-orientation checks apply only when their inputs are pinned to the same ROM SHA-256.
+    Nothing is repaired and the source XML is never rewritten or transposed.
+    """
+    if swapxy not in ("auto", "keep", "swap"):
+        raise ValueError(f"swapxy must be 'auto', 'keep' or 'swap' (got {swapxy!r})")
+    xml_sha = _sha256_hex(xml_text.encode("utf-8"))
+    rom_sha = _sha256_hex(rom_bytes) if rom_bytes is not None else None
+    size = rom_size if rom_size is not None else (len(rom_bytes) if rom_bytes is not None else None)
+    base = validate_romraider_xml(xml_text, rom_size=size, rom_bytes=rom_bytes)
+    errors = list(base["errors"])
+    warnings = list(base["warnings"])
+    unavailable: List[dict] = []
+    if rom_bytes is None:
+        unavailable.append({
+            "code": "rom_absent",
+            "detail": "No target ROM supplied; no payload, monotonicity, flat-data or pointer-like "
+                      "diagnostic was computed.",
+        })
+    reader_info, reader_index = _index_reader_source(reader_source, rom_sha, reader_source_sha256, unavailable)
+    known_bad_info, known_bad_entries = _index_known_bad(known_bad_config, rom_sha, known_bad_sha256, unavailable)
+
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError:
+        root = None
+    rom_el = root.find(".//rom") if root is not None else None
+    tables: List[dict] = []
+    if rom_el is not None:
+        for tbl in rom_el.findall("./table"):
+            name = tbl.attrib.get("name", "")
+            try:
+                sa = int(tbl.attrib.get("storageaddress", ""), 16)
+            except ValueError:
+                sa = None
+            st = tbl.attrib.get("storagetype", "uint16")
+            width = _storage_width(st)
+            sx = _parse_int_attr(tbl.attrib.get("sizex"), 1)
+            sy = _parse_int_attr(tbl.attrib.get("sizey"), 1)
+            count = sx * sy if (sx and sy) else None
+            nbytes = count * width if (count and width) else None
+            end_ex = sa + nbytes if (sa is not None and nbytes) else None
+            rec = {
+                "name": name,
+                "address": sa,
+                "address_hex": _canonical_hex(sa) if sa is not None else None,
+                "address_space": _address_space_for(sa) if sa is not None else None,
+                "type": tbl.attrib.get("type"),
+                "scaling": tbl.attrib.get("scaling"),
+                "storagetype": st,
+                "storage_width": width or None,
+                "sizex": sx,
+                "sizey": sy,
+                "element_count": count,
+                "byte_length": nbytes,
+                "end_exclusive": end_ex,
+                "in_rom_bounds": (end_ex <= size) if (end_ex is not None and size is not None) else None,
+                "payload_status": "unavailable_no_rom",
+                "distinct_value_count": None,
+                "flat": None,
+                "pointer_like": None,
+                "known_bad_matches": [],
+                "axes": [],
+                "orientation": "unverified",
+                "orientation_basis": "no_hash_validated_reader_source",
+            }
+            if rom_bytes is not None and count and width > 0 and sa is not None:
+                values = _decode_storage(rom_bytes, sa, count, st)
+                if values is None:
+                    rec["payload_status"] = "out_of_bounds"
+                else:
+                    rec["payload_status"] = "decoded"
+                    rec["distinct_value_count"] = len(set(values))
+                    rec["flat"] = len(set(values)) <= 1
+                    if rec["flat"]:
+                        warnings.append({
+                            "code": "flat_table_payload", "table": name,
+                            "address_hex": rec["address_hex"], "method": FLAT_DATA_METHOD,
+                        })
+                    if width >= 2 and count >= POINTER_LIKE_MIN_ELEMENTS:
+                        hits = sum(1 for v in values if 0x1000 <= v < len(rom_bytes) and v % 4 == 0)
+                        fraction = hits / float(count)
+                        is_pointer_like = fraction >= POINTER_LIKE_THRESHOLD
+                        rec["pointer_like"] = {
+                            "is_pointer_like": is_pointer_like,
+                            "method": POINTER_LIKE_METHOD,
+                            "threshold": POINTER_LIKE_THRESHOLD,
+                            "fraction": round(fraction, 4),
+                        }
+                        if is_pointer_like:
+                            warnings.append({
+                                "code": "pointer_like_payload", "table": name,
+                                "address_hex": rec["address_hex"], "method": POINTER_LIKE_METHOD,
+                                "threshold": POINTER_LIKE_THRESHOLD, "fraction": round(fraction, 4),
+                            })
+            for kb in known_bad_entries:
+                if sa is not None and end_ex is not None and sa <= kb["address"] < end_ex:
+                    rec["known_bad_matches"].append(dict(kb))
+                    warnings.append({
+                        "code": "known_bad_address_present", "table": name,
+                        "address_hex": kb["address_hex"], "reason": kb["reason"],
+                    })
+
+            axis_els = tbl.findall("./table")
+            for ch in axis_els:
+                atype = ch.attrib.get("type")
+                is_x_axis = atype in ("X Axis", "Static X Axis")
+                role = "axis1" if (is_x_axis or len(axis_els) == 1) else "axis2"
+                try:
+                    csa = int(ch.attrib.get("storageaddress", ""), 16)
+                except ValueError:
+                    csa = None
+                cst = ch.attrib.get("storagetype")
+                csx = _parse_int_attr(ch.attrib.get("sizex"), 1)
+                csy = _parse_int_attr(ch.attrib.get("sizey"), 1)
+                axis_len = (csx if is_x_axis else csy) if (csx and csy) else None
+                ax = {
+                    "name": ch.attrib.get("name"),
+                    "axis_type": atype,
+                    "role": role,
+                    "address": csa,
+                    "address_hex": _canonical_hex(csa) if csa is not None else None,
+                    "storagetype": cst,
+                    "declared_length": axis_len,
+                    "payload_status": "static_grid_no_storage" if csa is None else "unavailable_no_rom",
+                    "decoded_length": None,
+                    "monotonicity": None,
+                }
+                if csa is not None and cst and axis_len and rom_bytes is not None:
+                    decoded = _decode_storage(rom_bytes, csa, axis_len, cst)
+                    if decoded is None:
+                        ax["payload_status"] = "out_of_bounds"
+                    else:
+                        ax["payload_status"] = "decoded"
+                        ax["decoded_length"] = len(decoded)
+                        ax["monotonicity"] = _monotonicity(decoded)
+                        if ax["monotonicity"] == "non_monotonic":
+                            warnings.append({
+                                "code": "non_monotonic_axis", "table": name,
+                                "axis": ax["name"], "address_hex": ax["address_hex"],
+                                "monotonicity": "non_monotonic",
+                            })
+                rec["axes"].append(ax)
+
+            obs_key = rec["address_hex"]
+            observations = reader_index.get(obs_key, {}).get("observations", []) if obs_key else []
+            orient, basis = _axis_orientation(rec["axes"], observations)
+            if swapxy == "swap" and orient in ("consistent", "swapped"):
+                flipped = "swapped" if orient == "consistent" else "consistent"
+                warnings.append({"code": "swapxy_override_applied", "table": name,
+                                 "reported_from": orient, "reported_to": flipped})
+                basis = basis + "; swapxy=swap override applied to the reported orientation only"
+                orient = flipped
+            elif swapxy == "keep":
+                basis = basis + "; swapxy=keep asserts the source XML axis order"
+            for ax in rec["axes"]:
+                ax["orientation"] = orient
+                ax["orientation_basis"] = basis
+            rec["orientation"] = orient
+            rec["orientation_basis"] = basis
+            tables.append(rec)
+
+    address_index: Dict[str, dict] = {}
+    for rec in tables:
+        if rec["address_hex"]:
+            entry = address_index.setdefault(rec["address_hex"], {"roles": [], "names": []})
+            if "table" not in entry["roles"]:
+                entry["roles"].append("table")
+            entry["names"].append(rec["name"])
+        for ax in rec["axes"]:
+            if ax["address_hex"]:
+                entry = address_index.setdefault(ax["address_hex"], {"roles": [], "names": []})
+                if "axis" not in entry["roles"]:
+                    entry["roles"].append("axis")
+                entry["names"].append(ax["name"])
+
+    all_axes = [ax for rec in tables for ax in rec["axes"]]
+    payload_counts = defaultdict(int)
+    for rec in tables:
+        payload_counts[rec["payload_status"]] += 1
+    axis_payload_counts = defaultdict(int)
+    for ax in all_axes:
+        axis_payload_counts[ax["payload_status"]] += 1
+    orientation_counts = defaultdict(int)
+    for rec in tables:
+        orientation_counts[rec["orientation"]] += 1
+
+    doc = {
+        "schema": SCHEMA_AUDIT_V1,
+        "output_schema_version": DATA_MODEL_VERSION,
+        "read_only": True,
+        "xml_modified": False,
+        "inputs": {
+            "xml_sha256": xml_sha,
+            "rom_sha256": rom_sha,
+            "rom_size_bytes": size,
+            "reader_source_sha256": reader_source_sha256,
+            "known_bad_sha256": known_bad_sha256,
+            "swapxy": swapxy,
+        },
+        "valid": not errors,
+        "errors": errors,
+        "warnings": warnings,
+        "unavailable_evidence": unavailable,
+        "reader_source": reader_info,
+        "known_bad_config": known_bad_info,
+        "tables": tables,
+        "address_index": address_index,
+        "summary": {
+            "table_count": len(tables),
+            "axis_count": len(all_axes),
+            "error_count": len(errors),
+            "warning_count": len(warnings),
+            "unavailable_count": len(unavailable),
+            "table_payload_status_counts": dict(sorted(payload_counts.items())),
+            "axis_payload_status_counts": dict(sorted(axis_payload_counts.items())),
+            "flat_table_count": sum(1 for rec in tables if rec["flat"]),
+            "pointer_like_table_count": sum(
+                1 for rec in tables if rec["pointer_like"] and rec["pointer_like"]["is_pointer_like"]),
+            "known_bad_hit_count": sum(len(rec["known_bad_matches"]) for rec in tables),
+            "axis_monotonic_count": sum(
+                1 for ax in all_axes if ax["monotonicity"] not in (None, "non_monotonic")),
+            "axis_non_monotonic_count": sum(1 for ax in all_axes if ax["monotonicity"] == "non_monotonic"),
+            "orientation_counts": dict(sorted(orientation_counts.items())),
+        },
+    }
+    return doc
+
+
+# Deferred to break the workbench <-> xml-export import cycle, so this module (and its
+# synthetic tests) can be imported directly as well as through the workbench CLI.
+from nissan_sh705x_workbench import load_any_rom, parse_nissan_metadata  # noqa: E402
+
+
+def xml_audit_main(argv: Optional[List[str]] = None) -> int:
+    """Read-only `xml-audit` command: deterministic JSON plus a concise console summary."""
+    ap = argparse.ArgumentParser(
+        prog="xml-audit",
+        description="Read-only RomRaider XML structural and payload audit (WO70056)",
+    )
+    ap.add_argument("--xml", required=True, help="RomRaider definition XML to audit (never modified)")
+    ap.add_argument("--rom", help="Optional target ROM (.bin/.zip/.s19/.hex/.dat) for payload checks")
+    ap.add_argument("--reader-source", help="Optional JSON reader-observation source pinned by target ROM SHA-256")
+    ap.add_argument("--known-bad", help="Optional JSON known-bad address configuration pinned by target ROM SHA-256")
+    ap.add_argument("--swapxy", choices=["auto", "keep", "swap"], default="auto",
+                    help="Reported axis orientation override; never rewrites the source XML")
+    ap.add_argument("--json-out", help="Write deterministic audit JSON here instead of stdout")
+    args = ap.parse_args(argv)
+
+    xml_text = Path(args.xml).read_text(encoding="utf-8")
+    rom_bytes = load_any_rom(Path(args.rom)) if args.rom else None
+    reader_doc = reader_sha = None
+    if args.reader_source:
+        raw = Path(args.reader_source).read_bytes()
+        reader_sha = _sha256_hex(raw)
+        reader_doc = json.loads(raw.decode("utf-8"))
+    known_doc = known_sha = None
+    if args.known_bad:
+        raw = Path(args.known_bad).read_bytes()
+        known_sha = _sha256_hex(raw)
+        known_doc = json.loads(raw.decode("utf-8"))
+
+    doc = audit_romraider_xml(
+        xml_text,
+        rom_bytes=rom_bytes,
+        reader_source=reader_doc,
+        reader_source_sha256=reader_sha,
+        known_bad_config=known_doc,
+        known_bad_sha256=known_sha,
+        swapxy=args.swapxy,
+    )
+    payload = json.dumps(doc, indent=2, sort_keys=True) + "\n"
+    if args.json_out:
+        atomic_write_text(Path(args.json_out), payload)
+    else:
+        sys.stdout.write(payload)
+    summary = doc["summary"]
+    sys.stderr.write(
+        "xml-audit: tables={} axes={} errors={} warnings={} unavailable={} valid={}\n".format(
+            summary["table_count"], summary["axis_count"], summary["error_count"],
+            summary["warning_count"], summary["unavailable_count"], doc["valid"],
+        )
+    )
+    return 0 if doc["valid"] else 1
 
 
 # ---------------------------------------------------------------------------

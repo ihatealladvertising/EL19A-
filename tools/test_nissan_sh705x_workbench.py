@@ -659,6 +659,56 @@ class Milestone5IntegrationTests(unittest.TestCase):
             self.assertEqual(out["xml_hits"][0]["name"], "SynthTbl")
 
 
+class XmlAuditCliTests(unittest.TestCase):
+    def test_xml_audit_subcommand_writes_deterministic_json_and_summary(self):
+        wb_path = Path(__file__).resolve().parent / "nissan_sh705x_workbench.py"
+        rom = bytearray(0x2000)
+        struct.pack_into(">4H", rom, 0x0100, 10, 20, 30, 40)
+        rom[0x0200:0x0204] = bytes((0, 16, 32, 48))
+        rom[0x0300] = 0x0A
+        xml_text = (
+            '<?xml version="1.0"?><roms><rom>'
+            '<romid><ecuid>1AUDIT</ecuid></romid>'
+            '<scaling name="Raw_UWORD" storagetype="uint16" endian="big"/>'
+            '<scaling name="Raw_UBYTE" storagetype="uint8" endian="big"/>'
+            '<table name="Synth_Map" type="2D" scaling="Raw_UWORD" storageaddress="0x0100"'
+            ' storagetype="uint16" endian="big" sizey="4">'
+            '<table name="Synth_Axis" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0200"'
+            ' storagetype="uint8" endian="big" sizey="4"/>'
+            '</table>'
+            '<table name="mDSHCUT" type="1D" scaling="Raw_UBYTE" storageaddress="0x0300"'
+            ' storagetype="uint8" endian="big" sizex="1" sizey="1"/>'
+            '</rom></roms>'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rom_p = root / "synth.bin"
+            xml_p = root / "synth.xml"
+            out_p = root / "audit.json"
+            out2_p = root / "audit2.json"
+            rom_p.write_bytes(bytes(rom))
+            xml_p.write_text(xml_text, encoding="utf-8")
+            before = xml_p.read_bytes()
+
+            argv = [sys.executable, str(wb_path), "xml-audit", "--xml", str(xml_p),
+                    "--rom", str(rom_p), "--json-out"]
+            proc = subprocess.run(argv + [str(out_p)], capture_output=True, text=True, check=False)
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+            self.assertEqual(xml_p.read_bytes(), before)
+            doc = json.loads(out_p.read_text(encoding="utf-8"))
+            self.assertEqual(doc["schema"], "sh705x-xml-audit-v1")
+            self.assertEqual(doc["summary"]["table_count"], 2)
+            self.assertEqual(doc["summary"]["axis_count"], 1)
+            self.assertEqual(doc["summary"]["axis_monotonic_count"], 1)
+            self.assertTrue(doc["valid"])
+            self.assertIn("XML audit:", proc.stderr)
+            self.assertIn("valid=True", proc.stderr)
+
+            proc2 = subprocess.run(argv + [str(out2_p)], capture_output=True, text=True, check=False)
+            self.assertEqual(proc2.returncode, 0, msg=proc2.stderr)
+            self.assertEqual(out_p.read_bytes(), out2_p.read_bytes())
+
+
 class RomIndexCliRegistrationTests(unittest.TestCase):
     def test_rom_index_build_and_query_commands_are_registered(self):
         wb_path = Path(__file__).resolve().parent / "nissan_sh705x_workbench.py"

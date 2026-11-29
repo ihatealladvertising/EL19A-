@@ -153,3 +153,26 @@ python tools/nissan_sh705x_workbench.py rom-index query --index EVIDENCE/NISSAN_
 For a fresh corpus scan followed by index generation, use `python tools/run_nissan_rom_family_index.py`. That orchestration uses the current workbench scan path, rebuilds the existing ROM/RomRaider reference index, and joins the current folder scan with the 431-DAT detailed scan index and 434-layout base-table set. See `tools/nissan_rom_family_index.md` for output schemas and relationship/evidence policy.
 
 The identifier join also follows an exact primary-FID → ECU/FID inventory record → ECUID → ROM-code crosswalk when available. The binary FID and UpRev ROM code are retained as separate identifiers with separate link provenance; the bridge does not make the two namespaces equivalent.
+
+---
+
+## Read-only XML audit (`xml-audit`)
+
+`xml-audit` audits an existing RomRaider definition without editing it. It reuses `validate_romraider_xml()` from `tools/romraider_xml_export.py` (there is no second validator) and adds optional target-ROM payload checks and hash-pinned evidence. Output is one deterministic, sorted JSON document plus a one-line console summary on stderr.
+
+```bash
+python tools/nissan_sh705x_workbench.py xml-audit --xml CALIBRATIONS/EL19A_1.0.xml
+python tools/nissan_sh705x_workbench.py xml-audit --xml CALIBRATIONS/EL19A_1.0.xml --rom "EVIDENCE/VERSA f501.bin" --json-out /tmp/el19a_xml_audit.json
+python tools/nissan_sh705x_workbench.py xml-audit --xml def.xml --rom target.bin \
+  --reader-source reader_observations.json --known-bad known_bad.json --swapxy auto
+```
+
+Structural states (always computed): parse errors, missing `<romid>/<ecuid>`, missing scaling references, unsupported storage widths, non-positive dimensions, invalid hex addresses, table and nested-axis ROM bounds, duplicate table/axis names, partially overlapping table and axis extents, and axis length versus parent dimension. Overlaps are preserved as explicit diagnostics; they are never auto-resolved.
+
+Payload states (only with `--rom`): decoded element count, distinct values, flat-payload warning, heuristic pointer-like warning (unsigned element in `[0x1000, rom_size)`, 4-byte aligned, at least 75% of at least four elements), and per-axis length/monotonicity. Unsupported or absent raw representation is reported as `UNVERIFIED`/`unavailable_no_rom`, never as a pass.
+
+Evidence pinning: `--known-bad` and `--reader-source` JSON inputs only apply when their `target_rom_sha256` equals the SHA-256 of the supplied ROM. A mismatch is recorded in `unavailable_evidence` and the rule is not applied; no global or EL19A-specific blacklist is built in. The audit records the SHA-256 of the XML, ROM, reader source and known-bad file it actually consumed.
+
+Axis orientation: `--swapxy auto|keep|swap` only changes the *reported* orientation relative to reader argument order. `auto` reports `consistent`, `swapped` or `unresolved`; `keep` asserts the source XML order; `swap` reports the transposed interpretation and emits a `swapxy_override_applied` warning. The source XML is never rewritten or transposed, and `xml_modified` is always `false`.
+
+Exit status: `0` when no structural error is present (warnings and unavailable evidence do not fail), `1` when structural errors are found, so the command can gate a later definition build without repairing it.
