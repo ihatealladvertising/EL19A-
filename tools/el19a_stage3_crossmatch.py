@@ -861,27 +861,81 @@ def run_stage3_crossmatch(
     xml_xw_pinned_by_key: Dict[str, List[dict]] = defaultdict(list)
     xml_xw_stats = {
         "available": False,
+        "path": "",
+        "sha256": "",
         "rows_total": 0,
         "extracted_rows": 0,
         "pinned_exact_rows": 0,
         "local_direct_extracted_rows": 0,
+        "xml_documents": 0,
+        "exact_identity_linked_documents": 0,
+        "linked_decoded_images": 0,
+        "extraction_dispositions": {},
+        "classifications": {},
+        "all_rows_is_target_proof_false": True,
     }
-    if xml_crosswalk_tsv and Path(xml_crosswalk_tsv).exists():
-        xml_xw_stats["available"] = True
-        for row in _read_tsv(xml_crosswalk_tsv):
-            xml_xw_stats["rows_total"] += 1
-            if row.get("extraction_disposition") == "EXTRACTED":
+    if xml_crosswalk_tsv is not None:
+        xw_path = Path(xml_crosswalk_tsv)
+        if not xw_path.is_file():
+            raise FileNotFoundError(f"Required refreshed Stage 1 XML crosswalk is missing: {xw_path}")
+        xw_rows = _read_tsv(xw_path)
+        required_xw = {
+            "crosswalk_id", "classification", "extraction_disposition",
+            "identity_link_status", "xml_doc_id", "linked_decoded_rom_sha256",
+            "payload_match_key", "counterpart_decoded_rom_sha256",
+            "counterpart_candidate_component_id", "counterpart_target_role",
+            "is_target_proof",
+        }
+        missing_xw = required_xw - set(xw_rows[0].keys() if xw_rows else [])
+        if missing_xw:
+            raise ValueError(
+                "Refreshed Stage 1 XML crosswalk schema is incomplete; missing: "
+                + ", ".join(sorted(missing_xw))
+            )
+        xml_xw_stats.update({
+            "available": True,
+            "path": str(xw_path),
+            "sha256": hashlib.sha256(xw_path.read_bytes()).hexdigest(),
+            "rows_total": len(xw_rows),
+        })
+        dispositions = Counter()
+        classifications = Counter()
+        xml_doc_ids = set()
+        linked_doc_ids = set()
+        linked_image_ids = set()
+        for row in xw_rows:
+            disposition = str(row.get("extraction_disposition") or "")
+            classification = str(row.get("classification") or "")
+            dispositions[disposition] += 1
+            classifications[classification] += 1
+            doc_id = str(row.get("xml_doc_id") or "")
+            if doc_id:
+                xml_doc_ids.add(doc_id)
+            if row.get("identity_link_status") == "LINKED_EXACT_FID" and doc_id:
+                linked_doc_ids.add(doc_id)
+            linked_sha = str(row.get("linked_decoded_rom_sha256") or "").strip().lower()
+            if linked_sha:
+                linked_image_ids.add(linked_sha)
+            if str(row.get("is_target_proof") or "").strip().lower() in ("true", "1", "yes"):
+                xml_xw_stats["all_rows_is_target_proof_false"] = False
+            if disposition == "EXTRACTED":
                 xml_xw_stats["extracted_rows"] += 1
-            cls = row.get("classification", "")
+            cls = classification
             pk = str(row.get("payload_match_key") or "")
             c_sha = str(row.get("counterpart_decoded_rom_sha256") or "").strip().lower()
+            target_role = str(row.get("counterpart_target_role") or "")
             if cls == "EXACT_PAYLOAD_AND_GEOMETRY_MATCH" and pk in target_payload_keys:
-                if c_sha == target_sha256.lower() or row.get("counterpart_target_role") == "EL19A_TARGET_COUNTERPART_PINNED":
+                if c_sha == target_sha256.lower() and target_role == "EL19A_TARGET_COUNTERPART_PINNED":
                     xml_xw_stats["pinned_exact_rows"] += 1
                     xml_xw_pinned_by_key[pk].append(row)
+        xml_xw_stats["xml_documents"] = len(xml_doc_ids)
+        xml_xw_stats["exact_identity_linked_documents"] = len(linked_doc_ids)
+        xml_xw_stats["linked_decoded_images"] = len(linked_image_ids)
+        xml_xw_stats["extraction_dispositions"] = dict(sorted(dispositions.items()))
+        xml_xw_stats["classifications"] = dict(sorted(classifications.items()))
 
-    # Direct local XML-to-ROM payload extraction when full-corpus crosswalk is unavailable or unpopulated
-    if xml_xw_stats["extracted_rows"] == 0 and local_donors["raw_sigs"] and xml_docs:
+    # Local fallback is permitted only when no full-corpus XML crosswalk was supplied.
+    if xml_crosswalk_tsv is None and local_donors["raw_sigs"] and xml_docs:
         local_bind = bind_xml_documents_to_roms(xml_docs, local_donors["raw_sigs"])
         if local_bind.get("docs_linked_exact_fid", 0) > 0:
             local_recs, _ = extract_xml_table_payloads(
@@ -1522,6 +1576,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     def _opt(p: str) -> Optional[Path]:
         return Path(p) if p and Path(p).exists() else None
 
+    for required_path in (args.base_table_objects, args.xml_crosswalk_tsv):
+        if not Path(required_path).is_file():
+            raise FileNotFoundError(f"Required Stage 3 batch input is missing: {required_path}")
     report = run_stage3_crossmatch(
         register_json=Path(args.register_json),
         crosswalk_tsv=Path(args.crosswalk_tsv),
@@ -1531,8 +1588,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         wo70017_tsv=_opt(args.wo70017_tsv),
         wo70027_tsv=_opt(args.wo70027_tsv),
         wo70046_tsv=_opt(args.wo70046_tsv),
-        xml_crosswalk_tsv=_opt(args.xml_crosswalk_tsv),
-        base_table_objects=_opt(args.base_table_objects),
+        xml_crosswalk_tsv=Path(args.xml_crosswalk_tsv),
+        base_table_objects=Path(args.base_table_objects),
         family_profiles_tsv=_opt(args.family_profiles_tsv),
         family_components_tsv=_opt(args.family_components_tsv),
     )
