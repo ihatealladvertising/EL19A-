@@ -30,14 +30,13 @@ _No active hex/key scope locks held._
 | WO | Declared Status | Effective State | Priority | Depends On | Title |
 |---|---|---|---|---|---|
 | [WO70048](WO70048.md) | `RESERVED` | READY | P1 | `WO70017`, `WO70026`, `WO70039` | Recursive EVIDENCE XML inventory and cross-ROM calibration-source reconciliation |
-| [WO70056](WO70056.md) | `RESERVED` | READY | P1 | `WO70055` | Add XML audit coverage and synthetic workbench regression foundation |
-| [WO70058](WO70058.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70055`, `WO70056` | Correct the workbench half-open span boundary contract |
+| [WO70058](WO70058.md) | `RESERVED` | READY | P1 | `WO70055`, `WO70056` | Correct the workbench half-open span boundary contract |
 | [WO70059](WO70059.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70056`, `WO70057`, `WO70058` | Implement the read-only address dossier command |
-| [WO70061](WO70061.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70055`, `WO70056`, `WO70060` | Implement multi-donor scalar alignment and duplicate safeguards |
+| [WO70061](WO70061.md) | `RESERVED` | READY | P1 | `WO70055`, `WO70056`, `WO70060` | Implement multi-donor scalar alignment and duplicate safeguards |
 | [WO70063](WO70063.md) | `RESERVED` | READY | P2 | `WO70055`, `WO70062` | Build a non-destructive legacy work-order metadata sidecar |
 | [WO70064](WO70064.md) | `RESERVED` | WAITING_DEPS | P3 | `WO70056`, `WO70058`, `WO70059`, `WO70061`, `WO70063` | Refactor workbench command boundaries after regression hardening |
 | [WO70065](WO70065.md) | `RESERVED` | READY | P1 | `WO70051`, `WO70055` | Prove or bound the EL19A file-offset versus ROM-effective-address domain |
-| [WO70066](WO70066.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70055`, `WO70056` | Specify the remaining R1 synthetic regression matrix for canonical SH705x modules |
+| [WO70066](WO70066.md) | `RESERVED` | READY | P1 | `WO70055`, `WO70056` | Specify the remaining R1 synthetic regression matrix for canonical SH705x modules |
 | [WO70067](WO70067.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70055`, `WO70056`, `WO70066` | Implement the R1 synthetic regression foundation for canonical SH705x data contracts |
 | [WO70068](WO70068.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70055`, `WO70067` | Retire duplicate A2L parsers and the matcher fixed-buffer ROM loader |
 | [WO70069](WO70069.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70055`, `WO70067` | Extract the SH705x processor backend and Nissan ECU profiles |
@@ -57,6 +56,7 @@ _No active hex/key scope locks held._
 | [WO70062](WO70062.md) | `aistudio` | P2 | `aistudio-workbench-design-worker1` | `2026-11-29T06:52:40Z` | Audit safe structured-metadata backfill for legacy work orders |
 | [WO70060](WO70060.md) | `aistudio` | P1 | `aistudio-workbench-design-worker1` | `2026-11-29T06:40:10Z` | Specify donor-independence and scalar-alignment safeguards |
 | [WO70057](WO70057.md) | `aistudio` | P1 | `aistudio-workbench-design-worker1` | `2026-11-29T06:24:22Z` | Specify the address dossier contract and source joins |
+| [WO70056](WO70056.md) | `aistudio` | P1 | `aistudio-workbench-worker2` | `2026-11-29T06:48:38Z` | Add XML audit coverage and synthetic workbench regression foundation |
 | [WO70055](WO70055.md) | `aistudio` | P1 | `git-ide-worker3-architecture` | `2026-11-29T05:47:08Z` | Reconcile WO70020/WO70021/WO70022/WO70023 into one implementation-ready SH705x architecture baseline |
 | [WO70054](WO70054.md) | `aistudio` | P1 | `aistudio-el19a-definition-integrator` | `2026-11-29T05:19:33.737Z` | Upgrade EL19A 1.0 to a user-facing tuning definition with the complete ETC set |
 | [WO70053](WO70053.md) | `aistudio` | P1 | `aistudio-el19a-release1-builder` | `2026-11-29T04:11:49Z` | Build EL19A RomRaider 1.0 maps-and-scalars definition |
