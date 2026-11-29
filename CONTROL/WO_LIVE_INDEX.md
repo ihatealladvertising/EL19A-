@@ -30,7 +30,6 @@ _No active hex/key scope locks held._
 | WO | Declared Status | Effective State | Priority | Depends On | Title |
 |---|---|---|---|---|---|
 | [WO70048](WO70048.md) | `RESERVED` | READY | P1 | `WO70017`, `WO70026`, `WO70039` | Recursive EVIDENCE XML inventory and cross-ROM calibration-source reconciliation |
-| [WO70049](WO70049.md) | `RESERVED` | READY | P1 | `WO70017`, `WO70026`, `WO70039` | Implement exact XML-table payload crosswalk across the Nissan ROM corpus |
 | [WO70050](WO70050.md) | `RESERVED` | READY | P1 | `WO70017`, `WO70026`, `WO70039` | Reconcile 0x848A/0x848B object identity and the 0x8550 mDSHCUT contradiction |
 
 ## Recent Closed Structured Work Orders
@@ -40,6 +39,7 @@ _No active hex/key scope locks held._
 | [WO70053](WO70053.md) | `aistudio` | P1 | `aistudio-el19a-release1-builder` | `2026-11-29T04:11:49Z` | Build EL19A RomRaider 1.0 maps-and-scalars definition |
 | [WO70052](WO70052.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T03:52:08Z` | Build the reusable ROM address-registry reader and EL19A profile validator |
 | [WO70051](WO70051.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T03:44:30Z` | Freeze EL19A calibration addresses and publish the canonical target register |
+| [WO70049](WO70049.md) | `aistudio` | P1 | `aistudio-romindex-worker2` | `2026-11-29T04:54:02Z` | Implement exact XML-table payload crosswalk across the Nissan ROM corpus |
 | [WO70047](WO70047.md) | `aistudio` | P1 | `aistudio-readertrace-worker1` | `2026-11-28T13:55:02Z` | Resolve EL19A 0x0F10E grid wording and Stage-16 listing provenance |
 | [WO70046](WO70046.md) | `aistudio` | P2 | `aistudio-readertrace-worker2` | `2026-11-28T15:40:00Z` | Reproduce donor A2L address-order alphabetical correlation |
 | [WO70045](WO70045.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-28T13:55:00Z` | Reconcile Release 1 scalar alignment against the scope matrix and shipped XML |

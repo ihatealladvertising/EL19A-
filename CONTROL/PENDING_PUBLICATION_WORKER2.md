@@ -66,14 +66,15 @@ WO70028 CLOSED — BOUNDED COMPLETE (2026-11-27; NOT REQUIRED — four Consult %
 
 ## Pending 2026-11-29 — WO70049 exact XML-table payload crosswalk
 
-**Package state:** `PUBLICATION-PENDING` — Worker 2 local package complete; artifact batch prepared for publication on the latest remote tip. No commit, push or live-register lifecycle edit has been made yet.
+**Package state:** `PUBLISHED / CLOSED` — Worker 2 artifact batch published and read back from remote `main`; live-register lifecycle edit applied only after that readback.
 **Local execution base:** `d7188fba1a4a5fc75ad3f75d5244634728918f87`
 **Publication parent:** `02dbead13e348648c781af32aaaf8ce2286fb1f2` (latest `origin/main` re-fetched immediately before staging)
 **Gate observed:** `UNLOCKED` (first `**State:**` line of `CONTROL/INTEGRATION_STATUS.md` at `origin/main` = `02dbead13e348648c781af32aaaf8ce2286fb1f2`)
-**Lane state:** Worker 2 FIFO is empty after this package; only WO70049 is eligible for publication. The latest remote register still has WO70049 as `RESERVED`/READY; no other Worker 2 lifecycle change is authorized.
-**Report:** `CONTROL/WO70049.md` — 28,900 bytes, SHA-256 `75d95a543aae4dfa37ce7ab74e05e61b7b3373dac75c93d613d14952c13a8d89`, Git blob `74c47a15072868675d5a1f4af9a9557f78e9a78b`
+**Lane state:** Worker 2 FIFO is empty after this package; WO70049 was the only eligible publication and is now closed. No other Worker 2 lifecycle change was made.
+**Artifact publication commit:** `0a001c6f9fc95c598a6b64e0396701beae8da6d3`
+**Report:** `CONTROL/WO70049.md` — 30,365 bytes, SHA-256 `ccd33f1c32ddf58d1eba08ddae39727f16c74a60c789358c47f7b45723d0892e`, Git blob `c84ee3c820dfc772aa2070f6f09528eb7d780d6a`
 **Findings disposition:** NOT REQUIRED — `FND: none`, `REC: none`, `INDEX: not applicable`, `INVENTORY: not applicable`.
-**Remote lifecycle:** unchanged at preparation time. The closeout edit is staged only after the artifact batch is published and read back from remote `main`.
+**Remote lifecycle:** `CLOSED — BOUNDED COMPLETE` at `2026-11-29T04:54:02Z` after artifact readback. The post-publication workflow regeneration at `8fd6e66dfa1c9af438e02a8304e2ffdc933fd953` was verified from `main` and preserved, not overwritten. Only the WO70049 row/summary and regenerated dashboard changed in this lane.
 
 ### Verified package contents
 
@@ -102,6 +103,7 @@ Stage only these explicit paths:
 - Final deterministic runner completed with empty stderr at local base `d7188fba1a4a5fc75ad3f75d5244634728918f87`.
 - Final local readback found 0 mismatches for manifest outputs, tool sources, direct inputs, reference inputs, decoded-ROM pins, target provenance, M4R package pins, EMS3110 state isolation and format equivalences.
 - Local `git status --porcelain=v1` before staging contains 26 modified tracked files and 2 untracked generated entries; nothing staged.
+- Final remote readback after the workflow regeneration verified 15/15 refreshed manifest output hashes, both size-bounded JSON projections, 7,926 crosswalk rows × 60 fields with 0 target-proof claims and 0 pinned-target counterparts, and 5 M4R buckets all marked `cross_arch_donor` / `sh705x_compatible=false` / `is_target_proof=false`.
 
 ### Publication and readback sequence
 
