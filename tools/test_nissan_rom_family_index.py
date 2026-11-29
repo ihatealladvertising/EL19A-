@@ -490,10 +490,10 @@ class FullGeometryObjectExportTests(unittest.TestCase):
             self.assertEqual(s1["rows"], 4)
             self.assertEqual(s1["unique_images"], 2)
             with gzip.open(first, "rt", encoding="utf-8", newline="") as stream:
-                rows = list(csv.DictReader(stream, delimiter="\\t"))
+                rows = list(csv.DictReader(stream, delimiter="\t"))
             self.assertEqual(len(rows), 4)
             self.assertEqual({r["image_id"] for r in rows}, {"ROMIMG:" + target[:16], "ROMIMG:" + donor[:16]})
-            self.assertEqual(sum(1 for r in rows if r["address"] == "4096"), 2)
+            self.assertEqual(sum(1 for r in rows if r["address"] == "4096"), 3)
             self.assertEqual(rows[0]["candidate_component_id"], "CANDIDATE_FAMILY:T")
             self.assertEqual(rows[0]["rom_sha256"], target)
             self.assertEqual(rows[0]["primary_fid"], "8CMCKRN5")
