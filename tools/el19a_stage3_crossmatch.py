@@ -1627,6 +1627,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ):
         if not Path(required_path).is_file():
             raise FileNotFoundError(f"Required Stage 3 batch input is missing: {required_path}")
+    stage1_xml_inputs = set(DEFAULT_STAGE1_XML_INPUTS)
+    scanned_xml_dir = Path("EVIDENCE/rr roms")
+    if scanned_xml_dir.is_dir():
+        stage1_xml_inputs.update(
+            path for path in scanned_xml_dir.rglob("*.xml") if path.is_file()
+        )
     report = run_stage3_crossmatch(
         register_json=Path(args.register_json),
         crosswalk_tsv=Path(args.crosswalk_tsv),
@@ -1636,6 +1642,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         wo70017_tsv=_opt(args.wo70017_tsv),
         wo70027_tsv=_opt(args.wo70027_tsv),
         wo70046_tsv=_opt(args.wo70046_tsv),
+        xml_inputs=tuple(sorted(stage1_xml_inputs, key=lambda p: p.as_posix().lower())),
         xml_crosswalk_tsv=Path(args.xml_crosswalk_tsv),
         base_table_objects=Path(args.base_table_objects),
         family_profiles_tsv=Path(args.family_profiles_tsv),
