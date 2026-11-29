@@ -19,19 +19,11 @@
 
 ## Active Claims & Lease Health
 
-| WO | Lane | Priority | Owner | Claimed At | Lease Health | Target Scope |
-|---|---|---|---|---|---|---|
-| [WO70051](WO70051.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T03:44:30Z` | OK (0.0h / 24h) | `evidence:el19a_canonical_calibration_address_register`, `repo:evidence/wo70031_el19a_structural_readiness.tsv`, `repo:findings/index.md`, `repo:findings/records/fnd-000028.md`, `control:wo70051` |
+_No active CLAIMED work orders._
 
 ## Target Scope Lock Table
 
-| Canonical Scope Lock | Held By | Owner | Lane |
-|---|---|---|---|
-| `control:wo70051` | [WO70051](WO70051.md) | `aistudio-el19a-coordinator` | `aistudio` |
-| `evidence:el19a_canonical_calibration_address_register` | [WO70051](WO70051.md) | `aistudio-el19a-coordinator` | `aistudio` |
-| `repo:evidence/wo70031_el19a_structural_readiness.tsv` | [WO70051](WO70051.md) | `aistudio-el19a-coordinator` | `aistudio` |
-| `repo:findings/index.md` | [WO70051](WO70051.md) | `aistudio-el19a-coordinator` | `aistudio` |
-| `repo:findings/records/fnd-000028.md` | [WO70051](WO70051.md) | `aistudio-el19a-coordinator` | `aistudio` |
+_No active hex/key scope locks held._
 
 ## Structured Queue & Dependency Unblocking
 
@@ -45,6 +37,7 @@
 
 | WO | Lane | Priority | Owner | Closed/Claimed Timestamp | Title |
 |---|---|---|---|---|---|
+| [WO70051](WO70051.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T03:44:30Z` | Freeze EL19A calibration addresses and publish the canonical target register |
 | [WO70047](WO70047.md) | `aistudio` | P1 | `aistudio-readertrace-worker1` | `2026-11-28T13:55:02Z` | Resolve EL19A 0x0F10E grid wording and Stage-16 listing provenance |
 | [WO70046](WO70046.md) | `aistudio` | P2 | `aistudio-readertrace-worker2` | `2026-11-28T15:40:00Z` | Reproduce donor A2L address-order alphabetical correlation |
 | [WO70045](WO70045.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-28T13:55:00Z` | Reconcile Release 1 scalar alignment against the scope matrix and shipped XML |
