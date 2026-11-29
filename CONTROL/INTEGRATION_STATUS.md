@@ -1,9 +1,15 @@
 **Integrator:** ChatGPT — user-directed EL19A 1.2 definition increment and selective non-ignition map follow-up
-**Purpose:** LOCKED — publish WO70087 for the additive EL19A 1.2 definition/metadata revision, WO70088 for a separate Worker 2 targeted non-ignition map consumer trace, and register the two FIFO assignments. The 1.2 definition task is independent of unfinished reader/query investigations; WO70088 is explicitly non-release-blocking. Deferred one-axis curve and diagnostic/DTC/CID/immobilizer scope remains future-version work.
-**Lock acquired:** 2026-11-29T22:54:53.664Z — latest gate fetched from main and verified UNLOCKED; next IDs/paths and REC-000033 path verified unused.
-**State:** LOCKED
+**Purpose:** UNLOCKED — published and verified `CONTROL/WO70087.md` (Worker 3, READY) for the substantive 1.2 XML/manifest, ignition-family neutral naming/confidence metadata and additive REC-000033; published and verified `CONTROL/WO70088.md` (Worker 2, WAITING_DEPS) for the bounded non-ignition map first-consumer/practical-tuneability trace. Updated the user-directed programme policy note and Worker 2/3 FIFO allocation in `CONTROL/active_work_orders.md`. The auto-generated dashboard and `CONTROL/WO_LIVE_INDEX.md` now show WO70087 READY, WO70088 WAITING_DEPS and next ID WO70089. The 1.2 build is not blocked by WO70084–WO70086 or WO70079–WO70081; WO70088 remains a post-dependency enrichment task. One-axis curves and DTC/CID/diagnostic/immobilizer work remain future-version scope. No XML, manifest, ROM/LST/A2L, workbook, catalogue, address register, Findings content or tool source was changed in this work-order-generation pass.
+**Verified artifact blobs:**
+- `CONTROL/WO70087.md` — `f93d1a1a2ab888b7fb58b2ee4a606a046a88233a`
+- `CONTROL/WO70088.md` — `0a30b84b45d823a7cd26a30528552e23fe1cbee0`
+- `CONTROL/active_work_orders.md` — `175a50a07930e2f5b83158427c7503dd2c1530a4`
+- `CONTROL/WO_LIVE_INDEX.md` — `87cd79f9c030f60019eb4e1ea4d0cf7dcea0c459`
+**Lock released:** 2026-11-29T22:57:56.930Z — both work-order reports, register and generated live index fetched from remote main and checked; queue/ownership/dependency state verified.
+**State:** UNLOCKED
 
 <!-- Previous gate history retained below -->
+
 
 
 
