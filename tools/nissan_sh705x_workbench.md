@@ -260,3 +260,40 @@ Output modes: canonical JSON on stdout (UTF-8 bytes, locale-independent), `--jso
 line per section and row with a `section` discriminator, `--tsv` for a derived review view whose
 header carries `spec_id`, and `--json-out PATH` for a file. Output is a review projection only: the
 frozen register, crosswalk and Findings records remain the authorities.
+
+---
+
+### 7. `multi-donor-alignment` — Donor-Independence and Duplicate Safeguards
+
+Implements `spec:sh705x-scalar-alignment-safeguards-v1.0.0`
+(`CONTROL/SCALAR_ALIGNMENT_ENHANCEMENT_CONTRACT.md`) over already-published artefacts. The
+implementation is `tools/romraider_scalar_alignment.py`; the workbench registration is a thin
+`cmd_multi_donor_alignment` wrapper.
+
+```bash
+python3 tools/nissan_sh705x_workbench.py multi-donor-alignment \
+  --out-prefix EVIDENCE/WO70061_multi_donor_scalar_alignment
+```
+
+Nine sections: `envelope` (spec id, run id, input hash, `deterministic_id`, `source_manifest[]`),
+`target_anchor` (with the bounded `0x0848A`/`0x0848B`/`0x08550`/`FFFF85DF` anchor checks),
+`declarations[]`, `identity_evidence[]`, `correlation_groups[]`, `alignment_rows[]`,
+`aggregation[]`, `acceptance[]` and `unresolved[]`.
+
+Guarantees:
+
+- **Every declaration is preserved** — 2,680 rows at the current corpus, one record per row, with
+  the raw record and source line; nothing is collapsed.
+- **Independence needs both an exact XML ECUID→primary-FID link and a distinct decoded SHA-256.**
+  The current corpus has zero exact links, so no donor is marked independent and every tier keeps
+  one collapsed vote (`demoted=true`).
+- **Correlation is not identity.** Exact container duplicates and shared-A2L images form groups with
+  `vote_weight=1`; the >95% same-length window similarity is a review trigger only.
+- **Collisions keep every row.** Repeated target addresses set `collision_flag=true`, demote the
+  aggregate tier and leave `selected_winner=null`.
+- **Widths stay honest.** 1/2-byte unsigned comparisons are evaluated; 4-byte rows remain
+  `UNRESOLVED_SIZE4_TYPE_CONVERSION` and no width is ever coerced into a match.
+- **Anchors use target bytes only.** `0x0848A`/`0x0848B` raw `0x43` and `0x08550` raw `0x0A` come
+  from the pinned audit; `ram:FFFF85DF` stays `UNRESOLVED` with no borrowed count.
+- **Deterministic output.** Sorted JSON with a reproducible `deterministic_id`, plus a derived TSV
+  whose header carries `spec_id`; repeated runs are byte-identical.

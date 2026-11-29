@@ -1574,6 +1574,37 @@ def cmd_dossier(args):
          json_out=args.json_out)
 
 
+def cmd_multi_donor_alignment(args):
+    """Thin registration: the safeguards implementation lives in romraider_scalar_alignment."""
+    from romraider_scalar_alignment import build_multi_donor_report, write_multi_donor_outputs
+
+    report = build_multi_donor_report(
+        audit_tsv=Path(args.audit_tsv),
+        alignment_tsv=Path(args.alignment_tsv),
+        acceptance_tsv=Path(args.acceptance_tsv),
+        family_manifest=Path(args.family_manifest),
+        family_index=Path(args.family_index),
+        xml_fragment=Path(args.xml_fragment) if args.xml_fragment else None,
+        argv=list(sys.argv[1:]),
+    )
+    run = report["envelope"]["run"]
+    if args.out_prefix:
+        json_path, tsv_path = write_multi_donor_outputs(report, Path(args.out_prefix))
+        print(f"Wrote {json_path} and {tsv_path}")
+        print(f"deterministic_id={run['deterministic_id']}")
+        return
+    text = json.dumps(report, sort_keys=True, separators=(",", ":")) + chr(10)
+    if args.json_out:
+        Path(args.json_out).write_text(text, encoding="utf-8", newline=chr(10))
+    else:
+        stream = getattr(sys.stdout, "buffer", None)
+        if stream is not None:
+            stream.write(text.encode("utf-8"))
+            stream.flush()
+        else:
+            sys.stdout.write(text)
+
+
 def cmd_scalar_alignment_audit(args):
     rom_bytes = load_any_rom(Path(args.rom))
     catalogue_path = Path(args.catalogue) if args.catalogue else None
@@ -1798,6 +1829,25 @@ def main():
     p_dossier.add_argument("--tsv", action="store_true", help="Derived TSV review view")
     p_dossier.add_argument("--pretty", action="store_true", help="Indented JSON on stdout")
     p_dossier.set_defaults(func=cmd_dossier)
+
+    p_multi = sub.add_parser(
+        "multi-donor-alignment",
+        help="Multi-donor scalar alignment and duplicate safeguards (spec:sh705x-scalar-alignment-safeguards-v1.0.0)",
+    )
+    p_multi.add_argument("--audit-tsv",
+                        default="EVIDENCE/EL19A_scalar_alignment_audit_2026-11-27.tsv")
+    p_multi.add_argument("--alignment-tsv", default="EVIDENCE/EL19A_scalar_alignment_v2.tsv")
+    p_multi.add_argument("--acceptance-tsv",
+                         default="EVIDENCE/WO70060_scalar_alignment_acceptance.tsv")
+    p_multi.add_argument("--family-manifest",
+                         default="EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index_manifest.json")
+    p_multi.add_argument("--family-index",
+                         default="EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index.json")
+    p_multi.add_argument("--xml-fragment",
+                         default="EVIDENCE/EL19A_scalars_A2L_aligned_v2_fragment.xml")
+    p_multi.add_argument("--out-prefix", help="Write the JSON and derived TSV next to this prefix")
+    p_multi.add_argument("--json-out", help="Optional canonical JSON path")
+    p_multi.set_defaults(func=cmd_multi_donor_alignment)
 
     args = ap.parse_args()
     args.func(args)
