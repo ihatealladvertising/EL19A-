@@ -1563,6 +1563,17 @@ def cmd_xml_audit(args):
     )
 
 
+def cmd_dossier(args):
+    """Thin registration only: the dossier implementation lives in nissan_sh705x_dossier."""
+    from nissan_sh705x_dossier import build_from_args, emit
+
+    args.root = args.repo_root
+    args.argv = list(sys.argv[1:])
+    doc = build_from_args(args, Path(args.root))
+    emit(doc, as_jsonl=args.jsonl, as_tsv=args.tsv, pretty=args.pretty,
+         json_out=args.json_out)
+
+
 def cmd_scalar_alignment_audit(args):
     rom_bytes = load_any_rom(Path(args.rom))
     catalogue_path = Path(args.catalogue) if args.catalogue else None
@@ -1765,6 +1776,28 @@ def main():
     p_osiris.add_argument("--json", action="store_true", help="Print full JSON report to stdout")
     p_osiris.add_argument("--json-out", help="Optional atomic JSON output path")
     p_osiris.set_defaults(func=cmd_inspect_osiris)
+
+    p_dossier = sub.add_parser(
+        "dossier",
+        help="Read-only address evidence dossier (spec:sh705x-workbench-dossier-v1.0.0)",
+    )
+    p_dossier.add_argument("address", help="ADDRESS: file:/off:/rom:/ea:/ram: prefixed, or bare hex")
+    p_dossier.add_argument("--domain", default="auto",
+                           choices=["auto", "file_offset", "rom_ea", "ram_ea"])
+    p_dossier.add_argument("--rom", help="Optional target ROM image")
+    p_dossier.add_argument("--expected-rom-sha256", default=EL19A_PINNED_SHA256)
+    p_dossier.add_argument("--register", help="Canonical address register JSON")
+    p_dossier.add_argument("--crosswalk", help="Address source crosswalk TSV")
+    p_dossier.add_argument("--reader-trace-dir", help="Pinned reader-trace directory")
+    p_dossier.add_argument("--xml", nargs="*", help="Target XML definitions")
+    p_dossier.add_argument("--ref-index", help="Optional donor reference index")
+    p_dossier.add_argument("--index-dir", help="Optional hash-validated EL19A INDEX directory")
+    p_dossier.add_argument("--repo-root", default=".", help="Repository root for default paths")
+    p_dossier.add_argument("--json-out", help="Optional deterministic JSON output path")
+    p_dossier.add_argument("--jsonl", action="store_true", help="One JSON line per section/row")
+    p_dossier.add_argument("--tsv", action="store_true", help="Derived TSV review view")
+    p_dossier.add_argument("--pretty", action="store_true", help="Indented JSON on stdout")
+    p_dossier.set_defaults(func=cmd_dossier)
 
     args = ap.parse_args()
     args.func(args)

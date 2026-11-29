@@ -202,3 +202,61 @@ overlap while a true boundary overlap (`B.start < A.end_exclusive`) is.
 Scanner-side span semantics are unchanged: `sh7058_cross_rom_scanner` and `sh705x_discovery_v2`
 already emit `end_exclusive`, and `tools/test_nissan_sh705x_workbench.py` asserts workbench, scanner,
 catalogue, JSON and TSV agree on the final byte for a synthetic table.
+
+---
+
+### 6. `dossier` — Read-Only Address Evidence Dossier
+
+One address is joined against pinned, existing sources into a deterministic, source-attributed
+dossier. The contract is `CONTROL/WORKBENCH_DOSSIER_CONTRACT.md`
+(`spec:sh705x-workbench-dossier-v1.0.0`); the implementation is `tools/nissan_sh705x_dossier.py`
+and the workbench registration is a thin `cmd_dossier` wrapper.
+
+```bash
+python3 tools/nissan_sh705x_workbench.py dossier file:0x8550
+python3 tools/nissan_sh705x_workbench.py dossier file:0x848A --pretty
+python3 tools/nissan_sh705x_workbench.py dossier ram:FFFF848A --jsonl
+python3 tools/nissan_sh705x_workbench.py dossier 0x0848A --tsv
+python3 tools/nissan_sh705x_workbench.py dossier file:0x848A --ref-index EVIDENCE/donor_ref_index.json
+```
+
+Address grammar — three disjoint domains, never joined by numeric suffix or low bits:
+
+| Token | Domain |
+|---|---|
+| `file:0x0848A`, `off:0848A` | `file_offset` |
+| `rom:0x0848A`, `ea:0848A` | `rom_ea` |
+| `ram:FFFF848A`, `ram:0xFFFF848A` | `ram_ea` |
+| bare `0x0848A` | `auto` — one independent candidate per domain, `resolution_status="ambiguous"` |
+
+An unknown prefix or malformed token is `ambiguous` with a reason; it never defaults to `rom_ea`.
+
+Sections, in fixed order: `envelope` (spec id, run id, tool and input hashes, argv, python version,
+`deterministic_id`), `query`, `rom_identity`, `address_space`, `source_manifest`,
+`structural_candidates`, `readers_writers`, `axes_geometry_conflicts`, `xml_a2l_matches`,
+`donor_only_leads`, `findings_links`, `wo_references`, `source_discrepancies`, `unresolved`.
+
+Behavioural guarantees:
+
+- **Read-only.** No ROM scan, no instruction re-decode, no index rebuild, no write to
+  `CALIBRATIONS/`, `FINDINGS/`, the canonical address register or any source index.
+- **Every source carries a status.** `PRESENT`, `UNAVAILABLE`, `STALE` or `AMBIGUOUS` with a reason
+  and the observed/expected hash. An empty section is never an absence proof.
+- **Raw ROM is unavailable.** `rom_identity.availability` is `UNAVAILABLE` with inherited identity
+  (`8CMCKRN5`, SH7058, pinned `bfe037e8…`); no byte read is claimed.
+- **Duplicates and conflicts survive.** Overlapping spans stay separate, variant geometry and axes
+  keep conflict flags, and half-open `[start, end_exclusive)` spans are canonical.
+- **Counts are never invented.** A single cited PC is `count_status="derived_single_site"`; the
+  explicitly non-authoritative `~120–126` at `FFFF84BA` stays `observation_count=null`.
+- **Findings pointers are exact-address lookups only** (`FINDINGS/INDEX.md` table rows). Register
+  pointers that disagree with the current index are emitted as `stale_register_pointer` and a
+  `source_discrepancies` row; neither source is edited.
+- **Donor material is typed donor.** Reference-index rows are `evidence_class="donor"` with
+  `is_target_proof=false` and never populate a target name, unit or scaling.
+- **Deterministic.** Sorted keys and stable row order; `--json-out` and two identical runs are
+  byte-identical, and `deterministic_id` is reproducible from `run_id` plus the sorted dossier.
+
+Output modes: canonical JSON on stdout (UTF-8 bytes, locale-independent), `--jsonl` for one compact
+line per section and row with a `section` discriminator, `--tsv` for a derived review view whose
+header carries `spec_id`, and `--json-out PATH` for a file. Output is a review projection only: the
+frozen register, crosswalk and Findings records remain the authorities.

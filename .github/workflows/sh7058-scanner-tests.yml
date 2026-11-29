@@ -10,6 +10,8 @@ on:
       - "tools/osiris_rom_inspector.py"
       - "tools/nissan_sh705x_workbench.py"
       - "tools/test_nissan_sh705x_workbench.py"
+      - "tools/nissan_sh705x_dossier.py"
+      - "tools/test_nissan_sh705x_dossier.py"
       - "tools/a2l_address_order_audit.py"
       - "tools/test_a2l_address_order_audit.py"
       - "tools/sh705x_discovery_v2.py"
@@ -54,6 +56,8 @@ on:
       - "tools/osiris_rom_inspector.py"
       - "tools/nissan_sh705x_workbench.py"
       - "tools/test_nissan_sh705x_workbench.py"
+      - "tools/nissan_sh705x_dossier.py"
+      - "tools/test_nissan_sh705x_dossier.py"
       - "tools/a2l_address_order_audit.py"
       - "tools/test_a2l_address_order_audit.py"
       - "tools/sh705x_discovery_v2.py"
@@ -112,6 +116,8 @@ jobs:
           tools/osiris_rom_inspector.py
           tools/nissan_sh705x_workbench.py
           tools/test_nissan_sh705x_workbench.py
+          tools/nissan_sh705x_dossier.py
+          tools/test_nissan_sh705x_dossier.py
           tools/a2l_address_order_audit.py
           tools/test_a2l_address_order_audit.py
           tools/sh705x_discovery_v2.py
@@ -159,6 +165,7 @@ jobs:
           python3 -m unittest -v
           tools/test_sh7058_cross_rom_scanner.py
           tools/test_nissan_sh705x_workbench.py
+          tools/test_nissan_sh705x_dossier.py
           tools/test_a2l_address_order_audit.py
           tools/test_sh705x_discovery_v2.py
           tools/test_romraider_ref_index.py
