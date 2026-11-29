@@ -16,14 +16,19 @@
 
 | Artifact | Path | Content SHA-256 | Git blob |
 |---|---|---|---|
-| Successor XML | `CALIBRATIONS/EL19A_release1_conservative.xml` | SHA-256 `56728e0023251e77786eac1916df5c4ca526d90851690fe195b55cb86f410acb` | `4bab8bced09047c461520c6044415ca5357b0110` |
-| Revised scope matrix | `CALIBRATIONS/RELEASE1_SCOPE_MATRIX_R1.csv` | SHA-256 `7ae01f429ce678193805f4005a661fee77e0402a878da3c99c687a1ef8539423` | `52fe30fdd760d3a13885007fe9391dead425ec21` |
+| Successor XML | `CALIBRATIONS/EL19A_release1_conservative.xml` | SHA-256 `b682490075fb339d0e567007d9ab15e01c6e60612373e4f4f375e41ddd2cc795` | `d4b7f4568bcabe23aea49e3b0f7676ac6612d275` |
+| Revised scope matrix | `CALIBRATIONS/RELEASE1_SCOPE_MATRIX_R1.csv` | SHA-256 `fe968a823ac63881487884e3b877880cfa157ff6b0ca17c7abb15cc761f5c56b` | `352156f5468e827bc8bb1a9cddcc12b9db2c70c6` |
 
 The selected baseline and original consultant CSV are retained unchanged.
 
-## Additional Release 1 correction — WO70007
+## Additional Release 1 corrections
 
+### WO70007 (`0x0FEE0`)
 - **0x0FEE0:** 64×1 UWORD BE, complete extent `0x0FEE0–0x0FF5F` (128 B); static sample index 0..63 only; runtime query UWORD[`FFFF184C`] ×16; helper threshold `0x3F00`. Exact displayed query breakpoints and physical meaning remain unresolved. Full payload slice SHA-256 `71cf0268e20b79013e347f52ee20ee2c15839c0ffbb8f045e30327ad7fe87be7`. First 32 UWORD values match the historical WO65132 extraction exactly. The adjacent 16 bytes `0x0FF60–0x0FF6F` were separately inspected and are zero; no wider padding claim is made.
+
+### Post-Release-1 Proven Alignment Fix (`0x0924E`, 2026-11-28)
+- **0x0924E:** Replaced disputed `mDDPAPO` donor label and `Percent_UWORD_100_256` scaling with `[P] QDSPT Enable Factor (924E)` (`Raw_UWORD`), matching target ROM `0x00FF` and `sub_403D8` (`0x40608`) binary enable-factor usage documented in `WO65324`, `WO65817`, and `WO70045`.
+- **Disposition boundaries preserved:** `0x0848A`/`0x0848B` remain queued under `WO66032` for Findings migration before Release 1 promotion; the 15 caller-backed tables missing from Release 1 XML (`FND-000027` / `REC-000028`) are deferred to Release 2 to keep Release 1 aligned with the 254-object reconciled scope matrix.
 
 ## Final scope
 

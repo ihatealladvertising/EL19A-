@@ -2,15 +2,17 @@
 """
 Shared Read-Only SH705x ROM Container Loader & Nissan Metadata Parser (`tools/sh705x_rom_loader.py`)
 
-Supports `.bin`, `.zip`, `.s19`, Intel `.hex`, and Nissan Consult `.dat`
-(`0x8015` Feistel ECB and `%6` 32-byte blocks), with explicit rejection diagnostics
-for UpRev Osiris, WinOLS, TCM `0x8019`, KWP2000 `0xB8 0x15 0xF1`, and media files.
+Supports `.bin`, `.zip`, `.s19`, Intel `.hex`, Nissan Consult `.dat`
+(`0x8015` Feistel ECB and `%6` 32-byte blocks), and Nissan SH705x WinOLS `.ols`
+project wrappers with trailing flat ECU images, while keeping explicit rejection
+diagnostics for UpRev Osiris, non-SH705x WinOLS containers, TCM `0x8019`,
+KWP2000 `0xB8 0x15 0xF1`, and media files.
 """
 import re
 import struct
 import zipfile
 from pathlib import Path
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 
 def load_s19_bytes(raw: bytes) -> bytes:
@@ -66,6 +68,29 @@ def decrypt_consult_dat_word(c: int) -> int:
     f1 = (b + _rol16(b, 2) + 0xFFFF) & 0xFFFF
     l0 = cl ^ f1
     return (l0 << 16) | r0
+
+
+def extract_winols_sh705x_rom(raw: bytes) -> Optional[bytes]:
+    """
+    Extract an uncompressed flat trailing SH705x ROM image from a WinOLS `.ols` project container
+    when present and verified via Nissan `DATABASE ... SH70xx` metadata plus IVT/loader sanity.
+    Returns None for non-WinOLS files, stubs, compressed projects, or non-SH705x ECUs.
+    """
+    if not (raw.startswith(b"WinOLS File") or raw[4:15] == b"WinOLS File"):
+        return None
+    for size in (0x100000, 0x80000, 0x180000, 0x200000):
+        if len(raw) < size:
+            continue
+        cand = raw[-size:]
+        meta = parse_nissan_metadata(cand)
+        cpu = meta.get("fid_cpu") or ""
+        if not cpu.startswith("SH70"):
+            continue
+        reset_pc, reset_sp = struct.unpack_from(">2I", cand, 0)
+        ivt_ok = (0 < reset_pc < size) and (0xFFFF0000 <= reset_sp <= 0xFFFFFFFF)
+        if ivt_ok or meta.get("loader") is not None:
+            return cand
+    return None
 
 
 def _check_nonflat_container(raw: bytes, label: str = "") -> None:
@@ -243,9 +268,12 @@ def load_any_rom(path: Path) -> bytes:
             members = [m for m in zf.infolist() if not m.is_dir()]
             if not members:
                 raise ValueError(f"Empty zip archive: {path}")
-            pref = [m for m in members if m.filename.lower().endswith((".bin", ".s19", ".hex", ".dat"))]
+            pref = [m for m in members if m.filename.lower().endswith((".bin", ".s19", ".hex", ".dat", ".ols"))]
             target = max(pref or members, key=lambda m: m.file_size)
             raw = zf.read(target.filename)
+            winols_rom = extract_winols_sh705x_rom(raw)
+            if winols_rom is not None:
+                return winols_rom
             _check_nonflat_container(raw, target.filename)
             inner_suf = Path(target.filename).suffix.lower()
             if inner_suf == ".s19":
@@ -256,6 +284,9 @@ def load_any_rom(path: Path) -> bytes:
                 return load_dat_bytes(raw)
             return raw
     raw = path.read_bytes()
+    winols_rom = extract_winols_sh705x_rom(raw)
+    if winols_rom is not None:
+        return winols_rom
     _check_nonflat_container(raw, path.name)
     if suf == ".s19":
         return load_s19_bytes(raw)

@@ -27,16 +27,15 @@ _No active hex/key scope locks held._
 
 ## Structured Queue & Dependency Unblocking
 
-| WO | Declared Status | Effective State | Priority | Depends On | Title |
-|---|---|---|---|---|---|
-| [WO70045](WO70045.md) | `RESERVED` | READY | P1 | — | Reconcile Release 1 scalar alignment against the scope matrix and shipped XML |
-| [WO70046](WO70046.md) | `RESERVED` | READY | P2 | — | Reproduce donor A2L address-order alphabetical correlation |
+_No queued v4 RESERVED/BLOCKED work orders._
 
 ## Recent Closed Structured Work Orders
 
 | WO | Lane | Priority | Owner | Closed/Claimed Timestamp | Title |
 |---|---|---|---|---|---|
 | [WO70047](WO70047.md) | `aistudio` | P1 | `aistudio-readertrace-worker1` | `2026-11-28T13:55:02Z` | Resolve EL19A 0x0F10E grid wording and Stage-16 listing provenance |
+| [WO70046](WO70046.md) | `aistudio` | P2 | `aistudio-readertrace-worker2` | `2026-11-28T15:40:00Z` | Reproduce donor A2L address-order alphabetical correlation |
+| [WO70045](WO70045.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-28T13:55:00Z` | Reconcile Release 1 scalar alignment against the scope matrix and shipped XML |
 | [WO70044](WO70044.md) | `aistudio` | P1 | `aistudio-readertrace-integrator` | `2026-11-28T05:30:00Z` | Apply production-backed per-call static flow to EL19A 0x10F8A |
 | [WO70043](WO70043.md) | `aistudio` | P1 | `aistudio-readertrace-integrator` | `2026-11-28T05:02:00Z` | Produce exact EL19A 0x0F10E per-call static-flow evidence |
 | [WO70042](WO70042.md) | `aistudio` | P1 | `aistudio-readertrace-integrator` | `2026-11-28T04:52:40Z` | Per-call static-flow adapter for Reader Trace v0.1 |

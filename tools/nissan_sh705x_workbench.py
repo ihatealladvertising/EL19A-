@@ -38,12 +38,14 @@ from sh705x_rom_loader import (  # noqa: E402
     _load_dat_percent6,
     _rol16,
     decrypt_consult_dat_word,
+    extract_winols_sh705x_rom,
     load_any_rom,
     load_dat_bytes,
     load_hex_bytes,
     load_s19_bytes,
     parse_nissan_metadata,
 )
+from osiris_rom_inspector import inspect_osiris_file  # noqa: E402
 sys.modules.setdefault("nissan_sh705x_workbench", sys.modules[__name__])
 from sh7058_cross_rom_scanner import build_scan_export, discover_helpers, extract_calls, load_xml_tables  # noqa: E402
 from sh705x_discovery_v2 import (  # noqa: E402
@@ -1532,6 +1534,49 @@ def cmd_scalar_alignment_audit(args):
     print(f"Wrote {json_path} and {tsv_path}")
 
 
+def cmd_inspect_osiris(args):
+    rep = inspect_osiris_file(
+        Path(args.osiris_file),
+        donor_path=Path(args.donor) if args.donor else None,
+    )
+    if args.json_out:
+        atomic_write_json(Path(args.json_out), rep)
+    if args.json:
+        print(json.dumps(rep, indent=2))
+        return
+    c = rep["container"]
+    p = rep["payload_profile"]
+    print(f"File: {c['source_name']} ({c['file_size']:,} B) | Banner: {c['version_banner']}")
+    if c["romdata_offset"] is not None:
+        print(
+            f"ROMData: offset=0x{c['romdata_offset']:X}, size=0x{c['romdata_size']:X}, "
+            f"sha256={c['romdata_sha256'][:16]}..."
+        )
+    print(
+        "Sections:",
+        ", ".join(f"{s['tag']}({s['payload_len']}B @ 0x{s['offset']:X})" for s in c["sections"]),
+    )
+    print(
+        f"Overall entropy: {p['overall_entropy']} bits/byte | "
+        f"Unparsed trailing bytes: {c['trailing_unparsed_bytes']}"
+    )
+    lat = p.get("upper_quarter_lattice")
+    if lat:
+        print(
+            f"Upper-quarter pair lattice (0x{lat['region_offset']:06X}..0x100000): "
+            f"{lat['pure_residue_classes']}/{lat['modulus_pairs']} pure (k % 64) classes, "
+            f"{lat['deviating_pairs']}/{lat['total_pairs']} deviating pairs "
+            f"(residues={lat['deviating_residues']})"
+        )
+    if "donor_comparison" in rep and args.donor:
+        dc = rep["donor_comparison"]
+        print(
+            f"Donor diff ({Path(args.donor).name}): "
+            f"{dc['total_byte_diffs']}/{dc['compared_bytes']} bytes differ "
+            f"({dc['mismatch_ratio']*100:.2f}%)"
+        )
+
+
 def main():
     ap = argparse.ArgumentParser(description="Nissan SH7055/SH7058 Reverse-Engineering Workbench")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1637,6 +1682,16 @@ def main():
     p_scalar.add_argument("--catalogue", help="Optional scan catalogue JSON for exact-address/width cross-checks")
     p_scalar.add_argument("--out-prefix", required=True, help="Output prefix for JSON and TSV audit files")
     p_scalar.set_defaults(func=cmd_scalar_alignment_audit)
+
+    p_osiris = sub.add_parser(
+        "inspect-osiris",
+        help="Read-only UpRev .OsirisROM container framing & encrypted payload structural profiler",
+    )
+    p_osiris.add_argument("osiris_file", help="Path to .OsirisROM file")
+    p_osiris.add_argument("--donor", help="Optional flat donor .bin/.s19/.hex file to diff against raw ROMData")
+    p_osiris.add_argument("--json", action="store_true", help="Print full JSON report to stdout")
+    p_osiris.add_argument("--json-out", help="Optional atomic JSON output path")
+    p_osiris.set_defaults(func=cmd_inspect_osiris)
 
     args = ap.parse_args()
     args.func(args)

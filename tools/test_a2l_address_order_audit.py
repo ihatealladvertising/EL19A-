@@ -1,5 +1,7 @@
-import tempfile, unittest
+import sys, tempfile, unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import a2l_address_order_audit as audit
 
 class AuditTests(unittest.TestCase):

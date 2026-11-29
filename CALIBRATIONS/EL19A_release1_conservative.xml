@@ -821,8 +821,8 @@
 		<table name="[P] Actuator Command Offset Minus [S] (8435)" category="SPEC//Electronic Throttle Control//Main" storageaddress="0x08435" type="1D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="1" sizey="1" />
 		<!-- Release 1 RAW/PROVISIONAL; row 068, 0x08A9B; physical meaning unresolved. -->
 		<table name="[P] Actuator Command Active Limit [S] (8A9B)" category="SPEC//Electronic Throttle Control//Main" storageaddress="0x08A9B" type="1D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="1" sizey="1" />
-		<!-- Release 1 RAW/PROVISIONAL; row 069, 0x0924E; physical meaning unresolved. -->
-		<table name="[P] QDSPT APO Compensation Change Rate [S] mDDPAPO (924E)" category="SPEC//Electronic Throttle Control//Dashpot" storageaddress="0x0924E" type="1D" scaling="Percent_UWORD_100_256" storagetype="uint16" endian="big" sizex="1" sizey="1" />
+		<!-- Release 1 RAW/PROVISIONAL; row 069, 0x0924E; sub_403D8 binary enable factor (0 vs 0xFF), not mDDPAPO (WO65324/WO65817/WO70045). -->
+		<table name="[P] QDSPT Enable Factor (924E)" category="SPEC//Electronic Throttle Control//Dashpot" storageaddress="0x0924E" type="1D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="1" sizey="1" />
 		<!-- Release 1 RAW/PROVISIONAL; row 070, 0x092C4; physical meaning unresolved. -->
 		<table name="[P] QDSPT APO Compensation Threshold [S] (92C4)" category="SPEC//Electronic Throttle Control//Dashpot" storageaddress="0x092C4" type="1D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="1" sizey="1" />
 		<!-- Release 1 RAW/PROVISIONAL; row 071, 0x083A4; physical meaning unresolved. -->

@@ -1,3 +1,8 @@
+**Integrator:** AI Studio — WO70046 address-order audit closeout release (2026-11-28)
+**Purpose:** Published `EVIDENCE/WO70046_address_order_adjacency.tsv` (858,299 B, SHA-256 `fbe222705899a6f93be6e21834b6caacb5ae668265799a6aeaeebe45b4cea91a`), closed `WO70046.md`, repaired `WO70045.md` `claimed_at`, and rebuilt `CONTROL/WO_LIVE_INDEX.md` + `CONTROL/active_work_orders.md`.
+**Lock released:** 2026-11-28 — `wo_registry.py validate` and unit tests PASS.
+**State:** UNLOCKED
+
 **Integrator:** ChatGPT — WO70046 address-order audit closeout (2026-11-28)
 **Purpose:** Publish verified V6/Juke A2L ordering statistics, summary manifest, code/test sources, and a bounded TSV-publication blocker. Do not modify A2Ls, ROMs, XML, Findings, workbook, scanner or CI workflows.
 **Lock acquired:** 2026-11-28 — latest main gate read back as UNLOCKED.

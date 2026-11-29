@@ -677,5 +677,88 @@ class RomIndexCliRegistrationTests(unittest.TestCase):
         self.assertIn("query", sub.stdout)
 
 
+class WinolsAndOsirisContainerTests(unittest.TestCase):
+    def test_winols_sh705x_ols_extraction_and_non_sh705x_rejection(self):
+        img = _build_signed_512k_image()
+        winols_hdr = b"\x0b\x00\x00\x00WinOLS File\x00\x2f\x01\x00\x00" + b"Nissan\x00SH705822N\x00" + (b"\x00" * 64)
+        ols_blob = winols_hdr + img
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ols_path = root / "synth_gtr.ols"
+            ols_path.write_bytes(ols_blob)
+            loaded = wb.load_any_rom(ols_path)
+            self.assertEqual(loaded, img)
+            fp = wb.rom_fingerprint(loaded)
+            self.assertEqual(fp["nissan_meta"]["fid"], "1EL19T00")
+            self.assertEqual(fp["nissan_meta"]["fid_cpu"], "SH705822N")
+            self.assertEqual(fp["checksums"]["ck_std"]["status"], "OK")
+
+            # Also test zipped .ols extraction
+            zpath = root / "synth_gtr.zip"
+            with zipfile.ZipFile(zpath, "w") as zf:
+                zf.writestr("project.ols", ols_blob)
+            self.assertEqual(wb.load_any_rom(zpath), img)
+
+            # Non-SH705x WinOLS project container of full size must still raise ValueError
+            non_sh = winols_hdr + (b"\xAA\x55\x00\xFF" * (0x80000 // 4))
+            bad_ols = root / "other_ecu.ols"
+            bad_ols.write_bytes(non_sh)
+            with self.assertRaises(ValueError):
+                wb.load_any_rom(bad_ols)
+
+    def test_osiris_container_inspection_and_loader_rejection(self):
+        # Build synthetic 1 MiB encrypted ROMData payload with deterministic k % 64 lattice in 0x0C0000..0x100000
+        payload = bytearray([0x00] * 0x0C0000)
+        for off in range(0x0C0000, 0x100000, 8):
+            k = (off - 0x0C0000) // 8
+            w0 = 0x10203040 ^ (k & 0xFF)
+            w1 = w0 ^ (0xA5000000 | (k % 64))
+            payload.extend(struct.pack(">2I", w0, w1))
+        romdata_bytes = bytes(payload)
+        assert len(romdata_bytes) == 0x100000
+
+        ai_desc = b"SYNTH_OSIRIS_DESC\x00"
+        sec1 = b"AITuneDesc" + struct.pack("<III", len(ai_desc), 10 + 12 + len(ai_desc), 0) + ai_desc
+        sec2 = b"ROMData " + struct.pack("<III", len(romdata_bytes), 8 + 12 + len(romdata_bytes), 0) + romdata_bytes
+        hdr = bytearray(b"UpRev Osiris ROM File Ver 1.00  \x1a")
+        hdr.extend(b"\x00" * (0x60 - len(hdr)))
+        osiris_blob = bytes(hdr) + sec1 + sec2
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            os_path = root / "synth.OsirisROM"
+            os_path.write_bytes(osiris_blob)
+            donor_path = root / "donor.bin"
+            donor_path.write_bytes(b"\xFF" * 0x100000)
+
+            # Standard flat ROM loader must continue rejecting .OsirisROM
+            with self.assertRaises(ValueError):
+                wb.load_any_rom(os_path)
+
+            rep = wb.inspect_osiris_file(os_path, donor_path=donor_path)
+            self.assertEqual(rep["container"]["version_banner"], "UpRev Osiris ROM File Ver 1.00")
+            self.assertEqual([s["tag"] for s in rep["container"]["sections"]], ["AITuneDesc", "ROMData"])
+            self.assertEqual(rep["container"]["romdata_size"], 0x100000)
+            self.assertEqual(rep["container"]["trailing_unparsed_bytes"], 0)
+            lat = rep["payload_profile"]["upper_quarter_lattice"]
+            self.assertIsNotNone(lat)
+            self.assertEqual(lat["modulus_pairs"], 64)
+            self.assertEqual(lat["pure_residue_classes"], 64)
+            self.assertEqual(lat["deviating_pairs"], 0)
+            self.assertIn("donor_comparison", rep)
+            self.assertFalse(rep["donor_comparison"]["exact_match"])
+
+            wb_path = Path(__file__).resolve().parent / "nissan_sh705x_workbench.py"
+            json_out = root / "osiris_rep.json"
+            proc = subprocess.run(
+                [sys.executable, str(wb_path), "inspect-osiris", str(os_path), "--donor", str(donor_path), "--json-out", str(json_out)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+            self.assertIn("64/64 pure (k % 64) classes", proc.stdout)
+            self.assertTrue(json_out.exists())
+
+
 if __name__ == "__main__":
     unittest.main()
