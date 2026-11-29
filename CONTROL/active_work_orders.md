@@ -14,24 +14,30 @@
 - **Current Workbook:** `WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V58_WO65114_ThinReferenceCloseout_2026-11-21.xlsx` (149 sheets)
 - **XML Baseline:** `public/assets/aistudio/EL19A_merged_definition_v3_08a300db.xml` + `EL19A_ignition_decoded_fragment_33ea8e67.xml`
 - **Catalog Staging:** `CALIBRATIONS/discovered_tables_catalog.csv`
-- **Parsed Records:** `811` total (`16` structured v4, `795` legacy)
+- **Parsed Records:** `812` total (`17` structured v4, `795` legacy)
 
 ## Lane Allocation (Zero-Collision Prefixes)
 
 | Lane | ID Range | Highest Used | Next Free | Session Assignment |
 |---|---|---|---|---|
 | `git-1` | `WO65200`–`WO69999` | `WO66051` | `WO66052` | Primary Git IDE / coordinator worker lane |
-| `aistudio` | `WO70000`–`WO79999` | `WO70052` | `WO70053` | Stateless AI Studio container lane (no local .git; disjoint files only) |
+| `aistudio` | `WO70000`–`WO79999` | `WO70053` | `WO70054` | Stateless AI Studio container lane (no local .git; disjoint files only) |
 | `git-2` | `WO80000`–`WO89999` | — | `WO80000` | Secondary Git IDE / parallel external worker lane |
 | `reserve` | `WO90000`–`WO99999` | — | `WO90000` | Reserved synthesis / coordinator batch lane |
 
 ## Active Claims & Lease Health
 
-_No active CLAIMED work orders._
+| WO | Lane | Priority | Owner | Claimed At | Lease Health | Target Scope |
+|---|---|---|---|---|---|---|
+| [WO70053](WO70053.md) | `aistudio` | P1 | `aistudio-el19a-release1-builder` | `2026-11-29T04:11:49Z` | OK (0.0h / 24h) | `repo:calibrations/el19a_1.0.xml`, `repo:calibrations/el19a_1.0_manifest.md`, `control:wo70053` |
 
 ## Target Scope Lock Table
 
-_No active hex/key scope locks held._
+| Canonical Scope Lock | Held By | Owner | Lane |
+|---|---|---|---|
+| `control:wo70053` | [WO70053](WO70053.md) | `aistudio-el19a-release1-builder` | `aistudio` |
+| `repo:calibrations/el19a_1.0.xml` | [WO70053](WO70053.md) | `aistudio-el19a-release1-builder` | `aistudio` |
+| `repo:calibrations/el19a_1.0_manifest.md` | [WO70053](WO70053.md) | `aistudio-el19a-release1-builder` | `aistudio` |
 
 ## Structured Queue & Dependency Unblocking
 
