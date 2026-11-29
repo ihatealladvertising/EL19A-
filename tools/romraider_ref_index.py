@@ -21,6 +21,7 @@ import hashlib
 import io
 import json
 import re
+import struct
 import sys
 import xml.etree.ElementTree as ET
 import zipfile
@@ -32,7 +33,13 @@ TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-from nissan_sh705x_workbench import load_any_rom, parse_nissan_metadata  # noqa: E402
+from sh705x_rom_loader import (  # noqa: E402
+    container_spec_exists,
+    load_any_rom,
+    load_ems3110_cal_bytes,
+    parse_nissan_metadata,
+    read_container_bytes,
+)
 from sh7058_cross_rom_scanner import (  # noqa: E402
     _address_hex,
     discover_helpers,
@@ -42,8 +49,8 @@ from sh7058_cross_rom_scanner import (  # noqa: E402
 from sh705x_discovery_v2 import DATA_MODEL_VERSION, atomic_write_json  # noqa: E402
 
 SCHEMA_REF_INDEX_V1 = "sh705x-ref-index-v1"
-INDEX_SCHEMA_VERSION = "1.0.0"
-PARSER_VERSION = "1.0.0"
+INDEX_SCHEMA_VERSION = "1.1.0"
+PARSER_VERSION = "1.1.0"
 
 
 def _sha256_bytes(raw: bytes) -> str:
@@ -119,6 +126,8 @@ def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dic
     txt = raw.decode("cp932", errors="replace")
     src_sha = _sha256_bytes(raw)
     source_id = f"a2l:{Path(source_path).name}#{src_sha[:12]}"
+    bo_m = re.search(r"\bBYTE_ORDER\s+(MSB_LAST|MSB_FIRST)\b", txt)
+    byte_order = bo_m.group(1) if bo_m else "MSB_FIRST"
 
     compu_methods: Dict[str, dict] = {}
     for blk in _iter_a2l_blocks(txt, "COMPU_METHOD"):
@@ -415,6 +424,7 @@ def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dic
         "source_id": source_id,
         "source_path": source_path,
         "source_sha256": src_sha,
+        "byte_order": byte_order,
         "compu_methods": compu_methods,
         "compu_tabs": compu_tabs,
         "record_layouts": record_layouts,
@@ -426,8 +436,8 @@ def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dic
 
 
 def parse_a2l_relational(path: Path) -> dict:
-    p = Path(path)
-    return parse_a2l_bytes_relational(p.read_bytes(), source_path=str(p))
+    raw, _ = read_container_bytes(path)
+    return parse_a2l_bytes_relational(raw, source_path=str(path))
 
 
 def load_wo70017_metadata_tsv(path: Path) -> List[dict]:
@@ -501,20 +511,41 @@ def _parse_int_opt(val: Optional[str]) -> Optional[int]:
         return None
 
 
+def _try_parse_xml_tolerant(raw: bytes, archive_member: Optional[str]) -> Tuple[Optional[ET.Element], Optional[str]]:
+    """Parse standard XML cleanly, with bounded fallback ONLY for known RomRaider template fragments."""
+    try:
+        return ET.parse(io.BytesIO(raw)).getroot(), None
+    except ET.ParseError as exc:
+        member_name = (archive_member or "").lower().rsplit("/", 1)[-1]
+        is_template_frag = member_name in ("table_templates", "scalingdata.xml")
+        if is_template_frag:
+            txt = raw.decode("utf-8", errors="replace").lstrip("\ufeff \t\r\n")
+            if txt.startswith("<roms>"):
+                if "</roms>" not in txt:
+                    txt = txt + "\n</roms>"
+            else:
+                txt = f"<roms>\n{txt}\n</roms>"
+            try:
+                return ET.fromstring(txt), None
+            except ET.ParseError:
+                pass
+        return None, str(exc)
+
+
 def parse_romraider_xml_bytes(raw: bytes, source_path: str, archive_member: Optional[str] = None) -> dict:
     """Parse one RomRaider XML document without flattening conflicts or failing hard on malformed XML."""
     src_sha = _sha256_bytes(raw)
     doc_id = f"xml:{Path(archive_member or source_path).name}#{src_sha[:12]}"
-    try:
-        root = ET.parse(io.BytesIO(raw)).getroot()
-    except ET.ParseError as exc:
+    root, err = _try_parse_xml_tolerant(raw, archive_member)
+    if root is None:
         return {
             "doc_id": doc_id,
             "source_path": source_path,
             "archive_member": archive_member,
             "source_sha256": src_sha,
             "status": "parse_error",
-            "error": str(exc),
+            "error": err,
+            "rom_base": "",
             "romid": {},
             "scalings": {},
             "tables": [],
@@ -528,14 +559,16 @@ def parse_romraider_xml_bytes(raw: bytes, source_path: str, archive_member: Opti
                 romid[ch.tag] = ch.text.strip()
 
     scalings: Dict[str, dict] = {}
-    for sc in root.findall(".//scaling"):
-        sname = sc.attrib.get("name")
-        if sname and sname not in scalings:
-            scalings[sname] = dict(sc.attrib)
+    for tag_name in ("scaling", "scalingbase"):
+        for sc in root.findall(f".//{tag_name}"):
+            sname = sc.attrib.get("name")
+            if sname and sname not in scalings:
+                scalings[sname] = dict(sc.attrib)
 
+    rom_el = root.find(".//rom") or root
+    rom_base = (rom_el.attrib.get("base", "") if rom_el is not None else "").strip()
     tables: List[dict] = []
     # Index top-level / rom tables; avoid double counting nested X/Y/Static axis tables
-    rom_el = root.find(".//rom") or root
     for t_idx, tbl in enumerate(rom_el.findall("./table")):
         sa = tbl.attrib.get("storageaddress")
         addr = _parse_hex_int(sa)
@@ -543,6 +576,8 @@ def parse_romraider_xml_bytes(raw: bytes, source_path: str, archive_member: Opti
         child_axes = []
         for ch in tbl.findall("./table"):
             asa = ch.attrib.get("storageaddress")
+            ax_sx = _parse_int_opt(ch.attrib.get("sizex"))
+            ax_sy = _parse_int_opt(ch.attrib.get("sizey"))
             child_axes.append({
                 "name": ch.attrib.get("name", ""),
                 "type": ch.attrib.get("type", ""),
@@ -550,12 +585,14 @@ def parse_romraider_xml_bytes(raw: bytes, source_path: str, archive_member: Opti
                 "storageaddress_raw": asa,
                 "storagetype": ch.attrib.get("storagetype", ""),
                 "scaling": ch.attrib.get("scaling", ""),
-                "sizex": _parse_int_opt(ch.attrib.get("sizex")),
-                "sizey": _parse_int_opt(ch.attrib.get("sizey")),
+                "sizex": ax_sx,
+                "sizey": ax_sy,
                 "static_values": [d.text.strip() for d in ch.findall("./data") if d.text is not None],
             })
         sc_name = tbl.attrib.get("scaling", "")
         sc_meta = scalings.get(sc_name, {})
+        sx_opt = _parse_int_opt(tbl.attrib.get("sizex"))
+        sy_opt = _parse_int_opt(tbl.attrib.get("sizey"))
         tables.append({
             "doc_id": doc_id,
             "table_index": t_idx,
@@ -567,8 +604,10 @@ def parse_romraider_xml_bytes(raw: bytes, source_path: str, archive_member: Opti
             "storageaddress_hex": _address_hex(addr) if addr is not None else None,
             "storagetype": tbl.attrib.get("storagetype", "") or sc_meta.get("storagetype", ""),
             "endian": tbl.attrib.get("endian", "") or sc_meta.get("endian", ""),
-            "sizex": _parse_int_opt(tbl.attrib.get("sizex")) or 1,
-            "sizey": _parse_int_opt(tbl.attrib.get("sizey")) or 1,
+            "sizex": sx_opt if sx_opt is not None else 1,
+            "sizey": sy_opt if sy_opt is not None else 1,
+            "sizex_explicit": sx_opt is not None,
+            "sizey_explicit": sy_opt is not None,
             "scaling": sc_name,
             "scaling_units": sc_meta.get("units", ""),
             "scaling_expression": sc_meta.get("expression", ""),
@@ -589,13 +628,165 @@ def parse_romraider_xml_bytes(raw: bytes, source_path: str, archive_member: Opti
         "source_sha256": src_sha,
         "status": "ok",
         "error": None,
+        "rom_base": rom_base,
         "romid": romid,
         "scalings": scalings,
         "tables": tables,
     }
 
 
-def collect_xml_documents(inputs: List[Path]) -> List[dict]:
+def resolve_xml_inheritance(docs: List[dict]) -> dict:
+    """
+    Resolve RomRaider `<rom base="...">` inheritance across parsed XML documents
+    (e.g., `base="A2L"`, `base="NISSAN_BASE"`, `base="CF48D"`) without mutating
+    source identities or erasing multi-XML conflicts.
+    Returns summary stats while updating resolved fields in-place on `docs`.
+    """
+    # Build candidate base lookup preferring docs from same source archive/dir and with tables/scalings
+    by_id: Dict[str, List[dict]] = defaultdict(list)
+    for d in docs:
+        if d.get("status") != "ok":
+            continue
+        rid = d.get("romid", {})
+        for key in (rid.get("xmlid"), rid.get("internalidstring")):
+            if key and key.strip():
+                by_id[key.strip().upper()].append(d)
+
+    def _pick_parent(base_name: str, child_doc: dict) -> Optional[dict]:
+        cands = by_id.get(base_name.strip().upper(), [])
+        if not cands:
+            return None
+        # Prefer same source_path (same zip/dir), then template with most tables/scalings
+        return max(
+            cands,
+            key=lambda p: (
+                1 if p.get("source_path") == child_doc.get("source_path") else 0,
+                1 if (p.get("tables") or p.get("scalings")) else 0,
+                len(p.get("tables", [])),
+                len(p.get("scalings", {})),
+            ),
+        )
+
+    def _ancestors(doc: dict) -> List[dict]:
+        chain: List[dict] = []
+        seen = {doc.get("doc_id")}
+        cur = doc
+        for _ in range(8):
+            b = (cur.get("rom_base") or "").strip()
+            if not b:
+                break
+            par = _pick_parent(b, cur)
+            if par is None or par.get("doc_id") in seen:
+                break
+            seen.add(par.get("doc_id"))
+            chain.append(par)
+            cur = par
+        return chain  # nearest parent first
+
+    # Pre-collect global scalingbase fallback from any ScalingData doc in same source_path
+    global_scalings_by_src: Dict[str, Dict[str, dict]] = defaultdict(dict)
+    for d in docs:
+        if d.get("status") == "ok" and d.get("scalings"):
+            for k, v in d["scalings"].items():
+                global_scalings_by_src[d.get("source_path", "")].setdefault(k, v)
+
+    docs_with_base = 0
+    docs_resolved = 0
+    unresolved_bases: Dict[str, int] = defaultdict(int)
+    tables_enriched = 0
+
+    for doc in docs:
+        if doc.get("status") != "ok":
+            continue
+        base_name = (doc.get("rom_base") or "").strip()
+        chain = _ancestors(doc)
+        if base_name:
+            docs_with_base += 1
+            if chain:
+                docs_resolved += 1
+            else:
+                unresolved_bases[base_name] += 1
+
+        # Effective scalings: same-source global scalingbases < farthest ancestor < ... < nearest < doc
+        eff_scalings: Dict[str, dict] = {}
+        eff_scalings.update(global_scalings_by_src.get(doc.get("source_path", ""), {}))
+        for anc in reversed(chain):
+            eff_scalings.update(anc.get("scalings", {}))
+        eff_scalings.update(doc.get("scalings", {}))
+
+        # Build parent table lookup (nearest ancestor wins)
+        parent_tbl_exact: Dict[str, dict] = {}
+        parent_tbl_norm: Dict[str, dict] = {}
+        for anc in reversed(chain):
+            for pt in anc.get("tables", []):
+                nm = pt.get("name", "")
+                if nm:
+                    parent_tbl_exact[nm] = pt
+                    parent_tbl_norm[nm.strip().lower()] = pt
+
+        doc["inherited_from"] = [a.get("romid", {}).get("xmlid") or a.get("doc_id") for a in chain]
+        doc["base_resolved"] = bool(chain) if base_name else True
+
+        for tbl in doc.get("tables", []):
+            nm = tbl.get("name", "")
+            pt = parent_tbl_exact.get(nm) or parent_tbl_norm.get(nm.strip().lower())
+            if pt is not None:
+                changed = False
+                for fld in ("category", "type", "storagetype", "endian", "scaling"):
+                    if not tbl.get(fld) and pt.get(fld):
+                        tbl[fld] = pt[fld]
+                        changed = True
+                if not tbl.get("sizex_explicit") and pt.get("sizex", 1) > 1:
+                    tbl["sizex"] = pt["sizex"]
+                    changed = True
+                if not tbl.get("sizey_explicit") and pt.get("sizey", 1) > 1:
+                    tbl["sizey"] = pt["sizey"]
+                    changed = True
+                # Merge template child axes onto matching child axes (by type or index)
+                pt_axes = pt.get("axes", [])
+                if not tbl.get("axes") and pt_axes:
+                    tbl["axes"] = [dict(a) for a in pt_axes]
+                    changed = True
+                elif tbl.get("axes") and pt_axes:
+                    pt_by_type = {a.get("type", "").strip().lower(): a for a in pt_axes if a.get("type")}
+                    for ax_i, ax in enumerate(tbl["axes"]):
+                        pax = pt_by_type.get((ax.get("type") or "").strip().lower()) or (pt_axes[ax_i] if ax_i < len(pt_axes) else None)
+                        if pax:
+                            for af in ("name", "type", "storagetype", "scaling"):
+                                if not ax.get(af) and pax.get(af):
+                                    ax[af] = pax[af]
+                            if ax.get("sizex") is None and pax.get("sizex") is not None:
+                                ax["sizex"] = pax["sizex"]
+                            if ax.get("sizey") is None and pax.get("sizey") is not None:
+                                ax["sizey"] = pax["sizey"]
+                            if not ax.get("static_values") and pax.get("static_values"):
+                                ax["static_values"] = list(pax["static_values"])
+                if changed:
+                    tables_enriched += 1
+
+            # Re-bind scaling metadata against merged scalings
+            sc_name = tbl.get("scaling", "")
+            sc_meta = eff_scalings.get(sc_name, {})
+            if sc_meta:
+                if not tbl.get("storagetype") and sc_meta.get("storagetype"):
+                    tbl["storagetype"] = sc_meta["storagetype"]
+                if not tbl.get("endian") and sc_meta.get("endian"):
+                    tbl["endian"] = sc_meta["endian"]
+                if not tbl.get("scaling_units") and sc_meta.get("units"):
+                    tbl["scaling_units"] = sc_meta["units"]
+                if not tbl.get("scaling_expression") and sc_meta.get("expression"):
+                    tbl["scaling_expression"] = sc_meta["expression"]
+
+    return {
+        "docs_total": len(docs),
+        "docs_with_base": docs_with_base,
+        "docs_resolved": docs_resolved,
+        "unresolved_bases": dict(sorted(unresolved_bases.items())),
+        "tables_enriched": tables_enriched,
+    }
+
+
+def collect_xml_documents(inputs: List[Path], *, resolve_inheritance: bool = True) -> List[dict]:
     """Collect and parse RomRaider XMLs from .xml files, directories, and .zip archives."""
     docs: List[dict] = []
     for raw_p in sorted(inputs, key=lambda x: str(x)):
@@ -603,19 +794,170 @@ def collect_xml_documents(inputs: List[Path]) -> List[dict]:
         if not p.exists():
             continue
         if p.is_dir():
-            for child in sorted(p.rglob("*.xml")):
-                docs.append(parse_romraider_xml_bytes(child.read_bytes(), source_path=str(child)))
+            for child in sorted(p.rglob("*")):
+                if child.is_file() and (
+                    child.suffix.lower() == ".xml" or child.name.lower() == "table_templates"
+                ):
+                    docs.append(parse_romraider_xml_bytes(child.read_bytes(), source_path=str(child)))
         elif p.suffix.lower() == ".zip":
             with zipfile.ZipFile(p) as zf:
                 members = sorted(
-                    [m for m in zf.infolist() if not m.is_dir() and m.filename.lower().endswith(".xml")],
+                    [
+                        m for m in zf.infolist()
+                        if not m.is_dir() and (
+                            m.filename.lower().endswith(".xml")
+                            or m.filename.lower().rsplit("/", 1)[-1] == "table_templates"
+                        )
+                    ],
                     key=lambda m: m.filename,
                 )
                 for m in members:
                     docs.append(parse_romraider_xml_bytes(zf.read(m.filename), source_path=str(p), archive_member=m.filename))
         else:
             docs.append(parse_romraider_xml_bytes(p.read_bytes(), source_path=str(p)))
+    if resolve_inheritance and docs:
+        resolve_xml_inheritance(docs)
     return docs
+
+
+# ---------------------------------------------------------------------------
+# 2b. Cross-Architecture / EMS3110 Normalized Numeric Shape Index
+# ---------------------------------------------------------------------------
+
+_DTYPE_SPEC: Dict[str, Tuple[str, int]] = {
+    "UBYTE": ("B", 1),
+    "uint8": ("B", 1),
+    "SBYTE": ("b", 1),
+    "int8": ("b", 1),
+    "UWORD": ("H", 2),
+    "uint16": ("H", 2),
+    "SWORD": ("h", 2),
+    "int16": ("h", 2),
+}
+
+
+def compute_normalized_shape_signature(
+    blob: bytes,
+    *,
+    datatype: str,
+    endian: str,
+    dim1: int,
+    dim2: int,
+) -> Optional[dict]:
+    """
+    Compute an architecture- and endianness-independent quantized shape key
+    (16-bin min-max normalized profile) for non-trivial arrays (`len >= 4`, `distinct >= 3`).
+    Never emits target-proof claims or raw byte-hash equality across CPU endians.
+    """
+    spec = _DTYPE_SPEC.get(datatype)
+    if not spec:
+        return None
+    fmt_char, width = spec
+    count = dim1 * dim2
+    if count < 4 or len(blob) != count * width:
+        return None
+    prefix = "<" if endian.lower() in ("little", "msb_last", "<") else ">"
+    vals = list(struct.unpack(f"{prefix}{count}{fmt_char}", blob))
+    vmin, vmax = min(vals), max(vals)
+    if vmax <= vmin or len(set(vals)) < 3:
+        return None
+    span = float(vmax - vmin)
+    q16 = bytes(min(15, int(((v - vmin) * 15.0) / span + 0.5)) for v in vals)
+    dims = sorted((dim1, dim2)) if dim2 > 1 else [dim1, 1]
+    sig_sha = _sha256_bytes(q16)[:24]
+    mono = "non_decreasing" if all(b >= a for a, b in zip(vals, vals[1:])) else (
+        "non_increasing" if all(b <= a for a, b in zip(vals, vals[1:])) else "non_monotonic"
+    )
+    return {
+        "shape_key": f"{dims[0]}x{dims[1]}:{sig_sha}",
+        "dims": [dim1, dim2],
+        "point_count": count,
+        "min_raw": vmin,
+        "max_raw": vmax,
+        "distinct_values": len(set(vals)),
+        "monotonic": mono,
+        "quant16_sha256": sig_sha,
+    }
+
+
+def extract_ems3110_shape_bucket(
+    a2l_record: dict,
+    cal_bytes: bytes,
+    *,
+    cal_label: str,
+    base_addr: int = 0xA0000000,
+) -> dict:
+    """
+    Extract normalized curve/map shape signatures from an EMS3110/TriCore A2L+CAL pair
+    into an isolated `cross_arch_donor` bucket (`sh705x_compatible=False`, `is_target_proof=False`).
+    """
+    endian = "little" if a2l_record.get("byte_order") == "MSB_LAST" else "big"
+    entries: List[dict] = []
+    skipped = 0
+    for sym in a2l_record.get("symbols", []):
+        if sym.get("char_type") not in ("CURVE", "MAP"):
+            continue
+        dtype = sym.get("datatype_hint") or ""
+        spec = _DTYPE_SPEC.get(dtype)
+        axes = sym.get("axes") or []
+        if not spec or not axes:
+            skipped += 1
+            continue
+        dim1 = axes[0].get("max_points") or 0
+        dim2 = axes[1].get("max_points") if len(axes) > 1 else 1
+        if not dim1 or not dim2:
+            skipped += 1
+            continue
+        addr = sym.get("address")
+        if addr is None:
+            skipped += 1
+            continue
+        off = addr - base_addr if addr >= base_addr else addr
+        sz = dim1 * dim2 * spec[1]
+        if off < 0 or off + sz > len(cal_bytes):
+            skipped += 1
+            continue
+        blob = cal_bytes[off : off + sz]
+        sig = compute_normalized_shape_signature(
+            blob, datatype=dtype, endian=endian, dim1=dim1, dim2=dim2
+        )
+        if sig is None:
+            skipped += 1
+            continue
+        entries.append({
+            "source_id": a2l_record.get("source_id"),
+            "cal_label": cal_label,
+            "name": sym.get("name"),
+            "desc": sym.get("desc", ""),
+            "char_type": sym.get("char_type"),
+            "address_hex": sym.get("address_hex"),
+            "datatype": dtype,
+            "endian": endian,
+            "unit": sym.get("unit", ""),
+            "linear_formula": sym.get("linear_formula"),
+            "axes": [
+                {"input_quantity": a.get("input_quantity"), "unit": a.get("unit"), "points": a.get("max_points")}
+                for a in axes
+            ],
+            "shape_key": sig["shape_key"],
+            "monotonic": sig["monotonic"],
+            "min_raw": sig["min_raw"],
+            "max_raw": sig["max_raw"],
+            "evidence_class": "cross_arch_donor",
+            "sh705x_compatible": False,
+            "is_target_proof": False,
+        })
+
+    return {
+        "schema": "cross-arch-ems3110-v1",
+        "source_id": a2l_record.get("source_id"),
+        "source_path": a2l_record.get("source_path"),
+        "cal_label": cal_label,
+        "byte_order": a2l_record.get("byte_order"),
+        "extracted_count": len(entries),
+        "skipped_count": skipped,
+        "entries": entries,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -634,7 +976,7 @@ def index_rom_signature(
     `parse_nissan_metadata(rom)` — never a single hardcoded universal offset split.
     """
     p = Path(rom_path)
-    container_raw = p.read_bytes()
+    container_raw, member_name = read_container_bytes(rom_path)
     rom = load_any_rom(p)
     meta = parse_nissan_metadata(rom)
     helpers = discover_helpers(rom)
@@ -680,7 +1022,7 @@ def index_rom_signature(
         })
 
     return {
-        "rom_id": f"rom:{p.name}#{_sha256_bytes(rom)[:12]}",
+        "rom_id": f"rom:{member_name}#{_sha256_bytes(rom)[:12]}",
         "source_path": str(p),
         "container_sha256": _sha256_bytes(container_raw),
         "decoded_rom_sha256": _sha256_bytes(rom),
@@ -715,14 +1057,42 @@ def build_reference_index(
     xml_inputs: Optional[List[Path]] = None,
     rom_paths: Optional[List[Path]] = None,
     wo70017_tsv: Optional[Path] = None,
+    ems3110_pairs: Optional[List[Tuple[Path, Optional[Path]]]] = None,
 ) -> dict:
     """Assemble a rebuildable, deterministic JSON reference database preserving conflicts."""
-    a2l_records = [parse_a2l_relational(Path(p)) for p in sorted(a2l_paths or [], key=str) if Path(p).exists()]
-    xml_docs = collect_xml_documents(list(xml_inputs or []))
-    rom_sigs = [index_rom_signature(Path(p)) for p in sorted(rom_paths or [], key=str) if Path(p).exists()]
+    a2l_records = [parse_a2l_relational(Path(p)) for p in sorted(a2l_paths or [], key=str) if container_spec_exists(p)]
+    xml_docs = collect_xml_documents(list(xml_inputs or []), resolve_inheritance=True)
+    rom_sigs = [index_rom_signature(Path(p)) for p in sorted(rom_paths or [], key=str) if container_spec_exists(p)]
     wo70017_rows = load_wo70017_metadata_tsv(Path(wo70017_tsv)) if wo70017_tsv else []
 
-    # Fast lookup lookup tables (stored as sorted multi-value lists so conflicts are preserved)
+    # Cross-architecture EMS3110 / non-SH705x bucket (kept strictly separate from SH705x tables)
+    cross_arch_buckets: List[dict] = []
+    cross_arch_shape_idx: Dict[str, List[dict]] = defaultdict(list)
+    for a2l_p, cal_p in (ems3110_pairs or []):
+        ap = Path(a2l_p)
+        if not container_spec_exists(ap):
+            continue
+        rec = parse_a2l_relational(ap)
+        if cal_p is not None and container_spec_exists(cal_p):
+            cal_raw, cal_label = read_container_bytes(cal_p)
+            cal_bytes, _meta = load_ems3110_cal_bytes(cal_raw)
+            bucket = extract_ems3110_shape_bucket(rec, cal_bytes, cal_label=cal_label)
+        else:
+            bucket = {
+                "schema": "cross-arch-ems3110-v1",
+                "source_id": rec.get("source_id"),
+                "source_path": rec.get("source_path"),
+                "cal_label": None,
+                "byte_order": rec.get("byte_order"),
+                "extracted_count": 0,
+                "skipped_count": len(rec.get("symbols", [])),
+                "entries": [],
+            }
+        cross_arch_buckets.append(bucket)
+        for ent in bucket["entries"]:
+            cross_arch_shape_idx[ent["shape_key"]].append(ent)
+
+    # Fast lookup tables (stored as sorted multi-value lists so conflicts are preserved)
     xml_by_ecuid: Dict[str, List[str]] = defaultdict(list)
     xml_by_addr: Dict[str, List[dict]] = defaultdict(list)
     for doc in xml_docs:
@@ -736,14 +1106,18 @@ def build_reference_index(
                 xml_by_addr[tbl["storageaddress_hex"]].append({
                     "doc_id": doc["doc_id"],
                     "ecuid": tbl["ecuid"],
+                    "xmlid": tbl.get("xmlid", ""),
                     "name": tbl["name"],
+                    "category": tbl.get("category", ""),
                     "type": tbl["type"],
                     "storagetype": tbl["storagetype"],
+                    "endian": tbl.get("endian", ""),
                     "sizex": tbl["sizex"],
                     "sizey": tbl["sizey"],
                     "scaling": tbl["scaling"],
                     "scaling_units": tbl["scaling_units"],
                     "scaling_expression": tbl["scaling_expression"],
+                    "inherited_from": doc.get("inherited_from", []),
                     "source_path": tbl["source_path"],
                     "archive_member": tbl["archive_member"],
                     "source_sha256": tbl["source_sha256"],
@@ -772,7 +1146,6 @@ def build_reference_index(
             })
         for tp in rs["table_payloads"]:
             key = f"{tp['payload_sha256']}:{tp['byte_length']}"
-            # Enrich with any A2L symbols sharing same ROM address when linked
             payload_index[key].append({
                 "rom_id": rs["rom_id"],
                 "source_path": rs["source_path"],
@@ -804,7 +1177,10 @@ def build_reference_index(
                     "archive_member": d["archive_member"],
                     "sha256": d["source_sha256"],
                     "status": d["status"],
+                    "rom_base": d.get("rom_base", ""),
+                    "inherited_from": d.get("inherited_from", []),
                     "ecuid": d["romid"].get("ecuid", ""),
+                    "xmlid": d["romid"].get("xmlid", ""),
                     "table_count": len(d["tables"]),
                 }
                 for d in xml_docs
@@ -827,16 +1203,34 @@ def build_reference_index(
                 "sha256": _sha256_bytes(Path(wo70017_tsv).read_bytes()) if (wo70017_tsv and Path(wo70017_tsv).exists()) else None,
                 "row_count": len(wo70017_rows),
             },
+            "cross_arch_sources": [
+                {
+                    "source_id": b["source_id"],
+                    "path": b["source_path"],
+                    "cal_label": b["cal_label"],
+                    "byte_order": b["byte_order"],
+                    "extracted_count": b["extracted_count"],
+                }
+                for b in cross_arch_buckets
+            ],
         },
         "a2l": a2l_records,
         "xml": xml_docs,
         "wo70017_rows": wo70017_rows,
+        "cross_arch_references": {
+            "schema": "cross-arch-ems3110-v1",
+            "sh705x_compatible": False,
+            "is_target_proof": False,
+            "buckets": cross_arch_buckets,
+            "shape_index": dict(sorted(cross_arch_shape_idx.items())),
+        },
         "lookups": {
             "xml_by_ecuid": {k: sorted(v) for k, v in sorted(xml_by_ecuid.items())},
             "xml_by_addr": dict(sorted(xml_by_addr.items())),
             "a2l_by_addr": dict(sorted(a2l_by_addr.items())),
             "payload_index": dict(sorted(payload_index.items())),
             "code_hash_index": dict(sorted(code_hash_index.items())),
+            "cross_arch_shape_index": dict(sorted(cross_arch_shape_idx.items())),
         },
     }
 
@@ -856,6 +1250,7 @@ def match_target_against_index(
     xml_by_addr = lookups.get("xml_by_addr", {})
     a2l_by_addr = lookups.get("a2l_by_addr", {})
     code_hash_idx = lookups.get("code_hash_index", {})
+    cross_shape_idx = lookups.get("cross_arch_shape_index", {})
 
     manifest = target_catalogue.get("manifest", {})
     layout = manifest.get("layout", {})
@@ -894,6 +1289,8 @@ def match_target_against_index(
         ]
 
         payload_hits: List[dict] = []
+        cross_arch_shape_hits: List[dict] = []
+        seen_shape_keys = set()
         for gv in cand.get("geometry_variants", []):
             psha = gv.get("payload_sha256")
             blen = gv.get("byte_length")
@@ -906,6 +1303,25 @@ def match_target_against_index(
                         "evidence_class": "donor",
                         "is_target_proof": False,
                     })
+            if target_rom is not None and cross_shape_idx and blen:
+                t_off = cand["base"]
+                if 0 <= t_off and t_off + blen <= len(target_rom):
+                    sig = compute_normalized_shape_signature(
+                        target_rom[t_off : t_off + blen],
+                        datatype=gv.get("element_type", ""),
+                        endian="big",
+                        dim1=gv.get("dim1") or 0,
+                        dim2=gv.get("dim2") or 1,
+                    )
+                    if sig and sig["shape_key"] not in seen_shape_keys:
+                        seen_shape_keys.add(sig["shape_key"])
+                        for smatch in cross_shape_idx.get(sig["shape_key"], []):
+                            cross_arch_shape_hits.append({
+                                **smatch,
+                                "match_basis": "normalized_quant16_shape",
+                                "evidence_class": "cross_arch_donor",
+                                "is_target_proof": False,
+                            })
 
         # Explicitly surface any conflicting donor names / geometries rather than picking a winner
         conflicts: List[dict] = []
@@ -926,6 +1342,7 @@ def match_target_against_index(
             "xml_address_hits": xml_hits,
             "a2l_same_address_hits": a2l_same_addr_hits,
             "payload_hits": payload_hits,
+            "cross_arch_shape_hits": cross_arch_shape_hits,
             "conflicts": conflicts,
         }
 
@@ -951,8 +1368,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     pb.add_argument("--out", required=True, help="Output index JSON path")
     pb.add_argument("--a2l", action="append", default=[], help="A2L donor file path (repeatable)")
     pb.add_argument("--xml", action="append", default=[], help="RomRaider XML file, directory, or .zip (repeatable)")
-    pb.add_argument("--rom", action="append", default=[], help="Donor ROM file (.bin/.s19/.hex/.dat/.zip, repeatable)")
+    pb.add_argument("--rom", action="append", default=[], help="Donor ROM file (.bin/.s19/.hex/.dat/.ols/.zip, repeatable)")
     pb.add_argument("--wo70017-tsv", help="Optional CONTROL/WO70017_DONOR_METADATA.tsv path")
+    pb.add_argument(
+        "--ems3110-pair",
+        action="append",
+        default=[],
+        help="Optional A2L:CAL pair (colon-separated) for cross-architecture normalized shape bucket",
+    )
 
     pq = sub.add_parser("query", help="Query a built reference index by --addr or --ecuid")
     pq.add_argument("--index", required=True, help="Built reference index JSON path")
@@ -961,18 +1384,27 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     args = ap.parse_args(argv)
     if args.cmd == "build":
+        ems_pairs: List[Tuple[Path, Optional[Path]]] = []
+        for raw_pair in args.ems3110_pair:
+            if ":" in raw_pair:
+                a_s, c_s = raw_pair.split(":", 1)
+                ems_pairs.append((Path(a_s), Path(c_s) if c_s else None))
+            else:
+                ems_pairs.append((Path(raw_pair), None))
         idx = build_reference_index(
             a2l_paths=[Path(x) for x in args.a2l],
             xml_inputs=[Path(x) for x in args.xml],
             rom_paths=[Path(x) for x in args.rom],
             wo70017_tsv=Path(args.wo70017_tsv) if args.wo70017_tsv else None,
+            ems3110_pairs=ems_pairs,
         )
         out_p = Path(args.out)
         atomic_write_json(out_p, idx)
         print(
             f"Built ref index ({len(idx['sources']['a2l_files'])} A2L, "
             f"{len(idx['sources']['xml_documents'])} XMLs, "
-            f"{len(idx['sources']['donor_roms'])} ROMs) -> {out_p}"
+            f"{len(idx['sources']['donor_roms'])} ROMs, "
+            f"{len(idx['sources']['cross_arch_sources'])} cross-arch) -> {out_p}"
         )
         return 0
 

@@ -54,6 +54,86 @@ def load_hex_bytes(raw: bytes) -> bytes:
     return bytes(buf)
 
 
+def load_ems3110_cal_bytes(
+    raw: bytes,
+    *,
+    base_addr: int = 0xA0000000,
+    size: int = 0x100000,
+) -> Tuple[bytes, dict]:
+    """
+    Explicit opt-in loader for Continental/Siemens EMS3110 `.s19`/`.ulp`/`.hex` calibration
+    or full-image dumps where records may be addressed at `0xA0000000..0xA00FFFFF` (uncached
+    TriCore flash alias) or directly in `0x000000..0x0FFFFF`.
+    Returns `(image_bytes, metadata_dict)`. Never mixed with `load_any_rom()` SH705x flow.
+    """
+    text = raw.decode("ascii", errors="ignore")
+    lines = text.splitlines()
+    buf = bytearray([0xFF] * size)
+    written_ranges: List[Tuple[int, int]] = []
+    min_raw_addr: Optional[int] = None
+    max_raw_addr: Optional[int] = None
+    fmt = "unknown"
+
+    def _place(full_addr: int, payload: bytes) -> None:
+        nonlocal min_raw_addr, max_raw_addr
+        if not payload:
+            return
+        if base_addr <= full_addr and (full_addr + len(payload)) <= (base_addr + size):
+            off = full_addr - base_addr
+        elif 0 <= full_addr and (full_addr + len(payload)) <= size:
+            off = full_addr
+        else:
+            return
+        buf[off : off + len(payload)] = payload
+        written_ranges.append((off, off + len(payload)))
+        min_raw_addr = full_addr if min_raw_addr is None else min(min_raw_addr, full_addr)
+        max_raw_addr = (full_addr + len(payload)) if max_raw_addr is None else max(max_raw_addr, full_addr + len(payload))
+
+    if any(ln.startswith("S") and len(ln) >= 4 and ln[1] in "01235789" for ln in lines[:20]):
+        fmt = "srec"
+        for line in lines:
+            if len(line) >= 4 and line[0] == "S" and line[1] in ("1", "2", "3"):
+                alen = {"1": 4, "2": 6, "3": 8}[line[1]]
+                cnt = int(line[2:4], 16)
+                addr = int(line[4 : 4 + alen], 16)
+                data = bytes.fromhex(line[4 + alen : 2 + cnt * 2])
+                _place(addr, data)
+    elif any(ln.startswith(":") for ln in lines[:20]):
+        fmt = "ihex"
+        upper = 0
+        for line in lines:
+            if not line.startswith(":") or len(line) < 11:
+                continue
+            cnt = int(line[1:3], 16)
+            addr = int(line[3:7], 16)
+            rt = int(line[7:9], 16)
+            data = bytes.fromhex(line[9 : 9 + 2 * cnt])
+            if rt == 0:
+                _place(upper + addr, data)
+            elif rt == 4:
+                upper = int.from_bytes(data, "big") << 16
+            elif rt == 2:
+                upper = int.from_bytes(data, "big") << 4
+
+    elif len(raw) in (0x100000, 0x200000) and not any(ln.startswith(("S", ":")) for ln in lines[:10]):
+        fmt = "raw_bin"
+        buf = bytearray(raw)
+        min_raw_addr = base_addr
+        max_raw_addr = base_addr + len(buf)
+        written_ranges.append((0, len(buf)))
+
+    populated = sum(1 for b in buf if b != 0xFF)
+    return bytes(buf), {
+        "format": fmt,
+        "base_addr": base_addr,
+        "buffer_size": len(buf),
+        "populated_bytes": populated,
+        "min_raw_addr": f"0x{min_raw_addr:08X}" if min_raw_addr is not None else None,
+        "max_raw_addr": f"0x{max_raw_addr:08X}" if max_raw_addr is not None else None,
+        "record_count": len(written_ranges),
+    }
+
+
 def _rol16(v: int, k: int) -> int:
     return ((v << k) | (v >> (16 - k))) & 0xFFFF
 
@@ -261,7 +341,63 @@ def load_dat_bytes(raw: bytes) -> bytes:
     raise ValueError("Unrecognized Consult .dat container format")
 
 
+def _split_zip_member_spec(path_or_spec: "Path | str") -> Optional[Tuple[Path, str]]:
+    s = str(path_or_spec)
+    if "!" not in s:
+        return None
+    outer_s, member = s.split("!", 1)
+    if outer_s.lower().endswith(".zip") and member and Path(outer_s).exists():
+        return Path(outer_s), member
+    return None
+
+
+def container_spec_exists(path_or_spec: "Path | str") -> bool:
+    """Return True if a plain filesystem path or `zip_path!member` specification exists."""
+    spec = _split_zip_member_spec(path_or_spec)
+    if spec is not None:
+        outer_p, member = spec
+        try:
+            with zipfile.ZipFile(outer_p) as zf:
+                zf.getinfo(member)
+            return True
+        except (KeyError, zipfile.BadZipFile, OSError):
+            return False
+    return Path(path_or_spec).exists()
+
+
+def read_container_bytes(path_or_spec: "Path | str") -> Tuple[bytes, str]:
+    """Read raw container bytes from a plain filesystem path or `zip_path!member`."""
+    spec = _split_zip_member_spec(path_or_spec)
+    if spec is not None:
+        outer_p, member = spec
+        with zipfile.ZipFile(outer_p) as zf:
+            return zf.read(member), Path(member).name
+    p = Path(path_or_spec)
+    return p.read_bytes(), p.name
+
+
+def _decode_rom_payload(raw: bytes, inner_suf: str, label: str) -> bytes:
+    winols_rom = extract_winols_sh705x_rom(raw)
+    if winols_rom is not None:
+        return winols_rom
+    _check_nonflat_container(raw, label)
+    if inner_suf == ".s19":
+        return load_s19_bytes(raw)
+    if inner_suf == ".hex":
+        return load_hex_bytes(raw)
+    if inner_suf == ".dat":
+        return load_dat_bytes(raw)
+    return raw
+
+
 def load_any_rom(path: Path) -> bytes:
+    spec = _split_zip_member_spec(path)
+    if spec is not None:
+        outer_p, member = spec
+        with zipfile.ZipFile(outer_p) as zf:
+            raw = zf.read(member)
+        return _decode_rom_payload(raw, Path(member).suffix.lower(), member)
+
     suf = path.suffix.lower()
     if suf == ".zip":
         with zipfile.ZipFile(path) as zf:
@@ -271,30 +407,10 @@ def load_any_rom(path: Path) -> bytes:
             pref = [m for m in members if m.filename.lower().endswith((".bin", ".s19", ".hex", ".dat", ".ols"))]
             target = max(pref or members, key=lambda m: m.file_size)
             raw = zf.read(target.filename)
-            winols_rom = extract_winols_sh705x_rom(raw)
-            if winols_rom is not None:
-                return winols_rom
-            _check_nonflat_container(raw, target.filename)
-            inner_suf = Path(target.filename).suffix.lower()
-            if inner_suf == ".s19":
-                return load_s19_bytes(raw)
-            if inner_suf == ".hex":
-                return load_hex_bytes(raw)
-            if inner_suf == ".dat":
-                return load_dat_bytes(raw)
-            return raw
+            return _decode_rom_payload(raw, Path(target.filename).suffix.lower(), target.filename)
+
     raw = path.read_bytes()
-    winols_rom = extract_winols_sh705x_rom(raw)
-    if winols_rom is not None:
-        return winols_rom
-    _check_nonflat_container(raw, path.name)
-    if suf == ".s19":
-        return load_s19_bytes(raw)
-    if suf == ".hex":
-        return load_hex_bytes(raw)
-    if suf == ".dat":
-        return load_dat_bytes(raw)
-    return raw
+    return _decode_rom_payload(raw, suf, path.name)
 
 
 def parse_nissan_metadata(rom: bytes) -> dict:

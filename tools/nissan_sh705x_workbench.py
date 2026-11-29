@@ -1408,11 +1408,21 @@ def cmd_diff(args):
 def cmd_ref_index(args):
     if args.action == "build":
         tsv_list = [Path(p) for p in getattr(args, "tsv", []) if p]
+        ems_pairs: List[Tuple[Path, Optional[Path]]] = []
+        for raw_pair in getattr(args, "ems3110_pair", []) or []:
+            if not raw_pair:
+                continue
+            if ":" in raw_pair:
+                a_s, c_s = raw_pair.split(":", 1)
+                ems_pairs.append((Path(a_s), Path(c_s) if c_s else None))
+            else:
+                ems_pairs.append((Path(raw_pair), None))
         idx = build_reference_index(
             a2l_paths=[Path(p) for p in args.a2l],
             xml_inputs=[Path(p) for p in args.xml],
             rom_paths=[Path(p) for p in args.rom],
             wo70017_tsv=tsv_list[0] if tsv_list else None,
+            ems3110_pairs=ems_pairs,
         )
         atomic_write_json(Path(args.out), idx)
         print(f"Wrote reference index -> {args.out}")
@@ -1633,6 +1643,12 @@ def main():
     p_ref.add_argument("--tsv", nargs="*", default=[])
     p_ref.add_argument("--xml", nargs="*", default=[])
     p_ref.add_argument("--rom", nargs="*", default=[])
+    p_ref.add_argument(
+        "--ems3110-pair",
+        nargs="*",
+        default=[],
+        help="Optional A2L:CAL pair(s) (colon-separated) for isolated cross-architecture shape bucket",
+    )
     p_ref.add_argument("--addr", help="Target hex address to query")
     p_ref.add_argument("--ecuid", help="Target ECU ID to query")
     p_ref.set_defaults(func=cmd_ref_index)

@@ -34,7 +34,7 @@ TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-from nissan_sh705x_workbench import load_any_rom  # noqa: E402
+from sh705x_rom_loader import load_any_rom  # noqa: E402
 from sh7058_cross_rom_scanner import (  # noqa: E402
     HelperSpec,
     _address_hex,

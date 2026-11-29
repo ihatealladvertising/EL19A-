@@ -12,7 +12,54 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 import nissan_sh705x_workbench as wb
 import nissan_rom_family_index as family
-SUPPORTED = {'.bin', '.zip', '.s19', '.hex', '.dat'}
+from sh705x_rom_loader import container_spec_exists
+SUPPORTED = {'.bin', '.zip', '.s19', '.hex', '.dat', '.ols'}
+
+DEFAULT_EXTRA_XML = [
+    'EVIDENCE/CF48D.xml',
+    'EVIDENCE/NissanDefinitions-master.zip',
+    'EVIDENCE/NissanDefs-master(1).zip',
+    'EVIDENCE/NissanDefs-master.zip',
+]
+DEFAULT_EXTRA_ROMS = [
+    'EVIDENCE/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols',
+    'EVIDENCE/renault new/ren.zip!DKP_Nissan_Juke_Nissmo_RS_1.6_DIG-T__R4_1TV1B__Original.ols',
+]
+DEFAULT_A2L = [
+    'EVIDENCE/side project/64811000p2_m.a2l',
+    'EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l',
+]
+DEFAULT_EMS3110_PAIRS = [
+    'EVIDENCE/renault new/m4r.zip!m4r712/RD96C000_INV.A2L:EVIDENCE/renault new/m4r.zip!m4r712/D96C002553_B_ED_BMS.ULP',
+    'EVIDENCE/renault new/m4r.zip!m4r746/RD9A0200_INV.A2L:EVIDENCE/renault new/m4r.zip!m4r746/D9A0201653_DOSMOT.S19',
+    'EVIDENCE/renault new/ren.zip!RD89C000_INV.a2l:EVIDENCE/renault new/ren.zip!Ori Renault Kangoo 1.6i 105cv    (CMD_obd_Ems3110).bin',
+]
+
+def _dedup_existing_specs(specs):
+    seen = set()
+    out = []
+    for raw in specs:
+        if not raw or raw in seen or not container_spec_exists(raw):
+            continue
+        seen.add(raw)
+        out.append(raw)
+    return out
+
+def _dedup_existing_pairs(pairs):
+    seen = set()
+    out = []
+    for raw in pairs:
+        if not raw or raw in seen:
+            continue
+        if ':' in raw:
+            a2l_s, cal_s = raw.split(':', 1)
+            if not container_spec_exists(a2l_s) or (cal_s and not container_spec_exists(cal_s)):
+                continue
+        elif not container_spec_exists(raw):
+            continue
+        seen.add(raw)
+        out.append(raw)
+    return out
 
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -93,6 +140,11 @@ def main(argv=None) -> int:
     ap.add_argument('--mass-scan-results', default='EVIDENCE/mass dat scan/scan_results.tsv')
     ap.add_argument('--mass-file-inventory', default='EVIDENCE/mass dat scan/file_inventory.tsv')
     ap.add_argument('--reference-index', default=None)
+    ap.add_argument('--extra-xml', nargs='*', default=DEFAULT_EXTRA_XML)
+    ap.add_argument('--extra-rom', nargs='*', default=DEFAULT_EXTRA_ROMS)
+    ap.add_argument('--a2l', nargs='*', default=DEFAULT_A2L)
+    ap.add_argument('--wo70017-tsv', default='CONTROL/WO70017_DONOR_METADATA.tsv')
+    ap.add_argument('--ems3110-pair', nargs='*', default=DEFAULT_EMS3110_PAIRS)
     args = ap.parse_args(argv)
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -100,10 +152,23 @@ def main(argv=None) -> int:
     reference_index = args.reference_index
     if not reference_index:
         with inventory.open('r', encoding='utf-8', newline='') as stream:
-            unique_roms = [Path(r['path']) for r in csv.DictReader(stream, delimiter='\t') if r['status'] == 'SCAN_OK']
-        xml_inputs = sorted((str(p) for p in Path(args.scan_dir).rglob('*.xml')))
+            unique_roms = [r['path'] for r in csv.DictReader(stream, delimiter='\t') if r['status'] == 'SCAN_OK']
+        scan_xmls = sorted((str(p) for p in Path(args.scan_dir).rglob('*') if p.is_file() and (p.suffix.lower() == '.xml' or p.name.lower() == 'table_templates')))
+        xml_inputs = _dedup_existing_specs(scan_xmls + list(args.extra_xml or []))
+        rom_inputs = _dedup_existing_specs(unique_roms + list(args.extra_rom or []))
+        a2l_inputs = _dedup_existing_specs(list(args.a2l or []))
+        ems_inputs = _dedup_existing_pairs(list(args.ems3110_pair or []))
+        tsv_inputs = [args.wo70017_tsv] if (args.wo70017_tsv and Path(args.wo70017_tsv).exists()) else []
         reference_index = str(out / 'workbench' / 'rr_roms_reference_index.json')
-        wb.cmd_ref_index(argparse.Namespace(action='build', out=reference_index, a2l=[], tsv=[], xml=xml_inputs, rom=[str(p) for p in unique_roms]))
+        wb.cmd_ref_index(argparse.Namespace(
+            action='build',
+            out=reference_index,
+            a2l=a2l_inputs,
+            tsv=tsv_inputs,
+            xml=xml_inputs,
+            rom=rom_inputs,
+            ems3110_pair=ems_inputs,
+        ))
     ns = argparse.Namespace(rom_id_crosswalk=args.rom_id_crosswalk, vehicle_catalog=args.vehicle_catalog, ecu_fid_catalog=args.ecu_fid_catalog, scan_inventory=str(inventory), catalogue_dir=str(out / 'workbench' / 'scans'), dat_scan_index=args.dat_scan_index, base_table_objects=args.base_table_objects, mass_scan_results=args.mass_scan_results, mass_file_inventory=args.mass_file_inventory, reference_index=reference_index, out_dir=str(out))
     summary = family.build_index(ns)
     scan_counts = {}

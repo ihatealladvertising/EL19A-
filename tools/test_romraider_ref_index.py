@@ -225,6 +225,107 @@ class XmlCorpusCodeTwinAndMatcherTests(unittest.TestCase):
             self.assertEqual(len(qres["a2l_hits"]), 1)
             self.assertEqual(len(qres["xml_doc_ids"]), 1)
 
+    def test_xml_base_inheritance_templates_and_scalingbase(self):
+        scaling_data_unclosed = (
+            '<roms>\n'
+            '<scalingbase name="DegBase" units="deg" expression="x*0.5" storagetype="uint16" endian="big"/>\n'
+        )
+        table_templates_raw = (
+            '<scalingbase name="PctBase" units="%" expression="x*0.1" storagetype="uint8" endian="big"/>\n'
+            '<rom><romid><xmlid>NISSAN_BASE</xmlid></romid>\n'
+            '  <table name="Fuel Map" type="3D" category="Fuel" storagetype="uint8" sizex="8" sizey="8" scaling="PctBase">\n'
+            '    <table type="X Axis" name="Load" storagetype="uint16" sizey="8"/>\n'
+            '    <table type="Y Axis" name="RPM" storagetype="uint16" sizey="8"/>\n'
+            '  </table>\n'
+            '</rom>\n'
+        )
+        child_xml = (
+            '<roms><rom base="NISSAN_BASE"><romid><xmlid>16Y300</xmlid><ecuid>16Y300</ecuid></romid>\n'
+            '  <table name="Fuel Map" storageaddress="0x0B000">\n'
+            '    <table type="X Axis" storageaddress="0x0E000"/>\n'
+            '    <table type="Y Axis" storageaddress="0x0E020"/>\n'
+            '  </table>\n'
+            '</rom></roms>\n'
+        )
+        grandchild_xml = (
+            '<roms><rom base="16Y300"><romid><xmlid>16Y301</xmlid><ecuid>16Y301</ecuid></romid>\n'
+            '  <table name="Fuel Map" storageaddress="0x0B200"/>\n'
+            '</rom></roms>\n'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            zpath = Path(tmp) / "defs.zip"
+            with zipfile.ZipFile(zpath, "w") as zf:
+                zf.writestr("ScalingData.xml", scaling_data_unclosed)
+                zf.writestr("table_templates", table_templates_raw)
+                zf.writestr("child.xml", child_xml)
+                zf.writestr("grandchild.xml", grandchild_xml)
+
+            idx = ridx.build_reference_index(xml_inputs=[zpath])
+            b000 = idx["lookups"]["xml_by_addr"]["0x0B000"][0]
+            self.assertEqual(b000["type"], "3D")
+            self.assertEqual((b000["sizex"], b000["sizey"]), (8, 8))
+            self.assertEqual(b000["storagetype"], "uint8")
+            self.assertEqual(b000["scaling_units"], "%")
+            self.assertEqual(b000["inherited_from"], ["NISSAN_BASE"])
+
+            b200 = idx["lookups"]["xml_by_addr"]["0x0B200"][0]
+            self.assertEqual((b200["sizex"], b200["sizey"]), (8, 8))
+            self.assertEqual(b200["inherited_from"], ["16Y300", "NISSAN_BASE"])
+
+    def test_ems3110_cross_arch_shape_bucket_isolated_from_sh705x_payloads(self):
+        from sh705x_rom_loader import load_ems3110_cal_bytes
+
+        # 4-point UWORD values [100, 200, 300, 400]: SH705x BE vs EMS3110 LE at 0xA0020100
+        be_payload = struct.pack(">4H", 100, 200, 300, 400)
+        le_payload = struct.pack("<4H", 100, 200, 300, 400)
+        target_rom = _synth_sh2_rom(be_payload, table_addr=0x09000)
+
+        # Build synthetic S3 S-record at 0xA0020100
+        addr = 0xA0020100
+        rec_body = bytes([4 + len(le_payload) + 1]) + struct.pack(">I", addr) + le_payload
+        csum = (~sum(rec_body)) & 0xFF
+        srec_line = "S3" + (rec_body + bytes([csum])).hex().upper()
+
+        a2l_txt = "\n".join([
+            '/begin MOD_COMMON "test" BYTE_ORDER MSB_LAST /end MOD_COMMON',
+            '/begin COMPU_METHOD CM_DEG "deg" RAT_FUNC "%6.2f" "deg" COEFFS 0 1 0 0 0 1 /end COMPU_METHOD',
+            '/begin RECORD_LAYOUT REC_U2 FNC_VALUES 1 UWORD COLUMN_DIR DIRECT /end RECORD_LAYOUT',
+            '/begin CHARACTERISTIC mEMS_SPARK "Spark" CURVE 0xA0020100 REC_U2 0 CM_DEG 0 60',
+            '  /begin AXIS_DESCR COM_AXIS n CM_DEG 4 0 8000 /end AXIS_DESCR',
+            '/end CHARACTERISTIC',
+        ]).encode("utf-8")
+
+        raw_img, meta = load_ems3110_cal_bytes(srec_line.encode("ascii"))
+        self.assertEqual(meta["format"], "srec")
+        self.assertEqual(raw_img[0x20100:0x20108], le_payload)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            a2l_p = root / "ems.a2l"
+            s19_p = root / "ems.s19"
+            a2l_p.write_bytes(a2l_txt)
+            s19_p.write_text(srec_line + "\n", encoding="ascii")
+
+            ref_idx = ridx.build_reference_index(ems3110_pairs=[(a2l_p, s19_p)])
+            # Must NOT pollute SH705x payload_index or a2l_by_addr
+            self.assertEqual(ref_idx["lookups"]["payload_index"], {})
+            self.assertEqual(ref_idx["lookups"]["a2l_by_addr"], {})
+            self.assertFalse(ref_idx["cross_arch_references"]["sh705x_compatible"])
+
+            t_helpers = discover_helpers(target_rom)
+            t_calls = extract_calls(target_rom, t_helpers)
+            t_cat = d2.to_per_address_catalogue(build_scan_export("target.bin", target_rom, t_helpers, t_calls))
+            matches = ridx.match_target_against_index(t_cat, ref_idx, target_rom=target_rom)
+
+            cand = matches["candidates"]["0x09000"]
+            self.assertEqual(cand["payload_hits"], [])
+            self.assertEqual(len(cand["cross_arch_shape_hits"]), 1)
+            hit = cand["cross_arch_shape_hits"][0]
+            self.assertEqual(hit["name"], "mEMS_SPARK")
+            self.assertEqual(hit["evidence_class"], "cross_arch_donor")
+            self.assertFalse(hit["is_target_proof"])
+            self.assertFalse(hit["sh705x_compatible"])
+
 
 if __name__ == "__main__":
     unittest.main()
