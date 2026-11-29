@@ -393,12 +393,36 @@ class XmlPayloadCrosswalkTests(unittest.TestCase):
             self.assertTrue(tsv_path.is_file())
             self.assertEqual(summary['xml_table_payload_crosswalk_export']['sha256'], idx.sha256_file(tsv_path))
             with gzip.open(tsv_path, 'rt', encoding='utf-8-sig', newline='') as stream:
-                rows = list(csv.DictReader(stream, delimiter='\\t'))
+                rows = list(csv.DictReader(stream, delimiter="\t"))
             self.assertEqual(len(rows), 1)
             self.assertEqual(list(rows[0].keys()), idx.XML_CROSSWALK_FIELDS)
             self.assertEqual(rows[0]['classification'], 'NO_EXACT_SCAN_PAYLOAD_MATCH')
             self.assertEqual(rows[0]['target_identity_basis'], 'not_pinned_to_el19a')
+            index_doc = json.loads((Path(args.out_dir) / 'nissan_rom_family_index.json').read_text(encoding='utf-8'))
+            pointer = index_doc['xml_table_payload_crosswalk']
+            self.assertNotIsInstance(pointer, list)
+            self.assertEqual(pointer['path'], 'nissan_xml_table_payload_crosswalk.tsv.gz')
+            self.assertEqual(pointer['row_count'], 1)
+            self.assertEqual(pointer['sha256'], summary['xml_table_payload_crosswalk_export']['sha256'])
 
+
+class DeterministicCrosswalkGzipTests(unittest.TestCase):
+    def test_tsv_gzip_output_is_reproducible(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            rows = [["XW:1", "EXACT_PAYLOAD_AND_GEOMETRY_MATCH", "FALSE"],
+                    ["XW:2", "UNLINKED_XML_IDENTITY", "FALSE"]]
+            first = root / "one.tsv.gz"
+            second = root / "two.tsv.gz"
+            a = idx.write_tsv_gzip(first, ["crosswalk_id", "classification", "is_target_proof"], rows)
+            b = idx.write_tsv_gzip(second, ["crosswalk_id", "classification", "is_target_proof"], rows)
+            self.assertEqual(first.read_bytes(), second.read_bytes())
+            self.assertEqual(a["sha256"], b["sha256"])
+            self.assertEqual(a["compression"], "gzip_mtime_0_fixed_filename")
+            with gzip.open(first, "rt", encoding="utf-8", newline="") as stream:
+                decoded = list(csv.DictReader(stream, delimiter="\\t"))
+            self.assertEqual(len(decoded), 2)
+            self.assertEqual(decoded[0]["crosswalk_id"], "XW:1")
 
 class RunnerLooseM4rInputTests(unittest.TestCase):
     """WO70049 additions must register the loose M4R packages by exact path."""
