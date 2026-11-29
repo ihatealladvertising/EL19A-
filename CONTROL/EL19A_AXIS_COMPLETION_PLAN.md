@@ -7,6 +7,10 @@
 **Operational authority:** `CONTROL/active_work_orders.md`  
 **Work-order ownership:** ChatGPT — coordinator/integrator, outside Worker 1/2/3 lanes
 
+## Release-gate clarification — effective immediately
+
+This axis-completion workstream improves physical interpretation and practical tuneability; it is **not an all-or-nothing prerequisite for publishing the EL19A definition**. Structurally established maps and curves may be included in rolling definition releases with raw values, raw query axes or explicitly labelled sample indices while WO70079–WO70081 continue. Complete physical-axis closure for every object is not required before a useful release. Apply [DEFINITION_PROGRESS_POLICY.md](DEFINITION_PROGRESS_POLICY.md): unresolved physical meaning is an enrichment task, not a reason to HOLD a structurally valid calibration.
+
 ## 1. Decision and independence
 
 Run EL19A Axis Completion as a dedicated calibration-evidence workstream, independent of the generic SH705x tool-development queue. It is a direct support track for the usable EL19A definition. It does not wait for generic toolkit implementation and does not consume, reorder, reassign or add dependencies to Worker 1, Worker 2 or Worker 3 FIFO queues.
