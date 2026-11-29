@@ -5,6 +5,7 @@ import csv
 import gzip
 import hashlib
 import itertools
+import io
 import json
 import math
 import os
@@ -36,6 +37,100 @@ def write_tsv(path: Path, fields: Sequence[str], rows: Iterable[Sequence[Any]]) 
         writer.writerow(fields)
         for row in rows:
             writer.writerow(['' if value is None else value for value in row])
+
+FULL_GEOMETRY_OBJECTS_SCHEMA = 'nissan-rom-full-geometry-table-objects-v1'
+FULL_GEOMETRY_OBJECTS_FIELDS = [
+    'image_id', 'rom_sha256', 'primary_fid', 'cpu', 'rom_size_bytes',
+    'source_file', 'source_paths', 'candidate_component_id',
+    'address', 'end_exclusive', 'extent_bytes', 'table_kind',
+    'element_type', 'element_width_bytes', 'byte_order', 'dim1', 'dim2',
+    'axis1_storage_type', 'axis2_storage_type', 'payload_sha256',
+    'nontrivial', 'geometry_conflict', 'axis_conflict', 'source_class',
+]
+
+def write_full_geometry_objects(
+    path: Path,
+    observations: Sequence[Tuple[str, dict, dict]],
+    component_by_image: Optional[Dict[str, str]] = None,
+) -> dict:
+    """Persist the exact FULL_GEOMETRY observations used by the family and XML joins.
+
+    Rows are sorted by decoded image then table placement, while duplicate
+    placements and geometry variants remain separate. Gzip metadata is fixed
+    so identical input observations produce byte-identical output.
+    """
+    components = component_by_image or {}
+    ordered = sorted(
+        observations,
+        key=lambda item: (
+            str(item[0]),
+            parse_int(item[2].get('address')) if parse_int(item[2].get('address')) is not None else -1,
+            parse_int(item[2].get('byte_length')) if parse_int(item[2].get('byte_length')) is not None else -1,
+            str(item[2].get('kind') or ''),
+            str(item[2].get('element_type') or ''),
+            parse_int(item[2].get('dim1')) or 0,
+            parse_int(item[2].get('dim2')) or 0,
+            str(item[2].get('payload_sha256') or ''),
+        ),
+    )
+    text_buffer = io.StringIO(newline='')
+    writer = csv.DictWriter(
+        text_buffer,
+        fieldnames=FULL_GEOMETRY_OBJECTS_FIELDS,
+        delimiter='\t',
+        lineterminator='\n',
+        extrasaction='ignore',
+    )
+    writer.writeheader()
+    image_ids = set()
+    for iid, profile, row in ordered:
+        image_ids.add(str(iid))
+        paths = sorted(str(p) for p in (profile.get('source_paths') or []) if p)
+        source_file = str(row.get('source_path') or (paths[0] if paths else ''))
+        fids = sorted(str(x).strip().upper() for x in (profile.get('fid_values') or []) if str(x).strip())
+        cpus = sorted(str(x).strip() for x in (profile.get('cpu_tags') or []) if str(x).strip())
+        writer.writerow({
+            'image_id': str(iid),
+            'rom_sha256': str(profile.get('decoded_rom_sha256') or '').lower(),
+            'primary_fid': str(row.get('primary_fid') or (fids[0] if fids else '')).strip().upper(),
+            'cpu': str(row.get('cpu') or ';'.join(cpus)),
+            'rom_size_bytes': row.get('rom_size') or profile.get('rom_size_bytes') or '',
+            'source_file': source_file,
+            'source_paths': ';'.join(paths),
+            'candidate_component_id': components.get(str(iid), ''),
+            'address': row.get('address', ''),
+            'end_exclusive': row.get('end_exclusive', ''),
+            'extent_bytes': row.get('byte_length', ''),
+            'table_kind': row.get('kind', ''),
+            'element_type': row.get('element_type', ''),
+            'element_width_bytes': row.get('element_width_bytes', ''),
+            'byte_order': row.get('byte_order', 'unknown'),
+            'dim1': row.get('dim1', ''),
+            'dim2': row.get('dim2', ''),
+            'axis1_storage_type': row.get('axis1_storage_type', ''),
+            'axis2_storage_type': row.get('axis2_storage_type', ''),
+            'payload_sha256': str(row.get('payload_sha256') or '').lower(),
+            'nontrivial': row.get('nontrivial', ''),
+            'geometry_conflict': str(bool(row.get('geometry_conflict', False))).upper(),
+            'axis_conflict': str(bool(row.get('axis_conflict', False))).upper(),
+            'source_class': row.get('source', ''),
+        })
+    path.parent.mkdir(parents=True, exist_ok=True)
+    raw = text_buffer.getvalue().encode('utf-8')
+    compressed = io.BytesIO()
+    with gzip.GzipFile(filename='', mode='wb', fileobj=compressed, compresslevel=9, mtime=0) as gz:
+        gz.write(raw)
+    path.write_bytes(compressed.getvalue())
+    return {
+        'schema': FULL_GEOMETRY_OBJECTS_SCHEMA,
+        'path': str(path),
+        'rows': len(ordered),
+        'unique_images': len(image_ids),
+        'bytes': path.stat().st_size,
+        'sha256': sha256_file(path),
+        'ordering': 'image_id,address,extent,kind,element_type,dimensions,payload_sha256',
+        'compression': 'gzip_mtime_0_fixed_filename',
+    }
 
 def write_json(path: Path, value: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -935,6 +1030,11 @@ def build_index(args: argparse.Namespace) -> dict:
     scan_out_rows = [[r.get(k, '') for k in scan_fields] for r in scan_sources]
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
+    full_geometry_object_export = write_full_geometry_objects(
+        out / 'nissan_rom_full_geometry_table_objects.tsv.gz',
+        full_geometry_observations,
+        component_by_image,
+    )
     write_tsv(out / 'nissan_master_rom_code_index.tsv', list(crosswalk_rows[0].keys()) if crosswalk_rows else [], ([r.get(k, '') for k in crosswalk_rows[0].keys()] for r in crosswalk_rows) if crosswalk_rows else [])
     group_fields = ['master_group_id', 'master_rom_id', 'model', 'make', 'vehicle_year', 'engine_code', 'transmission', 'rom_code_count', 'rom_codes', 'master_flagged_code_count', 'source_line', 'source_url']
     write_tsv(out / 'nissan_master_rom_groups.tsv', group_fields, ([g.get(k, '') for k in group_fields] for g in master_group_rows))
@@ -984,7 +1084,7 @@ def build_index(args: argparse.Namespace) -> dict:
     inventory_sha_rows = [row for row in original_inventory_rows if (row.get('sha256') or '').strip()]
     exact_hash_groups = sum((1 for sha in mass_rows_by_input_sha if sha in inventory_by_sha))
     exact_hash_pair_count = sum((len(mass_rows_by_input_sha[sha]) * len(inventory_by_sha[sha]) for sha in mass_rows_by_input_sha if sha in inventory_by_sha))
-    summary = {'schema': SCHEMA, 'profile_schema': PROFILE_SCHEMA, 'xml_crosswalk_schema': XML_CROSSWALK_SCHEMA, 'xml_table_payload_crosswalk_rows': len(xml_crosswalk_rows), 'xml_table_payload_crosswalk_summary': xml_crosswalk_summary, 'master_rom_code_rows': len(crosswalk_rows), 'master_rom_groups': len(master_group_rows), 'master_rom_ids': len(code_by_norm), 'master_flagged_rows': sum((r.get('IsMasterROM', '') == 'YES' for r in crosswalk_rows)), 'vehicle_catalog_rows': len(vehicle_rows), 'ecu_fid_inventory_rows': len(ecu_fid_rows), 'scan_inventory_rows': len(scan_rows), 'direct_dat_detailed_rows': len(dat_rows), 'historical_mass_scan_result_rows': len(mass_scan_rows), 'historical_mass_scan_unique_input_hashes': mass_scan_hash_groups, 'historical_mass_scan_status_counts': dict(sorted(mass_status_counts.items())), 'historical_mass_scan_scanned_rows': mass_status_counts.get('SCANNED', 0), 'historical_mass_scan_load_rejected_rows': mass_status_counts.get('LOAD_REJECTED', 0), 'historical_mass_scan_unique_decoded_images': len(mass_decoded_hashes), 'historical_mass_scan_detailed_positive_match_rows': sum((1 for row in mass_scan_rows if (row.get('decoded_rom_sha256') or '').strip().lower() in detailed_dat_sha and (row.get('status') or '').upper() == 'SCANNED')), 'historical_mass_scan_exact_file_sha_match_result_rows': len(matched_mass_rows), 'historical_mass_scan_unmatched_input_sha256_groups': sum((1 for sha in mass_rows_by_input_sha if sha not in inventory_by_sha)), 'historical_mass_scan_unmatched_file_sha_result_rows': len(mass_scan_rows) - len(matched_mass_rows), 'original_file_inventory_rows': len(original_inventory_rows), 'original_file_inventory_class_counts': dict(sorted(inventory_class_counts.items())), 'original_file_inventory_rows_with_sha256': len(inventory_sha_rows), 'original_file_inventory_rows_without_sha256': len(original_inventory_rows) - len(inventory_sha_rows), 'mass_scan_exact_sha256_link_groups': exact_hash_groups, 'mass_scan_exact_sha256_pair_relations': exact_hash_pair_count, 'mass_scan_inventory_only_sha256_rows': sum((1 for row in inventory_sha_rows if (row.get('sha256') or '').lower() not in mass_rows_by_input_sha)), 'unique_decoded_images': len(images), 'source_scan_records': len(scan_sources), 'image_profile_full_geometry': sum((p['profile_basis'] == 'FULL_GEOMETRY' for p in profiles.values())), 'image_profile_summary_only': sum((p['profile_basis'] == 'SUMMARY_ONLY' for p in profiles.values())), 'base_table_object_rows': base_count, 'scanner_catalogue_files': catalogue_files, 'identifier_links': len(identifiers), 'exact_ecuid_to_catalogue_code_links': sum((r.get('link_status') == 'EXACT_CATALOGUE_CODE_VIA_ECUID' for r in identifiers)), 'family_relationship_edges': len(relationships), 'candidate_components': len(components), 'component_images': sum((len(r['image_ids'].split(';')) for r in components)), 'relationship_policy': 'exact code-region hashes and strict address+geometry overlap can form candidate components; address-ignored shape similarity, payload reuse, same-FID and master-ROM-group links remain separate leads and never imply semantic identity', 'inputs': inputs}
+    summary = {'schema': SCHEMA, 'profile_schema': PROFILE_SCHEMA, 'xml_crosswalk_schema': XML_CROSSWALK_SCHEMA, 'xml_table_payload_crosswalk_rows': len(xml_crosswalk_rows), 'xml_table_payload_crosswalk_summary': xml_crosswalk_summary, 'master_rom_code_rows': len(crosswalk_rows), 'master_rom_groups': len(master_group_rows), 'master_rom_ids': len(code_by_norm), 'master_flagged_rows': sum((r.get('IsMasterROM', '') == 'YES' for r in crosswalk_rows)), 'vehicle_catalog_rows': len(vehicle_rows), 'ecu_fid_inventory_rows': len(ecu_fid_rows), 'scan_inventory_rows': len(scan_rows), 'direct_dat_detailed_rows': len(dat_rows), 'historical_mass_scan_result_rows': len(mass_scan_rows), 'historical_mass_scan_unique_input_hashes': mass_scan_hash_groups, 'historical_mass_scan_status_counts': dict(sorted(mass_status_counts.items())), 'historical_mass_scan_scanned_rows': mass_status_counts.get('SCANNED', 0), 'historical_mass_scan_load_rejected_rows': mass_status_counts.get('LOAD_REJECTED', 0), 'historical_mass_scan_unique_decoded_images': len(mass_decoded_hashes), 'historical_mass_scan_detailed_positive_match_rows': sum((1 for row in mass_scan_rows if (row.get('decoded_rom_sha256') or '').strip().lower() in detailed_dat_sha and (row.get('status') or '').upper() == 'SCANNED')), 'historical_mass_scan_exact_file_sha_match_result_rows': len(matched_mass_rows), 'historical_mass_scan_unmatched_input_sha256_groups': sum((1 for sha in mass_rows_by_input_sha if sha not in inventory_by_sha)), 'historical_mass_scan_unmatched_file_sha_result_rows': len(mass_scan_rows) - len(matched_mass_rows), 'original_file_inventory_rows': len(original_inventory_rows), 'original_file_inventory_class_counts': dict(sorted(inventory_class_counts.items())), 'original_file_inventory_rows_with_sha256': len(inventory_sha_rows), 'original_file_inventory_rows_without_sha256': len(original_inventory_rows) - len(inventory_sha_rows), 'mass_scan_exact_sha256_link_groups': exact_hash_groups, 'mass_scan_exact_sha256_pair_relations': exact_hash_pair_count, 'mass_scan_inventory_only_sha256_rows': sum((1 for row in inventory_sha_rows if (row.get('sha256') or '').lower() not in mass_rows_by_input_sha)), 'unique_decoded_images': len(images), 'source_scan_records': len(scan_sources), 'image_profile_full_geometry': sum((p['profile_basis'] == 'FULL_GEOMETRY' for p in profiles.values())), 'image_profile_summary_only': sum((p['profile_basis'] == 'SUMMARY_ONLY' for p in profiles.values())), 'base_table_object_rows': base_count, 'full_geometry_table_objects': full_geometry_object_export, 'scanner_catalogue_files': catalogue_files, 'identifier_links': len(identifiers), 'exact_ecuid_to_catalogue_code_links': sum((r.get('link_status') == 'EXACT_CATALOGUE_CODE_VIA_ECUID' for r in identifiers)), 'family_relationship_edges': len(relationships), 'candidate_components': len(components), 'component_images': sum((len(r['image_ids'].split(';')) for r in components)), 'relationship_policy': 'exact code-region hashes and strict address+geometry overlap can form candidate components; address-ignored shape similarity, payload reuse, same-FID and master-ROM-group links remain separate leads and never imply semantic identity', 'inputs': inputs}
     image_fields = ['image_id', 'decoded_rom_sha256', 'rom_size_bytes', 'cpu_tags', 'nissan_fid_values', 'loader_values', 'scan_datasets', 'source_count', 'source_paths', 'exact_catalogue_code_links', 'exact_fid_inventory_links', 'observed_rom_codes', 'master_rom_groups', 'master_status_values', 'catalogue_vehicle_years', 'profile_basis', 'structural_observation_count', 'unique_geometry_signatures', 'helper_count', 'call_count', 'resolved_calls', 'table_count', 'nontrivial_table_count', 'candidate_component_id']
     profile_fields = ['image_id', 'decoded_rom_sha256', 'profile_basis', 'rom_size_bytes', 'cpu_tags', 'nissan_fid_values', 'structural_observation_count', 'unique_geometry_signatures', 'strict_signature_count', 'payload_hash_count', 'table_kind_counts_json', 'helper_count', 'call_count', 'resolved_calls', 'table_count', 'nontrivial_table_count', 'candidate_component_id', 'scan_datasets', 'source_paths']
     relationship_fields = ['image_a', 'image_b', 'relationship_types', 'relationship_score', 'evidence_boundary']
