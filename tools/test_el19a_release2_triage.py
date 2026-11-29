@@ -92,7 +92,7 @@ class TestCompressedCrosswalkReader(unittest.TestCase):
                 "xml_source_path", "xml_ecuid", "table_name", "storageaddress_hex",
             ]
             with gzip.open(path, "wt", encoding="utf-8", newline="") as stream:
-                writer = csv.DictWriter(stream, fieldnames=fields, delimiter="\\t", lineterminator="\\n")
+                writer = csv.DictWriter(stream, fieldnames=fields, delimiter="\t", lineterminator="\n")
                 writer.writeheader()
                 writer.writerow({
                     "crosswalk_id": "XW:1",
