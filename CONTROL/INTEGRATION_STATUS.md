@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — release WO70078 publication gate after failed transfer
+**Purpose:** UNLOCKED — WO70078 evidence files remain local/session attachments; the GitHub publication attempt did not commit the two required TSV/JSONL outputs or the final report. The gate is released so repository work is not blocked. WO70078 remains RESERVED / READY and must not be marked CLOSED until all required files are published and read back. No calibration XML, ROM/LST/A2L, frozen address register, Findings, workbook, catalogue or worker FIFO was changed.
+**Lock released:** 2026-11-29T18:59:19.684Z — source file transfer from the working container into the GitHub API was unavailable in this session.
+**State:** UNLOCKED
+<!-- Previous gate history retained below -->
 **Integrator:** ChatGPT — publish WO70078 EL19A map-axis evidence package
 **Purpose:** LOCKED — publish the completed WO70078 report and the two verified plain-text evidence outputs to their authorized paths, then update the WO lifecycle only after remote readback. No calibration XML, ROM/LST/A2L, frozen address register, Findings record, workbook, catalogue or worker FIFO changes are included.
 **Lock acquired:** 2026-11-29T18:55:58.740Z — latest gate fetched from main; prior state UNLOCKED; local report/TSV/JSONL exist and their SHA-256 values have been checked.
