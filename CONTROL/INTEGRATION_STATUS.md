@@ -1,8 +1,9 @@
-**Integrator:** ChatGPT — close WO70078 Phase A publication
-**Purpose:** LOCKED — user has published the two required axis evidence files and the WO70078 report to main. Exact remote Git blob IDs for the TSV/JSONL match the locally validated deliverables; SHA-256, byte counts, row counts and JSONL parse/ROM-vector verification are confirmed. This transaction updates the WO70078 report to CLOSED, lets the WO ownership workflow rebuild the live index/dashboard, synchronizes the coordinator-owned lifecycle rows, and releases the gate after readback. No calibration XML, ROM/LST/A2L, frozen address register, Findings, workbook, catalogue or worker FIFO changes.
-**Lock acquired:** 2026-11-29T19:10:00Z — main head eafe4c9184a2935cb78421022e0de4571cc95477; previous gate state UNLOCKED.
-**State:** LOCKED
+**Integrator:** ChatGPT — release WO70078 Phase A closeout gate
+**Purpose:** UNLOCKED — WO70078 is CLOSED — BOUNDED COMPLETE. Both output files and the report were remotely read back; TSV/JSONL SHA-256 and byte counts match the validated local artifacts, all 128 TSV rows and 59 JSONL records passed structure checks, and all 50 ROM-backed vectors retain byte-readback verification. WO report closeout commit: 7e49f5c5acd1f547e0f6a8083d8f971668c7b39d. Output publication commit: 85a7fc581cfc6777befddceba6c48b623e60cfbc. Registry validation/rebuild Actions run 46298964494 succeeded and generated-register commit fab358b4b54454d8a429a3e4f9294b3be587ba1c. Coordinator lifecycle synchronization commit: 6db2e0f5ccf7dd5ab964a7d5dd48c7040588f253. WO70079 is RESERVED / READY; WO70080/70081 remain dependency-gated. Findings disposition NOT REQUIRED. No worker FIFO, calibration XML, ROM/LST/A2L, frozen address register, Findings, workbook or catalogue was modified.
+**Lock released:** 2026-11-29T19:12:00Z — final remote readback completed from main.
+**State:** UNLOCKED
 <!-- Previous gate history retained below -->
+
 **Integrator:** ChatGPT — release WO70078 publication gate after failed transfer
 **Purpose:** UNLOCKED — WO70078 evidence files remain local/session attachments; the GitHub publication attempt did not commit the two required TSV/JSONL outputs or the final report. The gate is released so repository work is not blocked. WO70078 remains RESERVED / READY and must not be marked CLOSED until all required files are published and read back. No calibration XML, ROM/LST/A2L, frozen address register, Findings, workbook, catalogue or worker FIFO was changed.
 **Lock released:** 2026-11-29T18:59:19.684Z — source file transfer from the working container into the GitHub API was unavailable in this session.
