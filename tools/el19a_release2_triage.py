@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import hashlib
 import json
 import math
@@ -90,7 +91,7 @@ DEFAULT_SCOPE_MATRIX_CSV = Path("CALIBRATIONS/RELEASE1_SCOPE_MATRIX_R1.csv")
 DEFAULT_CATALOG_CSV = Path("CALIBRATIONS/discovered_tables_catalog.csv")
 DEFAULT_CONSUMER_TSV = Path("INDEX/catalog_179_consumer_summary.tsv")
 DEFAULT_XML_CROSSWALK_TSV = Path(
-    "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv"
+    "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz"
 )
 DEFAULT_WO70017_TSV = Path("CONTROL/WO70017_DONOR_METADATA.tsv")
 DEFAULT_REN_ZIP = Path("EVIDENCE/renault new/ren.zip")
@@ -601,7 +602,8 @@ def _index_crosswalk_by_sha(crosswalk_tsv: Path) -> Dict[str, List[dict]]:
     if not crosswalk_tsv.exists():
         return {}
     by_sha: Dict[str, List[dict]] = {}
-    with crosswalk_tsv.open(newline="", encoding="utf-8") as f:
+    opener = gzip.open if crosswalk_tsv.suffix.lower() == ".gz" else open
+    with opener(crosswalk_tsv, "rt", newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f, delimiter="\t"):
             for key in ("payload_sha256", "counterpart_payload_sha256"):
                 sha = (row.get(key) or "").strip().lower()
