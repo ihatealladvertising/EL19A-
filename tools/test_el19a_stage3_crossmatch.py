@@ -1,5 +1,6 @@
 """Synthetic tests for Stage 3's 541-image payload/identity joins; no real ROMs."""
 import csv
+import gzip
 import json
 import sys
 import tempfile
@@ -125,7 +126,7 @@ class Stage3FullCorpusTests(unittest.TestCase):
             ["source_id", "address_normalized", "raw_address", "object_name"],
             [],
         )
-        xml_crosswalk = root / "nissan_xml_table_payload_crosswalk.tsv"
+        xml_crosswalk = root / "nissan_xml_table_payload_crosswalk.tsv.gz"
         common = {
             "crosswalk_id": "XW:SYNTHETIC",
             "classification": "EXACT_PAYLOAD_AND_GEOMETRY_MATCH",
@@ -163,13 +164,17 @@ class Stage3FullCorpusTests(unittest.TestCase):
             "counterpart_candidate_component_id", "counterpart_target_role",
             "is_target_proof", "table_name",
         ]
-        write_tsv(xml_crosswalk, fields, [donor_xml, target_xml])
+        family.write_tsv_gzip(
+            xml_crosswalk,
+            fields,
+            ([row.get(field, "") for field in fields] for row in [donor_xml, target_xml]),
+        )
         import hashlib
         run_summary = root / "run_summary.json"
         run_summary.write_text(json.dumps({
             "output_hashes": {
                 "nissan_rom_full_geometry_table_objects.tsv.gz": export["sha256"],
-                "nissan_xml_table_payload_crosswalk.tsv": hashlib.sha256(xml_crosswalk.read_bytes()).hexdigest(),
+                "nissan_xml_table_payload_crosswalk.tsv.gz": hashlib.sha256(xml_crosswalk.read_bytes()).hexdigest(),
             },
             "index_summary": {
                 "full_geometry_table_objects": export,
