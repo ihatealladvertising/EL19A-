@@ -420,7 +420,7 @@ class DeterministicCrosswalkGzipTests(unittest.TestCase):
             self.assertEqual(a["sha256"], b["sha256"])
             self.assertEqual(a["compression"], "gzip_mtime_0_fixed_filename")
             with gzip.open(first, "rt", encoding="utf-8", newline="") as stream:
-                decoded = list(csv.DictReader(stream, delimiter="\\t"))
+                decoded = list(csv.DictReader(stream, delimiter="\t"))
             self.assertEqual(len(decoded), 2)
             self.assertEqual(decoded[0]["crosswalk_id"], "XW:1")
 
