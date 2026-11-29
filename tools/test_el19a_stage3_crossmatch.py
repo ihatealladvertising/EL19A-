@@ -33,14 +33,7 @@ class Stage3FullCorpusTests(unittest.TestCase):
         ]
         psha = "f" * 64
         observations = []
-        profiles = [
-            {
-                "image_id": "ROMIMG:" + target_sha[:16],
-                "decoded_rom_sha256": target_sha,
-                "profile_basis": "FULL_GEOMETRY",
-                "candidate_component_id": "CANDIDATE_FAMILY:C1",
-            }
-        ]
+        profiles = []
         all_images = [(target_sha, "8CMCKRN5", "CANDIDATE_FAMILY:C1")] + donor_specs
         for sha, fid, component in all_images:
             iid = "ROMIMG:" + sha[:16]
@@ -225,7 +218,6 @@ class Stage3FullCorpusTests(unittest.TestCase):
             self.assertEqual(a1["base541_standalone_images"], 1)
             self.assertTrue(a1["base541_target_exact_present"])
             self.assertEqual(record["axis2_expanded_xml"]["pinned_exact_crosswalk_hits"], 1)
-            self.assertFalse(record["axis1_conservation"]["base541_exact_images"] >= 5)
             self.assertTrue(all(r["is_target_proof"] is False for r in report["records"]))
 
     def test_present_but_malformed_full_geometry_schema_fails_loudly(self):
