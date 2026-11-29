@@ -1,7 +1,8 @@
-**Integrator:** ChatGPT — release WO70078 Phase A closeout gate
-**Purpose:** UNLOCKED — WO70078 is CLOSED — BOUNDED COMPLETE. Both output files and the report were remotely read back; TSV/JSONL SHA-256 and byte counts match the validated local artifacts, all 128 TSV rows and 59 JSONL records passed structure checks, and all 50 ROM-backed vectors retain byte-readback verification. WO report closeout commit: 7e49f5c5acd1f547e0f6a8083d8f971668c7b39d. Output publication commit: 85a7fc581cfc6777befddceba6c48b623e60cfbc. Registry validation/rebuild Actions run 46298964494 succeeded and generated-register commit fab358b4b54454d8a429a3e4f9294b3be587ba1c. Coordinator lifecycle synchronization commit: 6db2e0f5ccf7dd5ab964a7d5dd48c7040588f253. WO70079 is RESERVED / READY; WO70080/70081 remain dependency-gated. Findings disposition NOT REQUIRED. No worker FIFO, calibration XML, ROM/LST/A2L, frozen address register, Findings, workbook or catalogue was modified.
-**Lock released:** 2026-11-29T19:12:00Z — final remote readback completed from main.
-**State:** UNLOCKED
+**Integrator:** ChatGPT — user-directed Worker 1 dependency transfer
+**Purpose:** LOCKED — reassign existing AI Studio work orders WO70067 and WO70069 from Worker 2 to Worker 1, and reconcile the live Worker 1 FIFO. Preserve all work-order objectives, dependencies, target scopes and RESERVED status. Do not change Worker 2's remaining assignments or any technical evidence. No calibration/XML/ROM/LST/A2L/Findings/workbook/catalogue/tool source changes are included.
+**Lock acquired:** 2026-11-29T19:15:00Z — latest main fetched; prior state UNLOCKED; WO70067 and WO70069 verified unclaimed and RESERVED.
+**State:** LOCKED
+
 <!-- Previous gate history retained below -->
 
 **Integrator:** ChatGPT — release WO70078 publication gate after failed transfer
