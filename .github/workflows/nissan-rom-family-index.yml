@@ -72,7 +72,8 @@ jobs:
             --base-table-objects "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz" \
             --xml-crosswalk-tsv "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv" \
             --family-profiles-tsv "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_structural_profiles.tsv" \
-            --family-components-tsv "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_candidate_components.tsv"
+            --family-components-tsv "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_candidate_components.tsv" \
+            --family-run-summary "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/run_summary.json"
       - name: Validate the 541-image export, target self-link boundary and Stage 3 coverage
         run: |
           python3 - <<'PY'
@@ -120,7 +121,11 @@ jobs:
           assert report["provenance"]["lst_bytes_verified"] == 291, report["provenance"]
           assert report["provenance"]["lst_bytes_mismatch"] == 0, report["provenance"]
           assert xml["available"] and xml["all_rows_is_target_proof_false"], xml
-          assert xml["exact_identity_linked_documents"] > 0, xml
+          assert xml["reference_index_xml_documents"] == xw_summary["docs_total"], (xml, xw_summary)
+          assert xml["reference_index_exact_identity_linked_documents"] == xw_summary["docs_linked_exact_fid"], (xml, xw_summary)
+          assert xml["reference_index_linked_candidate_images"] == xw_summary["linked_candidate_images"], (xml, xw_summary)
+          assert xml["table_bearing_xml_documents"] > 0, xml
+          assert xml["table_bearing_exact_identity_linked_documents"] > 0, xml
           assert all(row.get("is_target_proof") is False for row in report["records"]), "Stage 3 leads must remain non-authoritative"
           print(json.dumps({
               "full_geometry_images": export["unique_images"],
