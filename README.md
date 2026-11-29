@@ -16,6 +16,7 @@ Private repository for the Nissan EL19A / SH7058 ECU reverse-engineering project
 - [Current worker protocol](CONTROL/WORKER_PROTOCOL.md)
 - [Current project direction](CONTROL/PROJECT_DIRECTION_2026-11-26.md)
 - [SH705x ROM tool plan](CONTROL/SH705X_ROM_TOOL_PLAN.md)
+- [Dedicated EL19A Axis Completion plan](CONTROL/EL19A_AXIS_COMPLETION_PLAN.md)
 - [Authority and snapshot conflicts](CONTROL/authority_and_conflicts.md)
 - [Current V58 Master Workbook](WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V58_WO65114_ThinReferenceCloseout_2026-11-21.xlsx)
 - [V53 historical source manifest](WORKBOOK/V53_SOURCE_MANIFEST.md)
@@ -27,6 +28,8 @@ Private repository for the Nissan EL19A / SH7058 ECU reverse-engineering project
 The project has two co-equal deliverables: a usable, progressively more tuneable EL19A / MR18DE MT RomRaider definition, and a reusable, deterministic SH705x ROM engineering toolkit. The definition must advance with existing tools and evidence now; completion of the generic toolkit is not a prerequisite.
 
 A structurally verified raw/provisional calibration object may be included with honest index axes and raw scaling even when physical semantics remain unresolved. Practical tuneability additionally requires defensible operating-cell selection and an observable relationship to the intended response. Do not let incomplete semantic knowledge block useful definition progress, and do not represent unknown axes or conversions as established facts.
+
+The dedicated [EL19A Axis Completion workstream](CONTROL/EL19A_AXIS_COMPLETION_PLAN.md) is coordinator-owned and independent of generic tool development. It completes all map X/Y axis structures and reader/query domains, then the exact deferred 185 one-axis curve cohort, using target ROM/code as authority and Nissan donor definitions only for targeted cross-checks.
 
 ## Authority and evidence policy
 - `CONTROL/active_work_orders.md` on GitHub: sole operational authority for work-order lifecycle, assignments and FIFO order.
