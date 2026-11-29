@@ -38870,5 +38870,18 @@
       "pending_work_order": "",
       "current_addendum": "FND-000028 added after WO70031 baseline"
     }
+  ],
+  "source_warnings": [
+    {
+      "source_path": "CALIBRATIONS/RELEASE1_SCOPE_MATRIX_R1.csv",
+      "source_git_blob_sha": "6277072508d5c01be3536147be00c4a64f679854",
+      "source_line": 71,
+      "address": "0x0924E",
+      "issue": "CSV row has 18 parsed fields for a 17-column header because an embedded comma in evidence_links is unquoted. Do not silently shift fields, normalize by position, or discard this source record.",
+      "raw_line": "069,0x0924E,QDSPT Enable Factor (924E),[S] section,0x0924E-0x0924F (2 B),uint16,unsigned,big-endian (XML endian=big),1D scalar (1x1); XML omits sizex/sizey,none (1D scalar),Raw_UWORD,Raw display retained; sub_403D8 binary enable factor (0 vs 0xFF), not mDDPAPO (WO65324/WO65817/WO70045).,Provisional working label refined from rejected mDDPAPO donor hypothesis to target-side QDSPT binary enable factor.,FND-000004; WO65324; WO65817; WO70045; VERSA f501.bin @ 0x40608 (sub_403D8),INCLUDE — PROVISIONAL,\"Target-side address, extent, storage, geometry and reader usage (binary enable factor in sub_403D8) are supported; physical subsystem semantics remain provisional.\",No structural blocker; rejected Percent_UWORD_100_256 / mDDPAPO donor label replaced with Raw_UWORD QDSPT Enable Factor.",
+      "parsed_field_count": 18,
+      "expected_field_count": 17,
+      "disposition": "PRESERVED_RAW_SOURCE_LINE; interpretation/status independently reconciled in WO70031 and FND-000004"
+    }
   ]
 }
