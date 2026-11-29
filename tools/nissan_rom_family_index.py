@@ -46,7 +46,7 @@ def write_tsv_gzip(
     """Write a deterministic TSV.GZ without materializing the uncompressed file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     raw = io.BytesIO()
-    with gzip.GzipFile(filename='', mode='wb', fileobj=raw, compresslevel=9, mtime=0) as compressed:
+    with gzip.GzipFile(filename='', mode='wb', fileobj=raw, compresslevel=1, mtime=0) as compressed:
         text_stream = io.TextIOWrapper(compressed, encoding='utf-8', newline='')
         try:
             writer = csv.writer(text_stream, delimiter='\t', lineterminator='\n')
@@ -63,7 +63,7 @@ def write_tsv_gzip(
         'path': str(path),
         'bytes': path.stat().st_size,
         'sha256': sha256_file(path),
-        'compression': 'gzip_mtime_0_fixed_filename',
+        'compression': 'gzip_mtime_0_fixed_filename_level_1',
         'uncompressed_tsv': True,
     }
 
