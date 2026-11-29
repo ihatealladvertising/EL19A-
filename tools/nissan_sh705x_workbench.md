@@ -176,3 +176,29 @@ Evidence pinning: `--known-bad` and `--reader-source` JSON inputs only apply whe
 Axis orientation: `--swapxy auto|keep|swap` only changes the *reported* orientation relative to reader argument order. `auto` reports `consistent`, `swapped` or `unresolved`; `keep` asserts the source XML order; `swap` reports the transposed interpretation and emits a `swapxy_override_applied` warning. The source XML is never rewritten or transposed, and `xml_modified` is always `false`.
 
 Exit status: `0` when no structural error is present (warnings and unavailable evidence do not fail), `1` when structural errors are found, so the command can gate a later definition build without repairing it.
+
+---
+
+## Span semantics (half-open byte extents)
+
+Every table and axis extent in workbench, scanner and catalogue output is a half-open byte range
+`[start, end_exclusive)`, where `end_exclusive = start + element_count × element_width`. The final
+included byte is therefore `end_exclusive - 1`; an extent whose `end_exclusive` exceeds the ROM size
+is out of bounds and is reported, not truncated.
+
+Workbench table records now carry both fields:
+
+- `end_exclusive` — canonical machine field, identical to the scanner span and the per-address
+  catalogue geometry variant.
+- `end` — inclusive last byte, retained for display and legacy consumers and always derived as
+  `end_exclusive - 1`. It is never used for arithmetic that decides inclusion.
+
+The `scan` TSV keeps its original columns unchanged (`end` is inclusive) and appends a trailing
+`end_exclusive` column; the enriched `audit` TSV does the same. `inspect` prints the half-open range
+and names the inclusive last byte explicitly. `diff` uses half-open ranges for byte coverage and for
+enclosing-table annotation, so an adjacency (`A.end_exclusive == B.start`) is not treated as an
+overlap while a true boundary overlap (`B.start < A.end_exclusive`) is.
+
+Scanner-side span semantics are unchanged: `sh7058_cross_rom_scanner` and `sh705x_discovery_v2`
+already emit `end_exclusive`, and `tools/test_nissan_sh705x_workbench.py` asserts workbench, scanner,
+catalogue, JSON and TSV agree on the final byte for a synthetic table.

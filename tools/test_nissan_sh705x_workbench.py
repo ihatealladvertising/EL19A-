@@ -810,5 +810,89 @@ class WinolsAndOsirisContainerTests(unittest.TestCase):
             self.assertTrue(json_out.exists())
 
 
+
+def _span_call(pc, table, kind="2D_AXIS", elem="uint16", dim1=1, dim2=1):
+    return {
+        "call_pc": pc, "table": table, "kind": kind, "elem_type": elem,
+        "dim1": dim1, "dim2": dim2, "helper": 0x20000,
+        "axis1": None, "axis2": None, "axis1_type": None, "axis2_type": None,
+    }
+
+
+class HalfOpenSpanContractTests(unittest.TestCase):
+    def test_summarize_tables_reports_half_open_spans(self):
+        rom = bytes(0x100)
+        calls = [
+            _span_call(0x21000, 0x10, elem="uint8", dim1=1, dim2=1),
+            _span_call(0x21010, 0x20, elem="uint16", dim1=3, dim2=2),
+            _span_call(0x21020, 0x40, elem="uint8", dim1=1, dim2=4),
+            _span_call(0x21030, 0x44, elem="uint16", dim1=1, dim2=2),
+            _span_call(0x21040, 0x50, elem="uint16", dim1=2, dim2=2),
+            _span_call(0x21050, 0x54, elem="uint16", dim1=2, dim2=2),
+            _span_call(0x21060, 0xFF, elem="uint16", dim1=1, dim2=2),
+        ]
+        tables = wb.summarize_tables(rom, calls)
+
+        one = tables[0x10]
+        self.assertEqual(one["end_exclusive"], 0x11)
+        self.assertEqual(one["end"], 0x10)
+        multi = tables[0x20]
+        self.assertEqual(multi["bytes"], 12)
+        self.assertEqual(multi["end_exclusive"], 0x2C)
+        self.assertEqual(multi["end"], 0x2B)
+        for start, ent in tables.items():
+            self.assertLessEqual(start, ent["end"])
+            self.assertEqual(ent["end_exclusive"], start + ent["bytes"])
+            self.assertEqual(ent["end"], ent["end_exclusive"] - 1)
+            self.assertEqual(ent["end"] - start + 1, ent["bytes"])
+
+        # Adjacent tables do not overlap: A's half-open end equals B's first byte.
+        self.assertEqual(tables[0x40]["end_exclusive"], tables[0x44]["table"])
+        # An exact-boundary overlap is visible only in half-open terms.
+        self.assertLess(tables[0x54]["table"], tables[0x50]["end_exclusive"])
+        # The out-of-bounds final byte stays explicit instead of being silently truncated.
+        self.assertEqual(tables[0xFF]["end_exclusive"], 0x103)
+        self.assertGreater(tables[0xFF]["end_exclusive"], len(rom))
+        self.assertEqual(tables[0xFF]["end"], 0x102)
+
+    def test_workbench_scanner_catalogue_and_tsv_agree_on_final_byte(self):
+        rom = bytes(_install_synthetic_pattern_b_rom())
+        helpers = wb.discover_helpers(rom)
+        calls = wb.extract_calls(rom, helpers)
+        tables = wb.summarize_tables(rom, calls)
+        self.assertEqual(len(tables), 1)
+        addr, ent = next(iter(tables.items()))
+        self.assertEqual(ent["end_exclusive"], addr + ent["bytes"])
+
+        scan_doc = wb.build_scan_export("synth.bin", rom, helpers, calls)
+        scan_table = scan_doc["tables"][0]
+        self.assertEqual(scan_table["table"], addr)
+        self.assertEqual(scan_table["geometry_variants"][0]["end_exclusive"], ent["end_exclusive"])
+
+        catalogue = wb.to_per_address_catalogue(scan_doc)
+        candidate = catalogue["candidates"][0]
+        self.assertEqual(candidate["geometry_variants"][0]["end_exclusive"], ent["end_exclusive"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            rom_p = Path(tmp) / "synth.bin"
+            tsv_p = Path(tmp) / "scan.tsv"
+            json_p = Path(tmp) / "scan.json"
+            rom_p.write_bytes(rom)
+            with contextlib.redirect_stdout(io.StringIO()):
+                wb.cmd_scan(Namespace(rom=str(rom_p), tsv=str(tsv_p), json=str(json_p)))
+            with tsv_p.open(encoding="utf-8") as f:
+                row = list(csv.DictReader(f, delimiter="\t"))[0]
+            self.assertEqual(row["table"], f"0x{addr:05X}")
+            self.assertEqual(int(row["end_exclusive"], 16), ent["end_exclusive"])
+            self.assertEqual(int(row["end"], 16), ent["end"])
+            self.assertEqual(int(row["end"], 16) + 1, int(row["end_exclusive"], 16))
+            self.assertEqual(int(row["bytes"]), int(row["end_exclusive"], 16) - addr)
+
+            scan_json = json.loads(json_p.read_text(encoding="utf-8"))
+            json_table = scan_json["tables"][f"0x{addr:05X}"]
+            self.assertEqual(json_table["end_exclusive"], ent["end_exclusive"])
+            self.assertEqual(json_table["end"], ent["end"])
+
+
 if __name__ == "__main__":
     unittest.main()

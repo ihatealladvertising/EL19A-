@@ -338,9 +338,14 @@ def summarize_tables(rom: bytes, calls: List[dict]) -> Dict[int, dict]:
         sz = c["dim1"] * c["dim2"] * w
         if ent is None:
             blob = rom[t : t + sz]
+            # Canonical machine span is half-open: [table, end_exclusive). `end` is the
+            # inclusive last byte, retained only for display and legacy TSV/JSON consumers
+            # and always derived from end_exclusive here.
+            end_exclusive = t + sz
             by_addr[t] = {
                 "table": t,
-                "end": t + sz - 1,
+                "end_exclusive": end_exclusive,
+                "end": end_exclusive - 1,
                 "bytes": sz,
                 "kind": c["kind"],
                 "elem_type": c["elem_type"],
@@ -905,7 +910,7 @@ def cmd_scan(args):
         out_p = Path(args.tsv)
         with out_p.open("w", newline="", encoding="utf-8") as f:
             w = csv.writer(f, delimiter="\t")
-            w.writerow(["table", "end", "bytes", "kind", "elem_type", "dim1", "dim2", "axis1", "axis2", "n_calls", "call_pcs", "shared_as_axis_of", "reciprocal_with", "nontrivial"])
+            w.writerow(["table", "end", "bytes", "kind", "elem_type", "dim1", "dim2", "axis1", "axis2", "n_calls", "call_pcs", "shared_as_axis_of", "reciprocal_with", "nontrivial", "end_exclusive"])
             for a, t in sorted(tables.items()):
                 w.writerow([
                     f"0x{a:05X}", f"0x{t['end']:05X}", t["bytes"], t["kind"], t["elem_type"], t["dim1"], t["dim2"],
@@ -915,7 +920,7 @@ def cmd_scan(args):
                     ",".join(f"0x{pc:05X}" for pc in t["call_pcs"]),
                     ",".join(f"0x{x:05X}" for x in t["shared_as_axis_of"]),
                     ",".join(f"0x{x:05X}" for x in t["reciprocal_with"]),
-                    int(t["nontrivial"]),
+                    int(t["nontrivial"]), f"0x{t['end_exclusive']:05X}",
                 ])
         print(f"Wrote TSV inventory -> {out_p}")
 
@@ -1015,7 +1020,7 @@ def cmd_audit(args):
             diffs.append((a, xt, t))
     print(f"\nGeometry disagreements (XML vs SH-2 helper): {len(diffs)}")
     for a, xt, t in diffs:
-        print(f"  0x{a:05X}: XML={xt['type']} {xt['storagetype']} {xt['sizex']}x{xt['sizey']} ({xt['name']}) | Helper={t['kind']} {t['elem_type']} {t['dim1']}x{t['dim2']} (0x{a:05X}-0x{t['end']:05X})")
+        print(f"  0x{a:05X}: XML={xt['type']} {xt['storagetype']} {xt['sizex']}x{xt['sizey']} ({xt['name']}) | Helper={t['kind']} {t['elem_type']} {t['dim1']}x{t['dim2']} ([0x{a:05X},0x{t['end_exclusive']:05X}))")
 
     # Linked / reciprocal storage
     print("\nLinked axis / reciprocal-pair relationships:")
@@ -1057,6 +1062,7 @@ def cmd_audit(args):
                 "in_r1_xml", "xml_name", "xml_dims", "in_catalog", "in_scope_matrix",
                 "el13a_same_payload", "w83b_has_payload", "ee310_has_payload",
                 "shared_as_axis_of", "reciprocal_with", "a2l_consensus", "a2l_v6_lead", "a2l_juke_lead", "a2l_ram_leads",
+                "end_exclusive",
             ])
             for a, t in sorted(tables.items()):
                 xt = xml_tables.get(a)
@@ -1083,6 +1089,7 @@ def cmd_audit(args):
                     best["v_sym"] or (v_pay[0] if v_pay else "") if best else (v_pay[0] if v_pay else ""),
                     best["j_sym"] or (j_pay[0] if j_pay else "") if best else (j_pay[0] if j_pay else ""),
                     ",".join(dict.fromkeys(best["ram_leads"])) if best else "",
+                    f"0x{t['end_exclusive']:05X}",
                 ])
         print(f"\nWrote enriched EL19A audit TSV -> {out_p}")
 
@@ -1134,7 +1141,7 @@ def cmd_inspect(args):
 
     if addr in tables:
         t = tables[addr]
-        print(f"=== TABLE 0x{addr:05X} (0x{addr:05X}-0x{t['end']:05X}, {t['bytes']} B) ===")
+        print(f"=== TABLE 0x{addr:05X} ([0x{addr:05X},0x{t['end_exclusive']:05X}) {t['bytes']} B; inclusive last byte 0x{t['end']:05X}) ===")
         print(f"Helper geometry: {t['kind']} {t['elem_type']} {t['dim1']}x{t['dim2']} | axis1={[f'0x{x:05X}' for x in t['axis1s']]} ({t['axis1_type']}) axis2={[f'0x{x:05X}' for x in t['axis2s']]} ({t['axis2_type']})")
         print(f"Call PCs: {[f'0x{x:05X}' for x in t['call_pcs']]} via helpers {[f'0x{x:05X}' for x in t['helpers']]}")
         if addr in xml_tables:
@@ -1323,7 +1330,7 @@ def cmd_diff(args):
     covered = bytearray(len(ra))
     for a in same_addr_diff_bytes:
         ent = ta[a]
-        end_b = min(len(ra), ent["end"] + 1)
+        end_b = min(len(ra), ent["end_exclusive"])
         covered[a:end_b] = b"\x01" * (end_b - a)
 
     # Detect unpopulated 0x00000..0x081FF bootblock in unpacked Consult .dat files
@@ -1346,7 +1353,7 @@ def cmd_diff(args):
         return
 
     # Annotate clusters using table/axis spans, checksum fields, and 32-bit literal pool references
-    table_ranges = [(a, ent["end"], ent) for a, ent in sorted(ta.items())]
+    table_ranges = [(a, ent["end_exclusive"], ent) for a, ent in sorted(ta.items())]
     axis_addrs: Dict[int, List[int]] = {}
     for a, ent in ta.items():
         for ax in ent["axis1s"] + ent["axis2s"]:
@@ -1372,7 +1379,7 @@ def cmd_diff(args):
             notes.append(f"checksum={list(dict.fromkeys(ck_lbls))}")
         # Check enclosing table or axis
         for ts, te, ent in table_ranges:
-            if ts <= s <= te or ts <= e <= te:
+            if ts <= s < te or ts <= e < te:
                 notes.append(f"in table 0x{ts:05X} ({ent['kind']} {ent['dim1']}x{ent['dim2']})")
                 break
         ax_hits = [ax for ax in axis_addrs if ax <= s <= ax + 64]
