@@ -44,12 +44,12 @@ _No active hex/key scope locks held._
 | [WO70079](WO70079.md) | `RESERVED` | READY | P1 | `WO70078` | Complete unresolved EL19A map reader, query-domain and physical-axis classification |
 | [WO70080](WO70080.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70079`, `WO70053`, `WO70054`, `WO70051`, `WO70031` | Reconcile the exact deferred 185 EL19A one-axis curves and their stored axes |
 | [WO70081](WO70081.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70080` | Complete reader, query-domain and supported physical-axis evidence for the deferred 185 EL19A curves |
-| [WO70083](WO70083.md) | `RESERVED` | READY | P1 | `WO70078`, `WO70053`, `WO70054`, `WO70051` | Build an axis-reconciled EL19A 1.1 RomRaider definition candidate |
 
 ## Recent Closed Structured Work Orders
 
 | WO | Lane | Priority | Owner | Closed/Claimed Timestamp | Title |
 |---|---|---|---|---|---|
+| [WO70083](WO70083.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-29T21:19:28Z` | Build an axis-reconciled EL19A 1.1 RomRaider definition candidate |
 | [WO70082](WO70082.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T17:24:59Z` | Complete Stage 3's 541-image XML payload bridge and unified EL19A lead batch |
 | [WO70078](WO70078.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T18:29:55Z` | Reconcile every target EL19A map against the ROM and X/Y axis-link inventory |
 | [WO70066](WO70066.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-29T07:18:18Z` | Specify the remaining R1 synthetic regression matrix for canonical SH705x modules |
@@ -74,4 +74,3 @@ _No active hex/key scope locks held._
 | [WO70046](WO70046.md) | `aistudio` | P2 | `aistudio-readertrace-worker2` | `2026-11-28T15:40:00Z` | Reproduce donor A2L address-order alphabetical correlation |
 | [WO70045](WO70045.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-28T13:55:00Z` | Reconcile Release 1 scalar alignment against the scope matrix and shipped XML |
 | [WO70044](WO70044.md) | `aistudio` | P1 | `aistudio-readertrace-integrator` | `2026-11-28T05:30:00Z` | Apply production-backed per-call static flow to EL19A 0x10F8A |
-| [WO70043](WO70043.md) | `aistudio` | P1 | `aistudio-readertrace-integrator` | `2026-11-28T05:02:00Z` | Produce exact EL19A 0x0F10E per-call static-flow evidence |
