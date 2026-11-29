@@ -879,7 +879,7 @@ def run_stage3_crossmatch(
         if not xw_path.is_file():
             raise FileNotFoundError(f"Required refreshed Stage 1 XML crosswalk is missing: {xw_path}")
         with xw_path.open("r", encoding="utf-8-sig", newline="") as xw_stream:
-            xw_reader = csv.DictReader(xw_stream, delimiter="\\t")
+            xw_reader = csv.DictReader(xw_stream, delimiter="\t")
             xw_fields = set(xw_reader.fieldnames or [])
             xw_rows = list(xw_reader)
         required_xw = {
