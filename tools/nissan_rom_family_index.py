@@ -152,6 +152,272 @@ def geometry_rows_from_base(path: Optional[Path]) -> Iterable[Tuple[str, str, di
             row = {"address": addr, "end_exclusive": end, "byte_length": extent, "kind": raw.get("table_kind", ""), "element_type": raw.get("element_type", ""), "element_width_bytes": parse_int(raw.get("element_width_bytes")), "byte_order": raw.get("byte_order", ""), "dim1": parse_int(raw.get("dim1")), "dim2": parse_int(raw.get("dim2")), "axis1_storage_type": raw.get("axis1_storage_type", ""), "axis2_storage_type": raw.get("axis2_storage_type", ""), "payload_sha256": raw.get("payload_sha256", ""), "geometry_conflict": False, "axis_conflict": False, "source": "base_table_set", "source_path": raw.get("source_file", ""), "primary_fid": raw.get("primary_fid", ""), "cpu": raw.get("cpu", ""), "rom_size": parse_int(raw.get("rom_size_bytes"))}
             yield (raw.get("rom_sha256", ""), raw.get("image_id", ""), row)
 
+XML_CROSSWALK_SCHEMA = 'nissan-xml-table-payload-crosswalk-v1'
+XML_CROSSWALK_FIELDS = [
+    'crosswalk_id', 'classification', 'extraction_disposition', 'identity_link_status',
+    'identity_match_basis', 'xml_doc_id', 'xml_source_path', 'xml_archive_member',
+    'xml_source_sha256', 'xml_rom_base', 'xml_inherited_from', 'xml_ecuid', 'xmlid',
+    'table_index', 'table_name', 'table_category', 'table_type', 'storageaddress_raw',
+    'storageaddress_hex', 'storagetype_raw', 'storagetype_normalized', 'element_type',
+    'element_width_bytes', 'byte_order', 'sizex', 'sizey', 'scaling', 'scaling_units',
+    'scaling_expression', 'axis_storage_signature', 'axis_details_json', 'linked_fid',
+    'linked_rom_id', 'linked_decoded_rom_sha256', 'linked_container_sha256',
+    'linked_source_path', 'payload_sha256', 'byte_length', 'payload_match_key',
+    'geometry_compatibility', 'axis_signature_status', 'counterpart_image_id',
+    'counterpart_decoded_rom_sha256', 'counterpart_source_path', 'counterpart_fid',
+    'counterpart_address_hex', 'counterpart_dim1', 'counterpart_dim2',
+    'counterpart_element_type', 'counterpart_element_width_bytes',
+    'counterpart_byte_order', 'counterpart_axis_storage_signature',
+    'counterpart_payload_sha256', 'counterpart_byte_length',
+    'counterpart_candidate_component_id', 'counterpart_target_role',
+    'target_identity_basis', 'evidence_class', 'is_target_proof', 'error',
+]
+
+def _fmt_address(value: Any) -> str:
+    return '' if value is None else f'0x{int(value):05X}'
+
+def _normalize_element_type(value: Any) -> str:
+    return str(value or '').strip().lower()
+
+def _normalize_byte_order(value: Any, width: Any) -> str:
+    try:
+        width_i = int(width or 0)
+    except (TypeError, ValueError):
+        width_i = 0
+    if width_i <= 1:
+        return 'byte'
+    text = str(value or '').strip().lower()
+    if text in ('big', 'big_endian', 'msb_first', '>'):
+        return 'big_endian'
+    if text in ('little', 'little_endian', 'msb_last', '<'):
+        return 'little_endian'
+    return text or 'unknown'
+
+def build_xml_payload_crosswalk(
+    payload_records: Sequence[dict],
+    full_geometry_rows: Sequence[Tuple[str, dict, dict]],
+    component_by_image: Optional[Dict[str, str]] = None,
+    target_sha256: str = '',
+) -> Tuple[List[dict], dict]:
+    """
+    Join exact XML-derived raw payloads to every table observation in the
+    full-geometry corpus. Exactness is `payload_sha256 + byte_length` only;
+    same-address and shape-like leads are never promoted to exact matches.
+    """
+    components = component_by_image or {}
+    pinned_sha = (target_sha256 or '').strip().lower()
+    exact_index: Dict[str, List[dict]] = collections.defaultdict(list)
+    address_index: Dict[int, List[dict]] = collections.defaultdict(list)
+
+    def counterpart(iid: str, profile: dict, row: dict) -> dict:
+        sha = str(profile.get('decoded_rom_sha256') or '').strip().lower()
+        source = str(row.get('source_path') or '')
+        if not source:
+            paths = profile.get('source_paths') or []
+            source = str(paths[0]) if paths else ''
+        fid = str(row.get('primary_fid') or '')
+        if not fid:
+            fids = profile.get('fid_values') or []
+            fid = ';'.join(str(x) for x in fids)
+        dim1 = parse_int(row.get('dim1'))
+        dim2 = parse_int(row.get('dim2'))
+        width = parse_int(row.get('element_width_bytes'))
+        ax1 = str(row.get('axis1_storage_type') or '')
+        ax2 = str(row.get('axis2_storage_type') or '')
+        payload_sha = str(row.get('payload_sha256') or '').strip().lower()
+        length = parse_int(row.get('byte_length'))
+        return {
+            'image_id': iid,
+            'decoded_rom_sha256': sha,
+            'source_path': source,
+            'fid': fid,
+            'address': parse_int(row.get('address')),
+            'address_hex': _fmt_address(row.get('address')),
+            'dim1': dim1,
+            'dim2': dim2,
+            'element_type': str(row.get('element_type') or ''),
+            'element_width_bytes': width,
+            'byte_order': str(row.get('byte_order') or ''),
+            'axis_storage_signature': ';'.join([ax1, ax2]),
+            'payload_sha256': payload_sha,
+            'byte_length': length,
+            'candidate_component_id': components.get(iid, ''),
+        }
+
+    for iid, profile, row in full_geometry_rows:
+        item = counterpart(iid, profile, row)
+        if item['payload_sha256'] and item['byte_length'] is not None:
+            exact_index[f"{item['payload_sha256']}:{item['byte_length']}"].append(item)
+        if item['address'] is not None:
+            address_index[item['address']].append(item)
+
+    rows_out: List[dict] = []
+    classification_counts = collections.Counter()
+    disposition_counts = collections.Counter()
+
+    def empty_counterpart() -> Dict[str, Any]:
+        return {
+            'counterpart_image_id': '', 'counterpart_decoded_rom_sha256': '',
+            'counterpart_source_path': '', 'counterpart_fid': '', 'counterpart_address_hex': '',
+            'counterpart_dim1': '', 'counterpart_dim2': '', 'counterpart_element_type': '',
+            'counterpart_element_width_bytes': '', 'counterpart_byte_order': '',
+            'counterpart_axis_storage_signature': '', 'counterpart_payload_sha256': '',
+            'counterpart_byte_length': '', 'counterpart_candidate_component_id': '',
+            'counterpart_target_role': 'DONOR_COUNTERPART_TARGET_ROLE_UNRESOLVED',
+            'target_identity_basis': 'not_pinned_to_el19a',
+        }
+
+    def add_row(record: dict, classification: str, item: Optional[dict] = None,
+                geometry_status: str = '', axis_status: str = '', evidence_class: str = '') -> None:
+        if item is None:
+            extra = empty_counterpart()
+        else:
+            is_pinned = bool(pinned_sha and item['decoded_rom_sha256'] == pinned_sha)
+            extra = {
+                'counterpart_image_id': item['image_id'],
+                'counterpart_decoded_rom_sha256': item['decoded_rom_sha256'],
+                'counterpart_source_path': item['source_path'],
+                'counterpart_fid': item['fid'],
+                'counterpart_address_hex': item['address_hex'],
+                'counterpart_dim1': item['dim1'] if item['dim1'] is not None else '',
+                'counterpart_dim2': item['dim2'] if item['dim2'] is not None else '',
+                'counterpart_element_type': item['element_type'],
+                'counterpart_element_width_bytes': item['element_width_bytes'] if item['element_width_bytes'] is not None else '',
+                'counterpart_byte_order': item['byte_order'],
+                'counterpart_axis_storage_signature': item['axis_storage_signature'],
+                'counterpart_payload_sha256': item['payload_sha256'],
+                'counterpart_byte_length': item['byte_length'] if item['byte_length'] is not None else '',
+                'counterpart_candidate_component_id': item['candidate_component_id'],
+                'counterpart_target_role': 'EL19A_TARGET_COUNTERPART_PINNED' if is_pinned else 'DONOR_COUNTERPART_TARGET_ROLE_UNRESOLVED',
+                'target_identity_basis': 'pinned_decoded_rom_sha256' if is_pinned else 'not_pinned_to_el19a',
+            }
+        disposition = str(record.get('extraction_disposition') or '')
+        base = {
+            'classification': classification,
+            'extraction_disposition': disposition,
+            'identity_link_status': record.get('identity_link_status', ''),
+            'identity_match_basis': record.get('identity_match_basis', ''),
+            'xml_doc_id': record.get('doc_id', ''),
+            'xml_source_path': record.get('source_path', ''),
+            'xml_archive_member': record.get('archive_member', '') or '',
+            'xml_source_sha256': record.get('source_sha256', ''),
+            'xml_rom_base': record.get('rom_base', ''),
+            'xml_inherited_from': ';'.join(str(x) for x in (record.get('inherited_from') or [])),
+            'xml_ecuid': record.get('xml_ecuid', ''),
+            'xmlid': record.get('xmlid', ''),
+            'table_index': record.get('table_index') if record.get('table_index') is not None else '',
+            'table_name': record.get('table_name', ''),
+            'table_category': record.get('table_category', ''),
+            'table_type': record.get('table_type', ''),
+            'storageaddress_raw': record.get('storageaddress_raw', ''),
+            'storageaddress_hex': record.get('storageaddress_hex', '') or '',
+            'storagetype_raw': record.get('storagetype_raw', ''),
+            'storagetype_normalized': record.get('storagetype_normalized', ''),
+            'element_type': record.get('element_type', ''),
+            'element_width_bytes': record.get('element_width_bytes') if record.get('element_width_bytes') is not None else '',
+            'byte_order': record.get('byte_order', ''),
+            'sizex': record.get('sizex') if record.get('sizex') is not None else '',
+            'sizey': record.get('sizey') if record.get('sizey') is not None else '',
+            'scaling': record.get('scaling', ''),
+            'scaling_units': record.get('scaling_units', ''),
+            'scaling_expression': record.get('scaling_expression', ''),
+            'axis_storage_signature': record.get('axis_storage_signature', ''),
+            'axis_details_json': record.get('axis_details_json', '[]'),
+            'linked_fid': record.get('linked_fid', ''),
+            'linked_rom_id': record.get('linked_rom_id', ''),
+            'linked_decoded_rom_sha256': record.get('linked_decoded_rom_sha256', ''),
+            'linked_container_sha256': record.get('linked_container_sha256', ''),
+            'linked_source_path': record.get('linked_source_path', ''),
+            'payload_sha256': record.get('payload_sha256', '') or '',
+            'byte_length': record.get('byte_length') if record.get('byte_length') is not None else '',
+            'payload_match_key': record.get('payload_match_key', '') or '',
+            'geometry_compatibility': geometry_status,
+            'axis_signature_status': axis_status,
+            'evidence_class': evidence_class or 'donor_xml_payload_crosswalk',
+            'is_target_proof': False,
+            'error': record.get('error', '') or '',
+        }
+        base.update(extra)
+        base['crosswalk_id'] = 'XW:' + hashlib.sha256(
+            '|'.join(str(base.get(field, '')) for field in XML_CROSSWALK_FIELDS if field != 'crosswalk_id').encode('utf-8')
+        ).hexdigest()[:16]
+        rows_out.append(base)
+        classification_counts[classification] += 1
+        disposition_counts[disposition] += 1
+
+    for record in payload_records:
+        disposition = str(record.get('extraction_disposition') or '')
+        if disposition != 'EXTRACTED':
+            classification = (
+                'UNLINKED_XML_IDENTITY' if disposition == 'UNLINKED_XML_IDENTITY'
+                else 'UNSUPPORTED_OR_INCOMPLETE_XML_TABLE'
+            )
+            add_row(record, classification, evidence_class='xml_extraction_disposition')
+            continue
+
+        matches = exact_index.get(str(record.get('payload_match_key') or ''), [])
+        if not matches:
+            add_row(record, 'NO_EXACT_SCAN_PAYLOAD_MATCH', evidence_class='xml_payload_unmatched')
+        else:
+            for item in matches:
+                dims_ok = (record.get('sizex') == item['dim1'] and record.get('sizey') == item['dim2'])
+                type_ok = _normalize_element_type(record.get('element_type')) == _normalize_element_type(item['element_type'])
+                width_ok = record.get('element_width_bytes') == item['element_width_bytes']
+                order_ok = _normalize_byte_order(record.get('byte_order'), record.get('element_width_bytes')) == _normalize_byte_order(item['byte_order'], item['element_width_bytes'])
+                xml_axes = str(record.get('axis_storage_signature') or '')
+                scan_axes = str(item['axis_storage_signature'] or '')
+                if xml_axes and scan_axes:
+                    axis_status = 'MATCH' if xml_axes == scan_axes else 'MISMATCH'
+                else:
+                    axis_status = 'UNRESOLVED_ONE_SIDE_ABSENT'
+                geometry_ok = dims_ok and type_ok and width_ok and order_ok and axis_status != 'MISMATCH'
+                classification = ('EXACT_PAYLOAD_AND_GEOMETRY_MATCH' if geometry_ok
+                                  else 'EXACT_PAYLOAD_GEOMETRY_OR_REPRESENTATION_CONFLICT')
+                details = {
+                    'dims': dims_ok, 'element_type': type_ok, 'width': width_ok,
+                    'byte_order': order_ok, 'axis_signature': axis_status != 'MISMATCH',
+                }
+                add_row(record, classification, item=item,
+                        geometry_status='COMPATIBLE' if geometry_ok else 'CONFLICT:' + ';'.join(
+                            f'{k}={v}' for k, v in details.items() if not v
+                        ),
+                        axis_status=axis_status,
+                        evidence_class='donor_exact_payload')
+
+        # Address coincidence is only a weak lead, emitted independently of any
+        # exact payload placements above. It never changes their classification.
+        addr = record.get('storageaddress')
+        if addr is not None:
+            for item in address_index.get(int(addr), []):
+                if f"{item['payload_sha256']}:{item['byte_length']}" == record.get('payload_match_key'):
+                    continue
+                add_row(record, 'SAME_ADDRESS_ONLY_WEAK', item=item,
+                        geometry_status='NOT_EVALUATED_WEAK_ADDRESS_ONLY',
+                        axis_status='NOT_EVALUATED_WEAK_ADDRESS_ONLY',
+                        evidence_class='donor_same_address_weak')
+
+    rows_out.sort(key=lambda r: (
+        str(r.get('xml_source_path') or ''), str(r.get('xml_doc_id') or ''),
+        int(r.get('table_index') or 0) if r.get('table_index') != '' else 0,
+        str(r.get('classification') or ''), str(r.get('counterpart_image_id') or ''),
+        str(r.get('counterpart_address_hex') or ''), str(r.get('crosswalk_id') or ''),
+    ))
+    summary = {
+        'schema': XML_CROSSWALK_SCHEMA,
+        'rows_total': len(rows_out),
+        'rows_by_classification': dict(sorted(classification_counts.items())),
+        'rows_by_extraction_disposition': dict(sorted(disposition_counts.items())),
+        'xml_payload_records': len(payload_records),
+        'full_geometry_observation_rows_indexed': len(full_geometry_rows),
+        'exact_payload_lookup_keys': len(exact_index),
+        'exact_payload_placement_rows': sum(len(v) for v in exact_index.values()),
+        'pinned_target_counterpart_rows': sum(
+            1 for r in rows_out if r.get('counterpart_target_role') == 'EL19A_TARGET_COUNTERPART_PINNED'
+        ),
+        'target_identity_basis': 'configured_pinned_decoded_rom_sha256' if pinned_sha else 'unconfigured',
+    }
+    return rows_out, summary
+
 def multiset_jaccard(a: collections.Counter, b: collections.Counter) -> float:
     if not a and (not b):
         return 1.0
@@ -386,6 +652,7 @@ def build_index(args: argparse.Namespace) -> dict:
                     r = hit['record']
                     identifiers.append({'image_id': image['image_id'], 'identifier_namespace': 'NISSAN_' + hit['namespace'], 'identifier': fid, 'normalized_identifier': f_norm, 'link_basis': 'prefix_candidate_not_identity', 'link_status': 'PREFIX_CANDIDATE', 'match_confidence': 'LOW_UNCONFIRMED', 'master_rom_id': '', 'is_master_rom': '', 'model': r.get('Model', ''), 'make': 'Nissan', 'vehicle_year': r.get('YearText', ''), 'engine_code': r.get('EngineText', ''), 'transmission': '', 'source_line': r.get('SourceLine', ''), 'source_paths': ';'.join(sorted(image['source_paths']))})
     profiles: Dict[str, dict] = {}
+    full_geometry_observations: List[Tuple[str, dict, dict]] = []
     for iid, image in images.items():
         # Prefer the fresh current-workbench catalogue when present; fall back to
         # the pinned 434-layout base set for images without a fresh detailed catalogue.
@@ -427,11 +694,16 @@ def build_index(args: argparse.Namespace) -> dict:
                 payload_hashes.add(ph)
                 payloads[ph].add(address)
         unique_shapes = len(geometry)
-        profiles[iid] = {'image_id': iid, 'decoded_rom_sha256': image['decoded_rom_sha256'], 'cpu_tags': sorted(image['cpu_tags']), 'fid_values': sorted(image['fid_values']), 'rom_size_bytes': image['rom_size_bytes'], 'source_paths': sorted(image['source_paths']), 'scan_datasets': sorted(image['scan_datasets']), 'profile_basis': 'FULL_GEOMETRY' if rows else 'SUMMARY_ONLY', 'structural_observation_count': sum(strict.values()), 'unique_geometry_signatures': unique_shapes, 'strict_signature_count': len(strict), 'payload_hash_count': len(payload_hashes), 'strict_counter': strict, 'geometry_counter': geometry, 'payload_hashes': payload_hashes, 'payload_addresses': payloads, 'table_kinds': collections.Counter((str(r.get('kind', '')) for r in rows)), 'helper_count': image['helper_count'], 'call_count': image['call_count'], 'resolved_calls': image['resolved_calls'], 'table_count': image['table_count'], 'nontrivial_table_count': image['nontrivial_table_count']}
+        profile = {'image_id': iid, 'decoded_rom_sha256': image['decoded_rom_sha256'], 'cpu_tags': sorted(image['cpu_tags']), 'fid_values': sorted(image['fid_values']), 'rom_size_bytes': image['rom_size_bytes'], 'source_paths': sorted(image['source_paths']), 'scan_datasets': sorted(image['scan_datasets']), 'profile_basis': 'FULL_GEOMETRY' if rows else 'SUMMARY_ONLY', 'structural_observation_count': sum(strict.values()), 'unique_geometry_signatures': unique_shapes, 'strict_signature_count': len(strict), 'payload_hash_count': len(payload_hashes), 'strict_counter': strict, 'geometry_counter': geometry, 'payload_hashes': payload_hashes, 'payload_addresses': payloads, 'table_kinds': collections.Counter((str(r.get('kind', '')) for r in rows)), 'helper_count': image['helper_count'], 'call_count': image['call_count'], 'resolved_calls': image['resolved_calls'], 'table_count': image['table_count'], 'nontrivial_table_count': image['nontrivial_table_count']}
+        profiles[iid] = profile
+        if profile['profile_basis'] == 'FULL_GEOMETRY':
+            for row in rows:
+                full_geometry_observations.append((iid, profile, row))
     code_hashes_by_sha: Dict[str, set] = collections.defaultdict(set)
+    ref_index_doc: dict = {}
     if getattr(args, 'reference_index', None):
-        ref = load_json(Path(args.reference_index))
-        for code_hash, entries in ref.get('lookups', {}).get('code_hash_index', {}).items():
+        ref_index_doc = load_json(Path(args.reference_index))
+        for code_hash, entries in ref_index_doc.get('lookups', {}).get('code_hash_index', {}).items():
             for entry in entries:
                 sha = entry.get('decoded_rom_sha256', '').lower()
                 if sha:
@@ -524,6 +796,17 @@ def build_index(args: argparse.Namespace) -> dict:
         for iid in members:
             component_by_image[iid] = cid
         components.append({'candidate_component_id': cid, 'image_count': len(members), 'image_ids': ';'.join(sorted(members)), 'status': 'STRICT_LAYOUT_CANDIDATE_COMPONENT_NOT_VERIFIED_FAMILY'})
+
+    # WO70049: typed XML-payload evidence crosswalk. It is emitted after the
+    # structural components are known but never feeds the clustering algorithm.
+    payload_records = list((ref_index_doc.get('xml_table_payload') or {}).get('records') or [])
+    xml_crosswalk_rows, xml_crosswalk_summary = build_xml_payload_crosswalk(
+        payload_records,
+        full_geometry_observations,
+        component_by_image=component_by_image,
+        target_sha256=str(getattr(args, 'target_decoded_sha256', '') or ''),
+    )
+
     by_master_rom: Dict[str, List[str]] = collections.defaultdict(list)
     for identifier in identifiers:
         master_id = norm_code(identifier.get('master_rom_id', ''))
@@ -611,6 +894,7 @@ def build_index(args: argparse.Namespace) -> dict:
     write_tsv(out / 'nissan_mass_scan_input_hash_links.tsv', mass_link_fields, ([row.get(key, '') for key in mass_link_fields] for row in mass_hash_link_rows))
     write_tsv(out / 'nissan_rom_identifier_links.tsv', ident_fields, ident_rows)
     write_tsv(out / 'nissan_rom_structural_profiles.tsv', ['image_id', 'decoded_rom_sha256', 'profile_basis', 'rom_size_bytes', 'cpu_tags', 'nissan_fid_values', 'structural_observation_count', 'unique_geometry_signatures', 'strict_signature_count', 'payload_hash_count', 'table_kind_counts_json', 'helper_count', 'call_count', 'resolved_calls', 'table_count', 'nontrivial_table_count', 'candidate_component_id', 'scan_datasets', 'source_paths'], profile_rows)
+    write_tsv(out / 'nissan_xml_table_payload_crosswalk.tsv', XML_CROSSWALK_FIELDS, ([row.get(field, '') for field in XML_CROSSWALK_FIELDS] for row in xml_crosswalk_rows))
     write_tsv(out / 'nissan_rom_generation_summary.tsv', ['metadata_basis', 'make', 'model', 'vehicle_year', 'engine_code', 'transmission', 'unique_images', 'full_geometry_images', 'summary_only_images', 'structural_observations', 'min_scanned_table_count', 'median_scanned_table_count', 'max_scanned_table_count'], generation_rows)
     rel_fields = list(relationships[0].keys()) if relationships else ['image_a', 'image_b', 'relationship_types', 'relationship_score', 'strict_layout_jaccard', 'geometry_multiset_jaccard', 'rare_geometry_weighted_jaccard', 'rare_geometry_weighted_common', 'strict_common_observations', 'geometry_common_observations', 'shared_payload_hashes', 'shared_payloads_same_address', 'shared_code_region_hashes', 'common_code_hashes', 'rom_size_a', 'rom_size_b', 'cpu_a', 'cpu_b', 'fid_a', 'fid_b', 'models_a', 'models_b', 'years_a', 'years_b', 'engines_a', 'engines_b', 'transmissions_a', 'transmissions_b', 'evidence_boundary']
     write_tsv(out / 'nissan_rom_family_relationships.tsv', rel_fields, ([r.get(k, '') for k in rel_fields] for r in relationships))
@@ -631,10 +915,11 @@ def build_index(args: argparse.Namespace) -> dict:
     inventory_sha_rows = [row for row in original_inventory_rows if (row.get('sha256') or '').strip()]
     exact_hash_groups = sum((1 for sha in mass_rows_by_input_sha if sha in inventory_by_sha))
     exact_hash_pair_count = sum((len(mass_rows_by_input_sha[sha]) * len(inventory_by_sha[sha]) for sha in mass_rows_by_input_sha if sha in inventory_by_sha))
-    summary = {'schema': SCHEMA, 'profile_schema': PROFILE_SCHEMA, 'master_rom_code_rows': len(crosswalk_rows), 'master_rom_groups': len(master_group_rows), 'master_rom_ids': len(code_by_norm), 'master_flagged_rows': sum((r.get('IsMasterROM', '') == 'YES' for r in crosswalk_rows)), 'vehicle_catalog_rows': len(vehicle_rows), 'ecu_fid_inventory_rows': len(ecu_fid_rows), 'scan_inventory_rows': len(scan_rows), 'direct_dat_detailed_rows': len(dat_rows), 'historical_mass_scan_result_rows': len(mass_scan_rows), 'historical_mass_scan_unique_input_hashes': mass_scan_hash_groups, 'historical_mass_scan_status_counts': dict(sorted(mass_status_counts.items())), 'historical_mass_scan_scanned_rows': mass_status_counts.get('SCANNED', 0), 'historical_mass_scan_load_rejected_rows': mass_status_counts.get('LOAD_REJECTED', 0), 'historical_mass_scan_unique_decoded_images': len(mass_decoded_hashes), 'historical_mass_scan_detailed_positive_match_rows': sum((1 for row in mass_scan_rows if (row.get('decoded_rom_sha256') or '').strip().lower() in detailed_dat_sha and (row.get('status') or '').upper() == 'SCANNED')), 'historical_mass_scan_exact_file_sha_match_result_rows': len(matched_mass_rows), 'historical_mass_scan_unmatched_input_sha256_groups': sum((1 for sha in mass_rows_by_input_sha if sha not in inventory_by_sha)), 'historical_mass_scan_unmatched_file_sha_result_rows': len(mass_scan_rows) - len(matched_mass_rows), 'original_file_inventory_rows': len(original_inventory_rows), 'original_file_inventory_class_counts': dict(sorted(inventory_class_counts.items())), 'original_file_inventory_rows_with_sha256': len(inventory_sha_rows), 'original_file_inventory_rows_without_sha256': len(original_inventory_rows) - len(inventory_sha_rows), 'mass_scan_exact_sha256_link_groups': exact_hash_groups, 'mass_scan_exact_sha256_pair_relations': exact_hash_pair_count, 'mass_scan_inventory_only_sha256_rows': sum((1 for row in inventory_sha_rows if (row.get('sha256') or '').lower() not in mass_rows_by_input_sha)), 'unique_decoded_images': len(images), 'source_scan_records': len(scan_sources), 'image_profile_full_geometry': sum((p['profile_basis'] == 'FULL_GEOMETRY' for p in profiles.values())), 'image_profile_summary_only': sum((p['profile_basis'] == 'SUMMARY_ONLY' for p in profiles.values())), 'base_table_object_rows': base_count, 'scanner_catalogue_files': catalogue_files, 'identifier_links': len(identifiers), 'exact_ecuid_to_catalogue_code_links': sum((r.get('link_status') == 'EXACT_CATALOGUE_CODE_VIA_ECUID' for r in identifiers)), 'family_relationship_edges': len(relationships), 'candidate_components': len(components), 'component_images': sum((len(r['image_ids'].split(';')) for r in components)), 'relationship_policy': 'exact code-region hashes and strict address+geometry overlap can form candidate components; address-ignored shape similarity, payload reuse, same-FID and master-ROM-group links remain separate leads and never imply semantic identity', 'inputs': inputs}
+    summary = {'schema': SCHEMA, 'profile_schema': PROFILE_SCHEMA, 'xml_crosswalk_schema': XML_CROSSWALK_SCHEMA, 'xml_table_payload_crosswalk_rows': len(xml_crosswalk_rows), 'xml_table_payload_crosswalk_summary': xml_crosswalk_summary, 'master_rom_code_rows': len(crosswalk_rows), 'master_rom_groups': len(master_group_rows), 'master_rom_ids': len(code_by_norm), 'master_flagged_rows': sum((r.get('IsMasterROM', '') == 'YES' for r in crosswalk_rows)), 'vehicle_catalog_rows': len(vehicle_rows), 'ecu_fid_inventory_rows': len(ecu_fid_rows), 'scan_inventory_rows': len(scan_rows), 'direct_dat_detailed_rows': len(dat_rows), 'historical_mass_scan_result_rows': len(mass_scan_rows), 'historical_mass_scan_unique_input_hashes': mass_scan_hash_groups, 'historical_mass_scan_status_counts': dict(sorted(mass_status_counts.items())), 'historical_mass_scan_scanned_rows': mass_status_counts.get('SCANNED', 0), 'historical_mass_scan_load_rejected_rows': mass_status_counts.get('LOAD_REJECTED', 0), 'historical_mass_scan_unique_decoded_images': len(mass_decoded_hashes), 'historical_mass_scan_detailed_positive_match_rows': sum((1 for row in mass_scan_rows if (row.get('decoded_rom_sha256') or '').strip().lower() in detailed_dat_sha and (row.get('status') or '').upper() == 'SCANNED')), 'historical_mass_scan_exact_file_sha_match_result_rows': len(matched_mass_rows), 'historical_mass_scan_unmatched_input_sha256_groups': sum((1 for sha in mass_rows_by_input_sha if sha not in inventory_by_sha)), 'historical_mass_scan_unmatched_file_sha_result_rows': len(mass_scan_rows) - len(matched_mass_rows), 'original_file_inventory_rows': len(original_inventory_rows), 'original_file_inventory_class_counts': dict(sorted(inventory_class_counts.items())), 'original_file_inventory_rows_with_sha256': len(inventory_sha_rows), 'original_file_inventory_rows_without_sha256': len(original_inventory_rows) - len(inventory_sha_rows), 'mass_scan_exact_sha256_link_groups': exact_hash_groups, 'mass_scan_exact_sha256_pair_relations': exact_hash_pair_count, 'mass_scan_inventory_only_sha256_rows': sum((1 for row in inventory_sha_rows if (row.get('sha256') or '').lower() not in mass_rows_by_input_sha)), 'unique_decoded_images': len(images), 'source_scan_records': len(scan_sources), 'image_profile_full_geometry': sum((p['profile_basis'] == 'FULL_GEOMETRY' for p in profiles.values())), 'image_profile_summary_only': sum((p['profile_basis'] == 'SUMMARY_ONLY' for p in profiles.values())), 'base_table_object_rows': base_count, 'scanner_catalogue_files': catalogue_files, 'identifier_links': len(identifiers), 'exact_ecuid_to_catalogue_code_links': sum((r.get('link_status') == 'EXACT_CATALOGUE_CODE_VIA_ECUID' for r in identifiers)), 'family_relationship_edges': len(relationships), 'candidate_components': len(components), 'component_images': sum((len(r['image_ids'].split(';')) for r in components)), 'relationship_policy': 'exact code-region hashes and strict address+geometry overlap can form candidate components; address-ignored shape similarity, payload reuse, same-FID and master-ROM-group links remain separate leads and never imply semantic identity', 'inputs': inputs}
     image_fields = ['image_id', 'decoded_rom_sha256', 'rom_size_bytes', 'cpu_tags', 'nissan_fid_values', 'loader_values', 'scan_datasets', 'source_count', 'source_paths', 'exact_catalogue_code_links', 'exact_fid_inventory_links', 'observed_rom_codes', 'master_rom_groups', 'master_status_values', 'catalogue_vehicle_years', 'profile_basis', 'structural_observation_count', 'unique_geometry_signatures', 'helper_count', 'call_count', 'resolved_calls', 'table_count', 'nontrivial_table_count', 'candidate_component_id']
     profile_fields = ['image_id', 'decoded_rom_sha256', 'profile_basis', 'rom_size_bytes', 'cpu_tags', 'nissan_fid_values', 'structural_observation_count', 'unique_geometry_signatures', 'strict_signature_count', 'payload_hash_count', 'table_kind_counts_json', 'helper_count', 'call_count', 'resolved_calls', 'table_count', 'nontrivial_table_count', 'candidate_component_id', 'scan_datasets', 'source_paths']
-    index_json = {'schema': SCHEMA, 'summary': summary, 'master_rom_codes': crosswalk_rows, 'master_rom_groups': master_group_rows, 'generation_summary': [dict(zip(['metadata_basis', 'make', 'model', 'vehicle_year', 'engine_code', 'transmission', 'unique_images', 'full_geometry_images', 'summary_only_images', 'structural_observations', 'min_scanned_table_count', 'median_scanned_table_count', 'max_scanned_table_count'], row)) for row in generation_rows], 'images': [dict(zip(image_fields, row)) for row in image_rows], 'identifiers': [dict(zip(ident_fields, row)) for row in ident_rows], 'scan_sources': [dict(zip(scan_fields, row)) for row in scan_out_rows], 'structural_profiles': [dict(zip(profile_fields, row)) for row in profile_rows], 'relationships': relationships, 'candidate_components': components}
+    relationship_fields = ['image_a', 'image_b', 'relationship_types', 'relationship_score', 'evidence_boundary']
+    index_json = {'schema': SCHEMA, 'summary': summary, 'xml_table_payload_crosswalk': xml_crosswalk_rows, 'master_rom_codes': crosswalk_rows, 'master_rom_groups': master_group_rows, 'generation_summary': [dict(zip(['metadata_basis', 'make', 'model', 'vehicle_year', 'engine_code', 'transmission', 'unique_images', 'full_geometry_images', 'summary_only_images', 'structural_observations', 'min_scanned_table_count', 'median_scanned_table_count', 'max_scanned_table_count'], row)) for row in generation_rows], 'images': [dict(zip(image_fields, row)) for row in image_rows], 'identifiers': [dict(zip(ident_fields, row)) for row in ident_rows], 'scan_sources': [dict(zip(scan_fields, row)) for row in scan_out_rows], 'structural_profiles': [dict(zip(profile_fields, row)) for row in profile_rows], 'relationships': [{field: r.get(field, '') for field in relationship_fields} for r in relationships], 'relationships_detail': {'path': 'nissan_rom_family_relationships.tsv', 'row_count': len(relationships), 'note': 'Full per-edge evidence fields are in the companion TSV; the JSON projection retains query fields only.'}, 'candidate_components': components}
     write_json(out / 'nissan_rom_family_index.json', index_json)
     write_json(out / 'nissan_rom_family_index_manifest.json', {'schema': SCHEMA + '-manifest', 'summary': summary, 'outputs': {p.name: {'bytes': p.stat().st_size, 'sha256': sha256_file(p)} for p in sorted(out.iterdir()) if p.is_file() and p.name != 'nissan_rom_family_index_manifest.json'}})
     return summary
@@ -680,6 +965,7 @@ def main(argv: Optional[Sequence[str]]=None) -> int:
     build.add_argument('--mass-scan-results', default='EVIDENCE/mass dat scan/scan_results.tsv')
     build.add_argument('--mass-file-inventory', default='EVIDENCE/mass dat scan/file_inventory.tsv')
     build.add_argument('--reference-index')
+    build.add_argument('--target-decoded-sha256', default='')
     build.add_argument('--out-dir', required=True)
     build.set_defaults(func=cmd_build)
     query = sub.add_parser('query')

@@ -14,8 +14,13 @@ Implements Milestone 3 (WO70034 + WO70035) and Manager Refinement E:
      layout/FID/active_end — never a single hardcoded split) + non-trivial payload hashes.
   5. Cross-reference matcher preserving all conflicts and keeping every donor lead typed as
      `evidence_class="donor"` (`is_target_proof=False`).
+  6. WO70049 exact XML-table payload layer: bind a parsed XML document to decoded SH705x
+     ROM images only by exact romid/ecuid -> parsed primary FID equality, slice the declared
+     raw byte extent, and expose a separate hash+length lookup. No filename, prefix, model,
+     address, shape or structural-family fallback is used.
 """
 import argparse
+import collections
 import csv
 import hashlib
 import io
@@ -49,8 +54,26 @@ from sh7058_cross_rom_scanner import (  # noqa: E402
 from sh705x_discovery_v2 import DATA_MODEL_VERSION, atomic_write_json  # noqa: E402
 
 SCHEMA_REF_INDEX_V1 = "sh705x-ref-index-v1"
-INDEX_SCHEMA_VERSION = "1.1.0"
-PARSER_VERSION = "1.1.0"
+INDEX_SCHEMA_VERSION = "1.2.0"
+PARSER_VERSION = "1.2.0"
+XML_TABLE_PAYLOAD_SCHEMA = "sh705x-xml-table-payload-v1"
+
+# Explicit, declared RomRaider storage types only. Absent or unrecognised
+# representations are retained with an explicit disposition instead of guessing.
+XML_STORAGE_SPECS: Dict[str, Tuple[str, int]] = {
+    "uint8": ("uint8", 1),
+    "ubyte": ("uint8", 1),
+    "int8": ("int8", 1),
+    "sbyte": ("int8", 1),
+    "uint16": ("uint16", 2),
+    "uword": ("uint16", 2),
+    "int16": ("int16", 2),
+    "sword": ("int16", 2),
+    "uint32": ("uint32", 4),
+    "ulong": ("uint32", 4),
+    "int32": ("int32", 4),
+    "slong": ("int32", 4),
+}
 
 
 def _sha256_bytes(raw: bytes) -> str:
@@ -435,7 +458,8 @@ def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dic
     }
 
 
-def parse_a2l_relational(path: Path) -> dict:
+def parse_a2l_relational(path) -> dict:
+    """Parse a plain path or an exact `zip!member` spec without Path separator loss."""
     raw, _ = read_container_bytes(path)
     return parse_a2l_bytes_relational(raw, source_path=str(path))
 
@@ -821,6 +845,307 @@ def collect_xml_documents(inputs: List[Path], *, resolve_inheritance: bool = Tru
 
 
 # ---------------------------------------------------------------------------
+# 2a. Exact XML-document -> decoded-ROM identity binding and raw table payloads
+# ---------------------------------------------------------------------------
+
+def _rom_sig_value(rom_sig: dict, *names: str) -> Any:
+    for name in names:
+        if name in rom_sig:
+            return rom_sig.get(name)
+    return None
+
+
+def bind_xml_documents_to_roms(xml_docs: List[dict], rom_sigs: List[dict]) -> dict:
+    """
+    Bind each parsed XML document to decoded ROM images using one evidence path only:
+    exact `romid/ecuid` equality with a parsed primary FID from a decoded ROM.
+
+    Every matching decoded image is preserved. No filename, prefix, model text,
+    address overlap, master-ROM group, structural component or shape similarity
+    is consulted. The returned binding is stored on each document under
+    `xml_identity_binding` without altering source identity fields.
+    """
+    by_fid: Dict[str, List[dict]] = defaultdict(list)
+    for rs in rom_sigs or []:
+        fid = _rom_sig_value(rs, "fid")
+        if fid is None:
+            continue
+        fid_s = str(fid).strip()
+        if not fid_s:
+            continue
+        by_fid[fid_s].append({
+            "rom_id": _rom_sig_value(rs, "rom_id"),
+            "source_path": _rom_sig_value(rs, "source_path"),
+            "container_sha256": _rom_sig_value(rs, "container_sha256"),
+            "decoded_rom_sha256": _rom_sig_value(rs, "decoded_rom_sha256"),
+            "fid": fid_s,
+        })
+
+    counts = collections.Counter()
+    for doc in xml_docs or []:
+        ecuid = str((doc.get("romid") or {}).get("ecuid") or "").strip()
+        candidates = by_fid.get(ecuid, []) if ecuid else []
+        if not ecuid:
+            status = "UNLINKED_XML_IDENTITY"
+            basis = "ABSENT_XML_ECUID"
+            reason = "XML romid/ecuid is absent or empty"
+        elif not candidates:
+            status = "UNLINKED_XML_IDENTITY"
+            basis = "NO_EXACT_DECODED_ROM_FID"
+            reason = "No decoded ROM has an equal parsed primary FID"
+        else:
+            status = "LINKED_EXACT_FID"
+            basis = "EXACT_XML_ECUID_EQUALS_DECODED_ROM_FID"
+            reason = ""
+        binding = {
+            "status": status,
+            "match_basis": basis,
+            "xml_ecuid": ecuid,
+            "linked_fid": ecuid if candidates else "",
+            "reason": reason,
+            "candidate_count": len(candidates),
+            "candidates": sorted(
+                candidates,
+                key=lambda c: (str(c.get("decoded_rom_sha256") or ""), str(c.get("source_path") or "")),
+            ),
+        }
+        doc["xml_identity_binding"] = binding
+        counts[status] += 1
+        counts["candidate_images"] += len(candidates)
+    return {
+        "schema": "sh705x-xml-identity-binding-v1",
+        "docs_total": len(xml_docs or []),
+        "docs_linked_exact_fid": counts["LINKED_EXACT_FID"],
+        "docs_unlinked_xml_identity": counts["UNLINKED_XML_IDENTITY"],
+        "linked_candidate_images": counts["candidate_images"],
+        "decoded_roms_with_fid": sum(len(v) for v in by_fid.values()),
+        "exact_fid_groups": len(by_fid),
+    }
+
+
+def _xml_byte_order(storage_type: str, endian: str) -> str:
+    width = XML_STORAGE_SPECS.get(storage_type, ("", 0))[1]
+    if width <= 1:
+        return "byte"
+    e = (endian or "").strip().lower()
+    if e in ("big", "msb_first", ">"):
+        return "big_endian"
+    if e in ("little", "msb_last", "<"):
+        return "little_endian"
+    return "unknown"
+
+
+def _default_decoded_rom_loader(path: Any) -> bytes:
+    return load_any_rom(Path(path))
+
+
+def extract_xml_table_payloads(
+    xml_docs: List[dict],
+    *,
+    rom_loader=None,
+    binding_summary: Optional[dict] = None,
+) -> Tuple[List[dict], dict]:
+    """
+    Extract declared raw byte ranges from identity-linked XML documents.
+
+    One record is emitted per top-level XML table per linked decoded ROM image.
+    Duplicate declarations and multiple ROM versions sharing one FID therefore
+    remain separate records. Non-extracted rows retain an explicit disposition
+    and never carry a payload hash or match key.
+    """
+    loader = rom_loader or _default_decoded_rom_loader
+    # `binding_summary` is accepted for call-site provenance; per-document
+    # `xml_identity_binding` is authoritative and is never rewritten here.
+    records: List[dict] = []
+    dispositions = collections.Counter()
+    link_statuses = collections.Counter()
+    rom_cache: Dict[str, Optional[bytes]] = {}
+
+    for doc in xml_docs or []:
+        binding = doc.get("xml_identity_binding") or {
+            "status": "UNLINKED_XML_IDENTITY",
+            "match_basis": "MISSING_BINDING",
+            "xml_ecuid": str((doc.get("romid") or {}).get("ecuid") or "").strip(),
+            "linked_fid": "",
+            "reason": "No identity binding was produced for this document",
+            "candidate_count": 0,
+            "candidates": [],
+        }
+        ecuid = str((doc.get("romid") or {}).get("ecuid") or "").strip()
+        doc_identity = {
+            "doc_id": doc.get("doc_id"),
+            "source_path": doc.get("source_path"),
+            "archive_member": doc.get("archive_member"),
+            "source_sha256": doc.get("source_sha256"),
+            "document_status": doc.get("status"),
+            "rom_base": doc.get("rom_base", ""),
+            "inherited_from": list(doc.get("inherited_from", [])),
+            "xml_ecuid": ecuid,
+            "xmlid": str((doc.get("romid") or {}).get("xmlid") or "").strip(),
+            "identity_link_status": binding.get("status"),
+            "identity_match_basis": binding.get("match_basis"),
+            "linked_fid": binding.get("linked_fid", ""),
+        }
+        link_statuses[str(binding.get("status"))] += 1
+
+        if doc.get("status") != "ok":
+            dispositions["DOCUMENT_PARSE_ERROR"] += 1
+            records.append({
+                **doc_identity,
+                "table_index": None,
+                "table_name": "",
+                "table_category": "",
+                "table_type": "",
+                "storageaddress_raw": "",
+                "storageaddress": None,
+                "storageaddress_hex": None,
+                "storagetype_raw": "",
+                "storagetype_normalized": "",
+                "element_type": "",
+                "element_width_bytes": None,
+                "byte_order": "",
+                "sizex": None,
+                "sizey": None,
+                "scaling": "",
+                "scaling_units": "",
+                "scaling_expression": "",
+                "axis_storage_signature": "",
+                "axis_details_json": "[]",
+                "linked_rom_id": "",
+                "linked_decoded_rom_sha256": "",
+                "linked_container_sha256": "",
+                "linked_source_path": "",
+                "extraction_disposition": "DOCUMENT_PARSE_ERROR",
+                "payload_sha256": "",
+                "byte_length": None,
+                "payload_match_key": "",
+                "error": str(doc.get("error") or "XML document did not parse"),
+                "payload_schema": XML_TABLE_PAYLOAD_SCHEMA,
+                "architecture_scope": "SH705X_ONLY",
+                "evidence_class": "donor",
+                "is_target_proof": False,
+            })
+            continue
+
+        for table in doc.get("tables", []):
+            common = {
+                **doc_identity,
+                "table_index": table.get("table_index"),
+                "table_name": table.get("name", ""),
+                "table_category": table.get("category", ""),
+                "table_type": table.get("type", ""),
+                "storageaddress_raw": table.get("storageaddress_raw", ""),
+                "storageaddress": table.get("storageaddress"),
+                "storageaddress_hex": table.get("storageaddress_hex"),
+                "storagetype_raw": str(table.get("storagetype", "") or "").strip(),
+                "sizex": table.get("sizex"),
+                "sizey": table.get("sizey"),
+                "scaling": table.get("scaling", ""),
+                "scaling_units": table.get("scaling_units", ""),
+                "scaling_expression": table.get("scaling_expression", ""),
+                "axis_storage_signature": ";".join(
+                    str((axis or {}).get("storagetype", "") or "") for axis in table.get("axes", [])
+                ),
+                "axis_details_json": json.dumps(table.get("axes", []), sort_keys=True, ensure_ascii=False),
+                "linked_rom_id": "",
+                "linked_decoded_rom_sha256": "",
+                "linked_container_sha256": "",
+                "linked_source_path": "",
+                "extraction_disposition": "",
+                "payload_sha256": "",
+                "byte_length": None,
+                "payload_match_key": "",
+                "error": "",
+                "payload_schema": XML_TABLE_PAYLOAD_SCHEMA,
+                "architecture_scope": "SH705X_ONLY",
+                "evidence_class": "donor",
+                "is_target_proof": False,
+            }
+            raw_st = common["storagetype_raw"]
+            spec = XML_STORAGE_SPECS.get(raw_st.lower()) if raw_st else None
+            common["storagetype_normalized"] = spec[0] if spec else ""
+            common["element_type"] = spec[0] if spec else ""
+            common["element_width_bytes"] = spec[1] if spec else None
+            common["byte_order"] = _xml_byte_order(raw_st.lower() if spec else "", str(table.get("endian", "") or ""))
+
+            if binding.get("status") != "LINKED_EXACT_FID":
+                records.append({**common, "extraction_disposition": "UNLINKED_XML_IDENTITY",
+                                "error": binding.get("reason", "")})
+                dispositions["UNLINKED_XML_IDENTITY"] += 1
+                continue
+
+            sx = table.get("sizex")
+            sy = table.get("sizey")
+            addr = table.get("storageaddress")
+            try:
+                sx_i = int(sx)
+                sy_i = int(sy)
+            except (TypeError, ValueError):
+                sx_i = sy_i = 0
+            if addr is None or int(addr) < 0 or sx_i <= 0 or sy_i <= 0:
+                records.append({**common, "extraction_disposition": "MISSING_GEOMETRY_OR_ADDRESS",
+                                "error": "storage address and positive sizex/sizey are required"})
+                dispositions["MISSING_GEOMETRY_OR_ADDRESS"] += 1
+                continue
+            if spec is None:
+                records.append({**common, "extraction_disposition": "UNSUPPORTED_STORAGE_TYPE",
+                                "error": "storagetype is absent or not an explicitly supported width"})
+                dispositions["UNSUPPORTED_STORAGE_TYPE"] += 1
+                continue
+
+            width = spec[1]
+            extent = sx_i * sy_i * width
+            common["sizex"] = sx_i
+            common["sizey"] = sy_i
+            common["byte_length"] = extent
+
+            for cand in binding.get("candidates", []):
+                cand_record = {
+                    **common,
+                    "linked_rom_id": cand.get("rom_id", ""),
+                    "linked_decoded_rom_sha256": cand.get("decoded_rom_sha256", ""),
+                    "linked_container_sha256": cand.get("container_sha256", ""),
+                    "linked_source_path": cand.get("source_path", ""),
+                }
+                cache_key = str(cand.get("source_path") or "")
+                if cache_key not in rom_cache:
+                    try:
+                        rom_cache[cache_key] = loader(cache_key)
+                    except Exception as exc:
+                        rom_cache[cache_key] = None
+                rom = rom_cache.get(cache_key)
+                if rom is None:
+                    cand_record["extraction_disposition"] = "LINKED_ROM_UNAVAILABLE"
+                    cand_record["error"] = "Identity-linked decoded ROM could not be loaded"
+                    dispositions["LINKED_ROM_UNAVAILABLE"] += 1
+                    records.append(cand_record)
+                    continue
+                start = int(addr)
+                if start + extent > len(rom):
+                    cand_record["extraction_disposition"] = "OUT_OF_BOUNDS"
+                    cand_record["error"] = f"range 0x{start:X}+{extent} exceeds decoded ROM length {len(rom)}"
+                    cand_record["byte_length"] = None
+                    dispositions["OUT_OF_BOUNDS"] += 1
+                    records.append(cand_record)
+                    continue
+                blob = rom[start : start + extent]
+                cand_record["payload_sha256"] = _sha256_bytes(blob)
+                cand_record["payload_match_key"] = f"{cand_record['payload_sha256']}:{extent}"
+                cand_record["extraction_disposition"] = "EXTRACTED"
+                dispositions["EXTRACTED"] += 1
+                records.append(cand_record)
+
+    summary = {
+        "schema": XML_TABLE_PAYLOAD_SCHEMA,
+        "records_total": len(records),
+        "link_status_counts": dict(sorted(link_statuses.items())),
+        "extraction_disposition_counts": dict(sorted(dispositions.items())),
+        "supported_storage_types": sorted(XML_STORAGE_SPECS),
+    }
+    return records, summary
+
+
+# ---------------------------------------------------------------------------
 # 2b. Cross-Architecture / EMS3110 Normalized Numeric Shape Index
 # ---------------------------------------------------------------------------
 
@@ -885,11 +1210,18 @@ def extract_ems3110_shape_bucket(
     cal_bytes: bytes,
     *,
     cal_label: str,
+    cal_source_path: str = "",
+    cal_container_sha256: str = "",
+    decoded_image_sha256: str = "",
+    decoded_metadata: Optional[dict] = None,
+    a2l_source_sha256: str = "",
+    duplicate_source_refs: Optional[List[dict]] = None,
     base_addr: int = 0xA0000000,
 ) -> dict:
     """
     Extract normalized curve/map shape signatures from an EMS3110/TriCore A2L+CAL pair
     into an isolated `cross_arch_donor` bucket (`sh705x_compatible=False`, `is_target_proof=False`).
+    Provenance fields are additive and keep every source representation distinguishable.
     """
     endian = "little" if a2l_record.get("byte_order") == "MSB_LAST" else "big"
     entries: List[dict] = []
@@ -952,11 +1284,20 @@ def extract_ems3110_shape_bucket(
         "schema": "cross-arch-ems3110-v1",
         "source_id": a2l_record.get("source_id"),
         "source_path": a2l_record.get("source_path"),
+        "a2l_source_sha256": a2l_source_sha256,
+        "cal_source_path": cal_source_path,
         "cal_label": cal_label,
+        "cal_container_sha256": cal_container_sha256,
+        "decoded_image_sha256": decoded_image_sha256,
+        "decoded_metadata": decoded_metadata or {},
+        "duplicate_source_refs": duplicate_source_refs or [],
         "byte_order": a2l_record.get("byte_order"),
         "extracted_count": len(entries),
         "skipped_count": skipped,
         "entries": entries,
+        "evidence_class": "cross_arch_donor",
+        "sh705x_compatible": False,
+        "is_target_proof": False,
     }
 
 
@@ -1068,29 +1409,108 @@ def build_reference_index(
     # Cross-architecture EMS3110 / non-SH705x bucket (kept strictly separate from SH705x tables)
     cross_arch_buckets: List[dict] = []
     cross_arch_shape_idx: Dict[str, List[dict]] = defaultdict(list)
+    seen_ems_states: Dict[tuple, dict] = {}
     for a2l_p, cal_p in (ems3110_pairs or []):
-        ap = Path(a2l_p)
-        if not container_spec_exists(ap):
+        a2l_spec = str(a2l_p)
+        cal_spec = str(cal_p) if cal_p is not None else None
+        if not container_spec_exists(a2l_spec):
             continue
-        rec = parse_a2l_relational(ap)
-        if cal_p is not None and container_spec_exists(cal_p):
-            cal_raw, cal_label = read_container_bytes(cal_p)
-            cal_bytes, _meta = load_ems3110_cal_bytes(cal_raw)
-            bucket = extract_ems3110_shape_bucket(rec, cal_bytes, cal_label=cal_label)
+        rec = parse_a2l_relational(a2l_spec)
+        a2l_raw, _a2l_label = read_container_bytes(a2l_spec)
+        a2l_sha = _sha256_bytes(a2l_raw)
+        cal_container_sha = ""
+        cal_label = None
+        decoded_sha = ""
+        decoded_meta: dict = {}
+        cal_bytes = b""
+        if cal_spec and container_spec_exists(cal_spec):
+            cal_raw, cal_label = read_container_bytes(cal_spec)
+            cal_container_sha = _sha256_bytes(cal_raw)
+            cal_bytes, decoded_meta = load_ems3110_cal_bytes(cal_raw)
+            decoded_sha = _sha256_bytes(cal_bytes)
+        state_key = (a2l_sha, decoded_sha) if decoded_sha else ("a2l_only", a2l_sha, a2l_spec)
+        provenance = {
+            "a2l_source_path": a2l_spec,
+            "a2l_source_sha256": a2l_sha,
+            "cal_source_path": cal_spec or "",
+            "cal_container_sha256": cal_container_sha,
+            "decoded_image_sha256": decoded_sha,
+            "decoded_format": decoded_meta.get("format", ""),
+            "decoded_record_count": decoded_meta.get("record_count"),
+        }
+        if state_key in seen_ems_states:
+            seen_ems_states[state_key]["duplicate_source_refs"].append(provenance)
+            continue
+        if decoded_sha:
+            bucket = extract_ems3110_shape_bucket(
+                rec,
+                cal_bytes,
+                cal_label=cal_label or "",
+                cal_source_path=cal_spec or "",
+                cal_container_sha256=cal_container_sha,
+                decoded_image_sha256=decoded_sha,
+                decoded_metadata=decoded_meta,
+                a2l_source_sha256=a2l_sha,
+            )
         else:
             bucket = {
                 "schema": "cross-arch-ems3110-v1",
                 "source_id": rec.get("source_id"),
                 "source_path": rec.get("source_path"),
+                "a2l_source_sha256": a2l_sha,
+                "cal_source_path": "",
                 "cal_label": None,
+                "cal_container_sha256": "",
+                "decoded_image_sha256": "",
+                "decoded_metadata": {},
                 "byte_order": rec.get("byte_order"),
                 "extracted_count": 0,
                 "skipped_count": len(rec.get("symbols", [])),
                 "entries": [],
+                "evidence_class": "cross_arch_donor",
+                "sh705x_compatible": False,
+                "is_target_proof": False,
             }
+        bucket["source_provenance"] = provenance
+        bucket["duplicate_source_refs"] = []
+        seen_ems_states[state_key] = bucket
         cross_arch_buckets.append(bucket)
         for ent in bucket["entries"]:
             cross_arch_shape_idx[ent["shape_key"]].append(ent)
+
+    # WO70049: exact identity binding + declared XML table byte extraction.
+    # This uses only the parsed SH705x ROM signatures above; EMS3110 shape
+    # buckets are deliberately not inputs to this layer.
+    xml_binding_summary = bind_xml_documents_to_roms(xml_docs, rom_sigs)
+    xml_payload_records, xml_payload_summary = extract_xml_table_payloads(
+        xml_docs, binding_summary=xml_binding_summary
+    )
+    xml_payload_index: Dict[str, List[dict]] = defaultdict(list)
+    xml_payload_by_ecuid: Dict[str, List[int]] = defaultdict(list)
+    for record_index, record in enumerate(xml_payload_records):
+        ecuid = str(record.get("xml_ecuid") or "")
+        if ecuid:
+            xml_payload_by_ecuid[ecuid].append(record_index)
+        key = str(record.get("payload_match_key") or "")
+        if not key:
+            continue
+        xml_payload_index[key].append({
+            "record_index": record_index,
+            "doc_id": record.get("doc_id"),
+            "table_index": record.get("table_index"),
+            "table_name": record.get("table_name"),
+            "linked_fid": record.get("linked_fid"),
+            "linked_decoded_rom_sha256": record.get("linked_decoded_rom_sha256"),
+            "storageaddress_hex": record.get("storageaddress_hex"),
+            "sizex": record.get("sizex"),
+            "sizey": record.get("sizey"),
+            "element_type": record.get("element_type"),
+            "element_width_bytes": record.get("element_width_bytes"),
+            "byte_order": record.get("byte_order"),
+            "byte_length": record.get("byte_length"),
+            "evidence_class": "donor",
+            "is_target_proof": False,
+        })
 
     # Fast lookup tables (stored as sorted multi-value lists so conflicts are preserved)
     xml_by_ecuid: Dict[str, List[str]] = defaultdict(list)
@@ -1182,6 +1602,7 @@ def build_reference_index(
                     "ecuid": d["romid"].get("ecuid", ""),
                     "xmlid": d["romid"].get("xmlid", ""),
                     "table_count": len(d["tables"]),
+                    "identity_binding": d.get("xml_identity_binding", {}),
                 }
                 for d in xml_docs
             ],
@@ -1207,7 +1628,14 @@ def build_reference_index(
                 {
                     "source_id": b["source_id"],
                     "path": b["source_path"],
+                    "a2l_source_sha256": b.get("a2l_source_sha256", ""),
+                    "cal_source_path": b.get("cal_source_path", ""),
                     "cal_label": b["cal_label"],
+                    "cal_container_sha256": b.get("cal_container_sha256", ""),
+                    "decoded_image_sha256": b.get("decoded_image_sha256", ""),
+                    "decoded_format": (b.get("decoded_metadata") or {}).get("format", ""),
+                    "decoded_record_count": (b.get("decoded_metadata") or {}).get("record_count"),
+                    "duplicate_source_refs": b.get("duplicate_source_refs", []),
                     "byte_order": b["byte_order"],
                     "extracted_count": b["extracted_count"],
                 }
@@ -1217,6 +1645,12 @@ def build_reference_index(
         "a2l": a2l_records,
         "xml": xml_docs,
         "wo70017_rows": wo70017_rows,
+        "xml_table_payload": {
+            "schema": XML_TABLE_PAYLOAD_SCHEMA,
+            "identity_binding": xml_binding_summary,
+            "extraction": xml_payload_summary,
+            "records": xml_payload_records,
+        },
         "cross_arch_references": {
             "schema": "cross-arch-ems3110-v1",
             "sh705x_compatible": False,
@@ -1229,10 +1663,59 @@ def build_reference_index(
             "xml_by_addr": dict(sorted(xml_by_addr.items())),
             "a2l_by_addr": dict(sorted(a2l_by_addr.items())),
             "payload_index": dict(sorted(payload_index.items())),
+            "xml_payload_index": dict(sorted(xml_payload_index.items())),
+            "xml_payload_by_ecuid": dict(sorted(xml_payload_by_ecuid.items())),
             "code_hash_index": dict(sorted(code_hash_index.items())),
             "cross_arch_shape_index": dict(sorted(cross_arch_shape_idx.items())),
         },
     }
+
+
+def compact_reference_index(idx: Dict[str, Any]) -> Dict[str, Any]:
+    """Return the publishable, size-bounded projection of a built reference index.
+
+    The full in-memory index retains every parsed A2L object and every address
+    lookup. Those structures are useful while building the family index but make
+    the serialized JSON far larger than the repository's 100 MB file limit. The
+    published projection keeps all provenance, XML documents, WO70017 rows,
+    XML payload records, M4R cross-architecture references and the small lookups
+    required by downstream consumers. The omitted large lookup maps are
+    summarized by entry count so the omission is explicit and auditable.
+    """
+    lookups = idx.get("lookups", {}) or {}
+    omitted_counts = {
+        key: len(value)
+        for key, value in sorted(lookups.items())
+        if key not in {"code_hash_index", "cross_arch_shape_index"} and isinstance(value, (dict, list))
+    }
+    compact = {
+        key: idx[key]
+        for key in (
+            "schema",
+            "output_schema_version",
+            "index_schema_version",
+            "parser_version",
+            "sources",
+            "xml",
+            "wo70017_rows",
+            "xml_table_payload",
+            "cross_arch_references",
+        )
+        if key in idx
+    }
+    compact["lookups"] = {
+        key: value
+        for key, value in sorted(lookups.items())
+        if key in {"code_hash_index", "cross_arch_shape_index"}
+    }
+    compact["omitted_lookup_counts"] = omitted_counts
+    compact["compact_projection"] = {
+        "schema": "sh705x-ref-index-publishable-v1",
+        "omitted_full_a2l_objects": True,
+        "retained_downstream_lookups": sorted(compact["lookups"]),
+        "note": "Full relational objects and large address lookup maps are build-time data; provenance and all payload records are retained.",
+    }
+    return compact
 
 
 def match_target_against_index(
@@ -1366,6 +1849,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     pb = sub.add_parser("build", help="Build rebuildable JSON reference index atomically")
     pb.add_argument("--out", required=True, help="Output index JSON path")
+    pb.add_argument("--compact", action="store_true", help="Write the size-bounded publishable projection (full data remains available to the caller)")
     pb.add_argument("--a2l", action="append", default=[], help="A2L donor file path (repeatable)")
     pb.add_argument("--xml", action="append", default=[], help="RomRaider XML file, directory, or .zip (repeatable)")
     pb.add_argument("--rom", action="append", default=[], help="Donor ROM file (.bin/.s19/.hex/.dat/.ols/.zip, repeatable)")
@@ -1388,9 +1872,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         for raw_pair in args.ems3110_pair:
             if ":" in raw_pair:
                 a_s, c_s = raw_pair.split(":", 1)
-                ems_pairs.append((Path(a_s), Path(c_s) if c_s else None))
+                ems_pairs.append((a_s, c_s or None))
             else:
-                ems_pairs.append((Path(raw_pair), None))
+                ems_pairs.append((raw_pair, None))
         idx = build_reference_index(
             a2l_paths=[Path(x) for x in args.a2l],
             xml_inputs=[Path(x) for x in args.xml],
@@ -1399,7 +1883,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             ems3110_pairs=ems_pairs,
         )
         out_p = Path(args.out)
-        atomic_write_json(out_p, idx)
+        atomic_write_json(out_p, compact_reference_index(idx) if args.compact else idx)
         print(
             f"Built ref index ({len(idx['sources']['a2l_files'])} A2L, "
             f"{len(idx['sources']['xml_documents'])} XMLs, "

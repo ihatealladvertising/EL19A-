@@ -1,7 +1,7 @@
 # Worker 2 Pending Publication Package
 
-**Updated:** 2026-11-28
-**Gate observed at publication:** `UNLOCKED` (first `**State:**` line of `CONTROL/INTEGRATION_STATUS.md` at `origin/main` = `6e6957b`)
+**Updated:** 2026-11-29
+**Gate observed at publication:** `UNLOCKED` (first `**State:**` line of `CONTROL/INTEGRATION_STATUS.md` at latest `origin/main` = `0bc79aceacc81e78b8e78d3539bafec5dd90b65c`)
 **Lane state:** Worker 2 FIFO depth 0 — no READY or ACTIVE work order remains.
 
 ## Published (no further action)
@@ -63,3 +63,50 @@ WO70028 CLOSED — BOUNDED COMPLETE (2026-11-27; NOT REQUIRED — four Consult %
 **Prepared register text:** `/tmp/wo70041/reg_out.md`, generated from the register at `origin/main` with the three exact substitutions asserted (lane row, backlog row, closeout paragraph). Regenerate against the then-current `main` tip if it advances before release.
 **Other required changes:** none. No FND/REC, no index row, no inventory pointer, no Findings change.
 **Read-back required after release:** `CONTROL/WO70041.md`, `EVIDENCE/READER_TRACE_V0_1/WO70041_reuse_map.tsv` and the Worker 2 lane row in `CONTROL/active_work_orders.md`, plus confirmation that the gate is still `UNLOCKED`.
+
+## Pending 2026-11-29 — WO70049 exact XML-table payload crosswalk
+
+**Package state:** `PUBLICATION-PENDING` — Worker 2 local package complete; artifact batch prepared for publication on the latest remote tip. No commit, push or live-register lifecycle edit has been made yet.
+**Local execution base:** `d7188fba1a4a5fc75ad3f75d5244634728918f87`
+**Publication parent:** `02dbead13e348648c781af32aaaf8ce2286fb1f2` (latest `origin/main` re-fetched immediately before staging)
+**Gate observed:** `UNLOCKED` (first `**State:**` line of `CONTROL/INTEGRATION_STATUS.md` at `origin/main` = `02dbead13e348648c781af32aaaf8ce2286fb1f2`)
+**Lane state:** Worker 2 FIFO is empty after this package; only WO70049 is eligible for publication. The latest remote register still has WO70049 as `RESERVED`/READY; no other Worker 2 lifecycle change is authorized.
+**Report:** `CONTROL/WO70049.md` — 28,900 bytes, SHA-256 `75d95a543aae4dfa37ce7ab74e05e61b7b3373dac75c93d613d14952c13a8d89`, Git blob `74c47a15072868675d5a1f4af9a9557f78e9a78b`
+**Findings disposition:** NOT REQUIRED — `FND: none`, `REC: none`, `INDEX: not applicable`, `INVENTORY: not applicable`.
+**Remote lifecycle:** unchanged at preparation time. The closeout edit is staged only after the artifact batch is published and read back from remote `main`.
+
+### Verified package contents
+
+- `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv` — 7926 rows × 60 columns, 6447397 bytes, SHA-256 `efeff4ce5edd1a35beb1a02b4d8dee95b528a9590674e50d4b78bf39e553e4c1`; all rows are `UNLINKED_XML_IDENTITY`, `DONOR_COUNTERPART_TARGET_ROLE_UNRESOLVED` and `is_target_proof=False`; pinned-target counterpart rows 0.
+- `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index_manifest.json` — 205350 bytes, SHA-256 `9f1bc4550ee463a1bfa2e41f93f022d577661d805946b11aa33530c43c9f039c`; 15/15 output hashes, 6/6 tool-source pins, 9/9 direct-input pins, all reference inputs (11 XML, 148 ROM, 4 A2L, 8 EMS3110, 1 WO70017), 147 decoded-ROM pins and 2/2 target-provenance sources match disk with 0 mismatches.
+- `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/run_summary.json` — 204902 bytes, SHA-256 `1571104fa9e65b4e0a2199e57239ff5089800ee50eada77b2d47d183fe225a40`; 14 output hashes because a file cannot contain its own final SHA-256, with the final summary hash recorded in the manifest.
+- `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/workbench/rr_roms_reference_index.json` — 45034053 bytes, SHA-256 `fb61f49a32544915c4c48fadde98ccea31508f201d3edb8bf8b45d7a183adeb9`; size-bounded publishable projection retaining schema `1.2.0`, all provenance, 319 XML documents, 148 decoded donor records, XML payload records, M4R references and downstream lookup maps, with omitted build-time lookup entry counts recorded explicitly; 0 exact ECUID/FID links.
+- M4R scope: 12 loose files pinned; 5 isolated `cross_arch_donor` EMS3110 decoded states; 5 reference buckets; 2 retained duplicate source refs; all `sh705x_compatible=false` and `is_target_proof=false`. `ems3110_format_equivalences` verifies 5 equivalent encodings, 1 regional subset and 2 byte-identical A2L relationships from committed bytes.
+- Test logs: `test_romraider_ref_index` 13 tests OK; `test_nissan_rom_family_index` 14 tests OK; `py_compile` PASS; final runner stderr 0 bytes.
+
+### Exact publication scope
+
+Stage only these explicit paths:
+
+- 10 of the 25 authoritative generated/source/doc/workflow pins in the `CONTROL/WO70049.md` table are already byte-identical at publication parent `02dbead13e348648c781af32aaaf8ce2286fb1f2` and require no new blob; the other 15 paths are staged.
+- `CONTROL/WO70049.md` (this report) and `CONTROL/PENDING_PUBLICATION_WORKER2.md` (this ledger).
+- Total staged paths: 17.
+- No register file in the artifact commit; `CONTROL/active_work_orders.md` is edited only after remote artifact readback and only for the WO70049 row/closeout paragraph.
+- `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/workbench/scans/` remains a local generated directory (292 files, 322,411,030 bytes). It is not a manifest output or required WO artifact and is not staged.
+- No ROM/BIN/S19/HEX/DAT/OLS source, A2L, XML definition, workbook, catalogue, Findings/REC record, prior scan evidence or other lane lifecycle is staged.
+
+### Verification performed
+
+- `python -m py_compile` on all three modified tools and both modified test modules — PASS.
+- Final focused suites: 13/13 RomRaider reference-index tests OK; 14/14 family-index tests OK.
+- Final deterministic runner completed with empty stderr at local base `d7188fba1a4a5fc75ad3f75d5244634728918f87`.
+- Final local readback found 0 mismatches for manifest outputs, tool sources, direct inputs, reference inputs, decoded-ROM pins, target provenance, M4R package pins, EMS3110 state isolation and format equivalences.
+- Local `git status --porcelain=v1` before staging contains 26 modified tracked files and 2 untracked generated entries; nothing staged.
+
+### Publication and readback sequence
+
+1. Re-fetch `main`; re-read the first `**State:**` line of `CONTROL/INTEGRATION_STATUS.md`. If `LOCKED`, stop and preserve this pending package.
+2. If `UNLOCKED`, create one artifact commit with parent `02dbead13e348648c781af32aaaf8ce2286fb1f2`, using only the explicit paths above. Do not mark WO70049 CLOSED in that commit.
+3. Fetch/read back every published artifact's blob SHA and size from remote `main`; confirm the gate remains `UNLOCKED` and that the register still has WO70049 `RESERVED`/READY.
+4. Only then make the minimal register lifecycle edit for WO70049 and update this ledger/report publication identity. Read back the register, report and gate from remote `main`.
+5. On a rejected push, fetch, reconcile and retry once; never force-push. If the safe retry fails, preserve this package as pending and record the exact blocker.

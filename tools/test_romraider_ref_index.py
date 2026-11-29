@@ -310,6 +310,8 @@ class XmlCorpusCodeTwinAndMatcherTests(unittest.TestCase):
             # Must NOT pollute SH705x payload_index or a2l_by_addr
             self.assertEqual(ref_idx["lookups"]["payload_index"], {})
             self.assertEqual(ref_idx["lookups"]["a2l_by_addr"], {})
+            self.assertEqual(ref_idx["lookups"]["xml_payload_index"], {})
+            self.assertEqual(ref_idx["xml_table_payload"]["records"], [])
             self.assertFalse(ref_idx["cross_arch_references"]["sh705x_compatible"])
 
             t_helpers = discover_helpers(target_rom)
@@ -325,6 +327,294 @@ class XmlCorpusCodeTwinAndMatcherTests(unittest.TestCase):
             self.assertEqual(hit["evidence_class"], "cross_arch_donor")
             self.assertFalse(hit["is_target_proof"])
             self.assertFalse(hit["sh705x_compatible"])
+
+
+class Ems3110LoosePackageTests(unittest.TestCase):
+    """WO70049 additions: isolated loose M4R states and decoded-format equivalence."""
+
+    def _srec(self, payload: bytes) -> str:
+        addr = 0xA0020100
+        body = bytes([4 + len(payload) + 1]) + struct.pack(">I", addr) + payload
+        csum = (~sum(body)) & 0xFF
+        return "S3" + (body + bytes([csum])).hex().upper()
+
+    def _ihex(self, payload: bytes) -> str:
+        def line(addr: int, rt: int, data: bytes) -> str:
+            body = bytes([len(data)]) + addr.to_bytes(2, "big") + bytes([rt]) + data
+            csum = (-sum(body)) & 0xFF
+            return ":" + (body + bytes([csum])).hex().upper()
+        return "\n".join([
+            line(0, 4, (0xA002).to_bytes(2, "big")),
+            line(0x0100, 0, payload),
+        ])
+
+    def _a2l(self) -> bytes:
+        return "\n".join([
+            '/begin MOD_COMMON "test" BYTE_ORDER MSB_LAST /end MOD_COMMON',
+            '/begin COMPU_METHOD CM_RAW "raw" RAT_FUNC "%6.2f" "" COEFFS 0 1 0 0 0 1 /end COMPU_METHOD',
+            '/begin RECORD_LAYOUT REC_U2 FNC_VALUES 1 UWORD COLUMN_DIR DIRECT /end RECORD_LAYOUT',
+            '/begin CHARACTERISTIC mLoose "Loose" CURVE 0xA0020100 REC_U2 0 CM_RAW 0 1000',
+            '  /begin AXIS_DESCR COM_AXIS n CM_RAW 4 0 1000 /end AXIS_DESCR',
+            '/end CHARACTERISTIC',
+        ]).encode("utf-8")
+
+    def test_three_states_isolated_and_equivalent_hex_collapsed(self):
+        from sh705x_rom_loader import load_ems3110_cal_bytes
+
+        payloads = [
+            struct.pack("<4H", 100, 200, 300, 400),
+            struct.pack("<4H", 400, 300, 200, 100),
+            struct.pack("<4H", 10, 20, 200, 400),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            a2l_p = root / "loose.a2l"
+            a2l_p.write_bytes(self._a2l())
+            s19_paths = []
+            for i, payload in enumerate(payloads):
+                p = root / f"state_{i}.s19"
+                p.write_text(self._srec(payload) + "\n", encoding="ascii")
+                s19_paths.append(p)
+            hex_p = root / "state_0.hex"
+            hex_p.write_text(self._ihex(payloads[0]) + "\n", encoding="ascii")
+
+            ref_idx = ridx.build_reference_index(ems3110_pairs=[
+                (a2l_p, s19_paths[0]),
+                (a2l_p, s19_paths[1]),
+                (a2l_p, s19_paths[2]),
+                (a2l_p, hex_p),
+            ])
+            buckets = ref_idx["cross_arch_references"]["buckets"]
+            self.assertEqual(len(buckets), 3)
+
+            decoded_shas = []
+            for bucket in buckets:
+                self.assertEqual(bucket["evidence_class"], "cross_arch_donor")
+                self.assertFalse(bucket["sh705x_compatible"])
+                self.assertFalse(bucket["is_target_proof"])
+                prov = bucket["source_provenance"]
+                self.assertEqual(prov["a2l_source_sha256"], ridx._sha256_bytes(a2l_p.read_bytes()))
+                self.assertTrue(prov["decoded_image_sha256"])
+                self.assertIn(prov["decoded_format"], ("srec", "ihex"))
+                decoded_shas.append(prov["decoded_image_sha256"])
+            self.assertEqual(len(set(decoded_shas)), 3)
+
+            baseline = next(b for b in buckets if b["source_provenance"]["cal_source_path"] == str(s19_paths[0]))
+            expected_img, _meta = load_ems3110_cal_bytes(s19_paths[0].read_bytes())
+            self.assertEqual(baseline["decoded_image_sha256"], ridx._sha256_bytes(expected_img))
+            self.assertEqual(len(baseline["duplicate_source_refs"]), 1)
+            self.assertEqual(baseline["duplicate_source_refs"][0]["cal_source_path"], str(hex_p))
+            self.assertEqual(baseline["duplicate_source_refs"][0]["decoded_format"], "ihex")
+
+            # No loose M4R representation may enter an SH705x payload/profile path.
+            self.assertEqual(ref_idx["lookups"]["payload_index"], {})
+            self.assertEqual(ref_idx["lookups"]["xml_payload_index"], {})
+            self.assertEqual(ref_idx["sources"]["donor_roms"], [])
+
+
+class XmlIdentityPayloadCrosswalkLayerTests(unittest.TestCase):
+    """WO70049: exact ECUID->FID links and declared raw-byte extraction only."""
+
+    def _xml_bytes(self, ecuid: str, tables: str, *, xmlid: str = "XML_TEST", base: str = "") -> bytes:
+        base_attr = f' base="{base}"' if base else ""
+        return (
+            '<?xml version="1.0"?>\n'
+            f'<roms><rom{base_attr}><romid><ecuid>{ecuid}</ecuid><xmlid>{xmlid}</xmlid></romid>\n'
+            f'{tables}\n'
+            '</rom></roms>\n'
+        ).encode("utf-8")
+
+    def _docs(self, paths, *, resolve: bool = False):
+        paths = paths if isinstance(paths, (list, tuple)) else [paths]
+        return ridx.collect_xml_documents(list(paths), resolve_inheritance=resolve)
+
+    def _loader(self, mapping):
+        normalized = {str(k): v for k, v in mapping.items()}
+        return lambda path: normalized[str(path)]
+
+    def test_exact_ecuid_fid_binding_preserves_every_decoded_image(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rom_a = root / "rom_a.bin"
+            rom_b = root / "rom_b.bin"
+            xml = root / "definition.xml"
+            rom_a.write_bytes(_synth_sh2_rom(b"\x01\x02\x03\x04", extra_byte=0xAA))
+            rom_b.write_bytes(_synth_sh2_rom(b"\x01\x02\x03\x04", extra_byte=0xBB))
+            xml.write_bytes(self._xml_bytes(
+                "1SYNTH00",
+                '<table name="Exact U8" storageaddress="0x09000" storagetype="uint8" endian="big" sizex="4" sizey="1"/>',
+            ))
+            docs = self._docs(xml)
+            sigs = [ridx.index_rom_signature(rom_a), ridx.index_rom_signature(rom_b)]
+            self.assertEqual({s["fid"] for s in sigs}, {"1SYNTH00"})
+            self.assertNotEqual(sigs[0]["decoded_rom_sha256"], sigs[1]["decoded_rom_sha256"])
+
+            summary = ridx.bind_xml_documents_to_roms(docs, sigs)
+            binding = docs[0]["xml_identity_binding"]
+            self.assertEqual(summary["docs_linked_exact_fid"], 1)
+            self.assertEqual(binding["status"], "LINKED_EXACT_FID")
+            self.assertEqual(binding["match_basis"], "EXACT_XML_ECUID_EQUALS_DECODED_ROM_FID")
+            self.assertEqual(binding["candidate_count"], 2)
+            self.assertEqual({c["decoded_rom_sha256"] for c in binding["candidates"]},
+                             {s["decoded_rom_sha256"] for s in sigs})
+            self.assertTrue(all(c["fid"] == "1SYNTH00" for c in binding["candidates"]))
+
+            records, extraction = ridx.extract_xml_table_payloads(
+                docs,
+                rom_loader=self._loader({rom_a: rom_a.read_bytes(), rom_b: rom_b.read_bytes()}),
+            )
+            self.assertEqual(len(records), 2)
+            self.assertEqual(extraction["extraction_disposition_counts"].get("EXTRACTED"), 2)
+            self.assertEqual({r["linked_decoded_rom_sha256"] for r in records},
+                             {s["decoded_rom_sha256"] for s in sigs})
+            self.assertTrue(all(r["payload_sha256"] and r["byte_length"] == 4 and r["payload_match_key"]
+                                for r in records))
+
+    def test_missing_or_prefix_ecuid_has_no_identity_or_address_fallback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rom = root / "1SYNTH00.bin"
+            xml = root / "1SYNTH00.xml"
+            rom.write_bytes(_synth_sh2_rom(b"\x01\x02\x03\x04"))
+            xml.write_bytes(self._xml_bytes(
+                "1SYNTH0",
+                '<table name="Prefix Only" storageaddress="0x09000" storagetype="uint8" sizex="4" sizey="1"/>',
+            ))
+            docs = self._docs(xml)
+            summary = ridx.bind_xml_documents_to_roms(docs, [ridx.index_rom_signature(rom)])
+            self.assertEqual(summary["docs_unlinked_xml_identity"], 1)
+            self.assertEqual(docs[0]["xml_identity_binding"]["status"], "UNLINKED_XML_IDENTITY")
+            self.assertEqual(docs[0]["xml_identity_binding"]["match_basis"], "NO_EXACT_DECODED_ROM_FID")
+            records, extraction = ridx.extract_xml_table_payloads(docs, rom_loader=self._loader({rom: rom.read_bytes()}))
+            self.assertEqual(extraction["extraction_disposition_counts"].get("UNLINKED_XML_IDENTITY"), 1)
+            self.assertEqual(len(records), 1)
+            self.assertFalse(records[0]["payload_sha256"])
+            self.assertFalse(records[0]["payload_match_key"])
+
+    def test_supported_widths_and_all_extraction_dispositions_are_explicit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rom = root / "rom.bin"
+            xml = root / "defs.xml"
+            rom_bytes = _synth_sh2_rom(b"\x01\x02\x03\x04")
+            rom.write_bytes(rom_bytes)
+            xml.write_bytes(self._xml_bytes("1SYNTH00", "\n".join([
+                '<table name="U8" storageaddress="0x09000" storagetype="uint8" endian="big" sizex="4" sizey="1"/>',
+                '<table name="U16" storageaddress="0x09100" storagetype="uint16" endian="big" sizex="2" sizey="1"/>',
+                '<table name="Blob" storageaddress="0x09200" storagetype="bloblist" sizex="2" sizey="1"/>',
+                '<table name="ZeroDim" storageaddress="0x09300" storagetype="uint8" sizex="0" sizey="1"/>',
+                '<table name="NoAddress" storagetype="uint8" sizex="4" sizey="1"/>',
+                '<table name="OutOfBounds" storageaddress="0x23FF0" storagetype="uint8" sizex="32" sizey="1"/>',
+            ])))
+            docs = self._docs(xml)
+            ridx.bind_xml_documents_to_roms(docs, [ridx.index_rom_signature(rom)])
+            records, extraction = ridx.extract_xml_table_payloads(docs, rom_loader=self._loader({rom: rom_bytes}))
+            by_name = {r["table_name"]: r for r in records}
+            self.assertEqual(len(records), 6)
+            counts = extraction["extraction_disposition_counts"]
+            self.assertEqual(counts["EXTRACTED"], 2)
+            self.assertEqual(counts["UNSUPPORTED_STORAGE_TYPE"], 1)
+            self.assertEqual(counts["MISSING_GEOMETRY_OR_ADDRESS"], 2)
+            self.assertEqual(counts["OUT_OF_BOUNDS"], 1)
+
+            u8 = by_name["U8"]
+            self.assertEqual(u8["payload_sha256"], ridx._sha256_bytes(b"\x01\x02\x03\x04"))
+            self.assertEqual(u8["byte_length"], 4)
+            self.assertEqual(u8["element_type"], "uint8")
+            self.assertEqual(u8["byte_order"], "byte")
+            u16 = by_name["U16"]
+            self.assertEqual(u16["payload_sha256"], ridx._sha256_bytes(rom_bytes[0x09100:0x09104]))
+            self.assertEqual(u16["byte_length"], 4)
+            self.assertEqual(u16["element_width_bytes"], 2)
+            self.assertEqual(u16["byte_order"], "big_endian")
+            for name in ("Blob", "ZeroDim", "NoAddress", "OutOfBounds"):
+                self.assertFalse(by_name[name]["payload_sha256"])
+                self.assertFalse(by_name[name]["payload_match_key"])
+
+    def test_inheritance_resolves_metadata_without_modifying_source_xml(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rom = root / "rom.bin"
+            base = root / "base.xml"
+            child = root / "child.xml"
+            rom_bytes = _synth_sh2_rom(b"\x01\x02\x03\x04")
+            rom.write_bytes(rom_bytes)
+            base.write_bytes(self._xml_bytes(
+                "BASEXML",
+                '<table name="Inherited Map" storageaddress="0x09000" storagetype="uint16" endian="big" sizex="1" sizey="2"/>',
+                xmlid="BASE",
+            ))
+            child.write_bytes(self._xml_bytes(
+                "1SYNTH00",
+                '<table name="Inherited Map" storageaddress="0x09000"/>',
+                xmlid="CHILD",
+                base="BASE",
+            ))
+            before = (base.read_bytes(), child.read_bytes())
+            docs = self._docs([base, child], resolve=True)
+            self.assertEqual((base.read_bytes(), child.read_bytes()), before)
+            child_doc = next(d for d in docs if (d.get("romid") or {}).get("ecuid") == "1SYNTH00")
+            inherited = child_doc["tables"][0]
+            self.assertEqual(child_doc["inherited_from"], ["BASE"])
+            self.assertEqual(inherited["storagetype"], "uint16")
+            self.assertEqual(inherited["endian"], "big")
+            self.assertEqual((inherited["sizex"], inherited["sizey"]), (1, 2))
+
+            summary = ridx.bind_xml_documents_to_roms(docs, [ridx.index_rom_signature(rom)])
+            self.assertEqual(summary["docs_linked_exact_fid"], 1)
+            records, _ = ridx.extract_xml_table_payloads(docs, rom_loader=self._loader({rom: rom_bytes}))
+            extracted = [r for r in records if r["extraction_disposition"] == "EXTRACTED"]
+            self.assertEqual(len(extracted), 1)
+            self.assertEqual(extracted[0]["xml_ecuid"], "1SYNTH00")
+            self.assertEqual(extracted[0]["byte_length"], 4)
+            self.assertEqual(extracted[0]["payload_sha256"], ridx._sha256_bytes(rom_bytes[0x09000:0x09004]))
+
+    def test_build_reference_index_exposes_xml_payload_layer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rom = root / "rom.bin"
+            xml = root / "defs.xml"
+            rom.write_bytes(_synth_sh2_rom(b"\x01\x02\x03\x04"))
+            xml.write_bytes(self._xml_bytes(
+                "1SYNTH00",
+                '<table name="Exact U8" storageaddress="0x09000" storagetype="uint8" endian="big" sizex="4" sizey="1"/>',
+            ))
+            ref = ridx.build_reference_index(xml_inputs=[xml], rom_paths=[rom])
+            self.assertEqual(ref["index_schema_version"], "1.2.0")
+            payload = ref["xml_table_payload"]
+            self.assertEqual(payload["identity_binding"]["docs_linked_exact_fid"], 1)
+            self.assertEqual(payload["extraction"]["extraction_disposition_counts"]["EXTRACTED"], 1)
+            record = payload["records"][0]
+            self.assertEqual(record["linked_fid"], "1SYNTH00")
+            self.assertIn(record["payload_match_key"], ref["lookups"]["xml_payload_index"])
+            self.assertIn("1SYNTH00", ref["lookups"]["xml_payload_by_ecuid"])
+
+    def test_compact_reference_index_is_bounded_and_retains_payload_provenance(self):
+        full = {
+            "schema": "sh705x-ref-index-v1",
+            "sources": {"a2l_files": [{"path": "a2l"}]},
+            "xml": [{"doc_id": "xml:1"}],
+            "wo70017_rows": [{"row": 1}],
+            "xml_table_payload": {"records": [{"payload_match_key": "k"}]},
+            "cross_arch_references": {"buckets": [{"source_id": "m4r_2"}]},
+            "a2l": [{"name": "large-object", "objects": [{"name": f"obj{i}"} for i in range(100)]}],
+            "lookups": {
+                "code_hash_index": {"abc": [{"path": "rom"}]},
+                "cross_arch_shape_index": {"sig": [1]},
+                "a2l_by_addr": {"0x1": [{"name": "large"}]},
+                "xml_by_addr": {"0x2": [{"doc_id": "xml:1"}]},
+                "payload_index": {"k": [{"doc_id": "xml:1"}]},
+            },
+        }
+        compact = ridx.compact_reference_index(full)
+        self.assertNotIn("a2l", compact)
+        self.assertEqual(set(compact["lookups"]), {"code_hash_index", "cross_arch_shape_index"})
+        self.assertEqual(compact["omitted_lookup_counts"]["a2l_by_addr"], 1)
+        self.assertEqual(compact["omitted_lookup_counts"]["payload_index"], 1)
+        self.assertEqual(compact["xml_table_payload"], full["xml_table_payload"])
+        self.assertEqual(compact["cross_arch_references"], full["cross_arch_references"])
+        self.assertTrue(compact["compact_projection"]["omitted_full_a2l_objects"])
+        self.assertLess(len(json.dumps(compact, sort_keys=True)), len(json.dumps(full, sort_keys=True)))
 
 
 if __name__ == "__main__":

@@ -252,5 +252,168 @@ class NissanRomFamilyIndexTests(unittest.TestCase):
             self.assertIn('b.dat', a_image['source_paths'])
 
 
+class XmlPayloadCrosswalkTests(unittest.TestCase):
+    """WO70049: exact payload hash + byte length is the only exact join key."""
+
+    def _payload(self, **overrides):
+        payload = {
+            'doc_id': 'DOC:XML', 'source_path': 'EVIDENCE/defs.xml', 'archive_member': '',
+            'source_sha256': 'f' * 64, 'rom_base': '', 'inherited_from': [],
+            'xml_ecuid': 'FID00001', 'xmlid': 'XML_ONE', 'table_index': 0,
+            'table_name': 'Crosswalk Table', 'table_category': 'TEST', 'table_type': '2D',
+            'storageaddress_raw': '0x01000', 'storageaddress': 0x1000,
+            'storageaddress_hex': '0x01000', 'storagetype_raw': 'uint8',
+            'storagetype_normalized': 'uint8', 'element_type': 'uint8',
+            'element_width_bytes': 1, 'byte_order': 'byte', 'sizex': 4, 'sizey': 1,
+            'scaling': '', 'scaling_units': '', 'scaling_expression': '',
+            'axis_storage_signature': 'uint8;', 'axis_details_json': '[]',
+            'linked_fid': 'FID00001', 'linked_rom_id': 'ROMIMG:source',
+            'linked_decoded_rom_sha256': '1' * 64, 'linked_container_sha256': 'c' * 64,
+            'linked_source_path': 'EVIDENCE/donor.bin', 'extraction_disposition': 'EXTRACTED',
+            'payload_sha256': 'a' * 64, 'byte_length': 4,
+            'payload_match_key': 'a' * 64 + ':4', 'error': '',
+        }
+        payload.update(overrides)
+        return payload
+
+    def _observation(self, image_id, sha, address, payload_sha, *, dim1=4, dim2=1,
+                     element_type='uint8', width=1, byte_order='byte', axis1='uint8', axis2=''):
+        profile = {'decoded_rom_sha256': sha, 'fid_values': ['FID00001'], 'source_paths': ['EVIDENCE/' + image_id]}
+        row = {
+            'address': address, 'source_path': 'EVIDENCE/' + image_id,
+            'primary_fid': 'FID00001', 'dim1': dim1, 'dim2': dim2,
+            'element_type': element_type, 'element_width_bytes': width,
+            'byte_order': byte_order, 'axis1_storage_type': axis1,
+            'axis2_storage_type': axis2, 'payload_sha256': payload_sha,
+            'byte_length': 4,
+        }
+        return (image_id, profile, row)
+
+    def test_exact_payload_geometry_conflict_weak_and_placements_are_distinct(self):
+        payload = self._payload()
+        observations = [
+            self._observation('img_a', 'b' * 64, 0x1000, 'a' * 64),
+            self._observation('img_b', 'c' * 64, 0x2000, 'a' * 64,
+                              dim1=2, dim2=2, element_type='uint16', width=2, byte_order='big_endian'),
+            self._observation('img_c', 'd' * 64, 0x1000, 'e' * 64),
+        ]
+        rows, summary = idx.build_xml_payload_crosswalk(
+            [payload], observations, component_by_image={'img_a': 'CANDIDATE_FAMILY:A'},
+            target_sha256='b' * 64,
+        )
+        self.assertEqual(summary['exact_payload_placement_rows'], 3)
+        self.assertEqual(summary['rows_by_classification']['EXACT_PAYLOAD_AND_GEOMETRY_MATCH'], 1)
+        self.assertEqual(summary['rows_by_classification']['EXACT_PAYLOAD_GEOMETRY_OR_REPRESENTATION_CONFLICT'], 1)
+        self.assertEqual(summary['rows_by_classification']['SAME_ADDRESS_ONLY_WEAK'], 1)
+        self.assertEqual(summary['pinned_target_counterpart_rows'], 1)
+        exact = next(r for r in rows if r['classification'] == 'EXACT_PAYLOAD_AND_GEOMETRY_MATCH')
+        self.assertEqual(exact['counterpart_address_hex'], '0x01000')
+        self.assertEqual(exact['counterpart_decoded_rom_sha256'], 'b' * 64)
+        self.assertEqual(exact['counterpart_target_role'], 'EL19A_TARGET_COUNTERPART_PINNED')
+        self.assertEqual(exact['target_identity_basis'], 'pinned_decoded_rom_sha256')
+        self.assertEqual(exact['counterpart_candidate_component_id'], 'CANDIDATE_FAMILY:A')
+        conflict = next(r for r in rows if r['classification'] == 'EXACT_PAYLOAD_GEOMETRY_OR_REPRESENTATION_CONFLICT')
+        self.assertEqual(conflict['counterpart_address_hex'], '0x02000')
+        self.assertIn('CONFLICT:', conflict['geometry_compatibility'])
+        weak = next(r for r in rows if r['classification'] == 'SAME_ADDRESS_ONLY_WEAK')
+        self.assertEqual(weak['counterpart_payload_sha256'], 'e' * 64)
+        self.assertNotEqual(weak['counterpart_payload_sha256'], payload['payload_sha256'])
+
+    def test_no_exact_match_unlinked_and_unsupported_keep_explicit_dispositions(self):
+        records = [
+            self._payload(payload_sha256='z' * 64, payload_match_key='z' * 64 + ':4'),
+            self._payload(extraction_disposition='UNLINKED_XML_IDENTITY', payload_sha256='', byte_length=None,
+                          payload_match_key='', identity_link_status='UNLINKED_XML_IDENTITY'),
+            self._payload(extraction_disposition='UNSUPPORTED_STORAGE_TYPE', storagetype_raw='bloblist',
+                          payload_sha256='', byte_length=None, payload_match_key=''),
+        ]
+        rows, summary = idx.build_xml_payload_crosswalk(records, [])
+        classes = summary['rows_by_classification']
+        self.assertEqual(classes['NO_EXACT_SCAN_PAYLOAD_MATCH'], 1)
+        self.assertEqual(classes['UNLINKED_XML_IDENTITY'], 1)
+        self.assertEqual(classes['UNSUPPORTED_OR_INCOMPLETE_XML_TABLE'], 1)
+        self.assertTrue(all(r['counterpart_decoded_rom_sha256'] == '' for r in rows))
+        self.assertTrue(all(r['is_target_proof'] is False for r in rows))
+
+    def test_build_index_writes_additive_crosswalk_tsv_from_reference_index(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            cross = root / 'cross.tsv'
+            write_tsv(cross, ['ROM_ID_Normalized', 'ROM_ID_AsListed', 'IsMasterROM', 'MasterROM_ID', 'Model', 'Make', 'VehicleYear', 'EngineCode', 'Transmission', 'SourceLine'], [])
+            ref = root / 'ref.json'
+            ref.write_text(json.dumps({
+                'schema': 'sh705x-ref-index-v1',
+                'xml_table_payload': {'records': [self._payload()]},
+                'lookups': {},
+            }), encoding='utf-8')
+            args = Namespace(
+                rom_id_crosswalk=str(cross), vehicle_catalog=None, ecu_fid_catalog=None,
+                scan_inventory=None, catalogue_dir=None, dat_scan_index=None,
+                base_table_objects=None, reference_index=str(ref),
+                target_decoded_sha256='b' * 64, out_dir=str(root / 'out'))
+            summary = idx.build_index(args)
+            self.assertEqual(summary['xml_crosswalk_schema'], idx.XML_CROSSWALK_SCHEMA)
+            self.assertEqual(summary['xml_table_payload_crosswalk_rows'], 1)
+            tsv_path = Path(args.out_dir) / 'nissan_xml_table_payload_crosswalk.tsv'
+            rows = idx.read_tsv(tsv_path)
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(list(rows[0].keys()), idx.XML_CROSSWALK_FIELDS)
+            self.assertEqual(rows[0]['classification'], 'NO_EXACT_SCAN_PAYLOAD_MATCH')
+            self.assertEqual(rows[0]['target_identity_basis'], 'not_pinned_to_el19a')
+
+
+class RunnerLooseM4rInputTests(unittest.TestCase):
+    """WO70049 additions must register the loose M4R packages by exact path."""
+
+    def test_runner_defaults_include_loose_m4r_a2ls_and_states(self):
+        import run_nissan_rom_family_index as runner
+
+        self.assertIn('EVIDENCE/renault new/m4r/RD9A0200_INV.A2L', runner.DEFAULT_A2L)
+        self.assertIn('EVIDENCE/renault new/m4r/m4r_2/RD96C000_INV.A2L', runner.DEFAULT_A2L)
+        expected_pairs = {
+            'EVIDENCE/renault new/m4r/m4r_2/RD96C000_INV.A2L:EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_BMS.ULP',
+            'EVIDENCE/renault new/m4r/m4r_2/RD96C000_INV.A2L:EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_2.S19',
+            'EVIDENCE/renault new/m4r/m4r_2/RD96C000_INV.A2L:EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_BMS_carti_RR.s19',
+            'EVIDENCE/renault new/m4r/RD9A0200_INV.A2L:EVIDENCE/renault new/m4r/D9A0201653_DOSMOT.S19',
+        }
+        self.assertTrue(expected_pairs.issubset(set(runner.DEFAULT_EMS3110_PAIRS)))
+        self.assertEqual(runner.M4R_PACKAGE_DIR.as_posix(), 'EVIDENCE/renault new/m4r')
+
+
+class PublishableJsonProjectionTests(unittest.TestCase):
+    def test_query_uses_query_level_relationships_and_tsv_pointer(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            index_path = root / 'index.json'
+            doc = {
+                'schema': idx.SCHEMA,
+                'summary': {},
+                'master_rom_codes': [],
+                'identifiers': [{'image_id': 'IMG1', 'normalized_identifier': 'CODE1'}],
+                'images': [{'image_id': 'IMG1', 'decoded_rom_sha256': 'abc'}],
+                'relationships': [{
+                    'image_a': 'IMG1',
+                    'image_b': 'IMG2',
+                    'relationship_types': ['IDENTICAL_CODE_REGION_HASH'],
+                    'relationship_score': 1.0,
+                    'evidence_boundary': 'DONOR_EVIDENCE_ONLY',
+                }],
+                'relationships_detail': {
+                    'path': 'nissan_rom_family_relationships.tsv',
+                    'row_count': 1,
+                    'note': 'Full evidence fields live in the companion TSV.',
+                },
+            }
+            index_path.write_text(json.dumps(doc), encoding='utf-8')
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                rc = idx.cmd_query(Namespace(index=str(index_path), rom_code='CODE1', fid='', sha256=''))
+            self.assertEqual(rc, 0)
+            result = json.loads(stdout.getvalue())
+            self.assertEqual(result['family_relationships'][0]['image_a'], 'IMG1')
+            self.assertEqual(result['family_relationships'][0]['evidence_boundary'], 'DONOR_EVIDENCE_ONLY')
+            self.assertEqual(doc['relationships_detail']['path'], 'nissan_rom_family_relationships.tsv')
+
+
 if __name__ == '__main__':
     unittest.main()
