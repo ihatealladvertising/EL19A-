@@ -14,9 +14,17 @@ The initial `candidate_register.csv` and `EVIDENCE/open_leads.csv` are compact h
 The user-authorized full-definition starting point remains:
 `CALIBRATIONS/EL19A_best_guess_provisional_full_definition.xml`.
 
-It is the **selected best-guess baseline**. Preserve it unchanged and refine the separate successor XML. The current successor is an iterative working definition with candidate names/categories/conversions where useful, while keeping structural evidence and semantic confidence distinct. Dispositions are INCLUDE — ESTABLISHED, INCLUDE — PROVISIONAL, or EXCLUDE.
+It is the **selected best-guess baseline**. Preserve it unchanged and refine the separate successor XML. The EL19A definition is a concrete, reachable deliverable and must progress in parallel with the SH705x workbench; do not wait for the generic toolchain to be complete. The current successor is an iterative working definition with candidate names/categories/conversions where useful, while keeping structural evidence and semantic confidence distinct. Dispositions are INCLUDE — ESTABLISHED, INCLUDE — PROVISIONAL, or EXCLUDE.
 
 The tiered WO65325 XML and merged V3 XML are useful historical comparison artifacts; they are not silently substituted for the selected full-definition baseline. Reconcile their proven corrections and later Findings before constructing a successor.
+
+## Release usability versus practical tuneability
+
+A **definition-usable** object needs target-backed address/address-space mapping, element type/width, byte order, exact extent and dimensions/geometry. If its physical axis or conversion is not established, represent the object honestly with raw scaling, a labelled sample-index/raw-query axis and a generic or provisional name. Do not exclude it solely because full reader mechanics, physical units or a downstream consumer remain unresolved.
+
+A **practically tuneable** object needs enough additional information to choose the intended operating region/cells defensibly and relate a change to an observable response. That may come from target-side axis/query/consumer tracing or a repeatable empirical operating-point/response correlation. Complete understanding of the entire ECU strategy or MBT calculation is not a universal prerequisite. However, structural correctness alone does not prove that an unknown cell corresponds to a particular RPM/load/temperature or that changing it will have a predictable effect.
+
+Therefore, investigate axes, scaling and consumers selectively where they unlock a high-value map or a concrete tuning question. Do not make complete physical-axis identification for every object a blanket gate to a useful definition release. Keep raw/provisional objects visibly distinct from established physical tuning controls.
 
 ## Working rules
 
