@@ -14,14 +14,14 @@
 - **Current Workbook:** `WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V58_WO65114_ThinReferenceCloseout_2026-11-21.xlsx` (149 sheets)
 - **XML Baseline:** `public/assets/aistudio/EL19A_merged_definition_v3_08a300db.xml` + `EL19A_ignition_decoded_fragment_33ea8e67.xml`
 - **Catalog Staging:** `CALIBRATIONS/discovered_tables_catalog.csv`
-- **Parsed Records:** `823` total (`28` structured v4, `795` legacy)
+- **Parsed Records:** `836` total (`41` structured v4, `795` legacy)
 
 ## Lane Allocation (Zero-Collision Prefixes)
 
 | Lane | ID Range | Highest Used | Next Free | Session Assignment |
 |---|---|---|---|---|
 | `git-1` | `WO65200`–`WO69999` | `WO66051` | `WO66052` | Primary Git IDE / coordinator worker lane |
-| `aistudio` | `WO70000`–`WO79999` | `WO70064` | `WO70065` | Stateless AI Studio container lane (no local .git; disjoint files only) |
+| `aistudio` | `WO70000`–`WO79999` | `WO70077` | `WO70078` | Stateless AI Studio container lane (no local .git; disjoint files only) |
 | `git-2` | `WO80000`–`WO89999` | — | `WO80000` | Secondary Git IDE / parallel external worker lane |
 | `reserve` | `WO90000`–`WO99999` | — | `WO90000` | Reserved synthesis / coordinator batch lane |
 
@@ -47,6 +47,19 @@ _No active hex/key scope locks held._
 | [WO70062](WO70062.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70055`, `WO70060` | Audit safe structured-metadata backfill for legacy work orders |
 | [WO70063](WO70063.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70055`, `WO70062` | Build a non-destructive legacy work-order metadata sidecar |
 | [WO70064](WO70064.md) | `RESERVED` | WAITING_DEPS | P3 | `WO70056`, `WO70058`, `WO70059`, `WO70061`, `WO70063` | Refactor workbench command boundaries after regression hardening |
+| [WO70065](WO70065.md) | `RESERVED` | READY | P1 | `WO70051`, `WO70055` | Prove or bound the EL19A file-offset versus ROM-effective-address domain |
+| [WO70066](WO70066.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70055`, `WO70056` | Specify the remaining R1 synthetic regression matrix for canonical SH705x modules |
+| [WO70067](WO70067.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70055`, `WO70056`, `WO70066` | Implement the R1 synthetic regression foundation for canonical SH705x data contracts |
+| [WO70068](WO70068.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70055`, `WO70067` | Retire duplicate A2L parsers and the matcher fixed-buffer ROM loader |
+| [WO70069](WO70069.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70055`, `WO70067` | Extract the SH705x processor backend and Nissan ECU profiles |
+| [WO70070](WO70070.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70041`, `WO70042`, `WO70043`, `WO70044`, `WO70067`, `WO70069` | Specify Reader Trace v0.2 control-flow and per-call provenance |
+| [WO70071](WO70071.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70067`, `WO70069`, `WO70070` | Implement Reader Trace v0.2 bounded CFG and per-call state propagation |
+| [WO70072](WO70072.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70051`, `WO70055`, `WO70059`, `WO70065`, `WO70067` | Specify deterministic EL19A 1.0 definition provenance and build manifest |
+| [WO70073](WO70073.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70006`, `WO70058`, `WO70059`, `WO70065`, `WO70067`, `WO70072` | Implement deterministic EL19A 1.0 build and provenance manifest |
+| [WO70074](WO70074.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70031`, `WO70051`, `WO70055`, `WO70059`, `WO70066`, `WO70067` | Specify a deterministic evidence-gap and investigation work-order generator |
+| [WO70075](WO70075.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70059`, `WO70067`, `WO70074` | Implement the deterministic evidence-gap analyzer and draft-WO generator |
+| [WO70076](WO70076.md) | `RESERVED` | WAITING_DEPS | P3 | `WO70055`, `WO70058`, `WO70059`, `WO70067`, `WO70069` | Implement hash-validated optional evidence providers for the SH705x workbench |
+| [WO70077](WO70077.md) | `RESERVED` | WAITING_DEPS | P3 | `WO70074`, `WO70075`, `WO70076` | Design the optional AI advisory and local-model integration boundary |
 
 ## Recent Closed Structured Work Orders
 
