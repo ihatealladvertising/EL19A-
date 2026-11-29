@@ -22,6 +22,7 @@ This is the pinned numeric-address and structural-evidence input for the next Ni
 
 - `EL19A_CALIBRATION_ADDRESS_REGISTER_v1.json` — canonical versioned object model.
 - `EL19A_CALIBRATION_ADDRESS_REGISTER_v1.tsv` — flat export with source fields retained and normalized registry columns appended.
+- `EL19A_ADDRESS_SOURCE_CROSSWALK_v1.tsv` — 3,044 source-level rows from both scope matrices, both XML definitions (including nested axis/child declarations), the discovered-table catalogue and donor payload comparisons. The exact raw source records and Git blob IDs are retained.
 
 ## Address and evidence rules
 
@@ -49,3 +50,11 @@ Version 1 is frozen. Corrections require a new version, pinned inputs, an explic
 ## Preserved source parse warning
 
 `CALIBRATIONS/RELEASE1_SCOPE_MATRIX_R1.csv` source line 71 (`0x0924E`) has 18 parsed fields for a 17-column header because an embedded comma in `evidence_links` is unquoted. The canonical JSON preserves the exact raw line, source Git blob SHA, line number, parsed/expected field counts and warning. The register does not repair or silently reinterpret that source row; use the independently reconciled WO70031/FND-000004 evidence for its current target-side description.
+
+## XML declaration reconciliation
+
+- Release 1 XML: 254 top-level address-bearing declarations, 254 unique normalized addresses, plus 145 nested address-bearing axis/child declarations.
+- Best-guess XML: 261 top-level address-bearing declarations but 254 unique normalized addresses, plus 142 nested address-bearing declarations. Its seven repeated/overlay declarations occur at `0x09B2E`, `0x09C2E`, `0x09DAE` (three declarations each) and `0x0E904` (two declarations).
+- Both XMLs therefore share the same 254 unique top-level numeric addresses. The seven extra best-guess declarations are not seven new unique addresses; they are retained separately in the source crosswalk.
+
+The source crosswalk has 3,044 data rows across six source families: R1 scope matrix 261, base scope matrix 261, Release 1 XML 399, best-guess XML 403, discovered-table catalogue 185 and WO70026 donor-conservation rows 1,535. It classifies 515 top-level XML declarations and 287 nested axis/child declarations. The one malformed R1 scope row is retained as a raw source record and flagged.
