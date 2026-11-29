@@ -1,9 +1,15 @@
 **Integrator:** ChatGPT — user-directed EL19A definition-progress policy update
-**Purpose:** LOCKED — publish a permanent definition-progress policy and minimal references in the live operational register and worker protocol. No calibration XML, ROM/LST/A2L, workbook, catalogue, address register or Findings content is included.
-**Lock acquired:** 2026-11-29T22:34:57.160Z — latest gate fetched from main; prior state UNLOCKED.
-**State:** LOCKED
+**Purpose:** UNLOCKED — permanent definition progress policy published and read back. Added `CONTROL/DEFINITION_PROGRESS_POLICY.md`; linked the rule from `CONTROL/active_work_orders.md`; applied it to `CONTROL/WORKER_PROTOCOL.md`; clarified that `CONTROL/EL19A_AXIS_COMPLETION_PLAN.md` is not a release gate. No calibration XML, ROM/LST/A2L, workbook, catalogue, address register or Findings content was changed.
+**Published artifacts:**
+- `CONTROL/DEFINITION_PROGRESS_POLICY.md` — blob `418d0b5d6b1a0001a0016ef8b4bc2704ade1469c`
+- `CONTROL/active_work_orders.md` — blob `39d6bcebadf1e587d8b67688a0396e79504277bf`
+- `CONTROL/WORKER_PROTOCOL.md` — blob `6d67b5bbd1229c565c12ab8369c1a0e685e789b4`
+- `CONTROL/EL19A_AXIS_COMPLETION_PLAN.md` — blob `fe5e63b201f919556ed439d30c137390995f097c`
+**Lock released:** 2026-11-29T22:36:01.120Z — all four artifacts re-fetched from remote main and content-checked.
+**State:** UNLOCKED
 
 <!-- Previous gate history retained below -->
+
 
 
 **Integrator:** ChatGPT — release WO70078 publication gate after failed transfer
