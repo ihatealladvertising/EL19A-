@@ -34,8 +34,7 @@ _No active hex/key scope locks held._
 | [WO70061](WO70061.md) | `RESERVED` | READY | P1 | `WO70055`, `WO70056`, `WO70060` | Implement multi-donor scalar alignment and duplicate safeguards |
 | [WO70063](WO70063.md) | `RESERVED` | READY | P2 | `WO70055`, `WO70062` | Build a non-destructive legacy work-order metadata sidecar |
 | [WO70064](WO70064.md) | `RESERVED` | WAITING_DEPS | P3 | `WO70056`, `WO70058`, `WO70059`, `WO70061`, `WO70063` | Refactor workbench command boundaries after regression hardening |
-| [WO70066](WO70066.md) | `RESERVED` | READY | P1 | `WO70055`, `WO70056` | Specify the remaining R1 synthetic regression matrix for canonical SH705x modules |
-| [WO70067](WO70067.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70055`, `WO70056`, `WO70066` | Implement the R1 synthetic regression foundation for canonical SH705x data contracts |
+| [WO70067](WO70067.md) | `RESERVED` | READY | P1 | `WO70055`, `WO70056`, `WO70066` | Implement the R1 synthetic regression foundation for canonical SH705x data contracts |
 | [WO70068](WO70068.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70055`, `WO70067` | Retire duplicate A2L parsers and the matcher fixed-buffer ROM loader |
 | [WO70069](WO70069.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70055`, `WO70067` | Extract the SH705x processor backend and Nissan ECU profiles |
 | [WO70070](WO70070.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70041`, `WO70042`, `WO70043`, `WO70044`, `WO70067`, `WO70069` | Specify Reader Trace v0.2 control-flow and per-call provenance |
@@ -51,6 +50,7 @@ _No active hex/key scope locks held._
 
 | WO | Lane | Priority | Owner | Closed/Claimed Timestamp | Title |
 |---|---|---|---|---|---|
+| [WO70066](WO70066.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-29T07:18:18Z` | Specify the remaining R1 synthetic regression matrix for canonical SH705x modules |
 | [WO70065](WO70065.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-29T07:03:44Z` | Prove or bound the EL19A file-offset versus ROM-effective-address domain |
 | [WO70062](WO70062.md) | `aistudio` | P2 | `aistudio-workbench-design-worker1` | `2026-11-29T06:52:40Z` | Audit safe structured-metadata backfill for legacy work orders |
 | [WO70060](WO70060.md) | `aistudio` | P1 | `aistudio-workbench-design-worker1` | `2026-11-29T06:40:10Z` | Specify donor-independence and scalar-alignment safeguards |
