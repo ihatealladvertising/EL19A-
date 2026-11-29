@@ -6,14 +6,14 @@
 - **Current Workbook:** `WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V58_WO65114_ThinReferenceCloseout_2026-11-21.xlsx` (149 sheets)
 - **XML Baseline:** `public/assets/aistudio/EL19A_merged_definition_v3_08a300db.xml` + `EL19A_ignition_decoded_fragment_33ea8e67.xml`
 - **Catalog Staging:** `CALIBRATIONS/discovered_tables_catalog.csv`
-- **Parsed Records:** `845` total (`51` structured v4, `794` legacy)
+- **Parsed Records:** `847` total (`53` structured v4, `794` legacy)
 
 ## Lane Allocation (Zero-Collision Prefixes)
 
 | Lane | ID Range | Highest Used | Next Free | Session Assignment |
 |---|---|---|---|---|
 | `git-1` | `WO65200`–`WO69999` | `WO66051` | `WO66052` | Primary Git IDE / coordinator worker lane |
-| `aistudio` | `WO70000`–`WO79999` | `WO70086` | `WO70087` | Stateless AI Studio container lane (no local .git; disjoint files only) |
+| `aistudio` | `WO70000`–`WO79999` | `WO70088` | `WO70089` | Stateless AI Studio container lane (no local .git; disjoint files only) |
 | `git-2` | `WO80000`–`WO89999` | — | `WO80000` | Secondary Git IDE / parallel external worker lane |
 | `reserve` | `WO90000`–`WO99999` | — | `WO90000` | Reserved synthesis / coordinator batch lane |
 
@@ -21,7 +21,7 @@
 
 | WO | Lane | Priority | Owner | Claimed At | Lease Health | Target Scope |
 |---|---|---|---|---|---|---|
-| [WO70074](WO70074.md) | `aistudio` | P2 | `aistudio-sh705x-worker1` | `2026-11-29T22:50:46Z` | OK (0.0h / 24h) | `repo:control/sh705x_investigation_generator_spec.md`, `repo:evidence/wo70074_investigation_gap_model.tsv`, `tool:investigation-generator-spec`, `control:wo70074` |
+| [WO70074](WO70074.md) | `aistudio` | P2 | `aistudio-sh705x-worker1` | `2026-11-29T22:50:46Z` | OK (0.1h / 24h) | `repo:control/sh705x_investigation_generator_spec.md`, `repo:evidence/wo70074_investigation_gap_model.tsv`, `tool:investigation-generator-spec`, `control:wo70074` |
 
 ## Target Scope Lock Table
 
@@ -49,6 +49,8 @@
 | [WO70084](WO70084.md) | `RESERVED` | READY | P1 | `WO70078`, `WO65109`, `WO65179`, `WO65217` | Trace EL19A ignition-family map-pointer callers and runtime selection |
 | [WO70085](WO70085.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70084`, `WO70078`, `WO65109`, `WO65179`, `WO65217` | Trace EL19A ignition-family X/Y query producers and lookup domains |
 | [WO70086](WO70086.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70085`, `WO70084`, `WO65109`, `WO65217` | Trace EL19A ignition-family result-byte, bit-7 and first-consumer semantics |
+| [WO70087](WO70087.md) | `RESERVED` | READY | P1 | `WO70031`, `WO70051`, `WO70053`, `WO70054`, `WO70078`, `WO70083` | Publish EL19A 1.2 with a provisional ignition-map family and object confidence metadata |
+| [WO70088](WO70088.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70079`, `WO70086`, `WO70078`, `WO65179` | Trace first consumers for selected non-ignition EL19A map families |
 
 ## Recent Closed Structured Work Orders
 
