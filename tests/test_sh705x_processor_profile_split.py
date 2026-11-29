@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""WO70069 synthetic tests for the SH-2 processor backend / Nissan profile split.
+
+All ROM bytes are synthetic fixtures under tests/fixtures/wo70069. No protected
+ROM, LST, A2L, XML, donor image, IDA database or network service is read. The
+pristine parity fixture records the pre-refactor scanner output from Git blob
+``bf2b68b7b0cf88fd526ede20d1af180cf0b7a703`` at base commit
+``7c92320f0faec4ffc07de7b0e94700cffddcc107`` (see CONTROL/WO70069.md).
+"""
+import base64
+import dataclasses
+import hashlib
+import json
+import struct
+import sys
+import unittest
+import zlib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+for candidate in (str(ROOT), str(ROOT / "tools")):
+    if candidate not in sys.path:
+        sys.path.insert(0, candidate)
+
+from lib.romtool.processors import sh705x as backend  # noqa: E402
+from lib.romtool.profiles import nissan_sh705x as profile  # noqa: E402
+import sh7058_cross_rom_scanner as scanner  # noqa: E402
+
+FIX = Path(__file__).resolve().parent / "fixtures" / "wo70069"
+GOLD = json.loads((FIX / "pristine_parity.json").read_text(encoding="utf-8"))
+ROM = zlib.decompress(base64.b64decode(GOLD["rom_zlib_base64"]))
+
+
+def w16(rom, addr, value):
+    struct.pack_into(">H", rom, addr, value)
+
+
+def w32(rom, addr, value):
+    struct.pack_into(">I", rom, addr, value)
+
+
+class ProcessorBoundaryTests(unittest.TestCase):
+    """The neutral backend holds instruction semantics and no ECU data."""
+
+    maxDiff = None
+
+    def test_backend_contains_no_ecu_identity_band_or_checksum_constant(self):
+        source = (ROOT / "lib" / "romtool" / "processors" / "sh705x.py").read_text(encoding="utf-8")
+        forbidden = (
+            "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+            "8CMCKRN5",
+            "VERSA f501.bin",
+            "0x15000", "0x8200", "0x04000", "0x80000", "0x14000",
+            "0x20000", "0x4F22", "0x05000", "0x10000",
+        )
+        for token in forbidden:
+            with self.subTest(token=token):
+                self.assertNotIn(token, source)
+        self.assertNotIn("from ..profiles", source)
+        self.assertNotIn("import lib.romtool.profiles", source)
+
+    def test_instruction_decode_fields_and_support_status(self):
+        fields = backend.decode_instruction(0xD108)
+        self.assertEqual(dataclasses.asdict(fields), {
+            "word": 0xD108, "top": 0xD, "n": 1, "m": 0, "imm8": 0x08, "imm12": 0x108,
+        })
+        supported = backend.instruction_support(0x600C)
+        self.assertEqual(supported["status"], "supported")
+        self.assertEqual(supported["fields"]["n"], 0)
+        self.assertEqual(supported["fields"]["m"], 0)
+        unsupported = backend.instruction_support(0x1234)
+        self.assertEqual(unsupported["status"], "unsupported")
+        self.assertEqual(unsupported["reason"], "instruction_family_not_modelled_by_sh705x_backend")
+
+    def test_pc_relative_pool_alignment_and_sign_rules(self):
+        rom = bytearray(0x100)
+        w32(rom, 0x24, 0xDEADBEEF)
+        w16(rom, 0x46, 0xFF80)
+        self.assertEqual(backend.resolve_pc_relative_pool(bytes(rom), 0x10, 0xD104), 0xDEADBEEF)
+        self.assertEqual(backend.resolve_pc_relative_pool(bytes(rom), 0x40, 0x9001), 0xFFFFFF80)
+        self.assertIsNone(backend.resolve_pc_relative_pool(bytes(rom), 0x10, 0x6003))
+        self.assertIsNone(backend.resolve_pc_relative_pool(bytes(rom), 0xF0, 0xD10F))
+        long_status = backend.pool_reference_status(bytes(rom), 0x10, 0xD104)
+        self.assertEqual(long_status["status"], "resolved")
+        self.assertEqual(long_status["pool_kind"], "mov.l")
+        self.assertEqual(backend.pool_reference_status(bytes(rom), 0x10, 0x6003)["status"], "unsupported")
+
+    def test_bsr_displacement_and_delay_slot_classification(self):
+        self.assertEqual(backend.s12(0x7FF), 2047)
+        self.assertEqual(backend.s12(0x800), -2048)
+        self.assertEqual(backend.bsr_target(0x2100, 0xBF7E), 0x2000)
+        rom = bytearray(0x2200)
+        w16(rom, 0x2100, 0xB000 | 0x7FE)
+        w16(rom, 0x2102, 0x650C)
+        slot = backend.classify_delay_slot(bytes(rom), 0x2100, "bsr")
+        self.assertEqual(slot["status"], "present")
+        self.assertEqual(slot["pc_hex"], "0x02102")
+        self.assertEqual(slot["word"], 0x650C)
+        self.assertEqual(slot["instruction_status"], "supported")
+        self.assertEqual(slot["fields"]["n"], 5)
+        self.assertEqual(slot["fields"]["m"], 0)
+        missing = backend.classify_delay_slot(bytes(rom), 0x21FE, "bsr")
+        self.assertEqual(missing["status"], "unavailable")
+        self.assertEqual(missing["reason"], "delay_slot_out_of_bounds")
+
+    def test_register_window_byte_extension_and_signed_extension(self):
+        rom = bytearray(0x200)
+        w32(rom, 0x40, 0x000001FF)
+        w16(rom, 0x10, 0xD00B)  # mov.l @(44,PC),r0
+        w16(rom, 0x22, 0x650C)  # extu.b r0,r5 in the delay slot
+        windows = backend.track_register_window(bytes(rom), 0x20, 0x00, 0x650C, None)
+        self.assertEqual(windows[0], 0x000001FF)
+        self.assertEqual(windows[5], 0xFF)
+
+        rom2 = bytearray(0x200)
+        w16(rom2, 0x10, 0xE0FF)  # mov #-1,r0
+        w16(rom2, 0x22, 0x650E)  # exts.b r0,r5 in the delay slot
+        signed = backend.track_register_window(bytes(rom2), 0x20, 0x00, 0x650E, None)
+        self.assertEqual(signed[0], 0xFFFFFFFF)
+        self.assertEqual(signed[5], 0xFFFFFFFF)
+
+    def test_helper_call_policy_keeps_call_shape_without_ecu_data(self):
+        helpers = {
+            0x15000: backend.HelperSpec(0x15000, "2D_IMPL", "uint8", 4, 1, "implicit_u8", ""),
+        }
+        policy = backend.HelperCallPolicy(
+            helper_addresses=frozenset(helpers),
+            calibration_low=0x15000,
+            calibration_high=0x20000,
+            helper_band_low=0x15000,
+            helper_band_high=0x15000,
+        )
+        rom = bytearray(0x18000)
+        disp = (0x15000 - (0x15F04 + 4)) // 2
+        w16(rom, 0x15F04, 0xB000 | (disp & 0xFFF))
+        w16(rom, 0x15F06, 0xD406)
+        w32(rom, 0x15F20, 0x16000)
+        calls = backend.extract_helper_calls(bytes(rom), helpers, 0x15F00, policy)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0]["call_form"], "bsr")
+        self.assertEqual(calls[0]["helper"], 0x15000)
+        self.assertEqual(calls[0]["table"], 0x16000)
+        self.assertEqual(set(calls[0]), {
+            "call_pc", "call_form", "target_load_pc", "target_register", "target_register_moves",
+            "call_instruction", "delay_slot", "scan_start", "helper", "kind", "elem_type",
+            "dim1", "dim2", "axis1_type", "axis2_type", "table", "axis1", "axis2",
+            "raw_r4", "raw_r5", "raw_r6",
+        })
+
+
+class NissanProfileTests(unittest.TestCase):
+    def test_layout_branches_come_from_profile_constants(self):
+        empty = profile.infer_layout(b"\x00" * 0x100, {})
+        self.assertEqual(empty, (0x20000, 0x04000, 0x20000))
+        early = profile.infer_layout(b"\x00" * 0x100, {0x06000: profile.HelperSpec(0x6000, "2D_IMPL", "uint8", 1, 1, "implicit_u8", "")})
+        self.assertEqual(early, (0x06200, 0x06200, 0x14000))
+        mid = profile.infer_layout(b"\x00" * 0x100, {0x15000: profile.HelperSpec(0x15000, "2D_IMPL", "uint8", 1, 1, "implicit_u8", "")})
+        self.assertEqual(mid, (0x15000, 0x04000, 0x15000))
+
+    def test_profile_policy_translates_bands_into_neutral_parameters(self):
+        helpers = {0x15000: profile.HelperSpec(0x15000, "2D_AXIS", "uint8", 8, 1, "uint8", "")}
+        layout = profile.infer_layout(b"\x00" * 0x100, helpers)
+        policy = profile.make_helper_call_policy(helpers, layout)
+        self.assertEqual(policy.helper_addresses, frozenset({0x15000}))
+        self.assertEqual(policy.register_window_bytes, 56)
+        self.assertEqual(policy.call_band_padding, 0x100)
+        self.assertEqual(policy.calibration_band_padding, 0x200)
+        with self.assertRaises(ValueError):
+            profile.make_helper_call_policy({}, layout)
+
+    def test_profile_identity_and_checksum_data_is_explicitly_unavailable(self):
+        self.assertEqual(profile.EL19A_IDENTITY["fid"], "8CMCKRN5")
+        self.assertEqual(profile.EL19A_IDENTITY["processor_profile"], "SH7058")
+        self.assertEqual(profile.EL19A_IDENTITY["availability"], "UNAVAILABLE")
+        self.assertEqual(
+            profile.EL19A_IDENTITY["decoded_sha256"],
+            "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        )
+        self.assertEqual(profile.EL19A_CHECKSUM_OFFSETS["cal16_address"], 0x8200)
+        summary = profile.profile_summary()
+        self.assertEqual(summary["el19a_identity"], profile.EL19A_IDENTITY)
+        self.assertEqual(summary["el19a_checksum_offsets"], profile.EL19A_CHECKSUM_OFFSETS)
+        self.assertEqual(summary["helper_search"], {"low": 0x04000, "high_exclusive": 0x80000})
+
+    def test_search_sub_classification_exposes_unknown_state(self):
+        rom = bytearray(0x4000)
+        w16(rom, 0x2000, 0x000D)
+        w16(rom, 0x2100, 0x8400)
+        self.assertEqual(profile.classify_search_sub(bytes(rom), 0x2000), ("uint16", "unsigned"))
+        self.assertEqual(profile.classify_search_sub(bytes(rom), 0x2100), ("uint8", "unsigned"))
+        self.assertEqual(profile.classify_search_sub(bytes(rom), 0x0000), ("unknown", "unknown"))
+
+    def test_three_and_four_dimensional_stub_discovery(self):
+        rom = bytearray(0x18000)
+        # 3D_AXIS pattern C at 0x16000.
+        for addr, word in {
+            0x16000: 0x4F22, 0x16002: 0x2F46, 0x16004: 0x677C, 0x16006: 0x6053,
+            0x16008: 0x6573, 0x1600A: 0xD708, 0x1600C: 0x470B, 0x1600E: 0xE403,
+            0x16010: 0xD704, 0x16012: 0x470B, 0x16014: 0xD708, 0x16016: 0x472B,
+            0x16018: 0x470B, 0x1601A: 0xE402, 0x1601C: 0x472B, 0x1601E: 0xE50A,
+        }.items():
+            w16(rom, addr, word)
+        w32(rom, 0x1602C, 0x16800)  # axis1 search sub
+        w32(rom, 0x16024, 0x16900)  # axis2 search sub
+        w32(rom, 0x16038, 0x16A00)  # interpolation tail
+        w16(rom, 0x16900, 0x000D)
+        w16(rom, 0x16A00, 0x8500)
+        # 3D_IMPL pattern D at 0x17000.
+        for addr, word in {
+            0x17000: 0x4F22, 0x17002: 0x2F86, 0x17004: 0x2F46, 0x17006: 0x636C,
+            0x17008: 0xD700, 0x1700A: 0x645C, 0x1700C: 0x470B, 0x1700E: 0xE500,
+            0x17010: 0x472B, 0x17012: 0xE50A,
+        }.items():
+            w16(rom, addr, word)
+
+        helpers = profile.discover_helpers(bytes(rom))
+        self.assertEqual(sorted(helpers), [0x16000, 0x17000])
+        self.assertEqual(
+            dataclasses.asdict(helpers[0x16000]),
+            {"addr": 0x16000, "kind": "3D_AXIS", "elem_type": "uint16", "dim1": 4, "dim2": 10,
+             "axis1_type": "uint8", "axis2_type": "uint16", "sub_search1": 0x16800, "sub_search2": 0x16900},
+        )
+        self.assertEqual(
+            dataclasses.asdict(helpers[0x17000]),
+            {"addr": 0x17000, "kind": "3D_IMPL", "elem_type": "uint8", "dim1": 10, "dim2": 10,
+             "axis1_type": "implicit_u8", "axis2_type": "implicit_u8", "sub_search1": 0, "sub_search2": 0},
+        )
+
+
+class ScannerAdapterParityTests(unittest.TestCase):
+    maxDiff = None
+
+    def test_adapter_preserves_every_downstream_public_name(self):
+        required = (
+            "HelperSpec", "_address_hex", "_element_width", "_export_span", "read_rom_bytes",
+            "resolve_pc_pool", "u16", "s16", "u32", "s8", "s12", "classify_search_sub",
+            "discover_helpers", "infer_layout", "extract_calls", "_call_context",
+            "build_scan_export", "load_xml_tables", "build_cross_rom_comparisons",
+            "write_machine_exports", "main",
+        )
+        for name in required:
+            with self.subTest(name=name):
+                self.assertTrue(hasattr(scanner, name))
+        self.assertIs(scanner.resolve_pc_pool, backend.resolve_pc_relative_pool)
+        self.assertIs(scanner._call_context, profile.build_call_context)
+
+    def test_pristine_golden_outputs_match_after_adaptation(self):
+        helpers = scanner.discover_helpers(ROM)
+        layout = scanner.infer_layout(ROM, helpers)
+        calls = scanner.extract_calls(ROM, helpers)
+        export = scanner.build_scan_export("synthetic-backend-parity.bin", ROM, helpers, calls)
+        export["tool"]["source_sha256"] = "NORMALIZED_SOURCE_HASH"
+        export["tool"]["python_version"] = "NORMALIZED_PYTHON"
+        export["tool"]["command_line"] = ["NORMALIZED"]
+
+        actual_helpers = {f"0x{a:05X}": dataclasses.asdict(h) for a, h in sorted(helpers.items())}
+        self.assertEqual(actual_helpers, GOLD["expectations"]["helpers"])
+        self.assertEqual(list(layout), GOLD["expectations"]["layout"])
+        self.assertEqual(calls, GOLD["expectations"]["calls"])
+        self.assertEqual(export, GOLD["expectations"]["export"])
+
+    def test_golden_fixture_rom_is_self_consistent(self):
+        self.assertEqual(len(ROM), GOLD["rom_bytes"])
+        self.assertEqual(hashlib.sha256(ROM).hexdigest(), GOLD["rom_sha256"])
+        self.assertEqual(GOLD["format"], "w1-wo70069-pristine-parity-v1")
+
+
+if __name__ == "__main__":
+    unittest.main()

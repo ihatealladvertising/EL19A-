@@ -13,13 +13,34 @@ import csv
 import hashlib
 import json
 import sys
-import struct
 import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter, defaultdict
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional
+
+# Thin adapter over the neutral SH-2 backend and the Nissan SH705x profile.
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from lib.romtool.processors.sh705x import (  # noqa: E402
+    HelperSpec,
+    extract_helper_calls,
+    resolve_pc_relative_pool,
+    s12,
+    s16,
+    s8,
+    u16,
+    u32,
+)
+from lib.romtool.profiles.nissan_sh705x import (  # noqa: E402
+    build_call_context,
+    classify_search_sub,
+    discover_helpers,
+    infer_layout,
+    make_helper_call_policy,
+)
 
 
 def read_rom_bytes(path: Path) -> bytes:
@@ -35,417 +56,23 @@ def read_rom_bytes(path: Path) -> bytes:
     return path.read_bytes()
 
 
-def u16(rom: bytes, pc: int) -> int:
-    return struct.unpack(">H", rom[pc : pc + 2])[0]
+# ---------------------------------------------------------------------------
+# Thin adapter: processor semantics and ECU data now live under lib/romtool.
+# Historical public names are retained for the proven tools/ importers.
+# ---------------------------------------------------------------------------
 
-
-def s16(rom: bytes, pc: int) -> int:
-    return struct.unpack(">h", rom[pc : pc + 2])[0]
-
-
-def u32(rom: bytes, pc: int) -> int:
-    return struct.unpack(">I", rom[pc : pc + 4])[0]
-
-
-def s8(v: int) -> int:
-    return v - 256 if v >= 128 else v
-
-
-def s12(v: int) -> int:
-    return v - 4096 if v >= 2048 else v
-
-
-def resolve_pc_pool(rom: bytes, pc: int, insn: int) -> Optional[int]:
-    """Resolve `mov.l @(d,PC),rN` (0xDNxx) or `mov.w @(d,PC),rN` (0x9Nxx) to its 32-bit loaded value."""
-    top = (insn >> 12) & 0xF
-    if top == 0xD:
-        ea = (pc & ~3) + 4 + (insn & 0xFF) * 4
-        if ea + 4 <= len(rom):
-            return u32(rom, ea)
-    elif top == 0x9:
-        ea = pc + 4 + (insn & 0xFF) * 2
-        if ea + 2 <= len(rom):
-            return s16(rom, ea) & 0xFFFFFFFF
-    return None
-
-
-@dataclass
-class HelperSpec:
-    addr: int
-    kind: str          # "2D_IMPL", "2D_AXIS", "3D_IMPL", "3D_AXIS"
-    elem_type: str     # "uint8", "int8", "uint16", "int16", "unknown"
-    dim1: int
-    dim2: int
-    axis1_type: str    # "uint8", "uint16", "implicit_u8", "implicit_u16", "unknown"
-    axis2_type: str    # "", "uint8", "uint16", "implicit_u8", "implicit_u16", "unknown"
-    sub_search1: int = 0
-    sub_search2: int = 0
-
-
-def classify_search_sub(rom: bytes, sub_addr: int) -> Tuple[str, str]:
-    """Classify an axis-search or interp sub-helper."""
-    if not (0x02000 <= sub_addr < len(rom) - 32):
-        return ("unknown", "unknown")
-    insns = [u16(rom, sub_addr + 2 * i) for i in range(28)]
-    has_mov_b_idx = any((w & 0xF00F) == 0x000C or (w & 0xFF00) == 0x8400 for w in insns)
-    has_mov_w_idx = any((w & 0xF00F) == 0x000D or (w & 0xFF00) == 0x8500 for w in insns)
-    has_exts = any((w & 0xF00E) == 0x600E for w in insns)
-    if any((w & 0xF0FF) == 0x4000 for w in insns[:8]):
-        return ("uint16", "signed" if has_exts else "unsigned")
-    if has_mov_b_idx and not has_mov_w_idx:
-        return ("uint8", "signed" if has_exts else "unsigned")
-    if has_mov_w_idx:
-        return ("uint16", "signed" if has_exts else "unsigned")
-    return ("unknown", "signed" if has_exts else "unsigned")
-
-
-def discover_helpers(rom: bytes, search_lo: int = 0x04000, search_hi: int = 0x80000) -> Dict[int, HelperSpec]:
-    """
-    Auto-locate Nissan/Hitachi lookup helpers by matching the 4 structural stub idioms
-    across pre-cal (0x05xxx..0x07xxx, `mov.w` 0x97xx/0x96xx) and post-cal (0x15xxx..0x27xxx, `mov.l` 0xD7xx/0xD6xx) layouts.
-    """
-    helpers: Dict[int, HelperSpec] = {}
-    n = min(search_hi, len(rom) - 64)
-
-    for pc in range(search_lo, n, 2):
-        w0 = u16(rom, pc)
-        w1 = u16(rom, pc + 2)
-        w2 = u16(rom, pc + 4)
-        w3 = u16(rom, pc + 6)
-        w4 = u16(rom, pc + 8)
-        w5 = u16(rom, pc + 10)
-
-        # Pattern A: 2D implicit fixed-grid stub
-        # 90xx/D0xx; 655C/655D (extu.b/w r5,r5); 3502 (cmp/hs r0,r5); 8902 (bt +4); D6xx/96xx; 462B (jmp @r6)
-        if (w0 & 0xFF00) in (0x9000, 0xD000) and w1 in (0x655C, 0x655D) and w2 == 0x3502 and w3 == 0x8902 and (w4 & 0xFF00) in (0xD600, 0x9600) and w5 == 0x462B:
-            max_val = u16(rom, pc + 4 + (w0 & 0xFF) * 2) if (w0 & 0xFF00) == 0x9000 else u32(rom, (pc & ~3) + 4 + (w0 & 0xFF) * 4)
-            tail = resolve_pc_pool(rom, pc + 8, w4) or 0
-            w7 = u16(rom, pc + 14)
-            w8 = u16(rom, pc + 16)
-            w9 = u16(rom, pc + 18)
-            is_u8_query = (w1 == 0x655C)
-            ax_t = "implicit_u8" if is_u8_query else "implicit_u16"
-
-            # Determine element type from clamp return instruction (844x / 854x or 74xx + 000B + 6040/6041)
-            is_word_elem = False
-            elem_t = "unknown"
-            if (w8 & 0xFF00) == 0x8400:
-                is_word_elem = False
-                elem_t = "int8" if (0x02000 <= tail < len(rom) - 36 and any((u16(rom, tail + 2 * i) & 0xF00F) == 0x600E for i in range(18))) else "uint8"
-            elif (w8 & 0xFF00) == 0x8500:
-                is_word_elem = True
-                elem_t = "int16" if (0x02000 <= tail < len(rom) - 36 and any((u16(rom, tail + 2 * i) & 0xF00F) == 0x600F for i in range(18))) else "uint16"
-            elif (w7 & 0xFF00) == 0x7400 and w8 == 0x000B and w9 in (0x6040, 0x6041):
-                is_word_elem = (w9 == 0x6041)
-                if is_word_elem:
-                    elem_t = "int16" if (0x02000 <= tail < len(rom) - 36 and any((u16(rom, tail + 2 * i) & 0xF00F) == 0x600F for i in range(18))) else "uint16"
-                else:
-                    elem_t = "int8" if (0x02000 <= tail < len(rom) - 36 and any((u16(rom, tail + 2 * i) & 0xF00F) == 0x600E for i in range(18))) else "uint8"
-
-            # Determine point count cleanly: exact clamp offset if 74xx, else canonical grid step, else 844d/854d offset
-            pts = 0
-            if (w7 & 0xFF00) == 0x7400 and w8 == 0x000B and w9 in (0x6040, 0x6041):
-                clamp_bytes = w7 & 0xFF
-                pts = (clamp_bytes // 2 + 1) if is_word_elem else (clamp_bytes + 1)
-            if pts == 0:
-                if is_u8_query:
-                    step = 256 - max_val if 0 < max_val < 256 else 0
-                    pts = (max_val // step + 1) if step and max_val % step == 0 else 0
-                else:
-                    step = 65536 - max_val if 0 < max_val < 65536 else 0
-                    pts = (max_val // step + 1) if step and max_val % step == 0 else 0
-            if pts == 0 and (w8 & 0xFF00) in (0x8400, 0x8500):
-                pts = (w8 & 0xF) + 1
-
-            helpers[pc] = HelperSpec(pc, "2D_IMPL", elem_t, pts, 1, ax_t, "", tail, 0)
-            continue
-
-        # Pattern B: 2D ROM-axis stub
-        # 4F22; 2F46; 6053; 656C/656D; D7xx/97xx; 470B (jsr @r7); E4xx
-        if w0 == 0x4F22 and w1 == 0x2F46 and w2 == 0x6053 and w3 in (0x656C, 0x656D) and (w4 & 0xFF00) in (0xD700, 0x9700) and w5 == 0x470B:
-            w6 = u16(rom, pc + 12)
-            if (w6 & 0xFF00) == 0xE400:
-                n_imm = w6 & 0xFF
-                sub_s = resolve_pc_pool(rom, pc + 8, w4) or 0
-                body = [u16(rom, pc + 14 + 2 * i) for i in range(16)]
-                has_mov_b_r6 = any((w & 0xFF00) == 0x8400 and (w & 0x00F0) == 0x0060 for w in body) or any((w & 0xF00F) == 0x600C for w in body)
-                has_mov_w_r6 = any((w & 0xFF00) == 0x8500 and (w & 0x00F0) == 0x0060 for w in body)
-                has_exts_b = any((w & 0xF00F) == 0x600E for w in body)
-                has_exts_w = any((w & 0xF00F) == 0x600F for w in body)
-                signed_hint = has_exts_b or has_exts_w
-                for i, bw in enumerate(body):
-                    if (bw & 0xFF00) in (0xD600, 0x9600):
-                        interp_fn = resolve_pc_pool(rom, pc + 14 + 2 * i, bw) or 0
-                        if 0x02000 <= interp_fn < len(rom) - 36:
-                            if any((u16(rom, interp_fn + 2 * k) & 0xF00E) == 0x600E for k in range(16)):
-                                signed_hint = True
-                ax_t = "uint8" if w3 == 0x656C else "uint16"
-                pts = (n_imm // 2 + 1) if ax_t == "uint16" else (n_imm + 1)
-                if has_mov_b_r6 and not has_mov_w_r6:
-                    elem_t = "int8" if signed_hint else "uint8"
-                else:
-                    elem_t = "int16" if signed_hint else "uint16"
-                helpers[pc] = HelperSpec(pc, "2D_AXIS", elem_t, pts, 1, ax_t, "", sub_s, 0)
-                continue
-
-        # Pattern C: 3D ROM-axis stub
-        # 4F22; 2F46; 677C/677D; 6053; 6573; D7xx/97xx; 470B; E4xx
-        if w0 == 0x4F22 and w1 == 0x2F46 and w2 in (0x677C, 0x677D) and w3 == 0x6053 and w4 == 0x6573 and (w5 & 0xFF00) in (0xD700, 0x9700):
-            w6 = u16(rom, pc + 12)
-            w7 = u16(rom, pc + 14)
-            if w6 == 0x470B and (w7 & 0xFF00) == 0xE400:
-                n1 = w7 & 0xFF
-                sub1 = resolve_pc_pool(rom, pc + 10, w5) or 0
-                ax1_word_tbl = any((u16(rom, sub1 + 2 * k) & 0xF00F) == 0x000D for k in range(18) if 0x02000 <= sub1 < len(rom) - 36)
-                ax1_t = "uint16" if ax1_word_tbl else "uint8"
-                dim1 = (n1 // 2 + 1) if ax1_word_tbl else (n1 + 1)
-
-                body = [u16(rom, pc + 16 + 2 * i) for i in range(28)]
-                dim2, ax2_t, sub2 = dim1, ax1_t, sub1
-                interp_tail = 0
-                for i, bw in enumerate(body):
-                    bpc = pc + 16 + 2 * i
-                    if (bw & 0xFF00) in (0xD700, 0x9700):
-                        cand = resolve_pc_pool(rom, bpc, bw) or 0
-                        if i + 1 < len(body) and body[i + 1] == 0x470B:
-                            sub2 = cand
-                        elif i + 1 < len(body) and body[i + 1] == 0x472B:
-                            interp_tail = cand
-                    if (bw & 0xFF00) == 0xE400 and i > 0 and body[i - 1] == 0x470B:
-                        n2 = bw & 0xFF
-                        ax2_word_tbl = any((u16(rom, sub2 + 2 * k) & 0xF00F) == 0x000D for k in range(18) if 0x02000 <= sub2 < len(rom) - 36)
-                        ax2_t = "uint16" if ax2_word_tbl else "uint8"
-                        dim2 = (n2 // 2 + 1) if ax2_word_tbl else (n2 + 1)
-                    if bw == 0x472B and i + 1 < len(body) and (body[i + 1] & 0xFF00) == 0xE500:
-                        dim2 = body[i + 1] & 0xFF
-                        break
-
-                elem_t = "uint8"
-                if 0x02000 <= interp_tail < len(rom) - 64:
-                    t_insns = [u16(rom, interp_tail + 2 * k) for k in range(24)]
-                    if any((tw & 0xFF00) == 0x8500 for tw in t_insns):
-                        elem_t = "int16" if any((tw & 0xF00F) == 0x600F for tw in t_insns) else "uint16"
-                    else:
-                        elem_t = "int8" if any((tw & 0xF00F) == 0x600E for tw in t_insns) else "uint8"
-                helpers[pc] = HelperSpec(pc, "3D_AXIS", elem_t, dim1, dim2, ax1_t, ax2_t, sub1, sub2)
-                continue
-
-        # Pattern D: 3D implicit fixed-grid stub
-        # 4F22; 2F86; 2F46; 636C/636D; D7xx/97xx; 645C/645D; 470B; E500
-        if w0 == 0x4F22 and w1 == 0x2F86 and w2 == 0x2F46 and w3 in (0x636C, 0x636D) and (w4 & 0xFF00) in (0xD700, 0x9700) and w5 in (0x645C, 0x645D):
-            w6 = u16(rom, pc + 12)
-            w7 = u16(rom, pc + 14)
-            if w6 == 0x470B and w7 == 0xE500:
-                is_u8 = (w3 == 0x636C)
-                elem_t = "uint8" if is_u8 else "uint16"
-                ax_t = "implicit_u8" if is_u8 else "implicit_u16"
-                dim = 16
-                for k in range(8, 28):
-                    bw = u16(rom, pc + 2 * k)
-                    if bw == 0x472B and (u16(rom, pc + 2 * (k + 1)) & 0xFF00) == 0xE500:
-                        dim = u16(rom, pc + 2 * (k + 1)) & 0xFF
-                        break
-                helpers[pc] = HelperSpec(pc, "3D_IMPL", elem_t, dim, dim, ax_t, ax_t, 0, 0)
-                continue
-
-    return helpers
-
-
-def infer_layout(rom: bytes, helpers: Dict[int, HelperSpec]) -> Tuple[int, int, int]:
-    """Infer (code_start, cal_lo, cal_hi) from discovered helper band."""
-    if not helpers:
-        return (0x20000, 0x04000, 0x20000)
-    min_h = min(helpers)
-    max_h = max(helpers)
-    if min_h < 0x10000:
-        # Early pre-cal helper layout (e.g., EE310 / CF48D): helpers ~0x05xxx-0x07xxx, cal right after, callers mostly >= 0x10000
-        return (max_h + 0x200, max_h + 0x200, 0x14000)
-    if min_h < 0x20000:
-        # SH7055 mid-ROM layout (e.g., EM62B): helpers ~0x15xxx
-        return (min_h & ~0xFFF, 0x04000, min_h & ~0xFFF)
-    return (0x20000, 0x04000, 0x20000)
+# Historical name retained for sh705x_discovery_v2.py and other importers.
+resolve_pc_pool = resolve_pc_relative_pool
 
 
 def extract_calls(rom: bytes, helpers: Dict[int, HelperSpec], code_start: Optional[int] = None) -> List[dict]:
-    """
-    Scan executable code for calls to any discovered helper.
-    Tracks simple forward register state (mov.l/mov.w PC-rel, mov #imm, mov Rm,Rn, add #imm, extu/exts, clear on prior call).
-    """
+    """Extract helper calls through the neutral bounded register-window backend."""
     if not helpers:
         return []
-    inferred_code_start, cal_lo, cal_hi = infer_layout(rom, helpers)
-    scan_start = code_start if code_start is not None else inferred_code_start
-    calls = []
-    code_end = len(rom) - 2
-    min_h, max_h = min(helpers), max(helpers)
-
-    def eval_window(call_pc: int, delay_insn: Optional[int], target_reg: Optional[int]) -> Dict[int, Optional[int]]:
-        win_start = max(scan_start, call_pc - 56)
-        for p in range(call_pc - 2, win_start - 2, -2):
-            if u16(rom, p) == 0x000B:
-                win_start = p + 4
-                break
-        st: Dict[int, Optional[int]] = {i: None for i in range(16)}
-        for p in range(win_start, call_pc, 2):
-            w = u16(rom, p)
-            n = (w >> 8) & 0xF
-            m = (w >> 4) & 0xF
-            top = (w >> 12) & 0xF
-            if top == 0xD:
-                ea = (p & ~3) + 4 + (w & 0xFF) * 4
-                if ea + 4 <= len(rom):
-                    st[n] = u32(rom, ea)
-            elif top == 0x9:
-                ea = p + 4 + (w & 0xFF) * 2
-                if ea + 2 <= len(rom):
-                    v = u16(rom, ea)
-                    st[n] = v - 65536 if v >= 32768 else v
-            elif top == 0xE:
-                st[n] = s8(w & 0xFF) & 0xFFFFFFFF
-            elif (w & 0xF00F) == 0x6003:
-                st[n] = st[m]
-            elif (w & 0xF00F) == 0x600C:
-                st[n] = (st[m] & 0xFF) if st[m] is not None else None
-            elif (w & 0xF00F) == 0x600D:
-                st[n] = (st[m] & 0xFFFF) if st[m] is not None else None
-            elif (w & 0xF00F) == 0x600E:
-                st[n] = s8(st[m] & 0xFF) & 0xFFFFFFFF if st[m] is not None else None
-            elif (w & 0xF00F) == 0x600F:
-                v = st[m] & 0xFFFF if st[m] is not None else None
-                st[n] = ((v - 65536) if v >= 32768 else v) & 0xFFFFFFFF if v is not None else None
-            elif top == 0x7:
-                if st[n] is not None:
-                    st[n] = (st[n] + s8(w & 0xFF)) & 0xFFFFFFFF
-            elif top == 0xB or (w & 0xF0FF) == 0x400B:
-                for r in range(8):
-                    if r != target_reg:
-                        st[r] = None
-            elif (w & 0xF0FF) in (0x0023, 0x4008, 0x4018, 0x4028):
-                st[n] = None
-        if delay_insn is not None:
-            w = delay_insn
-            n = (w >> 8) & 0xF
-            m = (w >> 4) & 0xF
-            top = (w >> 12) & 0xF
-            if top == 0xD:
-                ea = ((call_pc + 2) & ~3) + 4 + (w & 0xFF) * 4
-                if ea + 4 <= len(rom):
-                    st[n] = u32(rom, ea)
-            elif top == 0x9:
-                ea = (call_pc + 2) + 4 + (w & 0xFF) * 2
-                if ea + 2 <= len(rom):
-                    v = u16(rom, ea)
-                    st[n] = v - 65536 if v >= 32768 else v
-            elif top == 0xE:
-                st[n] = s8(w & 0xFF) & 0xFFFFFFFF
-            elif (w & 0xF00F) == 0x6003:
-                st[n] = st[m]
-            elif (w & 0xF00F) == 0x600C:
-                st[n] = (st[m] & 0xFF) if st[m] is not None else None
-            elif (w & 0xF00F) == 0x600D:
-                st[n] = (st[m] & 0xFFFF) if st[m] is not None else None
-            elif (w & 0xF00F) == 0x600E:
-                st[n] = s8(st[m] & 0xFF) & 0xFFFFFFFF if st[m] is not None else None
-            elif (w & 0xF00F) == 0x600F:
-                v = st[m] & 0xFFFF if st[m] is not None else None
-                st[n] = ((v - 65536) if v >= 32768 else v) & 0xFFFFFFFF if v is not None else None
-            elif top == 0x7 and st[n] is not None:
-                st[n] = (st[n] + s8(w & 0xFF)) & 0xFFFFFFFF
-        return st
-
-    helper_set = set(helpers.keys())
-    for pc in range(scan_start, code_end, 2):
-        w = u16(rom, pc)
-        target = None
-        call_pc = None
-        delay = None
-        treg = None
-        call_form = None
-        top = w >> 12
-
-        if top in (0xD, 0x9):  # mov.l or mov.w @(d,PC),rN
-            val = resolve_pc_pool(rom, pc, w)
-            if val is not None and val in helper_set:
-                rn = (w >> 8) & 0xF
-                target_reg_moves = []
-                for k in range(1, 21):
-                    cpc = pc + 2 * k
-                    if cpc >= code_end:
-                        break
-                    cw = u16(rom, cpc)
-                    if cw in (0x400B | (rn << 8), 0x402B | (rn << 8)):
-                        target = val
-                        call_pc = cpc
-                        delay = u16(rom, cpc + 2)
-                        treg = rn
-                        call_form = "indirect_jsr" if cw == (0x400B | (rn << 8)) else "indirect_jmp"
-                        break
-                    # Follow a simple register-to-register copy of the loaded helper pointer.
-                    if (cw & 0xF00F) == 0x6003:
-                        dst = (cw >> 8) & 0xF
-                        src = (cw >> 4) & 0xF
-                        if src == rn and dst != rn:
-                            target_reg_moves.append({"pc": cpc, "word": cw, "from_register": src, "to_register": dst})
-                            rn = dst
-                            continue
-                        if dst == rn and src != rn:
-                            break
-                    # Never carry a literal-load candidate through an intervening control transfer.
-                    if cw in (0x000B, 0x002B) or (cw >> 12) in (0xA, 0xB):
-                        break
-                    if (cw & 0xFF00) in (0x8900, 0x8B00, 0x8D00, 0x8F00):
-                        break
-                    if (cw & 0xF0FF) in (0x400B, 0x402B):
-                        break
-                    # Stop if a recognized immediate/load/arithmetic or general rN-writing instruction
-                    # overwrites the register currently carrying the helper address.
-                    if ((cw >> 12) in (0xD, 0x9, 0xE, 0x7, 0x6) and ((cw >> 8) & 0xF) == rn):
-                        break
-        elif top == 0xB:  # bsr
-            tgt = pc + 4 + s12(w & 0xFFF) * 2
-            if tgt in helper_set:
-                target = tgt
-                call_pc = pc
-                delay = u16(rom, pc + 2)
-                call_form = "bsr"
-
-        if target is not None and call_pc is not None:
-            if min_h <= call_pc <= max_h + 0x100:
-                continue
-            st = eval_window(call_pc, delay, treg)
-            h = helpers[target]
-            r4, r5, r6 = st.get(4), st.get(5), st.get(6)
-
-            def is_rom_cal(x):
-                return x is not None and cal_lo <= x < cal_hi and not (min_h - 0x200 <= x <= max_h + 0x200)
-
-            tbl = r4 if is_rom_cal(r4) else None
-            ax1 = r5 if (h.kind in ("2D_AXIS", "3D_AXIS") and is_rom_cal(r5)) else None
-            ax2 = r6 if (h.kind == "3D_AXIS" and is_rom_cal(r6)) else None
-            calls.append({
-                "call_pc": call_pc,
-                "call_form": call_form,
-                "target_load_pc": None if treg is None else pc,
-                "target_register": treg,
-                "target_register_moves": target_reg_moves if treg is not None else [],
-                "call_instruction": u16(rom, call_pc),
-                "delay_slot": delay,
-                "scan_start": scan_start,
-                "helper": target,
-                "kind": h.kind,
-                "elem_type": h.elem_type,
-                "dim1": h.dim1,
-                "dim2": h.dim2,
-                "axis1_type": h.axis1_type,
-                "axis2_type": h.axis2_type,
-                "table": tbl,
-                "axis1": ax1,
-                "axis2": ax2,
-                "raw_r4": r4,
-                "raw_r5": r5,
-                "raw_r6": r6,
-            })
-    return calls
+    scanner_layout = infer_layout(rom, helpers)
+    effective_start = code_start if code_start is not None else scanner_layout[0]
+    policy = make_helper_call_policy(helpers, scanner_layout)
+    return extract_helper_calls(rom, helpers, effective_start, policy)
 
 
 def load_xml_tables(xml_path: Path) -> Dict[int, dict]:
@@ -512,35 +139,8 @@ def _export_span(rom: bytes, addr: Optional[int], count: int, elem_type: str) ->
     }
 
 
-def _call_context(rom: bytes, call_pc: int, scan_start: int) -> dict:
-    """Preserve the exact bounded instruction words used for the register-window audit."""
-    window_start = max(scan_start, call_pc - 56)
-    for p in range(call_pc - 2, window_start - 2, -2):
-        if 0 <= p <= len(rom) - 2 and u16(rom, p) == 0x000B:
-            window_start = p + 4
-            break
-    window_end = min(len(rom) - (len(rom) % 2), call_pc + 4)
-    words = [
-        {"pc": p, "pc_hex": _address_hex(p), "word": u16(rom, p), "word_hex": f"0x{u16(rom, p):04X}"}
-        for p in range(window_start, window_end, 2)
-        if 0 <= p <= len(rom) - 2
-    ]
-    caller_candidate = None
-    caller_floor = max(scan_start, call_pc - 0x800)
-    for p in range(call_pc - 2, caller_floor - 2, -2):
-        if 0 <= p <= len(rom) - 2 and u16(rom, p) == 0x4F22:
-            caller_candidate = p
-            break
-    return {
-        "window_start": window_start,
-        "window_start_hex": _address_hex(window_start),
-        "window_end_exclusive": window_end,
-        "window_end_exclusive_hex": _address_hex(window_end),
-        "instruction_words": words,
-        "caller_start_candidate": caller_candidate,
-        "caller_start_candidate_hex": _address_hex(caller_candidate),
-        "caller_boundary_method": "nearest_0x4F22_within_0x800_bytes_heuristic" if caller_candidate is not None else "not_found",
-    }
+_call_context = build_call_context
+
 
 
 def build_scan_export(input_path: str, rom: bytes, helpers: Dict[int, HelperSpec], calls: List[dict],
