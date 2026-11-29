@@ -321,6 +321,35 @@ class XmlPayloadCrosswalkTests(unittest.TestCase):
         self.assertEqual(weak['counterpart_payload_sha256'], 'e' * 64)
         self.assertNotEqual(weak['counterpart_payload_sha256'], payload['payload_sha256'])
 
+    def test_full_document_identity_denominator_survives_zero_table_docs(self):
+        payload = self._payload()
+        rows, summary = idx.build_xml_payload_crosswalk(
+            [payload],
+            [self._observation('img_a', 'b' * 64, 0x1000, 'a' * 64)],
+            component_by_image={'img_a': 'CANDIDATE_FAMILY:A'},
+            target_sha256='b' * 64,
+            identity_binding_summary={
+                'docs_total': 319,
+                'docs_linked_exact_fid': 234,
+                'docs_unlinked_xml_identity': 85,
+                'linked_candidate_images': 428,
+                'decoded_roms_with_fid': 140,
+                'docs_by_match_basis': {
+                    'EXACT_XML_CASEID_EQUALS_DECODED_ROM_FID': 135,
+                    'EXACT_XML_HWID_EQUALS_DECODED_ROM_FID': 99,
+                    'NO_EXACT_DECODED_ROM_FID': 81,
+                    'ABSENT_XML_ECUID': 4,
+                },
+            },
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(summary['docs_total'], 319)
+        self.assertEqual(summary['docs_linked_exact_fid'], 234)
+        self.assertEqual(summary['docs_unlinked_xml_identity'], 85)
+        self.assertEqual(summary['linked_candidate_images'], 428)
+        self.assertEqual(summary['table_bearing_docs'], 1)
+        self.assertEqual(summary['table_bearing_exact_fid_docs'], 1)
+
     def test_no_exact_match_unlinked_and_unsupported_keep_explicit_dispositions(self):
         records = [
             self._payload(payload_sha256='z' * 64, payload_match_key='z' * 64 + ':4'),
