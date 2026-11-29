@@ -58,6 +58,10 @@
     "donor_conservation": {
       "path": "EVIDENCE/WO70026_donor_conservation.tsv",
       "git_blob_sha": "f11df9befe8388f1f4a717e6e4a8c7b93164ce08"
+    },
+    "scope_matrix_base": {
+      "path": "CALIBRATIONS/RELEASE1_SCOPE_MATRIX.csv",
+      "git_blob_sha": "8a99057ece1811d7d5cca491a8aa1127f1524f10"
     }
   },
   "counts": {
@@ -38883,5 +38887,61 @@
       "expected_field_count": 17,
       "disposition": "PRESERVED_RAW_SOURCE_LINE; interpretation/status independently reconciled in WO70031 and FND-000004"
     }
-  ]
+  ],
+  "source_topology": {
+    "release1_xml": {
+      "top_level_address_declarations": 254,
+      "unique_normalized_top_level_addresses": 254,
+      "nested_address_declarations": 145
+    },
+    "best_guess_xml": {
+      "top_level_address_declarations": 261,
+      "unique_normalized_top_level_addresses": 254,
+      "nested_address_declarations": 142,
+      "additional_repeat_declarations": 7,
+      "duplicate_groups": [
+        {
+          "address": "0x00009B2E",
+          "declaration_count": 3
+        },
+        {
+          "address": "0x00009C2E",
+          "declaration_count": 3
+        },
+        {
+          "address": "0x00009DAE",
+          "declaration_count": 3
+        },
+        {
+          "address": "0x0000E904",
+          "declaration_count": 2
+        }
+      ]
+    },
+    "comparison": "Both XML sources have the same 254 unique normalized top-level addresses. Best-guess has seven additional repeated/overlay declarations across the four groups above; these are not new unique addresses."
+  },
+  "companion_outputs": {
+    "source_crosswalk": {
+      "path": "EVIDENCE/EL19A_CALIBRATION_ADDRESS_REGISTER/EL19A_ADDRESS_SOURCE_CROSSWALK_v1.tsv",
+      "git_blob_sha": "51c2d0f1f7f1caba6f83d55ef3e5d6a96d04f186",
+      "data_rows": 3044,
+      "columns": 26,
+      "source_record_counts": {
+        "scope_r1": 261,
+        "scope_base": 261,
+        "xml_r1": 399,
+        "xml_best": 403,
+        "catalogue": 185,
+        "donor": 1535
+      },
+      "record_classes": {
+        "SCOPE_MATRIX_ROW": 522,
+        "XML_TOP_LEVEL_CALIBRATION": 515,
+        "XML_NESTED_AXIS_OR_CHILD": 287,
+        "DISCOVERED_TABLE_CATALOGUE_ROW": 185,
+        "DONOR_PAYLOAD_CORROBORATION_ROW": 1535
+      },
+      "malformed_source_rows": 1
+    }
+  }
 }
