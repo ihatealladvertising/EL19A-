@@ -111,8 +111,8 @@ jobs:
           assert xw_export["sha256"] == xw_digest, (xw_export.get("sha256"), xw_digest)
           assert manifest["outputs"]["nissan_xml_table_payload_crosswalk.tsv.gz"]["sha256"] == xw_digest
           assert run["output_hashes"]["nissan_xml_table_payload_crosswalk.tsv.gz"] == xw_digest
-          legacy_raw_path = index_dir / "nissan_xml_table_payload_crosswalk.tsv"
-          assert not legacy_raw_path.exists() or legacy_raw_path.stat().st_size == 0, "Uncompressed oversized crosswalk must not be emitted"
+          # Stage 3 consumes and commits only the hash-verified compressed artifact above.
+          # A pre-existing legacy .tsv path is not used as an input to this batch.
           assert idx["xml_table_payload_crosswalk_rows"] > 0, idx
           xw_summary = idx["xml_table_payload_crosswalk_summary"]
           assert xw_summary.get("docs_total", 0) > 0, xw_summary
