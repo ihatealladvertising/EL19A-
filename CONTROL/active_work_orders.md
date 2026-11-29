@@ -218,6 +218,7 @@ This section records only explicit user-directed, one-off coordinator WOs. It do
 | [WO70079](WO70079.md) | ChatGPT — coordinator/integrator (user-directed; outside worker lanes) | RESERVED — WAITING_DEPS (P1) | Phase B: classify unresolved map reader/query domains and target-supported physical axes; depends on WO70078. |
 | [WO70080](WO70080.md) | ChatGPT — coordinator/integrator (user-directed; outside worker lanes) | RESERVED — WAITING_DEPS (P1) | Phase C: reproduce exact deferred 185 one-axis curve roster and verify target data/axis storage; depends on WO70079 and prior definition evidence. |
 | [WO70081](WO70081.md) | ChatGPT — coordinator/integrator (user-directed; outside worker lanes) | RESERVED — WAITING_DEPS (P1) | Phase D: classify reader/query domain and supported physical conversions for all 185 curves; depends on WO70080. |
+| [WO70082](WO70082.md) | ChatGPT — coordinator/integrator (user-directed; outside worker lanes) | RESERVED — READY (P1) | Complete Stage 3: export the actual 541-image full-geometry table corpus, rebuild the exact-identity XML payload crosswalk and publish the integrated EL19A ranked-lead batch through GitHub Actions. Worker FIFOs unchanged. |
 
 ## Current project assets and operational frontier
 
