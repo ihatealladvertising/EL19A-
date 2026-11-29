@@ -26,6 +26,14 @@ A **practically tuneable** object needs enough additional information to choose 
 
 Therefore, investigate axes, scaling and consumers selectively where they unlock a high-value map or a concrete tuning question. Do not make complete physical-axis identification for every object a blanket gate to a useful definition release. Keep raw/provisional objects visibly distinct from established physical tuning controls.
 
+## Dedicated EL19A Axis Completion
+
+[CONTROL/EL19A_AXIS_COMPLETION_PLAN.md](../CONTROL/EL19A_AXIS_COMPLETION_PLAN.md) governs the dedicated map-axis and deferred one-axis-curve completion workstream. It is separate from generic SH705x tool development and is not a gate to structural raw/provisional inclusion or the current definition release.
+
+The registered sequence is WO70078–WO70081: (1) every target map's X/Y storage and link reconciliation; (2) unresolved map reader/query and target-supported physical domain; (3) the exact deferred 185 one-axis curve roster and its stored axes; (4) reader/query and physical-domain completion for those curves. The 185-curve denominator must be reproduced from source membership, not assumed by subtracting four ETC schedules.
+
+For both maps and curves, record target ROM address, storage width/count/endian, exact raw values, stored ordering/orientation and all sharing relationships. Classify query inputs as ROM-axis, transformed RAM, timer/capture, inline index or implicit/fixed grid. Physical units/conversions are accepted only when EL19A arithmetic supports them. CF48D/CF49A/V6 and other Nissan definitions are discovery/cross-check resources, never target proof.
+
 ## Working rules
 
 - A structurally sound object should use the best available functional name/category and a plausible best-guess conversion where useful; mark it provisional and refine it as evidence improves.
