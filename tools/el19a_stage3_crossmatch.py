@@ -108,6 +108,7 @@ DEFAULT_XML_CROSSWALK_TSV = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_ta
 DEFAULT_BASE_TABLE_OBJECTS = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz")
 DEFAULT_FAMILY_PROFILES_TSV = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_structural_profiles.tsv")
 DEFAULT_FAMILY_COMPONENTS_TSV = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_candidate_components.tsv")
+DEFAULT_FAMILY_RUN_SUMMARY = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/run_summary.json")
 
 _LST_BYTES_RE = re.compile(r"^([0-9A-Fa-f]{8})\s+((?:[0-9A-Fa-f]{2}\s+)+)")
 _DIM_RE = re.compile(r"^\s*(\d+)\s*(?:[xX]\s*(\d+))?\s*$")
@@ -554,6 +555,7 @@ def run_stage3_crossmatch(
     base_table_objects: Optional[Path] = DEFAULT_BASE_TABLE_OBJECTS,
     family_profiles_tsv: Optional[Path] = DEFAULT_FAMILY_PROFILES_TSV,
     family_components_tsv: Optional[Path] = DEFAULT_FAMILY_COMPONENTS_TSV,
+    family_run_summary: Optional[Path] = None,
     target_sha256: str = PINNED_EL19A_SHA256,
 ) -> dict:
     """Build the unified deterministic Stage 3 cross-match report across all 4 axes."""
@@ -931,13 +933,45 @@ def run_stage3_crossmatch(
                 if c_sha == target_sha256.lower() and target_role == "EL19A_TARGET_COUNTERPART_PINNED":
                     xml_xw_stats["pinned_exact_rows"] += 1
                     xml_xw_pinned_by_key[pk].append(row)
-        xml_xw_stats["xml_documents"] = len(xml_doc_ids)
-        xml_xw_stats["exact_identity_linked_documents"] = len(linked_doc_ids)
-        xml_xw_stats["linked_decoded_images"] = len(linked_image_ids)
+        xml_xw_stats["table_bearing_xml_documents"] = len(xml_doc_ids)
+        xml_xw_stats["table_bearing_exact_identity_linked_documents"] = len(linked_doc_ids)
+        xml_xw_stats["table_bearing_decoded_images"] = len(linked_image_ids)
         xml_xw_stats["extraction_dispositions"] = dict(sorted(dispositions.items()))
         xml_xw_stats["classifications"] = dict(sorted(classifications.items()))
         if not xml_xw_stats["all_rows_is_target_proof_false"]:
             raise ValueError("Stage 1 XML crosswalk contains an impermissible is_target_proof=True row")
+
+    # Pin the full document denominator and verify both large inputs are from
+    # the same family-index batch. The crosswalk TSV has table-bearing documents
+    # only; the identity summary also accounts for documents containing no tables.
+    if family_run_summary is not None:
+        summary_path = Path(family_run_summary)
+        if not summary_path.is_file():
+            raise FileNotFoundError(f"Required family-index run summary is missing: {summary_path}")
+        family_run = json.loads(summary_path.read_text(encoding="utf-8"))
+        family_index_summary = family_run.get("index_summary") or {}
+        family_xml_summary = family_index_summary.get("xml_table_payload_crosswalk_summary") or {}
+        family_full = family_index_summary.get("full_geometry_table_objects") or {}
+        expected_xw_sha = (family_run.get("output_hashes") or {}).get("nissan_xml_table_payload_crosswalk.tsv", "")
+        expected_full_sha = (family_run.get("output_hashes") or {}).get("nissan_rom_full_geometry_table_objects.tsv.gz", "")
+        if expected_xw_sha and xml_xw_stats.get("sha256") != expected_xw_sha:
+            raise ValueError("Stage 3 XML crosswalk SHA-256 does not match the family-index run summary")
+        if expected_full_sha and base_corpus_stats.get("sha256") != expected_full_sha:
+            raise ValueError("Stage 3 full-geometry corpus SHA-256 does not match the family-index run summary")
+        xml_xw_stats["family_run_summary_path"] = str(summary_path)
+        xml_xw_stats["family_run_summary_sha256"] = hashlib.sha256(summary_path.read_bytes()).hexdigest()
+        xml_xw_stats["reference_index_xml_documents"] = family_xml_summary.get("docs_total", 0)
+        xml_xw_stats["reference_index_exact_identity_linked_documents"] = family_xml_summary.get("docs_linked_exact_fid", 0)
+        xml_xw_stats["reference_index_unlinked_xml_documents"] = family_xml_summary.get("docs_unlinked_xml_identity", 0)
+        xml_xw_stats["reference_index_linked_candidate_images"] = family_xml_summary.get("linked_candidate_images", 0)
+        xml_xw_stats["reference_index_identity_match_bases"] = family_xml_summary.get("docs_by_match_basis", {})
+        xml_xw_stats["reference_index_xml_payload_records"] = family_xml_summary.get("xml_payload_records", 0)
+        xml_xw_stats["family_index_xml_crosswalk_sha256"] = expected_xw_sha
+        xml_xw_stats["family_index_full_geometry_sha256"] = expected_full_sha
+        if xml_xw_stats["reference_index_xml_documents"] <= 0 or xml_xw_stats["reference_index_exact_identity_linked_documents"] <= 0:
+            raise ValueError("Family-index run summary contains no exact XML identity binding coverage")
+        if family_full.get("unique_images", 0) != base_corpus_stats.get("unique_images", 0):
+            raise ValueError("Stage 3 full-geometry image count disagrees with the family-index run summary")
 
     # Local fallback is permitted only when no full-corpus XML crosswalk was supplied.
     if xml_crosswalk_tsv is None and local_donors["raw_sigs"] and xml_docs:
@@ -1486,7 +1520,9 @@ def render_markdown_summary(report: dict) -> str:
         f"- **Target:** `{tgt['name']}` (FID `{tgt['fid']}`, SHA-256 `{tgt['decoded_rom_sha256'][:16]}...`)",
         f"- **Target Scope:** `{tgt['target_candidate_count']}` `TARGET_CANDIDATE` tables (`{tgt['nonconstant_count']}` non-constant, `{tgt['unresolved_nonconstant_count']}` unresolved non-constant, `{tgt['missing_release1_nonconstant_total_count']}` missing from Release 1 XML / `{tgt['missing_release1_nonconstant_count']}` unresolved missing from Release 1 XML)",
         f"- **LST Byte Verification:** `{prov['lst_bytes_verified']}` SHA-256 verified (`{prov['lst_bytes_mismatch']}` mismatches)",
-        f"- **Stage-1 Expanded XML Corpus:** `{prov['stage1_xml_docs_loaded']}` XML docs (`{prov['stage1_xml_tables_indexed']}` tables)",
+        f"- **Stage-1 Expanded XML Corpus:** `{prov['xml_payload_crosswalk_stats'].get('reference_index_xml_documents', prov['stage1_xml_docs_loaded'])}` XML docs (`{prov['xml_payload_crosswalk_stats'].get('reference_index_xml_payload_records', prov['stage1_xml_tables_indexed'])}` table payload rows)",
+        f"- **Stage-1 Exact Identity Bindings:** `{prov['xml_payload_crosswalk_stats'].get('reference_index_exact_identity_linked_documents', 0)}` exact-FID-linked docs / `{prov['xml_payload_crosswalk_stats'].get('reference_index_linked_candidate_images', 0)}` decoded image candidates",
+        f"- **XML table-bearing subset:** `{prov['xml_payload_crosswalk_stats'].get('table_bearing_xml_documents', 0)}` docs, `{prov['xml_payload_crosswalk_stats'].get('table_bearing_exact_identity_linked_documents', 0)}` exact-linked docs, `{prov['xml_payload_crosswalk_stats'].get('rows_total', 0)}` placement-crosswalk rows",
         f"- **WO70046 Monotonic Anchor Chains:** V6 `{prov['wo70046_v6_monotonic_anchor_chain_len']}` anchored points (`{prov['wo70017_v6_objects']}` V6 A2L objects); Juke `{prov['wo70046_juke_monotonic_anchor_chain_len']}` anchored points (`{prov['wo70017_juke_objects']}` Juke A2L objects)",
         f"- **Local Donor SH705x ROMs:** " + ", ".join(f"{r['label']} (`{r['fid']}`, {r['table_count']} tables)" for r in prov["local_donor_roms"]),
         f"- **EMS3110 / M4R Cross-Arch Vectors:** " + ", ".join(f"{b['cal_family']} ({b['extracted_vectors']} vectors)" for b in prov["ems3110_buckets"]),
@@ -1573,6 +1609,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--base-table-objects", default=str(DEFAULT_BASE_TABLE_OBJECTS))
     ap.add_argument("--family-profiles-tsv", default=str(DEFAULT_FAMILY_PROFILES_TSV))
     ap.add_argument("--family-components-tsv", default=str(DEFAULT_FAMILY_COMPONENTS_TSV))
+    ap.add_argument("--family-run-summary", default=str(DEFAULT_FAMILY_RUN_SUMMARY))
     ap.add_argument("--out-json", default="EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.json")
     ap.add_argument("--out-tsv", default="EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.tsv")
     ap.add_argument("--out-md", default="EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.md")
@@ -1586,6 +1623,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         args.xml_crosswalk_tsv,
         args.family_profiles_tsv,
         args.family_components_tsv,
+        args.family_run_summary,
     ):
         if not Path(required_path).is_file():
             raise FileNotFoundError(f"Required Stage 3 batch input is missing: {required_path}")
@@ -1602,6 +1640,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         base_table_objects=Path(args.base_table_objects),
         family_profiles_tsv=Path(args.family_profiles_tsv),
         family_components_tsv=Path(args.family_components_tsv),
+        family_run_summary=Path(args.family_run_summary),
     )
     atomic_write_json(Path(args.out_json), report)
     _write_tsv(Path(args.out_tsv), TSV_FIELDS, to_tsv_rows(report))
