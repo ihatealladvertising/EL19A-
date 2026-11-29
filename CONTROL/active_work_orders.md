@@ -26,14 +26,14 @@ Strategic detail: [CONTROL/PROJECT_DIRECTION_2026-11-26.md](PROJECT_DIRECTION_20
 - **Current Workbook:** `WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V58_WO65114_ThinReferenceCloseout_2026-11-21.xlsx` (149 sheets)
 - **XML Baseline:** `public/assets/aistudio/EL19A_merged_definition_v3_08a300db.xml` + `EL19A_ignition_decoded_fragment_33ea8e67.xml`
 - **Catalog Staging:** `CALIBRATIONS/discovered_tables_catalog.csv`
-- **Parsed Records:** `840` total (`46` structured v4, `794` legacy)
+- **Parsed Records:** `841` total (`47` structured v4, `794` legacy)
 
 ## Lane Allocation (Zero-Collision Prefixes)
 
 | Lane | ID Range | Highest Used | Next Free | Session Assignment |
 |---|---|---|---|---|
 | `git-1` | `WO65200`–`WO69999` | `WO66051` | `WO66052` | Primary Git IDE / coordinator worker lane |
-| `aistudio` | `WO70000`–`WO79999` | `WO70081` | `WO70082` | Stateless AI Studio container lane (no local .git; disjoint files only) |
+| `aistudio` | `WO70000`–`WO79999` | `WO70082` | `WO70083` | Stateless AI Studio container lane (no local .git; disjoint files only) |
 | `git-2` | `WO80000`–`WO89999` | — | `WO80000` | Secondary Git IDE / parallel external worker lane |
 | `reserve` | `WO90000`–`WO99999` | — | `WO90000` | Reserved synthesis / coordinator batch lane |
 
@@ -65,6 +65,7 @@ _No active hex/key scope locks held._
 | [WO70079](WO70079.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70078` | Complete unresolved EL19A map reader, query-domain and physical-axis classification |
 | [WO70080](WO70080.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70079`, `WO70053`, `WO70054`, `WO70051`, `WO70031` | Reconcile the exact deferred 185 EL19A one-axis curves and their stored axes |
 | [WO70081](WO70081.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70080` | Complete reader, query-domain and supported physical-axis evidence for the deferred 185 EL19A curves |
+| [WO70082](WO70082.md) | `RESERVED` | READY | P1 | `WO70017`, `WO70026`, `WO70027`, `WO70034`, `WO70046`, `WO70049` | Complete Stage 3's 541-image XML payload bridge and unified EL19A lead batch |
 
 ## Recent Closed Structured Work Orders
 
