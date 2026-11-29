@@ -6,7 +6,7 @@
 - **Current Workbook:** `WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V58_WO65114_ThinReferenceCloseout_2026-11-21.xlsx` (149 sheets)
 - **XML Baseline:** `public/assets/aistudio/EL19A_merged_definition_v3_08a300db.xml` + `EL19A_ignition_decoded_fragment_33ea8e67.xml`
 - **Catalog Staging:** `CALIBRATIONS/discovered_tables_catalog.csv`
-- **Parsed Records:** `840` total (`45` structured v4, `795` legacy)
+- **Parsed Records:** `840` total (`46` structured v4, `794` legacy)
 
 ## Lane Allocation (Zero-Collision Prefixes)
 
