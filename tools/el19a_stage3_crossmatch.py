@@ -878,7 +878,10 @@ def run_stage3_crossmatch(
         xw_path = Path(xml_crosswalk_tsv)
         if not xw_path.is_file():
             raise FileNotFoundError(f"Required refreshed Stage 1 XML crosswalk is missing: {xw_path}")
-        xw_rows = _read_tsv(xw_path)
+        with xw_path.open("r", encoding="utf-8-sig", newline="") as xw_stream:
+            xw_reader = csv.DictReader(xw_stream, delimiter="\\t")
+            xw_fields = set(xw_reader.fieldnames or [])
+            xw_rows = list(xw_reader)
         required_xw = {
             "crosswalk_id", "classification", "extraction_disposition",
             "identity_link_status", "xml_doc_id", "linked_decoded_rom_sha256",
@@ -886,7 +889,7 @@ def run_stage3_crossmatch(
             "counterpart_candidate_component_id", "counterpart_target_role",
             "is_target_proof",
         }
-        missing_xw = required_xw - set(xw_rows[0].keys() if xw_rows else [])
+        missing_xw = required_xw - xw_fields
         if missing_xw:
             raise ValueError(
                 "Refreshed Stage 1 XML crosswalk schema is incomplete; missing: "
@@ -933,6 +936,8 @@ def run_stage3_crossmatch(
         xml_xw_stats["linked_decoded_images"] = len(linked_image_ids)
         xml_xw_stats["extraction_dispositions"] = dict(sorted(dispositions.items()))
         xml_xw_stats["classifications"] = dict(sorted(classifications.items()))
+        if not xml_xw_stats["all_rows_is_target_proof_false"]:
+            raise ValueError("Stage 1 XML crosswalk contains an impermissible is_target_proof=True row")
 
     # Local fallback is permitted only when no full-corpus XML crosswalk was supplied.
     if xml_crosswalk_tsv is None and local_donors["raw_sigs"] and xml_docs:
@@ -1576,7 +1581,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     def _opt(p: str) -> Optional[Path]:
         return Path(p) if p and Path(p).exists() else None
 
-    for required_path in (args.base_table_objects, args.xml_crosswalk_tsv):
+    for required_path in (
+        args.base_table_objects,
+        args.xml_crosswalk_tsv,
+        args.family_profiles_tsv,
+        args.family_components_tsv,
+    ):
         if not Path(required_path).is_file():
             raise FileNotFoundError(f"Required Stage 3 batch input is missing: {required_path}")
     report = run_stage3_crossmatch(
@@ -1590,8 +1600,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         wo70046_tsv=_opt(args.wo70046_tsv),
         xml_crosswalk_tsv=Path(args.xml_crosswalk_tsv),
         base_table_objects=Path(args.base_table_objects),
-        family_profiles_tsv=_opt(args.family_profiles_tsv),
-        family_components_tsv=_opt(args.family_components_tsv),
+        family_profiles_tsv=Path(args.family_profiles_tsv),
+        family_components_tsv=Path(args.family_components_tsv),
     )
     atomic_write_json(Path(args.out_json), report)
     _write_tsv(Path(args.out_tsv), TSV_FIELDS, to_tsv_rows(report))
