@@ -56,7 +56,7 @@ Depth counts assigned non-closed WOs. READY is claimable now; WAITING_DEPS await
 | Worker 2 | 6 | [WO70092](WO70092.md) | RESERVED | WAITING_DEPS | WO70091 (RESERVED) | Resolve bounded computed and indirect calibration access paths |
 | Worker 2 | 7 | [WO70099](WO70099.md) | RESERVED | READY | — | Build reproducible production trace batches and exact INDEX joins |
 | Worker 2 | 8 | [WO70102](WO70102.md) | RESERVED | WAITING_DEPS | WO70099 (RESERVED), WO70101 (RESERVED), WO70091 (RESERVED), WO70094 (RESERVED) | Verify target arithmetic against donor COMPU_METHOD conversions |
-| Worker 2 | 9 | [WO70103](WO70103.md) | RESERVED | WAITING_DEPS | WO70099 (RESERVED), WO70102 (RESERVED), WO70091 (RESERVED), WO70094 (RESERVED) | Extend Stage 3 ranking and evidence-gated 1D XML preview |
+| Worker 2 | 9 | [WO70103](WO70103.md) | RESERVED | WAITING_DEPS | WO70073 (RESERVED), WO70099 (RESERVED), WO70102 (RESERVED), WO70091 (RESERVED), WO70094 (RESERVED) | Extend Stage 3 ranking and evidence-gated 1D XML preview |
 | Worker 3 | 1 | [WO70093](WO70093.md) | RESERVED | WAITING_DEPS | WO70090 (RESERVED) | Reconcile MR18DE transmission and mode-selected calibration banks |
 | Worker 3 | 2 | [WO70094](WO70094.md) | RESERVED | WAITING_DEPS | WO70090 (RESERVED), WO70091 (RESERVED), WO70093 (RESERVED) | Build the target-linked MR20DE, M4R and Nissan A2L symbol crosswalk |
 | Worker 3 | 3 | [WO70097](WO70097.md) | RESERVED | WAITING_DEPS | WO70094 (RESERVED) | Resolve the third-mode QDSPT curve and its relationship to the EL19A basic-value branches |
