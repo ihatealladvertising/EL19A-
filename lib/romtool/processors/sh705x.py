@@ -821,6 +821,11 @@ def build_bounded_cfg(
                 if memory_step is not None:
                     regs, orig, memory_event = memory_step
                     block_memory_events.append(memory_event)
+                    if (word & 0xFF00) in (0x8400, 0x8500):
+                        transforms.append({
+                            "pc": pc, "kind": "index", "register": "R0",
+                            "base": f"R{(word >> 4) & 0xF}", "disp": word & 0xF,
+                        })
                 else:
                     regs, orig = _step_simple_state(rom, pc, word, regs, orig, transforms, pool_events)
                 pc += 2

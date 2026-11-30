@@ -70,6 +70,8 @@ class ProcessorBoundaryTests(unittest.TestCase):
         self.assertEqual(supported["fields"]["m"], 0)
         unsupported = backend.instruction_support(0x1234)
         self.assertEqual(unsupported["status"], "unsupported")
+        self.assertEqual(unsupported["word_hex"], "0x1234")
+        self.assertEqual(backend.instruction_support(0xF123)["status"], "unsupported")
         self.assertEqual(unsupported["reason"], "instruction_family_not_modelled_by_sh705x_backend")
 
     def test_pc_relative_pool_alignment_and_sign_rules(self):
