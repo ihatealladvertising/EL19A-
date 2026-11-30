@@ -9,7 +9,8 @@ on:
       - "tools/build_static_indices.py"
       - "tools/reader_trace_listing_source.py"
       - "tools/reader_trace_static_flow_adapter.py"
-      - "EVIDENCE/VERSA f501.bin"
+      - "VERSA f501.bin"
+      - "CONTROL/INTEGRATION_STATUS.md"
       - "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip"
       - "CALIBRATIONS/discovered_tables_catalog.csv"
       - ".github/workflows/reader-trace-static-flow-production.yml"
@@ -46,7 +47,7 @@ jobs:
       - name: Run hash-pinned single-target production export
         run: >
           python3 tools/export_reader_trace_static_flow.py
-          --rom "EVIDENCE/VERSA f501.bin"
+          --rom "VERSA f501.bin"
           --listing-archive "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip"
           --catalogue "CALIBRATIONS/discovered_tables_catalog.csv"
           --output-dir "EVIDENCE/READER_TRACE_V0_1"
@@ -54,7 +55,7 @@ jobs:
       - name: Run hash-pinned 10F8A 32-point UWORD per-call export
         run: >
           python3 tools/export_reader_trace_static_flow.py
-          --rom "EVIDENCE/VERSA f501.bin"
+          --rom "VERSA f501.bin"
           --listing-archive "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip"
           --catalogue "CALIBRATIONS/discovered_tables_catalog.csv"
           --output-dir "EVIDENCE/READER_TRACE_V0_1"
