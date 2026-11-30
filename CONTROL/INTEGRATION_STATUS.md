@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — Osiris workbench ingestion and record-boundary correction
+**Purpose:** LOCKED — integrate the two new Osiris research notes, preserve archive provenance, correct the shared Osiris record parser's four-byte payload-boundary error, and add regression coverage. Existing ROM binaries and the MR18 donor set are already tracked and will not be duplicated. No EL19A calibration XML, Findings, workbook, or active worker FIFO changes are included.
+**Lock acquired:** 2026-11-30T21:00:00Z — refreshed main; prior gate explicitly UNLOCKED; no competing lock at read time.
+**State:** LOCKED
+
 **Integrator:** ChatGPT — release residual donor-only dependency cleanup
 **Purpose:** UNLOCKED — WO70097 and WO70101 no longer wait for WO70094's donor crosswalk; their exact target/function prerequisites remain. Control changes are in 2b458d37c01dac7f315225d5dc90b232f7676552. Ownership workflow #46476901334 passed WO validation, all registry unit tests, legacy metadata tests and deterministic dashboard rebuild; its register publication was withheld while LOCKED and is now permitted.
 **Integration commit:** 2b458d37c01dac7f315225d5dc90b232f7676552
