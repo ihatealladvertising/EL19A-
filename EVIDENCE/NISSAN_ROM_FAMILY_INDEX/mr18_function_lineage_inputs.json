@@ -1,0 +1,48 @@
+{
+  "schema": "nissan-mr18-function-lineage-inputs-v1",
+  "note": "Pinned decoded-image inputs for WO70100 mr18-function-lineage-v1. The EL19A target container is a user-owned local file at the repository root and is pinned by decoded SHA-256; it is not committed to the repository.",
+  "images": [
+    {
+      "path": "VERSA f501.bin",
+      "role": "reference_target",
+      "cohort_label": "EL19A_MR18DE_MT",
+      "expected_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+    },
+    {
+      "path": "EVIDENCE/23710-EL13A-08-C11-MR18DE-CVT.bin",
+      "role": "lineage_candidate",
+      "cohort_label": "EL13A_MR18DE_CVT",
+      "expected_sha256": "50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a"
+    },
+    {
+      "path": "EVIDENCE/23710-8W83B-08-C11-MR18DE-AT.bin",
+      "role": "lineage_candidate",
+      "cohort_label": "8W83B_MR18DE_AT",
+      "expected_sha256": "b515a81f80bb32993b3ccf7376792f612fc19fec2421ac462a3eceb89ef23606"
+    },
+    {
+      "path": "EVIDENCE/23710-EE310-07-C11-MR18DE-MT.bin",
+      "role": "lineage_candidate",
+      "cohort_label": "EE310_MR18DE_MT_older",
+      "expected_sha256": "680be19d3483c0d6b338ee7c2f7f9ee176f75469a1393721c74142ab4daa110f"
+    },
+    {
+      "path": "EVIDENCE/Nissan Tiida_C12W_3DD9A_705828N.bin",
+      "role": "lineage_candidate",
+      "cohort_label": "C12W_3DD9A_MR18DE",
+      "expected_sha256": "28119daaca1a0641e739ed85d74eacc134988dace10bf00a09875196c9186d42"
+    },
+    {
+      "path": "EVIDENCE/CF48D.bin",
+      "role": "negative_control",
+      "cohort_label": "CF48D_unrelated",
+      "expected_sha256": "fceae3e61f6517b1eb287c4938984498bfa5164688c3985d98baeeaaf52b04f1"
+    },
+    {
+      "path": "EVIDENCE/unknown_EM62B_SH7055.bin.zip",
+      "role": "negative_control",
+      "cohort_label": "EM62B_SH7055_unrelated",
+      "expected_sha256": "67af622b358cbac25f9c8a4fd5fbcb9a04b37c98fe110dfe8f111450f2636495"
+    }
+  ]
+}

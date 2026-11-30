@@ -1,0 +1,114 @@
+{
+  "classification_counts": {
+    "MODERATE_FUNCTION_LINEAGE_LEAD": 2,
+    "NO_SUPPORTED_FUNCTION_RELATIONSHIP": 18,
+    "STRONG_FUNCTION_LINEAGE_LEAD": 1
+  },
+  "classification_policy": "STRONG_FUNCTION_LINEAGE_LEAD requires >=50 shared exact function-body hashes, body Jaccard >=0.60 and opcode cosine >=0.97; MODERATE requires >=50 shared hashes or (>=15 shared and body Jaccard >=0.05); score-only support is WEAK; any lineage pair whose shared-hash count does not exceed the negative-control noise floor is downgraded to NO_SUPPORTED_FUNCTION_RELATIONSHIP.",
+  "false_positive_guards": "small-function (<12 instruction) shared hashes are counted separately; exact code-region hash and strict layout overlap remain the only automatic component-union mechanisms; this tool never merges components.",
+  "image_spec": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/mr18_function_lineage_inputs.json",
+  "images": [
+    {
+      "cohort_label": "EL19A_MR18DE_MT",
+      "decoded_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "fid": "",
+      "fid_cpu": "",
+      "function_count": 1183,
+      "helper_count": 34,
+      "role": "reference_target",
+      "rom_size_bytes": 1048576,
+      "sha_pin_verified": true,
+      "source_path": "VERSA f501.bin"
+    },
+    {
+      "cohort_label": "EL13A_MR18DE_CVT",
+      "decoded_rom_sha256": "50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a",
+      "fid": "",
+      "fid_cpu": "",
+      "function_count": 1183,
+      "helper_count": 34,
+      "role": "lineage_candidate",
+      "rom_size_bytes": 1048576,
+      "sha_pin_verified": true,
+      "source_path": "EVIDENCE/23710-EL13A-08-C11-MR18DE-CVT.bin"
+    },
+    {
+      "cohort_label": "8W83B_MR18DE_AT",
+      "decoded_rom_sha256": "b515a81f80bb32993b3ccf7376792f612fc19fec2421ac462a3eceb89ef23606",
+      "fid": "",
+      "fid_cpu": "",
+      "function_count": 1178,
+      "helper_count": 34,
+      "role": "lineage_candidate",
+      "rom_size_bytes": 1048576,
+      "sha_pin_verified": true,
+      "source_path": "EVIDENCE/23710-8W83B-08-C11-MR18DE-AT.bin"
+    },
+    {
+      "cohort_label": "EE310_MR18DE_MT_older",
+      "decoded_rom_sha256": "680be19d3483c0d6b338ee7c2f7f9ee176f75469a1393721c74142ab4daa110f",
+      "fid": "",
+      "fid_cpu": "",
+      "function_count": 1007,
+      "helper_count": 37,
+      "role": "lineage_candidate",
+      "rom_size_bytes": 524288,
+      "sha_pin_verified": true,
+      "source_path": "EVIDENCE/23710-EE310-07-C11-MR18DE-MT.bin"
+    },
+    {
+      "cohort_label": "C12W_3DD9A_MR18DE",
+      "decoded_rom_sha256": "28119daaca1a0641e739ed85d74eacc134988dace10bf00a09875196c9186d42",
+      "fid": "",
+      "fid_cpu": "",
+      "function_count": 1678,
+      "helper_count": 37,
+      "role": "lineage_candidate",
+      "rom_size_bytes": 1048576,
+      "sha_pin_verified": true,
+      "source_path": "EVIDENCE/Nissan Tiida_C12W_3DD9A_705828N.bin"
+    },
+    {
+      "cohort_label": "CF48D_unrelated",
+      "decoded_rom_sha256": "fceae3e61f6517b1eb287c4938984498bfa5164688c3985d98baeeaaf52b04f1",
+      "fid": "",
+      "fid_cpu": "",
+      "function_count": 1054,
+      "helper_count": 34,
+      "role": "negative_control",
+      "rom_size_bytes": 1048576,
+      "sha_pin_verified": true,
+      "source_path": "EVIDENCE/CF48D.bin"
+    },
+    {
+      "cohort_label": "EM62B_SH7055_unrelated",
+      "decoded_rom_sha256": "67af622b358cbac25f9c8a4fd5fbcb9a04b37c98fe110dfe8f111450f2636495",
+      "fid": "",
+      "fid_cpu": "",
+      "function_count": 1036,
+      "helper_count": 34,
+      "role": "negative_control",
+      "rom_size_bytes": 524288,
+      "sha_pin_verified": true,
+      "source_path": "EVIDENCE/unknown_EM62B_SH7055.bin.zip"
+    }
+  ],
+  "negative_control_noise_floor": 39,
+  "negative_control_noise_floor_note": "max exact function-body hash count shared between any pair involving a negative-control image; lineage pairs at or below this level are downgraded to NO_SUPPORTED_FUNCTION_RELATIONSHIP",
+  "outputs": {
+    "nissan_mr18_function_lineage.jsonl": {
+      "bytes": 4121311,
+      "sha256": "10678ac172f1801428c2208869afe09a39330f4e9e20007078f5163991ed6503"
+    },
+    "nissan_mr18_function_lineage_pairs.tsv": {
+      "bytes": 14472,
+      "sha256": "69ccb64dea76fe3927221d787f155db230cbf82660a27d2eecd63fc8ce8f0373"
+    },
+    "nissan_mr18_function_lineage_summary.json": {
+      "bytes": 4111,
+      "sha256": "96aed18a44ec3fcd201e7d67978d0051daf64af9774e6d1204bef753ba3bee99"
+    }
+  },
+  "pair_count": 21,
+  "schema": "nissan-mr18-function-lineage-v1"
+}

@@ -1166,6 +1166,271 @@ def cmd_build(ns: argparse.Namespace) -> int:
     print(json.dumps(summary, indent=2, sort_keys=True))
     return 0
 
+# ---------------------------------------------------------------------------
+# mr18-function-lineage-v1 (WO70100): typed function-profile lineage evidence
+# ---------------------------------------------------------------------------
+
+FUNCTION_LINEAGE_SCHEMA = 'nissan-mr18-function-lineage-v1'
+LINEAGE_BOUNDARY = ('FUNCTION_LINEAGE_LEAD_ONLY; never auto-merges family components; '
+                    'never transfers names, units, addresses, dimensions, axes or scales')
+
+
+def _sparse_cosine(a: Dict[str, float], b: Dict[str, float]) -> float:
+    keys = set(a) | set(b)
+    dot = sum(a.get(k, 0.0) * b.get(k, 0.0) for k in keys)
+    na = math.sqrt(sum(v * v for v in a.values()))
+    nb = math.sqrt(sum(v * v for v in b.values()))
+    if na <= 0.0 or nb <= 0.0:
+        return 0.0
+    return dot / (na * nb)
+
+
+def _set_jaccard(a: set, b: set) -> float:
+    union = len(a | b)
+    return (len(a & b) / union) if union else 0.0
+
+
+def _load_lineage_module_context():
+    repo_root = Path(__file__).resolve().parent.parent
+    tools_dir = repo_root / 'tools'
+    for p in (str(repo_root), str(tools_dir)):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    from sh705x_rom_loader import load_any_rom, parse_nissan_metadata  # noqa: E402
+    from lib.romtool.profiles.nissan_sh705x import discover_helpers  # noqa: E402
+    from sh705x_semantic_context import extract_binary_function_contexts  # noqa: E402
+    return load_any_rom, parse_nissan_metadata, discover_helpers, extract_binary_function_contexts
+
+
+def _profile_lineage_image(spec: dict, loaders) -> dict:
+    load_any_rom, parse_nissan_metadata, discover_helpers, extract_binary_function_contexts = loaders
+    src = Path(spec['path'])
+    rom = load_any_rom(src)
+    decoded_sha = hashlib.sha256(rom).hexdigest()
+    expected = (spec.get('expected_sha256') or '').strip().lower()
+    if expected and decoded_sha != expected:
+        raise ValueError(f'pinned SHA mismatch for {src}: got {decoded_sha}, expected {expected}')
+    meta = parse_nissan_metadata(rom)
+    helpers = discover_helpers(rom)
+    func_ctxs, _pool_pcs = extract_binary_function_contexts(rom, helpers=helpers)
+    helper_signatures = collections.Counter(
+        (h.kind, h.elem_type, h.dim1, h.dim2) for h in helpers.values()
+    )
+    rom_size = len(rom)
+    functions = []
+    agg_opcode: Dict[str, float] = collections.Counter()
+    agg_branch: Dict[str, float] = collections.Counter()
+    call_degree_hist: Dict[str, float] = collections.Counter()
+    referenced_consts: set = set()
+    for fn_start in sorted(func_ctxs):
+        ctx = func_ctxs[fn_start]
+        for k, v in ctx['opcode_histogram'].items():
+            agg_opcode[k] += v
+        for k, v in ctx['branch_counts'].items():
+            agg_branch[k] += v
+        call_degree_hist[str(min(len(ctx['sub_calls']), 12))] += 1
+        for ref in ctx['cal_refs']:
+            ea = ref.get('ea')
+            if isinstance(ea, int) and 0 <= ea < rom_size:
+                referenced_consts.add(ea)
+        functions.append({
+            'func_hex': ctx['func_hex'],
+            'end_pc_hex': f'0x{ctx["end_pc"]:08X}',
+            'byte_length': ctx['byte_length'],
+            'insn_count': ctx['insn_count'],
+            'code_shape_sha256': ctx['code_shape_sha256'],
+            'opcode_histogram': ctx['opcode_histogram'],
+            'branch_counts': ctx['branch_counts'],
+            'call_degree': len(ctx['sub_calls']),
+            'gbr_base_count': len(ctx['gbr_bases']),
+            'cal_ref_count': len(ctx['cal_refs']),
+        })
+    fid = meta.get('app_fid') or {}
+    return {
+        'source_path': spec['path'],
+        'role': spec.get('role', 'comparison_image'),
+        'cohort_label': spec.get('cohort_label', ''),
+        'decoded_rom_sha256': decoded_sha,
+        'sha_pin_verified': bool(expected) and decoded_sha == expected,
+        'rom_size_bytes': rom_size,
+        'fid': fid.get('tag', ''),
+        'fid_cpu': fid.get('cpu', ''),
+        'loader_tag': (meta.get('loaders') or [{}])[-1].get('tag', '') if meta.get('loaders') else '',
+        'helper_count': len(helpers),
+        'helper_signatures': {f'{k[0]}|{k[1]}|{k[2]}x{k[3]}': v for k, v in sorted(helper_signatures.items())},
+        'function_count': len(functions),
+        'aggregated_opcode_histogram': dict(sorted(agg_opcode.items())),
+        'aggregated_branch_counts': dict(sorted(agg_branch.items())),
+        'call_degree_histogram': dict(sorted(call_degree_hist.items())),
+        'referenced_constant_count': len(referenced_consts),
+        'referenced_constants': [f'0x{ea:08X}' for ea in sorted(referenced_consts)],
+        'functions': functions,
+    }
+
+
+def _compare_lineage_images(a: dict, b: dict) -> dict:
+    shapes_a = {f['code_shape_sha256'] for f in a['functions']}
+    shapes_b = {f['code_shape_sha256'] for f in b['functions']}
+    shared = shapes_a & shapes_b
+    shared_small = {
+        f['code_shape_sha256']
+        for f in a['functions'] if f['insn_count'] < 12
+    } & shared
+    body_j = _set_jaccard(shapes_a, shapes_b)
+    op_cos = _sparse_cosine(a['aggregated_opcode_histogram'], b['aggregated_opcode_histogram'])
+    br_cos = _sparse_cosine(a['aggregated_branch_counts'], b['aggregated_branch_counts'])
+    helper_a = collections.Counter({k: v for k, v in a['helper_signatures'].items()})
+    helper_b = collections.Counter({k: v for k, v in b['helper_signatures'].items()})
+    helper_j = multiset_jaccard(helper_a, helper_b)
+    const_a = set(a['referenced_constants'])
+    const_b = set(b['referenced_constants'])
+    const_j = _set_jaccard(const_a, const_b)
+    deg_cos = _sparse_cosine(a['call_degree_histogram'], b['call_degree_histogram'])
+    denom = min(len(shapes_a), len(shapes_b)) or 1
+    shared_frac = len(shared) / denom
+    score = (
+        0.35 * body_j
+        + 0.20 * shared_frac
+        + 0.15 * op_cos
+        + 0.10 * helper_j
+        + 0.10 * const_j
+        + 0.05 * br_cos
+        + 0.05 * deg_cos
+    )
+    if len(shared) >= 50 and body_j >= 0.60 and op_cos >= 0.97:
+        classification = 'STRONG_FUNCTION_LINEAGE_LEAD'
+    elif len(shared) >= 50 or (len(shared) >= 15 and body_j >= 0.05):
+        classification = 'MODERATE_FUNCTION_LINEAGE_LEAD'
+    elif len(shared) >= 8 and score >= 0.50:
+        classification = 'WEAK_FUNCTION_SIMILARITY_LEAD'
+    else:
+        classification = 'NO_SUPPORTED_FUNCTION_RELATIONSHIP'
+    min_funcs = min(a['function_count'], b['function_count'])
+    if min_funcs >= 300:
+        uncertainty = 'LOW'
+    elif min_funcs >= 100:
+        uncertainty = 'MEDIUM'
+    else:
+        uncertainty = 'HIGH'
+    return {
+        'image_a': a['decoded_rom_sha256'][:16],
+        'image_b': b['decoded_rom_sha256'][:16],
+        'role_a': a['role'],
+        'role_b': b['role'],
+        'cohort_a': a['cohort_label'],
+        'cohort_b': b['cohort_label'],
+        'function_count_a': a['function_count'],
+        'function_count_b': b['function_count'],
+        'shared_function_body_hashes': len(shared),
+        'shared_body_fraction_of_smaller': round(shared_frac, 6),
+        'shared_small_function_hashes': len(shared_small),
+        'function_body_jaccard': round(body_j, 6),
+        'opcode_profile_cosine': round(op_cos, 6),
+        'branch_profile_cosine': round(br_cos, 6),
+        'helper_signature_jaccard': round(helper_j, 6),
+        'constant_reference_jaccard': round(const_j, 6),
+        'call_degree_cosine': round(deg_cos, 6),
+        'lineage_score': round(score, 6),
+        'classification': classification,
+        'uncertainty': uncertainty,
+        'feature_contributions': json.dumps({
+            'function_body_jaccard': round(0.35 * body_j, 6),
+            'shared_body_fraction': round(0.20 * shared_frac, 6),
+            'opcode_profile_cosine': round(0.15 * op_cos, 6),
+            'helper_signature_jaccard': round(0.10 * helper_j, 6),
+            'constant_reference_jaccard': round(0.10 * const_j, 6),
+            'branch_profile_cosine': round(0.05 * br_cos, 6),
+            'call_degree_cosine': round(0.05 * deg_cos, 6),
+        }, sort_keys=True),
+        'evidence_boundary': LINEAGE_BOUNDARY,
+    }
+
+
+def _apply_noise_floor_baseline(pairs: List[dict]) -> int:
+    """Downgrade lineage pairs at/below the negative-control shared-hash noise floor."""
+    control_pairs = [p for p in pairs if 'negative_control' in (p['role_a'], p['role_b'])]
+    noise_floor = max((p['shared_function_body_hashes'] for p in control_pairs), default=0)
+    for p in pairs:
+        p['pre_baseline_classification'] = p['classification']
+        p['negative_control_noise_floor'] = noise_floor
+        if ('negative_control' not in (p['role_a'], p['role_b'])
+                and p['shared_function_body_hashes'] <= noise_floor
+                and p['classification'] != 'NO_SUPPORTED_FUNCTION_RELATIONSHIP'):
+            p['classification'] = 'NO_SUPPORTED_FUNCTION_RELATIONSHIP'
+            p['baseline_downgrade_applied'] = 'true'
+        else:
+            p['baseline_downgrade_applied'] = 'false'
+    return noise_floor
+
+
+def build_function_lineage(args: argparse.Namespace) -> dict:
+    loaders = _load_lineage_module_context()
+    spec_doc = json.loads(Path(args.image_spec).read_text(encoding='utf-8'))
+    specs = spec_doc.get('images') if isinstance(spec_doc, dict) else spec_doc
+    if not specs:
+        raise ValueError('image spec contains no images')
+    out = Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    profiled = [_profile_lineage_image(spec, loaders) for spec in specs]
+    jsonl_path = out / 'nissan_mr18_function_lineage.jsonl'
+    with jsonl_path.open('w', encoding='utf-8', newline='\n') as fh:
+        for prof in profiled:
+            fh.write(json.dumps(prof, sort_keys=True) + '\n')
+    pairs = []
+    for a, b in itertools.combinations(profiled, 2):
+        pairs.append(_compare_lineage_images(a, b))
+    # Control-calibrated noise floor: exact function-body sharing up to the best
+    # negative-control pair is indistinguishable from unrelated-SH705x background.
+    noise_floor = _apply_noise_floor_baseline(pairs)
+    pair_fields = ['image_a', 'image_b', 'role_a', 'role_b', 'cohort_a', 'cohort_b',
+                   'function_count_a', 'function_count_b', 'shared_function_body_hashes',
+                   'shared_body_fraction_of_smaller', 'shared_small_function_hashes',
+                   'function_body_jaccard', 'opcode_profile_cosine', 'branch_profile_cosine',
+                   'helper_signature_jaccard', 'constant_reference_jaccard', 'call_degree_cosine',
+                   'lineage_score', 'classification', 'pre_baseline_classification',
+                   'baseline_downgrade_applied', 'negative_control_noise_floor',
+                   'uncertainty', 'feature_contributions',
+                   'evidence_boundary']
+    write_tsv(out / 'nissan_mr18_function_lineage_pairs.tsv', pair_fields,
+              ([p.get(k, '') for k in pair_fields] for p in pairs))
+    classification_counts = collections.Counter(p['classification'] for p in pairs)
+    summary = {
+        'schema': FUNCTION_LINEAGE_SCHEMA,
+        'image_spec': args.image_spec,
+        'images': [{k: prof[k] for k in ('source_path', 'role', 'cohort_label', 'decoded_rom_sha256',
+                                         'sha_pin_verified', 'rom_size_bytes', 'fid', 'fid_cpu',
+                                         'helper_count', 'function_count')}
+                   for prof in profiled],
+        'pair_count': len(pairs),
+        'negative_control_noise_floor': noise_floor,
+        'negative_control_noise_floor_note': ('max exact function-body hash count shared between any pair involving '
+                                              'a negative-control image; lineage pairs at or below this level are '
+                                              'downgraded to NO_SUPPORTED_FUNCTION_RELATIONSHIP'),
+        'classification_counts': dict(sorted(classification_counts.items())),
+        'classification_policy': ('STRONG_FUNCTION_LINEAGE_LEAD requires >=50 shared exact function-body hashes, '
+                                  'body Jaccard >=0.60 and opcode cosine >=0.97; MODERATE requires >=50 shared hashes '
+                                  'or (>=15 shared and body Jaccard >=0.05); score-only support is WEAK; any lineage '
+                                  'pair whose shared-hash count does not exceed the negative-control noise floor is '
+                                  'downgraded to NO_SUPPORTED_FUNCTION_RELATIONSHIP.'),
+        'false_positive_guards': ('small-function (<12 instruction) shared hashes are counted separately; '
+                                  'exact code-region hash and strict layout overlap remain the only automatic '
+                                  'component-union mechanisms; this tool never merges components.'),
+        'outputs': {
+            p.name: {'bytes': p.stat().st_size, 'sha256': sha256_file(p)}
+            for p in sorted(out.iterdir())
+            if p.is_file() and p.name.startswith('nissan_mr18_function_lineage')
+        },
+    }
+    write_json(out / 'nissan_mr18_function_lineage_summary.json', summary)
+    return summary
+
+
+def cmd_function_lineage(ns: argparse.Namespace) -> int:
+    summary = build_function_lineage(ns)
+    print(json.dumps(summary, indent=2, sort_keys=True))
+    return 0
+
+
 def cmd_query(ns: argparse.Namespace) -> int:
     index_doc = load_json(Path(ns.index))
     code_query = norm_code(ns.rom_code or '')
@@ -1212,6 +1477,11 @@ def main(argv: Optional[Sequence[str]]=None) -> int:
     query.add_argument('--fid')
     query.add_argument('--sha256')
     query.set_defaults(func=cmd_query)
+    lineage = sub.add_parser('function-lineage')
+    lineage.add_argument('--image-spec', required=True,
+                         help='JSON file: {"images": [{"path", "role", "cohort_label", "expected_sha256"}]}')
+    lineage.add_argument('--out-dir', required=True)
+    lineage.set_defaults(func=cmd_function_lineage)
     args = parser.parse_args(argv)
     return args.func(args)
 if __name__ == '__main__':

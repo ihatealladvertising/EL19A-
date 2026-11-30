@@ -31,13 +31,13 @@ _No explicitly BLOCKED work orders._
 
 ## Worker FIFO Queues & Dependency Readiness
 
-ASSIGNED DEPTH: 18 · READY: 10 · ACTIVE: 0 · WAITING_DEPS: 8 · BLOCKED: 0 · MISSING_DEPS: 0
+ASSIGNED DEPTH: 17 · READY: 10 · ACTIVE: 0 · WAITING_DEPS: 7 · BLOCKED: 0 · MISSING_DEPS: 0
 
 | Slot | Owner | Lane | Depth | READY | ACTIVE | WAITING_DEPS | BLOCKED | MISSING_DEPS | Next runnable |
 |---|---|---|---:|---:|---:|---:|---:|---:|---|
 | Worker 1 | aistudio-sh705x-worker1 | aistudio | **3** | 1 | 0 | 2 | 0 | 0 | WO70095 (position 2) |
 | Worker 2 | aistudio-sh705x-worker2 | aistudio | **9** | 7 | 0 | 2 | 0 | 0 | WO70073 (position 1) |
-| Worker 3 | aistudio-sh705x-worker3 | aistudio | **6** | 2 | 0 | 4 | 0 | 0 | WO70097 (position 3) |
+| Worker 3 | aistudio-sh705x-worker3 | aistudio | **5** | 2 | 0 | 3 | 0 | 0 | WO70097 (position 3) |
 
 Depth counts assigned non-closed WOs. READY is claimable now; WAITING_DEPS awaits prerequisites; BLOCKED is an explicit stop and never auto-unblocks. A worker may clear a resolved blocker by returning the WO to RESERVED; dependencies then determine readiness. The first READY item in FIFO order is next.
 
@@ -61,12 +61,11 @@ Depth counts assigned non-closed WOs. READY is claimable now; WAITING_DEPS await
 | Worker 3 | 2 | [WO70094](WO70094.md) | RESERVED | WAITING_DEPS | WO70090 (RESERVED), WO70091 (RESERVED), WO70093 (RESERVED) | Build the target-linked MR20DE, M4R and Nissan A2L symbol crosswalk |
 | Worker 3 | 3 | [WO70097](WO70097.md) | RESERVED | READY | — | Resolve the third-mode QDSPT curve and its relationship to the EL19A basic-value branches |
 | Worker 3 | 4 | [WO70098](WO70098.md) | RESERVED | WAITING_DEPS | WO70093 (RESERVED), WO70094 (RESERVED), WO70097 (RESERVED) | Publish EL19A 1.3 with completed axis/query provenance and object-level confidence |
-| Worker 3 | 5 | [WO70100](WO70100.md) | RESERVED | READY | — | Enrich MR18 Nissan code lineage with typed function-profile evidence |
-| Worker 3 | 6 | [WO70101](WO70101.md) | RESERVED | WAITING_DEPS | WO70100 (RESERVED) | Build dense A2L function anchors and bracketed local reference evidence |
+| Worker 3 | 5 | [WO70101](WO70101.md) | RESERVED | READY | — | Build dense A2L function anchors and bracketed local reference evidence |
 
 ## Recent Closed Structured Work Orders
 
-Showing the newest 25 of 57 CLOSED structured WOs, ordered by WO number. Older reports remain available at CONTROL/WO<ID>.md; they are not missing from the registry.
+Showing the newest 25 of 58 CLOSED structured WOs, ordered by WO number. Older reports remain available at CONTROL/WO<ID>.md; they are not missing from the registry.
 | WO | Lane | Priority | Owner | Closed/Claimed Timestamp | Title |
 |---|---|---|---|---|---|
 | [WO90006](WO90006.md) | `reserve` | P1 | `chatgpt-coordinator` | `2026-11-30T16:58:01.813Z` | TRANSFERRED — Extend Stage 3 ranking and evidence-gated 1D XML preview |
@@ -76,6 +75,7 @@ Showing the newest 25 of 57 CLOSED structured WOs, ordered by WO number. Older r
 | [WO90002](WO90002.md) | `reserve` | P1 | `chatgpt-coordinator` | `2026-11-30T16:58:01.813Z` | TRANSFERRED — Build reproducible production trace batches and exact INDEX joins |
 | [WO90001](WO90001.md) | `reserve` | P1 | `chatgpt-coordinator` | `2026-11-30T14:39:27Z` | Add typed RAM read/write provenance and bounded value origins |
 | [WO90000](WO90000.md) | `reserve` | P1 | `chatgpt-coordinator` | `2026-11-30T14:16:24Z` | Implement exact per-call SH-2 call-state snapshots and branch alternatives |
+| [WO70100](WO70100.md) | `aistudio` | P2 | `aistudio-sh705x-worker3` | `2026-11-30T18:03:28Z` | Enrich MR18 Nissan code lineage with typed function-profile evidence |
 | [WO70089](WO70089.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-30T02:34:53Z` | Build the EL19A calibration access-pattern coverage matrix |
 | [WO70088](WO70088.md) | `aistudio` | P1 | `aistudio-sh705x-worker2` | `2026-11-29T22:56:43Z` | Trace first consumers for selected non-ignition EL19A map families |
 | [WO70087](WO70087.md) | `aistudio` | P1 | `aistudio-sh705x-worker3` | `2026-11-30T01:20:00Z` | Publish EL19A 1.2 with a provisional ignition-map family and object confidence metadata |
@@ -93,4 +93,3 @@ Showing the newest 25 of 57 CLOSED structured WOs, ordered by WO number. Older r
 | [WO70071](WO70071.md) | `aistudio` | P1 | `aistudio-sh705x-worker2` | `2026-11-30T12:53:00Z` | Implement Reader Trace v0.2 bounded CFG and per-call state propagation |
 | [WO70070](WO70070.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-29T22:08:15Z` | Specify Reader Trace v0.2 control-flow and per-call provenance |
 | [WO70069](WO70069.md) | `aistudio` | P2 | `aistudio-sh705x-worker1` | `2026-11-29T21:53:19Z` | Extract the SH705x processor backend and Nissan ECU profiles |
-| [WO70068](WO70068.md) | `aistudio` | P2 | `aistudio-sh705x-worker2` | `2026-11-30T12:40:00Z` | Retire duplicate A2L parsers and the matcher fixed-buffer ROM loader |
