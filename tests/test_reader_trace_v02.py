@@ -812,7 +812,23 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
                         "unresolved_boundaries",
                         "semantic_disposition",
                     ):
-                        self.assertEqual(regen[invariant_key], committed[invariant_key])
+                        regenerated_value = copy.deepcopy(regen[invariant_key])
+                        committed_value = copy.deepcopy(committed[invariant_key])
+                        # The committed production v0.2 files are historical immutable
+                        # artifacts. Compare the original v0.2 contract exactly while
+                        # treating the new call-site snapshots as an additive extension.
+                        if invariant_key == "cfg":
+                            regenerated_value.pop("call_site_states", None)
+                            committed_value.pop("call_site_states", None)
+                            self.assertIn("call_site_states", regen["cfg"])
+                            self.assertNotIn("call_site_states", committed["cfg"])
+                        elif invariant_key == "call_state":
+                            for additive_key in ("cfg_call_site_states", "cfg_call_site_state_status"):
+                                regenerated_value.pop(additive_key, None)
+                                committed_value.pop(additive_key, None)
+                            self.assertIn("cfg_call_site_states", regen["call_state"])
+                            self.assertNotIn("cfg_call_site_states", committed["call_state"])
+                        self.assertEqual(regenerated_value, committed_value)
                     self.assertEqual(regen.get("resolved_boundaries"), committed.get("resolved_boundaries"))
                     self.assertEqual(regen["migration"]["source_graph_sha256"], committed["migration"]["source_graph_sha256"])
 
