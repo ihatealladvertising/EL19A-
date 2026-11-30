@@ -75,16 +75,16 @@ The following dashboard is rebuilt from the FIFO block and current WO metadata. 
 - **Current Workbook:** `WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V58_WO65114_ThinReferenceCloseout_2026-11-21.xlsx` (149 sheets)
 - **XML Baseline:** `public/assets/aistudio/EL19A_merged_definition_v3_08a300db.xml` + `EL19A_ignition_decoded_fragment_33ea8e67.xml`
 - **Catalog Staging:** `CALIBRATIONS/discovered_tables_catalog.csv`
-- **Parsed Records:** `864` total (`70` structured v4, `794` legacy)
+- **Parsed Records:** `869` total (`75` structured v4, `794` legacy)
 
 ## Lane Allocation (Zero-Collision Prefixes)
 
 | Lane | ID Range | Highest Used | Next Free | Session Assignment |
 |---|---|---|---|---|
 | `git-1` | `WO65200`–`WO69999` | `WO66051` | `WO66052` | Primary Git IDE / coordinator worker lane |
-| `aistudio` | `WO70000`–`WO79999` | `WO70098` | `WO70099` | Stateless AI Studio container lane (no local .git; disjoint files only) |
+| `aistudio` | `WO70000`–`WO79999` | `WO70103` | `WO70104` | Stateless AI Studio container lane (no local .git; disjoint files only) |
 | `git-2` | `WO80000`–`WO89999` | — | `WO80000` | Secondary Git IDE / parallel external worker lane |
-| `reserve` | `WO90000`–`WO99999` | `WO90006` | `WO90007` | Reserved synthesis / coordinator batch lane |
+| `reserve` | `WO90000`–`WO99999` | `WO90006` | `WO90007` | Historical coordinator-reserve ID prefix; no active queue |
 
 ## Active Claims & Lease Health
 
@@ -105,9 +105,8 @@ ASSIGNED DEPTH: 18 · READY: 3 · ACTIVE: 0 · WAITING_DEPS: 15 · BLOCKED: 0 ·
 | Slot | Owner | Lane | Depth | READY | ACTIVE | WAITING_DEPS | BLOCKED | MISSING_DEPS | Next runnable |
 |---|---|---|---:|---:|---:|---:|---:|---:|---|
 | Worker 1 | aistudio-sh705x-worker1 | aistudio | **3** | 0 | 0 | 3 | 0 | 0 | none |
-| Worker 2 | aistudio-sh705x-worker2 | aistudio | **6** | 1 | 0 | 5 | 0 | 0 | WO70073 (position 1) |
-| Worker 3 | aistudio-sh705x-worker3 | aistudio | **4** | 0 | 0 | 4 | 0 | 0 | none |
-| Coordinator reserve | chatgpt-coordinator | reserve | **5** | 2 | 0 | 3 | 0 | 0 | WO90002 (position 1) |
+| Worker 2 | aistudio-sh705x-worker2 | aistudio | **9** | 2 | 0 | 7 | 0 | 0 | WO70073 (position 1) |
+| Worker 3 | aistudio-sh705x-worker3 | aistudio | **6** | 1 | 0 | 5 | 0 | 0 | WO70100 (position 5) |
 
 Depth counts assigned non-closed WOs. READY is claimable now; WAITING_DEPS awaits prerequisites; BLOCKED is an explicit stop and never auto-unblocks. A worker may clear a resolved blocker by returning the WO to RESERVED; dependencies then determine readiness. The first READY item in FIFO order is next.
 
@@ -124,15 +123,15 @@ Depth counts assigned non-closed WOs. READY is claimable now; WAITING_DEPS await
 | Worker 2 | 4 | [WO70090](WO70090.md) | RESERVED | WAITING_DEPS | WO70076 (RESERVED) | Trace direct-indexed calibration arrays, matrices and descriptor banks |
 | Worker 2 | 5 | [WO70091](WO70091.md) | RESERVED | WAITING_DEPS | WO70090 (RESERVED) | Recover complete extents for scalar and non-helper one-dimensional calibration candidates |
 | Worker 2 | 6 | [WO70092](WO70092.md) | RESERVED | WAITING_DEPS | WO70091 (RESERVED) | Resolve bounded computed and indirect calibration access paths |
+| Worker 2 | 7 | [WO70099](WO70099.md) | RESERVED | READY | — | Build reproducible production trace batches and exact INDEX joins |
+| Worker 2 | 8 | [WO70102](WO70102.md) | RESERVED | WAITING_DEPS | WO70099 (RESERVED), WO70101 (RESERVED), WO70091 (RESERVED), WO70094 (RESERVED) | Verify target arithmetic against donor COMPU_METHOD conversions |
+| Worker 2 | 9 | [WO70103](WO70103.md) | RESERVED | WAITING_DEPS | WO70099 (RESERVED), WO70102 (RESERVED), WO70091 (RESERVED), WO70094 (RESERVED) | Extend Stage 3 ranking and evidence-gated 1D XML preview |
 | Worker 3 | 1 | [WO70093](WO70093.md) | RESERVED | WAITING_DEPS | WO70090 (RESERVED) | Reconcile MR18DE transmission and mode-selected calibration banks |
 | Worker 3 | 2 | [WO70094](WO70094.md) | RESERVED | WAITING_DEPS | WO70090 (RESERVED), WO70091 (RESERVED), WO70093 (RESERVED) | Build the target-linked MR20DE, M4R and Nissan A2L symbol crosswalk |
 | Worker 3 | 3 | [WO70097](WO70097.md) | RESERVED | WAITING_DEPS | WO70094 (RESERVED) | Resolve the third-mode QDSPT curve and its relationship to the EL19A basic-value branches |
 | Worker 3 | 4 | [WO70098](WO70098.md) | RESERVED | WAITING_DEPS | WO70093 (RESERVED), WO70094 (RESERVED), WO70097 (RESERVED) | Publish EL19A 1.3 with completed axis/query provenance and object-level confidence |
-| Coordinator reserve | 1 | [WO90002](WO90002.md) | RESERVED | READY | — | Build reproducible production trace batches and exact INDEX joins |
-| Coordinator reserve | 2 | [WO90003](WO90003.md) | RESERVED | READY | — | Enrich MR18 Nissan code lineage with typed function-profile evidence |
-| Coordinator reserve | 3 | [WO90004](WO90004.md) | RESERVED | WAITING_DEPS | WO90003 (RESERVED), WO70094 (RESERVED) | Build dense A2L function anchors and bracketed local reference evidence |
-| Coordinator reserve | 4 | [WO90005](WO90005.md) | RESERVED | WAITING_DEPS | WO90002 (RESERVED), WO90004 (RESERVED), WO70091 (RESERVED), WO70094 (RESERVED) | Verify target arithmetic against donor COMPU_METHOD conversions |
-| Coordinator reserve | 5 | [WO90006](WO90006.md) | RESERVED | WAITING_DEPS | WO90002 (RESERVED), WO90005 (RESERVED), WO70091 (RESERVED), WO70094 (RESERVED) | Extend Stage 3 ranking and evidence-gated 1D XML preview |
+| Worker 3 | 5 | [WO70100](WO70100.md) | RESERVED | READY | — | Enrich MR18 Nissan code lineage with typed function-profile evidence |
+| Worker 3 | 6 | [WO70101](WO70101.md) | RESERVED | WAITING_DEPS | WO70100 (RESERVED), WO70094 (RESERVED) | Build dense A2L function anchors and bracketed local reference evidence |
 
 ## Recent Closed Structured Work Orders
 
