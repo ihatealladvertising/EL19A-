@@ -107,7 +107,7 @@ _No active hex/key scope locks held._
 This block is a navigation aid, not a second queue. The lane table and ordered READY backlog in this file remain the sole assignment authority.
 
 1. Find your slot (Worker 1, 2 or 3) in the live lane table immediately below. Work only the tasks owned by that slot.
-2. Start with the earliest READY work order in your lane's FIFO. The ordered READY backlog below the lane table confirms sequence; do not skip, reorder or run two investigations concurrently within the lane.
+2. From your slot's registered current FIFO, select the earliest item whose effective state is READY. Check `CONTROL/WO_LIVE_INDEX.md` for effective dependency state and owner: `WO_META.status: RESERVED` is normal for unclaimed work and is not itself a blocker. An earlier WAITING_DEPS item does not block a later independent READY item; explicit FIFO predecessors must also be listed in `depends_on`. Run only one investigation at a time.
 3. Open that `CONTROL/WO<ID>.md` report and read only the dependencies it names. The WO's objective, authorized paths and stop conditions govern the task.
 4. Follow `CONTROL/WORKER_PROTOCOL.md`, including artifact-first closeout, Findings disposition, no-repeat boundaries and the integration gate.
 5. Worker 2 executes its FIFO only; it does not create, prioritize or reassign work. Workers 1 and 3 may create bounded, fully specified execution WOs directly for Worker 2 under the protocol.
