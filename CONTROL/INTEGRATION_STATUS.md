@@ -1,3 +1,15 @@
+**Integrator:** ChatGPT — release independent UpRev Keys and section-trailer investigation
+**Purpose:** UNLOCKED — published a read-only report and reproducible probe for the two SHA-pinned Osiris samples. The report separates UpRev ECU security-key documentation from the .OsirisROM Keys TLV, records the three-word payloads and all section trailers, and preserves bounded digest/CRC/HMAC candidate tests. No source ROM, parser, calibration XML, Findings, workbook or active worker FIFO changed.
+**Integration commits:** report a8266c78404851c55cef8d27670495bbe18acf16; probe 9f75c8dd0234bd0b0328e381325f9a2916c7704f.
+**Readback blobs:** report beecfb879e91784a8c3198c282ae0f4903142362; probe 2c8d2eceb1072ad42ada119ccb10278dc018267a.
+**Validation:** both records were parsed at the corrected 0x74 ROMData offset and input hashes matched the pins. The committed probe was fetched from main, syntax-checked and run locally against both source containers. It reproduced all nonzero Keys words and returned no direct checksum/digest, HMAC-SHA256 or seeded IEEE CRC32 matches for any four-byte section trailer. The bounded source-digest test found no 12-byte digest identity for either Keys payload. Vendor manual inspection establishes an ECU-unlock use for two security keys plus a zero third field; it does not identify the .OsirisROM Keys payload or ROMData key schedule.
+**Static-analysis limitation:** official V3/legacy installer URLs were found on UpRev's public support page, but installer bytes were not obtainable in this environment. No UpRev binary was decompiled or statically inspected.
+**T/S cross-reference:** the separate 0x09000–0x11FFF stock/tuned and donor analysis is already published in EVIDENCE/osiris/OSIRIS_TS_DONOR_DIFFERENTIAL_2026-11-30.md (commit 5101b304487d06fe6ec15997deca009d3c5d8748); no duplicate was created.
+**Unchanged operational authority:** CONTROL/active_work_orders.md remains blob d3bb1087a53c74440077c4628bda3aabe4ea9f86.
+**Final pre-release branch head:** 9f75c8dd0234bd0b0328e381325f9a2916c7704f.
+**Lock released:** 2026-11-30 — report/probe readbacks confirmed and integration status reconciled.
+**State:** UNLOCKED
+
 **Integrator:** ChatGPT — publish independent UpRev Keys and section-trailer investigation
 **Purpose:** LOCKED — publish a read-only, SHA-pinned examination of the two Osiris Keys payloads, Verify/CELData2 records and per-section trailers; preserve bounded direct-digest/CRC/HMAC tests and the independent-source limitation. No source ROM, parser, calibration XML, Findings, workbook or active worker FIFO changes.
 **Lock acquired:** 2026-11-30 — latest main refreshed at `23cbc59789edbbfbcd04e55048bab04e14993b57`; prior gate explicitly UNLOCKED.
