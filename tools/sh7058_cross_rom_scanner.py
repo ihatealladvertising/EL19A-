@@ -433,7 +433,7 @@ def write_machine_exports(json_path: Optional[Path], tsv_dir: Optional[Path], sc
 
 def main():
     ap = argparse.ArgumentParser(description="SH7055/SH7058 Nissan/Hitachi lookup-helper & table scanner")
-    ap.add_argument("--el19a", default="EVIDENCE/VERSA f501.bin")
+    ap.add_argument("--el19a", default="VERSA f501.bin")
     ap.add_argument("--xml", default="CALIBRATIONS/EL19A_release1_conservative.xml")
     ap.add_argument("--cf48d-xml", default="EVIDENCE/CF48D.xml")
     ap.add_argument("--siblings", nargs="*", default=[
