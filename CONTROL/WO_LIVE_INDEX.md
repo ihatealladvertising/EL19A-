@@ -19,20 +19,11 @@
 
 ## Active Claims & Lease Health
 
-| WO | Lane | Priority | Owner | Claimed At | Lease Health | Target Scope |
-|---|---|---|---|---|---|---|
-| [WO70080](WO70080.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-30T02:40:00Z` | OK (0.4h / 24h) | `repo:control/el19a_axis_completion_plan.md`, `repo:control/wo70080.md`, `repo:evidence/el19a_axis_completion/deferred_185_curve_register_v1.tsv`, `repo:evidence/el19a_axis_completion/curve_axis_vectors_v1.jsonl`, `input:wo70079_map_axis_completion`, `input:versa_f501.bin#bfe037e8e6c389e2` |
+_No active CLAIMED work orders._
 
 ## Target Scope Lock Table
 
-| Canonical Scope Lock | Held By | Owner | Lane |
-|---|---|---|---|
-| `input:versa_f501.bin#bfe037e8e6c389e2` | [WO70080](WO70080.md) | `aistudio-el19a-coordinator` | `aistudio` |
-| `input:wo70079_map_axis_completion` | [WO70080](WO70080.md) | `aistudio-el19a-coordinator` | `aistudio` |
-| `repo:control/el19a_axis_completion_plan.md` | [WO70080](WO70080.md) | `aistudio-el19a-coordinator` | `aistudio` |
-| `repo:control/wo70080.md` | [WO70080](WO70080.md) | `aistudio-el19a-coordinator` | `aistudio` |
-| `repo:evidence/el19a_axis_completion/curve_axis_vectors_v1.jsonl` | [WO70080](WO70080.md) | `aistudio-el19a-coordinator` | `aistudio` |
-| `repo:evidence/el19a_axis_completion/deferred_185_curve_register_v1.tsv` | [WO70080](WO70080.md) | `aistudio-el19a-coordinator` | `aistudio` |
+_No active hex/key scope locks held._
 
 ## Structured Queue & Dependency Unblocking
 
@@ -40,7 +31,7 @@ The lifecycle value in `WO_META.status` is distinct from the effective dependenc
 
 | WO | Lane | Owner | Declared Lifecycle | Effective State | Priority | Depends On | Title |
 |---|---|---|---|---|---|---|---|
-| [WO70081](WO70081.md) | `aistudio` | `aistudio-el19a-coordinator` | `RESERVED` | WAITING_DEPS | P1 | `WO70080` | Complete reader, query-domain and supported physical-axis evidence for the deferred 185 EL19A curves |
+| [WO70081](WO70081.md) | `aistudio` | `aistudio-el19a-coordinator` | `RESERVED` | READY | P1 | `WO70080` | Complete reader, query-domain and supported physical-axis evidence for the deferred 185 EL19A curves |
 | [WO70077](WO70077.md) | `aistudio` | `aistudio-sh705x-worker1` | `RESERVED` | WAITING_DEPS | P3 | `WO70074`, `WO70075`, `WO70076` | Design the optional AI advisory and local-model integration boundary |
 | [WO70095](WO70095.md) | `aistudio` | `aistudio-sh705x-worker1` | `RESERVED` | WAITING_DEPS | P2 | `WO70089`, `WO70090`, `WO70091`, `WO70092`, `WO70093`, `WO70094` | Separate diagnostic, monitor, configuration and non-calibration ROM objects |
 | [WO70096](WO70096.md) | `aistudio` | `aistudio-sh705x-worker1` | `RESERVED` | WAITING_DEPS | P1 | `WO70031`, `WO70051`, `WO70078`, `WO70079`, `WO70080`, `WO70081`, `WO70083`, `WO70087`, `WO70089`, `WO70090`, `WO70091`, `WO70092`, `WO70093`, `WO70094`, `WO70095` | Reconcile the unified EL19A calibration-object inventory and coverage boundary |
@@ -67,6 +58,7 @@ The lifecycle value in `WO_META.status` is distinct from the effective dependenc
 | [WO70084](WO70084.md) | `aistudio` | P1 | `aistudio-sh705x-worker2` | `2026-11-30T00:20:00Z` | Trace EL19A ignition-family map-pointer callers and runtime selection |
 | [WO70083](WO70083.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-29T21:19:28Z` | Build an axis-reconciled EL19A 1.1 RomRaider definition candidate |
 | [WO70082](WO70082.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T17:24:59Z` | Complete Stage 3's 541-image XML payload bridge and unified EL19A lead batch |
+| [WO70080](WO70080.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-30T02:40:00Z` | Reconcile the exact deferred 185 EL19A one-axis curves and their stored axes |
 | [WO70079](WO70079.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-30T02:22:00Z` | Complete unresolved EL19A map reader, query-domain and physical-axis classification |
 | [WO70078](WO70078.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T18:29:55Z` | Reconcile every target EL19A map against the ROM and X/Y axis-link inventory |
 | [WO70074](WO70074.md) | `aistudio` | P2 | `aistudio-sh705x-worker1` | `2026-11-29T22:50:46Z` | Specify a deterministic evidence-gap and investigation work-order generator |
@@ -84,4 +76,3 @@ The lifecycle value in `WO_META.status` is distinct from the effective dependenc
 | [WO70059](WO70059.md) | `aistudio` | P1 | `aistudio-workbench-worker2` | `2026-11-29T08:05:00Z` | Implement the read-only address dossier command |
 | [WO70058](WO70058.md) | `aistudio` | P1 | `aistudio-workbench-worker2` | `2026-11-29T07:08:44Z` | Correct the workbench half-open span boundary contract |
 | [WO70057](WO70057.md) | `aistudio` | P1 | `aistudio-workbench-design-worker1` | `2026-11-29T06:24:22Z` | Specify the address dossier contract and source joins |
-| [WO70056](WO70056.md) | `aistudio` | P1 | `aistudio-workbench-worker2` | `2026-11-29T06:48:38Z` | Add XML audit coverage and synthetic workbench regression foundation |
