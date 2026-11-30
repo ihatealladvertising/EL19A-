@@ -1,3 +1,14 @@
+**Integrator:** ChatGPT — release Osiris T/S and MR18 donor differential evidence
+**Purpose:** UNLOCKED — published a read-only, hash-pinned comparison of corrected stock/tuned Osiris ROMData over payload-relative 0x09000–0x11FFF. Results reproduce the supplied 36,739 differing bytes, 125 identical bytes, 104 non-zero spans of at least 16 bytes, and all nine per-page T==S / donor-consensus counts. Added 32-bit modular subtraction, same-offset cross-donor XOR/subtraction, recurring-mask alignment and fixed donor-byte transition tests. No source ROM, parser, calibration XML, Findings, workbook, or active worker FIFO changed.
+**Evidence commits:** probe 06e3ebe13058ff7e76ce3c6a971b3ecdea43aa9d; JSON summary 1ccc91ec72ca3faf43cfe024515aaac6600231da, with representative occurrence addendum f2cef34b1998ff8571e99ba7f53fc6ba098f6cea; report 5101b304487d06fe6ec15997deca009d3c5d8748.
+**Readback blobs:** probe e8c44fc721b91e717fe41ab99045a72dc8d83a3f; JSON 16da0d93e235ba1f29398434e34bcf913f869342; report cabe992b15b083e1eb81829a3892bd1a5cdef836.
+**Validation:** all three artifacts fetched from remote main and checked. Input hashes are pinned; the probe checks corrected 0x74 payload framing. Results: 9,216 aligned words, 9,211 unique big-endian (T−S) mod 2^32 values (maximum multiplicity 2); 0x0A000 page has 1,024 unique modular differences and zero same-offset T XOR S matches with the tested donor XOR/subtraction streams. Recurring masks have distinct S/T words; 0x183C6370 occurs only at unaligned starts. Donor consensus is not treated as known plaintext.
+**Test limitation:** the full workbench suite / GitHub Actions run was not executed or confirmed for this evidence-only batch; no CI pass is claimed.
+**Unchanged operational authority:** CONTROL/active_work_orders.md remains blob d3bb1087a53c74440077c4628bda3aabe4ea9f86.
+**Final pre-release branch head:** f2cef34b1998ff8571e99ba7f53fc6ba098f6cea.
+**Lock released:** 2026-11-30 — all three evidence artifacts read back.
+**State:** UNLOCKED
+
 **Integrator:** ChatGPT — publish Osiris T/S and MR18 donor differential analysis
 **Purpose:** LOCKED — publish a read-only, hash-pinned comparison of stock/tuned Osiris ROMData over payload-relative 0x09000–0x11FFF, test T XOR S recurrences against donor consensus bytes, compare big-endian (T−S) mod 2^32, and preserve same-offset cross-donor XOR/subtraction results. No ROM inputs, parser, calibration XML, Findings, workbook, or active worker FIFO changes.
 **Lock acquired:** 2026-11-30 — latest main fetched; previous integration gate explicitly UNLOCKED.
