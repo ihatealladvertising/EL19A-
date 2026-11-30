@@ -1,20 +1,44 @@
 # Calibration Register Guide
 
-The current engineering source is the V53 workbook, not the early seed CSVs in this repository.
+## Current engineering baseline
 
-Primary V53 sheets:
-- `Theory Handoff 2026-11-15` — provisional family hypotheses and discriminators.
-- `Project2 1D Crosswalk`
-- `EL19A 1D Lookup Candidates`
-- `P2 Candidate Register`
-- `P2 Handoff Log`
-- `Candidate Evidence Ledger`
+The current engineering workbook is **V58**:
+`WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V58_WO65114_ThinReferenceCloseout_2026-11-21.xlsx` (149 sheets).
 
-The initial `candidate_register.csv` and `EVIDENCE/open_leads.csv` are compact historical seed subsets assembled from earlier project context. They are not a complete inventory and are superseded by the V53 registers. Do not promote their names/scales to confirmed XML semantics.
+Older V53–V57 workbooks are historical snapshots. Their sheet lists, inventory counts and handoff summaries must not be presented as current V58 accounting unless independently rechecked against V58.
 
-Current inventory accounting recorded in V53:
-- 122 unique V7 `storageaddress` placements.
-- 121 rows in the supplied pasted table; the omitted placement was identified as `AD22`.
-- 71 unique pointers from 84 `sub_22E10` callsites; all 71 addresses occur in V7.
-- Broader screenshot-scope inventory remains 175 = 122 + 53; the 53 expansion entries were not freshly audited in the V53 reconciliation.
-- E8C0/E94C remain out-of-V7 review candidates; E880 remains conditional/disputed.
+The initial `candidate_register.csv` and `EVIDENCE/open_leads.csv` are compact historical seed subsets, not complete inventories. `discovered_tables_catalog.csv` is discovery staging, not the release inclusion list. Use V58 together with `FINDINGS/INDEX.md` and its linked records for current interpretation.
+
+## Release 1
+
+The user-authorized full-definition starting point remains:
+`CALIBRATIONS/EL19A_best_guess_provisional_full_definition.xml`.
+
+It is the **selected best-guess baseline**. Preserve it unchanged and refine the separate successor XML. The EL19A definition is a concrete, reachable deliverable and must progress in parallel with the SH705x workbench; do not wait for the generic toolchain to be complete. The current successor is an iterative working definition with candidate names/categories/conversions where useful, while keeping structural evidence and semantic confidence distinct. Dispositions are INCLUDE — ESTABLISHED, INCLUDE — PROVISIONAL, or EXCLUDE.
+
+The tiered WO65325 XML and merged V3 XML are useful historical comparison artifacts; they are not silently substituted for the selected full-definition baseline. Reconcile their proven corrections and later Findings before constructing a successor.
+
+## Release usability versus practical tuneability
+
+A **definition-usable** object needs target-backed address/address-space mapping, element type/width, byte order, exact extent and dimensions/geometry. If its physical axis or conversion is not established, represent the object honestly with raw scaling, a labelled sample-index/raw-query axis and a generic or provisional name. Do not exclude it solely because full reader mechanics, physical units or a downstream consumer remain unresolved.
+
+A **practically tuneable** object needs enough additional information to choose the intended operating region/cells defensibly and relate a change to an observable response. That may come from target-side axis/query/consumer tracing or a repeatable empirical operating-point/response correlation. Complete understanding of the entire ECU strategy or MBT calculation is not a universal prerequisite. However, structural correctness alone does not prove that an unknown cell corresponds to a particular RPM/load/temperature or that changing it will have a predictable effect.
+
+Therefore, investigate axes, scaling and consumers selectively where they unlock a high-value map or a concrete tuning question. Do not make complete physical-axis identification for every object a blanket gate to a useful definition release. Keep raw/provisional objects visibly distinct from established physical tuning controls.
+
+## Dedicated EL19A Axis Completion
+
+[CONTROL/EL19A_AXIS_COMPLETION_PLAN.md](../CONTROL/EL19A_AXIS_COMPLETION_PLAN.md) governs the dedicated map-axis and deferred one-axis-curve completion workstream. It is separate from generic SH705x tool development and is not a gate to structural raw/provisional inclusion or the current definition release.
+
+The registered sequence is WO70078–WO70081: (1) every target map's X/Y storage and link reconciliation; (2) unresolved map reader/query and target-supported physical domain; (3) the exact deferred 185 one-axis curve roster and its stored axes; (4) reader/query and physical-domain completion for those curves. The 185-curve denominator must be reproduced from source membership, not assumed by subtracting four ETC schedules.
+
+For both maps and curves, record target ROM address, storage width/count/endian, exact raw values, stored ordering/orientation and all sharing relationships. Classify query inputs as ROM-axis, transformed RAM, timer/capture, inline index or implicit/fixed grid. Physical units/conversions are accepted only when EL19A arithmetic supports them. CF48D/CF49A/V6 and other Nissan definitions are discovery/cross-check resources, never target proof.
+
+## Working rules
+
+- A structurally sound object should use the best available functional name/category and a plausible best-guess conversion where useful; mark it provisional and refine it as evidence improves.
+- Keep addresses, extents, dimensions and reader/axis mechanics evidence-led; do not invent table geometry.
+- A sample-index or fixed raw query axis must be labelled honestly; never imply physical units that are not supported.
+- Prefix provisional RomRaider object labels with `[P]`; use `[LINKED]` where one object's data also supplies another object's axis or query breakpoints, and warn users to edit linked objects together.
+- Semantic tracing refines candidate names/functions and conversions. It is not a universal prerequisite for including a useful best-guess object.
+- The release manifest must identify the ROM hash, XML baseline, Findings index revision, object dispositions, exclusions and unresolved items.

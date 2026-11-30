@@ -1,0 +1,2102 @@
+{
+  "dispositions": {
+    "F01": "REGRESSION_LOCK",
+    "F02": "REGRESSION_LOCK",
+    "F03": "REGRESSION_LOCK",
+    "F04": "REGRESSION_LOCK",
+    "F05": "REGRESSION_LOCK",
+    "F06": "REGRESSION_LOCK",
+    "F07": "REGRESSION_LOCK",
+    "F08": "REGRESSION_LOCK",
+    "F09": "AMBIGUOUS_DEFERRED",
+    "F10": "AMBIGUOUS_DEFERRED",
+    "F11": "REGRESSION_LOCK",
+    "F12": "REGRESSION_LOCK",
+    "F13": "REGRESSION_LOCK",
+    "F14": "AMBIGUOUS_DEFERRED",
+    "F15": "REGRESSION_LOCK",
+    "F16": "AMBIGUOUS_DEFERRED",
+    "F17": "AMBIGUOUS_DEFERRED",
+    "F18": "REGRESSION_LOCK",
+    "F19": "AMBIGUOUS_DEFERRED",
+    "F20": "AMBIGUOUS_DEFERRED"
+  },
+  "manifest": {
+    "argv": [
+      "sh705x_discovery_v2.py",
+      "synthetic_rom.bin",
+      "--out",
+      "catalogue.json",
+      "--manifest",
+      "manifest.json"
+    ],
+    "logs": [
+      "line 1: stdout\n",
+      "line 2: stderr\n"
+    ]
+  },
+  "note": "All inputs are synthetic. No target calibration semantic, unit, conversion or physical meaning is asserted.",
+  "optional_indices": {
+    "absent": null,
+    "mismatch": {
+      "expected_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "observed_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "reason": "expected_hash_differs_from_observed_hash",
+      "status": "present"
+    },
+    "stale": {
+      "expected_hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "observed_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "reason": "index_generation_older_than_rom",
+      "status": "stale"
+    }
+  },
+  "registries": {
+    "domains": {
+      "counts": {
+        "target_total": 3,
+        "total_records": 3
+      },
+      "records": [
+        {
+          "address_normalized": "0x08550",
+          "address_numeric": 34128,
+          "address_space": "file_offset",
+          "byte_length": 4,
+          "dim1": 2,
+          "dim2": 2,
+          "element_width_bytes": 1,
+          "registry_id": "file-offset-8550",
+          "registry_record_class": "TARGET_SUPPLEMENTAL_OBJECT",
+          "target_rom_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "translation_provenance": null
+        },
+        {
+          "address_normalized": "0x08550",
+          "address_numeric": 34128,
+          "address_space": "rom_ea",
+          "byte_length": 4,
+          "dim1": 2,
+          "dim2": 2,
+          "element_width_bytes": 1,
+          "registry_id": "rom-ea-8550",
+          "registry_record_class": "TARGET_CANDIDATE",
+          "target_rom_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "translation_provenance": null
+        },
+        {
+          "address_normalized": "0x08550",
+          "address_numeric": 34128,
+          "address_space": "ram_ea",
+          "byte_length": 4,
+          "dim1": 2,
+          "dim2": 2,
+          "element_width_bytes": 1,
+          "registry_id": "ram-ea-8550",
+          "registry_record_class": "TARGET_SUPPLEMENTAL_OBJECT",
+          "target_rom_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "translation_provenance": null
+        }
+      ],
+      "schema": "sh705x-address-registry-v1",
+      "schema_version": "1.0.0",
+      "sources": {
+        "synthetic": {
+          "git_blob_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      },
+      "target": {
+        "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    },
+    "donor": {
+      "counts": {
+        "target_total": 1,
+        "total_records": 2
+      },
+      "records": [
+        {
+          "address_normalized": "0x00200",
+          "address_numeric": 512,
+          "address_space": "rom_ea",
+          "byte_length": 4,
+          "dim1": 2,
+          "dim2": 2,
+          "element_width_bytes": 1,
+          "registry_id": "target-200",
+          "registry_record_class": "TARGET_CANDIDATE",
+          "target_rom_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "translation_provenance": null
+        },
+        {
+          "address_normalized": "0x00200",
+          "address_numeric": 512,
+          "address_space": "rom_ea",
+          "byte_length": 4,
+          "dim1": 2,
+          "dim2": 2,
+          "element_width_bytes": 1,
+          "evidence_class": "cross_arch_donor",
+          "is_target_proof": false,
+          "registry_id": "donor-200",
+          "registry_record_class": "CROSS_ARCH_DONOR",
+          "symbol_name": "mEMS_SparkAdvanceTarget",
+          "target_rom_sha256": null,
+          "translation_provenance": null
+        }
+      ],
+      "schema": "sh705x-address-registry-v1",
+      "schema_version": "1.0.0",
+      "sources": {
+        "synthetic": {
+          "git_blob_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      },
+      "target": {
+        "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    },
+    "duplicates": {
+      "counts": {
+        "target_total": 3,
+        "total_records": 3
+      },
+      "records": [
+        {
+          "address_normalized": "0x00200",
+          "address_numeric": 512,
+          "address_space": "rom_ea",
+          "byte_length": 4,
+          "dim1": 2,
+          "dim2": 2,
+          "element_width_bytes": 1,
+          "registry_id": "dup-rom-a",
+          "registry_record_class": "TARGET_CANDIDATE",
+          "target_rom_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "translation_provenance": null
+        },
+        {
+          "address_normalized": "0x00200",
+          "address_numeric": 512,
+          "address_space": "rom_ea",
+          "byte_length": 4,
+          "dim1": 2,
+          "dim2": 2,
+          "element_width_bytes": 1,
+          "registry_id": "dup-rom-b",
+          "registry_record_class": "TARGET_SUPPLEMENTAL_OBJECT",
+          "target_rom_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "translation_provenance": null
+        },
+        {
+          "address_normalized": "0x00200",
+          "address_numeric": 512,
+          "address_space": "ram_ea",
+          "byte_length": 4,
+          "dim1": 2,
+          "dim2": 2,
+          "element_width_bytes": 1,
+          "registry_id": "dup-ram",
+          "registry_record_class": "TARGET_SUPPLEMENTAL_OBJECT",
+          "target_rom_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "translation_provenance": null
+        }
+      ],
+      "schema": "sh705x-address-registry-v1",
+      "schema_version": "1.0.0",
+      "sources": {
+        "synthetic": {
+          "git_blob_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      },
+      "target": {
+        "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  },
+  "rom_sha_a": "1111111111111111111111111111111111111111111111111111111111111111",
+  "rom_sha_b": "2222222222222222222222222222222222222222222222222222222222222222",
+  "scans": {
+    "axis": {
+      "calls": [
+        {
+          "argument_evidence_limits": [
+            "register values are static-window candidates, not full control-flow/data-flow proofs",
+            "instruction words are supplied for independent caller-side review",
+            "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+            "query register/source, signedness and downstream consumer are not inferred by this export"
+          ],
+          "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+          "axis1": 128,
+          "axis1_span": {
+            "byte_length": 4,
+            "count": 4,
+            "distinct_byte_values": 1,
+            "element_type": "uint8",
+            "element_width_bytes": 1,
+            "end_exclusive": 36,
+            "end_exclusive_hex": "0x00024",
+            "in_bounds": true,
+            "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+            "start": 32,
+            "start_hex": "0x00020",
+            "status": "in_bounds"
+          },
+          "axis1_type": "uint8",
+          "axis2": 144,
+          "axis2_span": {
+            "byte_length": 4,
+            "count": 4,
+            "distinct_byte_values": 1,
+            "element_type": "uint8",
+            "element_width_bytes": 1,
+            "end_exclusive": 44,
+            "end_exclusive_hex": "0x0002C",
+            "in_bounds": true,
+            "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+            "start": 40,
+            "start_hex": "0x00028",
+            "status": "in_bounds"
+          },
+          "axis2_type": "uint8",
+          "call_form": "indirect_jsr",
+          "call_instruction": 16395,
+          "call_instruction_hex": "0x400B",
+          "call_pc": 4096,
+          "call_pc_hex": "0x01000",
+          "delay_slot": 9,
+          "dim1": 4,
+          "dim2": 4,
+          "element_type": "uint8",
+          "element_width_bytes": 1,
+          "helper": 86016,
+          "helper_hex": "0x15000",
+          "helper_kind": "3D_AXIS",
+          "instruction_context": {
+            "boundary_method": "synthetic",
+            "caller_start_candidate": null
+          },
+          "raw_registers": {
+            "r4": 64,
+            "r5": 128,
+            "r6": 144
+          },
+          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+          "table": 64,
+          "table_hex": "0x00040",
+          "table_span": null,
+          "target_load_pc": 4094,
+          "target_register": 6,
+          "target_register_moves": []
+        }
+      ],
+      "donor_leads": [],
+      "helpers": [
+        {
+          "address": 86016,
+          "axis1_type": "uint8",
+          "axis2_type": "uint8",
+          "dim1": 2,
+          "dim2": 2,
+          "element_type": "uint8",
+          "kind": "3D_AXIS"
+        }
+      ],
+      "input": {
+        "container_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "container_size_bytes": 40,
+        "decoded_rom_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "decoded_rom_size_bytes": 72,
+        "path": "synthetic_rom.bin"
+      },
+      "layout": {
+        "calibration_end_exclusive": 72,
+        "calibration_start": 64,
+        "code_start": 131072
+      },
+      "schema": "sh7058-cross-rom-scan-v1",
+      "summary": {
+        "call_count": 1,
+        "unique_resolved_table_bases": 1
+      },
+      "tables": [
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [
+            {
+              "address": 128,
+              "count": 4,
+              "end_exclusive": 36,
+              "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+              "type": "uint8"
+            }
+          ],
+          "axis2_conflict": false,
+          "axis2_variants": [
+            {
+              "address": 144,
+              "count": 4,
+              "end_exclusive": 44,
+              "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+              "type": "uint8"
+            }
+          ],
+          "call_pcs": [
+            4096
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": null,
+              "dim1": 4,
+              "dim2": 4,
+              "element_type": "uint8",
+              "element_width_bytes": 1,
+              "end_exclusive": null,
+              "helper_kind": "3D_AXIS",
+              "in_bounds": null,
+              "payload_sha256": null
+            }
+          ],
+          "helper_addresses": [
+            86016
+          ],
+          "helper_kinds": [
+            "3D_AXIS"
+          ],
+          "table": 64,
+          "table_hex": "0x00040"
+        }
+      ],
+      "tool": {
+        "name": "synthetic_scan",
+        "python_version": "3.12.10",
+        "source_sha256": "1111111111111111"
+      },
+      "xml_comparison": null
+    },
+    "conflict": {
+      "calls": [
+        {
+          "argument_evidence_limits": [
+            "register values are static-window candidates, not full control-flow/data-flow proofs",
+            "instruction words are supplied for independent caller-side review",
+            "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+            "query register/source, signedness and downstream consumer are not inferred by this export"
+          ],
+          "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+          "axis1": null,
+          "axis1_span": null,
+          "axis1_type": "uint8",
+          "axis2": null,
+          "axis2_span": null,
+          "axis2_type": "uint8",
+          "call_form": "indirect_jsr",
+          "call_instruction": 16395,
+          "call_instruction_hex": "0x400B",
+          "call_pc": 4096,
+          "call_pc_hex": "0x01000",
+          "delay_slot": 9,
+          "dim1": 2,
+          "dim2": 2,
+          "element_type": "uint8",
+          "element_width_bytes": 1,
+          "helper": 86016,
+          "helper_hex": "0x15000",
+          "helper_kind": "3D_AXIS",
+          "instruction_context": {
+            "boundary_method": "synthetic",
+            "caller_start_candidate": null
+          },
+          "raw_registers": {
+            "r4": 256,
+            "r5": null,
+            "r6": null
+          },
+          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+          "table": 256,
+          "table_hex": "0x00100",
+          "table_span": {
+            "byte_length": 4,
+            "count": 4,
+            "distinct_byte_values": 1,
+            "element_type": "uint8",
+            "element_width_bytes": 1,
+            "end_exclusive": 36,
+            "end_exclusive_hex": "0x00024",
+            "in_bounds": true,
+            "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+            "start": 32,
+            "start_hex": "0x00020",
+            "status": "in_bounds"
+          },
+          "target_load_pc": 4094,
+          "target_register": 6,
+          "target_register_moves": []
+        },
+        {
+          "argument_evidence_limits": [
+            "register values are static-window candidates, not full control-flow/data-flow proofs",
+            "instruction words are supplied for independent caller-side review",
+            "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+            "query register/source, signedness and downstream consumer are not inferred by this export"
+          ],
+          "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+          "axis1": null,
+          "axis1_span": null,
+          "axis1_type": "uint8",
+          "axis2": null,
+          "axis2_span": null,
+          "axis2_type": "uint8",
+          "call_form": "indirect_jsr",
+          "call_instruction": 16395,
+          "call_instruction_hex": "0x400B",
+          "call_pc": 4098,
+          "call_pc_hex": "0x01002",
+          "delay_slot": 9,
+          "dim1": 16,
+          "dim2": 16,
+          "element_type": "uint16",
+          "element_width_bytes": 2,
+          "helper": 86020,
+          "helper_hex": "0x15004",
+          "helper_kind": "3D_AXIS",
+          "instruction_context": {
+            "boundary_method": "synthetic",
+            "caller_start_candidate": null
+          },
+          "raw_registers": {
+            "r4": 256,
+            "r5": null,
+            "r6": null
+          },
+          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+          "table": 256,
+          "table_hex": "0x00100",
+          "table_span": {
+            "byte_length": 256,
+            "count": 256,
+            "distinct_byte_values": null,
+            "element_type": "uint8",
+            "element_width_bytes": 1,
+            "end_exclusive": 288,
+            "end_exclusive_hex": "0x00120",
+            "in_bounds": false,
+            "sha256": null,
+            "start": 32,
+            "start_hex": "0x00020",
+            "status": "out_of_bounds"
+          },
+          "target_load_pc": 4096,
+          "target_register": 6,
+          "target_register_moves": []
+        }
+      ],
+      "donor_leads": [],
+      "helpers": [
+        {
+          "address": 86016,
+          "dim1": 2,
+          "dim2": 2,
+          "element_type": "uint8",
+          "kind": "3D_AXIS"
+        },
+        {
+          "address": 86020,
+          "dim1": 16,
+          "dim2": 16,
+          "element_type": "uint16",
+          "kind": "3D_AXIS"
+        }
+      ],
+      "input": {
+        "container_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "container_size_bytes": 40,
+        "decoded_rom_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "decoded_rom_size_bytes": 72,
+        "path": "synthetic_rom.bin"
+      },
+      "layout": {
+        "calibration_end_exclusive": 72,
+        "calibration_start": 64,
+        "code_start": 131072
+      },
+      "schema": "sh7058-cross-rom-scan-v1",
+      "summary": {
+        "call_count": 2,
+        "unique_resolved_table_bases": 1
+      },
+      "tables": [
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            4096,
+            4098
+          ],
+          "geometry_conflict": true,
+          "geometry_variants": [
+            {
+              "byte_length": 4,
+              "dim1": 2,
+              "dim2": 2,
+              "element_type": "uint8",
+              "element_width_bytes": 1,
+              "end_exclusive": 36,
+              "helper_kind": "3D_AXIS",
+              "in_bounds": true,
+              "payload_sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e"
+            },
+            {
+              "byte_length": 256,
+              "dim1": 16,
+              "dim2": 16,
+              "element_type": "uint16",
+              "element_width_bytes": 2,
+              "end_exclusive": 288,
+              "helper_kind": "3D_AXIS",
+              "in_bounds": false,
+              "payload_sha256": null
+            }
+          ],
+          "helper_addresses": [
+            86016,
+            86020
+          ],
+          "helper_kinds": [
+            "3D_AXIS"
+          ],
+          "table": 256,
+          "table_hex": "0x00100"
+        }
+      ],
+      "tool": {
+        "name": "synthetic_scan",
+        "python_version": "3.12.10",
+        "source_sha256": "1111111111111111"
+      },
+      "xml_comparison": null
+    },
+    "deterministic_a": {
+      "calls": [
+        {
+          "argument_evidence_limits": [
+            "register values are static-window candidates, not full control-flow/data-flow proofs",
+            "instruction words are supplied for independent caller-side review",
+            "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+            "query register/source, signedness and downstream consumer are not inferred by this export"
+          ],
+          "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+          "axis1": null,
+          "axis1_span": null,
+          "axis1_type": "uint8",
+          "axis2": null,
+          "axis2_span": null,
+          "axis2_type": "uint8",
+          "call_form": "indirect_jsr",
+          "call_instruction": 16395,
+          "call_instruction_hex": "0x400B",
+          "call_pc": 4098,
+          "call_pc_hex": "0x01002",
+          "delay_slot": 9,
+          "dim1": 2,
+          "dim2": 2,
+          "element_type": "uint8",
+          "element_width_bytes": 1,
+          "helper": 86016,
+          "helper_hex": "0x15000",
+          "helper_kind": "3D_AXIS",
+          "instruction_context": {
+            "boundary_method": "synthetic",
+            "caller_start_candidate": null
+          },
+          "raw_registers": {
+            "r4": 96,
+            "r5": null,
+            "r6": null
+          },
+          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+          "table": 96,
+          "table_hex": "0x00060",
+          "table_span": {
+            "byte_length": 8,
+            "count": 4,
+            "distinct_byte_values": 8,
+            "element_type": "uint16",
+            "element_width_bytes": 2,
+            "end_exclusive": 72,
+            "end_exclusive_hex": "0x00048",
+            "in_bounds": true,
+            "sha256": "b2aaa79d46b694069b0842d6c933236a0865142674a56a957ebae5f2028af6b9",
+            "start": 64,
+            "start_hex": "0x00040",
+            "status": "in_bounds"
+          },
+          "target_load_pc": 4096,
+          "target_register": 6,
+          "target_register_moves": []
+        },
+        {
+          "argument_evidence_limits": [
+            "register values are static-window candidates, not full control-flow/data-flow proofs",
+            "instruction words are supplied for independent caller-side review",
+            "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+            "query register/source, signedness and downstream consumer are not inferred by this export"
+          ],
+          "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+          "axis1": null,
+          "axis1_span": null,
+          "axis1_type": "uint8",
+          "axis2": null,
+          "axis2_span": null,
+          "axis2_type": "uint8",
+          "call_form": "indirect_jsr",
+          "call_instruction": 16395,
+          "call_instruction_hex": "0x400B",
+          "call_pc": 4096,
+          "call_pc_hex": "0x01000",
+          "delay_slot": 9,
+          "dim1": 4,
+          "dim2": 1,
+          "element_type": "uint16",
+          "element_width_bytes": 2,
+          "helper": 86016,
+          "helper_hex": "0x15000",
+          "helper_kind": "3D_AXIS",
+          "instruction_context": {
+            "boundary_method": "synthetic",
+            "caller_start_candidate": null
+          },
+          "raw_registers": {
+            "r4": 64,
+            "r5": null,
+            "r6": null
+          },
+          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+          "table": 64,
+          "table_hex": "0x00040",
+          "table_span": {
+            "byte_length": 8,
+            "count": 4,
+            "distinct_byte_values": 8,
+            "element_type": "uint16",
+            "element_width_bytes": 2,
+            "end_exclusive": 72,
+            "end_exclusive_hex": "0x00048",
+            "in_bounds": true,
+            "sha256": "b2aaa79d46b694069b0842d6c933236a0865142674a56a957ebae5f2028af6b9",
+            "start": 64,
+            "start_hex": "0x00040",
+            "status": "in_bounds"
+          },
+          "target_load_pc": 4094,
+          "target_register": 6,
+          "target_register_moves": []
+        }
+      ],
+      "donor_leads": [],
+      "helpers": [
+        {
+          "address": 86016,
+          "axis1_type": "uint8",
+          "axis2_type": "uint8",
+          "dim1": 2,
+          "dim2": 2,
+          "element_type": "uint8",
+          "kind": "3D_AXIS"
+        }
+      ],
+      "input": {
+        "container_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "container_size_bytes": 40,
+        "decoded_rom_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "decoded_rom_size_bytes": 72,
+        "path": "synthetic_rom.bin"
+      },
+      "layout": {
+        "calibration_end_exclusive": 72,
+        "calibration_start": 64,
+        "code_start": 131072
+      },
+      "schema": "sh7058-cross-rom-scan-v1",
+      "summary": {
+        "call_count": 2,
+        "unique_resolved_table_bases": 2
+      },
+      "tables": [
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            4096
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 8,
+              "dim1": 4,
+              "dim2": 1,
+              "element_type": "uint16",
+              "element_width_bytes": 2,
+              "end_exclusive": 72,
+              "helper_kind": "3D_AXIS",
+              "in_bounds": true,
+              "payload_sha256": "b2aaa79d46b694069b0842d6c933236a0865142674a56a957ebae5f2028af6b9"
+            }
+          ],
+          "helper_addresses": [
+            86016
+          ],
+          "helper_kinds": [
+            "3D_AXIS"
+          ],
+          "table": 64,
+          "table_hex": "0x00040"
+        },
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            4098
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 8,
+              "dim1": 2,
+              "dim2": 2,
+              "element_type": "uint8",
+              "element_width_bytes": 1,
+              "end_exclusive": 72,
+              "helper_kind": "3D_AXIS",
+              "in_bounds": true,
+              "payload_sha256": "b2aaa79d46b694069b0842d6c933236a0865142674a56a957ebae5f2028af6b9"
+            }
+          ],
+          "helper_addresses": [
+            86016
+          ],
+          "helper_kinds": [
+            "3D_AXIS"
+          ],
+          "table": 96,
+          "table_hex": "0x00060"
+        }
+      ],
+      "tool": {
+        "name": "synthetic_scan",
+        "python_version": "3.12.10",
+        "source_sha256": "1111111111111111"
+      },
+      "xml_comparison": null
+    },
+    "deterministic_b": {
+      "calls": [
+        {
+          "argument_evidence_limits": [
+            "register values are static-window candidates, not full control-flow/data-flow proofs",
+            "instruction words are supplied for independent caller-side review",
+            "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+            "query register/source, signedness and downstream consumer are not inferred by this export"
+          ],
+          "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+          "axis1": null,
+          "axis1_span": null,
+          "axis1_type": "uint8",
+          "axis2": null,
+          "axis2_span": null,
+          "axis2_type": "uint8",
+          "call_form": "indirect_jsr",
+          "call_instruction": 16395,
+          "call_instruction_hex": "0x400B",
+          "call_pc": 4096,
+          "call_pc_hex": "0x01000",
+          "delay_slot": 9,
+          "dim1": 4,
+          "dim2": 1,
+          "element_type": "uint16",
+          "element_width_bytes": 2,
+          "helper": 86016,
+          "helper_hex": "0x15000",
+          "helper_kind": "3D_AXIS",
+          "instruction_context": {
+            "boundary_method": "synthetic",
+            "caller_start_candidate": null
+          },
+          "raw_registers": {
+            "r4": 64,
+            "r5": null,
+            "r6": null
+          },
+          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+          "table": 64,
+          "table_hex": "0x00040",
+          "table_span": {
+            "byte_length": 8,
+            "count": 4,
+            "distinct_byte_values": 8,
+            "element_type": "uint16",
+            "element_width_bytes": 2,
+            "end_exclusive": 72,
+            "end_exclusive_hex": "0x00048",
+            "in_bounds": true,
+            "sha256": "b2aaa79d46b694069b0842d6c933236a0865142674a56a957ebae5f2028af6b9",
+            "start": 64,
+            "start_hex": "0x00040",
+            "status": "in_bounds"
+          },
+          "target_load_pc": 4094,
+          "target_register": 6,
+          "target_register_moves": []
+        },
+        {
+          "argument_evidence_limits": [
+            "register values are static-window candidates, not full control-flow/data-flow proofs",
+            "instruction words are supplied for independent caller-side review",
+            "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+            "query register/source, signedness and downstream consumer are not inferred by this export"
+          ],
+          "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+          "axis1": null,
+          "axis1_span": null,
+          "axis1_type": "uint8",
+          "axis2": null,
+          "axis2_span": null,
+          "axis2_type": "uint8",
+          "call_form": "indirect_jsr",
+          "call_instruction": 16395,
+          "call_instruction_hex": "0x400B",
+          "call_pc": 4098,
+          "call_pc_hex": "0x01002",
+          "delay_slot": 9,
+          "dim1": 2,
+          "dim2": 2,
+          "element_type": "uint8",
+          "element_width_bytes": 1,
+          "helper": 86016,
+          "helper_hex": "0x15000",
+          "helper_kind": "3D_AXIS",
+          "instruction_context": {
+            "boundary_method": "synthetic",
+            "caller_start_candidate": null
+          },
+          "raw_registers": {
+            "r4": 96,
+            "r5": null,
+            "r6": null
+          },
+          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+          "table": 96,
+          "table_hex": "0x00060",
+          "table_span": {
+            "byte_length": 8,
+            "count": 4,
+            "distinct_byte_values": 8,
+            "element_type": "uint16",
+            "element_width_bytes": 2,
+            "end_exclusive": 72,
+            "end_exclusive_hex": "0x00048",
+            "in_bounds": true,
+            "sha256": "b2aaa79d46b694069b0842d6c933236a0865142674a56a957ebae5f2028af6b9",
+            "start": 64,
+            "start_hex": "0x00040",
+            "status": "in_bounds"
+          },
+          "target_load_pc": 4096,
+          "target_register": 6,
+          "target_register_moves": []
+        }
+      ],
+      "donor_leads": [],
+      "helpers": [
+        {
+          "address": 86016,
+          "axis1_type": "uint8",
+          "axis2_type": "uint8",
+          "dim1": 2,
+          "dim2": 2,
+          "element_type": "uint8",
+          "kind": "3D_AXIS"
+        }
+      ],
+      "input": {
+        "container_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "container_size_bytes": 40,
+        "decoded_rom_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "decoded_rom_size_bytes": 72,
+        "path": "synthetic_rom.bin"
+      },
+      "layout": {
+        "calibration_end_exclusive": 72,
+        "calibration_start": 64,
+        "code_start": 131072
+      },
+      "schema": "sh7058-cross-rom-scan-v1",
+      "summary": {
+        "call_count": 2,
+        "unique_resolved_table_bases": 2
+      },
+      "tables": [
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            4096
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 8,
+              "dim1": 4,
+              "dim2": 1,
+              "element_type": "uint16",
+              "element_width_bytes": 2,
+              "end_exclusive": 72,
+              "helper_kind": "3D_AXIS",
+              "in_bounds": true,
+              "payload_sha256": "b2aaa79d46b694069b0842d6c933236a0865142674a56a957ebae5f2028af6b9"
+            }
+          ],
+          "helper_addresses": [
+            86016
+          ],
+          "helper_kinds": [
+            "3D_AXIS"
+          ],
+          "table": 64,
+          "table_hex": "0x00040"
+        },
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            4098
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 8,
+              "dim1": 2,
+              "dim2": 2,
+              "element_type": "uint8",
+              "element_width_bytes": 1,
+              "end_exclusive": 72,
+              "helper_kind": "3D_AXIS",
+              "in_bounds": true,
+              "payload_sha256": "b2aaa79d46b694069b0842d6c933236a0865142674a56a957ebae5f2028af6b9"
+            }
+          ],
+          "helper_addresses": [
+            86016
+          ],
+          "helper_kinds": [
+            "3D_AXIS"
+          ],
+          "table": 96,
+          "table_hex": "0x00060"
+        }
+      ],
+      "tool": {
+        "name": "synthetic_scan",
+        "python_version": "3.12.10",
+        "source_sha256": "1111111111111111"
+      },
+      "xml_comparison": null
+    },
+    "donor": {
+      "calls": [
+        {
+          "argument_evidence_limits": [
+            "register values are static-window candidates, not full control-flow/data-flow proofs",
+            "instruction words are supplied for independent caller-side review",
+            "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+            "query register/source, signedness and downstream consumer are not inferred by this export"
+          ],
+          "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+          "axis1": null,
+          "axis1_span": null,
+          "axis1_type": "uint8",
+          "axis2": null,
+          "axis2_span": null,
+          "axis2_type": "uint8",
+          "call_form": "indirect_jsr",
+          "call_instruction": 16395,
+          "call_instruction_hex": "0x400B",
+          "call_pc": 4096,
+          "call_pc_hex": "0x01000",
+          "delay_slot": 9,
+          "dim1": 2,
+          "dim2": 2,
+          "element_type": "uint8",
+          "element_width_bytes": 1,
+          "helper": 86016,
+          "helper_hex": "0x15000",
+          "helper_kind": "3D_AXIS",
+          "instruction_context": {
+            "boundary_method": "synthetic",
+            "caller_start_candidate": null
+          },
+          "raw_registers": {
+            "r4": 512,
+            "r5": null,
+            "r6": null
+          },
+          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+          "table": 512,
+          "table_hex": "0x00200",
+          "table_span": {
+            "byte_length": 8,
+            "count": 4,
+            "distinct_byte_values": 8,
+            "element_type": "uint16",
+            "element_width_bytes": 2,
+            "end_exclusive": 72,
+            "end_exclusive_hex": "0x00048",
+            "in_bounds": true,
+            "sha256": "b2aaa79d46b694069b0842d6c933236a0865142674a56a957ebae5f2028af6b9",
+            "start": 64,
+            "start_hex": "0x00040",
+            "status": "in_bounds"
+          },
+          "target_load_pc": 4094,
+          "target_register": 6,
+          "target_register_moves": []
+        }
+      ],
+      "donor_leads": [
+        {
+          "confidence_tier": "unverified_donor",
+          "match_basis": "synthetic_target_like_name_only",
+          "source_path": "donor.a2l",
+          "source_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "symbol_kind": "CHARACTERISTIC",
+          "symbol_name": "mEMS_SparkAdvanceTarget",
+          "target_base": 512
+        }
+      ],
+      "helpers": [
+        {
+          "address": 86016,
+          "axis1_type": "uint8",
+          "axis2_type": "uint8",
+          "dim1": 2,
+          "dim2": 2,
+          "element_type": "uint8",
+          "kind": "3D_AXIS"
+        }
+      ],
+      "input": {
+        "container_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "container_size_bytes": 40,
+        "decoded_rom_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "decoded_rom_size_bytes": 72,
+        "path": "synthetic_rom.bin"
+      },
+      "layout": {
+        "calibration_end_exclusive": 72,
+        "calibration_start": 64,
+        "code_start": 131072
+      },
+      "schema": "sh7058-cross-rom-scan-v1",
+      "summary": {
+        "call_count": 1,
+        "unique_resolved_table_bases": 1
+      },
+      "tables": [
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            4096
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 8,
+              "dim1": 2,
+              "dim2": 2,
+              "element_type": "uint8",
+              "element_width_bytes": 1,
+              "end_exclusive": 72,
+              "helper_kind": "3D_AXIS",
+              "in_bounds": true,
+              "payload_sha256": "b2aaa79d46b694069b0842d6c933236a0865142674a56a957ebae5f2028af6b9"
+            }
+          ],
+          "helper_addresses": [
+            86016
+          ],
+          "helper_kinds": [
+            "3D_AXIS"
+          ],
+          "table": 512,
+          "table_hex": "0x00200"
+        }
+      ],
+      "tool": {
+        "name": "synthetic_scan",
+        "python_version": "3.12.10",
+        "source_sha256": "1111111111111111"
+      },
+      "xml_comparison": null
+    },
+    "evidence": {
+      "calls": [
+        {
+          "argument_evidence_limits": [
+            "register values are static-window candidates, not full control-flow/data-flow proofs",
+            "instruction words are supplied for independent caller-side review",
+            "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+            "query register/source, signedness and downstream consumer are not inferred by this export"
+          ],
+          "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+          "axis1": null,
+          "axis1_span": null,
+          "axis1_type": "uint8",
+          "axis2": null,
+          "axis2_span": null,
+          "axis2_type": "uint8",
+          "call_form": "indirect_jsr",
+          "call_instruction": 16395,
+          "call_instruction_hex": "0x400B",
+          "call_pc": 4096,
+          "call_pc_hex": "0x01000",
+          "delay_slot": 9,
+          "dim1": 2,
+          "dim2": 2,
+          "element_type": "uint8",
+          "element_width_bytes": 1,
+          "helper": 86016,
+          "helper_hex": "0x15000",
+          "helper_kind": "3D_AXIS",
+          "instruction_context": {
+            "boundary_method": "synthetic",
+            "caller_start_candidate": null
+          },
+          "raw_registers": {
+            "r4": 96,
+            "r5": null,
+            "r6": null
+          },
+          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+          "table": 96,
+          "table_hex": "0x00060",
+          "table_span": {
+            "byte_length": 8,
+            "count": 4,
+            "distinct_byte_values": 8,
+            "element_type": "uint16",
+            "element_width_bytes": 2,
+            "end_exclusive": 72,
+            "end_exclusive_hex": "0x00048",
+            "in_bounds": true,
+            "sha256": "b2aaa79d46b694069b0842d6c933236a0865142674a56a957ebae5f2028af6b9",
+            "start": 64,
+            "start_hex": "0x00040",
+            "status": "in_bounds"
+          },
+          "target_load_pc": 4094,
+          "target_register": 6,
+          "target_register_moves": []
+        }
+      ],
+      "donor_leads": [],
+      "helpers": [
+        {
+          "address": 86016,
+          "axis1_type": "uint8",
+          "axis2_type": "uint8",
+          "dim1": 2,
+          "dim2": 2,
+          "element_type": "uint8",
+          "kind": "3D_AXIS"
+        }
+      ],
+      "input": {
+        "container_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "container_size_bytes": 40,
+        "decoded_rom_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "decoded_rom_size_bytes": 72,
+        "path": "synthetic_rom.bin"
+      },
+      "layout": {
+        "calibration_end_exclusive": 72,
+        "calibration_start": 64,
+        "code_start": 131072
+      },
+      "schema": "sh7058-cross-rom-scan-v1",
+      "summary": {
+        "call_count": 1,
+        "unique_resolved_table_bases": 1
+      },
+      "tables": [
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            4096
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 8,
+              "dim1": 2,
+              "dim2": 2,
+              "element_type": "uint8",
+              "element_width_bytes": 1,
+              "end_exclusive": 72,
+              "helper_kind": "3D_AXIS",
+              "in_bounds": true,
+              "payload_sha256": "b2aaa79d46b694069b0842d6c933236a0865142674a56a957ebae5f2028af6b9"
+            }
+          ],
+          "helper_addresses": [
+            86016
+          ],
+          "helper_kinds": [
+            "3D_AXIS"
+          ],
+          "table": 96,
+          "table_hex": "0x00060"
+        }
+      ],
+      "tool": {
+        "name": "synthetic_scan",
+        "python_version": "3.12.10",
+        "source_sha256": "1111111111111111"
+      },
+      "xml_comparison": null
+    },
+    "identity_a": {
+      "calls": [
+        {
+          "argument_evidence_limits": [
+            "register values are static-window candidates, not full control-flow/data-flow proofs",
+            "instruction words are supplied for independent caller-side review",
+            "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+            "query register/source, signedness and downstream consumer are not inferred by this export"
+          ],
+          "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+          "axis1": null,
+          "axis1_span": null,
+          "axis1_type": "uint8",
+          "axis2": null,
+          "axis2_span": null,
+          "axis2_type": "uint8",
+          "call_form": "indirect_jsr",
+          "call_instruction": 16395,
+          "call_instruction_hex": "0x400B",
+          "call_pc": 4096,
+          "call_pc_hex": "0x01000",
+          "delay_slot": 9,
+          "dim1": 4,
+          "dim2": 1,
+          "element_type": "uint16",
+          "element_width_bytes": 2,
+          "helper": 86016,
+          "helper_hex": "0x15000",
+          "helper_kind": "3D_AXIS",
+          "instruction_context": {
+            "boundary_method": "synthetic",
+            "caller_start_candidate": null
+          },
+          "raw_registers": {
+            "r4": 64,
+            "r5": null,
+            "r6": null
+          },
+          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+          "table": 64,
+          "table_hex": "0x00040",
+          "table_span": {
+            "byte_length": 8,
+            "count": 4,
+            "distinct_byte_values": 8,
+            "element_type": "uint16",
+            "element_width_bytes": 2,
+            "end_exclusive": 72,
+            "end_exclusive_hex": "0x00048",
+            "in_bounds": true,
+            "sha256": "b2aaa79d46b694069b0842d6c933236a0865142674a56a957ebae5f2028af6b9",
+            "start": 64,
+            "start_hex": "0x00040",
+            "status": "in_bounds"
+          },
+          "target_load_pc": 4094,
+          "target_register": 6,
+          "target_register_moves": []
+        }
+      ],
+      "donor_leads": [],
+      "helpers": [
+        {
+          "address": 86016,
+          "axis1_type": "uint8",
+          "axis2_type": "uint8",
+          "dim1": 2,
+          "dim2": 2,
+          "element_type": "uint8",
+          "kind": "3D_AXIS"
+        }
+      ],
+      "input": {
+        "container_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "container_size_bytes": 40,
+        "decoded_rom_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "decoded_rom_size_bytes": 72,
+        "path": "synthetic_rom.bin"
+      },
+      "layout": {
+        "calibration_end_exclusive": 72,
+        "calibration_start": 64,
+        "code_start": 131072
+      },
+      "schema": "sh7058-cross-rom-scan-v1",
+      "summary": {
+        "call_count": 1,
+        "unique_resolved_table_bases": 1
+      },
+      "tables": [
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            4096
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 8,
+              "dim1": 4,
+              "dim2": 1,
+              "element_type": "uint16",
+              "element_width_bytes": 2,
+              "end_exclusive": 72,
+              "helper_kind": "3D_AXIS",
+              "in_bounds": true,
+              "payload_sha256": "b2aaa79d46b694069b0842d6c933236a0865142674a56a957ebae5f2028af6b9"
+            }
+          ],
+          "helper_addresses": [
+            86016
+          ],
+          "helper_kinds": [
+            "3D_AXIS"
+          ],
+          "table": 64,
+          "table_hex": "0x00040"
+        }
+      ],
+      "tool": {
+        "name": "synthetic_scan",
+        "python_version": "3.12.10",
+        "source_sha256": "1111111111111111"
+      },
+      "xml_comparison": null
+    },
+    "identity_b": {
+      "calls": [
+        {
+          "argument_evidence_limits": [
+            "register values are static-window candidates, not full control-flow/data-flow proofs",
+            "instruction words are supplied for independent caller-side review",
+            "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+            "query register/source, signedness and downstream consumer are not inferred by this export"
+          ],
+          "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+          "axis1": null,
+          "axis1_span": null,
+          "axis1_type": "uint8",
+          "axis2": null,
+          "axis2_span": null,
+          "axis2_type": "uint8",
+          "call_form": "indirect_jsr",
+          "call_instruction": 16395,
+          "call_instruction_hex": "0x400B",
+          "call_pc": 4096,
+          "call_pc_hex": "0x01000",
+          "delay_slot": 9,
+          "dim1": 4,
+          "dim2": 1,
+          "element_type": "uint16",
+          "element_width_bytes": 2,
+          "helper": 86016,
+          "helper_hex": "0x15000",
+          "helper_kind": "3D_AXIS",
+          "instruction_context": {
+            "boundary_method": "synthetic",
+            "caller_start_candidate": null
+          },
+          "raw_registers": {
+            "r4": 64,
+            "r5": null,
+            "r6": null
+          },
+          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+          "table": 64,
+          "table_hex": "0x00040",
+          "table_span": {
+            "byte_length": 8,
+            "count": 4,
+            "distinct_byte_values": 8,
+            "element_type": "uint16",
+            "element_width_bytes": 2,
+            "end_exclusive": 72,
+            "end_exclusive_hex": "0x00048",
+            "in_bounds": true,
+            "sha256": "b2aaa79d46b694069b0842d6c933236a0865142674a56a957ebae5f2028af6b9",
+            "start": 64,
+            "start_hex": "0x00040",
+            "status": "in_bounds"
+          },
+          "target_load_pc": 4094,
+          "target_register": 6,
+          "target_register_moves": []
+        }
+      ],
+      "donor_leads": [],
+      "helpers": [
+        {
+          "address": 86016,
+          "axis1_type": "uint8",
+          "axis2_type": "uint8",
+          "dim1": 2,
+          "dim2": 2,
+          "element_type": "uint8",
+          "kind": "3D_AXIS"
+        }
+      ],
+      "input": {
+        "container_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "container_size_bytes": 40,
+        "decoded_rom_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "decoded_rom_size_bytes": 72,
+        "path": "synthetic_rom.bin"
+      },
+      "layout": {
+        "calibration_end_exclusive": 72,
+        "calibration_start": 64,
+        "code_start": 131072
+      },
+      "schema": "sh7058-cross-rom-scan-v1",
+      "summary": {
+        "call_count": 1,
+        "unique_resolved_table_bases": 1
+      },
+      "tables": [
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            4096
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 8,
+              "dim1": 4,
+              "dim2": 1,
+              "element_type": "uint16",
+              "element_width_bytes": 2,
+              "end_exclusive": 72,
+              "helper_kind": "3D_AXIS",
+              "in_bounds": true,
+              "payload_sha256": "b2aaa79d46b694069b0842d6c933236a0865142674a56a957ebae5f2028af6b9"
+            }
+          ],
+          "helper_addresses": [
+            86016
+          ],
+          "helper_kinds": [
+            "3D_AXIS"
+          ],
+          "table": 64,
+          "table_hex": "0x00040"
+        }
+      ],
+      "tool": {
+        "name": "synthetic_scan",
+        "python_version": "3.12.10",
+        "source_sha256": "1111111111111111"
+      },
+      "xml_comparison": null
+    },
+    "overlap": {
+      "calls": [
+        {
+          "argument_evidence_limits": [
+            "register values are static-window candidates, not full control-flow/data-flow proofs",
+            "instruction words are supplied for independent caller-side review",
+            "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+            "query register/source, signedness and downstream consumer are not inferred by this export"
+          ],
+          "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+          "axis1": null,
+          "axis1_span": null,
+          "axis1_type": "uint8",
+          "axis2": null,
+          "axis2_span": null,
+          "axis2_type": "uint8",
+          "call_form": "indirect_jsr",
+          "call_instruction": 16395,
+          "call_instruction_hex": "0x400B",
+          "call_pc": 4096,
+          "call_pc_hex": "0x01000",
+          "delay_slot": 9,
+          "dim1": 2,
+          "dim2": 1,
+          "element_type": "uint8",
+          "element_width_bytes": 1,
+          "helper": 86016,
+          "helper_hex": "0x15000",
+          "helper_kind": "3D_AXIS",
+          "instruction_context": {
+            "boundary_method": "synthetic",
+            "caller_start_candidate": null
+          },
+          "raw_registers": {
+            "r4": 96,
+            "r5": null,
+            "r6": null
+          },
+          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+          "table": 96,
+          "table_hex": "0x00060",
+          "table_span": {
+            "byte_length": 2,
+            "count": 2,
+            "distinct_byte_values": 1,
+            "element_type": "uint8",
+            "element_width_bytes": 1,
+            "end_exclusive": 18,
+            "end_exclusive_hex": "0x00012",
+            "in_bounds": true,
+            "sha256": "ca2fd00fa001190744c15c317643ab092e7048ce086a243e2be9437c898de1bb",
+            "start": 16,
+            "start_hex": "0x00010",
+            "status": "in_bounds"
+          },
+          "target_load_pc": 4094,
+          "target_register": 6,
+          "target_register_moves": []
+        },
+        {
+          "argument_evidence_limits": [
+            "register values are static-window candidates, not full control-flow/data-flow proofs",
+            "instruction words are supplied for independent caller-side review",
+            "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+            "query register/source, signedness and downstream consumer are not inferred by this export"
+          ],
+          "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+          "axis1": null,
+          "axis1_span": null,
+          "axis1_type": "uint8",
+          "axis2": null,
+          "axis2_span": null,
+          "axis2_type": "uint8",
+          "call_form": "indirect_jsr",
+          "call_instruction": 16395,
+          "call_instruction_hex": "0x400B",
+          "call_pc": 4098,
+          "call_pc_hex": "0x01002",
+          "delay_slot": 9,
+          "dim1": 4,
+          "dim2": 1,
+          "element_type": "uint8",
+          "element_width_bytes": 1,
+          "helper": 86016,
+          "helper_hex": "0x15000",
+          "helper_kind": "3D_AXIS",
+          "instruction_context": {
+            "boundary_method": "synthetic",
+            "caller_start_candidate": null
+          },
+          "raw_registers": {
+            "r4": 96,
+            "r5": null,
+            "r6": null
+          },
+          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+          "table": 96,
+          "table_hex": "0x00060",
+          "table_span": {
+            "byte_length": 4,
+            "count": 4,
+            "distinct_byte_values": 1,
+            "element_type": "uint8",
+            "element_width_bytes": 1,
+            "end_exclusive": 20,
+            "end_exclusive_hex": "0x00014",
+            "in_bounds": true,
+            "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+            "start": 16,
+            "start_hex": "0x00010",
+            "status": "in_bounds"
+          },
+          "target_load_pc": 4096,
+          "target_register": 6,
+          "target_register_moves": []
+        }
+      ],
+      "donor_leads": [],
+      "helpers": [
+        {
+          "address": 86016,
+          "axis1_type": "uint8",
+          "axis2_type": "uint8",
+          "dim1": 2,
+          "dim2": 2,
+          "element_type": "uint8",
+          "kind": "3D_AXIS"
+        }
+      ],
+      "input": {
+        "container_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "container_size_bytes": 40,
+        "decoded_rom_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "decoded_rom_size_bytes": 72,
+        "path": "synthetic_rom.bin"
+      },
+      "layout": {
+        "calibration_end_exclusive": 72,
+        "calibration_start": 64,
+        "code_start": 131072
+      },
+      "schema": "sh7058-cross-rom-scan-v1",
+      "summary": {
+        "call_count": 2,
+        "unique_resolved_table_bases": 1
+      },
+      "tables": [
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            4096,
+            4098
+          ],
+          "geometry_conflict": true,
+          "geometry_variants": [
+            {
+              "byte_length": 2,
+              "dim1": 2,
+              "dim2": 1,
+              "element_type": "uint8",
+              "element_width_bytes": 1,
+              "end_exclusive": 18,
+              "helper_kind": "3D_AXIS",
+              "in_bounds": true,
+              "payload_sha256": "ca2fd00fa001190744c15c317643ab092e7048ce086a243e2be9437c898de1bb"
+            },
+            {
+              "byte_length": 4,
+              "dim1": 4,
+              "dim2": 1,
+              "element_type": "uint8",
+              "element_width_bytes": 1,
+              "end_exclusive": 20,
+              "helper_kind": "3D_AXIS",
+              "in_bounds": true,
+              "payload_sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e"
+            }
+          ],
+          "helper_addresses": [
+            86016
+          ],
+          "helper_kinds": [
+            "3D_AXIS"
+          ],
+          "table": 96,
+          "table_hex": "0x00060"
+        }
+      ],
+      "tool": {
+        "name": "synthetic_scan",
+        "python_version": "3.12.10",
+        "source_sha256": "1111111111111111"
+      },
+      "xml_comparison": null
+    },
+    "span": {
+      "calls": [
+        {
+          "argument_evidence_limits": [
+            "register values are static-window candidates, not full control-flow/data-flow proofs",
+            "instruction words are supplied for independent caller-side review",
+            "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+            "query register/source, signedness and downstream consumer are not inferred by this export"
+          ],
+          "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+          "axis1": null,
+          "axis1_span": null,
+          "axis1_type": "uint8",
+          "axis2": null,
+          "axis2_span": null,
+          "axis2_type": "uint8",
+          "call_form": "indirect_jsr",
+          "call_instruction": 16395,
+          "call_instruction_hex": "0x400B",
+          "call_pc": 4096,
+          "call_pc_hex": "0x01000",
+          "delay_slot": 9,
+          "dim1": 4,
+          "dim2": 1,
+          "element_type": "uint16",
+          "element_width_bytes": 2,
+          "helper": 86016,
+          "helper_hex": "0x15000",
+          "helper_kind": "3D_AXIS",
+          "instruction_context": {
+            "boundary_method": "synthetic",
+            "caller_start_candidate": null
+          },
+          "raw_registers": {
+            "r4": 64,
+            "r5": null,
+            "r6": null
+          },
+          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+          "table": 64,
+          "table_hex": "0x00040",
+          "table_span": {
+            "byte_length": 10,
+            "count": 5,
+            "distinct_byte_values": null,
+            "element_type": "uint16",
+            "element_width_bytes": 2,
+            "end_exclusive": 74,
+            "end_exclusive_hex": "0x0004A",
+            "in_bounds": false,
+            "sha256": null,
+            "start": 64,
+            "start_hex": "0x00040",
+            "status": "out_of_bounds"
+          },
+          "target_load_pc": 4094,
+          "target_register": 6,
+          "target_register_moves": []
+        }
+      ],
+      "donor_leads": [],
+      "helpers": [
+        {
+          "address": 86016,
+          "axis1_type": "uint8",
+          "axis2_type": "uint8",
+          "dim1": 2,
+          "dim2": 2,
+          "element_type": "uint8",
+          "kind": "3D_AXIS"
+        }
+      ],
+      "input": {
+        "container_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "container_size_bytes": 40,
+        "decoded_rom_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "decoded_rom_size_bytes": 72,
+        "path": "synthetic_rom.bin"
+      },
+      "layout": {
+        "calibration_end_exclusive": 72,
+        "calibration_start": 64,
+        "code_start": 131072
+      },
+      "schema": "sh7058-cross-rom-scan-v1",
+      "summary": {
+        "call_count": 1,
+        "unique_resolved_table_bases": 1
+      },
+      "tables": [
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            4096
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 10,
+              "dim1": 4,
+              "dim2": 1,
+              "element_type": "uint16",
+              "element_width_bytes": 2,
+              "end_exclusive": 74,
+              "helper_kind": "3D_AXIS",
+              "in_bounds": false,
+              "payload_sha256": null
+            }
+          ],
+          "helper_addresses": [
+            86016
+          ],
+          "helper_kinds": [
+            "3D_AXIS"
+          ],
+          "table": 64,
+          "table_hex": "0x00040"
+        }
+      ],
+      "tool": {
+        "name": "synthetic_scan",
+        "python_version": "3.12.10",
+        "source_sha256": "1111111111111111"
+      },
+      "xml_comparison": null
+    },
+    "unresolved": {
+      "calls": [
+        {
+          "argument_evidence_limits": [
+            "register values are static-window candidates, not full control-flow/data-flow proofs",
+            "instruction words are supplied for independent caller-side review",
+            "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+            "query register/source, signedness and downstream consumer are not inferred by this export"
+          ],
+          "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+          "axis1": null,
+          "axis1_span": null,
+          "axis1_type": "uint8",
+          "axis2": null,
+          "axis2_span": null,
+          "axis2_type": "uint8",
+          "call_form": "indirect_jsr",
+          "call_instruction": 16395,
+          "call_instruction_hex": "0x400B",
+          "call_pc": 4096,
+          "call_pc_hex": "0x01000",
+          "delay_slot": 9,
+          "dim1": 2,
+          "dim2": 2,
+          "element_type": "uint8",
+          "element_width_bytes": 1,
+          "helper": 86016,
+          "helper_hex": "0x15000",
+          "helper_kind": "3D_AXIS",
+          "instruction_context": {
+            "boundary_method": "synthetic",
+            "caller_start_candidate": null
+          },
+          "raw_registers": {
+            "r4": null,
+            "r5": null,
+            "r6": null
+          },
+          "resolution_status": "unresolved_r4_in_bounded_register_window",
+          "table": null,
+          "table_hex": null,
+          "table_span": null,
+          "target_load_pc": 4094,
+          "target_register": 6,
+          "target_register_moves": []
+        },
+        {
+          "argument_evidence_limits": [
+            "register values are static-window candidates, not full control-flow/data-flow proofs",
+            "instruction words are supplied for independent caller-side review",
+            "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+            "query register/source, signedness and downstream consumer are not inferred by this export"
+          ],
+          "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+          "axis1": null,
+          "axis1_span": null,
+          "axis1_type": "uint8",
+          "axis2": null,
+          "axis2_span": null,
+          "axis2_type": "uint8",
+          "call_form": "indirect_jsr",
+          "call_instruction": 16395,
+          "call_instruction_hex": "0x400B",
+          "call_pc": 4098,
+          "call_pc_hex": "0x01002",
+          "delay_slot": 9,
+          "dim1": 4,
+          "dim2": 1,
+          "element_type": "uint16",
+          "element_width_bytes": 2,
+          "helper": 86016,
+          "helper_hex": "0x15000",
+          "helper_kind": "3D_AXIS",
+          "instruction_context": {
+            "boundary_method": "synthetic",
+            "caller_start_candidate": null
+          },
+          "raw_registers": {
+            "r4": 64,
+            "r5": null,
+            "r6": null
+          },
+          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+          "table": 64,
+          "table_hex": "0x00040",
+          "table_span": {
+            "byte_length": 10,
+            "count": 5,
+            "distinct_byte_values": null,
+            "element_type": "uint16",
+            "element_width_bytes": 2,
+            "end_exclusive": 74,
+            "end_exclusive_hex": "0x0004A",
+            "in_bounds": false,
+            "sha256": null,
+            "start": 64,
+            "start_hex": "0x00040",
+            "status": "out_of_bounds"
+          },
+          "target_load_pc": 4096,
+          "target_register": 6,
+          "target_register_moves": []
+        }
+      ],
+      "donor_leads": [],
+      "helpers": [
+        {
+          "address": 86016,
+          "axis1_type": "uint8",
+          "axis2_type": "uint8",
+          "dim1": 2,
+          "dim2": 2,
+          "element_type": "uint8",
+          "kind": "3D_AXIS"
+        }
+      ],
+      "input": {
+        "container_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "container_size_bytes": 40,
+        "decoded_rom_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "decoded_rom_size_bytes": 72,
+        "path": "synthetic_rom.bin"
+      },
+      "layout": {
+        "calibration_end_exclusive": 72,
+        "calibration_start": 64,
+        "code_start": 131072
+      },
+      "schema": "sh7058-cross-rom-scan-v1",
+      "summary": {
+        "call_count": 2,
+        "unique_resolved_table_bases": 1
+      },
+      "tables": [
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            4098
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 10,
+              "dim1": 4,
+              "dim2": 1,
+              "element_type": "uint16",
+              "element_width_bytes": 2,
+              "end_exclusive": 74,
+              "helper_kind": "3D_AXIS",
+              "in_bounds": false,
+              "payload_sha256": null
+            }
+          ],
+          "helper_addresses": [
+            86016
+          ],
+          "helper_kinds": [
+            "3D_AXIS"
+          ],
+          "table": 64,
+          "table_hex": "0x00040"
+        }
+      ],
+      "tool": {
+        "name": "synthetic_scan",
+        "python_version": "3.12.10",
+        "source_sha256": "1111111111111111"
+      },
+      "xml_comparison": null
+    }
+  },
+  "schema": "wo70067-synthetic-inputs-v1",
+  "spans": {
+    "axis1": {
+      "byte_length": 4,
+      "count": 4,
+      "distinct_byte_values": 1,
+      "element_type": "uint8",
+      "element_width_bytes": 1,
+      "end_exclusive": 36,
+      "end_exclusive_hex": "0x00024",
+      "in_bounds": true,
+      "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+      "start": 32,
+      "start_hex": "0x00020",
+      "status": "in_bounds"
+    },
+    "axis2": {
+      "byte_length": 4,
+      "count": 4,
+      "distinct_byte_values": 1,
+      "element_type": "uint8",
+      "element_width_bytes": 1,
+      "end_exclusive": 44,
+      "end_exclusive_hex": "0x0002C",
+      "in_bounds": true,
+      "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+      "start": 40,
+      "start_hex": "0x00028",
+      "status": "in_bounds"
+    },
+    "in_bounds": {
+      "byte_length": 8,
+      "count": 4,
+      "distinct_byte_values": 8,
+      "element_type": "uint16",
+      "element_width_bytes": 2,
+      "end_exclusive": 72,
+      "end_exclusive_hex": "0x00048",
+      "in_bounds": true,
+      "sha256": "b2aaa79d46b694069b0842d6c933236a0865142674a56a957ebae5f2028af6b9",
+      "start": 64,
+      "start_hex": "0x00040",
+      "status": "in_bounds"
+    },
+    "out_of_bounds": {
+      "byte_length": 10,
+      "count": 5,
+      "distinct_byte_values": null,
+      "element_type": "uint16",
+      "element_width_bytes": 2,
+      "end_exclusive": 74,
+      "end_exclusive_hex": "0x0004A",
+      "in_bounds": false,
+      "sha256": null,
+      "start": 64,
+      "start_hex": "0x00040",
+      "status": "out_of_bounds"
+    }
+  }
+}

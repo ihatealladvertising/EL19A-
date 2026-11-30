@@ -1,0 +1,224 @@
+name: SH705x Scanner & Workbench Regression Tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/sh7058_cross_rom_scanner.py"
+      - "tools/test_sh7058_cross_rom_scanner.py"
+      - "tools/sh705x_rom_loader.py"
+      - "tools/osiris_rom_inspector.py"
+      - "tools/nissan_sh705x_workbench.py"
+      - "tools/test_nissan_sh705x_workbench.py"
+      - "tools/nissan_sh705x_dossier.py"
+      - "tools/test_nissan_sh705x_dossier.py"
+      - "tools/a2l_address_order_audit.py"
+      - "tools/test_a2l_address_order_audit.py"
+      - "tools/sh705x_discovery_v2.py"
+      - "tools/test_sh705x_discovery_v2.py"
+      - "tools/romraider_ref_index.py"
+      - "tools/test_romraider_ref_index.py"
+      - "tools/romraider_xml_export.py"
+      - "tools/test_romraider_xml_export.py"
+      - "tools/romraider_scalar_alignment.py"
+      - "tools/test_romraider_scalar_alignment.py"
+      - "tools/nissan_rom_family_index.py"
+      - "tools/run_nissan_rom_family_index.py"
+      - "tools/test_nissan_rom_family_index.py"
+      - "tools/reader_trace_graph.py"
+      - "tools/test_reader_trace_graph.py"
+      - "tools/reader_trace_indexer_adapter.py"
+      - "tools/test_reader_trace_indexer_adapter.py"
+      - "tools/rom_access_indexer.py"
+      - "tools/build_static_indices.py"
+      - "tools/test_rom_access_indexer.py"
+      - "tools/test_reader_trace_static_flow.py"
+      - "tools/reader_trace_helper_profiles.py"
+      - "tools/test_reader_trace_helper_profiles.py"
+      - "tools/reader_trace_pipeline.py"
+      - "tools/test_reader_trace_pipeline.py"
+      - "tools/reader_trace_static_flow_adapter.py"
+      - "tools/test_reader_trace_static_flow_adapter.py"
+      - "tools/reader_trace_listing_source.py"
+      - "tools/test_reader_trace_listing_source.py"
+      - "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip"
+      - "lib/**"
+      - "tools/validate_address_registry.py"
+      - "tools/test_address_registry.py"
+      - "EVIDENCE/EL19A_CALIBRATION_ADDRESS_REGISTER/**"
+      - "EVIDENCE/READER_TRACE_V0_1/**"
+      - "EVIDENCE/READER_TRACE_V0_2/**"
+      - "CONTROL/SH705X_READER_TRACE_GRAPH_SCHEMA.md"
+      - "CONTROL/READER_TRACE_V0_2_CONTRACT.md"
+      - ".github/workflows/sh7058-scanner-tests.yml"
+      - "tests/test_a2l_parser_equivalence.py"
+      - "tests/test_reader_trace_v02.py"
+      - "tests/test_sh705x_core_regression.py"
+      - "tests/test_sh705x_processor_profile_split.py"
+      - "tools/sh705x_semantic_context.py"
+      - "tests/test_sh705x_semantic_context.py"
+      - "tests/fixtures/romtool/**"
+      - "tests/fixtures/wo70069/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/sh7058_cross_rom_scanner.py"
+      - "tools/test_sh7058_cross_rom_scanner.py"
+      - "tools/sh705x_rom_loader.py"
+      - "tools/osiris_rom_inspector.py"
+      - "tools/nissan_sh705x_workbench.py"
+      - "tools/test_nissan_sh705x_workbench.py"
+      - "tools/nissan_sh705x_dossier.py"
+      - "tools/test_nissan_sh705x_dossier.py"
+      - "tools/a2l_address_order_audit.py"
+      - "tools/test_a2l_address_order_audit.py"
+      - "tools/sh705x_discovery_v2.py"
+      - "tools/test_sh705x_discovery_v2.py"
+      - "tools/romraider_ref_index.py"
+      - "tools/test_romraider_ref_index.py"
+      - "tools/romraider_xml_export.py"
+      - "tools/test_romraider_xml_export.py"
+      - "tools/romraider_scalar_alignment.py"
+      - "tools/test_romraider_scalar_alignment.py"
+      - "tools/nissan_rom_family_index.py"
+      - "tools/run_nissan_rom_family_index.py"
+      - "tools/test_nissan_rom_family_index.py"
+      - "tools/reader_trace_graph.py"
+      - "tools/test_reader_trace_graph.py"
+      - "tools/reader_trace_indexer_adapter.py"
+      - "tools/test_reader_trace_indexer_adapter.py"
+      - "tools/rom_access_indexer.py"
+      - "tools/build_static_indices.py"
+      - "tools/test_rom_access_indexer.py"
+      - "tools/test_reader_trace_static_flow.py"
+      - "tools/reader_trace_helper_profiles.py"
+      - "tools/test_reader_trace_helper_profiles.py"
+      - "tools/reader_trace_pipeline.py"
+      - "tools/test_reader_trace_pipeline.py"
+      - "tools/reader_trace_static_flow_adapter.py"
+      - "tools/test_reader_trace_static_flow_adapter.py"
+      - "tools/reader_trace_listing_source.py"
+      - "tools/test_reader_trace_listing_source.py"
+      - "lib/**"
+      - "tools/validate_address_registry.py"
+      - "tools/test_address_registry.py"
+      - "EVIDENCE/EL19A_CALIBRATION_ADDRESS_REGISTER/**"
+      - "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip"
+      - "EVIDENCE/READER_TRACE_V0_1/**"
+      - "EVIDENCE/READER_TRACE_V0_2/**"
+      - "CONTROL/SH705X_READER_TRACE_GRAPH_SCHEMA.md"
+      - "CONTROL/READER_TRACE_V0_2_CONTRACT.md"
+      - ".github/workflows/sh7058-scanner-tests.yml"
+      - "tests/test_a2l_parser_equivalence.py"
+      - "tests/test_reader_trace_v02.py"
+      - "tests/test_sh705x_core_regression.py"
+      - "tests/test_sh705x_processor_profile_split.py"
+      - "tools/sh705x_semantic_context.py"
+      - "tests/test_sh705x_semantic_context.py"
+      - "tests/fixtures/romtool/**"
+      - "tests/fixtures/wo70069/**"
+
+permissions:
+  contents: read
+
+jobs:
+  scanner-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile scanner, workbench, discovery v2, ref index, xml export, and synthetic tests
+        run: >
+          python3 -m py_compile
+          tools/sh7058_cross_rom_scanner.py
+          tools/test_sh7058_cross_rom_scanner.py
+          tools/sh705x_rom_loader.py
+          tools/osiris_rom_inspector.py
+          tools/nissan_sh705x_workbench.py
+          tools/test_nissan_sh705x_workbench.py
+          tools/nissan_sh705x_dossier.py
+          tools/test_nissan_sh705x_dossier.py
+          tools/a2l_address_order_audit.py
+          tools/test_a2l_address_order_audit.py
+          tools/sh705x_discovery_v2.py
+          tools/test_sh705x_discovery_v2.py
+          tools/romraider_ref_index.py
+          tools/test_romraider_ref_index.py
+          tools/romraider_xml_export.py
+          tools/test_romraider_xml_export.py
+          tools/romraider_scalar_alignment.py
+          tools/test_romraider_scalar_alignment.py
+          tools/nissan_rom_family_index.py
+          tools/run_nissan_rom_family_index.py
+          tools/test_nissan_rom_family_index.py
+          tools/reader_trace_graph.py
+          tools/test_reader_trace_graph.py
+          tools/test_reader_trace_indexer_adapter.py
+          tools/reader_trace_indexer_adapter.py
+          tools/rom_access_indexer.py
+          tools/build_static_indices.py
+          tools/test_rom_access_indexer.py
+          tools/test_reader_trace_static_flow.py
+          tools/reader_trace_helper_profiles.py
+          tools/test_reader_trace_helper_profiles.py
+          tools/reader_trace_pipeline.py
+          tools/test_reader_trace_pipeline.py
+          tools/reader_trace_static_flow_adapter.py
+          tools/test_reader_trace_static_flow_adapter.py
+          tools/reader_trace_listing_source.py
+          tools/test_reader_trace_listing_source.py
+          tools/test_address_registry.py
+          lib/romtool/address_registry.py
+          tools/validate_address_registry.py
+          tools/test_address_registry.py
+          tests/test_a2l_parser_equivalence.py
+          tests/test_reader_trace_v02.py
+          tests/test_sh705x_core_regression.py
+          lib/romtool/processors/__init__.py
+          lib/romtool/processors/sh705x.py
+          lib/romtool/profiles/__init__.py
+          lib/romtool/profiles/nissan_sh705x.py
+          tests/test_sh705x_processor_profile_split.py
+          tools/sh705x_semantic_context.py
+          tests/test_sh705x_semantic_context.py
+      - name: Verify pinned Stage-16 listing and extract helper windows
+        run: >
+          python3 tools/reader_trace_listing_source.py
+          --archive EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip
+          --out "$RUNNER_TEMP/reader-trace-pinned-listing-windows.json"
+      - name: Upload pinned helper and caller windows
+        uses: actions/upload-artifact@v4
+        with:
+          name: reader-trace-pinned-stage16-windows
+          path: ${{ runner.temp }}/reader-trace-pinned-listing-windows.json
+          retention-days: 30
+      - name: Run synthetic regression tests (no real ROMs)
+        run: >
+          python3 -m unittest -v
+          tools/test_sh7058_cross_rom_scanner.py
+          tools/test_nissan_sh705x_workbench.py
+          tools/test_nissan_sh705x_dossier.py
+          tools/test_a2l_address_order_audit.py
+          tools/test_sh705x_discovery_v2.py
+          tools/test_romraider_ref_index.py
+          tools/test_romraider_xml_export.py
+          tools/test_romraider_scalar_alignment.py
+          tools/test_nissan_rom_family_index.py
+          tools/test_reader_trace_graph.py
+          tools/test_reader_trace_indexer_adapter.py
+          tools/test_reader_trace_static_flow.py
+          tools/test_reader_trace_helper_profiles.py
+          tools/test_reader_trace_pipeline.py
+          tools/test_reader_trace_static_flow_adapter.py
+          tools/test_reader_trace_listing_source.py
+          tools/test_address_registry.py
+          tests/test_a2l_parser_equivalence.py
+          tests/test_reader_trace_v02.py
+          tests/test_sh705x_core_regression.py
+          tests/test_sh705x_processor_profile_split.py
+          tests/test_sh705x_semantic_context.py
+          tools/test_rom_access_indexer.py

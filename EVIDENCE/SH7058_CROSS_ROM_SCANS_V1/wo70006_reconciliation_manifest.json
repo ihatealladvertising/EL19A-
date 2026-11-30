@@ -1,0 +1,162 @@
+{
+  "files": [
+    {
+      "path": "cross_rom_scan.json",
+      "sha256": "f302559ba59b6663ab8182898a50c306372bcd5ac0c8dcb159f0e2c51b8e64d1",
+      "size_bytes": 35000449
+    },
+    {
+      "path": "el19a_rom_anchor_payloads.json",
+      "sha256": "e1ad9d53e1917bb9aef85d80a8d30412320e679f7b3dbf1934e2bffb8a4579ee",
+      "size_bytes": 9211
+    },
+    {
+      "path": "export_manifest.json",
+      "sha256": "8f9c506098ef6af742732482c81a2f1e8cc5e97c38877050f4caf47e296c5e17",
+      "size_bytes": 9005
+    },
+    {
+      "path": "tsv/23710-8W83B-08-C11-MR18DE-AT_b515a81f.calls.tsv",
+      "sha256": "d61dfab7aa5e619b9c59bfce13a19c60858c63bce32f4693bcfe6ab4646439a5",
+      "size_bytes": 1365103
+    },
+    {
+      "path": "tsv/23710-8W83B-08-C11-MR18DE-AT_b515a81f.helpers.tsv",
+      "sha256": "54c2053b944adee1c7292aac12c95fe184dd949bc8326555e7b38bda8bb578cc",
+      "size_bytes": 1987
+    },
+    {
+      "path": "tsv/23710-8W83B-08-C11-MR18DE-AT_b515a81f.tables.tsv",
+      "sha256": "df5e2a7d555bf72fef370e5fef28cbf5bbc9c544a3d2c32951af983b4ecaa555",
+      "size_bytes": 146868
+    },
+    {
+      "path": "tsv/23710-EE310-07-C11-MR18DE-MT_680be19d.calls.tsv",
+      "sha256": "e98899825a016d2a6351c464ccbea0409d169c49827be69c8743bba2e4be3d16",
+      "size_bytes": 1168979
+    },
+    {
+      "path": "tsv/23710-EE310-07-C11-MR18DE-MT_680be19d.helpers.tsv",
+      "sha256": "941a1889510c2bd09bda33fb2ccb544a48e053d741d1ce3807850470ef89608e",
+      "size_bytes": 2170
+    },
+    {
+      "path": "tsv/23710-EE310-07-C11-MR18DE-MT_680be19d.tables.tsv",
+      "sha256": "b8d31d1b59da22d1de41d837295910ba32f69423cb24b8825ff7967d17d547f2",
+      "size_bytes": 120886
+    },
+    {
+      "path": "tsv/23710-EL13A-08-C11-MR18DE-CVT_50acb08f.calls.tsv",
+      "sha256": "cd29e0cee8ca84f6c6f5e0b520d3658baa8d22bdc26e3efadba26e40218e2a17",
+      "size_bytes": 1368173
+    },
+    {
+      "path": "tsv/23710-EL13A-08-C11-MR18DE-CVT_50acb08f.helpers.tsv",
+      "sha256": "9cbd5895132aa4af3655083ab2d82a1b32411259920d8f0d67a83a6fa89b5f00",
+      "size_bytes": 1987
+    },
+    {
+      "path": "tsv/23710-EL13A-08-C11-MR18DE-CVT_50acb08f.tables.tsv",
+      "sha256": "ba03acb4d0984068c678e581fac58de12feee7d3e3557cd775c872ea75987df0",
+      "size_bytes": 147451
+    },
+    {
+      "path": "tsv/CF48D_fceae3e6.calls.tsv",
+      "sha256": "28097dc4c3b614a88c3d0cd3b1635534cb2cdfd06b7e96b2c026e2e20b6d9cef",
+      "size_bytes": 1357007
+    },
+    {
+      "path": "tsv/CF48D_fceae3e6.helpers.tsv",
+      "sha256": "e09cad49108068949451e9a880bc32453205f31ae406e00eb6c4d534bc84ea49",
+      "size_bytes": 1993
+    },
+    {
+      "path": "tsv/CF48D_fceae3e6.tables.tsv",
+      "sha256": "47cfb6fb9dffd8e7189fd4c1169f26be55caa1d8672e1e1836733cbe5972e3bd",
+      "size_bytes": 137063
+    },
+    {
+      "path": "tsv/Nissan Tiida_C12W_3DD9A_705828N_28119daa.calls.tsv",
+      "sha256": "d536f9cf0f1c245eff4f1a74bf9a4f6bdb0a639732eb2df6582c8c7cd1093eab",
+      "size_bytes": 2773340
+    },
+    {
+      "path": "tsv/Nissan Tiida_C12W_3DD9A_705828N_28119daa.helpers.tsv",
+      "sha256": "f81d4121c7985340de0f46f4e758f977c8cbb499a80dc9d94cf414bad46effe2",
+      "size_bytes": 2157
+    },
+    {
+      "path": "tsv/Nissan Tiida_C12W_3DD9A_705828N_28119daa.tables.tsv",
+      "sha256": "fbb3937020af86a7d653a1332e57c08947339b9b2e7287ab231157ec5dc9acae",
+      "size_bytes": 317684
+    },
+    {
+      "path": "tsv/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR_6c807348.calls.tsv",
+      "sha256": "19924f9c21698fca61fb9b6031192085e9fa64157da66298908ae440b1ec520b",
+      "size_bytes": 2238458
+    },
+    {
+      "path": "tsv/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR_6c807348.helpers.tsv",
+      "sha256": "d4d88db850407328098c3c997e0ba91021047cf011d30a50b90ae428599fa0bb",
+      "size_bytes": 2152
+    },
+    {
+      "path": "tsv/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR_6c807348.tables.tsv",
+      "sha256": "7f4a6fd81f7c5303feb9e2490b387c13699b13a70762172b324ee883d49b25e4",
+      "size_bytes": 260429
+    },
+    {
+      "path": "tsv/VERSA f501_bfe037e8.calls.tsv",
+      "sha256": "ec612352fdae4a920c8b61f2ac8c574bed88ed20b93abe7e658d144745625091",
+      "size_bytes": 1368179
+    },
+    {
+      "path": "tsv/VERSA f501_bfe037e8.helpers.tsv",
+      "sha256": "9cbd5895132aa4af3655083ab2d82a1b32411259920d8f0d67a83a6fa89b5f00",
+      "size_bytes": 1987
+    },
+    {
+      "path": "tsv/VERSA f501_bfe037e8.tables.tsv",
+      "sha256": "2bd29d8a4d0897495d74c8da1be3d361c964755a7056e0d7eb957c933cce1ff6",
+      "size_bytes": 147455
+    },
+    {
+      "path": "tsv/unknown_EM62B_SH7055.bin_67af622b.calls.tsv",
+      "sha256": "cf9047a12d47c8d1f10d3b30375b33d7e9f6ee7f48e9bdd848dfceb1c42b831b",
+      "size_bytes": 1219391
+    },
+    {
+      "path": "tsv/unknown_EM62B_SH7055.bin_67af622b.helpers.tsv",
+      "sha256": "4720161e8d6d0e00e62fe0a526ada588525e8341d2ffa30516544c9f60716212",
+      "size_bytes": 1990
+    },
+    {
+      "path": "tsv/unknown_EM62B_SH7055.bin_67af622b.tables.tsv",
+      "sha256": "b9f5d2cea96a06f45a9407b95d1258e7b9278cd2c3a4f7db034f6a28504d2809",
+      "size_bytes": 136798
+    },
+    {
+      "path": "wo70006_cross_rom_comparisons.json",
+      "sha256": "9da598a6c687e4fdd63a5775bf1a4cd0061c66fe2d0289f61f253f2df4bf4e0a",
+      "size_bytes": 3421440
+    },
+    {
+      "path": "wo70006_el19a_291_base_reconciliation.tsv",
+      "sha256": "89e6904f876840e180e49f8a2845f89dbf783fc5b7125ff2702fd6ad9f660f22",
+      "size_bytes": 134744
+    },
+    {
+      "path": "wo70006_machine_reconciliation_summary.json",
+      "sha256": "4f0bb1a362dc496a8c052459c54c65cd2f58364ecbc041396152ee26d557365e",
+      "size_bytes": 1083
+    },
+    {
+      "path": "wo70006_xml_addresses_not_in_scanner.tsv",
+      "sha256": "388a9e90b05aa577de253e73a7140db99aeaba3c895f8b35c7548a0da2e02c6e",
+      "size_bytes": 4920
+    }
+  ],
+  "pinned_commit": "5d7cf312334ca6392f5e83a9da231784bc54adf0",
+  "schema": "wo70006-reconciliation-manifest-v1",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+}

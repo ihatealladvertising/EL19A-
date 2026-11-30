@@ -1,0 +1,124 @@
+Reader Trace v0.1 — geometry, exact-image helper profiles, indexer bridges and production per-call static flow
+
+Golden graph fixtures:
+  - EL19A 0x0F10E: 16-point UBYTE vector; 23 nodes / 24 edges / 5 unresolved boundaries.
+  - EL19A 0x10F8A: 32-point UWORD value curve with explicit axis 0x0F712; 17 nodes / 16 edges / 3 unresolved boundaries.
+  - EL19A 0x0AFF2: 4x4 UBYTE map with explicit axes 0x0E5CC and 0x0E5C8; 21 nodes / 22 edges / 5 unresolved boundaries.
+
+Reader Trace-specific test counts:
+  - test_reader_trace_graph.py: 20 graph-contract and golden-geometry tests.
+  - test_reader_trace_indexer_adapter.py: 14 adapter tests.
+  - test_reader_trace_static_flow.py: 4 tests for existing full_rom_analysis static flow.
+  - test_reader_trace_helper_profiles.py: 13 exact-image helper-profile tests.
+  - test_reader_trace_pipeline.py: 8 composed-pipeline tests.
+  - test_reader_trace_listing_source.py: 8 pinned listing-source tests.
+  - test_reader_trace_static_flow_adapter.py: 19 exact per-call static-flow adapter tests, including explicit R2 store-source handling.
+  Total Reader Trace-specific tests: 86.
+
+Latest full regression:
+  GitHub Actions run: 46110829919
+  https://github.com/ihatealladvertising/EL19A-/actions/runs/46110829919
+  Tested commit: 416113b8a252033ed8c4c929a65ead1ac743dffc
+  Result: 153 tests run; 151 passed, 2 optional production checks skipped, zero failures.
+  Compile step passed.
+  Pinned Stage-16 archive/member verification and bounded helper/caller-window extraction passed.
+  Synthetic regression step passed.
+
+Per-call static-flow adapter:
+  - tools/reader_trace_static_flow_adapter.py serializes raw build_static_indices.full_rom_analysis().cat_calls into deterministic JSON, preserving each table EA, reader PC, function/helper, query-origin tokens and destination stores.
+  - Export pins the decoded ROM SHA-256, exact Stage-16 listing-member SHA-256 and listing path. The emitted JSON is itself SHA-256-pinned by the graph evidence record.
+  - Graph enrichment selects only the exact target EA + call PC + helper EA. A table with multiple readers does not cause query/result data to be spread across calls.
+  - Query RAM origins are represented as derived paths. Taint-proven stores use the explicit source-register operand parsed from their byte-concordant store instruction; the adapter does not assume R0.
+  - The production call's stores use R2 (mov.b r2, @(r0,r6) and mov.b r2, @(r0,r4)). The tracker proves these store values are tainted by the exact call; the intermediate copy/transform path into R2 is not reconstructed by this adapter.
+  - Near-call stores remain heuristic and create unresolved boundaries; they are not linked as lookup-result value flow.
+  - Pipeline suppresses per-address aggregate query/result fields when exact per-call input is supplied. Calls without per-call input remain backward-compatible.
+  - Listing identity can populate graph coverage, but independent_redecode_performed remains false. No semantic promotion is claimed.
+
+Production per-call static-flow result — EL19A f501 / 0x0F10E:
+  Production workflow: 46110962817 (success)
+  https://github.com/ihatealladvertising/EL19A-/actions/runs/46110962817
+  Production output commit: dcb3adfb1c1c4cfafb72eb3419bf2c704b38b9a1
+  Serialized publication workflow commit: 43637f1c07eb4b3f5221ef2b2a5bbee38e1cc2eb
+
+  Input identity:
+    ROM bytes: 1,048,576
+    ROM MD5: 46991697c502052752a2cabcb84c9e27
+    ROM SHA-256: bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a
+    Stage-16 listing member SHA-256: 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549
+    Parsed byte-concordant CODE rows: 306,688
+    discovered_tables_catalog.csv has no 0x0F10E row; the run used only the explicit address-only seed for this already-selected golden target. No geometry or semantic metadata was fabricated.
+
+  Exact per-call record:
+    Target EA: 0x0F10E
+    Matching reader rows: 1
+    Reader PC: 0x85B2E
+    Instruction bytes: 42 0B (jsr @r2)
+    Enclosing function: sub_85AF4
+    Helper: sub_22E10
+    Query origin: r5<-FFFF84B8
+    Taint-proven byte store 1: FFFF29F6 at 0x85B3A, instruction mov.b r2, @(r0,r6)
+    Taint-proven byte store 2: FFFF37AE at 0x85B40, instruction mov.b r2, @(r0,r4)
+
+  Published outputs:
+    EVIDENCE/READER_TRACE_V0_1/EL19A_F501_0F10E_static_flow_calls.json
+      SHA-256: d50e2cc991f326fb987ac720d15953bbd85692826ac1225c3134d261f37ca463
+    EVIDENCE/READER_TRACE_V0_1/EL19A_F501_0F10E_static_flow_manifest.json
+      Git blob SHA: 67f6d08ba291915214174f70d645e5873ebe7714
+    EVIDENCE/READER_TRACE_V0_1/EL19A_F501_0F10E.reader_trace.production_enriched.json
+      SHA-256: ba2d59170bd80cfe90b5fa7ea630d56b6c584959e72f9f117cb71a6ecfdd7d92
+      Graph: 30 nodes / 31 edges; validate_trace_graph passed with the pre-existing implicit-grid endpoint warning retained.
+
+  The production-enriched graph is a separate artifact. The original golden graph remains unchanged. The single validator warning is the existing 224/240 implicit-grid endpoint conflict; it remains unresolved and was not suppressed.
+
+Existing composed pipeline:
+  tools/reader_trace_pipeline.py combines byte-concordant ROM read rows, conservative per-address summary evidence, optional exact per-call static flow, exact-image helper profile attachment and graph validation.
+  Unknown helper EAs remain unprofiled. Aggregate downstream RAM reads remain read-site observations only; they do not prove value causality.
+
+Geometry:
+  - 1D UBYTE implicit-uniform lookup; q >= 0xF0 terminal path retained with the 224/240 wording conflict unresolved.
+  - 32-point explicit UWORD axis/value curve, query construction, helper chain, result staging and conditional post-call normalization.
+  - 4x4 UBYTE map with distinct, strictly increasing 4-point axis vectors and one unsigned UBYTE query used for both axis searches.
+  - 0x0AFF2 path distinguishes R0-to-R2 delay-slot transfer, first multiplication consumer, UWORD product sink FFFF115A and separate inline element staging FFFF14E4.
+  - All graph edges retain evidence basis explicitly; report-derived edges are not represented as fresh instruction observations.
+
+Evidence and production boundary:
+  The 0x0F10E and 0x10F8A cases retain their prior report-derived graph content; the new production-enriched 0x0F10E artifact adds byte-concordant static-tracker evidence for its exact reader call and stores. It does not claim a new independent semantic re-decode.
+  The 0x0AFF2 graph cites the exact Stage-16 listing SHA recorded by WO70033, but its graph remains structured report extraction.
+  Physical meanings, donor semantics, query-transform details, intermediate copy instructions for the R2-tainted stores and broader downstream value causality remain unpromoted.
+
+Findings disposition:
+  NOT REQUIRED for WO70043. The production call/helper/query/store identities agree with FND-000026, which already records the R0-to-R2 result copy and the two RAM destinations. This work adds provenance and the exact source-register-aware graph representation; it does not change the calibration object's structural identity, physical meaning, axes, scale, units or XML disposition. No FND/REC record was created or altered.
+
+Limit:
+  The implementation now has a graph contract, byte-concordant indexer adapter, exact per-call static-flow adapter/exporter, production-enriched graph, exact-image helper-profile attachment and composed pipeline. It is not yet a generalized instruction-level semantic reader tracer, whole-ROM CFG/interprocedural engine, or proof of physical calibration meaning.
+
+
+WO70044 — EL19A 0x10F8A production-backed per-call static flow (2026-11-28)
+
+Production Actions run 46112588137 PASSED:
+https://github.com/ihatealladvertising/EL19A-/actions/runs/46112588137
+The run compiled the target-selectable exporter, passed both the existing 0x0F10E run and the 0x10F8A target run, passed the integration-gate/main-head publication check, and uploaded the final six-file artifact.
+
+Regression Actions run 46112237955 PASSED:
+https://github.com/ihatealladvertising/EL19A-/actions/runs/46112237955
+155 tests run, 153 passed, 2 optional cases skipped, zero failures. Both new 10F8A provenance-resolution tests passed.
+
+10F8A production result:
+- Target: 0x10F8A, 32x1 UWORD BE; catalogue row present; axis reference 0x0F712.
+- Pinned ROM, Stage-16 archive and member hashes matched; 306,688 listing CODE rows passed byte-concordance.
+- Five raw cat_calls records preserved; exactly one graph call selected at 0x648D8 / sub_22FAC.
+- Selected call query origins: none reported (q_inputs=[]); not inferred from other calls.
+- Selected result: one taint-proven UWORD store to FFFF170C at 0x648EC, instruction mov.w r6, @(r0,r7), source operand R6.
+- Graph: 20 nodes / 19 edges; zero validation warnings.
+- Resolved boundary: listing-provenance-10f8a only.
+- Preserved unresolved: forward-query-operand-identity; physical-input-output-domain.
+- Independent instruction re-decode: not performed. No physical semantics, donor, units, scale or XML promotion.
+
+Final target output SHA-256:
+- Per-call JSON: 10ec51a93ba5ab6892cf4373cf5e0c42959e34e32da62a48e528b9a16630e76c
+- Manifest: 2ddf7e93da9b413c9fc2f256cfc8be28097a78f393e75cd3d3beab3e90aa97f7
+- Production-enriched graph: 605dcbd34b127bc9c1c23384f77f9b9a717cf0420d0ae556083d7f0384fc3e6f
+
+All six production artifact Git blob IDs matched the files read back from remote main. The parallel 0x0F10E per-call JSON and production-enriched graph are byte-identical to the previously closed WO70043 outputs. The original 0x10F8A golden graph blob remained unchanged.
+
+Findings disposition: NOT REQUIRED. No FND/REC change. No ROM, listing, catalogue, XML, A2L, workbook or golden fixture modified.

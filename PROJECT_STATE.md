@@ -5,6 +5,27 @@
 **Operational control:** GitHub `CONTROL/active_work_orders.md` is the sole current authority (cutover commit `83a9d6c36e65103f0749a26b31a13e8c4389dfc5`). Former OneDrive Control Notebook is a historical archive and remains unchanged.
 **Migration:** V55 XLSX is present on GitHub `main` at `WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V55_WO64830_BFamilyClosure_2026-11-15.xlsx`; Git blob SHA `83a065db94c0945d352aac86f2d55353c547cebd`, upload commit `b9793eee8d09f25c8315175a1ce4af1bc01900f6` (2026-11-16T02:19:47Z). V54 is its predecessor; V53 remains retained with an `OLD_` prefix.
 
+## Current programme directive — 2026-11-29
+
+This strategic directive supersedes the 2026-11-26 tool-first/byproduct hierarchy while leaving the historical technical snapshots below intact.
+
+- **Co-equal deliverables:** (1) a usable, progressively more tuneable EL19A / MR18DE MT RomRaider definition and (2) the reusable, deterministic, read-only SH705x ROM engineering toolkit.
+- **Definition is reachable now:** it must advance from existing validated ROM evidence, Findings/Reconciliations, catalogues, XML baselines, scanner/workbench capabilities, donor indexes and bounded manual analysis. It must not wait for the generic toolkit to be fully implemented.
+- **Structural inclusion vs semantic proof:** target-backed address, storage, byte order, exact extent and geometry can justify an honestly labelled raw/provisional entry. Unknown physical axes/conversions use raw scaling and explicit sample-index/raw-query axes; no invented RPM/load/temperature labels or donor semantics.
+- **Practical tuneability:** requires defensible operating-region/cell selection and a measurable relationship to an observable response, established by target-side query evidence or repeatable empirical correlation. Complete knowledge of the entire ECU strategy or MBT calculation is not a universal prerequisite.
+- **Selective investigation:** prioritize axis/scalar/reader/consumer tracing when it unlocks a high-value object, resolves a release blocker or establishes a practical tuning relationship. Full physical-axis completion for every object is not a prerequisite for a useful definition.
+- **Scope discipline:** preserve current registered WOs/FIFOs; keep explicitly deferred future-version families (including 1D tables, DTC/CID and immobilizer isolation) outside the current release unless the user changes scope. The tool and definition tracks support each other but neither blocks the other.
+
+## EL19A Axis Completion — current dedicated workstream (2026-11-29)
+
+The user has directed a dedicated Axis Completion workstream, independent of generic SH705x tool development. The governing plan is `CONTROL/EL19A_AXIS_COMPLETION_PLAN.md`. Coordinator-owned WOs are registered outside Worker 1/2/3 lanes:
+- WO70078 READY — all target map X/Y axes, exact target-ROM payloads, orientations and sharing.
+- WO70079 WAITING ON WO70078 — unresolved map reader/query domains and target-supported physical conversions.
+- WO70080 WAITING ON WO70079 — exact deferred 185 one-axis curve roster and structural/axis reconciliation.
+- WO70081 WAITING ON WO70080 — reader/query and supported physical-domain completion for those 185 curves.
+
+Two Library copies of `VERSA f501.bin` were read and compared on 2026-11-29. Both are 1,048,576 bytes, byte-identical, MD5 `46991697c502052752a2cabcb84c9e27`, SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`. This enables fresh axis-payload verification. The four WOs are independent of SH705x implementation and leave every worker FIFO unchanged. Donor Nissan definitions are targeted cross-checks only; unresolved physical axes remain raw rather than guessed.
+
 ## Current synchronization — 2026-11-22
 
 This section supersedes the older V55 operational-status statements below. The historical V55 checkpoint is retained; it is not the current workbook or lifecycle state.

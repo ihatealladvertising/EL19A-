@@ -1,0 +1,320 @@
+#!/usr/bin/env python3
+"""Synthetic unit tests for tools/sh705x_semantic_context.py (no external ROMs)."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import struct
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from tools.sh705x_semantic_context import (  # noqa: E402
+    build_semantic_context_report,
+    classify_cal_scalar_candidates,
+    extract_binary_function_contexts,
+    join_index_semantics,
+    load_index_semantic_tables,
+    main as cli_main,
+    trace_lookup_call_contexts,
+)
+
+
+def _make_blank_rom(size: int = 0x30000) -> bytearray:
+    return bytearray(b"\xFF" * size)
+
+
+def _put_u16(buf: bytearray, pc: int, word: int) -> None:
+    struct.pack_into(">H", buf, pc, word & 0xFFFF)
+
+
+def _put_u32(buf: bytearray, pc: int, val: int) -> None:
+    struct.pack_into(">I", buf, pc, val & 0xFFFFFFFF)
+
+
+class SemanticContextTests(unittest.TestCase):
+    def _build_synthetic_rom(self, *, relocated_pool: bool = False) -> bytearray:
+        """Construct a small deterministic SH-2 ROM exercising GBR, RAM flow, pools, and scalars."""
+        rom = _make_blank_rom(0x30000)
+
+        # Calibration area constants (>= 0x08200)
+        rom[0x09000] = 0x2A  # scalar_bitmask target
+        _put_u16(rom, 0x09020, 0x0BB8)  # scalar_compare target (3000)
+        _put_u16(rom, 0x09040, 0x0100)  # scalar_arith target
+        rom[0x09060:0x09064] = b"\x10\x20\x30\x40"  # unhelpered_array target
+        _put_u32(rom, 0x09080, 0x12345678)  # pointer_or_deferred target
+
+        # Helper stub at 0x02000 (referenced by bsr/jsr calls in tests)
+        _put_u16(rom, 0x02000, 0x000B)  # rts
+        _put_u16(rom, 0x02002, 0x0009)  # nop
+
+        # Function A at 0x20000 (inside default scan_start >= 0x20000 when helpers={}):
+        # 20000: 4F22  sts.l pr, @-r15
+        # 20002: D009  mov.l @(pool_gbr), r0 -> 0xFFFF1000
+        # 20004: 401E  ldc r0, gbr
+        # 20006: C504  mov.w @(8, gbr), r0 -> reads 0xFFFF1008
+        # 20008: D808  mov.l @(pool_ram), r8 -> 0xFFFF2000 (callee-saved across jsr)
+        # 2000A: 7804  add #4, r8 -> 0xFFFF2004
+        # 2000C: 6282  mov.l @r8, r2 -> reads 0xFFFF2004
+        # 2000E: 4208  shll2 r2 (pre-call transform)
+        # 20010: D307  mov.l @(pool_helper), r3 -> 0x00002000
+        # 20012: 430B  jsr @r3  <-- lookup call site at 0x20012
+        # 20014: 0009  nop
+        # 20016: 6403  mov r0, r4 (post-call r0 copy -> r0_tainted=True)
+        # 20018: C002  mov.b r0, @(2, gbr) -> writes 0xFFFF1002 (r0_tainted=True)
+        # 2001A: 1841  mov.l r4, @(4, r8) -> writes 0xFFFF2008 (r0_tainted=True)
+        # 2001C: BFF0  bsr -32 (clears r0_tainted)
+        # 2001E: 0009  nop
+        # 20020: C003  mov.b r0, @(3, gbr) -> writes 0xFFFF1003 (r0_tainted=False)
+        # 20022: 000B  rts
+        # 20024: 0009  nop
+        # 20026: 0009  nop (align to 4 bytes before 0x20028 literal pool)
+        pool_base = 0x20028
+        if not relocated_pool:
+            # 0x20028=GBR, 0x2002C=RAM, 0x20030=helper
+            disp_gbr, disp_ram, disp_hlp = 9, 8, 7
+            _put_u32(rom, pool_base + 0x00, 0xFFFF1000)
+            _put_u32(rom, pool_base + 0x04, 0xFFFF2000)
+            _put_u32(rom, pool_base + 0x08, 0x00002000)
+        else:
+            # Rotated literal-pool layout: helper=0x20028, GBR=0x2002C, RAM=0x20030
+            disp_gbr, disp_ram, disp_hlp = 10, 9, 5
+            _put_u32(rom, pool_base + 0x00, 0x00002000)
+            _put_u32(rom, pool_base + 0x04, 0xFFFF1000)
+            _put_u32(rom, pool_base + 0x08, 0xFFFF2000)
+        # Fake 0x9xxx/0xDxxx data word in literal pool
+        _put_u32(rom, pool_base + 0x0C, 0x91009200)
+
+        words_a = [
+            (0x20000, 0x4F22),
+            (0x20002, 0xD000 + disp_gbr),
+            (0x20004, 0x401E),
+            (0x20006, 0xC504),
+            (0x20008, 0xD800 + disp_ram),
+            (0x2000A, 0x7804),
+            (0x2000C, 0x6282),
+            (0x2000E, 0x4208),
+            (0x20010, 0xD300 + disp_hlp),
+            (0x20012, 0x430B),
+            (0x20014, 0x0009),
+            (0x20016, 0x6403),
+            (0x20018, 0xC002),
+            (0x2001A, 0x1841),
+            (0x2001C, 0xBFF0),
+            (0x2001E, 0x0009),
+            (0x20020, 0xC003),
+            (0x20022, 0x000B),
+            (0x20024, 0x0009),
+            (0x20026, 0x0009),
+        ]
+        for pc, w in words_a:
+            _put_u16(rom, pc, w)
+
+        # Function B at 0x20100: exercises scalar classifications + mov.w pool filtering
+        _put_u16(rom, 0x20100, 0x4F22)
+        # Load 0x09000 -> byte deref -> tst #0x04, r0 (scalar_bitmask)
+        _put_u16(rom, 0x20102, 0xD20F)  # @(0x20140) -> 0x09000
+        _put_u16(rom, 0x20104, 0x6020)  # mov.b @r2, r0
+        _put_u16(rom, 0x20106, 0xC804)  # tst #4, r0
+        # Load 0x09020 -> word deref -> cmp/hs r3, r0 (scalar_compare)
+        _put_u16(rom, 0x20108, 0xD40E)  # @(0x20144) -> 0x09020
+        _put_u16(rom, 0x2010A, 0x6041)  # mov.w @r4, r0
+        _put_u16(rom, 0x2010C, 0x3032)  # cmp/hs r3, r0
+        # Load 0x09040 -> word deref -> extu.w + mulu.w (scalar_arith)
+        _put_u16(rom, 0x2010E, 0xD50E)  # @(0x20148) -> 0x09040
+        _put_u16(rom, 0x20110, 0x6651)  # mov.w @r5, r6
+        _put_u16(rom, 0x20112, 0x666D)  # extu.w r6, r6
+        _put_u16(rom, 0x20114, 0x267E)  # mulu.w r7, r6
+        # Load 0x09060 -> indexed @(r0, Rm) (unhelpered_array)
+        _put_u16(rom, 0x20116, 0xD80D)  # @(0x2014C) -> 0x09060
+        _put_u16(rom, 0x20118, 0x098C)  # mov.b @(r0, r8), r9
+        # Load 0x09080 without dereference before clobber (pointer_or_deferred)
+        _put_u16(rom, 0x2011A, 0xD90D)  # @(0x20150) -> 0x09080
+        _put_u16(rom, 0x2011C, 0xE901)  # mov #1, r9 (clobbers r9)
+        # Immediate mov.w constant (should be filtered as mov_w_immediate_constant)
+        _put_u16(rom, 0x2011E, 0x9A18)  # @(0x20152) -> 0x1234
+        _put_u16(rom, 0x20120, 0x7A01)  # add #1, r10 (not dereferenced)
+        # Below min_cal_addr immediate pointer without deref (0x01234)
+        _put_u16(rom, 0x20122, 0xD80C)  # @(0x20154) -> 0x00001234
+        _put_u16(rom, 0x20124, 0xE800)  # clobber r8
+        _put_u16(rom, 0x20126, 0x000B)  # rts
+        _put_u16(rom, 0x20128, 0x0009)  # nop
+
+        _put_u32(rom, 0x20140, 0x00009000)
+        _put_u32(rom, 0x20144, 0x00009020)
+        _put_u32(rom, 0x20148, 0x00009040)
+        _put_u32(rom, 0x2014C, 0x00009060)
+        _put_u32(rom, 0x20150, 0x00009080)
+        _put_u16(rom, 0x20152, 0x1234)
+        _put_u32(rom, 0x20154, 0x00001234)
+
+        return rom
+
+    def test_function_contexts_pool_exclusion_gbr_and_invariant_shape(self) -> None:
+        rom1 = bytes(self._build_synthetic_rom(relocated_pool=False))
+        rom2 = bytes(self._build_synthetic_rom(relocated_pool=True))
+
+        ctxs1, pools1 = extract_binary_function_contexts(rom1, scan_start=0x20000, helpers={})
+        ctxs2, _ = extract_binary_function_contexts(rom2, scan_start=0x20000, helpers={})
+
+        self.assertIn(0x20000, ctxs1)
+        self.assertIn(0x20100, ctxs1)
+        fc_a = ctxs1[0x20000]
+        self.assertEqual(fc_a["gbr_bases"], [0xFFFF1000])
+        self.assertEqual(fc_a["unique_ram_reads"], [0xFFFF1008, 0xFFFF2004])
+        self.assertEqual(fc_a["unique_ram_writes"], [0xFFFF1002, 0xFFFF1003, 0xFFFF2008])
+
+        # Literal pool PCs marked & excluded from instruction count
+        self.assertIn(0x20028, pools1)
+        self.assertIn(0x2002C, pools1)
+        self.assertIn(0x20140, pools1)
+        self.assertIn(0x20152, pools1)
+
+        # Normalized code shape is identical even when PC-relative pool offsets move
+        self.assertEqual(fc_a["code_shape_sha256"], ctxs2[0x20000]["code_shape_sha256"])
+
+    def test_lookup_call_trace_and_r0_taint_barrier(self) -> None:
+        rom = bytes(self._build_synthetic_rom())
+        ctxs, pools = extract_binary_function_contexts(rom, scan_start=0x20000, helpers={})
+        calls = [
+            {
+                "call_pc": 0x20012,
+                "helper": 0x02000,
+                "kind": "2D",
+                "table": 0x09020,
+                "axis1": 0x09000,
+                "axis2": None,
+                "dim1": 4,
+                "dim2": None,
+                "elem_type": "uint8",
+            }
+        ]
+        traced = trace_lookup_call_contexts(rom, calls, ctxs, pool_pcs=pools)
+        self.assertEqual(len(traced), 1)
+        row = traced[0]
+        self.assertEqual(row["evidence_class"], "binary_static_flow")
+        self.assertFalse(row["is_target_proof"])
+        self.assertEqual([r["ram_hex"] for r in row["pre_call_ram_reads"]], ["0xFFFF1008", "0xFFFF2004"])
+        self.assertTrue(any(t["op"] == "shll2" for t in row["pre_call_transforms"]))
+        # First two writes are tainted by r0/r4; third write after bsr barrier is not reached
+        writes = {w["ram_hex"]: w["r0_tainted"] for w in row["post_call_ram_writes"]}
+        self.assertEqual(writes["0xFFFF1002"], True)
+        self.assertEqual(writes["0xFFFF2008"], True)
+        self.assertNotIn("0xFFFF1003", writes)
+
+    def test_scalar_classification_and_pool_noise_filtering(self) -> None:
+        rom = bytes(self._build_synthetic_rom())
+        ctxs, pools = extract_binary_function_contexts(rom, scan_start=0x20000, helpers={})
+        raw_scalars = [
+            {"address": 0x09000, "load_forms": ["mov.l"], "deref_hints": ["uint8"], "ref_pcs": [0x20102]},
+            {"address": 0x09020, "load_forms": ["mov.l"], "deref_hints": ["uint16"], "ref_pcs": [0x20108]},
+            {"address": 0x09040, "load_forms": ["mov.l"], "deref_hints": ["uint16"], "ref_pcs": [0x2010E]},
+            {"address": 0x09060, "load_forms": ["mov.l"], "deref_hints": [], "ref_pcs": [0x20116]},
+            {"address": 0x09080, "load_forms": ["mov.l"], "deref_hints": [], "ref_pcs": [0x2011A]},
+            {"address": 0x01234, "load_forms": ["mov.w"], "deref_hints": [], "ref_pcs": [0x2011E]},
+            {"address": 0x01235, "load_forms": ["mov.l"], "deref_hints": [], "ref_pcs": [0x20122]},
+            # Simulated false decode inside literal pool 0x20140
+            {"address": 0x09999, "load_forms": ["mov.l"], "deref_hints": ["uint8"], "ref_pcs": [0x20140]},
+        ]
+        res = classify_cal_scalar_candidates(
+            rom,
+            helpers={},
+            calls=[],
+            func_contexts=ctxs,
+            pool_pcs=pools,
+            raw_scalars=raw_scalars,
+        )
+        self.assertEqual(res["filtered_counts"].get("inside_literal_pool"), 1)
+        self.assertEqual(res["filtered_counts"].get("mov_w_immediate_constant"), 1)
+        self.assertEqual(res["filtered_counts"].get("below_min_cal_addr"), 1)
+        by_addr = {s["address"]: s for s in res["scalars"]}
+        self.assertEqual(by_addr[0x09000]["usage_class"], "scalar_bitmask")
+        self.assertEqual(by_addr[0x09020]["usage_class"], "scalar_compare")
+        self.assertEqual(by_addr[0x09040]["usage_class"], "scalar_arith")
+        self.assertEqual(by_addr[0x09060]["usage_class"], "unhelpered_array")
+        self.assertEqual(by_addr[0x09080]["usage_class"], "pointer_or_deferred")
+
+    def test_index_hash_validation_and_joins(self) -> None:
+        rom = bytes(self._build_synthetic_rom())
+        rom_sha = hashlib.sha256(rom).hexdigest().lower()
+
+        mismatch = load_index_semantic_tables(rom, index_dir=Path("INDEX"), expected_rom_sha256="0" * 64)
+        self.assertEqual(mismatch["status"], "unavailable")
+        self.assertEqual(mismatch["reason"], "rom_hash_mismatch")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            idx_dir = Path(tmp)
+            (idx_dir / "obd_mode01_pid_map.tsv").write_text(
+                "pid_hex\tsae_name\tunit\tsae_formula\tkline_ram_sources\tcan_ram_sources\trom_constants\n"
+                "0x0C\tEngine speed\trpm\t(A*256+B)/4\t0xFFFF1008\t0xFFFF1008\t0x09020\n",
+                encoding="utf-8",
+            )
+            (idx_dir / "consult_mode22_pid_map.tsv").write_text(
+                "cid_hex\tmode01_cross_match\thandler_format\tptr1_space\tptr1_addr\tptr2_addr\n"
+                "0x1100\t0x0C\tWORD\tRAM\t0xFFFF2008\t\n",
+                encoding="utf-8",
+            )
+            (idx_dir / "dtc_198_and_writers.tsv").write_text(
+                "pcode\taccess_kind\tvia\ttarget_ram\tfunction\n"
+                "P0101\twrite\tldr\t0xFFFF1002\tsub_20000\n",
+                encoding="utf-8",
+            )
+            (idx_dir / "sh7058_mmio_census.tsv").write_text(
+                "mmio_addr\tida_symbol\tsubsystem\tsample_sites\n"
+                "0xFFFFE400\tAT0_CR\tATU\tsub_20000@0x20020\n",
+                encoding="utf-8",
+            )
+            (idx_dir / "function_gbr_map.tsv").write_text(
+                "function\tgbr_base\tspace\tpc\n"
+                "sub_20000\t0xFFFF1000\tRAM\t0x20004\n",
+                encoding="utf-8",
+            )
+
+            tables = load_index_semantic_tables(rom, index_dir=idx_dir, expected_rom_sha256=rom_sha)
+            self.assertEqual(tables["status"], "available")
+            joined = join_index_semantics(
+                index_tables=tables,
+                ram_reads=[0xFFFF1008],
+                ram_writes=[0xFFFF1002, 0xFFFF2008],
+                func_ea=0x20000,
+                rom_ea=0x09020,
+            )
+            self.assertEqual(joined["evidence_class"], "index_pid_join")
+            self.assertFalse(joined["is_target_proof"])
+            self.assertEqual(joined["query_obd_pids"][0]["pid_hex"], "0x0C")
+            self.assertEqual(joined["dest_consult_cids"][0]["cid_hex"], "0x1100")
+            self.assertEqual(joined["function_dtcs"][0]["pcode"], "P0101")
+            self.assertEqual(joined["function_mmios"][0]["symbol"], "AT0_CR")
+            self.assertEqual(joined["rom_obd_consts"][0]["pid_hex"], "0x0C")
+
+    def test_end_to_end_report_and_cli_zip_determinism(self) -> None:
+        rom = bytes(self._build_synthetic_rom())
+        report_a = build_semantic_context_report(rom, rom_label="synth_a.bin", index_dir=None)
+        report_b = build_semantic_context_report(rom, rom_label="synth_a.bin", index_dir=None)
+        self.assertEqual(report_a, report_b)
+        self.assertEqual(report_a["schema"], "sh705x-semantic-context-v1")
+        self.assertEqual(report_a["index_adapter"]["status"], "unavailable")
+        self.assertGreaterEqual(report_a["summary"]["function_count"], 2)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            zip_path = tmp_dir / "synth.zip"
+            out_path = tmp_dir / "out.json"
+            with zipfile.ZipFile(zip_path, "w") as zf:
+                zf.writestr("synth.bin", rom)
+            rc = cli_main(["--rom", str(zip_path), "--out", str(out_path), "--no-index"])
+            self.assertEqual(rc, 0)
+            loaded = json.loads(out_path.read_text(encoding="utf-8"))
+            self.assertEqual(loaded["schema"], "sh705x-semantic-context-v1")
+            self.assertGreaterEqual(loaded["summary"]["function_count"], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

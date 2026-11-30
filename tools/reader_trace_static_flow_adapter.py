@@ -1,0 +1,1377 @@
+#!/usr/bin/env python3
+"""Per-call static-flow and Reader Trace v0.2 CFG/state adapter.
+
+Consumes raw per-call records emitted by build_static_indices.full_rom_analysis
+and optional pinned ROM bytes decoded exclusively through the shared WO70069
+SH705x processor backend (lib.romtool.processors.sh705x). Never introduces a
+second decoder or promotes donor/physical calibration semantics.
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import hashlib
+import json
+import os
+import re
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+_TOOLS_DIR = Path(__file__).resolve().parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+if str(_TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(_TOOLS_DIR))
+
+from lib.romtool.processors.sh705x import (  # noqa: E402
+    build_bounded_cfg,
+    classify_delay_slot,
+    decode_instruction,
+    instruction_support,
+    resolve_pc_relative_pool,
+)
+try:  # noqa: E402
+    from tools.reader_trace_graph import (
+        CFG_SCHEMA_VERSION,
+        SCHEMA_VERSION,
+        SCHEMA_VERSION_V0_2,
+        migrate_trace_graph_v01_to_v02,
+        validate_trace_graph,
+        write_trace_graph,
+    )
+except ImportError:  # noqa: E402
+    from reader_trace_graph import (
+        CFG_SCHEMA_VERSION,
+        SCHEMA_VERSION,
+        SCHEMA_VERSION_V0_2,
+        migrate_trace_graph_v01_to_v02,
+        validate_trace_graph,
+        write_trace_graph,
+    )
+
+SCHEMA = "sh705x-static-reader-calls-v0.1"
+_QUERY_RE = re.compile(r"^r(?P<reg>\d+)\s*<-\s*(?P<ea>FFFF[0-9A-Fa-f]{4})$")
+_HELPER_RE = re.compile(r"^sub_(?P<ea>[0-9A-Fa-f]{4,8})$")
+_HEX_RE = re.compile(r"^(?:0x)?([0-9A-Fa-f]{1,8})$")
+_WIDTHS = {"b", "w", "l"}
+_EL19A_ROM_SHA256 = "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+_EL19A_PROCESSOR_FAMILY = "SH7058"
+
+
+class StaticFlowAdapterError(ValueError):
+    """Invalid or insufficient per-call static-flow evidence."""
+
+
+def _parse_ea(value: Any, field: str) -> int:
+    if isinstance(value, bool):
+        raise StaticFlowAdapterError(f"{field} must be an address, not boolean")
+    if isinstance(value, int) and value >= 0:
+        return value
+    if isinstance(value, str):
+        match = _HEX_RE.fullmatch(value.strip())
+        if match:
+            return int(match.group(1), 16)
+    raise StaticFlowAdapterError(f"{field} is not a valid hexadecimal address: {value!r}")
+
+
+def _require_sha256(value: Any, field: str) -> str:
+    if not isinstance(value, str) or re.fullmatch(r"[0-9a-fA-F]{64}", value) is None:
+        raise StaticFlowAdapterError(f"{field} must be a 64-character SHA-256 digest")
+    return value.lower()
+
+
+def _helper_ea(symbol: Any) -> int | None:
+    if not isinstance(symbol, str):
+        return None
+    match = _HELPER_RE.fullmatch(symbol.strip())
+    return int(match.group("ea"), 16) if match else None
+
+
+def _store_source_register(instruction: str) -> str | None:
+    """Return the explicit register operand of a parsed MOV store, if recognized."""
+    match = re.search(r"\bmov\.[bwl]\s+(r\d+)\s*,\s*@", instruction, re.IGNORECASE)
+    return match.group(1).lower() if match else None
+
+
+def _normalise_destination(raw: Any, where: str) -> Dict[str, Any]:
+    if isinstance(raw, Mapping):
+        get = lambda key: raw.get(key)
+        ea = get("ram_ea")
+        width = get("width")
+        pc = get("write_pc")
+        instruction = get("instruction")
+        tainted = get("is_tainted")
+    elif isinstance(raw, Sequence) and not isinstance(raw, (str, bytes, bytearray)) and len(raw) == 5:
+        ea, width, pc, instruction, tainted = raw
+    else:
+        raise StaticFlowAdapterError(f"{where} must be a destination mapping or 5-field tuple")
+
+    ea_value = _parse_ea(ea, f"{where}.ram_ea")
+    pc_value = _parse_ea(pc, f"{where}.write_pc")
+    if width not in _WIDTHS:
+        raise StaticFlowAdapterError(f"{where}.width must be one of b/w/l")
+    if not isinstance(instruction, str) or not instruction.strip():
+        raise StaticFlowAdapterError(f"{where}.instruction must be non-empty text")
+    if not isinstance(tainted, bool):
+        raise StaticFlowAdapterError(f"{where}.is_tainted must be boolean")
+    if not (0xFFFF0000 <= ea_value <= 0xFFFFD7FF):
+        raise StaticFlowAdapterError(f"{where}.ram_ea is outside the tracked RAM range")
+    return {
+        "ram_ea": ea_value,
+        "width": width,
+        "write_pc": pc_value,
+        "instruction": instruction.strip(),
+        "is_tainted": tainted,
+    }
+
+
+def build_static_flow_call_document(
+    cat_calls: Mapping[Any, Sequence[Mapping[str, Any]]],
+    *,
+    artifact_sha256: str,
+    source_listing_sha256: str,
+    source_listing_path: str,
+) -> Dict[str, Any]:
+    """Convert raw full_rom_analysis cat_calls into a deterministic JSON document.
+
+    Input call rows are kept separate by (table EA, reader PC); no per-address
+    aggregation of query inputs or destination stores is performed.
+    """
+    artifact_hash = _require_sha256(artifact_sha256, "artifact_sha256")
+    listing_hash = _require_sha256(source_listing_sha256, "source_listing_sha256")
+    if not isinstance(source_listing_path, str) or not source_listing_path.strip():
+        raise StaticFlowAdapterError("source_listing_path must be non-empty")
+
+    rows: List[Dict[str, Any]] = []
+    seen = set()
+    for raw_target, raw_calls in cat_calls.items():
+        target_ea = _parse_ea(raw_target, "cat_calls target EA")
+        if not isinstance(raw_calls, Sequence) or isinstance(raw_calls, (str, bytes, bytearray)):
+            raise StaticFlowAdapterError(f"cat_calls[{raw_target!r}] must be a sequence")
+        for i, call in enumerate(raw_calls):
+            where = f"cat_calls[{raw_target!r}][{i}]"
+            if not isinstance(call, Mapping):
+                raise StaticFlowAdapterError(f"{where} must be a mapping")
+            reader_pc = _parse_ea(call.get("reader_pc"), f"{where}.reader_pc")
+            function = call.get("func")
+            helper = call.get("helper")
+            q_inputs = call.get("q_inputs", [])
+            dests = call.get("dests", [])
+            if not isinstance(function, str) or not function.strip():
+                raise StaticFlowAdapterError(f"{where}.func must be non-empty text")
+            if not isinstance(helper, str) or not helper.strip():
+                raise StaticFlowAdapterError(f"{where}.helper must be non-empty text")
+            if not isinstance(q_inputs, Sequence) or isinstance(q_inputs, (str, bytes, bytearray)):
+                raise StaticFlowAdapterError(f"{where}.q_inputs must be a sequence")
+            if not isinstance(dests, Sequence) or isinstance(dests, (str, bytes, bytearray)):
+                raise StaticFlowAdapterError(f"{where}.dests must be a sequence")
+            identity = (target_ea, reader_pc)
+            if identity in seen:
+                raise StaticFlowAdapterError(
+                    f"duplicate per-call record for target 0x{target_ea:X} at PC 0x{reader_pc:X}"
+                )
+            seen.add(identity)
+            rows.append({
+                "target_ea": target_ea,
+                "reader_pc": reader_pc,
+                "function": function.strip(),
+                "helper_symbol": helper.strip(),
+                "helper_ea": _helper_ea(helper),
+                "q_inputs": [
+                    item.strip() if isinstance(item, str) else item
+                    for item in q_inputs
+                ],
+                "dests": [
+                    _normalise_destination(item, f"{where}.dests[{j}]")
+                    for j, item in enumerate(dests)
+                ],
+            })
+
+    if not rows:
+        raise StaticFlowAdapterError("cat_calls contains no per-call records")
+    rows.sort(key=lambda row: (row["target_ea"], row["reader_pc"], row["function"], row["helper_symbol"]))
+    return {
+        "schema": SCHEMA,
+        "artifact_sha256": artifact_hash,
+        "source_listing_sha256": listing_hash,
+        "source_listing_path": source_listing_path.strip(),
+        "calls": rows,
+    }
+
+
+def validate_static_flow_call_document(document: Mapping[str, Any]) -> None:
+    if not isinstance(document, Mapping) or document.get("schema") != SCHEMA:
+        raise StaticFlowAdapterError(f"static-flow document must use schema {SCHEMA}")
+    _require_sha256(document.get("artifact_sha256"), "document.artifact_sha256")
+    _require_sha256(document.get("source_listing_sha256"), "document.source_listing_sha256")
+    if not isinstance(document.get("source_listing_path"), str) or not document["source_listing_path"].strip():
+        raise StaticFlowAdapterError("document.source_listing_path must be non-empty")
+    calls = document.get("calls")
+    if not isinstance(calls, list) or not calls:
+        raise StaticFlowAdapterError("document.calls must be a non-empty list")
+    seen = set()
+    for i, call in enumerate(calls):
+        if not isinstance(call, Mapping):
+            raise StaticFlowAdapterError(f"document.calls[{i}] must be a mapping")
+        target = _parse_ea(call.get("target_ea"), f"document.calls[{i}].target_ea")
+        pc = _parse_ea(call.get("reader_pc"), f"document.calls[{i}].reader_pc")
+        if (target, pc) in seen:
+            raise StaticFlowAdapterError(f"duplicate target/call pair at 0x{target:X}/0x{pc:X}")
+        seen.add((target, pc))
+        if not isinstance(call.get("function"), str) or not call["function"].strip():
+            raise StaticFlowAdapterError(f"document.calls[{i}].function is required")
+        if not isinstance(call.get("helper_symbol"), str) or not call["helper_symbol"].strip():
+            raise StaticFlowAdapterError(f"document.calls[{i}].helper_symbol is required")
+        expected_helper = _helper_ea(call["helper_symbol"])
+        declared_helper = call.get("helper_ea")
+        if declared_helper is not None and declared_helper != expected_helper:
+            raise StaticFlowAdapterError(f"document.calls[{i}].helper_ea conflicts with helper_symbol")
+        if not isinstance(call.get("q_inputs"), list) or not isinstance(call.get("dests"), list):
+            raise StaticFlowAdapterError(f"document.calls[{i}] requires q_inputs and dests lists")
+        for j, dest in enumerate(call["dests"]):
+            _normalise_destination(dest, f"document.calls[{i}].dests[{j}]")
+
+    call_validation = document.get("call_site_validation")
+    if call_validation is not None:
+        if not isinstance(call_validation, Mapping):
+            raise StaticFlowAdapterError("document.call_site_validation must be a mapping")
+        if not isinstance(call_validation.get("instruction_bytes"), str):
+            raise StaticFlowAdapterError("call_site_validation.instruction_bytes must be hex text")
+        try:
+            instruction_bytes = bytes.fromhex(call_validation["instruction_bytes"])
+        except ValueError as exc:
+            raise StaticFlowAdapterError("call_site_validation.instruction_bytes is invalid hex") from exc
+        assembly = str(call_validation.get("assembly", "")).strip().lower()
+        if len(instruction_bytes) != 2 or not assembly.startswith("jsr @"):
+            raise StaticFlowAdapterError("call_site_validation must identify one 16-bit indirect JSR")
+        if call_validation.get("listing_rom_byte_concordant") is not True:
+            raise StaticFlowAdapterError("call_site_validation lacks positive listing/ROM byte concordance")
+        if call_validation.get("validator") != "build_static_indices.parse_listing":
+            raise StaticFlowAdapterError("call_site_validation must name the existing parse_listing validator")
+        _require_sha256(call_validation.get("source_listing_sha256"), "call_site_validation.source_listing_sha256")
+        if str(call_validation["source_listing_sha256"]).lower() != str(document["source_listing_sha256"]).lower():
+            raise StaticFlowAdapterError("call_site_validation listing hash conflicts with document")
+
+
+def canonical_static_flow_json(document: Mapping[str, Any]) -> str:
+    validate_static_flow_call_document(document)
+    return json.dumps(document, sort_keys=True, indent=2, ensure_ascii=False) + "\n"
+
+
+def static_flow_document_sha256(document: Mapping[str, Any]) -> str:
+    return hashlib.sha256(canonical_static_flow_json(document).encode("utf-8")).hexdigest()
+
+
+def write_static_flow_call_document(path: os.PathLike[str] | str, document: Mapping[str, Any]) -> str:
+    """Atomically write a deterministic per-call evidence document and return its SHA-256."""
+    destination = Path(path)
+    payload = canonical_static_flow_json(document)
+    digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(prefix=f".{destination.name}.", suffix=".tmp", dir=str(destination.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as stream:
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp_name, destination)
+    except Exception:
+        try:
+            os.unlink(temp_name)
+        except FileNotFoundError:
+            pass
+        raise
+    return digest
+
+
+def _append_node(out: Dict[str, Any], node: Dict[str, Any]) -> None:
+    existing = [item for item in out.setdefault("nodes", []) if item.get("node_id") == node["node_id"]]
+    if existing:
+        if existing[0] != node:
+            raise StaticFlowAdapterError(f"conflicting node identity {node['node_id']!r}")
+        return
+    out["nodes"].append(node)
+
+
+def _append_edge(out: Dict[str, Any], edge: Dict[str, Any]) -> None:
+    existing = [item for item in out.setdefault("edges", []) if item.get("edge_id") == edge["edge_id"]]
+    if existing:
+        if existing[0] != edge:
+            raise StaticFlowAdapterError(f"conflicting edge identity {edge['edge_id']!r}")
+        return
+    out["edges"].append(edge)
+
+
+def _append_boundary(out: Dict[str, Any], boundary: Dict[str, Any]) -> None:
+    existing = [item for item in out.setdefault("unresolved_boundaries", []) if item.get("boundary_id") == boundary["boundary_id"]]
+    if existing:
+        if existing[0] != boundary:
+            raise StaticFlowAdapterError(f"conflicting boundary identity {boundary['boundary_id']!r}")
+        return
+    out["unresolved_boundaries"].append(boundary)
+
+
+def _call_node_id(graph: Mapping[str, Any], call_pc: int, helper_ea: int) -> str:
+    matches = [
+        node["node_id"] for node in graph.get("nodes", [])
+        if node.get("kind") == "code_site"
+        and isinstance(node.get("address"), Mapping)
+        and node["address"].get("space") == "rom_ea"
+        and node["address"].get("value") == call_pc
+    ]
+    if len(matches) <= 1:
+        return matches[0] if matches else f"static-flow-call-{call_pc:08X}"
+
+    # The existing graph can contain both its original call node and a
+    # separate byte-concordant indexer read-site node at the same PC. Prefer
+    # the node already connected to the exact helper through a "calls" edge.
+    helper_ids = {
+        node.get("node_id") for node in graph.get("nodes", [])
+        if node.get("kind") == "lookup_helper"
+        and isinstance(node.get("address"), Mapping)
+        and node["address"].get("value") == helper_ea
+    }
+    linked = [
+        edge.get("from_node") for edge in graph.get("edges", [])
+        if edge.get("relation") == "calls"
+        and edge.get("to_node") in helper_ids
+        and edge.get("from_node") in matches
+    ]
+    if len(set(linked)) == 1:
+        return linked[0]
+
+    canonical = f"code-{call_pc:05x}".lower()
+    if canonical in matches:
+        return canonical
+    raise StaticFlowAdapterError(
+        f"graph has multiple code-site nodes for call PC 0x{call_pc:X} and no unique helper-call edge"
+    )
+
+
+def merge_per_call_static_flow(
+    graph: Mapping[str, Any],
+    document: Mapping[str, Any],
+    *,
+    static_flow_evidence_ref: str,
+) -> Dict[str, Any]:
+    """Attach exactly one raw per-call cat_calls row to the graph's call_ref.
+
+    Evidence basis remains derived/heuristic. The input graph and document are
+    never mutated. The JSON evidence hash must match the serialized document.
+    """
+    validate_static_flow_call_document(document)
+    if not isinstance(graph, Mapping):
+        raise StaticFlowAdapterError("graph must be a mapping")
+    target = graph.get("target_object")
+    call_ref = graph.get("call_ref")
+    if not isinstance(target, Mapping) or not isinstance(call_ref, Mapping):
+        raise StaticFlowAdapterError("graph requires target_object and call_ref")
+    target_ea = target.get("ea")
+    call_pc = call_ref.get("call_pc")
+    helper_ea = call_ref.get("helper_ea")
+    if not isinstance(target_ea, int) or not isinstance(call_pc, int) or not isinstance(helper_ea, int):
+        raise StaticFlowAdapterError("graph target EA, call PC and helper EA must be integers")
+    if document["artifact_sha256"].lower() != str(graph.get("artifact", {}).get("decoded_sha256", "")).lower():
+        raise StaticFlowAdapterError("static-flow artifact SHA-256 does not match graph ROM")
+    coverage = graph.get("coverage", {})
+    pinned_listing = coverage.get("source_listing_sha256") if isinstance(coverage, Mapping) else None
+    listing_sha = document["source_listing_sha256"].lower()
+    if pinned_listing and str(pinned_listing).lower() != listing_sha:
+        raise StaticFlowAdapterError("static-flow listing SHA-256 conflicts with graph coverage")
+
+    evidence_rows = [
+        row for row in graph.get("evidence", [])
+        if isinstance(row, Mapping) and row.get("evidence_id") == static_flow_evidence_ref
+    ]
+    if len(evidence_rows) != 1:
+        raise StaticFlowAdapterError(f"expected one graph evidence row {static_flow_evidence_ref!r}")
+    evidence = evidence_rows[0]
+    if evidence.get("hash_algorithm") != "sha256":
+        raise StaticFlowAdapterError("static-flow JSON evidence must use sha256")
+    expected_doc_sha = static_flow_document_sha256(document)
+    if str(evidence.get("source_hash", "")).lower() != expected_doc_sha:
+        raise StaticFlowAdapterError("static-flow JSON evidence hash does not match the document")
+    if not evidence.get("source_path"):
+        raise StaticFlowAdapterError("static-flow JSON evidence requires source_path")
+
+    matches = [
+        row for row in document["calls"]
+        if row.get("target_ea") == target_ea and row.get("reader_pc") == call_pc
+    ]
+    if len(matches) != 1:
+        raise StaticFlowAdapterError(
+            f"expected one per-call row for target 0x{target_ea:X} at PC 0x{call_pc:X}; found {len(matches)}"
+        )
+    selected = matches[0]
+    if selected.get("helper_ea") != helper_ea:
+        raise StaticFlowAdapterError(
+            f"per-call helper {selected.get('helper_symbol')!r} does not match graph helper EA 0x{helper_ea:X}"
+        )
+
+    call_validation = document.get("call_site_validation")
+    if call_validation is not None:
+        validation_target = _parse_ea(call_validation.get("target_ea"), "call_site_validation.target_ea")
+        validation_pc = _parse_ea(call_validation.get("reader_pc"), "call_site_validation.reader_pc")
+        if validation_target != target_ea or validation_pc != call_pc:
+            raise StaticFlowAdapterError("call_site_validation target/call PC does not match graph.call_ref")
+
+    out = copy.deepcopy(dict(graph))
+    source_listing_ref = "ev:static-flow-stage16-listing"
+    listing_evidence = {
+        "evidence_id": source_listing_ref,
+        "source_path": document["source_listing_path"],
+        "hash_algorithm": "sha256",
+        "source_hash": listing_sha,
+        "anchor": "Stage-16 listing identity used to produce this static per-call flow document",
+        "evidence_class": "target_disassembly_listing",
+        "extraction_method": "Listing member SHA-256 supplied by the pinned reader_trace_listing_source extraction; this adapter does not decode instructions",
+        "status": "identity_pinned_not_instruction_redecoded",
+    }
+    existing_listing = [
+        row for row in out.get("evidence", [])
+        if isinstance(row, Mapping) and row.get("evidence_id") == source_listing_ref
+    ]
+    if existing_listing and existing_listing[0] != listing_evidence:
+        raise StaticFlowAdapterError("conflicting Stage-16 listing evidence already exists")
+    if not existing_listing:
+        out["evidence"].append(listing_evidence)
+    out["coverage"]["source_listing_sha256"] = listing_sha
+    # This is an identity/provenance link only, not a new instruction decode.
+    out["coverage"]["independent_redecode_performed"] = bool(
+        out["coverage"].get("independent_redecode_performed", False)
+    )
+
+    resolved_boundary_ids = []
+    if (
+        call_validation is not None
+        and target_ea == 0x10F8A
+        and call_pc == 0x648D8
+    ):
+        prior_resolved = [
+            row for row in out.get("resolved_boundaries", [])
+            if row.get("boundary_id") == "listing-provenance-10f8a"
+        ]
+        for row in prior_resolved:
+            if (
+                str(row.get("source_listing_sha256", "")).lower() != listing_sha
+                or row.get("static_flow_evidence_ref") != static_flow_evidence_ref
+            ):
+                raise StaticFlowAdapterError("conflicting prior resolution for listing-provenance-10f8a")
+            resolved_boundary_ids.append("listing-provenance-10f8a")
+        retained_boundaries = []
+        for boundary in out.get("unresolved_boundaries", []):
+            if boundary.get("boundary_id") == "listing-provenance-10f8a":
+                node = next(
+                    (item for item in out.get("nodes", []) if item.get("node_id") == boundary.get("at_node")),
+                    None,
+                )
+                address = node.get("address") if isinstance(node, Mapping) else None
+                value = address.get("value") if isinstance(address, Mapping) else None
+                try:
+                    node_pc = int(value, 0) if isinstance(value, str) else int(value)
+                except (TypeError, ValueError):
+                    node_pc = None
+                if node_pc == call_pc:
+                    resolved_boundary_ids.append(boundary["boundary_id"])
+                    out.setdefault("resolved_boundaries", []).append({
+                        "boundary_id": boundary["boundary_id"],
+                        "at_node": boundary["at_node"],
+                        "resolution": (
+                            "Pinned Stage-16 archive/member identity, parsed the exact listing CODE row "
+                            "with ROM-byte concordance, and verified the graph's exact indirect-JSR call PC."
+                        ),
+                        "source_listing_sha256": listing_sha,
+                        "static_flow_evidence_ref": static_flow_evidence_ref,
+                        "evidence_refs": [static_flow_evidence_ref, source_listing_ref],
+                        "independent_redecode_performed": False,
+                    })
+                    continue
+            retained_boundaries.append(boundary)
+        out["unresolved_boundaries"] = retained_boundaries
+
+    call_node = _call_node_id(out, call_pc, helper_ea)
+    if not any(node.get("node_id") == call_node for node in out["nodes"]):
+        _append_node(out, {
+            "node_id": call_node,
+            "kind": "code_site",
+            "label": f"Static-flow call site 0x{call_pc:X}",
+            "address": {"space": "rom_ea", "value": call_pc},
+            "confidence": "medium",
+            "evidence_refs": [static_flow_evidence_ref, source_listing_ref],
+            "properties": {"function": selected["function"], "helper_symbol": selected["helper_symbol"]},
+        })
+
+    for index, query in enumerate(selected["q_inputs"]):
+        if not isinstance(query, str):
+            _append_boundary(out, {
+                "boundary_id": f"static-flow-query-unparsed-{target_ea:08X}-{call_pc:08X}-{index}",
+                "at_node": call_node,
+                "reason": "Per-call tracker query origin is not text and was not interpreted.",
+                "required_evidence": "A recognized raw rN<-FFFFxxxx query-origin token from the per-call static tracker.",
+            })
+            continue
+        match = _QUERY_RE.fullmatch(query.strip())
+        if not match:
+            _append_boundary(out, {
+                "boundary_id": f"static-flow-query-unparsed-{target_ea:08X}-{call_pc:08X}-{index}",
+                "at_node": call_node,
+                "reason": f"Per-call tracker query origin is not recognized: {query}",
+                "required_evidence": "Inspect the original tracker token and preserve its exact register/RAM origin before interpretation.",
+            })
+            continue
+        reg = int(match.group("reg"))
+        ram = int(match.group("ea"), 16)
+        ram_node = f"static-flow-query-ram-{ram:08X}"
+        reg_node = f"static-flow-query-r{reg}-{call_pc:08X}"
+        _append_node(out, {
+            "node_id": ram_node,
+            "kind": "ram_cell",
+            "label": f"Per-call query source FFFF{ram & 0xFFFF:04X}",
+            "address": {"space": "ram_ea", "value": f"0x{ram:08X}"},
+            "confidence": "medium",
+            "evidence_refs": [static_flow_evidence_ref, source_listing_ref],
+            "properties": {"role": "query_origin_from_per_call_tracker"},
+        })
+        _append_node(out, {
+            "node_id": reg_node,
+            "kind": "register",
+            "label": f"R{reg} per-call query origin at 0x{call_pc:X}",
+            "address": None,
+            "confidence": "medium",
+            "evidence_refs": [static_flow_evidence_ref],
+            "properties": {"register": f"R{reg}", "origin_ram": f"0x{ram:08X}", "transform_unresolved": True},
+        })
+        _append_edge(out, {
+            "edge_id": f"static-flow-query-load-{target_ea:08X}-{call_pc:08X}-{reg}-{ram:08X}",
+            "from_node": ram_node,
+            "to_node": reg_node,
+            "relation": f"RAM_origin_for_R{reg}_reported_by_per_call_tracker",
+            "basis": "derived",
+            "confidence": "medium",
+            "evidence_refs": [static_flow_evidence_ref, source_listing_ref],
+        })
+        _append_edge(out, {
+            "edge_id": f"static-flow-query-arg-{target_ea:08X}-{call_pc:08X}-{reg}-{ram:08X}",
+            "from_node": reg_node,
+            "to_node": call_node,
+            "relation": f"R{reg}_query_origin_at_exact_lookup_call",
+            "basis": "derived",
+            "confidence": "medium",
+            "evidence_refs": [static_flow_evidence_ref, source_listing_ref],
+        })
+
+    for index, destination in enumerate(selected["dests"]):
+        ea = int(destination["ram_ea"])
+        width = destination["width"]
+        pc = int(destination["write_pc"])
+        tainted = bool(destination["is_tainted"])
+        source_register = _store_source_register(destination["instruction"]) if tainted else None
+        store_node = f"static-flow-store-{pc:08X}-{ea:08X}"
+        ram_node = f"static-flow-dest-ram-{ea:08X}"
+        _append_node(out, {
+            "node_id": store_node,
+            "kind": "code_site",
+            "label": f"Static-flow RAM store {width} to 0x{ea:08X} at 0x{pc:X}",
+            "address": {"space": "rom_ea", "value": pc},
+            "confidence": "medium" if tainted else "low",
+            "evidence_refs": [static_flow_evidence_ref, source_listing_ref],
+            "properties": {
+                "function": selected["function"],
+                "instruction": destination["instruction"],
+                "width": width,
+                "taint_class": "taint" if tainted else "near",
+                "source_register": source_register.upper() if source_register else None,
+            },
+        })
+        _append_node(out, {
+            "node_id": ram_node,
+            "kind": "ram_cell",
+            "label": f"Static-flow destination RAM 0x{ea:08X}",
+            "address": {"space": "ram_ea", "value": f"0x{ea:08X}"},
+            "confidence": "medium" if tainted else "low",
+            "evidence_refs": [static_flow_evidence_ref],
+            "properties": {"role": "per_call_lookup_result_destination", "width": width},
+        })
+        if tainted:
+            if source_register is None:
+                _append_boundary(out, {
+                    "boundary_id": f"static-flow-tainted-source-unparsed-{target_ea:08X}-{call_pc:08X}-{pc:08X}-{index}",
+                    "at_node": store_node,
+                    "reason": (
+                        "The existing static tracker marks this store value as lookup-tainted, "
+                        "but the instruction text does not expose a recognized MOV source register."
+                    ),
+                    "required_evidence": (
+                        "A byte-concordant store instruction and exact source-register operand; "
+                        "do not substitute R0 or another assumed return register."
+                    ),
+                })
+            else:
+                source_node = (
+                    f"static-flow-store-source-{source_register}-"
+                    f"{target_ea:08X}-{call_pc:08X}"
+                )
+                _append_node(out, {
+                    "node_id": source_node,
+                    "kind": "register",
+                    "label": f"{source_register.upper()} tainted store source for exact lookup call 0x{call_pc:X}",
+                    "address": None,
+                    "confidence": "medium",
+                    "evidence_refs": [static_flow_evidence_ref, source_listing_ref],
+                    "properties": {
+                        "register": source_register.upper(),
+                        "target_ea": f"0x{target_ea:08X}",
+                        "call_pc": f"0x{call_pc:X}",
+                        "taint_proven_by_static_tracker": True,
+                        "intermediate_copy_transform_path_reconstructed": False,
+                    },
+                })
+                _append_edge(out, {
+                    "edge_id": f"static-flow-result-taint-{source_register}-{target_ea:08X}-{call_pc:08X}",
+                    "from_node": call_node,
+                    "to_node": source_node,
+                    "relation": (
+                        f"lookup_result_taint_reaches_{source_register.upper()}_"
+                        "store_source_per_static_tracker"
+                    ),
+                    "basis": "derived",
+                    "confidence": "medium",
+                    "evidence_refs": [static_flow_evidence_ref],
+                })
+                _append_edge(out, {
+                    "edge_id": (
+                        f"static-flow-tainted-store-{source_register}-"
+                        f"{target_ea:08X}-{call_pc:08X}-{pc:08X}-{index}"
+                    ),
+                    "from_node": source_node,
+                    "to_node": store_node,
+                    "relation": "tainted_store_source_register_used_by_store_instruction",
+                    "basis": "derived",
+                    "confidence": "medium",
+                    "evidence_refs": [static_flow_evidence_ref, source_listing_ref],
+                })
+        else:
+            _append_edge(out, {
+                "edge_id": f"static-flow-near-store-{target_ea:08X}-{call_pc:08X}-{pc:08X}-{index}",
+                "from_node": call_node,
+                "to_node": store_node,
+                "relation": "near_call_RAM_write_candidate_without_result_taint",
+                "basis": "heuristic",
+                "confidence": "low",
+                "evidence_refs": [static_flow_evidence_ref],
+            })
+            _append_boundary(out, {
+                "boundary_id": f"static-flow-near-boundary-{target_ea:08X}-{call_pc:08X}-{pc:08X}-{index}",
+                "at_node": store_node,
+                "reason": "The existing tracker classified this write as near-call, not lookup-result-tainted; the adapter does not promote it to a result store.",
+                "required_evidence": "A path-sensitive value-flow trace proving the lookup return reaches this RAM write.",
+            })
+        _append_edge(out, {
+            "edge_id": f"static-flow-store-target-{target_ea:08X}-{call_pc:08X}-{pc:08X}-{index}",
+            "from_node": store_node,
+            "to_node": ram_node,
+            "relation": "static_tracker_store_targets_RAM_cell",
+            "basis": "derived",
+            "confidence": "medium" if tainted else "low",
+            "evidence_refs": [static_flow_evidence_ref, source_listing_ref],
+        })
+
+    extension_id = f"per-call-static-flow-{target_ea:08X}-{call_pc:08X}"
+    extension = {
+        "extension_id": extension_id,
+        "adapter": "reader-trace-static-flow-adapter-v0.1",
+        "target_ea": f"0x{target_ea:08X}",
+        "call_pc": f"0x{call_pc:X}",
+        "helper_ea": f"0x{helper_ea:X}",
+        "helper_symbol": selected["helper_symbol"],
+        "function": selected["function"],
+        "evidence_ref": static_flow_evidence_ref,
+        "source_listing_sha256": listing_sha,
+        "instruction_decode_performed": False,
+        "semantics_promoted": False,
+    }
+    if resolved_boundary_ids:
+        extension["resolved_boundary_ids"] = resolved_boundary_ids
+    extensions = out.setdefault("analysis_extensions", [])
+    old = [item for item in extensions if item.get("extension_id") == extension_id]
+    if old and old[0] != extension:
+        raise StaticFlowAdapterError("conflicting per-call static-flow extension already exists")
+    if not old:
+        extensions.append(extension)
+
+    for boundary in out.get("unresolved_boundaries", []):
+        if boundary.get("boundary_id") == f"multiple-reader-sites-{target_ea:08X}":
+            boundary["reason"] = (
+                f"The per-address summary aggregates reader calls. Exact per-call static flow is attached "
+                f"for 0x{call_pc:X}; the remaining call-site query/result paths are still unattributed."
+            )
+            boundary["required_evidence"] = (
+                "A separate exact per-call static-flow document for each additional reader PC."
+            )
+    return out
+
+
+# Exact-image helper-effect catalog (R-HELP-01..04).
+# Strictly keyed by (processor_family, decoded_rom_sha256, helper_ea).
+HELPER_EFFECTS_REGISTRY: Dict[Tuple[str, str, int], Dict[str, Any]] = {
+    (_EL19A_PROCESSOR_FAMILY, _EL19A_ROM_SHA256, 0x22E10): {
+        "effect_id": "HE-22E10",
+        "helper_ea": 0x22E10,
+        "helper_symbol": "sub_22E10",
+        "scope": "register_clobber",
+        "status": "proven",
+        "register_effects_proven": True,
+        "register_effects": {
+            "status": "proven",
+            "clobbers": ["R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7"],
+            "preserves": ["GBR", "R8", "R9", "R10", "R11", "R12", "R13", "R14"],
+            "clobbered_registers": [0, 1, 2, 3, 4, 5, 6, 7],
+            "preserved_registers": [8, 9, 10, 11, 12, 13, 14],
+            "preserves_gbr": True,
+            "return_register": 0,
+        },
+        "argument_registers": ["R4", "R5"],
+        "source_evidence_refs": ["ev:wo70013", "ev:fnd-000026"],
+    },
+    (_EL19A_PROCESSOR_FAMILY, _EL19A_ROM_SHA256, 0x22FAC): {
+        "effect_id": "HE-22FAC",
+        "helper_ea": 0x22FAC,
+        "helper_symbol": "sub_22FAC",
+        "scope": "lookup_contract",
+        "status": "reported",
+        "register_effects_proven": False,
+        "register_effects": {"status": "unknown"},
+        "argument_registers": ["R4", "R5", "R6"],
+        "source_evidence_refs": ["ev:wo70014", "ev:fnd-000014"],
+    },
+    (_EL19A_PROCESSOR_FAMILY, _EL19A_ROM_SHA256, 0x22B44): {
+        "effect_id": "HE-22B44",
+        "helper_ea": 0x22B44,
+        "helper_symbol": "sub_22B44",
+        "scope": "lookup_contract",
+        "status": "reported",
+        "register_effects_proven": False,
+        "register_effects": {"status": "unknown"},
+        "argument_registers": ["R4", "R5", "R6", "R7"],
+        "source_evidence_refs": ["ev:wo70033", "ev:fnd-000028", "ev:lst-stage16"],
+    },
+    (_EL19A_PROCESSOR_FAMILY, _EL19A_ROM_SHA256, 0x22DF8): {
+        "effect_id": "HE-22DF8",
+        "helper_ea": 0x22DF8,
+        "helper_symbol": "sub_22DF8",
+        "scope": "lookup_contract",
+        "status": "reported",
+        "register_effects_proven": False,
+        "register_effects": {"status": "unknown"},
+        "argument_registers": ["R4", "R5"],
+        "source_evidence_refs": ["ev:wo70033", "ev:fnd-000028", "ev:lst-stage16"],
+    },
+}
+
+
+def resolve_helper_effect(
+    processor_family: str,
+    decoded_rom_sha256: str,
+    helper_ea: int,
+) -> Optional[Dict[str, Any]]:
+    """Resolve an exact v0.2 helper-effect summary by (CPU, ROM SHA-256, helper_ea)."""
+    if processor_family not in {"SH7055", "SH7058"}:
+        raise StaticFlowAdapterError(f"unsupported processor family: {processor_family!r}")
+    sha = _require_sha256(decoded_rom_sha256, "decoded_rom_sha256")
+    ea = _parse_ea(helper_ea, "helper_ea")
+    entry = HELPER_EFFECTS_REGISTRY.get((processor_family, sha, ea))
+    if entry is None:
+        return None
+    out = copy.deepcopy(entry)
+    out["profile_key"] = {
+        "processor_family": processor_family,
+        "decoded_rom_sha256": sha,
+        "helper_ea": ea,
+    }
+    return out
+
+
+def proven_helper_effects_for_rom(
+    processor_family: str,
+    decoded_rom_sha256: str,
+) -> Dict[int, Dict[str, Any]]:
+    """Return ONLY proven register-effect summaries for build_bounded_cfg()."""
+    if processor_family not in {"SH7055", "SH7058"}:
+        return {}
+    if not isinstance(decoded_rom_sha256, str) or re.fullmatch(r"[0-9a-fA-F]{64}", decoded_rom_sha256) is None:
+        return {}
+    sha = decoded_rom_sha256.lower()
+    result: Dict[int, Dict[str, Any]] = {}
+    for (proc, reg_sha, ea), entry in HELPER_EFFECTS_REGISTRY.items():
+        if proc == processor_family and reg_sha == sha and entry.get("register_effects_proven"):
+            reg_eff = entry["register_effects"]
+            result[ea] = {
+                "register_effects_proven": True,
+                "clobbered_registers": tuple(reg_eff["clobbered_registers"]),
+                "preserves_gbr": bool(reg_eff["preserves_gbr"]),
+                "return_register": reg_eff.get("return_register"),
+            }
+    return result
+
+
+def select_exact_static_flow_call(
+    document: Mapping[str, Any],
+    *,
+    target_ea: int,
+    call_pc: int,
+    helper_ea: int,
+) -> Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
+    """Select an exact (target_ea, call_pc, helper_ea) row or emit mismatch boundary."""
+    validate_static_flow_call_document(document)
+    matches = [
+        row for row in document["calls"]
+        if row.get("target_ea") == target_ea
+        and row.get("reader_pc") == call_pc
+        and row.get("helper_ea") == helper_ea
+    ]
+    if len(matches) == 1:
+        return copy.deepcopy(matches[0]), None
+    return None, {
+        "boundary_id": f"exact-call-mismatch-0x{call_pc:05X}",
+        "at_node": None,
+        "reason": (
+            f"Per-call static-flow rows did not provide a unique exact match for "
+            f"(target_ea=0x{target_ea:05X}, call_pc=0x{call_pc:05X}, helper_ea=0x{helper_ea:05X}); found {len(matches)}."
+        ),
+        "required_evidence": "An exact per-call row matching target_ea, call_pc and helper_ea without multi-call fan-out.",
+        "status": "unresolved",
+    }
+
+
+def _parse_int_address(raw_val: Any) -> Optional[int]:
+    if isinstance(raw_val, bool) or raw_val is None:
+        return None
+    if isinstance(raw_val, int):
+        return raw_val if raw_val >= 0 else None
+    if isinstance(raw_val, str):
+        tok = raw_val.strip()
+        if re.fullmatch(r"(?:0x)?[0-9a-fA-F]+", tok):
+            return int(tok, 16)
+    return None
+
+
+def build_address_records_from_graph(graph: Mapping[str, Any]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """Construct integer-valued, domain-disjoint address_records[] (R-ENV-01/02/04)."""
+    records: List[Dict[str, Any]] = []
+    boundaries: List[Dict[str, Any]] = []
+    target_ea = graph["target_object"]["ea"]
+    call_pc = graph["call_ref"]["call_pc"]
+    helper_ea = graph["call_ref"]["helper_ea"]
+
+    records.append({
+        "record_id": f"addr-target-{target_ea:08X}",
+        "ea": target_ea,
+        "file_offset": None,
+        "ram_address": None,
+        "address_domain": "rom_ea",
+        "translation_provenance": "unresolved_global_ea_to_offset",
+        "resolution_status": "unresolved",
+    })
+    records.append({
+        "record_id": f"addr-call-{call_pc:08X}",
+        "ea": call_pc,
+        "file_offset": None,
+        "ram_address": None,
+        "address_domain": "rom_ea",
+        "translation_provenance": "unresolved_global_ea_to_offset",
+        "resolution_status": "unresolved",
+    })
+    records.append({
+        "record_id": f"addr-helper-{helper_ea:08X}",
+        "ea": helper_ea,
+        "file_offset": None,
+        "ram_address": None,
+        "address_domain": "rom_ea",
+        "translation_provenance": "unresolved_global_ea_to_offset",
+        "resolution_status": "unresolved",
+    })
+
+    seen_ids = {r["record_id"] for r in records}
+    for node in graph.get("nodes", []):
+        nid = str(node.get("node_id", ""))
+        kind = node.get("kind")
+        addr = node.get("address")
+        rec_id = f"addr-node-{nid}"
+        if rec_id in seen_ids:
+            continue
+        if kind == "register" or addr is None:
+            if kind == "register":
+                seen_ids.add(rec_id)
+                records.append({
+                    "record_id": rec_id,
+                    "ea": None,
+                    "file_offset": None,
+                    "ram_address": None,
+                    "address_domain": "register",
+                    "translation_provenance": "register_node_no_memory_address",
+                    "resolution_status": "resolved",
+                })
+            continue
+        if isinstance(addr, Mapping):
+            space = addr.get("space")
+            val = _parse_int_address(addr.get("value"))
+            if space == "rom_ea" and val is not None:
+                seen_ids.add(rec_id)
+                records.append({
+                    "record_id": rec_id,
+                    "ea": val,
+                    "file_offset": None,
+                    "ram_address": None,
+                    "address_domain": "rom_ea",
+                    "translation_provenance": "unresolved_global_ea_to_offset",
+                    "resolution_status": "unresolved",
+                })
+            elif space == "ram_ea" and val is not None:
+                seen_ids.add(rec_id)
+                records.append({
+                    "record_id": rec_id,
+                    "ea": val,
+                    "file_offset": None,
+                    "ram_address": val,
+                    "address_domain": "ram_ea",
+                    "translation_provenance": "sh705x_ram_ea_disjoint_from_rom_and_file",
+                    "resolution_status": "resolved",
+                })
+
+    boundaries.append({
+        "boundary_id": "address-domain-unknown",
+        "at_node": None,
+        "reason": "Global EA-to-file-offset translation remains unpinned (WO70065); ROM EA, RAM EA and file_offset stay disjoint.",
+        "required_evidence": "Pinned relocation/section map proving exact ROM EA to file_offset correspondence.",
+        "status": "unresolved",
+    })
+    return records, boundaries
+
+
+def build_v02_trace_graph(
+    v01_graph: Mapping[str, Any],
+    *,
+    rom_bytes: Optional[bytes] = None,
+    entry_pc: Optional[int] = None,
+    static_flow_document: Optional[Mapping[str, Any]] = None,
+    static_flow_evidence_ref: Optional[str] = None,
+    allow_mismatch_boundary: bool = False,
+    run_id: str = "reader-trace-v02",
+    argv: Optional[Sequence[str]] = None,
+) -> Dict[str, Any]:
+    """Produce a validated additive sh705x-reader-trace-graph-v0.2 document.
+
+    Never mutates v01_graph or golden fixtures. Delegates all SH-2 instruction
+    decoding and bounded CFG generation to lib.romtool.processors.sh705x.
+    """
+    if not isinstance(v01_graph, Mapping):
+        raise StaticFlowAdapterError("v01_graph must be a mapping")
+    artifact = v01_graph["artifact"]
+    target = v01_graph["target_object"]
+    call_ref = v01_graph["call_ref"]
+    proc_family = artifact["processor_family"]
+    rom_sha = artifact["decoded_sha256"].lower()
+    target_ea = int(target["ea"])
+    call_pc = int(call_ref["call_pc"])
+    helper_ea = int(call_ref["helper_ea"])
+
+    extra_evidence: List[Dict[str, Any]] = []
+    extra_boundaries: List[Dict[str, Any]] = []
+    available_ev = {ev["evidence_id"] for ev in v01_graph.get("evidence", []) if isinstance(ev, Mapping)}
+
+    cfg_doc: Optional[Dict[str, Any]] = None
+    cfg_transforms: List[Dict[str, Any]] = []
+    if rom_bytes is not None:
+        actual_sha = hashlib.sha256(rom_bytes).hexdigest().lower()
+        if actual_sha != rom_sha:
+            raise StaticFlowAdapterError(
+                f"rom_bytes SHA-256 {actual_sha} does not match graph artifact {rom_sha}"
+            )
+        cfg_ev_id = "ev:cfg-backend-decode"
+        if cfg_ev_id not in available_ev:
+            extra_evidence.append({
+                "evidence_id": cfg_ev_id,
+                "source_path": artifact["source_path"],
+                "hash_algorithm": "sha256",
+                "source_hash": rom_sha,
+                "anchor": f"Bounded CFG decode from 0x{entry_pc if entry_pc is not None else call_pc:05X}",
+                "evidence_class": "decoded_rom_image",
+                "extraction_method": "lib.romtool.processors.sh705x.build_bounded_cfg",
+                "status": "derived_from_pinned_rom_bytes",
+            })
+            available_ev.add(cfg_ev_id)
+        proven_map = proven_helper_effects_for_rom(proc_family, rom_sha)
+        raw_cfg = build_bounded_cfg(
+            rom_bytes,
+            entry_pc if entry_pc is not None else call_pc,
+            helper_effects_by_ea=proven_map,
+            default_evidence_ref=cfg_ev_id,
+        )
+        cfg_doc = {
+            "schema": CFG_SCHEMA_VERSION,
+            "entry_target_ea": target_ea,
+            "entry_call_pc": call_pc,
+            "helper_ea": helper_ea,
+            "blocks": raw_cfg["blocks"],
+            "edges": raw_cfg["edges"],
+            "merges": raw_cfg["merges"],
+            "unknown_transitions": raw_cfg["unknown_transitions"],
+            "unsupported_transitions": raw_cfg["unsupported_transitions"],
+            "call_site_states": raw_cfg.get("call_site_states", []),
+        }
+        extra_boundaries.extend(raw_cfg["boundaries"])
+        for xf in raw_cfg.get("transforms", []):
+            params = {"status": "unresolved"}
+            for pk in ("delta", "bits", "disp", "source", "base", "register"):
+                if pk in xf:
+                    params[f"observed_{pk}"] = xf[pk]
+            cfg_transforms.append({
+                "kind": xf["kind"],
+                "parameters": params,
+                "status": "unresolved",
+                "basis": "derived",
+                "evidence_refs": [cfg_ev_id],
+            })
+
+    # Helper-effect attachment (R-HELP-01..04)
+    helper_effects: List[Dict[str, Any]] = []
+    matched_effect = resolve_helper_effect(proc_family, rom_sha, helper_ea)
+    matched_effect_id: Optional[str] = None
+    arg_registers: List[str] = []
+    arg_basis = "unresolved"
+    arg_refs: List[str] = []
+
+    if matched_effect is not None:
+        cited_refs = [ref for ref in matched_effect["source_evidence_refs"] if ref in available_ev]
+        if matched_effect.get("register_effects_proven") and not cited_refs:
+            extra_boundaries.append({
+                "boundary_id": f"profile-mismatch-0x{helper_ea:05X}",
+                "at_node": None,
+                "reason": "Matched helper effect lacks cited report evidence records in graph.evidence.",
+                "required_evidence": ", ".join(matched_effect["source_evidence_refs"]),
+                "status": "unresolved",
+            })
+        else:
+            if not cited_refs:
+                cited_refs = [v01_graph["evidence"][0]["evidence_id"]]
+            helper_effects.append({
+                "effect_id": matched_effect["effect_id"],
+                "helper_ea": matched_effect["helper_ea"],
+                "helper_symbol": matched_effect["helper_symbol"],
+                "scope": matched_effect["scope"],
+                "status": matched_effect["status"],
+                "profile_key": matched_effect["profile_key"],
+                "register_effects": matched_effect["register_effects"],
+                "evidence_refs": cited_refs,
+            })
+            matched_effect_id = matched_effect["effect_id"]
+            arg_registers = list(matched_effect["argument_registers"])
+            arg_basis = "reported_observation"
+            arg_refs = cited_refs
+            if matched_effect["register_effects"].get("status") != "proven":
+                extra_boundaries.append({
+                    "boundary_id": f"unknown-callee-effects-0x{call_pc:05X}",
+                    "at_node": None,
+                    "reason": (
+                        f"Helper {matched_effect['helper_symbol']} has only a reported lookup contract; "
+                        "register clobbers/preservation are unknown."
+                    ),
+                    "required_evidence": f"Proven register-effect summary for {matched_effect['helper_symbol']}",
+                    "status": "unresolved",
+                })
+    else:
+        extra_boundaries.append({
+            "boundary_id": f"profile-mismatch-0x{helper_ea:05X}",
+            "at_node": None,
+            "reason": (
+                f"No exact helper profile for ({proc_family}, {rom_sha}, 0x{helper_ea:05X}); "
+                "cross-ROM/cross-CPU/name-only fallback is forbidden."
+            ),
+            "required_evidence": f"Exact-key helper contract and register-effect proof for 0x{helper_ea:05X}",
+            "status": "unresolved",
+        })
+        extra_boundaries.append({
+            "boundary_id": f"unknown-callee-effects-0x{call_pc:05X}",
+            "at_node": None,
+            "reason": f"Callee sub_{helper_ea:05X} has no proven register-effect summary; state invalidated.",
+            "required_evidence": f"Proven register-effect summary for sub_{helper_ea:05X}",
+            "status": "unresolved",
+        })
+
+    # Per-call state extraction (R-STATE-01..06)
+    selected_row: Optional[Dict[str, Any]] = None
+    reg_inputs: List[Dict[str, Any]] = []
+    ram_inputs: List[Dict[str, Any]] = []
+    result_dests: List[Dict[str, Any]] = []
+    fallback_ref = v01_graph["evidence"][0]["evidence_id"]
+
+    if static_flow_document is not None:
+        if static_flow_evidence_ref is not None and static_flow_evidence_ref not in available_ev:
+            raise StaticFlowAdapterError(f"missing static_flow_evidence_ref {static_flow_evidence_ref!r}")
+        row_ref = static_flow_evidence_ref or fallback_ref
+        selected_row, mismatch_bnd = select_exact_static_flow_call(
+            static_flow_document,
+            target_ea=target_ea,
+            call_pc=call_pc,
+            helper_ea=helper_ea,
+        )
+        if mismatch_bnd is not None:
+            if not allow_mismatch_boundary:
+                raise StaticFlowAdapterError(mismatch_bnd["reason"])
+            extra_boundaries.append(mismatch_bnd)
+        elif selected_row is not None:
+            for query in selected_row.get("q_inputs", []):
+                m_q = _QUERY_RE.fullmatch(str(query).strip())
+                if not m_q:
+                    continue
+                reg = int(m_q.group("reg"))
+                ram = int(m_q.group("ea"), 16)
+                reg_inputs.append({
+                    "register": f"R{reg}",
+                    "value_origin": f"r{reg}<-FFFF{ram & 0xFFFF:04X}",
+                    "address_ref": f"static-flow-query-ram-{ram:08X}",
+                    "basis": "derived",
+                    "evidence_refs": [row_ref],
+                })
+                ram_inputs.append({
+                    "address_ref": f"0x{ram:08X}",
+                    "ram_address": ram,
+                    "address_domain": "ram_ea",
+                    "width": "unknown",
+                    "value_origin": f"U?[FFFF{ram & 0xFFFF:04X}]",
+                    "basis": "derived",
+                    "evidence_refs": [row_ref],
+                })
+            for dest in selected_row.get("dests", []):
+                tainted = bool(dest["is_tainted"])
+                write_pc = int(dest["write_pc"])
+                src_reg = _store_source_register(dest["instruction"]) if tainted else None
+                if tainted:
+                    result_dests.append({
+                        "ram_address": int(dest["ram_ea"]),
+                        "width": dest["width"],
+                        "write_pc": write_pc,
+                        "source_register": src_reg.upper() if src_reg else "unknown",
+                        "taint": True,
+                        "basis": "derived",
+                        "confidence": "medium",
+                        "evidence_refs": [row_ref],
+                    })
+                    extra_boundaries.append({
+                        "boundary_id": "intermediate-transform-unreconstructed",
+                        "at_node": None,
+                        "reason": "Taint-proven store source register is observed, while intermediate copy/transform chain remains un-reconstructed.",
+                        "required_evidence": "Path-sensitive copy/transform proof between lookup return and store source register.",
+                        "status": "unresolved",
+                    })
+                else:
+                    result_dests.append({
+                        "ram_address": int(dest["ram_ea"]),
+                        "width": dest["width"],
+                        "write_pc": write_pc,
+                        "source_register": "unattributed_near_store",
+                        "taint": False,
+                        "basis": "heuristic",
+                        "confidence": "low",
+                        "evidence_refs": [row_ref],
+                    })
+                    extra_boundaries.append({
+                        "boundary_id": f"near-store-not-result-0x{write_pc:05X}",
+                        "at_node": None,
+                        "reason": "Near-call write is heuristic/low only and must never be linked as lookup-result causality.",
+                        "required_evidence": "Taint-proven dataflow path from lookup result to this RAM write.",
+                        "status": "unresolved",
+                    })
+
+    if not reg_inputs:
+        extra_boundaries.append({
+            "boundary_id": "register-origin-unknown",
+            "at_node": None,
+            "reason": "No exact per-call register query origin is proven at this call site.",
+            "required_evidence": "Pinned register/RAM origin provenance from static flow or CFG path.",
+            "status": "unresolved",
+        })
+
+    if cfg_transforms or v01_graph.get("lookup_contract", {}).get("axis_model", {}).get("reported_last_coordinate") is not None:
+        extra_boundaries.append({
+            "boundary_id": "transform-parameters-unresolved",
+            "at_node": None,
+            "reason": "Axis/query transforms and 224-vs-240 endpoint wording remain unpinned; donor parameters are never transferred.",
+            "required_evidence": "Target disassembly proof establishing exact transform constants and order.",
+            "status": "unresolved",
+        })
+
+    consumer_refs = [
+        node["node_id"]
+        for node in v01_graph.get("nodes", [])
+        if isinstance(node, Mapping) and node.get("kind") == "consumer"
+    ]
+    cfg_call_site_states: List[Dict[str, Any]] = []
+    cfg_call_site_state_status = "unavailable_no_rom_bytes"
+    if cfg_doc is not None:
+        call_pc_rows = [
+            row for row in raw_cfg.get("call_site_states", [])
+            if int(row.get("call_pc", -1)) == call_pc
+        ]
+        if not call_pc_rows:
+            cfg_call_site_state_status = "unresolved_call_pc_not_reached"
+            extra_boundaries.append({
+                "boundary_id": f"cfg-call-state-missing-0x{call_pc:05X}",
+                "at_node": None,
+                "reason": "The bounded CFG did not produce a call-site state snapshot for the exact call PC.",
+                "required_evidence": f"Decoded caller path reaching call PC 0x{call_pc:05X} within configured CFG bounds",
+                "status": "unresolved",
+            })
+        for row in call_pc_rows:
+            processor_helper_ea = row.get("helper_ea")
+            if processor_helper_ea is not None and int(processor_helper_ea) != helper_ea:
+                extra_boundaries.append({
+                    "boundary_id": f"cfg-call-helper-mismatch-0x{call_pc:05X}-0x{int(processor_helper_ea):05X}",
+                    "at_node": None,
+                    "reason": (
+                        f"CFG path resolves call PC 0x{call_pc:05X} to 0x{int(processor_helper_ea):05X}, "
+                        f"which conflicts with exact graph call_ref helper 0x{helper_ea:05X}; path not attached."
+                    ),
+                    "required_evidence": "Exact path-specific callee resolution reconciling the graph call_ref helper",
+                    "status": "unresolved",
+                })
+                continue
+            attached = dict(row)
+            attached.update({
+                "target_ea": target_ea,
+                "reference_helper_ea": helper_ea,
+                "processor_helper_ea": processor_helper_ea,
+                "helper_identity_status": (
+                    "processor_resolved_exact_match"
+                    if processor_helper_ea is not None
+                    else "reference_only_cfg_helper_unresolved"
+                ),
+            })
+            cfg_call_site_states.append(attached)
+        if cfg_call_site_states:
+            cfg_call_site_state_status = (
+                "processor_resolved_exact_match"
+                if any(x["processor_helper_ea"] is not None for x in cfg_call_site_states)
+                else "reference_only_cfg_helper_unresolved"
+            )
+        elif call_pc_rows:
+            cfg_call_site_state_status = "unresolved_helper_identity_conflict"
+
+    call_state = {
+        "call_site_id": f"call-{target_ea:08X}-{call_pc:08X}-{helper_ea:08X}",
+        "target_ea": target_ea,
+        "call_pc": call_pc,
+        "call_form": call_ref["call_form"],
+        "helper_ea": helper_ea,
+        "helper_symbol": f"sub_{helper_ea:05X}",
+        "register_inputs": reg_inputs,
+        "ram_inputs": ram_inputs,
+        "argument_contract": {
+            "helper_effect_id": matched_effect_id,
+            "argument_registers": arg_registers,
+            "basis": arg_basis,
+            "evidence_refs": arg_refs,
+        },
+        "transforms": cfg_transforms,
+        "result_destinations": result_dests,
+        "consumer_refs": consumer_refs,
+        "cfg_call_site_states": cfg_call_site_states,
+        "cfg_call_site_state_status": cfg_call_site_state_status,
+    }
+
+    addr_records, addr_boundaries = build_address_records_from_graph(v01_graph)
+    extra_boundaries.extend(addr_boundaries)
+
+    existing_bids = {
+        b.get("boundary_id")
+        for b in v01_graph.get("unresolved_boundaries", [])
+        if isinstance(b, Mapping)
+    }
+    dedup_extra_bounds: List[Dict[str, Any]] = []
+    for b in extra_boundaries:
+        bid = b.get("boundary_id")
+        if bid and bid not in existing_bids:
+            existing_bids.add(bid)
+            dedup_extra_bounds.append(b)
+
+    additive: Dict[str, Any] = {
+        "call_state": call_state,
+        "helper_effects": helper_effects,
+        "address_records": addr_records,
+    }
+    if cfg_doc is not None:
+        additive["cfg"] = cfg_doc
+    if extra_evidence:
+        additive["evidence"] = extra_evidence
+    if dedup_extra_bounds:
+        additive["unresolved_boundaries"] = dedup_extra_bounds
+
+    return migrate_trace_graph_v01_to_v02(
+        v01_graph,
+        additive_members=additive,
+        evidence_refs=[fallback_ref],
+        run_id=run_id,
+        tool_path=Path(__file__),
+        argv=argv,
+    )
+
+
+def build_v02_cli_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Build a deterministic additive Reader Trace v0.2 graph from v0.1 JSON, static-flow JSON, and optional raw ROM."
+    )
+    parser.add_argument("--base-graph", required=True, type=Path, help="Input v0.1 golden or enriched trace graph JSON")
+    parser.add_argument("--out", required=True, type=Path, help="Output v0.2 trace graph JSON")
+    parser.add_argument("--rom", type=Path, default=None, help="Optional raw decoded SH705x ROM binary matching artifact SHA-256")
+    parser.add_argument(
+        "--entry-pc",
+        type=lambda value: _parse_ea(value, "--entry-pc"),
+        default=None,
+        help="Optional bounded CFG entry PC (hex or int); defaults to call_ref.call_pc",
+    )
+    parser.add_argument("--static-flow", type=Path, default=None, help="Optional per-call static-flow calls JSON")
+    parser.add_argument("--static-flow-ref", type=str, default=None, help="Evidence ID inside base graph for static-flow JSON")
+    parser.add_argument("--allow-mismatch-boundary", action="store_true", help="Emit mismatch boundary instead of failing")
+    parser.add_argument("--run-id", default="reader-trace-v02", help="Deterministic run_id recorded in run_metadata")
+    return parser
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    parser = build_v02_cli_parser()
+    raw_args = list(sys.argv[1:] if argv is None else argv)
+    args = parser.parse_args(raw_args)
+
+    base_graph = json.loads(args.base_graph.read_text(encoding="utf-8"))
+    rom_bytes = args.rom.read_bytes() if args.rom is not None else None
+    static_flow_doc = json.loads(args.static_flow.read_text(encoding="utf-8")) if args.static_flow is not None else None
+    canonical_argv = ["tools/reader_trace_static_flow_adapter.py", *[str(tok) for tok in raw_args]]
+
+    graph = build_v02_trace_graph(
+        base_graph,
+        rom_bytes=rom_bytes,
+        entry_pc=args.entry_pc,
+        static_flow_document=static_flow_doc,
+        static_flow_evidence_ref=args.static_flow_ref,
+        allow_mismatch_boundary=args.allow_mismatch_boundary,
+        run_id=args.run_id,
+        argv=canonical_argv,
+    )
+    warnings = validate_trace_graph(graph)
+    digest = write_trace_graph(args.out, graph)
+    print(json.dumps({
+        "out": args.out.as_posix(),
+        "sha256": digest,
+        "deterministic_id": graph["run_metadata"]["deterministic_id"],
+        "source_graph_sha256": graph["migration"]["source_graph_sha256"],
+        "warnings": warnings,
+    }, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+

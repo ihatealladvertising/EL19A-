@@ -1,0 +1,82 @@
+{
+  "work_order": "WO70045",
+  "sources": {
+    "scope_matrix": {
+      "path": "CALIBRATIONS/RELEASE1_SCOPE_MATRIX_R1.csv",
+      "blob_sha": "52fe30fdd760d3a13885007fe9391dead425ec21"
+    },
+    "alignment_tsv": {
+      "path": "EVIDENCE/EL19A_scalar_alignment_v2.tsv",
+      "blob_sha": "41c65a926ef05f36052e0b4bfe87cbf1962e0fd3"
+    },
+    "alignment_audit_tsv": {
+      "path": "EVIDENCE/EL19A_scalar_alignment_audit_2026-11-27.tsv",
+      "blob_sha": "a4570a0e5fcd909b261be595da5466cdab02c689"
+    },
+    "release1_xml": {
+      "path": "CALIBRATIONS/EL19A_release1_conservative.xml",
+      "blob_sha": "4bab8bced09047c461520c6044415ca5357b0110"
+    }
+  },
+  "counts": {
+    "scope_rows": 261,
+    "unique_scope_addresses": 254,
+    "alignment_rows": 2680,
+    "unique_alignment_addresses": 2515,
+    "audit_rows": 2680,
+    "xml_calibration_object_rows": 254,
+    "xml_unique_addresses": 254,
+    "alignment_intersections": 12,
+    "intersection_tiers": {
+      "A": 7,
+      "B": 0,
+      "C": 5
+    },
+    "scope_alignment_tier_rows": {
+      "NO_ALIGNMENT_ROW": 249,
+      "TIER_A": 7,
+      "TIER_B": 0,
+      "TIER_C": 5,
+      "DUPLICATE_CONFLICT": 0
+    },
+    "include_rows": 254,
+    "include_rows_present_in_xml": 254,
+    "include_rows_missing_xml": 0,
+    "excluded_overlay_rows": 7,
+    "alignment_raw_comparison": {
+      "MATCH": 2660,
+      "UNRESOLVED_SIZE4_TYPE_CONVERSION": 20,
+      "MISMATCH": 0
+    },
+    "scanner_exact_width_rows": 1493,
+    "xml_fragment_hit_rows": 900
+  },
+  "specific_dispositions": {
+    "0x0924E": {
+      "alignment_tier": "NO_ALIGNMENT_ROW",
+      "matrix": "INCLUDE — PROVISIONAL",
+      "xml": "present; [P] QDSPT APO Compensation Change Rate [S] mDDPAPO (924E); uint16 BE, 1D scalar; Percent_UWORD_100_256",
+      "target_correction": "WO65324 identifies 0x924E as a binary enable factor, not established as mDDPAPO. Current Release 1 name and percent conversion conflict with target-side disposition.",
+      "recommendation": "Flag for explicit correction decision; no XML or matrix edit authorized here."
+    },
+    "0x08550": {
+      "alignment_tier": "TIER_A",
+      "matrix": "INCLUDE — PROVISIONAL",
+      "xml": "present; [P] Coolant Temp Min for Rev Hang; uint8, 1D scalar; Temp_Coolant_Min",
+      "target_correction": "WO65324 establishes generic UBYTE hysteresis threshold on internal dashpot-target path; coolant identity unresolved.",
+      "recommendation": "Do not promote mDSHCUT identity/coolant conversion."
+    },
+    "0x0848A/0x0848B": {
+      "alignment_tier": "TIER_C/TIER_C",
+      "matrix": "INCLUDE — PROVISIONAL",
+      "xml": "present",
+      "target_correction": "WO66032 owns current Findings migration and interpretation correction; this audit does not decide D/N semantics."
+    }
+  },
+  "limitations": [
+    "Repeated alignment rows are retained as lists, not collapsed.",
+    "Scanner exact-width and XML-fragment hit counts are sourced from WO70032 row-level audit TSV; neither implies semantic validity or Release 1 inclusion.",
+    "Excluded overlay rows may share addresses with included objects; they are correctly marked not included, with address-collision object names separately preserved.",
+    "No calibration XML, scope matrix, Findings, workbook or tool source was modified."
+  ]
+}

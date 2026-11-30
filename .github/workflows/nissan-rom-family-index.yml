@@ -1,0 +1,195 @@
+name: Nissan ROM Master Index & Structural Families
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "CONTROL/INTEGRATION_STATUS.md"
+      - "CONTROL/WO70017_DONOR_METADATA.tsv"
+      - "tools/nissan_rom_family_index.py"
+      - "tools/run_nissan_rom_family_index.py"
+      - "tools/nissan_sh705x_workbench.py"
+      - "tools/romraider_ref_index.py"
+      - "tools/sh705x_rom_loader.py"
+      - "tools/sh7058_cross_rom_scanner.py"
+      - "tools/test_nissan_rom_family_index.py"
+      - "tools/test_romraider_ref_index.py"
+      - "tools/el19a_stage3_crossmatch.py"
+      - "tools/test_el19a_stage3_crossmatch.py"
+      - "tools/el19a_release2_triage.py"
+      - "tools/test_el19a_release2_triage.py"
+      - "tools/nissan_rom_family_index.md"
+      - ".github/workflows/nissan-rom-family-index.yml"
+      - "EVIDENCE/rr roms/**"
+      - "EVIDENCE/CF48D.xml"
+      - "EVIDENCE/NissanDefinitions-master.zip"
+      - "EVIDENCE/NissanDefs-master(1).zip"
+      - "EVIDENCE/NissanDefs-master.zip"
+      - "EVIDENCE/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols"
+      - "EVIDENCE/renault new/ren.zip"
+      - "EVIDENCE/renault new/m4r.zip"
+      - "EVIDENCE/renault new/m4r/**"
+      - "EVIDENCE/NISSAN_ROM_ID_CROSSWALK_2026-11-27.tsv"
+      - "EVIDENCE/NISSAN_ROM_VEHICLE_CATALOG_2026-11-27.tsv"
+      - "EVIDENCE/NISSAN_ECU_FID_CATALOG_2026-11-27.tsv"
+      - "EVIDENCE/NISSAN_DAT_DETAILED_SCAN_INDEX_2026-11-27.tsv"
+      - "EVIDENCE/mass dat scan/scan_results.tsv"
+      - "EVIDENCE/mass dat scan/file_inventory.tsv"
+      - "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_TABLE_OBJECTS_2026-11-27.tsv.gz"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nissan-rom-family-index-main
+  cancel-in-progress: false
+
+jobs:
+  build-index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run reference-index, family-index and Stage 3 synthetic regression suites
+        run: |
+          python3 -m unittest -v \
+            tools/test_romraider_ref_index.py \
+            tools/test_nissan_rom_family_index.py \
+            tools/test_el19a_stage3_crossmatch.py \
+            tools/test_el19a_release2_triage.py
+      - name: Build scan inventory, refreshed XML reference index and 541-image structural family index
+        run: |
+          python3 tools/run_nissan_rom_family_index.py \
+            --scan-dir "EVIDENCE/rr roms" \
+            --out-dir "EVIDENCE/NISSAN_ROM_FAMILY_INDEX"
+      - name: Build unified EL19A Stage 3 lead register against the fresh 541-image and XML crosswalk outputs
+        run: |
+          python3 tools/el19a_stage3_crossmatch.py \
+            --base-table-objects "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz" \
+            --xml-crosswalk-tsv "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz" \
+            --family-profiles-tsv "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_structural_profiles.tsv" \
+            --family-components-tsv "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_candidate_components.tsv" \
+            --family-run-summary "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/run_summary.json"
+      - name: Validate the 541-image export, target self-link boundary and Stage 3 coverage
+        run: |
+          python3 - <<'PY'
+          import csv
+          import gzip
+          import hashlib
+          import json
+          from pathlib import Path
+
+          index_dir = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX")
+          full_path = index_dir / "nissan_rom_full_geometry_table_objects.tsv.gz"
+          crosswalk_path = index_dir / "nissan_xml_table_payload_crosswalk.tsv.gz"
+          summary_path = index_dir / "run_summary.json"
+          manifest_path = index_dir / "nissan_rom_family_index_manifest.json"
+          stage3_path = Path("EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.json")
+
+          run = json.loads(summary_path.read_text(encoding="utf-8"))
+          idx = run["index_summary"]
+          export = idx["full_geometry_table_objects"]
+          digest = hashlib.sha256(full_path.read_bytes()).hexdigest()
+          assert export["schema"] == "nissan-rom-full-geometry-table-objects-v1", export
+          assert export["sha256"] == digest, (export.get("sha256"), digest)
+          assert export["unique_images"] == 541, export
+          assert export["rows"] > 0, export
+          assert idx["image_profile_full_geometry"] == 541, idx
+          assert idx["candidate_components"] == 49, idx
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          assert manifest["outputs"]["nissan_rom_full_geometry_table_objects.tsv.gz"]["sha256"] == digest
+          xw_export = idx["xml_table_payload_crosswalk_export"]
+          xw_digest = hashlib.sha256(crosswalk_path.read_bytes()).hexdigest()
+          assert xw_export["sha256"] == xw_digest, (xw_export.get("sha256"), xw_digest)
+          assert manifest["outputs"]["nissan_xml_table_payload_crosswalk.tsv.gz"]["sha256"] == xw_digest
+          assert run["output_hashes"]["nissan_xml_table_payload_crosswalk.tsv.gz"] == xw_digest
+          # Stage 3 consumes and commits only the hash-verified compressed artifact above.
+          # A pre-existing legacy .tsv path is not used as an input to this batch.
+          assert idx["xml_table_payload_crosswalk_rows"] > 0, idx
+          xw_summary = idx["xml_table_payload_crosswalk_summary"]
+          assert xw_summary.get("docs_total", 0) > 0, xw_summary
+          assert xw_summary.get("docs_linked_exact_fid", 0) > 0, xw_summary
+          with gzip.open(crosswalk_path, "rt", encoding="utf-8-sig", newline="") as stream:
+              xw = csv.DictReader(stream, delimiter="\t")
+              xw_rows = list(xw)
+          assert xw_rows, "XML payload crosswalk is empty"
+          assert all(str(row.get("is_target_proof", "")).lower() in ("false", "0", "no") for row in xw_rows), "XML rows may not be target proof"
+
+          report = json.loads(stage3_path.read_text(encoding="utf-8"))
+          base = report["provenance"]["full_corpus_base_objects"]
+          xml = report["provenance"]["xml_payload_crosswalk_stats"]
+          assert report["target"]["target_candidate_count"] == 291, report["target"]
+          assert base["available"] and base["unique_images"] == 541 and base["rows_indexed"] > 0, base
+          assert base["target_image_present"] and base["target_image_rows"] > 0, base
+          assert base["sha256"] == digest, (base.get("sha256"), digest)
+          assert report["provenance"]["lst_bytes_verified"] == 291, report["provenance"]
+          assert report["provenance"]["lst_bytes_mismatch"] == 0, report["provenance"]
+          assert xml["available"] and xml["all_rows_is_target_proof_false"], xml
+          assert xml["reference_index_xml_documents"] == xw_summary["docs_total"], (xml, xw_summary)
+          assert xml["reference_index_exact_identity_linked_documents"] == xw_summary["docs_linked_exact_fid"], (xml, xw_summary)
+          assert xml["reference_index_linked_candidate_images"] == xw_summary["linked_candidate_images"], (xml, xw_summary)
+          assert xml["table_bearing_xml_documents"] > 0, xml
+          assert xml["table_bearing_exact_identity_linked_documents"] > 0, xml
+          assert all(row.get("is_target_proof") is False for row in report["records"]), "Stage 3 leads must remain non-authoritative"
+          print(json.dumps({
+              "full_geometry_images": export["unique_images"],
+              "full_geometry_rows": export["rows"],
+              "candidate_components": idx["candidate_components"],
+              "xml_docs": xw_summary["docs_total"],
+              "xml_docs_linked_exact_fid": xw_summary["docs_linked_exact_fid"],
+              "xml_table_payload_rows": idx["xml_table_payload_crosswalk_rows"],
+              "xml_pinned_target_counterparts": xml["pinned_exact_rows"],
+              "stage3_target_candidates": report["target"]["target_candidate_count"],
+              "stage3_lsts_verified": report["provenance"]["lst_bytes_verified"],
+              "stage3_summary": report["summary"],
+              "full_geometry_sha256": digest,
+          }, indent=2, sort_keys=True))
+          PY
+      - name: Retain the complete Stage 1 + Stage 3 evidence batch
+        uses: actions/upload-artifact@v4
+        with:
+          name: nissan-rom-family-index-stage3
+          path: |
+            EVIDENCE/NISSAN_ROM_FAMILY_INDEX/
+            EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.json
+            EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.tsv
+            EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.md
+          if-no-files-found: error
+          retention-days: 90
+      - name: Commit durable master index and cross-reference outputs only while integration gate is unlocked
+        shell: bash
+        run: |
+          latest_gate_state="$(awk '/^\*\*State:\*\*/ { print; exit }' CONTROL/INTEGRATION_STATUS.md)"
+          if [[ "$latest_gate_state" != "**State:** UNLOCKED" ]]; then
+            echo "Latest integration state is '$latest_gate_state'; generated results retained as a workflow artifact only."
+            exit 0
+          fi
+          git fetch origin main
+          if [[ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]]; then
+            echo "main advanced during the scan; refusing to publish a stale index. Re-run against current main."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add EVIDENCE/NISSAN_ROM_FAMILY_INDEX/*.tsv EVIDENCE/NISSAN_ROM_FAMILY_INDEX/*.json
+          git add EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz
+          git add EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz
+          git add EVIDENCE/NISSAN_ROM_FAMILY_INDEX/workbench/scan_inventory.tsv
+          git add EVIDENCE/NISSAN_ROM_FAMILY_INDEX/workbench/rr_roms_reference_index.json
+          git add EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.json
+          git add EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.tsv
+          git add EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.md
+          if git diff --cached --quiet; then
+            echo "Stage 1 / Stage 3 evidence outputs are already current."
+          else
+            git commit -m "Build Nissan 541-ROM XML crossmatch and EL19A Stage 3 leads"
+            git push origin HEAD:main
+          fi

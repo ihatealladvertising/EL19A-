@@ -1,0 +1,366 @@
+{
+  "base_commit": "7c92320f0faec4ffc07de7b0e94700cffddcc107",
+  "expectations": {
+    "calls": [
+      {
+        "axis1": null,
+        "axis1_type": "implicit_u8",
+        "axis2": null,
+        "axis2_type": "",
+        "call_form": "bsr",
+        "call_instruction": 47228,
+        "call_pc": 89860,
+        "delay_slot": 54534,
+        "dim1": 1,
+        "dim2": 1,
+        "elem_type": "uint8",
+        "helper": 86016,
+        "kind": "2D_IMPL",
+        "raw_r4": 24576,
+        "raw_r5": 24832,
+        "raw_r6": null,
+        "scan_start": 86016,
+        "table": 24576,
+        "target_load_pc": null,
+        "target_register": null,
+        "target_register_moves": []
+      }
+    ],
+    "export": {
+      "calls": [
+        {
+          "argument_evidence_limits": [
+            "register values are static-window candidates, not full control-flow/data-flow proofs",
+            "instruction words are supplied for independent caller-side review",
+            "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+            "query register/source, signedness and downstream consumer are not inferred by this export"
+          ],
+          "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
+          "axis1_type": "implicit_u8",
+          "axis2": null,
+          "axis2_hex": null,
+          "axis2_span": null,
+          "axis2_type": "",
+          "call_form": "bsr",
+          "call_instruction": 47228,
+          "call_instruction_hex": "0xB87C",
+          "call_pc": 89860,
+          "call_pc_hex": "0x15F04",
+          "caller_start_candidate": 89344,
+          "caller_start_candidate_hex": "0x15D00",
+          "delay_slot": 54534,
+          "delay_slot_hex": "0xD506",
+          "dim1": 1,
+          "dim2": 1,
+          "element_type": "uint8",
+          "element_width_bytes": 1,
+          "helper": 86016,
+          "helper_hex": "0x15000",
+          "helper_kind": "2D_IMPL",
+          "instruction_context": {
+            "caller_boundary_method": "nearest_0x4F22_within_0x800_bytes_heuristic",
+            "caller_start_candidate": 89344,
+            "caller_start_candidate_hex": "0x15D00",
+            "instruction_words": [
+              {
+                "pc": 89828,
+                "pc_hex": "0x15EE4",
+                "word": 0,
+                "word_hex": "0x0000"
+              },
+              {
+                "pc": 89830,
+                "pc_hex": "0x15EE6",
+                "word": 0,
+                "word_hex": "0x0000"
+              },
+              {
+                "pc": 89832,
+                "pc_hex": "0x15EE8",
+                "word": 0,
+                "word_hex": "0x0000"
+              },
+              {
+                "pc": 89834,
+                "pc_hex": "0x15EEA",
+                "word": 0,
+                "word_hex": "0x0000"
+              },
+              {
+                "pc": 89836,
+                "pc_hex": "0x15EEC",
+                "word": 0,
+                "word_hex": "0x0000"
+              },
+              {
+                "pc": 89838,
+                "pc_hex": "0x15EEE",
+                "word": 0,
+                "word_hex": "0x0000"
+              },
+              {
+                "pc": 89840,
+                "pc_hex": "0x15EF0",
+                "word": 0,
+                "word_hex": "0x0000"
+              },
+              {
+                "pc": 89842,
+                "pc_hex": "0x15EF2",
+                "word": 0,
+                "word_hex": "0x0000"
+              },
+              {
+                "pc": 89844,
+                "pc_hex": "0x15EF4",
+                "word": 0,
+                "word_hex": "0x0000"
+              },
+              {
+                "pc": 89846,
+                "pc_hex": "0x15EF6",
+                "word": 0,
+                "word_hex": "0x0000"
+              },
+              {
+                "pc": 89848,
+                "pc_hex": "0x15EF8",
+                "word": 0,
+                "word_hex": "0x0000"
+              },
+              {
+                "pc": 89850,
+                "pc_hex": "0x15EFA",
+                "word": 0,
+                "word_hex": "0x0000"
+              },
+              {
+                "pc": 89852,
+                "pc_hex": "0x15EFC",
+                "word": 0,
+                "word_hex": "0x0000"
+              },
+              {
+                "pc": 89854,
+                "pc_hex": "0x15EFE",
+                "word": 0,
+                "word_hex": "0x0000"
+              },
+              {
+                "pc": 89856,
+                "pc_hex": "0x15F00",
+                "word": 54278,
+                "word_hex": "0xD406"
+              },
+              {
+                "pc": 89858,
+                "pc_hex": "0x15F02",
+                "word": 0,
+                "word_hex": "0x0000"
+              },
+              {
+                "pc": 89860,
+                "pc_hex": "0x15F04",
+                "word": 47228,
+                "word_hex": "0xB87C"
+              },
+              {
+                "pc": 89862,
+                "pc_hex": "0x15F06",
+                "word": 54534,
+                "word_hex": "0xD506"
+              }
+            ],
+            "window_end_exclusive": 89864,
+            "window_end_exclusive_hex": "0x15F08",
+            "window_start": 89828,
+            "window_start_hex": "0x15EE4"
+          },
+          "raw_registers": {
+            "r4": {
+              "hex": "0x06000",
+              "value": 24576
+            },
+            "r5": {
+              "hex": "0x06100",
+              "value": 24832
+            },
+            "r6": {
+              "hex": null,
+              "value": null
+            }
+          },
+          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+          "table": 24576,
+          "table_hex": "0x06000",
+          "table_span": {
+            "byte_length": 1,
+            "count": 1,
+            "distinct_byte_values": 1,
+            "element_type": "uint8",
+            "element_width_bytes": 1,
+            "end_exclusive": 24577,
+            "end_exclusive_hex": "0x06001",
+            "in_bounds": true,
+            "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+            "start": 24576,
+            "start_hex": "0x06000",
+            "status": "in_bounds"
+          },
+          "target_load_pc": null,
+          "target_load_pc_hex": null,
+          "target_register": null,
+          "target_register_moves": []
+        }
+      ],
+      "helpers": [
+        {
+          "address": 86016,
+          "address_hex": "0x15000",
+          "axis1_type": "implicit_u8",
+          "axis2_type": "",
+          "dim1": 1,
+          "dim2": 1,
+          "element_type": "uint8",
+          "kind": "2D_IMPL",
+          "sub_search1": 94208,
+          "sub_search1_hex": "0x17000",
+          "sub_search2": 0,
+          "sub_search2_hex": "0x00000"
+        },
+        {
+          "address": 86272,
+          "address_hex": "0x15100",
+          "axis1_type": "uint8",
+          "axis2_type": "",
+          "dim1": 9,
+          "dim2": 1,
+          "element_type": "uint8",
+          "kind": "2D_AXIS",
+          "sub_search1": 94464,
+          "sub_search1_hex": "0x17100",
+          "sub_search2": 0,
+          "sub_search2_hex": "0x00000"
+        }
+      ],
+      "input": {
+        "container_sha256": null,
+        "container_size_bytes": null,
+        "decoded_rom_sha256": "3d53ff9e84f6b47f936a28903324d7ff5ef6a2ba7d9eb9c5f69f188e19a66b30",
+        "decoded_rom_size_bytes": 90112,
+        "path": "synthetic-backend-parity.bin",
+        "selected_archive_member": null
+      },
+      "layout": {
+        "calibration_end_exclusive": 86016,
+        "calibration_end_exclusive_hex": "0x15000",
+        "calibration_start": 16384,
+        "calibration_start_hex": "0x04000",
+        "code_start": 86016,
+        "code_start_hex": "0x15000",
+        "inference_method": "infer_layout_heuristic"
+      },
+      "schema": "sh7058-cross-rom-scan-v1",
+      "summary": {
+        "call_count": 1,
+        "call_counts_by_kind": {
+          "2D_IMPL": 1
+        },
+        "helper_count": 2,
+        "helper_counts_by_kind": {
+          "2D_AXIS": 1,
+          "2D_IMPL": 1
+        },
+        "resolved_call_count": 1,
+        "resolved_calls_with_unverified_extent": 0,
+        "tables_with_geometry_conflicts": 0,
+        "transfer_counts_by_form": {
+          "bsr": 1
+        },
+        "unique_resolved_table_bases": 1,
+        "unresolved_call_count": 0
+      },
+      "tables": [
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            89860
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 1,
+              "dim1": 1,
+              "dim2": 1,
+              "distinct_byte_values": 1,
+              "element_type": "uint8",
+              "element_width_bytes": 1,
+              "end_exclusive": 24577,
+              "end_exclusive_hex": "0x06001",
+              "helper_kind": "2D_IMPL",
+              "in_bounds": true,
+              "payload_sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+            }
+          ],
+          "helper_addresses": [
+            86016
+          ],
+          "helper_kinds": [
+            "2D_IMPL"
+          ],
+          "table": 24576,
+          "table_hex": "0x06000"
+        }
+      ],
+      "tool": {
+        "command_line": [
+          "NORMALIZED"
+        ],
+        "name": "sh7058_cross_rom_scanner.py",
+        "python_version": "NORMALIZED_PYTHON",
+        "source_sha256": "NORMALIZED_SOURCE_HASH"
+      },
+      "xml_comparison": null
+    },
+    "helpers": {
+      "0x15000": {
+        "addr": 86016,
+        "axis1_type": "implicit_u8",
+        "axis2_type": "",
+        "dim1": 1,
+        "dim2": 1,
+        "elem_type": "uint8",
+        "kind": "2D_IMPL",
+        "sub_search1": 94208,
+        "sub_search2": 0
+      },
+      "0x15100": {
+        "addr": 86272,
+        "axis1_type": "uint8",
+        "axis2_type": "",
+        "dim1": 9,
+        "dim2": 1,
+        "elem_type": "uint8",
+        "kind": "2D_AXIS",
+        "sub_search1": 94464,
+        "sub_search2": 0
+      }
+    },
+    "layout": [
+      86016,
+      16384,
+      86016
+    ]
+  },
+  "format": "w1-wo70069-pristine-parity-v1",
+  "rom_bytes": 90112,
+  "rom_sha256": "3d53ff9e84f6b47f936a28903324d7ff5ef6a2ba7d9eb9c5f69f188e19a66b30",
+  "rom_zlib_base64": "eNrt1q0RwmAMBuC0oleuTFGLQLFCkYhaxFdRhwCPxOAYh0H4WYBB6ACA5I7yPLmoqDcXkQgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAL7hFP16kR/zWzSzyLZxiJj8U/5VPW9S22/u5bJ6lGk6pH9f2c7BAADAT///djBq1efxpYg476/F62kauhv1ep60eg5i",
+  "scanner_blob": "bf2b68b7b0cf88fd526ede20d1af180cf0b7a703"
+}
