@@ -1292,6 +1292,7 @@ def build_bounded_cfg(
             "origins": dict(init_orig),
             "gbr_preserved": True,
             "is_back_edge": False,
+            "memory_events": [],
         }]
     }
     for at_pc, alternatives in incoming_by_pc.items():
@@ -1312,6 +1313,7 @@ def build_bounded_cfg(
         for path in paths:
             regs = dict(path.get("registers", {}))
             origins = dict(path.get("origins", {}))
+            path_memory_events = [dict(event) for event in path.get("memory_events", [])]
             incoming_edge_id = path.get("incoming_edge_id")
             incoming_edge = edges_by_id.get(incoming_edge_id)
             is_back_edge = bool(path.get("is_back_edge"))
@@ -1322,9 +1324,14 @@ def build_bounded_cfg(
                 word = int(str(insn["word_hex"]), 16)
                 role = classify_control_flow(word)
                 if role == "linear":
-                    regs, origins = _step_simple_state(
-                        rom, insn_pc, word, regs, origins, [], []
-                    )
+                    memory_step = _memory_access_step(insn_pc, word, regs, origins)
+                    if memory_step is not None:
+                        regs, origins, memory_event = memory_step
+                        path_memory_events.append(memory_event)
+                    else:
+                        regs, origins = _step_simple_state(
+                            rom, insn_pc, word, regs, origins, [], []
+                        )
                     continue
                 if role not in ("bsr", "indirect_jsr"):
                     # This is a control-flow boundary, not a linear path.
@@ -1344,9 +1351,16 @@ def build_bounded_cfg(
                 if slot.get("status") == "present" and slot.get("instruction_status") == "supported":
                     slot_pc = int(slot["pc"])
                     slot_word = int(slot["word"])
-                    post_slot_regs, post_slot_origins = _step_simple_state(
-                        rom, slot_pc, slot_word, pre_slot_regs, pre_slot_origins, [], []
+                    slot_memory_step = _memory_access_step(
+                        slot_pc, slot_word, pre_slot_regs, pre_slot_origins
                     )
+                    if slot_memory_step is not None:
+                        post_slot_regs, post_slot_origins, slot_memory_event = slot_memory_step
+                        path_memory_events.append(slot_memory_event)
+                    else:
+                        post_slot_regs, post_slot_origins = _step_simple_state(
+                            rom, slot_pc, slot_word, pre_slot_regs, pre_slot_origins, [], []
+                        )
                     if role == "bsr":
                         helper_ea = bsr_target(insn_pc, word)
                         helper_resolution_status = "resolved_direct_call"
@@ -1370,8 +1384,9 @@ def build_bounded_cfg(
                 edge_basis = incoming_edge.get("basis", "unresolved") if incoming_edge else "derived"
                 edge_confidence = incoming_edge.get("confidence", "unknown") if incoming_edge else "high"
                 state_id = str(path.get("state_id", "state-unknown"))
+                path_variant_id = f"callpath-{insn_pc:05X}-{state_id}"
                 call_site_states.append({
-                    "path_variant_id": f"callpath-{insn_pc:05X}-{state_id}",
+                    "path_variant_id": path_variant_id,
                     "state_id": state_id,
                     "caller_entry_pc": entry_pc,
                     "block_id": block["block_id"],
@@ -1414,6 +1429,10 @@ def build_bounded_cfg(
                     "target_register_post_slot_value": target_after,
                     "helper_ea": helper_ea,
                     "helper_resolution_status": helper_resolution_status,
+                    "memory_events": [
+                        {**dict(event), "path_variant_id": path_variant_id}
+                        for event in path_memory_events
+                    ],
                     "evidence_refs": [default_evidence_ref],
                 })
                 # A basic block ends at its call terminator; there is no later
