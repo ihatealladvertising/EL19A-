@@ -20,6 +20,7 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 |---|---|---|---|
 | `0xE678–0xE687`, `0xE688–0xE697` | `FND-000001` | `REC-000001`, `REC-000029` | Both ETC 16-point schedules included; user-finalized RPM/raw×2 display only; timer-derived runtime query remains separate. |
 | `0x0EFA4` (16×1 UBYTE); RAM `FFFF13EA`; internal output `FFFF1014` | `FND-000038` (E678/E688 pair remains `FND-000001`) | — | EFA4 is an additional sequential lookup in the common tail of `sub_403D8`, not a third mutually exclusive mode. Its helper result is staged at `FFFF13EA`, consumed in `sub_4110C`, zero-extended and scaled ×4 before bounded arithmetic writes UWORD `FFFF1014`; no code reference to `FFFF12EA`, no physical units or actuator endpoint promoted. |
+| `0x09392–0x0939F`; `0x099F0`/`0x09A1D`; `0x0B6A2`/`0x0B6FC`; `0x0B422`/`0x0B4A2`/`0x0B522`/`0x0B5A2`; `0x09A66`; axis `0x0FD9C` | `FND-000039` | `REC-000040` (descriptor extent) | Four direct-indexed signed 8×8 surfaces share a row-major 16-byte-stride reader; paired 5×9 UBYTE/UWORD banks use a 1..9 selector and branch bit, but every target row is column-constant; `0x09392` is a seven-word selector/adjustment block; `0x0FD9C` is an 8-word axis with no proven physical units; `0x09A66` is 30×4 configuration descriptors, not 11×4, and is excluded from calibration definitions. Raw/physical labels remain unpromoted. |
 | `0xF3D6`/`0xF3C6`, `0xF3DE`/`0xF3CE` | `FND-000002` | `REC-000002`, `REC-000029` | Two raw 8-point ETC schedules included on target ROM axes; donor TVO degree/RPM conversions and main/secondary labels remain candidates only. |
 | `0x9B2E`, `0x9C2E`, `0x9DAE`; axes `0xE4AC`/`0xE4BC` | `FND-000003`, `FND-000017`, `FND-000030`, `FND-000031`, `FND-000032`, `FND-000033` | `REC-000003`, `REC-000019`, `REC-000032`, `REC-000033`, `REC-000034`, `REC-000035` | Three distinct placements; X=`0xE4AC`, Y=`0xE4BC` (absolute, GBR = `0xE4AC` set by the caller); 15 reader callsites in two functions; strong MED-HIGH CF48D full-payload/helper/axis family correspondence; 0x9C2E/0x9DAE are byte-identical aliases; donor subtype labels and physical units remain unproven; raw values/axes retained. |
 | `FFFF1D7D`.bit7, `FFFF1D7F`.bit7, `FFFF1D81`.bit5, `FFFF1D82`.bit5; ROM `0x8CD1`.bit1, `0x8F09`/`0x8F0A`, `byte[0xFFFF84BA]` | `FND-000031` | `REC-000033` | Caller gates, not calibration objects: `FFFF1D7D`.bit7 chooses between byte-identical maps, `FFFF1D7F`.bit7 chooses index table `0xE19C`/`0xE1B7`, `FFFF1D81`.bit5 and ROM `0x8CD1`.bit1 choose 2-read vs 3-read, `FFFF1D82`.bit5 gates result use; no bit-5 writer exists for `FFFF1D81`/`FFFF1D82` and the callee `byte[0xFFFF84BA]` producer is unlocated. |
@@ -90,8 +91,8 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 
 ## Record locations
 
-- Findings: `FINDINGS/records/FND-000001.md` … `FND-000035.md` (all IDs in this range are present).
-- Reconciliations: `FINDINGS/reconciliations/REC-000001.md` … `REC-000013.md`, plus `REC-000016.md` … `REC-000037.md` (`REC-000014/015` remain absent from the canonical tree).
+- Findings: `FINDINGS/records/FND-000001.md` … `FND-000039.md` (all IDs in this range are present).
+- Reconciliations: `FINDINGS/reconciliations/REC-000001.md` … `REC-000013.md`, plus `REC-000016.md` … `REC-000040.md` (`REC-000014/015` remain absent from the canonical tree).
 - Evidence references: `FINDINGS/evidence/EVD-xxxxxx.md` (schema reserved; no EVD records created in this revision)
 
 ## Migration coverage and cross-links
@@ -128,6 +129,7 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 ## Conflicts resolved without erasing history
 - The deferred source-only classification (not in the strict 291-object export) could be mistaken for no target bytes or no reader. Target ROM readbacks and literal call/index evidence now distinguish export omission from actual use in FND-000035 / REC-000037; the two bounded negative cases remain unresolved and the canonical export/address-register status is not rewritten.
 
+- WO70002's `0x09A66` 11×4-byte descriptor extent versus WO70090's target reader loops indexed 0–29 with a four-byte stride; corrected additively in `REC-000040` to a 30×4 configuration/descriptor bank, `0x09A66–0x09ADD` (120 bytes), excluded from calibration definitions.
 - WO70078's static sample-index placeholders and unresolved query notes for A412/ADF2/BB56 versus target reader evidence for A412's implicit fixed grid, ADF2's GBR-rooted axes and branch-selected query pair, and BB56's ROM axes and RAM queries; corrected additively in `FND-000034` / `REC-000036`, with physical units still unresolved.
 - AF72's XML-only/source-only status is retained even though its target bytes and callsite are present; FND-000034 records the query pair without promoting it into the target candidate inventory.
 
@@ -159,6 +161,7 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 | `0x0DAB6`, `0x0DE6E`, `0x0E2ED`, `0x0E434`, `0x0E590`, `0x0E8B0`, `0x0EB78`, `0x0F536`, `0x10266`, `0x102FC`, `0x1064C`, `0x10CC2`, `0x12A4E`, `0x12D18`, `0x10FFA` (15 non-trivial caller-backed tables absent from Release 1 XML); reciprocal pair `0x0DE6E`/`0x0E2ED`; variant trio `0x10CC2`/`0x12A4E`/`0x12D18` | `FND-000027` (pair mechanics `FND-000022`) | `REC-000028` (pair relationship `REC-000025` upheld) | All 15 missing-XML tables have exact cross-generation donor payload matches (12/15 outside EL13A/8W83B), confirming they are real table payloads with verified geometry/extent and are raw/provisional inclusion candidates; trio is one duplicated 16×1 UWORD vector conserved in EL58B/EL59B (`0x0BE6A`/raw `0x0CE98`) and Juke06/08 (`0x13DDA`/raw `0x16454`) and differing in EL13A/8W83B/8W94B; CF48D `0xD216`/`0xD256` are donor labels only. |
 
 | `FND-000038` | WO70097; WO70081 row C005; pinned Stage-16 LST at `0x040742–0x04074E`, `0x040458`/`0x040480`, `0x03C4BC–0x03C4C4`, `0x041068–0x041102`; helper `sub_22E10` | `0x0EFA4` raw/provisional sequential QDSPT-family contribution; result `FFFF13EA` feeds ×4 arithmetic in `sub_4110C` and then `FFFF1014`; E678/E688 pair and scalar 0x848A/B unchanged; physical endpoint unresolved |
+| `FND-000039` | WO70090; direct-index object/access registers; Stage-16 LST at `0x96BEC–0x96D1E`, `0x664B2–0x66642`, `0x28F84–0x2900C`, `0xBF34C–0xBF56C`, `0x84354`, `0x843CC`, `0x845AA–0x84866` | Raw/provisional direct-index 8×8 and 5×9 candidate banks, 7-word selector/adjustment block and 8-point axis; 0x09A66 30×4 descriptor bank excluded; no physical labels/units promoted |
 
 ## EL19A 1.0 owner-directed release scope
 
