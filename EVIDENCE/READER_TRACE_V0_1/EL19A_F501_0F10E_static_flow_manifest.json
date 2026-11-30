@@ -44,7 +44,7 @@
   "rom": {
     "bytes": 1048576,
     "md5": "46991697c502052752a2cabcb84c9e27",
-    "path": "EVIDENCE/VERSA f501.bin",
+    "path": "VERSA f501.bin",
     "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
   },
   "schema": "reader-trace-static-flow-production-manifest-v0.1",
