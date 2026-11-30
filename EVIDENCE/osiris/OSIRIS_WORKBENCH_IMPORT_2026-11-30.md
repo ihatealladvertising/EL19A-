@@ -1,4 +1,36 @@
-# Osiris workbench import and corrective verification — 2026-11-30
+# Authoritative record-boundary correction — 2026-11-30
+
+**Status:** The correction below supersedes all conflicting statements in the historical import note that follows. The earlier integration treated the four bytes at 0x74–0x77 as an extra header word. That interpretation was wrong: those bytes are the trailing four bytes of the ROMData section record.
+
+## Verified framing
+
+The section format is:
+
+    tag || 3 × little-endian u32 || payload || trailing record bytes
+
+The three u32 values declare payload length, total record length, and flags. Applying this to the actual stock and tuned containers:
+
+- ROMData starts at file offset 0x60. Its three fields are at 0x68–0x73: payload length 0x100000, total record length 0x100018, flags 1. Its payload is [0x74, 0x100074); its four-byte trailer is at 0x100074–0x100077.
+- Keys starts at 0x100078. Its fields are at 0x100080–0x10008B; its 12-byte payload is [0x10008C, 0x100098), followed by a four-byte trailer at 0x100098–0x10009B.
+- ROMData trailer bytes are stock cf32b820 and tuned 0dde2779. Keys payloads are stock 63dd0691820c13b5a928bd18 and tuned 86e44a51b59cab022b64f36d. Keys trailers are stock 3c0c011a and tuned b17c6866.
+
+The actual ROMData payload SHA-256 values are stock 86fb284f2781c533143db8349a6db57062c5cdc139de26a467fc13266cb867dc and tuned 9bdff33392153ed923853f65c00ba8272e2692931c475cf13ed24a79096ac77d. The previous 0x78-based payload hashes are invalid.
+
+## Corrective changes
+
+- The canonical parser now starts each payload at tag length + 12 bytes, uses the declared total record length to locate the record end, and reports any trailing bytes separately.
+- The regression fixture now writes payload immediately after the three u32 fields and appends trailer bytes after the payload. Assertions verify the 0x74-aligned ROMData start and trailer position.
+- The rank-13 probe, page TSV/JSON, and report have been corrected in place. The true reference phase is 1944; stock/tuned phase schedules are 0xF98 and 0x534, five lower than the superseded 0x78-based values. The 26 page hits, page constants, and 23/26 donor all-FF positional overlaps reproduce under the correct extraction.
+- The K_page candidate tests are preserved in EVIDENCE/osiris/OSIRIS_RANK13_KPAGE_MODEL_TEST_2026-11-30.json. No complete page-index or block-index predictor passed, and a held-out predictor was not identifiable.
+- The current rank-13 interpretation and all corrected hashes/phases are in EVIDENCE/osiris/OSIRIS_RANK13_KNOWN_PLAINTEXT_TEST_2026-11-30.md.
+
+The earlier 0x78 parser/report/crosswalk assertions below are retained only as historical provenance and must not be used as current evidence. No source ROM, EL19A calibration XML, Findings, workbook, or active worker FIFO was modified by this correction.
+
+---
+
+## Historical initial import report (superseded where conflicting)
+
+### Osiris workbench import and initial corrective verification — historical
 
 ## Scope and disposition
 
