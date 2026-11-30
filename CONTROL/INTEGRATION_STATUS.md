@@ -1,14 +1,15 @@
-**Integrator:** ChatGPT — implement typed SH-2 RAM access provenance core
-**Purpose:** LOCKED — claim and implement WO90001 (typed memory-event/value-origin provenance) as an additive extension to closed WO90000 call-state snapshots. No other reserve WO, Worker 1/2/3 FIFO, ROM/LST/BIN/A2L/XML, workbook, Findings, catalogue or released definition is in scope.
-**Lock acquired:** 2026-11-30T14:39:27Z — freshly fetched main; gate was UNLOCKED, WO90001 was RESERVED/READY, and the WO90000 scope lock had been released.
-**State:** LOCKED
+**Integrator:** ChatGPT — SH705x semantic bridge work-order programme
+**Purpose:** UNLOCKED — WO90000 and WO90001 are bounded-complete in the shared SH-2 processor and synthetic regression suite; WO90002 and WO90003 are now independently READY; generated ownership validation and live index rebuild succeeded; no existing Worker 1/2/3 FIFO or calibration-release assets were changed.
+**Lock acquired:** 2026-11-30T14:39:27Z — fresh main read; WO90001 was RESERVED/READY and WO90000's integration lock had been released.
+**Released:** 2026-11-30T14:56:47Z — WO90001 closeout committed, ownership validation succeeded, live index rebuilt on commit `b5e27cfc9b2a44da02aa14d8593784efe3f5a84c`, and WO90002/WO90003 READY states were read back.
+**State:** UNLOCKED
 
 **Completed in this integration pass**
-- Reserve WOs WO90000–WO90006 published; only WO90000 was claimed and closed. WO90001 is the next core task; WO90003 is also dependency-ready after WO90000 and may run as the parallel lineage track.
-- WO90000 code committed across shared SH-2 processor, v0.2 adapter and graph validator; 3 new tests passed inside the 306-test suite (2 skipped).
-- Ownership validator and generated dashboard/register rebuild passed on WO70088 metadata repair; live index reflects 70 structured v4 records and the current reserve dependency state.
-- Production F501 trace export remains unavailable on GitHub Actions because `EVIDENCE/VERSA f501.bin` is absent from the runner. No production trace or calibration semantics were inferred from the failed export.
-- Worker 1/2/3 queue ownership retained; Worker 2 closed-item FIFO repaired. No ROM/LST/BIN/A2L/XML, workbook, Findings, catalogue, or released definition modified.
+- Published reserve WOs WO90000–WO90006; WO90000 and WO90001 are CLOSED with source pins and regression evidence. WO90002 (production batch) and WO90003 (MR18 lineage) are independent READY tasks; later stages remain dependency-gated.
+- WO90000 per-call register snapshots and WO90001 typed memory events are implemented in the canonical shared SH-2 backend and validated by synthetic tests. The latest run (#107) passed 310 tests with 2 skips.
+- Ownership workflow succeeded; generated live index shows WO90002 and WO90003 READY and retains existing Worker 1/2/3 ownership. Worker 2 closed-item FIFO was reconciled; no Worker 1/2/3 task was reassigned.
+- Production F501 trace export is still UNAVAILABLE on GitHub Actions because the runner lacks `EVIDENCE/VERSA f501.bin`. No production per-call trace or memory-event counts are claimed.
+- No ROM/LST/BIN/A2L/XML, workbook, Findings, catalogue, or released definition was changed.
 
 **Integrator:** ChatGPT — user-directed queue/eligibility repair
 **Purpose:** UNLOCKED — repaired the READY/RESERVED interpretation and Worker 2 FIFO eligibility. Worker 2 must start WO70084; its `WO_META.status: RESERVED` is normal and its effective state is READY. WO70085 → WO70086 → WO70088 are dependency-gated; the retained tool backlog WO70068 → WO70071 → WO70073 → WO70075 → WO70076 is explicitly behind that sequence. Worker 1's WO70077 correctly remains WAITING_DEPS; no Worker 1 READY task exists.
