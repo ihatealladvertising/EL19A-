@@ -14,6 +14,7 @@ from ..processors.sh705x import (
     HelperSpec,
     resolve_pc_relative_pool,
     u16,
+    u32,
 )
 
 __all__ = [

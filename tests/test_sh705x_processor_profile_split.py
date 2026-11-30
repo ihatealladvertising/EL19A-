@@ -226,6 +226,32 @@ class NissanProfileTests(unittest.TestCase):
              "axis1_type": "implicit_u8", "axis2_type": "implicit_u8", "sub_search1": 0, "sub_search2": 0},
         )
 
+    def test_two_dimensional_implicit_d0xx_stub_uses_u32(self):
+        rom = bytearray(0x18000)
+        # 2D_IMPL pattern A with 0xD0xx mov.l literal pool load at 0x16000.
+        for addr, word in {
+            0x16000: 0xD008,  # mov.l @(0x16024), r0
+            0x16002: 0x655C,  # extu.b r5, r5 (implicit_u8)
+            0x16004: 0x3502,  # cmp/hs r0, r5
+            0x16006: 0x8902,  # bt +4
+            0x16008: 0xD608,  # mov.l @(0x1602C), r6
+            0x1600A: 0x462B,  # jmp @r6
+            0x1600E: 0x7404,  # add #4, r4 (clamp_bytes=4 -> 5 uint8 pts)
+            0x16010: 0x000B,  # rts
+            0x16012: 0x6040,  # mov.b @r4, r0
+        }.items():
+            w16(rom, addr, word)
+        w32(rom, 0x16024, 0x000000E0)
+        w32(rom, 0x1602C, 0x16800)
+
+        helpers = profile.discover_helpers(bytes(rom))
+        self.assertIn(0x16000, helpers)
+        self.assertEqual(
+            dataclasses.asdict(helpers[0x16000]),
+            {"addr": 0x16000, "kind": "2D_IMPL", "elem_type": "uint8", "dim1": 5, "dim2": 1,
+             "axis1_type": "implicit_u8", "axis2_type": "", "sub_search1": 0x16800, "sub_search2": 0},
+        )
+
 
 class ScannerAdapterParityTests(unittest.TestCase):
     maxDiff = None

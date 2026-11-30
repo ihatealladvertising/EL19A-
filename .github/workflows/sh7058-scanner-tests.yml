@@ -55,6 +55,8 @@ on:
       - "tests/test_reader_trace_v02.py"
       - "tests/test_sh705x_core_regression.py"
       - "tests/test_sh705x_processor_profile_split.py"
+      - "tools/sh705x_semantic_context.py"
+      - "tests/test_sh705x_semantic_context.py"
       - "tests/fixtures/romtool/**"
       - "tests/fixtures/wo70069/**"
   pull_request:
@@ -111,6 +113,8 @@ on:
       - "tests/test_reader_trace_v02.py"
       - "tests/test_sh705x_core_regression.py"
       - "tests/test_sh705x_processor_profile_split.py"
+      - "tools/sh705x_semantic_context.py"
+      - "tests/test_sh705x_semantic_context.py"
       - "tests/fixtures/romtool/**"
       - "tests/fixtures/wo70069/**"
 
@@ -179,6 +183,8 @@ jobs:
           lib/romtool/profiles/__init__.py
           lib/romtool/profiles/nissan_sh705x.py
           tests/test_sh705x_processor_profile_split.py
+          tools/sh705x_semantic_context.py
+          tests/test_sh705x_semantic_context.py
       - name: Verify pinned Stage-16 listing and extract helper windows
         run: >
           python3 tools/reader_trace_listing_source.py
@@ -214,4 +220,5 @@ jobs:
           tests/test_reader_trace_v02.py
           tests/test_sh705x_core_regression.py
           tests/test_sh705x_processor_profile_split.py
+          tests/test_sh705x_semantic_context.py
           tools/test_rom_access_indexer.py
