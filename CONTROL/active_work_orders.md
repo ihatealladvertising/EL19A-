@@ -66,8 +66,7 @@ The lifecycle value in `WO_META.status` is distinct from the effective dependenc
 | [WO70073](WO70073.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P2 | `WO70006`, `WO70058`, `WO70059`, `WO70065`, `WO70067`, `WO70072`, `WO70071` | Implement deterministic EL19A 1.0 build and provenance manifest |
 | [WO70075](WO70075.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P2 | `WO70073`, `WO70059`, `WO70067`, `WO70074` | Implement the deterministic evidence-gap analyzer and draft-WO generator |
 | [WO70076](WO70076.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P3 | `WO70075`, `WO70055`, `WO70058`, `WO70059`, `WO70067`, `WO70069` | Implement hash-validated optional evidence providers for the SH705x workbench |
-| [WO70085](WO70085.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | READY | P1 | `WO70084`, `WO70078`, `WO65109`, `WO65179`, `WO65217` | Trace EL19A ignition-family X/Y query producers and lookup domains |
-| [WO70086](WO70086.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P1 | `WO70085`, `WO70084`, `WO65109`, `WO65217` | Trace EL19A ignition-family result-byte, bit-7 and first-consumer semantics |
+| [WO70086](WO70086.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | READY | P1 | `WO70085`, `WO70084`, `WO65109`, `WO65217` | Trace EL19A ignition-family result-byte, bit-7 and first-consumer semantics |
 | [WO70088](WO70088.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P1 | `WO70079`, `WO70086`, `WO70078`, `WO65179` | Trace first consumers for selected non-ignition EL19A map families |
 | [WO70087](WO70087.md) | `aistudio` | `aistudio-sh705x-worker3` | `RESERVED` | READY | P1 | `WO70031`, `WO70051`, `WO70053`, `WO70054`, `WO70078`, `WO70083` | Publish EL19A 1.2 with a provisional ignition-map family and object confidence metadata |
 | [WO70048](WO70048.md) | `aistudio` | `aistudio-xml-evidence-worker3` | `RESERVED` | READY | P1 | `WO70017`, `WO70026`, `WO70039` | Recursive EVIDENCE XML inventory and cross-ROM calibration-source reconciliation |
@@ -76,6 +75,7 @@ The lifecycle value in `WO_META.status` is distinct from the effective dependenc
 
 | WO | Lane | Priority | Owner | Closed/Claimed Timestamp | Title |
 |---|---|---|---|---|---|
+| [WO70085](WO70085.md) | `aistudio` | P1 | `aistudio-sh705x-worker2` | `2026-11-30T01:05:00Z` | Trace EL19A ignition-family X/Y query producers and lookup domains |
 | [WO70084](WO70084.md) | `aistudio` | P1 | `aistudio-sh705x-worker2` | `2026-11-30T00:20:00Z` | Trace EL19A ignition-family map-pointer callers and runtime selection |
 | [WO70083](WO70083.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-29T21:19:28Z` | Build an axis-reconciled EL19A 1.1 RomRaider definition candidate |
 | [WO70082](WO70082.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T17:24:59Z` | Complete Stage 3's 541-image XML payload bridge and unified EL19A lead batch |
@@ -100,7 +100,6 @@ The lifecycle value in `WO_META.status` is distinct from the effective dependenc
 | [WO70054](WO70054.md) | `aistudio` | P1 | `aistudio-el19a-definition-integrator` | `2026-11-29T05:19:33.737Z` | Upgrade EL19A 1.0 to a user-facing tuning definition with the complete ETC set |
 | [WO70053](WO70053.md) | `aistudio` | P1 | `aistudio-el19a-release1-builder` | `2026-11-29T04:11:49Z` | Build EL19A RomRaider 1.0 maps-and-scalars definition |
 | [WO70052](WO70052.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T03:52:08Z` | Build the reusable ROM address-registry reader and EL19A profile validator |
-| [WO70051](WO70051.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-29T03:44:30Z` | Freeze EL19A calibration addresses and publish the canonical target register |
 <!-- WO_AUTO_DASHBOARD_END -->
 
 ## QUICK START — worker entry point
