@@ -55,20 +55,11 @@ Strategic detail: [CONTROL/PROJECT_DIRECTION_2026-11-26.md](PROJECT_DIRECTION_20
 
 ## Active Claims & Lease Health
 
-| WO | Lane | Priority | Owner | Claimed At | Lease Health | Target Scope |
-|---|---|---|---|---|---|---|
-| [WO90000](WO90000.md) | `reserve` | P1 | `chatgpt-coordinator` | `2026-11-30T14:16:24Z` | OK (0.3h / 24h) | `repo:lib/romtool/processors/sh705x.py`, `repo:tools/reader_trace_static_flow_adapter.py`, `repo:tools/reader_trace_graph.py`, `repo:tests/test_reader_trace_v02.py`, `tool:cfg-exact-call-state-snapshots`, `control:wo90000` |
+_No active CLAIMED work orders._
 
 ## Target Scope Lock Table
 
-| Canonical Scope Lock | Held By | Owner | Lane |
-|---|---|---|---|
-| `control:wo90000` | [WO90000](WO90000.md) | `chatgpt-coordinator` | `reserve` |
-| `repo:lib/romtool/processors/sh705x.py` | [WO90000](WO90000.md) | `chatgpt-coordinator` | `reserve` |
-| `repo:tests/test_reader_trace_v02.py` | [WO90000](WO90000.md) | `chatgpt-coordinator` | `reserve` |
-| `repo:tools/reader_trace_graph.py` | [WO90000](WO90000.md) | `chatgpt-coordinator` | `reserve` |
-| `repo:tools/reader_trace_static_flow_adapter.py` | [WO90000](WO90000.md) | `chatgpt-coordinator` | `reserve` |
-| `tool:cfg-exact-call-state-snapshots` | [WO90000](WO90000.md) | `chatgpt-coordinator` | `reserve` |
+_No active hex/key scope locks held._
 
 ## Structured Queue & Dependency Unblocking
 
@@ -89,9 +80,9 @@ The lifecycle value in `WO_META.status` is distinct from the effective dependenc
 | [WO70094](WO70094.md) | `aistudio` | `aistudio-sh705x-worker3` | `RESERVED` | WAITING_DEPS | P1 | `WO70090`, `WO70091`, `WO70093` | Build the target-linked MR20DE, M4R and Nissan A2L symbol crosswalk |
 | [WO70097](WO70097.md) | `aistudio` | `aistudio-sh705x-worker3` | `RESERVED` | WAITING_DEPS | P1 | `WO70081`, `WO65183`, `WO70050`, `WO70061`, `WO70094` | Resolve the third-mode QDSPT curve and its relationship to the EL19A basic-value branches |
 | [WO70098](WO70098.md) | `aistudio` | `aistudio-sh705x-worker3` | `RESERVED` | WAITING_DEPS | P1 | `WO70031`, `WO70078`, `WO70079`, `WO70080`, `WO70081`, `WO70084`, `WO70085`, `WO70086`, `WO70087`, `WO70088`, `WO70093`, `WO70094`, `WO70097` | Publish EL19A 1.3 with completed axis/query provenance and object-level confidence |
-| [WO90001](WO90001.md) | `reserve` | `chatgpt-coordinator` | `RESERVED` | WAITING_DEPS | P1 | `WO90000` | Add typed RAM read/write provenance and bounded value origins |
+| [WO90001](WO90001.md) | `reserve` | `chatgpt-coordinator` | `RESERVED` | READY | P1 | `WO90000` | Add typed RAM read/write provenance and bounded value origins |
 | [WO90002](WO90002.md) | `reserve` | `chatgpt-coordinator` | `RESERVED` | WAITING_DEPS | P1 | `WO90001`, `WO70089` | Build reproducible production trace batches and exact INDEX joins |
-| [WO90003](WO90003.md) | `reserve` | `chatgpt-coordinator` | `RESERVED` | WAITING_DEPS | P2 | `WO90000`, `WO70082`, `WO70089` | Enrich MR18 Nissan code lineage with typed function-profile evidence |
+| [WO90003](WO90003.md) | `reserve` | `chatgpt-coordinator` | `RESERVED` | READY | P2 | `WO90000`, `WO70082`, `WO70089` | Enrich MR18 Nissan code lineage with typed function-profile evidence |
 | [WO90004](WO90004.md) | `reserve` | `chatgpt-coordinator` | `RESERVED` | WAITING_DEPS | P2 | `WO90003`, `WO70046`, `WO70094` | Build dense A2L function anchors and bracketed local reference evidence |
 | [WO90005](WO90005.md) | `reserve` | `chatgpt-coordinator` | `RESERVED` | WAITING_DEPS | P1 | `WO90002`, `WO90004`, `WO70091`, `WO70094` | Verify target arithmetic against donor COMPU_METHOD conversions |
 | [WO90006](WO90006.md) | `reserve` | `chatgpt-coordinator` | `RESERVED` | WAITING_DEPS | P1 | `WO90002`, `WO90005`, `WO70082`, `WO70091`, `WO70094` | Extend Stage 3 ranking and evidence-gated 1D XML preview |
@@ -100,6 +91,7 @@ The lifecycle value in `WO_META.status` is distinct from the effective dependenc
 
 | WO | Lane | Priority | Owner | Closed/Claimed Timestamp | Title |
 |---|---|---|---|---|---|
+| [WO90000](WO90000.md) | `reserve` | P1 | `chatgpt-coordinator` | `2026-11-30T14:16:24Z` | Implement exact per-call SH-2 call-state snapshots and branch alternatives |
 | [WO70089](WO70089.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-30T02:34:53Z` | Build the EL19A calibration access-pattern coverage matrix |
 | [WO70088](WO70088.md) | `aistudio` | P1 | `aistudio-sh705x-worker2` | `2026-11-29T22:56:43Z` | Trace first consumers for selected non-ignition EL19A map families |
 | [WO70087](WO70087.md) | `aistudio` | P1 | `aistudio-sh705x-worker3` | `2026-11-30T01:20:00Z` | Publish EL19A 1.2 with a provisional ignition-map family and object confidence metadata |
@@ -124,7 +116,6 @@ The lifecycle value in `WO_META.status` is distinct from the effective dependenc
 | [WO70064](WO70064.md) | `aistudio` | P3 | `aistudio-workbench-worker2` | `2026-11-29T12:40:00Z` | Refactor workbench command boundaries after regression hardening |
 | [WO70063](WO70063.md) | `aistudio` | P2 | `aistudio-workbench-worker2` | `2026-11-29T07:48:37Z` | Build a non-destructive legacy work-order metadata sidecar |
 | [WO70062](WO70062.md) | `aistudio` | P2 | `aistudio-workbench-design-worker1` | `2026-11-29T06:52:40Z` | Audit safe structured-metadata backfill for legacy work orders |
-| [WO70061](WO70061.md) | `aistudio` | P1 | `aistudio-workbench-worker2` | `2026-11-29T12:10:00Z` | Implement multi-donor scalar alignment and duplicate safeguards |
 <!-- WO_AUTO_DASHBOARD_END -->
 
 ## QUICK START — worker entry point
