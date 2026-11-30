@@ -130,10 +130,10 @@ jobs:
       - name: Reconcile EL19A scanner inventory and extract exact ROM anchor bytes
         run: |
           python3 - <<'PY'
-          import csv, hashlib, json, xml.etree.ElementTree as ET
+          import csv, hashlib, json, os, xml.etree.ElementTree as ET
           from pathlib import Path
 
-          out = Path("$RUNNER_TEMP/sh7058-cross-rom-exports")
+          out = Path(os.environ["RUNNER_TEMP"]) / "sh7058-cross-rom-exports"
           data = json.loads((out / "cross_rom_scan.json").read_text(encoding="utf-8"))
           target = next(s for s in data["scans"] if s.get("input", {}).get("path") == "VERSA f501.bin")
           rom = Path("VERSA f501.bin").read_bytes()
@@ -298,6 +298,12 @@ jobs:
           mkdir -p EVIDENCE/SH7058_CROSS_ROM_SCANS_V1
           cp "$RUNNER_TEMP/sh7058-cross-rom-exports/cross_rom_scan.json" EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/
           cp "$RUNNER_TEMP/sh7058-cross-rom-exports/export_manifest.json" EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/
+          cp "$RUNNER_TEMP/sh7058-cross-rom-exports/el19a_rom_anchor_payloads.json" EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/
+          cp "$RUNNER_TEMP/sh7058-cross-rom-exports/wo70006_el19a_291_base_reconciliation.tsv" EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/
+          cp "$RUNNER_TEMP/sh7058-cross-rom-exports/wo70006_xml_addresses_not_in_scanner.tsv" EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/
+          cp "$RUNNER_TEMP/sh7058-cross-rom-exports/wo70006_cross_rom_comparisons.json" EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/
+          cp "$RUNNER_TEMP/sh7058-cross-rom-exports/wo70006_machine_reconciliation_summary.json" EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/
+          cp "$RUNNER_TEMP/sh7058-cross-rom-exports/wo70006_reconciliation_manifest.json" EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/
           cp -R "$RUNNER_TEMP/sh7058-cross-rom-exports/tsv" EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/
           git add EVIDENCE/SH7058_CROSS_ROM_SCANS_V1
           git config user.name "github-actions[bot]"
