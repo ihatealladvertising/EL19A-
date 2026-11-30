@@ -51,7 +51,6 @@ Edit this JSON block to add, remove, transfer or reorder an active assignment. E
       "work_orders": [
         "WO70093",
         "WO70094",
-        "WO70097",
         "WO70098",
         "WO70101"
       ]
