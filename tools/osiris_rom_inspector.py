@@ -34,6 +34,7 @@ class OsirisSection:
     payload_len: int
     total_record_len: int
     flags: int
+    opaque_word_hex: str
     data_offset: int
     data_sha256: str
 
@@ -131,14 +132,21 @@ def parse_osiris_container(raw: bytes, source_name: str = "<memory>") -> OsirisC
         else:
             break
 
-        if pos + tlen + 12 > len(raw):
+        # Each record is: tag + three LE u32 fields + four opaque bytes + payload.
+        # The fourth word is part of the record header, not the payload.
+        if pos + tlen + 16 > len(raw):
             break
 
         payload_len, total_rec_len, flags = struct.unpack_from("<III", raw, pos + tlen)
-        data_offset = pos + tlen + 12
+        opaque_word = raw[pos + tlen + 12 : pos + tlen + 16]
+        data_offset = pos + tlen + 16
         end_offset = pos + total_rec_len
 
-        if total_rec_len < tlen + 12 or end_offset > len(raw) or data_offset + payload_len > end_offset:
+        if (
+            total_rec_len < tlen + 16
+            or end_offset > len(raw)
+            or data_offset + payload_len > end_offset
+        ):
             break
 
         tag_name = tag_raw.decode("ascii").strip()
@@ -153,6 +161,7 @@ def parse_osiris_container(raw: bytes, source_name: str = "<memory>") -> OsirisC
                 payload_len=payload_len,
                 total_record_len=total_rec_len,
                 flags=flags,
+                opaque_word_hex=opaque_word.hex(),
                 data_offset=data_offset,
                 data_sha256=sec_hash,
             )
