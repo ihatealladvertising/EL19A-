@@ -33,6 +33,8 @@ META_RE = re.compile(
 )
 AUTO_BLOCK_START = "<!-- WO_AUTO_DASHBOARD_START -->"
 AUTO_BLOCK_END = "<!-- WO_AUTO_DASHBOARD_END -->"
+QUEUE_BLOCK_START = "<!-- WO_QUEUE_DATA_START -->"
+QUEUE_BLOCK_END = "<!-- WO_QUEUE_DATA_END -->"
 
 WO_FILE_RE = re.compile(r"^WO(\d+)\.md$")
 WO_ID_RE = re.compile(r"^WO(\d+)$")
@@ -261,6 +263,122 @@ def load_all_wos(control_dir: pathlib.Path, pins: Dict[str, Any]) -> List[WorkOr
     return records
 
 
+
+def load_live_queue_config(control_dir: pathlib.Path) -> Optional[Dict[str, Any]]:
+    """Read the single authoritative FIFO block embedded in active_work_orders.md."""
+    register_path = control_dir / "active_work_orders.md"
+    if not register_path.exists():
+        return None
+    text = register_path.read_text(encoding="utf-8")
+    has_start = QUEUE_BLOCK_START in text
+    has_end = QUEUE_BLOCK_END in text
+    if not has_start and not has_end:
+        return None
+    if has_start != has_end or text.count(QUEUE_BLOCK_START) != 1 or text.count(QUEUE_BLOCK_END) != 1:
+        raise ValueError("queue-data markers must occur exactly once as a matched pair")
+    match = re.search(re.escape(QUEUE_BLOCK_START) + r"\s*(.*?)\s*" + re.escape(QUEUE_BLOCK_END), text, re.DOTALL)
+    if not match:
+        raise ValueError("queue-data block could not be parsed")
+    try:
+        config = json.loads(match.group(1))
+    except Exception as exc:
+        raise ValueError(f"queue-data JSON is invalid: {exc}") from exc
+    if not isinstance(config, dict) or config.get("schema") != "wo-queue-v1":
+        raise ValueError("queue-data schema must be 'wo-queue-v1'")
+    if not isinstance(config.get("queues"), list):
+        raise ValueError("queue-data 'queues' must be a list")
+    return config
+
+
+def effective_queue_state(rec: WorkOrderRecord, by_id: Dict[str, WorkOrderRecord]) -> Tuple[str, List[str]]:
+    """Separate lifecycle status from dispatch eligibility and report exact blockers."""
+    missing = [dep for dep in rec.depends_on if dep not in by_id]
+    if missing:
+        return "MISSING_DEPS", missing
+    waiting = [dep for dep in rec.depends_on if by_id[dep].status != "CLOSED"]
+    if waiting:
+        return "WAITING_DEPS", [f"{dep} ({by_id[dep].status})" for dep in waiting]
+    if rec.status == "CLAIMED":
+        return "ACTIVE", []
+    if rec.status in {"RESERVED", "BLOCKED"}:
+        return "READY", []
+    return rec.status, []
+
+
+def validate_live_queues(
+    control_dir: pathlib.Path,
+    pins: Dict[str, Any],
+    records: Sequence[WorkOrderRecord],
+) -> List[str]:
+    """Validate FIFO structure, ownership, lifecycle and dependency references."""
+    register_path = control_dir / "active_work_orders.md"
+    if not register_path.exists():
+        return []
+    try:
+        config = load_live_queue_config(control_dir)
+    except ValueError as exc:
+        return [f"active_work_orders.md: {exc}"]
+    if config is None:
+        return ["active_work_orders.md: missing authoritative WO_QUEUE_DATA block"]
+    errors: List[str] = []
+    by_id = {rec.wo_id: rec for rec in records}
+    seen_slots = set()
+    seen_work_orders: Dict[str, str] = {}
+    lanes = pins.get("lanes", {})
+    for index, queue in enumerate(config["queues"]):
+        prefix = f"active_work_orders.md queue[{index}]"
+        if not isinstance(queue, dict):
+            errors.append(f"{prefix}: must be an object")
+            continue
+        slot = str(queue.get("slot", "")).strip()
+        owner = str(queue.get("owner", "")).strip()
+        lane = str(queue.get("lane", "")).strip()
+        work_orders = queue.get("work_orders")
+        if not slot:
+            errors.append(f"{prefix}: missing slot")
+        elif slot.casefold() in seen_slots:
+            errors.append(f"{prefix}: duplicate slot {slot!r}")
+        else:
+            seen_slots.add(slot.casefold())
+        if not owner:
+            errors.append(f"{prefix}: missing owner")
+        if lane not in lanes:
+            errors.append(f"{prefix}: unknown lane {lane!r}")
+        if not isinstance(work_orders, list):
+            errors.append(f"{prefix}: work_orders must be a list")
+            continue
+        local_seen = set()
+        for position, wo_id in enumerate(work_orders, start=1):
+            item_prefix = f"{prefix} {slot or '?'} position {position}"
+            if not isinstance(wo_id, str) or not WO_ID_RE.match(wo_id):
+                errors.append(f"{item_prefix}: invalid work-order ID {wo_id!r}")
+                continue
+            if wo_id in local_seen:
+                errors.append(f"{item_prefix}: duplicate {wo_id} in the same FIFO")
+                continue
+            local_seen.add(wo_id)
+            if wo_id in seen_work_orders:
+                errors.append(f"{item_prefix}: {wo_id} is already assigned to {seen_work_orders[wo_id]}")
+                continue
+            seen_work_orders[wo_id] = slot or f"queue[{index}]"
+            rec = by_id.get(wo_id)
+            if rec is None:
+                errors.append(f"{item_prefix}: work order {wo_id} has no CONTROL/{wo_id}.md record")
+                continue
+            if not rec.has_meta:
+                errors.append(f"{item_prefix}: queued work order {wo_id} must have structured WO_META")
+            if rec.owner != owner:
+                errors.append(f"{item_prefix}: owner mismatch for {wo_id}: queue={owner!r}, metadata={rec.owner!r}")
+            if rec.lane != lane:
+                errors.append(f"{item_prefix}: lane mismatch for {wo_id}: queue={lane!r}, metadata={rec.lane!r}")
+            if rec.status not in {"RESERVED", "CLAIMED", "BLOCKED"}:
+                errors.append(f"{item_prefix}: {wo_id} has non-runnable lifecycle {rec.status!r}")
+            for dep in rec.depends_on:
+                if dep not in by_id:
+                    errors.append(f"{item_prefix}: {wo_id} has missing dependency {dep}")
+    return errors
+
+
 def is_strict_record(rec: WorkOrderRecord, pins: Dict[str, Any], forced_files: Sequence[str]) -> bool:
     if rec.has_meta:
         return True
@@ -297,6 +415,7 @@ def validate_repo(
                 )
 
     records = load_all_wos(control_dir, pins)
+    errors.extend(validate_live_queues(control_dir, pins, records))
     seen_ids: Dict[str, pathlib.Path] = {}
     banned_owners = {t.strip().lower() for t in pins.get("banned_owner_tokens", [])}
     lanes = pins.get("lanes", {})
@@ -482,6 +601,8 @@ def build_dashboard_markdown(
     blocked = [r for r in v4_records if r.status == "BLOCKED"]
     reserved = [r for r in v4_records if r.status == "RESERVED"]
     closed_v4 = sorted([r for r in v4_records if r.status == "CLOSED"], key=lambda r: -r.num_id)
+    closed_v4_total = len(closed_v4)
+    queue_config = load_live_queue_config(control_dir)
 
     lines: List[str] = [
         "# EL19A — Auto-Generated Work-Order Ownership Dashboard",
@@ -553,36 +674,68 @@ def build_dashboard_markdown(
     else:
         lines.append("_No active hex/key scope locks held._")
 
-    lines.extend(["", "## Structured Queue & Dependency Unblocking", ""])
-    queue_items = sorted(
-        blocked + reserved,
-        key=lambda r: (r.lane.casefold(), r.owner.casefold(), r.num_id),
-    )
-    if queue_items:
-        lines.extend([
-            "The lifecycle value in `WO_META.status` is distinct from the effective dependency state. `RESERVED` plus all dependencies `CLOSED` is **READY**; do not treat `RESERVED` as unavailable. This inventory shows every queued owner; execution order still comes from the current worker FIFO in `active_work_orders.md`.",
-            "",
-            "| WO | Lane | Owner | Declared Lifecycle | Effective State | Priority | Depends On | Title |",
-            "|---|---|---|---|---|---|---|---|",
-        ])
-        for r in queue_items:
-            deps_done = all(
-                (dep in by_id and by_id[dep].status == "CLOSED")
-                for dep in r.depends_on
-            )
-            if r.status == "BLOCKED":
-                eff = "**READY (deps CLOSED)**" if deps_done else "BLOCKED"
-            else:
-                eff = "READY" if deps_done else "WAITING_DEPS"
-            deps_str = ", ".join(f"`{d}`" for d in r.depends_on) or "—"
-            owner_str = f"`{r.owner}`" if r.owner else "`unassigned`"
-            lines.append(
-                f"| [{r.wo_id}]({r.wo_id}.md) | `{r.lane}` | {owner_str} | `{r.status}` | {eff} | {r.priority} | {deps_str} | {r.title} |"
-            )
+    lines.extend(["", "## Worker FIFO Queues & Dependency Readiness", ""])
+    if queue_config is None:
+        lines.append("QUEUE CONFIGURATION MISSING — dispatch is disabled until the FIFO block in active_work_orders.md is restored.")
     else:
-        lines.append("_No queued v4 RESERVED/BLOCKED work orders._")
+        queue_summary_rows: List[str] = []
+        queue_detail_rows: List[str] = []
+        total_depth = total_ready = total_active = total_waiting = total_missing = 0
+        for queue in queue_config["queues"]:
+            slot = str(queue.get("slot", "Unknown slot"))
+            owner = str(queue.get("owner", ""))
+            lane = str(queue.get("lane", ""))
+            rows = []
+            for position, wo_id in enumerate(queue.get("work_orders", []), start=1):
+                rec = by_id.get(wo_id)
+                if rec is None:
+                    state, blockers, title, lifecycle = "MISSING_RECORD", ["work-order report not found"], "—", "—"
+                else:
+                    state, blockers = effective_queue_state(rec, by_id)
+                    title, lifecycle = rec.title, rec.status
+                rows.append((position, wo_id, lifecycle, state, blockers, title))
+            counts = {state: sum(1 for row in rows if row[3] == state)
+                      for state in ("READY", "ACTIVE", "WAITING_DEPS", "MISSING_DEPS")}
+            depth = len(rows)
+            next_ready = next((row for row in rows if row[3] == "READY"), None)
+            next_text = f"{next_ready[1]} (position {next_ready[0]})" if next_ready else "none"
+            queue_summary_rows.append(
+                f"| {slot} | {owner} | {lane} | **{depth}** | {counts['READY']} | {counts['ACTIVE']} | "
+                f"{counts['WAITING_DEPS']} | {counts['MISSING_DEPS']} | {next_text} |"
+            )
+            total_depth += depth
+            total_ready += counts["READY"]
+            total_active += counts["ACTIVE"]
+            total_waiting += counts["WAITING_DEPS"]
+            total_missing += counts["MISSING_DEPS"]
+            for position, wo_id, lifecycle, state, blockers, title in rows:
+                blocker_text = ", ".join(blockers) if blockers else "—"
+                queue_detail_rows.append(
+                    f"| {slot} | {position} | [{wo_id}]({wo_id}.md) | {lifecycle} | {state} | {blocker_text} | {title} |"
+                )
+        lines.append(
+            f"ASSIGNED DEPTH: {total_depth} · READY: {total_ready} · ACTIVE: {total_active} · "
+            f"WAITING_DEPS: {total_waiting} · MISSING_DEPS: {total_missing}"
+        )
+        lines.extend([
+            "",
+            "| Slot | Owner | Lane | Depth | READY | ACTIVE | WAITING_DEPS | MISSING_DEPS | Next runnable |",
+            "|---|---|---|---:|---:|---:|---:|---:|---|",
+            *queue_summary_rows,
+            "",
+            "Depth counts assigned non-closed WOs. READY counts work claimable now. Depth greater than zero with READY equal to zero means the FIFO is blocked, not empty. The first READY item in FIFO order is next; a prior WAITING_DEPS item does not block a later independent READY item.",
+            "",
+            "### FIFO detail",
+            "",
+            "| Slot | Position | WO | Lifecycle | Effective state | Exact blockers | Title |",
+            "|---|---:|---|---|---|---|---|",
+            *queue_detail_rows,
+        ])
+        if total_depth == 0:
+            lines.append("No work orders are assigned to the configured FIFOs.")
 
     lines.extend(["", "## Recent Closed Structured Work Orders", ""])
+    lines.append(f"Showing the newest {min(25, closed_v4_total)} of {closed_v4_total} CLOSED structured WOs, ordered by WO number. Older reports remain available at CONTROL/WO<ID>.md; they are not missing from the registry.")
     if closed_v4:
         lines.extend([
             "| WO | Lane | Priority | Owner | Closed/Claimed Timestamp | Title |",
