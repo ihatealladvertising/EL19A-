@@ -1282,6 +1282,7 @@ def build_bounded_cfg(
     return {
         "blocks": sorted(blocks_by_id.values(), key=lambda b: b["start_pc"]),
         "edges": edges,
+        "call_site_states": call_site_states,
         "merges": merges,
         "unknown_transitions": unknown_transitions,
         "unsupported_transitions": unsupported_transitions,
