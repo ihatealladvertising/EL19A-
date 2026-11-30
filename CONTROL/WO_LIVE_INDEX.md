@@ -47,10 +47,8 @@ The lifecycle value in `WO_META.status` is distinct from the effective dependenc
 | [WO70090](WO70090.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P1 | `WO70071`, `WO70076`, `WO70089` | Trace direct-indexed calibration arrays, matrices and descriptor banks |
 | [WO70091](WO70091.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P1 | `WO70090` | Recover complete extents for scalar and non-helper one-dimensional calibration candidates |
 | [WO70092](WO70092.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P1 | `WO70071`, `WO70091` | Resolve bounded computed and indirect calibration access paths |
-| [WO70087](WO70087.md) | `aistudio` | `aistudio-sh705x-worker3` | `RESERVED` | READY | P1 | `WO70031`, `WO70051`, `WO70053`, `WO70054`, `WO70078`, `WO70083` | Publish EL19A 1.2 with a provisional ignition-map family and object confidence metadata |
 | [WO70093](WO70093.md) | `aistudio` | `aistudio-sh705x-worker3` | `RESERVED` | WAITING_DEPS | P1 | `WO70087`, `WO70089`, `WO70090` | Reconcile MR18DE transmission and mode-selected calibration banks |
 | [WO70094](WO70094.md) | `aistudio` | `aistudio-sh705x-worker3` | `RESERVED` | WAITING_DEPS | P1 | `WO70090`, `WO70091`, `WO70093` | Build the target-linked MR20DE, M4R and Nissan A2L symbol crosswalk |
-| [WO70048](WO70048.md) | `aistudio` | `aistudio-xml-evidence-worker3` | `RESERVED` | READY | P1 | `WO70017`, `WO70026`, `WO70039` | Recursive EVIDENCE XML inventory and cross-ROM calibration-source reconciliation |
 
 ## Recent Closed Structured Work Orders
 
