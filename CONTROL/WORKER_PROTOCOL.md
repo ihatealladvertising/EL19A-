@@ -2,7 +2,11 @@
 
 **Operating mode:** Three workers share one evidence-led task system. Workers 1 and 3 provide investigation and direction; Worker 2 is the local execution worker. The live register is the only task queue. Keep worker instructions and handoffs simple.
 
-**Authority:** CONTROL/active_work_orders.md is the sole live queue and lifecycle authority. This file defines execution rules. These rules supersede older coordinator-only, parity-pick, self-selection prohibition, separate-branch and PR instructions retained in historical notes. Ordinary technical work remains independent across lanes; the temporary integration lock below is the only cross-lane publication pause.
+**Authority:** CONTROL/active_work_orders.md is the sole live queue and lifecycle authority. This file defines execution rules.
+
+**Queue format (authoritative):** The single WO_QUEUE_DATA_START/END JSON block in CONTROL/active_work_orders.md is the only FIFO assignment source. CONTROL/WO_LIVE_INDEX.md and the embedded dashboard are generated eligibility views, not assignment sources. Historical register archives, WO closeout prose, pending-publication ledgers and old queue-depth snapshots never assign work. The registry validates each queued WO's existence, structured metadata, owner, lane and dependency references.
+
+**Depth is not readiness:** queue depth counts assigned, non-closed WOs; READY counts claimable WOs after dependency evaluation. A lane with depth greater than zero and READY equal to zero has work waiting on dependencies and must stop execution without declaring its FIFO empty, deleting items or taking another lane's WOs. Missing dependency IDs are validation errors and display as MISSING_DEPS, not an indefinite wait. These rules supersede older coordinator-only, parity-pick, self-selection prohibition, separate-branch and PR instructions retained in historical notes. Ordinary technical work remains independent across lanes; the temporary integration lock below is the only cross-lane publication pause.
 
 ## Permanent EL19A definition-progress override — user-directed
 
