@@ -358,7 +358,54 @@
         ]
       ]
     },
-    "T_XOR_S_equal_to_any_same_offset_donor_XOR_or_subtraction": 0
+    "T_XOR_S_equal_to_any_same_offset_donor_XOR_or_subtraction": 0,
+    "T_XOR_S_equal_to_each_same_offset_donor_XOR_or_subtraction": {
+      "EL13A_XOR_8W83B": 0,
+      "EL13A_XOR_f501": 0,
+      "8W83B_XOR_f501": 0,
+      "EL13A_MINUS_8W83B": 0,
+      "EL13A_MINUS_f501": 0
+    },
+    "T_MINUS_S_equal_to_each_same_offset_donor_XOR_or_subtraction": {
+      "EL13A_XOR_8W83B": 0,
+      "EL13A_XOR_f501": 0,
+      "8W83B_XOR_f501": 0,
+      "EL13A_MINUS_8W83B": 0,
+      "EL13A_MINUS_f501": 0
+    },
+    "T_MINUS_S_equal_to_any_same_offset_donor_XOR_or_subtraction": 0,
+    "arithmetic_test": {
+      "word_size": 4,
+      "byte_order": "big-endian",
+      "operation_definitions": {
+        "T_XOR_S": "T_word XOR S_word",
+        "T_MINUS_S": "(T_word - S_word) mod 2^32"
+      },
+      "donor_streams": [
+        "EL13A_XOR_8W83B",
+        "EL13A_XOR_f501",
+        "8W83B_XOR_f501",
+        "EL13A_MINUS_8W83B",
+        "EL13A_MINUS_f501"
+      ],
+      "test": "Compare each Osiris per-word difference stream with each donor per-word stream at the same offset.",
+      "matches_per_stream": {
+        "T_XOR_S": {
+          "EL13A_XOR_8W83B": 0,
+          "EL13A_XOR_f501": 0,
+          "8W83B_XOR_f501": 0,
+          "EL13A_MINUS_8W83B": 0,
+          "EL13A_MINUS_f501": 0
+        },
+        "T_MINUS_S": {
+          "EL13A_XOR_8W83B": 0,
+          "EL13A_XOR_f501": 0,
+          "8W83B_XOR_f501": 0,
+          "EL13A_MINUS_8W83B": 0,
+          "EL13A_MINUS_f501": 0
+        }
+      }
+    }
   },
   "recurring_T_XOR_S_words": {
     "0x183C6370": {
