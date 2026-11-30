@@ -1020,6 +1020,7 @@ def build_v02_trace_graph(
             "merges": raw_cfg["merges"],
             "unknown_transitions": raw_cfg["unknown_transitions"],
             "unsupported_transitions": raw_cfg["unsupported_transitions"],
+            "call_site_states": raw_cfg.get("call_site_states", []),
         }
         extra_boundaries.extend(raw_cfg["boundaries"])
         for xf in raw_cfg.get("transforms", []):
@@ -1208,6 +1209,57 @@ def build_v02_trace_graph(
         for node in v01_graph.get("nodes", [])
         if isinstance(node, Mapping) and node.get("kind") == "consumer"
     ]
+    cfg_call_site_states: List[Dict[str, Any]] = []
+    cfg_call_site_state_status = "unavailable_no_rom_bytes"
+    if cfg_doc is not None:
+        call_pc_rows = [
+            row for row in raw_cfg.get("call_site_states", [])
+            if int(row.get("call_pc", -1)) == call_pc
+        ]
+        if not call_pc_rows:
+            cfg_call_site_state_status = "unresolved_call_pc_not_reached"
+            extra_boundaries.append({
+                "boundary_id": f"cfg-call-state-missing-0x{call_pc:05X}",
+                "at_node": None,
+                "reason": "The bounded CFG did not produce a call-site state snapshot for the exact call PC.",
+                "required_evidence": f"Decoded caller path reaching call PC 0x{call_pc:05X} within configured CFG bounds",
+                "status": "unresolved",
+            })
+        for row in call_pc_rows:
+            processor_helper_ea = row.get("helper_ea")
+            if processor_helper_ea is not None and int(processor_helper_ea) != helper_ea:
+                extra_boundaries.append({
+                    "boundary_id": f"cfg-call-helper-mismatch-0x{call_pc:05X}-0x{int(processor_helper_ea):05X}",
+                    "at_node": None,
+                    "reason": (
+                        f"CFG path resolves call PC 0x{call_pc:05X} to 0x{int(processor_helper_ea):05X}, "
+                        f"which conflicts with exact graph call_ref helper 0x{helper_ea:05X}; path not attached."
+                    ),
+                    "required_evidence": "Exact path-specific callee resolution reconciling the graph call_ref helper",
+                    "status": "unresolved",
+                })
+                continue
+            attached = dict(row)
+            attached.update({
+                "target_ea": target_ea,
+                "reference_helper_ea": helper_ea,
+                "processor_helper_ea": processor_helper_ea,
+                "helper_identity_status": (
+                    "processor_resolved_exact_match"
+                    if processor_helper_ea is not None
+                    else "reference_only_cfg_helper_unresolved"
+                ),
+            })
+            cfg_call_site_states.append(attached)
+        if cfg_call_site_states:
+            cfg_call_site_state_status = (
+                "processor_resolved_exact_match"
+                if any(x["processor_helper_ea"] is not None for x in cfg_call_site_states)
+                else "reference_only_cfg_helper_unresolved"
+            )
+        elif call_pc_rows:
+            cfg_call_site_state_status = "unresolved_helper_identity_conflict"
+
     call_state = {
         "call_site_id": f"call-{target_ea:08X}-{call_pc:08X}-{helper_ea:08X}",
         "target_ea": target_ea,
@@ -1226,6 +1278,8 @@ def build_v02_trace_graph(
         "transforms": cfg_transforms,
         "result_destinations": result_dests,
         "consumer_refs": consumer_refs,
+        "cfg_call_site_states": cfg_call_site_states,
+        "cfg_call_site_state_status": cfg_call_site_state_status,
     }
 
     addr_records, addr_boundaries = build_address_records_from_graph(v01_graph)

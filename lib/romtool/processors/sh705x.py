@@ -1135,6 +1135,150 @@ def build_bounded_cfg(
             seen_bids.add(b["boundary_id"])
             dedup_boundaries.append(b)
 
+    # Recover exact call-entry state for every retained incoming path. The CFG
+    # already records all alternatives in incoming_by_pc; replay only the
+    # decoded instructions within each basic block using the canonical stepper.
+    # This is intentionally not a second decoder or a whole-function fixpoint.
+    block_entry_paths: Dict[int, list] = {
+        entry_pc: [{
+            "state_id": f"entry-{entry_pc:05X}",
+            "incoming_edge_id": None,
+            "registers": dict(init_regs),
+            "origins": dict(init_orig),
+            "gbr_preserved": True,
+            "is_back_edge": False,
+        }]
+    }
+    for at_pc, alternatives in incoming_by_pc.items():
+        block_entry_paths.setdefault(at_pc, []).extend(alternatives)
+
+    edges_by_id = {edge.get("edge_id"): edge for edge in edges}
+    call_site_states: list = []
+    for block_start in sorted(block_entry_paths):
+        block = blocks_by_id.get(f"blk-{block_start:05X}")
+        if block is None:
+            # The worklist may have hit its bound before this queued entry was
+            # decoded. Its absence remains covered by the CFG boundary records.
+            continue
+        paths = sorted(
+            block_entry_paths[block_start],
+            key=lambda row: str(row.get("state_id", "")),
+        )
+        for path in paths:
+            regs = dict(path.get("registers", {}))
+            origins = dict(path.get("origins", {}))
+            incoming_edge_id = path.get("incoming_edge_id")
+            incoming_edge = edges_by_id.get(incoming_edge_id)
+            is_back_edge = bool(path.get("is_back_edge"))
+            for insn in block.get("instructions", []):
+                if insn.get("decode_status") != "supported":
+                    break
+                insn_pc = int(insn["pc"])
+                word = int(str(insn["word_hex"]), 16)
+                role = classify_control_flow(word)
+                if role == "linear":
+                    regs, origins = _step_simple_state(
+                        rom, insn_pc, word, regs, origins, [], []
+                    )
+                    continue
+                if role not in ("bsr", "indirect_jsr"):
+                    # This is a control-flow boundary, not a linear path.
+                    break
+
+                pre_slot_regs = dict(regs)
+                pre_slot_origins = dict(origins)
+                slot = classify_delay_slot(rom, insn_pc, role)
+                post_slot_regs = None
+                post_slot_origins = None
+                helper_ea = None
+                helper_resolution_status = "unresolved_delay_slot"
+                target_register = None
+                target_before = None
+                target_after = None
+
+                if slot.get("status") == "present" and slot.get("instruction_status") == "supported":
+                    slot_pc = int(slot["pc"])
+                    slot_word = int(slot["word"])
+                    post_slot_regs, post_slot_origins = _step_simple_state(
+                        rom, slot_pc, slot_word, pre_slot_regs, pre_slot_origins, [], []
+                    )
+                    if role == "bsr":
+                        helper_ea = bsr_target(insn_pc, word)
+                        helper_resolution_status = "resolved_direct_call"
+                    else:
+                        target_reg_num = decode_instruction(word).n
+                        target_register = f"R{target_reg_num}"
+                        target_before = pre_slot_regs.get(target_reg_num)
+                        target_after = post_slot_regs.get(target_reg_num)
+                        if target_before is None:
+                            helper_resolution_status = "unresolved_indirect_target"
+                        elif target_before != target_after:
+                            # The target register changes in the delay slot.
+                            # Do not guess which value the CPU latched.
+                            helper_resolution_status = "target_register_changed_in_delay_slot"
+                        else:
+                            helper_ea = target_before
+                            helper_resolution_status = "resolved_indirect_target"
+                elif slot.get("status") == "present":
+                    helper_resolution_status = "unsupported_delay_slot"
+
+                edge_basis = incoming_edge.get("basis", "unresolved") if incoming_edge else "derived"
+                edge_confidence = incoming_edge.get("confidence", "unknown") if incoming_edge else "high"
+                state_id = str(path.get("state_id", "state-unknown"))
+                call_site_states.append({
+                    "path_variant_id": f"callpath-{insn_pc:05X}-{state_id}",
+                    "state_id": state_id,
+                    "caller_entry_pc": entry_pc,
+                    "block_id": block["block_id"],
+                    "block_resolution_status": block.get("resolution_status", "resolved"),
+                    "call_pc": insn_pc,
+                    "call_kind": role,
+                    "call_instruction_word_hex": f"0x{word:04X}",
+                    "incoming_edge_id": incoming_edge_id,
+                    "path_basis": edge_basis,
+                    "path_confidence": edge_confidence,
+                    "is_back_edge": is_back_edge,
+                    "path_status": "unresolved_back_edge" if is_back_edge else "bounded_path_observation",
+                    "delay_slot": {
+                        "pc": slot.get("pc"),
+                        "word_hex": slot.get("word_hex"),
+                        "status": slot.get("status"),
+                        "instruction_status": slot.get("instruction_status"),
+                        "reason": slot.get("reason"),
+                    },
+                    "pre_delay_slot_registers": {
+                        f"R{reg}": pre_slot_regs.get(reg) for reg in range(16)
+                    },
+                    "pre_delay_slot_origins": {
+                        f"R{reg}": pre_slot_origins.get(reg, "unknown") for reg in range(16)
+                    },
+                    "helper_entry_registers": (
+                        {f"R{reg}": post_slot_regs.get(reg) for reg in range(16)}
+                        if post_slot_regs is not None else None
+                    ),
+                    "helper_entry_origins": (
+                        {f"R{reg}": post_slot_origins.get(reg, "unknown") for reg in range(16)}
+                        if post_slot_origins is not None else None
+                    ),
+                    "helper_entry_status": (
+                        "modeled_after_delay_slot" if post_slot_regs is not None
+                        else "unresolved_delay_slot"
+                    ),
+                    "target_register": target_register,
+                    "target_register_pre_slot_value": target_before,
+                    "target_register_post_slot_value": target_after,
+                    "helper_ea": helper_ea,
+                    "helper_resolution_status": helper_resolution_status,
+                    "evidence_refs": [default_evidence_ref],
+                })
+                # A basic block ends at its call terminator; there is no later
+                # instruction to replay for this call path.
+                break
+
+    call_site_states.sort(
+        key=lambda row: (row["call_pc"], row["path_variant_id"])
+    )
+
     return {
         "blocks": sorted(blocks_by_id.values(), key=lambda b: b["start_pc"]),
         "edges": edges,

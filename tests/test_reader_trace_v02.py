@@ -838,5 +838,51 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
                         )
 
 
+class ReaderTraceCallSiteSnapshotTests(unittest.TestCase):
+    def test_branch_alternatives_reach_same_call_and_delay_slot_is_captured(self):
+        rom = _pack_words(0x200, {
+            0x100: 0x8902,  # bt 0x108
+            0x102: 0xE501,  # mov #1,r5
+            0x104: 0xA002,  # bra 0x10C
+            0x106: 0x0009,  # delay-slot nop
+            0x108: 0xE502,  # mov #2,r5
+            0x10A: 0x0009,  # nop
+            0x10C: 0x410B,  # jsr @r1
+            0x10E: 0xE607,  # delay slot: mov #7,r6
+        })
+        cfg = build_bounded_cfg(rom, 0x100, initial_registers={1: 0x22000})
+        rows = [x for x in cfg.get("call_site_states", []) if x["call_pc"] == 0x10C]
+        self.assertEqual(len(rows), 2)
+        self.assertEqual({x["pre_delay_slot_registers"]["R5"] for x in rows}, {1, 2})
+        self.assertTrue(all(x["helper_entry_registers"]["R6"] == 7 for x in rows))
+        self.assertTrue(all(x["helper_ea"] == 0x22000 for x in rows))
+        self.assertEqual(len({x["path_variant_id"] for x in rows}), 2)
+        again = build_bounded_cfg(rom, 0x100, initial_registers={1: 0x22000})
+        self.assertEqual(rows, [x for x in again["call_site_states"] if x["call_pc"] == 0x10C])
+
+    def test_v02_adapter_attaches_only_call_pc_and_keeps_unresolved_helper_reference_separate(self):
+        rom = _pack_words(0x100, {0x10: 0x410B, 0x12: 0xE507})
+        base = _make_synthetic_v01_graph(rom, call_pc=0x10, helper_ea=0x22E10)
+        graph = build_v02_trace_graph(base, rom_bytes=rom)
+        self.assertEqual(validate_trace_graph(graph), [])
+        state = graph["call_state"]
+        self.assertEqual(state["cfg_call_site_state_status"], "reference_only_cfg_helper_unresolved")
+        self.assertEqual(len(state["cfg_call_site_states"]), 1)
+        row = state["cfg_call_site_states"][0]
+        self.assertEqual(row["target_ea"], base["target_object"]["ea"])
+        self.assertEqual(row["call_pc"], 0x10)
+        self.assertEqual(row["reference_helper_ea"], 0x22E10)
+        self.assertIsNone(row["processor_helper_ea"])
+        self.assertEqual(row["helper_entry_registers"]["R5"], 7)
+
+    def test_cfg_helper_mismatch_is_not_attached_to_exact_graph_call(self):
+        rom = _pack_words(0x100, {0x10: 0xB00E, 0x12: 0x0009})
+        base = _make_synthetic_v01_graph(rom, call_pc=0x10, helper_ea=0x0040, call_form="bsr")
+        graph = build_v02_trace_graph(base, rom_bytes=rom)
+        self.assertEqual(graph["call_state"]["cfg_call_site_states"], [])
+        self.assertEqual(graph["call_state"]["cfg_call_site_state_status"], "unresolved_helper_identity_conflict")
+        self.assertTrue(any("cfg-call-helper-mismatch" in b.get("boundary_id", "") for b in graph["unresolved_boundaries"]))
+
+
 if __name__ == "__main__":
     unittest.main()

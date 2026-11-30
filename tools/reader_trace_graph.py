@@ -191,6 +191,49 @@ def _validate_cfg(cfg: Mapping[str, Any], document: Mapping[str, Any], evidence_
             if item.get("status") != "unresolved":
                 _fail(f"cfg.{field}[{i}].status must be unresolved")
 
+    call_sites = cfg.get("call_site_states", [])
+    if not isinstance(call_sites, list):
+        _fail("cfg.call_site_states must be a list")
+    call_path_ids = set()
+    for i, state in enumerate(call_sites):
+        if not isinstance(state, Mapping):
+            _fail(f"cfg.call_site_states[{i}] must be an object")
+        path_id = state.get("path_variant_id")
+        if not isinstance(path_id, str) or not path_id.strip() or path_id in call_path_ids:
+            _fail(f"cfg.call_site_states[{i}] requires a unique path_variant_id")
+        call_path_ids.add(path_id)
+        for key in ("call_pc", "caller_entry_pc"):
+            if not _is_nonneg_int(state.get(key)):
+                _fail(f"cfg.call_site_states[{i}].{key} must be a non-negative integer")
+        if state.get("call_kind") not in {"bsr", "indirect_jsr"}:
+            _fail(f"cfg.call_site_states[{i}].call_kind is invalid")
+        if not isinstance(state.get("block_id"), str) or not state["block_id"].strip():
+            _fail(f"cfg.call_site_states[{i}].block_id is required")
+        if state.get("helper_ea") is not None and not _is_nonneg_int(state.get("helper_ea")):
+            _fail(f"cfg.call_site_states[{i}].helper_ea must be null or a non-negative integer")
+        if not isinstance(state.get("helper_resolution_status"), str):
+            _fail(f"cfg.call_site_states[{i}].helper_resolution_status is required")
+        if state.get("path_basis") not in EDGE_BASES:
+            _fail(f"cfg.call_site_states[{i}].path_basis is invalid")
+        if state.get("path_confidence") not in CONFIDENCE:
+            _fail(f"cfg.call_site_states[{i}].path_confidence is invalid")
+        delay = state.get("delay_slot")
+        if not isinstance(delay, Mapping) or delay.get("status") not in {"present", "unavailable"}:
+            _fail(f"cfg.call_site_states[{i}].delay_slot is invalid")
+        for map_key in ("pre_delay_slot_registers", "pre_delay_slot_origins"):
+            reg_map = state.get(map_key)
+            if not isinstance(reg_map, Mapping):
+                _fail(f"cfg.call_site_states[{i}].{map_key} must be an object")
+            if any(not re.fullmatch(r"R(?:[0-9]|1[0-5])", str(k)) for k in reg_map):
+                _fail(f"cfg.call_site_states[{i}].{map_key} has an invalid register key")
+        for map_key in ("helper_entry_registers", "helper_entry_origins"):
+            reg_map = state.get(map_key)
+            if reg_map is not None and not isinstance(reg_map, Mapping):
+                _fail(f"cfg.call_site_states[{i}].{map_key} must be an object or null")
+        refs = state.get("evidence_refs", [])
+        if not isinstance(refs, list) or any(ref not in evidence_ids for ref in refs):
+            _fail(f"cfg.call_site_states[{i}] contains unknown evidence_refs")
+
 
 def _validate_call_state(
     call_state: Mapping[str, Any],
@@ -286,6 +329,35 @@ def _validate_call_state(
     for ref in call_state["consumer_refs"]:
         if not isinstance(ref, str) or ref not in node_ids:
             _fail(f"call_state.consumer_refs contains unknown node {ref!r}")
+
+    if "cfg_call_site_states" in call_state:
+        variants = call_state["cfg_call_site_states"]
+        if not isinstance(variants, list):
+            _fail("call_state.cfg_call_site_states must be a list")
+        variant_ids = set()
+        for i, state in enumerate(variants):
+            if not isinstance(state, Mapping):
+                _fail(f"call_state.cfg_call_site_states[{i}] must be an object")
+            path_id = state.get("path_variant_id")
+            if not isinstance(path_id, str) or not path_id.strip() or path_id in variant_ids:
+                _fail(f"call_state.cfg_call_site_states[{i}] requires a unique path_variant_id")
+            variant_ids.add(path_id)
+            if state.get("target_ea") != call_state["target_ea"]:
+                _fail(f"call_state.cfg_call_site_states[{i}].target_ea must match call_state.target_ea")
+            if state.get("call_pc") != call_state["call_pc"]:
+                _fail(f"call_state.cfg_call_site_states[{i}].call_pc must match call_state.call_pc")
+            if state.get("reference_helper_ea") != call_state["helper_ea"]:
+                _fail(f"call_state.cfg_call_site_states[{i}].reference_helper_ea must match call_state.helper_ea")
+            processor_helper = state.get("processor_helper_ea")
+            if processor_helper is not None and processor_helper != call_state["helper_ea"]:
+                _fail(f"call_state.cfg_call_site_states[{i}] has conflicting processor helper identity")
+            if state.get("helper_identity_status") not in {
+                "processor_resolved_exact_match", "reference_only_cfg_helper_unresolved"
+            }:
+                _fail(f"call_state.cfg_call_site_states[{i}].helper_identity_status is invalid")
+            refs = state.get("evidence_refs", [])
+            if not isinstance(refs, list) or any(ref not in evidence_ids for ref in refs):
+                _fail(f"call_state.cfg_call_site_states[{i}] contains unknown evidence_refs")
 
 
 def _validate_helper_effects(effects: Any, evidence_ids: set[str]) -> None:
