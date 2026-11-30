@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — publish Osiris T/S and MR18 donor differential analysis
+**Purpose:** LOCKED — publish a read-only, hash-pinned comparison of stock/tuned Osiris ROMData over payload-relative 0x09000–0x11FFF, test T XOR S recurrences against donor consensus bytes, compare big-endian (T−S) mod 2^32, and preserve same-offset cross-donor XOR/subtraction results. No ROM inputs, parser, calibration XML, Findings, workbook, or active worker FIFO changes.
+**Lock acquired:** 2026-11-30 — latest main fetched; previous integration gate explicitly UNLOCKED.
+**State:** LOCKED
+
 **Integrator:** ChatGPT — release corrected Osiris record framing and rank-13/K-page evidence
 **Purpose:** UNLOCKED — corrected the prior erroneous 0x78 boundary to the observed record format (tag + three LE u32 fields + payload + trailing bytes), updated the canonical parser and regression fixture, replaced the rank-13 probe/crosswalk/report with 0x74-aligned results, and added a bounded K_page model test. No ROM inputs, EL19A calibration XML, Findings, workbook, or active worker FIFO changed.
 **Correction commits:** parser 9671ae87ee969e797cb102f1d06764ad93fa954a; regression fixture dc944e274fb66bf6d0b69a7ba0bb8e65ec46f201; rank-13 probe beb5a2791306cc71a93c15ba819090ed14cfebc0; TSV 2f8bbde930c5c83374a0828bd2725cfc2a5f7af3; corrected JSON 46823f1a2570b011348ec5d9c6ecd78fe602bb63; corrected report a3cd7e666af6e7fdf9b561acd13424327de50817; K-page JSON 71afca0d3a5453d3828317b7bf198c192a12b44d; K-page probe 0fc9b09e95686ebe9f6eb390c808d4885ba8dd9f; workbench import correction 97c6f2de28a2750cf143368615a8c29c24444316.
