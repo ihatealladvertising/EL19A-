@@ -135,9 +135,14 @@ Depth counts assigned non-closed WOs. READY is claimable now; WAITING_DEPS await
 
 ## Recent Closed Structured Work Orders
 
-Showing the newest 25 of 52 CLOSED structured WOs, ordered by WO number. Older reports remain available at CONTROL/WO<ID>.md; they are not missing from the registry.
+Showing the newest 25 of 57 CLOSED structured WOs, ordered by WO number. Older reports remain available at CONTROL/WO<ID>.md; they are not missing from the registry.
 | WO | Lane | Priority | Owner | Closed/Claimed Timestamp | Title |
 |---|---|---|---|---|---|
+| [WO90006](WO90006.md) | `reserve` | P1 | `chatgpt-coordinator` | `2026-11-30T16:58:01.813Z` | TRANSFERRED — Extend Stage 3 ranking and evidence-gated 1D XML preview |
+| [WO90005](WO90005.md) | `reserve` | P1 | `chatgpt-coordinator` | `2026-11-30T16:58:01.813Z` | TRANSFERRED — Verify target arithmetic against donor COMPU_METHOD conversions |
+| [WO90004](WO90004.md) | `reserve` | P2 | `chatgpt-coordinator` | `2026-11-30T16:58:01.813Z` | TRANSFERRED — Build dense A2L function anchors and bracketed local reference evidence |
+| [WO90003](WO90003.md) | `reserve` | P2 | `chatgpt-coordinator` | `2026-11-30T16:58:01.813Z` | TRANSFERRED — Enrich MR18 Nissan code lineage with typed function-profile evidence |
+| [WO90002](WO90002.md) | `reserve` | P1 | `chatgpt-coordinator` | `2026-11-30T16:58:01.813Z` | TRANSFERRED — Build reproducible production trace batches and exact INDEX joins |
 | [WO90001](WO90001.md) | `reserve` | P1 | `chatgpt-coordinator` | `2026-11-30T14:39:27Z` | Add typed RAM read/write provenance and bounded value origins |
 | [WO90000](WO90000.md) | `reserve` | P1 | `chatgpt-coordinator` | `2026-11-30T14:16:24Z` | Implement exact per-call SH-2 call-state snapshots and branch alternatives |
 | [WO70089](WO70089.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-30T02:34:53Z` | Build the EL19A calibration access-pattern coverage matrix |
@@ -158,11 +163,6 @@ Showing the newest 25 of 52 CLOSED structured WOs, ordered by WO number. Older r
 | [WO70070](WO70070.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-29T22:08:15Z` | Specify Reader Trace v0.2 control-flow and per-call provenance |
 | [WO70069](WO70069.md) | `aistudio` | P2 | `aistudio-sh705x-worker1` | `2026-11-29T21:53:19Z` | Extract the SH705x processor backend and Nissan ECU profiles |
 | [WO70068](WO70068.md) | `aistudio` | P2 | `aistudio-sh705x-worker2` | `2026-11-30T12:40:00Z` | Retire duplicate A2L parsers and the matcher fixed-buffer ROM loader |
-| [WO70067](WO70067.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-29T21:35:47Z` | Implement the R1 synthetic regression foundation for canonical SH705x data contracts |
-| [WO70066](WO70066.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-29T07:18:18Z` | Specify the remaining R1 synthetic regression matrix for canonical SH705x modules |
-| [WO70065](WO70065.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-29T07:03:44Z` | Prove or bound the EL19A file-offset versus ROM-effective-address domain |
-| [WO70064](WO70064.md) | `aistudio` | P3 | `aistudio-workbench-worker2` | `2026-11-29T12:40:00Z` | Refactor workbench command boundaries after regression hardening |
-| [WO70063](WO70063.md) | `aistudio` | P2 | `aistudio-workbench-worker2` | `2026-11-29T07:48:37Z` | Build a non-destructive legacy work-order metadata sidecar |
 <!-- WO_AUTO_DASHBOARD_END -->
 
 ## Dispatch rules
