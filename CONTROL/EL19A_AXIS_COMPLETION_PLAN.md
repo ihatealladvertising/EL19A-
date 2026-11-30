@@ -100,6 +100,8 @@ Trace unresolved curve readers in batches grouped by helper and caller family. R
 
 **Exit:** all 185 curves have either a supported physical domain/conversion, a supported raw/index/timer/RAM-query domain or a precise unresolved boundary. No donor-derived physical breakpoints are passed off as target fact.
 
+**Status: COMPLETE — WO70081 closed 2026-11-30.** The 286-row reader/query register covers all 185 deferred addresses, with separate call variants and explicit unresolved boundaries. Physical units remain unpromoted where target arithmetic does not prove them; FND-000035 / REC-000037 preserve the correction that strict-export source-only membership is not equivalent to absence of target bytes or reader evidence.
+
 ## 7. Canonical output contracts
 
 The workstream outputs are additive evidence artefacts; the address register v1 and existing XML/build baselines stay immutable.
