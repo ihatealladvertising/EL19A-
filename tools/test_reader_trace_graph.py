@@ -16,8 +16,14 @@ if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
 from reader_trace_graph import (
+    CFG_SCHEMA_VERSION,
+    SCHEMA_VERSION,
+    SCHEMA_VERSION_V0_2,
     TraceValidationError,
+    build_run_metadata,
     canonical_json,
+    compute_deterministic_id,
+    migrate_trace_graph_v01_to_v02,
     trace_sha256,
     validate_trace_graph,
     write_trace_graph,
@@ -200,6 +206,56 @@ class ReaderTraceGraphTests(unittest.TestCase):
             reread = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(digest, trace_sha256(reread))
             self.assertEqual(reread["trace_id"], graph["trace_id"])
+
+    def test_v02_additive_migration_and_unknown_minor_fields_ignored(self):
+        v01 = load_fixture()
+        before = copy.deepcopy(v01)
+        v02 = migrate_trace_graph_v01_to_v02(
+            v01,
+            additive_members={
+                "future_minor_extension": {"note": "ignored cleanly"},
+            },
+            run_id="test-v02-mig",
+            argv=["python3", "test_reader_trace_graph.py"],
+        )
+        self.assertEqual(v01, before)
+        self.assertEqual(v02["schema_version"], SCHEMA_VERSION_V0_2)
+        self.assertEqual(v02["migration"]["from_schema"], SCHEMA_VERSION)
+        self.assertEqual(v02["migration"]["to_schema"], SCHEMA_VERSION_V0_2)
+        self.assertEqual(v02["migration"]["dropped_members"], [])
+        self.assertTrue(v02["migration"]["golden_immutable"])
+        self.assertEqual(
+            v02["run_metadata"]["deterministic_id"],
+            compute_deterministic_id("test-v02-mig", v02),
+        )
+        warnings = validate_trace_graph(v02)
+        self.assertEqual(len(warnings), 1)
+
+    def test_v02_rejects_wall_clock_metadata_and_identity_mismatches(self):
+        v01 = load_fixture()
+        v02 = migrate_trace_graph_v01_to_v02(v01, run_id="test-v02-reject", argv=[])
+        bad_time = copy.deepcopy(v02)
+        bad_time["run_metadata"]["created_at"] = "2026-11-30T00:00:00Z"
+        with self.assertRaises(TraceValidationError):
+            validate_trace_graph(bad_time)
+
+        bad_cfg = copy.deepcopy(v02)
+        bad_cfg["cfg"] = {
+            "schema": CFG_SCHEMA_VERSION,
+            "entry_target_ea": 0xDEAD,
+            "entry_call_pc": v01["call_ref"]["call_pc"],
+            "helper_ea": v01["call_ref"]["helper_ea"],
+            "blocks": [],
+            "edges": [],
+            "merges": [],
+            "unknown_transitions": [],
+            "unsupported_transitions": [],
+        }
+        with self.assertRaises(TraceValidationError):
+            validate_trace_graph(bad_cfg)
+
+        meta = build_run_metadata(v02, run_id="test-meta", argv=["cmd"])
+        self.assertNotIn("timestamp", meta)
 
 
 if __name__ == "__main__":

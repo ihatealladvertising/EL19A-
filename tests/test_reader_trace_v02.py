@@ -1,0 +1,842 @@
+#!/usr/bin/env python3
+"""Comprehensive Reader Trace v0.2 acceptance tests (WO70071 / WO70070 matrix).
+
+Covers all synthetic requirements SYN-CFG-01..08, SYN-STATE-01..07,
+SYN-HELP-01..04, SYN-ENV-01..03, SYN-MIG-01..02, SYN-EVID-01..02,
+SYN-DEC-01, SYN-FND-01, and checks production v0.1 golden immutability and
+binary availability gates (PROD-*). Stdlib only; no fabricated ROM outputs.
+"""
+from __future__ import annotations
+
+import ast
+import copy
+import hashlib
+import json
+import pathlib
+import platform
+import struct
+import sys
+import tempfile
+import unittest
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
+TOOLS_DIR = REPO_ROOT / "tools"
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+
+from lib.romtool.processors.sh705x import (  # noqa: E402
+    build_bounded_cfg,
+    classify_delay_slot,
+    decode_instruction,
+    instruction_support,
+    pool_reference_status,
+    resolve_pc_relative_pool,
+)
+from tools.reader_trace_graph import (  # noqa: E402
+    CFG_SCHEMA_VERSION,
+    SCHEMA_VERSION,
+    SCHEMA_VERSION_V0_2,
+    TraceValidationError,
+    canonical_json,
+    compute_deterministic_id,
+    migrate_trace_graph_v01_to_v02,
+    trace_sha256,
+    validate_trace_graph,
+)
+from tools.reader_trace_static_flow_adapter import (  # noqa: E402
+    StaticFlowAdapterError,
+    build_static_flow_call_document,
+    build_v02_trace_graph,
+    main as adapter_cli_main,
+    proven_helper_effects_for_rom,
+    resolve_helper_effect,
+    select_exact_static_flow_call,
+    static_flow_document_sha256,
+)
+
+EL19A_ROM_SHA256 = "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+EL19A_ROM_MD5 = "46991697c502052752a2cabcb84c9e27"
+LISTING_SHA256 = "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549"
+LISTING_PATH = (
+    "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip"
+    "#EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS(1).lst"
+)
+GOLDEN_DIR = REPO_ROOT / "EVIDENCE" / "READER_TRACE_V0_1"
+V02_DIR = REPO_ROOT / "EVIDENCE" / "READER_TRACE_V0_2"
+ROM_CANDIDATE_PATHS = (
+    REPO_ROOT / "VERSA f501.bin",
+    REPO_ROOT / "EVIDENCE" / "VERSA f501.bin",
+)
+GOLDEN_V01_SHA256 = {
+    "EL19A_F501_0F10E.reader_trace.json": "f6e49080123babebb89d4d97cb9c41a708d33a1752becbad45b78219a05127bb",
+    "EL19A_F501_10F8A_32PT_UWORD.reader_trace.json": "9ce337e5228779885b2b13335eb8fbebc49eeeaba32102326c0b00ca7fe22169",
+    "EL19A_F501_0AFF2_2AXIS.reader_trace.json": "bdb1e16b19b0bdea887ff340c6ee30eced5c2676f0ebbc5efaa14e95ee7bb28b",
+    "EL19A_F501_0F10E.reader_trace.production_enriched.json": "ba2d59170bd80cfe90b5fa7ea630d56b6c584959e72f9f117cb71a6ecfdd7d92",
+    "EL19A_F501_10F8A.reader_trace.production_enriched.json": "605dcbd34b127bc9c1c23384f77f9b9a717cf0420d0ae556083d7f0384fc3e6f",
+    "EL19A_F501_0F10E_static_flow_calls.json": "d50e2cc991f326fb987ac720d15953bbd85692826ac1225c3134d261f37ca463",
+    "EL19A_F501_10F8A_static_flow_calls.json": "10ec51a93ba5ab6892cf4373cf5e0c42959e34e32da62a48e528b9a16630e76c",
+}
+
+
+def _find_versa_rom() -> pathlib.Path | None:
+    for candidate in ROM_CANDIDATE_PATHS:
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def _pack_words(size: int, words_at_pc: dict[int, int], longs_at_ea: dict[int, int] | None = None) -> bytes:
+    buf = bytearray(b"\x00\x09" * (size // 2))
+    for pc, word in words_at_pc.items():
+        struct.pack_into(">H", buf, pc, word & 0xFFFF)
+    for ea, val in (longs_at_ea or {}).items():
+        struct.pack_into(">I", buf, ea, val & 0xFFFFFFFF)
+    return bytes(buf)
+
+
+def _make_synthetic_v01_graph(
+    rom_bytes: bytes,
+    *,
+    target_ea: int = 0x0F10E,
+    call_pc: int = 0x0010,
+    helper_ea: int = 0x22E10,
+    call_form: str = "indirect_jsr",
+) -> dict:
+    rom_sha = hashlib.sha256(rom_bytes).hexdigest()
+    payload = b"\x01" * 16
+    payload_sha = hashlib.sha256(payload).hexdigest()
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "data_model_version": "sh705x-datamodel-v1.0.0",
+        "trace_id": f"syn-{target_ea:05X}-{call_pc:05X}",
+        "artifact": {
+            "artifact_id": "syn-rom",
+            "processor_family": "SH7058",
+            "decoded_sha256": rom_sha,
+            "source_path": "synthetic/rom.bin",
+        },
+        "target_object": {
+            "ea": target_ea,
+            "dimensions": [16, 1],
+            "storage_type": "uint8",
+            "byte_extent": 16,
+            "payload_sha256": payload_sha,
+        },
+        "call_ref": {
+            "call_id": f"call-{call_pc:05X}",
+            "call_pc": call_pc,
+            "helper_ea": helper_ea,
+            "call_form": call_form,
+        },
+        "evidence": [
+            {
+                "evidence_id": "ev:syn-report",
+                "source_path": "synthetic/report.md",
+                "hash_algorithm": "sha256",
+                "source_hash": "a" * 64,
+                "anchor": "Synthetic unit fixture",
+                "evidence_class": "synthetic_report",
+                "status": "synthetic",
+                "extraction_method": "unit_test",
+            },
+            {
+                "evidence_id": "ev:wo70013",
+                "source_path": "CONTROL/WO70013.md",
+                "hash_algorithm": "git_blob_sha1",
+                "source_hash": "b" * 40,
+                "anchor": "sub_22E10",
+                "evidence_class": "reported_wo",
+                "status": "synthetic",
+                "extraction_method": "unit_test",
+            },
+            {
+                "evidence_id": "ev:fnd-000026",
+                "source_path": "FINDINGS/FND-000026.md",
+                "hash_algorithm": "git_blob_sha1",
+                "source_hash": "c" * 40,
+                "anchor": "sub_22E10",
+                "evidence_class": "reported_finding",
+                "status": "synthetic",
+                "extraction_method": "unit_test",
+            },
+        ],
+        "nodes": [
+            {
+                "node_id": "tbl-0",
+                "kind": "rom_object",
+                "label": "target",
+                "address": {"space": "rom_ea", "value": target_ea},
+                "confidence": "high",
+                "evidence_refs": ["ev:syn-report"],
+            },
+            {
+                "node_id": f"code-{call_pc:05x}",
+                "kind": "code_site",
+                "label": "call site",
+                "address": {"space": "rom_ea", "value": call_pc},
+                "confidence": "medium",
+                "evidence_refs": ["ev:syn-report"],
+            },
+            {
+                "node_id": f"helper-{helper_ea:05x}",
+                "kind": "lookup_helper",
+                "label": f"sub_{helper_ea:05X}",
+                "address": {"space": "rom_ea", "value": helper_ea},
+                "confidence": "medium",
+                "evidence_refs": ["ev:syn-report"],
+            },
+            {
+                "node_id": "ram-q",
+                "kind": "ram_cell",
+                "label": "query ram",
+                "address": {"space": "ram_ea", "value": "0xFFFF84B8"},
+                "confidence": "medium",
+                "evidence_refs": ["ev:syn-report"],
+            },
+            {
+                "node_id": "cons-0",
+                "kind": "consumer",
+                "label": "first software consumer",
+                "address": {"space": "rom_ea", "value": call_pc + 8},
+                "confidence": "medium",
+                "evidence_refs": ["ev:syn-report"],
+            },
+        ],
+        "edges": [
+            {
+                "edge_id": "e1",
+                "from_node": f"code-{call_pc:05x}",
+                "to_node": f"helper-{helper_ea:05x}",
+                "relation": "calls",
+                "basis": "reported_observation",
+                "confidence": "medium",
+                "evidence_refs": ["ev:syn-report"],
+            }
+        ],
+        "lookup_contract": {
+            "query_source_node": "ram-q",
+            "helper_node": f"helper-{helper_ea:05x}",
+            "query_type": {"storage": "uint8"},
+            "axis_model": {"start": 0, "step": 16, "point_count": 16, "reported_last_coordinate": 224},
+            "interpolation": "linear",
+            "upper_boundary": 240,
+        },
+        "unresolved_boundaries": [
+            {
+                "boundary_id": "beyond-first-consumer",
+                "at_node": "cons-0",
+                "reason": "Downstream stops at first software consumer.",
+                "required_evidence": "Downstream trace",
+            },
+            {
+                "boundary_id": "physical-function-and-units",
+                "at_node": "tbl-0",
+                "reason": "Physical units and meaning are unresolved.",
+                "required_evidence": "Target calibration proof",
+            },
+        ],
+        "coverage": {
+            "start": "call_site",
+            "stop": "first_consumer",
+            "source_listing_sha256": None,
+            "independent_redecode_performed": False,
+        },
+        "semantic_disposition": {
+            "physical_identity": "unresolved",
+            "promotion": "not_supported",
+            "evidence_grade": "reported_observation",
+        },
+    }
+
+
+class ReaderTraceV02AcceptanceTests(unittest.TestCase):
+    # SYN-CFG-01: CFG blocks, half-open intervals, fields
+    def test_syn_cfg_01_basic_blocks_half_open_and_fields(self):
+        rom = _pack_words(
+            0x40,
+            {
+                0x00: 0xE50A,  # mov #10, r5
+                0x02: 0x7502,  # add #2, r5
+                0x04: 0x000B,  # rts
+                0x06: 0x0009,  # nop (delay slot)
+            },
+        )
+        v01 = _make_synthetic_v01_graph(rom, call_pc=0x00, helper_ea=0x22FAC)
+        v02 = build_v02_trace_graph(v01, rom_bytes=rom, entry_pc=0x00)
+        cfg = v02["cfg"]
+        self.assertEqual(cfg["schema"], CFG_SCHEMA_VERSION)
+        entry_blk = cfg["blocks"][0]
+        self.assertEqual(entry_blk["start_pc"], 0x00)
+        self.assertEqual(entry_blk["end_pc_exclusive"], 0x06)
+        self.assertEqual([i["pc"] for i in entry_blk["instructions"]], [0x00, 0x02, 0x04])
+        self.assertEqual(entry_blk["instructions"][0]["word_hex"], "0xE50A")
+        self.assertEqual(entry_blk["instructions"][0]["decode_status"], "supported")
+        self.assertIn("imm8", entry_blk["instructions"][0]["fields"])
+
+    # SYN-CFG-02: conditional_true / conditional_false edges + unknown boundary
+    def test_syn_cfg_02_conditional_branches_emit_both_heuristic_edges(self):
+        rom = _pack_words(
+            0x40,
+            {
+                0x00: 0x8902,  # bt +2 -> pc = 0 + 4 + 4 = 0x08
+                0x02: 0x000B,  # rts (fallthrough)
+                0x04: 0x0009,  # nop
+                0x08: 0x000B,  # rts (taken)
+                0x0A: 0x0009,  # nop
+            },
+        )
+        cfg = build_bounded_cfg(rom, 0x00)
+        cond_edges = [e for e in cfg["edges"] if e["kind"] in ("conditional_true", "conditional_false")]
+        self.assertEqual({e["kind"] for e in cond_edges}, {"conditional_true", "conditional_false"})
+        for e in cond_edges:
+            self.assertEqual(e["basis"], "heuristic")
+            self.assertEqual(e["confidence"], "low")
+            self.assertEqual(e["branch_condition_node"], "cond-00000")
+        self.assertTrue(any(b["boundary_id"] == "conditional-condition-unknown-0x00000" for b in cfg["boundaries"]))
+
+    # SYN-CFG-03: delay slot distinct edge + OOB boundary
+    def test_syn_cfg_03_delay_slot_edge_and_out_of_bounds_boundary(self):
+        # In-bounds delayed conditional branch where slot modifies R5
+        rom = _pack_words(
+            0x40,
+            {
+                0x00: 0x8F01,  # bf.s +1 -> taken=0x06, fall=0x04
+                0x02: 0xE52A,  # delay slot: mov #42, r5
+                0x04: 0x000B,  # rts
+                0x06: 0x000B,  # rts
+                0x08: 0x0009,
+            },
+        )
+        slot = classify_delay_slot(rom, 0x00, "conditional_branch_delayed")
+        self.assertEqual(slot["status"], "present")
+        cfg = build_bounded_cfg(rom, 0x00)
+        slot_edges = [e for e in cfg["edges"] if e["kind"] == "delay_slot" and e["from_block"] == "blk-00000"]
+        self.assertEqual(len(slot_edges), 1)
+        slot_blk = next(b for b in cfg["blocks"] if b["block_id"] == slot_edges[0]["to_block"])
+        self.assertEqual(slot_blk["instructions"][0]["delay_slot_of_pc"], 0x00)
+        # Verify delay-slot effects happened BEFORE conditional edges (branch targets see r5=42)
+        cond_edges = [e for e in cfg["edges"] if e["kind"] in ("conditional_true", "conditional_false")]
+        self.assertTrue(all(e["from_block"] == slot_blk["block_id"] for e in cond_edges))
+
+        # Out-of-bounds delay slot triggers delay-slot-out-of-bounds
+        trunc = _pack_words(0x04, {0x02: 0xA000})  # bra at very last 2 bytes of ROM
+        oob_slot = classify_delay_slot(trunc, 0x02, "bra")
+        self.assertEqual(oob_slot["status"], "unavailable")
+        self.assertEqual(oob_slot["reason"], "delay_slot_out_of_bounds")
+        oob_cfg = build_bounded_cfg(trunc, 0x02)
+        self.assertEqual(oob_cfg["unknown_transitions"][0]["reason"], "delay_slot_out_of_bounds")
+        self.assertTrue(any(b["boundary_id"] == "delay-slot-out-of-bounds" for b in oob_cfg["boundaries"]))
+
+    # SYN-CFG-04 & SYN-HELP-03: call/return edges + unknown callee termination
+    def test_syn_cfg_04_and_syn_help_03_calls_returns_and_unknown_callee(self):
+        # Case A: proven callee sub_22E10 on matched EL19A hash -> call + return edges, R0-R7 clobbered, GBR & R8 preserved
+        rom = _pack_words(
+            0x30,
+            {
+                0x00: 0xD203,  # mov.l @(0x10), r2 = 0x22E10
+                0x02: 0x420B,  # jsr @r2 (call_pc=0x02, slot=0x04, fall=0x06)
+                0x04: 0xE507,  # delay slot: mov #7, r5
+                0x06: 0x000B,  # rts
+                0x08: 0x0009,  # nop
+            },
+            {0x10: 0x00022E10},
+        )
+        proven_effects = {
+            0x22E10: {
+                "register_effects_proven": True,
+                "clobbered_registers": tuple(range(8)),
+                "preserves_gbr": True,
+                "return_register": 0,
+            }
+        }
+        cfg = build_bounded_cfg(rom, 0x00, helper_effects_by_ea=proven_effects)
+        self.assertTrue(any(e["kind"] == "call" and e.get("helper_ea") == 0x22E10 and e.get("helper_symbol") == "sub_22E10" for e in cfg["edges"]))
+        self.assertTrue(any(e["kind"] == "return" and e["to_block"] == "blk-00006" for e in cfg["edges"]))
+
+        # Case B: unknown callee sub_99990 -> terminates with unknown-callee-effects-0x00002
+        rom_unk = _pack_words(
+            0x30,
+            {
+                0x00: 0xD203,
+                0x02: 0x420B,
+                0x04: 0x0009,
+                0x06: 0x000B,
+                0x08: 0x0009,
+            },
+            {0x10: 0x00099990},
+        )
+        cfg_unk = build_bounded_cfg(rom_unk, 0x00, helper_effects_by_ea=proven_effects)
+        self.assertTrue(any(b["boundary_id"] == "unknown-callee-effects-0x00002" for b in cfg_unk["boundaries"]))
+        self.assertTrue(any(u["reason"] == "unknown-callee-effects-0x00002" for u in cfg_unk["unknown_transitions"]))
+        # Return path did not execute blk-00006 as a derived return edge
+        self.assertFalse(any(e["kind"] == "return" for e in cfg_unk["edges"]))
+
+    # SYN-CFG-05: merge alternatives retained + conflict boundary
+    def test_syn_cfg_05_merge_retains_disagreeing_alternatives(self):
+        # bt +2 -> true branch at 0x0A sets r5=9 -> bra 0x10
+        # fallthrough at 0x02 sets r5=1 -> bra 0x10
+        # merge at 0x10 retains both state alternatives & marks conflicting!
+        rom = _pack_words(
+            0x30,
+            {
+                0x00: 0x8903,  # bt 0x0A (0+4+6 = 0x0A)
+                0x02: 0xE501,  # mov #1, r5
+                0x04: 0xA004,  # bra 0x10 (4+4+8 = 0x10)
+                0x06: 0x0009,  # nop (slot)
+                0x08: 0x0009,  # pad
+                0x0A: 0xE509,  # mov #9, r5
+                0x0C: 0xA000,  # bra 0x10 (0x0C+4+0 = 0x10)
+                0x0E: 0x0009,  # nop (slot)
+                0x10: 0x000B,  # rts
+                0x12: 0x0009,  # nop
+            },
+        )
+        cfg = build_bounded_cfg(rom, 0x00)
+        merge = next(m for m in cfg["merges"] if m["at_pc"] == 0x10)
+        self.assertEqual(len(merge["alternatives"]), 2)
+        self.assertEqual(merge["resolution_status"], "conflicting")
+        self.assertTrue(any(b["boundary_id"] == "branch-merge-conflict-0x00010" for b in cfg["boundaries"]))
+
+    # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
+    def test_syn_cfg_06_unsupported_instruction_terminates_cleanly(self):
+        rom = _pack_words(0x20, {0x00: 0xE501, 0x02: 0x1234, 0x04: 0x000B, 0x06: 0x0009})
+        cfg = build_bounded_cfg(rom, 0x00)
+        self.assertEqual(cfg["blocks"][0]["exit_kind"], "unsupported")
+        self.assertEqual(cfg["unsupported_transitions"][0]["at_pc"], 0x02)
+        self.assertEqual(cfg["unsupported_transitions"][0]["word_hex"], "0x1234")
+        self.assertEqual(cfg["unsupported_transitions"][0]["reason"], "instruction_family_not_modelled_by_sh705x_backend")
+        self.assertTrue(any(b["boundary_id"] == "unsupported-instruction-0x00002" for b in cfg["boundaries"]))
+
+    # SYN-CFG-07: loop back-edge sets resolution_status=unresolved, no fixpoint claimed
+    def test_syn_cfg_07_back_edge_loop_not_claimed_stable(self):
+        rom = _pack_words(
+            0x20,
+            {
+                0x00: 0x7501,  # add #1, r5
+                0x02: 0xAFFD,  # bra -3*2 -> pc = 2 + 4 - 6 = 0x00 (back edge)
+                0x04: 0x0009,  # nop
+            },
+        )
+        cfg = build_bounded_cfg(rom, 0x00)
+        back_edges = [e for e in cfg["edges"] if e.get("is_back_edge")]
+        self.assertEqual(len(back_edges), 1)
+        self.assertEqual(cfg["blocks"][0]["resolution_status"], "unresolved")
+        self.assertTrue(any(b["boundary_id"] == "loop-state-not-stable-0x00002" for b in cfg["boundaries"]))
+
+    # SYN-CFG-08: pool references come strictly from resolve_pc_relative_pool & OOB flagged
+    def test_syn_cfg_08_pool_reference_and_unavailable_boundary(self):
+        rom_ok = _pack_words(0x20, {0x00: 0xD401, 0x02: 0x000B, 0x04: 0x0009}, {0x08: 0x0000F10E})
+        self.assertEqual(resolve_pc_relative_pool(rom_ok, 0x00, 0xD401), 0x0000F10E)
+        # Pool load pointing past end of ROM
+        rom_oob = _pack_words(0x08, {0x00: 0xD40F, 0x02: 0x000B, 0x04: 0x0009})
+        pstat = pool_reference_status(rom_oob, 0x00, 0xD40F)
+        self.assertEqual(pstat["status"], "unavailable")
+        cfg = build_bounded_cfg(rom_oob, 0x00)
+        self.assertTrue(any(b["boundary_id"] == "pool-reference-unavailable" for b in cfg["boundaries"]))
+
+    # SYN-STATE-01 & SYN-STATE-02 & SYN-STATE-05 & SYN-STATE-06
+    def test_syn_state_exact_triple_mismatch_tainted_vs_near(self):
+        rom = _pack_words(
+            0x40,
+            {0x10: 0x420B, 0x12: 0x0009, 0x14: 0x000B, 0x16: 0x0009},
+        )
+        v01 = _make_synthetic_v01_graph(rom, target_ea=0x0F10E, call_pc=0x85B2E, helper_ea=0x22E10)
+        doc = build_static_flow_call_document(
+            {
+                0x0F10E: [
+                    {
+                        "reader_pc": 0x85B2E,
+                        "func": "sub_85AF4",
+                        "helper": "sub_22E10",
+                        "q_inputs": ["r5<-FFFF84B8"],
+                        "dests": [
+                            (0xFFFF29F6, "b", 0x85B3A, "mov.b r2, @r9", True),
+                            (0xFFFF3000, "b", 0x85B48, "mov.b r1, @r9", False),
+                        ],
+                    },
+                    {
+                        "reader_pc": 0x86000,
+                        "func": "sub_85F00",
+                        "helper": "sub_22E10",
+                        "q_inputs": ["r5<-FFFF9999"],
+                        "dests": [(0xFFFF2910, "b", 0x86008, "mov.b r0, @r8", True)],
+                    },
+                ]
+            },
+            artifact_sha256=v01["artifact"]["decoded_sha256"],
+            source_listing_sha256=LISTING_SHA256,
+            source_listing_path=LISTING_PATH,
+        )
+        # Exact match (SYN-STATE-01, 05, 06)
+        v02 = build_v02_trace_graph(v01, static_flow_document=doc)
+        cs = v02["call_state"]
+        self.assertEqual(cs["target_ea"], 0x0F10E)
+        self.assertEqual(cs["call_pc"], 0x85B2E)
+        self.assertEqual(cs["helper_ea"], 0x22E10)
+        self.assertEqual(cs["helper_symbol"], "sub_22E10")
+        self.assertEqual(cs["register_inputs"][0]["value_origin"], "r5<-FFFF84B8")
+        # Tainted uses actual source_register R2 (never R0!), near stays heuristic/low
+        tainted_dest = next(d for d in cs["result_destinations"] if d["taint"] is True)
+        self.assertEqual(tainted_dest["source_register"], "R2")
+        self.assertEqual(tainted_dest["basis"], "derived")
+        near_dest = next(d for d in cs["result_destinations"] if d["taint"] is False)
+        self.assertEqual(near_dest["basis"], "heuristic")
+        self.assertEqual(near_dest["confidence"], "low")
+        bids = {b["boundary_id"] for b in v02["unresolved_boundaries"]}
+        self.assertIn("intermediate-transform-unreconstructed", bids)
+        self.assertIn("near-store-not-result-0x85B48", bids)
+        # Sibling reader 0x86000 did NOT leak
+        self.assertFalse(any(d["ram_address"] == 0xFFFF2910 for d in cs["result_destinations"]))
+
+        # Mismatch helper/pc/target rejects without fan-out (SYN-STATE-02)
+        wrong_helper = copy.deepcopy(v01)
+        wrong_helper["call_ref"]["helper_ea"] = 0x22FAC
+        with self.assertRaises(StaticFlowAdapterError):
+            build_v02_trace_graph(wrong_helper, static_flow_document=doc)
+        v02_mismatch = build_v02_trace_graph(
+            wrong_helper, static_flow_document=doc, allow_mismatch_boundary=True
+        )
+        self.assertTrue(any(b["boundary_id"] == "exact-call-mismatch-0x85B2E" for b in v02_mismatch["unresolved_boundaries"]))
+        self.assertEqual(v02_mismatch["call_state"]["result_destinations"], [])
+
+    # SYN-STATE-03, SYN-STATE-04, SYN-STATE-07, SYN-FND-01
+    def test_syn_state_03_04_07_and_syn_fnd_01(self):
+        rom = _pack_words(
+            0x30,
+            {
+                0x00: 0x655C,  # extu.b r5, r5 -> clamp
+                0x02: 0x4508,  # shll2 r5 -> shift
+                0x04: 0x7501,  # add #1, r5 -> scale
+                0x06: 0x8451,  # mov.b @(1, r5), r0 -> index
+                0x08: 0x000B,  # rts
+                0x0A: 0x0009,
+            },
+        )
+        v01 = _make_synthetic_v01_graph(rom, call_pc=0x00, helper_ea=0x22E10)
+        v02 = build_v02_trace_graph(v01, rom_bytes=rom, entry_pc=0x00)
+        cs = v02["call_state"]
+        self.assertEqual({x["kind"] for x in cs["transforms"]}, {"clamp", "shift", "scale", "index"})
+        self.assertTrue(all(x["parameters"]["status"] == "unresolved" for x in cs["transforms"]))
+        self.assertEqual(cs["consumer_refs"], ["cons-0"])
+        self.assertEqual(v02["semantic_disposition"]["physical_identity"], "unresolved")
+        self.assertEqual(v02["semantic_disposition"]["promotion"], "not_supported")
+        bids = {b["boundary_id"] for b in v02["unresolved_boundaries"]}
+        self.assertIn("register-origin-unknown", bids)
+        self.assertIn("transform-parameters-unresolved", bids)
+        self.assertIn("beyond-first-consumer", bids)
+        self.assertIn("physical-function-and-units", bids)
+        # Reported 224-vs-240 warning preserved
+        warnings = validate_trace_graph(v02)
+        self.assertTrue(any("240" in w for w in warnings))
+
+    # SYN-HELP-01, SYN-HELP-02, SYN-HELP-04: Exact helper-effect registry & no fallback
+    def test_syn_help_exact_key_registry_and_mismatch_boundaries(self):
+        # HE-22E10 proven
+        eff_e10 = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x22E10)
+        self.assertIsNotNone(eff_e10)
+        self.assertEqual(eff_e10["effect_id"], "HE-22E10")
+        self.assertTrue(eff_e10["register_effects_proven"])
+        self.assertEqual(eff_e10["register_effects"]["clobbers"], ["R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7"])
+        self.assertEqual(eff_e10["register_effects"]["preserves"], ["GBR", "R8", "R9", "R10", "R11", "R12", "R13", "R14"])
+
+        # Only 0x22E10 enters proven_helper_effects_for_rom
+        self.assertEqual(set(proven_helper_effects_for_rom("SH7058", EL19A_ROM_SHA256)), {0x22E10})
+
+        # HE-22FAC, HE-22B44, HE-22DF8 have unknown register effects
+        for ea, eid in ((0x22FAC, "HE-22FAC"), (0x22B44, "HE-22B44"), (0x22DF8, "HE-22DF8")):
+            eff = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, ea)
+            self.assertEqual(eff["effect_id"], eid)
+            self.assertEqual(eff["scope"], "lookup_contract")
+            self.assertEqual(eff["register_effects"]["status"], "unknown")
+
+        # Cross-ROM / cross-CPU / nearby-EA forbidden (SYN-HELP-04)
+        self.assertIsNone(resolve_helper_effect("SH7055", EL19A_ROM_SHA256, 0x22E10))
+        self.assertIsNone(resolve_helper_effect("SH7058", "0" * 64, 0x22E10))
+        self.assertIsNone(resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x22E12))
+
+        # Check graph attachment emits profile-mismatch-<ea> + unknown-callee-effects-<pc>
+        rom = _pack_words(0x20, {0x00: 0x000B, 0x02: 0x0009})
+        v01 = _make_synthetic_v01_graph(rom, call_pc=0x00, helper_ea=0x22E10)
+        v02 = build_v02_trace_graph(v01)
+        bids = {b["boundary_id"] for b in v02["unresolved_boundaries"]}
+        self.assertIn("profile-mismatch-0x22E10", bids)
+        self.assertIn("unknown-callee-effects-0x00000", bids)
+
+        # Even on exact EL19A hash, sub_22FAC preserves unknown-callee-effects-<pc>
+        v01_fac = _make_synthetic_v01_graph(rom, call_pc=0x10, helper_ea=0x22FAC)
+        v01_fac["artifact"]["decoded_sha256"] = EL19A_ROM_SHA256
+        v02_fac = build_v02_trace_graph(v01_fac)
+        self.assertEqual(v02_fac["helper_effects"][0]["effect_id"], "HE-22FAC")
+        self.assertEqual(v02_fac["helper_effects"][0]["register_effects"]["status"], "unknown")
+        self.assertTrue(any(b["boundary_id"] == "unknown-callee-effects-0x00010" for b in v02_fac["unresolved_boundaries"]))
+
+    # SYN-ENV-01, SYN-ENV-02, SYN-ENV-03, SYN-MIG-01, SYN-MIG-02
+    def test_syn_env_determinism_address_disjointness_duplicates_and_migration(self):
+        rom = _pack_words(0x20, {0x00: 0xE501, 0x02: 0x000B, 0x04: 0x0009})
+        v01 = _make_synthetic_v01_graph(rom, call_pc=0x00, helper_ea=0x22E10)
+        # Duplicate declaration sharing the same ROM EA (SYN-ENV-03)
+        v01["nodes"].append({
+            "node_id": "tbl-0-dup",
+            "kind": "rom_object",
+            "label": "duplicate declaration at same ea",
+            "address": {"space": "rom_ea", "value": 0x0F10E},
+            "confidence": "medium",
+            "evidence_refs": ["ev:syn-report"],
+        })
+        run1 = build_v02_trace_graph(v01, rom_bytes=rom, entry_pc=0x00, run_id="det-check", argv=["tool", "--x"])
+        run2 = build_v02_trace_graph(v01, rom_bytes=rom, entry_pc=0x00, run_id="det-check", argv=["tool", "--x"])
+        self.assertEqual(canonical_json(run1), canonical_json(run2))
+        self.assertEqual(trace_sha256(run1), trace_sha256(run2))
+        self.assertEqual(
+            run1["run_metadata"]["deterministic_id"],
+            compute_deterministic_id("det-check", run1),
+        )
+        # Duplicate declarations retained with distinct IDs and disjoint file_offset
+        ea_records = [r for r in run1["address_records"] if r.get("ea") == 0x0F10E]
+        self.assertEqual(len({r["record_id"] for r in ea_records}), 3)  # addr-target + tbl-0 + tbl-0-dup
+        self.assertTrue(all(r["file_offset"] is None for r in ea_records))
+        # Migration metadata & unknown minor-version fields ignored (SYN-MIG-01/02)
+        self.assertEqual(run1["migration"]["dropped_members"], [])
+        self.assertTrue(run1["migration"]["golden_immutable"])
+        extended = copy.deepcopy(run1)
+        extended["future_v03_note"] = {"custom": [1, 2, 3]}
+        extended["call_state"]["extra_minor_key"] = True
+        self.assertEqual(len(validate_trace_graph(extended)), 1)
+
+    # SYN-EVID-01 & SYN-EVID-02
+    def test_syn_evid_hash_algorithms_and_missing_refs_rejected(self):
+        rom = _pack_words(0x10, {0x00: 0x000B, 0x02: 0x0009})
+        v01 = _make_synthetic_v01_graph(rom, call_pc=0x00, helper_ea=0x22E10)
+        # git_blob_sha1 != sha256 length
+        bad_ev = copy.deepcopy(v01)
+        bad_ev["evidence"][1]["hash_algorithm"] = "sha256"  # 40-char git blob rejected under sha256!
+        with self.assertRaises(TraceValidationError):
+            validate_trace_graph(bad_ev)
+        # CFG asserted edge missing evidence_refs rejected
+        v02 = build_v02_trace_graph(v01, rom_bytes=rom, entry_pc=0x00)
+        v02["cfg"]["edges"][0]["evidence_refs"] = []
+        with self.assertRaises(TraceValidationError):
+            validate_trace_graph(v02)
+
+    # SYN-DEC-01: AST structural verification of single backend & processor neutrality
+    def test_syn_dec_01_single_decoder_and_neutral_processor_boundary(self):
+        proc_path = REPO_ROOT / "lib" / "romtool" / "processors" / "sh705x.py"
+        adapter_path = TOOLS_DIR / "reader_trace_static_flow_adapter.py"
+        proc_src = proc_path.read_text(encoding="utf-8")
+        proc_tree = ast.parse(proc_src)
+        for node in ast.walk(proc_tree):
+            if isinstance(node, ast.Import):
+                self.assertFalse(any("profiles" in a.name for a in node.names))
+            elif isinstance(node, ast.ImportFrom):
+                self.assertFalse(node.module and "profiles" in node.module)
+
+        adapter_tree = ast.parse(adapter_path.read_text(encoding="utf-8"))
+        imported_from_backend = set()
+        for node in ast.walk(adapter_tree):
+            if isinstance(node, ast.ImportFrom) and node.module == "lib.romtool.processors.sh705x":
+                imported_from_backend.update(alias.name for alias in node.names)
+        self.assertIn("build_bounded_cfg", imported_from_backend)
+        self.assertIn("decode_instruction", imported_from_backend)
+        self.assertIn("instruction_support", imported_from_backend)
+        self.assertIn("classify_delay_slot", imported_from_backend)
+        self.assertIn("resolve_pc_relative_pool", imported_from_backend)
+
+    # PROD-0F10E-*, PROD-10F8A-*, PROD-COMMON-* immutability, committed v0.2 & ROM parity
+    def test_production_golden_graphs_immutable_and_v02_artifacts_verified(self):
+        for filename, expected_sha in GOLDEN_V01_SHA256.items():
+            actual_sha = hashlib.sha256((GOLDEN_DIR / filename).read_bytes()).hexdigest()
+            self.assertEqual(actual_sha, expected_sha, f"Golden v0.1 file mutated: {filename}")
+
+        golden_0f10e = json.loads((GOLDEN_DIR / "EL19A_F501_0F10E.reader_trace.json").read_text(encoding="utf-8"))
+        golden_10f8a = json.loads((GOLDEN_DIR / "EL19A_F501_10F8A_32PT_UWORD.reader_trace.json").read_text(encoding="utf-8"))
+        enriched_0f10e = json.loads((GOLDEN_DIR / "EL19A_F501_0F10E.reader_trace.production_enriched.json").read_text(encoding="utf-8"))
+        enriched_10f8a = json.loads((GOLDEN_DIR / "EL19A_F501_10F8A.reader_trace.production_enriched.json").read_text(encoding="utf-8"))
+
+        # Golden & production-enriched v0.1 files stay valid and untouched
+        self.assertEqual(len(validate_trace_graph(golden_0f10e)), 1)
+        self.assertEqual(validate_trace_graph(golden_10f8a), [])
+        self.assertEqual(len(validate_trace_graph(enriched_0f10e)), 1)
+        self.assertEqual(validate_trace_graph(enriched_10f8a), [])
+
+        # Validate committed additive v0.2 production artifacts unconditionally
+        v02_0f10e_path = V02_DIR / "EL19A_F501_0F10E.reader_trace.v0_2.json"
+        v02_10f8a_path = V02_DIR / "EL19A_F501_10F8A.reader_trace.v0_2.json"
+        self.assertTrue(v02_0f10e_path.is_file())
+        self.assertTrue(v02_10f8a_path.is_file())
+
+        prod_0f10e = json.loads(v02_0f10e_path.read_text(encoding="utf-8"))
+        prod_10f8a = json.loads(v02_10f8a_path.read_text(encoding="utf-8"))
+        self.assertEqual(prod_0f10e["schema_version"], SCHEMA_VERSION_V0_2)
+        self.assertEqual(prod_10f8a["schema_version"], SCHEMA_VERSION_V0_2)
+        self.assertEqual(len(validate_trace_graph(prod_0f10e)), 1)
+        self.assertEqual(validate_trace_graph(prod_10f8a), [])
+
+        adapter_sha = hashlib.sha256((TOOLS_DIR / "reader_trace_static_flow_adapter.py").read_bytes()).hexdigest()
+        for doc, base, run_id in (
+            (prod_0f10e, enriched_0f10e, "el19a-f501-0f10e-v02"),
+            (prod_10f8a, enriched_10f8a, "el19a-f501-10f8a-v02"),
+        ):
+            self.assertEqual(doc["migration"]["source_graph_sha256"], trace_sha256(base))
+            self.assertEqual(doc["migration"]["dropped_members"], [])
+            self.assertTrue(doc["migration"]["golden_immutable"])
+            self.assertEqual(doc["run_metadata"]["tool_source_sha256"], adapter_sha)
+            self.assertEqual(doc["run_metadata"]["deterministic_id"], compute_deterministic_id(run_id, doc))
+            self.assertEqual(doc["semantic_disposition"]["physical_identity"], "unresolved")
+            self.assertEqual(doc["semantic_disposition"]["promotion"], "not_supported")
+            self.assertGreaterEqual(len(doc["cfg"]["blocks"]), 1)
+
+        # 0x0F10E specifics: blk-85B2A -> slot-85B30 -> helper-22E10 (proven) -> blk-85B32 (stops at 0x85B3A / 0x0624)
+        self.assertEqual(prod_0f10e["call_state"]["call_pc"], 0x85B2E)
+        self.assertEqual(prod_0f10e["call_state"]["helper_ea"], 0x22E10)
+        self.assertEqual(prod_0f10e["call_state"]["register_inputs"][0]["value_origin"], "r5<-FFFF84B8")
+        self.assertEqual(
+            {d["ram_address"]: d["source_register"] for d in prod_0f10e["call_state"]["result_destinations"] if d["taint"]},
+            {0xFFFF29F6: "R2", 0xFFFF37AE: "R2"},
+        )
+        self.assertEqual(prod_0f10e["helper_effects"][0]["effect_id"], "HE-22E10")
+        self.assertTrue(prod_0f10e["helper_effects"][0]["register_effects"]["preserves_gbr"])
+        self.assertEqual([b["block_id"] for b in prod_0f10e["cfg"]["blocks"]], ["blk-85B2A", "slot-85B30", "blk-85B32"])
+        self.assertEqual(prod_0f10e["cfg"]["unsupported_transitions"][0]["at_pc"], 0x85B3A)
+        self.assertEqual(prod_0f10e["cfg"]["unsupported_transitions"][0]["word_hex"], "0x0624")
+        bids_0f = {b["boundary_id"] for b in prod_0f10e["unresolved_boundaries"]}
+        for required_bid in (
+            "listing-provenance",
+            "beyond-first-consumer",
+            "physical-function-and-units",
+            "precondition-bit-meaning",
+            "grid-endpoint-wording",
+            "unsupported-instruction-0x85B3A",
+            "intermediate-transform-unreconstructed",
+            "transform-parameters-unresolved",
+            "address-domain-unknown",
+        ):
+            self.assertIn(required_bid, bids_0f)
+
+        # 0x10F8A specifics: blk-648CC -> unsupported delay slot 0x648DA / 0xC147 + HE-22FAC unknown callee effects
+        self.assertEqual(prod_10f8a["call_state"]["call_pc"], 0x648D8)
+        self.assertEqual(prod_10f8a["call_state"]["helper_ea"], 0x22FAC)
+        self.assertEqual(prod_10f8a["call_state"]["register_inputs"], [])
+        self.assertEqual(prod_10f8a["call_state"]["result_destinations"][0]["source_register"], "R6")
+        self.assertEqual(prod_10f8a["helper_effects"][0]["effect_id"], "HE-22FAC")
+        self.assertEqual(prod_10f8a["helper_effects"][0]["register_effects"]["status"], "unknown")
+        self.assertEqual([b["block_id"] for b in prod_10f8a["cfg"]["blocks"]], ["blk-648CC"])
+        self.assertEqual(prod_10f8a["cfg"]["unsupported_transitions"][0]["at_pc"], 0x648DA)
+        self.assertEqual(prod_10f8a["cfg"]["unsupported_transitions"][0]["word_hex"], "0xC147")
+        resolved_10 = {b["boundary_id"] for b in prod_10f8a.get("resolved_boundaries", [])}
+        self.assertEqual(resolved_10, {"listing-provenance-10f8a"})
+        bids_10 = {b["boundary_id"] for b in prod_10f8a["unresolved_boundaries"]}
+        for required_bid in (
+            "forward-query-operand-identity",
+            "physical-input-output-domain",
+            "unsupported-instruction-0x648DA",
+            "unknown-callee-effects-0x648D8",
+            "intermediate-transform-unreconstructed",
+            "register-origin-unknown",
+            "transform-parameters-unresolved",
+            "address-domain-unknown",
+        ):
+            self.assertIn(required_bid, bids_10)
+
+        # Raw-ROM byte hash & deterministic CLI regeneration parity whenever VERSA f501.bin is present
+        rom_path = _find_versa_rom()
+        if rom_path is not None:
+            rom_bytes = rom_path.read_bytes()
+            self.assertEqual(len(rom_bytes), 1048576)
+            self.assertEqual(hashlib.md5(rom_bytes).hexdigest(), EL19A_ROM_MD5)
+            self.assertEqual(hashlib.sha256(rom_bytes).hexdigest(), EL19A_ROM_SHA256)
+            self.assertEqual(
+                hashlib.sha256(rom_bytes[0x0F10E : 0x0F10E + 16]).hexdigest(),
+                "366fa16acec8b8645e5fa4c3462601f7060e369b2a0bc7cc030f74b113003605",
+            )
+            self.assertEqual(
+                hashlib.sha256(rom_bytes[0x10F8A : 0x10F8A + 64]).hexdigest(),
+                "55319d90b8e00136a477ced1c9d40b5d9a46ca983c941f38178cea4761dfed1b",
+            )
+            self.assertEqual(
+                hashlib.sha256(rom_bytes[0x0F712 : 0x0F712 + 64]).hexdigest(),
+                "d53d16bd0e469fac74fec47a01600f6cae5d44d522f8761626a250a513d62b2f",
+            )
+
+            rom_rel = rom_path.relative_to(REPO_ROOT).as_posix()
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_dir = pathlib.Path(tmp)
+                regen_specs = [
+                    (
+                        prod_0f10e,
+                        "EVIDENCE/READER_TRACE_V0_1/EL19A_F501_0F10E.reader_trace.production_enriched.json",
+                        "EVIDENCE/READER_TRACE_V0_1/EL19A_F501_0F10E_static_flow_calls.json",
+                        "ev:static-flow-production-0F10E",
+                        "0x85B2A",
+                        "el19a-f501-0f10e-v02",
+                        "EVIDENCE/READER_TRACE_V0_2/EL19A_F501_0F10E.reader_trace.v0_2.json",
+                        tmp_dir / "regen_0f10e.json",
+                    ),
+                    (
+                        prod_10f8a,
+                        "EVIDENCE/READER_TRACE_V0_1/EL19A_F501_10F8A.reader_trace.production_enriched.json",
+                        "EVIDENCE/READER_TRACE_V0_1/EL19A_F501_10F8A_static_flow_calls.json",
+                        "ev:static-flow-production-10F8A",
+                        "0x648CC",
+                        "el19a-f501-10f8a-v02",
+                        "EVIDENCE/READER_TRACE_V0_2/EL19A_F501_10F8A.reader_trace.v0_2.json",
+                        tmp_dir / "regen_10f8a.json",
+                    ),
+                ]
+                for committed, base_rel, sf_rel, sf_ref, entry_hex, run_id, prod_rel, tmp_out in regen_specs:
+                    exit_code = adapter_cli_main([
+                        "--base-graph", str(REPO_ROOT / base_rel),
+                        "--static-flow", str(REPO_ROOT / sf_rel),
+                        "--static-flow-ref", sf_ref,
+                        "--rom", str(rom_path),
+                        "--entry-pc", entry_hex,
+                        "--run-id", run_id,
+                        "--out", str(tmp_out),
+                    ])
+                    self.assertEqual(exit_code, 0)
+                    regen = json.loads(tmp_out.read_text(encoding="utf-8"))
+                    for invariant_key in (
+                        "schema_version",
+                        "cfg",
+                        "call_state",
+                        "helper_effects",
+                        "address_records",
+                        "unresolved_boundaries",
+                        "semantic_disposition",
+                    ):
+                        self.assertEqual(regen[invariant_key], committed[invariant_key])
+                    self.assertEqual(regen.get("resolved_boundaries"), committed.get("resolved_boundaries"))
+                    self.assertEqual(regen["migration"]["source_graph_sha256"], committed["migration"]["source_graph_sha256"])
+
+                    # When invoked with canonical relative paths on the same Python patch version, verify byte parity
+                    if (
+                        platform.python_version() == committed["run_metadata"]["python_version"]
+                        and rom_rel == "VERSA f501.bin"
+                    ):
+                        parity_doc = build_v02_trace_graph(
+                            json.loads((REPO_ROOT / base_rel).read_text(encoding="utf-8")),
+                            rom_bytes=rom_bytes,
+                            entry_pc=int(entry_hex, 16),
+                            static_flow_document=json.loads((REPO_ROOT / sf_rel).read_text(encoding="utf-8")),
+                            static_flow_evidence_ref=sf_ref,
+                            run_id=run_id,
+                            argv=[
+                                "tools/reader_trace_static_flow_adapter.py",
+                                "--base-graph", base_rel,
+                                "--static-flow", sf_rel,
+                                "--static-flow-ref", sf_ref,
+                                "--rom", rom_rel,
+                                "--entry-pc", entry_hex,
+                                "--run-id", run_id,
+                                "--out", prod_rel,
+                            ],
+                        )
+                        self.assertEqual(
+                            canonical_json(parity_doc),
+                            (REPO_ROOT / prod_rel).read_text(encoding="utf-8"),
+                        )
+
+
+if __name__ == "__main__":
+    unittest.main()

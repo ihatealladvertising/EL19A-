@@ -1,20 +1,26 @@
 #!/usr/bin/env python3
-"""Read-only validator/serializer for SH705x Reader Trace Graph v0.1.
+"""Read-only validator/serializer for SH705x Reader Trace Graph v0.1 and v0.2.
 
 This is an additive extension to sh705x-datamodel-v1.0.0. It does not decode
 SH-2 instructions or replace the existing scanner/indexer. Stdlib only.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import os
+import platform
 import re
+import sys
 import tempfile
 from pathlib import Path
-from typing import Any, List, Mapping
+from typing import Any, Dict, List, Mapping, Optional, Sequence
 
 SCHEMA_VERSION = "sh705x-reader-trace-graph-v0.1"
+SCHEMA_VERSION_V0_2 = "sh705x-reader-trace-graph-v0.2"
+SUPPORTED_SCHEMA_VERSIONS = {SCHEMA_VERSION, SCHEMA_VERSION_V0_2}
+CFG_SCHEMA_VERSION = "sh705x-reader-cfg-v0.2"
 DATA_MODEL_VERSION = "sh705x-datamodel-v1.0.0"
 NODE_KINDS = {
     "rom_object", "rom_literal_pool", "code_site", "lookup_helper",
@@ -27,6 +33,19 @@ EDGE_BASES = {
 }
 CONFIDENCE = {"high", "medium", "low", "unknown"}
 HASH_LENGTHS = {"sha256": 64, "git_blob_sha1": 40}
+CFG_EXIT_KINDS = {
+    "conditional", "unconditional", "call", "return", "rts", "unknown", "unsupported",
+}
+CFG_EDGE_KINDS = {
+    "conditional_true", "conditional_false", "unconditional", "fallthrough",
+    "delay_slot", "call", "return", "unknown", "unsupported",
+}
+MERGE_RESOLUTION_STATUSES = {"agreed", "conflicting", "unresolved"}
+TRANSFORM_KINDS = {"shift", "scale", "clamp", "index"}
+ADDRESS_DOMAINS = {"rom_ea", "ram_ea", "file_offset", "register", "unknown"}
+FORBIDDEN_WALL_CLOCK_KEYS = {
+    "timestamp", "created_at", "run_date", "generated_at", "wall_clock", "datetime", "utc_now",
+}
 
 
 class TraceValidationError(ValueError):
@@ -45,6 +64,322 @@ def _hex_digest(value: Any, length: int) -> bool:
     )
 
 
+def _is_nonneg_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def _validate_cfg(cfg: Mapping[str, Any], document: Mapping[str, Any], evidence_ids: set[str]) -> None:
+    if not isinstance(cfg, Mapping):
+        _fail("cfg must be an object")
+    if cfg.get("schema") != CFG_SCHEMA_VERSION:
+        _fail(f"cfg.schema must be {CFG_SCHEMA_VERSION}")
+    for key in ("entry_target_ea", "entry_call_pc", "helper_ea"):
+        if not _is_nonneg_int(cfg.get(key)):
+            _fail(f"cfg.{key} must be a non-negative integer")
+    if cfg["entry_target_ea"] != document["target_object"]["ea"]:
+        _fail("cfg.entry_target_ea must match target_object.ea")
+    if cfg["entry_call_pc"] != document["call_ref"]["call_pc"]:
+        _fail("cfg.entry_call_pc must match call_ref.call_pc")
+    if cfg["helper_ea"] != document["call_ref"]["helper_ea"]:
+        _fail("cfg.helper_ea must match call_ref.helper_ea")
+
+    blocks = cfg.get("blocks")
+    if not isinstance(blocks, list) or not blocks:
+        _fail("cfg.blocks must be a non-empty list")
+    block_ids = set()
+    for i, blk in enumerate(blocks):
+        if not isinstance(blk, Mapping):
+            _fail(f"cfg.blocks[{i}] must be an object")
+        bid = blk.get("block_id")
+        if not isinstance(bid, str) or not bid.strip() or bid in block_ids:
+            _fail(f"cfg.blocks[{i}] requires a unique block_id")
+        block_ids.add(bid)
+        start_pc = blk.get("start_pc")
+        end_pc = blk.get("end_pc_exclusive")
+        if not _is_nonneg_int(start_pc) or not _is_nonneg_int(end_pc) or end_pc <= start_pc:
+            _fail(f"cfg.blocks[{i}] requires half-open start_pc < end_pc_exclusive")
+        insns = blk.get("instructions")
+        if not isinstance(insns, list) or not insns:
+            _fail(f"cfg.blocks[{i}].instructions must be a non-empty list")
+        for j, insn in enumerate(insns):
+            if not isinstance(insn, Mapping):
+                _fail(f"cfg.blocks[{i}].instructions[{j}] must be an object")
+            if not _is_nonneg_int(insn.get("pc")):
+                _fail(f"cfg.blocks[{i}].instructions[{j}].pc must be an integer")
+            if not isinstance(insn.get("word_hex"), str) or not insn["word_hex"].strip():
+                _fail(f"cfg.blocks[{i}].instructions[{j}].word_hex is required")
+            if insn.get("decode_status") not in {"supported", "unsupported"}:
+                _fail(f"cfg.blocks[{i}].instructions[{j}] has invalid decode_status")
+            if not isinstance(insn.get("fields"), Mapping):
+                _fail(f"cfg.blocks[{i}].instructions[{j}].fields must be an object")
+        if not isinstance(blk.get("predecessors"), list) or not isinstance(blk.get("successors"), list):
+            _fail(f"cfg.blocks[{i}] requires predecessors and successors lists")
+        if blk.get("exit_kind") not in CFG_EXIT_KINDS:
+            _fail(f"cfg.blocks[{i}] has invalid exit_kind")
+        refs = blk.get("evidence_refs", [])
+        if not isinstance(refs, list) or any(ref not in evidence_ids for ref in refs):
+            _fail(f"cfg.blocks[{i}] contains unknown evidence_refs")
+
+    edges = cfg.get("edges")
+    if not isinstance(edges, list):
+        _fail("cfg.edges must be a list")
+    edge_ids = set()
+    for i, edge in enumerate(edges):
+        if not isinstance(edge, Mapping):
+            _fail(f"cfg.edges[{i}] must be an object")
+        eid = edge.get("edge_id")
+        if not isinstance(eid, str) or not eid.strip() or eid in edge_ids:
+            _fail(f"cfg.edges[{i}] requires a unique edge_id")
+        edge_ids.add(eid)
+        if not isinstance(edge.get("from_block"), str) or not isinstance(edge.get("to_block"), str):
+            _fail(f"cfg.edges[{i}] requires string from_block and to_block")
+        if edge.get("kind") not in CFG_EDGE_KINDS:
+            _fail(f"cfg.edges[{i}] has invalid kind")
+        if edge.get("basis") not in EDGE_BASES:
+            _fail(f"cfg.edges[{i}] has invalid basis")
+        if edge.get("confidence", "unknown") not in CONFIDENCE:
+            _fail(f"cfg.edges[{i}] has invalid confidence")
+        if not isinstance(edge.get("relation"), str) or not edge["relation"].strip():
+            _fail(f"cfg.edges[{i}].relation is required")
+        refs = edge.get("evidence_refs", [])
+        if not isinstance(refs, list) or any(ref not in evidence_ids for ref in refs):
+            _fail(f"cfg.edges[{i}] contains unknown evidence_refs")
+        if edge["basis"] != "unresolved" and not refs:
+            _fail(f"cfg.edges[{i}] asserted transition requires evidence_refs")
+
+    merges = cfg.get("merges")
+    if not isinstance(merges, list):
+        _fail("cfg.merges must be a list")
+    merge_ids = set()
+    for i, merge in enumerate(merges):
+        if not isinstance(merge, Mapping):
+            _fail(f"cfg.merges[{i}] must be an object")
+        mid = merge.get("merge_id")
+        if not isinstance(mid, str) or not mid.strip() or mid in merge_ids:
+            _fail(f"cfg.merges[{i}] requires a unique merge_id")
+        merge_ids.add(mid)
+        if not _is_nonneg_int(merge.get("at_pc")):
+            _fail(f"cfg.merges[{i}].at_pc must be a non-negative integer")
+        if merge.get("resolution_status") not in MERGE_RESOLUTION_STATUSES:
+            _fail(f"cfg.merges[{i}] has invalid resolution_status")
+        alts = merge.get("alternatives")
+        if not isinstance(alts, list) or not alts:
+            _fail(f"cfg.merges[{i}].alternatives must be a non-empty list")
+        for j, alt in enumerate(alts):
+            if not isinstance(alt, Mapping):
+                _fail(f"cfg.merges[{i}].alternatives[{j}] must be an object")
+            for k in ("state_id", "incoming_edge_id", "register_state_ref", "ram_state_ref"):
+                if not isinstance(alt.get(k), str) or not alt[k].strip():
+                    _fail(f"cfg.merges[{i}].alternatives[{j}].{k} is required")
+            if alt.get("basis") not in EDGE_BASES:
+                _fail(f"cfg.merges[{i}].alternatives[{j}] has invalid basis")
+            refs = alt.get("evidence_refs", [])
+            if not isinstance(refs, list) or any(ref not in evidence_ids for ref in refs):
+                _fail(f"cfg.merges[{i}].alternatives[{j}] contains unknown evidence_refs")
+
+    for field in ("unknown_transitions", "unsupported_transitions"):
+        items = cfg.get(field)
+        if not isinstance(items, list):
+            _fail(f"cfg.{field} must be a list")
+        for i, item in enumerate(items):
+            if not isinstance(item, Mapping):
+                _fail(f"cfg.{field}[{i}] must be an object")
+            if not _is_nonneg_int(item.get("at_pc")):
+                _fail(f"cfg.{field}[{i}].at_pc must be an integer")
+            if not item.get("reason") or not item.get("required_evidence"):
+                _fail(f"cfg.{field}[{i}] requires reason and required_evidence")
+            if item.get("status") != "unresolved":
+                _fail(f"cfg.{field}[{i}].status must be unresolved")
+
+
+def _validate_call_state(
+    call_state: Mapping[str, Any],
+    document: Mapping[str, Any],
+    node_ids: set[str],
+    evidence_ids: set[str],
+) -> None:
+    if not isinstance(call_state, Mapping):
+        _fail("call_state must be an object")
+    required = {
+        "call_site_id", "target_ea", "call_pc", "call_form", "helper_ea",
+        "helper_symbol", "register_inputs", "ram_inputs", "argument_contract",
+        "transforms", "result_destinations", "consumer_refs",
+    }
+    missing = sorted(required - set(call_state))
+    if missing:
+        _fail("call_state missing required fields: " + ", ".join(missing))
+    if not isinstance(call_state["call_site_id"], str) or not call_state["call_site_id"].strip():
+        _fail("call_state.call_site_id must be non-empty")
+    for k in ("target_ea", "call_pc", "helper_ea"):
+        if not _is_nonneg_int(call_state.get(k)):
+            _fail(f"call_state.{k} must be a non-negative integer")
+    if call_state["target_ea"] != document["target_object"]["ea"]:
+        _fail("call_state.target_ea must match target_object.ea")
+    if call_state["call_pc"] != document["call_ref"]["call_pc"]:
+        _fail("call_state.call_pc must match call_ref.call_pc")
+    if call_state["helper_ea"] != document["call_ref"]["helper_ea"]:
+        _fail("call_state.helper_ea must match call_ref.helper_ea")
+    if not isinstance(call_state["call_form"], str) or not call_state["call_form"].strip():
+        _fail("call_state.call_form is required")
+    m_sym = re.fullmatch(r"sub_([0-9a-fA-F]+)", str(call_state.get("helper_symbol", "")).strip())
+    if not m_sym or int(m_sym.group(1), 16) != call_state["helper_ea"]:
+        _fail("call_state.helper_symbol must match sub_<hex> of call_state.helper_ea")
+
+    for i, reg_in in enumerate(call_state["register_inputs"]):
+        if not isinstance(reg_in, Mapping):
+            _fail(f"call_state.register_inputs[{i}] must be an object")
+        for k in ("register", "value_origin"):
+            if not isinstance(reg_in.get(k), str) or not reg_in[k].strip():
+                _fail(f"call_state.register_inputs[{i}].{k} is required")
+        if reg_in.get("basis") not in EDGE_BASES:
+            _fail(f"call_state.register_inputs[{i}] has invalid basis")
+        refs = reg_in.get("evidence_refs", [])
+        if not isinstance(refs, list) or any(ref not in evidence_ids for ref in refs):
+            _fail(f"call_state.register_inputs[{i}] contains unknown evidence_refs")
+
+    for i, ram_in in enumerate(call_state["ram_inputs"]):
+        if not isinstance(ram_in, Mapping):
+            _fail(f"call_state.ram_inputs[{i}] must be an object")
+        if ram_in.get("basis") not in EDGE_BASES:
+            _fail(f"call_state.ram_inputs[{i}] has invalid basis")
+        refs = ram_in.get("evidence_refs", [])
+        if not isinstance(refs, list) or any(ref not in evidence_ids for ref in refs):
+            _fail(f"call_state.ram_inputs[{i}] contains unknown evidence_refs")
+
+    arg_contract = call_state["argument_contract"]
+    if not isinstance(arg_contract, Mapping):
+        _fail("call_state.argument_contract must be an object")
+    if not isinstance(arg_contract.get("argument_registers"), list):
+        _fail("call_state.argument_contract.argument_registers must be a list")
+    arg_refs = arg_contract.get("evidence_refs", [])
+    if not isinstance(arg_refs, list) or any(ref not in evidence_ids for ref in arg_refs):
+        _fail("call_state.argument_contract contains unknown evidence_refs")
+
+    for i, xform in enumerate(call_state["transforms"]):
+        if not isinstance(xform, Mapping):
+            _fail(f"call_state.transforms[{i}] must be an object")
+        if xform.get("kind") not in TRANSFORM_KINDS:
+            _fail(f"call_state.transforms[{i}].kind must be one of {sorted(TRANSFORM_KINDS)}")
+        if not isinstance(xform.get("parameters"), Mapping):
+            _fail(f"call_state.transforms[{i}].parameters must be an object")
+        if not isinstance(xform.get("status"), str) or not xform["status"].strip():
+            _fail(f"call_state.transforms[{i}].status is required")
+        if xform.get("basis") not in EDGE_BASES:
+            _fail(f"call_state.transforms[{i}] has invalid basis")
+        refs = xform.get("evidence_refs", [])
+        if not isinstance(refs, list) or any(ref not in evidence_ids for ref in refs):
+            _fail(f"call_state.transforms[{i}] contains unknown evidence_refs")
+
+    for i, dest in enumerate(call_state["result_destinations"]):
+        if not isinstance(dest, Mapping):
+            _fail(f"call_state.result_destinations[{i}] must be an object")
+        if not isinstance(dest.get("taint"), bool):
+            _fail(f"call_state.result_destinations[{i}].taint must be boolean")
+        if dest.get("basis") not in EDGE_BASES:
+            _fail(f"call_state.result_destinations[{i}] has invalid basis")
+        if not dest["taint"] and dest["basis"] in {"direct_observation", "derived"}:
+            _fail(f"call_state.result_destinations[{i}] near/untainted store cannot claim causal derived/direct basis")
+        refs = dest.get("evidence_refs", [])
+        if not isinstance(refs, list) or any(ref not in evidence_ids for ref in refs):
+            _fail(f"call_state.result_destinations[{i}] contains unknown evidence_refs")
+
+    for ref in call_state["consumer_refs"]:
+        if not isinstance(ref, str) or ref not in node_ids:
+            _fail(f"call_state.consumer_refs contains unknown node {ref!r}")
+
+
+def _validate_helper_effects(effects: Any, evidence_ids: set[str]) -> None:
+    if not isinstance(effects, list):
+        _fail("helper_effects must be a list")
+    for i, eff in enumerate(effects):
+        if not isinstance(eff, Mapping):
+            _fail(f"helper_effects[{i}] must be an object")
+        for k in ("effect_id", "helper_symbol", "scope", "status"):
+            if not isinstance(eff.get(k), str) or not eff[k].strip():
+                _fail(f"helper_effects[{i}].{k} is required")
+        if not _is_nonneg_int(eff.get("helper_ea")):
+            _fail(f"helper_effects[{i}].helper_ea must be a non-negative integer")
+        reg_eff = eff.get("register_effects")
+        if not isinstance(reg_eff, Mapping) or not isinstance(reg_eff.get("status"), str):
+            _fail(f"helper_effects[{i}].register_effects requires status")
+        refs = eff.get("evidence_refs", [])
+        if not isinstance(refs, list) or any(ref not in evidence_ids for ref in refs):
+            _fail(f"helper_effects[{i}] contains unknown evidence_refs")
+        if reg_eff.get("status") == "proven" and not refs:
+            _fail(f"helper_effects[{i}] proven register effects require evidence_refs")
+
+
+def _validate_address_records(records: Any) -> None:
+    if not isinstance(records, list):
+        _fail("address_records must be a list")
+    seen_ids = set()
+    for i, rec in enumerate(records):
+        if not isinstance(rec, Mapping):
+            _fail(f"address_records[{i}] must be an object")
+        rid = rec.get("record_id")
+        if not isinstance(rid, str) or not rid.strip() or rid in seen_ids:
+            _fail(f"address_records[{i}] requires unique record_id")
+        seen_ids.add(rid)
+        if rec.get("address_domain") not in ADDRESS_DOMAINS:
+            _fail(f"address_records[{i}] has invalid address_domain")
+        for key in ("translation_provenance", "resolution_status"):
+            if not isinstance(rec.get(key), str) or not rec[key].strip():
+                _fail(f"address_records[{i}].{key} is required")
+        ea = rec.get("ea")
+        fo = rec.get("file_offset")
+        if ea is not None and not _is_nonneg_int(ea):
+            _fail(f"address_records[{i}].ea must be integer or null")
+        if fo is not None and not _is_nonneg_int(fo):
+            _fail(f"address_records[{i}].file_offset must be integer or null")
+        if rec["address_domain"] != "register" and ea is None and fo is None:
+            _fail(f"address_records[{i}] non-register record requires ea or file_offset")
+
+
+def _validate_migration(migration: Any, evidence_ids: set[str]) -> None:
+    if not isinstance(migration, Mapping):
+        _fail("migration must be an object")
+    if migration.get("from_schema") != SCHEMA_VERSION:
+        _fail(f"migration.from_schema must be {SCHEMA_VERSION}")
+    if migration.get("to_schema") != SCHEMA_VERSION_V0_2:
+        _fail(f"migration.to_schema must be {SCHEMA_VERSION_V0_2}")
+    if not _hex_digest(migration.get("source_graph_sha256"), 64):
+        _fail("migration.source_graph_sha256 must be SHA-256")
+    if not _hex_digest(migration.get("derived_graph_sha256"), 64):
+        _fail("migration.derived_graph_sha256 must be SHA-256")
+    if migration.get("dropped_members") != []:
+        _fail("migration.dropped_members must be []")
+    if migration.get("golden_immutable") is not True:
+        _fail("migration.golden_immutable must be true")
+    if not isinstance(migration.get("additive_members"), list):
+        _fail("migration.additive_members must be a list")
+    refs = migration.get("evidence_refs", [])
+    if not isinstance(refs, list) or any(ref not in evidence_ids for ref in refs):
+        _fail("migration contains unknown evidence_refs")
+
+
+def _validate_run_metadata(meta: Any) -> None:
+    if not isinstance(meta, Mapping):
+        _fail("run_metadata must be an object")
+    for k in FORBIDDEN_WALL_CLOCK_KEYS:
+        if k in meta:
+            _fail(f"run_metadata must not include wall-clock field {k!r}")
+    for key in ("run_id", "output_schema_version", "deterministic_id", "tool_source_sha256", "python_version", "argv"):
+        if key not in meta:
+            _fail(f"run_metadata.{key} is required")
+    if not isinstance(meta["run_id"], str) or not meta["run_id"].strip():
+        _fail("run_metadata.run_id must be non-empty")
+    if meta["output_schema_version"] not in SUPPORTED_SCHEMA_VERSIONS:
+        _fail("run_metadata.output_schema_version is unsupported")
+    if not _hex_digest(meta["deterministic_id"], 64):
+        _fail("run_metadata.deterministic_id must be SHA-256")
+    if not _hex_digest(meta["tool_source_sha256"], 64):
+        _fail("run_metadata.tool_source_sha256 must be SHA-256")
+    if not isinstance(meta["python_version"], str) or not meta["python_version"].strip():
+        _fail("run_metadata.python_version must be non-empty")
+    if not isinstance(meta["argv"], list):
+        _fail("run_metadata.argv must be a list")
+
+
 def validate_trace_graph(document: Mapping[str, Any]) -> List[str]:
     """Validate graph structure/provenance; return non-fatal reconciliation warnings."""
     if not isinstance(document, Mapping):
@@ -59,7 +394,7 @@ def validate_trace_graph(document: Mapping[str, Any]) -> List[str]:
     missing = sorted(required - set(document))
     if missing:
         _fail("missing top-level fields: " + ", ".join(missing))
-    if document["schema_version"] != SCHEMA_VERSION:
+    if document["schema_version"] not in SUPPORTED_SCHEMA_VERSIONS:
         _fail("unsupported schema_version")
     if document["data_model_version"] != DATA_MODEL_VERSION:
         _fail("unsupported data_model_version")
@@ -242,12 +577,124 @@ def validate_trace_graph(document: Mapping[str, Any]) -> List[str]:
             _fail(f"semantic_disposition.{key} is required")
     if semantic["physical_identity"] == "unresolved" and semantic["promotion"] not in {"not_supported", "deferred"}:
         warnings.append("physical identity unresolved but promotion is not withheld")
+
+    # Additive v0.2 section validation (applied only when present; unknown fields ignored).
+    if "cfg" in document and document["cfg"] is not None:
+        _validate_cfg(document["cfg"], document, evidence_ids)
+    if "call_state" in document and document["call_state"] is not None:
+        _validate_call_state(document["call_state"], document, node_ids, evidence_ids)
+    if "helper_effects" in document and document["helper_effects"] is not None:
+        _validate_helper_effects(document["helper_effects"], evidence_ids)
+    if "address_records" in document and document["address_records"] is not None:
+        _validate_address_records(document["address_records"])
+    if "migration" in document and document["migration"] is not None:
+        _validate_migration(document["migration"], evidence_ids)
+    if "run_metadata" in document and document["run_metadata"] is not None:
+        _validate_run_metadata(document["run_metadata"])
     return warnings
+
+
+def _canonical_dumps(document: Mapping[str, Any]) -> str:
+    return json.dumps(document, sort_keys=True, indent=2, ensure_ascii=False) + "\n"
+
+
+def compute_deterministic_id(run_id: str, document: Mapping[str, Any]) -> str:
+    """Compute sha256(run_id + canonical_dump(output)) without recursive hash fields."""
+    if not isinstance(run_id, str) or not run_id.strip():
+        _fail("run_id must be non-empty")
+    snapshot = copy.deepcopy(dict(document))
+    if isinstance(snapshot.get("run_metadata"), Mapping):
+        rm = dict(snapshot["run_metadata"])
+        rm.pop("deterministic_id", None)
+        snapshot["run_metadata"] = rm
+    if isinstance(snapshot.get("migration"), Mapping):
+        mg = dict(snapshot["migration"])
+        mg.pop("derived_graph_sha256", None)
+        snapshot["migration"] = mg
+    payload = f"{run_id}{_canonical_dumps(snapshot)}"
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def build_run_metadata(
+    document: Mapping[str, Any],
+    *,
+    run_id: str,
+    tool_path: Optional[os.PathLike[str] | str] = None,
+    argv: Optional[Sequence[str]] = None,
+) -> Dict[str, Any]:
+    """Construct date-free run_metadata envelope conforming to R-ENV-03."""
+    source_path = Path(tool_path) if tool_path is not None else Path(__file__)
+    tool_sha = hashlib.sha256(source_path.read_bytes()).hexdigest()
+    meta: Dict[str, Any] = {
+        "run_id": run_id,
+        "output_schema_version": str(document.get("schema_version", SCHEMA_VERSION_V0_2)),
+        "tool_source_sha256": tool_sha,
+        "python_version": platform.python_version(),
+        "argv": [str(a) for a in (argv if argv is not None else sys.argv)],
+    }
+    temp_doc = copy.deepcopy(dict(document))
+    temp_doc["run_metadata"] = dict(meta)
+    meta["deterministic_id"] = compute_deterministic_id(run_id, temp_doc)
+    return meta
+
+
+def migrate_trace_graph_v01_to_v02(
+    v01_graph: Mapping[str, Any],
+    *,
+    additive_members: Optional[Mapping[str, Any]] = None,
+    evidence_refs: Optional[Sequence[str]] = None,
+    run_id: str = "reader-trace-v02-migration",
+    tool_path: Optional[os.PathLike[str] | str] = None,
+    argv: Optional[Sequence[str]] = None,
+) -> Dict[str, Any]:
+    """Create an immutable additive v0.2 graph from a golden or enriched v0.1 graph."""
+    if not isinstance(v01_graph, Mapping):
+        _fail("v01_graph must be an object")
+    if v01_graph.get("schema_version") != SCHEMA_VERSION:
+        _fail(f"migration source must use schema_version {SCHEMA_VERSION}")
+    source_sha = trace_sha256(v01_graph)
+
+    out = copy.deepcopy(dict(v01_graph))
+    out["schema_version"] = SCHEMA_VERSION_V0_2
+    added_names: List[str] = []
+    for key, val in (additive_members or {}).items():
+        if key in v01_graph and isinstance(v01_graph[key], list) and isinstance(val, list):
+            # Preserve all v0.1 items intact while adding additive entries cleanly.
+            existing = list(out[key])
+            for item in val:
+                if item not in existing:
+                    existing.append(copy.deepcopy(item))
+            out[key] = existing
+        else:
+            out[key] = copy.deepcopy(val)
+        added_names.append(str(key))
+
+    refs = list(evidence_refs) if evidence_refs is not None else [out["evidence"][0]["evidence_id"]]
+    migration_rec: Dict[str, Any] = {
+        "from_schema": SCHEMA_VERSION,
+        "to_schema": SCHEMA_VERSION_V0_2,
+        "source_graph_sha256": source_sha,
+        "additive_members": sorted(set(added_names)),
+        "dropped_members": [],
+        "golden_immutable": True,
+        "evidence_refs": refs,
+    }
+    out["migration"] = migration_rec
+    out["run_metadata"] = build_run_metadata(out, run_id=run_id, tool_path=tool_path, argv=argv)
+    # Deterministic derived SHA over pre-stamped payload, then stamped and re-validated.
+    temp = copy.deepcopy(out)
+    temp["migration"] = dict(migration_rec)
+    migration_rec["derived_graph_sha256"] = hashlib.sha256(
+        _canonical_dumps(temp).encode("utf-8")
+    ).hexdigest()
+    out["run_metadata"] = build_run_metadata(out, run_id=run_id, tool_path=tool_path, argv=argv)
+    validate_trace_graph(out)
+    return out
 
 
 def canonical_json(document: Mapping[str, Any]) -> str:
     validate_trace_graph(document)
-    return json.dumps(document, sort_keys=True, indent=2, ensure_ascii=False) + "\n"
+    return _canonical_dumps(document)
 
 
 def trace_sha256(document: Mapping[str, Any]) -> str:
@@ -274,3 +721,4 @@ def write_trace_graph(path: os.PathLike[str] | str, document: Mapping[str, Any])
             pass
         raise
     return digest
+

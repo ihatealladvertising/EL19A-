@@ -60,6 +60,7 @@ from sh705x_discovery_v2 import (  # noqa: E402
 from romraider_ref_index import (  # noqa: E402
     build_reference_index,
     match_target_against_index,
+    parse_a2l_relational,
 )
 from romraider_xml_export import (  # noqa: E402
     audit_romraider_xml,
@@ -223,61 +224,43 @@ def rom_fingerprint(rom: bytes) -> dict:
 
 
 def parse_a2l_rich(path: Path) -> dict:
-    txt = path.read_bytes().decode("cp932", errors="replace")
-    compu: Dict[str, dict] = {}
-    for blk in txt.split("/begin COMPU_METHOD ")[1:]:
-        end = blk.find("/end COMPU_METHOD")
-        body = (blk[:end] if end != -1 else blk).lstrip()
-        m = re.match(r"(\S+)\s+\"([^\"]*)\"\s+\S+\s+\"([^\"]*)\"\s+\"([^\"]*)\"", body)
-        if not m:
-            continue
-        name, desc, fmt, unit = m.groups()
-        cm = re.search(r"COEFFS\s+([-\deE.+]+)\s+([-\deE.+]+)\s+([-\deE.+]+)\s+([-\deE.+]+)\s+([-\deE.+]+)\s+([-\deE.+]+)", body)
-        scale_note = ""
-        if cm:
-            a, b, c, d, e, f = [float(x) for x in cm.groups()]
-            if a == 0 and d == 0 and e == 0 and b != 0:
-                scale = f / b
-                off = -c / b
-                scale_note = f"x*{scale:g}" + (f"{off:+g}" if off else "")
-        compu[name] = {"desc": desc, "unit": unit, "scale": scale_note}
+    """Thin address-indexed summary view over canonical romraider_ref_index.parse_a2l_relational.
+
+    Preserves `{"syms", "meas", "compu"}` shape while inheriting canonical ASAP2
+    header rules (resolves non-`COMP_*` `COMPU_METHOD` names on valid 10-field headers;
+    short/malformed 9-field `AXIS_PTS` headers omit positional `compu_method`, and
+    `MEASUREMENT` blocks with escaped `\"` are skipped by canonical regex).
+    """
+    parsed = parse_a2l_relational(path)
+    compu: Dict[str, dict] = {
+        name: {
+            "desc": cm["desc"],
+            "unit": cm["unit"],
+            "scale": cm["linear_formula"] or "",
+        }
+        for name, cm in parsed["compu_methods"].items()
+    }
 
     syms: Dict[int, dict] = {}
     for kind in ("CHARACTERISTIC", "AXIS_PTS"):
-        for blk in txt.split(f"/begin {kind} ")[1:]:
-            end = blk.find(f"/end {kind}")
-            body = (blk[:end] if end != -1 else blk).lstrip()
-            hm = re.match(r"(\S+)\s+\"([^\"]*)\"", body)
-            am = re.search(r"\b0x([0-9A-Fa-f]+)\b", body)
-            if not (hm and am):
-                continue
-            addr = int(am.group(1), 16)
-            # Find first COMP_ token
-            cm = re.search(r"\b(COMP_\S+)\b", body)
-            cm_info = compu.get(cm.group(1), {}) if cm else {}
-            syms[addr] = {
-                "name": hm.group(1),
-                "desc": hm.group(2),
-                "kind": kind,
-                "unit": cm_info.get("unit", ""),
-                "scale": cm_info.get("scale", ""),
-            }
+        for sym in parsed["symbols"]:
+            if sym["record_kind"] == kind and sym["address"] is not None:
+                syms[sym["address"]] = {
+                    "name": sym["name"],
+                    "desc": sym["desc"],
+                    "kind": kind,
+                    "unit": sym["unit"],
+                    "scale": sym["linear_formula"] or "",
+                }
 
     meas: Dict[int, dict] = {}
-    for blk in txt.split("/begin MEASUREMENT ")[1:]:
-        end = blk.find("/end MEASUREMENT")
-        body = (blk[:end] if end != -1 else blk).lstrip()
-        hm = re.match(r"(\S+)\s+\"([^\"]*)\"", body)
-        am = re.search(r"ECU_ADDRESS\s+0x([0-9A-Fa-f]+)", body)
-        if not (hm and am):
-            continue
-        cm = re.search(r"\b(COMP_\S+)\b", body)
-        cm_info = compu.get(cm.group(1), {}) if cm else {}
-        meas[int(am.group(1), 16)] = {
-            "name": hm.group(1),
-            "desc": hm.group(2),
-            "unit": cm_info.get("unit", ""),
-        }
+    for sym in parsed["symbols"]:
+        if sym["record_kind"] == "MEASUREMENT" and sym["address"] is not None:
+            meas[sym["address"]] = {
+                "name": sym["name"],
+                "desc": sym["desc"],
+                "unit": sym["unit"],
+            }
     return {"syms": syms, "meas": meas, "compu": compu}
 
 

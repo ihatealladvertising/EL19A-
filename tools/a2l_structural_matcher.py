@@ -16,64 +16,47 @@ import bisect
 import hashlib
 import re
 import struct
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+TOOLS_DIR = Path(__file__).resolve().parent
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+
+from romraider_ref_index import parse_a2l_relational
 from sh7058_cross_rom_scanner import discover_helpers, extract_calls, load_xml_tables
+from sh705x_rom_loader import load_hex_bytes, load_s19_bytes
 
 
 def load_s19(path: Path) -> bytes:
-    buf = bytearray([0xFF] * 0x100000)
-    for line in path.read_text(errors="ignore").splitlines():
-        if len(line) >= 4 and line[0] == "S" and line[1] in ("1", "2", "3"):
-            alen = {"1": 4, "2": 6, "3": 8}[line[1]]
-            cnt = int(line[2:4], 16)
-            addr = int(line[4 : 4 + alen], 16)
-            data = bytes.fromhex(line[4 + alen : 2 + cnt * 2])
-            if addr + len(data) <= len(buf):
-                buf[addr : addr + len(data)] = data
-    return bytes(buf)
+    """Thin delegate to canonical sh705x_rom_loader.load_s19_bytes."""
+    return load_s19_bytes(Path(path).read_bytes())
 
 
 def load_hex(path: Path) -> bytes:
-    buf = bytearray([0xFF] * 0x100000)
-    upper = 0
-    for line in path.read_text(errors="ignore").splitlines():
-        if not line.startswith(":"):
-            continue
-        cnt = int(line[1:3], 16)
-        addr = int(line[3:7], 16)
-        rt = int(line[7:9], 16)
-        data = bytes.fromhex(line[9 : 9 + 2 * cnt])
-        if rt == 0 and upper + addr + len(data) <= len(buf):
-            buf[upper + addr : upper + addr + len(data)] = data
-        elif rt == 4:
-            upper = int.from_bytes(data, "big") << 16
-        elif rt == 2:
-            upper = int.from_bytes(data, "big") << 4
-    return bytes(buf)
+    """Thin delegate to canonical sh705x_rom_loader.load_hex_bytes."""
+    return load_hex_bytes(Path(path).read_bytes())
 
 
 def parse_a2l(path: Path) -> Tuple[Dict[int, Tuple[str, str, str]], Dict[int, Tuple[str, str]]]:
-    txt = path.read_bytes().decode("cp932", errors="replace")
+    """Thin address-indexed view over canonical romraider_ref_index.parse_a2l_relational.
+
+    Retains address-keyed overwrite semantics (`CHARACTERISTIC` then `AXIS_PTS`).
+    Canonical `parse_a2l_bytes_relational` skips `MEASUREMENT` blocks whose quoted
+    description contains escaped `\"` (97 blocks observed in Renault `RD9A0200_INV.A2L`).
+    """
+    parsed = parse_a2l_relational(path)
     syms: Dict[int, Tuple[str, str, str]] = {}
     for kind in ("CHARACTERISTIC", "AXIS_PTS"):
-        for blk in txt.split(f"/begin {kind} ")[1:]:
-            end = blk.find(f"/end {kind}")
-            body = (blk[:end] if end != -1 else blk).lstrip()
-            hm = re.match(r"(\S+)\s+\"([^\"]*)\"", body)
-            am = re.search(r"\b0x([0-9A-Fa-f]+)\b", body)
-            if hm and am:
-                syms[int(am.group(1), 16)] = (hm.group(1), hm.group(2), kind)
+        for sym in parsed["symbols"]:
+            if sym["record_kind"] == kind and sym["address"] is not None:
+                syms[sym["address"]] = (sym["name"], sym["desc"], kind)
     meas: Dict[int, Tuple[str, str]] = {}
-    for blk in txt.split("/begin MEASUREMENT ")[1:]:
-        end = blk.find("/end MEASUREMENT")
-        body = (blk[:end] if end != -1 else blk).lstrip()
-        hm = re.match(r"(\S+)\s+\"([^\"]*)\"", body)
-        am = re.search(r"ECU_ADDRESS\s+0x([0-9A-Fa-f]+)", body)
-        if hm and am:
-            meas[int(am.group(1), 16)] = (hm.group(1), hm.group(2))
+    for sym in parsed["symbols"]:
+        if sym["record_kind"] == "MEASUREMENT" and sym["address"] is not None:
+            meas[sym["address"]] = (sym["name"], sym["desc"])
     return syms, meas
 
 

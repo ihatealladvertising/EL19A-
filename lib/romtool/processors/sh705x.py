@@ -17,10 +17,16 @@ __all__ = [
     "HelperCallPolicy",
     "HelperSpec",
     "InstructionFields",
+    "branch_target",
+    "build_bounded_cfg",
+    "classify_control_flow",
     "classify_delay_slot",
     "decode_instruction",
     "extract_helper_calls",
     "instruction_support",
+    "is_delayed_control_flow",
+    "is_unconditional_branch",
+    "pool_reference_status",
     "resolve_pc_relative_pool",
     "s12",
     "s16",
@@ -84,11 +90,11 @@ def instruction_support(word: int) -> dict:
     """Return an explicit supported/unsupported diagnostic for one opcode."""
     fields = decode_instruction(word)
     supported = (
-        fields.top in (0x6, 0x7, 0x9, 0xD, 0xE)
-        or fields.top == 0xB
+        word == 0x0009
+        or fields.top in (0x6, 0x7, 0x9, 0xA, 0xB, 0xD, 0xE)
         or (word & 0xF0FF) in (0x000B, 0x0023, 0x002B, 0x4008, 0x400B, 0x4018, 0x4028, 0x402B)
         or (word & 0xF00F) in (0x6003, 0x600C, 0x600D, 0x600E, 0x600F)
-        or (word & 0xFF00) in (0x8400, 0x8500)
+        or (word & 0xFF00) in (0x8400, 0x8500, 0x8900, 0x8B00, 0x8D00, 0x8F00)
     )
     if supported:
         return {
@@ -170,6 +176,51 @@ def is_register_copy(word: int) -> bool:
 
 def is_conditional_branch(word: int) -> bool:
     return (word & 0xFF00) in (0x8900, 0x8B00, 0x8D00, 0x8F00)
+
+
+def is_unconditional_branch(word: int) -> bool:
+    return ((word >> 12) & 0xF) == 0xA
+
+
+def is_delayed_control_flow(word: int) -> bool:
+    return (
+        ((word >> 12) & 0xF) in (0xA, 0xB)
+        or (word & 0xFF00) in (0x8D00, 0x8F00)
+        or (word & 0xF0FF) in (0x0003, 0x0023, 0x400B, 0x402B)
+        or word in (0x000B, 0x002B)
+    )
+
+
+def branch_target(pc: int, word: int) -> Optional[int]:
+    """Compute PC-relative target for conditional (bt/bf/bt.s/bf.s) or unconditional (bra/bsr) branches."""
+    if is_conditional_branch(word):
+        return pc + 4 + s8(word & 0xFF) * 2
+    if ((word >> 12) & 0xF) in (0xA, 0xB):
+        return pc + 4 + s12(word & 0xFFF) * 2
+    return None
+
+
+def classify_control_flow(word: int) -> str:
+    """Classify CPU-neutral SH-2 control-flow role of one instruction word."""
+    if word == 0x000B:
+        return "rts"
+    if word == 0x002B:
+        return "rte"
+    top = (word >> 12) & 0xF
+    if top == 0xB:
+        return "bsr"
+    if top == 0xA:
+        return "bra"
+    if (word & 0xF0FF) == 0x400B:
+        return "indirect_jsr"
+    if (word & 0xF0FF) == 0x402B:
+        return "indirect_jmp"
+    hi = word & 0xFF00
+    if hi in (0x8900, 0x8B00):
+        return "conditional_branch"
+    if hi in (0x8D00, 0x8F00):
+        return "conditional_branch_delayed"
+    return "linear"
 
 
 def classify_delay_slot(rom: bytes, call_pc: int, call_form: str) -> dict:
@@ -444,3 +495,654 @@ def extract_helper_calls(
                 "raw_r6": r6,
             })
     return calls
+
+
+def _step_simple_state(
+    rom: bytes,
+    pc: int,
+    word: int,
+    state: Dict[int, Optional[int]],
+    origins: Dict[int, str],
+    transforms: list,
+    pool_events: list,
+) -> Tuple[Dict[int, Optional[int]], Dict[int, str]]:
+    """Apply bounded SH-2 register effects for one supported linear/slot opcode."""
+    nxt = dict(state)
+    nxt_org = dict(origins)
+    fields = decode_instruction(word)
+    top, n, m, imm8 = fields.top, fields.n, fields.m, fields.imm8
+    if top in (0xD, 0x9):
+        pstat = pool_reference_status(rom, pc, word)
+        pool_events.append({"pc": pc, **pstat})
+        if pstat["status"] == "resolved":
+            nxt[n] = pstat["value"]
+            kind = "pool_u32" if top == 0xD else "pool_s16"
+            nxt_org[n] = f"{kind}@0x{pc:05X}=0x{pstat['value']:08X}"
+        else:
+            nxt[n] = None
+            nxt_org[n] = "unknown"
+    elif top == 0xE:
+        val = s8(imm8) & 0xFFFFFFFF
+        nxt[n] = val
+        nxt_org[n] = f"imm@0x{pc:05X}=0x{val:08X}"
+    elif (word & 0xF00F) == 0x6003:
+        nxt[n] = nxt.get(m)
+        nxt_org[n] = nxt_org.get(m, "unknown")
+    elif (word & 0xF00F) in (0x600C, 0x600D, 0x600E, 0x600F):
+        op_code = word & 0xF
+        src_val = nxt.get(m)
+        if src_val is None:
+            nxt[n] = None
+        elif op_code == 0xC:
+            nxt[n] = src_val & 0xFF
+        elif op_code == 0xD:
+            nxt[n] = src_val & 0xFFFF
+        elif op_code == 0xE:
+            nxt[n] = s8(src_val & 0xFF) & 0xFFFFFFFF
+        else:
+            v16 = src_val & 0xFFFF
+            nxt[n] = ((v16 - 65536) if v16 >= 32768 else v16) & 0xFFFFFFFF
+        nxt_org[n] = nxt_org.get(m, "unknown")
+        transforms.append({"pc": pc, "kind": "clamp", "register": f"R{n}", "source": f"R{m}"})
+    elif top == 0x7:
+        if nxt.get(n) is not None:
+            nxt[n] = (nxt[n] + s8(imm8)) & 0xFFFFFFFF
+        transforms.append({"pc": pc, "kind": "scale", "register": f"R{n}", "delta": s8(imm8)})
+    elif (word & 0xF0FF) in (0x4008, 0x4018, 0x4028):
+        shift_bits = {0x4008: 2, 0x4018: 8, 0x4028: 16}[word & 0xF0FF]
+        if nxt.get(n) is not None:
+            nxt[n] = (nxt[n] << shift_bits) & 0xFFFFFFFF
+        transforms.append({"pc": pc, "kind": "shift", "register": f"R{n}", "bits": shift_bits})
+    elif (word & 0xFF00) in (0x8400, 0x8500):
+        nxt[0] = None
+        nxt_org[0] = f"indexed_read@0x{pc:05X}"
+        transforms.append({"pc": pc, "kind": "index", "register": "R0", "base": f"R{m}", "disp": word & 0xF})
+    elif (word & 0xF0FF) == 0x0023:
+        nxt[n] = None
+        nxt_org[n] = "unknown"
+    return nxt, nxt_org
+
+
+def build_bounded_cfg(
+    rom: bytes,
+    entry_pc: int,
+    *,
+    helper_effects_by_ea: Optional[Mapping[int, Mapping[str, object]]] = None,
+    initial_registers: Optional[Mapping[int, Optional[int]]] = None,
+    max_blocks: int = 32,
+    max_instructions_per_block: int = 64,
+    default_evidence_ref: str = "ev:cfg-decode",
+) -> dict:
+    """Build a bounded, CPU-neutral SH-2 CFG starting from ``entry_pc``.
+
+    Uses only ``decode_instruction``, ``instruction_support``, ``classify_delay_slot``,
+    ``resolve_pc_relative_pool`` / ``pool_reference_status``, and neutral branch/call
+    helpers in this module. Never guesses unsupported opcodes, delay-slot OOB cases,
+    unknown callee side-effects, or loop fixpoints.
+    """
+    helper_map = dict(helper_effects_by_ea or {})
+    init_regs: Dict[int, Optional[int]] = {i: None for i in range(16)}
+    if initial_registers:
+        for k, v in initial_registers.items():
+            init_regs[int(k)] = v
+    init_orig: Dict[int, str] = {
+        i: (f"init=0x{init_regs[i]:08X}" if init_regs[i] is not None else "unknown")
+        for i in range(16)
+    }
+
+    blocks_by_id: Dict[str, dict] = {}
+    edges: list = []
+    edge_seq = 0
+    unknown_transitions: list = []
+    unsupported_transitions: list = []
+    pool_events: list = []
+    transforms: list = []
+    boundaries: list = []
+    incoming_by_pc: Dict[int, list] = {}
+    back_edge_targets: set[int] = set()
+    state_seq = 0
+
+    def _next_edge_id(prefix: str) -> str:
+        nonlocal edge_seq
+        edge_seq += 1
+        return f"cfg-e{edge_seq:03d}-{prefix}"
+
+    def _next_state_id() -> str:
+        nonlocal state_seq
+        state_seq += 1
+        return f"state-{state_seq:03d}"
+
+    # Deterministic DFS worklist carrying ancestor PCs for back-edge detection.
+    queue = [(entry_pc, init_regs, init_orig, True, None, None, frozenset())]
+    visited_states: Dict[int, list] = {}
+
+    while queue and len(blocks_by_id) < max_blocks:
+        start_pc, regs_in, orig_in, gbr_valid, in_edge_id, pred_block_id, ancestors = queue.pop(0)
+        if in_edge_id is not None:
+            incoming_by_pc.setdefault(start_pc, []).append({
+                "state_id": _next_state_id(),
+                "incoming_edge_id": in_edge_id,
+                "registers": dict(regs_in),
+                "origins": dict(orig_in),
+                "gbr_preserved": gbr_valid,
+            })
+        if start_pc in visited_states:
+            # Already decoded from this block entry; keep incoming alternative only.
+            if pred_block_id and f"blk-{start_pc:05X}" in blocks_by_id:
+                preds = blocks_by_id[f"blk-{start_pc:05X}"]["predecessors"]
+                if pred_block_id not in preds:
+                    preds.append(pred_block_id)
+            continue
+        visited_states[start_pc] = [dict(regs_in)]
+
+        block_id = f"blk-{start_pc:05X}"
+        insns: list = []
+        regs = dict(regs_in)
+        orig = dict(orig_in)
+        pc = start_pc
+        exit_kind = "unknown"
+        outgoing_specs = []
+        block_resolution_status = "resolved"
+        self_predecessors: list = []
+
+        for _ in range(max_instructions_per_block):
+            if pc < 0 or pc + 2 > len(rom):
+                unknown_transitions.append({
+                    "at_pc": pc,
+                    "word_hex": None,
+                    "reason": "pc_out_of_bounds",
+                    "required_evidence": f"Decoded ROM bytes covering 0x{max(0, pc):05X}",
+                    "status": "unresolved",
+                })
+                exit_kind = "unknown"
+                break
+
+            word = u16(rom, pc)
+            sup = instruction_support(word)
+            role = classify_control_flow(word)
+            insns.append({
+                "pc": pc,
+                "word_hex": sup["word_hex"],
+                "decode_status": sup["status"],
+                "fields": sup["fields"],
+                "delay_slot_of_pc": None,
+            })
+
+            if sup["status"] != "supported":
+                unsupported_transitions.append({
+                    "at_pc": pc,
+                    "word_hex": sup["word_hex"],
+                    "reason": sup["reason"],
+                    "required_evidence": f"SH705x processor-backend support for opcode {sup['word_hex']} at 0x{pc:05X}",
+                    "status": "unresolved",
+                })
+                boundaries.append({
+                    "boundary_id": f"unsupported-instruction-0x{pc:05X}",
+                    "at_node": None,
+                    "reason": sup["reason"],
+                    "required_evidence": f"Modelled SH-2 opcode support for {sup['word_hex']} at 0x{pc:05X}",
+                    "status": "unresolved",
+                })
+                exit_kind = "unsupported"
+                pc += 2
+                break
+
+            if role == "linear":
+                regs, orig = _step_simple_state(rom, pc, word, regs, orig, transforms, pool_events)
+                pc += 2
+                continue
+
+            # Control-flow boundary instruction reached.
+            pc += 2
+            if role == "conditional_branch":
+                tgt = branch_target(pc - 2, word)
+                fall = pc
+                cond_node = f"cond-{pc - 2:05x}"
+                boundaries.append({
+                    "boundary_id": f"conditional-condition-unknown-0x{pc - 2:05X}",
+                    "at_node": None,
+                    "reason": "Conditional branch predicate (T-bit) is not bound to pinned runtime/target evidence.",
+                    "required_evidence": f"Pinned condition proof for conditional branch at 0x{pc - 2:05X}",
+                    "status": "unresolved",
+                })
+                outgoing_specs.append(("conditional_true", tgt, regs, orig, gbr_valid, "heuristic", "low", cond_node, "conditional_branch_taken"))
+                outgoing_specs.append(("conditional_false", fall, regs, orig, gbr_valid, "heuristic", "low", cond_node, "conditional_branch_fallthrough"))
+                exit_kind = "conditional"
+                break
+
+            # Delayed control-flow instruction: classify delay slot strictly via classify_delay_slot().
+            slot = classify_delay_slot(rom, pc - 2, role)
+            if slot["status"] != "present":
+                unknown_transitions.append({
+                    "at_pc": slot["pc"],
+                    "word_hex": None,
+                    "reason": slot["reason"],
+                    "required_evidence": f"In-bounds delay slot instruction at 0x{slot['pc']:05X}",
+                    "status": "unresolved",
+                })
+                boundaries.append({
+                    "boundary_id": slot["reason"].replace("_", "-"),
+                    "at_node": None,
+                    "reason": slot["reason"],
+                    "required_evidence": f"In-bounds delay slot at 0x{slot['pc']:05X}",
+                    "status": "unresolved",
+                })
+                exit_kind = "unknown"
+                break
+
+            if slot["instruction_status"] != "supported":
+                unsupported_transitions.append({
+                    "at_pc": slot["pc"],
+                    "word_hex": slot["word_hex"],
+                    "reason": "instruction_family_not_modelled_by_sh705x_backend",
+                    "required_evidence": f"SH705x processor-backend support for delay-slot opcode {slot['word_hex']} at 0x{slot['pc']:05X}",
+                    "status": "unresolved",
+                })
+                boundaries.append({
+                    "boundary_id": f"unsupported-instruction-0x{slot['pc']:05X}",
+                    "at_node": None,
+                    "reason": "instruction_family_not_modelled_by_sh705x_backend",
+                    "required_evidence": f"Modelled SH-2 opcode support for delay-slot {slot['word_hex']}",
+                    "status": "unresolved",
+                })
+                exit_kind = "unsupported"
+                break
+
+            # Materialize distinct delay-slot single-instruction block and delay_slot edge.
+            slot_pc = slot["pc"]
+            slot_word = slot["word"]
+            slot_block_id = f"slot-{slot_pc:05X}"
+            slot_regs, slot_orig = _step_simple_state(rom, slot_pc, slot_word, regs, orig, transforms, pool_events)
+            blocks_by_id[slot_block_id] = {
+                "block_id": slot_block_id,
+                "start_pc": slot_pc,
+                "end_pc_exclusive": slot_pc + 2,
+                "instructions": [{
+                    "pc": slot_pc,
+                    "word_hex": slot["word_hex"],
+                    "decode_status": slot["instruction_status"],
+                    "fields": slot["fields"],
+                    "delay_slot_of_pc": pc - 2,
+                }],
+                "predecessors": [block_id],
+                "successors": [],
+                "exit_kind": "return" if role in ("rts", "rte") else ("call" if role in ("bsr", "indirect_jsr") else ("conditional" if role == "conditional_branch_delayed" else "unconditional")),
+                "evidence_refs": [default_evidence_ref],
+                "resolution_status": "resolved",
+            }
+            slot_edge_id = _next_edge_id("slot")
+            edges.append({
+                "edge_id": slot_edge_id,
+                "from_block": block_id,
+                "to_block": slot_block_id,
+                "kind": "delay_slot",
+                "basis": "derived",
+                "confidence": "high",
+                "relation": f"delay_slot_of_0x{pc - 2:05X}",
+                "evidence_refs": [default_evidence_ref],
+            })
+
+            branch_pc = pc - 2
+            fall_pc = pc + 2
+            if role == "conditional_branch_delayed":
+                tgt = branch_target(branch_pc, word)
+                cond_node = f"cond-{branch_pc:05x}"
+                boundaries.append({
+                    "boundary_id": f"conditional-condition-unknown-0x{branch_pc:05X}",
+                    "at_node": None,
+                    "reason": "Conditional branch predicate (T-bit) is not bound to pinned runtime/target evidence.",
+                    "required_evidence": f"Pinned condition proof for delayed branch at 0x{branch_pc:05X}",
+                    "status": "unresolved",
+                })
+                # Outgoing edges from slot_block_id (effects already applied on slot edge!)
+                for ekind, next_pc, rel in (
+                    ("conditional_true", tgt, "conditional_branch_taken"),
+                    ("conditional_false", fall_pc, "conditional_branch_fallthrough"),
+                ):
+                    e_id = _next_edge_id(ekind)
+                    next_blk_id = f"blk-{next_pc:05X}"
+                    is_back = next_pc in ancestors or next_pc <= branch_pc
+                    edge_rec = {
+                        "edge_id": e_id,
+                        "from_block": slot_block_id,
+                        "to_block": next_blk_id,
+                        "kind": ekind,
+                        "basis": "heuristic",
+                        "confidence": "low",
+                        "relation": rel,
+                        "branch_condition_node": cond_node,
+                        "evidence_refs": [default_evidence_ref],
+                    }
+                    if is_back:
+                        edge_rec["is_back_edge"] = True
+                        back_edge_targets.add(next_pc)
+                        boundaries.append({
+                            "boundary_id": f"loop-state-not-stable-0x{branch_pc:05X}",
+                            "at_node": None,
+                            "reason": "Back-edge loop detected; CFG does not claim a loop fixpoint.",
+                            "required_evidence": f"Explicit loop invariant/fixpoint analysis for back-edge to 0x{next_pc:05X}",
+                            "status": "unresolved",
+                        })
+                    edges.append(edge_rec)
+                    blocks_by_id[slot_block_id]["successors"].append(next_blk_id)
+                    if is_back and (next_blk_id == block_id or next_blk_id in blocks_by_id):
+                        if next_blk_id == block_id:
+                            block_resolution_status = "unresolved"
+                            self_predecessors.append(slot_block_id)
+                        else:
+                            blocks_by_id[next_blk_id]["resolution_status"] = "unresolved"
+                            if slot_block_id not in blocks_by_id[next_blk_id]["predecessors"]:
+                                blocks_by_id[next_blk_id]["predecessors"].append(slot_block_id)
+                        incoming_by_pc.setdefault(next_pc, []).append({
+                            "state_id": _next_state_id(),
+                            "incoming_edge_id": e_id,
+                            "registers": dict(slot_regs),
+                            "origins": dict(slot_orig),
+                            "gbr_preserved": gbr_valid,
+                            "is_back_edge": True,
+                        })
+                    else:
+                        queue.append((next_pc, slot_regs, slot_orig, gbr_valid, e_id, slot_block_id, ancestors | {start_pc, slot_pc}))
+                exit_kind = "conditional"
+                break
+
+            if role == "bra":
+                tgt = branch_target(branch_pc, word)
+                e_id = _next_edge_id("bra")
+                next_blk_id = f"blk-{tgt:05X}"
+                is_back = tgt in ancestors or tgt <= branch_pc
+                edge_rec = {
+                    "edge_id": e_id,
+                    "from_block": slot_block_id,
+                    "to_block": next_blk_id,
+                    "kind": "unconditional",
+                    "basis": "heuristic" if is_back else "derived",
+                    "confidence": "low" if is_back else "high",
+                    "relation": "back_edge" if is_back else "unconditional_branch",
+                    "evidence_refs": [default_evidence_ref],
+                }
+                if is_back:
+                    edge_rec["is_back_edge"] = True
+                    back_edge_targets.add(tgt)
+                    boundaries.append({
+                        "boundary_id": f"loop-state-not-stable-0x{branch_pc:05X}",
+                        "at_node": None,
+                        "reason": "Back-edge loop detected; CFG does not claim a loop fixpoint.",
+                        "required_evidence": f"Explicit loop invariant/fixpoint analysis for back-edge to 0x{tgt:05X}",
+                        "status": "unresolved",
+                    })
+                edges.append(edge_rec)
+                blocks_by_id[slot_block_id]["successors"].append(next_blk_id)
+                if is_back and (next_blk_id == block_id or next_blk_id in blocks_by_id):
+                    if next_blk_id == block_id:
+                        block_resolution_status = "unresolved"
+                        self_predecessors.append(slot_block_id)
+                    else:
+                        blocks_by_id[next_blk_id]["resolution_status"] = "unresolved"
+                        if slot_block_id not in blocks_by_id[next_blk_id]["predecessors"]:
+                            blocks_by_id[next_blk_id]["predecessors"].append(slot_block_id)
+                    incoming_by_pc.setdefault(tgt, []).append({
+                        "state_id": _next_state_id(),
+                        "incoming_edge_id": e_id,
+                        "registers": dict(slot_regs),
+                        "origins": dict(slot_orig),
+                        "gbr_preserved": gbr_valid,
+                        "is_back_edge": True,
+                    })
+                else:
+                    queue.append((tgt, slot_regs, slot_orig, gbr_valid, e_id, slot_block_id, ancestors | {start_pc, slot_pc}))
+                exit_kind = "unconditional"
+                break
+
+            if role in ("bsr", "indirect_jsr"):
+                if role == "bsr":
+                    callee_ea = bsr_target(branch_pc, word)
+                else:
+                    treg = decode_instruction(word).n
+                    callee_ea = slot_regs.get(treg)
+                if callee_ea is None:
+                    unknown_transitions.append({
+                        "at_pc": branch_pc,
+                        "word_hex": sup["word_hex"],
+                        "reason": f"unknown-callee-effects-0x{branch_pc:05X}",
+                        "required_evidence": f"Resolved target EA for indirect call at 0x{branch_pc:05X}",
+                        "status": "unresolved",
+                    })
+                    boundaries.append({
+                        "boundary_id": f"unknown-callee-effects-0x{branch_pc:05X}",
+                        "at_node": None,
+                        "reason": "Indirect callee EA unresolved; register, pointer, taint and GBR state invalidated.",
+                        "required_evidence": f"Resolved target EA and proven register-effect summary for call at 0x{branch_pc:05X}",
+                        "status": "unresolved",
+                    })
+                    exit_kind = "unknown"
+                    break
+
+                callee_node = f"helper-{callee_ea:05X}"
+                call_edge_id = _next_edge_id("call")
+                edges.append({
+                    "edge_id": call_edge_id,
+                    "from_block": slot_block_id,
+                    "to_block": callee_node,
+                    "kind": "call",
+                    "basis": "derived",
+                    "confidence": "high",
+                    "relation": f"calls_sub_{callee_ea:05X}",
+                    "helper_ea": callee_ea,
+                    "helper_symbol": f"sub_{callee_ea:05X}",
+                    "evidence_refs": [default_evidence_ref],
+                })
+                blocks_by_id[slot_block_id]["successors"].append(callee_node)
+
+                effect = helper_map.get(callee_ea)
+                if effect and effect.get("register_effects_proven"):
+                    post_regs = dict(slot_regs)
+                    post_orig = dict(slot_orig)
+                    for r_idx in effect.get("clobbered_registers", ()):
+                        post_regs[r_idx] = None
+                        post_orig[r_idx] = f"clobbered_by_0x{callee_ea:05X}"
+                    if effect.get("return_register") is not None:
+                        ret_r = int(effect["return_register"])
+                        post_orig[ret_r] = f"lookup_return_0x{callee_ea:05X}@0x{branch_pc:05X}"
+                    next_gbr = bool(gbr_valid and effect.get("preserves_gbr", False))
+                    ret_edge_id = _next_edge_id("return")
+                    ret_blk_id = f"blk-{fall_pc:05X}"
+                    edges.append({
+                        "edge_id": ret_edge_id,
+                        "from_block": callee_node,
+                        "to_block": ret_blk_id,
+                        "kind": "return",
+                        "basis": "derived",
+                        "confidence": "medium",
+                        "relation": f"returns_from_sub_{callee_ea:05X}",
+                        "evidence_refs": [default_evidence_ref],
+                    })
+                    queue.append((fall_pc, post_regs, post_orig, next_gbr, ret_edge_id, slot_block_id, ancestors | {start_pc, slot_pc}))
+                else:
+                    # R-HELP-03: unknown callee invalidates all registers/pointer/taint/GBR & terminates.
+                    unknown_transitions.append({
+                        "at_pc": branch_pc,
+                        "word_hex": sup["word_hex"],
+                        "reason": f"unknown-callee-effects-0x{branch_pc:05X}",
+                        "required_evidence": f"Proven register-effect summary for sub_{callee_ea:05X}",
+                        "status": "unresolved",
+                    })
+                    boundaries.append({
+                        "boundary_id": f"unknown-callee-effects-0x{branch_pc:05X}",
+                        "at_node": None,
+                        "reason": f"Callee sub_{callee_ea:05X} lacks proven register-effect summary; register, pointer, taint and GBR state invalidated.",
+                        "required_evidence": f"Proven register-effect summary for sub_{callee_ea:05X}",
+                        "status": "unresolved",
+                    })
+                    ret_edge_id = _next_edge_id("return_unresolved")
+                    edges.append({
+                        "edge_id": ret_edge_id,
+                        "from_block": callee_node,
+                        "to_block": f"blk-{fall_pc:05X}",
+                        "kind": "unknown",
+                        "basis": "unresolved",
+                        "confidence": "unknown",
+                        "relation": f"unknown_callee_effects_0x{callee_ea:05X}",
+                        "evidence_refs": [],
+                    })
+                exit_kind = "call"
+                break
+
+            if role == "indirect_jmp":
+                unknown_transitions.append({
+                    "at_pc": branch_pc,
+                    "word_hex": sup["word_hex"],
+                    "reason": f"indirect-jump-unresolved-0x{branch_pc:05X}",
+                    "required_evidence": f"Pinned jump-target proof at 0x{branch_pc:05X}",
+                    "status": "unresolved",
+                })
+                exit_kind = "unknown"
+                break
+
+            # rts / rte terminates block cleanly
+            exit_kind = "rts" if role == "rts" else "return"
+            break
+
+        block_succs = []
+        for ekind, next_pc, out_regs, out_orig, out_gbr, basis, conf, cond_node, rel in outgoing_specs:
+            next_blk_id = f"blk-{next_pc:05X}"
+            e_id = _next_edge_id(ekind)
+            is_back = next_pc in ancestors or next_pc <= (pc - 2)
+            edge_rec = {
+                "edge_id": e_id,
+                "from_block": block_id,
+                "to_block": next_blk_id,
+                "kind": ekind,
+                "basis": basis,
+                "confidence": conf,
+                "relation": rel,
+                "branch_condition_node": cond_node,
+                "evidence_refs": [default_evidence_ref],
+            }
+            if is_back:
+                edge_rec["is_back_edge"] = True
+                back_edge_targets.add(next_pc)
+                boundaries.append({
+                    "boundary_id": f"loop-state-not-stable-0x{pc - 2:05X}",
+                    "at_node": None,
+                    "reason": "Back-edge loop detected; CFG does not claim a loop fixpoint.",
+                    "required_evidence": f"Explicit loop invariant/fixpoint analysis for back-edge to 0x{next_pc:05X}",
+                    "status": "unresolved",
+                })
+            edges.append(edge_rec)
+            block_succs.append(next_blk_id)
+            if is_back and (next_blk_id == block_id or next_blk_id in blocks_by_id):
+                if next_blk_id == block_id:
+                    block_resolution_status = "unresolved"
+                    self_predecessors.append(block_id)
+                else:
+                    blocks_by_id[next_blk_id]["resolution_status"] = "unresolved"
+                    if block_id not in blocks_by_id[next_blk_id]["predecessors"]:
+                        blocks_by_id[next_blk_id]["predecessors"].append(block_id)
+                incoming_by_pc.setdefault(next_pc, []).append({
+                    "state_id": _next_state_id(),
+                    "incoming_edge_id": e_id,
+                    "registers": dict(out_regs),
+                    "origins": dict(out_orig),
+                    "gbr_preserved": out_gbr,
+                    "is_back_edge": True,
+                })
+            else:
+                queue.append((next_pc, out_regs, out_orig, out_gbr, e_id, block_id, ancestors | {start_pc}))
+
+        if f"slot-{pc:05X}" in blocks_by_id and not block_succs:
+            block_succs.append(f"slot-{pc:05X}")
+
+        preds_list = [pred_block_id] if pred_block_id else []
+        for sp in self_predecessors:
+            if sp not in preds_list:
+                preds_list.append(sp)
+        blocks_by_id[block_id] = {
+            "block_id": block_id,
+            "start_pc": start_pc,
+            "end_pc_exclusive": pc,
+            "instructions": insns,
+            "predecessors": preds_list,
+            "successors": block_succs,
+            "exit_kind": exit_kind,
+            "evidence_refs": [default_evidence_ref],
+            "resolution_status": block_resolution_status,
+        }
+
+    for tgt_pc in back_edge_targets:
+        blk = blocks_by_id.get(f"blk-{tgt_pc:05X}")
+        if blk is not None:
+            blk["resolution_status"] = "unresolved"
+
+    # Build merge records preserving EVERY incoming state alternative (R-CFG-05).
+    merges: list = []
+    for at_pc in sorted(incoming_by_pc):
+        alts = incoming_by_pc[at_pc]
+        if len(alts) < 2:
+            continue
+        has_back = any(a.get("is_back_edge") for a in alts)
+        signatures = {
+            (tuple(sorted(a["registers"].items())), tuple(sorted(a["origins"].items())), a["gbr_preserved"])
+            for a in alts
+        }
+        if has_back:
+            res_status = "unresolved"
+        elif len(signatures) == 1:
+            res_status = "agreed"
+        else:
+            res_status = "conflicting"
+            boundaries.append({
+                "boundary_id": f"branch-merge-conflict-0x{at_pc:05X}",
+                "at_node": None,
+                "reason": "Incoming branch paths disagree on register or origin state; all alternatives retained.",
+                "required_evidence": f"Path predicate proof resolving incoming states at 0x{at_pc:05X}",
+                "status": "unresolved",
+            })
+        blk = blocks_by_id.get(f"blk-{at_pc:05X}")
+        if blk and res_status != "agreed":
+            blk["resolution_status"] = res_status
+        merges.append({
+            "merge_id": f"merge-{at_pc:05X}",
+            "at_pc": at_pc,
+            "alternatives": [
+                {
+                    "state_id": a["state_id"],
+                    "incoming_edge_id": a["incoming_edge_id"],
+                    "register_state_ref": f"regstate:{a['state_id']}",
+                    "ram_state_ref": f"ramstate:{a['state_id']}",
+                    "basis": "derived",
+                    "evidence_refs": [default_evidence_ref],
+                }
+                for a in alts
+            ],
+            "resolution_status": res_status,
+        })
+
+    for pe in pool_events:
+        if pe["status"] == "unavailable":
+            boundaries.append({
+                "boundary_id": "pool-reference-unavailable",
+                "at_node": None,
+                "reason": f"PC-relative pool reference at 0x{pe['pc']:05X} is out of ROM bounds.",
+                "required_evidence": f"ROM bytes covering literal pool target for 0x{pe['pc']:05X}",
+                "status": "unresolved",
+            })
+
+    dedup_boundaries = []
+    seen_bids = set()
+    for b in boundaries:
+        if b["boundary_id"] not in seen_bids:
+            seen_bids.add(b["boundary_id"])
+            dedup_boundaries.append(b)
+
+    return {
+        "blocks": sorted(blocks_by_id.values(), key=lambda b: b["start_pc"]),
+        "edges": edges,
+        "merges": merges,
+        "unknown_transitions": unknown_transitions,
+        "unsupported_transitions": unsupported_transitions,
+        "pool_events": pool_events,
+        "transforms": transforms,
+        "boundaries": dedup_boundaries,
+    }
+

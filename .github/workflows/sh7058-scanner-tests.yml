@@ -47,8 +47,12 @@ on:
       - "tools/test_address_registry.py"
       - "EVIDENCE/EL19A_CALIBRATION_ADDRESS_REGISTER/**"
       - "EVIDENCE/READER_TRACE_V0_1/**"
+      - "EVIDENCE/READER_TRACE_V0_2/**"
       - "CONTROL/SH705X_READER_TRACE_GRAPH_SCHEMA.md"
+      - "CONTROL/READER_TRACE_V0_2_CONTRACT.md"
       - ".github/workflows/sh7058-scanner-tests.yml"
+      - "tests/test_a2l_parser_equivalence.py"
+      - "tests/test_reader_trace_v02.py"
       - "tests/test_sh705x_core_regression.py"
       - "tests/test_sh705x_processor_profile_split.py"
       - "tests/fixtures/romtool/**"
@@ -99,8 +103,12 @@ on:
       - "EVIDENCE/EL19A_CALIBRATION_ADDRESS_REGISTER/**"
       - "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip"
       - "EVIDENCE/READER_TRACE_V0_1/**"
+      - "EVIDENCE/READER_TRACE_V0_2/**"
       - "CONTROL/SH705X_READER_TRACE_GRAPH_SCHEMA.md"
+      - "CONTROL/READER_TRACE_V0_2_CONTRACT.md"
       - ".github/workflows/sh7058-scanner-tests.yml"
+      - "tests/test_a2l_parser_equivalence.py"
+      - "tests/test_reader_trace_v02.py"
       - "tests/test_sh705x_core_regression.py"
       - "tests/test_sh705x_processor_profile_split.py"
       - "tests/fixtures/romtool/**"
@@ -163,6 +171,8 @@ jobs:
           lib/romtool/address_registry.py
           tools/validate_address_registry.py
           tools/test_address_registry.py
+          tests/test_a2l_parser_equivalence.py
+          tests/test_reader_trace_v02.py
           tests/test_sh705x_core_regression.py
           lib/romtool/processors/__init__.py
           lib/romtool/processors/sh705x.py
@@ -200,6 +210,8 @@ jobs:
           tools/test_reader_trace_static_flow_adapter.py
           tools/test_reader_trace_listing_source.py
           tools/test_address_registry.py
+          tests/test_a2l_parser_equivalence.py
+          tests/test_reader_trace_v02.py
           tests/test_sh705x_core_regression.py
           tests/test_sh705x_processor_profile_split.py
           tools/test_rom_access_indexer.py

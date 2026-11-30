@@ -15,6 +15,15 @@ def sha256(path):
     return h.hexdigest()
 
 def parse_a2l(path):
+    """Explicitly isolated A2L parser for source-line-ordered audit statistics.
+
+    Retained separate from canonical `romraider_ref_index.parse_a2l_bytes_relational`
+    under WO70068 because:
+      1) Requires 1-based source `line` of each `/begin CHARACTERISTIC` block;
+      2) Uses exact 1:1 `latin-1` decode (canonical uses `cp932` replace);
+      3) Filters strictly on multiline `DECL` syntax (`VALUE|CURVE|MAP|CUBOID|CUBE_4|CUBE_5`)
+         instead of canonical `UNKNOWN` fallback.
+    """
     raw=Path(path).read_bytes().decode("latin-1")
     starts=[0]+[i+1 for i,c in enumerate(raw) if c=="\n"]
     rows=[]; kinds=collections.Counter()
