@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — publish rank-13 Osiris / MR18 known-padding test
+**Purpose:** LOCKED — publish a reproducible read-only analysis script, aligned-page TSV/JSON and technical report for the corrected 0x78 Osiris payloads and MR18 donor page comparison. No source ROM, parser, workbench test, calibration XML, Findings, workbook or active worker FIFO is being changed.
+**Lock acquired:** 2026-11-30T21:15:00Z — latest main refreshed; previous integration gate explicitly UNLOCKED.
+**State:** LOCKED
+
 **Integrator:** ChatGPT — release Osiris workbench ingestion batch
 **Purpose:** UNLOCKED — integrated the Osiris record-boundary correction, regression coverage and corrected donor-payload reconciliation derivative. Existing Osiris/MR18/f501 binaries were confirmed already tracked and were not duplicated. Added `EVIDENCE/osiris/OSIRIS_WORKBENCH_IMPORT_2026-11-30.md`; retained the original WO70019 matrix and added `CONTROL/WO70019_PAYLOAD_RECONCILIATION_CORRECTED_2026-11-30.tsv`. No EL19A calibration XML, Findings, workbook or active worker FIFO was changed.
 **Integration commits:** parser `660f9a87563a87b2fdd288a715d07ceb92b0572d`; regression `2bafeb11b8848d8362131375e1b9d6a9ff103a52`; corrected fixture `bfe1d7968847880dc64af241ac8132dc3163408a`; payload reconciliation `a6bead91a7ceb31ab868be947cd87d992b4e41e6`; research report `f535d1048db1d4dfea11c3113edd1d4dfb0dadb8`.
