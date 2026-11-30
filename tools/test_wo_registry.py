@@ -228,7 +228,7 @@ class TestWoRegistry(unittest.TestCase):
             dash = wr.build_dashboard_markdown(cdir, pins, now_dt=now)
             self.assertIn("STALE (36.0h > 24h)", dash)
             self.assertIn("## Exception Watch", dash)
-            self.assertIn("explicit BLOCKED status; worker review required", dash)
+            self.assertIn("| [WO80001](WO80001.md) | unclaimed | git-2 | P2 |", dash)
             self.assertIn("[WO80001](WO80001.md)", dash)
             self.assertIn("| [WO80002](WO80002.md) | `git-2` | `git-worker-2` | `RESERVED` | READY |", dash)
             self.assertIn("`0xFFFF1234`", dash)
@@ -326,7 +326,7 @@ class TestWoRegistry(unittest.TestCase):
             self._write_live_queue(cdir, ["WO70039", "WO70040"])
             self.assertEqual(wr.validate_repo(cdir, pins), [])
             dash = wr.build_dashboard_markdown(cdir, pins)
-            self.assertIn("**2** | 1 | 0 | 1 | 0 | WO70039 (position 1)", dash)
+            self.assertIn("**2** | 1 | 0 | 1 | 0 | 0 | WO70039 (position 1)", dash)
             self.assertIn("| Worker 3 | 2 | [WO70040](WO70040.md) | RESERVED | WAITING_DEPS | WO70039 (RESERVED) |", dash)
             self.assertIn("Depth greater than zero with READY equal to zero means the FIFO is blocked, not empty.", dash)
 
