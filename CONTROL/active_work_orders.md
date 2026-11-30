@@ -103,18 +103,16 @@ _No active hex/key scope locks held._
 
 ## Exception Watch
 
-| WO | Owner | Lane | Priority |
-|---|---|---|---|
-| [WO70006](WO70006.md) | Worker 3 | aistudio | P1 |
+_No explicitly BLOCKED work orders._
 
 ## Worker FIFO Queues & Dependency Readiness
 
-ASSIGNED DEPTH: 18 · READY: 2 · ACTIVE: 0 · WAITING_DEPS: 16 · BLOCKED: 0 · MISSING_DEPS: 0
+ASSIGNED DEPTH: 18 · READY: 3 · ACTIVE: 0 · WAITING_DEPS: 15 · BLOCKED: 0 · MISSING_DEPS: 0
 
 | Slot | Owner | Lane | Depth | READY | ACTIVE | WAITING_DEPS | BLOCKED | MISSING_DEPS | Next runnable |
 |---|---|---|---:|---:|---:|---:|---:|---:|---|
 | Worker 1 | aistudio-sh705x-worker1 | aistudio | **3** | 0 | 0 | 3 | 0 | 0 | none |
-| Worker 2 | aistudio-sh705x-worker2 | aistudio | **6** | 0 | 0 | 6 | 0 | 0 | none |
+| Worker 2 | aistudio-sh705x-worker2 | aistudio | **6** | 1 | 0 | 5 | 0 | 0 | WO70073 (position 1) |
 | Worker 3 | aistudio-sh705x-worker3 | aistudio | **4** | 0 | 0 | 4 | 0 | 0 | none |
 | Coordinator reserve | chatgpt-coordinator | reserve | **5** | 2 | 0 | 3 | 0 | 0 | WO90002 (position 1) |
 
@@ -127,7 +125,7 @@ Depth counts assigned non-closed WOs. READY is claimable now; WAITING_DEPS await
 | Worker 1 | 1 | [WO70077](WO70077.md) | RESERVED | WAITING_DEPS | WO70075 (RESERVED), WO70076 (RESERVED) | Design the optional AI advisory and local-model integration boundary |
 | Worker 1 | 2 | [WO70095](WO70095.md) | RESERVED | WAITING_DEPS | WO70090 (RESERVED), WO70091 (RESERVED), WO70092 (RESERVED), WO70093 (RESERVED), WO70094 (RESERVED) | Separate diagnostic, monitor, configuration and non-calibration ROM objects |
 | Worker 1 | 3 | [WO70096](WO70096.md) | RESERVED | WAITING_DEPS | WO70090 (RESERVED), WO70091 (RESERVED), WO70092 (RESERVED), WO70093 (RESERVED), WO70094 (RESERVED), WO70095 (RESERVED) | Reconcile the unified EL19A calibration-object inventory and coverage boundary |
-| Worker 2 | 1 | [WO70073](WO70073.md) | RESERVED | WAITING_DEPS | WO70006 (BLOCKED) | Implement deterministic EL19A 1.0 build and provenance manifest |
+| Worker 2 | 1 | [WO70073](WO70073.md) | RESERVED | READY | — | Implement deterministic EL19A 1.0 build and provenance manifest |
 | Worker 2 | 2 | [WO70075](WO70075.md) | RESERVED | WAITING_DEPS | WO70073 (RESERVED) | Implement the deterministic evidence-gap analyzer and draft-WO generator |
 | Worker 2 | 3 | [WO70076](WO70076.md) | RESERVED | WAITING_DEPS | WO70075 (RESERVED) | Implement hash-validated optional evidence providers for the SH705x workbench |
 | Worker 2 | 4 | [WO70090](WO70090.md) | RESERVED | WAITING_DEPS | WO70076 (RESERVED) | Trace direct-indexed calibration arrays, matrices and descriptor banks |
