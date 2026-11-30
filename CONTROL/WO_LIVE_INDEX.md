@@ -19,11 +19,20 @@
 
 ## Active Claims & Lease Health
 
-_No active CLAIMED work orders._
+| WO | Lane | Priority | Owner | Claimed At | Lease Health | Target Scope |
+|---|---|---|---|---|---|---|
+| [WO90001](WO90001.md) | `reserve` | P1 | `chatgpt-coordinator` | `2026-11-30T14:39:27Z` | OK (0.0h / 24h) | `repo:lib/romtool/processors/sh705x.py`, `repo:tools/reader_trace_static_flow_adapter.py`, `repo:tools/reader_trace_graph.py`, `repo:tests/test_reader_trace_v02.py`, `tool:typed-ram-provenance-v1`, `control:wo90001` |
 
 ## Target Scope Lock Table
 
-_No active hex/key scope locks held._
+| Canonical Scope Lock | Held By | Owner | Lane |
+|---|---|---|---|
+| `control:wo90001` | [WO90001](WO90001.md) | `chatgpt-coordinator` | `reserve` |
+| `repo:lib/romtool/processors/sh705x.py` | [WO90001](WO90001.md) | `chatgpt-coordinator` | `reserve` |
+| `repo:tests/test_reader_trace_v02.py` | [WO90001](WO90001.md) | `chatgpt-coordinator` | `reserve` |
+| `repo:tools/reader_trace_graph.py` | [WO90001](WO90001.md) | `chatgpt-coordinator` | `reserve` |
+| `repo:tools/reader_trace_static_flow_adapter.py` | [WO90001](WO90001.md) | `chatgpt-coordinator` | `reserve` |
+| `tool:typed-ram-provenance-v1` | [WO90001](WO90001.md) | `chatgpt-coordinator` | `reserve` |
 
 ## Structured Queue & Dependency Unblocking
 
@@ -44,7 +53,6 @@ The lifecycle value in `WO_META.status` is distinct from the effective dependenc
 | [WO70094](WO70094.md) | `aistudio` | `aistudio-sh705x-worker3` | `RESERVED` | WAITING_DEPS | P1 | `WO70090`, `WO70091`, `WO70093` | Build the target-linked MR20DE, M4R and Nissan A2L symbol crosswalk |
 | [WO70097](WO70097.md) | `aistudio` | `aistudio-sh705x-worker3` | `RESERVED` | WAITING_DEPS | P1 | `WO70081`, `WO65183`, `WO70050`, `WO70061`, `WO70094` | Resolve the third-mode QDSPT curve and its relationship to the EL19A basic-value branches |
 | [WO70098](WO70098.md) | `aistudio` | `aistudio-sh705x-worker3` | `RESERVED` | WAITING_DEPS | P1 | `WO70031`, `WO70078`, `WO70079`, `WO70080`, `WO70081`, `WO70084`, `WO70085`, `WO70086`, `WO70087`, `WO70088`, `WO70093`, `WO70094`, `WO70097` | Publish EL19A 1.3 with completed axis/query provenance and object-level confidence |
-| [WO90001](WO90001.md) | `reserve` | `chatgpt-coordinator` | `RESERVED` | READY | P1 | `WO90000` | Add typed RAM read/write provenance and bounded value origins |
 | [WO90002](WO90002.md) | `reserve` | `chatgpt-coordinator` | `RESERVED` | WAITING_DEPS | P1 | `WO90001`, `WO70089` | Build reproducible production trace batches and exact INDEX joins |
 | [WO90003](WO90003.md) | `reserve` | `chatgpt-coordinator` | `RESERVED` | READY | P2 | `WO90000`, `WO70082`, `WO70089` | Enrich MR18 Nissan code lineage with typed function-profile evidence |
 | [WO90004](WO90004.md) | `reserve` | `chatgpt-coordinator` | `RESERVED` | WAITING_DEPS | P2 | `WO90003`, `WO70046`, `WO70094` | Build dense A2L function anchors and bracketed local reference evidence |
