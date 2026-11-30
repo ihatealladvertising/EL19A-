@@ -19,11 +19,20 @@
 
 ## Active Claims & Lease Health
 
-_No active CLAIMED work orders._
+| WO | Lane | Priority | Owner | Claimed At | Lease Health | Target Scope |
+|---|---|---|---|---|---|---|
+| [WO70080](WO70080.md) | `aistudio` | P1 | `aistudio-el19a-coordinator` | `2026-11-30T02:40:00Z` | OK (0.4h / 24h) | `repo:control/el19a_axis_completion_plan.md`, `repo:control/wo70080.md`, `repo:evidence/el19a_axis_completion/deferred_185_curve_register_v1.tsv`, `repo:evidence/el19a_axis_completion/curve_axis_vectors_v1.jsonl`, `input:wo70079_map_axis_completion`, `input:versa_f501.bin#bfe037e8e6c389e2` |
 
 ## Target Scope Lock Table
 
-_No active hex/key scope locks held._
+| Canonical Scope Lock | Held By | Owner | Lane |
+|---|---|---|---|
+| `input:versa_f501.bin#bfe037e8e6c389e2` | [WO70080](WO70080.md) | `aistudio-el19a-coordinator` | `aistudio` |
+| `input:wo70079_map_axis_completion` | [WO70080](WO70080.md) | `aistudio-el19a-coordinator` | `aistudio` |
+| `repo:control/el19a_axis_completion_plan.md` | [WO70080](WO70080.md) | `aistudio-el19a-coordinator` | `aistudio` |
+| `repo:control/wo70080.md` | [WO70080](WO70080.md) | `aistudio-el19a-coordinator` | `aistudio` |
+| `repo:evidence/el19a_axis_completion/curve_axis_vectors_v1.jsonl` | [WO70080](WO70080.md) | `aistudio-el19a-coordinator` | `aistudio` |
+| `repo:evidence/el19a_axis_completion/deferred_185_curve_register_v1.tsv` | [WO70080](WO70080.md) | `aistudio-el19a-coordinator` | `aistudio` |
 
 ## Structured Queue & Dependency Unblocking
 
@@ -31,7 +40,6 @@ The lifecycle value in `WO_META.status` is distinct from the effective dependenc
 
 | WO | Lane | Owner | Declared Lifecycle | Effective State | Priority | Depends On | Title |
 |---|---|---|---|---|---|---|---|
-| [WO70080](WO70080.md) | `aistudio` | `aistudio-el19a-coordinator` | `RESERVED` | READY | P1 | `WO70079`, `WO70053`, `WO70054`, `WO70051`, `WO70031` | Reconcile the exact deferred 185 EL19A one-axis curves and their stored axes |
 | [WO70081](WO70081.md) | `aistudio` | `aistudio-el19a-coordinator` | `RESERVED` | WAITING_DEPS | P1 | `WO70080` | Complete reader, query-domain and supported physical-axis evidence for the deferred 185 EL19A curves |
 | [WO70077](WO70077.md) | `aistudio` | `aistudio-sh705x-worker1` | `RESERVED` | WAITING_DEPS | P3 | `WO70074`, `WO70075`, `WO70076` | Design the optional AI advisory and local-model integration boundary |
 | [WO70095](WO70095.md) | `aistudio` | `aistudio-sh705x-worker1` | `RESERVED` | WAITING_DEPS | P2 | `WO70089`, `WO70090`, `WO70091`, `WO70092`, `WO70093`, `WO70094` | Separate diagnostic, monitor, configuration and non-calibration ROM objects |
