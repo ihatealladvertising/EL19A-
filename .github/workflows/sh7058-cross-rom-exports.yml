@@ -127,6 +127,151 @@ jobs:
           print(json.dumps({"scans": len(scans), "summaries": summaries, "outputs": len(outputs)}, indent=2))
           PY
 
+      - name: Reconcile EL19A scanner inventory and extract exact ROM anchor bytes
+        run: |
+          python3 - <<'PY'
+          import csv, hashlib, json, xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          out = Path("$RUNNER_TEMP/sh7058-cross-rom-exports")
+          data = json.loads((out / "cross_rom_scan.json").read_text(encoding="utf-8"))
+          target = next(s for s in data["scans"] if s.get("input", {}).get("path") == "VERSA f501.bin")
+          rom = Path("VERSA f501.bin").read_bytes()
+          rom_sha = hashlib.sha256(rom).hexdigest()
+          anchors = {}
+          specs = [
+              ("qdspt_0FEE0_64_UWORD", 0x0FEE0, 128, "u16be"),
+              ("qdspt_0FEE0_following_padding", 0x0FF60, 16, "bytes"),
+              ("reciprocal_0DE6E", 0x0DE6E, 16, "bytes"),
+              ("reciprocal_0E2ED", 0x0E2ED, 16, "bytes"),
+              ("qdspt_0A412_64_byte_candidate", 0x0A412, 64, "bytes"),
+              ("shared_axis_0E2C9", 0x0E2C9, 16, "bytes"),
+              ("shared_curve_0FEC0", 0x0FEC0, 32, "u16be"),
+              ("shared_map_0CD56", 0x0CD56, 512, "u16be"),
+          ]
+          for name, start, length, kind in specs:
+              raw = rom[start:start + length]
+              entry = {"address": "0x%05X" % start, "length_bytes": len(raw),
+                       "expected_length_bytes": length, "sha256": hashlib.sha256(raw).hexdigest(),
+                       "hex": raw.hex(), "complete": len(raw) == length,
+                       "distinct_byte_values": len(set(raw))}
+              if kind == "u16be":
+                  entry["u16be_values"] = [int.from_bytes(raw[i:i + 2], "big")
+                                             for i in range(0, len(raw) - 1, 2)]
+              anchors[name] = entry
+          (out / "el19a_rom_anchor_payloads.json").write_text(
+              json.dumps({"schema": "el19a-rom-anchor-payloads-v1", "rom_path": "VERSA f501.bin",
+                          "rom_size_bytes": len(rom), "rom_md5": hashlib.md5(rom).hexdigest(),
+                          "rom_sha256": rom_sha, "anchors": anchors}, indent=2, sort_keys=True) + "\\n",
+              encoding="utf-8")
+
+          root = ET.parse("CALIBRATIONS/EL19A_release1_conservative.xml").getroot()
+          xml_rom = root.find("rom")
+          xml_tables = xml_rom.findall("table") if xml_rom is not None else []
+          xml_rows = []
+          for node in xml_tables:
+              try:
+                  xml_rows.append((int(node.get("storageaddress", ""), 0), node))
+              except Exception:
+                  pass
+          xml_addresses = {a for a, _ in xml_rows}
+          def address_set(path, candidates):
+              with open(path, newline="", encoding="utf-8-sig") as stream:
+                  rows = list(csv.DictReader(stream))
+              result = set()
+              for row in rows:
+                  raw = next((row.get(k, "") for k in candidates if row.get(k, "")), "")
+                  try: result.add(int(str(raw).strip(), 0))
+                  except Exception: pass
+              return rows, result
+          catalog_rows, catalog_addresses = address_set(
+              "CALIBRATIONS/discovered_tables_catalog.csv", ["address", "storageaddress", "table_address"])
+          matrix_rows, matrix_addresses = address_set(
+              "CALIBRATIONS/RELEASE1_SCOPE_MATRIX_R1.csv", ["address", "storageaddress", "table_address"])
+          calls_by_base = {}
+          for call in target.get("calls", []):
+              if isinstance(call.get("table"), int):
+                  calls_by_base.setdefault(call["table"], []).append(call)
+          tables = {row["table"]: row for row in target.get("tables", []) if isinstance(row.get("table"), int)}
+          scanner_addresses = set(tables)
+          fields = ["address", "scanner_call_count", "call_pcs", "helper_kinds", "geometry_variants",
+                    "storage_types", "byte_lengths", "payload_sha256_variants", "scanner_xml_match",
+                    "catalogue_match", "scope_matrix_match", "classification"]
+          with (out / "wo70006_el19a_291_base_reconciliation.tsv").open("w", newline="", encoding="utf-8") as stream:
+              writer = csv.DictWriter(stream, fieldnames=fields, delimiter="\\t", lineterminator="\\n")
+              writer.writeheader()
+              for address in sorted(scanner_addresses):
+                  table = tables[address]; calls = calls_by_base.get(address, [])
+                  variants = table.get("geometry_variants", [])
+                  xml_yes, cat_yes, matrix_yes = address in xml_addresses, address in catalog_addresses, address in matrix_addresses
+                  cls = ("PRESENT_IN_RELEASE1_XML" if xml_yes else
+                         "CATALOGUE_PRESENT_NOT_IN_RELEASE1_XML" if cat_yes else
+                         "SCOPE_MATRIX_ONLY_NOT_IN_RELEASE1_XML" if matrix_yes else
+                         "SCANNER_ONLY_REQUIRES_TARGET_REVIEW")
+                  writer.writerow({
+                      "address": table.get("table_hex", "0x%05X" % address),
+                      "scanner_call_count": len(calls),
+                      "call_pcs": ";".join(sorted({c.get("call_pc_hex", "") for c in calls if c.get("call_pc_hex")})),
+                      "helper_kinds": ";".join(sorted(set(table.get("helper_kinds", [])))),
+                      "geometry_variants": json.dumps(variants, separators=(",", ":"), sort_keys=True),
+                      "storage_types": ";".join(sorted({v.get("element_type", "") for v in variants if v.get("element_type")})),
+                      "byte_lengths": ";".join(sorted({str(v.get("byte_length", "")) for v in variants if v.get("byte_length") is not None})),
+                      "payload_sha256_variants": ";".join(sorted({v.get("payload_sha256", "") for v in variants if v.get("payload_sha256")})),
+                      "scanner_xml_match": "YES" if xml_yes else "NO",
+                      "catalogue_match": "YES" if cat_yes else "NO",
+                      "scope_matrix_match": "YES" if matrix_yes else "NO",
+                      "classification": cls,
+                  })
+          with (out / "wo70006_xml_addresses_not_in_scanner.tsv").open("w", newline="", encoding="utf-8") as stream:
+              writer = csv.writer(stream, delimiter="\\t", lineterminator="\\n")
+              writer.writerow(["address", "xml_name", "geometry", "storage_type"])
+              for address, node in sorted(xml_rows, key=lambda pair: pair[0]):
+                  if address not in scanner_addresses:
+                      writer.writerow([node.get("storageaddress", ""), node.get("name", ""),
+                                       node.get("type", ""), node.get("storagetype", "")])
+          (out / "wo70006_cross_rom_comparisons.json").write_text(
+              json.dumps(data.get("cross_rom_comparisons", []), indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+          summary = {
+              "schema": "wo70006-machine-reconciliation-summary-v1",
+              "pinned_commit": "${{ github.sha }}",
+              "target_rom": {"path": "VERSA f501.bin", "size_bytes": len(rom),
+                             "md5": hashlib.md5(rom).hexdigest(), "sha256": rom_sha},
+              "counts": {
+                  "scanner_unique_bases": len(scanner_addresses),
+                  "scanner_call_records": len(target.get("calls", [])),
+                  "scanner_resolved_calls": target.get("summary", {}).get("resolved_call_count"),
+                  "scanner_unresolved_calls": target.get("summary", {}).get("unresolved_call_count"),
+                  "xml_top_level_tables": len(xml_rows),
+                  "scanner_bases_in_xml": len(scanner_addresses & xml_addresses),
+                  "scanner_bases_missing_xml": len(scanner_addresses - xml_addresses),
+                  "xml_addresses_missing_scanner": len(xml_addresses - scanner_addresses),
+                  "catalogue_rows": len(catalog_rows),
+                  "scanner_bases_in_catalogue": len(scanner_addresses & catalog_addresses),
+                  "scanner_bases_missing_catalogue": len(scanner_addresses - catalog_addresses),
+                  "scope_matrix_rows": len(matrix_rows),
+                  "scanner_bases_in_scope_matrix": len(scanner_addresses & matrix_addresses),
+              },
+              "method_limits": [
+                  "R4/R5/R6 and instruction windows are bounded linear-window static candidates, not a path-sensitive emulator.",
+                  "Caller-start candidates are heuristic.",
+                  "Payload equality does not establish semantic identity or donor portability."
+              ],
+          }
+          (out / "wo70006_machine_reconciliation_summary.json").write_text(
+              json.dumps(summary, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+          files = []
+          for file in sorted(out.rglob("*")):
+              if file.is_file() and file.name != "wo70006_reconciliation_manifest.json":
+                  raw = file.read_bytes()
+                  files.append({"path": str(file.relative_to(out)), "size_bytes": len(raw),
+                                "sha256": hashlib.sha256(raw).hexdigest()})
+          manifest = {"schema": "wo70006-reconciliation-manifest-v1",
+                      "pinned_commit": "${{ github.sha }}", "target_rom_sha256": rom_sha, "files": files}
+          (out / "wo70006_reconciliation_manifest.json").write_text(
+              json.dumps(manifest, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+          print(json.dumps(summary["counts"], indent=2))
+          PY
+
       - name: Retain complete scanner exports
         if: always()
         uses: actions/upload-artifact@v4
