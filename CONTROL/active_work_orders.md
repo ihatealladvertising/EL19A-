@@ -34,6 +34,10 @@ Strategic detail: [CONTROL/PROJECT_DIRECTION_2026-11-26.md](PROJECT_DIRECTION_20
 - **Catalog Staging:** `CALIBRATIONS/discovered_tables_catalog.csv`
 - **Parsed Records:** `847` total (`53` structured v4, `794` legacy)
 
+**Queue eligibility clarification — 2026-11-29:** `WO_META.status: RESERVED` is the normal state for unclaimed work; it is not equivalent to `WAITING_DEPS`. Use the generated dashboard's `Effective State` together with its `Lane` and `Owner` fields, then select the earliest `READY` item in the slot's explicitly registered current FIFO below. An earlier `WAITING_DEPS` item does not block an independent later `READY` item; a true FIFO predecessor must also appear in `depends_on`.
+
+**Parked Worker 2 dependency chain:** `WO70073 → WO70075 → WO70076` is dependency-gated behind `WO70006` (`WO70073` depends on it; `WO70075` depends on `WO70073`; `WO70076` depends on `WO70075`). It is not the current Worker 2 dispatch sequence. The separately registered current sequence remains `WO70084 → WO70085 → WO70086 → WO70088`; `WO70084` is eligible independently. Worker 1's `WO70077` remains `WAITING_DEPS` on `WO70075/WO70076`, so Worker 1 currently has no READY assignment.
+
 ## Lane Allocation (Zero-Collision Prefixes)
 
 | Lane | ID Range | Highest Used | Next Free | Session Assignment |
