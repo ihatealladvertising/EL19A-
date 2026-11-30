@@ -1,8 +1,10 @@
-# Worker 2 Pending Publication Package
+# Worker 2 Historical Publication Ledger
 
-**Updated:** 2026-11-29
-**Gate observed at publication:** `UNLOCKED` (first `**State:**` line of `CONTROL/INTEGRATION_STATUS.md` at latest `origin/main` = `0bc79aceacc81e78b8e78d3539bafec5dd90b65c`)
-**Lane state:** Worker 2 FIFO depth 0 — no READY or ACTIVE work order remains.
+> HISTORICAL RECORD ONLY — NOT A LIVE QUEUE. This file preserves prior Worker 2 publication packages and readback notes. Current Worker 2 assignment, FIFO depth and readiness are defined only by the structured queue block in CONTROL/active_work_orders.md.
+
+**Updated:** 2026-11-30
+**Live authority:** CONTROL/active_work_orders.md and CONTROL/WO_LIVE_INDEX.md
+
 
 ## Published (no further action)
 
