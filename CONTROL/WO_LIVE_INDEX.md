@@ -25,18 +25,24 @@ _No active CLAIMED work orders._
 
 _No active hex/key scope locks held._
 
+## Exception Watch
+
+| WO | Owner | Lane | Priority |
+|---|---|---|---|
+| [WO70006](WO70006.md) | Worker 3 | aistudio | P1 |
+
 ## Worker FIFO Queues & Dependency Readiness
 
-ASSIGNED DEPTH: 18 · READY: 2 · ACTIVE: 0 · WAITING_DEPS: 16 · MISSING_DEPS: 0
+ASSIGNED DEPTH: 18 · READY: 2 · ACTIVE: 0 · WAITING_DEPS: 16 · BLOCKED: 0 · MISSING_DEPS: 0
 
-| Slot | Owner | Lane | Depth | READY | ACTIVE | WAITING_DEPS | MISSING_DEPS | Next runnable |
-|---|---|---|---:|---:|---:|---:|---:|---|
-| Worker 1 | aistudio-sh705x-worker1 | aistudio | **3** | 0 | 0 | 3 | 0 | none |
-| Worker 2 | aistudio-sh705x-worker2 | aistudio | **6** | 0 | 0 | 6 | 0 | none |
-| Worker 3 | aistudio-sh705x-worker3 | aistudio | **4** | 0 | 0 | 4 | 0 | none |
-| Coordinator reserve | chatgpt-coordinator | reserve | **5** | 2 | 0 | 3 | 0 | WO90002 (position 1) |
+| Slot | Owner | Lane | Depth | READY | ACTIVE | WAITING_DEPS | BLOCKED | MISSING_DEPS | Next runnable |
+|---|---|---|---:|---:|---:|---:|---:|---:|---|
+| Worker 1 | aistudio-sh705x-worker1 | aistudio | **3** | 0 | 0 | 3 | 0 | 0 | none |
+| Worker 2 | aistudio-sh705x-worker2 | aistudio | **6** | 0 | 0 | 6 | 0 | 0 | none |
+| Worker 3 | aistudio-sh705x-worker3 | aistudio | **4** | 0 | 0 | 4 | 0 | 0 | none |
+| Coordinator reserve | chatgpt-coordinator | reserve | **5** | 2 | 0 | 3 | 0 | 0 | WO90002 (position 1) |
 
-Depth counts assigned non-closed WOs. READY counts work claimable now. Depth greater than zero with READY equal to zero means the FIFO is blocked, not empty. The first READY item in FIFO order is next; a prior WAITING_DEPS item does not block a later independent READY item.
+Depth counts assigned non-closed WOs. READY is claimable now; WAITING_DEPS awaits prerequisites; BLOCKED is an explicit stop and never auto-unblocks. A worker may clear a resolved blocker by returning the WO to RESERVED; dependencies then determine readiness. The first READY item in FIFO order is next.
 
 ### FIFO detail
 
