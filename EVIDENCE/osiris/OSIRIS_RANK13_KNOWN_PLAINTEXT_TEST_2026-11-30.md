@@ -114,3 +114,25 @@ Example invocation:
 Test whether K_page can be predicted from per-container header/trailer values, page residue or other explicit metadata, using held-out pages. The three non-padding control pages must be included in validation; fitting only the 23 padding-aligned pages is insufficient. Do not call the model decryption unless it predicts held-out pages and recovers independently recognizable plaintext.
 
 No EL19A calibration XML, Findings, workbook, source ROM, parser, or active worker FIFO was changed by this experiment.
+
+
+## Repository publication and readback
+
+Published together to repository main in commit 7219927a652cc78d6c5fec1ee3b0e671c052abe1:
+
+| Artifact | Remote Git blob |
+|---|---|
+| osiris_rank13_known_plaintext_probe.py | f9c38a62eed5433f8f897f471ed1e9fc1d54834c |
+| OSIRIS_RANK13_MR18_PAGE_CROSSWALK_2026-11-30.tsv | 73b00b03d3d083c7ffe1e72e352f4acc2e6d5cea |
+| OSIRIS_RANK13_MR18_PAGE_CROSSWALK_2026-11-30.json | 9dd83ea134993495fc9e1e0f635b9751c6644b15 |
+| This report | e61e492afda43bbf851725329ad90efb4e5bf224 (pre-readback publication blob) |
+
+Remote readback checks:
+- 26 TSV page rows and 26 JSON hit records.
+- The page/phase/K hit keys agree exactly between TSV and JSON.
+- All 26 hit records contain 1,024 exact words and 1,023 exact adjacent transitions.
+- The two outputs agree on 23 common-all-0xFF hits.
+- JSON donor common-padding inventory contains 69 offsets.
+- The probe source readback contains the corrected 16-byte pre-payload record header calculation.
+
+The local read-only probe was syntax-checked and run against the SHA-pinned input files before publication. This evidence-only commit does not alter the production workbench, ROMs, calibration definition, Findings, workbook or active worker FIFO.
