@@ -910,6 +910,81 @@ class ReaderTraceCallSiteSnapshotTests(unittest.TestCase):
         self.assertEqual(graph["call_state"]["cfg_call_site_state_status"], "unresolved_helper_identity_conflict")
         self.assertTrue(any("cfg-call-helper-mismatch" in b.get("boundary_id", "") for b in graph["unresolved_boundaries"]))
 
+    def test_typed_memory_events_capture_load_store_width_and_displacement(self):
+        rom = _pack_words(0x200, {
+            0x100: 0x6320,  # mov.b @r2,r3
+            0x102: 0x2541,  # mov.w r4,@r5
+            0x104: 0x5763,  # mov.l @(3,r6),r7
+            0x106: 0xB00E,  # bsr 0x122
+            0x108: 0x0009,  # delay-slot nop
+        })
+        cfg = build_bounded_cfg(
+            rom, 0x100,
+            initial_registers={2: 0xFFFF8400, 4: 0x12345678, 5: 0xFFFF8500, 6: 0xFFFF8600},
+        )
+        rows = [row for row in cfg["call_site_states"] if row["call_pc"] == 0x106]
+        self.assertEqual(len(rows), 1)
+        events = rows[0]["memory_events"]
+        self.assertEqual([event["access"] for event in events], ["read", "write", "read"])
+        self.assertEqual([event["width_bytes"] for event in events], [1, 2, 4])
+        self.assertEqual(events[0]["mnemonic"], "mov.b")
+        self.assertEqual(events[0]["signedness"], "signed")
+        self.assertEqual(events[0]["load_extension"], "sign_extend_8_to_32")
+        self.assertEqual(events[0]["effective_data_ea"], 0xFFFF8400)
+        self.assertEqual(events[1]["source_register"], "R4")
+        self.assertEqual(events[1]["source_value"], 0x12345678)
+        self.assertEqual(events[1]["stored_value_mask"], 0xFFFF)
+        self.assertEqual(events[2]["effective_data_ea"], 0xFFFF860C)
+        for event in events:
+            self.assertEqual(event["address_space"], "SH2_DATA_EA_CANDIDATE")
+            self.assertEqual(event["memory_classification"], "unclassified_data_memory")
+            self.assertIsNone(event["ram_ea"])
+            self.assertIsNone(event["rom_ea"])
+            self.assertIsNone(event["file_offset"])
+            self.assertEqual(event["path_variant_id"], rows[0]["path_variant_id"])
+
+    def test_indexed_and_gbr_memory_events_preserve_symbolic_address_domain(self):
+        rom = _pack_words(0x200, {
+            0x100: 0x032E,  # mov.l @(r0,r2),r3
+            0x102: 0xC504,  # mov.w @(4,GBR),r0
+            0x104: 0xB00E,
+            0x106: 0x0009,
+        })
+        cfg = build_bounded_cfg(rom, 0x100, initial_registers={0: 0x10, 2: 0xFFFF9000})
+        row = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x104)
+        events = row["memory_events"]
+        self.assertEqual(len(events), 2)
+        self.assertEqual(events[0]["addressing_mode"], "indexed")
+        self.assertEqual(events[0]["index_register"], "R0")
+        self.assertEqual(events[0]["effective_data_ea"], 0xFFFF9010)
+        self.assertEqual(events[1]["addressing_mode"], "gbr_relative")
+        self.assertEqual(events[1]["address_resolution"], "symbolic")
+        self.assertIsNone(events[1]["effective_data_ea"])
+        self.assertEqual(events[1]["address_expression"], "GBR+0x8")
+        self.assertEqual(events[1]["load_extension"], "sign_extend_16_to_32")
+
+    def test_postincrement_and_predecrement_updates_are_path_local(self):
+        rom = _pack_words(0x200, {
+            0x100: 0x6324,  # mov.b @r2+,r3
+            0x102: 0x2545,  # mov.w r4,@-r5
+            0x104: 0xB00E,
+            0x106: 0x0009,
+        })
+        cfg = build_bounded_cfg(
+            rom, 0x100,
+            initial_registers={2: 0xFFFF8000, 4: 0xAABBCCDD, 5: 0xFFFF8100},
+        )
+        row = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x104)
+        events = row["memory_events"]
+        self.assertEqual(events[0]["addressing_mode"], "postincrement")
+        self.assertEqual(events[0]["effective_data_ea"], 0xFFFF8000)
+        self.assertEqual(events[0]["base_update_status"], "updated_after_access")
+        self.assertEqual(events[1]["addressing_mode"], "predecrement")
+        self.assertEqual(events[1]["effective_data_ea"], 0xFFFF80FE)
+        self.assertEqual(events[1]["base_update_status"], "updated_before_access")
+        self.assertEqual(row["pre_delay_slot_registers"]["R2"], 0xFFFF8001)
+        self.assertEqual(row["pre_delay_slot_registers"]["R5"], 0xFFFF80FE)
+
 
 if __name__ == "__main__":
     unittest.main()
