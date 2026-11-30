@@ -821,12 +821,12 @@ class WinolsAndOsirisContainerTests(unittest.TestCase):
         romdata_bytes = bytes(payload)
         assert len(romdata_bytes) == 0x100000
 
-        def osiris_section(tag, payload_bytes, opaque_word):
+        def osiris_section(tag, payload_bytes, trailer_bytes):
             return (
                 tag
-                + struct.pack("<III", len(payload_bytes), len(tag) + 16 + len(payload_bytes), 0)
-                + opaque_word
+                + struct.pack("<III", len(payload_bytes), len(tag) + 12 + len(payload_bytes) + len(trailer_bytes), 0)
                 + payload_bytes
+                + trailer_bytes
             )
 
         ai_desc = b"SYNTH_OSIRIS_DESC\x00"
@@ -855,9 +855,11 @@ class WinolsAndOsirisContainerTests(unittest.TestCase):
             self.assertEqual(rep["container"]["version_banner"], "UpRev Osiris ROM File Ver 1.00")
             sections = rep["container"]["sections"]
             self.assertEqual([s["tag"] for s in sections], ["AITuneDesc", "ROMData", "Verify", "TuneDesc"])
-            self.assertEqual(sections[0]["opaque_word_hex"], "11223344")
-            self.assertEqual(sections[1]["opaque_word_hex"], "55667788")
-            self.assertEqual(sections[1]["data_offset"], 0x60 + len(sec1) + 8 + 16)
+            self.assertEqual(sections[0]["trailer_hex"], "11223344")
+            self.assertEqual(sections[1]["trailer_hex"], "55667788")
+            self.assertEqual(sections[1]["data_offset"], 0x60 + len(sec1) + 8 + 12)
+            self.assertEqual(sections[1]["trailer_offset"], sections[1]["data_offset"] + 0x100000)
+            self.assertEqual(sections[1]["trailer_len"], 4)
             self.assertEqual(rep["container"]["romdata_offset"], sections[1]["data_offset"])
             self.assertEqual(rep["container"]["romdata_size"], 0x100000)
             self.assertEqual(sections[2]["payload_len"], 8)
