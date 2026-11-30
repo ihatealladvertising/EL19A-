@@ -158,3 +158,8 @@ Common production gates: decoded ROM SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3
 Every L01–L12 item is either `COVERED` by a numbered requirement or `DEFERRED` with an explicit reason (L07 and L10 only). The schema can be implemented without a second SH-2 decoder because all decode, pool, delay-slot and helper-call semantics are delegated to the WO70069 processor backend with profile data supplied separately. No physical semantics are asserted.
 
 **FINDINGS DISPOSITION: NOT REQUIRED.** No materially new target-side calibration interpretation was established, no existing Findings interpretation was contradicted, and no donor name, unit, conversion or physical meaning was transferred to EL19A. Any future Findings change must follow the additive ID-neutral draft and integration procedure.
+
+
+## Implementation supplement — WO90000/WO90001 (2026-11-30)
+
+The original design contract above remains the v0.2 baseline. Additive implementation capability is recorded in [READER_TRACE_V0_2_MEMORY_PROVENANCE.md](READER_TRACE_V0_2_MEMORY_PROVENANCE.md): WO90000 adds path-specific call-entry register snapshots, and WO90001 adds bounded typed memory-access histories carried by those call paths. These implementation fields do not promote a data-space EA to RAM/ROM/file offset and do not establish calibration semantics. Production F501 data was not available in the GitHub runner during synthetic verification.

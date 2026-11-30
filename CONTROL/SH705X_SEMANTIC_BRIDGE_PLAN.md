@@ -334,3 +334,13 @@ Each WO must name its exact inputs and blob/SHA pins, authorized output paths, n
 - DTC/CID, diagnostic, immobilizer and monitor scope remains governed by the existing programme and work orders; this plan does not expand those scopes.
 
 **Handoff complete:** the technical architecture, critical gap, first acceptance anchors, modular task boundaries and no-repeat queue constraints are now documented here. No new worker assignment is made by this plan.
+
+
+## 8. Execution addendum — 2026-11-30
+
+The reserve-lane work orders were published as `WO90000`–`WO90006`. The two foundational implementation packages are now bounded-complete in code and synthetic CI:
+
+- `WO90000`: per-call CFG register snapshots with branch alternatives and explicit pre/post delay-slot state; three synthetic call identity/path tests passed in the 306-test suite.
+- `WO90001`: typed SH-2 data-memory events carried through path alternatives into call snapshots; signed byte/word loads, stores, indexed/displaced/GBR addressing, pointer updates and branch-history separation are covered in the 310-test suite.
+
+Both changes preserve the single shared SH-2 decoder, leave old production v0.1/v0.2 artifacts unchanged, and do not infer physical semantics. The v0.2 supplement specifies the event schema and limitations. Production F501 trace export remains unavailable on GitHub Actions because `EVIDENCE/VERSA f501.bin` is not present in the runner; no production memory-event counts are claimed. `WO90002` remains dependency-gated behind WO90001 and the ROM availability gate. `WO90003` is the parallel READY lineage task. Existing Worker 1/2/3 FIFOs were not reassigned.
