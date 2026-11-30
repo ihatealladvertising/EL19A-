@@ -36,7 +36,6 @@ Edit this JSON block to add, remove, transfer or reorder an active assignment. E
         "WO70073",
         "WO70075",
         "WO70076",
-        "WO70090",
         "WO70091",
         "WO70092",
         "WO70099",
