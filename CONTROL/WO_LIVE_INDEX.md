@@ -25,33 +25,45 @@ _No active CLAIMED work orders._
 
 _No active hex/key scope locks held._
 
-## Structured Queue & Dependency Unblocking
+## Worker FIFO Queues & Dependency Readiness
 
-The lifecycle value in `WO_META.status` is distinct from the effective dependency state. `RESERVED` plus all dependencies `CLOSED` is **READY**; do not treat `RESERVED` as unavailable. This inventory shows every queued owner; execution order still comes from the current worker FIFO in `active_work_orders.md`.
+ASSIGNED DEPTH: 18 · READY: 2 · ACTIVE: 0 · WAITING_DEPS: 16 · MISSING_DEPS: 0
 
-| WO | Lane | Owner | Declared Lifecycle | Effective State | Priority | Depends On | Title |
-|---|---|---|---|---|---|---|---|
-| [WO70077](WO70077.md) | `aistudio` | `aistudio-sh705x-worker1` | `RESERVED` | WAITING_DEPS | P3 | `WO70074`, `WO70075`, `WO70076` | Design the optional AI advisory and local-model integration boundary |
-| [WO70095](WO70095.md) | `aistudio` | `aistudio-sh705x-worker1` | `RESERVED` | WAITING_DEPS | P2 | `WO70089`, `WO70090`, `WO70091`, `WO70092`, `WO70093`, `WO70094` | Separate diagnostic, monitor, configuration and non-calibration ROM objects |
-| [WO70096](WO70096.md) | `aistudio` | `aistudio-sh705x-worker1` | `RESERVED` | WAITING_DEPS | P1 | `WO70031`, `WO70051`, `WO70078`, `WO70079`, `WO70080`, `WO70081`, `WO70083`, `WO70087`, `WO70089`, `WO70090`, `WO70091`, `WO70092`, `WO70093`, `WO70094`, `WO70095` | Reconcile the unified EL19A calibration-object inventory and coverage boundary |
-| [WO70073](WO70073.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P2 | `WO70006`, `WO70058`, `WO70059`, `WO70065`, `WO70067`, `WO70072`, `WO70071` | Implement deterministic EL19A 1.0 build and provenance manifest |
-| [WO70075](WO70075.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P2 | `WO70073`, `WO70059`, `WO70067`, `WO70074` | Implement the deterministic evidence-gap analyzer and draft-WO generator |
-| [WO70076](WO70076.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P3 | `WO70075`, `WO70055`, `WO70058`, `WO70059`, `WO70067`, `WO70069` | Implement hash-validated optional evidence providers for the SH705x workbench |
-| [WO70090](WO70090.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P1 | `WO70071`, `WO70076`, `WO70089` | Trace direct-indexed calibration arrays, matrices and descriptor banks |
-| [WO70091](WO70091.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P1 | `WO70090` | Recover complete extents for scalar and non-helper one-dimensional calibration candidates |
-| [WO70092](WO70092.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P1 | `WO70071`, `WO70091` | Resolve bounded computed and indirect calibration access paths |
-| [WO70093](WO70093.md) | `aistudio` | `aistudio-sh705x-worker3` | `RESERVED` | WAITING_DEPS | P1 | `WO70087`, `WO70089`, `WO70090` | Reconcile MR18DE transmission and mode-selected calibration banks |
-| [WO70094](WO70094.md) | `aistudio` | `aistudio-sh705x-worker3` | `RESERVED` | WAITING_DEPS | P1 | `WO70090`, `WO70091`, `WO70093` | Build the target-linked MR20DE, M4R and Nissan A2L symbol crosswalk |
-| [WO70097](WO70097.md) | `aistudio` | `aistudio-sh705x-worker3` | `RESERVED` | WAITING_DEPS | P1 | `WO70081`, `WO65183`, `WO70050`, `WO70061`, `WO70094` | Resolve the third-mode QDSPT curve and its relationship to the EL19A basic-value branches |
-| [WO70098](WO70098.md) | `aistudio` | `aistudio-sh705x-worker3` | `RESERVED` | WAITING_DEPS | P1 | `WO70031`, `WO70078`, `WO70079`, `WO70080`, `WO70081`, `WO70084`, `WO70085`, `WO70086`, `WO70087`, `WO70088`, `WO70093`, `WO70094`, `WO70097` | Publish EL19A 1.3 with completed axis/query provenance and object-level confidence |
-| [WO90002](WO90002.md) | `reserve` | `chatgpt-coordinator` | `RESERVED` | READY | P1 | `WO90001`, `WO70089` | Build reproducible production trace batches and exact INDEX joins |
-| [WO90003](WO90003.md) | `reserve` | `chatgpt-coordinator` | `RESERVED` | READY | P2 | `WO90000`, `WO70082`, `WO70089` | Enrich MR18 Nissan code lineage with typed function-profile evidence |
-| [WO90004](WO90004.md) | `reserve` | `chatgpt-coordinator` | `RESERVED` | WAITING_DEPS | P2 | `WO90003`, `WO70046`, `WO70094` | Build dense A2L function anchors and bracketed local reference evidence |
-| [WO90005](WO90005.md) | `reserve` | `chatgpt-coordinator` | `RESERVED` | WAITING_DEPS | P1 | `WO90002`, `WO90004`, `WO70091`, `WO70094` | Verify target arithmetic against donor COMPU_METHOD conversions |
-| [WO90006](WO90006.md) | `reserve` | `chatgpt-coordinator` | `RESERVED` | WAITING_DEPS | P1 | `WO90002`, `WO90005`, `WO70082`, `WO70091`, `WO70094` | Extend Stage 3 ranking and evidence-gated 1D XML preview |
+| Slot | Owner | Lane | Depth | READY | ACTIVE | WAITING_DEPS | MISSING_DEPS | Next runnable |
+|---|---|---|---:|---:|---:|---:|---:|---|
+| Worker 1 | aistudio-sh705x-worker1 | aistudio | **3** | 0 | 0 | 3 | 0 | none |
+| Worker 2 | aistudio-sh705x-worker2 | aistudio | **6** | 0 | 0 | 6 | 0 | none |
+| Worker 3 | aistudio-sh705x-worker3 | aistudio | **4** | 0 | 0 | 4 | 0 | none |
+| Coordinator reserve | chatgpt-coordinator | reserve | **5** | 2 | 0 | 3 | 0 | WO90002 (position 1) |
+
+Depth counts assigned non-closed WOs. READY counts work claimable now. Depth greater than zero with READY equal to zero means the FIFO is blocked, not empty. The first READY item in FIFO order is next; a prior WAITING_DEPS item does not block a later independent READY item.
+
+### FIFO detail
+
+| Slot | Position | WO | Lifecycle | Effective state | Exact blockers | Title |
+|---|---:|---|---|---|---|---|
+| Worker 1 | 1 | [WO70077](WO70077.md) | RESERVED | WAITING_DEPS | WO70075 (RESERVED), WO70076 (RESERVED) | Design the optional AI advisory and local-model integration boundary |
+| Worker 1 | 2 | [WO70095](WO70095.md) | RESERVED | WAITING_DEPS | WO70090 (RESERVED), WO70091 (RESERVED), WO70092 (RESERVED), WO70093 (RESERVED), WO70094 (RESERVED) | Separate diagnostic, monitor, configuration and non-calibration ROM objects |
+| Worker 1 | 3 | [WO70096](WO70096.md) | RESERVED | WAITING_DEPS | WO70090 (RESERVED), WO70091 (RESERVED), WO70092 (RESERVED), WO70093 (RESERVED), WO70094 (RESERVED), WO70095 (RESERVED) | Reconcile the unified EL19A calibration-object inventory and coverage boundary |
+| Worker 2 | 1 | [WO70073](WO70073.md) | RESERVED | WAITING_DEPS | WO70006 (BLOCKED) | Implement deterministic EL19A 1.0 build and provenance manifest |
+| Worker 2 | 2 | [WO70075](WO70075.md) | RESERVED | WAITING_DEPS | WO70073 (RESERVED) | Implement the deterministic evidence-gap analyzer and draft-WO generator |
+| Worker 2 | 3 | [WO70076](WO70076.md) | RESERVED | WAITING_DEPS | WO70075 (RESERVED) | Implement hash-validated optional evidence providers for the SH705x workbench |
+| Worker 2 | 4 | [WO70090](WO70090.md) | RESERVED | WAITING_DEPS | WO70076 (RESERVED) | Trace direct-indexed calibration arrays, matrices and descriptor banks |
+| Worker 2 | 5 | [WO70091](WO70091.md) | RESERVED | WAITING_DEPS | WO70090 (RESERVED) | Recover complete extents for scalar and non-helper one-dimensional calibration candidates |
+| Worker 2 | 6 | [WO70092](WO70092.md) | RESERVED | WAITING_DEPS | WO70091 (RESERVED) | Resolve bounded computed and indirect calibration access paths |
+| Worker 3 | 1 | [WO70093](WO70093.md) | RESERVED | WAITING_DEPS | WO70090 (RESERVED) | Reconcile MR18DE transmission and mode-selected calibration banks |
+| Worker 3 | 2 | [WO70094](WO70094.md) | RESERVED | WAITING_DEPS | WO70090 (RESERVED), WO70091 (RESERVED), WO70093 (RESERVED) | Build the target-linked MR20DE, M4R and Nissan A2L symbol crosswalk |
+| Worker 3 | 3 | [WO70097](WO70097.md) | RESERVED | WAITING_DEPS | WO70094 (RESERVED) | Resolve the third-mode QDSPT curve and its relationship to the EL19A basic-value branches |
+| Worker 3 | 4 | [WO70098](WO70098.md) | RESERVED | WAITING_DEPS | WO70093 (RESERVED), WO70094 (RESERVED), WO70097 (RESERVED) | Publish EL19A 1.3 with completed axis/query provenance and object-level confidence |
+| Coordinator reserve | 1 | [WO90002](WO90002.md) | RESERVED | READY | — | Build reproducible production trace batches and exact INDEX joins |
+| Coordinator reserve | 2 | [WO90003](WO90003.md) | RESERVED | READY | — | Enrich MR18 Nissan code lineage with typed function-profile evidence |
+| Coordinator reserve | 3 | [WO90004](WO90004.md) | RESERVED | WAITING_DEPS | WO90003 (RESERVED), WO70094 (RESERVED) | Build dense A2L function anchors and bracketed local reference evidence |
+| Coordinator reserve | 4 | [WO90005](WO90005.md) | RESERVED | WAITING_DEPS | WO90002 (RESERVED), WO90004 (RESERVED), WO70091 (RESERVED), WO70094 (RESERVED) | Verify target arithmetic against donor COMPU_METHOD conversions |
+| Coordinator reserve | 5 | [WO90006](WO90006.md) | RESERVED | WAITING_DEPS | WO90002 (RESERVED), WO90005 (RESERVED), WO70091 (RESERVED), WO70094 (RESERVED) | Extend Stage 3 ranking and evidence-gated 1D XML preview |
 
 ## Recent Closed Structured Work Orders
 
+Showing the newest 25 of 52 CLOSED structured WOs, ordered by WO number. Older reports remain available at CONTROL/WO<ID>.md; they are not missing from the registry.
 | WO | Lane | Priority | Owner | Closed/Claimed Timestamp | Title |
 |---|---|---|---|---|---|
 | [WO90001](WO90001.md) | `reserve` | P1 | `chatgpt-coordinator` | `2026-11-30T14:39:27Z` | Add typed RAM read/write provenance and bounded value origins |
