@@ -360,7 +360,7 @@ def run_export(
 
 def main(argv: List[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rom", type=pathlib.Path, default=pathlib.Path("EVIDENCE/VERSA f501.bin"))
+    parser.add_argument("--rom", type=pathlib.Path, default=pathlib.Path("VERSA f501.bin"))
     parser.add_argument(
         "--listing-archive",
         type=pathlib.Path,
