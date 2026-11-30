@@ -104,6 +104,15 @@ A direct aggregation of the corrected source relationships yields a 113-signatur
 
 This 113-signature constellation is a useful address-independent target set if a candidate plaintext becomes available. It has not been matched directly against the Osiris ciphertext and must not be represented as recovered Osiris plaintext.
 
+## Validation and publication
+
+- Parser correction commit: `660f9a87563a87b2fdd288a715d07ceb92b0572d`; final parser blob: `76d8518008f3bde38048ed338e8efe57cf0b1b33`.
+- Regression fixture commit: `2bafeb11b8848d8362131375e1b9d6a9ff103a52`; corrected fixture follow-up commit: `bfe1d7968847880dc64af241ac8132dc3163408a`; final test blob: `b946cb29ffcd7344d0578f341ba75b25a9da9322`.
+- Corrected crosswalk commit: `a6bead91a7ceb31ab868be947cd87d992b4e41e6`; readback blob: `1158ee13e075b09785a96d0817628afd1abbdd72`.
+- Report initially published in `4f3b4226805e287aa422fceffcf78b6b29e8bdbb`; this validation addendum records the final acceptance state.
+- GitHub Actions workflow `SH705x Scanner & Workbench Regression Tests`, run `46512786221` (#120), commit `bfe1d7968847880dc64af241ac8132dc3163408a`: **SUCCESS**. Compile and pinned Stage-16 helper-window steps passed; synthetic regression suite: 315 tests, 2 skipped, no failures.
+- Remote readback was performed for the parser, regression test, corrected TSV and this report. The integration gate remained `LOCKED` until the passing run and final readbacks.
+
 ## Changed repository artifacts
 
 - `tools/osiris_rom_inspector.py` — payload-boundary fix and opaque-header preservation.
