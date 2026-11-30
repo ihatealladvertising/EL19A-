@@ -1,3 +1,13 @@
+**Integrator:** ChatGPT — release Osiris page 0x0A000 dual-operator cross-donor verification
+**Purpose:** UNLOCKED — independently reran the hash-pinned stock/tuned Osiris and three MR18 donor files using corrected 0x74 ROMData slices. On page 0x0A000, compared both T XOR S and (T-S) mod 2^32 against all five same-offset donor XOR/subtraction streams. Both Osiris operators produced zero exact matches against every donor stream across 1,024 aligned big-endian words. Page T-S values are 1,024/1,024 unique. No source ROM, parser, calibration XML, Findings, workbook or active worker FIFO changed.
+**Evidence commits:** machine-readable addendum 9939fbcc8610df63402d071836fc4f087a0f5733; report addendum 2baeb2bff6f2e47f3b26a83b0b10cad08c286714.
+**Readback blobs:** JSON acdf907cd4d5c0cdc21e37e97d4236f50ba52093; report 137e474d323213f26372ad07e30738be35a84d6f.
+**Validation:** Independently extracted the 0x74 payloads from the uploaded MR18 archive and Osiris archive. All five source SHA-256 pins matched existing evidence. Reproduced page metrics: 16 T==S bytes; 2,247/4,096 three-donor consensus bytes; 1,024 aligned words; 557 unique T XOR S values; 1,024 unique (T-S) mod 2^32 values. The five donor streams tested were EL13A XOR 8W83B, EL13A XOR f501, 8W83B XOR f501, EL13A-minus-8W83B mod 2^32 and EL13A-minus-f501 mod 2^32. Each has 0/1,024 equality with T XOR S and 0/1,024 equality with T-S. Donor consensus remains comparative evidence, not verified plaintext.
+**Unchanged operational authority:** CONTROL/active_work_orders.md remains blob d3bb1087a53c74440077c4628bda3aabe4ea9f86.
+**Final pre-release branch head:** 2baeb2bff6f2e47f3b26a83b0b10cad08c286714.
+**Lock released:** 2026-11-30 — JSON/report readbacks passed.
+**State:** UNLOCKED
+
 **Integrator:** ChatGPT — append T-S versus cross-donor arithmetic cross-check
 **Purpose:** LOCKED — add the independently rerun result for both T XOR S and (T-S) mod 2^32 versus all five same-offset donor XOR/subtraction streams on page 0x0A000, using the corrected 0x74 payload slices and hash-pinned files. No source ROM, parser, calibration XML, Findings, workbook or active worker FIFO changes.
 **Lock acquired:** 2026-11-30 — latest main `f36d73ecb58f6fa8c6f699d00a71edc2a450fdeb`; previous gate explicitly UNLOCKED.
