@@ -25,7 +25,6 @@ Edit this JSON block to add, remove, transfer or reorder an active assignment. E
       "lane": "aistudio",
       "work_orders": [
         "WO70077",
-        "WO70095",
         "WO70096"
       ]
     },
