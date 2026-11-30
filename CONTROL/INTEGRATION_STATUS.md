@@ -1,3 +1,11 @@
+**Integrator:** ChatGPT — release rank-13 Osiris / MR18 known-padding crosswalk
+**Purpose:** UNLOCKED — published the read-only Osiris page scan, exact page crosswalk TSV/JSON and research report. The report records corrected 0x78 payload framing, stock/tuned phase schedules, 23/26 common-0xFF donor-page matches, the negative 113-calibration-object overlap, and the bounded K-page-model test. No production workbench code, parser, calibration XML, ROM, Findings, workbook or worker FIFO was changed.
+**Integration commit:** 7219927a652cc78d6c5fec1ee3b0e671c052abe1; report readback addendum commit 008dc42e74eafd9096d65259bf34cf9697aca7e9.
+**Artifacts / remote blobs:** probe `EVIDENCE/osiris/osiris_rank13_known_plaintext_probe.py` — `f9c38a62eed5433f8f897f471ed1e9fc1d54834c`; page TSV — `73b00b03d3d083c7ffe1e72e352f4acc2e6d5cea`; page JSON — `9dd83ea134993495fc9e1e0f635b9751c6644b15`; report — `4066550f919a1a0bef5262c9d691b4e7659cd3a7`.
+**Validation:** Local read-only probe was syntax-checked and run against SHA-pinned inputs. Remote readback confirmed 26 TSV rows / 26 JSON hit records, identical page/phase/K identities, 1,024/1,024 word and 1,023/1,023 transition fits for every hit, 23 common-FF overlaps and 69 donor common-FF pages.
+**Lock released:** 2026-11-30T21:30:00Z — all four research artifacts read back and reconciled.
+**State:** UNLOCKED
+
 **Integrator:** ChatGPT — publish rank-13 Osiris / MR18 known-padding test
 **Purpose:** LOCKED — publish a reproducible read-only analysis script, aligned-page TSV/JSON and technical report for the corrected 0x78 Osiris payloads and MR18 donor page comparison. No source ROM, parser, workbench test, calibration XML, Findings, workbook or active worker FIFO is being changed.
 **Lock acquired:** 2026-11-30T21:15:00Z — latest main refreshed; previous integration gate explicitly UNLOCKED.
