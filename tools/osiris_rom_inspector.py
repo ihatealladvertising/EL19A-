@@ -34,8 +34,10 @@ class OsirisSection:
     payload_len: int
     total_record_len: int
     flags: int
-    opaque_word_hex: str
     data_offset: int
+    trailer_offset: int
+    trailer_len: int
+    trailer_hex: str
     data_sha256: str
 
 
@@ -132,25 +134,26 @@ def parse_osiris_container(raw: bytes, source_name: str = "<memory>") -> OsirisC
         else:
             break
 
-        # Each record is: tag + three LE u32 fields + four opaque bytes + payload.
-        # The fourth word is part of the record header, not the payload.
-        if pos + tlen + 16 > len(raw):
+        # Record layout: tag + three LE u32 fields + payload + optional trailer.
+        # The record length includes both payload and the trailing bytes.
+        if pos + tlen + 12 > len(raw):
             break
 
         payload_len, total_rec_len, flags = struct.unpack_from("<III", raw, pos + tlen)
-        opaque_word = raw[pos + tlen + 12 : pos + tlen + 16]
-        data_offset = pos + tlen + 16
+        data_offset = pos + tlen + 12
+        payload_end = data_offset + payload_len
         end_offset = pos + total_rec_len
 
         if (
-            total_rec_len < tlen + 16
+            total_rec_len < tlen + 12 + payload_len
             or end_offset > len(raw)
-            or data_offset + payload_len > end_offset
+            or payload_end > end_offset
         ):
             break
 
+        trailer = raw[payload_end:end_offset]
         tag_name = tag_raw.decode("ascii").strip()
-        sec_bytes = raw[data_offset : data_offset + payload_len]
+        sec_bytes = raw[data_offset:payload_end]
         sec_hash = hashlib.sha256(sec_bytes).hexdigest()
 
         sections.append(
@@ -161,8 +164,10 @@ def parse_osiris_container(raw: bytes, source_name: str = "<memory>") -> OsirisC
                 payload_len=payload_len,
                 total_record_len=total_rec_len,
                 flags=flags,
-                opaque_word_hex=opaque_word.hex(),
                 data_offset=data_offset,
+                trailer_offset=payload_end,
+                trailer_len=len(trailer),
+                trailer_hex=trailer.hex(),
                 data_sha256=sec_hash,
             )
         )
