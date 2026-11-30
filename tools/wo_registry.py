@@ -554,11 +554,16 @@ def build_dashboard_markdown(
         lines.append("_No active hex/key scope locks held._")
 
     lines.extend(["", "## Structured Queue & Dependency Unblocking", ""])
-    queue_items = blocked + reserved
+    queue_items = sorted(
+        blocked + reserved,
+        key=lambda r: (r.lane.casefold(), r.owner.casefold(), r.num_id),
+    )
     if queue_items:
         lines.extend([
-            "| WO | Declared Status | Effective State | Priority | Depends On | Title |",
-            "|---|---|---|---|---|---|",
+            "The lifecycle value in `WO_META.status` is distinct from the effective dependency state. `RESERVED` plus all dependencies `CLOSED` is **READY**; do not treat `RESERVED` as unavailable. This inventory shows every queued owner; execution order still comes from the current worker FIFO in `active_work_orders.md`.",
+            "",
+            "| WO | Lane | Owner | Declared Lifecycle | Effective State | Priority | Depends On | Title |",
+            "|---|---|---|---|---|---|---|---|",
         ])
         for r in queue_items:
             deps_done = all(
@@ -570,8 +575,9 @@ def build_dashboard_markdown(
             else:
                 eff = "READY" if deps_done else "WAITING_DEPS"
             deps_str = ", ".join(f"`{d}`" for d in r.depends_on) or "—"
+            owner_str = f"`{r.owner}`" if r.owner else "`unassigned`"
             lines.append(
-                f"| [{r.wo_id}]({r.wo_id}.md) | `{r.status}` | {eff} | {r.priority} | {deps_str} | {r.title} |"
+                f"| [{r.wo_id}]({r.wo_id}.md) | `{r.lane}` | {owner_str} | `{r.status}` | {eff} | {r.priority} | {deps_str} | {r.title} |"
             )
     else:
         lines.append("_No queued v4 RESERVED/BLOCKED work orders._")
