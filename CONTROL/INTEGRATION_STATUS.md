@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — simplify dependency graph and work-order authoring rules
+**Purpose:** LOCKED — publish a bounded control-only batch: clarify hard prerequisites versus optional inputs/FIFO order, remove only verified nontechnical dependency edges, and rebuild the live dashboard. No ROM/LST/A2L/XML/workbook/Findings/calibration evidence or technical result is changed.
+**Lock acquired:** 2026-11-30T17:38:54.608Z — latest main fetched; current gate was UNLOCKED; no other integration lock is active.
+**State:** LOCKED
+
 **Integrator:** ChatGPT — autonomous work-order simplification and WO70006 scanner evidence publication
 **Purpose:** UNLOCKED — routine work is worker-autonomous; ChatGPT is limited to research, bounded work-order generation and exceptions workers cannot clear. The registry now keeps explicit BLOCKED status separate from READY, validates claims against dependencies, and exposes a single generated Exception Watch (not another queue). No manager approval is required for a worker to self-clear a resolved blocker.
 **Lock acquired:** 2026-11-30T15:20:36Z — latest main fetched; previous gate UNLOCKED; no other integrator lock active.
