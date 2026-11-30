@@ -41,6 +41,8 @@ The export makes the scanner's current observations reproducible; it does **not*
 
 The JSON schema is versioned: sh7058-cross-rom-scan-v1 per ROM and sh7058-cross-rom-batch-v1 per batch. Preserve original exports unchanged and hash them before manual filtering or annotation.
 
+The GitHub Actions batch also retains a separately hashed EL19A reconciliation package: exact raw-byte slices for the 0x0FEE0, 0x0A412, 0x0DE6E/0x0E2ED and 0x0CD56/0x0FEC0 anchors; a 291-base scan-to-XML/catalogue/scope-matrix TSV; the 78 XML addresses absent from the scanner set; and the eight-ROM comparison records. The scanner's bounded-window limitations above still apply. Outputs are retained as a workflow artifact while the integration gate is LOCKED and are published to EVIDENCE only when it is UNLOCKED.
+
 
 Run from repository root (the target ROM is stored at repository root as VERSA f501.bin):
 
@@ -55,7 +57,7 @@ Custom ROM / XML / sibling paths (`.bin` or `.zip`):
 
 ```bash
 python3 tools/sh7058_cross_rom_scanner.py \
-  --el19a "EVIDENCE/VERSA f501.bin" \
+  --el19a "VERSA f501.bin" \
   --xml "CALIBRATIONS/EL19A_release1_conservative.xml" \
   --siblings "EVIDENCE/23710-EE310-07-C11-MR18DE-MT.bin" "EVIDENCE/CF48D.bin"
 ```
