@@ -32,7 +32,7 @@
     "reserve": {
       "min_id": 90000,
       "max_id": 99999,
-      "description": "Reserved synthesis / coordinator batch lane"
+      "description": "Historical coordinator-reserve ID prefix; no active queue"
     }
   },
   "banned_owner_tokens": [

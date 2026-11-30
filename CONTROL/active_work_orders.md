@@ -1,6 +1,6 @@
 # EL19A — Live Work-Order Register
 
-**Operational authority:** this file is the sole source of active assignments, FIFO order and lifecycle direction for Worker 1, Worker 2, Worker 3 and the coordinator reserve lane.
+**Operational authority:** this file is the sole source of active assignments, FIFO order and lifecycle direction for Worker 1, Worker 2 and Worker 3. There is no active coordinator-reserve queue.
 **Repository:** ihatealladvertising/EL19A- · **Authority branch:** main
 **Full pre-repair history:** active_work_orders_history_2026-11-30.md. The archive is historical and is not a queue.
 **Simple dispatch:** first READY item in each owned FIFO; RESERVED is normal; BLOCKED never self-unblocks. Workers resolve routine issues themselves. ChatGPT is involved only for research/work-order generation or an unresolvable exception.
@@ -39,7 +39,10 @@ Edit this JSON block to add, remove, transfer or reorder an active assignment. E
         "WO70076",
         "WO70090",
         "WO70091",
-        "WO70092"
+        "WO70092",
+        "WO70099",
+        "WO70102",
+        "WO70103"
       ]
     },
     {
@@ -50,19 +53,9 @@ Edit this JSON block to add, remove, transfer or reorder an active assignment. E
         "WO70093",
         "WO70094",
         "WO70097",
-        "WO70098"
-      ]
-    },
-    {
-      "slot": "Coordinator reserve",
-      "owner": "chatgpt-coordinator",
-      "lane": "reserve",
-      "work_orders": [
-        "WO90002",
-        "WO90003",
-        "WO90004",
-        "WO90005",
-        "WO90006"
+        "WO70098",
+        "WO70100",
+        "WO70101"
       ]
     }
   ]
