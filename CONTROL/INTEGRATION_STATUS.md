@@ -1,7 +1,7 @@
 **Integrator:** ChatGPT — user-directed queue/eligibility repair
 **Purpose:** LOCKED — reconcile worker dispatch semantics with the structured registry. Correct the READY-vs-RESERVED interpretation, encode the declared Worker 2 FIFO predecessors for WO70075/WO70076, improve owner/lane visibility in the generated queue dashboard, and verify affected lanes. No calibration/evidence content or unrelated worker tasks are in scope.
 **Lock acquired:** 2026-11-30T00:38:13.085Z — latest gate fetched from remote main; prior state UNLOCKED; shared-main publication paused for this bounded repair.
-**Authorized paths:** CONTROL/INTEGRATION_STATUS.md, CONTROL/WORKER_PROTOCOL.md, CONTROL/active_work_orders.md (manual dispatch note only), CONTROL/WO70075.md, CONTROL/WO70076.md, tools/wo_registry.py, tools/test_wo_registry.py, generated CONTROL/WO_LIVE_INDEX.md and generated dashboard block only.
+**Authorized paths:** CONTROL/INTEGRATION_STATUS.md, CONTROL/WORKER_PROTOCOL.md, CONTROL/active_work_orders.md (manual dispatch note only), CONTROL/WO70068.md, CONTROL/WO70071.md, CONTROL/WO70073.md, CONTROL/WO70075.md, CONTROL/WO70076.md, tools/wo_registry.py, tools/test_wo_registry.py, generated CONTROL/WO_LIVE_INDEX.md and generated dashboard block only.
 **State:** LOCKED
 
 <!-- Previous gate history retained below -->
