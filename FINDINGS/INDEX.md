@@ -2,7 +2,7 @@
 
 **Status:** SEEDED — TWO A2L SYNTHESIS BATCHES MIGRATED; ONGOING  
 **Authority:** This index is the entry point for calibration interpretation. See [README](README.md) for the full schemas and the mandatory XML build gate.  
-**Index revision:** `FND-000034` / `REC-000036` — current ignition-family records `FND-000031–033` / `REC-000033–035` preserve caller/selector mechanics, lookup contract, raw query domains, bit-7 behavior and bounded result consumers; `FND-000034` / `REC-000036` add target-side runtime axes and query operands for A412, ADF2/AF72, C3D6 and BB56. No physical unit, calibration name, conversion or donor semantics is promoted. Prior revisions remain retained as history.
+**Index revision:** `FND-000035` / `REC-000037` — `FND-000031–034` / `REC-000033–036` preserve ignition-family and map query evidence; `FND-000035` / `REC-000037` distinguish strict-export source-only status from actual target reader evidence for the deferred 185-curve cohort. Forty source-only declarations have direct helper calls, three are discrete threshold-indexed arrays, one is a shared mode-family placement and two remain without direct references in the bounded cross-reference. No physical unit, calibration name, conversion or donor semantics is promoted.
 
 ## Record schema
 
@@ -31,6 +31,7 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 | `0x0E904`, `0x0E914`, `0x0E934` | `FND-000008` | `REC-000008` | No V6 counterpart established among bounded candidates; withdrawn raw-vs-converted range contradictions retained only as history. |
 | `0x0A272`; axes `0x0E006`/`0x0E002` | `FND-000009` | `REC-000009` | Target caller gives Y=`E006`/X=`E002` and matches XML; workbook “Not established” superseded; A0E2 remains a separate object. |
 | `0x0A412`, `0x0ADF2`, `0x0AF72` (source-only), `0x0C3D6`, `0x0BB56` | `FND-000034` | `REC-000036` | A412 uses implicit 0,32,…,224 grid with raw query bytes FFFF84B8/FFFF851A; ADF2/AF72 use caller-specific ROM axes and a branch-selected second query (0xFF or high byte of UWORD FFFF8494); C3D6 and BB56 now have exact target query operands and ROM axes. All physical units remain unresolved; AF72 remains source-only. |
+| 46 deferred source-only declarations (exact address list in `FND-000035`; includes `0x0EDA0`, `0x0F34E`–`0x0F36E`, `0x0ED9C`, `0x0F2AE`, `0x107CC`, `0x10CE2`, `0x08EA0`, `0x10D1A`) | `FND-000035` | `REC-000037` | “Not in strict 291-object export” is not equivalent to “no target reader”: 40 have literal pointer/helper calls, three are directly bin-indexed, one is a documented mode-family member without its own literal call, and two have no direct reference in the bounded xref. All 46 target ROM byte spans are present and hash-pinned; source-only export membership is preserved. No physical names/units or XML inclusion are promoted. |
 | `FFFF2B6C`–`FFFF2BA4` band of `unk_FFFF2150`; clamp edges `FFFF2B6E`/`FFFF2B72` used by `FFFF1640` | `FND-000010` | `REC-000010`–`REC-000012` | Firmware-initialised RAM, not calibration: fourteen initializer fields receive `0x7FFF`, A52 receives `0x8000`, and the bound publisher uses signed-minimum selection; remains opaque, with no definition or name. |
 | Nissan ignition trimming / knock-window / VTC compensation architecture (cross-ROM context; no EL19A address promotion) | `FND-000011` | — | Donor A2Ls establish a trimming-map `X-64deg` display conversion, not a final-timing arithmetic step; 0x80 flag semantics and all donor-to-EL19A transfers remain unproven on EL19A. |
 | `0x0F712` / `0x10F8A`; query operands `FFFF1064` / `FFFF1066` / `FFFF10A0`; related `FFFF33EA` / `FFFF14E0` | `FND-000014` | `REC-000016` | Reader-verified bidirectional 32×1 UWORD transfer pair; `FFFF1066` is a computed internal result, `FFFF1064` has a partial prior lookup-result path, `FFFF10A0` remains unresolved; capture source and physical MAF/airflow/RPM identity not established. |
@@ -86,8 +87,8 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 
 ## Record locations
 
-- Findings: `FINDINGS/records/FND-000001.md` … `FINDINGS/records/FND-000023.md`, plus `FND-000030.md`
-- Reconciliations: `FINDINGS/reconciliations/REC-000001.md` … `FINDINGS/reconciliations/REC-000013.md`, plus `REC-000016.md`, `REC-000017.md`, `REC-000018.md`, `REC-000019.md`, `REC-000020.md`, `REC-000021.md`, `REC-000022.md`, `REC-000023.md`, `REC-000024.md` and `REC-000025.md`, plus `REC-000032.md`, `REC-000033.md` (`REC-000014/015` remain referenced by the WO66032 register summary but were not present in the canonical Findings tree at WO66047 preflight and were not reused).
+- Findings: `FINDINGS/records/FND-000001.md` … `FND-000035.md` (all IDs in this range are present).
+- Reconciliations: `FINDINGS/reconciliations/REC-000001.md` … `REC-000013.md`, plus `REC-000016.md` … `REC-000037.md` (`REC-000014/015` remain absent from the canonical tree).
 - Evidence references: `FINDINGS/evidence/EVD-xxxxxx.md` (schema reserved; no EVD records created in this revision)
 
 ## Migration coverage and cross-links
@@ -117,10 +118,12 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 | `FND-000032` | WO70084–WO70086; RP-004 reader trace | Ignition-family interpolation, clamp, bit-7 and raw query-domain contract; no physical scale promoted |
 | `FND-000033` | WO70086; downstream result and consumer traces | Two result routes, invariant paired differential and bounded first consumers; final actuation semantics remain open |
 | `FND-000034` | WO70079 §§8–8.6; pinned target LST and ROM; WO70078 axis roster | A412, ADF2/AF72, C3D6 and BB56 runtime axes/query operands; AF72 remains source-only; no physical units or donor semantics promoted |
+| `FND-000035` | WO70080; WO70081; pinned Stage-16 LST and target ROM; FND-000016; WO65323/FND-000017 | 46 source-only deferred declarations: 40 literal helper-reader addresses, three threshold-indexed arrays, one shared mode-family placement and two bounded no-direct-reference cases; all 46 target byte spans hash-pinned; no physical semantics or XML changes |
 
 **Inventory pointer status:** current calibration CSVs have no stable finding-ID column. No CSV, XML, workbook, catalogue, ROM, LST, A2L, protected evidence or script was edited in this revision; this index provides the address-to-inventory/XML crosswalk. Additive CSV pointers may be introduced only under a later explicitly authorized format change.
 
 ## Conflicts resolved without erasing history
+- The deferred source-only classification (not in the strict 291-object export) could be mistaken for no target bytes or no reader. Target ROM readbacks and literal call/index evidence now distinguish export omission from actual use in FND-000035 / REC-000037; the two bounded negative cases remain unresolved and the canonical export/address-register status is not rewritten.
 
 - WO70078's static sample-index placeholders and unresolved query notes for A412/ADF2/BB56 versus target reader evidence for A412's implicit fixed grid, ADF2's GBR-rooted axes and branch-selected query pair, and BB56's ROM axes and RAM queries; corrected additively in `FND-000034` / `REC-000036`, with physical units still unresolved.
 - AF72's XML-only/source-only status is retained even though its target bytes and callsite are present; FND-000034 records the query pair without promoting it into the target candidate inventory.
