@@ -1018,6 +1018,33 @@ class ReaderTraceCallSiteSnapshotTests(unittest.TestCase):
         self.assertEqual(row["pre_delay_slot_registers"]["R2"], 0xFFFF8001)
         self.assertEqual(row["pre_delay_slot_registers"]["R5"], 0xFFFF80FE)
 
+    def test_branch_merge_keeps_memory_history_bound_to_each_path(self):
+        rom = _pack_words(0x200, {
+            0x100: 0x8902,  # bt 0x108
+            0x102: 0x6320,  # fallthrough: mov.b @r2,r3
+            0x104: 0xA002,  # bra 0x10C
+            0x106: 0x0009,
+            0x108: 0x2541,  # taken: mov.w r4,@r5
+            0x10A: 0x0009,
+            0x10C: 0x410B,  # join: jsr @r1
+            0x10E: 0x0009,
+        })
+        cfg = build_bounded_cfg(
+            rom, 0x100,
+            initial_registers={1: 0x22000, 2: 0xFFFF8400, 4: 0xAABBCCDD, 5: 0xFFFF8500},
+        )
+        rows = [row for row in cfg["call_site_states"] if row["call_pc"] == 0x10C]
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(
+            {tuple(event["access"] for event in row["memory_events"]) for row in rows},
+            {("read",), ("write",)},
+        )
+        store_row = next(row for row in rows if row["memory_events"][0]["access"] == "write")
+        self.assertEqual(store_row["memory_events"][0]["source_value"], 0xAABBCCDD)
+        read_row = next(row for row in rows if row["memory_events"][0]["access"] == "read")
+        self.assertEqual(read_row["memory_events"][0]["destination_register"], "R3")
+        self.assertNotEqual(rows[0]["path_variant_id"], rows[1]["path_variant_id"])
+
 
 if __name__ == "__main__":
     unittest.main()
