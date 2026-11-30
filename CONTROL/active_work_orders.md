@@ -42,14 +42,14 @@ Strategic detail: [CONTROL/PROJECT_DIRECTION_2026-11-26.md](PROJECT_DIRECTION_20
 - **Current Workbook:** `WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V58_WO65114_ThinReferenceCloseout_2026-11-21.xlsx` (149 sheets)
 - **XML Baseline:** `public/assets/aistudio/EL19A_merged_definition_v3_08a300db.xml` + `EL19A_ignition_decoded_fragment_33ea8e67.xml`
 - **Catalog Staging:** `CALIBRATIONS/discovered_tables_catalog.csv`
-- **Parsed Records:** `855` total (`61` structured v4, `794` legacy)
+- **Parsed Records:** `857` total (`63` structured v4, `794` legacy)
 
 ## Lane Allocation (Zero-Collision Prefixes)
 
 | Lane | ID Range | Highest Used | Next Free | Session Assignment |
 |---|---|---|---|---|
 | `git-1` | `WO65200`–`WO69999` | `WO66051` | `WO66052` | Primary Git IDE / coordinator worker lane |
-| `aistudio` | `WO70000`–`WO79999` | `WO70096` | `WO70097` | Stateless AI Studio container lane (no local .git; disjoint files only) |
+| `aistudio` | `WO70000`–`WO79999` | `WO70098` | `WO70099` | Stateless AI Studio container lane (no local .git; disjoint files only) |
 | `git-2` | `WO80000`–`WO89999` | — | `WO80000` | Secondary Git IDE / parallel external worker lane |
 | `reserve` | `WO90000`–`WO99999` | — | `WO90000` | Reserved synthesis / coordinator batch lane |
 
@@ -81,6 +81,8 @@ The lifecycle value in `WO_META.status` is distinct from the effective dependenc
 | [WO70092](WO70092.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P1 | `WO70071`, `WO70091` | Resolve bounded computed and indirect calibration access paths |
 | [WO70093](WO70093.md) | `aistudio` | `aistudio-sh705x-worker3` | `RESERVED` | WAITING_DEPS | P1 | `WO70087`, `WO70089`, `WO70090` | Reconcile MR18DE transmission and mode-selected calibration banks |
 | [WO70094](WO70094.md) | `aistudio` | `aistudio-sh705x-worker3` | `RESERVED` | WAITING_DEPS | P1 | `WO70090`, `WO70091`, `WO70093` | Build the target-linked MR20DE, M4R and Nissan A2L symbol crosswalk |
+| [WO70097](WO70097.md) | `aistudio` | `aistudio-sh705x-worker3` | `RESERVED` | WAITING_DEPS | P1 | `WO70081`, `WO65183`, `WO70050`, `WO70061`, `WO70094` | Resolve the third-mode QDSPT curve and its relationship to the EL19A basic-value branches |
+| [WO70098](WO70098.md) | `aistudio` | `aistudio-sh705x-worker3` | `RESERVED` | WAITING_DEPS | P1 | `WO70031`, `WO70078`, `WO70079`, `WO70080`, `WO70081`, `WO70084`, `WO70085`, `WO70086`, `WO70087`, `WO70088`, `WO70093`, `WO70094`, `WO70097` | Publish EL19A 1.3 with completed axis/query provenance and object-level confidence |
 
 ## Recent Closed Structured Work Orders
 
