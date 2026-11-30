@@ -42,10 +42,13 @@ The export makes the scanner's current observations reproducible; it does **not*
 The JSON schema is versioned: sh7058-cross-rom-scan-v1 per ROM and sh7058-cross-rom-batch-v1 per batch. Preserve original exports unchanged and hash them before manual filtering or annotation.
 
 
-Run from repository root:
+Run from repository root (the target ROM is stored at repository root as VERSA f501.bin):
 
 ```bash
-python3 tools/sh7058_cross_rom_scanner.py
+python3 tools/sh7058_cross_rom_scanner.py \
+  --el19a "VERSA f501.bin" \
+  --json-out EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/cross_rom_scan.json \
+  --tsv-dir EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/tsv
 ```
 
 Custom ROM / XML / sibling paths (`.bin` or `.zip`):
