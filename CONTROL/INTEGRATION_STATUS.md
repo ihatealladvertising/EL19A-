@@ -1,3 +1,9 @@
+**Integrator:** ChatGPT — release residual donor-only dependency cleanup
+**Purpose:** UNLOCKED — WO70097 and WO70101 no longer wait for WO70094's donor crosswalk; their exact target/function prerequisites remain. Control changes are in 2b458d37c01dac7f315225d5dc90b232f7676552. Ownership workflow #46476901334 passed WO validation, all registry unit tests, legacy metadata tests and deterministic dashboard rebuild; its register publication was withheld while LOCKED and is now permitted.
+**Integration commit:** 2b458d37c01dac7f315225d5dc90b232f7676552
+**Lock released:** 2026-11-30T17:46:14.311Z
+**State:** UNLOCKED
+
 **Integrator:** ChatGPT — remove residual donor-only start gates
 **Purpose:** LOCKED — narrow second control batch removing WO70094 as a prerequisite from two tasks that explicitly describe its donor crosswalk as optional context; preserve target-evidence prerequisites and regenerate the dashboard.
 **Lock acquired:** 2026-11-30T17:45:20.283Z — latest main fetched; previous batch UNLOCKED; no other integration lock active.
