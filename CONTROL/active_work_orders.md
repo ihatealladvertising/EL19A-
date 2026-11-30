@@ -152,9 +152,9 @@ The controlling execution rules are in [CONTROL/WORKER_PROTOCOL.md](WORKER_PROTO
 
 Owner: chatgpt-coordinator · Lane: reserve (WO90000–WO99999) · Separate from Worker 1/2/3; their autonomous FIFOs are unchanged.
 
-CURRENT FIFO — [WO90000](WO90000.md) CLAIMED: exact per-call SH-2 register snapshots and branch-path variants → [WO90001](WO90001.md) typed RAM read/write provenance → [WO90002](WO90002.md) reproducible production trace batch and exact INDEX joins → [WO90003](WO90003.md) MR18 code/function-profile lineage → [WO90004](WO90004.md) dense A2L anchor/bracket evidence → [WO90005](WO90005.md) target transform versus donor COMPU_METHOD verifier → [WO90006](WO90006.md) Stage 3 ranker and evidence-gated 1D XML preview.
+CURRENT FIFO — [WO90000](WO90000.md) CLOSED: exact per-call SH-2 register snapshots and branch-path variants → [WO90001](WO90001.md) READY NEXT: typed RAM read/write provenance → [WO90002](WO90002.md) WAITING ON WO90001: reproducible production trace batch and exact INDEX joins → [WO90003](WO90003.md) READY AFTER CORE: MR18 code/function-profile lineage → [WO90004](WO90004.md) waits on WO90003 and donor crosswalk WO70094: dense A2L anchor/bracket evidence → [WO90005](WO90005.md) waits on WO90002/WO90004 and scalar/donor WOs: target transform versus donor COMPU_METHOD verifier → [WO90006](WO90006.md) final gate: Stage 3 ranker and evidence-gated 1D XML preview.
 
-Only WO90000 is active. Later tasks remain RESERVED and dependency-gated; reuse WO70090–WO70094 for the existing scalar/donor work and do not duplicate it.
+WO90000 closeout: three synthetic call-state tests passed inside the 306-test scanner/workbench suite (2 skips). Production EL19A snapshots remain UNAVAILABLE in GitHub Actions because the runner does not contain the pinned F501 ROM. No Worker 1/2/3 FIFO was reassigned.
 
 
 **User-authorized lane transfer — 2026-11-26:** Unstarted READY WO70014 (original Worker 3) and WO70012 (original Worker 1) were transferred to Worker 2 under the explicit transfer exception in WORKER_PROTOCOL.md. FIFO is WO70014 (P1) → WO70012 (P2). Technical scope, dependencies, IDs and stop boundaries are unchanged; original lane allocations are retained here as historical metadata. Worker 1 and Worker 3 are now idle; Worker 2 owns both tasks and executes one at a time.
