@@ -191,7 +191,7 @@ class TestWoRegistry(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            # Blocked task whose prereq is CLOSED -> should surface READY
+            # Explicit BLOCKED is a stop even when all prerequisites are CLOSED.
             (cdir / "WO80001.md").write_text(
                 wr.render_init_wo(
                     wo_id="WO80001",
@@ -227,7 +227,9 @@ class TestWoRegistry(unittest.TestCase):
             now = datetime(2026, 11, 21, 12, 0, tzinfo=timezone.utc)
             dash = wr.build_dashboard_markdown(cdir, pins, now_dt=now)
             self.assertIn("STALE (36.0h > 24h)", dash)
-            self.assertIn("**READY (deps CLOSED)**", dash)
+            self.assertIn("## Exception Watch", dash)
+            self.assertIn("explicit BLOCKED status; worker review required", dash)
+            self.assertIn("[WO80001](WO80001.md)", dash)
             self.assertIn("| [WO80002](WO80002.md) | `git-2` | `git-worker-2` | `RESERVED` | READY |", dash)
             self.assertIn("`0xFFFF1234`", dash)
             self.assertIn("`WO70002`", dash)
@@ -370,6 +372,60 @@ class TestWoRegistry(unittest.TestCase):
             joined = "\n".join(errors)
             self.assertIn("owner mismatch", joined)
             self.assertIn("already assigned", joined)
+
+    def test_claimed_work_order_with_open_dependency_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = pathlib.Path(tmp) / "CONTROL"
+            cdir.mkdir()
+            pins = wr.load_pins(write_sample_pins(cdir))
+            (cdir / "WO70039.md").write_text(wr.render_init_wo(
+                wo_id="WO70039", title="Claimed prematurely", lane="aistudio",
+                owner="aistudio-worker-3", priority="P1", scope=["docs-only"],
+                depends_on=["WO70040"], branch="main",
+                claimed_at="2026-11-21T00:00:00Z", status="CLAIMED",
+            ), encoding="utf-8")
+            (cdir / "WO70040.md").write_text(wr.render_init_wo(
+                wo_id="WO70040", title="Open prerequisite", lane="aistudio",
+                owner="aistudio-worker-3", priority="P1", scope=["non-locking"],
+                depends_on=[], branch="main", claimed_at="", status="RESERVED",
+            ), encoding="utf-8")
+            self._write_live_queue(cdir, ["WO70039"])
+            errors = wr.validate_repo(cdir, pins)
+            self.assertTrue(
+                any("cannot be CLAIMED while dependencies are not CLOSED" in error for error in errors),
+                msg=errors,
+            )
+
+    def test_worker_can_self_clear_resolved_blocker_without_manager_gate(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = pathlib.Path(tmp) / "CONTROL"
+            cdir.mkdir()
+            pins = wr.load_pins(write_sample_pins(cdir))
+            (cdir / "WO65200.md").write_text(
+                wr.render_init_wo(
+                    wo_id="WO65200", title="Closed prerequisite", lane="git-1",
+                    owner="git-worker-1", priority="P1", scope=["docs-only"],
+                    depends_on=[], branch="main", claimed_at="2026-11-21T00:00:00Z",
+                    status="CLOSED",
+                ), encoding="utf-8")
+            (cdir / "WO70039.md").write_text(wr.render_init_wo(
+                wo_id="WO70039", title="Resolved blocker", lane="aistudio",
+                owner="aistudio-worker-3", priority="P1", scope=["docs-only"],
+                depends_on=["WO65200"], branch="main", claimed_at="", status="BLOCKED",
+            ) + "\n\n## Exception resolution\n\n- Resolution: prerequisite verified; stop cleared.\n",
+                encoding="utf-8")
+            self._write_live_queue(cdir, ["WO70039"])
+            records = wr.load_all_wos(cdir, pins)
+            by_id = {r.wo_id: r for r in records}
+            self.assertEqual(wr.effective_queue_state(by_id["WO70039"], by_id)[0], "BLOCKED")
+            (cdir / "WO70039.md").write_text(wr.render_init_wo(
+                wo_id="WO70039", title="Resolved blocker", lane="aistudio",
+                owner="aistudio-worker-3", priority="P1", scope=["docs-only"],
+                depends_on=["WO65200"], branch="main", claimed_at="", status="RESERVED",
+            ), encoding="utf-8")
+            records = wr.load_all_wos(cdir, pins)
+            by_id = {r.wo_id: r for r in records}
+            self.assertEqual(wr.effective_queue_state(by_id["WO70039"], by_id)[0], "READY")
 
 if __name__ == "__main__":
     unittest.main()

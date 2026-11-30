@@ -5,7 +5,7 @@ Stdlib-only CLI implementing Operating Protocol v4 (`CONTROL/protocol_v4.md`):
 - Partitioned ID lanes (`git-1`, `aistudio`, `git-2`, `reserve`)
 - Structured per-WO metadata validation (`<!-- WO_META_START --> ... <!-- WO_META_END -->`)
 - Canonical target-scope locking and overlap detection
-- Dependency unblocking (`BLOCKED` -> `READY` when prerequisites are `CLOSED`)
+- Explicit BLOCKED status remains held until a worker or exception reviewer clears it
 - Soft lease expiry flagging (`CLAIMED` age > `lease_hours`)
 - Deterministic regeneration of `CONTROL/WO_LIVE_INDEX.md` and fenced
   dashboard injection into `CONTROL/active_work_orders.md`
@@ -291,16 +291,20 @@ def load_live_queue_config(control_dir: pathlib.Path) -> Optional[Dict[str, Any]
 
 
 def effective_queue_state(rec: WorkOrderRecord, by_id: Dict[str, WorkOrderRecord]) -> Tuple[str, List[str]]:
-    """Separate lifecycle status from dispatch eligibility and report exact blockers."""
+    """Resolve dispatch state; explicit BLOCKED status is never auto-cleared."""
     missing = [dep for dep in rec.depends_on if dep not in by_id]
     if missing:
         return "MISSING_DEPS", missing
     waiting = [dep for dep in rec.depends_on if by_id[dep].status != "CLOSED"]
+    if rec.status == "BLOCKED":
+        blockers = ["explicit BLOCKED status; worker review required"]
+        blockers.extend(f"{dep} ({by_id[dep].status})" for dep in waiting)
+        return "BLOCKED", blockers
     if waiting:
         return "WAITING_DEPS", [f"{dep} ({by_id[dep].status})" for dep in waiting]
     if rec.status == "CLAIMED":
         return "ACTIVE", []
-    if rec.status in {"RESERVED", "BLOCKED"}:
+    if rec.status == "RESERVED":
         return "READY", []
     return rec.status, []
 
@@ -376,6 +380,13 @@ def validate_live_queues(
             for dep in rec.depends_on:
                 if dep not in by_id:
                     errors.append(f"{item_prefix}: {wo_id} has missing dependency {dep}")
+            if rec.status == "CLAIMED":
+                waiting = [dep for dep in rec.depends_on if dep in by_id and by_id[dep].status != "CLOSED"]
+                if waiting:
+                    errors.append(
+                        f"{item_prefix}: {wo_id} cannot be CLAIMED while dependencies are not CLOSED: "
+                        + ", ".join(waiting)
+                    )
     return errors
 
 
@@ -598,7 +609,7 @@ def build_dashboard_markdown(
 
     v4_records = [r for r in records if r.has_meta]
     active_claimed = [r for r in v4_records if r.status == "CLAIMED"]
-    blocked = [r for r in v4_records if r.status == "BLOCKED"]
+    blocked = [r for r in records if r.status == "BLOCKED"]
     reserved = [r for r in v4_records if r.status == "RESERVED"]
     closed_v4 = sorted([r for r in v4_records if r.status == "CLOSED"], key=lambda r: -r.num_id)
     closed_v4_total = len(closed_v4)
@@ -674,13 +685,27 @@ def build_dashboard_markdown(
     else:
         lines.append("_No active hex/key scope locks held._")
 
+    lines.extend(["", "## Exception Watch", ""])
+    if blocked:
+        lines.extend([
+            "| WO | Owner | Lane | Priority |",
+            "|---|---|---|---|",
+        ])
+        for r in sorted(blocked, key=lambda item: item.num_id):
+            lines.append(
+                f"| [{r.wo_id}]({r.wo_id}.md) | {r.owner or 'unassigned'} | "
+                f"{r.lane} | {r.priority} |"
+            )
+    else:
+        lines.append("_No explicitly BLOCKED work orders._")
+
     lines.extend(["", "## Worker FIFO Queues & Dependency Readiness", ""])
     if queue_config is None:
         lines.append("QUEUE CONFIGURATION MISSING — dispatch is disabled until the FIFO block in active_work_orders.md is restored.")
     else:
         queue_summary_rows: List[str] = []
         queue_detail_rows: List[str] = []
-        total_depth = total_ready = total_active = total_waiting = total_missing = 0
+        total_depth = total_ready = total_active = total_waiting = total_blocked = total_missing = 0
         for queue in queue_config["queues"]:
             slot = str(queue.get("slot", "Unknown slot"))
             owner = str(queue.get("owner", ""))
@@ -695,18 +720,19 @@ def build_dashboard_markdown(
                     title, lifecycle = rec.title, rec.status
                 rows.append((position, wo_id, lifecycle, state, blockers, title))
             counts = {state: sum(1 for row in rows if row[3] == state)
-                      for state in ("READY", "ACTIVE", "WAITING_DEPS", "MISSING_DEPS")}
+                      for state in ("READY", "ACTIVE", "WAITING_DEPS", "BLOCKED", "MISSING_DEPS")}
             depth = len(rows)
             next_ready = next((row for row in rows if row[3] == "READY"), None)
             next_text = f"{next_ready[1]} (position {next_ready[0]})" if next_ready else "none"
             queue_summary_rows.append(
                 f"| {slot} | {owner} | {lane} | **{depth}** | {counts['READY']} | {counts['ACTIVE']} | "
-                f"{counts['WAITING_DEPS']} | {counts['MISSING_DEPS']} | {next_text} |"
+                f"{counts['WAITING_DEPS']} | {counts['BLOCKED']} | {counts['MISSING_DEPS']} | {next_text} |"
             )
             total_depth += depth
             total_ready += counts["READY"]
             total_active += counts["ACTIVE"]
             total_waiting += counts["WAITING_DEPS"]
+            total_blocked += counts["BLOCKED"]
             total_missing += counts["MISSING_DEPS"]
             for position, wo_id, lifecycle, state, blockers, title in rows:
                 blocker_text = ", ".join(blockers) if blockers else "—"
@@ -715,15 +741,15 @@ def build_dashboard_markdown(
                 )
         lines.append(
             f"ASSIGNED DEPTH: {total_depth} · READY: {total_ready} · ACTIVE: {total_active} · "
-            f"WAITING_DEPS: {total_waiting} · MISSING_DEPS: {total_missing}"
+            f"WAITING_DEPS: {total_waiting} · BLOCKED: {total_blocked} · MISSING_DEPS: {total_missing}"
         )
         lines.extend([
             "",
-            "| Slot | Owner | Lane | Depth | READY | ACTIVE | WAITING_DEPS | MISSING_DEPS | Next runnable |",
-            "|---|---|---|---:|---:|---:|---:|---:|---|",
+            "| Slot | Owner | Lane | Depth | READY | ACTIVE | WAITING_DEPS | BLOCKED | MISSING_DEPS | Next runnable |",
+            "|---|---|---|---:|---:|---:|---:|---:|---:|---|",
             *queue_summary_rows,
             "",
-            "Depth counts assigned non-closed WOs. READY counts work claimable now. Depth greater than zero with READY equal to zero means the FIFO is blocked, not empty. The first READY item in FIFO order is next; a prior WAITING_DEPS item does not block a later independent READY item.",
+            "Depth counts assigned non-closed WOs. READY is claimable now; WAITING_DEPS awaits prerequisites; BLOCKED is an explicit stop and never auto-unblocks. A worker may clear a resolved blocker by returning the WO to RESERVED; dependencies then determine readiness. The first READY item in FIFO order is next.",
             "",
             "### FIFO detail",
             "",

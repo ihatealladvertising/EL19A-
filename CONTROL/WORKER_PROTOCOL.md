@@ -1,12 +1,20 @@
 # EL19A Worker Protocol
 
-**Operating mode:** Three workers share one evidence-led task system. Workers 1 and 3 provide investigation and direction; Worker 2 is the local execution worker. The live register is the only task queue. Keep worker instructions and handoffs simple.
+**Purpose:** Three workers execute their own FIFO autonomously. ChatGPT is not a routine dispatcher, approver, or status clerk; it supplies research and bounded work orders and handles exceptions that workers cannot safely resolve.
 
-**Authority:** CONTROL/active_work_orders.md is the sole live queue and lifecycle authority. This file defines execution rules.
+**One queue:** The JSON block in CONTROL/active_work_orders.md is the only assignment source. The generated dashboard is a view, not another queue. Do not use archives, chat summaries, pending ledgers, or old queue snapshots to assign work.
 
-**Queue format (authoritative):** The single WO_QUEUE_DATA_START/END JSON block in CONTROL/active_work_orders.md is the only FIFO assignment source. CONTROL/WO_LIVE_INDEX.md and the embedded dashboard are generated eligibility views, not assignment sources. Historical register archives, WO closeout prose, pending-publication ledgers and old queue-depth snapshots never assign work. The registry validates each queued WO's existence, structured metadata, owner, lane and dependency references.
+**Simple worker loop:** Read your own lane, take the first READY item, execute one bounded WO, write and read back its required report/evidence, mark it CLOSED when the acceptance boundary is met, then take the next READY item. RESERVED is normal queued status. Do not claim an item with open dependencies, borrow another lane's work, or wait for another worker.
 
-**Depth is not readiness:** queue depth counts assigned, non-closed WOs; READY counts claimable WOs after dependency evaluation. A lane with depth greater than zero and READY equal to zero has work waiting on dependencies and must stop execution without declaring its FIFO empty, deleting items or taking another lane's WOs. Missing dependency IDs are validation errors and display as MISSING_DEPS, not an indefinite wait. These rules supersede older coordinator-only, parity-pick, self-selection prohibition, separate-branch and PR instructions retained in historical notes. Ordinary technical work remains independent across lanes; the temporary integration lock below is the only cross-lane publication pause.
+**Four lifecycle states only:**
+- RESERVED — queued or re-queued; readiness is computed from dependencies.
+- CLAIMED — actively being worked.
+- BLOCKED — an explicit stop; it is not READY even when dependencies close.
+- CLOSED — bounded work complete and required artifacts published/read back.
+
+**Self-service first:** Resolve ordinary missing inputs, broken paths, test failures, stale metadata, or scope ambiguities within the WO's authority. When resolved, record the fix and return the item to RESERVED. No ChatGPT approval is required. If blocked, continue another independent READY item in the same lane.
+
+**Exception-only escalation:** When the worker cannot safely clear a blocker, set BLOCKED and record the exact missing item, checks/attempts, reason it cannot proceed, and whether user action is required. ChatGPT reviews only these exceptions or when asked. See CONTROL/EXCEPTION_PATH.md. The exception view is generated from BLOCKED reports and is not a second queue.
 
 ## Permanent EL19A definition-progress override — user-directed
 

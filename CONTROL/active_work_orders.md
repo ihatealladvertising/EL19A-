@@ -3,6 +3,7 @@
 **Operational authority:** this file is the sole source of active assignments, FIFO order and lifecycle direction for Worker 1, Worker 2, Worker 3 and the coordinator reserve lane.
 **Repository:** ihatealladvertising/EL19A- · **Authority branch:** main
 **Full pre-repair history:** active_work_orders_history_2026-11-30.md. The archive is historical and is not a queue.
+**Simple dispatch:** first READY item in each owned FIFO; RESERVED is normal; BLOCKED never self-unblocks. Workers resolve routine issues themselves. ChatGPT is involved only for research/work-order generation or an unresolvable exception.
 
 ## Current programme direction
 
