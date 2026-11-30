@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — register SH705x semantic bridge programme and implement call-state core
+**Purpose:** LOCKED — publish the coordinator-owned reserve-lane WOs 90000–90006, reconcile the already-closed Worker 2 reports with the stale live FIFO, and implement/verify WO90000's additive exact call-site state snapshots. No existing Worker 1/3 FIFO, calibration XML, ROM/LST/BIN/A2L, workbook, Findings, catalogue, or released definition is in scope.
+**Lock acquired:** 2026-11-30T14:16:24Z — freshly fetched main; current integration state was UNLOCKED; all seven reserve report paths were checked absent; publication/readback will remain under this lock.
+**State:** LOCKED
+
 **Integrator:** ChatGPT — user-directed queue/eligibility repair
 **Purpose:** UNLOCKED — repaired the READY/RESERVED interpretation and Worker 2 FIFO eligibility. Worker 2 must start WO70084; its `WO_META.status: RESERVED` is normal and its effective state is READY. WO70085 → WO70086 → WO70088 are dependency-gated; the retained tool backlog WO70068 → WO70071 → WO70073 → WO70075 → WO70076 is explicitly behind that sequence. Worker 1's WO70077 correctly remains WAITING_DEPS; no Worker 1 READY task exists.
 **Verified implementation:** `CONTROL/WORKER_PROTOCOL.md` now defines lifecycle vs effective state and FIFO eligibility; the quick-start in `CONTROL/active_work_orders.md` now directs workers to effective state and explicit ownership. Predecessor links were added to WO70068/70071/70073/70075/70076, and the Worker 2 current FIFO was updated to show the full chain. `tools/wo_registry.py` now renders lane/owner and effective state, and `tools/test_wo_registry.py` contains a RESERVED-but-READY regression test.
