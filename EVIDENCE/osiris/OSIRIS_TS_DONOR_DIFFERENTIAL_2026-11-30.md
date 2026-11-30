@@ -59,6 +59,24 @@ The four EL13A/f501 word differences are small residual values; the two donors a
 
 Thus donor-to-donor changes and Osiris stock-to-tuned changes are not the same word-difference stream on this page.
 
+### Addendum — compare both Osiris difference operators with donor streams
+
+An independent re-run from the hash-pinned source archives compared both `T XOR S` and `(T - S) mod 2^32` against five same-offset donor word streams on page `0x0A000`. All words are four-byte-aligned and big-endian.
+
+| Same-offset donor stream | `T XOR S` matches | `(T-S) mod 2^32` matches |
+|---|---:|---:|
+| `EL13A XOR 8W83B` | 0/1,024 | 0/1,024 |
+| `EL13A XOR f501` | 0/1,024 | 0/1,024 |
+| `8W83B XOR f501` | 0/1,024 | 0/1,024 |
+| `EL13A - 8W83B` mod 2^32 | 0/1,024 | 0/1,024 |
+| `EL13A - f501` mod 2^32 | 0/1,024 | 0/1,024 |
+
+The page's 1,024 `(T-S) mod 2^32` values are all unique. Its 1,024 `T XOR S` words have 557 unique values. Across the full 36 KiB analysis window, the aligned modular subtraction has 9,211 unique results among 9,216 words; only five values repeat, each twice.
+
+The donor crosswalk remains informative as a control: `EL13A XOR f501` is zero at 1,020/1,024 words on this page, so those images are nearly identical at these offsets. `EL13A XOR 8W83B` is zero at 518/1,024 words. Yet neither donor difference stream equals the Osiris stock/tuned difference stream at any aligned word.
+
+This rules out direct same-address equality between the Osiris difference operators and the tested donor-difference operators. It does not rule out transformations involving unknown plaintext, offset remapping, word/byte permutations, or state/key dependence. Donor agreement is not verified plaintext for Osiris.
+
 ## Do recurring T XOR S words identify fixed byte transitions?
 
 No simple mapping from donor-consensus byte values 0x00, 0x80, or 0xFF to a unique T/S XOR byte mask was found.
