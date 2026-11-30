@@ -1,0 +1,524 @@
+{
+  "schema": "osiris-rank13-known-padding-crosswalk-summary-v1",
+  "source_probe": "osiris_rank13_known_plaintext_probe.py",
+  "payload_boundary": {
+    "record_layout": "tag + 3 LE u32 + 4 opaque bytes + payload",
+    "romdata_payload_file_offset": "0x78",
+    "payload_bytes": 1048576
+  },
+  "inputs": {
+    "stock_sha256": "08edbbe5a00939e50db745380c0dba86a58bc0ba8dc9c626efa78f7dc0efc4a9",
+    "tuned_sha256": "651ef3357032807c484b23fdbaab47a868cfc23462b5794093b0c457b5a0b7d5",
+    "EL13A_sha256": "50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a",
+    "8W83B_sha256": "b515a81f80bb32993b3ccf7376792f612fc19fec2421ac462a3eceb89ef23606",
+    "f501_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "method": {
+    "rank": 13,
+    "reference_page": "0xC2000",
+    "reference_counter": 1949,
+    "reference_key": "0x5478D60A",
+    "exact_reference_words": 1024,
+    "exact_reference_transitions": 1023,
+    "counter_delta": 5,
+    "basis_rows": [
+      "808AD4E0",
+      "DA64AF81",
+      "6FB85943",
+      "DF70B286",
+      "6590634D",
+      "CB20C69A",
+      "4D308B75",
+      "9A6116EA",
+      "A08A68AC",
+      "9A65D719",
+      "EFBAA873",
+      "040456A7",
+      "1819F7D2"
+    ],
+    "stock_phase_schedule": "C0(p)=(0xF9D + 0x400*p) mod 0x1000",
+    "tuned_phase_schedule": "C0(p)=(0x539 + 0x400*p) mod 0x1000",
+    "schedules_reproduce_unrestricted_hit_sets": true,
+    "stock_hits": 14,
+    "tuned_hits": 12,
+    "total_hits": 26
+  },
+  "donor_padding": {
+    "full_size_donors": [
+      "EL13A",
+      "8W83B",
+      "f501"
+    ],
+    "common_all_ff_4KiB_pages": 69,
+    "common_all_ff_page_offsets": [
+      "0x07000",
+      "0x18000",
+      "0x19000",
+      "0x1A000",
+      "0x1B000",
+      "0x1C000",
+      "0x1D000",
+      "0x1E000",
+      "0x1F000",
+      "0xC3000",
+      "0xC4000",
+      "0xC5000",
+      "0xC6000",
+      "0xC7000",
+      "0xC8000",
+      "0xC9000",
+      "0xCA000",
+      "0xCB000",
+      "0xCC000",
+      "0xCD000",
+      "0xCE000",
+      "0xCF000",
+      "0xD0000",
+      "0xD1000",
+      "0xD2000",
+      "0xD3000",
+      "0xD4000",
+      "0xD5000",
+      "0xD6000",
+      "0xD7000",
+      "0xD8000",
+      "0xD9000",
+      "0xDA000",
+      "0xDB000",
+      "0xDC000",
+      "0xDD000",
+      "0xDE000",
+      "0xDF000",
+      "0xE0000",
+      "0xE1000",
+      "0xE2000",
+      "0xE3000",
+      "0xE4000",
+      "0xE5000",
+      "0xE6000",
+      "0xE7000",
+      "0xE8000",
+      "0xE9000",
+      "0xEA000",
+      "0xEB000",
+      "0xEC000",
+      "0xED000",
+      "0xEE000",
+      "0xEF000",
+      "0xF0000",
+      "0xF1000",
+      "0xF2000",
+      "0xF3000",
+      "0xF4000",
+      "0xF5000",
+      "0xF6000",
+      "0xF7000",
+      "0xF8000",
+      "0xF9000",
+      "0xFA000",
+      "0xFB000",
+      "0xFC000",
+      "0xFD000",
+      "0xFE000"
+    ],
+    "hit_pages_also_common_all_ff": 23,
+    "stock_common_all_ff_hits": 11,
+    "tuned_common_all_ff_hits": 12,
+    "common_ff_page_sha256": "f47a8ec3e9aff2318d896942282ad4fe37d6391c82914f54a5da8a37de1300c6"
+  },
+  "key_schedule_check": {
+    "test": "per-file GF(2)-affine K_page regression with intercept and page-index bits",
+    "stock_consistent_output_bit_planes": 2,
+    "tuned_consistent_output_bit_planes": 3,
+    "stock_64KiB_block_index_consistent_output_bit_planes": 0,
+    "tuned_64KiB_block_index_consistent_output_bit_planes": 1,
+    "exact_full_width_model_found": false
+  },
+  "calibration_overlap": {
+    "exact_payload_objects": 113,
+    "target_pages": [
+      "0x09000",
+      "0x0A000",
+      "0x0B000",
+      "0x0C000",
+      "0x0D000",
+      "0x0E000",
+      "0x0F000",
+      "0x10000",
+      "0x11000"
+    ],
+    "affine_hit_page_overlap": 0
+  },
+  "hits": [
+    {
+      "container": "stock",
+      "page_offset": "0x15000",
+      "counter_start": 925,
+      "page_constant": "0xE1A01557",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "NON_FF",
+        "8W83B": "NON_FF",
+        "f501": "NON_FF"
+      },
+      "common_all_ff": false
+    },
+    {
+      "container": "stock",
+      "page_offset": "0x1F000",
+      "counter_start": 2973,
+      "page_constant": "0x6A8AC4DA",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "stock",
+      "page_offset": "0xBF000",
+      "counter_start": 2973,
+      "page_constant": "0x745A6332",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "NON_FF",
+        "8W83B": "NON_FF",
+        "f501": "NON_FF"
+      },
+      "common_all_ff": false
+    },
+    {
+      "container": "stock",
+      "page_offset": "0xC2000",
+      "counter_start": 1949,
+      "page_constant": "0x5478D60A",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "NON_FF",
+        "8W83B": "NON_FF",
+        "f501": "NON_FF"
+      },
+      "common_all_ff": false
+    },
+    {
+      "container": "stock",
+      "page_offset": "0xC5000",
+      "counter_start": 925,
+      "page_constant": "0x341F0942",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "stock",
+      "page_offset": "0xCF000",
+      "counter_start": 2973,
+      "page_constant": "0xEF497EB6",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "stock",
+      "page_offset": "0xD2000",
+      "counter_start": 1949,
+      "page_constant": "0x8F2EA1FE",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "stock",
+      "page_offset": "0xD5000",
+      "counter_start": 925,
+      "page_constant": "0xAF0C14C6",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "stock",
+      "page_offset": "0xDF000",
+      "counter_start": 2973,
+      "page_constant": "0x50EEC455",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "stock",
+      "page_offset": "0xE2000",
+      "counter_start": 1949,
+      "page_constant": "0x70CC716D",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "stock",
+      "page_offset": "0xE5000",
+      "counter_start": 925,
+      "page_constant": "0x420A04A5",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "stock",
+      "page_offset": "0xEF000",
+      "counter_start": 2973,
+      "page_constant": "0x226DDBED",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "stock",
+      "page_offset": "0xF2000",
+      "counter_start": 1949,
+      "page_constant": "0x9DCA610E",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "stock",
+      "page_offset": "0xF5000",
+      "counter_start": 925,
+      "page_constant": "0xBDE8D436",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "tuned",
+      "page_offset": "0x1D000",
+      "counter_start": 2361,
+      "page_constant": "0x161C6D57",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "tuned",
+      "page_offset": "0xC3000",
+      "counter_start": 313,
+      "page_constant": "0xD9E5C4F5",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "tuned",
+      "page_offset": "0xCD000",
+      "counter_start": 2361,
+      "page_constant": "0x02B3B301",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "tuned",
+      "page_offset": "0xD0000",
+      "counter_start": 1337,
+      "page_constant": "0x62D46C49",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "tuned",
+      "page_offset": "0xD3000",
+      "counter_start": 313,
+      "page_constant": "0x42F6D971",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "tuned",
+      "page_offset": "0xDD000",
+      "counter_start": 2361,
+      "page_constant": "0xBD1409E2",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "tuned",
+      "page_offset": "0xE0000",
+      "counter_start": 1337,
+      "page_constant": "0x9D36BCDA",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "tuned",
+      "page_offset": "0xE3000",
+      "counter_start": 313,
+      "page_constant": "0xC735631D",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "tuned",
+      "page_offset": "0xED000",
+      "counter_start": 2361,
+      "page_constant": "0xA752BC55",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "tuned",
+      "page_offset": "0xF0000",
+      "counter_start": 1337,
+      "page_constant": "0x18F506B6",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "tuned",
+      "page_offset": "0xF3000",
+      "counter_start": 313,
+      "page_constant": "0x38D7B38E",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    },
+    {
+      "container": "tuned",
+      "page_offset": "0xFD000",
+      "counter_start": 2361,
+      "page_constant": "0xA3C4AE0A",
+      "word_matches": 1024,
+      "transition_matches": 1023,
+      "donor_states": {
+        "EL13A": "ALL_FF",
+        "8W83B": "ALL_FF",
+        "f501": "ALL_FF"
+      },
+      "common_all_ff": true
+    }
+  ],
+  "limits": [
+    "Page-local rank-13 fit is not an invertible 32-bit cipher.",
+    "Donor all-0xFF positional correspondence is not proof of Osiris plaintext being 0xFF.",
+    "The 512 KiB EE310 ROM is excluded from upper-range donor-padding checks.",
+    "No calibration plaintext has been identified."
+  ]
+}
