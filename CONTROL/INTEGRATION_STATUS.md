@@ -1,14 +1,11 @@
-**Integrator:** ChatGPT — user-directed work-order system repair
-**Purpose:** LOCKED — repair the sole operational FIFO, make queue depth/readiness unambiguous, add dependency and ownership validation, correct stale target-ROM paths, and produce reproducible cross-ROM scanner exports. Existing ROM/calibration evidence remains read-only. The lock serializes publication only; technical CI runs and artifact collection may proceed, but no workflow may publish artifacts while this lock is active.
+**Integrator:** ChatGPT — autonomous work-order simplification and WO70006 scanner evidence publication
+**Purpose:** UNLOCKED — routine work is worker-autonomous; ChatGPT is limited to research, bounded work-order generation and exceptions workers cannot clear. The registry now keeps explicit BLOCKED status separate from READY, validates claims against dependencies, and exposes a single generated Exception Watch (not another queue). No manager approval is required for a worker to self-clear a resolved blocker.
 **Lock acquired:** 2026-11-30T15:20:36Z — latest main fetched; previous gate UNLOCKED; no other integrator lock active.
-**State:** LOCKED
-
-**Completed in this integration pass**
-- Published reserve WOs WO90000–WO90006; WO90000 and WO90001 are CLOSED with source pins and regression evidence. WO90002 (production batch) and WO90003 (MR18 lineage) are independent READY tasks; later stages remain dependency-gated.
-- WO90000 per-call register snapshots and WO90001 typed memory events are implemented in the canonical shared SH-2 backend and validated by synthetic tests. The latest run (#107) passed 310 tests with 2 skips.
-- Ownership workflow succeeded; generated live index shows WO90002 and WO90003 READY and retains existing Worker 1/2/3 ownership. Worker 2 closed-item FIFO was reconciled; no Worker 1/2/3 task was reassigned.
-- Production F501 trace export is still UNAVAILABLE on GitHub Actions because the runner lacks `EVIDENCE/VERSA f501.bin`. No production per-call trace or memory-event counts are claimed.
-- No ROM/LST/BIN/A2L/XML, workbook, Findings, catalogue, or released definition was changed.
+**Registry validation:** GitHub Actions Work-Order Ownership run #553 (commit c1593da53d5552831cd9e1393c829dff02b1ae7d) — SUCCESS. Main metadata validation, all 12 registry unit tests, legacy metadata sidecar tests, deterministic register/dashboard rebuild all passed. The register publication step correctly withheld generated-file changes while this gate was LOCKED.
+**Scanner evidence:** SH7055/SH7058 Cross-ROM Machine Exports run #46454497650 — SUCCESS; artifact 15396475309 (4,421,836 bytes; SHA-256 142b7c8f97a0d6d05d7053c61ccdd8d34f35e7fa5cd0c97d209892000abb431d). All 25 export-manifest files and all 31 reconciliation-manifest files were present and SHA/size verified from the retained artifact. It contains eight ROM scans, 34 EL19A helpers, 377 call records, 362 resolved calls, 15 unresolved/out-of-window calls and 291 unique EL19A bases. No synthetic substitute was used.
+**Publication action:** Gate released so the existing export workflow reruns against UNLOCKED and publishes the validated scanner package to EVIDENCE/SH7058_CROSS_ROM_SCANS_V1. WO70006 remains BLOCKED/open until all published files are read back from remote main and its remaining classification/closeout is recorded. No ROM, LST, A2L, XML definition, workbook or calibration catalogue was edited.
+**Lock released:** 2026-11-30T16:46:00Z — registry checks passed; publication lock released for evidence export.
+**State:** UNLOCKED
 
 **Integrator:** ChatGPT — user-directed queue/eligibility repair
 **Purpose:** UNLOCKED — repaired the READY/RESERVED interpretation and Worker 2 FIFO eligibility. Worker 2 must start WO70084; its `WO_META.status: RESERVED` is normal and its effective state is READY. WO70085 → WO70086 → WO70088 are dependency-gated; the retained tool backlog WO70068 → WO70071 → WO70073 → WO70075 → WO70076 is explicitly behind that sequence. Worker 1's WO70077 correctly remains WAITING_DEPS; no Worker 1 READY task exists.
