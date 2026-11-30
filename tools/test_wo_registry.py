@@ -207,10 +207,28 @@ class TestWoRegistry(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
+            # RESERVED is the normal lifecycle state for an unclaimed task;
+            # the effective dependency state must still surface as READY.
+            (cdir / "WO80002.md").write_text(
+                wr.render_init_wo(
+                    wo_id="WO80002",
+                    title="Worker-owned ready task",
+                    lane="git-2",
+                    owner="git-worker-2",
+                    priority="P1",
+                    scope=["0x9010"],
+                    depends_on=["WO65200"],
+                    branch="b2",
+                    claimed_at="",
+                    status="RESERVED",
+                ),
+                encoding="utf-8",
+            )
             now = datetime(2026, 11, 21, 12, 0, tzinfo=timezone.utc)
             dash = wr.build_dashboard_markdown(cdir, pins, now_dt=now)
             self.assertIn("STALE (36.0h > 24h)", dash)
             self.assertIn("**READY (deps CLOSED)**", dash)
+            self.assertIn("| [WO80002](WO80002.md) | `git-2` | `git-worker-2` | `RESERVED` | READY |", dash)
             self.assertIn("`0xFFFF1234`", dash)
             self.assertIn("`WO70002`", dash)
 
