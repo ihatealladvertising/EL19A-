@@ -284,5 +284,92 @@ class TestWoRegistry(unittest.TestCase):
         self.assertEqual(d1, d2)
 
 
+
+    def _write_live_queue(self, control_dir: pathlib.Path, work_orders: list[str]) -> None:
+        queue = {
+            "schema": "wo-queue-v1",
+            "queues": [{
+                "slot": "Worker 3",
+                "owner": "aistudio-worker-3",
+                "lane": "aistudio",
+                "work_orders": work_orders,
+            }],
+        }
+        (control_dir / "active_work_orders.md").write_text(
+            "# Active register\n\n<!-- WO_QUEUE_DATA_START -->\n"
+            + json.dumps(queue, indent=2)
+            + "\n<!-- WO_QUEUE_DATA_END -->\n",
+            encoding="utf-8",
+        )
+
+    def test_fifo_depth_and_ready_count_are_separate_and_legacy_closed_dependency_works(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = pathlib.Path(tmp) / "CONTROL"
+            cdir.mkdir()
+            pins = wr.load_pins(write_sample_pins(cdir))
+            (cdir / "WO65163.md").write_text(
+                "# WO65163 — Legacy prerequisite\n\n**Status:** CLOSED\n**Priority:** P1\n**Owner:** legacy-owner\n",
+                encoding="utf-8",
+            )
+            (cdir / "WO70039.md").write_text(wr.render_init_wo(
+                wo_id="WO70039", title="First FIFO task", lane="aistudio",
+                owner="aistudio-worker-3", priority="P1", scope=["docs-only"],
+                depends_on=["WO65163"], branch="main", claimed_at="", status="RESERVED",
+            ), encoding="utf-8")
+            (cdir / "WO70040.md").write_text(wr.render_init_wo(
+                wo_id="WO70040", title="Dependent FIFO task", lane="aistudio",
+                owner="aistudio-worker-3", priority="P1", scope=["non-locking"],
+                depends_on=["WO70039"], branch="main", claimed_at="", status="RESERVED",
+            ), encoding="utf-8")
+            self._write_live_queue(cdir, ["WO70039", "WO70040"])
+            self.assertEqual(wr.validate_repo(cdir, pins), [])
+            dash = wr.build_dashboard_markdown(cdir, pins)
+            self.assertIn("**2** | 1 | 0 | 1 | 0 | WO70039 (position 1)", dash)
+            self.assertIn("| Worker 3 | 2 | [WO70040](WO70040.md) | RESERVED | WAITING_DEPS | WO70039 (RESERVED) |", dash)
+            self.assertIn("Depth greater than zero with READY equal to zero means the FIFO is blocked, not empty.", dash)
+
+    def test_missing_dependency_is_reported_not_left_waiting_forever(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = pathlib.Path(tmp) / "CONTROL"
+            cdir.mkdir()
+            pins = wr.load_pins(write_sample_pins(cdir))
+            (cdir / "WO70039.md").write_text(wr.render_init_wo(
+                wo_id="WO70039", title="Missing dependency task", lane="aistudio",
+                owner="aistudio-worker-3", priority="P1", scope=["docs-only"],
+                depends_on=["WO79999"], branch="main", claimed_at="", status="RESERVED",
+            ), encoding="utf-8")
+            self._write_live_queue(cdir, ["WO70039"])
+            errors = wr.validate_repo(cdir, pins)
+            self.assertTrue(any("missing dependency WO79999" in error for error in errors), msg=errors)
+            dash = wr.build_dashboard_markdown(cdir, pins)
+            self.assertIn("MISSING_DEPS", dash)
+            self.assertIn("WO79999", dash)
+
+    def test_fifo_rejects_duplicate_and_misowned_work_order(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = pathlib.Path(tmp) / "CONTROL"
+            cdir.mkdir()
+            pins = wr.load_pins(write_sample_pins(cdir))
+            (cdir / "WO70039.md").write_text(wr.render_init_wo(
+                wo_id="WO70039", title="Misowned task", lane="aistudio",
+                owner="aistudio-worker-1", priority="P1", scope=["docs-only"],
+                depends_on=[], branch="main", claimed_at="", status="RESERVED",
+            ), encoding="utf-8")
+            queue = {
+                "schema": "wo-queue-v1",
+                "queues": [
+                    {"slot": "Worker 3", "owner": "aistudio-worker-3", "lane": "aistudio", "work_orders": ["WO70039"]},
+                    {"slot": "Worker 2", "owner": "aistudio-worker-2", "lane": "aistudio", "work_orders": ["WO70039"]},
+                ],
+            }
+            (cdir / "active_work_orders.md").write_text(
+                "<!-- WO_QUEUE_DATA_START -->\n" + json.dumps(queue) + "\n<!-- WO_QUEUE_DATA_END -->\n",
+                encoding="utf-8",
+            )
+            errors = wr.validate_repo(cdir, pins)
+            joined = "\n".join(errors)
+            self.assertIn("owner mismatch", joined)
+            self.assertIn("already assigned", joined)
+
 if __name__ == "__main__":
     unittest.main()
