@@ -1,0 +1,161 @@
+name: SH7055/SH7058 Cross-ROM Machine Exports
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "VERSA f501.bin"
+      - "EVIDENCE/23710-EL13A-08-C11-MR18DE-CVT.bin"
+      - "EVIDENCE/23710-8W83B-08-C11-MR18DE-AT.bin"
+      - "EVIDENCE/23710-EE310-07-C11-MR18DE-MT.bin"
+      - "EVIDENCE/unknown_EM62B_SH7055.bin.zip"
+      - "EVIDENCE/CF48D.bin"
+      - "EVIDENCE/CF48D.xml"
+      - "EVIDENCE/Nissan Tiida_C12W_3DD9A_705828N.bin"
+      - "EVIDENCE/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip"
+      - "CALIBRATIONS/EL19A_release1_conservative.xml"
+      - "tools/sh7058_cross_rom_scanner.py"
+      - "tools/sh7058_cross_rom_scanner.md"
+      - "lib/romtool/processors/sh705x.py"
+      - "lib/romtool/profiles/nissan_sh705x.py"
+      - ".github/workflows/sh7058-cross-rom-exports.yml"
+      - "CONTROL/INTEGRATION_STATUS.md"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wo-register-main
+  cancel-in-progress: false
+
+jobs:
+  cross-rom-exports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout latest main after acquiring serialized publication slot
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile scanner and shared SH705x backend
+        run: >
+          python3 -m py_compile
+          tools/sh7058_cross_rom_scanner.py
+          lib/romtool/processors/sh705x.py
+          lib/romtool/profiles/nissan_sh705x.py
+
+      - name: Generate hash-pinned EL19A and sibling machine exports
+        run: |
+          mkdir -p "$RUNNER_TEMP/sh7058-cross-rom-exports/tsv"
+          python3 tools/sh7058_cross_rom_scanner.py \
+            --el19a "VERSA f501.bin" \
+            --xml "CALIBRATIONS/EL19A_release1_conservative.xml" \
+            --cf48d-xml "EVIDENCE/CF48D.xml" \
+            --siblings \
+              "EVIDENCE/23710-EL13A-08-C11-MR18DE-CVT.bin" \
+              "EVIDENCE/23710-8W83B-08-C11-MR18DE-AT.bin" \
+              "EVIDENCE/23710-EE310-07-C11-MR18DE-MT.bin" \
+              "EVIDENCE/unknown_EM62B_SH7055.bin.zip" \
+              "EVIDENCE/CF48D.bin" \
+              "EVIDENCE/Nissan Tiida_C12W_3DD9A_705828N.bin" \
+              "EVIDENCE/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip" \
+            --json-out "$RUNNER_TEMP/sh7058-cross-rom-exports/cross_rom_scan.json" \
+            --tsv-dir "$RUNNER_TEMP/sh7058-cross-rom-exports/tsv"
+
+      - name: Build input/output hash manifest
+        env:
+          EXPORT_DIR: ${{ runner.temp }}/sh7058-cross-rom-exports
+          PINNED_COMMIT: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+
+          root = Path(os.environ["EXPORT_DIR"])
+          repo_files = [
+              "VERSA f501.bin",
+              "EVIDENCE/23710-EL13A-08-C11-MR18DE-CVT.bin",
+              "EVIDENCE/23710-8W83B-08-C11-MR18DE-AT.bin",
+              "EVIDENCE/23710-EE310-07-C11-MR18DE-MT.bin",
+              "EVIDENCE/unknown_EM62B_SH7055.bin.zip",
+              "EVIDENCE/CF48D.bin",
+              "EVIDENCE/Nissan Tiida_C12W_3DD9A_705828N.bin",
+              "EVIDENCE/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip",
+              "tools/sh7058_cross_rom_scanner.py",
+              "lib/romtool/processors/sh705x.py",
+              "lib/romtool/profiles/nissan_sh705x.py",
+          ]
+          inputs = []
+          for name in repo_files:
+              raw = Path(name).read_bytes()
+              inputs.append({"path": name, "size_bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
+          result_path = root / "cross_rom_scan.json"
+          result = json.loads(result_path.read_text(encoding="utf-8"))
+          scans = result.get("scans", [])
+          summaries = []
+          for scan in scans:
+              inp = scan.get("input", {})
+              summaries.append({
+                  "path": inp.get("path"),
+                  "decoded_rom_sha256": inp.get("decoded_rom_sha256"),
+                  "helper_count": len(scan.get("helpers", [])),
+                  "call_count": len(scan.get("calls", [])),
+                  "table_count": len(scan.get("tables", [])),
+              })
+          outputs = []
+          for path in sorted(root.rglob("*")):
+              if path.is_file() and path.name != "export_manifest.json":
+                  raw = path.read_bytes()
+                  outputs.append({"path": str(path.relative_to(root)), "size_bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
+          manifest = {
+              "schema": "sh7058-cross-rom-export-manifest-v1",
+              "git_commit": os.environ["PINNED_COMMIT"],
+              "scanner_input_sha256": hashlib.sha256(Path("tools/sh7058_cross_rom_scanner.py").read_bytes()).hexdigest(),
+              "input_files": inputs,
+              "scan_summaries": summaries,
+              "cross_rom_comparison_count": len(result.get("cross_rom_comparisons", [])),
+              "outputs": outputs,
+          }
+          (root / "export_manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          print(json.dumps({"scans": len(scans), "summaries": summaries, "outputs": len(outputs)}, indent=2))
+          PY
+
+      - name: Retain complete scanner exports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sh7058-cross-rom-machine-exports
+          path: ${{ runner.temp }}/sh7058-cross-rom-exports/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish additive evidence only when integration gate is UNLOCKED
+        run: |
+          latest_gate_state="$(awk 'index($0, "**State:**") == 1 { print; exit }' CONTROL/INTEGRATION_STATUS.md)"
+          if [ "$latest_gate_state" != "**State:** UNLOCKED" ]; then
+            echo "Integration gate is LOCKED; outputs are retained as an Actions artifact for review."
+            exit 0
+          fi
+          git fetch origin main
+          checkout_sha="$(git rev-parse HEAD)"
+          remote_sha="$(git rev-parse origin/main)"
+          if [ "$checkout_sha" != "$remote_sha" ]; then
+            echo "main advanced during scan; refusing stale evidence publication."
+            exit 1
+          fi
+          mkdir -p EVIDENCE/SH7058_CROSS_ROM_SCANS_V1
+          cp "$RUNNER_TEMP/sh7058-cross-rom-exports/cross_rom_scan.json" EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/
+          cp "$RUNNER_TEMP/sh7058-cross-rom-exports/export_manifest.json" EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/
+          cp -R "$RUNNER_TEMP/sh7058-cross-rom-exports/tsv" EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/
+          git add EVIDENCE/SH7058_CROSS_ROM_SCANS_V1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add hash-pinned SH705x cross-ROM machine exports [skip ci]"
+          git push origin HEAD:main
