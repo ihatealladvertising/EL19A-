@@ -1,7 +1,15 @@
-**Integrator:** ChatGPT — register SH705x semantic bridge programme and implement call-state core
-**Purpose:** LOCKED — publish the coordinator-owned reserve-lane WOs 90000–90006, reconcile the already-closed Worker 2 reports with the stale live FIFO, and implement/verify WO90000's additive exact call-site state snapshots. No existing Worker 1/3 FIFO, calibration XML, ROM/LST/BIN/A2L, workbook, Findings, catalogue, or released definition is in scope.
-**Lock acquired:** 2026-11-30T14:16:24Z — freshly fetched main; current integration state was UNLOCKED; all seven reserve report paths were checked absent; publication/readback will remain under this lock.
-**State:** LOCKED
+**Integrator:** ChatGPT — SH705x semantic bridge work-order programme
+**Purpose:** UNLOCKED — published reserve-lane WOs 90000–90006; completed and verified the exact per-call CFG snapshot core; reconciled the stale Worker 2 FIFO and the historical WO70088 timestamp; no existing Worker 1/2/3 ownership or calibration-release assets were changed.
+**Lock acquired:** 2026-11-30T14:16:24Z — fresh main read, gate was UNLOCKED, reserve paths absent, and the reserve ID range was confirmed.
+**Released:** 2026-11-30T14:38:09Z — WO90000 closeout committed, ownership validation and deterministic register rebuild passed, and generated index/readback confirmed WO90001 READY.
+**State:** UNLOCKED
+
+**Completed in this integration pass**
+- Reserve WOs WO90000–WO90006 published; only WO90000 was claimed and closed. WO90001 is the next core task; WO90003 is also dependency-ready after WO90000 and may run as the parallel lineage track.
+- WO90000 code committed across shared SH-2 processor, v0.2 adapter and graph validator; 3 new tests passed inside the 306-test suite (2 skipped).
+- Ownership validator and generated dashboard/register rebuild passed on WO70088 metadata repair; live index reflects 70 structured v4 records and the current reserve dependency state.
+- Production F501 trace export remains unavailable on GitHub Actions because `EVIDENCE/VERSA f501.bin` is absent from the runner. No production trace or calibration semantics were inferred from the failed export.
+- Worker 1/2/3 queue ownership retained; Worker 2 closed-item FIFO repaired. No ROM/LST/BIN/A2L/XML, workbook, Findings, catalogue, or released definition modified.
 
 **Integrator:** ChatGPT — user-directed queue/eligibility repair
 **Purpose:** UNLOCKED — repaired the READY/RESERVED interpretation and Worker 2 FIFO eligibility. Worker 2 must start WO70084; its `WO_META.status: RESERVED` is normal and its effective state is READY. WO70085 → WO70086 → WO70088 are dependency-gated; the retained tool backlog WO70068 → WO70071 → WO70073 → WO70075 → WO70076 is explicitly behind that sequence. Worker 1's WO70077 correctly remains WAITING_DEPS; no Worker 1 READY task exists.
