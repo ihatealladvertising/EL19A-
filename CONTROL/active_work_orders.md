@@ -34,10 +34,6 @@ Strategic detail: [CONTROL/PROJECT_DIRECTION_2026-11-26.md](PROJECT_DIRECTION_20
 - **Catalog Staging:** `CALIBRATIONS/discovered_tables_catalog.csv`
 - **Parsed Records:** `847` total (`53` structured v4, `794` legacy)
 
-**Queue eligibility clarification — 2026-11-29:** `WO_META.status: RESERVED` is the normal state for unclaimed work; it is not equivalent to `WAITING_DEPS`. Use the generated dashboard's `Effective State` together with its `Lane` and `Owner` fields, then select the earliest `READY` item in the slot's explicitly registered current FIFO below. An earlier `WAITING_DEPS` item does not block an independent later `READY` item; a true FIFO predecessor must also appear in `depends_on`.
-
-**Parked Worker 2 dependency chain:** `WO70073 → WO70075 → WO70076` is dependency-gated behind `WO70006` (`WO70073` depends on it; `WO70075` depends on `WO70073`; `WO70076` depends on `WO70075`). It is not the current Worker 2 dispatch sequence. The separately registered current sequence remains `WO70084 → WO70085 → WO70086 → WO70088`; `WO70084` is eligible independently. Worker 1's `WO70077` remains `WAITING_DEPS` on `WO70075/WO70076`, so Worker 1 currently has no READY assignment.
-
 ## Lane Allocation (Zero-Collision Prefixes)
 
 | Lane | ID Range | Highest Used | Next Free | Session Assignment |
@@ -63,8 +59,8 @@ _No active hex/key scope locks held._
 | [WO70068](WO70068.md) | `RESERVED` | READY | P2 | `WO70055`, `WO70067` | Retire duplicate A2L parsers and the matcher fixed-buffer ROM loader |
 | [WO70071](WO70071.md) | `RESERVED` | READY | P1 | `WO70067`, `WO70069`, `WO70070` | Implement Reader Trace v0.2 bounded CFG and per-call state propagation |
 | [WO70073](WO70073.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70006`, `WO70058`, `WO70059`, `WO70065`, `WO70067`, `WO70072` | Implement deterministic EL19A 1.0 build and provenance manifest |
-| [WO70075](WO70075.md) | `RESERVED` | READY | P2 | `WO70059`, `WO70067`, `WO70074` | Implement the deterministic evidence-gap analyzer and draft-WO generator |
-| [WO70076](WO70076.md) | `RESERVED` | READY | P3 | `WO70055`, `WO70058`, `WO70059`, `WO70067`, `WO70069` | Implement hash-validated optional evidence providers for the SH705x workbench |
+| [WO70075](WO70075.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70073`, `WO70059`, `WO70067`, `WO70074` | Implement the deterministic evidence-gap analyzer and draft-WO generator |
+| [WO70076](WO70076.md) | `RESERVED` | WAITING_DEPS | P3 | `WO70075`, `WO70055`, `WO70058`, `WO70059`, `WO70067`, `WO70069` | Implement hash-validated optional evidence providers for the SH705x workbench |
 | [WO70077](WO70077.md) | `RESERVED` | WAITING_DEPS | P3 | `WO70074`, `WO70075`, `WO70076` | Design the optional AI advisory and local-model integration boundary |
 | [WO70079](WO70079.md) | `RESERVED` | READY | P1 | `WO70078` | Complete unresolved EL19A map reader, query-domain and physical-axis classification |
 | [WO70080](WO70080.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70079`, `WO70053`, `WO70054`, `WO70051`, `WO70031` | Reconcile the exact deferred 185 EL19A one-axis curves and their stored axes |

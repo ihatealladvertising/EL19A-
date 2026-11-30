@@ -33,8 +33,8 @@ _No active hex/key scope locks held._
 | [WO70068](WO70068.md) | `RESERVED` | READY | P2 | `WO70055`, `WO70067` | Retire duplicate A2L parsers and the matcher fixed-buffer ROM loader |
 | [WO70071](WO70071.md) | `RESERVED` | READY | P1 | `WO70067`, `WO70069`, `WO70070` | Implement Reader Trace v0.2 bounded CFG and per-call state propagation |
 | [WO70073](WO70073.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70006`, `WO70058`, `WO70059`, `WO70065`, `WO70067`, `WO70072` | Implement deterministic EL19A 1.0 build and provenance manifest |
-| [WO70075](WO70075.md) | `RESERVED` | READY | P2 | `WO70059`, `WO70067`, `WO70074` | Implement the deterministic evidence-gap analyzer and draft-WO generator |
-| [WO70076](WO70076.md) | `RESERVED` | READY | P3 | `WO70055`, `WO70058`, `WO70059`, `WO70067`, `WO70069` | Implement hash-validated optional evidence providers for the SH705x workbench |
+| [WO70075](WO70075.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70073`, `WO70059`, `WO70067`, `WO70074` | Implement the deterministic evidence-gap analyzer and draft-WO generator |
+| [WO70076](WO70076.md) | `RESERVED` | WAITING_DEPS | P3 | `WO70075`, `WO70055`, `WO70058`, `WO70059`, `WO70067`, `WO70069` | Implement hash-validated optional evidence providers for the SH705x workbench |
 | [WO70077](WO70077.md) | `RESERVED` | WAITING_DEPS | P3 | `WO70074`, `WO70075`, `WO70076` | Design the optional AI advisory and local-model integration boundary |
 | [WO70079](WO70079.md) | `RESERVED` | READY | P1 | `WO70078` | Complete unresolved EL19A map reader, query-domain and physical-axis classification |
 | [WO70080](WO70080.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70079`, `WO70053`, `WO70054`, `WO70051`, `WO70031` | Reconcile the exact deferred 185 EL19A one-axis curves and their stored axes |
