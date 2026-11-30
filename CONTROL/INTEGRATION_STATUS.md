@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — remove residual donor-only start gates
+**Purpose:** LOCKED — narrow second control batch removing WO70094 as a prerequisite from two tasks that explicitly describe its donor crosswalk as optional context; preserve target-evidence prerequisites and regenerate the dashboard.
+**Lock acquired:** 2026-11-30T17:45:20.283Z — latest main fetched; previous batch UNLOCKED; no other integration lock active.
+**State:** LOCKED
+
 **Integrator:** ChatGPT — release dependency simplification batch
 **Purpose:** UNLOCKED — dependency authoring policy and seven work-order dependency records were published in e326bb33a689a75b0395ffbd9bd5d452bfd7038c. Work-Order Ownership & Auto-Register run #46476480937 completed SUCCESS: main WO validation, all registry unit tests, legacy metadata sidecar tests and deterministic dashboard rebuild passed. Generated register publication was correctly withheld while LOCKED; unlocking permits the workflow to publish it. No technical ROM/calibration evidence or definition artifacts were changed.
 **Integration commit:** e326bb33a689a75b0395ffbd9bd5d452bfd7038c
