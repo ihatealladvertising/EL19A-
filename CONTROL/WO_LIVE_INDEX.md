@@ -34,7 +34,6 @@ The lifecycle value in `WO_META.status` is distinct from the effective dependenc
 | [WO70080](WO70080.md) | `aistudio` | `aistudio-el19a-coordinator` | `RESERVED` | READY | P1 | `WO70079`, `WO70053`, `WO70054`, `WO70051`, `WO70031` | Reconcile the exact deferred 185 EL19A one-axis curves and their stored axes |
 | [WO70081](WO70081.md) | `aistudio` | `aistudio-el19a-coordinator` | `RESERVED` | WAITING_DEPS | P1 | `WO70080` | Complete reader, query-domain and supported physical-axis evidence for the deferred 185 EL19A curves |
 | [WO70077](WO70077.md) | `aistudio` | `aistudio-sh705x-worker1` | `RESERVED` | WAITING_DEPS | P3 | `WO70074`, `WO70075`, `WO70076` | Design the optional AI advisory and local-model integration boundary |
-| [WO70089](WO70089.md) | `aistudio` | `aistudio-sh705x-worker1` | `RESERVED` | READY | P1 | `WO70055`, `WO70070`, `WO70074` | Build the EL19A calibration access-pattern coverage matrix |
 | [WO70095](WO70095.md) | `aistudio` | `aistudio-sh705x-worker1` | `RESERVED` | WAITING_DEPS | P2 | `WO70089`, `WO70090`, `WO70091`, `WO70092`, `WO70093`, `WO70094` | Separate diagnostic, monitor, configuration and non-calibration ROM objects |
 | [WO70096](WO70096.md) | `aistudio` | `aistudio-sh705x-worker1` | `RESERVED` | WAITING_DEPS | P1 | `WO70031`, `WO70051`, `WO70078`, `WO70079`, `WO70080`, `WO70081`, `WO70083`, `WO70087`, `WO70089`, `WO70090`, `WO70091`, `WO70092`, `WO70093`, `WO70094`, `WO70095` | Reconcile the unified EL19A calibration-object inventory and coverage boundary |
 | [WO70068](WO70068.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P2 | `WO70055`, `WO70067`, `WO70088` | Retire duplicate A2L parsers and the matcher fixed-buffer ROM loader |
@@ -54,6 +53,7 @@ The lifecycle value in `WO_META.status` is distinct from the effective dependenc
 
 | WO | Lane | Priority | Owner | Closed/Claimed Timestamp | Title |
 |---|---|---|---|---|---|
+| [WO70089](WO70089.md) | `aistudio` | P1 | `aistudio-sh705x-worker1` | `2026-11-30T02:34:53Z` | Build the EL19A calibration access-pattern coverage matrix |
 | [WO70087](WO70087.md) | `aistudio` | P1 | `aistudio-sh705x-worker3` | `2026-11-30T01:20:00Z` | Publish EL19A 1.2 with a provisional ignition-map family and object confidence metadata |
 | [WO70086](WO70086.md) | `aistudio` | P1 | `aistudio-sh705x-worker2` | `2026-11-30T02:40:00Z` | Trace EL19A ignition-family result-byte, bit-7 and first-consumer semantics |
 | [WO70085](WO70085.md) | `aistudio` | P1 | `aistudio-sh705x-worker2` | `2026-11-30T01:05:00Z` | Trace EL19A ignition-family X/Y query producers and lookup domains |
@@ -78,4 +78,3 @@ The lifecycle value in `WO_META.status` is distinct from the effective dependenc
 | [WO70058](WO70058.md) | `aistudio` | P1 | `aistudio-workbench-worker2` | `2026-11-29T07:08:44Z` | Correct the workbench half-open span boundary contract |
 | [WO70057](WO70057.md) | `aistudio` | P1 | `aistudio-workbench-design-worker1` | `2026-11-29T06:24:22Z` | Specify the address dossier contract and source joins |
 | [WO70056](WO70056.md) | `aistudio` | P1 | `aistudio-workbench-worker2` | `2026-11-29T06:48:38Z` | Add XML audit coverage and synthetic workbench regression foundation |
-| [WO70055](WO70055.md) | `aistudio` | P1 | `git-ide-worker3-architecture` | `2026-11-29T05:47:08Z` | Reconcile WO70020/WO70021/WO70022/WO70023 into one implementation-ready SH705x architecture baseline |
