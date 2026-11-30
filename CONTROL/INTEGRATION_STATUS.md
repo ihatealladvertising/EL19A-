@@ -1,3 +1,7 @@
+**Integrator:** ChatGPT — correct Osiris payload framing and rank-13/K-page evidence
+**Purpose:** LOCKED — correct the parser and its regression fixture to treat the three LE u32 fields as the complete section header, with payload immediately after them and section trailer after the payload; replace the superseded 0x78 rank-13 probe/crosswalk/report with 0x74-boundary results and append a K_page model test. No ROM inputs, calibration XML, Findings, workbook, or worker FIFO changes.
+**Lock acquired:** 2026-11-30 — latest main fetched at `481f253ce8672a926c81efbb8a4395aafe3fc244`; previous gate explicitly UNLOCKED.
+**State:** LOCKED
 **Integrator:** ChatGPT — release rank-13 Osiris / MR18 known-padding crosswalk
 **Purpose:** UNLOCKED — published the read-only Osiris page scan, exact page crosswalk TSV/JSON and research report. The report records corrected 0x78 payload framing, stock/tuned phase schedules, 23/26 common-0xFF donor-page matches, the negative 113-calibration-object overlap, and the bounded K-page-model test. No production workbench code, parser, calibration XML, ROM, Findings, workbook or worker FIFO was changed.
 **Integration commit:** 7219927a652cc78d6c5fec1ee3b0e671c052abe1; report readback addendum commit 008dc42e74eafd9096d65259bf34cf9697aca7e9.
