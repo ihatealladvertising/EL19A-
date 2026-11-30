@@ -94,7 +94,14 @@ def instruction_support(word: int) -> dict:
         or fields.top in (0x6, 0x7, 0x9, 0xA, 0xB, 0xD, 0xE)
         or (word & 0xF0FF) in (0x000B, 0x0023, 0x002B, 0x4008, 0x400B, 0x4018, 0x4028, 0x402B)
         or (word & 0xF00F) in (0x6003, 0x600C, 0x600D, 0x600E, 0x600F)
-        or (word & 0xFF00) in (0x8400, 0x8500, 0x8900, 0x8B00, 0x8D00, 0x8F00)
+        or fields.top in (0x1, 0x5)
+        or (fields.top == 0x2 and (word & 0xF) in (0x0, 0x1, 0x2, 0x4, 0x5, 0x6))
+        or (fields.top == 0x0 and (word & 0xF) in (0x4, 0x5, 0x6, 0xC, 0xD, 0xE))
+        or (word & 0xFF00) in (
+            0x8000, 0x8100, 0x8400, 0x8500,
+            0xC000, 0xC100, 0xC200, 0xC400, 0xC500, 0xC600,
+            0x8900, 0x8B00, 0x8D00, 0x8F00,
+        )
     )
     if supported:
         return {
@@ -495,6 +502,126 @@ def extract_helper_calls(
                 "raw_r6": r6,
             })
     return calls
+
+
+def _memory_access_step(
+    pc: int,
+    word: int,
+    state: Dict[int, Optional[int]],
+    origins: Dict[int, str],
+) -> Optional[Tuple[Dict[int, Optional[int]], Dict[int, str], dict]]:
+    """Model supported SH-2 data-memory addressing without reading unmapped memory.
+
+    Effective addresses are SH-2 data-space candidates only. This routine does
+    not classify addresses as RAM/ROM or file offsets; those mappings require
+    evidence outside the processor decoder.
+    """
+    top = (word >> 12) & 0xF
+    n, m, low = (word >> 8) & 0xF, (word >> 4) & 0xF, word & 0xF
+    desc = None
+    if top == 0x6 and low in (0, 1, 2, 4, 5, 6):
+        width = {0: 1, 1: 2, 2: 4, 4: 1, 5: 2, 6: 4}[low]
+        desc = ("read", width, "postincrement" if low in (4, 5, 6) else "register_indirect",
+                m, None, None, n, 0, 1)
+    elif top == 0x2 and low in (0, 1, 2, 4, 5, 6):
+        width = {0: 1, 1: 2, 2: 4, 4: 1, 5: 2, 6: 4}[low]
+        desc = ("write", width, "predecrement" if low in (4, 5, 6) else "register_indirect",
+                n, None, m, None, 0, 1)
+    elif top == 0x0 and low in (4, 5, 6, 0xC, 0xD, 0xE):
+        width = {4: 1, 5: 2, 6: 4, 0xC: 1, 0xD: 2, 0xE: 4}[low]
+        store = low in (4, 5, 6)
+        desc = ("write" if store else "read", width, "indexed",
+                n if store else m, 0, m if store else None, None if store else n, 0, 1)
+    elif top == 0x1:
+        desc = ("write", 4, "displaced", n, None, m, None, word & 0xF, 4)
+    elif top == 0x5:
+        desc = ("read", 4, "displaced", m, None, None, n, word & 0xF, 4)
+    elif top == 0x8 and (word & 0xFF00) in (0x8000, 0x8100, 0x8400, 0x8500):
+        hi = (word >> 8) & 0xFF
+        width = 1 if hi in (0x80, 0x84) else 2
+        store = hi in (0x80, 0x81)
+        desc = ("write" if store else "read", width, "displaced",
+                m, None, 0 if store else None, None if store else 0,
+                word & 0xF, width)
+    elif top == 0xC and (word & 0xFF00) in (0xC000, 0xC100, 0xC200, 0xC400, 0xC500, 0xC600):
+        hi = (word >> 8) & 0xFF
+        width = {0xC0: 1, 0xC1: 2, 0xC2: 4, 0xC4: 1, 0xC5: 2, 0xC6: 4}[hi]
+        store = hi in (0xC0, 0xC1, 0xC2)
+        desc = ("write" if store else "read", width, "gbr_relative",
+                None, None, 0 if store else None, None if store else 0,
+                word & 0xFF, width)
+    if desc is None:
+        return None
+
+    access, width, mode, base_reg, index_reg, src_reg, dst_reg, disp_units, disp_scale = desc
+    next_state, next_origins = dict(state), dict(origins)
+    displacement = disp_units * disp_scale
+    base_value = state.get(base_reg) if base_reg is not None else None
+    index_value = state.get(index_reg) if index_reg is not None else None
+    base_update_status = "not_applicable"
+
+    if mode == "predecrement" and base_reg is not None:
+        if base_value is None:
+            base_update_status = "unresolved_unknown_base"
+        else:
+            base_value = (base_value - width) & 0xFFFFFFFF
+            next_state[base_reg] = base_value
+            next_origins[base_reg] = f"predecrement@0x{pc:05X}({origins.get(base_reg, 'unknown')})"
+            base_update_status = "updated_before_access"
+    elif mode == "postincrement" and base_reg is not None:
+        if base_reg == dst_reg:
+            base_update_status = "same_register_alias_unresolved"
+        elif base_value is None:
+            base_update_status = "unresolved_unknown_base"
+        else:
+            next_state[base_reg] = (base_value + width) & 0xFFFFFFFF
+            next_origins[base_reg] = f"postincrement@0x{pc:05X}({origins.get(base_reg, 'unknown')})"
+            base_update_status = "updated_after_access"
+
+    terms = ["GBR" if base_reg is None else f"R{base_reg}"]
+    if index_reg is not None:
+        terms.append(f"+R{index_reg}" if index_value is None else f"+0x{index_value:08X}")
+    if displacement:
+        terms.append(f"+0x{displacement:X}")
+    address_expression = "".join(terms)
+    effective = None
+    if base_value is not None and (index_reg is None or index_value is not None):
+        effective = (base_value + (index_value or 0) + displacement) & 0xFFFFFFFF
+
+    src_value = state.get(src_reg) if src_reg is not None else None
+    src_origin = origins.get(src_reg, "unknown") if src_reg is not None else None
+    if mode == "predecrement" and base_reg == src_reg:
+        src_value, src_origin = None, "unresolved_same_register_predecrement_store"
+    if access == "read" and dst_reg is not None:
+        next_state[dst_reg] = None
+        next_origins[dst_reg] = f"unmapped_data_read@0x{pc:05X}"
+
+    mnemonic = {1: "mov.b", 2: "mov.w", 4: "mov.l"}[width]
+    is_narrow_load = access == "read" and width in (1, 2)
+    event = {
+        "event_id": f"mem-{pc:05X}-{access}", "pc": pc, "word_hex": f"0x{word:04X}",
+        "mnemonic": mnemonic, "access": access, "width_bytes": width,
+        "signedness": "signed" if is_narrow_load else "not_applicable",
+        "load_extension": "sign_extend_8_to_32" if is_narrow_load and width == 1 else (
+            "sign_extend_16_to_32" if is_narrow_load else "none"
+        ),
+        "addressing_mode": mode,
+        "base_register": f"R{base_reg}" if base_reg is not None else "GBR",
+        "index_register": f"R{index_reg}" if index_reg is not None else None,
+        "source_register": f"R{src_reg}" if src_reg is not None else None,
+        "destination_register": f"R{dst_reg}" if dst_reg is not None else None,
+        "displacement": displacement, "displacement_scale": disp_scale,
+        "base_value": base_value, "index_value": index_value,
+        "effective_data_ea": effective, "address_expression": address_expression,
+        "address_resolution": "computed" if effective is not None else "symbolic",
+        "address_space": "SH2_DATA_EA_CANDIDATE",
+        "memory_classification": "unclassified_data_memory",
+        "ram_ea": None, "rom_ea": None, "file_offset": None,
+        "source_value": src_value, "source_value_origin": src_origin,
+        "stored_value_mask": ((1 << (width * 8)) - 1) if access == "write" else None,
+        "base_update_status": base_update_status,
+    }
+    return next_state, next_origins, event
 
 
 def _step_simple_state(
