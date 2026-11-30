@@ -1,21 +1,10 @@
-**Integrator:** ChatGPT — user-directed EL19A 1.2 definition increment and selective non-ignition map follow-up
-**Purpose:** UNLOCKED — published and verified `CONTROL/WO70087.md` (Worker 3, READY) for the substantive 1.2 XML/manifest, ignition-family neutral naming/confidence metadata and additive REC-000033; published and verified `CONTROL/WO70088.md` (Worker 2, WAITING_DEPS) for the bounded non-ignition map first-consumer/practical-tuneability trace. Updated the user-directed programme policy note and Worker 2/3 FIFO allocation in `CONTROL/active_work_orders.md`. The auto-generated dashboard and `CONTROL/WO_LIVE_INDEX.md` now show WO70087 READY, WO70088 WAITING_DEPS and next ID WO70089. The 1.2 build is not blocked by WO70084–WO70086 or WO70079–WO70081; WO70088 remains a post-dependency enrichment task. One-axis curves and DTC/CID/diagnostic/immobilizer work remain future-version scope. No XML, manifest, ROM/LST/A2L, workbook, catalogue, address register, Findings content or tool source was changed in this work-order-generation pass.
-**Verified artifact blobs:**
-- `CONTROL/WO70087.md` — `f93d1a1a2ab888b7fb58b2ee4a606a046a88233a`
-- `CONTROL/WO70088.md` — `0a30b84b45d823a7cd26a30528552e23fe1cbee0`
-- `CONTROL/active_work_orders.md` — `175a50a07930e2f5b83158427c7503dd2c1530a4`
-- `CONTROL/WO_LIVE_INDEX.md` — `87cd79f9c030f60019eb4e1ea4d0cf7dcea0c459`
-**Lock released:** 2026-11-29T22:57:56.930Z — both work-order reports, register and generated live index fetched from remote main and checked; queue/ownership/dependency state verified.
-**State:** UNLOCKED
+**Integrator:** ChatGPT — user-directed queue/eligibility repair
+**Purpose:** LOCKED — reconcile worker dispatch semantics with the structured registry. Correct the READY-vs-RESERVED interpretation, encode the declared Worker 2 FIFO predecessors for WO70075/WO70076, improve owner/lane visibility in the generated queue dashboard, and verify affected lanes. No calibration/evidence content or unrelated worker tasks are in scope.
+**Lock acquired:** 2026-11-30T00:38:13.085Z — latest gate fetched from remote main; prior state UNLOCKED; shared-main publication paused for this bounded repair.
+**Authorized paths:** CONTROL/INTEGRATION_STATUS.md, CONTROL/WORKER_PROTOCOL.md, CONTROL/active_work_orders.md (manual dispatch note only), CONTROL/WO70075.md, CONTROL/WO70076.md, tools/wo_registry.py, tools/test_wo_registry.py, generated CONTROL/WO_LIVE_INDEX.md and generated dashboard block only.
+**State:** LOCKED
 
 <!-- Previous gate history retained below -->
-
-
-
-
-
-
-
 **Integrator:** ChatGPT — release WO70078 publication gate after failed transfer
 **Purpose:** UNLOCKED — WO70078 evidence files remain local/session attachments; the GitHub publication attempt did not commit the two required TSV/JSONL outputs or the final report. The gate is released so repository work is not blocked. WO70078 remains RESERVED / READY and must not be marked CLOSED until all required files are published and read back. No calibration XML, ROM/LST/A2L, frozen address register, Findings, workbook, catalogue or worker FIFO was changed.
 **Lock released:** 2026-11-29T18:59:19.684Z — source file transfer from the working container into the GitHub API was unavailable in this session.
