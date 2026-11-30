@@ -1,3 +1,9 @@
+**Integrator:** ChatGPT — release dependency simplification batch
+**Purpose:** UNLOCKED — dependency authoring policy and seven work-order dependency records were published in e326bb33a689a75b0395ffbd9bd5d452bfd7038c. Work-Order Ownership & Auto-Register run #46476480937 completed SUCCESS: main WO validation, all registry unit tests, legacy metadata sidecar tests and deterministic dashboard rebuild passed. Generated register publication was correctly withheld while LOCKED; unlocking permits the workflow to publish it. No technical ROM/calibration evidence or definition artifacts were changed.
+**Integration commit:** e326bb33a689a75b0395ffbd9bd5d452bfd7038c
+**Lock released:** 2026-11-30T17:44:09.383Z
+**State:** UNLOCKED
+
 **Integrator:** ChatGPT — simplify dependency graph and work-order authoring rules
 **Purpose:** LOCKED — publish a bounded control-only batch: clarify hard prerequisites versus optional inputs/FIFO order, remove only verified nontechnical dependency edges, and rebuild the live dashboard. No ROM/LST/A2L/XML/workbook/Findings/calibration evidence or technical result is changed.
 **Lock acquired:** 2026-11-30T17:38:54.608Z — latest main fetched; current gate was UNLOCKED; no other integration lock is active.
