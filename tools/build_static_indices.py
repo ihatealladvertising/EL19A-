@@ -654,7 +654,7 @@ def write_catalog_summary(catalog_rows, cat_calls, ram_readers, ram_writers, ram
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rom", default="EVIDENCE/VERSA f501.bin")
+    ap.add_argument("--rom", default="VERSA f501.bin")
     ap.add_argument("--listing", default="/tmp/EL19A_NEXT6_16.lst")
     ap.add_argument("--catalog", default="CALIBRATIONS/discovered_tables_catalog.csv")
     ap.add_argument("--outdir", default="INDEX")
