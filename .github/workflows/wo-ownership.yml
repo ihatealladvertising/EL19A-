@@ -14,9 +14,14 @@ on:
     branches: [main]
     paths:
       - "CONTROL/WO*.md"
+      - "CONTROL/active_work_orders.md"
+      - "CONTROL/INTEGRATION_STATUS.md"
       - "CONTROL/registry_pins.json"
       - "tools/wo_registry.py"
+      - "tools/test_wo_registry.py"
       - "tools/wo_legacy_metadata_backfill.py"
+      - "tools/test_wo_legacy_metadata_backfill.py"
+      - ".github/workflows/wo-ownership.yml"
 
 permissions:
   contents: write
@@ -83,6 +88,12 @@ jobs:
       - name: Validate main WO records
         run: python3 tools/wo_registry.py validate
 
+      - name: Run WO registry unit tests
+        run: python3 -m unittest -v tools/test_wo_registry.py
+
+      - name: Run legacy metadata sidecar tests
+        run: python3 -m unittest -v tools/test_wo_legacy_metadata_backfill.py
+
       - name: Deterministically rebuild live index and main register dashboard
         run: |
           NOW_UTC=$(date -u +%Y-%m-%dT%H:%M:%SZ)
@@ -91,8 +102,18 @@ jobs:
             --inject-register CONTROL/active_work_orders.md \
             --now "$NOW_UTC"
 
-      - name: Commit updated register if changed
+      - name: Publish generated registers only when integration gate is UNLOCKED
         run: |
+          latest_gate_state="$(awk 'index($0, "**State:**") == 1 { print; exit }' CONTROL/INTEGRATION_STATUS.md)"
+          if [ "$latest_gate_state" != "**State:** UNLOCKED" ]; then
+            echo "Integration gate is LOCKED; validation/rebuild passed but generated registers remain unpublished."
+            exit 0
+          fi
+          git fetch origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "main advanced during register rebuild; refusing stale publication."
+            exit 1
+          fi
           if git diff --quiet -- CONTROL/WO_LIVE_INDEX.md CONTROL/active_work_orders.md; then
             echo "No register changes to commit."
             exit 0
