@@ -1,3 +1,10 @@
+**Integrator:** ChatGPT — release Osiris workbench ingestion batch
+**Purpose:** UNLOCKED — integrated the Osiris record-boundary correction, regression coverage and corrected donor-payload reconciliation derivative. Existing Osiris/MR18/f501 binaries were confirmed already tracked and were not duplicated. Added `EVIDENCE/osiris/OSIRIS_WORKBENCH_IMPORT_2026-11-30.md`; retained the original WO70019 matrix and added `CONTROL/WO70019_PAYLOAD_RECONCILIATION_CORRECTED_2026-11-30.tsv`. No EL19A calibration XML, Findings, workbook or active worker FIFO was changed.
+**Integration commits:** parser `660f9a87563a87b2fdd288a715d07ceb92b0572d`; regression `2bafeb11b8848d8362131375e1b9d6a9ff103a52`; corrected fixture `bfe1d7968847880dc64af241ac8132dc3163408a`; payload reconciliation `a6bead91a7ceb31ab868be947cd87d992b4e41e6`; research report `f535d1048db1d4dfea11c3113edd1d4dfb0dadb8`.
+**Validation:** SH705x Scanner & Workbench Regression Tests run #120 (`46512786221`) — SUCCESS; compilation and Stage-16 helper-window extraction passed; 315 tests passed, 2 skipped. Remote readback confirmed parser blob `76d8518008f3bde38048ed338e8efe57cf0b1b33`, test blob `b946cb29ffcd7344d0578f341ba75b25a9da9322`, corrected TSV blob `1158ee13e075b09785a96d0817628afd1abbdd72` and report blob `901834b0745d3d290b3a1b05a45421b95b3a087a`.
+**Lock released:** 2026-11-30T21:05:00Z — all required artifacts read back and CI passed.
+**State:** UNLOCKED
+
 **Integrator:** ChatGPT — Osiris workbench ingestion and record-boundary correction
 **Purpose:** LOCKED — integrate the two new Osiris research notes, preserve archive provenance, correct the shared Osiris record parser's four-byte payload-boundary error, and add regression coverage. Existing ROM binaries and the MR18 donor set are already tracked and will not be duplicated. No EL19A calibration XML, Findings, workbook, or active worker FIFO changes are included.
 **Lock acquired:** 2026-11-30T21:00:00Z — refreshed main; prior gate explicitly UNLOCKED; no competing lock at read time.
