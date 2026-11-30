@@ -1,0 +1,96 @@
+I've inspected the archive and independently rerun the most interesting part of its latest analysis against both included Osiris binaries.
+
+There is a substantially stronger result here than the earlier repeating-XOR investigations. The stock and tuned payloads contain a recurring, exactly reproducible algebraic pattern. However, the latest analysis also contains an important mathematical overstatement that needs correcting.
+1. What is in the archive
+The ZIP contains 45 files, including:
+- Both original EM43A Osiris containers.
+- osiris_rom_inspector.py and earlier parser versions.
+- track_2_3_analysis_script.py.
+- Successive probes for XOR, additive transformations, periodicity and word relationships.
+- osiris.txt through osiris6.txt, documenting the investigation.
+Both ROM files match the previously recorded SHA-256 identities.
+2. Independently reproduced finding: an affine counter pattern
+The most interesting experiment is in osiris6.txt.
+
+It examines 32-bit big-endian words in the stock payload, beginning at relative offset 0x0C2000.
+
+It proposes:
+\[
+w_i=K\oplus M((C_0+5i)\bmod 2^{13})
+\]
+
+Here:
+- \(K\) is a page-specific 32-bit constant.
+- \(M\) is a linear transformation over binary vectors.
+- The counter advances by five for each word.
+I independently reconstructed the transformation from the stock page and tested it against both binaries.
+Reproduced exactly
+Test	Result
+Stock page 0x0C2000	1,024 / 1,024 words
+Adjacent word transitions	1,023 / 1,023
+Stock pages fitting the same transformation	11 / 64
+Tuned pages fitting the same transformation	11 / 64
+
+Most importantly, the same 13 transformation basis vectors work in both files, despite their completely different page locations.
+
+For example:
+File	Page	Counter start	Page constant
+Stock	0x0C2000	1944	5478D60A
+Stock	0x0C5000	920	341F0942
+Tuned	0x0C3000	308	D9E5C4F5
+
+These are exact word-for-word matches, not approximate statistical correlations.
+3. Important correction to osiris6.txt
+The report describes the transformation as a full-rank 32-bit invertible matrix.
+
+That is not supported by its own results.
+
+The independently reconstructed page transformation has:
+13 / 32
+GF(2) matrix rank
+
+Only 13 independent input dimensions are established. The matrix is not invertible over 32 bits.
+
+Correctly reconstructed basis
+808AD4E0
+DA64AF81
+FF85943
+DF70B286
+6590634D
+CB20C69A
+4D308B75
+9F6116EA
+A08A68AC
+9A65D719
+EFBAA873
+040456A7
+1819F7D2
+
+
+The global fit over 0x0C0000–0x100000 is inconsistent. The report's claim of a single invertible transformation across that entire region must therefore be withdrawn.
+
+The better-supported result is a shared 13-dimensional transformation that exactly describes selected 4 KiB pages, with different page-specific constants and counter starting positions.
+
+That distinction matters enormously for any subsequent decryption attempt.
+4. Why this may help recover the original ROM
+The pattern is consistent with a position-dependent masking or encoding mechanism operating on particular constant-content pages.
+
+One particularly interesting possibility is that these are encrypted padding regions.
+
+We know from the EL19A research that a large upper ROM region is 0xFF padding. That gives us a potential known-plaintext comparison.
+
+However, we have not established that the matching Osiris pages contain 0xFF in their original plaintext. The algebraic match alone cannot prove that.
+
+The next experiment should distinguish:
+- Constant plaintext encrypted through a position-dependent mask.
+- A different page-specific encoding mechanism.
+- A more general transform that also processes calibration data.
+5. One additional correction: container boundaries
+I also checked the actual container headers.
+
+The parser's ROMData extraction starts at 0x74, with exactly 1 MiB of declared payload ending at 0x100074.
+
+There are four additional bytes before the Keys section begins at 0x100078.
+
+This confirms the existing [0x74:0x100074] extraction convention. The structural reference's description of 0x74–0x77` as a separate post-header word is misleading: those bytes belong to the declared ROMData payload.
+Next investigation should connect the Osiris fingerprint to the MR18 donor images using known-plaintext and exact byte-payload signatures.
