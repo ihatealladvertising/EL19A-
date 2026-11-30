@@ -3,7 +3,7 @@
 
 This is read-only. It does not decrypt, modify, or export any ROM image.
 The Osiris parser follows the observed record layout:
-  tag + three LE u32 fields + four opaque bytes + payload.
+  tag + three LE u32 fields + payload + trailing section bytes.
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ COUNTER_BITS = 13
 COUNTER_MASK = (1 << COUNTER_BITS) - 1
 DELTA = 5
 REFERENCE_PAGE = 0x0C2000
-REFERENCE_COUNTER = 1949
+REFERENCE_COUNTER = 1944
 PREFIX_TRANSITIONS = 128
 
 
@@ -49,21 +49,22 @@ def parse_osiris(path: Path) -> Tuple[bytes, Dict[str, object], List[Dict[str, o
             break
 
         tag_len = len(tag_raw)
-        if pos + tag_len + 16 > len(raw):
+        if pos + tag_len + 12 > len(raw):
             raise ValueError(f"{path}: truncated section header at 0x{pos:X}")
         payload_len, record_len, flags = struct.unpack_from("<III", raw, pos + tag_len)
-        opaque = raw[pos + tag_len + 12 : pos + tag_len + 16]
-        payload_offset = pos + tag_len + 16
+        payload_offset = pos + tag_len + 12
+        payload_end = payload_offset + payload_len
         record_end = pos + record_len
         if (
-            record_len < tag_len + 16
+            record_len < tag_len + 12 + payload_len
             or record_end > len(raw)
-            or payload_offset + payload_len > record_end
+            or payload_end > record_end
         ):
             raise ValueError(f"{path}: invalid section bounds at 0x{pos:X}")
 
         tag = tag_raw.decode("ascii").strip()
-        payload = raw[payload_offset : payload_offset + payload_len]
+        payload = raw[payload_offset:payload_end]
+        trailer = raw[payload_end:record_end]
         record = {
             "tag": tag,
             "record_offset": pos,
@@ -71,8 +72,10 @@ def parse_osiris(path: Path) -> Tuple[bytes, Dict[str, object], List[Dict[str, o
             "payload_len": payload_len,
             "record_len": record_len,
             "flags": flags,
-            "opaque_word_hex": opaque.hex(),
             "payload_offset": payload_offset,
+            "trailer_offset": payload_end,
+            "trailer_len": len(trailer),
+            "trailer_hex": trailer.hex(),
             "payload_sha256": sha256(payload),
         }
         sections.append(record)
