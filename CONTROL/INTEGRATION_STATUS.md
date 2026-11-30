@@ -1,8 +1,7 @@
-**Integrator:** ChatGPT — SH705x semantic bridge work-order programme
-**Purpose:** UNLOCKED — published reserve-lane WOs 90000–90006; completed and verified the exact per-call CFG snapshot core; reconciled the stale Worker 2 FIFO and the historical WO70088 timestamp; no existing Worker 1/2/3 ownership or calibration-release assets were changed.
-**Lock acquired:** 2026-11-30T14:16:24Z — fresh main read, gate was UNLOCKED, reserve paths absent, and the reserve ID range was confirmed.
-**Released:** 2026-11-30T14:38:09Z — WO90000 closeout committed, ownership validation and deterministic register rebuild passed, and generated index/readback confirmed WO90001 READY.
-**State:** UNLOCKED
+**Integrator:** ChatGPT — implement typed SH-2 RAM access provenance core
+**Purpose:** LOCKED — claim and implement WO90001 (typed memory-event/value-origin provenance) as an additive extension to closed WO90000 call-state snapshots. No other reserve WO, Worker 1/2/3 FIFO, ROM/LST/BIN/A2L/XML, workbook, Findings, catalogue or released definition is in scope.
+**Lock acquired:** 2026-11-30T14:39:27Z — freshly fetched main; gate was UNLOCKED, WO90001 was RESERVED/READY, and the WO90000 scope lock had been released.
+**State:** LOCKED
 
 **Completed in this integration pass**
 - Reserve WOs WO90000–WO90006 published; only WO90000 was claimed and closed. WO90001 is the next core task; WO90003 is also dependency-ready after WO90000 and may run as the parallel lineage track.
