@@ -31,13 +31,13 @@ _No explicitly BLOCKED work orders._
 
 ## Worker FIFO Queues & Dependency Readiness
 
-ASSIGNED DEPTH: 18 · READY: 9 · ACTIVE: 0 · WAITING_DEPS: 9 · BLOCKED: 0 · MISSING_DEPS: 0
+ASSIGNED DEPTH: 18 · READY: 10 · ACTIVE: 0 · WAITING_DEPS: 8 · BLOCKED: 0 · MISSING_DEPS: 0
 
 | Slot | Owner | Lane | Depth | READY | ACTIVE | WAITING_DEPS | BLOCKED | MISSING_DEPS | Next runnable |
 |---|---|---|---:|---:|---:|---:|---:|---:|---|
 | Worker 1 | aistudio-sh705x-worker1 | aistudio | **3** | 1 | 0 | 2 | 0 | 0 | WO70095 (position 2) |
 | Worker 2 | aistudio-sh705x-worker2 | aistudio | **9** | 7 | 0 | 2 | 0 | 0 | WO70073 (position 1) |
-| Worker 3 | aistudio-sh705x-worker3 | aistudio | **6** | 1 | 0 | 5 | 0 | 0 | WO70100 (position 5) |
+| Worker 3 | aistudio-sh705x-worker3 | aistudio | **6** | 2 | 0 | 4 | 0 | 0 | WO70097 (position 3) |
 
 Depth counts assigned non-closed WOs. READY is claimable now; WAITING_DEPS awaits prerequisites; BLOCKED is an explicit stop and never auto-unblocks. A worker may clear a resolved blocker by returning the WO to RESERVED; dependencies then determine readiness. The first READY item in FIFO order is next.
 
@@ -59,10 +59,10 @@ Depth counts assigned non-closed WOs. READY is claimable now; WAITING_DEPS await
 | Worker 2 | 9 | [WO70103](WO70103.md) | RESERVED | WAITING_DEPS | WO70073 (RESERVED), WO70099 (RESERVED), WO70102 (RESERVED), WO70091 (RESERVED), WO70094 (RESERVED) | Extend Stage 3 ranking and evidence-gated 1D XML preview |
 | Worker 3 | 1 | [WO70093](WO70093.md) | RESERVED | WAITING_DEPS | WO70090 (RESERVED) | Reconcile MR18DE transmission and mode-selected calibration banks |
 | Worker 3 | 2 | [WO70094](WO70094.md) | RESERVED | WAITING_DEPS | WO70090 (RESERVED), WO70091 (RESERVED), WO70093 (RESERVED) | Build the target-linked MR20DE, M4R and Nissan A2L symbol crosswalk |
-| Worker 3 | 3 | [WO70097](WO70097.md) | RESERVED | WAITING_DEPS | WO70094 (RESERVED) | Resolve the third-mode QDSPT curve and its relationship to the EL19A basic-value branches |
+| Worker 3 | 3 | [WO70097](WO70097.md) | RESERVED | READY | — | Resolve the third-mode QDSPT curve and its relationship to the EL19A basic-value branches |
 | Worker 3 | 4 | [WO70098](WO70098.md) | RESERVED | WAITING_DEPS | WO70093 (RESERVED), WO70094 (RESERVED), WO70097 (RESERVED) | Publish EL19A 1.3 with completed axis/query provenance and object-level confidence |
 | Worker 3 | 5 | [WO70100](WO70100.md) | RESERVED | READY | — | Enrich MR18 Nissan code lineage with typed function-profile evidence |
-| Worker 3 | 6 | [WO70101](WO70101.md) | RESERVED | WAITING_DEPS | WO70100 (RESERVED), WO70094 (RESERVED) | Build dense A2L function anchors and bracketed local reference evidence |
+| Worker 3 | 6 | [WO70101](WO70101.md) | RESERVED | WAITING_DEPS | WO70100 (RESERVED) | Build dense A2L function anchors and bracketed local reference evidence |
 
 ## Recent Closed Structured Work Orders
 
