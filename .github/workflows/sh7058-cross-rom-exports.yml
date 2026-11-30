@@ -25,7 +25,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: wo-register-main
+  group: sh7058-cross-rom-exports-main
   cancel-in-progress: false
 
 jobs:

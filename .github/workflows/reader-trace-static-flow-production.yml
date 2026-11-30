@@ -22,7 +22,7 @@ jobs:
   export-reader-traces:
     runs-on: ubuntu-latest
     concurrency:
-      group: wo-register-main
+      group: reader-trace-static-flow-main
       cancel-in-progress: false
     steps:
       - name: Check out latest main after acquiring serialized publication slot
