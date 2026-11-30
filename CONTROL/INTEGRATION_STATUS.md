@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — append T-S versus cross-donor arithmetic cross-check
+**Purpose:** LOCKED — add the independently rerun result for both T XOR S and (T-S) mod 2^32 versus all five same-offset donor XOR/subtraction streams on page 0x0A000, using the corrected 0x74 payload slices and hash-pinned files. No source ROM, parser, calibration XML, Findings, workbook or active worker FIFO changes.
+**Lock acquired:** 2026-11-30 — latest main `f36d73ecb58f6fa8c6f699d00a71edc2a450fdeb`; previous gate explicitly UNLOCKED.
+**State:** LOCKED
+
 **Integrator:** ChatGPT — release independent UpRev Keys and section-trailer investigation
 **Purpose:** UNLOCKED — published a read-only report and reproducible probe for the two SHA-pinned Osiris samples. The report separates UpRev ECU security-key documentation from the .OsirisROM Keys TLV, records the three-word payloads and all section trailers, and preserves bounded digest/CRC/HMAC candidate tests. No source ROM, parser, calibration XML, Findings, workbook or active worker FIFO changed.
 **Integration commits:** report a8266c78404851c55cef8d27670495bbe18acf16; probe 9f75c8dd0234bd0b0328e381325f9a2916c7704f.
