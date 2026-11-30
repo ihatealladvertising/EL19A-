@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — publish independent UpRev Keys and section-trailer investigation
+**Purpose:** LOCKED — publish a read-only, SHA-pinned examination of the two Osiris Keys payloads, Verify/CELData2 records and per-section trailers; preserve bounded direct-digest/CRC/HMAC tests and the independent-source limitation. No source ROM, parser, calibration XML, Findings, workbook or active worker FIFO changes.
+**Lock acquired:** 2026-11-30 — latest main refreshed at `23cbc59789edbbfbcd04e55048bab04e14993b57`; prior gate explicitly UNLOCKED.
+**State:** LOCKED
+
 **Integrator:** ChatGPT — release Osiris T/S and MR18 donor differential evidence
 **Purpose:** UNLOCKED — published a read-only, hash-pinned comparison of corrected stock/tuned Osiris ROMData over payload-relative 0x09000–0x11FFF. Results reproduce the supplied 36,739 differing bytes, 125 identical bytes, 104 non-zero spans of at least 16 bytes, and all nine per-page T==S / donor-consensus counts. Added 32-bit modular subtraction, same-offset cross-donor XOR/subtraction, recurring-mask alignment and fixed donor-byte transition tests. No source ROM, parser, calibration XML, Findings, workbook, or active worker FIFO changed.
 **Evidence commits:** probe 06e3ebe13058ff7e76ce3c6a971b3ecdea43aa9d; JSON summary 1ccc91ec72ca3faf43cfe024515aaac6600231da, with representative occurrence addendum f2cef34b1998ff8571e99ba7f53fc6ba098f6cea; report 5101b304487d06fe6ec15997deca009d3c5d8748.
