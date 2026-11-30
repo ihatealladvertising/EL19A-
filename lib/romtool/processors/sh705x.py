@@ -740,11 +740,11 @@ def build_bounded_cfg(
         return f"state-{state_seq:03d}"
 
     # Deterministic DFS worklist carrying ancestor PCs for back-edge detection.
-    queue = [(entry_pc, init_regs, init_orig, True, None, None, frozenset())]
+    queue = [(entry_pc, init_regs, init_orig, True, None, None, frozenset(), [])]
     visited_states: Dict[int, list] = {}
 
     while queue and len(blocks_by_id) < max_blocks:
-        start_pc, regs_in, orig_in, gbr_valid, in_edge_id, pred_block_id, ancestors = queue.pop(0)
+        start_pc, regs_in, orig_in, gbr_valid, in_edge_id, pred_block_id, ancestors, memory_history = queue.pop(0)
         if in_edge_id is not None:
             incoming_by_pc.setdefault(start_pc, []).append({
                 "state_id": _next_state_id(),
@@ -752,6 +752,7 @@ def build_bounded_cfg(
                 "registers": dict(regs_in),
                 "origins": dict(orig_in),
                 "gbr_preserved": gbr_valid,
+                "memory_events": [dict(event) for event in memory_history],
             })
         if start_pc in visited_states:
             # Already decoded from this block entry; keep incoming alternative only.
@@ -769,6 +770,7 @@ def build_bounded_cfg(
         pc = start_pc
         exit_kind = "unknown"
         outgoing_specs = []
+        block_memory_events = []
         block_resolution_status = "resolved"
         self_predecessors: list = []
 
@@ -815,7 +817,12 @@ def build_bounded_cfg(
                 break
 
             if role == "linear":
-                regs, orig = _step_simple_state(rom, pc, word, regs, orig, transforms, pool_events)
+                memory_step = _memory_access_step(pc, word, regs, orig)
+                if memory_step is not None:
+                    regs, orig, memory_event = memory_step
+                    block_memory_events.append(memory_event)
+                else:
+                    regs, orig = _step_simple_state(rom, pc, word, regs, orig, transforms, pool_events)
                 pc += 2
                 continue
 
@@ -832,8 +839,9 @@ def build_bounded_cfg(
                     "required_evidence": f"Pinned condition proof for conditional branch at 0x{pc - 2:05X}",
                     "status": "unresolved",
                 })
-                outgoing_specs.append(("conditional_true", tgt, regs, orig, gbr_valid, "heuristic", "low", cond_node, "conditional_branch_taken"))
-                outgoing_specs.append(("conditional_false", fall, regs, orig, gbr_valid, "heuristic", "low", cond_node, "conditional_branch_fallthrough"))
+                path_memory_events = memory_history + [dict(event) for event in block_memory_events]
+                outgoing_specs.append(("conditional_true", tgt, regs, orig, gbr_valid, "heuristic", "low", cond_node, "conditional_branch_taken", path_memory_events))
+                outgoing_specs.append(("conditional_false", fall, regs, orig, gbr_valid, "heuristic", "low", cond_node, "conditional_branch_fallthrough", path_memory_events))
                 exit_kind = "conditional"
                 break
 
@@ -879,7 +887,14 @@ def build_bounded_cfg(
             slot_pc = slot["pc"]
             slot_word = slot["word"]
             slot_block_id = f"slot-{slot_pc:05X}"
-            slot_regs, slot_orig = _step_simple_state(rom, slot_pc, slot_word, regs, orig, transforms, pool_events)
+            slot_memory_step = _memory_access_step(slot_pc, slot_word, regs, orig)
+            slot_memory_events = [dict(event) for event in block_memory_events]
+            if slot_memory_step is not None:
+                slot_regs, slot_orig, slot_memory_event = slot_memory_step
+                slot_memory_events.append(slot_memory_event)
+            else:
+                slot_regs, slot_orig = _step_simple_state(rom, slot_pc, slot_word, regs, orig, transforms, pool_events)
+            path_memory_events = memory_history + slot_memory_events
             blocks_by_id[slot_block_id] = {
                 "block_id": slot_block_id,
                 "start_pc": slot_pc,
@@ -967,9 +982,10 @@ def build_bounded_cfg(
                             "origins": dict(slot_orig),
                             "gbr_preserved": gbr_valid,
                             "is_back_edge": True,
+                            "memory_events": [dict(event) for event in path_memory_events],
                         })
                     else:
-                        queue.append((next_pc, slot_regs, slot_orig, gbr_valid, e_id, slot_block_id, ancestors | {start_pc, slot_pc}))
+                        queue.append((next_pc, slot_regs, slot_orig, gbr_valid, e_id, slot_block_id, ancestors | {start_pc, slot_pc}, path_memory_events))
                 exit_kind = "conditional"
                 break
 
@@ -1015,9 +1031,10 @@ def build_bounded_cfg(
                         "origins": dict(slot_orig),
                         "gbr_preserved": gbr_valid,
                         "is_back_edge": True,
+                        "memory_events": [dict(event) for event in path_memory_events],
                     })
                 else:
-                    queue.append((tgt, slot_regs, slot_orig, gbr_valid, e_id, slot_block_id, ancestors | {start_pc, slot_pc}))
+                    queue.append((tgt, slot_regs, slot_orig, gbr_valid, e_id, slot_block_id, ancestors | {start_pc, slot_pc}, path_memory_events))
                 exit_kind = "unconditional"
                 break
 
@@ -1084,7 +1101,7 @@ def build_bounded_cfg(
                         "relation": f"returns_from_sub_{callee_ea:05X}",
                         "evidence_refs": [default_evidence_ref],
                     })
-                    queue.append((fall_pc, post_regs, post_orig, next_gbr, ret_edge_id, slot_block_id, ancestors | {start_pc, slot_pc}))
+                    queue.append((fall_pc, post_regs, post_orig, next_gbr, ret_edge_id, slot_block_id, ancestors | {start_pc, slot_pc}, path_memory_events))
                 else:
                     # R-HELP-03: unknown callee invalidates all registers/pointer/taint/GBR & terminates.
                     unknown_transitions.append({
@@ -1131,7 +1148,7 @@ def build_bounded_cfg(
             break
 
         block_succs = []
-        for ekind, next_pc, out_regs, out_orig, out_gbr, basis, conf, cond_node, rel in outgoing_specs:
+        for ekind, next_pc, out_regs, out_orig, out_gbr, basis, conf, cond_node, rel, out_memory_events in outgoing_specs:
             next_blk_id = f"blk-{next_pc:05X}"
             e_id = _next_edge_id(ekind)
             is_back = next_pc in ancestors or next_pc <= (pc - 2)
@@ -1173,9 +1190,10 @@ def build_bounded_cfg(
                     "origins": dict(out_orig),
                     "gbr_preserved": out_gbr,
                     "is_back_edge": True,
+                    "memory_events": [dict(event) for event in out_memory_events],
                 })
             else:
-                queue.append((next_pc, out_regs, out_orig, out_gbr, e_id, block_id, ancestors | {start_pc}))
+                queue.append((next_pc, out_regs, out_orig, out_gbr, e_id, block_id, ancestors | {start_pc}, out_memory_events))
 
         if f"slot-{pc:05X}" in blocks_by_id and not block_succs:
             block_succs.append(f"slot-{pc:05X}")
