@@ -1,8 +1,7 @@
-**Integrator:** ChatGPT — SH705x semantic bridge work-order programme
-**Purpose:** UNLOCKED — WO90000 and WO90001 are bounded-complete in the shared SH-2 processor and synthetic regression suite; WO90002 and WO90003 are now independently READY; generated ownership validation and live index rebuild succeeded; no existing Worker 1/2/3 FIFO or calibration-release assets were changed.
-**Lock acquired:** 2026-11-30T14:39:27Z — fresh main read; WO90001 was RESERVED/READY and WO90000's integration lock had been released.
-**Released:** 2026-11-30T14:56:47Z — WO90001 closeout committed, ownership validation succeeded, live index rebuilt on commit `b5e27cfc9b2a44da02aa14d8593784efe3f5a84c`, and WO90002/WO90003 READY states were read back.
-**State:** UNLOCKED
+**Integrator:** ChatGPT — user-directed work-order system repair
+**Purpose:** LOCKED — repair the sole operational FIFO, make queue depth/readiness unambiguous, add dependency and ownership validation, correct stale target-ROM paths, and produce reproducible cross-ROM scanner exports. Existing ROM/calibration evidence remains read-only. The lock serializes publication only; technical CI runs and artifact collection may proceed, but no workflow may publish artifacts while this lock is active.
+**Lock acquired:** 2026-11-30T15:20:36Z — latest main fetched; previous gate UNLOCKED; no other integrator lock active.
+**State:** LOCKED
 
 **Completed in this integration pass**
 - Published reserve WOs WO90000–WO90006; WO90000 and WO90001 are CLOSED with source pins and regression evidence. WO90002 (production batch) and WO90003 (MR18 lineage) are independent READY tasks; later stages remain dependency-gated.
