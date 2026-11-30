@@ -68,6 +68,69 @@ def _is_nonneg_int(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and value >= 0
 
 
+def _validate_memory_events(events: Any, label: str) -> None:
+    if not isinstance(events, list):
+        _fail(f"{label} must be a list")
+    for i, event in enumerate(events):
+        prefix = f"{label}[{i}]"
+        if not isinstance(event, Mapping):
+            _fail(f"{prefix} must be an object")
+        if not isinstance(event.get("event_id"), str) or not event["event_id"].strip():
+            _fail(f"{prefix}.event_id is required")
+        if not _is_nonneg_int(event.get("pc")):
+            _fail(f"{prefix}.pc must be a non-negative integer")
+        if event.get("access") not in {"read", "write"}:
+            _fail(f"{prefix}.access must be read or write")
+        if event.get("width_bytes") not in {1, 2, 4}:
+            _fail(f"{prefix}.width_bytes must be 1, 2 or 4")
+        if event.get("addressing_mode") not in {
+            "register_indirect", "postincrement", "predecrement",
+            "indexed", "displaced", "gbr_relative",
+        }:
+            _fail(f"{prefix}.addressing_mode is invalid")
+        if event.get("address_resolution") not in {"computed", "symbolic"}:
+            _fail(f"{prefix}.address_resolution is invalid")
+        effective = event.get("effective_data_ea")
+        if effective is not None and not _is_nonneg_int(effective):
+            _fail(f"{prefix}.effective_data_ea must be null or a non-negative integer")
+        if event.get("address_resolution") == "computed" and effective is None:
+            _fail(f"{prefix} computed address requires effective_data_ea")
+        if event.get("address_resolution") == "symbolic" and effective is not None:
+            _fail(f"{prefix} symbolic address cannot carry effective_data_ea")
+        if event.get("address_space") != "SH2_DATA_EA_CANDIDATE":
+            _fail(f"{prefix}.address_space must remain SH2_DATA_EA_CANDIDATE")
+        if event.get("memory_classification") != "unclassified_data_memory":
+            _fail(f"{prefix}.memory_classification must remain unclassified_data_memory")
+        for domain in ("ram_ea", "rom_ea", "file_offset"):
+            if event.get(domain) is not None:
+                _fail(f"{prefix}.{domain} cannot be asserted without an independent address map")
+        if event.get("signedness") not in {"signed", "not_applicable"}:
+            _fail(f"{prefix}.signedness is invalid")
+        if event.get("load_extension") not in {
+            "sign_extend_8_to_32", "sign_extend_16_to_32", "none",
+        }:
+            _fail(f"{prefix}.load_extension is invalid")
+        for key in ("displacement", "displacement_scale"):
+            if not _is_nonneg_int(event.get(key)):
+                _fail(f"{prefix}.{key} must be a non-negative integer")
+        for key in ("base_value", "index_value", "source_value"):
+            value = event.get(key)
+            if value is not None and not _is_nonneg_int(value):
+                _fail(f"{prefix}.{key} must be null or a non-negative integer")
+        for key in ("base_register", "index_register", "source_register", "destination_register"):
+            value = event.get(key)
+            if value is not None and value != "GBR" and not re.fullmatch(r"R(?:[0-9]|1[0-5])", str(value)):
+                _fail(f"{prefix}.{key} is not a valid SH-2 register")
+        if event.get("source_value_origin") is not None and not isinstance(event.get("source_value_origin"), str):
+            _fail(f"{prefix}.source_value_origin must be a string or null")
+        if not isinstance(event.get("address_expression"), str) or not event["address_expression"].strip():
+            _fail(f"{prefix}.address_expression is required")
+        if "path_variant_id" in event and (
+            not isinstance(event["path_variant_id"], str) or not event["path_variant_id"].strip()
+        ):
+            _fail(f"{prefix}.path_variant_id must be a non-empty string")
+
+
 def _validate_cfg(cfg: Mapping[str, Any], document: Mapping[str, Any], evidence_ids: set[str]) -> None:
     if not isinstance(cfg, Mapping):
         _fail("cfg must be an object")
@@ -233,6 +296,7 @@ def _validate_cfg(cfg: Mapping[str, Any], document: Mapping[str, Any], evidence_
         refs = state.get("evidence_refs", [])
         if not isinstance(refs, list) or any(ref not in evidence_ids for ref in refs):
             _fail(f"cfg.call_site_states[{i}] contains unknown evidence_refs")
+        _validate_memory_events(state.get("memory_events", []), f"cfg.call_site_states[{i}].memory_events")
 
 
 def _validate_call_state(
@@ -358,6 +422,10 @@ def _validate_call_state(
             refs = state.get("evidence_refs", [])
             if not isinstance(refs, list) or any(ref not in evidence_ids for ref in refs):
                 _fail(f"call_state.cfg_call_site_states[{i}] contains unknown evidence_refs")
+            _validate_memory_events(
+                state.get("memory_events", []),
+                f"call_state.cfg_call_site_states[{i}].memory_events",
+            )
 
 
 def _validate_helper_effects(effects: Any, evidence_ids: set[str]) -> None:
