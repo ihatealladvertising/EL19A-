@@ -13,7 +13,7 @@ DTC/CID/diagnostic/immobilizer isolation remains outside the current definition 
 
 ## The only live FIFO definition
 
-Edit this JSON block to add, remove, transfer or reorder an active assignment. Each queued WO must have structured WO_META whose owner and lane match the queue. Dependencies live in the WO depends_on field and must reference an existing work order. Do not maintain a second queue in prose, archives or publication ledgers.
+Edit this JSON block to add, remove, transfer or reorder an active assignment. Each queued WO must have structured WO_META whose owner and lane match the queue. WO_META.depends_on contains hard start prerequisites only; FIFO position is not a dependency. Record useful later-arriving evidence as non-blocking optional inputs in the WO body. Do not maintain a second queue in prose, archives or publication ledgers.
 
 <!-- WO_QUEUE_DATA_START -->
 {
