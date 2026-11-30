@@ -53,23 +53,25 @@ _No active hex/key scope locks held._
 
 ## Structured Queue & Dependency Unblocking
 
-| WO | Declared Status | Effective State | Priority | Depends On | Title |
-|---|---|---|---|---|---|
-| [WO70048](WO70048.md) | `RESERVED` | READY | P1 | `WO70017`, `WO70026`, `WO70039` | Recursive EVIDENCE XML inventory and cross-ROM calibration-source reconciliation |
-| [WO70068](WO70068.md) | `RESERVED` | READY | P2 | `WO70055`, `WO70067` | Retire duplicate A2L parsers and the matcher fixed-buffer ROM loader |
-| [WO70071](WO70071.md) | `RESERVED` | READY | P1 | `WO70067`, `WO70069`, `WO70070` | Implement Reader Trace v0.2 bounded CFG and per-call state propagation |
-| [WO70073](WO70073.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70006`, `WO70058`, `WO70059`, `WO70065`, `WO70067`, `WO70072` | Implement deterministic EL19A 1.0 build and provenance manifest |
-| [WO70075](WO70075.md) | `RESERVED` | WAITING_DEPS | P2 | `WO70073`, `WO70059`, `WO70067`, `WO70074` | Implement the deterministic evidence-gap analyzer and draft-WO generator |
-| [WO70076](WO70076.md) | `RESERVED` | WAITING_DEPS | P3 | `WO70075`, `WO70055`, `WO70058`, `WO70059`, `WO70067`, `WO70069` | Implement hash-validated optional evidence providers for the SH705x workbench |
-| [WO70077](WO70077.md) | `RESERVED` | WAITING_DEPS | P3 | `WO70074`, `WO70075`, `WO70076` | Design the optional AI advisory and local-model integration boundary |
-| [WO70079](WO70079.md) | `RESERVED` | READY | P1 | `WO70078` | Complete unresolved EL19A map reader, query-domain and physical-axis classification |
-| [WO70080](WO70080.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70079`, `WO70053`, `WO70054`, `WO70051`, `WO70031` | Reconcile the exact deferred 185 EL19A one-axis curves and their stored axes |
-| [WO70081](WO70081.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70080` | Complete reader, query-domain and supported physical-axis evidence for the deferred 185 EL19A curves |
-| [WO70084](WO70084.md) | `RESERVED` | READY | P1 | `WO70078`, `WO65109`, `WO65179`, `WO65217` | Trace EL19A ignition-family map-pointer callers and runtime selection |
-| [WO70085](WO70085.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70084`, `WO70078`, `WO65109`, `WO65179`, `WO65217` | Trace EL19A ignition-family X/Y query producers and lookup domains |
-| [WO70086](WO70086.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70085`, `WO70084`, `WO65109`, `WO65217` | Trace EL19A ignition-family result-byte, bit-7 and first-consumer semantics |
-| [WO70087](WO70087.md) | `RESERVED` | READY | P1 | `WO70031`, `WO70051`, `WO70053`, `WO70054`, `WO70078`, `WO70083` | Publish EL19A 1.2 with a provisional ignition-map family and object confidence metadata |
-| [WO70088](WO70088.md) | `RESERVED` | WAITING_DEPS | P1 | `WO70079`, `WO70086`, `WO70078`, `WO65179` | Trace first consumers for selected non-ignition EL19A map families |
+The lifecycle value in `WO_META.status` is distinct from the effective dependency state. `RESERVED` plus all dependencies `CLOSED` is **READY**; do not treat `RESERVED` as unavailable. This inventory shows every queued owner; execution order still comes from the current worker FIFO in `active_work_orders.md`.
+
+| WO | Lane | Owner | Declared Lifecycle | Effective State | Priority | Depends On | Title |
+|---|---|---|---|---|---|---|---|
+| [WO70079](WO70079.md) | `aistudio` | `aistudio-el19a-coordinator` | `RESERVED` | READY | P1 | `WO70078` | Complete unresolved EL19A map reader, query-domain and physical-axis classification |
+| [WO70080](WO70080.md) | `aistudio` | `aistudio-el19a-coordinator` | `RESERVED` | WAITING_DEPS | P1 | `WO70079`, `WO70053`, `WO70054`, `WO70051`, `WO70031` | Reconcile the exact deferred 185 EL19A one-axis curves and their stored axes |
+| [WO70081](WO70081.md) | `aistudio` | `aistudio-el19a-coordinator` | `RESERVED` | WAITING_DEPS | P1 | `WO70080` | Complete reader, query-domain and supported physical-axis evidence for the deferred 185 EL19A curves |
+| [WO70077](WO70077.md) | `aistudio` | `aistudio-sh705x-worker1` | `RESERVED` | WAITING_DEPS | P3 | `WO70074`, `WO70075`, `WO70076` | Design the optional AI advisory and local-model integration boundary |
+| [WO70068](WO70068.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | READY | P2 | `WO70055`, `WO70067` | Retire duplicate A2L parsers and the matcher fixed-buffer ROM loader |
+| [WO70071](WO70071.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | READY | P1 | `WO70067`, `WO70069`, `WO70070` | Implement Reader Trace v0.2 bounded CFG and per-call state propagation |
+| [WO70073](WO70073.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P2 | `WO70006`, `WO70058`, `WO70059`, `WO70065`, `WO70067`, `WO70072` | Implement deterministic EL19A 1.0 build and provenance manifest |
+| [WO70075](WO70075.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P2 | `WO70073`, `WO70059`, `WO70067`, `WO70074` | Implement the deterministic evidence-gap analyzer and draft-WO generator |
+| [WO70076](WO70076.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P3 | `WO70075`, `WO70055`, `WO70058`, `WO70059`, `WO70067`, `WO70069` | Implement hash-validated optional evidence providers for the SH705x workbench |
+| [WO70084](WO70084.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | READY | P1 | `WO70078`, `WO65109`, `WO65179`, `WO65217` | Trace EL19A ignition-family map-pointer callers and runtime selection |
+| [WO70085](WO70085.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P1 | `WO70084`, `WO70078`, `WO65109`, `WO65179`, `WO65217` | Trace EL19A ignition-family X/Y query producers and lookup domains |
+| [WO70086](WO70086.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P1 | `WO70085`, `WO70084`, `WO65109`, `WO65217` | Trace EL19A ignition-family result-byte, bit-7 and first-consumer semantics |
+| [WO70088](WO70088.md) | `aistudio` | `aistudio-sh705x-worker2` | `RESERVED` | WAITING_DEPS | P1 | `WO70079`, `WO70086`, `WO70078`, `WO65179` | Trace first consumers for selected non-ignition EL19A map families |
+| [WO70087](WO70087.md) | `aistudio` | `aistudio-sh705x-worker3` | `RESERVED` | READY | P1 | `WO70031`, `WO70051`, `WO70053`, `WO70054`, `WO70078`, `WO70083` | Publish EL19A 1.2 with a provisional ignition-map family and object confidence metadata |
+| [WO70048](WO70048.md) | `aistudio` | `aistudio-xml-evidence-worker3` | `RESERVED` | READY | P1 | `WO70017`, `WO70026`, `WO70039` | Recursive EVIDENCE XML inventory and cross-ROM calibration-source reconciliation |
 
 ## Recent Closed Structured Work Orders
 
