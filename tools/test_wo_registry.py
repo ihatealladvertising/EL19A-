@@ -85,58 +85,23 @@ class TestWoRegistry(unittest.TestCase):
             self.assertIn("outside lane `git-1`", joined)
             self.assertIn("ambiguous or missing `owner`", joined)
 
-    def test_detects_target_scope_collision_and_allows_depends_on(self) -> None:
+    def test_overlapping_target_scopes_do_not_create_execution_locks(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             cdir = pathlib.Path(tmp) / "CONTROL"
             cdir.mkdir()
             pins = wr.load_pins(write_sample_pins(cdir))
-
             (cdir / "WO70001.md").write_text(
                 wr.render_init_wo(
-                    wo_id="WO70001",
-                    title="Trace E904",
-                    lane="aistudio",
-                    owner="aistudio-s1",
-                    priority="P1",
-                    scope=["0xE904", "FFFF84FE"],
-                    depends_on=[],
-                    branch="b1",
-                    claimed_at="2026-11-21T19:00:00Z",
-                ),
-                encoding="utf-8",
-            )
+                    wo_id="WO70001", title="Trace E904", lane="aistudio",
+                    owner="aistudio-s1", priority="P1", scope=["0xE904"],
+                    depends_on=[], branch="main", claimed_at="",
+                ), encoding="utf-8")
             (cdir / "WO80001.md").write_text(
                 wr.render_init_wo(
-                    wo_id="WO80001",
-                    title="Overlap E904",
-                    lane="git-2",
-                    owner="git-kilo-2",
-                    priority="P1",
-                    scope=["0x0000E904"],
-                    depends_on=[],
-                    branch="b2",
-                    claimed_at="2026-11-21T19:10:00Z",
-                ),
-                encoding="utf-8",
-            )
-            errs = wr.validate_repo(cdir, pins)
-            self.assertTrue(any("Target-scope lock collision" in e for e in errs))
-
-            # Linking via depends_on resolves the collision cleanly
-            (cdir / "WO80001.md").write_text(
-                wr.render_init_wo(
-                    wo_id="WO80001",
-                    title="Follow-on E904",
-                    lane="git-2",
-                    owner="git-kilo-2",
-                    priority="P1",
-                    scope=["0x0000E904"],
-                    depends_on=["WO70001"],
-                    branch="b2",
-                    claimed_at="2026-11-21T19:10:00Z",
-                ),
-                encoding="utf-8",
-            )
+                    wo_id="WO80001", title="Related E904 trace", lane="git-2",
+                    owner="git-kilo-2", priority="P1", scope=["0x0000E904"],
+                    depends_on=[], branch="main", claimed_at="",
+                ), encoding="utf-8")
             self.assertEqual(wr.validate_repo(cdir, pins), [])
 
     def test_forbids_worker_register_edit(self) -> None:
@@ -153,95 +118,19 @@ class TestWoRegistry(unittest.TestCase):
             self.assertEqual(len(errs), 1)
             self.assertIn("protected auto-generated file", errs[0])
 
-    def test_rebuild_stale_lease_unblocking_and_injection(self) -> None:
+    def test_retired_dashboard_does_not_generate_or_inject_readiness_controls(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             cdir = pathlib.Path(tmp) / "CONTROL"
             cdir.mkdir()
             pins = wr.load_pins(write_sample_pins(cdir))
-
-            # Closed prerequisite
-            (cdir / "WO65200.md").write_text(
-                wr.render_init_wo(
-                    wo_id="WO65200",
-                    title="Prerequisite trace",
-                    lane="git-1",
-                    owner="git-worker-1",
-                    priority="P1",
-                    scope=["0x9000"],
-                    depends_on=[],
-                    branch="b0",
-                    claimed_at="2026-11-20T00:00:00Z",
-                    status="CLOSED",
-                ),
-                encoding="utf-8",
-            )
-            # Stale claimed (>24h)
-            (cdir / "WO70001.md").write_text(
-                wr.render_init_wo(
-                    wo_id="WO70001",
-                    title="Stale task",
-                    lane="aistudio",
-                    owner="aistudio-s1",
-                    priority="P1",
-                    scope=["FFFF1234"],
-                    depends_on=[],
-                    branch="b1",
-                    claimed_at="2026-11-20T00:00:00Z",
-                    status="CLAIMED",
-                ),
-                encoding="utf-8",
-            )
-            # Explicit BLOCKED is a stop even when all prerequisites are CLOSED.
-            (cdir / "WO80001.md").write_text(
-                wr.render_init_wo(
-                    wo_id="WO80001",
-                    title="Downstream synthesis",
-                    lane="git-2",
-                    owner="unclaimed",
-                    priority="P2",
-                    scope=["0x9000"],
-                    depends_on=["WO65200"],
-                    branch="b2",
-                    claimed_at="",
-                    status="BLOCKED",
-                ),
-                encoding="utf-8",
-            )
-            # RESERVED is the normal lifecycle state for an unclaimed task;
-            # the effective dependency state must still surface as READY.
-            (cdir / "WO80002.md").write_text(
-                wr.render_init_wo(
-                    wo_id="WO80002",
-                    title="Worker-owned ready task",
-                    lane="git-2",
-                    owner="git-worker-2",
-                    priority="P1",
-                    scope=["0x9010"],
-                    depends_on=["WO65200"],
-                    branch="b2",
-                    claimed_at="",
-                    status="RESERVED",
-                ),
-                encoding="utf-8",
-            )
-            now = datetime(2026, 11, 21, 12, 0, tzinfo=timezone.utc)
-            dash = wr.build_dashboard_markdown(cdir, pins, now_dt=now)
-            self.assertIn("STALE (36.0h > 24h)", dash)
-            self.assertIn("## Exception Watch", dash)
-            self.assertIn("| [WO80001](WO80001.md) | unclaimed | git-2 | P2 |", dash)
-            self.assertIn("[WO80001](WO80001.md)", dash)
-            self.assertNotIn("**READY (deps CLOSED)**", dash)
-            self.assertIn("`0xFFFF1234`", dash)
-            self.assertIn("`WO70002`", dash)
-
-            # Injection preserves surrounding coordinator text and is idempotent
+            dash = wr.build_dashboard_markdown(cdir, pins)
+            self.assertIn("Retired Work-Order Readiness Dashboard", dash)
+            self.assertNotIn("WAITING_DEPS", dash)
+            self.assertNotIn("STALE", dash)
             reg = cdir / "active_work_orders.md"
-            reg.write_text("# Header\n\nIntro\n\n## Legacy Section\nKeep me.\n", encoding="utf-8")
-            once = wr.inject_dashboard_into_register(reg, dash)
-            reg.write_text(once, encoding="utf-8")
-            twice = wr.inject_dashboard_into_register(reg, dash)
-            self.assertEqual(once, twice)
-            self.assertIn("## Legacy Section\nKeep me.", twice)
+            original = "# Header\n\nIntro\n\n## FIFO\nKeep the queue.\n"
+            reg.write_text(original, encoding="utf-8")
+            self.assertEqual(wr.inject_dashboard_into_register(reg, dash), original)
 
     def test_migration_cutoff_grandfathers_only_existing_unstructured_work_orders(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -304,7 +193,7 @@ class TestWoRegistry(unittest.TestCase):
             encoding="utf-8",
         )
 
-    def test_fifo_depth_and_ready_count_are_separate_and_legacy_closed_dependency_works(self) -> None:
+    def test_fifo_validates_assignment_without_dependency_readiness(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             cdir = pathlib.Path(tmp) / "CONTROL"
             cdir.mkdir()
@@ -326,11 +215,11 @@ class TestWoRegistry(unittest.TestCase):
             self._write_live_queue(cdir, ["WO70039", "WO70040"])
             self.assertEqual(wr.validate_repo(cdir, pins), [])
             dash = wr.build_dashboard_markdown(cdir, pins)
-            self.assertIn("**2** | 1 | 0 | 1 | 0 | 0 | WO70039 (position 1)", dash)
-            self.assertIn("| Worker 3 | 2 | [WO70040](WO70040.md) | RESERVED | WAITING_DEPS | WO70039 (RESERVED) |", dash)
-            self.assertIn("READY is claimable now; WAITING_DEPS awaits prerequisites; BLOCKED is an explicit stop and never auto-unblocks.", dash)
+            self.assertIn("Retired Work-Order Readiness Dashboard", dash)
+            self.assertNotIn("READY", dash)
+            self.assertNotIn("WAITING_DEPS", dash)
 
-    def test_missing_dependency_is_reported_not_left_waiting_forever(self) -> None:
+    def test_missing_dependency_reference_is_reported_without_readiness_dashboard(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             cdir = pathlib.Path(tmp) / "CONTROL"
             cdir.mkdir()
@@ -344,8 +233,7 @@ class TestWoRegistry(unittest.TestCase):
             errors = wr.validate_repo(cdir, pins)
             self.assertTrue(any("missing dependency WO79999" in error for error in errors), msg=errors)
             dash = wr.build_dashboard_markdown(cdir, pins)
-            self.assertIn("MISSING_DEPS", dash)
-            self.assertIn("WO79999", dash)
+            self.assertNotIn("MISSING_DEPS", dash)
 
     def test_fifo_rejects_duplicate_and_misowned_work_order(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -373,13 +261,13 @@ class TestWoRegistry(unittest.TestCase):
             self.assertIn("owner mismatch", joined)
             self.assertIn("already assigned", joined)
 
-    def test_claimed_work_order_with_open_dependency_is_rejected(self) -> None:
+    def test_claimed_work_order_is_not_blocked_by_dependency_readiness_check(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             cdir = pathlib.Path(tmp) / "CONTROL"
             cdir.mkdir()
             pins = wr.load_pins(write_sample_pins(cdir))
             (cdir / "WO70039.md").write_text(wr.render_init_wo(
-                wo_id="WO70039", title="Claimed prematurely", lane="aistudio",
+                wo_id="WO70039", title="Claimed task", lane="aistudio",
                 owner="aistudio-worker-3", priority="P1", scope=["docs-only"],
                 depends_on=["WO70040"], branch="main",
                 claimed_at="2026-11-21T00:00:00Z", status="CLAIMED",
@@ -390,11 +278,7 @@ class TestWoRegistry(unittest.TestCase):
                 depends_on=[], branch="main", claimed_at="", status="RESERVED",
             ), encoding="utf-8")
             self._write_live_queue(cdir, ["WO70039"])
-            errors = wr.validate_repo(cdir, pins)
-            self.assertTrue(
-                any("cannot be CLAIMED while dependencies are not CLOSED" in error for error in errors),
-                msg=errors,
-            )
+            self.assertEqual(wr.validate_repo(cdir, pins), [])
 
     def test_worker_can_self_clear_resolved_blocker_without_manager_gate(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
