@@ -1,0 +1,427 @@
+# using CS_MODE_SH2 | BIG_ENDIAN
+==============================================================================
+ARCHITECTURE EVIDENCE
+  first 8 BE32 words:
+    [00] = 0000264C
+    [04] = FFFF7FFC
+    [08] = 0000264C
+    [0C] = FFFF7FFC
+    [10] = 0000264C
+    [14] = 0000264C
+    [18] = 0000264C
+    [1C] = 0000264C
+  candidate (entry, stack) = (0000264C, FFFF7FFC)
+  disassembly at entry 00264C:
+    00264C  4f22  sts.l      pr,@-r15
+    00264E  4f13  stc.l      gbr,@-r15
+    002650  d022  mov.l      0x26dc,r0
+    002652  401e  ldc        r0,gbr
+    002654  7ffc  add        #-4,r15
+    002656  953e  mov.w      0x26d6,r5
+    002658  903e  mov.w      0x26d8,r0
+    00265A  8151  mov.w      r0,@(2,r5)
+    00265C  0009  nop        
+    00265E  0009  nop        
+    002660  0009  nop        
+    002662  0009  nop        
+    002664  e603  mov        #3,r6
+    002666  2560  mov.b      r6,@r5
+    002668  7078  add        #120,r0
+    00266A  6650  mov.b      @r5,r6
+    00266C  2f60  mov.b      r6,@r15
+    00266E  8151  mov.w      r0,@(2,r5)
+    002670  0009  nop        
+    002672  0009  nop        
+    002674  0009  nop        
+    002676  0009  nop        
+    002678  e201  mov        #1,r2
+    00267A  2520  mov.b      r2,@r5
+    00267C  6250  mov.b      @r5,r2
+    00267E  d518  mov.l      0x26e0,r5
+    002680  2f20  mov.b      r2,@r15
+    002682  d218  mov.l      0x26e4,r2
+    002684  6620  mov.b      @r2,r6
+    002686  6250  mov.b      @r5,r2
+    002688  e5ff  mov        #-1,r5
+    00268A  606c  extu.b     r6,r0
+
+  per-4KiB code score:
+    000000-006000    24576  CODE        rts=144  mov.l@pc=170
+    006000-007000     4096  data/fill   rts=0    mov.l@pc=0
+    007000-008000     4096  CODE        rts=27   mov.l@pc=110
+    008000-009000     4096  data/fill   rts=1    mov.l@pc=7
+    009000-00A000     4096  CODE        rts=4    mov.l@pc=42
+    00A000-020000    90112  data/fill   rts=2    mov.l@pc=173
+    020000-023000    12288  CODE        rts=123  mov.l@pc=226
+    023000-025000     8192  data/fill   rts=0    mov.l@pc=75
+    025000-02A000    20480  CODE        rts=171  mov.l@pc=340
+    02A000-02B000     4096  data/fill   rts=0    mov.l@pc=89
+    02B000-031000    24576  CODE        rts=97   mov.l@pc=606
+    031000-032000     4096  data/fill   rts=2    mov.l@pc=56
+    032000-03E000    49152  CODE        rts=238  mov.l@pc=1256
+    03E000-03F000     4096  data/fill   rts=2    mov.l@pc=23
+    03F000-040000     4096  CODE        rts=13   mov.l@pc=118
+    040000-041000     4096  data/fill   rts=1    mov.l@pc=141
+    041000-05A000   102400  CODE        rts=320  mov.l@pc=3229
+    05A000-05B000     4096  data/fill   rts=1    mov.l@pc=96
+    05B000-063000    32768  CODE        rts=112  mov.l@pc=936
+    063000-066000    12288  data/fill   rts=0    mov.l@pc=283
+    066000-079000    77824  CODE        rts=328  mov.l@pc=2646
+    079000-07A000     4096  data/fill   rts=0    mov.l@pc=94
+    07A000-087000    53248  CODE        rts=209  mov.l@pc=1546
+    087000-088000     4096  data/fill   rts=2    mov.l@pc=95
+    088000-08C000    16384  CODE        rts=24   mov.l@pc=274
+    08C000-090000    16384  data/fill   rts=3    mov.l@pc=160
+    090000-0BF000   192512  CODE        rts=757  mov.l@pc=5495
+    0BF000-100000   266240  data/fill   rts=0    mov.l@pc=5
+
+==============================================================================
+PATCH PAYLOAD (banner+code+signature)  0xbe3ec..0xbff90
+  {'n': 402, 'undecoded': 43, 'rts': 9, 'nop': 32, 'bsr': 1, 'bra': 10, 'jsr': 5, 'jmp': 1, 'movl_pc': 33, 'top': [('mov.l', 69), ('mov.b', 44), ('.word', 43), ('add', 34), ('nop', 32), ('mov', 31), ('bf', 15), ('mov.w', 13), ('cmp/eq', 10), ('bra', 10)]}
+    0BE3EC  ffff  .word      ffff
+    0BE3EE  ffff  .word      ffff
+    0BE3F0  4d4b  jsr/n      @r13
+    0BE3F2  2d55  mov.w      r5,@-r13
+    0BE3F4  6c74  mov.b      @r7+,r12
+    0BE3F6  7261  add        #97,r2
+    0BE3F8  2052  mov.l      r5,@r0
+    0BE3FA  4f4d  .word      4f4d
+    0BE3FC  2050  mov.b      r5,@r0
+    0BE3FE  6174  mov.b      @r7+,r1
+    0BE400  6368  swap.b     r6,r3
+    0BE402  2076  mov.l      r7,@-r0
+    0BE404  2031  mov.w      r3,@r0
+    0BE406  2e30  mov.b      r3,@r14
+    0BE408  3320  cmp/eq     r2,r3
+    0BE40A  436f  mac.w      @r6+,@r3+
+    0BE40C  7079  add        #121,r0
+    0BE40E  7269  add        #105,r2
+    0BE410  6768  swap.b     r6,r7
+    0BE412  7420  add        #32,r4
+    0BE414  5570  mov.l      @(0,r7),r5
+    0BE416  5265  mov.l      @(20,r6),r2
+    0BE418  762c  add        #44,r6
+    0BE41A  204c  cmp/str    r4,r0
+    0BE41C  4c43  .word      4c43
+    0BE41E  2032  mov.l      r3,@r0
+    0BE420  3030  cmp/eq     r3,r0
+    0BE422  3700  cmp/eq     r0,r7
+    0BE424  2f46  mov.l      r4,@-r15
+    0BE426  2f56  mov.l      r5,@-r15
+    0BE428  2f66  mov.l      r6,@-r15
+    0BE42A  d605  mov.l      0xbe440,r6
+    0BE42C  e0b1  mov        #-79,r0
+    0BE42E  600c  extu.b     r0,r0
+    0BE430  006c  mov.b      @(r0,r6),r0
+    0BE432  cb01  or         #1,r0
+    0BE434  6203  mov        r0,r2
+    0BE436  e0b1  mov        #-79,r0
+    0BE438  600c  extu.b     r0,r0
+    0BE43A  0624  mov.b      r2,@(r0,r6)
+    ... (362 more words, see FINDINGS/T3_patch_disasm.txt)
+
+==============================================================================
+PATCH TAIL (trampolines/tables)  0xbff90..0xc0000
+  {'n': 56, 'undecoded': 35, 'rts': 0, 'nop': 0, 'bsr': 0, 'bra': 1, 'jsr': 0, 'jmp': 0, 'movl_pc': 0, 'top': [('.word', 35), ('mov.l', 5), ('mov.b', 5), ('add', 3), ('cmp/eq', 2), ('stc', 2), ('mov.w', 2), ('neg', 1), ('bra', 1)]}
+    0BFF90  0810  .word      0810
+    0BFF92  1820  mov.l      r2,@(0,r8)
+    0BFF94  2830  mov.b      r3,@r8
+    0BFF96  3840  cmp/eq     r4,r8
+    0BFF98  4850  .word      4850
+    0BFF9A  5860  mov.l      @(0,r6),r8
+    0BFF9C  6870  mov.b      @r7,r8
+    0BFF9E  7880  add        #-128,r8
+    0BFFA0  0810  .word      0810
+    0BFFA2  1820  mov.l      r2,@(0,r8)
+    0BFFA4  2830  mov.b      r3,@r8
+    0BFFA6  3840  cmp/eq     r4,r8
+    0BFFA8  4850  .word      4850
+    0BFFAA  5860  mov.l      @(0,r6),r8
+    0BFFAC  6870  mov.b      @r7,r8
+    0BFFAE  7880  add        #-128,r8
+    0BFFB0  74ff  add        #-1,r4
+    0BFFB2  00a0  .word      00a0
+    0BFFB4  ffff  .word      ffff
+    0BFFB6  ffff  .word      ffff
+    0BFFB8  ffff  .word      ffff
+    0BFFBA  ffff  .word      ffff
+    0BFFBC  ffff  .word      ffff
+    0BFFBE  ffff  .word      ffff
+    0BFFC0  0122  stc        vbr,r1
+    0BFFC2  9a16  mov.w      0xbfff2,r10
+    0BFFC4  0190  .word      0190
+    0BFFC6  00f0  .word      00f0
+    0BFFC8  ffff  .word      ffff
+    0BFFCA  ffff  .word      ffff
+    0BFFCC  ffff  .word      ffff
+    0BFFCE  ffff  .word      ffff
+    0BFFD0  ffff  .word      ffff
+    0BFFD2  ffff  .word      ffff
+    0BFFD4  ffff  .word      ffff
+    0BFFD6  ffff  .word      ffff
+    0BFFD8  ffff  .word      ffff
+    0BFFDA  ffff  .word      ffff
+    0BFFDC  ffff  .word      ffff
+    0BFFDE  ffff  .word      ffff
+    ... (16 more words, see FINDINGS/T3_tail_disasm.txt)
+
+==============================================================================
+LOW REGION (stubs in erased gap)  0x6500..0x7a00
+  {'n': 2618, 'undecoded': 1832, 'rts': 27, 'nop': 32, 'bsr': 0, 'bra': 0, 'jsr': 5, 'jmp': 0, 'movl_pc': 110, 'top': [('.word', 1832), ('mov.l', 218), ('mov.b', 68), ('mov.w', 67), ('add', 35), ('bf', 32), ('nop', 32), ('rts', 27), ('cmp/hi', 21), ('cmp/hs', 18)]}
+    006500  3232  cmp/hs     r3,r2
+    006502  3232  cmp/hs     r3,r2
+    006504  3232  cmp/hs     r3,r2
+    006506  3232  cmp/hs     r3,r2
+    006508  3232  cmp/hs     r3,r2
+    00650A  3232  cmp/hs     r3,r2
+    00650C  3232  cmp/hs     r3,r2
+    00650E  3232  cmp/hs     r3,r2
+    006510  3232  cmp/hs     r3,r2
+    006512  3232  cmp/hs     r3,r2
+    006514  3232  cmp/hs     r3,r2
+    006516  3131  .word      3131
+    006518  3131  .word      3131
+    00651A  3131  .word      3131
+    00651C  3131  .word      3131
+    00651E  3131  .word      3131
+    006520  3232  cmp/hs     r3,r2
+    006522  3232  cmp/hs     r3,r2
+    006524  3231  .word      3231
+    006526  3030  cmp/eq     r3,r0
+    006528  3030  cmp/eq     r3,r0
+    00652A  3030  cmp/eq     r3,r0
+    00652C  3030  cmp/eq     r3,r0
+    00652E  3030  cmp/eq     r3,r0
+    006530  3232  cmp/hs     r3,r2
+    006532  3231  .word      3231
+    006534  302f  addv       r2,r0
+    006536  2f2f  muls.w     r2,r15
+    006538  2f2f  muls.w     r2,r15
+    00653A  2f2f  muls.w     r2,r15
+    00653C  2f2f  muls.w     r2,r15
+    00653E  2f2f  muls.w     r2,r15
+    006540  3232  cmp/hs     r3,r2
+    006542  3130  cmp/eq     r3,r1
+    006544  2f2e  mulu.w     r2,r15
+    006546  2e2e  mulu.w     r2,r14
+    006548  2e2e  mulu.w     r2,r14
+    00654A  2e2e  mulu.w     r2,r14
+    00654C  2e2e  mulu.w     r2,r14
+    00654E  2e2e  mulu.w     r2,r14
+    ... (2578 more words, see FINDINGS/T3_low_disasm.txt)
+
+==============================================================================
+CAL PAGES header  0xc0000..0xc0100
+  {'n': 128, 'undecoded': 40, 'rts': 0, 'nop': 0, 'bsr': 0, 'bra': 0, 'jsr': 0, 'jmp': 0, 'movl_pc': 0, 'top': [('mov.l', 45), ('.word', 40), ('add', 11), ('mac.w', 8), ('jsr/n', 5), ('ldc', 4), ('mov.b', 2), ('cmp/gt', 2), ('subc', 2), ('sts', 1)]}
+    0C0000  020c  mov.b      @(r0,r0),r2
+    0C0002  0170  .word      0170
+    0C0004  0170  .word      0170
+    0C0006  fffe  .word      fffe
+    0C0008  01f4  mov.b      r15,@(r0,r1)
+    0C000A  0170  .word      0170
+    0C000C  0170  .word      0170
+    0C000E  fffe  .word      fffe
+    0C0010  000a  sts        mach,r0
+    0C0012  0032  .word      0032
+    0C0014  fffe  .word      fffe
+    0C0016  0000  .word      0000
+    0C0018  38a4  div1       r10,r8
+    0C001A  07d0  .word      07d0
+    0C001C  0032  .word      0032
+    0C001E  00a0  .word      00a0
+    0C0020  3c3c  add        r3,r12
+    0C0022  3c3c  add        r3,r12
+    0C0024  3c3c  add        r3,r12
+    0C0026  3937  cmp/gt     r3,r9
+    0C0028  3431  .word      3431
+    0C002A  2f2c  cmp/str    r2,r15
+    0C002C  2a28  tst        r2,r10
+    0C002E  2622  mov.l      r2,@r6
+    0C0030  3c3c  add        r3,r12
+    0C0032  3c3c  add        r3,r12
+    0C0034  3c3c  add        r3,r12
+    0C0036  3b3a  subc       r3,r11
+    0C0038  3937  cmp/gt     r3,r9
+    0C003A  3635  dmulu.l    r3,r6
+    0C003C  3332  cmp/hs     r3,r3
+    0C003E  302f  addv       r2,r0
+    0C0040  3c3c  add        r3,r12
+    0C0042  3c3c  add        r3,r12
+    0C0044  3c3c  add        r3,r12
+    0C0046  3e3d  dmuls.l    r3,r14
+    0C0048  3d3c  add        r3,r13
+    0C004A  3c3c  add        r3,r12
+    0C004C  3b3b  subv       r3,r11
+    0C004E  3a3a  subc       r3,r10
+    ... (88 more words, see None)
+
+==============================================================================
+CROSS-REFERENCES INTO CANDIDATE REGIONS
+
+# tuned -> patch/cal: 43 32-bit BE slots referencing [0xbe3ec,0xc2800)
+   007520 000BFFFD  ctx=000072c000006500000bfffd0000720000007220
+   007578 000BFF90  ctx=ffff8496ffff85ae000bff90000bffa0ffff6060
+   00757C 000BFFA0  ctx=ffff85ae000bff90000bffa0ffff60600002676c
+   0078BC 000BFFF2  ctx=ffffffffffff84bd000bfff2000bfff3ffff1860
+   0078C0 000BFFF3  ctx=ffff84bd000bfff2000bfff3ffff1860000bfff4
+   0078C8 000BFFF4  ctx=000bfff3ffff1860000bfff4000bfff7ffff12f0
+   0078CC 000BFFF7  ctx=ffff1860000bfff4000bfff7ffff12f0000bfff8
+   TABLE 0078D4..0078E0 (3 entries)
+      0078D4 000BFFF8  ctx=ffff12f0000bfff8000bfffa
+      0078D8 000BFFFA  ctx=000bfff8000bfffa000bfff0
+      0078DC 000BFFF0  ctx=000bfffa000bfff0ffff12f1
+   0078E4 000BFFFE  ctx=000bfff0ffff12f1000bfffeffff1860ffff1668
+   TABLE 007914..007924 (4 entries)
+      007914 000BFFE0  ctx=ffff9743000bffe0000bffe2
+      007918 000BFFE2  ctx=000bffe0000bffe2000bffe3
+      00791C 000BFFE3  ctx=000bffe2000bffe3000bffe4
+      007920 000BFFE4  ctx=000bffe3000bffe4ffff85d6
+   007928 000BFFE6  ctx=000bffe4ffff85d6000bffe6000bffe8ffffffff
+   00792C 000BFFE8  ctx=ffff85d6000bffe6000bffe8ffffffffffffffff
+   TABLE 007960..007974 (5 entries)
+      007960 000BFFC0  ctx=ffffffff000bffc0000bffc2
+      007964 000BFFC2  ctx=000bffc0000bffc2000bffc3
+      007968 000BFFC3  ctx=000bffc2000bffc3000bffc4
+      00796C 000BFFC4  ctx=000bffc3000bffc4000bffc6
+      007970 000BFFC6  ctx=000bffc4000bffc6ffffffff
+   00858A 000C00FF  ctx=005e00003c5b0005000c00fffe808090900c0009
+   009244 000C0002  ctx=cccd000002580258000c0002070800000000050b
+   00B4F2 000C0040  ctx=0013004e00220015000c0040002600260040004e
+   00B502 000C0040  ctx=0040004e00220015000c0040002600260040004e
+   00B512 000C0040  ctx=0040004e00190015000c0040002600260040004e
+   00B522 000C0040  ctx=0040004e00190015000c0040002600260013004e
+   00B532 000C0040  ctx=0013004e0021001e000c0040002600260013ffea
+   00DE60 000C0001  ctx=38485870ce0000f1000c0001ff00030000000000
+   00E6B0 000C0F0F  ctx=000000007d641900000c0f0f1919190000000000
+   00EBDA 000C1420  ctx=0000000000000000000c14202020202000000000
+   00F9FE 000C0010  ctx=0320000000060008000c00100018002000280030
+   010932 000C0008  ctx=003f004200460014000c00080004000100040000
+   026ED4 000BE500  ctx=74ff441189e5e400000be500000271d06343014d
+   026F14 000BE500  ctx=74fe441189e5e400000be500000271d06343014c
+   026F5A 000BE500  ctx=74ff441189e2e400000be5000009000271d06343
+   026FAA 000BE500  ctx=74ff441189dee400000be5000009000271d04501
+   027114 000BE500  ctx=74fe441189e5e400000be500000272686343014c
+   027162 000BE500  ctx=74ff441189dee400000be5000009000272684501
+   028880 000BE424  ctx=ffffbb6d00008100000be4240002cf180008670c
+   02FF50 000BE48E  ctx=0003479000033640000be48e000345102fe64f22
+   0BAA84 000BE5DC  ctx=ffff32adffff37b4000be5dc2fa62fb62fc62fd6
+
+# tuned -> low stubs: 27 32-bit BE slots referencing [0x6500,0x7a00)
+   001398 00006F00  ctx=000b6ef65c7c000000006f002fd62fe64f224f13
+   001BE4 00006F00  ctx=000b6ef60000f05a00006f004f13906e401e644c
+   004DB2 00006700  ctx=22e8000000000000000067000000a20000000000
+   004DCA 00007100  ctx=22ac000000000000000071000000a20000000000
+   004DE2 00007400  ctx=15860000154e0000000074000000a20000000000
+   004DFA 00007500  ctx=1d64000000000000000075000000820000000000
+   0083DC 00006E5A  ctx=05050a0000ff0c0a00006e5a008028c8030a0a03
+   0085E8 00007800  ctx=32cec08a18140000000078008f00a952521e321e
+   008640 0000767A  ctx=32963c08a93202050000767a524e484400004100
+   008654 00006E55  ctx=0505002001146e3200006e55321e55006e52521e
+   008A2C 00007470  ctx=0300000606ec230000007470907800ff20fe823c
+   008BC0 00006D7B  ctx=960096028000000000006d7b00ff0064060f1a5a
+   008D1A 00007404  ctx=051e0a052d00000000007404000000006eff0000
+   008D20 00006EFF  ctx=000000007404000000006eff0000645f625a006e
+   0094B0 00007530  ctx=4f0001df000000000000753000320000053c0085
+   00B8BE 00006C1A  ctx=000000000000fa0000006c1a69f368ed67e06bc6
+   00B8DE 00007506  ctx=938093809380fa000000750675ba775378f37ded
+   00DD1E 00006500  ctx=0000ffffffffffff000065000810182838506880
+   00EA66 00007070  ctx=383800000000000000007070706c686460605850
+   00ECBA 00006C6C  ctx=889000000000000000006c6c6c6c6c64605c5854
+   00EFEC 00006D6D  ctx=000000000000000000006d6d6d574035281d1612
+   0255F2 00006700  ctx=64a4000000000000000067000000220000000000
+   02560A 00006C00  ctx=72d4000b7ee8000000006c000000010000000000
+   025622 00007000  ctx=67b4000000000000000070000000010000000000
+   02563A 00007100  ctx=57b8000000000000000071000000010000000000
+   025652 00007200  ctx=7650000000000000000072000000010000000000
+   0B7EE0 00006F00  ctx=6053000b6ef6000000006f000000dbce2fe64f13
+
+# stock -> patch range: 18 32-bit BE slots referencing [0xbe3ec,0xc2800)
+   00858A 000C00FF  ctx=005e00003c5b0005000c00fffe808090900c0009
+   009244 000C0002  ctx=cccd000002580258000c0002070800000000050b
+   00B4F2 000C0040  ctx=0013004e00220015000c0040002600260040004e
+   00B502 000C0040  ctx=0040004e00220015000c0040002600260040004e
+   00B512 000C0040  ctx=0040004e00190015000c0040002600260040004e
+   00B522 000C0040  ctx=0040004e00190015000c0040002600260013004e
+   00B532 000C0040  ctx=0013004e0021001e000c0040002600260013ffea
+   00DE60 000C0001  ctx=38485870ce0000f1000c0001ff00030000000000
+   00E6B0 000C0F0F  ctx=000000007d641900000c0f0f1919190000000000
+   00EBDA 000C1420  ctx=0000000000000000000c14202020202000000000
+   00F9FE 000C0010  ctx=0320000000060008000c00100018002000280030
+   010932 000C0008  ctx=003f004200460014000c00080004000100040000
+   026ED4 000BE500  ctx=74ff441189e5e400000be500000271d06343014d
+   026F14 000BE500  ctx=74fe441189e5e400000be500000271d06343014c
+   026F5A 000BE500  ctx=74ff441189e2e400000be5000009000271d06343
+   026FAA 000BE500  ctx=74ff441189dee400000be5000009000271d04501
+   027114 000BE500  ctx=74fe441189e5e400000be500000272686343014c
+   027162 000BE500  ctx=74ff441189dee400000be5000009000272684501
+
+==============================================================================
+LITERAL POOLS (mov.l @(disp,pc)) IN PATCH/STUB CODE
+    0BE42A -> [0BE440]=FFFF32A9  <-- RAM
+    0BE444 -> [0BE484]=FFFF6000  <-- RAM
+    0BE448 -> [0BE488]=AA5555AA
+    0BE45A -> [0BE480]=000C0000  <-- patch/cal
+    0BE494 -> [0BE4D4]=FFFF8000  <-- RAM
+    0BE498 -> [0BE6E8]=FFFFFFA1  <-- RAM
+    0BE49E -> [0BE574]=000BE6D0  <-- patch/cal
+    0BE4CA -> [0BE4D0]=00034214  <-- flash
+    0BE4DE -> [0BE6C8]=FFFF8105  <-- RAM
+    0BE4F2 -> [0BE5D8]=FFFF8006  <-- RAM
+    0BE510 -> [0BE570]=0002F01E  <-- flash
+    0BE524 -> [0BE6C8]=FFFF8105  <-- RAM
+    0BE538 -> [0BE574]=000BE6D0  <-- patch/cal
+    0BE53A -> [0BE5D8]=FFFF8006  <-- RAM
+    0BE55C -> [0BE570]=0002F01E  <-- flash
+    0BE57E -> [0BE6C8]=FFFF8105  <-- RAM
+    0BE592 -> [0BE5D8]=FFFF8006  <-- RAM
+    0BE59E -> [0BE5D0]=FFFF8000  <-- RAM
+    0BE5BC -> [0BE5D4]=0002F01E  <-- flash
+    0BE5DC -> [0BE664]=0008375E  <-- flash
+    0BE5E2 -> [0BE668]=000BAC52  <-- flash
+    0BE5E8 -> [0BE660]=FFFF6000  <-- RAM
+    0BE5F8 -> [0BE66C]=FFFF3402  <-- RAM
+    0BE608 -> [0BE660]=FFFF6000  <-- RAM
+    0BE60A -> [0BE670]=FFFF2199  <-- RAM
+    0BE64C -> [0BE670]=FFFF2199  <-- RAM
+    0BE678 -> [0BE6BC]=FFFF6000  <-- RAM
+    0BE69C -> [0BE6C0]=000C0000  <-- patch/cal
+    0BE6A0 -> [0BE6C4]=FFFF6040  <-- RAM
+    0BE6FA -> [0BE844]=FFFFFFFF  <-- RAM
+    0BE6FE -> [0BE874]=FFFFFFFF  <-- RAM
+    0BE706 -> [0BE98C]=FFFFFFFF  <-- RAM
+    0BE70E -> [0BEA74]=FFFFFFFF  <-- RAM
+
+==============================================================================
+BRANCH TARGETS INTO CANDIDATE REGIONS (whole-image sweep)
+    0073CC bf     0x74c6
+    0073D8 bt     0x73e4
+    0073E2 bt     0x74c6
+    00740A bf     0x740e
+    00744A bf     0x7454
+    007452 bt     0x7458
+    00746C bf     0x7476
+    007474 bt     0x747a
+    00748E bf     0x7498
+    007496 bt     0x749c
+    0074B0 bf     0x74ba
+    0074B8 bt     0x74be
+    00758E bt     0x7632
+    00759A bf     0x761e
+    0075A2 bf     0x761e
+    0075B0 bf     0x7632
+    0075BC bf     0x761e
+    0075C4 bt     0x761e
+    0075D0 bf     0x761e
+    0075DC bf     0x761e
+    0075EE bf     0x75fa
+    00761C bt     0x7632
+    007666 bf     0x770a
+    007672 bf     0x76f6
+    00767A bf     0x76f6
+    007688 bf     0x770a
+    007694 bf     0x76f6
+    00769C bf     0x76f6
+    0076A8 bf     0x76f6
+    0076B4 bf     0x76f6
+    0076C6 bf     0x76d2
+    ... truncated

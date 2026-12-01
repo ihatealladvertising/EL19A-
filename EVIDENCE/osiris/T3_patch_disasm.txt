@@ -1,0 +1,402 @@
+0BE3EC  ffff  .word      ffff
+0BE3EE  ffff  .word      ffff
+0BE3F0  4d4b  jsr/n      @r13
+0BE3F2  2d55  mov.w      r5,@-r13
+0BE3F4  6c74  mov.b      @r7+,r12
+0BE3F6  7261  add        #97,r2
+0BE3F8  2052  mov.l      r5,@r0
+0BE3FA  4f4d  .word      4f4d
+0BE3FC  2050  mov.b      r5,@r0
+0BE3FE  6174  mov.b      @r7+,r1
+0BE400  6368  swap.b     r6,r3
+0BE402  2076  mov.l      r7,@-r0
+0BE404  2031  mov.w      r3,@r0
+0BE406  2e30  mov.b      r3,@r14
+0BE408  3320  cmp/eq     r2,r3
+0BE40A  436f  mac.w      @r6+,@r3+
+0BE40C  7079  add        #121,r0
+0BE40E  7269  add        #105,r2
+0BE410  6768  swap.b     r6,r7
+0BE412  7420  add        #32,r4
+0BE414  5570  mov.l      @(0,r7),r5
+0BE416  5265  mov.l      @(20,r6),r2
+0BE418  762c  add        #44,r6
+0BE41A  204c  cmp/str    r4,r0
+0BE41C  4c43  .word      4c43
+0BE41E  2032  mov.l      r3,@r0
+0BE420  3030  cmp/eq     r3,r0
+0BE422  3700  cmp/eq     r0,r7
+0BE424  2f46  mov.l      r4,@-r15
+0BE426  2f56  mov.l      r5,@-r15
+0BE428  2f66  mov.l      r6,@-r15
+0BE42A  d605  mov.l      0xbe440,r6
+0BE42C  e0b1  mov        #-79,r0
+0BE42E  600c  extu.b     r0,r0
+0BE430  006c  mov.b      @(r0,r6),r0
+0BE432  cb01  or         #1,r0
+0BE434  6203  mov        r0,r2
+0BE436  e0b1  mov        #-79,r0
+0BE438  600c  extu.b     r0,r0
+0BE43A  0624  mov.b      r2,@(r0,r6)
+0BE43C  a002  bra        0xbe444
+0BE43E  0009  nop        
+0BE440  ffff  .word      ffff
+0BE442  32a9  .word      32a9
+0BE444  d50f  mov.l      0xbe484,r5
+0BE446  5451  mov.l      @(4,r5),r4
+0BE448  d60f  mov.l      0xbe488,r6
+0BE44A  3640  cmp/eq     r4,r6
+0BE44C  890d  bt         0xbe46a
+0BE44E  1561  mov.l      r6,@(4,r5)
+0BE450  e600  mov        #0,r6
+0BE452  2562  mov.l      r6,@r5
+0BE454  1562  mov.l      r6,@(8,r5)
+0BE456  1563  mov.l      r6,@(12,r5)
+0BE458  7540  add        #64,r5
+0BE45A  d409  mov.l      0xbe480,r4
+0BE45C  9616  mov.w      0xbe48c,r6
+0BE45E  6042  mov.l      @r4,r0
+0BE460  2502  mov.l      r0,@r5
+0BE462  7404  add        #4,r4
+0BE464  7504  add        #4,r5
+0BE466  4610  dt         r6
+0BE468  8bf9  bf         0xbe45e
+0BE46A  66f6  mov.l      @r15+,r6
+0BE46C  65f6  mov.l      @r15+,r5
+0BE46E  000b  rts        
+0BE470  64f6  mov.l      @r15+,r4
+0BE472  0009  nop        
+0BE474  0009  nop        
+0BE476  0009  nop        
+0BE478  0009  nop        
+0BE47A  0009  nop        
+0BE47C  0009  nop        
+0BE47E  0009  nop        
+0BE480  000c  mov.b      @(r0,r0),r0
+0BE482  0000  .word      0000
+0BE484  ffff  .word      ffff
+0BE486  6000  mov.b      @r0,r0
+0BE488  aa55  bra        0xbd936
+0BE48A  55aa  mov.l      @(40,r10),r5
+0BE48C  0200  .word      0200
+0BE48E  6053  mov        r5,r0
+0BE490  8811  cmp/eq     #17,r0
+0BE492  8b1a  bf         0xbe4ca
+0BE494  d20f  mov.l      0xbe4d4,r2
+0BE496  8423  mov.b      @(3,r2),r0
+0BE498  d193  mov.l      0xbe6e8,r1
+0BE49A  3010  cmp/eq     r1,r0
+0BE49C  8b14  bf         0xbe4c8
+0BE49E  d035  mov.l      0xbe574,r0
+0BE4A0  e114  mov        #20,r1
+0BE4A2  001c  mov.b      @(r0,r1),r0
+0BE4A4  2008  tst        r0,r0
+0BE4A6  890c  bt         0xbe4c2
+0BE4A8  8425  mov.b      @(5,r2),r0
+0BE4AA  8801  cmp/eq     #1,r0
+0BE4AC  8b01  bf         0xbe4b2
+0BE4AE  a013  bra        0xbe4d8
+0BE4B0  0009  nop        
+0BE4B2  8802  cmp/eq     #2,r0
+0BE4B4  8b01  bf         0xbe4ba
+0BE4B6  a05f  bra        0xbe578
+0BE4B8  0009  nop        
+0BE4BA  8803  cmp/eq     #3,r0
+0BE4BC  8b01  bf         0xbe4c2
+0BE4BE  a02e  bra        0xbe51e
+0BE4C0  0009  nop        
+0BE4C2  e512  mov        #18,r5
+0BE4C4  a001  bra        0xbe4ca
+0BE4C6  0009  nop        
+0BE4C8  e511  mov        #17,r5
+0BE4CA  d201  mov.l      0xbe4d0,r2
+0BE4CC  422b  jmp        @r2
+0BE4CE  0009  nop        
+0BE4D0  0003  bsrf       r0
+0BE4D2  4214  .word      4214
+0BE4D4  ffff  .word      ffff
+0BE4D6  8000  mov.b      r0,@(0,r0)
+0BE4D8  2fe6  mov.l      r14,@-r15
+0BE4DA  4f22  sts.l      pr,@-r15
+0BE4DC  4f13  stc.l      gbr,@-r15
+0BE4DE  d07a  mov.l      0xbe6c8,r0
+0BE4E0  401e  ldc        r0,gbr
+0BE4E2  c400  mov.b      @(0,gbr),r0
+0BE4E4  e3e1  mov        #-31,r3
+0BE4E6  0212  stc        gbr,r2
+0BE4E8  640c  extu.b     r0,r4
+0BE4EA  7205  add        #5,r2
+0BE4EC  6043  mov        r4,r0
+0BE4EE  0234  mov.b      r3,@(r0,r2)
+0BE4F0  7201  add        #1,r2
+0BE4F2  d139  mov.l      0xbe5d8,r1
+0BE4F4  6511  mov.w      @r1,r5
+0BE4F6  4528  shll16     r5
+0BE4F8  8511  mov.w      @(2,r1),r0
+0BE4FA  600d  extu.w     r0,r0
+0BE4FC  350c  add        r0,r5
+0BE4FE  6043  mov        r4,r0
+0BE500  ee20  mov        #32,r14
+0BE502  6150  mov.b      @r5,r1
+0BE504  0214  mov.b      r1,@(r0,r2)
+0BE506  7201  add        #1,r2
+0BE508  7501  add        #1,r5
+0BE50A  7eff  add        #-1,r14
+0BE50C  2ee8  tst        r14,r14
+0BE50E  8bf8  bf         0xbe502
+0BE510  d217  mov.l      0xbe570,r2
+0BE512  420b  jsr        @r2
+0BE514  e522  mov        #34,r5
+0BE516  4f17  ldc.l      @r15+,gbr
+0BE518  4f26  lds.l      @r15+,pr
+0BE51A  000b  rts        
+0BE51C  6ef6  mov.l      @r15+,r14
+0BE51E  2fe6  mov.l      r14,@-r15
+0BE520  4f22  sts.l      pr,@-r15
+0BE522  4f13  stc.l      gbr,@-r15
+0BE524  d068  mov.l      0xbe6c8,r0
+0BE526  401e  ldc        r0,gbr
+0BE528  c400  mov.b      @(0,gbr),r0
+0BE52A  e3e1  mov        #-31,r3
+0BE52C  0212  stc        gbr,r2
+0BE52E  640c  extu.b     r0,r4
+0BE530  7205  add        #5,r2
+0BE532  6043  mov        r4,r0
+0BE534  0234  mov.b      r3,@(r0,r2)
+0BE536  7201  add        #1,r2
+0BE538  d50e  mov.l      0xbe574,r5
+0BE53A  d127  mov.l      0xbe5d8,r1
+0BE53C  6010  mov.b      @r1,r0
+0BE53E  600c  extu.b     r0,r0
+0BE540  c903  and        #3,r0
+0BE542  4008  shll2      r0
+0BE544  4008  shll2      r0
+0BE546  4000  shll       r0
+0BE548  350c  add        r0,r5
+0BE54A  6043  mov        r4,r0
+0BE54C  ee20  mov        #32,r14
+0BE54E  6150  mov.b      @r5,r1
+0BE550  0214  mov.b      r1,@(r0,r2)
+0BE552  7201  add        #1,r2
+0BE554  7501  add        #1,r5
+0BE556  7eff  add        #-1,r14
+0BE558  2ee8  tst        r14,r14
+0BE55A  8bf8  bf         0xbe54e
+0BE55C  d204  mov.l      0xbe570,r2
+0BE55E  420b  jsr        @r2
+0BE560  e522  mov        #34,r5
+0BE562  4f17  ldc.l      @r15+,gbr
+0BE564  4f26  lds.l      @r15+,pr
+0BE566  000b  rts        
+0BE568  6ef6  mov.l      @r15+,r14
+0BE56A  0009  nop        
+0BE56C  0009  nop        
+0BE56E  0009  nop        
+0BE570  0002  stc        sr,r0
+0BE572  f01e  .word      f01e
+0BE574  000b  rts        
+0BE576  e6d0  mov        #-48,r6
+0BE578  2fe6  mov.l      r14,@-r15
+0BE57A  4f22  sts.l      pr,@-r15
+0BE57C  4f13  stc.l      gbr,@-r15
+0BE57E  d052  mov.l      0xbe6c8,r0
+0BE580  401e  ldc        r0,gbr
+0BE582  c400  mov.b      @(0,gbr),r0
+0BE584  e3e1  mov        #-31,r3
+0BE586  0212  stc        gbr,r2
+0BE588  640c  extu.b     r0,r4
+0BE58A  7205  add        #5,r2
+0BE58C  6043  mov        r4,r0
+0BE58E  0234  mov.b      r3,@(r0,r2)
+0BE590  7201  add        #1,r2
+0BE592  d111  mov.l      0xbe5d8,r1
+0BE594  6511  mov.w      @r1,r5
+0BE596  4528  shll16     r5
+0BE598  8511  mov.w      @(2,r1),r0
+0BE59A  600d  extu.w     r0,r0
+0BE59C  350c  add        r0,r5
+0BE59E  d20c  mov.l      0xbe5d0,r2
+0BE5A0  6020  mov.b      @r2,r0
+0BE5A2  c93f  and        #63,r0
+0BE5A4  70fa  add        #-6,r0
+0BE5A6  4015  cmp/pl     r0
+0BE5A8  8b08  bf         0xbe5bc
+0BE5AA  6e03  mov        r0,r14
+0BE5AC  720a  add        #10,r2
+0BE5AE  6120  mov.b      @r2,r1
+0BE5B0  2510  mov.b      r1,@r5
+0BE5B2  7201  add        #1,r2
+0BE5B4  7501  add        #1,r5
+0BE5B6  7eff  add        #-1,r14
+0BE5B8  2ee8  tst        r14,r14
+0BE5BA  8bf8  bf         0xbe5ae
+0BE5BC  d205  mov.l      0xbe5d4,r2
+0BE5BE  420b  jsr        @r2
+0BE5C0  e502  mov        #2,r5
+0BE5C2  4f17  ldc.l      @r15+,gbr
+0BE5C4  4f26  lds.l      @r15+,pr
+0BE5C6  000b  rts        
+0BE5C8  6ef6  mov.l      @r15+,r14
+0BE5CA  0009  nop        
+0BE5CC  0009  nop        
+0BE5CE  0009  nop        
+0BE5D0  ffff  .word      ffff
+0BE5D2  8000  mov.b      r0,@(0,r0)
+0BE5D4  0002  stc        sr,r0
+0BE5D6  f01e  .word      f01e
+0BE5D8  ffff  .word      ffff
+0BE5DA  8006  mov.b      r0,@(6,r0)
+0BE5DC  d221  mov.l      0xbe664,r2
+0BE5DE  420b  jsr        @r2
+0BE5E0  0009  nop        
+0BE5E2  d221  mov.l      0xbe668,r2
+0BE5E4  420b  jsr        @r2
+0BE5E6  0009  nop        
+0BE5E8  d21d  mov.l      0xbe660,r2
+0BE5EA  6021  mov.w      @r2,r0
+0BE5EC  600d  extu.w     r0,r0
+0BE5EE  2008  tst        r0,r0
+0BE5F0  890a  bt         0xbe608
+0BE5F2  70ff  add        #-1,r0
+0BE5F4  2201  mov.w      r0,@r2
+0BE5F6  c820  tst        #32,r0
+0BE5F8  d21c  mov.l      0xbe66c,r2
+0BE5FA  6020  mov.b      @r2,r0
+0BE5FC  8b02  bf         0xbe604
+0BE5FE  c9fb  and        #251,r0
+0BE600  a001  bra        0xbe606
+0BE602  0009  nop        
+0BE604  cb04  or         #4,r0
+0BE606  2200  mov.b      r0,@r2
+0BE608  d215  mov.l      0xbe660,r2
+0BE60A  d319  mov.l      0xbe670,r3
+0BE60C  6030  mov.b      @r3,r0
+0BE60E  c90a  and        #10,r0
+0BE610  6303  mov        r0,r3
+0BE612  8422  mov.b      @(2,r2),r0
+0BE614  2008  tst        r0,r0
+0BE616  8b02  bf         0xbe61e
+0BE618  e000  mov        #0,r0
+0BE61A  a011  bra        0xbe640
+0BE61C  8023  mov.b      r0,@(3,r2)
+0BE61E  8808  cmp/eq     #8,r0
+0BE620  8b0e  bf         0xbe640
+0BE622  6033  mov        r3,r0
+0BE624  c802  tst        #2,r0
+0BE626  8903  bt         0xbe630
+0BE628  8423  mov.b      @(3,r2),r0
+0BE62A  7001  add        #1,r0
+0BE62C  a008  bra        0xbe640
+0BE62E  8023  mov.b      r0,@(3,r2)
+0BE630  2008  tst        r0,r0
+0BE632  8b05  bf         0xbe640
+0BE634  8423  mov.b      @(3,r2),r0
+0BE636  600c  extu.b     r0,r0
+0BE638  4018  shll8      r0
+0BE63A  4009  shlr2      r0
+0BE63C  b01a  bsr        0xbe674
+0BE63E  2201  mov.w      r0,@r2
+0BE640  6033  mov        r3,r0
+0BE642  8022  mov.b      r0,@(2,r2)
+0BE644  4f17  ldc.l      @r15+,gbr
+0BE646  4f26  lds.l      @r15+,pr
+0BE648  000b  rts        
+0BE64A  0009  nop        
+0BE64C  d408  mov.l      0xbe670,r4
+0BE64E  6040  mov.b      @r4,r0
+0BE650  000b  rts        
+0BE652  c902  and        #2,r0
+0BE654  0009  nop        
+0BE656  0009  nop        
+0BE658  0009  nop        
+0BE65A  0009  nop        
+0BE65C  0009  nop        
+0BE65E  0009  nop        
+0BE660  ffff  .word      ffff
+0BE662  6000  mov.b      @r0,r0
+0BE664  0008  clrt       
+0BE666  375e  addc       r5,r7
+0BE668  000b  rts        
+0BE66A  ac52  bra        0xbdf12
+0BE66C  ffff  .word      ffff
+0BE66E  3402  cmp/hs     r0,r4
+0BE670  ffff  .word      ffff
+0BE672  2199  and        r9,r1
+0BE674  2f56  mov.l      r5,@-r15
+0BE676  2f66  mov.l      r6,@-r15
+0BE678  d210  mov.l      0xbe6bc,r2
+0BE67A  8423  mov.b      @(3,r2),r0
+0BE67C  c90f  and        #15,r0
+0BE67E  5323  mov.l      @(12,r2),r3
+0BE680  4308  shll2      r3
+0BE682  4308  shll2      r3
+0BE684  230b  or         r0,r3
+0BE686  1233  mov.l      r3,@(12,r2)
+0BE688  2008  tst        r0,r0
+0BE68A  8912  bt         0xbe6b2
+0BE68C  e505  mov        #5,r5
+0BE68E  3056  cmp/hi     r5,r0
+0BE690  890f  bt         0xbe6b2
+0BE692  8028  mov.b      r0,@(8,r2)
+0BE694  70ff  add        #-1,r0
+0BE696  9319  mov.w      0xbe6cc,r3
+0BE698  230e  mulu.w     r0,r3
+0BE69A  001a  sts        macl,r0
+0BE69C  d308  mov.l      0xbe6c0,r3
+0BE69E  330c  add        r0,r3
+0BE6A0  d508  mov.l      0xbe6c4,r5
+0BE6A2  9613  mov.w      0xbe6cc,r6
+0BE6A4  4609  shlr2      r6
+0BE6A6  6032  mov.l      @r3,r0
+0BE6A8  2502  mov.l      r0,@r5
+0BE6AA  7304  add        #4,r3
+0BE6AC  7504  add        #4,r5
+0BE6AE  4610  dt         r6
+0BE6B0  8bf9  bf         0xbe6a6
+0BE6B2  66f6  mov.l      @r15+,r6
+0BE6B4  65f6  mov.l      @r15+,r5
+0BE6B6  000b  rts        
+0BE6B8  0009  nop        
+0BE6BA  0009  nop        
+0BE6BC  ffff  .word      ffff
+0BE6BE  6000  mov.b      @r0,r0
+0BE6C0  000c  mov.b      @(r0,r0),r0
+0BE6C2  0000  .word      0000
+0BE6C4  ffff  .word      ffff
+0BE6C6  6040  mov.b      @r4,r0
+0BE6C8  ffff  .word      ffff
+0BE6CA  8105  mov.w      r0,@(10,r0)
+0BE6CC  0800  .word      0800
+0BE6CE  0009  nop        
+0BE6D0  5550  mov.l      @(0,r5),r5
+0BE6D2  5256  mov.l      @(24,r5),r2
+0BE6D4  0000  .word      0000
+0BE6D6  0002  stc        sr,r0
+0BE6D8  ffff  .word      ffff
+0BE6DA  ff01  .word      ff01
+0BE6DC  04ff  mac.l      @r15+,@r4+
+0BE6DE  ffff  .word      ffff
+0BE6E0  ffff  .word      ffff
+0BE6E2  ffff  .word      ffff
+0BE6E4  ffff  .word      ffff
+0BE6E6  ffff  .word      ffff
+0BE6E8  ffff  .word      ffff
+0BE6EA  ffa1  .word      ffa1
+0BE6EC  4f53  .word      4f53
+0BE6EE  5253  mov.l      @(12,r5),r2
+0BE6F0  0000  .word      0000
+0BE6F2  e1bc  mov        #-68,r1
+0BE6F4  0000  .word      0000
+0BE6F6  e1cc  mov        #-52,r1
+0BE6F8  0000  .word      0000
+0BE6FA  dd52  mov.l      0xbe844,r13
+0BE6FC  0000  .word      0000
+0BE6FE  df5d  mov.l      0xbe874,r15
+0BE700  0000  .word      0000
+0BE702  e049  mov        #73,r0
+0BE704  0000  .word      0000
+0BE706  dfa1  mov.l      0xbe98c,r15
+0BE708  0000  .word      0000
+0BE70A  faec  .word      faec
+0BE70C  0000  .word      0000
+0BE70E  dfd9  mov.l      0xbea74,r15
