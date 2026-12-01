@@ -75,8 +75,23 @@ SOURCE_PINS = {
 }
 
 
+def display_path(path) -> str:
+    """Return a stable repo-relative POSIX path so outputs are machine-independent."""
+    p = Path(path)
+    try:
+        return p.resolve().relative_to(REPO).as_posix()
+    except ValueError:
+        return p.as_posix()
+
+
+def resolve_path(path) -> Path:
+    p = Path(path)
+    return p if p.is_absolute() else REPO / p
+
+
 def sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
+    p = resolve_path(path)
+    return hashlib.sha256(p.read_bytes()).hexdigest() if p.exists() else None
 
 
 def sha256_text(text: str) -> str:
@@ -86,11 +101,11 @@ def sha256_text(text: str) -> str:
 def pin_source(key: str) -> dict:
     path = SOURCE_PINS[key]
     if not path.exists():
-        return {"key": key, "path": str(path), "status": "UNAVAILABLE", "exists": False}
+        return {"key": key, "path": display_path(path), "status": "UNAVAILABLE", "exists": False}
     data = path.read_bytes()
     return {
         "key": key,
-        "path": str(path),
+        "path": display_path(path),
         "size_bytes": len(data),
         "raw_byte_sha256": sha256_bytes(data),
         "status": "PRESENT",
@@ -103,17 +118,19 @@ def sha256_bytes(data: bytes) -> str:
 
 
 def read_tsv(path):
-    if not Path(path).exists():
+    p = resolve_path(path)
+    if not p.exists():
         return []
-    with Path(path).open("r", encoding="utf-8", newline="") as f:
+    with p.open("r", encoding="utf-8", newline="") as f:
         reader = csv.DictReader(f, delimiter="\t")
         return list(reader)
 
 
 def read_csv(path):
-    if not Path(path).exists():
+    p = resolve_path(path)
+    if not p.exists():
         return []
-    with Path(path).open("r", encoding="utf-8", newline="") as f:
+    with p.open("r", encoding="utf-8", newline="") as f:
         reader = csv.DictReader(f)
         return list(reader)
 
@@ -121,7 +138,7 @@ def read_csv(path):
 def parse_findings_index(path) -> dict:
     """Extract FND/REC IDs and dispositions from FINDINGS/INDEX.md."""
     findings = {}
-    p = Path(path) if not isinstance(path, Path) else path
+    p = resolve_path(path)
     if not p.exists():
         return findings
     text = p.read_text(encoding="utf-8")
@@ -144,7 +161,7 @@ def parse_findings_index(path) -> dict:
 def load_active_wos(path):
     """Parse active_work_orders.md JSON queue block and Recent Closed table."""
     result = {"queues": {}, "closed": []}
-    p = Path(path)
+    p = resolve_path(path)
     if not p.exists():
         return result
     text = p.read_text(encoding="utf-8")
@@ -340,7 +357,7 @@ def analyze_gaps(pins, findings_index, active_wos):
                 trigger=f"structural_status={structural_status or 'absent_target_row'}",
                 join_keys={"address": addr, "address_space": addr_space},
                 disposition="Preserve as definition-only/retain-for-later; do not infer absence from XML coverage",
-                source_path=str(pins["structural_readiness"]["path"]),
+                source_path=display_path(pins["structural_readiness"]["path"]),
                 source_line=row.get("source_line", "NONE"),
                 source_blob_sha1=pins["structural_readiness"].get("raw_byte_sha256"),
                 address_space=addr_space,
@@ -364,7 +381,7 @@ def analyze_gaps(pins, findings_index, active_wos):
                 trigger=f"HOLD_STRUCTURAL_CONFLICT or overlap: {overlap_status or 'none'}",
                 join_keys={"address": addr, "element_type": element_type, "dim1": dim1, "dim2": dim2, "byte_length": byte_length},
                 disposition="HOLD only for concrete structural/integrity defect; state smallest discriminator",
-                source_path=str(pins["structural_readiness"]["path"]),
+                source_path=display_path(pins["structural_readiness"]["path"]),
                 source_line=row.get("source_line", "NONE"),
                 source_blob_sha1=pins["structural_readiness"].get("raw_byte_sha256"),
                 address_space=addr_space,
@@ -388,7 +405,7 @@ def analyze_gaps(pins, findings_index, active_wos):
                 trigger=f"runtime_status={runtime_status}; reader/consumer absent or WO70006 blocked",
                 join_keys={"address": addr, "address_space": addr_space, "target_rom_sha256": ROM_SHA256},
                 disposition="Record as enrichment; do not block raw/provisional definition inclusion",
-                source_path=str(pins["structural_readiness"]["path"]),
+                source_path=display_path(pins["structural_readiness"]["path"]),
                 source_line=row.get("source_line", "NONE"),
                 source_blob_sha1=pins["structural_readiness"].get("raw_byte_sha256"),
                 address_space=addr_space,
@@ -412,7 +429,7 @@ def analyze_gaps(pins, findings_index, active_wos):
                 trigger=f"ambiguous/malformed domain: reg_status={reg_status}, normalized={address_normalized or 'UNRESOLVED'}",
                 join_keys={"address": addr, "address_space": addr_space, "address_normalized": address_normalized or "UNRESOLVED"},
                 disposition="Keep domains disjoint; unresolved global identity stays UNRESOLVED_GLOBAL",
-                source_path=str(pins["address_register"]["path"]),
+                source_path=display_path(pins["address_register"]["path"]),
                 source_line=row.get("source_line", "NONE"),
                 source_blob_sha1=pins["address_register"].get("raw_byte_sha256"),
                 address_space=addr_space,
@@ -436,7 +453,7 @@ def analyze_gaps(pins, findings_index, active_wos):
                 trigger=f"semantic_status={semantic_status}; unresolved FND/REC conflict",
                 join_keys={"address": addr, "findings_record_ids": findings_ids},
                 disposition="Semantic enrichment only; no donor name/unit/conversion/physical meaning promoted",
-                source_path=str(pins["findings_index"]["path"]),
+                source_path=display_path(pins["findings_index"]["path"]),
                 source_line=row.get("source_line", "NONE"),
                 source_blob_sha1=pins["findings_index"].get("raw_byte_sha256"),
                 address_space=addr_space,
@@ -460,7 +477,7 @@ def analyze_gaps(pins, findings_index, active_wos):
                 trigger="donor-only lead with exact/same-geometry donor pair, no target XML presence",
                 join_keys={"address": addr, "donor_crossref_hit": "TRUE"},
                 disposition="Type as donor, non-target-proof; never populate target name/unit/axis/scaling",
-                source_path=str(pins["structural_readiness"]["path"]),
+                source_path=display_path(pins["structural_readiness"]["path"]),
                 source_line=row.get("source_line", "NONE"),
                 source_blob_sha1=pins["structural_readiness"].get("raw_byte_sha256"),
                 address_space=addr_space,
@@ -484,7 +501,7 @@ def analyze_gaps(pins, findings_index, active_wos):
                 trigger="definition-only row with HOLD or omission",
                 join_keys={"address": addr, "xml_object_id": row.get("candidate_id", "")},
                 disposition="Preserve omission/hold reason; no automatic inclusion or reopening",
-                source_path=str(pins["structural_readiness"]["path"]),
+                source_path=display_path(pins["structural_readiness"]["path"]),
                 source_line=row.get("source_line", "NONE"),
                 source_blob_sha1=pins["structural_readiness"].get("raw_byte_sha256"),
                 address_space=addr_space,
@@ -533,7 +550,7 @@ def analyze_gaps(pins, findings_index, active_wos):
                 trigger="optional provider absent: rom_absent or reader_source_absent",
                 join_keys={"address": addr, "provider": "target_rom_or_reader"},
                 disposition="Explicit UNAVAILABLE; never empty success; no command gating on absent optional provider",
-                source_path=str(pins["structural_readiness"]["path"]),
+                source_path=display_path(pins["structural_readiness"]["path"]),
                 source_line=row.get("source_line", "NONE"),
                 source_blob_sha1=pins["structural_readiness"].get("raw_byte_sha256"),
                 address_space=addr_space,

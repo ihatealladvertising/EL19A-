@@ -38,6 +38,25 @@ class PinIntegrityTests(unittest.TestCase):
         self.assertTrue(all(c in "0123456789abcdef" for c in gen.ROM_SHA256))
 
 
+class PathPortabilityTests(unittest.TestCase):
+    """A15: Source paths must be repo-relative so outputs are machine-independent."""
+
+    def test_display_path_is_repo_relative(self):
+        for key, path in gen.SOURCE_PINS.items():
+            shown = gen.display_path(path)
+            self.assertFalse(Path(shown).is_absolute(), f"{key}: {shown}")
+            self.assertNotIn(":", shown, f"{key}: drive-qualified path leaked")
+            self.assertNotIn("\\", shown, f"{key}: platform separator leaked")
+            self.assertEqual((gen.REPO / Path(shown)).resolve(), Path(path).resolve())
+
+    def test_source_pins_emit_relative_paths(self):
+        for key in gen.SOURCE_PINS:
+            pin = gen.pin_source(key)
+            self.assertEqual(pin["path"], gen.display_path(gen.SOURCE_PINS[key]))
+            self.assertNotIn(":", pin["path"])
+            self.assertNotIn("\\", pin["path"])
+
+
 class GapTaxonomyTests(unittest.TestCase):
     """A02: Gap taxonomy — all nine G01-G09 classes with fixed order."""
 
