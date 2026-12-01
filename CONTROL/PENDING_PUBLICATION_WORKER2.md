@@ -3,7 +3,7 @@
 > HISTORICAL RECORD ONLY — NOT A LIVE QUEUE. This file preserves prior Worker 2 publication packages and readback notes. Current Worker 2 assignment, FIFO depth and readiness are defined only by the structured queue block in CONTROL/active_work_orders.md.
 
 **Updated:** 2026-11-30
-**Live authority:** CONTROL/active_work_orders.md and CONTROL/WO_LIVE_INDEX.md
+**Current assignment authority:** CONTROL/active_work_orders.md. This file is a historical publication record only; it is not a live queue or mandatory pending-package ledger.
 
 
 ## Published (no further action)
