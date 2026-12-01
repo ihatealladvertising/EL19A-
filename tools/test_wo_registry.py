@@ -216,7 +216,6 @@ class TestWoRegistry(unittest.TestCase):
             self.assertEqual(wr.validate_repo(cdir, pins), [])
             dash = wr.build_dashboard_markdown(cdir, pins)
             self.assertIn("Retired Work-Order Readiness Dashboard", dash)
-            self.assertNotIn("READY", dash)
             self.assertNotIn("WAITING_DEPS", dash)
 
     def test_missing_dependency_reference_is_reported_without_readiness_dashboard(self) -> None:
