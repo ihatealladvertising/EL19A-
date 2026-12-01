@@ -189,8 +189,7 @@ def parse_wo_file(path: pathlib.Path, pins: Dict[str, Any]) -> Optional[WorkOrde
                 owner="",
                 lane=infer_lane(num_id, pins),
                 claimed_at=None,
-                lease_hours=int(pins.get("default_lease_hours", 24)),
-                target_scope=[],
+                    target_scope=[],
                 depends_on=[],
                 branch="",
                 has_meta=True,
@@ -574,13 +573,14 @@ def render_init_wo(
     lane: str,
     owner: str,
     priority: str,
-    scope: List[str],
-    depends_on: List[str],
-    branch: str,
-    claimed_at: str,
-    status: str = "CLAIMED",
+    scope: Optional[List[str]] = None,
+    depends_on: Optional[List[str]] = None,
+    branch: str = "main",
+    claimed_at: str = "",
+    status: str = "RESERVED",
     lease_hours: int = 24,
 ) -> str:
+    """Render a simple WO. Legacy scope/claim arguments are accepted but ignored."""
     meta = {
         "wo_id": wo_id,
         "title": title,
@@ -588,30 +588,24 @@ def render_init_wo(
         "status": status,
         "priority": priority,
         "owner": owner,
-        "claimed_at": claimed_at,
-        "lease_hours": lease_hours,
-        "target_scope": scope,
-        "depends_on": depends_on,
-        "branch": branch,
+        "depends_on": depends_on or [],
+        "branch": "main",
     }
     meta_json = json.dumps(meta, indent=2)
     return (
-        f"# {wo_id} — {title}\n\n"
-        f"<!-- WO_META_START -->\n{meta_json}\n<!-- WO_META_END -->\n\n"
-        f"**Status:** {status}  \n"
-        f"**Priority:** {priority}  \n"
-        f"**Owner:** `{owner}` (`{lane}` lane)  \n"
-        f"**Claimed:** {claimed_at} (lease {lease_hours}h)  \n"
-        f"**Target Scope:** {', '.join(f'`{s}`' for s in scope)}  \n\n"
-        "## Objective\n\n"
-        "- State bounded question and stop condition.\n\n"
-        "## Evidence & Findings\n\n"
-        "- Record verified PC/ROM/RAM findings here.\n\n"
-        "## Deliverables & Integration State\n\n"
-        "- No edits to shared registers (`CONTROL/active_work_orders.md`, `CONTROL/WO_LIVE_INDEX.md`) or immutable artifacts.\n"
+        f"# {wo_id} — {title}\\n\\n"
+        f"<!-- WO_META_START -->\\n{meta_json}\\n<!-- WO_META_END -->\\n\\n"
+        f"**Status:** {status}  \\n"
+        f"**Priority:** {priority}  \\n"
+        f"**Owner:** `{owner}` (`{lane}` lane)  \\n"
+        "**Branch:** `main`  \\n\\n"
+        "## Objective\\n\\n"
+        "- State the bounded question, inputs, useful steps and stop condition.\\n\\n"
+        "## Evidence and result\\n\\n"
+        "- Record source references, observations, conclusion, uncertainty and limitations.\\n\\n"
+        "## Findings disposition\\n\\n"
+        "- PROMOTE, RECONCILE or RECORD_ONLY, with a short reason.\\n"
     )
-
-
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="EL19A Work-Order Ownership Validator & Register Builder")
     parser.add_argument("--control-dir", type=pathlib.Path, default=DEFAULT_CONTROL_DIR)
@@ -624,23 +618,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_val.add_argument("--allow-pins-edit", action="store_true")
     p_val.add_argument("--strict-all", action="store_true")
 
-    p_reb = sub.add_parser("rebuild", help="Deterministically rebuild live index and/or register dashboard")
+    p_reb = sub.add_parser("rebuild", help="Legacy no-op: readiness dashboard is retired")
     p_reb.add_argument("--out", type=pathlib.Path, default=DEFAULT_CONTROL_DIR / "WO_LIVE_INDEX.md")
     p_reb.add_argument("--inject-register", type=pathlib.Path, default=None)
     p_reb.add_argument("--now", type=str, default=None, help="Override UTC reference clock (ISO-8601)")
 
-    p_next = sub.add_parser("next-id", help="Show next free WO ID in a lane and active scope locks")
+    p_next = sub.add_parser("next-id", help="Show the next free WO ID in a lane")
     p_next.add_argument("--lane", required=True)
     p_next.add_argument("--remote", action="store_true", help="Also query GitHub main branch over HTTPS")
 
-    p_init = sub.add_parser("init", help="Create a compliant structured v4 WO file in an assigned lane")
+    p_init = sub.add_parser("init", help="Create a simple structured WO file in an assigned lane")
     p_init.add_argument("--lane", required=True)
     p_init.add_argument("--owner", required=True)
     p_init.add_argument("--title", required=True)
     p_init.add_argument("--priority", default="P1", choices=sorted(ALLOWED_PRIORITIES))
-    p_init.add_argument("--scope", nargs="+", required=True)
     p_init.add_argument("--depends-on", nargs="*", default=[])
-    p_init.add_argument("--status", default="CLAIMED", choices=sorted(ALLOWED_STATUSES))
+    p_init.add_argument("--status", default="RESERVED", choices=sorted(ALLOWED_STATUSES))
     p_init.add_argument("--wo-id", default=None, help="Explicit WOxxxxx ID (auto-allocated if omitted)")
     p_init.add_argument("--branch", default=None)
     p_init.add_argument("--remote", action="store_true")
@@ -679,9 +672,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.cmd == "next-id":
         nxt, active = compute_next_id(args.control_dir, pins, args.lane, use_remote=args.remote)
         print(f"NEXT_ID=WO{nxt} (lane={args.lane})")
-        print(f"ACTIVE_CLAIMED={len(active)}")
-        for r in active:
-            print(f"  {r.wo_id} owner={r.owner or 'legacy'} scope={r.target_scope}")
         return 0
 
     if args.cmd == "init":
@@ -699,17 +689,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(f"Refusing to overwrite existing {target}", file=sys.stderr)
             return 2
         now_str = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        branch = args.branch or f"{args.lane}/{wo_id.lower()}"
+        branch = "main"
         content = render_init_wo(
             wo_id=wo_id,
             title=args.title,
             lane=args.lane,
             owner=args.owner,
             priority=args.priority,
-            scope=args.scope,
             depends_on=args.depends_on,
             branch=branch,
-            claimed_at=now_str,
             status=args.status,
             lease_hours=int(pins.get("default_lease_hours", 24)),
         )
