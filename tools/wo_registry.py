@@ -75,12 +75,13 @@ class WorkOrderRecord:
     priority: str
     owner: str
     lane: str
-    claimed_at: Optional[str]
-    lease_hours: int
-    target_scope: List[str]
     depends_on: List[str]
     branch: str
     has_meta: bool
+    # Read-only legacy fields; never used for dispatch or execution control.
+    claimed_at: Optional[str] = None
+    lease_hours: int = 0
+    target_scope: List[str] = field(default_factory=list)
     meta_raw: Dict[str, Any] = field(default_factory=dict)
     meta_error: Optional[str] = None
     raw_status_text: str = ""
