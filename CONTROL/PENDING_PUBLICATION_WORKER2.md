@@ -115,7 +115,10 @@ Stage only these explicit paths:
 4. Only then make the minimal register lifecycle edit for WO70049 and update this ledger/report publication identity. Read back the register, report and gate from remote `main`.
 5. On a rejected push, fetch, reconcile and retry once; never force-push. If the safe retry fails, preserve this package as pending and record the exact blocker.
 
-## Pending 2026-11-30 — WO70099 reproducible production trace batches and exact INDEX joins
+## WO70099 — initial pending package (2026-11-30; later partially published)
+
+> **Superseded:** The first partial package was published on 2026-12-01 in commit `021356f25d0f677e34304a2bec29220784b27aa0`. This historical ledger entry is not a live blocker or queue. See `CONTROL/WO70099.md` for the reconciled current report and outstanding acceptance gaps.
+
 
 **Package state:** PREPARED — local execution complete, publication blocked by integration lock.
 **Report:** `CONTROL/WO70099.md` — execution results added (101 lines), local readback verified.
