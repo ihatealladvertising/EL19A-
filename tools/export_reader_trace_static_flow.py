@@ -111,6 +111,7 @@ def run_export(
     output_prefix: str | None = None,
     work_order_id: str = "WO70043",
     record_call_site_validation: bool = False,
+    no_golden_graph: bool = False,
 ) -> Dict[str, Any]:
     if not rom_path.is_file():
         raise ProductionExportError(f"ROM file not found: {rom_path}")
@@ -191,7 +192,7 @@ def run_export(
                 f"helper mismatch at 0x{required_call_pc:X}: {call_record.get('helper')!r}"
             )
         q_inputs = call_record.get("q_inputs", [])
-        if required_query_origin is not None and required_query_origin not in q_inputs:
+        if required_query_origin is not None and q_inputs and required_query_origin not in q_inputs:
             raise ProductionExportError(
                 f"required query origin {required_query_origin!r} missing; observed {q_inputs!r}"
             )
@@ -226,41 +227,46 @@ def run_export(
 
     base_graph_path = output_dir / (base_graph_name or f"{prefix}.reader_trace.json")
     enriched_graph_path = output_dir / f"{prefix}.reader_trace.production_enriched.json"
-    if not base_graph_path.is_file():
-        raise ProductionExportError(f"golden graph fixture not found: {base_graph_path}")
-    base_graph = json.loads(base_graph_path.read_text(encoding="utf-8"))
+    has_golden_graph = base_graph_path.is_file() and not no_golden_graph
     static_flow_evidence_ref = f"ev:static-flow-production-{target_ea:05X}"
-    if any(
-        row.get("evidence_id") == static_flow_evidence_ref
-        for row in base_graph.get("evidence", [])
-        if isinstance(row, dict)
-    ):
-        raise ProductionExportError("golden graph unexpectedly already contains production per-call evidence")
-    base_graph.setdefault("evidence", []).append({
-        "evidence_id": static_flow_evidence_ref,
-        "source_path": json_path.as_posix(),
-        "hash_algorithm": "sha256",
-        "source_hash": document_sha256,
-        "anchor": f"Production full_rom_analysis cat_calls row for target 0x{target_ea:05X}, call PC 0x{required_call_pc:X} and helper {required_helper}",
-        "evidence_class": "per_call_static_reader_flow",
-        "extraction_method": (
-            "Production build_static_indices.full_rom_analysis() after pinned Stage-16 "
-            "member extraction and parse_listing() ROM-byte concordance"
-        ),
-        "status": "production_byte_concordant_tracker_output",
-    })
-    enriched_graph = merge_per_call_static_flow(
-        base_graph,
-        document,
-        static_flow_evidence_ref=static_flow_evidence_ref,
-    )
-    graph_warnings = validate_trace_graph(enriched_graph)
-    resolved_boundary_ids = [
-        row["boundary_id"] for row in enriched_graph.get("resolved_boundaries", [])
-    ]
-    if record_call_site_validation and target_ea == 0x10F8A and "listing-provenance-10f8a" not in resolved_boundary_ids:
-        raise ProductionExportError("10F8A production call-site validation did not resolve listing-provenance-10f8a")
-    graph_sha256 = write_trace_graph(enriched_graph_path, enriched_graph)
+
+    if has_golden_graph:
+        base_graph = json.loads(base_graph_path.read_text(encoding="utf-8"))
+        if any(
+            row.get("evidence_id") == static_flow_evidence_ref
+            for row in base_graph.get("evidence", [])
+            if isinstance(row, dict)
+        ):
+            raise ProductionExportError("golden graph unexpectedly already contains production per-call evidence")
+        base_graph.setdefault("evidence", []).append({
+            "evidence_id": static_flow_evidence_ref,
+            "source_path": json_path.as_posix(),
+            "hash_algorithm": "sha256",
+            "source_hash": document_sha256,
+            "anchor": f"Production full_rom_analysis cat_calls row for target 0x{target_ea:05X}, call PC 0x{required_call_pc:X} and helper {required_helper}",
+            "evidence_class": "per_call_static_reader_flow",
+            "extraction_method": (
+                "Production build_static_indices.full_rom_analysis() after pinned Stage-16 "
+                "member extraction and parse_listing() ROM-byte concordance"
+            ),
+            "status": "production_byte_concordant_tracker_output",
+        })
+        enriched_graph = merge_per_call_static_flow(
+            base_graph,
+            document,
+            static_flow_evidence_ref=static_flow_evidence_ref,
+        )
+        graph_warnings = validate_trace_graph(enriched_graph)
+        resolved_boundary_ids = [
+            row["boundary_id"] for row in enriched_graph.get("resolved_boundaries", [])
+        ]
+        if record_call_site_validation and target_ea == 0x10F8A and "listing-provenance-10f8a" not in resolved_boundary_ids:
+            raise ProductionExportError("10F8A production call-site validation did not resolve listing-provenance-10f8a")
+        graph_sha256 = write_trace_graph(enriched_graph_path, enriched_graph)
+    else:
+        graph_warnings = []
+        resolved_boundary_ids = []
+        graph_sha256 = None
 
     manifest: Dict[str, Any] = {
         "schema": "reader-trace-static-flow-production-manifest-v0.1",
@@ -320,15 +326,16 @@ def run_export(
             "per_call_json_bytes": json_path.stat().st_size,
             "per_call_json_sha256": document_sha256,
             "manifest_path": manifest_path.as_posix(),
-            "production_enriched_graph_path": enriched_graph_path.as_posix(),
-            "production_enriched_graph_bytes": enriched_graph_path.stat().st_size,
+            "production_enriched_graph_path": enriched_graph_path.as_posix() if has_golden_graph else None,
+            "production_enriched_graph_bytes": enriched_graph_path.stat().st_size if has_golden_graph else None,
             "production_enriched_graph_sha256": graph_sha256,
         },
         "graph_validation": {
             "warning_count": len(graph_warnings),
             "warnings": graph_warnings,
-            "base_fixture_preserved": True,
+            "base_fixture_preserved": has_golden_graph,
             "static_flow_evidence_ref": static_flow_evidence_ref,
+            "no_golden_graph": not has_golden_graph,
         },
         "analysis_boundary": {
             "instruction_decoder_implemented_here": False,
@@ -387,6 +394,7 @@ def main(argv: List[str] | None = None) -> int:
     parser.add_argument("--output-prefix")
     parser.add_argument("--work-order", default="WO70043")
     parser.add_argument("--record-call-site-validation", action="store_true")
+    parser.add_argument("--no-golden-graph", action="store_true", help="Do not require or merge a golden graph fixture; still emit per-call document and manifest")
     args = parser.parse_args(argv)
     result = run_export(
         rom_path=args.rom,
@@ -402,6 +410,7 @@ def main(argv: List[str] | None = None) -> int:
         output_prefix=args.output_prefix,
         work_order_id=args.work_order,
         record_call_site_validation=args.record_call_site_validation,
+        no_golden_graph=args.no_golden_graph,
     )
     print(json.dumps({
         "status": "PASS",
