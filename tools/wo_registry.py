@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""Decentralized Work-Order Validator and Deterministic Register Rebuilder.
+"""Legacy work-order metadata utility.
 
-Stdlib-only CLI implementing Operating Protocol v4 (`CONTROL/protocol_v4.md`):
-- Partitioned ID lanes (`git-1`, `aistudio`, `git-2`, `reserve`)
-- Structured per-WO metadata validation (`<!-- WO_META_START --> ... <!-- WO_META_END -->`)
-- Canonical target-scope locking and overlap detection
-- Explicit BLOCKED status remains held until a worker or exception reviewer clears it
-- Soft lease expiry flagging (`CLAIMED` age > `lease_hours`)
-- Deterministic regeneration of `CONTROL/WO_LIVE_INDEX.md` and fenced
-  dashboard injection into `CONTROL/active_work_orders.md`
+The live assignment authority is CONTROL/active_work_orders.md. This utility is
+not a dispatcher and its generated readiness, lease and target-scope-lock views
+must not be used to block or assign technical work. Worker execution and
+publication rules are defined by CONTROL/WORKER_PROTOCOL.md and
+CONTROL/INTEGRATION_PROCEDURE.md.
+
+The remaining CLI is retained for backward-compatible metadata inspection.
 """
 
 from __future__ import annotations
@@ -380,13 +379,6 @@ def validate_live_queues(
             for dep in rec.depends_on:
                 if dep not in by_id:
                     errors.append(f"{item_prefix}: {wo_id} has missing dependency {dep}")
-            if rec.status == "CLAIMED":
-                waiting = [dep for dep in rec.depends_on if dep in by_id and by_id[dep].status != "CLOSED"]
-                if waiting:
-                    errors.append(
-                        f"{item_prefix}: {wo_id} cannot be CLAIMED while dependencies are not CLOSED: "
-                        + ", ".join(waiting)
-                    )
     return errors
 
 
@@ -456,9 +448,6 @@ def validate_repo(
             "status",
             "priority",
             "owner",
-            "claimed_at",
-            "lease_hours",
-            "target_scope",
             "depends_on",
             "branch",
         )
@@ -502,18 +491,6 @@ def validate_repo(
             if owner_clean in banned_owners:
                 errors.append(f"{rec.path.name}: banned placeholder `owner` ({rec.owner!r})")
 
-        if rec.status in {"CLAIMED", "CLOSED"}:
-            if not rec.claimed_at or parse_iso_utc(rec.claimed_at) is None:
-                errors.append(
-                    f"{rec.path.name}: `claimed_at` must be an ISO-8601 timestamp (e.g. 2026-11-21T19:45:00Z)"
-                )
-
-        if not isinstance(rec.meta_raw.get("lease_hours"), int) or rec.lease_hours <= 0:
-            errors.append(f"{rec.path.name}: `lease_hours` must be a positive integer")
-
-        if not isinstance(rec.meta_raw.get("target_scope"), list) or not rec.target_scope:
-            errors.append(f"{rec.path.name}: `target_scope` must be a non-empty list of scope tokens")
-
         if not isinstance(rec.meta_raw.get("depends_on"), list):
             errors.append(f"{rec.path.name}: `depends_on` must be a list")
         else:
@@ -522,27 +499,6 @@ def validate_repo(
                     errors.append(f"{rec.path.name}: invalid `depends_on` entry {dep!r}")
                 elif dep == rec.wo_id:
                     errors.append(f"{rec.path.name}: cannot depend on self ({dep})")
-
-    # Pairwise scope lock conflict check among active CLAIMED WOs
-    claimed = [r for r in records if r.has_meta and not r.meta_error and r.status == "CLAIMED"]
-    for i in range(len(claimed)):
-        a = claimed[i]
-        tokens_a = [normalize_scope_token(str(t)) for t in a.target_scope]
-        for j in range(i + 1, len(claimed)):
-            b = claimed[j]
-            if b.wo_id in a.depends_on or a.wo_id in b.depends_on:
-                continue
-            tokens_b = [normalize_scope_token(str(t)) for t in b.target_scope]
-            overlaps: List[str] = []
-            for ta in tokens_a:
-                for tb in tokens_b:
-                    if scopes_overlap(ta, tb):
-                        overlaps.append(f"{ta.canonical} <-> {tb.canonical}")
-            if overlaps:
-                errors.append(
-                    f"Target-scope lock collision between CLAIMED {a.wo_id} ({a.owner}) "
-                    f"and {b.wo_id} ({b.owner}): {', '.join(sorted(set(overlaps)))}"
-                )
 
     return errors
 
@@ -846,7 +802,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--pins", type=pathlib.Path, default=DEFAULT_PINS_PATH)
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_val = sub.add_parser("validate", help="Validate v4 work orders, ownership, and scope locks")
+    p_val = sub.add_parser("validate", help="Validate WO metadata, queue ownership and references (not readiness or scope locks)")
     p_val.add_argument("--changed-files", nargs="*", default=[])
     p_val.add_argument("--forbid-register-edit", action="store_true")
     p_val.add_argument("--allow-pins-edit", action="store_true")
@@ -890,7 +846,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             for e in errs:
                 print(f"  - {e}", file=sys.stderr)
             return 1
-        print("VALIDATION PASS: all checked v4 work orders, lanes, owners, and scope locks are valid.")
+        print("VALIDATION PASS: checked WO metadata, queue ownership and dependency references.")
         return 0
 
     if args.cmd == "rebuild":
