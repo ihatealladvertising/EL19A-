@@ -1,0 +1,114 @@
+{
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "schema": "sh705x-unresolved-report-v1",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "unpromoted_scalar_candidates": [],
+  "unresolved_count": 15,
+  "unresolved_items": [
+    {
+      "call_pc": 166766,
+      "call_pc_hex": "0x28B6E",
+      "helper_hex": "0x22E28",
+      "helper_kind": "2D_IMPL",
+      "reason": "unresolved_r4_in_bounded_register_window"
+    },
+    {
+      "call_pc": 226036,
+      "call_pc_hex": "0x372F4",
+      "helper_hex": "0x22FAC",
+      "helper_kind": "2D_AXIS",
+      "reason": "unresolved_r4_in_bounded_register_window"
+    },
+    {
+      "call_pc": 226062,
+      "call_pc_hex": "0x3730E",
+      "helper_hex": "0x22FAC",
+      "helper_kind": "2D_AXIS",
+      "reason": "unresolved_r4_in_bounded_register_window"
+    },
+    {
+      "call_pc": 247134,
+      "call_pc_hex": "0x3C55E",
+      "helper_hex": "0x22E10",
+      "helper_kind": "2D_IMPL",
+      "reason": "unresolved_r4_in_bounded_register_window"
+    },
+    {
+      "call_pc": 291660,
+      "call_pc_hex": "0x4734C",
+      "helper_hex": "0x22CB8",
+      "helper_kind": "3D_AXIS",
+      "reason": "unresolved_r4_in_bounded_register_window"
+    },
+    {
+      "call_pc": 291718,
+      "call_pc_hex": "0x47386",
+      "helper_hex": "0x22CB8",
+      "helper_kind": "3D_AXIS",
+      "reason": "r4_value_outside_inferred_calibration_window_or_excluded_helper_band"
+    },
+    {
+      "call_pc": 292202,
+      "call_pc_hex": "0x4756A",
+      "helper_hex": "0x22CB8",
+      "helper_kind": "3D_AXIS",
+      "reason": "unresolved_r4_in_bounded_register_window"
+    },
+    {
+      "call_pc": 292298,
+      "call_pc_hex": "0x475CA",
+      "helper_hex": "0x22CB8",
+      "helper_kind": "3D_AXIS",
+      "reason": "unresolved_r4_in_bounded_register_window"
+    },
+    {
+      "call_pc": 372698,
+      "call_pc_hex": "0x5AFDA",
+      "helper_hex": "0x22DF8",
+      "helper_kind": "2D_IMPL",
+      "reason": "unresolved_r4_in_bounded_register_window"
+    },
+    {
+      "call_pc": 379690,
+      "call_pc_hex": "0x5CB2A",
+      "helper_hex": "0x22E60",
+      "helper_kind": "2D_IMPL",
+      "reason": "unresolved_r4_in_bounded_register_window"
+    },
+    {
+      "call_pc": 390390,
+      "call_pc_hex": "0x5F4F6",
+      "helper_hex": "0x22DF8",
+      "helper_kind": "2D_IMPL",
+      "reason": "unresolved_r4_in_bounded_register_window"
+    },
+    {
+      "call_pc": 415692,
+      "call_pc_hex": "0x657CC",
+      "helper_hex": "0x22FAC",
+      "helper_kind": "2D_AXIS",
+      "reason": "unresolved_r4_in_bounded_register_window"
+    },
+    {
+      "call_pc": 431218,
+      "call_pc_hex": "0x69472",
+      "helper_hex": "0x23170",
+      "helper_kind": "2D_AXIS",
+      "reason": "unresolved_r4_in_bounded_register_window"
+    },
+    {
+      "call_pc": 436826,
+      "call_pc_hex": "0x6AA5A",
+      "helper_hex": "0x22E44",
+      "helper_kind": "2D_IMPL",
+      "reason": "unresolved_r4_in_bounded_register_window"
+    },
+    {
+      "call_pc": 444286,
+      "call_pc_hex": "0x6C77E",
+      "helper_hex": "0x22F80",
+      "helper_kind": "2D_AXIS",
+      "reason": "unresolved_r4_in_bounded_register_window"
+    }
+  ]
+}
