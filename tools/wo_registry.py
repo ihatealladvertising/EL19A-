@@ -523,7 +523,7 @@ def compute_next_id(
     pins: Dict[str, Any],
     lane: str,
     use_remote: bool = False,
-) -> Tuple[int, List[WorkOrderRecord]]:
+) -> int:
     lanes = pins.get("lanes", {})
     if lane not in lanes:
         raise ValueError(f"Unknown lane {lane!r}. Valid lanes: {sorted(lanes)}")
@@ -543,8 +543,7 @@ def compute_next_id(
     candidate = (max(used_ids) + 1) if used_ids else lo
     if candidate > hi:
         raise RuntimeError(f"Lane `{lane}` exhausted ({lo}..{hi})")
-    active_claimed = [r for r in records if r.has_meta and r.status == "CLAIMED"]
-    return candidate, active_claimed
+    return candidate
 
 
 def build_dashboard_markdown(
@@ -618,7 +617,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_val.add_argument("--allow-pins-edit", action="store_true")
     p_val.add_argument("--strict-all", action="store_true")
 
-    p_reb = sub.add_parser("rebuild", help="Legacy no-op: readiness dashboard is retired")
+    p_reb = sub.add_parser("rebuild", help="Write the retired dashboard notice; never changes live assignments")
     p_reb.add_argument("--out", type=pathlib.Path, default=DEFAULT_CONTROL_DIR / "WO_LIVE_INDEX.md")
     p_reb.add_argument("--inject-register", type=pathlib.Path, default=None)
     p_reb.add_argument("--now", type=str, default=None, help="Override UTC reference clock (ISO-8601)")
@@ -669,7 +668,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 0
 
     if args.cmd == "next-id":
-        nxt, active = compute_next_id(args.control_dir, pins, args.lane, use_remote=args.remote)
+        nxt = compute_next_id(args.control_dir, pins, args.lane, use_remote=args.remote)
         print(f"NEXT_ID=WO{nxt} (lane={args.lane})")
         return 0
 
@@ -681,13 +680,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 return 2
             num_id = int(m.group(1))
         else:
-            num_id, _ = compute_next_id(args.control_dir, pins, args.lane, use_remote=args.remote)
+            num_id = compute_next_id(args.control_dir, pins, args.lane, use_remote=args.remote)
         wo_id = f"WO{num_id}"
         target = args.control_dir / f"{wo_id}.md"
         if target.exists():
             print(f"Refusing to overwrite existing {target}", file=sys.stderr)
             return 2
-        now_str = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         branch = "main"
         content = render_init_wo(
             wo_id=wo_id,
