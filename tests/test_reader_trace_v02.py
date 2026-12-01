@@ -1046,5 +1046,124 @@ class ReaderTraceCallSiteSnapshotTests(unittest.TestCase):
         self.assertNotEqual(rows[0]["path_variant_id"], rows[1]["path_variant_id"])
 
 
+class CompuMethodTargetVerificationTests(unittest.TestCase):
+    """WO70102: target arithmetic vs donor COMPU_METHOD verification (synthetic)."""
+
+    def setUp(self):
+        import target_compu_method_verifier as cmv
+
+        self.cmv = cmv
+
+    def _target(self, storage="UWORD", points=32, extent=64, affine_ops=None):
+        return {
+            "storage": storage,
+            "dimensions": [points, 1],
+            "point_count": points,
+            "byte_extent": extent,
+            "affine_ops": affine_ops or [],
+        }
+
+    def _donor(self, coeffs, storage="UWORD", points=32, extent=64, unit="deg"):
+        normal = self.cmv.rat_func_normal(coeffs)
+        return {
+            "normal": normal,
+            "storage": storage,
+            "point_count": points,
+            "byte_extent": extent,
+            "unit": unit,
+        }
+
+    def test_rat_func_normal_uses_asam_coefficient_denominator(self):
+        normal = self.cmv.rat_func_normal([0, 1, 0, 0, 0, 0.0275])
+        self.assertTrue(normal["affine"])
+        self.assertFalse(normal["identity"])
+        self.assertEqual((normal["scale_num"], normal["scale_den"]), (400, 11))
+        self.assertEqual(normal["expression"], "x*(400/11)")
+        self.assertEqual(self.cmv.rat_func_normal([0, 1, 0, 0, 0, 1])["identity"], True)
+        non_affine = self.cmv.rat_func_normal([1, 1, 0, 0, 1, 1])
+        self.assertFalse(non_affine["affine"])
+        self.assertEqual(non_affine["kind"], "RAT_FUNC")
+
+    def test_parse_coeffs_and_identity_survive_non_decimal_scale(self):
+        coeffs = self.cmv.parse_coeffs("COEFFS 0 1 0 0 0 0.0275")
+        self.assertEqual(coeffs, [0, 1, 0, 0, 0, self.cmv.Fraction(11, 400)])
+        self.assertTrue(self.cmv.rat_func_normal([0, 1, 0, 0, 0, 1])["identity"])
+
+    def test_exact_identity_without_target_transform_matches(self):
+        disposition, matched, missing, contradictions, _ = self.cmv._classify(
+            True, self._target(), self._donor([0, 1, 0, 0, 0, 1]), False
+        )
+        self.assertEqual(disposition, "MATCH_TARGET_ARITHMETIC")
+        self.assertIn("identity_conversion", matched)
+        self.assertEqual(missing, [])
+        self.assertEqual(contradictions, [])
+
+    def test_exact_nonidentity_without_target_transform_is_partial(self):
+        disposition, matched, missing, contradictions, _ = self.cmv._classify(
+            True, self._target(), self._donor([0, 1, 0, 0, 0, 0.0275]), False
+        )
+        self.assertEqual(disposition, "PARTIAL_MATCH_MISSING_FACTOR")
+        self.assertIn("storage=UWORD", matched)
+        self.assertTrue(any("conversion application" in item for item in missing))
+        self.assertEqual(contradictions, [])
+
+    def test_structural_mismatch_downgrades_to_donor_only(self):
+        disposition, _, missing, _, _ = self.cmv._classify(
+            True,
+            self._target(storage="UBYTE", points=16, extent=16),
+            self._donor([0, 1, 0, 0, 0, 0.0275]),
+            False,
+        )
+        self.assertEqual(disposition, "DONOR_ONLY")
+        self.assertTrue(any("storage" in item for item in missing))
+
+    def test_hypothesis_link_never_promotes(self):
+        disposition, _, missing, _, _ = self.cmv._classify(
+            False, self._target(), self._donor([0, 1, 0, 0, 0, 100]), False
+        )
+        self.assertEqual(disposition, "DONOR_ONLY")
+        self.assertIn("exact payload/link identity", missing)
+
+    def test_observed_conflicting_scale_is_contradicted(self):
+        disposition, _, _, contradictions, _ = self.cmv._classify(
+            True,
+            self._target(affine_ops=[{"kind": "scale", "scale": 2}]),
+            self._donor([0, 1, 0, 0, 0, 1]),
+            False,
+        )
+        self.assertEqual(disposition, "CONTRADICTED")
+        self.assertTrue(contradictions)
+
+    def test_observed_equal_scale_matches(self):
+        disposition, _, _, _, _ = self.cmv._classify(
+            True,
+            self._target(affine_ops=[{"kind": "scale", "scale": 0.5}]),
+            self._donor([0, 1, 0, 0, 0, 2]),
+            False,
+        )
+        self.assertEqual(disposition, "MATCH_TARGET_ARITHMETIC")
+
+    def test_missing_donor_formula_is_unavailable(self):
+        disposition, _, missing, _, _ = self.cmv._classify(
+            True, self._target(), {"normal": self.cmv.rat_func_normal(None)}, False
+        )
+        self.assertEqual(disposition, "UNAVAILABLE")
+        self.assertTrue(any("COEFFS" in item for item in missing))
+
+    def test_ambiguous_donor_symbol_is_unavailable(self):
+        disposition, _, missing, _, _ = self.cmv._classify(
+            True, self._target(), self._donor([0, 1, 0, 0, 0, 1]), True
+        )
+        self.assertEqual(disposition, "UNAVAILABLE")
+        self.assertTrue(any("unambiguous" in item for item in missing))
+
+    def test_address_and_storage_normalization(self):
+        self.assertEqual(self.cmv.norm_address("0x10f8a"), "0x10F8A")
+        self.assertEqual(self.cmv.norm_address(69514), "0x10F8A")
+        self.assertEqual(self.cmv.canonical_storage("uint16"), "UWORD")
+        self.assertEqual(self.cmv.canonical_storage("UWORD/MSB_FIRST"), "UWORD")
+        self.assertEqual(self.cmv.canonical_storage("uint8"), "UBYTE")
+
+
 if __name__ == "__main__":
     unittest.main()
