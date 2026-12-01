@@ -1,0 +1,2 @@
+address	dimensions	storage	evidence_tier	catalog_helper_or_reader	traced_reader_sites	traced_query_inputs	catalog_query_expr	traced_dest_ram	catalog_dest_ram	query_pid_semantics	dest_pid_semantics	dest_downstream_read_count	dest_downstream_funcs	dest_downstream_sample	catalog_consumer_notes
+0x08550	2x2	uint8	target	sub_22E10	-	-	-	-	-	-	-	0	-	-	valid row

@@ -1,0 +1,2 @@
+dtc_slot	dword_address	writer_pc	writer_function
+0	0x12E38	0x40000	sub_12E38

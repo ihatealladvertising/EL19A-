@@ -1,0 +1,4 @@
+000100 CODE mov.l @(disp*4,PC), Rn ; comment
+000102 CODE nop
+sub_22E10:
+000104 CODE mov #imm, Rn

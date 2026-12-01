@@ -1,0 +1,2 @@
+target	space	pc	function	access	width	form	base	base_resolved	mask	note
+0x08550	rom	0x000100	sub_22E10	read	l	base_disp	0x08550	full	-	valid row
