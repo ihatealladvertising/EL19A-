@@ -6,7 +6,7 @@
 
 **Simple worker loop:** Read your own queue, choose the next useful assigned work order whose actual prerequisites are available, investigate it, record the result, publish when permitted, and continue. Do not wait for optional inputs or unrelated work. If one task is genuinely blocked, record why and continue another independent task.
 
-**Lifecycle:** `RESERVED` = queued; `CLAIMED` = being worked; `BLOCKED` = a genuine unresolved blocker; `CLOSED` = completed and published/read back. A technically complete result may remain locally saved while publication is locked; that does not prevent further technical work.
+**Lifecycle:** `RESERVED` = assigned and available (it may remain RESERVED while being worked); `BLOCKED` = a genuine unresolved blocker; `CLOSED` = completed, published and read back. `CLAIMED` is retained for legacy records but no separate claim/status commit is required. A technically complete result may remain locally saved while publication is locked; that does not prevent further technical work.
 
 **Dependencies:** Use dependencies only when a specific artifact is genuinely required before work can start. Related work, preferred order and useful context are not dependencies. Treat useful later-arriving material as optional. If a listed dependency is stale or its required artifact is already available, record that fact and proceed; do not let stale metadata stop useful work. Change queue metadata only within your lane's authority.
 
