@@ -1,0 +1,90 @@
+{
+  "analysis_cache": {
+    "cache_key": "011146e0d883bc802d4f2a11a270de2f8cc5a2f8203364478191d0d3743c95d7",
+    "cache_path": "EVIDENCE/READER_TRACE_BATCH/reader_trace_batch_analysis_cache.json",
+    "call_count": 234,
+    "function_count": 1544,
+    "gbr_event_count": 1218,
+    "ram_reader_count": 20311,
+    "ram_writer_count": 16806,
+    "target_count": 168
+  },
+  "canonical_reconciliation": {
+    "path": "EVIDENCE/CANONICAL_377_RECONCILIATION/canonical_377_vs_84pc_reconciliation.tsv",
+    "rows": 408,
+    "sha256": "f2d0d658a6bf74c03a26566c5cc554c85a5caa18356412d1566fa2837eac521e"
+  },
+  "catalogue": {
+    "git_blob_sha1": "e8ee9f257e4cd114624cfc26dd08caecccdd59f7",
+    "path": "CALIBRATIONS/discovered_tables_catalog.csv",
+    "rows": 185,
+    "sha256": "022042cf53d014a1dc71cf08632fa46d2161ac37574ede2f5f63f497a8327c70"
+  },
+  "counts": {
+    "denominator_reconciliation_rows": 408,
+    "index_join_matched": 193,
+    "index_join_rows": 377,
+    "inventory_only_pcs": 29,
+    "per_call_records": 377,
+    "per_call_targets": 292,
+    "unresolved_cases": 337
+  },
+  "coverage": {
+    "catalog_rows": 185,
+    "export_calls": 377,
+    "export_tables": 291,
+    "inventory_pcs": 84,
+    "inventory_rows": 86,
+    "target_candidates": 291
+  },
+  "limitations": [
+    "Bounded static-flow extraction only; no SH-2 instruction decoding is performed here.",
+    "CFG path-specific state is not available; call_state is not promoted as path-proven.",
+    "INDEX joins are exact address joins, not semantic or causal proof.",
+    "Unresolved inventory PCs and unmatched catalog rows are preserved explicitly.",
+    "No calibration definition, ROM, LST, A2L or workbook was modified."
+  ],
+  "listing": {
+    "archive_path": "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip",
+    "archive_sha256": "8f88f711a585afd56d0541f56c4bc6bb0a4c57a0d58016258fde5c2f1916cc42",
+    "member_bytes": "27045080",
+    "member_name": "EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS(1).lst",
+    "member_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549"
+  },
+  "outputs": {
+    "analysis_cache_json": "EVIDENCE/READER_TRACE_BATCH/reader_trace_batch_analysis_cache.json",
+    "denominator_reconciliation.tsv_sha256": "5b28615366c07583d0dc1bf1d49b1531d6ca6bf0049151ec4c5e573715f9a03b",
+    "denominator_reconciliation_tsv": "EVIDENCE/READER_TRACE_BATCH/denominator_reconciliation.tsv",
+    "index_joins.tsv_sha256": "e66cfd7cfd047a1d46bf0b47fd8eed3c09c0672b4efc1f86954a3ba88aa376f1",
+    "index_joins_tsv": "EVIDENCE/READER_TRACE_BATCH/index_joins.tsv",
+    "per_call_jsonl": "EVIDENCE/READER_TRACE_BATCH/per_call_static_flow.jsonl",
+    "per_call_static_flow.jsonl_sha256": "1974659aba3e5d46cf7fb90577abcc087cdb391d8efc5de3d367d4bb348d94ce",
+    "per_call_static_flow.tsv_sha256": "2b2e891c10e67f5bf0655a1908286d35182ecac71513846c5bf5fa69a7a813bc",
+    "per_call_tsv": "EVIDENCE/READER_TRACE_BATCH/per_call_static_flow.tsv",
+    "unresolved_cases.tsv_sha256": "3443f7c5e7c8a015357ab61b08b1e7ed7cd31fc7978eee9f43fc00b5a647205f",
+    "unresolved_cases_tsv": "EVIDENCE/READER_TRACE_BATCH/unresolved_cases.tsv"
+  },
+  "path_state_capability": "UNAVAILABLE",
+  "path_state_follow_on": "CONTROL/WO70104.md",
+  "production_export": {
+    "calls": 377,
+    "helpers": 34,
+    "path": "EVIDENCE/V6_FIRST_CLASS_DONOR_2026-11-27/el19a_current_377_per_call_export.json.gz",
+    "sha256": "6f5b36e93e847e0e70ee78195c0f6aaf4c3de6571b35459a153386cf5f1bec12",
+    "tables": 291
+  },
+  "rom": {
+    "bytes": 1048576,
+    "md5": "46991697c502052752a2cabcb84c9e27",
+    "path": "VERSA f501.bin",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "schema": "reader-trace-batch-manifest-v1",
+  "status": "BOUNDED_STATIC_FLOW_BATCH",
+  "target_readiness": {
+    "path": "EVIDENCE/WO70031_EL19A_STRUCTURAL_READINESS.tsv",
+    "sha256": "eec0e0705870fca687318a0c73b61d92deb86b814c49468459a542fe2525977c",
+    "target_candidates": 291
+  },
+  "work_order": "WO70099"
+}

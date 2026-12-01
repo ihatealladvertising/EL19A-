@@ -22,6 +22,8 @@ from export_reader_trace_static_flow import (
     run_export,
 )
 
+import export_reader_trace_batch as batch
+
 ROM_PATH = REPO_ROOT / "VERSA f501.bin"
 LISTING_ARCHIVE = (
     REPO_ROOT
@@ -238,3 +240,104 @@ class StaticFlowBatchTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReaderTraceBatchTests(unittest.TestCase):
+    def make_call(self, table=0x0E580, pc=0x28990, helper=0x22DF8, q=None, dests=None):
+        return {
+            "table": table,
+            "call_pc": pc,
+            "helper": helper,
+            "helper_kind": "2D_IMPL",
+            "call_form": "indirect_jsr",
+            "call_instruction": 0x460B,
+            "call_instruction_hex": "0x460B",
+            "target_load_pc": 0x2896C,
+            "target_register": 6,
+            "q_inputs": q or ["r6<-FFFF84B8"],
+            "dests": dests or [],
+            "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+        }
+
+    def test_normalize_address(self):
+        self.assertEqual(batch.normalize_address(0x9B2E), "0x09B2E")
+        self.assertEqual(batch.normalize_address("0x9b2e"), "0x09B2E")
+        self.assertEqual(batch.normalize_address("9B2E"), "0x09B2E")
+
+    def test_per_call_records_preserve_multiplicity(self):
+        export_scan = {"calls": [self.make_call(pc=0x28990), self.make_call(pc=0x28992)]}
+        target_index = {"0x0E580": {"address": "0x0E580", "candidate_id": "cand-1"}}
+        catalog_index = {"0x0E580": {"address": "0x0E580", "evidence_tier": "Query-Traced"}}
+        recon_index = {
+            "0x00028990": [{"call_pc": "0x28990", "inventory_row_present": "YES", "match_classification": "EXACT_PC_MATCH"}],
+            "0x00028992": [{"call_pc": "0x28992", "inventory_row_present": "NO", "match_classification": "EXPORT_PC_ABSENT_FROM_INVENTORY"}],
+        }
+        records = batch.build_per_call_records(export_scan, target_index, catalog_index, recon_index)
+        self.assertEqual(len(records), 2)
+        self.assertEqual(records[0]["target_ea"], "0x0E580")
+        self.assertEqual(records[0]["inventory_join_status"], "MATCHED")
+        self.assertEqual(records[1]["inventory_join_status"], "INVENTORY_PC_ABSENT")
+        self.assertEqual(len({r["call_pc"] for r in records}), 2)
+
+    def test_per_call_record_has_no_target_for_unresolved_call(self):
+        export_scan = {"calls": [self.make_call(table=None, pc=0x47386)]}
+        records = batch.build_per_call_records(export_scan, {}, {}, {})
+        self.assertEqual(len(records), 1)
+        self.assertIsNone(records[0]["target_ea"])
+        self.assertEqual(records[0]["target_join_status"], "NO_TARGET_CANDIDATE")
+        self.assertIn("target candidate missing for table address", records[0]["unresolved_boundary"])
+
+    def test_index_joins_preserve_call_multiplicity(self):
+        records = [
+            {"record_id": "RTB-000001", "target_ea": "0x0E580", "call_pc": "0x00028990", "helper_ea": "0x00022DF8", "helper_kind": "2D_IMPL", "call_form": "indirect_jsr", "call_instruction": "0x460B", "target_load_pc": "0x0002896C", "target_register": 6, "resolution_status": "x", "index_join_status": "MATCHED", "target_join_status": "MATCHED", "inventory_join_status": "MATCHED"},
+            {"record_id": "RTB-000002", "target_ea": "0x0E580", "call_pc": "0x00028992", "helper_ea": "0x00022DF8", "helper_kind": "2D_IMPL", "call_form": "indirect_jsr", "call_instruction": "0x460B", "target_load_pc": "0x0002896C", "target_register": 6, "resolution_status": "x", "index_join_status": "MATCHED", "target_join_status": "MATCHED", "inventory_join_status": "INVENTORY_PC_ABSENT"},
+        ]
+        target_index = {"0x0E580": {"address": "0x0E580", "candidate_id": "cand-1", "structural_status": "HIGH", "semantic_status": "UNRESOLVED"}}
+        catalog_index = {"0x0E580": {"address": "0x0E580", "evidence_tier": "Query-Traced", "catalog_helper_or_reader": "sub_22DF8", "traced_reader_sites": "site", "traced_query_inputs": "q", "traced_dest_ram": "dest", "dest_downstream_read_count": "1"}}
+        joins = batch.build_index_joins(records, target_index, catalog_index)
+        self.assertEqual(len(joins), 2)
+        self.assertEqual(joins[0]["record_id"], "RTB-000001")
+        self.assertEqual(joins[1]["record_id"], "RTB-000002")
+        self.assertEqual(joins[0]["catalog_row_present"], "YES")
+        self.assertEqual(joins[0]["multiplicity_preserved"], "YES")
+
+    def test_denominator_reconciliation_preserves_inventory_multiplicity(self):
+        target_rows = [{"address": "0x0E580", "candidate_id": "cand-1"}]
+        export_scan = {"calls": [self.make_call(pc=0x28990)]}
+        recon_rows = [
+            {"call_pc": "0x28990", "export_row_present": "YES", "inventory_row_present": "YES", "match_classification": "EXACT_PC_MATCH", "inventory_base": "0x0E580", "inventory_end_exclusive": "0x0E588", "inventory_extent_bytes": "8", "inventory_storage_type": "uint8", "inventory_payload_sha256": "abc", "inventory_shared_call_pc": "", "inventory_other_dynamic_table_bases_at_call": "", "inventory_instruction": "jsr", "inventory_pointer_relation_class": "exact", "inventory_comparison_helper_ea": "0x22DF8", "export_helper": "0x22DF8", "export_helper_kind": "2D_IMPL", "export_table": "0x0E580", "export_resolution_status": "resolved", "discrepancy_notes": ""},
+            {"call_pc": "0x28990", "export_row_present": "YES", "inventory_row_present": "YES", "match_classification": "EXACT_PC_MATCH", "inventory_base": "0x0E588", "inventory_end_exclusive": "0x0E590", "inventory_extent_bytes": "8", "inventory_storage_type": "uint8", "inventory_payload_sha256": "def", "inventory_shared_call_pc": "shared", "inventory_other_dynamic_table_bases_at_call": "0x0E580", "inventory_instruction": "jsr", "inventory_pointer_relation_class": "exact", "inventory_comparison_helper_ea": "0x22DF8", "export_helper": "0x22DF8", "export_helper_kind": "2D_IMPL", "export_table": "0x0E580", "export_resolution_status": "resolved", "discrepancy_notes": "KNOWN_SHARED_PC"},
+        ]
+        catalog_rows = [{"address": "0x0E580", "evidence_tier": "Query-Traced"}]
+        denominator = batch.build_denominator_reconciliation(target_rows, export_scan, recon_rows, catalog_rows)
+        self.assertEqual(len(denominator), 2)
+        self.assertEqual(denominator[0]["target_candidate_present"], "YES")
+        self.assertEqual(denominator[1]["catalog_row_present"], "YES")
+        self.assertEqual(denominator[1]["multiplicity_note"], "shared")
+
+    def test_cache_key_deterministic(self):
+        self.assertEqual(batch.cache_key("A", "B", "C"), batch.cache_key("A", "B", "C"))
+        self.assertNotEqual(batch.cache_key("A", "B", "C"), batch.cache_key("A", "B", "D"))
+
+    def test_cache_analysis_per_rom_function(self):
+        class FakeIndex:
+            @staticmethod
+            def full_rom_analysis(code_lines, rom, catalog_rows, mmio):
+                return ([], {"f1": [("0x1", "f1")]}, {"f1": [("0x2", "f1")]}, {"0x0E580": [{"reader_pc": 0x28990, "func": "f1", "helper": "sub_22DF8", "q_inputs": [], "dests": []}]})
+        original = batch.build_static_indices
+        try:
+            batch.build_static_indices = FakeIndex
+            cache = batch.cache_analysis_per_rom_function(b"rom", ["line"], [{"address": "0x0E580"}], rom_sha256="a" * 64, listing_sha256="b" * 64, catalogue_sha256="c" * 64)
+            self.assertEqual(cache["analysis"]["function_count"], 1)
+            self.assertEqual(cache["analysis"]["per_function"]["f1"]["call_count"], 1)
+            self.assertEqual(cache["analysis"]["target_count"], 1)
+        finally:
+            batch.build_static_indices = original
+
+    def test_unresolved_cases_preserved(self):
+        records = [
+            {"record_id": "RTB-000001", "target_ea": None, "target_join_status": "NO_TARGET_CANDIDATE", "inventory_join_status": "INVENTORY_PC_ABSENT", "call_pc": "0x00047386", "helper_ea": None},
+        ]
+        cases = batch.build_unresolved_cases(records, [], set(), {})
+        self.assertEqual(len(cases), 2)
+        self.assertEqual({c["case_id"] for c in cases}, {"EXPORT_CALL_WITHOUT_TARGET_CANDIDATE", "EXPORT_CALL_PC_ABSENT_FROM_84PC_INVENTORY"})
