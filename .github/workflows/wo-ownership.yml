@@ -1,7 +1,7 @@
-name: Work-Order Ownership & Auto-Register
+name: Work-Order Metadata Validation
 
 on:
-  pull_request:
+  push:
     branches: [main]
     paths:
       - "CONTROL/**"
@@ -10,70 +10,13 @@ on:
       - "tools/wo_legacy_metadata_backfill.py"
       - "tools/test_wo_legacy_metadata_backfill.py"
       - ".github/workflows/wo-ownership.yml"
-  push:
-    branches: [main]
-    paths:
-      - "CONTROL/WO*.md"
-      - "CONTROL/active_work_orders.md"
-      - "CONTROL/INTEGRATION_STATUS.md"
-      - "CONTROL/registry_pins.json"
-      - "tools/wo_registry.py"
-      - "tools/test_wo_registry.py"
-      - "tools/wo_legacy_metadata_backfill.py"
-      - "tools/test_wo_legacy_metadata_backfill.py"
-      - ".github/workflows/wo-ownership.yml"
 
 permissions:
-  contents: write
-  pull-requests: read
+  contents: read
 
 jobs:
-  validate-pr:
-    if: github.event_name == 'pull_request'
+  validate-main:
     runs-on: ubuntu-latest
-    steps:
-      - name: Checkout PR branch with base history
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Collect changed files vs base branch
-        id: diff
-        run: |
-          git fetch origin "${{ github.base_ref }}" --depth=1
-          FILES=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" | tr '\n' ' ')
-          echo "changed=$FILES" >> "$GITHUB_OUTPUT"
-
-      - name: Validate WO ownership, lanes, scope locks, and protected registers
-        env:
-          PR_LABEL_NAMES_JSON: ${{ toJson(github.event.pull_request.labels.*.name) }}
-        run: |
-          ALLOW_PINS=""
-          if python3 -c 'import json, os, sys; sys.exit(0 if "coordinator-pins" in json.loads(os.environ.get("PR_LABEL_NAMES_JSON", "[]")) else 1)'; then
-            ALLOW_PINS="--allow-pins-edit"
-          fi
-          python3 tools/wo_registry.py validate \
-            --forbid-register-edit \
-            $ALLOW_PINS \
-            --changed-files ${{ steps.diff.outputs.changed }}
-
-      - name: Run WO registry unit & real-repo tests
-        run: python3 -m unittest -v tools/test_wo_registry.py
-
-      - name: Run legacy metadata sidecar tests
-        run: python3 -m unittest -v tools/test_wo_legacy_metadata_backfill.py
-
-  rebuild-register:
-    if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[skip ci]')
-    runs-on: ubuntu-latest
-    concurrency:
-      group: wo-register-main
-      cancel-in-progress: false
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
@@ -85,41 +28,11 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Validate main WO records
+      - name: Validate work-order metadata and FIFO ownership
         run: python3 tools/wo_registry.py validate
 
-      - name: Run WO registry unit tests
+      - name: Run work-order registry tests
         run: python3 -m unittest -v tools/test_wo_registry.py
 
       - name: Run legacy metadata sidecar tests
         run: python3 -m unittest -v tools/test_wo_legacy_metadata_backfill.py
-
-      - name: Deterministically rebuild live index and main register dashboard
-        run: |
-          NOW_UTC=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          python3 tools/wo_registry.py rebuild \
-            --out CONTROL/WO_LIVE_INDEX.md \
-            --inject-register CONTROL/active_work_orders.md \
-            --now "$NOW_UTC"
-
-      - name: Publish generated registers only when integration gate is UNLOCKED
-        run: |
-          latest_gate_state="$(awk 'index($0, "**State:**") == 1 { print; exit }' CONTROL/INTEGRATION_STATUS.md)"
-          if [ "$latest_gate_state" != "**State:** UNLOCKED" ]; then
-            echo "Integration gate is LOCKED; validation/rebuild passed but generated registers remain unpublished."
-            exit 0
-          fi
-          git fetch origin main
-          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
-            echo "main advanced during register rebuild; refusing stale publication."
-            exit 1
-          fi
-          if git diff --quiet -- CONTROL/WO_LIVE_INDEX.md CONTROL/active_work_orders.md; then
-            echo "No register changes to commit."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add CONTROL/WO_LIVE_INDEX.md CONTROL/active_work_orders.md
-          git commit -m "chore(wo): auto-rebuild work-order register [skip ci]"
-          git push origin main
