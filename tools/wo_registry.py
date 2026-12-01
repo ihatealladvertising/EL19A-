@@ -593,18 +593,18 @@ def render_init_wo(
     }
     meta_json = json.dumps(meta, indent=2)
     return (
-        f"# {wo_id} — {title}\\n\\n"
-        f"<!-- WO_META_START -->\\n{meta_json}\\n<!-- WO_META_END -->\\n\\n"
-        f"**Status:** {status}  \\n"
-        f"**Priority:** {priority}  \\n"
-        f"**Owner:** `{owner}` (`{lane}` lane)  \\n"
-        "**Branch:** `main`  \\n\\n"
-        "## Objective\\n\\n"
-        "- State the bounded question, inputs, useful steps and stop condition.\\n\\n"
-        "## Evidence and result\\n\\n"
-        "- Record source references, observations, conclusion, uncertainty and limitations.\\n\\n"
-        "## Findings disposition\\n\\n"
-        "- PROMOTE, RECONCILE or RECORD_ONLY, with a short reason.\\n"
+        f"# {wo_id} — {title}\n\n"
+        f"<!-- WO_META_START -->\n{meta_json}\n<!-- WO_META_END -->\n\n"
+        f"**Status:** {status}  \n"
+        f"**Priority:** {priority}  \n"
+        f"**Owner:** `{owner}` (`{lane}` lane)  \n"
+        "**Branch:** `main`  \n\n"
+        "## Objective\n\n"
+        "- State the bounded question, inputs, useful steps and stop condition.\n\n"
+        "## Evidence and result\n\n"
+        "- Record source references, observations, conclusion, uncertainty and limitations.\n\n"
+        "## Findings disposition\n\n"
+        "- PROMOTE, RECONCILE or RECORD_ONLY, with a short reason.\n"
     )
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="EL19A Work-Order Ownership Validator & Register Builder")
@@ -635,7 +635,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_init.add_argument("--depends-on", nargs="*", default=[])
     p_init.add_argument("--status", default="RESERVED", choices=sorted(ALLOWED_STATUSES))
     p_init.add_argument("--wo-id", default=None, help="Explicit WOxxxxx ID (auto-allocated if omitted)")
-    p_init.add_argument("--branch", default=None)
     p_init.add_argument("--remote", action="store_true")
 
     args = parser.parse_args(argv)
