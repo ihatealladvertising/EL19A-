@@ -48,6 +48,8 @@ Do not silently overwrite a finding. Corrections are additive: create a reconcil
 - What the artifact establishes and what it does not establish.
 - Source WO(s) and linked finding IDs.
 
+Evidence records are optional indexing aids, not a required wrapper around every source file. Link directly to a hash-pinned ROM/LST/A2L/report/evidence artifact from the WO or FND record when that is sufficient. Allocate an EVD ID only when a source needs a reusable cross-record index entry; do not create EVD records for routine files or every investigation output.
+
 ## Inventory integration
 
 For every calibration candidate, retain the current proposed name, address, storage, geometry, axes/domains, scaling/units, confidence tier, evidence grade and source finding IDs. Keep observed facts separate from hypotheses. A missing finding link means the claim is not yet promoted by this system.
