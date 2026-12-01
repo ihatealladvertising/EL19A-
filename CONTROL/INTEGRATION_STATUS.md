@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — release Osiris decryption and UpRev resident-protocol closeout
+**Purpose:** UNLOCKED — published WO90007 and its additive OEM SCI/request-response evidence report. Remote readback verified both complete files: WO blob af8a6ce2fc0257b38409c51824415a2dd93d1be5; protocol report blob faeabb56906f28dbed5a7ad1e9fe044340ecf9a1. Publication commit 5928272311a5de1c4dc7ed28e223e3a7d2c3b3cf. Existing decoder, parser, ROM inputs, calibration XML, Findings, workbook and worker FIFO remain unchanged. The callback correction and unresolved scheduler boundary are explicit in the report.
+**Lock released:** 2026-12-01 — both artifacts fetched from remote main and blob identities matched.
+**State:** UNLOCKED
+
 **Integrator:** ChatGPT — publish completed Osiris decryption and UpRev resident-protocol work order
 **Purpose:** LOCKED — publish a coordinator-owned bounded closeout and additive evidence report consolidating the already verified Osiris container/ROM decryption and EM43A resident UpRev patch analysis, including the latest OEM SCI buffer/frame/callback trace and explicit unresolved scheduling boundary. No ROM binaries, parser/tool code, calibration XML, Findings, workbook, or active worker FIFO will be modified.
 **Lock acquired:** 2026-12-01 — refreshed main at 602cd7c3db238230d81f1c0502c704c5df11c27c; prior gate explicitly UNLOCKED.
