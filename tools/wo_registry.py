@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""Decentralized Work-Order Validator and Deterministic Register Rebuilder.
+"""Legacy work-order metadata utility.
 
-Stdlib-only CLI implementing Operating Protocol v4 (`CONTROL/protocol_v4.md`):
-- Partitioned ID lanes (`git-1`, `aistudio`, `git-2`, `reserve`)
-- Structured per-WO metadata validation (`<!-- WO_META_START --> ... <!-- WO_META_END -->`)
-- Canonical target-scope locking and overlap detection
-- Explicit BLOCKED status remains held until a worker or exception reviewer clears it
-- Soft lease expiry flagging (`CLAIMED` age > `lease_hours`)
-- Deterministic regeneration of `CONTROL/WO_LIVE_INDEX.md` and fenced
-  dashboard injection into `CONTROL/active_work_orders.md`
+The live assignment authority is CONTROL/active_work_orders.md. This utility is
+not a dispatcher and its generated readiness, lease and target-scope-lock views
+must not be used to block or assign technical work. Worker execution and
+publication rules are defined by CONTROL/WORKER_PROTOCOL.md and
+CONTROL/INTEGRATION_PROCEDURE.md.
+
+The remaining CLI is retained for backward-compatible metadata inspection.
 """
 
 from __future__ import annotations
@@ -76,12 +75,13 @@ class WorkOrderRecord:
     priority: str
     owner: str
     lane: str
-    claimed_at: Optional[str]
-    lease_hours: int
-    target_scope: List[str]
     depends_on: List[str]
     branch: str
     has_meta: bool
+    # Read-only legacy fields; never used for dispatch or execution control.
+    claimed_at: Optional[str] = None
+    lease_hours: int = 0
+    target_scope: List[str] = field(default_factory=list)
     meta_raw: Dict[str, Any] = field(default_factory=dict)
     meta_error: Optional[str] = None
     raw_status_text: str = ""
@@ -190,8 +190,7 @@ def parse_wo_file(path: pathlib.Path, pins: Dict[str, Any]) -> Optional[WorkOrde
                 owner="",
                 lane=infer_lane(num_id, pins),
                 claimed_at=None,
-                lease_hours=int(pins.get("default_lease_hours", 24)),
-                target_scope=[],
+                    target_scope=[],
                 depends_on=[],
                 branch="",
                 has_meta=True,
@@ -380,13 +379,6 @@ def validate_live_queues(
             for dep in rec.depends_on:
                 if dep not in by_id:
                     errors.append(f"{item_prefix}: {wo_id} has missing dependency {dep}")
-            if rec.status == "CLAIMED":
-                waiting = [dep for dep in rec.depends_on if dep in by_id and by_id[dep].status != "CLOSED"]
-                if waiting:
-                    errors.append(
-                        f"{item_prefix}: {wo_id} cannot be CLAIMED while dependencies are not CLOSED: "
-                        + ", ".join(waiting)
-                    )
     return errors
 
 
@@ -456,9 +448,6 @@ def validate_repo(
             "status",
             "priority",
             "owner",
-            "claimed_at",
-            "lease_hours",
-            "target_scope",
             "depends_on",
             "branch",
         )
@@ -502,18 +491,6 @@ def validate_repo(
             if owner_clean in banned_owners:
                 errors.append(f"{rec.path.name}: banned placeholder `owner` ({rec.owner!r})")
 
-        if rec.status in {"CLAIMED", "CLOSED"}:
-            if not rec.claimed_at or parse_iso_utc(rec.claimed_at) is None:
-                errors.append(
-                    f"{rec.path.name}: `claimed_at` must be an ISO-8601 timestamp (e.g. 2026-11-21T19:45:00Z)"
-                )
-
-        if not isinstance(rec.meta_raw.get("lease_hours"), int) or rec.lease_hours <= 0:
-            errors.append(f"{rec.path.name}: `lease_hours` must be a positive integer")
-
-        if not isinstance(rec.meta_raw.get("target_scope"), list) or not rec.target_scope:
-            errors.append(f"{rec.path.name}: `target_scope` must be a non-empty list of scope tokens")
-
         if not isinstance(rec.meta_raw.get("depends_on"), list):
             errors.append(f"{rec.path.name}: `depends_on` must be a list")
         else:
@@ -522,27 +499,6 @@ def validate_repo(
                     errors.append(f"{rec.path.name}: invalid `depends_on` entry {dep!r}")
                 elif dep == rec.wo_id:
                     errors.append(f"{rec.path.name}: cannot depend on self ({dep})")
-
-    # Pairwise scope lock conflict check among active CLAIMED WOs
-    claimed = [r for r in records if r.has_meta and not r.meta_error and r.status == "CLAIMED"]
-    for i in range(len(claimed)):
-        a = claimed[i]
-        tokens_a = [normalize_scope_token(str(t)) for t in a.target_scope]
-        for j in range(i + 1, len(claimed)):
-            b = claimed[j]
-            if b.wo_id in a.depends_on or a.wo_id in b.depends_on:
-                continue
-            tokens_b = [normalize_scope_token(str(t)) for t in b.target_scope]
-            overlaps: List[str] = []
-            for ta in tokens_a:
-                for tb in tokens_b:
-                    if scopes_overlap(ta, tb):
-                        overlaps.append(f"{ta.canonical} <-> {tb.canonical}")
-            if overlaps:
-                errors.append(
-                    f"Target-scope lock collision between CLAIMED {a.wo_id} ({a.owner}) "
-                    f"and {b.wo_id} ({b.owner}): {', '.join(sorted(set(overlaps)))}"
-                )
 
     return errors
 
@@ -568,7 +524,7 @@ def compute_next_id(
     pins: Dict[str, Any],
     lane: str,
     use_remote: bool = False,
-) -> Tuple[int, List[WorkOrderRecord]]:
+) -> int:
     lanes = pins.get("lanes", {})
     if lane not in lanes:
         raise ValueError(f"Unknown lane {lane!r}. Valid lanes: {sorted(lanes)}")
@@ -588,8 +544,7 @@ def compute_next_id(
     candidate = (max(used_ids) + 1) if used_ids else lo
     if candidate > hi:
         raise RuntimeError(f"Lane `{lane}` exhausted ({lo}..{hi})")
-    active_claimed = [r for r in records if r.has_meta and r.status == "CLAIMED"]
-    return candidate, active_claimed
+    return candidate
 
 
 def build_dashboard_markdown(
@@ -597,204 +552,20 @@ def build_dashboard_markdown(
     pins: Dict[str, Any],
     now_dt: Optional[datetime] = None,
 ) -> str:
-    records = load_all_wos(control_dir, pins)
-    by_id: Dict[str, WorkOrderRecord] = {r.wo_id: r for r in records}
-
-    # Deterministic reference clock: explicit --now, else latest claimed_at among v4 records
-    if now_dt is None:
-        v4_times = [
-            dt for r in records if r.has_meta and r.claimed_at for dt in [parse_iso_utc(r.claimed_at)] if dt is not None
-        ]
-        now_dt = max(v4_times) if v4_times else datetime(2026, 11, 21, 0, 0, tzinfo=timezone.utc)
-
-    v4_records = [r for r in records if r.has_meta]
-    active_claimed = [r for r in v4_records if r.status == "CLAIMED"]
-    blocked = [r for r in records if r.status == "BLOCKED"]
-    reserved = [r for r in v4_records if r.status == "RESERVED"]
-    closed_v4 = sorted([r for r in v4_records if r.status == "CLOSED"], key=lambda r: -r.num_id)
-    closed_v4_total = len(closed_v4)
-    queue_config = load_live_queue_config(control_dir)
-
-    lines: List[str] = [
-        "# EL19A — Auto-Generated Work-Order Ownership Dashboard",
-        "",
-        "> **Do not hand-edit this view.** Generated deterministically from `CONTROL/WO*.md` and `CONTROL/registry_pins.json` by `tools/wo_registry.py`.",
-        "",
-        f"- **Repository:** `{pins.get('repository')}` · **Authority branch:** `{pins.get('authority_branch')}`",
-        f"- **Current Workbook:** `{pins.get('current_workbook')}` ({pins.get('current_workbook_sheets')} sheets)",
-        f"- **XML Baseline:** `{pins.get('current_xml_baseline')}` + `{pins.get('current_xml_fragment')}`",
-        f"- **Catalog Staging:** `{pins.get('discovery_staging')}`",
-        f"- **Parsed Records:** `{len(records)}` total (`{len(v4_records)}` structured v4, `{len(records) - len(v4_records)}` legacy)",
-        "",
-        "## Lane Allocation (Zero-Collision Prefixes)",
-        "",
-        "| Lane | ID Range | Highest Used | Next Free | Session Assignment |",
-        "|---|---|---|---|---|",
-    ]
-
-    for lane_name, bounds in pins.get("lanes", {}).items():
-        lo = int(bounds["min_id"])
-        hi = int(bounds["max_id"])
-        in_lane = sorted(r.num_id for r in records if lo <= r.num_id <= hi)
-        highest = f"`WO{in_lane[-1]}`" if in_lane else "—"
-        nxt = (in_lane[-1] + 1) if in_lane else lo
-        nxt_str = f"`WO{nxt}`" if nxt <= hi else "EXHAUSTED"
-        lines.append(
-            f"| `{lane_name}` | `WO{lo}`–`WO{hi}` | {highest} | {nxt_str} | {bounds.get('description', '')} |"
-        )
-
-    lines.extend(["", "## Active Claims & Lease Health", ""])
-    if active_claimed:
-        lines.extend([
-            "| WO | Lane | Priority | Owner | Claimed At | Lease Health | Target Scope |",
-            "|---|---|---|---|---|---|---|",
-        ])
-        for r in active_claimed:
-            lease_health = "LEGACY"
-            if r.has_meta and r.claimed_at:
-                cdt = parse_iso_utc(r.claimed_at)
-                if cdt is not None:
-                    age_h = (now_dt - cdt).total_seconds() / 3600.0
-                    if age_h > r.lease_hours:
-                        lease_health = f"STALE ({age_h:.1f}h > {r.lease_hours}h)"
-                    else:
-                        lease_health = f"OK ({max(age_h, 0.0):.1f}h / {r.lease_hours}h)"
-            scope_str = ", ".join(f"`{normalize_scope_token(s).canonical}`" for s in r.target_scope) or "—"
-            owner_str = f"`{r.owner}`" if r.owner else "`unassigned`"
-            lines.append(
-                f"| [{r.wo_id}]({r.wo_id}.md) | `{r.lane}` | {r.priority} | {owner_str} | `{r.claimed_at or '—'}` | {lease_health} | {scope_str} |"
-            )
-    else:
-        lines.append("_No active CLAIMED work orders._")
-
-    lines.extend(["", "## Target Scope Lock Table", ""])
-    lock_rows: List[Tuple[str, str, str, str]] = []
-    for r in active_claimed:
-        for raw_tok in r.target_scope:
-            tok = normalize_scope_token(raw_tok)
-            if tok.kind == "exempt":
-                continue
-            lock_rows.append((tok.canonical, r.wo_id, r.owner or "unassigned", r.lane))
-    if lock_rows:
-        lines.extend([
-            "| Canonical Scope Lock | Held By | Owner | Lane |",
-            "|---|---|---|---|",
-        ])
-        for canon, wid, own, ln in sorted(lock_rows):
-            lines.append(f"| `{canon}` | [{wid}]({wid}.md) | `{own}` | `{ln}` |")
-    else:
-        lines.append("_No active hex/key scope locks held._")
-
-    lines.extend(["", "## Exception Watch", ""])
-    if blocked:
-        lines.extend([
-            "| WO | Owner | Lane | Priority |",
-            "|---|---|---|---|",
-        ])
-        for r in sorted(blocked, key=lambda item: item.num_id):
-            lines.append(
-                f"| [{r.wo_id}]({r.wo_id}.md) | {r.owner or 'unassigned'} | "
-                f"{r.lane} | {r.priority} |"
-            )
-    else:
-        lines.append("_No explicitly BLOCKED work orders._")
-
-    lines.extend(["", "## Worker FIFO Queues & Dependency Readiness", ""])
-    if queue_config is None:
-        lines.append("QUEUE CONFIGURATION MISSING — dispatch is disabled until the FIFO block in active_work_orders.md is restored.")
-    else:
-        queue_summary_rows: List[str] = []
-        queue_detail_rows: List[str] = []
-        total_depth = total_ready = total_active = total_waiting = total_blocked = total_missing = 0
-        for queue in queue_config["queues"]:
-            slot = str(queue.get("slot", "Unknown slot"))
-            owner = str(queue.get("owner", ""))
-            lane = str(queue.get("lane", ""))
-            rows = []
-            for position, wo_id in enumerate(queue.get("work_orders", []), start=1):
-                rec = by_id.get(wo_id)
-                if rec is None:
-                    state, blockers, title, lifecycle = "MISSING_RECORD", ["work-order report not found"], "—", "—"
-                else:
-                    state, blockers = effective_queue_state(rec, by_id)
-                    title, lifecycle = rec.title, rec.status
-                rows.append((position, wo_id, lifecycle, state, blockers, title))
-            counts = {state: sum(1 for row in rows if row[3] == state)
-                      for state in ("READY", "ACTIVE", "WAITING_DEPS", "BLOCKED", "MISSING_DEPS")}
-            depth = len(rows)
-            next_ready = next((row for row in rows if row[3] == "READY"), None)
-            next_text = f"{next_ready[1]} (position {next_ready[0]})" if next_ready else "none"
-            queue_summary_rows.append(
-                f"| {slot} | {owner} | {lane} | **{depth}** | {counts['READY']} | {counts['ACTIVE']} | "
-                f"{counts['WAITING_DEPS']} | {counts['BLOCKED']} | {counts['MISSING_DEPS']} | {next_text} |"
-            )
-            total_depth += depth
-            total_ready += counts["READY"]
-            total_active += counts["ACTIVE"]
-            total_waiting += counts["WAITING_DEPS"]
-            total_blocked += counts["BLOCKED"]
-            total_missing += counts["MISSING_DEPS"]
-            for position, wo_id, lifecycle, state, blockers, title in rows:
-                blocker_text = ", ".join(blockers) if blockers else "—"
-                queue_detail_rows.append(
-                    f"| {slot} | {position} | [{wo_id}]({wo_id}.md) | {lifecycle} | {state} | {blocker_text} | {title} |"
-                )
-        lines.append(
-            f"ASSIGNED DEPTH: {total_depth} · READY: {total_ready} · ACTIVE: {total_active} · "
-            f"WAITING_DEPS: {total_waiting} · BLOCKED: {total_blocked} · MISSING_DEPS: {total_missing}"
-        )
-        lines.extend([
-            "",
-            "| Slot | Owner | Lane | Depth | READY | ACTIVE | WAITING_DEPS | BLOCKED | MISSING_DEPS | Next runnable |",
-            "|---|---|---|---:|---:|---:|---:|---:|---:|---|",
-            *queue_summary_rows,
-            "",
-            "Depth counts assigned non-closed WOs. READY is claimable now; WAITING_DEPS awaits prerequisites; BLOCKED is an explicit stop and never auto-unblocks. A worker may clear a resolved blocker by returning the WO to RESERVED; dependencies then determine readiness. The first READY item in FIFO order is next.",
-            "",
-            "### FIFO detail",
-            "",
-            "| Slot | Position | WO | Lifecycle | Effective state | Exact blockers | Title |",
-            "|---|---:|---|---|---|---|---|",
-            *queue_detail_rows,
-        ])
-        if total_depth == 0:
-            lines.append("No work orders are assigned to the configured FIFOs.")
-
-    lines.extend(["", "## Recent Closed Structured Work Orders", ""])
-    lines.append(f"Showing the newest {min(25, closed_v4_total)} of {closed_v4_total} CLOSED structured WOs, ordered by WO number. Older reports remain available at CONTROL/WO<ID>.md; they are not missing from the registry.")
-    if closed_v4:
-        lines.extend([
-            "| WO | Lane | Priority | Owner | Closed/Claimed Timestamp | Title |",
-            "|---|---|---|---|---|---|",
-        ])
-        for r in closed_v4[:25]:
-            lines.append(
-                f"| [{r.wo_id}]({r.wo_id}.md) | `{r.lane}` | {r.priority} | `{r.owner}` | `{r.claimed_at or '—'}` | {r.title} |"
-            )
-    else:
-        lines.append("_No closed structured v4 work orders yet._")
-
-    lines.append("")
-    return "\n".join(lines)
-
+    """Return a notice that the former readiness dashboard is retired."""
+    return (
+        "# Retired Work-Order Readiness Dashboard\n\n"
+        "> This file is no longer an operational control. Do not use generated "
+        "READY/WAITING states, lease health or target-scope locks to dispatch or "
+        "block work.\n\n"
+        "Use CONTROL/active_work_orders.md for the live FIFO, "
+        "CONTROL/WORKER_PROTOCOL.md for execution and "
+        "CONTROL/INTEGRATION_PROCEDURE.md for publication.\n"
+    )
 
 def inject_dashboard_into_register(register_path: pathlib.Path, dashboard_md: str) -> str:
-    existing = register_path.read_text(encoding="utf-8")
-    block = f"{AUTO_BLOCK_START}\n{dashboard_md.strip()}\n{AUTO_BLOCK_END}"
-    if AUTO_BLOCK_START in existing and AUTO_BLOCK_END in existing:
-        pattern = re.compile(
-            re.escape(AUTO_BLOCK_START) + r".*?" + re.escape(AUTO_BLOCK_END),
-            re.DOTALL,
-        )
-        return pattern.sub(lambda _: block, existing, count=1)
-
-    # Inject immediately after the top title/metadata block (before ## Concurrency protocol or first ##)
-    m_sec = re.search(r"^##\s+", existing, re.M)
-    if m_sec:
-        idx = m_sec.start()
-        return existing[:idx].rstrip() + "\n\n" + block + "\n\n" + existing[idx:].lstrip()
-    return existing.rstrip() + "\n\n" + block + "\n"
-
+    """Do not reinsert the retired dashboard into the live assignment register."""
+    return register_path.read_text(encoding="utf-8")
 
 def render_init_wo(
     wo_id: str,
@@ -802,13 +573,14 @@ def render_init_wo(
     lane: str,
     owner: str,
     priority: str,
-    scope: List[str],
-    depends_on: List[str],
-    branch: str,
-    claimed_at: str,
-    status: str = "CLAIMED",
+    scope: Optional[List[str]] = None,
+    depends_on: Optional[List[str]] = None,
+    branch: str = "main",
+    claimed_at: str = "",
+    status: str = "RESERVED",
     lease_hours: int = 24,
 ) -> str:
+    """Render a simple WO. Legacy scope/claim arguments are accepted but ignored."""
     meta = {
         "wo_id": wo_id,
         "title": title,
@@ -816,11 +588,8 @@ def render_init_wo(
         "status": status,
         "priority": priority,
         "owner": owner,
-        "claimed_at": claimed_at,
-        "lease_hours": lease_hours,
-        "target_scope": scope,
-        "depends_on": depends_on,
-        "branch": branch,
+        "depends_on": depends_on or [],
+        "branch": "main",
     }
     meta_json = json.dumps(meta, indent=2)
     return (
@@ -829,48 +598,43 @@ def render_init_wo(
         f"**Status:** {status}  \n"
         f"**Priority:** {priority}  \n"
         f"**Owner:** `{owner}` (`{lane}` lane)  \n"
-        f"**Claimed:** {claimed_at} (lease {lease_hours}h)  \n"
-        f"**Target Scope:** {', '.join(f'`{s}`' for s in scope)}  \n\n"
+        "**Branch:** `main`  \n\n"
         "## Objective\n\n"
-        "- State bounded question and stop condition.\n\n"
-        "## Evidence & Findings\n\n"
-        "- Record verified PC/ROM/RAM findings here.\n\n"
-        "## Deliverables & Integration State\n\n"
-        "- No edits to shared registers (`CONTROL/active_work_orders.md`, `CONTROL/WO_LIVE_INDEX.md`) or immutable artifacts.\n"
+        "- State the bounded question, inputs, useful steps and stop condition.\n\n"
+        "## Evidence and result\n\n"
+        "- Record source references, observations, conclusion, uncertainty and limitations.\n\n"
+        "## Findings disposition\n\n"
+        "- PROMOTE, RECONCILE or RECORD_ONLY, with a short reason.\n"
     )
-
-
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="EL19A Work-Order Ownership Validator & Register Builder")
     parser.add_argument("--control-dir", type=pathlib.Path, default=DEFAULT_CONTROL_DIR)
     parser.add_argument("--pins", type=pathlib.Path, default=DEFAULT_PINS_PATH)
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_val = sub.add_parser("validate", help="Validate v4 work orders, ownership, and scope locks")
+    p_val = sub.add_parser("validate", help="Validate WO metadata, queue ownership and references (not readiness or scope locks)")
     p_val.add_argument("--changed-files", nargs="*", default=[])
     p_val.add_argument("--forbid-register-edit", action="store_true")
     p_val.add_argument("--allow-pins-edit", action="store_true")
     p_val.add_argument("--strict-all", action="store_true")
 
-    p_reb = sub.add_parser("rebuild", help="Deterministically rebuild live index and/or register dashboard")
+    p_reb = sub.add_parser("rebuild", help="Write the retired dashboard notice; never changes live assignments")
     p_reb.add_argument("--out", type=pathlib.Path, default=DEFAULT_CONTROL_DIR / "WO_LIVE_INDEX.md")
     p_reb.add_argument("--inject-register", type=pathlib.Path, default=None)
     p_reb.add_argument("--now", type=str, default=None, help="Override UTC reference clock (ISO-8601)")
 
-    p_next = sub.add_parser("next-id", help="Show next free WO ID in a lane and active scope locks")
+    p_next = sub.add_parser("next-id", help="Show the next free WO ID in a lane")
     p_next.add_argument("--lane", required=True)
     p_next.add_argument("--remote", action="store_true", help="Also query GitHub main branch over HTTPS")
 
-    p_init = sub.add_parser("init", help="Create a compliant structured v4 WO file in an assigned lane")
+    p_init = sub.add_parser("init", help="Create a simple structured WO file in an assigned lane")
     p_init.add_argument("--lane", required=True)
     p_init.add_argument("--owner", required=True)
     p_init.add_argument("--title", required=True)
     p_init.add_argument("--priority", default="P1", choices=sorted(ALLOWED_PRIORITIES))
-    p_init.add_argument("--scope", nargs="+", required=True)
     p_init.add_argument("--depends-on", nargs="*", default=[])
-    p_init.add_argument("--status", default="CLAIMED", choices=sorted(ALLOWED_STATUSES))
+    p_init.add_argument("--status", default="RESERVED", choices=sorted(ALLOWED_STATUSES))
     p_init.add_argument("--wo-id", default=None, help="Explicit WOxxxxx ID (auto-allocated if omitted)")
-    p_init.add_argument("--branch", default=None)
     p_init.add_argument("--remote", action="store_true")
 
     args = parser.parse_args(argv)
@@ -890,7 +654,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             for e in errs:
                 print(f"  - {e}", file=sys.stderr)
             return 1
-        print("VALIDATION PASS: all checked v4 work orders, lanes, owners, and scope locks are valid.")
+        print("VALIDATION PASS: checked WO metadata, queue ownership and dependency references.")
         return 0
 
     if args.cmd == "rebuild":
@@ -905,11 +669,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 0
 
     if args.cmd == "next-id":
-        nxt, active = compute_next_id(args.control_dir, pins, args.lane, use_remote=args.remote)
+        nxt = compute_next_id(args.control_dir, pins, args.lane, use_remote=args.remote)
         print(f"NEXT_ID=WO{nxt} (lane={args.lane})")
-        print(f"ACTIVE_CLAIMED={len(active)}")
-        for r in active:
-            print(f"  {r.wo_id} owner={r.owner or 'legacy'} scope={r.target_scope}")
         return 0
 
     if args.cmd == "init":
@@ -920,24 +681,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 return 2
             num_id = int(m.group(1))
         else:
-            num_id, _ = compute_next_id(args.control_dir, pins, args.lane, use_remote=args.remote)
+            num_id = compute_next_id(args.control_dir, pins, args.lane, use_remote=args.remote)
         wo_id = f"WO{num_id}"
         target = args.control_dir / f"{wo_id}.md"
         if target.exists():
             print(f"Refusing to overwrite existing {target}", file=sys.stderr)
             return 2
-        now_str = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        branch = args.branch or f"{args.lane}/{wo_id.lower()}"
+        branch = "main"
         content = render_init_wo(
             wo_id=wo_id,
             title=args.title,
             lane=args.lane,
             owner=args.owner,
             priority=args.priority,
-            scope=args.scope,
             depends_on=args.depends_on,
             branch=branch,
-            claimed_at=now_str,
             status=args.status,
             lease_hours=int(pins.get("default_lease_hours", 24)),
         )

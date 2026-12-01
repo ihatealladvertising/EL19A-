@@ -1,5 +1,7 @@
 # Operating Protocol v4 — Decentralized Work-Order Ownership & Auto-Register
 
+> **RETIRED — historical specification.** Do not use this document to dispatch work, block execution, manage worker lanes or control publication. Current operational rules are in `CONTROL/WORKER_PROTOCOL.md`, `CONTROL/active_work_orders.md` and `CONTROL/INTEGRATION_PROCEDURE.md`. Old lease, target-scope-lock, generated-readiness and local-only publication rules are superseded.
+
 **Effective:** 2026-11-21  
 **Supersedes:** Manual shared-register updates in `CONTROL/protocol_v3.md` (historical `protocol_v1.1.md` and `protocol_v3.md` preserved unchanged).
 

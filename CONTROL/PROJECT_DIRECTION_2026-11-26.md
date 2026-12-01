@@ -1,6 +1,6 @@
 # EL19A Project Direction and Priority Plan — 2026-11-26
 
-**Status:** Current project guidance; not a work-order queue and not a substitute for individual evidence records.  
+**Status:** Technical-priority guidance snapshot. Its queue/ownership examples are historical and non-operational; current assignments and execution rules come only from `CONTROL/active_work_orders.md` and `CONTROL/WORKER_PROTOCOL.md`. This document is not a substitute for individual evidence records.  
 **Repository:** `ihatealladvertising/EL19A-`, branch `main`  
 **Source snapshot reviewed:** `0f5e21718d17655a01c57d2bb24e499ea1232d60`  
 **Authority:** `CONTROL/active_work_orders.md` controls WO lifecycle and assignments; `CONTROL/WORKER_PROTOCOL.md` controls worker execution; `CONTROL/INTEGRATION_STATUS.md` controls shared-main publication.

@@ -48,29 +48,31 @@ Do not silently overwrite a finding. Corrections are additive: create a reconcil
 - What the artifact establishes and what it does not establish.
 - Source WO(s) and linked finding IDs.
 
+Evidence records are optional indexing aids, not a required wrapper around every source file. Link directly to a hash-pinned ROM/LST/A2L/report/evidence artifact from the WO or FND record when that is sufficient. Allocate an EVD ID only when a source needs a reusable cross-record index entry; do not create EVD records for routine files or every investigation output.
+
 ## Inventory integration
 
 For every calibration candidate, retain the current proposed name, address, storage, geometry, axes/domains, scaling/units, confidence tier, evidence grade and source finding IDs. Keep observed facts separate from hypotheses. A missing finding link means the claim is not yet promoted by this system.
 
 ## Promotion workflow and WO closeout integration
 
-Promotion is part of ordinary WO closeout, not a separate optional coordinator task. The controlling checklist and standing worker authorization are in `CONTROL/WORKER_PROTOCOL.md`.
+The WO report is the durable record of work performed. Every completed WO records one concise disposition; formal FND/REC records are created only when they add material calibration knowledge.
 
-For each completed WO, the owner must record one disposition in the WO report:
+- **PROMOTE:** Create or update a stable FND record when evidence materially changes a calibration object's identity, address, storage, geometry, axes/query domain, scaling, units, confidence, evidence status or XML disposition. Update the address lookup and supported inventory pointers. Preserve superseded interpretations in additive REC records.
+- **RECONCILE:** Create an additive REC record when the result corrects or materially qualifies an existing interpretation. Link the earlier and corrected sources; never erase or silently rewrite history.
+- **RECORD_ONLY:** Keep routine traces, bounded negatives and other useful results in the WO report when they do not materially change a calibration claim or reusable evidence method. Do not create formal records merely to satisfy a closeout template.
 
-- **PROMOTED:** Material calibration interpretation/evidence changes are captured in one or more stable FND records; prior material interpretations are preserved by additive REC records; the address lookup is updated; and supported inventory finding-ID pointers are updated.
-- **NOT REQUIRED:** The work is a routine trace or bounded negative with no change to a calibration candidate's identity, evidence status, XML inclusion/exclusion, a prior claim, or a reusable evidence method. State the exact reason; do not use this category to avoid recording an important negative.
-- **DEFERRED:** A material correction is known but cannot be completed within the WO boundary. Create and queue a bounded reconciliation WO before closing the current WO, and name that follow-on in the report.
-
-A material negative is still a finding when it removes support for a proposed calibration name, invalidates a reader/axis/consumer claim, changes a candidate's confidence or evidence status, rules an object out of an XML definition, or establishes a reusable method that prevents false address attribution. Lack of a physical endpoint does not prevent recording a qualified structural or functional finding.
+A material negative is still a finding when it removes support for a proposed calibration name, invalidates a reader/axis/consumer claim, changes candidate confidence or evidence status, rules an object out of an XML definition, or establishes a reusable method that prevents false attribution. Lack of a physical endpoint does not prevent recording a qualified structural or functional finding.
 
 Routine RAM-cell endpoint traces are not automatically FND records. Do not flood this system with internal state observations unless they materially alter a calibration interpretation or establish a reusable evidence method.
 
 ### Standing authorization and safe publication
 
-The worker protocol grants each worker narrowly scoped standing authorization to create FND/REC records, update this index, and add finding-ID pointers to an existing inventory only where its current schema supports safe additive changes. This covers legacy WOs whose original authorized-path list predates this system. It does not authorize edits to calibration values, XML, workbooks, ROM/LST, A2Ls, catalogue data, scripts, protected evidence, or another worker's report/lifecycle.
+Workers may create FND/REC records, update this index and add finding-ID pointers to an existing inventory only where its current schema supports safe additive changes, when a material result requires it. This does not authorize edits to calibration values, XML, workbooks, ROM/LST, A2Ls, catalogue data, scripts, protected evidence or another worker's report/lifecycle.
 
-Before allocating an ID, read the current index and confirm the next monotonically increasing ID and target path are unused. Never replace an existing FND/REC file to make a correction; create a new REC and update current pointers. Update the index against its current blob SHA, retry once after refreshing if a concurrent write is rejected, and read back every new record and index change from remote `main`. If safe publication fails after the permitted retry, keep the WO open and report the blocker.
+Before allocating an ID, read the current index and confirm the next unused monotonically increasing ID and target path. Never replace an existing FND/REC file to make a correction; create a new REC and update current pointers. Update the index against its current blob SHA, preserve concurrent additions and read back every new record and index change from remote `main`.
+
+If publication is LOCKED or a safe write fails, preserve the complete report and any required finding draft locally, mark the package publication-pending, and continue independent technical work. A publication delay does not turn a technically complete investigation into a technical blocker. Remote WO closure still requires publication and readback of all required artifacts.
 
 ## Required build gate
 

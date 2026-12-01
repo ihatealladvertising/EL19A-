@@ -1,30 +1,24 @@
 # Exception Path
 
-This is a procedure only. The single live queue remains in CONTROL/active_work_orders.md.
+This is a short recovery guide, not another approval workflow. The live assignment list is the FIFO in `CONTROL/active_work_orders.md`.
 
 ## Normal work
 
-Workers own routine execution and routine recovery. Try the smallest safe fix, record it in the WO, and return the item to RESERVED. The registry recomputes READY from its dependencies. No manager approval or handoff is needed.
+Workers resolve ordinary missing inputs, broken paths, test failures and scope questions themselves when safe. If a listed prerequisite is stale or its required artifact is already available, record the evidence in the WO and proceed. Optional inputs never block. Do not remove a genuine prerequisite merely to make a task appear runnable.
 
-## When a worker is truly stuck
+## Genuine blocker
 
 1. Make one bounded attempt using the assigned inputs and tools.
-2. Set the WO lifecycle to BLOCKED.
-3. Add a short section to the WO report:
-
-    ## Exception
-    - Exact blocker:
-    - What I checked / attempted:
-    - Why I cannot clear it safely:
-    - User action required: none | [specific item, access, approval, or decision]
-
-4. Continue another independent READY WO in the same lane. Do not remove dependencies or borrow another lane's task.
+2. If the missing item truly prevents the stated work, mark the WO `BLOCKED`.
+3. Record in the WO report:
+   - exact blocker;
+   - what was checked or attempted;
+   - why it cannot be cleared safely;
+   - whether user action is required, and the exact action.
+4. Continue another independent assigned WO. Do not borrow another lane's work.
 
 ## Resolution
 
-- The worker may clear its own BLOCKED item as soon as the issue is resolved: record the resolution and set status to RESERVED.
-- Only blockers requiring cross-lane authority, unavailable user-owned inputs, external access, or a project-level decision need ChatGPT review.
-- ChatGPT's role is limited to diagnosing that exception, researching it, generating a bounded follow-on WO, or telling the user exactly what input/decision is needed.
-- The generated Exception Watch is a view of BLOCKED reports, not another queue.
+The owning worker may clear its own blocker when the issue is resolved: record the resolution and return the WO to `RESERVED`. No ChatGPT approval is needed for routine recovery.
 
-ChatGPT cannot monitor GitHub or send an unsolicited background notification. The exception is therefore surfaced in the repository and reviewed when ChatGPT is next invoked for project work; when user action is necessary, the response must name the exact requirement.
+Ask ChatGPT only for a genuine cross-lane authority issue, unavailable user-owned input, external access problem or project-level decision that the worker cannot resolve. ChatGPT cannot monitor GitHub or send unsolicited background notifications; surface the exact blocker in the report and mention it when the user next invokes project work.
