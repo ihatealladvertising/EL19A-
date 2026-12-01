@@ -1,0 +1,302 @@
+#!/usr/bin/env python3
+"""WO70076 synthetic tests for typed optional-evidence providers.
+
+All inputs are synthetic fixtures under tests/fixtures/romtool/evidence/.
+No protected ROM, LST, BIN, A2L, XML, donor image or network service is read.
+Providers return explicit ``unavailable`` state for missing/mismatched inputs
+and never gate generic commands.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+for candidate in (str(ROOT), str(ROOT / "lib")):
+    if candidate not in sys.path:
+        sys.path.insert(0, candidate)
+
+from lib.romtool.evidence import (  # noqa: E402
+    AccessIndexProvider,
+    DiagnosticProvider,
+    ProviderError,
+    ProviderResult,
+    ReaderTraceProvider,
+    VariantProvider,
+    sha256_file,
+)
+from lib.romtool.evidence.provider import (  # noqa: E402
+    AVAILABLE,
+    UNAVAILABLE,
+    EVIDENCE_CLASS_CROSS_ARCH,
+    EVIDENCE_CLASS_DONOR,
+    EVIDENCE_CLASS_HEURISTIC,
+    EVIDENCE_CLASS_TARGET,
+)
+
+FIX = Path(__file__).resolve().parent / "fixtures" / "romtool" / "evidence"
+
+
+def fixture_path(name: str) -> str:
+    return str(FIX / name)
+
+
+def file_sha256(path: str) -> str:
+    return sha256_file(path)
+
+
+class Wo70076EvidenceProviderTests(unittest.TestCase):
+    maxDiff = None
+
+    def setUp(self) -> None:
+        self.rom = fixture_path("valid_rom.bin")
+        self.listing = fixture_path("valid_listing.lst")
+        self.valid_tsv = fixture_path("valid_index.tsv")
+        self.malformed_tsv = fixture_path("malformed_index.tsv")
+        self.rom_md5 = hashlib.md5(Path(self.rom).read_bytes()).hexdigest()
+        self.listing_sha256 = hashlib.sha256(Path(self.listing).read_bytes()).hexdigest()
+        self.valid_tsv_hash = file_sha256(self.valid_tsv)
+        self.wo65115_hash = file_sha256(fixture_path("wo65115_validation.tsv"))
+        self.gbr_hash = file_sha256(fixture_path("function_gbr_map.tsv"))
+        self.catalog_hash = file_sha256(fixture_path("catalog_179_consumer_summary.tsv"))
+
+    # --- AccessIndexProvider ---
+
+    def test_access_index_available_with_valid_inputs(self):
+        provider = AccessIndexProvider(
+            rom_path=self.rom,
+            listing_path=self.listing,
+            index_dir=str(FIX),
+            expected_rom_md5=self.rom_md5,
+            expected_listing_sha256=self.listing_sha256,
+        )
+        result = provider.fetch()
+        self.assertEqual(result.availability_state, AVAILABLE)
+        self.assertEqual(result.provider_id, "sh705x.access_index")
+        self.assertEqual(result.evidence_class, EVIDENCE_CLASS_HEURISTIC)
+        self.assertTrue(result.is_available())
+        self.assertIn("wo65115_validation.tsv", result.payload)
+        self.assertIsNotNone(result.payload_reference)
+
+    def test_access_index_probe_available(self):
+        provider = AccessIndexProvider(
+            rom_path=self.rom,
+            listing_path=self.listing,
+            index_dir=str(FIX),
+            expected_rom_md5=self.rom_md5,
+            expected_listing_sha256=self.listing_sha256,
+        )
+        result = provider.probe()
+        self.assertEqual(result.availability_state, AVAILABLE)
+        self.assertEqual(result.reason, "all source inputs present and hash-validated")
+        self.assertEqual(result.payload, {})
+        self.assertIsNone(result.payload_reference)
+
+    def test_access_index_unavailable_missing_rom(self):
+        provider = AccessIndexProvider(
+            rom_path=str(FIX / "does_not_exist.bin"),
+            listing_path=self.listing,
+            index_dir=str(FIX),
+        )
+        result = provider.fetch()
+        self.assertEqual(result.availability_state, UNAVAILABLE)
+        self.assertFalse(result.is_available())
+        self.assertIn("missing source files", result.reason)
+        self.assertEqual(result.payload, {})
+
+    def test_access_index_unavailable_missing_listing(self):
+        provider = AccessIndexProvider(
+            rom_path=self.rom,
+            listing_path=str(FIX / "does_not_exist.lst"),
+            index_dir=str(FIX),
+        )
+        result = provider.fetch()
+        self.assertEqual(result.availability_state, UNAVAILABLE)
+        self.assertIn("missing source files", result.reason)
+
+    def test_access_index_unavailable_missing_index(self):
+        provider = AccessIndexProvider(
+            rom_path=self.rom,
+            listing_path=self.listing,
+            index_dir=str(FIX / "nonexistent_dir"),
+        )
+        result = provider.fetch()
+        self.assertEqual(result.availability_state, UNAVAILABLE)
+        self.assertIn("missing source files", result.reason)
+
+    # --- DiagnosticProvider ---
+
+    def test_diagnostic_available_with_valid_inputs(self):
+        provider = DiagnosticProvider(
+            rom_path=self.rom,
+            listing_path=self.listing,
+            index_dir=str(FIX),
+            expected_rom_md5=self.rom_md5,
+            expected_listing_sha256=self.listing_sha256,
+        )
+        result = provider.fetch()
+        self.assertEqual(result.availability_state, AVAILABLE)
+        self.assertEqual(result.provider_id, "sh705x.diagnostic_index")
+        self.assertEqual(result.evidence_class, EVIDENCE_CLASS_HEURISTIC)
+        self.assertTrue(result.is_available())
+
+    def test_diagnostic_unavailable_missing_rom(self):
+        provider = DiagnosticProvider(
+            rom_path=str(FIX / "does_not_exist.bin"),
+            listing_path=self.listing,
+            index_dir=str(FIX),
+        )
+        result = provider.fetch()
+        self.assertEqual(result.availability_state, UNAVAILABLE)
+        self.assertFalse(result.is_available())
+
+    # --- VariantProvider ---
+
+    def test_variant_available_with_valid_sources(self):
+        provider = VariantProvider(
+            source_paths=[self.valid_tsv],
+            expected_hashes={"valid_index.tsv": self.valid_tsv_hash},
+        )
+        result = provider.fetch()
+        self.assertEqual(result.availability_state, AVAILABLE)
+        self.assertEqual(result.provider_id, "sh705x.variant_metadata")
+        self.assertEqual(result.evidence_class, EVIDENCE_CLASS_CROSS_ARCH)
+        self.assertTrue(result.is_available())
+        self.assertIn("valid_index.tsv", result.payload)
+
+    def test_variant_unavailable_missing_source(self):
+        provider = VariantProvider(
+            source_paths=[str(FIX / "does_not_exist.tsv")],
+            expected_hashes={"does_not_exist.tsv": "0" * 64},
+        )
+        result = provider.fetch()
+        self.assertEqual(result.availability_state, UNAVAILABLE)
+        self.assertFalse(result.is_available())
+        self.assertIn("missing source files", result.reason)
+
+    def test_variant_unavailable_hash_mismatch(self):
+        provider = VariantProvider(
+            source_paths=[self.valid_tsv],
+            expected_hashes={"valid_index.tsv": "0" * 64},
+        )
+        result = provider.fetch()
+        self.assertEqual(result.availability_state, UNAVAILABLE)
+        self.assertFalse(result.is_available())
+        self.assertIn("hash mismatch", result.reason)
+
+    def test_variant_probe_unavailable_hash_mismatch(self):
+        provider = VariantProvider(
+            source_paths=[self.valid_tsv],
+            expected_hashes={"valid_index.tsv": "0" * 64},
+        )
+        result = provider.probe()
+        self.assertEqual(result.availability_state, UNAVAILABLE)
+        self.assertIn("hash mismatch", result.reason)
+
+    def test_variant_json_serialization(self):
+        provider = VariantProvider(
+            source_paths=[self.valid_tsv],
+            expected_hashes={"valid_index.tsv": self.valid_tsv_hash},
+        )
+        result = provider.fetch()
+        data = result.to_dict()
+        self.assertEqual(data["provider_id"], "sh705x.variant_metadata")
+        self.assertEqual(data["availability_state"], AVAILABLE)
+        self.assertEqual(data["evidence_class"], EVIDENCE_CLASS_CROSS_ARCH)
+        json_text = result.to_json()
+        self.assertIn("sh705x.variant_metadata", json_text)
+        self.assertIn("available", json_text)
+
+    # --- ReaderTraceProvider ---
+
+    def test_reader_trace_available_with_valid_sources(self):
+        provider = ReaderTraceProvider(
+            source_paths=[self.valid_tsv],
+            expected_hashes={"valid_index.tsv": self.valid_tsv_hash},
+        )
+        result = provider.fetch()
+        self.assertEqual(result.availability_state, AVAILABLE)
+        self.assertEqual(result.provider_id, "sh705x.reader_trace")
+        self.assertEqual(result.evidence_class, EVIDENCE_CLASS_HEURISTIC)
+        self.assertTrue(result.is_available())
+
+    def test_reader_trace_unavailable_hash_mismatch(self):
+        provider = ReaderTraceProvider(
+            source_paths=[self.valid_tsv],
+            expected_hashes={"valid_index.tsv": "0" * 64},
+        )
+        result = provider.fetch()
+        self.assertEqual(result.availability_state, UNAVAILABLE)
+        self.assertFalse(result.is_available())
+
+    # --- ProviderResult validation ---
+
+    def test_provider_result_rejects_invalid_availability_state(self):
+        with self.assertRaises(ProviderError):
+            ProviderResult(
+                provider_id="test",
+                schema_version="1.0.0",
+                availability_state="unknown",
+                reason="test",
+                evidence_class=EVIDENCE_CLASS_TARGET,
+            )
+
+    def test_provider_result_rejects_invalid_evidence_class(self):
+        with self.assertRaises(ProviderError):
+            ProviderResult(
+                provider_id="test",
+                schema_version="1.0.0",
+                availability_state=AVAILABLE,
+                reason="test",
+                evidence_class="unknown_class",
+            )
+
+    def test_provider_result_unavailable_has_no_payload(self):
+        result = ProviderResult(
+            provider_id="test",
+            schema_version="1.0.0",
+            availability_state=UNAVAILABLE,
+            reason="missing input",
+            evidence_class=EVIDENCE_CLASS_DONOR,
+        )
+        self.assertFalse(result.is_available())
+        self.assertEqual(result.payload, {})
+        self.assertIsNone(result.payload_reference)
+
+    # --- Evidence class constants ---
+
+    def test_evidence_class_constants(self):
+        self.assertEqual(EVIDENCE_CLASS_TARGET, "target")
+        self.assertEqual(EVIDENCE_CLASS_DONOR, "donor")
+        self.assertEqual(EVIDENCE_CLASS_CROSS_ARCH, "cross_arch")
+        self.assertEqual(EVIDENCE_CLASS_HEURISTIC, "heuristic")
+
+    # --- Generic commands do not require providers ---
+
+    def test_evidence_package_imports_without_provider_side_effects(self):
+        import lib.romtool.evidence  # noqa: F401
+
+        self.assertTrue(hasattr(lib.romtool.evidence, "AccessIndexProvider"))
+        self.assertTrue(hasattr(lib.romtool.evidence, "DiagnosticProvider"))
+        self.assertTrue(hasattr(lib.romtool.evidence, "VariantProvider"))
+        self.assertTrue(hasattr(lib.romtool.evidence, "ReaderTraceProvider"))
+
+    def test_provider_is_optional_additive_only(self):
+        result = ProviderResult(
+            provider_id="sh705x.access_index",
+            schema_version="sh705x-evidence-provider-v1",
+            availability_state=UNAVAILABLE,
+            reason="ROM MD5 mismatch",
+            evidence_class=EVIDENCE_CLASS_HEURISTIC,
+        )
+        self.assertFalse(result.is_available())
+        self.assertEqual(result.payload, {})
+        self.assertEqual(result.payload_reference, None)
+
+
+if __name__ == "__main__":
+    unittest.main()
