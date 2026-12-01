@@ -114,3 +114,51 @@ Stage only these explicit paths:
 3. Fetch/read back every published artifact's blob SHA and size from remote `main`; confirm the gate remains `UNLOCKED` and that the register still has WO70049 `RESERVED`/READY.
 4. Only then make the minimal register lifecycle edit for WO70049 and update this ledger/report publication identity. Read back the register, report and gate from remote `main`.
 5. On a rejected push, fetch, reconcile and retry once; never force-push. If the safe retry fails, preserve this package as pending and record the exact blocker.
+
+## Pending 2026-11-30 — WO70099 reproducible production trace batches and exact INDEX joins
+
+**Package state:** PREPARED — local execution complete, publication blocked by integration lock.
+**Report:** `CONTROL/WO70099.md` — execution results added (101 lines), local readback verified.
+**Findings disposition:** NOT REQUIRED — `FND: none`, `REC: none`, `INDEX: not applicable`, `INVENTORY: not applicable`.
+**Dependencies:** WO90001 (CLOSED), WO70089 (CLOSED).
+**Gate observed:** `LOCKED` (first `**State:**` line of `CONTROL/INTEGRATION_STATUS.md` at `origin/main`, integrator lock acquired 2026-11-30T17:38:54.608Z for control-only dependency-graph and FIFO-order repair). Nothing staged or pushed while locked.
+
+### Inputs verified (pinned by hash)
+- ROM `VERSA f501.bin`: MD5 `46991697c502052752a2cabcb84c9e27`, SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a` — matches expected
+- Stage-16 listing member `EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS(1).lst` from `EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip`: SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549` — matches expected
+- Catalogue `CALIBRATIONS/discovered_tables_catalog.csv`: present, 185 rows
+
+### Tools executed and results
+
+**`tools/build_static_indices.py`** — PASS
+- `INDEX/wo65115_validation.tsv`: 10/10 checks PASS, PC concordance 141/141
+- `INDEX/function_gbr_map.tsv`: 1,218 ldc-gbr sites (1,215 resolved)
+- `INDEX/catalog_179_consumer_summary.tsv`: 185 tables (traced_readers=168, traced_dest=136, downstream_readers=99, pid_sem=24)
+
+**`tools/export_reader_trace_static_flow.py`** — verified functional for single-target export
+- Target `0x0F10E`, call PC `0x85B2E`, helper `sub_22E10`: PASS
+- Per-call JSON SHA-256: `4bc116a1b478841a6aa367886279b3f0b906ac8b16aeb51ab4945adab24ed432`
+- Manifest SHA-256: `9071743146c87a6b228bcdae57d4b3795f0d254618bb837c90513b4bab942051`
+- Production enriched graph SHA-256: `f24ad612e5477b7458983158fbfc11b477fbce01d7c3add3383ddee792933ccc`
+- Target `0x10F8A` at call PC `0x85B2E`: no tracker row found — target not in current catalogue/tracker set
+
+### Outputs produced (local, uncommitted)
+- `INDEX/wo65115_validation.tsv`, `INDEX/function_gbr_map.tsv`, `INDEX/catalog_179_consumer_summary.tsv` — updated in place in working copy
+- `EVIDENCE/READER_TRACE_BATCH/EL19A_F501_0F10E.reader_trace.json` — golden graph fixture (copied from READER_TRACE_V0_1)
+- `EVIDENCE/READER_TRACE_BATCH/EL19A_F501_0F10E.reader_trace.production_enriched.json` — production enriched graph, SHA-256 `d4b105c13b07681653ba84238d01a3753556c6d7eafcc7fb50a165ddd2e10f34`
+- `EVIDENCE/READER_TRACE_BATCH/EL19A_F501_0F10E_static_flow_calls.json` — per-call static flow document, SHA-256 `4bc116a1b478841a6aa367886279b3f0b906ac8b16aeb51ab4945adab24ed432`
+- `EVIDENCE/READER_TRACE_BATCH/EL19A_F501_0F10E_static_flow_manifest.json` — deterministic manifest, SHA-256 `4fdee854e8a1145be6b2dbcf0f512ea0cbcd189dae08bab512b8b46779b55c29`
+- Per-call/path JSONL and TSV conversion not yet emitted; `tests/test_reader_trace_batch.py` not yet written; exact INDEX joins pending
+
+### Blockers and publication-time allocations
+- Integration gate `LOCKED` — no staging, commits, or pushes to shared `main`; Worker 2 cannot publish even when unlocked without separate authorization
+- Export tool handles one target per invocation and requires a golden graph fixture (`{target}.reader_trace.json`) per target; fixtures exist for 0F10E and 10F8A only; batch over 291 targets not completed in this session
+- Per-call/path JSONL/TSV, `tests/test_reader_trace_batch.py`, and exact INDEX joins remain outstanding WO70099 acceptance outputs
+- No register lifecycle change made while locked; WO70099 remains `RESERVED`/READY in the live FIFO
+
+### Publication and readback sequence (deferred until gate releases)
+1. Re-fetch `main`; re-read the first `**State:**` line of `CONTROL/INTEGRATION_STATUS.md`. If `LOCKED`, stop and preserve this pending package.
+2. If `UNLOCKED`, complete remaining WO70099 acceptance outputs (READER_TRACE_BATCH JSONL/TSV, INDEX joins, test module), then create one artifact commit with explicit paths only.
+3. Fetch/read back every published artifact's blob SHA from remote `main`; confirm gate remains `UNLOCKED`.
+4. Only then make the minimal register lifecycle edit for WO70099 and update this ledger/report publication identity.
+5. On a rejected push, fetch, reconcile and retry once; never force-push.
