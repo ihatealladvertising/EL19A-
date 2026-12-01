@@ -12,13 +12,15 @@ Usage: python rom_map.py [--json FINDINGS/T2_map.json]
 """
 import hashlib
 import json
+import os
 import sys
 from collections import Counter
 
 import numpy as np
 
-STOCK = "out/EM43A Back To Stock.OsirisROM.romdata.bin"
-TUNED = "out/EM43A.OsirisROM.romdata.bin"
+_HERE = os.path.dirname(os.path.abspath(__file__))
+STOCK = os.path.join(_HERE, "EM43A Back To Stock.OsirisROM.romdata.bin")
+TUNED = os.path.join(_HERE, "EM43A.OsirisROM.romdata.bin")
 
 BLK = 0x1000
 MIN_RUN = 0x100

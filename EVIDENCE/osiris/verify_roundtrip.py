@@ -23,9 +23,10 @@ import osiris_decode as od
 M32 = 0xFFFFFFFF
 M16 = 0xFFFF
 
+_HERE = os.path.dirname(os.path.abspath(__file__))
 FILES = [
-    r"C:\Users\Vivian\Downloads\EM43A.OsirisROM",
-    r"C:\Users\Vivian\Downloads\EM43A Back To Stock.OsirisROM",
+    os.path.join(_HERE, "EM43A.OsirisROM"),
+    os.path.join(_HERE, "EM43A Back To Stock.OsirisROM"),
 ]
 
 # --------------------------------------------------------------------------

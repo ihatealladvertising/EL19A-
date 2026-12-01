@@ -1,9 +1,11 @@
 """Hexdump / structural inspection of interesting decrypted-ROM regions."""
+import os
 import sys
 import numpy as np
 
-STOCK = "out/EM43A Back To Stock.OsirisROM.romdata.bin"
-TUNED = "out/EM43A.OsirisROM.romdata.bin"
+_HERE = os.path.dirname(os.path.abspath(__file__))
+STOCK = os.path.join(_HERE, "EM43A Back To Stock.OsirisROM.romdata.bin")
+TUNED = os.path.join(_HERE, "EM43A.OsirisROM.romdata.bin")
 
 
 def hexdump(d, start, end, base=16):

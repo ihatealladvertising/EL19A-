@@ -5,14 +5,16 @@ i.e. 1 MiB flash mapped at 0x00000000, on-chip RAM in 0xFFFFxxxx.
 
 Usage: python rom_disasm.py
 """
+import os
 import re
 import struct
 import sys
 
 import capstone
 
-STOCK = "out/EM43A Back To Stock.OsirisROM.romdata.bin"
-TUNED = "out/EM43A.OsirisROM.romdata.bin"
+_HERE = os.path.dirname(os.path.abspath(__file__))
+STOCK = os.path.join(_HERE, "EM43A Back To Stock.OsirisROM.romdata.bin")
+TUNED = os.path.join(_HERE, "EM43A.OsirisROM.romdata.bin")
 
 PATCH = (0x0BE3EC, 0x0BFF90)      # banner + patch code + signature
 PATCH_TAIL = (0x0BFF90, 0x0C0000)  # 56 bytes of trampolines/tables
@@ -143,9 +145,12 @@ def main():
               (s, e, e - s, "CODE" if codeish else "data/fill", rts, ml))
 
     for label, rng, out in (
-            ("PATCH PAYLOAD (banner+code+signature)", PATCH, "FINDINGS/T3_patch_disasm.txt"),
-            ("PATCH TAIL (trampolines/tables)", PATCH_TAIL, "FINDINGS/T3_tail_disasm.txt"),
-            ("LOW REGION (stubs in erased gap)", LOW_STUBS, "FINDINGS/T3_low_disasm.txt"),
+            ("PATCH PAYLOAD (banner+code+signature)", PATCH,
+             os.path.join(_HERE, "T3_patch_disasm.txt")),
+            ("PATCH TAIL (trampolines/tables)", PATCH_TAIL,
+             os.path.join(_HERE, "T3_tail_disasm.txt")),
+            ("LOW REGION (stubs in erased gap)", LOW_STUBS,
+             os.path.join(_HERE, "T3_low_disasm.txt")),
             ("CAL PAGES header", (0x0C0000, 0x0C0100), None)):
         print("\n" + "=" * 78)
         print("%s  %#x..%#x" % (label, rng[0], rng[1]))

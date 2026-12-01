@@ -10,14 +10,16 @@ Also checks whether the appended 0x800-byte pages duplicate OEM bytes.
 
 Usage: python diff_sites.py
 """
+import os
 import struct
 
 import numpy as np
 import capstone
 from rom_map import diff_ranges, block_kind, entropy
 
-STOCK = "out/EM43A Back To Stock.OsirisROM.romdata.bin"
-TUNED = "out/EM43A.OsirisROM.romdata.bin"
+_HERE = os.path.dirname(os.path.abspath(__file__))
+STOCK = os.path.join(_HERE, "EM43A Back To Stock.OsirisROM.romdata.bin")
+TUNED = os.path.join(_HERE, "EM43A.OsirisROM.romdata.bin")
 
 md = capstone.Cs(capstone.CS_ARCH_SH, capstone.CS_MODE_SH2 | capstone.CS_MODE_BIG_ENDIAN)
 

@@ -4,10 +4,12 @@ Implements setStyle / Checksum ctor / FindChecksums / VerifyChecksums /
 FixChecksums literally, then reports the storage offsets found on both
 decrypted images.  Read-only: nothing is written back to the ROMs.
 """
+import os
 import struct
 
-STOCK = "out/EM43A Back To Stock.OsirisROM.romdata.bin"
-TUNED = "out/EM43A.OsirisROM.romdata.bin"
+_HERE = os.path.dirname(os.path.abspath(__file__))
+STOCK = os.path.join(_HERE, "EM43A Back To Stock.OsirisROM.romdata.bin")
+TUNED = os.path.join(_HERE, "EM43A.OsirisROM.romdata.bin")
 M32 = 0xFFFFFFFF
 
 
