@@ -17,6 +17,7 @@
   "graph_validation": {
     "base_fixture_preserved": true,
     "call_site_validation_recorded": true,
+    "no_golden_graph": false,
     "resolved_boundary_ids": [
       "listing-provenance-10f8a"
     ],
