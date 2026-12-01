@@ -83,7 +83,7 @@ class TestWoRegistry(unittest.TestCase):
             errs = wr.validate_repo(cdir, pins)
             joined = "\n".join(errs)
             self.assertIn("outside lane `git-1`", joined)
-            self.assertIn("ambiguous or missing `owner`", joined)
+            self.assertIn("banned placeholder `owner`", joined)
 
     def test_overlapping_target_scopes_do_not_create_execution_locks(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
