@@ -310,5 +310,27 @@ class TestWoRegistry(unittest.TestCase):
             by_id = {r.wo_id: r for r in records}
             self.assertEqual(wr.effective_queue_state(by_id["WO70039"], by_id)[0], "READY")
 
+    def test_new_work_order_template_uses_only_simple_metadata(self) -> None:
+        rendered = wr.render_init_wo(
+            wo_id="WO70001",
+            title="Simple assigned task",
+            lane="aistudio",
+            owner="aistudio-s1",
+            priority="P1",
+            depends_on=["WO70000"],
+            branch="feature/ignored",
+            claimed_at="2026-11-21T19:00:00Z",
+            scope=["0xE904"],
+        )
+        meta_text = rendered.split("<!-- WO_META_START -->", 1)[1].split("<!-- WO_META_END -->", 1)[0]
+        meta = json.loads(meta_text)
+        self.assertEqual(meta["status"], "RESERVED")
+        self.assertEqual(meta["depends_on"], ["WO70000"])
+        self.assertEqual(meta["branch"], "main")
+        self.assertNotIn("claimed_at", meta)
+        self.assertNotIn("lease_hours", meta)
+        self.assertNotIn("target_scope", meta)
+        self.assertNotIn("Claimed:", rendered)
+        self.assertNotIn("Target Scope:", rendered)
 if __name__ == "__main__":
     unittest.main()
