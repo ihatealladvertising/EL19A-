@@ -1,0 +1,106 @@
+{
+  "schema": "el19a-register-absent-reconciliation-v1",
+  "wo": "WO70104",
+  "target_rom": {
+    "path": "VERSA f501.bin",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "bytes": 1048576
+  },
+  "inputs": {
+    "inventory": {
+      "path": "EVIDENCE/EL19A_CALIBRATION_COVERAGE/calibration_object_inventory_v1.tsv",
+      "sha256": "2640fe209648faa937fb25701c3405914849db05c59cc6b5a2dc83c881079128",
+      "data_rows": 3306
+    },
+    "canonical_register": {
+      "path": "EVIDENCE/EL19A_CALIBRATION_ADDRESS_REGISTER/EL19A_CALIBRATION_ADDRESS_REGISTER_v1.tsv",
+      "sha256": "d2ffb74d8e3cd84b0de0fd320706e8338391f3f8f7d98d3b6c924b5fe5bbb6bc",
+      "data_rows": 473
+    },
+    "domain_disposition": {
+      "path": "EVIDENCE/EL19A_DOMAIN_DISPOSITION/domain_disposition_register_v1.tsv",
+      "sha256": "1e0fe454329eeb05b89a1499cc154c51ccec1d2fda1e0ce5b48438b56579e9e9",
+      "data_rows": 550
+    },
+    "scalar_candidate": {
+      "path": "EVIDENCE/EL19A_SCALAR_ARRAY_COMPLETION/scalar_candidate_reconciliation_v1.tsv",
+      "sha256": "277eff20a7984c58207cf7cb6755a70a393a2eee4bc6edcebb44222bc58e181d",
+      "data_rows": 2739
+    },
+    "direct_index": {
+      "path": "EVIDENCE/EL19A_DIRECT_INDEX_STRUCTURES/direct_index_object_register_v1.tsv",
+      "sha256": "249fe80013ed73dc5d4eee9f4d5b66b26c1d99c1a4ca305864741668726dea31",
+      "data_rows": 12
+    },
+    "tool": {
+      "path": "tools/el19a_register_absent_reconcile.py",
+      "sha256": "44fd19e3d7eaf7d6f83921b91f14d8a0051757a9c48b7803c2b38e755675e125"
+    }
+  },
+  "working_set": {
+    "objects": 2833,
+    "address_space": "rom_ea",
+    "address_min": "0x004000",
+    "address_max": "0x01FFFE",
+    "with_extent": 2069,
+    "without_extent": 764
+  },
+  "class_totals": {
+    "ALIAS_OR_OVERLAP": 178,
+    "CALIBRATION_CANDIDATE_PROMOTABLE": 2006,
+    "HOLD_INSUFFICIENT_EVIDENCE": 635,
+    "NON_CALIBRATION_STRUCTURAL": 14
+  },
+  "reason_totals": {
+    "DIRECT_INDEX_DISPOSITION_EXCLUDED": 2,
+    "DOMAIN_CLASS:CODE_POINTER_OR_HEADER|SCALAR_CLASSIFICATION:CODE_POINTER_OR_HEADER": 2,
+    "DOMAIN_CLASS:CONFIGURATION_SELECTOR|SCALAR_CLASSIFICATION:CONFIGURATION_SELECTOR": 7,
+    "DOMAIN_CLASS:DIAGNOSTIC_DATABASE": 2,
+    "DOMAIN_CLASS:NON_CALIBRATION_DATA|SCALAR_CLASSIFICATION:NON_CALIBRATION_DATA": 1,
+    "EXACT_ADDRESS_DUPLICATE_REGISTER_NO_TARGET_EXTENT": 178,
+    "EXTENT_WIDTH_GEOMETRY_PAYLOAD_VERIFIED": 2006,
+    "NO_PINNED_PAYLOAD_IDENTITY": 1,
+    "NO_TARGET_EXTENT": 633,
+    "PAYLOAD_HASH_MALFORMED": 1
+  },
+  "promotion_backlog": {
+    "objects": 2006,
+    "extent_bytes": 2779,
+    "by_element_type": {
+      "UBYTE unsigned": 2,
+      "UWORD unsigned": 2,
+      "uint16": 507,
+      "uint8": 1495
+    },
+    "by_population": {
+      "DIRECT_INDEX": 4,
+      "DOMAIN_DISPOSITION": 65,
+      "SCALAR_2739": 2006
+    },
+    "address_min": "0x004500",
+    "address_max": "0x014F0E",
+    "evidence_basis": "exact extent, declared element width, geometry/extent product and a pinned payload SHA-256 matching the target ROM bytes at that extent"
+  },
+  "alias_breakdown": {
+    "objects": 178,
+    "extent_address_duplicates": 0,
+    "address_only_duplicates": 178,
+    "distinct_register_object_keys": 178
+  },
+  "hold_breakdown": {
+    "extent": 633,
+    "payload_identity": 2
+  },
+  "assertions": {
+    "class_totals_sum": 2833,
+    "totals_reconcile": true,
+    "one_class_per_object": true
+  },
+  "boundaries": [
+    "No object is added to the canonical register; promotion candidates remain a backlog.",
+    "Objects without a target extent in the inventory are held, never promoted, even where a population register describes related structure.",
+    "Payload confirmation compares a pinned SHA-256 with the target ROM bytes; it confirms identity of the byte range, not its calibration meaning.",
+    "NON_CALIBRATION_STRUCTURAL reflects an explicit published exclusion only; no new disassembly, descriptor or vector-region analysis was performed.",
+    "WO70091, WO70092, WO70093 and WO70094 outputs remain unpublished and were not consulted, so their candidates are not classified here."
+  ]
+}
