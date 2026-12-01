@@ -7,7 +7,7 @@
 
 ## Current programme direction
 
-The project has two co-equal deliverables: a usable, progressively more tuneable EL19A / MR18DE MT RomRaider definition and a reusable, read-only SH705x ROM engineering toolkit. Continue definition progress using target-backed structure and clearly labelled raw/provisional objects; incomplete physical semantics alone do not block a structurally valid incremental release. Never transfer donor names, units, axes or conversions into EL19A without target evidence.
+The project has two co-equal deliverables: a usable, progressively more tuneable EL19A / MR18DE MT RomRaider definition and a reusable, read-only SH705x ROM engineering toolkit. Continue definition progress using target-backed structure and clearly labelled raw/provisional objects; incomplete physical semantics alone do not block a structurally valid incremental release. Never transfer donor names, units, axes or conversions into EL19A without target evidence. The additive cross-ROM calibration-intelligence workstream is governed by `CONTROL/CROSS_ROM_CALIBRATION_INTELLIGENCE_PLAN.md`; it reuses the existing v1.0 data model, family index and evidence providers and does not gate EL19A definition releases.
 
 DTC/CID/diagnostic/immobilizer isolation remains outside the current definition release scope. The 185 deferred one-axis curves remain on their separately registered evidence path and are not automatically added to the XML.
 
@@ -23,7 +23,9 @@ Edit this JSON block to add, remove, transfer or reorder an active assignment. E
       "slot": "Worker 1",
       "owner": "aistudio-sh705x-worker1",
       "lane": "aistudio",
-      "work_orders": []
+      "work_orders": [
+        "WO70109"
+      ]
     },
     {
       "slot": "Worker 2",
@@ -39,6 +41,7 @@ Edit this JSON block to add, remove, transfer or reorder an active assignment. E
       "owner": "aistudio-sh705x-worker3",
       "lane": "aistudio",
       "work_orders": [
+        "WO70108"
       ]
     }
   ]
