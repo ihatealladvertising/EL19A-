@@ -62,7 +62,7 @@ Edit this JSON block to add, remove, transfer or reorder an active assignment. E
 
 1. The JSON FIFO above is the only assignment list. Work only on WOs explicitly assigned to your slot.
 2. Start the next useful assigned WO. A dependency blocks only when its specific required artifact is genuinely unavailable; related work and optional inputs never block. If an artifact already exists, record that and proceed.
-3. `RESERVED` means queued, `CLAIMED` means active, `BLOCKED` means a genuine unresolved blocker, and `CLOSED` means published and read back. No generated READY/WAITING state is required for dispatch.
+3. `RESERVED` means assigned and available (it may remain RESERVED while being worked); `BLOCKED` means a genuine unresolved blocker; `CLOSED` means published and read back. `CLAIMED` is legacy/optional; no claim commit or generated READY/WAITING state is required.
 4. Keep at most one active investigation per slot. If one task is blocked, record the exact reason and continue another independent task in your FIFO.
 5. Change only your own WO lifecycle and queue entries. Refresh this file before editing it and preserve other workers' concurrent changes.
 6. Follow `WORKER_PROTOCOL.md` and `INTEGRATION_PROCEDURE.md` for reporting and publication. The publication gate never stops technical work.
