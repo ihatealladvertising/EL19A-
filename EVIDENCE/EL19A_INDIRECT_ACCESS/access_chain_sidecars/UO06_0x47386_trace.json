@@ -1,0 +1,45 @@
+{
+  "observation_id": "UO06",
+  "call_pc": "0x47386",
+  "helper_ea": "0x22CB8",
+  "helper_kind": "3D_AXIS",
+  "call_form": "indirect_jsr",
+  "routine": "loc_472DC",
+  "chain_variant": "2-read",
+  "reachable_in_pinned_build": true,
+  "pointer_setup": {
+    "r14_source": "selector_default_0x9DAE_or_override_0x9C2E",
+    "selector_gate": "FFFF1D7D_bit7_read_at_0x47300",
+    "r4_value": "0xFFFF1054",
+    "r4_domain": "RAM_outside_1MiB_ROM_window",
+    "second_query": "UBYTE_0xFFFF849A",
+    "axis_provenance": "GBR=0x0E4AC_absolute_literal_at_0x472EE-0x472F0",
+    "r5_axis": "GBR+0x10=0x0E4BC"
+  },
+  "bounded_path": [
+    {"pc": "0x47300", "op": "mov.b @(0,gbr),r0", "operand": "FFFF1D7D"},
+    {"pc": "0x47302", "op": "tst #h'80,r0", "branch": "bf loc_47308 else r14=0x9C2E"},
+    {"pc": "0x47308", "op": "r12=0x8F09", "operand": "structural_bound_pair"},
+    {"pc": "0x47314", "op": "cmp/ge r7,r4", "branch": "bf/s loc_4731E else loc_4753A"},
+    {"pc": "0x4731E", "op": "r5=byte[0xFFFF84BA]", "note": "runtime_threshold_C"},
+    {"pc": "0x47320", "op": "cmp/gt r7,r5", "branch": "bf loc_4738E else C>0x78"},
+    {"pc": "0x4738E", "op": "cmp/gt r4,r5", "branch": "bt loc_47396 else loc_47524"},
+    {"pc": "0x47396", "op": "tst r6,r6", "branch": "bt/s loc_4741A bit5=0"},
+    {"pc": "0x473A0", "op": "ROM_0x8CD1_bit1_test", "branch": "bt loc_4741A bit1=1"},
+    {"pc": "0x473A4", "op": "3-read_chain_entry", "note": "C>0x78 path"},
+    {"pc": "0x4741A", "op": "2-read_chain_entry", "target": "0x9B2E"},
+    {"pc": "0x47424", "op": "add #h'10,r5", "note": "r5=0x0E4BC_Y_axis"},
+    {"pc": "0x47426", "op": "mov.w @(0x16,r11),r7", "operand": "UWORD_0xFFFF85B2"},
+    {"pc": "0x47430", "op": "jsr @r12", "helper": "0x22CB8", "map_pointer": "0x9B2E"}
+  ],
+  "resolution": {
+    "classification": "resolved_ROM_table_pointer_via_r14",
+    "linked_candidate": "0x09C2E",
+    "extent_hex": "0x200",
+    "r4_assessment": "r4=0xFFFF1054_is_RAM_working_copy_not_table_base_do_not_promote_to_ROM_candidate",
+    "consumer": "sub_22CB8_result_staging_at_0xFFFF1324",
+    "stop_reason": "r4_RAM_value_outside_ROM_window_terminal_boundary"
+  },
+  "evidence_anchor": "CONTROL/WO70031.md:116; CONTROL/WO70084.md:122; AP004/AP011",
+  "hash_pinned_rom": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+}
