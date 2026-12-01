@@ -6,7 +6,7 @@
     "--out-dir",
     "EVIDENCE/NISSAN_ROM_FAMILY_INDEX"
   ],
-  "base_commit": "436e24e18088d4f7d760342b3a3ad938c38859c5",
+  "base_commit": "45a462f83fa0c6d0d945317f7cc8d88f9b0db045",
   "ems3110_decoded_images": {
     "EVIDENCE/renault new/m4r.zip!m4r712/D96C002553_B_ED_BMS.ULP": {
       "a2l_source_path": "EVIDENCE/renault new/m4r.zip!m4r712/RD96C000_INV.A2L",
@@ -2483,10 +2483,14 @@
     }
   },
   "output_hashes": {
+    "mr18_function_lineage_inputs.json": "bb3f2325eb26f9a41c1d482bad3b6a5ac416088b1caf72e586859b91ecacb7bb",
     "nissan_historical_mass_scan_results.tsv": "63b100726e6d4f410f7c46a1a41a9f752b90c33cb07a5c0653c1a41b9fed96b8",
     "nissan_mass_scan_input_hash_links.tsv": "d4b8f44867028b2bc42a72724ad8428b2abf2a3853882640a3c8902805248340",
     "nissan_master_rom_code_index.tsv": "ee28958456e3c2fab80afe422eed5a63e825f66cf905951b151e430f66b4e24d",
     "nissan_master_rom_groups.tsv": "f18287fbb3ddaebfc305ddc1eeeb7a6aea2d7f652337235b1297473257b291ca",
+    "nissan_mr18_function_lineage.jsonl": "10678ac172f1801428c2208869afe09a39330f4e9e20007078f5163991ed6503",
+    "nissan_mr18_function_lineage_pairs.tsv": "69ccb64dea76fe3927221d787f155db230cbf82660a27d2eecd63fc8ce8f0373",
+    "nissan_mr18_function_lineage_summary.json": "756719b87fc577413c82c21c4ff67a6d807bf3ee0bb0324a17973fd7dac9177c",
     "nissan_original_file_inventory.tsv": "c76428f4710930f768c5c2cd4efadb83d458f18816d39992347b2e4a16e9efc6",
     "nissan_rom_candidate_components.tsv": "55538e2f4e946c796473d4821e28c1a90c728fc812f74e9a9dcfb38dfbe825f5",
     "nissan_rom_family_index.json": "ed0c6ee51ed96f671f69cee3f454729b3576eff4f357cbcb2be67d168105344d",
@@ -4270,11 +4274,11 @@
   "schema": "nissan-rom-family-index-run-v1",
   "tool_sources": {
     "family_index": {
-      "bytes": 88862,
+      "bytes": 102502,
       "exists": true,
-      "git_blob_sha256": "b099ddc1c693af2cc9764f02861c4b1e9cb939db",
+      "git_blob_sha256": "169195bacde04407e52ebc63fcba00c15fb490c9",
       "path": "/home/runner/work/EL19A-/EL19A-/tools/nissan_rom_family_index.py",
-      "sha256": "f48abdba73eab23b41b9c220dd88adb248e0d3433eb1db6dc6e72bd668aad24a"
+      "sha256": "0f9ed141e3e91638049e37fb21de01c88547237975a118130a83750862b24a8f"
     },
     "loader": {
       "bytes": 18658,
@@ -4298,11 +4302,11 @@
       "sha256": "f44f0e34d0a92dc82509d2c4a430d3df37f03aae1e598e37ee1af776d8ddb547"
     },
     "scanner": {
-      "bytes": 29061,
+      "bytes": 29052,
       "exists": true,
-      "git_blob_sha256": "b913000e99ffcc230b3c4b3ac55967d0c628fa2f",
+      "git_blob_sha256": "5c493b0319a52cec8d7c1d986a5c42681c4a5548",
       "path": "/home/runner/work/EL19A-/EL19A-/tools/sh7058_cross_rom_scanner.py",
-      "sha256": "b2bf478b681275f7066a77656638b1c354bef22a004f820fa1b7ab2a68b6c64e"
+      "sha256": "ef9996587e0a7fab83458b3d6e26b00ba43bcd9479e14803d73e00c7c8f60b2f"
     },
     "workbench": {
       "bytes": 86309,

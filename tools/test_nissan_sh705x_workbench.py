@@ -821,12 +821,24 @@ class WinolsAndOsirisContainerTests(unittest.TestCase):
         romdata_bytes = bytes(payload)
         assert len(romdata_bytes) == 0x100000
 
+        def osiris_section(tag, payload_bytes, trailer_bytes):
+            return (
+                tag
+                + struct.pack("<III", len(payload_bytes), len(tag) + 12 + len(payload_bytes) + len(trailer_bytes), 0)
+                + payload_bytes
+                + trailer_bytes
+            )
+
         ai_desc = b"SYNTH_OSIRIS_DESC\x00"
-        sec1 = b"AITuneDesc" + struct.pack("<III", len(ai_desc), 10 + 12 + len(ai_desc), 0) + ai_desc
-        sec2 = b"ROMData " + struct.pack("<III", len(romdata_bytes), 8 + 12 + len(romdata_bytes), 0) + romdata_bytes
+        sec1 = osiris_section(b"AITuneDesc", ai_desc, b"\x11\x22\x33\x44")
+        sec2 = osiris_section(b"ROMData ", romdata_bytes, b"\x55\x66\x77\x88")
+        # The Verify payload ends in "AI", immediately before the eight-byte
+        # TuneDesc tag. Those bytes must not be joined into a false ten-byte tag.
+        sec3 = osiris_section(b"Verify  ", b"123456AI", b"\x99\xAA\xBB\xCC")
+        sec4 = osiris_section(b"TuneDesc", b"DESC", b"\xDD\xEE\xFF\x00")
         hdr = bytearray(b"UpRev Osiris ROM File Ver 1.00  \x1a")
         hdr.extend(b"\x00" * (0x60 - len(hdr)))
-        osiris_blob = bytes(hdr) + sec1 + sec2
+        osiris_blob = bytes(hdr) + sec1 + sec2 + sec3 + sec4
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -841,8 +853,17 @@ class WinolsAndOsirisContainerTests(unittest.TestCase):
 
             rep = wb.inspect_osiris_file(os_path, donor_path=donor_path)
             self.assertEqual(rep["container"]["version_banner"], "UpRev Osiris ROM File Ver 1.00")
-            self.assertEqual([s["tag"] for s in rep["container"]["sections"]], ["AITuneDesc", "ROMData"])
+            sections = rep["container"]["sections"]
+            self.assertEqual([s["tag"] for s in sections], ["AITuneDesc", "ROMData", "Verify", "TuneDesc"])
+            self.assertEqual(sections[0]["trailer_hex"], "11223344")
+            self.assertEqual(sections[1]["trailer_hex"], "55667788")
+            self.assertEqual(sections[1]["data_offset"], 0x60 + len(sec1) + 8 + 12)
+            self.assertEqual(sections[1]["trailer_offset"], sections[1]["data_offset"] + 0x100000)
+            self.assertEqual(sections[1]["trailer_len"], 4)
+            self.assertEqual(rep["container"]["romdata_offset"], sections[1]["data_offset"])
             self.assertEqual(rep["container"]["romdata_size"], 0x100000)
+            self.assertEqual(sections[2]["payload_len"], 8)
+            self.assertEqual(sections[3]["tag_bytes"], 8)
             self.assertEqual(rep["container"]["trailing_unparsed_bytes"], 0)
             lat = rep["payload_profile"]["upper_quarter_lattice"]
             self.assertIsNotNone(lat)

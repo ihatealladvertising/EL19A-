@@ -29,7 +29,7 @@ A work order can stop at its own unresolved evidence boundary; **that does not m
 Run exactly one session per slot:
 
 - Worker 1: "Use the QUICK START block in CONTROL/active_work_orders.md. Execute Worker 1's earliest READY WO and continue its FIFO in order, one investigation at a time. When you create a complete bounded routine trace suitable for local execution, assign it directly to Worker 2. Follow each WO's evidence, authorized-path and closeout rules."
-- Worker 2: "Use the QUICK START block in CONTROL/active_work_orders.md. Execute Worker 2's earliest READY WO and continue its FIFO in order, one investigation at a time. Read that WO and only its named dependencies. Do not create tasks, change priorities or reassign work. Stop cleanly when no READY item remains."
+- Worker 2: "Use the QUICK START block in CONTROL/active_work_orders.md. Execute Worker 2's earliest READY WO and continue its FIFO in order, one investigation at a time. Read that WO and its hard dependencies; inspect optional inputs only when already available. Do not create tasks, change priorities or reassign work. Stop cleanly when no READY item remains."
 - Worker 3: "Use the QUICK START block in CONTROL/active_work_orders.md. Execute Worker 3's earliest READY WO and continue its FIFO in order, one investigation at a time. When you create a complete bounded routine trace suitable for local execution, assign it directly to Worker 2. Follow each WO's evidence, authorized-path and closeout rules."
 
 The QUICK START block is only a startup guide. The lane ownership table and ordered READY FIFO in `CONTROL/active_work_orders.md` are the live assignment authority; do not duplicate or infer assignments from historical summaries.
@@ -61,7 +61,16 @@ All work is committed directly to shared main when the integration status is UNL
 - `WO_META.status` is a lifecycle field. Its valid values are `RESERVED`, `CLAIMED`, `BLOCKED` and `CLOSED`; **`READY` is not a valid metadata status**. An unclaimed, runnable WO normally remains `status: RESERVED`.
 - `READY`, `WAITING_DEPS` and `BLOCKED` are **effective dependency states** computed by `tools/wo_registry.py` and displayed in `CONTROL/WO_LIVE_INDEX.md`. For a `RESERVED` WO, `READY` means every named `depends_on` entry exists and is `CLOSED`. Never reject a WO because its metadata says `RESERVED` when its effective state is `READY`.
 - Assignment and order come from the worker slot's current FIFO in `CONTROL/active_work_orders.md`; the dashboard is an eligibility/owner cross-check, not a replacement queue. A candidate is runnable only when its explicit owner matches the slot, it is in that slot's registered FIFO, and its effective state is `READY`.
-- Select the earliest **READY** candidate in that slot's FIFO. An earlier `WAITING_DEPS` item does not block an independent later READY item. If FIFO sequence itself must gate a follow-on, encode the predecessor in the follow-on WO's `depends_on` list as well as describing the order in prose. Do not infer a predecessor from a vague historical note.
+### Dependency authoring rule — hard gates only
+
+Use WO_META.depends_on only for a **hard start prerequisite**: a specific upstream artifact must exist before this WO can safely or meaningfully begin. Every hard dependency must be justified in the WO body by naming the exact required output and explaining why the task cannot start without it. Keep the metadata and prose lists identical.
+
+- Never add a dependency merely because another WO is earlier in the FIFO, belongs to the same worker/workstream, is related, or may provide useful context.
+- List direct prerequisites only; do not repeat transitive ancestors when the required artifact is already guaranteed by a direct prerequisite.
+- Put useful but non-blocking material under an explicit **Optional inputs (non-blocking)** heading. The worker starts with the available snapshot, records absent inputs as NOT YET AVAILABLE / UNASSESSED, and continues without guessing. It may incorporate an optional input if it arrives before closeout, but must not wait for it.
+- When a final completeness/reconciliation product genuinely needs several independent workstreams, put those hard gates on that final integration WO. Keep component investigations independently runnable and let them report bounded residuals.
+- FIFO order expresses preferred execution order only. Do not encode FIFO predecessors in WO_META.depends_on.
+- FIFO order is a soft execution preference only. It never creates a dependency and must not be copied into `depends_on`. A worker selects the earliest READY item and may skip earlier WAITING_DEPS items.
 - The generated dashboard shows lane and owner beside effective state. Never infer that a READY row belongs to your slot unless its owner and active-FIFO placement match.
 Each slot owns its lane. It selects only its own READY/ASSIGNED work in the live register and performs at most one active investigation at a time. It may accumulate multiple technically completed, publication-pending WOs in FIFO order while continuing later READY work, including while the integration gate is LOCKED. It updates only its own lane's lifecycle records when the batch is published. Do not borrow another slot's WO, change another slot's owner/status, or wait for another slot.
 
@@ -85,7 +94,7 @@ Worker 2 takes the earliest READY task, follows its stated scope and the normal 
 
 Repeat this loop for the lifetime of the worker session:
 
-1. At startup, read only the QUICK START block in `CONTROL/active_work_orders.md` and open the first READY WO assigned to you. Read that WO and only its named dependencies. Do not parse historical register summaries or inventory the repository. Worker 2 must not read beyond the quick-start block to locate its task.
+1. At startup, read only the QUICK START block in `CONTROL/active_work_orders.md` and open the first READY WO assigned to you. Read that WO and its hard dependencies. Inspect only explicitly named optional inputs, and only when already available; never wait for them. Do not parse historical register summaries or inventory the repository. Worker 2 must not read beyond the quick-start block to locate its task.
 2. If CONTROL/WO<ID>.md already exists, read it. If an assigned legacy WO has no report file yet, the queue row and its cited dependencies in active_work_orders.md are the authoritative specification: create CONTROL/WO<ID>.md with the objective, exact scope, owner, branch main, authorized paths, dependencies and stop boundary from that register entry. This is execution setup, not a separate claim commit; do not invent or widen scope.
 3. Perform the technical investigation to the specified stop boundary. Spend the effort on tracing, verification and interpretation, not administration.
 4. Before closeout, perform a bounded reconciliation against the exact prior findings cited by the WO and any directly affected claims discovered during the investigation. Distinguish confirmed corrections from hypotheses.

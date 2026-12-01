@@ -1,3 +1,118 @@
+**Integrator:** ChatGPT — release Osiris decryption and UpRev resident-protocol closeout
+**Purpose:** UNLOCKED — published WO90007 and its additive OEM SCI/request-response evidence report. Remote readback verified both complete files: WO blob af8a6ce2fc0257b38409c51824415a2dd93d1be5; protocol report blob faeabb56906f28dbed5a7ad1e9fe044340ecf9a1. Publication commit 5928272311a5de1c4dc7ed28e223e3a7d2c3b3cf. Existing decoder, parser, ROM inputs, calibration XML, Findings, workbook and worker FIFO remain unchanged. The callback correction and unresolved scheduler boundary are explicit in the report.
+**Lock released:** 2026-12-01 — both artifacts fetched from remote main and blob identities matched.
+**State:** UNLOCKED
+
+**Integrator:** ChatGPT — publish completed Osiris decryption and UpRev resident-protocol work order
+**Purpose:** LOCKED — publish a coordinator-owned bounded closeout and additive evidence report consolidating the already verified Osiris container/ROM decryption and EM43A resident UpRev patch analysis, including the latest OEM SCI buffer/frame/callback trace and explicit unresolved scheduling boundary. No ROM binaries, parser/tool code, calibration XML, Findings, workbook, or active worker FIFO will be modified.
+**Lock acquired:** 2026-12-01 — refreshed main at 602cd7c3db238230d81f1c0502c704c5df11c27c; prior gate explicitly UNLOCKED.
+**State:** LOCKED
+
+**Integrator:** ChatGPT — release Osiris page 0x0A000 dual-operator cross-donor verification
+**Purpose:** UNLOCKED — independently reran the hash-pinned stock/tuned Osiris and three MR18 donor files using corrected 0x74 ROMData slices. On page 0x0A000, compared both T XOR S and (T-S) mod 2^32 against all five same-offset donor XOR/subtraction streams. Both Osiris operators produced zero exact matches against every donor stream across 1,024 aligned big-endian words. Page T-S values are 1,024/1,024 unique. No source ROM, parser, calibration XML, Findings, workbook or active worker FIFO changed.
+**Evidence commits:** machine-readable addendum 9939fbcc8610df63402d071836fc4f087a0f5733; report addendum 2baeb2bff6f2e47f3b26a83b0b10cad08c286714.
+**Readback blobs:** JSON acdf907cd4d5c0cdc21e37e97d4236f50ba52093; report 137e474d323213f26372ad07e30738be35a84d6f.
+**Validation:** Independently extracted the 0x74 payloads from the uploaded MR18 archive and Osiris archive. All five source SHA-256 pins matched existing evidence. Reproduced page metrics: 16 T==S bytes; 2,247/4,096 three-donor consensus bytes; 1,024 aligned words; 557 unique T XOR S values; 1,024 unique (T-S) mod 2^32 values. The five donor streams tested were EL13A XOR 8W83B, EL13A XOR f501, 8W83B XOR f501, EL13A-minus-8W83B mod 2^32 and EL13A-minus-f501 mod 2^32. Each has 0/1,024 equality with T XOR S and 0/1,024 equality with T-S. Donor consensus remains comparative evidence, not verified plaintext.
+**Unchanged operational authority:** CONTROL/active_work_orders.md remains blob d3bb1087a53c74440077c4628bda3aabe4ea9f86.
+**Final pre-release branch head:** 2baeb2bff6f2e47f3b26a83b0b10cad08c286714.
+**Lock released:** 2026-11-30 — JSON/report readbacks passed.
+**State:** UNLOCKED
+
+**Integrator:** ChatGPT — append T-S versus cross-donor arithmetic cross-check
+**Purpose:** LOCKED — add the independently rerun result for both T XOR S and (T-S) mod 2^32 versus all five same-offset donor XOR/subtraction streams on page 0x0A000, using the corrected 0x74 payload slices and hash-pinned files. No source ROM, parser, calibration XML, Findings, workbook or active worker FIFO changes.
+**Lock acquired:** 2026-11-30 — latest main `f36d73ecb58f6fa8c6f699d00a71edc2a450fdeb`; previous gate explicitly UNLOCKED.
+**State:** LOCKED
+
+**Integrator:** ChatGPT — release independent UpRev Keys and section-trailer investigation
+**Purpose:** UNLOCKED — published a read-only report and reproducible probe for the two SHA-pinned Osiris samples. The report separates UpRev ECU security-key documentation from the .OsirisROM Keys TLV, records the three-word payloads and all section trailers, and preserves bounded digest/CRC/HMAC candidate tests. No source ROM, parser, calibration XML, Findings, workbook or active worker FIFO changed.
+**Integration commits:** report a8266c78404851c55cef8d27670495bbe18acf16; probe 9f75c8dd0234bd0b0328e381325f9a2916c7704f.
+**Readback blobs:** report beecfb879e91784a8c3198c282ae0f4903142362; probe 2c8d2eceb1072ad42ada119ccb10278dc018267a.
+**Validation:** both records were parsed at the corrected 0x74 ROMData offset and input hashes matched the pins. The committed probe was fetched from main, syntax-checked and run locally against both source containers. It reproduced all nonzero Keys words and returned no direct checksum/digest, HMAC-SHA256 or seeded IEEE CRC32 matches for any four-byte section trailer. The bounded source-digest test found no 12-byte digest identity for either Keys payload. Vendor manual inspection establishes an ECU-unlock use for two security keys plus a zero third field; it does not identify the .OsirisROM Keys payload or ROMData key schedule.
+**Static-analysis limitation:** official V3/legacy installer URLs were found on UpRev's public support page, but installer bytes were not obtainable in this environment. No UpRev binary was decompiled or statically inspected.
+**T/S cross-reference:** the separate 0x09000–0x11FFF stock/tuned and donor analysis is already published in EVIDENCE/osiris/OSIRIS_TS_DONOR_DIFFERENTIAL_2026-11-30.md (commit 5101b304487d06fe6ec15997deca009d3c5d8748); no duplicate was created.
+**Unchanged operational authority:** CONTROL/active_work_orders.md remains blob d3bb1087a53c74440077c4628bda3aabe4ea9f86.
+**Final pre-release branch head:** 9f75c8dd0234bd0b0328e381325f9a2916c7704f.
+**Lock released:** 2026-11-30 — report/probe readbacks confirmed and integration status reconciled.
+**State:** UNLOCKED
+
+**Integrator:** ChatGPT — publish independent UpRev Keys and section-trailer investigation
+**Purpose:** LOCKED — publish a read-only, SHA-pinned examination of the two Osiris Keys payloads, Verify/CELData2 records and per-section trailers; preserve bounded direct-digest/CRC/HMAC tests and the independent-source limitation. No source ROM, parser, calibration XML, Findings, workbook or active worker FIFO changes.
+**Lock acquired:** 2026-11-30 — latest main refreshed at `23cbc59789edbbfbcd04e55048bab04e14993b57`; prior gate explicitly UNLOCKED.
+**State:** LOCKED
+
+**Integrator:** ChatGPT — release Osiris T/S and MR18 donor differential evidence
+**Purpose:** UNLOCKED — published a read-only, hash-pinned comparison of corrected stock/tuned Osiris ROMData over payload-relative 0x09000–0x11FFF. Results reproduce the supplied 36,739 differing bytes, 125 identical bytes, 104 non-zero spans of at least 16 bytes, and all nine per-page T==S / donor-consensus counts. Added 32-bit modular subtraction, same-offset cross-donor XOR/subtraction, recurring-mask alignment and fixed donor-byte transition tests. No source ROM, parser, calibration XML, Findings, workbook, or active worker FIFO changed.
+**Evidence commits:** probe 06e3ebe13058ff7e76ce3c6a971b3ecdea43aa9d; JSON summary 1ccc91ec72ca3faf43cfe024515aaac6600231da, with representative occurrence addendum f2cef34b1998ff8571e99ba7f53fc6ba098f6cea; report 5101b304487d06fe6ec15997deca009d3c5d8748.
+**Readback blobs:** probe e8c44fc721b91e717fe41ab99045a72dc8d83a3f; JSON 16da0d93e235ba1f29398434e34bcf913f869342; report cabe992b15b083e1eb81829a3892bd1a5cdef836.
+**Validation:** all three artifacts fetched from remote main and checked. Input hashes are pinned; the probe checks corrected 0x74 payload framing. Results: 9,216 aligned words, 9,211 unique big-endian (T−S) mod 2^32 values (maximum multiplicity 2); 0x0A000 page has 1,024 unique modular differences and zero same-offset T XOR S matches with the tested donor XOR/subtraction streams. Recurring masks have distinct S/T words; 0x183C6370 occurs only at unaligned starts. Donor consensus is not treated as known plaintext.
+**Test limitation:** the full workbench suite / GitHub Actions run was not executed or confirmed for this evidence-only batch; no CI pass is claimed.
+**Unchanged operational authority:** CONTROL/active_work_orders.md remains blob d3bb1087a53c74440077c4628bda3aabe4ea9f86.
+**Final pre-release branch head:** f2cef34b1998ff8571e99ba7f53fc6ba098f6cea.
+**Lock released:** 2026-11-30 — all three evidence artifacts read back.
+**State:** UNLOCKED
+
+**Integrator:** ChatGPT — publish Osiris T/S and MR18 donor differential analysis
+**Purpose:** LOCKED — publish a read-only, hash-pinned comparison of stock/tuned Osiris ROMData over payload-relative 0x09000–0x11FFF, test T XOR S recurrences against donor consensus bytes, compare big-endian (T−S) mod 2^32, and preserve same-offset cross-donor XOR/subtraction results. No ROM inputs, parser, calibration XML, Findings, workbook, or active worker FIFO changes.
+**Lock acquired:** 2026-11-30 — latest main fetched; previous integration gate explicitly UNLOCKED.
+**State:** LOCKED
+
+**Integrator:** ChatGPT — release corrected Osiris record framing and rank-13/K-page evidence
+**Purpose:** UNLOCKED — corrected the prior erroneous 0x78 boundary to the observed record format (tag + three LE u32 fields + payload + trailing bytes), updated the canonical parser and regression fixture, replaced the rank-13 probe/crosswalk/report with 0x74-aligned results, and added a bounded K_page model test. No ROM inputs, EL19A calibration XML, Findings, workbook, or active worker FIFO changed.
+**Correction commits:** parser 9671ae87ee969e797cb102f1d06764ad93fa954a; regression fixture dc944e274fb66bf6d0b69a7ba0bb8e65ec46f201; rank-13 probe beb5a2791306cc71a93c15ba819090ed14cfebc0; TSV 2f8bbde930c5c83374a0828bd2725cfc2a5f7af3; corrected JSON 46823f1a2570b011348ec5d9c6ecd78fe602bb63; corrected report a3cd7e666af6e7fdf9b561acd13424327de50817; K-page JSON 71afca0d3a5453d3828317b7bf198c192a12b44d; K-page probe 0fc9b09e95686ebe9f6eb390c808d4885ba8dd9f; workbench import correction 97c6f2de28a2750cf143368615a8c29c24444316.
+**Final branch head:** 0fc9b09e95686ebe9f6eb390c808d4885ba8dd9f.
+**Readback blobs:** parser bd957bb2ad573cce86cd83aae5342e9c6ce3e402; regression test 8da5c12763138ddc38f2c4540a10e3bda10f4547; rank-13 probe 4173246441b38d0ca318330faa3b893d27391bb6; page TSV a9dba7ca38002774bc830fcd2a97981963aa157f; page JSON 4f2e17226d4e69de88b21e94d7239903492fd5be; report 4ab43559d7a837c6ab684ba9cdd9e1f70d7fdd8d; K-page JSON fd02dc7110d2a8e0d77d0ecbdeebdee7dfde46dd; K-page probe 5d47b0a98f0aa491863c56974107719a4d87fc74; import correction 207c81ae69b988209a4a894f8377b1e9dfcc26f1.
+**Validation:** Correct source parser extraction returned payload offset 0x74, length 0x100000, and SHA-256 86fb284f...cb867dc (stock) / 9bdff333...96ac77d (tuned). A synthetic payload-plus-trailer record fixture parsed with the expected payload boundary. The corrected rank-13 probe compiled and ran: rank 13, 1,023/1,023 transitions, 1,024/1,024 words, 14 stock / 12 tuned pages, and 23/26 common all-FF donor offsets. The K-page probe ran locally: no bounded metadata digest/CRC/HMAC matches; page-index model 2/32 (stock) and 3/32 (tuned) consistent output planes; 64 KiB model 0/32 and 1/32; no complete predictor. Held-out prediction was not performed because the training model was inconsistent/rank-deficient. Remote readback confirmed every changed artifact.
+**Test limitation:** the full repository test suite and a GitHub Actions pass were not confirmed. The commit-run lookup returned no run records; no CI pass is claimed.
+**Unchanged operational authority:** CONTROL/active_work_orders.md remains blob d3bb1087a53c74440077c4628bda3aabe4ea9f86.
+**Lock released:** 2026-11-30 — corrected artifacts read back and integration status reconciled.
+**State:** UNLOCKED
+
+**Integrator:** ChatGPT — correct Osiris payload framing and rank-13/K-page evidence
+**Purpose:** LOCKED — correct the parser and its regression fixture to treat the three LE u32 fields as the complete section header, with payload immediately after them and section trailer after the payload; replace the superseded 0x78 rank-13 probe/crosswalk/report with 0x74-boundary results and append a K_page model test. No ROM inputs, calibration XML, Findings, workbook, or worker FIFO changes.
+**Lock acquired:** 2026-11-30 — latest main fetched at `481f253ce8672a926c81efbb8a4395aafe3fc244`; previous gate explicitly UNLOCKED.
+**State:** LOCKED
+**Integrator:** ChatGPT — release rank-13 Osiris / MR18 known-padding crosswalk
+**Purpose:** UNLOCKED — published the read-only Osiris page scan, exact page crosswalk TSV/JSON and research report. The report records corrected 0x78 payload framing, stock/tuned phase schedules, 23/26 common-0xFF donor-page matches, the negative 113-calibration-object overlap, and the bounded K-page-model test. No production workbench code, parser, calibration XML, ROM, Findings, workbook or worker FIFO was changed.
+**Integration commit:** 7219927a652cc78d6c5fec1ee3b0e671c052abe1; report readback addendum commit 008dc42e74eafd9096d65259bf34cf9697aca7e9.
+**Artifacts / remote blobs:** probe `EVIDENCE/osiris/osiris_rank13_known_plaintext_probe.py` — `f9c38a62eed5433f8f897f471ed1e9fc1d54834c`; page TSV — `73b00b03d3d083c7ffe1e72e352f4acc2e6d5cea`; page JSON — `9dd83ea134993495fc9e1e0f635b9751c6644b15`; report — `4066550f919a1a0bef5262c9d691b4e7659cd3a7`.
+**Validation:** Local read-only probe was syntax-checked and run against SHA-pinned inputs. Remote readback confirmed 26 TSV rows / 26 JSON hit records, identical page/phase/K identities, 1,024/1,024 word and 1,023/1,023 transition fits for every hit, 23 common-FF overlaps and 69 donor common-FF pages.
+**Lock released:** 2026-11-30T21:30:00Z — all four research artifacts read back and reconciled.
+**State:** UNLOCKED
+
+**Integrator:** ChatGPT — publish rank-13 Osiris / MR18 known-padding test
+**Purpose:** LOCKED — publish a reproducible read-only analysis script, aligned-page TSV/JSON and technical report for the corrected 0x78 Osiris payloads and MR18 donor page comparison. No source ROM, parser, workbench test, calibration XML, Findings, workbook or active worker FIFO is being changed.
+**Lock acquired:** 2026-11-30T21:15:00Z — latest main refreshed; previous integration gate explicitly UNLOCKED.
+**State:** LOCKED
+
+**Integrator:** ChatGPT — release Osiris workbench ingestion batch
+**Purpose:** UNLOCKED — integrated the Osiris record-boundary correction, regression coverage and corrected donor-payload reconciliation derivative. Existing Osiris/MR18/f501 binaries were confirmed already tracked and were not duplicated. Added `EVIDENCE/osiris/OSIRIS_WORKBENCH_IMPORT_2026-11-30.md`; retained the original WO70019 matrix and added `CONTROL/WO70019_PAYLOAD_RECONCILIATION_CORRECTED_2026-11-30.tsv`. No EL19A calibration XML, Findings, workbook or active worker FIFO was changed.
+**Integration commits:** parser `660f9a87563a87b2fdd288a715d07ceb92b0572d`; regression `2bafeb11b8848d8362131375e1b9d6a9ff103a52`; corrected fixture `bfe1d7968847880dc64af241ac8132dc3163408a`; payload reconciliation `a6bead91a7ceb31ab868be947cd87d992b4e41e6`; research report `f535d1048db1d4dfea11c3113edd1d4dfb0dadb8`.
+**Validation:** SH705x Scanner & Workbench Regression Tests run #120 (`46512786221`) — SUCCESS; compilation and Stage-16 helper-window extraction passed; 315 tests passed, 2 skipped. Remote readback confirmed parser blob `76d8518008f3bde38048ed338e8efe57cf0b1b33`, test blob `b946cb29ffcd7344d0578f341ba75b25a9da9322`, corrected TSV blob `1158ee13e075b09785a96d0817628afd1abbdd72` and report blob `901834b0745d3d290b3a1b05a45421b95b3a087a`.
+**Lock released:** 2026-11-30T21:05:00Z — all required artifacts read back and CI passed.
+**State:** UNLOCKED
+
+**Integrator:** ChatGPT — Osiris workbench ingestion and record-boundary correction
+**Purpose:** LOCKED — integrate the two new Osiris research notes, preserve archive provenance, correct the shared Osiris record parser's four-byte payload-boundary error, and add regression coverage. Existing ROM binaries and the MR18 donor set are already tracked and will not be duplicated. No EL19A calibration XML, Findings, workbook, or active worker FIFO changes are included.
+**Lock acquired:** 2026-11-30T21:00:00Z — refreshed main; prior gate explicitly UNLOCKED; no competing lock at read time.
+**State:** LOCKED
+
+**Integrator:** ChatGPT — release residual donor-only dependency cleanup
+**Purpose:** UNLOCKED — WO70097 and WO70101 no longer wait for WO70094's donor crosswalk; their exact target/function prerequisites remain. Control changes are in 2b458d37c01dac7f315225d5dc90b232f7676552. Ownership workflow #46476901334 passed WO validation, all registry unit tests, legacy metadata tests and deterministic dashboard rebuild; its register publication was withheld while LOCKED and is now permitted.
+**Integration commit:** 2b458d37c01dac7f315225d5dc90b232f7676552
+**Lock released:** 2026-11-30T17:46:14.311Z
+**State:** UNLOCKED
+
+**Integrator:** ChatGPT — remove residual donor-only start gates
+**Purpose:** LOCKED — narrow second control batch removing WO70094 as a prerequisite from two tasks that explicitly describe its donor crosswalk as optional context; preserve target-evidence prerequisites and regenerate the dashboard.
+**Lock acquired:** 2026-11-30T17:45:20.283Z — latest main fetched; previous batch UNLOCKED; no other integration lock active.
+**State:** LOCKED
+
+**Integrator:** ChatGPT — release dependency simplification batch
+**Purpose:** UNLOCKED — dependency authoring policy and seven work-order dependency records were published in e326bb33a689a75b0395ffbd9bd5d452bfd7038c. Work-Order Ownership & Auto-Register run #46476480937 completed SUCCESS: main WO validation, all registry unit tests, legacy metadata sidecar tests and deterministic dashboard rebuild passed. Generated register publication was correctly withheld while LOCKED; unlocking permits the workflow to publish it. No technical ROM/calibration evidence or definition artifacts were changed.
+**Integration commit:** e326bb33a689a75b0395ffbd9bd5d452bfd7038c
+**Lock released:** 2026-11-30T17:44:09.383Z
+**State:** UNLOCKED
+
 **Integrator:** ChatGPT — simplify dependency graph and work-order authoring rules
 **Purpose:** LOCKED — publish a bounded control-only batch: clarify hard prerequisites versus optional inputs/FIFO order, remove only verified nontechnical dependency edges, and rebuild the live dashboard. No ROM/LST/A2L/XML/workbook/Findings/calibration evidence or technical result is changed.
 **Lock acquired:** 2026-11-30T17:38:54.608Z — latest main fetched; current gate was UNLOCKED; no other integration lock is active.

@@ -1,0 +1,86 @@
+{
+  "schema": "osiris-k-page-model-test-v1",
+  "payload_boundary": "0x74; tag + three LE u32 fields + payload + section trailer",
+  "containers": {
+    "stock": {
+      "input_file_sha256": "08edbbe5a00939e50db745380c0dba86a58bc0ba8dc9c626efa78f7dc0efc4a9",
+      "romdata_payload_offset": 116,
+      "romdata_payload_sha256": "86fb284f2781c533143db8349a6db57062c5cdc139de26a467fc13266cb867dc",
+      "romdata_trailer_hex": "cf32b820",
+      "keys_payload_hex": "63dd0691820c13b5a928bd18",
+      "keys_trailer_hex": "3c0c011a",
+      "metadata_digest_crc_candidates": {
+        "algorithms": ["CRC32", "MD5", "SHA-1", "SHA-256", "BLAKE2s", "HMAC-SHA256"],
+        "components": ["keys_payload", "romdata_trailer", "keys_trailer", "romdata_header", "file_header", "header_40_4c", "ancillary", "page_le", "page_be", "offset_le", "offset_be", "c0_le", "c0_be", "container_label"],
+        "combination_scope": "single components and ordered two-component concatenations; HMAC keyed by Keys payload, ROMData header, or file header",
+        "candidate_evaluations": 2744,
+        "exact_matches": [],
+        "romdata_crc32": "0x4A446AED",
+        "romdata_trailer": "cf32b820",
+        "crc32_record_prefix_without_trailer": "0x71A0D25B"
+      }
+    },
+    "tuned": {
+      "input_file_sha256": "651ef3357032807c484b23fdbaab47a868cfc23462b5794093b0c457b5a0b7d5",
+      "romdata_payload_offset": 116,
+      "romdata_payload_sha256": "9bdff33392153ed923853f65c00ba8272e2692931c475cf13ed24a79096ac77d",
+      "romdata_trailer_hex": "0dde2779",
+      "keys_payload_hex": "86e44a51b59cab022b64f36d",
+      "keys_trailer_hex": "b17c6866",
+      "metadata_digest_crc_candidates": {
+        "algorithms": ["CRC32", "MD5", "SHA-1", "SHA-256", "BLAKE2s", "HMAC-SHA256"],
+        "components": ["keys_payload", "romdata_trailer", "keys_trailer", "romdata_header", "file_header", "header_40_4c", "ancillary", "page_le", "page_be", "offset_le", "offset_be", "c0_le", "c0_be", "container_label"],
+        "combination_scope": "single components and ordered two-component concatenations; HMAC keyed by Keys payload, ROMData header, or file header",
+        "candidate_evaluations": 2352,
+        "exact_matches": [],
+        "romdata_crc32": "0x43071D6A",
+        "romdata_trailer": "0dde2779",
+        "crc32_record_prefix_without_trailer": "0x78E3A5DC"
+      }
+    }
+  },
+  "models": {
+    "stock": {
+      "hit_pages": 14,
+      "page_index_8bit_affine_planes_consistent": 2,
+      "page_index_8bit_affine_planes_total": 32,
+      "page_index_8bit_affine_feature_ranks_min_max": [5, 7],
+      "64KiB_block_4bit_affine_planes_consistent": 0,
+      "64KiB_block_4bit_affine_planes_total": 32,
+      "64KiB_block_feature_ranks_min_max": [1, 4],
+      "rank_of_K_xor_first_K": 7,
+      "pairwise_K_differences": 91,
+      "pairwise_K_differences_in_M_output_span": 0,
+      "holdout": {
+        "training_hit_count": 9,
+        "heldout_hit_count": 5,
+        "prediction_performed": false,
+        "reason": "The training bit-plane equations were inconsistent and/or rank-deficient; no uniquely determined full-width predictor was available to score on held-out pages."
+      }
+    },
+    "tuned": {
+      "hit_pages": 12,
+      "page_index_8bit_affine_planes_consistent": 3,
+      "page_index_8bit_affine_planes_total": 32,
+      "page_index_8bit_affine_feature_ranks_min_max": [5, 6],
+      "64KiB_block_4bit_affine_planes_consistent": 1,
+      "64KiB_block_4bit_affine_planes_total": 32,
+      "64KiB_block_feature_ranks_min_max": [2, 4],
+      "rank_of_K_xor_first_K": 6,
+      "pairwise_K_differences": 66,
+      "pairwise_K_differences_in_M_output_span": 0,
+      "holdout": {
+        "training_hit_count": 9,
+        "heldout_hit_count": 3,
+        "prediction_performed": false,
+        "reason": "The training bit-plane equations were inconsistent and/or rank-deficient; no uniquely determined full-width predictor was available to score on held-out pages."
+      }
+    }
+  },
+  "notes": [
+    "No complete 32-bit GF(2)-affine K(page_index) or K(64KiB block index) model is consistent with all observed hits.",
+    "The first-nine-hit training attempt for an eight-bit page-index affine predictor was not identifiable: individual output-bit equations were inconsistent and training feature rank was only 5–6 of 9. Held-out prediction was not performed.",
+    "The bounded metadata digest/CRC/HMAC candidate family listed above produced no exact K_page matches.",
+    "K_page remains unexplained; no plaintext or decryption result is established."
+  ]
+}

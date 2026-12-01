@@ -560,5 +560,137 @@ class FullGeometryObjectExportTests(unittest.TestCase):
             self.assertEqual(rows[0]["rom_sha256"], target)
             self.assertEqual(rows[0]["primary_fid"], "8CMCKRN5")
             self.assertIn("payload_sha256", rows[0])
+
+
+def _lineage_profile(role="lineage_candidate", cohort="SYNTH", functions=None,
+                     helper_sigs=None, opcode=None, branch=None, call_degree=None):
+    functions = functions or []
+    helper_sigs = helper_sigs or {}
+    opcode = opcode or {}
+    branch = branch or {}
+    call_degree = call_degree or {}
+    return {
+        "source_path": "synthetic.bin",
+        "role": role,
+        "cohort_label": cohort,
+        "decoded_rom_sha256": "0" * 64,
+        "sha_pin_verified": True,
+        "rom_size_bytes": 1048576,
+        "fid": "",
+        "fid_cpu": "",
+        "loader_tag": "",
+        "helper_count": sum(helper_sigs.values()),
+        "helper_signatures": helper_sigs,
+        "function_count": len(functions),
+        "aggregated_opcode_histogram": opcode,
+        "aggregated_branch_counts": branch,
+        "call_degree_histogram": call_degree,
+        "referenced_constant_count": 0,
+        "referenced_constants": [],
+        "functions": functions,
+    }
+
+
+class FunctionLineageTests(unittest.TestCase):
+    """WO70100 mr18-function-lineage-v1: threshold and false-positive policy."""
+
+    @staticmethod
+    def _func(shape, insn_count=200, call_degree=2):
+        return {
+            "func_hex": "0x00000", "end_pc_hex": "0x00000",
+            "byte_length": insn_count * 2, "insn_count": insn_count,
+            "code_shape_sha256": shape, "opcode_histogram": {"6": insn_count // 2, "E": insn_count // 2},
+            "branch_counts": {"bra": 2, "bsr": call_degree, "jsr": 0, "cond": 4, "rts": 1},
+            "call_degree": call_degree, "gbr_base_count": 0, "cal_ref_count": 0,
+        }
+
+    def test_identical_bodies_classify_strong(self):
+        shapes = [f"sha{i:064x}" for i in range(60)]
+        a = _lineage_profile(cohort="A", functions=[self._func(s) for s in shapes],
+                             opcode={"6": 5000, "E": 5000}, branch={"bsr": 100},
+                             call_degree={"2": 60})
+        b = _lineage_profile(cohort="B", functions=[self._func(s) for s in shapes],
+                             opcode={"6": 5000, "E": 5000}, branch={"bsr": 100},
+                             call_degree={"2": 60})
+        pair = idx._compare_lineage_images(a, b)
+        self.assertEqual(pair["classification"], "STRONG_FUNCTION_LINEAGE_LEAD")
+        self.assertEqual(pair["shared_function_body_hashes"], 60)
+        # Uncertainty reflects coverage: 60 synthetic functions is the HIGH band.
+        self.assertEqual(pair["uncertainty"], "HIGH")
+
+    def test_common_prologue_only_is_not_a_lineage_lead(self):
+        # Two unrelated images sharing only one tiny (<12 insn) prologue-like function.
+        prologue = "sha" + "0" * 61 + "1"
+        a = _lineage_profile(cohort="A",
+                             functions=[self._func(prologue, insn_count=8)] + [self._func(f"sha{i:063x}a" + "a") for i in range(40)],
+                             opcode={"6": 5000, "E": 5000}, branch={"bsr": 100}, call_degree={"2": 40})
+        b = _lineage_profile(cohort="B",
+                             functions=[self._func(prologue, insn_count=8)] + [self._func(f"sha{i:063x}b" + "b") for i in range(40)],
+                             opcode={"6": 5000, "E": 5000}, branch={"bsr": 100}, call_degree={"2": 40})
+        pair = idx._compare_lineage_images(a, b)
+        self.assertEqual(pair["shared_function_body_hashes"], 1)
+        self.assertEqual(pair["shared_small_function_hashes"], 1)
+        self.assertNotIn(pair["classification"],
+                         ("STRONG_FUNCTION_LINEAGE_LEAD", "MODERATE_FUNCTION_LINEAGE_LEAD"))
+
+    def test_single_copied_helper_signature_is_not_a_lineage_lead(self):
+        a = _lineage_profile(cohort="A", functions=[self._func(f"sha{i:063x}a" + "a") for i in range(40)],
+                             helper_sigs={"3D_AXIS|uint8|16x16": 1},
+                             opcode={"6": 5000, "E": 5000}, branch={"bsr": 100}, call_degree={"2": 40})
+        b = _lineage_profile(cohort="B", functions=[self._func(f"sha{i:063x}b" + "b") for i in range(40)],
+                             helper_sigs={"3D_AXIS|uint8|16x16": 1},
+                             opcode={"6": 5000, "E": 5000}, branch={"bsr": 100}, call_degree={"2": 40})
+        pair = idx._compare_lineage_images(a, b)
+        self.assertEqual(pair["helper_signature_jaccard"], 1.0)
+        self.assertEqual(pair["shared_function_body_hashes"], 0)
+        self.assertNotIn(pair["classification"],
+                         ("STRONG_FUNCTION_LINEAGE_LEAD", "MODERATE_FUNCTION_LINEAGE_LEAD"))
+
+    def test_opcode_mix_alone_is_not_a_lineage_lead(self):
+        # Same-architecture opcode mixes are near-identical; body sets must not be.
+        a = _lineage_profile(cohort="A", functions=[self._func(f"sha{i:063x}a" + "a") for i in range(40)],
+                             opcode={"6": 5000, "E": 5000}, branch={"bsr": 100}, call_degree={"2": 40})
+        b = _lineage_profile(cohort="B", functions=[self._func(f"sha{i:063x}b" + "b") for i in range(40)],
+                             opcode={"6": 5000, "E": 5000}, branch={"bsr": 100}, call_degree={"2": 40})
+        pair = idx._compare_lineage_images(a, b)
+        self.assertGreater(pair["opcode_profile_cosine"], 0.99)
+        self.assertEqual(pair["shared_function_body_hashes"], 0)
+        self.assertEqual(pair["classification"], "NO_SUPPORTED_FUNCTION_RELATIONSHIP")
+
+    def test_noise_floor_downgrade_keeps_strong_and_drops_background(self):
+        # A lineage pair above the negative-control noise floor keeps its lead; a
+        # pair whose shared-hash count does not exceed the floor is downgraded.
+        shapes = [f"sha{i:064x}" for i in range(60)]
+        strong = idx._compare_lineage_images(
+            _lineage_profile(role="reference_target", cohort="A",
+                             functions=[self._func(s) for s in shapes],
+                             opcode={"6": 5000, "E": 5000}, branch={"bsr": 100}, call_degree={"2": 60}),
+            _lineage_profile(cohort="B", functions=[self._func(s) for s in shapes],
+                             opcode={"6": 5000, "E": 5000}, branch={"bsr": 100}, call_degree={"2": 60}))
+        self.assertEqual(strong["classification"], "STRONG_FUNCTION_LINEAGE_LEAD")
+        control_pair = dict(strong)
+        control_pair["role_a"] = "negative_control"
+        control_pair["shared_function_body_hashes"] = 39
+        lineage_pair = dict(strong)
+        lineage_pair["shared_function_body_hashes"] = 31
+        lineage_pair["classification"] = "MODERATE_FUNCTION_LINEAGE_LEAD"
+        background_pair = dict(strong)
+        background_pair["role_a"] = "lineage_candidate"
+        background_pair["role_b"] = "lineage_candidate"
+        background_pair["shared_function_body_hashes"] = 20
+        background_pair["classification"] = "MODERATE_FUNCTION_LINEAGE_LEAD"
+        pairs = [control_pair, lineage_pair, background_pair]
+        floor = idx._apply_noise_floor_baseline(pairs)
+        self.assertEqual(floor, 39)
+        # Control pair itself is never reclassified by the baseline.
+        self.assertEqual(control_pair["classification"], "STRONG_FUNCTION_LINEAGE_LEAD")
+        self.assertEqual(control_pair["baseline_downgrade_applied"], "false")
+        # Lineage pair below the floor is downgraded with its prior class retained.
+        self.assertEqual(lineage_pair["classification"], "NO_SUPPORTED_FUNCTION_RELATIONSHIP")
+        self.assertEqual(lineage_pair["pre_baseline_classification"], "MODERATE_FUNCTION_LINEAGE_LEAD")
+        self.assertEqual(lineage_pair["baseline_downgrade_applied"], "true")
+        self.assertEqual(background_pair["classification"], "NO_SUPPORTED_FUNCTION_RELATIONSHIP")
+        self.assertEqual(background_pair["baseline_downgrade_applied"], "true")
+
 if __name__ == '__main__':
     unittest.main()

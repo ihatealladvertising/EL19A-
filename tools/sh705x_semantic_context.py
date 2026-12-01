@@ -535,6 +535,8 @@ def extract_binary_function_contexts(
         norm_words: List[int] = []
         ff_run = 0
         actual_end = fn_end
+        opcode_hist: Counter = Counter()
+        branch_counts: Dict[str, int] = {"bra": 0, "bsr": 0, "jsr": 0, "cond": 0, "rts": 0}
 
         for pc in range(fn_start, fn_end, 2):
             if pc in pool_pcs:
@@ -559,11 +561,20 @@ def extract_binary_function_contexts(
             cal_refs.extend(cals)
 
             top = w >> 12
+            opcode_hist[top] += 1
             if top == 0xB:
+                branch_counts["bsr"] += 1
                 sub_calls.append({"pc": pc, "form": "bsr", "target": branch_target(pc, w)})
             elif (w & 0xF0FF) == 0x400B:
+                branch_counts["jsr"] += 1
                 rn = (w >> 8) & 0xF
                 sub_calls.append({"pc": pc, "form": "jsr", "target": regs.get(rn)})
+            elif top == 0xA:
+                branch_counts["bra"] += 1
+            elif top == 0x8:
+                branch_counts["cond"] += 1
+            elif w == 0x000B:
+                branch_counts["rts"] += 1
 
             # Normalized opcode word (zero out PC-relative literal displacement)
             norm_words.append((w & 0xFF00) if top in (0xD, 0x9) else w)
@@ -592,6 +603,8 @@ def extract_binary_function_contexts(
             "cal_refs": cal_refs,
             "sub_calls": sub_calls,
             "code_shape_sha256": shape_sig,
+            "opcode_histogram": {f"{k:X}": v for k, v in sorted(opcode_hist.items())},
+            "branch_counts": dict(branch_counts),
         }
 
     return func_contexts, all_pool_pcs
