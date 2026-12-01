@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — publish completed Osiris decryption and UpRev resident-protocol work order
+**Purpose:** LOCKED — publish a coordinator-owned bounded closeout and additive evidence report consolidating the already verified Osiris container/ROM decryption and EM43A resident UpRev patch analysis, including the latest OEM SCI buffer/frame/callback trace and explicit unresolved scheduling boundary. No ROM binaries, parser/tool code, calibration XML, Findings, workbook, or active worker FIFO will be modified.
+**Lock acquired:** 2026-12-01 — refreshed main at 602cd7c3db238230d81f1c0502c704c5df11c27c; prior gate explicitly UNLOCKED.
+**State:** LOCKED
+
 **Integrator:** ChatGPT — release Osiris page 0x0A000 dual-operator cross-donor verification
 **Purpose:** UNLOCKED — independently reran the hash-pinned stock/tuned Osiris and three MR18 donor files using corrected 0x74 ROMData slices. On page 0x0A000, compared both T XOR S and (T-S) mod 2^32 against all five same-offset donor XOR/subtraction streams. Both Osiris operators produced zero exact matches against every donor stream across 1,024 aligned big-endian words. Page T-S values are 1,024/1,024 unique. No source ROM, parser, calibration XML, Findings, workbook or active worker FIFO changed.
 **Evidence commits:** machine-readable addendum 9939fbcc8610df63402d071836fc4f087a0f5733; report addendum 2baeb2bff6f2e47f3b26a83b0b10cad08c286714.
