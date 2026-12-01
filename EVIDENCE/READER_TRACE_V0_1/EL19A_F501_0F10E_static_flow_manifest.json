@@ -16,6 +16,7 @@
   },
   "graph_validation": {
     "base_fixture_preserved": true,
+    "no_golden_graph": false,
     "static_flow_evidence_ref": "ev:static-flow-production-0F10E",
     "warning_count": 1,
     "warnings": [
