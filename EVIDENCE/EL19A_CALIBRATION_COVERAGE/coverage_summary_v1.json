@@ -1,0 +1,236 @@
+{
+  "schema": "el19a-calibration-coverage-v1",
+  "wo": "WO70096",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "object_key_contract": "(address_space, numeric address) with a #vN suffix only where the canonical register holds multiple geometries at one address; non-register populations join by address and every extent disagreement is recorded in extent_disagreements, never merged silently",
+  "source_ledger": {
+    "REGISTER": {
+      "path": "EVIDENCE/EL19A_CALIBRATION_ADDRESS_REGISTER/EL19A_CALIBRATION_ADDRESS_REGISTER_v1.tsv",
+      "status": "PRESENT",
+      "bytes": 923974,
+      "sha256": "d2ffb74d8e3cd84b0de0fd320706e8338391f3f8f7d98d3b6c924b5fe5bbb6bc",
+      "data_rows": 473,
+      "keyed_rows": 473,
+      "unkeyed_rows": 0
+    },
+    "SCALAR_2739": {
+      "path": "EVIDENCE/EL19A_SCALAR_ARRAY_COMPLETION/scalar_candidate_reconciliation_v1.tsv",
+      "status": "PRESENT",
+      "bytes": 1013891,
+      "sha256": "277eff20a7984c58207cf7cb6755a70a393a2eee4bc6edcebb44222bc58e181d",
+      "data_rows": 2739,
+      "keyed_rows": 2739,
+      "unkeyed_rows": 0
+    },
+    "DEFERRED_CURVE_185": {
+      "path": "EVIDENCE/EL19A_AXIS_COMPLETION/deferred_185_curve_register_v1.tsv",
+      "status": "PRESENT",
+      "bytes": 306742,
+      "sha256": "4e3f1076103f7f98e70672e28c61f42ace297975d3ff3c15ef00ce94ae4a0e07",
+      "data_rows": 193,
+      "keyed_rows": 193,
+      "unkeyed_rows": 0
+    },
+    "MAP_AXIS": {
+      "path": "EVIDENCE/EL19A_AXIS_COMPLETION/map_axis_register_v1.tsv",
+      "status": "PRESENT",
+      "bytes": 208633,
+      "sha256": "16b65230418c9e468793b33387d17b881d1e5c5dd983467ea6996300c1dbc39e",
+      "data_rows": 128,
+      "keyed_rows": 128,
+      "unkeyed_rows": 0
+    },
+    "CURVE_READER": {
+      "path": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_reader_query_register_v1.tsv",
+      "status": "PRESENT",
+      "bytes": 370308,
+      "sha256": "582dd7f7b5a5b4a4b0eca44300ad54efe2ee9777368973d5f1a8b143fed5d178",
+      "data_rows": 286,
+      "keyed_rows": 286,
+      "unkeyed_rows": 0
+    },
+    "DIRECT_INDEX": {
+      "path": "EVIDENCE/EL19A_DIRECT_INDEX_STRUCTURES/direct_index_object_register_v1.tsv",
+      "status": "PRESENT",
+      "bytes": 7810,
+      "sha256": "249fe80013ed73dc5d4eee9f4d5b66b26c1d99c1a4ca305864741668726dea31",
+      "data_rows": 12,
+      "keyed_rows": 12,
+      "unkeyed_rows": 0
+    },
+    "DOMAIN_DISPOSITION": {
+      "path": "EVIDENCE/EL19A_DOMAIN_DISPOSITION/domain_disposition_register_v1.tsv",
+      "status": "PRESENT",
+      "bytes": 363928,
+      "sha256": "1e0fe454329eeb05b89a1499cc154c51ccec1d2fda1e0ce5b48438b56579e9e9",
+      "data_rows": 550,
+      "keyed_rows": 550,
+      "unkeyed_rows": 0
+    },
+    "DELTA_114": {
+      "path": "EVIDENCE/WO65324_2026-11-27_candidate_delta_review.tsv",
+      "status": "PRESENT",
+      "bytes": 93596,
+      "sha256": "458c3ceecf5f76a07a0fab0a7b6f2f6713fd746322511c8cbca16b9b6a09b7f9",
+      "data_rows": 114,
+      "keyed_rows": 114,
+      "unkeyed_rows": 0
+    },
+    "CATALOGUE_185": {
+      "path": "CALIBRATIONS/discovered_tables_catalog.csv",
+      "status": "PRESENT",
+      "bytes": 38180,
+      "sha256": "022042cf53d014a1dc71cf08632fa46d2161ac37574ede2f5f63f497a8327c70",
+      "data_rows": 185,
+      "keyed_rows": 185,
+      "unkeyed_rows": 0
+    },
+    "SCOPE_BASE": {
+      "path": "CALIBRATIONS/RELEASE1_SCOPE_MATRIX.csv",
+      "status": "PRESENT",
+      "bytes": 144183,
+      "sha256": "b02da0dd48879816ec257345b5b2577228aa11cf3f4651ce9c9a04f830129011",
+      "data_rows": 261,
+      "keyed_rows": 261,
+      "unkeyed_rows": 0
+    },
+    "SCOPE_R1": {
+      "path": "CALIBRATIONS/RELEASE1_SCOPE_MATRIX_R1.csv",
+      "status": "PRESENT",
+      "bytes": 252719,
+      "sha256": "0e0208238ef915f0a299db24653e998762148552a51e9187e5de0a00356a17e9",
+      "data_rows": 261,
+      "keyed_rows": 261,
+      "unkeyed_rows": 0
+    },
+    "CANDIDATE_REGISTER": {
+      "path": "CALIBRATIONS/candidate_register.csv",
+      "status": "PRESENT",
+      "bytes": 1252,
+      "sha256": "50d133807ec984d65eeffe9f008e8e4a76d8d9eed511315239de75c9db6524dd",
+      "data_rows": 18,
+      "keyed_rows": 18,
+      "unkeyed_rows": 0
+    }
+  },
+  "population_row_counts": {
+    "REGISTER": 473,
+    "SCALAR_2739": 2739,
+    "DEFERRED_CURVE_185": 193,
+    "MAP_AXIS": 128,
+    "CURVE_READER": 286,
+    "DIRECT_INDEX": 12,
+    "DOMAIN_DISPOSITION": 550,
+    "DELTA_114": 114,
+    "CATALOGUE_185": 185,
+    "SCOPE_BASE": 261,
+    "SCOPE_R1": 261,
+    "CANDIDATE_REGISTER": 18
+  },
+  "inventory": {
+    "objects_total": 3306,
+    "address_space_counts": {
+      "NOT_EXPORTED_IN_PINNED_TARGET_CANDIDATE_SET": 178,
+      "rom_ea": 3128
+    },
+    "from_canonical_register": 473,
+    "not_in_canonical_register": 2833,
+    "multi_population_objects": 467,
+    "population_count_histogram": {
+      "1": 2839,
+      "2": 97,
+      "4": 38,
+      "7": 158,
+      "5": 11,
+      "6": 65,
+      "3": 98
+    },
+    "objects_with_extent": 2364,
+    "objects_without_extent": 942,
+    "extent_disagreeing_objects": 1,
+    "record_class_counts": {
+      "DEFINITION_XML_ONLY_NOT_IN_TARGET_EXPORT": 173,
+      "DEFINITION_SOURCE_ONLY_NOT_IN_TARGET_EXPORT": 5,
+      "NON_REGISTER_POPULATION_ONLY": 2833,
+      "TARGET_CANDIDATE": 291,
+      "TARGET_SUPPLEMENTAL_FND": 4
+    },
+    "structural_status_counts": {
+      "NO_TARGET_CANDIDATE_IN_PINNED_EXPORT": 178,
+      "NOT_IN_CANONICAL_REGISTER": 2833,
+      "TARGET_EXTENT_GEOMETRY_PAYLOAD_VERIFIED": 289,
+      "FND-000028_TARGET_STRUCTURE_RECORDED": 4,
+      "HOLD_STRUCTURAL_CONFLICT": 2
+    },
+    "disposition_counts": {
+      "XML_ONLY_NOT_TARGET_CONFIRMED": 178,
+      "INVENTORY_ONLY_PENDING_REGISTER_RECONCILIATION": 2833,
+      "READY_RAW_PROVISIONAL": 287,
+      "SUPPLEMENTAL_READER_VERIFIED_RAW_PROVISIONAL": 4,
+      "HOLD_STRUCTURAL_CONFLICT": 2,
+      "READY_ESTABLISHED_INPUTS": 2
+    },
+    "export_status_counts": {
+      "RETAIN_FOR_LATER_TARGET_RECONCILIATION": 178,
+      "UNASSESSED_NOT_IN_REGISTER": 2833,
+      "RAW_PROVISIONAL_ELIGIBLE": 287,
+      "RAW_PROVISIONAL_REVIEW": 4,
+      "HOLD": 2,
+      "INCLUDE_ESTABLISHED_PRESENTATION_EXCEPTION": 2
+    },
+    "semantic_status_counts": {
+      "EXISTING_SOURCE_DISPOSITION_PRESERVED": 178,
+      "UNRESOLVED": 2833,
+      "FINDINGS_QUALIFIED": 39,
+      "SEMANTIC_UNRESOLVED": 248,
+      "PHYSICAL_IDENTITY_UNRESOLVED": 2,
+      "PHYSICAL_IDENTITY_UNRESOLVED; confidence=MEDIUM": 1,
+      "PHYSICAL_IDENTITY_UNRESOLVED; confidence=HIGH": 3,
+      "USER_FINALIZED_DISPLAY_EXCEPTION; PHYSICAL_RUNTIME_UNRESOLVED": 2
+    },
+    "with_findings_pointer": 76,
+    "with_definition_membership": 357,
+    "with_helper_evidence": 295,
+    "with_overlap_or_alias": 473
+  },
+  "access_paths": {
+    "rows_total": 592,
+    "by_class": {
+      "helper_call_or_reader": 295,
+      "curve_reader_query": 286,
+      "direct_index_path": 11
+    },
+    "objects_with_access_path": 347
+  },
+  "residuals": {
+    "unavailable_populations": [
+      "map_reader_query_register_v1.tsv (file present; reader rows not consumed by this build)",
+      "curve_axis_vectors_v1.jsonl and map_axis_vectors_v1.jsonl (axis vector payloads not consumed)",
+      "EL19A_ACCESS_PATTERN_COVERAGE/access_pattern_coverage_v1.tsv (22 rows describe method coverage, not objects; consumed as a method ledger only, not as an object population)",
+      "WO70091, WO70092, WO70093, WO70094 (RESERVED; outputs not yet published, so candidates first introduced there cannot be assessed and must not be assumed non-calibration)"
+    ],
+    "non_register_only_populations": {
+      "SCALAR_2739": 2570,
+      "DOMAIN_DISPOSITION;SCALAR_2739": 81,
+      "DOMAIN_DISPOSITION;SCALAR_2739;SCOPE_BASE;SCOPE_R1": 22,
+      "CATALOGUE_185;CURVE_READER;DEFERRED_CURVE_185;DOMAIN_DISPOSITION;SCALAR_2739;SCOPE_BASE;SCOPE_R1": 28,
+      "DIRECT_INDEX;SCALAR_2739": 7,
+      "CANDIDATE_REGISTER;DOMAIN_DISPOSITION;MAP_AXIS;SCALAR_2739;SCOPE_BASE;SCOPE_R1": 1,
+      "CANDIDATE_REGISTER;DOMAIN_DISPOSITION;MAP_AXIS;SCALAR_2739": 1,
+      "CATALOGUE_185;DOMAIN_DISPOSITION;MAP_AXIS;SCALAR_2739;SCOPE_BASE;SCOPE_R1": 5,
+      "CATALOGUE_185;DIRECT_INDEX;DOMAIN_DISPOSITION;MAP_AXIS;SCALAR_2739;SCOPE_BASE;SCOPE_R1": 4,
+      "MAP_AXIS;SCALAR_2739": 1,
+      "DOMAIN_DISPOSITION": 91,
+      "CURVE_READER;DEFERRED_CURVE_185;DOMAIN_DISPOSITION;SCALAR_2739;SCOPE_BASE;SCOPE_R1": 15,
+      "CATALOGUE_185;DOMAIN_DISPOSITION": 4,
+      "CATALOGUE_185;CURVE_READER;DEFERRED_CURVE_185;DOMAIN_DISPOSITION;SCOPE_BASE;SCOPE_R1": 3
+    },
+    "objects_without_extent": 942,
+    "objects_without_export_disposition": 2833
+  },
+  "notes": [
+    "Counts are evidence-derived address unions. Overlapping populations share one object row and are never summed.",
+    "Objects carrying INVENTORY_ONLY_PENDING_REGISTER_RECONCILIATION are known to an evidence population but have no canonical structural or export disposition yet; they are not claimed as calibration objects and not excluded.",
+    "No ROM-wide completeness percentage is claimed. The access-pattern method ledger and the reserved WO70091-WO70094 outputs remain untested boundaries."
+  ]
+}
