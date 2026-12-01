@@ -1,109 +1,45 @@
 # EL19A Worker Protocol
 
-**Purpose:** Three workers execute their own FIFO autonomously. ChatGPT is not a routine dispatcher, approver, or status clerk; it supplies research and bounded work orders and handles exceptions that workers cannot safely resolve.
+**Purpose:** Help Workers 1, 2 and 3 make technical progress autonomously. The process is subordinate to the investigation: do not create administration, dependencies or approval steps that do not materially improve safety or evidence quality.
 
-**One queue:** The JSON block in CONTROL/active_work_orders.md is the only assignment source. The generated dashboard is a view, not another queue. Do not use archives, chat summaries, pending ledgers, or old queue snapshots to assign work.
+**Assignment source:** `CONTROL/active_work_orders.md` is the live assignment list. The three worker queues and explicit owner fields prevent duplicate work. The generated dashboard is an optional status view, not a dispatch prerequisite.
 
-**Simple worker loop:** Read your own lane, take the first READY item, execute one bounded WO, write and read back its required report/evidence, mark it CLOSED when the acceptance boundary is met, then take the next READY item. RESERVED is normal queued status. Do not claim an item with open dependencies, borrow another lane's work, or wait for another worker.
+**Simple worker loop:** Read your own queue, choose the next useful assigned work order whose actual prerequisites are available, investigate it, record the result, publish when permitted, and continue. Do not wait for optional inputs or unrelated work. If one task is genuinely blocked, record why and continue another independent task.
 
-**Four lifecycle states only:**
-- RESERVED — queued or re-queued; readiness is computed from dependencies.
-- CLAIMED — actively being worked.
-- BLOCKED — an explicit stop; it is not READY even when dependencies close.
-- CLOSED — bounded work complete and required artifacts published/read back.
+**Lifecycle:** `RESERVED` = queued; `CLAIMED` = being worked; `BLOCKED` = a genuine unresolved blocker; `CLOSED` = completed and published/read back. A technically complete result may remain locally saved while publication is locked; that does not prevent further technical work.
 
-**Self-service first:** Resolve ordinary missing inputs, broken paths, test failures, stale metadata, or scope ambiguities within the WO's authority. When resolved, record the fix and return the item to RESERVED. No ChatGPT approval is required. If blocked, continue another independent READY item in the same lane.
+**Dependencies:** Use dependencies only when a specific artifact is genuinely required before work can start. Related work, preferred order and useful context are not dependencies. Treat useful later-arriving material as optional. If a listed dependency is stale or its required artifact is already available, record that fact and proceed; do not let stale metadata stop useful work. Change queue metadata only within your lane's authority.
 
-**Exception-only escalation:** When the worker cannot safely clear a blocker, set BLOCKED and record the exact missing item, checks/attempts, reason it cannot proceed, and whether user action is required. ChatGPT reviews only these exceptions or when asked. See CONTROL/EXCEPTION_PATH.md. The exception view is generated from BLOCKED reports and is not a second queue.
-
-## Permanent EL19A definition-progress override — user-directed
-
-For all definition decisions, apply [`CONTROL/DEFINITION_PROGRESS_POLICY.md`](DEFINITION_PROGRESS_POLICY.md). This is a standing project rule, not an optional suggestion. It overrides any stricter interpretation that treats incomplete physical semantics as a reason to withhold an otherwise structurally established object or delay an incremental EL19A definition release.
-
-Keep structural status, semantic confidence and practical tuneability separate. When structure is established, include the target object as raw or provisional if necessary; state the uncertainty in its name/annotation and manifest. Donor correspondence and matching reader/helper/axis evidence may support a provisional family/category and priority, but must not be presented as confirmed target units or subtype semantics. Missing physical units, MBT reconstruction, a complete downstream actuator path or global axis closure are not HOLD conditions by themselves.
-
-A work order can stop at its own unresolved evidence boundary; **that does not mean definition production stops there**. Record the unresolved boundary, then continue with the highest-confidence raw/provisional representation already justified. Do not guess, but do not turn the absence of a guess into inaction. A definition-building task should produce an actual XML/manifest improvement whenever the existing target evidence permits one; planning and further tracing are not substitutes for that change.
+**Routine recovery:** Workers resolve ordinary path, input, test and scope issues themselves when safe. Ask ChatGPT only for a genuine cross-lane, access, user-decision or technical exception that cannot be resolved locally.
 
 ## Start prompts
 
-Run exactly one session per slot:
+Use the user's simple worker prompt:
 
-- Worker 1: "Use the QUICK START block in CONTROL/active_work_orders.md. Execute Worker 1's earliest READY WO and continue its FIFO in order, one investigation at a time. When you create a complete bounded routine trace suitable for local execution, assign it directly to Worker 2. Follow each WO's evidence, authorized-path and closeout rules."
-- Worker 2: "Use the QUICK START block in CONTROL/active_work_orders.md. Execute Worker 2's earliest READY WO and continue its FIFO in order, one investigation at a time. Read that WO and its hard dependencies; inspect optional inputs only when already available. Do not create tasks, change priorities or reassign work. Stop cleanly when no READY item remains."
-- Worker 3: "Use the QUICK START block in CONTROL/active_work_orders.md. Execute Worker 3's earliest READY WO and continue its FIFO in order, one investigation at a time. When you create a complete bounded routine trace suitable for local execution, assign it directly to Worker 2. Follow each WO's evidence, authorized-path and closeout rules."
+> You are Worker N. Follow `CONTROL/WORKER_PROTOCOL.md` and run your autonomous work loop until no eligible work remains.
 
-The QUICK START block is only a startup guide. The lane ownership table and ordered READY FIFO in `CONTROL/active_work_orders.md` are the live assignment authority; do not duplicate or infer assignments from historical summaries.
+Run no more than one active investigation per worker slot. All three slots may work independently. Do not run duplicate sessions in the same slot.
 
-Never run two sessions under the same slot. All three slots may start immediately. No slot waits for another slot for assignment or technical execution. Workers must observe the temporary integration lock before publishing repository changes.
+## Execution and reporting
 
-## Artifact-first reporting and completion gate — all workers
+1. Read the live queue and the next useful work order assigned to your slot. Read the work order and only the source material needed to execute it.
+2. Confirm its objective, scope, expected outputs and stop condition. Do not expand scope merely because adjacent questions arise.
+3. Perform the technical investigation. Prefer direct target evidence; keep observation, inference, hypothesis and unresolved boundary distinct.
+4. Write the substantive result to `CONTROL/WO<ID>.md` and create the specifically useful supporting evidence files authorized by the WO. Include exact source paths, hashes/addresses/PCs where relevant, commands or method, result, confidence, limitations and changed paths.
+5. Read back the report and required outputs. Check that they exist and contain the expected data. Do not claim a file was written or verified unless it was actually read back.
+6. Record a concise findings disposition: **PROMOTE** if the result materially changes calibration interpretation; **RECONCILE** if it corrects or qualifies an existing finding; otherwise **RECORD_ONLY**. Do not create formal FND/REC records for routine traces or negative results that do not change a material claim. Preserve uncertainty rather than forcing a conclusion.
+7. Check the integration gate before publishing. If UNLOCKED, publish authorized files and your own lifecycle update to `main`, then read them back. If LOCKED or unreadable, save the complete local result, report it as publication-pending, and continue with the next independent assigned task. A separate pending ledger is not required.
+8. Continue until no useful assigned work remains or every remaining task has a genuine prerequisite/blocker. In the handoff, state only the work completed, paths, publication/readback status and any real blocker.
 
-**The repository work-order artifacts are the deliverable. Chat is only a handoff channel.** This rule applies to Workers 1, 2 and 3 and overrides any prompt or habit that treats a detailed chat response as work-order closeout.
+Worker 2 has the same publication rights and responsibilities as Workers 1 and 3. There is no Worker-2-only local-execution restriction. Worker 2 should execute its assigned technical work, not act as project coordinator.
 
-1. **Write the result to the authorized artifact path.** The primary report is `CONTROL/WO<ID>.md`, unless the WO explicitly specifies another report path. Put the substantive result there: objective and scope, methods/commands, inputs, observations, evidence anchors, results, limitations, unresolved items, exact changed/output paths, and the mandatory Findings disposition. Create every required machine-readable output (for example TSV/CSV/JSONL) at the exact path authorized by the WO. A summary in chat is never a substitute.
-2. **Verify the artifact by reading it back.** After writing, reopen/read the complete report and every required output from the repository working copy or repository API. Confirm the files exist at the expected paths, are non-empty where appropriate, contain the expected sections/rows, and match the result you intend to report. For machine-readable files, perform a bounded structural check (headers, row counts, required fields, and representative records). Record the verification performed in the report. Do not claim an artifact is recorded merely because content was drafted in memory or printed in chat.
-3. **Respect the integration gate.** If the gate is UNLOCKED and the WO/protocol authorizes publication, publish the complete authorized artifact set using the repository procedure, then fetch/read back each published artifact from remote `main` and record its commit/blob identity. If the gate is LOCKED, do not publish; write and verify the local report and outputs, mark the package `PUBLICATION-PENDING`, and record it in the lane's pending-publication ledger as required by `CONTROL/INTEGRATION_PROCEDURE.md`. A locally recorded pending package is not a remotely closed WO.
-4. **Completion is evidence-based.** A WO may be described as locally complete only after its report and required outputs have been written and read back successfully. It may be described as remotely closed only after all required artifacts and lifecycle changes have been published and read back from remote `main`. If writing, reading back, or validating any required artifact fails, mark the task BLOCKED / NOT COMPLETE, state the exact failure, and stop at the WO boundary. Never paste the missing report into chat and call that a workaround.
-5. **Chat is a compact handoff only.** After the artifact gate is satisfied, send only: WO ID; status (`PUBLICATION-PENDING`, `PUBLISHED`, or `BLOCKED / NOT COMPLETE`); report path; required output paths; commit/blob identity when published; and any material blocker or next dependency. Do not reproduce the full findings, tables, logs, or report body in chat unless the user explicitly asks for them.
-6. **No silent artifact omission.** If the WO's required output path is missing or ambiguous, stop and resolve the ambiguity through the authorized project process before execution. Do not silently replace a required file with chat text, a screenshot, an untracked temporary file, or a differently named artifact.
-7. **Worker 2 applies this gate without exception.** Worker 2 is local-execution-only: it must record and verify its report and authorized outputs before sending the compact handoff. It must not publish, commit, push, alter the live register, or perform repository administration unless a separate explicit authorization says otherwise. Posting a detailed result in chat does not complete Worker 2's assignment.
+## Permanent EL19A definition-progress override — user-directed
 
-The report artifact, verified output files and publication state are the durable record. Chat messages are not part of the evidence archive and must not be used as the sole location for results.
+For all definition decisions, apply [`CONTROL/DEFINITION_PROGRESS_POLICY.md`](DEFINITION_PROGRESS_POLICY.md). This standing rule overrides any stricter interpretation that treats incomplete physical semantics as a reason to withhold an otherwise structurally established object or delay an incremental EL19A definition release.
 
-## Worker lanes and collision prevention
+Keep structural status, semantic confidence and practical tuneability separate. When structure is established, include the target object as raw or provisional if necessary; state uncertainty in its name/annotation and manifest. Donor correspondence and matching reader/helper/axis evidence may support a provisional family/category, but must not be presented as confirmed target units or subtype semantics.
 
-All work is committed directly to shared main when the integration status is UNLOCKED. No feature branches, PRs, merges, cherry-picks, resets, force-pushes or history rewrites.
-
-**Live assignments are defined only by `CONTROL/active_work_orders.md`.** Do not use historical queue tables or older assignment notes embedded elsewhere in the register to infer current ownership. A closed WO is not an active assignment even if an old paragraph still names its former owner. Explicit owner and FIFO placement in the live register determine every WO. WO numbers do not encode worker ownership.
-
-### Eligibility and dispatch-state semantics — authoritative
-
-- `WO_META.status` is a lifecycle field. Its valid values are `RESERVED`, `CLAIMED`, `BLOCKED` and `CLOSED`; **`READY` is not a valid metadata status**. An unclaimed, runnable WO normally remains `status: RESERVED`.
-- `READY`, `WAITING_DEPS` and `BLOCKED` are **effective dependency states** computed by `tools/wo_registry.py` and displayed in `CONTROL/WO_LIVE_INDEX.md`. For a `RESERVED` WO, `READY` means every named `depends_on` entry exists and is `CLOSED`. Never reject a WO because its metadata says `RESERVED` when its effective state is `READY`.
-- Assignment and order come from the worker slot's current FIFO in `CONTROL/active_work_orders.md`; the dashboard is an eligibility/owner cross-check, not a replacement queue. A candidate is runnable only when its explicit owner matches the slot, it is in that slot's registered FIFO, and its effective state is `READY`.
-### Dependency authoring rule — hard gates only
-
-Use WO_META.depends_on only for a **hard start prerequisite**: a specific upstream artifact must exist before this WO can safely or meaningfully begin. Every hard dependency must be justified in the WO body by naming the exact required output and explaining why the task cannot start without it. Keep the metadata and prose lists identical.
-
-- Never add a dependency merely because another WO is earlier in the FIFO, belongs to the same worker/workstream, is related, or may provide useful context.
-- List direct prerequisites only; do not repeat transitive ancestors when the required artifact is already guaranteed by a direct prerequisite.
-- Put useful but non-blocking material under an explicit **Optional inputs (non-blocking)** heading. The worker starts with the available snapshot, records absent inputs as NOT YET AVAILABLE / UNASSESSED, and continues without guessing. It may incorporate an optional input if it arrives before closeout, but must not wait for it.
-- When a final completeness/reconciliation product genuinely needs several independent workstreams, put those hard gates on that final integration WO. Keep component investigations independently runnable and let them report bounded residuals.
-- FIFO order expresses preferred execution order only. Do not encode FIFO predecessors in WO_META.depends_on.
-- FIFO order is a soft execution preference only. It never creates a dependency and must not be copied into `depends_on`. A worker selects the earliest READY item and may skip earlier WAITING_DEPS items.
-- The generated dashboard shows lane and owner beside effective state. Never infer that a READY row belongs to your slot unless its owner and active-FIFO placement match.
-Each slot owns its lane. It selects only its own READY/ASSIGNED work in the live register and performs at most one active investigation at a time. It may accumulate multiple technically completed, publication-pending WOs in FIFO order while continuing later READY work, including while the integration gate is LOCKED. It updates only its own lane's lifecycle records when the batch is published. Do not borrow another slot's WO, change another slot's owner/status, or wait for another slot.
-
-**New WO IDs are global and sequential.** Use the next unused number after the highest existing WO ID; ownership is stated explicitly in the WO and live register, not encoded in the number. Before creating a report, refresh the register and confirm the report path is absent. Create the report, then add its queue row. If another worker creates the same path first, refresh and take the next unused number. If the register update conflicts, refresh and retry once. Never renumber existing WOs.
-
-Workers 1 and 3 may create WOs for their own lanes or create fully specified, local-execution-suitable WOs assigned directly to Worker 2. A Worker 2 task must be added to Worker 2's READY FIFO with owner/status explicit; after registration, Worker 2 owns execution and the creator must not change its lifecycle. Worker 2 executes its FIFO and does not create or prioritize new tasks.
-
-**Explicit user-directed transfer exception:** A direct user instruction may transfer an existing, unstarted READY WO to another slot when a lane is offline or exhausted. This is an exception to the default no-reassignment rule. Preserve WO IDs, technical scope, dependencies, evidence anchors, no-repeat boundaries and FIFO order. In one atomic `main` commit, update the WO report's assigned status, owner and sequencing language together with the live register's current/backlog entries. Retain original ownership/allocation as historical metadata; the updated live register determines the current owner. Do not transfer in-progress work unless the user explicitly names it and the handoff boundary is recorded. This makes concurrent WO creation use distinct IDs and report paths.
-
-One session per lane plus explicit lane ownership prevents duplicate task execution. The register's SHA protects concurrent writes to the shared queue. The integration lock is a short, explicit exception: it serializes publication only, not technical work or task assignment.
-
-## Worker 2 — local execution role
-
-Worker 2 uses the local model and executes only its own FIFO in `CONTROL/active_work_orders.md`. It does not set project strategy, invent tasks, allocate work, or maintain a separate inbox/profile.
-
-Workers 1 and 3 supply Worker 2 directly: when they identify a useful bounded trace that does not require premium-level semantic synthesis, they create a complete WO with **Owner: Worker 2** and add it to Worker 2's READY FIFO. Suitable tasks include bounded caller/callee traces, RAM reader/writer provenance, lookup-query mechanics, branch/delay-slot verification, and first-consumer traces. The task must include exact addresses/functions, available dependencies, evidence to reuse, no-repeat boundaries and a clear stop condition. Do not send vague proposals; create the actual WO.
-
-Worker 2 takes the earliest READY task, follows its stated scope and the normal evidence/Findings closeout rules, then continues to the next READY task. If evidence is ambiguous, record the uncertainty and stop at the WO boundary; do not guess or expand scope. If its queue is empty, it stops. Workers 1 and 3 replenish it during their normal queue-generation work when defensible local tasks exist. No separate proposal, review-response or approval workflow is used.
-
-## Autonomous execution loop
-
-Repeat this loop for the lifetime of the worker session:
-
-1. At startup, read only the QUICK START block in `CONTROL/active_work_orders.md` and open the first READY WO assigned to you. Read that WO and its hard dependencies. Inspect only explicitly named optional inputs, and only when already available; never wait for them. Do not parse historical register summaries or inventory the repository. Worker 2 must not read beyond the quick-start block to locate its task.
-2. If CONTROL/WO<ID>.md already exists, read it. If an assigned legacy WO has no report file yet, the queue row and its cited dependencies in active_work_orders.md are the authoritative specification: create CONTROL/WO<ID>.md with the objective, exact scope, owner, branch main, authorized paths, dependencies and stop boundary from that register entry. This is execution setup, not a separate claim commit; do not invent or widen scope.
-3. Perform the technical investigation to the specified stop boundary. Spend the effort on tracing, verification and interpretation, not administration.
-4. Before closeout, perform a bounded reconciliation against the exact prior findings cited by the WO and any directly affected claims discovered during the investigation. Distinguish confirmed corrections from hypotheses.
-5. Complete the mandatory **findings-disposition analysis** below for this WO. Decide PROMOTED, NOT REQUIRED or DEFERRED and prepare all required FND/REC content. A material result must never exist only in WO prose. When publication is available, create/read back the actual records and index entries. While publication is paused, prepare ID-neutral finding/reconciliation drafts keyed to this WO; do not reserve or invent global FND/REC IDs.
-6. Write the full result to your own `CONTROL/WO<ID>.md` report and prepare a complete local closeout package. Include verified facts, evidence anchors, calculations/branches, confidence, limits, no-repeat notes, the findings disposition block, required FND/REC drafts, supported inventory-pointer edits, and a list of exact changed paths. Mark the package `PUBLICATION-PENDING` until remote publication and readback succeed. Record it in your lane's local pending-publication ledger as specified in `CONTROL/INTEGRATION_PROCEDURE.md`.
-7. Do not mark a WO remotely CLOSED, update the remote lane summary, or claim that Findings records are published until its complete package has been published and read back from remote `main`. A locally complete package is not a remotely closed WO. When UNLOCKED, publish accumulated packages in FIFO order; close each WO in the register only after its report, actual FND/REC records, index and supported inventory pointers have passed remote readback. Do not seek coordinator approval for a bounded promotion within this standing authorization.
-8. After the local package is complete and recorded, immediately take the earliest READY WO in your lane's FIFO backlog, even if earlier packages are still publication-pending. Maintain at most one active investigation per lane, but allow any number of completed pending packages. Workers 1 and 3 replenish queues under the technical-priority rules below. Worker 2 does not create or prioritize WOs; when its FIFO has no READY item, stop cleanly until a new task is assigned.
-
-An explicitly owned entry in the current lane FIFO reserves that task to its slot; under the structured registry this is normally a `RESERVED` metadata record with effective state `READY`, not a `WO_META.status` value of `READY`. Multiple READY entries may exist in a lane's FIFO backlog; they are not permission to execute concurrently. No separate claim commit is required. A worker may start only the earliest READY item after completing and locally recording the preceding WO's package; remote publication is not required to advance. Do not create routine claim, heartbeat, progress, handoff or status-polling commits. The active WO remains assigned to its slot until its remote closeout is published; its local pending package must remain separately identifiable and must not be overwritten.
+A work order can stop at its own unresolved evidence boundary; that does not stop definition production. Record the boundary, then continue with the highest-confidence raw/provisional representation already justified. Do not guess, but do not turn the absence of a guess into inaction.
 
 ## Dual-deliverable ROM engineering objective
 
@@ -173,38 +109,19 @@ A table should be described as **practically tuneable** only when the intended o
 
 The 1D scalar/limiter sweep over `0x7800–0x9B00` remains complete under WO65090. Do not repeat it. Reuse existing reader indexes, helper crosswalks, maps, curves, Findings records and prior bounded negatives.
 
-## Mandatory findings-disposition closeout gate
+## Findings and reconciliation — proportionate, not ceremonial
 
-Every WO closeout must include this block in its report:
+The WO report is the primary record of the investigation. Every report should state one concise disposition:
 
-```text
-FINDINGS DISPOSITION: PROMOTED | NOT REQUIRED | DEFERRED
-FND: <IDs or none>
-REC: <IDs or none>
-INDEX: <updated/read-back commit or SHA, or not applicable>
-INVENTORY: <finding-pointer update, unsupported format, or not applicable>
-RATIONALE / FOLLOW-ON: <brief reason; required for NOT REQUIRED or DEFERRED>
-```
+- **PROMOTE:** Create or update a stable finding when evidence materially changes a calibration object's identity, address, storage, geometry, axes/query domain, scaling, units, confidence, evidence status or XML disposition.
+- **RECONCILE:** Add an additive reconciliation when the result corrects or materially qualifies an earlier interpretation. Preserve the earlier record and link both sources.
+- **RECORD_ONLY:** Use for routine tracing, bounded negatives and useful technical results that do not materially change a calibration claim.
 
-Use exactly one disposition:
+Formal findings are required for material calibration-knowledge changes, not for every WO. Do not flood the index with routine RAM traces or create a finding merely to satisfy a template. A provisional finding is acceptable when it clearly separates verified observation from hypothesis and records the unresolved boundary.
 
-- **PROMOTED:** The result materially changes a calibration object's proposed identity, address, storage, geometry, axes/query domain, scaling, units, confidence, evidence status or XML inclusion/exclusion; corrects a prior material interpretation; or establishes a reusable evidence method that prevents a material false attribution. Create/update the stable FND record, create an additive REC when a prior interpretation is corrected, update the address lookup in `FINDINGS/INDEX.md`, and add inventory finding pointers only where the existing format supports a safe additive change. Record IDs and readback SHA.
-- **NOT REQUIRED:** The result is only routine technical tracing or a bounded negative that does not change any calibration candidate's interpretation/evidence status, a reusable method, an XML disposition or a prior claim. State specifically what was checked and why it has no durable calibration-knowledge impact. "No new table found" alone is not enough when it materially changes a candidate's status.
-- **DEFERRED:** A material correction is clear but cannot be fully reconciled within the current WO's scope or evidence. Before closing, create a bounded follow-on reconciliation WO in the responsible lane, cite both source reports/findings, define exact allowed paths and stop boundary, and record its ID here. Do not defer merely because physical meaning remains unknown; an appropriately qualified OPEN/DISPUTED finding can preserve that uncertainty now.
+When promoting or reconciling, consult the relevant existing finding(s), allocate a new ID only when actually publishing the record, update `FINDINGS/INDEX.md`, and read back the record and index entry. Never overwrite a historical finding or another worker's report. If publication is LOCKED, preserve the complete draft with the WO's local result and continue technical work; do not allocate IDs or create a separate ledger just to wait.
 
-**Standing authorization and permitted paths:** This protocol itself grants each worker standing, narrowly scoped authorization to create new files under `FINDINGS/records/` and `FINDINGS/reconciliations/`, update `FINDINGS/INDEX.md`, and add finding-ID pointers to an existing calibration inventory only where its current schema safely supports additive pointers, when needed to satisfy this gate for that worker's own WO. This applies even when a legacy WO's "Authorized output" list predates the Findings system or omits these paths. It does not authorize changes to ROM/LST, XML definitions, workbooks, A2L files, calibration values/geometries, catalogue data, scripts, protected evidence or another worker's report/lifecycle. No unsupported schema changes or broad migrations.
-
-**Record discipline:** Read the current index and relevant FND/REC records before allocating IDs. Allocate the next unused monotonically increasing ID, verify the target record path does not already exist, and never overwrite a record. If another worker wins the same ID, refresh and allocate the next unused ID. At publication time, update the index using its current blob SHA; on a concurrent-write rejection, refresh, preserve the other change and retry once. If safe publication still fails, retain the complete package as PUBLICATION-PENDING, leave the remote WO non-closed, record the exact publication blocker in the local ledger, and continue independent FIFO technical work. Read back every created record and the index entry from remote `main` before remote closure.
-
-**Historical closeouts:** This gate applies immediately to every open/in-progress WO and all new WOs. It does not authorize workers to reopen or edit another lane's closed WO. A closed WO whose material result was not promoted must be handled by a new, bounded findings-migration/reconciliation WO in an owning lane. Do not mass-migrate routine RAM traces.
-
-## Local pending-publication packages
-
-The local batch ledger is `CONTROL/PENDING_PUBLICATION_WORKER<N>.md` in that worker's own checkout/worktree. It is a local working artifact, not a remote lifecycle authority and not a reason to create a commit while locked. Keep one entry per completed WO, in FIFO order, with: WO ID; package state (`PREPARED` or `PUBLISHED`); report path; exact local FND/REC draft paths; inventory/index changes required; disposition; dependencies; and any unresolved publication-time allocation. Never overwrite one WO's report or drafts with the next WO. Preserve all pending files across worker-loop iterations and do not discard them on a rejected push.
-
-For a pending `PROMOTED` disposition, use ID-neutral draft filenames such as `FINDINGS/pending/WO<ID>-FND-draft.md` and `...-REC-draft.md` (or an equivalent clearly segregated local-only draft location). Do not allocate global FND/REC IDs, edit the shared index, or claim an FND/REC ID while publication is locked. At publication, the integrator allocates the next unused IDs against the latest remote index, materializes the canonical records, updates index/inventory pointers and replaces pending placeholders in the WO report. `NOT REQUIRED` packages need no FND/REC draft. `DEFERRED` packages must include the bounded follow-on WO draft/specification in the local package; its ID and register entry are finalized during publication.
-
-A pending package is technically complete when its evidence, reconciliation, disposition and all draft content are complete. It remains publication-pending—not remotely closed—until the integration procedure's readback gate passes. Workers may continue to the next READY WO after recording the package. The local ledger is not committed or pushed separately; it is included in the eventual batch only if useful as an audit record. The integrator must never rely on a worker's chat summary in place of the actual local package contents.
+The existing Findings index and record conventions remain the durable calibration-knowledge layer. The operational register remains the lifecycle/assignment authority.
 
 ## Reconciliation rules
 
@@ -278,26 +195,18 @@ Rank semantic tests by expected information gain across competing hypotheses, no
 
 ## Git and shared-register discipline
 
-### Temporary integration lock
+### Publication gate and shared-repository discipline
 
-`CONTROL/INTEGRATION_STATUS.md` is the publication gate. Its state is either `UNLOCKED` or `LOCKED`.
+`CONTROL/INTEGRATION_STATUS.md` is the publication gate. Fetch/read it immediately before publishing; do not rely on a cached copy.
 
-- Before any final commit or push, every worker must fetch/read the current `CONTROL/INTEGRATION_STATUS.md`. Do not rely on a cached copy from startup.
-- If the state is `LOCKED`, or the file is missing/unreadable, workers must not publish to shared `main`, push, or modify the shared remote register. They MUST continue independent technical work and may prepare/update their own local WO reports, ID-neutral FND/REC drafts, inventory-pointer edits and lane pending-publication ledger. Do not stage or create commits while locked. A missing/unreadable gate is treated as LOCKED for publication, not as a technical-work stop.
-- Only the named integrator may write to the repository while the state is `LOCKED`. Workers must not bypass, remove, or change the lock.
-- To acquire the lock, the integrator fetches current `main` and commits `LOCKED`, with owner, start time and purpose, to `CONTROL/INTEGRATION_STATUS.md`. If a concurrent push rejects that update, fetch again and retry against the new main; the lock is not active until the `LOCKED` commit is on remote `main`.
-- Once the lock commit is on remote `main`, workers pause publication. The integrator fetches the latest main, reconciles incoming work, verifies the result, and pushes the integrated state.
-- To release the lock, the integrator changes the status to `UNLOCKED`, records the integration commit and release time, and pushes that change. Workers resume only after the `UNLOCKED` state is visible on remote `main`.
-- If any integration push is rejected, keep the lock `LOCKED`; fetch, reconcile, and retry. Never force-push. Keep the lock brief and release it as soon as synchronization is verified.
-- A worker that discovers a lock during closeout must finish the local package and ledger entry, then continue to the next FIFO WO. Do not defer technical closeout or stop the lane merely because publication is locked. After release, refresh main and integrate all of that lane's pending packages as a batch, preserving other lanes' changes.
-
-- Use main only. Do not create branches or PRs.
-- No separate claim commit. Do not make interim commits or routine status updates.
-- Publish a lane's accumulated pending packages as a batch, not as a separate integration transaction per WO. The batch may contain multiple reports, FND/REC records, index/inventory updates and one consolidated lane-register update. Publish records/reports before marking their WOs CLOSED in the register. A safe multi-file commit is preferred; if separate commits are required, keep the integration lock held until the entire batch is verified. Do not force-push or discard local pending packages.
-- A worker may edit its own WO reports and lifecycle, plus its own new WO specifications and the `FINDINGS/` paths permitted by the mandatory findings-disposition gate. Workers 1 and 3 may also create new WO specifications assigned to Worker 2 and append those READY rows to Worker 2's FIFO; after registration, only Worker 2 changes that WO's lifecycle/report. No worker may change another lane's existing assignment, active WO, status or report.
-- Before each register write, fetch the latest active_work_orders.md and its current blob SHA. Apply only your own small change. If rejected by a concurrent update, refresh once, preserve the other worker's changes, recompute the edit and retry once. Never overwrite a stale full-file copy. If the safe retry fails, stop repository writes and report the exact error.
-- Verify every report, FND/REC record, index/inventory update and consolidated register change in the batch by remote readback. Only then remove its items from the local pending ledger or mark them published. Do not poll during technical work.
-- Use explicit file paths for staging/commits. Never use broad add-all or cleanup operations.
+- **UNLOCKED:** publish your authorized report/evidence and your own lifecycle changes to `main`. Use explicit paths, fetch the latest version before editing shared files, preserve other workers' changes, and read back every published file.
+- **LOCKED or unreadable:** do not stage, commit, push or edit the shared remote register. Save the complete local result, mark it publication-pending in your report/handoff, and continue independent technical work. Do not create a mandatory local ledger or stop the worker lane.
+- The gate controls publication only. It never blocks investigation, analysis, local report preparation or selection of independent assigned work.
+- All workers, including Worker 2, may publish their own authorized work when the gate is UNLOCKED. No extra coordinator approval is needed for routine publication within the WO's scope.
+- Use `main` only. Do not create branches or PRs; do not force-push, rewrite history, or use broad add/cleanup/reset operations.
+- Before changing the shared register, fetch its latest version and make only your own small lifecycle/queue change. If a write is rejected, fetch again, reconcile other workers' changes and retry once. If it still fails, preserve the local result and report the exact error.
+- Publish reports and required evidence/findings before marking a WO CLOSED. Read back the published artifacts and register from remote `main`; only then report remote closure.
+- Use explicit authorized paths. Treat ignored, untracked and user-owned files as protected. Never use `git add .`, `git add -A`, `git clean`, destructive reset/restore or force-add.
 
 ## Closeout and stop conditions
 
@@ -318,8 +227,8 @@ In particular, using youtube videos.txt is a user-owned local file and must rema
 
 | Slot | Owns |
 |---|---|
-| Worker 1 | WOs explicitly assigned to Worker 1; may create bounded execution WOs for Worker 2 |
-| Worker 2 | WOs explicitly assigned to Worker 2; local FIFO execution only |
-| Worker 3 | WOs explicitly assigned to Worker 3; may create bounded execution WOs for Worker 2 |
+| Worker 1 | Work orders explicitly assigned to Worker 1 |
+| Worker 2 | Work orders explicitly assigned to Worker 2 |
+| Worker 3 | Work orders explicitly assigned to Worker 3 |
 
-WO numbers are sequential; ownership is explicit. Workers 1 and 3 supply Worker 2 directly through the live FIFO. No separate inbox or approval step. Each lane executes only its own assigned tasks and follows the shared publication lock.
+Ownership prevents duplicate execution; it is not a reason to add more management. A worker may not alter another lane's assignment or lifecycle without an explicit user-directed transfer. Any worker may identify and propose useful follow-on work, but do not create unnecessary WOs or dependency chains.
