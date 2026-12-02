@@ -232,9 +232,20 @@ The following ownership is explicit:
 
 ### Work-order boundary
 
-Worker work orders remain bounded, self-contained assignments for the worker slots in `active_work_orders.md`. Use them for discrete evidence gathering, source verification, fixture preparation, independent review or a narrowly separable adapter. ChatGPT's own central implementation is recorded in the artifacts it produces and in the checkpoint below; do not create a parallel coordinator queue or put ChatGPT-owned implementation behind worker FIFO.
+Worker work orders remain bounded, self-contained assignments for the worker slots in `active_work_orders.md`. Use them for discrete evidence gathering, source verification, fixture preparation, independent review or a narrowly separable adapter. ChatGPT's central implementation remains its own responsibility and must still be carried through to working code, tests and acceptance.
 
-A child WO closing does not close its parent phase. ChatGPT must evaluate the phase exit evidence in this plan and update the checkpoint only after inspecting the actual output.
+**User-directed coordinator work-order exception (2026-12-02):** the user has explicitly asked ChatGPT to create durable work orders for its own long-running research and implementation, because large, unbroken chat investigations have repeatedly failed at the context/stream boundary. For this purpose, ChatGPT may create a *serial, coordinator-owned reserve-lane chain* using owner `chatgpt-coordinator`, following the existing `WO90007` precedent. These records are durable execution specifications and checkpoints, not a second worker queue:
+
+- Keep them outside `CONTROL/active_work_orders.md`; that file remains the sole assignment/FIFO authority for Worker 1, Worker 2 and Worker 3.
+- Run no more than one ChatGPT-owned investigation at a time. Later coordinator WOs may be recorded as BLOCKED only on concrete outputs genuinely required to start.
+- Each coordinator WO must have a narrow objective, frozen input/version references, small numbered steps, exact authorized paths, deterministic checks, explicit failure/unknown dispositions, acceptance and a stop condition, plus the exact next WO.
+- Preserve raw lookup attempts and source claims append-only. A failed web lookup is an explicit unresolved disposition, never permission to remove the part number or infer a fitment.
+- Compile source batches separately from acquiring them. Do not mix research, provider compilation and downstream calibration interpretation in one long work order.
+- Do not create coordinator dashboards, a second live register, extra worker slots or synthetic dependencies between independent Worker 1/2/3 tasks.
+- The current user-directed chain is WO90008 → WO90009 → WO90010 → WO90011 → WO90012. It does not reorder, reassign or block the existing Worker 3 WO70124. WO90012 must use the actual published WO70124 cohort result; it must not recreate that work.
+- A child WO closing does not close its parent phase. ChatGPT must inspect outputs and update this plan's checkpoint after each meaningful stage.
+
+This is a user-authorized continuity mechanism for ChatGPT's work only. It does not weaken the existing worker protocol, publication gate, findings policy or the programme's requirement that ChatGPT personally implement and integrate Phases B, C and D.
 
 ## 13. Mandatory continuation and interruption procedure
 
@@ -242,10 +253,10 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 
 1. Fetch the current `main` HEAD. Do not assume the last remembered commit is still current.
 2. Read `CONTROL/CHATGPT_WORKPATH_CONTROL.md`, this plan, `CONTROL/active_work_orders.md`, `CONTROL/WORKER_PROTOCOL.md` and `CONTROL/INTEGRATION_STATUS.md`.
-3. Read the current Phase A/B/C/etc. work orders and their output artifacts. Confirm their lifecycle and publication/readback from remote `main`; `RESERVED` means assigned, not necessarily started or completed.
+3. Read the current Phase A/B/C/etc. worker work orders and their output artifacts, plus the current serial ChatGPT-owned reserve-lane WO from the WO90008–WO90012 chain. Confirm lifecycle and publication/readback from remote `main`; `RESERVED` means assigned and available, not necessarily completed.
 4. Compare the live repository with the latest checkpoint in §14. Treat a checkpoint as a navigation aid, not authority over newer repository state.
 5. Identify the current phase, its exit conditions, what has actually been delivered, the single highest-value next action, and any genuine blocker. Reuse existing outputs; do not repeat completed scans, inventories or corpus builds.
-6. Continue the central implementation responsibility in §12. Do not stop at a status report or create a new work order merely because resuming requires reading files.
+6. Continue the central implementation responsibility in §12. For the user-directed coordinator chain, execute the current smallest eligible WO; do not jump to later WOs or stop at a status report. A WO is a recovery boundary, not a substitute for ChatGPT's implementation ownership.
 7. After each meaningful ChatGPT-owned implementation increment, update the relevant technical artifact and replace §14 with a new concise checkpoint. Include exact commit, changed paths, content hashes where useful, tests and outcomes, known limitations, and the next concrete action.
 8. Before any publication, follow `INTEGRATION_PROCEDURE.md`. Read back each published file from remote `main`; record the resulting commit and blob identities in the checkpoint.
 
@@ -254,66 +265,48 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 ## 14. Current resumption checkpoint
 
 **Checkpoint date:** 2026-12-02 (Montevideo local date)  
-**Checkpoint base main HEAD:** `dbdb94d75dd76e53768cf9d7117ff1b29c630b3f`.  
-**Current phase:** **Phase B — deterministic table-evidence assembly, with application context already implemented.** The MasterROM application-context graph/provider is published. The first table-candidate matcher is now implemented and CI-wired; the first production cohort run and model-level lineage graph remain outstanding.
+**Verified main HEAD:** `f69f57d711849b67e5892df958eb0f5976648d34` (WO90008–WO90012 publication sequence complete; plan update now follows).  
+**Current programme phase:** **Phase B — existing MasterROM application-context graph/provider is implemented; deterministic table-candidate matcher is implemented; current work is to finish reliable catalogue coverage inputs, then join verified application context to bounded table-evolution evidence.** No model-wide calibration-evolution conclusion is yet established.
 
 ### Completed foundations — do not repeat
 
 - Phase A contract/source map: WO70108 and WO70109 CLOSED. Reuse `CONTROL/SH705X_CALIBRATION_INTELLIGENCE_MODEL.md` and `CONTROL/CROSS_ROM_CALIBRATION_SOURCE_MAP.tsv`.
-- MasterROM application context: `lib/romtool/application_context.py`, typed provider, graph projection, exact-image observation attachment and CLI are implemented and published. MasterROM application membership is application context, not firmware or calibration equivalence.
-- Exact 23710 part-number join: WO70120 CLOSED. Use the 2026-12-02 join report and current family index; do not repeat the 8,684/8,791 population investigation.
-- MR18 function lineage: WO70100 CLOSED. It establishes a strong EL19A↔EL13A function-lineage lead and moderate EL19A↔8W83B / EL13A↔8W83B leads, not table-instance lineage.
-- Canonical source population: S10 full-geometry objects = 155,276 rows / 541 images, SHA-256 `3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623`. S11 XML crosswalk = 431,940 declaration/disposition rows / 319 documents, SHA-256 `071161397ee70478dbfa8f0e89b0153f54c2a9371abadab7fc88f897c346cdbf`. These are different denominators; do not add them or call crosswalk rows unique placements.
-- The existing image-pair family relationship table is still structural/application evidence only. Candidate components are not engine families.
+- MasterROM application context: the provider, graph projection, exact-image observation attachment and CLI are implemented. Reuse `lib/romtool/application_context.py`, `lib/romtool/external_nissan_catalogue.py` and `tools/masterrom_application_context.py`. External catalogue claims are application-context evidence only. They must never create/change MasterROM membership, FID/ECUID identity, ROM-image identity or technical family relationships.
+- Exact 23710 join foundation: WO70120 CLOSED. Reuse `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/ROM_IMAGE_ECU_CATALOGUE_JOIN_2026-12-02.md` (blob `b5cb06f3ec137a8933b2128fa4eec0cbd83e633a`). It verifies exact suffix-to-UpRev-code lookup and explicit MasterROM follow-through. Do not repeat its parser implementation or broad path extraction.
+- The denominator issue is **not closed**: previously reported figures have different grains. The older user baseline is 8,684 distinct P/Ns / 774 exact matches / 7,910 unmatched; the current application-context model cites 8,791 / 780 / 8,011; WO70120 reports 8,876 raw path extractions, 779 matching suffix extractions, 771 deduplicated part-number-only link rows and 13 images with an additional part-number basis alongside an existing link. These are not interchangeable counts. WO90008 must recompute every grain from current hash-pinned inputs.
+- Current canonical external evidence ledger before the new acquisition batches: `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_external_catalogue_claims.tsv`, 695 data claims / 696 lines including header / 710,261 bytes / blob `3f99b561a2a91c2715d8e59b819c4158df683672`. It already holds PartSouq, NissanPartsDeal and Nissan/Infiniti service-bulletin claims. Treat it as append-only; do not redo the published starter lookups or rewrite old claims.
+- The current post-2000 seed report is `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/POST_2000_NISSAN_ECM_CATALOGUE_SEED_2026-12-02.md`. It records the initial PartSouq/NissanPartsDeal/bulletin cohorts and explicitly states that bulk resolution of the remaining unmatched P/Ns has not yet occurred.
+- WO70122 CLOSED: exact C11 MR18 matcher pilot includes EL19A (291 rows), EL13A (291) and 8W83B (290), 872 table observations and three ROM pairs. The output contains 1,792 exact-payload/compatible-geometry observation-pair candidates, but 1,065 are uniform constant-byte; only 727 are non-uniform candidate rows. There are 1,263 uniform constant-byte representation-conflict rows and 45 same-address/geometry changed-payload rows (41 non-uniform). None are confirmed logical calibration matches. Exact metadata remains conflicted/incomplete; this pilot does not establish a multi-year history.
+- WO70123 CLOSED: `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/XML_DOCUMENT_SOURCE_INDEPENDENCE_2026-12-02.md` (blob `aab3f981249f8d47de44be5b95bbe051e07fb41a`) classifies 316 indexed XML documents: 73 independent, 71 inherited_xml, 164 near_duplicate, 4 copied_a2l and 4 unknown. The audited crosswalk has no independent A2L/XML evidence for the EL19A/EL13A/8W83B/EE310 MR18 cohort. Count provenance, not copied rows, as independence.
+- The matcher remains cohort-scoped and emits hypotheses, not semantics. Preserve its existing source-row evidence and address-domain caution. Do not launch a new all-541-image run.
+- The canonical full-geometry base remains 155,276 observations / 541 layouts; the XML crosswalk has its own declaration/disposition denominator. Never call crosswalk rows unique placements or combine the two source populations.
 
-### ChatGPT-owned implementation increment — table candidate matcher
+### Existing worker assignment — unchanged
 
-Published on `main`:
+The current `CONTROL/active_work_orders.md` readback (blob `6b9b48f292a9b9821dbfb795aa2fe24973d455f4`) has Worker 1 and Worker 2 queues empty and Worker 3 assigned only WO70124. **WO70124 remains RESERVED and is not reassigned, duplicated or blocked by this coordinator chain.** Its multi-year cohort outputs were not present on main at this checkpoint. Wait for its published, hash-pinned primary/fallback cohort specification before WO90012 starts.
 
-- `lib/romtool/calibration_lineage.py` — deterministic cohort-scoped table-pair candidate builder. It reads the existing full-geometry TSV.GZ and verifies its compressed SHA-256 before parsing.
-- `tools/nissan_calibration_lineage.py` — CLI requiring an explicit cohort JSON; no implicit full-corpus run.
-- `tests/test_calibration_lineage.py` — six synthetic regression cases.
-- `.github/workflows/sh7058-scanner-tests.yml` — compile and synthetic-test wiring.
+### ChatGPT-owned modular work orders
 
-The matcher emits three distinct evidence classes:
-1. Exact payload + compatible geometry.
-2. Exact payload with geometry/representation conflict.
-3. Same address + same storage geometry but changed payload (low-confidence candidate only).
+These files were created on `main` and individually fetched back successfully. They are intentionally outside the three worker FIFOs; `active_work_orders.md` was not changed.
 
-Every pair remains a `hypothesis`; exact payload does not prove common role, and address/shape alone do not prove lineage. Duplicate source rows are preserved, same-ROM observations are never cross-linked, requested cohort images with no full-geometry rows are explicitly listed, and the summary explicitly records that semantic equivalence is not asserted. Pair outputs retain both source observations' addresses, extents, dimensions, storage type, byte order, axis-storage hints, conflict flags, source class and component ID.
+| WO | State | Purpose | Start condition / output |
+|---|---|---|---|
+| [WO90008](WO90008.md) | RESERVED — current coordinator task | Recompute and reconcile exact unmatched 23710 population; rank all unmatched P/Ns; freeze deterministic numbered batches of ≤20. | Offline only; emits TSV/JSON/MD priority manifest and batch 0001 target list. |
+| [WO90009](WO90009.md) | BLOCKED on WO90008 | PartSouq EPC exact lookup for batch 0001. | Per-target attempts plus positive, source-located EPC claims. |
+| [WO90010](WO90010.md) | BLOCKED on WO90009 | NissanPartsDeal exact product/fitment/replacement lookup for the same batch. | Per-target attempts and separate direct-fitment/supersession claims. |
+| [WO90011](WO90011.md) | BLOCKED on WO90009 + WO90010 | Strict append-only ledger compilation and existing MasterROM provider rebuild/test. | Updated context snapshot/manifest/graph and invariant report. |
+| [WO90012](WO90012.md) | BLOCKED on WO90011 + WO70124 | ChatGPT-owned application-aware matcher/matrix and first evolution-event integration on the selected cohort. | Row-level table-pair/evolution outputs; explicit no-go when independent multi-year evidence is insufficient. |
 
-**Validation status:** seven synthetic unit tests passed in the isolated implementation harness during this session. The files and CI wiring were fetched back from remote `main`. A full repository CI result and a production cohort run are **not yet claimed**.
+Coordinator WO metadata uses the existing reserve-lane precedent `owner=chatgpt-coordinator`. Run only the current eligible coordinator WO; keep each lookup batch at no more than 20 unique part numbers. Later batches are a continuation of the same versioned manifest and should be added as small follow-on WOs only after batch 0001 compiles cleanly and the actual information gain is measured.
 
-**Important model boundary:** the full-geometry source rows do not themselves carry a proven address-domain/translation field. Do not instantiate v1.1 `calibration_instances` with a guessed `rom_ea` or `file_offset`. The current matcher intentionally emits source-row candidate observations only. Resolve address-domain provenance before adding canonical instance nodes to the v1.0 evidence graph.
+### Publication and current gate
 
-### Current worker assignments
+- New coordinator WO commits: WO90008 `6ef2ace223e1ac323249c41f96d9de86c9afa044`; WO90009 `7e40bdb0c584ee2640987afb48faad741c3e7fbf`; WO90010 `e25222d5ed9efaf2210fad19870ce0e09b52a387`; WO90011 `9a0304e7e03d6b4affc0ab282b05ae22feda2791`; WO90012 `f69f57d711849b67e5892df958eb0f5976648d34`.
+- The five WO files were fetched from remote `main`; their current blob SHAs are recorded in their file history and verified below during this checkpoint update.
+- Integration gate: `CONTROL/INTEGRATION_STATUS.md` last read as **UNLOCKED** (blob `274076b952fc506294fd80832bd4aa40d316ccc2`). Worker register blob and gate were unchanged while the five coordinator work orders were added.
+- No new catalogue claim, application-context rebuild, table-matrix run, calibration interpretation or XML change is claimed by this checkpoint update.
 
-The live register assigns one independent bounded task to each available lane:
+### Next exact action
 
-- WO70122 — Worker 1: exact MR18 image-to-full-geometry cohort join, source-backed metadata and first bounded matcher run if at least two cohort members have full-geometry rows.
-- WO70123 — Worker 2: XML/A2L document-source independence audit; prevent inherited/copied definitions from being counted as independent evidence.
-- WO70124 — Worker 3: select a provenance-clean multi-year engine/model cohort for Phase D using exact image identity and per-image table availability.
-
-All three WOs are RESERVED and have no hard dependencies. Their results are inputs to ChatGPT's central integration; closing a child WO does not close Phase B, C or D.
-
-### Publication and readback pins
-
-- Matcher module: commit `540579de460c7c982bddd3d9c178cda2f652daf4`; blob `01b901af7d05653a19cd0394d16f3dafa02f699d`.
-- Synthetic tests: commit `dbdb94d75dd76e53768cf9d7117ff1b29c630b3f`; blob `4474001813d06373856095f9718ff70ac4b07015`.
-- CLI: commit `7cb78c2ca642bd6c66947ceb89dc4f01fa60eee0`; blob `a41523c662459bbef9d40e86ea824495f09c7216`.
-- CI workflow: commit `c5b72f1cc901ab83730c6afc7be69d6620d81570`; blob `5e0560235a29026e1e15395760d117197f95c5da`.
-- Worker reports: WO70122 blob `46cbb1c46a4cc11153fbecb7eae294760a84f2bf`; WO70123 blob `14273a94a1d00b3336feb775bfbb94621101ca0c`; WO70124 blob `e082a2760e6b20dfc1235dd2fc4aff7b95c44da7`.
-- Live register assignment: commit `83ffe60ad945916a539ef560780815d810c1c5a5`; blob `e3179c1ecccced2b7cb27c69983e20e17c87353e`.
-- Current checkpoint plan readback before this update: blob `a173b2ee88585138a34822d8d23e438fb1fbb3b8`. The integration gate was read as UNLOCKED; no publication lock is held. Combined status for the matcher code commit returned no status records, so CI completion remains unverified.
-
-### Remaining implementation path
-
-1. Reconcile WO70122/23/24 outputs against the source rows and hashes; do not accept aggregate counts without denominator reconciliation.
-2. Extend the matcher to join exact per-image application metadata and produce the first engine/year/transmission comparison matrix, preserving raw year strings, metadata basis, ambiguity and missingness.
-3. Integrate table candidates into the additive v1.1 evidence graph only after instance identity and address-domain provenance are explicit. Preserve v1.0 object IDs and all duplicate/conflicting observations.
-4. Implement controlled evolution events: payload-only, axis-only, geometry/representation, relocation, conversion, reader/query, consumer, code-generation, metadata-only, patch/tune and unresolved. Year correlation is not chronology or causation.
-5. Validate with negative controls, source-independence accounting and whole-ROM/family holdouts. Keep donor metadata separate from EL19A target proof.
-6. Keep EL19A's independent definition-release path moving; this programme does not gate it.
-
-**Next ChatGPT action:** after the worker cohort/source-independence outputs are published, inspect the actual table pairs and metadata joins, then implement the metadata-aware pair matrix and first evolution-event generator. Do not commission another broad inventory or rescan.
+Execute **WO90008 only**: hash-pin the current family index, MasterROM code index, identifier links, manifest and 695-row external claim ledger; rebuild the complete occurrence/image/decoded-hash/code-match denominator reconciliation; then publish the deterministic priority manifest and batch 0001 target list. Do not browse the web during this offline population step. After its readback, begin the bounded PartSouq batch WO90009. Preserve unsuccessful lookups explicitly and continue the serial chain through provider compilation before any table-evolution implementation.
 
