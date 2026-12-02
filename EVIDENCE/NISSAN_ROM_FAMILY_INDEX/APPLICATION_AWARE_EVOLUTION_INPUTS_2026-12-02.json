@@ -1,0 +1,292 @@
+{
+  "schema": "nissan-application-aware-evolution-inputs-v1",
+  "generated": "2026-12-02",
+  "work_order": "WO90012",
+  "cohort_id": "G35_VQ35DE_FULLGEOM_V1",
+  "purpose": "Exact application-context and source-independence reconciliation; not a semantic or evolution claim.",
+  "image_ids": [
+    "ROMIMG:6c1fd6d397e2fc5e",
+    "ROMIMG:7d73a8d939ee5c7d",
+    "ROMIMG:d52a9d7d0c5e1451",
+    "ROMIMG:5de214416c9fabd9"
+  ],
+  "selected_images": [
+    {
+      "image_id": "ROMIMG:6c1fd6d397e2fc5e",
+      "decoded_rom_sha256": "6c1fd6d397e2fc5e472920c827a4d18c04defe2476aec97b8cf3296c232d05b2",
+      "model_year": "2003",
+      "raw_year_values": [
+        "2003"
+      ],
+      "year_status": "NORMALIZED_FOUR_DIGIT",
+      "model": "G35",
+      "engine_code": "VQ35DE",
+      "transmission": "AT",
+      "masterrom_id": "AM607",
+      "rom_code": "AM605",
+      "rom_code_role": "variant",
+      "application_disposition": "RESOLVED_UNIQUE_APPLICATION",
+      "table_observations": 221,
+      "source_path": "EVIDENCE/rr roms/AM605.zip"
+    },
+    {
+      "image_id": "ROMIMG:7d73a8d939ee5c7d",
+      "decoded_rom_sha256": "7d73a8d939ee5c7d6e77d07ce46cd16f3f478eeb02b94ac5af41d53eee9d75b9",
+      "model_year": "2003",
+      "raw_year_values": [
+        "2003"
+      ],
+      "year_status": "NORMALIZED_FOUR_DIGIT",
+      "model": "G35",
+      "engine_code": "VQ35DE",
+      "transmission": "AT",
+      "masterrom_id": "AM905",
+      "rom_code": "AM905",
+      "rom_code_role": "master",
+      "application_disposition": "RESOLVED_UNIQUE_APPLICATION",
+      "table_observations": 186,
+      "source_path": "EVIDENCE/rr roms/23710-AM905.bin.zip; EVIDENCE/rr roms/AM905_7055_20190313.bin.zip"
+    },
+    {
+      "image_id": "ROMIMG:d52a9d7d0c5e1451",
+      "decoded_rom_sha256": "d52a9d7d0c5e145189e2897842cb13d0a08f75ea1601b421944e95b80da14eef",
+      "model_year": "2004",
+      "raw_year_values": [
+        "2004"
+      ],
+      "year_status": "NORMALIZED_FOUR_DIGIT",
+      "model": "G35",
+      "engine_code": "VQ35DE",
+      "transmission": "AT",
+      "masterrom_id": "AM91A",
+      "rom_code": "AM91A",
+      "rom_code_role": "master",
+      "application_disposition": "RESOLVED_UNIQUE_APPLICATION",
+      "table_observations": 190,
+      "source_path": "EVIDENCE/rr roms/23710-AM91A.bin.zip"
+    },
+    {
+      "image_id": "ROMIMG:5de214416c9fabd9",
+      "decoded_rom_sha256": "5de214416c9fabd9e4ec337a31607a6c7d56290db6de7a900b2f1548d1afa3f0",
+      "model_year": "2006",
+      "raw_year_values": [
+        "2006"
+      ],
+      "year_status": "NORMALIZED_FOUR_DIGIT",
+      "model": "G35",
+      "engine_code": "VQ35DE",
+      "transmission": "MT",
+      "masterrom_id": "CM37A",
+      "rom_code": "CM37A",
+      "rom_code_role": "master",
+      "application_disposition": "RESOLVED_UNIQUE_APPLICATION",
+      "table_observations": 275,
+      "source_path": "EVIDENCE/rr roms/cm37a.bin.zip"
+    }
+  ],
+  "excluded_images": [
+    {
+      "image_id": "ROMIMG:26865ee224e10202",
+      "raw_year_values": [
+        "04",
+        "2004"
+      ],
+      "year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+      "candidate_masterrom_ids": [
+        "AC40A",
+        "CE811"
+      ],
+      "application_disposition": "AMBIGUOUS_MULTIPLE_APPLICATIONS",
+      "table_observations": 234
+    },
+    {
+      "image_id": "ROMIMG:3960782cfeedffae",
+      "raw_year_values": [
+        "05",
+        "2005"
+      ],
+      "year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+      "candidate_masterrom_ids": [
+        "AC80A",
+        "CF000"
+      ],
+      "application_disposition": "AMBIGUOUS_MULTIPLE_APPLICATIONS",
+      "table_observations": 269
+    },
+    {
+      "image_id": "ROMIMG:5192f1440b64891b",
+      "raw_year_values": [
+        "05",
+        "2005"
+      ],
+      "year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+      "candidate_masterrom_ids": [
+        "AC71A",
+        "CF000"
+      ],
+      "application_disposition": "AMBIGUOUS_MULTIPLE_APPLICATIONS",
+      "table_observations": 269
+    },
+    {
+      "image_id": "ROMIMG:6fb9352aedd317be",
+      "raw_year_values": [
+        "04",
+        "2004"
+      ],
+      "year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+      "candidate_masterrom_ids": [
+        "AC406",
+        "CE811"
+      ],
+      "application_disposition": "AMBIGUOUS_MULTIPLE_APPLICATIONS",
+      "table_observations": 234
+    },
+    {
+      "image_id": "ROMIMG:da8d1f39e2b1c929",
+      "raw_year_values": [
+        "04",
+        "2004"
+      ],
+      "year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+      "candidate_masterrom_ids": [
+        "AC406",
+        "AC40A"
+      ],
+      "application_disposition": "AMBIGUOUS_MULTIPLE_APPLICATIONS",
+      "table_observations": 234
+    }
+  ],
+  "all_primary_cohort_image_ids": [
+    "ROMIMG:6c1fd6d397e2fc5e",
+    "ROMIMG:7d73a8d939ee5c7d",
+    "ROMIMG:d52a9d7d0c5e1451",
+    "ROMIMG:5de214416c9fabd9",
+    "ROMIMG:26865ee224e10202",
+    "ROMIMG:3960782cfeedffae",
+    "ROMIMG:5192f1440b64891b",
+    "ROMIMG:6fb9352aedd317be",
+    "ROMIMG:da8d1f39e2b1c929"
+  ],
+  "comparison_universe": {
+    "image_count": 4,
+    "possible_rom_pairs": 6,
+    "selected_table_observations": 872,
+    "rom_pair_types": {
+      "same_year_same_transmission": 1,
+      "cross_year_same_transmission": 2,
+      "cross_year_mixed_transmission": 3
+    },
+    "notes": [
+      "One same-year 2003 AT/AT pair.",
+      "Two 2003↔2004 cross-year AT/AT pairs.",
+      "Three cross-year pairs involving the 2006 MT image; these are transmission-confounded."
+    ]
+  },
+  "independent_xml_documents": [
+    {
+      "doc_id": "xml:CE806.xml#b3309cd867e4",
+      "doc_name": "CE806.xml",
+      "independence_class": "independent",
+      "inherited_from": "A2L",
+      "source_sha256": "b3309cd867e4af787326d4a96b0c1a232ea3ede8942e0b5b5b3da63a0016b4b9",
+      "tables_in_index": 85,
+      "crosswalk_rows": 4424
+    },
+    {
+      "doc_id": "xml:CE810.xml#20f1bb11f9d5",
+      "doc_name": "CE810.xml",
+      "independence_class": "independent",
+      "inherited_from": "A2L",
+      "source_sha256": "20f1bb11f9d55053d34e09ecdfda72046c3f769546e111cedf5799179b19a7f1",
+      "tables_in_index": 84,
+      "crosswalk_rows": 2131
+    },
+    {
+      "doc_id": "xml:CE811.xml#f235152aab77",
+      "doc_name": "CE811.xml",
+      "independence_class": "independent",
+      "inherited_from": "A2L",
+      "source_sha256": "f235152aab7792b9bac7a3a9d051132af6ea9ee9cbec8337cb5cb9f6598956a5",
+      "tables_in_index": 92,
+      "crosswalk_rows": 9313
+    },
+    {
+      "doc_id": "xml:CF000.xml#edd31ab302e0",
+      "doc_name": "CF000.xml",
+      "independence_class": "independent",
+      "inherited_from": "A2L",
+      "source_sha256": "edd31ab302e03e5b29369da42e251be88ee12f45eb4f9c7bacc3d538f2c558c0",
+      "tables_in_index": 87,
+      "crosswalk_rows": 20796
+    },
+    {
+      "doc_id": "xml:CF42C.xml#64d329af5ba0",
+      "doc_name": "CF42C.xml",
+      "independence_class": "independent",
+      "inherited_from": "A2L",
+      "source_sha256": "64d329af5ba0a4b6c917e11758c121f51730014f1f7462e7aff5848b7750f48f",
+      "tables_in_index": 105,
+      "crosswalk_rows": 31011
+    }
+  ],
+  "source_pins": {
+    "wo70124_cohort_json": {
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/MULTIYEAR_EVOLUTION_COHORT_2026-12-02.json",
+      "git_blob": "8a9a15a1fa183f9fd818c6cd6a774f34ad5c1a94"
+    },
+    "wo70123_document_independence_report": {
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/XML_DOCUMENT_SOURCE_INDEPENDENCE_2026-12-02.md",
+      "git_blob": "aab3f981249f8d47de44be5b95bbe051e07fb41a"
+    },
+    "wo70123_document_independence_tsv": {
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/xml_document_source_independence_2026-12-02.tsv",
+      "git_blob": "f09b2f9689811d7ec644f33a4c4faff25dfac27a"
+    },
+    "full_geometry_export": {
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz",
+      "schema": "nissan-rom-full-geometry-table-objects-v1",
+      "sha256": "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623",
+      "rows": 155276,
+      "unique_images": 541
+    },
+    "masterrom_application_context": {
+      "workflow_run_id": 46896975703,
+      "workflow_head_commit": "8b9528a1fc7ba1f651882ce596324886a40dbc9f",
+      "artifact_id": 15611009798,
+      "artifact_name": "masterrom-application-context",
+      "artifact_zip_sha256": "d01599b5ef5b96f3293d9f733871d386f3b64bd3ac630b081c11869af734c988",
+      "context_json_sha256": "26e0d7b1fa3c634b1f37172778f9c806b316560c741e91e4d5d2234965afa150",
+      "context_manifest_sha256": "5e4fe7937737e7311a6a5994b9456800b87145378499966b0e127a5c28935cbd",
+      "graph_manifest_sha256": "c9aec9c29909db993412b89534de2de3f7094ce616f86a5db6be6337a17013dc",
+      "external_catalogue_input_sha256": "801deeec5e88859f180cb31390faf9fd16025810b27b76f8011a026c80c46f47"
+    }
+  },
+  "application_context_audit": {
+    "primary_cohort_images": 9,
+    "resolved_unique_application_images": 4,
+    "ambiguous_multiple_application_images": 5,
+    "external_catalogue_image_links_among_these_nine": 0,
+    "selected_unique_application_ids": [
+      "masterrom:AM607",
+      "masterrom:AM905",
+      "masterrom:AM91A",
+      "masterrom:CM37A"
+    ],
+    "masterrom_id_is_application_not_firmware_or_calibration_equivalence": true
+  },
+  "limits": [
+    "Four images span three clean model years but only one image each in 2004 and 2006.",
+    "The 2006 image is MT; the earlier three clean-year images are AT, so cross-year comparisons to 2006 cannot isolate model-year effects from transmission.",
+    "The two 2003 images have distinct MasterROM applications AM607 and AM905; no same-MasterROM multi-revision pair is established in this subset.",
+    "Five cohort images preserve conflicting model-year sources and multiple application candidates; they are excluded, not coerced.",
+    "Five XML/A2L sources are independent documents at document provenance level; that does not prove each table declaration applies to every selected ROM or validate target semantics.",
+    "The MR18 EL19A/EL13A/8W83B pilot remains a separate cohort and has no independent XML/A2L evidence in the audited crosswalk."
+  ],
+  "matcher_invocation": {
+    "tool": "tools/nissan_calibration_lineage.py",
+    "objects": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz",
+    "expected_sha256": "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623",
+    "cohort_json": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/APPLICATION_AWARE_EVOLUTION_INPUTS_2026-12-02.json",
+    "note": "The CLI consumes top-level image_ids and processes exactly the four selected images."
+  }
+}
