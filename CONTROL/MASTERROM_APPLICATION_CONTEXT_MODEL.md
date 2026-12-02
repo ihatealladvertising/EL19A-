@@ -1,7 +1,7 @@
 # MasterROM Application Context Model
 
 **Schema:** \`nissan-masterrom-application-context-v1\`  
-**Status:** Implemented additive provider contract; full-corpus execution and public catalogue expansion remain pending  
+**Status:** Implemented additive provider, graph projection, full-corpus snapshot and exact-image observation attachment; external catalogue expansion and broad tool-specific adoption remain  
 **Parent:** \`CONTROL/CROSS_ROM_CALIBRATION_INTELLIGENCE_PLAN.md\`  
 **Implementation:** \`lib/romtool/application_context.py\` and \`lib/romtool/evidence/masterrom_provider.py\`
 
@@ -131,6 +131,6 @@ Supersessions, alternatives, market variants and multiple fitments remain many-t
 
 ## 8. Current limitations
 
-The additive provider, typed-provider adapter, per-application image memberships, exact existing-ROM-code links, image-pair relationship enrichment and graph identity integration are implemented. A first full-corpus run processed 11,294 images and found 8,791 distinct 23710 tokens, 780 exact suffix-to-ROM-code matches (624 master / 156 variant). This differs from the user-supplied 8,684 / 774 / 620 / 154 baseline and must be reconciled by WO70120 before treating either population as final. The relationship-matrix/graph extension and exact existing-code path are being validated on the next CI snapshot. Public catalogue expansion and broad tool query integration remain subsequent work.
+The additive provider, typed-provider adapter, per-application image memberships, exact existing-ROM-code links, image-pair relationship enrichment, MasterROM relationship matrix, graph projection, exact-image observation attachment API and JSONL CLI are implemented. The canonical full-corpus snapshot covers 11,294 images and all 62,653 existing technical relationship rows. It contains 814 uniquely assigned images, 10 with multiple candidates, 10,470 unresolved; 306 MasterROM-pair cells; and 125,394 graph nodes / 329,438 edges with zero unmatched references. The current parser reports 8,791 distinct 23710 tokens, 780 exact code matches (624 master / 156 variant), versus the user-provided baseline of 8,684 / 774 / 620 / 154. That 107-token / six-match difference remains open for independent reconciliation by WO70120. Public catalogue expansion and broad adoption in every existing tool remain subsequent work.
 
 No ROM binaries, family-index relationship scores, calibration Findings, A2L/XML declarations or released EL19A definitions are modified by this model.
