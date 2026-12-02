@@ -7,6 +7,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import tempfile
+from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 GRAPH_SCHEMA = "sh705x-evidence-graph-v1"
@@ -236,4 +239,54 @@ def build_graph_snapshot(sources: Iterable[Mapping[str, Any]]) -> dict[str, Any]
     }
 
 
-__all__ = ["GRAPH_SCHEMA", "canonical_json", "sha256_json", "build_graph_snapshot"]
+def write_graph_snapshot(snapshot: Mapping[str, Any], output_dir: str | Path) -> dict[str, Any]:
+    """Write deterministic JSONL graph members and a hash-pinned JSON manifest."""
+    output = Path(output_dir)
+    output.mkdir(parents=True, exist_ok=True)
+    members = {
+        "nodes.jsonl": snapshot.get("nodes", []),
+        "edges.jsonl": snapshot.get("edges", []),
+        "unmatched_references.jsonl": snapshot.get("unmatched_references", []),
+    }
+    output_hashes: dict[str, dict[str, Any]] = {}
+    for name, records in members.items():
+        payload = "".join(canonical_json(record) + "\\n" for record in records).encode("utf-8")
+        digest = hashlib.sha256(payload).hexdigest()
+        destination = output / name
+        fd, temporary = tempfile.mkstemp(prefix="." + name + ".", suffix=".tmp", dir=str(output))
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, destination)
+        except Exception:
+            try:
+                os.unlink(temporary)
+            except OSError:
+                pass
+            raise
+        output_hashes[name] = {"path": name, "bytes": len(payload), "sha256": digest, "records": len(records)}
+
+    manifest = dict(snapshot.get("manifest") or {})
+    manifest["outputs"] = output_hashes
+    manifest_payload = json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\\n"
+    destination = output / "manifest.json"
+    fd, temporary = tempfile.mkstemp(prefix=".manifest.", suffix=".tmp", dir=str(output))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\\n") as stream:
+            stream.write(manifest_payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, destination)
+    except Exception:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return manifest
+
+
+__all__ = ["GRAPH_SCHEMA", "canonical_json", "sha256_json", "build_graph_snapshot", "write_graph_snapshot"]
+
