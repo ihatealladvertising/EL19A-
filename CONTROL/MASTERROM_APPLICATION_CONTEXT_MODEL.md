@@ -190,3 +190,15 @@ An additive adapter is implemented in `lib/romtool/external_nissan_catalogue.py`
 The dated starter corpus covers Tiida/MR18DE, X-Trail/QR25DE, Civilian/TB45E, Qashqai/HR16DE, Murano/VQ35DE, Rogue/QR25DE, Sentra/MR20DE, Titan/VK56DE and Maxima/VQ35DE. See `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/POST_2000_NISSAN_ECM_CATALOGUE_SEED_2026-12-02.md` and `nissan_external_catalogue_claims.tsv`.
 
 The PartSouq Tiida subset has two exact repository image path hits (237108W94B and 237108W95B). This increases attributed application metadata only and does not assert ROM equivalence. External TSV hashes are included in the provider snapshot when the file is present; its absence does not make the original MasterROM provider unavailable.
+
+
+## 11. Nissan service-bulletin part-number evidence — 2026-12-02
+
+The external application context now includes current ECM P/Ns from three Nissan North America service bulletins:
+- NTB17-053a: 2016–2017 Titan (VK56VD), applied vehicles Titan/Titan XD (A61), RE7R01B transmission. Table A contains 48 P/N rows and separate 2WD/4WD variants; the printed `EX19B` is retained verbatim, not silently corrected to `EZ19B`.
+- NTB13-054c: amended Table A for 2014–2017 Rogue with QR25DE (T32), tied to the stated hot-ambient hesitation/engine-stall condition.
+- NTB20-021a: 2019–2020 named Nissan applications under campaigns PC734, PM940 and P0A05. Campaign eligibility is checked through Service COMM/DBS.
+
+The 316 source rows cover 315 distinct ECM P/Ns. Exact full-token matches link 213 part numbers to 213 ROM-image IDs (0 overlap the EPC seed). Relation type is `SERVICE_BULLETIN_APPLICABILITY`, never `DIRECT_FITMENT`. Each row retains URL, table/page locator, explicit model year and any source-stated engine/transmission/campaign context.
+
+Optional `drive_type` and `campaign_id` fields are part of the same TSV/provider schema. `drive_type` participates in application identity, preventing Titan 2WD and 4WD claims from collapsing together. The consolidated ledger remains `nissan_external_catalogue_claims.tsv`.

@@ -140,6 +140,7 @@ on:
       - "tools/masterrom_application_context.py"
       - "tests/test_masterrom_application_context.py"
       - "tests/test_masterrom_provider.py"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_external_catalogue_claims.tsv"
       - "tests/test_external_nissan_catalogue.py"
       - "tests/fixtures/romtool/**"
       - "tests/fixtures/wo70069/**"

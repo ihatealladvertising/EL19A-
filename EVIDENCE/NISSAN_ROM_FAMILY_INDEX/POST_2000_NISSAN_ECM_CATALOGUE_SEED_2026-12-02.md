@@ -39,3 +39,20 @@ A direct token scan of all 11,294 indexed images found two exact overlaps in the
 These are exact application metadata links, not claims that the binaries are identical or that every part number in a single diagram denotes the same calibration state.
 
 **Not done:** no bulk website scrape, no automated resolution of all 8,011 unmatched repository tokens, no fitment propagation along replacement chains, and no year inference from filenames/software chronology. Future acquisition should prioritize exact part numbers already present in the repository, obey source access rules and rate limits, and measure newly resolved image coverage.
+
+
+## Nissan North America service-bulletin cross-reference
+
+Three first-party Nissan North America bulletins are transcribed as a separate evidence class for current ECM P/N applicability, not as general replacement-part fitment:
+- [NTB17-053a](https://static.nhtsa.gov/odi/tsbs/2019/MC-10161342-9999.pdf), Table A printed p.4/10: 2016–2017 Titan (VK56VD), applied vehicles Titan/Titan XD (A61), transmission RE7R01B, separate 2WD/4WD rows.
+- [NTB13-054c](https://static.nhtsa.gov/odi/tsbs/2018/MC-10141434-9999.pdf), Table A printed p.6/12: 2014–2017 Rogue with QR25DE (T32), tied to the hot-ambient hesitation/engine-stall condition.
+- [NTB20-021a](https://static.nhtsa.gov/odi/tsbs/2020/MC-10174419-0001.pdf), Table A printed p.3/6: 2019–2020 named applications under campaigns PC734, PM940 and P0A05; eligibility requires Service COMM/DBS verification.
+
+The bulletin addition is **316 source rows** covering **315 distinct ECM part numbers**. Exact full-token comparison against the 11,294-image source-path index finds:
+- NTB17-053a: **47** distinct part numbers across **47** image IDs.
+- NTB13-054c: **138** distinct part numbers across **138** image IDs.
+- NTB20-021a: **28** distinct part numbers across **28** image IDs.
+
+In total, the bulletins resolve **213 distinct ECM part numbers** to **213 unique image IDs**. There is no image-ID overlap with the earlier EPC/replacement-part seed; combined image attribution is **215 unique images**.
+
+All bulletin rows use relation type `SERVICE_BULLETIN_APPLICABILITY`, not `DIRECT_FITMENT`. Source URL, table/page locator, model year, issue/campaign boundary and explicitly stated engine/transmission details are preserved. Bulletin applicability is not full production fitment, supersession, or binary/calibration equivalence. The ledger includes optional `drive_type` and `campaign_id`; Titan 2WD and 4WD claims remain distinct application identities.

@@ -76,7 +76,7 @@ def _namespace_id(namespace: str, part_number: str) -> str:
 def _application_identity(row: Mapping[str, Any]) -> tuple[str, dict[str, str]]:
     fields = (
         "model", "model_code", "engine_code", "market", "body", "grade",
-        "transmission", "emission_standard", "model_year_from", "model_year_to",
+        "transmission", "drive_type", "emission_standard", "model_year_from", "model_year_to",
         "catalogue_period_from", "catalogue_period_to", "year_basis",
     )
     identity = {field: _value(row, field) for field in fields}
@@ -135,6 +135,7 @@ def build_external_catalogue_context(
             "body": _value(row, "body"),
             "grade": _value(row, "grade"),
             "transmission": _value(row, "transmission"),
+            "drive_type": _value(row, "drive_type"),
             "emission_standard": _value(row, "emission_standard"),
             "catalogue_period_from": _value(row, "catalogue_period_from"),
             "catalogue_period_to": _value(row, "catalogue_period_to"),
@@ -142,6 +143,7 @@ def build_external_catalogue_context(
             "model_year_to": _value(row, "model_year_to"),
             "year_basis": _value(row, "year_basis"),
             "section": _value(row, "section"),
+            "campaign_id": _value(row, "campaign_id"),
             "source_url": _value(row, "source_url"),
             "source_title": _value(row, "source_title"),
             "source_locator": _value(row, "source_locator"),

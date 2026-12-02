@@ -104,6 +104,26 @@ class ExternalNissanCatalogueTests(unittest.TestCase):
             result["claims"][1]["vehicle_application_id"],
         )
 
+    def test_bulletin_drivetrain_variants_remain_separate_applications(self):
+        base = {
+            "source_type": "NISSAN_NA_SERVICE_BULLETIN",
+            "relation_type": "SERVICE_BULLETIN_APPLICABILITY",
+            "part_namespace": "NISSAN_ECM_PART_NUMBER",
+            "model": "TITAN", "model_code": "A61", "engine_code": "VK56VD",
+            "market": "North America", "model_year_from": "2017", "model_year_to": "2017",
+            "year_basis": "EXPLICIT_MODEL_YEAR_IN_NISSAN_SERVICE_BULLETIN",
+        }
+        rows = [
+            dict(base, source_record_id="titan-2wd", part_number="23710EZ10A", drive_type="2WD"),
+            dict(base, source_record_id="titan-4wd", part_number="23710EZ13A", drive_type="4WD"),
+        ]
+        result = build_external_catalogue_context(rows, [])
+        self.assertEqual(len(result["applications"]), 2)
+        self.assertEqual(
+            {row["vehicle_application_identity"]["drive_type"] for row in result["claims"]},
+            {"2WD", "4WD"},
+        )
+
     def test_existing_context_includes_external_claims_additively(self):
         rows = [{
             "source_record_id": "tiida-exact-image", "source_type": "PARTSOUQ_EPC",
