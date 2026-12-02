@@ -1,0 +1,4 @@
+image_a	image_b	exact_payload_geometry_matches	exact_payload_representation_conflicts	same_address_geometry_payload_changes	candidate_pair_count	semantic_equivalence_asserted
+ROMIMG:50acb08f0e913a04	ROMIMG:b515a81f80bb3299	582	365	4	951	False
+ROMIMG:50acb08f0e913a04	ROMIMG:bfe037e8e6c389e2	609	449	37	1095	False
+ROMIMG:b515a81f80bb3299	ROMIMG:bfe037e8e6c389e2	601	449	4	1054	False
