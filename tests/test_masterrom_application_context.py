@@ -1,9 +1,12 @@
 import unittest
 
 from lib.romtool.application_context import (
+    attach_application_context,
+    attach_observations_to_masterrom,
     build_masterrom_application_context,
     context_graph_source,
     extract_ecm_part_numbers,
+    resolve_image_application_context,
 )
 from lib.romtool.evidence_graph import build_graph_snapshot
 
@@ -195,6 +198,48 @@ class MasterRomApplicationContextTests(unittest.TestCase):
         link = next(row for row in context["identifier_application_links"] if row["image_id"] == "ROMIMG:not-part-number")
         self.assertEqual(link["link_status"], "EXACT_UPREV_CODE_TO_MASTERROM_APPLICATION")
         self.assertEqual(link["application_id"], "masterrom:MST01")
+
+    def test_observations_attach_only_by_exact_image_identity(self):
+        context = self.build()
+        by_id = attach_application_context(
+            context, {"image_id": "ROMIMG:master", "tool": "reader_trace", "call_pc": "0x1234"}
+        )
+        self.assertEqual(
+            by_id["masterrom_context"]["candidate_master_rom_ids"],
+            ["ECU01", "MST01"],
+        )
+        by_sha = resolve_image_application_context(context, decoded_rom_sha256="b" * 64)
+        self.assertEqual(by_sha["candidate_master_rom_ids"], ["MST01"])
+        missing = attach_application_context(
+            context, {"source_path": "EVIDENCE/23710-MST01.bin", "tool": "scanner"}
+        )
+        self.assertEqual(missing["masterrom_context"]["resolution_status"], "IMAGE_IDENTITY_MISSING")
+        self.assertEqual(missing["masterrom_context"]["candidate_application_ids"], [])
+
+    def test_conflicting_image_id_and_sha256_never_assigns_an_application(self):
+        context = self.build()
+        resolved = resolve_image_application_context(
+            context, image_id="ROMIMG:master", decoded_rom_sha256="b" * 64
+        )
+        self.assertEqual(resolved["resolution_status"], "IMAGE_IDENTITY_CONFLICT")
+        self.assertEqual(resolved["candidate_application_ids"], [])
+
+    def test_masterrom_observation_filter_requires_unique_identity_by_default(self):
+        context = self.build()
+        observations = [
+            {"image_id": "ROMIMG:variant", "event": "variant-only"},
+            {"image_id": "ROMIMG:master", "event": "multi-app"},
+            {"image_id": "ROMIMG:unmatched", "event": "no-app"},
+        ]
+        unique = attach_observations_to_masterrom(context, observations, "MST01")
+        self.assertEqual([row["event"] for row in unique], ["variant-only"])
+        including_ambiguous = attach_observations_to_masterrom(
+            context, observations, "MST01", include_ambiguous=True
+        )
+        self.assertEqual(
+            {row["event"] for row in including_ambiguous},
+            {"variant-only", "multi-app"},
+        )
 
     def test_summary_counts_unique_identifiers_and_source_path_occurrences(self):
         context = self.build()
