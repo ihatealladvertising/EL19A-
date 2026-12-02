@@ -1,7 +1,7 @@
 # MasterROM Application Context Model
 
 **Schema:** \`nissan-masterrom-application-context-v1\`  
-**Status:** Implemented additive provider, graph projection, full-corpus snapshot and exact-image observation attachment; external catalogue expansion and broad tool-specific adoption remain  
+**Status:** Implemented additive provider, graph projection, full-corpus snapshot, exact-image observation attachment and external catalogue integration (current CI build/tests verified); broad tool-specific adoption remains  
 **Parent:** \`CONTROL/CROSS_ROM_CALIBRATION_INTELLIGENCE_PLAN.md\`  
 **Implementation:** \`lib/romtool/application_context.py\` and \`lib/romtool/evidence/masterrom_provider.py\`
 
@@ -237,3 +237,18 @@ Both use `SERVICE_BULLETIN_APPLICABILITY`; their campaign, year and model/option
 - NissanPartsDeal 23710-ZL93A explicitly fits 2009–2011 Pathfinder VQ40DE and replaces ZL97A/ZL93C. The corpus image token is the old ZL97A; its application is not inferred from the new part's fitment. Only a directed supersession edge is created.
 
 These records remain in the same external catalogue ledger and MasterROM provider.
+
+
+## 16. External catalogue integration build — verified 2026-12-02
+
+The canonical external catalogue ledger is consumed by the production MasterROM application-context builder and pinned in the generated context manifest.
+
+- Workflow run: [46896975703](https://github.com/ihatealladvertising/EL19A-/actions/runs/46896975703), head commit `8b9528a1fc7ba1f651882ce596324886a40dbc9f`; scanner, provider and synthetic regression steps succeeded.
+- Artifact: `masterrom-application-context`, ID `15611009798`, archive SHA-256 `d01599b5ef5b96f3293d9f733871d386f3b64bd3ac630b081c11869af734c988`.
+- Context JSON SHA-256 `26e0d7b1fa3c634b1f37172778f9c806b316560c741e91e4d5d2234965afa150`; manifest SHA-256 `5e4fe7937737e7311a6a5994b9456800b87145378499966b0e127a5c28935cbd`.
+- The manifest pins `nissan_external_catalogue_claims.tsv` at 716,125 bytes / SHA-256 `801deeec5e88859f180cb31390faf9fd16025810b27b76f8011a026c80c46f47`, matching all 695 canonical claims.
+- The external context contains 695 included post-2000 claims, 694 distinct part numbers, 533 exact matched P/Ns and images, 534 image-part-number rows, 49 vehicle applications and 26 directed supersession links. The provider states `masterrom_membership_changed=false`.
+- Application graph manifest: 127,729 nodes / 337,766 edges; 181,679 resolved references; zero unmatched references and zero unavailable sources. JSONL output hashes and row counts match both manifests.
+- PartSouq and NissanPartsDeal batch 0001 outcomes remain 20 `PAGE_UNAVAILABLE` attempts each. There were zero new claims; the canonical ledger remains unchanged.
+
+The generated context JSON/graph are retained as the Actions artifact, not as ordinary repository blobs. The artifact retention is 30 days. This build validation does not establish calibration equivalence or physical table semantics.
