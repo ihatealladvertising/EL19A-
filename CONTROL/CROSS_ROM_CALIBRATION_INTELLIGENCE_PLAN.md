@@ -254,7 +254,7 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 ## 14. Current resumption checkpoint
 
 **Checkpoint date:** 2026-12-02 (Montevideo local date)  
-**Checkpoint base main HEAD:** `83ffe60ad945916a539ef560780815d810c1c5a5`.  
+**Checkpoint base main HEAD:** `dbdb94d75dd76e53768cf9d7117ff1b29c630b3f`.  
 **Current phase:** **Phase B — deterministic table-evidence assembly, with application context already implemented.** The MasterROM application-context graph/provider is published. The first table-candidate matcher is now implemented and CI-wired; the first production cohort run and model-level lineage graph remain outstanding.
 
 ### Completed foundations — do not repeat
@@ -280,9 +280,9 @@ The matcher emits three distinct evidence classes:
 2. Exact payload with geometry/representation conflict.
 3. Same address + same storage geometry but changed payload (low-confidence candidate only).
 
-Every pair remains a `hypothesis`; exact payload does not prove common role, and address/shape alone do not prove lineage. Duplicate source rows are preserved, same-ROM observations are never cross-linked, and the summary explicitly records that semantic equivalence is not asserted. Pair outputs retain both source observations' addresses, extents, dimensions, storage type, byte order, axis-storage hints, conflict flags, source class and component ID.
+Every pair remains a `hypothesis`; exact payload does not prove common role, and address/shape alone do not prove lineage. Duplicate source rows are preserved, same-ROM observations are never cross-linked, requested cohort images with no full-geometry rows are explicitly listed, and the summary explicitly records that semantic equivalence is not asserted. Pair outputs retain both source observations' addresses, extents, dimensions, storage type, byte order, axis-storage hints, conflict flags, source class and component ID.
 
-**Validation status:** six synthetic unit tests passed in the isolated implementation harness during this session. The files and CI wiring were fetched back from remote `main`. A full repository CI result and a production cohort run are **not yet claimed**.
+**Validation status:** seven synthetic unit tests passed in the isolated implementation harness during this session. The files and CI wiring were fetched back from remote `main`. A full repository CI result and a production cohort run are **not yet claimed**.
 
 **Important model boundary:** the full-geometry source rows do not themselves carry a proven address-domain/translation field. Do not instantiate v1.1 `calibration_instances` with a guessed `rom_ea` or `file_offset`. The current matcher intentionally emits source-row candidate observations only. Resolve address-domain provenance before adding canonical instance nodes to the v1.0 evidence graph.
 
