@@ -1,7 +1,7 @@
 {
   "wo_id": "WO90023",
   "title": "Targeted Reconciliation of 460 Unindexed 23710 Files",
-  "status": "COMPLETE",
+  "status": "CLOSED",
   "input": {
     "total_23710_files_found": 8774,
     "total_unindexed_candidates": 460,
@@ -19,8 +19,8 @@
     "sh705x_rom": 359,
     "nissan_consult_dat": 13,
     "raw_binary": 88,
-    "all_decodable": 460,
-    "all_decoded_successfully": 460
+    "all_decodable": 372,
+    "all_decoded_successfully": 372
   },
   "dedup": {
     "unique_file_sha256": 457,
@@ -42,7 +42,7 @@
     ]
   },
   "reconciliation": {
-    "exact_byte_duplicates": 0,
+    "exact_byte_duplicates": 3,
     "same_decoded_rom_as_indexed": 372,
     "new_decoded_rom_candidates": 0,
     "non_rom_assets": 0,
@@ -51,8 +51,10 @@
   },
   "rom_identification": {
     "exact_index_match": 372,
-    "new_candidate": 88,
-    "decode_failed": 0
+    "decode_failed": 0,
+    "ambiguous": 88,
+    "exact_index_match_with_cpu": 359,
+    "exact_index_match_without_cpu": 13
   },
   "cpu_distribution": {
     "SH705519N": 241,
