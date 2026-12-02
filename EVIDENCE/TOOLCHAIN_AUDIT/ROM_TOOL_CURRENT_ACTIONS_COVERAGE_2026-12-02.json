@@ -1,0 +1,286 @@
+{
+  "schema": "rom-tool-current-actions-coverage-v1",
+  "repository": "ihatealladvertising/EL19A-",
+  "audited_on": "2026-12-02",
+  "tool_source_count": 44,
+  "compiled_in_current_workflow_logs": 28,
+  "directly_invoked_in_current_workflow_logs": 9,
+  "workflow_job_logs_sampled": [
+    "scanner-tests",
+    "cross-rom",
+    "reader-trace",
+    "family-index",
+    "wo-ownership"
+  ],
+  "rows": [
+    {
+      "path": "tools/a2l_address_order_audit.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/a2l_function_anchors.py",
+      "compiled_workflows": "",
+      "direct_invocation_workflows": "",
+      "status": "NO_DIRECT_CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/a2l_structural_matcher.py",
+      "compiled_workflows": "",
+      "direct_invocation_workflows": "",
+      "status": "NO_DIRECT_CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/analyze_el19a_el13a_diff.py",
+      "compiled_workflows": "",
+      "direct_invocation_workflows": "",
+      "status": "NO_DIRECT_CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/build_mr18_table_cohort.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "scanner-tests",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/build_static_indices.py",
+      "compiled_workflows": "scanner-tests;reader-trace",
+      "direct_invocation_workflows": "",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/cross_rom_axis_reader.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/el19a_calibration_coverage_build.py",
+      "compiled_workflows": "",
+      "direct_invocation_workflows": "",
+      "status": "NO_DIRECT_CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/el19a_register_absent_reconcile.py",
+      "compiled_workflows": "",
+      "direct_invocation_workflows": "",
+      "status": "NO_DIRECT_CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/el19a_release2_triage.py",
+      "compiled_workflows": "",
+      "direct_invocation_workflows": "",
+      "status": "NO_DIRECT_CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/el19a_semantic_evidence_join.py",
+      "compiled_workflows": "",
+      "direct_invocation_workflows": "",
+      "status": "NO_DIRECT_CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/el19a_stage3_crossmatch.py",
+      "compiled_workflows": "",
+      "direct_invocation_workflows": "family-index",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/el19a_trace_cohort_build.py",
+      "compiled_workflows": "",
+      "direct_invocation_workflows": "",
+      "status": "NO_DIRECT_CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/export_reader_trace_batch.py",
+      "compiled_workflows": "",
+      "direct_invocation_workflows": "",
+      "status": "NO_DIRECT_CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/export_reader_trace_static_flow.py",
+      "compiled_workflows": "reader-trace",
+      "direct_invocation_workflows": "reader-trace",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/extract_diagnostic_rosetta.py",
+      "compiled_workflows": "",
+      "direct_invocation_workflows": "",
+      "status": "NO_DIRECT_CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/masterrom_application_context.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "scanner-tests",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/nissan_calibration_lineage.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "scanner-tests",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/nissan_rom_family_index.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/nissan_sh705x_dossier.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/nissan_sh705x_workbench.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/osiris_rom_inspector.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/reader_trace_graph.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/reader_trace_helper_profiles.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/reader_trace_indexer_adapter.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/reader_trace_listing_source.py",
+      "compiled_workflows": "scanner-tests;reader-trace",
+      "direct_invocation_workflows": "scanner-tests",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/reader_trace_pipeline.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/reader_trace_static_flow_adapter.py",
+      "compiled_workflows": "scanner-tests;reader-trace",
+      "direct_invocation_workflows": "",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/rom_access_indexer.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/romraider_ref_index.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/romraider_scalar_alignment.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/romraider_xml_export.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/run_golden_corpus_validation.py",
+      "compiled_workflows": "",
+      "direct_invocation_workflows": "",
+      "status": "NO_DIRECT_CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/run_nissan_rom_family_index.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "family-index",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/sh7058_cross_rom_scanner.py",
+      "compiled_workflows": "scanner-tests;cross-rom",
+      "direct_invocation_workflows": "cross-rom",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/sh705x_discovery_v2.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/sh705x_investigation_generator.py",
+      "compiled_workflows": "",
+      "direct_invocation_workflows": "",
+      "status": "NO_DIRECT_CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/sh705x_rom_loader.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/sh705x_semantic_context.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/target_compu_method_verifier.py",
+      "compiled_workflows": "",
+      "direct_invocation_workflows": "",
+      "status": "NO_DIRECT_CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/uprev_live_sci_port.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/validate_address_registry.py",
+      "compiled_workflows": "scanner-tests",
+      "direct_invocation_workflows": "",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/wo_legacy_metadata_backfill.py",
+      "compiled_workflows": "",
+      "direct_invocation_workflows": "",
+      "status": "NO_DIRECT_CURRENT_ACTIONS_EVIDENCE"
+    },
+    {
+      "path": "tools/wo_registry.py",
+      "compiled_workflows": "",
+      "direct_invocation_workflows": "wo-ownership",
+      "status": "CURRENT_ACTIONS_EVIDENCE"
+    }
+  ],
+  "limitations": [
+    "Only the latest successful run log for each of the five current workflows was sampled. The absence of a direct invocation in these logs does not mean the tool has never run in earlier Actions history or locally.",
+    "Compile evidence is not behavior coverage. A tool may be imported indirectly or called by another script; this matrix records explicit log evidence only.",
+    "The latest failed jobs are separately sampled and do not alter the success-run command inventory."
+  ]
+}
