@@ -31,12 +31,12 @@ class EvidenceGraphTests(unittest.TestCase):
             "source_id": "reader",
             "source_hash": "b" * 64,
             "evidence_class": "heuristic",
-            "records": [{"call_id": "call:rom:x#100", "obj_id": "obj:missing"}],
+            "records": [{"call_id": "call:rom:x#100", "target": "obj:missing"}],
         }])
         self.assertEqual(snapshot["manifest"]["unmatched_reference_count"], 1)
         unmatched = snapshot["unmatched_references"][0]
         self.assertEqual(unmatched["target_id"], "obj:missing")
-        self.assertEqual(unmatched["reference_field"], "obj_id")
+        self.assertEqual(unmatched["reference_field"], "target")
 
     def test_hash_mismatch_becomes_explicit_unavailable_source(self):
         snapshot = build_graph_snapshot([{
