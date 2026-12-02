@@ -48,3 +48,102 @@ Date: 2026-12-02
 - Axis-only matches are supporting evidence, not table correspondences.
 - Tiida/Juke/2JCSXKDF scalar overlap figures are not used as equivalence evidence.
 - Renault sample and 1TKE8Z5N59 cohort: not present in the 36 profiled donors; not evaluated.
+
+## Per-cohort donor evaluation
+
+Per WO90026 minimum evaluation list. Evidence counts are row-level matches against the 167 unmapped VERSA targets. Scalar address counts are descriptive only and do not drive equivalence.
+
+| Cohort | Members (decoded SHA prefix) | Exact table+axes | Incomplete axes | Geom conflict | Code-shape | Distinct targets | Priority |
+|---|---|---|---|---|---|---|---|
+| 23710-EE310 / 4CMC2LPDA | 680be19d | 0 | 0 | 0 | 0 | 0 | unresolved (no exact table+axis matches) |
+| EM62B / 1CMC7QPD401 | 67af622b | 0 | 0 | 0 | 0 | 0 | unresolved (no exact table+axis matches) |
+| Qashqai / 1TRKH1HN6 | 6c807348 | 0 | 0 | 0 | 0 | 0 | unresolved (no exact table+axis matches) |
+| CF48D / 6ZV5UN11 | fceae3e6 | 0 | 0 | 0 | 0 | 0 | unresolved (no exact table+axis matches) |
+| HR16DE 1EC87A | c3f2713f | 0 | 0 | 0 | 0 | 0 | unresolved (no exact table+axis matches) |
+| HR16DE 1EM63A | 55dee0a1 | 0 | 0 | 0 | 0 | 0 | unresolved (no exact table+axis matches) |
+| Juke / 0KHDCFDZ7 | 4bcde3a7 | 0 | 0 | 0 | 0 | 0 | unresolved (no exact table+axis matches) |
+| 2JCSXKDF cohort (incl. 237101FB1D, 237101FB2D) | 017ce649, 6bba39f0 | 0 | 0 | 0 | 0 | 0 | unresolved (no exact table+axis matches) |
+| 3CMC cohort (3CMC13PD7) | 831e4742 | 0 | 0 | 0 | 0 | 0 | unresolved (no exact table+axis matches) |
+| Z3CM cohort (Z3CMCJSPD4) | 8e360348 | 0 | 0 | 0 | 0 | 0 | unresolved (no exact table+axis matches) |
+| Renault sample (low priority) | 0780477e | 0 | 0 | 0 | 0 | 0 | low (unresolved) |
+| 1TKE8Z5N59 cohort (low priority/unresolved) | (none in 36 donors) | 0 | 0 | 0 | 0 | 0 | low (unresolved) |
+
+### Per-cohort detail
+
+#### 23710-EE310 / 4CMC2LPDA
+
+- Priority: **unresolved (no exact table+axis matches)**. high structural candidate pending application/firmware evidence
+- `680be19d3483c0d6` — FID `unknown`, CPU `unknown`, part ``: exact table+axes 0, incomplete axes 0, geom conflict 0, code-shape 0, distinct targets 0, shared axes 0, shared scalar addresses 0 (descriptive only).
+
+#### EM62B / 1CMC7QPD401
+
+- Priority: **unresolved (no exact table+axis matches)**. SH7055-family donor; medium priority
+- `67af622b358cbac2` — FID `unknown`, CPU `unknown`, part ``: exact table+axes 0, incomplete axes 0, geom conflict 0, code-shape 0, distinct targets 0, shared axes 0, shared scalar addresses 0 (descriptive only).
+
+#### Qashqai / 1TRKH1HN6
+
+- Priority: **unresolved (no exact table+axis matches)**. Hitachi BED/MEC donor; medium priority
+- `6c8073482993f55c` — FID `unknown`, CPU `unknown`, part ``: exact table+axes 0, incomplete axes 0, geom conflict 0, code-shape 0, distinct targets 0, shared axes 0, shared scalar addresses 0 (descriptive only).
+
+#### CF48D / 6ZV5UN11
+
+- Priority: **unresolved (no exact table+axis matches)**. medium priority
+- `fceae3e61f6517b1` — FID `unknown`, CPU `unknown`, part ``: exact table+axes 0, incomplete axes 0, geom conflict 0, code-shape 0, distinct targets 0, shared axes 0, shared scalar addresses 0 (descriptive only).
+
+#### HR16DE 1EC87A
+
+- Priority: **unresolved (no exact table+axis matches)**. SH7055 donor; medium priority
+- `c3f2713fc45f1abf` — FID `unknown`, CPU `unknown`, part ``: exact table+axes 0, incomplete axes 0, geom conflict 0, code-shape 0, distinct targets 0, shared axes 0, shared scalar addresses 0 (descriptive only).
+
+#### HR16DE 1EM63A
+
+- Priority: **unresolved (no exact table+axis matches)**. SH7055 donor; medium priority
+- `55dee0a1dcf70340` — FID `unknown`, CPU `unknown`, part ``: exact table+axes 0, incomplete axes 0, geom conflict 0, code-shape 0, distinct targets 0, shared axes 0, shared scalar addresses 0 (descriptive only).
+
+#### Juke / 0KHDCFDZ7
+
+- Priority: **unresolved (no exact table+axis matches)**. medium priority
+- `4bcde3a7cab64691` — FID `unknown`, CPU `unknown`, part ``: exact table+axes 0, incomplete axes 0, geom conflict 0, code-shape 0, distinct targets 0, shared axes 0, shared scalar addresses 0 (descriptive only).
+
+#### 2JCSXKDF cohort (incl. 237101FB1D, 237101FB2D)
+
+- Priority: **unresolved (no exact table+axis matches)**. highest exact-table coverage among named cohorts
+- `017ce6492800fa39` — FID `unknown`, CPU `unknown`, part ``: exact table+axes 0, incomplete axes 0, geom conflict 0, code-shape 0, distinct targets 0, shared axes 0, shared scalar addresses 0 (descriptive only).
+- `6bba39f09de218e8` — FID `unknown`, CPU `unknown`, part ``: exact table+axes 0, incomplete axes 0, geom conflict 0, code-shape 0, distinct targets 0, shared axes 0, shared scalar addresses 0 (descriptive only).
+
+#### 3CMC cohort (3CMC13PD7)
+
+- Priority: **unresolved (no exact table+axis matches)**. medium priority
+- `831e4742bff06f66` — FID `unknown`, CPU `unknown`, part ``: exact table+axes 0, incomplete axes 0, geom conflict 0, code-shape 0, distinct targets 0, shared axes 0, shared scalar addresses 0 (descriptive only).
+
+#### Z3CM cohort (Z3CMCJSPD4)
+
+- Priority: **unresolved (no exact table+axis matches)**. medium priority
+- `8e3603488f0faf92` — FID `unknown`, CPU `unknown`, part ``: exact table+axes 0, incomplete axes 0, geom conflict 0, code-shape 0, distinct targets 0, shared axes 0, shared scalar addresses 0 (descriptive only).
+
+#### Renault sample (low priority)
+
+- Priority: **low (unresolved)**. low-priority/unresolved per WO90026
+- `0780477ec654a69c` — FID `unknown`, CPU `unknown`, part ``: exact table+axes 0, incomplete axes 0, geom conflict 0, code-shape 0, distinct targets 0, shared axes 0, shared scalar addresses 0 (descriptive only).
+
+#### 1TKE8Z5N59 cohort (low priority/unresolved)
+
+- Priority: **low (unresolved)**. not present in the 36 profiled donors; no row-level evidence available
+- No member donors in the 36 profiled set; no row-level evidence. Classified low-priority/unresolved per WO90026.
+
+
+### Supplementary FID cohorts present in the 36 donors (not in the WO90026 minimum list)
+
+| FID | Members (decoded SHA prefix) | Exact table+axes (sum) | Distinct targets (sum) |
+|---|---|---|---|
+| 2JCS3GDH | e37c0b09 | 72 | 68 |
+| 2JCS62D8 | 64f2e1ed, e6c17fee, b133638f, 2c921417, 036f50c4, c7de4b59, 0846e0ca, 73db7ca1 | 632 | 562 |
+| 2JCSFEDA | eff54889, 6f359c2b | 172 | 158 |
+| 2JCSSKDD | db869227 | 72 | 64 |
+| 2JCSXKDF | 017ce649, 6bba39f0 | 156 | 130 |
+| 3CMC13PD7 | 831e4742 | 53 | 48 |
+| 6JCS7JD1 | 07832a82 | 72 | 65 |
+| D2JCSFEDA1 | f9e5f549, a00a4ef7, 32af15e5 | 258 | 246 |
+| Z3CMCJSPD4 | 8e360348 | 53 | 48 |
+
+Unindexed donors (no FID in image index; includes Renault, EE310, EM62B, Qashqai, CF48D, HR16DE, Juke, and small/test ROMs) are evaluated in the named cohorts above where applicable.

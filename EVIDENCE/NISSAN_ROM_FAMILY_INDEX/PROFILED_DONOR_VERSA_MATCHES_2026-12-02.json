@@ -645,5 +645,360 @@
   "categories_not_emitted_as_rows": [
     "shared_axes_only (supporting evidence only)",
     "compatible_geometry_changed_payload (not observed)"
-  ]
+  ],
+  "cohort_evaluation": {
+    "description": "Per-cohort donor evaluation against the 167 unmapped VERSA targets, with row-level evidence. Scalar address counts are descriptive only.",
+    "cohorts": [
+      {
+        "cohort": "23710-EE310 / 4CMC2LPDA",
+        "note": "high structural candidate pending application/firmware evidence",
+        "priority": "unresolved (no exact table+axis matches)",
+        "members": [
+          {
+            "decoded_sha256": "680be19d3483c0d6",
+            "fid": "",
+            "cpu": "",
+            "part_number": "",
+            "application": "",
+            "exact_table_and_axes": 0,
+            "exact_table_incomplete_axes": 0,
+            "geometry_or_representation_conflict": 0,
+            "code_shape_match_count": 0,
+            "distinct_unmapped_targets": 0,
+            "shared_axes_total": 0,
+            "shared_scalar_addresses": 0,
+            "row_count": 0
+          }
+        ],
+        "aggregate": {
+          "exact_table_and_axes": 0,
+          "exact_table_incomplete_axes": 0,
+          "geometry_or_representation_conflict": 0,
+          "code_shape_match_count": 0,
+          "distinct_unmapped_targets": 0
+        }
+      },
+      {
+        "cohort": "EM62B / 1CMC7QPD401",
+        "note": "SH7055-family donor; medium priority",
+        "priority": "unresolved (no exact table+axis matches)",
+        "members": [
+          {
+            "decoded_sha256": "67af622b358cbac2",
+            "fid": "",
+            "cpu": "",
+            "part_number": "",
+            "application": "",
+            "exact_table_and_axes": 0,
+            "exact_table_incomplete_axes": 0,
+            "geometry_or_representation_conflict": 0,
+            "code_shape_match_count": 0,
+            "distinct_unmapped_targets": 0,
+            "shared_axes_total": 0,
+            "shared_scalar_addresses": 0,
+            "row_count": 0
+          }
+        ],
+        "aggregate": {
+          "exact_table_and_axes": 0,
+          "exact_table_incomplete_axes": 0,
+          "geometry_or_representation_conflict": 0,
+          "code_shape_match_count": 0,
+          "distinct_unmapped_targets": 0
+        }
+      },
+      {
+        "cohort": "Qashqai / 1TRKH1HN6",
+        "note": "Hitachi BED/MEC donor; medium priority",
+        "priority": "unresolved (no exact table+axis matches)",
+        "members": [
+          {
+            "decoded_sha256": "6c8073482993f55c",
+            "fid": "",
+            "cpu": "",
+            "part_number": "",
+            "application": "",
+            "exact_table_and_axes": 0,
+            "exact_table_incomplete_axes": 0,
+            "geometry_or_representation_conflict": 0,
+            "code_shape_match_count": 0,
+            "distinct_unmapped_targets": 0,
+            "shared_axes_total": 0,
+            "shared_scalar_addresses": 0,
+            "row_count": 0
+          }
+        ],
+        "aggregate": {
+          "exact_table_and_axes": 0,
+          "exact_table_incomplete_axes": 0,
+          "geometry_or_representation_conflict": 0,
+          "code_shape_match_count": 0,
+          "distinct_unmapped_targets": 0
+        }
+      },
+      {
+        "cohort": "CF48D / 6ZV5UN11",
+        "note": "medium priority",
+        "priority": "unresolved (no exact table+axis matches)",
+        "members": [
+          {
+            "decoded_sha256": "fceae3e61f6517b1",
+            "fid": "",
+            "cpu": "",
+            "part_number": "",
+            "application": "",
+            "exact_table_and_axes": 0,
+            "exact_table_incomplete_axes": 0,
+            "geometry_or_representation_conflict": 0,
+            "code_shape_match_count": 0,
+            "distinct_unmapped_targets": 0,
+            "shared_axes_total": 0,
+            "shared_scalar_addresses": 0,
+            "row_count": 0
+          }
+        ],
+        "aggregate": {
+          "exact_table_and_axes": 0,
+          "exact_table_incomplete_axes": 0,
+          "geometry_or_representation_conflict": 0,
+          "code_shape_match_count": 0,
+          "distinct_unmapped_targets": 0
+        }
+      },
+      {
+        "cohort": "HR16DE 1EC87A",
+        "note": "SH7055 donor; medium priority",
+        "priority": "unresolved (no exact table+axis matches)",
+        "members": [
+          {
+            "decoded_sha256": "c3f2713fc45f1abf",
+            "fid": "",
+            "cpu": "",
+            "part_number": "",
+            "application": "",
+            "exact_table_and_axes": 0,
+            "exact_table_incomplete_axes": 0,
+            "geometry_or_representation_conflict": 0,
+            "code_shape_match_count": 0,
+            "distinct_unmapped_targets": 0,
+            "shared_axes_total": 0,
+            "shared_scalar_addresses": 0,
+            "row_count": 0
+          }
+        ],
+        "aggregate": {
+          "exact_table_and_axes": 0,
+          "exact_table_incomplete_axes": 0,
+          "geometry_or_representation_conflict": 0,
+          "code_shape_match_count": 0,
+          "distinct_unmapped_targets": 0
+        }
+      },
+      {
+        "cohort": "HR16DE 1EM63A",
+        "note": "SH7055 donor; medium priority",
+        "priority": "unresolved (no exact table+axis matches)",
+        "members": [
+          {
+            "decoded_sha256": "55dee0a1dcf70340",
+            "fid": "",
+            "cpu": "",
+            "part_number": "",
+            "application": "",
+            "exact_table_and_axes": 0,
+            "exact_table_incomplete_axes": 0,
+            "geometry_or_representation_conflict": 0,
+            "code_shape_match_count": 0,
+            "distinct_unmapped_targets": 0,
+            "shared_axes_total": 0,
+            "shared_scalar_addresses": 0,
+            "row_count": 0
+          }
+        ],
+        "aggregate": {
+          "exact_table_and_axes": 0,
+          "exact_table_incomplete_axes": 0,
+          "geometry_or_representation_conflict": 0,
+          "code_shape_match_count": 0,
+          "distinct_unmapped_targets": 0
+        }
+      },
+      {
+        "cohort": "Juke / 0KHDCFDZ7",
+        "note": "medium priority",
+        "priority": "unresolved (no exact table+axis matches)",
+        "members": [
+          {
+            "decoded_sha256": "4bcde3a7cab64691",
+            "fid": "",
+            "cpu": "",
+            "part_number": "",
+            "application": "",
+            "exact_table_and_axes": 0,
+            "exact_table_incomplete_axes": 0,
+            "geometry_or_representation_conflict": 0,
+            "code_shape_match_count": 0,
+            "distinct_unmapped_targets": 0,
+            "shared_axes_total": 0,
+            "shared_scalar_addresses": 0,
+            "row_count": 0
+          }
+        ],
+        "aggregate": {
+          "exact_table_and_axes": 0,
+          "exact_table_incomplete_axes": 0,
+          "geometry_or_representation_conflict": 0,
+          "code_shape_match_count": 0,
+          "distinct_unmapped_targets": 0
+        }
+      },
+      {
+        "cohort": "2JCSXKDF cohort (incl. 237101FB1D, 237101FB2D)",
+        "note": "highest exact-table coverage among named cohorts",
+        "priority": "unresolved (no exact table+axis matches)",
+        "members": [
+          {
+            "decoded_sha256": "017ce6492800fa39",
+            "fid": "",
+            "cpu": "",
+            "part_number": "",
+            "application": "",
+            "exact_table_and_axes": 0,
+            "exact_table_incomplete_axes": 0,
+            "geometry_or_representation_conflict": 0,
+            "code_shape_match_count": 0,
+            "distinct_unmapped_targets": 0,
+            "shared_axes_total": 0,
+            "shared_scalar_addresses": 0,
+            "row_count": 0
+          },
+          {
+            "decoded_sha256": "6bba39f09de218e8",
+            "fid": "",
+            "cpu": "",
+            "part_number": "",
+            "application": "",
+            "exact_table_and_axes": 0,
+            "exact_table_incomplete_axes": 0,
+            "geometry_or_representation_conflict": 0,
+            "code_shape_match_count": 0,
+            "distinct_unmapped_targets": 0,
+            "shared_axes_total": 0,
+            "shared_scalar_addresses": 0,
+            "row_count": 0
+          }
+        ],
+        "aggregate": {
+          "exact_table_and_axes": 0,
+          "exact_table_incomplete_axes": 0,
+          "geometry_or_representation_conflict": 0,
+          "code_shape_match_count": 0,
+          "distinct_unmapped_targets": 0
+        }
+      },
+      {
+        "cohort": "3CMC cohort (3CMC13PD7)",
+        "note": "medium priority",
+        "priority": "unresolved (no exact table+axis matches)",
+        "members": [
+          {
+            "decoded_sha256": "831e4742bff06f66",
+            "fid": "",
+            "cpu": "",
+            "part_number": "",
+            "application": "",
+            "exact_table_and_axes": 0,
+            "exact_table_incomplete_axes": 0,
+            "geometry_or_representation_conflict": 0,
+            "code_shape_match_count": 0,
+            "distinct_unmapped_targets": 0,
+            "shared_axes_total": 0,
+            "shared_scalar_addresses": 0,
+            "row_count": 0
+          }
+        ],
+        "aggregate": {
+          "exact_table_and_axes": 0,
+          "exact_table_incomplete_axes": 0,
+          "geometry_or_representation_conflict": 0,
+          "code_shape_match_count": 0,
+          "distinct_unmapped_targets": 0
+        }
+      },
+      {
+        "cohort": "Z3CM cohort (Z3CMCJSPD4)",
+        "note": "medium priority",
+        "priority": "unresolved (no exact table+axis matches)",
+        "members": [
+          {
+            "decoded_sha256": "8e3603488f0faf92",
+            "fid": "",
+            "cpu": "",
+            "part_number": "",
+            "application": "",
+            "exact_table_and_axes": 0,
+            "exact_table_incomplete_axes": 0,
+            "geometry_or_representation_conflict": 0,
+            "code_shape_match_count": 0,
+            "distinct_unmapped_targets": 0,
+            "shared_axes_total": 0,
+            "shared_scalar_addresses": 0,
+            "row_count": 0
+          }
+        ],
+        "aggregate": {
+          "exact_table_and_axes": 0,
+          "exact_table_incomplete_axes": 0,
+          "geometry_or_representation_conflict": 0,
+          "code_shape_match_count": 0,
+          "distinct_unmapped_targets": 0
+        }
+      },
+      {
+        "cohort": "Renault sample (low priority)",
+        "note": "low-priority/unresolved per WO90026",
+        "priority": "low (unresolved)",
+        "members": [
+          {
+            "decoded_sha256": "0780477ec654a69c",
+            "fid": "",
+            "cpu": "",
+            "part_number": "",
+            "application": "",
+            "exact_table_and_axes": 0,
+            "exact_table_incomplete_axes": 0,
+            "geometry_or_representation_conflict": 0,
+            "code_shape_match_count": 0,
+            "distinct_unmapped_targets": 0,
+            "shared_axes_total": 0,
+            "shared_scalar_addresses": 0,
+            "row_count": 0
+          }
+        ],
+        "aggregate": {
+          "exact_table_and_axes": 0,
+          "exact_table_incomplete_axes": 0,
+          "geometry_or_representation_conflict": 0,
+          "code_shape_match_count": 0,
+          "distinct_unmapped_targets": 0
+        }
+      },
+      {
+        "cohort": "1TKE8Z5N59 cohort (low priority/unresolved)",
+        "note": "not present in the 36 profiled donors; no row-level evidence available",
+        "priority": "low (unresolved)",
+        "members": [],
+        "aggregate": {
+          "exact_table_and_axes": 0,
+          "exact_table_incomplete_axes": 0,
+          "geometry_or_representation_conflict": 0,
+          "code_shape_match_count": 0,
+          "distinct_unmapped_targets": 0
+        }
+      }
+    ],
+    "not_present_in_36_donors": [
+      "1TKE8Z5N59 cohort (no row-level evidence; classified low-priority/unresolved per WO90026)"
+    ]
+  }
 }
