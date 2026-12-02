@@ -128,16 +128,72 @@ def _strip_subblocks(body: str, sub_kw: str) -> Tuple[str, List[str]]:
 
 
 def _compute_linear_formula(coeffs: Optional[List[float]]) -> Optional[str]:
+    """Forward raw->physical affine form for ASAP2 RAT_FUNC.
+
+    RAT_FUNC defines y = (a*x^2 + b*x + c) / (d*x^2 + e*x + f).
+    In the affine constant-denominator case (a == d == e == 0, f != 0):
+        y = (b*x + c) / f = (b/f)*x + (c/f).
+    Returns a string of the form ``x*{scale}{offset:+g}`` (offset omitted when zero),
+    or None for non-affine / invalid forms. Non-affine rational forms are not
+    labelled affine.
+    """
     if not coeffs or len(coeffs) != 6:
         return None
     a, b, c, d, e, f = coeffs
-    if a == 0.0 and d == 0.0 and e == 0.0 and b != 0.0:
-        scale = f / b
-        off = -c / b
+    if a == 0.0 and d == 0.0 and e == 0.0 and f != 0.0 and b != 0.0:
+        scale = b / f
+        off = c / f
         if off == 0.0:
             return f"x*{scale:g}"
         return f"x*{scale:g}{off:+g}"
     return None
+
+
+from fractions import Fraction as _Fraction
+
+
+def _affine_abcf(coeffs):
+    if not coeffs or len(coeffs) != 6:
+        return None
+    a, b, c, d, e, f = coeffs
+    if a == 0.0 and d == 0.0 and e == 0.0 and f != 0.0 and b != 0.0:
+        return b, c, f
+    return None
+
+
+def _compute_linear_scale(coeffs: Optional[List[float]]) -> Optional[float]:
+    r = _affine_abcf(coeffs)
+    if r is None:
+        return None
+    b, c, f = r
+    return b / f
+
+
+def _compute_linear_offset(coeffs: Optional[List[float]]) -> Optional[float]:
+    r = _affine_abcf(coeffs)
+    if r is None:
+        return None
+    b, c, f = r
+    return c / f
+
+
+def _compute_linear_scale_frac(coeffs: Optional[List[float]]) -> Optional[tuple]:
+    r = _affine_abcf(coeffs)
+    if r is None:
+        return None
+    b, c, f = r
+    # exact rational as (numerator, denominator) using Fraction on the float string
+    fr = _Fraction(str(b)) / _Fraction(str(f))
+    return (fr.numerator, fr.denominator)
+
+
+def _compute_linear_offset_frac(coeffs: Optional[List[float]]) -> Optional[tuple]:
+    r = _affine_abcf(coeffs)
+    if r is None:
+        return None
+    b, c, f = r
+    fr = _Fraction(str(c)) / _Fraction(str(f))
+    return (fr.numerator, fr.denominator)
 
 
 def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dict:
@@ -173,6 +229,13 @@ def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dic
             "coeffs": coeffs,
             "raw_coeffs": cm.group(0) if cm else None,
             "linear_formula": _compute_linear_formula(coeffs),
+            "linear_scale": _compute_linear_scale(coeffs),
+            "linear_offset": _compute_linear_offset(coeffs),
+            "linear_scale_num": (_compute_linear_scale_frac(coeffs) or (None, None))[0],
+            "linear_scale_den": (_compute_linear_scale_frac(coeffs) or (None, None))[1],
+            "linear_offset_num": (_compute_linear_offset_frac(coeffs) or (None, None))[0],
+            "linear_offset_den": (_compute_linear_offset_frac(coeffs) or (None, None))[1],
+            "linear_affine": _compute_linear_scale(coeffs) is not None,
             "compu_tab_ref": ref_tab.group(1) if ref_tab else None,
         }
 
@@ -319,6 +382,8 @@ def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dic
             "compu_method": cm_name,
             "unit": cm_info.get("unit", ""),
             "linear_formula": cm_info.get("linear_formula"),
+            "linear_scale": cm_info.get("linear_scale"),
+            "linear_offset": cm_info.get("linear_offset"),
             "max_points": max_pts,
             "lower_limit": low_s,
             "upper_limit": high_s,
@@ -369,6 +434,8 @@ def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dic
                     "compu_method": ax_cm,
                     "unit": compu_methods.get(ax_cm, {}).get("unit", ""),
                     "linear_formula": compu_methods.get(ax_cm, {}).get("linear_formula"),
+                    "linear_scale": compu_methods.get(ax_cm, {}).get("linear_scale"),
+                    "linear_offset": compu_methods.get(ax_cm, {}).get("linear_offset"),
                     "max_points": int(ax_pts_s),
                     "lower_limit": ax_lo,
                     "upper_limit": ax_hi,
@@ -392,6 +459,8 @@ def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dic
             "compu_method": cm_name,
             "unit": cm_info.get("unit", ""),
             "linear_formula": cm_info.get("linear_formula"),
+            "linear_scale": cm_info.get("linear_scale"),
+            "linear_offset": cm_info.get("linear_offset"),
             "compu_tab_ref": cm_info.get("compu_tab_ref"),
             "number": int(num_m.group(1)) if num_m else None,
             "lower_limit": low_s,
@@ -428,6 +497,8 @@ def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dic
             "compu_method": cm_name,
             "unit": cm_info.get("unit", ""),
             "linear_formula": cm_info.get("linear_formula"),
+            "linear_scale": cm_info.get("linear_scale"),
+            "linear_offset": cm_info.get("linear_offset"),
             "axes": [],
             "functions": sorted(meas_to_functions.get(name, [])),
             "groups": [],

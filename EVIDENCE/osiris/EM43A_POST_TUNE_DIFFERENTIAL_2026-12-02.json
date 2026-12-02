@@ -1,0 +1,22 @@
+{
+  "schema": "em43a-post-tune-differential-v1",
+  "search_date": "2026-12-02",
+  "status": "NO_POST_TUNE_READBACK_AVAILABLE",
+  "baseline": {
+    "resident_extension_baseline_candidate": {
+      "container": "EVIDENCE/osiris/EM43A.OsirisROM",
+      "container_sha256": "651ef3357032807c484b23fdbaab47a868cfc23462b5794093b0c457b5a0b7d5",
+      "romdata": "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin",
+      "romdata_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+    },
+    "stock_reference": {
+      "container": "EVIDENCE/osiris/EM43A Back To Stock.OsirisROM",
+      "container_sha256": "08edbbe5a00939e50db745380c0dba86a58bc0ba8dc9c626efa78f7dc0efc4a9",
+      "romdata": "EVIDENCE/osiris/EM43A Back To Stock.OsirisROM.romdata.bin",
+      "romdata_sha256": "cabefd4be7cf13cfb8c81753cee830e0713a156d39487e3ab11f2636b885692c"
+    }
+  },
+  "candidate_artifacts": [],
+  "comparison_pairs": [],
+  "note": "No distinct post-tune/live/committed EM43A artifact found in searched scope. No differential performed. NO_POST_TUNE_READBACK_AVAILABLE."
+}

@@ -1,0 +1,70 @@
+{
+  "schema": "sh705x-address-alias-map-v1",
+  "alias_id": "EM43A_RAM_MIRROR_2026-12-01",
+  "target_rom_sha256": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
+  "aliases": [
+    {
+      "id": "EM43A_RAM_MIRROR_PAGE_FFFF6040",
+      "source_space": "RAM_EA",
+      "source_start": "0xFFFF6040",
+      "source_end_exclusive": "0xFFFF6840",
+      "backing_space": "ROM_EA",
+      "backing_start": "0x0C0000",
+      "length": "0x800",
+      "rom_ea_to_file_offset_delta": 0,
+      "provenance": {
+        "loader_pc": "0x0BE424",
+        "source_rom_ea": "0x0C0000",
+        "destination_ram_ea": "0xFFFF6040",
+        "copy_length_bytes": "0x800",
+        "source_report": "EVIDENCE/osiris/OSIRIS_RESIDENT_EXTENSION_2026-12-01.md section 4.2.1",
+        "disassembly": "EVIDENCE/osiris/T3_patch_disasm.txt",
+        "status": "verified_target_mapping"
+      }
+    }
+  ],
+  "object_crosswalk": [
+    {
+      "origin_oem_rom_ea": ["0x0FB0C"],
+      "ram_ea": "0xFFFF6160",
+      "mirror_rom_ea": "0x0C0120",
+      "extent_bytes": 128,
+      "supplied_status": "Identical"
+    },
+    {
+      "origin_oem_rom_ea": ["0x0AA6A"],
+      "ram_ea": "0xFFFF6260",
+      "mirror_rom_ea": "0x0C0220",
+      "extent_bytes": 64,
+      "supplied_status": "Identical fragment"
+    },
+    {
+      "origin_oem_rom_ea": ["0x0CA9E", "0x11BC4"],
+      "ram_ea": "0xFFFF62A0",
+      "mirror_rom_ea": "0x0C0260",
+      "extent_bytes": 512,
+      "supplied_status": "Identical; dual candidate origins preserved"
+    },
+    {
+      "origin_oem_rom_ea": ["0x0D61E"],
+      "ram_ea": "0xFFFF64A0",
+      "mirror_rom_ea": "0x0C0460",
+      "extent_bytes": 512,
+      "supplied_status": "Identical"
+    },
+    {
+      "origin_oem_rom_ea": ["0x0A49A"],
+      "ram_ea": "0xFFFF66A0",
+      "mirror_rom_ea": "0x0C0660",
+      "extent_bytes": 256,
+      "supplied_status": "Identical"
+    },
+    {
+      "origin_oem_rom_ea": ["0x0D59E"],
+      "ram_ea": "0xFFFF67C0",
+      "mirror_rom_ea": "0x0C0780",
+      "extent_bytes": 128,
+      "supplied_status": "Identical"
+    }
+  ]
+}

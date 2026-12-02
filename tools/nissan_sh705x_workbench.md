@@ -297,3 +297,13 @@ Guarantees:
   from the pinned audit; `ram:FFFF85DF` stays `UNRESOLVED` with no borrowed count.
 - **Deterministic output.** Sorted JSON with a reproducible `deterministic_id`, plus a derived TSV
   whose header carries `spec_id`; repeated runs are byte-identical.
+
+## Address aliases (RAM mirror -> ROM backing)
+
+Aliases are opt-in and ROM-hash-bound. With no `--address-map`, behavior is unchanged.
+
+CLI:
+- `scan <rom> --address-map <json>`
+- `diff <rom_a> <rom_b> --address-map-a <json> --address-map-b <json>`
+
+Schema: `sh705x-address-alias-map-v1`. Required fields: `schema`, `alias_id`, `target_rom_sha256`, `aliases` (non-empty). Each alias: `id`, `source_start`, `source_end_exclusive`, `backing_start`, `length`, `rom_ea_to_file_offset_delta` (default 0). Validation is fail-closed on SHA mismatch, overlap, out-of-bounds backing range, length mismatch. A candidate whose byte extent crosses the alias end is rejected, never truncated. Raw `raw_r4/raw_r5/raw_r6` are preserved; resolved backing ROM EA/file offset, alias id and offset are added under `address_aliases`.
