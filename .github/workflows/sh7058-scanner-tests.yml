@@ -73,6 +73,7 @@ on:
       - "tools/nissan_calibration_lineage.py"
       - "tests/test_calibration_lineage.py"
       - "tools/build_mr18_table_cohort.py"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/APPLICATION_AWARE_EVOLUTION_INPUTS_2026-12-02.json"
       - "tests/fixtures/romtool/**"
       - "tests/fixtures/wo70069/**"
   pull_request:
@@ -284,6 +285,19 @@ jobs:
         with:
           name: mr18-table-cohort
           path: ${{ runner.temp }}/mr18-table-cohort/
+          retention-days: 90
+      - name: Build bounded G35 VQ35DE clean-year table-candidate pilot
+        run: >
+          python3 tools/nissan_calibration_lineage.py
+          --objects EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz
+          --out-dir "${RUNNER_TEMP}/g35-vq35de-clean-year-table-candidates"
+          --cohort-json EVIDENCE/NISSAN_ROM_FAMILY_INDEX/APPLICATION_AWARE_EVOLUTION_INPUTS_2026-12-02.json
+          --expected-sha256 3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623
+      - name: Upload G35 VQ35DE clean-year candidate results
+        uses: actions/upload-artifact@v4
+        with:
+          name: g35-vq35de-clean-year-table-candidates
+          path: ${{ runner.temp }}/g35-vq35de-clean-year-table-candidates/
           retention-days: 90
       - name: Build MasterROM application-context snapshot from canonical repository catalogues
         if: always()
