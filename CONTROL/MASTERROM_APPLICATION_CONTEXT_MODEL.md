@@ -252,3 +252,17 @@ The canonical external catalogue ledger is consumed by the production MasterROM 
 - PartSouq and NissanPartsDeal batch 0001 outcomes remain 20 `PAGE_UNAVAILABLE` attempts each. There were zero new claims; the canonical ledger remains unchanged.
 
 The generated context JSON/graph are retained as the Actions artifact, not as ordinary repository blobs. The artifact retention is 30 days. This build validation does not establish calibration equivalence or physical table semantics.
+
+
+## 17. Current-main provider rebuild — 2026-12-02
+
+The current workflow run that also executed the bounded G35 matcher rebuilt and re-uploaded the MasterROM application context from the then-current main commit:
+
+- [Workflow run 46903131456](https://github.com/ihatealladvertising/EL19A-/actions/runs/46903131456), head `558d45cec73df10e37f37d8143d16af5e563c5b9`, SUCCESS.
+- Artifact `masterrom-application-context`, ID `15617880255`, 33,071,106 bytes, archive SHA-256 `1cfffa3351fe2bca5159a7768b6946ff0c4a84e6ae52a65d4c6d0eeb49d086da`; ZIP integrity passed.
+- Context JSON SHA-256 `26e0d7b1fa3c634b1f37172778f9c806b316560c741e91e4d5d2234965afa150`; manifest SHA-256 `5e4fe7937737e7311a6a5994b9456800b87145378499966b0e127a5c28935cbd`.
+- The manifest still pins the canonical external ledger at 716,125 bytes / SHA-256 `801deeec5e88859f180cb31390faf9fd16025810b27b76f8011a026c80c46f47`.
+- Graph remains 127,729 nodes / 337,766 edges / 100,850 source records / 181,679 resolved references / zero unmatched references / zero unavailable sources. All JSONL/manifest hashes match.
+- The external catalogue projection remains 695 included claims, 694 distinct part numbers, 533 exact matched images, 534 image/part-number links, 49 applications and 26 directed supersession links; `masterrom_membership_changed=false`.
+
+The latest artifact is the preferred current-main build snapshot. It reproduces the previous verified context and graph hashes; the G35 candidate run did not introduce provider-input changes.
