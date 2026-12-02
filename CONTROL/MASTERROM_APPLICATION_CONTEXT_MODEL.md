@@ -170,7 +170,7 @@ Programmatic functions are attach_application_context, resolve_image_application
 
 ### Verification
 
-- The dedicated application-context/provider test step passed 16 tests in GitHub Actions run 46813104552.
-- The aggregate suite in that run executed 348 tests and retained the same three existing failures assigned to WO70121: two stale A2L formula-parity expectations and one SH705x processor-profile golden-output mismatch.
-- The full-catalogue build and artifact upload succeeded in that run.
+- The dedicated application-context/provider test step passed 17 tests in GitHub Actions run 46813396244.
+- The aggregate suite in that run executed 349 tests and retained the same three existing failures assigned to WO70121: two stale A2L formula-parity expectations and one SH705x processor-profile golden-output mismatch.
+- The full-catalogue build and artifact upload succeeded in that run as artifact 15570994537 (32,229,873 bytes; archive SHA-256 4651835004c4466f3d5e4286c4fadd7509d08126028798863fdd208eb720094e).
 - Application context is now a reusable shared provider and attachment API. Existing scanner implementations have not all been changed to emit their own MasterROM-specific views yet; adoption is through the common attachment interface as each tool's output contract is integrated.
