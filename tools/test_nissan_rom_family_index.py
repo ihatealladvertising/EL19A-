@@ -692,5 +692,91 @@ class FunctionLineageTests(unittest.TestCase):
         self.assertEqual(background_pair["classification"], "NO_SUPPORTED_FUNCTION_RELATIONSHIP")
         self.assertEqual(background_pair["baseline_downgrade_applied"], "true")
 
+class NissanRomEcuPartNumberJoinTests(unittest.TestCase):
+    """WO70120: exact ECU part-number (23710 + ROM code) join coverage."""
+
+    def _cross(self, root):
+        cross = root / 'cross.tsv'
+        write_tsv(cross, ['ROM_ID_Normalized', 'ROM_ID_AsListed', 'IsMasterROM', 'MasterROM_ID', 'Model', 'Make', 'VehicleYear', 'EngineCode', 'Transmission', 'SourceLine'],
+                  [['CD100', 'CD100', 'NO', 'CD102', '350Z', 'Nissan', '2003', 'VQ35DE', 'AT', '2'],
+                   ['CD102', 'CD102', 'YES', 'CD102', '350Z', 'Nissan', '2003', 'VQ35DE', 'AT', '2']])
+        return cross
+
+    def test_ecu_part_number_exact_join_is_not_filename_token(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            cross = self._cross(root)
+            inv = root / 'scan.tsv'
+            write_tsv(inv, ['path', 'filename', 'bytes', 'container_sha256', 'decoded_rom_sha256', 'decoded_size', 'cpu', 'fid', 'loader', 'helper_count', 'call_sites', 'resolved_calls', 'unique_tables', 'status', 'catalogue_path', 'error'],
+                      [['folder/23710CD100.dat', '23710CD100.dat', '100', 'c1', 'a' * 64, '100', 'SH7058', 'FID00001', 'LOADER80', '1', '4', '4', '2', 'SCAN_OK', '', '']])
+            args = Namespace(rom_id_crosswalk=str(cross), vehicle_catalog=None, ecu_fid_catalog=None,
+                             scan_inventory=str(inv), catalogue_dir=None, dat_scan_index=None,
+                             base_table_objects=None, reference_index=None, out_dir=str(root / 'out'))
+            idx.build_index(args)
+            links = idx.read_tsv(Path(args.out_dir) / 'nissan_rom_identifier_links.tsv')
+            code = [r for r in links if r['identifier_namespace'] == 'UPREV_ROM_CODE']
+            self.assertEqual(len(code), 1)
+            self.assertEqual(code[0]['identifier'], 'CD100')
+            self.assertEqual(code[0]['link_status'], 'EXACT_CATALOGUE_CODE_VIA_ECU_PART_NUMBER')
+            self.assertEqual(code[0]['link_basis'], 'ecu_part_number_23710_prefix')
+            self.assertEqual(code[0]['vehicle_year'], '2003')
+            # year comes from catalogue row, never from filename/ROM suffix
+            images = idx.read_tsv(Path(args.out_dir) / 'nissan_rom_image_index.tsv')
+            self.assertEqual(images[0]['catalogue_vehicle_years'], '2003')
+            self.assertEqual(images[0]['observed_rom_codes'], 'CD100')
+
+    def test_ecu_part_number_does_not_join_unknown_suffix(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            cross = self._cross(root)
+            inv = root / 'scan.tsv'
+            write_tsv(inv, ['path', 'filename', 'bytes', 'container_sha256', 'decoded_rom_sha256', 'decoded_size', 'cpu', 'fid', 'loader', 'helper_count', 'call_sites', 'resolved_calls', 'unique_tables', 'status', 'catalogue_path', 'error'],
+                      [['folder/23710ZZZZZ.dat', '23710ZZZZZ.dat', '100', 'c1', 'a' * 64, '100', 'SH7058', '', 'LOADER80', '1', '4', '4', '2', 'SCAN_OK', '', '']])
+            args = Namespace(rom_id_crosswalk=str(cross), vehicle_catalog=None, ecu_fid_catalog=None,
+                             scan_inventory=str(inv), catalogue_dir=None, dat_scan_index=None,
+                             base_table_objects=None, reference_index=None, out_dir=str(root / 'out'))
+            idx.build_index(args)
+            links = idx.read_tsv(Path(args.out_dir) / 'nissan_rom_identifier_links.tsv')
+            code = [r for r in links if r['identifier_namespace'] == 'UPREV_ROM_CODE']
+            self.assertEqual(code, [])
+
+    def test_ecu_part_number_multi_match_preserves_all_aliases(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            cross = self._cross(root)
+            inv = root / 'scan.tsv'
+            write_tsv(inv, ['path', 'filename', 'bytes', 'container_sha256', 'decoded_rom_sha256', 'decoded_size', 'cpu', 'fid', 'loader', 'helper_count', 'call_sites', 'resolved_calls', 'unique_tables', 'status', 'catalogue_path', 'error'],
+                      [['folder/23710CD100.dat', '23710CD100.dat', '100', 'c1', 'a' * 64, '100', 'SH7058', 'FID00001', 'LOADER80', '1', '4', '4', '2', 'SCAN_OK', '', ''],
+                       ['folder/23710CD102.dat', '23710CD102.dat', '100', 'c2', 'a' * 64, '100', 'SH7058', 'FID00001', 'LOADER80', '1', '4', '4', '2', 'DECODED_IMAGE_DUPLICATE', '', '']])
+            args = Namespace(rom_id_crosswalk=str(cross), vehicle_catalog=None, ecu_fid_catalog=None,
+                             scan_inventory=str(inv), catalogue_dir=None, dat_scan_index=None,
+                             base_table_objects=None, reference_index=None, out_dir=str(root / 'out'))
+            idx.build_index(args)
+            links = idx.read_tsv(Path(args.out_dir) / 'nissan_rom_identifier_links.tsv')
+            code_ids = sorted({r['identifier'] for r in links if r['identifier_namespace'] == 'UPREV_ROM_CODE'})
+            self.assertEqual(code_ids, ['CD100', 'CD102'])
+            # neither alias selected by row order; both survive
+            self.assertEqual(len([r for r in links if r['identifier_namespace'] == 'UPREV_ROM_CODE']), 2)
+
+    def test_combined_filename_and_part_number_keeps_direct_status(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            cross = root / 'cross.tsv'
+            # code embedded both as bare token and as 23710-prefixed part number
+            write_tsv(cross, ['ROM_ID_Normalized', 'ROM_ID_AsListed', 'IsMasterROM', 'MasterROM_ID', 'Model', 'Make', 'VehicleYear', 'EngineCode', 'Transmission', 'SourceLine'],
+                      [['CD100', 'CD100', 'YES', 'CD100', '350Z', 'Nissan', '2003', 'VQ35DE', 'AT', '2']])
+            inv = root / 'scan.tsv'
+            write_tsv(inv, ['path', 'filename', 'bytes', 'container_sha256', 'decoded_rom_sha256', 'decoded_size', 'cpu', 'fid', 'loader', 'helper_count', 'call_sites', 'resolved_calls', 'unique_tables', 'status', 'catalogue_path', 'error'],
+                      [['folder/CD100_23710CD100.bin', 'CD100_23710CD100.bin', '100', 'c1', 'a' * 64, '100', 'SH7058', 'FID00001', 'LOADER80', '1', '4', '4', '2', 'SCAN_OK', '', '']])
+            args = Namespace(rom_id_crosswalk=str(cross), vehicle_catalog=None, ecu_fid_catalog=None,
+                             scan_inventory=str(inv), catalogue_dir=None, dat_scan_index=None,
+                             base_table_objects=None, reference_index=None, out_dir=str(root / 'out'))
+            idx.build_index(args)
+            links = idx.read_tsv(Path(args.out_dir) / 'nissan_rom_identifier_links.tsv')
+            code = [r for r in links if r['identifier_namespace'] == 'UPREV_ROM_CODE']
+            self.assertEqual(len(code), 1)
+            self.assertEqual(code[0]['link_status'], 'EXACT_CATALOGUE_CODE_MATCH')
+            self.assertIn('ecu_part_number_23710_prefix', code[0]['link_basis'])
+
 if __name__ == '__main__':
     unittest.main()

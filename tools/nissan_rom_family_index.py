@@ -849,15 +849,38 @@ def build_index(args: argparse.Namespace) -> dict:
     code_patterns = [(code, re.compile('(?<![A-Z0-9])' + re.escape(code) + '(?![A-Z0-9])', re.I)) for code in sorted(code_by_norm, key=len, reverse=True)]
     identifiers: List[dict] = []
     for image in images.values():
-        matched_codes: Dict[str, set] = collections.defaultdict(set)
+        # matched_codes: code -> {'paths': set, 'filename_token': bool, 'ecu_part_number': bool}
+        matched_codes: Dict[str, Dict[str, Any]] = {}
         for source_path in image['source_paths']:
             basename = Path(source_path).name.upper()
             for code, pattern in code_patterns:
                 if pattern.search(basename):
-                    matched_codes[code].add(source_path)
-        for code, paths in sorted(matched_codes.items()):
+                    entry = matched_codes.setdefault(code, {'paths': set(), 'filename_token': False, 'ecu_part_number': False})
+                    entry['paths'].add(source_path)
+                    entry['filename_token'] = True
+            # ECU part-number hypothesis (WO70120): source paths may encode an
+            # ECU part number of the form 23710 + <5-char ROM code>, with an
+            # optional separator. The 5-char suffix is only joined when it is an
+            # exact key in the UpRev master ROM code index, so a matching part
+            # number is never treated as an image hash, FID or ECUID.
+            for part_match in re.finditer(r'(?<![A-Z0-9])23710[-_]?([A-Z0-9]{5})(?![A-Z0-9])', basename):
+                candidate = part_match.group(1)
+                if candidate in code_by_norm:
+                    entry = matched_codes.setdefault(candidate, {'paths': set(), 'filename_token': False, 'ecu_part_number': False})
+                    entry['paths'].add(source_path)
+                    entry['ecu_part_number'] = True
+        for code, info in sorted(matched_codes.items()):
             row = code_by_norm[code]
-            identifiers.append({'image_id': image['image_id'], 'identifier_namespace': 'UPREV_ROM_CODE', 'identifier': row.get('ROM_ID_AsListed', code), 'normalized_identifier': code, 'link_basis': 'exact_filename_token', 'link_status': 'EXACT_CATALOGUE_CODE_MATCH', 'match_confidence': 'HIGH_FOR_CODE_TOKEN', 'master_rom_id': row.get('MasterROM_ID', ''), 'is_master_rom': row.get('IsMasterROM', ''), 'model': row.get('Model', ''), 'make': row.get('Make', ''), 'vehicle_year': row.get('VehicleYear', ''), 'engine_code': row.get('EngineCode', ''), 'transmission': row.get('Transmission', ''), 'source_line': row.get('SourceLine', ''), 'source_paths': ';'.join(sorted(paths))})
+            if info['filename_token'] and info['ecu_part_number']:
+                link_basis = 'exact_filename_token+ecu_part_number_23710_prefix'
+                link_status = 'EXACT_CATALOGUE_CODE_MATCH'
+            elif info['filename_token']:
+                link_basis = 'exact_filename_token'
+                link_status = 'EXACT_CATALOGUE_CODE_MATCH'
+            else:
+                link_basis = 'ecu_part_number_23710_prefix'
+                link_status = 'EXACT_CATALOGUE_CODE_VIA_ECU_PART_NUMBER'
+            identifiers.append({'image_id': image['image_id'], 'identifier_namespace': 'UPREV_ROM_CODE', 'identifier': row.get('ROM_ID_AsListed', code), 'normalized_identifier': code, 'link_basis': link_basis, 'link_status': link_status, 'match_confidence': 'HIGH_FOR_CODE_TOKEN' if info['filename_token'] else 'HIGH_FOR_ECU_PART_NUMBER', 'master_rom_id': row.get('MasterROM_ID', ''), 'is_master_rom': row.get('IsMasterROM', ''), 'model': row.get('Model', ''), 'make': row.get('Make', ''), 'vehicle_year': row.get('VehicleYear', ''), 'engine_code': row.get('EngineCode', ''), 'transmission': row.get('Transmission', ''), 'source_line': row.get('SourceLine', ''), 'source_paths': ';'.join(sorted(info['paths']))})
         for fid in sorted(image['fid_values']):
             f_norm = norm_code(fid)
             exact = fid_by_norm.get(f_norm, [])
@@ -966,7 +989,7 @@ def build_index(args: argparse.Namespace) -> dict:
 
     metadata_by_image: Dict[str, dict] = {}
     for iid in images:
-        linked = [r for r in identifiers if r['image_id'] == iid and r['link_status'] in ('EXACT_CATALOGUE_CODE_MATCH', 'EXACT_CATALOGUE_CODE_VIA_ECUID')]
+        linked = [r for r in identifiers if r['image_id'] == iid and r['link_status'] in ('EXACT_CATALOGUE_CODE_MATCH', 'EXACT_CATALOGUE_CODE_VIA_ECUID', 'EXACT_CATALOGUE_CODE_VIA_ECU_PART_NUMBER')]
         linked += [r for r in identifiers if r['image_id'] == iid and r['identifier_namespace'].startswith('NISSAN_') and (r['link_status'] == 'EXACT_IN_ECU_FID_INVENTORY')]
         raw_years = sorted({str(r.get('vehicle_year', '')).strip() for r in linked if str(r.get('vehicle_year', '')).strip()})
         raw_engines = sorted({str(r.get('engine_code', '')).strip() for r in linked if str(r.get('engine_code', '')).strip()})
@@ -1077,7 +1100,7 @@ def build_index(args: argparse.Namespace) -> dict:
     by_master_rom: Dict[str, List[str]] = collections.defaultdict(list)
     for identifier in identifiers:
         master_id = norm_code(identifier.get('master_rom_id', ''))
-        if identifier.get('identifier_namespace') == 'UPREV_ROM_CODE' and identifier.get('link_status') in ('EXACT_CATALOGUE_CODE_MATCH', 'EXACT_CATALOGUE_CODE_VIA_ECUID') and master_id:
+        if identifier.get('identifier_namespace') == 'UPREV_ROM_CODE' and identifier.get('link_status') in ('EXACT_CATALOGUE_CODE_MATCH', 'EXACT_CATALOGUE_CODE_VIA_ECUID', 'EXACT_CATALOGUE_CODE_VIA_ECU_PART_NUMBER') and master_id:
             by_master_rom[master_id].append(identifier['image_id'])
     for master_id, ids in by_master_rom.items():
         for a_id, b_id in itertools.combinations(sorted(set(ids)), 2):
@@ -1100,7 +1123,7 @@ def build_index(args: argparse.Namespace) -> dict:
     image_rows = []
     for iid, img in sorted(images.items()):
         profile = profiles[iid]
-        exact_codes = [r for r in identifiers if r['image_id'] == iid and r['identifier_namespace'] == 'UPREV_ROM_CODE' and (r['link_status'] in ('EXACT_CATALOGUE_CODE_MATCH', 'EXACT_CATALOGUE_CODE_VIA_ECUID'))]
+        exact_codes = [r for r in identifiers if r['image_id'] == iid and r['identifier_namespace'] == 'UPREV_ROM_CODE' and (r['link_status'] in ('EXACT_CATALOGUE_CODE_MATCH', 'EXACT_CATALOGUE_CODE_VIA_ECUID', 'EXACT_CATALOGUE_CODE_VIA_ECU_PART_NUMBER'))]
         exact_fids = [r for r in identifiers if r['image_id'] == iid and r['identifier_namespace'].startswith('NISSAN_') and (r['link_status'] == 'EXACT_IN_ECU_FID_INVENTORY')]
         years = sorted({r['vehicle_year'] for r in exact_codes if r['vehicle_year']})
         image_rows.append([iid, img['decoded_rom_sha256'], img['rom_size_bytes'], ';'.join(sorted(img['cpu_tags'])), ';'.join(sorted(img['fid_values'])), ';'.join(sorted(img['loader_values'])), ';'.join(sorted(img['scan_datasets'])), len(img['source_paths']), ';'.join(sorted(img['source_paths'])), len({r['normalized_identifier'] for r in exact_codes}), len(exact_fids), ';'.join(sorted({r['identifier'] for r in exact_codes})), ';'.join(sorted({r['master_rom_id'] for r in exact_codes if r['master_rom_id']})), ';'.join(sorted({r['is_master_rom'] for r in exact_codes if r['is_master_rom']})), ';'.join(years), profile['profile_basis'], profile['structural_observation_count'], profile['unique_geometry_signatures'], profile['helper_count'], profile['call_count'], profile['resolved_calls'], profile['table_count'], profile['nontrivial_table_count'], component_by_image.get(iid, '')])
