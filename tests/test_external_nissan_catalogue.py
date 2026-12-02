@@ -162,5 +162,37 @@ class ExternalNissanCatalogueTests(unittest.TestCase):
         self.assertEqual(len(context["external_catalogue"]["claims"]), 1)
 
 
+    def test_superseded_rom_filename_does_not_inherit_new_part_fitment(self):
+        rows = [{
+            "source_record_id": "pathfinder-zl93a-replaces-zl97a",
+            "source_type": "NISSANPARTSDEAL",
+            "relation_type": "DIRECT_FITMENT",
+            "part_namespace": "NISSAN_ECM_PART_NUMBER",
+            "part_number": "23710-ZL93A",
+            "replaces_part_numbers": "23710-ZL97A;23710-ZL93C",
+            "model": "PATHFINDER",
+            "engine_code": "VQ40DE",
+            "model_year_from": "2009",
+            "model_year_to": "2011",
+        }]
+        images = [{
+            "image_id": "ROMIMG:superseded-part",
+            "decoded_rom_sha256": "c" * 64,
+            "source_paths": ["23710-ZL97A.bin"],
+        }]
+
+        result = build_external_catalogue_context(rows, images)
+
+        self.assertEqual(len(result["claims"]), 1)
+        self.assertEqual(result["claims"][0]["part_number_normalized"], "23710ZL93A")
+        self.assertEqual(len(result["supersession_links"]), 2)
+        self.assertEqual(
+            {row["superseded_part_number_normalized"] for row in result["supersession_links"]},
+            {"23710ZL97A", "23710ZL93C"},
+        )
+        self.assertEqual(result["image_part_number_catalogue_links"], [])
+        self.assertEqual(result["summary"]["distinct_images_with_catalogue_links"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
