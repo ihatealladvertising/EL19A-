@@ -738,6 +738,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     query.add_argument("--master-rom-id")
     query.add_argument("--part-number")
     query.add_argument("--image-id")
+    query.add_argument("--rom-code")
     args = parser.parse_args(argv)
     if args.command == "build":
         family_path, vehicle_path, ecu_path = map(Path, (args.family_index_json, args.vehicle_catalog, args.ecu_fid_catalog))
@@ -766,6 +767,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         result["part_numbers"] = [row for row in context["part_numbers"] if re.sub(r"[^A-Z0-9]", "", row["part_number"]) == key]
     if args.image_id:
         result["images"] = [row for row in context["images"] if row["image_id"] == args.image_id]
+    if args.rom_code:
+        key = _norm(args.rom_code)
+        links = [row for row in context.get("identifier_application_links", []) if row.get("rom_code") == key]
+        result["identifier_application_links"] = links
+        app_ids = sorted({row["application_id"] for row in links if row.get("application_id")})
+        result["applications"] = [
+            row for row in context["applications"] if row["application_id"] in app_ids
+        ]
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0
 
