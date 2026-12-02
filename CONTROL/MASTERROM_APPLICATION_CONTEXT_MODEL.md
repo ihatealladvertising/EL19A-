@@ -134,3 +134,43 @@ Supersessions, alternatives, market variants and multiple fitments remain many-t
 The additive provider, typed-provider adapter, per-application image memberships, exact existing-ROM-code links, image-pair relationship enrichment, MasterROM relationship matrix, graph projection, exact-image observation attachment API and JSONL CLI are implemented. The canonical full-corpus snapshot covers 11,294 images and all 62,653 existing technical relationship rows. It contains 814 uniquely assigned images, 10 with multiple candidates, 10,470 unresolved; 306 MasterROM-pair cells; and 125,394 graph nodes / 329,438 edges with zero unmatched references. The current parser reports 8,791 distinct 23710 tokens, 780 exact code matches (624 master / 156 variant), versus the user-provided baseline of 8,684 / 774 / 620 / 154. That 107-token / six-match difference remains open for independent reconciliation by WO70120. Public catalogue expansion and broad adoption in every existing tool remain subsequent work.
 
 No ROM binaries, family-index relationship scores, calibration Findings, A2L/XML declarations or released EL19A definitions are modified by this model.
+
+
+## 9. Implementation status update — 2026-12-02
+
+This status update supersedes the earlier pending-work wording in section 8.
+
+The complete-catalogue build has been executed against the pinned family index, vehicle catalogue and ECU/FID catalogue. The output contains 11,294 decoded images, 2,161 MasterROM application groups, all 3,691 ROM-code rows, all 2,161 vehicle catalogue rows and all 43 ECU/FID rows.
+
+Observed exact-link coverage:
+- 8,879 source-path occurrences produced 8,791 distinct 23710 identifiers.
+- 780 exact part-number-suffix-to-ROM-code matches: 624 master-code and 156 variant-code matches.
+- 8,011 part numbers have no exact ROM-code match.
+- 66 additional images have exact existing UPREV_ROM_CODE identifier links.
+- 580 image FID → ECU/FID inventory → ECUID → ROM-code chain rows.
+- 814 images have one exact application, 10 have multiple application candidates, and 10,470 have no exact application link.
+
+The full 62,653-row technical family relationship set is retained and projected to 306 MasterROM application-pair matrix cells. There are 189 uniquely resolved image-pair application assignments, 169 ambiguous candidate expansions, and 62,295 pairs with at least one unresolved application endpoint. The graph contains 125,394 nodes and 329,438 edges, with zero unmatched graph references. These unresolved endpoints are not evidence that the ROMs are unrelated.
+
+The user-provided part-number baseline (8,684 distinct / 774 exact / 620 master / 154 variant) differs from the current parser result (8,791 / 780 / 624 / 156). The discrepancy remains open for independent population and extraction-rule reconciliation in WO70120.
+
+### Attach existing tool observations
+
+Any tool output can now be annotated against the shared context by exact image identity. Each JSONL object must carry image_id or decoded_rom_sha256. Supplying both requires them to identify the same image. There is no filename, source_path, model-name, FID-text or similarity fallback.
+
+Example:
+
+\`\`\`powershell
+python tools/masterrom_application_context.py attach --input-jsonl EVIDENCE/reader_trace/observations.jsonl --output-jsonl EVIDENCE/reader_trace/observations_masterrom.jsonl
+python tools/masterrom_application_context.py attach --master-rom-id CD102 --input-jsonl EVIDENCE/reader_trace/observations.jsonl --output-jsonl EVIDENCE/reader_trace/CD102_observations.jsonl
+python tools/masterrom_application_context.py attach --master-rom-id CD102 --include-ambiguous --input-jsonl EVIDENCE/reader_trace/observations.jsonl --output-jsonl EVIDENCE/reader_trace/CD102_candidates.jsonl
+\`\`\`
+
+Programmatic functions are attach_application_context, resolve_image_application_context and attach_observations_to_masterrom in lib.romtool.application_context. By default, MasterROM-scoped selection returns uniquely assigned images only. Ambiguous candidates require explicit opt-in.
+
+### Verification
+
+- The dedicated application-context/provider test step passed 16 tests in GitHub Actions run 46813104552.
+- The aggregate suite in that run executed 348 tests and retained the same three existing failures assigned to WO70121: two stale A2L formula-parity expectations and one SH705x processor-profile golden-output mismatch.
+- The full-catalogue build and artifact upload succeeded in that run.
+- Application context is now a reusable shared provider and attachment API. Existing scanner implementations have not all been changed to emit their own MasterROM-specific views yet; adoption is through the common attachment interface as each tool's output contract is integrated.
