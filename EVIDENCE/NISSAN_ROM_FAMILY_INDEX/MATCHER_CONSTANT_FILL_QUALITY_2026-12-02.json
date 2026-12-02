@@ -1,0 +1,218 @@
+{
+  "schema": "nissan-calibration-lineage-constant-fill-audit-v1",
+  "generated": "2026-12-02",
+  "work_order": "WO90014",
+  "implementation": {
+    "matcher_commit": "4bbd86987a8f7b995b82a6cea7377799d50b395d",
+    "pair_schema_fix_commit": "45032e4327bf9eb711db9e8d56b5617ac309ddc9",
+    "focused_test_fix_commit": "5bc1d0c257e0760433a23d2e2699ea811fcc4c03",
+    "matcher_blob": "55d8dc1cce15e53e23ec9d57052ab3e16ad6c209",
+    "test_blob": "f4469a2d90c0872284e3a07a249da9dfd84f55ba"
+  },
+  "workflow": {
+    "name": "SH705x Scanner & Workbench Regression Tests",
+    "run_id": 46907558203,
+    "head_commit": "5bc1d0c257e0760433a23d2e2699ea811fcc4c03",
+    "conclusion": "success",
+    "focused_matcher_tests": "passed (14 tests)",
+    "synthetic_suite": "passed",
+    "masterrom_regressions": "passed",
+    "mr18_build": "passed",
+    "g35_build": "passed",
+    "provider_build": "passed"
+  },
+  "input": {
+    "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz",
+    "sha256": "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623",
+    "rows": 155276,
+    "unique_images": 541
+  },
+  "classifier": {
+    "method": "SHA-256 comparison against each repeated single-byte payload value 0x00..0xFF at the exact positive endpoint extent.",
+    "chunk_bytes": 65536,
+    "caches": [
+      "expected repeated-byte hashes by extent",
+      "classification by exact (extent_bytes,payload_sha256)"
+    ],
+    "invalid_inputs": "explicitly unchecked, not classified as checked non-uniform",
+    "endpoint_fields": [
+      "payload_uniform_constant_byte",
+      "payload_uniform_constant_byte_checked",
+      "payload_constant_byte_value"
+    ],
+    "quality_counters": [
+      "both_endpoints_nonuniform_candidate_rows",
+      "at_least_one_uniform_endpoint_candidate_rows",
+      "both_endpoints_uniform_candidate_rows",
+      "uniform_payload_endpoint_count",
+      "nonuniform_payload_endpoint_count",
+      "unchecked_payload_endpoint_count",
+      "endpoint_count"
+    ]
+  },
+  "g35": {
+    "cohort": [
+      "ROMIMG:5de214416c9fabd9",
+      "ROMIMG:6c1fd6d397e2fc5e",
+      "ROMIMG:7d73a8d939ee5c7d",
+      "ROMIMG:d52a9d7d0c5e1451"
+    ],
+    "images": 4,
+    "observations": 872,
+    "rom_pairs": 6,
+    "candidate_rows_old": 3320,
+    "candidate_rows_new": 3320,
+    "stable_pair_ids": true,
+    "missing_pair_ids": 0,
+    "extra_pair_ids": 0,
+    "distinct_source_observations": 714,
+    "basis": {
+      "exact_payload_and_geometry": 2104,
+      "exact_payload_representation_conflict": 1200,
+      "same_address_same_geometry_payload_changed": 16
+    },
+    "quality": {
+      "both_endpoints_nonuniform_candidate_rows": 715,
+      "at_least_one_uniform_endpoint_candidate_rows": 2605,
+      "both_endpoints_uniform_candidate_rows": 2593,
+      "exactly_one_uniform_endpoint_candidate_rows": 12,
+      "uniform_payload_endpoint_count": 5198,
+      "nonuniform_payload_endpoint_count": 1442,
+      "unchecked_payload_endpoint_count": 0,
+      "endpoint_count": 6640
+    },
+    "basis_quality": {
+      "exact_payload_and_geometry": {
+        "rows": 2104,
+        "both_nonuniform": 711,
+        "both_uniform": 1393,
+        "exactly_one_uniform": 0
+      },
+      "exact_payload_representation_conflict": {
+        "rows": 1200,
+        "both_nonuniform": 0,
+        "both_uniform": 1200,
+        "exactly_one_uniform": 0
+      },
+      "same_address_same_geometry_payload_changed": {
+        "rows": 16,
+        "both_nonuniform": 4,
+        "both_uniform": 0,
+        "exactly_one_uniform": 12
+      }
+    },
+    "artifact": {
+      "name": "g35-vq35de-clean-year-table-candidates",
+      "id": 15618474242,
+      "bytes": 357465,
+      "archive_sha256": "894ea029609e0651a132afdbd25d29f34895781c69ade95c0e6e991dc07f237f",
+      "retention_days": 90
+    },
+    "outputs": {
+      "table_candidate_pairs": {
+        "rows": 3320,
+        "bytes": 2873123,
+        "sha256": "8bc9bed60aeab1cb8dd2f03ca1fac07086109255ee5fc6e0d322dae8196ab884"
+      },
+      "rom_pair_candidate_summary": {
+        "rows": 6,
+        "bytes": 1721,
+        "sha256": "fa463664fbe892a989059dc6dada9b44c5368bce9bda8db4fd75c9e0328568e6"
+      },
+      "run_manifest": {
+        "bytes": 4422,
+        "sha256": "2d58ae8349886fed9ed89b241420699601b88ad47f908545d53060f9b3941e50"
+      }
+    }
+  },
+  "mr18": {
+    "cohort": [
+      "ROMIMG:50acb08f0e913a04",
+      "ROMIMG:b515a81f80bb3299",
+      "ROMIMG:bfe037e8e6c389e2"
+    ],
+    "images": 3,
+    "observations": 872,
+    "rom_pairs": 3,
+    "candidate_rows_old": 3100,
+    "candidate_rows_new": 3100,
+    "stable_pair_ids": true,
+    "missing_pair_ids": 0,
+    "extra_pair_ids": 0,
+    "basis": {
+      "exact_payload_and_geometry": 1792,
+      "exact_payload_representation_conflict": 1263,
+      "same_address_same_geometry_payload_changed": 45
+    },
+    "quality": {
+      "both_endpoints_nonuniform_candidate_rows": 756,
+      "at_least_one_uniform_endpoint_candidate_rows": 2344,
+      "both_endpoints_uniform_candidate_rows": 2332,
+      "exactly_one_uniform_endpoint_candidate_rows": 12,
+      "uniform_payload_endpoint_count": 4676,
+      "nonuniform_payload_endpoint_count": 1524,
+      "unchecked_payload_endpoint_count": 0,
+      "endpoint_count": 6200
+    },
+    "basis_quality": {
+      "exact_payload_and_geometry": {
+        "rows": 1792,
+        "both_nonuniform": 727,
+        "both_uniform": 1065,
+        "exactly_one_uniform": 0
+      },
+      "exact_payload_representation_conflict": {
+        "rows": 1263,
+        "both_nonuniform": 0,
+        "both_uniform": 1263,
+        "exactly_one_uniform": 0
+      },
+      "same_address_same_geometry_payload_changed": {
+        "rows": 45,
+        "both_nonuniform": 29,
+        "both_uniform": 4,
+        "exactly_one_uniform": 12
+      }
+    },
+    "artifact": {
+      "name": "mr18-table-cohort",
+      "id": 15619112960,
+      "bytes": 353986,
+      "archive_sha256": "b3584bee064465fc14c2b42ee590c25df802ad4df741bcb0a87e895aeade546d",
+      "retention_days": 90
+    },
+    "outputs": {
+      "table_candidate_pairs": {
+        "rows": 3100,
+        "bytes": 2570387,
+        "sha256": "02701e3fc77d5236d25eeb2dbb140334167f1d30a52c43fc18a707aebb712616"
+      },
+      "rom_pair_candidate_summary": {
+        "rows": 3,
+        "bytes": 1360,
+        "sha256": "21139e03cbcc69b7ade48e334105cd85b758dcf3df4778a07f0b2943642e213c"
+      },
+      "cohort_json": {
+        "bytes": 52556,
+        "sha256": "4d77a98552e2a623aba538244b98dd31d01e3cb3714800e0bd88e37ba1bf90ec"
+      },
+      "run_summary_json": {
+        "bytes": 6399,
+        "sha256": "9a39f81379ff6bba5b1210c25fbe9d263ae1afeb4fc6c59637ac80f66bbf8607"
+      }
+    }
+  },
+  "stability": {
+    "pair_ids_unchanged": true,
+    "candidate_counts_unchanged": true,
+    "match_basis_counts_unchanged": true,
+    "semantic_equivalence_asserted_rows": 0,
+    "unchecked_endpoints": 0
+  },
+  "limitations": [
+    "Constant-byte flags describe payload information quality only, not calibration meaning.",
+    "The 715 G35 and 756 MR18 both-nonuniform pair rows remain hypotheses.",
+    "No axis conversion, physical name/unit, query source, reader, RAM or consumer semantics were promoted.",
+    "No ROM rescan or all-541-image comparison was run."
+  ]
+}

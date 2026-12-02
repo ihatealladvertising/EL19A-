@@ -265,43 +265,48 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 ## 14. Current resumption checkpoint
 
 **Checkpoint date:** 2026-12-02 (Montevideo local date)  
-**Authority branch:** `main`  
-**Current technical phase:** **Phase B/D — verified MasterROM application context is now joined to a bounded, provenance-screened G35/VQ35DE cohort. The first four-image matcher run is complete; no semantic evolution event has been established.**  
-**Current gate:** `CONTROL/INTEGRATION_STATUS.md` remains **UNLOCKED**. The three Worker 1/2/3 FIFOs remain empty; coordinator WOs are maintained separately and do not change those queues.
+**Authority branch:** main  
+**Current technical phase:** **Phase B/D — constant-byte payload quality is native to the shared matcher. The G35 and MR18 bounded reruns preserve every candidate ID; next is target-level evidence joining for non-uniform pair hypotheses.**  
+**Current gate:** CONTROL/INTEGRATION_STATUS.md remains **UNLOCKED**. Worker 1/2/3 FIFOs remain empty; coordinator WOs remain separate.
 
-### Completed work orders and reusable artifacts
+### Completed programme and coordinator work orders
 
-- **WO90008 — CLOSED.** Reconciled 8,791 distinct 23710 source-path P/Ns: 780 exact UpRev ROM-code suffix matches (624 master / 156 variant) and 8,011 unmatched. Published deterministic ranked manifest covering the 8,011 targets in 401 batches, max 20 per batch.
-- **WO90009 / WO90010 — CLOSED with provider limitation.** PartSouq and NissanPartsDeal each received the same exact frozen batch-0001 set of 20 targets. All 40 requests are recorded as `PAGE_UNAVAILABLE`, not negative fitment results. Zero positive claims; canonical ledger unchanged.
-- **WO90011 — CLOSED.** MasterROM application-context provider and external catalogue regressions pass. Latest current-main build is run [46903131456](https://github.com/ihatealladvertising/EL19A-/actions/runs/46903131456), commit `558d45cec73df10e37f37d8143d16af5e563c5b9`, artifact `masterrom-application-context` ID `15617880255`, archive SHA-256 `1cfffa3351fe2bca5159a7768b6946ff0c4a84e6ae52a65d4c6d0eeb49d086da`. ZIP integrity passed; context JSON SHA-256 `26e0d7b1fa3c634b1f37172778f9c806b316560c741e91e4d5d2234965afa150`; context manifest SHA-256 `5e4fe7937737e7311a6a5994b9456800b87145378499966b0e127a5c28935cbd`; graph manifest SHA-256 `c9aec9c29909db993412b89534de2de3f7094ce616f86a5db6be6337a17013dc`. Graph contains 127,729 nodes / 337,766 edges / 100,850 source records / 181,679 resolved references / zero unmatched references. The input manifest pins the 695-row external claims ledger at 716,125 bytes / SHA-256 `801deeec5e88859f180cb31390faf9fd16025810b27b76f8011a026c80c46f47`. Provider summary: 695 included post-2000 claims, 694 distinct P/Ns, 533 exact matched images, 534 image/P-N association rows, 49 applications, 26 directed supersessions; `masterrom_membership_changed=false`. No exact external catalogue P/N link exists for any of the nine selected G35 images.
-- **WO70122 — CLOSED.** Separate MR18 pilot: EL19A/EL13A/8W83B, 872 table observations, 3 ROM pairs and 3,100 candidate observation-pair rows. 727 exact-payload/compatible-geometry rows have non-uniform payloads; they remain hypotheses, not confirmed logical calibration matches.
-- **WO70123 — CLOSED.** XML/A2L document-independence audit classifies 316 document records: 73 independent, 71 inherited, 164 near-duplicate, 4 copied A2L and 4 unknown primary classes. The audited index has no independent A2L/XML doc for the MR18 EL19A/EL13A/8W83B images.
-- **WO70124 — CLOSED.** Primary cohort G35/VQ35DE: 9 FULL_GEOMETRY images / 9 distinct hashes / clean years 2003, 2004 and 2006 / AT and MT. Fallback 350Z/VQ35DE: 19 images / clean years 2003 and 2006. Cohort selection itself did not assert chronology or table equivalence.
-- **WO90012 — CLOSED.** Application-aware cohort input reconciliation joined all nine primary cohort images to the latest MasterROM context. Four have both conflict-free normalized year and unique MasterROM application (872 table observations); five preserve conflicting year strings and multiple candidate MasterROM IDs and are excluded from this run. The four clean images are 2003 AT (AM607), 2003 AT (AM905), 2004 AT (AM91A) and 2006 MT (CM37A). Their six possible pairs include three AT↔MT comparisons (transmission-confounded) and no same-MasterROM multi-revision pair. Five distinct G35 XML docs (CE806, CE810, CE811, CF000, CF42C) are independently classified at document source level; that is not proof that every declaration applies to every target ROM.
-- **WO90013 — CLOSED.** Existing matcher was run on exactly the four clean G35 images and pinned full-geometry source (155,276 rows / 541 layouts; SHA-256 `3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623`). Run [46903131456](https://github.com/ihatealladvertising/EL19A-/actions/runs/46903131456) succeeded, including compile, MasterROM regressions, synthetic suite, MR18 pilot, G35 matcher and current-main provider build. G35 artifact `g35-vq35de-clean-year-table-candidates` ID `15615878324`, 353,147 bytes, archive SHA-256 `c82981934e64365b022ad4d2fdfe54b2ff2d831d7ce5fa07006a78e8e2ba7146`. It contains 3,320 detailed candidate observation-pair rows and six ROM-pair summaries. The detail has 3,320 unique pair IDs, 714 distinct source observations, zero missing/extra cohort images and zero semantic-equivalence assertions.
-  - Matcher basis totals: 2,104 exact payload + compatible geometry; 1,200 exact payload + representation conflict; 16 same-address/same-geometry with changed payload.
-  - Independent constant-byte audit: 1,393/2,104 exact-compatible rows are uniform fills; all 1,200 representation-conflict rows are uniform fills; 12/16 changed-payload rows have one uniform endpoint. Thus 2,605/3,320 candidates have at least one constant-byte endpoint, while 715 rows have two non-uniform endpoints (711 exact-compatible + 4 changed-payload). The 715 remain hypotheses; the 3,320 rows refer to 714 observations and are not a count of unique calibrations.
-  - Matrix caveat: three pairs compare 2006 MT to earlier AT ROMs; the two 2003 images belong to different MasterROM applications. This small subset cannot establish model-year causation or same-application revision history. Matcher does not inspect axis conversions, reader/query paths or target semantics.
-  - Audit report: `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/G35_VQ35DE_CANDIDATE_AUDIT_2026-12-02.md`; JSON companion has per-pair results and source/artifact pins.
+- WO90008: **CLOSED** — 8,791 distinct 23710 path part numbers; 780 exact UpRev-code matches; 8,011 unmatched; 401 ranked batches.
+- WO90009 / WO90010: **CLOSED with provider limitation** — same 20 exact batch-0001 targets on PartSouq and NissanPartsDeal; all 40 attempts PAGE_UNAVAILABLE, zero positive claims.
+- WO90011: **CLOSED** — current MasterROM application-context provider and regressions verified; 695 external claims / 694 distinct P/Ns / 533 exact matched images / 534 image-P/N links / 49 applications / 26 supersession links; no MasterROM membership change.
+- WO90012: **CLOSED** — four G35/VQ35DE images had clean year and unique application context; five ambiguous cohort images excluded without coercion.
+- WO90013: **CLOSED** — initial four-image G35 pilot (3,320 candidate rows / six ROM pairs) and three-image MR18 pilot (3,100 rows / three pairs) completed. No semantic equivalence asserted.
+- WO90014: **CLOSED** — shared matcher now emits exact repeated-byte endpoint classifications and reconciled pair/run quality counters. Final Actions run [46907558203](https://github.com/ihatealladvertising/EL19A-/actions/runs/46907558203) succeeded end-to-end, including compile, MasterROM regressions, 14 focused matcher tests, synthetic suite, bounded MR18/G35 reruns and provider rebuild.
 
-### Coordinator WO register
+### WO90014 matcher-quality result
+
+The full-geometry input remains pinned to SHA-256 3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623 (155,276 rows / 541 images). The classifier checks each repeated byte value 0x00–0xFF at the exact positive extent using 64 KiB chunks and caches extent hashes and exact extent/hash classifications. Invalid inputs remain explicitly unchecked.
+
+**G35/VQ35DE:** four images / 872 observations / six ROM pairs / 3,320 candidate rows. Basis counts remain 2,104 exact payload+compatible geometry; 1,200 representation conflicts; 16 same-address/geometry changed-payload. Fill audit: 715 both-endpoint non-uniform rows; 2,593 both-uniform rows; 12 with one uniform endpoint. Endpoints: 5,198 uniform / 1,442 checked non-uniform / 0 unchecked.
+
+**MR18 (EL19A/EL13A/8W83B):** three images / 872 observations / three ROM pairs / 3,100 candidate rows. Basis counts remain 1,792 exact-compatible; 1,263 representation conflicts; 45 same-address/geometry changed-payload. Fill audit: 756 both-endpoint non-uniform rows; 2,332 both-uniform rows; 12 with one uniform endpoint. Endpoints: 4,676 uniform / 1,524 checked non-uniform / 0 unchecked.
+
+Every G35 and MR18 candidate pair ID is preserved exactly compared with the pre-annotation artifacts; no rows were added or removed. Independent endpoint-hash audit, per-pair/run counter reconciliation and artifact ZIP/hash/row-count checks passed. No row asserts semantic equivalence. Full report and pins: MATCHER_CONSTANT_FILL_QUALITY_2026-12-02.md and .json.
+
+### Coordinator work-order register
 
 | WO | State | Purpose |
 |---|---|---|
-| WO90008 | CLOSED | Deterministic reconciliation/ranking of all unmatched 23710 P/Ns. |
-| WO90009 | CLOSED / PAGE_UNAVAILABLE | PartSouq exact lookup batch 0001. |
-| WO90010 | CLOSED / PAGE_UNAVAILABLE | NissanPartsDeal exact lookup batch 0001. |
-| WO90011 | CLOSED | Current-main MasterROM application-context build and provider regressions. |
-| WO90012 | CLOSED | Four-image application/year/source input reconciliation. |
-| WO90013 | CLOSED | Four-image G35 structural/payload candidate pilot. |
-| WO90014 | RESERVED — next | Add endpoint constant-byte flags and reconciled fill counts to the existing matcher, tests and bounded G35/MR18 reruns. |
+| WO90008 | CLOSED | Unmatched 23710 path manifest. |
+| WO90009 | CLOSED / PAGE_UNAVAILABLE | PartSouq batch 0001. |
+| WO90010 | CLOSED / PAGE_UNAVAILABLE | NissanPartsDeal batch 0001. |
+| WO90011 | CLOSED | Current MasterROM application-context provider. |
+| WO90012 | CLOSED | Application/year/source-clean G35 input selection. |
+| WO90013 | CLOSED | Initial G35 bounded candidate pilot. |
+| WO90014 | CLOSED | Native repeated-byte endpoint flags and G35/MR18 reruns. |
+| WO90015 | RESERVED — next | Join non-uniform G35/MR18 candidates to exact source, axis, XML, reader/query/RAM and consumer evidence. |
 
-All coordinator WOs remain outside the worker FIFOs. No integration gate change or queue assignment is required.
+All coordinator WOs remain outside worker FIFOs. No integration gate change is required.
 
 ### Separate CI state
 
-The technical SH705x Scanner & Workbench workflow run 46903131456 is green, including both bounded matcher artifacts and the current MasterROM provider snapshot. The separate Work-Order Metadata Validation workflow remains red for legacy metadata defects in `WO70110.md` and `WO70111.md` (missing strict v4 JSON blocks) and `WO70116.md` (prose status `CLOSED — BOUNDED COMPLETE` instead of the required enum `CLOSED`). The validator failed before the registry/sidecar tests, which were skipped. This unrelated legacy cleanup is not represented as a green repository-wide check and is not silently folded into WO90014.
+The technical SH705x workflow is green on run 46907558203. The separate Work-Order Metadata Validation workflow still has known legacy failures in WO70110/WO70111 (missing strict v4 metadata blocks) and WO70116 (prose close status rather than strict enum). These remain separate legacy clean-up, not matcher technical regressions.
 
-### Next exact action — WO90014
+### Next exact action — WO90015
 
-Add exact repeated-byte payload flags to each candidate endpoint using only `payload_sha256` and the exact `extent_bytes`, with cached digest tests for all 256 byte values. Append pair/run statistics for both-nonuniform, at-least-one-uniform and both-uniform rows/endpoints; preserve all candidate rows and original basis/confidence. Add focused synthetic tests, update the existing CI workflow, and rerun only the bounded four-image G35 and three-image MR18 cohorts against the same pinned full-geometry source. No all-541 scan, semantic label, axis conversion or evolution event is authorized. The current 715 non-uniform G35 rows remain candidate hypotheses until later target-level query/axis/reader evidence is joined.
+Start from the 715 both-endpoint non-uniform G35 pair rows and 756 MR18 pair rows only. Reconcile exact observation IDs to the pinned full-geometry source, inventory actual axis fields and exact axis payload/placement evidence, join XML/A2L declarations only where exact image/source provenance supports the link, and inspect existing reader/query/RAM/consumer evidence for those exact decoded ROMs. Do not borrow EL19A reader semantics for other firmware. Produce evidence-coverage counts and an explicit shortlist or no-go; do not create semantic/evolution events in this task.
