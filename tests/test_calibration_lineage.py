@@ -74,6 +74,13 @@ class CalibrationLineageTests(unittest.TestCase):
         self.assertEqual(len(pairs), 1)
         self.assertEqual(summary["unique_images_selected"], 2)
 
+    def test_cohort_images_without_table_rows_are_explicit(self):
+        pairs, _, summary = build_table_candidate_pairs(
+            [table("ROM_A", "4096", "a" * 64)], ["ROM_A", "ROM_MISSING"]
+        )
+        self.assertEqual(summary["cohort_images_with_rows"], ["ROM_A"])
+        self.assertEqual(summary["cohort_images_without_rows"], ["ROM_MISSING"])
+
     def test_hash_pinned_gzip_reader(self):
         sample = table("ROM_A", "4096", "a" * 64)
         fields = list(sample)
