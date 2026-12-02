@@ -1,6 +1,9 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
-from lib.romtool.evidence_graph import build_graph_snapshot
+from lib.romtool.evidence_graph import build_graph_snapshot, write_graph_snapshot
 
 
 class EvidenceGraphTests(unittest.TestCase):
@@ -59,6 +62,25 @@ class EvidenceGraphTests(unittest.TestCase):
         self.assertEqual(snapshot["manifest"]["available_source_count"], 0)
         self.assertEqual(snapshot["manifest"]["unavailable_source_count"], 1)
         self.assertEqual(snapshot["source_summaries"][0]["reason"], "source file absent")
+
+    def test_serialized_snapshot_is_stable_and_manifest_pins_outputs(self):
+        snapshot = build_graph_snapshot([{
+            "source_id": "catalogue",
+            "source_hash": "f" * 64,
+            "evidence_class": "target",
+            "records": [{"obj_id": "obj:test", "artifact_id": "rom:test"}],
+        }])
+        with tempfile.TemporaryDirectory() as first_dir, tempfile.TemporaryDirectory() as second_dir:
+            first = write_graph_snapshot(snapshot, first_dir)
+            second = write_graph_snapshot(snapshot, second_dir)
+            self.assertEqual(first["outputs"], second["outputs"])
+            for name, details in first["outputs"].items():
+                payload = (Path(first_dir) / name).read_bytes()
+                self.assertEqual(len(payload), details["bytes"])
+                import hashlib
+                self.assertEqual(hashlib.sha256(payload).hexdigest(), details["sha256"])
+            manifest = json.loads((Path(first_dir) / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["outputs"], first["outputs"])
 
     def test_available_source_requires_hash_and_unique_source_id(self):
         with self.assertRaises(ValueError):
