@@ -61,7 +61,18 @@ decoded image FID
   -> explicit MasterROM_ID
 \`\`\`
 
-This is a separate typed chain, not a fallback for the part-number bridge. A missing stage remains explicitly unresolved.
+This is a separate typed chain, not a fallback for either ROM-code path. A missing stage remains explicitly unresolved.
+
+Existing exact ROM-code path:
+
+```text
+family-index image identifier link (UPREV_ROM_CODE)
+  -> exact normalized ROM code
+  -> matched ROM-code catalogue row
+  -> explicit MasterROM_ID
+```
+
+Only `EXACT_CATALOGUE_CODE_MATCH` and `EXACT_CATALOGUE_CODE_VIA_ECUID` links in the `UPREV_ROM_CODE` namespace are accepted. Prefix candidates are not promoted to application membership.
 
 ## 4. Graph identities
 
@@ -98,6 +109,7 @@ Query it:
 \`\`\`powershell
 python tools/masterrom_application_context.py query --master-rom-id CD102
 python tools/masterrom_application_context.py query --part-number 23710-8J164
+python tools/masterrom_application_context.py query --rom-code CD102
 python tools/masterrom_application_context.py query --image-id ROMIMG:...
 \`\`\`
 
@@ -119,6 +131,6 @@ Supersessions, alternatives, market variants and multiple fitments remain many-t
 
 ## 8. Current limitations
 
-The additive provider, typed-provider adapter, per-application image memberships, image-pair relationship enrichment and graph identity integration are implemented. The first full-corpus run processed 11,294 images and found 8,791 distinct 23710 tokens, 780 exact ROM-code matches (624 master / 156 variant), but its initial build preceded the application relationship-matrix/graph extension. The supplied baseline (8,684 / 774 / 620 / 154) therefore remains discrepant and requires exact parser-population reconciliation. The expanded full-corpus graph snapshot is being validated by CI. Public catalogue expansion and broad tool query integration remain subsequent work.
+The additive provider, typed-provider adapter, per-application image memberships, exact existing-ROM-code links, image-pair relationship enrichment and graph identity integration are implemented. A first full-corpus run processed 11,294 images and found 8,791 distinct 23710 tokens, 780 exact suffix-to-ROM-code matches (624 master / 156 variant). This differs from the user-supplied 8,684 / 774 / 620 / 154 baseline and must be reconciled by WO70120 before treating either population as final. The relationship-matrix/graph extension and exact existing-code path are being validated on the next CI snapshot. Public catalogue expansion and broad tool query integration remain subsequent work.
 
 No ROM binaries, family-index relationship scores, calibration Findings, A2L/XML declarations or released EL19A definitions are modified by this model.
