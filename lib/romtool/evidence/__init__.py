@@ -10,6 +10,7 @@ from .diagnostic_provider import DiagnosticProvider
 from .provider import (
     AVAILABLE,
     UNAVAILABLE,
+    EVIDENCE_CLASS_CATALOGUE,
     EVIDENCE_CLASS_CROSS_ARCH,
     EVIDENCE_CLASS_DONOR,
     EVIDENCE_CLASS_HEURISTIC,
@@ -19,6 +20,7 @@ from .provider import (
     ProviderResult,
     sha256_file,
 )
+from .masterrom_provider import MasterRomApplicationContextProvider
 from .reader_trace_provider import ReaderTraceProvider
 from .variant_provider import VariantProvider
 
@@ -27,6 +29,7 @@ __all__ = [
     "DiagnosticProvider",
     "ReaderTraceProvider",
     "VariantProvider",
+    "MasterRomApplicationContextProvider",
     "Provider",
     "ProviderError",
     "ProviderResult",
@@ -34,6 +37,7 @@ __all__ = [
     "AVAILABLE",
     "UNAVAILABLE",
     "EVIDENCE_CLASS_TARGET",
+    "EVIDENCE_CLASS_CATALOGUE",
     "EVIDENCE_CLASS_DONOR",
     "EVIDENCE_CLASS_CROSS_ARCH",
     "EVIDENCE_CLASS_HEURISTIC",
