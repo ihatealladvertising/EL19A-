@@ -15,6 +15,8 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Optional, Sequence
 
+from .evidence_graph import build_graph_snapshot, write_graph_snapshot
+
 SCHEMA = "nissan-masterrom-application-context-v1"
 PART_NUMBER_RE = re.compile(r"(?<![A-Z0-9])23710[-_ ]?([A-Z0-9]{5})(?![A-Z0-9])", re.I)
 
@@ -620,11 +622,18 @@ def write_context(context: Mapping[str, Any], out_dir: str | Path) -> dict[str, 
     payload = (json.dumps(context, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
     target = output / "nissan_masterrom_application_context.json"
     target.write_bytes(payload)
+    graph_dir = output / "nissan_masterrom_application_graph"
+    graph_snapshot = build_graph_snapshot([context_graph_source(context)])
+    graph_manifest = write_graph_snapshot(graph_snapshot, graph_dir)
     manifest = {
         "schema": SCHEMA + "-manifest",
         "context_sha256": context.get("context_sha256"),
         "summary": context.get("summary", {}),
         "outputs": {target.name: {"bytes": len(payload), "sha256": sha256_bytes(payload)}},
+        "application_graph": {
+            "directory": graph_dir.name,
+            "manifest": graph_manifest,
+        },
         "input_sources": context.get("input_sources", {}),
     }
     manifest_bytes = (json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
