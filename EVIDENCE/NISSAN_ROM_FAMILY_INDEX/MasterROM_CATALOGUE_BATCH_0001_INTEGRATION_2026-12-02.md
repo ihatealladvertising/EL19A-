@@ -1,6 +1,6 @@
 # MasterROM Catalogue Batch 0001 — Integration Checkpoint (2026-12-02)
 
-**Status:** PARTIAL — provider input reconciliation complete; current full-corpus rebuild and focused test execution are blocked by the available runtime.  
+**Status:** CLOSED — provider input reconciliation, focused regressions and current-main provider build are verified.  
 **Work order:** WO90011  
 **Purpose:** compile the two bounded provider acquisition results and validate the existing application-context boundary without inventing fitment claims.
 
@@ -136,3 +136,8 @@ The archive was ZIP-tested and all six entries (context JSON, context manifest, 
 PartSouq and NissanPartsDeal batch 0001 remain 20 `PAGE_UNAVAILABLE` attempts each; neither returned a positive claim. No source-ledger row was appended, replaced or removed. The nine selected G35/VQ35DE images have no exact external-catalogue image-part-number links in this snapshot. No ROM-code assignment, FID/ECUID assignment, decoded-image identity, family membership or calibration semantic was altered by this work.
 
 **Disposition: WO90011 CLOSED — BOUNDED COMPLETE.**
+
+
+## 8. Latest current-main artifact refresh — 2026-12-02
+
+The subsequent workflow run [46903131456](https://github.com/ihatealladvertising/EL19A-/actions/runs/46903131456) completed SUCCESS at head `558d45cec73df10e37f37d8143d16af5e563c5b9`. Its provider build produced artifact `15617880255` (`masterrom-application-context`, 33,071,106 bytes, archive SHA-256 `1cfffa3351fe2bca5159a7768b6946ff0c4a84e6ae52a65d4c6d0eeb49d086da`). ZIP integrity and the internal context/manifest/graph hashes, byte lengths and record counts were revalidated. The new artifact reproduces the previous current-input context, graph and external-ledger hashes exactly and is the preferred current-main snapshot.
