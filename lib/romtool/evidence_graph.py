@@ -90,6 +90,7 @@ def build_graph_snapshot(sources: Iterable[Mapping[str, Any]]) -> dict[str, Any]
     edges: list[dict[str, Any]] = []
     unmatched: list[dict[str, Any]] = []
     entity_ids: set[str] = set()
+    entity_nodes: set[tuple[str, str]] = set()
     pending_refs: list[tuple[str, str, str, str]] = []
     source_summaries: list[dict[str, Any]] = []
 
@@ -150,13 +151,16 @@ def build_graph_snapshot(sources: Iterable[Mapping[str, Any]]) -> dict[str, Any]
                     continue
                 identity = str(identity)
                 entity_ids.add(identity)
-                nodes.append({
-                    "node_id": identity,
-                    "node_type": entity_type,
-                    "identity_field": field,
-                    "identity_value": identity,
-                    "evidence_class": source["evidence_class"],
-                })
+                entity_key = (identity, entity_type)
+                if entity_key not in entity_nodes:
+                    entity_nodes.add(entity_key)
+                    nodes.append({
+                        "node_id": identity,
+                        "node_type": entity_type,
+                        "identity_field": field,
+                        "identity_value": identity,
+                        "evidence_class": source["evidence_class"],
+                    })
                 edges.append({
                     "edge_id": "edge:" + sha256_json([row_id, identity, "observes"]),
                     "source": row_id,
