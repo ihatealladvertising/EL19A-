@@ -107,7 +107,8 @@ def build_table_candidate_pairs(
     conflict classes. Same-address/same-geometry rows with different payloads
     are weak candidates only. No candidate asserts semantic equivalence.
     """
-    selected = set(str(x) for x in image_ids) if image_ids else None
+    requested = sorted(set(str(x) for x in image_ids)) if image_ids else None
+    selected = set(requested) if requested is not None else None
     materialized = [dict(row) for row in rows if not selected or str(row.get("image_id")) in selected]
     materialized.sort(key=lambda r: (
         str(r.get("image_id", "")),
@@ -225,10 +226,14 @@ def build_table_candidate_pairs(
             summary["same_address_geometry_payload_changes"] += 1
 
     rom_pairs = [aggregates[key] for key in sorted(aggregates)]
+    observed_images = {str(r.get("image_id") or "") for r in materialized}
     summary = {
         "schema": SCHEMA,
+        "requested_image_ids": requested,
+        "cohort_images_with_rows": sorted(observed_images),
+        "cohort_images_without_rows": sorted(set(requested or []) - observed_images),
         "input_rows_selected": len(materialized),
-        "unique_images_selected": len({str(r.get("image_id") or "") for r in materialized}),
+        "unique_images_selected": len(observed_images),
         "images_with_multiple_rom_hashes": sorted(k for k, v in image_hashes.items() if len(v) > 1),
         "candidate_pair_rows": len(pairs),
         "rom_pairs_with_candidates": len(rom_pairs),
