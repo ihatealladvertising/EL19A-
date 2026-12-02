@@ -1,0 +1,405 @@
+{
+  "generator": "tools/reader_trace_static_flow_adapter.py::build_v02_trace_graph",
+  "immutable_v0_2_artifacts": {
+    "EL19A_F501_0F10E.reader_trace.v0_2.json": "6c19aefeef95c56e86fc9ccebc67d291b432079301d51948c7fbbc7aaf4c66c0",
+    "EL19A_F501_10F8A.reader_trace.v0_2.json": "d61c359d9eb2a5468eb94e3c1a207ca5f68c7105eee564fb33947e477744d612"
+  },
+  "rom": {
+    "path": "VERSA f501.bin",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "schema": "sh705x-reader-trace-call-state-alternatives-v1",
+  "targets": [
+    {
+      "call_pc": 547630,
+      "call_state_boundaries": [],
+      "cfg_call_site_state_status": "processor_resolved_exact_match",
+      "cfg_resolved_inputs": [
+        {
+          "basis": "derived",
+          "branch_condition_nodes": [],
+          "confidence": "high",
+          "evidence_refs": [
+            "ev:cfg-backend-decode"
+          ],
+          "merge_resolution_statuses": [
+            "not_a_merge"
+          ],
+          "path_variant_ids": [
+            "callpath-85B2E-entry-85B2A"
+          ],
+          "register": "R2",
+          "value": 142864,
+          "value_origin": "pool_u32@0x85B2C=0x00022E10"
+        },
+        {
+          "basis": "derived",
+          "branch_condition_nodes": [],
+          "confidence": "high",
+          "evidence_refs": [
+            "ev:cfg-backend-decode"
+          ],
+          "merge_resolution_statuses": [
+            "not_a_merge"
+          ],
+          "path_variant_ids": [
+            "callpath-85B2E-entry-85B2A"
+          ],
+          "register": "R4",
+          "value": 61710,
+          "value_origin": "pool_u32@0x85B2A=0x0000F10E"
+        }
+      ],
+      "cfg_state_alternatives": [
+        {
+          "block_id": "blk-85B2A",
+          "branch_condition_node": null,
+          "delay_slot": {
+            "instruction_status": "supported",
+            "pc": 547632,
+            "reason": null,
+            "status": "present",
+            "word_hex": "0x650C"
+          },
+          "delay_slot_written_registers": [],
+          "evidence_refs": [
+            "ev:cfg-backend-decode"
+          ],
+          "helper_ea": 142864,
+          "helper_entry_arguments": [
+            {
+              "pre_delay_slot_value": 142864,
+              "register": "R2",
+              "value": 142864,
+              "value_origin": "pool_u32@0x85B2C=0x00022E10",
+              "written_in_delay_slot": false
+            },
+            {
+              "pre_delay_slot_value": 61710,
+              "register": "R4",
+              "value": 61710,
+              "value_origin": "pool_u32@0x85B2A=0x0000F10E",
+              "written_in_delay_slot": false
+            }
+          ],
+          "helper_entry_status": "modeled_after_delay_slot",
+          "helper_resolution_status": "resolved_indirect_target",
+          "incoming_edge_id": null,
+          "is_back_edge": false,
+          "memory_event_count": 0,
+          "merge_at_pc": null,
+          "merge_confidence": "not_applicable",
+          "merge_id": null,
+          "merge_resolution_status": "not_a_merge",
+          "path_basis": "derived",
+          "path_confidence": "high",
+          "path_status": "bounded_path_observation",
+          "path_variant_id": "callpath-85B2E-entry-85B2A",
+          "pre_call_origins": {
+            "R0": "unknown",
+            "R1": "unknown",
+            "R10": "unknown",
+            "R11": "unknown",
+            "R12": "unknown",
+            "R13": "unknown",
+            "R14": "unknown",
+            "R15": "unknown",
+            "R2": "pool_u32@0x85B2C=0x00022E10",
+            "R3": "unknown",
+            "R4": "pool_u32@0x85B2A=0x0000F10E",
+            "R5": "unknown",
+            "R6": "unknown",
+            "R7": "unknown",
+            "R8": "unknown",
+            "R9": "unknown"
+          },
+          "pre_call_register_values": {
+            "R0": null,
+            "R1": null,
+            "R10": null,
+            "R11": null,
+            "R12": null,
+            "R13": null,
+            "R14": null,
+            "R15": null,
+            "R2": 142864,
+            "R3": null,
+            "R4": 61710,
+            "R5": null,
+            "R6": null,
+            "R7": null,
+            "R8": null,
+            "R9": null
+          },
+          "predecessor_block_id": null,
+          "state_id": "entry-85B2A"
+        }
+      ],
+      "cfg_state_consensus": "single_path",
+      "entry_pc": 547626,
+      "helper_ea": 142864,
+      "helper_symbol": "sub_22E10",
+      "label": "EL19A_F501_0F10E",
+      "source_artifact": "EVIDENCE/READER_TRACE_V0_2/EL19A_F501_0F10E.reader_trace.v0_2.json",
+      "state_sources": {
+        "cfg_available": true,
+        "cfg_state_alternatives": "primary_path_specific_cfg_observation",
+        "linear_static_flow": "corroborating_independent_linear_document",
+        "static_flow_available": true
+      },
+      "static_flow_corroboration": {
+        "evidence_refs": [
+          "ev:static-flow-production-0F10E"
+        ],
+        "ram_inputs": [
+          {
+            "address_domain": "ram_ea",
+            "address_ref": "0xFFFF84B8",
+            "basis": "derived",
+            "evidence_refs": [
+              "ev:static-flow-production-0F10E"
+            ],
+            "ram_address": 4294935736,
+            "value_origin": "U?[FFFF84B8]",
+            "width": "unknown"
+          }
+        ],
+        "register_inputs": [
+          {
+            "address_ref": "static-flow-query-ram-FFFF84B8",
+            "basis": "derived",
+            "evidence_refs": [
+              "ev:static-flow-production-0F10E"
+            ],
+            "register": "R5",
+            "value_origin": "r5<-FFFF84B8"
+          }
+        ],
+        "result_destinations": [
+          {
+            "basis": "derived",
+            "confidence": "medium",
+            "evidence_refs": [
+              "ev:static-flow-production-0F10E"
+            ],
+            "ram_address": 4294912502,
+            "source_register": "R2",
+            "taint": true,
+            "width": "b",
+            "write_pc": 547642
+          },
+          {
+            "basis": "derived",
+            "confidence": "medium",
+            "evidence_refs": [
+              "ev:static-flow-production-0F10E"
+            ],
+            "ram_address": 4294916014,
+            "source_register": "R2",
+            "taint": true,
+            "width": "b",
+            "write_pc": 547648
+          }
+        ],
+        "status": "selected_exact_call"
+      },
+      "static_flow_sha256": "d50e2cc991f326fb987ac720d15953bbd85692826ac1225c3134d261f37ca463",
+      "target_ea": 61710
+    },
+    {
+      "call_pc": 411864,
+      "call_state_boundaries": [
+        {
+          "at_node": null,
+          "boundary_id": "register-origin-unknown",
+          "reason": "No exact per-call register query origin is proven at this call site.",
+          "required_evidence": "Pinned register/RAM origin provenance from static flow or CFG path.",
+          "status": "unresolved"
+        }
+      ],
+      "cfg_call_site_state_status": "processor_resolved_exact_match",
+      "cfg_resolved_inputs": [
+        {
+          "basis": "derived",
+          "branch_condition_nodes": [],
+          "confidence": "high",
+          "evidence_refs": [
+            "ev:cfg-backend-decode"
+          ],
+          "merge_resolution_statuses": [
+            "not_a_merge"
+          ],
+          "path_variant_ids": [
+            "callpath-648D8-entry-648CC"
+          ],
+          "register": "R2",
+          "value": 143276,
+          "value_origin": "pool_u32@0x648D6=0x00022FAC"
+        },
+        {
+          "basis": "derived",
+          "branch_condition_nodes": [],
+          "confidence": "high",
+          "evidence_refs": [
+            "ev:cfg-backend-decode"
+          ],
+          "merge_resolution_statuses": [
+            "not_a_merge"
+          ],
+          "path_variant_ids": [
+            "callpath-648D8-entry-648CC"
+          ],
+          "register": "R4",
+          "value": 69514,
+          "value_origin": "pool_u32@0x648CE=0x00010F8A"
+        },
+        {
+          "basis": "derived",
+          "branch_condition_nodes": [],
+          "confidence": "high",
+          "evidence_refs": [
+            "ev:cfg-backend-decode"
+          ],
+          "merge_resolution_statuses": [
+            "not_a_merge"
+          ],
+          "path_variant_ids": [
+            "callpath-648D8-entry-648CC"
+          ],
+          "register": "R5",
+          "value": 63250,
+          "value_origin": "pool_u32@0x648D2=0x0000F712"
+        }
+      ],
+      "cfg_state_alternatives": [
+        {
+          "block_id": "blk-648CC",
+          "branch_condition_node": null,
+          "delay_slot": {
+            "instruction_status": "supported",
+            "pc": 411866,
+            "reason": null,
+            "status": "present",
+            "word_hex": "0xC147"
+          },
+          "delay_slot_written_registers": [],
+          "evidence_refs": [
+            "ev:cfg-backend-decode"
+          ],
+          "helper_ea": 143276,
+          "helper_entry_arguments": [
+            {
+              "pre_delay_slot_value": 143276,
+              "register": "R2",
+              "value": 143276,
+              "value_origin": "pool_u32@0x648D6=0x00022FAC",
+              "written_in_delay_slot": false
+            },
+            {
+              "pre_delay_slot_value": 69514,
+              "register": "R4",
+              "value": 69514,
+              "value_origin": "pool_u32@0x648CE=0x00010F8A",
+              "written_in_delay_slot": false
+            },
+            {
+              "pre_delay_slot_value": 63250,
+              "register": "R5",
+              "value": 63250,
+              "value_origin": "pool_u32@0x648D2=0x0000F712",
+              "written_in_delay_slot": false
+            }
+          ],
+          "helper_entry_status": "modeled_after_delay_slot",
+          "helper_resolution_status": "resolved_indirect_target",
+          "incoming_edge_id": null,
+          "is_back_edge": false,
+          "memory_event_count": 1,
+          "merge_at_pc": null,
+          "merge_confidence": "not_applicable",
+          "merge_id": null,
+          "merge_resolution_status": "not_a_merge",
+          "path_basis": "derived",
+          "path_confidence": "high",
+          "path_status": "bounded_path_observation",
+          "path_variant_id": "callpath-648D8-entry-648CC",
+          "pre_call_origins": {
+            "R0": "unknown",
+            "R1": "unknown",
+            "R10": "unknown",
+            "R11": "unknown",
+            "R12": "unknown",
+            "R13": "unknown",
+            "R14": "unknown",
+            "R15": "unknown",
+            "R2": "pool_u32@0x648D6=0x00022FAC",
+            "R3": "unknown",
+            "R4": "pool_u32@0x648CE=0x00010F8A",
+            "R5": "pool_u32@0x648D2=0x0000F712",
+            "R6": "unknown",
+            "R7": "unknown",
+            "R8": "unknown",
+            "R9": "unknown"
+          },
+          "pre_call_register_values": {
+            "R0": null,
+            "R1": null,
+            "R10": null,
+            "R11": null,
+            "R12": null,
+            "R13": null,
+            "R14": null,
+            "R15": null,
+            "R2": 143276,
+            "R3": null,
+            "R4": 69514,
+            "R5": 63250,
+            "R6": null,
+            "R7": null,
+            "R8": null,
+            "R9": null
+          },
+          "predecessor_block_id": null,
+          "state_id": "entry-648CC"
+        }
+      ],
+      "cfg_state_consensus": "single_path",
+      "entry_pc": 411852,
+      "helper_ea": 143276,
+      "helper_symbol": "sub_22FAC",
+      "label": "EL19A_F501_10F8A",
+      "source_artifact": "EVIDENCE/READER_TRACE_V0_2/EL19A_F501_10F8A.reader_trace.v0_2.json",
+      "state_sources": {
+        "cfg_available": true,
+        "cfg_state_alternatives": "primary_path_specific_cfg_observation",
+        "linear_static_flow": "corroborating_independent_linear_document",
+        "static_flow_available": true
+      },
+      "static_flow_corroboration": {
+        "evidence_refs": [
+          "ev:static-flow-production-10F8A"
+        ],
+        "ram_inputs": [],
+        "register_inputs": [],
+        "result_destinations": [
+          {
+            "basis": "derived",
+            "confidence": "medium",
+            "evidence_refs": [
+              "ev:static-flow-production-10F8A"
+            ],
+            "ram_address": 4294907660,
+            "source_register": "R6",
+            "taint": true,
+            "width": "w",
+            "write_pc": 411884
+          }
+        ],
+        "status": "selected_exact_call"
+      },
+      "static_flow_sha256": "10ec51a93ba5ab6892cf4373cf5e0c42959e34e32da62a48e528b9a16630e76c",
+      "target_ea": 69514
+    }
+  ],
+  "work_order": "WO70107"
+}

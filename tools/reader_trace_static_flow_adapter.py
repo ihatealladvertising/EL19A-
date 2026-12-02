@@ -951,6 +951,136 @@ def build_address_records_from_graph(graph: Mapping[str, Any]) -> Tuple[List[Dic
     return records, boundaries
 
 
+def _cfg_entry_arguments(row: Mapping[str, Any]) -> List[Dict[str, Any]]:
+    """Return informative delay-slot-adjusted callee arguments for one CFG path."""
+    entry_regs = row.get("helper_entry_registers") or {}
+    entry_origins = row.get("helper_entry_origins") or {}
+    pre_regs = row.get("pre_delay_slot_registers") or {}
+    written = set(row.get("delay_slot_written_registers") or [])
+    args: List[Dict[str, Any]] = []
+    for reg in range(16):
+        key = f"R{reg}"
+        value = entry_regs.get(key)
+        origin = entry_origins.get(key, "unknown")
+        if value is None and origin == "unknown":
+            continue
+        args.append({
+            "register": key,
+            "value": value,
+            "value_origin": origin,
+            "pre_delay_slot_value": pre_regs.get(key),
+            "written_in_delay_slot": key in written,
+        })
+    return args
+
+
+def _cfg_argument_signature(args: Sequence[Mapping[str, Any]]) -> tuple:
+    return tuple(
+        (arg.get("register"), arg.get("value"), arg.get("value_origin"))
+        for arg in args
+    )
+
+
+def _build_cfg_state_alternatives(rows: Sequence[Mapping[str, Any]]) -> List[Dict[str, Any]]:
+    """Convert backend call-site rows into call_state path alternatives.
+
+    Every incoming path is retained as its own alternative. No alternative is
+    merged, deduplicated or dropped here; duplicate values keep separate path
+    identities so a caller can see which branch produced them.
+    """
+    alternatives: List[Dict[str, Any]] = []
+    for row in rows:
+        arguments = _cfg_entry_arguments(row)
+        alternatives.append({
+            "path_variant_id": row["path_variant_id"],
+            "state_id": row.get("state_id"),
+            "block_id": row.get("block_id"),
+            "predecessor_block_id": row.get("predecessor_block_id"),
+            "incoming_edge_id": row.get("incoming_edge_id"),
+            "branch_condition_node": row.get("branch_condition_node"),
+            "is_back_edge": bool(row.get("is_back_edge")),
+            "path_status": row.get("path_status"),
+            "path_basis": row.get("path_basis"),
+            "path_confidence": row.get("path_confidence"),
+            "merge_id": row.get("merge_id"),
+            "merge_at_pc": row.get("merge_at_pc"),
+            "merge_resolution_status": row.get("merge_resolution_status"),
+            "merge_confidence": row.get("merge_confidence"),
+            "helper_ea": row.get("helper_ea"),
+            "helper_resolution_status": row.get("helper_resolution_status"),
+            "helper_entry_status": row.get("helper_entry_status"),
+            "pre_call_register_values": dict(row.get("pre_delay_slot_registers") or {}),
+            "pre_call_origins": dict(row.get("pre_delay_slot_origins") or {}),
+            "helper_entry_arguments": arguments,
+            "delay_slot_written_registers": list(row.get("delay_slot_written_registers") or []),
+            "delay_slot": dict(row.get("delay_slot") or {}),
+            "memory_event_count": len(row.get("memory_events") or []),
+            "evidence_refs": list(row.get("evidence_refs") or []),
+        })
+    return alternatives
+
+
+def _cfg_state_consensus(alternatives: Sequence[Mapping[str, Any]]) -> str:
+    if not alternatives:
+        return "cfg_unavailable"
+    statuses = {str(alt.get("merge_resolution_status")) for alt in alternatives}
+    if "conflicting" in statuses:
+        return "conflicting"
+    if "unresolved" in statuses or any(alt.get("is_back_edge") for alt in alternatives):
+        return "unresolved"
+    signatures = {
+        _cfg_argument_signature(alt.get("helper_entry_arguments") or [])
+        for alt in alternatives
+    }
+    if len(alternatives) == 1:
+        return "single_path"
+    if len(signatures) == 1:
+        return "agreed"
+    return "conflicting"
+
+
+def _cfg_resolved_inputs(alternatives: Sequence[Mapping[str, Any]]) -> List[Dict[str, Any]]:
+    """Group proven CFG callee arguments while preserving every path identity."""
+    grouped: Dict[tuple, Dict[str, Any]] = {}
+    order: List[tuple] = []
+    for alt in alternatives:
+        for arg in alt.get("helper_entry_arguments") or []:
+            key = (arg["register"], arg.get("value"), arg.get("value_origin"))
+            if key not in grouped:
+                order.append(key)
+                grouped[key] = {
+                    "register": arg["register"],
+                    "value": arg.get("value"),
+                    "value_origin": arg.get("value_origin"),
+                    "basis": "derived",
+                    "confidence": alt.get("path_confidence", "unknown"),
+                    "path_variant_ids": [],
+                    "branch_condition_nodes": [],
+                    "merge_resolution_statuses": [],
+                    "evidence_refs": [],
+                }
+            record = grouped[key]
+            record["path_variant_ids"].append(alt["path_variant_id"])
+            for ref in alt.get("evidence_refs") or []:
+                if ref not in record["evidence_refs"]:
+                    record["evidence_refs"].append(ref)
+            cond = alt.get("branch_condition_node")
+            if cond and cond not in record["branch_condition_nodes"]:
+                record["branch_condition_nodes"].append(cond)
+            merge_status = alt.get("merge_resolution_status")
+            if merge_status and merge_status not in record["merge_resolution_statuses"]:
+                record["merge_resolution_statuses"].append(merge_status)
+    return [
+        {
+            **grouped[key],
+            "path_variant_ids": sorted(grouped[key]["path_variant_ids"]),
+            "branch_condition_nodes": sorted(grouped[key]["branch_condition_nodes"]),
+            "merge_resolution_statuses": sorted(grouped[key]["merge_resolution_statuses"]),
+        }
+        for key in order
+    ]
+
+
 def build_v02_trace_graph(
     v01_graph: Mapping[str, Any],
     *,
@@ -1107,11 +1237,14 @@ def build_v02_trace_graph(
     ram_inputs: List[Dict[str, Any]] = []
     result_dests: List[Dict[str, Any]] = []
     fallback_ref = v01_graph["evidence"][0]["evidence_id"]
+    static_flow_status = "unavailable_no_static_flow_document"
+    static_flow_row_ref: Optional[str] = None
 
     if static_flow_document is not None:
         if static_flow_evidence_ref is not None and static_flow_evidence_ref not in available_ev:
             raise StaticFlowAdapterError(f"missing static_flow_evidence_ref {static_flow_evidence_ref!r}")
         row_ref = static_flow_evidence_ref or fallback_ref
+        static_flow_row_ref = row_ref
         selected_row, mismatch_bnd = select_exact_static_flow_call(
             static_flow_document,
             target_ea=target_ea,
@@ -1119,10 +1252,12 @@ def build_v02_trace_graph(
             helper_ea=helper_ea,
         )
         if mismatch_bnd is not None:
+            static_flow_status = "exact_call_mismatch"
             if not allow_mismatch_boundary:
                 raise StaticFlowAdapterError(mismatch_bnd["reason"])
             extra_boundaries.append(mismatch_bnd)
         elif selected_row is not None:
+            static_flow_status = "selected_exact_call"
             for query in selected_row.get("q_inputs", []):
                 m_q = _QUERY_RE.fullmatch(str(query).strip())
                 if not m_q:
@@ -1185,15 +1320,6 @@ def build_v02_trace_graph(
                         "required_evidence": "Taint-proven dataflow path from lookup result to this RAM write.",
                         "status": "unresolved",
                     })
-
-    if not reg_inputs:
-        extra_boundaries.append({
-            "boundary_id": "register-origin-unknown",
-            "at_node": None,
-            "reason": "No exact per-call register query origin is proven at this call site.",
-            "required_evidence": "Pinned register/RAM origin provenance from static flow or CFG path.",
-            "status": "unresolved",
-        })
 
     if cfg_transforms or v01_graph.get("lookup_contract", {}).get("axis_model", {}).get("reported_last_coordinate") is not None:
         extra_boundaries.append({
@@ -1260,6 +1386,60 @@ def build_v02_trace_graph(
         elif call_pc_rows:
             cfg_call_site_state_status = "unresolved_helper_identity_conflict"
 
+    cfg_state_alternatives = _build_cfg_state_alternatives(cfg_call_site_states)
+    cfg_state_consensus = _cfg_state_consensus(cfg_state_alternatives)
+    cfg_resolved_inputs = _cfg_resolved_inputs(cfg_state_alternatives)
+
+    # When no linear static-flow document exists, the CFG path alternatives are
+    # the only exact state evidence and therefore become the primary projection.
+    # When static flow is present its schema-pinned projection stays untouched
+    # and the CFG alternatives remain separately addressable.
+    static_flow_register_inputs = [dict(row) for row in reg_inputs]
+    static_flow_ram_inputs = [dict(row) for row in ram_inputs]
+    static_flow_result_destinations = [dict(row) for row in result_dests]
+    if static_flow_document is None and not reg_inputs and cfg_resolved_inputs:
+        for item in cfg_resolved_inputs:
+            reg_inputs.append({
+                "register": item["register"],
+                "value_origin": item.get("value_origin"),
+                "address_ref": f"cfg-path-state-{item['register']}",
+                "basis": "derived",
+                "confidence": item.get("confidence", "unknown"),
+                "path_variant_ids": list(item.get("path_variant_ids") or []),
+                "evidence_refs": list(item.get("evidence_refs") or []),
+            })
+
+    if not reg_inputs:
+        extra_boundaries.append({
+            "boundary_id": "register-origin-unknown",
+            "at_node": None,
+            "reason": "No exact per-call register query origin is proven at this call site.",
+            "required_evidence": "Pinned register/RAM origin provenance from static flow or CFG path.",
+            "status": "unresolved",
+        })
+
+    if cfg_state_consensus == "conflicting":
+        extra_boundaries.append({
+            "boundary_id": f"cfg-call-state-conflict-0x{call_pc:05X}",
+            "at_node": None,
+            "reason": (
+                "Retained CFG call-site paths disagree on delay-slot-adjusted callee "
+                "state; every alternative is preserved without selecting a winner."
+            ),
+            "required_evidence": (
+                f"Pinned path-predicate or dominance proof resolving call state at 0x{call_pc:05X}"
+            ),
+            "status": "unresolved",
+        })
+
+    static_flow_corroboration = {
+        "status": static_flow_status,
+        "evidence_refs": [static_flow_row_ref] if static_flow_row_ref else [],
+        "register_inputs": static_flow_register_inputs,
+        "ram_inputs": static_flow_ram_inputs,
+        "result_destinations": static_flow_result_destinations,
+    }
+
     call_state = {
         "call_site_id": f"call-{target_ea:08X}-{call_pc:08X}-{helper_ea:08X}",
         "target_ea": target_ea,
@@ -1280,6 +1460,23 @@ def build_v02_trace_graph(
         "consumer_refs": consumer_refs,
         "cfg_call_site_states": cfg_call_site_states,
         "cfg_call_site_state_status": cfg_call_site_state_status,
+        "cfg_state_alternatives": cfg_state_alternatives,
+        "cfg_state_consensus": cfg_state_consensus,
+        "cfg_resolved_inputs": cfg_resolved_inputs,
+        "state_sources": {
+            "cfg_state_alternatives": (
+                "primary_path_specific_cfg_observation" if cfg_state_alternatives
+                else "unavailable"
+            ),
+            "linear_static_flow": (
+                "corroborating_independent_linear_document"
+                if static_flow_status == "selected_exact_call"
+                else static_flow_status
+            ),
+            "cfg_available": cfg_doc is not None,
+            "static_flow_available": static_flow_document is not None,
+        },
+        "static_flow_corroboration": static_flow_corroboration,
     }
 
     addr_records, addr_boundaries = build_address_records_from_graph(v01_graph)

@@ -13,7 +13,7 @@ import unittest
 TESTS_DIR = pathlib.Path(__file__).resolve().parent
 TOOLS_DIR = TESTS_DIR.parent / "tools"
 REPO_ROOT = TOOLS_DIR.parent
-for _d in (str(TOOLS_DIR), str(REPO_ROOT), str(REPO_ROOT / "lib")):
+for _d in (str(TESTS_DIR), str(TOOLS_DIR), str(REPO_ROOT), str(REPO_ROOT / "lib")):
     if _d not in sys.path:
         sys.path.insert(0, _d)
 
@@ -23,6 +23,10 @@ from export_reader_trace_static_flow import (
 )
 
 import export_reader_trace_batch as batch
+
+from lib.romtool.processors.sh705x import build_bounded_cfg
+from tools.reader_trace_static_flow_adapter import build_v02_trace_graph
+from test_reader_trace_v02 import _make_synthetic_v01_graph, _pack_words
 
 ROM_PATH = REPO_ROOT / "VERSA f501.bin"
 LISTING_ARCHIVE = (
@@ -341,3 +345,182 @@ class ReaderTraceBatchTests(unittest.TestCase):
         cases = batch.build_unresolved_cases(records, [], set(), {})
         self.assertEqual(len(cases), 2)
         self.assertEqual({c["case_id"] for c in cases}, {"EXPORT_CALL_WITHOUT_TARGET_CANDIDATE", "EXPORT_CALL_PC_ABSENT_FROM_84PC_INVENTORY"})
+
+
+def _join_paths_rom(true_value: int, false_value: int) -> bytes:
+    """Two paths set R5 differently, then both branch to one BSR call site."""
+    return _pack_words(0x200, {
+        0x00: 0x8902,                # bt 0x08
+        0x02: 0xE500 | false_value,  # fallthrough: mov #false,r5
+        0x04: 0xA004,                # bra 0x10
+        0x06: 0x0009,                # delay-slot nop
+        0x08: 0xE500 | true_value,   # taken: mov #true,r5
+        0x0A: 0xA001,                # bra 0x10
+        0x0C: 0x0009,                # delay-slot nop
+        0x0E: 0x0009,
+        0x10: 0xB016,                # bsr 0x40
+        0x12: 0xE607,                # delay slot: mov #7,r6
+        0x40: 0x000B,                # callee rts
+        0x42: 0x0009,
+    })
+
+
+def _agreed_paths_rom() -> bytes:
+    """Two paths branch to one merge block sharing a load before the call."""
+    return _pack_words(0x200, {
+        0x00: 0x8903,   # bt 0x0A
+        0x02: 0xA002,   # bra 0x0A
+        0x04: 0x0009,   # delay-slot nop
+        0x06: 0x0009,
+        0x08: 0x0009,
+        0x0A: 0xE505,   # shared merge: mov #5,r5
+        0x0C: 0x0009,
+        0x0E: 0x0009,
+        0x10: 0xB016,   # bsr 0x40
+        0x12: 0xE607,   # delay slot: mov #7,r6
+        0x40: 0x000B,
+        0x42: 0x0009,
+    })
+
+
+class ReaderTraceCallStateSnapshotTests(unittest.TestCase):
+    """WO70107 synthetic coverage for path-specific CFG call-state snapshots."""
+
+    def _rows(self, rom, call_pc=0x10, entry_pc=0x00):
+        cfg = build_bounded_cfg(rom, entry_pc)
+        return cfg, [row for row in cfg["call_site_states"] if row["call_pc"] == call_pc]
+
+    def _graph(self, rom, call_pc=0x10, helper_ea=0x40, entry_pc=0x00):
+        base = _make_synthetic_v01_graph(
+            rom, call_pc=call_pc, helper_ea=helper_ea, call_form="bsr"
+        )
+        return build_v02_trace_graph(base, rom_bytes=rom, entry_pc=entry_pc)
+
+    def test_conflicting_two_path_call_retains_both_snapshots(self):
+        cfg, rows = self._rows(_join_paths_rom(1, 2))
+        self.assertEqual(len(rows), 2)
+        self.assertEqual({row["pre_call_snapshot"]["registers"]["R5"] for row in rows}, {1, 2})
+        self.assertTrue(all(row["pre_call_snapshot"]["snapshot_status"] == "immutable_pre_call_observation" for row in rows))
+        self.assertTrue(all(row["post_delay_slot_snapshot"]["registers"]["R6"] == 7 for row in rows))
+        self.assertTrue(all("R6" in row["delay_slot_written_registers"] for row in rows))
+        merges = cfg["merges"]
+        merge_10 = next(m for m in merges if m["at_pc"] == 0x10)
+        self.assertEqual(merge_10["resolution_status"], "conflicting")
+        self.assertEqual(merge_10["confidence"], "low")
+        self.assertTrue(all(row["merge_resolution_status"] == "conflicting" for row in rows))
+        self.assertEqual(len({row["predecessor_block_id"] for row in rows}), 2)
+        self.assertEqual(len({row["path_variant_id"] for row in rows}), 2)
+
+        graph = self._graph(_join_paths_rom(1, 2))
+        state = graph["call_state"]
+        self.assertEqual(state["cfg_state_consensus"], "conflicting")
+        self.assertEqual(len(state["cfg_state_alternatives"]), 2)
+        r5_inputs = [x for x in state["cfg_resolved_inputs"] if x["register"] == "R5"]
+        self.assertEqual({x["value"] for x in r5_inputs}, {1, 2})
+        self.assertTrue(all(len(x["path_variant_ids"]) == 1 for x in r5_inputs))
+        self.assertTrue(any(
+            b["boundary_id"] == "cfg-call-state-conflict-0x00010"
+            for b in graph["unresolved_boundaries"]
+        ))
+        self.assertEqual(
+            state["state_sources"]["linear_static_flow"],
+            "unavailable_no_static_flow_document",
+        )
+
+    def test_agreed_two_path_call_consolidates_paths_without_losing_identity(self):
+        cfg, rows = self._rows(_agreed_paths_rom())
+        self.assertEqual(len(rows), 2)
+        self.assertEqual({row["pre_call_snapshot"]["registers"]["R5"] for row in rows}, {5})
+        self.assertTrue(all(row["merge_resolution_status"] == "agreed" for row in rows))
+        merge_0a = next(m for m in cfg["merges"] if m["at_pc"] == 0x0A)
+        self.assertEqual(merge_0a["resolution_status"], "agreed")
+        self.assertEqual(merge_0a["confidence"], "high")
+
+        graph = self._graph(_agreed_paths_rom())
+        state = graph["call_state"]
+        self.assertEqual(state["cfg_state_consensus"], "agreed")
+        r5_inputs = [x for x in state["cfg_resolved_inputs"] if x["register"] == "R5"]
+        self.assertEqual(len(r5_inputs), 1)
+        self.assertEqual(r5_inputs[0]["value"], 5)
+        self.assertEqual(len(r5_inputs[0]["path_variant_ids"]), 2)
+        self.assertFalse(any(
+            b["boundary_id"].startswith("cfg-call-state-conflict")
+            for b in graph["unresolved_boundaries"]
+        ))
+
+    def test_unknown_callee_effects_terminate_without_fabricated_snapshot(self):
+        rom = _pack_words(0x100, {0x00: 0x410B, 0x02: 0x0009})
+        cfg, rows = self._rows(rom, call_pc=0x00)
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertIsNone(row["helper_ea"])
+        self.assertEqual(row["helper_resolution_status"], "unresolved_indirect_target")
+        self.assertTrue(all(value is None for value in row["helper_entry_registers"].values()))
+        self.assertTrue(any(
+            t["reason"] == "unknown-callee-effects-0x00000"
+            for t in cfg["unknown_transitions"]
+        ))
+        graph = self._graph(rom, call_pc=0x00, helper_ea=0x22E10)
+        state = graph["call_state"]
+        self.assertEqual(state["cfg_call_site_state_status"], "reference_only_cfg_helper_unresolved")
+        self.assertEqual(len(state["cfg_state_alternatives"]), 1)
+        self.assertEqual(state["cfg_state_consensus"], "single_path")
+        self.assertIsNone(state["cfg_state_alternatives"][0]["helper_ea"])
+        self.assertEqual(state["cfg_resolved_inputs"], [])
+
+    def test_delay_slot_arguments_and_taint_chain_reach_helper_entry(self):
+        rom = _pack_words(0x200, {
+            0x00: 0x6522,  # mov.l @r2,r5  (unknown mapped-data read)
+            0x02: 0xB01D,  # bsr 0x40
+            0x04: 0x6653,  # delay slot: mov r5,r6 (taint chain)
+            0x40: 0x000B,
+            0x42: 0x0009,
+        })
+        cfg, rows = self._rows(rom, call_pc=0x02)
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertTrue(row["helper_entry_origins"]["R5"].startswith("unmapped_data_read@0x00000"))
+        self.assertEqual(row["helper_entry_origins"]["R6"], row["helper_entry_origins"]["R5"])
+        self.assertIn("R6", row["delay_slot_written_registers"])
+        self.assertEqual(len(row["pre_call_memory_events"]), 1)
+        self.assertEqual(row["pre_call_memory_events"][0]["access"], "read")
+        self.assertEqual(row["delay_slot_memory_events"], [])
+        self.assertEqual(row["pre_call_snapshot"]["memory_event_count"], 1)
+
+        graph = self._graph(rom, call_pc=0x02)
+        state = graph["call_state"]
+        alt = state["cfg_state_alternatives"][0]
+        args = {arg["register"]: arg for arg in alt["helper_entry_arguments"]}
+        self.assertTrue(args["R5"]["value_origin"].startswith("unmapped_data_read@0x00000"))
+        self.assertEqual(args["R6"]["value_origin"], args["R5"]["value_origin"])
+        self.assertTrue(args["R6"]["written_in_delay_slot"])
+        self.assertFalse(args["R5"]["written_in_delay_slot"])
+        resolved = {x["register"]: x for x in state["cfg_resolved_inputs"]}
+        self.assertEqual(resolved["R6"]["value_origin"], resolved["R5"]["value_origin"])
+        self.assertEqual(alt["memory_event_count"], 1)
+
+    def test_cfg_limits_truncate_without_fabricating_call_state(self):
+        branched = _pack_words(0x100, {
+            0x00: 0x8902,  # bt 0x08 -> call lives in the second block
+            0x02: 0x0009,
+            0x04: 0x0009,
+            0x06: 0x0009,
+            0x08: 0xB00C,  # bsr 0x24 (must not be reached under max_blocks=1)
+            0x0A: 0x0009,
+            0x24: 0x000B,
+        })
+        one_block = build_bounded_cfg(branched, 0x00, max_blocks=1)
+        self.assertEqual(one_block["call_site_states"], [])
+
+        linear = _pack_words(0x100, {
+            0x00: 0x0009,
+            0x02: 0x0009,
+            0x04: 0xB00E,  # bsr 0x24 (must not be reached under 2 instructions)
+            0x06: 0x0009,
+            0x24: 0x000B,
+        })
+        two_insns = build_bounded_cfg(linear, 0x00, max_instructions_per_block=2)
+        first = two_insns["blocks"][0]
+        self.assertEqual(len(first["instructions"]), 2)
+        self.assertEqual(first["end_pc_exclusive"], 0x04)
+        self.assertEqual(two_insns["call_site_states"], [])

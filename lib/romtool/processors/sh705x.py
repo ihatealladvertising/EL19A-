@@ -36,6 +36,10 @@ __all__ = [
     "u32",
 ]
 
+# Merge confidence is derived from the retained-alternative resolution status.
+# It never upgrades an unresolved loop or disagreeing path to a proven value.
+MERGE_CONFIDENCE = {"agreed": "high", "conflicting": "low", "unresolved": "unknown"}
+
 
 def u16(rom: bytes, pc: int) -> int:
     """Fetch one big-endian 16-bit SH-2 instruction word."""
@@ -1266,7 +1270,11 @@ def build_bounded_cfg(
                 for a in alts
             ],
             "resolution_status": res_status,
+            "confidence": MERGE_CONFIDENCE[res_status],
+            "alternative_count": len(alts),
         })
+
+    merge_by_at_pc = {merge["at_pc"]: merge for merge in merges}
 
     for pe in pool_events:
         if pe["status"] == "unavailable":
@@ -1344,6 +1352,8 @@ def build_bounded_cfg(
 
                 pre_slot_regs = dict(regs)
                 pre_slot_origins = dict(origins)
+                pre_call_memory_events = [dict(event) for event in path_memory_events]
+                slot_memory_events: list = []
                 slot = classify_delay_slot(rom, insn_pc, role)
                 post_slot_regs = None
                 post_slot_origins = None
@@ -1361,6 +1371,7 @@ def build_bounded_cfg(
                     )
                     if slot_memory_step is not None:
                         post_slot_regs, post_slot_origins, slot_memory_event = slot_memory_step
+                        slot_memory_events.append(dict(slot_memory_event))
                         path_memory_events.append(slot_memory_event)
                     else:
                         post_slot_regs, post_slot_origins = _step_simple_state(
@@ -1390,6 +1401,39 @@ def build_bounded_cfg(
                 edge_confidence = incoming_edge.get("confidence", "unknown") if incoming_edge else "high"
                 state_id = str(path.get("state_id", "state-unknown"))
                 path_variant_id = f"callpath-{insn_pc:05X}-{state_id}"
+                merge = merge_by_at_pc.get(block_start)
+                if post_slot_regs is not None:
+                    delay_slot_written_registers = [
+                        f"R{reg}" for reg in range(16)
+                        if pre_slot_regs.get(reg) != post_slot_regs.get(reg)
+                        or pre_slot_origins.get(reg, "unknown")
+                        != post_slot_origins.get(reg, "unknown")
+                    ]
+                    helper_entry_register_map = {
+                        f"R{reg}": post_slot_regs.get(reg) for reg in range(16)
+                    }
+                    helper_entry_origin_map = {
+                        f"R{reg}": post_slot_origins.get(reg, "unknown") for reg in range(16)
+                    }
+                    callee_argument_registers = [
+                        f"R{reg}" for reg in range(16)
+                        if post_slot_regs.get(reg) is not None
+                        or post_slot_origins.get(reg, "unknown") != "unknown"
+                    ]
+                    post_delay_slot_snapshot = {
+                        "pc": insn_pc,
+                        "snapshot_status": "immutable_post_delay_slot_observation",
+                        "delay_slot_pc": slot.get("pc"),
+                        "registers": dict(helper_entry_register_map),
+                        "origins": dict(helper_entry_origin_map),
+                        "memory_event_count": len(slot_memory_events),
+                    }
+                else:
+                    delay_slot_written_registers = []
+                    helper_entry_register_map = None
+                    helper_entry_origin_map = None
+                    callee_argument_registers = []
+                    post_delay_slot_snapshot = None
                 call_site_states.append({
                     "path_variant_id": path_variant_id,
                     "state_id": state_id,
@@ -1400,6 +1444,14 @@ def build_bounded_cfg(
                     "call_kind": role,
                     "call_instruction_word_hex": f"0x{word:04X}",
                     "incoming_edge_id": incoming_edge_id,
+                    "predecessor_block_id": incoming_edge.get("from_block") if incoming_edge else None,
+                    "branch_condition_node": (
+                        incoming_edge.get("branch_condition_node") if incoming_edge else None
+                    ),
+                    "merge_id": merge.get("merge_id") if merge else None,
+                    "merge_at_pc": merge.get("at_pc") if merge else None,
+                    "merge_resolution_status": merge.get("resolution_status") if merge else "not_a_merge",
+                    "merge_confidence": merge.get("confidence") if merge else "not_applicable",
                     "path_basis": edge_basis,
                     "path_confidence": edge_confidence,
                     "is_back_edge": is_back_edge,
@@ -1417,23 +1469,37 @@ def build_bounded_cfg(
                     "pre_delay_slot_origins": {
                         f"R{reg}": pre_slot_origins.get(reg, "unknown") for reg in range(16)
                     },
-                    "helper_entry_registers": (
-                        {f"R{reg}": post_slot_regs.get(reg) for reg in range(16)}
-                        if post_slot_regs is not None else None
-                    ),
-                    "helper_entry_origins": (
-                        {f"R{reg}": post_slot_origins.get(reg, "unknown") for reg in range(16)}
-                        if post_slot_origins is not None else None
-                    ),
+                    "pre_call_snapshot": {
+                        "pc": insn_pc,
+                        "snapshot_status": "immutable_pre_call_observation",
+                        "registers": {f"R{reg}": pre_slot_regs.get(reg) for reg in range(16)},
+                        "origins": {
+                            f"R{reg}": pre_slot_origins.get(reg, "unknown") for reg in range(16)
+                        },
+                        "memory_event_count": len(pre_call_memory_events),
+                    },
+                    "post_delay_slot_snapshot": post_delay_slot_snapshot,
+                    "helper_entry_registers": helper_entry_register_map,
+                    "helper_entry_origins": helper_entry_origin_map,
                     "helper_entry_status": (
                         "modeled_after_delay_slot" if post_slot_regs is not None
                         else "unresolved_delay_slot"
                     ),
+                    "callee_argument_registers": callee_argument_registers,
+                    "delay_slot_written_registers": delay_slot_written_registers,
                     "target_register": target_register,
                     "target_register_pre_slot_value": target_before,
                     "target_register_post_slot_value": target_after,
                     "helper_ea": helper_ea,
                     "helper_resolution_status": helper_resolution_status,
+                    "pre_call_memory_events": [
+                        {**dict(event), "path_variant_id": path_variant_id}
+                        for event in pre_call_memory_events
+                    ],
+                    "delay_slot_memory_events": [
+                        {**dict(event), "path_variant_id": path_variant_id}
+                        for event in slot_memory_events
+                    ],
                     "memory_events": [
                         {**dict(event), "path_variant_id": path_variant_id}
                         for event in path_memory_events
