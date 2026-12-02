@@ -59,6 +59,13 @@ on:
       - "tests/test_sh705x_semantic_context.py"
       - "lib/romtool/evidence_graph.py"
       - "tests/test_evidence_graph.py"
+      - "lib/romtool/application_context.py"
+      - "lib/romtool/evidence/provider.py"
+      - "lib/romtool/evidence/masterrom_provider.py"
+      - "lib/romtool/evidence/__init__.py"
+      - "tools/masterrom_application_context.py"
+      - "tests/test_masterrom_application_context.py"
+      - "tests/test_masterrom_provider.py"
       - "tests/fixtures/romtool/**"
       - "tests/fixtures/wo70069/**"
   pull_request:
@@ -119,6 +126,13 @@ on:
       - "tests/test_sh705x_semantic_context.py"
       - "lib/romtool/evidence_graph.py"
       - "tests/test_evidence_graph.py"
+      - "lib/romtool/application_context.py"
+      - "lib/romtool/evidence/provider.py"
+      - "lib/romtool/evidence/masterrom_provider.py"
+      - "lib/romtool/evidence/__init__.py"
+      - "tools/masterrom_application_context.py"
+      - "tests/test_masterrom_application_context.py"
+      - "tests/test_masterrom_provider.py"
       - "tests/fixtures/romtool/**"
       - "tests/fixtures/wo70069/**"
 
@@ -190,7 +204,14 @@ jobs:
           tools/sh705x_semantic_context.py
           tests/test_sh705x_semantic_context.py
           lib/romtool/evidence_graph.py
+          lib/romtool/application_context.py
+          lib/romtool/evidence/provider.py
+          lib/romtool/evidence/masterrom_provider.py
+          lib/romtool/evidence/__init__.py
+          tools/masterrom_application_context.py
           tests/test_evidence_graph.py
+          tests/test_masterrom_application_context.py
+          tests/test_masterrom_provider.py
       - name: Verify pinned Stage-16 listing and extract helper windows
         run: >
           python3 tools/reader_trace_listing_source.py
@@ -228,4 +249,16 @@ jobs:
           tests/test_sh705x_processor_profile_split.py
           tests/test_sh705x_semantic_context.py
           tests/test_evidence_graph.py
+          tests/test_masterrom_application_context.py
+          tests/test_masterrom_provider.py
           tools/test_rom_access_indexer.py
+      - name: Build MasterROM application-context snapshot from canonical repository catalogues
+        run: >
+          python3 tools/masterrom_application_context.py build
+          --out-dir "${RUNNER_TEMP}/masterrom-application-context"
+      - name: Upload MasterROM application-context snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: masterrom-application-context
+          path: ${{ runner.temp }}/masterrom-application-context/
+          retention-days: 30
