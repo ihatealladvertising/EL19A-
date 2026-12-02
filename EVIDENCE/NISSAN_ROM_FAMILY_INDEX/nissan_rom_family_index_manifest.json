@@ -1,5 +1,5 @@
 {
-  "base_commit": "e4e58285f7b0e8b11bc8a199c13224f9087d91b3",
+  "base_commit": "f90f4f3a24d50e94855ea000f5c621ab5effd400",
   "ems3110_decoded_images": {
     "EVIDENCE/renault new/m4r.zip!m4r712/D96C002553_B_ED_BMS.ULP": {
       "a2l_source_path": "EVIDENCE/renault new/m4r.zip!m4r712/RD96C000_INV.A2L",
@@ -2332,6 +2332,58 @@
     }
   },
   "outputs": {
+    "APPLICATION_AWARE_EVOLUTION_INPUTS_2026-12-02.json": {
+      "bytes": 10624,
+      "sha256": "2eeda93e9a30044cf3c238ed3319e8d7a7192521b3ff7468314b96c943c29958"
+    },
+    "APPLICATION_AWARE_EVOLUTION_INPUTS_2026-12-02.md": {
+      "bytes": 3511,
+      "sha256": "e92ba659aade4ba7691692e0437e0b7b30e758339dbced6ef2eb5aff56efd47b"
+    },
+    "G35_VQ35DE_CANDIDATE_AUDIT_2026-12-02.json": {
+      "bytes": 6996,
+      "sha256": "06393b66ec71fe716c5edffdf36150bc0ede2d92ff3d1cc6e932b66094dbf54c"
+    },
+    "G35_VQ35DE_CANDIDATE_AUDIT_2026-12-02.md": {
+      "bytes": 5662,
+      "sha256": "f9159c7d1bba8bb95cdbf37c8df67ec0b33a2789c2ca3fb7d058555d1a92d080"
+    },
+    "MATCHER_CONSTANT_FILL_QUALITY_2026-12-02.json": {
+      "bytes": 7264,
+      "sha256": "7c579b12928b65946f078ea95dde409f05bee6e16efc6507576feb75022459d2"
+    },
+    "MATCHER_CONSTANT_FILL_QUALITY_2026-12-02.md": {
+      "bytes": 5088,
+      "sha256": "0a05520d715255d135db6b4ad442b58c3a8baae6d085eba0a0f802a773e74b2a"
+    },
+    "MR18_TABLE_COHORT_2026-12-02.json": {
+      "bytes": 10616,
+      "sha256": "1de557014a871cd5f9d0d65a6a9c474d5b6cb218f0f0d7cf1e050ce8371b4bd5"
+    },
+    "MULTIYEAR_EVOLUTION_COHORT_2026-12-02.json": {
+      "bytes": 73200,
+      "sha256": "ab07e2c6d62a9242aca8174d734c534c81ebbe863266eb6ec5f3050bfd0bde2f"
+    },
+    "MULTIYEAR_EVOLUTION_COHORT_2026-12-02.md": {
+      "bytes": 5008,
+      "sha256": "e0fdd32c650ba5a14af39f2750139ed4e0ac59052125c387abb2a9ef08b481b9"
+    },
+    "MasterROM_CATALOGUE_BATCH_0001_INTEGRATION_2026-12-02.md": {
+      "bytes": 11987,
+      "sha256": "1d0e1b7daf595efdf9f2a1cdf9925357a8733c494556d8955862ab2ff6cddf60"
+    },
+    "NONUNIFORM_CANDIDATE_EVIDENCE_REPORT_2026-12-02.md": {
+      "bytes": 3414,
+      "sha256": "8ada4835abce6a791afa841fe87fdfee4dd32bb8746e6a9208dff603e985c51b"
+    },
+    "NONUNIFORM_CANDIDATE_EVIDENCE_SUMMARY_2026-12-02.json": {
+      "bytes": 3580,
+      "sha256": "1132e134d9fb50817c828b6d0d71a105f8071d569db20230d33be5170036081c"
+    },
+    "POST_2000_NISSAN_ECM_CATALOGUE_SEED_2026-12-02.md": {
+      "bytes": 13136,
+      "sha256": "7df4c0fec8d8e237f61c0feff51e847f7707e16db143e3d7af549ffd879b107a"
+    },
     "ROM_FAMILY_METADATA_NORMALIZATION_2026-12-02.md": {
       "bytes": 3090,
       "sha256": "bb74139406616e9494aa75f01142e956f72f6fd42bbd5b646dab8f10dc0a408e"
@@ -2340,9 +2392,41 @@
       "bytes": 6932,
       "sha256": "0a16ee7b1801b9b90971d5f81c4f8f54a4a9a05d17be8de115b446ea9f7588d1"
     },
+    "SH7058_BIN_ROM_INVENTORY_2026-12-02.tsv": {
+      "bytes": 24686,
+      "sha256": "160ab05f005c9b9c12bdc9bf627ca02db8a984252be5fc1544c9cfa6b6c68446"
+    },
+    "SH7058_DAT_ARCHIVE_INVENTORY_2026-12-02.tsv": {
+      "bytes": 257036,
+      "sha256": "62e9a47200db69769df10279209db9bd486c46ffdbd53128e5a44c21c925d915"
+    },
+    "SH7058_RECONCILIATION_INITIAL_INDEX_SLICE_2026-12-02.md": {
+      "bytes": 2566,
+      "sha256": "5adceb15b07443832eb660fafc32c01ea0d589f32b88c1e2fab4c1b42d5fec10"
+    },
+    "UNMATCHED_23710_PRIORITY_MANIFEST_2026-12-02.json": {
+      "bytes": 144621,
+      "sha256": "174ce5f55e628abc6cbeb9299de72cbb0751c6503090dac20d62c7f99b55dcbd"
+    },
+    "UNMATCHED_23710_PRIORITY_MANIFEST_2026-12-02.md": {
+      "bytes": 5846,
+      "sha256": "762df7f5cce44ad07471ab207c09f32943ad2ca4b9f82477c4a003649dee926b"
+    },
+    "UNMATCHED_23710_PRIORITY_MANIFEST_2026-12-02.tsv": {
+      "bytes": 1367973,
+      "sha256": "a6105445e2cd9df6bddf308783da8f7273a75b42a23484b76f450c4fe3394230"
+    },
+    "XML_DOCUMENT_SOURCE_INDEPENDENCE_2026-12-02.md": {
+      "bytes": 9112,
+      "sha256": "6710dc779d88bf336ef2a04aca4f40ca0a44412d0ab4fbe998b5f132f64c5907"
+    },
     "mr18_function_lineage_inputs.json": {
       "bytes": 1995,
       "sha256": "bb3f2325eb26f9a41c1d482bad3b6a5ac416088b1caf72e586859b91ecacb7bb"
+    },
+    "nissan_external_catalogue_claims.tsv": {
+      "bytes": 716125,
+      "sha256": "801deeec5e88859f180cb31390faf9fd16025810b27b76f8011a026c80c46f47"
     },
     "nissan_historical_mass_scan_results.tsv": {
       "bytes": 4901039,
@@ -2421,8 +2505,16 @@
       "sha256": "071161397ee70478dbfa8f0e89b0153f54c2a9371abadab7fc88f897c346cdbf"
     },
     "run_summary.json": {
-      "bytes": 203032,
-      "sha256": "a8fbbcf4c105c32ba211d51ad765904040f57de1e73d56da16ececfaf228da0a"
+      "bytes": 205830,
+      "sha256": "5c21972f4682a6062e377b888de6580094c28b01a0db21d21136ba8e7ddc36d9"
+    },
+    "xml_document_source_independence_2026-12-02.json": {
+      "bytes": 419521,
+      "sha256": "16851895bb1a3a2f7e29c6052778b274129cb63d8002d6c744771a5b19686bc2"
+    },
+    "xml_document_source_independence_2026-12-02.tsv": {
+      "bytes": 112478,
+      "sha256": "98301a4e4875c471a43239bd5f7c83568994ac9c62b94d02e7b8e80e5db8ff38"
     }
   },
   "pinned_target": {
@@ -4356,18 +4448,18 @@
       "sha256": "7a1f30e2180f138d252d0029d7ab66bb77b56cd7d5fc55ea62bb2daaed546df4"
     },
     "loader": {
-      "bytes": 18658,
+      "bytes": 19103,
       "exists": true,
-      "git_blob_sha256": "06837ba0daa5a83979d946f81186825dcfe5faf3",
+      "git_blob_sha256": "04b272ae3fd0a315b4d6e646cbf16f6f342eb4ac",
       "path": "/home/runner/work/EL19A-/EL19A-/tools/sh705x_rom_loader.py",
-      "sha256": "636413e01793266226f2a19fb2530a54660df32962ab5ead439dba05d81e4364"
+      "sha256": "0e7a2ffe6a17af30215994ae64e6fddc1408aa550d820042db843b4ef70e8e46"
     },
     "romraider_ref_index": {
-      "bytes": 85671,
+      "bytes": 85993,
       "exists": true,
-      "git_blob_sha256": "85f096256bbbe04c3f091d09fa931021dd56484a",
+      "git_blob_sha256": "98c0c96dab35be4b2edbf886527c9a36cfc89760",
       "path": "/home/runner/work/EL19A-/EL19A-/tools/romraider_ref_index.py",
-      "sha256": "7a577b6f891093897ef68009bbf2f21d35b38cfdfee7373220ff6a437768cd10"
+      "sha256": "700a5aa40961d6e12034ac8a7c5159c60115f5818fd304c18afbadc519595479"
     },
     "runner": {
       "bytes": 27141,
@@ -4384,11 +4476,11 @@
       "sha256": "9cafbc13a4390c8c41b6c0faecfdb0f3bf45c56f81fd0bcfc34bbf6dbbc62bc7"
     },
     "workbench": {
-      "bytes": 98399,
+      "bytes": 105264,
       "exists": true,
-      "git_blob_sha256": "729aa31cfe683d4d9741ea5a86c97e5cf85f69d7",
+      "git_blob_sha256": "b400199eeb3e9cc1a5a52a84a2a2efc0bb32f952",
       "path": "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
-      "sha256": "89256b5edf708e6e753cc93287acb921139f53053474dd22795f91981cb20d18"
+      "sha256": "92812a07bb69823593932b4b85888c0a83701de6d2f74f07d2e36cd688f6e02b"
     }
   }
 }
