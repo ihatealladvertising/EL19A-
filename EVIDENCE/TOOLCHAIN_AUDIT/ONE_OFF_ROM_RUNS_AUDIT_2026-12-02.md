@@ -60,6 +60,8 @@ Decoded ROM SHA-256: 9d5efbd9010db790b858274b0d4f2a0d08bf47f30ee19cb93eed28d529e
 
 V6 was scanned as SH705822N / FID 7V4YHZEB2, 408 calls / 386 resolved / 36 helpers / 302 tables. The same run re-scanned VERSA with 377 / 362 / 34 / 291. Its base index contains 150 prior donor ROM entries plus seven XML documents and is explicitly marked reused without rescanning. A2L pairing remains PROVISIONAL_UNVERIFIED.
 
+The follow-on legacy reconciliation compares a historical 306-address dataset with the current strict scanner output (302 tables). It reports four historical-only candidates and no current-only candidates; five historical call PCs lack a current strict match. The historic source did not provide a machine-readable per-address baseline, so this is a bounded count reconciliation, not a complete historical table-by-table equivalence proof. The report supersedes WO70019's earlier zero-helper/zero-match row, which resulted from misclassifying the V6 Intel HEX ROM as an A2L source. The successful reconciliation was validated in a later workflow and published. Its candidate A2L is EVIDENCE/side project/64811000p2_m.a2l, but pairing remains PROVISIONAL_UNVERIFIED.
+
 ## WO90026 donor overlap
 
 - 4 of 36 donor hashes were actual inputs to cross-ROM #30: EE310, unknown EM62B, CF48D and Qashqai.
@@ -70,6 +72,8 @@ V6 was scanned as SH705822N / FID 7V4YHZEB2, 408 calls / 386 resolved / 36 helpe
 This is a selected-artifact coverage result, not a claim of global absence from every historical or local execution.
 
 ## Run references
+
+The Actions run history contains 40 records across 16 temporary one-off workflow paths. This report audits selected successful RR, DAT, D9 and V6 artifact chains; it does not claim to have inspected every log or artifact from all 40 runs.
 
 - RR initial: run 46022573374, artifact 15208363827.
 - RR refresh: run 46023911353, artifact 15210278286.
