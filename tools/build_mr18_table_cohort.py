@@ -396,12 +396,20 @@ def main() -> int:
                 "uniform_byte_value_counts": collections.Counter(),
             })
             stats["candidate_pair_rows"] += 1
-            payload_key = (record["payload_sha256_a"], str(record["extent_bytes_a"]))
-            stats["unique_payload_extent_keys"].add(payload_key)
-            if payload_key in constant_payload_by_hash:
+            payload_key_a = (record["payload_sha256_a"], str(record["extent_bytes_a"]))
+            payload_key_b = (record["payload_sha256_b"], str(record["extent_bytes_b"]))
+            stats["unique_payload_extent_keys"].add(payload_key_a)
+            stats["unique_payload_extent_keys"].add(payload_key_b)
+            uniform_a = payload_key_a in constant_payload_by_hash
+            uniform_b = payload_key_b in constant_payload_by_hash
+            if uniform_a:
+                stats["uniform_payload_extent_keys"].add(payload_key_a)
+                stats["uniform_byte_value_counts"][str(constant_payload_by_hash[payload_key_a])] += 1
+            if uniform_b:
+                stats["uniform_payload_extent_keys"].add(payload_key_b)
+                stats["uniform_byte_value_counts"][str(constant_payload_by_hash[payload_key_b])] += 1
+            if uniform_a and uniform_b:
                 stats["uniform_constant_byte_payload_pair_rows"] += 1
-                stats["uniform_payload_extent_keys"].add(payload_key)
-                stats["uniform_byte_value_counts"][str(constant_payload_by_hash[payload_key])] += 1
             else:
                 stats["nonuniform_payload_pair_rows"] += 1
         matcher["payload_information_audit"] = {}
@@ -412,7 +420,7 @@ def main() -> int:
                 "nonuniform_payload_pair_rows": stats["nonuniform_payload_pair_rows"],
                 "unique_payload_extent_keys": len(stats["unique_payload_extent_keys"]),
                 "uniform_payload_extent_keys": len(stats["uniform_payload_extent_keys"]),
-                "uniform_byte_value_pair_rows": dict(sorted(stats["uniform_byte_value_counts"].items())),
+                "uniform_byte_value_endpoint_counts": dict(sorted(stats["uniform_byte_value_counts"].items())),
                 "note": "Uniformity is identified by exact SHA-256 equality with byte-repeated payloads of the recorded extent; these rows are retained, not treated as strong calibration correspondences.",
             }
 

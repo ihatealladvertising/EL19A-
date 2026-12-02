@@ -85,6 +85,25 @@ class ExternalNissanCatalogueTests(unittest.TestCase):
         self.assertEqual(len(result["claims"]), 2)
         self.assertEqual(result["summary"]["image_part_number_link_count"], 2)
 
+    def test_explicit_emission_standard_separates_vehicle_applications(self):
+        base = {
+            "source_type": "PARTSOUQ_EPC", "relation_type": "EPC_LISTED_IN_APPLICATION",
+            "part_namespace": "NISSAN_ECM_PART_NUMBER", "model": "QASHQAI",
+            "model_code": "J10E", "engine_code": "HR16DE",
+            "market": "Europe (RHD)", "catalogue_period_from": "01.2010",
+            "catalogue_period_to": "12.2013", "year_basis": "SOURCE_CATALOGUE_MODEL_YEAR_PERIOD",
+        }
+        rows = [
+            dict(base, source_record_id="euro4", part_number="23710BR03C", emission_standard="EURO4"),
+            dict(base, source_record_id="euro5", part_number="23710BR03D", emission_standard="EURO5"),
+        ]
+        result = build_external_catalogue_context(rows, [])
+        self.assertEqual(len(result["applications"]), 2)
+        self.assertNotEqual(
+            result["claims"][0]["vehicle_application_id"],
+            result["claims"][1]["vehicle_application_id"],
+        )
+
     def test_existing_context_includes_external_claims_additively(self):
         rows = [{
             "source_record_id": "tiida-exact-image", "source_type": "PARTSOUQ_EPC",
