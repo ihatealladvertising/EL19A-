@@ -40,7 +40,7 @@ The evidence graph artifact records 127,729 nodes, 337,766 edges, 181,679 resolv
 
 ## Stage-16 pinned listing windows
 
-The extracted windows pin source archive SHA-256 `8f88f711...1916cc42` and LST member SHA-256 `148385bb...5f4549` (27,045,080 bytes). Four call-site context windows are retained for PCs 0x5B3C0, 0x648D8 and 0x85B2E; helper entry labels `loc_23508` and `loc_2350C`; and seven helper bodies. This is evidence extraction, not CFG execution tracing.
+The extracted windows pin source archive SHA-256 `8f88f711...1916cc42` and LST member SHA-256 `148385bb...5f4549` (27,045,080 bytes). Three call-site context windows are retained for PCs 0x5B3C0, 0x648D8 and 0x85B2E; helper entry labels `loc_23508` and `loc_2350C`; and seven helper bodies. This is evidence extraction, not CFG execution tracing.
 
 ## Conclusion
 
