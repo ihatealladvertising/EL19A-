@@ -157,7 +157,7 @@
       "anchors": {
         "available": true,
         "distinct_addresses": 58,
-        "path": "EVIDENCE\\A2L_FUNCTION_ANCHORS\\a2l_function_anchors_v1_donor_target_crosswalk.tsv",
+        "path": "EVIDENCE/A2L_FUNCTION_ANCHORS/a2l_function_anchors_v1_donor_target_crosswalk.tsv",
         "rows_total": 108,
         "sha256": "2aa00473e8602f2ee1d0a47b77dd69f024934e5d6af9c3e3c449695241d2a448",
         "status": "LOADED"
@@ -165,7 +165,7 @@
       "compu": {
         "available": true,
         "distinct_addresses": 59,
-        "path": "EVIDENCE\\COMPU_METHOD_TARGET_VERIFICATION\\compu_method_target_verification_v1.tsv",
+        "path": "EVIDENCE/COMPU_METHOD_TARGET_VERIFICATION/compu_method_target_verification_v1.tsv",
         "rows_total": 109,
         "sha256": "91f1821bdb6321c9e8e0b768be9f1695dc739aee60859a26c04cb1d5a1e49802",
         "status": "LOADED"
@@ -173,7 +173,7 @@
       "consumer": {
         "available": true,
         "distinct_addresses": 6,
-        "path": "EVIDENCE\\EL19A_TARGETED_MAP_CONSUMERS\\map_consumer_trace_v1.tsv",
+        "path": "EVIDENCE/EL19A_TARGETED_MAP_CONSUMERS/map_consumer_trace_v1.tsv",
         "rows_total": 6,
         "sha256": "fb7edca94a49fd468f029228aaa644464eccf0df8d6768c57e3563ced5cc924f",
         "status": "LOADED"
@@ -181,7 +181,7 @@
       "per_call": {
         "available": true,
         "distinct_addresses": 291,
-        "path": "EVIDENCE\\READER_TRACE_BATCH\\per_call_static_flow.jsonl",
+        "path": "EVIDENCE/READER_TRACE_BATCH/per_call_static_flow.jsonl",
         "rows_total": 377,
         "sha256": "1974659aba3e5d46cf7fb90577abcc087cdb391d8efc5de3d367d4bb348d94ce",
         "status": "LOADED"
@@ -189,7 +189,7 @@
       "reader": {
         "available": true,
         "distinct_addresses": 2,
-        "path": "EVIDENCE\\READER_TRACE_V0_2",
+        "path": "EVIDENCE/READER_TRACE_V0_2",
         "rows_total": 2,
         "sha256": "",
         "status": "LOADED"
@@ -203,10 +203,10 @@
       "storage_type": 2
     },
     "pinned_baseline": {
-      "manifest_path": "CALIBRATIONS\\EL19A_1.2_manifest.md",
+      "manifest_path": "CALIBRATIONS/EL19A_1.2_manifest.md",
       "manifest_sha256": "308be8c23b66e88b6caeaf9342aa0e4d1cdb038c8d23f04e315162a519c3b33d",
       "note": "Released EL19A 1.2 baseline is read-only and untouched by Stage 3.",
-      "xml_path": "CALIBRATIONS\\EL19A_1.2.xml",
+      "xml_path": "CALIBRATIONS/EL19A_1.2.xml",
       "xml_sha256": "30061e984ada9d9eb7aa16a0f944d799ca21ead72bf86973ebfd91346e030ede"
     },
     "policy_note": "This additive layer is stricter than the permanent raw/provisional definition policy: the WO70103 1D preview requires proven target reader and consumer evidence, while the released raw/provisional definition path is governed separately and is not changed here.",
@@ -347,7 +347,7 @@
     "full_corpus_base_objects": {
       "available": true,
       "candidate_components": 49,
-      "path": "EVIDENCE\\NISSAN_ROM_FAMILY_INDEX\\nissan_rom_full_geometry_table_objects.tsv.gz",
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz",
       "rows_indexed": 155276,
       "sha256": "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623",
       "target_component_id": "",
@@ -407,11 +407,11 @@
       },
       "family_index_full_geometry_sha256": "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623",
       "family_index_xml_crosswalk_sha256": "071161397ee70478dbfa8f0e89b0153f54c2a9371abadab7fc88f897c346cdbf",
-      "family_run_summary_path": "EVIDENCE\\NISSAN_ROM_FAMILY_INDEX\\run_summary.json",
-      "family_run_summary_sha256": "f5b0a8cf3234305217f85440a97fc0d90056ef4949fd79075c9900dc58a4517d",
+      "family_run_summary_path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/run_summary.json",
+      "family_run_summary_sha256": "193045c94a818c4df70dc555bbbd742daded79424c534552e65fefe2d243dc1f",
       "linked_decoded_images": 0,
       "local_direct_extracted_rows": 0,
-      "path": "EVIDENCE\\NISSAN_ROM_FAMILY_INDEX\\nissan_xml_table_payload_crosswalk.tsv.gz",
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz",
       "pinned_exact_rows": 2418,
       "reference_index_exact_identity_linked_documents": 234,
       "reference_index_identity_match_bases": {
@@ -81037,7 +81037,7 @@
           },
           "detail": "A first consumer reference is recorded, but the bounded path stops inside the same routine or before a named physical output.",
           "evidence_refs": [
-            "EVIDENCE\\READER_TRACE_V0_2\\EL19A_F501_10F8A.reader_trace.v0_2.json"
+            "EVIDENCE/READER_TRACE_V0_2/EL19A_F501_10F8A.reader_trace.v0_2.json"
           ],
           "evidence_scope": "target_rom",
           "status": "PARTIAL",
@@ -81173,7 +81173,7 @@
               "basis": "reader_trace_v0_2_helper_contract",
               "detail": "Helper contract is reported but register effects or argument basis are not independently proven.",
               "evidence_refs": [
-                "EVIDENCE\\READER_TRACE_V0_2\\EL19A_F501_10F8A.reader_trace.v0_2.json"
+                "EVIDENCE/READER_TRACE_V0_2/EL19A_F501_10F8A.reader_trace.v0_2.json"
               ],
               "evidence_scope": "",
               "helper_effects": {
@@ -81319,7 +81319,7 @@
           "basis": "reader_trace_v0_2_and_callsite_register_window",
           "detail": "Typed pointer/query registers exist but at least one RAM read has unknown width or the query source is only partially reconstructed.",
           "evidence_refs": [
-            "EVIDENCE\\READER_TRACE_V0_2\\EL19A_F501_10F8A.reader_trace.v0_2.json"
+            "EVIDENCE/READER_TRACE_V0_2/EL19A_F501_10F8A.reader_trace.v0_2.json"
           ],
           "evidence_scope": "target_rom",
           "query_inputs_present": false,
@@ -84617,7 +84617,7 @@
           },
           "detail": "A first consumer reference is recorded, but the bounded path stops inside the same routine or before a named physical output.",
           "evidence_refs": [
-            "EVIDENCE\\READER_TRACE_V0_2\\EL19A_F501_0F10E.reader_trace.v0_2.json"
+            "EVIDENCE/READER_TRACE_V0_2/EL19A_F501_0F10E.reader_trace.v0_2.json"
           ],
           "evidence_scope": "target_rom",
           "status": "PARTIAL",
@@ -84738,7 +84738,7 @@
               "basis": "reader_trace_v0_2_helper_contract",
               "detail": "Helper contract is reported but register effects or argument basis are not independently proven.",
               "evidence_refs": [
-                "EVIDENCE\\READER_TRACE_V0_2\\EL19A_F501_0F10E.reader_trace.v0_2.json"
+                "EVIDENCE/READER_TRACE_V0_2/EL19A_F501_0F10E.reader_trace.v0_2.json"
               ],
               "evidence_scope": "",
               "helper_effects": {
@@ -84886,7 +84886,7 @@
           "basis": "reader_trace_v0_2_and_callsite_register_window",
           "detail": "Typed pointer/query registers exist but at least one RAM read has unknown width or the query source is only partially reconstructed.",
           "evidence_refs": [
-            "EVIDENCE\\READER_TRACE_V0_2\\EL19A_F501_0F10E.reader_trace.v0_2.json"
+            "EVIDENCE/READER_TRACE_V0_2/EL19A_F501_0F10E.reader_trace.v0_2.json"
           ],
           "evidence_scope": "target_rom",
           "query_inputs_present": false,
