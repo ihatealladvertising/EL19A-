@@ -170,7 +170,7 @@ class CalibrationLineageTests(unittest.TestCase):
             path = Path(temp) / "rom_pair_candidate_summary.tsv"
             write_tsv(path, rom_pairs)
             with path.open("r", encoding="utf-8", newline="") as stream:
-                output = list(csv.DictReader(stream, delimiter="\\t"))
+                output = list(csv.DictReader(stream, delimiter="\t"))
         self.assertEqual(len(output), 1)
         self.assertEqual(output[0]["candidate_pair_count"], "1")
         self.assertEqual(output[0]["both_endpoints_uniform_candidate_rows"], "1")
