@@ -1,0 +1,48 @@
+{
+  "schema": "nissan-mr18-table-candidate-run-manifest-v1",
+  "source_schema": "nissan-rom-full-geometry-table-objects-v1",
+  "source_path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz",
+  "source_sha256": "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623",
+  "cohort_report_path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/MR18_TABLE_COHORT_2026-12-02.json",
+  "pair_summary_path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/MR18_TABLE_CANDIDATE_RUN_2026-12-02/rom_pair_candidate_summary.tsv",
+  "candidate_detail_path_in_artifact": "table_candidate_pairs.tsv",
+  "candidate_detail_sha256": "9ae92a15a0419191cdc0337572ec9b86bf209756626768f2f1c0e47aa43ec760",
+  "candidate_detail_rows": 3100,
+  "cohort_images": [
+    "ROMIMG:50acb08f0e913a04",
+    "ROMIMG:b515a81f80bb3299",
+    "ROMIMG:bfe037e8e6c389e2"
+  ],
+  "selected_observations": 872,
+  "pair_counts": {
+    "exact_payload_geometry_candidates": 1792,
+    "exact_payload_representation_conflicts": 1263,
+    "same_address_same_geometry_payload_changed": 45
+  },
+  "payload_quality": {
+    "exact_geometry_uniform_constant": 1065,
+    "exact_geometry_nonuniform": 727,
+    "representation_conflict_uniform_constant": 1263,
+    "representation_conflict_nonuniform": 0,
+    "same_address_changed_uniform_constant_both_ends": 4,
+    "same_address_changed_nonuniform": 41
+  },
+  "validation": {
+    "sample_basis_count": 3,
+    "original_source_rows_verified": true,
+    "all_full_source_fields_verified": true,
+    "semantic_equivalence_asserted": false,
+    "workflow_run_id": 46876302776,
+    "workflow_head_commit": "cb6f6266bcabc143799de3ecbedea9ac88b6868c",
+    "workflow_conclusion": "success",
+    "synthetic_and_existing_test_steps": "success"
+  },
+  "artifact": {
+    "name": "mr18-table-cohort",
+    "id": 15599078802,
+    "zip_sha256": "3d62652042f9b52693cdab8bb9bac84e3f6118415db84914f93bc39d78ea8dd9",
+    "expires_at": "2027-03-02T11:57:27Z",
+    "url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/46876302776"
+  },
+  "important_boundary": "All candidate links remain hypotheses; most representation conflicts are constant-byte payload repeats. Only 727 exact-payload+compatible-geometry pair observations are non-uniform, and none are asserted to be a unique calibration or target semantic identity."
+}
