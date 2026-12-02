@@ -174,3 +174,19 @@ Programmatic functions are attach_application_context, resolve_image_application
 - The aggregate suite in that run executed 349 tests and retained the same three existing failures assigned to WO70121: two stale A2L formula-parity expectations and one SH705x processor-profile golden-output mismatch.
 - The full-catalogue build and artifact upload succeeded in that run as artifact 15570994537 (32,229,873 bytes; archive SHA-256 4651835004c4466f3d5e4286c4fadd7509d08126028798863fdd208eb720094e).
 - Application context is now a reusable shared provider and attachment API. Existing scanner implementations have not all been changed to emit their own MasterROM-specific views yet; adoption is through the common attachment interface as each tool's output contract is integrated.
+
+
+## 10. Post-2000 external Nissan catalogue extension — 2026-12-02
+
+An additive adapter is implemented in `lib/romtool/external_nissan_catalogue.py` and is consumed optionally by the existing application-context builder/provider.
+
+- Scope is `POST_2000_ONLY`: a source row must state an explicit year or catalogue period wholly on/after 2000. Pre-2000, cross-boundary and undated claims are excluded.
+- Identifier namespaces remain separate: `NISSAN_ECM_PART_NUMBER` (23710), `NISSAN_ROM_DATA_ID` (23701), and `NISSAN_BLANK_ECM_PART_NUMBER` (23703).
+- Vehicle-application nodes are distinct from `MASTERROM_ID`; external catalogue claims never create or modify MasterROM membership.
+- Image attachment requires an exact complete part-number token in a source path. No suffix-only, model-name, address or structural-similarity fallback is allowed.
+- Replacement claims become directed `SUPERSEDES` edges, not proof of binary identity, firmware lineage, fitment of the replaced part, or calibration equivalence.
+- Duplicate source rows, EPC sections, raw dates, page URLs and retrieval dates are preserved.
+
+The dated starter corpus covers Tiida/MR18DE, X-Trail/QR25DE, Civilian/TB45E, Qashqai/HR16DE, Murano/VQ35DE, Rogue/QR25DE, Sentra/MR20DE, Titan/VK56DE and Maxima/VQ35DE. See `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/POST_2000_NISSAN_ECM_CATALOGUE_SEED_2026-12-02.md` and `nissan_external_catalogue_claims.tsv`.
+
+The PartSouq Tiida subset has two exact repository image path hits (237108W94B and 237108W95B). This increases attributed application metadata only and does not assert ROM equivalence. External TSV hashes are included in the provider snapshot when the file is present; its absence does not make the original MasterROM provider unavailable.

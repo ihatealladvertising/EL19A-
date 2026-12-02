@@ -31,6 +31,9 @@ REFERENCE_FIELDS = {
     "rom_code_id": "uprev_rom_code",
     "fid_id": "nissan_fid",
     "ecuid_id": "nissan_ecuid",
+    "vehicle_application_id": "nissan_vehicle_application",
+    "catalogue_part_number_id": "nissan_catalogue_part_number",
+    "superseded_part_number_id": "nissan_catalogue_part_number",
 }
 IDENTITY_FIELDS = (
     ("artifact_id", "rom_artifact"),
@@ -46,6 +49,9 @@ IDENTITY_FIELDS = (
     ("rom_code_id", "uprev_rom_code"),
     ("fid_id", "nissan_fid"),
     ("ecuid_id", "nissan_ecuid"),
+    ("vehicle_application_id", "nissan_vehicle_application"),
+    ("catalogue_part_number_id", "nissan_catalogue_part_number"),
+    ("superseded_part_number_id", "nissan_catalogue_part_number"),
 )
 
 

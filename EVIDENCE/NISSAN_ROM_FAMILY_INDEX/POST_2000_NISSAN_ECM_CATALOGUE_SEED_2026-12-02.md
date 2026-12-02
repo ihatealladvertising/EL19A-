@@ -1,0 +1,41 @@
+# Post-2000 Nissan ECM/EPC catalogue seed — 2026-12-02
+
+**Scope:** post-2000 Nissan applications only. This initial bounded seed is a provenance-preserving input to the existing MasterROM application-context provider, not a complete Nissan EPC mirror.
+
+## Sources and extracted records
+
+PartSouq Nissan EPC application/diagram pages:
+- TIIDA SEDAN SC11X, MR18DE, General/Asia LHD, BASE, AT, 01.2007. The page lists nine 23710 ECM P/Ns, one 23703 blank ECM P/N and four 23701 ROM-data IDs: [PartSouq TIIDA SEDAN](https://partsouq.com/en/catalog/genuine/diagram?c=NISSAN201809&number=23703EM60A). Exact 237108W94B and 237108W95B each occur in the repository's image-index source paths.
+- X-TRAIL T30, QR25DE, General/Asia LHD, SLX, 09.2001–07.2013 catalogue period, ten 23710 ECM P/Ns: [PartSouq X-TRAIL](https://partsouq.com/en/catalog/genuine/diagram?c=Nissan&number=23710EQ510).
+- CIVILIAN W41, TB45E, General/Asia LHD, STD, 10.2002–04.2015 catalogue period, eight 23710 ECM P/Ns: [PartSouq CIVILIAN](https://partsouq.com/en/catalog/genuine/vehicle?c=Nissan&vid=).
+- QASHQAI J10E, HR16DE, Europe RHD, ACENTA, 01.2010–12.2013, EURO4 section with nine 23710 ECM P/Ns; separate VISIA/LHD section contains three 23703 blank ECM P/Ns and six 23701 ROM-data IDs: [PartSouq QASHQAI ECM](https://partsouq.com/en/catalog/genuine/diagram?c=NISSAN201809&number=22690ED000), [PartSouq QASHQAI blank ECM/ROM-data](https://partsouq.com/en/catalog/genuine/diagram?c=NISSAN201809&number=237031KH0A).
+
+NissanPartsDeal product pages explicitly identify ECM, Lookup Code 22611, model/year/engine fitment, Direct Replacement and replaced P/Ns:
+- [Murano 23710-1AL2A](https://www.nissanpartsdeal.com/parts/nissan-engine-control~23710-1al2a.html), 2008–2010 VQ35DE.
+- [Rogue 23710-JM71A](https://www.nissanpartsdeal.com/parts/nissan-engine-control~23710-jm71a.html), 2008–2010 QR25DE.
+- [Sentra 23710-ZJ71A](https://www.nissanpartsdeal.com/parts/nissan-engine-control~23710-zj71a.html), 2009–2010 MR20DE; [ZJ61A](https://www.nissanpartsdeal.com/parts/nissan-engine-control~23710-zj61a.html) and [ZJ72A](https://www.nissanpartsdeal.com/parts/nissan-engine-control~23710-zj72a.html), 2008–2010 MR20DE.
+- [Titan 23710-ZT10A](https://www.nissanpartsdeal.com/parts/nissan-engine-control~23710-zt10a.html), [ZT02A](https://www.nissanpartsdeal.com/parts/nissan-engine-control~23710-zt02a.html) and [ZT27A](https://www.nissanpartsdeal.com/parts/nissan-engine-control~23710-zt27a.html), 2008–2010 VK56DE.
+- [Maxima 23710-9N00A](https://www.nissanpartsdeal.com/parts/nissan-engine-control~23710-9n00a.html), 2009–2010 VQ35DE.
+
+## Data contract
+
+The TSV contains one row per explicit part/application/source observation. The importer:
+- keeps 23710 ECM P/Ns, 23701 ROM-data IDs and 23703 blank ECM P/Ns in distinct namespaces;
+- accepts only dated application periods wholly on/after 2000; pre-2000, cross-boundary and undated records are rejected;
+- retains PartSouq catalogue period strings separately from explicit NissanPartsDeal model-year ranges;
+- preserves repeated EPC/source rows and section qualifiers;
+- attaches claims to indexed ROM images only through exact complete part-number tokens in source paths;
+- models replacement chains as directed `SUPERSEDES` relations, not as fitment of the superseded number or firmware equivalence;
+- gives vehicle applications a distinct graph identity from MasterROM_ID.
+
+The external TSV is optional for `MasterRomApplicationContextProvider` and `tools/masterrom_application_context.py build`. It never creates or changes MasterROM membership.
+
+## Current exact-image overlap
+
+A direct token scan of all 11,294 indexed images found two exact overlaps in the TIIDA part-number subset:
+- `237108W94B` → `ROMIMG:5783e52caf76fb89`, decoded SHA-256 `5783e52caf76fb89739034338efa9a75b9f6ce2ddaf820fe747ab1195e25de88`.
+- `237108W95B` → `ROMIMG:8f88386e81f41e4a`, decoded SHA-256 `8f88386e81f41e4a12de09747251e481d36c2198cd1864e7e7d0e1d07c2cf181`.
+
+These are exact application metadata links, not claims that the binaries are identical or that every part number in a single diagram denotes the same calibration state.
+
+**Not done:** no bulk website scrape, no automated resolution of all 8,011 unmatched repository tokens, no fitment propagation along replacement chains, and no year inference from filenames/software chronology. Future acquisition should prioritize exact part numbers already present in the repository, obey source access rules and rate limits, and measure newly resolved image coverage.

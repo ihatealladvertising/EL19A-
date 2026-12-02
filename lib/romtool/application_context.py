@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping, Optional, Sequence
 
 from .evidence_graph import build_graph_snapshot, write_graph_snapshot
+from .external_nissan_catalogue import build_external_catalogue_context
 
 SCHEMA = "nissan-masterrom-application-context-v1"
 PART_NUMBER_RE = re.compile(r"(?<![A-Z0-9])23710[-_ ]?([A-Z0-9]{5})(?![A-Z0-9])", re.I)
@@ -134,6 +135,7 @@ def build_masterrom_application_context(
     input_sources: Optional[Mapping[str, Mapping[str, str]]] = None,
     relationship_rows: Iterable[Mapping[str, Any]] = (),
     identifier_rows: Iterable[Mapping[str, Any]] = (),
+    external_catalogue_rows: Iterable[Mapping[str, Any]] = (),
 ) -> dict[str, Any]:
     """Build a lossless MasterROM context from canonical family/catalogue rows."""
     images = [dict(row) for row in image_rows]
@@ -632,6 +634,8 @@ def build_masterrom_application_context(
         })
 
     matched_parts = {row["part_number"] for row in part_numbers if row["match_disposition"] != "NO_EXACT_UPREV_ROM_CODE_MATCH"}
+    external_catalogue = build_external_catalogue_context(external_catalogue_rows, images)
+    graph_records.extend(external_catalogue["graph_records"])
     context = {
         "schema": SCHEMA,
         "identity_rules": {
@@ -672,7 +676,9 @@ def build_masterrom_application_context(
             "images_with_one_application": sum(1 for row in image_context if row["application_disposition"] == "RESOLVED_UNIQUE_APPLICATION"),
             "images_with_multiple_applications": sum(1 for row in image_context if row["application_disposition"] == "AMBIGUOUS_MULTIPLE_APPLICATIONS"),
             "images_without_exact_application": sum(1 for row in image_context if row["application_disposition"] == "NO_EXACT_APPLICATION_LINK"),
+            "external_catalogue": external_catalogue["summary"],
         },
+        "external_catalogue": external_catalogue,
         "applications": applications,
         "part_numbers": part_numbers,
         "part_number_links": sorted(part_links, key=lambda row: (row["image_id"], row["part_number"], row["source_path"], row["rom_code"], row["code_source_line"])),
@@ -928,6 +934,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     build.add_argument("--family-index-json", default="EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index.json")
     build.add_argument("--vehicle-catalog", default="EVIDENCE/NISSAN_ROM_VEHICLE_CATALOG_2026-11-27.tsv")
     build.add_argument("--ecu-fid-catalog", default="EVIDENCE/NISSAN_ECU_FID_CATALOG_2026-11-27.tsv")
+    build.add_argument("--external-catalogue-tsv", default="EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_external_catalogue_claims.tsv")
     build.add_argument("--out-dir", default="EVIDENCE/NISSAN_ROM_FAMILY_INDEX")
     query = commands.add_parser("query")
     query.add_argument("--context-json", default="EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_masterrom_application_context.json")
@@ -956,7 +963,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             load_tsv(vehicle_path), load_tsv(ecu_path), sources,
             relationship_rows=family.get("relationships", []),
             identifier_rows=family.get("identifiers", []),
+            external_catalogue_rows=load_tsv(args.external_catalogue_tsv) if Path(args.external_catalogue_tsv).is_file() else [],
         )
+        if Path(args.external_catalogue_tsv).is_file():
+            sources["external_catalogue"] = {
+                "path": str(Path(args.external_catalogue_tsv)),
+                "sha256": sha256_file(args.external_catalogue_tsv),
+                "bytes": str(Path(args.external_catalogue_tsv).stat().st_size),
+            }
+            context["input_sources"] = sources
+            context["context_sha256"] = sha256_bytes(
+                canonical_json({key: value for key, value in context.items() if key != "context_sha256"}).encode("utf-8")
+            )
         manifest = write_context(context, args.out_dir)
         print(json.dumps({"summary": context["summary"], "context_sha256": context["context_sha256"], "manifest": manifest}, indent=2, sort_keys=True))
         return 0
