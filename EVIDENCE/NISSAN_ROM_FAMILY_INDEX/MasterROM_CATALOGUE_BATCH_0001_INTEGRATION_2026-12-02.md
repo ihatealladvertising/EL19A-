@@ -107,3 +107,32 @@ The expected current outputs are also absent from remote `main` (the prescribed 
 - No calibration semantic claim or RomRaider/XML change made.
 
 **Findings disposition:** RECORD_ONLY — source provenance and execution-readiness evidence, not calibration semantic proof.
+
+
+## 7. Verified current provider build and test closeout — 2026-12-02
+
+The prior execution blocker is resolved by the successful current-input workflow run:
+
+- Workflow: [SH705x Scanner & Workbench Regression Tests, run 46896975703](https://github.com/ihatealladvertising/EL19A-/actions/runs/46896975703).
+- Head: `8b9528a1fc7ba1f651882ce596324886a40dbc9f`; completed SUCCESS.
+- Passed steps include the independent MasterROM regression tests (`test_masterrom_application_context.py`, `test_masterrom_provider.py`, `test_external_nissan_catalogue.py`), the full synthetic regression suite, bounded MR18 table-cohort build, and current MasterROM application-context build and artifact upload.
+- The superseded-part non-propagation regression in `tests/test_external_nissan_catalogue.py` passed.
+
+### Current artifact
+
+- Artifact `masterrom-application-context`, ID `15611009798`, size 33,071,106 bytes, SHA-256 `d01599b5ef5b96f3293d9f733871d386f3b64bd3ac630b081c11869af734c988`.
+- Context JSON: 137,856,862 bytes, SHA-256 `26e0d7b1fa3c634b1f37172778f9c806b316560c741e91e4d5d2234965afa150`.
+- Context manifest: SHA-256 `5e4fe7937737e7311a6a5994b9456800b87145378499966b0e127a5c28935cbd`.
+- Graph manifest: SHA-256 `c9aec9c29909db993412b89534de2de3f7094ce616f86a5db6be6337a17013dc`.
+- Graph output: 127,729 nodes / 337,766 edges / 100,850 source records / 181,679 resolved references / zero unmatched references. File bytes, line counts and SHA-256 values match the two manifests.
+- External catalogue input: 716,125 bytes / SHA-256 `801deeec5e88859f180cb31390faf9fd16025810b27b76f8011a026c80c46f47`. No provider-code, test, catalogue-ledger or family-index input changed on main after this run head.
+- Summary: 695 included claims, 694 distinct catalogue P/Ns, 533 exact matched P/N/image IDs, 534 image-part-number rows, 49 vehicle applications and 26 directed supersession edges. The provider reports no MasterROM membership changes.
+- The snapshot and graph are retained as an Actions artifact rather than committed as 137 MB of repository blobs. Retention: 30 days.
+
+The archive was ZIP-tested and all six entries (context JSON, context manifest, graph nodes, graph edges, graph manifest and empty unmatched-reference stream) were checked against manifest hashes, byte lengths and record counts.
+
+### Batch and boundaries
+
+PartSouq and NissanPartsDeal batch 0001 remain 20 `PAGE_UNAVAILABLE` attempts each; neither returned a positive claim. No source-ledger row was appended, replaced or removed. The nine selected G35/VQ35DE images have no exact external-catalogue image-part-number links in this snapshot. No ROM-code assignment, FID/ECUID assignment, decoded-image identity, family membership or calibration semantic was altered by this work.
+
+**Disposition: WO90011 CLOSED — BOUNDED COMPLETE.**
