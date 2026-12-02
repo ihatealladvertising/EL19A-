@@ -296,6 +296,16 @@ The live register assigns one independent bounded task to each available lane:
 
 All three WOs are RESERVED and have no hard dependencies. Their results are inputs to ChatGPT's central integration; closing a child WO does not close Phase B, C or D.
 
+### Publication and readback pins
+
+- Matcher module: commit `540579de460c7c982bddd3d9c178cda2f652daf4`; blob `01b901af7d05653a19cd0394d16f3dafa02f699d`.
+- Synthetic tests: commit `dbdb94d75dd76e53768cf9d7117ff1b29c630b3f`; blob `4474001813d06373856095f9718ff70ac4b07015`.
+- CLI: commit `7cb78c2ca642bd6c66947ceb89dc4f01fa60eee0`; blob `a41523c662459bbef9d40e86ea824495f09c7216`.
+- CI workflow: commit `c5b72f1cc901ab83730c6afc7be69d6620d81570`; blob `5e0560235a29026e1e15395760d117197f95c5da`.
+- Worker reports: WO70122 blob `46cbb1c46a4cc11153fbecb7eae294760a84f2bf`; WO70123 blob `14273a94a1d00b3336feb775bfbb94621101ca0c`; WO70124 blob `e082a2760e6b20dfc1235dd2fc4aff7b95c44da7`.
+- Live register assignment: commit `83ffe60ad945916a539ef560780815d810c1c5a5`; blob `e3179c1ecccced2b7cb27c69983e20e17c87353e`.
+- Current checkpoint plan readback before this update: blob `a173b2ee88585138a34822d8d23e438fb1fbb3b8`. The integration gate was read as UNLOCKED; no publication lock is held. Combined status for the matcher code commit returned no status records, so CI completion remains unverified.
+
 ### Remaining implementation path
 
 1. Reconcile WO70122/23/24 outputs against the source rows and hashes; do not accept aggregate counts without denominator reconciliation.
