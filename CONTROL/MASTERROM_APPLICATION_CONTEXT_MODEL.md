@@ -1,0 +1,124 @@
+# MasterROM Application Context Model
+
+**Schema:** \`nissan-masterrom-application-context-v1\`  
+**Status:** Implemented additive provider contract; full-corpus execution and public catalogue expansion remain pending  
+**Parent:** \`CONTROL/CROSS_ROM_CALIBRATION_INTELLIGENCE_PLAN.md\`  
+**Implementation:** \`lib/romtool/application_context.py\` and \`lib/romtool/evidence/masterrom_provider.py\`
+
+## 1. Purpose and identity boundaries
+
+MasterROM application context is the shared application-level organising layer for Nissan ROM analysis. It lets scanners, workbench commands, evidence graphs, A2L/XML tools and future recognition/evolution analysis identify the vehicle/ECU application in which an image was catalogued and compare that application with others.
+
+It is not a replacement ROM identity, firmware-equivalence class or second ROM-family index.
+
+- **ROM image identity:** decoded ROM SHA-256, already represented by the existing image/artifact identity.
+- **Application identity:** exact UpRev \`MasterROM_ID\`, represented by \`masterrom:<MASTERROM_ID>\`.
+
+Two ROMs in one MasterROM group may contain different firmware or calibration payloads. ROMs in different MasterROM groups may nevertheless share substantial code, calibration structures or behaviour.
+
+## 2. Identifier namespaces
+
+| Namespace | Example | Meaning |
+|---|---|---|
+| \`NISSAN_ECM_PART_NUMBER\` | \`23710-8J164\` | Full Nissan ECM part number |
+| \`UPREV_ROM_CODE\` | \`8J164\` | UpRev ROM-code token |
+| \`MASTERROM_ID\` | \`8J164\` or another master | UpRev application grouping key |
+| \`NISSAN_FID\` | Binary firmware FID | Identifier detected in a decoded image |
+| \`NISSAN_ECUID\` | ECU catalogue ECUID | ECU inventory identifier |
+| \`ROM_IMAGE_SHA256\` | 64-hex digest | Exact decoded ROM image identity |
+
+The 23710 prefix and its five-character suffix remain one ECM part-number identity. The suffix is only used as an exact lookup key into the UpRev ROM-code namespace. It is never retyped as a FID, ECUID or image hash.
+
+## 3. Resolution paths
+
+Part-number path:
+
+\`\`\`text
+image.source_paths
+  -> complete 23710xxxxx part number
+  -> exact suffix match to ROM_ID_Normalized / ROM_ID_AsListed
+  -> matched ROM-code row
+  -> explicit MasterROM_ID membership
+  -> MasterROM application
+\`\`\`
+
+Rules:
+1. Extract only a complete \`23710\` plus five-character token at a filename/path token boundary. Preserve the raw token, normalized full part number, suffix and source path.
+2. Match by exact normalized equality. No substring, prefix, model-name or chronology fallback.
+3. Preserve every matching ROM-code row and every source-path occurrence.
+4. Resolve through the matched code row's explicit \`MasterROM_ID\`. A master code may self-reference only when \`IsMasterROM=YES\`.
+5. Keep master-code and variant-code matches distinct.
+6. If one code token maps to multiple MasterROM_ID values, retain all candidates and mark the application ambiguous. Never select by row order.
+7. Unmatched part numbers remain first-class searchable records.
+
+Separate FID/ECUID path:
+
+\`\`\`text
+decoded image FID
+  -> exact FID match in ECU/FID inventory
+  -> inventory ECUID
+  -> exact ECUID match to ROM-code catalogue
+  -> explicit MasterROM_ID
+\`\`\`
+
+This is a separate typed chain, not a fallback for the part-number bridge. A missing stage remains explicitly unresolved.
+
+## 4. Graph identities
+
+The shared evidence graph additionally recognises:
+
+- \`rom_image\`: existing family-index image ID; decoded SHA-256 remains the binary key;
+- \`masterrom_application\`: \`masterrom:<MasterROM_ID>\`;
+- \`ecm_part_number\`: \`nissan-ecm-part:<full-part-number>\`;
+- \`uprev_rom_code\`: \`uprev-rom:<normalized-ROM-code>\`;
+- \`nissan_fid\`: \`nissan-fid:<FID>\`;
+- \`nissan_ecuid\`: \`nissan-ecuid:<ECUID>\`.
+
+Source records become provenance-bearing graph observations and typed references. Repeated rows remain repeated observations; shared entity nodes may be deduplicated. Application claims retain original source rows, source line, source path and URL.
+
+## 5. Output and command contract
+
+The provider emits:
+- \`applications\`: every MasterROM_ID, retaining master-group and vehicle-catalogue claims, ROM-code membership and metadata conflicts;
+- \`part_numbers\`: every distinct full 23710 identifier, exact code rows, source-path occurrences, candidate applications and resolution disposition;
+- \`part_number_links\`: per-image/per-path/per-code relationships;
+- \`fid_ecuid_application_links\`: separate exact FID → inventory → ECUID → ROM-code paths and unresolved stages;
+- \`images\`: per-image application candidates and evidence basis, including images with no exact application link;
+- \`graph_records\`: graph-ready application, identifier and membership records;
+- \`summary\`, \`input_sources\` and \`context_sha256\`: population accounting and reproducibility.
+
+Build the snapshot:
+
+\`\`\`powershell
+python tools/masterrom_application_context.py build
+\`\`\`
+
+Query it:
+
+\`\`\`powershell
+python tools/masterrom_application_context.py query --master-rom-id CD102
+python tools/masterrom_application_context.py query --part-number 23710-8J164
+python tools/masterrom_application_context.py query --image-id ROMIMG:...
+\`\`\`
+
+The CLI writes \`nissan_masterrom_application_context.json\` and a byte/hash-pinned manifest under the existing \`EVIDENCE/NISSAN_ROM_FAMILY_INDEX/\` directory. It does not rewrite the family index or its technical relationship scores.
+
+The typed \`MasterRomApplicationContextProvider\` implements the shared optional-evidence provider contract. Missing or hash-mismatched sources return an explicit unavailable state, not an authoritative empty result.
+
+## 6. Context propagation
+
+Every tool observation attaches first to its exact ROM image. Application context is then resolved through exact source-backed membership. Results can consequently be queried by image SHA/image ID, MasterROM_ID, 23710 part number, UpRev ROM code, FID or ECUID, while preserving each identifier's namespace.
+
+The application relationship matrix remains distinct from the technical family graph. Catalogue co-membership, engine/model/year proximity, code hashes, strict geometry overlap, shape similarity, payload matching and reader/function lineage remain separate evidence dimensions. A relationship rank may order investigation but cannot collapse these dimensions.
+
+## 7. External catalogue expansion
+
+New repository or public OEM/parts records can extend the provider's claim inputs. Each addition should preserve exact identifier and namespace, source URL, retrieval date, source text/field, vehicle/model/year/engine/transmission as separate claims, source revision and confidence.
+
+Supersessions, alternatives, market variants and multiple fitments remain many-to-many claims. A public part-number listing does not automatically prove an ECM-to-FID or part-number-to-ROM-code equivalence.
+
+## 8. Current limitations
+
+The additive provider, typed-provider adapter and graph identity integration are implemented. The full-corpus snapshot must still be executed and inspected. The supplied 8,684 / 774 / 620 / 154 counts remain a user-provided baseline until reproduced from the pinned repository inputs. Public catalogue expansion, the application-to-application technical matrix and broad tool query integration remain subsequent work.
+
+No ROM binaries, family-index relationship scores, calibration Findings, A2L/XML declarations or released EL19A definitions are modified by this model.
