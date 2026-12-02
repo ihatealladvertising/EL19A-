@@ -1,3 +1,4 @@
+import csv
 import gzip
 import hashlib
 import tempfile
@@ -9,6 +10,7 @@ from lib.romtool.calibration_lineage import (
     build_table_candidate_pairs,
     load_full_geometry_objects,
     sha256_file,
+    write_tsv,
 )
 
 
@@ -156,6 +158,24 @@ class CalibrationLineageTests(unittest.TestCase):
         )
         self.assertTrue(all("payload_uniform_constant_byte_a" in row for row in pairs))
         self.assertTrue(all(row["payload_uniform_constant_byte_checked_a"] for row in pairs))
+
+
+    def test_rom_pair_summary_tsv_writes_quality_fields(self):
+        digest = self._digest(bytes([0x00]) * 16)
+        _, rom_pairs, _ = build_table_candidate_pairs([
+            table("ROM_A", "4096", digest),
+            table("ROM_B", "4096", digest),
+        ])
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "rom_pair_candidate_summary.tsv"
+            write_tsv(path, rom_pairs)
+            with path.open("r", encoding="utf-8", newline="") as stream:
+                output = list(csv.DictReader(stream, delimiter="\\t"))
+        self.assertEqual(len(output), 1)
+        self.assertEqual(output[0]["candidate_pair_count"], "1")
+        self.assertEqual(output[0]["both_endpoints_uniform_candidate_rows"], "1")
+        self.assertEqual(output[0]["uniform_payload_endpoint_count"], "2")
+        self.assertEqual(output[0]["uniform_byte_value_endpoint_counts_json"], '{"00":2}')
 
     def test_hash_pinned_gzip_reader(self):
         sample = table("ROM_A", "4096", "a" * 64)

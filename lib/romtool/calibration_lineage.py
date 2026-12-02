@@ -48,6 +48,7 @@ ROM_PAIR_FIELDS = [
     "both_endpoints_uniform_candidate_rows",
     "uniform_payload_endpoint_count", "nonuniform_payload_endpoint_count",
     "unchecked_payload_endpoint_count", "endpoint_count",
+    "unique_payload_extent_keys", "uniform_byte_value_endpoint_counts_json",
     "semantic_equivalence_asserted",
 ]
 
@@ -375,7 +376,13 @@ def build_table_candidate_pairs(
     for key in sorted(aggregates):
         pair_summary = aggregates[key]
         pair_stats = pair_summary.pop("_payload_stats")
-        pair_summary.update(_finish_payload_quality_stats(pair_stats))
+        finished_stats = _finish_payload_quality_stats(pair_stats)
+        finished_stats.pop("candidate_pair_rows", None)  # candidate_pair_count is already present
+        byte_counts = finished_stats.pop("uniform_byte_value_endpoint_counts", {})
+        finished_stats["uniform_byte_value_endpoint_counts_json"] = json.dumps(
+            byte_counts, sort_keys=True, separators=(",", ":")
+        )
+        pair_summary.update(finished_stats)
         rom_pairs.append(pair_summary)
 
     observed_images = {str(r.get("image_id") or "") for r in materialized}
