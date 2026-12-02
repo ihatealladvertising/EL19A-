@@ -1,0 +1,139 @@
+path	category	extension	size_bytes	git_blob_sha	role
+.github/workflows/nissan-rom-family-index.yml	workflow	yml	10650	cb7feb9ce1ce93d74848375224d37f2d09087344	workflow
+.github/workflows/reader-trace-static-flow-production.yml	workflow	yml	5044	86edc368d52412c7ddae3cd1841664aa92624a38	workflow
+.github/workflows/sh7058-cross-rom-exports.yml	workflow	yml	17454	5c7d3921b52d7d6e15a11cb4b63c8eefaaf1ef4b	workflow
+.github/workflows/sh7058-scanner-tests.yml	workflow	yml	14840	216f0051295d0282ec7c4219e1e4727e408b60ab	workflow
+.github/workflows/wo-ownership.yml	workflow	yml	965	76e919bbe2b869ebc427163c1bb1b13116524470	workflow
+analyze_wo65285.ps1	root_powershell	ps1	18403	1973ca445acf51714da714f8da1e919b0b3238e5	executable/config candidate; CLI not yet inspected
+bun.lock	application_config	lock	52112	d9d3def1d0424a1184ee4026bbb619c587b20216	executable/config candidate; CLI not yet inspected
+EVIDENCE/osiris tool.py	evidence_generator	py	18343	4f42731a318b6d407843f5149f3eee15a599d8ea	executable/config candidate; CLI not yet inspected
+EVIDENCE/WO65116_function_gbr_map_generator.py	evidence_generator	py	13061	ef6ea07f97fe6ed0115940d5b8dbcc8b16977016	executable/config candidate; CLI not yet inspected
+EVIDENCE/WO65117_effective_address_dictionary_generator.py	evidence_generator	py	13832	09ebede0b2f8871c467a41a2ed9747288af74dff	executable/config candidate; CLI not yet inspected
+EVIDENCE/WO65118_ram_byte_bit_xref_generator.py	evidence_generator	py	19272	8668f0b0ff5234fdaeac678c252d86f6b0c27ced	executable/config candidate; CLI not yet inspected
+EVIDENCE/WO65119_false_alias_register_generator.py	evidence_generator	py	17387	302a2ec083173574cb3934564e174d8aad710858	executable/config candidate; CLI not yet inspected
+EVIDENCE/WO65120_call_graph_generator.py	evidence_generator	py	14500	4ac92933268c843a0c4b84701463568d3542bc3f	executable/config candidate; CLI not yet inspected
+EVIDENCE/WO65121_audit_verification.py	evidence_generator	py	15610	e8a05ed3b268d2035a2ffefebc2037d01da178e5	executable/config candidate; CLI not yet inspected
+EVIDENCE/WO65122_audit_verification.py	evidence_generator	py	19944	af862a44b73409ef37663a788afe64a34f2cc9eb	executable/config candidate; CLI not yet inspected
+EVIDENCE/WO65803_ram_byte_bit_xref_generator.py	evidence_generator	py	28183	afea13222bdbe7b65afed229c45e22cd206ac863	executable/config candidate; CLI not yet inspected
+extract_1d_decls.ps1	root_powershell	ps1	11534	5190f85ed4ed505df06c034b3b1c111dcfa84d22	executable/config candidate; CLI not yet inspected
+index.html	application_source	html	1177	6af043d63056bf1e7e7eb7bc65af08db50e7dd7f	executable/config candidate; CLI not yet inspected
+lib/romtool/__init__.py	shared_library	py	941	c2f16be28f8b0a96296bf833ddd0668b94b39d29	executable/config candidate; CLI not yet inspected
+lib/romtool/address_registry.py	shared_library	py	18571	a47ddf8e1c6039f0c39db37c61d317ae59822507	executable/config candidate; CLI not yet inspected
+lib/romtool/application_context.py	shared_library	py	50074	db71bc2a9f44834a3baec48dcf675c87485599c5	executable/config candidate; CLI not yet inspected
+lib/romtool/calibration_lineage.py	shared_library	py	22394	55d8dc1cce15e53e23ec9d57052ab3e16ad6c209	executable/config candidate; CLI not yet inspected
+lib/romtool/cross_rom_axis_reader.py	shared_library	py	45199	bda50eba34ccb6e37af0f54a48c18a8616d646b9	executable/config candidate; CLI not yet inspected
+lib/romtool/evidence_graph.py	shared_library	py	13496	899df0d2cf2da647c2fde64ec29038b946bf0059	executable/config candidate; CLI not yet inspected
+lib/romtool/evidence/__init__.py	shared_library	py	1268	4e53427c5bc74e271d52887282367b19028a14f4	executable/config candidate; CLI not yet inspected
+lib/romtool/evidence/access_index_provider.py	shared_library	py	4071	9d027d42c32fdb5da361fa4ba58965ea2b628c98	executable/config candidate; CLI not yet inspected
+lib/romtool/evidence/diagnostic_provider.py	shared_library	py	4014	c098e489e968260805e74e245824ce84f582af7e	executable/config candidate; CLI not yet inspected
+lib/romtool/evidence/masterrom_provider.py	shared_library	py	4558	c94a8f1e122d4b93bdc9c1f6eaaef9ac585f6b72	executable/config candidate; CLI not yet inspected
+lib/romtool/evidence/provider.py	shared_library	py	8198	d824390f8313e6859636a69137f62a7d829e063c	executable/config candidate; CLI not yet inspected
+lib/romtool/evidence/reader_trace_provider.py	shared_library	py	3095	8ae8ed8974a8491b7cf0cef34bb62105674f52e1	executable/config candidate; CLI not yet inspected
+lib/romtool/evidence/variant_provider.py	shared_library	py	3127	c0376d0027449b5c32ae495d4f927e5c9863e22b	executable/config candidate; CLI not yet inspected
+lib/romtool/external_nissan_catalogue.py	shared_library	py	13910	7dca0fd295b0a08c7fd5394e4b4771af28dbdee2	executable/config candidate; CLI not yet inspected
+lib/romtool/processors/__init__.py	shared_library	py	804	d1ebf265eb5fe540d7abf96db1060deaf6291ebe	executable/config candidate; CLI not yet inspected
+lib/romtool/processors/sh705x.py	shared_library	py	67119	bbbfb4f3e8ae94166e89d514e32f24b722536589	executable/config candidate; CLI not yet inspected
+lib/romtool/profiles/__init__.py	shared_library	py	923	acf370b427463f9688d76e423059e9361f28acd6	executable/config candidate; CLI not yet inspected
+lib/romtool/profiles/nissan_sh705x.py	shared_library	py	16059	7cb801190383ad200f34acf1b5cba37d98db34ee	executable/config candidate; CLI not yet inspected
+lib/romtool/queue_triage.py	shared_library	py	10175	fc3b1452780f67c23b494f6c0f1f8f957c9f7667	executable/config candidate; CLI not yet inspected
+metadata.json	application_source	json	245	96714dc69bf2ac8f5a98de743264610f876446b7	executable/config candidate; CLI not yet inspected
+package-lock.json	application_config	json	65755	3b9456a241bff6b3aebfe7f82097978a24f9cbc0	executable/config candidate; CLI not yet inspected
+package.json	application_config	json	688	2e60ba0673f118d23d6e2d8eab6f9ceb76e0000d	executable/config candidate; CLI not yet inspected
+rom_access_indexer.py	root_python	py	27932	a5e7364a338efb2ff24e58fdf2015a7aea61003f	executable/config candidate; CLI not yet inspected
+server.ts	application_source	ts	44843	7d2e0e95f4e7a3c2dc3094a97fd3a349dd23f80e	executable/config candidate; CLI not yet inspected
+test_parser.py	root_python	py	520	2b2b08373d285d16a78cf5045ceac9e508956f36	executable/config candidate; CLI not yet inspected
+test_resolver.py	root_python	py	14927	f9f4c7ae08953f2b87371c8080dd75c3f0399230	executable/config candidate; CLI not yet inspected
+tests/test_a2l_parser_equivalence.py	test_suite	py	5873	3e42fa64f68cd7b50dd2f080e2734dba7dc40381	test module
+tests/test_calibration_lineage.py	test_suite	py	9219	f4469a2d90c0872284e3a07a249da9dfd84f55ba	test module
+tests/test_cross_rom_axis_reader.py	test_suite	py	13342	238fed63c304993f51a55aa513452457f3c8f33a	test module
+tests/test_evidence_graph.py	test_suite	py	4570	9d4c9be0321f42b292aab336df1c741815ac2367	test module
+tests/test_evidence_providers.py	test_suite	py	11583	8420166cf3afdc0ff3dd735293ae5720fd1ea71e	test module
+tests/test_external_nissan_catalogue.py	test_suite	py	11094	b4455d4184e843f08dd80a70e7667a15293bf00d	test module
+tests/test_masterrom_application_context.py	test_suite	py	15795	d3bbda7d6ccb33bf1f761eafb7653c88a0052206	test module
+tests/test_masterrom_provider.py	test_suite	py	3735	9c0d44d7f7311827639751f729aebbd92160a535	test module
+tests/test_nissan_sh705x_workbench_aliases.py	test_suite	py	10689	51839d6dde474a50ba3d5f7b0c21f00b7df54f46	test module
+tests/test_reader_trace_batch.py	test_suite	py	28914	9b0041b10dd7fb0f6eb50f5f9d494d5d05d2c302	test module
+tests/test_reader_trace_v02.py	test_suite	py	59702	de8792bcb8ae1bdc6d64c4302ad1f5b2ac1f8073	test module
+tests/test_romraider_ref_index_rat_func.py	test_suite	py	3316	1a1a3f76f8013843c26083e1fbc5c94ce5aff5b9	test module
+tests/test_romraider_xml_export.py	test_suite	py	6880	99210687d6ebbac4d5067840ecef032a9f98fabc	test module
+tests/test_sh705x_core_regression.py	test_suite	py	21837	0420b34a6c48610e5cef9e00ed33b31f915a9614	test module
+tests/test_sh705x_processor_profile_split.py	test_suite	py	14469	35ed0bbc7b269efa5f3e690a9661b133d89f12ae	test module
+tests/test_sh705x_semantic_context.py	test_suite	py	15153	6c9d5e8dff04acd0a28041cae78b554d1a92e21b	test module
+tools/a2l_address_order_audit.py	rom_tool	py	13210	41a3724efedb9959e0e50cf65fa8aaf5762e72ff	executable/config candidate; CLI not yet inspected
+tools/a2l_function_anchors.py	rom_tool	py	12268	aa8f6e7e2365514f606227c371c88e45a3f53eca	executable/config candidate; CLI not yet inspected
+tools/a2l_structural_matcher.md	tool_documentation	md	4597	7007606dee4ab7364b212e933e4ea2b0ab358be4	documentation
+tools/a2l_structural_matcher.py	rom_tool	py	14106	b6b6112b7524e1d3251a9a5e20a32fc751df6caa	executable/config candidate; CLI not yet inspected
+tools/analyze_el19a_el13a_diff.py	rom_tool	py	36632	67a4496b51c662b8feef98e4b7487ae2a915c357	executable/config candidate; CLI not yet inspected
+tools/build_mr18_table_cohort.py	rom_tool	py	24740	40b006b5a86091857592f9a51b905ebea4bcc4ba	executable/config candidate; CLI not yet inspected
+tools/build_static_indices.py	rom_tool	py	29125	cdd19b5b10247f847a52bc929f6c1e73523f80d1	executable/config candidate; CLI not yet inspected
+tools/cross_rom_axis_reader.py	rom_tool	py	8114	d466cd8903eb5943e0a7ac37d10e1fca636973c5	executable/config candidate; CLI not yet inspected
+tools/el19a_calibration_coverage_build.py	rom_tool	py	25750	00dc878a9fb345f8c5f37427dd94083ec4c9beaf	executable/config candidate; CLI not yet inspected
+tools/el19a_register_absent_reconcile.py	rom_tool	py	23058	3580064d369e5e45ecff7c7b7d64196320a6cafb	executable/config candidate; CLI not yet inspected
+tools/el19a_release2_triage.py	rom_tool	py	52634	d4c2a3460180d26376f9fe8abf06c8077ca2cceb	executable/config candidate; CLI not yet inspected
+tools/el19a_semantic_evidence_join.py	rom_tool	py	23067	75246840ce98263eb4fabadf799f5553195098dc	executable/config candidate; CLI not yet inspected
+tools/el19a_stage3_crossmatch.py	rom_tool	py	125451	9d7116ea696cf8dfa889a8263c5681a8400e9c51	executable/config candidate; CLI not yet inspected
+tools/el19a_trace_cohort_build.py	rom_tool	py	6464	1ddb8bbe1def1b2461d31a2a175ae63ea22b1ef7	executable/config candidate; CLI not yet inspected
+tools/export_reader_trace_batch.py	rom_tool	py	39892	501901efdaa7c54853cd1be78a6ab41ec6d230cc	executable/config candidate; CLI not yet inspected
+tools/export_reader_trace_static_flow.py	rom_tool	py	19015	b80cfbe16f66da660e8ea5198ca44f078f5f6c29	executable/config candidate; CLI not yet inspected
+tools/extract_diagnostic_rosetta.py	rom_tool	py	48283	0d6bdc4b76565eb36a8b00a8c3b86fb553e8e856	executable/config candidate; CLI not yet inspected
+tools/masterrom_application_context.py	rom_tool	py	345	1a2be2376261cb996b21c4e79a470bd24724aaa8	executable/config candidate; CLI not yet inspected
+tools/nissan_calibration_lineage.py	rom_tool	py	351	a41523c662459bbef9d40e86ea824495f09c7216	executable/config candidate; CLI not yet inspected
+tools/nissan_rom_family_index.md	tool_documentation	md	17783	a309d7bf5c0d24189f77d9d2afdac91f33d4b28a	documentation
+tools/nissan_rom_family_index.py	rom_tool	py	110758	f09ea91e8c3eef87e14c8f6c07212c147cdb2d0c	executable/config candidate; CLI not yet inspected
+tools/nissan_sh705x_dossier.py	rom_tool	py	55123	99ba0eb11466ae8c0da5bd5e21710072bc5173f1	executable/config candidate; CLI not yet inspected
+tools/nissan_sh705x_workbench.md	tool_documentation	md	26111	1de36f07a188193c2dfa5645429171fab19ba396	documentation
+tools/nissan_sh705x_workbench.py	rom_tool	py	105264	b400199eeb3e9cc1a5a52a84a2a2efc0bb32f952	executable/config candidate; CLI not yet inspected
+tools/osiris_rom_inspector.py	rom_tool	py	27023	65ddfcad24f432ad106de9691d38555911f23f01	executable/config candidate; CLI not yet inspected
+tools/reader_trace_graph.py	rom_tool	py	45069	c7718bce31a93462722542782aab724ed2992ca7	executable/config candidate; CLI not yet inspected
+tools/reader_trace_helper_profiles.py	rom_tool	py	12122	55f9f06a46e171613801ccbfc60cab90239db6b2	executable/config candidate; CLI not yet inspected
+tools/reader_trace_indexer_adapter.py	rom_tool	py	16332	ac9408e1ed952319d0093b5eadc5e8f307f625f6	executable/config candidate; CLI not yet inspected
+tools/reader_trace_listing_source.py	rom_tool	py	9884	ec8aca5ee0429c625d7fb0e84b2aa2be12e7f5f1	executable/config candidate; CLI not yet inspected
+tools/reader_trace_pipeline.py	rom_tool	py	4892	b7b827ea3ffceac851a6c14298549965468ab19e	executable/config candidate; CLI not yet inspected
+tools/reader_trace_static_flow_adapter.py	rom_tool	py	72319	54b5b5fab0ad9a8b375ac8c351b60249035c6dfb	executable/config candidate; CLI not yet inspected
+tools/ROLLOUT_STATUS.md	tool_documentation	md	19182	1643789a9b93f2e39214dd7cf2aa02836281e912	documentation
+tools/rom_access_indexer.py	rom_tool	py	38638	9ca600ae5518bffd0f305e371ca22b99da2cded1	executable/config candidate; CLI not yet inspected
+tools/romraider_ref_index.py	rom_tool	py	85993	98c0c96dab35be4b2edbf886527c9a36cfc89760	executable/config candidate; CLI not yet inspected
+tools/romraider_scalar_alignment.py	rom_tool	py	38766	180662699472808b355113a1e2d550af8faa6d9e	executable/config candidate; CLI not yet inspected
+tools/romraider_xml_export.py	rom_tool	py	70816	980d2b8d208869d1fc62f180e8976480081d286d	executable/config candidate; CLI not yet inspected
+tools/run_golden_corpus_validation.py	rom_tool	py	15501	f9b7ef9a45c3ccf7e7a22d8c4e76b3e83b169bb9	executable/config candidate; CLI not yet inspected
+tools/run_nissan_rom_family_index.py	rom_tool	py	27141	78838c74469d264badfd8a84fb452c348ca5f36c	executable/config candidate; CLI not yet inspected
+tools/sh7058_cross_rom_scanner.md	tool_documentation	md	10674	9256f9472b692121d63272ad9b72b7a85e283679	documentation
+tools/sh7058_cross_rom_scanner.py	rom_tool	py	29175	4242d4792b0b721d54cc3bc795d54865de5f8669	executable/config candidate; CLI not yet inspected
+tools/sh705x_discovery_v2.py	rom_tool	py	41054	99d066591b1dd320065f778af6b509a3941f79c6	executable/config candidate; CLI not yet inspected
+tools/sh705x_investigation_generator.py	rom_tool	py	31338	92a848d5838c3c0d930cbf2908e336e187cd7433	executable/config candidate; CLI not yet inspected
+tools/sh705x_rom_loader.py	rom_tool	py	19103	04b272ae3fd0a315b4d6e646cbf16f6f342eb4ac	executable/config candidate; CLI not yet inspected
+tools/sh705x_semantic_context.md	tool_documentation	md	3947	f9fbb0d4fc8a344c9a3a8a03871dfd236f8f3992	documentation
+tools/sh705x_semantic_context.py	rom_tool	py	49365	a42da7e0574e920f8639594e1c6efcf59046d2fe	executable/config candidate; CLI not yet inspected
+tools/target_compu_method_verifier.py	rom_tool	py	32944	c82a69f2bcc828f8d8b86f7c010b5cf1a7d3c790	executable/config candidate; CLI not yet inspected
+tools/test_a2l_address_order_audit.py	tool_test	py	1996	cf48631e72e02bf197474b0e75d080557fb4e5c8	test module
+tools/test_a2l_function_anchors.py	tool_test	py	3994	00402afbf3df17e5200b02ceb23c91be571b7160	test module
+tools/test_address_registry.py	tool_test	py	10749	0c7acd18cd9dacd58e6d60cf1c61996d5f694af7	test module
+tools/test_el19a_release2_triage.py	tool_test	py	8990	a9f9b0a749fc176eb169522874f8a9780e1d984c	test module
+tools/test_el19a_stage3_crossmatch.py	tool_test	py	22753	fe25b2075f7b55d9112c386dfad2e7a093ce3298	test module
+tools/test_nissan_rom_family_index.py	tool_test	py	54786	6044a3844800828d2f3e91c331dcec2cc8515955	test module
+tools/test_nissan_sh705x_dossier.py	tool_test	py	16519	8e505951dbe0bce2082a385de82d7e2d552bbd3e	test module
+tools/test_nissan_sh705x_workbench.py	tool_test	py	52021	24e216bd9dbc5466ff1b52d0e6585cf201be003a	test module
+tools/test_reader_trace_graph.py	tool_test	py	11204	8334ad4a78e0057ed8db3559167fb40435a6c1c5	test module
+tools/test_reader_trace_helper_profiles.py	tool_test	py	6616	36900612a8faa66bc0a56f3f2321b1eec707faae	test module
+tools/test_reader_trace_indexer_adapter.py	tool_test	py	8453	b56e6ed497cbeae15371a6d3cb4c94ba7ef16be2	test module
+tools/test_reader_trace_listing_source.py	tool_test	py	6200	764df445cb8e4015515ee481e1093791abdbce8f	test module
+tools/test_reader_trace_pipeline.py	tool_test	py	13105	ecff63422c1458f70144e4c8f80fb7f924cb43c5	test module
+tools/test_reader_trace_static_flow_adapter.py	tool_test	py	16968	83dece908ee131f308bbb33c17816458357f95f5	test module
+tools/test_reader_trace_static_flow.py	tool_test	py	4086	0d6cd3dfea3f82f782891be05c776eb1c9fb5df6	test module
+tools/test_rom_access_indexer.py	tool_test	py	26582	80ef424cbd4a893329542261e74637a72c6e7a8b	test module
+tools/test_romraider_ref_index.py	tool_test	py	36162	e66ece31551db661310a2dc7dbf222a50580c11c	test module
+tools/test_romraider_scalar_alignment.py	tool_test	py	14083	123ceb5833776f90de540c2a8f678d6b34dbb9f6	test module
+tools/test_romraider_xml_export.py	tool_test	py	40184	0beff442898e99a09b788ebb94ad4cb7b657e186	test module
+tools/test_sh7058_cross_rom_scanner.py	tool_test	py	9048	bbef0833f70d8c608eaa8b85d186903f8e4a5571	test module
+tools/test_sh705x_discovery_v2.py	tool_test	py	15517	d942eefcf21a864a4a168f087b7bc7b302234247	test module
+tools/test_sh705x_investigation_generator.py	tool_test	py	16970	c75693935ecc25d46ba1f82c2d54f434cf22f134	test module
+tools/test_uprev_live_sci_port.py	tool_test	py	31869	b26bb70e0260b8ebd035129287fa21589ae8985f	test module
+tools/test_wo_legacy_metadata_backfill.py	tool_test	py	14379	8420ad806205960db68b53699a97ea5ae0b35d1b	test module
+tools/test_wo_registry.py	tool_test	py	15957	f2ec804135b6960926f20b12544d4a7c9669b4b4	test module
+tools/uprev_live_sci_port.py	rom_tool	py	110618	b9431fb3a9532f871df3ccdef64c09892879b315	executable/config candidate; CLI not yet inspected
+tools/validate_address_registry.py	rom_tool	py	3021	27a52fe1d80c23180d54ca3e2d1279f3a25ea308	executable/config candidate; CLI not yet inspected
+tools/wo_legacy_metadata_backfill.md	tool_documentation	md	4241	488d32d682ead3588e08dcabf2e7f000ad0a2f79	documentation
+tools/wo_legacy_metadata_backfill.py	rom_tool	py	24222	4c224522d2f149ce743ea84e64f864e088e93fd8	executable/config candidate; CLI not yet inspected
+tools/wo_registry.py	rom_tool	py	27901	6fa1af4e6000a1a10e5fb2db8160c7004b26b812	executable/config candidate; CLI not yet inspected
+tsconfig.json	application_config	json	456	96c9f6fe3102c9a803ce833b8d518420114a1b30	executable/config candidate; CLI not yet inspected
+vite.config.ts	application_config	ts	305	a31d1a5a118a5e6c5f9bf96d7cbecf8e924503e8	executable/config candidate; CLI not yet inspected
