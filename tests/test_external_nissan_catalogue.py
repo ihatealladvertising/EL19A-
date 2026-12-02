@@ -59,6 +59,32 @@ class ExternalNissanCatalogueTests(unittest.TestCase):
         self.assertEqual({row["superseded_part_number_normalized"] for row in result["supersession_links"]},
                          {"237101AL2D", "237101AL2C", "237101AL2B"})
 
+    def test_duplicate_source_claims_survive_and_cross_boundary_is_excluded(self):
+        base = {
+            "source_type": "PARTSOUQ_EPC",
+            "relation_type": "EPC_LISTED_IN_APPLICATION",
+            "part_namespace": "NISSAN_ECM_PART_NUMBER",
+            "part_number": "23710ZV92B",
+            "model": "TIIDA",
+            "model_code": "SC11X",
+            "engine_code": "MR18DE",
+            "catalogue_period_from": "01.2007",
+        }
+        rows = [
+            dict(base, source_record_id="diagram-section-a"),
+            dict(base, source_record_id="diagram-section-b"),
+            dict(base, source_record_id="cross-boundary", catalogue_period_from="12.1999",
+                 catalogue_period_to="01.2001"),
+        ]
+        result = build_external_catalogue_context(rows, [{
+            "image_id": "ROMIMG:duplicate-test",
+            "source_paths": ["23710ZV92B.dat"],
+        }])
+        self.assertEqual(result["summary"]["included_post_2000_claim_count"], 2)
+        self.assertEqual(result["summary"]["excluded_cross_2000_period_record_count"], 1)
+        self.assertEqual(len(result["claims"]), 2)
+        self.assertEqual(result["summary"]["image_part_number_link_count"], 2)
+
     def test_existing_context_includes_external_claims_additively(self):
         rows = [{
             "source_record_id": "tiida-exact-image", "source_type": "PARTSOUQ_EPC",
