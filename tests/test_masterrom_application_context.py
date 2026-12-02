@@ -1,7 +1,11 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 from lib.romtool.application_context import (
     attach_application_context,
+    attach_jsonl_file,
     attach_observations_to_masterrom,
     build_masterrom_application_context,
     context_graph_source,
@@ -240,6 +244,34 @@ class MasterRomApplicationContextTests(unittest.TestCase):
             {row["event"] for row in including_ambiguous},
             {"variant-only", "multi-app"},
         )
+
+    def test_jsonl_attachment_writes_all_records_or_filters_by_masterrom(self):
+        context = self.build()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "tool.jsonl"
+            output = root / "attached.jsonl"
+            source.write_text(
+                json.dumps({"image_id": "ROMIMG:variant", "tool": "scanner"}) + "\n" +
+                json.dumps({"source_path": "untrusted-filename.bin", "tool": "scanner"}) + "\n",
+                encoding="utf-8",
+            )
+            stats = attach_jsonl_file(context, source, output)
+            rows = [json.loads(line) for line in output.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(stats, {
+                "input_observation_count": 2,
+                "output_observation_count": 2,
+                "matched_application_observation_count": 1,
+            })
+            self.assertEqual(rows[0]["masterrom_context"]["candidate_master_rom_ids"], ["MST01"])
+            self.assertEqual(rows[1]["masterrom_context"]["resolution_status"], "IMAGE_IDENTITY_MISSING")
+
+            filtered = root / "mst01.jsonl"
+            filtered_stats = attach_jsonl_file(context, source, filtered, master_rom_id="MST01")
+            filtered_rows = [json.loads(line) for line in filtered.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(filtered_stats["output_observation_count"], 1)
+            self.assertEqual(filtered_rows[0]["image_id"], "ROMIMG:variant")
+
 
     def test_summary_counts_unique_identifiers_and_source_path_occurrences(self):
         context = self.build()
