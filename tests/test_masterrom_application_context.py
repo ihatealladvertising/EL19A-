@@ -58,6 +58,14 @@ class MasterRomApplicationContextTests(unittest.TestCase):
         return build_masterrom_application_context(
             self.images, self.codes, self.groups, self.vehicle_rows, self.ecu_rows,
             input_sources={"family_index": {"sha256": "f" * 64, "path": "family.json"}},
+            relationship_rows=[
+                {"image_a": "ROMIMG:master", "image_b": "ROMIMG:variant",
+                 "relationship_types": "IDENTICAL_CODE_REGION_HASH;HIGH_STRICT_LAYOUT_OVERLAP",
+                 "relationship_score": "0.91"},
+                {"image_a": "ROMIMG:unmatched", "image_b": "ROMIMG:variant",
+                 "relationship_types": "SHAPE_PROFILE_SIMILARITY_LEAD",
+                 "relationship_score": "0.30"},
+            ],
         )
 
     def test_part_number_parser_preserves_namespace_and_exact_token(self):
@@ -123,6 +131,48 @@ class MasterRomApplicationContextTests(unittest.TestCase):
         self.assertEqual(len(part_nodes), 4)
         self.assertGreater(snapshot["manifest"]["resolved_reference_count"], 0)
         self.assertEqual(snapshot["manifest"]["unmatched_reference_count"], 0)
+        application_edges = [
+            node for node in snapshot["nodes"]
+            if node["node_type"] == "masterrom_application"
+        ]
+        self.assertEqual(len(application_edges), 4)
+        self.assertTrue(any(
+            record.get("record_type") == "masterrom_application_relationship"
+            for record in first["graph_records"]
+        ))
+
+    def test_application_memberships_and_masterrom_relationship_matrix_preserve_ambiguity(self):
+        context = self.build()
+        master = next(row for row in context["applications"] if row["master_rom_id"] == "MST01")
+        self.assertEqual(master["image_count"], 2)
+        self.assertEqual(
+            {row["image_id"] for row in master["image_memberships"]},
+            {"ROMIMG:master", "ROMIMG:variant"},
+        )
+        self.assertEqual(context["summary"]["family_relationship_row_count"], 2)
+        self.assertEqual(
+            context["summary"]["family_relationships_with_unresolved_application_endpoint"], 1
+        )
+        self.assertEqual(
+            context["summary"]["family_relationships_expanding_ambiguous_application_candidates"], 1
+        )
+        self.assertEqual(context["summary"]["masterrom_relationship_pair_count"], 2)
+        resolved_edge = next(
+            row for row in context["family_relationship_context"]
+            if row["image_a"] == "ROMIMG:master"
+        )
+        self.assertEqual(
+            resolved_edge["application_relationship_disposition"],
+            "AMBIGUOUS_APPLICATION_CANDIDATE_EXPANSION",
+        )
+        self.assertEqual(
+            set(resolved_edge["application_ids_b"]),
+            {"masterrom:MST01"},
+        )
+        self.assertEqual(
+            set(resolved_edge["application_ids_a"]),
+            {"masterrom:MST01", "masterrom:ECU01"},
+        )
 
     def test_summary_counts_unique_identifiers_and_source_path_occurrences(self):
         context = self.build()
