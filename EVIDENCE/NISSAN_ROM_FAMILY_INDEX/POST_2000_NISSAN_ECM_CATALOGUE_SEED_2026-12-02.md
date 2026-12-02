@@ -95,3 +95,11 @@ The Versa NTB14-104 table (36 part numbers) and Titan XD diesel NTB24-061 table 
 ### Rogue source reconciliation — correction
 
 The 201 Rogue part-number rows previously attributed to NTB13-054c are now correctly attributed to the amended Nissan bulletin EC18-020A / NTB18-050A (2023-03-09). The complete Table A sequence and all 138 exact ROM-image matches are unchanged. The source's actual scope is a voluntary service campaign for certain 2014–2017 Rogue (T32) vehicles with QR25DE that were registered in Arizona or Nevada in July 2018, under PC633/P8325; eligibility must be checked in Service COMM/DBS. The previous hot-ambient hesitation/engine-stall description was incorrect and has been removed from these 201 claims.
+
+
+## Sentra hot-ambient bulletin and Pathfinder parts-chain lookup
+
+- [Nissan EC16-026b / NTB16-086b](https://static.nhtsa.gov/odi/tsbs/2018/MC-10138224-9999.pdf), amended 2018-04-19, applies to 2013–2014 Sentra (B17) when the engine turns off or hesitates while accelerating from a stop in ambient temperatures of at least 100°F, and can be restarted. Its amended Table A (printed p.5/11) contains the exact current ECM number list. Ten table numbers occur in the image index, remain unmatched to UpRev and were not already in the ledger: six MY2013 and four MY2014. They are added as condition-specific `SERVICE_BULLETIN_APPLICABILITY`; no engine code is inferred.
+- [NissanPartsDeal 23710-ZL93A](https://www.nissanpartsdeal.com/parts/nissan-engine-control~23710-zl93a.html) explicitly identifies 2009–2011 Pathfinder VQ40DE fitment and says ZL93A replaces ZL97A and ZL93C. The image corpus contains ZL97A, not ZL93A. The new ECM's fitment is not transferred to the old ROM image; the source produces a directed `SUPERSEDES` relationship only.
+
+This adds **10 new exact image IDs** and one replacement-part claim. The external evidence ledger now contains **695 claims**. 

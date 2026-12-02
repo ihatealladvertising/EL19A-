@@ -229,3 +229,11 @@ Added 45 exact source-path claims from two campaign tables:
 - NTB22-006 / P1A25 (2022-02-09): 24 matches across 2013–2016 Sentra (B17), California-specification SULEV only.
 
 Both use `SERVICE_BULLETIN_APPLICABILITY`; their campaign, year and model/option constraints are retained. NTB14-104 (Versa) and NTB24-061 (Titan XD diesel) had no exact image-path hits and were not added as zero-hit claims.
+
+
+## 15. Sentra NTB16-086b and Pathfinder replacement-chain evidence
+
+- NTB16-086b (amended 2018-04-19): 10 exact, previously unlinked current-ECM P/N observations for 2013–2014 Sentra (B17), six MY2013 and four MY2014. The bulletin requires the stated hot-ambient engine-off/hesitation condition and restart ability; Table A P/N match determines whether reprogramming is needed. Engine code remains unspecified.
+- NissanPartsDeal 23710-ZL93A explicitly fits 2009–2011 Pathfinder VQ40DE and replaces ZL97A/ZL93C. The corpus image token is the old ZL97A; its application is not inferred from the new part's fitment. Only a directed supersession edge is created.
+
+These records remain in the same external catalogue ledger and MasterROM provider.
