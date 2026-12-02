@@ -254,7 +254,7 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 ## 14. Current resumption checkpoint
 
 **Checkpoint timestamp:** 2026-12-02 (Montevideo local date)  
-**Checkpoint base main HEAD:** 447b761760cb342549683dab8105ab5020a96298, immediately before this checkpoint update.  
+**Checkpoint base main HEAD:** e8754367bb6b7169a730f1ba2b10f8219db186ad, immediately before this checkpoint update.  
 **Current phase:** **Phase B — deterministic evidence-graph assembler with MasterROM application context.** The application-context provider, three exact resolution paths, full-corpus application relationship projection, graph snapshot and generic observation-attachment API are implemented. Broad tool-specific adoption and external catalogue expansion remain.
 
 ### Phase A — contract and source map: CLOSED
@@ -279,9 +279,9 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 - CLI: tools/masterrom_application_context.py build|query|attach. Queries support MasterROM_ID, 23710 part number, UpRev ROM code and image ID. The attach command annotates arbitrary JSONL tool observations using exact image_id and/or decoded_rom_sha256 only. It does not fall back to filename, source_path, model text, FID-like text or structural similarity. For a MasterROM filter, ambiguous assignments are excluded by default; --include-ambiguous opts in while preserving all candidate application IDs.
 - Programmatic API: attach_application_context, resolve_image_application_context and attach_observations_to_masterrom are exported from lib.romtool.
 - Contract: CONTROL/MASTERROM_APPLICATION_CONTEXT_MODEL.md.
-- Regression coverage: tests/test_masterrom_application_context.py and tests/test_masterrom_provider.py. CI run 46813104552 (head e48513e8b9d4242a56107ef2e9e6e2f9b15cdfd1) independently passed 16 MasterROM tests (OK), including exact-image observation attachment, identity conflict rejection, ambiguity-preserving filters, direct ROM-code links, PN master/variant matching, FID/ECUID separation, relationship matrix aggregation, determinism and provider unavailable/hash-mismatch behaviour.
-- The aggregate CI step ran 348 tests and still failed on three existing cases: two stale A2L formula-parity expectations (x*2-10 vs x*0.5+5) and one SH705x processor-profile golden-output parity mismatch. The MasterROM-specific step passed; no overall suite pass is claimed. WO70121 remains assigned to resolve those three cases.
-- The full-catalogue build and artifact upload also succeeded in run 46813104552. The canonical data output is unchanged by the observation-attachment API; the verified full-corpus result below was produced by the preceding application-context snapshot run 46812455875 (artifact 15572160206, 32,229,873 bytes, archive digest 9f17139208674f5dcf8e48c27482e9bd81f8025e6e8bc9db08234bb989b7efb5).
+- Regression coverage: tests/test_masterrom_application_context.py and tests/test_masterrom_provider.py. CI run 46813396244 (head e8754367bb6b7169a730f1ba2b10f8219db186ad) independently passed 17 MasterROM tests (OK), including JSONL file attachment/filtering, exact-image observation attachment, identity conflict rejection, ambiguity-preserving filters, direct ROM-code links, PN master/variant matching, FID/ECUID separation, relationship matrix aggregation, determinism and provider unavailable/hash-mismatch behaviour.
+- The aggregate CI step ran 349 tests and still failed on three existing cases: two stale A2L formula-parity expectations (x*2-10 vs x*0.5+5) and one SH705x processor-profile golden-output parity mismatch. The MasterROM-specific step passed; no overall suite pass is claimed. WO70121 remains assigned to resolve those three cases.
+- The full-catalogue build and artifact upload succeeded in run 46813396244 (artifact 15570994537, 32,229,873 bytes, archive digest 4651835004c4466f3d5e4286c4fadd7509d08126028798863fdd208eb720094e). The canonical data output is unchanged by the observation-attachment API; the full-corpus result below is reproduced in this latest run.
 - No ROM binaries, family-index similarity algorithms/edges, calibration Findings, A2L/XML declarations, released EL19A definitions or worker FIFO entries were modified.
 
 ### Full-corpus application-context result (canonical snapshot including exact existing ROM-code links)
@@ -331,6 +331,6 @@ Application relationship matrix and graph:
 ### Publication/readback baseline
 
 - Application-context implementation files, tests, graph extensions, typed provider, workflow, CLI and model contract are published on main and individually read back. Principal paths: lib/romtool/application_context.py; lib/romtool/evidence/masterrom_provider.py; lib/romtool/evidence/provider.py; lib/romtool/evidence/__init__.py; lib/romtool/__init__.py; lib/romtool/evidence_graph.py; tools/masterrom_application_context.py; tests/test_masterrom_application_context.py; tests/test_masterrom_provider.py; .github/workflows/sh7058-scanner-tests.yml; CONTROL/MASTERROM_APPLICATION_CONTEXT_MODEL.md.
-- Latest main before this plan update: 447b761760cb342549683dab8105ab5020a96298.
+- Latest main before this plan update: e8754367bb6b7169a730f1ba2b10f8219db186ad.
 - Integration gate was re-read as UNLOCKED before this checkpoint update. Read back the updated plan and worker queue after publication.
 
