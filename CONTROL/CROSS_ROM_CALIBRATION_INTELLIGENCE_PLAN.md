@@ -193,7 +193,7 @@ Every WO must be executable in one sitting by a modest coding model:
 
 Keep parent plan and current phase here. Keep task-specific findings and execution detail in each WO. Do not create a second queue, dashboard or coordinator ledger. Preserve current Worker 2 FIFO and the EL19A release track. WOs in this programme should reuse existing tools and indexes, not rewrite them.
 
-**Interruption checkpoint:** if work stops, resume by reading this plan, `CONTROL/active_work_orders.md`, the two current WOs for this programme, their named sources and latest integration gate. Do not repeat completed source scans. The first checkpoint is Phase A: schema extension + source map. Phase B is not authorized until both outputs are reviewed and reconciled.
+**Interruption checkpoint:** if work stops, resume from §14 after rereading this plan, `CONTROL/active_work_orders.md`, `CONTROL/WORKER_PROTOCOL.md`, `CONTROL/INTEGRATION_STATUS.md`, the current worker WOs named in the live register, and the one currently eligible ChatGPT-owned reserve-lane WO named in §14. Phase A contract/source-map work is complete; the current phase and exact next action are recorded in §14. Do not repeat completed catalogue scans, family-index builds or cohort inventories.
 
 ## 11. Explicit exclusions
 
@@ -302,7 +302,7 @@ Coordinator WO metadata uses the existing reserve-lane precedent `owner=chatgpt-
 ### Publication and current gate
 
 - New coordinator WO commits: WO90008 `6ef2ace223e1ac323249c41f96d9de86c9afa044`; WO90009 `7e40bdb0c584ee2640987afb48faad741c3e7fbf`; WO90010 `e25222d5ed9efaf2210fad19870ce0e09b52a387`; WO90011 `9a0304e7e03d6b4affc0ab282b05ae22feda2791`; WO90012 `f69f57d711849b67e5892df958eb0f5976648d34`.
-- The five WO files were fetched from remote `main`; their current blob SHAs are recorded in their file history and verified below during this checkpoint update.
+- Readback blob SHAs: WO90008 `8d8e6f401b05967e87fce54c5c3097ba04b10d1a`; WO90009 `2c7dda33965be5680a672f111fd5bbf37d205627`; WO90010 `dd7a2efb41a8a2af39ac5047eaf104a329961be8`; WO90011 `e52a8bf860d1cb54e7284b4aa5c95e7ac2aec433`; WO90012 `085c2d95bcb190d82050b1eac72edb3801bec0a9`. Each file was fetched from remote `main` after publication and its complete content/size verified.
 - Integration gate: `CONTROL/INTEGRATION_STATUS.md` last read as **UNLOCKED** (blob `274076b952fc506294fd80832bd4aa40d316ccc2`). Worker register blob and gate were unchanged while the five coordinator work orders were added.
 - No new catalogue claim, application-context rebuild, table-matrix run, calibration interpretation or XML change is claimed by this checkpoint update.
 
