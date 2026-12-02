@@ -245,36 +245,51 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 
 ## 14. Current resumption checkpoint
 
-**Checkpoint timestamp:** 2026-12-01  
-**Last verified `main` HEAD:** `3ad0ad49856f8300d41c5204549e8a5fc192533e`  
-**Current phase:** **Phase A — contract and source map (active; outputs not yet reviewed).**
+**Checkpoint timestamp:** 2026-12-01 (Montevideo local date)  
+**Last verified `main` HEAD:** `5e8434b51dabfc819e70d300b2f231bb6f3697f3`  
+**Parent immediately before the latest generated evidence commit:** `4e67b18523cbd7fe9f707345d317eaa17e82a5f4`  
+**Current phase:** **Phase A — contract and source map (active; required worker outputs still absent).**
 
-### Completed and verified
+### Current programme and worker state
 
-- Parent programme plan and its six phases published: `CONTROL/CROSS_ROM_CALIBRATION_INTELLIGENCE_PLAN.md`.
-- Worker 3 assignment published: `CONTROL/WO70108.md` — additive concept/lineage model specification.
-- Worker 1 assignment published: `CONTROL/WO70109.md` — source map, population reconciliation and pilot cohort selection.
-- Both assignments are present in the sole live register, `CONTROL/active_work_orders.md`.
-- Prior publication/readback for those files and the register was recorded at commit `3ad0ad49856f8300d41c5204549e8a5fc192533e`.
+- `WO70108` remains assigned to Worker 3 and is still `RESERVED`. Its required output `CONTROL/SH705X_CALIBRATION_INTELLIGENCE_MODEL.md` is not present on `main`.
+- `WO70109` remains assigned to Worker 1 and is still `RESERVED`. Its required output `CONTROL/CROSS_ROM_CALIBRATION_SOURCE_MAP.tsv` is not present on `main`.
+- `WO70103` is now **CLOSED** and published/read back. It extended Stage 3 ranking and added a strict target-evidence-gated 1D XML preview. The closeout records 291 unified target candidates, 246 one-dimensional candidates held, zero preview-eligible candidates, and unchanged EL19A 1.2 baseline XML/manifest. Its test results are recorded in `CONTROL/WO70103.md`.
+- `WO70107` remains `RESERVED` in Worker 2's queue. The current queue order is Worker 1: WO70109; Worker 2: WO70107; Worker 3: WO70108.
+- The latest inspected integration gate was **UNLOCKED**. Re-read immediately before any publication.
 
-### Live assignments at this checkpoint
+### Newly verified evidence baseline (available to Phase A and the later assembler)
 
-| Slot | Assignment order | Observed status | Meaning |
-|---|---|---|---|
-| Worker 1 | WO70109 | RESERVED | Assigned/available; execution is not confirmed by this status. |
-| Worker 2 | WO70103, then WO70107 | RESERVED in the last reviewed queue snapshot | Existing Stage 3 / Reader Trace work remains in its original FIFO. Recheck current records before relying on this status. |
-| Worker 3 | WO70108 | RESERVED | Assigned/available; execution is not confirmed by this status. |
+The family-index / Stage 3 workflow completed successfully and published the current evidence refresh. This is existing reusable corpus output; it is not work performed by the cross-ROM intelligence assembler.
 
-The last reviewed integration gate was **UNLOCKED**. Re-read it before publishing; this statement is not a standing authorization to publish.
+| Artifact | Current identity | Verified contents / role |
+|---|---|---|
+| `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index_manifest.json` | Git blob `4cf914ae6fc457b6ee72c78e6af4427e5541d3da` | Manifest reports 541 full-geometry decoded images, 155,276 full-geometry table-object rows, 49 candidate structural components and 62,653 relationship edges. |
+| `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz` | Git blob `f546fecf265cd2158af47c7374c60238de56d5c2`; manifest SHA-256 `3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623` | Reusable per-image table-object export; schema `nissan-rom-full-geometry-table-objects-v1`; 155,276 rows / 541 images. |
+| `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz` | Manifest SHA-256 `071161397ee70478dbfa8f0e89b0153f54c2a9371abadab7fc88f897c346cdbf` | XML payload placement crosswalk; 431,940 rows, 319 documents, 234 exact-FID-linked documents, 428 linked candidate images and 26,969 exact payload placement rows. Keep unlinked/weak/conflicting dispositions. |
+| `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/run_summary.json` | Git blob `8963935c485651c954b1b86404cfea9ae2ed5514` | Build/run provenance and source/output summary; use it with the manifest rather than as a substitute for source rows. |
+| `EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.json` | Git blob `19eed238dff1fb7442de63b87e26a99fa460b396` | Current 291-target Stage 3 evidence join. Summary records 166 unresolved non-constant candidates with exact 541-image hits, 139 with component support, 65 with multi-component support and 167 with target-exact presence (target self-presence must remain separate from donor support). |
 
-### Not yet completed
+**Population rule:** do not add 541 images, 155,276 table observations, 431,940 XML placements, 319 XML documents, 62,653 relationship edges or the historical mass-scan populations together. They describe different grains and may overlap. The source map must preserve these denominators separately.
 
-- Neither WO70108 nor WO70109 had a reviewed, accepted output at this checkpoint.
-- No Phase B graph assembler has been implemented by this programme.
-- No cross-ROM concept recognizer, evolution engine or blind benchmark has been implemented by this programme.
-- No full-corpus scan/rebuild was authorized or performed as part of this programme setup.
-- This plan amendment records ChatGPT's ownership; it is not evidence that those implementation deliverables already exist.
+**Interpretation boundary:** the 49 groups are explicitly structural candidate components, not verified ECU families or calibration concepts. XML/A2L crosswalk matches and Stage 3 ranks are discovery evidence, not target semantic proof. This new corpus materially improves the available graph inputs but does not itself complete Phase A or implement Phase B.
+
+### ChatGPT-owned implementation status
+
+- The v1.1 parent plan now explicitly assigns ChatGPT personal implementation ownership for Phase B (graph assembler), Phase C (recognition engine) and Phase D (evolution engine), plus ownership of Phase E/F integration.
+- No Phase B graph assembler, Phase C recognizer, Phase D evolution engine or benchmark has yet been implemented under this programme. Do not report the ownership amendment or the existing Stage 3 pipeline as completion of those deliverables.
+
+### Completed and verified programme setup
+
+- Parent plan published as v1.1 with ChatGPT ownership and mandatory restart procedure.
+- `CONTROL/WO70108.md` and `CONTROL/WO70109.md` are published and remain in their worker queues.
+- Live queue and Worker 2 FIFO were refreshed from current `main`; no queue edits were made during this continuation.
+- Latest family-index workflow run: `46775773114`, conclusion `success`; it ran from commit `4e67b18523cbd7fe9f707345d317eaa17e82a5f4` and produced the generated evidence commit `5e8434b51dabfc819e70d300b2f231bb6f3697f3`.
 
 ### Exact next action
 
-Refresh `main`, the live register and gate; inspect the current published state of WO70108 and WO70109 and their required outputs. When each output exists, read it and validate its source pins, joins, identity rules, independence controls and pilot hashes. Reconcile both into one implementable Phase A decision. Only then define and begin the smallest Phase B graph-assembly slice. Do not repeat the source inventories or launch a broad scan. Preserve Worker 2's independent EL19A/Reader Trace path throughout.
+1. Continue from current remote `main`; inspect the published WO70108/WO70109 outputs when they appear and validate all identities, exact join keys, duplicate/independence controls, source pins and pilot selections.
+2. If either worker has not executed, do not misreport `RESERVED` as progress. The task is still assigned; the existing outputs and 541-image corpus can be used without repeating scans.
+3. Reconcile Phase A's model contract with the actual 541-image object export, family-index relationships, XML payload crosswalk, current Stage 3 leads, typed evidence providers and dossier conventions.
+4. Approve the smallest Phase B slice: a deterministic, read-only snapshot for a few verified decoded-image hashes, preserving each source row and unmatched/conflicting/unavailable state. Do not expand to the full 541-image corpus until that slice is lossless, reproducible and tested.
+5. ChatGPT personally implements and tests the assembler and its integration; workers may independently audit its joins or prepare bounded fixtures. Preserve Worker 2's independent EL19A/Reader Trace FIFO.
