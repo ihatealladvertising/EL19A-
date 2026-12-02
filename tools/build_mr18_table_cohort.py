@@ -132,6 +132,12 @@ def main() -> int:
         raise ValueError("full-geometry SHA mismatch: expected {}, observed {}".format(
             EXPECTED_OBJECTS_SHA256, objects_hash
         ))
+    cohort_input_hash = sha256_file(paths["cohort_inputs"])
+    expected_cohort_input_hash = COHORT_INPUTS["EVIDENCE/NISSAN_ROM_FAMILY_INDEX/mr18_function_lineage_inputs.json"]
+    if cohort_input_hash != expected_cohort_input_hash:
+        raise ValueError("MR18 cohort-input SHA mismatch: expected {}, observed {}".format(
+            expected_cohort_input_hash, cohort_input_hash
+        ))
     cohort_spec = read_json(paths["cohort_inputs"])
     source_context = {
         str(row.get("expected_sha256", "")).lower(): row
@@ -179,8 +185,18 @@ def main() -> int:
         rec: dict[str, Any] = {
             "role": role,
             "decoded_rom_sha256": digest,
-            "cohort_label": ctx.get("cohort_label", ""),
-            "source_path_from_pinned_function_input": ctx.get("path", ""),
+            "documented_source_context": {
+                "cohort_label": ctx.get("cohort_label", ""),
+                "role_in_wo70100": ctx.get("role", ""),
+                "source_path_from_pinned_function_input": ctx.get("path", ""),
+                "expected_sha256": ctx.get("expected_sha256", ""),
+                "basis": "WO70100 pinned image-input manifest; contextual family label, not a vehicle-catalogue join",
+            },
+            "source_context_engine_label": next(
+                (part for part in str(ctx.get("cohort_label", "")).split("_")
+                 if part.startswith("MR") and len(part) >= 5), ""
+            ),
+            "metadata_conflicts": [],
             "exact_image_index_matches": len(exact_images),
             "image_index_matches": [],
             "full_geometry": {"row_count": 0, "available": False},
@@ -249,6 +265,37 @@ def main() -> int:
             if role == "secondary_architecture_comparison":
                 rec["cohort_disposition"] = "excluded_secondary_architecture"
                 rec["exclusion_reason"] = "SH705828N / FID 0KHDCFDZ7; separate engine/platform comparison, not MR18DE C11 cohort"
+            # Preserve exact catalogue claims, but explicitly flag conflicts with
+            # the separately sourced WO70100 cohort labels. Never choose a winner.
+            context_engine = rec["source_context_engine_label"]
+            exact_vehicle_claims = (
+                rec["catalogue_metadata"]["exact_rom_code_rows"]
+                + rec["catalogue_metadata"]["exact_fid_catalog_rows"]
+                + rec["catalogue_metadata"]["vehicle_catalog_rows"]
+            )
+            for claim in exact_vehicle_claims:
+                catalogue_engine = str(claim.get("EngineCode") or claim.get("engine_code") or "").strip()
+                if context_engine and catalogue_engine and context_engine.upper() != catalogue_engine.upper():
+                    rec["metadata_conflicts"].append({
+                        "field": "engine_code",
+                        "documented_source_context_value": context_engine,
+                        "exact_catalogue_value": catalogue_engine,
+                        "catalogue_model": claim.get("Model", claim.get("model", "")),
+                        "catalogue_year_raw": claim.get("VehicleYear", claim.get("vehicle_year", claim.get("YearText", ""))),
+                        "catalogue_transmission": claim.get("Transmission", claim.get("transmission", "")),
+                        "catalogue_source_line": claim.get("SourceLine", claim.get("source_line", "")),
+                        "catalogue_source_path": claim.get("SourcePath", claim.get("source_path", "")),
+                        "catalogue_source_url": claim.get("SourceURL", claim.get("source_url", "")),
+                        "disposition": "CONFLICT_PRESERVED_NO_WINNER",
+                    })
+            if digest == "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a" and rec["catalogue_metadata"]["vehicle_catalog_rows"]:
+                rec["metadata_conflicts"].append({
+                    "field": "model",
+                    "documented_source_context_value": "VERSA / EL19A target image context",
+                    "exact_catalogue_value": sorted({str(x.get("Model", "")) for x in rec["catalogue_metadata"]["vehicle_catalog_rows"]}),
+                    "disposition": "CONFLICT_PRESERVED_NO_WINNER",
+                    "note": "Exact EL19A ROM-code catalogue row is not target vehicle identity proof; preserve catalogue claim separately from target-grounded ROM identity.",
+                })
             elif role == "lineage_candidate" or role == "reference_target":
                 if table_rows:
                     rec["cohort_disposition"] = "included_table_candidate_cohort"
@@ -313,6 +360,77 @@ def main() -> int:
             sampled.add(basis)
         matcher["source_row_sample_checks"] = samples
         matcher["sample_check_basis_count"] = len(samples)
+
+        # Flat/uniform payloads often recur across unrelated calibration
+        # observations. Detect exact SHA-256 matches against byte-repeated
+        # payloads for each observed extent; retain them but report separately.
+        extents = sorted({
+            int(row["extent_bytes_a"])
+            for row in pair_rows
+            if str(row.get("extent_bytes_a", "")).isdigit() and int(row["extent_bytes_a"]) > 0
+        })
+        constant_payload_by_hash: dict[tuple[str, str], int] = {}
+        for extent in extents:
+            for byte_value in range(256):
+                digest = hashlib.sha256(bytes([byte_value]) * extent).hexdigest()
+                constant_payload_by_hash[(digest, str(extent))] = byte_value
+        quality_by_basis: dict[str, dict[str, Any]] = {}
+        for record in pair_rows:
+            basis = record["match_basis"]
+            stats = quality_by_basis.setdefault(basis, {
+                "candidate_pair_rows": 0,
+                "uniform_constant_byte_payload_pair_rows": 0,
+                "nonuniform_payload_pair_rows": 0,
+                "unique_payload_extent_keys": set(),
+                "uniform_payload_extent_keys": set(),
+                "uniform_byte_value_counts": collections.Counter(),
+            })
+            stats["candidate_pair_rows"] += 1
+            payload_key = (record["payload_sha256_a"], str(record["extent_bytes_a"]))
+            stats["unique_payload_extent_keys"].add(payload_key)
+            if payload_key in constant_payload_by_hash:
+                stats["uniform_constant_byte_payload_pair_rows"] += 1
+                stats["uniform_payload_extent_keys"].add(payload_key)
+                stats["uniform_byte_value_counts"][str(constant_payload_by_hash[payload_key])] += 1
+            else:
+                stats["nonuniform_payload_pair_rows"] += 1
+        matcher["payload_information_audit"] = {}
+        for basis, stats in sorted(quality_by_basis.items()):
+            matcher["payload_information_audit"][basis] = {
+                "candidate_pair_rows": stats["candidate_pair_rows"],
+                "uniform_constant_byte_payload_pair_rows": stats["uniform_constant_byte_payload_pair_rows"],
+                "nonuniform_payload_pair_rows": stats["nonuniform_payload_pair_rows"],
+                "unique_payload_extent_keys": len(stats["unique_payload_extent_keys"]),
+                "uniform_payload_extent_keys": len(stats["uniform_payload_extent_keys"]),
+                "uniform_byte_value_pair_rows": dict(sorted(stats["uniform_byte_value_counts"].items())),
+                "note": "Uniformity is identified by exact SHA-256 equality with byte-repeated payloads of the recorded extent; these rows are retained, not treated as strong calibration correspondences.",
+            }
+
+        # Enrich the sample checks with full row-field equality, not only the
+        # image/address/extent/payload lookup key.
+        for sample in matcher["source_row_sample_checks"]:
+            record = next(row for row in pair_rows if row["pair_id"] == sample["pair_id"])
+            fields = (
+                ("image_id", "image_a"), ("address", "address_a"),
+                ("extent_bytes", "extent_bytes_a"), ("table_kind", "table_kind_a"),
+                ("element_type", "element_type_a"), ("element_width_bytes", "element_width_bytes_a"),
+                ("byte_order", "byte_order_a"), ("dim1", "dim1_a"), ("dim2", "dim2_a"),
+                ("axis1_storage_type", "axis1_storage_type_a"), ("axis2_storage_type", "axis2_storage_type_a"),
+                ("payload_sha256", "payload_sha256_a"), ("geometry_conflict", "geometry_conflict_a"),
+                ("axis_conflict", "axis_conflict_a"), ("source_class", "source_class_a"),
+                ("candidate_component_id", "candidate_component_id_a"),
+            )
+            source_a = source_lookup.get((record["image_a"], record["address_a"], record["extent_bytes_a"], record["payload_sha256_a"]), [])
+            source_b = source_lookup.get((record["image_b"], record["address_b"], record["extent_bytes_b"], record["payload_sha256_b"]), [])
+            def matches_fields(source_row: dict[str, str], suffix: str) -> bool:
+                return all(
+                    str(source_row.get(field) or "") == str(record.get(out_field.replace("_a", "_" + suffix)) or "")
+                    for field, out_field in fields
+                )
+            sample["full_source_fields_verified"] = bool(
+                len(source_a) == 1 and len(source_b) == 1
+                and matches_fields(source_a[0], "a") and matches_fields(source_b[0], "b")
+            )
         matcher["outputs"] = {
             "table_candidate_pairs.tsv": {
                 "sha256": sha256_file(out / "table_candidate_pairs.tsv"),
