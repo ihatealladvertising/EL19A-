@@ -223,6 +223,11 @@ jobs:
           name: reader-trace-pinned-stage16-windows
           path: ${{ runner.temp }}/reader-trace-pinned-listing-windows.json
           retention-days: 30
+      - name: Run MasterROM application-context regression tests independently
+        run: >
+          python3 -m unittest -v
+          tests/test_masterrom_application_context.py
+          tests/test_masterrom_provider.py
       - name: Run synthetic regression tests (no real ROMs)
         run: >
           python3 -m unittest -v
@@ -253,10 +258,12 @@ jobs:
           tests/test_masterrom_provider.py
           tools/test_rom_access_indexer.py
       - name: Build MasterROM application-context snapshot from canonical repository catalogues
+        if: always()
         run: >
           python3 tools/masterrom_application_context.py build
           --out-dir "${RUNNER_TEMP}/masterrom-application-context"
       - name: Upload MasterROM application-context snapshot
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: masterrom-application-context
