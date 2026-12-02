@@ -196,7 +196,7 @@ The PartSouq Tiida subset has two exact repository image path hits (237108W94B a
 
 The external application context now includes current ECM P/Ns from three Nissan North America service bulletins:
 - NTB17-053a: 2016–2017 Titan (VK56VD), applied vehicles Titan/Titan XD (A61), RE7R01B transmission. Table A contains 48 P/N rows and separate 2WD/4WD variants; the printed `EX19B` is retained verbatim, not silently corrected to `EZ19B`.
-- NTB13-054c: amended Table A for 2014–2017 Rogue with QR25DE (T32), tied to the stated hot-ambient hesitation/engine-stall condition.
+- NTB18-050A: amended Table A for 2014–2017 Rogue with QR25DE (T32), a voluntary service campaign limited to certain 2014–2017 Rogue vehicles registered in Arizona or Nevada in July 2018; QR25DE; campaigns PC633 and P8325; eligibility must be confirmed through Service COMM/DBS.
 - NTB20-021a: 2019–2020 named Nissan applications under campaigns PC734, PM940 and P0A05. Campaign eligibility is checked through Service COMM/DBS.
 
 The 316 source rows cover 315 distinct ECM P/Ns. Exact full-token matches link 213 part numbers to 213 ROM-image IDs (0 overlap the EPC seed). Relation type is `SERVICE_BULLETIN_APPLICABILITY`, never `DIRECT_FITMENT`. Each row retains URL, table/page locator, explicit model year and any source-stated engine/transmission/campaign context.

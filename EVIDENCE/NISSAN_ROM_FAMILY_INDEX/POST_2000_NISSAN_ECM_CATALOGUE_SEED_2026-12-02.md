@@ -45,12 +45,12 @@ These are exact application metadata links, not claims that the binaries are ide
 
 Three first-party Nissan North America bulletins are transcribed as a separate evidence class for current ECM P/N applicability, not as general replacement-part fitment:
 - [NTB17-053a](https://static.nhtsa.gov/odi/tsbs/2019/MC-10161342-9999.pdf), Table A printed p.4/10: 2016–2017 Titan (VK56VD), applied vehicles Titan/Titan XD (A61), transmission RE7R01B, separate 2WD/4WD rows.
-- [NTB13-054c](https://static.nhtsa.gov/odi/tsbs/2018/MC-10141434-9999.pdf), Table A printed p.6/12: 2014–2017 Rogue with QR25DE (T32), tied to the hot-ambient hesitation/engine-stall condition.
+- [NTB18-050A](https://static.nhtsa.gov/odi/tsbs/2018/MC-10141434-9999.pdf), Table A printed pp.6–7/13: 2014–2017 Rogue with QR25DE (T32), campaign PC633/P8325; only certain vehicles registered in Arizona or Nevada in July 2018. The amended bulletin is dated 2023-03-09.
 - [NTB20-021a](https://static.nhtsa.gov/odi/tsbs/2020/MC-10174419-0001.pdf), Table A printed p.3/6: 2019–2020 named applications under campaigns PC734, PM940 and P0A05; eligibility requires Service COMM/DBS verification.
 
 The bulletin addition is **316 source rows** covering **315 distinct ECM part numbers**. Exact full-token comparison against the 11,294-image source-path index finds:
 - NTB17-053a: **47** distinct part numbers across **47** image IDs.
-- NTB13-054c: **138** distinct part numbers across **138** image IDs.
+- NTB18-050A: **138** distinct part numbers across **138** image IDs.
 - NTB20-021a: **28** distinct part numbers across **28** image IDs.
 
 In total, the bulletins resolve **213 distinct ECM part numbers** to **213 unique image IDs**. There is no image-ID overlap with the earlier EPC/replacement-part seed; combined image attribution is **215 unique images**.
@@ -90,3 +90,8 @@ Two more first-party Nissan tables produced exact image-corpus hits:
 - [NTB22-006 / campaign P1A25](https://static.nhtsa.gov/odi/tsbs/2022/MC-10209066-0001.pdf), dated 2022-02-09, applied only to California-specification 2013–2016 Sentra (B17) SULEV vehicles. Table A (printed p.3/12) yielded **24 exact still-unmatched part-number/image matches**. The rows retain model year and SULEV-only/campaign constraints.
 
 The Versa NTB14-104 table (36 part numbers) and Titan XD diesel NTB24-061 table (20 part numbers) were also checked against the same ROM corpus; neither produced a source-path image match, so no empty-hit claims were added. Combined, the two successful tables add **45 new part numbers and 45 new image IDs**, taking the external-catalogue image set to **523** if the prior 478 links remain unchanged.
+
+
+### Rogue source reconciliation — correction
+
+The 201 Rogue part-number rows previously attributed to NTB13-054c are now correctly attributed to the amended Nissan bulletin EC18-020A / NTB18-050A (2023-03-09). The complete Table A sequence and all 138 exact ROM-image matches are unchanged. The source's actual scope is a voluntary service campaign for certain 2014–2017 Rogue (T32) vehicles with QR25DE that were registered in Arizona or Nevada in July 2018, under PC633/P8325; eligibility must be checked in Service COMM/DBS. The previous hot-ambient hesitation/engine-stall description was incorrect and has been removed from these 201 claims.
