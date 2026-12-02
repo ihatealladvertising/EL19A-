@@ -1,0 +1,77 @@
+{
+  "wo_id": "WO90023",
+  "title": "Targeted Reconciliation of 460 Unindexed 23710 Files",
+  "status": "COMPLETE",
+  "input": {
+    "total_23710_files_found": 8774,
+    "total_unindexed_candidates": 460,
+    "unindexed_in_unmatched_manifest": 455,
+    "unindexed_not_in_unmatched_manifest": 5,
+    "new_part_numbers": [
+      "237101V98A",
+      "237101ZR7A",
+      "237101ZR8A",
+      "23710BR49DS",
+      "23710BR49ES"
+    ]
+  },
+  "file_formats": {
+    "sh705x_rom": 359,
+    "nissan_consult_dat": 13,
+    "raw_binary": 88,
+    "all_decodable": 460,
+    "all_decoded_successfully": 460
+  },
+  "dedup": {
+    "unique_file_sha256": 457,
+    "sha256_duplicate_groups": 3,
+    "files_in_duplicate_groups": 6,
+    "duplicate_groups_detail": [
+      {
+        "sha256_prefix": "47bbb7a6adbe8dc1",
+        "basenames": "237103WV4B.dat;237105UJ1E.dat"
+      },
+      {
+        "sha256_prefix": "74d0f14e9bb8e513",
+        "basenames": "23710BR49E.dat;23710BR49ES.dat"
+      },
+      {
+        "sha256_prefix": "9e478e5d026bc299",
+        "basenames": "23710BR49D.dat;23710BR49DS.dat"
+      }
+    ]
+  },
+  "reconciliation": {
+    "exact_byte_duplicates": 0,
+    "same_decoded_rom_as_indexed": 372,
+    "new_decoded_rom_candidates": 0,
+    "non_rom_assets": 0,
+    "unsupported_or_corrupt": 0,
+    "ambiguous": 88
+  },
+  "rom_identification": {
+    "exact_index_match": 372,
+    "new_candidate": 88,
+    "decode_failed": 0
+  },
+  "cpu_distribution": {
+    "SH705519N": 241,
+    "SH705828N": 118
+  },
+  "five_new_part_numbers": [
+    "237101V98A",
+    "237101ZR7A",
+    "237101ZR8A",
+    "23710BR49DS",
+    "23710BR49ES"
+  ],
+  "deliverables": [
+    "EVIDENCE/WO90023/WO90023_input_manifest.tsv",
+    "EVIDENCE/WO90023/WO90023_hash_dedup_results.tsv",
+    "EVIDENCE/WO90023/WO90023_format_classification.tsv",
+    "EVIDENCE/WO90023/WO90023_decode_results.tsv",
+    "EVIDENCE/WO90023/WO90023_index_reconciliation.tsv",
+    "EVIDENCE/WO90023/WO90023_summary.json",
+    "CONTROL/WO90023_STATUS.md"
+  ]
+}
