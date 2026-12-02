@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — release standalone UpRev EM43A resident-patch review package
+**Purpose:** UNLOCKED — remote readback verified the isolated 374-row disassembly (blob 3d8e3e165eaed5ef931508365adf494e7c598075), extraction manifest (blob 85a281a1e786d4916ec083231fe8c4ef5f3e52d2), and reproducible Base64 mirror (blob 0d02dde157c990a612ba83f293c8e3206bc61400). The 748-byte standalone binary was generated locally and SHA-256 verified as 4b70be66c33fb1e0f9a75811a736892d0fc0f486570ce6976661b85e534ef33d; raw .bin is attached to this conversation, while main retains the exact Base64 mirror. Address interval [0x0BE424, 0x0BE710), 374 contiguous big-endian SH-2 words. Corrected the prior 752-byte arithmetic discrepancy in the manifest. Original ROM/image, tools, XML, Findings and worker queues remain unchanged.
+**Lock released:** 2026-12-01 — remote companions read back and validated; local binary and review ZIP were created and checksum-verified.
+**State:** UNLOCKED
+
 **Integrator:** ChatGPT — publish standalone UpRev EM43A resident-patch review package
 **Purpose:** LOCKED — add only the isolated 748-byte patch image, its address-scoped disassembly and extraction manifest. Source ROMs, decoder/parser code, calibration XML/Findings/workbook and worker FIFO remain read-only.
 **Lock acquired:** 2026-12-01 (Montevideo local date) — refreshed `main` at `a05c06dffc530cc6e6c4feae245d3f022d557645`; gate was UNLOCKED.
