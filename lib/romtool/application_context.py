@@ -687,6 +687,202 @@ def build_masterrom_application_context(
     return context
 
 
+def resolve_image_application_context(
+    context: Mapping[str, Any],
+    image_id: str = "",
+    decoded_rom_sha256: str = "",
+) -> dict[str, Any]:
+    """Resolve an observation to application context by exact image identity only.
+
+    Neither filenames, part-number-looking strings, model names nor structural
+    relationships are used as fallback image identity.
+    """
+    image_id = str(image_id or "").strip()
+    decoded_rom_sha256 = str(decoded_rom_sha256 or "").strip().lower()
+    if not image_id and not decoded_rom_sha256:
+        return {
+            "resolution_status": "IMAGE_IDENTITY_MISSING",
+            "image_id": "",
+            "decoded_rom_sha256": "",
+            "candidate_application_ids": [],
+            "candidate_master_rom_ids": [],
+            "application_disposition": "NO_EXACT_APPLICATION_LINK",
+            "application_memberships": [],
+            "context_sha256": context.get("context_sha256", ""),
+        }
+
+    images = list(context.get("images") or [])
+    by_id = [row for row in images if image_id and row.get("image_id") == image_id]
+    by_sha = [
+        row for row in images
+        if decoded_rom_sha256
+        and str(row.get("decoded_rom_sha256") or "").strip().lower() == decoded_rom_sha256
+    ]
+    if image_id and not by_id:
+        status = "IMAGE_ID_NOT_FOUND"
+        candidates = []
+    elif decoded_rom_sha256 and not by_sha:
+        status = "DECODED_SHA256_NOT_FOUND"
+        candidates = []
+    elif image_id and decoded_rom_sha256:
+        by_id_keys = {(row.get("image_id"), str(row.get("decoded_rom_sha256") or "").lower()) for row in by_id}
+        by_sha_keys = {(row.get("image_id"), str(row.get("decoded_rom_sha256") or "").lower()) for row in by_sha}
+        if not (by_id_keys & by_sha_keys):
+            status = "IMAGE_IDENTITY_CONFLICT"
+            candidates = []
+        else:
+            keys = by_id_keys & by_sha_keys
+            candidates = [
+                row for row in images
+                if (row.get("image_id"), str(row.get("decoded_rom_sha256") or "").lower()) in keys
+            ]
+            status = "EXACT_IMAGE_ID_AND_SHA256_MATCH"
+    elif image_id:
+        candidates = by_id
+        status = "EXACT_IMAGE_ID_MATCH"
+    else:
+        candidates = by_sha
+        status = "EXACT_DECODED_SHA256_MATCH"
+
+    if len(candidates) != 1:
+        if candidates:
+            status = "AMBIGUOUS_IMAGE_IDENTITY"
+        return {
+            "resolution_status": status,
+            "image_id": image_id,
+            "decoded_rom_sha256": decoded_rom_sha256,
+            "candidate_image_ids": sorted({str(row.get("image_id", "")) for row in candidates}),
+            "candidate_application_ids": [],
+            "candidate_master_rom_ids": [],
+            "application_disposition": "NO_EXACT_APPLICATION_LINK",
+            "application_memberships": [],
+            "context_sha256": context.get("context_sha256", ""),
+        }
+
+    image = candidates[0]
+    app_ids = sorted(set(image.get("candidate_application_ids") or []))
+    return {
+        "resolution_status": status,
+        "image_id": image.get("image_id", ""),
+        "decoded_rom_sha256": image.get("decoded_rom_sha256", ""),
+        "candidate_application_ids": app_ids,
+        "candidate_master_rom_ids": list(image.get("candidate_master_rom_ids") or []),
+        "application_disposition": image.get("application_disposition", "NO_EXACT_APPLICATION_LINK"),
+        "application_memberships": list(image.get("application_memberships") or []),
+        "context_sha256": context.get("context_sha256", ""),
+    }
+
+
+def attach_application_context(
+    context: Mapping[str, Any],
+    observation: Mapping[str, Any],
+    image_id_field: str = "image_id",
+    sha256_field: str = "decoded_rom_sha256",
+    output_field: str = "masterrom_context",
+) -> dict[str, Any]:
+    """Copy and annotate an arbitrary tool observation using exact ROM identity."""
+    output = dict(observation)
+    output[output_field] = resolve_image_application_context(
+        context,
+        image_id=str(observation.get(image_id_field) or ""),
+        decoded_rom_sha256=str(observation.get(sha256_field) or ""),
+    )
+    return output
+
+
+def attach_observations_to_masterrom(
+    context: Mapping[str, Any],
+    observations: Iterable[Mapping[str, Any]],
+    master_rom_id: str,
+    image_id_field: str = "image_id",
+    sha256_field: str = "decoded_rom_sha256",
+    include_ambiguous: bool = False,
+) -> list[dict[str, Any]]:
+    """Attach observations and select a MasterROM application without guessing.
+
+    By default only uniquely assigned images are selected. Set
+    include_ambiguous=True to retain candidate rows where the requested
+    MasterROM_ID is one of several explicit candidates.
+    """
+    target_id = _norm(master_rom_id)
+    if not target_id:
+        raise ValueError("master_rom_id must be non-empty")
+    target = "masterrom:" + target_id
+    output = []
+    for observation in observations:
+        annotated = attach_application_context(
+            context, observation, image_id_field=image_id_field, sha256_field=sha256_field
+        )
+        resolved = annotated["masterrom_context"]
+        candidates = resolved.get("candidate_application_ids", [])
+        if target not in candidates:
+            continue
+        if not include_ambiguous and resolved.get("application_disposition") != "RESOLVED_UNIQUE_APPLICATION":
+            continue
+        output.append(annotated)
+    return output
+
+
+def attach_jsonl_file(
+    context: Mapping[str, Any],
+    input_path: str | Path,
+    output_path: str | Path,
+    image_id_field: str = "image_id",
+    sha256_field: str = "decoded_rom_sha256",
+    master_rom_id: str = "",
+    include_ambiguous: bool = False,
+) -> dict[str, int]:
+    """Annotate JSONL tool output and atomically replace the destination."""
+    source = Path(input_path)
+    target = Path(output_path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    total = 0
+    emitted = 0
+    matched = 0
+    tmp = target.with_name(target.name + ".tmp")
+    try:
+        with source.open("r", encoding="utf-8") as stream, tmp.open("w", encoding="utf-8", newline="\n") as dest:
+            for line_number, line in enumerate(stream, start=1):
+                if not line.strip():
+                    continue
+                try:
+                    observation = json.loads(line)
+                except json.JSONDecodeError as exc:
+                    raise ValueError("{} line {} is invalid JSON: {}".format(source, line_number, exc)) from exc
+                if not isinstance(observation, Mapping):
+                    raise ValueError("{} line {} is not a JSON object".format(source, line_number))
+                total += 1
+                if master_rom_id:
+                    rows = attach_observations_to_masterrom(
+                        context, [observation], master_rom_id,
+                        image_id_field=image_id_field,
+                        sha256_field=sha256_field,
+                        include_ambiguous=include_ambiguous,
+                    )
+                    if rows:
+                        annotated = rows[0]
+                    else:
+                        annotated = None
+                else:
+                    annotated = attach_application_context(
+                        context, observation,
+                        image_id_field=image_id_field,
+                        sha256_field=sha256_field,
+                    )
+                    if annotated["masterrom_context"].get("candidate_application_ids"):
+                        matched += 1
+                if annotated is not None:
+                    dest.write(json.dumps(annotated, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n")
+                    emitted += 1
+                    if master_rom_id:
+                        matched += 1
+        tmp.replace(target)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+    return {"input_observation_count": total, "output_observation_count": emitted, "matched_application_observation_count": matched}
+
+
 def context_graph_source(context: Mapping[str, Any]) -> dict[str, Any]:
     digest = str(context.get("context_sha256") or "")
     if not re.fullmatch(r"[0-9a-f]{64}", digest):
@@ -739,6 +935,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     query.add_argument("--part-number")
     query.add_argument("--image-id")
     query.add_argument("--rom-code")
+    attach = commands.add_parser("attach", help="attach exact MasterROM context to arbitrary tool JSONL observations")
+    attach.add_argument("--context-json", default="EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_masterrom_application_context.json")
+    attach.add_argument("--input-jsonl", required=True)
+    attach.add_argument("--output-jsonl", required=True)
+    attach.add_argument("--image-id-field", default="image_id")
+    attach.add_argument("--sha256-field", default="decoded_rom_sha256")
+    attach.add_argument("--master-rom-id")
+    attach.add_argument("--include-ambiguous", action="store_true")
     args = parser.parse_args(argv)
     if args.command == "build":
         family_path, vehicle_path, ecu_path = map(Path, (args.family_index_json, args.vehicle_catalog, args.ecu_fid_catalog))
@@ -758,6 +962,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 0
 
     context = json.loads(Path(args.context_json).read_text(encoding="utf-8"))
+    if args.command == "attach":
+        summary = attach_jsonl_file(
+            context,
+            args.input_jsonl,
+            args.output_jsonl,
+            image_id_field=args.image_id_field,
+            sha256_field=args.sha256_field,
+            master_rom_id=args.master_rom_id or "",
+            include_ambiguous=args.include_ambiguous,
+        )
+        print(json.dumps({"summary": summary, "output": str(args.output_jsonl)}, indent=2, sort_keys=True))
+        return 0
+
     result: dict[str, Any] = {}
     if args.master_rom_id:
         key = _norm(args.master_rom_id)
