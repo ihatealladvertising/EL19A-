@@ -53,11 +53,22 @@ class MasterRomApplicationContextTests(unittest.TestCase):
         self.ecu_rows = [
             {"FID": "FIDMASTER", "ECUID": "ECU01", "Model": "ECU-linked", "SourceLine": "30"},
         ]
+        self.identifiers = [
+            {"image_id": "ROMIMG:not-part-number", "identifier_namespace": "UPREV_ROM_CODE",
+             "identifier": "MST01", "normalized_identifier": "MST01",
+             "link_basis": "exact_filename_token", "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+             "source_line": "40", "source_paths": "EVIDENCE/ROMCODE_MST01.bin"},
+            {"image_id": "ROMIMG:unmatched", "identifier_namespace": "UPREV_ROM_CODE",
+             "identifier": "NOPE1", "normalized_identifier": "NOPE1",
+             "link_basis": "prefix_candidate_not_identity", "link_status": "PREFIX_CANDIDATE",
+             "source_line": "41", "source_paths": "EVIDENCE/23710-NOPE1.bin"},
+        ]
 
     def build(self):
         return build_masterrom_application_context(
             self.images, self.codes, self.groups, self.vehicle_rows, self.ecu_rows,
             input_sources={"family_index": {"sha256": "f" * 64, "path": "family.json"}},
+            identifier_rows=self.identifiers,
             relationship_rows=[
                 {"image_a": "ROMIMG:master", "image_b": "ROMIMG:variant",
                  "relationship_types": "IDENTICAL_CODE_REGION_HASH;HIGH_STRICT_LAYOUT_OVERLAP",
@@ -144,10 +155,10 @@ class MasterRomApplicationContextTests(unittest.TestCase):
     def test_application_memberships_and_masterrom_relationship_matrix_preserve_ambiguity(self):
         context = self.build()
         master = next(row for row in context["applications"] if row["master_rom_id"] == "MST01")
-        self.assertEqual(master["image_count"], 2)
+        self.assertEqual(master["image_count"], 3)
         self.assertEqual(
             {row["image_id"] for row in master["image_memberships"]},
-            {"ROMIMG:master", "ROMIMG:variant"},
+            {"ROMIMG:master", "ROMIMG:variant", "ROMIMG:not-part-number"},
         )
         self.assertEqual(context["summary"]["family_relationship_row_count"], 2)
         self.assertEqual(
@@ -173,6 +184,17 @@ class MasterRomApplicationContextTests(unittest.TestCase):
             set(resolved_edge["application_ids_a"]),
             {"masterrom:MST01", "masterrom:ECU01"},
         )
+
+    def test_existing_exact_rom_code_links_assign_application_but_prefix_candidates_do_not(self):
+        context = self.build()
+        image_exact = next(row for row in context["images"] if row["image_id"] == "ROMIMG:not-part-number")
+        self.assertEqual(image_exact["candidate_master_rom_ids"], ["MST01"])
+        image_candidate = next(row for row in context["images"] if row["image_id"] == "ROMIMG:unmatched")
+        self.assertEqual(image_candidate["application_disposition"], "NO_EXACT_APPLICATION_LINK")
+        self.assertEqual(context["summary"]["exact_image_rom_code_application_link_row_count"], 1)
+        link = next(row for row in context["identifier_application_links"] if row["image_id"] == "ROMIMG:not-part-number")
+        self.assertEqual(link["link_status"], "EXACT_UPREV_CODE_TO_MASTERROM_APPLICATION")
+        self.assertEqual(link["application_id"], "masterrom:MST01")
 
     def test_summary_counts_unique_identifiers_and_source_path_occurrences(self):
         context = self.build()
