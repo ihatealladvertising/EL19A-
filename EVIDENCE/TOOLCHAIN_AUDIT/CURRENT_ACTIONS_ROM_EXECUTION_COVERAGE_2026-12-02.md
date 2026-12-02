@@ -9,7 +9,7 @@
 | Decoded images scanned by cross-ROM run #30 | 8 |
 | Images appearing in both scanner run sets | 2 |
 | **Unique decoded ROM SHA-256 identities scanned across these runs** | **152** |
-| WO90026 donor images among these scanned identities | 0 / 1 |
+| WO90026 donor images among these scanned identities | 4 / 36 |
 
 Thus the latest verified Actions scanner runs cover 152 unique decoded ROM identities, not 541, 11,294 or the entire donor corpus.
 
@@ -22,8 +22,8 @@ Thus the latest verified Actions scanner runs cover 152 unique decoded ROM ident
 ## What is not covered
 
 - 20 of the 36 WO90026 donors have FULL_GEOMETRY profiles in the current family structural-profile table, but those 20 are not among the latest run #123 scan inputs and none is in cross-ROM #30's input list.
-- Four of the 36 WO90026 donor hashes appear in cross-ROM run #30; they do not appear in the family-index run #123 workbench input manifest.
-- Sixteen of the 36 donor hashes are absent from the current family-index structural-profile table. Twelve are also absent from the two audited scanner input sets. This is scoped to the current artifacts, not a claim of global absence from all local/historical tool runs.
+- Four of the 36 WO90026 donor hashes appear in cross-ROM run #30; they do not appear in the family-index run #123 workbench input manifest. The remaining 32 are not in the cross-ROM run #30 input list. None of the 36 appear in the current run #123 workbench input set.
+- Sixteen of the 36 donor hashes are absent from the current family-index structural-profile table. Four of those sixteen are included in the cross-ROM run #30; the remaining twelve are absent from both audited scanner input sets. This is scoped to the current artifacts, not a claim of global absence from all local/historical tool runs.
 - 541 FULL_GEOMETRY images is a joined index aggregate: 107 from the latest workbench catalogue, 431 mixed base-table/DAT/historical provenance and 3 base-table-only. It is not a count of freshly scanned images.
 - The 11,294 image application-context build is a catalogue/index join, not a scan of 11,294 ROM binaries.
 
