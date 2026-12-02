@@ -69,6 +69,7 @@ on:
       - "tests/test_masterrom_application_context.py"
       - "tests/test_masterrom_provider.py"
       - "tests/test_external_nissan_catalogue.py"
+      - "tests/test_calibration_lineage.py"
       - "lib/romtool/calibration_lineage.py"
       - "tools/nissan_calibration_lineage.py"
       - "tests/test_calibration_lineage.py"
@@ -143,6 +144,7 @@ on:
       - "tests/test_masterrom_provider.py"
       - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_external_catalogue_claims.tsv"
       - "tests/test_external_nissan_catalogue.py"
+      - "tests/test_calibration_lineage.py"
       - "tests/fixtures/romtool/**"
       - "tests/fixtures/wo70069/**"
 
@@ -245,6 +247,8 @@ jobs:
           tests/test_masterrom_application_context.py
           tests/test_masterrom_provider.py
           tests/test_external_nissan_catalogue.py
+      - name: Run calibration lineage focused tests
+        run: python3 -m unittest -v tests/test_calibration_lineage.py
       - name: Run synthetic regression tests (no real ROMs)
         run: >
           python3 -m unittest -v

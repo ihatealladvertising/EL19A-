@@ -12,7 +12,7 @@ import gzip
 import hashlib
 import itertools
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
@@ -29,7 +29,11 @@ PAIR_FIELDS = [
     "element_type_a", "element_type_b", "element_width_bytes_a", "element_width_bytes_b",
     "byte_order_a", "byte_order_b", "dim1_a", "dim1_b", "dim2_a", "dim2_b",
     "axis1_storage_type_a", "axis1_storage_type_b", "axis2_storage_type_a", "axis2_storage_type_b",
-    "payload_sha256_a", "payload_sha256_b", "geometry_compatible",
+    "payload_sha256_a", "payload_sha256_b",
+    "payload_uniform_constant_byte_a", "payload_uniform_constant_byte_b",
+    "payload_uniform_constant_byte_checked_a", "payload_uniform_constant_byte_checked_b",
+    "payload_constant_byte_value_a", "payload_constant_byte_value_b",
+    "geometry_compatible",
     "geometry_conflict_a", "geometry_conflict_b", "axis_conflict_a", "axis_conflict_b",
     "source_class_a", "source_class_b", "candidate_component_id_a", "candidate_component_id_b",
     "match_basis", "candidate_status", "confidence", "abstention_reason",
@@ -38,7 +42,13 @@ PAIR_FIELDS = [
 ROM_PAIR_FIELDS = [
     "image_a", "image_b", "exact_payload_geometry_matches",
     "exact_payload_representation_conflicts", "same_address_geometry_payload_changes",
-    "candidate_pair_count", "semantic_equivalence_asserted",
+    "candidate_pair_count",
+    "both_endpoints_nonuniform_candidate_rows",
+    "at_least_one_uniform_endpoint_candidate_rows",
+    "both_endpoints_uniform_candidate_rows",
+    "uniform_payload_endpoint_count", "nonuniform_payload_endpoint_count",
+    "unchecked_payload_endpoint_count", "endpoint_count",
+    "semantic_equivalence_asserted",
 ]
 
 
@@ -56,6 +66,123 @@ def sha256_file(path: str | Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+
+class ConstantBytePayloadClassifier:
+    """Identify exact repeated-byte payload hashes without allocating full extents."""
+
+    HASH_CHUNK_BYTES = 64 * 1024
+
+    def __init__(self) -> None:
+        self._hashes_by_extent: dict[int, dict[str, int]] = {}
+        self._classification_cache: dict[tuple[int, str], tuple[bool, int | None, bool]] = {}
+
+    @property
+    def classification_cache_entries(self) -> int:
+        return len(self._classification_cache)
+
+    @property
+    def prepared_extents(self) -> int:
+        return len(self._hashes_by_extent)
+
+    def _hashes_for_extent(self, extent: int) -> dict[str, int]:
+        cached = self._hashes_by_extent.get(extent)
+        if cached is not None:
+            return cached
+        by_hash: dict[str, int] = {}
+        for byte_value in range(256):
+            block = bytes([byte_value]) * min(self.HASH_CHUNK_BYTES, extent)
+            remaining = extent
+            digest = hashlib.sha256()
+            while remaining:
+                amount = min(remaining, len(block))
+                digest.update(block if amount == len(block) else block[:amount])
+                remaining -= amount
+            by_hash[digest.hexdigest()] = byte_value
+        self._hashes_by_extent[extent] = by_hash
+        return by_hash
+
+    def classify(self, extent_value: Any, payload_sha256: Any) -> tuple[bool, int | None, bool]:
+        """Return (is_uniform_constant_byte, byte_value, checked).
+
+        Invalid extents or SHA-256 values remain explicitly unchecked.
+        """
+        extent_text = str(extent_value or "").strip()
+        digest = _norm(payload_sha256)
+        if not extent_text.isdecimal():
+            return False, None, False
+        extent = int(extent_text)
+        if extent <= 0 or len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest):
+            return False, None, False
+
+        key = (extent, digest)
+        if key in self._classification_cache:
+            return self._classification_cache[key]
+        byte_value = self._hashes_for_extent(extent).get(digest)
+        result = (byte_value is not None, byte_value, True)
+        self._classification_cache[key] = result
+        return result
+
+
+def _new_payload_quality_stats() -> dict[str, Any]:
+    return {
+        "candidate_pair_rows": 0,
+        "both_endpoints_nonuniform_candidate_rows": 0,
+        "at_least_one_uniform_endpoint_candidate_rows": 0,
+        "both_endpoints_uniform_candidate_rows": 0,
+        "uniform_payload_endpoint_count": 0,
+        "nonuniform_payload_endpoint_count": 0,
+        "unchecked_payload_endpoint_count": 0,
+        "unique_payload_extent_keys": set(),
+        "uniform_byte_value_endpoint_counts": Counter(),
+    }
+
+
+def _add_payload_quality_stats(stats: dict[str, Any], record: Mapping[str, Any]) -> None:
+    stats["candidate_pair_rows"] += 1
+    states = []
+    for suffix in ("a", "b"):
+        uniform = bool(record.get("payload_uniform_constant_byte_" + suffix))
+        checked = bool(record.get("payload_uniform_constant_byte_checked_" + suffix))
+        states.append((uniform, checked))
+        stats["unique_payload_extent_keys"].add((
+            str(record.get("payload_sha256_" + suffix) or ""),
+            str(record.get("extent_bytes_" + suffix) or ""),
+        ))
+        if uniform:
+            stats["uniform_payload_endpoint_count"] += 1
+            value = str(record.get("payload_constant_byte_value_" + suffix) or "").lower()
+            if value:
+                stats["uniform_byte_value_endpoint_counts"][value] += 1
+        elif checked:
+            stats["nonuniform_payload_endpoint_count"] += 1
+        else:
+            stats["unchecked_payload_endpoint_count"] += 1
+
+    uniform_a, checked_a = states[0]
+    uniform_b, checked_b = states[1]
+    if uniform_a or uniform_b:
+        stats["at_least_one_uniform_endpoint_candidate_rows"] += 1
+    if uniform_a and uniform_b:
+        stats["both_endpoints_uniform_candidate_rows"] += 1
+    if checked_a and checked_b and not uniform_a and not uniform_b:
+        stats["both_endpoints_nonuniform_candidate_rows"] += 1
+
+
+def _finish_payload_quality_stats(stats: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "candidate_pair_rows": stats["candidate_pair_rows"],
+        "both_endpoints_nonuniform_candidate_rows": stats["both_endpoints_nonuniform_candidate_rows"],
+        "at_least_one_uniform_endpoint_candidate_rows": stats["at_least_one_uniform_endpoint_candidate_rows"],
+        "both_endpoints_uniform_candidate_rows": stats["both_endpoints_uniform_candidate_rows"],
+        "uniform_payload_endpoint_count": stats["uniform_payload_endpoint_count"],
+        "nonuniform_payload_endpoint_count": stats["nonuniform_payload_endpoint_count"],
+        "unchecked_payload_endpoint_count": stats["unchecked_payload_endpoint_count"],
+        "endpoint_count": 2 * stats["candidate_pair_rows"],
+        "unique_payload_extent_keys": len(stats["unique_payload_extent_keys"]),
+        "uniform_byte_value_endpoint_counts": dict(sorted(stats["uniform_byte_value_endpoint_counts"].items())),
+    }
 
 
 def _norm(value: Any) -> str:
@@ -136,6 +263,7 @@ def build_table_candidate_pairs(
             by_placement[(address, _geometry(row))].append((index, row))
 
     pair_records: dict[str, dict[str, Any]] = {}
+    payload_classifier = ConstantBytePayloadClassifier()
 
     def emit(a_idx: int, a_row: Mapping[str, Any], b_idx: int, b_row: Mapping[str, Any],
              basis: str, compatible: bool, confidence: str, reason: str) -> None:
@@ -148,6 +276,12 @@ def build_table_candidate_pairs(
             idx_a, row_a, idx_b, row_b = b_idx, b_row, a_idx, a_row
         id_a, id_b = row_ids[idx_a], row_ids[idx_b]
         pair_id = "calpair:" + sha256_json([id_a, id_b, basis])
+        uniform_a, byte_a, checked_a = payload_classifier.classify(
+            row_a.get("extent_bytes"), row_a.get("payload_sha256")
+        )
+        uniform_b, byte_b, checked_b = payload_classifier.classify(
+            row_b.get("extent_bytes"), row_b.get("payload_sha256")
+        )
         record: dict[str, Any] = {
             "pair_id": pair_id,
             "image_a": str(row_a.get("image_id")),
@@ -159,6 +293,12 @@ def build_table_candidate_pairs(
             "geometry_compatible": compatible,
             "payload_sha256_a": _norm(row_a.get("payload_sha256")),
             "payload_sha256_b": _norm(row_b.get("payload_sha256")),
+            "payload_uniform_constant_byte_a": uniform_a,
+            "payload_uniform_constant_byte_b": uniform_b,
+            "payload_uniform_constant_byte_checked_a": checked_a,
+            "payload_uniform_constant_byte_checked_b": checked_b,
+            "payload_constant_byte_value_a": format(byte_a, "02x") if byte_a is not None else "",
+            "payload_constant_byte_value_b": format(byte_b, "02x") if byte_b is not None else "",
             "match_basis": basis,
             "candidate_status": "hypothesis",
             "confidence": confidence,
@@ -207,26 +347,48 @@ def build_table_candidate_pairs(
         r["image_a"], r["image_b"], r["match_basis"], r["pair_id"]
     ))
     aggregates: dict[tuple[str, str], dict[str, Any]] = {}
+    global_payload_stats = _new_payload_quality_stats()
+    payload_stats_by_basis: dict[str, dict[str, Any]] = defaultdict(_new_payload_quality_stats)
     for record in pairs:
         key = (record["image_a"], record["image_b"])
-        summary = aggregates.setdefault(key, {
+        pair_summary = aggregates.setdefault(key, {
             "image_a": key[0], "image_b": key[1],
             "exact_payload_geometry_matches": 0,
             "exact_payload_representation_conflicts": 0,
             "same_address_geometry_payload_changes": 0,
             "candidate_pair_count": 0,
+            "_payload_stats": _new_payload_quality_stats(),
             "semantic_equivalence_asserted": False,
         })
-        summary["candidate_pair_count"] += 1
+        pair_summary["candidate_pair_count"] += 1
         if record["match_basis"] == "exact_payload_and_geometry":
-            summary["exact_payload_geometry_matches"] += 1
+            pair_summary["exact_payload_geometry_matches"] += 1
         elif record["match_basis"] == "exact_payload_representation_conflict":
-            summary["exact_payload_representation_conflicts"] += 1
+            pair_summary["exact_payload_representation_conflicts"] += 1
         else:
-            summary["same_address_geometry_payload_changes"] += 1
+            pair_summary["same_address_geometry_payload_changes"] += 1
+        _add_payload_quality_stats(pair_summary["_payload_stats"], record)
+        _add_payload_quality_stats(global_payload_stats, record)
+        _add_payload_quality_stats(payload_stats_by_basis[record["match_basis"]], record)
 
-    rom_pairs = [aggregates[key] for key in sorted(aggregates)]
+    rom_pairs = []
+    for key in sorted(aggregates):
+        pair_summary = aggregates[key]
+        pair_stats = pair_summary.pop("_payload_stats")
+        pair_summary.update(_finish_payload_quality_stats(pair_stats))
+        rom_pairs.append(pair_summary)
+
     observed_images = {str(r.get("image_id") or "") for r in materialized}
+    payload_audit = _finish_payload_quality_stats(global_payload_stats)
+    payload_audit["by_match_basis"] = {
+        basis: _finish_payload_quality_stats(stats)
+        for basis, stats in sorted(payload_stats_by_basis.items())
+    }
+    payload_audit["note"] = (
+        "Uniformity is exact SHA-256 equality with a repeated single-byte payload "
+        "at the recorded extent. Candidate rows are retained; flags do not assert "
+        "calibration equivalence."
+    )
     summary = {
         "schema": SCHEMA,
         "requested_image_ids": requested,
@@ -240,6 +402,7 @@ def build_table_candidate_pairs(
         "exact_payload_geometry_matches": sum(r["exact_payload_geometry_matches"] for r in rom_pairs),
         "exact_payload_representation_conflicts": sum(r["exact_payload_representation_conflicts"] for r in rom_pairs),
         "same_address_geometry_payload_changes": sum(r["same_address_geometry_payload_changes"] for r in rom_pairs),
+        "payload_information_audit": payload_audit,
         "semantic_equivalence_asserted": False,
         "selection": "explicit image_id cohort" if selected else "all source images",
     }

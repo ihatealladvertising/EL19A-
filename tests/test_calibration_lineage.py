@@ -1,9 +1,11 @@
 import gzip
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
 
 from lib.romtool.calibration_lineage import (
+    ConstantBytePayloadClassifier,
     build_table_candidate_pairs,
     load_full_geometry_objects,
     sha256_file,
@@ -80,6 +82,80 @@ class CalibrationLineageTests(unittest.TestCase):
         )
         self.assertEqual(summary["cohort_images_with_rows"], ["ROM_A"])
         self.assertEqual(summary["cohort_images_without_rows"], ["ROM_MISSING"])
+
+
+    @staticmethod
+    def _digest(payload: bytes) -> str:
+        return hashlib.sha256(payload).hexdigest()
+
+    def test_classifier_identifies_zero_and_ff_fill_with_exact_byte_values(self):
+        classifier = ConstantBytePayloadClassifier()
+        self.assertEqual(classifier.classify("16", self._digest(bytes([0x00]) * 16)), (True, 0x00, True))
+        self.assertEqual(classifier.classify("16", self._digest(bytes([0xFF]) * 16)), (True, 0xFF, True))
+
+    def test_classifier_rejects_nonuniform_payload(self):
+        classifier = ConstantBytePayloadClassifier()
+        self.assertEqual(classifier.classify("16", self._digest(bytes(range(16)))), (False, None, True))
+
+    def test_classifier_reuses_extent_hashes_and_exact_classifications(self):
+        classifier = ConstantBytePayloadClassifier()
+        digest = self._digest(bytes([0xA5]) * 24)
+        first = classifier.classify("24", digest)
+        second = classifier.classify("24", digest)
+        self.assertEqual(first, (True, 0xA5, True))
+        self.assertEqual(second, first)
+        self.assertEqual(classifier.prepared_extents, 1)
+        self.assertEqual(classifier.classification_cache_entries, 1)
+
+    def test_classifier_separates_constant_byte_values_and_extents(self):
+        classifier = ConstantBytePayloadClassifier()
+        zero_digest = self._digest(bytes([0x00]) * 16)
+        ff_digest = self._digest(bytes([0xFF]) * 16)
+        self.assertEqual(classifier.classify("16", zero_digest), (True, 0x00, True))
+        self.assertEqual(classifier.classify("16", ff_digest), (True, 0xFF, True))
+        self.assertEqual(classifier.classify("8", zero_digest), (False, None, True))
+
+    def test_classifier_marks_invalid_inputs_unchecked(self):
+        classifier = ConstantBytePayloadClassifier()
+        self.assertEqual(classifier.classify("", "0" * 64), (False, None, False))
+        self.assertEqual(classifier.classify("16", "not-a-sha256"), (False, None, False))
+
+    def test_payload_quality_aggregation_reconciles_rows_and_endpoints(self):
+        zero = self._digest(bytes([0x00]) * 16)
+        ff = self._digest(bytes([0xFF]) * 16)
+        nonuniform_a = self._digest(bytes(range(16)))
+        nonuniform_b = self._digest(bytes(reversed(range(16))))
+        rows = [
+            table("ROM_A", "4096", zero), table("ROM_B", "4096", zero),
+            table("ROM_C", "4096", ff),
+            table("ROM_D", "8192", nonuniform_a), table("ROM_E", "8192", nonuniform_b),
+        ]
+        pairs, rom_pairs, summary = build_table_candidate_pairs(rows)
+        self.assertEqual(len(pairs), 4)
+        self.assertEqual(len({row["pair_id"] for row in pairs}), 4)
+        self.assertTrue(all(not row["semantic_equivalence_asserted"] for row in pairs))
+        audit = summary["payload_information_audit"]
+        self.assertEqual(audit["candidate_pair_rows"], 4)
+        self.assertEqual(audit["both_endpoints_nonuniform_candidate_rows"], 1)
+        self.assertEqual(audit["at_least_one_uniform_endpoint_candidate_rows"], 3)
+        self.assertEqual(audit["both_endpoints_uniform_candidate_rows"], 3)
+        self.assertEqual(audit["uniform_payload_endpoint_count"], 6)
+        self.assertEqual(audit["nonuniform_payload_endpoint_count"], 2)
+        self.assertEqual(audit["unchecked_payload_endpoint_count"], 0)
+        self.assertEqual(audit["endpoint_count"], 2 * len(pairs))
+        self.assertEqual(
+            audit["uniform_payload_endpoint_count"]
+            + audit["nonuniform_payload_endpoint_count"]
+            + audit["unchecked_payload_endpoint_count"],
+            audit["endpoint_count"],
+        )
+        self.assertEqual(sum(row["candidate_pair_count"] for row in rom_pairs), len(pairs))
+        self.assertEqual(
+            sum(row["at_least_one_uniform_endpoint_candidate_rows"] for row in rom_pairs),
+            audit["at_least_one_uniform_endpoint_candidate_rows"],
+        )
+        self.assertTrue(all("payload_uniform_constant_byte_a" in row for row in pairs))
+        self.assertTrue(all(row["payload_uniform_constant_byte_checked_a"] for row in pairs))
 
     def test_hash_pinned_gzip_reader(self):
         sample = table("ROM_A", "4096", "a" * 64)
