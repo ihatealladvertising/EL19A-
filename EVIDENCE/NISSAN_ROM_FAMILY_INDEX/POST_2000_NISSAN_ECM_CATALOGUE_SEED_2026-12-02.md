@@ -56,3 +56,19 @@ The bulletin addition is **316 source rows** covering **315 distinct ECM part nu
 In total, the bulletins resolve **213 distinct ECM part numbers** to **213 unique image IDs**. There is no image-ID overlap with the earlier EPC/replacement-part seed; combined image attribution is **215 unique images**.
 
 All bulletin rows use relation type `SERVICE_BULLETIN_APPLICABILITY`, not `DIRECT_FITMENT`. Source URL, table/page locator, model year, issue/campaign boundary and explicitly stated engine/transmission details are preserved. Bulletin applicability is not full production fitment, supersession, or binary/calibration equivalence. The ledger includes optional `drive_type` and `campaign_id`; Titan 2WD and 4WD claims remain distinct application identities.
+
+
+## Infiniti North America bulletin cross-reference — ITB17-050B
+
+Infiniti bulletin EC17-031B / ITB17-050B, amended 2023-11-06, applies to 2016–2018 Q50 (V37) and 2017 Q60 (CV37), with applied engine VR30DDTT. Table A lists current ECM P/Ns and instructs technicians to compare the vehicle's current ECM P/N before reprogramming. It applies only to the stated MIL/exhaust-gas-temperature DTC condition (P0544–P0549 and P2080–P2083). These rows are recorded as `SERVICE_BULLETIN_APPLICABILITY`, not universal direct fitment.
+
+The table contains 264 distinct current ECM numbers. Exact source-path matching found 240 in the ROM corpus. Of those, **239 remain unmatched to the UpRev crosswalk** and are now added to the existing ledger:
+- 2016 Q50: 72 listed, 72 repository matches.
+- 2017 Q50: 72 listed, 72 repository matches.
+- 2018 Q50: 24 listed, 24 repository matches.
+- 2017 Q60: 96 listed, 72 repository matches.
+- 24 entries lack an image source-path match; one of the 240 image matches already had an exact UpRev crosswalk match and was not counted in the 239-number expansion.
+
+The 239 added claims resolve **239 previously unlinked image IDs**, with no overlap against the previous external-catalogue image set. The projected combined image coverage is **454 images**. This is application/service evidence only; no MasterROM membership, binary equivalence, calibration identity or supersession is inferred.
+
+Source: [Infiniti ITB17-050B, amended 2023-11-06](https://static.nhtsa.gov/odi/tsbs/2023/MC-10246428-0001.pdf), Table A printed pp.5–6/12. Applied vehicles/engine are printed p.1; the P/N check rule is on printed p.4.

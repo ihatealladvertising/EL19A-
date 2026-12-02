@@ -124,6 +124,28 @@ class ExternalNissanCatalogueTests(unittest.TestCase):
             {"2WD", "4WD"},
         )
 
+    def test_infiniti_q50_q60_bulletin_claims_remain_condition_scoped(self):
+        base = {
+            "source_type": "INFINITI_NA_SERVICE_BULLETIN",
+            "relation_type": "SERVICE_BULLETIN_APPLICABILITY",
+            "part_namespace": "NISSAN_ECM_PART_NUMBER",
+            "engine_code": "VR30DDTT",
+            "market": "North America",
+            "year_basis": "EXPLICIT_MODEL_YEAR_IN_INFINITI_SERVICE_BULLETIN",
+            "source_detail": "Applies only when bulletin condition checks are satisfied.",
+        }
+        rows = [
+            dict(base, source_record_id="q50-2016", part_number="237105CF1A",
+                 model="Q50", model_code="V37", model_year_from="2016", model_year_to="2016"),
+            dict(base, source_record_id="q60-2017", part_number="237105CC0C",
+                 model="Q60", model_code="CV37", model_year_from="2017", model_year_to="2017"),
+        ]
+        result = build_external_catalogue_context(rows, [])
+        self.assertEqual(len(result["applications"]), 2)
+        self.assertTrue(all(x["relation_type"] == "SERVICE_BULLETIN_APPLICABILITY" for x in result["claims"]))
+        self.assertNotEqual(result["claims"][0]["vehicle_application_id"],
+                            result["claims"][1]["vehicle_application_id"])
+
     def test_existing_context_includes_external_claims_additively(self):
         rows = [{
             "source_record_id": "tiida-exact-image", "source_type": "PARTSOUQ_EPC",

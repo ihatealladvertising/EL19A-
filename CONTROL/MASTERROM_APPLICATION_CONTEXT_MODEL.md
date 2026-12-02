@@ -202,3 +202,13 @@ The external application context now includes current ECM P/Ns from three Nissan
 The 316 source rows cover 315 distinct ECM P/Ns. Exact full-token matches link 213 part numbers to 213 ROM-image IDs (0 overlap the EPC seed). Relation type is `SERVICE_BULLETIN_APPLICABILITY`, never `DIRECT_FITMENT`. Each row retains URL, table/page locator, explicit model year and any source-stated engine/transmission/campaign context.
 
 Optional `drive_type` and `campaign_id` fields are part of the same TSV/provider schema. `drive_type` participates in application identity, preventing Titan 2WD and 4WD claims from collapsing together. The consolidated ledger remains `nissan_external_catalogue_claims.tsv`.
+
+
+## 12. Infiniti VR30DDTT ECM claims — ITB17-050B
+
+Added 239 exact image-path current ECM P/N observations from Infiniti bulletin EC17-031B / ITB17-050B (amended 2023-11-06):
+- 2016–2018 Q50 (V37) and 2017 Q60 (CV37); applied engine VR30DDTT.
+- Table A contains 264 distinct current ECM numbers; 240 appear in the indexed ROM image paths; 239 of these remain unmatched to the UpRev ROM-code crosswalk and are now included.
+- Applicability requires the bulletin's stated MIL/exhaust-gas-temperature DTC condition and matching current ECM P/N. Each row remains `INFINITI_NA_SERVICE_BULLETIN` / `SERVICE_BULLETIN_APPLICABILITY`, not universal direct-fit evidence.
+
+These 239 exact token links identify 239 additional images without overlap against the prior 215-image external catalogue set. The consolidated ledger remains `nissan_external_catalogue_claims.tsv`.
