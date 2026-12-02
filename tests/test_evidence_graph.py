@@ -23,6 +23,8 @@ class EvidenceGraphTests(unittest.TestCase):
         row_nodes = [n for n in first["nodes"] if n["node_type"] == "source_record"]
         self.assertEqual(len(row_nodes), 2)
         self.assertNotEqual(row_nodes[0]["node_id"], row_nodes[1]["node_id"])
+        object_nodes = [n for n in first["nodes"] if n["node_type"] == "calibration_object"]
+        self.assertEqual(len(object_nodes), 1)
 
     def test_unmatched_references_are_retained(self):
         snapshot = build_graph_snapshot([{
