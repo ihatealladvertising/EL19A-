@@ -69,6 +69,7 @@ on:
       - "lib/romtool/calibration_lineage.py"
       - "tools/nissan_calibration_lineage.py"
       - "tests/test_calibration_lineage.py"
+      - "tools/build_mr18_table_cohort.py"
       - "tests/fixtures/romtool/**"
       - "tests/fixtures/wo70069/**"
   pull_request:
@@ -218,6 +219,7 @@ jobs:
           lib/romtool/calibration_lineage.py
           tools/nissan_calibration_lineage.py
           tests/test_calibration_lineage.py
+          tools/build_mr18_table_cohort.py
       - name: Verify pinned Stage-16 listing and extract helper windows
         run: >
           python3 tools/reader_trace_listing_source.py
@@ -264,6 +266,17 @@ jobs:
           tests/test_masterrom_provider.py
           tests/test_calibration_lineage.py
           tools/test_rom_access_indexer.py
+      - name: Build exact MR18 table cohort and bounded candidate comparison
+        run: >
+          python3 tools/build_mr18_table_cohort.py
+          --repo-root .
+          --out-dir "${RUNNER_TEMP}/mr18-table-cohort"
+      - name: Upload MR18 table cohort results
+        uses: actions/upload-artifact@v4
+        with:
+          name: mr18-table-cohort
+          path: ${{ runner.temp }}/mr18-table-cohort/
+          retention-days: 30
       - name: Build MasterROM application-context snapshot from canonical repository catalogues
         if: always()
         run: >
