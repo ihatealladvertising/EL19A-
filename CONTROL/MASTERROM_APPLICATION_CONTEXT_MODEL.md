@@ -212,3 +212,11 @@ Added 239 exact image-path current ECM P/N observations from Infiniti bulletin E
 - Applicability requires the bulletin's stated MIL/exhaust-gas-temperature DTC condition and matching current ECM P/N. Each row remains `INFINITI_NA_SERVICE_BULLETIN` / `SERVICE_BULLETIN_APPLICABILITY`, not universal direct-fit evidence.
 
 These 239 exact token links identify 239 additional images without overlap against the prior 215-image external catalogue set. The consolidated ledger remains `nissan_external_catalogue_claims.tsv`.
+
+
+## 13. Rogue Sport and Maxima replacement claim additions
+
+- NTB17-113 (2017-11-06): 24 current ECM P/Ns for 2017 Rogue Sport (J11), all exact image-path hits and all unmatched to UpRev. Relation: `SERVICE_BULLETIN_APPLICABILITY`, limited to the bulletin's post-soak cold-start/hesitation/misfire condition. No engine code is inferred.
+- NissanPartsDeal 23710-ZX71A: explicit 2009–2011 Maxima VQ35DE fitment for ZX71A, with ZX71B and ZX71C listed as replaced numbers. The repository includes ZX71C; this is retained as a directed supersession edge only. The new part's Maxima fitment is not propagated to the old image, and no calibration equivalence is inferred.
+
+These records are additive claims in the same external catalogue TSV/provider. The 24 Rogue Sport claims attach to 24 new ROM-image IDs; the single NissanPartsDeal lookup adds part-replacement metadata but no exact image link for ZX71A.

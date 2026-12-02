@@ -72,3 +72,12 @@ The table contains 264 distinct current ECM numbers. Exact source-path matching 
 The 239 added claims resolve **239 previously unlinked image IDs**, with no overlap against the previous external-catalogue image set. The projected combined image coverage is **454 images**. This is application/service evidence only; no MasterROM membership, binary equivalence, calibration identity or supersession is inferred.
 
 Source: [Infiniti ITB17-050B, amended 2023-11-06](https://static.nhtsa.gov/odi/tsbs/2023/MC-10246428-0001.pdf), Table A printed pp.5–6/12. Applied vehicles/engine are printed p.1; the P/N check rule is on printed p.4.
+
+
+## Nissan Rogue Sport + NissanPartsDeal replacement lookup tranche
+
+Nissan bulletin [EC17-033 / NTB17-113](https://static.nhtsa.gov/odi/tsbs/2017/MC-10127471-9999.pdf), dated 2017-11-06, applies to 2017 Rogue Sport (J11). It lists 24 current ECM P/N suffixes in Table A. The bulletin is limited to cold-start/after-soak symptoms after the engine has been off for more than two hours (long crank, engine stall/restart, hesitation, rough idle or misfire); technicians compare the vehicle's current ECM P/N to Table A before applying the reprogramming action. All 24 numbers occur as exact full tokens in 24 distinct image source paths and all 24 remain unmatched to the UpRev crosswalk. They are added as `SERVICE_BULLETIN_APPLICABILITY`, with no engine field inferred.
+
+A targeted NissanPartsDeal lookup also returned [23710-ZX71A](https://www.nissanpartsdeal.com/parts/nissan-engine-control~23710-zx71a.html): explicit 2009–2011 Maxima VQ35DE fitment and a replacement list of 23710-ZX71B and 23710-ZX71C. The corpus has an image with source path 23710ZX71C and its suffix is already in the UpRev crosswalk. The new number ZX71A is not in the image corpus; its direct fitment is recorded only for ZX71A. The ZX71A→ZX71B/ZX71C relationships are stored as directed `SUPERSEDES` links, without propagating Maxima fitment or ROM equivalence to ZX71C.
+
+This tranche adds **24 new unmatched part numbers / 24 new ROM-image IDs**, plus one NPD replacement-part source claim. The external ledger now has **639 source claims**. 
