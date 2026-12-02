@@ -310,3 +310,10 @@ The technical SH705x workflow is green on run 46907558203. The separate Work-Ord
 ### Next exact action — WO90015
 
 Start from the 715 both-endpoint non-uniform G35 pair rows and 756 MR18 pair rows only. Reconcile exact observation IDs to the pinned full-geometry source, inventory actual axis fields and exact axis payload/placement evidence, join XML/A2L declarations only where exact image/source provenance supports the link, and inspect existing reader/query/RAM/consumer evidence for those exact decoded ROMs. Do not borrow EL19A reader semantics for other firmware. Produce evidence-coverage counts and an explicit shortlist or no-go; do not create semantic/evolution events in this task.
+
+
+### WO90015 bounded evidence checkpoint — 2026-12-02
+
+The initial bounded pass confirms 715 G35 and 756 MR18 both-endpoint-nonuniform candidate rows. It found six MR18 pair rows resolving to two exact EL19A reader-trace observations (0x10F8A and 0x0F10E) by exact decoded SHA-256, address, extent and payload SHA-256; no G35 reader match. Axis storage descriptors exist for 157 distinct G35 and 420 distinct MR18 endpoints, but raw axis bytes/decoded values are not present in the candidate artifacts. XML source-index evidence links three G35 images to documents (one independent document link for CM37A) and none of the three MR18 images; candidate-level XML declaration joins remain outstanding. No semantic promotion is made.
+
+Checkpoint report/JSON are published under `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/NONUNIFORM_CANDIDATE_EVIDENCE_{REPORT,SUMMARY}_2026-12-02`. WO90015 remains RESERVED pending exact full-geometry row reconciliation, candidate-hash lookup in the authoritative XML crosswalk, axis payload/value coverage and publication of the final row-level TSV.
