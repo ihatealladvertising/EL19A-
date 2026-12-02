@@ -1,6 +1,6 @@
 {
   "cross_rom_comparison_count": 7,
-  "git_commit": "579bb013b6127f7a95ab8f8ae8c7c733968212a7",
+  "git_commit": "93023e00b93581c0bcf649cb3146e995f2f992f6",
   "input_files": [
     {
       "path": "VERSA f501.bin",
@@ -44,13 +44,13 @@
     },
     {
       "path": "tools/sh7058_cross_rom_scanner.py",
-      "sha256": "ef9996587e0a7fab83458b3d6e26b00ba43bcd9479e14803d73e00c7c8f60b2f",
-      "size_bytes": 29052
+      "sha256": "12e63bc81c4ee3e39f006cdc9eae9f2294938bd72a19ab4526e569e811ba77de",
+      "size_bytes": 29112
     },
     {
       "path": "lib/romtool/processors/sh705x.py",
-      "sha256": "5d3165755ee8ca96f292d487b7e7ed47ad9d6a809f73342cd8c98cf14070cfc0",
-      "size_bytes": 63269
+      "sha256": "9539172855be4d976e9ffc2a8d5df61025fc55a8216005a5838395959c1143ba",
+      "size_bytes": 67119
     },
     {
       "path": "lib/romtool/profiles/nissan_sh705x.py",
@@ -61,8 +61,8 @@
   "outputs": [
     {
       "path": "cross_rom_scan.json",
-      "sha256": "f302559ba59b6663ab8182898a50c306372bcd5ac0c8dcb159f0e2c51b8e64d1",
-      "size_bytes": 35000449
+      "sha256": "e42c2b05c44dec8aa34e025ad89327d0391a6869233c7e4194c7107f6486b3ad",
+      "size_bytes": 35123789
     },
     {
       "path": "tsv/23710-8W83B-08-C11-MR18DE-AT_b515a81f.calls.tsv",
@@ -243,6 +243,6 @@
       "table_count": 482
     }
   ],
-  "scanner_input_sha256": "ef9996587e0a7fab83458b3d6e26b00ba43bcd9479e14803d73e00c7c8f60b2f",
+  "scanner_input_sha256": "12e63bc81c4ee3e39f006cdc9eae9f2294938bd72a19ab4526e569e811ba77de",
   "schema": "sh7058-cross-rom-export-manifest-v1"
 }

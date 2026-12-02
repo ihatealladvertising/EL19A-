@@ -843,12 +843,271 @@ def reconcile_definition_sources(
 # Subcommands
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# Explicit, hash-validated address-alias mechanism (RAM mirror -> ROM backing)
+# ---------------------------------------------------------------------------
+
+ADDRESS_ALIAS_SCHEMA = "sh705x-address-alias-map-v1"
+
+
+def _hex_int(value) -> Optional[int]:
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        s = value.strip()
+        if s.startswith(("0x", "0X")):
+            s = s[2:]
+        if not s:
+            return None
+        try:
+            return int(s, 16)
+        except ValueError:
+            return None
+    return None
+
+
+def validate_address_alias_map(alias_map: dict, rom_sha256: str, rom_size: int) -> Tuple[bool, List[str], Optional[dict]]:
+    """Validate an alias map against a ROM identity. Returns (ok, errors, normalized_map)."""
+    errors: List[str] = []
+    if not isinstance(alias_map, dict):
+        return False, ["alias map must be a JSON object"], None
+
+    schema = alias_map.get("schema")
+    if schema != ADDRESS_ALIAS_SCHEMA:
+        errors.append(f"unsupported or missing schema: {schema!r} (expected {ADDRESS_ALIAS_SCHEMA})")
+
+    alias_id = alias_map.get("alias_id")
+    if not isinstance(alias_id, str) or not alias_id.strip():
+        errors.append("alias_id must be a non-empty string")
+
+    target_sha = alias_map.get("target_rom_sha256")
+    if not isinstance(target_sha, str) or not target_sha.strip():
+        errors.append("target_rom_sha256 must be a non-empty string")
+    elif target_sha.strip().lower() != (rom_sha256 or "").strip().lower():
+        errors.append(f"target ROM SHA-256 mismatch: map={target_sha} observed={rom_sha256}")
+
+    aliases = alias_map.get("aliases")
+    if not isinstance(aliases, list) or not aliases:
+        errors.append("aliases must be a non-empty array")
+        aliases = []
+
+    normalized: List[dict] = []
+    seen_ranges: List[Tuple[int, int]] = []
+    for idx, raw in enumerate(aliases):
+        if not isinstance(raw, dict):
+            errors.append(f"aliases[{idx}] must be an object")
+            continue
+        aid = raw.get("id")
+        if not isinstance(aid, str) or not aid.strip():
+            errors.append(f"aliases[{idx}].id must be a non-empty string")
+            continue
+        src_start = _hex_int(raw.get("source_start"))
+        src_end = _hex_int(raw.get("source_end_exclusive"))
+        backing_start = _hex_int(raw.get("backing_start"))
+        length = _hex_int(raw.get("length"))
+        delta = _hex_int(raw.get("rom_ea_to_file_offset_delta"))
+        if delta is None:
+            delta = 0
+        if src_start is None or src_end is None or backing_start is None or length is None:
+            errors.append(f"aliases[{idx}] ({aid}): source_start/source_end_exclusive/backing_start/length must be integers")
+            continue
+        if src_end <= src_start:
+            errors.append(f"aliases[{idx}] ({aid}): source range must be non-empty")
+            continue
+        if length <= 0 or length != (src_end - src_start):
+            errors.append(f"aliases[{idx}] ({aid}): length must equal source range size")
+            continue
+        if backing_start < 0 or backing_start + length > rom_size:
+            errors.append(f"aliases[{idx}] ({aid}): backing range exceeds ROM size")
+            continue
+        # overlap check against already accepted aliases
+        overlap = False
+        for (s0, e0) in seen_ranges:
+            if not (src_end <= s0 or src_start >= e0):
+                overlap = True
+                break
+        if overlap:
+            errors.append(f"aliases[{idx}] ({aid}): source range overlaps another alias")
+            continue
+        seen_ranges.append((src_start, src_end))
+        normalized.append({
+            "id": aid.strip(),
+            "source_space": str(raw.get("source_space") or "RAM_EA"),
+            "source_start": src_start,
+            "source_end_exclusive": src_end,
+            "backing_space": str(raw.get("backing_space") or "ROM_EA"),
+            "backing_start": backing_start,
+            "length": length,
+            "rom_ea_to_file_offset_delta": delta,
+            "provenance": raw.get("provenance"),
+        })
+
+    if errors:
+        return False, errors, None
+
+    normalized_map = {
+        "schema": ADDRESS_ALIAS_SCHEMA,
+        "alias_id": alias_id.strip(),
+        "target_rom_sha256": target_sha.strip().lower(),
+        "aliases": normalized,
+        "object_crosswalk": alias_map.get("object_crosswalk"),
+    }
+    return True, [], normalized_map
+
+
+def load_address_alias_map(path, expected_rom_sha256=None, rom_size=None):
+    """Load and validate an alias map JSON file. Raises ValueError on failure."""
+    p = Path(path)
+    if not p.exists():
+        raise ValueError(f"alias map not found: {p}")
+    try:
+        raw = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"invalid alias map JSON: {exc}")
+    # Determine rom sha from expected or map; validation uses expected if provided
+    sha = expected_rom_sha256
+    if sha is None:
+        sha = raw.get("target_rom_sha256")
+    size = rom_size if rom_size is not None else 0
+    # If rom_size unknown, skip bounds by using a large sentinel? Better require size.
+    # We validate bounds only when size > 0.
+    if size <= 0:
+        # temporarily accept; bounds checked later when rom loaded
+        pass
+    ok, errors, norm = validate_address_alias_map(raw, sha, max(size, 1))
+    # If size unknown, re-run bounds loosely: accept as long as backing_start+length <= max(size, huge)
+    if not ok:
+        raise ValueError("; ".join(errors))
+    return norm
+
+
+def resolve_alias_address(address, alias_map, rom_size, extent_bytes=0):
+    """Resolve a raw address through an alias map.
+
+    Returns (resolved_file_offset, alias_id, offset, resolved_rom_ea) or None.
+    extent_bytes: total byte extent that must fit inside the alias (0 = point only).
+    """
+    if address is None or not alias_map:
+        return None
+    for alias in alias_map.get("aliases", []):
+        s = alias["source_start"]
+        e = alias["source_end_exclusive"]
+        if s <= address < e:
+            offset = address - s
+            if extent_bytes and extent_bytes > 0:
+                if offset + extent_bytes > alias["length"]:
+                    return None  # extent crosses alias end
+            resolved_rom_ea = alias["backing_start"] + offset
+            resolved_file_offset = resolved_rom_ea + alias["rom_ea_to_file_offset_delta"]
+            if resolved_file_offset < 0 or resolved_file_offset + max(extent_bytes, 1) > rom_size:
+                return None
+            return (resolved_file_offset, alias["id"], offset, resolved_rom_ea)
+    return None
+
+
+def apply_address_aliases(calls, alias_map, rom):
+    """Apply aliases to a list of extracted calls (mutates in place). Returns stats dict."""
+    rom_size = len(rom)
+    resolved_count = 0
+    unresolved_ram = 0
+    extent_rejected = 0
+    by_reason: dict = {}
+    for c in calls:
+        c.setdefault("address_aliases", {})
+        for reg, field in ((4, "table"), (5, "axis1"), (6, "axis2")):
+            raw = c.get(f"raw_r{reg}")
+            if raw is None:
+                continue
+            if field == "axis1" and c.get("kind") not in ("2D_AXIS", "3D_AXIS"):
+                continue
+            if field == "axis2" and c.get("kind") != "3D_AXIS":
+                continue
+            # only attempt when not already resolved
+            if c.get(field) is not None:
+                c["address_aliases"][f"r{reg}"] = {
+                    "raw_address": raw, "resolved": c.get(field),
+                    "alias_id": None, "offset": None, "status": "already_resolved_rom_cal",
+                }
+                continue
+            # compute extent
+            if reg == 4:
+                w = _elem_width_local(c.get("elem_type"))
+                extent = (c.get("dim1", 0) or 0) * (c.get("dim2", 0) or 0) * (w or 1)
+            elif reg == 5:
+                w = _elem_width_local(c.get("axis1_type"))
+                extent = (c.get("dim1", 0) or 0) * (w or 1)
+            else:
+                w = _elem_width_local(c.get("axis2_type"))
+                extent = (c.get("dim2", 0) or 0) * (w or 1)
+            if extent <= 0:
+                extent = 1
+            res = resolve_alias_address(raw, alias_map, rom_size, extent)
+            if res is None:
+                # distinguish extent rejection vs not in alias
+                # check if in any alias range
+                in_range = any(a["source_start"] <= raw < a["source_end_exclusive"] for a in alias_map.get("aliases", []))
+                if in_range:
+                    extent_rejected += 1
+                    status = "extent_crosses_alias_end_or_oob"
+                else:
+                    unresolved_ram += 1
+                    status = "unresolved_ram_pointer"
+                c["address_aliases"][f"r{reg}"] = {
+                    "raw_address": raw, "resolved": None,
+                    "alias_id": None, "offset": None, "status": status,
+                    "extent_bytes": extent,
+                }
+                by_reason[status] = by_reason.get(status, 0) + 1
+                continue
+            resolved_file_offset, alias_id, offset, resolved_rom_ea = res
+            c[field] = resolved_file_offset
+            c["address_aliases"][f"r{reg}"] = {
+                "raw_address": raw,
+                "resolved": resolved_file_offset,
+                "resolved_rom_ea": resolved_rom_ea,
+                "alias_id": alias_id,
+                "offset": offset,
+                "extent_bytes": extent,
+                "status": "alias_resolved",
+            }
+            resolved_count += 1
+    stats = {
+        "alias_resolved_arguments": resolved_count,
+        "unresolved_ram_pointers": unresolved_ram,
+        "extent_rejected": extent_rejected,
+        "by_reason": by_reason,
+    }
+    return stats
+
+
+def _elem_width_local(etype):
+    if etype in ("uint8", "int8"):
+        return 1
+    if etype in ("uint16", "int16"):
+        return 2
+    return None
+
+
 def cmd_scan(args):
     p = Path(args.rom)
     rom = load_any_rom(p)
     fp = rom_fingerprint(rom)
     helpers = discover_helpers(rom)
     calls = extract_calls(rom, helpers)
+
+    alias_map = None
+    alias_path = getattr(args, "address_map", None)
+    alias_stats = None
+    if alias_path:
+        observed_sha = hashlib.sha256(rom).hexdigest()
+        raw_map = json.loads(Path(alias_path).read_text(encoding="utf-8"))
+        ok, errors, norm = validate_address_alias_map(raw_map, observed_sha, len(rom))
+        if not ok:
+            raise ValueError("alias map validation failed: " + "; ".join(errors))
+        alias_map = norm
+        alias_stats = apply_address_aliases(calls, alias_map, rom)
+        print(f"Alias map applied: {alias_path} (alias_id={alias_map['alias_id']}) -> {alias_stats}")
+
     tables = summarize_tables(rom, calls)
 
     print(f"=== SCAN: {p} ===")
@@ -1262,6 +1521,27 @@ def cmd_diff(args):
     ra, rb = load_any_rom(pa), load_any_rom(pb)
     ca = extract_calls(ra, discover_helpers(ra))
     cb = extract_calls(rb, discover_helpers(rb))
+
+    amap_a = getattr(args, "address_map_a", None)
+    if amap_a:
+        observed_sha = hashlib.sha256(ra).hexdigest()
+        raw_map = json.loads(Path(amap_a).read_text(encoding="utf-8"))
+        ok, errors, norm = validate_address_alias_map(raw_map, observed_sha, len(ra))
+        if not ok:
+            raise ValueError("alias map A validation failed: " + "; ".join(errors))
+        apply_address_aliases(ca, norm, ra)
+        print(f"Alias map A applied: {amap_a} (alias_id={norm['alias_id']})")
+
+    amap_b = getattr(args, "address_map_b", None)
+    if amap_b:
+        observed_sha = hashlib.sha256(rb).hexdigest()
+        raw_map = json.loads(Path(amap_b).read_text(encoding="utf-8"))
+        ok, errors, norm = validate_address_alias_map(raw_map, observed_sha, len(rb))
+        if not ok:
+            raise ValueError("alias map B validation failed: " + "; ".join(errors))
+        apply_address_aliases(cb, norm, rb)
+        print(f"Alias map B applied: {amap_b} (alias_id={norm['alias_id']})")
+
     ta, tb = summarize_tables(ra, ca), summarize_tables(rb, cb)
     xml_tables = load_xml_tables(Path(args.xml)) if Path(args.xml).exists() else {}
 
@@ -1668,6 +1948,7 @@ def main():
     p_scan.add_argument("--manifest", help="Optional Milestone 2 run-manifest JSON path")
     p_scan.add_argument("--enhanced-window", type=int, default=0, help="Opt-in enhanced call extraction window (bytes)")
     p_scan.add_argument("--include-scalars", action="store_true", help="Include separate scalar calibration candidate discovery")
+    p_scan.add_argument("--address-map", help="Optional JSON address-alias map (RAM mirror -> ROM backing)")
     p_scan.set_defaults(func=cmd_scan)
 
     for name in ("audit", "inspect"):
@@ -1702,6 +1983,8 @@ def main():
     p_diff.add_argument("--xml", default="CALIBRATIONS/EL19A_release1_conservative.xml")
     p_diff.add_argument("--raw-limit", type=int, default=40, help="Max non-table raw diff clusters to display (0 = all)")
     p_diff.add_argument("--json-out", help="Optional structured diff JSON output path")
+    p_diff.add_argument("--address-map-a", help="Optional JSON address-alias map for ROM A")
+    p_diff.add_argument("--address-map-b", help="Optional JSON address-alias map for ROM B")
     p_diff.set_defaults(func=cmd_diff)
 
     p_ref = sub.add_parser("ref-index", help="Build or query standalone A2L/XML/ROM reference index")

@@ -276,22 +276,32 @@ def enrich_with_parser(records, parser_methods):
             "unit": method.get("unit"),
             "raw_coeffs": method.get("raw_coeffs"),
             "linear_formula": method.get("linear_formula"),
+            "linear_scale": method.get("linear_scale"),
+            "linear_offset": method.get("linear_offset"),
         }
         donor["parser_coeffs_match"] = (
             None if parsed_coeffs is None or index_coeffs is None else parsed_coeffs == index_coeffs
         )
         normal = donor.get("normal") or {}
-        parser_formula = method.get("linear_formula")
-        if normal.get("affine") and parser_formula:
-            expected = f"x*({normal['scale_num']}/{normal['scale_den']})"
-            if parser_formula == expected:
-                donor["conversion_interpretation_status"] = "ASAM_PARSER_AGREE"
-            else:
+        pcoeffs = parse_coeffs(method.get("raw_coeffs") or "")
+        if normal.get("affine"):
+            if pcoeffs is None or len(pcoeffs) != 6:
                 donor["conversion_interpretation_status"] = "DISAGREES_ASAM_VS_PARSER"
                 record["missing_factors"].append(
-                    "RAT_FUNC coefficient interpretation "
-                    f"(ASAM {expected} vs parser {parser_formula})"
+                    "RAT_FUNC coefficient interpretation (parser non-affine/invalid)"
                 )
+            else:
+                pa, pb, pc, pd, pe, pf = pcoeffs
+                asam_scale = Fraction(normal["scale_num"], normal["scale_den"])
+                asam_offset = Fraction(normal["offset_num"], normal["offset_den"])
+                if pa == 0 and pd == 0 and pe == 0 and pf != 0 and pb != 0 and (pb / pf == asam_scale) and (pc / pf == asam_offset):
+                    donor["conversion_interpretation_status"] = "ASAM_PARSER_AGREE"
+                else:
+                    donor["conversion_interpretation_status"] = "DISAGREES_ASAM_VS_PARSER"
+                    record["missing_factors"].append(
+                        "RAT_FUNC coefficient interpretation "
+                        f"(ASAM {asam_scale}+{asam_offset} vs parser {pb}/{pf}+{pc}/{pf})"
+                    )
         else:
             donor["conversion_interpretation_status"] = "NOT_APPLICABLE"
     return records
@@ -713,6 +723,23 @@ def build_summary(records, inputs):
             continue
         normal = donor["normal"]
         expected = f"x*({normal['scale_num']}/{normal['scale_den']})"
+        # Exact rational agreement on both scale and offset.
+        pcoeffs = parse_coeffs(parser_method.get("raw_coeffs") or "")
+        if pcoeffs is not None and len(pcoeffs) == 6:
+            pa, pb, pc, pd, pe, pf = pcoeffs
+            if pa == 0 and pd == 0 and pe == 0 and pf != 0 and pb != 0:
+                agrees = (pb / pf == Fraction(normal["scale_num"], normal["scale_den"])
+                          and pc / pf == Fraction(normal["offset_num"], normal["offset_den"]))
+            else:
+                agrees = False
+        else:
+            try:
+                agrees = (
+                    Fraction(str(parser_method.get("linear_scale"))) == Fraction(normal["scale_num"], normal["scale_den"])
+                    and Fraction(str(parser_method.get("linear_offset"))) == Fraction(normal["offset_num"], normal["offset_den"])
+                )
+            except (TypeError, ValueError, ZeroDivisionError, ArithmeticError):
+                agrees = parser_formula == expected
         formula_checks.append(
             {
                 "donor_family": donor["family"],
@@ -721,7 +748,7 @@ def build_summary(records, inputs):
                 "parser_linear_formula": parser_formula,
                 "verified_normal_form": expected,
                 "parser_coeffs_match_index": donor.get("parser_coeffs_match"),
-                "agrees": parser_formula == expected,
+                "agrees": agrees,
             }
         )
     return {

@@ -23,11 +23,7 @@ Edit this JSON block to add, remove, transfer or reorder an active assignment. E
       "slot": "Worker 1",
       "owner": "aistudio-sh705x-worker1",
       "lane": "aistudio",
-      "work_orders": [
-        "WO70112",
-        "WO70115",
-        "WO70118"
-      ]
+      "work_orders": []
     },
     {
       "slot": "Worker 2",
