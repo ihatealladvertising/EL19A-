@@ -189,7 +189,6 @@ jobs:
           tests/test_sh705x_processor_profile_split.py
           tools/sh705x_semantic_context.py
           tests/test_sh705x_semantic_context.py
-          tests/test_evidence_graph.py
           lib/romtool/evidence_graph.py
           tests/test_evidence_graph.py
       - name: Verify pinned Stage-16 listing and extract helper windows
@@ -228,4 +227,5 @@ jobs:
           tests/test_sh705x_core_regression.py
           tests/test_sh705x_processor_profile_split.py
           tests/test_sh705x_semantic_context.py
+          tests/test_evidence_graph.py
           tools/test_rom_access_indexer.py
