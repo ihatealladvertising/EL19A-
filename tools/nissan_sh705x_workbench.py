@@ -46,6 +46,12 @@ from sh705x_rom_loader import (  # noqa: E402
     parse_nissan_metadata,
 )
 from osiris_rom_inspector import inspect_osiris_file  # noqa: E402
+from uprev_live_sci_port import (  # noqa: E402
+    UPREV_VALID_TRANSPORTS,
+    extract_uprev_patch_bundle,
+    port_live_sci_to_rom,
+    probe_mr18_port_target,
+)
 sys.modules.setdefault("nissan_sh705x_workbench", sys.modules[__name__])
 from sh7058_cross_rom_scanner import build_scan_export, discover_helpers, extract_calls, load_xml_tables  # noqa: E402
 from sh705x_discovery_v2 import (  # noqa: E402
@@ -61,6 +67,7 @@ from romraider_ref_index import (  # noqa: E402
     build_reference_index,
     match_target_against_index,
     parse_a2l_relational,
+    parse_ems3110_pair_spec,
 )
 from romraider_xml_export import (  # noqa: E402
     audit_romraider_xml,
@@ -1683,11 +1690,8 @@ def cmd_ref_index(args):
         for raw_pair in getattr(args, "ems3110_pair", []) or []:
             if not raw_pair:
                 continue
-            if ":" in raw_pair:
-                a_s, c_s = raw_pair.split(":", 1)
-                ems_pairs.append((Path(a_s), Path(c_s) if c_s else None))
-            else:
-                ems_pairs.append((Path(raw_pair), None))
+            a_s, c_s = parse_ems3110_pair_spec(raw_pair)
+            ems_pairs.append((Path(a_s), Path(c_s) if c_s else None))
         idx = build_reference_index(
             a2l_paths=[Path(p) for p in args.a2l],
             xml_inputs=[Path(p) for p in args.xml],
@@ -1897,6 +1901,7 @@ def cmd_inspect_osiris(args):
     rep = inspect_osiris_file(
         Path(args.osiris_file),
         donor_path=Path(args.donor) if args.donor else None,
+        decrypt_out=Path(args.decrypt_out) if getattr(args, "decrypt_out", None) else None,
     )
     if args.json_out:
         atomic_write_json(Path(args.json_out), rep)
@@ -1905,6 +1910,7 @@ def cmd_inspect_osiris(args):
         return
     c = rep["container"]
     p = rep["payload_profile"]
+    dec = rep.get("decoder", {})
     print(f"File: {c['source_name']} ({c['file_size']:,} B) | Banner: {c['version_banner']}")
     if c["romdata_offset"] is not None:
         print(
@@ -1919,6 +1925,16 @@ def cmd_inspect_osiris(args):
         f"Overall entropy: {p['overall_entropy']} bits/byte | "
         f"Unparsed trailing bytes: {c['trailing_unparsed_bytes']}"
     )
+    if dec.get("decryptable"):
+        print(
+            f"Decoder: DECRYPTABLE | rom_key={dec['rom_key_hex']} "
+            f"| plaintext_sha256={dec['plaintext_sha256'][:16]}... "
+            f"| roundtrip={dec['roundtrip_verified']}"
+        )
+        if dec.get("decrypt_out"):
+            print(f"Decrypted image written to: {dec['decrypt_out']}")
+    else:
+        print(f"Decoder: NOT DECRYPTABLE ({dec.get('reason', 'unknown')})")
     lat = p.get("upper_quarter_lattice")
     if lat:
         print(
@@ -1936,11 +1952,107 @@ def cmd_inspect_osiris(args):
         )
 
 
+def cmd_extract_uprev(args):
+    tuned = load_any_rom(Path(args.tuned_rom))
+    stock = load_any_rom(Path(args.stock)) if args.stock else None
+    out_dir = Path(args.out_dir) if args.out_dir else None
+    rep = extract_uprev_patch_bundle(tuned, stock, out_dir=out_dir)
+    if args.json_out:
+        atomic_write_json(Path(args.json_out), rep)
+    if args.json:
+        print(json.dumps(rep, indent=2))
+        return
+    print(
+        f"UpRev Patch: '{rep['banner_text']}' @ {rep['banner_addr_hex']}..{rep['patch_end_hex']} "
+        f"({rep['patch_total_bytes']} B) | init={rep['components']['init_ram_loader_hex']} | "
+        f"sci1_rw={rep['components']['sci1_live_rw_handler_hex']} | banks={len(rep['calibration_banks'])}"
+    )
+    if rep["ram_retargets"]:
+        print(f"RAM-retargeted slots: {len(rep['ram_retargets'])}")
+
+
+def cmd_port_live_sci(args):
+    target = load_any_rom(Path(args.target_rom))
+    d_tuned = load_any_rom(Path(args.donor_tuned)) if args.donor_tuned else None
+    d_stock = load_any_rom(Path(args.donor_stock)) if args.donor_stock else None
+    ram_b = int(args.ram_base, 16) if args.ram_base else None
+    sid_v = int(args.sid, 0)
+    can_sid_v = int(args.can_sid, 0)
+    if args.probe_only:
+        rep = probe_mr18_port_target(
+            target,
+            preferred_ram_base=0xFFFF6800 if ram_b is None else ram_b,
+            donor_stock=d_stock,
+            donor_tuned=d_tuned,
+            table_specs=args.table or None,
+            transport=args.transport,
+            can_sid=can_sid_v,
+        )
+        if args.json_out:
+            atomic_write_json(Path(args.json_out), rep)
+        if args.json:
+            print(json.dumps(rep, indent=2))
+            return
+        print(
+            f"Target: FID={rep['target']['fid']} ({rep['target']['cpu']}, {rep['target']['loader']}) | "
+            f"transport={rep['transport']} | compatible={rep['compatible']}"
+        )
+        if rep["blockers"]:
+            print("Blockers:", "; ".join(rep["blockers"]))
+        else:
+            print(
+                f"Tail={rep['flash_tail']['free_start_hex']} ({rep['flash_tail']['free_bytes']} B free) | "
+                f"RAM={rep['ram_allocation']['selected_ram_base_hex']} | "
+                f"Matched tables={len(rep['matched_tables'])}"
+            )
+        return
+
+    _, manifest = port_live_sci_to_rom(
+        target,
+        ram_base=ram_b,
+        sid=sid_v,
+        donor_stock=d_stock,
+        donor_tuned=d_tuned,
+        table_specs=args.table or None,
+        out_rom_path=Path(args.out_rom) if args.out_rom else None,
+        transport=args.transport,
+        can_sid=can_sid_v,
+    )
+    if args.json_out:
+        atomic_write_json(Path(args.json_out), manifest)
+    if args.json:
+        print(json.dumps(manifest, indent=2))
+        return
+    pl = manifest["patch_layout"]
+    rl = manifest["ram_layout"]
+    if manifest["transport"] == "sci1":
+        hdr = f"Ported UpRev SCI1 Live RW (SID={manifest['kwp_sci1_protocol']['sid_hex']})"
+    elif manifest["transport"] == "can":
+        hdr = f"Ported UpRev CAN Live RW (SID={manifest['can_obd2_protocol']['sid_hex']})"
+    else:
+        hdr = (
+            f"Ported UpRev SCI1+CAN Live RW ("
+            f"SCI1={manifest['kwp_sci1_protocol']['sid_hex']}, "
+            f"CAN={manifest['can_obd2_protocol']['sid_hex']})"
+        )
+    print(f"{hdr} to {manifest['target_meta']['fid']} ({manifest['target_meta']['cpu']}):")
+    print(
+        f"  Patch={pl['patch_base_hex']} ({pl['patch_bytes']} B) | Page={pl['cal_page_flash_hex']} ({pl['cal_page_bytes']} B)"
+    )
+    print(
+        f"  RAM={rl['ram_base_hex']}..{rl['ram_end_exclusive_hex']} | "
+        f"Tables={rl['table_count']} ({rl['patched_movl_literals']} mov.l sites) | "
+        f"Checksums={manifest['checksums_updated']}"
+    )
+    if manifest["out_rom_path"]:
+        print(f"  Wrote: {manifest['out_rom_path']}")
+
+
 def main():
     ap = argparse.ArgumentParser(description="Nissan SH7055/SH7058 Reverse-Engineering Workbench")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    p_scan = sub.add_parser("scan", help="Scan any .bin/.zip/.s19/.hex/.dat ROM for lookup helpers and tables")
+    p_scan = sub.add_parser("scan", help="Scan any .bin/.zip/.s19/.hex/.dat/.OsirisROM ROM for lookup helpers and tables")
     p_scan.add_argument("rom")
     p_scan.add_argument("--tsv", help="Optional output TSV path")
     p_scan.add_argument("--json", help="Optional output JSON path")
@@ -2066,13 +2178,48 @@ def main():
 
     p_osiris = sub.add_parser(
         "inspect-osiris",
-        help="Read-only UpRev .OsirisROM container framing & encrypted payload structural profiler",
+        help="Read-only UpRev .OsirisROM container framing, payload profiler, and optional verified decryption",
     )
     p_osiris.add_argument("osiris_file", help="Path to .OsirisROM file")
-    p_osiris.add_argument("--donor", help="Optional flat donor .bin/.s19/.hex file to diff against raw ROMData")
+    p_osiris.add_argument("--donor", help="Optional flat donor .bin/.s19/.hex file to diff against ROMData")
+    p_osiris.add_argument("--decrypt-out", help="Optional path to write verified plaintext flat SH705x .bin")
     p_osiris.add_argument("--json", action="store_true", help="Print full JSON report to stdout")
     p_osiris.add_argument("--json-out", help="Optional atomic JSON output path")
     p_osiris.set_defaults(func=cmd_inspect_osiris)
+
+    p_ex_uprev = sub.add_parser(
+        "extract-uprev",
+        help="Extract MK-Ultra / UpRev resident patch, calibration banks, and RAM retargets from tuned ROM",
+    )
+    p_ex_uprev.add_argument("tuned_rom", help="Tuned .OsirisROM / .zip!member / .bin")
+    p_ex_uprev.add_argument("--stock", help="Optional stock donor ROM for diffing hook & RAM relocations")
+    p_ex_uprev.add_argument("--out-dir", help="Optional output directory for binary artifacts and manifest")
+    p_ex_uprev.add_argument("--json", action="store_true")
+    p_ex_uprev.add_argument("--json-out", help="Optional atomic JSON output path")
+    p_ex_uprev.set_defaults(func=cmd_extract_uprev)
+
+    p_port_sci = sub.add_parser(
+        "port-live-sci",
+        help="Probe or port UpRev live calibration RAM mirror + SCI1/CAN read/write onto compatible MR18 ROMs",
+    )
+    p_port_sci.add_argument("target_rom", help="Target .bin/.zip/.dat/.s19/.hex MR18 ROM")
+    p_port_sci.add_argument("--out-rom", help="Output path for patched SH7058 ROM .bin")
+    p_port_sci.add_argument("--ram-base", help="Override free RAM buffer base hex (e.g. 0xFFFF6800)")
+    p_port_sci.add_argument(
+        "--transport",
+        choices=list(UPREV_VALID_TRANSPORTS),
+        default="sci1",
+        help="Live tuning I/O transport: sci1 (KWP 0xA1), can (OBD2 ISO-TP 0xA2), or both",
+    )
+    p_port_sci.add_argument("--sid", default="0xA1", help="KWP2000 SCI1 SID byte (default 0xA1)")
+    p_port_sci.add_argument("--can-sid", default="0xA2", help="OBD2 CAN ISO-TP SID byte (default 0xA2)")
+    p_port_sci.add_argument("--table", action="append", default=[], help="Explicit 0xADDR[:LEN] table(s) to shadow")
+    p_port_sci.add_argument("--donor-tuned", help="Optional tuned UpRev donor ROM for slot extraction")
+    p_port_sci.add_argument("--donor-stock", help="Optional stock donor ROM paired with --donor-tuned")
+    p_port_sci.add_argument("--probe-only", action="store_true", help="Only run compatibility & mapping probe")
+    p_port_sci.add_argument("--json", action="store_true")
+    p_port_sci.add_argument("--json-out", help="Optional atomic JSON output path")
+    p_port_sci.set_defaults(func=cmd_port_live_sci)
 
     p_dossier = sub.add_parser(
         "dossier",

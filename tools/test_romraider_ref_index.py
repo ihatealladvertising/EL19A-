@@ -644,6 +644,32 @@ class XmlIdentityPayloadCrosswalkLayerTests(unittest.TestCase):
             self.assertEqual(donor_roms[0]["path"], spec)
             self.assertEqual(donor_roms[0]["fid"], "1SYNTH00")
 
+    def test_parse_ems3110_pair_spec_preserves_windows_drive_letters(self):
+        self.assertEqual(
+            ridx.parse_ems3110_pair_spec(r"C:\tmp\ems.a2l:D:\tmp\ems.s19"),
+            (r"C:\tmp\ems.a2l", r"D:\tmp\ems.s19"),
+        )
+        self.assertEqual(
+            ridx.parse_ems3110_pair_spec(r"C:\tmp\ems.a2l:ems.s19"),
+            (r"C:\tmp\ems.a2l", "ems.s19"),
+        )
+        self.assertEqual(
+            ridx.parse_ems3110_pair_spec(r"ems.a2l:D:\tmp\ems.s19"),
+            ("ems.a2l", r"D:\tmp\ems.s19"),
+        )
+        self.assertEqual(
+            ridx.parse_ems3110_pair_spec(r"C:\tmp\ems.a2l"),
+            (r"C:\tmp\ems.a2l", None),
+        )
+        self.assertEqual(
+            ridx.parse_ems3110_pair_spec(r"C:\tmp\pack.zip!ems.a2l:D:\tmp\pack.zip!ems.s19"),
+            (r"C:\tmp\pack.zip!ems.a2l", r"D:\tmp\pack.zip!ems.s19"),
+        )
+        self.assertEqual(
+            ridx.parse_ems3110_pair_spec("/tmp/ems.a2l:/tmp/ems.s19"),
+            ("/tmp/ems.a2l", "/tmp/ems.s19"),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

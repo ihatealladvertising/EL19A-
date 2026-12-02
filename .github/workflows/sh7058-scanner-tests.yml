@@ -72,11 +72,14 @@ on:
       - "tests/test_calibration_lineage.py"
       - "lib/romtool/calibration_lineage.py"
       - "tools/nissan_calibration_lineage.py"
-      - "tests/test_calibration_lineage.py"
       - "tools/build_mr18_table_cohort.py"
       - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/APPLICATION_AWARE_EVOLUTION_INPUTS_2026-12-02.json"
       - "tests/fixtures/romtool/**"
       - "tests/fixtures/wo70069/**"
+      - "tools/cross_rom_axis_reader.py"
+      - "tests/test_cross_rom_axis_reader.py"
+      - "tools/uprev_live_sci_port.py"
+      - "tools/test_uprev_live_sci_port.py"
   pull_request:
     branches: [main]
     paths:
@@ -147,6 +150,10 @@ on:
       - "tests/test_calibration_lineage.py"
       - "tests/fixtures/romtool/**"
       - "tests/fixtures/wo70069/**"
+      - "tools/cross_rom_axis_reader.py"
+      - "tests/test_cross_rom_axis_reader.py"
+      - "tools/uprev_live_sci_port.py"
+      - "tools/test_uprev_live_sci_port.py"
 
 permissions:
   contents: read
@@ -230,6 +237,12 @@ jobs:
           tools/nissan_calibration_lineage.py
           tests/test_calibration_lineage.py
           tools/build_mr18_table_cohort.py
+          lib/romtool/cross_rom_axis_reader.py
+          lib/romtool/queue_triage.py
+          tools/cross_rom_axis_reader.py
+          tests/test_cross_rom_axis_reader.py
+          tools/uprev_live_sci_port.py
+          tools/test_uprev_live_sci_port.py
       - name: Verify pinned Stage-16 listing and extract helper windows
         run: >
           python3 tools/reader_trace_listing_source.py
@@ -278,6 +291,8 @@ jobs:
           tests/test_masterrom_application_context.py
           tests/test_masterrom_provider.py
           tests/test_calibration_lineage.py
+          tests/test_cross_rom_axis_reader.py
+          tools/test_uprev_live_sci_port.py
           tools/test_rom_access_indexer.py
       - name: Build exact MR18 table cohort and bounded candidate comparison
         run: >

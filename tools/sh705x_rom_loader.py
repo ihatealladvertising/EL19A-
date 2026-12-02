@@ -14,6 +14,11 @@ import zipfile
 from pathlib import Path
 from typing import List, Optional, Tuple
 
+try:
+    from osiris_rom_inspector import decrypt_osiris_rom, is_osiris_rom
+except ImportError:
+    from tools.osiris_rom_inspector import decrypt_osiris_rom, is_osiris_rom
+
 
 def load_s19_bytes(raw: bytes) -> bytes:
     max_addr = 0x100000
@@ -380,6 +385,12 @@ def _decode_rom_payload(raw: bytes, inner_suf: str, label: str) -> bytes:
     winols_rom = extract_winols_sh705x_rom(raw)
     if winols_rom is not None:
         return winols_rom
+    if is_osiris_rom(raw):
+        try:
+            plain_rom, _meta = decrypt_osiris_rom(raw, source_name=label, verify_roundtrip=False)
+            return plain_rom
+        except ValueError:
+            pass
     _check_nonflat_container(raw, label)
     if inner_suf == ".s19":
         return load_s19_bytes(raw)
@@ -404,7 +415,10 @@ def load_any_rom(path: Path) -> bytes:
             members = [m for m in zf.infolist() if not m.is_dir()]
             if not members:
                 raise ValueError(f"Empty zip archive: {path}")
-            pref = [m for m in members if m.filename.lower().endswith((".bin", ".s19", ".hex", ".dat", ".ols"))]
+            pref = [
+                m for m in members
+                if m.filename.lower().endswith((".bin", ".s19", ".hex", ".dat", ".ols", ".osirisrom"))
+            ]
             target = max(pref or members, key=lambda m: m.file_size)
             raw = zf.read(target.filename)
             return _decode_rom_payload(raw, Path(target.filename).suffix.lower(), target.filename)

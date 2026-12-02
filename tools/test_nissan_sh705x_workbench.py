@@ -15,12 +15,14 @@ import sys
 import tempfile
 import unittest
 import zipfile
+import zlib
 from argparse import Namespace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import nissan_sh705x_workbench as wb
+import osiris_rom_inspector as oi
 
 
 def _encrypt_consult_dat_word(p: int) -> int:
@@ -810,6 +812,31 @@ class WinolsAndOsirisContainerTests(unittest.TestCase):
             self.assertFalse(cross["buckets"][0]["entries"][0]["sh705x_compatible"])
             self.assertFalse(cross["buckets"][0]["entries"][0]["is_target_proof"])
 
+            # Verify Windows drive-letter prefixed paths on both sides resolve via cmd_ref_index without truncating C:
+            mock_pairs: list = []
+            orig_build = wb.build_reference_index
+            try:
+                def _cap_build(**kwargs):
+                    mock_pairs.append(kwargs["ems3110_pairs"])
+                    return orig_build(a2l_paths=[], xml_inputs=[], rom_paths=[], ems3110_pairs=[])
+                wb.build_reference_index = _cap_build
+                ns = wb.argparse.Namespace(
+                    action="build",
+                    out=str(root / "win_ref_idx.json"),
+                    tsv=[],
+                    a2l=[],
+                    xml=[],
+                    rom=[],
+                    ems3110_pair=[r"C:\work\ems.a2l:D:\work\ems.s19", r"E:\only\ems.a2l"],
+                )
+                wb.cmd_ref_index(ns)
+            finally:
+                wb.build_reference_index = orig_build
+            self.assertEqual(
+                [(str(a), str(b) if b is not None else None) for a, b in mock_pairs[0]],
+                [(r"C:\work\ems.a2l", r"D:\work\ems.s19"), (r"E:\only\ems.a2l", None)],
+            )
+
     def test_osiris_container_inspection_and_loader_rejection(self):
         # Build synthetic 1 MiB encrypted ROMData payload with deterministic k % 64 lattice in 0x0C0000..0x100000
         payload = bytearray([0x00] * 0x0C0000)
@@ -883,6 +910,75 @@ class WinolsAndOsirisContainerTests(unittest.TestCase):
             self.assertIn("64/64 pure (k % 64) classes", proc.stdout)
             self.assertTrue(json_out.exists())
 
+    def test_osiris_v2_decryption_loader_zip_and_workbench_scan(self):
+        plain_rom = bytes(_install_synthetic_pattern_b_rom())
+        k1, k2 = 0x124D, 0xCA1B
+        rom_key = (k1 << 16) | k2
+        keys_payload = struct.pack(">III", 0xAABBCCDD, 0x11223344, rom_key)
+        cipher_romdata = oi.encrypt_osiris_array(plain_rom, k1, k2)
+        self.assertEqual(oi.decrypt_osiris_array(cipher_romdata, k1, k2), plain_rom)
+        self.assertEqual(
+            oi.unlock_inv_clone(oi.unlock_clone(0xDEAD1234, k1, k2), k1, k2),
+            0xDEAD1234,
+        )
+
+        def v2_chunk(tag8: bytes, plain_bytes: bytes, flag: int = 1) -> bytes:
+            assert len(tag8) == 8
+            crc = zlib.crc32(plain_bytes) & 0xFFFFFFFF
+            if flag == 1:
+                ks = oi.mong_data(crc, len(plain_bytes))
+                body = bytes(a ^ b for a, b in zip(plain_bytes, ks))
+            else:
+                body = plain_bytes
+            total = 24 + len(body)
+            return tag8 + struct.pack("<IIII", len(body), total, flag, crc) + body
+
+        hdr = bytearray(b"UpRev Osiris ROM File Ver 1.00\r\n\x1a")
+        hdr.extend(b"\x00" * (0x40 - len(hdr)))
+        hdr.extend(struct.pack("<I", 0xCAFEBABE))
+        hdr.extend(bytes([0x00, 0x01, 0x00, 0x02]))
+        hdr.extend(b"\x00" * (0x60 - len(hdr)))
+
+        blob = (
+            bytes(hdr)
+            + v2_chunk(b"ROMData ", cipher_romdata, flag=1)
+            + v2_chunk(b"Keys    ", keys_payload, flag=1)
+            + v2_chunk(b"TuneDesc", b"SYNTH_STAGE1\x00", flag=1)
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            os_path = root / "valid_v2.OsirisROM"
+            os_path.write_bytes(blob)
+            zip_path = root / "bundle.zip"
+            with zipfile.ZipFile(zip_path, "w") as zf:
+                zf.writestr("nested/valid_v2.OsirisROM", blob)
+
+            # Auto-decryption through load_any_rom (direct path and zip!member)
+            loaded_direct = wb.load_any_rom(os_path)
+            loaded_zip = wb.load_any_rom(f"{zip_path}!nested/valid_v2.OsirisROM")
+            self.assertEqual(loaded_direct, plain_rom)
+            self.assertEqual(loaded_zip, plain_rom)
+
+            # inspect_osiris_file accurately uses 24-byte chunk offsets and decrypt_out
+            dec_out = root / "dec_out.bin"
+            rep = oi.inspect_osiris_file(os_path, decrypt_out=dec_out)
+            self.assertEqual(rep["container"]["romdata_offset"], 0x60 + 24)
+            self.assertEqual(rep["container"]["trailing_unparsed_bytes"], 0)
+            self.assertTrue(rep["decoder"]["decryptable"])
+            self.assertTrue(rep["decoder"]["roundtrip_verified"])
+            self.assertEqual(rep["decoder"]["rom_key_hex"], f"0x{rom_key:08X}")
+            self.assertEqual(rep["decoder"]["text_chunks"]["TuneDesc"], "SYNTH_STAGE1")
+            self.assertEqual(dec_out.read_bytes(), plain_rom)
+
+            # workbench cmd_scan runs end-to-end directly on .OsirisROM
+            tsv_p = root / "osiris_scan.tsv"
+            json_p = root / "osiris_scan.json"
+            with contextlib.redirect_stdout(io.StringIO()):
+                wb.cmd_scan(Namespace(rom=str(os_path), tsv=str(tsv_p), json=str(json_p)))
+            scan_json = json.loads(json_p.read_text(encoding="utf-8"))
+            self.assertIn("0x09000", scan_json["tables"])
+            self.assertEqual(scan_json["tables"]["0x09000"]["kind"], "2D_AXIS")
 
 
 def _span_call(pc, table, kind="2D_AXIS", elem="uint16", dim1=1, dim2=1):

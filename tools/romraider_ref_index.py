@@ -1951,6 +1951,18 @@ def match_target_against_index(
 # Standalone CLI
 # ---------------------------------------------------------------------------
 
+def parse_ems3110_pair_spec(raw_pair: str) -> Tuple[str, Optional[str]]:
+    """Split an `A2L[:CAL]` CLI spec while preserving Windows `X:` drive prefixes on either path."""
+    raw = str(raw_pair or "")
+    search_start = 2 if len(raw) >= 2 and raw[0].isalpha() and raw[1] == ":" else 0
+    sep = raw.find(":", search_start)
+    if sep == -1:
+        return raw, None
+    a_s = raw[:sep]
+    c_s = raw[sep + 1 :]
+    return a_s, (c_s or None)
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="SH705x Milestone 3 standalone relational reference indexer")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1976,13 +1988,11 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     args = ap.parse_args(argv)
     if args.cmd == "build":
-        ems_pairs: List[Tuple[Path, Optional[Path]]] = []
-        for raw_pair in args.ems3110_pair:
-            if ":" in raw_pair:
-                a_s, c_s = raw_pair.split(":", 1)
-                ems_pairs.append((a_s, c_s or None))
-            else:
-                ems_pairs.append((raw_pair, None))
+        ems_pairs: List[Tuple[str, Optional[str]]] = [
+            parse_ems3110_pair_spec(raw_pair)
+            for raw_pair in args.ems3110_pair
+            if raw_pair
+        ]
         idx = build_reference_index(
             a2l_paths=[Path(x) for x in args.a2l],
             xml_inputs=[Path(x) for x in args.xml],
