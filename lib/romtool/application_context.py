@@ -515,6 +515,17 @@ def build_masterrom_application_context(
             "application_relationship_disposition": relation["application_relationship_disposition"],
             "source_relationship": source_relation,
         })
+    for matrix_row in application_relationship_matrix:
+        graph_records.append({
+            "record_type": "masterrom_application_relationship",
+            "application_id_a": matrix_row["application_id_a"],
+            "application_id_b": matrix_row["application_id_b"],
+            "relationship_type_counts": matrix_row["relationship_type_counts"],
+            "source_relationship_row_count": matrix_row["source_relationship_row_count"],
+            "supporting_image_pair_count": matrix_row["supporting_image_pair_count"],
+            "ambiguous_source_row_count": matrix_row["ambiguous_source_row_count"],
+            "evidence_boundary": matrix_row["evidence_boundary"],
+        })
     for part in part_numbers:
         graph_records.append({
             "record_type": "ecm_part_number",
