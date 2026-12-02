@@ -133,6 +133,7 @@ def build_masterrom_application_context(
     ecu_fid_rows: Iterable[Mapping[str, Any]] = (),
     input_sources: Optional[Mapping[str, Mapping[str, str]]] = None,
     relationship_rows: Iterable[Mapping[str, Any]] = (),
+    identifier_rows: Iterable[Mapping[str, Any]] = (),
 ) -> dict[str, Any]:
     """Build a lossless MasterROM context from canonical family/catalogue rows."""
     images = [dict(row) for row in image_rows]
@@ -141,6 +142,7 @@ def build_masterrom_application_context(
     vehicles = [dict(row) for row in vehicle_rows]
     ecu_rows = [dict(row) for row in ecu_fid_rows]
     family_relationships = [dict(row) for row in relationship_rows]
+    identifiers = [dict(row) for row in identifier_rows]
     source_pins = {key: dict(value) for key, value in (input_sources or {}).items()}
 
     code_index: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -336,8 +338,61 @@ def build_masterrom_application_context(
                             "code_source_url": _value(code_row, "SourceURL", "source_url"),
                         })
 
+    # Reuse the family index's own exact UPREV_ROM_CODE identifier links as
+    # an independent application-membership route. Prefix candidates and FID
+    # rows are deliberately excluded here; FID/ECUID is handled above.
+    identifier_application_links = []
+    for identifier in identifiers:
+        namespace = _norm(_value(identifier, "identifier_namespace"))
+        status = _norm(_value(identifier, "link_status"))
+        if namespace != "UPREV_ROM_CODE" or status not in {
+            "EXACT_CATALOGUE_CODE_MATCH", "EXACT_CATALOGUE_CODE_VIA_ECUID"
+        }:
+            continue
+        image_id = _image_id(identifier)
+        code = _norm(_value(identifier, "normalized_identifier", "identifier"))
+        code_matches = code_index.get(code, []) if code else []
+        if not code_matches:
+            identifier_application_links.append({
+                "image_id": image_id,
+                "rom_code_id": "uprev-rom:" + code if code else "",
+                "rom_code": code,
+                "application_id": "",
+                "master_rom_id": "",
+                "is_master_rom": None,
+                "link_status": "EXACT_IMAGE_ROM_CODE_NOT_IN_CURRENT_CROSSWALK",
+                "match_basis": "EXISTING_EXACT_UPREV_ROM_CODE_IDENTIFIER_LINK",
+                "identifier_link_status": _value(identifier, "link_status"),
+                "identifier_link_basis": _value(identifier, "link_basis"),
+                "identifier_source_line": _value(identifier, "source_line"),
+                "identifier_source_paths": _value(identifier, "source_paths"),
+            })
+            continue
+        for code_row in code_matches:
+            master = _master_id(code_row)
+            is_master = _yes(_value(code_row, "IsMasterROM", "is_master_rom"))
+            identifier_application_links.append({
+                "image_id": image_id,
+                "rom_code_id": "uprev-rom:" + code,
+                "rom_code": code,
+                "application_id": "masterrom:" + master if master else "",
+                "master_rom_id": master,
+                "is_master_rom": is_master,
+                "link_status": (
+                    "EXACT_UPREV_CODE_TO_MASTERROM_APPLICATION"
+                    if master else "EXACT_UPREV_CODE_WITHOUT_MASTERROM_ID"
+                ),
+                "match_basis": "EXACT_IMAGE_UPREV_ROM_CODE_LINK_TO_MASTERROM",
+                "identifier_link_status": _value(identifier, "link_status"),
+                "identifier_link_basis": _value(identifier, "link_basis"),
+                "identifier_source_line": _value(identifier, "source_line"),
+                "identifier_source_paths": _value(identifier, "source_paths"),
+                "code_source_line": _value(code_row, "SourceLine", "source_line"),
+                "code_source_url": _value(code_row, "SourceURL", "source_url"),
+            })
+
     links_by_image: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    for row in part_links + fid_links:
+    for row in part_links + fid_links + identifier_application_links:
         if row.get("application_id"):
             links_by_image[row["image_id"]].append(row)
     image_context = []
@@ -365,6 +420,12 @@ def build_masterrom_application_context(
                 "rom_code": link.get("rom_code", ""),
                 "fid": link.get("fid", ""),
                 "ecuid": link.get("ecuid", ""),
+                "identifier_namespace": link.get("identifier_namespace", "UPREV_ROM_CODE" if link.get("rom_code") and not link.get("part_number") else ""),
+                "identifier": link.get("identifier", ""),
+                "identifier_link_status": link.get("identifier_link_status", ""),
+                "identifier_link_basis": link.get("identifier_link_basis", ""),
+                "identifier_source_line": link.get("identifier_source_line", ""),
+                "identifier_source_paths": link.get("identifier_source_paths", ""),
                 "is_master_rom": link.get("is_master_rom"),
             }
             membership_records.append(membership)
@@ -552,6 +613,16 @@ def build_masterrom_application_context(
             "rom_code_id": row["rom_code_id"], "application_id": row["application_id"],
             "link_status": row["link_status"], "source_path": row["source_path"],
         })
+    for row in identifier_application_links:
+        graph_records.append({
+            "record_type": "exact_image_rom_code_application_link",
+            "image_id": row["image_id"],
+            "rom_code_id": row["rom_code_id"],
+            "application_id": row["application_id"],
+            "link_status": row["link_status"],
+            "match_basis": row["match_basis"],
+            "identifier_link_basis": row.get("identifier_link_basis", ""),
+        })
     for row in fid_links:
         graph_records.append({
             "record_type": "fid_ecuid_application_link",
@@ -593,6 +664,7 @@ def build_masterrom_application_context(
             "part_numbers_without_exact_rom_code": len(part_numbers) - len(matched_parts),
             "part_number_link_row_count": len(part_links),
             "fid_ecuid_application_link_row_count": len(fid_links),
+            "exact_image_rom_code_application_link_row_count": len(identifier_application_links),
             "family_relationship_row_count": len(family_relationships),
             "family_relationships_with_unresolved_application_endpoint": unresolved_family_relationship_count,
             "family_relationships_expanding_ambiguous_application_candidates": candidate_expansion_count,
@@ -605,6 +677,7 @@ def build_masterrom_application_context(
         "part_numbers": part_numbers,
         "part_number_links": sorted(part_links, key=lambda row: (row["image_id"], row["part_number"], row["source_path"], row["rom_code"], row["code_source_line"])),
         "fid_ecuid_application_links": sorted(fid_links, key=lambda row: (row["image_id"], row["fid"], row["ecuid"], row["rom_code_id"], row.get("ecu_source_line", ""))),
+        "identifier_application_links": sorted(identifier_application_links, key=lambda row: (row["image_id"], row["rom_code"], row.get("identifier_source_line", ""), row["master_rom_id"])),
         "images": image_context,
         "family_relationship_context": family_relationship_context,
         "application_relationship_matrix": application_relationship_matrix,
@@ -677,6 +750,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             family.get("images", []), family.get("master_rom_codes", []), family.get("master_rom_groups", []),
             load_tsv(vehicle_path), load_tsv(ecu_path), sources,
             relationship_rows=family.get("relationships", []),
+            identifier_rows=family.get("identifiers", []),
         )
         manifest = write_context(context, args.out_dir)
         print(json.dumps({"summary": context["summary"], "context_sha256": context["context_sha256"], "manifest": manifest}, indent=2, sort_keys=True))
