@@ -245,57 +245,57 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 
 ## 14. Current resumption checkpoint
 
-**Checkpoint timestamp:** 2026-12-01 (Montevideo local date)  
-**Checkpoint base `main` HEAD:** `7be532268c5341d1530b04197b0af81627084db6` (new cross-ROM WOs and queue already published; this checkpoint update follows).  
-**Current phase:** **Phase B — bounded deterministic evidence-graph assembler is the next ChatGPT-owned implementation increment. Phase A is complete.** The graph assembler, recognition engine and evolution engine have not yet been implemented under this programme.
+**Checkpoint timestamp:** 2026-12-02 (Montevideo local date)  
+**Checkpoint base `main` HEAD:** `17a1238d15bceb7d3d9a73f8acd5198035b13c99` (WO70120 and its Worker 1 FIFO assignment published; this checkpoint update follows).  
+**Current phase:** **Phase B — bounded deterministic evidence-graph assembler. Phase A is complete; the graph assembler and pilot snapshot are not yet implemented or run.**
 
 ### Phase A — contract and source map: CLOSED
 
-Both required Phase A deliverables are now present on remote `main`; the older checkpoint below that said they were missing is superseded.
+- WO70108 — additive calibration concept/lineage model: CLOSED; `CONTROL/SH705X_CALIBRATION_INTELLIGENCE_MODEL.md` (specification remains DRAFT pending implementation).
+- WO70109 — source map and pilot cohorts: CLOSED; `CONTROL/CROSS_ROM_CALIBRATION_SOURCE_MAP.tsv` (30 source rows, 19 columns).
+- Reuse existing family index, base-table observations, XML payload crosswalk, scanner exports, donor reference index and target traces. Do not rebuild the corpus or merge unlike populations.
 
-- **WO70108 — additive calibration concept/lineage model:** CLOSED. `CONTROL/SH705X_CALIBRATION_INTELLIGENCE_MODEL.md` is published (Git blob `9b12ad4612e498eb14a39fe485b62b892617a261`). It is a specification/contract, intentionally marked DRAFT as a model awaiting implementation; WO70108's specification deliverable is complete, not the graph software.
-- **WO70109 — source map and pilot cohorts:** CLOSED. `CONTROL/CROSS_ROM_CALIBRATION_SOURCE_MAP.tsv` is published (Git blob `0813af9297897ed9989a39d6e7bed338e4620826`); it has 30 source rows and 19 columns, with exact artifact pins and explicit join/caveat classes.
-- Reuse the current family-index evidence; do not rebuild it. Its populations remain distinct: 541 full-geometry images / 155,276 object observations; 319 XML documents / 431,940 crosswalk rows / 26,969 exact payload placements; and the separate 129,481-object independent-layout base corpus. Do not add unlike grains or count near-duplicate EL19A/EL13A images as independent evidence.
-
-### Six-step EL19A workbench upgrade — reconciled status
+### Six-step EL19A workbench upgrade — current bridge
 
 | Step | Current position | Remaining gap |
 |---|---|---|
-| 1. Pure-binary semantic context | Implemented in `tools/sh705x_semantic_context.py`, with contract, synthetic tests and CI wiring. | The reported live benchmark still needs one hash-pinned semantic-context output/manifest to reproduce the whole set of reported metrics as a single run. |
-| 2. MR18 / multi-ROM function lineage | WO70100 CLOSED; 21 ROM pairs compared. EL19A↔EL13A has 1,176 shared exact function bodies (strong lead); EL19A↔8W83B has 283 (moderate lead). | Keep this as a separate lineage layer. Do not merge structural components or transfer calibration names, dimensions, units or conversions on function similarity alone. |
-| 3. Dense A2L function anchors | WO70101 CLOSED; 156 V6 and 29 CF48D candidate anchors generated. | Combined nearest-group bracket accuracy is only 263/2,502 (10.5%); Juke has no non-empty function groups. These are provisional candidate-narrowing signals, not reliable symbol assignments or target proof. |
-| 4. Unified Stage 3 evidence ranker | WO70103 CLOSED; five additive evidence dimensions were added (call-site state, typed RAM access, consumer path, exact donor identity and target-transform agreement). | The new MR18 function-lineage and A2L-anchor evidence are not yet integrated as independent, provenance-bearing signals; the full path-aware production batch is also outstanding. |
-| 5. COMPU_METHOD verifier | WO70102 CLOSED; 109 verification records published. Current dispositions: 0 full target arithmetic matches, 2 partial, 1 donor-only and 106 unavailable. | The parser's affine RAT_FUNC expression disagrees with the standard normal form for 71 methods. This is now assigned to WO70118; do not trust affected donor conversions until corrected and retested. |
-| 6. Evidence-tiered XML / 1D preview | Implemented by WO70103; deterministic, structurally valid preview, released EL19A 1.2 baseline unchanged. | 246 one-dimensional candidates are held and zero are preview-eligible. Do not force candidates through the evidence gate; rerun after the reader/conversion inputs improve. |
+| 1. Pure-binary semantic context | Implemented with contract, tests and CI. | One hash-pinned full benchmark run manifest still desirable. |
+| 2. MR18 / multi-ROM function lineage | WO70100 CLOSED; 21 ROM pairs. EL19A↔EL13A 1,176 shared exact function bodies; EL19A↔8W83B 283. | Keep as an independent lineage signal; no semantic transfer. |
+| 3. Dense A2L function anchors | WO70101 CLOSED; V6 156 and CF48D 29 candidate anchors. | 263/2,502 bracket accuracy (10.5%); provisional narrowing only. |
+| 4. Stage 3 ranker | WO70103 CLOSED; five additive dimensions. | Integrate lineage, A2L anchors, and the new path-aware batch as separate provenance-bearing signals; rerun 291 candidates. |
+| 5. COMPU_METHOD verifier | WO70102 CLOSED; WO70118 now CLOSED. | Corrected RAT_FUNC parser and rerun evidence must be inspected and incorporated; donor conversions remain source-specific. |
+| 6. 1D preview | WO70103 implemented; 246 candidates held, zero eligible. | Rerun after evidence integration; do not promote by force. |
 
 ### Reader Trace production bridge
 
-- **WO70099 CLOSED:** the canonical production batch contains 377 per-call records, 292 distinct target addresses, 337 unresolved cases, 193 exact catalogue matches and a 408-row denominator reconciliation. These counts are different populations; an exact address/catalogue match is not a proven PID-to-calibration causal chain.
-- **WO70107 CLOSED:** path-aware CFG call-state snapshots, predecessor alternatives, immutable pre-call/post-delay-slot observations and typed path-bound memory events are implemented and tested. WO70107 deliberately did not rerun the production batch.
-- **Outstanding bridge:** apply WO70107's CFG state to every canonical WO70099 call, preserve path alternatives and join query/result RAM to INDEX by exact address/domain. This is assigned to WO70117. Its report must preserve the 291/293 target/base and 377/379 call-inventory distinctions where present in the source records, plus WO70099's existing 408-row reconciliation; do not choose one denominator and discard the others.
+- WO70099 CLOSED: canonical 377-call export; 292 distinct target addresses; 337 unresolved; 193 exact catalogue matches; 408-row denominator reconciliation. These are distinct populations.
+- WO70107 CLOSED: path-aware CFG state implementation.
+- **WO70117 CLOSED and read back:** path-aware CFG applied to all 377 canonical calls; 377/377 records accounted for with explicit `processor_resolved_exact_match` CFG status and one retained path alternative per call. Outputs are under `EVIDENCE/READER_TRACE_BATCH_PATH_AWARE/`; tool/test and all evidence files were read back. This does not establish physical calibration semantics.
 
-### Current worker assignments
+### Metadata coverage and new worker assignment
 
-The live register is the sole queue authority. New work is appended behind, not ahead of, the existing EM43A/UpRev investigations.
+- WO70119 CLOSED: model-year normalization and pair-endpoint enrichment. On 11,294 distinct images: 48 normalized model years (9 two-digit), 85 engine codes and 85 model labels; 17 conflicting year sources; 11,209 missing years. Endpoint engine labels: 2,864 on A and 2,028 on B; normalized years: 633 on A and 816 on B.
+- The result identifies the image-to-catalogue-code join as the bottleneck. The user highlighted `source_paths` / `MasterROM_ID` and ECU part numbers of the form `23710 + MasterROM_ID`, plus FID and vehicle catalogues. Treat the part-number relationship as a hypothesis to verify, not a blind key conversion.
+- **WO70120 RESERVED — Worker 1 FIFO head:** expand exact ROM-image to Nissan ECU catalogue joins, preserve identifier namespaces and alias conflicts, and quantify before/after coverage. It is assigned and available, not yet executed.
 
-- **Worker 1:** `WO70112 → WO70115 → WO70118`. WO70118 corrects the RAT_FUNC parser and reruns the 109-record verifier after the two existing assignments.
-- **Worker 2:** `WO70114 → WO70113 → WO70117`. WO70117 applies path-aware CFG state to the canonical 377-call batch after the two existing host/target UpRev investigations.
-- **Worker 3:** `WO70110 → WO70111 → WO70116`.
+### Current worker queues
 
-**WO70117 and WO70118 are RESERVED (assigned), not started or completed.** Their work-order files and the queue update were published on `main`; no execution is claimed.
+- Worker 1: `WO70120`.
+- Worker 2: empty.
+- Worker 3: empty.
 
-### ChatGPT-owned integration and exact next actions
+The live register remains the sole assignment authority. Do not create a parallel queue or make the worker metadata investigation a hard prerequisite for the Phase B graph pilot.
 
-The ownership rule in §12 remains in force: central Phase B/C/D implementation and Phase E/F integration belong to ChatGPT; workers provide bounded evidence, fixtures and independent reviews. Do not create a separate worker WO for ChatGPT-owned Stage 3 integration.
+### ChatGPT-owned next implementation
 
-1. **Start Phase B with a minimal pilot graph snapshot** using the completed model contract and source map. Use a small exact-hash cohort, preserve every source row and all unmatched/conflicting/unavailable states, and emit a deterministic manifest plus per-ROM/per-object dossiers. Reuse v1.0 loaders, typed evidence providers, family index, source map and existing reader/A2L exports; no new scanner, index, parser or queue.
-2. Integrate WO70100 lineage, WO70101 anchors, WO70117 path-aware reader evidence and WO70118 corrected formula outputs into Stage 3 as **separate evidence dimensions**. Keep low-accuracy anchors and donor conversions provisional; never allow them to override missing target proof.
-3. Rerun the 291-target Stage 3 ranking and evidence-gated 1D preview in a new preview/evidence version. Report which candidates gain evidence, which remain held and why. Do not edit the released EL19A 1.2 XML or its manifest.
-4. After the pilot is lossless and deterministic, proceed to the broader recognition/evolution/benchmark work. Keep the EL19A definition-release path independent.
+1. Implement the first deterministic graph assembler under the existing `lib/romtool/` boundary, reusing typed providers and the v1.0 loader/model. Do not add a database, cloud service, parser, scanner or parallel index.
+2. Select a small exact-hash pilot cohort using the source map; retain every source row, duplicate, unmatched key, conflict and unavailable provider. Emit canonical JSONL/JSON, a hash-pinned manifest and per-ROM/per-concept dossiers.
+3. Inspect the actual pilot outputs and run synthetic deterministic/losslessness tests before marking Phase B complete.
+4. Integrate WO70100 lineage, WO70101 anchors, WO70117 path-aware reader evidence and WO70118 corrected formula outputs into Stage 3 as separate evidence dimensions. Rerun the 291-target ranking and evidence-gated 1D preview in a new version; do not modify the released EL19A 1.2 XML or manifest.
 
-### Publication and verification baseline
+### Publication/readback baseline
 
-- WO closeouts and evidence cited above were fetched from remote `main`.
-- New worker files: `CONTROL/WO70117.md` (commit `54ee9f317b8bafe5bc5c52f2aa0f0bf1b8f9e606`) and `CONTROL/WO70118.md` (commit `93053734627e385d9bc7f65f5f71a207b750c057`).
-- Queue update: `CONTROL/active_work_orders.md` (commit `7be532268c5341d1530b04197b0af81627084db6`).
-- Integration gate was UNLOCKED when the work orders, queue and checkpoint updates were published. Re-read it immediately before any subsequent publication.
+- WO70120: work-order commit `0c9cf5f8e35fc59cd727bc9f2d92ec69e6485bb5`; report blob `6fdbbb1338448067b76c7f2c9711bfbe6d2c4cda`.
+- Worker 1 queue assignment commit `17a1238d15bceb7d3d9a73f8acd5198035b13c99`; register blob `e657285c43abf39f2954472cf7783b81ff5383b5`.
+- WO70117 closeout commit `18be542fd791c35a7312c1e5f9c7c9f8f751a6dd`; its report and path-aware evidence were fetched and verified from remote `main`.
+- Integration gate was re-read as UNLOCKED before this checkpoint update. Read back this plan and the register after publication.
