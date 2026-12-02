@@ -220,3 +220,12 @@ These 239 exact token links identify 239 additional images without overlap again
 - NissanPartsDeal 23710-ZX71A: explicit 2009–2011 Maxima VQ35DE fitment for ZX71A, with ZX71B and ZX71C listed as replaced numbers. The repository includes ZX71C; this is retained as a directed supersession edge only. The new part's Maxima fitment is not propagated to the old image, and no calibration equivalence is inferred.
 
 These records are additive claims in the same external catalogue TSV/provider. The 24 Rogue Sport claims attach to 24 new ROM-image IDs; the single NissanPartsDeal lookup adds part-replacement metadata but no exact image link for ZX71A.
+
+
+## 14. Further Nissan campaign part-number evidence — NTB16-073 and NTB22-006
+
+Added 45 exact source-path claims from two campaign tables:
+- NTB16-073 / R1620 (2016-07-28): 21 matches across 2015–2016 Altima, Juke, 2016 Maxima, 2015–2016 Murano, Pathfinder and Quest. Applied engines are populated only for Altima because only Altima has an explicit engine restriction in the bulletin's applied-vehicle list.
+- NTB22-006 / P1A25 (2022-02-09): 24 matches across 2013–2016 Sentra (B17), California-specification SULEV only.
+
+Both use `SERVICE_BULLETIN_APPLICABILITY`; their campaign, year and model/option constraints are retained. NTB14-104 (Versa) and NTB24-061 (Titan XD diesel) had no exact image-path hits and were not added as zero-hit claims.

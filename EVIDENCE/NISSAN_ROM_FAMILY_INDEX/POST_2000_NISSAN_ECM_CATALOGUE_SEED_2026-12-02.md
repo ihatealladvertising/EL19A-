@@ -81,3 +81,12 @@ Nissan bulletin [EC17-033 / NTB17-113](https://static.nhtsa.gov/odi/tsbs/2017/MC
 A targeted NissanPartsDeal lookup also returned [23710-ZX71A](https://www.nissanpartsdeal.com/parts/nissan-engine-control~23710-zx71a.html): explicit 2009–2011 Maxima VQ35DE fitment and a replacement list of 23710-ZX71B and 23710-ZX71C. The corpus has an image with source path 23710ZX71C and its suffix is already in the UpRev crosswalk. The new number ZX71A is not in the image corpus; its direct fitment is recorded only for ZX71A. The ZX71A→ZX71B/ZX71C relationships are stored as directed `SUPERSEDES` links, without propagating Maxima fitment or ROM equivalence to ZX71C.
 
 This tranche adds **24 new unmatched part numbers / 24 new ROM-image IDs**, plus one NPD replacement-part source claim. The external ledger now has **639 source claims**. 
+
+
+## Additional Nissan campaign table lookups
+
+Two more first-party Nissan tables produced exact image-corpus hits:
+- [NTB16-073 / campaign R1620](https://static.nhtsa.gov/odi/tsbs/2016/SB-10091322-2280.pdf), dated 2016-07-28, applied to 2015–2016 Altima (VQ35DE only), Juke excluding NISMO RS, 2016 Maxima, 2015–2016 Murano excluding Hybrid, 2015–2016 Pathfinder excluding Hybrid, and Quest. Table A (printed p.9/22) yielded **21 exact still-unmatched part-number/image matches**. The claims retain campaign R1620 and vehicle/engine limitations.
+- [NTB22-006 / campaign P1A25](https://static.nhtsa.gov/odi/tsbs/2022/MC-10209066-0001.pdf), dated 2022-02-09, applied only to California-specification 2013–2016 Sentra (B17) SULEV vehicles. Table A (printed p.3/12) yielded **24 exact still-unmatched part-number/image matches**. The rows retain model year and SULEV-only/campaign constraints.
+
+The Versa NTB14-104 table (36 part numbers) and Titan XD diesel NTB24-061 table (20 part numbers) were also checked against the same ROM corpus; neither produced a source-path image match, so no empty-hit claims were added. Combined, the two successful tables add **45 new part numbers and 45 new image IDs**, taking the external-catalogue image set to **523** if the prior 478 links remain unchanged.
