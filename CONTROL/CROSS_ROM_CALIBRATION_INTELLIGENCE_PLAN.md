@@ -246,50 +246,56 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 ## 14. Current resumption checkpoint
 
 **Checkpoint timestamp:** 2026-12-01 (Montevideo local date)  
-**Last verified `main` HEAD:** `5e8434b51dabfc819e70d300b2f231bb6f3697f3`  
-**Parent immediately before the latest generated evidence commit:** `4e67b18523cbd7fe9f707345d317eaa17e82a5f4`  
-**Current phase:** **Phase A — contract and source map (active; required worker outputs still absent).**
+**Checkpoint base `main` HEAD:** `7be532268c5341d1530b04197b0af81627084db6` (new cross-ROM WOs and queue already published; this checkpoint update follows).  
+**Current phase:** **Phase B — bounded deterministic evidence-graph assembler is the next ChatGPT-owned implementation increment. Phase A is complete.** The graph assembler, recognition engine and evolution engine have not yet been implemented under this programme.
 
-### Current programme and worker state
+### Phase A — contract and source map: CLOSED
 
-- `WO70108` remains assigned to Worker 3 and is still `RESERVED`. Its required output `CONTROL/SH705X_CALIBRATION_INTELLIGENCE_MODEL.md` is not present on `main`.
-- `WO70109` remains assigned to Worker 1 and is still `RESERVED`. Its required output `CONTROL/CROSS_ROM_CALIBRATION_SOURCE_MAP.tsv` is not present on `main`.
-- `WO70103` is now **CLOSED** and published/read back. It extended Stage 3 ranking and added a strict target-evidence-gated 1D XML preview. The closeout records 291 unified target candidates, 246 one-dimensional candidates held, zero preview-eligible candidates, and unchanged EL19A 1.2 baseline XML/manifest. Its test results are recorded in `CONTROL/WO70103.md`.
-- `WO70107` remains `RESERVED` in Worker 2's queue. The current queue order is Worker 1: WO70109; Worker 2: WO70107; Worker 3: WO70108.
-- The latest inspected integration gate was **UNLOCKED**. Re-read immediately before any publication.
+Both required Phase A deliverables are now present on remote `main`; the older checkpoint below that said they were missing is superseded.
 
-### Newly verified evidence baseline (available to Phase A and the later assembler)
+- **WO70108 — additive calibration concept/lineage model:** CLOSED. `CONTROL/SH705X_CALIBRATION_INTELLIGENCE_MODEL.md` is published (Git blob `9b12ad4612e498eb14a39fe485b62b892617a261`). It is a specification/contract, intentionally marked DRAFT as a model awaiting implementation; WO70108's specification deliverable is complete, not the graph software.
+- **WO70109 — source map and pilot cohorts:** CLOSED. `CONTROL/CROSS_ROM_CALIBRATION_SOURCE_MAP.tsv` is published (Git blob `0813af9297897ed9989a39d6e7bed338e4620826`); it has 30 source rows and 19 columns, with exact artifact pins and explicit join/caveat classes.
+- Reuse the current family-index evidence; do not rebuild it. Its populations remain distinct: 541 full-geometry images / 155,276 object observations; 319 XML documents / 431,940 crosswalk rows / 26,969 exact payload placements; and the separate 129,481-object independent-layout base corpus. Do not add unlike grains or count near-duplicate EL19A/EL13A images as independent evidence.
 
-The family-index / Stage 3 workflow completed successfully and published the current evidence refresh. This is existing reusable corpus output; it is not work performed by the cross-ROM intelligence assembler.
+### Six-step EL19A workbench upgrade — reconciled status
 
-| Artifact | Current identity | Verified contents / role |
+| Step | Current position | Remaining gap |
 |---|---|---|
-| `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index_manifest.json` | Git blob `4cf914ae6fc457b6ee72c78e6af4427e5541d3da` | Manifest reports 541 full-geometry decoded images, 155,276 full-geometry table-object rows, 49 candidate structural components and 62,653 relationship edges. |
-| `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz` | Git blob `f546fecf265cd2158af47c7374c60238de56d5c2`; manifest SHA-256 `3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623` | Reusable per-image table-object export; schema `nissan-rom-full-geometry-table-objects-v1`; 155,276 rows / 541 images. |
-| `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz` | Manifest SHA-256 `071161397ee70478dbfa8f0e89b0153f54c2a9371abadab7fc88f897c346cdbf` | XML payload placement crosswalk; 431,940 rows, 319 documents, 234 exact-FID-linked documents, 428 linked candidate images and 26,969 exact payload placement rows. Keep unlinked/weak/conflicting dispositions. |
-| `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/run_summary.json` | Git blob `8963935c485651c954b1b86404cfea9ae2ed5514` | Build/run provenance and source/output summary; use it with the manifest rather than as a substitute for source rows. |
-| `EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.json` | Git blob `19eed238dff1fb7442de63b87e26a99fa460b396` | Current 291-target Stage 3 evidence join. Summary records 166 unresolved non-constant candidates with exact 541-image hits, 139 with component support, 65 with multi-component support and 167 with target-exact presence (target self-presence must remain separate from donor support). |
+| 1. Pure-binary semantic context | Implemented in `tools/sh705x_semantic_context.py`, with contract, synthetic tests and CI wiring. | The reported live benchmark still needs one hash-pinned semantic-context output/manifest to reproduce the whole set of reported metrics as a single run. |
+| 2. MR18 / multi-ROM function lineage | WO70100 CLOSED; 21 ROM pairs compared. EL19A↔EL13A has 1,176 shared exact function bodies (strong lead); EL19A↔8W83B has 283 (moderate lead). | Keep this as a separate lineage layer. Do not merge structural components or transfer calibration names, dimensions, units or conversions on function similarity alone. |
+| 3. Dense A2L function anchors | WO70101 CLOSED; 156 V6 and 29 CF48D candidate anchors generated. | Combined nearest-group bracket accuracy is only 263/2,502 (10.5%); Juke has no non-empty function groups. These are provisional candidate-narrowing signals, not reliable symbol assignments or target proof. |
+| 4. Unified Stage 3 evidence ranker | WO70103 CLOSED; five additive evidence dimensions were added (call-site state, typed RAM access, consumer path, exact donor identity and target-transform agreement). | The new MR18 function-lineage and A2L-anchor evidence are not yet integrated as independent, provenance-bearing signals; the full path-aware production batch is also outstanding. |
+| 5. COMPU_METHOD verifier | WO70102 CLOSED; 109 verification records published. Current dispositions: 0 full target arithmetic matches, 2 partial, 1 donor-only and 106 unavailable. | The parser's affine RAT_FUNC expression disagrees with the standard normal form for 71 methods. This is now assigned to WO70118; do not trust affected donor conversions until corrected and retested. |
+| 6. Evidence-tiered XML / 1D preview | Implemented by WO70103; deterministic, structurally valid preview, released EL19A 1.2 baseline unchanged. | 246 one-dimensional candidates are held and zero are preview-eligible. Do not force candidates through the evidence gate; rerun after the reader/conversion inputs improve. |
 
-**Population rule:** do not add 541 images, 155,276 table observations, 431,940 XML placements, 319 XML documents, 62,653 relationship edges or the historical mass-scan populations together. They describe different grains and may overlap. The source map must preserve these denominators separately.
+### Reader Trace production bridge
 
-**Interpretation boundary:** the 49 groups are explicitly structural candidate components, not verified ECU families or calibration concepts. XML/A2L crosswalk matches and Stage 3 ranks are discovery evidence, not target semantic proof. This new corpus materially improves the available graph inputs but does not itself complete Phase A or implement Phase B.
+- **WO70099 CLOSED:** the canonical production batch contains 377 per-call records, 292 distinct target addresses, 337 unresolved cases, 193 exact catalogue matches and a 408-row denominator reconciliation. These counts are different populations; an exact address/catalogue match is not a proven PID-to-calibration causal chain.
+- **WO70107 CLOSED:** path-aware CFG call-state snapshots, predecessor alternatives, immutable pre-call/post-delay-slot observations and typed path-bound memory events are implemented and tested. WO70107 deliberately did not rerun the production batch.
+- **Outstanding bridge:** apply WO70107's CFG state to every canonical WO70099 call, preserve path alternatives and join query/result RAM to INDEX by exact address/domain. This is assigned to WO70117. Its report must preserve the 291/293 target/base and 377/379 call-inventory distinctions where present in the source records, plus WO70099's existing 408-row reconciliation; do not choose one denominator and discard the others.
 
-### ChatGPT-owned implementation status
+### Current worker assignments
 
-- The v1.1 parent plan now explicitly assigns ChatGPT personal implementation ownership for Phase B (graph assembler), Phase C (recognition engine) and Phase D (evolution engine), plus ownership of Phase E/F integration.
-- No Phase B graph assembler, Phase C recognizer, Phase D evolution engine or benchmark has yet been implemented under this programme. Do not report the ownership amendment or the existing Stage 3 pipeline as completion of those deliverables.
+The live register is the sole queue authority. New work is appended behind, not ahead of, the existing EM43A/UpRev investigations.
 
-### Completed and verified programme setup
+- **Worker 1:** `WO70112 → WO70115 → WO70118`. WO70118 corrects the RAT_FUNC parser and reruns the 109-record verifier after the two existing assignments.
+- **Worker 2:** `WO70114 → WO70113 → WO70117`. WO70117 applies path-aware CFG state to the canonical 377-call batch after the two existing host/target UpRev investigations.
+- **Worker 3:** `WO70110 → WO70111 → WO70116`.
 
-- Parent plan published as v1.1 with ChatGPT ownership and mandatory restart procedure.
-- `CONTROL/WO70108.md` and `CONTROL/WO70109.md` are published and remain in their worker queues.
-- Live queue and Worker 2 FIFO were refreshed from current `main`; no queue edits were made during this continuation.
-- Latest family-index workflow run: `46775773114`, conclusion `success`; it ran from commit `4e67b18523cbd7fe9f707345d317eaa17e82a5f4` and produced the generated evidence commit `5e8434b51dabfc819e70d300b2f231bb6f3697f3`.
+**WO70117 and WO70118 are RESERVED (assigned), not started or completed.** Their work-order files and the queue update were published on `main`; no execution is claimed.
 
-### Exact next action
+### ChatGPT-owned integration and exact next actions
 
-1. Continue from current remote `main`; inspect the published WO70108/WO70109 outputs when they appear and validate all identities, exact join keys, duplicate/independence controls, source pins and pilot selections.
-2. If either worker has not executed, do not misreport `RESERVED` as progress. The task is still assigned; the existing outputs and 541-image corpus can be used without repeating scans.
-3. Reconcile Phase A's model contract with the actual 541-image object export, family-index relationships, XML payload crosswalk, current Stage 3 leads, typed evidence providers and dossier conventions.
-4. Approve the smallest Phase B slice: a deterministic, read-only snapshot for a few verified decoded-image hashes, preserving each source row and unmatched/conflicting/unavailable state. Do not expand to the full 541-image corpus until that slice is lossless, reproducible and tested.
-5. ChatGPT personally implements and tests the assembler and its integration; workers may independently audit its joins or prepare bounded fixtures. Preserve Worker 2's independent EL19A/Reader Trace FIFO.
+The ownership rule in §12 remains in force: central Phase B/C/D implementation and Phase E/F integration belong to ChatGPT; workers provide bounded evidence, fixtures and independent reviews. Do not create a separate worker WO for ChatGPT-owned Stage 3 integration.
+
+1. **Start Phase B with a minimal pilot graph snapshot** using the completed model contract and source map. Use a small exact-hash cohort, preserve every source row and all unmatched/conflicting/unavailable states, and emit a deterministic manifest plus per-ROM/per-object dossiers. Reuse v1.0 loaders, typed evidence providers, family index, source map and existing reader/A2L exports; no new scanner, index, parser or queue.
+2. Integrate WO70100 lineage, WO70101 anchors, WO70117 path-aware reader evidence and WO70118 corrected formula outputs into Stage 3 as **separate evidence dimensions**. Keep low-accuracy anchors and donor conversions provisional; never allow them to override missing target proof.
+3. Rerun the 291-target Stage 3 ranking and evidence-gated 1D preview in a new preview/evidence version. Report which candidates gain evidence, which remain held and why. Do not edit the released EL19A 1.2 XML or its manifest.
+4. After the pilot is lossless and deterministic, proceed to the broader recognition/evolution/benchmark work. Keep the EL19A definition-release path independent.
+
+### Publication and verification baseline
+
+- WO closeouts and evidence cited above were fetched from remote `main`.
+- New worker files: `CONTROL/WO70117.md` (commit `54ee9f317b8bafe5bc5c52f2aa0f0bf1b8f9e606`) and `CONTROL/WO70118.md` (commit `93053734627e385d9bc7f65f5f71a207b750c057`).
+- Queue update: `CONTROL/active_work_orders.md` (commit `7be532268c5341d1530b04197b0af81627084db6`).
+- Integration gate was UNLOCKED when the work orders, queue and checkpoint updates were published. Re-read it immediately before any subsequent publication.
