@@ -67,6 +67,7 @@ class MasterRomApplicationContextProvider(Provider):
             load_tsv(vehicle_path),
             load_tsv(ecu_path),
             source_pins,
+            relationship_rows=family.get("relationships", []),
         )
         return context, "context_sha256:" + context["context_sha256"]
 
