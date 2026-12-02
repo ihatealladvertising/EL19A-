@@ -262,17 +262,24 @@ def main() -> int:
                 rec["catalogue_metadata"]["classification"] = "identifier_links_present_without_exact_vehicle_join"
             else:
                 rec["catalogue_metadata"]["classification"] = "no_exact_vehicle_catalogue_join"
-            if role == "secondary_architecture_comparison":
-                rec["cohort_disposition"] = "excluded_secondary_architecture"
-                rec["exclusion_reason"] = "SH705828N / FID 0KHDCFDZ7; separate engine/platform comparison, not MR18DE C11 cohort"
             # Preserve exact catalogue claims, but explicitly flag conflicts with
             # the separately sourced WO70100 cohort labels. Never choose a winner.
             context_engine = rec["source_context_engine_label"]
-            exact_vehicle_claims = (
+            exact_vehicle_claims_raw = (
                 rec["catalogue_metadata"]["exact_rom_code_rows"]
                 + rec["catalogue_metadata"]["exact_fid_catalog_rows"]
                 + rec["catalogue_metadata"]["vehicle_catalog_rows"]
             )
+            exact_vehicle_claims = []
+            seen_claims = set()
+            for claim in exact_vehicle_claims_raw:
+                claim_key = tuple(str(claim.get(key, "")) for key in (
+                    "SourceLine", "SourcePath", "Model", "VehicleYear", "EngineCode", "Transmission",
+                    "source_line", "source_path", "model", "vehicle_year", "engine_code", "transmission",
+                ))
+                if claim_key not in seen_claims:
+                    seen_claims.add(claim_key)
+                    exact_vehicle_claims.append(claim)
             for claim in exact_vehicle_claims:
                 catalogue_engine = str(claim.get("EngineCode") or claim.get("engine_code") or "").strip()
                 if context_engine and catalogue_engine and context_engine.upper() != catalogue_engine.upper():
@@ -296,7 +303,10 @@ def main() -> int:
                     "disposition": "CONFLICT_PRESERVED_NO_WINNER",
                     "note": "Exact EL19A ROM-code catalogue row is not target vehicle identity proof; preserve catalogue claim separately from target-grounded ROM identity.",
                 })
-            elif role == "lineage_candidate" or role == "reference_target":
+            if role == "secondary_architecture_comparison":
+                rec["cohort_disposition"] = "excluded_secondary_architecture"
+                rec["exclusion_reason"] = "SH705828N / FID 0KHDCFDZ7; exact catalogue claim resolves to Tiida/MR16DDT/2013/CVT, separate from the MR18DE C11 cohort"
+            elif role in {"lineage_candidate", "reference_target"}:
                 if table_rows:
                     rec["cohort_disposition"] = "included_table_candidate_cohort"
                     cohort_ids.append(iid)
