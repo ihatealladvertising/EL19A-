@@ -250,7 +250,7 @@ def write_graph_snapshot(snapshot: Mapping[str, Any], output_dir: str | Path) ->
     }
     output_hashes: dict[str, dict[str, Any]] = {}
     for name, records in members.items():
-        payload = "".join(canonical_json(record) + "\\n" for record in records).encode("utf-8")
+        payload = "".join(canonical_json(record) + "\n" for record in records).encode("utf-8")
         digest = hashlib.sha256(payload).hexdigest()
         destination = output / name
         fd, temporary = tempfile.mkstemp(prefix="." + name + ".", suffix=".tmp", dir=str(output))
@@ -270,11 +270,11 @@ def write_graph_snapshot(snapshot: Mapping[str, Any], output_dir: str | Path) ->
 
     manifest = dict(snapshot.get("manifest") or {})
     manifest["outputs"] = output_hashes
-    manifest_payload = json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\\n"
+    manifest_payload = json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
     destination = output / "manifest.json"
     fd, temporary = tempfile.mkstemp(prefix=".manifest.", suffix=".tmp", dir=str(output))
     try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\\n") as stream:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as stream:
             stream.write(manifest_payload)
             stream.flush()
             os.fsync(stream.fileno())
