@@ -246,7 +246,7 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 ## 14. Current resumption checkpoint
 
 **Checkpoint timestamp:** 2026-12-02 (Montevideo local date)  
-**Checkpoint base `main` HEAD:** `a5b0b8d175990e90465c61e6d1817022e51a020c` (initial Phase B graph core, serializer, tests and CI wiring published; this checkpoint update follows).  
+**Checkpoint base `main` HEAD:** `84454bcf0ac031898384ea9d5f9d3b93fcca3406` (WO70121 assigned to Worker 2; this checkpoint update follows).  
 **Current phase:** **Phase B — deterministic evidence-graph assembler.** The first reusable core increment is implemented; the exact-hash pilot source adapter/configuration, per-ROM/per-concept dossiers and actual pilot snapshot remain unfinished.
 
 ### Phase A — contract and source map: CLOSED
@@ -260,7 +260,8 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 - Added `lib/romtool/evidence_graph.py`: deterministic source/record/entity nodes; provenance-bearing edges; explicit unmatched references; unavailable-source and hash-mismatch states; duplicate source rows retained while shared entity nodes are deduplicated; canonical JSONL output with atomic writes and a manifest pinning each output's byte count and SHA-256.
 - Added `tests/test_evidence_graph.py` for deterministic identity, duplicate preservation, unresolved references, hash mismatch/unavailable provider states, and serialized-output hashes.
 - Wired the module and test into `.github/workflows/sh7058-scanner-tests.yml`.
-- The first CI runs exposed three failures in existing suites: two stale A2L formula-parity expectations after WO70118's RAT_FUNC correction, and one existing SH705x processor-profile golden-output parity mismatch. Earlier CI attempts did not yet include the graph test in the unittest invocation; that wiring was corrected in commit `a5b0b8d175990e90465c61e6d1817022e51a020c`. The CI run for that commit is pending/in progress at checkpoint time. No overall CI pass is claimed.
+- CI run `46806817760` on commit `77cc00eb28ec4e674ee53ef4de4d619bd24ed94f` executed 332 tests. All six `tests.test_evidence_graph` tests passed, including duplicate-row preservation, unmatched references, unavailable/hash-mismatched providers and deterministic serialized output. The full suite still has three existing failures: two A2L formula-parity expectations after WO70118's RAT_FUNC correction, and one SH705x processor-profile golden-output parity mismatch. No overall CI pass is claimed.
+- **WO70121 RESERVED — Worker 2 FIFO head:** reconcile those three CI failures without rolling back the standards-correct RAT_FUNC parser or blindly regenerating the golden fixture.
 - This increment is not Phase B completion: there is not yet a source-configured pilot run, full typed-provider adapter, per-ROM/per-concept dossier output or loss/coverage report.
 
 ### Six-step EL19A workbench upgrade — current bridge
@@ -289,7 +290,7 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 ### Current worker queues
 
 - Worker 1: `WO70120`.
-- Worker 2: empty.
+- Worker 2: `WO70121`.
 - Worker 3: empty.
 
 ### ChatGPT-owned next implementation
