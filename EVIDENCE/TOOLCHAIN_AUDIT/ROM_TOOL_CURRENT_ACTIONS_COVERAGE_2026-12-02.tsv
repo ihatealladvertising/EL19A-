@@ -1,0 +1,45 @@
+tool_path	compiled_workflows	direct_invocation_workflows	current_actions_evidence
+tools/a2l_address_order_audit.py	scanner-tests		CURRENT_ACTIONS_EVIDENCE
+tools/a2l_function_anchors.py			NO_DIRECT_CURRENT_ACTIONS_EVIDENCE
+tools/a2l_structural_matcher.py			NO_DIRECT_CURRENT_ACTIONS_EVIDENCE
+tools/analyze_el19a_el13a_diff.py			NO_DIRECT_CURRENT_ACTIONS_EVIDENCE
+tools/build_mr18_table_cohort.py	scanner-tests	scanner-tests	CURRENT_ACTIONS_EVIDENCE
+tools/build_static_indices.py	scanner-tests;reader-trace		CURRENT_ACTIONS_EVIDENCE
+tools/cross_rom_axis_reader.py	scanner-tests		CURRENT_ACTIONS_EVIDENCE
+tools/el19a_calibration_coverage_build.py			NO_DIRECT_CURRENT_ACTIONS_EVIDENCE
+tools/el19a_register_absent_reconcile.py			NO_DIRECT_CURRENT_ACTIONS_EVIDENCE
+tools/el19a_release2_triage.py			NO_DIRECT_CURRENT_ACTIONS_EVIDENCE
+tools/el19a_semantic_evidence_join.py			NO_DIRECT_CURRENT_ACTIONS_EVIDENCE
+tools/el19a_stage3_crossmatch.py		family-index	CURRENT_ACTIONS_EVIDENCE
+tools/el19a_trace_cohort_build.py			NO_DIRECT_CURRENT_ACTIONS_EVIDENCE
+tools/export_reader_trace_batch.py			NO_DIRECT_CURRENT_ACTIONS_EVIDENCE
+tools/export_reader_trace_static_flow.py	reader-trace	reader-trace	CURRENT_ACTIONS_EVIDENCE
+tools/extract_diagnostic_rosetta.py			NO_DIRECT_CURRENT_ACTIONS_EVIDENCE
+tools/masterrom_application_context.py	scanner-tests	scanner-tests	CURRENT_ACTIONS_EVIDENCE
+tools/nissan_calibration_lineage.py	scanner-tests	scanner-tests	CURRENT_ACTIONS_EVIDENCE
+tools/nissan_rom_family_index.py	scanner-tests		CURRENT_ACTIONS_EVIDENCE
+tools/nissan_sh705x_dossier.py	scanner-tests		CURRENT_ACTIONS_EVIDENCE
+tools/nissan_sh705x_workbench.py	scanner-tests		CURRENT_ACTIONS_EVIDENCE
+tools/osiris_rom_inspector.py	scanner-tests		CURRENT_ACTIONS_EVIDENCE
+tools/reader_trace_graph.py	scanner-tests		CURRENT_ACTIONS_EVIDENCE
+tools/reader_trace_helper_profiles.py	scanner-tests		CURRENT_ACTIONS_EVIDENCE
+tools/reader_trace_indexer_adapter.py	scanner-tests		CURRENT_ACTIONS_EVIDENCE
+tools/reader_trace_listing_source.py	scanner-tests;reader-trace	scanner-tests	CURRENT_ACTIONS_EVIDENCE
+tools/reader_trace_pipeline.py	scanner-tests		CURRENT_ACTIONS_EVIDENCE
+tools/reader_trace_static_flow_adapter.py	scanner-tests;reader-trace		CURRENT_ACTIONS_EVIDENCE
+tools/rom_access_indexer.py	scanner-tests		CURRENT_ACTIONS_EVIDENCE
+tools/romraider_ref_index.py	scanner-tests		CURRENT_ACTIONS_EVIDENCE
+tools/romraider_scalar_alignment.py	scanner-tests		CURRENT_ACTIONS_EVIDENCE
+tools/romraider_xml_export.py	scanner-tests		CURRENT_ACTIONS_EVIDENCE
+tools/run_golden_corpus_validation.py			NO_DIRECT_CURRENT_ACTIONS_EVIDENCE
+tools/run_nissan_rom_family_index.py	scanner-tests	family-index	CURRENT_ACTIONS_EVIDENCE
+tools/sh7058_cross_rom_scanner.py	scanner-tests;cross-rom	cross-rom	CURRENT_ACTIONS_EVIDENCE
+tools/sh705x_discovery_v2.py	scanner-tests		CURRENT_ACTIONS_EVIDENCE
+tools/sh705x_investigation_generator.py			NO_DIRECT_CURRENT_ACTIONS_EVIDENCE
+tools/sh705x_rom_loader.py	scanner-tests		CURRENT_ACTIONS_EVIDENCE
+tools/sh705x_semantic_context.py	scanner-tests		CURRENT_ACTIONS_EVIDENCE
+tools/target_compu_method_verifier.py			NO_DIRECT_CURRENT_ACTIONS_EVIDENCE
+tools/uprev_live_sci_port.py	scanner-tests		CURRENT_ACTIONS_EVIDENCE
+tools/validate_address_registry.py	scanner-tests		CURRENT_ACTIONS_EVIDENCE
+tools/wo_legacy_metadata_backfill.py			NO_DIRECT_CURRENT_ACTIONS_EVIDENCE
+tools/wo_registry.py		wo-ownership	CURRENT_ACTIONS_EVIDENCE
