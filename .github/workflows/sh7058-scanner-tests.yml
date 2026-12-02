@@ -66,6 +66,9 @@ on:
       - "tools/masterrom_application_context.py"
       - "tests/test_masterrom_application_context.py"
       - "tests/test_masterrom_provider.py"
+      - "lib/romtool/calibration_lineage.py"
+      - "tools/nissan_calibration_lineage.py"
+      - "tests/test_calibration_lineage.py"
       - "tests/fixtures/romtool/**"
       - "tests/fixtures/wo70069/**"
   pull_request:
@@ -212,6 +215,9 @@ jobs:
           tests/test_evidence_graph.py
           tests/test_masterrom_application_context.py
           tests/test_masterrom_provider.py
+          lib/romtool/calibration_lineage.py
+          tools/nissan_calibration_lineage.py
+          tests/test_calibration_lineage.py
       - name: Verify pinned Stage-16 listing and extract helper windows
         run: >
           python3 tools/reader_trace_listing_source.py
@@ -256,6 +262,7 @@ jobs:
           tests/test_evidence_graph.py
           tests/test_masterrom_application_context.py
           tests/test_masterrom_provider.py
+          tests/test_calibration_lineage.py
           tools/test_rom_access_indexer.py
       - name: Build MasterROM application-context snapshot from canonical repository catalogues
         if: always()
