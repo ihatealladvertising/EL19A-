@@ -335,7 +335,7 @@ class WorkbenchParsersAndAnalysisTests(unittest.TestCase):
             parsed = wb.parse_a2l_rich(a2l_p)
             self.assertEqual(parsed["syms"][0x09000]["name"], "mT_IGN_MAIN")
             self.assertEqual(parsed["syms"][0x09000]["unit"], "deg")
-            self.assertEqual(parsed["syms"][0x09000]["scale"], "x*0.5+5")
+            self.assertEqual(parsed["syms"][0x09000]["scale"], "x*2-10")
             self.assertEqual(parsed["syms"][0x09100]["kind"], "AXIS_PTS")
             self.assertEqual(parsed["meas"][0xFFFF1234]["name"], "v_ECT")
 

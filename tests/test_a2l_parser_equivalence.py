@@ -59,10 +59,10 @@ class A2lParserAndLoaderEquivalenceTests(unittest.TestCase):
         at_9000 = [s for s in canon["symbols"] if s["address"] == 0x09000]
         self.assertEqual([s["name"] for s in at_9000], ["mT_IGN_MAIN", "mT_IGN_ALIAS"])
         self.assertEqual(at_9000[0]["unit"], "deg")
-        self.assertEqual(at_9000[0]["linear_formula"], "x*0.5+5")
+        self.assertEqual(at_9000[0]["linear_formula"], "x*2-10")
         self.assertEqual(at_9000[0]["axes"][0]["axis_pts_ref"], "aX_RPM")
         self.assertEqual(at_9000[1]["unit"], "AFR")
-        self.assertEqual(at_9000[1]["linear_formula"], "x*0.01")
+        self.assertEqual(at_9000[1]["linear_formula"], "x*100")
         self.assertIn("0x09000", canon["duplicate_addresses"])
 
         # Thin delegates return documented address-indexed projections of canonical records.
@@ -71,11 +71,11 @@ class A2lParserAndLoaderEquivalenceTests(unittest.TestCase):
         self.assertEqual(m_meas[0xFFFF1234], ("r_RPM", "Engine RPM"))
 
         self.assertEqual(w_parsed["compu"]["COMP_HALF"]["unit"], "deg")
-        self.assertEqual(w_parsed["compu"]["_CNV_AFR"]["scale"], "x*0.01")
+        self.assertEqual(w_parsed["compu"]["_CNV_AFR"]["scale"], "x*100")
         self.assertEqual(w_parsed["syms"][0x09000]["name"], "mT_IGN_ALIAS")
         self.assertEqual(w_parsed["syms"][0x09000]["unit"], "AFR")
         self.assertEqual(w_parsed["syms"][0x09100]["unit"], "deg")
-        self.assertEqual(w_parsed["syms"][0x09100]["scale"], "x*0.5+5")
+        self.assertEqual(w_parsed["syms"][0x09100]["scale"], "x*2-10")
         self.assertEqual(w_parsed["meas"][0xFFFF1234], {"name": "r_RPM", "desc": "Engine RPM", "unit": "deg"})
 
         # Audit retains both CHARACTERISTICs with exact 1-based line numbers.

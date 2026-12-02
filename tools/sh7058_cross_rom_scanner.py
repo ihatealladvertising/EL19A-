@@ -189,7 +189,6 @@ def build_scan_export(input_path: str, rom: bytes, helpers: Dict[int, HelperSpec
             "axis1": call["axis1"], "axis1_hex": _address_hex(call["axis1"]),
             "axis2": call["axis2"], "axis2_hex": _address_hex(call["axis2"]),
             "raw_registers": raw_regs,
-            "address_aliases": call.get("address_aliases"),
             "caller_start_candidate": context["caller_start_candidate"],
             "caller_start_candidate_hex": context["caller_start_candidate_hex"],
             "resolution_status": resolution,
@@ -203,6 +202,9 @@ def build_scan_export(input_path: str, rom: bytes, helpers: Dict[int, HelperSpec
             ],
             "instruction_context": context,
         }
+        aliases = call.get("address_aliases")
+        if aliases is not None:
+            row["address_aliases"] = aliases
         call_rows.append(row)
 
         if call["table"] is not None:
