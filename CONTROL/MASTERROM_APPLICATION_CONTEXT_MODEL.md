@@ -1,0 +1,176 @@
+# MasterROM Application Context Model
+
+**Schema:** \`nissan-masterrom-application-context-v1\`  
+**Status:** Implemented additive provider, graph projection, full-corpus snapshot and exact-image observation attachment; external catalogue expansion and broad tool-specific adoption remain  
+**Parent:** \`CONTROL/CROSS_ROM_CALIBRATION_INTELLIGENCE_PLAN.md\`  
+**Implementation:** \`lib/romtool/application_context.py\` and \`lib/romtool/evidence/masterrom_provider.py\`
+
+## 1. Purpose and identity boundaries
+
+MasterROM application context is the shared application-level organising layer for Nissan ROM analysis. It lets scanners, workbench commands, evidence graphs, A2L/XML tools and future recognition/evolution analysis identify the vehicle/ECU application in which an image was catalogued and compare that application with others.
+
+It is not a replacement ROM identity, firmware-equivalence class or second ROM-family index.
+
+- **ROM image identity:** decoded ROM SHA-256, already represented by the existing image/artifact identity.
+- **Application identity:** exact UpRev \`MasterROM_ID\`, represented by \`masterrom:<MASTERROM_ID>\`.
+
+Two ROMs in one MasterROM group may contain different firmware or calibration payloads. ROMs in different MasterROM groups may nevertheless share substantial code, calibration structures or behaviour.
+
+## 2. Identifier namespaces
+
+| Namespace | Example | Meaning |
+|---|---|---|
+| \`NISSAN_ECM_PART_NUMBER\` | \`23710-8J164\` | Full Nissan ECM part number |
+| \`UPREV_ROM_CODE\` | \`8J164\` | UpRev ROM-code token |
+| \`MASTERROM_ID\` | \`8J164\` or another master | UpRev application grouping key |
+| \`NISSAN_FID\` | Binary firmware FID | Identifier detected in a decoded image |
+| \`NISSAN_ECUID\` | ECU catalogue ECUID | ECU inventory identifier |
+| \`ROM_IMAGE_SHA256\` | 64-hex digest | Exact decoded ROM image identity |
+
+The 23710 prefix and its five-character suffix remain one ECM part-number identity. The suffix is only used as an exact lookup key into the UpRev ROM-code namespace. It is never retyped as a FID, ECUID or image hash.
+
+## 3. Resolution paths
+
+Part-number path:
+
+\`\`\`text
+image.source_paths
+  -> complete 23710xxxxx part number
+  -> exact suffix match to ROM_ID_Normalized / ROM_ID_AsListed
+  -> matched ROM-code row
+  -> explicit MasterROM_ID membership
+  -> MasterROM application
+\`\`\`
+
+Rules:
+1. Extract only a complete \`23710\` plus five-character token at a filename/path token boundary. Preserve the raw token, normalized full part number, suffix and source path.
+2. Match by exact normalized equality. No substring, prefix, model-name or chronology fallback.
+3. Preserve every matching ROM-code row and every source-path occurrence.
+4. Resolve through the matched code row's explicit \`MasterROM_ID\`. A master code may self-reference only when \`IsMasterROM=YES\`.
+5. Keep master-code and variant-code matches distinct.
+6. If one code token maps to multiple MasterROM_ID values, retain all candidates and mark the application ambiguous. Never select by row order.
+7. Unmatched part numbers remain first-class searchable records.
+
+Separate FID/ECUID path:
+
+\`\`\`text
+decoded image FID
+  -> exact FID match in ECU/FID inventory
+  -> inventory ECUID
+  -> exact ECUID match to ROM-code catalogue
+  -> explicit MasterROM_ID
+\`\`\`
+
+This is a separate typed chain, not a fallback for either ROM-code path. A missing stage remains explicitly unresolved.
+
+Existing exact ROM-code path:
+
+```text
+family-index image identifier link (UPREV_ROM_CODE)
+  -> exact normalized ROM code
+  -> matched ROM-code catalogue row
+  -> explicit MasterROM_ID
+```
+
+Only `EXACT_CATALOGUE_CODE_MATCH` and `EXACT_CATALOGUE_CODE_VIA_ECUID` links in the `UPREV_ROM_CODE` namespace are accepted. Prefix candidates are not promoted to application membership.
+
+## 4. Graph identities
+
+The shared evidence graph additionally recognises:
+
+- \`rom_image\`: existing family-index image ID; decoded SHA-256 remains the binary key;
+- \`masterrom_application\`: \`masterrom:<MasterROM_ID>\`;
+- \`ecm_part_number\`: \`nissan-ecm-part:<full-part-number>\`;
+- \`uprev_rom_code\`: \`uprev-rom:<normalized-ROM-code>\`;
+- \`nissan_fid\`: \`nissan-fid:<FID>\`;
+- \`nissan_ecuid\`: \`nissan-ecuid:<ECUID>\`.
+
+Source records become provenance-bearing graph observations and typed references. Repeated rows remain repeated observations; shared entity nodes may be deduplicated. Application claims retain original source rows, source line, source path and URL.
+
+## 5. Output and command contract
+
+The provider emits:
+- \`applications\`: every MasterROM_ID, retaining master-group and vehicle-catalogue claims, ROM-code membership and metadata conflicts;
+- \`part_numbers\`: every distinct full 23710 identifier, exact code rows, source-path occurrences, candidate applications and resolution disposition;
+- \`part_number_links\`: per-image/per-path/per-code relationships;
+- \`fid_ecuid_application_links\`: separate exact FID → inventory → ECUID → ROM-code paths and unresolved stages;
+- \`images\`: per-image application candidates and evidence basis, including images with no exact application link;
+- \`graph_records\`: graph-ready application, identifier and membership records;
+- \`summary\`, \`input_sources\` and \`context_sha256\`: population accounting and reproducibility.
+
+Build the snapshot:
+
+\`\`\`powershell
+python tools/masterrom_application_context.py build
+\`\`\`
+
+Query it:
+
+\`\`\`powershell
+python tools/masterrom_application_context.py query --master-rom-id CD102
+python tools/masterrom_application_context.py query --part-number 23710-8J164
+python tools/masterrom_application_context.py query --rom-code CD102
+python tools/masterrom_application_context.py query --image-id ROMIMG:...
+\`\`\`
+
+The CLI writes \`nissan_masterrom_application_context.json\` and a byte/hash-pinned manifest under the existing \`EVIDENCE/NISSAN_ROM_FAMILY_INDEX/\` directory. It does not rewrite the family index or its technical relationship scores.
+
+The typed \`MasterRomApplicationContextProvider\` implements the shared optional-evidence provider contract. Missing or hash-mismatched sources return an explicit unavailable state, not an authoritative empty result.
+
+## 6. Context propagation
+
+Every tool observation attaches first to its exact ROM image. Application context is then resolved through exact source-backed membership. Results can consequently be queried by image SHA/image ID, MasterROM_ID, 23710 part number, UpRev ROM code, FID or ECUID, while preserving each identifier's namespace.
+
+The application relationship matrix is an application-level projection of the existing technical family graph, not a replacement for it. Catalogue co-membership, engine/model/year proximity, code hashes, strict geometry overlap, shape similarity, payload matching and reader/function lineage remain separate evidence dimensions. Matrix cells count the source image-pair evidence by relationship type; they do not collapse or average independent metrics. A relationship rank may order investigation but cannot collapse these dimensions.
+
+## 7. External catalogue expansion
+
+New repository or public OEM/parts records can extend the provider's claim inputs. Each addition should preserve exact identifier and namespace, source URL, retrieval date, source text/field, vehicle/model/year/engine/transmission as separate claims, source revision and confidence.
+
+Supersessions, alternatives, market variants and multiple fitments remain many-to-many claims. A public part-number listing does not automatically prove an ECM-to-FID or part-number-to-ROM-code equivalence.
+
+## 8. Current limitations
+
+The additive provider, typed-provider adapter, per-application image memberships, exact existing-ROM-code links, image-pair relationship enrichment, MasterROM relationship matrix, graph projection, exact-image observation attachment API and JSONL CLI are implemented. The canonical full-corpus snapshot covers 11,294 images and all 62,653 existing technical relationship rows. It contains 814 uniquely assigned images, 10 with multiple candidates, 10,470 unresolved; 306 MasterROM-pair cells; and 125,394 graph nodes / 329,438 edges with zero unmatched references. The current parser reports 8,791 distinct 23710 tokens, 780 exact code matches (624 master / 156 variant), versus the user-provided baseline of 8,684 / 774 / 620 / 154. That 107-token / six-match difference remains open for independent reconciliation by WO70120. Public catalogue expansion and broad adoption in every existing tool remain subsequent work.
+
+No ROM binaries, family-index relationship scores, calibration Findings, A2L/XML declarations or released EL19A definitions are modified by this model.
+
+
+## 9. Implementation status update — 2026-12-02
+
+This status update supersedes the earlier pending-work wording in section 8.
+
+The complete-catalogue build has been executed against the pinned family index, vehicle catalogue and ECU/FID catalogue. The output contains 11,294 decoded images, 2,161 MasterROM application groups, all 3,691 ROM-code rows, all 2,161 vehicle catalogue rows and all 43 ECU/FID rows.
+
+Observed exact-link coverage:
+- 8,879 source-path occurrences produced 8,791 distinct 23710 identifiers.
+- 780 exact part-number-suffix-to-ROM-code matches: 624 master-code and 156 variant-code matches.
+- 8,011 part numbers have no exact ROM-code match.
+- 66 additional images have exact existing UPREV_ROM_CODE identifier links.
+- 580 image FID → ECU/FID inventory → ECUID → ROM-code chain rows.
+- 814 images have one exact application, 10 have multiple application candidates, and 10,470 have no exact application link.
+
+The full 62,653-row technical family relationship set is retained and projected to 306 MasterROM application-pair matrix cells. There are 189 uniquely resolved image-pair application assignments, 169 ambiguous candidate expansions, and 62,295 pairs with at least one unresolved application endpoint. The graph contains 125,394 nodes and 329,438 edges, with zero unmatched graph references. These unresolved endpoints are not evidence that the ROMs are unrelated.
+
+The user-provided part-number baseline (8,684 distinct / 774 exact / 620 master / 154 variant) differs from the current parser result (8,791 / 780 / 624 / 156). The discrepancy remains open for independent population and extraction-rule reconciliation in WO70120.
+
+### Attach existing tool observations
+
+Any tool output can now be annotated against the shared context by exact image identity. Each JSONL object must carry image_id or decoded_rom_sha256. Supplying both requires them to identify the same image. There is no filename, source_path, model-name, FID-text or similarity fallback.
+
+Example:
+
+\`\`\`powershell
+python tools/masterrom_application_context.py attach --input-jsonl EVIDENCE/reader_trace/observations.jsonl --output-jsonl EVIDENCE/reader_trace/observations_masterrom.jsonl
+python tools/masterrom_application_context.py attach --master-rom-id CD102 --input-jsonl EVIDENCE/reader_trace/observations.jsonl --output-jsonl EVIDENCE/reader_trace/CD102_observations.jsonl
+python tools/masterrom_application_context.py attach --master-rom-id CD102 --include-ambiguous --input-jsonl EVIDENCE/reader_trace/observations.jsonl --output-jsonl EVIDENCE/reader_trace/CD102_candidates.jsonl
+\`\`\`
+
+Programmatic functions are attach_application_context, resolve_image_application_context and attach_observations_to_masterrom in lib.romtool.application_context. By default, MasterROM-scoped selection returns uniquely assigned images only. Ambiguous candidates require explicit opt-in.
+
+### Verification
+
+- The dedicated application-context/provider test step passed 17 tests in GitHub Actions run 46813396244.
+- The aggregate suite in that run executed 349 tests and retained the same three existing failures assigned to WO70121: two stale A2L formula-parity expectations and one SH705x processor-profile golden-output mismatch.
+- The full-catalogue build and artifact upload succeeded in that run as artifact 15570994537 (32,229,873 bytes; archive SHA-256 4651835004c4466f3d5e4286c4fadd7509d08126028798863fdd208eb720094e).
+- Application context is now a reusable shared provider and attachment API. Existing scanner implementations have not all been changed to emit their own MasterROM-specific views yet; adoption is through the common attachment interface as each tool's output contract is integrated.

@@ -19,6 +19,7 @@ EVIDENCE_CLASS_TARGET = "target"
 EVIDENCE_CLASS_DONOR = "donor"
 EVIDENCE_CLASS_CROSS_ARCH = "cross_arch"
 EVIDENCE_CLASS_HEURISTIC = "heuristic"
+EVIDENCE_CLASS_CATALOGUE = "catalogue"
 
 _PROVIDER_SCHEMA_VERSION = "sh705x-evidence-provider-v1"
 _SCHEMA_VERSION = "1.0.0"
@@ -68,6 +69,7 @@ class ProviderResult:
             EVIDENCE_CLASS_DONOR,
             EVIDENCE_CLASS_CROSS_ARCH,
             EVIDENCE_CLASS_HEURISTIC,
+            EVIDENCE_CLASS_CATALOGUE,
         ):
             raise ProviderError("unknown evidence_class: {}".format(evidence_class))
         self.provider_id = provider_id
@@ -220,6 +222,7 @@ __all__ = [
     "EVIDENCE_CLASS_DONOR",
     "EVIDENCE_CLASS_CROSS_ARCH",
     "EVIDENCE_CLASS_HEURISTIC",
+    "EVIDENCE_CLASS_CATALOGUE",
     "ProviderError",
     "ProviderResult",
     "Provider",

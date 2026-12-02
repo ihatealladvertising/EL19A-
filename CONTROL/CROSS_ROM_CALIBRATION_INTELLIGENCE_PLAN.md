@@ -59,11 +59,19 @@ Identity rules:
 - Preserve file offset, ROM EA and RAM address as different domains.
 - Never collapse duplicate declarations, multi-geometry observations, conflicting matches or many-to-many joins.
 
+**MasterROM application context is a first-class shared graph dimension:**
+- MasterROM_ID identifies an UpRev catalogue application group, not a ROM image or firmware-equivalence class.
+- Decoded ROM SHA-256 remains the ROM-image identity; source paths and filename-derived identifiers remain provenance-bearing aliases.
+- A full Nissan 23710xxxxx ECM part number has its own namespace. Its five-character suffix joins to an UpRev ROM code only by exact token equality; the matched code row then resolves through its explicit MasterROM_ID.
+- Master-code matches, variant-code matches, exact existing image-to-ROM-code links, and FID-to-ECUID-to-ROM-code links remain distinct. Prefix candidates never assign an application.
+- Multiple code rows/applications, conflicting claims and unmatched part numbers remain visible. Tool observations attach first to their exact ROM image, then acquire application context through typed graph edges.
+- Application co-membership never proves identical firmware or calibration semantics. Technical family, payload, geometry, code, function and reader evidence remain independent dimensions.
+
 ## 4. Evidence fusion: independent dimensions, not one similarity score
 
 The recognition engine must preserve these dimensions separately:
 
-1. Application/ROM identity: FID, ECUID, catalogue code, model, engine code, transmission, year and their source provenance.
+1. Application/ROM identity: MasterROM_ID application membership; 23710 ECM part number; UpRev master/variant ROM code; FID; ECUID; model, engine code, transmission, year and their source provenance.
 2. Firmware lineage: exact code hashes, function fingerprints, structural-family relationships and processor/layout generation.
 3. Structural table evidence: helper kind, element type, signedness, dimensions, extent, axes, byte order and address mapping.
 4. Payload evidence: exact bytes, exact hash, value-pattern similarity and representation-aware normalized comparisons.
@@ -246,64 +254,83 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 ## 14. Current resumption checkpoint
 
 **Checkpoint timestamp:** 2026-12-02 (Montevideo local date)  
-**Checkpoint base `main` HEAD:** `84454bcf0ac031898384ea9d5f9d3b93fcca3406` (WO70121 assigned to Worker 2; this checkpoint update follows).  
-**Current phase:** **Phase B — deterministic evidence-graph assembler.** The first reusable core increment is implemented; the exact-hash pilot source adapter/configuration, per-ROM/per-concept dossiers and actual pilot snapshot remain unfinished.
+**Checkpoint base main HEAD:** e8754367bb6b7169a730f1ba2b10f8219db186ad, immediately before this checkpoint update.  
+**Current phase:** **Phase B — deterministic evidence-graph assembler with MasterROM application context.** The application-context provider, three exact resolution paths, full-corpus application relationship projection, graph snapshot and generic observation-attachment API are implemented. Broad tool-specific adoption and external catalogue expansion remain.
 
 ### Phase A — contract and source map: CLOSED
 
-- WO70108 — additive calibration concept/lineage model: CLOSED; `CONTROL/SH705X_CALIBRATION_INTELLIGENCE_MODEL.md` remains a specification (DRAFT until implementation).
-- WO70109 — source map and pilot cohorts: CLOSED; `CONTROL/CROSS_ROM_CALIBRATION_SOURCE_MAP.tsv` has 30 source rows / 19 columns.
-- Reuse existing family index, base-table observations, XML payload crosswalk, scanner exports, typed evidence providers and target traces. Do not rebuild the corpus or create parallel indexes.
+- WO70108 — additive calibration concept/lineage model: CLOSED; CONTROL/SH705X_CALIBRATION_INTELLIGENCE_MODEL.md remains a specification (DRAFT until implemented).
+- WO70109 — source map and pilot cohorts: CLOSED; CONTROL/CROSS_ROM_CALIBRATION_SOURCE_MAP.tsv has 30 source rows / 19 columns.
+- Reuse the existing family index, base-table observations, XML payload crosswalk, scanner exports, typed evidence providers and target traces. No duplicate family index, scanner, parser or work-order queue was created.
 
-### Phase B — first implementation increment
+### Phase B — graph and application-context implementation
 
-- Added `lib/romtool/evidence_graph.py`: deterministic source/record/entity nodes; provenance-bearing edges; explicit unmatched references; unavailable-source and hash-mismatch states; duplicate source rows retained while shared entity nodes are deduplicated; canonical JSONL output with atomic writes and a manifest pinning each output's byte count and SHA-256.
-- Added `tests/test_evidence_graph.py` for deterministic identity, duplicate preservation, unresolved references, hash mismatch/unavailable provider states, and serialized-output hashes.
-- Wired the module and test into `.github/workflows/sh7058-scanner-tests.yml`.
-- CI run `46806817760` on commit `77cc00eb28ec4e674ee53ef4de4d619bd24ed94f` executed 332 tests. All six `tests.test_evidence_graph` tests passed, including duplicate-row preservation, unmatched references, unavailable/hash-mismatched providers and deterministic serialized output. The full suite still has three existing failures: two A2L formula-parity expectations after WO70118's RAT_FUNC correction, and one SH705x processor-profile golden-output parity mismatch. No overall CI pass is claimed.
-- **WO70121 RESERVED — Worker 2 FIFO head:** reconcile those three CI failures without rolling back the standards-correct RAT_FUNC parser or blindly regenerating the golden fixture.
-- This increment is not Phase B completion: there is not yet a source-configured pilot run, full typed-provider adapter, per-ROM/per-concept dossier output or loss/coverage report.
+- Existing graph core: lib/romtool/evidence_graph.py retains duplicate source rows, deduplicates shared entity nodes, resolves typed references, records unmatched/unavailable/hash-mismatched sources and emits deterministic JSONL nodes/edges plus a hash-pinned manifest.
+- New application provider: lib/romtool/application_context.py, schema nissan-masterrom-application-context-v1. It consumes the existing family-index image/code/group/identifier/relationship projections plus the vehicle and ECU/FID catalogues. It records application claims, code memberships, image memberships, relationship evidence and metadata conflicts.
+- Three independent application-resolution paths:
+  1. source_paths → full 23710xxxxx ECM part number → exact five-character suffix-to-UpRev-ROM-code match → matched code row's explicit MasterROM_ID;
+  2. existing exact UPREV_ROM_CODE image identifier link → exact ROM-code row → explicit MasterROM_ID;
+  3. exact image FID → ECU/FID inventory FID → inventory ECUID → exact ROM-code row → explicit MasterROM_ID.
+- Master and variant code matches remain distinct. Prefix candidates do not assign an application. Multi-row/ambiguous and unmatched cases remain visible. Decoded SHA-256 remains the ROM-image identity, never MasterROM_ID.
+- Application dossiers carry source claims, ROM-code memberships, image memberships and image counts. Image dossiers carry exact membership evidence and unresolved/ambiguous disposition.
+- Existing 62,653 ROM-family image-pair relationships are retained and mapped to application candidates at both endpoints. The derived MasterROM-pair matrix counts underlying image-pair evidence by type; it does not average, overwrite or replace technical similarity metrics. Ambiguous expansions and unresolved endpoints are explicit.
+- Typed optional-evidence provider: lib/romtool/evidence/masterrom_provider.py; exported through lib/romtool/evidence/__init__.py. It returns unavailable for missing/hash-mismatched sources rather than a successful empty result. Added EVIDENCE_CLASS_CATALOGUE.
+- Shared graph supports typed nodes/references for ROM images, MasterROM applications, ECM part numbers, UpRev ROM codes, FIDs and ECUIDs, as well as image-pair and MasterROM-pair edges.
+- CLI: tools/masterrom_application_context.py build|query|attach. Queries support MasterROM_ID, 23710 part number, UpRev ROM code and image ID. The attach command annotates arbitrary JSONL tool observations using exact image_id and/or decoded_rom_sha256 only. It does not fall back to filename, source_path, model text, FID-like text or structural similarity. For a MasterROM filter, ambiguous assignments are excluded by default; --include-ambiguous opts in while preserving all candidate application IDs.
+- Programmatic API: attach_application_context, resolve_image_application_context and attach_observations_to_masterrom are exported from lib.romtool.
+- Contract: CONTROL/MASTERROM_APPLICATION_CONTEXT_MODEL.md.
+- Regression coverage: tests/test_masterrom_application_context.py and tests/test_masterrom_provider.py. CI run 46813396244 (head e8754367bb6b7169a730f1ba2b10f8219db186ad) independently passed 17 MasterROM tests (OK), including JSONL file attachment/filtering, exact-image observation attachment, identity conflict rejection, ambiguity-preserving filters, direct ROM-code links, PN master/variant matching, FID/ECUID separation, relationship matrix aggregation, determinism and provider unavailable/hash-mismatch behaviour.
+- The aggregate CI step ran 349 tests and still failed on three existing cases: two stale A2L formula-parity expectations (x*2-10 vs x*0.5+5) and one SH705x processor-profile golden-output parity mismatch. The MasterROM-specific step passed; no overall suite pass is claimed. WO70121 remains assigned to resolve those three cases.
+- The full-catalogue build and artifact upload succeeded in run 46813396244 (artifact 15570994537, 32,229,873 bytes, archive digest 4651835004c4466f3d5e4286c4fadd7509d08126028798863fdd208eb720094e). The canonical data output is unchanged by the observation-attachment API; the full-corpus result below is reproduced in this latest run.
+- No ROM binaries, family-index similarity algorithms/edges, calibration Findings, A2L/XML declarations, released EL19A definitions or worker FIFO entries were modified.
 
-### Six-step EL19A workbench upgrade — current bridge
+### Full-corpus application-context result (canonical snapshot including exact existing ROM-code links)
 
-| Step | Current position | Remaining gap |
-|---|---|---|
-| 1. Pure-binary semantic context | Implemented with contract, tests and CI. | One hash-pinned full benchmark run manifest still desirable. |
-| 2. MR18 / multi-ROM function lineage | WO70100 CLOSED; 21 ROM pairs; EL19A↔EL13A 1,176 shared exact function bodies, EL19A↔8W83B 283. | Independent lineage signal only; no semantic transfer. |
-| 3. Dense A2L function anchors | WO70101 CLOSED; V6 156 and CF48D 29 anchors. | 263/2,502 bracket accuracy (10.5%); provisional narrowing only. |
-| 4. Stage 3 ranker | WO70103 CLOSED; five additive dimensions. | Integrate lineage, anchors, WO70117 reader evidence and WO70118 corrected conversions as separate provenance-bearing signals; rerun 291 candidates. |
-| 5. COMPU_METHOD verifier | WO70102 and WO70118 CLOSED. | Inspect corrected verifier output and reconcile the two stale compatibility expectations; donor conversions remain source-specific. |
-| 6. 1D preview | WO70103 implemented; 246 candidates held, zero eligible. | Rerun after evidence integration; do not force promotion. |
+Pinned inputs:
+- EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index.json: 55,022,612 bytes; SHA-256 09f57183786eef9077704e71169edccf42d8569fec0c6fc77d9f8a3c7ccde1eb.
+- EVIDENCE/NISSAN_ROM_VEHICLE_CATALOG_2026-11-27.tsv: 424,306 bytes; SHA-256 6cd8bb07ccec966d843fca42f8c730792369dd7a65e5ae95f606ead93ce36ffd.
+- EVIDENCE/NISSAN_ECU_FID_CATALOG_2026-11-27.tsv: 7,894 bytes; SHA-256 eaa5ff414069f511580e5b2caa28a5c07c59a04e72ecd6b00e81c8d5f3f4c09d.
 
-### Reader Trace production bridge
+Population and exact-link results:
+- 11,294 decoded ROM images; 2,161 MasterROM application groups; 3,691 ROM-code rows; 2,161 vehicle catalogue rows; 43 ECU/FID rows.
+- 8,879 part-number source-path occurrences; 8,791 distinct 23710 identifiers; 780 exact suffix-to-ROM-code matches (624 master-code / 156 variant-code); 8,011 without exact ROM-code match. No part-number-to-application multi-code ambiguity in this source crosswalk.
+- 66 exact existing UPREV_ROM_CODE image-identifier application links; 580 FID→ECUID→ROM-code chain rows.
+- 814 images have one exact application, 10 have multiple application candidates, and 10,470 have no exact application link.
+- User-supplied baseline remains 8,684 / 774 / 620 / 154. Current parser yields 8,791 / 780 / 624 / 156: a difference of 107 distinct identifiers and six exact matches. It is not yet explained. WO70120 is to reconcile raw source-path population, filename/token extraction and cardinality; neither count set is silently substituted for the other.
 
-- WO70099 CLOSED: 377 canonical calls, 292 distinct target addresses, 337 unresolved, 193 exact catalogue matches, 408-row denominator reconciliation; these are distinct populations.
-- WO70107 CLOSED: path-aware CFG state implementation.
-- WO70117 CLOSED and read back: path-aware CFG applied to all 377 canonical calls; 377/377 records accounted for with explicit CFG status and one retained path alternative per call. Outputs are under `EVIDENCE/READER_TRACE_BATCH_PATH_AWARE/`. Reader evidence does not establish physical calibration semantics.
+Application relationship matrix and graph:
+- 62,653 source ROM-family relationship rows retained.
+- 189 rows have uniquely resolved application context at both endpoints; 169 have ambiguous endpoint candidate expansion; 62,295 have at least one unresolved application endpoint.
+- 306 MasterROM application-pair matrix cells.
+- Relationship-type evidence counts: 598 SHAPE_PROFILE_SIMILARITY_LEAD, 55 HIGH_STRICT_LAYOUT_OVERLAP, 53 REPEATED_EXACT_PAYLOADS_AT_SAME_ADDRESS, 45 CATALOGUE_MASTER_ROM_GROUP, 34 SAME_PRIMARY_FID_GROUP. Counts overlap across types; they are not unique-pair totals.
+- Graph: 125,394 nodes; 329,438 edges; 178,036 resolved references; zero unmatched references. Deterministic graph ID 5c49aeb1dd983a45478bf7a74ac417268e2c04cc4035fa7c552e9b060e0bd919.
+- Context content SHA-256 535b371031ff8d8d195861cd59e485c44e85aafb22f22f8550ad441422c25d68; output JSON SHA-256 fba827e912662f22eeb8eb24dee747cc75f2d24d8c5846f2b2f036d0c4162b92.
+- Graph output SHA-256: nodes.jsonl e91e1b998941e3ebb65a3e4159994fc5b4c78df3d8dd4c5dda6020b138d353ea; edges.jsonl 42ca6bc96426c85a65b9f2f1605865bd8a421c76436d91dbf5055361a48fd5f1; unmatched_references.jsonl e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855. Manifest values were verified against the downloaded artifact.
+- High unresolved endpoint coverage reflects lack of exact application links for much of the 11,294-image corpus. Do not interpret unresolved image pairs as unrelated applications or as absence of technical relationships.
 
-### Metadata coverage and worker assignment
+### Metadata baseline and worker assignments
 
-- WO70119 CLOSED: on 11,294 images, 48 normalized model years (9 two-digit), 85 engine codes and 85 model labels; 17 conflicting year sources and 11,209 missing years. Pair endpoint engine labels: 2,864 on A / 2,028 on B; normalized years: 633 on A / 816 on B.
-- The remaining bottleneck is the image-to-catalogue-code join. The `source_paths` / `MasterROM_ID` → `23710 + MasterROM_ID` relationship is a hypothesis to verify against exact source rows, not a blind conversion.
-- **WO70120 RESERVED — Worker 1 FIFO head:** expand exact ROM-image to Nissan ECU catalogue joins, preserve identifier namespaces and alias conflicts, and quantify before/after coverage. Assigned, not yet executed.
+- WO70119 CLOSED: 11,294 images; 48 normalized model years (9 two-digit); 85 engine codes and 85 model labels; 17 conflicting year sources and 11,209 missing years. Pair endpoint engine labels: 2,864 on A / 2,028 on B; normalized years: 633 on A / 816 on B.
+- WO70120 RESERVED — Worker 1 FIFO head: independently reconcile 8,684 vs 8,791 PN population and 774 vs 780 exact-match baseline, then expand sourced ECU/FID/vehicle claims. Preserve every alias, source row, ambiguity and namespace.
+- WO70121 RESERVED — Worker 2 FIFO head: resolve the three existing aggregate CI failures without rolling back correct RAT_FUNC handling or blindly regenerating the golden fixture.
 
 ### Current worker queues
 
-- Worker 1: `WO70120`.
-- Worker 2: `WO70121`.
+- Worker 1: WO70120.
+- Worker 2: WO70121.
 - Worker 3: empty.
 
 ### ChatGPT-owned next implementation
 
-1. Finish the Phase B vertical slice: source-configured adapters for the selected exact-hash cohort, typed-provider availability/hash checks, deterministic per-ROM/per-concept dossiers, manifest and explicit reconciliation of every source row/unmatched/conflicting state.
-2. Run the pilot on a small verified cohort selected from the source map; inspect output counts and hashes; add a regression fixture from the real pilot and report source-to-output conservation. Do not claim full Phase B until this is reproducible.
-3. Integrate WO70100 lineage, WO70101 anchors, WO70117 path-aware reader evidence and WO70118 corrected formula outputs into Stage 3 as separate evidence dimensions. Rerun 291 candidates and the 1D preview in a new version; do not modify the released EL19A 1.2 XML or manifest.
-4. Continue recognition/evolution/benchmark only after the pilot is lossless and deterministic. Keep EL19A definition work independent.
+1. Connect the generic attach API to selected existing scanner, A2L/XML and reader-trace output formats where their exact image identity is available. Keep each tool observation unchanged apart from additive context.
+2. Add workbench query/filter entry points by MasterROM_ID without changing scanner logic or source observations.
+3. Work with WO70120's independent audit to reconcile the part-number population and expand OEM/public vehicle/ECM catalogue claims with exact source fields, URLs and retrieval dates.
+4. Improve application coverage only through exact repository/public evidence. Do not infer application from model-name resemblance, prefix candidates or structural-family proximity.
+5. Once application and technical relationships are sufficiently covered and benchmarked, feed the application matrix into Phase C recognition and Phase D evolution. Keep EL19A definition work independent.
 
 ### Publication/readback baseline
 
-- WO70120 report: commit `0c9cf5f8e35fc59cd727bc9f2d92ec69e6485bb5`, blob `6fdbbb1338448067b76c7f2c9711bfbe6d2c4cda`.
-- Worker 1 FIFO update: commit `17a1238d15bceb7d3d9a73f8acd5198035b13c99`, register blob `e657285c43abf39f2954472cf7783b81ff5383b5`.
-- Graph core: `lib/romtool/evidence_graph.py`, latest blob `6c3526c6dbee06de58808c8e7e74757bba9770cb`; test `tests/test_evidence_graph.py`, blob `0b1fd57b9988680ad69b733577f63301887a8927`; workflow `.github/workflows/sh7058-scanner-tests.yml`, blob `b83847650ec90d395a1c6e23bc89b544a6f2b87d`.
-- CI for commit `a5b0b8d175990e90465c61e6d1817022e51a020c` is the current validation run; no passing result is claimed.
-- Integration gate was re-read as UNLOCKED before this checkpoint update. Read back the updated plan and live queue after publication.
+- Application-context implementation files, tests, graph extensions, typed provider, workflow, CLI and model contract are published on main and individually read back. Principal paths: lib/romtool/application_context.py; lib/romtool/evidence/masterrom_provider.py; lib/romtool/evidence/provider.py; lib/romtool/evidence/__init__.py; lib/romtool/__init__.py; lib/romtool/evidence_graph.py; tools/masterrom_application_context.py; tests/test_masterrom_application_context.py; tests/test_masterrom_provider.py; .github/workflows/sh7058-scanner-tests.yml; CONTROL/MASTERROM_APPLICATION_CONTEXT_MODEL.md.
+- Latest main before this plan update: e8754367bb6b7169a730f1ba2b10f8219db186ad.
+- Integration gate was re-read as UNLOCKED before this checkpoint update. Read back the updated plan and worker queue after publication.
+

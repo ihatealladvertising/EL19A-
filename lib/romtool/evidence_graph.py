@@ -21,6 +21,16 @@ REFERENCE_FIELDS = {
     "concept_id": "calibration_concept",
     "instance_id": "calibration_instance",
     "conv_id": "axis_conversion",
+    "image_id": "rom_image",
+    "image_a": "rom_image",
+    "image_b": "rom_image",
+    "application_id": "masterrom_application",
+    "application_id_a": "masterrom_application",
+    "application_id_b": "masterrom_application",
+    "part_number_id": "ecm_part_number",
+    "rom_code_id": "uprev_rom_code",
+    "fid_id": "nissan_fid",
+    "ecuid_id": "nissan_ecuid",
 }
 IDENTITY_FIELDS = (
     ("artifact_id", "rom_artifact"),
@@ -30,6 +40,12 @@ IDENTITY_FIELDS = (
     ("concept_id", "calibration_concept"),
     ("instance_id", "calibration_instance"),
     ("conv_id", "axis_conversion"),
+    ("image_id", "rom_image"),
+    ("application_id", "masterrom_application"),
+    ("part_number_id", "ecm_part_number"),
+    ("rom_code_id", "uprev_rom_code"),
+    ("fid_id", "nissan_fid"),
+    ("ecuid_id", "nissan_ecuid"),
 )
 
 
@@ -236,6 +252,10 @@ def build_graph_snapshot(sources: Iterable[Mapping[str, Any]]) -> dict[str, Any]
             "node_count": len(nodes),
             "edge_count": len(edges),
             "unmatched_reference_count": len(unmatched),
+            "resolved_reference_count": sum(
+                edge["relationship_type"] == "references" and edge["status"] == "resolved"
+                for edge in edges
+            ),
             "duplicate_source_rows_preserved": True,
             "unavailable_sources_preserved": True,
             "deterministic_id": sha256_json(core),
