@@ -656,6 +656,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         context = build_masterrom_application_context(
             family.get("images", []), family.get("master_rom_codes", []), family.get("master_rom_groups", []),
             load_tsv(vehicle_path), load_tsv(ecu_path), sources,
+            relationship_rows=family.get("relationships", []),
         )
         manifest = write_context(context, args.out_dir)
         print(json.dumps({"summary": context["summary"], "context_sha256": context["context_sha256"], "manifest": manifest}, indent=2, sort_keys=True))
