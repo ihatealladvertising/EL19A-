@@ -57,6 +57,8 @@ on:
       - "tests/test_sh705x_processor_profile_split.py"
       - "tools/sh705x_semantic_context.py"
       - "tests/test_sh705x_semantic_context.py"
+      - "lib/romtool/evidence_graph.py"
+      - "tests/test_evidence_graph.py"
       - "tests/fixtures/romtool/**"
       - "tests/fixtures/wo70069/**"
   pull_request:
@@ -115,6 +117,8 @@ on:
       - "tests/test_sh705x_processor_profile_split.py"
       - "tools/sh705x_semantic_context.py"
       - "tests/test_sh705x_semantic_context.py"
+      - "lib/romtool/evidence_graph.py"
+      - "tests/test_evidence_graph.py"
       - "tests/fixtures/romtool/**"
       - "tests/fixtures/wo70069/**"
 
@@ -185,6 +189,9 @@ jobs:
           tests/test_sh705x_processor_profile_split.py
           tools/sh705x_semantic_context.py
           tests/test_sh705x_semantic_context.py
+          tests/test_evidence_graph.py
+          lib/romtool/evidence_graph.py
+          tests/test_evidence_graph.py
       - name: Verify pinned Stage-16 listing and extract helper windows
         run: >
           python3 tools/reader_trace_listing_source.py
