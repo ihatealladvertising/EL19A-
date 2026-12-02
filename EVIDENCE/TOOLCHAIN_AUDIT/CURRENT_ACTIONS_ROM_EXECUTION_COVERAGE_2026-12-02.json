@@ -19,8 +19,10 @@
     "mr18_overlaps_scanned_union": 3,
     "g35_cohort_images": 4,
     "g35_overlaps_scanned_union": 4,
-    "donor_profile_hashes": 1,
-    "donor_images_in_scanned_union": 0
+    "donor_profile_hashes": 36,
+    "donor_images_in_scanned_union": 4,
+    "donor_images_in_family_scan": 0,
+    "donor_images_in_cross_rom_scan": 4
   },
   "rows": [
     {
