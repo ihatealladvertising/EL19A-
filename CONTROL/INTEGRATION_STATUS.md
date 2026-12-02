@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — publish standalone UpRev EM43A resident-patch review package
+**Purpose:** LOCKED — add only the isolated 748-byte patch image, its address-scoped disassembly and extraction manifest. Source ROMs, decoder/parser code, calibration XML/Findings/workbook and worker FIFO remain read-only.
+**Lock acquired:** 2026-12-01 (Montevideo local date) — refreshed `main` at `a05c06dffc530cc6e6c4feae245d3f022d557645`; gate was UNLOCKED.
+**State:** LOCKED
+
 **Integrator:** ChatGPT — release Osiris decryption and UpRev resident-protocol closeout
 **Purpose:** UNLOCKED — published WO90007 and its additive OEM SCI/request-response evidence report. Remote readback verified both complete files: WO blob af8a6ce2fc0257b38409c51824415a2dd93d1be5; protocol report blob faeabb56906f28dbed5a7ad1e9fe044340ecf9a1. Publication commit 5928272311a5de1c4dc7ed28e223e3a7d2c3b3cf. Existing decoder, parser, ROM inputs, calibration XML, Findings, workbook and worker FIFO remain unchanged. The callback correction and unresolved scheduler boundary are explicit in the report.
 **Lock released:** 2026-12-01 — both artifacts fetched from remote main and blob identities matched.
