@@ -283,7 +283,7 @@ jobs:
         with:
           name: mr18-table-cohort
           path: ${{ runner.temp }}/mr18-table-cohort/
-          retention-days: 30
+          retention-days: 90
       - name: Build MasterROM application-context snapshot from canonical repository catalogues
         if: always()
         run: >
