@@ -1,0 +1,524 @@
+"""MasterROM-centred Nissan application context.
+
+MasterROM_ID is an application-group key, not a ROM-image or firmware identity.
+Decoded ROM SHA-256 remains the image key. This module adds a deterministic,
+provenance-preserving application layer over the existing family index.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import re
+from collections import defaultdict
+from pathlib import Path
+from typing import Any, Iterable, Mapping, Optional, Sequence
+
+SCHEMA = "nissan-masterrom-application-context-v1"
+PART_NUMBER_RE = re.compile(r"(?<![A-Z0-9])23710[-_ ]?([A-Z0-9]{5})(?![A-Z0-9])", re.I)
+
+
+def canonical_json(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sha256_file(path: str | Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def load_tsv(path: str | Path) -> list[dict[str, str]]:
+    with open(path, "r", encoding="utf-8-sig", newline="") as stream:
+        return list(csv.DictReader(stream, delimiter="\t"))
+
+
+def _value(row: Mapping[str, Any], *names: str) -> str:
+    for name in names:
+        value = row.get(name)
+        if value is not None and str(value).strip():
+            return str(value).strip()
+    return ""
+
+
+def _norm(value: Any) -> str:
+    return str(value or "").strip().upper()
+
+
+def _yes(value: Any) -> bool:
+    return _norm(value) in {"YES", "Y", "TRUE", "1"}
+
+
+def _split(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, (list, tuple, set)):
+        return [str(item).strip() for item in value if str(item).strip()]
+    return [item.strip() for item in re.split(r"[;\r\n]", str(value)) if item.strip()]
+
+
+def _paths(image: Mapping[str, Any]) -> list[str]:
+    return sorted(set(_split(image.get("source_paths", image.get("source_path", [])))))
+
+
+def _image_id(image: Mapping[str, Any]) -> str:
+    return _value(image, "image_id", "imageId")
+
+
+def _rom_code(row: Mapping[str, Any]) -> str:
+    return _norm(_value(row, "ROM_ID_Normalized", "ROM_ID_AsListed", "rom_code"))
+
+
+def _master_id(row: Mapping[str, Any]) -> str:
+    value = _value(row, "MasterROM_ID", "master_rom_id")
+    if not value and _yes(_value(row, "IsMasterROM", "is_master_rom")):
+        value = _value(row, "ROM_ID_Normalized", "ROM_ID_AsListed", "rom_code")
+    return _norm(value)
+
+
+def extract_ecm_part_numbers(source_path: str) -> list[dict[str, str]]:
+    """Extract complete 23710xxxxx tokens, preserving raw token and suffix."""
+    rows = []
+    for match in PART_NUMBER_RE.finditer(str(source_path)):
+        suffix = match.group(1).upper()
+        rows.append({
+            "part_number": "23710" + suffix,
+            "part_number_raw": match.group(0),
+            "part_number_suffix": suffix,
+            "namespace": "NISSAN_ECM_PART_NUMBER",
+            "source_path": str(source_path),
+            "match_start": str(match.start()),
+            "match_end": str(match.end()),
+        })
+    return rows
+
+
+def _claim(row: Mapping[str, Any], source_type: str) -> dict[str, Any]:
+    return {
+        "source_type": source_type,
+        "source_line": _value(row, "SourceLine", "source_line", "source_row"),
+        "source_path": _value(row, "SourcePath", "source_path"),
+        "source_url": _value(row, "SourceURL", "source_url"),
+        "model": _value(row, "Model", "model"),
+        "make": _value(row, "Make", "make"),
+        "vehicle_year_raw": _value(row, "VehicleYear", "vehicle_year", "YearText", "year_text"),
+        "engine_code": _value(row, "EngineCode", "engine_code", "EngineText", "engine_text"),
+        "transmission": _value(row, "Transmission", "transmission"),
+        "raw_record": dict(row),
+    }
+
+
+def _conflicts(claims: Sequence[Mapping[str, Any]]) -> list[str]:
+    fields = ("model", "make", "vehicle_year_raw", "engine_code", "transmission")
+    return [
+        field for field in fields
+        if len({str(row.get(field, "")).strip() for row in claims if str(row.get(field, "")).strip()}) > 1
+    ]
+
+
+def build_masterrom_application_context(
+    image_rows: Iterable[Mapping[str, Any]],
+    rom_code_rows: Iterable[Mapping[str, Any]],
+    master_group_rows: Iterable[Mapping[str, Any]],
+    vehicle_rows: Iterable[Mapping[str, Any]] = (),
+    ecu_fid_rows: Iterable[Mapping[str, Any]] = (),
+    input_sources: Optional[Mapping[str, Mapping[str, str]]] = None,
+) -> dict[str, Any]:
+    """Build a lossless MasterROM context from canonical family/catalogue rows."""
+    images = [dict(row) for row in image_rows]
+    codes = [dict(row) for row in rom_code_rows]
+    groups = [dict(row) for row in master_group_rows]
+    vehicles = [dict(row) for row in vehicle_rows]
+    ecu_rows = [dict(row) for row in ecu_fid_rows]
+    source_pins = {key: dict(value) for key, value in (input_sources or {}).items()}
+
+    code_index: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in codes:
+        if _rom_code(row):
+            code_index[_rom_code(row)].append(row)
+
+    app_claims: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    app_members: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in groups:
+        master = _master_id(row)
+        if master:
+            app_claims[master].append(_claim(row, "UPREV_MASTER_GROUP"))
+    for row in vehicles:
+        master = _master_id(row)
+        if master:
+            app_claims[master].append(_claim(row, "NISSAN_ROM_VEHICLE_CATALOG"))
+    for row in codes:
+        code, master = _rom_code(row), _master_id(row)
+        if code and master:
+            app_members[master].append({
+                "rom_code": code,
+                "rom_code_raw": _value(row, "ROM_ID_AsListed", "ROM_ID_Normalized"),
+                "is_master_rom": _yes(_value(row, "IsMasterROM", "is_master_rom")),
+                "source_line": _value(row, "SourceLine", "source_line"),
+                "source_path": _value(row, "SourcePath", "source_path"),
+                "source_url": _value(row, "SourceURL", "source_url"),
+            })
+
+    applications = []
+    for master in sorted(set(app_claims) | set(app_members)):
+        claims = sorted(
+            app_claims.get(master, []),
+            key=lambda row: (row["source_type"], row["source_line"], row["source_path"], canonical_json(row["raw_record"])),
+        )
+        members = sorted(
+            app_members.get(master, []),
+            key=lambda row: (row["rom_code"], row["source_line"], row["source_path"]),
+        )
+        applications.append({
+            "application_id": "masterrom:" + master,
+            "master_rom_id": master,
+            "claims": claims,
+            "rom_code_memberships": members,
+            "claim_count": len(claims),
+            "rom_code_row_count": len(members),
+            "distinct_rom_code_count": len({row["rom_code"] for row in members}),
+            "metadata_conflict_fields": _conflicts(claims),
+        })
+
+    occurrences: list[dict[str, Any]] = []
+    for image in images:
+        for path in _paths(image):
+            for found in extract_ecm_part_numbers(path):
+                occurrences.append({
+                    **found,
+                    "image_id": _image_id(image),
+                    "decoded_rom_sha256": _value(image, "decoded_rom_sha256"),
+                })
+
+    by_part: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in occurrences:
+        by_part[row["part_number"]].append(row)
+
+    part_numbers = []
+    part_links = []
+    master_match_parts, variant_match_parts = set(), set()
+    ambiguous_parts, missing_master_parts = set(), set()
+    for part in sorted(by_part):
+        code_rows = list(code_index.get(part[5:], []))
+        masters = sorted({_master_id(row) for row in code_rows if _master_id(row)})
+        if not code_rows:
+            disposition = "NO_EXACT_UPREV_ROM_CODE_MATCH"
+        elif not masters:
+            disposition = "EXACT_ROM_CODE_WITHOUT_MASTER_LINK"
+            missing_master_parts.add(part)
+        elif len(masters) > 1:
+            disposition = "EXACT_ROM_CODE_AMBIGUOUS_APPLICATION"
+            ambiguous_parts.add(part)
+        elif len(code_rows) > 1:
+            disposition = "EXACT_ROM_CODE_MULTIROW_SAME_APPLICATION"
+        else:
+            disposition = (
+                "EXACT_MASTER_ROM_CODE_MATCH"
+                if _yes(_value(code_rows[0], "IsMasterROM", "is_master_rom"))
+                else "EXACT_VARIANT_ROM_CODE_MATCH"
+            )
+        if masters and len(masters) == 1:
+            if any(_yes(_value(row, "IsMasterROM", "is_master_rom")) for row in code_rows):
+                master_match_parts.add(part)
+            else:
+                variant_match_parts.add(part)
+
+        match_records = [{
+            "rom_code_id": "uprev-rom:" + _rom_code(row),
+            "rom_code": _rom_code(row),
+            "rom_code_raw": _value(row, "ROM_ID_AsListed", "ROM_ID_Normalized"),
+            "master_rom_id": _master_id(row),
+            "application_id": "masterrom:" + _master_id(row) if _master_id(row) else "",
+            "is_master_rom": _yes(_value(row, "IsMasterROM", "is_master_rom")),
+            "source_line": _value(row, "SourceLine", "source_line"),
+            "source_path": _value(row, "SourcePath", "source_path"),
+            "source_url": _value(row, "SourceURL", "source_url"),
+            "raw_code_record": dict(row),
+        } for row in code_rows]
+        part_numbers.append({
+            "part_number_id": "nissan-ecm-part:" + part,
+            "part_number": part,
+            "part_number_suffix": part[5:],
+            "namespace": "NISSAN_ECM_PART_NUMBER",
+            "match_disposition": disposition,
+            "candidate_master_rom_ids": masters,
+            "matching_rom_code_records": match_records,
+            "occurrences": sorted(by_part[part], key=lambda row: (row["image_id"], row["source_path"])),
+        })
+
+        for occurrence in sorted(by_part[part], key=lambda row: (row["image_id"], row["source_path"])):
+            rows_to_emit = code_rows or [None]
+            for code_row in rows_to_emit:
+                code = _rom_code(code_row) if code_row else ""
+                master = _master_id(code_row) if code_row else ""
+                is_master = _yes(_value(code_row, "IsMasterROM", "is_master_rom")) if code_row else None
+                part_links.append({
+                    "image_id": occurrence["image_id"],
+                    "decoded_rom_sha256": occurrence["decoded_rom_sha256"],
+                    "source_path": occurrence["source_path"],
+                    "part_number": part,
+                    "part_number_raw": occurrence["part_number_raw"],
+                    "part_number_suffix": occurrence["part_number_suffix"],
+                    "part_number_id": "nissan-ecm-part:" + part,
+                    "rom_code": code,
+                    "rom_code_id": "uprev-rom:" + code if code else "",
+                    "master_rom_id": master,
+                    "application_id": "masterrom:" + master if master else "",
+                    "is_master_rom": is_master,
+                    "link_status": (
+                        "NO_EXACT_UPREV_ROM_CODE_MATCH" if not code_row
+                        else "EXACT_MASTER_CODE_MATCH" if is_master
+                        else "EXACT_VARIANT_CODE_MATCH" if master
+                        else "EXACT_CODE_WITHOUT_MASTER_LINK"
+                    ),
+                    "match_basis": "EXACT_PART_NUMBER_SUFFIX_TO_UPREV_ROM_CODE",
+                    "code_source_line": _value(code_row, "SourceLine", "source_line") if code_row else "",
+                    "code_source_url": _value(code_row, "SourceURL", "source_url") if code_row else "",
+                })
+
+    # A separate, exact FID -> ECU/FID inventory -> ECUID -> ROM-code chain.
+    ecu_by_fid: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in ecu_rows:
+        fid = _norm(_value(row, "FID", "fid"))
+        if fid:
+            ecu_by_fid[fid].append(row)
+    fid_links = []
+    for image in images:
+        image_id = _image_id(image)
+        for fid in sorted({_norm(value) for value in _split(image.get("nissan_fid_values", image.get("fid_values", []))) if _norm(value)}):
+            ecu_matches = ecu_by_fid.get(fid, [])
+            if not ecu_matches:
+                fid_links.append({
+                    "image_id": image_id, "fid_id": "nissan-fid:" + fid, "fid": fid,
+                    "ecuid_id": "", "ecuid": "", "rom_code_id": "", "application_id": "",
+                    "master_rom_id": "", "link_status": "NO_EXACT_ECU_FID_INVENTORY_MATCH",
+                    "match_basis": "EXACT_BINARY_FID_TO_ECU_FID_CATALOGUE",
+                })
+                continue
+            for ecu in ecu_matches:
+                ecuid = _norm(_value(ecu, "ECUID", "ecuid"))
+                rom_matches = code_index.get(ecuid, []) if ecuid else []
+                if not rom_matches:
+                    fid_links.append({
+                        "image_id": image_id, "fid_id": "nissan-fid:" + fid, "fid": fid,
+                        "ecuid_id": "nissan-ecuid:" + ecuid if ecuid else "", "ecuid": ecuid,
+                        "rom_code_id": "", "application_id": "", "master_rom_id": "",
+                        "link_status": "FID_MATCH_ECUID_NOT_IN_ROM_CODE_CROSSWALK",
+                        "match_basis": "EXACT_FID_TO_ECU_INVENTORY; ECUID_NO_EXACT_ROM_CODE_MATCH",
+                        "ecu_source_line": _value(ecu, "SourceLine", "source_line"),
+                        "ecu_source_url": _value(ecu, "SourceURL", "source_url"),
+                    })
+                else:
+                    for code_row in rom_matches:
+                        code, master = _rom_code(code_row), _master_id(code_row)
+                        fid_links.append({
+                            "image_id": image_id, "fid_id": "nissan-fid:" + fid, "fid": fid,
+                            "ecuid_id": "nissan-ecuid:" + ecuid, "ecuid": ecuid,
+                            "rom_code_id": "uprev-rom:" + code,
+                            "application_id": "masterrom:" + master if master else "",
+                            "master_rom_id": master,
+                            "link_status": "EXACT_FID_ECUID_ROM_CODE_CHAIN" if master else "ECUID_CODE_WITHOUT_MASTER_LINK",
+                            "match_basis": "EXACT_BINARY_FID_TO_ECU_INVENTORY_THEN_EXACT_ECUID_TO_ROM_CODE",
+                            "ecu_source_line": _value(ecu, "SourceLine", "source_line"),
+                            "ecu_source_url": _value(ecu, "SourceURL", "source_url"),
+                            "code_source_line": _value(code_row, "SourceLine", "source_line"),
+                            "code_source_url": _value(code_row, "SourceURL", "source_url"),
+                        })
+
+    links_by_image: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in part_links + fid_links:
+        if row.get("application_id"):
+            links_by_image[row["image_id"]].append(row)
+    image_context = []
+    for image in sorted(images, key=_image_id):
+        image_id = _image_id(image)
+        links = links_by_image.get(image_id, [])
+        app_ids = sorted({row["application_id"] for row in links if row.get("application_id")})
+        image_context.append({
+            "image_id": image_id,
+            "decoded_rom_sha256": _value(image, "decoded_rom_sha256"),
+            "source_paths": _paths(image),
+            "candidate_application_ids": app_ids,
+            "candidate_master_rom_ids": [value.split(":", 1)[1] for value in app_ids],
+            "application_disposition": (
+                "RESOLVED_UNIQUE_APPLICATION" if len(app_ids) == 1
+                else "AMBIGUOUS_MULTIPLE_APPLICATIONS" if len(app_ids) > 1
+                else "NO_EXACT_APPLICATION_LINK"
+            ),
+            "link_count": len(links),
+            "link_bases": sorted({row["match_basis"] for row in links}),
+        })
+
+    graph_records = []
+    for app in applications:
+        graph_records.append({
+            "record_type": "masterrom_application",
+            "application_id": app["application_id"],
+            "master_rom_id": app["master_rom_id"],
+            "claims": app["claims"],
+        })
+    for part in part_numbers:
+        graph_records.append({
+            "record_type": "ecm_part_number",
+            "part_number_id": part["part_number_id"],
+            "part_number": part["part_number"],
+            "namespace": part["namespace"],
+            "match_disposition": part["match_disposition"],
+        })
+    for row in codes:
+        code, master = _rom_code(row), _master_id(row)
+        if code:
+            graph_records.append({
+                "record_type": "uprev_rom_code_membership",
+                "rom_code_id": "uprev-rom:" + code,
+                "application_id": "masterrom:" + master if master else "",
+                "rom_code": code,
+                "is_master_rom": _yes(_value(row, "IsMasterROM", "is_master_rom")),
+                "source_line": _value(row, "SourceLine", "source_line"),
+            })
+    for row in part_links:
+        graph_records.append({
+            "record_type": "part_number_image_application_link",
+            "image_id": row["image_id"], "part_number_id": row["part_number_id"],
+            "rom_code_id": row["rom_code_id"], "application_id": row["application_id"],
+            "link_status": row["link_status"], "source_path": row["source_path"],
+        })
+    for row in fid_links:
+        graph_records.append({
+            "record_type": "fid_ecuid_application_link",
+            "image_id": row["image_id"], "fid_id": row["fid_id"], "ecuid_id": row["ecuid_id"],
+            "rom_code_id": row["rom_code_id"], "application_id": row["application_id"],
+            "link_status": row["link_status"], "match_basis": row["match_basis"],
+        })
+
+    matched_parts = {row["part_number"] for row in part_numbers if row["match_disposition"] != "NO_EXACT_UPREV_ROM_CODE_MATCH"}
+    context = {
+        "schema": SCHEMA,
+        "identity_rules": {
+            "rom_image_key": "decoded_rom_sha256",
+            "application_key": "MasterROM_ID",
+            "part_number_namespace": "NISSAN_ECM_PART_NUMBER",
+            "rom_code_namespace": "UPREV_ROM_CODE",
+            "fid_namespace": "NISSAN_FID",
+            "ecuid_namespace": "NISSAN_ECUID",
+            "part_number_join": "exact 23710 suffix -> ROM_ID_Normalized/ROM_ID_AsListed",
+            "application_join": "matched ROM-code row -> explicit MasterROM_ID; master self-reference only when IsMasterROM is YES",
+            "fid_join": "exact image FID -> ECU/FID inventory FID -> exact ECUID -> ROM code; no part-number fallback",
+        },
+        "input_sources": source_pins,
+        "summary": {
+            "image_count": len(images),
+            "application_count": len(applications),
+            "rom_code_row_count": len(codes),
+            "master_group_row_count": len(groups),
+            "vehicle_catalogue_row_count": len(vehicles),
+            "ecu_fid_catalogue_row_count": len(ecu_rows),
+            "part_number_occurrence_count": len(occurrences),
+            "distinct_part_number_count": len(part_numbers),
+            "part_numbers_with_exact_rom_code": len(matched_parts),
+            "part_numbers_with_unique_application": sum(1 for row in part_numbers if len(row["candidate_master_rom_ids"]) == 1),
+            "part_numbers_with_master_code_match": len(master_match_parts),
+            "part_numbers_with_variant_code_match": len(variant_match_parts),
+            "part_numbers_with_ambiguous_application": len(ambiguous_parts),
+            "part_numbers_with_code_but_no_master_link": len(missing_master_parts),
+            "part_numbers_without_exact_rom_code": len(part_numbers) - len(matched_parts),
+            "part_number_link_row_count": len(part_links),
+            "fid_ecuid_application_link_row_count": len(fid_links),
+            "images_with_one_application": sum(1 for row in image_context if row["application_disposition"] == "RESOLVED_UNIQUE_APPLICATION"),
+            "images_with_multiple_applications": sum(1 for row in image_context if row["application_disposition"] == "AMBIGUOUS_MULTIPLE_APPLICATIONS"),
+            "images_without_exact_application": sum(1 for row in image_context if row["application_disposition"] == "NO_EXACT_APPLICATION_LINK"),
+        },
+        "applications": applications,
+        "part_numbers": part_numbers,
+        "part_number_links": sorted(part_links, key=lambda row: (row["image_id"], row["part_number"], row["source_path"], row["rom_code"], row["code_source_line"])),
+        "fid_ecuid_application_links": sorted(fid_links, key=lambda row: (row["image_id"], row["fid"], row["ecuid"], row["rom_code_id"], row.get("ecu_source_line", ""))),
+        "images": image_context,
+        "graph_records": graph_records,
+    }
+    context["context_sha256"] = sha256_bytes(canonical_json(context).encode("utf-8"))
+    return context
+
+
+def context_graph_source(context: Mapping[str, Any]) -> dict[str, Any]:
+    digest = str(context.get("context_sha256") or "")
+    if not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise ValueError("context must contain a lowercase SHA-256 context_sha256")
+    return {
+        "source_id": "nissan-masterrom-application-context",
+        "source_path": "nissan_masterrom_application_context.json",
+        "source_hash": digest,
+        "evidence_class": "catalogue",
+        "records": list(context.get("graph_records") or []),
+    }
+
+
+def write_context(context: Mapping[str, Any], out_dir: str | Path) -> dict[str, Any]:
+    output = Path(out_dir)
+    output.mkdir(parents=True, exist_ok=True)
+    payload = (json.dumps(context, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
+    target = output / "nissan_masterrom_application_context.json"
+    target.write_bytes(payload)
+    manifest = {
+        "schema": SCHEMA + "-manifest",
+        "context_sha256": context.get("context_sha256"),
+        "summary": context.get("summary", {}),
+        "outputs": {target.name: {"bytes": len(payload), "sha256": sha256_bytes(payload)}},
+        "input_sources": context.get("input_sources", {}),
+    }
+    manifest_bytes = (json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
+    (output / "nissan_masterrom_application_context_manifest.json").write_bytes(manifest_bytes)
+    return manifest
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description="Build/query MasterROM-centred Nissan application context")
+    commands = parser.add_subparsers(dest="command", required=True)
+    build = commands.add_parser("build")
+    build.add_argument("--family-index-json", default="EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index.json")
+    build.add_argument("--vehicle-catalog", default="EVIDENCE/NISSAN_ROM_VEHICLE_CATALOG_2026-11-27.tsv")
+    build.add_argument("--ecu-fid-catalog", default="EVIDENCE/NISSAN_ECU_FID_CATALOG_2026-11-27.tsv")
+    build.add_argument("--out-dir", default="EVIDENCE/NISSAN_ROM_FAMILY_INDEX")
+    query = commands.add_parser("query")
+    query.add_argument("--context-json", default="EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_masterrom_application_context.json")
+    query.add_argument("--master-rom-id")
+    query.add_argument("--part-number")
+    query.add_argument("--image-id")
+    args = parser.parse_args(argv)
+    if args.command == "build":
+        family_path, vehicle_path, ecu_path = map(Path, (args.family_index_json, args.vehicle_catalog, args.ecu_fid_catalog))
+        family = json.loads(family_path.read_text(encoding="utf-8"))
+        sources = {
+            key: {"path": str(path), "sha256": sha256_file(path), "bytes": str(path.stat().st_size)}
+            for key, path in (("family_index", family_path), ("vehicle_catalog", vehicle_path), ("ecu_fid_catalog", ecu_path))
+        }
+        context = build_masterrom_application_context(
+            family.get("images", []), family.get("master_rom_codes", []), family.get("master_rom_groups", []),
+            load_tsv(vehicle_path), load_tsv(ecu_path), sources,
+        )
+        manifest = write_context(context, args.out_dir)
+        print(json.dumps({"summary": context["summary"], "context_sha256": context["context_sha256"], "manifest": manifest}, indent=2, sort_keys=True))
+        return 0
+
+    context = json.loads(Path(args.context_json).read_text(encoding="utf-8"))
+    result: dict[str, Any] = {}
+    if args.master_rom_id:
+        key = _norm(args.master_rom_id)
+        result["applications"] = [row for row in context["applications"] if row["master_rom_id"] == key]
+    if args.part_number:
+        key = re.sub(r"[^A-Z0-9]", "", _norm(args.part_number))
+        result["part_numbers"] = [row for row in context["part_numbers"] if re.sub(r"[^A-Z0-9]", "", row["part_number"]) == key]
+    if args.image_id:
+        result["images"] = [row for row in context["images"] if row["image_id"] == args.image_id]
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
