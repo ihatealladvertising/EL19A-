@@ -1456451,8 +1456451,8 @@
         "sha256": "eaa5ff414069f511580e5b2caa28a5c07c59a04e72ecd6b00e81c8d5f3f4c09d"
       },
       "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/workbench/rr_roms_reference_index.json": {
-        "bytes": 55137262,
-        "sha256": "66f22e77f492a9b94f42d2f8b3100fbddace46c6aa3b7533230cdfe803127308"
+        "bytes": 55122946,
+        "sha256": "b206803102289ed501da62ce630122cad49586c54a1436545d2c076eb29ca6da"
       },
       "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/workbench/scan_inventory.tsv": {
         "bytes": 51850,
@@ -1456482,6 +1456482,23 @@
     "master_rom_code_rows": 3691,
     "master_rom_groups": 2161,
     "master_rom_ids": 3691,
+    "metadata_normalization_distinct_images": 11294,
+    "metadata_normalization_images_with_engine_code": 85,
+    "metadata_normalization_images_with_model": 85,
+    "metadata_normalization_images_with_normalized_year": 48,
+    "metadata_normalization_images_year_conflicting_sources": 17,
+    "metadata_normalization_images_year_missing": 11209,
+    "metadata_normalization_images_year_two_digit_normalized": 9,
+    "metadata_normalization_images_year_unresolved": 20,
+    "metadata_normalization_join_basis_counts": {
+      "EXACT_CATALOGUE_CODE_MATCH": 49,
+      "EXACT_CATALOGUE_CODE_VIA_ECUID": 14,
+      "EXACT_IN_ECU_FID_INVENTORY": 46
+    },
+    "metadata_normalization_relationship_edges_with_engine_code_a": 2864,
+    "metadata_normalization_relationship_edges_with_engine_code_b": 2028,
+    "metadata_normalization_relationship_edges_with_model_year_a": 633,
+    "metadata_normalization_relationship_edges_with_model_year_b": 816,
     "original_file_inventory_class_counts": {
       "7Z_PACKAGE": 80,
       "ANCILLARY_OR_UNSUPPORTED": 3442,

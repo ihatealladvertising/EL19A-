@@ -29,12 +29,19 @@ if str(_TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(_TOOLS_DIR))
 
 import build_static_indices
+from lib.romtool.processors.sh705x import build_bounded_cfg as _build_bounded_cfg
 from reader_trace_listing_source import (
     DEFAULT_ARCHIVE,
     DEFAULT_MEMBER,
     EXPECTED_ARCHIVE_SHA256,
     EXPECTED_MEMBER_SHA256,
     extract_verified_member,
+)
+from reader_trace_static_flow_adapter import (
+    _build_cfg_state_alternatives,
+    _cfg_resolved_inputs,
+    _cfg_state_consensus,
+    proven_helper_effects_for_rom,
 )
 
 EXPECTED_ROM_MD5 = "46991697c502052752a2cabcb84c9e27"
@@ -566,6 +573,28 @@ def run_batch(
     denominator = build_denominator_reconciliation(target_rows, export_scan, recon_rows, catalog_rows)
     unresolved = build_unresolved_cases(records, target_rows, {normalize_address(c.get("table")) for c in export_scan.get("calls", []) if c.get("table") is not None}, target_index)
 
+    # WO70117: attach path-specific CFG call-state alternatives delivered by the
+    # WO70107 processor/adapter (lib.romtool.processors.sh705x.build_bounded_cfg and
+    # tools/reader_trace_static_flow_adapter) to each canonical batch call. Calls whose
+    # bounded CFG yields no state are recorded explicitly as cfg_unavailable; no
+    # alternative is fabricated and no merge winner is selected.
+    _proven_effects = proven_helper_effects_for_rom("SH7058", rom_sha256)
+    for record in records:
+        call_pc_raw = str(record.get("call_pc") or "")
+        call_pc = int(call_pc_raw, 16)
+        cfg = _build_bounded_cfg(
+            rom_path.read_bytes(),
+            call_pc,
+            helper_effects_by_ea=_proven_effects,
+            default_evidence_ref="ev:cfg-backend-decode",
+        )
+        alternatives = _build_cfg_state_alternatives(cfg.get("call_site_states") or [])
+        record["cfg_state_alternatives"] = alternatives
+        record["cfg_state_consensus"] = _cfg_state_consensus(alternatives)
+        record["cfg_resolved_inputs"] = _cfg_resolved_inputs(alternatives)
+        record["cfg_call_site_state_status"] = "processor_resolved_exact_match" if alternatives else "cfg_unavailable"
+        record["cfg_alternatives_count"] = len(alternatives)
+
     output_dir.mkdir(parents=True, exist_ok=True)
     jsonl_path = output_dir / "per_call_static_flow.jsonl"
     with jsonl_path.open("w", encoding="utf-8", newline="\n") as stream:
@@ -578,8 +607,47 @@ def run_batch(
         "call_instruction", "target_load_pc", "target_register", "resolution_status",
         "target_join_status", "catalog_join_status", "inventory_join_status",
         "index_join_status", "disposition", "path_state_status", "unresolved_boundary",
+        "cfg_call_site_state_status", "cfg_state_consensus", "cfg_alternatives_count",
     ]
     write_tsv(per_call_tsv_path, records, per_call_fields)
+
+    path_state_rows: List[Dict[str, Any]] = []
+    for record in records:
+        consensus = str(record.get("cfg_state_consensus") or "cfg_unavailable")
+        for alternative in record.get("cfg_state_alternatives") or []:
+            path_state_rows.append({
+                "record_id": str(record.get("record_id") or ""),
+                "call_pc": str(record.get("call_pc") or ""),
+                "helper_ea": str(record.get("helper_ea") or ""),
+                "path_variant_id": str(alternative.get("path_variant_id") or ""),
+                "state_id": str(alternative.get("state_id") or ""),
+                "block_id": str(alternative.get("block_id") or ""),
+                "predecessor_block_id": str(alternative.get("predecessor_block_id") or ""),
+                "incoming_edge_id": str(alternative.get("incoming_edge_id") or ""),
+                "branch_condition_node": str(alternative.get("branch_condition_node") or ""),
+                "is_back_edge": "true" if alternative.get("is_back_edge") else "false",
+                "path_status": str(alternative.get("path_status") or ""),
+                "path_basis": str(alternative.get("path_basis") or ""),
+                "path_confidence": str(alternative.get("path_confidence") or ""),
+                "merge_id": str(alternative.get("merge_id") or ""),
+                "merge_at_pc": str(alternative.get("merge_at_pc") or ""),
+                "merge_resolution_status": str(alternative.get("merge_resolution_status") or ""),
+                "merge_confidence": str(alternative.get("merge_confidence") or ""),
+                "helper_entry_arguments": json.dumps(alternative.get("helper_entry_arguments") or [], sort_keys=True, separators=(",", ":")),
+                "delay_slot": json.dumps(alternative.get("delay_slot") or {}, sort_keys=True, separators=(",", ":")),
+                "memory_event_count": str(len(alternative.get("memory_events") or [])),
+                "evidence_refs": "|".join(str(x) for x in alternative.get("evidence_refs") or []),
+                "consensus": consensus,
+            })
+    path_state_path = output_dir / "path_state_alternatives.tsv"
+    path_state_fields = [
+        "record_id", "call_pc", "helper_ea", "path_variant_id", "state_id", "block_id",
+        "predecessor_block_id", "incoming_edge_id", "branch_condition_node", "is_back_edge",
+        "path_status", "path_basis", "path_confidence", "merge_id", "merge_at_pc",
+        "merge_resolution_status", "merge_confidence", "helper_entry_arguments", "delay_slot",
+        "memory_event_count", "evidence_refs", "consensus",
+    ]
+    write_tsv(path_state_path, path_state_rows, path_state_fields)
 
     joins_path = output_dir / "index_joins.tsv"
     join_fields = list(joins[0].keys()) if joins else []
@@ -597,8 +665,8 @@ def run_batch(
         "schema": "reader-trace-batch-manifest-v1",
         "work_order": work_order_id,
         "status": "BOUNDED_STATIC_FLOW_BATCH",
-        "path_state_capability": "UNAVAILABLE",
-        "path_state_follow_on": "CONTROL/WO70104.md",
+        "path_state_capability": "CFG_PATH_SPECIFIC_STATE_ATTACHED",
+        "path_state_follow_on": None,
         "rom": {
             "path": rom_path.as_posix(),
             "md5": rom_md5,
@@ -658,7 +726,7 @@ def run_batch(
         },
         "limitations": [
             "Bounded static-flow extraction only; no SH-2 instruction decoding is performed here.",
-            "CFG path-specific state is not available; call_state is not promoted as path-proven.",
+            "CFG path-specific state is attached per canonical call via bounded SH-7058 CFG; calls without a resolved state are recorded as cfg_unavailable without fabrication.",
             "INDEX joins are exact address joins, not semantic or causal proof.",
             "Unresolved inventory PCs and unmatched catalog rows are preserved explicitly.",
             "No calibration definition, ROM, LST, A2L or workbook was modified.",
@@ -666,13 +734,14 @@ def run_batch(
         "outputs": {
             "per_call_jsonl": jsonl_path.as_posix(),
             "per_call_tsv": per_call_tsv_path.as_posix(),
+            "path_state_alternatives_tsv": path_state_path.as_posix(),
             "index_joins_tsv": joins_path.as_posix(),
             "denominator_reconciliation_tsv": denominator_path.as_posix(),
             "unresolved_cases_tsv": unresolved_path.as_posix(),
             "analysis_cache_json": cache_path.as_posix() if cache_path is not None else None,
         },
     }
-    for path in (jsonl_path, per_call_tsv_path, joins_path, denominator_path, unresolved_path):
+    for path in (jsonl_path, per_call_tsv_path, joins_path, denominator_path, unresolved_path, path_state_path):
         manifest["outputs"][path.name + "_sha256"] = _sha256_file(path)
     manifest_path = output_dir / "reader_trace_batch_manifest.json"
     manifest["manifest_sha256"] = _write_json(manifest_path, manifest)
