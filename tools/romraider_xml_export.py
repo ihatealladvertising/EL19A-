@@ -505,6 +505,300 @@ def generate_romraider_preview(
     return xml_text, provenance_report, validation_report, unresolved_report
 
 
+# ---------------------------------------------------------------------------
+# WO70103: evidence-gated 1D XML preview.
+#
+# A one-dimensional candidate is emitted ONLY when every required check below
+# is PROVEN from target-side evidence: exact address, storage width/type, count,
+# extent, axis/lookup convention, reader mechanics and consumer path. Donor
+# payload/structural similarity can never satisfy a missing target check, and
+# no donor name/unit/conversion/axis label is ever promoted (raw/generic naming
+# and Raw_* scalings only). The released EL19A 1.2 definition is never touched;
+# this writes a separate preview bundle under EVIDENCE/EL19A_XML_PREVIEW.
+# ---------------------------------------------------------------------------
+
+SCHEMA_XML_PREVIEW_V1 = "el19a-1d-evidence-gated-xml-preview-v1"
+PREVIEW_DEFAULT_OUTDIR = Path("EVIDENCE/EL19A_XML_PREVIEW")
+PREVIEW_XML_NAME = "EL19A_1D_preview.xml"
+
+REQUIRED_ONE_D_CHECKS: Tuple[str, ...] = (
+    "address",
+    "storage_type",
+    "count",
+    "extent",
+    "axis_lookup_convention",
+    "reader_mechanics",
+    "consumer",
+)
+
+
+def _preview_table_type(is_scalar: bool) -> str:
+    """RomRaider 1D is a single scalar cell; a 1D array is a 2D table with one axis."""
+    return "1D" if is_scalar else "2D"
+
+
+def _axis_points_from_gate(check: dict) -> List[str]:
+    """Deterministic axis <data> points from a PROVEN axis/lookup check."""
+    model = check.get("axis_model") or {}
+    kind = str(model.get("kind") or "")
+    count = int(model.get("point_count") or 0)
+    if kind == "explicit_axis":
+        pts = model.get("points")
+        if isinstance(pts, list) and pts:
+            return [str(p) for p in pts]
+        return []
+    if kind == "implicit_uniform":
+        start = int(model.get("start") or 0)
+        step_num = model.get("step_numerator")
+        step_den = model.get("step_denominator")
+        step = (float(step_num) / float(step_den)) if (step_num is not None and step_den) else float(model.get("step") or 1)
+        out: List[str] = []
+        for i in range(max(count, 0)):
+            v = start + i * step
+            out.append(str(int(v)) if float(v).is_integer() else repr(v))
+        return out
+    return []
+
+
+def generate_evidence_gated_1d_preview(
+    stage3_report: dict,
+    *,
+    out_dir: Path = PREVIEW_DEFAULT_OUTDIR,
+    xml_name: str = PREVIEW_XML_NAME,
+    romid_override: Optional[dict] = None,
+) -> dict:
+    """Build a deterministic, evidence-gated 1D preview bundle from a Stage 3 report.
+
+    Returns a result dict; the caller persists the returned files. No input file
+    (including the released 1.2 XML) is modified.
+    """
+    records = stage3_report.get("records", [])
+    target = stage3_report.get("target", {})
+    decoded_sha = target.get("decoded_rom_sha256") or ""
+    ecuid = (romid_override or {}).get("ecuid") or "EL19A"
+    memmodel = (romid_override or {}).get("memmodel") or "SH7058"
+    xmlid = (romid_override or {}).get("xmlid") or f"PREVIEW_1D_{ecuid}_{(decoded_sha or '00000000')[:8]}"
+
+    root = ET.Element("roms")
+    rom_el = ET.SubElement(root, "rom")
+    romid_el = ET.SubElement(rom_el, "romid")
+    for k, v in {
+        "xmlid": xmlid,
+        "internalidaddress": (romid_override or {}).get("internalidaddress") or "0x00000",
+        "internalidstring": (romid_override or {}).get("internalidstring") or ecuid,
+        "ecuid": ecuid,
+        "make": (romid_override or {}).get("make") or "Nissan",
+        "model": (romid_override or {}).get("model") or "SH705x_Target_1DPreview",
+        "memmodel": memmodel,
+        "endian": "Big",
+        "filesize": "0kb",
+    }.items():
+        ET.SubElement(romid_el, k).text = str(v)
+    rom_el.append(ET.Comment(
+        f" WO70103 EVIDENCE-GATED 1D PREVIEW ({SCHEMA_XML_PREVIEW_V1}) | "
+        f"decoded_sha256={decoded_sha} | PREVIEW ONLY, NOT A RELEASE BASELINE "
+    ))
+
+    declared_scalings: Dict[str, dict] = {sspec["name"]: dict(sspec) for sspec in RAW_SCALINGS.values()}
+    for sspec in RAW_SCALINGS.values():
+        ET.SubElement(rom_el, "scaling", sspec)
+
+    emitted: List[dict] = []
+    held: List[dict] = []
+    used_names: Dict[str, int] = defaultdict(int)
+
+    for rec in records:
+        gate = (rec.get("evidence_dimensions") or {}).get("one_d_gate_input") or {}
+        addr_hex = rec.get("address_hex") or (gate.get("address_hex"))
+        if not gate.get("is_one_dimensional"):
+            continue  # only 1D candidates are in scope for this preview
+        checks = gate.get("checks") or {}
+        failed = [n for n in REQUIRED_ONE_D_CHECKS if (checks.get(n) or {}).get("status") != "PROVEN"]
+        if failed:
+            held.append({
+                "address": rec.get("address"),
+                "address_hex": addr_hex,
+                "geometry": rec.get("geometry"),
+                "hold_status": (rec.get("integrated_confidence") or {}).get("hold_status"),
+                "failed_checks": failed,
+                "check_statuses": {n: (checks.get(n) or {}).get("status") for n in REQUIRED_ONE_D_CHECKS},
+                "reason": "one or more required target-side checks are not PROVEN",
+            })
+            continue
+
+        is_scalar = bool(gate.get("is_scalar"))
+        etype = gate.get("element_type") or "uint16"
+        dim1 = int(gate.get("dim1") or 1)
+        dim2 = int(gate.get("dim2") or 1)
+        count = int(gate.get("count") or (dim1 * dim2))
+        raw_sc = RAW_SCALINGS.get(etype, RAW_SCALINGS["uint16"])
+        scaling_name = raw_sc["name"]
+        t_type = _preview_table_type(is_scalar)
+
+        # Raw/generic naming only: donor semantics are never used here.
+        base_name = f"RAW_{addr_hex}_{rec.get('helper_kinds') or 'TBL'}_{etype}_{dim1}x{dim2}"
+        used_names[base_name] += 1
+        final_name = base_name if used_names[base_name] == 1 else f"{base_name} #{used_names[base_name]}"
+
+        t_attrs = {
+            "name": final_name,
+            "category": "WO70103 Evidence-Gated 1D Preview (Raw)",
+            "type": t_type,
+            "scaling": scaling_name,
+            "storageaddress": addr_hex,
+            "storagetype": etype if etype in RAW_SCALINGS else "uint16",
+            "endian": "big",
+        }
+        if t_type == "2D":
+            # RomRaider 2D single-axis: sizey = element count, one Static Y Axis.
+            t_attrs["sizey"] = str(count)
+        else:
+            t_attrs["sizex"] = "1"
+            t_attrs["sizey"] = "1"
+        tbl_el = ET.SubElement(rom_el, "table", t_attrs)
+
+        axis_points: List[str] = []
+        if t_type == "2D":
+            axis_points = _axis_points_from_gate(checks.get("axis_lookup_convention") or {})
+            st = "Static Y Axis"
+            ax_el = ET.SubElement(tbl_el, "table", {
+                "name": f"Implicit Axis ({addr_hex})",
+                "type": st,
+                "scaling": "Raw_UWORD",
+                "storagetype": "uint16",
+                "endian": "big",
+                "sizey": str(count),
+            })
+            pts = axis_points if axis_points else [str(i) for i in range(count)]
+            for p in pts:
+                ET.SubElement(ax_el, "data").text = str(p)
+
+        emitted.append({
+            "xml_name": final_name,
+            "address": rec.get("address"),
+            "address_hex": addr_hex,
+            "geometry": rec.get("geometry"),
+            "element_type": etype,
+            "count": count,
+            "table_type": t_type,
+            "scaling": scaling_name,
+            "name_source": "raw_placeholder",
+            "axis_points": len(axis_points),
+            "is_target_proof": False,
+        })
+
+    _indent_xml(root)
+    xml_text = '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode") + "\n"
+    validation = validate_romraider_xml(xml_text, emitted_records=emitted)
+
+    one_d_total = sum(1 for r in records if ((r.get("evidence_dimensions") or {}).get("one_d_gate_input") or {}).get("is_one_dimensional"))
+    eligible_total = sum(1 for r in records if (r.get("integrated_confidence") or {}).get("preview_eligible_1d"))
+    coverage_audit = {
+        "one_dimensional_candidates": one_d_total,
+        "preview_eligible_by_gate": eligible_total,
+        "emitted": len(emitted),
+        "held": len(held),
+        "coverage_gap": max(one_d_total - len(emitted) - len(held), 0),
+        "note": (
+            "Emitted rows require all seven target-side checks PROVEN. Held rows are 1D "
+            "candidates blocked by at least one unproven check. Donor/structural similarity "
+            "never substitutes for a missing target check."
+        ),
+    }
+
+    result = {
+        "schema": SCHEMA_XML_PREVIEW_V1,
+        "target_rom_sha256": decoded_sha,
+        "xmlid": xmlid,
+        "preview_only": True,
+        "is_target_proof": False,
+        "out_dir": str(out_dir),
+        "xml_name": xml_name,
+        "xml_text": xml_text,
+        "emitted": emitted,
+        "held": held,
+        "validation": validation,
+        "coverage_audit": coverage_audit,
+        "pinned_baseline": (stage3_report.get("evidence_integration") or {}).get("pinned_baseline", {}),
+    }
+    return result
+
+
+def write_evidence_gated_1d_bundle(result: dict, out_dir: Optional[Path] = None) -> Dict[str, str]:
+    """Persist the preview XML, manifest, validation, coverage audit and held report."""
+    base = Path(out_dir or result["out_dir"])
+    base.mkdir(parents=True, exist_ok=True)
+    xml_path = base / result["xml_name"]
+    manifest_path = base / "EL19A_1D_preview_manifest.json"
+    validation_path = base / "EL19A_1D_preview_validation.json"
+    audit_path = base / "EL19A_1D_preview_coverage_audit.json"
+    held_path = base / "EL19A_1D_preview_held_and_excluded.json"
+    report_path = base / "EL19A_1D_preview_report.md"
+
+    xml_path.write_text(result["xml_text"], encoding="utf-8", newline="\n")
+    xml_sha = hashlib.sha256(result["xml_text"].encode("utf-8")).hexdigest()
+    validation_path.write_text(json.dumps(result["validation"], indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+
+    manifest = {
+        "schema": SCHEMA_XML_PREVIEW_V1,
+        "preview_only": True,
+        "is_target_proof": False,
+        "target_rom_sha256": result["target_rom_sha256"],
+        "xmlid": result["xmlid"],
+        "files": {
+            xml_path.name: {"sha256": xml_sha, "bytes": len(result["xml_text"].encode("utf-8"))},
+        },
+        "emitted_count": len(result["emitted"]),
+        "held_count": len(result["held"]),
+        "pinned_baseline": result.get("pinned_baseline", {}),
+        "policy": "raw/generic naming and Raw_* scalings only; no donor semantics promoted",
+    }
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    audit_path.write_text(json.dumps(result["coverage_audit"], indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    held_path.write_text(json.dumps({"held": result["held"]}, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+
+    lines = [
+        "# EL19A Evidence-Gated 1D XML Preview (WO70103)",
+        "",
+        f"- **Schema:** `{SCHEMA_XML_PREVIEW_V1}`",
+        f"- **Target SHA-256:** `{result['target_rom_sha256']}`",
+        f"- **Preview only:** `true` (not a release baseline; released 1.2 XML untouched)",
+        f"- **Emitted 1D tables:** {len(result['emitted'])}",
+        f"- **Held 1D candidates:** {len(result['held'])}",
+        f"- **Structural validation valid:** {result['validation'].get('valid')}",
+        "",
+        "Every emitted object required all seven target-side checks PROVEN "
+        "(address, storage_type, count, extent, axis_lookup_convention, reader_mechanics, consumer). "
+        "Donor/structural similarity never substitutes for a missing target check, and no donor "
+        "name/unit/conversion/axis label is promoted.",
+        "",
+        "## Coverage audit",
+        "",
+        f"- one_dimensional_candidates: {result['coverage_audit']['one_dimensional_candidates']}",
+        f"- preview_eligible_by_gate: {result['coverage_audit']['preview_eligible_by_gate']}",
+        f"- emitted: {result['coverage_audit']['emitted']}",
+        f"- held: {result['coverage_audit']['held']}",
+        "",
+    ]
+    if result["held"]:
+        lines.append("## Held 1D candidates (address — failed checks)")
+        lines.append("")
+        for h in result["held"]:
+            lines.append(f"- `{h['address_hex']}` ({h.get('geometry')}) — {', '.join(h['failed_checks'])}")
+        lines.append("")
+    report_path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+
+    return {
+        "xml": str(xml_path),
+        "manifest": str(manifest_path),
+        "validation": str(validation_path),
+        "coverage_audit": str(audit_path),
+        "held": str(held_path),
+        "report": str(report_path),
+        "xml_sha256": xml_sha,
+    }
+
+
 SUPPORTED_STORAGE_WIDTHS = {"uint8": 1, "int8": 1, "uint16": 2, "int16": 2}
 
 

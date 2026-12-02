@@ -219,6 +219,13 @@ class Stage3FullCorpusTests(unittest.TestCase):
             family_profiles_tsv=inputs["profile_tsv"],
             family_components_tsv=inputs["components_tsv"],
             family_run_summary=inputs["family_run_summary"],
+            per_call_static_flow=inputs.get("per_call_static_flow"),
+            map_consumer_trace=inputs.get("map_consumer_trace"),
+            reader_trace_v02_dir=inputs.get("reader_trace_v02_dir"),
+            compu_verification_tsv=inputs.get("compu_verification_tsv"),
+            a2l_anchor_crosswalk_tsv=inputs.get("a2l_anchor_crosswalk_tsv"),
+            xml_baseline=inputs.get("xml_baseline"),
+            xml_baseline_manifest=inputs.get("xml_baseline_manifest"),
             target_sha256=inputs["target_sha"],
         )
 
@@ -313,6 +320,142 @@ class Stage3FullCorpusTests(unittest.TestCase):
                     wo70027_tsv=None,
                     wo70046_tsv=None,
                 )
+
+
+class Stage3EvidenceDimensionTests(unittest.TestCase):
+    """WO70103: additive dimensions never replace the 4-axis composite; missing
+    target reader/consumer proof holds a 1D candidate and donor/structural
+    evidence cannot override it."""
+
+    def _ctx(self, root, *, with_reader=True, with_consumer=True):
+        # per-call static flow: one MATCHED row with an unresolved path state
+        pc = root / "per_call_static_flow.jsonl"
+        row = {
+            "record_id": "RTB-000001", "call_pc_hex": "0x0648D8", "helper_ea": "0x022FAC",
+            "helper_symbol": "sub_22FAC", "helper_kind": "2D_AXIS", "call_form": "bl",
+            "target_register": "r4", "target_load_pc": "0x0648D4",
+            "resolution_status": "candidate_pointer_resolved", "target_join_status": "MATCHED",
+            "target_ea": 0x10F8A,
+            "path_state_status": "UNAVAILABLE_CFG_PATH_SPECIFIC_STATE",
+            "raw_registers": {"r4": {"hex": "0x10F8A", "value": 69514}, "r5": {"hex": None, "value": None}, "r6": {"hex": None, "value": None}},
+            "target_candidate": {"address": "0x10F8A", "dim1": 32, "dim2": 1, "element_type": "uint16"},
+            "canonical_reconciliation": [{"match_classification": "EXACT"}],
+            "unresolved_boundary": [],
+        }
+        pc.write_text(json.dumps(row) + "\n", encoding="utf-8")
+
+        # consumer trace
+        cg = root / "map_consumer_trace_v1.tsv"
+        cg_fields = ["row_id", "map_id", "map_address", "map_extent_bytes", "map_geometry",
+                     "result_path", "call_pc", "reader_variant", "axis_x_address", "axis_y_address",
+                     "query_x_source", "query_y_source", "transform_chain", "first_consumer_pc",
+                     "first_consumer_operation", "branch_or_selector_context", "structural_confidence",
+                     "semantic_confidence", "tuneability_status", "evidence_anchors", "unresolved_boundary"]
+        cg_rows = [{
+            "row_id": "MC-1", "map_id": "MAP:1", "map_address": "0x10F8A", "map_extent_bytes": "64",
+            "map_geometry": "32x1", "result_path": "R", "call_pc": "0x0648D8", "reader_variant": "v1",
+            "axis_x_address": "", "axis_y_address": "", "query_x_source": "", "query_y_source": "",
+            "transform_chain": "raw->s16", "first_consumer_pc": "0x064A00",
+            "first_consumer_operation": "store", "branch_or_selector_context": "",
+            "structural_confidence": "HIGH", "semantic_confidence": "MEDIUM",
+            "tuneability_status": "TUNEABLE", "evidence_anchors": "ev:1", "unresolved_boundary": "",
+        }] if with_consumer else []
+        write_tsv(cg, cg_fields, cg_rows)
+
+        # reader trace v0.2
+        rt_dir = root / "READER_TRACE_V0_2"
+        rt_dir.mkdir(parents=True, exist_ok=True)
+        if with_reader:
+            doc = {
+                "schema_version": "reader-trace-v0.2",
+                "target_object": {"ea": 0x10F8A, "dimensions": [32, 1], "byte_extent": 64, "address_space": "rom_ea"},
+                "call_state": {
+                    "ram_inputs": [{"address": "0xFFFF84B8", "width": "16", "role": "query"}],
+                    "register_inputs": [], "consumer_refs": ["consumer-648a6"],
+                    "argument_contract": {"basis": "proven"},
+                },
+                "lookup_contract": {
+                    "axis_model": {"kind": "explicit_axis", "point_count": 32, "strictly_increasing": True,
+                                   "reconciliation_status": "PROVEN", "points": list(range(32))},
+                    "interpolation": {"method": "fixed_point"},
+                },
+                "helper_effects": [{"register_effects": {"status": "proven"}}],
+                "semantic_disposition": {"physical_identity": "unresolved", "promotion": "not_supported"},
+                "coverage": {}, "unresolved_boundaries": [], "resolved_boundaries": [],
+            }
+            (rt_dir / "EL19A_F501_10F8A.reader_trace.v0_2.json").write_text(json.dumps(doc), encoding="utf-8")
+
+        # compu verification: exact named donor identity (donor side only)
+        cp = root / "compu_verification_v1.tsv"
+        cp_fields = ["verification_id", "target_address", "exact_link", "match_basis", "donor_family",
+                     "donor_symbol", "donor_address", "target_storage", "donor_storage", "target_points",
+                     "donor_points", "donor_compu_method", "donor_normal_form", "donor_scale", "donor_unit",
+                     "target_affine_ops", "disposition", "matched_factors", "missing_factors", "contradictions"]
+        cp_rows = [{
+            "verification_id": "CMV-0092", "target_address": "0x10F8A", "exact_link": "YES",
+            "match_basis": "EXACT_PAYLOAD_SAME_GEOMETRY_TYPED_DONOR_V6", "donor_family": "V6",
+            "donor_symbol": "mLNKRAT", "donor_address": "0x0A912", "target_storage": "UWORD",
+            "donor_storage": "UWORD", "target_points": "32", "donor_points": "32",
+            "donor_compu_method": "COMP_0130", "donor_normal_form": "x*(400/11)", "donor_scale": "",
+            "donor_unit": "deg", "target_affine_ops": "[]", "disposition": "PARTIAL_MATCH_MISSING_FACTOR",
+            "matched_factors": "storage=UWORD; point_count=32", "missing_factors": "conversion application",
+            "contradictions": "",
+        }]
+        write_tsv(cp, cp_fields, cp_rows)
+
+        return {
+            "per_call_static_flow": pc,
+            "map_consumer_trace": cg,
+            "reader_trace_v02_dir": rt_dir,
+            "compu_verification_tsv": cp,
+            "a2l_anchor_crosswalk_tsv": None,
+            "xml_baseline": None,
+            "xml_baseline_manifest": None,
+        }
+
+    def _tc(self):
+        return {"element_type": "uint16", "element_width_bytes": "2", "dim1": "32", "dim2": "1",
+                "byte_length": "64", "element_count": "32", "structural_status": "TARGET_VERIFIED",
+                "export_eligibility_status": "ELIGIBLE", "address_space": "rom_ea"}
+
+    def _ctx_loaded(self, root, **kw):
+        raw = self._ctx(root, **kw)
+        return {
+            "per_call": stage3.load_per_call_static_flow(raw["per_call_static_flow"]),
+            "consumer": stage3.load_map_consumer_trace(raw["map_consumer_trace"]),
+            "reader": stage3.load_reader_trace_v02(raw["reader_trace_v02_dir"]),
+            "compu": stage3.load_compu_verification(raw["compu_verification_tsv"]),
+            "anchors": stage3.load_a2l_anchor_crosswalk(raw["a2l_anchor_crosswalk_tsv"]),
+        }
+
+    def test_complete_target_evidence_makes_candidate_preview_eligible(self):
+        with tempfile.TemporaryDirectory() as td:
+            ctx = self._ctx_loaded(Path(td))
+            d = stage3._build_evidence_dimensions(0x10F8A, self._tc(), ctx)
+            gate = d["evidence_dimensions"]["one_d_gate_input"]
+            self.assertEqual(d["integrated_confidence"]["hold_status"], "PREVIEW_ELIGIBLE_1D")
+            self.assertTrue(d["integrated_confidence"]["preview_eligible_1d"])
+            self.assertEqual(d["integrated_confidence"]["failed_one_d_checks"], [])
+            # donor identity present but never target proof
+            self.assertFalse(d["evidence_dimensions"]["exact_donor_identity"]["is_target_proof"])
+
+    def test_missing_reader_and_consumer_hold_candidate(self):
+        with tempfile.TemporaryDirectory() as td:
+            ctx = self._ctx_loaded(Path(td), with_reader=False, with_consumer=False)
+            d = stage3._build_evidence_dimensions(0x10F8A, self._tc(), ctx)
+            self.assertFalse(d["integrated_confidence"]["preview_eligible_1d"])
+            self.assertIn("reader_mechanics", d["integrated_confidence"]["failed_one_d_checks"])
+            self.assertIn("consumer", d["integrated_confidence"]["failed_one_d_checks"])
+
+    def test_donor_and_structural_evidence_cannot_override_missing_target_proof(self):
+        with tempfile.TemporaryDirectory() as td:
+            ctx = self._ctx_loaded(Path(td), with_reader=False, with_consumer=False)
+            tc = self._tc()
+            # even an exact named donor + verified structure must not make it eligible
+            d = stage3._build_evidence_dimensions(0x10F8A, tc, ctx)
+            self.assertEqual(d["evidence_dimensions"]["exact_donor_identity"]["status"], stage3.DIMENSION_PROVEN)
+            self.assertFalse(d["integrated_confidence"]["preview_eligible_1d"])
+            self.assertTrue(d["evidence_dimensions"]["exact_donor_identity"]["is_target_proof"] is False)
 
 
 if __name__ == "__main__":

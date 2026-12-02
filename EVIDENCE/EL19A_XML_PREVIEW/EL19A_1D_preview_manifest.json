@@ -1,0 +1,23 @@
+{
+  "emitted_count": 0,
+  "files": {
+    "EL19A_1D_preview.xml": {
+      "bytes": 1281,
+      "sha256": "af57b6f5b69ba366a00ce3af8f0d3430eab75164d43fd8d964b9de4427de595f"
+    }
+  },
+  "held_count": 246,
+  "is_target_proof": false,
+  "pinned_baseline": {
+    "manifest_path": "CALIBRATIONS\\EL19A_1.2_manifest.md",
+    "manifest_sha256": "308be8c23b66e88b6caeaf9342aa0e4d1cdb038c8d23f04e315162a519c3b33d",
+    "note": "Released EL19A 1.2 baseline is read-only and untouched by Stage 3.",
+    "xml_path": "CALIBRATIONS\\EL19A_1.2.xml",
+    "xml_sha256": "30061e984ada9d9eb7aa16a0f944d799ca21ead72bf86973ebfd91346e030ede"
+  },
+  "policy": "raw/generic naming and Raw_* scalings only; no donor semantics promoted",
+  "preview_only": true,
+  "schema": "el19a-1d-evidence-gated-xml-preview-v1",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "xmlid": "PREVIEW_1D_EL19A_bfe037e8"
+}

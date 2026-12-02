@@ -538,6 +538,869 @@ def _evaluate_monotonic_bracket(
     }
 
 
+# ---------------------------------------------------------------------------
+# WO70103: additive evidence-dimension layer.
+#
+# Five independent dimensions are carried alongside the original four-axis
+# composite score: call-site state, typed RAM access, consumer path, exact
+# donor identity and target-transform agreement. They never replace or rescale
+# `composite_stage3_score`; missing or conflicting dimensions stay visible and
+# must hold a candidate rather than vanish into an aggregate.
+# ---------------------------------------------------------------------------
+
+SCHEMA_STAGE3_EVIDENCE = "el19a-stage3-evidence-dimensions-v1"
+
+DIMENSION_PROVEN = "PROVEN"
+DIMENSION_PARTIAL = "PARTIAL"
+DIMENSION_UNAVAILABLE = "UNAVAILABLE"
+DIMENSION_CONFLICT = "CONFLICT"
+
+EVIDENCE_DIMENSION_NAMES: Tuple[str, ...] = (
+    "call_site_state",
+    "typed_ram_access",
+    "consumer_path",
+    "exact_donor_identity",
+    "target_transform_agreement",
+)
+
+ONE_D_REQUIRED_CHECKS: Tuple[str, ...] = (
+    "address",
+    "storage_type",
+    "count",
+    "extent",
+    "axis_lookup_convention",
+    "reader_mechanics",
+    "consumer",
+)
+
+DEFAULT_PER_CALL_STATIC_FLOW = Path("EVIDENCE/READER_TRACE_BATCH/per_call_static_flow.jsonl")
+DEFAULT_MAP_CONSUMER_TRACE = Path("EVIDENCE/EL19A_TARGETED_MAP_CONSUMERS/map_consumer_trace_v1.tsv")
+DEFAULT_READER_TRACE_V02_DIR = Path("EVIDENCE/READER_TRACE_V0_2")
+DEFAULT_COMPU_VERIFICATION_TSV = Path(
+    "EVIDENCE/COMPU_METHOD_TARGET_VERIFICATION/compu_method_target_verification_v1.tsv"
+)
+DEFAULT_A2L_ANCHOR_CROSSWALK_TSV = Path(
+    "EVIDENCE/A2L_FUNCTION_ANCHORS/a2l_function_anchors_v1_donor_target_crosswalk.tsv"
+)
+PINNED_XML_BASELINE = Path("CALIBRATIONS/EL19A_1.2.xml")
+PINNED_XML_BASELINE_MANIFEST = Path("CALIBRATIONS/EL19A_1.2_manifest.md")
+
+_STORAGE_WIDTHS = {"uint8": 1, "int8": 1, "uint16": 2, "int16": 2}
+
+
+def _sha256_file(path: Optional[Path]) -> str:
+    if path is None:
+        return ""
+    p = Path(path)
+    if not p.is_file():
+        return ""
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def _split_factor_list(raw: Any) -> List[str]:
+    if raw is None:
+        return []
+    if isinstance(raw, (list, tuple)):
+        return [str(x).strip() for x in raw if str(x).strip()]
+    return [part.strip() for part in str(raw).split(";") if part.strip()]
+
+
+def _json_list_opt(raw: Any) -> List[Any]:
+    if isinstance(raw, list):
+        return raw
+    if isinstance(raw, str) and raw.strip():
+        try:
+            parsed = json.loads(raw)
+        except json.JSONDecodeError:
+            return []
+        return parsed if isinstance(parsed, list) else []
+    return []
+
+
+def _dim(status: str, *, basis: str = "", evidence_refs: Optional[Sequence[str]] = None,
+         detail: str = "", evidence_scope: str = "", **extra: Any) -> Dict[str, Any]:
+    dim: Dict[str, Any] = {
+        "status": status,
+        "basis": basis,
+        "evidence_scope": evidence_scope,
+        "evidence_refs": list(evidence_refs or []),
+        "detail": detail,
+    }
+    dim.update(extra)
+    return dim
+
+
+def _blank_evidence_input() -> Dict[str, Any]:
+    return {"available": False, "path": "", "sha256": "", "rows_total": 0, "by_address": {}}
+
+
+def load_per_call_static_flow(path: Optional[Path]) -> Dict[str, Any]:
+    """Load WO70099 per-call static flow rows, keyed by joined target address."""
+    out = _blank_evidence_input()
+    if path is None:
+        out["status"] = "NOT_SUPPLIED"
+        return out
+    p = Path(path)
+    if not p.is_file():
+        out["status"] = "MISSING_INPUT"
+        return out
+    out.update({"available": True, "status": "LOADED", "path": str(p), "sha256": _sha256_file(p)})
+    by_addr: Dict[int, List[dict]] = defaultdict(list)
+    with p.open("r", encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            out["rows_total"] += 1
+            ea = _parse_int_opt(row.get("target_ea"))
+            if ea is None:
+                ea = _parse_int_opt(row.get("table_hex"))
+            if ea is None or str(row.get("target_join_status") or "") != "MATCHED":
+                continue
+            recon = row.get("canonical_reconciliation") or []
+            by_addr[ea].append({
+                "record_id": str(row.get("record_id") or ""),
+                "call_pc_hex": str(row.get("call_pc_hex") or ""),
+                "helper_ea": str(row.get("helper_ea") or ""),
+                "helper_symbol": str(row.get("helper_symbol") or ""),
+                "helper_kind": str(row.get("helper_kind") or ""),
+                "call_form": str(row.get("call_form") or ""),
+                "target_register": row.get("target_register"),
+                "target_load_pc": str(row.get("target_load_pc") or ""),
+                "resolution_status": str(row.get("resolution_status") or ""),
+                "path_state_status": str(row.get("path_state_status") or ""),
+                "raw_registers": row.get("raw_registers") or {},
+                "target_candidate": row.get("target_candidate") or {},
+                "canonical_match_classifications": sorted({
+                    str(r.get("match_classification") or "")
+                    for r in recon if r.get("match_classification")
+                }),
+                "unresolved_boundary": [str(x) for x in (row.get("unresolved_boundary") or [])],
+            })
+    out["by_address"] = dict(by_addr)
+    out["distinct_addresses"] = len(by_addr)
+    out["rows_matched"] = sum(len(v) for v in by_addr.values())
+    return out
+
+
+def load_map_consumer_trace(path: Optional[Path]) -> Dict[str, Any]:
+    """Load WO70094 targeted map-consumer rows, keyed by map address."""
+    out = _blank_evidence_input()
+    if path is None:
+        out["status"] = "NOT_SUPPLIED"
+        return out
+    p = Path(path)
+    if not p.is_file():
+        out["status"] = "MISSING_INPUT"
+        return out
+    out.update({"available": True, "status": "LOADED", "path": str(p), "sha256": _sha256_file(p)})
+    by_addr: Dict[int, List[dict]] = defaultdict(list)
+    for row in _read_tsv(p):
+        out["rows_total"] += 1
+        addr = _parse_int_opt(row.get("map_address"))
+        if addr is None:
+            continue
+        by_addr[addr].append({
+            "row_id": str(row.get("row_id") or ""),
+            "map_id": str(row.get("map_id") or ""),
+            "map_extent_bytes": _parse_int_opt(row.get("map_extent_bytes")),
+            "map_geometry": str(row.get("map_geometry") or ""),
+            "result_path": str(row.get("result_path") or ""),
+            "call_pc": str(row.get("call_pc") or ""),
+            "reader_variant": str(row.get("reader_variant") or ""),
+            "axis_x_address": str(row.get("axis_x_address") or ""),
+            "axis_y_address": str(row.get("axis_y_address") or ""),
+            "query_x_source": str(row.get("query_x_source") or ""),
+            "query_y_source": str(row.get("query_y_source") or ""),
+            "transform_chain": str(row.get("transform_chain") or ""),
+            "first_consumer_pc": str(row.get("first_consumer_pc") or ""),
+            "first_consumer_operation": str(row.get("first_consumer_operation") or ""),
+            "branch_or_selector_context": str(row.get("branch_or_selector_context") or ""),
+            "structural_confidence": str(row.get("structural_confidence") or ""),
+            "semantic_confidence": str(row.get("semantic_confidence") or ""),
+            "tuneability_status": str(row.get("tuneability_status") or ""),
+            "evidence_anchors": str(row.get("evidence_anchors") or ""),
+            "unresolved_boundary": str(row.get("unresolved_boundary") or ""),
+        })
+    out["by_address"] = dict(by_addr)
+    out["distinct_addresses"] = len(by_addr)
+    return out
+
+
+def load_reader_trace_v02(directory: Optional[Path]) -> Dict[str, Any]:
+    """Load exact-address Reader Trace v0.2 JSON documents keyed by target EA."""
+    out = _blank_evidence_input()
+    out["documents"] = []
+    if directory is None:
+        out["status"] = "NOT_SUPPLIED"
+        return out
+    d = Path(directory)
+    if not d.is_dir():
+        out["status"] = "MISSING_INPUT"
+        return out
+    by_addr: Dict[int, dict] = {}
+    docs: List[dict] = []
+    for p in sorted(d.glob("*.json"), key=lambda x: x.name):
+        raw = p.read_bytes()
+        doc = json.loads(raw.decode("utf-8"))
+        target = doc.get("target_object") or {}
+        ea = _parse_int_opt(target.get("ea"))
+        if ea is None:
+            continue
+        entry = {
+            "source_path": str(p),
+            "sha256": hashlib.sha256(raw).hexdigest(),
+            "schema_version": str(doc.get("schema_version") or ""),
+            "target_object": target,
+            "call_state": doc.get("call_state") or {},
+            "lookup_contract": doc.get("lookup_contract") or {},
+            "helper_effects": doc.get("helper_effects") or [],
+            "semantic_disposition": doc.get("semantic_disposition") or {},
+            "coverage": doc.get("coverage") or {},
+            "unresolved_boundaries": doc.get("unresolved_boundaries") or [],
+            "resolved_boundaries": doc.get("resolved_boundaries") or [],
+        }
+        by_addr[ea] = entry
+        docs.append({"address_hex": _fmt_addr(ea), "source_path": str(p),
+                     "sha256": entry["sha256"], "schema_version": entry["schema_version"]})
+    out.update({
+        "available": True,
+        "status": "LOADED",
+        "path": str(d),
+        "by_address": by_addr,
+        "documents": docs,
+        "rows_total": len(docs),
+        "distinct_addresses": len(by_addr),
+    })
+    return out
+
+
+def load_compu_verification(path: Optional[Path]) -> Dict[str, Any]:
+    """Load WO70102 donor compu-method verification rows keyed by target address."""
+    out = _blank_evidence_input()
+    if path is None:
+        out["status"] = "NOT_SUPPLIED"
+        return out
+    p = Path(path)
+    if not p.is_file():
+        out["status"] = "MISSING_INPUT"
+        return out
+    out.update({"available": True, "status": "LOADED", "path": str(p), "sha256": _sha256_file(p)})
+    by_addr: Dict[int, List[dict]] = defaultdict(list)
+    for row in _read_tsv(p):
+        out["rows_total"] += 1
+        addr = _parse_int_opt(row.get("target_address"))
+        if addr is None:
+            continue
+        by_addr[addr].append({
+            "verification_id": str(row.get("verification_id") or ""),
+            "exact_link": str(row.get("exact_link") or ""),
+            "match_basis": str(row.get("match_basis") or ""),
+            "donor_family": str(row.get("donor_family") or ""),
+            "donor_symbol": str(row.get("donor_symbol") or ""),
+            "donor_address": str(row.get("donor_address") or ""),
+            "target_storage": str(row.get("target_storage") or ""),
+            "donor_storage": str(row.get("donor_storage") or ""),
+            "target_points": _parse_int_opt(row.get("target_points")),
+            "donor_points": _parse_int_opt(row.get("donor_points")),
+            "donor_compu_method": str(row.get("donor_compu_method") or ""),
+            "donor_normal_form": str(row.get("donor_normal_form") or ""),
+            "donor_scale": str(row.get("donor_scale") or ""),
+            "donor_unit": str(row.get("donor_unit") or ""),
+            "target_affine_ops": _json_list_opt(row.get("target_affine_ops")),
+            "disposition": str(row.get("disposition") or ""),
+            "matched_factors": _split_factor_list(row.get("matched_factors")),
+            "missing_factors": _split_factor_list(row.get("missing_factors")),
+            "contradictions": _split_factor_list(row.get("contradictions")),
+        })
+    out["by_address"] = dict(by_addr)
+    out["distinct_addresses"] = len(by_addr)
+    return out
+
+
+def load_a2l_anchor_crosswalk(path: Optional[Path]) -> Dict[str, Any]:
+    """Load WO70101 anchor crosswalk rows keyed by target address."""
+    out = _blank_evidence_input()
+    if path is None:
+        out["status"] = "NOT_SUPPLIED"
+        return out
+    p = Path(path)
+    if not p.is_file():
+        out["status"] = "MISSING_INPUT"
+        return out
+    out.update({"available": True, "status": "LOADED", "path": str(p), "sha256": _sha256_file(p)})
+    by_addr: Dict[int, List[dict]] = defaultdict(list)
+    for row in _read_tsv(p):
+        out["rows_total"] += 1
+        addr = _parse_int_opt(row.get("target_address"))
+        if addr is None:
+            continue
+        by_addr[addr].append({
+            "donor_family": str(row.get("donor_family") or ""),
+            "donor_symbol": str(row.get("donor_symbol") or ""),
+            "donor_address": str(row.get("donor_address") or ""),
+            "rank_tier": str(row.get("rank_tier") or ""),
+            "match_basis": str(row.get("match_basis") or ""),
+            "donor_payload_sha256": str(row.get("donor_payload_sha256") or ""),
+        })
+    out["by_address"] = dict(by_addr)
+    out["distinct_addresses"] = len(by_addr)
+    return out
+
+
+def _is_exact_payload_basis(basis: str) -> bool:
+    return str(basis or "").startswith("EXACT_PAYLOAD_SAME_GEOMETRY")
+
+
+def _is_named_symbol(symbol: str) -> bool:
+    return bool(symbol) and symbol.strip().upper() not in ("", "NONE", "UNKNOWN")
+
+
+def _build_evidence_dimensions(el_addr: int, tc: dict, ctx: Dict[str, Any]) -> Dict[str, Any]:
+    """Build the five additive dimensions plus the 1D export-gate input for one record."""
+    addr_hex = _fmt_addr(el_addr)
+    etype = str(tc.get("element_type") or "")
+    width = _parse_int_opt(tc.get("element_width_bytes")) or 1
+    dim1 = _parse_int_opt(tc.get("dim1")) or 1
+    dim2 = _parse_int_opt(tc.get("dim2")) or 1
+    count = dim1 * dim2
+    blen = _parse_int_opt(tc.get("byte_length")) or (count * width)
+    element_count = _parse_int_opt(tc.get("element_count"))
+    structural_status = str(tc.get("structural_status") or "")
+    export_elig = str(tc.get("export_eligibility_status") or "")
+    address_space = str(tc.get("address_space") or "rom_ea")
+
+    call_rows = ctx["per_call"]["by_address"].get(el_addr, [])
+    rt = ctx["reader"]["by_address"].get(el_addr)
+    consumer_rows = ctx["consumer"]["by_address"].get(el_addr, [])
+    compu_rows = ctx["compu"]["by_address"].get(el_addr, [])
+    anchor_rows = ctx["anchors"]["by_address"].get(el_addr, [])
+
+    # ---- 1. Call-site state ----
+    call_pcs = sorted({r["call_pc_hex"] for r in call_rows if r.get("call_pc_hex")})
+    helper_symbols = sorted({r["helper_symbol"] for r in call_rows if r.get("helper_symbol")})
+    helper_kinds = sorted({r["helper_kind"] for r in call_rows if r.get("helper_kind")})
+    path_states = sorted({r["path_state_status"] for r in call_rows if r.get("path_state_status")})
+    resolution_statuses = sorted({r["resolution_status"] for r in call_rows if r.get("resolution_status")})
+    resolved = [r for r in call_rows if str(r.get("resolution_status") or "").startswith("candidate")]
+    path_known = bool(path_states) and all(
+        ps not in ("", "UNAVAILABLE_CFG_PATH_SPECIFIC_STATE") for ps in path_states
+    )
+    if not call_rows:
+        call_site = _dim(
+            DIMENSION_UNAVAILABLE,
+            basis="no per-call static-flow row for target address",
+            detail="No bounded target call-site record joins this address.",
+        )
+    else:
+        status = DIMENSION_PROVEN if (resolved and path_known) else DIMENSION_PARTIAL
+        call_site = _dim(
+            status,
+            basis="target_rom_static_flow",
+            evidence_scope="target_rom",
+            evidence_refs=sorted({r["record_id"] for r in call_rows if r.get("record_id")}),
+            detail=(
+                "Call site resolved to a candidate calibration pointer; "
+                + ("path-specific state proven." if path_known
+                   else "CFG path-specific state unavailable, so call-site state is partial.")
+            ),
+            call_row_count=len(call_rows),
+            call_pcs=call_pcs,
+            helper_symbols=helper_symbols,
+            helper_kinds=helper_kinds,
+            target_registers=sorted({str(r.get("target_register")) for r in call_rows if r.get("target_register") is not None}),
+            target_load_pcs=sorted({r["target_load_pc"] for r in call_rows if r["target_load_pc"]}),
+            resolution_statuses=resolution_statuses,
+            path_state_statuses=path_states,
+            path_state_proven=path_known,
+            canonical_match_classifications=sorted({
+                c for r in call_rows for c in (r.get("canonical_match_classifications") or [])
+            }),
+            unresolved_boundaries=sorted({b for r in call_rows for b in (r.get("unresolved_boundary") or [])}),
+        )
+
+    # ---- 2. Typed RAM access ----
+    ram_inputs = list(((rt or {}).get("call_state") or {}).get("ram_inputs") or [])
+    typed_reads = [
+        x for x in ram_inputs
+        if str(x.get("width") or "").strip().lower() not in ("", "unknown")
+    ]
+    typed_call_args: Dict[str, dict] = {}
+    for r in call_rows:
+        for reg, val in (r.get("raw_registers") or {}).items():
+            if isinstance(val, dict) and val.get("hex"):
+                typed_call_args[reg] = {"hex": val.get("hex"), "value": val.get("value")}
+    register_inputs = ((rt or {}).get("call_state") or {}).get("register_inputs") or []
+    if typed_reads:
+        ram_status = DIMENSION_PROVEN
+        ram_detail = "Typed RAM query/read widths are recorded."
+    elif ram_inputs or typed_call_args or register_inputs:
+        ram_status = DIMENSION_PARTIAL
+        ram_detail = (
+            "Typed pointer/query registers exist but at least one RAM read has unknown width "
+            "or the query source is only partially reconstructed."
+        )
+    else:
+        ram_status = DIMENSION_UNAVAILABLE
+        ram_detail = "No typed RAM access record for this address."
+    typed_ram = _dim(
+        ram_status,
+        basis="reader_trace_v0_2_and_callsite_register_window" if rt else "callsite_register_window",
+        evidence_scope="target_rom",
+        evidence_refs=([str(((rt or {}).get("source_path")))] if rt else []),
+        detail=ram_detail,
+        typed_ram_reads=ram_inputs,
+        typed_ram_read_count=len(typed_reads),
+        typed_call_argument_registers=typed_call_args,
+        register_query_inputs=list(register_inputs),
+        query_inputs_present=False,
+    )
+
+    # ---- 3. Consumer path ----
+    if consumer_rows:
+        sem_join = " ".join(str(r.get("semantic_confidence") or "") for r in consumer_rows).upper()
+        if "HIGH" in sem_join or "MEDIUM" in sem_join:
+            consumer_status = DIMENSION_PROVEN
+        else:
+            consumer_status = DIMENSION_PARTIAL
+        consumer_path = _dim(
+            consumer_status,
+            basis="targeted_map_consumer_trace",
+            evidence_scope="target_rom",
+            evidence_refs=sorted({r["row_id"] for r in consumer_rows if r.get("row_id")}),
+            detail="A bounded first-consumer operation is recorded for this address.",
+            consumers=[{
+                "row_id": r["row_id"],
+                "call_pc": r["call_pc"],
+                "transform_chain": r["transform_chain"],
+                "first_consumer_pc": r["first_consumer_pc"],
+                "first_consumer_operation": r["first_consumer_operation"],
+                "branch_or_selector_context": r["branch_or_selector_context"],
+                "structural_confidence": r["structural_confidence"],
+                "semantic_confidence": r["semantic_confidence"],
+                "tuneability_status": r["tuneability_status"],
+                "unresolved_boundary": r["unresolved_boundary"],
+            } for r in consumer_rows],
+        )
+    elif rt and ((rt.get("call_state") or {}).get("consumer_refs")):
+        consumer_path = _dim(
+            DIMENSION_PARTIAL,
+            basis="reader_trace_v0_2_consumer_reference",
+            evidence_scope="target_rom",
+            evidence_refs=[str(rt.get("source_path") or "")],
+            detail=(
+                "A first consumer reference is recorded, but the bounded path stops inside "
+                "the same routine or before a named physical output."
+            ),
+            consumer_refs=list(((rt.get("call_state") or {}).get("consumer_refs") or [])),
+            coverage=rt.get("coverage") or {},
+            unresolved_boundaries=[
+                b for b in (rt.get("unresolved_boundaries") or [])
+                if "consumer" in str(b.get("boundary_id") or "").lower()
+                or "consumer" in str(b.get("reason") or "").lower()
+            ],
+        )
+    else:
+        consumer_path = _dim(
+            DIMENSION_UNAVAILABLE,
+            basis="no consumer trace for target address",
+            detail="No first-consumer path is recorded for this address.",
+        )
+
+    # ---- 4. Exact donor identity (donor-side, never target proof) ----
+    identities: set = set()
+    payload_only = 0
+    donor_only = 0
+    donor_rows_detail: List[dict] = []
+    for r in compu_rows:
+        sym = str(r.get("donor_symbol") or "").strip()
+        basis = str(r.get("match_basis") or "")
+        exact = str(r.get("exact_link") or "").upper() == "YES"
+        if exact and _is_exact_payload_basis(basis) and _is_named_symbol(sym):
+            identities.add((str(r.get("donor_family") or ""), sym))
+        elif exact and _is_exact_payload_basis(basis):
+            payload_only += 1
+        elif str(r.get("disposition") or "") == "DONOR_ONLY" or basis == "DONOR_NAME_HYPOTHESIS_ONLY":
+            donor_only += 1
+        donor_rows_detail.append({
+            "verification_id": r["verification_id"],
+            "donor_family": r["donor_family"],
+            "donor_symbol": r["donor_symbol"],
+            "donor_address": r["donor_address"],
+            "match_basis": basis,
+            "exact_link": r["exact_link"],
+            "disposition": r["disposition"],
+        })
+    for r in anchor_rows:
+        sym = str(r.get("donor_symbol") or "").strip()
+        if _is_exact_payload_basis(r.get("match_basis", "")) and _is_named_symbol(sym):
+            identities.add((str(r.get("donor_family") or ""), sym))
+    distinct_symbols = sorted({s for _, s in identities})
+    if len(distinct_symbols) > 1:
+        donor_id_status = DIMENSION_PARTIAL
+        donor_id_detail = "Multiple distinct named donor identities join this address; identity is ambiguous."
+    elif identities:
+        donor_id_status = DIMENSION_PROVEN
+        donor_id_detail = "One exact-payload, same-geometry named donor identity joins this address."
+    elif payload_only or donor_only:
+        donor_id_status = DIMENSION_PARTIAL
+        donor_id_detail = "Donor payload or name evidence exists but no single named exact identity is established."
+    else:
+        donor_id_status = DIMENSION_UNAVAILABLE
+        donor_id_detail = "No exact donor identity record joins this address."
+    exact_donor = _dim(
+        donor_id_status,
+        basis="donor_cross_architecture_identity",
+        evidence_scope="donor_cross_architecture",
+        evidence_refs=[r["verification_id"] for r in compu_rows],
+        detail=donor_id_detail,
+        donor_identities=[{"donor_family": fam, "donor_symbol": sym} for fam, sym in sorted(identities)],
+        payload_only_rows=payload_only,
+        donor_only_rows=donor_only,
+        donor_rows=donor_rows_detail,
+        is_target_proof=False,
+    )
+
+    # ---- 5. Target-transform agreement ----
+    transform_rows: List[dict] = []
+    any_contradiction = False
+    dispositions: set = set()
+    for r in compu_rows:
+        if r.get("contradictions"):
+            any_contradiction = True
+        if r.get("disposition"):
+            dispositions.add(str(r["disposition"]))
+        transform_rows.append({
+            "verification_id": r["verification_id"],
+            "donor_family": r["donor_family"],
+            "donor_symbol": r["donor_symbol"],
+            "donor_compu_method": r["donor_compu_method"],
+            "donor_normal_form": r["donor_normal_form"],
+            "donor_scale": r["donor_scale"],
+            "donor_unit": r["donor_unit"],
+            "target_affine_ops": r["target_affine_ops"],
+            "disposition": r["disposition"],
+            "matched_factors": r["matched_factors"],
+            "missing_factors": r["missing_factors"],
+            "contradictions": r["contradictions"],
+        })
+    if any_contradiction:
+        transform_status = DIMENSION_CONFLICT
+        transform_detail = "Donor and target transform evidence disagree for this address."
+    elif "MATCH" in dispositions:
+        transform_status = DIMENSION_PROVEN
+        transform_detail = "Target arithmetic and donor transform agree."
+    elif dispositions & {"PARTIAL_MATCH_MISSING_FACTOR", "DONOR_ONLY"}:
+        transform_status = DIMENSION_PARTIAL
+        transform_detail = (
+            "A donor compu method is recorded, but the target-side conversion/units are not "
+            "reconstructed and the parser-vs-ASAM coefficient discrepancy remains unresolved."
+        )
+    else:
+        transform_status = DIMENSION_UNAVAILABLE
+        transform_detail = "No target-transform agreement evidence joins this address."
+    target_transform = _dim(
+        transform_status,
+        basis="donor_compu_method_vs_target_arithmetic",
+        evidence_scope="donor_plus_target_arithmetic",
+        evidence_refs=[r["verification_id"] for r in compu_rows],
+        detail=transform_detail,
+        rows=transform_rows,
+        parser_normal_form_discrepancy=sorted({
+            m for r in compu_rows for m in r.get("missing_factors", [])
+            if "RAT_FUNC" in m or "parser" in m.lower()
+        }),
+        is_target_proof=(transform_status == DIMENSION_PROVEN),
+    )
+
+    # ---- 1D export-gate input ----
+    is_scalar = dim1 == 1 and dim2 == 1
+    is_one_dimensional = min(dim1, dim2) == 1
+
+    address_check = _dim(
+        DIMENSION_PROVEN if (address_space == "rom_ea" and el_addr >= 0) else DIMENSION_UNAVAILABLE,
+        detail=f"address_space={address_space}; address={addr_hex}",
+    )
+    width_expected = _STORAGE_WIDTHS.get(etype)
+    storage_proven = (
+        width_expected == width
+        and structural_status.startswith("TARGET_")
+        and "VERIFIED" in structural_status
+    )
+    storage_check = _dim(
+        DIMENSION_PROVEN if storage_proven else (
+            DIMENSION_PARTIAL if width_expected is not None else DIMENSION_UNAVAILABLE
+        ),
+        detail=(
+            f"element_type={etype}; width={width}; structural_status={structural_status or 'unset'}"
+        ),
+        element_type=etype,
+        width=width,
+        structural_status=structural_status,
+    )
+    count_ok = count >= 1 and (element_count is None or element_count == count)
+    count_check = _dim(
+        DIMENSION_PROVEN if count_ok else DIMENSION_PARTIAL,
+        detail=f"dim1={dim1}; dim2={dim2}; count={count}; element_count={element_count}",
+        count=count,
+    )
+    extent_ok = blen == count * width and (not structural_status or "VERIFIED" in structural_status)
+    extent_check = _dim(
+        DIMENSION_PROVEN if extent_ok else DIMENSION_PARTIAL,
+        detail=f"byte_length={blen}; expected={count * width}; end_exclusive={_fmt_addr(el_addr + blen)}",
+        byte_length=blen,
+        end_exclusive=el_addr + blen,
+    )
+
+    lookup = (rt or {}).get("lookup_contract") or {}
+    axis_model = lookup.get("axis_model") or {}
+    interpolation = lookup.get("interpolation") or {}
+    if is_scalar:
+        axis_check = _dim(
+            DIMENSION_PROVEN,
+            basis="scalar_single_cell",
+            detail="Single-cell table; there is no axis dimension to establish.",
+            axis_model={"kind": "scalar_single_cell", "point_count": 1},
+            interpolation={},
+        )
+    elif axis_model:
+        kind = str(axis_model.get("kind") or "")
+        reconciliation = str(axis_model.get("reconciliation_status") or "")
+        axis_count = _parse_int_opt(axis_model.get("point_count"))
+        recon_conflict = "conflict" in reconciliation.lower()
+        explicit_ok = (
+            kind == "explicit_axis"
+            and bool(axis_model.get("strictly_increasing"))
+            and bool(interpolation.get("method"))
+            and (axis_count is None or axis_count == count)
+        )
+        implicit_ok = (
+            kind == "implicit_uniform"
+            and not recon_conflict
+            and (axis_count is None or axis_count == count)
+            and bool(interpolation.get("method"))
+        )
+        if explicit_ok or implicit_ok:
+            axis_status = DIMENSION_PROVEN
+            axis_detail = f"Axis/lookup convention proven ({kind})."
+        else:
+            axis_status = DIMENSION_CONFLICT if recon_conflict else DIMENSION_PARTIAL
+            axis_detail = (
+                f"Axis/lookup convention not complete ({kind or 'unknown'}; "
+                f"reconciliation_status={reconciliation or 'unset'})."
+            )
+        axis_check = _dim(
+            axis_status,
+            basis="reader_trace_v0_2_lookup_contract",
+            detail=axis_detail,
+            axis_model=axis_model,
+            interpolation=interpolation,
+        )
+    else:
+        axis_check = _dim(
+            DIMENSION_UNAVAILABLE,
+            basis="no reader-trace axis/lookup model",
+            detail="Axis and lookup convention are not reconstructed for this address.",
+        )
+
+    if rt:
+        effects = (rt.get("helper_effects") or [{}])[0] if (rt.get("helper_effects") or []) else {}
+        register_effects = effects.get("register_effects") or {}
+        argument_contract = (rt.get("call_state") or {}).get("argument_contract") or {}
+        reader_proven = (
+            str(register_effects.get("status") or "").lower() == "proven"
+            and str(argument_contract.get("basis") or "").lower() == "proven"
+        )
+        reader_check = _dim(
+            DIMENSION_PROVEN if reader_proven else DIMENSION_PARTIAL,
+            basis="reader_trace_v0_2_helper_contract",
+            evidence_refs=[str(rt.get("source_path") or "")],
+            detail=(
+                "Helper register effects and argument contract are proven."
+                if reader_proven else
+                "Helper contract is reported but register effects or argument basis are not independently proven."
+            ),
+            helper_effects=register_effects,
+            argument_contract=argument_contract,
+        )
+    else:
+        reader_check = _dim(
+            DIMENSION_UNAVAILABLE,
+            basis="no reader-trace helper contract",
+            detail="Reader mechanics are not reconstructed for this address.",
+        )
+
+    consumer_check = _dim(
+        consumer_path["status"],
+        basis=consumer_path.get("basis", ""),
+        detail=consumer_path.get("detail", ""),
+        consumer_refs=consumer_path.get("consumer_refs", []),
+    )
+
+    donor_semantics_used = False
+    target_semantics = {
+        "name": {"status": DIMENSION_UNAVAILABLE, "detail": "No target-verified EL19A name."},
+        "units": {"status": DIMENSION_UNAVAILABLE, "detail": "No target-verified units."},
+        "conversion": {"status": transform_status if transform_status == DIMENSION_PROVEN else DIMENSION_UNAVAILABLE,
+                       "detail": "Target conversion requires proven target arithmetic."},
+        "axis_label": {"status": DIMENSION_UNAVAILABLE, "detail": "No target-verified physical axis label."},
+        "semantic_xml_allowed": False,
+        "donor_semantics_used": donor_semantics_used,
+        "policy": "raw/generic naming and Raw_* scalings only unless each semantic field is target-verified",
+    }
+
+    checks = {
+        "address": address_check,
+        "storage_type": storage_check,
+        "count": count_check,
+        "extent": extent_check,
+        "axis_lookup_convention": axis_check,
+        "reader_mechanics": reader_check,
+        "consumer": consumer_check,
+    }
+    failed_checks = [name for name in ONE_D_REQUIRED_CHECKS if checks[name]["status"] != DIMENSION_PROVEN]
+    dimensions = {
+        "call_site_state": call_site,
+        "typed_ram_access": typed_ram,
+        "consumer_path": consumer_path,
+        "exact_donor_identity": exact_donor,
+        "target_transform_agreement": target_transform,
+    }
+    conflicts = [name for name, dim in dimensions.items() if dim["status"] == DIMENSION_CONFLICT]
+    conflicts.extend([name for name, dim in checks.items() if dim["status"] == DIMENSION_CONFLICT])
+
+    weights = {
+        "call_site_state": (18.0, 7.0),
+        "typed_ram_access": (16.0, 6.0),
+        "consumer_path": (22.0, 8.0),
+        "exact_donor_identity": (12.0, 4.0),
+        "target_transform_agreement": (18.0, 6.0),
+    }
+    score = 0.0
+    for name, dim in dimensions.items():
+        proven_w, partial_w = weights[name]
+        if dim["status"] == DIMENSION_PROVEN:
+            score += proven_w
+        elif dim["status"] == DIMENSION_PARTIAL:
+            score += partial_w
+    score -= 15.0 * len(set(conflicts))
+    score = round(max(0.0, min(100.0, score)), 2)
+
+    if conflicts:
+        hold_status = "HOLD_EVIDENCE_CONFLICT"
+    elif not is_one_dimensional:
+        hold_status = "HOLD_NOT_ONE_DIMENSIONAL_PREVIEW_SCOPE"
+    elif not failed_checks:
+        hold_status = "PREVIEW_ELIGIBLE_1D"
+    else:
+        hold_status = "HOLD_MISSING_" + failed_checks[0].upper()
+
+    integrated = {
+        "score": score,
+        "score_is_additive": True,
+        "note": "Additive evidence layer; composite_stage3_score is unchanged.",
+        "component_weights": {k: {"proven": v[0], "partial": v[1]} for k, v in weights.items()},
+        "conflicts": sorted(set(conflicts)),
+        "proven_dimension_count": sum(1 for d in dimensions.values() if d["status"] == DIMENSION_PROVEN),
+        "partial_dimension_count": sum(1 for d in dimensions.values() if d["status"] == DIMENSION_PARTIAL),
+        "failed_one_d_checks": failed_checks,
+        "preview_eligible_1d": hold_status == "PREVIEW_ELIGIBLE_1D",
+        "hold_status": hold_status,
+        "is_target_proof": False,
+        "donor_evidence_is_target_proof": False,
+    }
+    one_d_gate_input = {
+        "schema": SCHEMA_STAGE3_EVIDENCE,
+        "address": el_addr,
+        "address_hex": addr_hex,
+        "address_space": address_space,
+        "is_one_dimensional": is_one_dimensional,
+        "is_scalar": is_scalar,
+        "element_type": etype,
+        "width": width,
+        "dim1": dim1,
+        "dim2": dim2,
+        "count": count,
+        "extent_bytes": blen,
+        "end_exclusive": el_addr + blen,
+        "structural_status": structural_status,
+        "export_eligibility_status": export_elig,
+        "checks": checks,
+        "dimension_statuses": {k: v["status"] for k, v in dimensions.items()},
+        "target_semantics": target_semantics,
+        "hold_status": hold_status,
+        "failed_checks": failed_checks,
+    }
+
+    return {
+        "evidence_dimensions": {**dimensions, "one_d_gate_input": one_d_gate_input},
+        "integrated_confidence": integrated,
+    }
+
+
+def summarize_evidence_integration(ctx: Dict[str, Any], records: Sequence[dict],
+                                   baseline: Dict[str, Any]) -> Dict[str, Any]:
+    """Aggregate the additive layer into deterministic provenance and gap counts."""
+    dimension_counts: Dict[str, Dict[str, int]] = {}
+    for name in EVIDENCE_DIMENSION_NAMES:
+        counts = Counter(r["evidence_dimensions"][name]["status"] for r in records)
+        dimension_counts[name] = dict(sorted(counts.items()))
+    hold_counts = Counter(r["integrated_confidence"]["hold_status"] for r in records)
+    failed_counts: Counter = Counter()
+    for r in records:
+        for name in r["integrated_confidence"]["failed_one_d_checks"]:
+            failed_counts[name] += 1
+    one_d = [r for r in records if r["evidence_dimensions"]["one_d_gate_input"]["is_one_dimensional"]]
+    eligible = [r for r in one_d if r["integrated_confidence"]["preview_eligible_1d"]]
+    with_consumer = [r for r in records if r["evidence_dimensions"]["consumer_path"]["status"] != DIMENSION_UNAVAILABLE]
+    with_reader = [r for r in records if r["evidence_dimensions"]["typed_ram_access"]["basis"] != "callsite_register_window"
+                   or r["evidence_dimensions"]["typed_ram_access"]["status"] != DIMENSION_UNAVAILABLE]
+    with_call = [r for r in records if r["evidence_dimensions"]["call_site_state"]["status"] != DIMENSION_UNAVAILABLE]
+    with_donor = [r for r in records if r["evidence_dimensions"]["exact_donor_identity"]["status"] != DIMENSION_UNAVAILABLE]
+    with_transform = [r for r in records if r["evidence_dimensions"]["target_transform_agreement"]["status"] != DIMENSION_UNAVAILABLE]
+    return {
+        "schema": SCHEMA_STAGE3_EVIDENCE,
+        "inputs": {
+            key: {
+                "available": ctx[key].get("available", False),
+                "status": ctx[key].get("status", ""),
+                "path": ctx[key].get("path", ""),
+                "sha256": ctx[key].get("sha256", ""),
+                "rows_total": ctx[key].get("rows_total", 0),
+                "distinct_addresses": ctx[key].get("distinct_addresses", 0),
+            }
+            for key in ("per_call", "consumer", "reader", "compu", "anchors")
+        },
+        "dimension_status_counts": dimension_counts,
+        "hold_status_counts": dict(sorted(hold_counts.items())),
+        "one_d_required_check_failure_counts": dict(sorted(failed_counts.items())),
+        "denominator": {
+            "records": len(records),
+            "one_dimensional_candidates": len(one_d),
+            "one_dimensional_preview_eligible": len(eligible),
+            "had_call_site_row": len(with_call),
+            "had_typed_ram_or_pointer_row": len(with_reader),
+            "had_consumer_path": len(with_consumer),
+            "had_donor_identity": len(with_donor),
+            "had_target_transform_or_donor_transform": len(with_transform),
+        },
+        "denominator_gaps": [
+            f"{len(records) - len(with_call)} records have no per-call static-flow row.",
+            f"{len(records) - len(with_reader)} records have no typed RAM/query record.",
+            f"{len(records) - len(with_consumer)} records have no bounded consumer path.",
+            f"{len(records) - len(with_transform)} records have no target-transform evidence.",
+            f"{len(one_d) - len(eligible)} one-dimensional candidates are held by the strict WO70103 preview gate.",
+        ],
+        "pinned_baseline": baseline,
+        "policy_note": (
+            "This additive layer is stricter than the permanent raw/provisional definition policy: "
+            "the WO70103 1D preview requires proven target reader and consumer evidence, while the "
+            "released raw/provisional definition path is governed separately and is not changed here."
+        ),
+    }
+
+
 def run_stage3_crossmatch(
     *,
     register_json: Path = DEFAULT_REGISTER_JSON,
@@ -556,6 +1419,13 @@ def run_stage3_crossmatch(
     family_profiles_tsv: Optional[Path] = DEFAULT_FAMILY_PROFILES_TSV,
     family_components_tsv: Optional[Path] = DEFAULT_FAMILY_COMPONENTS_TSV,
     family_run_summary: Optional[Path] = None,
+    per_call_static_flow: Optional[Path] = DEFAULT_PER_CALL_STATIC_FLOW,
+    map_consumer_trace: Optional[Path] = DEFAULT_MAP_CONSUMER_TRACE,
+    reader_trace_v02_dir: Optional[Path] = DEFAULT_READER_TRACE_V02_DIR,
+    compu_verification_tsv: Optional[Path] = DEFAULT_COMPU_VERIFICATION_TSV,
+    a2l_anchor_crosswalk_tsv: Optional[Path] = DEFAULT_A2L_ANCHOR_CROSSWALK_TSV,
+    xml_baseline: Optional[Path] = PINNED_XML_BASELINE,
+    xml_baseline_manifest: Optional[Path] = PINNED_XML_BASELINE_MANIFEST,
     target_sha256: str = PINNED_EL19A_SHA256,
 ) -> dict:
     """Build the unified deterministic Stage 3 cross-match report across all 4 axes."""
@@ -564,6 +1434,23 @@ def run_stage3_crossmatch(
         r for r in (reg_doc.get("records") or []) if r.get("record_class") == "TARGET_CANDIDATE"
     ]
     target_candidates.sort(key=lambda r: _parse_int_opt(r.get("address")) or 0)
+
+    # WO70103: additive evidence-dimension inputs. Each loader degrades to a
+    # status rather than raising, so a missing input is reported, never hidden.
+    evidence_ctx: Dict[str, Any] = {
+        "per_call": load_per_call_static_flow(per_call_static_flow),
+        "consumer": load_map_consumer_trace(map_consumer_trace),
+        "reader": load_reader_trace_v02(reader_trace_v02_dir),
+        "compu": load_compu_verification(compu_verification_tsv),
+        "anchors": load_a2l_anchor_crosswalk(a2l_anchor_crosswalk_tsv),
+    }
+    baseline_hashes = {
+        "xml_path": str(xml_baseline or ""),
+        "xml_sha256": _sha256_file(xml_baseline),
+        "manifest_path": str(xml_baseline_manifest or ""),
+        "manifest_sha256": _sha256_file(xml_baseline_manifest),
+        "note": "Released EL19A 1.2 baseline is read-only and untouched by Stage 3.",
+    }
 
     # Calibration bytes reconstructed from annotated LST archive for non-constant curves/maps
     cal_bytes = reconstruct_cal_slice_from_lst(lst_archive) if Path(lst_archive).exists() else b""
@@ -1284,6 +2171,7 @@ def run_stage3_crossmatch(
             stage2_tag = "IN_RELEASE1" if is_r1 else "CONSTANT_OR_ZERO"
 
         tier_counts[priority_tier] += 1
+        evidence_dims = _build_evidence_dimensions(el_addr, tc, evidence_ctx)
         records_out.append({
             "address_hex": addr_hex,
             "address": el_addr,
@@ -1346,6 +2234,7 @@ def run_stage3_crossmatch(
                 "pearson_hit_count": len(m4r_pearson_hits),
                 "leads": m4r_all_hits,
             },
+            **evidence_dims,
             "evidence_class": "stage3_multi_axis_lead_index",
             "is_target_proof": False,
         })
@@ -1417,6 +2306,7 @@ def run_stage3_crossmatch(
         },
         "anchor_chain": anchor_chain,
         "juke_anchor_chain": juke_anchor_chain,
+        "evidence_integration": summarize_evidence_integration(evidence_ctx, records_out, baseline_hashes),
         "records": records_out,
         "epistemic_note": (
             "All donor XML/A2L/ROM/WO70046/M4R entries are strictly non-authoritative leads "
@@ -1462,6 +2352,15 @@ TSV_FIELDS: Tuple[str, ...] = (
     "m4r_hits",
     "top_m4r_leads",
     "is_target_proof",
+    "ev_call_site_state",
+    "ev_typed_ram_access",
+    "ev_consumer_path",
+    "ev_exact_donor_identity",
+    "ev_target_transform_agreement",
+    "ev_integrated_confidence_score",
+    "ev_hold_status",
+    "ev_failed_one_d_checks",
+    "ev_preview_eligible_1d",
 )
 
 
@@ -1514,6 +2413,15 @@ def to_tsv_rows(report: dict) -> List[Dict[str, Any]]:
                 for m in a4["leads"][:2]
             ),
             "is_target_proof": "FALSE",
+            "ev_call_site_state": rec["evidence_dimensions"]["call_site_state"]["status"],
+            "ev_typed_ram_access": rec["evidence_dimensions"]["typed_ram_access"]["status"],
+            "ev_consumer_path": rec["evidence_dimensions"]["consumer_path"]["status"],
+            "ev_exact_donor_identity": rec["evidence_dimensions"]["exact_donor_identity"]["status"],
+            "ev_target_transform_agreement": rec["evidence_dimensions"]["target_transform_agreement"]["status"],
+            "ev_integrated_confidence_score": rec["integrated_confidence"]["score"],
+            "ev_hold_status": rec["integrated_confidence"]["hold_status"],
+            "ev_failed_one_d_checks": ";".join(rec["integrated_confidence"]["failed_one_d_checks"]),
+            "ev_preview_eligible_1d": str(rec["integrated_confidence"]["preview_eligible_1d"]).upper(),
         })
     return rows
 
@@ -1603,6 +2511,31 @@ def render_markdown_summary(report: dict) -> str:
     ]
     _emit_table("Top Missing-from-Release-1 Unresolved Leads (`is_target_proof=False`)", missing_top, 25)
     _emit_table("Top Release-1 Semantic-Unresolved Multi-Axis Leads (`is_target_proof=False`)", r1_top, 25)
+    ev = report.get("evidence_integration") or {}
+    if ev:
+        lines.extend(["## WO70103 Additive Evidence Dimensions", ""])
+        lines.append(
+            "The five dimensions below are additive. They never alter "
+            "`composite_stage3_score`; missing or conflicting evidence stays visible."
+        )
+        lines.append("")
+        for name, counts in (ev.get("dimension_status_counts") or {}).items():
+            counts_txt = ", ".join(f"{k}={v}" for k, v in counts.items())
+            lines.append(f"- **{name}:** {counts_txt}")
+        lines.append("")
+        den = ev.get("denominator") or {}
+        lines.append(
+            f"- **1D preview gate:** {den.get('one_dimensional_preview_eligible', 0)} of "
+            f"{den.get('one_dimensional_candidates', 0)} one-dimensional candidates eligible; "
+            f"{den.get('records', 0)} records total."
+        )
+        hold = ev.get("hold_status_counts") or {}
+        if hold:
+            lines.append("- **Hold status counts:** " + ", ".join(f"{k}={v}" for k, v in hold.items()))
+        gaps = ev.get("denominator_gaps") or []
+        for g in gaps:
+            lines.append(f"- {g}")
+        lines.append("")
     lines.extend([f"> **Epistemic Boundary:** {report['epistemic_note']}", ""])
     return "\n".join(lines)
 
@@ -1622,6 +2555,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--family-profiles-tsv", default=str(DEFAULT_FAMILY_PROFILES_TSV))
     ap.add_argument("--family-components-tsv", default=str(DEFAULT_FAMILY_COMPONENTS_TSV))
     ap.add_argument("--family-run-summary", default=str(DEFAULT_FAMILY_RUN_SUMMARY))
+    ap.add_argument("--per-call-static-flow", default=str(DEFAULT_PER_CALL_STATIC_FLOW))
+    ap.add_argument("--map-consumer-trace", default=str(DEFAULT_MAP_CONSUMER_TRACE))
+    ap.add_argument("--reader-trace-v02-dir", default=str(DEFAULT_READER_TRACE_V02_DIR))
+    ap.add_argument("--compu-verification-tsv", default=str(DEFAULT_COMPU_VERIFICATION_TSV))
+    ap.add_argument("--a2l-anchor-crosswalk-tsv", default=str(DEFAULT_A2L_ANCHOR_CROSSWALK_TSV))
+    ap.add_argument("--xml-baseline", default=str(PINNED_XML_BASELINE))
+    ap.add_argument("--xml-baseline-manifest", default=str(PINNED_XML_BASELINE_MANIFEST))
     ap.add_argument("--out-json", default="EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.json")
     ap.add_argument("--out-tsv", default="EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.tsv")
     ap.add_argument("--out-md", default="EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.md")
@@ -1660,6 +2600,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         family_profiles_tsv=Path(args.family_profiles_tsv),
         family_components_tsv=Path(args.family_components_tsv),
         family_run_summary=Path(args.family_run_summary),
+        per_call_static_flow=Path(args.per_call_static_flow),
+        map_consumer_trace=Path(args.map_consumer_trace),
+        reader_trace_v02_dir=Path(args.reader_trace_v02_dir),
+        compu_verification_tsv=Path(args.compu_verification_tsv),
+        a2l_anchor_crosswalk_tsv=Path(args.a2l_anchor_crosswalk_tsv),
+        xml_baseline=Path(args.xml_baseline),
+        xml_baseline_manifest=Path(args.xml_baseline_manifest),
     )
     atomic_write_json(Path(args.out_json), report)
     _write_tsv(Path(args.out_tsv), TSV_FIELDS, to_tsv_rows(report))
@@ -1672,6 +2619,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "out_tsv": args.out_tsv,
         "out_md": args.out_md,
         "summary": report["summary"],
+        "evidence_integration": report["evidence_integration"]["denominator"],
         "lst_bytes_verified": report["provenance"]["lst_bytes_verified"],
         "lst_bytes_mismatch": report["provenance"]["lst_bytes_mismatch"],
     }, indent=2, sort_keys=True))

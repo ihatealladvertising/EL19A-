@@ -1,0 +1,8 @@
+{
+  "coverage_gap": 0,
+  "emitted": 0,
+  "held": 246,
+  "note": "Emitted rows require all seven target-side checks PROVEN. Held rows are 1D candidates blocked by at least one unproven check. Donor/structural similarity never substitutes for a missing target check.",
+  "one_dimensional_candidates": 246,
+  "preview_eligible_by_gate": 0
+}

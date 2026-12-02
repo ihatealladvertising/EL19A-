@@ -97,4 +97,22 @@ Signal hits across the unresolved non-constant cohort:
 | `0x0E4D4` | `4x1` (uint8) | [P] Idle Operating Correction Gain Curve ( | **64.75** | `T1B` | 541=30 donors/6 comps, R=30, 1TV1B=0, 1JF51A=0 | - | mDMPN (0x0C926) | - |
 | `0x104EC` | `8x1` (uint16) | [P] Engine Operating Correction Curve (104 | **62.0** | `T1B` | 541=23 donors/5 comps, R=0, 1TV1B=2, 1JF51A=2 | - | mTVTBASE (0x0DCCA) | Ctp_owe_toil (r=0.99356) |
 
+## WO70103 Additive Evidence Dimensions
+
+The five dimensions below are additive. They never alter `composite_stage3_score`; missing or conflicting evidence stays visible.
+
+- **call_site_state:** PARTIAL=291
+- **typed_ram_access:** PARTIAL=291
+- **consumer_path:** PARTIAL=3, PROVEN=3, UNAVAILABLE=285
+- **exact_donor_identity:** PARTIAL=17, PROVEN=30, UNAVAILABLE=244
+- **target_transform_agreement:** PARTIAL=2, UNAVAILABLE=289
+
+- **1D preview gate:** 0 of 246 one-dimensional candidates eligible; 291 records total.
+- **Hold status counts:** HOLD_EVIDENCE_CONFLICT=1, HOLD_MISSING_AXIS_LOOKUP_CONVENTION=243, HOLD_MISSING_READER_MECHANICS=1, HOLD_MISSING_STORAGE_TYPE=1, HOLD_NOT_ONE_DIMENSIONAL_PREVIEW_SCOPE=45
+- 0 records have no per-call static-flow row.
+- 0 records have no typed RAM/query record.
+- 285 records have no bounded consumer path.
+- 289 records have no target-transform evidence.
+- 246 one-dimensional candidates are held by the strict WO70103 preview gate.
+
 > **Epistemic Boundary:** All donor XML/A2L/ROM/WO70046/M4R entries are strictly non-authoritative leads (is_target_proof=False). Stage 4 disassembly/reader verification is required before promoting any semantic name, scaling, or axis meaning into EL19A Release 2.

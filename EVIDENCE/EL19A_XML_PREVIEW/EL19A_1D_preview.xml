@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<roms>
+  <rom>
+    <romid>
+      <xmlid>PREVIEW_1D_EL19A_bfe037e8</xmlid>
+      <internalidaddress>0x00000</internalidaddress>
+      <internalidstring>EL19A</internalidstring>
+      <ecuid>EL19A</ecuid>
+      <make>Nissan</make>
+      <model>SH705x_Target_1DPreview</model>
+      <memmodel>SH7058</memmodel>
+      <endian>Big</endian>
+      <filesize>0kb</filesize>
+      </romid>
+    <!-- WO70103 EVIDENCE-GATED 1D PREVIEW (el19a-1d-evidence-gated-xml-preview-v1) | decoded_sha256=bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a | PREVIEW ONLY, NOT A RELEASE BASELINE -->
+    <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+    <scaling name="Raw_SBYTE" units="raw signed" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="int8" endian="big" />
+    <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+    <scaling name="Raw_SWORD" units="raw signed" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="int16" endian="big" />
+    </rom>
+  </roms>
+
