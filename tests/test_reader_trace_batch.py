@@ -2,6 +2,7 @@
 """Regression tests for WO70099 static-flow batch exporter."""
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import pathlib
@@ -524,3 +525,49 @@ class ReaderTraceCallStateSnapshotTests(unittest.TestCase):
         self.assertEqual(len(first["instructions"]), 2)
         self.assertEqual(first["end_pc_exclusive"], 0x04)
         self.assertEqual(two_insns["call_site_states"], [])
+
+
+class WO70117PathAwareBatchTests(unittest.TestCase):
+    """Focused WO70117 regression: canonical batch run attaches path-aware CFG state."""
+
+    def setUp(self):
+        self.temp_dir = pathlib.Path(tempfile.mkdtemp(prefix="reader-trace-batch-wo2017-"))
+
+    def test_canonical_batch_run_attaches_path_aware_cfg_state(self):
+        result = batch.run_batch(
+            rom_path=ROM_PATH,
+            archive_path=LISTING_ARCHIVE,
+            catalogue_path=CATALOGUE_PATH,
+            output_dir=self.temp_dir / "path_aware",
+            export_path=(REPO_ROOT / "EVIDENCE" / "V6_FIRST_CLASS_DONOR_2026-11-27" / "el19a_current_377_per_call_export.json.gz"),
+            recon_path=(REPO_ROOT / "EVIDENCE" / "CANONICAL_377_RECONCILIATION" / "canonical_377_vs_84pc_reconciliation.tsv"),
+            target_readiness_path=(REPO_ROOT / "EVIDENCE" / "WO70031_EL19A_STRUCTURAL_READINESS.tsv"),
+            cache_path=self.temp_dir / "reader_trace_batch_analysis_cache.json",
+            work_order_id="WO70117",
+        )
+        manifest = result["manifest"]
+        self.assertEqual(manifest["status"], "BOUNDED_STATIC_FLOW_BATCH")
+        self.assertEqual(manifest["work_order"], "WO70117")
+        self.assertEqual(manifest["path_state_capability"], "CFG_PATH_SPECIFIC_STATE_ATTACHED")
+        self.assertIsNone(manifest["path_state_follow_on"])
+
+        records = [
+            json.loads(line)
+            for line in pathlib.Path(result["per_call_jsonl"]).read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        self.assertEqual(len(records), 377)
+        for record in records:
+            self.assertEqual(record["schema"], "reader-trace-batch-per-call-v1")
+            self.assertEqual(record["path_state_status"], "UNAVAILABLE_CFG_PATH_SPECIFIC_STATE")
+            self.assertEqual(record["cfg_call_site_state_status"], "processor_resolved_exact_match")
+            self.assertEqual(record["cfg_alternatives_count"], 1)
+            self.assertEqual(record["cfg_state_consensus"], "single_path")
+            self.assertTrue(record.get("cfg_state_alternatives"))
+
+        path_state_tsv = pathlib.Path(manifest["outputs"]["path_state_alternatives_tsv"])
+        self.assertTrue(path_state_tsv.is_file())
+        with path_state_tsv.open("r", encoding="utf-8", newline="") as stream:
+            path_rows = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(len(path_rows), 377)
+        self.assertTrue(all(row["consensus"] == "single_path" for row in path_rows))
