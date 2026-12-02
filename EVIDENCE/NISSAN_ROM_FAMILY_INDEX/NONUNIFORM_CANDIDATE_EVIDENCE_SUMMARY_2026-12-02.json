@@ -1,0 +1,82 @@
+{
+  "schema": "wo90015-nonuniform-candidate-evidence-checkpoint-v1",
+  "work_order": "WO90015",
+  "generated": "2026-12-02",
+  "disposition": "PARTIAL_NO_PROMOTION",
+  "inputs": {
+    "g35": {
+      "artifact_id": 15618474242,
+      "artifact_sha256": "894ea029609e0651a132afdbd25d29f34895781c69ade95c0e6e991dc07f237f",
+      "candidate_tsv_sha256": "8bc9bed60aeab1cb8dd2f03ca1fac07086109255ee5fc6e0d322dae8196ab884"
+    },
+    "mr18": {
+      "artifact_id": 15619112960,
+      "artifact_sha256": "b3584bee064465fc14c2b42ee590c25df802ad4df741bcb0a87e895aeade546d",
+      "candidate_tsv_sha256": "02701e3fc77d5236d25eeb2dbb140334167f1d30a52c43fc18a707aebb712616"
+    },
+    "full_geometry_export_sha256": "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623"
+  },
+  "cohorts": {
+    "g35": {
+      "candidate_rows": 715,
+      "distinct_observation_endpoints": 465,
+      "exact_payload_geometry_rows": 711,
+      "changed_payload_same_address_geometry_rows": 4,
+      "axis_storage_descriptor_endpoints": 157,
+      "exact_reader_trace_pair_rows": 0,
+      "xml_linked_image_count": 3,
+      "independent_xml_linked_images": 1
+    },
+    "mr18": {
+      "candidate_rows": 756,
+      "distinct_observation_endpoints": 626,
+      "exact_payload_geometry_rows": 727,
+      "changed_payload_same_address_geometry_rows": 29,
+      "axis_storage_descriptor_endpoints": 420,
+      "exact_reader_trace_pair_rows": 6,
+      "exact_reader_trace_observations": 2,
+      "xml_linked_image_count": 0,
+      "independent_xml_linked_images": 0
+    }
+  },
+  "exact_reader_matches": [
+    {
+      "image_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "address": "0x10F8A",
+      "extent_bytes": 64,
+      "payload_sha256": "55319d90b8e00136a477ced1c9d40b5d9a46ca983c941f38178cea4761dfed1b",
+      "trace": "EVIDENCE/READER_TRACE_V0_1/EL19A_F501_10F8A_32PT_UWORD.reader_trace.json",
+      "trace_blob": "be49c10097d4bde5927c9fb45155be118414238c",
+      "call_pc": "0x648D8",
+      "axis_pointer": "0x0F712",
+      "query_provenance": "partial_unresolved",
+      "consumer": "sub_648A6; physical_meaning_unresolved"
+    },
+    {
+      "image_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "address": "0x0F10E",
+      "extent_bytes": 16,
+      "payload_sha256": "366fa16acec8b8645e5fa4c3462601f7060e369b2a0bc7cc030f74b113003605",
+      "trace": "EVIDENCE/READER_TRACE_V0_1/EL19A_F501_0F10E.reader_trace.json",
+      "trace_blob": "b44f926c106f3598f08caece6ab3d7ab3cd63236",
+      "call_pc": "0x85B2E",
+      "query_source": "UBYTE[FFFF84B8]",
+      "consumer": "sub_85AF4_zero_nonzero_qualification"
+    }
+  ],
+  "limitations": [
+    "Candidate endpoints were not independently rejoined to every full-geometry source row.",
+    "Raw axis bytes and decoded axis values were unavailable in candidate artifacts.",
+    "Candidate-level XML declaration joins were not performed; the authoritative crosswalk was not read.",
+    "Reader evidence applies only to exact EL19A decoded SHA-256 matches; no borrowing across ROMs.",
+    "No physical labels, units, conversions, concepts or evolution events promoted."
+  ],
+  "row_level_local_checkpoint": {
+    "path": "WO90015_nonuniform_candidate_evidence_join_2026-12-02.tsv",
+    "rows": 1471,
+    "bytes": 1732468,
+    "sha256": "b3d387df7f0ee1ab5afd6c68102f3b729844fdd5ab58611565d18c175fbe92ba",
+    "bundle_path": "WO90015_nonuniform_candidate_evidence_bundle_2026-12-02.zip",
+    "bundle_sha256": "b0c1d66a65b3c3b1084f0389561ed00e9b4d91615ccbbadc82585268edc533aa"
+  }
+}
