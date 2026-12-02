@@ -195,3 +195,86 @@ Keep parent plan and current phase here. Keep task-specific findings and executi
 - No graph database, cloud service, ML training dependency or third-party package at the start.
 - No full-corpus rescan as a planning or discovery side effect.
 - No delay to independently actionable EL19A definition work.
+
+
+## 12. ChatGPT ownership and delivery accountability
+
+**Role:** ChatGPT is the principal technical architect, implementer and integrator for this programme. It is not merely a planner or work-order generator. The workers provide bounded source research, independent checks and discrete supporting work; ChatGPT remains accountable for joining that work into a functioning, tested system.
+
+The following ownership is explicit:
+
+| Phase | ChatGPT owns and must personally deliver | Appropriate worker support | Required completion evidence |
+|---|---|---|---|
+| **A — contract and source map** | Review both Phase A outputs against the real repository; resolve conflicting assumptions; approve the smallest implementable first slice; update this plan's checkpoint. Do not simply accept a worker report without checking its joins and source pins. | WO70108: additive data-model contract. WO70109: source map, population reconciliation and pilot selection. | Reconciled model/source map, selected pilot hashes, known unavailable inputs and a written Phase B boundary. |
+| **B — graph assembler** | Design the implementation boundary and interfaces from the reconciled contract; implement the deterministic assembler and serialization/manifest path in the existing architecture; preserve duplicates, unmatched rows, conflicts and unavailable providers; write and run regression tests; inspect the actual pilot outputs. | Workers may independently verify joins, review fixtures or test a bounded adapter. They do not replace ChatGPT's responsibility for the assembler or its integration. | Executable command/module, tests, hash-pinned pilot graph snapshot, manifest, per-source reconciliation and explicit loss/coverage report. |
+| **C — recognition engine** | Implement representation-aware fingerprints and candidate comparison; construct the independent evidence vector; implement support/contradiction/unavailable reasons, source-independence handling and abstention; validate negative controls. | Workers may assemble a small labelled comparison set or independently audit a specific feature family. | Reproducible candidate outputs, feature-level evidence, false-match/abstention results and no donor-to-target semantic promotion. |
+| **D — evolution engine** | Implement controlled pairwise comparison and change-event classification for payload, axes, geometry, conversions, relocation, reader/function, consumer, code, metadata and tune/patch changes; preserve raw metadata and ambiguity. | Workers may verify the provenance of a selected ROM pair or independently check a reported difference. | Reproducible evolution matrix and event records with image hashes, provenance, control/confounding notes and unresolved cases. |
+| **E — benchmark and definition bridge** | Design and run whole-ROM/family holdouts and negative controls; report class-specific precision/recall, geometry/axis/conversion accuracy, semantic accuracy, abstention and false-promotion; integrate only evidence-eligible results into a preview-first definition path. | Workers may prepare blind fixtures or conduct a second-person review of a bounded benchmark result. | Pinned benchmark inputs, predictions and truth sources, metrics, leakage controls, XML preview/build manifest and target-only disposition. |
+| **F — evidence acquisition loop** | Implement or specify the review-priority calculation using uncertainty, expected information gain, cross-object impact and investigation cost; produce actionable next-inspection recommendations without launching scans automatically. | Workers may execute individually authorized traces/inspections and return their evidence. | Reproducible ranked investigation list with reasons, expected value, prerequisites and explicit no-auto-execution behaviour. |
+
+### ChatGPT's implementation obligations
+
+1. Personally carry the central Phase B, C and D implementation through to working code and tests. Do not convert these phases into a succession of work orders that leave ChatGPT only coordinating.
+2. Own the integration and acceptance of Phases E and F. Worker output is input to this work, not a substitute for it.
+3. Reuse the canonical loader, family index, per-address catalogue, relational A2L index, typed evidence providers, dossier conventions, scanner exports and existing test/CI path. Do not create competing indexes, parsers, scanners, registries or work-order queues.
+4. Choose exact code and test paths only after the Phase A contract/source map and current architecture are reconciled. New shared code belongs under `lib/romtool/`; existing proven commands remain in `tools/`, in accordance with `SH705X_ARCHITECTURE_RECONCILIATION.md`.
+5. Keep every implementation increment narrow enough to inspect and resume. Preserve a working, tested checkpoint before expanding cohort size or feature scope.
+6. Report what was actually authored, executed, tested, published and read back separately. If the available execution environment prevents a test or local repository run, state that limitation and use the existing CI route where possible; never infer a passing test from a successful file write.
+7. Keep the EL19A definition path moving independently. Do not modify Worker 2's queue or make cross-ROM milestones a prerequisite for its release work.
+
+### Work-order boundary
+
+Worker work orders remain bounded, self-contained assignments for the worker slots in `active_work_orders.md`. Use them for discrete evidence gathering, source verification, fixture preparation, independent review or a narrowly separable adapter. ChatGPT's own central implementation is recorded in the artifacts it produces and in the checkpoint below; do not create a parallel coordinator queue or put ChatGPT-owned implementation behind worker FIFO.
+
+A child WO closing does not close its parent phase. ChatGPT must evaluate the phase exit evidence in this plan and update the checkpoint only after inspecting the actual output.
+
+## 13. Mandatory continuation and interruption procedure
+
+At the beginning of every continuation on this programme, ChatGPT must do the following before proposing or performing work:
+
+1. Fetch the current `main` HEAD. Do not assume the last remembered commit is still current.
+2. Read `CONTROL/CHATGPT_WORKPATH_CONTROL.md`, this plan, `CONTROL/active_work_orders.md`, `CONTROL/WORKER_PROTOCOL.md` and `CONTROL/INTEGRATION_STATUS.md`.
+3. Read the current Phase A/B/C/etc. work orders and their output artifacts. Confirm their lifecycle and publication/readback from remote `main`; `RESERVED` means assigned, not necessarily started or completed.
+4. Compare the live repository with the latest checkpoint in §14. Treat a checkpoint as a navigation aid, not authority over newer repository state.
+5. Identify the current phase, its exit conditions, what has actually been delivered, the single highest-value next action, and any genuine blocker. Reuse existing outputs; do not repeat completed scans, inventories or corpus builds.
+6. Continue the central implementation responsibility in §12. Do not stop at a status report or create a new work order merely because resuming requires reading files.
+7. After each meaningful ChatGPT-owned implementation increment, update the relevant technical artifact and replace §14 with a new concise checkpoint. Include exact commit, changed paths, content hashes where useful, tests and outcomes, known limitations, and the next concrete action.
+8. Before any publication, follow `INTEGRATION_PROCEDURE.md`. Read back each published file from remote `main`; record the resulting commit and blob identities in the checkpoint.
+
+**Minimum restart context:** this plan, §14, the live queue, current gate, and the active work orders named in the queue. The user must not need to restate the objective, remind ChatGPT of its implementation ownership, or reconstruct what was already completed in chat.
+
+## 14. Current resumption checkpoint
+
+**Checkpoint timestamp:** 2026-12-01  
+**Last verified `main` HEAD:** `3ad0ad49856f8300d41c5204549e8a5fc192533e`  
+**Current phase:** **Phase A — contract and source map (active; outputs not yet reviewed).**
+
+### Completed and verified
+
+- Parent programme plan and its six phases published: `CONTROL/CROSS_ROM_CALIBRATION_INTELLIGENCE_PLAN.md`.
+- Worker 3 assignment published: `CONTROL/WO70108.md` — additive concept/lineage model specification.
+- Worker 1 assignment published: `CONTROL/WO70109.md` — source map, population reconciliation and pilot cohort selection.
+- Both assignments are present in the sole live register, `CONTROL/active_work_orders.md`.
+- Prior publication/readback for those files and the register was recorded at commit `3ad0ad49856f8300d41c5204549e8a5fc192533e`.
+
+### Live assignments at this checkpoint
+
+| Slot | Assignment order | Observed status | Meaning |
+|---|---|---|---|
+| Worker 1 | WO70109 | RESERVED | Assigned/available; execution is not confirmed by this status. |
+| Worker 2 | WO70103, then WO70107 | RESERVED in the last reviewed queue snapshot | Existing Stage 3 / Reader Trace work remains in its original FIFO. Recheck current records before relying on this status. |
+| Worker 3 | WO70108 | RESERVED | Assigned/available; execution is not confirmed by this status. |
+
+The last reviewed integration gate was **UNLOCKED**. Re-read it before publishing; this statement is not a standing authorization to publish.
+
+### Not yet completed
+
+- Neither WO70108 nor WO70109 had a reviewed, accepted output at this checkpoint.
+- No Phase B graph assembler has been implemented by this programme.
+- No cross-ROM concept recognizer, evolution engine or blind benchmark has been implemented by this programme.
+- No full-corpus scan/rebuild was authorized or performed as part of this programme setup.
+- This plan amendment records ChatGPT's ownership; it is not evidence that those implementation deliverables already exist.
+
+### Exact next action
+
+Refresh `main`, the live register and gate; inspect the current published state of WO70108 and WO70109 and their required outputs. When each output exists, read it and validate its source pins, joins, identity rules, independence controls and pilot hashes. Reconcile both into one implementable Phase A decision. Only then define and begin the smallest Phase B graph-assembly slice. Do not repeat the source inventories or launch a broad scan. Preserve Worker 2's independent EL19A/Reader Trace path throughout.
