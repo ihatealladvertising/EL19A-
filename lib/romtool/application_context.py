@@ -130,6 +130,7 @@ def build_masterrom_application_context(
     vehicle_rows: Iterable[Mapping[str, Any]] = (),
     ecu_fid_rows: Iterable[Mapping[str, Any]] = (),
     input_sources: Optional[Mapping[str, Mapping[str, str]]] = None,
+    relationship_rows: Iterable[Mapping[str, Any]] = (),
 ) -> dict[str, Any]:
     """Build a lossless MasterROM context from canonical family/catalogue rows."""
     images = [dict(row) for row in image_rows]
@@ -137,6 +138,7 @@ def build_masterrom_application_context(
     groups = [dict(row) for row in master_group_rows]
     vehicles = [dict(row) for row in vehicle_rows]
     ecu_rows = [dict(row) for row in ecu_fid_rows]
+    family_relationships = [dict(row) for row in relationship_rows]
     source_pins = {key: dict(value) for key, value in (input_sources or {}).items()}
 
     code_index: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -337,11 +339,36 @@ def build_masterrom_application_context(
         if row.get("application_id"):
             links_by_image[row["image_id"]].append(row)
     image_context = []
+    image_context_by_id: dict[str, dict[str, Any]] = {}
+    application_image_memberships: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for image in sorted(images, key=_image_id):
         image_id = _image_id(image)
         links = links_by_image.get(image_id, [])
         app_ids = sorted({row["application_id"] for row in links if row.get("application_id")})
-        image_context.append({
+        membership_records = []
+        for link in sorted(links, key=lambda row: (
+            row.get("application_id", ""), row.get("match_basis", ""),
+            row.get("part_number", ""), row.get("rom_code", ""), row.get("fid", ""),
+            row.get("ecuid", ""), row.get("source_path", ""),
+        )):
+            membership = {
+                "image_id": image_id,
+                "decoded_rom_sha256": _value(image, "decoded_rom_sha256"),
+                "application_id": link.get("application_id", ""),
+                "master_rom_id": link.get("master_rom_id", ""),
+                "membership_basis": link.get("match_basis", ""),
+                "link_status": link.get("link_status", ""),
+                "source_path": link.get("source_path", ""),
+                "part_number": link.get("part_number", ""),
+                "rom_code": link.get("rom_code", ""),
+                "fid": link.get("fid", ""),
+                "ecuid": link.get("ecuid", ""),
+                "is_master_rom": link.get("is_master_rom"),
+            }
+            membership_records.append(membership)
+            if membership["application_id"]:
+                application_image_memberships[membership["application_id"]].append(membership)
+        image_context_row = {
             "image_id": image_id,
             "decoded_rom_sha256": _value(image, "decoded_rom_sha256"),
             "source_paths": _paths(image),
@@ -354,15 +381,137 @@ def build_masterrom_application_context(
             ),
             "link_count": len(links),
             "link_bases": sorted({row["match_basis"] for row in links}),
+            "application_memberships": membership_records,
+        }
+        image_context.append(image_context_row)
+        image_context_by_id[image_id] = image_context_row
+
+    for application in applications:
+        memberships = sorted(
+            application_image_memberships.get(application["application_id"], []),
+            key=lambda row: (
+                row["image_id"], row["membership_basis"], row["part_number"],
+                row["rom_code"], row["fid"], row["ecuid"], row["source_path"],
+            ),
+        )
+        application["image_memberships"] = memberships
+        application["image_count"] = len({row["image_id"] for row in memberships})
+
+    # Join the pre-existing technical ROM-family relationships to both
+    # application endpoints. This produces an application-pair matrix without
+    # modifying or collapsing the underlying image-pair evidence.
+    application_pair_aggregates: dict[tuple[str, str], dict[str, Any]] = {}
+    family_relationship_context = []
+    unresolved_family_relationship_count = 0
+    candidate_expansion_count = 0
+    for relation in sorted(family_relationships, key=lambda row: (
+        _value(row, "image_a"), _value(row, "image_b"), _value(row, "relationship_types", "relationship_type")
+    )):
+        image_a = _value(relation, "image_a")
+        image_b = _value(relation, "image_b")
+        endpoint_a = image_context_by_id.get(image_a, {})
+        endpoint_b = image_context_by_id.get(image_b, {})
+        apps_a = list(endpoint_a.get("candidate_application_ids", []))
+        apps_b = list(endpoint_b.get("candidate_application_ids", []))
+        types = sorted(set(_split(_value(relation, "relationship_types", "relationship_type"))))
+        if not apps_a or not apps_b:
+            disposition = "UNRESOLVED_APPLICATION_ENDPOINT"
+            unresolved_family_relationship_count += 1
+        elif len(apps_a) > 1 or len(apps_b) > 1:
+            disposition = "AMBIGUOUS_APPLICATION_CANDIDATE_EXPANSION"
+        else:
+            disposition = "RESOLVED_UNIQUE_APPLICATION_PAIR"
+        enriched_relation = {
+            "image_a": image_a,
+            "image_b": image_b,
+            "application_ids_a": apps_a,
+            "application_ids_b": apps_b,
+            "master_rom_ids_a": [value.split(":", 1)[1] for value in apps_a],
+            "master_rom_ids_b": [value.split(":", 1)[1] for value in apps_b],
+            "application_relationship_disposition": disposition,
+            "relationship_types": types,
+            "source_relationship": relation,
+        }
+        family_relationship_context.append(enriched_relation)
+        if apps_a and apps_b:
+            pairs = {
+                tuple(sorted((app_a, app_b)))
+                for app_a in apps_a for app_b in apps_b
+            }
+            if len(pairs) > 1:
+                candidate_expansion_count += 1
+            for app_a, app_b in sorted(pairs):
+                aggregate = application_pair_aggregates.setdefault((app_a, app_b), {
+                    "application_id_a": app_a,
+                    "application_id_b": app_b,
+                    "master_rom_id_a": app_a.split(":", 1)[1],
+                    "master_rom_id_b": app_b.split(":", 1)[1],
+                    "source_relationship_row_count": 0,
+                    "supporting_image_pairs": set(),
+                    "relationship_type_counts": defaultdict(int),
+                    "ambiguous_source_row_count": 0,
+                })
+                aggregate["source_relationship_row_count"] += 1
+                aggregate["supporting_image_pairs"].add((image_a, image_b))
+                if disposition == "AMBIGUOUS_APPLICATION_CANDIDATE_EXPANSION":
+                    aggregate["ambiguous_source_row_count"] += 1
+                for relationship_type in types:
+                    aggregate["relationship_type_counts"][relationship_type] += 1
+
+    application_relationship_matrix = []
+    for key in sorted(application_pair_aggregates):
+        aggregate = application_pair_aggregates[key]
+        application_relationship_matrix.append({
+            "application_id_a": aggregate["application_id_a"],
+            "application_id_b": aggregate["application_id_b"],
+            "master_rom_id_a": aggregate["master_rom_id_a"],
+            "master_rom_id_b": aggregate["master_rom_id_b"],
+            "source_relationship_row_count": aggregate["source_relationship_row_count"],
+            "supporting_image_pair_count": len(aggregate["supporting_image_pairs"]),
+            "relationship_type_counts": dict(sorted(aggregate["relationship_type_counts"].items())),
+            "ambiguous_source_row_count": aggregate["ambiguous_source_row_count"],
+            "evidence_boundary": "AGGREGATED_EXISTING_ROM_IMAGE_RELATIONSHIPS_NOT_FIRMWARE_OR_CALIBRATION_EQUIVALENCE",
         })
 
     graph_records = []
+    for image in image_context:
+        graph_records.append({
+            "record_type": "rom_image",
+            "image_id": image["image_id"],
+            "decoded_rom_sha256": image["decoded_rom_sha256"],
+        })
     for app in applications:
         graph_records.append({
             "record_type": "masterrom_application",
             "application_id": app["application_id"],
             "master_rom_id": app["master_rom_id"],
             "claims": app["claims"],
+        })
+    for membership in (
+        row for image in image_context for row in image.get("application_memberships", [])
+    ):
+        graph_records.append({
+            "record_type": "image_application_membership",
+            "image_id": membership["image_id"],
+            "application_id": membership["application_id"],
+            "membership_basis": membership["membership_basis"],
+            "link_status": membership["link_status"],
+            "part_number": membership["part_number"],
+            "rom_code": membership["rom_code"],
+            "fid": membership["fid"],
+            "ecuid": membership["ecuid"],
+        })
+    for relation in family_relationship_context:
+        source_relation = relation["source_relationship"]
+        graph_records.append({
+            "record_type": "rom_family_relationship",
+            "image_a": relation["image_a"],
+            "image_b": relation["image_b"],
+            "relationship_types": relation["relationship_types"],
+            "application_ids_a": relation["application_ids_a"],
+            "application_ids_b": relation["application_ids_b"],
+            "application_relationship_disposition": relation["application_relationship_disposition"],
+            "source_relationship": source_relation,
         })
     for part in part_numbers:
         graph_records.append({
@@ -431,6 +580,10 @@ def build_masterrom_application_context(
             "part_numbers_without_exact_rom_code": len(part_numbers) - len(matched_parts),
             "part_number_link_row_count": len(part_links),
             "fid_ecuid_application_link_row_count": len(fid_links),
+            "family_relationship_row_count": len(family_relationships),
+            "family_relationships_with_unresolved_application_endpoint": unresolved_family_relationship_count,
+            "family_relationships_expanding_ambiguous_application_candidates": candidate_expansion_count,
+            "masterrom_relationship_pair_count": len(application_relationship_matrix),
             "images_with_one_application": sum(1 for row in image_context if row["application_disposition"] == "RESOLVED_UNIQUE_APPLICATION"),
             "images_with_multiple_applications": sum(1 for row in image_context if row["application_disposition"] == "AMBIGUOUS_MULTIPLE_APPLICATIONS"),
             "images_without_exact_application": sum(1 for row in image_context if row["application_disposition"] == "NO_EXACT_APPLICATION_LINK"),
@@ -440,6 +593,8 @@ def build_masterrom_application_context(
         "part_number_links": sorted(part_links, key=lambda row: (row["image_id"], row["part_number"], row["source_path"], row["rom_code"], row["code_source_line"])),
         "fid_ecuid_application_links": sorted(fid_links, key=lambda row: (row["image_id"], row["fid"], row["ecuid"], row["rom_code_id"], row.get("ecu_source_line", ""))),
         "images": image_context,
+        "family_relationship_context": family_relationship_context,
+        "application_relationship_matrix": application_relationship_matrix,
         "graph_records": graph_records,
     }
     context["context_sha256"] = sha256_bytes(canonical_json(context).encode("utf-8"))
