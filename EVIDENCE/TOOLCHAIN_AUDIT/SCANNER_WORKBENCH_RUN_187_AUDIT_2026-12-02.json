@@ -1,0 +1,150 @@
+{
+  "schema": "scanner-workbench-ci-run-audit-v1",
+  "run": {
+    "run_id": 46934893993,
+    "run_number": 187,
+    "workflow": "Scanner & Workbench Regression Tests",
+    "workflow_path": ".github/workflows/sh7058-scanner-tests.yml",
+    "job_id": 143653729924,
+    "job": "scanner-tests",
+    "conclusion": "success",
+    "head_commit": "f90f4f3a24d50e94855ea000f5c621ab5effd400",
+    "python": "3.11.18",
+    "url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/46934893993"
+  },
+  "test_steps": {
+    "compile_check": "python3 -m py_compile over the enumerated scanner, workbench, parser, profile, semantic-context, reader-trace, evidence-graph and test modules",
+    "groups": [
+      {
+        "name": "MasterROM application-context regression",
+        "tests": 28,
+        "passed": 28,
+        "skipped": 0
+      },
+      {
+        "name": "Calibration lineage focused",
+        "tests": 14,
+        "passed": 14,
+        "skipped": 0
+      },
+      {
+        "name": "Synthetic regression suite",
+        "tests": 382,
+        "passed": 380,
+        "skipped": 2,
+        "explicitly_no_real_roms": true,
+        "skips": [
+          "PKIOR historic false-positive PC and dedicated control TSV not recovered",
+          "Real ROM regressions require WO65115_REGRESSION_TSV"
+        ]
+      }
+    ],
+    "totals": {
+      "tests": 424,
+      "passed": 422,
+      "skipped": 2,
+      "failed": 0
+    }
+  },
+  "artifacts": [
+    {
+      "id": 15637375231,
+      "name": "reader-trace-pinned-stage16-windows",
+      "zip_bytes": 8397,
+      "zip_sha256": "15285b11d65510a107af8edd9f2be9d65af2e3d3955763bd3c3397939ccdff63",
+      "verified_contents": 1,
+      "verified_member": "reader-trace-pinned-listing-windows.json",
+      "member_sha256": "2cbcab4ab5fa09d2c0f4b170873bb02844bbc265284b2a98bb8d612afe9db297",
+      "source_listing_archive_sha256": "8f88f711a585afd56d0541f56c4bc6bb0a4c57a0d58016258fde5c2f1916cc42",
+      "source_lst_member_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "call_sites": [
+        "0x5B3C0",
+        "0x648D8",
+        "0x85B2E"
+      ],
+      "helper_entry_points": [
+        "loc_23508",
+        "loc_2350C"
+      ],
+      "helper_functions": [
+        "sub_22B44",
+        "sub_22DF8",
+        "sub_22E10",
+        "sub_22FAC",
+        "sub_231C8",
+        "sub_233CC",
+        "sub_2340C"
+      ]
+    },
+    {
+      "id": 15636557867,
+      "name": "mr18-table-cohort",
+      "zip_bytes": 353986,
+      "zip_sha256": "77067660aa474edccf4bd5705068e9e5024413342e6f42f3b53c3c71e9f73bc3",
+      "verified_contents": 3,
+      "cohort_images": 3,
+      "cohort_decoded_rom_sha256": [
+        "50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a",
+        "b515a81f80bb32993b3ccf7376792f612fc19fec2421ac462a3eceb89ef23606",
+        "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+      ],
+      "candidate_pair_rows": 3100,
+      "exact_payload_geometry_matches": 1792,
+      "exact_payload_representation_conflicts": 1263,
+      "same_address_geometry_payload_changes": 45,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "id": 15637144869,
+      "name": "g35-vq35de-clean-year-table-candidates",
+      "zip_bytes": 357465,
+      "zip_sha256": "b8b8a10cc532d0f9ea1267bee5a8e165e92695988e2734e19db17e7abfe2353d",
+      "verified_contents": 2,
+      "cohort_images": 4,
+      "cohort_decoded_rom_sha256": [
+        "5de214416c9fabd9e4ec337a31607a6c7d56290db6de7a900b2f1548d1afa3f0",
+        "6c1fd6d397e2fc5e472920c827a4d18c04defe2476aec97b8cf3296c232d05b2",
+        "7d73a8d939ee5c7d6e77d07ce46cd16f3f478eeb02b94ac5af41d53eee9d75b9",
+        "d52a9d7d0c5e145189e2897842cb13d0a08f75ea1601b421944e95b80da14eef"
+      ],
+      "candidate_pair_rows": 3320,
+      "exact_payload_geometry_matches": 2104,
+      "exact_payload_representation_conflicts": 1200,
+      "same_address_geometry_payload_changes": 16,
+      "semantic_equivalence_asserted": false
+    },
+    {
+      "id": 15636307920,
+      "name": "masterrom-application-context",
+      "zip_bytes": 33071106,
+      "zip_sha256": "5dc896e6d8e611198631fdb86b8af75bfcab91e079aa5716b94f5e7fb4239fd2",
+      "verified_contents": 4,
+      "context_json_bytes": 137856862,
+      "context_json_sha256": "26e0d7b1fa3c634b1f37172778f9c806b316560c741e91e4d5d2234965afa150",
+      "graph_nodes": 127729,
+      "graph_edges": 337766,
+      "graph_resolved_references": 181679,
+      "graph_records": 100850,
+      "summary": {
+        "images": 11294,
+        "applications": 2161,
+        "distinct_part_numbers": 8791,
+        "part_number_links": 8879,
+        "without_exact_rom_code": 8011,
+        "exact_rom_code_part_numbers": 780,
+        "unique_application_part_numbers": 780,
+        "external_catalogue_raw_claims": 695,
+        "external_catalogue_distinct_parts": 694,
+        "externally_matched_parts": 533,
+        "images_without_exact_application": 10470
+      }
+    }
+  ],
+  "interpretation": [
+    "This run passes its compile and synthetic/unit test steps; it does not perform a full ROM rescan.",
+    "The only explicitly named real-ROM regression test was skipped because WO65115_REGRESSION_TSV was not supplied. Two tests are skipped overall.",
+    "MR18 and G35 candidate builders operate on the pre-existing full-geometry dataset, not on newly scanned raw ROMs. They are bounded explicit-image cohorts (3 and 4 decoded ROMs).",
+    "The MasterROM context build joins catalogue and family-index records for 11,294 indexed images; it is not a scanner execution across those images.",
+    "Stage-16 artifact extracts pinned listing windows from the specified LST archive and identifies 3 call-site contexts, 2 helper entry-point windows and 7 helper-function bodies. It does not itself perform CFG/runtime tracing."
+  ]
+}
