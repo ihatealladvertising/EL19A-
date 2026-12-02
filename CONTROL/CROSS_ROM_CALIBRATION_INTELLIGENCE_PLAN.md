@@ -246,37 +246,45 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 ## 14. Current resumption checkpoint
 
 **Checkpoint timestamp:** 2026-12-02 (Montevideo local date)  
-**Checkpoint base `main` HEAD:** `17a1238d15bceb7d3d9a73f8acd5198035b13c99` (WO70120 and its Worker 1 FIFO assignment published; this checkpoint update follows).  
-**Current phase:** **Phase B — bounded deterministic evidence-graph assembler. Phase A is complete; the graph assembler and pilot snapshot are not yet implemented or run.**
+**Checkpoint base `main` HEAD:** `a5b0b8d175990e90465c61e6d1817022e51a020c` (initial Phase B graph core, serializer, tests and CI wiring published; this checkpoint update follows).  
+**Current phase:** **Phase B — deterministic evidence-graph assembler.** The first reusable core increment is implemented; the exact-hash pilot source adapter/configuration, per-ROM/per-concept dossiers and actual pilot snapshot remain unfinished.
 
 ### Phase A — contract and source map: CLOSED
 
-- WO70108 — additive calibration concept/lineage model: CLOSED; `CONTROL/SH705X_CALIBRATION_INTELLIGENCE_MODEL.md` (specification remains DRAFT pending implementation).
-- WO70109 — source map and pilot cohorts: CLOSED; `CONTROL/CROSS_ROM_CALIBRATION_SOURCE_MAP.tsv` (30 source rows, 19 columns).
-- Reuse existing family index, base-table observations, XML payload crosswalk, scanner exports, donor reference index and target traces. Do not rebuild the corpus or merge unlike populations.
+- WO70108 — additive calibration concept/lineage model: CLOSED; `CONTROL/SH705X_CALIBRATION_INTELLIGENCE_MODEL.md` remains a specification (DRAFT until implementation).
+- WO70109 — source map and pilot cohorts: CLOSED; `CONTROL/CROSS_ROM_CALIBRATION_SOURCE_MAP.tsv` has 30 source rows / 19 columns.
+- Reuse existing family index, base-table observations, XML payload crosswalk, scanner exports, typed evidence providers and target traces. Do not rebuild the corpus or create parallel indexes.
+
+### Phase B — first implementation increment
+
+- Added `lib/romtool/evidence_graph.py`: deterministic source/record/entity nodes; provenance-bearing edges; explicit unmatched references; unavailable-source and hash-mismatch states; duplicate source rows retained while shared entity nodes are deduplicated; canonical JSONL output with atomic writes and a manifest pinning each output's byte count and SHA-256.
+- Added `tests/test_evidence_graph.py` for deterministic identity, duplicate preservation, unresolved references, hash mismatch/unavailable provider states, and serialized-output hashes.
+- Wired the module and test into `.github/workflows/sh7058-scanner-tests.yml`.
+- The first CI runs exposed three failures in existing suites: two stale A2L formula-parity expectations after WO70118's RAT_FUNC correction, and one existing SH705x processor-profile golden-output parity mismatch. Earlier CI attempts did not yet include the graph test in the unittest invocation; that wiring was corrected in commit `a5b0b8d175990e90465c61e6d1817022e51a020c`. The CI run for that commit is pending/in progress at checkpoint time. No overall CI pass is claimed.
+- This increment is not Phase B completion: there is not yet a source-configured pilot run, full typed-provider adapter, per-ROM/per-concept dossier output or loss/coverage report.
 
 ### Six-step EL19A workbench upgrade — current bridge
 
 | Step | Current position | Remaining gap |
 |---|---|---|
 | 1. Pure-binary semantic context | Implemented with contract, tests and CI. | One hash-pinned full benchmark run manifest still desirable. |
-| 2. MR18 / multi-ROM function lineage | WO70100 CLOSED; 21 ROM pairs. EL19A↔EL13A 1,176 shared exact function bodies; EL19A↔8W83B 283. | Keep as an independent lineage signal; no semantic transfer. |
-| 3. Dense A2L function anchors | WO70101 CLOSED; V6 156 and CF48D 29 candidate anchors. | 263/2,502 bracket accuracy (10.5%); provisional narrowing only. |
-| 4. Stage 3 ranker | WO70103 CLOSED; five additive dimensions. | Integrate lineage, A2L anchors, and the new path-aware batch as separate provenance-bearing signals; rerun 291 candidates. |
-| 5. COMPU_METHOD verifier | WO70102 CLOSED; WO70118 now CLOSED. | Corrected RAT_FUNC parser and rerun evidence must be inspected and incorporated; donor conversions remain source-specific. |
-| 6. 1D preview | WO70103 implemented; 246 candidates held, zero eligible. | Rerun after evidence integration; do not promote by force. |
+| 2. MR18 / multi-ROM function lineage | WO70100 CLOSED; 21 ROM pairs; EL19A↔EL13A 1,176 shared exact function bodies, EL19A↔8W83B 283. | Independent lineage signal only; no semantic transfer. |
+| 3. Dense A2L function anchors | WO70101 CLOSED; V6 156 and CF48D 29 anchors. | 263/2,502 bracket accuracy (10.5%); provisional narrowing only. |
+| 4. Stage 3 ranker | WO70103 CLOSED; five additive dimensions. | Integrate lineage, anchors, WO70117 reader evidence and WO70118 corrected conversions as separate provenance-bearing signals; rerun 291 candidates. |
+| 5. COMPU_METHOD verifier | WO70102 and WO70118 CLOSED. | Inspect corrected verifier output and reconcile the two stale compatibility expectations; donor conversions remain source-specific. |
+| 6. 1D preview | WO70103 implemented; 246 candidates held, zero eligible. | Rerun after evidence integration; do not force promotion. |
 
 ### Reader Trace production bridge
 
-- WO70099 CLOSED: canonical 377-call export; 292 distinct target addresses; 337 unresolved; 193 exact catalogue matches; 408-row denominator reconciliation. These are distinct populations.
+- WO70099 CLOSED: 377 canonical calls, 292 distinct target addresses, 337 unresolved, 193 exact catalogue matches, 408-row denominator reconciliation; these are distinct populations.
 - WO70107 CLOSED: path-aware CFG state implementation.
-- **WO70117 CLOSED and read back:** path-aware CFG applied to all 377 canonical calls; 377/377 records accounted for with explicit `processor_resolved_exact_match` CFG status and one retained path alternative per call. Outputs are under `EVIDENCE/READER_TRACE_BATCH_PATH_AWARE/`; tool/test and all evidence files were read back. This does not establish physical calibration semantics.
+- WO70117 CLOSED and read back: path-aware CFG applied to all 377 canonical calls; 377/377 records accounted for with explicit CFG status and one retained path alternative per call. Outputs are under `EVIDENCE/READER_TRACE_BATCH_PATH_AWARE/`. Reader evidence does not establish physical calibration semantics.
 
-### Metadata coverage and new worker assignment
+### Metadata coverage and worker assignment
 
-- WO70119 CLOSED: model-year normalization and pair-endpoint enrichment. On 11,294 distinct images: 48 normalized model years (9 two-digit), 85 engine codes and 85 model labels; 17 conflicting year sources; 11,209 missing years. Endpoint engine labels: 2,864 on A and 2,028 on B; normalized years: 633 on A and 816 on B.
-- The result identifies the image-to-catalogue-code join as the bottleneck. The user highlighted `source_paths` / `MasterROM_ID` and ECU part numbers of the form `23710 + MasterROM_ID`, plus FID and vehicle catalogues. Treat the part-number relationship as a hypothesis to verify, not a blind key conversion.
-- **WO70120 RESERVED — Worker 1 FIFO head:** expand exact ROM-image to Nissan ECU catalogue joins, preserve identifier namespaces and alias conflicts, and quantify before/after coverage. It is assigned and available, not yet executed.
+- WO70119 CLOSED: on 11,294 images, 48 normalized model years (9 two-digit), 85 engine codes and 85 model labels; 17 conflicting year sources and 11,209 missing years. Pair endpoint engine labels: 2,864 on A / 2,028 on B; normalized years: 633 on A / 816 on B.
+- The remaining bottleneck is the image-to-catalogue-code join. The `source_paths` / `MasterROM_ID` → `23710 + MasterROM_ID` relationship is a hypothesis to verify against exact source rows, not a blind conversion.
+- **WO70120 RESERVED — Worker 1 FIFO head:** expand exact ROM-image to Nissan ECU catalogue joins, preserve identifier namespaces and alias conflicts, and quantify before/after coverage. Assigned, not yet executed.
 
 ### Current worker queues
 
@@ -284,18 +292,17 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 - Worker 2: empty.
 - Worker 3: empty.
 
-The live register remains the sole assignment authority. Do not create a parallel queue or make the worker metadata investigation a hard prerequisite for the Phase B graph pilot.
-
 ### ChatGPT-owned next implementation
 
-1. Implement the first deterministic graph assembler under the existing `lib/romtool/` boundary, reusing typed providers and the v1.0 loader/model. Do not add a database, cloud service, parser, scanner or parallel index.
-2. Select a small exact-hash pilot cohort using the source map; retain every source row, duplicate, unmatched key, conflict and unavailable provider. Emit canonical JSONL/JSON, a hash-pinned manifest and per-ROM/per-concept dossiers.
-3. Inspect the actual pilot outputs and run synthetic deterministic/losslessness tests before marking Phase B complete.
-4. Integrate WO70100 lineage, WO70101 anchors, WO70117 path-aware reader evidence and WO70118 corrected formula outputs into Stage 3 as separate evidence dimensions. Rerun the 291-target ranking and evidence-gated 1D preview in a new version; do not modify the released EL19A 1.2 XML or manifest.
+1. Finish the Phase B vertical slice: source-configured adapters for the selected exact-hash cohort, typed-provider availability/hash checks, deterministic per-ROM/per-concept dossiers, manifest and explicit reconciliation of every source row/unmatched/conflicting state.
+2. Run the pilot on a small verified cohort selected from the source map; inspect output counts and hashes; add a regression fixture from the real pilot and report source-to-output conservation. Do not claim full Phase B until this is reproducible.
+3. Integrate WO70100 lineage, WO70101 anchors, WO70117 path-aware reader evidence and WO70118 corrected formula outputs into Stage 3 as separate evidence dimensions. Rerun 291 candidates and the 1D preview in a new version; do not modify the released EL19A 1.2 XML or manifest.
+4. Continue recognition/evolution/benchmark only after the pilot is lossless and deterministic. Keep EL19A definition work independent.
 
 ### Publication/readback baseline
 
-- WO70120: work-order commit `0c9cf5f8e35fc59cd727bc9f2d92ec69e6485bb5`; report blob `6fdbbb1338448067b76c7f2c9711bfbe6d2c4cda`.
-- Worker 1 queue assignment commit `17a1238d15bceb7d3d9a73f8acd5198035b13c99`; register blob `e657285c43abf39f2954472cf7783b81ff5383b5`.
-- WO70117 closeout commit `18be542fd791c35a7312c1e5f9c7c9f8f751a6dd`; its report and path-aware evidence were fetched and verified from remote `main`.
-- Integration gate was re-read as UNLOCKED before this checkpoint update. Read back this plan and the register after publication.
+- WO70120 report: commit `0c9cf5f8e35fc59cd727bc9f2d92ec69e6485bb5`, blob `6fdbbb1338448067b76c7f2c9711bfbe6d2c4cda`.
+- Worker 1 FIFO update: commit `17a1238d15bceb7d3d9a73f8acd5198035b13c99`, register blob `e657285c43abf39f2954472cf7783b81ff5383b5`.
+- Graph core: `lib/romtool/evidence_graph.py`, latest blob `6c3526c6dbee06de58808c8e7e74757bba9770cb`; test `tests/test_evidence_graph.py`, blob `0b1fd57b9988680ad69b733577f63301887a8927`; workflow `.github/workflows/sh7058-scanner-tests.yml`, blob `b83847650ec90d395a1c6e23bc89b544a6f2b87d`.
+- CI for commit `a5b0b8d175990e90465c61e6d1817022e51a020c` is the current validation run; no passing result is claimed.
+- Integration gate was re-read as UNLOCKED before this checkpoint update. Read back the updated plan and live queue after publication.
