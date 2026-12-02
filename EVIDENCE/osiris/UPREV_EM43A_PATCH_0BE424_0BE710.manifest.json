@@ -1,0 +1,44 @@
+{
+  "schema": "uprev-em43a-resident-patch-extract-v1",
+  "artifact": "UPREV_EM43A_patch_0BE424_0BE710.bin",
+  "image_context": {
+    "description": "UpRev resident extension in tuned EM43A plaintext ROMData",
+    "canonical_plaintext_romdata_sha256_reported": "a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca",
+    "note": "The binary in this package is reconstructed from the source disassembly word column. This package does not claim a new independent byte-for-byte extraction from the ROMData image."
+  },
+  "extraction": {
+    "start_address": "0x0BE424",
+    "end_address_inclusive": "0x0BE70F",
+    "end_address_exclusive": "0x0BE710",
+    "length_hex": "0x2EC",
+    "length_bytes": 748,
+    "word_count": 374,
+    "word_width_bits": 16,
+    "byte_order": "big-endian",
+    "architecture": "SH-2",
+    "includes": "All words in the interval, including instruction words, literal-pool words, padding and embedded static/signature data; not every word is executable code.",
+    "excludes": "Banner at 0x0BE3F0-0x0BE423 and all bytes at or above 0x0BE710."
+  },
+  "binary": {
+    "sha256": "4b70be66c33fb1e0f9a75811a736892d0fc0f486570ce6976661b85e534ef33d",
+    "size_bytes": 748,
+    "first_word": "0x2F46",
+    "last_word": "0xDFD9"
+  },
+  "source_disassembly": {
+    "path": "EVIDENCE/osiris/T3_patch_disasm.txt",
+    "git_blob_sha1": "0cfc40ba8d6dd2b508f984e0ff8e1b08436ae51e",
+    "extracted_rows": 374,
+    "address_sequence": "contiguous, +2 bytes per row"
+  },
+  "length_discrepancy": {
+    "earlier_report_claim": "0x2F0 bytes (752 bytes), ending at 0x0BE710",
+    "arithmetic": "0x0BE710 - 0x0BE424 = 0x2EC = 748 bytes",
+    "correction": "0x2F0 bytes from 0x0BE424 would end at 0x0BE714; the 374 source rows span 748 bytes. No 4-byte padding was added."
+  },
+  "reproducibility": {
+    "disassembly_file": "UPREV_EM43A_PATCH_0BE424_0BE710.disasm.txt",
+    "base64_mirror": "UPREV_EM43A_PATCH_0BE424_0BE710.bin.b64",
+    "verify_command": "sha256sum UPREV_EM43A_patch_0BE424_0BE710.bin"
+  }
+}
