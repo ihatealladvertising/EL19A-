@@ -1,6 +1,6 @@
 # Cross-ROM Calibration Intelligence System
 
-**Status:** REGISTERED — ADDITIVE PROGRAMME PLAN v1.0  
+**Status:** REGISTERED — ADDITIVE PROGRAMME PLAN v1.1 (ownership and continuity amendment)  
 **Date:** 2026-12-01  
 **Repository:** `ihatealladvertising/EL19A-` · authority branch `main`  
 **Parent programme:** SH705x ROM engineering toolkit + usable EL19A RomRaider definition  
