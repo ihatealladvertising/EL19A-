@@ -109,7 +109,7 @@ The typed \`MasterRomApplicationContextProvider\` implements the shared optional
 
 Every tool observation attaches first to its exact ROM image. Application context is then resolved through exact source-backed membership. Results can consequently be queried by image SHA/image ID, MasterROM_ID, 23710 part number, UpRev ROM code, FID or ECUID, while preserving each identifier's namespace.
 
-The application relationship matrix remains distinct from the technical family graph. Catalogue co-membership, engine/model/year proximity, code hashes, strict geometry overlap, shape similarity, payload matching and reader/function lineage remain separate evidence dimensions. A relationship rank may order investigation but cannot collapse these dimensions.
+The application relationship matrix is an application-level projection of the existing technical family graph, not a replacement for it. Catalogue co-membership, engine/model/year proximity, code hashes, strict geometry overlap, shape similarity, payload matching and reader/function lineage remain separate evidence dimensions. Matrix cells count the source image-pair evidence by relationship type; they do not collapse or average independent metrics. A relationship rank may order investigation but cannot collapse these dimensions.
 
 ## 7. External catalogue expansion
 
@@ -119,6 +119,6 @@ Supersessions, alternatives, market variants and multiple fitments remain many-t
 
 ## 8. Current limitations
 
-The additive provider, typed-provider adapter and graph identity integration are implemented. The full-corpus snapshot must still be executed and inspected. The supplied 8,684 / 774 / 620 / 154 counts remain a user-provided baseline until reproduced from the pinned repository inputs. Public catalogue expansion, the application-to-application technical matrix and broad tool query integration remain subsequent work.
+The additive provider, typed-provider adapter, per-application image memberships, image-pair relationship enrichment and graph identity integration are implemented. The first full-corpus run processed 11,294 images and found 8,791 distinct 23710 tokens, 780 exact ROM-code matches (624 master / 156 variant), but its initial build preceded the application relationship-matrix/graph extension. The supplied baseline (8,684 / 774 / 620 / 154) therefore remains discrepant and requires exact parser-population reconciliation. The expanded full-corpus graph snapshot is being validated by CI. Public catalogue expansion and broad tool query integration remain subsequent work.
 
 No ROM binaries, family-index relationship scores, calibration Findings, A2L/XML declarations or released EL19A definitions are modified by this model.
