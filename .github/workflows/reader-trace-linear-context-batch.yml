@@ -6,6 +6,10 @@ on:
     paths:
       - "tools/diagnose_reader_trace_caller_entry.py"
       - "tools/test_diagnose_reader_trace_caller_entry.py"
+      - "tools/reader_trace_static_flow_adapter.py"
+      - "lib/romtool/processors/sh705x.py"
+      - "tools/test_reader_trace_static_flow_adapter.py"
+      - "tests/test_reader_trace_v02.py"
       - "VERSA f501.bin"
       - "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip"
       - "EVIDENCE/V6_FIRST_CLASS_DONOR_2026-11-27/el19a_current_377_per_call_export.json.gz"
