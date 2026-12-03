@@ -27,8 +27,8 @@ EXPECTED_MEMBER_SHA256 = "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1d
 HELPER_FUNCTIONS = ("sub_22E10", "sub_22FAC", "sub_22B44", "sub_22DF8", "sub_233CC", "sub_2340C", "sub_231C8", "sub_21AC0", "sub_21BE4", "sub_22EFC", "sub_23700", "sub_22E60", "sub_22E7C", "sub_22F28", "sub_22F54", "sub_22F80", "sub_223FC", "sub_223FE", "sub_228F0", "sub_224EC", "sub_22C00", "sub_22E28", "sub_2319C", "sub_23798", "sub_22494", "sub_22448", "sub_22D68", "sub_23494", "sub_22DE0", "sub_64522", "sub_76736")
 HELPER_ENTRY_POINTS = {"loc_23508": 0x23508, "loc_2350C": 0x2350C, "loc_234E8": 0x234E8, "loc_234EC": 0x234EC, "loc_23510": 0x23510, "loc_23504": 0x23504, "loc_23580": 0x23580, "loc_2360C": 0x2360C, "loc_2364C": 0x2364C, "loc_2369C": 0x2369C, "loc_224A2": 0x224A2, "loc_232D0": 0x232D0}
 ENTRY_POINT_WINDOW_BYTES = 0x100
-# loc_232D0 is followed by the separate sub_233CC entry at 0x233CC.
-# End this window after the owning helper's RTS delay slot, not at 0x233D0.
+# loc_232D0 returns through the R8 restore at 0x23326; loc_2332C is a sibling entry.
+# Bound this window to the owning entry body, not the remainder of the IDA block.
 ENTRY_POINT_WINDOW_ENDS = {"loc_232D0": 0x23328}
 CALL_SITES = (0x85B2E, 0x648D8, 0x5B3C0)
 
