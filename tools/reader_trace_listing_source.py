@@ -24,13 +24,13 @@ DEFAULT_MEMBER = (
 EXPECTED_ARCHIVE_SHA256 = "8f88f711a585afd56d0541f56c4bc6bb0a4c57a0d58016258fde5c2f1916cc42"
 EXPECTED_MEMBER_SHA256 = "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549"
 
-HELPER_FUNCTIONS = ("sub_22E10", "sub_22FAC", "sub_22B44", "sub_22DF8", "sub_233CC", "sub_2340C", "sub_231C8", "sub_21AC0", "sub_21BE4", "sub_22EFC", "sub_23700", "sub_22E60", "sub_22E7C", "sub_22F28", "sub_22F54", "sub_22F80", "sub_223FC", "sub_223FE", "sub_228F0", "sub_224EC", "sub_22C00", "sub_22E28", "sub_2319C", "sub_23798", "sub_22494", "sub_22448", "sub_22D68", "sub_23494", "sub_22DE0", "sub_64522", "sub_76736")
+HELPER_FUNCTIONS = ("sub_2245C", "sub_2251A", "sub_22AB8", "sub_22DA8", "sub_22E44", "sub_6AF84", "sub_6A85C", "sub_6A8C0", "sub_6A96C", "sub_22C38", "sub_22C78", "sub_22BC0", "sub_22B7C", "sub_2240C", "sub_22D30", "sub_22CF8", "sub_22A8C", "sub_23078", "sub_23170", "sub_23128", "sub_230B0", "sub_23144", "sub_22E98", "sub_22420", "sub_22E10", "sub_22FAC", "sub_22B44", "sub_22DF8", "sub_233CC", "sub_2340C", "sub_231C8", "sub_21AC0", "sub_21BE4", "sub_22EFC", "sub_23700", "sub_22E60", "sub_22E7C", "sub_22F28", "sub_22F54", "sub_22F80", "sub_223FC", "sub_223FE", "sub_228F0", "sub_224EC", "sub_22C00", "sub_22E28", "sub_2319C", "sub_23798", "sub_22494", "sub_22448", "sub_22D68", "sub_23494", "sub_22DE0", "sub_64522", "sub_76736")
 HELPER_ENTRY_POINTS = {"loc_23508": 0x23508, "loc_2350C": 0x2350C, "loc_234E8": 0x234E8, "loc_234EC": 0x234EC, "loc_23510": 0x23510, "loc_23504": 0x23504, "loc_23580": 0x23580, "loc_2360C": 0x2360C, "loc_2364C": 0x2364C, "loc_2369C": 0x2369C, "loc_224A2": 0x224A2, "loc_232D0": 0x232D0}
 ENTRY_POINT_WINDOW_BYTES = 0x100
 # loc_232D0 returns through the R8 restore at 0x23326; loc_2332C is a sibling entry.
 # Bound this window to the owning entry body, not the remainder of the IDA block.
 ENTRY_POINT_WINDOW_ENDS = {"loc_232D0": 0x23328}
-CALL_SITES = (0x85B2E, 0x648D8, 0x5B3C0)
+CALL_SITES = (0x5F488, 0x4AF46, 0x6B242, 0x779E8, 0x77CAA, 0x77CC8, 0x77CE2, 0x7804C, 0x6AA4A, 0x6AA5A, 0x28B24, 0x28B58, 0x28B7E, 0x4AD72, 0x37BF8, 0x37CD0, 0x37CEA, 0x85B2E, 0x648D8, 0x5B3C0)
 
 _CODE_RE = re.compile(
     r"^([0-9A-Fa-f]{8})\s+([0-9A-Fa-f\s]{2,20})\s+CODE\s+([^\r\n;]+)(?:;\s*(.*))?$"
