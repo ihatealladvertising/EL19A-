@@ -1,0 +1,2253 @@
+{
+  "schema": "reader-trace-v36-sub79320-helper-effect-v1",
+  "work_order": "WO70137",
+  "helper_symbol": "sub_79320",
+  "helper_ea": "0x79320",
+  "effect_id": "HE-79320",
+  "evidence_class": "exact_rom_and_pinned_listing",
+  "function_region": [
+    "0x79320",
+    "0x793D6"
+  ],
+  "exit_kind": "rts_with_restored_gbr_pr_r12_r13",
+  "return_paths": [
+    {
+      "exit_blocks": [
+        "loc_793C8",
+        "loc_793C4"
+      ],
+      "condition": "the validation branches choose the false/true predicate result",
+      "join": "loc_793CA",
+      "result": "R0 = 0 or 1",
+      "shared_epilogue": [
+        "0x793CA",
+        "0x793CC",
+        "0x793CE",
+        "0x793D0",
+        "0x793D2"
+      ],
+      "rts_delay_slot": "0x793D4 restores R12"
+    }
+  ],
+  "register_effects": {
+    "status": "proven",
+    "clobbers": [
+      "R0",
+      "R1",
+      "R2",
+      "R4",
+      "R5",
+      "R6"
+    ],
+    "preserves": [
+      "R3",
+      "R7",
+      "R8",
+      "R9",
+      "R10",
+      "R11",
+      "R12",
+      "R13",
+      "R14",
+      "R15",
+      "GBR",
+      "PR",
+      "MACL",
+      "MACH"
+    ],
+    "clobbered_registers": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6
+    ],
+    "preserved_registers": [
+      3,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "return_register": 0,
+    "preserves_gbr": true,
+    "preserves_pr": true,
+    "preserves_macl": true,
+    "preserves_mach": true,
+    "stack_balanced": true,
+    "t_flag_modelled": false,
+    "derivation": {
+      "R0": "predicate result MOV #0 / MOV #1 at 0x793C8/0x793C6",
+      "R1": "index arithmetic for the two sub_21AC0 predicate probes",
+      "R2": "query/state arithmetic and comparison scratch",
+      "R3": "not written by the wrapper; the two nested sub_21AC0 calls preserve R3",
+      "R4": "EXTU.B R0,R4 at 0x79394; no save/restore",
+      "R5": "EXTU.W R0,R5 at 0x79356; no save/restore",
+      "R6": "replaced by the FFFF3628 state pointer at 0x79330; no save/restore",
+      "R7-R11": "not written by the wrapper or nested proven helper",
+      "R12": "saved at 0x79320 and restored in the RTS delay slot at 0x793D4",
+      "R13": "saved at 0x79322 and restored at 0x793D0",
+      "R14": "not written",
+      "R15": "four pushes, 12-byte local frame, 12-byte release and four pops/restores; balanced",
+      "GBR": "saved at 0x79326 and restored at 0x793CC",
+      "PR": "saved at 0x79324 and restored at 0x793CE",
+      "MACL/MACH": "not written by wrapper or nested helper"
+    }
+  },
+  "nested_call_proof": {
+    "callee": "sub_21AC0",
+    "effect_id": "HE-21AC0",
+    "call_sites": [
+      {
+        "call_pc": "0x79380",
+        "delay_slot_pc": "0x79382",
+        "delay_slot_word": "0xE00A",
+        "r0_at_entry": "0x0000000A"
+      },
+      {
+        "call_pc": "0x7939E",
+        "delay_slot_pc": "0x793A0",
+        "delay_slot_word": "0xE00A",
+        "r0_at_entry": "0x0000000A"
+      }
+    ],
+    "conditional_write": {
+      "address": "0xFFFF983C",
+      "callee_condition": "R0 == 0",
+      "callee_branch": "TST R0,R0 at 0x21AC2; BT loc_21B74 at 0x21AC4",
+      "write_pc": "0x21B78",
+      "write_value": "0x0000044E",
+      "result": "not taken on either nested call because the JSR delay slot sets R0=0x0A"
+    }
+  },
+  "caller_sites": [
+    {
+      "call_pc": "0x780C0",
+      "target_load_pc": "0x780BE",
+      "delay_slot_pc": "0x780C2",
+      "literal_pool_ea": "0x78284"
+    },
+    {
+      "call_pc": "0x7810E",
+      "target_load_pc": "0x7810C",
+      "delay_slot_pc": "0x78110",
+      "literal_pool_ea": "0x78284"
+    },
+    {
+      "call_pc": "0x78180",
+      "target_load_pc": "0x7817E",
+      "delay_slot_pc": "0x78182",
+      "literal_pool_ea": "0x78284"
+    }
+  ],
+  "memory_effects": {
+    "status": "proven_no_persistent_writes",
+    "writes": [],
+    "stack_effect": "balanced saved-register frame and 12-byte local frame; no caller or global writes",
+    "reads": [
+      "GBR-relative status bytes at FFFF351A, FFFF351B, FFFF3478 and FFFF349E",
+      "UWORD at FFFF859C+0x16",
+      "additional status bytes through FFFF3454-relative GBR offsets",
+      "state byte at FFFF3628+0x08 and status byte at FFFF3454+0x4A",
+      "ROM pointer words at 0x793DC, 0x793EC and the literal pool at 0x78284",
+      "nested sub_21AC0 reads; its only registered persistent write is bypassed by R0=0x0A"
+    ]
+  },
+  "path_dependence": {
+    "status": "proven_total",
+    "description": "all conditional branches join at loc_793C8/loc_793C4 and the shared epilogue; register effects are identical and only the R0 predicate result varies",
+    "paths_enumerated": "all paths through the single helper body, including both nested probe calls and all exit branches"
+  },
+  "windows": {
+    "sub_79320": {
+      "instruction_count": 91,
+      "first_pc": "0x79320",
+      "last_pc": "0x793D4",
+      "all_bytes_match_rom": true,
+      "window_sha256": "f9fbf8fe742c5222a227bd8a815071c107952d686649fc1903cf9ed02777174d"
+    },
+    "sub_21AC0": {
+      "instruction_count": 142,
+      "first_pc": "0x21AC0",
+      "last_pc": "0x21BDA",
+      "all_bytes_match_rom": true,
+      "window_sha256": "6b5e16fd188b351bc1a5da93629997210d741dd4d035fc26fa522b01408fcafb"
+    },
+    "caller_780C0": {
+      "instruction_count": 6,
+      "first_pc": "0x780B8",
+      "last_pc": "0x780C2",
+      "all_bytes_match_rom": true,
+      "window_sha256": "911b1e234655506c519ae94840a18fea0d1db66807a045ef32405f1c13ac9e3d"
+    },
+    "caller_7810E": {
+      "instruction_count": 6,
+      "first_pc": "0x78106",
+      "last_pc": "0x78110",
+      "all_bytes_match_rom": true,
+      "window_sha256": "364e91dc6fed64e57618931047768892ad80947b4e4e400d92b6defef5c5770e"
+    },
+    "caller_78180": {
+      "instruction_count": 6,
+      "first_pc": "0x78178",
+      "last_pc": "0x78182",
+      "all_bytes_match_rom": true,
+      "window_sha256": "45c993939f14d389d778a74fc49369eb5882b5938cb5dacb9ded3186957a96fd"
+    },
+    "literal_pool_78284": {
+      "instruction_count": 1,
+      "first_pc": "0x78284",
+      "last_pc": "0x78284",
+      "all_bytes_match_rom": true,
+      "window_sha256": "b96bc09170ced9d7a1c0e366e96c63bfb8a3542f6e166d13f84fa240aeb6732b"
+    }
+  },
+  "instructions": {
+    "sub_79320": [
+      {
+        "pc": "0x79320",
+        "listing_bytes_hex": "2fc6",
+        "rom_bytes_hex": "2fc6",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   r12, @-r15",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x79322",
+        "listing_bytes_hex": "2fd6",
+        "rom_bytes_hex": "2fd6",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   r13, @-r15",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x79324",
+        "listing_bytes_hex": "4f22",
+        "rom_bytes_hex": "4f22",
+        "bytes_match_rom": true,
+        "listing_text": "sts.l   pr, @-r15",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x79326",
+        "listing_bytes_hex": "4f13",
+        "rom_bytes_hex": "4f13",
+        "bytes_match_rom": true,
+        "listing_text": "stc.l   gbr, @-r15",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x79328",
+        "listing_bytes_hex": "d02f",
+        "rom_bytes_hex": "d02f",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   off_793E8, r0 ; h'FFFF3454",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x7932A",
+        "listing_bytes_hex": "401e",
+        "rom_bytes_hex": "401e",
+        "bytes_match_rom": true,
+        "listing_text": "ldc     r0, gbr",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x7932C",
+        "listing_bytes_hex": "7ff4",
+        "rom_bytes_hex": "7ff4",
+        "bytes_match_rom": true,
+        "listing_text": "add     #unk_FFFFFFF4, r15",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x7932E",
+        "listing_bytes_hex": "6c63",
+        "rom_bytes_hex": "6c63",
+        "bytes_match_rom": true,
+        "listing_text": "mov     r6, r12",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x79330",
+        "listing_bytes_hex": "d62a",
+        "rom_bytes_hex": "d62a",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   off_793DC, r6 ; h'FFFF3628",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x79332",
+        "listing_bytes_hex": "6053",
+        "rom_bytes_hex": "6053",
+        "bytes_match_rom": true,
+        "listing_text": "mov     r5, r0",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x79334",
+        "listing_bytes_hex": "80f3",
+        "rom_bytes_hex": "80f3",
+        "bytes_match_rom": true,
+        "listing_text": "mov.b   r0, @(h'1C+var_19,r15)",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x79336",
+        "listing_bytes_hex": "8468",
+        "rom_bytes_hex": "8468",
+        "bytes_match_rom": true,
+        "listing_text": "mov.b   @(8,r6), r0",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x79338",
+        "listing_bytes_hex": "c802",
+        "rom_bytes_hex": "c802",
+        "bytes_match_rom": true,
+        "listing_text": "tst     #2, r0",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x7933A",
+        "listing_bytes_hex": "8945",
+        "rom_bytes_hex": "8945",
+        "bytes_match_rom": true,
+        "listing_text": "bt      loc_793C8",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x7933C",
+        "listing_bytes_hex": "c4c6",
+        "rom_bytes_hex": "c4c6",
+        "bytes_match_rom": true,
+        "listing_text": "mov.b   @((byte_FFFF351A - h'FFFF3454),gbr), r0",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x7933E",
+        "listing_bytes_hex": "c801",
+        "rom_bytes_hex": "c801",
+        "bytes_match_rom": true,
+        "listing_text": "tst     #1, r0",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x79340",
+        "listing_bytes_hex": "8942",
+        "rom_bytes_hex": "8942",
+        "bytes_match_rom": true,
+        "listing_text": "bt      loc_793C8",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x79342",
+        "listing_bytes_hex": "c4c7",
+        "rom_bytes_hex": "c4c7",
+        "bytes_match_rom": true,
+        "listing_text": "mov.b   @((byte_FFFF351B - h'FFFF3454),gbr), r0",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x79344",
+        "listing_bytes_hex": "c880",
+        "rom_bytes_hex": "c880",
+        "bytes_match_rom": true,
+        "listing_text": "tst     #h'80, r0",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x79346",
+        "listing_bytes_hex": "893f",
+        "rom_bytes_hex": "893f",
+        "bytes_match_rom": true,
+        "listing_text": "bt      loc_793C8",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x79348",
+        "listing_bytes_hex": "9245",
+        "rom_bytes_hex": "9245",
+        "bytes_match_rom": true,
+        "listing_text": "mov.w   word_793D6, r2 ; h'FFFF859C",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x7934A",
+        "listing_bytes_hex": "6d4d",
+        "rom_bytes_hex": "6d4d",
+        "bytes_match_rom": true,
+        "listing_text": "extu.w  r4, r13",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x7934C",
+        "listing_bytes_hex": "852b",
+        "rom_bytes_hex": "852b",
+        "bytes_match_rom": true,
+        "listing_text": "mov.w   @(h'16,r2), r0",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x7934E",
+        "listing_bytes_hex": "62d3",
+        "rom_bytes_hex": "62d3",
+        "bytes_match_rom": true,
+        "listing_text": "mov     r13, r2",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x79350",
+        "listing_bytes_hex": "72e2",
+        "rom_bytes_hex": "72e2",
+        "bytes_match_rom": true,
+        "listing_text": "add     #unk_FFFFFFE2, r2",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x79352",
+        "listing_bytes_hex": "4211",
+        "rom_bytes_hex": "4211",
+        "bytes_match_rom": true,
+        "listing_text": "cmp/pz  r2",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x79354",
+        "listing_bytes_hex": "8d01",
+        "rom_bytes_hex": "8d01",
+        "bytes_match_rom": true,
+        "listing_text": "bt/s    loc_7935A",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x79356",
+        "listing_bytes_hex": "650d",
+        "rom_bytes_hex": "650d",
+        "bytes_match_rom": true,
+        "listing_text": "extu.w  r0, r5",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x79358",
+        "listing_bytes_hex": "e200",
+        "rom_bytes_hex": "e200",
+        "bytes_match_rom": true,
+        "listing_text": "mov     #IVECT1, r2",
+        "preceding_label": "sub_79320"
+      },
+      {
+        "pc": "0x7935A",
+        "listing_bytes_hex": "3523",
+        "rom_bytes_hex": "3523",
+        "bytes_match_rom": true,
+        "listing_text": "cmp/ge  r2, r5",
+        "preceding_label": "loc_7935A"
+      },
+      {
+        "pc": "0x7935C",
+        "listing_bytes_hex": "8b34",
+        "rom_bytes_hex": "8b34",
+        "bytes_match_rom": true,
+        "listing_text": "bf      loc_793C8",
+        "preceding_label": "loc_7935A"
+      },
+      {
+        "pc": "0x7935E",
+        "listing_bytes_hex": "e6ff",
+        "rom_bytes_hex": "e6ff",
+        "bytes_match_rom": true,
+        "listing_text": "mov     #h'FFFFFFFF, r6",
+        "preceding_label": "loc_7935A"
+      },
+      {
+        "pc": "0x79360",
+        "listing_bytes_hex": "7d1e",
+        "rom_bytes_hex": "7d1e",
+        "bytes_match_rom": true,
+        "listing_text": "add     #h'1E, r13",
+        "preceding_label": "loc_7935A"
+      },
+      {
+        "pc": "0x79362",
+        "listing_bytes_hex": "666c",
+        "rom_bytes_hex": "666c",
+        "bytes_match_rom": true,
+        "listing_text": "extu.b  r6, r6",
+        "preceding_label": "loc_7935A"
+      },
+      {
+        "pc": "0x79364",
+        "listing_bytes_hex": "3d67",
+        "rom_bytes_hex": "3d67",
+        "bytes_match_rom": true,
+        "listing_text": "cmp/gt  r6, r13",
+        "preceding_label": "loc_7935A"
+      },
+      {
+        "pc": "0x79366",
+        "listing_bytes_hex": "8f01",
+        "rom_bytes_hex": "8f01",
+        "bytes_match_rom": true,
+        "listing_text": "bf/s    loc_7936C",
+        "preceding_label": "loc_7935A"
+      },
+      {
+        "pc": "0x79368",
+        "listing_bytes_hex": "62d3",
+        "rom_bytes_hex": "62d3",
+        "bytes_match_rom": true,
+        "listing_text": "mov     r13, r2",
+        "preceding_label": "loc_7935A"
+      },
+      {
+        "pc": "0x7936A",
+        "listing_bytes_hex": "6263",
+        "rom_bytes_hex": "6263",
+        "bytes_match_rom": true,
+        "listing_text": "mov     r6, r2",
+        "preceding_label": "loc_7935A"
+      },
+      {
+        "pc": "0x7936C",
+        "listing_bytes_hex": "3523",
+        "rom_bytes_hex": "3523",
+        "bytes_match_rom": true,
+        "listing_text": "cmp/ge  r2, r5",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x7936E",
+        "listing_bytes_hex": "892b",
+        "rom_bytes_hex": "892b",
+        "bytes_match_rom": true,
+        "listing_text": "bt      loc_793C8",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x79370",
+        "listing_bytes_hex": "c424",
+        "rom_bytes_hex": "c424",
+        "bytes_match_rom": true,
+        "listing_text": "mov.b   @((byte_FFFF3478 - h'FFFF3454),gbr), r0",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x79372",
+        "listing_bytes_hex": "d61e",
+        "rom_bytes_hex": "d61e",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   off_793EC, r6 ; h'21AC0",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x79374",
+        "listing_bytes_hex": "620c",
+        "rom_bytes_hex": "620c",
+        "bytes_match_rom": true,
+        "listing_text": "extu.b  r0, r2",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x79376",
+        "listing_bytes_hex": "84f3",
+        "rom_bytes_hex": "84f3",
+        "bytes_match_rom": true,
+        "listing_text": "mov.b   @(h'1C+var_19,r15), r0",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x79378",
+        "listing_bytes_hex": "1f22",
+        "rom_bytes_hex": "1f22",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   r2, @(h'1C+var_14,r15)",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x7937A",
+        "listing_bytes_hex": "610c",
+        "rom_bytes_hex": "610c",
+        "bytes_match_rom": true,
+        "listing_text": "extu.b  r0, r1",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x7937C",
+        "listing_bytes_hex": "4108",
+        "rom_bytes_hex": "4108",
+        "bytes_match_rom": true,
+        "listing_text": "shll2   r1",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x7937E",
+        "listing_bytes_hex": "4100",
+        "rom_bytes_hex": "4100",
+        "bytes_match_rom": true,
+        "listing_text": "shll    r1",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x79380",
+        "listing_bytes_hex": "460b",
+        "rom_bytes_hex": "460b",
+        "bytes_match_rom": true,
+        "listing_text": "jsr     @r6 ; sub_21AC0",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x79382",
+        "listing_bytes_hex": "e00a",
+        "rom_bytes_hex": "e00a",
+        "bytes_match_rom": true,
+        "listing_text": "mov     #h'A, r0",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x79384",
+        "listing_bytes_hex": "56f2",
+        "rom_bytes_hex": "56f2",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   @(h'1C+var_14,r15), r6",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x79386",
+        "listing_bytes_hex": "3603",
+        "rom_bytes_hex": "3603",
+        "bytes_match_rom": true,
+        "listing_text": "cmp/ge  r0, r6",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x79388",
+        "listing_bytes_hex": "8b1e",
+        "rom_bytes_hex": "8b1e",
+        "bytes_match_rom": true,
+        "listing_text": "bf      loc_793C8",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x7938A",
+        "listing_bytes_hex": "c424",
+        "rom_bytes_hex": "c424",
+        "bytes_match_rom": true,
+        "listing_text": "mov.b   @(h'24,gbr), r0",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x7938C",
+        "listing_bytes_hex": "d617",
+        "rom_bytes_hex": "d617",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   off_793EC, r6 ; h'21AC0",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x7938E",
+        "listing_bytes_hex": "620c",
+        "rom_bytes_hex": "620c",
+        "bytes_match_rom": true,
+        "listing_text": "extu.b  r0, r2",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x79390",
+        "listing_bytes_hex": "84f3",
+        "rom_bytes_hex": "84f3",
+        "bytes_match_rom": true,
+        "listing_text": "mov.b   @(h'1C+var_19,r15), r0",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x79392",
+        "listing_bytes_hex": "1f21",
+        "rom_bytes_hex": "1f21",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   r2, @(h'1C+var_18,r15)",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x79394",
+        "listing_bytes_hex": "640c",
+        "rom_bytes_hex": "640c",
+        "bytes_match_rom": true,
+        "listing_text": "extu.b  r0, r4",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x79396",
+        "listing_bytes_hex": "6143",
+        "rom_bytes_hex": "6143",
+        "bytes_match_rom": true,
+        "listing_text": "mov     r4, r1",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x79398",
+        "listing_bytes_hex": "4100",
+        "rom_bytes_hex": "4100",
+        "bytes_match_rom": true,
+        "listing_text": "shll    r1",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x7939A",
+        "listing_bytes_hex": "314c",
+        "rom_bytes_hex": "314c",
+        "bytes_match_rom": true,
+        "listing_text": "add     r4, r1",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x7939C",
+        "listing_bytes_hex": "4108",
+        "rom_bytes_hex": "4108",
+        "bytes_match_rom": true,
+        "listing_text": "shll2   r1",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x7939E",
+        "listing_bytes_hex": "460b",
+        "rom_bytes_hex": "460b",
+        "bytes_match_rom": true,
+        "listing_text": "jsr     @r6 ; sub_21AC0",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x793A0",
+        "listing_bytes_hex": "e00a",
+        "rom_bytes_hex": "e00a",
+        "bytes_match_rom": true,
+        "listing_text": "mov     #h'A, r0",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x793A2",
+        "listing_bytes_hex": "56f1",
+        "rom_bytes_hex": "56f1",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   @(h'1C+var_18,r15), r6",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x793A4",
+        "listing_bytes_hex": "3603",
+        "rom_bytes_hex": "3603",
+        "bytes_match_rom": true,
+        "listing_text": "cmp/ge  r0, r6",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x793A6",
+        "listing_bytes_hex": "890f",
+        "rom_bytes_hex": "890f",
+        "bytes_match_rom": true,
+        "listing_text": "bt      loc_793C8",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x793A8",
+        "listing_bytes_hex": "6ccc",
+        "rom_bytes_hex": "6ccc",
+        "bytes_match_rom": true,
+        "listing_text": "extu.b  r12, r12",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x793AA",
+        "listing_bytes_hex": "e66e",
+        "rom_bytes_hex": "e66e",
+        "bytes_match_rom": true,
+        "listing_text": "mov     #h'6E, r6 ; 'n'",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x793AC",
+        "listing_bytes_hex": "3c63",
+        "rom_bytes_hex": "3c63",
+        "bytes_match_rom": true,
+        "listing_text": "cmp/ge  r6, r12",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x793AE",
+        "listing_bytes_hex": "8b03",
+        "rom_bytes_hex": "8b03",
+        "bytes_match_rom": true,
+        "listing_text": "bf      loc_793B8",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x793B0",
+        "listing_bytes_hex": "c44a",
+        "rom_bytes_hex": "c44a",
+        "bytes_match_rom": true,
+        "listing_text": "mov.b   @(h'4A,gbr), r0",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x793B2",
+        "listing_bytes_hex": "620c",
+        "rom_bytes_hex": "620c",
+        "bytes_match_rom": true,
+        "listing_text": "extu.b  r0, r2",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x793B4",
+        "listing_bytes_hex": "3263",
+        "rom_bytes_hex": "3263",
+        "bytes_match_rom": true,
+        "listing_text": "cmp/ge  r6, r2",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x793B6",
+        "listing_bytes_hex": "8905",
+        "rom_bytes_hex": "8905",
+        "bytes_match_rom": true,
+        "listing_text": "bt      loc_793C4",
+        "preceding_label": "loc_7936C"
+      },
+      {
+        "pc": "0x793B8",
+        "listing_bytes_hex": "3c63",
+        "rom_bytes_hex": "3c63",
+        "bytes_match_rom": true,
+        "listing_text": "cmp/ge  r6, r12",
+        "preceding_label": "loc_793B8"
+      },
+      {
+        "pc": "0x793BA",
+        "listing_bytes_hex": "8905",
+        "rom_bytes_hex": "8905",
+        "bytes_match_rom": true,
+        "listing_text": "bt      loc_793C8",
+        "preceding_label": "loc_793B8"
+      },
+      {
+        "pc": "0x793BC",
+        "listing_bytes_hex": "c44a",
+        "rom_bytes_hex": "c44a",
+        "bytes_match_rom": true,
+        "listing_text": "mov.b   @(h'4A,gbr), r0",
+        "preceding_label": "loc_793B8"
+      },
+      {
+        "pc": "0x793BE",
+        "listing_bytes_hex": "650c",
+        "rom_bytes_hex": "650c",
+        "bytes_match_rom": true,
+        "listing_text": "extu.b  r0, r5",
+        "preceding_label": "loc_793B8"
+      },
+      {
+        "pc": "0x793C0",
+        "listing_bytes_hex": "3563",
+        "rom_bytes_hex": "3563",
+        "bytes_match_rom": true,
+        "listing_text": "cmp/ge  r6, r5",
+        "preceding_label": "loc_793B8"
+      },
+      {
+        "pc": "0x793C2",
+        "listing_bytes_hex": "8901",
+        "rom_bytes_hex": "8901",
+        "bytes_match_rom": true,
+        "listing_text": "bt      loc_793C8",
+        "preceding_label": "loc_793B8"
+      },
+      {
+        "pc": "0x793C4",
+        "listing_bytes_hex": "a001",
+        "rom_bytes_hex": "a001",
+        "bytes_match_rom": true,
+        "listing_text": "bra     loc_793CA",
+        "preceding_label": "loc_793C4"
+      },
+      {
+        "pc": "0x793C6",
+        "listing_bytes_hex": "e001",
+        "rom_bytes_hex": "e001",
+        "bytes_match_rom": true,
+        "listing_text": "mov     #1, r0",
+        "preceding_label": "loc_793C4"
+      },
+      {
+        "pc": "0x793C8",
+        "listing_bytes_hex": "e000",
+        "rom_bytes_hex": "e000",
+        "bytes_match_rom": true,
+        "listing_text": "mov     #IVECT1, r0",
+        "preceding_label": "loc_793C8"
+      },
+      {
+        "pc": "0x793CA",
+        "listing_bytes_hex": "7f0c",
+        "rom_bytes_hex": "7f0c",
+        "bytes_match_rom": true,
+        "listing_text": "add     #h'C, r15",
+        "preceding_label": "loc_793CA"
+      },
+      {
+        "pc": "0x793CC",
+        "listing_bytes_hex": "4f17",
+        "rom_bytes_hex": "4f17",
+        "bytes_match_rom": true,
+        "listing_text": "ldc.l   @r15+, gbr",
+        "preceding_label": "loc_793CA"
+      },
+      {
+        "pc": "0x793CE",
+        "listing_bytes_hex": "4f26",
+        "rom_bytes_hex": "4f26",
+        "bytes_match_rom": true,
+        "listing_text": "lds.l   @r15+, pr",
+        "preceding_label": "loc_793CA"
+      },
+      {
+        "pc": "0x793D0",
+        "listing_bytes_hex": "6df6",
+        "rom_bytes_hex": "6df6",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   @r15+, r13",
+        "preceding_label": "loc_793CA"
+      },
+      {
+        "pc": "0x793D2",
+        "listing_bytes_hex": "000b",
+        "rom_bytes_hex": "000b",
+        "bytes_match_rom": true,
+        "listing_text": "rts",
+        "preceding_label": "loc_793CA"
+      },
+      {
+        "pc": "0x793D4",
+        "listing_bytes_hex": "6cf6",
+        "rom_bytes_hex": "6cf6",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   @r15+, r12",
+        "preceding_label": "loc_793CA"
+      }
+    ],
+    "sub_21AC0": [
+      {
+        "pc": "0x21AC0",
+        "listing_bytes_hex": "2f26",
+        "rom_bytes_hex": "2f26",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   r2, @-r15",
+        "preceding_label": "sub_21AC0"
+      },
+      {
+        "pc": "0x21AC2",
+        "listing_bytes_hex": "2008",
+        "rom_bytes_hex": "2008",
+        "bytes_match_rom": true,
+        "listing_text": "tst     r0, r0",
+        "preceding_label": "sub_21AC0"
+      },
+      {
+        "pc": "0x21AC4",
+        "listing_bytes_hex": "8956",
+        "rom_bytes_hex": "8956",
+        "bytes_match_rom": true,
+        "listing_text": "bt      loc_21B74",
+        "preceding_label": "sub_21AC0"
+      },
+      {
+        "pc": "0x21AC6",
+        "listing_bytes_hex": "2f36",
+        "rom_bytes_hex": "2f36",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   r3, @-r15",
+        "preceding_label": "sub_21AC0"
+      },
+      {
+        "pc": "0x21AC8",
+        "listing_bytes_hex": "2107",
+        "rom_bytes_hex": "2107",
+        "bytes_match_rom": true,
+        "listing_text": "div0s   r0, r1",
+        "preceding_label": "sub_21AC0"
+      },
+      {
+        "pc": "0x21ACA",
+        "listing_bytes_hex": "0329",
+        "rom_bytes_hex": "0329",
+        "bytes_match_rom": true,
+        "listing_text": "movt    r3",
+        "preceding_label": "sub_21AC0"
+      },
+      {
+        "pc": "0x21ACC",
+        "listing_bytes_hex": "4015",
+        "rom_bytes_hex": "4015",
+        "bytes_match_rom": true,
+        "listing_text": "cmp/pl  r0",
+        "preceding_label": "sub_21AC0"
+      },
+      {
+        "pc": "0x21ACE",
+        "listing_bytes_hex": "8901",
+        "rom_bytes_hex": "8901",
+        "bytes_match_rom": true,
+        "listing_text": "bt      loc_21AD4",
+        "preceding_label": "sub_21AC0"
+      },
+      {
+        "pc": "0x21AD0",
+        "listing_bytes_hex": "70ff",
+        "rom_bytes_hex": "70ff",
+        "bytes_match_rom": true,
+        "listing_text": "add     #-1, r0",
+        "preceding_label": "sub_21AC0"
+      },
+      {
+        "pc": "0x21AD2",
+        "listing_bytes_hex": "6007",
+        "rom_bytes_hex": "6007",
+        "bytes_match_rom": true,
+        "listing_text": "not     r0, r0",
+        "preceding_label": "sub_21AC0"
+      },
+      {
+        "pc": "0x21AD4",
+        "listing_bytes_hex": "4115",
+        "rom_bytes_hex": "4115",
+        "bytes_match_rom": true,
+        "listing_text": "cmp/pl  r1",
+        "preceding_label": "loc_21AD4"
+      },
+      {
+        "pc": "0x21AD6",
+        "listing_bytes_hex": "8901",
+        "rom_bytes_hex": "8901",
+        "bytes_match_rom": true,
+        "listing_text": "bt      loc_21ADC",
+        "preceding_label": "loc_21AD4"
+      },
+      {
+        "pc": "0x21AD8",
+        "listing_bytes_hex": "71ff",
+        "rom_bytes_hex": "71ff",
+        "bytes_match_rom": true,
+        "listing_text": "add     #-1, r1",
+        "preceding_label": "loc_21AD4"
+      },
+      {
+        "pc": "0x21ADA",
+        "listing_bytes_hex": "6117",
+        "rom_bytes_hex": "6117",
+        "bytes_match_rom": true,
+        "listing_text": "not     r1, r1",
+        "preceding_label": "loc_21AD4"
+      },
+      {
+        "pc": "0x21ADC",
+        "listing_bytes_hex": "620d",
+        "rom_bytes_hex": "620d",
+        "bytes_match_rom": true,
+        "listing_text": "extu.w  r0, r2",
+        "preceding_label": "loc_21ADC"
+      },
+      {
+        "pc": "0x21ADE",
+        "listing_bytes_hex": "3020",
+        "rom_bytes_hex": "3020",
+        "bytes_match_rom": true,
+        "listing_text": "cmp/eq  r2, r0",
+        "preceding_label": "loc_21ADC"
+      },
+      {
+        "pc": "0x21AE0",
+        "listing_bytes_hex": "8b4e",
+        "rom_bytes_hex": "8b4e",
+        "bytes_match_rom": true,
+        "listing_text": "bf      loc_21B80",
+        "preceding_label": "loc_21ADC"
+      },
+      {
+        "pc": "0x21AE2",
+        "listing_bytes_hex": "0019",
+        "rom_bytes_hex": "0019",
+        "bytes_match_rom": true,
+        "listing_text": "div0u",
+        "preceding_label": "loc_21ADC"
+      },
+      {
+        "pc": "0x21AE4",
+        "listing_bytes_hex": "4018",
+        "rom_bytes_hex": "4018",
+        "bytes_match_rom": true,
+        "listing_text": "shll8   r0",
+        "preceding_label": "loc_21ADC"
+      },
+      {
+        "pc": "0x21AE6",
+        "listing_bytes_hex": "3016",
+        "rom_bytes_hex": "3016",
+        "bytes_match_rom": true,
+        "listing_text": "cmp/hi  r1, r0",
+        "preceding_label": "loc_21ADC"
+      },
+      {
+        "pc": "0x21AE8",
+        "listing_bytes_hex": "8b10",
+        "rom_bytes_hex": "8b10",
+        "bytes_match_rom": true,
+        "listing_text": "bf      loc_21B0C",
+        "preceding_label": "loc_21ADC"
+      },
+      {
+        "pc": "0x21AEA",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21ADC"
+      },
+      {
+        "pc": "0x21AEC",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21ADC"
+      },
+      {
+        "pc": "0x21AEE",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21ADC"
+      },
+      {
+        "pc": "0x21AF0",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21ADC"
+      },
+      {
+        "pc": "0x21AF2",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21ADC"
+      },
+      {
+        "pc": "0x21AF4",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21ADC"
+      },
+      {
+        "pc": "0x21AF6",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21ADC"
+      },
+      {
+        "pc": "0x21AF8",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21ADC"
+      },
+      {
+        "pc": "0x21AFA",
+        "listing_bytes_hex": "4124",
+        "rom_bytes_hex": "4124",
+        "bytes_match_rom": true,
+        "listing_text": "rotcl   r1",
+        "preceding_label": "loc_21ADC"
+      },
+      {
+        "pc": "0x21AFC",
+        "listing_bytes_hex": "601c",
+        "rom_bytes_hex": "601c",
+        "bytes_match_rom": true,
+        "listing_text": "extu.b  r1, r0",
+        "preceding_label": "loc_21ADC"
+      },
+      {
+        "pc": "0x21AFE",
+        "listing_bytes_hex": "4325",
+        "rom_bytes_hex": "4325",
+        "bytes_match_rom": true,
+        "listing_text": "rotcr   r3",
+        "preceding_label": "loc_21ADC"
+      },
+      {
+        "pc": "0x21B00",
+        "listing_bytes_hex": "8b01",
+        "rom_bytes_hex": "8b01",
+        "bytes_match_rom": true,
+        "listing_text": "bf      loc_21B06",
+        "preceding_label": "loc_21ADC"
+      },
+      {
+        "pc": "0x21B02",
+        "listing_bytes_hex": "6007",
+        "rom_bytes_hex": "6007",
+        "bytes_match_rom": true,
+        "listing_text": "not     r0, r0",
+        "preceding_label": "loc_21ADC"
+      },
+      {
+        "pc": "0x21B04",
+        "listing_bytes_hex": "7001",
+        "rom_bytes_hex": "7001",
+        "bytes_match_rom": true,
+        "listing_text": "add     #1, r0",
+        "preceding_label": "loc_21ADC"
+      },
+      {
+        "pc": "0x21B06",
+        "listing_bytes_hex": "63f6",
+        "rom_bytes_hex": "63f6",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   @r15+, r3",
+        "preceding_label": "loc_21B06"
+      },
+      {
+        "pc": "0x21B08",
+        "listing_bytes_hex": "000b",
+        "rom_bytes_hex": "000b",
+        "bytes_match_rom": true,
+        "listing_text": "rts",
+        "preceding_label": "loc_21B06"
+      },
+      {
+        "pc": "0x21B0A",
+        "listing_bytes_hex": "62f6",
+        "rom_bytes_hex": "62f6",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   @r15+, r2",
+        "preceding_label": "loc_21B06"
+      },
+      {
+        "pc": "0x21B0C",
+        "listing_bytes_hex": "2f46",
+        "rom_bytes_hex": "2f46",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   r4, @-r15",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B0E",
+        "listing_bytes_hex": "641d",
+        "rom_bytes_hex": "641d",
+        "bytes_match_rom": true,
+        "listing_text": "extu.w  r1, r4",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B10",
+        "listing_bytes_hex": "4018",
+        "rom_bytes_hex": "4018",
+        "bytes_match_rom": true,
+        "listing_text": "shll8   r0",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B12",
+        "listing_bytes_hex": "4129",
+        "rom_bytes_hex": "4129",
+        "bytes_match_rom": true,
+        "listing_text": "shlr16  r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B14",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B16",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B18",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B1A",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B1C",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B1E",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B20",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B22",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B24",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B26",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B28",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B2A",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B2C",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B2E",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B30",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B32",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B34",
+        "listing_bytes_hex": "621d",
+        "rom_bytes_hex": "621d",
+        "bytes_match_rom": true,
+        "listing_text": "extu.w  r1, r2",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B36",
+        "listing_bytes_hex": "212a",
+        "rom_bytes_hex": "212a",
+        "bytes_match_rom": true,
+        "listing_text": "xor     r2, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B38",
+        "listing_bytes_hex": "322e",
+        "rom_bytes_hex": "322e",
+        "bytes_match_rom": true,
+        "listing_text": "addc    r2, r2",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B3A",
+        "listing_bytes_hex": "4228",
+        "rom_bytes_hex": "4228",
+        "bytes_match_rom": true,
+        "listing_text": "shll16  r2",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B3C",
+        "listing_bytes_hex": "314c",
+        "rom_bytes_hex": "314c",
+        "bytes_match_rom": true,
+        "listing_text": "add     r4, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B3E",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B40",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B42",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B44",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B46",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B48",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B4A",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B4C",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B4E",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B50",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B52",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B54",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B56",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B58",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B5A",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B5C",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B5E",
+        "listing_bytes_hex": "4124",
+        "rom_bytes_hex": "4124",
+        "bytes_match_rom": true,
+        "listing_text": "rotcl   r1",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B60",
+        "listing_bytes_hex": "601d",
+        "rom_bytes_hex": "601d",
+        "bytes_match_rom": true,
+        "listing_text": "extu.w  r1, r0",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B62",
+        "listing_bytes_hex": "302c",
+        "rom_bytes_hex": "302c",
+        "bytes_match_rom": true,
+        "listing_text": "add     r2, r0",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B64",
+        "listing_bytes_hex": "4325",
+        "rom_bytes_hex": "4325",
+        "bytes_match_rom": true,
+        "listing_text": "rotcr   r3",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B66",
+        "listing_bytes_hex": "8b01",
+        "rom_bytes_hex": "8b01",
+        "bytes_match_rom": true,
+        "listing_text": "bf      loc_21B6C",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B68",
+        "listing_bytes_hex": "6007",
+        "rom_bytes_hex": "6007",
+        "bytes_match_rom": true,
+        "listing_text": "not     r0, r0",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B6A",
+        "listing_bytes_hex": "7001",
+        "rom_bytes_hex": "7001",
+        "bytes_match_rom": true,
+        "listing_text": "add     #1, r0",
+        "preceding_label": "loc_21B0C"
+      },
+      {
+        "pc": "0x21B6C",
+        "listing_bytes_hex": "64f6",
+        "rom_bytes_hex": "64f6",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   @r15+, r4",
+        "preceding_label": "loc_21B6C"
+      },
+      {
+        "pc": "0x21B6E",
+        "listing_bytes_hex": "63f6",
+        "rom_bytes_hex": "63f6",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   @r15+, r3",
+        "preceding_label": "loc_21B6C"
+      },
+      {
+        "pc": "0x21B70",
+        "listing_bytes_hex": "000b",
+        "rom_bytes_hex": "000b",
+        "bytes_match_rom": true,
+        "listing_text": "rts",
+        "preceding_label": "loc_21B6C"
+      },
+      {
+        "pc": "0x21B72",
+        "listing_bytes_hex": "62f6",
+        "rom_bytes_hex": "62f6",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   @r15+, r2",
+        "preceding_label": "loc_21B6C"
+      },
+      {
+        "pc": "0x21B74",
+        "listing_bytes_hex": "d119",
+        "rom_bytes_hex": "d119",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   off_21BDC, r1 ; h'FFFF983C",
+        "preceding_label": "loc_21B74"
+      },
+      {
+        "pc": "0x21B76",
+        "listing_bytes_hex": "d21a",
+        "rom_bytes_hex": "d21a",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   off_21BE0, r2 ; h'44E",
+        "preceding_label": "loc_21B74"
+      },
+      {
+        "pc": "0x21B78",
+        "listing_bytes_hex": "2122",
+        "rom_bytes_hex": "2122",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   r2, @r1",
+        "preceding_label": "loc_21B74"
+      },
+      {
+        "pc": "0x21B7A",
+        "listing_bytes_hex": "e000",
+        "rom_bytes_hex": "e000",
+        "bytes_match_rom": true,
+        "listing_text": "mov     #IVECT1, r0",
+        "preceding_label": "loc_21B74"
+      },
+      {
+        "pc": "0x21B7C",
+        "listing_bytes_hex": "000b",
+        "rom_bytes_hex": "000b",
+        "bytes_match_rom": true,
+        "listing_text": "rts",
+        "preceding_label": "loc_21B74"
+      },
+      {
+        "pc": "0x21B7E",
+        "listing_bytes_hex": "62f6",
+        "rom_bytes_hex": "62f6",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   @r15+, r2",
+        "preceding_label": "loc_21B74"
+      },
+      {
+        "pc": "0x21B80",
+        "listing_bytes_hex": "0019",
+        "rom_bytes_hex": "0019",
+        "bytes_match_rom": true,
+        "listing_text": "div0u",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21B82",
+        "listing_bytes_hex": "621d",
+        "rom_bytes_hex": "621d",
+        "bytes_match_rom": true,
+        "listing_text": "extu.w  r1, r2",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21B84",
+        "listing_bytes_hex": "4228",
+        "rom_bytes_hex": "4228",
+        "bytes_match_rom": true,
+        "listing_text": "shll16  r2",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21B86",
+        "listing_bytes_hex": "4129",
+        "rom_bytes_hex": "4129",
+        "bytes_match_rom": true,
+        "listing_text": "shlr16  r1",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21B88",
+        "listing_bytes_hex": "4224",
+        "rom_bytes_hex": "4224",
+        "bytes_match_rom": true,
+        "listing_text": "rotcl   r2",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21B8A",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21B8C",
+        "listing_bytes_hex": "4224",
+        "rom_bytes_hex": "4224",
+        "bytes_match_rom": true,
+        "listing_text": "rotcl   r2",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21B8E",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21B90",
+        "listing_bytes_hex": "4224",
+        "rom_bytes_hex": "4224",
+        "bytes_match_rom": true,
+        "listing_text": "rotcl   r2",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21B92",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21B94",
+        "listing_bytes_hex": "4224",
+        "rom_bytes_hex": "4224",
+        "bytes_match_rom": true,
+        "listing_text": "rotcl   r2",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21B96",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21B98",
+        "listing_bytes_hex": "4224",
+        "rom_bytes_hex": "4224",
+        "bytes_match_rom": true,
+        "listing_text": "rotcl   r2",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21B9A",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21B9C",
+        "listing_bytes_hex": "4224",
+        "rom_bytes_hex": "4224",
+        "bytes_match_rom": true,
+        "listing_text": "rotcl   r2",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21B9E",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BA0",
+        "listing_bytes_hex": "4224",
+        "rom_bytes_hex": "4224",
+        "bytes_match_rom": true,
+        "listing_text": "rotcl   r2",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BA2",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BA4",
+        "listing_bytes_hex": "4224",
+        "rom_bytes_hex": "4224",
+        "bytes_match_rom": true,
+        "listing_text": "rotcl   r2",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BA6",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BA8",
+        "listing_bytes_hex": "4224",
+        "rom_bytes_hex": "4224",
+        "bytes_match_rom": true,
+        "listing_text": "rotcl   r2",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BAA",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BAC",
+        "listing_bytes_hex": "4224",
+        "rom_bytes_hex": "4224",
+        "bytes_match_rom": true,
+        "listing_text": "rotcl   r2",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BAE",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BB0",
+        "listing_bytes_hex": "4224",
+        "rom_bytes_hex": "4224",
+        "bytes_match_rom": true,
+        "listing_text": "rotcl   r2",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BB2",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BB4",
+        "listing_bytes_hex": "4224",
+        "rom_bytes_hex": "4224",
+        "bytes_match_rom": true,
+        "listing_text": "rotcl   r2",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BB6",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BB8",
+        "listing_bytes_hex": "4224",
+        "rom_bytes_hex": "4224",
+        "bytes_match_rom": true,
+        "listing_text": "rotcl   r2",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BBA",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BBC",
+        "listing_bytes_hex": "4224",
+        "rom_bytes_hex": "4224",
+        "bytes_match_rom": true,
+        "listing_text": "rotcl   r2",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BBE",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BC0",
+        "listing_bytes_hex": "4224",
+        "rom_bytes_hex": "4224",
+        "bytes_match_rom": true,
+        "listing_text": "rotcl   r2",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BC2",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BC4",
+        "listing_bytes_hex": "4224",
+        "rom_bytes_hex": "4224",
+        "bytes_match_rom": true,
+        "listing_text": "rotcl   r2",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BC6",
+        "listing_bytes_hex": "3104",
+        "rom_bytes_hex": "3104",
+        "bytes_match_rom": true,
+        "listing_text": "div1    r0, r1",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BC8",
+        "listing_bytes_hex": "4224",
+        "rom_bytes_hex": "4224",
+        "bytes_match_rom": true,
+        "listing_text": "rotcl   r2",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BCA",
+        "listing_bytes_hex": "6023",
+        "rom_bytes_hex": "6023",
+        "bytes_match_rom": true,
+        "listing_text": "mov     r2, r0",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BCC",
+        "listing_bytes_hex": "4325",
+        "rom_bytes_hex": "4325",
+        "bytes_match_rom": true,
+        "listing_text": "rotcr   r3",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BCE",
+        "listing_bytes_hex": "8b01",
+        "rom_bytes_hex": "8b01",
+        "bytes_match_rom": true,
+        "listing_text": "bf      loc_21BD4",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BD0",
+        "listing_bytes_hex": "6007",
+        "rom_bytes_hex": "6007",
+        "bytes_match_rom": true,
+        "listing_text": "not     r0, r0",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BD2",
+        "listing_bytes_hex": "7001",
+        "rom_bytes_hex": "7001",
+        "bytes_match_rom": true,
+        "listing_text": "add     #1, r0",
+        "preceding_label": "loc_21B80"
+      },
+      {
+        "pc": "0x21BD4",
+        "listing_bytes_hex": "63f6",
+        "rom_bytes_hex": "63f6",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   @r15+, r3",
+        "preceding_label": "loc_21BD4"
+      },
+      {
+        "pc": "0x21BD6",
+        "listing_bytes_hex": "000b",
+        "rom_bytes_hex": "000b",
+        "bytes_match_rom": true,
+        "listing_text": "rts",
+        "preceding_label": "loc_21BD4"
+      },
+      {
+        "pc": "0x21BD8",
+        "listing_bytes_hex": "62f6",
+        "rom_bytes_hex": "62f6",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   @r15+, r2",
+        "preceding_label": "loc_21BD4"
+      },
+      {
+        "pc": "0x21BDA",
+        "listing_bytes_hex": "0009",
+        "rom_bytes_hex": "0009",
+        "bytes_match_rom": true,
+        "listing_text": ".align 4",
+        "preceding_label": "loc_21BD4"
+      }
+    ],
+    "caller_780C0": [
+      {
+        "pc": "0x780B8",
+        "listing_bytes_hex": "9058",
+        "rom_bytes_hex": "9058",
+        "bytes_match_rom": true,
+        "listing_text": "mov.w   word_7816C, r0 ; h'4EE",
+        "preceding_label": "loc_780AC"
+      },
+      {
+        "pc": "0x780BA",
+        "listing_bytes_hex": "652c",
+        "rom_bytes_hex": "652c",
+        "bytes_match_rom": true,
+        "listing_text": "extu.b  r2, r5",
+        "preceding_label": "loc_780AC"
+      },
+      {
+        "pc": "0x780BC",
+        "listing_bytes_hex": "02ec",
+        "rom_bytes_hex": "02ec",
+        "bytes_match_rom": true,
+        "listing_text": "mov.b   @(r0,r14), r2",
+        "preceding_label": "loc_780AC"
+      },
+      {
+        "pc": "0x780BE",
+        "listing_bytes_hex": "d371",
+        "rom_bytes_hex": "d371",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   off_78284, r3 ; h'79320",
+        "preceding_label": "loc_780AC"
+      },
+      {
+        "pc": "0x780C0",
+        "listing_bytes_hex": "430b",
+        "rom_bytes_hex": "430b",
+        "bytes_match_rom": true,
+        "listing_text": "jsr     @r3 ; sub_79320",
+        "preceding_label": "loc_780AC"
+      },
+      {
+        "pc": "0x780C2",
+        "listing_bytes_hex": "662c",
+        "rom_bytes_hex": "662c",
+        "bytes_match_rom": true,
+        "listing_text": "extu.b  r2, r6",
+        "preceding_label": "loc_780AC"
+      }
+    ],
+    "caller_7810E": [
+      {
+        "pc": "0x78106",
+        "listing_bytes_hex": "9036",
+        "rom_bytes_hex": "9036",
+        "bytes_match_rom": true,
+        "listing_text": "mov.w   word_78176, r0 ; h'4EF",
+        "preceding_label": "loc_780FA"
+      },
+      {
+        "pc": "0x78108",
+        "listing_bytes_hex": "652c",
+        "rom_bytes_hex": "652c",
+        "bytes_match_rom": true,
+        "listing_text": "extu.b  r2, r5",
+        "preceding_label": "loc_780FA"
+      },
+      {
+        "pc": "0x7810A",
+        "listing_bytes_hex": "02ec",
+        "rom_bytes_hex": "02ec",
+        "bytes_match_rom": true,
+        "listing_text": "mov.b   @(r0,r14), r2",
+        "preceding_label": "loc_780FA"
+      },
+      {
+        "pc": "0x7810C",
+        "listing_bytes_hex": "d35d",
+        "rom_bytes_hex": "d35d",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   off_78284, r3 ; h'79320",
+        "preceding_label": "loc_780FA"
+      },
+      {
+        "pc": "0x7810E",
+        "listing_bytes_hex": "430b",
+        "rom_bytes_hex": "430b",
+        "bytes_match_rom": true,
+        "listing_text": "jsr     @r3 ; sub_79320",
+        "preceding_label": "loc_780FA"
+      },
+      {
+        "pc": "0x78110",
+        "listing_bytes_hex": "662c",
+        "rom_bytes_hex": "662c",
+        "bytes_match_rom": true,
+        "listing_text": "extu.b  r2, r6",
+        "preceding_label": "loc_780FA"
+      }
+    ],
+    "caller_78180": [
+      {
+        "pc": "0x78178",
+        "listing_bytes_hex": "049c",
+        "rom_bytes_hex": "049c",
+        "bytes_match_rom": true,
+        "listing_text": ".data.w h'49C",
+        "preceding_label": "word_78178"
+      },
+      {
+        "pc": "0x7817A",
+        "listing_bytes_hex": "0471",
+        "rom_bytes_hex": "0471",
+        "bytes_match_rom": true,
+        "listing_text": ".data.w h'471",
+        "preceding_label": "word_7817A"
+      },
+      {
+        "pc": "0x7817C",
+        "listing_bytes_hex": "04f0",
+        "rom_bytes_hex": "04f0",
+        "bytes_match_rom": true,
+        "listing_text": ".data.w h'4F0",
+        "preceding_label": "word_7817C"
+      },
+      {
+        "pc": "0x7817E",
+        "listing_bytes_hex": "d341",
+        "rom_bytes_hex": "d341",
+        "bytes_match_rom": true,
+        "listing_text": "mov.l   off_78284, r3 ; h'79320",
+        "preceding_label": "loc_7817E"
+      },
+      {
+        "pc": "0x78180",
+        "listing_bytes_hex": "430b",
+        "rom_bytes_hex": "430b",
+        "bytes_match_rom": true,
+        "listing_text": "jsr     @r3 ; sub_79320",
+        "preceding_label": "loc_7817E"
+      },
+      {
+        "pc": "0x78182",
+        "listing_bytes_hex": "662c",
+        "rom_bytes_hex": "662c",
+        "bytes_match_rom": true,
+        "listing_text": "extu.b  r2, r6",
+        "preceding_label": "loc_7817E"
+      }
+    ],
+    "literal_pool_78284": [
+      {
+        "pc": "0x78284",
+        "listing_bytes_hex": "00079320",
+        "rom_bytes_hex": "00079320",
+        "bytes_match_rom": true,
+        "listing_text": ".data.l sub_79320",
+        "preceding_label": "off_78284"
+      }
+    ]
+  },
+  "provenance": {
+    "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "listing_archive_sha256": "8f88f711a585afd56d0541f56c4bc6bb0a4c57a0d58016258fde5c2f1916cc42",
+    "listing_member_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549"
+  },
+  "all_window_bytes_match_rom": true,
+  "readable_analysis": [
+    "sub_79320 is entered by three JSR @R3 sites in sub_77608: 0x780C0, 0x7810E and 0x78180. Each site loads R3 from literal pool 0x78284, whose value is sub_79320 at 0x79320.",
+    "The helper saves R12, R13, PR and GBR, then allocates a 12-byte local frame. Its common epilogue releases that frame, restores GBR/PR/R13, and restores R12 in the RTS delay slot.",
+    "R4 is not preserved: 0x79394 writes it. R5 and R6 are also working registers; R0/R1/R2 carry calculation and result state. R3 and R7-R11 are not changed.",
+    "The two nested sub_21AC0 calls each execute MOV #10,R0 in the JSR delay slot. HE-21AC0 documents its one persistent write as conditional on R0==0, so that write path is bypassed on both nested calls. No other persistent write is present in the helper body."
+  ]
+}
