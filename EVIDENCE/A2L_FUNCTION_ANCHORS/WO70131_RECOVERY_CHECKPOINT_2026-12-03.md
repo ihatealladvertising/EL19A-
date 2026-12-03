@@ -39,15 +39,45 @@
 - `tools/romraider_ref_index.py` blob `98c0c96dab35be4b2edbf886527c9a36cfc89760` retains FUNCTION/GROUP/REF_CHARACTERISTIC/CHARACTERISTIC/AXIS_PTS/RECORD_LAYOUT/COMPU_METHOD/COMPU_TAB but does **not** parse CHARACTERISTIC-level `FUNCTION_LIST`. The V6 A2L has 366 FUNCTION blocks, zero GROUP blocks, 4,456 CHARACTERISTICs and 158 AXIS_PTS. It contains 5,143 native FUNCTION_LIST links across 3,440 CHARACTERISTICs: 2,517 single-member and 923 multi-member records; all 5,143 names resolve to 318 declared FUNCTION names. The metadata projection populated `function_group` for the 2,517 single-member rows and omitted the 923 multi-member rows. Juke has 0 FUNCTION, 0 GROUP and 0 FUNCTION_LIST links. See `WO70131_NATIVE_RELATION_AUDIT_2026-12-03.md` (blob `94c4ece8a846e1ccf0e173b4bf5ec4ad4830731c`) for exact counts, pins and methods.
 - Existing `tools/test_a2l_function_anchors.py` covers grouping, basic brackets, duplicate CLI family args and deterministic output, but does not yet cover FUNCTION_LIST arrays, missing and multi-membership relations, nested/overlapping intervals, held-out target-linked evaluation or a negative control.
 
-## Next bounded steps
+## WO70131 v1.2 completion record — 2026-12-03
 
-1. The 119 candidate count is reconciled: 89 unique positive target/symbol pairs plus 30 unique false-friend controls, deduped by `(target_address, donor_symbol)`.
-2. Extend `romraider_ref_index.py` to parse and preserve all CHARACTERISTIC `FUNCTION_LIST` values (multi-valued and separate from FUNCTION/DEF/REF/GROUP). Add focused parser and regression tests. The native-link audit is the exact baseline.
-3. Use only the V6 A2L/HEX pair for native function anchors unless another exact A2L/image pair is independently proven. Juke has no native function/group links; retain its typed symbols as donor crosswalk candidates without creating fake function anchors. CF48D is XML/BIN, not A2L; exclude it from A2L native anchor populations.
-4. Build target-linked function/code-lineage leads separately from donor-only FUNCTION_LIST anchors. Require unique donor correspondence and consistent call/helper signature evidence.
-5. Implement measured local-island brackets and held-out evaluation with overlap, nested/adjacent and negative-control tests. Keep the v1.1 interval baseline only if no improved rule is supported.
-6. Publish additive v1.2 anchor JSONL, bracket TSV, donor-target crosswalk TSV, summary JSON and reconciliation/report; preserve source rows, ties, aliases, non-contiguous groups and unresolved gaps.
-7. Verify all hashes, denominators, focused tests and remote readback. Only then update WO70131 status to CLOSED.
+**Publication status:** v1.2 package generated, committed, and remotely read back. WO70131 lifecycle closeout is the remaining administrative write.
+
+- Final package commit: `3f7dca0f1225398dd4677ce8c3705cc9d6a4458c` (`WO70131: publish native A2L FUNCTION_LIST anchor package v1.2`).
+- Isolated workflow: run `47211185129`, conclusion SUCCESS. Compilation, focused A2L tests, generator execution, generated-package commit and artifact upload all passed.
+- Focused test result: **16 tests passed** across `tools/test_a2l_function_anchors.py` and `tools/test_a2l_native_function_anchors.py`.
+- Corrected parser CPU_TYPE word-boundary regex is committed in `4a4f42d40f7cfea043641a02acf02e6899b00fe7`; V6 processor identity now resolves to `SH7058RFCC NO EXTERNAL ROM`.
+- Exact V6 input identity: A2L SHA-256 `6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88`; user-confirmed paired HEX SHA-256 `8cf39f78efc67f6ae162386454c121fcc6be4771fd624150ca7c2b4102679c0a`; all 4,614 A2L calibration declaration extents were previously verified against that image.
+
+### Published v1.2 package
+
+| Artifact | Remote blob SHA | Rows / bytes |
+|---|---|---:|
+| `a2l_function_anchors_v1_2_anchors.jsonl` | `7dc3ea3f8e7841f052bb91d564006321df975db5` | 366 function records |
+| `a2l_function_anchors_v1_2_memberships.tsv` | `110d90164c24e18b9dcf5760f818047a49e1398d` | 5,143 membership edges |
+| `a2l_function_anchors_v1_2_donor_target_crosswalk.tsv` | `8a513f26ab1ba1bf9c39b3743995108556ce931e` | 119 unique target/symbol pairs |
+| `a2l_function_anchors_v1_2_summary.json` | `5b38a5a5cc5c013ee4a0992001b7bafe0917c537` | 5,039 bytes |
+| `a2l_function_anchors_v1_2_reconciliation.md` | `47c8c8db646d32d615ec878fdde2eeec71015741` | 5,349 bytes |
+
+### Reconciled results
+
+- Native V6 A2L graph: 366 FUNCTION declarations; 318 have FUNCTION_LIST membership; 48 declarations have no member; 5,143 relationship edges; 3,440 calibration declarations have at least one membership; 923 declarations have multiple memberships; zero unresolved FUNCTION_LIST names.
+- Denominator correction: 4,614 calibration declarations are reported separately (4,456 CHARACTERISTIC + 158 AXIS_PTS). 17,021 MEASUREMENT records are explicitly excluded from the anchor denominator.
+- Candidate population: 119 deduplicated `(target_address, donor_symbol)` pairs = 89 donor hypotheses + 30 false-friend controls. This is not 119 positive semantic assignments.
+- Exact V6 symbol/address joins: 48; 45 joined donor symbols have native FUNCTION_LIST membership, 3 do not; 162 total donor-side membership edges across the matched symbols; no ambiguous/missing V6 symbol-address joins.
+- Native anchor family: V6 only. Juke has no native FUNCTION/GROUP/FUNCTION_LIST membership; CF48D is XML/BIN rather than A2L; M4R/Kangoo are cross-architecture donor candidates. They remain candidate provenance only, not native function anchors.
+
+### Precision and bracket disposition
+
+- The older v1.1 crosswalk remains 108 rows: 26 ROM-only, 4 exact-payload symbol, 48 typed V6, 6 constant false friends, 24 geometry-only constant false friends. Thus 52 positive named-symbol rows, 30 false friends and 26 ROM-only rows.
+- v1.1 remains unchanged: 185 anchors, 2,502 bracket rows, held-out name-order mean 0.893016, insertion consistency 0.750243, nearest-group 263/2,502 = 0.105116.
+- v1.1's 0.105116 remains the only measured low-confidence local address-order prior; it is not a global group-to-symbol predictor. v1.2 produces no new interval brackets because native membership is non-contiguous and interval interpolation would imply unsupported membership.
+- v1.2 held-out bracket precision is NOT EVALUATED because no new interval predictions are made. Target-linked caller-function precision is NOT ESTABLISHED: zero unique EL19A/donor caller-function correspondences are promoted. The 48 exact V6 symbol/address joins and 45 donor-side FUNCTION_LIST associations are not target-side function matches.
+- No donor name, unit, axis, conversion, scale or physical description was promoted into EL19A. No calibration XML, ROM, Findings or workbook was modified.
+
+### Lifecycle
+
+All v1.2 artifacts are present on remote `main` and were independently read back. The next step is to update `CONTROL/WO70131.md` to `CLOSED — BOUNDED COMPLETE`, citing this checkpoint and the package commit.
 
 ## Stop boundary
 
