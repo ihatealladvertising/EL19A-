@@ -1820,6 +1820,39 @@ def proven_helper_effects_for_rom(
     return result
 
 
+def proven_indirect_call_targets_for_rom(
+    processor_family: str,
+    decoded_rom_sha256: str,
+) -> Dict[int, Dict[str, Any]]:
+    """Return exact-ROM indirect call targets proven by pinned listing paths.
+
+    The 0x7682E call in sub_76736 reloads R2 from stack slot var_54. Both
+    control-flow alternatives populate that slot from the same pinned literal
+    pool word for sub_22E7C before the JSR @R2. This resolves only the call
+    target; callee register/memory effects still come from HELPER_EFFECTS_REGISTRY.
+    """
+    if processor_family != _EL19A_PROCESSOR_FAMILY:
+        return {}
+    if (
+        not isinstance(decoded_rom_sha256, str)
+        or re.fullmatch(r"[0-9a-fA-F]{64}", decoded_rom_sha256) is None
+        or decoded_rom_sha256.lower() != _EL19A_ROM_SHA256
+    ):
+        return {}
+    return {
+        0x7682E: {
+            "target_ea": 0x22E7C,
+            "caller_function": "sub_76736",
+            "target_basis": (
+                "both branches store pinned literal 0x22E7C into var_54 at "
+                "0x767B8/0x767C6; 0x7682C reloads var_54 into R2 before JSR @R2"
+            ),
+            "evidence_refs": ["ev:lst-stage16"],
+            "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        },
+    }
+
+
 def select_exact_static_flow_call(
     document: Mapping[str, Any],
     *,
