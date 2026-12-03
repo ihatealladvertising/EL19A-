@@ -969,13 +969,17 @@ def build_bounded_cfg(
     max_blocks: int = 32,
     max_instructions_per_block: int = 64,
     default_evidence_ref: str = "ev:cfg-decode",
+    continue_after_unknown_callee: bool = False,
 ) -> dict:
     """Build a bounded, CPU-neutral SH-2 CFG starting from ``entry_pc``.
 
     Uses only ``decode_instruction``, ``instruction_support``, ``classify_delay_slot``,
     ``resolve_pc_relative_pool`` / ``pool_reference_status``, and neutral branch/call
     helpers in this module. Never guesses unsupported opcodes, delay-slot OOB cases,
-    unknown callee side-effects, or loop fixpoints.
+    unknown callee side-effects, or loop fixpoints. When the optional
+    continue-after-unknown-callee policy is enabled, an unresolved return is
+    explored only as an explicitly unresolved path with all GPR and GBR state
+    invalidated.
     """
     helper_map = dict(helper_effects_by_ea or {})
     init_regs: Dict[int, Optional[int]] = {i: None for i in range(16)}
@@ -1010,11 +1014,11 @@ def build_bounded_cfg(
         return f"state-{state_seq:03d}"
 
     # Deterministic DFS worklist carrying ancestor PCs for back-edge detection.
-    queue = [(entry_pc, init_regs, init_orig, True, None, None, frozenset(), [])]
+    queue = [(entry_pc, init_regs, init_orig, True, None, None, frozenset(), [], False)]
     visited_states: Dict[int, list] = {}
 
     while queue and len(blocks_by_id) < max_blocks:
-        start_pc, regs_in, orig_in, gbr_valid, in_edge_id, pred_block_id, ancestors, memory_history = queue.pop(0)
+        start_pc, regs_in, orig_in, gbr_valid, in_edge_id, pred_block_id, ancestors, memory_history, path_unresolved = queue.pop(0)
         if in_edge_id is not None:
             incoming_by_pc.setdefault(start_pc, []).append({
                 "state_id": _next_state_id(),
@@ -1023,6 +1027,7 @@ def build_bounded_cfg(
                 "origins": dict(orig_in),
                 "gbr_preserved": gbr_valid,
                 "memory_events": [dict(event) for event in memory_history],
+                "path_unresolved": path_unresolved,
             })
         if start_pc in visited_states:
             # Already decoded from this block entry; keep incoming alternative only.
@@ -1257,10 +1262,11 @@ def build_bounded_cfg(
                             "origins": dict(slot_orig),
                             "gbr_preserved": gbr_valid,
                             "is_back_edge": True,
+                            "path_unresolved": path_unresolved,
                             "memory_events": [dict(event) for event in path_memory_events],
                         })
                     else:
-                        queue.append((next_pc, slot_regs, slot_orig, gbr_valid, e_id, slot_block_id, ancestors | {start_pc, slot_pc}, path_memory_events))
+                        queue.append((next_pc, slot_regs, slot_orig, gbr_valid, e_id, slot_block_id, ancestors | {start_pc, slot_pc}, path_memory_events, path_unresolved))
                 exit_kind = "conditional"
                 break
 
@@ -1306,10 +1312,11 @@ def build_bounded_cfg(
                         "origins": dict(slot_orig),
                         "gbr_preserved": gbr_valid,
                         "is_back_edge": True,
+                        "path_unresolved": path_unresolved,
                         "memory_events": [dict(event) for event in path_memory_events],
                     })
                 else:
-                    queue.append((tgt, slot_regs, slot_orig, gbr_valid, e_id, slot_block_id, ancestors | {start_pc, slot_pc}, path_memory_events))
+                    queue.append((tgt, slot_regs, slot_orig, gbr_valid, e_id, slot_block_id, ancestors | {start_pc, slot_pc}, path_memory_events, path_unresolved))
                 exit_kind = "unconditional"
                 break
 
@@ -1334,7 +1341,31 @@ def build_bounded_cfg(
                         "required_evidence": f"Resolved target EA and proven register-effect summary for call at 0x{branch_pc:05X}",
                         "status": "unresolved",
                     })
-                    exit_kind = "unknown"
+                    if continue_after_unknown_callee:
+                        post_regs = {reg: None for reg in range(16)}
+                        post_orig = {
+                            reg: f"clobbered_by_unresolved_indirect_call_0x{branch_pc:05X}"
+                            for reg in range(16)
+                        }
+                        ret_edge_id = _next_edge_id("return_unresolved")
+                        edges.append({
+                            "edge_id": ret_edge_id,
+                            "from_block": slot_block_id,
+                            "to_block": f"blk-{fall_pc:05X}",
+                            "kind": "unknown",
+                            "basis": "unresolved",
+                            "confidence": "unknown",
+                            "relation": f"unknown_indirect_callee_effects_0x{branch_pc:05X}",
+                            "evidence_refs": [],
+                        })
+                        queue.append((
+                            fall_pc, post_regs, post_orig, False, ret_edge_id,
+                            slot_block_id, ancestors | {start_pc, slot_pc},
+                            path_memory_events, True,
+                        ))
+                        exit_kind = "call"
+                    else:
+                        exit_kind = "unknown"
                     break
 
                 callee_node = f"helper-{callee_ea:05X}"
@@ -1376,7 +1407,7 @@ def build_bounded_cfg(
                         "relation": f"returns_from_sub_{callee_ea:05X}",
                         "evidence_refs": [default_evidence_ref],
                     })
-                    queue.append((fall_pc, post_regs, post_orig, next_gbr, ret_edge_id, slot_block_id, ancestors | {start_pc, slot_pc}, path_memory_events))
+                    queue.append((fall_pc, post_regs, post_orig, next_gbr, ret_edge_id, slot_block_id, ancestors | {start_pc, slot_pc}, path_memory_events, path_unresolved))
                 else:
                     # R-HELP-03: unknown callee invalidates all registers/pointer/taint/GBR & terminates.
                     unknown_transitions.append({
@@ -1389,7 +1420,7 @@ def build_bounded_cfg(
                     boundaries.append({
                         "boundary_id": f"unknown-callee-effects-0x{branch_pc:05X}",
                         "at_node": None,
-                        "reason": f"Callee sub_{callee_ea:05X} lacks proven register-effect summary; register, pointer, taint and GBR state invalidated.",
+                        "reason": f"Callee sub_{callee_ea:05X} lacks proven register-effect summary; register, pointer, taint, RAM and GBR state are unresolved.",
                         "required_evidence": f"Proven register-effect summary for sub_{callee_ea:05X}",
                         "status": "unresolved",
                     })
@@ -1404,6 +1435,17 @@ def build_bounded_cfg(
                         "relation": f"unknown_callee_effects_0x{callee_ea:05X}",
                         "evidence_refs": [],
                     })
+                    if continue_after_unknown_callee:
+                        post_regs = {reg: None for reg in range(16)}
+                        post_orig = {
+                            reg: f"clobbered_by_unknown_callee_0x{callee_ea:05X}"
+                            for reg in range(16)
+                        }
+                        queue.append((
+                            fall_pc, post_regs, post_orig, False, ret_edge_id,
+                            slot_block_id, ancestors | {start_pc, slot_pc},
+                            path_memory_events, True,
+                        ))
                 exit_kind = "call"
                 break
 
@@ -1465,10 +1507,11 @@ def build_bounded_cfg(
                     "origins": dict(out_orig),
                     "gbr_preserved": out_gbr,
                     "is_back_edge": True,
+                    "path_unresolved": path_unresolved,
                     "memory_events": [dict(event) for event in out_memory_events],
                 })
             else:
-                queue.append((next_pc, out_regs, out_orig, out_gbr, e_id, block_id, ancestors | {start_pc}, out_memory_events))
+                queue.append((next_pc, out_regs, out_orig, out_gbr, e_id, block_id, ancestors | {start_pc}, out_memory_events, path_unresolved))
 
         if f"slot-{pc:05X}" in blocks_by_id and not block_succs:
             block_succs.append(f"slot-{pc:05X}")
@@ -1502,7 +1545,7 @@ def build_bounded_cfg(
             continue
         has_back = any(a.get("is_back_edge") for a in alts)
         signatures = {
-            (tuple(sorted(a["registers"].items())), tuple(sorted(a["origins"].items())), a["gbr_preserved"])
+            (tuple(sorted(a["registers"].items())), tuple(sorted(a["origins"].items())), a["gbr_preserved"], a.get("path_unresolved", False))
             for a in alts
         }
         if has_back:
@@ -1572,6 +1615,7 @@ def build_bounded_cfg(
             "gbr_preserved": True,
             "is_back_edge": False,
             "memory_events": [],
+            "path_unresolved": False,
         }]
     }
     for at_pc, alternatives in incoming_by_pc.items():
@@ -1596,6 +1640,7 @@ def build_bounded_cfg(
             incoming_edge_id = path.get("incoming_edge_id")
             incoming_edge = edges_by_id.get(incoming_edge_id)
             is_back_edge = bool(path.get("is_back_edge"))
+            path_unresolved = bool(path.get("path_unresolved", False))
             for insn in block.get("instructions", []):
                 if insn.get("decode_status") != "supported":
                     break
@@ -1718,10 +1763,14 @@ def build_bounded_cfg(
                     "merge_at_pc": merge.get("at_pc") if merge else None,
                     "merge_resolution_status": merge.get("resolution_status") if merge else "not_a_merge",
                     "merge_confidence": merge.get("confidence") if merge else "not_applicable",
-                    "path_basis": edge_basis,
-                    "path_confidence": edge_confidence,
+                    "path_basis": "unresolved" if path_unresolved else edge_basis,
+                    "path_confidence": "unknown" if path_unresolved else edge_confidence,
                     "is_back_edge": is_back_edge,
-                    "path_status": "unresolved_back_edge" if is_back_edge else "bounded_path_observation",
+                    "unresolved_callee_ancestry": path_unresolved,
+                    "path_status": (
+                        "unresolved_back_edge" if is_back_edge
+                        else ("unresolved_callee_return_path" if path_unresolved else "bounded_path_observation")
+                    ),
                     "delay_slot": {
                         "pc": slot.get("pc"),
                         "word_hex": slot.get("word_hex"),
