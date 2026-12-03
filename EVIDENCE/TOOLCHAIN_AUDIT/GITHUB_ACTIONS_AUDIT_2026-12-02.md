@@ -2,13 +2,13 @@
 
 Repository: ihatealladvertising/EL19A-
 Snapshot commit before audit writes: e75b333af3c8829469df39f5f88964f57cfba70c
-Coverage: all 1,196 Actions run metadata records from 2026-11-24 through 2026-12-02 UTC, recovered through two non-overlapping created-date partitions.
+Coverage: all 1,201 Actions run metadata records from 2026-11-24 through 2026-12-02 UTC, recovered through two non-overlapping created-date partitions.
 
 ## Totals by workflow path
 
 | Workflow path | Runs | Success | Failure | Cancelled |
 |---|---:|---:|---:|---:|
-| .github/workflows/wo-ownership.yml | 779 | 196 | 563 | 20 |
+| .github/workflows/wo-ownership.yml | 784 | 196 | 568 | 20 |
 | .github/workflows/sh7058-scanner-tests.yml | 184 | 107 | 77 | 0 |
 | .github/workflows/nissan-rom-family-index.yml | 123 | 58 | 38 | 27 |
 | .github/workflows/reader-trace-static-flow-production.yml | 40 | 18 | 21 | 1 |
@@ -29,7 +29,7 @@ Coverage: all 1,196 Actions run metadata records from 2026-11-24 through 2026-12
 | .github/workflows/v6-publish-evidence-retry.yml | 1 | 0 | 1 | 0 |
 | .github/workflows/v6-publish-evidence-final.yml | 1 | 1 | 0 | 0 |
 | .github/workflows/v6-publish-evidence-final2.yml | 1 | 0 | 1 | 0 |
-| **Total** | **1,196** | **423** | **724** | **49** |
+| **Total** | **1,201** | **423** | **729** | **49** |
 
 ## Concrete execution boundaries
 
@@ -40,7 +40,7 @@ Coverage: all 1,196 Actions run metadata records from 2026-11-24 through 2026-12
 
 ## Control workflow failure
 
-The latest run #788 of Work-Order Metadata Validation failed in the metadata validator before test steps. It reported nine errors: WO70110 and WO70111 lack strict v4 metadata; WO70116 uses a noncanonical status; WO90016/17/18/24/26 have IDs outside the configured aistudio range; WO90023 contains invalid JSON escaping. Registry and legacy-sidecar test steps were skipped. The shared workflow path has 779 runs, 563 failures, 196 successes and 20 cancellations across two display names. This is a serious CI/control-data issue, but it does not by itself imply that ROM scanners are incorrect.
+The latest run #793 of Work-Order Metadata Validation failed in the metadata validator before test steps. It reported nine errors: WO70110 and WO70111 lack strict v4 metadata; WO70116 uses a noncanonical status; WO90016/17/18/24/26 have IDs outside the configured aistudio range; WO90023 contains invalid JSON escaping. Registry and legacy-sidecar test steps were skipped. The shared workflow path has 784 runs, 568 failures, 196 successes and 20 cancellations across two display names. This is a serious CI/control-data issue, but it does not by itself imply that ROM scanners are incorrect.
 
 ## Artifact evidence inspected
 
