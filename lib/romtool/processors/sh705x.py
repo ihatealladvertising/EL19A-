@@ -1414,7 +1414,7 @@ def build_bounded_cfg(
                         )),
                     })
                     memory_status = effect.get("memory_effects_status")
-                    if memory_status and memory_status != "proven_no_writes":
+                    if memory_status and memory_status not in ("proven_no_writes", "proven_no_persistent_writes"):
                         boundaries.append({
                             "boundary_id": f"helper-memory-effects-unresolved-0x{branch_pc:05X}",
                             "at_node": None,
