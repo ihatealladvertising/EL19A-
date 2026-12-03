@@ -1126,6 +1126,58 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
             for b in cfg["boundaries"]
         ))
 
+    # SYN-CFG-06V: sub_64522 has five clobbers and three explicit R6-relative writes
+    def test_syn_cfg_06v_sub_64522_struct_write_helper_effects(self):
+        rom = _pack_words(0x64600, {
+            0x64500: 0xB00F,  # BSR sub_64522
+            0x64502: 0x0009,  # delay-slot NOP
+            0x64504: 0xE801,  # MOV #1,R8 after helper
+            0x64506: 0xB00C,  # BSR sub_64522 again
+            0x64508: 0x0009,  # delay-slot NOP
+        })
+        effects = {
+            0x64522: {
+                "register_effects_proven": True,
+                "clobbered_registers": (0, 2, 3, 4, 5),
+                "preserves_gbr": True,
+                "return_register": 0,
+                "effect_id": "HE-64522",
+                "evidence_refs": ("ev:lst-stage16",),
+                "memory_effects_status": "partial_known_conditional_write",
+                "memory_effects": {
+                    "writes": [
+                        {"address": "R6+0x4", "width_bytes": 2, "value": "selected index", "condition": "every return path", "evidence_ref": "ev:lst-stage16"},
+                        {"address": "R6+0xA", "width_bytes": 2, "value": "clamped value", "condition": "every return path", "evidence_ref": "ev:lst-stage16"},
+                        {"address": "R6+0x2", "width_bytes": 2, "value": "clamped value", "condition": "every return path", "evidence_ref": "ev:lst-stage16"},
+                    ],
+                    "stack_effect": "none",
+                },
+            },
+        }
+        cfg = build_bounded_cfg(
+            rom, 0x64500, helper_effects_by_ea=effects,
+            initial_registers={r: 0x1000 + r for r in range(16)},
+        )
+        call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x64506)
+        regs = call["pre_delay_slot_registers"]
+        for reg in (0, 2, 3, 4, 5):
+            self.assertIsNone(regs[f"R{reg}"])
+        self.assertEqual(regs["R1"], 0x1001)
+        self.assertEqual(regs["R6"], 0x1006)
+        self.assertEqual(regs["R8"], 1)
+        for reg in range(9, 16):
+            self.assertEqual(regs[f"R{reg}"], 0x1000 + reg)
+        self.assertTrue(call["gbr_preserved"])
+        edge = next(e for e in cfg["edges"] if e.get("relation") == "returns_from_sub_64522")
+        self.assertEqual(edge["helper_effect_id"], "HE-64522")
+        self.assertEqual(edge["memory_effects_status"], "partial_known_conditional_write")
+        self.assertEqual([w["address"] for w in edge["memory_effects"]["writes"]], ["R6+0x4", "R6+0xA", "R6+0x2"])
+        self.assertIn("ev:lst-stage16", edge["evidence_refs"])
+        self.assertFalse(any(
+            b.get("boundary_id") == "helper-memory-effects-unresolved-0x64500"
+            for b in cfg["boundaries"]
+        ))
+
     # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
     def test_syn_cfg_06_unsupported_instruction_terminates_cleanly(self):
         rom = _pack_words(0x20, {0x00: 0xE501, 0x02: 0xF123, 0x04: 0x000B, 0x06: 0x0009})
@@ -1334,7 +1386,7 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         # Only exact-ROM 0x21AC0, 0x22E10 and 0x22DF8 enter proven_helper_effects_for_rom.
         self.assertEqual(
             set(proven_helper_effects_for_rom("SH7058", EL19A_ROM_SHA256)),
-            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28, 0x23798, 0x23580, 0x2360C, 0x2319C, 0x22494, 0x22448, 0x231C8, 0x2340C, 0x23494, 0x232D0, 0x22D68},
+            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28, 0x23798, 0x23580, 0x2360C, 0x2319C, 0x22494, 0x22448, 0x231C8, 0x2340C, 0x23494, 0x232D0, 0x22D68, 0x64522},
         )
 
         # HE-22E28 combines the threshold return with the loc_23510 -> sub_231C8 tail path.
