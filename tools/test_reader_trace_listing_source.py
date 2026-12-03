@@ -46,9 +46,11 @@ def make_listing():
     lines.append("000232D2  00 0B  CODE  rts")
     # The loc_232D0 body ends after its RTS delay slot. The following
     # sub_233CC CODE record must not leak into this bounded entry window.
-    lines.append("000233C0  68 F6  CODE  mov.l @r15+,r8 ; synthetic final delay slot")
+    lines.append("00023326  68 F6  CODE  mov.l @r15+,r8 ; synthetic final delay slot")
+    lines.append("loc_2332C:")
+    lines.append("0002332C  2F 86  CODE  mov.l r8,@-r15 ; synthetic sibling entry")
     lines.append("loc_233CC:")
-    lines.append("000233CC  63 43  CODE  mov r4,r3 ; synthetic next helper")
+    lines.append("000233CC  63 43  CODE  mov r4,r3 ; synthetic later helper")
     lines.append("loc_23504:")
     lines.append("00023504  60 53  CODE  mov r5,r0 ; synthetic sub_22DE0 tail target")
     lines.append("00023506  00 0B  CODE  rts")
@@ -163,8 +165,9 @@ class ListingSourceTests(unittest.TestCase):
         self.assertEqual(windows["helper_entry_points"]["loc_224A2"]["instructions"][0]["pc"], 0x224A2)
         loc_232d0 = windows["helper_entry_points"]["loc_232D0"]
         self.assertEqual(loc_232d0["instructions"][0]["pc"], 0x232D0)
-        self.assertEqual(loc_232d0["window_end"], 0x233C2)
-        self.assertEqual(loc_232d0["instructions"][-1]["pc"], 0x233C0)
+        self.assertEqual(loc_232d0["window_end"], 0x23328)
+        self.assertEqual(loc_232d0["instructions"][-1]["pc"], 0x23326)
+        self.assertNotIn(0x2332C, {row["pc"] for row in loc_232d0["instructions"]})
         self.assertNotIn(0x233CC, {row["pc"] for row in loc_232d0["instructions"]})
         self.assertEqual(windows["helper_entry_points"]["loc_2360C"]["instructions"][0]["pc"], 0x2360C)
         self.assertEqual(windows["helper_entry_points"]["loc_2364C"]["instructions"][0]["pc"], 0x2364C)
