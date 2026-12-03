@@ -829,11 +829,24 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertEqual(eff_e10["register_effects"]["clobbers"], ["R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7"])
         self.assertEqual(eff_e10["register_effects"]["preserves"], ["GBR", "R8", "R9", "R10", "R11", "R12", "R13", "R14"])
 
-        # Only 0x22E10 enters proven_helper_effects_for_rom
-        self.assertEqual(set(proven_helper_effects_for_rom("SH7058", EL19A_ROM_SHA256)), {0x22E10})
+        # HE-22DF8 now has a listing-derived, exact-ROM register-effect summary.
+        eff_df8 = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x22DF8)
+        self.assertIsNotNone(eff_df8)
+        self.assertEqual(eff_df8["effect_id"], "HE-22DF8")
+        self.assertTrue(eff_df8["register_effects_proven"])
+        self.assertEqual(eff_df8["register_effects"]["clobbered_registers"], [0, 1, 2, 3, 4, 5, 6])
+        self.assertEqual(eff_df8["register_effects"]["return_register"], 0)
+        self.assertTrue(eff_df8["register_effects"]["preserves_gbr"])
+        self.assertEqual(eff_df8["source_listing_sha256"], LISTING_SHA)
 
-        # HE-22FAC, HE-22B44, HE-22DF8 have unknown register effects
-        for ea, eid in ((0x22FAC, "HE-22FAC"), (0x22B44, "HE-22B44"), (0x22DF8, "HE-22DF8")):
+        # Only exact-ROM 0x22E10 and 0x22DF8 enter proven_helper_effects_for_rom.
+        self.assertEqual(
+            set(proven_helper_effects_for_rom("SH7058", EL19A_ROM_SHA256)),
+            {0x22E10, 0x22DF8},
+        )
+
+        # HE-22FAC and HE-22B44 still have unknown register effects.
+        for ea, eid in ((0x22FAC, "HE-22FAC"), (0x22B44, "HE-22B44")):
             eff = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, ea)
             self.assertEqual(eff["effect_id"], eid)
             self.assertEqual(eff["scope"], "lookup_contract")
