@@ -183,7 +183,7 @@ class StaticFlowAdapterTests(unittest.TestCase):
         effects = proven_helper_effects_for_rom("SH7058", ROM_SHA)
         self.assertIn(0x21BE4, effects)
         self.assertEqual(effects[0x21BE4]["effect_id"], "HE-21BE4")
-        self.assertIn("ev:wo65087", effects[0x21BE4]["evidence_refs"])
+        self.assertIn("ev:wo65087", entry["source_evidence_refs"])
 
     def test_sub_21ac0_has_register_effects_and_explicit_conditional_memory_effect(self):
         entry = resolve_helper_effect("SH7058", ROM_SHA, 0x21AC0)
@@ -232,7 +232,7 @@ class StaticFlowAdapterTests(unittest.TestCase):
         self.assertEqual(entry["source_listing_sha256"], LISTING_SHA)
         effects = proven_helper_effects_for_rom("SH7058", ROM_SHA)
         self.assertEqual(effects[0x228F0]["clobbered_registers"], (0, 1, 2, 6))
-        self.assertIn("ev:wo65892", effects[0x228F0]["evidence_refs"])
+        self.assertIn("ev:wo65892", entry["source_evidence_refs"])
 
     def test_two_calls_for_one_table_attach_only_exact_graph_call(self):
         graph = load_graph()
