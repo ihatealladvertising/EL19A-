@@ -45,6 +45,7 @@ on:
       - "tools/test_reader_trace_static_flow_adapter.py"
       - "tools/reader_trace_listing_source.py"
       - "tools/test_reader_trace_listing_source.py"
+      - "tools/test_reader_trace_helper_chain_evidence.py"
       - "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip"
       - "lib/**"
       - "tools/validate_address_registry.py"
@@ -128,6 +129,7 @@ on:
       - "tools/test_reader_trace_static_flow_adapter.py"
       - "tools/reader_trace_listing_source.py"
       - "tools/test_reader_trace_listing_source.py"
+      - "tools/test_reader_trace_helper_chain_evidence.py"
       - "lib/**"
       - "tools/validate_address_registry.py"
       - "tools/test_address_registry.py"
@@ -218,6 +220,7 @@ jobs:
           tools/test_a2l_function_anchors.py
           tools/reader_trace_listing_source.py
           tools/test_reader_trace_listing_source.py
+          tools/test_reader_trace_helper_chain_evidence.py
           tools/test_address_registry.py
           lib/romtool/address_registry.py
           tools/validate_address_registry.py
@@ -273,6 +276,8 @@ jobs:
       - name: Run calibration lineage focused tests
         run: python3 -m unittest -v tests/test_calibration_lineage.py
       - name: Run synthetic regression tests (no real ROMs)
+        env:
+          READER_TRACE_PINNED_WINDOWS: ${{ runner.temp }}/reader-trace-pinned-listing-windows.json
         run: >
           python3 -m unittest -v
           tools/test_sh7058_cross_rom_scanner.py
@@ -293,6 +298,7 @@ jobs:
           tools/test_export_reader_trace_batch.py
           tools/test_a2l_function_anchors.py
           tools/test_reader_trace_listing_source.py
+          tools/test_reader_trace_helper_chain_evidence.py
           tools/test_address_registry.py
           tests/test_a2l_parser_equivalence.py
           tests/test_reader_trace_v02.py
