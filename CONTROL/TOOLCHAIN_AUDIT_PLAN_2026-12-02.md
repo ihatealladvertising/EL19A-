@@ -62,12 +62,13 @@ Inventory current ROM tools and tool runs, determine dependencies and actual ROM
 - EVIDENCE/TOOLCHAIN_AUDIT/CURRENT_ACTIONS_ROM_EXECUTION_COVERAGE_2026-12-02.tsv
 - EVIDENCE/TOOLCHAIN_AUDIT/ONE_OFF_ROM_RUNS_AUDIT_2026-12-02.md
 - EVIDENCE/TOOLCHAIN_AUDIT/ONE_OFF_ROM_RUNS_ADDITIONAL_17_2026-12-02.tsv
+- EVIDENCE/TOOLCHAIN_AUDIT/UNIQUE_DECODED_ROM_EXECUTION_169_2026-12-02.tsv/json (152 current-run identities + 17 additional identities; zero duplicate SHA overlaps)
 
 ## Remaining work
 
 - Wait for Worker 1's WO70125 read-only local environment inventory; do not treat local E: paths or IDA availability as known until verified.
 - Reconcile all one-off/historical Actions artifacts and local worker run logs against decoded SHA-256. The 169-row union is a verified selected-artifact lower bound, not total program coverage.
-- Extract AST-level CLI arguments, defaults, read/write paths and internal call relationships for the 44 tools; then extend source census to root scripts and EVIDENCE generators.
+- Extract AST-level CLI arguments, defaults, read/write paths and internal call relationships for the 44 tools; then extend source census to root scripts and EVIDENCE generators. WO70126 will cover the first core scanner/workbench/XML family after WO70125.
 - Determine per-tool golden tests, synthetic versus real-ROM regression inputs, and exact output validation coverage.
 - Produce a final execution-class matrix: ChatGPT runnable, needs data staging, GitHub Actions runnable, Windows-specific, IDA-specific or unknown.
 - Do not initiate blanket rescans of the remaining ~98 ROMs until exact historical/local coverage and missing-input reasons are known.
