@@ -1,0 +1,152 @@
+{
+  "schema": "reader-trace-v34-vs-v32-comparison-v1",
+  "work_order": "WO70134",
+  "v32_directory": "EVIDENCE\\READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V32",
+  "v34_directory": "EVIDENCE\\READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V34",
+  "v32_summary_sha256": null,
+  "v34_summary_sha256": null,
+  "count_differences": {
+    "total_cfg_blocks_by_function": {
+      "v32": 14891,
+      "v34": 14890
+    },
+    "total_cfg_instructions_by_function": {
+      "v32": 76414,
+      "v34": 76398
+    }
+  },
+  "sub_77608": {
+    "v32": {
+      "caller_function": "sub_77608",
+      "caller_entry_pc": "0x77608",
+      "cfg_record_count": "6",
+      "cfg_call_records_decoded": "6",
+      "cfg_exact_call_states": "4",
+      "cfg_candidate_call_states": "21",
+      "cfg_other_unresolved_path_states": "0",
+      "post_rts_subroutine_exact_states": "0",
+      "post_rts_subroutine_candidate_states": "0",
+      "explicit_embedded_entry_exact_states": "0",
+      "explicit_embedded_entry_candidate_states": "0",
+      "explicit_embedded_entry_other_unresolved_path_states": "0",
+      "block_count": "513",
+      "decoded_instruction_count": "2806",
+      "unknown_transition_count": "25",
+      "unsupported_transition_count": "0",
+      "boundary_count": "327",
+      "merge_count": "150",
+      "first_unknown_transitions": "[{\"at_pc\":489004,\"reason\":\"indirect-jump-unresolved-0x7762C\",\"required_evidence\":\"Pinned jump-target proof at 0x7762C\",\"status\":\"unresolved\",\"word_hex\":\"0x432B\"},{\"at_pc\":489960,\"reason\":\"unknown-callee-effects-0x779E8\",\"required_evidence\":\"Proven register-effect summary for sub_2251A\",\"status\":\"unresolved\",\"word_hex\":\"0x420B\"},{\"at_pc\":490666,\"reason\":\"unknown-callee-effects-0x77CAA\",\"required_evidence\":\"Proven register-effect summary for sub_22DA8\",\"status\":\"unresolved\",\"word_hex\":\"0x420B\"}]",
+      "first_unsupported_transitions": "[]"
+    },
+    "v34": {
+      "caller_function": "sub_77608",
+      "caller_entry_pc": "0x77608",
+      "cfg_record_count": "6",
+      "cfg_call_records_decoded": "6",
+      "cfg_exact_call_states": "4",
+      "cfg_candidate_call_states": "21",
+      "cfg_other_unresolved_path_states": "0",
+      "post_rts_subroutine_exact_states": "0",
+      "post_rts_subroutine_candidate_states": "0",
+      "explicit_embedded_entry_exact_states": "0",
+      "explicit_embedded_entry_candidate_states": "0",
+      "explicit_embedded_entry_other_unresolved_path_states": "0",
+      "block_count": "513",
+      "decoded_instruction_count": "2806",
+      "unknown_transition_count": "24",
+      "unsupported_transition_count": "0",
+      "boundary_count": "327",
+      "merge_count": "150",
+      "first_unknown_transitions": "[{\"at_pc\":489960,\"reason\":\"unknown-callee-effects-0x779E8\",\"required_evidence\":\"Proven register-effect summary for sub_2251A\",\"status\":\"unresolved\",\"word_hex\":\"0x420B\"},{\"at_pc\":490666,\"reason\":\"unknown-callee-effects-0x77CAA\",\"required_evidence\":\"Proven register-effect summary for sub_22DA8\",\"status\":\"unresolved\",\"word_hex\":\"0x420B\"},{\"at_pc\":490666,\"reason\":\"unknown-callee-effects-0x77CAA\",\"required_evidence\":\"Proven register-effect summary for sub_22DA8\",\"status\":\"unresolved\",\"word_hex\":\"0x420B\"}]",
+      "first_unsupported_transitions": "[]"
+    }
+  },
+  "indirect_jump_resolution": {
+    "jump_pc": "0x7762C",
+    "register_target_known_at_jump": true,
+    "proven_target_ea": "0x792FC",
+    "target_basis": "0x7762A mov.l @(0x778A0,PC),R3 loads the exact 0x792FC literal; 0x7762C jmp @R3 with delay-slot NOP at 0x7762E",
+    "caller_function": "sub_77608",
+    "transfer_register": "R3",
+    "literal_pool_ea": "0x778A0",
+    "literal_value": "0x792FC",
+    "function_region": [
+      "0x77608",
+      "0x79312"
+    ],
+    "evidence_class": "exact_rom",
+    "evidence_source": "EVIDENCE/READER_TRACE_V0_1/WO70130_V33_sub77608_jump_listing_windows.json",
+    "evidence_refs": [
+      "ev:lst-stage16"
+    ],
+    "target_block_present": true,
+    "target_block_exit_kind": "rts",
+    "resolved_edge_count": 1,
+    "unresolved_transition_count": 0,
+    "conflict_boundary_count": 0
+  },
+  "continuation_probe": {
+    "description": "Larger-budget CFG with continue_after_unknown_callee=True; unproven callees are explored only as explicitly unresolved paths with all GPR/GBR state invalidated.",
+    "max_blocks": 512,
+    "max_instructions_per_block": 256,
+    "block_count": 513,
+    "reader_records_reached": 5
+  },
+  "reader_records": [
+    {
+      "call_pc": "0x77CC8",
+      "v32_status": "reachable_unresolved_callee_return",
+      "v34_status": "reachable_unresolved_callee_return",
+      "v32_cfg_call_pc_decoded": "True",
+      "v34_cfg_call_pc_decoded": "True",
+      "v32_unknown_transition_count": "25",
+      "v34_unknown_transition_count": "24",
+      "v34_caller_function": "sub_77608"
+    },
+    {
+      "call_pc": "0x77CE2",
+      "v32_status": "reachable_unresolved_callee_return",
+      "v34_status": "reachable_unresolved_callee_return",
+      "v32_cfg_call_pc_decoded": "True",
+      "v34_cfg_call_pc_decoded": "True",
+      "v32_unknown_transition_count": "25",
+      "v34_unknown_transition_count": "24",
+      "v34_caller_function": "sub_77608"
+    },
+    {
+      "call_pc": "0x78238",
+      "v32_status": "reachable_unresolved_callee_return",
+      "v34_status": "reachable_unresolved_callee_return",
+      "v32_cfg_call_pc_decoded": "True",
+      "v34_cfg_call_pc_decoded": "True",
+      "v32_unknown_transition_count": "25",
+      "v34_unknown_transition_count": "24",
+      "v34_caller_function": "sub_77608"
+    },
+    {
+      "call_pc": "0x77F70",
+      "v32_status": "reachable_unresolved_callee_return",
+      "v34_status": "reachable_unresolved_callee_return",
+      "v32_cfg_call_pc_decoded": "True",
+      "v34_cfg_call_pc_decoded": "True",
+      "v32_unknown_transition_count": "25",
+      "v34_unknown_transition_count": "24",
+      "v34_caller_function": "sub_77608"
+    },
+    {
+      "call_pc": "0x7804C",
+      "v32_status": "reachable_unresolved_callee_return",
+      "v34_status": "reachable_unresolved_callee_return",
+      "v32_cfg_call_pc_decoded": "True",
+      "v34_cfg_call_pc_decoded": "True",
+      "v32_unknown_transition_count": "25",
+      "v34_unknown_transition_count": "24",
+      "v34_caller_function": "sub_77608"
+    }
+  ],
+  "notes": [
+    "V32 outputs are read-only and unchanged.",
+    "Reachability is not exact-state success: unresolved callee returns keep four of five records at CALL_SITE_STATE_REACHED_WITH_UNRESOLVED_CALLEE_RETURN.",
+    "Remaining blockers are unknown-callee-effects-0x779E8 (sub_2251A) and unknown-callee-effects-0x77CAA (sub_22DA8)."
+  ]
+}

@@ -1623,6 +1623,79 @@ def build_bounded_cfg(
                     jump_target = None
                 elif jump_target is None and pinned_ea is not None:
                     jump_target = pinned_ea
+                region = None
+                if pinned_target is not None and pinned_target.get("function_region"):
+                    try:
+                        region = (
+                            int(pinned_target["function_region"][0]),
+                            int(pinned_target["function_region"][1]),
+                        )
+                    except (TypeError, ValueError, IndexError, KeyError):
+                        region = None
+                if (
+                    jump_target is not None
+                    and region is not None
+                    and not (region[0] <= jump_target < region[1])
+                ):
+                    unknown_transitions.append({
+                        "at_pc": branch_pc,
+                        "word_hex": sup["word_hex"],
+                        "reason": (
+                            f"indirect-jump-target-out-of-region-0x{branch_pc:05X}"
+                        ),
+                        "required_evidence": (
+                            f"Indirect jump target inside bounded function region "
+                            f"[0x{region[0]:05X},0x{region[1]:05X})"
+                        ),
+                        "status": "unresolved",
+                    })
+                    boundaries.append({
+                        "boundary_id": (
+                            f"indirect-jump-target-out-of-region-0x{branch_pc:05X}"
+                        ),
+                        "at_node": None,
+                        "reason": (
+                            f"Target 0x{jump_target:05X} is outside the bounded "
+                            f"function region [0x{region[0]:05X},0x{region[1]:05X})."
+                        ),
+                        "required_evidence": (
+                            "Target inside the bounded function region"
+                        ),
+                        "status": "unresolved",
+                        "evidence_refs": pinned_refs,
+                    })
+                    jump_target = None
+                if (
+                    jump_target is not None
+                    and instruction_support(u16(rom, jump_target))["status"]
+                    != "supported"
+                ):
+                    unknown_transitions.append({
+                        "at_pc": branch_pc,
+                        "word_hex": sup["word_hex"],
+                        "reason": (
+                            f"indirect-jump-target-unsupported-0x{branch_pc:05X}"
+                        ),
+                        "required_evidence": (
+                            f"Modelled instruction at indirect jump target "
+                            f"0x{jump_target:05X}"
+                        ),
+                        "status": "unresolved",
+                    })
+                    boundaries.append({
+                        "boundary_id": (
+                            f"indirect-jump-target-unsupported-0x{branch_pc:05X}"
+                        ),
+                        "at_node": None,
+                        "reason": (
+                            "Indirect jump target does not decode to a supported "
+                            "SH705x instruction."
+                        ),
+                        "required_evidence": "Modelled target instruction",
+                        "status": "unresolved",
+                        "evidence_refs": pinned_refs,
+                    })
+                    jump_target = None
                 if jump_target is not None and (
                     jump_target < 0
                     or jump_target % 2 != 0
@@ -1687,6 +1760,23 @@ def build_bounded_cfg(
                     "evidence_refs": list(pinned_refs) or [default_evidence_ref],
                     "target_resolution_caller": pinned_caller,
                     "target_resolution_basis": pinned_basis or jump_basis,
+                    "target_evidence_class": (
+                        pinned_target.get("evidence_class")
+                        if pinned_target is not None else None
+                    ),
+                    "target_evidence_source": (
+                        pinned_target.get("evidence_source")
+                        if pinned_target is not None else None
+                    ),
+                    "transfer_register": f"R{treg}",
+                    "literal_pool_ea": (
+                        pinned_target.get("literal_pool_ea")
+                        if pinned_target is not None else None
+                    ),
+                    "literal_value": (
+                        pinned_target.get("literal_value")
+                        if pinned_target is not None else None
+                    ),
                 }
                 if is_back:
                     edge_rec["is_back_edge"] = True

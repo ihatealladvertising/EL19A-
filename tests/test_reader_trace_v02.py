@@ -1382,6 +1382,105 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         ))
         self.assertEqual(cfg["blocks"][0]["exit_kind"], "unknown")
 
+    # SYN-CFG-12 (V34): delay-slot effects are applied before jump validation
+    def test_syn_cfg_12_delay_slot_effects_feed_jump_validation(self):
+        rom = _pack_words(
+            0x2100,
+            {
+                0x1000: 0xD33F,  # MOV.L @(0x1100,PC),R3 -> 0x2000
+                0x1002: 0x432B,  # JMP @R3
+                0x1004: 0x7302,  # delay-slot ADD #2,R3 -> R3 becomes 0x2002
+                0x2000: 0x000B,
+                0x2002: 0x0009,
+            },
+            longs_at_ea={0x1100: 0x2000},
+        )
+        cfg = build_bounded_cfg(
+            rom,
+            0x1000,
+            indirect_jump_targets_by_pc={
+                0x1002: {
+                    "target_ea": 0x2000,
+                    "evidence_refs": ["ev:synthetic-v34"],
+                },
+            },
+        )
+        slot = next(b for b in cfg["blocks"] if b["block_id"] == "slot-01004")
+        self.assertEqual(slot["instructions"][0]["word_hex"], "0x7302")
+        self.assertTrue(any(
+            b.get("boundary_id") == "indirect-jump-target-conflict-0x01002"
+            for b in cfg["boundaries"]
+        ))
+        self.assertFalse(any(
+            e.get("relation") == "indirect_jump" for e in cfg["edges"]
+        ))
+
+    # SYN-CFG-13 (V34): pinned target outside the bounded function is rejected
+    def test_syn_cfg_13_pinned_target_outside_function_region_rejected(self):
+        rom = _pack_words(
+            0x3100,
+            {
+                0x1000: 0xD33F,  # MOV.L @(0x1100,PC),R3 -> 0x3000
+                0x1002: 0x432B,  # JMP @R3
+                0x1004: 0x0009,  # delay-slot NOP
+                0x3000: 0x000B,
+                0x3002: 0x0009,
+            },
+            longs_at_ea={0x1100: 0x3000},
+        )
+        cfg = build_bounded_cfg(
+            rom,
+            0x1000,
+            indirect_jump_targets_by_pc={
+                0x1002: {
+                    "target_ea": 0x3000,
+                    "function_region": (0x1000, 0x2000),
+                    "evidence_refs": ["ev:synthetic-v34"],
+                },
+            },
+        )
+        self.assertTrue(any(
+            b.get("boundary_id") == "indirect-jump-target-out-of-region-0x01002"
+            for b in cfg["boundaries"]
+        ))
+        self.assertFalse(any(
+            e.get("relation") == "indirect_jump" for e in cfg["edges"]
+        ))
+        self.assertFalse(any(
+            b.get("block_id") == "blk-03000" for b in cfg["blocks"]
+        ))
+
+    # SYN-CFG-14 (V34): unsupported target instruction is not traversed
+    def test_syn_cfg_14_unsupported_target_instruction_rejected(self):
+        rom = _pack_words(
+            0x2100,
+            {
+                0x1000: 0xD33F,  # MOV.L @(0x1100,PC),R3 -> 0x2000
+                0x1002: 0x432B,  # JMP @R3
+                0x1004: 0x0009,  # delay-slot NOP
+                0x2000: 0xF123,  # unsupported opcode at the target
+            },
+            longs_at_ea={0x1100: 0x2000},
+        )
+        cfg = build_bounded_cfg(
+            rom,
+            0x1000,
+            indirect_jump_targets_by_pc={
+                0x1002: {
+                    "target_ea": 0x2000,
+                    "function_region": (0x1000, 0x2100),
+                    "evidence_refs": ["ev:synthetic-v34"],
+                },
+            },
+        )
+        self.assertTrue(any(
+            b.get("boundary_id") == "indirect-jump-target-unsupported-0x01002"
+            for b in cfg["boundaries"]
+        ))
+        self.assertFalse(any(
+            e.get("relation") == "indirect_jump" for e in cfg["edges"]
+        ))
+
     # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
     def test_syn_cfg_06_unsupported_instruction_terminates_cleanly(self):
         rom = _pack_words(0x20, {0x00: 0xE501, 0x02: 0xF123, 0x04: 0x000B, 0x06: 0x0009})

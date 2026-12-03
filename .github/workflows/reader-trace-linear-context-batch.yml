@@ -1,4 +1,4 @@
-name: Reader Trace Caller-Entry Diagnostics and Linear Context V32 (377 calls)
+name: Reader Trace Caller-Entry Diagnostics and Linear Context V34 (377 calls)
 
 on:
   push:
@@ -10,13 +10,16 @@ on:
       - "lib/romtool/processors/sh705x.py"
       - "tools/test_reader_trace_static_flow_adapter.py"
       - "tests/test_reader_trace_v02.py"
+      - "tools/diagnose_reader_trace_indirect_jump_v34.py"
+      - "tools/compare_reader_trace_v34.py"
       - "VERSA f501.bin"
       - "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip"
       - "EVIDENCE/V6_FIRST_CLASS_DONOR_2026-11-27/el19a_current_377_per_call_export.json.gz"
       - "CALIBRATIONS/discovered_tables_catalog.csv"
       - "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_V2/**"
+      - "EVIDENCE/READER_TRACE_V0_1/WO70130_V33_sub77608_jump_listing_windows.json"
       - ".github/workflows/reader-trace-linear-context-batch.yml"
-      - "CONTROL/WO70130.md"
+      - "CONTROL/WO70134.md"
   workflow_dispatch:
 
 permissions:
@@ -42,33 +45,57 @@ jobs:
           python-version: "3.11"
 
       - name: Compile and run synthetic tests
-        run: |
-          python3 -m py_compile tools/diagnose_reader_trace_caller_entry.py tools/test_diagnose_reader_trace_caller_entry.py tools/reader_trace_static_flow_adapter.py tools/test_reader_trace_static_flow_adapter.py
+        run: |-
+          python3 -m py_compile \
+            tools/diagnose_reader_trace_caller_entry.py \
+            tools/test_diagnose_reader_trace_caller_entry.py \
+            tools/reader_trace_static_flow_adapter.py \
+            tools/test_reader_trace_static_flow_adapter.py \
+            tools/diagnose_reader_trace_indirect_jump_v34.py \
+            tools/compare_reader_trace_v34.py \
+            lib/romtool/processors/sh705x.py
           python3 -m unittest -v tools.test_diagnose_reader_trace_caller_entry tools.test_reader_trace_static_flow_adapter
 
-      - name: Run caller CFG diagnostics and exact linear-flow join
-        run: |
+      - name: Run caller CFG diagnostics and exact linear-flow join (V34)
+        run: |-
           python3 tools/diagnose_reader_trace_caller_entry.py \
             --rom "VERSA f501.bin" \
             --listing-archive "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip" \
             --catalogue "CALIBRATIONS/discovered_tables_catalog.csv" \
             --production-export "EVIDENCE/V6_FIRST_CLASS_DONOR_2026-11-27/el19a_current_377_per_call_export.json.gz" \
             --prior-batch "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_V2" \
-            --output-dir "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V32" \
-            --work-order WO70130
+            --output-dir "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V34" \
+            --work-order WO70134
+
+      - name: Run V34 sub_77608 indirect-jump diagnostic
+        run: |-
+          python3 tools/diagnose_reader_trace_indirect_jump_v34.py \
+            --rom "VERSA f501.bin" \
+            --entry-pc 0x77608 \
+            --jump-pc 0x7762C \
+            --output "EVIDENCE/READER_TRACE_V0_1/WO70134_V34_sub77608_indirect_jump_resolution.json"
+
+      - name: Compare V32 against V34
+        run: |-
+          python3 tools/compare_reader_trace_v34.py \
+            --v32 "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V32" \
+            --v34 "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V34" \
+            --sub77608 "EVIDENCE/READER_TRACE_V0_1/WO70134_V34_sub77608_indirect_jump_resolution.json"
 
       - name: Upload diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: el19a-caller-entry-diagnostic-v32-wo70130
-          path: EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V32/
+          name: el19a-caller-entry-diagnostic-v34-wo70134
+          path: |
+            EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V34/
+            EVIDENCE/READER_TRACE_V0_1/WO70134_V34_sub77608_indirect_jump_resolution.json
           if-no-files-found: warn
           retention-days: 90
 
-      - name: Publish immutable diagnostic evidence
+      - name: Publish immutable V34 diagnostic evidence
         if: success()
-        run: |
+        run: |-
           set -euo pipefail
           latest_gate_state="$(awk '/^\*\*State:\*\*/ { print; exit }' CONTROL/INTEGRATION_STATUS.md)"
           if [ "$latest_gate_state" != "**State:** UNLOCKED" ]; then
@@ -77,21 +104,23 @@ jobs:
           fi
           git fetch origin main
           git reset --hard origin/main
-          git add -- EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V32/
+          git add -- \
+            EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V34/ \
+            EVIDENCE/READER_TRACE_V0_1/WO70134_V34_sub77608_indirect_jump_resolution.json
           if git diff --cached --quiet; then
-            echo "Diagnostic evidence already matches main."
+            echo "V34 diagnostic evidence already matches main."
             exit 0
           fi
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+actions@users.noreply.github.com"
-          git commit -m "WO70130: publish caller-entry CFG diagnostics and linear flow corroboration [skip ci]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "WO70134: publish V34 caller-entry diagnostics and sub_77608 jump resolution [skip ci]"
           git push origin HEAD:main
 
-      - name: Print diagnostic summary
+      - name: Print V34 comparison summary
         if: always()
-        run: |
-          if [ -f EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V32/caller_entry_diagnostic_summary.json ]; then
-            python3 -c 'import json; from pathlib import Path; p=Path("EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V32/caller_entry_diagnostic_summary.json"); print(p.read_text())'
+        run: |-
+          if [ -f EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V34/v32_vs_v34_comparison.json ]; then
+            python3 -c 'import json; from pathlib import Path; p=Path("EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V34/v32_vs_v34_comparison.json"); d=json.loads(p.read_text()); print(json.dumps({"count_differences":d["count_differences"],"reader_records":d["reader_records"],"sub_77608_unknown_transitions_v34":d["sub_77608"]["v34"]["unknown_transition_count"]},indent=2))'
           else
-            echo "No diagnostic summary was produced."
+            echo "No V34 comparison summary was produced."
           fi

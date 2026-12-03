@@ -223,6 +223,24 @@ def build_report(rom: bytes, entry_pc: int, jump_pc: int) -> dict:
             "proven_target_ea": f"0x{int(target_map[jump_pc]['target_ea']):05X}",
             "target_basis": target_map[jump_pc].get("target_basis"),
             "caller_function": target_map[jump_pc].get("caller_function"),
+            "transfer_register": f"R{int(target_map[jump_pc].get('transfer_register', jump_fields.n))}",
+            "literal_pool_ea": (
+                f"0x{int(target_map[jump_pc]['literal_pool_ea']):05X}"
+                if target_map[jump_pc].get("literal_pool_ea") is not None else None
+            ),
+            "literal_value": (
+                f"0x{int(target_map[jump_pc]['literal_value']):05X}"
+                if target_map[jump_pc].get("literal_value") is not None else None
+            ),
+            "function_region": (
+                [
+                    f"0x{int(target_map[jump_pc]['function_region'][0]):05X}",
+                    f"0x{int(target_map[jump_pc]['function_region'][1]):05X}",
+                ]
+                if target_map[jump_pc].get("function_region") else None
+            ),
+            "evidence_class": target_map[jump_pc].get("evidence_class"),
+            "evidence_source": target_map[jump_pc].get("evidence_source"),
             "evidence_refs": list(target_map[jump_pc].get("evidence_refs") or ()),
             "target_block_present": target_block is not None,
             "target_block_exit_kind": (

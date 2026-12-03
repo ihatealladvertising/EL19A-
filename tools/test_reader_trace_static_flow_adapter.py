@@ -24,6 +24,7 @@ from reader_trace_static_flow_adapter import (
     write_static_flow_call_document,
     proven_helper_effects_for_rom,
     proven_indirect_call_targets_for_rom,
+    proven_indirect_jump_targets_for_rom,
     resolve_helper_effect,
 )
 
@@ -232,6 +233,23 @@ class StaticFlowAdapterTests(unittest.TestCase):
             {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28, 0x23798, 0x23580, 0x2360C, 0x2319C, 0x22494, 0x22448, 0x231C8, 0x2340C, 0x23494, 0x232D0, 0x22D68, 0x64522, 0x23504, 0x22DE0, 0x2304C, 0x644FE, 0x690C6, 0x21CD4, 0x644B2, 0x2245C, 0x224D8, 0x22E44, 0x22918, 0x803EC},
         )
         self.assertIn("ev:lst-stage16", effects[0x21AC0]["evidence_refs"])
+
+    def test_proven_indirect_jump_target_for_sub_77608_is_exact_rom_pinned(self):
+        targets = proven_indirect_jump_targets_for_rom("SH7058", ROM_SHA)
+        self.assertEqual(set(targets), {0x7762C})
+        entry = targets[0x7762C]
+        self.assertEqual(entry["target_ea"], 0x792FC)
+        self.assertEqual(entry["caller_function"], "sub_77608")
+        self.assertEqual(entry["transfer_register"], 3)
+        self.assertEqual(entry["literal_pool_ea"], 0x778A0)
+        self.assertEqual(entry["literal_value"], 0x792FC)
+        self.assertEqual(entry["function_region"], (0x77608, 0x79312))
+        self.assertEqual(entry["evidence_class"], "exact_rom")
+        self.assertIn("WO70130_V33_sub77608_jump_listing_windows.json", entry["evidence_source"])
+        self.assertEqual(entry["evidence_refs"], ["ev:lst-stage16"])
+        self.assertEqual(entry["source_listing_sha256"], LISTING_SHA)
+        self.assertEqual(proven_indirect_jump_targets_for_rom("SH7058", "0" * 64), {})
+        self.assertEqual(proven_indirect_jump_targets_for_rom("SH7055", ROM_SHA), {})
 
     def test_proven_indirect_call_target_for_sub_76736_is_exact_rom_pinned(self):
         targets = proven_indirect_call_targets_for_rom("SH7058", ROM_SHA)

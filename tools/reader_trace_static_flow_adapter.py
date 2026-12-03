@@ -2402,6 +2402,15 @@ def proven_indirect_jump_targets_for_rom(
                 "0x7762A mov.l @(0x778A0,PC),R3 loads the exact 0x792FC "
                 "literal; 0x7762C jmp @R3 with delay-slot NOP at 0x7762E"
             ),
+            "transfer_register": 3,
+            "literal_pool_ea": 0x778A0,
+            "literal_value": 0x792FC,
+            "function_region": (0x77608, 0x79312),
+            "evidence_class": "exact_rom",
+            "evidence_source": (
+                "EVIDENCE/READER_TRACE_V0_1/"
+                "WO70130_V33_sub77608_jump_listing_windows.json"
+            ),
             "evidence_refs": ["ev:lst-stage16"],
             "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
         },

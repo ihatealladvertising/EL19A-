@@ -69,6 +69,15 @@
     "proven_target_ea": "0x792FC",
     "target_basis": "0x7762A mov.l @(0x778A0,PC),R3 loads the exact 0x792FC literal; 0x7762C jmp @R3 with delay-slot NOP at 0x7762E",
     "caller_function": "sub_77608",
+    "transfer_register": "R3",
+    "literal_pool_ea": "0x778A0",
+    "literal_value": "0x792FC",
+    "function_region": [
+      "0x77608",
+      "0x79312"
+    ],
+    "evidence_class": "exact_rom",
+    "evidence_source": "EVIDENCE/READER_TRACE_V0_1/WO70130_V33_sub77608_jump_listing_windows.json",
     "evidence_refs": [
       "ev:lst-stage16"
     ],
