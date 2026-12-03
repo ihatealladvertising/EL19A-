@@ -994,6 +994,53 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
             for b in cfg["boundaries"]
         ))
 
+    # SYN-CFG-06T: sub_22494 returns through R0 and only conditionally clobbers R4
+    def test_syn_cfg_06t_sub_22494_absolute_value_effects(self):
+        rom = _pack_words(0x23000, {
+            0x22300: 0xB0C8,  # BSR sub_22494
+            0x22302: 0x0009,  # delay-slot NOP
+            0x22304: 0xE801,  # MOV #1,R8 after helper
+            0x22306: 0xB0C5,  # BSR sub_22494 again
+            0x22308: 0x0009,  # delay-slot NOP
+        })
+        effects = {
+            0x22494: {
+                "register_effects_proven": True,
+                "clobbered_registers": (0, 4),
+                "preserves_gbr": True,
+                "return_register": 0,
+                "effect_id": "HE-22494",
+                "evidence_refs": ("ev:lst-stage16",),
+                "memory_effects_status": "proven_no_persistent_writes",
+                "memory_effects": {"writes": [], "reads": [], "stack_effect": "none"},
+            },
+        }
+        cfg = build_bounded_cfg(
+            rom, 0x22300, helper_effects_by_ea=effects,
+            initial_registers={r: 0x1000 + r for r in range(16)},
+        )
+        call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x22306)
+        regs = call["pre_delay_slot_registers"]
+        self.assertIsNone(regs["R0"])
+        self.assertIsNone(regs["R4"])
+        self.assertEqual(regs["R1"], 0x1001)
+        self.assertEqual(regs["R2"], 0x1002)
+        self.assertEqual(regs["R3"], 0x1003)
+        self.assertEqual(regs["R5"], 0x1005)
+        self.assertEqual(regs["R6"], 0x1006)
+        self.assertEqual(regs["R7"], 0x1007)
+        self.assertEqual(regs["R8"], 1)
+        for reg in range(9, 16):
+            self.assertEqual(regs[f"R{reg}"], 0x1000 + reg)
+        self.assertTrue(call["gbr_preserved"])
+        edge = next(e for e in cfg["edges"] if e.get("relation") == "returns_from_sub_22494")
+        self.assertEqual(edge["helper_effect_id"], "HE-22494")
+        self.assertIn("ev:lst-stage16", edge["evidence_refs"])
+        self.assertFalse(any(
+            b.get("boundary_id") == "helper-memory-effects-unresolved-0x22300"
+            for b in cfg["boundaries"]
+        ))
+
     # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
     def test_syn_cfg_06_unsupported_instruction_terminates_cleanly(self):
         rom = _pack_words(0x20, {0x00: 0xE501, 0x02: 0xF123, 0x04: 0x000B, 0x06: 0x0009})
