@@ -2029,7 +2029,118 @@ def proven_indirect_call_targets_for_rom(
     ):
         return {}
     return {
+        # The stack slots are assigned exact ROM function literals on the
+        # branches reaching these calls. var_84 -> sub_21AC0 (0x620A0/0x620AC
+        # or 0x6211C/0x62122); var_80 -> sub_21BE4 (0x620B4/0x620BC or
+        # 0x62124/0x62126); var_74 -> sub_21AC0 (0x629E6/0x629EA or
+        # 0x62A1E/0x62A30). The per-call map is intentionally explicit.
+        0x6216C: {
+            "target_ea": 0x21AC0,
+            "caller_function": "sub_5FA70",
+            "target_basis": "R6 loaded from stack var_84 at 0x62164; var_84 receives the exact sub_21AC0 literal at 0x620A0/0x620AC or 0x6211C/0x62122",
+            "evidence_refs": ["ev:lst-stage16"],
+            "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        },
+        0x622AA: {
+            "target_ea": 0x21BE4,
+            "caller_function": "sub_5FA70",
+            "target_basis": "R6 loaded from stack var_80 at 0x622A8; var_80 receives the exact sub_21BE4 literal at 0x620B4/0x620BC or 0x62124/0x62126",
+            "evidence_refs": ["ev:lst-stage16"],
+            "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        },
+        0x62390: {
+            "target_ea": 0x21BE4,
+            "caller_function": "sub_5FA70",
+            "target_basis": "R2 loaded from stack var_80 at 0x6238C; var_80 receives the exact sub_21BE4 literal at 0x620B4/0x620BC or 0x62124/0x62126",
+            "evidence_refs": ["ev:lst-stage16"],
+            "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        },
+        0x6241E: {
+            "target_ea": 0x21AC0,
+            "caller_function": "sub_5FA70",
+            "target_basis": "R6 loaded from stack var_84 at 0x6241A; var_84 receives the exact sub_21AC0 literal at 0x620A0/0x620AC or 0x6211C/0x62122",
+            "evidence_refs": ["ev:lst-stage16"],
+            "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        },
+        0x625DC: {
+            "target_ea": 0x21BE4,
+            "caller_function": "sub_5FA70",
+            "target_basis": "R6 loaded from stack var_80 at 0x625D8; var_80 receives the exact sub_21BE4 literal at 0x620B4/0x620BC or 0x62124/0x62126",
+            "evidence_refs": ["ev:lst-stage16"],
+            "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        },
+        0x625FA: {
+            "target_ea": 0x21BE4,
+            "caller_function": "sub_5FA70",
+            "target_basis": "R6 loaded from stack var_80 at 0x625F2; var_80 receives the exact sub_21BE4 literal at 0x620B4/0x620BC or 0x62124/0x62126",
+            "evidence_refs": ["ev:lst-stage16"],
+            "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        },
+        0x62622: {
+            "target_ea": 0x21BE4,
+            "caller_function": "sub_5FA70",
+            "target_basis": "R6 loaded from stack var_80 at 0x6261A; var_80 receives the exact sub_21BE4 literal at 0x620B4/0x620BC or 0x62124/0x62126",
+            "evidence_refs": ["ev:lst-stage16"],
+            "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        },
+        0x62778: {
+            "target_ea": 0x21BE4,
+            "caller_function": "sub_5FA70",
+            "target_basis": "R6 loaded from stack var_80 at 0x62772; var_80 receives the exact sub_21BE4 literal at 0x620B4/0x620BC or 0x62124/0x62126",
+            "evidence_refs": ["ev:lst-stage16"],
+            "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        },
+        0x62798: {
+            "target_ea": 0x21AC0,
+            "caller_function": "sub_5FA70",
+            "target_basis": "R5 loaded from stack var_84 at 0x6278E; var_84 receives the exact sub_21AC0 literal at 0x620A0/0x620AC or 0x6211C/0x62122",
+            "evidence_refs": ["ev:lst-stage16"],
+            "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        },
+        0x627D0: {
+            "target_ea": 0x21BE4,
+            "caller_function": "sub_5FA70",
+            "target_basis": "R5 loaded from stack var_80 at 0x627CA; var_80 receives the exact sub_21BE4 literal at 0x620B4/0x620BC or 0x62124/0x62126",
+            "evidence_refs": ["ev:lst-stage16"],
+            "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        },
+        0x62822: {
+            "target_ea": 0x21BE4,
+            "caller_function": "sub_5FA70",
+            "target_basis": "R6 loaded from stack var_80 at 0x6281E; var_80 receives the exact sub_21BE4 literal at 0x620B4/0x620BC or 0x62124/0x62126",
+            "evidence_refs": ["ev:lst-stage16"],
+            "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        },
+        0x62A0E: {
+            "target_ea": 0x21AC0,
+            "caller_function": "sub_5FA70",
+            "target_basis": "R6 loaded from stack var_74 at 0x62A02; var_74 receives the exact sub_21AC0 literal at 0x629E6/0x629EA or 0x62A1E/0x62A30",
+            "evidence_refs": ["ev:lst-stage16"],
+            "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        },
+        0x62DA0: {
+            "target_ea": 0x21AC0,
+            "caller_function": "sub_5FA70",
+            "target_basis": "R6 loaded from stack var_74 at 0x62D9C; var_74 receives the exact sub_21AC0 literal at 0x629E6/0x629EA or 0x62A1E/0x62A30",
+            "evidence_refs": ["ev:lst-stage16"],
+            "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        },
+        0x62E54: {
+            "target_ea": 0x21AC0,
+            "caller_function": "sub_5FA70",
+            "target_basis": "R6 loaded from stack var_74 at 0x62E50; var_74 receives the exact sub_21AC0 literal at 0x629E6/0x629EA or 0x62A1E/0x62A30",
+            "evidence_refs": ["ev:lst-stage16"],
+            "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        },
+        0x62E6A: {
+            "target_ea": 0x21AC0,
+            "caller_function": "sub_5FA70",
+            "target_basis": "R6 loaded from stack var_74 at 0x62E62; var_74 receives the exact sub_21AC0 literal at 0x629E6/0x629EA or 0x62A1E/0x62A30",
+            "evidence_refs": ["ev:lst-stage16"],
+            "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        },
         0x614C6: {
+
             "target_ea": 0x21AC0,
             "caller_function": "sub_5FA70",
             "target_basis": (
