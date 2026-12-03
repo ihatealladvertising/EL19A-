@@ -102,6 +102,8 @@ def instruction_support(word: int) -> dict:
         or (word & 0xF0FF) in (0x4002, 0x4012, 0x4022, 0x4003, 0x4013, 0x4023)
         # SHLR2/8/16 Rn: fixed logical right shifts, discarded bits do not affect T.
         or (word & 0xF0FF) in (0x4009, 0x4019, 0x4029)
+        # LDC Rm,GBR/VBR writes control registers without changing GPR state.
+        or (word & 0xF0FF) in (0x401E, 0x402E)
         or (word & 0xF00F) in (0x6003, 0x600C, 0x600D, 0x600E, 0x600F)
         or fields.top in (0x1, 0x5)
         or (fields.top == 0x2 and (word & 0xF) in (0x0, 0x1, 0x2, 0x4, 0x5, 0x6))
@@ -705,6 +707,15 @@ def _step_simple_state(
         if nxt.get(n) is not None:
             nxt[n] = (nxt[n] & 0xFFFFFFFF) >> shift_bits
         transforms.append({"pc": pc, "kind": "shift", "register": f"R{n}", "bits": -shift_bits})
+    elif (word & 0xF0FF) in (0x401E, 0x402E):
+        control_register = "GBR" if (word & 0xF0FF) == 0x401E else "VBR"
+        transforms.append({
+            "pc": pc,
+            "kind": "system_register_write",
+            "register": control_register,
+            "source": f"R{n}",
+            "source_value": nxt.get(n),
+        })
     elif (word & 0xFF00) in (0x8400, 0x8500):
         nxt[0] = None
         nxt_org[0] = f"indexed_read@0x{pc:05X}"
