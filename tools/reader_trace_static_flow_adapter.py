@@ -1877,6 +1877,86 @@ HELPER_EFFECTS_REGISTRY: Dict[Tuple[str, str, int], Dict[str, Any]] = {
         "source_evidence_refs": ["ev:lst-stage16"],
     },
 
+
+    (_EL19A_PROCESSOR_FAMILY, _EL19A_ROM_SHA256, 0x21CD4): {
+        "effect_id": "HE-21CD4",
+        "helper_ea": 0x21CD4,
+        "helper_symbol": "sub_21CD4",
+        "scope": "register_clobber",
+        "status": "proven",
+        "register_effects_proven": True,
+        "register_effects": {
+            "status": "proven",
+            "clobbers": ["R0", "R1"],
+            "preserves": ["R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "GBR", "PR", "MACL", "MACH"],
+            "clobbered_registers": [0, 1],
+            "preserved_registers": list(range(2, 16)),
+            "preserves_gbr": True,
+            "return_register": 0,
+            "preserves_pr": True,
+            "preserves_macl": True,
+            "preserves_mach": True,
+            "stack_balanced": True,
+            "t_flag_modelled": False,
+            "effect_basis": "16-step unsigned restoring division path writes R1/R0; zero-input path returns 0x44E; no other GPR is modified",
+        },
+        "argument_registers": ["R0", "R1"],
+        "memory_effects_status": "partial_known_conditional_write",
+        "memory_effects": {
+            "writes": [{
+                "address": "0xFFFF983C",
+                "width_bytes": 4,
+                "value": "0x0000044E",
+                "condition": "U16(R0) == 0",
+                "write_pc": "0x21D0A",
+            }],
+            "reads": [],
+            "stack_effect": "none",
+        },
+        "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        "called_entry_points": [],
+        "source_evidence_refs": ["ev:lst-stage16"],
+    },
+    (_EL19A_PROCESSOR_FAMILY, _EL19A_ROM_SHA256, 0x644B2): {
+        "effect_id": "HE-644B2",
+        "helper_ea": 0x644B2,
+        "helper_symbol": "sub_644B2",
+        "scope": "register_clobber",
+        "status": "proven",
+        "register_effects_proven": True,
+        "register_effects": {
+            "status": "proven",
+            "clobbers": ["R0", "R2", "R5", "R6"],
+            "preserves": ["R1", "R3", "R4", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "GBR", "PR", "MACL", "MACH"],
+            "clobbered_registers": [0, 2, 5, 6],
+            "preserved_registers": [1, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+            "preserves_gbr": True,
+            "return_register": 0,
+            "preserves_pr": True,
+            "preserves_macl": True,
+            "preserves_mach": True,
+            "stack_balanced": True,
+            "t_flag_modelled": False,
+            "effect_basis": "R7 is a preserved structure pointer; R0/R2/R5/R6 are written; MACL is saved and restored; no calls and no PR mutation",
+        },
+        "argument_registers": ["R4", "R5", "R6", "R7"],
+        "memory_effects_status": "partial_known_argument_relative_writes",
+        "memory_effects": {
+            "writes": [
+                {"address": "R7+0x06", "width_bytes": 2, "value": "U16[R7+0x02]", "condition": "U8[R5] < 1"},
+                {"address": "R7+0x08", "width_bytes": 2, "value": "if U8[R5] >= 1 then (U16[R7+0x06] * U8[R6]) >> 4 else U8[0x00008984] << 10", "condition": "every return path"},
+                {"address": "R7+0x05", "width_bytes": 1, "value": "U8[R5]", "condition": "every return path"},
+                {"address": "R7+0x02", "width_bytes": 2, "value": "U16[R7+0x06]", "condition": "every return path"}
+            ],
+            "reads": ["U8[R7+0x05]", "U16[R7+0x02]", "U16[R7+0x06]", "U8[0x00008984]", "U8[R6]"],
+            "stack_effect": "one MACL save/restore; no local frame",
+            "address_basis": "structure accesses are offsets from R7; 0x00008984 is a separate absolute ROM/global address read",
+        },
+        "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        "called_entry_points": [],
+        "source_evidence_refs": ["ev:lst-stage16"],
+    },
+
 }
 
 
@@ -1949,6 +2029,27 @@ def proven_indirect_call_targets_for_rom(
     ):
         return {}
     return {
+        0x614C6: {
+            "target_ea": 0x21AC0,
+            "caller_function": "sub_5FA70",
+            "target_basis": (
+                "0x61380 loads the pinned literal sub_21AC0 into R13; sub_21AC0 at 0x6138E "
+                "preserves R13; the intervening sub_644B2 call at 0x61410 is now proven to "
+                "preserve R13; no caller instruction overwrites R13 before JSR @R13 at 0x614C6"
+            ),
+            "evidence_refs": ["ev:lst-stage16"],
+            "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        },
+        0x6151E: {
+            "target_ea": 0x21AC0,
+            "caller_function": "sub_5FA70",
+            "target_basis": (
+                "0x61380 loads the pinned literal sub_21AC0 into R13; all calls before "
+                "0x6151E preserve R13; no caller instruction overwrites R13 before the second JSR @R13"
+            ),
+            "evidence_refs": ["ev:lst-stage16"],
+            "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        },
         0x7682E: {
             "target_ea": 0x22E7C,
             "caller_function": "sub_76736",

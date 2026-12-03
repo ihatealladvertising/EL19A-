@@ -57,7 +57,7 @@ CALLER_ENTRY_OVERRIDES = {
 
 # Only the two demonstrated 512-block truncation cases receive a larger budget.
 TARGET_ENTRY_MAX_BLOCKS = {
-    0x5FA70: 1024,
+    0x5FA70: 2048,
     0xBF814: 1024,
 }
 
