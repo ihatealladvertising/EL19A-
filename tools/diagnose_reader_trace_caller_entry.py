@@ -682,7 +682,7 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     per_call_fields = [
         "record_id", "target_ea", "call_pc", "helper_ea", "helper_kind",
-        "caller_function", "caller_entry_pc", "entry_basis", "caller_subroutine_entry_pc",
+        "caller_function", "caller_listing_function", "caller_entry_pc", "entry_basis", "caller_subroutine_entry_pc",
         "cfg_status", "cfg_call_pc_decoded",
         "cfg_block_count", "cfg_instruction_count", "cfg_unknown_transition_count",
         "cfg_unsupported_transition_count", "cfg_boundary_count",
@@ -699,6 +699,7 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
             "helper_ea": row.get("helper_ea") or "",
             "helper_kind": row.get("helper_kind") or "",
             "caller_function": row.get("caller_function") or "",
+            "caller_listing_function": row.get("caller_listing_function") or "",
             "caller_entry_pc": row.get("caller_entry_pc") or "",
             "entry_basis": row.get("entry_basis") or "primary_function_entry",
             "caller_subroutine_entry_pc": row.get("caller_subroutine_entry_pc") or "",
@@ -726,6 +727,8 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
         "cfg_call_records_decoded", "cfg_exact_call_states",
         "cfg_candidate_call_states", "cfg_other_unresolved_path_states",
         "post_rts_subroutine_exact_states", "post_rts_subroutine_candidate_states",
+        "explicit_embedded_entry_exact_states", "explicit_embedded_entry_candidate_states",
+        "explicit_embedded_entry_other_unresolved_path_states",
         "block_count", "decoded_instruction_count", "unknown_transition_count",
         "unsupported_transition_count", "boundary_count", "merge_count",
         "first_unknown_transitions", "first_unsupported_transitions",
