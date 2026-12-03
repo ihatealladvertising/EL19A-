@@ -1943,7 +1943,7 @@ HELPER_EFFECTS_REGISTRY: Dict[Tuple[str, str, int], Dict[str, Any]] = {
         "memory_effects_status": "partial_known_argument_relative_writes",
         "memory_effects": {
             "writes": [
-                {"address": "R7+0x06", "width_bytes": 2, "value": "if U8[R7+0x05] == 0 and U8[R5] == 0 then R4 else U16[R7+0x02]", "condition": "U8[R5] < 1"},
+                {"address": "R7+0x06", "width_bytes": 2, "value": "U16[R7+0x02]", "condition": "U8[R5] < 1"},
                 {"address": "R7+0x08", "width_bytes": 2, "value": "if U8[R5] >= 1 then (U16[R7+0x06] * U8[R6]) >> 4 else U8[0x00008984] << 10", "condition": "every return path"},
                 {"address": "R7+0x05", "width_bytes": 1, "value": "U8[R5]", "condition": "every return path"},
                 {"address": "R7+0x02", "width_bytes": 2, "value": "U16[R7+0x06]", "condition": "every return path"}
