@@ -1393,6 +1393,7 @@ def build_bounded_cfg(
                         post_orig[r_idx] = f"clobbered_by_0x{callee_ea:05X}"
                     if effect.get("return_register") is not None:
                         ret_r = int(effect["return_register"])
+                        post_regs[ret_r] = None
                         post_orig[ret_r] = f"lookup_return_0x{callee_ea:05X}@0x{branch_pc:05X}"
                     next_gbr = bool(gbr_valid and effect.get("preserves_gbr", False))
                     ret_edge_id = _next_edge_id("return")
@@ -1406,10 +1407,25 @@ def build_bounded_cfg(
                         "confidence": "medium",
                         "relation": f"returns_from_sub_{callee_ea:05X}",
                         "helper_effect_id": effect.get("effect_id"),
+                        "memory_effects_status": effect.get("memory_effects_status"),
+                        "memory_effects": effect.get("memory_effects"),
                         "evidence_refs": sorted(set(
                             [default_evidence_ref] + list(effect.get("evidence_refs", ()))
                         )),
                     })
+                    memory_status = effect.get("memory_effects_status")
+                    if memory_status and memory_status != "proven_no_writes":
+                        boundaries.append({
+                            "boundary_id": f"helper-memory-effects-unresolved-0x{branch_pc:05X}",
+                            "at_node": None,
+                            "reason": (
+                                f"sub_{callee_ea:05X} register effects are proven, but memory effects "
+                                f"remain {memory_status}: {effect.get('memory_effects')}"
+                            ),
+                            "required_evidence": "path-conditioned helper memory-effect integration",
+                            "status": "unresolved",
+                            "evidence_refs": list(effect.get("evidence_refs", ())),
+                        })
                     queue.append((fall_pc, post_regs, post_orig, next_gbr, ret_edge_id, slot_block_id, ancestors | {start_pc, slot_pc}, path_memory_events, path_unresolved))
                 else:
                     # R-HELP-03: unknown callee invalidates all registers/pointer/taint/GBR & terminates.
