@@ -77,7 +77,7 @@
 
 ### Lifecycle
 
-All v1.2 artifacts are present on remote `main` and were independently read back. The next step is to update `CONTROL/WO70131.md` to `CLOSED — BOUNDED COMPLETE`, citing this checkpoint and the package commit.
+All v1.2 artifacts are present on remote `main` and were independently read back. `CONTROL/WO70131.md` was updated to `CLOSED — BOUNDED COMPLETE` in commit `6a069024df0410646fdb2b2d8150e70512331394` and independently read back. This checkpoint is the continuation authority for the completed v1.2 package.
 
 ## Stop boundary
 
