@@ -114,6 +114,12 @@ def instruction_support(word: int) -> dict:
         or (fields.top == 0x3 and (word & 0xF) in (0x8, 0xC))
         # CMP/EQ #imm,R0 sets T only.
         or (word & 0xFF00) == 0x8800
+        # STC GBR,Rn and STS MACL,Rn read untracked system registers.
+        or (word & 0xF0FF) in (0x0012, 0x001A)
+        # SHAR Rn and DT Rn have explicit GPR effects; T remains untracked.
+        or (word & 0xF0FF) in (0x4021, 0x4010)
+        # OR, XTRCT, MULU.W and CMP/EQ register-register forms.
+        or (word & 0xF00F) in (0x200B, 0x200D, 0x200E, 0x3000)
         # LDC Rm,GBR/VBR writes control registers without changing GPR state.
         or (word & 0xF0FF) in (0x401E, 0x402E)
         or (word & 0xF00F) in (0x6003, 0x600C, 0x600D, 0x600E, 0x600F)
@@ -761,6 +767,65 @@ def _step_simple_state(
             "pc": pc, "kind": "system_register_write", "register": "MACL",
             "operation": "MUL.L", "source_registers": [f"R{n}", f"R{m}"],
             "source_values": [nxt.get(n), nxt.get(m)],
+        })
+    elif (word & 0xF0FF) in (0x0012, 0x001A):
+        system_register = "GBR" if (word & 0xF0FF) == 0x0012 else "MACL"
+        nxt[n] = None
+        nxt_org[n] = "unknown"
+        transforms.append({
+            "pc": pc, "kind": "system_register_read",
+            "system_register": system_register, "destination_register": f"R{n}",
+            "value_modelled": False,
+        })
+    elif (word & 0xF0FF) == 0x4021:
+        if nxt.get(n) is not None:
+            value = nxt[n] & 0xFFFFFFFF
+            nxt[n] = ((value >> 1) | (value & 0x80000000)) & 0xFFFFFFFF
+        transforms.append({
+            "pc": pc, "kind": "shift", "register": f"R{n}",
+            "bits": -1, "arithmetic": True, "t_flag_modelled": False,
+        })
+    elif (word & 0xF0FF) == 0x4010:
+        if nxt.get(n) is not None:
+            nxt[n] = (nxt[n] - 1) & 0xFFFFFFFF
+        transforms.append({
+            "pc": pc, "kind": "arithmetic_operation", "operation": "DT",
+            "destination_register": f"R{n}", "t_flag_modelled": False,
+        })
+    elif (word & 0xF00F) == 0x200B:
+        dest_value, source_value = nxt.get(n), nxt.get(m)
+        if dest_value is None or source_value is None:
+            nxt[n] = None
+            nxt_org[n] = "unknown"
+        else:
+            nxt[n] = (dest_value | source_value) & 0xFFFFFFFF
+            nxt_org[n] = f"or@0x{pc:05X}(R{n},R{m})"
+        transforms.append({
+            "pc": pc, "kind": "logic_operation", "operation": "OR",
+            "destination_register": f"R{n}", "source_register": f"R{m}",
+        })
+    elif (word & 0xF00F) == 0x200D:
+        dest_value, source_value = nxt.get(n), nxt.get(m)
+        if dest_value is None or source_value is None:
+            nxt[n] = None
+            nxt_org[n] = "unknown"
+        else:
+            nxt[n] = (((source_value & 0xFFFF) << 16) | ((dest_value >> 16) & 0xFFFF)) & 0xFFFFFFFF
+            nxt_org[n] = f"xtrct@0x{pc:05X}(R{n},R{m})"
+        transforms.append({
+            "pc": pc, "kind": "data_transfer_operation", "operation": "XTRCT",
+            "destination_register": f"R{n}", "source_register": f"R{m}",
+        })
+    elif (word & 0xF00F) == 0x200E:
+        transforms.append({
+            "pc": pc, "kind": "system_register_write", "register": "MACL",
+            "operation": "MULU.W", "source_registers": [f"R{n}", f"R{m}"],
+            "source_values": [nxt.get(n), nxt.get(m)],
+        })
+    elif (word & 0xF00F) == 0x3000:
+        transforms.append({
+            "pc": pc, "kind": "condition_code_operation", "operation": "CMP/EQ",
+            "source_registers": [f"R{n}", f"R{m}"], "t_flag_modelled": False,
         })
     elif (word & 0xF0FF) in (0x4008, 0x4018, 0x4028):
         shift_bits = {0x4008: 2, 0x4018: 8, 0x4028: 16}[word & 0xF0FF]
