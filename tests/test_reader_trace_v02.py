@@ -1157,7 +1157,7 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         # Only exact-ROM 0x21AC0, 0x22E10 and 0x22DF8 enter proven_helper_effects_for_rom.
         self.assertEqual(
             set(proven_helper_effects_for_rom("SH7058", EL19A_ROM_SHA256)),
-            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28},
+            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28, 0x23798, 0x23580, 0x2360C, 0x2319C},
         )
 
         # HE-22E28 combines the threshold return with the loc_23510 -> sub_231C8 tail path.
@@ -1173,6 +1173,25 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertEqual(status_grid["source_listing_sha256"], LISTING_SHA256)
         self.assertIn("loc_23510", status_grid["called_entry_points"])
         self.assertIn("sub_231C8", status_grid["called_entry_points"])
+
+        # HE-2319C's nested search/divide/interpolation path is pinned to the Stage-16 listing.
+        for ea, eid, clobbers, preserves in (
+            (0x23798, "HE-23798", [0, 1], list(range(2, 16))),
+            (0x23580, "HE-23580", [0, 1, 2], list(range(3, 16))),
+            (0x2360C, "HE-2360C", [0, 1, 3, 4, 5], [2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]),
+            (0x2319C, "HE-2319C", list(range(8)), list(range(8, 16))),
+        ):
+            entry = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, ea)
+            self.assertIsNotNone(entry)
+            self.assertEqual(entry["effect_id"], eid)
+            self.assertTrue(entry["register_effects_proven"])
+            self.assertEqual(entry["register_effects"]["clobbered_registers"], clobbers)
+            self.assertEqual(entry["register_effects"]["preserved_registers"], preserves)
+            self.assertTrue(entry["register_effects"]["preserves_gbr"])
+            self.assertEqual(entry["memory_effects_status"], "proven_no_persistent_writes")
+            self.assertEqual(entry["source_listing_sha256"], LISTING_SHA256)
+        self.assertEqual(resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x2360C)["register_effects"]["return_register"], 5)
+        self.assertEqual(resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x2319C)["called_entry_points"], ["loc_2360C", "sub_23798", "loc_23580"])
 
         # The two arithmetic shift entry points are exact-ROM register summaries.
         for ea, eid in ((0x223FC, "HE-223FC"), (0x223FE, "HE-223FE")):
