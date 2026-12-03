@@ -33,6 +33,8 @@ def make_listing():
         lines.append(f"{helper}:")
         lines.append(f"{start:08X}  2F 26  CODE  mov.l @r2,r15 ; synthetic helper")
         lines.append(f"{start + 2:08X}  65 2F  CODE  mov.l @r2,r5 ; synthetic helper")
+    # End the synthetic helper-function scopes before independent entry-point labels.
+    lines.append("sub_entrypoint_fixture:")
     lines.append("loc_23508:")
     lines.append("00023508  90 07  CODE  mov.w word_23550,r0 ; h'E0")
     lines.append("0002350A  65 5C  CODE  extu.b r5,r5")
@@ -155,7 +157,7 @@ class ListingSourceTests(unittest.TestCase):
             extract_helper_and_call_windows(records)
 
     def test_duplicate_code_pc_is_rejected(self):
-        payload = make_listing() + b"00022000  2F 26  CODE  mov.l @r2,r15\n"
+        payload = make_listing() + b"00026000  2F 26  CODE  mov.l @r2,r15\n"
         records = parse_listing_records(payload)
         with self.assertRaises(ListingSourceError):
             extract_helper_and_call_windows(records)
