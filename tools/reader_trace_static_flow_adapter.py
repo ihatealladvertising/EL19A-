@@ -2030,6 +2030,47 @@ HELPER_EFFECTS_REGISTRY: Dict[Tuple[str, str, int], Dict[str, Any]] = {
         "source_evidence_refs": ["ev:lst-stage16"],
     },
 
+
+    (_EL19A_PROCESSOR_FAMILY, _EL19A_ROM_SHA256, 0x803EC): {
+        "effect_id": "HE-803EC",
+        "helper_ea": 0x803EC,
+        "helper_symbol": "sub_803EC",
+        "scope": "register_clobber",
+        "status": "proven",
+        "register_effects_proven": True,
+        "register_effects": {
+            "status": "proven",
+            "clobbers": ["R0", "R2", "R5", "R6"],
+            "preserves": ["R1", "R3", "R4", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "GBR", "PR", "MACL", "MACH"],
+            "clobbered_registers": [0, 2, 5, 6],
+            "preserved_registers": [1, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+            "preserves_gbr": True,
+            "return_register": 0,
+            "preserves_pr": True,
+            "preserves_macl": True,
+            "preserves_mach": True,
+            "stack_balanced": True,
+            "t_flag_modelled": False,
+            "effect_basis": "leaf status predicate: R5/R6 select status-register addresses and result flags, R2 receives the final threshold word, R0 returns U8(R6); no other register is modified",
+        },
+        "argument_registers": [],
+        "memory_effects_status": "proven_no_persistent_writes",
+        "memory_effects": {
+            "writes": [],
+            "reads": [
+                "U8[0xFFFF99F0]",
+                "U8[0xFFFF860B]",
+                "U8[0xFFFF3614]",
+                "U8[0xFFFF362F]",
+                "U16[0xFFFF2150 + 0x09F0]",
+            ],
+            "stack_effect": "none",
+        },
+        "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        "called_entry_points": [],
+        "source_evidence_refs": ["ev:lst-stage16"],
+    },
+
 }
 
 
