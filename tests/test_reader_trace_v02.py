@@ -442,6 +442,27 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
             for item in cfg["transforms"]
         ))
 
+    # SYN-CFG-06C: LDC GBR/VBR records system-register writes without corrupting GPR state
+    def test_syn_cfg_06c_ldc_control_register_write(self):
+        self.assertEqual(instruction_support(0x401E)["status"], "supported")  # LDC R0,GBR
+        self.assertEqual(instruction_support(0x402E)["status"], "supported")  # LDC R0,VBR
+        rom = _pack_words(0x40, {
+            0x00: 0x401E,  # LDC R0,GBR
+            0x02: 0xB00E,  # BSR 0x022
+            0x04: 0x0009,  # delay-slot NOP
+        })
+        cfg = build_bounded_cfg(rom, 0x00, initial_registers={0: 0xFFFF8A20})
+        self.assertEqual(cfg["unsupported_transitions"], [])
+        call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x02)
+        self.assertEqual(call["pre_delay_slot_registers"]["R0"], 0xFFFF8A20)
+        self.assertTrue(any(
+            item.get("kind") == "system_register_write"
+            and item.get("register") == "GBR"
+            and item.get("source") == "R0"
+            and item.get("source_value") == 0xFFFF8A20
+            for item in cfg["transforms"]
+        ))
+
     # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
     def test_syn_cfg_06_unsupported_instruction_terminates_cleanly(self):
         rom = _pack_words(0x20, {0x00: 0xE501, 0x02: 0xF123, 0x04: 0x000B, 0x06: 0x0009})
