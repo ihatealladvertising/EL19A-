@@ -1433,6 +1433,26 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
                             committed_value = {key: committed_value[key] for key in stable_call_keys}
                             self.assertIn("cfg_call_site_states", regen["call_state"])
                             self.assertNotIn("cfg_call_site_states", committed["call_state"])
+                        elif invariant_key == "helper_effects":
+                            # Helper register-effect proofs are an additive upgrade;
+                            # preserve identity while allowing the current adapter to
+                            # replace historical "unknown" effects with pinned proofs.
+                            stable_effect_keys = ("effect_id", "helper_ea", "helper_symbol", "profile_key")
+                            regenerated_value = [
+                                {key: item.get(key) for key in stable_effect_keys}
+                                for item in regenerated_value
+                            ]
+                            committed_value = [
+                                {key: item.get(key) for key in stable_effect_keys}
+                                for item in committed_value
+                            ]
+                            regenerated_effects = regen["helper_effects"]
+                            committed_effects = committed["helper_effects"]
+                            current_22fac = next((item for item in regenerated_effects if item["effect_id"] == "HE-22FAC"), None)
+                            historical_22fac = next((item for item in committed_effects if item["effect_id"] == "HE-22FAC"), None)
+                            if current_22fac is not None and historical_22fac is not None:
+                                self.assertEqual(current_22fac["register_effects"]["status"], "proven")
+                                self.assertEqual(historical_22fac["register_effects"]["status"], "unknown")
                         elif invariant_key == "unresolved_boundaries":
                             # New decode coverage can resolve an old stopping point;
                             # semantic promotion remains held independently below.
