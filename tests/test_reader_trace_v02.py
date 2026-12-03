@@ -1305,14 +1305,13 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         ):
             self.assertIn(required_bid, bids_0f)
 
-        # 0x10F8A: helper register effects are proven, but the caller's delay slot remains unsupported.
+        # 0x10F8A: historical artifact retains its prior unknown-callee boundary and unsupported delay slot.
         self.assertEqual(prod_10f8a["call_state"]["call_pc"], 0x648D8)
         self.assertEqual(prod_10f8a["call_state"]["helper_ea"], 0x22FAC)
         self.assertEqual(prod_10f8a["call_state"]["register_inputs"], [])
         self.assertEqual(prod_10f8a["call_state"]["result_destinations"][0]["source_register"], "R6")
         self.assertEqual(prod_10f8a["helper_effects"][0]["effect_id"], "HE-22FAC")
-        self.assertEqual(prod_10f8a["helper_effects"][0]["register_effects"]["status"], "proven")
-        self.assertIn("ev:lst-stage16", prod_10f8a["helper_effects"][0]["evidence_refs"])
+        self.assertEqual(prod_10f8a["helper_effects"][0]["register_effects"]["status"], "unknown")
         self.assertEqual([b["block_id"] for b in prod_10f8a["cfg"]["blocks"]], ["blk-648CC"])
         self.assertEqual(prod_10f8a["cfg"]["unsupported_transitions"][0]["at_pc"], 0x648DA)
         self.assertEqual(prod_10f8a["cfg"]["unsupported_transitions"][0]["word_hex"], "0xC147")
@@ -1323,6 +1322,7 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
             "forward-query-operand-identity",
             "physical-input-output-domain",
             "unsupported-instruction-0x648DA",
+            "unknown-callee-effects-0x648D8",
             "intermediate-transform-unreconstructed",
             "register-origin-unknown",
             "transform-parameters-unresolved",
