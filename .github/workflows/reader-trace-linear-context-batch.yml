@@ -1,0 +1,93 @@
+name: Reader Trace Caller-Entry Diagnostics and Linear Context (377 calls)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/diagnose_reader_trace_caller_entry.py"
+      - "tools/test_diagnose_reader_trace_caller_entry.py"
+      - "VERSA f501.bin"
+      - "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip"
+      - "EVIDENCE/V6_FIRST_CLASS_DONOR_2026-11-27/el19a_current_377_per_call_export.json.gz"
+      - "CALIBRATIONS/discovered_tables_catalog.csv"
+      - "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_V2/**"
+      - ".github/workflows/reader-trace-linear-context-batch.yml"
+      - "CONTROL/WO70130.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reader-trace-linear-context-main
+  cancel-in-progress: false
+
+jobs:
+  diagnose-and-join:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile and run synthetic tests
+        run: |
+          python3 -m py_compile tools/diagnose_reader_trace_caller_entry.py tools/test_diagnose_reader_trace_caller_entry.py
+          python3 -m unittest -v tools.test_diagnose_reader_trace_caller_entry
+
+      - name: Run caller CFG diagnostics and exact linear-flow join
+        run: |
+          python3 tools/diagnose_reader_trace_caller_entry.py \
+            --rom "VERSA f501.bin" \
+            --listing-archive "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip" \
+            --catalogue "CALIBRATIONS/discovered_tables_catalog.csv" \
+            --production-export "EVIDENCE/V6_FIRST_CLASS_DONOR_2026-11-27/el19a_current_377_per_call_export.json.gz" \
+            --prior-batch "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_V2" \
+            --output-dir "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V1" \
+            --work-order WO70130
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-caller-entry-diagnostic-wo70130
+          path: EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V1/
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Publish immutable diagnostic evidence
+        if: success()
+        run: |
+          set -euo pipefail
+          latest_gate_state="$(awk '/^\*\*State:\*\*/ { print; exit }' CONTROL/INTEGRATION_STATUS.md)"
+          if [ "$latest_gate_state" != "**State:** UNLOCKED" ]; then
+            echo "Integration gate is not UNLOCKED; diagnostics remain as a workflow artifact."
+            exit 0
+          fi
+          git fetch origin main
+          git reset --hard origin/main
+          git add -- EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V1/
+          if git diff --cached --quiet; then
+            echo "Diagnostic evidence already matches main."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+actions@users.noreply.github.com"
+          git commit -m "WO70130: publish caller-entry CFG diagnostics and linear flow corroboration [skip ci]"
+          git push origin HEAD:main
+
+      - name: Print diagnostic summary
+        if: always()
+        run: |
+          if [ -f EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V1/caller_entry_diagnostic_summary.json ]; then
+            python3 -c 'import json; from pathlib import Path; p=Path("EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V1/caller_entry_diagnostic_summary.json"); print(p.read_text())'
+          else
+            echo "No diagnostic summary was produced."
+          fi

@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Tests for caller-entry CFG diagnostics and exact linear-flow evidence joins."""
+from __future__ import annotations
+
+import pathlib
+import sys
+import unittest
+
+TOOLS_DIR = pathlib.Path(__file__).resolve().parent
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+
+from diagnose_reader_trace_caller_entry import (
+    diagnose_cfg,
+    join_linear_calls,
+    serialize_linear_calls,
+)
+
+
+class CallerEntryDiagnosticTests(unittest.TestCase):
+    def setUp(self):
+        self.code_lines = [
+            (0x100, b"\x00\x09", "nop", "", "sub_100", "sub_100"),
+            (0x102, b"\x4E\x0B", "jsr @r0", "", "sub_100", ""),
+            (0x104, b"\x00\x09", "nop", "", "sub_100", ""),
+        ]
+
+    def test_cfg_diagnostic_starts_at_function_entry(self):
+        seen = []
+        def builder(rom, entry, **kwargs):
+            seen.append(entry)
+            return {
+                "blocks": [{"instructions": [{"pc": 0x100}, {"pc": 0x102}]}],
+                "call_site_states": [{"call_pc": 0x102}],
+                "unknown_transitions": [],
+                "unsupported_transitions": [],
+                "boundaries": [],
+                "merges": [],
+            }
+        rows = [{"call_pc": "0x00102"}]
+        counts, functions = diagnose_cfg(b"\x00" * 0x200, rows, self.code_lines, cfg_builder=builder)
+        self.assertEqual(seen, [0x100])
+        self.assertEqual(rows[0]["caller_entry_pc"], "0x00100")
+        self.assertEqual(rows[0]["caller_cfg_diagnostic"]["status"], "EXACT_CALL_SITE_STATE_REACHED")
+        self.assertEqual(counts["exact_call_site_states"], 1)
+        self.assertEqual(functions[0]["cfg_record_count"], 1)
+
+    def test_linear_serialization_preserves_query_and_downstream_readers(self):
+        readers = {
+            int("FFFF84B8", 16): [(0x2F0, "sub_2F0")],
+            int("FFFF84BC", 16): [(0x300, "sub_300")],
+        }
+        calls = {
+            0x0A000: [{
+                "reader_pc": 0x102,
+                "func": "sub_100",
+                "helper": "sub_22CB8",
+                "q_inputs": ["r5<-FFFF84B8"],
+                "dests": [(int("FFFF84BC", 16), 2, 0x120, "mov.w r0,@r1", True)],
+            }]
+        }
+        rows = serialize_linear_calls(calls, readers)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["query_inputs"][0]["ram_sources"][0]["reader_sites"][0]["read_pc"], "0x002F0")
+        self.assertEqual(rows[0]["destinations"][0]["downstream_reader_sites"][0]["read_pc"], "0x00300")
+        self.assertFalse(rows[0]["path_sensitive"])
+        self.assertFalse(rows[0]["is_target_proof"])
+
+    def test_linear_join_is_exact_and_preserves_duplicate_rows(self):
+        match = {
+            "target_ea": "0x0A000", "call_pc": "0x00102",
+            "caller_function": "sub_100", "helper": "sub_22CB8",
+            "query_inputs": [{"expression": "r5<-FFFF84B8"}],
+            "destinations": [{"ram_ea": "FFFF84BC", "tainted": True}],
+            "evidence_class": "linear_static_flow_corroboration",
+            "path_sensitive": False, "is_target_proof": False,
+        }
+        records = [
+            {"target_ea": "0x0A000", "call_pc": "0x00000102"},
+            {"target_ea": "0x0A000", "call_pc": "0x00000104"},
+        ]
+        counts = join_linear_calls(records, [match, match])
+        self.assertEqual(counts["records_with_exact_linear_match"], 1)
+        self.assertEqual(counts["exact_linear_match_rows"], 2)
+        self.assertEqual(counts["query_input_rows"], 2)
+        self.assertEqual(counts["tainted_destination_rows"], 2)
+        self.assertEqual(len(records[0]["linear_static_flow_matches"]), 2)
+        self.assertEqual(records[1]["linear_static_flow_status"], "NO_EXACT_LINEAR_TRACE_MATCH")
+
+
+if __name__ == "__main__":
+    unittest.main()
