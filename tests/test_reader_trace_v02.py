@@ -949,6 +949,51 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
             for b in cfg["boundaries"]
         ))
 
+    # SYN-CFG-06S: sub_2319C nested callee effects propagate without stale GPR state
+    def test_syn_cfg_06s_sub_2319c_nested_search_divide_interpolation_effects(self):
+        rom = _pack_words(0x24000, {
+            0x23000: 0xB0CC,  # BSR sub_2319C
+            0x23002: 0x0009,  # delay-slot NOP
+            0x23004: 0xE801,  # MOV #1,R8 after helper
+            0x23006: 0xB0C9,  # BSR sub_2319C again
+            0x23008: 0x0009,  # delay-slot NOP
+        })
+        effects = {
+            0x2319C: {
+                "register_effects_proven": True,
+                "clobbered_registers": tuple(range(8)),
+                "preserves_gbr": True,
+                "return_register": 0,
+                "effect_id": "HE-2319C",
+                "evidence_refs": ("ev:lst-stage16",),
+                "memory_effects_status": "proven_no_persistent_writes",
+                "memory_effects": {
+                    "writes": [],
+                    "stack_effect": "balanced nested PR/R4 saves and callee stack use",
+                },
+            },
+        }
+        cfg = build_bounded_cfg(
+            rom, 0x23000, helper_effects_by_ea=effects,
+            initial_registers={r: 0x1000 + r for r in range(16)},
+        )
+        call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x23006)
+        regs = call["pre_delay_slot_registers"]
+        for reg in range(8):
+            self.assertIsNone(regs[f"R{reg}"])
+        self.assertEqual(regs["R8"], 1)
+        for reg in range(9, 16):
+            self.assertEqual(regs[f"R{reg}"], 0x1000 + reg)
+        self.assertTrue(call["gbr_preserved"])
+        edge = next(e for e in cfg["edges"] if e.get("relation") == "returns_from_sub_2319C")
+        self.assertEqual(edge["helper_effect_id"], "HE-2319C")
+        self.assertIn("ev:lst-stage16", edge["evidence_refs"])
+        self.assertEqual(edge["memory_effects_status"], "proven_no_persistent_writes")
+        self.assertFalse(any(
+            b.get("boundary_id") == "helper-memory-effects-unresolved-0x23000"
+            for b in cfg["boundaries"]
+        ))
+
     # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
     def test_syn_cfg_06_unsupported_instruction_terminates_cleanly(self):
         rom = _pack_words(0x20, {0x00: 0xE501, 0x02: 0xF123, 0x04: 0x000B, 0x06: 0x0009})
