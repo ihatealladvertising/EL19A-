@@ -1364,6 +1364,73 @@ HELPER_EFFECTS_REGISTRY: Dict[Tuple[str, str, int], Dict[str, Any]] = {
         "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
         "source_evidence_refs": ["ev:wo65904", "ev:lst-stage16"],
     },
+    (_EL19A_PROCESSOR_FAMILY, _EL19A_ROM_SHA256, 0x79320): {
+        "effect_id": "HE-79320",
+        "helper_ea": 0x79320,
+        "helper_symbol": "sub_79320",
+        "scope": "register_clobber",
+        "status": "proven",
+        "register_effects_proven": True,
+        "register_effects": {
+            "status": "proven",
+            "clobbers": ["R0", "R1", "R2", "R4", "R5", "R6"],
+            "preserves": ["R3", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "GBR", "PR", "MACL", "MACH"],
+            "clobbered_registers": [0, 1, 2, 4, 5, 6],
+            "preserved_registers": [3, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+            "preserves_gbr": True,
+            "return_register": 0,
+            "preserves_pr": True,
+            "preserves_macl": True,
+            "preserves_mach": True,
+            "stack_balanced": True,
+            "t_flag_modelled": False,
+            "effect_basis": (
+                "sub_79320 saves R12, R13, PR and GBR; uses a 12-byte local frame; restores GBR, PR and R13 "
+                "before RTS and restores R12 in the RTS delay slot at 0x793D4. R4 is clobbered by "
+                "EXTU.B R0,R4 at 0x79394; R5 by EXTU.W R0,R5 at 0x79356; R6 is replaced by the "
+                "FFFF3628 state pointer at 0x79330; R0/R1/R2 are working/return registers. R3 and R7-R11 "
+                "are not modified by the wrapper or its proven sub_21AC0 calls."
+            ),
+        },
+        "argument_registers": ["R4", "R5", "R6"],
+        "path_dependence": {
+            "status": "proven_total",
+            "description": (
+                "all reachable predicate paths converge on loc_793C8/loc_793CA and the same epilogue; "
+                "only R0's 0/1 result varies. Both nested JSR calls set R0=0x0A in their delay slots, "
+                "so the HE-21AC0 conditional write at R0 == 0 is not reachable."
+            ),
+        },
+        "memory_effects_status": "proven_no_persistent_writes",
+        "memory_effects": {
+            "writes": [],
+            "stack_effect": (
+                "balanced save/restore of R12, R13, PR and GBR, plus a 12-byte local frame "
+                "released at 0x793CA; local stack slots are not persistent caller-memory writes"
+            ),
+            "reads": [
+                "ROM pointer words at 0x793E8, 0x793DC and 0x793EC",
+                "GBR-relative state bytes at FFFF351A, FFFF351B, FFFF3478 and FFFF349E",
+                "UWORD query/state value at FFFF85B2 + 0x16",
+                "additional state byte at FFFF3628 + 0x08",
+            ],
+        },
+        "called_entry_points": ["sub_21AC0"],
+        "nested_call_proof": {
+            "helper_effect_id": "HE-21AC0",
+            "call_sites": [
+                {"call_pc": 0x79380, "delay_slot_pc": 0x79382, "delay_slot_word": "0xE00A", "r0_at_callee_entry": 0x0000000A},
+                {"call_pc": 0x7939E, "delay_slot_pc": 0x793A0, "delay_slot_word": "0xE00A", "r0_at_callee_entry": 0x0000000A},
+            ],
+            "conditional_write_not_taken": {
+                "address": "0xFFFF983C",
+                "condition": "R0 == 0",
+                "reason": "both JSR delay slots set R0 to 0x0A before sub_21AC0 entry",
+            },
+        },
+        "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        "source_evidence_refs": ["ev:wo70137", "ev:lst-stage16"],
+    },
     (_EL19A_PROCESSOR_FAMILY, _EL19A_ROM_SHA256, 0x2251A): {
         "effect_id": "HE-2251A",
         "helper_ea": 0x2251A,
