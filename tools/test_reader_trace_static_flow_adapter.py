@@ -202,9 +202,33 @@ class StaticFlowAdapterTests(unittest.TestCase):
         effects = proven_helper_effects_for_rom("SH7058", ROM_SHA)
         self.assertEqual(
             set(effects),
-            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28, 0x23798, 0x23580, 0x2360C, 0x2319C, 0x22494, 0x22448, 0x231C8, 0x2340C, 0x23494, 0x232D0, 0x22D68},
+            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28, 0x23798, 0x23580, 0x2360C, 0x2319C, 0x22494, 0x22448, 0x231C8, 0x2340C, 0x23494, 0x232D0, 0x22D68, 0x64522},
         )
         self.assertIn("ev:lst-stage16", effects[0x21AC0]["evidence_refs"])
+
+    def test_sub_64522_clamps_and_updates_three_r6_structure_words(self):
+        entry = resolve_helper_effect("SH7058", ROM_SHA, 0x64522)
+        self.assertIsNotNone(entry)
+        self.assertEqual(entry["effect_id"], "HE-64522")
+        self.assertTrue(entry["register_effects_proven"])
+        self.assertEqual(entry["register_effects"]["clobbered_registers"], [0, 2, 3, 4, 5])
+        self.assertEqual(entry["register_effects"]["preserved_registers"], [1, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15])
+        self.assertEqual(entry["register_effects"]["return_register"], 0)
+        self.assertTrue(entry["register_effects"]["preserves_gbr"])
+        self.assertTrue(entry["register_effects"]["preserves_pr"])
+        self.assertTrue(entry["register_effects"]["preserves_macl"])
+        self.assertTrue(entry["register_effects"]["preserves_mach"])
+        self.assertEqual(entry["memory_effects_status"], "partial_known_conditional_write")
+        writes = entry["memory_effects"]["writes"]
+        self.assertEqual([w["address"] for w in writes], ["R6+0x4", "R6+0xA", "R6+0x2"])
+        self.assertEqual([w["width_bytes"] for w in writes], [2, 2, 2])
+        self.assertTrue(all(w["evidence_ref"] == "ev:lst-stage16" for w in writes))
+        self.assertEqual(entry["memory_effects"]["stack_effect"], "none")
+        self.assertEqual(entry["source_listing_sha256"], LISTING_SHA)
+        self.assertEqual(entry.get("called_entry_points", []), [])
+        effects = proven_helper_effects_for_rom("SH7058", ROM_SHA)
+        self.assertEqual(effects[0x64522]["effect_id"], "HE-64522")
+        self.assertIn("ev:lst-stage16", effects[0x64522]["evidence_refs"])
 
     def test_sub_22448_shift_carry_helper_preserves_r1_through_r15(self):
         entry = resolve_helper_effect("SH7058", ROM_SHA, 0x22448)
