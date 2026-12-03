@@ -868,6 +868,8 @@ def proven_helper_effects_for_rom(
                 "return_register": reg_eff.get("return_register"),
                 "effect_id": entry.get("effect_id"),
                 "evidence_refs": tuple(entry.get("source_evidence_refs", ())),
+                "memory_effects_status": entry.get("memory_effects_status"),
+                "memory_effects": entry.get("memory_effects"),
             }
     return result
 
