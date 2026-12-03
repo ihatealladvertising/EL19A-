@@ -463,23 +463,29 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
             for item in cfg["transforms"]
         ))
 
-    # SYN-CFG-06D: GBR-indexed TST/AND advance CFG without fabricated RAM or T state
-    def test_syn_cfg_06d_gbr_indexed_byte_ops_are_explicitly_bounded(self):
-        for word in (0xC880, 0xC9A5):
-            self.assertEqual(instruction_support(word)["status"], "supported")
+    # SYN-CFG-06D: immediate R0 logic and GBR-indexed byte operations stay distinct
+    def test_syn_cfg_06d_immediate_r0_and_gbr_indexed_byte_ops(self):
+        for word in (0xC880, 0xC9A5, 0xCBA5, 0xCC80, 0xCDA5, 0xCEA5, 0xCFA5):
+            self.assertEqual(instruction_support(word)["status"], "supported", hex(word))
         rom = _pack_words(0x40, {
-            0x00: 0xC880,  # TST.B #0x80,@(R0,GBR)
-            0x02: 0xC9A5,  # AND.B #0xA5,@(R0,GBR)
-            0x04: 0xB00D,  # BSR 0x022
-            0x06: 0x0009,  # delay-slot NOP
+            0x00: 0xC880,  # TST #0x80,R0
+            0x02: 0xC9A5,  # AND #0xA5,R0
+            0x04: 0xCBA5,  # OR #0xA5,R0
+            0x06: 0xCC80,  # TST.B #0x80,@(R0,GBR)
+            0x08: 0xCDA5,  # AND.B #0xA5,@(R0,GBR)
+            0x0A: 0xB009,  # BSR 0x020
+            0x0C: 0x0009,  # delay-slot NOP
         })
         cfg = build_bounded_cfg(rom, 0x00, initial_registers={0: 0xFFFF8123})
         self.assertEqual(cfg["unsupported_transitions"], [])
-        call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x04)
-        self.assertEqual(call["pre_delay_slot_registers"]["R0"], 0xFFFF8123)
-        ops = [x for x in cfg["transforms"] if x.get("kind") == "gbr_indexed_memory_operation"]
-        self.assertEqual([x["operation"] for x in ops], ["TST.B", "AND.B"])
-        self.assertTrue(all(not x["address_resolved"] and not x["memory_value_modelled"] and not x["t_flag_modelled"] for x in ops))
+        call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x0A)
+        self.assertEqual(call["pre_delay_slot_registers"]["R0"], 0xA5)
+        kinds = [x.get("kind") for x in cfg["transforms"]]
+        self.assertIn("condition_code_operation", kinds)
+        self.assertIn("logic_immediate_operation", kinds)
+        gbr_ops = [x for x in cfg["transforms"] if x.get("kind") == "gbr_indexed_memory_operation"]
+        self.assertEqual([x["operation"] for x in gbr_ops], ["TST.B", "AND.B"])
+        self.assertTrue(all(not x["address_resolved"] and not x["memory_value_modelled"] for x in gbr_ops))
 
     # SYN-CFG-06E: T-only register ops and system-register postincrement loads are bounded
     def test_syn_cfg_06e_condition_codes_and_system_register_postincrement(self):
