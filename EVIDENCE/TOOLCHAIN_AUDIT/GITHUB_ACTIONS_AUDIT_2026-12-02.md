@@ -52,3 +52,6 @@ The latest run #793 of Work-Order Metadata Validation failed in the metadata val
 ## What run records do not prove
 
 A workflow success proves its steps returned success. It does not prove every intended ROM was read unless an input manifest lists exact decoded ROM SHA-256 identities and an output manifest reconciles those inputs. Next step is to join selected run IDs, workflow commits, commands, raw/decoded ROM SHA-256, output hashes, aliases and validation outcomes. Git blob SHA is not decoded ROM SHA-256.
+## Post-snapshot workflow runs
+
+The 1,201-record JSON archive ends at run #793 (2026-12-03 01:07:04 UTC / 2026-12-02 local). Two subsequent runs were triggered by audit-control document commits: #794 failed at the same nine pre-existing metadata errors, and #795 was still `in_progress` at the latest readback (2026-12-03 01:09:28 UTC). These are deliberately not represented as completed rows in the frozen 1,201-record snapshot.
