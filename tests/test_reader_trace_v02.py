@@ -1252,7 +1252,7 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
             rom, 0x1000,
             helper_effects_by_ea=profiles,
             indirect_call_targets_by_pc=target_map,
-            initial_registers={r: 0x2000 + r for r in range(16)},
+            initial_registers={r: 0x2000 + r for r in range(16) if r != 2},
         )
         call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x1006)
         regs = call["pre_delay_slot_registers"]
