@@ -837,7 +837,7 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertEqual(eff_df8["register_effects"]["clobbered_registers"], [0, 1, 2, 3, 4, 5, 6])
         self.assertEqual(eff_df8["register_effects"]["return_register"], 0)
         self.assertTrue(eff_df8["register_effects"]["preserves_gbr"])
-        self.assertEqual(eff_df8["source_listing_sha256"], LISTING_SHA)
+        self.assertEqual(eff_df8["source_listing_sha256"], LISTING_SHA256)
 
         # Only exact-ROM 0x22E10 and 0x22DF8 enter proven_helper_effects_for_rom.
         self.assertEqual(
