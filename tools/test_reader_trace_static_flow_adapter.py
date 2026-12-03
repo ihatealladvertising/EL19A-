@@ -115,6 +115,20 @@ class StaticFlowAdapterTests(unittest.TestCase):
         self.assertEqual(effects[0x22DF8]["effect_id"], "HE-22DF8")
         self.assertIn("ev:lst-stage16", effects[0x22DF8]["evidence_refs"])
 
+    def test_explicit_axis_lookup_wrappers_share_bounded_register_effects(self):
+        for ea, effect_id in (
+            (0x22F28, "HE-22F28"),
+            (0x22F54, "HE-22F54"),
+            (0x22F80, "HE-22F80"),
+        ):
+            entry = resolve_helper_effect("SH7058", ROM_SHA, ea)
+            self.assertEqual(entry["effect_id"], effect_id)
+            self.assertTrue(entry["register_effects_proven"])
+            self.assertEqual(entry["register_effects"]["clobbered_registers"], list(range(8)))
+            self.assertEqual(entry["register_effects"]["preserved_registers"], list(range(8, 16)))
+            self.assertTrue(entry["register_effects"]["preserves_gbr"])
+            self.assertEqual(entry["memory_effects_status"], "proven_no_persistent_writes")
+
     def test_sub_23700_and_sub_22efc_have_proven_effect_summaries(self):
         div = resolve_helper_effect("SH7058", ROM_SHA, 0x23700)
         self.assertEqual(div["effect_id"], "HE-23700")
@@ -165,7 +179,7 @@ class StaticFlowAdapterTests(unittest.TestCase):
         effects = proven_helper_effects_for_rom("SH7058", ROM_SHA)
         self.assertEqual(
             set(effects),
-            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700},
+            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80},
         )
         self.assertIn("ev:wo64862", effects[0x21AC0]["evidence_refs"])
 
