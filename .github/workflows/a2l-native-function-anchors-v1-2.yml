@@ -44,9 +44,7 @@ jobs:
             tools/test_a2l_function_anchors.py
       - name: Run focused A2L anchor tests
         run: |
-          python3 -m unittest -v \
-            tools/test_a2l_native_function_anchors.py \
-            tools/test_a2l_function_anchors.py
+          python3 -m unittest discover -s tools -p 'test_a2l*function_anchors.py' -v
       - name: Generate v1.2 native function anchors
         run: |
           python3 tools/a2l_native_function_anchors.py \
