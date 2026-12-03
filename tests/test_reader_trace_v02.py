@@ -1497,6 +1497,25 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
             {0x2245C, 0x2251A, 0x6AF84, 0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28, 0x23798, 0x23580, 0x2360C, 0x2319C, 0x22494, 0x22448, 0x231C8, 0x2340C, 0x23494, 0x232D0, 0x22D68, 0x64522, 0x23504, 0x22DE0, 0x2304C, 0x644FE, 0x690C6, 0x21CD4, 0x644B2, 0x224D8, 0x22918, 0x803EC},
         )
 
+        copy_profile = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x2245C)
+        self.assertIsNotNone(copy_profile)
+        self.assertEqual(copy_profile["effect_id"], "HE-2245C")
+        self.assertEqual(copy_profile["register_effects"]["clobbered_registers"], [0, 1])
+        self.assertEqual(copy_profile["memory_effects_status"], "partial_known_argument_relative_writes")
+        self.assertIn("R1", copy_profile["memory_effects"]["writes"][0]["address"])
+
+        predicate_profile = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x2251A)
+        self.assertIsNotNone(predicate_profile)
+        self.assertEqual(predicate_profile["register_effects"]["clobbered_registers"], [0, 1, 2, 4, 5, 7])
+        self.assertEqual(predicate_profile["memory_effects_status"], "proven_no_persistent_writes")
+        self.assertIn("sub_224EC", predicate_profile["called_entry_points"])
+
+        status_profile = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x6AF84)
+        self.assertIsNotNone(status_profile)
+        self.assertEqual(status_profile["register_effects"]["clobbered_registers"], [0, 1, 2, 4, 5, 6])
+        self.assertEqual(status_profile["memory_effects_status"], "partial_known_conditional_write")
+        self.assertEqual(status_profile["memory_effects"]["writes"][0]["address"], "0xFFFF1E09")
+
         # HE-22E28 combines the threshold return with the loc_23510 -> sub_231C8 tail path.
         status_grid = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x22E28)
         self.assertIsNotNone(status_grid)
