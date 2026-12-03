@@ -1,0 +1,2 @@
+address	prior_title	new_title	query_contract	software_contribution	evidence	unresolved
+0x0EFA4	[P] QDSPT Basic Value Table (Third Mode) [S] (EFA4)	[P] Sequential QDSPT-Family Contribution Curve (0EFA4)	UWORD[FFFF85AE] shifted right one; UBYTE helper query; fixed grid 0,16,...,240	UBYTE result staged FFFF13EA; read by sub_4110C; zero-extended and multiplied ×4 before bounded arithmetic writes UWORD FFFF1014	FND-000038; FND-000001; WO70081 curve query register row C005	physical query units, exact calibration identity, and actuator endpoint unresolved
