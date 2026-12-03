@@ -974,6 +974,14 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertEqual(eff_e10["register_effects"]["clobbers"], ["R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7"])
         self.assertEqual(eff_e10["register_effects"]["preserves"], ["GBR", "R8", "R9", "R10", "R11", "R12", "R13", "R14"])
 
+        # The implicit-axis UWORD wrappers share the bounded R0-R6 clobber set.
+        for ea in (0x22E60, 0x22E7C):
+            entry = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, ea)
+            self.assertTrue(entry["register_effects_proven"])
+            self.assertEqual(entry["register_effects"]["clobbered_registers"], list(range(7)))
+            self.assertEqual(entry["register_effects"]["preserved_registers"], list(range(7, 16)))
+            self.assertEqual(entry["memory_effects_status"], "proven_no_persistent_writes")
+
         # The remaining explicit-axis wrappers share the same bounded R0-R7 clobber set.
         for ea in (0x22F28, 0x22F54, 0x22F80):
             entry = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, ea)
@@ -1023,7 +1031,7 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         # Only exact-ROM 0x21AC0, 0x22E10 and 0x22DF8 enter proven_helper_effects_for_rom.
         self.assertEqual(
             set(proven_helper_effects_for_rom("SH7058", EL19A_ROM_SHA256)),
-            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80},
+            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C},
         )
 
         # HE-22FAC and HE-22B44 still have unknown register effects.
