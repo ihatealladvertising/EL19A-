@@ -2,7 +2,7 @@
 
 Repository: ihatealladvertising/EL19A-
 Snapshot commit before audit writes: e75b333af3c8829469df39f5f88964f57cfba70c
-Coverage: all 1,201 Actions run metadata records from 2026-11-24 through 2026-12-02 UTC, recovered through two non-overlapping created-date partitions.
+Coverage: all 1,201 Actions run metadata records from 2026-11-24 through 2026-12-03 01:07 UTC (2026-12-02 local time), recovered through two non-overlapping created-date partitions.
 
 ## Totals by workflow path
 
