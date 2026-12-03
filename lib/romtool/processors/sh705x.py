@@ -100,6 +100,8 @@ def instruction_support(word: int) -> dict:
         # SH-2 predecrement system-register stores: STS.L MACH/MACL/PR and
         # STC.L SR/GBR/VBR. Rn changes by -4; stored values are not modelled.
         or (word & 0xF0FF) in (0x4002, 0x4012, 0x4022, 0x4003, 0x4013, 0x4023)
+        # SHLR2/8/16 Rn: fixed logical right shifts, discarded bits do not affect T.
+        or (word & 0xF0FF) in (0x4009, 0x4019, 0x4029)
         or (word & 0xF00F) in (0x6003, 0x600C, 0x600D, 0x600E, 0x600F)
         or fields.top in (0x1, 0x5)
         or (fields.top == 0x2 and (word & 0xF) in (0x0, 0x1, 0x2, 0x4, 0x5, 0x6))
@@ -698,6 +700,11 @@ def _step_simple_state(
         if nxt.get(n) is not None:
             nxt[n] = (nxt[n] << shift_bits) & 0xFFFFFFFF
         transforms.append({"pc": pc, "kind": "shift", "register": f"R{n}", "bits": shift_bits})
+    elif (word & 0xF0FF) in (0x4009, 0x4019, 0x4029):
+        shift_bits = {0x4009: 2, 0x4019: 8, 0x4029: 16}[word & 0xF0FF]
+        if nxt.get(n) is not None:
+            nxt[n] = (nxt[n] & 0xFFFFFFFF) >> shift_bits
+        transforms.append({"pc": pc, "kind": "shift", "register": f"R{n}", "bits": -shift_bits})
     elif (word & 0xFF00) in (0x8400, 0x8500):
         nxt[0] = None
         nxt_org[0] = f"indexed_read@0x{pc:05X}"
