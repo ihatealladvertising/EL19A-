@@ -965,6 +965,7 @@ def build_bounded_cfg(
     entry_pc: int,
     *,
     helper_effects_by_ea: Optional[Mapping[int, Mapping[str, object]]] = None,
+    indirect_call_targets_by_pc: Optional[Mapping[int, Mapping[str, object]]] = None,
     initial_registers: Optional[Mapping[int, Optional[int]]] = None,
     max_blocks: int = 32,
     max_instructions_per_block: int = 64,
@@ -982,6 +983,10 @@ def build_bounded_cfg(
     invalidated.
     """
     helper_map = dict(helper_effects_by_ea or {})
+    indirect_target_map = {
+        int(pc): dict(target)
+        for pc, target in (indirect_call_targets_by_pc or {}).items()
+    }
     init_regs: Dict[int, Optional[int]] = {i: None for i in range(16)}
     if initial_registers:
         for k, v in initial_registers.items():
@@ -1321,11 +1326,61 @@ def build_bounded_cfg(
                 break
 
             if role in ("bsr", "indirect_jsr"):
+                target_evidence_refs: list[str] = []
+                target_resolution_basis = "register_or_direct_branch_state"
+                target_resolution_caller = ""
                 if role == "bsr":
                     callee_ea = bsr_target(branch_pc, word)
                 else:
                     treg = decode_instruction(word).n
                     callee_ea = slot_regs.get(treg)
+                    pinned_target = indirect_target_map.get(branch_pc)
+                    if pinned_target is not None:
+                        pinned_ea_raw = pinned_target.get("target_ea")
+                        if pinned_ea_raw is None:
+                            raise ValueError(
+                                f"indirect call target at 0x{branch_pc:X} lacks target_ea"
+                            )
+                        pinned_ea = int(pinned_ea_raw)
+                        pinned_refs = [
+                            str(ref) for ref in pinned_target.get("evidence_refs", ())
+                            if str(ref)
+                        ]
+                        target_resolution_caller = str(
+                            pinned_target.get("caller_function") or ""
+                        )
+                        target_resolution_basis = str(
+                            pinned_target.get("target_basis")
+                            or "pinned_listing_control_flow"
+                        )
+                        if callee_ea is None:
+                            callee_ea = pinned_ea
+                            target_evidence_refs = pinned_refs
+                        elif int(callee_ea) == pinned_ea:
+                            target_evidence_refs = pinned_refs
+                        else:
+                            unknown_transitions.append({
+                                "at_pc": branch_pc,
+                                "word_hex": sup["word_hex"],
+                                "reason": f"indirect-call-target-conflict-0x{branch_pc:05X}",
+                                "required_evidence": (
+                                    f"Reconcile register target 0x{int(callee_ea):05X} with "
+                                    f"pinned listing target 0x{pinned_ea:05X}"
+                                ),
+                                "status": "unresolved",
+                            })
+                            boundaries.append({
+                                "boundary_id": f"indirect-call-target-conflict-0x{branch_pc:05X}",
+                                "at_node": None,
+                                "reason": (
+                                    f"Register-derived indirect target 0x{int(callee_ea):05X} "
+                                    f"conflicts with pinned listing target 0x{pinned_ea:05X}."
+                                ),
+                                "required_evidence": "Reconcile the exact indirect call target",
+                                "status": "unresolved",
+                                "evidence_refs": pinned_refs,
+                            })
+                            callee_ea = None
                 if callee_ea is None:
                     unknown_transitions.append({
                         "at_pc": branch_pc,
@@ -1370,18 +1425,29 @@ def build_bounded_cfg(
 
                 callee_node = f"helper-{callee_ea:05X}"
                 call_edge_id = _next_edge_id("call")
-                edges.append({
+                call_edge = {
                     "edge_id": call_edge_id,
                     "from_block": slot_block_id,
                     "to_block": callee_node,
                     "kind": "call",
-                    "basis": "derived",
+                    "basis": (
+                        "pinned_listing_control_flow"
+                        if target_evidence_refs else "derived"
+                    ),
                     "confidence": "high",
                     "relation": f"calls_sub_{callee_ea:05X}",
+                    "call_pc": branch_pc,
                     "helper_ea": callee_ea,
                     "helper_symbol": f"sub_{callee_ea:05X}",
-                    "evidence_refs": [default_evidence_ref],
-                })
+                    "evidence_refs": sorted(set(
+                        [default_evidence_ref] + target_evidence_refs
+                    )),
+                }
+                if target_evidence_refs:
+                    call_edge["target_resolution_basis"] = target_resolution_basis
+                    if target_resolution_caller:
+                        call_edge["target_resolution_caller"] = target_resolution_caller
+                edges.append(call_edge)
                 blocks_by_id[slot_block_id]["successors"].append(callee_node)
 
                 effect = helper_map.get(callee_ea)
@@ -1423,7 +1489,9 @@ def build_bounded_cfg(
                         "memory_effects_status_for_call": memory_status_for_call,
                         "memory_effects": memory_effects,
                         "evidence_refs": sorted(set(
-                            [default_evidence_ref] + list(effect.get("evidence_refs", ()))
+                            [default_evidence_ref]
+                            + list(effect.get("evidence_refs", ()))
+                            + target_evidence_refs
                         )),
                     })
                     if (
