@@ -910,7 +910,7 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
 
     # SYN-CFG-06Q: sub_22E28 bounded effects preserve high registers and GBR
     def test_syn_cfg_06q_sub_22e28_threshold_and_tail_path_effects(self):
-        rom = _pack_words(0x22E00, {
+        rom = _pack_words(0x22E10, {
             0x22E00: 0xB012,  # BSR sub_22E28
             0x22E02: 0x0009,  # delay-slot NOP
             0x22E04: 0xE801,  # MOV #1,R8 after helper
