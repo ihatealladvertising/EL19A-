@@ -115,6 +115,22 @@ class StaticFlowAdapterTests(unittest.TestCase):
         self.assertEqual(effects[0x22DF8]["effect_id"], "HE-22DF8")
         self.assertIn("ev:lst-stage16", effects[0x22DF8]["evidence_refs"])
 
+    def test_sub_23700_and_sub_22efc_have_proven_effect_summaries(self):
+        div = resolve_helper_effect("SH7058", ROM_SHA, 0x23700)
+        self.assertEqual(div["effect_id"], "HE-23700")
+        self.assertTrue(div["register_effects_proven"])
+        self.assertEqual(div["register_effects"]["clobbered_registers"], [0, 1])
+        self.assertEqual(div["memory_effects_status"], "proven_no_persistent_writes")
+
+        lookup = resolve_helper_effect("SH7058", ROM_SHA, 0x22EFC)
+        self.assertEqual(lookup["effect_id"], "HE-22EFC")
+        self.assertTrue(lookup["register_effects_proven"])
+        self.assertEqual(lookup["register_effects"]["clobbered_registers"], list(range(8)))
+        self.assertEqual(lookup["register_effects"]["preserved_registers"], list(range(8, 16)))
+        self.assertTrue(lookup["register_effects"]["preserves_gbr"])
+        self.assertEqual(lookup["memory_effects_status"], "proven_no_persistent_writes")
+        self.assertIn("sub_23700", lookup["called_entry_points"])
+
     def test_sub_21be4_has_exact_rom_pinned_division_effects(self):
         entry = resolve_helper_effect("SH7058", ROM_SHA, 0x21BE4)
         self.assertIsNotNone(entry)
@@ -149,7 +165,7 @@ class StaticFlowAdapterTests(unittest.TestCase):
         effects = proven_helper_effects_for_rom("SH7058", ROM_SHA)
         self.assertEqual(
             set(effects),
-            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8},
+            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700},
         )
         self.assertIn("ev:wo64862", effects[0x21AC0]["evidence_refs"])
 
