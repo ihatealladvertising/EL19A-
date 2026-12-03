@@ -1654,6 +1654,21 @@ def build_v02_trace_graph(
     arg_refs: List[str] = []
 
     if matched_effect is not None:
+        if "ev:lst-stage16" in matched_effect["source_evidence_refs"] and "ev:lst-stage16" not in available_ev:
+            extra_evidence.append({
+                "evidence_id": "ev:lst-stage16",
+                "source_path": (
+                    "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip"
+                    "::EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS(1).lst"
+                ),
+                "hash_algorithm": "sha256",
+                "source_hash": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+                "anchor": "Pinned EL19A F501 SH7058 Stage-16 disassembly; helper function instruction windows",
+                "evidence_class": "static_disassembly_listing",
+                "extraction_method": "SHA-256-pinned listing member; tools/reader_trace_listing_source.py helper-window extraction",
+                "status": "pinned",
+            })
+            available_ev.add("ev:lst-stage16")
         cited_refs = [ref for ref in matched_effect["source_evidence_refs"] if ref in available_ev]
         if matched_effect.get("register_effects_proven") and not cited_refs:
             extra_boundaries.append({
