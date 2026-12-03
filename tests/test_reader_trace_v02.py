@@ -1134,13 +1134,6 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertEqual(status_helper["register_effects"]["clobbered_registers"], [0, 1, 2, 6])
         self.assertEqual(status_helper["memory_effects_status"], "proven_no_persistent_writes")
 
-        # HE-22FAC and HE-22B44 still have unknown register effects.
-        for ea, eid in ((0x22FAC, "HE-22FAC"), (0x22B44, "HE-22B44")):
-            eff = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, ea)
-            self.assertEqual(eff["effect_id"], eid)
-            self.assertEqual(eff["scope"], "lookup_contract")
-            self.assertEqual(eff["register_effects"]["status"], "unknown")
-
         # Cross-ROM / cross-CPU / nearby-EA forbidden (SYN-HELP-04)
         self.assertIsNone(resolve_helper_effect("SH7055", EL19A_ROM_SHA256, 0x22E10))
         self.assertIsNone(resolve_helper_effect("SH7058", "0" * 64, 0x22E10))
@@ -1154,13 +1147,14 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertIn("profile-mismatch-0x22E10", bids)
         self.assertIn("unknown-callee-effects-0x00000", bids)
 
-        # Even on exact EL19A hash, sub_22FAC preserves unknown-callee-effects-<pc>
+        # Exact-ROM sub_22FAC attaches its listing-pinned register summary without an unknown-callee boundary.
         v01_fac = _make_synthetic_v01_graph(rom, call_pc=0x10, helper_ea=0x22FAC)
         v01_fac["artifact"]["decoded_sha256"] = EL19A_ROM_SHA256
         v02_fac = build_v02_trace_graph(v01_fac)
         self.assertEqual(v02_fac["helper_effects"][0]["effect_id"], "HE-22FAC")
-        self.assertEqual(v02_fac["helper_effects"][0]["register_effects"]["status"], "unknown")
-        self.assertTrue(any(b["boundary_id"] == "unknown-callee-effects-0x00010" for b in v02_fac["unresolved_boundaries"]))
+        self.assertEqual(v02_fac["helper_effects"][0]["register_effects"]["status"], "proven")
+        self.assertIn("ev:lst-stage16", v02_fac["helper_effects"][0]["evidence_refs"])
+        self.assertFalse(any(b["boundary_id"] == "unknown-callee-effects-0x00010" for b in v02_fac["unresolved_boundaries"]))
 
     # SYN-ENV-01, SYN-ENV-02, SYN-ENV-03, SYN-MIG-01, SYN-MIG-02
     def test_syn_env_determinism_address_disjointness_duplicates_and_migration(self):
@@ -1311,13 +1305,14 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         ):
             self.assertIn(required_bid, bids_0f)
 
-        # 0x10F8A specifics: blk-648CC -> unsupported delay slot 0x648DA / 0xC147 + HE-22FAC unknown callee effects
+        # 0x10F8A: helper register effects are proven, but the caller's delay slot remains unsupported.
         self.assertEqual(prod_10f8a["call_state"]["call_pc"], 0x648D8)
         self.assertEqual(prod_10f8a["call_state"]["helper_ea"], 0x22FAC)
         self.assertEqual(prod_10f8a["call_state"]["register_inputs"], [])
         self.assertEqual(prod_10f8a["call_state"]["result_destinations"][0]["source_register"], "R6")
         self.assertEqual(prod_10f8a["helper_effects"][0]["effect_id"], "HE-22FAC")
-        self.assertEqual(prod_10f8a["helper_effects"][0]["register_effects"]["status"], "unknown")
+        self.assertEqual(prod_10f8a["helper_effects"][0]["register_effects"]["status"], "proven")
+        self.assertIn("ev:lst-stage16", prod_10f8a["helper_effects"][0]["evidence_refs"])
         self.assertEqual([b["block_id"] for b in prod_10f8a["cfg"]["blocks"]], ["blk-648CC"])
         self.assertEqual(prod_10f8a["cfg"]["unsupported_transitions"][0]["at_pc"], 0x648DA)
         self.assertEqual(prod_10f8a["cfg"]["unsupported_transitions"][0]["word_hex"], "0xC147")
@@ -1328,7 +1323,6 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
             "forward-query-operand-identity",
             "physical-input-output-domain",
             "unsupported-instruction-0x648DA",
-            "unknown-callee-effects-0x648D8",
             "intermediate-transform-unreconstructed",
             "register-origin-unknown",
             "transform-parameters-unresolved",
