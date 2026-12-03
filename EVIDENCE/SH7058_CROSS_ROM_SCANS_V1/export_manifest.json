@@ -1,6 +1,6 @@
 {
   "cross_rom_comparison_count": 7,
-  "git_commit": "b995f59f1d61540b491101acc9b9473edf6674f5",
+  "git_commit": "3d58299648f0a0667d8d4af9d83648154d0e5e78",
   "input_files": [
     {
       "path": "VERSA f501.bin",
@@ -49,8 +49,8 @@
     },
     {
       "path": "lib/romtool/processors/sh705x.py",
-      "sha256": "15260b126b4090b5049f36acae0a9a61549770bf874f19b2abeb6137f1a75ceb",
-      "size_bytes": 68238
+      "sha256": "5e3f27a4b672b9e9e126b20624467e053cdd5d178b0005600d397a1776ab0f49",
+      "size_bytes": 68701
     },
     {
       "path": "lib/romtool/profiles/nissan_sh705x.py",
