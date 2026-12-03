@@ -42,6 +42,8 @@ on:
       - "tools/test_export_reader_trace_batch.py"
       - "tools/a2l_function_anchors.py"
       - "tools/test_a2l_function_anchors.py"
+      - "tools/a2l_native_function_anchors.py"
+      - "tools/test_a2l_native_function_anchors.py"
       - "tools/test_reader_trace_static_flow_adapter.py"
       - "tools/reader_trace_listing_source.py"
       - "tools/test_reader_trace_listing_source.py"
@@ -126,6 +128,8 @@ on:
       - "tools/test_export_reader_trace_batch.py"
       - "tools/a2l_function_anchors.py"
       - "tools/test_a2l_function_anchors.py"
+      - "tools/a2l_native_function_anchors.py"
+      - "tools/test_a2l_native_function_anchors.py"
       - "tools/test_reader_trace_static_flow_adapter.py"
       - "tools/reader_trace_listing_source.py"
       - "tools/test_reader_trace_listing_source.py"
@@ -218,6 +222,8 @@ jobs:
           tools/test_reader_trace_static_flow_adapter.py
           tools/test_export_reader_trace_batch.py
           tools/test_a2l_function_anchors.py
+          tools/a2l_native_function_anchors.py
+          tools/test_a2l_native_function_anchors.py
           tools/reader_trace_listing_source.py
           tools/test_reader_trace_listing_source.py
           tools/test_reader_trace_helper_chain_evidence.py
@@ -297,6 +303,7 @@ jobs:
           tools/test_reader_trace_static_flow_adapter.py
           tools/test_export_reader_trace_batch.py
           tools/test_a2l_function_anchors.py
+          tools/test_a2l_native_function_anchors.py
           tools/test_reader_trace_listing_source.py
           tools/test_reader_trace_helper_chain_evidence.py
           tools/test_address_registry.py
