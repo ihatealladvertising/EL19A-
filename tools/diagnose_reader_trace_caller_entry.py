@@ -55,9 +55,9 @@ CALLER_ENTRY_OVERRIDES = {
     0x68D58: ("loc_68CD0", 0x68CD0),
 }
 
-# Only the two demonstrated 512-block truncation cases receive a larger budget.
+# Bounded limits are raised only for callers proven to have exhausted their prior cap.
 TARGET_ENTRY_MAX_BLOCKS = {
-    0x5FA70: 2048,
+    0x5FA70: 4096,
     0xBF814: 1024,
 }
 
