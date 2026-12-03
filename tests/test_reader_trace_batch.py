@@ -548,7 +548,7 @@ class WO70117PathAwareBatchTests(unittest.TestCase):
         manifest = result["manifest"]
         self.assertEqual(manifest["status"], "BOUNDED_STATIC_FLOW_BATCH")
         self.assertEqual(manifest["work_order"], "WO70117")
-        self.assertEqual(manifest["path_state_capability"], "CFG_PATH_SPECIFIC_STATE_ATTACHED")
+        self.assertEqual(manifest["path_state_capability"], "CALLER_ENTRY_CFG_STATE_WITH_MEMORY_EVENTS")
         self.assertIsNone(manifest["path_state_follow_on"])
 
         records = [
@@ -558,16 +558,22 @@ class WO70117PathAwareBatchTests(unittest.TestCase):
         ]
         self.assertEqual(len(records), 377)
         for record in records:
-            self.assertEqual(record["schema"], "reader-trace-batch-per-call-v1")
-            self.assertEqual(record["path_state_status"], "UNAVAILABLE_CFG_PATH_SPECIFIC_STATE")
-            self.assertEqual(record["cfg_call_site_state_status"], "processor_resolved_exact_match")
-            self.assertEqual(record["cfg_alternatives_count"], 1)
-            self.assertEqual(record["cfg_state_consensus"], "single_path")
-            self.assertTrue(record.get("cfg_state_alternatives"))
+            self.assertEqual(record["schema"], "reader-trace-batch-per-call-v2")
+            self.assertIn(record["cfg_call_site_state_status"], {"processor_resolved_exact_match", "caller_function_unavailable", "call_site_not_reached_from_function_entry"})
+            self.assertEqual(record["cfg_alternatives_count"], len(record.get("cfg_state_alternatives") or []))
+            if record["cfg_state_alternatives"]:
+                self.assertEqual(record["path_state_status"], "CFG_PATH_SPECIFIC_STATE_ATTACHED")
+                for alternative in record["cfg_state_alternatives"]:
+                    self.assertEqual(alternative["memory_event_count"], len(alternative.get("memory_events") or []))
+            else:
+                self.assertEqual(record["path_state_status"], "UNAVAILABLE_CFG_PATH_SPECIFIC_STATE")
 
         path_state_tsv = pathlib.Path(manifest["outputs"]["path_state_alternatives_tsv"])
         self.assertTrue(path_state_tsv.is_file())
         with path_state_tsv.open("r", encoding="utf-8", newline="") as stream:
             path_rows = list(csv.DictReader(stream, delimiter="\t"))
-        self.assertEqual(len(path_rows), 377)
-        self.assertTrue(all(row["consensus"] == "single_path" for row in path_rows))
+        expected_rows = sum(record["cfg_alternatives_count"] for record in records)
+        self.assertEqual(len(path_rows), expected_rows)
+        for row in path_rows:
+            self.assertIn("memory_events", row)
+            self.assertIn("pre_call_memory_events", row)

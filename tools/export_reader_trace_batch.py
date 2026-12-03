@@ -46,9 +46,12 @@ from reader_trace_static_flow_adapter import (
 
 EXPECTED_ROM_MD5 = "46991697c502052752a2cabcb84c9e27"
 EXPECTED_ROM_SHA256 = "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
-SCHEMA = "reader-trace-batch-v1"
-PER_CALL_SCHEMA = "reader-trace-batch-per-call-v1"
+SCHEMA = "reader-trace-batch-v2"
+PER_CALL_SCHEMA = "reader-trace-batch-per-call-v2"
 CACHE_SCHEMA = "reader-trace-batch-analysis-cache-v1"
+
+CALLER_CFG_MAX_BLOCKS = 128
+CALLER_CFG_MAX_INSTRUCTIONS_PER_BLOCK = 64
 
 
 def _sha256_file(path: pathlib.Path) -> str:
@@ -500,6 +503,105 @@ def build_unresolved_cases(records, target_rows, export_tables, target_index):
     return rows
 
 
+def build_function_entry_index(code_lines: Sequence[Any]) -> Tuple[Dict[int, str], Dict[str, int]]:
+    """Map each exact listing PC to its function and each function to its first code PC."""
+    function_by_pc: Dict[int, str] = {}
+    entry_by_function: Dict[str, int] = {}
+    for row in code_lines:
+        if not isinstance(row, Sequence) or isinstance(row, (str, bytes)) or len(row) < 5:
+            continue
+        try:
+            pc = int(row[0])
+        except (TypeError, ValueError):
+            continue
+        function = str(row[4] or "").strip()
+        if not function or function.casefold() in {"unknown", "none"}:
+            continue
+        prior = function_by_pc.get(pc)
+        if prior is not None and prior != function:
+            raise ValueError("Listing PC 0x%05X has conflicting function owners" % pc)
+        function_by_pc[pc] = function
+        if function not in entry_by_function or pc < entry_by_function[function]:
+            entry_by_function[function] = pc
+    return function_by_pc, entry_by_function
+
+
+def attach_caller_entry_cfg_states(
+    rom_bytes: bytes,
+    records: List[Dict[str, Any]],
+    code_lines: Sequence[Any],
+    helper_effects_by_ea: Optional[Mapping[int, Mapping[str, object]]] = None,
+    *,
+    cfg_builder=None,
+    max_blocks: int = CALLER_CFG_MAX_BLOCKS,
+    max_instructions_per_block: int = CALLER_CFG_MAX_INSTRUCTIONS_PER_BLOCK,
+) -> Dict[str, int]:
+    """Build each CFG from caller entry and attach only exact canonical call-PC states."""
+    function_by_pc, entry_by_function = build_function_entry_index(code_lines)
+    builder = cfg_builder or _build_bounded_cfg
+    cfg_cache: Dict[Tuple[str, int], Mapping[str, Any]] = {}
+    caller_records = exact_calls = alt_count = input_count = mem_records = mem_total = 0
+
+    for record in records:
+        try:
+            call_pc = int(normalize_address(record.get("call_pc")), 16)
+        except (TypeError, ValueError):
+            call_pc = -1
+        function = function_by_pc.get(call_pc)
+        entry_pc = entry_by_function.get(function) if function else None
+        record["caller_function"] = function
+        record["caller_entry_pc"] = ("0x%05X" % entry_pc) if entry_pc is not None else None
+        alternatives: List[Dict[str, Any]] = []
+        status = "caller_function_unavailable"
+        if function and entry_pc is not None:
+            caller_records += 1
+            key = (function, entry_pc)
+            if key not in cfg_cache:
+                cfg_cache[key] = builder(
+                    rom_bytes, entry_pc,
+                    helper_effects_by_ea=dict(helper_effects_by_ea or {}),
+                    max_blocks=max_blocks,
+                    max_instructions_per_block=max_instructions_per_block,
+                    default_evidence_ref="ev:cfg-backend-decode",
+                )
+            exact_states = []
+            for state in cfg_cache[key].get("call_site_states") or []:
+                try:
+                    state_pc = int(normalize_address(state.get("call_pc")), 16)
+                except (TypeError, ValueError):
+                    continue
+                if state_pc == call_pc:
+                    exact_states.append(state)
+            alternatives = _build_cfg_state_alternatives(exact_states)
+            status = "processor_resolved_exact_match" if alternatives else "call_site_not_reached_from_function_entry"
+        record["cfg_state_alternatives"] = alternatives
+        record["cfg_state_consensus"] = _cfg_state_consensus(alternatives)
+        record["cfg_resolved_inputs"] = _cfg_resolved_inputs(alternatives)
+        record["cfg_call_site_state_status"] = status
+        record["cfg_alternatives_count"] = len(alternatives)
+        record["path_state_status"] = "CFG_PATH_SPECIFIC_STATE_ATTACHED" if alternatives else "UNAVAILABLE_CFG_PATH_SPECIFIC_STATE"
+        if alternatives:
+            exact_calls += 1
+            alt_count += len(alternatives)
+            if record["cfg_resolved_inputs"]:
+                input_count += 1
+            n_events = sum(len(alt.get("memory_events") or []) for alt in alternatives)
+            mem_total += n_events
+            if n_events:
+                mem_records += 1
+
+    return {
+        "caller_records": caller_records,
+        "cfg_functions_built": len(cfg_cache),
+        "exact_call_sites_resolved": exact_calls,
+        "path_alternatives": alt_count,
+        "records_with_cfg_resolved_inputs": input_count,
+        "records_with_memory_events": mem_records,
+        "memory_events_retained": mem_total,
+        "call_records_without_exact_cfg_state": len(records) - exact_calls,
+    }
+
+
 def run_batch(
     *,
     rom_path: pathlib.Path,
@@ -573,27 +675,11 @@ def run_batch(
     denominator = build_denominator_reconciliation(target_rows, export_scan, recon_rows, catalog_rows)
     unresolved = build_unresolved_cases(records, target_rows, {normalize_address(c.get("table")) for c in export_scan.get("calls", []) if c.get("table") is not None}, target_index)
 
-    # WO70117: attach path-specific CFG call-state alternatives delivered by the
-    # WO70107 processor/adapter (lib.romtool.processors.sh705x.build_bounded_cfg and
-    # tools/reader_trace_static_flow_adapter) to each canonical batch call. Calls whose
-    # bounded CFG yields no state are recorded explicitly as cfg_unavailable; no
-    # alternative is fabricated and no merge winner is selected.
-    _proven_effects = proven_helper_effects_for_rom("SH7058", rom_sha256)
-    for record in records:
-        call_pc_raw = str(record.get("call_pc") or "")
-        call_pc = int(call_pc_raw, 16)
-        cfg = _build_bounded_cfg(
-            rom_path.read_bytes(),
-            call_pc,
-            helper_effects_by_ea=_proven_effects,
-            default_evidence_ref="ev:cfg-backend-decode",
-        )
-        alternatives = _build_cfg_state_alternatives(cfg.get("call_site_states") or [])
-        record["cfg_state_alternatives"] = alternatives
-        record["cfg_state_consensus"] = _cfg_state_consensus(alternatives)
-        record["cfg_resolved_inputs"] = _cfg_resolved_inputs(alternatives)
-        record["cfg_call_site_state_status"] = "processor_resolved_exact_match" if alternatives else "cfg_unavailable"
-        record["cfg_alternatives_count"] = len(alternatives)
+    # WO70128: build from the containing function entry, then filter to the exact call PC.
+    proven_effects = proven_helper_effects_for_rom("SH7058", rom_sha256)
+    caller_cfg_summary = attach_caller_entry_cfg_states(
+        rom_path.read_bytes(), records, code_lines, helper_effects_by_ea=proven_effects
+    )
 
     output_dir.mkdir(parents=True, exist_ok=True)
     jsonl_path = output_dir / "per_call_static_flow.jsonl"
@@ -619,6 +705,8 @@ def run_batch(
                 "record_id": str(record.get("record_id") or ""),
                 "call_pc": str(record.get("call_pc") or ""),
                 "helper_ea": str(record.get("helper_ea") or ""),
+                "caller_function": str(record.get("caller_function") or ""),
+                "caller_entry_pc": str(record.get("caller_entry_pc") or ""),
                 "path_variant_id": str(alternative.get("path_variant_id") or ""),
                 "state_id": str(alternative.get("state_id") or ""),
                 "block_id": str(alternative.get("block_id") or ""),
@@ -636,16 +724,20 @@ def run_batch(
                 "helper_entry_arguments": json.dumps(alternative.get("helper_entry_arguments") or [], sort_keys=True, separators=(",", ":")),
                 "delay_slot": json.dumps(alternative.get("delay_slot") or {}, sort_keys=True, separators=(",", ":")),
                 "memory_event_count": str(len(alternative.get("memory_events") or [])),
+                "pre_call_memory_events": json.dumps(alternative.get("pre_call_memory_events") or [], sort_keys=True, separators=(",", ":")),
+                "delay_slot_memory_events": json.dumps(alternative.get("delay_slot_memory_events") or [], sort_keys=True, separators=(",", ":")),
+                "memory_events": json.dumps(alternative.get("memory_events") or [], sort_keys=True, separators=(",", ":")),
                 "evidence_refs": "|".join(str(x) for x in alternative.get("evidence_refs") or []),
                 "consensus": consensus,
             })
     path_state_path = output_dir / "path_state_alternatives.tsv"
     path_state_fields = [
-        "record_id", "call_pc", "helper_ea", "path_variant_id", "state_id", "block_id",
+        "record_id", "call_pc", "helper_ea", "caller_function", "caller_entry_pc", "path_variant_id", "state_id", "block_id",
         "predecessor_block_id", "incoming_edge_id", "branch_condition_node", "is_back_edge",
         "path_status", "path_basis", "path_confidence", "merge_id", "merge_at_pc",
         "merge_resolution_status", "merge_confidence", "helper_entry_arguments", "delay_slot",
-        "memory_event_count", "evidence_refs", "consensus",
+        "memory_event_count", "pre_call_memory_events", "delay_slot_memory_events", "memory_events",
+        "evidence_refs", "consensus",
     ]
     write_tsv(path_state_path, path_state_rows, path_state_fields)
 
@@ -662,10 +754,11 @@ def run_batch(
     write_tsv(unresolved_path, unresolved, unresolved_fields)
 
     manifest = {
-        "schema": "reader-trace-batch-manifest-v1",
+        "schema": "reader-trace-batch-manifest-v2",
         "work_order": work_order_id,
         "status": "BOUNDED_STATIC_FLOW_BATCH",
-        "path_state_capability": "CFG_PATH_SPECIFIC_STATE_ATTACHED",
+        "path_state_capability": "CALLER_ENTRY_CFG_STATE_WITH_MEMORY_EVENTS",
+        "caller_entry_cfg": caller_cfg_summary,
         "path_state_follow_on": None,
         "rom": {
             "path": rom_path.as_posix(),
@@ -715,6 +808,14 @@ def run_batch(
             "denominator_reconciliation_rows": len(denominator),
             "unresolved_cases": len(unresolved),
             "inventory_only_pcs": sum(1 for r in recon_rows if r.get("export_row_present") == "NO"),
+            "caller_records": caller_cfg_summary["caller_records"],
+            "cfg_functions_built": caller_cfg_summary["cfg_functions_built"],
+            "exact_call_sites_resolved": caller_cfg_summary["exact_call_sites_resolved"],
+            "path_alternatives": caller_cfg_summary["path_alternatives"],
+            "records_with_cfg_resolved_inputs": caller_cfg_summary["records_with_cfg_resolved_inputs"],
+            "records_with_memory_events": caller_cfg_summary["records_with_memory_events"],
+            "memory_events_retained": caller_cfg_summary["memory_events_retained"],
+            "call_records_without_exact_cfg_state": caller_cfg_summary["call_records_without_exact_cfg_state"],
         },
         "coverage": {
             "target_candidates": len(target_rows),
@@ -726,7 +827,8 @@ def run_batch(
         },
         "limitations": [
             "Bounded static-flow extraction only; no SH-2 instruction decoding is performed here.",
-            "CFG path-specific state is attached per canonical call via bounded SH-7058 CFG; calls without a resolved state are recorded as cfg_unavailable without fabrication.",
+            "Caller-entry CFG state is attached only when the exact canonical call PC is reached from the containing function entry; otherwise the state remains unavailable.",
+            "Pre-call, delay-slot and total path memory-event payloads are retained; they do not by themselves prove query or consumer semantics.",
             "INDEX joins are exact address joins, not semantic or causal proof.",
             "Unresolved inventory PCs and unmatched catalog rows are preserved explicitly.",
             "No calibration definition, ROM, LST, A2L or workbook was modified.",

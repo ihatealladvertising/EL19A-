@@ -993,6 +993,7 @@ def _build_cfg_state_alternatives(rows: Sequence[Mapping[str, Any]]) -> List[Dic
         arguments = _cfg_entry_arguments(row)
         alternatives.append({
             "path_variant_id": row["path_variant_id"],
+            "caller_entry_pc": row.get("caller_entry_pc"),
             "state_id": row.get("state_id"),
             "block_id": row.get("block_id"),
             "predecessor_block_id": row.get("predecessor_block_id"),
@@ -1015,6 +1016,9 @@ def _build_cfg_state_alternatives(rows: Sequence[Mapping[str, Any]]) -> List[Dic
             "delay_slot_written_registers": list(row.get("delay_slot_written_registers") or []),
             "delay_slot": dict(row.get("delay_slot") or {}),
             "memory_event_count": len(row.get("memory_events") or []),
+            "pre_call_memory_events": copy.deepcopy(row.get("pre_call_memory_events") or []),
+            "delay_slot_memory_events": copy.deepcopy(row.get("delay_slot_memory_events") or []),
+            "memory_events": copy.deepcopy(row.get("memory_events") or []),
             "evidence_refs": list(row.get("evidence_refs") or []),
         })
     return alternatives
