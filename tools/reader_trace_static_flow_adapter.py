@@ -734,7 +734,8 @@ HELPER_EFFECTS_REGISTRY: Dict[Tuple[str, str, int], Dict[str, Any]] = {
             "return_register": 0,
         },
         "argument_registers": ["R4", "R5"],
-        "source_evidence_refs": ["ev:wo70013", "ev:fnd-000026"],
+        "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        "source_evidence_refs": ["ev:wo70013", "ev:fnd-000026", "ev:lst-stage16"],
     },
     (_EL19A_PROCESSOR_FAMILY, _EL19A_ROM_SHA256, 0x22FAC): {
         "effect_id": "HE-22FAC",
