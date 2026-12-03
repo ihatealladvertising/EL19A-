@@ -1781,6 +1781,7 @@ def build_bounded_cfg(
                     "pre_delay_slot_registers": {
                         f"R{reg}": pre_slot_regs.get(reg) for reg in range(16)
                     },
+                    "gbr_preserved": bool(path.get("gbr_preserved", False)),
                     "pre_delay_slot_origins": {
                         f"R{reg}": pre_slot_origins.get(reg, "unknown") for reg in range(16)
                     },
