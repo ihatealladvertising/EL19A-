@@ -662,6 +662,8 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
                 "clobbered_registers": tuple(range(7)),
                 "preserves_gbr": True,
                 "return_register": 0,
+                "effect_id": "HE-22DF8",
+                "evidence_refs": ("ev:wo70033", "ev:fnd-000028", "ev:lst-stage16"),
             },
             0x22E10: {
                 "register_effects_proven": True,
@@ -686,6 +688,12 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertEqual(regs["R14"], 0x100E)
         self.assertEqual(regs["R15"], 0x100F)
         self.assertTrue(call["gbr_preserved"])
+        return_edge = next(
+            edge for edge in cfg["edges"]
+            if edge.get("relation") == "returns_from_sub_22DF8"
+        )
+        self.assertEqual(return_edge["helper_effect_id"], "HE-22DF8")
+        self.assertIn("ev:lst-stage16", return_edge["evidence_refs"])
 
     # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
     def test_syn_cfg_06_unsupported_instruction_terminates_cleanly(self):
