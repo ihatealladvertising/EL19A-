@@ -108,6 +108,8 @@ def instruction_support(word: int) -> dict:
         or fields.top in (0x1, 0x5)
         or (fields.top == 0x2 and (word & 0xF) in (0x0, 0x1, 0x2, 0x4, 0x5, 0x6))
         or (fields.top == 0x0 and (word & 0xF) in (0x4, 0x5, 0x6, 0xC, 0xD, 0xE))
+        # GBR-indexed byte operations: memory EA/value and T flag remain unknown.
+        or (word & 0xFF00) in (0xC800, 0xC900)
         or (word & 0xFF00) in (
             0x8000, 0x8100, 0x8400, 0x8500,
             0xC000, 0xC100, 0xC200, 0xC400, 0xC500, 0xC600,
@@ -715,6 +717,17 @@ def _step_simple_state(
             "register": control_register,
             "source": f"R{n}",
             "source_value": nxt.get(n),
+        })
+    elif (word & 0xFF00) in (0xC800, 0xC900):
+        # TST.B / AND.B #imm,@(R0,GBR). Do not invent GBR, RAM or T values.
+        transforms.append({
+            "pc": pc,
+            "kind": "gbr_indexed_memory_operation",
+            "operation": "TST.B" if (word & 0xFF00) == 0xC800 else "AND.B",
+            "address_resolved": False,
+            "memory_value_modelled": False,
+            "t_flag_modelled": False,
+            "immediate": word & 0xFF,
         })
     elif (word & 0xFF00) in (0x8400, 0x8500):
         nxt[0] = None
