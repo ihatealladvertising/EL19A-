@@ -30,19 +30,29 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Compile and export hash-pinned Stage-16 windows
+      - name: Compile, test, and export hash-pinned Stage-16 windows
         run: |
           set -euo pipefail
-          python3 -m py_compile tools/reader_trace_listing_source.py
+          python3 -m py_compile tools/reader_trace_static_flow_adapter.py tests/test_reader_trace_v02.py tools/reader_trace_listing_source.py
+          python3 -m unittest -v tests.test_reader_trace_v02
           python3 tools/reader_trace_listing_source.py \
             --archive "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip" \
             --out "EVIDENCE/READER_TRACE_V0_1/WO70130_V31_targeted_helper_listing_windows.json"
+          python3 tools/diagnose_reader_trace_caller_entry.py \
+            --rom "VERSA f501.bin" \
+            --listing-archive "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip" \
+            --catalogue "CALIBRATIONS/discovered_tables_catalog.csv" \
+            --production-export "EVIDENCE/V6_FIRST_CLASS_DONOR_2026-11-27/el19a_current_377_per_call_export.json.gz" \
+            --prior-batch "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_V2" \
+            --output-dir "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V31" \
+            --work-order WO70130
 
       - name: Upload Stage-16 listing windows
         uses: actions/upload-artifact@v4
         with:
           name: el19a-wo70130-v31-stage16-targeted-windows
           path: EVIDENCE/READER_TRACE_V0_1/WO70130_V31_targeted_helper_listing_windows.json
+            EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V31/
           if-no-files-found: error
           retention-days: 90
 
@@ -57,14 +67,14 @@ jobs:
           fi
           git fetch origin main
           git reset --hard origin/main
-          git add -- EVIDENCE/READER_TRACE_V0_1/WO70130_V31_targeted_helper_listing_windows.json
+          git add -- EVIDENCE/READER_TRACE_V0_1/WO70130_V31_targeted_helper_listing_windows.json EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V31/
           if git diff --cached --quiet; then
             echo "Listing evidence already matches main."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+actions@users.noreply.github.com"
-          git commit -m "WO70130 V31: publish hash-pinned targeted Stage-16 helper windows [skip ci]"
+          git commit -m "WO70130 V31: publish targeted helper windows and caller-entry diagnostics [skip ci]"
           git push origin HEAD:main
 
       - name: Print extraction summary
