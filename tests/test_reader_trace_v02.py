@@ -1571,6 +1571,70 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
             for boundary in cfg["boundaries"]
         ))
 
+    # SYN-CFG-20: HE-79320 preserves its saved registers and invalidates R4/R6 scratch.
+    def test_syn_cfg_20_sub_79320_register_effects_reach_second_call(self):
+        rom, effects = self._two_call_79320_fixture()
+        cfg = self._two_call_cfg(rom, effects)
+        second = self._second_call_state(cfg, 0x30006)
+        regs = second["pre_delay_slot_registers"]
+        self.assertEqual(regs["R3"], 0x1003)
+        self.assertIsNone(regs["R4"])
+        self.assertIsNone(regs["R5"])
+        self.assertIsNone(regs["R6"])
+        self.assertEqual(regs["R7"], 0x1007)
+        self.assertEqual(regs["R8"], 0x77)
+        self.assertEqual(regs["R9"], 0x1009)
+        self.assertEqual(regs["R12"], 0x100C)
+        self.assertEqual(regs["R13"], 0x100D)
+        self.assertEqual(regs["R14"], 0x100E)
+        self.assertEqual(regs["R15"], 0x100F)
+        return_edge = next(
+            edge for edge in cfg["edges"]
+            if edge.get("relation") == "returns_from_sub_2FF00"
+        )
+        self.assertEqual(return_edge["helper_effect_id"], "HE-79320")
+        self.assertEqual(return_edge["memory_effects_status_for_call"], "proven_no_persistent_writes")
+        self.assertFalse(any(
+            boundary["boundary_id"].startswith("helper-memory-effects-unresolved")
+            for boundary in cfg["boundaries"]
+        ))
+
+    # SYN-CFG-21: JSR delay-slot MOV #10,R0 proves HE-21AC0's R0==0 write is not taken.
+    def test_syn_cfg_21_nested_21ac0_conditional_write_is_absent_after_delay_slot(self):
+        rom = _pack_words(0x30028, {
+            0x30000: 0xBF7E,  # BSR sub_2FF00
+            0x30002: 0xE00A,  # delay slot MOV #10,R0
+        })
+        effects = {
+            0x2FF00: {
+                "register_effects_proven": True,
+                "clobbered_registers": (0, 1),
+                "preserves_gbr": True,
+                "return_register": 0,
+                "effect_id": "HE-21AC0",
+                "memory_effects_status": "partial_known_conditional_write",
+                "memory_effects": {
+                    "writes": [{
+                        "address": "0xFFFF983C",
+                        "width_bytes": 4,
+                        "value": "0x0000044E",
+                        "condition": "R0 == 0",
+                    }],
+                    "stack_effect": "balanced",
+                },
+            },
+        }
+        cfg = build_bounded_cfg(rom, 0x30000, helper_effects_by_ea=effects)
+        return_edge = next(
+            edge for edge in cfg["edges"]
+            if edge.get("relation") == "returns_from_sub_2FF00"
+        )
+        self.assertEqual(return_edge["memory_effects_status_for_call"], "no_write_on_this_path")
+        self.assertFalse(any(
+            boundary["boundary_id"].startswith("helper-memory-effects-unresolved")
+            for boundary in cfg["boundaries"]
+        ))
+
     def _two_call_2251a_fixture(self):
         rom = _pack_words(0x30028, {
             0x30000: 0xBF7E,  # BSR sub_2FF00
@@ -1608,6 +1672,26 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
                 "effect_id": "HE-22DA8",
                 "memory_effects_status": "proven_no_persistent_writes",
                 "memory_effects": {"writes": [], "stack_effect": "balanced"},
+            },
+        }
+
+    def _two_call_79320_fixture(self):
+        rom = _pack_words(0x30028, {
+            0x30000: 0xBF7E,
+            0x30002: 0x0009,
+            0x30004: 0xE877,
+            0x30006: 0xBF7B,
+            0x30008: 0x0009,
+        })
+        return rom, {
+            0x2FF00: {
+                "register_effects_proven": True,
+                "clobbered_registers": (0, 1, 2, 4, 5, 6),
+                "preserves_gbr": True,
+                "return_register": 0,
+                "effect_id": "HE-79320",
+                "memory_effects_status": "proven_no_persistent_writes",
+                "memory_effects": {"writes": [], "stack_effect": "balanced 12-byte local frame and saved callee registers"},
             },
         }
 
@@ -1832,7 +1916,7 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         # The exact-ROM helper registry includes every currently listing-pinned profile.
         self.assertEqual(
             set(proven_helper_effects_for_rom("SH7058", EL19A_ROM_SHA256)),
-            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28, 0x23798, 0x23580, 0x2360C, 0x2319C, 0x22494, 0x22448, 0x231C8, 0x2340C, 0x23494, 0x232D0, 0x22D68, 0x64522, 0x23504, 0x22DE0, 0x2304C, 0x644FE, 0x690C6, 0x21CD4, 0x644B2, 0x2245C, 0x224D8, 0x22E44, 0x22918, 0x803EC, 0x2251A, 0x22DA8},
+            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28, 0x23798, 0x23580, 0x2360C, 0x2319C, 0x22494, 0x22448, 0x231C8, 0x2340C, 0x23494, 0x232D0, 0x22D68, 0x64522, 0x23504, 0x22DE0, 0x2304C, 0x644FE, 0x690C6, 0x21CD4, 0x644B2, 0x2245C, 0x224D8, 0x22E44, 0x22918, 0x803EC, 0x2251A, 0x22DA8, 0x79320},
         )
 
         # HE-22E28 combines the threshold return with the loc_23510 -> sub_231C8 tail path.
