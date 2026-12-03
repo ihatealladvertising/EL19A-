@@ -1,4 +1,4 @@
-name: Reader Trace Caller-Entry Diagnostics and Linear Context (377 calls)
+name: Reader Trace Caller-Entry Diagnostics and Linear Context V23 (377 calls)
 
 on:
   push:
@@ -43,8 +43,8 @@ jobs:
 
       - name: Compile and run synthetic tests
         run: |
-          python3 -m py_compile tools/diagnose_reader_trace_caller_entry.py tools/test_diagnose_reader_trace_caller_entry.py
-          python3 -m unittest -v tools.test_diagnose_reader_trace_caller_entry
+          python3 -m py_compile tools/diagnose_reader_trace_caller_entry.py tools/test_diagnose_reader_trace_caller_entry.py tools/reader_trace_static_flow_adapter.py tools/test_reader_trace_static_flow_adapter.py
+          python3 -m unittest -v tools.test_diagnose_reader_trace_caller_entry tools.test_reader_trace_static_flow_adapter
 
       - name: Run caller CFG diagnostics and exact linear-flow join
         run: |
@@ -54,14 +54,14 @@ jobs:
             --catalogue "CALIBRATIONS/discovered_tables_catalog.csv" \
             --production-export "EVIDENCE/V6_FIRST_CLASS_DONOR_2026-11-27/el19a_current_377_per_call_export.json.gz" \
             --prior-batch "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_V2" \
-            --output-dir "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V22" \
+            --output-dir "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V23" \
             --work-order WO70130
 
       - name: Upload diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: el19a-caller-entry-diagnostic-v22-wo70130
+          name: el19a-caller-entry-diagnostic-v23-wo70130
           path: EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V22/
           if-no-files-found: warn
           retention-days: 90
