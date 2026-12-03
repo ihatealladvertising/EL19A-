@@ -694,6 +694,7 @@ def run_batch(
         "target_join_status", "catalog_join_status", "inventory_join_status",
         "index_join_status", "disposition", "path_state_status", "unresolved_boundary",
         "cfg_call_site_state_status", "cfg_state_consensus", "cfg_alternatives_count",
+        "caller_function", "caller_entry_pc",
     ]
     write_tsv(per_call_tsv_path, records, per_call_fields)
 
@@ -826,7 +827,7 @@ def run_batch(
             "inventory_rows": len([r for r in recon_rows if r.get("inventory_row_present") == "YES"]),
         },
         "limitations": [
-            "Bounded static-flow extraction only; no SH-2 instruction decoding is performed here.",
+            "SH-2 instruction decoding is delegated to the shared lib.romtool.processors.sh705x backend; this batch does not implement a second decoder.",
             "Caller-entry CFG state is attached only when the exact canonical call PC is reached from the containing function entry; otherwise the state remains unavailable.",
             "Pre-call, delay-slot and total path memory-event payloads are retained; they do not by themselves prove query or consumer semantics.",
             "INDEX joins are exact address joins, not semantic or causal proof.",

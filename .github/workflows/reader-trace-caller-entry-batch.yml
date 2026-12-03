@@ -1,0 +1,115 @@
+name: Reader Trace Production Caller-Entry Batch (377 calls)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/export_reader_trace_batch.py"
+      - "tools/reader_trace_static_flow_adapter.py"
+      - "tools/test_export_reader_trace_batch.py"
+      - "tests/test_reader_trace_batch.py"
+      - "VERSA f501.bin"
+      - "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip"
+      - "EVIDENCE/V6_FIRST_CLASS_DONOR_2026-11-27/el19a_current_377_per_call_export.json.gz"
+      - "EVIDENCE/CANONICAL_377_RECONCILIATION/canonical_377_vs_84pc_reconciliation.tsv"
+      - "EVIDENCE/WO70031_EL19A_STRUCTURAL_READINESS.tsv"
+      - "CALIBRATIONS/discovered_tables_catalog.csv"
+      - ".github/workflows/reader-trace-caller-entry-batch.yml"
+      - "CONTROL/WO70129.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reader-trace-caller-entry-main
+  cancel-in-progress: false
+
+jobs:
+  caller-entry-batch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile and run focused synthetic tests
+        run: |
+          python3 -m py_compile \
+            tools/export_reader_trace_batch.py \
+            tools/reader_trace_static_flow_adapter.py \
+            tools/test_export_reader_trace_batch.py
+          python3 -m unittest -v tools.test_export_reader_trace_batch
+
+      - name: Run canonical 377-call caller-entry batch
+        run: |
+          python3 tools/export_reader_trace_batch.py \
+            --rom "VERSA f501.bin" \
+            --listing-archive "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip" \
+            --catalogue "CALIBRATIONS/discovered_tables_catalog.csv" \
+            --target-readiness "EVIDENCE/WO70031_EL19A_STRUCTURAL_READINESS.tsv" \
+            --production-export "EVIDENCE/V6_FIRST_CLASS_DONOR_2026-11-27/el19a_current_377_per_call_export.json.gz" \
+            --canonical-reconciliation "EVIDENCE/CANONICAL_377_RECONCILIATION/canonical_377_vs_84pc_reconciliation.tsv" \
+            --output-dir "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_V2" \
+            --cache-path "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_V2/reader_trace_batch_analysis_cache.json" \
+            --work-order WO70129
+
+      - name: Upload caller-entry batch even if validation/publication fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-reader-trace-caller-entry-batch-wo70129
+          path: EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_V2/
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Publish immutable versioned evidence to main
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest_gate_state="$(awk '/^\*\*State:\*\*/ { print; exit }' CONTROL/INTEGRATION_STATUS.md)"
+          if [ "$latest_gate_state" != "**State:** UNLOCKED" ]; then
+            echo "Integration gate is not UNLOCKED; evidence remains available as a workflow artifact."
+            exit 0
+          fi
+          git fetch origin main
+          git reset --hard origin/main
+          git add -- EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_V2/
+          if git diff --cached --quiet; then
+            echo "Caller-entry evidence is already identical on main."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "WO70129: publish canonical caller-entry Reader Trace batch [skip ci]"
+          git push origin HEAD:main
+
+      - name: Print production summary
+        if: always()
+        run: |
+          if [ -f EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_V2/reader_trace_batch_manifest.json ]; then
+            python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_V2/reader_trace_batch_manifest.json")
+          m = json.loads(p.read_text(encoding="utf-8"))
+          print(json.dumps({
+              "status": m.get("status"),
+              "path_state_capability": m.get("path_state_capability"),
+              "counts": m.get("counts"),
+              "caller_entry_cfg": m.get("caller_entry_cfg"),
+              "manifest_sha256": m.get("manifest_sha256"),
+          }, indent=2, sort_keys=True))
+          PY
+          else
+            echo "No production manifest was produced."
+          fi
