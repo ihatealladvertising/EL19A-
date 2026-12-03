@@ -750,11 +750,12 @@ def _step_simple_state(
             0x4017: "GBR", 0x4027: "VBR", 0x4006: "MACH",
             0x4016: "MACL", 0x4026: "PR",
         }[word & 0xF0FF]
-        if nxt.get(m) is not None:
-            nxt[m] = (nxt[m] + 4) & 0xFFFFFFFF
+        # This encoding carries the source/base register in the high nibble (fields.n).
+        if nxt.get(n) is not None:
+            nxt[n] = (nxt[n] + 4) & 0xFFFFFFFF
         transforms.append({
             "pc": pc, "kind": "postincrement_system_register_load",
-            "base_register": f"R{m}", "delta": 4,
+            "base_register": f"R{n}", "delta": 4,
             "system_register": system_register, "memory_value_modelled": False,
         })
     elif (word & 0xFF00) in (0x8400, 0x8500):
