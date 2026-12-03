@@ -109,7 +109,7 @@ def instruction_support(word: int) -> dict:
         or (fields.top == 0x2 and (word & 0xF) in (0x0, 0x1, 0x2, 0x4, 0x5, 0x6))
         or (fields.top == 0x0 and (word & 0xF) in (0x4, 0x5, 0x6, 0xC, 0xD, 0xE))
         # GBR-indexed byte operations: memory EA/value and T flag remain unknown.
-        or (word & 0xFF00) in (0xC800, 0xC900, 0xCB00)
+        or (word & 0xFF00) in (0xC800, 0xC900, 0xCB00, 0xCC00, 0xCD00, 0xCE00, 0xCF00)
         # Register TST and CMP/HS,GE,HI,GT set T but do not change GPRs.
         or (word & 0xF00F) == 0x2008
         or (fields.top == 0x3 and (word & 0xF) in (0x2, 0x3, 0x6, 0x7))
@@ -723,15 +723,31 @@ def _step_simple_state(
             "source": f"R{n}",
             "source_value": nxt.get(n),
         })
-    elif (word & 0xFF00) in (0xC800, 0xC900, 0xCB00):
-        # TST.B / AND.B #imm,@(R0,GBR). Do not invent GBR, RAM or T values.
+    elif (word & 0xFF00) == 0xC800:
+        # TST #imm,R0 changes T only; T is intentionally not tracked.
         transforms.append({
-            "pc": pc,
-            "kind": "gbr_indexed_memory_operation",
-            "operation": "TST.B" if (word & 0xFF00) == 0xC800 else ("AND.B" if (word & 0xFF00) == 0xC900 else "OR.B"),
-            "address_resolved": False,
-            "memory_value_modelled": False,
-            "t_flag_modelled": False,
+            "pc": pc, "kind": "condition_code_operation",
+            "operation": "TST #imm,R0", "source_registers": ["R0"],
+            "immediate": word & 0xFF, "t_flag_modelled": False,
+        })
+    elif (word & 0xFF00) in (0xC900, 0xCB00):
+        # AND/OR #imm,R0 update R0 using a zero-extended 8-bit immediate.
+        immediate = word & 0xFF
+        if nxt.get(0) is not None:
+            nxt[0] = ((nxt[0] & immediate) if (word & 0xFF00) == 0xC900 else (nxt[0] | immediate)) & 0xFFFFFFFF
+        transforms.append({
+            "pc": pc, "kind": "logic_immediate_operation",
+            "operation": "AND #imm,R0" if (word & 0xFF00) == 0xC900 else "OR #imm,R0",
+            "register": "R0", "immediate": immediate,
+        })
+    elif (word & 0xFF00) in (0xCC00, 0xCD00, 0xCE00, 0xCF00):
+        # TST.B/AND.B/XOR.B/OR.B #imm,@(R0,GBR); GBR and RAM remain unresolved.
+        op_names = {0xCC00: "TST.B", 0xCD00: "AND.B", 0xCE00: "XOR.B", 0xCF00: "OR.B"}
+        transforms.append({
+            "pc": pc, "kind": "gbr_indexed_memory_operation",
+            "operation": op_names[word & 0xFF00],
+            "address_resolved": False, "memory_value_modelled": False,
+            "t_flag_modelled": False if (word & 0xFF00) != 0xCC00 else False,
             "immediate": word & 0xFF,
         })
     elif (word & 0xF00F) == 0x2008:
