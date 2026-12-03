@@ -207,6 +207,7 @@ def diagnose_cfg(
     cfg_builder=None,
     max_blocks: int = 128,
     max_instructions: int = 64,
+    continue_after_unknown_callee: bool = False,
 ) -> Tuple[Dict[str, int], List[Dict[str, Any]]]:
     """Build one bounded CFG per caller and report exact call-PC reachability."""
     function_by_pc, entry_by_function = build_function_entry_index(code_lines)
@@ -214,6 +215,8 @@ def diagnose_cfg(
     cache: Dict[Tuple[str, int], Mapping[str, Any]] = {}
     function_rows: Dict[str, Dict[str, Any]] = {}
     mapped = exact = decoded_without_state = not_decoded = 0
+    reached = candidate_after_unknown_callee = other_unresolved_path = 0
+    state_rows = unresolved_callee_state_rows = 0
 
     for record in records:
         try:
@@ -237,6 +240,7 @@ def diagnose_cfg(
                     max_blocks=max_blocks,
                     max_instructions_per_block=max_instructions,
                     default_evidence_ref="ev:cfg-backend-decode",
+                    continue_after_unknown_callee=continue_after_unknown_callee,
                 )
             cfg = cache[key]
 
@@ -253,9 +257,37 @@ def diagnose_cfg(
             if _instruction_pc(state) == call_pc
         ]
 
+        unresolved_callee_states = [
+            state for state in call_states
+            if state.get("unresolved_callee_ancestry")
+            or state.get("path_status") == "unresolved_callee_return_path"
+        ]
+        proven_states = [
+            state for state in call_states
+            if not (
+                state.get("unresolved_callee_ancestry")
+                or state.get("path_status") in ("unresolved_callee_return_path", "unresolved_back_edge")
+                or state.get("path_basis") == "unresolved"
+                or state.get("path_confidence") == "unknown"
+            )
+        ]
+        unresolved_other_states = [
+            state for state in call_states
+            if state not in proven_states and state not in unresolved_callee_states
+        ]
+        state_rows += len(call_states)
+        unresolved_callee_state_rows += len(unresolved_callee_states)
         if call_states:
-            exact += 1
-            status = "EXACT_CALL_SITE_STATE_REACHED"
+            reached += 1
+            if proven_states:
+                exact += 1
+                status = "EXACT_CALL_SITE_STATE_REACHED"
+            elif unresolved_callee_states:
+                candidate_after_unknown_callee += 1
+                status = "CALL_SITE_STATE_REACHED_WITH_UNRESOLVED_CALLEE_RETURN"
+            else:
+                other_unresolved_path += 1
+                status = "CALL_SITE_STATE_REACHED_WITH_UNRESOLVED_PATH"
         elif call_decoded:
             decoded_without_state += 1
             status = "CALL_PC_DECODED_BUT_NO_CALL_STATE_EMITTED"
@@ -273,6 +305,9 @@ def diagnose_cfg(
             "status": status,
             "call_pc_decoded": call_decoded,
             "matching_call_site_state_count": len(call_states),
+            "matching_proven_call_site_state_count": len(proven_states),
+            "matching_unresolved_callee_return_state_count": len(unresolved_callee_states),
+            "matching_other_unresolved_path_state_count": len(unresolved_other_states),
             "block_count": len(blocks),
             "decoded_instruction_count": len(instructions),
             "unknown_transition_count": len(unknown),
@@ -291,6 +326,8 @@ def diagnose_cfg(
                 "cfg_record_count": 0,
                 "cfg_call_records_decoded": 0,
                 "cfg_exact_call_states": 0,
+                "cfg_candidate_call_states": 0,
+                "cfg_other_unresolved_path_states": 0,
                 **{
                     field: diag[field]
                     for field in (
@@ -309,13 +346,20 @@ def diagnose_cfg(
             summary = function_rows[function]
             summary["cfg_record_count"] += 1
             summary["cfg_call_records_decoded"] += int(call_decoded)
-            summary["cfg_exact_call_states"] += len(call_states)
+            summary["cfg_exact_call_states"] += len(proven_states)
+            summary["cfg_candidate_call_states"] += len(unresolved_callee_states)
+            summary["cfg_other_unresolved_path_states"] += len(unresolved_other_states)
 
     counts = {
         "canonical_call_records": len(records),
         "records_with_caller_function": mapped,
         "unique_caller_functions": len(cache),
         "exact_call_site_states": exact,
+        "call_site_states_reached_from_entry": reached,
+        "candidate_call_site_states_after_unresolved_callee_return": candidate_after_unknown_callee,
+        "call_site_states_with_other_unresolved_path": other_unresolved_path,
+        "call_site_state_rows": state_rows,
+        "candidate_call_site_state_rows_after_unresolved_callee_return": unresolved_callee_state_rows,
         "call_pcs_decoded_without_state": decoded_without_state,
         "call_pcs_not_decoded_from_entry": not_decoded,
         "total_cfg_blocks_by_function": sum(row["block_count"] for row in function_rows.values()),
@@ -371,6 +415,7 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
         helper_effects=helper_effects,
         max_blocks=args.max_blocks,
         max_instructions=args.max_instructions,
+        continue_after_unknown_callee=True,
     )
     linear_rows = serialize_linear_calls(cat_calls, ram_readers)
     linear_counts = join_linear_calls(records, linear_rows)
