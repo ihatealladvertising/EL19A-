@@ -481,6 +481,32 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertEqual([x["operation"] for x in ops], ["TST.B", "AND.B"])
         self.assertTrue(all(not x["address_resolved"] and not x["memory_value_modelled"] and not x["t_flag_modelled"] for x in ops))
 
+    # SYN-CFG-06E: T-only register ops and system-register postincrement loads are bounded
+    def test_syn_cfg_06e_condition_codes_and_system_register_postincrement(self):
+        for word in (0x2008, 0x3622, 0x3623, 0x3626, 0x3627,
+                     0x4F17, 0x4F27, 0x4F06, 0x4F16, 0x4F26, 0xCB80):
+            self.assertEqual(instruction_support(word)["status"], "supported", hex(word))
+        rom = _pack_words(0x40, {
+            0x00: 0x2008,  # TST R0,R0
+            0x02: 0x3622,  # CMP/HS R2,R6
+            0x04: 0x4F17,  # LDC.L @R15+,GBR
+            0x06: 0xB00A,  # BSR 0x022
+            0x08: 0x0009,  # delay-slot NOP
+        })
+        cfg = build_bounded_cfg(rom, 0x00, initial_registers={
+            0: 0x12345678, 2: 0x00000002, 6: 0x00000001, 15: 0xFFFF9000,
+        })
+        self.assertEqual(cfg["unsupported_transitions"], [])
+        call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x06)
+        self.assertEqual(call["pre_delay_slot_registers"]["R15"], 0xFFFF9004)
+        kinds = [x.get("kind") for x in cfg["transforms"]]
+        self.assertIn("condition_code_operation", kinds)
+        post = next(x for x in cfg["transforms"] if x.get("kind") == "postincrement_system_register_load")
+        self.assertEqual(post["base_register"], "R15")
+        self.assertEqual(post["delta"], 4)
+        self.assertEqual(post["system_register"], "GBR")
+        self.assertFalse(post["memory_value_modelled"])
+
     # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
     def test_syn_cfg_06_unsupported_instruction_terminates_cleanly(self):
         rom = _pack_words(0x20, {0x00: 0xE501, 0x02: 0xF123, 0x04: 0x000B, 0x06: 0x0009})
