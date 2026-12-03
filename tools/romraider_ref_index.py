@@ -208,6 +208,8 @@ def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dic
     source_id = f"a2l:{Path(source_path).name}#{src_sha[:12]}"
     bo_m = re.search(r"\bBYTE_ORDER\s+(MSB_LAST|MSB_FIRST)\b", txt)
     byte_order = bo_m.group(1) if bo_m else "MSB_FIRST"
+    cpu_m = re.search(r'\\bCPU_TYPE\\s+"([^"]+)"', txt)
+    processor_identity = cpu_m.group(1).strip() if cpu_m else None
 
     compu_methods: Dict[str, dict] = {}
     for blk in _iter_a2l_blocks(txt, "COMPU_METHOD"):
@@ -526,6 +528,7 @@ def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dic
         "source_path": source_path,
         "source_sha256": src_sha,
         "byte_order": byte_order,
+        "processor_identity": processor_identity,
         "compu_methods": compu_methods,
         "compu_tabs": compu_tabs,
         "record_layouts": record_layouts,
