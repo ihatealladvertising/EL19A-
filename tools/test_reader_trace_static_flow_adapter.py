@@ -202,9 +202,24 @@ class StaticFlowAdapterTests(unittest.TestCase):
         effects = proven_helper_effects_for_rom("SH7058", ROM_SHA)
         self.assertEqual(
             set(effects),
-            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44},
+            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE},
         )
         self.assertIn("ev:wo64862", effects[0x21AC0]["evidence_refs"])
+
+    def test_sub_223fc_and_223fe_have_exact_shift_effects(self):
+        for ea, eid, shifts in ((0x223FC, "HE-223FC", 7), (0x223FE, "HE-223FE", 6)):
+            entry = resolve_helper_effect("SH7058", ROM_SHA, ea)
+            self.assertIsNotNone(entry)
+            self.assertEqual(entry["effect_id"], eid)
+            self.assertTrue(entry["register_effects_proven"])
+            self.assertEqual(entry["register_effects"]["clobbered_registers"], [0])
+            self.assertEqual(entry["register_effects"]["preserved_registers"], list(range(1, 16)))
+            self.assertEqual(entry["memory_effects_status"], "proven_no_persistent_writes")
+            self.assertEqual(entry["source_listing_sha256"], LISTING_SHA)
+            self.assertIn("ev:wo64829", entry["source_evidence_refs"])
+        effects = proven_helper_effects_for_rom("SH7058", ROM_SHA)
+        self.assertEqual(effects[0x223FC]["clobbered_registers"], (0,))
+        self.assertEqual(effects[0x223FE]["clobbered_registers"], (0,))
 
     def test_two_calls_for_one_table_attach_only_exact_graph_call(self):
         graph = load_graph()
