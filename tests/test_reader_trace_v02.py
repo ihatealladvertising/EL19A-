@@ -399,6 +399,28 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertEqual(merge["resolution_status"], "conflicting")
         self.assertTrue(any(b["boundary_id"] == "branch-merge-conflict-0x00010" for b in cfg["boundaries"]))
 
+    # SYN-CFG-06A: SH-2 STS.L/STC.L predecrement stores advance without claiming memory values
+    def test_syn_cfg_06a_system_register_predecrement_store(self):
+        self.assertEqual(instruction_support(0x4F22)["status"], "supported")  # STS.L PR,@-R15
+        self.assertEqual(instruction_support(0x4F12)["status"], "supported")  # STS.L MACL,@-R15
+        self.assertEqual(instruction_support(0x4F13)["status"], "supported")  # STC.L GBR,@-R15
+        rom = _pack_words(0x40, {
+            0x00: 0x4F22,  # STS.L PR,@-R15
+            0x02: 0xB00E,  # BSR 0x022
+            0x04: 0x0009,  # delay-slot NOP
+        })
+        cfg = build_bounded_cfg(rom, 0x00, initial_registers={15: 0xFFFF9000})
+        self.assertEqual(cfg["unsupported_transitions"], [])
+        self.assertTrue(any(
+            item.get("kind") == "predecrement"
+            and item.get("register") == "R15"
+            and item.get("delta") == -4
+            and item.get("memory_value_modelled") is False
+            for item in cfg["transforms"]
+        ))
+        call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x02)
+        self.assertEqual(call["pre_delay_slot_registers"]["R15"], 0xFFFF8FFC)
+
     # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
     def test_syn_cfg_06_unsupported_instruction_terminates_cleanly(self):
         rom = _pack_words(0x20, {0x00: 0xE501, 0x02: 0xF123, 0x04: 0x000B, 0x06: 0x0009})
