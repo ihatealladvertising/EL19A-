@@ -241,6 +241,19 @@ class StaticFlowAdapterTests(unittest.TestCase):
             self.assertEqual(targets[pc]["source_listing_sha256"], LISTING_SHA)
         self.assertEqual(proven_indirect_call_targets_for_rom("SH7058", "0" * 64), {})
 
+
+    def test_sub_224d8_byte_compare_helper_register_effects(self):
+        entry = resolve_helper_effect("SH7058", ROM_SHA, 0x224D8)
+        self.assertEqual(entry["effect_id"], "HE-224D8")
+        self.assertEqual(entry["register_effects"]["clobbered_registers"], [0, 2, 7])
+        self.assertEqual(entry["register_effects"]["preserved_registers"], [1, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15])
+        self.assertEqual(entry["register_effects"]["return_register"], 0)
+        self.assertEqual(entry["memory_effects_status"], "proven_no_persistent_writes")
+        self.assertEqual(entry["memory_effects"]["writes"], [])
+        self.assertEqual(entry["source_listing_sha256"], LISTING_SHA)
+        self.assertEqual(proven_helper_effects_for_rom("SH7058", ROM_SHA)[0x224D8]["effect_id"], "HE-224D8")
+        self.assertIsNone(resolve_helper_effect("SH7058", "0" * 64, 0x224D8))
+
     def test_sub_21cd4_division_and_conditional_global_write(self):
         entry = resolve_helper_effect("SH7058", ROM_SHA, 0x21CD4)
         self.assertEqual(entry["effect_id"], "HE-21CD4")

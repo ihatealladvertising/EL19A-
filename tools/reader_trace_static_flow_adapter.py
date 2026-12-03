@@ -1957,6 +1957,41 @@ HELPER_EFFECTS_REGISTRY: Dict[Tuple[str, str, int], Dict[str, Any]] = {
         "source_evidence_refs": ["ev:lst-stage16"],
     },
 
+
+    (_EL19A_PROCESSOR_FAMILY, _EL19A_ROM_SHA256, 0x224D8): {
+        "effect_id": "HE-224D8",
+        "helper_ea": 0x224D8,
+        "helper_symbol": "sub_224D8",
+        "scope": "register_clobber",
+        "status": "proven",
+        "register_effects_proven": True,
+        "register_effects": {
+            "status": "proven",
+            "clobbers": ["R0", "R2", "R7"],
+            "preserves": ["R1", "R3", "R4", "R5", "R6", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "GBR", "PR", "MACL", "MACH"],
+            "clobbered_registers": [0, 2, 7],
+            "preserved_registers": [1, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15],
+            "preserves_gbr": True,
+            "return_register": 0,
+            "preserves_pr": True,
+            "preserves_macl": True,
+            "preserves_mach": True,
+            "stack_balanced": True,
+            "t_flag_modelled": False,
+            "effect_basis": "exact 10-instruction body: extu.b masks R7; R2 is selected from R4 and optionally subtracts R6; compare against R5 sets T; MOVT/XOR produce the byte return in R0",
+        },
+        "argument_registers": ["R4", "R5", "R6", "R7"],
+        "memory_effects_status": "proven_no_persistent_writes",
+        "memory_effects": {
+            "writes": [],
+            "reads": [],
+            "stack_effect": "none",
+        },
+        "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        "called_entry_points": [],
+        "source_evidence_refs": ["ev:lst-stage16"],
+    },
+
 }
 
 
