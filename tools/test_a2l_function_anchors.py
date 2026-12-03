@@ -5,6 +5,7 @@ import tempfile
 import unittest
 
 import a2l_function_anchors as afa
+import romraider_ref_index as rri
 
 
 class TestA2LFunctionAnchors(unittest.TestCase):
@@ -76,6 +77,57 @@ class TestA2LFunctionAnchors(unittest.TestCase):
             afa.write_outputs(d, "t2", a2, b2, [], {"donor_metadata": "h"})
             second = open(os.path.join(d, "t2_brackets.tsv"), "rb").read()
             self.assertEqual(first, second)
+
+
+    def test_native_function_list_relationships_are_preserved_separately(self):
+        raw = b"""ASAP2_VERSION 1 71
+/begin PROJECT Test "test"
+/begin MODULE Test "test"
+/begin FUNCTION F1 "Function one"
+/end FUNCTION
+/begin FUNCTION F2 "Function two"
+/end FUNCTION
+/begin CHARACTERISTIC C1 "Multiple members" VALUE 0x100 NO_COMPU_METHOD 0 0 1
+    /begin FUNCTION_LIST F1 F2
+    /end FUNCTION_LIST
+/end CHARACTERISTIC
+/begin CHARACTERISTIC C2 "No membership" VALUE 0x102 NO_COMPU_METHOD 0 0 1
+/end CHARACTERISTIC
+/begin AXIS_PTS A1 "Axis with one member" 0x200 NO_INPUT_QUANTITY REC_AXIS_UBYTE 0 NO_COMPU_METHOD 2 0 1
+    /begin FUNCTION_LIST F2
+    /end FUNCTION_LIST
+/end AXIS_PTS
+/end MODULE
+/end PROJECT
+"""
+        parsed = rri.parse_a2l_bytes_relational(raw, source_path="synthetic-function-list.a2l")
+        symbols = {(row["record_kind"], row["name"]): row for row in parsed["symbols"]}
+
+        self.assertEqual(symbols[("CHARACTERISTIC", "C1")]["function_list"], ["F1", "F2"])
+        self.assertEqual(symbols[("CHARACTERISTIC", "C2")]["function_list"], [])
+        self.assertEqual(symbols[("AXIS_PTS", "A1")]["function_list"], ["F2"])
+        # FUNCTION_LIST is a separate native relation, not DEF/REF membership.
+        self.assertEqual(symbols[("CHARACTERISTIC", "C1")]["functions"], [])
+        self.assertEqual(parsed["functions"]["F1"]["def_characteristics"], [])
+        self.assertEqual(parsed["functions"]["F1"]["ref_characteristics"], [])
+
+    def test_native_function_list_preserves_unresolved_references(self):
+        raw = b"""ASAP2_VERSION 1 71
+/begin PROJECT Test "test"
+/begin MODULE Test "test"
+/begin FUNCTION F1 "Function one"
+/end FUNCTION
+/begin CHARACTERISTIC C1 "Unresolved member" VALUE 0x100 NO_COMPU_METHOD 0 0 1
+    /begin FUNCTION_LIST F1 MISSING_FUNCTION
+    /end FUNCTION_LIST
+/end CHARACTERISTIC
+/end MODULE
+/end PROJECT
+"""
+        parsed = rri.parse_a2l_bytes_relational(raw, source_path="synthetic-unresolved-function-list.a2l")
+        symbol = next(row for row in parsed["symbols"] if row["record_kind"] == "CHARACTERISTIC")
+        self.assertEqual(symbol["function_list"], ["F1", "MISSING_FUNCTION"])
+        self.assertNotIn("MISSING_FUNCTION", parsed["functions"])
 
 
 if __name__ == "__main__":
