@@ -26,7 +26,7 @@ MEMBER = "synthetic_stage16.lst"
 
 def make_listing():
     lines = []
-    helpers = ("sub_22E10", "sub_22FAC", "sub_22B44", "sub_22DF8", "sub_233CC", "sub_2340C", "sub_231C8", "sub_21AC0", "sub_21BE4", "sub_22EFC", "sub_23700", "sub_22E60", "sub_22E7C", "sub_22F28", "sub_22F54", "sub_22F80", "sub_223FC", "sub_223FE", "sub_228F0", "sub_224EC", "sub_224EC")
+    helpers = ("sub_22E10", "sub_22FAC", "sub_22B44", "sub_22DF8", "sub_233CC", "sub_2340C", "sub_231C8", "sub_21AC0", "sub_21BE4", "sub_22EFC", "sub_23700", "sub_22E60", "sub_22E7C", "sub_22F28", "sub_22F54", "sub_22F80", "sub_223FC", "sub_223FE", "sub_228F0", "sub_224EC")
     for index, helper in enumerate(helpers):
         start = 0x22000 + (index * 0x100)
         lines.append(f"{helper}:")
@@ -114,7 +114,7 @@ class ListingSourceTests(unittest.TestCase):
             "sub_233CC", "sub_2340C", "sub_231C8", "sub_21AC0",
             "sub_21BE4", "sub_22EFC", "sub_23700",
             "sub_22E60", "sub_22E7C", "sub_22F28", "sub_22F54", "sub_22F80",
-            "sub_223FC", "sub_223FE", "sub_228F0",
+            "sub_223FC", "sub_223FE", "sub_228F0", "sub_224EC",
         })
         self.assertEqual(
             set(windows["helper_entry_points"]),
