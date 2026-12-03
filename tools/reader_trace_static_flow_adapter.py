@@ -815,7 +815,7 @@ HELPER_EFFECTS_REGISTRY: Dict[Tuple[str, str, int], Dict[str, Any]] = {
             "preserves_mach": True,
             "stack_balanced": True,
             "t_flag_modelled": False,
-            "effect_basis": "sentinel R4=-1 returns I VECT1; otherwise byte2 of the three-byte runtime entry is tested for bit6 OR bit5, with the BF/S delay slot setting the non-sentinel default to one",
+            "effect_basis": "sentinel R4=-1 returns IVECT1; otherwise byte2 of the three-byte runtime entry is tested for bit6 OR bit5, with the BF/S delay slot setting the non-sentinel default to one",
         },
         "argument_registers": ["R4"],
         "memory_effects_status": "proven_no_persistent_writes",
