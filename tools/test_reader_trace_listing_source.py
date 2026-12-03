@@ -26,7 +26,7 @@ MEMBER = "synthetic_stage16.lst"
 
 def make_listing():
     lines = []
-    helpers = ("sub_22E10", "sub_22FAC", "sub_22B44", "sub_22DF8", "sub_233CC", "sub_2340C", "sub_231C8", "sub_21AC0", "sub_21BE4", "sub_22EFC", "sub_23700", "sub_22E60", "sub_22E7C", "sub_22F28", "sub_22F54", "sub_22F80", "sub_223FC", "sub_223FE", "sub_228F0", "sub_224EC", "sub_22C00", "sub_22E28", "sub_2319C", "sub_23798", "sub_22494", "sub_22448", "sub_22D68")
+    helpers = ("sub_22E10", "sub_22FAC", "sub_22B44", "sub_22DF8", "sub_233CC", "sub_2340C", "sub_231C8", "sub_21AC0", "sub_21BE4", "sub_22EFC", "sub_23700", "sub_22E60", "sub_22E7C", "sub_22F28", "sub_22F54", "sub_22F80", "sub_223FC", "sub_223FE", "sub_228F0", "sub_224EC", "sub_22C00", "sub_22E28", "sub_2319C", "sub_23798", "sub_22494", "sub_22448", "sub_22D68", "sub_23494")
     for index, helper in enumerate(helpers):
         # Keep synthetic helper code outside the real helper-entry window region.
         start = 0x26000 + (index * 0x100)
@@ -41,6 +41,9 @@ def make_listing():
     lines.append("loc_224A2:")
     lines.append("000224A2  27 78  CODE  tst r7,r7 ; synthetic separate predicate entry")
     lines.append("000224A4  00 0B  CODE  rts")
+    lines.append("loc_232D0:")
+    lines.append("000232D0  60 53  CODE  mov r5,r0 ; synthetic wrapper tail-jump target")
+    lines.append("000232D2  00 0B  CODE  rts")
     lines.append("loc_23508:")
     lines.append("00023508  90 07  CODE  mov.w word_23550,r0 ; h'E0")
     lines.append("0002350A  65 5C  CODE  extu.b r5,r5")
@@ -140,7 +143,7 @@ class ListingSourceTests(unittest.TestCase):
         })
         self.assertEqual(
             set(windows["helper_entry_points"]),
-            {"loc_23508", "loc_2350C", "loc_234E8", "loc_234EC", "loc_23510", "loc_23580", "loc_2360C", "loc_2364C", "loc_2369C", "loc_224A2"},
+            {"loc_23508", "loc_2350C", "loc_234E8", "loc_234EC", "loc_23510", "loc_23580", "loc_2360C", "loc_2364C", "loc_2369C", "loc_224A2", "loc_232D0"},
         )
         self.assertEqual(windows["helper_entry_points"]["loc_23508"]["instructions"][0]["pc"], 0x23508)
         self.assertEqual(windows["helper_entry_points"]["loc_2350C"]["instructions"][0]["pc"], 0x2350C)
@@ -149,6 +152,7 @@ class ListingSourceTests(unittest.TestCase):
         self.assertEqual(windows["helper_entry_points"]["loc_23510"]["instructions"][0]["pc"], 0x23510)
         self.assertEqual(windows["helper_entry_points"]["loc_23580"]["instructions"][0]["pc"], 0x23580)
         self.assertEqual(windows["helper_entry_points"]["loc_224A2"]["instructions"][0]["pc"], 0x224A2)
+        self.assertEqual(windows["helper_entry_points"]["loc_232D0"]["instructions"][0]["pc"], 0x232D0)
         self.assertEqual(windows["helper_entry_points"]["loc_2360C"]["instructions"][0]["pc"], 0x2360C)
         self.assertEqual(windows["helper_entry_points"]["loc_2364C"]["instructions"][0]["pc"], 0x2364C)
         self.assertEqual(windows["helper_entry_points"]["loc_2369C"]["instructions"][0]["pc"], 0x2369C)
@@ -160,6 +164,7 @@ class ListingSourceTests(unittest.TestCase):
         self.assertEqual(windows["helper_functions"]["sub_22494"]["instruction_count"], 2)
         self.assertEqual(windows["helper_functions"]["sub_22448"]["instruction_count"], 2)
         self.assertEqual(windows["helper_functions"]["sub_22D68"]["instruction_count"], 2)
+        self.assertEqual(windows["helper_functions"]["sub_23494"]["instruction_count"], 2)
         self.assertEqual(
             windows["helper_functions"]["sub_22E28"]["instructions"][0]["pc"],
             0x27500,
