@@ -1431,6 +1431,21 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
                             )
                             regenerated_value = {key: regenerated_value[key] for key in stable_call_keys}
                             committed_value = {key: committed_value[key] for key in stable_call_keys}
+                            # Proven helper summaries add provenance annotations to result
+                            # destinations; compare the historical data contract without
+                            # treating those additive annotations as changed destinations.
+                            for destination in regenerated_value.get("result_destinations", []):
+                                destination.pop("helper_effect_id", None)
+                                destination.pop("evidence_refs", None)
+                            for destination in committed_value.get("result_destinations", []):
+                                destination.pop("helper_effect_id", None)
+                                destination.pop("evidence_refs", None)
+                            if run_id == "el19a-f501-10f8a-v02":
+                                self.assertEqual(regen["helper_effects"][0]["register_effects"]["status"], "proven")
+                                self.assertFalse(any(
+                                    boundary["boundary_id"] == "unknown-callee-effects-0x648D8"
+                                    for boundary in regen["unresolved_boundaries"]
+                                ))
                             self.assertIn("cfg_call_site_states", regen["call_state"])
                             self.assertNotIn("cfg_call_site_states", committed["call_state"])
                         elif invariant_key == "helper_effects":
