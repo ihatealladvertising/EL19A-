@@ -13,7 +13,7 @@
     "interpretation": "descriptive only; no address interpolation or inferred function assignment"
   },
   "bracket_policy": {
-    "disposition": "retain v1.1 only as historical baseline; use exact native FUNCTION_LIST members, never broad min/max interval inference",
+    "disposition": "Retain v1.1 as the only measured low-confidence local address-order prior; it is not a global group-to-symbol predictor. v1.2 uses exact native FUNCTION_LIST membership and emits no new address intervals.",
     "v1_1_nearest_group_accuracy_baseline": 0.105116,
     "v1_2_address_interpolation": "NOT_IMPLEMENTED"
   },
@@ -21,6 +21,37 @@
   "input_hashes": {
     "a2l_sha256": "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88",
     "candidate_crosswalk_sha256": "1970c777b185b689fd3173b275a1a776d777dad2f36c0705549987ab92cd7b75"
+  },
+  "legacy_v1_1_baseline": {
+    "anchor_count": 185,
+    "bracket_row_count": 2502,
+    "crosswalk_false_friend_rows": 30,
+    "crosswalk_match_basis_counts": {
+      "EXACT_CONSTANT_PAYLOAD_V6_FALSE_FRIEND": 6,
+      "EXACT_PAYLOAD_SAME_GEOMETRY_ROM_ONLY": 26,
+      "EXACT_PAYLOAD_SAME_GEOMETRY_SYMBOL": 4,
+      "EXACT_PAYLOAD_SAME_GEOMETRY_TYPED_DONOR_V6": 48,
+      "GEOMETRY_ONLY_CONSTANT_FALSE_FRIEND": 24
+    },
+    "crosswalk_named_symbol_rows": 82,
+    "crosswalk_positive_symbol_rows": 52,
+    "crosswalk_rom_only_rows": 26,
+    "crosswalk_source_path": "EVIDENCE/A2L_FUNCTION_ANCHORS/a2l_function_anchors_v1_1_donor_target_crosswalk.tsv",
+    "crosswalk_source_sha256": "2aa00473e8602f2ee1d0a47b77dd69f024934e5d6af9c3e3c449695241d2a448",
+    "donor_target_crosswalk_rows": 108,
+    "heldout_name_order_mean": 0.893016,
+    "insertion_consistent_mean": 0.750243,
+    "name_order_fraction_mean": 0.811092,
+    "nearest_group_accuracy": 0.105116,
+    "nearest_group_correct_count": 263
+  },
+  "native_anchor_family_scope": {
+    "cf48d_status": "ROMRAIDER_XML_NOT_A2L; retained as donor candidates only",
+    "juke_status": "NO_NATIVE_FUNCTION_OR_GROUP_MEMBERSHIP; retained as donor candidates only",
+    "m4r_kangoo_status": "CROSS_ARCHITECTURE_DONORS; excluded from SH705x native anchors",
+    "native_a2l_anchor_families": [
+      "V6"
+    ]
   },
   "native_function_list": {
     "all_parsed_symbol_records": 21635,
@@ -42,7 +73,20 @@
     "anchors_jsonl_sha256": "59abf5926db20589673982691952d0afb1187502243eb853146457e7622cfd6b",
     "donor_target_crosswalk_tsv_sha256": "885e1e6b01f142f0b457570abce761b7408af3417b315d70fdcd66abc2c6ccb2",
     "memberships_tsv_sha256": "319be4e498661027b0495c0e74ce61280050d1c778128372fec159981d6fcc48",
-    "reconciliation_md_sha256": "3b0c038d8bf7a5cc7e7ac1d71bf5415dc8197b60911596a77346f8e4d56af77c"
+    "reconciliation_md_sha256": "a2472085b4185686b5b60d4a58063552953a73373e25da2825d842e877f023b9"
+  },
+  "precision_separation": {
+    "interpretation": "Exact V6 donor symbol/address links and donor FUNCTION_LIST memberships are not EL19A-side target/donor function correspondence.",
+    "v1_1_heldout_name_order_mean": 0.893016,
+    "v1_1_nearest_group_bracket_accuracy": 0.105116,
+    "v1_2_exact_v6_symbol_address_matches": 48,
+    "v1_2_heldout_bracket_precision": null,
+    "v1_2_heldout_bracket_status": "NOT_EVALUATED_NO_NEW_ADDRESS_INTERVAL_PREDICTIONS",
+    "v1_2_target_linked_function_match_count": 0,
+    "v1_2_target_linked_function_precision": null,
+    "v1_2_target_linked_function_status": "NOT_ESTABLISHED_NO_UNIQUE_TARGET_DONOR_CODE_CORRESPONDENCE",
+    "v1_2_v6_matches_with_native_function_list": 45,
+    "v1_2_v6_matches_without_native_function_list": 3
   },
   "schema": "a2l-native-function-anchors-summary-v1.2",
   "source_identity": {
