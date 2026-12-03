@@ -1184,11 +1184,11 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
     # SYN-CFG-06W: sub_22DE0 threshold and bit-unpacked interpolation preserve high registers
     def test_syn_cfg_06w_sub_22de0_threshold_interpolation_effects(self):
         rom = _pack_words(0x23000, {
-            0x22DE0: 0xB00E,  # BSR sub_22DE0
-            0x22DE2: 0x0009,  # delay-slot NOP
-            0x22DE4: 0xE701,  # MOV #1,R7 after helper
-            0x22DE6: 0xB00B,  # BSR sub_22DE0 again
-            0x22DE8: 0x0009,  # delay-slot NOP
+            0x22DD0: 0xB006,  # BSR sub_22DE0
+            0x22DD2: 0x0009,  # delay-slot NOP
+            0x22DD4: 0xE701,  # MOV #1,R7 after helper
+            0x22DD6: 0xB003,  # BSR sub_22DE0 again
+            0x22DD8: 0x0009,  # delay-slot NOP
         })
         effects = {
             0x22DE0: {
@@ -1203,10 +1203,10 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
             },
         }
         cfg = build_bounded_cfg(
-            rom, 0x22DE0, helper_effects_by_ea=effects,
+            rom, 0x22DD0, helper_effects_by_ea=effects,
             initial_registers={r: 0x1000 + r for r in range(16)},
         )
-        call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x22DE6)
+        call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x22DD6)
         regs = call["pre_delay_slot_registers"]
         for reg in range(7):
             self.assertIsNone(regs[f"R{reg}"])
@@ -1218,7 +1218,7 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertEqual(edge["helper_effect_id"], "HE-22DE0")
         self.assertIn("ev:lst-stage16", edge["evidence_refs"])
         self.assertFalse(any(
-            b.get("boundary_id") == "helper-memory-effects-unresolved-0x22DE0"
+            b.get("boundary_id") == "helper-memory-effects-unresolved-0x22DD0"
             for b in cfg["boundaries"]
         ))
 
