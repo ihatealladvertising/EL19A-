@@ -115,6 +115,23 @@ class StaticFlowAdapterTests(unittest.TestCase):
         self.assertEqual(effects[0x22DF8]["effect_id"], "HE-22DF8")
         self.assertIn("ev:lst-stage16", effects[0x22DF8]["evidence_refs"])
 
+    def test_sub_21be4_has_exact_rom_pinned_division_effects(self):
+        entry = resolve_helper_effect("SH7058", ROM_SHA, 0x21BE4)
+        self.assertIsNotNone(entry)
+        self.assertEqual(entry["effect_id"], "HE-21BE4")
+        self.assertEqual(entry["status"], "proven")
+        self.assertTrue(entry["register_effects_proven"])
+        self.assertEqual(entry["register_effects"]["clobbered_registers"], [0, 1])
+        self.assertEqual(entry["register_effects"]["preserved_registers"], list(range(2, 16)))
+        self.assertTrue(entry["register_effects"]["preserves_gbr"])
+        self.assertEqual(entry["memory_effects_status"], "partial_known_conditional_write")
+        self.assertEqual(entry["memory_effects"]["writes"][0]["condition"], "R0 == 0")
+        self.assertEqual(entry["source_listing_sha256"], LISTING_SHA)
+        effects = proven_helper_effects_for_rom("SH7058", ROM_SHA)
+        self.assertIn(0x21BE4, effects)
+        self.assertEqual(effects[0x21BE4]["effect_id"], "HE-21BE4")
+        self.assertIn("ev:wo65087", effects[0x21BE4]["evidence_refs"])
+
     def test_sub_21ac0_has_register_effects_and_explicit_conditional_memory_effect(self):
         entry = resolve_helper_effect("SH7058", ROM_SHA, 0x21AC0)
         self.assertIsNotNone(entry)
@@ -132,7 +149,7 @@ class StaticFlowAdapterTests(unittest.TestCase):
         effects = proven_helper_effects_for_rom("SH7058", ROM_SHA)
         self.assertEqual(
             set(effects),
-            {0x21AC0, 0x22E10, 0x22DF8},
+            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8},
         )
         self.assertIn("ev:wo64862", effects[0x21AC0]["evidence_refs"])
 
