@@ -44,6 +44,9 @@ def make_listing():
     lines.append("loc_232D0:")
     lines.append("000232D0  60 53  CODE  mov r5,r0 ; synthetic wrapper tail-jump target")
     lines.append("000232D2  00 0B  CODE  rts")
+    lines.append("loc_23504:")
+    lines.append("00023504  60 53  CODE  mov r5,r0 ; synthetic sub_22DE0 tail target")
+    lines.append("00023506  00 0B  CODE  rts")
     lines.append("loc_23508:")
     lines.append("00023508  90 07  CODE  mov.w word_23550,r0 ; h'E0")
     lines.append("0002350A  65 5C  CODE  extu.b r5,r5")
@@ -143,8 +146,9 @@ class ListingSourceTests(unittest.TestCase):
         })
         self.assertEqual(
             set(windows["helper_entry_points"]),
-            {"loc_23508", "loc_2350C", "loc_234E8", "loc_234EC", "loc_23510", "loc_23580", "loc_2360C", "loc_2364C", "loc_2369C", "loc_224A2", "loc_232D0"},
+            {"loc_23508", "loc_2350C", "loc_234E8", "loc_234EC", "loc_23510", "loc_23580", "loc_2360C", "loc_2364C", "loc_2369C", "loc_224A2", "loc_232D0", "loc_23504"},
         )
+        self.assertEqual(windows["helper_entry_points"]["loc_23504"]["instructions"][0]["pc"], 0x23504)
         self.assertEqual(windows["helper_entry_points"]["loc_23508"]["instructions"][0]["pc"], 0x23508)
         self.assertEqual(windows["helper_entry_points"]["loc_2350C"]["instructions"][0]["pc"], 0x2350C)
         self.assertEqual(windows["helper_entry_points"]["loc_234E8"]["instructions"][0]["pc"], 0x234E8)
