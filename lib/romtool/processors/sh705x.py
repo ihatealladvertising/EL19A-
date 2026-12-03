@@ -1405,7 +1405,10 @@ def build_bounded_cfg(
                         "basis": "derived",
                         "confidence": "medium",
                         "relation": f"returns_from_sub_{callee_ea:05X}",
-                        "evidence_refs": [default_evidence_ref],
+                        "helper_effect_id": effect.get("effect_id"),
+                        "evidence_refs": sorted(set(
+                            [default_evidence_ref] + list(effect.get("evidence_refs", ()))
+                        )),
                     })
                     queue.append((fall_pc, post_regs, post_orig, next_gbr, ret_edge_id, slot_block_id, ancestors | {start_pc, slot_pc}, path_memory_events, path_unresolved))
                 else:
