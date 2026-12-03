@@ -893,6 +893,14 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertEqual(eff_e10["register_effects"]["clobbers"], ["R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7"])
         self.assertEqual(eff_e10["register_effects"]["preserves"], ["GBR", "R8", "R9", "R10", "R11", "R12", "R13", "R14"])
 
+        # HE-21BE4 has the same bounded GPR preservation, with its own exact listing path.
+        eff_21be4 = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x21BE4)
+        self.assertIsNotNone(eff_21be4)
+        self.assertEqual(eff_21be4["effect_id"], "HE-21BE4")
+        self.assertTrue(eff_21be4["register_effects_proven"])
+        self.assertEqual(eff_21be4["register_effects"]["clobbered_registers"], [0, 1])
+        self.assertEqual(eff_21be4["memory_effects_status"], "partial_known_conditional_write")
+
         # HE-21AC0 register effects are proven; its conditional RAM write stays explicit.
         eff_1ac0 = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x21AC0)
         self.assertIsNotNone(eff_1ac0)
@@ -916,7 +924,7 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         # Only exact-ROM 0x21AC0, 0x22E10 and 0x22DF8 enter proven_helper_effects_for_rom.
         self.assertEqual(
             set(proven_helper_effects_for_rom("SH7058", EL19A_ROM_SHA256)),
-            {0x21AC0, 0x22E10, 0x22DF8},
+            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8},
         )
 
         # HE-22FAC and HE-22B44 still have unknown register effects.
