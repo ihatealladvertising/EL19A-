@@ -174,6 +174,23 @@ class CrossRomAxisReaderTests(unittest.TestCase):
         self.assertEqual(pa["summary"]["uniform_table_count"], 1)
         t_a = [t for t in pa["tables"] if t["table"] == 0x09000][0]
         self.assertEqual(t_a["axis1"]["values"], [10, 20, 30, 40])
+        self.assertEqual(t_a["values"], [100, 200, 300, 400])
+        self.assertEqual(bytes.fromhex(t_a["raw_bytes_hex"]), struct.pack(">4H", 100, 200, 300, 400))
+        self.assertEqual(len(t_a["reader_calls"]), 1)
+        rc0 = t_a["reader_calls"][0]
+        self.assertEqual(rc0["enclosing_func_ea"], 0x21000)
+        self.assertTrue(len(rc0["pre_call_ram_reads"]) >= 1)
+        self.assertEqual(rc0["pre_call_ram_reads"][0]["ram_hex"], "0xFFFF1008")
+        self.assertTrue(len(rc0["post_call_ram_writes"]) >= 1)
+        self.assertEqual(rc0["post_call_ram_writes"][0]["ram_hex"], "0xFFFF1002")
+        self.assertFalse(rc0["linear_corroboration"]["path_sensitive"])
+        self.assertTrue(rc0["cfg_tracking"]["path_sensitive"])
+        self.assertFalse(rc0["cfg_tracking"]["is_target_proof"])
+        self.assertTrue(rc0["cfg_tracking"]["cfg_reached"])
+        self.assertEqual(rc0["cfg_tracking"]["proven_path_count"], 1)
+        self.assertEqual(rc0["cfg_tracking"]["linear_vs_cfg_concordance"], "concordant")
+        self.assertIn("GBR+0x8", rc0["cfg_tracking"]["pre_call_memory_expressions"])
+        self.assertGreaterEqual(pa["summary"]["cfg_proven_call_count"], 2)
         self.assertIn("0xFFFF1008", t_a["query_ram_addrs_hex"])
         self.assertIn("0xFFFF1002", t_a["dest_ram_addrs_hex"])
         self.assertFalse(pa["semantic_equivalence_asserted"])
@@ -185,8 +202,21 @@ class CrossRomAxisReaderTests(unittest.TestCase):
         self.assertEqual(pw_ab["summary"]["strata_counts"].get("tuned_table_identical_axes_same_addr"), 1)
         self.assertEqual(pw_ab["summary"]["shared_nonuniform_axis_vectors"], 1)
         self.assertEqual(pw_ab["summary"]["shared_nonuniform_axis_relocated"], 1)
+        self.assertEqual(pw_ab["axis_matches"][0]["values"], [10, 20, 30, 40])
         row_ab = pw_ab["table_pairs"][0]
         self.assertEqual(row_ab["axis1_status"], "exact_axis_payload_relocated")
+        self.assertEqual(row_ab["element_type_a"], "uint16")
+        self.assertEqual(row_ab["dim1_a"], 4)
+        self.assertEqual(row_ab["values_a"], [100, 200, 300, 400])
+        self.assertEqual(row_ab["values_b"], [105, 210, 315, 420])
+        self.assertEqual(row_ab["axis1_values_a"], [10, 20, 30, 40])
+        self.assertEqual(row_ab["axis1_values_b"], [10, 20, 30, 40])
+        self.assertEqual(row_ab["axis1_type_a"], "uint8")
+        self.assertEqual(row_ab["axis1_count_a"], 4)
+        self.assertEqual(row_ab["call_pcs_a_hex"], ["0x2100E"])
+        self.assertEqual(len(row_ab["reader_calls_a"]), 1)
+        self.assertEqual(row_ab["cfg_proven_call_count_a"], 1)
+        self.assertEqual(row_ab["cfg_concordance_statuses_a"], ["concordant"])
         self.assertTrue(row_ab["code_shape_match"])
         self.assertTrue(row_ab["exact_query_ram_set_match"])
         self.assertTrue(row_ab["exact_dest_ram_set_match"])
@@ -195,6 +225,59 @@ class CrossRomAxisReaderTests(unittest.TestCase):
         pw_ac = cmp_ac["pairwise_comparisons"][0]
         self.assertEqual(pw_ac["summary"]["strata_counts"].get("exact_table_relocated_axes_changed"), 1)
         self.assertEqual(pw_ac["table_pairs"][0]["axis1_status"], "axis_breakpoints_changed_same_shape")
+        self.assertEqual(pw_ac["table_pairs"][0]["axis1_values_a"], [10, 20, 30, 40])
+        self.assertEqual(pw_ac["table_pairs"][0]["axis1_values_b"], [15, 25, 35, 45])
+
+    def test_cfg_tracking_retains_conflicting_branch_merges_and_delay_slot_writes(self):
+        rom = _build_synth_rom(fid_tag="1SYNTHCF")
+        # Append Caller 3 @ 0x21200 with conditional branch where BOTH branches edge-merge
+        # at 0x2121C and write R6 in the jsr delay slot @ 0x21220.
+        _put_u16(rom, 0x21200, 0x4F22)  # sts.l pr, @-r15
+        _put_u16(rom, 0x21202, 0x8B05)  # bf 0x21210
+        _put_u16(rom, 0x21204, 0xD40A)  # mov.l @(0x21230), r4 -> tbl1 (0x09000)
+        _put_u16(rom, 0x21206, 0xD50B)  # mov.l @(0x21234), r5 -> ax1 (0x09100)
+        _put_u16(rom, 0x21208, 0xD00B)  # mov.l @(0x21238), r0 -> 0xFFFF1000
+        _put_u16(rom, 0x2120A, 0x401E)  # ldc r0, gbr
+        _put_u16(rom, 0x2120C, 0xA006)  # bra 0x2121C  (0x2120C+4+12=0x2121C)
+        _put_u16(rom, 0x2120E, 0x0009)  # nop
+        _put_u16(rom, 0x21210, 0xD40B)  # mov.l @(0x21240), r4 -> tbl2 (0x09200)
+        _put_u16(rom, 0x21212, 0xD508)  # mov.l @(0x21234), r5 -> ax1 (0x09100)
+        _put_u16(rom, 0x21214, 0xD00B)  # mov.l @(0x21244), r0 -> 0xFFFF2000
+        _put_u16(rom, 0x21216, 0x401E)  # ldc r0, gbr
+        _put_u16(rom, 0x21218, 0xA000)  # bra 0x2121C  (0x21218+4+0=0x2121C)
+        _put_u16(rom, 0x2121A, 0x0009)  # nop
+        _put_u16(rom, 0x2121C, 0xD70A)  # mov.l @(0x21248), r7 -> helper 0x20000
+        _put_u16(rom, 0x2121E, 0x470B)  # jsr @r7  (call_pc=0x2121E)
+        _put_u16(rom, 0x21220, 0xE607)  # mov #7, r6 (delay slot)
+        _put_u16(rom, 0x21222, 0x000B)  # rts
+        _put_u16(rom, 0x21224, 0x0009)  # nop
+        _put_u32(rom, 0x21230, 0x00009000)
+        _put_u32(rom, 0x21234, 0x00009100)
+        _put_u32(rom, 0x21238, 0xFFFF1000)
+        _put_u32(rom, 0x21240, 0x00009200)
+        _put_u32(rom, 0x21244, 0xFFFF2000)
+        _put_u32(rom, 0x21248, 0x00020000)
+
+        prof = profile_rom_tables_and_readers(bytes(rom), rom_label="CFG_BRANCH_SYNTH", index_dir=None)
+        self.assertGreaterEqual(prof["summary"]["cfg_conflicting_merge_call_count"], 1)
+        # call @ 0x2121E resolves linearly onto 0x09200 (the second branch's R4 literal load)
+        tbl_b = [t for t in prof["tables"] if t["table"] == 0x09200][0]
+        branch_calls = [rc for rc in tbl_b["reader_calls"] if rc["call_pc"] == 0x2121E]
+        self.assertEqual(len(branch_calls), 1)
+        cfg_t = branch_calls[0]["cfg_tracking"]
+        self.assertEqual(cfg_t["path_consensus"], "conflicting")
+        self.assertEqual(cfg_t["linear_vs_cfg_concordance"], "cfg_branch_conflict")
+        self.assertEqual(cfg_t["path_alternative_count"], 2)
+        self.assertIn("conflicting", cfg_t["merge_statuses"])
+        # Delay slot write to R6 = 7 and both conflicting R4 table pointers are retained separately!
+        r4_vals = {
+            arg["value"]
+            for alt in cfg_t["path_alternatives"]
+            for arg in alt["helper_entry_arguments"]
+            if arg["register"] == "R4"
+        }
+        self.assertEqual(r4_vals, {0x09000, 0x09200})
+        self.assertTrue(all("R6" in alt["delay_slot_written_registers"] for alt in cfg_t["path_alternatives"]))
 
     def test_xml_audit_covers_helper_direct_scalar_slice_and_unreferenced(self):
         rom = bytes(_build_synth_rom(fid_tag="1SYNTH01"))
@@ -234,6 +317,7 @@ class CrossRomAxisReaderTests(unittest.TestCase):
                 [
                     ["IMG1", sha_a, "SH705828N", "1SYNTH01", "LOADER80", "5LJ0A", "archive/237105LJ0A.bin"],
                     ["IMG2", "b" * 64, "SH705513N", "1OTHER00", "", "", "archive/23710ZZ000.bin"],
+                    ["IMG3", "d" * 64, "SH705828N", "1SYNTH09", "", "", "archive/23710CLM01.bin"],
                 ],
             )
             unmatched_tsv = root / "UNMATCHED.tsv"
@@ -248,18 +332,49 @@ class CrossRomAxisReaderTests(unittest.TestCase):
                     ["1", "23710NOCALL", "NOCALL", "1", "0", "0", "0", "IMG_NONE", "c" * 64],
                     ["89", "237105LJ0A", "5LJ0A", "1", "1", "421", "0", "IMG1", sha_a],
                     ["95", "23710ZZ000", "ZZ000", "1", "1", "200", "1", "IMG2", "b" * 64],
+                    ["96", "23710CLM01", "CLM01", "1", "1", "150", "0", "IMG3", "d" * 64],
+                ],
+            )
+            claims_tsv = root / "claims.tsv"
+            _write_tsv(
+                claims_tsv,
+                ["source_record_id", "source_type", "part_number", "model", "engine_code", "market"],
+                [
+                    ["rec-1", "PARTSOUQ_EPC", "23710ZZ000", "TIIDA", "MR18DE", "US"],
+                    ["rec-2", "CATALOGUE_PDF", "23710CLM01", "VERSA", "MR18DE", "US"],
                 ],
             )
             triage = triage_unmatched_queue(
                 unmatched_tsv=unmatched_tsv,
                 image_index_tsv=idx_tsv,
+                external_claims_tsv=claims_tsv,
                 require_full_geometry=True,
                 zero_claims_only=True,
                 cpu_filter="SH7058",
             )
+            # 23710CLM01 had 0 in manifest column but 1 in external_claims_tsv, so zero_claims_only filters it too
             self.assertEqual(triage["summary"]["selected_count"], 1)
+            self.assertTrue(triage["summary"]["external_claims_loaded"])
+            self.assertEqual(triage["summary"]["external_claim_rows_loaded"], 2)
             self.assertEqual(triage["targets"][0]["part_number"], "237105LJ0A")
             self.assertEqual(triage["targets"][0]["fid_values"], ["1SYNTH01"])
+            self.assertEqual(triage["targets"][0]["matched_external_claim_rows"], 0)
+            self.assertEqual(triage["targets"][0]["claim_count_discrepancy"], 0)
+
+            triage_all = triage_unmatched_queue(
+                unmatched_tsv=unmatched_tsv,
+                image_index_tsv=idx_tsv,
+                external_claims_tsv=claims_tsv,
+                require_full_geometry=True,
+                zero_claims_only=False,
+            )
+            by_pn = {t["part_number"]: t for t in triage_all["targets"]}
+            self.assertEqual(triage_all["summary"]["targets_with_matched_claims"], 2)
+            self.assertEqual(triage_all["summary"]["targets_with_claim_count_discrepancy"], 1)
+            self.assertEqual(by_pn["23710CLM01"]["matched_external_claim_rows"], 1)
+            self.assertEqual(by_pn["23710CLM01"]["claim_count_discrepancy"], -1)
+            self.assertEqual(by_pn["23710CLM01"]["claim_sources"], ["CATALOGUE_PDF"])
+            self.assertEqual(by_pn["23710CLM01"]["external_claims"][0]["source_record_id"], "rec-2")
 
             rom_a_path = root / "known.bin"
             rom_a_path.write_bytes(rom_a)
@@ -285,6 +400,7 @@ class CrossRomAxisReaderTests(unittest.TestCase):
             self.assertEqual(rc, 0)
             cmp_doc = json.loads(cmp_out.read_text(encoding="utf-8"))
             self.assertEqual(len(cmp_doc["pairwise_comparisons"]), 1)
+            self.assertEqual(cmp_doc["pairwise_comparisons"][0]["axis_matches"][0]["values"], [10, 20, 30, 40])
 
 
 if __name__ == "__main__":

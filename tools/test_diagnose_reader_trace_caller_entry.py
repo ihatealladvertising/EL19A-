@@ -45,6 +45,58 @@ class CallerEntryDiagnosticTests(unittest.TestCase):
         self.assertEqual(counts["exact_call_site_states"], 1)
         self.assertEqual(functions[0]["cfg_record_count"], 1)
 
+    def test_cfg_diagnostic_recovers_post_rts_subroutine_without_inflating_primary(self):
+        # Simulate one IDA symbol containing primary routine @ 0x100 (ends rts @ 0x102)
+        # followed by a separate post-RTS stack-prologue subroutine @ 0x110 -> call @ 0x114.
+        code_lines = [
+            (0x100, b"\x4F\x22", "sts.l pr,@-r15", "", "sub_100", "sub_100"),
+            (0x102, b"\x00\x0B", "rts", "", "sub_100", ""),
+            (0x104, b"\x00\x09", "nop", "", "sub_100", ""),
+            # 0x106..0x10E: pool gap or non-decoded gap before second prologue
+            (0x110, b"\x2F\xC6", "mov.l r12,@-r15", "", "sub_100", "loc_110"),
+            (0x112, b"\x4F\x22", "sts.l pr,@-r15", "", "sub_100", ""),
+            (0x114, b"\x4E\x0B", "jsr @r0", "", "sub_100", ""),
+            (0x116, b"\x00\x09", "nop", "", "sub_100", ""),
+        ]
+        entries_built = []
+
+        def builder(rom, entry, **kwargs):
+            entries_built.append(entry)
+            if entry == 0x100:
+                return {
+                    "blocks": [{"instructions": [{"pc": 0x100}, {"pc": 0x102}, {"pc": 0x104}]}],
+                    "call_site_states": [],
+                    "unknown_transitions": [],
+                    "unsupported_transitions": [],
+                    "boundaries": [],
+                    "merges": [],
+                }
+            if entry == 0x110:
+                return {
+                    "blocks": [{"instructions": [{"pc": 0x110}, {"pc": 0x112}, {"pc": 0x114}]}],
+                    "call_site_states": [{"call_pc": 0x114}],
+                    "unknown_transitions": [],
+                    "unsupported_transitions": [],
+                    "boundaries": [],
+                    "merges": [],
+                }
+            raise AssertionError(f"unexpected CFG entry 0x{entry:X}")
+
+        rows = [{"call_pc": "0x00114"}]
+        counts, functions = diagnose_cfg(b"\x00" * 0x200, rows, code_lines, cfg_builder=builder)
+        self.assertEqual(entries_built, [0x100, 0x110])
+        self.assertEqual(rows[0]["caller_entry_pc"], "0x00100")
+        self.assertEqual(rows[0]["entry_basis"], "post_rts_subroutine_entry")
+        self.assertEqual(rows[0]["caller_subroutine_entry_pc"], "0x00110")
+        self.assertEqual(rows[0]["caller_cfg_diagnostic"]["status"], "POST_RTS_SUBROUTINE_STATE_REACHED")
+        self.assertEqual(rows[0]["caller_cfg_diagnostic"]["post_rts_entry_kind"], "post_rts_stack_prologue")
+        # Strictly separated from primary function-entry reachability counts!
+        self.assertEqual(counts["exact_call_site_states"], 0)
+        self.assertEqual(counts["call_site_states_reached_from_entry"], 0)
+        self.assertEqual(counts["post_rts_subroutine_exact_call_site_states"], 1)
+        self.assertEqual(counts["post_rts_subroutine_reached_from_entry"], 1)
+        self.assertEqual(functions[0]["post_rts_subroutine_exact_states"], 1)
+
     def test_cfg_diagnostic_labels_unresolved_callee_return_as_candidate(self):
         def builder(rom, entry, **kwargs):
             self.assertTrue(kwargs["continue_after_unknown_callee"])
@@ -64,7 +116,7 @@ class CallerEntryDiagnosticTests(unittest.TestCase):
             }
         rows = [{"call_pc": "0x00102"}]
         counts, _ = diagnose_cfg(
-            b"\\x00" * 0x200, rows, self.code_lines,
+            b"\x00" * 0x200, rows, self.code_lines,
             cfg_builder=builder, continue_after_unknown_callee=True,
         )
         self.assertEqual(rows[0]["caller_cfg_diagnostic"]["status"],

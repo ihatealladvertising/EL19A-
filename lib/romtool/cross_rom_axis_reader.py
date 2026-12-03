@@ -33,6 +33,7 @@ for _p in (str(_REPO_ROOT), str(_TOOLS_DIR)):
 
 from lib.romtool.calibration_lineage import ConstantBytePayloadClassifier  # noqa: E402
 from lib.romtool.processors.sh705x import (  # noqa: E402
+    build_bounded_cfg,
     extract_helper_calls,
     u16,
     u32,
@@ -42,6 +43,13 @@ from lib.romtool.profiles.nissan_sh705x import (  # noqa: E402
     discover_helpers,
     infer_layout,
     make_helper_call_policy,
+)
+from reader_trace_static_flow_adapter import (  # noqa: E402
+    _build_cfg_state_alternatives,
+    _cfg_resolved_inputs,
+    _cfg_state_consensus,
+    proven_helper_effects_for_rom,
+    proven_indirect_call_targets_for_rom,
 )
 from sh705x_discovery_v2 import (  # noqa: E402
     discover_cal_scalars,
@@ -280,6 +288,214 @@ def _collect_all_cal_pool_refs(
     return out
 
 
+def _is_stack_prologue_word_for_cfg(word: int) -> bool:
+    if word in (0x4F22, 0x4F13, 0x4F12, 0x4F02):
+        return True
+    return (word & 0xFF0F) == 0x2F06 and ((word >> 4) & 0xF) >= 8
+
+
+def _build_cfg_tracking_by_call(
+    rom: bytes,
+    decoded_sha: str,
+    calls: Sequence[Mapping[str, Any]],
+    func_contexts: Mapping[int, dict],
+    *,
+    max_blocks: int = 256,
+    max_instructions: int = 256,
+) -> Dict[int, dict]:
+    """Run bounded v0.2 CFG state tracking per enclosing function for helper calls."""
+    import bisect
+
+    helper_effects = (
+        proven_helper_effects_for_rom("SH7058", decoded_sha)
+        or proven_helper_effects_for_rom("SH7055", decoded_sha)
+    )
+    indirect_targets = proven_indirect_call_targets_for_rom("SH7058", decoded_sha)
+    func_starts = sorted(func_contexts.keys())
+    cfg_cache: Dict[int, dict] = {}
+    decoded_pcs_cache: Dict[int, set[int]] = {}
+
+    def _enclosing(pc: int) -> Optional[int]:
+        if not func_starts:
+            return None
+        idx = bisect.bisect_right(func_starts, pc) - 1
+        if idx < 0:
+            return None
+        fc = func_contexts[func_starts[idx]]
+        if fc["func_ea"] <= pc < fc["end_pc"]:
+            return int(fc["func_ea"])
+        return None
+
+    def _get_cfg(entry_pc: int) -> dict:
+        if entry_pc not in cfg_cache:
+            cfg = build_bounded_cfg(
+                rom,
+                entry_pc,
+                helper_effects_by_ea=dict(helper_effects),
+                indirect_call_targets_by_pc=dict(indirect_targets),
+                max_blocks=max_blocks,
+                max_instructions_per_block=max_instructions,
+                default_evidence_ref="ev:cfg-backend-decode",
+                continue_after_unknown_callee=True,
+            )
+            cfg_cache[entry_pc] = cfg
+            decoded_pcs_cache[entry_pc] = {
+                int(insn["pc"])
+                for blk in (cfg.get("blocks") or [])
+                for insn in (blk.get("instructions") or [])
+                if insn.get("pc") is not None
+            }
+        return cfg_cache[entry_pc]
+
+    def _post_rts_candidates(primary_ea: int, call_pc: int) -> List[int]:
+        decoded = decoded_pcs_cache.get(primary_ea, set())
+        last_rts: Optional[int] = None
+        cands: List[int] = []
+        hi = min(call_pc, len(rom) - 2)
+        for pc in range(primary_ea, hi, 2):
+            w = u16(rom, pc)
+            if (
+                pc > primary_ea
+                and pc not in decoded
+                and last_rts is not None
+                and pc >= last_rts + 4
+                and _is_stack_prologue_word_for_cfg(w)
+            ):
+                cands.append(pc)
+                last_rts = None
+            if w == 0x000B:
+                last_rts = pc
+        return cands
+
+    out: Dict[int, dict] = {}
+    for call in calls:
+        cpc = int(call["call_pc"])
+        if cpc in out:
+            continue
+        fc_ea = _enclosing(cpc)
+        if fc_ea is None:
+            out[cpc] = {
+                "status": "caller_function_unavailable",
+                "entry_basis": None,
+                "cfg_entry_pc": None,
+                "cfg_entry_hex": None,
+                "cfg_reached": False,
+                "path_consensus": "cfg_unavailable",
+                "path_alternative_count": 0,
+                "proven_path_count": 0,
+                "unresolved_callee_path_count": 0,
+                "back_edge_path_count": 0,
+                "merge_statuses": [],
+                "gbr_preserved_on_all_paths": False,
+                "gbr_preserved_on_proven_paths": False,
+                "resolved_arguments": [],
+                "pre_call_memory_addrs_hex": [],
+                "pre_call_memory_expressions": [],
+                "path_alternatives": [],
+                "unknown_transition_count": 0,
+                "unsupported_transition_count": 0,
+                "boundaries": [],
+                "path_sensitive": True,
+                "is_target_proof": False,
+            }
+            continue
+
+        cfg = _get_cfg(fc_ea)
+        entry_basis = "primary_function_entry"
+        effective_entry = fc_ea
+        raw_rows = [
+            s for s in (cfg.get("call_site_states") or [])
+            if s.get("call_pc") is not None and int(s["call_pc"]) == cpc
+        ]
+        if not raw_rows and cpc > fc_ea:
+            for cand_pc in reversed(_post_rts_candidates(fc_ea, cpc)):
+                sub_cfg = _get_cfg(cand_pc)
+                sub_rows = [
+                    s for s in (sub_cfg.get("call_site_states") or [])
+                    if s.get("call_pc") is not None and int(s["call_pc"]) == cpc
+                ]
+                if sub_rows:
+                    cfg = sub_cfg
+                    raw_rows = sub_rows
+                    entry_basis = "post_rts_subroutine_entry"
+                    effective_entry = cand_pc
+                    break
+
+        alternatives = _build_cfg_state_alternatives(raw_rows)
+        for alt, raw in zip(alternatives, raw_rows):
+            alt["gbr_preserved"] = bool(raw.get("gbr_preserved", False))
+
+        path_consensus = _cfg_state_consensus(alternatives)
+        resolved_args = _cfg_resolved_inputs(alternatives)
+        proven_alts = [
+            alt for alt in alternatives
+            if alt.get("path_status") == "bounded_path_observation"
+        ]
+        unresolved_callee_count = sum(
+            1 for alt in alternatives
+            if alt.get("path_status") == "unresolved_callee_return_path"
+        )
+        back_edge_count = sum(
+            1 for alt in alternatives
+            if alt.get("is_back_edge") or alt.get("path_status") == "unresolved_back_edge"
+        )
+        merge_statuses = sorted({
+            str(alt.get("merge_resolution_status"))
+            for alt in alternatives
+            if alt.get("merge_resolution_status")
+        })
+        mem_addrs = sorted({
+            _hex(ev["effective_data_ea"], 8)
+            for alt in alternatives
+            for ev in (alt.get("pre_call_memory_events") or [])
+            if ev.get("effective_data_ea") is not None
+        })
+        mem_exprs = sorted({
+            str(ev["address_expression"])
+            for alt in alternatives
+            for ev in (alt.get("pre_call_memory_events") or [])
+            if ev.get("address_expression")
+        })
+        if proven_alts:
+            status = (
+                "exact_call_site_state_reached"
+                if entry_basis == "primary_function_entry"
+                else "post_rts_subroutine_state_reached"
+            )
+        elif unresolved_callee_count:
+            status = "unresolved_callee_return_path_only"
+        elif alternatives:
+            status = "unresolved_path_only"
+        else:
+            status = "cfg_did_not_reach_call_pc"
+
+        out[cpc] = {
+            "status": status,
+            "entry_basis": entry_basis,
+            "cfg_entry_pc": effective_entry,
+            "cfg_entry_hex": _hex(effective_entry),
+            "cfg_reached": bool(alternatives),
+            "path_consensus": path_consensus,
+            "path_alternative_count": len(alternatives),
+            "proven_path_count": len(proven_alts),
+            "unresolved_callee_path_count": unresolved_callee_count,
+            "back_edge_path_count": back_edge_count,
+            "merge_statuses": merge_statuses,
+            "gbr_preserved_on_all_paths": bool(alternatives) and all(alt["gbr_preserved"] for alt in alternatives),
+            "gbr_preserved_on_proven_paths": bool(proven_alts) and all(alt["gbr_preserved"] for alt in proven_alts),
+            "resolved_arguments": resolved_args,
+            "pre_call_memory_addrs_hex": [addr for addr in mem_addrs if addr is not None],
+            "pre_call_memory_expressions": mem_exprs,
+            "path_alternatives": alternatives,
+            "unknown_transition_count": len(cfg.get("unknown_transitions") or []),
+            "unsupported_transition_count": len(cfg.get("unsupported_transitions") or []),
+            "boundaries": list(cfg.get("boundaries") or []),
+            "path_sensitive": True,
+            "is_target_proof": False,
+        }
+    return out
+
+
 def profile_rom_tables_and_readers(
     rom: bytes,
     *,
@@ -289,6 +505,9 @@ def profile_rom_tables_and_readers(
     index_dir: Optional[Path] = Path("INDEX"),
     expected_el19a_sha256: str = DEFAULT_EL19A_SHA256,
     min_cal_addr: int = DEFAULT_MIN_CAL_ADDR,
+    enable_cfg: bool = True,
+    cfg_max_blocks: int = 256,
+    cfg_max_instructions: int = 256,
 ) -> dict:
     """Build a unified pure-binary table + axis payload + reader/scalar profile."""
     decoded_sha = _sha256_bytes(rom)
@@ -335,6 +554,18 @@ def profile_rom_tables_and_readers(
         cal_hi,
         func_contexts=func_contexts,
         min_cal_addr=min_cal_addr,
+    )
+    cfg_by_call = (
+        _build_cfg_tracking_by_call(
+            rom,
+            decoded_sha,
+            calls,
+            func_contexts,
+            max_blocks=cfg_max_blocks,
+            max_instructions=cfg_max_instructions,
+        )
+        if enable_cfg
+        else {}
     )
 
     traced_by_pc: Dict[int, dict] = {int(row["call_pc"]): row for row in traced_calls}
@@ -432,6 +663,8 @@ def profile_rom_tables_and_readers(
                 "end_exclusive_hex": _hex(tbl_addr + extent_bytes) if in_bounds else None,
                 "in_bounds": in_bounds,
                 "payload_sha256": payload_sha,
+                "raw_bytes_hex": raw_payload.hex() if in_bounds else "",
+                "values": decoded_vals,
                 "is_uniform_constant_byte": bool(is_uni),
                 "constant_byte_value": f"{uni_byte:02x}" if uni_byte is not None else "",
                 "table_values_summary": {
@@ -469,6 +702,12 @@ def profile_rom_tables_and_readers(
                 "geometry_conflict": False,
                 "axis1_conflict": False,
                 "axis2_conflict": False,
+                "cfg_reached_call_count": 0,
+                "cfg_proven_call_count": 0,
+                "cfg_conflicting_merge_call_count": 0,
+                "cfg_linear_concordant_count": 0,
+                "cfg_concordance_statuses": [],
+                "cfg_path_consensuses": [],
                 "semantic_equivalence_asserted": False,
                 "is_target_proof": False,
             },
@@ -518,18 +757,84 @@ def profile_rom_tables_and_readers(
                 if item not in grp["index_joins"][jkey]:
                     grp["index_joins"][jkey].append(item)
 
+        cfg_rec = cfg_by_call.get(cpc) if enable_cfg else None
+        if cfg_rec is None:
+            cfg_rec = {
+                "status": "cfg_disabled" if not enable_cfg else "caller_function_unavailable",
+                "entry_basis": None,
+                "cfg_entry_pc": None,
+                "cfg_entry_hex": None,
+                "cfg_reached": False,
+                "path_consensus": "cfg_unavailable",
+                "path_alternative_count": 0,
+                "proven_path_count": 0,
+                "unresolved_callee_path_count": 0,
+                "back_edge_path_count": 0,
+                "merge_statuses": [],
+                "gbr_preserved_on_all_paths": False,
+                "gbr_preserved_on_proven_paths": False,
+                "resolved_arguments": [],
+                "pre_call_memory_addrs_hex": [],
+                "pre_call_memory_expressions": [],
+                "path_alternatives": [],
+                "unknown_transition_count": 0,
+                "unsupported_transition_count": 0,
+                "boundaries": [],
+                "path_sensitive": True,
+                "is_target_proof": False,
+            }
+        lin_gbrs = list(tr.get("gbr_bases_hex") or [])
+        if not cfg_rec["cfg_reached"]:
+            concordance = "cfg_unavailable"
+        elif cfg_rec["path_consensus"] == "conflicting":
+            concordance = "cfg_branch_conflict"
+        elif lin_gbrs and not cfg_rec["gbr_preserved_on_proven_paths"]:
+            concordance = "linear_gbr_not_cfg_proven"
+        elif cfg_rec["proven_path_count"] == 0:
+            concordance = "cfg_unresolved_path_only"
+        else:
+            concordance = "concordant"
+        cfg_rec_out = {**cfg_rec, "linear_vs_cfg_concordance": concordance}
+
+        if cfg_rec_out["cfg_reached"]:
+            grp["cfg_reached_call_count"] += 1
+        if cfg_rec_out["proven_path_count"] > 0:
+            grp["cfg_proven_call_count"] += 1
+        if cfg_rec_out["path_consensus"] == "conflicting":
+            grp["cfg_conflicting_merge_call_count"] += 1
+        if concordance == "concordant":
+            grp["cfg_linear_concordant_count"] += 1
+        if concordance not in grp["cfg_concordance_statuses"]:
+            grp["cfg_concordance_statuses"].append(concordance)
+        if cfg_rec_out["path_consensus"] not in grp["cfg_path_consensuses"]:
+            grp["cfg_path_consensuses"].append(cfg_rec_out["path_consensus"])
+
         grp["reader_calls"].append(
             {
                 "call_pc": cpc,
                 "call_pc_hex": _hex(cpc),
                 "helper_hex": _hex(h_addr),
+                "enclosing_func_ea": fc_ea,
                 "enclosing_func_hex": fc_hex,
                 "code_shape_sha256": fc_shape,
-                "gbr_bases_hex": tr.get("gbr_bases_hex", []),
+                "gbr_bases_hex": lin_gbrs,
                 "pre_call_ram_hex": q_rams,
                 "post_call_ram_hex": d_rams,
+                "pre_call_ram_reads": list(tr.get("pre_call_ram_reads") or []),
+                "post_call_ram_writes": list(tr.get("post_call_ram_writes") or []),
+                "pre_call_transforms": list(tr.get("pre_call_transforms") or []),
+                "post_call_transforms": list(tr.get("post_call_transforms") or []),
+                "index_joins": dict(tr.get("index_joins") or {}),
                 "query_signature": q_sig,
                 "dest_signature": d_sig,
+                "linear_corroboration": {
+                    "path_sensitive": False,
+                    "is_target_proof": False,
+                    "gbr_bases_hex": lin_gbrs,
+                    "pre_call_ram_hex": q_rams,
+                    "post_call_ram_hex": d_rams,
+                },
+                "cfg_tracking": cfg_rec_out,
             }
         )
 
@@ -543,6 +848,8 @@ def profile_rom_tables_and_readers(
         grp["dest_ram_addrs_hex"].sort()
         grp["enclosing_funcs_hex"].sort()
         grp["enclosing_code_shape_sha256s"].sort()
+        grp["cfg_concordance_statuses"].sort()
+        grp["cfg_path_consensuses"].sort()
         grp["query_signature_sha256"] = _sha256_json(sorted(grp["query_ram_addrs_hex"]))
         grp["dest_signature_sha256"] = _sha256_json(sorted(grp["dest_ram_addrs_hex"]))
         tables_out.append(grp)
@@ -551,6 +858,18 @@ def profile_rom_tables_and_readers(
     nonuniform_tables = sum(1 for t in tables_out if not t["is_uniform_constant_byte"])
     with_explicit_axis1 = sum(1 for t in tables_out if t["axis1"] is not None)
     with_implicit_axis1 = sum(1 for t in tables_out if t["implicit_axis1"] is not None)
+    all_reader_calls = [rc for t in tables_out for rc in t["reader_calls"]]
+    cfg_reached_calls = sum(1 for rc in all_reader_calls if rc["cfg_tracking"]["cfg_reached"])
+    cfg_proven_calls = sum(1 for rc in all_reader_calls if rc["cfg_tracking"]["proven_path_count"] > 0)
+    cfg_conflict_calls = sum(
+        1 for rc in all_reader_calls if rc["cfg_tracking"]["path_consensus"] == "conflicting"
+    )
+    cfg_unavail_calls = sum(1 for rc in all_reader_calls if not rc["cfg_tracking"]["cfg_reached"])
+    cfg_lin_gbr_unproven = sum(
+        1
+        for rc in all_reader_calls
+        if rc["cfg_tracking"].get("linear_vs_cfg_concordance") == "linear_gbr_not_cfg_proven"
+    )
 
     return {
         "schema": SCHEMA_PROFILE,
@@ -563,6 +882,7 @@ def profile_rom_tables_and_readers(
             "cal_lo": cal_lo,
             "cal_hi": cal_hi,
             "call_extraction_mode": call_mode,
+            "cfg_enabled": enable_cfg,
         },
         "index_adapter": {
             "status": index_tables.get("status"),
@@ -580,6 +900,12 @@ def profile_rom_tables_and_readers(
             "unique_explicit_axis_count": len(axes_out),
             "retained_scalar_candidates": scalar_bundle["retained_count"],
             "raw_cal_pool_ref_count": len(cal_pool_refs),
+            "cfg_enabled": enable_cfg,
+            "cfg_reached_call_count": cfg_reached_calls,
+            "cfg_proven_call_count": cfg_proven_calls,
+            "cfg_conflicting_merge_call_count": cfg_conflict_calls,
+            "cfg_unavailable_call_count": cfg_unavail_calls,
+            "cfg_linear_gbr_not_proven_count": cfg_lin_gbr_unproven,
         },
         "tables": tables_out,
         "axes": axes_out,
@@ -705,24 +1031,64 @@ def compare_rom_profiles(
                         "geometry_compatible": _geometry_sig(ta) == _geometry_sig(tb),
                         "table_kind_a": ta["table_kind"],
                         "table_kind_b": tb["table_kind"],
+                        "element_type_a": ta.get("element_type"),
+                        "element_type_b": tb.get("element_type"),
+                        "dim1_a": ta.get("dim1"),
+                        "dim1_b": tb.get("dim1"),
+                        "dim2_a": ta.get("dim2"),
+                        "dim2_b": tb.get("dim2"),
                         "extent_bytes_a": ta["extent_bytes"],
                         "extent_bytes_b": tb["extent_bytes"],
                         "payload_sha256_a": ta["payload_sha256"],
                         "payload_sha256_b": tb["payload_sha256"],
+                        "raw_bytes_hex_a": ta.get("raw_bytes_hex", ""),
+                        "raw_bytes_hex_b": tb.get("raw_bytes_hex", ""),
+                        "values_a": list(ta.get("values") or []),
+                        "values_b": list(tb.get("values") or []),
                         "axis1_status": ax1_status,
                         "axis2_status": ax2_status,
                         "axis1_a_hex": ta["axis1"]["address_hex"] if ta.get("axis1") else None,
                         "axis1_b_hex": tb["axis1"]["address_hex"] if tb.get("axis1") else None,
                         "axis1_sha256_a": ta["axis1"]["payload_sha256"] if ta.get("axis1") else None,
                         "axis1_sha256_b": tb["axis1"]["payload_sha256"] if tb.get("axis1") else None,
+                        "axis1_type_a": ta["axis1"].get("type") if ta.get("axis1") else None,
+                        "axis1_type_b": tb["axis1"].get("type") if tb.get("axis1") else None,
+                        "axis1_count_a": ta["axis1"].get("count") if ta.get("axis1") else None,
+                        "axis1_count_b": tb["axis1"].get("count") if tb.get("axis1") else None,
+                        "axis1_monotonicity_a": ta["axis1"].get("monotonicity") if ta.get("axis1") else None,
+                        "axis1_monotonicity_b": tb["axis1"].get("monotonicity") if tb.get("axis1") else None,
+                        "axis1_values_a": list(ta["axis1"].get("values") or []) if ta.get("axis1") else [],
+                        "axis1_values_b": list(tb["axis1"].get("values") or []) if tb.get("axis1") else [],
                         "axis2_a_hex": ta["axis2"]["address_hex"] if ta.get("axis2") else None,
                         "axis2_b_hex": tb["axis2"]["address_hex"] if tb.get("axis2") else None,
+                        "axis2_sha256_a": ta["axis2"]["payload_sha256"] if ta.get("axis2") else None,
+                        "axis2_sha256_b": tb["axis2"]["payload_sha256"] if tb.get("axis2") else None,
+                        "axis2_type_a": ta["axis2"].get("type") if ta.get("axis2") else None,
+                        "axis2_type_b": tb["axis2"].get("type") if tb.get("axis2") else None,
+                        "axis2_count_a": ta["axis2"].get("count") if ta.get("axis2") else None,
+                        "axis2_count_b": tb["axis2"].get("count") if tb.get("axis2") else None,
+                        "axis2_monotonicity_a": ta["axis2"].get("monotonicity") if ta.get("axis2") else None,
+                        "axis2_monotonicity_b": tb["axis2"].get("monotonicity") if tb.get("axis2") else None,
+                        "axis2_values_a": list(ta["axis2"].get("values") or []) if ta.get("axis2") else [],
+                        "axis2_values_b": list(tb["axis2"].get("values") or []) if tb.get("axis2") else [],
+                        "call_pcs_a_hex": list(ta.get("call_pcs_hex") or []),
+                        "call_pcs_b_hex": list(tb.get("call_pcs_hex") or []),
+                        "enclosing_funcs_a_hex": list(ta.get("enclosing_funcs_hex") or []),
+                        "enclosing_funcs_b_hex": list(tb.get("enclosing_funcs_hex") or []),
+                        "reader_calls_a": list(ta.get("reader_calls") or []),
+                        "reader_calls_b": list(tb.get("reader_calls") or []),
                         "shared_enclosing_code_shapes": shared_shapes,
                         "code_shape_match": bool(shared_shapes),
                         "shared_query_ram_addrs_hex": sorted(q_a & q_b),
                         "shared_dest_ram_addrs_hex": sorted(d_a & d_b),
                         "exact_query_ram_set_match": bool(q_a) and q_a == q_b,
                         "exact_dest_ram_set_match": bool(d_a) and d_a == d_b,
+                        "cfg_proven_call_count_a": ta.get("cfg_proven_call_count", 0),
+                        "cfg_proven_call_count_b": tb.get("cfg_proven_call_count", 0),
+                        "cfg_path_consensuses_a": list(ta.get("cfg_path_consensuses") or []),
+                        "cfg_path_consensuses_b": list(tb.get("cfg_path_consensuses") or []),
+                        "cfg_concordance_statuses_a": list(ta.get("cfg_concordance_statuses") or []),
+                        "cfg_concordance_statuses_b": list(tb.get("cfg_concordance_statuses") or []),
                         "semantic_equivalence_asserted": False,
                         "is_target_proof": False,
                     }
@@ -801,6 +1167,7 @@ def compare_rom_profiles(
                                 "monotonicity": axa["monotonicity"],
                                 "min_value": axa["min_value"],
                                 "max_value": axa["max_value"],
+                                "values": list(axa.get("values") or []),
                                 "consumer_tables_a_hex": axa["consumer_tables_hex"],
                                 "consumer_tables_b_hex": axb["consumer_tables_hex"],
                             }

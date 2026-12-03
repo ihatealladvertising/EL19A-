@@ -33,7 +33,14 @@ from sh705x_discovery_v2 import atomic_write_json  # noqa: E402
 from sh705x_rom_loader import load_any_rom, read_container_bytes  # noqa: E402
 
 
-def _load_profile(rom_spec: str, *, enhanced_window: int, index_dir: Optional[Path], min_cal_addr: int) -> dict:
+def _load_profile(
+    rom_spec: str,
+    *,
+    enhanced_window: int,
+    index_dir: Optional[Path],
+    min_cal_addr: int,
+    enable_cfg: bool = True,
+) -> dict:
     rom = load_any_rom(Path(rom_spec))
     container_path = Path(rom_spec.split("!", 1)[0]) if "!" in rom_spec else Path(rom_spec)
     try:
@@ -49,6 +56,7 @@ def _load_profile(rom_spec: str, *, enhanced_window: int, index_dir: Optional[Pa
         index_dir=index_dir,
         expected_el19a_sha256=DEFAULT_EL19A_SHA256,
         min_cal_addr=min_cal_addr,
+        enable_cfg=enable_cfg,
     )
 
 
@@ -61,6 +69,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_prof.add_argument("--out", required=True, type=Path, help="Output JSON report path")
     p_prof.add_argument("--index-dir", type=Path, default=Path("INDEX"))
     p_prof.add_argument("--no-index", action="store_true")
+    p_prof.add_argument("--no-cfg", action="store_true", help="Disable bounded v0.2 CFG reader tracking")
     p_prof.add_argument("--enhanced-window", type=int, default=128)
     p_prof.add_argument("--min-cal-addr", type=lambda v: int(v, 0), default=DEFAULT_MIN_CAL_ADDR)
 
@@ -70,6 +79,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_cmp.add_argument("--include-uniform", action="store_true", help="Include uniform single-byte payloads")
     p_cmp.add_argument("--index-dir", type=Path, default=Path("INDEX"))
     p_cmp.add_argument("--no-index", action="store_true")
+    p_cmp.add_argument("--no-cfg", action="store_true", help="Disable bounded v0.2 CFG reader tracking")
     p_cmp.add_argument("--enhanced-window", type=int, default=128)
     p_cmp.add_argument("--min-cal-addr", type=lambda v: int(v, 0), default=DEFAULT_MIN_CAL_ADDR)
 
@@ -79,6 +89,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_aud.add_argument("--out", required=True, type=Path, help="Output JSON report path")
     p_aud.add_argument("--index-dir", type=Path, default=Path("INDEX"))
     p_aud.add_argument("--no-index", action="store_true")
+    p_aud.add_argument("--no-cfg", action="store_true", help="Disable bounded v0.2 CFG reader tracking")
     p_aud.add_argument("--enhanced-window", type=int, default=128)
     p_aud.add_argument("--min-cal-addr", type=lambda v: int(v, 0), default=DEFAULT_MIN_CAL_ADDR)
 
@@ -126,6 +137,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             enhanced_window=args.enhanced_window,
             index_dir=idx_dir,
             min_cal_addr=args.min_cal_addr,
+            enable_cfg=not args.no_cfg,
         )
         atomic_write_json(args.out, prof)
         print(json.dumps({"out": str(args.out), **prof["summary"]}, sort_keys=True))
@@ -139,6 +151,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 enhanced_window=args.enhanced_window,
                 index_dir=idx_dir,
                 min_cal_addr=args.min_cal_addr,
+                enable_cfg=not args.no_cfg,
             )
             for spec in args.rom
         ]
@@ -155,6 +168,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             enhanced_window=args.enhanced_window,
             index_dir=idx_dir,
             min_cal_addr=args.min_cal_addr,
+            enable_cfg=not args.no_cfg,
         )
         audit = audit_xml_against_rom_profile(args.xml, rom, profile=prof, rom_label=str(args.rom), index_dir=idx_dir)
         atomic_write_json(args.out, audit)

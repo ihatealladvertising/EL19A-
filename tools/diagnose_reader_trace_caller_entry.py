@@ -201,6 +201,120 @@ def _instruction_pc(row: Mapping[str, Any]) -> Optional[int]:
         return None
 
 
+def _row_opcode_word(row: Any, rom: bytes) -> Optional[int]:
+    """Read the 16-bit SH-2 opcode word for a parsed listing row."""
+    if isinstance(row, Sequence) and not isinstance(row, (str, bytes)) and len(row) >= 2:
+        raw = row[1]
+        if isinstance(raw, (bytes, bytearray)) and len(raw) >= 2:
+            return (raw[0] << 8) | raw[1]
+    try:
+        pc = int(row[0])
+    except (IndexError, TypeError, ValueError):
+        return None
+    if 0 <= pc and pc + 2 <= len(rom):
+        return (rom[pc] << 8) | rom[pc + 1]
+    return None
+
+
+def _is_stack_prologue_word(word: Optional[int]) -> bool:
+    """Return True for SH-2 callee-save stack-push prologue instructions."""
+    if word is None:
+        return False
+    if word in (0x4F22, 0x4F13, 0x4F12, 0x4F02):  # sts.l pr/macl/mach or stc.l gbr @-r15
+        return True
+    if (word & 0xFF0F) == 0x2F06 and ((word >> 4) & 0xF) >= 8:  # mov.l r8..r14, @-r15
+        return True
+    return False
+
+
+def find_post_rts_subroutine_entries(
+    fn_rows: Sequence[Any],
+    rom: bytes,
+    primary_entry_pc: int,
+    primary_decoded_pcs: set[int],
+) -> List[Tuple[int, str]]:
+    """Find candidate post-RTS subroutine entries inside a multi-routine listing symbol.
+
+    A candidate entry is emitted only after an ``rts`` + delay-slot boundary has
+    been crossed inside the same ``sub_*`` block and only at instructions not
+    already decoded by the primary CFG. Entries require either an explicit SH-2
+    callee-save prologue word or the first instruction after a literal-pool/data gap.
+    """
+    candidates: List[Tuple[int, str]] = []
+    seen_entries: set[int] = set()
+    last_rts_ea: Optional[int] = None
+    prev_end: Optional[int] = None
+
+    for row in sorted(fn_rows, key=lambda item: int(item[0])):
+        try:
+            ea = int(row[0])
+        except (IndexError, TypeError, ValueError):
+            continue
+        raw = row[1] if len(row) >= 2 and isinstance(row[1], (bytes, bytearray)) else b""
+        word = _row_opcode_word(row, rom)
+        insn_len = len(raw) if len(raw) >= 2 else 2
+
+        if (
+            ea > primary_entry_pc
+            and ea not in primary_decoded_pcs
+            and ea not in seen_entries
+            and last_rts_ea is not None
+            and ea >= last_rts_ea + 4
+        ):
+            has_gap = prev_end is not None and ea > prev_end
+            if _is_stack_prologue_word(word):
+                candidates.append((ea, "post_rts_stack_prologue"))
+                seen_entries.add(ea)
+                last_rts_ea = None
+            elif has_gap:
+                candidates.append((ea, "post_rts_pool_gap"))
+                seen_entries.add(ea)
+                last_rts_ea = None
+
+        if word == 0x000B:  # rts
+            last_rts_ea = ea
+        prev_end = ea + insn_len
+
+    return candidates
+
+
+def _classify_call_states(
+    cfg: Optional[Mapping[str, Any]],
+    call_pc: int,
+) -> Tuple[bool, List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]]]:
+    blocks = list((cfg or {}).get("blocks") or [])
+    instructions = [
+        instruction
+        for block in blocks
+        for instruction in (block.get("instructions") or [])
+    ]
+    call_decoded = any(_instruction_pc(instruction) == call_pc for instruction in instructions)
+    call_states = [
+        dict(state)
+        for state in (cfg or {}).get("call_site_states", [])
+        if _instruction_pc(state) == call_pc
+    ]
+    unresolved_callee_states = [
+        state for state in call_states
+        if state.get("unresolved_callee_ancestry")
+        or state.get("path_status") == "unresolved_callee_return_path"
+    ]
+    proven_states = [
+        state for state in call_states
+        if not (
+            state.get("unresolved_callee_ancestry")
+            or state.get("path_status") in ("unresolved_callee_return_path", "unresolved_back_edge")
+            or state.get("path_basis") == "unresolved"
+            or state.get("path_confidence") == "unknown"
+        )
+    ]
+    unresolved_other_states = [
+        state for state in call_states
+        if state not in proven_states and state not in unresolved_callee_states
+    ]
+    return call_decoded, call_states, proven_states, unresolved_callee_states, unresolved_other_states
+
+
 def diagnose_cfg(
     rom: bytes,
     records: List[Dict[str, Any]],
@@ -209,18 +323,52 @@ def diagnose_cfg(
     helper_effects: Optional[Mapping[int, Mapping[str, Any]]] = None,
     indirect_call_targets: Optional[Mapping[int, Mapping[str, Any]]] = None,
     cfg_builder=None,
-    max_blocks: int = 128,
-    max_instructions: int = 64,
+    max_blocks: int = 512,
+    max_instructions: int = 256,
     continue_after_unknown_callee: bool = False,
+    recover_post_rts_subroutines: bool = True,
 ) -> Tuple[Dict[str, int], List[Dict[str, Any]]]:
     """Build one bounded CFG per caller and report exact call-PC reachability."""
     function_by_pc, entry_by_function = build_function_entry_index(code_lines)
+    rows_by_function: Dict[str, List[Any]] = defaultdict(list)
+    for row in code_lines:
+        if not isinstance(row, Sequence) or isinstance(row, (str, bytes)) or len(row) < 5:
+            continue
+        fn = str(row[4] or "").strip()
+        if fn and fn.casefold() not in {"unknown", "none"}:
+            rows_by_function[fn].append(row)
+
     builder = cfg_builder or build_bounded_cfg
     cache: Dict[Tuple[str, int], Mapping[str, Any]] = {}
+    post_rts_cache: Dict[Tuple[str, int], List[Tuple[int, str]]] = {}
+    decoded_pcs_cache: Dict[Tuple[str, int], set[int]] = {}
     function_rows: Dict[str, Dict[str, Any]] = {}
     mapped = exact = decoded_without_state = not_decoded = 0
     reached = candidate_after_unknown_callee = other_unresolved_path = 0
+    post_rts_exact = post_rts_reached = post_rts_cand = post_rts_other = 0
     state_rows = unresolved_callee_state_rows = 0
+
+    def _get_cfg(fn_name: str, start_pc: int) -> Mapping[str, Any]:
+        key = (fn_name, start_pc)
+        if key not in cache:
+            cache[key] = builder(
+                rom,
+                start_pc,
+                helper_effects_by_ea=dict(helper_effects or {}),
+                indirect_call_targets_by_pc=dict(indirect_call_targets or {}),
+                max_blocks=max_blocks,
+                max_instructions_per_block=max_instructions,
+                default_evidence_ref="ev:cfg-backend-decode",
+                continue_after_unknown_callee=continue_after_unknown_callee,
+            )
+            decoded_pcs_cache[key] = {
+                pc
+                for blk in (cache[key].get("blocks") or [])
+                for insn in (blk.get("instructions") or [])
+                for pc in (_instruction_pc(insn),)
+                if pc is not None
+            }
+        return cache[key]
 
     for record in records:
         try:
@@ -231,68 +379,79 @@ def diagnose_cfg(
         entry = entry_by_function.get(function) if function else None
         record["caller_function"] = function
         record["caller_entry_pc"] = pc_text(entry) if entry is not None else ""
+        record["entry_basis"] = "primary_function_entry"
+        record["caller_subroutine_entry_pc"] = record["caller_entry_pc"]
 
         cfg = None
         if function and entry is not None:
             mapped += 1
-            key = (function, entry)
-            if key not in cache:
-                cache[key] = builder(
+            cfg = _get_cfg(function, entry)
+
+        call_decoded, call_states, proven_states, unresolved_callee_states, unresolved_other_states = (
+            _classify_call_states(cfg, call_pc)
+        )
+        effective_cfg = cfg
+        recovered_basis: Optional[str] = None
+        recovered_entry_pc: Optional[int] = None
+
+        if (
+            recover_post_rts_subroutines
+            and function
+            and entry is not None
+            and not call_states
+            and call_pc > entry
+        ):
+            pkey = (function, entry)
+            if pkey not in post_rts_cache:
+                post_rts_cache[pkey] = find_post_rts_subroutine_entries(
+                    rows_by_function.get(function, ()),
                     rom,
                     entry,
-                    helper_effects_by_ea=dict(helper_effects or {}),
-                    indirect_call_targets_by_pc=dict(indirect_call_targets or {}),
-                    max_blocks=max_blocks,
-                    max_instructions_per_block=max_instructions,
-                    default_evidence_ref="ev:cfg-backend-decode",
-                    continue_after_unknown_callee=continue_after_unknown_callee,
+                    decoded_pcs_cache.get(pkey, set()),
                 )
-            cfg = cache[key]
+            for cand_pc, cand_basis in reversed(post_rts_cache[pkey]):
+                if cand_pc > call_pc:
+                    continue
+                sub_cfg = _get_cfg(function, cand_pc)
+                s_dec, s_states, s_prov, s_unres, s_other = _classify_call_states(sub_cfg, call_pc)
+                if s_states:
+                    call_decoded = s_dec
+                    call_states = s_states
+                    proven_states = s_prov
+                    unresolved_callee_states = s_unres
+                    unresolved_other_states = s_other
+                    effective_cfg = sub_cfg
+                    recovered_basis = cand_basis
+                    recovered_entry_pc = cand_pc
+                    record["entry_basis"] = "post_rts_subroutine_entry"
+                    record["caller_subroutine_entry_pc"] = pc_text(cand_pc)
+                    break
 
-        blocks = list((cfg or {}).get("blocks") or [])
-        instructions = [
-            instruction
-            for block in blocks
-            for instruction in (block.get("instructions") or [])
-        ]
-        call_decoded = any(_instruction_pc(instruction) == call_pc for instruction in instructions)
-        call_states = [
-            state
-            for state in (cfg or {}).get("call_site_states", [])
-            if _instruction_pc(state) == call_pc
-        ]
-
-        unresolved_callee_states = [
-            state for state in call_states
-            if state.get("unresolved_callee_ancestry")
-            or state.get("path_status") == "unresolved_callee_return_path"
-        ]
-        proven_states = [
-            state for state in call_states
-            if not (
-                state.get("unresolved_callee_ancestry")
-                or state.get("path_status") in ("unresolved_callee_return_path", "unresolved_back_edge")
-                or state.get("path_basis") == "unresolved"
-                or state.get("path_confidence") == "unknown"
-            )
-        ]
-        unresolved_other_states = [
-            state for state in call_states
-            if state not in proven_states and state not in unresolved_callee_states
-        ]
         state_rows += len(call_states)
         unresolved_callee_state_rows += len(unresolved_callee_states)
         if call_states:
-            reached += 1
-            if proven_states:
-                exact += 1
-                status = "EXACT_CALL_SITE_STATE_REACHED"
-            elif unresolved_callee_states:
-                candidate_after_unknown_callee += 1
-                status = "CALL_SITE_STATE_REACHED_WITH_UNRESOLVED_CALLEE_RETURN"
+            if recovered_basis is not None:
+                post_rts_reached += 1
+                if proven_states:
+                    post_rts_exact += 1
+                    status = "POST_RTS_SUBROUTINE_STATE_REACHED"
+                elif unresolved_callee_states:
+                    post_rts_cand += 1
+                    status = "POST_RTS_SUBROUTINE_STATE_WITH_UNRESOLVED_CALLEE_RETURN"
+                else:
+                    post_rts_other += 1
+                    status = "POST_RTS_SUBROUTINE_STATE_WITH_UNRESOLVED_PATH"
             else:
-                other_unresolved_path += 1
-                status = "CALL_SITE_STATE_REACHED_WITH_UNRESOLVED_PATH"
+                reached += 1
+                if proven_states:
+                    exact += 1
+                    status = "EXACT_CALL_SITE_STATE_REACHED"
+                elif unresolved_callee_states:
+                    candidate_after_unknown_callee += 1
+                    status = "CALL_SITE_STATE_REACHED_WITH_UNRESOLVED_CALLEE_RETURN"
+                else:
+                    other_unresolved_path += 1
+                    status = "CALL_SITE_STATE_REACHED_WITH_UNRESOLVED_PATH"
         elif call_decoded:
             decoded_without_state += 1
             status = "CALL_PC_DECODED_BUT_NO_CALL_STATE_EMITTED"
@@ -303,11 +462,20 @@ def diagnose_cfg(
             not_decoded += 1
             status = "CFG_DID_NOT_DECODE_CALL_PC"
 
-        unknown = list((cfg or {}).get("unknown_transitions") or [])
-        unsupported = list((cfg or {}).get("unsupported_transitions") or [])
-        boundaries = list((cfg or {}).get("boundaries") or [])
+        blocks = list((effective_cfg or {}).get("blocks") or [])
+        instructions = [
+            instruction
+            for block in blocks
+            for instruction in (block.get("instructions") or [])
+        ]
+        unknown = list((effective_cfg or {}).get("unknown_transitions") or [])
+        unsupported = list((effective_cfg or {}).get("unsupported_transitions") or [])
+        boundaries = list((effective_cfg or {}).get("boundaries") or [])
         diag = {
             "status": status,
+            "entry_basis": record["entry_basis"],
+            "post_rts_entry_kind": recovered_basis,
+            "caller_subroutine_entry_pc": pc_text(recovered_entry_pc) if recovered_entry_pc is not None else record["caller_entry_pc"],
             "call_pc_decoded": call_decoded,
             "matching_call_site_state_count": len(call_states),
             "matching_proven_call_site_state_count": len(proven_states),
@@ -318,13 +486,18 @@ def diagnose_cfg(
             "unknown_transition_count": len(unknown),
             "unsupported_transition_count": len(unsupported),
             "boundary_count": len(boundaries),
-            "merge_count": len((cfg or {}).get("merges") or []),
+            "merge_count": len((effective_cfg or {}).get("merges") or []),
             "first_unknown_transitions": unknown[:3],
             "first_unsupported_transitions": unsupported[:3],
         }
         record["caller_cfg_diagnostic"] = diag
 
         if function and function not in function_rows:
+            p_blocks = list((cfg or {}).get("blocks") or [])
+            p_insns = [insn for b in p_blocks for insn in (b.get("instructions") or [])]
+            p_unknown = list((cfg or {}).get("unknown_transitions") or [])
+            p_unsup = list((cfg or {}).get("unsupported_transitions") or [])
+            p_bounds = list((cfg or {}).get("boundaries") or [])
             function_rows[function] = {
                 "caller_function": function,
                 "caller_entry_pc": record["caller_entry_pc"],
@@ -333,36 +506,42 @@ def diagnose_cfg(
                 "cfg_exact_call_states": 0,
                 "cfg_candidate_call_states": 0,
                 "cfg_other_unresolved_path_states": 0,
-                **{
-                    field: diag[field]
-                    for field in (
-                        "block_count",
-                        "decoded_instruction_count",
-                        "unknown_transition_count",
-                        "unsupported_transition_count",
-                        "boundary_count",
-                        "merge_count",
-                        "first_unknown_transitions",
-                        "first_unsupported_transitions",
-                    )
-                },
+                "post_rts_subroutine_exact_states": 0,
+                "post_rts_subroutine_candidate_states": 0,
+                "block_count": len(p_blocks),
+                "decoded_instruction_count": len(p_insns),
+                "unknown_transition_count": len(p_unknown),
+                "unsupported_transition_count": len(p_unsup),
+                "boundary_count": len(p_bounds),
+                "merge_count": len((cfg or {}).get("merges") or []),
+                "first_unknown_transitions": p_unknown[:3],
+                "first_unsupported_transitions": p_unsup[:3],
             }
         if function:
             summary = function_rows[function]
             summary["cfg_record_count"] += 1
             summary["cfg_call_records_decoded"] += int(call_decoded)
-            summary["cfg_exact_call_states"] += len(proven_states)
-            summary["cfg_candidate_call_states"] += len(unresolved_callee_states)
-            summary["cfg_other_unresolved_path_states"] += len(unresolved_other_states)
+            if recovered_basis is not None:
+                summary["post_rts_subroutine_exact_states"] += len(proven_states)
+                summary["post_rts_subroutine_candidate_states"] += len(unresolved_callee_states)
+            else:
+                summary["cfg_exact_call_states"] += len(proven_states)
+                summary["cfg_candidate_call_states"] += len(unresolved_callee_states)
+                summary["cfg_other_unresolved_path_states"] += len(unresolved_other_states)
 
     counts = {
         "canonical_call_records": len(records),
         "records_with_caller_function": mapped,
-        "unique_caller_functions": len(cache),
+        "unique_caller_functions": len({fn for fn, _ in cache}),
+        "unique_cfg_entry_pcs": len(cache),
         "exact_call_site_states": exact,
         "call_site_states_reached_from_entry": reached,
         "candidate_call_site_states_after_unresolved_callee_return": candidate_after_unknown_callee,
         "call_site_states_with_other_unresolved_path": other_unresolved_path,
+        "post_rts_subroutine_exact_call_site_states": post_rts_exact,
+        "post_rts_subroutine_reached_from_entry": post_rts_reached,
+        "post_rts_subroutine_candidate_after_unresolved_callee_return": post_rts_cand,
+        "post_rts_subroutine_other_unresolved_path": post_rts_other,
         "call_site_state_rows": state_rows,
         "candidate_call_site_state_rows_after_unresolved_callee_return": unresolved_callee_state_rows,
         "call_pcs_decoded_without_state": decoded_without_state,
@@ -430,7 +609,8 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     per_call_fields = [
         "record_id", "target_ea", "call_pc", "helper_ea", "helper_kind",
-        "caller_function", "caller_entry_pc", "cfg_status", "cfg_call_pc_decoded",
+        "caller_function", "caller_entry_pc", "entry_basis", "caller_subroutine_entry_pc",
+        "cfg_status", "cfg_call_pc_decoded",
         "cfg_block_count", "cfg_instruction_count", "cfg_unknown_transition_count",
         "cfg_unsupported_transition_count", "cfg_boundary_count",
         "linear_static_flow_status", "linear_static_flow_match_count",
@@ -447,6 +627,8 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
             "helper_kind": row.get("helper_kind") or "",
             "caller_function": row.get("caller_function") or "",
             "caller_entry_pc": row.get("caller_entry_pc") or "",
+            "entry_basis": row.get("entry_basis") or "primary_function_entry",
+            "caller_subroutine_entry_pc": row.get("caller_subroutine_entry_pc") or "",
             "cfg_status": diag.get("status"),
             "cfg_call_pc_decoded": diag.get("call_pc_decoded"),
             "cfg_block_count": diag.get("block_count"),
@@ -468,8 +650,10 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
 
     function_fields = [
         "caller_function", "caller_entry_pc", "cfg_record_count",
-        "cfg_call_records_decoded", "cfg_exact_call_states", "block_count",
-        "decoded_instruction_count", "unknown_transition_count",
+        "cfg_call_records_decoded", "cfg_exact_call_states",
+        "cfg_candidate_call_states", "cfg_other_unresolved_path_states",
+        "post_rts_subroutine_exact_states", "post_rts_subroutine_candidate_states",
+        "block_count", "decoded_instruction_count", "unknown_transition_count",
         "unsupported_transition_count", "boundary_count", "merge_count",
         "first_unknown_transitions", "first_unsupported_transitions",
     ]
@@ -563,8 +747,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--prior-batch", type=Path, default=PRIOR_BATCH_DEFAULT)
     parser.add_argument("--output-dir", type=Path, default=OUT_DEFAULT)
     parser.add_argument("--work-order", default="WO70130")
-    parser.add_argument("--max-blocks", type=int, default=128)
-    parser.add_argument("--max-instructions", type=int, default=64)
+    parser.add_argument("--max-blocks", type=int, default=512)
+    parser.add_argument("--max-instructions", type=int, default=256)
     return parser
 
 

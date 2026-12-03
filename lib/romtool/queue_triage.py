@@ -68,12 +68,13 @@ def triage_unmatched_queue(
     idx = load_image_index_lookup(image_index_tsv)
     by_id = idx["by_id"]
 
+    claims_loaded = bool(external_claims_tsv is not None and external_claims_tsv.exists())
     claims_by_pn: Dict[str, List[dict]] = {}
-    if external_claims_tsv is not None and external_claims_tsv.exists():
+    if claims_loaded and external_claims_tsv is not None:
         for c in _read_tsv(external_claims_tsv):
             pn = (c.get("part_number") or c.get("ecu_part_number") or "").strip().upper()
             if pn:
-                claims_by_pn.setdefault(pn, []).append(c)
+                claims_by_pn.setdefault(pn, []).append(dict(c))
 
     cpu_counts: Counter = Counter()
     fg_cpu_counts: Counter = Counter()
@@ -100,6 +101,17 @@ def triage_unmatched_queue(
         obs_count = int(row.get("full_geometry_table_observation_count") or 0)
         ext_claims = int(row.get("external_claim_count") or 0)
         rank = int(row.get("rank") or 0)
+        pn_str = (row.get("part_number") or "").strip()
+        matched_claim_rows = [dict(c) for c in claims_by_pn.get(pn_str.upper(), [])]
+        claim_sources = sorted(
+            {
+                str(c.get("source_type") or "").strip()
+                for c in matched_claim_rows
+                if str(c.get("source_type") or "").strip()
+            }
+        )
+        matched_claim_count = len(matched_claim_rows)
+        claim_discrepancy = (ext_claims - matched_claim_count) if claims_loaded else None
 
         cpu_key = ";".join(sorted(cpus)) or "UNSPECIFIED_CPU"
         cpu_counts[cpu_key] += 1
@@ -108,7 +120,7 @@ def triage_unmatched_queue(
 
         if require_full_geometry and fg_count <= 0:
             continue
-        if zero_claims_only and ext_claims > 0:
+        if zero_claims_only and (ext_claims > 0 or matched_claim_count > 0):
             continue
         if cpu_filter and not any(cpu_filter.upper() in c.upper() for c in cpus):
             continue
@@ -116,11 +128,15 @@ def triage_unmatched_queue(
         enriched.append(
             {
                 "rank": rank,
-                "part_number": (row.get("part_number") or "").strip(),
+                "part_number": pn_str,
                 "suffix": (row.get("suffix") or "").strip(),
                 "full_geometry_image_count": fg_count,
                 "full_geometry_table_observation_count": obs_count,
                 "external_claim_count": ext_claims,
+                "matched_external_claim_rows": matched_claim_count,
+                "claim_count_discrepancy": claim_discrepancy,
+                "claim_sources": claim_sources,
+                "external_claims": matched_claim_rows,
                 "distinct_decoded_rom_hash_count": int(row.get("distinct_decoded_rom_hash_count") or 0),
                 "cpu_tags": sorted(cpus),
                 "fid_values": sorted(fids),
@@ -148,7 +164,13 @@ def triage_unmatched_queue(
         "summary": {
             "total_unmatched_rows": len(unmatched_rows),
             "image_index_rows": idx["row_count"],
+            "external_claims_loaded": claims_loaded,
+            "external_claim_rows_loaded": sum(len(v) for v in claims_by_pn.values()),
             "selected_count": len(enriched),
+            "targets_with_matched_claims": sum(1 for r in enriched if r["matched_external_claim_rows"] > 0),
+            "targets_with_claim_count_discrepancy": sum(
+                1 for r in enriched if r["claim_count_discrepancy"] not in (None, 0)
+            ),
             "full_geometry_total": sum(fg_cpu_counts.values()),
             "cpu_distribution_all": dict(sorted(cpu_counts.items())),
             "cpu_distribution_full_geometry": dict(sorted(fg_cpu_counts.items())),
