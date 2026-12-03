@@ -1396,6 +1396,18 @@ def build_bounded_cfg(
                         post_regs[ret_r] = None
                         post_orig[ret_r] = f"lookup_return_0x{callee_ea:05X}@0x{branch_pc:05X}"
                     next_gbr = bool(gbr_valid and effect.get("preserves_gbr", False))
+                    memory_status = effect.get("memory_effects_status")
+                    memory_effects = effect.get("memory_effects") or {}
+                    memory_writes = list(memory_effects.get("writes", ()))
+                    possible_memory_writes = []
+                    for write in memory_writes:
+                        condition = str(write.get("condition", ""))
+                        if condition == "R0 == 0" and slot_regs.get(0) is not None and (slot_regs[0] & 0xFFFFFFFF) != 0:
+                            continue
+                        possible_memory_writes.append(write)
+                    memory_status_for_call = memory_status
+                    if memory_status == "partial_known_conditional_write" and memory_writes and not possible_memory_writes:
+                        memory_status_for_call = "no_write_on_this_path"
                     ret_edge_id = _next_edge_id("return")
                     ret_blk_id = f"blk-{fall_pc:05X}"
                     edges.append({
@@ -1407,14 +1419,18 @@ def build_bounded_cfg(
                         "confidence": "medium",
                         "relation": f"returns_from_sub_{callee_ea:05X}",
                         "helper_effect_id": effect.get("effect_id"),
-                        "memory_effects_status": effect.get("memory_effects_status"),
-                        "memory_effects": effect.get("memory_effects"),
+                        "memory_effects_status": memory_status,
+                        "memory_effects_status_for_call": memory_status_for_call,
+                        "memory_effects": memory_effects,
                         "evidence_refs": sorted(set(
                             [default_evidence_ref] + list(effect.get("evidence_refs", ()))
                         )),
                     })
-                    memory_status = effect.get("memory_effects_status")
-                    if memory_status and memory_status not in ("proven_no_writes", "proven_no_persistent_writes"):
+                    if (
+                        memory_status
+                        and memory_status not in ("proven_no_writes", "proven_no_persistent_writes", "no_write_on_this_path")
+                        and (not memory_writes or possible_memory_writes)
+                    ):
                         boundaries.append({
                             "boundary_id": f"helper-memory-effects-unresolved-0x{branch_pc:05X}",
                             "at_node": None,
