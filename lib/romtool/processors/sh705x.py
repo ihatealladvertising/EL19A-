@@ -118,6 +118,8 @@ def instruction_support(word: int) -> dict:
         or (word & 0xF0FF) in (0x0012, 0x001A)
         # SHAR Rn and DT Rn have explicit GPR effects; T remains untracked.
         or (word & 0xF0FF) in (0x4021, 0x4010)
+        # ROTCR depends on untracked T; LDC Rm,SR writes untracked status state.
+        or (word & 0xF0FF) in (0x4024, 0x400E)
         # OR, XTRCT, MULU.W and CMP/EQ register-register forms.
         or (word & 0xF00F) in (0x200B, 0x200D, 0x200E, 0x3000)
         # STC SR,Rn reads the untracked status register.
@@ -813,6 +815,20 @@ def _step_simple_state(
             "pc": pc, "kind": "arithmetic_operation", "operation": operation,
             "destination_register": f"R{n}", "source_register": f"R{m}",
             "t_flag_modelled": False,
+        })
+    elif (word & 0xF0FF) == 0x4024:
+        # ROTCR Rn consumes T and writes T; without T state Rn is unknown.
+        nxt[n] = None
+        nxt_org[n] = "unknown"
+        transforms.append({
+            "pc": pc, "kind": "condition_code_operation", "operation": "ROTCR",
+            "destination_register": f"R{n}", "t_flag_modelled": False,
+        })
+    elif (word & 0xF0FF) == 0x400E:
+        transforms.append({
+            "pc": pc, "kind": "system_register_write", "register": "SR",
+            "operation": "LDC", "source_register": f"R{n}",
+            "source_value": nxt.get(n), "t_flag_modelled": False,
         })
     elif (word & 0xF0FF) == 0x4021:
         if nxt.get(n) is not None:
