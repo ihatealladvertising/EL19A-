@@ -36,6 +36,30 @@ def norm_addr(v):
     return "0x%X" % int(str(v), 16)
 
 
+def normalize_family_args(families, rows):
+    """Resolve family names against donor metadata and remove repeated CLI inputs."""
+    canonical = {}
+    for row in rows:
+        name = clean(row.get("donor_rom", ""))
+        if name:
+            canonical.setdefault(name.casefold(), name)
+    selected = []
+    seen = set()
+    for raw in families:
+        key = clean(raw).casefold()
+        if not key:
+            continue
+        if key not in canonical:
+            raise ValueError("unknown donor family: %s" % clean(raw))
+        family = canonical[key]
+        if family.casefold() not in seen:
+            seen.add(family.casefold())
+            selected.append(family)
+    if not selected:
+        raise ValueError("at least one known donor family is required")
+    return selected
+
+
 def build_anchors(rows, families, crosswalk_rows):
     by_family_symbol = defaultdict(lambda: defaultdict(list))
     for r in crosswalk_rows:
@@ -230,8 +254,16 @@ def main():
     args = ap.parse_args()
 
     rows = read_tsv(args.donor_metadata)
+    try:
+        families = normalize_family_args(args.family, rows)
+    except ValueError as exc:
+        ap.error(str(exc))
     crosswalk_rows = read_tsv(args.crosswalk) if args.crosswalk else []
-    selected_crosswalk = [r for r in crosswalk_rows if r.get("donor_family") in args.family]
+    family_keys = {family.casefold() for family in families}
+    selected_crosswalk = [
+        r for r in crosswalk_rows
+        if str(r.get("donor_family") or "").casefold() in family_keys
+    ]
 
     input_hashes = {
         "donor_metadata": sha256_file(args.donor_metadata),
@@ -241,7 +273,7 @@ def main():
 
     all_anchors = []
     all_brackets = []
-    for family in args.family:
+    for family in families:
         anchors, brackets = build_anchors(rows, [family], selected_crosswalk)
         # filter small groups
         anchors = [a for a in anchors if a["symbol_count"] >= args.min_group_size]

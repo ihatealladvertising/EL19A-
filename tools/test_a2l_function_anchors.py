@@ -52,6 +52,20 @@ class TestA2LFunctionAnchors(unittest.TestCase):
         self.assertEqual(brackets[0]["target_crosswalk_rows"], 1)
         self.assertEqual(sum(b["target_crosswalk_rows"] for b in brackets), 1)
 
+    def test_duplicate_family_arguments_are_normalized(self):
+        rows = self.make_rows() + [
+            {"donor_rom": "CF48D", "object_name": "Map", "address": "0x30",
+             "function_group": "Map", "source_hash": "h3", "object_kind": "TABLE",
+             "byte_extent": "", "storage_type": "", "value_conversion": "",
+             "value_units": "", "raw_formula": "", "axis_1_ref": "", "axis_2_ref": ""}
+        ]
+        self.assertEqual(
+            afa.normalize_family_args(["V6", "CF48D", "CF48D", "v6"], rows),
+            ["V6", "CF48D"],
+        )
+        with self.assertRaisesRegex(ValueError, "unknown donor family"):
+            afa.normalize_family_args(["MISSING"], rows)
+
     def test_output_determinism(self):
         rows = self.make_rows()
         with tempfile.TemporaryDirectory() as d:
