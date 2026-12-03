@@ -1,0 +1,66 @@
+{
+  "address_dispersion_diagnostic": {
+    "adjacent_within_function_gap_count": 4825,
+    "gap_bytes": {
+      "max": 31187,
+      "min": 0,
+      "p50": 4,
+      "p75": 208,
+      "p90": 1260,
+      "p95": 3929,
+      "p99": 22386
+    },
+    "interpretation": "descriptive only; no address interpolation or inferred function assignment"
+  },
+  "bracket_policy": {
+    "disposition": "retain v1.1 only as historical baseline; use exact native FUNCTION_LIST members, never broad min/max interval inference",
+    "v1_1_nearest_group_accuracy_baseline": 0.105116,
+    "v1_2_address_interpolation": "NOT_IMPLEMENTED"
+  },
+  "donor_family": "V6",
+  "input_hashes": {
+    "a2l_sha256": "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88",
+    "candidate_crosswalk_sha256": "1970c777b185b689fd3173b275a1a776d777dad2f36c0705549987ab92cd7b75"
+  },
+  "native_function_list": {
+    "anchor_function_count": 318,
+    "anchors_including_empty_declarations": 366,
+    "declared_function_count": 366,
+    "function_list_edge_count": 5143,
+    "functions_with_membership": 318,
+    "functions_without_membership": 48,
+    "symbol_records": 21635,
+    "symbols_with_membership": 3440,
+    "symbols_with_multiple_memberships": 923,
+    "unresolved_function_names": []
+  },
+  "output_hashes": {
+    "anchors_jsonl_sha256": "59abf5926db20589673982691952d0afb1187502243eb853146457e7622cfd6b",
+    "donor_target_crosswalk_tsv_sha256": "885e1e6b01f142f0b457570abce761b7408af3417b315d70fdcd66abc2c6ccb2",
+    "memberships_tsv_sha256": "319be4e498661027b0495c0e74ce61280050d1c778128372fec159981d6fcc48",
+    "reconciliation_md_sha256": "e000814bf6f7fee942532376dc4cbcea2fb24f557f6e3ce70cdcf5f35eaabb48"
+  },
+  "schema": "a2l-native-function-anchors-summary-v1.2",
+  "source_identity": {
+    "a2l_sha256": "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88",
+    "a2l_source_path": "EVIDENCE/64811000p2_m.a2l",
+    "paired_rom_sha256": "8cf39f78efc67f6ae162386454c121fcc6be4771fd624150ca7c2b4102679c0a",
+    "pairing_basis": "USER_CONFIRMED_AND_ALL_4614_A2L_EXTENTS_VERIFIED",
+    "processor_identity": "SH7058RFCC NO EXTERNAL ROM",
+    "v6_positive_symbol_rows": 48
+  },
+  "target_symbol_candidates": {
+    "false_friend_controls": 30,
+    "positive_hypothesis_pairs": 89,
+    "semantic_disposition_counts": {
+      "DONOR_HYPOTHESIS_ONLY": 89,
+      "FALSE_FRIEND": 30
+    },
+    "unique_target_symbol_pairs": 119,
+    "v6_exact_symbol_address_matches": 48,
+    "v6_matches_with_native_function_list": 45,
+    "v6_matches_without_native_function_list": 3,
+    "v6_native_function_membership_edges": 162,
+    "v6_rows_with_ambiguous_or_missing_a2l_match": 0
+  }
+}
