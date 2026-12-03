@@ -893,6 +893,16 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertEqual(eff_e10["register_effects"]["clobbers"], ["R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7"])
         self.assertEqual(eff_e10["register_effects"]["preserves"], ["GBR", "R8", "R9", "R10", "R11", "R12", "R13", "R14"])
 
+        # The shared DIV1 helper and explicit-axis UBYTE wrapper have proven register effects.
+        eff_23700 = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x23700)
+        self.assertTrue(eff_23700["register_effects_proven"])
+        self.assertEqual(eff_23700["register_effects"]["clobbered_registers"], [0, 1])
+        self.assertEqual(eff_23700["memory_effects_status"], "proven_no_persistent_writes")
+        eff_22efc = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x22EFC)
+        self.assertTrue(eff_22efc["register_effects_proven"])
+        self.assertEqual(eff_22efc["register_effects"]["clobbered_registers"], list(range(8)))
+        self.assertEqual(eff_22efc["memory_effects_status"], "proven_no_persistent_writes")
+
         # HE-21BE4 has the same bounded GPR preservation, with its own exact listing path.
         eff_21be4 = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x21BE4)
         self.assertIsNotNone(eff_21be4)
@@ -924,7 +934,7 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         # Only exact-ROM 0x21AC0, 0x22E10 and 0x22DF8 enter proven_helper_effects_for_rom.
         self.assertEqual(
             set(proven_helper_effects_for_rom("SH7058", EL19A_ROM_SHA256)),
-            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8},
+            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700},
         )
 
         # HE-22FAC and HE-22B44 still have unknown register effects.
