@@ -26,7 +26,7 @@ MEMBER = "synthetic_stage16.lst"
 
 def make_listing():
     lines = []
-    helpers = ("sub_22E10", "sub_22FAC", "sub_22B44", "sub_22DF8", "sub_233CC", "sub_2340C", "sub_231C8", "sub_21AC0", "sub_21BE4", "sub_22EFC", "sub_23700", "sub_22E60", "sub_22E7C", "sub_22F28", "sub_22F54", "sub_22F80", "sub_223FC", "sub_223FE", "sub_228F0", "sub_224EC", "sub_22C00", "sub_22E28")
+    helpers = ("sub_22E10", "sub_22FAC", "sub_22B44", "sub_22DF8", "sub_233CC", "sub_2340C", "sub_231C8", "sub_21AC0", "sub_21BE4", "sub_22EFC", "sub_23700", "sub_22E60", "sub_22E7C", "sub_22F28", "sub_22F54", "sub_22F80", "sub_223FC", "sub_223FE", "sub_228F0", "sub_224EC", "sub_22C00", "sub_22E28", "sub_2319C")
     for index, helper in enumerate(helpers):
         # Keep synthetic helper code outside the real helper-entry window region.
         start = 0x26000 + (index * 0x100)
@@ -119,7 +119,7 @@ class ListingSourceTests(unittest.TestCase):
             "sub_21BE4", "sub_22EFC", "sub_23700",
             "sub_22E60", "sub_22E7C", "sub_22F28", "sub_22F54", "sub_22F80",
             "sub_223FC", "sub_223FE", "sub_228F0", "sub_224EC",
-            "sub_22C00", "sub_22E28",
+            "sub_22C00", "sub_22E28", "sub_2319C",
         })
         self.assertEqual(
             set(windows["helper_entry_points"]),
@@ -133,6 +133,7 @@ class ListingSourceTests(unittest.TestCase):
         self.assertEqual(set(windows["call_sites"]), {"0x85B2E", "0x648D8", "0x5B3C0"})
         self.assertEqual(windows["helper_functions"]["sub_22B44"]["instruction_count"], 2)
         self.assertEqual(windows["helper_functions"]["sub_22E28"]["instruction_count"], 2)
+        self.assertEqual(windows["helper_functions"]["sub_2319C"]["instruction_count"], 2)
         self.assertEqual(
             windows["helper_functions"]["sub_22E28"]["instructions"][0]["pc"],
             0x27500,
