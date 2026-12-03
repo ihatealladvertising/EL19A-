@@ -780,7 +780,7 @@ def _step_simple_state(
     elif (word & 0xF0FF) == 0x4021:
         if nxt.get(n) is not None:
             value = nxt[n] & 0xFFFFFFFF
-            nxt[n] = ((value >> 1) | (value & 0x80000000)) & 0xFFFFFFFF
+            nxt[n] = ((value >> 1) | (value & (1 << 31))) & 0xFFFFFFFF
         transforms.append({
             "pc": pc, "kind": "shift", "register": f"R{n}",
             "bits": -1, "arithmetic": True, "t_flag_modelled": False,
