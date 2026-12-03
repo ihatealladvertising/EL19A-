@@ -14,7 +14,7 @@ The initial `candidate_register.csv` and `EVIDENCE/open_leads.csv` are compact h
 The user-authorized full-definition starting point remains:
 `CALIBRATIONS/EL19A_best_guess_provisional_full_definition.xml`.
 
-It is the **selected best-guess baseline**. Preserve it unchanged and refine the separate successor XML. The EL19A definition is a concrete, reachable deliverable and must progress in parallel with the SH705x workbench; do not wait for the generic toolchain to be complete. The current successor is an iterative working definition with candidate names/categories/conversions where useful, while keeping structural evidence and semantic confidence distinct. Dispositions are INCLUDE — ESTABLISHED, INCLUDE — PROVISIONAL, or EXCLUDE.
+It is the **selected best-guess baseline**. Preserve it unchanged and refine the separate successor XML. The EL19A definition is a concrete, reachable deliverable and must progress in parallel with the SH705x workbench; do not wait for the generic toolchain to be complete. The current additive successor is `EL19A_release1_conservative_v2.xml` with its matching `_v2_manifest.md`. It preserves the 254-object conservative definition and applies the target-backed fixed raw-query axis correction at `0x0A0F2` and `0x0A8A2`. Earlier conservative and 1.0–1.3 artifacts remain preserved historical builds. Dispositions are INCLUDE — ESTABLISHED, INCLUDE — PROVISIONAL, or EXCLUDE.
 
 The tiered WO65325 XML and merged V3 XML are useful historical comparison artifacts; they are not silently substituted for the selected full-definition baseline. Reconcile their proven corrections and later Findings before constructing a successor.
 
