@@ -23,6 +23,7 @@ from reader_trace_static_flow_adapter import (
     static_flow_document_sha256,
     write_static_flow_call_document,
     proven_helper_effects_for_rom,
+    proven_indirect_call_targets_for_rom,
     resolve_helper_effect,
 )
 
@@ -205,6 +206,18 @@ class StaticFlowAdapterTests(unittest.TestCase):
             {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28, 0x23798, 0x23580, 0x2360C, 0x2319C, 0x22494, 0x22448, 0x231C8, 0x2340C, 0x23494, 0x232D0, 0x22D68, 0x64522, 0x23504, 0x22DE0},
         )
         self.assertIn("ev:lst-stage16", effects[0x21AC0]["evidence_refs"])
+
+    def test_proven_indirect_call_target_for_sub_76736_is_exact_rom_pinned(self):
+        targets = proven_indirect_call_targets_for_rom("SH7058", ROM_SHA)
+        self.assertIn(0x7682E, targets)
+        entry = targets[0x7682E]
+        self.assertEqual(entry["target_ea"], 0x22E7C)
+        self.assertEqual(entry["caller_function"], "sub_76736")
+        self.assertIn("var_54", entry["target_basis"])
+        self.assertEqual(entry["evidence_refs"], ["ev:lst-stage16"])
+        self.assertEqual(entry["source_listing_sha256"], LISTING_SHA)
+        self.assertEqual(proven_indirect_call_targets_for_rom("SH7058", "0" * 64), {})
+        self.assertEqual(proven_indirect_call_targets_for_rom("SH7055", ROM_SHA), {})
 
     def test_sub_64522_clamps_and_updates_three_r6_structure_words(self):
         entry = resolve_helper_effect("SH7058", ROM_SHA, 0x64522)
