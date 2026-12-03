@@ -829,6 +829,8 @@ def proven_helper_effects_for_rom(
                 "clobbered_registers": tuple(reg_eff["clobbered_registers"]),
                 "preserves_gbr": bool(reg_eff["preserves_gbr"]),
                 "return_register": reg_eff.get("return_register"),
+                "effect_id": entry.get("effect_id"),
+                "evidence_refs": tuple(entry.get("source_evidence_refs", ())),
             }
     return result
 
