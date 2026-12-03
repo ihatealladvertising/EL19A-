@@ -125,6 +125,21 @@ class NativeFunctionAnchorTests(unittest.TestCase):
         self.assertEqual(output[0]["v6_a2l_match_count"], 0)
         self.assertEqual(output[0]["v6_function_link_status"], "V6_SYMBOL_ADDRESS_NOT_FOUND")
 
+    def test_summary_separates_calibration_declarations_from_measurements(self):
+        parsed = self.make_parsed()
+        parsed["symbols"].append(
+            symbol("measurement-1", "vSensor", 0x300, [], "MEASUREMENT")
+        )
+        anchors, edges = native.build_native_function_anchors(parsed)
+        summary = native.summarize_native_relations(
+            parsed, anchors, edges, [], {}, {"processor_identity": "SYNTHETIC SH7058"}
+        )
+        counts = summary["native_function_list"]
+        self.assertEqual(counts["symbol_records"], 4)
+        self.assertEqual(counts["characteristic_records"], 3)
+        self.assertEqual(counts["axis_pts_records"], 1)
+        self.assertEqual(counts["measurement_records_excluded"], 1)
+        self.assertEqual(counts["all_parsed_symbol_records"], 5)
     def test_identity_validation_requires_pinned_v6_pair(self):
         parsed = {
             "source_sha256": "a" * 64,
