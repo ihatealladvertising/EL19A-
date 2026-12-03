@@ -463,6 +463,24 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
             for item in cfg["transforms"]
         ))
 
+    # SYN-CFG-06D: GBR-indexed TST/AND advance CFG without fabricated RAM or T state
+    def test_syn_cfg_06d_gbr_indexed_byte_ops_are_explicitly_bounded(self):
+        for word in (0xC880, 0xC9A5):
+            self.assertEqual(instruction_support(word)["status"], "supported")
+        rom = _pack_words(0x40, {
+            0x00: 0xC880,  # TST.B #0x80,@(R0,GBR)
+            0x02: 0xC9A5,  # AND.B #0xA5,@(R0,GBR)
+            0x04: 0xB00D,  # BSR 0x022
+            0x06: 0x0009,  # delay-slot NOP
+        })
+        cfg = build_bounded_cfg(rom, 0x00, initial_registers={0: 0xFFFF8123})
+        self.assertEqual(cfg["unsupported_transitions"], [])
+        call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x04)
+        self.assertEqual(call["pre_delay_slot_registers"]["R0"], 0xFFFF8123)
+        ops = [x for x in cfg["transforms"] if x.get("kind") == "gbr_indexed_memory_operation"]
+        self.assertEqual([x["operation"] for x in ops], ["TST.B", "AND.B"])
+        self.assertTrue(all(not x["address_resolved"] and not x["memory_value_modelled"] and not x["t_flag_modelled"] for x in ops))
+
     # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
     def test_syn_cfg_06_unsupported_instruction_terminates_cleanly(self):
         rom = _pack_words(0x20, {0x00: 0xE501, 0x02: 0xF123, 0x04: 0x000B, 0x06: 0x0009})
