@@ -1,0 +1,83 @@
+name: A2L Native Function Anchors v1.2
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/a2l-native-function-anchors-v1-2.yml"
+      - "tools/a2l_native_function_anchors.py"
+      - "tools/test_a2l_native_function_anchors.py"
+      - "tools/a2l_function_anchors.py"
+      - "tools/test_a2l_function_anchors.py"
+      - "tools/romraider_ref_index.py"
+      - "EVIDENCE/64811000p2_m.a2l"
+      - "EVIDENCE/EL19A_DONOR_CROSSWALK/donor_symbol_candidate_crosswalk_v1.tsv"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out current main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Refresh main before executing
+        run: |
+          git fetch origin main
+          git checkout -B main origin/main
+      - name: Compile the A2L anchor implementation
+        run: |
+          python3 -m py_compile \
+            tools/romraider_ref_index.py \
+            tools/a2l_native_function_anchors.py \
+            tools/test_a2l_native_function_anchors.py \
+            tools/a2l_function_anchors.py \
+            tools/test_a2l_function_anchors.py
+      - name: Run focused A2L anchor tests
+        run: |
+          python3 -m unittest -v \
+            tools/test_a2l_native_function_anchors.py \
+            tools/test_a2l_function_anchors.py
+      - name: Generate v1.2 native function anchors
+        run: |
+          python3 tools/a2l_native_function_anchors.py \
+            --a2l EVIDENCE/64811000p2_m.a2l \
+            --crosswalk EVIDENCE/EL19A_DONOR_CROSSWALK/donor_symbol_candidate_crosswalk_v1.tsv \
+            --out-dir EVIDENCE/A2L_FUNCTION_ANCHORS \
+            --stem a2l_function_anchors_v1_2
+      - name: Commit only the generated v1.2 package
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            EVIDENCE/A2L_FUNCTION_ANCHORS/a2l_function_anchors_v1_2_anchors.jsonl \
+            EVIDENCE/A2L_FUNCTION_ANCHORS/a2l_function_anchors_v1_2_memberships.tsv \
+            EVIDENCE/A2L_FUNCTION_ANCHORS/a2l_function_anchors_v1_2_donor_target_crosswalk.tsv \
+            EVIDENCE/A2L_FUNCTION_ANCHORS/a2l_function_anchors_v1_2_summary.json \
+            EVIDENCE/A2L_FUNCTION_ANCHORS/a2l_function_anchors_v1_2_reconciliation.md
+          if git diff --cached --quiet; then
+            echo "Generated v1.2 package is already current; no commit required."
+          else
+            git commit -m "WO70131: publish native A2L FUNCTION_LIST anchor package v1.2"
+            git push origin HEAD:main
+          fi
+      - name: Upload generated v1.2 evidence package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a2l-native-function-anchors-v1-2
+          path: |
+            EVIDENCE/A2L_FUNCTION_ANCHORS/a2l_function_anchors_v1_2_anchors.jsonl
+            EVIDENCE/A2L_FUNCTION_ANCHORS/a2l_function_anchors_v1_2_memberships.tsv
+            EVIDENCE/A2L_FUNCTION_ANCHORS/a2l_function_anchors_v1_2_donor_target_crosswalk.tsv
+            EVIDENCE/A2L_FUNCTION_ANCHORS/a2l_function_anchors_v1_2_summary.json
+            EVIDENCE/A2L_FUNCTION_ANCHORS/a2l_function_anchors_v1_2_reconciliation.md
+          retention-days: 30
