@@ -1157,9 +1157,34 @@ def build_v02_trace_graph(
             "call_site_states": raw_cfg.get("call_site_states", []),
         }
         extra_boundaries.extend(raw_cfg["boundaries"])
-        for xf in raw_cfg.get("transforms", []):
+        graph_transform_kinds = {"shift", "scale", "clamp", "index"}
+        for xf_index, xf in enumerate(raw_cfg.get("transforms", [])):
+            if xf.get("kind") not in graph_transform_kinds:
+                event_pc = xf.get("pc")
+                pc_label = f"{event_pc:05X}" if isinstance(event_pc, int) else f"IDX{xf_index:04d}"
+                extra_boundaries.append({
+                    "boundary_id": (
+                        f"processor-event-not-v02-{target_ea:05X}-{call_pc:05X}-"
+                        f"{pc_label}-{xf.get('kind', 'unknown')}"
+                    ),
+                    "at_node": None,
+                    "reason": (
+                        f"Processor event {xf.get('kind', 'unknown')} is not a v0.2 "
+                        "query-transform kind and is not promoted into call_state.transforms."
+                    ),
+                    "required_evidence": (
+                        "A separately versioned graph-schema extension; retain the full "
+                        "processor event in the pinned caller-entry diagnostic."
+                    ),
+                    "status": "unresolved",
+                })
+                continue
             params = {"status": "unresolved"}
-            for pk in ("delta", "bits", "disp", "source", "base", "register"):
+            for pk in (
+                "delta", "bits", "disp", "source", "base", "register",
+                "operation", "source_value", "memory_value_modelled",
+                "address_resolved", "t_flag_modelled", "immediate",
+            ):
                 if pk in xf:
                     params[f"observed_{pk}"] = xf[pk]
             cfg_transforms.append({
