@@ -108,7 +108,7 @@ def serialize_linear_calls(
                 ea, width, write_pc, instruction, tainted = destination[:5]
                 destinations.append({
                     "ram_ea": ram_text(ea),
-                    "width": int(width),
+                    "width": str(width).lower(),
                     "write_pc": pc_text(write_pc),
                     "instruction": str(instruction),
                     "tainted": bool(tainted),
