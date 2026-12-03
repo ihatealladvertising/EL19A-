@@ -51,7 +51,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: el19a-wo70130-v31-stage16-targeted-windows
-          path: EVIDENCE/READER_TRACE_V0_1/WO70130_V31_targeted_helper_listing_windows.json
+          path: |
+            EVIDENCE/READER_TRACE_V0_1/WO70130_V31_targeted_helper_listing_windows.json
             EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V31/
           if-no-files-found: error
           retention-days: 90
@@ -84,4 +85,9 @@ jobs:
             python3 -c 'import json; from pathlib import Path; j=json.loads(Path("EVIDENCE/READER_TRACE_V0_1/WO70130_V31_targeted_helper_listing_windows.json").read_text()); w=j["windows"]; print(json.dumps({"archive_sha256":j["source"]["archive_sha256"],"member_sha256":j["source"]["member_sha256"],"helper_count":len(w["helper_functions"]),"helper_instruction_counts":{k:v["instruction_count"] for k,v in w["helper_functions"].items()},"call_site_count":len(w["call_sites"]),"call_sites":list(w["call_sites"])},indent=2))'
           else
             echo "No Stage-16 listing window output was produced."
+          fi
+          if [ -f EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V31/caller_entry_diagnostic_summary.json ]; then
+            cat EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V31/caller_entry_diagnostic_summary.json
+          else
+            echo "No V31 caller-entry summary was produced."
           fi
