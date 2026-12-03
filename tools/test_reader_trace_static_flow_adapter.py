@@ -202,7 +202,7 @@ class StaticFlowAdapterTests(unittest.TestCase):
         effects = proven_helper_effects_for_rom("SH7058", ROM_SHA)
         self.assertEqual(
             set(effects),
-            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28, 0x23798, 0x23580, 0x2360C, 0x2319C, 0x22494, 0x22448},
+            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28, 0x23798, 0x23580, 0x2360C, 0x2319C, 0x22494, 0x22448, 0x231C8, 0x2340C, 0x23494, 0x232D0, 0x22D68},
         )
         self.assertIn("ev:lst-stage16", effects[0x21AC0]["evidence_refs"])
 
@@ -224,6 +224,37 @@ class StaticFlowAdapterTests(unittest.TestCase):
         effects = proven_helper_effects_for_rom("SH7058", ROM_SHA)
         self.assertEqual(effects[0x22448]["effect_id"], "HE-22448")
         self.assertEqual(effects[0x22448]["clobbered_registers"], (0,))
+
+    def test_sub_22d68_composed_two_axis_lookup_and_2d_interpolation_effects(self):
+        expected = {
+            0x231C8: ("HE-231C8", [0, 1, 2], list(range(3, 16))),
+            0x2340C: ("HE-2340C", [0, 1, 3, 4, 5], [2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]),
+            0x23494: ("HE-23494", [0, 1, 3, 4, 5], [2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]),
+            0x232D0: ("HE-232D0", [0, 1, 2, 4, 5, 7], [3, 6, 8, 9, 10, 11, 12, 13, 14, 15]),
+            0x22D68: ("HE-22D68", [0, 1, 2, 3, 4, 5, 7], [6, 8, 9, 10, 11, 12, 13, 14, 15]),
+        }
+        for ea, (effect_id, clobbers, preserves) in expected.items():
+            entry = resolve_helper_effect("SH7058", ROM_SHA, ea)
+            self.assertIsNotNone(entry, hex(ea))
+            self.assertEqual(entry["effect_id"], effect_id)
+            self.assertTrue(entry["register_effects_proven"])
+            self.assertEqual(entry["register_effects"]["clobbered_registers"], clobbers)
+            self.assertEqual(entry["register_effects"]["preserved_registers"], preserves)
+            self.assertTrue(entry["register_effects"]["preserves_gbr"])
+            self.assertTrue(entry["register_effects"]["preserves_pr"])
+            self.assertTrue(entry["register_effects"]["preserves_macl"])
+            self.assertTrue(entry["register_effects"]["preserves_mach"])
+            self.assertEqual(entry["memory_effects_status"], "proven_no_persistent_writes")
+            self.assertEqual(entry["source_listing_sha256"], LISTING_SHA)
+            effects = proven_helper_effects_for_rom("SH7058", ROM_SHA)
+            self.assertEqual(effects[ea]["effect_id"], effect_id)
+            self.assertIn("ev:lst-stage16", effects[ea]["evidence_refs"])
+        self.assertEqual(resolve_helper_effect("SH7058", ROM_SHA, 0x2340C)["register_effects"]["return_register"], 5)
+        self.assertEqual(resolve_helper_effect("SH7058", ROM_SHA, 0x23494)["register_effects"]["return_register"], 5)
+        self.assertEqual(
+            resolve_helper_effect("SH7058", ROM_SHA, 0x22D68)["called_entry_points"],
+            ["sub_23494", "sub_2340C", "loc_232D0", "sub_231C8", "sub_23700"],
+        )
 
     def test_sub_22494_proves_absolute_value_register_effect(self):
         entry = resolve_helper_effect("SH7058", ROM_SHA, 0x22494)
