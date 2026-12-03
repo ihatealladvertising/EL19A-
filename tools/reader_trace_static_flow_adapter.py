@@ -2174,7 +2174,15 @@ def build_v02_trace_graph(
             })
             available_ev.add(cfg_ev_id)
         proven_map = proven_helper_effects_for_rom(proc_family, rom_sha)
-        if any("ev:lst-stage16" in effect.get("evidence_refs", ()) for effect in proven_map.values()):
+        pinned_indirect_targets = proven_indirect_call_targets_for_rom(proc_family, rom_sha)
+        has_stage16_target_evidence = any(
+            "ev:lst-stage16" in target.get("evidence_refs", ())
+            for target in pinned_indirect_targets.values()
+        )
+        if (
+            has_stage16_target_evidence
+            or any("ev:lst-stage16" in effect.get("evidence_refs", ()) for effect in proven_map.values())
+        ):
             if "ev:lst-stage16" not in available_ev:
                 extra_evidence.append({
                     "evidence_id": "ev:lst-stage16",
@@ -2194,6 +2202,7 @@ def build_v02_trace_graph(
             rom_bytes,
             entry_pc if entry_pc is not None else call_pc,
             helper_effects_by_ea=proven_map,
+            indirect_call_targets_by_pc=pinned_indirect_targets,
             default_evidence_ref=cfg_ev_id,
         )
         cfg_doc = {
