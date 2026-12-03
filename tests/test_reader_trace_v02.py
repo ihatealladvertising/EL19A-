@@ -605,6 +605,24 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertTrue(any(x.get("kind") == "arithmetic_operation" and x.get("operation") == "ADDC" for x in cfg["transforms"]))
         self.assertTrue(any(x.get("kind") == "arithmetic_operation" and x.get("operation") == "SUBC" for x in cfg["transforms"]))
 
+    # SYN-CFG-06I: ROTCR and LDC SR retain unknown status semantics
+    def test_syn_cfg_06i_rotate_through_carry_and_status_load(self):
+        for word in (0x4224, 0x4F0E):
+            self.assertEqual(instruction_support(word)["status"], "supported", hex(word))
+        rom = _pack_words(0x40, {
+            0x00: 0x4224,  # ROTCR R2 (T is untracked)
+            0x02: 0x4F0E,  # LDC R15,SR
+            0x04: 0xB00D,  # BSR 0x022
+            0x06: 0x0009,  # delay-slot NOP
+        })
+        cfg = build_bounded_cfg(rom, 0x00, initial_registers={2: 0x12345678, 15: 0xFFFF9000})
+        self.assertEqual(cfg["unsupported_transitions"], [])
+        call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x04)
+        self.assertIsNone(call["pre_delay_slot_registers"]["R2"])
+        self.assertEqual(call["pre_delay_slot_registers"]["R15"], 0xFFFF9000)
+        self.assertTrue(any(x.get("operation") == "ROTCR" for x in cfg["transforms"]))
+        self.assertTrue(any(x.get("register") == "SR" and x.get("operation") == "LDC" for x in cfg["transforms"]))
+
     # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
     def test_syn_cfg_06_unsupported_instruction_terminates_cleanly(self):
         rom = _pack_words(0x20, {0x00: 0xE501, 0x02: 0xF123, 0x04: 0x000B, 0x06: 0x0009})
