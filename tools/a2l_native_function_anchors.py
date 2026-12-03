@@ -264,6 +264,22 @@ def summarize_native_relations(parsed: dict, anchors: List[dict], edges: List[di
                                target_rows: List[dict], input_hashes: dict,
                                pair_identity: dict) -> dict:
     symbols = parsed.get("symbols", [])
+    calibration_symbols = [
+        symbol for symbol in symbols
+        if clean(symbol.get("record_kind")) in ("CHARACTERISTIC", "AXIS_PTS")
+    ]
+    characteristic_symbols = [
+        symbol for symbol in calibration_symbols
+        if clean(symbol.get("record_kind")) == "CHARACTERISTIC"
+    ]
+    axis_pts_symbols = [
+        symbol for symbol in calibration_symbols
+        if clean(symbol.get("record_kind")) == "AXIS_PTS"
+    ]
+    measurement_symbols = [
+        symbol for symbol in symbols
+        if clean(symbol.get("record_kind")) == "MEASUREMENT"
+    ]
     declared_functions = parsed.get("functions", {})
     function_refs = {edge["function_name"] for edge in edges}
     symbol_ref_counts: Dict[str, int] = defaultdict(int)
@@ -292,7 +308,11 @@ def summarize_native_relations(parsed: dict, anchors: List[dict], edges: List[di
             "functions_with_membership": len(function_refs),
             "functions_without_membership": len(set(declared_functions) - function_refs),
             "function_list_edge_count": len(edges),
-            "symbol_records": len(symbols),
+            "symbol_records": len(calibration_symbols),
+            "characteristic_records": len(characteristic_symbols),
+            "axis_pts_records": len(axis_pts_symbols),
+            "measurement_records_excluded": len(measurement_symbols),
+            "all_parsed_symbol_records": len(symbols),
             "symbols_with_membership": len(symbol_ref_counts),
             "symbols_with_multiple_memberships": sum(count > 1 for count in symbol_ref_counts.values()),
             "unresolved_function_names": sorted(function_refs - set(declared_functions)),
@@ -368,6 +388,9 @@ def render_report(summary: dict, output_hashes: dict) -> str:
 | Functions without FUNCTION_LIST members | {native['functions_without_membership']} |
 | FUNCTION_LIST edges retained | {native['function_list_edge_count']} |
 | CHARACTERISTIC/AXIS_PTS records | {native['symbol_records']} |
+| CHARACTERISTIC records | {native['characteristic_records']} |
+| AXIS_PTS records | {native['axis_pts_records']} |
+| MEASUREMENT records excluded from anchors | {native['measurement_records_excluded']} |
 | Records with memberships | {native['symbols_with_membership']} |
 | Records with multiple memberships | {native['symbols_with_multiple_memberships']} |
 | Unresolved function names | {len(native['unresolved_function_names'])} |
