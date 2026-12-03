@@ -73,6 +73,32 @@ class CallerEntryDiagnosticTests(unittest.TestCase):
         self.assertEqual(counts["call_site_states_reached_from_entry"], 1)
         self.assertEqual(counts["candidate_call_site_states_after_unresolved_callee_return"], 1)
 
+    def test_cfg_diagnostic_passes_pinned_indirect_call_targets(self):
+        seen = {}
+        target_map = {
+            0x102: {
+                "target_ea": 0x22E7C,
+                "caller_function": "sub_100",
+                "evidence_refs": ["ev:lst-stage16"],
+            },
+        }
+        def builder(rom, entry, **kwargs):
+            seen.update(kwargs.get("indirect_call_targets_by_pc") or {})
+            return {
+                "blocks": [{"instructions": [{"pc": 0x100}, {"pc": 0x102}]}],
+                "call_site_states": [{"call_pc": 0x102}],
+                "unknown_transitions": [],
+                "unsupported_transitions": [],
+                "boundaries": [],
+                "merges": [],
+            }
+        rows = [{"call_pc": "0x00102"}]
+        diagnose_cfg(
+            b"\x00" * 0x200, rows, self.code_lines,
+            cfg_builder=builder, indirect_call_targets=target_map,
+        )
+        self.assertEqual(seen, target_map)
+
     def test_linear_serialization_preserves_query_and_downstream_readers(self):
         readers = {
             int("FFFF84B8", 16): [(0x2F0, "sub_2F0")],
