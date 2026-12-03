@@ -1431,15 +1431,24 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
                             )
                             regenerated_value = {key: regenerated_value[key] for key in stable_call_keys}
                             committed_value = {key: committed_value[key] for key in stable_call_keys}
-                            # Proven helper summaries add provenance annotations to result
-                            # destinations; compare the historical data contract without
-                            # treating those additive annotations as changed destinations.
-                            for destination in regenerated_value.get("result_destinations", []):
-                                destination.pop("helper_effect_id", None)
-                                destination.pop("evidence_refs", None)
-                            for destination in committed_value.get("result_destinations", []):
-                                destination.pop("helper_effect_id", None)
-                                destination.pop("evidence_refs", None)
+                            # Proven helper summaries add provenance annotations to
+                            # nested call-state records. Strip only those helper-specific
+                            # annotations for the historical contract comparison.
+                            def strip_helper_provenance(value):
+                                if isinstance(value, dict):
+                                    helper_annotated = "helper_effect_id" in value
+                                    return {
+                                        key: strip_helper_provenance(item)
+                                        for key, item in value.items()
+                                        if key != "helper_effect_id"
+                                        and not (helper_annotated and key == "evidence_refs")
+                                    }
+                                if isinstance(value, list):
+                                    return [strip_helper_provenance(item) for item in value]
+                                return value
+
+                            regenerated_value = strip_helper_provenance(regenerated_value)
+                            committed_value = strip_helper_provenance(committed_value)
                             if run_id == "el19a-f501-10f8a-v02":
                                 self.assertEqual(regen["helper_effects"][0]["register_effects"]["status"], "proven")
                                 self.assertFalse(any(
