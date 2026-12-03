@@ -284,6 +284,7 @@ jobs:
       - name: Run synthetic regression tests (no real ROMs)
         env:
           READER_TRACE_PINNED_WINDOWS: ${{ runner.temp }}/reader-trace-pinned-listing-windows.json
+          PYTHONPATH: tools
         run: >
           python3 -m unittest -v
           tools/test_sh7058_cross_rom_scanner.py
