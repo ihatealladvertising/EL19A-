@@ -202,7 +202,7 @@ class StaticFlowAdapterTests(unittest.TestCase):
         effects = proven_helper_effects_for_rom("SH7058", ROM_SHA)
         self.assertEqual(
             set(effects),
-            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC},
+            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00},
         )
         self.assertIn("ev:lst-stage16", effects[0x21AC0]["evidence_refs"])
 
@@ -233,6 +233,19 @@ class StaticFlowAdapterTests(unittest.TestCase):
         effects = proven_helper_effects_for_rom("SH7058", ROM_SHA)
         self.assertEqual(effects[0x228F0]["clobbered_registers"], (0, 1, 2, 6))
         self.assertIn("ev:wo65892", entry["source_evidence_refs"])
+
+    def test_sub_22c00_has_exact_2d_lookup_register_effects(self):
+        entry = resolve_helper_effect("SH7058", ROM_SHA, 0x22C00)
+        self.assertIsNotNone(entry)
+        self.assertEqual(entry["effect_id"], "HE-22C00")
+        self.assertTrue(entry["register_effects_proven"])
+        self.assertEqual(entry["register_effects"]["clobbered_registers"], [0, 1, 2, 3, 4, 5, 7])
+        self.assertEqual(entry["register_effects"]["preserved_registers"], [6, 8, 9, 10, 11, 12, 13, 14, 15])
+        self.assertEqual(entry["memory_effects_status"], "proven_no_persistent_writes")
+        self.assertEqual(entry["source_listing_sha256"], LISTING_SHA)
+        effects = proven_helper_effects_for_rom("SH7058", ROM_SHA)
+        self.assertEqual(effects[0x22C00]["clobbered_registers"], (0, 1, 2, 3, 4, 5, 7))
+        self.assertIn("ev:lst-stage16", effects[0x22C00]["evidence_refs"])
 
     def test_sub_224ec_has_exact_runtime_entry_byte_effects(self):
         entry = resolve_helper_effect("SH7058", ROM_SHA, 0x224EC)
