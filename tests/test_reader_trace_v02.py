@@ -832,6 +832,44 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertEqual(edge["helper_effect_id"], "HE-22F54")
         self.assertIn("ev:lst-stage16", edge["evidence_refs"])
 
+    # SYN-CFG-06O: implicit-axis UWORD helper clobbers R0-R6 and preserves R7-R15
+    def test_syn_cfg_06o_sub_22e60_effects_preserve_high_registers(self):
+        rom = _pack_words(0x23000, {
+            0x22E50: 0xB006,  # BSR sub_22E60
+            0x22E52: 0x0009,  # delay-slot NOP
+            0x22E54: 0xE701,  # MOV #1,R7 after helper
+            0x22E56: 0xB003,  # BSR sub_22E60 again
+            0x22E58: 0x0009,  # delay-slot NOP
+        })
+        effects = {
+            0x22E60: {
+                "register_effects_proven": True,
+                "clobbered_registers": tuple(range(7)),
+                "preserves_gbr": True,
+                "return_register": 0,
+                "effect_id": "HE-22E60",
+                "evidence_refs": ("ev:lst-stage16",),
+                "memory_effects_status": "proven_no_persistent_writes",
+                "memory_effects": {"writes": [], "stack_effect": "balanced"},
+            },
+        }
+        cfg = build_bounded_cfg(
+            rom, 0x22E50, helper_effects_by_ea=effects,
+            initial_registers={r: 0x1000 + r for r in range(16)},
+        )
+        call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x22E56)
+        regs = call["pre_delay_slot_registers"]
+        self.assertEqual(call["path_confidence"], "medium")
+        for reg in range(7):
+            self.assertIsNone(regs[f"R{reg}"])
+        self.assertEqual(regs["R7"], 1)
+        for reg in range(8, 16):
+            self.assertEqual(regs[f"R{reg}"], 0x1000 + reg)
+        self.assertTrue(call["gbr_preserved"])
+        edge = next(e for e in cfg["edges"] if e.get("relation") == "returns_from_sub_22E60")
+        self.assertEqual(edge["helper_effect_id"], "HE-22E60")
+        self.assertIn("ev:lst-stage16", edge["evidence_refs"])
+
     # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
     def test_syn_cfg_06_unsupported_instruction_terminates_cleanly(self):
         rom = _pack_words(0x20, {0x00: 0xE501, 0x02: 0xF123, 0x04: 0x000B, 0x06: 0x0009})
