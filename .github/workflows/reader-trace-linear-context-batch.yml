@@ -1,4 +1,4 @@
-name: Reader Trace Caller-Entry Diagnostics and Linear Context V27 (377 calls)
+name: Reader Trace Caller-Entry Diagnostics and Linear Context V28 (377 calls)
 
 on:
   push:
@@ -54,15 +54,15 @@ jobs:
             --catalogue "CALIBRATIONS/discovered_tables_catalog.csv" \
             --production-export "EVIDENCE/V6_FIRST_CLASS_DONOR_2026-11-27/el19a_current_377_per_call_export.json.gz" \
             --prior-batch "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_V2" \
-            --output-dir "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V27" \
+            --output-dir "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V28" \
             --work-order WO70130
 
       - name: Upload diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: el19a-caller-entry-diagnostic-v27-wo70130
-          path: EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V27/
+          name: el19a-caller-entry-diagnostic-v28-wo70130
+          path: EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V28/
           if-no-files-found: warn
           retention-days: 90
 
@@ -77,7 +77,7 @@ jobs:
           fi
           git fetch origin main
           git reset --hard origin/main
-          git add -- EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V27/
+          git add -- EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V28/
           if git diff --cached --quiet; then
             echo "Diagnostic evidence already matches main."
             exit 0
@@ -90,8 +90,8 @@ jobs:
       - name: Print diagnostic summary
         if: always()
         run: |
-          if [ -f EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V27/caller_entry_diagnostic_summary.json ]; then
-            python3 -c 'import json; from pathlib import Path; p=Path("EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V27/caller_entry_diagnostic_summary.json"); print(p.read_text())'
+          if [ -f EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V28/caller_entry_diagnostic_summary.json ]; then
+            python3 -c 'import json; from pathlib import Path; p=Path("EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V28/caller_entry_diagnostic_summary.json"); print(p.read_text())'
           else
             echo "No diagnostic summary was produced."
           fi
