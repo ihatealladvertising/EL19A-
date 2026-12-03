@@ -44,6 +44,24 @@ PRIOR_BATCH_DEFAULT = Path("EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_V2")
 OUT_DEFAULT = Path("EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V1")
 _RAM_RE = re.compile(r"FFFF[0-9A-Fa-f]{4}")
 
+# Exact-image embedded entries that share IDA's enclosing symbol with an earlier
+# returning routine. Keys are canonical reader call PCs; values are (entry label,
+# entry PC). These overrides are supplied only after run() pins the exact EL19A ROM.
+CALLER_ENTRY_OVERRIDES = {
+    **{pc: ("loc_472DC", 0x472DC) for pc in (
+        0x4734C, 0x47386, 0x473C0, 0x47430, 0x4756A, 0x475CA, 0x4761E,
+    )},
+    **{pc: ("loc_695FC", 0x695FC) for pc in (0x69622, 0x6968E)},
+    0x68D58: ("loc_68CD0", 0x68CD0),
+}
+
+# Only the two demonstrated 512-block truncation cases receive a larger budget.
+TARGET_ENTRY_MAX_BLOCKS = {
+    0x5FA70: 1024,
+    0xBF814: 1024,
+}
+
+
 
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
@@ -327,6 +345,8 @@ def diagnose_cfg(
     max_instructions: int = 256,
     continue_after_unknown_callee: bool = False,
     recover_post_rts_subroutines: bool = True,
+    caller_entry_overrides: Optional[Mapping[int, Tuple[str, int]]] = None,
+    max_blocks_by_entry: Optional[Mapping[int, int]] = None,
 ) -> Tuple[Dict[str, int], List[Dict[str, Any]]]:
     """Build one bounded CFG per caller and report exact call-PC reachability."""
     function_by_pc, entry_by_function = build_function_entry_index(code_lines)
@@ -347,16 +367,21 @@ def diagnose_cfg(
     reached = candidate_after_unknown_callee = other_unresolved_path = 0
     post_rts_exact = post_rts_reached = post_rts_cand = post_rts_other = 0
     state_rows = unresolved_callee_state_rows = 0
+    explicit_entry_reached = explicit_entry_exact = 0
+    explicit_entry_candidate = explicit_entry_other = 0
 
     def _get_cfg(fn_name: str, start_pc: int) -> Mapping[str, Any]:
         key = (fn_name, start_pc)
         if key not in cache:
+            entry_max_blocks = int((max_blocks_by_entry or {}).get(start_pc, max_blocks))
+            if entry_max_blocks < 1:
+                raise ValueError("max_blocks_by_entry values must be positive")
             cache[key] = builder(
                 rom,
                 start_pc,
                 helper_effects_by_ea=dict(helper_effects or {}),
                 indirect_call_targets_by_pc=dict(indirect_call_targets or {}),
-                max_blocks=max_blocks,
+                max_blocks=entry_max_blocks,
                 max_instructions_per_block=max_instructions,
                 default_evidence_ref="ev:cfg-backend-decode",
                 continue_after_unknown_callee=continue_after_unknown_callee,
@@ -375,11 +400,20 @@ def diagnose_cfg(
             call_pc = pc_int(record.get("call_pc"))
         except (TypeError, ValueError):
             call_pc = -1
-        function = function_by_pc.get(call_pc)
-        entry = entry_by_function.get(function) if function else None
+        listing_function = function_by_pc.get(call_pc)
+        override = (caller_entry_overrides or {}).get(call_pc)
+        explicit_entry = override is not None
+        if explicit_entry:
+            function, entry = str(override[0]), int(override[1])
+            entry_basis = "explicit_embedded_entry"
+        else:
+            function = listing_function
+            entry = entry_by_function.get(function) if function else None
+            entry_basis = "primary_function_entry"
         record["caller_function"] = function
+        record["caller_listing_function"] = listing_function or ""
         record["caller_entry_pc"] = pc_text(entry) if entry is not None else ""
-        record["entry_basis"] = "primary_function_entry"
+        record["entry_basis"] = entry_basis
         record["caller_subroutine_entry_pc"] = record["caller_entry_pc"]
 
         cfg = None
@@ -396,6 +430,7 @@ def diagnose_cfg(
 
         if (
             recover_post_rts_subroutines
+            and not explicit_entry
             and function
             and entry is not None
             and not call_states
@@ -441,6 +476,17 @@ def diagnose_cfg(
                 else:
                     post_rts_other += 1
                     status = "POST_RTS_SUBROUTINE_STATE_WITH_UNRESOLVED_PATH"
+            elif explicit_entry:
+                explicit_entry_reached += 1
+                if proven_states:
+                    explicit_entry_exact += 1
+                    status = "EXPLICIT_EMBEDDED_ENTRY_STATE_REACHED"
+                elif unresolved_callee_states:
+                    explicit_entry_candidate += 1
+                    status = "EXPLICIT_EMBEDDED_ENTRY_STATE_WITH_UNRESOLVED_CALLEE_RETURN"
+                else:
+                    explicit_entry_other += 1
+                    status = "EXPLICIT_EMBEDDED_ENTRY_STATE_WITH_UNRESOLVED_PATH"
             else:
                 reached += 1
                 if proven_states:
@@ -475,7 +521,16 @@ def diagnose_cfg(
             "status": status,
             "entry_basis": record["entry_basis"],
             "post_rts_entry_kind": recovered_basis,
-            "caller_subroutine_entry_pc": pc_text(recovered_entry_pc) if recovered_entry_pc is not None else record["caller_entry_pc"],
+            "caller_subroutine_entry_pc": pc_text(recovered_entry_pc) if recovered_entry_pc is not None else record["caller_subroutine_entry_pc"],
+            "effective_cfg_entry_pc": pc_text(recovered_entry_pc) if recovered_entry_pc is not None else record["caller_entry_pc"],
+            "max_blocks": int((max_blocks_by_entry or {}).get(
+                recovered_entry_pc if recovered_entry_pc is not None else (entry if entry is not None else -1),
+                max_blocks,
+            )),
+            "at_block_cap": len(blocks) >= int((max_blocks_by_entry or {}).get(
+                recovered_entry_pc if recovered_entry_pc is not None else (entry if entry is not None else -1),
+                max_blocks,
+            )),
             "call_pc_decoded": call_decoded,
             "matching_call_site_state_count": len(call_states),
             "matching_proven_call_site_state_count": len(proven_states),
@@ -488,6 +543,11 @@ def diagnose_cfg(
             "boundary_count": len(boundaries),
             "merge_count": len((effective_cfg or {}).get("merges") or []),
             "first_unknown_transitions": unknown[:3],
+            "all_unknown_transitions": unknown,
+            "helper_memory_effect_boundaries": [
+                boundary for boundary in boundaries
+                if str(boundary.get("boundary_id", "")).startswith("helper-memory-effects-unresolved-")
+            ],
             "first_unsupported_transitions": unsupported[:3],
         }
         record["caller_cfg_diagnostic"] = diag
@@ -508,6 +568,9 @@ def diagnose_cfg(
                 "cfg_other_unresolved_path_states": 0,
                 "post_rts_subroutine_exact_states": 0,
                 "post_rts_subroutine_candidate_states": 0,
+                "explicit_embedded_entry_exact_states": 0,
+                "explicit_embedded_entry_candidate_states": 0,
+                "explicit_embedded_entry_other_unresolved_path_states": 0,
                 "block_count": len(p_blocks),
                 "decoded_instruction_count": len(p_insns),
                 "unknown_transition_count": len(p_unknown),
@@ -524,6 +587,10 @@ def diagnose_cfg(
             if recovered_basis is not None:
                 summary["post_rts_subroutine_exact_states"] += len(proven_states)
                 summary["post_rts_subroutine_candidate_states"] += len(unresolved_callee_states)
+            elif explicit_entry:
+                summary["explicit_embedded_entry_exact_states"] += len(proven_states)
+                summary["explicit_embedded_entry_candidate_states"] += len(unresolved_callee_states)
+                summary["explicit_embedded_entry_other_unresolved_path_states"] += len(unresolved_other_states)
             else:
                 summary["cfg_exact_call_states"] += len(proven_states)
                 summary["cfg_candidate_call_states"] += len(unresolved_callee_states)
@@ -542,6 +609,10 @@ def diagnose_cfg(
         "post_rts_subroutine_reached_from_entry": post_rts_reached,
         "post_rts_subroutine_candidate_after_unresolved_callee_return": post_rts_cand,
         "post_rts_subroutine_other_unresolved_path": post_rts_other,
+        "explicit_embedded_entry_reached": explicit_entry_reached,
+        "explicit_embedded_entry_exact_call_site_states": explicit_entry_exact,
+        "explicit_embedded_entry_candidate_after_unresolved_callee_return": explicit_entry_candidate,
+        "explicit_embedded_entry_other_unresolved_path": explicit_entry_other,
         "call_site_state_rows": state_rows,
         "candidate_call_site_state_rows_after_unresolved_callee_return": unresolved_callee_state_rows,
         "call_pcs_decoded_without_state": decoded_without_state,
@@ -602,6 +673,8 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
         max_blocks=args.max_blocks,
         max_instructions=args.max_instructions,
         continue_after_unknown_callee=True,
+        caller_entry_overrides=CALLER_ENTRY_OVERRIDES,
+        max_blocks_by_entry=TARGET_ENTRY_MAX_BLOCKS,
     )
     linear_rows = serialize_linear_calls(cat_calls, ram_readers)
     linear_counts = join_linear_calls(records, linear_rows)
@@ -609,7 +682,7 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     per_call_fields = [
         "record_id", "target_ea", "call_pc", "helper_ea", "helper_kind",
-        "caller_function", "caller_entry_pc", "entry_basis", "caller_subroutine_entry_pc",
+        "caller_function", "caller_listing_function", "caller_entry_pc", "entry_basis", "caller_subroutine_entry_pc",
         "cfg_status", "cfg_call_pc_decoded",
         "cfg_block_count", "cfg_instruction_count", "cfg_unknown_transition_count",
         "cfg_unsupported_transition_count", "cfg_boundary_count",
@@ -626,6 +699,7 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
             "helper_ea": row.get("helper_ea") or "",
             "helper_kind": row.get("helper_kind") or "",
             "caller_function": row.get("caller_function") or "",
+            "caller_listing_function": row.get("caller_listing_function") or "",
             "caller_entry_pc": row.get("caller_entry_pc") or "",
             "entry_basis": row.get("entry_basis") or "primary_function_entry",
             "caller_subroutine_entry_pc": row.get("caller_subroutine_entry_pc") or "",
@@ -653,6 +727,8 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
         "cfg_call_records_decoded", "cfg_exact_call_states",
         "cfg_candidate_call_states", "cfg_other_unresolved_path_states",
         "post_rts_subroutine_exact_states", "post_rts_subroutine_candidate_states",
+        "explicit_embedded_entry_exact_states", "explicit_embedded_entry_candidate_states",
+        "explicit_embedded_entry_other_unresolved_path_states",
         "block_count", "decoded_instruction_count", "unknown_transition_count",
         "unsupported_transition_count", "boundary_count", "merge_count",
         "first_unknown_transitions", "first_unsupported_transitions",

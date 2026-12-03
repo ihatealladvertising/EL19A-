@@ -97,6 +97,76 @@ class CallerEntryDiagnosticTests(unittest.TestCase):
         self.assertEqual(counts["post_rts_subroutine_reached_from_entry"], 1)
         self.assertEqual(functions[0]["post_rts_subroutine_exact_states"], 1)
 
+
+    def test_cfg_diagnostic_uses_explicit_embedded_entry_override(self):
+        seen = []
+
+        def builder(rom, entry, **kwargs):
+            seen.append(entry)
+            return {
+                "blocks": [{"instructions": [{"pc": 0x110}, {"pc": 0x114}]}],
+                "call_site_states": [{"call_pc": 0x114}],
+                "unknown_transitions": [],
+                "unsupported_transitions": [],
+                "boundaries": [],
+                "merges": [],
+            }
+
+        rows = [{"call_pc": "0x00114"}]
+        counts, functions = diagnose_cfg(
+            b"\x00" * 0x200,
+            rows,
+            self.code_lines,
+            cfg_builder=builder,
+            caller_entry_overrides={0x114: ("loc_110", 0x110)},
+        )
+        self.assertEqual(seen, [0x110])
+        self.assertEqual(rows[0]["caller_function"], "loc_110")
+        self.assertEqual(rows[0]["caller_listing_function"], "")
+        self.assertEqual(rows[0]["caller_entry_pc"], "0x00110")
+        self.assertEqual(rows[0]["entry_basis"], "explicit_embedded_entry")
+        self.assertEqual(rows[0]["caller_cfg_diagnostic"]["status"], "EXPLICIT_EMBEDDED_ENTRY_STATE_REACHED")
+        self.assertEqual(counts["explicit_embedded_entry_reached"], 1)
+        self.assertEqual(counts["explicit_embedded_entry_exact_call_site_states"], 1)
+        self.assertEqual(counts["exact_call_site_states"], 0)
+        self.assertEqual(functions[0]["explicit_embedded_entry_exact_states"], 1)
+
+    def test_cfg_diagnostic_applies_entry_specific_block_budget_and_keeps_all_unknowns(self):
+        seen = {}
+
+        def builder(rom, entry, **kwargs):
+            seen["entry"] = entry
+            seen["max_blocks"] = kwargs["max_blocks"]
+            return {
+                "blocks": [{"instructions": [{"pc": 0x100}, {"pc": 0x102}]}],
+                "call_site_states": [{"call_pc": 0x102}],
+                "unknown_transitions": [
+                    {"at_pc": 0x100, "reason": "unknown-a"},
+                    {"at_pc": 0x102, "reason": "unknown-b"},
+                    {"at_pc": 0x104, "reason": "unknown-c"},
+                    {"at_pc": 0x106, "reason": "unknown-d"},
+                ],
+                "unsupported_transitions": [],
+                "boundaries": [],
+                "merges": [],
+            }
+
+        rows = [{"call_pc": "0x00102"}]
+        diagnose_cfg(
+            b"\x00" * 0x200,
+            rows,
+            self.code_lines,
+            cfg_builder=builder,
+            max_blocks=512,
+            max_blocks_by_entry={0x100: 900},
+        )
+        self.assertEqual(seen, {"entry": 0x100, "max_blocks": 900})
+        diag = rows[0]["caller_cfg_diagnostic"]
+        self.assertEqual(len(diag["first_unknown_transitions"]), 3)
+        self.assertEqual(len(diag["all_unknown_transitions"]), 4)
+        self.assertEqual(diag["max_blocks"], 900)
+        self.assertFalse(diag["at_block_cap"])
+
     def test_cfg_diagnostic_labels_unresolved_callee_return_as_candidate(self):
         def builder(rom, entry, **kwargs):
             self.assertTrue(kwargs["continue_after_unknown_callee"])
