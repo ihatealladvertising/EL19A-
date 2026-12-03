@@ -623,6 +623,30 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertTrue(any(x.get("operation") == "ROTCR" for x in cfg["transforms"]))
         self.assertTrue(any(x.get("register") == "SR" and x.get("operation") == "LDC" for x in cfg["transforms"]))
 
+    # SYN-CFG-06J: unresolved callee return continues only with explicit unknown state
+    def test_syn_cfg_06j_unknown_callee_return_candidate_path(self):
+        rom = _pack_words(0x40, {
+            0x00: 0xB00E,  # BSR sub_020
+            0x02: 0x0009,  # delay-slot NOP
+            0x04: 0xE501,  # MOV #1,R5 after possible return
+            0x06: 0xB013,  # BSR sub_030
+            0x08: 0x0009,  # delay-slot NOP
+        })
+        stopped = build_bounded_cfg(rom, 0x00, initial_registers={4: 0xFFFF9000})
+        self.assertFalse(any(row["call_pc"] == 0x06 for row in stopped["call_site_states"]))
+        continued = build_bounded_cfg(
+            rom, 0x00, initial_registers={4: 0xFFFF9000},
+            continue_after_unknown_callee=True,
+        )
+        candidate = next(row for row in continued["call_site_states"] if row["call_pc"] == 0x06)
+        self.assertEqual(candidate["path_status"], "unresolved_callee_return_path")
+        self.assertEqual(candidate["path_confidence"], "unknown")
+        self.assertEqual(candidate["path_basis"], "unresolved")
+        self.assertTrue(candidate["unresolved_callee_ancestry"])
+        self.assertIsNone(candidate["pre_delay_slot_registers"]["R4"])
+        self.assertEqual(candidate["pre_delay_slot_registers"]["R5"], 1)
+        self.assertTrue(any("unknown_callee_effects" in edge.get("relation", "") for edge in continued["edges"]))
+
     # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
     def test_syn_cfg_06_unsupported_instruction_terminates_cleanly(self):
         rom = _pack_words(0x20, {0x00: 0xE501, 0x02: 0xF123, 0x04: 0x000B, 0x06: 0x0009})
