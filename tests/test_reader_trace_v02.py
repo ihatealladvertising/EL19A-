@@ -545,6 +545,38 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertTrue(any(x.get("kind") == "shift" and x.get("bits") == -1 for x in cfg["transforms"]))
         self.assertTrue(any(x.get("kind") == "system_register_write" and x.get("register") == "MACL" for x in cfg["transforms"]))
 
+    # SYN-CFG-06G: system-register reads, SHAR, DT, OR, XTRCT, MULU.W and CMP/EQ
+    def test_syn_cfg_06g_system_register_and_common_cpu_ops(self):
+        for word in (0x021A, 0x0312, 0x4221, 0x4410, 0x260B,
+                     0x262D, 0x262E, 0x3620):
+            self.assertEqual(instruction_support(word)["status"], "supported", hex(word))
+        rom = _pack_words(0x40, {
+            0x00: 0x4221,  # SHAR R2
+            0x02: 0x4410,  # DT R4
+            0x04: 0x260B,  # OR R0,R6
+            0x06: 0x262D,  # XTRCT R2,R6
+            0x08: 0x262E,  # MULU.W R2,R6 -> MACL
+            0x0A: 0x3620,  # CMP/EQ R2,R6
+            0x0C: 0x021A,  # STS MACL,R2 (MACL untracked)
+            0x0E: 0x0312,  # STC GBR,R3 (GBR untracked)
+            0x10: 0xB007,  # BSR 0x022
+            0x12: 0x0009,  # delay-slot NOP
+        })
+        cfg = build_bounded_cfg(rom, 0x00, initial_registers={
+            0: 0x0F000000, 2: 0x89ABCDEF, 3: 0x1234,
+            4: 5, 6: 0x12345678,
+        })
+        self.assertEqual(cfg["unsupported_transitions"], [])
+        call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x10)
+        self.assertEqual(call["pre_delay_slot_registers"]["R2"], None)
+        self.assertEqual(call["pre_delay_slot_registers"]["R3"], None)
+        self.assertEqual(call["pre_delay_slot_registers"]["R4"], 4)
+        self.assertEqual(call["pre_delay_slot_registers"]["R6"], 0xE6F71F34)
+        self.assertTrue(any(x.get("kind") == "shift" and x.get("arithmetic") for x in cfg["transforms"]))
+        self.assertTrue(any(x.get("kind") == "data_transfer_operation" and x.get("operation") == "XTRCT" for x in cfg["transforms"]))
+        self.assertTrue(any(x.get("kind") == "system_register_read" and x.get("system_register") == "MACL" for x in cfg["transforms"]))
+        self.assertTrue(any(x.get("kind") == "system_register_read" and x.get("system_register") == "GBR" for x in cfg["transforms"]))
+
     # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
     def test_syn_cfg_06_unsupported_instruction_terminates_cleanly(self):
         rom = _pack_words(0x20, {0x00: 0xE501, 0x02: 0xF123, 0x04: 0x000B, 0x06: 0x0009})
