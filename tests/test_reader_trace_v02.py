@@ -577,6 +577,34 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertTrue(any(x.get("kind") == "system_register_read" and x.get("system_register") == "MACL" for x in cfg["transforms"]))
         self.assertTrue(any(x.get("kind") == "system_register_read" and x.get("system_register") == "GBR" for x in cfg["transforms"]))
 
+    # SYN-CFG-06H: STC SR, AND/XOR and T-dependent ADDC/SUBC
+    def test_syn_cfg_06h_status_read_logic_and_carry_arithmetic(self):
+        for word in (0x0002, 0x2469, 0x265A, 0x326E, 0x322A, 0x2D09, 0x2B09):
+            self.assertEqual(instruction_support(word)["status"], "supported", hex(word))
+        rom = _pack_words(0x40, {
+            0x00: 0x0002,  # STC SR,R0 (SR is untracked)
+            0x02: 0x2469,  # AND R6,R4
+            0x04: 0x265A,  # XOR R5,R6
+            0x06: 0x326E,  # ADDC R6,R2 (T is untracked)
+            0x08: 0x322A,  # SUBC R2,R2 (T is untracked)
+            0x0A: 0xB007,  # BSR 0x01C
+            0x0C: 0x0009,  # delay-slot NOP
+        })
+        cfg = build_bounded_cfg(rom, 0x00, initial_registers={
+            0: 0x12345678, 2: 0x10, 4: 0xF0F0, 5: 0x00FF, 6: 0x0FF0,
+        })
+        self.assertEqual(cfg["unsupported_transitions"], [])
+        call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x0A)
+        self.assertIsNone(call["pre_delay_slot_registers"]["R0"])
+        self.assertEqual(call["pre_delay_slot_registers"]["R4"], 0x00F0)
+        self.assertEqual(call["pre_delay_slot_registers"]["R6"], 0x0F0F)
+        self.assertIsNone(call["pre_delay_slot_registers"]["R2"])
+        self.assertTrue(any(x.get("kind") == "system_register_read" and x.get("system_register") == "SR" for x in cfg["transforms"]))
+        self.assertTrue(any(x.get("kind") == "logic_operation" and x.get("operation") == "AND" for x in cfg["transforms"]))
+        self.assertTrue(any(x.get("kind") == "logic_operation" and x.get("operation") == "XOR" for x in cfg["transforms"]))
+        self.assertTrue(any(x.get("kind") == "arithmetic_operation" and x.get("operation") == "ADDC" for x in cfg["transforms"]))
+        self.assertTrue(any(x.get("kind") == "arithmetic_operation" and x.get("operation") == "SUBC" for x in cfg["transforms"]))
+
     # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
     def test_syn_cfg_06_unsupported_instruction_terminates_cleanly(self):
         rom = _pack_words(0x20, {0x00: 0xE501, 0x02: 0xF123, 0x04: 0x000B, 0x06: 0x0009})
