@@ -22,6 +22,8 @@ from reader_trace_static_flow_adapter import (
     merge_per_call_static_flow,
     static_flow_document_sha256,
     write_static_flow_call_document,
+    proven_helper_effects_for_rom,
+    resolve_helper_effect,
 )
 
 REPO_ROOT = TOOLS_DIR.parent
@@ -93,6 +95,23 @@ class StaticFlowAdapterTests(unittest.TestCase):
         document = document or make_document()
         add_document_evidence(graph, document, evidence_ref=evidence_ref)
         return merge_per_call_static_flow(graph, document, static_flow_evidence_ref=evidence_ref)
+
+    def test_sub_22df8_has_exact_rom_pinned_register_effect_summary(self):
+        entry = resolve_helper_effect("SH7058", ROM_SHA, 0x22DF8)
+        self.assertIsNotNone(entry)
+        self.assertEqual(entry["status"], "proven")
+        self.assertTrue(entry["register_effects_proven"])
+        self.assertEqual(entry["register_effects"]["clobbered_registers"], [0, 1, 2, 3, 4, 5, 6])
+        self.assertEqual(entry["register_effects"]["preserves_gbr"], True)
+        self.assertEqual(entry["register_effects"]["return_register"], 0)
+        self.assertEqual(
+            entry["source_listing_sha256"],
+            LISTING_SHA,
+        )
+        effects = proven_helper_effects_for_rom("SH7058", ROM_SHA)
+        self.assertEqual(effects[0x22DF8]["clobbered_registers"], tuple(range(7)))
+        self.assertTrue(effects[0x22DF8]["preserves_gbr"])
+        self.assertEqual(effects[0x22DF8]["return_register"], 0)
 
     def test_two_calls_for_one_table_attach_only_exact_graph_call(self):
         graph = load_graph()
