@@ -1,6 +1,6 @@
 # ROM toolchain audit — current status
 
-As of 2026-12-02, this is a partial but evidence-backed audit. It inventories the repository tool surface, all 1,196 Actions run metadata entries, repository ROM/reference files, and selected Actions run artifacts.
+As of 2026-12-02, this is a partial but evidence-backed audit. It inventories the repository tool surface, all 1,201 Actions run metadata entries, repository ROM/reference files, and selected Actions run artifacts.
 
 ## Measured so far
 
@@ -8,7 +8,7 @@ As of 2026-12-02, this is a partial but evidence-backed audit. It inventories th
 |---|---:|
 | Non-test tools/ Python files inspected | 44 |
 | Current Actions workflow paths | 5 |
-| Total Actions run records | 1,196 |
+| Total Actions run records | 1,201 |
 | Repository ROM/support-format files | 293 |
 | Unique decoded ROM SHA-256 identities across inspected Actions artifacts | 169 |
 | Canonical decoded-ROM union | 152 current-run + 17 additional; 0 overlap |
