@@ -200,7 +200,8 @@ def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dic
     """
     Parse ASAP2 A2L bytes relationally without collapsing duplicate addresses.
     Retains COMPU_METHOD, COMPU_TAB, COMPU_VTAB, RECORD_LAYOUT, AXIS_PTS,
-    CHARACTERISTIC (with AXIS_DESCR), MEASUREMENT, FUNCTION, and GROUP.
+    CHARACTERISTIC (with AXIS_DESCR and native FUNCTION_LIST), MEASUREMENT,
+    FUNCTION, and GROUP. FUNCTION_LIST remains distinct from FUNCTION DEF/REF links.
     """
     txt = raw.decode("cp932", errors="replace")
     src_sha = _sha256_bytes(raw)
@@ -343,6 +344,8 @@ def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dic
     symbols: List[dict] = []
     # AXIS_PTS
     for idx, blk in enumerate(_iter_a2l_blocks(txt, "AXIS_PTS")):
+        _, function_list_blocks = _strip_subblocks(blk, "FUNCTION_LIST")
+        function_list_refs = [tok for sb in function_list_blocks for tok in sb.split()]
         hm = re.match(
             r'^(\S+)\s+"([^"]*)"\s+0x([0-9A-Fa-f]+)\s+(\S+)\s+(\S+)\s+([-\deE.+]+)\s+(\S+)\s+(\d+)\s+([-\deE.+]+)\s+([-\deE.+]+)',
             blk,
@@ -390,15 +393,18 @@ def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dic
             "axes": [],
             "functions": sorted(char_to_functions.get(name, [])),
             "groups": sorted(char_to_groups.get(name, [])),
+            "function_list": function_list_refs,
             "source_path": source_path,
             "source_sha256": src_sha,
             "evidence_class": "donor",
             "is_target_proof": False,
         })
 
-    # CHARACTERISTIC (with nested AXIS_DESCR)
+    # CHARACTERISTIC (with nested AXIS_DESCR and FUNCTION_LIST)
     for idx, blk in enumerate(_iter_a2l_blocks(txt, "CHARACTERISTIC")):
         head_txt, ax_blocks = _strip_subblocks(blk, "AXIS_DESCR")
+        _, function_list_blocks = _strip_subblocks(head_txt, "FUNCTION_LIST")
+        function_list_refs = [tok for sb in function_list_blocks for tok in sb.split()]
         hm = re.match(
             r'^(\S+)\s+"([^"]*)"\s+(\S+)\s+0x([0-9A-Fa-f]+)\s+(\S+)\s+([-\deE.+]+)\s+(\S+)\s+([-\deE.+]+)\s+([-\deE.+]+)',
             head_txt,
@@ -468,6 +474,7 @@ def parse_a2l_bytes_relational(raw: bytes, source_path: str = "<memory>") -> dic
             "axes": parsed_axes,
             "functions": sorted(char_to_functions.get(name, [])),
             "groups": sorted(char_to_groups.get(name, [])),
+            "function_list": function_list_refs,
             "source_path": source_path,
             "source_sha256": src_sha,
             "evidence_class": "donor",
