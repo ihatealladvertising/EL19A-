@@ -818,6 +818,12 @@ HELPER_EFFECTS_REGISTRY: Dict[Tuple[str, str, int], Dict[str, Any]] = {
             "effect_basis": "union of the threshold-return path and the loc_23508 -> sub_231C8 interpolation tail path",
         },
         "argument_registers": ["R4", "R5"],
+        "memory_effects_status": "proven_no_persistent_writes",
+        "memory_effects": {
+            "writes": [],
+            "stack_effect": "balanced temporary save/restore in sub_231C8",
+            "reads": "ROM table values",
+        },
         "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
         "called_entry_points": ["loc_23508", "sub_231C8"],
         "source_evidence_refs": ["ev:wo70033", "ev:fnd-000028", "ev:lst-stage16"],
