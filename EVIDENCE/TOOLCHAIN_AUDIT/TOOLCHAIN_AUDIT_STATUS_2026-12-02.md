@@ -34,4 +34,4 @@ Canonical 169-row union: `EVIDENCE/TOOLCHAIN_AUDIT/UNIQUE_DECODED_ROM_EXECUTION_
 
 Detailed plan: CONTROL/TOOLCHAIN_AUDIT_PLAN_2026-12-02.md
 
-Actions archive cutoff: run #793 (1,201 records). Post-snapshot validator run #794 failed on the same nine metadata errors; run #795 was still in progress at the last readback.
+Actions archive cutoff: run #793 (1,201 records). Post-snapshot validator runs #794 and #795 both failed on the same nine metadata errors.
