@@ -24,7 +24,7 @@ DEFAULT_MEMBER = (
 EXPECTED_ARCHIVE_SHA256 = "8f88f711a585afd56d0541f56c4bc6bb0a4c57a0d58016258fde5c2f1916cc42"
 EXPECTED_MEMBER_SHA256 = "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549"
 
-HELPER_FUNCTIONS = ("sub_22E10", "sub_22FAC", "sub_22B44", "sub_22DF8", "sub_233CC", "sub_2340C", "sub_231C8", "sub_21AC0", "sub_21BE4", "sub_22EFC", "sub_23700", "sub_22E60", "sub_22E7C", "sub_22F28", "sub_22F54", "sub_22F80", "sub_223FC", "sub_223FE", "sub_228F0", "sub_224EC")
+HELPER_FUNCTIONS = ("sub_22E10", "sub_22FAC", "sub_22B44", "sub_22DF8", "sub_233CC", "sub_2340C", "sub_231C8", "sub_21AC0", "sub_21BE4", "sub_22EFC", "sub_23700", "sub_22E60", "sub_22E7C", "sub_22F28", "sub_22F54", "sub_22F80", "sub_223FC", "sub_223FE", "sub_228F0", "sub_224EC", "sub_22C00")
 HELPER_ENTRY_POINTS = {"loc_23508": 0x23508, "loc_2350C": 0x2350C, "loc_234E8": 0x234E8, "loc_234EC": 0x234EC}
 ENTRY_POINT_WINDOW_BYTES = 0x100
 CALL_SITES = (0x85B2E, 0x648D8, 0x5B3C0)
