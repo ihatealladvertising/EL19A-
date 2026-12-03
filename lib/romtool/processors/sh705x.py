@@ -97,6 +97,9 @@ def instruction_support(word: int) -> dict:
         word == 0x0009
         or fields.top in (0x6, 0x7, 0x9, 0xA, 0xB, 0xD, 0xE)
         or (word & 0xF0FF) in (0x000B, 0x0023, 0x002B, 0x4008, 0x400B, 0x4018, 0x4028, 0x402B)
+        # SH-2 predecrement system-register stores: STS.L MACH/MACL/PR and
+        # STC.L SR/GBR/VBR. Rn changes by -4; stored values are not modelled.
+        or (word & 0xF0FF) in (0x4002, 0x4012, 0x4022, 0x4003, 0x4013, 0x4023)
         or (word & 0xF00F) in (0x6003, 0x600C, 0x600D, 0x600E, 0x600F)
         or fields.top in (0x1, 0x5)
         or (fields.top == 0x2 and (word & 0xF) in (0x0, 0x1, 0x2, 0x4, 0x5, 0x6))
@@ -679,6 +682,17 @@ def _step_simple_state(
         if nxt.get(n) is not None:
             nxt[n] = (nxt[n] + s8(imm8)) & 0xFFFFFFFF
         transforms.append({"pc": pc, "kind": "scale", "register": f"R{n}", "delta": s8(imm8)})
+    elif (word & 0xF0FF) in (0x4002, 0x4012, 0x4022, 0x4003, 0x4013, 0x4023):
+        # STS.L/STC.L @-Rn decrements the base register before the store.
+        if nxt.get(n) is not None:
+            nxt[n] = (nxt[n] - 4) & 0xFFFFFFFF
+        transforms.append({
+            "pc": pc,
+            "kind": "predecrement",
+            "register": f"R{n}",
+            "delta": -4,
+            "memory_value_modelled": False,
+        })
     elif (word & 0xF0FF) in (0x4008, 0x4018, 0x4028):
         shift_bits = {0x4008: 2, 0x4018: 8, 0x4028: 16}[word & 0xF0FF]
         if nxt.get(n) is not None:
