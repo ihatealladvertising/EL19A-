@@ -23,13 +23,17 @@
     "candidate_crosswalk_sha256": "1970c777b185b689fd3173b275a1a776d777dad2f36c0705549987ab92cd7b75"
   },
   "native_function_list": {
+    "all_parsed_symbol_records": 21635,
     "anchor_function_count": 318,
     "anchors_including_empty_declarations": 366,
+    "axis_pts_records": 158,
+    "characteristic_records": 4456,
     "declared_function_count": 366,
     "function_list_edge_count": 5143,
     "functions_with_membership": 318,
     "functions_without_membership": 48,
-    "symbol_records": 21635,
+    "measurement_records_excluded": 17021,
+    "symbol_records": 4614,
     "symbols_with_membership": 3440,
     "symbols_with_multiple_memberships": 923,
     "unresolved_function_names": []
@@ -38,7 +42,7 @@
     "anchors_jsonl_sha256": "59abf5926db20589673982691952d0afb1187502243eb853146457e7622cfd6b",
     "donor_target_crosswalk_tsv_sha256": "885e1e6b01f142f0b457570abce761b7408af3417b315d70fdcd66abc2c6ccb2",
     "memberships_tsv_sha256": "319be4e498661027b0495c0e74ce61280050d1c778128372fec159981d6fcc48",
-    "reconciliation_md_sha256": "e000814bf6f7fee942532376dc4cbcea2fb24f557f6e3ce70cdcf5f35eaabb48"
+    "reconciliation_md_sha256": "3b0c038d8bf7a5cc7e7ac1d71bf5415dc8197b60911596a77346f8e4d56af77c"
   },
   "schema": "a2l-native-function-anchors-summary-v1.2",
   "source_identity": {

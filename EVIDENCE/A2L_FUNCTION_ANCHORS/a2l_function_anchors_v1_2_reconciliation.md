@@ -17,7 +17,10 @@
 | Functions with FUNCTION_LIST members | 318 |
 | Functions without FUNCTION_LIST members | 48 |
 | FUNCTION_LIST edges retained | 5143 |
-| CHARACTERISTIC/AXIS_PTS records | 21635 |
+| CHARACTERISTIC/AXIS_PTS records | 4614 |
+| CHARACTERISTIC records | 4456 |
+| AXIS_PTS records | 158 |
+| MEASUREMENT records excluded from anchors | 17021 |
 | Records with memberships | 3440 |
 | Records with multiple memberships | 923 |
 | Unresolved function names | 0 |
