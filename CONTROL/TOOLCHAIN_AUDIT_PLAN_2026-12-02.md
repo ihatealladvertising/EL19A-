@@ -23,7 +23,7 @@ Inventory current ROM tools and tool runs, determine dependencies and actual ROM
 | Module | Work package | Owner | Status |
 |---|---|---|---|
 | A | Repository source/test/workflow path census | ChatGPT | COMPLETE — metadata-level |
-| B | Actions run history and selected job/artifact inspection | ChatGPT | COMPLETE — 1,196 run records; selected logs/artifacts |
+| B | Actions run history and selected job/artifact inspection | ChatGPT | COMPLETE — 1,201 run records; selected logs/artifacts |
 | C | Local Windows/Python/IDA/tool inventory | Worker 1 · WO70125 | RESERVED |
 | D | Repository ROM/support-asset inventory | ChatGPT | COMPLETE — repository-only; local corpus pending |
 | E | Tool-to-command-to-input-ROM-to-output coverage | ChatGPT | PARTIAL — 169 SHA identities across inspected artifacts; historical/local coverage remains |
@@ -36,7 +36,7 @@ Inventory current ROM tools and tool runs, determine dependencies and actual ROM
 1. Source census: tools/ contains 69 Python and 7 Markdown files; lib/romtool/ has 19 Python files; tests/ has 16 Python modules; five current Actions workflows. The 44 non-test tools/ Python modules were statically inspected: 36 argparse CLIs, 3 other __main__ wrappers and 5 support/library modules. Imports identified in this static pass were stdlib or internal modules; no third-party import names were detected.
 2. In the five latest successful workflow logs sampled, 28/44 tools were explicitly compiled and 9/44 were directly invoked. The 15 without direct compile/invocation evidence are not proven unused; this is a deliberately narrow sample.
 3. Repository asset tree: 293 ROM/support-format files, 312,211,654 bytes, 21 duplicate Git-blob groups across 49 paths. This is a repository-only inventory; archive children, local E: and external files are not yet reconciled.
-4. All 1,201 Actions run metadata records for main were recovered: 423 success, 724 failure, 49 cancelled. The shared wo-ownership.yml path has 779 runs (196 success, 563 failure, 20 cancelled). Failures have mixed causes; do not interpret aggregate failure as scanner failure.
+4. All 1,201 Actions run metadata records for main were recovered: 423 success, 729 failure, 49 cancelled. The shared wo-ownership.yml path has 784 runs (196 success, 568 failure, 20 cancelled). Failures have mixed causes; do not interpret aggregate failure as scanner failure.
 5. Selected successful Actions artifacts inspected so far reconcile to **169 unique decoded ROM SHA-256 identities**: RR refresh 146; Cross-ROM adds 6; DAT donor batch adds 9; DAT screen adds 4; experimental D9 loader adds 3 decode-only; V6 adds 1. RR initial's 130 are a subset of refresh; family-index #123 repeats the exact refresh SHA set. These 169 are selected verified artifacts, not all historical or local runs.
 6. Of 169 unique payloads, 166 have a scanner/workbench output record (including zero-recognition records); 3 D9 payloads are decoder-only with no CPU/FID/helper/table recognition. 141 carry non-empty call/helper/table metrics.
 7. Family-index run #123 scans 146 unique ROMs from 177 inputs; its 541 FULL_GEOMETRY profiles are aggregated from 107 workbench, 431 mixed prior base/DAT/historical and 3 base-table-only profiles. 10,753 additional images are SUMMARY_ONLY. It is inaccurate to say run #123 freshly scanned 541 or 11,294 ROMs.
