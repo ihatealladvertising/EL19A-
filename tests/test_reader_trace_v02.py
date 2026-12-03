@@ -1116,7 +1116,7 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         # Only exact-ROM 0x21AC0, 0x22E10 and 0x22DF8 enter proven_helper_effects_for_rom.
         self.assertEqual(
             set(proven_helper_effects_for_rom("SH7058", EL19A_ROM_SHA256)),
-            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0},
+            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC},
         )
 
         # The two arithmetic shift entry points are exact-ROM register summaries.
@@ -1133,6 +1133,13 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertEqual(status_helper["effect_id"], "HE-228F0")
         self.assertEqual(status_helper["register_effects"]["clobbered_registers"], [0, 1, 2, 6])
         self.assertEqual(status_helper["memory_effects_status"], "proven_no_persistent_writes")
+
+        # HE-224EC reads byte2 of the runtime three-byte entry; it does not write memory.
+        entry_helper = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x224EC)
+        self.assertIsNotNone(entry_helper)
+        self.assertEqual(entry_helper["effect_id"], "HE-224EC")
+        self.assertEqual(entry_helper["register_effects"]["clobbered_registers"], [0, 1, 2, 5, 7])
+        self.assertEqual(entry_helper["memory_effects_status"], "proven_no_persistent_writes")
 
         # Cross-ROM / cross-CPU / nearby-EA forbidden (SYN-HELP-04)
         self.assertIsNone(resolve_helper_effect("SH7055", EL19A_ROM_SHA256, 0x22E10))
