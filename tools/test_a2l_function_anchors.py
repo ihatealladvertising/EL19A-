@@ -81,6 +81,7 @@ class TestA2LFunctionAnchors(unittest.TestCase):
 
     def test_native_function_list_relationships_are_preserved_separately(self):
         raw = b"""ASAP2_VERSION 1 71
+CPU_TYPE "SYNTHETIC SH7058"
 /begin PROJECT Test "test"
 /begin MODULE Test "test"
 /begin FUNCTION F1 "Function one"
@@ -103,6 +104,7 @@ class TestA2LFunctionAnchors(unittest.TestCase):
         parsed = rri.parse_a2l_bytes_relational(raw, source_path="synthetic-function-list.a2l")
         symbols = {(row["record_kind"], row["name"]): row for row in parsed["symbols"]}
 
+        self.assertEqual(parsed["processor_identity"], "SYNTHETIC SH7058")
         self.assertEqual(symbols[("CHARACTERISTIC", "C1")]["function_list"], ["F1", "F2"])
         self.assertEqual(symbols[("CHARACTERISTIC", "C2")]["function_list"], [])
         self.assertEqual(symbols[("AXIS_PTS", "A1")]["function_list"], ["F2"])
