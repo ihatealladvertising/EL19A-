@@ -1211,7 +1211,7 @@ def proven_helper_effects_for_rom(
                 "preserves_gbr": bool(reg_eff["preserves_gbr"]),
                 "return_register": reg_eff.get("return_register"),
                 "effect_id": entry.get("effect_id"),
-                "evidence_refs": tuple(entry.get("source_evidence_refs", ())),
+                "evidence_refs": (("ev:lst-stage16",) if "ev:lst-stage16" in entry.get("source_evidence_refs", ()) else ()),
                 "memory_effects_status": entry.get("memory_effects_status"),
                 "memory_effects": entry.get("memory_effects"),
             }
@@ -1539,6 +1539,22 @@ def build_v02_trace_graph(
             })
             available_ev.add(cfg_ev_id)
         proven_map = proven_helper_effects_for_rom(proc_family, rom_sha)
+        if any("ev:lst-stage16" in effect.get("evidence_refs", ()) for effect in proven_map.values()):
+            if "ev:lst-stage16" not in available_ev:
+                extra_evidence.append({
+                    "evidence_id": "ev:lst-stage16",
+                    "source_path": (
+                        "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip"
+                        "::EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS(1).lst"
+                    ),
+                    "hash_algorithm": "sha256",
+                    "source_hash": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+                    "anchor": "Pinned EL19A F501 SH7058 Stage-16 disassembly; helper function instruction windows",
+                    "evidence_class": "static_disassembly_listing",
+                    "extraction_method": "SHA-256-pinned listing member; tools/reader_trace_listing_source.py helper-window extraction",
+                    "status": "pinned",
+                })
+                available_ev.add("ev:lst-stage16")
         raw_cfg = build_bounded_cfg(
             rom_bytes,
             entry_pc if entry_pc is not None else call_pc,
