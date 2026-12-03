@@ -1202,7 +1202,7 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         # Only exact-ROM 0x21AC0, 0x22E10 and 0x22DF8 enter proven_helper_effects_for_rom.
         self.assertEqual(
             set(proven_helper_effects_for_rom("SH7058", EL19A_ROM_SHA256)),
-            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28, 0x23798, 0x23580, 0x2360C, 0x2319C},
+            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28, 0x23798, 0x23580, 0x2360C, 0x2319C, 0x22494},
         )
 
         # HE-22E28 combines the threshold return with the loc_23510 -> sub_231C8 tail path.
@@ -1245,6 +1245,16 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
             self.assertEqual(shift["effect_id"], eid)
             self.assertEqual(shift["register_effects"]["clobbered_registers"], [0])
             self.assertEqual(shift["memory_effects_status"], "proven_no_persistent_writes")
+
+        # HE-22494 returns abs(R4) in R0; the negative branch also overwrites R4.
+        abs_helper = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x22494)
+        self.assertIsNotNone(abs_helper)
+        self.assertEqual(abs_helper["effect_id"], "HE-22494")
+        self.assertEqual(abs_helper["register_effects"]["clobbered_registers"], [0, 4])
+        self.assertEqual(abs_helper["register_effects"]["preserved_registers"], [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15])
+        self.assertEqual(abs_helper["register_effects"]["return_register"], 0)
+        self.assertEqual(abs_helper["memory_effects_status"], "proven_no_persistent_writes")
+        self.assertEqual(abs_helper["source_listing_sha256"], LISTING_SHA256)
 
         # HE-228F0 reads one runtime-built status-table byte and has no persistent writes.
         status_helper = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x228F0)
