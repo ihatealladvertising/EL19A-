@@ -56,7 +56,7 @@ class CallerEntryDiagnosticTests(unittest.TestCase):
                 "func": "sub_100",
                 "helper": "sub_22CB8",
                 "q_inputs": ["r5<-FFFF84B8"],
-                "dests": [(int("FFFF84BC", 16), 2, 0x120, "mov.w r0,@r1", True)],
+                "dests": [(int("FFFF84BC", 16), "w", 0x120, "mov.w r0,@r1", True)],
             }]
         }
         rows = serialize_linear_calls(calls, readers)
