@@ -112,6 +112,8 @@ class StaticFlowAdapterTests(unittest.TestCase):
         self.assertEqual(effects[0x22DF8]["clobbered_registers"], tuple(range(7)))
         self.assertTrue(effects[0x22DF8]["preserves_gbr"])
         self.assertEqual(effects[0x22DF8]["return_register"], 0)
+        self.assertEqual(effects[0x22DF8]["effect_id"], "HE-22DF8")
+        self.assertIn("ev:lst-stage16", effects[0x22DF8]["evidence_refs"])
 
     def test_two_calls_for_one_table_attach_only_exact_graph_call(self):
         graph = load_graph()
