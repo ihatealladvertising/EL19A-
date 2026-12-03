@@ -4,8 +4,8 @@
   "branch": "main",
   "snapshot_head": "e75b333af3c8829469df39f5f88964f57cfba70c",
   "audited_on": "2026-12-02",
-  "api_total_count": 1196,
-  "records": 1196,
+  "api_total_count": 1201,
+  "records": 1201,
   "partitions": [
     {
       "filter": "before 2026-11-27 UTC",
@@ -13,20 +13,20 @@
     },
     {
       "filter": "on/after 2026-11-27 UTC",
-      "total_count": 844
+      "total_count": 849
     }
   ],
-  "limitations": "All run metadata records were recovered. Detailed job logs and artifact contents have been inspected for selected recent pipeline runs only; this is not yet a job-level audit of all 1,196 runs.",
+  "limitations": "All run metadata records were recovered. Detailed job logs and artifact contents have been inspected for selected recent pipeline runs only; this is not yet a job-level audit of all 1,196 runs. Five latest work-order metadata-validation runs (#789–#793) were appended on 2026-12-02 local time; all five failed in the pre-test metadata validator. The run archive remains a metadata registry, not a complete job-log archive.",
   "workflow_path_summary": {
     ".github/workflows/wo-ownership.yml": {
-      "count": 779,
+      "count": 784,
       "conclusions": {
-        "failure": 563,
+        "failure": 568,
         "cancelled": 20,
         "success": 196
       },
       "first": "2026-11-24T03:18:35Z",
-      "last": "2026-12-02T22:50:46Z"
+      "last": "2026-12-03T01:07:04Z"
     },
     ".github/workflows/sh7058-scanner-tests.yml": {
       "count": 184,
@@ -18141,6 +18141,81 @@
       "run_number": 788,
       "attempt": 1,
       "url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/46989014790"
+    },
+    {
+      "run_id": 46991493709,
+      "name": "Work-Order Metadata Validation",
+      "path": ".github/workflows/wo-ownership.yml",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-02T23:06:29Z",
+      "updated_at": "2026-12-02T23:06:48Z",
+      "branch": "main",
+      "head_sha": "de1f740135c56fe2fa08f9a12af904a8f1eea062",
+      "run_number": 789,
+      "attempt": 1,
+      "url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/46991493709"
+    },
+    {
+      "run_id": 46996518748,
+      "name": "Work-Order Metadata Validation",
+      "path": ".github/workflows/wo-ownership.yml",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-02T23:38:57Z",
+      "updated_at": "2026-12-02T23:39:13Z",
+      "branch": "main",
+      "head_sha": "4938a7cf9e07b3bd076d26b6dd20ab7b24c48bfc",
+      "run_number": 790,
+      "attempt": 1,
+      "url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/46996518748"
+    },
+    {
+      "run_id": 47008830236,
+      "name": "Work-Order Metadata Validation",
+      "path": ".github/workflows/wo-ownership.yml",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-03T01:06:59Z",
+      "updated_at": "2026-12-03T01:07:16Z",
+      "branch": "main",
+      "head_sha": "400ef684720287c137c7ad5dc7aa968e75f911c7",
+      "run_number": 791,
+      "attempt": 1,
+      "url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47008830236"
+    },
+    {
+      "run_id": 47008839235,
+      "name": "Work-Order Metadata Validation",
+      "path": ".github/workflows/wo-ownership.yml",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-03T01:07:02Z",
+      "updated_at": "2026-12-03T01:07:17Z",
+      "branch": "main",
+      "head_sha": "6a10c80e489c6fd69ccb491358976db369d6aeac",
+      "run_number": 792,
+      "attempt": 1,
+      "url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47008839235"
+    },
+    {
+      "run_id": 47008844154,
+      "name": "Work-Order Metadata Validation",
+      "path": ".github/workflows/wo-ownership.yml",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-03T01:07:04Z",
+      "updated_at": "2026-12-03T01:07:21Z",
+      "branch": "main",
+      "head_sha": "050d6f8044a77c2551f7583d7dfdb70816e42d3d",
+      "run_number": 793,
+      "attempt": 1,
+      "url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47008844154"
     }
   ]
 }
