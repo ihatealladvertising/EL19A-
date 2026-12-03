@@ -63,6 +63,7 @@ class CallerEntryDiagnosticTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["query_inputs"][0]["ram_sources"][0]["reader_sites"][0]["read_pc"], "0x002F0")
         self.assertEqual(rows[0]["destinations"][0]["downstream_reader_sites"][0]["read_pc"], "0x00300")
+        self.assertEqual(rows[0]["destinations"][0]["width"], "w")
         self.assertFalse(rows[0]["path_sensitive"])
         self.assertFalse(rows[0]["is_target_proof"])
 
