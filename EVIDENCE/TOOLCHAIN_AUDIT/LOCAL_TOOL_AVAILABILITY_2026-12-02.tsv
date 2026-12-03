@@ -1,0 +1,48 @@
+check_category	check_name	status	value_or_path	notes
+os	windows_caption	available	Microsoft Windows 10 Pro	build 19045, 64-bit
+os	uname_machine	available	x86_64	Git Bash
+git	git_version	available	2.56.0.windows.2	main branch
+git	head_commit	available	77faef0981bee23d980e7fa25f1db2ddfb65f7a3	ahead of audit-plan pinned commit e75b333a
+git	worktree_clean	false	36 uncommitted entries	pre-existing modified/untracked files; not a clean checkout
+python	python	available	3.12.10	C:\Users\Vivian\AppData\Local\Programs\Python\Python312\python.exe
+python	python3	not_available	Microsoft Store stub	'python3' resolves to store alias; not usable
+python	pip	available	25.0.1	C:\Users\Vivian\AppData\Local\Programs\Python\Python312\Scripts\pip
+archive	7z	not_available	not on PATH	no 7-Zip installed
+archive	unzip	available	/usr/bin/unzip	Git Bash
+ida	ida_7_3	available	C:\Program Files\IDA 7.3\ida.exe; idat.exe	headless probe printed greeting and exited
+ida	sh3_processor_module	available	C:\Program Files\IDA 7.3\procs\sh3.dll	SH3/SH705x processor module present
+ida	ida_freeware_7_7	available	C:\Program Files\IDA Freeware 7.7	no sh3* processor module
+ida	hexrays_ida_pro	not_available	only proccache lists in %APPDATA%\Hex-Rays	no separate IDA Pro install
+python_package	numpy	available	installed	optional dep present
+python_package	pandas	available	installed	optional dep present
+python_package	capstone	available	installed	optional dep present
+python_package	PIL	available	installed	optional dep present
+python_package	openpyxl	available	installed	optional dep present
+python_package	scipy	not_available	missing	optional dep
+python_package	lxml	not_available	missing	optional dep
+python_package	pyelftools	not_available	missing	optional dep
+python_package	pydantic	not_available	missing	optional dep
+python_package	rich	not_available	missing	optional dep
+python_package	tqdm	not_available	missing	optional dep
+python_package	yaml	not_available	missing (PyYAML)	optional dep
+python_package	requests	not_available	missing	optional dep
+python_package	bs4	not_available	missing (beautifulsoup4)	optional dep
+python_package	xlsxwriter	not_available	missing	optional dep
+python_package	zstandard	not_available	missing	optional dep
+python_package	lz4	not_available	missing	optional dep
+path	nissan_consult	available	E:\Nissan Consult	202 top-level entries
+path	staging_profiles	available	E:\Nissan Consult\_staging_profiles	78 files (77 .json + 1 .log)
+path	repro_programming	available	E:\Nissan Consult\ReproProgramming	16583 files
+path	repo_tools_dir	available	EL19A-/tools	77 files
+path	repo_lib_romtool	available	EL19A-/lib/romtool	12 files
+path	repo_tests	available	EL19A-/tests	18 files
+path	workflows	available	.github/workflows	5 workflows
+repo_ext	md	available	2045 files	repository file count
+repo_ext	tsv	available	255 files	repository file count
+repo_ext	json	available	167 files	repository file count
+repo_ext	py	available	141 files	repository file count
+repo_ext	bin	available	38 files	repository file count
+repo_ext	xml	available	27 files	repository file count
+repo_ext	a2l	available	9 files	repository file count
+repo_ext	hex	available	8 files	repository file count
+repo_ext	s19	available	13 files	repository file count
