@@ -1364,6 +1364,105 @@ HELPER_EFFECTS_REGISTRY: Dict[Tuple[str, str, int], Dict[str, Any]] = {
         "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
         "source_evidence_refs": ["ev:wo65904", "ev:lst-stage16"],
     },
+    (_EL19A_PROCESSOR_FAMILY, _EL19A_ROM_SHA256, 0x2251A): {
+        "effect_id": "HE-2251A",
+        "helper_ea": 0x2251A,
+        "helper_symbol": "sub_2251A",
+        "scope": "register_clobber",
+        "status": "proven",
+        "register_effects_proven": True,
+        "register_effects": {
+            "status": "proven",
+            "clobbers": ["R0", "R1", "R2", "R4", "R5", "R7"],
+            "preserves": ["R3", "R6", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "GBR", "PR", "MACL", "MACH"],
+            "clobbered_registers": [0, 1, 2, 4, 5, 7],
+            "preserved_registers": [3, 6, 8, 9, 10, 11, 12, 13, 14, 15],
+            "preserves_gbr": True,
+            "return_register": 0,
+            "preserves_pr": True,
+            "preserves_macl": True,
+            "preserves_mach": True,
+            "stack_balanced": True,
+            "t_flag_modelled": False,
+            "effect_basis": (
+                "twelve sequential BSR sub_224EC probes at 0x2251C..0x22574 with literal R4 keys "
+                "placed in the BSR delay slots; each probe result is tested by TST R0,R0 and BF to "
+                "loc_22580 (MOV #1,R2), otherwise BRA loc_22582 carries MOV #0,R2 in its delay slot; "
+                "LDS.L @R15+,PR at 0x22582 restores PR and MOV R2,R0 in the RTS delay slot at 0x22586 "
+                "publishes the predicate. R4 is overwritten before every probe and never saved"
+            ),
+        },
+        "argument_registers": [],
+        "path_dependence": {
+            "status": "proven_total",
+            "description": (
+                "only the R0 predicate value depends on runtime state; every reachable exit applies "
+                "the same clobber set, so no conditional clobber remains unknown"
+            ),
+        },
+        "memory_effects_status": "proven_no_persistent_writes",
+        "memory_effects": {
+            "writes": [],
+            "stack_effect": "balanced STS.L PR save at 0x2251A and LDS.L PR restore at 0x22582 plus sub_224EC temporary stack use",
+            "reads": [
+                "ROM pointer word at 0x225C8",
+                "UBYTE[FFFFA074 + 3*signext16(R4) + 2] for probe keys -1, -1, 0x0D, 0x38, 0x39, 0x3A, 0x3B, 0x3C, 0x3D, -1, -1, -1",
+            ],
+        },
+        "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        "source_evidence_refs": ["ev:wo70135", "ev:lst-stage16"],
+    },
+    (_EL19A_PROCESSOR_FAMILY, _EL19A_ROM_SHA256, 0x22DA8): {
+        "effect_id": "HE-22DA8",
+        "helper_ea": 0x22DA8,
+        "helper_symbol": "sub_22DA8",
+        "scope": "register_clobber",
+        "status": "proven",
+        "register_effects_proven": True,
+        "register_effects": {
+            "status": "proven",
+            "clobbers": ["R0", "R1", "R2", "R3", "R5", "R6", "R7"],
+            "preserves": ["R4", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "GBR", "PR", "MACL", "MACH"],
+            "clobbered_registers": [0, 1, 2, 3, 5, 6, 7],
+            "preserved_registers": [4, 8, 9, 10, 11, 12, 13, 14, 15],
+            "preserves_gbr": True,
+            "return_register": 0,
+            "preserves_pr": True,
+            "preserves_macl": True,
+            "preserves_mach": True,
+            "stack_balanced": True,
+            "t_flag_modelled": False,
+            "effect_basis": (
+                "0x22DA8 saves R4 and PR, runs two BSR-free JSR @R7 calls to sub_233CC with R4=0xF and "
+                "LIFO index/fraction handoff, restores R4 at 0x22DCE and PR at 0x22DD0, then JMP @R7 to "
+                "loc_2332C with MOV #0x10,R5 (row stride) in the jump delay slot; loc_2332C saves and "
+                "restores R8-R11 and PR, clobbers R0/R1/R2/R3/R5/R6/R7, calls sub_231C8 (which preserves "
+                "R3-R15 and MACL) and returns through RTS at 0x233BE with MOV.L @R15+,R8 in its delay slot"
+            ),
+        },
+        "argument_registers": ["R4", "R5", "R6", "R7"],
+        "exit_kind": "tail_jump_to_loc_2332C",
+        "tail_target": 0x2332C,
+        "path_dependence": {
+            "status": "proven_total",
+            "description": (
+                "both BSR-free axis searches and the 0x80 sentinel branches of loc_2332C differ only in "
+                "the returned R0 value; the clobber set is identical on every reachable exit"
+            ),
+        },
+        "memory_effects_status": "proven_no_persistent_writes",
+        "memory_effects": {
+            "writes": [],
+            "stack_effect": "balanced R4/PR save-restore in sub_22DA8 and R8-R11/PR save-restore in loc_2332C; reads one caller stack argument (second query byte) at @(0x10,R15) without writing caller stack",
+            "reads": [
+                "UBYTE map cells at the caller-supplied map base plus two submaps pointed to by R5/R6",
+                "UBYTE axis tables passed through R5 and R6",
+                "ROM pointer words at 0x22DD8/0x22DDC/0x233C4 and UWORD constant 0x80 at 0x233C8",
+            ],
+        },
+        "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        "source_evidence_refs": ["ev:wo70135", "ev:lst-stage16"],
+    },
     (_EL19A_PROCESSOR_FAMILY, _EL19A_ROM_SHA256, 0x228F0): {
         "effect_id": "HE-228F0",
         "helper_ea": 0x228F0,

@@ -666,6 +666,18 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
 
     records = build_per_call_records(scans[0], {}, {}, {})
     helper_effects = proven_helper_effects_for_rom("SH7058", rom_sha)
+    helper_allowlist = getattr(args, "helper_effect_allowlist", None)
+    if helper_allowlist is not None:
+        # Staged analysis only: restrict the proven map to the named helper EAs so a
+        # single helper can be evaluated without the other's summary applying.
+        helper_effects = {
+            ea: effect for ea, effect in helper_effects.items() if ea in set(helper_allowlist)
+        }
+    helper_exclude = getattr(args, "helper_effect_exclude", None)
+    if helper_exclude:
+        helper_effects = {
+            ea: effect for ea, effect in helper_effects.items() if ea not in set(helper_exclude)
+        }
     indirect_call_targets = proven_indirect_call_targets_for_rom("SH7058", rom_sha)
     indirect_jump_targets = proven_indirect_jump_targets_for_rom("SH7058", rom_sha)
     cfg_counts, function_rows = diagnose_cfg(
@@ -785,6 +797,14 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
             "production_export_sha256": sha256_file(args.production_export),
         },
         "helper_effects": {
+            "staged_excluded": (
+                [f"0x{ea:05X}" for ea in sorted(helper_exclude)]
+                if helper_exclude else None
+            ),
+            "staged_allowlist": (
+                [f"0x{ea:05X}" for ea in sorted(helper_allowlist)]
+                if helper_allowlist is not None else None
+            ),
             "proven_profile_count": len(helper_effects),
             "proven_profile_addresses": [f"0x{ea:05X}" for ea in sorted(helper_effects)],
             "sub_22d68_profile_loaded": 0x22D68 in helper_effects,
@@ -819,6 +839,27 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
     return summary
 
 
+def _parse_allowlist(raw: Optional[str]) -> Optional[tuple]:
+    """Parse a comma-separated helper-EA allowlist into a tuple of integer EAs."""
+    if raw is None:
+        return None
+    if isinstance(raw, (tuple, list)):
+        entries = list(raw)
+    else:
+        entries = [item.strip() for item in str(raw).split(",") if item.strip()]
+    if not entries:
+        raise ValueError("helper-effect allowlist needs at least one helper EA")
+    parsed = []
+    for item in entries:
+        if isinstance(item, int):
+            parsed.append(item)
+        elif item.lower().startswith("0x"):
+            parsed.append(int(item, 16))
+        else:
+            parsed.append(int(item))
+    return tuple(parsed)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rom", type=Path, default=ROM_DEFAULT)
@@ -828,6 +869,21 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--prior-batch", type=Path, default=PRIOR_BATCH_DEFAULT)
     parser.add_argument("--output-dir", type=Path, default=OUT_DEFAULT)
     parser.add_argument("--work-order", default="WO70130")
+    parser.add_argument(
+        "--helper-effect-exclude",
+        nargs="*",
+        type=str,
+        default=None,
+        help="helper EAs (decimal or 0x-prefixed) removed from the proven helper map",
+    )
+    parser.add_argument(
+        "--helper-effect-allowlist",
+        default=None,
+        help=(
+            "comma-separated helper EAs (0x2251A) restricting the proven helper map; "
+            "omitted means every proven profile applies"
+        ),
+    )
     parser.add_argument("--max-blocks", type=int, default=512)
     parser.add_argument("--max-instructions", type=int, default=256)
     return parser
@@ -835,6 +891,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = build_parser().parse_args(argv)
+    args.helper_effect_allowlist = _parse_allowlist(args.helper_effect_allowlist)
+    args.helper_effect_exclude = _parse_allowlist(args.helper_effect_exclude)
     summary = run(args)
     print(json.dumps({
         "status": summary["status"],

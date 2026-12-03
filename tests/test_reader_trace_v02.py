@@ -1481,6 +1481,149 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
             e.get("relation") == "indirect_jump" for e in cfg["edges"]
         ))
 
+    # SYN-CFG-15: sub_2251A preserves R3/R6 and clobbers R4 on the caller path
+    def test_syn_cfg_15_sub_2251a_preserves_r3_r6_on_caller_path(self):
+        rom, effects = self._two_call_2251a_fixture()
+        cfg = self._two_call_cfg(rom, effects)
+        second = self._second_call_state(cfg, 0x30006)
+        self.assertEqual(second["path_status"], "bounded_path_observation")
+        regs = second["pre_delay_slot_registers"]
+        self.assertEqual(regs["R3"], 0x34)
+        self.assertEqual(regs["R6"], 0x1006)
+        self.assertEqual(regs["R8"], 0x77)
+        self.assertIsNone(regs["R4"])
+        self.assertTrue(second["gbr_preserved"])
+        return_edge = next(
+            edge for edge in cfg["edges"]
+            if edge.get("relation") == "returns_from_sub_2FF00"
+        )
+        self.assertEqual(return_edge["helper_effect_id"], "HE-2251A")
+        self.assertEqual(return_edge["memory_effects_status"], "proven_no_persistent_writes")
+
+    # SYN-CFG-16: a caller-known value in a clobbered register is cleared, never kept
+    def test_syn_cfg_16_clobber_is_not_overridden_by_known_caller_value(self):
+        rom, effects = self._two_call_2251a_fixture()
+        cfg = self._two_call_cfg(rom, effects, initial={0: 0, 2: 0x2222, 4: 0x4444})
+        second = self._second_call_state(cfg, 0x30006)
+        regs = second["pre_delay_slot_registers"]
+        self.assertIsNone(regs["R0"])
+        self.assertIsNone(regs["R2"])
+        self.assertIsNone(regs["R4"])
+        self.assertEqual(regs["R3"], 0x34)
+        self.assertFalse(second["unresolved_callee_ancestry"])
+
+    # SYN-CFG-17: missing evidence keeps the return explicitly unresolved
+    def test_syn_cfg_17_missing_helper_evidence_stays_unresolved(self):
+        rom, _ = self._two_call_2251a_fixture()
+        cfg = build_bounded_cfg(
+            rom, 0x30000,
+            initial_registers={r: 0x1000 + r for r in range(16)},
+            continue_after_unknown_callee=True,
+        )
+        calls = [row for row in cfg["call_site_states"] if row["call_pc"] in (0x30000, 0x30006)]
+        self.assertTrue(calls)
+        self.assertFalse(any(
+            edge.get("helper_effect_id") for edge in cfg["edges"]
+        ))
+        reasons = {row["reason"] for row in cfg["unknown_transitions"]}
+        self.assertIn("unknown-callee-effects-0x30000", reasons)
+        self.assertIn("unknown-callee-effects-0x30006", reasons)
+        self.assertTrue(all(
+            row["status"] == "unresolved" for row in cfg["unknown_transitions"]
+        ))
+
+    # SYN-CFG-18: an unproven effect never promotes state to exact
+    def test_syn_cfg_18_unproven_helper_effect_is_not_promoted(self):
+        rom, effects = self._two_call_2251a_fixture()
+        effects = {
+            ea: dict(entry, register_effects_proven=False) for ea, entry in effects.items()
+        }
+        cfg = self._two_call_cfg(rom, effects)
+        calls = [row for row in cfg["call_site_states"] if row["call_pc"] in (0x30000, 0x30006)]
+        self.assertTrue(calls)
+        self.assertFalse(any(
+            edge.get("helper_effect_id") for edge in cfg["edges"]
+        ))
+        reasons = {row["reason"] for row in cfg["unknown_transitions"]}
+        self.assertIn("unknown-callee-effects-0x30000", reasons)
+        self.assertTrue(all(
+            row["status"] == "unresolved" for row in cfg["unknown_transitions"]
+        ))
+
+    # SYN-CFG-19: sub_22DA8 preserves R4 and R8-R11 across its tail jump
+    def test_syn_cfg_19_sub_22da8_preserves_r4_and_high_registers(self):
+        rom, effects = self._two_call_22da8_fixture()
+        cfg = self._two_call_cfg(rom, effects)
+        second = self._second_call_state(cfg, 0x30006)
+        regs = second["pre_delay_slot_registers"]
+        self.assertEqual(regs["R4"], 0x1004)
+        self.assertEqual(regs["R8"], 0x1008)
+        self.assertEqual(regs["R9"], 0x1009)
+        self.assertEqual(regs["R11"], 0x100B)
+        self.assertIsNone(regs["R6"])
+        return_edge = next(
+            edge for edge in cfg["edges"]
+            if edge.get("relation") == "returns_from_sub_2FF00"
+        )
+        self.assertEqual(return_edge["helper_effect_id"], "HE-22DA8")
+        self.assertFalse(any(
+            boundary["boundary_id"].startswith("helper-memory-effects-unresolved")
+            for boundary in cfg["boundaries"]
+        ))
+
+    def _two_call_2251a_fixture(self):
+        rom = _pack_words(0x30028, {
+            0x30000: 0xBF7E,  # BSR sub_2FF00
+            0x30002: 0xE334,  # delay slot MOV #0x34,R3
+            0x30004: 0xE877,  # MOV #0x77,R8 after the return
+            0x30006: 0xBF7B,  # BSR sub_2FF00 again
+            0x30008: 0x0009,  # delay-slot NOP
+        })
+        return rom, {
+            0x2FF00: {
+                "register_effects_proven": True,
+                "clobbered_registers": (0, 1, 2, 4, 5, 7),
+                "preserves_gbr": True,
+                "return_register": 0,
+                "effect_id": "HE-2251A",
+                "memory_effects_status": "proven_no_persistent_writes",
+                "memory_effects": {"writes": [], "stack_effect": "balanced"},
+            },
+        }
+
+    def _two_call_22da8_fixture(self):
+        rom = _pack_words(0x30028, {
+            0x30000: 0xBF7E,
+            0x30002: 0x0009,
+            0x30004: 0x0009,
+            0x30006: 0xBF7B,
+            0x30008: 0x0009,
+        })
+        return rom, {
+            0x2FF00: {
+                "register_effects_proven": True,
+                "clobbered_registers": (0, 1, 2, 3, 5, 6, 7),
+                "preserves_gbr": True,
+                "return_register": 0,
+                "effect_id": "HE-22DA8",
+                "memory_effects_status": "proven_no_persistent_writes",
+                "memory_effects": {"writes": [], "stack_effect": "balanced"},
+            },
+        }
+
+    def _two_call_cfg(self, rom, effects, initial=None):
+        return build_bounded_cfg(
+            rom, 0x30000,
+            helper_effects_by_ea=effects,
+            initial_registers=initial or {r: 0x1000 + r for r in range(16)},
+        )
+
+    def _second_call_state(self, cfg, call_pc):
+        row = next(
+            row for row in cfg["call_site_states"] if row["call_pc"] == call_pc
+        )
+        return row
+
     # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
     def test_syn_cfg_06_unsupported_instruction_terminates_cleanly(self):
         rom = _pack_words(0x20, {0x00: 0xE501, 0x02: 0xF123, 0x04: 0x000B, 0x06: 0x0009})
@@ -1689,7 +1832,7 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         # The exact-ROM helper registry includes every currently listing-pinned profile.
         self.assertEqual(
             set(proven_helper_effects_for_rom("SH7058", EL19A_ROM_SHA256)),
-            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28, 0x23798, 0x23580, 0x2360C, 0x2319C, 0x22494, 0x22448, 0x231C8, 0x2340C, 0x23494, 0x232D0, 0x22D68, 0x64522, 0x23504, 0x22DE0, 0x2304C, 0x644FE, 0x690C6, 0x21CD4, 0x644B2, 0x2245C, 0x224D8, 0x22E44, 0x22918, 0x803EC},
+            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28, 0x23798, 0x23580, 0x2360C, 0x2319C, 0x22494, 0x22448, 0x231C8, 0x2340C, 0x23494, 0x232D0, 0x22D68, 0x64522, 0x23504, 0x22DE0, 0x2304C, 0x644FE, 0x690C6, 0x21CD4, 0x644B2, 0x2245C, 0x224D8, 0x22E44, 0x22918, 0x803EC, 0x2251A, 0x22DA8},
         )
 
         # HE-22E28 combines the threshold return with the loc_23510 -> sub_231C8 tail path.
