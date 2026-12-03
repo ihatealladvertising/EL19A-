@@ -908,6 +908,47 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertEqual(edge["helper_effect_id"], "HE-22B44")
         self.assertIn("ev:lst-stage16", edge["evidence_refs"])
 
+    # SYN-CFG-06Q: sub_22E28 bounded effects preserve high registers and GBR
+    def test_syn_cfg_06q_sub_22e28_threshold_and_tail_path_effects(self):
+        rom = _pack_words(0x22E00, {
+            0x22E00: 0xB012,  # BSR sub_22E28
+            0x22E02: 0x0009,  # delay-slot NOP
+            0x22E04: 0xE801,  # MOV #1,R8 after helper
+            0x22E06: 0xB00F,  # BSR sub_22E28 again
+            0x22E08: 0x0009,  # delay-slot NOP
+        })
+        effects = {
+            0x22E28: {
+                "register_effects_proven": True,
+                "clobbered_registers": tuple(range(7)),
+                "preserves_gbr": True,
+                "return_register": 0,
+                "effect_id": "HE-22E28",
+                "evidence_refs": ("ev:lst-stage16",),
+                "memory_effects_status": "proven_no_persistent_writes",
+                "memory_effects": {"writes": [], "stack_effect": "balanced temporary save/restore"},
+            },
+        }
+        cfg = build_bounded_cfg(
+            rom, 0x22E00, helper_effects_by_ea=effects,
+            initial_registers={r: 0x1000 + r for r in range(16)},
+        )
+        call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x22E06)
+        regs = call["pre_delay_slot_registers"]
+        for reg in range(7):
+            self.assertIsNone(regs[f"R{reg}"])
+        self.assertEqual(regs["R8"], 1)
+        for reg in range(9, 16):
+            self.assertEqual(regs[f"R{reg}"], 0x1000 + reg)
+        self.assertTrue(call["gbr_preserved"])
+        edge = next(e for e in cfg["edges"] if e.get("relation") == "returns_from_sub_22E28")
+        self.assertEqual(edge["helper_effect_id"], "HE-22E28")
+        self.assertIn("ev:lst-stage16", edge["evidence_refs"])
+        self.assertFalse(any(
+            b.get("boundary_id") == "helper-memory-effects-unresolved-0x22E00"
+            for b in cfg["boundaries"]
+        ))
+
     # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
     def test_syn_cfg_06_unsupported_instruction_terminates_cleanly(self):
         rom = _pack_words(0x20, {0x00: 0xE501, 0x02: 0xF123, 0x04: 0x000B, 0x06: 0x0009})
@@ -1116,8 +1157,22 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         # Only exact-ROM 0x21AC0, 0x22E10 and 0x22DF8 enter proven_helper_effects_for_rom.
         self.assertEqual(
             set(proven_helper_effects_for_rom("SH7058", EL19A_ROM_SHA256)),
-            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00},
+            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28},
         )
+
+        # HE-22E28 combines the threshold return with the loc_23510 -> sub_231C8 tail path.
+        status_grid = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x22E28)
+        self.assertIsNotNone(status_grid)
+        self.assertEqual(status_grid["effect_id"], "HE-22E28")
+        self.assertTrue(status_grid["register_effects_proven"])
+        self.assertEqual(status_grid["register_effects"]["clobbered_registers"], list(range(7)))
+        self.assertEqual(status_grid["register_effects"]["preserved_registers"], list(range(7, 16)))
+        self.assertTrue(status_grid["register_effects"]["preserves_gbr"])
+        self.assertEqual(status_grid["memory_effects_status"], "proven_no_persistent_writes")
+        self.assertEqual(status_grid["memory_effects"]["writes"], [])
+        self.assertEqual(status_grid["source_listing_sha256"], LISTING_SHA256)
+        self.assertIn("loc_23510", status_grid["called_entry_points"])
+        self.assertIn("sub_231C8", status_grid["called_entry_points"])
 
         # The two arithmetic shift entry points are exact-ROM register summaries.
         for ea, eid in ((0x223FC, "HE-223FC"), (0x223FE, "HE-223FE")):
