@@ -109,7 +109,12 @@ def instruction_support(word: int) -> dict:
         or (fields.top == 0x2 and (word & 0xF) in (0x0, 0x1, 0x2, 0x4, 0x5, 0x6))
         or (fields.top == 0x0 and (word & 0xF) in (0x4, 0x5, 0x6, 0xC, 0xD, 0xE))
         # GBR-indexed byte operations: memory EA/value and T flag remain unknown.
-        or (word & 0xFF00) in (0xC800, 0xC900)
+        or (word & 0xFF00) in (0xC800, 0xC900, 0xCB00)
+        # Register TST and CMP/HS,GE,HI,GT set T but do not change GPRs.
+        or (word & 0xF00F) == 0x2008
+        or (fields.top == 0x3 and (word & 0xF) in (0x2, 0x3, 0x6, 0x7))
+        # LDC.L/LDS.L @Rm+ loads system registers and postincrements Rm.
+        or (word & 0xF0FF) in (0x4017, 0x4027, 0x4006, 0x4016, 0x4026)
         or (word & 0xFF00) in (
             0x8000, 0x8100, 0x8400, 0x8500,
             0xC000, 0xC100, 0xC200, 0xC400, 0xC500, 0xC600,
@@ -718,16 +723,39 @@ def _step_simple_state(
             "source": f"R{n}",
             "source_value": nxt.get(n),
         })
-    elif (word & 0xFF00) in (0xC800, 0xC900):
+    elif (word & 0xFF00) in (0xC800, 0xC900, 0xCB00):
         # TST.B / AND.B #imm,@(R0,GBR). Do not invent GBR, RAM or T values.
         transforms.append({
             "pc": pc,
             "kind": "gbr_indexed_memory_operation",
-            "operation": "TST.B" if (word & 0xFF00) == 0xC800 else "AND.B",
+            "operation": "TST.B" if (word & 0xFF00) == 0xC800 else ("AND.B" if (word & 0xFF00) == 0xC900 else "OR.B"),
             "address_resolved": False,
             "memory_value_modelled": False,
             "t_flag_modelled": False,
             "immediate": word & 0xFF,
+        })
+    elif (word & 0xF00F) == 0x2008:
+        transforms.append({
+            "pc": pc, "kind": "condition_code_operation", "operation": "TST",
+            "source_registers": [f"R{n}", f"R{m}"], "t_flag_modelled": False,
+        })
+    elif fields.top == 0x3 and (word & 0xF) in (0x2, 0x3, 0x6, 0x7):
+        compare_names = {0x2: "CMP/HS", 0x3: "CMP/GE", 0x6: "CMP/HI", 0x7: "CMP/GT"}
+        transforms.append({
+            "pc": pc, "kind": "condition_code_operation", "operation": compare_names[word & 0xF],
+            "source_registers": [f"R{n}", f"R{m}"], "t_flag_modelled": False,
+        })
+    elif (word & 0xF0FF) in (0x4017, 0x4027, 0x4006, 0x4016, 0x4026):
+        system_register = {
+            0x4017: "GBR", 0x4027: "VBR", 0x4006: "MACH",
+            0x4016: "MACL", 0x4026: "PR",
+        }[word & 0xF0FF]
+        if nxt.get(m) is not None:
+            nxt[m] = (nxt[m] + 4) & 0xFFFFFFFF
+        transforms.append({
+            "pc": pc, "kind": "postincrement_system_register_load",
+            "base_register": f"R{m}", "delta": 4,
+            "system_register": system_register, "memory_value_modelled": False,
         })
     elif (word & 0xFF00) in (0x8400, 0x8500):
         nxt[0] = None
