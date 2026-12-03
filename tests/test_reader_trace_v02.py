@@ -1173,10 +1173,13 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertEqual(edge["memory_effects_status"], "partial_known_conditional_write")
         self.assertEqual([w["address"] for w in edge["memory_effects"]["writes"]], ["R6+0x4", "R6+0xA", "R6+0x2"])
         self.assertIn("ev:lst-stage16", edge["evidence_refs"])
-        self.assertFalse(any(
-            b.get("boundary_id") == "helper-memory-effects-unresolved-0x64500"
-            for b in cfg["boundaries"]
-        ))
+        memory_boundary = next(
+            b for b in cfg["boundaries"]
+            if b.get("boundary_id") == "helper-memory-effects-unresolved-0x64500"
+        )
+        self.assertIn("partial_known_conditional_write", memory_boundary["reason"])
+        self.assertEqual(memory_boundary["required_evidence"], "path-conditioned helper memory-effect integration")
+        self.assertEqual(memory_boundary["status"], "unresolved")
 
     # SYN-CFG-06W: sub_22DE0 threshold and bit-unpacked interpolation preserve high registers
     def test_syn_cfg_06w_sub_22de0_threshold_interpolation_effects(self):
