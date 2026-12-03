@@ -245,7 +245,7 @@ class StaticFlowAdapterTests(unittest.TestCase):
         self.assertEqual(entry["source_listing_sha256"], LISTING_SHA)
         effects = proven_helper_effects_for_rom("SH7058", ROM_SHA)
         self.assertEqual(effects[0x224EC]["clobbered_registers"], (0, 1, 2, 5, 7))
-        self.assertIn("ev:wo65904", effects[0x224EC]["evidence_refs"])
+        self.assertIn("ev:wo65904", entry["source_evidence_refs"])
 
     def test_two_calls_for_one_table_attach_only_exact_graph_call(self):
         graph = load_graph()
