@@ -188,8 +188,12 @@ def join_linear_calls(
 
 
 def _instruction_pc(row: Mapping[str, Any]) -> Optional[int]:
+    """Read a decoded instruction PC or the CFG call-site state's call_pc."""
+    value = row.get("pc")
+    if value is None:
+        value = row.get("call_pc")
     try:
-        return pc_int(row.get("pc"))
+        return pc_int(value)
     except (TypeError, ValueError):
         return None
 
