@@ -51,6 +51,7 @@ from tools.reader_trace_static_flow_adapter import (  # noqa: E402
     build_v02_trace_graph,
     main as adapter_cli_main,
     proven_helper_effects_for_rom,
+    proven_indirect_call_targets_for_rom,
     resolve_helper_effect,
     select_exact_static_flow_call,
     static_flow_document_sha256,
@@ -1220,6 +1221,69 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertFalse(any(
             b.get("boundary_id") == "helper-memory-effects-unresolved-0x22DD0"
             for b in cfg["boundaries"]
+        ))
+
+    # SYN-CFG-06X: pinned listing target resolves stack-spilled indirect JSR even after R2 clobber
+    def test_syn_cfg_06x_pinned_indirect_target_for_stack_spill(self):
+        rom = _pack_words(0x1100, {
+            0x1000: 0x420B,  # JSR @R2; target not present in register state
+            0x1002: 0x0009,  # delay-slot NOP
+            0x1004: 0xE801,  # MOV #1,R8 after helper return
+            0x1006: 0x420B,  # second JSR @R2 after helper clobbered R2
+            0x1008: 0x0009,  # delay-slot NOP
+        })
+        profiles = proven_helper_effects_for_rom("SH7058", EL19A_ROM_SHA256)
+        self.assertIn(0x22E7C, profiles)
+        target_map = {
+            0x1000: {
+                "target_ea": 0x22E7C,
+                "caller_function": "synthetic_stack_spill",
+                "target_basis": "both paths store pinned function literal to a stack local",
+                "evidence_refs": ["ev:lst-stage16"],
+            },
+            0x1006: {
+                "target_ea": 0x22E7C,
+                "caller_function": "synthetic_stack_spill",
+                "target_basis": "both paths store pinned function literal to a stack local",
+                "evidence_refs": ["ev:lst-stage16"],
+            },
+        }
+        cfg = build_bounded_cfg(
+            rom, 0x1000,
+            helper_effects_by_ea=profiles,
+            indirect_call_targets_by_pc=target_map,
+            initial_registers={r: 0x2000 + r for r in range(16)},
+        )
+        call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x1006)
+        regs = call["pre_delay_slot_registers"]
+        self.assertEqual(regs["R8"], 1)
+        self.assertIsNone(regs["R2"])
+        self.assertFalse(any(x["reason"] == "unknown-callee-effects-0x01000" for x in cfg["unknown_transitions"]))
+        self.assertFalse(any(x["reason"] == "unknown-callee-effects-0x01006" for x in cfg["unknown_transitions"]))
+        call_edges = [e for e in cfg["edges"] if e.get("kind") == "call"]
+        self.assertEqual([e["helper_ea"] for e in call_edges], [0x22E7C, 0x22E7C])
+        self.assertTrue(all(e["basis"] == "pinned_listing_control_flow" for e in call_edges))
+        self.assertTrue(all(e["target_resolution_caller"] == "synthetic_stack_spill" for e in call_edges))
+        returns = [e for e in cfg["edges"] if e.get("relation") == "returns_from_sub_22E7C"]
+        self.assertEqual(len(returns), 2)
+        self.assertTrue(all("ev:lst-stage16" in e["evidence_refs"] for e in returns))
+
+        conflict_cfg = build_bounded_cfg(
+            _pack_words(0x1020, {0x1000: 0x420B, 0x1002: 0x0009}),
+            0x1000,
+            helper_effects_by_ea=profiles,
+            indirect_call_targets_by_pc={
+                0x1000: {"target_ea": 0x22E7C, "evidence_refs": ["ev:lst-stage16"]},
+            },
+            initial_registers={2: 0x1234},
+        )
+        self.assertTrue(any(
+            b.get("boundary_id") == "indirect-call-target-conflict-0x01000"
+            for b in conflict_cfg["boundaries"]
+        ))
+        self.assertFalse(any(
+            e.get("relation") == "calls_sub_22E7C"
+            for e in conflict_cfg["edges"]
         ))
 
     # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
