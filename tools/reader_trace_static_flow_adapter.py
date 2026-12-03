@@ -1958,6 +1958,53 @@ HELPER_EFFECTS_REGISTRY: Dict[Tuple[str, str, int], Dict[str, Any]] = {
     },
 
 
+    (_EL19A_PROCESSOR_FAMILY, _EL19A_ROM_SHA256, 0x2245C): {
+        "effect_id": "HE-2245C",
+        "helper_ea": 0x2245C,
+        "helper_symbol": "sub_2245C",
+        "scope": "register_clobber",
+        "status": "proven",
+        "register_effects_proven": True,
+        "register_effects": {
+            "status": "proven",
+            "clobbers": ["R0", "R1"],
+            "preserves": ["R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15"],
+            "clobbered_registers": [0, 1],
+            "preserved_registers": list(range(2, 16)),
+            "preserves_gbr": True,
+            "return_register": None,
+            "preserves_pr": True,
+            "preserves_macl": True,
+            "preserves_mach": True,
+            "stack_balanced": True,
+            "t_flag_modelled": False,
+            "effect_basis": "exact Stage-16 body: saves R2/R3/R4, copies caller-selected bytes from R2 to R1 in 1-to-4-byte groups, advances the source pointer per byte and destination pointer per complete group, then restores R2 in the RTS delay slot and restores R3/R4 before return; R0/R1 are the only persistent GPR clobbers",
+        },
+        "argument_registers": ["R0", "R1", "R2"],
+        "memory_effects_status": "partial_known_argument_relative_writes",
+        "memory_effects": {
+            "writes": [{
+                "address": "R1 + byte_index",
+                "width_bytes": 1,
+                "value": "U8[R2 + byte_index]",
+                "condition": "initial R0 != IVECT1 and 0 <= byte_index < initial R0",
+                "write_pcs": ["0x2246C", "0x22474", "0x2247C", "0x22484"],
+            }],
+            "reads": [{
+                "address": "R2 + byte_index",
+                "width_bytes": 1,
+                "condition": "initial R0 != IVECT1 and 0 <= byte_index < initial R0",
+                "read_pcs": ["0x2246A", "0x22472", "0x2247A", "0x22482"],
+            }],
+            "stack_effect": "balanced 12-byte save/restore of R2, R3 and R4; R2 restore executes in the RTS delay slot",
+            "address_basis": "R1 is the caller-supplied destination pointer and R2 is the caller-supplied source pointer; the callee does not establish a fixed destination address",
+        },
+        "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        "called_entry_points": [],
+        "source_evidence_refs": ["ev:lst-stage16"],
+    },
+
+
     (_EL19A_PROCESSOR_FAMILY, _EL19A_ROM_SHA256, 0x224D8): {
         "effect_id": "HE-224D8",
         "helper_ea": 0x224D8,
