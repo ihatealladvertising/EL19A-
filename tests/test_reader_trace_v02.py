@@ -1116,7 +1116,7 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         # Only exact-ROM 0x21AC0, 0x22E10 and 0x22DF8 enter proven_helper_effects_for_rom.
         self.assertEqual(
             set(proven_helper_effects_for_rom("SH7058", EL19A_ROM_SHA256)),
-            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE},
+            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0},
         )
 
         # The two arithmetic shift entry points are exact-ROM register summaries.
@@ -1126,6 +1126,13 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
             self.assertEqual(shift["effect_id"], eid)
             self.assertEqual(shift["register_effects"]["clobbered_registers"], [0])
             self.assertEqual(shift["memory_effects_status"], "proven_no_persistent_writes")
+
+        # HE-228F0 reads one runtime-built status-table byte and has no persistent writes.
+        status_helper = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x228F0)
+        self.assertIsNotNone(status_helper)
+        self.assertEqual(status_helper["effect_id"], "HE-228F0")
+        self.assertEqual(status_helper["register_effects"]["clobbered_registers"], [0, 1, 2, 6])
+        self.assertEqual(status_helper["memory_effects_status"], "proven_no_persistent_writes")
 
         # HE-22FAC and HE-22B44 still have unknown register effects.
         for ea, eid in ((0x22FAC, "HE-22FAC"), (0x22B44, "HE-22B44")):
