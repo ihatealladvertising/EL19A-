@@ -140,6 +140,35 @@ class NativeFunctionAnchorTests(unittest.TestCase):
         self.assertEqual(counts["axis_pts_records"], 1)
         self.assertEqual(counts["measurement_records_excluded"], 1)
         self.assertEqual(counts["all_parsed_symbol_records"], 5)
+    def test_precision_reporting_keeps_heldout_and_target_linked_metrics_separate(self):
+        summary = native.summarize_native_relations(
+            self.make_parsed(), [], [], [], {}, {"processor_identity": "SYNTHETIC SH7058"}
+        )
+        self.assertEqual(summary["legacy_v1_1_baseline"]["donor_target_crosswalk_rows"], 108)
+        self.assertEqual(summary["legacy_v1_1_baseline"]["crosswalk_positive_symbol_rows"], 52)
+        self.assertEqual(summary["legacy_v1_1_baseline"]["crosswalk_false_friend_rows"], 30)
+        self.assertEqual(summary["legacy_v1_1_baseline"]["crosswalk_rom_only_rows"], 26)
+        precision = summary["precision_separation"]
+        self.assertEqual(precision["v1_1_heldout_name_order_mean"], 0.893016)
+        self.assertEqual(precision["v1_2_heldout_bracket_status"], "NOT_EVALUATED_NO_NEW_ADDRESS_INTERVAL_PREDICTIONS")
+        self.assertIsNone(precision["v1_2_heldout_bracket_precision"])
+        self.assertEqual(precision["v1_2_target_linked_function_match_count"], 0)
+        self.assertEqual(precision["v1_2_target_linked_function_status"], "NOT_ESTABLISHED_NO_UNIQUE_TARGET_DONOR_CODE_CORRESPONDENCE")
+
+    def test_noncontiguous_and_overlapping_native_memberships_do_not_fill_gaps(self):
+        parsed = self.make_parsed()
+        parsed["symbols"].extend([
+            symbol("adjacent", "mAdjacent", 0x101, ["F1"]),
+            symbol("overlap", "mOverlap", 0x101, ["F2"]),
+            symbol("gap", "mGap", 0x105, []),
+        ])
+        anchors, edges = native.build_native_function_anchors(parsed)
+        f1 = next(row for row in anchors if row["function_name"] == "F1")
+        f2 = next(row for row in anchors if row["function_name"] == "F2")
+        self.assertIn("mAdjacent", [row["symbol_name"] for row in f1["member_symbols"]])
+        self.assertIn("mOverlap", [row["symbol_name"] for row in f2["member_symbols"]])
+        self.assertNotIn(0x105, [row["address_int"] for row in edges])
+        self.assertNotIn("mGap", [row["symbol_name"] for row in f1["member_symbols"]])
     def test_identity_validation_requires_pinned_v6_pair(self):
         parsed = {
             "source_sha256": "a" * 64,

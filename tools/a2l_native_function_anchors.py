@@ -347,10 +347,52 @@ def summarize_native_relations(parsed: dict, anchors: List[dict], edges: List[di
                 ) for row in target_rows
             ),
         },
+        "legacy_v1_1_baseline": {
+            "anchor_count": 185,
+            "bracket_row_count": 2502,
+            "donor_target_crosswalk_rows": 108,
+            "heldout_name_order_mean": 0.893016,
+            "insertion_consistent_mean": 0.750243,
+            "name_order_fraction_mean": 0.811092,
+            "nearest_group_correct_count": 263,
+            "nearest_group_accuracy": 0.105116,
+            "crosswalk_source_path": "EVIDENCE/A2L_FUNCTION_ANCHORS/a2l_function_anchors_v1_1_donor_target_crosswalk.tsv",
+            "crosswalk_source_sha256": "2aa00473e8602f2ee1d0a47b77dd69f024934e5d6af9c3e3c449695241d2a448",
+            "crosswalk_match_basis_counts": {
+                "EXACT_PAYLOAD_SAME_GEOMETRY_ROM_ONLY": 26,
+                "EXACT_PAYLOAD_SAME_GEOMETRY_SYMBOL": 4,
+                "EXACT_PAYLOAD_SAME_GEOMETRY_TYPED_DONOR_V6": 48,
+                "EXACT_CONSTANT_PAYLOAD_V6_FALSE_FRIEND": 6,
+                "GEOMETRY_ONLY_CONSTANT_FALSE_FRIEND": 24,
+            },
+            "crosswalk_named_symbol_rows": 82,
+            "crosswalk_positive_symbol_rows": 52,
+            "crosswalk_false_friend_rows": 30,
+            "crosswalk_rom_only_rows": 26,
+        },
+        "precision_separation": {
+            "v1_1_heldout_name_order_mean": 0.893016,
+            "v1_1_nearest_group_bracket_accuracy": 0.105116,
+            "v1_2_heldout_bracket_precision": None,
+            "v1_2_heldout_bracket_status": "NOT_EVALUATED_NO_NEW_ADDRESS_INTERVAL_PREDICTIONS",
+            "v1_2_target_linked_function_match_count": 0,
+            "v1_2_target_linked_function_precision": None,
+            "v1_2_target_linked_function_status": "NOT_ESTABLISHED_NO_UNIQUE_TARGET_DONOR_CODE_CORRESPONDENCE",
+            "v1_2_exact_v6_symbol_address_matches": 48,
+            "v1_2_v6_matches_with_native_function_list": 45,
+            "v1_2_v6_matches_without_native_function_list": 3,
+            "interpretation": "Exact V6 donor symbol/address links and donor FUNCTION_LIST memberships are not EL19A-side target/donor function correspondence.",
+        },
+        "native_anchor_family_scope": {
+            "native_a2l_anchor_families": ["V6"],
+            "juke_status": "NO_NATIVE_FUNCTION_OR_GROUP_MEMBERSHIP; retained as donor candidates only",
+            "cf48d_status": "ROMRAIDER_XML_NOT_A2L; retained as donor candidates only",
+            "m4r_kangoo_status": "CROSS_ARCHITECTURE_DONORS; excluded from SH705x native anchors",
+        },
         "bracket_policy": {
             "v1_1_nearest_group_accuracy_baseline": 0.105116,
             "v1_2_address_interpolation": "NOT_IMPLEMENTED",
-            "disposition": "retain v1.1 only as historical baseline; use exact native FUNCTION_LIST members, never broad min/max interval inference",
+            "disposition": "Retain v1.1 as the only measured low-confidence local address-order prior; it is not a global group-to-symbol predictor. v1.2 uses exact native FUNCTION_LIST membership and emits no new address intervals.",
         },
         "output_hashes": {},
     }
@@ -417,6 +459,27 @@ These ranges are not used to infer function membership for unlinked symbols. No 
 
 Target-linked V6 rows are joined only by exact donor symbol name and donor ROM address after verifying the pinned V6 A2L hash, paired-ROM hash and processor identity. This is donor-side association context, not target-side proof. Juke, CF48D and cross-architecture M4R/Kangoo rows remain in the 119-pair candidate crosswalk with source-family provenance, but receive no fabricated V6 function membership.
 
+## Legacy v1.1 crosswalk baseline (108 rows; separate population)
+
+| Match basis | Rows |
+|---|---:|
+| EXACT_PAYLOAD_SAME_GEOMETRY_ROM_ONLY | 26 |
+| EXACT_PAYLOAD_SAME_GEOMETRY_SYMBOL | 4 |
+| EXACT_PAYLOAD_SAME_GEOMETRY_TYPED_DONOR_V6 | 48 |
+| EXACT_CONSTANT_PAYLOAD_V6_FALSE_FRIEND | 6 |
+| GEOMETRY_ONLY_CONSTANT_FALSE_FRIEND | 24 |
+
+The 108-row baseline therefore contains 52 positive named symbol rows, 30 false-friend controls and 26 ROM-only rows without a symbol. Its exact source is pinned separately in the summary; it is not the 119-pair v1.2 candidate population.
+
+## Held-out and target-linked precision are separate
+
+- v1.1 held-out name-order mean: **0.893016**; insertion-consistency mean: **0.750243**. These are donor name-order diagnostics, not target-linked function precision.
+- v1.1 nearest-group bracket accuracy: **0.105116** (263/2,502). This is retained as the only measured low-confidence local address-order prior; it is not a global group-to-symbol predictor.
+- v1.2 held-out bracket precision: **NOT EVALUATED** because v1.2 does not create address-interval predictions.
+- v1.2 target-linked function precision: **NOT ESTABLISHED**; zero unique EL19A/donor caller-function correspondences are promoted. The 48 exact V6 symbol/address joins and 45 donor FUNCTION_LIST associations are donor-side structural evidence, not target-side function matches.
+- Native A2L function-anchor family: **V6 only**. Juke has no native FUNCTION/GROUP/FUNCTION_LIST membership; CF48D is XML/BIN rather than A2L; M4R/Kangoo are cross-architecture donors.
+
+
 ## v1.1 bracket baseline and v1.2 disposition
 
 The v1.1 nearest-group accuracy remains **0.105116**. v1.2 does not claim a bracket-accuracy improvement: it adds exact native A2L FUNCTION_LIST relations and does not infer group membership for unlinked symbols. The v1.1 address-order result remains historical context, not an accepted global prior. There is no interpolation through unsupported gaps.
@@ -435,27 +498,6 @@ No donor name, unit, conversion, axis or physical description is assigned to an 
 """
 
 
-def generate(a2l_path: str, crosswalk_path: str, out_dir: str, stem: str,
-             expected_a2l_sha256: str = EXPECTED_V6_A2L_SHA256,
-             expected_rom_sha256: str = EXPECTED_V6_ROM_SHA256,
-             expected_processor_fragment: str = EXPECTED_PROCESSOR_FRAGMENT) -> dict:
-    parsed = parse_a2l_relational(a2l_path)
-    candidate_rows = read_tsv(crosswalk_path)
-    pair_identity = validate_v6_identity(
-        parsed, candidate_rows, expected_a2l_sha256, expected_rom_sha256,
-        expected_processor_fragment,
-    )
-    anchors, edges = build_native_function_anchors(parsed)
-    target_rows = build_target_candidate_crosswalk(candidate_rows, parsed)
-
-    if len(edges) != 5143:
-        raise ValueError("expected 5,143 native FUNCTION_LIST edges; found %d" % len(edges))
-    if len(anchors) != 366:
-        raise ValueError("expected 366 declared V6 functions; found %d" % len(anchors))
-    if len(target_rows) != 119:
-        raise ValueError("expected 119 de-duplicated target/symbol pairs; found %d" % len(target_rows))
-    counts = {
-        disposition: sum(row["semantic_disposition"] == disposition for row in target_rows)
         for disposition in ("DONOR_HYPOTHESIS_ONLY", "FALSE_FRIEND")
     }
     if counts != {"DONOR_HYPOTHESIS_ONLY": 89, "FALSE_FRIEND": 30}:
