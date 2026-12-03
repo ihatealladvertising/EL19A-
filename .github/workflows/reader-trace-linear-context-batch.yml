@@ -62,7 +62,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: el19a-caller-entry-diagnostic-v23-wo70130
-          path: EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V22/
+          path: EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V23/
           if-no-files-found: warn
           retention-days: 90
 
@@ -77,7 +77,7 @@ jobs:
           fi
           git fetch origin main
           git reset --hard origin/main
-          git add -- EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V22/
+          git add -- EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V23/
           if git diff --cached --quiet; then
             echo "Diagnostic evidence already matches main."
             exit 0
@@ -90,8 +90,8 @@ jobs:
       - name: Print diagnostic summary
         if: always()
         run: |
-          if [ -f EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V22/caller_entry_diagnostic_summary.json ]; then
-            python3 -c 'import json; from pathlib import Path; p=Path("EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V22/caller_entry_diagnostic_summary.json"); print(p.read_text())'
+          if [ -f EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V23/caller_entry_diagnostic_summary.json ]; then
+            python3 -c 'import json; from pathlib import Path; p=Path("EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V23/caller_entry_diagnostic_summary.json"); print(p.read_text())'
           else
             echo "No diagnostic summary was produced."
           fi
