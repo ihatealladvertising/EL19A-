@@ -45,6 +45,34 @@ class CallerEntryDiagnosticTests(unittest.TestCase):
         self.assertEqual(counts["exact_call_site_states"], 1)
         self.assertEqual(functions[0]["cfg_record_count"], 1)
 
+    def test_cfg_diagnostic_labels_unresolved_callee_return_as_candidate(self):
+        def builder(rom, entry, **kwargs):
+            self.assertTrue(kwargs["continue_after_unknown_callee"])
+            return {
+                "blocks": [{"instructions": [{"pc": 0x100}, {"pc": 0x102}]}],
+                "call_site_states": [{
+                    "call_pc": 0x102,
+                    "path_status": "unresolved_callee_return_path",
+                    "path_confidence": "unknown",
+                    "path_basis": "unresolved",
+                    "unresolved_callee_ancestry": True,
+                }],
+                "unknown_transitions": [],
+                "unsupported_transitions": [],
+                "boundaries": [],
+                "merges": [],
+            }
+        rows = [{"call_pc": "0x00102"}]
+        counts, _ = diagnose_cfg(
+            b"\\x00" * 0x200, rows, self.code_lines,
+            cfg_builder=builder, continue_after_unknown_callee=True,
+        )
+        self.assertEqual(rows[0]["caller_cfg_diagnostic"]["status"],
+                         "CALL_SITE_STATE_REACHED_WITH_UNRESOLVED_CALLEE_RETURN")
+        self.assertEqual(counts["exact_call_site_states"], 0)
+        self.assertEqual(counts["call_site_states_reached_from_entry"], 1)
+        self.assertEqual(counts["candidate_call_site_states_after_unresolved_callee_return"], 1)
+
     def test_linear_serialization_preserves_query_and_downstream_readers(self):
         readers = {
             int("FFFF84B8", 16): [(0x2F0, "sub_2F0")],
