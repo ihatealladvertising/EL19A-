@@ -695,6 +695,62 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertEqual(return_edge["helper_effect_id"], "HE-22DF8")
         self.assertIn("ev:lst-stage16", return_edge["evidence_refs"])
 
+    # SYN-CFG-06L: sub_21AC0 preserves R2-R15 but has a conditional RAM write
+    def test_syn_cfg_06l_sub_21ac0_register_and_memory_effects(self):
+        rom = _pack_words(0x21B00, {
+            0x21A00: 0xB05E,  # BSR sub_21AC0
+            0x21A02: 0x0009,  # delay-slot NOP
+            0x21A04: 0xE701,  # MOV #1,R7 after helper
+            0x21A06: 0xB05B,  # BSR sub_21AC0 again
+            0x21A08: 0x0009,  # delay-slot NOP
+        })
+        memory_effects = {
+            "writes": [{
+                "address": "0xFFFF983C", "width_bytes": 4,
+                "value": "0x0000044E", "condition": "R0 == 0",
+                "evidence_ref": "ev:wo64862",
+            }],
+            "stack_effect": "balanced temporary saves/restores",
+        }
+        effects = {
+            0x21AC0: {
+                "register_effects_proven": True,
+                "clobbered_registers": (0, 1),
+                "preserves_gbr": True,
+                "return_register": 0,
+                "effect_id": "HE-21AC0",
+                "evidence_refs": ("ev:wo64862", "ev:wo65027", "ev:lst-stage16"),
+                "memory_effects_status": "partial_known_conditional_write",
+                "memory_effects": memory_effects,
+            },
+        }
+        initial = {r: 0x1000 + r for r in range(16)}
+        initial[0] = 0
+        cfg = build_bounded_cfg(
+            rom, 0x21A00, helper_effects_by_ea=effects,
+            initial_registers=initial,
+        )
+        call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x21A06)
+        regs = call["pre_delay_slot_registers"]
+        self.assertEqual(call["path_status"], "bounded_path_observation")
+        self.assertEqual(call["path_confidence"], "medium")
+        self.assertIsNone(regs["R0"])
+        self.assertIsNone(regs["R1"])
+        self.assertEqual(regs["R2"], 0x1002)
+        self.assertEqual(regs["R3"], 0x1003)
+        self.assertEqual(regs["R4"], 0x1004)
+        self.assertEqual(regs["R7"], 1)
+        self.assertEqual(regs["R15"], 0x100F)
+        self.assertTrue(call["gbr_preserved"])
+        self.assertTrue(any(
+            b["boundary_id"] == "helper-memory-effects-unresolved-0x21A00"
+            for b in cfg["boundaries"]
+        ))
+        edge = next(e for e in cfg["edges"] if e.get("relation") == "returns_from_sub_21AC0")
+        self.assertEqual(edge["helper_effect_id"], "HE-21AC0")
+        self.assertEqual(edge["memory_effects_status_for_call"], "partial_known_conditional_write")
+        self.assertIn("ev:lst-stage16", edge["evidence_refs"])
+
     # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
     def test_syn_cfg_06_unsupported_instruction_terminates_cleanly(self):
         rom = _pack_words(0x20, {0x00: 0xE501, 0x02: 0xF123, 0x04: 0x000B, 0x06: 0x0009})
