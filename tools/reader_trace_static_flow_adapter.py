@@ -1992,6 +1992,44 @@ HELPER_EFFECTS_REGISTRY: Dict[Tuple[str, str, int], Dict[str, Any]] = {
         "source_evidence_refs": ["ev:lst-stage16"],
     },
 
+
+    (_EL19A_PROCESSOR_FAMILY, _EL19A_ROM_SHA256, 0x22918): {
+        "effect_id": "HE-22918",
+        "helper_ea": 0x22918,
+        "helper_symbol": "sub_22918",
+        "scope": "register_clobber",
+        "status": "proven",
+        "register_effects_proven": True,
+        "register_effects": {
+            "status": "proven",
+            "clobbers": ["R0", "R1", "R2", "R4", "R6"],
+            "preserves": ["R3", "R5", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "GBR", "PR", "MACL", "MACH"],
+            "clobbered_registers": [0, 1, 2, 4, 6],
+            "preserved_registers": [3, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+            "preserves_gbr": True,
+            "return_register": 0,
+            "preserves_pr": True,
+            "preserves_macl": True,
+            "preserves_mach": True,
+            "stack_balanced": True,
+            "t_flag_modelled": False,
+            "effect_basis": "12 branch-terminated BSR calls to exact-ROM helper sub_228F0; R4 is overwritten with per-check selectors, R0/R1/R2/R6 are clobbered by the nested predicate, R2 holds the aggregate Boolean result, and the saved caller PR is restored before RTS",
+        },
+        "argument_registers": ["R4"],
+        "memory_effects_status": "proven_no_persistent_writes",
+        "memory_effects": {
+            "writes": [],
+            "reads": [
+                "ROM pointer word at 0x228F6 through sub_228F0",
+                "conditional UBYTE[0xFFFFA074 + 3*signext16(R4) + 1] reads through sub_228F0; early exit is possible after any failed predicate",
+            ],
+            "stack_effect": "one balanced PR save/restore; no local frame",
+        },
+        "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        "called_entry_points": ["sub_228F0"],
+        "source_evidence_refs": ["ev:lst-stage16"],
+    },
+
 }
 
 
