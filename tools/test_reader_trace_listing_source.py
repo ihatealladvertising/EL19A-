@@ -139,7 +139,7 @@ class ListingSourceTests(unittest.TestCase):
             "sub_21BE4", "sub_22EFC", "sub_23700",
             "sub_22E60", "sub_22E7C", "sub_22F28", "sub_22F54", "sub_22F80",
             "sub_223FC", "sub_223FE", "sub_228F0", "sub_224EC",
-            "sub_22C00", "sub_22E28", "sub_2319C", "sub_23798", "sub_22494", "sub_22448", "sub_22D68",
+            "sub_22C00", "sub_22E28", "sub_2319C", "sub_23798", "sub_22494", "sub_22448", "sub_22D68", "sub_23494",
         })
         self.assertEqual(
             set(windows["helper_entry_points"]),
