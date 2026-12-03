@@ -120,6 +120,12 @@ def instruction_support(word: int) -> dict:
         or (word & 0xF0FF) in (0x4021, 0x4010)
         # OR, XTRCT, MULU.W and CMP/EQ register-register forms.
         or (word & 0xF00F) in (0x200B, 0x200D, 0x200E, 0x3000)
+        # STC SR,Rn reads the untracked status register.
+        or (word & 0xF0FF) == 0x0002
+        # AND/XOR Rm,Rn are exact GPR logic operations.
+        or (word & 0xF00F) in (0x2009, 0x200A)
+        # ADDC/SUBC depend on the untracked T carry/borrow bit.
+        or (fields.top == 0x3 and (word & 0xF) in (0xA, 0xE))
         # LDC Rm,GBR/VBR writes control registers without changing GPR state.
         or (word & 0xF0FF) in (0x401E, 0x402E)
         or (word & 0xF00F) in (0x6003, 0x600C, 0x600D, 0x600E, 0x600F)
@@ -776,6 +782,37 @@ def _step_simple_state(
             "pc": pc, "kind": "system_register_read",
             "system_register": system_register, "destination_register": f"R{n}",
             "value_modelled": False,
+        })
+    elif (word & 0xF0FF) == 0x0002:
+        nxt[n] = None
+        nxt_org[n] = "unknown"
+        transforms.append({
+            "pc": pc, "kind": "system_register_read",
+            "system_register": "SR", "destination_register": f"R{n}",
+            "value_modelled": False,
+        })
+    elif (word & 0xF00F) in (0x2009, 0x200A):
+        dest_value, source_value = nxt.get(n), nxt.get(m)
+        operation = "AND" if (word & 0xF) == 0x9 else "XOR"
+        if dest_value is None or source_value is None:
+            nxt[n] = None
+            nxt_org[n] = "unknown"
+        else:
+            nxt[n] = ((dest_value & source_value) if operation == "AND" else (dest_value ^ source_value)) & 0xFFFFFFFF
+            nxt_org[n] = f"{operation.lower()}@0x{pc:05X}(R{n},R{m})"
+        transforms.append({
+            "pc": pc, "kind": "logic_operation", "operation": operation,
+            "destination_register": f"R{n}", "source_register": f"R{m}",
+        })
+    elif fields.top == 0x3 and (word & 0xF) in (0xA, 0xE):
+        operation = "SUBC" if (word & 0xF) == 0xA else "ADDC"
+        # The carry/borrow input is T, which is not tracked; invalidate Rn.
+        nxt[n] = None
+        nxt_org[n] = "unknown"
+        transforms.append({
+            "pc": pc, "kind": "arithmetic_operation", "operation": operation,
+            "destination_register": f"R{n}", "source_register": f"R{m}",
+            "t_flag_modelled": False,
         })
     elif (word & 0xF0FF) == 0x4021:
         if nxt.get(n) is not None:
