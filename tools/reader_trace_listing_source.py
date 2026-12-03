@@ -29,7 +29,7 @@ HELPER_ENTRY_POINTS = {"loc_23508": 0x23508, "loc_2350C": 0x2350C, "loc_234E8": 
 ENTRY_POINT_WINDOW_BYTES = 0x100
 # loc_232D0 is followed by the separate sub_233CC entry at 0x233CC.
 # End this window after the owning helper's RTS delay slot, not at 0x233D0.
-ENTRY_POINT_WINDOW_ENDS = {"loc_232D0": 0x233C2}
+ENTRY_POINT_WINDOW_ENDS = {"loc_232D0": 0x23328}
 CALL_SITES = (0x85B2E, 0x648D8, 0x5B3C0)
 
 _CODE_RE = re.compile(
