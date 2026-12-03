@@ -33,3 +33,5 @@ Current ChatGPT access supports substantial GitHub-side source/artifact inspecti
 Canonical 169-row union: `EVIDENCE/TOOLCHAIN_AUDIT/UNIQUE_DECODED_ROM_EXECUTION_169_2026-12-02.tsv/json`.
 
 Detailed plan: CONTROL/TOOLCHAIN_AUDIT_PLAN_2026-12-02.md
+
+Actions archive cutoff: run #793 (1,201 records). Post-snapshot validator run #794 failed on the same nine metadata errors; run #795 was still in progress at the last readback.
