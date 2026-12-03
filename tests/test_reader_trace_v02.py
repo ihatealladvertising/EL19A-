@@ -421,6 +421,27 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x02)
         self.assertEqual(call["pre_delay_slot_registers"]["R15"], 0xFFFF8FFC)
 
+    # SYN-CFG-06B: fixed logical right shifts preserve exact register arithmetic
+    def test_syn_cfg_06b_fixed_logical_right_shifts(self):
+        self.assertEqual(instruction_support(0x4609)["status"], "supported")  # SHLR2 R6
+        self.assertEqual(instruction_support(0x4419)["status"], "supported")  # SHLR8 R4
+        self.assertEqual(instruction_support(0x4429)["status"], "supported")  # SHLR16 R4
+        rom = _pack_words(0x40, {
+            0x00: 0x4609,  # SHLR2 R6
+            0x02: 0xB00E,  # BSR 0x022
+            0x04: 0x0009,  # delay-slot NOP
+        })
+        cfg = build_bounded_cfg(rom, 0x00, initial_registers={6: 0x12345678})
+        self.assertEqual(cfg["unsupported_transitions"], [])
+        call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x02)
+        self.assertEqual(call["pre_delay_slot_registers"]["R6"], 0x048D159E)
+        self.assertTrue(any(
+            item.get("kind") == "shift"
+            and item.get("register") == "R6"
+            and item.get("bits") == -2
+            for item in cfg["transforms"]
+        ))
+
     # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
     def test_syn_cfg_06_unsupported_instruction_terminates_cleanly(self):
         rom = _pack_words(0x20, {0x00: 0xE501, 0x02: 0xF123, 0x04: 0x000B, 0x06: 0x0009})
