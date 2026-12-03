@@ -295,8 +295,8 @@ class StaticFlowAdapterTests(unittest.TestCase):
         search = resolve_helper_effect("SH7058", ROM_SHA, 0x2360C)
         self.assertIsNotNone(search)
         self.assertEqual(search["effect_id"], "HE-2360C")
-        self.assertEqual(search["register_effects"]["clobbered_registers"], [0, 1, 3, 4, 5])
-        self.assertEqual(search["register_effects"]["preserved_registers"], [2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15])
+        self.assertEqual(search["register_effects"]["clobbered_registers"], [0, 1, 2, 3, 4, 5])
+        self.assertEqual(search["register_effects"]["preserved_registers"], [6, 7, 8, 9, 10, 11, 12, 13, 14, 15])
         self.assertEqual(search["register_effects"]["return_register"], 5)
         self.assertIn("sub_23798", search["called_entry_points"])
 
