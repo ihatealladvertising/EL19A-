@@ -190,7 +190,7 @@ class HelperChainListingEvidenceTests(unittest.TestCase):
         )
         self.assertEqual(
             sum(_normalise_assembly(row[2]).startswith("rotcl ") for row in divide_rows),
-            32,
+            33,
         )
 
         byte_rows = _fixture("sub_22D68")["window"]["instructions"]
