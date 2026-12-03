@@ -1083,6 +1083,49 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
             for b in cfg["boundaries"]
         ))
 
+    # SYN-CFG-06V: sub_22D68 composed 2D lookup preserves R6/R8-R15 and GBR
+    def test_syn_cfg_06v_sub_22d68_composed_lookup_effects(self):
+        rom = _pack_words(0x23000, {
+            0x22D00: 0xB032,  # BSR sub_22D68
+            0x22D02: 0x0009,  # delay-slot NOP
+            0x22D04: 0xE801,  # MOV #1,R8 after helper
+            0x22D06: 0xB02F,  # BSR sub_22D68 again
+            0x22D08: 0x0009,  # delay-slot NOP
+        })
+        effects = {
+            0x22D68: {
+                "register_effects_proven": True,
+                "clobbered_registers": (0, 1, 2, 3, 4, 5, 7),
+                "preserves_gbr": True,
+                "return_register": 0,
+                "effect_id": "HE-22D68",
+                "evidence_refs": ("ev:lst-stage16",),
+                "memory_effects_status": "proven_no_persistent_writes",
+                "memory_effects": {"writes": [], "reads": ["2D table values"], "stack_effect": "balanced PR/R4/R5 temporary saves"},
+            },
+        }
+        cfg = build_bounded_cfg(
+            rom, 0x22D00, helper_effects_by_ea=effects,
+            initial_registers={r: 0x1000 + r for r in range(16)},
+        )
+        call = next(row for row in cfg["call_site_states"] if row["call_pc"] == 0x22D06)
+        regs = call["pre_delay_slot_registers"]
+        for reg in (0, 1, 2, 3, 4, 5, 7):
+            self.assertIsNone(regs[f"R{reg}"])
+        self.assertEqual(regs["R6"], 0x1006)
+        self.assertEqual(regs["R8"], 1)
+        for reg in range(9, 16):
+            self.assertEqual(regs[f"R{reg}"], 0x1000 + reg)
+        self.assertTrue(call["gbr_preserved"])
+        edge = next(e for e in cfg["edges"] if e.get("relation") == "returns_from_sub_22D68")
+        self.assertEqual(edge["helper_effect_id"], "HE-22D68")
+        self.assertIn("ev:lst-stage16", edge["evidence_refs"])
+        self.assertEqual(edge["memory_effects_status"], "proven_no_persistent_writes")
+        self.assertFalse(any(
+            b.get("boundary_id") == "helper-memory-effects-unresolved-0x22D00"
+            for b in cfg["boundaries"]
+        ))
+
     # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
     def test_syn_cfg_06_unsupported_instruction_terminates_cleanly(self):
         rom = _pack_words(0x20, {0x00: 0xE501, 0x02: 0xF123, 0x04: 0x000B, 0x06: 0x0009})
@@ -1291,7 +1334,7 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         # Only exact-ROM 0x21AC0, 0x22E10 and 0x22DF8 enter proven_helper_effects_for_rom.
         self.assertEqual(
             set(proven_helper_effects_for_rom("SH7058", EL19A_ROM_SHA256)),
-            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28, 0x23798, 0x23580, 0x2360C, 0x2319C, 0x22494, 0x22448},
+            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28, 0x23798, 0x23580, 0x2360C, 0x2319C, 0x22494, 0x22448, 0x231C8, 0x2340C, 0x23494, 0x232D0, 0x22D68},
         )
 
         # HE-22E28 combines the threshold return with the loc_23510 -> sub_231C8 tail path.
@@ -1343,6 +1386,28 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertEqual(shift_helper["register_effects"]["preserved_registers"], list(range(1, 16)))
         self.assertEqual(shift_helper["memory_effects_status"], "proven_no_persistent_writes")
         self.assertEqual(shift_helper["source_listing_sha256"], LISTING_SHA256)
+
+        # HE-22D68 composes byte-axis, UWORD-axis and 2D interpolation helpers.
+        expected_22d68 = {
+            0x231C8: ("HE-231C8", [0, 1, 2], list(range(3, 16))),
+            0x2340C: ("HE-2340C", [0, 1, 3, 4, 5], [2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]),
+            0x23494: ("HE-23494", [0, 1, 3, 4, 5], [2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]),
+            0x232D0: ("HE-232D0", [0, 1, 2, 4, 5, 7], [3, 6, 8, 9, 10, 11, 12, 13, 14, 15]),
+            0x22D68: ("HE-22D68", [0, 1, 2, 3, 4, 5, 7], [6, 8, 9, 10, 11, 12, 13, 14, 15]),
+        }
+        for ea, (effect_id, clobbers, preserves) in expected_22d68.items():
+            entry = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, ea)
+            self.assertIsNotNone(entry, hex(ea))
+            self.assertEqual(entry["effect_id"], effect_id)
+            self.assertTrue(entry["register_effects_proven"])
+            self.assertEqual(entry["register_effects"]["clobbered_registers"], clobbers)
+            self.assertEqual(entry["register_effects"]["preserved_registers"], preserves)
+            self.assertTrue(entry["register_effects"]["preserves_gbr"])
+            self.assertEqual(entry["memory_effects_status"], "proven_no_persistent_writes")
+            self.assertEqual(entry["source_listing_sha256"], LISTING_SHA256)
+        self.assertEqual(resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x2340C)["register_effects"]["return_register"], 5)
+        self.assertEqual(resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x23494)["register_effects"]["return_register"], 5)
+        self.assertEqual(resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x22D68)["called_entry_points"], ["sub_23494", "sub_2340C", "loc_232D0", "sub_231C8", "sub_23700"])
 
         # HE-22494 returns abs(R4) in R0; the negative branch also overwrites R4.
         abs_helper = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x22494)
