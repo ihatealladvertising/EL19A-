@@ -129,6 +129,32 @@ class StaticFlowAdapterTests(unittest.TestCase):
         self.assertTrue(eff_22b44["register_effects"]["preserves_gbr"])
         self.assertEqual(eff_22b44["memory_effects_status"], "proven_no_persistent_writes")
 
+    def test_sub_22e44_composes_c000_threshold_and_loc_234e4_interpolation(self):
+        entry = resolve_helper_effect("SH7058", ROM_SHA, 0x22E44)
+        self.assertEqual(entry["effect_id"], "HE-22E44")
+        self.assertEqual(entry["status"], "proven")
+        self.assertTrue(entry["register_effects_proven"])
+        self.assertEqual(entry["register_effects"]["clobbered_registers"], list(range(7)))
+        self.assertEqual(entry["register_effects"]["preserved_registers"], list(range(7, 16)))
+        self.assertTrue(entry["register_effects"]["preserves_gbr"])
+        self.assertTrue(entry["register_effects"]["preserves_pr"])
+        self.assertTrue(entry["register_effects"]["preserves_macl"])
+        self.assertTrue(entry["register_effects"]["preserves_mach"])
+        self.assertTrue(entry["register_effects"]["stack_balanced"])
+        self.assertEqual(entry["register_effects"]["return_register"], 0)
+        self.assertEqual(entry["memory_effects_status"], "proven_no_persistent_writes")
+        self.assertEqual(entry["memory_effects"]["writes"], [])
+        self.assertIn("0xC000", entry["memory_effects"]["reads"][0])
+        self.assertIn("U16[R4+0x06]", entry["memory_effects"]["reads"][1])
+        self.assertIn("loc_234E4", entry["called_entry_points"])
+        self.assertIn("sub_231C8", entry["called_entry_points"])
+        self.assertEqual(entry["source_listing_sha256"], LISTING_SHA)
+        effects = proven_helper_effects_for_rom("SH7058", ROM_SHA)
+        self.assertEqual(effects[0x22E44]["effect_id"], "HE-22E44")
+        self.assertEqual(effects[0x22E44]["clobbered_registers"], tuple(range(7)))
+        self.assertIsNone(resolve_helper_effect("SH7058", "0" * 64, 0x22E44))
+        self.assertIsNone(resolve_helper_effect("SH7055", ROM_SHA, 0x22E44))
+
     def test_implicit_axis_lookup_wrappers_preserve_high_registers(self):
         for ea, entry_point in ((0x22E60, "loc_234E8"), (0x22E7C, "loc_234EC")):
             entry = resolve_helper_effect("SH7058", ROM_SHA, ea)
@@ -203,7 +229,7 @@ class StaticFlowAdapterTests(unittest.TestCase):
         effects = proven_helper_effects_for_rom("SH7058", ROM_SHA)
         self.assertEqual(
             set(effects),
-            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28, 0x23798, 0x23580, 0x2360C, 0x2319C, 0x22494, 0x22448, 0x231C8, 0x2340C, 0x23494, 0x232D0, 0x22D68, 0x64522, 0x23504, 0x22DE0, 0x2304C, 0x644FE, 0x690C6, 0x21CD4, 0x644B2, 0x2245C, 0x224D8, 0x22918, 0x803EC},
+            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00, 0x22E28, 0x23798, 0x23580, 0x2360C, 0x2319C, 0x22494, 0x22448, 0x231C8, 0x2340C, 0x23494, 0x232D0, 0x22D68, 0x64522, 0x23504, 0x22DE0, 0x2304C, 0x644FE, 0x690C6, 0x21CD4, 0x644B2, 0x2245C, 0x224D8, 0x22E44, 0x22918, 0x803EC},
         )
         self.assertIn("ev:lst-stage16", effects[0x21AC0]["evidence_refs"])
 
