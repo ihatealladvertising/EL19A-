@@ -220,6 +220,27 @@ class StaticFlowAdapterTests(unittest.TestCase):
         self.assertEqual(proven_indirect_call_targets_for_rom("SH7055", ROM_SHA), {})
 
 
+
+    def test_sub_5fa70_stack_slot_indirect_targets_are_exact_rom_proven(self):
+        targets = proven_indirect_call_targets_for_rom("SH7058", ROM_SHA)
+        sub21ac0 = (0x6216C, 0x6241E, 0x62798, 0x62A0E, 0x62DA0, 0x62E54, 0x62E6A)
+        sub21be4 = (0x622AA, 0x62390, 0x625DC, 0x625FA, 0x62622, 0x62778, 0x627D0, 0x62822)
+        for pc in sub21ac0:
+            self.assertIn(pc, targets)
+            self.assertEqual(targets[pc]["target_ea"], 0x21AC0)
+            self.assertEqual(targets[pc]["caller_function"], "sub_5FA70")
+            self.assertIn("var_", targets[pc]["target_basis"])
+            self.assertEqual(targets[pc]["evidence_refs"], ["ev:lst-stage16"])
+            self.assertEqual(targets[pc]["source_listing_sha256"], LISTING_SHA)
+        for pc in sub21be4:
+            self.assertIn(pc, targets)
+            self.assertEqual(targets[pc]["target_ea"], 0x21BE4)
+            self.assertEqual(targets[pc]["caller_function"], "sub_5FA70")
+            self.assertIn("var_", targets[pc]["target_basis"])
+            self.assertEqual(targets[pc]["evidence_refs"], ["ev:lst-stage16"])
+            self.assertEqual(targets[pc]["source_listing_sha256"], LISTING_SHA)
+        self.assertEqual(proven_indirect_call_targets_for_rom("SH7058", "0" * 64), {})
+
     def test_sub_21cd4_division_and_conditional_global_write(self):
         entry = resolve_helper_effect("SH7058", ROM_SHA, 0x21CD4)
         self.assertEqual(entry["effect_id"], "HE-21CD4")
