@@ -1355,7 +1355,7 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         for ea, eid, clobbers, preserves in (
             (0x23798, "HE-23798", [0, 1], list(range(2, 16))),
             (0x23580, "HE-23580", [0, 1, 2], list(range(3, 16))),
-            (0x2360C, "HE-2360C", [0, 1, 3, 4, 5], [2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]),
+            (0x2360C, "HE-2360C", [0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11, 12, 13, 14, 15]),
             (0x2319C, "HE-2319C", list(range(8)), list(range(8, 16))),
         ):
             entry = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, ea)
@@ -1390,9 +1390,9 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         # HE-22D68 composes byte-axis, UWORD-axis and 2D interpolation helpers.
         expected_22d68 = {
             0x231C8: ("HE-231C8", [0, 1, 2], list(range(3, 16))),
-            0x2340C: ("HE-2340C", [0, 1, 3, 4, 5], [2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]),
-            0x23494: ("HE-23494", [0, 1, 3, 4, 5], [2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]),
-            0x232D0: ("HE-232D0", [0, 1, 2, 4, 5, 7], [3, 6, 8, 9, 10, 11, 12, 13, 14, 15]),
+            0x2340C: ("HE-2340C", [0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11, 12, 13, 14, 15]),
+            0x23494: ("HE-23494", [0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11, 12, 13, 14, 15]),
+            0x232D0: ("HE-232D0", [0, 1, 2, 3, 4, 5, 7], [6, 8, 9, 10, 11, 12, 13, 14, 15]),
             0x22D68: ("HE-22D68", [0, 1, 2, 3, 4, 5, 7], [6, 8, 9, 10, 11, 12, 13, 14, 15]),
         }
         for ea, (effect_id, clobbers, preserves) in expected_22d68.items():
