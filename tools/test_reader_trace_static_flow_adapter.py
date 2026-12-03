@@ -204,7 +204,7 @@ class StaticFlowAdapterTests(unittest.TestCase):
             set(effects),
             {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE},
         )
-        self.assertIn("ev:wo64862", effects[0x21AC0]["evidence_refs"])
+        self.assertIn("ev:lst-stage16", effects[0x21AC0]["evidence_refs"])
 
     def test_sub_223fc_and_223fe_have_exact_shift_effects(self):
         for ea, eid, shifts in ((0x223FC, "HE-223FC", 7), (0x223FE, "HE-223FE", 6)):
