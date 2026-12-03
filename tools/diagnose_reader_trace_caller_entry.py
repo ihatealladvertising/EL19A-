@@ -512,6 +512,12 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
             "catalogue_sha256": sha256_file(args.catalogue),
             "production_export_sha256": sha256_file(args.production_export),
         },
+        "helper_effects": {
+            "proven_profile_count": len(helper_effects),
+            "proven_profile_addresses": [f"0x{ea:05X}" for ea in sorted(helper_effects)],
+            "sub_22d68_profile_loaded": 0x22D68 in helper_effects,
+            "sub_22d68_effect_id": helper_effects.get(0x22D68, {}).get("effect_id"),
+        },
         "counts": {
             **cfg_counts,
             **linear_counts,
