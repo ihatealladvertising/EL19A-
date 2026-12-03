@@ -1116,7 +1116,7 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         # Only exact-ROM 0x21AC0, 0x22E10 and 0x22DF8 enter proven_helper_effects_for_rom.
         self.assertEqual(
             set(proven_helper_effects_for_rom("SH7058", EL19A_ROM_SHA256)),
-            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC},
+            {0x21AC0, 0x21BE4, 0x22E10, 0x22DF8, 0x22EFC, 0x23700, 0x22F28, 0x22F54, 0x22F80, 0x22E60, 0x22E7C, 0x22FAC, 0x22B44, 0x223FC, 0x223FE, 0x228F0, 0x224EC, 0x22C00},
         )
 
         # The two arithmetic shift entry points are exact-ROM register summaries.
@@ -1140,6 +1140,13 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
         self.assertEqual(entry_helper["effect_id"], "HE-224EC")
         self.assertEqual(entry_helper["register_effects"]["clobbered_registers"], [0, 1, 2, 5, 7])
         self.assertEqual(entry_helper["memory_effects_status"], "proven_no_persistent_writes")
+
+        # HE-22C00 preserves R6 and all callee-saved registers through its 2D interpolation tail.
+        map_helper = resolve_helper_effect("SH7058", EL19A_ROM_SHA256, 0x22C00)
+        self.assertIsNotNone(map_helper)
+        self.assertEqual(map_helper["effect_id"], "HE-22C00")
+        self.assertEqual(map_helper["register_effects"]["clobbered_registers"], [0, 1, 2, 3, 4, 5, 7])
+        self.assertEqual(map_helper["memory_effects_status"], "proven_no_persistent_writes")
 
         # Cross-ROM / cross-CPU / nearby-EA forbidden (SYN-HELP-04)
         self.assertIsNone(resolve_helper_effect("SH7055", EL19A_ROM_SHA256, 0x22E10))
