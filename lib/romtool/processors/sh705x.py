@@ -966,6 +966,7 @@ def build_bounded_cfg(
     *,
     helper_effects_by_ea: Optional[Mapping[int, Mapping[str, object]]] = None,
     indirect_call_targets_by_pc: Optional[Mapping[int, Mapping[str, object]]] = None,
+    indirect_jump_targets_by_pc: Optional[Mapping[int, Mapping[str, object]]] = None,
     initial_registers: Optional[Mapping[int, Optional[int]]] = None,
     max_blocks: int = 32,
     max_instructions_per_block: int = 64,
@@ -980,12 +981,19 @@ def build_bounded_cfg(
     unknown callee side-effects, or loop fixpoints. When the optional
     continue-after-unknown-callee policy is enabled, an unresolved return is
     explored only as an explicitly unresolved path with all GPR and GBR state
-    invalidated.
+    invalidated. An indirect jump is traversed only when its register value is a
+    proven literal-pool load or a pinned listing target is supplied; registers are
+    carried through unchanged and any register/pinned disagreement stays
+    unresolved as a boundary.
     """
     helper_map = dict(helper_effects_by_ea or {})
     indirect_target_map = {
         int(pc): dict(target)
         for pc, target in (indirect_call_targets_by_pc or {}).items()
+    }
+    indirect_jump_target_map = {
+        int(pc): dict(target)
+        for pc, target in (indirect_jump_targets_by_pc or {}).items()
     }
     init_regs: Dict[int, Optional[int]] = {i: None for i in range(16)}
     if initial_registers:
@@ -1553,14 +1561,185 @@ def build_bounded_cfg(
                 break
 
             if role == "indirect_jmp":
-                unknown_transitions.append({
-                    "at_pc": branch_pc,
-                    "word_hex": sup["word_hex"],
-                    "reason": f"indirect-jump-unresolved-0x{branch_pc:05X}",
-                    "required_evidence": f"Pinned jump-target proof at 0x{branch_pc:05X}",
-                    "status": "unresolved",
-                })
-                exit_kind = "unknown"
+                treg = decode_instruction(word).n
+                register_target = slot_regs.get(treg)
+                pinned_target = indirect_jump_target_map.get(branch_pc)
+                pinned_ea: Optional[int] = None
+                pinned_refs: list[str] = []
+                pinned_caller = ""
+                pinned_basis = ""
+                if pinned_target is not None:
+                    pinned_ea_raw = pinned_target.get("target_ea")
+                    if pinned_ea_raw is None:
+                        raise ValueError(
+                            f"indirect jump target at 0x{branch_pc:X} lacks target_ea"
+                        )
+                    pinned_ea = int(pinned_ea_raw)
+                    pinned_refs = [
+                        str(ref) for ref in pinned_target.get("evidence_refs", ())
+                        if str(ref)
+                    ]
+                    pinned_caller = str(
+                        pinned_target.get("caller_function") or ""
+                    )
+                    pinned_basis = str(
+                        pinned_target.get("target_basis")
+                        or "pinned_listing_control_flow"
+                    )
+                jump_target: Optional[int] = (
+                    int(register_target) if register_target is not None else None
+                )
+                if (
+                    jump_target is not None
+                    and pinned_ea is not None
+                    and jump_target != pinned_ea
+                ):
+                    unknown_transitions.append({
+                        "at_pc": branch_pc,
+                        "word_hex": sup["word_hex"],
+                        "reason": f"indirect-jump-target-conflict-0x{branch_pc:05X}",
+                        "required_evidence": (
+                            f"Reconcile register target 0x{jump_target:05X} with "
+                            f"pinned listing target 0x{pinned_ea:05X}"
+                        ),
+                        "status": "unresolved",
+                    })
+                    boundaries.append({
+                        "boundary_id": (
+                            f"indirect-jump-target-conflict-0x{branch_pc:05X}"
+                        ),
+                        "at_node": None,
+                        "reason": (
+                            f"Register-derived indirect jump target "
+                            f"0x{jump_target:05X} conflicts with pinned listing "
+                            f"target 0x{pinned_ea:05X}."
+                        ),
+                        "required_evidence": (
+                            "Reconcile the exact indirect jump target"
+                        ),
+                        "status": "unresolved",
+                        "evidence_refs": pinned_refs,
+                    })
+                    jump_target = None
+                elif jump_target is None and pinned_ea is not None:
+                    jump_target = pinned_ea
+                if jump_target is not None and (
+                    jump_target < 0
+                    or jump_target % 2 != 0
+                    or jump_target + 2 > len(rom)
+                ):
+                    unknown_transitions.append({
+                        "at_pc": branch_pc,
+                        "word_hex": sup["word_hex"],
+                        "reason": (
+                            f"indirect-jump-target-out-of-range-0x{branch_pc:05X}"
+                        ),
+                        "required_evidence": (
+                            "In-bounds instruction-aligned indirect jump target "
+                            f"at 0x{branch_pc:05X}"
+                        ),
+                        "status": "unresolved",
+                    })
+                    boundaries.append({
+                        "boundary_id": (
+                            f"indirect-jump-target-out-of-range-0x{branch_pc:05X}"
+                        ),
+                        "at_node": None,
+                        "reason": (
+                            "Proven indirect jump target is not an in-bounds "
+                            "instruction address."
+                        ),
+                        "required_evidence": (
+                            "In-bounds instruction-aligned indirect jump target"
+                        ),
+                        "status": "unresolved",
+                        "evidence_refs": pinned_refs,
+                    })
+                    jump_target = None
+                if jump_target is None:
+                    unknown_transitions.append({
+                        "at_pc": branch_pc,
+                        "word_hex": sup["word_hex"],
+                        "reason": f"indirect-jump-unresolved-0x{branch_pc:05X}",
+                        "required_evidence": (
+                            f"Pinned jump-target proof at 0x{branch_pc:05X}"
+                        ),
+                        "status": "unresolved",
+                    })
+                    exit_kind = "unknown"
+                    break
+                jump_basis = (
+                    "pinned_listing_control_flow"
+                    if pinned_ea is not None
+                    else "derived"
+                )
+                j_id = _next_edge_id("indirect_jump")
+                next_blk_id = f"blk-{jump_target:05X}"
+                is_back = jump_target in ancestors or jump_target <= branch_pc
+                edge_rec = {
+                    "edge_id": j_id,
+                    "from_block": slot_block_id,
+                    "to_block": next_blk_id,
+                    "kind": "unconditional",
+                    "basis": jump_basis,
+                    "confidence": "high",
+                    "relation": "indirect_jump",
+                    "evidence_refs": list(pinned_refs) or [default_evidence_ref],
+                    "target_resolution_caller": pinned_caller,
+                    "target_resolution_basis": pinned_basis or jump_basis,
+                }
+                if is_back:
+                    edge_rec["is_back_edge"] = True
+                    back_edge_targets.add(jump_target)
+                    boundaries.append({
+                        "boundary_id": (
+                            f"loop-state-not-stable-0x{branch_pc:05X}"
+                        ),
+                        "at_node": None,
+                        "reason": (
+                            "Back-edge loop detected; CFG does not claim a loop "
+                            "fixpoint."
+                        ),
+                        "required_evidence": (
+                            "Explicit loop invariant/fixpoint analysis for "
+                            f"back-edge to 0x{jump_target:05X}"
+                        ),
+                        "status": "unresolved",
+                    })
+                edges.append(edge_rec)
+                blocks_by_id[slot_block_id]["successors"].append(next_blk_id)
+                if is_back and (
+                    next_blk_id == block_id or next_blk_id in blocks_by_id
+                ):
+                    if next_blk_id == block_id:
+                        block_resolution_status = "unresolved"
+                        self_predecessors.append(slot_block_id)
+                    else:
+                        blocks_by_id[next_blk_id]["resolution_status"] = "unresolved"
+                        if slot_block_id not in blocks_by_id[next_blk_id]["predecessors"]:
+                            blocks_by_id[next_blk_id]["predecessors"].append(
+                                slot_block_id
+                            )
+                    incoming_by_pc.setdefault(jump_target, []).append({
+                        "state_id": _next_state_id(),
+                        "incoming_edge_id": j_id,
+                        "registers": dict(slot_regs),
+                        "origins": dict(slot_orig),
+                        "gbr_preserved": gbr_valid,
+                        "is_back_edge": True,
+                        "path_unresolved": path_unresolved,
+                        "memory_events": [
+                            dict(event) for event in path_memory_events
+                        ],
+                    })
+                else:
+                    queue.append((
+                        jump_target, slot_regs, slot_orig, gbr_valid, j_id,
+                        slot_block_id,
+                        ancestors | {start_pc, slot_pc},
+                        path_memory_events, path_unresolved,
+                    ))
+                exit_kind = "unconditional"
                 break
 
             # rts / rte terminates block cleanly

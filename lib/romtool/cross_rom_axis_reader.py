@@ -50,6 +50,7 @@ from reader_trace_static_flow_adapter import (  # noqa: E402
     _cfg_state_consensus,
     proven_helper_effects_for_rom,
     proven_indirect_call_targets_for_rom,
+    proven_indirect_jump_targets_for_rom,
 )
 from sh705x_discovery_v2 import (  # noqa: E402
     discover_cal_scalars,
@@ -311,6 +312,7 @@ def _build_cfg_tracking_by_call(
         or proven_helper_effects_for_rom("SH7055", decoded_sha)
     )
     indirect_targets = proven_indirect_call_targets_for_rom("SH7058", decoded_sha)
+    indirect_jump_targets = proven_indirect_jump_targets_for_rom("SH7058", decoded_sha)
     func_starts = sorted(func_contexts.keys())
     cfg_cache: Dict[int, dict] = {}
     decoded_pcs_cache: Dict[int, set[int]] = {}
@@ -333,6 +335,7 @@ def _build_cfg_tracking_by_call(
                 entry_pc,
                 helper_effects_by_ea=dict(helper_effects),
                 indirect_call_targets_by_pc=dict(indirect_targets),
+                indirect_jump_targets_by_pc=dict(indirect_jump_targets),
                 max_blocks=max_blocks,
                 max_instructions_per_block=max_instructions,
                 default_evidence_ref="ev:cfg-backend-decode",

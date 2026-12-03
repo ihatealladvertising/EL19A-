@@ -1,0 +1,120 @@
+{
+  "schema": "reader-trace-v34-indirect-jump-resolution-v1",
+  "work_order": "WO70134",
+  "processor_family": "SH7058",
+  "target_rom": "EL19A F501",
+  "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+  "evidence_status": "pinned_exact_rom_and_pinned_listing",
+  "pinned_sequence": [
+    {
+      "pc": "0x7762A",
+      "word_hex": "0xD39D",
+      "role": "mov.l_literal_load",
+      "literal_pool_ea": "0x778A0",
+      "literal_value_hex": "0x000792FC"
+    },
+    {
+      "pc": "0x7762C",
+      "word_hex": "0x432B",
+      "role": "indirect_jmp",
+      "branch_register": "R3"
+    },
+    {
+      "pc": "0x7762E",
+      "word_hex": "0x0009",
+      "role": "delay_slot",
+      "delay_slot_is_nop": true
+    },
+    {
+      "pc": "0x792FC",
+      "word_hex": "0x7F50",
+      "role": "proven_jump_target_inside_sub_77608"
+    }
+  ],
+  "cfg": {
+    "entry_pc": "0x77608",
+    "max_blocks": 64,
+    "max_instructions_per_block": 64,
+    "block_count": 54,
+    "edge_count": 91,
+    "decoded_instruction_count": 339,
+    "boundary_count": 41,
+    "unknown_transition_count": 4,
+    "indirect_jump_unresolved_count": 0,
+    "indirect_jump_target_conflict_count": 0,
+    "delay_slot_edge_present": true,
+    "remaining_unknown_transitions": [
+      {
+        "at_pc": "0x779E8",
+        "reason": "unknown-callee-effects-0x779E8"
+      },
+      {
+        "at_pc": "0x77CAA",
+        "reason": "unknown-callee-effects-0x77CAA"
+      },
+      {
+        "at_pc": "0x77CAA",
+        "reason": "unknown-callee-effects-0x77CAA"
+      },
+      {
+        "at_pc": "0x77CAA",
+        "reason": "unknown-callee-effects-0x77CAA"
+      }
+    ]
+  },
+  "indirect_jump_resolution": {
+    "jump_pc": "0x7762C",
+    "register_target_known_at_jump": true,
+    "proven_target_ea": "0x792FC",
+    "target_basis": "0x7762A mov.l @(0x778A0,PC),R3 loads the exact 0x792FC literal; 0x7762C jmp @R3 with delay-slot NOP at 0x7762E",
+    "caller_function": "sub_77608",
+    "evidence_refs": [
+      "ev:lst-stage16"
+    ],
+    "target_block_present": true,
+    "target_block_exit_kind": "rts",
+    "resolved_edge_count": 1,
+    "unresolved_transition_count": 0,
+    "conflict_boundary_count": 0
+  },
+  "continuation_probe": {
+    "description": "Larger-budget CFG with continue_after_unknown_callee=True; unproven callees are explored only as explicitly unresolved paths with all GPR/GBR state invalidated.",
+    "max_blocks": 512,
+    "max_instructions_per_block": 256,
+    "block_count": 513,
+    "reader_records_reached": 5
+  },
+  "reader_records": [
+    {
+      "record_ea": "0x77CC8",
+      "decoded_in_cfg": false,
+      "decoded_with_unknown_callee_continuation": true,
+      "reachability": "reachable_after_indirect_jump"
+    },
+    {
+      "record_ea": "0x77CE2",
+      "decoded_in_cfg": false,
+      "decoded_with_unknown_callee_continuation": true,
+      "reachability": "reachable_after_indirect_jump"
+    },
+    {
+      "record_ea": "0x78238",
+      "decoded_in_cfg": false,
+      "decoded_with_unknown_callee_continuation": true,
+      "reachability": "reachable_after_indirect_jump"
+    },
+    {
+      "record_ea": "0x77F70",
+      "decoded_in_cfg": false,
+      "decoded_with_unknown_callee_continuation": true,
+      "reachability": "reachable_after_indirect_jump"
+    },
+    {
+      "record_ea": "0x7804C",
+      "decoded_in_cfg": false,
+      "decoded_with_unknown_callee_continuation": true,
+      "reachability": "reachable_after_indirect_jump"
+    }
+  ]
+}

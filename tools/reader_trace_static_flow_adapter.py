@@ -2374,6 +2374,40 @@ def proven_indirect_call_targets_for_rom(
     }
 
 
+def proven_indirect_jump_targets_for_rom(
+    processor_family: str,
+    decoded_rom_sha256: str,
+) -> Dict[int, Dict[str, Any]]:
+    """Return exact-ROM indirect jump targets proven by pinned listing paths.
+
+    The 0x7762C ``jmp @r3`` in sub_77608 is fed by ``mov.l
+    @(0x778A0,PC),r3`` at 0x7762A. The literal-pool word at 0x778A0 is the
+    pinned instruction 0x792FC inside the same function, and the delay slot at
+    0x7762E is a NOP. This proves only the jump target; register state,
+    delay-slot semantics and function boundaries are not relaxed.
+    """
+    if processor_family != _EL19A_PROCESSOR_FAMILY:
+        return {}
+    if (
+        not isinstance(decoded_rom_sha256, str)
+        or re.fullmatch(r"[0-9a-fA-F]{64}", decoded_rom_sha256) is None
+        or decoded_rom_sha256.lower() != _EL19A_ROM_SHA256
+    ):
+        return {}
+    return {
+        0x7762C: {
+            "target_ea": 0x792FC,
+            "caller_function": "sub_77608",
+            "target_basis": (
+                "0x7762A mov.l @(0x778A0,PC),R3 loads the exact 0x792FC "
+                "literal; 0x7762C jmp @R3 with delay-slot NOP at 0x7762E"
+            ),
+            "evidence_refs": ["ev:lst-stage16"],
+            "source_listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+        },
+    }
+
+
 def select_exact_static_flow_call(
     document: Mapping[str, Any],
     *,
@@ -2696,9 +2730,15 @@ def build_v02_trace_graph(
             available_ev.add(cfg_ev_id)
         proven_map = proven_helper_effects_for_rom(proc_family, rom_sha)
         pinned_indirect_targets = proven_indirect_call_targets_for_rom(proc_family, rom_sha)
+        pinned_indirect_jump_targets = proven_indirect_jump_targets_for_rom(
+            proc_family, rom_sha
+        )
         has_stage16_target_evidence = any(
             "ev:lst-stage16" in target.get("evidence_refs", ())
-            for target in pinned_indirect_targets.values()
+            for target in (
+                *pinned_indirect_targets.values(),
+                *pinned_indirect_jump_targets.values(),
+            )
         )
         if (
             has_stage16_target_evidence
@@ -2724,6 +2764,7 @@ def build_v02_trace_graph(
             entry_pc if entry_pc is not None else call_pc,
             helper_effects_by_ea=proven_map,
             indirect_call_targets_by_pc=pinned_indirect_targets,
+            indirect_jump_targets_by_pc=pinned_indirect_jump_targets,
             default_evidence_ref=cfg_ev_id,
         )
         cfg_doc = {

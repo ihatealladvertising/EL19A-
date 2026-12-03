@@ -1286,6 +1286,102 @@ class ReaderTraceV02AcceptanceTests(unittest.TestCase):
             for e in conflict_cfg["edges"]
         ))
 
+    # SYN-CFG-09 (V34): pinned literal-pool indirect JMP resolves its target
+    def test_syn_cfg_09_pinned_indirect_jump_resolves_listing_target(self):
+        rom = _pack_words(
+            0x2100,
+            {
+                0x1000: 0xD33F,  # MOV.L @(0x1100,PC),R3 -> literal 0x2000
+                0x1002: 0x432B,  # JMP @R3
+                0x1004: 0x0009,  # delay-slot NOP
+                0x2000: 0x000B,  # target: RTS
+                0x2002: 0x0009,  # delay-slot NOP
+            },
+            longs_at_ea={0x1100: 0x2000},
+        )
+        target_map = {
+            0x1002: {
+                "target_ea": 0x2000,
+                "caller_function": "synthetic_sub_77608",
+                "target_basis": "0x1000 mov.l literal 0x2000; 0x1002 jmp @R3",
+                "evidence_refs": ["ev:synthetic-v34"],
+            },
+        }
+        cfg = build_bounded_cfg(
+            rom, 0x1000, indirect_jump_targets_by_pc=target_map
+        )
+        jumps = [e for e in cfg["edges"] if e.get("relation") == "indirect_jump"]
+        self.assertEqual(len(jumps), 1)
+        self.assertEqual(jumps[0]["to_block"], "blk-02000")
+        self.assertEqual(jumps[0]["basis"], "pinned_listing_control_flow")
+        self.assertEqual(jumps[0]["target_resolution_caller"], "synthetic_sub_77608")
+        self.assertIn("ev:synthetic-v34", jumps[0]["evidence_refs"])
+        self.assertFalse(any(
+            x["reason"] == "indirect-jump-unresolved-0x01002"
+            for x in cfg["unknown_transitions"]
+        ))
+        # Delay-slot semantics stay explicit: NOP block + delay_slot edge.
+        slot_blocks = [b for b in cfg["blocks"] if b["block_id"] == "slot-01004"]
+        self.assertEqual(len(slot_blocks), 1)
+        self.assertEqual(slot_blocks[0]["instructions"][0]["word_hex"], "0x0009")
+        self.assertTrue(any(
+            e.get("kind") == "delay_slot" and e.get("to_block") == "slot-01004"
+            for e in cfg["edges"]
+        ))
+        reached = [b for b in cfg["blocks"] if b["block_id"] == "blk-02000"]
+        self.assertEqual(len(reached), 1)
+        self.assertEqual(reached[0]["exit_kind"], "rts")
+
+    # SYN-CFG-10 (V34): register/pinned target disagreement stays a boundary
+    def test_syn_cfg_10_indirect_jump_target_conflict_is_unresolved(self):
+        rom = _pack_words(
+            0x2200,
+            {
+                0x1000: 0xD33F,  # MOV.L @(0x1100,PC),R3 -> literal 0x2000
+                0x1002: 0x432B,  # JMP @R3
+                0x1004: 0x0009,  # delay-slot NOP
+                0x2000: 0x000B,  # RTS (register-proven target)
+                0x2002: 0x0009,
+                0x2004: 0x000B,  # RTS (pinned-but-disagreeing target)
+                0x2006: 0x0009,
+            },
+            longs_at_ea={0x1100: 0x2000},
+        )
+        cfg = build_bounded_cfg(
+            rom,
+            0x1000,
+            indirect_jump_targets_by_pc={
+                0x1002: {
+                    "target_ea": 0x2004,
+                    "evidence_refs": ["ev:synthetic-v34"],
+                },
+            },
+        )
+        self.assertTrue(any(
+            b.get("boundary_id") == "indirect-jump-target-conflict-0x01002"
+            for b in cfg["boundaries"]
+        ))
+        self.assertTrue(any(
+            x["reason"] == "indirect-jump-target-conflict-0x01002"
+            for x in cfg["unknown_transitions"]
+        ))
+        self.assertFalse(any(
+            e.get("relation") == "indirect_jump" for e in cfg["edges"]
+        ))
+
+    # SYN-CFG-11 (V34): unproven indirect JMP stays unresolved, no guessing
+    def test_syn_cfg_11_unproven_indirect_jump_stays_unresolved(self):
+        rom = _pack_words(0x1008, {0x1000: 0x432B, 0x1002: 0x0009})
+        cfg = build_bounded_cfg(rom, 0x1000)
+        self.assertTrue(any(
+            x["reason"] == "indirect-jump-unresolved-0x01000"
+            for x in cfg["unknown_transitions"]
+        ))
+        self.assertFalse(any(
+            e.get("relation") == "indirect_jump" for e in cfg["edges"]
+        ))
+        self.assertEqual(cfg["blocks"][0]["exit_kind"], "unknown")
+
     # SYN-CFG-06: unsupported opcode terminates cleanly without guessing
     def test_syn_cfg_06_unsupported_instruction_terminates_cleanly(self):
         rom = _pack_words(0x20, {0x00: 0xE501, 0x02: 0xF123, 0x04: 0x000B, 0x06: 0x0009})

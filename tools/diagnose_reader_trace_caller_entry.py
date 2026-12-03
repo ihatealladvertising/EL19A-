@@ -34,6 +34,7 @@ from reader_trace_listing_source import (
 from reader_trace_static_flow_adapter import (
     proven_helper_effects_for_rom,
     proven_indirect_call_targets_for_rom,
+    proven_indirect_jump_targets_for_rom,
 )
 
 ROM_DEFAULT = Path("VERSA f501.bin")
@@ -340,6 +341,7 @@ def diagnose_cfg(
     *,
     helper_effects: Optional[Mapping[int, Mapping[str, Any]]] = None,
     indirect_call_targets: Optional[Mapping[int, Mapping[str, Any]]] = None,
+    indirect_jump_targets: Optional[Mapping[int, Mapping[str, Any]]] = None,
     cfg_builder=None,
     max_blocks: int = 512,
     max_instructions: int = 256,
@@ -381,6 +383,7 @@ def diagnose_cfg(
                 start_pc,
                 helper_effects_by_ea=dict(helper_effects or {}),
                 indirect_call_targets_by_pc=dict(indirect_call_targets or {}),
+                indirect_jump_targets_by_pc=dict(indirect_jump_targets or {}),
                 max_blocks=entry_max_blocks,
                 max_instructions_per_block=max_instructions,
                 default_evidence_ref="ev:cfg-backend-decode",
@@ -664,12 +667,14 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
     records = build_per_call_records(scans[0], {}, {}, {})
     helper_effects = proven_helper_effects_for_rom("SH7058", rom_sha)
     indirect_call_targets = proven_indirect_call_targets_for_rom("SH7058", rom_sha)
+    indirect_jump_targets = proven_indirect_jump_targets_for_rom("SH7058", rom_sha)
     cfg_counts, function_rows = diagnose_cfg(
         rom,
         records,
         code_lines,
         helper_effects=helper_effects,
         indirect_call_targets=indirect_call_targets,
+        indirect_jump_targets=indirect_jump_targets,
         max_blocks=args.max_blocks,
         max_instructions=args.max_instructions,
         continue_after_unknown_callee=True,
