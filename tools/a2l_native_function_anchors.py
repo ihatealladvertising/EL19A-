@@ -480,9 +480,11 @@ The 108-row baseline therefore contains 52 positive named symbol rows, 30 false-
 - Native A2L function-anchor family: **V6 only**. Juke has no native FUNCTION/GROUP/FUNCTION_LIST membership; CF48D is XML/BIN rather than A2L; M4R/Kangoo are cross-architecture donors.
 
 
-## v1.1 bracket baseline and v1.2 disposition
+## Address-order bracket disposition
 
-The v1.1 nearest-group accuracy remains **0.105116**. v1.2 does not claim a bracket-accuracy improvement: it adds exact native A2L FUNCTION_LIST relations and does not infer group membership for unlinked symbols. The v1.1 address-order result remains historical context, not an accepted global prior. There is no interpolation through unsupported gaps.
+The v1.1 nearest-group bracket accuracy remains **0.105116** (263/2,502). v1.1 remains the only measured low-confidence local address-order prior; it is not a global group-to-symbol predictor. v1.2 does not publish new interval predictions because its native FUNCTION_LIST membership is non-contiguous and an address span would imply unsupported membership.
+
+v1.2 held-out bracket precision is **NOT EVALUATED** because no new address-interval predictions are made. v1.2 target-linked caller-function precision is **NOT ESTABLISHED**: no unique EL19A/donor caller-function correspondence is promoted. The donor-side V6 symbol/address joins and FUNCTION_LIST memberships are reported separately above.
 
 No donor name, unit, conversion, axis or physical description is assigned to an EL19A object. All output rows remain is_target_proof=false.
 
@@ -497,7 +499,27 @@ No donor name, unit, conversion, axis or physical description is assigned to an 
 **RECORD_ONLY.** This package expands donor-side relation evidence and target-linked structural context. It changes no EL19A calibration identity, geometry, axis, unit, conversion, XML entry, Finding or calibration value.
 """
 
+def generate(a2l_path: str, crosswalk_path: str, out_dir: str, stem: str,
+             expected_a2l_sha256: str = EXPECTED_V6_A2L_SHA256,
+             expected_rom_sha256: str = EXPECTED_V6_ROM_SHA256,
+             expected_processor_fragment: str = EXPECTED_PROCESSOR_FRAGMENT) -> dict:
+    parsed = parse_a2l_relational(a2l_path)
+    candidate_rows = read_tsv(crosswalk_path)
+    pair_identity = validate_v6_identity(
+        parsed, candidate_rows, expected_a2l_sha256, expected_rom_sha256,
+        expected_processor_fragment,
+    )
+    anchors, edges = build_native_function_anchors(parsed)
+    target_rows = build_target_candidate_crosswalk(candidate_rows, parsed)
 
+    if len(edges) != 5143:
+        raise ValueError("expected 5,143 native FUNCTION_LIST edges; found %d" % len(edges))
+    if len(anchors) != 366:
+        raise ValueError("expected 366 declared V6 functions; found %d" % len(anchors))
+    if len(target_rows) != 119:
+        raise ValueError("expected 119 de-duplicated target/symbol pairs; found %d" % len(target_rows))
+    counts = {
+        disposition: sum(row["semantic_disposition"] == disposition for row in target_rows)
         for disposition in ("DONOR_HYPOTHESIS_ONLY", "FALSE_FRIEND")
     }
     if counts != {"DONOR_HYPOTHESIS_ONLY": 89, "FALSE_FRIEND": 30}:
