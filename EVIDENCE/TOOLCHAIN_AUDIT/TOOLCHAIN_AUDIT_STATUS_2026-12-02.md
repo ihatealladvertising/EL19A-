@@ -11,6 +11,7 @@ As of 2026-12-02, this is a partial but evidence-backed audit. It inventories th
 | Total Actions run records | 1,196 |
 | Repository ROM/support-format files | 293 |
 | Unique decoded ROM SHA-256 identities across inspected Actions artifacts | 169 |
+| Canonical decoded-ROM union | 152 current-run + 17 additional; 0 overlap |
 | With scanner/workbench result | 166 |
 | Decoder-only, no structural recognition | 3 |
 | WO90026 donors found in cross-ROM run #30 | 4 / 36 |
@@ -28,5 +29,7 @@ Current ChatGPT access supports substantial GitHub-side source/artifact inspecti
 2. Complete AST-based interface/dependency/read-write audit for all tools, including root/EVIDENCE scripts.
 3. Measure real-ROM regression coverage; current synthetic test groups must not be conflated with ROM scans.
 4. Finish the local Windows/IDA and local data inventory, then create the execution portability matrix.
+
+Canonical 169-row union: `EVIDENCE/TOOLCHAIN_AUDIT/UNIQUE_DECODED_ROM_EXECUTION_169_2026-12-02.tsv/json`.
 
 Detailed plan: CONTROL/TOOLCHAIN_AUDIT_PLAN_2026-12-02.md
