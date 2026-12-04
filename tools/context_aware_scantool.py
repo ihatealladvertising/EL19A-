@@ -468,6 +468,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if not str(args.expected_masterrom_sha256 or "").strip():
             master_source["availability_state"] = "unavailable"
             master_source["reason"] = "expected_masterrom_sha256_required"
+        if not str(args.expected_masterrom_sha256 or "").strip():
+            master_source["availability_state"] = "unavailable"
+            master_source["reason"] = "expected_masterrom_sha256_required"
         if master_source["availability_state"] != "available":
             masterrom_resolution = {
                 "resolution_status": "MASTERROM_CONTEXT_UNAVAILABLE",

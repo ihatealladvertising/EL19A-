@@ -137,6 +137,10 @@ class ContextAwareScanCliTests(unittest.TestCase):
             dossier = json.loads((out_dir / "evidence_dossier.json").read_text(encoding="utf-8"))
             self.assertEqual(dossier["stages"]["masterrom"]["status"], "unavailable")
             self.assertEqual(dossier["masterrom_image_context"]["reason"], "expected_masterrom_sha256_required")
+            self.assertNotIn("masterrom_load", dossier["stages"])
+            source = next(row for row in dossier["sources"] if row["source_id"] == "masterrom-application-context")
+            self.assertEqual(source["availability_state"], "unavailable")
+            self.assertEqual(source["reason"], "expected_masterrom_sha256_required")
             self.assertTrue(any("expected_masterrom_sha256_required" in w for w in dossier["warnings"]))
 
     def test_minimal_run_writes_catalogue_dossier_and_manifest(self):
