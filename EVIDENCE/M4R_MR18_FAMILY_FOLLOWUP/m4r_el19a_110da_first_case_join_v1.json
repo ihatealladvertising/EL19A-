@@ -1,0 +1,268 @@
+{
+  "schema": "m4r-el19a-first-case-relational-join-v1",
+  "status": "FIRST_CASE_EVIDENCE_RECONCILED_EXPORT_PIPELINE_NOT_YET_EXECUTED",
+  "source_revision": "63a777540a1d1b33eae4bf9f51fd1cc44e2694f2",
+  "target": {
+    "ecu": "Nissan EL19A / MR18DE",
+    "rom": "VERSA f501.bin",
+    "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "address": "0x110DA",
+    "storage": "UWORD unsigned, big-endian",
+    "dimensions": "8x1",
+    "byte_length": 16,
+    "raw_bytes_hex": "08a40a1d0b850cdd0de90ec70fae119a",
+    "raw_values": [
+      2212,
+      2589,
+      2949,
+      3293,
+      3561,
+      3783,
+      4014,
+      4506
+    ],
+    "payload_sha256": "8b3d321053eefdba63c843cf80a97a172c0555bc805283b437ee762db6405898",
+    "axis": {
+      "address": "0x0FC40",
+      "storage": "UWORD unsigned, big-endian",
+      "count": 8,
+      "raw_values": [
+        50,
+        55,
+        60,
+        65,
+        70,
+        75,
+        80,
+        90
+      ],
+      "physical_units": "UNRESOLVED"
+    },
+    "reader": {
+      "caller": "sub_91510",
+      "pointer_load_pc": "0x091544",
+      "call_pc": "0x09154A",
+      "helper": "sub_22F54",
+      "pointer_register": "R4",
+      "query_operand": "UWORD R6",
+      "search_helper": "sub_2340C",
+      "interpolation_helper": "sub_231C8",
+      "query_producer": "UNRESOLVED",
+      "physical_query_domain": "UNRESOLVED",
+      "result_consumer": "NOT YET TRACED"
+    },
+    "current_register_disposition": "RAW_ROM_AXIS_ESTABLISHED",
+    "confidence": "HIGH for target extent, UWORD geometry, literal pointer, helper call and raw axis; LOW for physical role and units"
+  },
+  "donor": {
+    "family_relationship": "M4R is the MR20DE variant in the MR18DE/MR20 engine family; used here as a first-line engine-family donor, not a proof of identical ECU calibration.",
+    "m4r_746": {
+      "a2l": "EVIDENCE/renault new/m4r/RD9A0200_INV.A2L",
+      "a2l_sha256": "bc75cb58146b52508ddad08726b5007975713df193877a338553af391ce3833d",
+      "calibration": "EVIDENCE/renault new/m4r/D9A0201653_DOSMOT.S19",
+      "calibration_container_sha256": "ea589dcb674f633d9f0a8eb6eab8a3ab76ffdd6a2f4861185209120d5740c574",
+      "decoded_calibration_sha256": "2283cc8efc3d290fdf85eca0f1b2c05ec7d5cd41cb5c4fe8bfc305f59a24fa22",
+      "byte_order": "MSB_LAST (little-endian)",
+      "characteristic": {
+        "name": "Ctp_sta_off_ofs",
+        "description": "Offset (depending coolant temperature) about idle speed setpoint to create start state threshold",
+        "kind": "CURVE",
+        "address": "0xA0034694",
+        "storage": "UWORD unsigned",
+        "point_count": 8,
+        "record_layout": "_REC_A1CUR_20_u2_u2",
+        "record_layout_fields": "FNC_VALUES 1 UWORD COLUMN_DIR DIRECT",
+        "function": [
+          "SmIsrCtl_Idactxx"
+        ],
+        "conversion_method": "_CNV_A_R_LINEAR_____182_CM",
+        "conversion": {
+          "kind": "RAT_FUNC",
+          "unit": "rpm",
+          "coefficients": [
+            0,
+            4,
+            32768,
+            0,
+            0,
+            1
+          ],
+          "direction": "PHYSICAL_TO_INTERNAL",
+          "inverse_raw_to_physical": "(raw - 32768) / 4"
+        },
+        "decoded_raw_values": [
+          32368,
+          32768,
+          33168,
+          33568,
+          33968,
+          34168,
+          34368,
+          34968
+        ],
+        "decoded_physical_values_rpm": [
+          -100,
+          0,
+          100,
+          200,
+          300,
+          350,
+          400,
+          550
+        ]
+      },
+      "axis": {
+        "name": "Ctb_sta_tco",
+        "description": "Coolant temperature breakpoints for starting set point tables",
+        "address": "0xA002D498",
+        "storage": "UWORD unsigned, little-endian",
+        "point_count": 8,
+        "record_layout": "_REC_A2AXS_20_u2",
+        "record_layout_fields": "NO_AXIS_PTS_X 1 UWORD; AXIS_PTS_X 2 UWORD INDEX_INCR DIRECT",
+        "conversion_method": "_CNV_A_R_LINEAR_____110_CM",
+        "conversion": {
+          "kind": "RAT_FUNC",
+          "unit": "°C",
+          "coefficients": [
+            0,
+            10,
+            400,
+            0,
+            0,
+            1
+          ],
+          "direction": "PHYSICAL_TO_INTERNAL",
+          "inverse_raw_to_physical": "(raw - 400) / 10"
+        },
+        "decoded_raw_values": [
+          100,
+          200,
+          300,
+          400,
+          500,
+          600,
+          800,
+          1300
+        ],
+        "decoded_physical_values_celsius": [
+          -30,
+          -20,
+          -10,
+          0,
+          10,
+          20,
+          40,
+          90
+        ],
+        "function": [
+          "InCliCoi_Tcoxxcs"
+        ]
+      },
+      "measurement": {
+        "name": "Vxx_tco",
+        "description": "Engine coolant temperature",
+        "address": "0xD0004308",
+        "conversion_method": "_CNV_A_R_LINEAR_____110_CM",
+        "unit": "°C"
+      }
+    },
+    "m4r_712": {
+      "a2l": "EVIDENCE/renault new/m4r/m4r_2/RD96C000_INV.A2L",
+      "a2l_sha256": "46d3b72236c23df8b49da74d399d0c75e52abb7f9c4ae57e66d4073262dedb8",
+      "calibration": "EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_BMS.ULP",
+      "decoded_calibration_sha256": "c4c8a275f49157de6878ad32dc32ea29d4e6a3f4facb6abc85074026226839f2",
+      "byte_order": "MSB_LAST (little-endian)",
+      "characteristic": {
+        "name": "Ctp_sta_off_ofs",
+        "kind": "CURVE",
+        "address": "0xA002FF08",
+        "storage": "UWORD unsigned",
+        "point_count": 8,
+        "record_layout": "_REC_A1CUR_20_u2_u2",
+        "conversion_method": "_CNV_A_R_LINEAR_____124_CM",
+        "conversion": {
+          "kind": "RAT_FUNC",
+          "unit": "rpm",
+          "coefficients": [
+            0,
+            4,
+            32768,
+            0,
+            0,
+            1
+          ],
+          "direction": "PHYSICAL_TO_INTERNAL"
+        }
+      },
+      "axis": {
+        "name": "Ctb_sta_tco",
+        "address": "0xA002DFE4",
+        "point_count": 8,
+        "conversion_method": "_CNV_A_R_LINEAR_____54_CM",
+        "conversion": {
+          "kind": "RAT_FUNC",
+          "unit": "°C",
+          "coefficients": [
+            0,
+            10,
+            400,
+            0,
+            0,
+            1
+          ],
+          "direction": "PHYSICAL_TO_INTERNAL"
+        }
+      },
+      "measurement": {
+        "name": "Vxx_tco",
+        "description": "Engine coolant temperature",
+        "address": "0xD00033E0"
+      }
+    }
+  },
+  "comparison": {
+    "declared_geometry": "MATCH: both are 8-point UWORD curves",
+    "normalized_16_bin_signature_target": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      12,
+      15
+    ],
+    "normalized_16_bin_signature_m4r_746": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      12,
+      15
+    ],
+    "normalized_shape": "EXACT",
+    "axis_breakpoints": "NOT EQUAL: M4R decoded physical coolant knots are [-30,-20,-10,0,10,20,40,90] °C; EL19A target knots are raw [50,55,60,65,70,75,80,90] with units unresolved.",
+    "candidate_interpretation": "Ctp_sta_off_ofs is a strong engine-family semantic candidate for investigation, but target R6 query provenance must establish that EL19A indexes this curve by coolant temperature before transferring its semantic name, RPM conversion or axis units.",
+    "evidence_status": "DONOR_SEMANTIC_CANDIDATE_ONLY; NO TARGET SEMANTIC PROMOTION"
+  },
+  "conflicting_legacy_evidence": {
+    "source": "CONTROL/WO64902.md",
+    "note": "Earlier note describes 0x110DA and 0x10A74 as voltage-dependent lookups using query source FFFF84BE through sub_91510, while explicitly leaving injector-latency/14V meaning unproven.",
+    "reconciliation": "The newer curve_reader_query_register row identifies the 0x09154A query operand as UWORD R6 and records its upstream producer and physical units as unresolved. It does not confirm the voltage hypothesis; retain it as a competing historical lead."
+  },
+  "boundaries": {
+    "no_target_xml_changes": true,
+    "no_target_scaling_or_units_promoted": true,
+    "no_claim_of_same_ecu_or_same_calibration_values": true,
+    "next_target_question": "Trace the upstream producer of R6 at sub_91510 callsite 0x09154A and its branch context; do not repeat the already-established helper mechanics or the older bounded query audit.",
+    "export_pipeline": "tools/export_m4r_relational_a2l.py and .github/workflows/m4r-relational-a2l-export.yml are committed, but the workflow has not yet executed in this environment."
+  },
+  "sources": {
+    "target_register": "EVIDENCE/EL19A_CALIBRATION_ADDRESS_REGISTER/EL19A_CALIBRATION_ADDRESS_REGISTER_v1.json",
+    "target_axis_vectors": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
+    "target_reader_query_register": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_reader_query_register_v1.tsv",
+    "initial_investigation": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/INITIAL_INVESTIGATION_2026-12-03.md"
+  }
+}
