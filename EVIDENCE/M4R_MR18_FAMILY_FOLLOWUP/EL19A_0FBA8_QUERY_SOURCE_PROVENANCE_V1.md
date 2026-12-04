@@ -139,4 +139,9 @@ Reused without repetition:
 
 Direct LST reconciliation shows that sub_4DAB0 sets GBR to FFFF8498, reads U8[FFFF849A] at 0x4DAD4, zero-extends it into R6 at 0x4DAD6, then retains R6 through the second sub_22EFC call at 0x4DB1A for curve 0x0EBE8 / axis 0x0E09A. The helper uses R6 as its UBYTE query. The FFFF85A9 read at 0x4DB16 is a separate R0 input for following arithmetic.
 
-The upstream producer and physical units for FFFF849A remain unresolved. Exact raw-vector equality with M4R ldp_tco_ip_nr_mpl remains structural-only and does not prove a coolant-temperature target axis.
+The immediate source path for FFFF849A is now established by WO65220/WO65248 and WO90031: sub_20DCE copies U8[FFFF84A4] to U8[FFFF849A] in a ten-byte snapshot, and sub_3723C writes the source byte at 0x3798E. The engineering units and full meaning of the quotient-derived byte remain unresolved. Exact raw-vector equality with M4R ldp_tco_ip_nr_mpl remains structural-only and does not prove a coolant-temperature target axis.
+
+
+## FFFF849A source-chain update (2026-12-04)
+
+The FFFF849A byte used by the 0x0E09A/0x0EBE8 query is a ten-byte snapshot copy from FFFF84A4 performed by sub_20DCE@0x20E36. FFFF84A4 is written by sub_3723C@0x3798E and shared with CAN PID $43 Absolute Load response encoding. This does not establish the physical units of the source byte or of the 0x0EBE8 curve.
