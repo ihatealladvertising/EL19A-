@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <roms>
   <rom>
     <romid>
@@ -16,7 +16,6 @@
       <flashmethod>Nisprog</flashmethod>
       <filesize>1024kb</filesize>
     </romid>
-    <!-- EL19A + NISSAN/M4R MASTER SYMBOL TREE COMPLETE DEFINITION (ADDITIVE v1) | EL19A objects emitted=441 | M4R-746 Master Calibration Symbols indexed=7121 (see CALIBRATIONS/EL19A_M4R_master_symbol_tree_index.tsv) | STRICT EPISTEMIC GATE: [P]/[RAW] labels & Raw_* scalings preserved for all unverified targets; M4R A2L donor symbols/units are NEVER promoted as verified EL19A truth. -->
     <scaling name="Airflow_LitersPerMin" units="liter/min" expression="x*2" to_byte="x/2" format="0" fineincrement="2" coarseincrement="10" storagetype="uint8" endian="big" />
     <scaling name="RPM_Static" units="RPM" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="100" storagetype="uint16" endian="big" />
     <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -30,18 +29,6 @@
     <scaling name="Data_Pct_x0p78125" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.0" fineincrement="0.78" coarseincrement="7.8" storagetype="uint8" endian="big" />
     <scaling name="Rpm_x25" units="RPM" expression="x*25" to_byte="x/25" format="0" fineincrement="25" coarseincrement="100" storagetype="uint8" endian="big" />
     <scaling name="Percent_UWORD_100_256" units="%" expression="x*0.390625" to_byte="x/0.390625" format="0.00" fineincrement="0.390625" coarseincrement="3.90625" storagetype="uint16" endian="big" />
-    <!-- === NISSAN / M4R A2L MASTER SYMBOL TREE EXPECTED SUBSYSTEM INDEX === -->
-    <!-- MASTER TREE [Airflow]: M4R_funcs=46 | MAP=16, CURVE=61, AXIS_PTS=38, VALUE=476 | EL19A_linked_samples=Ctp_n_min_map_it_ar_fac->0x10206,Ctp_sens_it_cor_1->0x10D12,Ctp_sens_it_cor_2->0x10D12,Ctp_tco_clos_it_t->0x100BE | Unmapped_M4R_MAP_CURVE_examples=Cmp_ex_prs_dif_fac[MAP,hpa/(kg/h)ｲ],Cmp_n_gear_noi_max_it_ar[MAP,mｲ],Cmp_n_map_cor_dyn_amp[MAP,-],Cmp_n_map_cor_dyn_th[MAP,-],Cmp_n_map_fill_efv[MAP,-],Cmp_n_map_fill_efv_ofs_alco[MAP,-] -->
-    <!-- MASTER TREE [Cooling, Fans & Lubrication (M4R Tree)]: M4R_funcs=25 | MAP=2, CURVE=9, AXIS_PTS=16, VALUE=170 | EL19A_linked_samples=Ctp_owe_alco_rat->0x1003E,Ctp_owe_dil->0x10984,Ctp_owe_toil->0x104EC | Unmapped_M4R_MAP_CURVE_examples=Cmp_n_toil[MAP,ｰC],Cmp_owe_toil_prev_sta[MAP,trs],Ctd_tco_7[CURVE,-],Ctd_tco_mon_sta_tco_diag_thd[CURVE,-],Ctp_owe_toil_fac[CURVE,-],Ctp_tco_toil_ofs[CURVE,ｰC] -->
-    <!-- MASTER TREE [Diagnostics]: M4R_funcs=82 | MAP=4, CURVE=27, AXIS_PTS=20, VALUE=2952 | EL19A_linked_samples=ip_pwm_cor->0x1003E | Unmapped_M4R_MAP_CURVE_examples=Cmp_cata_wup_fuel1[MAP,TDC],Cmp_cata_wup_fuel2[MAP,TDC],Cmp_cata_wup_fuel3[MAP,TDC],Cmp_ex_gaz_map_n_temp[MAP,ｰC],Ctd_cata_wup_phs_fuel1[CURVE,-],Ctd_cata_wup_phs_fuel1_cold[CURVE,-] -->
-    <!-- MASTER TREE [Electronic Throttle Control]: M4R_funcs=41 | MAP=85, CURVE=90, AXIS_PTS=39, VALUE=282 | EL19A_linked_samples=Ctp_acel_pdl_lih_hys_n_h->0x104EC,Ctp_acel_pdl_lih_n_sp->0x10974,Ctp_ajs_etc_coup_clos->0x1003E,Ctp_ajs_etc_coup_sli->0x1003E,Ctp_ajs_gear_rat->0x104EC | Unmapped_M4R_MAP_CURVE_examples=Cmp_acel_pdl_fmt_rs_dspl_fac[MAP,ratio],Cmp_acel_pdl_fmt_tkof_fac[MAP,ratio],Cmp_ajs_acel_slk_dly_fac_spc[MAP,-],Cmp_ajs_acel_slk_dly_spc[MAP,s],Cmp_ajs_acel_slk_dly_t1[MAP,s],Cmp_ajs_acel_slk_dly_t1_fac[MAP,-] -->
-    <!-- MASTER TREE [Engine Start Performance]: M4R_funcs=18 | MAP=0, CURVE=11, AXIS_PTS=8, VALUE=73 | EL19A_linked_samples=Ctp_tco_out_inj_sta_n_thd->0x10974,id_v_mcps_thd->0x1003E | Unmapped_M4R_MAP_CURVE_examples=Ctp_fct_tco_dly[CURVE,s],Ctp_tco_inj_sta_dly[CURVE,s],Ctp_tco_min_rest_cor[CURVE,-],Ctp_tco_min_rest_cor_alco[CURVE,-],Ctp_ufld_rest_cor[CURVE,-],id_fac_ac_crk_gap[CURVE,-] -->
-    <!-- MASTER TREE [Fuel Delivery]: M4R_funcs=75 | MAP=61, CURVE=134, AXIS_PTS=71, VALUE=909 | EL19A_linked_samples=Cmp_blow_ctr_dec->0x09F7E,Cmp_blow_thd_fac->0x09F7E,Cmp_n_prs_alco_ad_fac_down->0x100BE,Cmp_n_prs_alco_ad_fac_up->0x100BE,Cmp_n_prs_alco_ad_mv_cl_thd_h->0x100BE | Unmapped_M4R_MAP_CURVE_examples=Cmp_eal_n_lamb_v[MAP,mV],Cmp_eal_n_lamb_v_alco[MAP,mV],Cmp_eal_n_lean_cylr[MAP,-],Cmp_eal_n_rich_cylr[MAP,-],Cmp_n_eal_lbup_v_thd[MAP,mV],Cmp_n_eal_lbup_v_thd_alco[MAP,mV] -->
-    <!-- MASTER TREE [Idle Speed Control]: M4R_funcs=35 | MAP=25, CURVE=60, AXIS_PTS=22, VALUE=264 | EL19A_linked_samples=Cmp_is_p_err_gear_fac->0x11944,Ctd_gear_cge_max_n_ofs->0x104EC,Ctd_gear_run_vh_min_is_n->0x104EC,Ctd_n_prop_thd->0x104EC,Ctd_ovn_tq_int_k->0x104EC | Unmapped_M4R_MAP_CURVE_examples=Cmp_ajs_cor_fast_cor_dly[MAP,s],Cmp_ajs_cor_t1_acel_clos_spc[MAP,s],Cmp_ajs_cor_t1_acel_dt_clos[MAP,s],Cmp_ajs_cor_t1_decl_clos_spc[MAP,s],Cmp_ajs_cor_t1_decl_dt_clos[MAP,s],Cmp_ajs_cor_t1_fast_cor[MAP,s] -->
-    <!-- MASTER TREE [Ignition Timing]: M4R_funcs=38 | MAP=67, CURVE=45, AXIS_PTS=23, VALUE=252 | EL19A_linked_samples=id_cycnr_fac_tra_knk->0x0E4D4,id_knks_thd_add->0x09F7E,id_maf_dif_tra_knk->0x1037C,id_maf_hb_min_knk_ad->0x09F7E,id_maf_min_ad_1_knk->0x14EE2 | Unmapped_M4R_MAP_CURVE_examples=Cmp_eal_n_min_iga_cor[MAP,ｰCRK],Cmp_eal_n_min_iga_cor_alco[MAP,ｰCRK],Cmp_eal_n_vvtc_off_otl_iga[MAP,ｰCRK],Cmp_eal_n_vvtc_on_otl_iga[MAP,ｰCRK],Cmp_eal_n_vvtc_otl_iga[MAP,ｰCRK],Cmp_eal_n_vvtc_otl_iga_alco[MAP,ｰCRK] -->
-    <!-- MASTER TREE [Torque Model & Drivetrain (M4R Tree)]: M4R_funcs=74 | MAP=44, CURVE=98, AXIS_PTS=74, VALUE=489 | EL19A_linked_samples=Ctd_inj_efy_dz->0x1501C,Ctd_ovt_tq_t_max->0x104EC,Ctp_agb_csm_brk_pdl_dly_cor->0x10206,Ctp_agb_csm_drag_red_dly_cor->0x10206,Ctp_agb_csm_neut_dri_dly_cor->0x105FC | Unmapped_M4R_MAP_CURVE_examples=Cmp_ac_pow_cor_val[MAP,W],Cmp_agb_csm_tq_brk_pdl_cor[MAP,Nm],Cmp_agb_csm_tq_drag_red_cor[MAP,Nm],Cmp_agb_csm_tq_neut_dri_cor[MAP,Nm],Cmp_alt_pow_cor_val[MAP,W],Cmp_alt_slop_req[MAP,W/s] -->
-    <!-- MASTER TREE [Variable Valve Timing]: M4R_funcs=3 | MAP=2, CURVE=8, AXIS_PTS=6, VALUE=42 | EL19A_linked_samples=none | Unmapped_M4R_MAP_CURVE_examples=Cmp_n_tq_cwup_vvtc_in_angl[MAP,ｰCRK],Cmp_n_tq_vvtc_in_angl[MAP,ｰCRK],Ctp_diag_in_vvtc_angl_sp_cyc[CURVE,ｰCRK],Ctp_in_vvtc_act_cold_temp_thd[CURVE,ｰC],Ctp_in_vvtc_act_hot_thd_1[CURVE,ｰC],Ctp_in_vvtc_act_hot_thd_2[CURVE,ｰC] -->
-    <!-- CATEGORY: Airflow//Corrections -->
     <table name="[P] Intake-Air Temperature Compensation Map (0A8A2)" category="Airflow//Corrections" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A8A2" storagetype="uint8" endian="big" sizex="8" sizey="8" description="Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=12.0) | m4r_lead=id_amp_temp_fuel@[&quot;EVAM_application_incidence_for_system_monitoring&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="X Raw Query Breakpoints 0..224 step 32 (physical domain unresolved)" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="8">
         <data>0</data>
@@ -79,11 +66,9 @@
     <table name="[P] Airflow / Engine-Load Correction Table (10F8A)" category="Airflow//Corrections" type="2D" scaling="Raw_UWORD" storageaddress="0x10F8A" storagetype="uint16" endian="big" sizey="32" description="Source=v10_baseline | FND=FND-000014; REC-000016 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=85.0) | gtr_1jf51a_hits=2 | wo70046_top_candidates=mTTGTVO@0x0F35E[A] | v6_cw=mTTGTVO(DONOR_HYPOTHESIS_ONLY);mTTGTVO_S(DONOR_HYPOTHESIS_ONLY) | m4r_lead=Ctp_diag_in_vvtc_angl_sp_cyc@[&quot;AsAerVvt_Routmng&quot;] (score=13.0, T5_WEAK_OR_U">
       <table name="Y Axis Raw @ 0x0F712" type="Y Axis" storageaddress="0x0F712" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="32" />
     </table>
-    <!-- CATEGORY: Airflow//Main -->
     <table name="[P] Ambient Pressure Reference Curve [S] mTRPAMB (F062)" category="Airflow//Main" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F062" storagetype="uint8" endian="big" sizey="16" description="Source=v10_baseline | Stage3=T1B_R1_UNRESOLVED_MULTI_AXIS(score=111.0) | v6_a2l_exact_symbols=mTRPAMB | juke_1tv1b_hits=1 | gtr_1jf51a_hits=1 | v6_cw=mTRPAMB(DONOR_HYPOTHESIS_ONLY) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="Y Axis Raw @ 0x0E0CE" type="Y Axis" storageaddress="0x0E0CE" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16" />
     </table>
-    <!-- CATEGORY: Airflow//Main & Volumetric Efficiency (Provisional Lead) -->
     <table name="[P] Operating Correction Map [S] (AB22)" category="Airflow//Main &amp; Volumetric Efficiency (Provisional Lead)" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AB22" storagetype="uint8" endian="big" sizex="8" sizey="8" description="Source=v10_baseline | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=6.0) | m4r_lead=id_amp_temp_fuel@[&quot;EVAM_application_incidence_for_system_monitoring&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="X Axis Raw @ 0x0E022" type="X Axis" storageaddress="0x0E022" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="8" />
       <table name="Y Axis Raw @ 0x0E24D" type="Y Axis" storageaddress="0x0E24D" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8" />
@@ -150,18 +135,15 @@
         <data>61440</data>
       </table>
     </table>
-    <!-- CATEGORY: Airflow//Pressure Compensation -->
     <table name="[P] Barometric Pressure Correction Curve (0E904)" category="Airflow//Pressure Compensation" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E904" storagetype="uint8" endian="big" sizey="16" description="[FND-000005/REC-000005] Explicit UWORD ROM axis 0x0FA62 wired. || Source=v10_baseline | FND=FND-000005; FND-000008; REC-000005; REC-000008 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=74.75) | gtr_1jf51a_hits=1 | wo70046_top_candidates=mTFVAPO@0x0D0EE[A]; mTHOSNTP@0x0D1F2[A]; mTHOSRCV@0x0D202[A] | v6_cw=mTHOSNTP(DONOR_HYPOTHESIS_ONLY) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESO">
       <table name="Axis 0x0FA62 (FND-000005 Explicit UWORD)" type="Y Axis" storageaddress="0x0FA62" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="16" />
     </table>
     <table name="[P] Pressure-Dependent Operating Correction Curve (0E914)" category="Airflow//Pressure Compensation" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E914" storagetype="uint8" endian="big" sizey="16" description="Source=v10_baseline | FND=FND-000008; REC-000008 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=79.0) | gtr_1jf51a_hits=1 | wo70046_top_candidates=mTFVAPO@0x0D0EE[A]; mTHOSNTP@0x0D1F2[A]; mTHOSRCV@0x0D202[A] | v6_cw=mTHOSRCV(DONOR_HYPOTHESIS_ONLY) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESO">
       <table name="Y Axis Raw @ 0x0FA82" type="Y Axis" storageaddress="0x0FA82" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16" />
     </table>
-    <!-- CATEGORY: Diagnostics//Monitor Thresholds -->
     <table name="[P] Operating Monitor Threshold Curve (0E9AC)" category="Diagnostics//Monitor Thresholds" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E9AC" storagetype="uint8" endian="big" sizey="16" description="Source=v10_baseline | Stage3=T1B_R1_UNRESOLVED_MULTI_AXIS(score=29.0) | wo70046_top_candidates=mTFVAPO@0x0D0EE[A]; mTHOSNTP@0x0D1F2[A]; mTHOSRCV@0x0D202[A] | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="Y Axis Raw @ 0x0F51E" type="Y Axis" storageaddress="0x0F51E" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16" />
     </table>
-    <!-- CATEGORY: EL19A Unresolved Target Objects (Raw)//2D Curves -->
     <table name="[RAW] 16x1 UINT16 Table (0DAB6)" category="EL19A Unresolved Target Objects (Raw)//2D Curves" type="2D" scaling="Raw_UWORD" storageaddress="0x0DAB6" storagetype="uint16" endian="big" sizey="16" description="Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=2D_IMPL | Calls=1 | Const=False | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=6.0) | m4r_lead=Cmp_n_prs_alco_ad_fac_down@[&quot;CbSpvCms_Sloalco&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="Static Y Axis (Implicit/Index)" type="Static Y Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="16">
         <data>0</data>
@@ -396,28 +378,9 @@
     <table name="[P] mTBASPDL1 (12D18)" category="EL19A Unresolved Target Objects (Raw)//2D Curves" type="2D" scaling="Raw_UWORD" storageaddress="0x12D18" storagetype="uint16" endian="big" sizey="16" description="Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=2D_AXIS | Calls=1 | Const=False | Stage3=T2A_MISSING_R1_SINGLE_AXIS(score=15.0) | juke_1tv1b_hits=3 | v6_cw=mTBASPDL1(DONOR_HYPOTHESIS_ONLY) | m4r_lead=Cmp_n_prs_alco_ad_fac_down@[&quot;CbSpvCms_Sloalco&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="ROM Axis 0x12C3E" type="Y Axis" storageaddress="0x12C3E" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="16" />
     </table>
-    <!-- CATEGORY: EL19A Unresolved Target Objects (Raw)//3D Maps -->
-    <table name="[RAW] 8x8 UINT8 Table (0A092) [CONST/FLAT]" category="EL19A Unresolved Target Objects (Raw)//3D Maps" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A092" storagetype="uint8" endian="big" sizex="8" sizey="8" description="Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | juke_1tv1b_hits=5 | gtr_1jf51a_hits=2 | v6_cw=mCNGDLY(FALSE_FRIEND);mMABFSFT(FALSE_FRIEND);mMDSFACSL(FALSE_FRIEND) | m4r_lead=id_amp_temp_fuel@[&quot;EVAM_application_incidence_for_system_monitoring&quot;] (score=16.0, T5_WEAK_OR_">
-      <table name="Static X Axis (STATIC; unverified units)" type="Static X Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="8">
-        <data>0</data>
-        <data>1</data>
-        <data>2</data>
-        <data>3</data>
-        <data>4</data>
-        <data>5</data>
-        <data>6</data>
-        <data>7</data>
-      </table>
-      <table name="Static Y Axis (STATIC; unverified units)" type="Static Y Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="8">
-        <data>0</data>
-        <data>1</data>
-        <data>2</data>
-        <data>3</data>
-        <data>4</data>
-        <data>5</data>
-        <data>6</data>
-        <data>7</data>
-      </table>
+    <table name="[RAW] 8x8 UINT8 Table (0A092) [CONST/FLAT]" category="EL19A Unresolved Target Objects (Raw)//3D Maps" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A092" storagetype="uint8" endian="big" sizex="8" sizey="8" description="[AXIS_WIRED: X=0x0DF21(R6,col), Y=0x0DF2D(R5,row) via sub_22C00 @ 0x6F46A] | Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | juke_1tv1b_hits=5 | gtr_1jf51a_hits=2 | v6_cw=mCNGDLY(FALSE_FRIEND);mMABFSFT(FALSE_FRIEND);mMDSFACSL(FALSE_FRIEND) | m4r_lead=id_amp_temp_fuel@[&quot;EVAM_application_incidence_for_system_monitoring&quot;] (score=16.0, T5_WEAK_OR_">
+      <table name="X Axis Raw @ 0x0DF21" type="X Axis" storageaddress="0x0DF21" storagetype="uint8" endian="big" scaling="Axis_Raw" sizex="8" />
+      <table name="Y Axis Raw @ 0x0DF2D" type="Y Axis" storageaddress="0x0DF2D" storagetype="uint8" endian="big" scaling="Axis_Raw" sizey="8" />
     </table>
     <table name="[RAW] 8x8 UINT8 Table (0A412) [CONST/FLAT]" category="EL19A Unresolved Target Objects (Raw)//3D Maps" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A412" storagetype="uint8" endian="big" sizex="8" sizey="8" description="Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_IMPL | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | v6_cw=mCNGDLY(FALSE_FRIEND);mMABFSFT(FALSE_FRIEND);P-Gain Computed Map (Bank 1)(FALSE_FRIEND) | m4r_lead=id_amp_temp_fuel@[&quot;EVAM_application_incidence_for_system_monitoring&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="Static X Axis (STATIC; unverified units)" type="Static X Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="8">
@@ -441,27 +404,9 @@
         <data>7</data>
       </table>
     </table>
-    <table name="[RAW] 8x8 UINT8 Table (0ADF2) [CONST/FLAT]" category="EL19A Unresolved Target Objects (Raw)//3D Maps" type="3D" scaling="Raw_UBYTE" storageaddress="0x0ADF2" storagetype="uint8" endian="big" sizex="8" sizey="8" description="Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | juke_1tv1b_hits=3 | gtr_1jf51a_hits=3 | v6_cw=mCNGDLY(FALSE_FRIEND);mMABFSFT(FALSE_FRIEND);P-Gain Computed Map (Bank 1)(FALSE_FRIEND) | m4r_lead=id_amp_temp_fuel@[&quot;EVAM_application_incidence_for_system_monitoring&quot;] (scor">
-      <table name="Static X Axis (STATIC; unverified units)" type="Static X Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="8">
-        <data>0</data>
-        <data>1</data>
-        <data>2</data>
-        <data>3</data>
-        <data>4</data>
-        <data>5</data>
-        <data>6</data>
-        <data>7</data>
-      </table>
-      <table name="Static Y Axis (STATIC; unverified units)" type="Static Y Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="8">
-        <data>0</data>
-        <data>1</data>
-        <data>2</data>
-        <data>3</data>
-        <data>4</data>
-        <data>5</data>
-        <data>6</data>
-        <data>7</data>
-      </table>
+    <table name="[RAW] 8x8 UINT8 Table (0ADF2) [CONST/FLAT]" category="EL19A Unresolved Target Objects (Raw)//3D Maps" type="3D" scaling="Raw_UBYTE" storageaddress="0x0ADF2" storagetype="uint8" endian="big" sizex="8" sizey="8" description="[AXIS_WIRED: X=0x0F4CA(R6,col), Y=0x0F4AE(R5,row) via sub_22C00 @ 0xAE910] | Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | juke_1tv1b_hits=3 | gtr_1jf51a_hits=3 | v6_cw=mCNGDLY(FALSE_FRIEND);mMABFSFT(FALSE_FRIEND);P-Gain Computed Map (Bank 1)(FALSE_FRIEND) | m4r_lead=id_amp_temp_fuel@[&quot;EVAM_application_incidence_for_system_monitoring&quot;] (scor">
+      <table name="X Axis Raw @ 0x0F4CA" type="X Axis" storageaddress="0x0F4CA" storagetype="uint8" endian="big" scaling="Axis_Raw" sizex="8" />
+      <table name="Y Axis Raw @ 0x0F4AE" type="Y Axis" storageaddress="0x0F4AE" storagetype="uint8" endian="big" scaling="Axis_Raw" sizey="8" />
     </table>
     <table name="[RAW] 4x4 UINT8 Table (0B002) [CONST/FLAT]" category="EL19A Unresolved Target Objects (Raw)//3D Maps" type="3D" scaling="Raw_UBYTE" storageaddress="0x0B002" storagetype="uint8" endian="big" sizex="4" sizey="4" description="Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_SUPPLEMENTAL_FND) | Helper=INLINE_INDEXED_4X4 | Calls=1 | Const=True | FND=FND-000028 | No verified physical name/scaling; Raw identity preserved">
       <table name="Static X Axis (INLINE; unverified units)" type="Static X Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="4">
@@ -477,109 +422,22 @@
         <data>4</data>
       </table>
     </table>
-    <table name="[RAW] 16x16 UINT16 Table (0BB56)" category="EL19A Unresolved Target Objects (Raw)//3D Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x0BB56" storagetype="uint16" endian="big" sizex="16" sizey="16" description="Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=False | Stage3=T2A_MISSING_R1_SINGLE_AXIS(score=46.0) | juke_1tv1b_hits=4 | gtr_1jf51a_hits=2">
-      <table name="Static X Axis (STATIC; unverified units)" type="Static X Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="16">
-        <data>0</data>
-        <data>1</data>
-        <data>2</data>
-        <data>3</data>
-        <data>4</data>
-        <data>5</data>
-        <data>6</data>
-        <data>7</data>
-        <data>8</data>
-        <data>9</data>
-        <data>10</data>
-        <data>11</data>
-        <data>12</data>
-        <data>13</data>
-        <data>14</data>
-        <data>15</data>
-      </table>
-      <table name="Static Y Axis (STATIC; unverified units)" type="Static Y Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="16">
-        <data>0</data>
-        <data>1</data>
-        <data>2</data>
-        <data>3</data>
-        <data>4</data>
-        <data>5</data>
-        <data>6</data>
-        <data>7</data>
-        <data>8</data>
-        <data>9</data>
-        <data>10</data>
-        <data>11</data>
-        <data>12</data>
-        <data>13</data>
-        <data>14</data>
-        <data>15</data>
-      </table>
+    <table name="[RAW] 16x16 UINT16 Table (0BB56)" category="EL19A Unresolved Target Objects (Raw)//3D Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x0BB56" storagetype="uint16" endian="big" sizex="16" sizey="16" description="[AXIS_WIRED: X=0x0F912(R6,col), Y=0x0F8F2(R5,row) via sub_22D30 @ 0x703D0] | Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=False | Stage3=T2A_MISSING_R1_SINGLE_AXIS(score=46.0) | juke_1tv1b_hits=4 | gtr_1jf51a_hits=2">
+      <table name="X Axis Raw @ 0x0F912" type="X Axis" storageaddress="0x0F912" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="16" />
+      <table name="Y Axis Raw @ 0x0F8F2" type="Y Axis" storageaddress="0x0F8F2" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="16" />
     </table>
     <table name="[RAW] 8x8 UINT16 Table (0C2D6)" category="EL19A Unresolved Target Objects (Raw)//3D Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x0C2D6" storagetype="uint16" endian="big" sizex="8" sizey="8" description="Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=False | FND=FND-000024; REC-000026 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=46.0) | juke_1tv1b_hits=1 | gtr_1jf51a_hits=1 | m4r_lead=Cmp_is_p_err_gear_fac@[&quot;SmIsrCtl_Propxxx&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="ROM Axis 0x0FE00 (ROM_LINK_ONLY)" type="X Axis" storageaddress="0x0FE00" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="8" />
       <table name="ROM Axis 0x0FDF0 (ROM_LINK_ONLY)" type="Y Axis" storageaddress="0x0FDF0" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="8" />
     </table>
-    <table name="[RAW] 16x16 UINT16 Table (11744)" category="EL19A Unresolved Target Objects (Raw)//3D Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x11744" storagetype="uint16" endian="big" sizex="16" sizey="16" description="Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=False | Stage3=T2A_MISSING_R1_SINGLE_AXIS(score=46.0) | juke_1tv1b_hits=4 | gtr_1jf51a_hits=2">
-      <table name="Static X Axis (STATIC; unverified units)" type="Static X Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="16">
-        <data>0</data>
-        <data>1</data>
-        <data>2</data>
-        <data>3</data>
-        <data>4</data>
-        <data>5</data>
-        <data>6</data>
-        <data>7</data>
-        <data>8</data>
-        <data>9</data>
-        <data>10</data>
-        <data>11</data>
-        <data>12</data>
-        <data>13</data>
-        <data>14</data>
-        <data>15</data>
-      </table>
-      <table name="Static Y Axis (STATIC; unverified units)" type="Static Y Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="16">
-        <data>0</data>
-        <data>1</data>
-        <data>2</data>
-        <data>3</data>
-        <data>4</data>
-        <data>5</data>
-        <data>6</data>
-        <data>7</data>
-        <data>8</data>
-        <data>9</data>
-        <data>10</data>
-        <data>11</data>
-        <data>12</data>
-        <data>13</data>
-        <data>14</data>
-        <data>15</data>
-      </table>
+    <table name="[RAW] 16x16 UINT16 Table (11744)" category="EL19A Unresolved Target Objects (Raw)//3D Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x11744" storagetype="uint16" endian="big" sizex="16" sizey="16" description="[AXIS_WIRED: X=0x1295E(R6,col), Y=0x1293E(R5,row) via sub_230B0 @ 0x70522] | Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=False | Stage3=T2A_MISSING_R1_SINGLE_AXIS(score=46.0) | juke_1tv1b_hits=4 | gtr_1jf51a_hits=2">
+      <table name="X Axis Raw @ 0x1295E" type="X Axis" storageaddress="0x1295E" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="16" />
+      <table name="Y Axis Raw @ 0x1293E" type="Y Axis" storageaddress="0x1293E" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="16" />
     </table>
-    <table name="[RAW] 8x8 UINT16 Table (11944)" category="EL19A Unresolved Target Objects (Raw)//3D Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x11944" storagetype="uint16" endian="big" sizex="8" sizey="8" description="Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=False | Stage3=T2A_MISSING_R1_SINGLE_AXIS(score=18.0) | m4r_lead=Cmp_is_p_err_gear_fac@[&quot;SmIsrCtl_Propxxx&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)">
-      <table name="Static X Axis (STATIC; unverified units)" type="Static X Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="8">
-        <data>0</data>
-        <data>1</data>
-        <data>2</data>
-        <data>3</data>
-        <data>4</data>
-        <data>5</data>
-        <data>6</data>
-        <data>7</data>
-      </table>
-      <table name="Static Y Axis (STATIC; unverified units)" type="Static Y Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="8">
-        <data>0</data>
-        <data>1</data>
-        <data>2</data>
-        <data>3</data>
-        <data>4</data>
-        <data>5</data>
-        <data>6</data>
-        <data>7</data>
-      </table>
+    <table name="[RAW] 8x8 UINT16 Table (11944)" category="EL19A Unresolved Target Objects (Raw)//3D Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x11944" storagetype="uint16" endian="big" sizex="8" sizey="8" description="[AXIS_WIRED: X=0x129CE(R6,col), Y=0x129DE(R5,row) via sub_23078 @ 0x6F966] | Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=False | Stage3=T2A_MISSING_R1_SINGLE_AXIS(score=18.0) | m4r_lead=Cmp_is_p_err_gear_fac@[&quot;SmIsrCtl_Propxxx&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)">
+      <table name="X Axis Raw @ 0x129CE" type="X Axis" storageaddress="0x129CE" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="8" />
+      <table name="Y Axis Raw @ 0x129DE" type="Y Axis" storageaddress="0x129DE" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="8" />
     </table>
-    <!-- CATEGORY: EL19A Unresolved Target Objects (Raw)//Bounded Arrays (Scalar/Array Completion) -->
     <table name="[P] Bounded Array 4x1 UINT8 (0F312) [AX-008]" category="EL19A Unresolved Target Objects (Raw)//Bounded Arrays (Scalar/Array Completion)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F312" storagetype="uint8" endian="big" sizey="4" description="Source=array_extent_register_v1(AX-008) | reader=0x045BA4 | dest=sub_45Bxx -&gt; RAM FFFF15BD | vals=7,10,15,15 | Do not merge neighbouring base placements; physical labels unresolved">
       <table name="Static Index (0..3)" type="Static Y Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="4">
         <data>0</data>
@@ -701,7 +559,6 @@
         <data>4</data>
       </table>
     </table>
-    <!-- CATEGORY: EL19A Unresolved Target Objects (Raw)//Candidate Scalars -->
     <table name="[P] Input Filter Coefficient k/128 [S] (8367)" category="EL19A Unresolved Target Objects (Raw)//Candidate Scalars" type="1D" scaling="Raw_UBYTE" storageaddress="0x08367" storagetype="uint8" endian="big" sizex="1" sizey="1" description="Source=v10_baseline" />
     <table name="[P] Unknown Count or Flag [S] (83A4)" category="EL19A Unresolved Target Objects (Raw)//Candidate Scalars" type="1D" scaling="Raw_UBYTE" storageaddress="0x083A4" storagetype="uint8" endian="big" sizex="1" sizey="1" description="Source=v10_baseline" />
     <table name="[P] Unknown Threshold 83B8 [S] (83B8)" category="EL19A Unresolved Target Objects (Raw)//Candidate Scalars" type="1D" scaling="Raw_UBYTE" storageaddress="0x083B8" storagetype="uint8" endian="big" sizex="1" sizey="1" description="Source=v10_baseline" />
@@ -757,7 +614,6 @@
     <table name="[RAW] Candidate Scalar UINT16 [S] (14EF4)" category="EL19A Unresolved Target Objects (Raw)//Candidate Scalars" type="1D" scaling="Raw_UWORD" storageaddress="0x14EF4" storagetype="uint16" endian="big" sizex="1" sizey="1" description="Source=scalar_candidate_reconciliation_v1(SC-2684) | refs=1 (0x057BE2) | a2l=none | " />
     <table name="[RAW] Candidate Scalar UINT16 [S] (14EFC)" category="EL19A Unresolved Target Objects (Raw)//Candidate Scalars" type="1D" scaling="Raw_UWORD" storageaddress="0x14EFC" storagetype="uint16" endian="big" sizex="1" sizey="1" description="Source=scalar_candidate_reconciliation_v1(SC-2686) | refs=1 (0x056D46) | a2l=none | " />
     <table name="[RAW] Candidate Scalar UINT8 [S] (14F0E)" category="EL19A Unresolved Target Objects (Raw)//Candidate Scalars" type="1D" scaling="Raw_UBYTE" storageaddress="0x14F0E" storagetype="uint8" endian="big" sizex="1" sizey="1" description="Source=scalar_candidate_reconciliation_v1(SC-2690) | refs=2 (0x059518;0x059530) | a2l=none | " />
-    <!-- CATEGORY: EL19A Unresolved Target Objects (Raw)//Direct-Index & Selector Blocks -->
     <table name="[P] Direct-Index 7x1 UWORD Selector Block (09392)" category="EL19A Unresolved Target Objects (Raw)//Direct-Index &amp; Selector Blocks" type="2D" scaling="Raw_UWORD" storageaddress="0x09392" storagetype="uint16" endian="big" sizey="7" description="Source=direct_index_object_register_v1(DI-001) | FND-000039 | Parameter/selector block; not an axis-backed calibration map; retain raw/source-only | Selector producer and physical meaning of five values/adjustment operands unresolved">
       <table name="Static Index (0..6)" type="Static Y Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="7">
         <data>0</data>
@@ -781,18 +637,17 @@
         <data>7</data>
       </table>
     </table>
-    <!-- CATEGORY: Electronic Throttle Control//Corrections -->
-    <table name="[P] Throttle / Pedal Control Correction Table (0C756)" category="Electronic Throttle Control//Corrections" type="3D" scaling="Raw_UWORD" storageaddress="0x0C756" storagetype="uint16" endian="big" sizex="16" sizey="16" description="Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=12.0)">
-      <table name="X Axis Raw @ 0x0FCBC" type="X Axis" storageaddress="0x0FCBC" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" />
-      <table name="Y Axis Raw @ 0x0FCDC" type="Y Axis" storageaddress="0x0FCDC" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16" />
+    <table name="[P] Throttle / Pedal Control Correction Table (0C756)" category="Electronic Throttle Control//Corrections" type="3D" scaling="Raw_UWORD" storageaddress="0x0C756" storagetype="uint16" endian="big" sizex="16" sizey="16" description="[ORIENTATION_CORRECTED_FROM_V10: X=0x0FCDC(R6,col), Y=0x0FCBC(R5,row)] | Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=12.0)">
+      <table name="X Axis Raw @ 0x0FCDC" type="X Axis" storageaddress="0x0FCDC" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="16" />
+      <table name="Y Axis Raw @ 0x0FCBC" type="Y Axis" storageaddress="0x0FCBC" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="16" />
     </table>
-    <table name="[P] [LINKED] Throttle / Pedal Control Correction Table (0CD56)" category="Electronic Throttle Control//Corrections" type="3D" scaling="Raw_UWORD" storageaddress="0x0CD56" storagetype="uint16" endian="big" sizex="16" sizey="16" description="Source=v10_baseline | FND=FND-000017; REC-000019; REC-000021 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=6.0)">
-      <table name="X Axis Raw @ 0x0E2C9" type="X Axis" storageaddress="0x0E2C9" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="16" />
-      <table name="Y Axis Raw @ 0x0FEC0" type="Y Axis" storageaddress="0x0FEC0" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16" />
+    <table name="[P] [LINKED] Throttle / Pedal Control Correction Table (0CD56)" category="Electronic Throttle Control//Corrections" type="3D" scaling="Raw_UWORD" storageaddress="0x0CD56" storagetype="uint16" endian="big" sizex="16" sizey="16" description="[ORIENTATION_CORRECTED_FROM_V10: X=0x0FEC0(R6,col), Y=0x0E2C9(R5,row)] | Source=v10_baseline | FND=FND-000017; REC-000019; REC-000021 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=6.0)">
+      <table name="X Axis Raw @ 0x0FEC0" type="X Axis" storageaddress="0x0FEC0" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="16" />
+      <table name="Y Axis Raw @ 0x0E2C9" type="Y Axis" storageaddress="0x0E2C9" storagetype="uint8" endian="big" scaling="Axis_Raw" sizey="16" />
     </table>
-    <table name="[P] Throttle / Pedal Control Correction Table (0D456)" category="Electronic Throttle Control//Corrections" type="3D" scaling="Raw_UWORD" storageaddress="0x0D456" storagetype="uint16" endian="big" sizex="16" sizey="16" description="Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=15.0) | juke_1tv1b_hits=2 | v6_cw=mTAPTR1(DONOR_HYPOTHESIS_ONLY)">
-      <table name="X Axis Raw @ 0x0F6F2" type="X Axis" storageaddress="0x0F6F2" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" />
-      <table name="Y Axis Raw @ 0x1133A" type="Y Axis" storageaddress="0x1133A" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16" />
+    <table name="[P] Throttle / Pedal Control Correction Table (0D456)" category="Electronic Throttle Control//Corrections" type="3D" scaling="Raw_UWORD" storageaddress="0x0D456" storagetype="uint16" endian="big" sizex="16" sizey="16" description="[ORIENTATION_CORRECTED_FROM_V10: X=0x1133A(R6,col), Y=0x0F6F2(R5,row)] | Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=15.0) | juke_1tv1b_hits=2 | v6_cw=mTAPTR1(DONOR_HYPOTHESIS_ONLY)">
+      <table name="X Axis Raw @ 0x1133A" type="X Axis" storageaddress="0x1133A" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="16" />
+      <table name="Y Axis Raw @ 0x0F6F2" type="Y Axis" storageaddress="0x0F6F2" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="16" />
     </table>
     <table name="[P] Throttle Active-Window Correction Curve (0F4BE)" category="Electronic Throttle Control//Corrections" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F4BE" storagetype="uint8" endian="big" sizey="4" description="Source=v10_baseline | Stage3=T1B_R1_UNRESOLVED_MULTI_AXIS(score=29.0) | wo70046_top_candidates=mTVTCNK@0x0DD0A[G]; mTVTRHITI@0x0DDA2[G]; mTVTRHNI@0x0DDAA[G] | m4r_lead=id_cycnr_fac_tra_knk@[&quot;KNCK_Activation_cond&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="Y Raw Query Grid 0,64,128,192" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="4">
@@ -802,7 +657,6 @@
         <data>192</data>
       </table>
     </table>
-    <!-- CATEGORY: Electronic Throttle Control//Dashpot -->
     <table name="[P] QDSPT Enable Factor (924E)" category="Electronic Throttle Control//Dashpot" type="1D" scaling="Raw_UWORD" storageaddress="0x0924E" storagetype="uint16" endian="big" sizex="1" sizey="1" description="Source=v10_baseline" />
     <table name="[P] QDSPT APO Compensation Threshold [S] (92C4)" category="Electronic Throttle Control//Dashpot" type="1D" scaling="Raw_UWORD" storageaddress="0x092C4" storagetype="uint16" endian="big" sizex="1" sizey="1" description="Source=v10_baseline" />
     <table name="Rev Hang Airflow | VERSA_EL19A_8CMCKRN5_SH705822N_Stock.bin" category="Electronic Throttle Control//Dashpot" type="2D" scaling="Airflow_LitersPerMin" storageaddress="0x0E678" storagetype="uint8" endian="big" sizey="16" description="Source=v10_baseline | FND=FND-000001; REC-000001 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=23.0) | wo70046_top_candidates=mCALID@0x0C8B7[A]; mICTF_RSA@0x0CA09[A]; mICTV_RSA@0x0CA19[A] | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
@@ -865,14 +719,12 @@
         <data>240</data>
       </table>
     </table>
-    <!-- CATEGORY: Electronic Throttle Control//Limiters//Degree Based -->
     <table name="[P] TVO Upper Limit Table | VERSA_EL19A_8CMCKRN5_SH705822N_Stock.bin" category="Electronic Throttle Control//Limiters//Degree Based" type="2D" scaling="TVO_Degrees_Ref" storageaddress="0x0F3D6" storagetype="uint8" endian="big" sizey="8" description="Source=v10_baseline | FND=FND-000002; REC-000002 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=32.0) | wo70046_top_candidates=mTTVONBP@0x0DC3A[A]; mTTVONBPS@0x0DC42[A]; mTTVOULM@0x0DC4A[A] | m4r_lead=id_maf_min_ad_1_knk@[&quot;KNCK_Activation_cond&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="Y Axis Raw @ 0x0F3C6" type="Y Axis" storageaddress="0x0F3C6" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8" />
     </table>
     <table name="[P] TVO Upper Limit Table 2 | VERSA_EL19A_8CMCKRN5_SH705822N_Stock.bin" category="Electronic Throttle Control//Limiters//Degree Based" type="2D" scaling="TVO_Degrees_Ref" storageaddress="0x0F3DE" storagetype="uint8" endian="big" sizey="8" description="Source=v10_baseline | FND=FND-000002; REC-000002 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=32.0) | wo70046_top_candidates=mTTVONBP@0x0DC3A[A]; mTTVONBPS@0x0DC42[A]; mTTVOULM@0x0DC4A[A] | m4r_lead=id_maf_min_ad_1_knk@[&quot;KNCK_Activation_cond&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="Y Axis Raw @ 0x0F3CE" type="Y Axis" storageaddress="0x0F3CE" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8" />
     </table>
-    <!-- CATEGORY: Electronic Throttle Control//Main -->
     <table name="[P] Integrator Lower Limit A [S] (8231)" category="Electronic Throttle Control//Main" type="1D" scaling="Raw_UBYTE" storageaddress="0x08231" storagetype="uint8" endian="big" sizex="1" sizey="1" description="Source=v10_baseline" />
     <table name="[P] Gate Threshold B [S] (82E0)" category="Electronic Throttle Control//Main" type="1D" scaling="Raw_UBYTE" storageaddress="0x082E0" storagetype="uint8" endian="big" sizex="1" sizey="1" description="Source=v10_baseline" />
     <table name="[P] Set Threshold B [S] (82E1)" category="Electronic Throttle Control//Main" type="1D" scaling="Raw_UBYTE" storageaddress="0x082E1" storagetype="uint8" endian="big" sizex="1" sizey="1" description="Source=v10_baseline" />
@@ -942,11 +794,9 @@
         <data>240</data>
       </table>
     </table>
-    <!-- CATEGORY: Electronic Throttle Control//Throttle Control Decel -->
     <table name="[P] Throttle Reduction Rate | VERSA_EL19A_8CMCKRN5_SH705822N_Stock.bin" category="Electronic Throttle Control//Throttle Control Decel" type="1D" scaling="Percent_ThrottleReduction" storageaddress="0x0848A" storagetype="uint8" endian="big" sizex="1" sizey="1" description="Source=v10_baseline" />
     <table name="[P] Throttle Reduction Rate (Neutral) | VERSA_EL19A_8CMCKRN5_SH705822N_Stock.bin" category="Electronic Throttle Control//Throttle Control Decel" type="1D" scaling="Percent_ThrottleReduction" storageaddress="0x0848B" storagetype="uint8" endian="big" sizex="1" sizey="1" description="Source=v10_baseline" />
     <table name="[P] Coolant Temp Min for Rev Hang | VERSA_EL19A_8CMCKRN5_SH705822N_Stock.bin" category="Electronic Throttle Control//Throttle Control Decel" type="1D" scaling="Temp_Coolant_Min" storageaddress="0x08550" storagetype="uint8" endian="big" sizex="1" sizey="1" description="Source=v10_baseline" />
-    <!-- CATEGORY: Engine Control//Branch Parameter Matrices -->
     <table name="[P] Branch-Selected 5x9 UBYTE Gate Matrix (099F0; bit0 set)" category="Engine Control//Branch Parameter Matrices" type="3D" scaling="Raw_UBYTE" storageaddress="0x099F0" storagetype="uint8" endian="big" sizex="9" sizey="5" description="Source=v10_baseline">
       <table name="X Column Index (selector minus one; 0..8)" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="9">
         <data>0</data>
@@ -1027,7 +877,6 @@
         <data>4</data>
       </table>
     </table>
-    <!-- CATEGORY: Engine Control//Coolant Temperature//Curves -->
     <table name="[P] Companion Coolant-Temperature-Indexed Curve (0EE68)" category="Engine Control//Coolant Temperature//Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EE68" storagetype="uint8" endian="big" sizey="16" description="Source=v10_baseline | FND=FND-000016; FND-000017; FND-000018; FND-000019; REC-000023 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=23.0) | wo70046_top_candidates=mTITAC0WO@0x0D2FA[A]; mTKAP@0x0D322[A]; mTKASS_R@0x0D352[A] | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="Y Coolant-Temperature Query Coordinate (raw; Celsius conversion unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16">
         <data>0</data>
@@ -1068,7 +917,6 @@
         <data>240</data>
       </table>
     </table>
-    <!-- CATEGORY: Engine Control//Corrections -->
     <table name="[P] Engine Operating Correction Map (0A0F2)" category="Engine Control//Corrections" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A0F2" storagetype="uint8" endian="big" sizex="8" sizey="8" description="Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=12.0) | m4r_lead=id_amp_temp_fuel@[&quot;EVAM_application_incidence_for_system_monitoring&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="X Raw Query Breakpoints 0..224 step 32 (physical domain unresolved)" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="8">
         <data>0</data>
@@ -1091,9 +939,9 @@
         <data>224</data>
       </table>
     </table>
-    <table name="[P] Constant Additive Accumulator Lookup Surface (0B7D6; all cells 0x8000)" category="Engine Control//Corrections" type="3D" scaling="Raw_UWORD" storageaddress="0x0B7D6" storagetype="uint16" endian="big" sizex="8" sizey="8" description="Source=v10_baseline">
-      <table name="X Axis @ 0x0FCFC (query UWORD FFFF85B2; raw domain unresolved)" type="X Axis" storageaddress="0x0FCFC" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8" />
-      <table name="Y Axis @ 0x0FD3C (query UWORD FFFF8494; raw domain unresolved)" type="Y Axis" storageaddress="0x0FD3C" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8" />
+    <table name="[P] Constant Additive Accumulator Lookup Surface (0B7D6; all cells 0x8000)" category="Engine Control//Corrections" type="3D" scaling="Raw_UWORD" storageaddress="0x0B7D6" storagetype="uint16" endian="big" sizex="8" sizey="8" description="[ORIENTATION_CORRECTED_FROM_V10: X=0x0FD3C(R6,col), Y=0x0FCFC(R5,row)] | Source=v10_baseline">
+      <table name="X Axis Raw @ 0x0FD3C" type="X Axis" storageaddress="0x0FD3C" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="8" />
+      <table name="Y Axis Raw @ 0x0FCFC" type="Y Axis" storageaddress="0x0FCFC" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="8" />
     </table>
     <table name="[P] Operating-Mode Correction Curve (0E934)" category="Engine Control//Corrections" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E934" storagetype="uint8" endian="big" sizey="16" description="Source=v10_baseline | FND=FND-000008; REC-000008 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=77.22) | gtr_1jf51a_hits=1 | wo70046_top_candidates=mTFVAPO@0x0D0EE[A]; mTHOSNTP@0x0D1F2[A]; mTHOSRCV@0x0D202[A] | v6_cw=mTHPAMB(DONOR_HYPOTHESIS_ONLY) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOL">
       <table name="Y Axis Raw @ 0x0E082" type="Y Axis" storageaddress="0x0E082" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16" />
@@ -1146,7 +994,6 @@
         <data>57344</data>
       </table>
     </table>
-    <!-- CATEGORY: Engine Control//Curves -->
     <table name="[P] Engine Operating Correction Curve (08EA0)" category="Engine Control//Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x08EA0" storagetype="uint8" endian="big" sizey="8" description="Source=v10_baseline">
       <table name="Y Sample Index 0..7 (physical query unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8">
         <data>0</data>
@@ -1629,8 +1476,8 @@
     <table name="[P] Engine Operating Correction Curve (0EC08)" category="Engine Control//Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC08" storagetype="uint8" endian="big" sizey="8" description="Source=v10_baseline | Stage3=T1B_R1_UNRESOLVED_MULTI_AXIS(score=37.0) | wo70046_top_candidates=mTKADVA@0x0D30A[A]; mTKADVR@0x0D312[A]; mTKANBAKU@0x0D31A[A] | m4r_lead=id_maf_min_ad_1_knk@[&quot;KNCK_Activation_cond&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="Y Axis Raw @ 0x0F0CE" type="Y Axis" storageaddress="0x0F0CE" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8" />
     </table>
-    <table name="[P] Engine Operating Correction Curve (0EC30)" category="Engine Control//Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC30" storagetype="uint8" endian="big" sizey="8" description="Source=v10_baseline | Stage3=T1B_R1_UNRESOLVED_MULTI_AXIS(score=49.0) | wo70046_top_candidates=mTKADVA@0x0D30A[A]; mTKADVR@0x0D312[A]; mTKANBAKU@0x0D31A[A] | m4r_lead=id_maf_min_ad_1_knk@[&quot;KNCK_Activation_cond&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
-      <table name="Y Axis Raw @ 0x0F0CE" type="Y Axis" storageaddress="0x0F0CE" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8" />
+    <table name="[P] Engine Operating Correction Curve (0EC30)" category="Engine Control//Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EC30" storagetype="uint8" endian="big" sizey="8" description="[AXIS_FIXED: Y=0x0F0D6 (0x0F0CE+8 via add #8,r5 at 0xA3E52)] | Source=v10_baseline | Stage3=T1B_R1_UNRESOLVED_MULTI_AXIS(score=49.0) | wo70046_top_candidates=mTKADVA@0x0D30A[A]; mTKADVR@0x0D312[A]; mTKANBAKU@0x0D31A[A] | m4r_lead=id_maf_min_ad_1_knk@[&quot;KNCK_Activation_cond&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
+      <table name="Y Axis Raw @ 0x0F0D6" type="Y Axis" storageaddress="0x0F0D6" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8" />
     </table>
     <table name="[P] Engine Operating Correction Curve (0ED44)" category="Engine Control//Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0ED44" storagetype="uint8" endian="big" sizey="8" description="Source=v10_baseline">
       <table name="Y Sample Index 0..7 (physical query unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8">
@@ -2459,7 +2306,6 @@
         <data>224</data>
       </table>
     </table>
-    <!-- CATEGORY: Engine Control//Direct-Indexed Surfaces -->
     <table name="[P] Signed 8x8 Direct-Indexed Surface (0B422)" category="Engine Control//Direct-Indexed Surfaces" type="3D" scaling="Raw_SWORD" storageaddress="0x0B422" storagetype="int16" endian="big" sizex="8" sizey="8" description="Source=v10_baseline">
       <table name="X Axis Raw UWORD @ 0x0FD9C (column query domain unresolved)" type="X Axis" storageaddress="0x0FD9C" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8" />
       <table name="Y Sample Index 0..7 (caller-supplied axis vector unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8">
@@ -2512,7 +2358,6 @@
         <data>7</data>
       </table>
     </table>
-    <!-- CATEGORY: Engine Control//Indexed Lookup Arrays -->
     <table name="[P] Four-Bin Output Floor Array (0F02C)" category="Engine Control//Indexed Lookup Arrays" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F02C" storagetype="uint8" endian="big" sizey="4" description="Source=v10_baseline">
       <table name="Y Computed Bin Index 0..3 (threshold-selected; physical domain unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="4">
         <data>0</data>
@@ -2521,60 +2366,58 @@
         <data>3</data>
       </table>
     </table>
-    <!-- CATEGORY: Engine Control//Maps -->
-    <table name="[P] Engine Operating Correction Map (0AF72)" category="Engine Control//Maps" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AF72" storagetype="uint8" endian="big" sizex="8" sizey="8" description="Source=v10_baseline">
-      <table name="X Axis Raw @ 0x0F49E" type="X Axis" storageaddress="0x0F49E" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="8" />
-      <table name="Y Axis Raw @ 0x0F50A" type="Y Axis" storageaddress="0x0F50A" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8" />
+    <table name="[P] Engine Operating Correction Map (0AF72)" category="Engine Control//Maps" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AF72" storagetype="uint8" endian="big" sizex="8" sizey="8" description="[ORIENTATION_CORRECTED_FROM_V10: X=0x0F50A(R6,col), Y=0x0F49E(R5,row)] | Source=v10_baseline">
+      <table name="X Axis Raw @ 0x0F50A" type="X Axis" storageaddress="0x0F50A" storagetype="uint8" endian="big" scaling="Axis_Raw" sizex="8" />
+      <table name="Y Axis Raw @ 0x0F49E" type="Y Axis" storageaddress="0x0F49E" storagetype="uint8" endian="big" scaling="Axis_Raw" sizey="8" />
     </table>
-    <table name="[P] Engine Operating Correction Map (0B622)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x0B622" storagetype="uint16" endian="big" sizex="8" sizey="8" description="Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=12.0) | m4r_lead=Cmp_is_p_err_gear_fac@[&quot;SmIsrCtl_Propxxx&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)">
-      <table name="X Axis Raw @ 0x0F7D2" type="X Axis" storageaddress="0x0F7D2" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8" />
-      <table name="Y Axis Raw @ 0x0F7E2" type="Y Axis" storageaddress="0x0F7E2" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8" />
+    <table name="[P] Engine Operating Correction Map (0B622)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x0B622" storagetype="uint16" endian="big" sizex="8" sizey="8" description="[ORIENTATION_CORRECTED_FROM_V10: X=0x0F7E2(R6,col), Y=0x0F7D2(R5,row)] | Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=12.0) | m4r_lead=Cmp_is_p_err_gear_fac@[&quot;SmIsrCtl_Propxxx&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)">
+      <table name="X Axis Raw @ 0x0F7E2" type="X Axis" storageaddress="0x0F7E2" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="8" />
+      <table name="Y Axis Raw @ 0x0F7D2" type="Y Axis" storageaddress="0x0F7D2" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="8" />
     </table>
-    <table name="[P] Variable Additive Accumulator Lookup Surface (0B756)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x0B756" storagetype="uint16" endian="big" sizex="8" sizey="8" description="Source=v10_baseline | FND=FND-000007; REC-000007 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=0.0) | m4r_lead=Cmp_is_p_err_gear_fac@[&quot;SmIsrCtl_Propxxx&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)">
-      <table name="X Axis @ 0x0FCFC (query UWORD FFFF85B2; raw domain unresolved)" type="X Axis" storageaddress="0x0FCFC" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8" />
-      <table name="Y Axis @ 0x0FD3C (query UWORD FFFF8494; raw domain unresolved)" type="Y Axis" storageaddress="0x0FD3C" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8" />
+    <table name="[P] Variable Additive Accumulator Lookup Surface (0B756)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x0B756" storagetype="uint16" endian="big" sizex="8" sizey="8" description="[ORIENTATION_CORRECTED_FROM_V10: X=0x0FD3C(R6,col), Y=0x0FCFC(R5,row)] | Source=v10_baseline | FND=FND-000007; REC-000007 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=0.0) | m4r_lead=Cmp_is_p_err_gear_fac@[&quot;SmIsrCtl_Propxxx&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)">
+      <table name="X Axis Raw @ 0x0FD3C" type="X Axis" storageaddress="0x0FD3C" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="8" />
+      <table name="Y Axis Raw @ 0x0FCFC" type="Y Axis" storageaddress="0x0FCFC" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="8" />
     </table>
-    <table name="[P] Engine Operating Correction Map (0B956)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x0B956" storagetype="uint16" endian="big" sizex="16" sizey="16" description="Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=21.0)">
-      <table name="X Axis Raw @ 0x10994" type="X Axis" storageaddress="0x10994" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" />
-      <table name="Y Axis Raw @ 0x0FDAC" type="Y Axis" storageaddress="0x0FDAC" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16" />
+    <table name="[P] Engine Operating Correction Map (0B956)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x0B956" storagetype="uint16" endian="big" sizex="16" sizey="16" description="[ORIENTATION_CORRECTED_FROM_V10: X=0x0FDAC(R6,col), Y=0x10994(R5,row)] | Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=21.0)">
+      <table name="X Axis Raw @ 0x0FDAC" type="X Axis" storageaddress="0x0FDAC" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="16" />
+      <table name="Y Axis Raw @ 0x10994" type="Y Axis" storageaddress="0x10994" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="16" />
     </table>
-    <table name="[P] Engine Operating Correction Map (0C0D6)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x0C0D6" storagetype="uint16" endian="big" sizex="16" sizey="16" description="Source=v10_baseline | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0)">
-      <table name="X Axis Raw @ 0x0FB02" type="X Axis" storageaddress="0x0FB02" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" />
-      <table name="Y Axis Raw @ 0x0FBF0" type="Y Axis" storageaddress="0x0FBF0" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16" />
+    <table name="[P] Engine Operating Correction Map (0C0D6)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x0C0D6" storagetype="uint16" endian="big" sizex="16" sizey="16" description="[ORIENTATION_CORRECTED_FROM_V10: X=0x0FBF0(R6,col), Y=0x0FB02(R5,row)] | Source=v10_baseline | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0)">
+      <table name="X Axis Raw @ 0x0FBF0" type="X Axis" storageaddress="0x0FBF0" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="16" />
+      <table name="Y Axis Raw @ 0x0FB02" type="Y Axis" storageaddress="0x0FB02" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="16" />
     </table>
-    <table name="[P] Engine Operating Correction Map (0C3D6)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x0C3D6" storagetype="uint16" endian="big" sizex="8" sizey="8" description="Source=v10_baseline | FND=FND-000002; FND-000005; FND-000014; FND-000017; REC-000019 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=18.0) | m4r_lead=Cmp_is_p_err_gear_fac@[&quot;SmIsrCtl_Propxxx&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)">
-      <table name="X Axis Raw @ 0x0FE20" type="X Axis" storageaddress="0x0FE20" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8" />
-      <table name="Y Axis Raw @ 0x0FE10" type="Y Axis" storageaddress="0x0FE10" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8" />
+    <table name="[P] Engine Operating Correction Map (0C3D6)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x0C3D6" storagetype="uint16" endian="big" sizex="8" sizey="8" description="[ORIENTATION_CORRECTED_FROM_V10: X=0x0FE10(R6,col), Y=0x0FE20(R5,row)] | Source=v10_baseline | FND=FND-000002; FND-000005; FND-000014; FND-000017; REC-000019 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=18.0) | m4r_lead=Cmp_is_p_err_gear_fac@[&quot;SmIsrCtl_Propxxx&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)">
+      <table name="X Axis Raw @ 0x0FE10" type="X Axis" storageaddress="0x0FE10" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="8" />
+      <table name="Y Axis Raw @ 0x0FE20" type="Y Axis" storageaddress="0x0FE20" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="8" />
     </table>
-    <table name="[P] Engine Operating Correction Map (0C956)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x0C956" storagetype="uint16" endian="big" sizex="16" sizey="16" description="Source=v10_baseline">
-      <table name="X Axis Raw @ 0x0FCBC" type="X Axis" storageaddress="0x0FCBC" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" />
-      <table name="Y Axis Raw @ 0x0FCDC" type="Y Axis" storageaddress="0x0FCDC" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16" />
+    <table name="[P] Engine Operating Correction Map (0C956)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x0C956" storagetype="uint16" endian="big" sizex="16" sizey="16" description="[ORIENTATION_CORRECTED_FROM_V10: X=0x0FCDC(R6,col), Y=0x0FCBC(R5,row)] | Source=v10_baseline">
+      <table name="X Axis Raw @ 0x0FCDC" type="X Axis" storageaddress="0x0FCDC" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="16" />
+      <table name="Y Axis Raw @ 0x0FCBC" type="Y Axis" storageaddress="0x0FCBC" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="16" />
     </table>
-    <table name="[P] Engine Operating Correction Map (0D656)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x0D656" storagetype="uint16" endian="big" sizex="16" sizey="16" description="Source=v10_baseline">
-      <table name="X Axis Raw @ 0x0F6F2" type="X Axis" storageaddress="0x0F6F2" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" />
-      <table name="Y Axis Raw @ 0x1133A" type="Y Axis" storageaddress="0x1133A" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16" />
+    <table name="[P] Engine Operating Correction Map (0D656)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x0D656" storagetype="uint16" endian="big" sizex="16" sizey="16" description="[ORIENTATION_CORRECTED_FROM_V10: X=0x1133A(R6,col), Y=0x0F6F2(R5,row)] | Source=v10_baseline">
+      <table name="X Axis Raw @ 0x1133A" type="X Axis" storageaddress="0x1133A" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="16" />
+      <table name="Y Axis Raw @ 0x0F6F2" type="Y Axis" storageaddress="0x0F6F2" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="16" />
     </table>
-    <table name="[P] Engine Operating Correction Map (119C4)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x119C4" storagetype="uint16" endian="big" sizex="16" sizey="16" description="Source=v10_baseline">
-      <table name="X Axis Raw @ 0x1298E" type="X Axis" storageaddress="0x1298E" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" />
-      <table name="Y Axis Raw @ 0x129AE" type="Y Axis" storageaddress="0x129AE" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16" />
+    <table name="[P] Engine Operating Correction Map (119C4)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x119C4" storagetype="uint16" endian="big" sizex="16" sizey="16" description="[ORIENTATION_CORRECTED_FROM_V10: X=0x129AE(R6,col), Y=0x1298E(R5,row)] | Source=v10_baseline">
+      <table name="X Axis Raw @ 0x129AE" type="X Axis" storageaddress="0x129AE" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="16" />
+      <table name="Y Axis Raw @ 0x1298E" type="Y Axis" storageaddress="0x1298E" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="16" />
     </table>
-    <table name="[P] Engine Operating Correction Map (11BC4)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x11BC4" storagetype="uint16" endian="big" sizex="16" sizey="16" description="Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=12.0)">
-      <table name="X Axis Raw @ 0x1298E" type="X Axis" storageaddress="0x1298E" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" />
-      <table name="Y Axis Raw @ 0x129AE" type="Y Axis" storageaddress="0x129AE" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16" />
+    <table name="[P] Engine Operating Correction Map (11BC4)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x11BC4" storagetype="uint16" endian="big" sizex="16" sizey="16" description="[ORIENTATION_CORRECTED_FROM_V10: X=0x129AE(R6,col), Y=0x1298E(R5,row)] | Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=12.0)">
+      <table name="X Axis Raw @ 0x129AE" type="X Axis" storageaddress="0x129AE" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="16" />
+      <table name="Y Axis Raw @ 0x1298E" type="Y Axis" storageaddress="0x1298E" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="16" />
     </table>
-    <table name="[P] Engine Operating Correction Map (11FC4)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x11FC4" storagetype="uint16" endian="big" sizex="16" sizey="16" description="Source=v10_baseline | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=6.0)">
-      <table name="X Axis Raw @ 0x128AE" type="X Axis" storageaddress="0x128AE" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="16" />
-      <table name="Y Axis Raw @ 0x129EE" type="Y Axis" storageaddress="0x129EE" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16" />
+    <table name="[P] Engine Operating Correction Map (11FC4)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x11FC4" storagetype="uint16" endian="big" sizex="16" sizey="16" description="[ORIENTATION_CORRECTED_FROM_V10: X=0x129EE(R6,col), Y=0x128AE(R5,row)] | Source=v10_baseline | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=6.0)">
+      <table name="X Axis Raw @ 0x129EE" type="X Axis" storageaddress="0x129EE" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="16" />
+      <table name="Y Axis Raw @ 0x128AE" type="Y Axis" storageaddress="0x128AE" storagetype="uint8" endian="big" scaling="Axis_Raw" sizey="16" />
     </table>
-    <table name="[P] Engine Operating Correction Map (121C4)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x121C4" storagetype="uint16" endian="big" sizex="16" sizey="16" description="Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=15.0) | juke_1tv1b_hits=2 | v6_cw=mTAPTR1(DONOR_HYPOTHESIS_ONLY)">
-      <table name="X Axis Raw @ 0x128DE" type="X Axis" storageaddress="0x128DE" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" />
-      <table name="Y Axis Raw @ 0x12E18" type="Y Axis" storageaddress="0x12E18" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16" />
+    <table name="[P] Engine Operating Correction Map (121C4)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x121C4" storagetype="uint16" endian="big" sizex="16" sizey="16" description="[ORIENTATION_CORRECTED_FROM_V10: X=0x12E18(R6,col), Y=0x128DE(R5,row)] | Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=15.0) | juke_1tv1b_hits=2 | v6_cw=mTAPTR1(DONOR_HYPOTHESIS_ONLY)">
+      <table name="X Axis Raw @ 0x12E18" type="X Axis" storageaddress="0x12E18" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="16" />
+      <table name="Y Axis Raw @ 0x128DE" type="Y Axis" storageaddress="0x128DE" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="16" />
     </table>
-    <table name="[P] Engine Operating Correction Map (123C4)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x123C4" storagetype="uint16" endian="big" sizex="16" sizey="16" description="Source=v10_baseline">
-      <table name="X Axis Raw @ 0x128DE" type="X Axis" storageaddress="0x128DE" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" />
-      <table name="Y Axis Raw @ 0x12E18" type="Y Axis" storageaddress="0x12E18" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16" />
+    <table name="[P] Engine Operating Correction Map (123C4)" category="Engine Control//Maps" type="3D" scaling="Raw_UWORD" storageaddress="0x123C4" storagetype="uint16" endian="big" sizex="16" sizey="16" description="[ORIENTATION_CORRECTED_FROM_V10: X=0x12E18(R6,col), Y=0x128DE(R5,row)] | Source=v10_baseline">
+      <table name="X Axis Raw @ 0x12E18" type="X Axis" storageaddress="0x12E18" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="16" />
+      <table name="Y Axis Raw @ 0x128DE" type="Y Axis" storageaddress="0x128DE" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="16" />
     </table>
-    <!-- CATEGORY: Engine Control//Selectors -->
     <table name="[P] Engine Operating Region Selector (0ED9C)" category="Engine Control//Selectors" type="2D" scaling="Raw_UBYTE" storageaddress="0x0ED9C" storagetype="uint8" endian="big" sizey="4" description="Source=v10_baseline">
       <table name="Bin Index 0..3 (selector thresholds [6,8,12] @ 0x0E21A)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="4">
         <data>0</data>
@@ -2591,7 +2434,6 @@
         <data>3</data>
       </table>
     </table>
-    <!-- CATEGORY: Engine Start Performance//After Start -->
     <table name="[P] Post-Start Correction [S] mTA5N (E424)" category="Engine Start Performance//After Start" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E424" storagetype="uint8" endian="big" sizey="16" description="Source=v10_baseline | Stage3=T1B_R1_UNRESOLVED_MULTI_AXIS(score=50.0) | juke_1tv1b_hits=1 | wo70046_top_candidates=mCALID@0x0C8B7[A]; mICTF_RSA@0x0CA09[A]; mICTV_RSA@0x0CA19[A] | v6_cw=mTA5N(DONOR_HYPOTHESIS_ONLY) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLV">
       <table name="Y Raw Query Grid 0..240" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16">
         <data>0</data>
@@ -2632,7 +2474,6 @@
         <data>240</data>
       </table>
     </table>
-    <!-- CATEGORY: Engine Start Performance//Cranking Control//Main -->
     <table name="[P] Cranking Fuel Value vs Coolant [S] mTSTNGTM (F10E)" category="Engine Start Performance//Cranking Control//Main" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F10E" storagetype="uint8" endian="big" sizey="16" description="Source=v10_baseline | FND=FND-000026 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=56.0) | juke_1tv1b_hits=1 | wo70046_top_candidates=mTRPBOST1@0x0D872[A]; mTRPBOST2@0x0D882[A]; mTRTT@0x0D892[A] | v6_cw=mTSTNGTM(DONOR_HYPOTHESIS_ONLY) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESO">
       <table name="Y Raw Query Grid 0..240" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16">
         <data>0</data>
@@ -2653,19 +2494,17 @@
         <data>240</data>
       </table>
     </table>
-    <!-- CATEGORY: Engine Temperature//Corrections -->
-    <table name="[P] Temperature Compensation Table (0A342)" category="Engine Temperature//Corrections" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A342" storagetype="uint8" endian="big" sizex="8" sizey="8" description="Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=12.0) | m4r_lead=id_amp_temp_fuel@[&quot;EVAM_application_incidence_for_system_monitoring&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)">
-      <table name="X Axis @ 0x0DFF2 (query UBYTE FFFF857A; raw domain unresolved)" type="X Axis" storageaddress="0x0DFF2" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="8" />
-      <table name="Y Axis @ 0x0DFFA (query UWORD FFFF85DA; raw domain unresolved)" type="Y Axis" storageaddress="0x0DFFA" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8" />
+    <table name="[P] Temperature Compensation Table (0A342)" category="Engine Temperature//Corrections" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A342" storagetype="uint8" endian="big" sizex="8" sizey="8" description="[ORIENTATION_CORRECTED_FROM_V10: X=0x0DFFA(R6,col), Y=0x0DFF2(R5,row)] | Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=12.0) | m4r_lead=id_amp_temp_fuel@[&quot;EVAM_application_incidence_for_system_monitoring&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)">
+      <table name="X Axis Raw @ 0x0DFFA" type="X Axis" storageaddress="0x0DFFA" storagetype="uint8" endian="big" scaling="Axis_Raw" sizex="8" />
+      <table name="Y Axis Raw @ 0x0DFF2" type="Y Axis" storageaddress="0x0DFF2" storagetype="uint8" endian="big" scaling="Axis_Raw" sizey="8" />
     </table>
-    <table name="[P] Temperature Compensation Table (Selected Default Bank 0A382)" category="Engine Temperature//Corrections" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A382" storagetype="uint8" endian="big" sizex="8" sizey="8" description="Source=v10_baseline">
-      <table name="X Axis @ 0x0DFF2 (query UBYTE FFFF857A; raw domain unresolved)" type="X Axis" storageaddress="0x0DFF2" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="8" />
-      <table name="Y Axis @ 0x0DFFA (query UWORD FFFF85DA; raw domain unresolved)" type="Y Axis" storageaddress="0x0DFFA" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8" />
+    <table name="[P] Temperature Compensation Table (Selected Default Bank 0A382)" category="Engine Temperature//Corrections" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A382" storagetype="uint8" endian="big" sizex="8" sizey="8" description="[ORIENTATION_CORRECTED_FROM_V10: X=0x0DFFA(R6,col), Y=0x0DFF2(R5,row)] | Source=v10_baseline">
+      <table name="X Axis Raw @ 0x0DFFA" type="X Axis" storageaddress="0x0DFFA" storagetype="uint8" endian="big" scaling="Axis_Raw" sizex="8" />
+      <table name="Y Axis Raw @ 0x0DFF2" type="Y Axis" storageaddress="0x0DFF2" storagetype="uint8" endian="big" scaling="Axis_Raw" sizey="8" />
     </table>
     <table name="[P] Temperature Compensation Table (0F712)" category="Engine Temperature//Corrections" type="2D" scaling="Raw_UWORD" storageaddress="0x0F712" storagetype="uint16" endian="big" sizey="32" description="Source=v10_baseline | FND=FND-000014; REC-000016 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=24.0) | wo70046_top_candidates=mATGTVO@0x0DF3A[G]; mTATVO@0x0E5BA[G] | m4r_lead=Ctp_diag_in_vvtc_angl_sp_cyc@[&quot;AsAerVvt_Routmng&quot;] (score=13.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="Y Axis Raw @ 0x10F8A" type="Y Axis" storageaddress="0x10F8A" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="32" />
     </table>
-    <!-- CATEGORY: Engine Temperature//Warm-Up -->
     <table name="[P] Coolant-Temperature Compensation Curve (0DE5E)" category="Engine Temperature//Warm-Up" type="2D" scaling="Raw_SBYTE" storageaddress="0x0DE5E" storagetype="int8" endian="big" sizey="16" description="Source=v10_baseline">
       <table name="Y Sample Index 0..15 (physical query unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16">
         <data>0</data>
@@ -2698,7 +2537,6 @@
         <data>57344</data>
       </table>
     </table>
-    <!-- CATEGORY: Fuel Delivery//Fuel Cut//Main -->
     <table name="[P] Fuel Cut Timing Map 2 [S] (AB62)" category="Fuel Delivery//Fuel Cut//Main" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AB62" storagetype="uint8" endian="big" sizex="4" sizey="4" description="Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=24.0) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="X Axis Raw @ 0x0F552" type="X Axis" storageaddress="0x0F552" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="4" />
       <table name="Y Axis Raw @ 0x0F54E" type="Y Axis" storageaddress="0x0F54E" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="4" />
@@ -2767,12 +2605,10 @@
         <data>240</data>
       </table>
     </table>
-    <!-- CATEGORY: Fuel Delivery//Main -->
     <table name="[P] Fuel Compensation Map (16x16) [S] (A552)" category="Fuel Delivery//Main" type="3D" scaling="Data_Pct_x0p78125" storageaddress="0x0A552" storagetype="uint8" endian="big" sizex="16" sizey="16" description="Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=12.0) | m4r_lead=Cmp_tco_slow_comb_iga_cor@[&quot;CbIgnLim_Slcbcxx&quot;] (score=13.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="X Axis Raw @ 0x0E339" type="X Axis" storageaddress="0x0E339" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="16" />
       <table name="Y Axis Raw @ 0x0E291" type="Y Axis" storageaddress="0x0E291" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16" />
     </table>
-    <!-- CATEGORY: Fuel Delivery//Main & Compensations (Provisional Lead) -->
     <table name="[P] 8x1 UINT16 (M4R-Lead: Ctd_inj_efy_dz) (0FF70) [CONST/FLAT]" category="Fuel Delivery//Main &amp; Compensations (Provisional Lead)" type="2D" scaling="Raw_UWORD" storageaddress="0x0FF70" storagetype="uint16" endian="big" sizey="8" description="Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=2D_IMPL | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | juke_1tv1b_hits=45 | gtr_1jf51a_hits=21 | m4r_lead=Ctd_inj_efy_dz@[&quot;TqMdlFsp_Injctxx&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="Static Y Axis (Implicit/Index)" type="Static Y Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="8">
         <data>0</data>
@@ -2866,7 +2702,6 @@
         <data>57344</data>
       </table>
     </table>
-    <!-- CATEGORY: Fuel Delivery//Transient Correction -->
     <table name="[P] Fuel Compensation Map (Transient Throttle) 1A [S] (AC62)" category="Fuel Delivery//Transient Correction" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AC62" storagetype="uint8" endian="big" sizex="8" sizey="8" description="Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=30.0) | juke_1tv1b_hits=1 | v6_cw=mMTEX1(DONOR_HYPOTHESIS_ONLY) | m4r_lead=id_amp_temp_fuel@[&quot;EVAM_application_incidence_for_system_monitoring&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="X Axis Raw @ 0x0F22E" type="X Axis" storageaddress="0x0F22E" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="8" />
       <table name="Y Axis Raw @ 0x0F226" type="Y Axis" storageaddress="0x0F226" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8" />
@@ -2883,7 +2718,6 @@
       <table name="X Axis Raw @ 0x0F22E" type="X Axis" storageaddress="0x0F22E" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="8" />
       <table name="Y Axis Raw @ 0x0F226" type="Y Axis" storageaddress="0x0F226" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8" />
     </table>
-    <!-- CATEGORY: Idle Speed Control//Corrections -->
     <table name="[P] Idle Operating Correction Gain Curve (0E4D4)" category="Idle Speed Control//Corrections" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E4D4" storagetype="uint8" endian="big" sizey="4" description="Source=v10_baseline | Stage3=T1B_R1_UNRESOLVED_MULTI_AXIS(score=64.75) | wo70046_top_candidates=mDMPN@0x0C926[A]; mDMPQH@0x0C92A[A]; mDSDSPBP@0x0C946[A] | v6_cw=mTAFMRCGH(DONOR_HYPOTHESIS_ONLY) | m4r_lead=id_cycnr_fac_tra_knk@[&quot;KNCK_Activation_cond&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="Y Raw Query Grid 0,64,128,192" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="4">
         <data>0</data>
@@ -2892,7 +2726,6 @@
         <data>192</data>
       </table>
     </table>
-    <!-- CATEGORY: Idle Speed Control//Limiters//General Limiters -->
     <table name="[P] Idle Decay Rate Curve 1 [S] (F33E)" category="Idle Speed Control//Limiters//General Limiters" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F33E" storagetype="uint8" endian="big" sizey="16" description="Source=v10_baseline | Stage3=T1B_R1_UNRESOLVED_MULTI_AXIS(score=32.0) | wo70046_top_candidates=mTTNKAS@0x0DABE[A]; mTTPMAX@0x0DB06[A]; mTTPMF1@0x0DB16[A] | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="Y Raw Query Grid 0..240" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16">
         <data>0</data>
@@ -2973,7 +2806,6 @@
         <data>240</data>
       </table>
     </table>
-    <!-- CATEGORY: Idle Speed Control//PID Control//Main -->
     <table name="[P] Idle Speed Correction Map 2 [S] (A652)" category="Idle Speed Control//PID Control//Main" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A652" storagetype="uint8" endian="big" sizex="4" sizey="4" description="Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=12.0) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="X Axis Raw @ 0x0E0A2" type="X Axis" storageaddress="0x0E0A2" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="4" />
       <table name="Y Axis Raw @ 0x0E2A1" type="Y Axis" storageaddress="0x0E2A1" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="4" />
@@ -3162,20 +2994,9 @@
         <data>240</data>
       </table>
     </table>
-    <!-- CATEGORY: Ignition Timing//Knock & Misfire Control (Provisional Lead) -->
-    <table name="[P] 4x4 UINT8 (M4R-Lead: id_knks_thd_add) (09F7E) [CONST/FLAT]" category="Ignition Timing//Knock &amp; Misfire Control (Provisional Lead)" type="3D" scaling="Raw_UBYTE" storageaddress="0x09F7E" storagetype="uint8" endian="big" sizex="4" sizey="4" description="Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | juke_1tv1b_hits=18 | gtr_1jf51a_hits=9 | v6_cw=MBT Flame Speed Map(FALSE_FRIEND);mKHTMAP(FALSE_FRIEND);mMDUMP(FALSE_FRIEND) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
-      <table name="Static X Axis (STATIC; unverified units)" type="Static X Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="4">
-        <data>0</data>
-        <data>1</data>
-        <data>2</data>
-        <data>3</data>
-      </table>
-      <table name="Static Y Axis (STATIC; unverified units)" type="Static Y Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="4">
-        <data>0</data>
-        <data>1</data>
-        <data>2</data>
-        <data>3</data>
-      </table>
+    <table name="[P] 4x4 UINT8 (M4R-Lead: id_knks_thd_add) (09F7E) [CONST/FLAT]" category="Ignition Timing//Knock &amp; Misfire Control (Provisional Lead)" type="3D" scaling="Raw_UBYTE" storageaddress="0x09F7E" storagetype="uint8" endian="big" sizex="4" sizey="4" description="[AXIS_WIRED: X=0x0DE82(R6,col), Y=0x0DE7E(R5,row) via sub_22B44 @ 0x6F59A] | Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | juke_1tv1b_hits=18 | gtr_1jf51a_hits=9 | v6_cw=MBT Flame Speed Map(FALSE_FRIEND);mKHTMAP(FALSE_FRIEND);mMDUMP(FALSE_FRIEND) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
+      <table name="X Axis Raw @ 0x0DE82" type="X Axis" storageaddress="0x0DE82" storagetype="uint8" endian="big" scaling="Axis_Raw" sizex="4" />
+      <table name="Y Axis Raw @ 0x0DE7E" type="Y Axis" storageaddress="0x0DE7E" storagetype="uint8" endian="big" scaling="Axis_Raw" sizey="4" />
     </table>
     <table name="[P] 4x4 UBYTE Lookup Surface (0A0E2)" category="Ignition Timing//Knock &amp; Misfire Control (Provisional Lead)" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A0E2" storagetype="uint8" endian="big" sizex="4" sizey="4" description="Source=v10_baseline | FND=FND-000009; REC-000009 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=12.0) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="X Axis Raw @ 0x0E002 (helper raw comparison)" type="X Axis" storageaddress="0x0E002" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="4" />
@@ -3185,33 +3006,13 @@
       <table name="X Axis Raw @ 0x0E002 (helper raw comparison)" type="X Axis" storageaddress="0x0E002" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="4" />
       <table name="Y Axis Raw @ 0x0E006 (helper query comparison x4)" type="Y Axis" storageaddress="0x0E006" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="4" />
     </table>
-    <table name="[P] 4x4 UINT8 (M4R-Lead: id_knks_thd_add) (0A3C2) [CONST/FLAT]" category="Ignition Timing//Knock &amp; Misfire Control (Provisional Lead)" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A3C2" storagetype="uint8" endian="big" sizex="4" sizey="4" description="Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | juke_1tv1b_hits=45 | gtr_1jf51a_hits=21 | v6_cw=MBT Flame Speed Map(FALSE_FRIEND);mKHTMAP(FALSE_FRIEND);mMDUMP(FALSE_FRIEND) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
-      <table name="Static X Axis (STATIC; unverified units)" type="Static X Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="4">
-        <data>0</data>
-        <data>1</data>
-        <data>2</data>
-        <data>3</data>
-      </table>
-      <table name="Static Y Axis (STATIC; unverified units)" type="Static Y Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="4">
-        <data>0</data>
-        <data>1</data>
-        <data>2</data>
-        <data>3</data>
-      </table>
+    <table name="[P] 4x4 UINT8 (M4R-Lead: id_knks_thd_add) (0A3C2) [CONST/FLAT]" category="Ignition Timing//Knock &amp; Misfire Control (Provisional Lead)" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A3C2" storagetype="uint8" endian="big" sizex="4" sizey="4" description="[AXIS_WIRED: X=0x0DF29(R6,col), Y=0x0DF35(R5,row) via sub_22B44 @ 0x6F37C] | Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | juke_1tv1b_hits=45 | gtr_1jf51a_hits=21 | v6_cw=MBT Flame Speed Map(FALSE_FRIEND);mKHTMAP(FALSE_FRIEND);mMDUMP(FALSE_FRIEND) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
+      <table name="X Axis Raw @ 0x0DF29" type="X Axis" storageaddress="0x0DF29" storagetype="uint8" endian="big" scaling="Axis_Raw" sizex="4" />
+      <table name="Y Axis Raw @ 0x0DF35" type="Y Axis" storageaddress="0x0DF35" storagetype="uint8" endian="big" scaling="Axis_Raw" sizey="4" />
     </table>
-    <table name="[P] 4x4 UINT8 (M4R-Lead: id_knks_thd_add) (0AFC2) [CONST/FLAT]" category="Ignition Timing//Knock &amp; Misfire Control (Provisional Lead)" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AFC2" storagetype="uint8" endian="big" sizex="4" sizey="4" description="Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | juke_1tv1b_hits=45 | gtr_1jf51a_hits=21 | v6_cw=MBT Flame Speed Map(FALSE_FRIEND);mKHTMAP(FALSE_FRIEND);mMDUMP(FALSE_FRIEND) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
-      <table name="Static X Axis (STATIC; unverified units)" type="Static X Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizex="4">
-        <data>0</data>
-        <data>1</data>
-        <data>2</data>
-        <data>3</data>
-      </table>
-      <table name="Static Y Axis (STATIC; unverified units)" type="Static Y Axis" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="4">
-        <data>0</data>
-        <data>1</data>
-        <data>2</data>
-        <data>3</data>
-      </table>
+    <table name="[P] 4x4 UINT8 (M4R-Lead: id_knks_thd_add) (0AFC2) [CONST/FLAT]" category="Ignition Timing//Knock &amp; Misfire Control (Provisional Lead)" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AFC2" storagetype="uint8" endian="big" sizex="4" sizey="4" description="[AXIS_WIRED: X=0x0E3EF(R6,col), Y=0x0E3F3(R5,row) via sub_22B44 @ 0x6D7DE] | Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | juke_1tv1b_hits=45 | gtr_1jf51a_hits=21 | v6_cw=MBT Flame Speed Map(FALSE_FRIEND);mKHTMAP(FALSE_FRIEND);mMDUMP(FALSE_FRIEND) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
+      <table name="X Axis Raw @ 0x0E3EF" type="X Axis" storageaddress="0x0E3EF" storagetype="uint8" endian="big" scaling="Axis_Raw" sizex="4" />
+      <table name="Y Axis Raw @ 0x0E3F3" type="Y Axis" storageaddress="0x0E3F3" storagetype="uint8" endian="big" scaling="Axis_Raw" sizey="4" />
     </table>
     <table name="[P] 4x4 UINT8 (M4R-Lead: id_knks_thd_add) (0AFF2) [CONST/FLAT]" category="Ignition Timing//Knock &amp; Misfire Control (Provisional Lead)" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AFF2" storagetype="uint8" endian="big" sizex="4" sizey="4" description="Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=True | FND=FND-000028 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=0.0) | juke_1tv1b_hits=45 | gtr_1jf51a_hits=21 | v6_cw=MBT Flame Speed Map(FALSE_FRIEND);mKHTMAP(FALSE_FRIEND);mMDUMP(FALSE_FRIEND) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="ROM Axis 0x0E5C8 (READER_CONFIRMED)" type="X Axis" storageaddress="0x0E5C8" storagetype="uint8" endian="big" scaling="Raw_UBYTE" sizex="4" />
@@ -4089,7 +3890,6 @@
         <data>49152</data>
       </table>
     </table>
-    <!-- CATEGORY: Ignition Timing//Knock Control//Thresholds -->
     <table name="[P] Knock Slice Map 1 [S] (B012)" category="Ignition Timing//Knock Control//Thresholds" type="3D" scaling="Raw_UBYTE" storageaddress="0x0B012" storagetype="uint8" endian="big" sizex="16" sizey="16" description="Source=v10_baseline | FND=FND-000025; REC-000027 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=3.0) | m4r_lead=Cmp_tco_slow_comb_iga_cor@[&quot;CbIgnLim_Slcbcxx&quot;] (score=13.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="X Axis Raw @ 0x0E0E2" type="X Axis" storageaddress="0x0E0E2" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="16" />
       <table name="Y Axis Raw @ 0x0E0BE" type="Y Axis" storageaddress="0x0E0BE" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16" />
@@ -4102,7 +3902,6 @@
       <table name="X Axis Raw @ 0x0E0E2" type="X Axis" storageaddress="0x0E0E2" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="16" />
       <table name="Y Axis Raw @ 0x0E0BE" type="Y Axis" storageaddress="0x0E0BE" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16" />
     </table>
-    <!-- CATEGORY: Ignition Timing//Main -->
     <table name="[P] Cold Ignition Timing Map (16x16) [S] (9B2E)" category="Ignition Timing//Main" type="3D" scaling="Raw_UBYTE" storageaddress="0x09B2E" storagetype="uint8" endian="big" sizex="16" sizey="16" description="Source=v10_baseline | FND=FND-000003; FND-000017; REC-000003; REC-000019 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=0.0) | m4r_lead=Cmp_tco_slow_comb_iga_cor@[&quot;CbIgnLim_Slcbcxx&quot;] (score=13.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="X Axis Raw @ 0x0E4AC" type="X Axis" storageaddress="0x0E4AC" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="16" />
       <table name="Y Axis Raw @ 0x0E4BC" type="Y Axis" storageaddress="0x0E4BC" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16" />
@@ -4119,7 +3918,6 @@
       <table name="X Axis Raw @ 0x0F57E" type="X Axis" storageaddress="0x0F57E" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="8" />
       <table name="Y Axis Raw @ 0x0F576" type="Y Axis" storageaddress="0x0F576" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8" />
     </table>
-    <!-- CATEGORY: Sensors//Temperature -->
     <table name="[P] NTC Sensor Voltage-to-Temperature Linearization (0F406)" category="Sensors//Temperature" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F406" storagetype="uint8" endian="big" sizey="32" description="Source=v10_baseline | FND=FND-000006; REC-000006 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=111.0) | v6_a2l_exact_symbols=mTTWN | juke_1tv1b_hits=1 | gtr_1jf51a_hits=1 | v6_cw=mTTWN(DONOR_HYPOTHESIS_ONLY) | m4r_lead=Ctd_it_frst_ad_deci@[&quot;OuAsoIto_Itmonxx&quot;] (score=13.0, T5_WEAK_OR_UNRESOLVED)">
       <table name="Y Raw Query Grid 0..248 step 8" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="32">
         <data>0</data>
@@ -4156,7 +3954,6 @@
         <data>248</data>
       </table>
     </table>
-    <!-- CATEGORY: Variable Valve Timing//Main (Provisional Lead) -->
     <table name="[P] mHADFD (0F952)" category="Variable Valve Timing//Main (Provisional Lead)" type="2D" scaling="Raw_UWORD" storageaddress="0x0F952" storagetype="uint16" endian="big" sizey="8" description="Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=2D_AXIS | Calls=1 | Const=False | Stage3=T1A_MISSING_R1_MULTI_AXIS(score=67.0) | gtr_1jf51a_hits=1 | wo70046_top_candidates=mTVTBASE@0x0DCCA[G]; mTVTBASEL@0x0DCD2[G]; mTVTCTRM@0x0DD1E[G] | v6_cw=mHADFD(DONOR_HYPOTHESIS_ONLY) | m4r_lead=Ctd_inj_efy_dz@[&quot;TqMdlFsp_Injctxx&quot;] (score=21.0, T5_WEAK_OR_UNRES">
       <table name="ROM Axis 0x0F942" type="Y Axis" storageaddress="0x0F942" storagetype="uint16" endian="big" scaling="Raw_UWORD" sizey="8" />
     </table>
