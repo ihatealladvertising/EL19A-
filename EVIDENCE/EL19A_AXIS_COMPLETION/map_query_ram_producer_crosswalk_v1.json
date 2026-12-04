@@ -1,0 +1,32 @@
+{
+  "schema": "el19a-shared-query-ram-producer-crosswalk-v1",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+  "output_path": "EVIDENCE/EL19A_AXIS_COMPLETION/map_query_ram_producer_crosswalk_v1.tsv",
+  "row_count": 8,
+  "scope": "Additive joined index for the recurring RAM query cells under active reader investigation. Does not modify map_reader_query_register_v1.tsv or promote target XML names/scalings.",
+  "input_sources": {
+    "map_reader_query_register_v1": "1830cf391e0757a5686b7fe1185c7827dccfed57",
+    "WO65056": "db0d792dfd27d198491c20c2b6de83c0e317983e",
+    "WO65058": "ad9bf3ba8c70c63b8a69495b7a0e6575d2263436",
+    "WO65092": "5427dede8ee9b81d131a4c4bc95d0cf75244e41d",
+    "WO65103": "8a63068980cd9ee6983adeeb9d65dcc3bb439215",
+    "WO65239": "3a2369becb8b3d753beab7ef38692cab2bb46713",
+    "WO64841": "d35d6c2c194046e94dd09a9f18981c0cd53610db",
+    "WO65261": "a7db6fadaffffb3ce3b4afe5e24d2a0c7034c481",
+    "WO65099": "f3fe185e059e0877cd92405905c99ffa08457cf5",
+    "WO90031": "52c3293bf44cc6bbb9c1485e63932b3500789d45",
+    "WO90032": "11bbdb8a68f4c6b2237256b516bc747031af738e",
+    "WO65329": "43d12b2695fce4b3f8b240cba63b6f1088c01f42",
+    "WO65341": "8c24442fbc4048305242ffd8e272f0499a396630",
+    "WO65353": "dfcca792c2a78cc055a0ee4cd56002367190e6ed",
+    "WO65803_corrected_xref": "2e7771338842e6700874ca00bfafea5fe8f1ceee",
+    "FFFF345E_report": "dca25fc6a555a632c7a3b7a0b0cacfd9bb4bbdd226"
+  },
+  "explicit_limits": [
+    "FFFF85DA's PID 0x0C same-cell association is not a universal axis conversion; timer-derived query remains raw in table contexts.",
+    "FFFF85A4 has a producer gap in reviewed scope only; no global no-writer claim.",
+    "FFFF345E's direct writer is confirmed; its incoming value is only partially traced.",
+    "No donor A2L labels, units or conversions are imported into the target definition."
+  ]
+}
