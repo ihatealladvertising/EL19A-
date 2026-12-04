@@ -79,8 +79,8 @@
           "operation": "caller reads second output UWORD back to local stack offset 0x52"
         }
       ],
-      "role": "first member of a conditionally selected two-word fallback pair that can populate a two-element GBR working pair",
-      "downstream": "sub_55518 caller writes the pair to FFFF8AA6/FFFF8AA8, reads it to stack locals SP+0x50/SP+0x52 at 0x055C8A/0x055C92, then under the branch conditions recorded in caller.two_entry_use selects each indexed UWORD at 0x055D78 and writes it to GBR+2*R7 at 0x055DB2. Two-entry selection feeds a GBR working pair; eventual subsystem meaning remains unresolved.",
+      "role": "first member of a conditional two-word fallback pair feeding a two-channel, range-limited working pair",
+      "downstream": "The conditional fallback pair populates GBR+0/+2. The same caller caps each member using UWORD[0x9184], floors each using UWORD[0x9182], writes final values to GBR+0x68/+0x6A and records per-member changed flags at GBR+0x97/+0x98. Downstream uses and physical domain remain open.",
       "m4r_numeric_hits": [
         "Cxx_max_n_tco_toil_dft (both sources; donor x*4)",
         "Cxx_max_n_gear_dft (M4R-712; donor x*4)"
@@ -135,7 +135,60 @@
           "destination_expression": "UWORD[GBR + 2*R7]",
           "semantics": "conditional selection of one of two fallback words into a two-element GBR working pair; alternate branches read other arrays/buffers",
           "physical_domain": null
-        }
+        },
+        "first_consumers_of_working_pair": [
+          {
+            "pc": "0x055DD8",
+            "read": "UWORD[GBR+0]",
+            "limit_read_pc": "0x055DDA",
+            "limit": "UWORD[0x9184]",
+            "operation": "upper-cap via min(current_pair[0], bound_at_0x9184)",
+            "store_pc": "0x055DE6",
+            "destination": "GBR+0x64"
+          },
+          {
+            "pc": "0x055DE8",
+            "read": "UWORD[GBR+2]",
+            "limit": "UWORD[0x9184]",
+            "operation": "upper-cap via min(current_pair[1], bound_at_0x9184)",
+            "store_pc": "0x055E08",
+            "destination": "GBR+0x66"
+          },
+          {
+            "pc": "0x055E0C",
+            "read": "UWORD[GBR+0x64]",
+            "limit_read_pc": "0x055E0E",
+            "limit": "UWORD[0x9182]",
+            "operation": "floor via max(current_capped_pair[0], bound_at_0x9182)",
+            "store_pc": "0x055E20",
+            "destination": "GBR+0x68"
+          },
+          {
+            "pc": "0x055E22",
+            "read": "UWORD[GBR+0x66]",
+            "limit": "UWORD[0x9182]",
+            "operation": "floor via max(current_capped_pair[1], bound_at_0x9182)",
+            "store_pc": "0x055E2C",
+            "destination": "GBR+0x6A"
+          }
+        ],
+        "change_flags": [
+          {
+            "pc_range": "0x055E32-0x055E3C",
+            "final_value": "GBR+0x68",
+            "original_value": "GBR+0",
+            "flag_destination": "GBR+0x97",
+            "meaning": "1 when final first member differs from original first member"
+          },
+          {
+            "pc_range": "0x055E3E-0x055E4C",
+            "final_value": "GBR+0x6A",
+            "original_value": "GBR+2",
+            "flag_destination": "GBR+0x98",
+            "meaning": "1 when final second member differs from original second member"
+          }
+        ],
+        "physical_domain": null
       }
     },
     {
@@ -261,6 +314,6 @@
       ]
     }
   ],
-  "next_step": "Trace first consumers of the two-word GBR working pair at offsets +0/+2, then identify the dispatching caller of ROM pointer table entry 0x2195C for loc_56B3C. No M4R units/symbols transferred.",
+  "next_step": "Trace final working values at GBR+0x68/+0x6A and change flags +0x97/+0x98 into their first independent consumers; keep the physical domain unknown.",
   "donor_semantics_transferred": false
 }
