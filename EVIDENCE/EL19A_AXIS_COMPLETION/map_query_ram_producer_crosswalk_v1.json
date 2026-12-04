@@ -21,12 +21,15 @@
     "WO65341": "8c24442fbc4048305242ffd8e272f0499a396630",
     "WO65353": "dfcca792c2a78cc055a0ee4cd56002367190e6ed",
     "WO65803_corrected_xref": "2e7771338842e6700874ca00bfafea5fe8f1ceee",
-    "FFFF345E_report": "dca25fc6a555a632c7a3b7a0b0cacfd9bb4bbdd226"
+    "FFFF345E_report": "2922cbe230f2c695025741b2bcedd87e59a9d676",
+    "FFFF345E_report_v1": "dca25fc6a555a632c7a3b7a0b0cacfd9bb4bbdd226",
+    "target_rom_git_blob": "3c0b1a261a13801ecd703ba05f8f4e88d8bb4267",
+    "pinned_l16_lst_archive": "d07ae7727a23b6781cfcae7babcbd448f8429d20"
   },
   "explicit_limits": [
     "FFFF85DA's PID 0x0C same-cell association is not a universal axis conversion; timer-derived query remains raw in table contexts.",
     "FFFF85A4 has a producer gap in reviewed scope only; no global no-writer claim.",
-    "FFFF345E's direct writer is confirmed; its incoming value is only partially traced.",
+    "FFFF345E direct writer and active-path expression are confirmed as max(U16[FFFF84E0],U16[FFFF98D8]); the producer of FFFF98D8 and any additional FFFF84E0 updates remain open.",
     "No donor A2L labels, units or conversions are imported into the target definition."
   ]
 }
