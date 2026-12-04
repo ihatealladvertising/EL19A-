@@ -1,0 +1,132 @@
+{
+  "schema": "el19a_ffff84be_writer_trace_v1",
+  "status": "WRITER_UNRESOLVED_INDIRECT_TABLE_FOLLOWUP",
+  "date": "2026-12-04",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+  "target_byte": {
+    "address": "FFFF84BE",
+    "base": "FFFF84BB",
+    "offset": 3,
+    "width": "U8"
+  },
+  "proven_query": {
+    "read_pc": "0x091110",
+    "caller_block": "sub_9106A",
+    "consumer": "sub_91510",
+    "branch": "R9 == 1",
+    "query_pc": "0x091542",
+    "helper_call_pc": "0x09154A",
+    "helper": "sub_22F54",
+    "table": "0x110DA",
+    "axis": "0x0FC40",
+    "query_register": "R6",
+    "provenance": "R4=U8[FFFF84BE] at 0x091110; extu.b R4,R6 at 0x091542"
+  },
+  "direct_record_writes": [
+    {
+      "pc": "0x028B40",
+      "destination": "FFFF84C1",
+      "offset": 6,
+      "width": "U8",
+      "producer": "sub_22E28 after AN27/channel 0x1B sub_253C0 acquisition",
+      "status": "verified_not_target"
+    },
+    {
+      "pc": "0x028B80",
+      "destination": "FFFF84BC",
+      "offset": 1,
+      "width": "U8",
+      "producer": "sub_357A4 delay-slot return after channel 0x1F path",
+      "status": "verified_not_target"
+    },
+    {
+      "pc": "0x0655D2",
+      "destination": "FFFF84BD",
+      "offset": 2,
+      "width": "U8",
+      "producer": "bounded calculation and clamp in routine ending 0x0655D8",
+      "status": "verified_not_target"
+    }
+  ],
+  "copy_edges": [
+    {
+      "pc": "0x020C7E",
+      "helper": "sub_2245C",
+      "source": "FFFF84BB",
+      "destination": "FFFF84C2",
+      "length": 7,
+      "direction": "source_to_destination",
+      "includes_target_byte": true,
+      "status": "outward_snapshot_not_writer"
+    },
+    {
+      "pc": "0x020ECC",
+      "helper": "sub_2245C",
+      "source": "FFFF84BB",
+      "destination": "FFFF84B4",
+      "length": 7,
+      "direction": "source_to_destination",
+      "includes_target_byte": true,
+      "status": "outward_snapshot_not_writer"
+    }
+  ],
+  "descriptor_alias": {
+    "table_rom_start": "0x16CD0",
+    "table_ram_start": "FFFFB61C",
+    "table_ram_end_exclusive": "FFFFBA64",
+    "literal_pointer_pc": "0x16DA4",
+    "literal_value": "FFFF84BB",
+    "offset": "0xD4",
+    "copied_slot": "FFFFB6F0",
+    "copy_helper": "sub_24EA8",
+    "call_pcs": [
+      "0x024D86",
+      "0x024E58",
+      "0x025066"
+    ],
+    "consumer_status": "unresolved",
+    "caveat": "Copied pointer alias is established; write-through use is not."
+  },
+  "readers": [
+    {
+      "pc": "0x0290AC",
+      "use": "copy to R8+0x62B and R8+0x62A; helper pipeline follows"
+    },
+    {
+      "pc": "0x0295B6",
+      "use": "copy to R3+0xA8F"
+    },
+    {
+      "pc": "0x038FBA",
+      "use": "compare/subtract/clamp against FFFFA34C+0x24"
+    },
+    {
+      "pc": "0x07C1C4",
+      "use": "compare against FFFF8EB9; status/branch effect"
+    },
+    {
+      "pc": "0x090FC8",
+      "use": "R4 input to sub_91802; +6 byte and FFFF84D4+0x56 also supplied"
+    },
+    {
+      "pc": "0x0910C6",
+      "use": "R4 input to sub_915A4"
+    },
+    {
+      "pc": "0x091110",
+      "use": "R4 input to sub_91510; 0x110DA lookup query"
+    },
+    {
+      "pc": "0x0911C6",
+      "use": "0x10A74 / 0x0FB32 lookup query"
+    },
+    {
+      "pc": "0x091350",
+      "use": "snapshot to FFFFB350+0x18"
+    }
+  ],
+  "conclusion": "No writer to offset +3 established. Direct sibling writes at +1,+2,+6 found. sub_2245C copies source record outward only. Continue bounded follow-up on copied descriptor slot FFFFB6F0; no physical domain assigned.",
+  "semantics_promoted": false,
+  "xml_changed": false
+}
