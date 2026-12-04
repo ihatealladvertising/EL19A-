@@ -25,7 +25,7 @@ v11 byte count: 187762.
 | Output | Git blob SHA-1 | Raw-byte SHA-256 | Bytes |
 |---|---|---|---:|
 | `CALIBRATIONS/EL19A_release1_conservative_v11.xml` | `b713db3fafb3136a1ba00962b76848320736a66a` | `83dfc63154a3a866d731522d44e8ae01c89678677d219337b2ed69cbd8c09de6` | 187762 |
-| `EVIDENCE/EL19A_DEFINITION_PROVENANCE/v11_map_additions.csv` | `3030f53839c2bd445ebb143d45dc8940571e4fe7` | pending independent raw-byte digest | 6675 |
+| `EVIDENCE/EL19A_DEFINITION_PROVENANCE/v11_map_additions.csv` | `3030f53839c2bd445ebb143d45dc8940571e4fe7` | 548666303de45b9f866ee64c0c66f1aeb942893e6f11afe79e5a5fee54cee66e | 6675 |
 
 ## Result
 
