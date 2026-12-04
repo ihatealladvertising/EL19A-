@@ -1,0 +1,93 @@
+{
+  "application_graph": {
+    "reason": "Graph JSONL exceeds ordinary repository blob limits; it is regenerated deterministically from the published context.",
+    "status": "not_published"
+  },
+  "context_sha256": "d751d162fa67a555c61edbea7d7fabde5365247f3e7b73e78d902c0733d0bb5d",
+  "input_sources": {
+    "ecu_fid_catalog": {
+      "bytes": "7894",
+      "path": "EVIDENCE/NISSAN_ECU_FID_CATALOG_2026-11-27.tsv",
+      "sha256": "eaa5ff414069f511580e5b2caa28a5c07c59a04e72ecd6b00e81c8d5f3f4c09d"
+    },
+    "external_catalogue": {
+      "bytes": "716125",
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_external_catalogue_claims.tsv",
+      "sha256": "801deeec5e88859f180cb31390faf9fd16025810b27b76f8011a026c80c46f47"
+    },
+    "family_index": {
+      "bytes": "55550428",
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index.json",
+      "sha256": "5b69f0130c4a4c76cbebf264024b94c4609aeb8f214109759f66970a9fde5f1e"
+    },
+    "vehicle_catalog": {
+      "bytes": "424306",
+      "path": "EVIDENCE/NISSAN_ROM_VEHICLE_CATALOG_2026-11-27.tsv",
+      "sha256": "6cd8bb07ccec966d843fca42f8c730792369dd7a65e5ae95f606ead93ce36ffd"
+    }
+  },
+  "outputs": {
+    "nissan_masterrom_application_context.json.gz": {
+      "bytes": 6018455,
+      "sha256": "63fd3ab1610df0db89637484e44f60a67f3fa6d6616ff0ebd3aaa0aff26d7a93",
+      "uncompressed_bytes": 137856862,
+      "uncompressed_sha256": "26e0d7b1fa3c634b1f37172778f9c806b316560c741e91e4d5d2234965afa150"
+    }
+  },
+  "schema": "nissan-masterrom-application-context-v1-manifest",
+  "storage": {
+    "compression_level": 9,
+    "format": "gzip",
+    "gzip_mtime": 0,
+    "uncompressed_name": "nissan_masterrom_application_context.json"
+  },
+  "summary": {
+    "application_count": 2161,
+    "distinct_part_number_count": 8791,
+    "ecu_fid_catalogue_row_count": 43,
+    "exact_image_rom_code_application_link_row_count": 66,
+    "external_catalogue": {
+      "distinct_catalogue_part_count": 694,
+      "distinct_exact_matched_part_numbers": 533,
+      "distinct_images_with_catalogue_links": 533,
+      "evidence_sources": [
+        "INFINITI_NA_SERVICE_BULLETIN",
+        "NISSANPARTSDEAL",
+        "NISSAN_NA_SERVICE_BULLETIN",
+        "PARTSOUQ_EPC"
+      ],
+      "excluded_cross_2000_period_record_count": 0,
+      "excluded_invalid_part_record_count": 0,
+      "excluded_pre_2000_record_count": 0,
+      "excluded_unknown_period_record_count": 0,
+      "image_part_number_link_count": 534,
+      "included_post_2000_claim_count": 695,
+      "masterrom_membership_changed": false,
+      "raw_source_record_count": 695,
+      "scope": "POST_2000_ONLY",
+      "supersession_link_count": 26,
+      "vehicle_application_count": 49
+    },
+    "family_relationship_row_count": 62801,
+    "family_relationships_expanding_ambiguous_application_candidates": 169,
+    "family_relationships_with_unresolved_application_endpoint": 62295,
+    "fid_ecuid_application_link_row_count": 580,
+    "image_count": 11294,
+    "images_with_multiple_applications": 10,
+    "images_with_one_application": 814,
+    "images_without_exact_application": 10470,
+    "master_group_row_count": 2161,
+    "masterrom_relationship_pair_count": 420,
+    "part_number_link_row_count": 8879,
+    "part_number_occurrence_count": 8879,
+    "part_numbers_with_ambiguous_application": 0,
+    "part_numbers_with_code_but_no_master_link": 0,
+    "part_numbers_with_exact_rom_code": 780,
+    "part_numbers_with_master_code_match": 624,
+    "part_numbers_with_unique_application": 780,
+    "part_numbers_with_variant_code_match": 156,
+    "part_numbers_without_exact_rom_code": 8011,
+    "rom_code_row_count": 3691,
+    "vehicle_catalogue_row_count": 2161
+  }
+}

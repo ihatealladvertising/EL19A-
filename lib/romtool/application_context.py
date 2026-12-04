@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import hashlib
 import json
 import re
@@ -20,6 +21,9 @@ from .external_nissan_catalogue import build_external_catalogue_context
 
 SCHEMA = "nissan-masterrom-application-context-v1"
 PART_NUMBER_RE = re.compile(r"(?<![A-Z0-9])23710[-_ ]?([A-Z0-9]{5})(?![A-Z0-9])", re.I)
+DEFAULT_CONTEXT_NAME = "nissan_masterrom_application_context.json.gz"
+LEGACY_CONTEXT_NAME = "nissan_masterrom_application_context.json"
+DEFAULT_CONTEXT_PATH = f"EVIDENCE/NISSAN_ROM_FAMILY_INDEX/{DEFAULT_CONTEXT_NAME}"
 
 
 def canonical_json(value: Any) -> str:
@@ -36,6 +40,33 @@ def sha256_file(path: str | Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def load_context(path: str | Path) -> dict[str, Any]:
+    """Load the application context from plain JSON or deterministic gzip JSON.
+
+    The published default is ``nissan_masterrom_application_context.json.gz``.
+    If the requested path is missing, the sibling compressed/plain form is tried
+    so existing checkouts and callers keep working during migration.
+    """
+    requested = Path(path)
+    candidate = requested
+    if not candidate.exists():
+        if candidate.name.endswith(".json.gz"):
+            sibling = candidate.with_name(candidate.name[:-3])
+        else:
+            sibling = candidate.with_name(candidate.name + ".gz")
+        if sibling.exists():
+            candidate = sibling
+        else:
+            raise FileNotFoundError(
+                f"MasterROM application context not found: {requested} "
+                f"(also checked {sibling})"
+            )
+    payload = candidate.read_bytes()
+    if payload[:2] == b"\x1f\x8b":
+        payload = gzip.decompress(payload)
+    return json.loads(payload.decode("utf-8"))
 
 
 def load_tsv(path: str | Path) -> list[dict[str, str]]:
@@ -902,26 +933,54 @@ def context_graph_source(context: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def write_context(context: Mapping[str, Any], out_dir: str | Path) -> dict[str, Any]:
+def write_context(
+    context: Mapping[str, Any],
+    out_dir: str | Path,
+    *,
+    include_graph: bool = True,
+) -> dict[str, Any]:
     output = Path(out_dir)
     output.mkdir(parents=True, exist_ok=True)
     payload = (json.dumps(context, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
-    target = output / "nissan_masterrom_application_context.json"
-    target.write_bytes(payload)
-    graph_dir = output / "nissan_masterrom_application_graph"
-    graph_snapshot = build_graph_snapshot([context_graph_source(context)])
-    graph_manifest = write_graph_snapshot(graph_snapshot, graph_dir)
-    manifest = {
+    compressed = gzip.compress(payload, compresslevel=9, mtime=0)
+    target = output / DEFAULT_CONTEXT_NAME
+    target.write_bytes(compressed)
+    manifest: dict[str, Any] = {
         "schema": SCHEMA + "-manifest",
         "context_sha256": context.get("context_sha256"),
         "summary": context.get("summary", {}),
-        "outputs": {target.name: {"bytes": len(payload), "sha256": sha256_bytes(payload)}},
-        "application_graph": {
-            "directory": graph_dir.name,
-            "manifest": graph_manifest,
+        "storage": {
+            "format": "gzip",
+            "compression_level": 9,
+            "gzip_mtime": 0,
+            "uncompressed_name": LEGACY_CONTEXT_NAME,
+        },
+        "outputs": {
+            target.name: {
+                "bytes": len(compressed),
+                "sha256": sha256_bytes(compressed),
+                "uncompressed_bytes": len(payload),
+                "uncompressed_sha256": sha256_bytes(payload),
+            }
         },
         "input_sources": context.get("input_sources", {}),
     }
+    if include_graph:
+        graph_dir = output / "nissan_masterrom_application_graph"
+        graph_snapshot = build_graph_snapshot([context_graph_source(context)])
+        graph_manifest = write_graph_snapshot(graph_snapshot, graph_dir)
+        manifest["application_graph"] = {
+            "directory": graph_dir.name,
+            "manifest": graph_manifest,
+        }
+    else:
+        manifest["application_graph"] = {
+            "status": "not_published",
+            "reason": (
+                "Graph JSONL exceeds ordinary repository blob limits; it is "
+                "regenerated deterministically from the published context."
+            ),
+        }
     manifest_bytes = (json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
     (output / "nissan_masterrom_application_context_manifest.json").write_bytes(manifest_bytes)
     return manifest
@@ -936,14 +995,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     build.add_argument("--ecu-fid-catalog", default="EVIDENCE/NISSAN_ECU_FID_CATALOG_2026-11-27.tsv")
     build.add_argument("--external-catalogue-tsv", default="EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_external_catalogue_claims.tsv")
     build.add_argument("--out-dir", default="EVIDENCE/NISSAN_ROM_FAMILY_INDEX")
+    build.add_argument(
+        "--skip-graph",
+        action="store_true",
+        help="Do not build the large graph JSONL; publish the gzip context and manifest only.",
+    )
     query = commands.add_parser("query")
-    query.add_argument("--context-json", default="EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_masterrom_application_context.json")
+    query.add_argument("--context-json", default=DEFAULT_CONTEXT_PATH)
     query.add_argument("--master-rom-id")
     query.add_argument("--part-number")
     query.add_argument("--image-id")
     query.add_argument("--rom-code")
     attach = commands.add_parser("attach", help="attach exact MasterROM context to arbitrary tool JSONL observations")
-    attach.add_argument("--context-json", default="EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_masterrom_application_context.json")
+    attach.add_argument("--context-json", default=DEFAULT_CONTEXT_PATH)
     attach.add_argument("--input-jsonl", required=True)
     attach.add_argument("--output-jsonl", required=True)
     attach.add_argument("--image-id-field", default="image_id")
@@ -955,7 +1019,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         family_path, vehicle_path, ecu_path = map(Path, (args.family_index_json, args.vehicle_catalog, args.ecu_fid_catalog))
         family = json.loads(family_path.read_text(encoding="utf-8"))
         sources = {
-            key: {"path": str(path), "sha256": sha256_file(path), "bytes": str(path.stat().st_size)}
+            key: {"path": path.as_posix(), "sha256": sha256_file(path), "bytes": str(path.stat().st_size)}
             for key, path in (("family_index", family_path), ("vehicle_catalog", vehicle_path), ("ecu_fid_catalog", ecu_path))
         }
         context = build_masterrom_application_context(
@@ -967,7 +1031,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         )
         if Path(args.external_catalogue_tsv).is_file():
             sources["external_catalogue"] = {
-                "path": str(Path(args.external_catalogue_tsv)),
+                "path": Path(args.external_catalogue_tsv).as_posix(),
                 "sha256": sha256_file(args.external_catalogue_tsv),
                 "bytes": str(Path(args.external_catalogue_tsv).stat().st_size),
             }
@@ -975,11 +1039,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             context["context_sha256"] = sha256_bytes(
                 canonical_json({key: value for key, value in context.items() if key != "context_sha256"}).encode("utf-8")
             )
-        manifest = write_context(context, args.out_dir)
+        manifest = write_context(context, args.out_dir, include_graph=not args.skip_graph)
         print(json.dumps({"summary": context["summary"], "context_sha256": context["context_sha256"], "manifest": manifest}, indent=2, sort_keys=True))
         return 0
 
-    context = json.loads(Path(args.context_json).read_text(encoding="utf-8"))
+    context = load_context(args.context_json)
     if args.command == "attach":
         summary = attach_jsonl_file(
             context,
