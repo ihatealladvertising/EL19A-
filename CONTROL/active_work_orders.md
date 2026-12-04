@@ -37,9 +37,9 @@ Edit this JSON block to add, remove, transfer or reorder an active assignment. E
       "lane": "aistudio",
       "work_orders": [
         {
-          "wo_id": "WO90050",
-          "title": "Normalize MR18 cohort schemas for calibration-lineage inputs",
-          "status": "CLOSED"
+          "wo_id": "WO90051",
+          "title": "Build the unified context-aware SH705x scanner façade",
+          "status": "RESERVED"
         }
       ]
     }
