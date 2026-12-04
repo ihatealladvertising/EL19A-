@@ -263,13 +263,25 @@
       "target_unit_or_domain": null,
       "semantics_promoted": false,
       "entry": {
-        "pointer_table_entry": "0x2195C",
+        "dispatcher_function": "sub_20DCE",
+        "dispatcher_interrupt": "INT_TRAPA62",
+        "interrupt_call_pc": "0x0250A8",
+        "dispatch_setup_pc": "0x02120C",
+        "pointer_table_base": "0x2187C",
+        "callback_count": 122,
+        "loop": {
+          "load_call_pc": "0x021210-0x021212",
+          "pointer_increment_pc": "0x021214",
+          "decrement_and_branch_pc": "0x021216-0x021218",
+          "entry_address": "0x2195C",
+          "zero_based_index": 56,
+          "one_based_index": 57
+        },
         "pointer_value": "0x00056B38",
-        "stub_pc": "0x056B38",
-        "stub_operation": "BRA loc_56B3C",
-        "handler_entry": "0x056B3C",
+        "stub": "loc_56B38",
+        "handler_entry": "loc_56B3C",
         "handler_gbr": "FFFF8B64",
-        "dispatcher": "unresolved"
+        "chain": "INT_TRAPA62 -> sub_20DCE -> callback_table[56] -> loc_56B38 -> loc_56B3C"
       },
       "initializer_separation": {
         "caller": "sub_2A024",
@@ -280,7 +292,7 @@
         "initializer_gbr": "FFFF8A38",
         "initializer_return_pc": "0x056B24",
         "gbr_restore_delay_slot": "0x056B26",
-        "distinction": "sub_56AAA initializes a separate FFFF8A38 block and does not read 0x14EF4"
+        "distinction": "sub_56AAA initializes separate FFFF8A38 state and returns; the independent loc_56B3C calculation handler is reached as callback 56 of sub_20DCE."
       },
       "downstream_readers": [
         {
@@ -314,6 +326,6 @@
       ]
     }
   ],
-  "next_step": "Trace final working values at GBR+0x68/+0x6A and change flags +0x97/+0x98 into their first independent consumers; keep the physical domain unknown.",
+  "next_step": "Trace consumers of the first and second clamp results at FFFF8BCA/FFFF8BCC, then the four byte-level readers of later outputs FFFF8B70..FFFF8B73 to establish whether they converge on a labelled subsystem boundary. Do not promote donor units or semantics.",
   "donor_semantics_transferred": false
 }
