@@ -12,7 +12,7 @@ SC-2684	0x14EF4	0x057C20	UWORD	adjacent upper-bound read	[0x14EF6]	R0	upper boun
 SC-2684	0x14EF4	0x057C2A-0x057C2E	UWORD	adjacent lower-bound read	[0x14EFA]	R0/R4	lower bound for second computed value	pair relationship verified
 SC-2684	0x14EF4	0x057E20	UWORD	later handler output	R13 after intervening calculations	FFFF8B70	later output field in loc_56B3C state record; not direct copy of clamp limit	byte readers traced separately
 SC-2684	0x14EF4	0x057E24	UWORD	later handler output	R14 after intervening calculations	FFFF8B72	later output field in loc_56B3C state record; not direct copy of clamp limit	byte readers traced separately
-SC-2684	0x14EF4	0x2195C	U32 pointer	entry	pointer value 0x00056B38	loc_56B38 -> loc_56B3C	entry to handler; dispatching caller unresolved	call graph corrected
+SC-2684	0x14EF4	0x2195C	U32 pointer	entry	pointer value 0x00056B38	loc_56B38 -> loc_56B3C	entry to handler; sub_20DCE callback 56	call graph resolved
 SC-2684	0x14EF4	0x02A03A	call	initializer	call sub_56AAA	GBR=FFFF8A38 initialized; not 0x14EF4 reader	separate initialization path	verified distinction
 SC-2684	0x14EF4	0x02A034	call	state reset	call sub_57E62	GBR=FFFF8B64 record cleared	state block initialization	verified
 SC-2684	0x14EF4	0x041086	U8 read	FFFF8B70 high byte	shift left two; arithmetic contributes to UWORD store FFFF1014 at 0x041102	first output byte read by sub_40F18	byte-only consumer; units unresolved
@@ -39,3 +39,14 @@ SC-2684	0x14EF4	0x0250A8	call	interrupt caller	INT_TRAPA62 calls sub_20DCE	state
 SC-2684	0x14EF4	0x02120C	setup	callback dispatcher	R13=0x7A (122); R14=0x2187C	begin 122-entry callback iteration	dispatcher setup verified
 SC-2684	0x14EF4	0x021210-0x021218	indirect call loop	U32[R14]; jsr @R2; R14+=4; decrement count	callback table 0x2187C..0x21A60	invoke each of 122 callbacks	dispatch iteration verified
 SC-2684	0x14EF4	0x2195C	callback index	(0x2195C-0x2187C)/4 = 56	0x00056B38 -> loc_56B38 -> loc_56B3C	57th callback in sweep	caller chain resolved
+SC-2684	0x14EF4	0x057C1E	UWORD store	selected first signed intermediate	FFFF8BCA (GBR+0x66)	first channel clamp output	bound pair proven; domain unknown
+SC-2684	0x14EF4	0x057C3E	UWORD store	selected second signed intermediate	FFFF8BCC (GBR+0x68)	second channel clamp output	bound pair proven; domain unknown
+SC-2684	0x14EF4	0x057C54-0x057C56	UWORD multiply/divide	UWORD[SP+0x70] * 0x6400; divisor UWORD[FFFF8BCA]	sub_21AC0 returns signed R1/R0 quotient	first channel normalized ratio	unit/domain unknown
+SC-2684	0x14EF4	0x057C66	UWORD stage	first channel quotient or 0xFFFF on zero divisor	FFFF8BD2 (GBR+0x6E)	first ratio staging	operation verified
+SC-2684	0x14EF4	0x057C74-0x057C76	UWORD multiply/divide	UWORD[SP+0x74] * 0x6400; divisor UWORD[FFFF8BCC]	sub_21AC0 returns signed R1/R0 quotient	second channel normalized ratio	unit/domain unknown
+SC-2684	0x14EF4	0x057CA8	UWORD stage	second channel quotient or 0xFFFF on zero divisor	FFFF8BD4 (GBR+0x70)	second ratio staging	operation verified
+SC-2684	0x14EF4	0x057CAA-0x057CBA	UWORD cap	min(UWORD[FFFF8BD2], UWORD[0x917E])	FFFF8BD6 (GBR+0x72)	first ratio upper cap stage	numeric limit semantics unknown
+SC-2684	0x14EF4	0x057CBC-0x057CCA	UWORD cap	min(UWORD[FFFF8BD4], UWORD[0x917E])	FFFF8BD8 (GBR+0x74)	second ratio upper cap stage	numeric limit semantics unknown
+SC-2684	0x14EF4	0x057CD0-0x057CDE	UWORD floor/output	max(UWORD[FFFF8BD6], UWORD[0x9180])	FFFF2118	first capped ratio output	output pair target use open
+SC-2684	0x14EF4	0x057CE0-0x057CEC	UWORD floor/output	max(UWORD[FFFF8BD8], UWORD[0x9180])	FFFF211A	second capped ratio output	output pair target use open
+SC-2684	0x14EF4	0x020F5A	block copy	R2=FFFF2118; R1=FFFF2134; R0=0x1C delay slot	sub_22008 copies 28 bytes FFFF2118..FFFF2133 to FFFF2134..FFFF214F	first 4 bytes copied as output pair snapshot	receiver pair semantics open
