@@ -1,0 +1,27 @@
+ID	KIND	PC	OPCODE_BYTES	SOURCE_OR_BASE	EXPRESSION_OR_OPERATION	DESTINATION	WIDTH_BITS	CONDITION_OR_ROLE	STATUS
+E01	routine_setup	0x64E20-0x64E22	90 65 40 1E	word_64EEE=FFFFB2E0	Load and set GBR=FFFFB2E0	GBR	32	base for current-state and complement stores	PROVEN_ROM_BYTES
+E02	initial_input	0x64E24-0x64E2A	97 64 85 7F 66 0D C5 01	R7=FFFF9916; GBR=FFFFB2E0	A=U16[FFFF9934]; S=U16[FFFFB2E2]	R6=A; R5=S	16	UWORD inputs	PROVEN_ROM_BYTES
+E03	candidate_seed_gate	0x64E2E-0x64E40	36 53 8B 07 D6 38 84 66 C8 04 8B 03 D5 5A E0 7E 0D 55	A,S,U8[FFFF1E4A].bit2	If A>=S and bit2 clear: P=S -> U16[FFFF2F7E]	FFFF2F7E	16	else branch to sub_64FB6	PROVEN_CONTROL_FLOW
+E04	candidate_helper_boundary	0x64E42	B0 B8	sub_64FB6	Helper invoked when A<S OR FFFF1E4A.bit2 set	FFFF2F7E	16	candidate source outside this WO	OPEN_BOUNDARY
+E05	status_source	0x64E46-0x64E4E	92 54 E0 27 D4 2E 66 20 05 4C	U8[FFFF99F0]; U8[FFFF35F2]	Read source flag byte and existing status byte	R6,R5	8	status-preparation inputs	PROVEN_ROM_BYTES
+E06	status_condition_a	0x64E52-0x64E5A	60 63 C8 80 89 0F 60 63 C8 40 8B 0C	U8[FFFF99F0]	Require bit7 set and bit6 clear for status bit0 to clear	T	1	BT on bit7 test catches bit7 clear; BF on bit6 test catches bit6 set	PROVEN_CONTROL_FLOW
+E07	status_condition_b	0x64E5C-0x64E6E	96 4A E0 56 02 6C E6 64 32 62 8B 06 E0 1A 00 4C C8 08 8B 02	U8[FFFF858A]; U8[FFFF35E5]	Require FFFF858A>=0x64 and FFFF35E5.bit3 clear	T	8/1	otherwise status bit0 set	PROVEN_CONTROL_FLOW
+E08	status_write	0x64E70-0x64E80	60 53 A0 02 C9 FE 60 53 CB 01 97 39 65 03 E0 27 04 54	existing U8[FFFF35F2]	Clear bit0 only if E06 and E07 both pass; otherwise set bit0	FFFF35F2	8	status prepared before common validity checks	PROVEN_CONTROL_FLOW
+E09	lower_A_bound	0x64E82-0x64E90	85 7F D7 24 66 0D 62 71 62 2D 36 23 89 01	A=U16[FFFF9934]; ROM[0x91C6]	Require A>=0x003C; otherwise exit	A	16	ROM 0x91C6 bytes 00 3C	PROVEN_ROM_BYTES
+E10	upper_A_bound	0x64E94-0x64E9E	D5 21 62 51 62 2D 36 27 8B 01	A; ROM[0x91C2]	Require A<=0x03C4; otherwise exit	A	16	ROM 0x91C2 bytes 03 C4	PROVEN_ROM_BYTES
+E11	common_status_gate	0x64EA2-0x64EAE	E0 27 00 4C C8 01 8B 76 84 42 C8 04 89 6D	U8[FFFF35F2].bit0; U8[FFFF35CD].bit2	Require FFFF35F2.bit0==0 AND FFFF35CD.bit2==1	control path	1	otherwise exit before P/S direction selector	PROVEN_CONTROL_FLOW
+E12	candidate_and_state	0x64EB0-0x64EBC	DD 15 E0 7E 02 DD C5 01 65 2D 67 0D 35 73	P=U16[FFFF2F7E]; S=U16[FFFFB2E2]	Load UWORD P/S; compare P>=S	direction selector	16	P>=S increase; P<S decrease	PROVEN_CONTROL_FLOW
+E13	decrease_status_gate	0x64EC0-0x64EC8	DE 0F E0 14 80 EB 84 EC 20 08 8B 6F	R14=FFFF38DF	Write FFFF38EA=0x14; update only if U8[FFFF38EB]==0	decrease path	8	nonzero FFFF38EB exits with no state store	PROVEN_CONTROL_FLOW
+E14	decrease_arithmetic	0x64ECA-0x64EDA	77 E8 47 11 89 00 E7 00 E0 7E 02 DD 66 2D 37 62	S; P=U16[FFFF2F7E]	Q=(S>=24 ? S-24 : 0xFFFF); choose max_u16(P,Q)	R7	16	negative S-24 replaced with I VECT1 then UWORD compared	PROVEN_CONTROL_FLOW
+E15	decrease_store	0x64EE0-0x64EE6	60 73 C1 01 60 77 C1 20	GBR=FFFFB2E0; new R7	Write S'=max_u16(P,Q) to FFFFB2E2 and low16(NOT S') to FFFFB320	FFFFB2E2; FFFFB320	16 each	direct writer PC 64EE2; companion PC 64EE6	PROVEN_ROM_BYTES
+E16	decrease_status_finish	0x64EE8-0x64EEC	E0 96 A0 02 80 EC	R14=FFFF38DF	Write U8[FFFF38EB]=0x96	FFFF38EB	8	successful decrease path	PROVEN_CONTROL_FLOW
+E17	increase_status_setup	0x64F20-0x64F28	DE 87 E0 96 D4 87 80 EC C5 02	R14=FFFF38DF; GBR=FFFFB2E0	Write FFFF38EB=0x96; load U16[FFFFB2E4]	FFFF38EB; R2	8;16	beginning of P>=S branch	PROVEN_CONTROL_FLOW
+E18	increase_neighbor_limits	0x64F2A-0x64F4E	62 0D 84 46 E4 FF 65 23 75 02 64 4D 35 47 8F 02 66 03 A0 02 65 43 62 73 72 02 32 47 89 01 64 73 74 02	U16[FFFFB2E4]; S; U8[FFFF1E4A]	R5=min_u16(B2E4+2,FFFF); R4=min_u16(S+2,FFFF); save flags in R6	R5,R4,R6	16/8	two unsigned neighbour limits	PROVEN_CONTROL_FLOW
+E19	extra_bound_bypass	0x64F50-0x64F58	60 63 C8 08 8B 01 C8 04 8B 0A	U8[FFFF1E4A]	Skip extra checks iff bit3==0 AND bit2==1	control path	1	otherwise proceed to extra bounds	PROVEN_CONTROL_FLOW
+E20	extra_bound_1	0x64F5A-0x64F64	E0 8A 60 0C 02 DD 62 2D 32 56 89 15	U16[FFFF2F8A]; R5	Require U16[FFFF2F8A]<=min_u16(B2E4+2,FFFF)	control path	16	greater value exits	PROVEN_CONTROL_FLOW
+E21	extra_bound_2	0x64F66-0x64F6E	E0 7E 02 DD 66 2D 36 46 8B 10	P=U16[FFFF2F7E]; R4	Require P>min_u16(S+2,FFFF)	control path	16	not greater exits	PROVEN_CONTROL_FLOW
+E22	increase_status_gate	0x64F70-0x64F74	84 EB 20 08 8B 1A E7 00	U8[FFFF38EA]	Require FFFF38EA==0; nonzero exits	increase path	8	gate before increment	PROVEN_CONTROL_FLOW
+E23	increase_arithmetic	0x64F76-0x64F82	77 01 62 2D 37 26 8B 00 67 23	S	S'=min_u16(S+1,0xFFFF)	R7	16	increment one; unsigned saturate at 0xFFFF	PROVEN_CONTROL_FLOW
+E24	increase_store	0x64F82-0x64F8A	60 73 C1 01 60 77 A0 03 C1 20	GBR=FFFFB2E0; new R7	Write S' to FFFFB2E2; branch delay slot stores low16(NOT S') to FFFFB320	FFFFB2E2; FFFFB320	16 each	direct writer PC 64F84; complement PC 64F8A	PROVEN_ROM_BYTES
+E25	caller_context	0x64CD6	B0 9F	loc_64CC4	Direct BSR sub_64E18; surrounding order includes sub_64CEE before and sub_6502C after	sub_64E18	n/a	pointer-table word at 0x217C8 is 0x00064CC4; no cadence claim	PROVEN_STATIC_REFERENCE
+E26	unresolved	n/a	n/a	sub_64FB6; FFFF2F7E/2F8A/B2E4/9934 producers; other direct/indirect writers	Stop at bounded inputs and helper boundary	n/a	n/a	no physical semantics or global writer uniqueness claim	OPEN_BOUNDARY
