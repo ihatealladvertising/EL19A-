@@ -35,6 +35,7 @@ jobs:
       - name: Compile and build the bounded relational export
         run: |
           python3 -m py_compile tools/export_m4r_relational_a2l.py
+          python3 -m unittest -v tests/test_export_m4r_relational_a2l.py
           python3 tools/export_m4r_relational_a2l.py
       - name: Validate compression, source counts, target join and 0x110DA disposition
         run: |
@@ -53,17 +54,29 @@ jobs:
               p = out / name
               raw = p.read_bytes()
               assert len(raw) == meta["bytes"] and hashlib.sha256(raw).hexdigest() == meta["sha256"], name
-              assert raw[:2] == b"\\x1f\\x8b", name
+              assert raw[:2] == b"\x1f\x8b", name
           rel = out / "m4r_relational_a2l_v1.jsonl.gz"
           with gzip.open(rel, "rt", encoding="utf-8") as f:
               first = json.loads(next(f))
               assert first["record_type"] == "symbol" or first["record_type"] in ("compu_method", "compu_table", "record_layout", "function", "group")
           join = out / "m4r_el19a_target_join_v1.tsv.gz"
           with gzip.open(join, "rt", encoding="utf-8", newline="") as f:
-              rows = list(csv.DictReader(f, delimiter="\\t"))
+              rows = list(csv.DictReader(f, delimiter="\t"))
           assert any(r["target_address"] == "0X110DA" and r["donor_symbol"] == "Ctp_sta_off_ofs" for r in rows)
           assert all(r["is_target_proof"] == "False" for r in rows)
-          print(json.dumps({"counts": manifest["counts"], "compressed_outputs": manifest["outputs"]}, indent=2))
+          axis_manifest = json.loads((out / "m4r_axis_catalogue_manifest_v1.json").read_text())
+          assert axis_manifest["counts"]["rows"] == manifest["counts"]["axis_pts"]
+          assert axis_manifest["counts"]["rows"] == manifest["counts"]["axis_catalogue_rows"]
+          assert axis_manifest["counts"]["rows_by_source"] == {"M4R-746": 317, "M4R-712": 257}
+          assert axis_manifest["counts"]["all_rows_donor_only"] is True
+          with gzip.open(out / "m4r_axis_catalogue_v1.tsv.gz", "rt", encoding="utf-8", newline="") as f:
+              axis_rows = list(csv.DictReader(f, delimiter="\t"))
+          assert len(axis_rows) == axis_manifest["counts"]["rows"]
+          assert {r["source_key"] for r in axis_rows} == {"M4R-746", "M4R-712"}
+          assert all(r["is_target_proof"] == "False" and r["sh705x_compatible"] == "False" for r in axis_rows)
+          assert len({(r["source_key"], r["axis_symbol_id"]) for r in axis_rows}) == len(axis_rows)
+          assert any(r["axis_name"] == "Ctb_sta_tco" and r["input_quantity"] == "Vxx_tco" for r in axis_rows)
+          print(json.dumps({"counts": manifest["counts"], "axis_catalogue": axis_manifest["counts"], "compressed_outputs": manifest["outputs"]}, indent=2))
           PY
       - name: Retain the validated export as a workflow artifact
         uses: actions/upload-artifact@v4
@@ -72,6 +85,9 @@ jobs:
           path: |
             EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_v1.jsonl.gz
             EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_target_join_v1.tsv.gz
+            EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_axis_catalogue_v1.tsv.gz
+            EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_axis_catalogue_manifest_v1.json
+            EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/M4R_AXIS_CATALOGUE_V1.md
             EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_manifest_v1.json
           if-no-files-found: error
           retention-days: 90
@@ -87,6 +103,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_v1.jsonl.gz
           git add EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_target_join_v1.tsv.gz
+          git add EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_axis_catalogue_v1.tsv.gz
+          git add EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_axis_catalogue_manifest_v1.json
+          git add EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/M4R_AXIS_CATALOGUE_V1.md
           git add EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_manifest_v1.json
           if git diff --cached --quiet; then
             echo "M4R relational export is already current."

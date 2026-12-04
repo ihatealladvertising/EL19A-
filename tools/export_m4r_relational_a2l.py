@@ -736,7 +736,11 @@ def build() -> dict:
         "target_address", "donor_source", "donor_symbol", "match_class", "is_target_proof"
     ]
     gzip_tsv(join_path, join_rows, fields)
-    gzip_tsv(axis_catalogue_path, all_axis_catalogue_rows, AXIS_CATALOGUE_FIELDS)
+    axis_tsv_rows = [
+        {key: _json_cell(value) if isinstance(value, (list, dict)) else value for key, value in row.items()}
+        for row in all_axis_catalogue_rows
+    ]
+    gzip_tsv(axis_catalogue_path, axis_tsv_rows, AXIS_CATALOGUE_FIELDS)
 
     axis_source_keys = [x["source_key"] for x in summary_sources]
     axis_summary = axis_catalogue_summary(all_axis_catalogue_rows, axis_source_keys)
