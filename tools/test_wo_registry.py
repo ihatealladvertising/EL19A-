@@ -471,7 +471,7 @@ class TestWoRegistry(unittest.TestCase):
         )
         meta_text = rendered.split("<!-- WO_META_START -->", 1)[1].split("<!-- WO_META_END -->", 1)[0]
         meta = json.loads(meta_text)
-        self.assertEqual(meta["status"], "RESERVED")
+        self.assertEqual(meta["status"], "OPEN")
         self.assertEqual(meta["depends_on"], ["WO70000"])
         self.assertEqual(meta["branch"], "main")
         self.assertNotIn("claimed_at", meta)
@@ -479,5 +479,48 @@ class TestWoRegistry(unittest.TestCase):
         self.assertNotIn("target_scope", meta)
         self.assertNotIn("Claimed:", rendered)
         self.assertNotIn("Target Scope:", rendered)
+    def test_open_work_order_is_ownerless_and_discoverable(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = pathlib.Path(tmp) / "CONTROL"
+            cdir.mkdir()
+            pins = wr.load_pins(write_sample_pins(cdir))
+            (cdir / "WO90048.md").write_text(wr.render_init_wo(
+                wo_id="WO90048", title="Open claimable task", lane="standalone",
+                owner="", priority="P1", depends_on=[], branch="main",
+            ), encoding="utf-8")
+            self.assertEqual(wr.validate_repo(cdir, pins), [])
+            found = wr.discover_nonclosed_work_orders(cdir, pins)
+            self.assertEqual([(r.wo_id, r.status, r.owner) for r in found],
+                             [("WO90048", "OPEN", "")])
+            report = wr.render_nonclosed_work_orders(cdir, pins)
+            self.assertIn("OPEN and legacy RESERVED records are claimable", report)
+            self.assertIn("WO90048", report)
+
+    def test_open_work_order_rejects_a_preassigned_owner(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = pathlib.Path(tmp) / "CONTROL"
+            cdir.mkdir()
+            pins = wr.load_pins(write_sample_pins(cdir))
+            (cdir / "WO90048.md").write_text(wr.render_init_wo(
+                wo_id="WO90048", title="Incorrectly preclaimed task", lane="standalone",
+                owner="worker-a", priority="P1", depends_on=[], branch="main",
+            ), encoding="utf-8")
+            errors = wr.validate_repo(cdir, pins)
+            self.assertTrue(any("OPEN work orders must have an empty owner" in e for e in errors),
+                            msg=errors)
+
+    def test_in_progress_claim_requires_a_concrete_owner(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = pathlib.Path(tmp) / "CONTROL"
+            cdir.mkdir()
+            pins = wr.load_pins(write_sample_pins(cdir))
+            (cdir / "WO90048.md").write_text(wr.render_init_wo(
+                wo_id="WO90048", title="Claim must identify executor", lane="standalone",
+                owner="", priority="P1", depends_on=[], branch="main", status="IN_PROGRESS",
+            ), encoding="utf-8")
+            errors = wr.validate_repo(cdir, pins)
+            self.assertTrue(any("ambiguous or missing" in e and "owner" in e for e in errors), msg=errors)
+
+
 if __name__ == "__main__":
     unittest.main()

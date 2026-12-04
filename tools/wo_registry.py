@@ -40,7 +40,7 @@ WO_ID_RE = re.compile(r"^WO(\d+)$")
 TITLE_RE = re.compile(r"^#\s*WO(\d+)\s*[—–\-:]\s*(.+)$", re.M)
 KV_LINE_RE = lambda key: re.compile(rf"^\*\*{re.escape(key)}:\*\*\s*(.+)$", re.M)
 
-ALLOWED_STATUSES = {"RESERVED", "CLAIMED", "IN_PROGRESS", "BLOCKED", "CLOSED"}
+ALLOWED_STATUSES = {"OPEN", "RESERVED", "CLAIMED", "IN_PROGRESS", "BLOCKED", "CLOSED"}
 ALLOWED_PRIORITIES = {"P0", "P1", "P2", "P3", "HIGH"}
 # Preserve explicit legacy execution-slot labels only on completed historical WOs.
 LEGACY_CLOSED_LANES = {"legacy", "worker1", "worker2", "worker3"}
@@ -146,6 +146,8 @@ def normalize_legacy_status(raw_status: str) -> str:
     up = raw_status.upper()
     if any(tok in up for tok in ("CLOSED", "COMPLETE", "MERGED", "VERIFIED", "SUPERSEDED", "EXHAUSTED")):
         return "CLOSED"
+    if re.search(r"\bOPEN\b", up):
+        return "OPEN"
     if "BLOCKED" in up:
         return "BLOCKED"
     if any(tok in up for tok in ("CLAIMED", "IN PROGRESS", "INVESTIGATING", "ACTIVE")):
@@ -288,9 +290,9 @@ def render_nonclosed_work_orders(
         "# Non-Closed Work-Order Discovery",
         "",
         "> Read-only navigation view generated from current CONTROL/WO*.md files. "
-        "This is not an assignment queue or a claim that every candidate is live. "
-        "Verify each source report, supersession history, checkpoint and ownership "
-        "before continuing work.",
+        "This is a read-only discovery view, not a second queue. OPEN and legacy "
+        "RESERVED records are claimable; IN_PROGRESS records are owned by the "
+        "named owner; inspect ambiguous or legacy records before claiming.",
         "",
         f"Candidates: {len(records)} "
         f"(structured: {sum(r.has_meta and not r.meta_error for r in records)}, "
@@ -561,7 +563,10 @@ def validate_repo(
         # FIFO below, where the queue owner and lane must match the WO metadata.
 
         owner_clean = rec.owner.strip().lower()
-        if rec.status in {"CLAIMED", "IN_PROGRESS", "CLOSED"}:
+        if rec.status == "OPEN":
+            if owner_clean:
+                errors.append(f"{rec.path.name}: OPEN work orders must have an empty owner; claim by publishing IN_PROGRESS plus the executor ID")
+        elif rec.status in {"CLAIMED", "IN_PROGRESS", "CLOSED"}:
             if not owner_clean or owner_clean in banned_owners or "current session" in owner_clean or "this session" in owner_clean or owner_clean == "unclaimed":
                 errors.append(
                     f"{rec.path.name}: ambiguous or missing `owner` ({rec.owner!r}); "
@@ -657,7 +662,7 @@ def render_init_wo(
     depends_on: Optional[List[str]] = None,
     branch: str = "main",
     claimed_at: str = "",
-    status: str = "RESERVED",
+    status: str = "OPEN",
     lease_hours: int = 24,
 ) -> str:
     """Render a simple WO. Legacy scope/claim arguments are accepted but ignored."""
@@ -687,7 +692,7 @@ def render_init_wo(
         "- PROMOTE, RECONCILE or RECORD_ONLY, with a short reason.\n"
     )
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="EL19A Work-Order Ownership Validator & Register Builder")
+    parser = argparse.ArgumentParser(description="EL19A Work-Order Claim Metadata Validator")
     parser.add_argument("--control-dir", type=pathlib.Path, default=DEFAULT_CONTROL_DIR)
     parser.add_argument("--pins", type=pathlib.Path, default=DEFAULT_PINS_PATH)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -714,11 +719,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     p_init = sub.add_parser("init", help="Create a simple structured WO file in an assigned lane")
     p_init.add_argument("--lane", required=True)
-    p_init.add_argument("--owner", required=True)
+    p_init.add_argument("--owner", default="", help="Leave empty for an OPEN unclaimed work order; set only when claiming")
     p_init.add_argument("--title", required=True)
     p_init.add_argument("--priority", default="P1", choices=sorted(ALLOWED_PRIORITIES))
     p_init.add_argument("--depends-on", nargs="*", default=[])
-    p_init.add_argument("--status", default="RESERVED", choices=sorted(ALLOWED_STATUSES))
+    p_init.add_argument("--status", default="OPEN", choices=sorted(ALLOWED_STATUSES))
     p_init.add_argument("--wo-id", default=None, help="Explicit WOxxxxx ID (auto-allocated if omitted)")
     p_init.add_argument("--remote", action="store_true")
 
@@ -743,7 +748,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             for e in errs:
                 print(f"  - {e}", file=sys.stderr)
             return 1
-        print("VALIDATION PASS: checked WO metadata, queue ownership and dependency references.")
+        print("VALIDATION PASS: checked WO metadata, OPEN owner state, legacy queue structure and dependency references.")
         return 0
 
     if args.cmd == "rebuild":

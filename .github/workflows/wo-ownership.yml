@@ -28,7 +28,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Validate work-order metadata and FIFO ownership
+      - name: Validate work-order claim metadata and legacy compatibility
         run: python3 tools/wo_registry.py validate
 
       # Keep targeted regression feedback visible even when unrelated pre-existing
