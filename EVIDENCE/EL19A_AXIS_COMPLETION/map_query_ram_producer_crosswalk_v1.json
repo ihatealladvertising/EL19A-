@@ -34,7 +34,7 @@
     "FFFF98D8_report_v2": "8c88d2d7833d2c34fe10a308fc7fbf3849f4c60c",
     "FFFF2284_2286_address_correction": "2da7bb3889a1d3b7cce0fa76a693edf7c2fe3610",
     "FFFF28F8_report": "cf5a256797e83332609c041f77b8acea99222ce4",
-    "FFFF278A_278C_report": "03ccd2b2d7378919f9ef047616be44dbf003b458",
+    "FFFF278A_278C_report": "b764b41dc136e5c087288d179b386c8af8d6c634",
     "FFFF9878_report": "51f0bea0e2d8f123fb455e6f1461efbca719044b"
   },
   "explicit_limits": [
@@ -45,10 +45,10 @@
     "FFFF98D8 is now traced as a snapshot copy of FFFF998E; FFFF998E has two documented conditional writer paths (one from FFFF2284, one via sub_21AC0). The upstream FFFF2284 producer and snapshot freshness ordering remain unresolved.",
     "FFFF2284 now has a confirmed UWORD producer at 0x6F866 in the loc_6F69E weighted-lookup/clamp cascade. Its upstream inputs and the scheduling of the FFFF998E writer alternatives remain unresolved.",
     "The old FFFF23B8 / FFFF23BC effective-address claims at 0x6F866 / 0x6F7D0 are superseded by corrected UWORD destinations FFFF2284 / FFFF2286.",
-    "FFFF28F8 has a confirmed UWORD writer at 0x6F696. Its raw expression is max(0x8000, min(U16[FFFF28FA], lookup_0x10A34(query=U16[FFFF9890], axis=0x109B4))); FFFF28FA is updated by ROM[0x9684] according to FFFF1E07.bit4. Physical meanings and upstream producers remain unresolved.",
-    "FFFF278C has two conditional writer alternatives: FFFF9890 when FFFF362F.bit3 is set and sub_228F0(0x5C)==0; otherwise ROM[0x956E] or zero by FFFF860B.bit3. FFFF278A is selected by sub_228F0(0x5D) between 0x03E8 and ROM[0x956A]. Their physical semantics remain unresolved.",
     "Correct query/source chain: UWORD FFFF992E -> (sub_20DCE 0x20F48 copy, offset +0x18) -> UWORD FFFF9878. The direct 0x65226 writer is in sub_65174 with corrected EA FFFF992E; the old FFFF9946 and FFFF9890 interpretations are superseded.",
     "For `mov.w @(h'18,r6),r0` with R6=FFFF9860, opcode 0x856C encodes raw displacement 0x0C and scales it once to byte offset 0x18. The LST's h'18 annotation is already that byte offset; EA is FFFF9878, not FFFF9890.",
-    "FFFF992E = min(max(0, U16[FFFF9858] - U16[ROM 0x942E](8) - 6), ceiling), where ceiling is 1000 if ROM[0x8405].bit0 is set and 800 if clear, further forced to 800 by FFFF361B.bit2. FFFF9858's producer remains unresolved."
+    "FFFF992E = min(max(0, U16[FFFF9858] - U16[ROM 0x942E](8) - 6), ceiling), where ceiling is 1000 if ROM[0x8405].bit0 is set and 800 if clear, further forced to 800 by FFFF361B.bit2. FFFF9858's producer remains unresolved.",
+    "Correct FFFF9878 chain: sub_65174 writes UWORD FFFF992E at 0x65226; sub_20DCE copies FFFF992E to FFFF9878 at 0x20F48, offset +0x18. The FFFF9858 source producer remains unresolved.",
+    "The LST h'18 displacement annotation at 0x6F66A/0x6EACC is the already-scaled byte offset. Opcode 0x856C encodes raw displacement 0x0C, scaled once by MOV.W to 0x18; the corrected effective address is FFFF9878."
   ]
 }
