@@ -22,3 +22,13 @@ comparator_copy	0x0917D6-0x0917DA	R6 and arg+0xC pointer FFFF976C	U32[FFFF976C]	
 comparator_echo	0x0917EA	R0 unchanged from 0x0917D0	U32[FFFF9728]	U32	write same loaded value back to same source field; self-preserving echo, not producer	verified
 comparator_reset	0x091A8E	constant 0	U32[FFFF9728]	U32	sub_91A4A reset initializer	verified
 comparator_source_boundary	whole pinned LST	FFFF9728	no independent direct writer/base-user found	U32	computed/aliased runtime updates are not excluded	unresolved
+mode_gate_copy	0x021234	U8[FFFF1D3B]	U8[FFFF1CD1]	U8	post-loop sub_20DCE copies 0x6A bytes FFFF1D12->FFFF1CA8; +0x29 maps source to mode arg	verified_copy_writer; source producer unresolved
+mode_source_read	0x044E94	U8[FFFF1D3B]	sub_44E74 arithmetic	U8	combined with U8[FFFF1D13]/U8[FFFF1D1A] for bounded output	verified_read
+mode_source_read	0x059F50	U8[FFFF1D3B]	sub_59Fxx state path	U8	third direct read site in the larger state routine	verified_read; upstream writer unresolved
+mode_source_read	0x05B21E	U8[FFFF1D3B]	R13 then subtract U8[FFFF1D4C]	U8/signed intermediate	sub_5B1F4 clamps the difference before table/interpolation output	verified_read
+enable_gate_read	0x034AB6/0x034B2E	UWORD[FFFF85DA]	threshold compare <=0x18	UWORD	GBR=FFFF8534 +0xA6	verified_read
+enable_gate_read	0x035120/0x035156/0x035186	UWORD[FFFF85DA]	sub_35100 state threshold paths	UWORD	GBR=FFFF85C4 +0x16	verified_read
+enable_gate_writer_search	all direct GBR-relative word stores	FFFF85DA	no direct store under GBR=FFFF8534 or FFFF85C4	UWORD	exact direct store scan; computed/bulk update not excluded	bounded negative
+state_gate_read	0x0910F2	U32[FFFF97C8]	R7 threshold-table selector gate	U32	GBR=FFFF9714+0xB4; nonzero required	verified_read
+state_gate_read	0x09111A	U32[FFFF97D0]	R5 enable/availability gate	U32	GBR=FFFF9714+0xBC; nonzero required	verified_read
+state_gate_writer_search	all direct GBR-relative long stores	FFFF97C8/FFFF97D0	no store under GBR=FFFF9714 offsets +0xB4/+0xBC	U32	other bases only; computed/bulk update not excluded	bounded negative
