@@ -52,4 +52,16 @@ At `0x0911BC`, the caller tests R7. If R7 is zero, it skips the 0x110DA threshol
 
 ## Remaining boundaries
 
-Trace the stack-passed mode/enable values, the producer/domain of `U32[FFFF9714+0x58]`, and the first independent consumers of `FFFF1BC5/1BC6/1BC7` and `FFFF9768`. The alternate `FFFF9B20+0` source also remains an explicit provenance boundary. No curve unit/physical output domain is assigned; no M4R semantics or XML changes.
+Trace the upstream writer/domain of `U32[FFFF9728]` (copied by `sub_915A4` to comparator field `FFFF976C`), the state producers of selector `U32[FFFF97C8]` and guard `U32[FFFF97D0]`, and independent readers of `FFFF1BC5/1BC6/1BC7`. The two stack gates and the `FFFF9768` first consumer are now resolved. The alternate `FFFF9B20+0` source also remains an explicit provenance boundary. No curve unit/physical output domain is assigned; no M4R semantics or XML changes.
+
+
+## 2026-12-04 — caller inputs and comparator producer correction
+
+A raw listing re-read corrects the earlier caller register notes:
+- Comparator operand is **U32[FFFF976C]**, not FFFF975C. It is loaded at PC `0x0910CE` from GBR=`FFFF9714` + `0x58`, moved through R13/R6, then copied by `sub_91510` into R8.
+- The operand is prepared by `sub_915A4`, called at `0x0910CA`. The caller places `FFFF976C` in sub_915A4's stack argument +0xC at `0x091070`; the callee loads `U32[FFFF9728]` at `0x0917D0` and writes it to the supplied pointer at `0x0917DA`. Thus the comparison value is a copied state word, not a value directly loaded at 0x090FD4. The initializer `sub_91A4A` sets `FFFF9728` to `0xFFFFFFFF` at `0x091A8E`; dynamic runtime updates of that word remain to be established.
+- R5 is `U32[FFFF97D0]` (GBR+0xBC), read at `0x09111A`, nonzero guard.
+- R7 is `U32[FFFF97C8]` (GBR+0xB4), read at `0x0910F2`, nonzero selector for the `0x110DA` branch. The byte `U8[FFFF1992]` was used earlier as an input to `sub_915A4` and is overwritten in R7 at `0x0910F6`; it is not the selector consumed by `sub_91510`.
+- Stack mode arg +0 comes from `U8[FFFF1CD1]` (loaded at `0x09108C`, staged at SP+3 at `0x091096`) and must equal 1.
+- Stack enable arg +4 uses the low byte `U8[FFFF85DB]` of `UWORD[FFFF85DA]` (word loaded at `0x0910A0`, staged at SP+6 at `0x0910A8`) and must be nonzero.
+- Output longword `FFFF9768` is consumed after the call: PC `0x091128` loads it and `0x09112A` copies it to `FFFF3370+0x38`. The three flag/status bytes `FFFF1BC5/1BC6/1BC7` remain unresolved beyond their writes.
