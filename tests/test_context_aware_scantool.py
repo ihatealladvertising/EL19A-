@@ -161,7 +161,7 @@ class ContextAwareScanCliTests(unittest.TestCase):
             )
             for name in index_files:
                 with (index_dir / name).open("w", encoding="utf-8", newline="") as stream:
-                    writer = csv.writer(stream, delimiter="\\t")
+                    writer = csv.writer(stream, delimiter="\t")
                     writer.writerow(["field_a", "field_b"])
                     writer.writerow(["value_a", "value_b"])
             listing_sha = hashlib.sha256(listing.read_bytes()).hexdigest()
