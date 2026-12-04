@@ -59,27 +59,39 @@ The helper's entry contract is R2=source, R1=destination, R0=length. At 0x22466 
 
 This reconciles the apparent contradiction in WO70085 and earlier direct-store scans: the scans correctly found no direct literal, displacement, register-indexed or GBR-relative store instruction to FFFF849A, but the block-copy helper writes it indirectly. The direct-store negative does not exclude a call-mediated memory copy.
 
-### 3.2 Source-byte producer — FFFF84A4
+### 3.2 Source-byte producer — FFFF84A4 (corrected by WO90033)
 
-WO65248 traces the source byte writer:
+The previous v1 attribution of the PC 0x3798E writer to sub_3723C was an index/function-span error. The pinned listing and WO65128 establish that PC 0x3798E is inside the distinct ISR entry loc_37424, reached from vector-table entry 0x21750. The loc_37424 prologue begins at 0x37424 and its epilogue returns at 0x379A4. The separate sub_3723C routine ends at 0x373D4.
 
-- sub_3723C at 0x3796C–0x3798E obtains UWORD[FFFF97F4] and a scaled R5-derived operand.
-- It calls sub_21BE4 at 0x3797A for a quotient calculation.
-- The quotient is clamped to the unsigned-byte ceiling 0xFF at 0x3797E–0x3798A.
-- 0x3798C loads literal address FFFF84A4.
-- 0x3798E stores the result byte: U8[FFFF84A4] = clamped quotient.
+The source-byte calculation at the end of loc_37424 is:
 
-Therefore the exact source path is:
+| PC | Exact operation | Proven state |
+|---|---|---|
+| 0x3796C | Load literal pointer 0x97F4 into R6 | R6 = ROM address 0x97F4 |
+| 0x3796E–0x37978 | Shift/move R5 through R1 | R1 = R5 × 128 |
+| 0x37974 | mov.w @R6,R2 | R2 = ROM UWORD[0x97F4] = 0x78C2 (image bytes 78 C2; WO65163) |
+| 0x3797A | JSR sub_21BE4 | Calls the unsigned-division helper |
+| 0x3797C | JSR delay slot: extu.w R2,R0 | Executes before helper entry; R0 = 0x78C2 |
+| helper entry | sub_21BE4 | R0 = 0x78C2 divisor; R1 = 128 × R5; helper result returns in R0 |
+| 0x3797E–0x3798A | Unsigned-byte ceiling check/clamp | Helper result is limited to 0xFF and staged in R6 |
+| 0x3798C–0x3798E | Load FFFF84A4; store byte | U8[FFFF84A4] = capped helper result |
 
-U16[FFFF97F4] and the sub_3723C R5-derived operand
-→ sub_21BE4 quotient
-→ clamp to 0..255
-→ U8[FFFF84A4] at 0x3798E
+The delay-slot distinction matters: 0x3797C is not a post-return normalization. On SH-2, the instruction in a JSR delay slot runs before the callee begins. R2 was loaded with the ROM divisor at 0x37974, so the delay slot places that value into R0 before sub_21BE4 executes. The value reaching the helper is formed by an unsigned-division routine from the two verified operands above.
+
+R5's upstream producer and physical meaning are not established by this trace. The CAN Mode 01 PID $43 serializer reads the same byte and emits a doubled two-byte representation under its gate, but this consumer-side diagnostic association does not establish the source byte's engineering units or identify the physical purpose of curve 0x0EBE8.
+
+Therefore the verified source chain is:
+
+R5 (upstream source/domain unresolved), scaled by 128 into R1
++ ROM UWORD[0x97F4] = 0x78C2 loaded into R2 and copied to R0 by the JSR delay slot
+→ sub_21BE4 unsigned-division result in R0
+→ cap to 0xFF
+→ U8[FFFF84A4] written by loc_37424 at 0x3798E
 → 10-byte snapshot copy in sub_20DCE
 → U8[FFFF849A]
 → R6 query for curve 0x0EBE8 / axis 0x0E09A.
 
-The full engineering interpretation of UWORD[FFFF97F4], the other quotient operand, and the resulting byte is not established here.
+No physical conversion or donor semantic follows from this arithmetic.
 
 ## 4. Independent diagnostic use of the exact source byte
 
@@ -135,3 +147,8 @@ No repeated exhaustive direct-store scan, RAM census, shared xref regeneration, 
 **Remaining unresolved:** engineering-unit semantics and update cadence of the quotient-derived FFFF84A4 byte; physical purpose of the 0x0EBE8 curve; physical role of FFFF1C8C and its downstream consumers.
 
 **No ROM, LST, target axis vector, query register, calibration address register, calibration XML, donor A2L/calibration input, shared index, or tooling was modified.**
+
+
+## WO90033 erratum — writer boundary and JSR delay slot
+
+The 0x3798E writer is inside ISR entry loc_37424 (vector 0x21750), not sub_3723C. The JSR at 0x3797A enters sub_21BE4 with R0=0x78C2 and R1=128×R5 because 0x3797C is the JSR delay slot. The helper's result is returned in R0, capped to 0xFF, and written to FFFF84A4. R5's upstream producer and physical meaning remain unresolved. See EL19A_0E09A_WRITER_ERRATUM_V1.md for the detailed instruction table. The M4R TCO/Celsius match remains structural-only.
