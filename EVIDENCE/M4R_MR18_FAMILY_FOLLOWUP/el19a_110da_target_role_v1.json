@@ -1,6 +1,6 @@
 {
   "schema": "el19a_110da_target_role_v1",
-  "status": "CONDITIONAL_THRESHOLD_ROLE_AND_CALLER_CONTRACT_ESTABLISHED_UPSTREAM_FIELDS_OPEN",
+  "status": "CONDITIONAL_THRESHOLD_ROLE_ESTABLISHED_CALLER_GATE_PRODUCERS_BOUNDED",
   "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
   "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
   "axis": {
@@ -220,7 +220,142 @@
         "next_store_pc": "0x091130",
         "next_destination": "FFFF97AE"
       }
-    ]
+    ],
+    "mode_gate_source": {
+      "caller": "sub_90EA4",
+      "source": "U8[FFFF1D3B]",
+      "destination": "U8[FFFF1CD1]",
+      "stack_arg": "+0 low byte",
+      "source_copy": {
+        "function": "sub_20DCE",
+        "trigger": "INT_TRAPA62",
+        "after_callback_loop": true,
+        "copy_setup_pc": "0x021224-0x021232",
+        "length_bytes": 106,
+        "source": "FFFF1D12",
+        "destination": "FFFF1CA8",
+        "call_pc": "0x021234",
+        "helper": "sub_2245C",
+        "helper_pointer_loaded_pc": "0x020E18",
+        "source_field_offset": "0x29",
+        "destination_field_offset": "0x29",
+        "result": "U8[FFFF1CD1] = U8[FFFF1D3B]"
+      },
+      "source_field_direct_reads": [
+        "0x044E94",
+        "0x059F50",
+        "0x05B21E"
+      ],
+      "source_field_direct_writers_found": false,
+      "known_use_sites": [
+        {
+          "function": "sub_44E74",
+          "pc": "0x044E94",
+          "effect": "contributes with FFFF1D13/1D1A to bounded byte output at FFFF1E73"
+        },
+        {
+          "function": "sub_5B1F4",
+          "pc": "0x05B21E",
+          "effect": "subtracts FFFF1D4C then clamps and feeds table/interpolation path"
+        }
+      ],
+      "upstream_producer_or_domain": "unresolved"
+    },
+    "enable_gate_source": {
+      "word": "UWORD[FFFF85DA]",
+      "low_byte": "U8[FFFF85DB]",
+      "required_value": 0,
+      "readers": [
+        {
+          "pc": "0x034AB6",
+          "GBR": "FFFF8534",
+          "offset": "0xA6",
+          "context": "sub_34A90 family compares word <=0x18"
+        },
+        {
+          "pc": "0x034B2E",
+          "GBR": "FFFF8534",
+          "offset": "0xA6",
+          "context": "conditional secondary branch also compares word <=0x18"
+        },
+        {
+          "pc": "0x035120",
+          "GBR": "FFFF85C4",
+          "offset": "0x16",
+          "context": "sub_35100 threshold/flag calculation"
+        },
+        {
+          "pc": "0x035156",
+          "GBR": "FFFF85C4",
+          "offset": "0x16",
+          "context": "sub_35100 second threshold calculation"
+        },
+        {
+          "pc": "0x035186",
+          "GBR": "FFFF85C4",
+          "offset": "0x16",
+          "context": "sub_35100 alternate threshold calculation"
+        }
+      ],
+      "direct_writer_search": {
+        "checked_stores": [
+          "mov.w rN,@(h'16,gbr)",
+          "mov.w rN,@(h'A6,gbr)",
+          "exact FFFF85DA literal stores"
+        ],
+        "stores_with_target_GBR_found": 0,
+        "unrelated_GBR_bases": [
+          "FFFF8000",
+          "FFFF1798",
+          "FFFF8E54",
+          "FFFF2D2C",
+          "FFFFB4A8",
+          "FFFF9350",
+          "FFFF3B88",
+          "FFFFA058",
+          "FFFFB2C4",
+          "FFFF2F00",
+          "FFFF8B64"
+        ],
+        "computed_or_bulk_update": "not excluded"
+      },
+      "upstream_producer_or_domain": "unresolved"
+    },
+    "state_gates": {
+      "selector": {
+        "address": "FFFF97C8",
+        "width": "U32",
+        "read_pc": "0x0910F2",
+        "GBR": "FFFF9714",
+        "offset": "0xB4",
+        "required": "nonzero"
+      },
+      "comparator_availability": {
+        "address": "FFFF97D0",
+        "width": "U32",
+        "read_pc": "0x09111A",
+        "GBR": "FFFF9714",
+        "offset": "0xBC",
+        "required": "nonzero"
+      },
+      "direct_writer_search": {
+        "checked_stores": [
+          "mov.l rN,@(h'B4,gbr)",
+          "mov.l rN,@(h'BC,gbr)"
+        ],
+        "stores_with_GBR_FFFF9714_found": 0,
+        "unrelated_GBR_bases": [
+          "FFFF897C",
+          "FFFF8B64",
+          "FFFF8D5C",
+          "FFFF8E54",
+          "FFFF9728",
+          "FFFF2150"
+        ],
+        "computed_or_bulk_update": "not excluded"
+      },
+      "upstream_producer_or_domain": "unresolved"
+    }
   },
   "alternate_branch": {
     "branch_control": "After sub_91510, sub_90EA4 recomputes R7 using U32[FFFF97D0], query byte R6, U8[FFFF974C], U32[FFFF9720], UWORD[FFFF9738], and U32[FFFF9724]. At 0x0911BC, R7==0 selects this separate curve; nonzero skips it.",
@@ -288,7 +423,10 @@
     "Upstream producers of gate fields U32[FFFF97C8] and U32[FFFF97D0] remain open.",
     "The later independent consumers of FFFF97A4, FFFF97AD, FFFF97AE and FFFF33A8 remain open.",
     "Upstream producer and physical meaning of alternate input FFFF9B20+0 remain open.",
-    "Engineering unit/domain of 0x110DA result remains unknown."
+    "Engineering unit/domain of 0x110DA result remains unknown.",
+    "Mode byte U8[FFFF1CD1] is filled by a post-callback 0x6A-byte copy from U8[FFFF1D3B], but the source field has no direct store among its three exact load xrefs; computed/aliased upstream producer/domain remains unresolved.",
+    "Enable gate UWORD[FFFF85DA] is read at five sites; direct GBR-relative stores do not target that absolute address. Computed/aliased or bulk initialization source remains unresolved.",
+    "State gates U32[FFFF97C8] and U32[FFFF97D0] are read under GBR=FFFF9714; the direct same-base store scan found no writer, leaving external/copy/computed producer unresolved."
   ],
   "donor_semantics_transferred": false,
   "xml_changed": false,
