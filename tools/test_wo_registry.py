@@ -378,7 +378,7 @@ class TestWoRegistry(unittest.TestCase):
             ), encoding="utf-8")
             self._write_live_queue(cdir, ["WO70039"])
             errors = wr.validate_repo(cdir, pins)
-            self.assertTrue(any("missing dependency WO79999" in error for error in errors), msg=errors)
+            self.assertTrue(any("WO70039.md: missing dependency WO79999" in error for error in errors), msg=errors)
             dash = wr.build_dashboard_markdown(cdir, pins)
             self.assertNotIn("MISSING_DEPS", dash)
 
@@ -403,10 +403,13 @@ class TestWoRegistry(unittest.TestCase):
                 "<!-- WO_QUEUE_DATA_START -->\n" + json.dumps(queue) + "\n<!-- WO_QUEUE_DATA_END -->\n",
                 encoding="utf-8",
             )
-            errors = wr.validate_repo(cdir, pins)
-            joined = "\n".join(errors)
+            # The retired FIFO helper can still describe legacy inconsistencies,
+            # but the protected file is not an assignment/claim gate.
+            legacy_diagnostics = wr.validate_live_queues(cdir, pins, wr.load_all_wos(cdir, pins))
+            joined = "\n".join(legacy_diagnostics)
             self.assertIn("owner mismatch", joined)
             self.assertIn("already assigned", joined)
+            self.assertEqual(wr.validate_repo(cdir, pins), [])
 
     def test_claimed_work_order_is_not_blocked_by_dependency_readiness_check(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -524,6 +527,30 @@ class TestWoRegistry(unittest.TestCase):
             ), encoding="utf-8")
             errors = wr.validate_repo(cdir, pins)
             self.assertTrue(any("ambiguous or missing" in e and "owner" in e for e in errors), msg=errors)
+
+
+    def test_stale_legacy_fifo_does_not_gate_open_claims(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = pathlib.Path(tmp) / "CONTROL"
+            cdir.mkdir()
+            pins = wr.load_pins(write_sample_pins(cdir))
+            (cdir / "WO90054.md").write_text(wr.render_init_wo(
+                wo_id="WO90054", title="Open task", lane="aistudio",
+                owner="", priority="P1", depends_on=[], status="OPEN",
+            ), encoding="utf-8")
+            stale = {
+                "schema": "wo-queue-v1",
+                "queues": [
+                    {"slot": "Old Worker", "owner": "former-worker", "lane": "git-1",
+                     "work_orders": ["WO90054"]},
+                ],
+            }
+            (cdir / "active_work_orders.md").write_text(
+                "<!-- WO_QUEUE_DATA_START -->\n" + json.dumps(stale)
+                + "\n<!-- WO_QUEUE_DATA_END -->\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(wr.validate_repo(cdir, pins), [])
 
 
 if __name__ == "__main__":

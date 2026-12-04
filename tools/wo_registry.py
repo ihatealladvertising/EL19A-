@@ -395,7 +395,7 @@ def validate_live_queues(
     pins: Dict[str, Any],
     records: Sequence[WorkOrderRecord],
 ) -> List[str]:
-    """Validate FIFO structure, ownership, lifecycle and dependency references."""
+    """Return legacy FIFO diagnostics for forensic use only; not a dispatch authority."""
     register_path = control_dir / "active_work_orders.md"
     if not register_path.exists():
         return []
@@ -500,7 +500,9 @@ def validate_repo(
                 )
 
     records = load_all_wos(control_dir, pins)
-    errors.extend(validate_live_queues(control_dir, pins, records))
+    # The protected FIFO document is legacy compatibility material. Its slots,
+    # order, owners and lifecycle snapshots do not assign work or block claims.
+    known_wo_ids = {rec.wo_id for rec in records}
     seen_ids: Dict[str, pathlib.Path] = {}
     banned_owners = {t.strip().lower() for t in pins.get("banned_owner_tokens", [])}
     lanes = pins.get("lanes", {})
@@ -555,10 +557,8 @@ def validate_repo(
 
         if rec.lane not in lanes and not (rec.status == "CLOSED" and rec.lane in LEGACY_CLOSED_LANES):
             errors.append(f"{rec.path.name}: unknown `lane` {rec.lane!r} (valid: {sorted(lanes)}; legacy slot labels are accepted only for CLOSED records)")
-        # Lane ranges allocate new IDs; they are not immutable ownership partitions.
-        # Transferred/reserved WOs may retain their original owner lane after receiving
-        # a coordinator ID. Actual worker assignment is validated against the live
-        # FIFO below, where the queue owner and lane must match the WO metadata.
+        # Lane is an ID/allocation namespace, not an execution permission or claim.
+        # The WO record itself carries the only live owner state.
 
         owner_clean = rec.owner.strip().lower()
         if rec.status == "OPEN":
@@ -582,6 +582,8 @@ def validate_repo(
                     errors.append(f"{rec.path.name}: invalid `depends_on` entry {dep!r}")
                 elif dep == rec.wo_id:
                     errors.append(f"{rec.path.name}: cannot depend on self ({dep})")
+                elif rec.status != "CLOSED" and dep not in known_wo_ids:
+                    errors.append(f"{rec.path.name}: missing dependency {dep}")
 
     return errors
 
@@ -641,7 +643,7 @@ def build_dashboard_markdown(
         "> This file is no longer an operational control. Do not use generated "
         "READY/WAITING states, lease health or target-scope locks to dispatch or "
         "block work.\n\n"
-        "Use CONTROL/active_work_orders.md for the live FIFO, "
+        "Use each CONTROL/WO<ID>.md record for lifecycle and claim state, "
         "CONTROL/WORKER_PROTOCOL.md for execution and "
         "CONTROL/INTEGRATION_PROCEDURE.md for publication.\n"
     )
@@ -697,10 +699,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     p_discover = sub.add_parser(
         "discover-open",
-        help="List all non-CLOSED WO report candidates across queues and standalone work (read-only)",
+        help="List all non-CLOSED WO report candidates in the global pool (read-only)",
     )
 
-    p_val = sub.add_parser("validate", help="Validate WO metadata, queue ownership and references (not readiness or scope locks)")
+    p_val = sub.add_parser("validate", help="Validate WO metadata and dependency references; ignore legacy FIFO dispatch state")
     p_val.add_argument("--changed-files", nargs="*", default=[])
     p_val.add_argument("--forbid-register-edit", action="store_true")
     p_val.add_argument("--allow-pins-edit", action="store_true")
@@ -746,7 +748,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             for e in errs:
                 print(f"  - {e}", file=sys.stderr)
             return 1
-        print("VALIDATION PASS: checked WO metadata, OPEN owner state, legacy queue structure and dependency references.")
+        print("VALIDATION PASS: checked WO metadata and dependency references; legacy FIFO state is non-authoritative.")
         return 0
 
     if args.cmd == "rebuild":
