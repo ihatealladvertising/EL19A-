@@ -123,3 +123,42 @@ Before calculating the new ratio outputs, `loc_56B3C` compares the two UWORDs in
 - Channel 2: `0x057B44` reads `UWORD[FFFF2136]` and compares it with `UWORD[0x917E]`; the alternate branch at `0x057B60` compares it with `UWORD[0x9180]`. These outcomes are combined with `GBR+0xB8` and the sign/state value in R10; status byte `GBR+0xB1` is written at `0x057B76`.
 
 A separate call at `0x020F5A` copies the 28-byte block `FFFF2118..FFFF2133` to `FFFF2134..FFFF214F`; thus the generated pair at `FFFF2118/FFFF211A` and the pair read at `FFFF2134/FFFF2136` are corresponding fields in two block buffers. This supports a persistent state/snapshot comparison interpretation at the dataflow level. The exact ordering between that copy operation and the `INT_TRAPA62` callback sweep is not established here, so the source buffer may reflect a previous completed update or another scheduler phase; do not claim a cycle order.
+
+
+## 2026-12-04 — final bounded consumer and scheduler-order reconciliation
+
+### SC-2680 (0x14ED4) — output pair and persistent-field boundary
+
+The conditional output pair is selected into the two-element working pair at GBR+0/+2 in the caller loop (0x055D00–0x055DC8). The loop reads UWORD[SP+0x50+2*R7] at 0x055D78 and conditionally stores it at GBR+2*R7 at 0x055DB2; the pair is bounded independently:
+- 0x055DD8–0x055DE6: first member upper-capped by UWORD[0x9184], stored at GBR+0x64;
+- 0x055DE8–0x055E08: second member receives the same upper cap, stored at GBR+0x66;
+- 0x055E0C–0x055E20: first member is floored by UWORD[0x9182], final stored at GBR+0x68;
+- 0x055E22–0x055E2C: second member is floored by UWORD[0x9182], final stored at GBR+0x6A.
+
+With GBR=FFFF8A34, the final pair is FFFF8A9C/FFFF8A9E. The routine compares each final word against the corresponding input/current word at FFFF8A34/FFFF8A36 and writes flags:
+- 0x055E3C → FFFF8ACB = 1 iff first final word differs from the original first word;
+- 0x055E4C → FFFF8ACC = 1 iff second final word differs from the original second word.
+
+The separate initializer sub_56AAA sets GBR=FFFF8A38, then loads R6 with absolute FFFF8A34 at 0x056AB6 and writes the default word 0x6400 to FFFF8A34 and FFFF8A36 at 0x056AC6/0x056AC8. The first default equals raw 0x14ED4 (0x6400); this is a cross-routine default-value correspondence, not proof of physical units.
+
+**Static consumer boundary:** in the pinned listing, the only routine proven to set GBR=FFFF8A34 is sub_55518; it writes the final pair and change flags and uses those fields internally for its own comparisons. The other code occurrences of offsets GBR+0x68/0x6A/0x97/0x98 execute under different GBR bases. No independent consumer of absolute FFFF8A9C/FFFF8A9E/FFFF8ACB/FFFF8ACC is established by the direct/static xref pass. The caller resumes with GBR restored to FFFF33CC and does not directly read those final fields in its continuation. Keep their physical domain unresolved; do not infer it from the donor-side rpm collisions.
+
+### SC-2684 (0x14EF4) — prior-snapshot ordering and status-byte consumers
+
+The previous/receiving block ordering is now exact. In sub_20DCE, called from INT_TRAPA62:
+1. At 0x020F54–0x020F58, R2 is set to source FFFF2118, R1 to destination FFFF2134, and R6 to sub_22008.
+2. The call occurs at 0x020F5A; the delay slot at 0x020F5C sets byte count 0x1C.
+3. sub_22008 dispatches an unrolled longword copy, transferring 28 bytes from FFFF2118..FFFF2133 to FFFF2134..FFFF214F.
+4. Only after the remaining update steps does sub_20DCE start the 122-entry callback loop at 0x02120E using pointer table base 0x2187C. Entry index 56 is ROM slot 0x2195C = 0x00056B38, which branches to loc_56B3C.
+
+Therefore, for this callback pass, the handler reads FFFF2134/FFFF2136 as the **pre-sweep snapshot** of the previous FFFF2118/FFFF211A output pair. The old “scheduler ordering unknown” note is superseded by this direct instruction order.
+
+Status outputs:
+- Channel-1 status is stored at 0x057B2C to GBR+0xB0 = FFFF8C14. The same handler reads it at 0x057B78 and tests >= 1 at 0x057B7C; this determines whether the subsequent GBR+0x24 value is zero or taken from GBR+0x2C before downstream output formation.
+- Channel-2 status is stored at 0x057B76 to GBR+0xB1 = FFFF8C15. No load from GBR+0xB1 is present in this FFFF8B64 handler. Other literal GBR+0xB1 load sites in the image run with other GBR bases and are not evidence of a read from FFFF8C15. The reset helper sub_57E62 also does not initialize offsets +0xB0/+0xB1.
+
+**Terminal boundary:** FFFF8C14 has a proven same-handler consumer; the first independent consumer of FFFF8C15 is not identified. The ratio output pair has a proven prior-cycle snapshot comparison and status-generation path, but its ultimate physical unit/domain is still not established. No donor unit is transferred.
+
+### WO90035 closeout decision
+
+The bounded task is complete: both scalars have target-side runtime roles, caller/output staging, clamp/limit relationships, first meaningful readers where present, and explicit static unresolved endpoints where no independent reader was proven. The remaining unknowns are physical ECU domain and downstream consumer(s) beyond the pinned direct-reference boundary; they are recorded rather than guessed. No XML/calibration semantics changed.
