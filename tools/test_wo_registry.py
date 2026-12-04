@@ -276,6 +276,8 @@ class TestWoRegistry(unittest.TestCase):
             self.assertIn("legacy/unstructured", report)
             self.assertNotIn("WO90036", report)
             self.assertIn("not an assignment queue", report)
+            self.assertIn("\n| Work order |", report)
+            self.assertTrue(report.endswith("\n"))
 
     def test_real_repository_wos_parse_and_validate_cleanly(self) -> None:
         real_control = wr.DEFAULT_CONTROL_DIR

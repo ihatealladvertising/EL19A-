@@ -299,7 +299,7 @@ def render_nonclosed_work_orders(
     ]
     for rec in records:
         metadata = "malformed" if rec.meta_error else ("structured" if rec.has_meta else "legacy/unstructured")
-        title = rec.title.replace("|", "/").replace("\\n", " ").strip()
+        title = rec.title.replace("|", "/").replace("\n", " ").strip()
         fields = [
             rec.wo_id,
             rec.status or "UNKNOWN",
@@ -314,7 +314,7 @@ def render_nonclosed_work_orders(
             lines.append(f"<!-- {rec.wo_id} metadata error: {rec.meta_error.replace('--', '—')} -->")
     if not records:
         lines.append("| — | CLOSED | — | — | — | — | No non-closed report records found |")
-    return "\\n".join(lines) + "\\n"
+    return "\n".join(lines) + "\n"
 
 
 def load_live_queue_config(control_dir: pathlib.Path) -> Optional[Dict[str, Any]]:
