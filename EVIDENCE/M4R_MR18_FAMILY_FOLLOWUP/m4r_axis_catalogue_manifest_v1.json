@@ -1,0 +1,75 @@
+{
+  "counts": {
+    "all_rows_donor_only": true,
+    "axes_with_characteristic_references": 563,
+    "axes_with_function_def_ref_associations": 574,
+    "axes_with_function_list_membership": 0,
+    "axes_with_group_associations": 0,
+    "characteristic_reference_edges": 2008,
+    "conversion_disposition": {
+      "CONVERSION_TABLE_RETAINED_NOT_APPLIED": 3,
+      "NO_COMPU_METHOD_DECLARED": 17,
+      "RAT_FUNC_INVERTIBLE_AFFINE": 554
+    },
+    "duplicate_axis_address_groups": {},
+    "duplicate_axis_name_groups": {},
+    "input_measurement_match_status": {
+      "NO_EXACT_MEASUREMENT_MATCH": 24,
+      "NO_INPUT_QUANTITY_DECLARED": 17,
+      "ONE_EXACT_MEASUREMENT_MATCH": 533
+    },
+    "physical_monotonicity": {
+      "INSUFFICIENT_POINTS": 574
+    },
+    "raw_data_status": {
+      "RAW_DATA_NOT_AVAILABLE": 574
+    },
+    "raw_monotonicity": {
+      "INSUFFICIENT_POINTS": 574
+    },
+    "rows": 574,
+    "rows_by_source": {
+      "M4R-712": 257,
+      "M4R-746": 317
+    },
+    "rows_with_unresolved_reasons": 574
+  },
+  "interpretation_rules": [
+    "One row is retained for every parsed source-scoped AXIS_PTS declaration; duplicate names and addresses are not collapsed.",
+    "AXIS_PTS declarations, CHARACTERISTIC AXIS_DESCR references, FUNCTION_LIST links, FUNCTION DEF/REF links, GROUP links and MEASUREMENT joins are distinct relations.",
+    "MEASUREMENT links are exact-name, source-scoped matches; zero and multiple matches are explicit.",
+    "Raw calibration values and bytes are primary observations. Physical values are populated only when the existing exporter supports an invertible affine RAT_FUNC conversion.",
+    "COMPU_TAB/VTAB declarations are retained as referenced conversion tables; the catalogue does not silently interpolate or reinterpret them.",
+    "Every row is cross_arch_donor, sh705x_compatible=false and is_target_proof=false. No donor semantics are transferred to EL19A."
+  ],
+  "output": {
+    "bytes": 147426,
+    "path": "m4r_axis_catalogue_v1.tsv.gz",
+    "sha256": "ca0933a8ac908f4e56646e9cdfcc27c19aba20d6c38ba48edab5a3af09f18ed7"
+  },
+  "schema": "m4r-axis-catalogue-manifest-v1",
+  "source_files": [
+    {
+      "a2l_path": "EVIDENCE/renault new/m4r/RD9A0200_INV.A2L",
+      "a2l_sha256": "bc75cb58146b52508ddad08726b5007975713df193877a338553af391ce3833d",
+      "axis_pts_count": 317,
+      "byte_order": "MSB_LAST",
+      "calibration_container_sha256": "ea589dcb674f633d9f0a8eb6eab8a3ab76ffdd6a2f4861185209120d5740c574",
+      "calibration_path": "EVIDENCE/renault new/m4r/D9A0201653_DOSMOT.S19",
+      "decoded_calibration_sha256": "2283cc8efc3d290fdf85eca0f1b2c05ec7d5cd41cb5c4fe8bfc305f59a24fa22",
+      "processor_identity": null,
+      "source_key": "M4R-746"
+    },
+    {
+      "a2l_path": "EVIDENCE/renault new/m4r/m4r_2/RD96C000_INV.A2L",
+      "a2l_sha256": "46d3b72236c23df8b49da74d399d0c75e52abb7f9c4ae57e66d4073262dedb8c",
+      "axis_pts_count": 257,
+      "byte_order": "MSB_LAST",
+      "calibration_container_sha256": "5440d64ef8e825b21830ee7fc55270125e5741120c991178be3956c3f8b027a0",
+      "calibration_path": "EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_BMS.ULP",
+      "decoded_calibration_sha256": "c4c8a275f49157de6878ad32dc32ea29d4e6a3f4facb6abc85074026226839f2",
+      "processor_identity": null,
+      "source_key": "M4R-712"
+    }
+  ]
+}
