@@ -14,7 +14,7 @@ on:
       - "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/el19a_m4r_axis_crosswalk_v1.tsv.gz"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   rank:
@@ -55,6 +55,18 @@ jobs:
 
       - name: Verify ranked outputs
         run: python tools/rank_m4r_el19a_relational_candidates.py --check
+
+      - name: Publish ranked table to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_relational_rank_v1.tsv.gz
+          if git diff --cached --quiet; then
+            echo "Rank table already current on main"
+          else
+            git commit -m "Publish deterministic M4R EL19A relational rank table"
+            git push origin HEAD:main
+          fi
 
       - name: Upload ranked table and provenance
         uses: actions/upload-artifact@v4
