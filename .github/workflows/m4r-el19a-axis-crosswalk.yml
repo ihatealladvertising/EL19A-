@@ -1,0 +1,107 @@
+name: EL19A to M4R axis-first crosswalk
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/build_m4r_el19a_axis_crosswalk.py"
+      - "tests/test_m4r_el19a_axis_crosswalk.py"
+      - ".github/workflows/m4r-el19a-axis-crosswalk.yml"
+      - "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl"
+      - "EVIDENCE/EL19A_AXIS_COMPLETION/curve_reader_query_register_v1.tsv"
+      - "EVIDENCE/EL19A_CALIBRATION_ADDRESS_REGISTER/EL19A_CALIBRATION_ADDRESS_REGISTER_v1.json"
+      - "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_axis_catalogue_v1.tsv.gz"
+      - "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_axis_catalogue_manifest_v1.json"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: el19a-m4r-axis-crosswalk-main
+  cancel-in-progress: false
+
+jobs:
+  crosswalk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out main and protect against stale publication
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test and build the axis crosswalk
+        run: |
+          python3 -m py_compile tools/build_m4r_el19a_axis_crosswalk.py
+          python3 -m unittest -v tests/test_m4r_el19a_axis_crosswalk.py
+          python3 tools/build_m4r_el19a_axis_crosswalk.py
+      - name: Validate inputs, pair counts, output hashes and non-transfer disposition
+        run: |
+          python3 - <<'PY'
+          import csv, gzip, hashlib, json
+          from pathlib import Path
+          out = Path("EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP")
+          m = json.loads((out / "el19a_m4r_axis_crosswalk_manifest_v1.json").read_text())
+          assert m["target"]["rom_sha256"] == "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+          assert m["target"]["verified_rom_axis_count"] == 59
+          assert m["donor"]["axis_declaration_count"] == 574
+          assert m["donor"]["source_counts"] == {"M4R-746": 317, "M4R-712": 257}
+          assert m["comparison"]["pair_rows"] == 33866
+          assert m["comparison"]["non_transfer_flags_all_false"] is True
+          meta = m["output"]
+          raw = (out / meta["path"]).read_bytes()
+          assert len(raw) == meta["bytes"]
+          assert hashlib.sha256(raw).hexdigest() == meta["sha256"]
+          assert raw[:2] == b"\x1f\x8b"
+          md = (out / "EL19A_M4R_AXIS_CROSSWALK_V1.md").read_bytes()
+          assert len(md) == meta["markdown_bytes"]
+          assert hashlib.sha256(md).hexdigest() == meta["markdown_sha256"]
+          with gzip.open(out / meta["path"], "rt", encoding="utf-8", newline="") as f:
+              rows = list(csv.DictReader(f, delimiter="\t"))
+          assert len(rows) == 33866
+          pair_ids = {(r["target_axis_address"], r["donor_source"], r["donor_axis_symbol_id"]) for r in rows}
+          assert len(pair_ids) == 33866
+          assert all(r["semantic_transfer"] == "False" and r["is_target_proof"] == "False" for r in rows)
+          assert {r["donor_source"] for r in rows} == {"M4R-746", "M4R-712"}
+          print(json.dumps({
+              "target_axes": m["target"]["verified_rom_axis_count"],
+              "donor_axes": m["donor"]["axis_declaration_count"],
+              "pair_rows": m["comparison"]["pair_rows"],
+              "classification_counts": m["comparison"]["classification_counts"],
+              "reader_conflicts": m["comparison"]["target_axes_with_reader_vector_conflicts"],
+              "output": meta,
+          }, indent=2))
+          PY
+      - name: Retain crosswalk package
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-m4r-axis-crosswalk
+          path: |
+            EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/el19a_m4r_axis_crosswalk_v1.tsv.gz
+            EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/el19a_m4r_axis_crosswalk_manifest_v1.json
+            EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/EL19A_M4R_AXIS_CROSSWALK_V1.md
+          if-no-files-found: error
+          retention-days: 90
+      - name: Publish only if main is still the triggering revision
+        shell: bash
+        run: |
+          git fetch origin main
+          if [[ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]]; then
+            echo "main advanced during crosswalk build; artifact retained and stale publication refused."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/el19a_m4r_axis_crosswalk_v1.tsv.gz
+          git add EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/el19a_m4r_axis_crosswalk_manifest_v1.json
+          git add EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/EL19A_M4R_AXIS_CROSSWALK_V1.md
+          if git diff --cached --quiet; then
+            echo "EL19A/M4R axis crosswalk is already current."
+          else
+            git commit -m "Publish EL19A M4R axis-first crosswalk"
+            git push origin HEAD:main
+          fi
