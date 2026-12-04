@@ -1,0 +1,96 @@
+name: M4R relational A2L export and EL19A target join
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/export_m4r_relational_a2l.py"
+      - ".github/workflows/m4r-relational-a2l-export.yml"
+      - "EVIDENCE/renault new/m4r/**"
+      - "EVIDENCE/EL19A_CALIBRATION_ADDRESS_REGISTER/**"
+      - "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl"
+      - "EVIDENCE/EL19A_AXIS_COMPLETION/curve_reader_query_register_v1.tsv"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: m4r-relational-a2l-export-main
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the exact triggering main revision
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile and build the bounded relational export
+        run: |
+          python3 -m py_compile tools/export_m4r_relational_a2l.py
+          python3 tools/export_m4r_relational_a2l.py
+      - name: Validate compression, source counts, target join and 0x110DA disposition
+        run: |
+          python3 - <<'PY'
+          import csv, gzip, hashlib, json
+          from pathlib import Path
+          out = Path("EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP")
+          manifest = json.loads((out / "m4r_relational_a2l_manifest_v1.json").read_text())
+          assert manifest["counts"]["sources"] == 2, manifest["counts"]
+          assert manifest["counts"]["characteristics"] > 10000, manifest["counts"]
+          assert manifest["counts"]["axis_pts"] > 400, manifest["counts"]
+          assert manifest["counts"]["measurements"] > 15000, manifest["counts"]
+          assert manifest["counts"]["target_candidate_records"] == 291, manifest["counts"]
+          assert manifest["counts"]["110DA_Ctp_sta_off_ofs_rows"] >= 1, manifest["counts"]
+          for name, meta in manifest["outputs"].items():
+              p = out / name
+              raw = p.read_bytes()
+              assert len(raw) == meta["bytes"] and hashlib.sha256(raw).hexdigest() == meta["sha256"], name
+              assert raw[:2] == b"\\x1f\\x8b", name
+          rel = out / "m4r_relational_a2l_v1.jsonl.gz"
+          with gzip.open(rel, "rt", encoding="utf-8") as f:
+              first = json.loads(next(f))
+              assert first["record_type"] == "symbol" or first["record_type"] in ("compu_method", "compu_table", "record_layout", "function", "group")
+          join = out / "m4r_el19a_target_join_v1.tsv.gz"
+          with gzip.open(join, "rt", encoding="utf-8", newline="") as f:
+              rows = list(csv.DictReader(f, delimiter="\\t"))
+          assert any(r["target_address"] == "0X110DA" and r["donor_symbol"] == "Ctp_sta_off_ofs" for r in rows)
+          assert all(r["is_target_proof"] == "False" for r in rows)
+          print(json.dumps({"counts": manifest["counts"], "compressed_outputs": manifest["outputs"]}, indent=2))
+          PY
+      - name: Retain the validated export as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: m4r-relational-a2l-export
+          path: |
+            EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_v1.jsonl.gz
+            EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_target_join_v1.tsv.gz
+            EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_manifest_v1.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Commit the compact export if main is still the triggering revision
+        shell: bash
+        run: |
+          git fetch origin main
+          if [[ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]]; then
+            echo "main advanced during export; preserving workflow artifact and refusing stale publication."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_v1.jsonl.gz
+          git add EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_target_join_v1.tsv.gz
+          git add EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_manifest_v1.json
+          if git diff --cached --quiet; then
+            echo "M4R relational export is already current."
+          else
+            git commit -m "Persist M4R relational A2L export and EL19A target join"
+            git push origin HEAD:main
+          fi
