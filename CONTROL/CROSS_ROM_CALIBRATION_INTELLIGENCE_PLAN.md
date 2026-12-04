@@ -264,10 +264,10 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 
 ## 14. Current resumption checkpoint
 
-**Checkpoint date:** 2026-12-02 (Montevideo local date)  
+**Checkpoint date:** 2026-12-04 (Montevideo local date)  
 **Authority branch:** main  
-**Current technical phase:** **Phase B/D — constant-byte payload quality is native to the shared matcher. The G35 and MR18 bounded reruns preserve every candidate ID; next is target-level evidence joining for non-uniform pair hypotheses.**  
-**Current gate:** CONTROL/INTEGRATION_STATUS.md remains **UNLOCKED**. Worker 1/2/3 FIFOs remain empty; coordinator WOs remain separate.
+**Current technical phase:** **Phase B/D — non-uniform G35/MR18 candidate evidence joining completed at an explicit no-promotion boundary. Exact geometry, XML declaration context and exact-ROM reader coverage are reconciled; remote publication of the three row-level TSVs remains the WO90015 acceptance item.**  
+**Current gate:** CONTROL/INTEGRATION_STATUS.md remains **UNLOCKED**. Structured RESERVED WOs form one global pool under the flat-pickup protocol; IN_PROGRESS plus owner identifies the active executor. The protected empty FIFO file is a legacy compatibility artifact, not a dispatch gate.
 
 ### Completed programme and coordinator work orders
 
@@ -299,17 +299,17 @@ Every G35 and MR18 candidate pair ID is preserved exactly compared with the pre-
 | WO90012 | CLOSED | Application/year/source-clean G35 input selection. |
 | WO90013 | CLOSED | Initial G35 bounded candidate pilot. |
 | WO90014 | CLOSED | Native repeated-byte endpoint flags and G35/MR18 reruns. |
-| WO90015 | RESERVED — next | Join non-uniform G35/MR18 candidates to exact source, axis, XML, reader/query/RAM and consumer evidence. |
+| WO90015 | IN_PROGRESS — analysis complete; detailed TSV remote publication pending | Exact source-row reconciliation and XML/reader evidence coverage completed; no semantic promotion. |
 
-All coordinator WOs remain outside worker FIFOs. No integration gate change is required.
+Work is selected from the global structured RESERVED pool; former owner/lane does not restrict pickup. WO90039 is now CLOSED as a bounded negative selector-source result. No integration gate change is required.
 
 ### Separate CI state
 
-The technical SH705x workflow is green on run 46907558203. The separate Work-Order Metadata Validation workflow still has known legacy failures in WO70110/WO70111 (missing strict v4 metadata blocks) and WO70116 (prose close status rather than strict enum). These remain separate legacy clean-up, not matcher technical regressions.
+The technical SH705x workflow is green on run 46907558203. Work-Order Metadata Validation run 886 (47336311855) passed metadata validation, focused recovery tests, the full registry suite, legacy metadata sidecar tests and read-only discovery. Run 885 (47336080638) also passed discovery after flat-pool documentation alignment. The three large WO90015 TSVs remain in the local evidence bundle pending individual remote publication.
 
 ### Next exact action — WO90015
 
-Start from the 715 both-endpoint non-uniform G35 pair rows and 756 MR18 pair rows only. Reconcile exact observation IDs to the pinned full-geometry source, inventory actual axis fields and exact axis payload/placement evidence, join XML/A2L declarations only where exact image/source provenance supports the link, and inspect existing reader/query/RAM/consumer evidence for those exact decoded ROMs. Do not borrow EL19A reader semantics for other firmware. Produce evidence-coverage counts and an explicit shortlist or no-go; do not create semantic/evolution events in this task.
+WO90015's exact join and evidence accounting are computed and validated: 1,471 pairs, 2,942 endpoint appearances, 1,091 distinct observations and zero source mismatches; 9,517 exact XML links across 228 observations and 434 pair rows; 19 independent XML documents after document-level deduplication; 1,783 geometry conflicts retained; two exact EL19A Reader Trace endpoints across six MR18 pair rows and zero G35 matches. No raw target axes or decoded axis values were available. No semantic/evolution event is promoted. The remaining action is to publish the three validated 2026-12-04 TSVs to main and read back their hashes; keep WO90015 IN_PROGRESS until that is done.
 
 
 ### WO90015 bounded evidence checkpoint — 2026-12-02
@@ -317,3 +317,8 @@ Start from the 715 both-endpoint non-uniform G35 pair rows and 756 MR18 pair row
 The initial bounded pass confirms 715 G35 and 756 MR18 both-endpoint-nonuniform candidate rows. It found six MR18 pair rows resolving to two exact EL19A reader-trace observations (0x10F8A and 0x0F10E) by exact decoded SHA-256, address, extent and payload SHA-256; no G35 reader match. Axis storage descriptors exist for 157 distinct G35 and 420 distinct MR18 endpoints, but raw axis bytes/decoded values are not present in the candidate artifacts. XML source-index evidence links three G35 images to documents (one independent document link for CM37A) and none of the three MR18 images; candidate-level XML declaration joins remain outstanding. No semantic promotion is made.
 
 Checkpoint report/JSON are published under `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/NONUNIFORM_CANDIDATE_EVIDENCE_{REPORT,SUMMARY}_2026-12-02`. WO90015 remains RESERVED pending exact full-geometry row reconciliation, candidate-hash lookup in the authoritative XML crosswalk, axis payload/value coverage and publication of the final row-level TSV.
+
+
+### WO90015 evidence-join checkpoint — 2026-12-04
+
+The report and compact summary are being published on main. The three detailed TSVs are computed, validated and packaged in `WO90015_nonuniform_evidence_join_2026-12-04.zip` (SHA-256 `e85e12aaf8a530220d8e980942f08b2df18aa730db055519293f0573069c9f3a`). Pair TSV: 1,471 rows / 2,656,930 bytes / `cd2d48656a3d5e88fc27094b10c23ef3eb5f401320ce4cbbe64f57f4ca280319`. Endpoint TSV: 1,091 rows / 1,827,859 bytes / `43f2cf3448d8fe57736e8731ea84358422f0ea708512305b1232159104d52143`. XML link TSV: 9,517 rows / 10,147,511 bytes / `1ea4f0a0a1d04dd87cbc994907bf99c7d1d16100e4ee07671231b19ea6983f8a`. WO90015 remains IN_PROGRESS until these three remote paths are read back.

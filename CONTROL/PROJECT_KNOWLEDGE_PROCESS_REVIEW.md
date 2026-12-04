@@ -113,3 +113,14 @@ A PASS requires that the live register, operating protocol, findings/reconciliat
 - **Current discovery snapshot:** 73 non-CLOSED report candidates remain: 3 structured and 70 legacy/unstructured; 0 malformed. Structured set: WO70130 (CLAIMED; inspect current owner/checkpoint before takeover), WO90015 (RESERVED; available for any worker), WO90039 (IN_PROGRESS; active coordinator task; do not duplicate). WO90037/WO90038 are CLOSED.
 - **Next eligible task:** WO90015 is the only structured P1 RESERVED item in this snapshot. Its hard prerequisites WO90014 and WO90012 are both CLOSED. A new executor may pick it from the global pool; the former reserve lane/creator is not an access restriction.
 - **Fresh-session acceptance:** Still PARTIAL pending a true separate-chat resume test. The protected active_work_orders.md compatibility file remains empty and still contains outdated FIFO prose; it was not edited.
+
+
+## Review entry — 2026-12-04 (WO90015 exact evidence join and publication boundary)
+
+- Reconciled all 1,471 original G35/MR18 pair rows and 2,942 endpoint appearances to 1,091 distinct observations in the pinned 155,276-row full-geometry export. Production row IDs were recomputed; every copied source field matched; zero mismatches.
+- Scanned the exact 431,940-row XML crosswalk and produced 9,517 endpoint links across 228 observations and 434 pair rows. Deduplicated document identities: 19 independent, 46 near-duplicate, 2 copied A2L, 2 inherited XML. All 1,783 geometry conflicts retained; every XML row remains non-target-proof.
+- Two exact EL19A endpoints (0x10F8A and 0x0F10E) match by decoded SHA/address/extent/payload and occur in six MR18 pair rows. No G35 match or cross-ROM borrowing. The first join missed 0x0F10E due to leading-zero normalization (F10E versus 0F10E); the key was corrected and regressions require both endpoints and six pair rows.
+- Axis storage descriptors cover 577/1,091 endpoints; no raw target axis bytes, decoded values or target-axis placements exist. EL19A catalogue context (Sentra/MR20DE) conflicts with documented Versa/MR18DE; both are preserved.
+- No physical table names, units, conversions, semantic-equivalence, target-proof claims or evolution events promoted.
+- Three detail TSVs validated locally with exact denominators/hashes. ZIP bundle SHA-256: `e85e12aaf8a530220d8e980942f08b2df18aa730db055519293f0573069c9f3a`. Report and compact JSON summary are committed in this checkpoint; individual remote publication/readback of the three TSVs remains pending, so WO90015 remains IN_PROGRESS.
+- WO90039 is CLOSED. Flat-pool pickup remains the active policy; protected legacy FIFO file untouched. Fresh-session acceptance remains PARTIAL pending a separate-chat resume test.
