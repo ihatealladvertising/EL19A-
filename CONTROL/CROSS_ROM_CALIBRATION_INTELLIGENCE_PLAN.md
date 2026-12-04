@@ -4,7 +4,7 @@
 **Date:** 2026-12-01  
 **Repository:** `ihatealladvertising/EL19A-` · authority branch `main`  
 **Parent programme:** SH705x ROM engineering toolkit + usable EL19A RomRaider definition  
-**Operational authority:** `CONTROL/active_work_orders.md`, `CONTROL/WORKER_PROTOCOL.md`, `CONTROL/INTEGRATION_STATUS.md`
+**Operational authority:** structured `CONTROL/WO*.md` records, `CONTROL/WORKER_PROTOCOL.md`, `CONTROL/INTEGRATION_STATUS.md`
 
 ## 1. Objective and finish line
 
@@ -207,7 +207,7 @@ Keep parent plan and current phase here. Keep task-specific findings and executi
 
 ## 12. ChatGPT ownership and delivery accountability
 
-**Role:** ChatGPT is the principal technical architect, implementer and integrator for this programme. It is not merely a planner or work-order generator. The workers provide bounded source research, independent checks and discrete supporting work; ChatGPT remains accountable for joining that work into a functioning, tested system.
+**Role:** ChatGPT is the principal technical architect and integrator, and should implement, research, document and test as much as its available workspace/tools practically permit. It must not turn work into hand-offs merely because a local agent exists. Hand off only the individual execution tasks that genuinely require a complete local workspace or unavailable runtime/assets (for example, scanning local ROM/LST/A2L files, executing full-corpus jobs, or validating through desktop RomRaider). Local agents return reproducible execution evidence; ChatGPT reviews the result against source, acceptance criteria and main, then integrates it. A limitation on local execution does not limit remote source review, architecture, code/document edits, CI inspection or evidence reconciliation.
 
 The following ownership is explicit:
 
@@ -234,29 +234,21 @@ The following ownership is explicit:
 
 Worker work orders remain bounded, self-contained assignments for the worker slots in `active_work_orders.md`. Use them for discrete evidence gathering, source verification, fixture preparation, independent review or a narrowly separable adapter. ChatGPT's central implementation remains its own responsibility and must still be carried through to working code, tests and acceptance.
 
-**User-directed coordinator work-order exception (2026-12-02):** the user has explicitly asked ChatGPT to create durable work orders for its own long-running research and implementation, because large, unbroken chat investigations have repeatedly failed at the context/stream boundary. For this purpose, ChatGPT may create a *serial, coordinator-owned reserve-lane chain* using owner `chatgpt-coordinator`, following the existing `WO90007` precedent. These records are durable execution specifications and checkpoints, not a second worker queue:
+**User-directed flat work-order pool (2026-12-04):** All new tasks are published directly as `OPEN` work orders in `CONTROL/WO<ID>.md`. Any capable worker may claim any `OPEN` task regardless of ID namespace or historical owner. New WOs have an empty owner and `depends_on: []` unless a specific artifact is truly required before work can start. Do not create a serial coordinator chain, reserved lanes, worker FIFOs, leases, claim registry or administrative dashboard.
 
-- Keep them outside `CONTROL/active_work_orders.md`; that file remains the sole assignment/FIFO authority for Worker 1, Worker 2 and Worker 3.
-- Run no more than one ChatGPT-owned investigation at a time. Later coordinator WOs may be recorded as BLOCKED only on concrete outputs genuinely required to start.
-- Each coordinator WO must have a narrow objective, frozen input/version references, small numbered steps, exact authorized paths, deterministic checks, explicit failure/unknown dispositions, acceptance and a stop condition, plus the exact next WO.
-- Preserve raw lookup attempts and source claims append-only. A failed web lookup is an explicit unresolved disposition, never permission to remove the part number or infer a fitment.
-- Compile source batches separately from acquiring them. Do not mix research, provider compilation and downstream calibration interpretation in one long work order.
-- Do not create coordinator dashboards, a second live register, extra worker slots or synthetic dependencies between independent Worker 1/2/3 tasks.
-- The current user-directed chain is WO90008 → WO90009 → WO90010 → WO90011 → WO90012. It does not reorder, reassign or block the existing Worker 3 WO70124. WO90012 must use the actual published WO70124 cohort result; it must not recreate that work.
-- A child WO closing does not close its parent phase. ChatGPT must inspect outputs and update this plan's checkpoint after each meaningful stage.
+A claim is the WO's own lifecycle update: the worker refreshes `main`, changes the same WO to `IN_PROGRESS`, sets `owner` to its unique worker/session ID, commits and pushes normally to `main`. The task begins only after the claim is visible on `main`. The first successful fast-forward push wins. If a concurrent push is rejected, refresh `main`; when the same WO is now `IN_PROGRESS` under another owner, abandon the claim and choose another `OPEN` WO. Do not rebase a losing claim over the winning owner's assignment. `RESERVED` records are legacy and remain claimable during migration; do not create new ones. `CONTROL/active_work_orders.md` remains protected and is not a dispatch authority.
 
-This is a user-authorized continuity mechanism for ChatGPT's work only. It does not weaken the existing worker protocol, publication gate, findings policy or the programme's requirement that ChatGPT personally implement and integrate Phases B, C and D.
-
+Keep each task independent where possible. The order of a roadmap is user guidance, not a synthetic `depends_on` chain. ChatGPT should continue useful work directly and create a local-agent handoff only for the bounded operation requiring the complete workspace. A completed WO does not close a broader deliverable; ChatGPT reconciles the artifacts and updates the parent roadmap.
 ## 13. Mandatory continuation and interruption procedure
 
 At the beginning of every continuation on this programme, ChatGPT must do the following before proposing or performing work:
 
 1. Fetch the current `main` HEAD. Do not assume the last remembered commit is still current.
-2. Read `CONTROL/CHATGPT_WORKPATH_CONTROL.md`, this plan, `CONTROL/active_work_orders.md`, `CONTROL/WORKER_PROTOCOL.md` and `CONTROL/INTEGRATION_STATUS.md`.
-3. Read the current Phase A/B/C/etc. worker work orders and their output artifacts, plus the current serial ChatGPT-owned reserve-lane WO from the WO90008–WO90012 chain. Confirm lifecycle and publication/readback from remote `main`; `RESERVED` means assigned and available, not necessarily completed.
+2. Read `CONTROL/CHATGPT_WORKPATH_CONTROL.md`, this plan, `CONTROL/WORKER_PROTOCOL.md` and `CONTROL/INTEGRATION_STATUS.md`. Do not use the protected empty FIFO artifact as a work selector.
+3. Read the current `OPEN` and `IN_PROGRESS` work orders relevant to the user's priorities, including any legacy `RESERVED` tasks being continued. Confirm lifecycle, source pins and publication/readback from remote `main`; do not assume that a roadmap order is a hard prerequisite.
 4. Compare the live repository with the latest checkpoint in §14. Treat a checkpoint as a navigation aid, not authority over newer repository state.
 5. Identify the current phase, its exit conditions, what has actually been delivered, the single highest-value next action, and any genuine blocker. Reuse existing outputs; do not repeat completed scans, inventories or corpus builds.
-6. Continue the central implementation responsibility in §12. For the user-directed coordinator chain, execute the current smallest eligible WO; do not jump to later WOs or stop at a status report. A WO is a recovery boundary, not a substitute for ChatGPT's implementation ownership.
+6. Continue the central implementation responsibility in §12: do as much as practical directly, and hand off only local-workspace-dependent execution. Do not stop at a status report when a useful implementation or source-reconciliation step is possible. A WO is a recovery boundary, not a substitute for ChatGPT's implementation ownership.
 7. After each meaningful ChatGPT-owned implementation increment, update the relevant technical artifact and replace §14 with a new concise checkpoint. Include exact commit, changed paths, content hashes where useful, tests and outcomes, known limitations, and the next concrete action.
 8. Before any publication, follow `INTEGRATION_PROCEDURE.md`. Read back each published file from remote `main`; record the resulting commit and blob identities in the checkpoint.
 
@@ -326,3 +318,23 @@ Checkpoint report/JSON are published under `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/NON
 ### WO90015 evidence-join checkpoint — 2026-12-04
 
 At this checkpoint, the report and compact summary had been published on main and read back in commit `27481d689b7776faf51ea10955c9449e7815e23b`; the three detailed TSVs were locally computed and packaged but not yet individually published. This temporary publication gap was resolved by the later user upload commit `b5d17d5ebb44fcda631a1f257c8f7813490f48de`. Final row counts, byte counts and local/remote Git blob identities are recorded in `CONTROL/WO90015.md`.
+
+## 15. Flat claiming and context-aware scanner continuation — 2026-12-04
+
+This addendum supersedes older §12–§14 wording that described a serial ChatGPT reserve-lane chain, worker FIFO dispatch, or a requirement that ChatGPT stop at hand-off planning.
+
+**Claim protocol:** new WOs are `OPEN` and ownerless. The first normal fast-forward claim push to `main` that changes one WO to `IN_PROGRESS` and names its owner wins. A rejected same-WO claim is abandoned after refreshing `main`. Normal task pushes are also fast-forward-only: after unrelated main movement, refresh/rebase, resolve only the affected authorized paths, rerun relevant tests and retry once. No force push, separate claim lock or claim registry.
+
+**Current continuation set (all independently claimable; no `depends_on` chain):**
+- `WO90048` — restore default-path MasterROM application-context queries and publish the default snapshot/manifest.
+- `WO90049` — make the 441-object EL19A/M4R master-tree base plus existing reader overlay reproducibly generatable without changing the committed XML.
+- `WO90050` — normalize existing MR18 cohort/function-lineage schemas to the lineage tool's `image_ids` interface with source provenance.
+- `WO90051` — provide the thin `context_aware_scantool` façade over the existing scanner, identity, A2L/XML, MasterROM, cross-ROM and evidence modules, including one run manifest and evidence dossier.
+- `WO90052` — implement generalized explainable recognition and calibration-evolution records without donor-to-target semantic promotion.
+- `WO90053` — implement whole-ROM/family holdout and false-match controls plus a ranked, non-executing evidence-acquisition review loop.
+
+These tasks are available independently. Priority labels help the user select work; they do not create execution dependencies. WO90052/53 may reuse currently executable modules and must not wait for WO90051 merely because the façade has a roadmap position.
+
+**ChatGPT/local-agent division:** ChatGPT continues remote source inspection, research, architecture, documentation, practical code edits, CI review, work-order preparation, technical result review and integration wherever possible. A local agent receives only the specific operation requiring the complete workspace. Its handoff must return: exact main/workspace revision; commands and working directory; exit codes and test output; exact input/output paths and hashes; generated artifacts; warnings/failures; unresolved items; and one next action. State separately whether each result is source-verified, execution-verified and integration-verified.
+
+**Current technical continuation:** WO90047 remains its own active, bounded `IN_PROGRESS` investigation unless its owner releases or closes it. The new OPEN scanner/application tasks do not supersede or duplicate its FFFFB2E2 trace scope.
