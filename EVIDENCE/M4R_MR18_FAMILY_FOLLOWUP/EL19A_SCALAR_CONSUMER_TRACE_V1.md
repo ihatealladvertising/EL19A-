@@ -114,3 +114,12 @@ This establishes that `0x14EF4` participates in a two-channel divisor-clamp/rati
 ### FFFF2118 output-block handoff
 
 The `FFFF2118/FFFF211A` UWORD pair is at the head of a 28-byte state block. At `0x020F54–0x020F5A`, a caller sets `R2=FFFF2118` (source), `R1=FFFF2134` (destination), and the JSR delay slot supplies `R0=0x1C` bytes; it calls `sub_22008`. The helper is a table-dispatched unrolled longword block-copy routine, so it copies `FFFF2118..FFFF2133` to `FFFF2134..FFFF214F`, including the two ratio outputs in the first four bytes. This is a snapshot/copy handoff, not a semantic transformation. Further interpretation of the pair in the receiving block is not yet established.
+
+
+### FFFF2134/FFFF2136 state comparison within the 0x14EF4 handler
+
+Before calculating the new ratio outputs, `loc_56B3C` compares the two UWORDs in the separate `FFFF2134` block against the bound pair at `0x917E/0x9180`:
+- Channel 1: `0x057AFE` reads `UWORD[FFFF2134]` and compares it with `UWORD[0x917E]`; on the alternate branch, `0x057B1A` compares the same state word with `UWORD[0x9180]`. The outcomes are combined with the sign/state value at `GBR+0x2C` and the flag at `GBR+0xB4`; status byte `GBR+0xB0` is written at `0x057B2C`.
+- Channel 2: `0x057B44` reads `UWORD[FFFF2136]` and compares it with `UWORD[0x917E]`; the alternate branch at `0x057B60` compares it with `UWORD[0x9180]`. These outcomes are combined with `GBR+0xB8` and the sign/state value in R10; status byte `GBR+0xB1` is written at `0x057B76`.
+
+A separate call at `0x020F5A` copies the 28-byte block `FFFF2118..FFFF2133` to `FFFF2134..FFFF214F`; thus the generated pair at `FFFF2118/FFFF211A` and the pair read at `FFFF2134/FFFF2136` are corresponding fields in two block buffers. This supports a persistent state/snapshot comparison interpretation at the dataflow level. The exact ordering between that copy operation and the `INT_TRAPA62` callback sweep is not established here, so the source buffer may reflect a previous completed update or another scheduler phase; do not claim a cycle order.
