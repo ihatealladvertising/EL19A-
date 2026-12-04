@@ -485,7 +485,7 @@ class TestWoRegistry(unittest.TestCase):
             cdir.mkdir()
             pins = wr.load_pins(write_sample_pins(cdir))
             (cdir / "WO90048.md").write_text(wr.render_init_wo(
-                wo_id="WO90048", title="Open claimable task", lane="standalone",
+                wo_id="WO90048", title="Open claimable task", lane="aistudio",
                 owner="", priority="P1", depends_on=[], branch="main",
             ), encoding="utf-8")
             self.assertEqual(wr.validate_repo(cdir, pins), [])
@@ -502,7 +502,7 @@ class TestWoRegistry(unittest.TestCase):
             cdir.mkdir()
             pins = wr.load_pins(write_sample_pins(cdir))
             (cdir / "WO90048.md").write_text(wr.render_init_wo(
-                wo_id="WO90048", title="Incorrectly preclaimed task", lane="standalone",
+                wo_id="WO90048", title="Incorrectly preclaimed task", lane="aistudio",
                 owner="worker-a", priority="P1", depends_on=[], branch="main",
             ), encoding="utf-8")
             errors = wr.validate_repo(cdir, pins)
@@ -515,7 +515,7 @@ class TestWoRegistry(unittest.TestCase):
             cdir.mkdir()
             pins = wr.load_pins(write_sample_pins(cdir))
             (cdir / "WO90048.md").write_text(wr.render_init_wo(
-                wo_id="WO90048", title="Claim must identify executor", lane="standalone",
+                wo_id="WO90048", title="Claim must identify executor", lane="aistudio",
                 owner="", priority="P1", depends_on=[], branch="main", status="IN_PROGRESS",
             ), encoding="utf-8")
             errors = wr.validate_repo(cdir, pins)
