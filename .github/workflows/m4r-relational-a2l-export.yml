@@ -54,7 +54,8 @@ jobs:
               p = out / name
               raw = p.read_bytes()
               assert len(raw) == meta["bytes"] and hashlib.sha256(raw).hexdigest() == meta["sha256"], name
-              assert raw[:2] == b"\x1f\x8b", name
+              if name.endswith(".gz"):
+                  assert raw[:2] == b"\x1f\x8b", name
           rel = out / "m4r_relational_a2l_v1.jsonl.gz"
           with gzip.open(rel, "rt", encoding="utf-8") as f:
               first = json.loads(next(f))
