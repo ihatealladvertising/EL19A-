@@ -20,7 +20,7 @@ The store at `0x68808` is the delay-slot instruction of `BF/S loc_68896` at `0x6
 
 `R14=0xFFFF9916` is the base for the UWORD write at `0x68808`. Opcode bytes `81 EE` encode `MOV.W R0,@(disp,R14)` with raw displacement nibble `0xE`, scaled once by two to byte displacement `0x1C`. Therefore `0xFFFF9916 + 0x1C = 0xFFFF9932`.
 
-A companion store at `0x687F2` uses opcode `81 EF`, raw displacement nibble `0xF`, scaled once to byte displacement `0x1E`; it writes the low word of `R4` to `0xFFFF9934` (`0xFFFF9916 + 0x1E`). The same address is read back at `0x6884A` and participates in an adjacent status test. This is `FFFF9934`, **not** `FFFF9952`; the displayed displacement `h'1E` is already byte-scaled and must not be doubled again.
+A companion store at `0x687F2` uses opcode `81 EF`, raw displacement nibble `0xF`, scaled once to byte displacement `0x1E`; it writes the low word of `R4` to `0xFFFF9934` (`0xFFFF9916 + 0x1E`). The same address is read back at `0x6884A` and is consumed by later local validation logic. This is `FFFF9934`, **not** `FFFF9952`; the displayed displacement `h'1E` is already byte-scaled and must not be doubled again.
 
 ## Instruction-level lineage
 
