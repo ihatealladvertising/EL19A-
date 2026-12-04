@@ -1,0 +1,229 @@
+{
+  "schema": "el19a.ram_state_update_trace",
+  "schema_version": "1.0.0",
+  "trace_id": "EL19A_FFFFB2E2_SUB65604_WRITER_TRACE_V1",
+  "status": "COMPLETE_BOUNDED_RECORD_ONLY",
+  "trace_date": "2026-12-04",
+  "target": {
+    "address": "0xFFFFB2E2",
+    "width_bits": 16,
+    "access_type": "UWORD",
+    "routine": "sub_65604",
+    "direct_writer_pcs": [
+      "0x000656C2",
+      "0x000656DC"
+    ],
+    "physical_meaning": null,
+    "units": null
+  },
+  "source_pins": {
+    "repository": "ihatealladvertising/EL19A-",
+    "ref": "main",
+    "target_rom": {
+      "path": "VERSA f501.bin",
+      "size_bytes": 1048576,
+      "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "github_blob_sha": "3c0b1a261a13801ecd703ba05f8f4e88d8bb4267"
+    },
+    "annotated_listing": {
+      "filename": "EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst",
+      "size_bytes": 27045080,
+      "sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "locally_recomputed": true
+    },
+    "byte_validation": [
+      {
+        "start": "0x00065604",
+        "end_exclusive": "0x000656FE",
+        "bytes_checked": 250,
+        "mismatches": 0,
+        "method": "listing-emitted bytes compared against decoded target ROM"
+      },
+      {
+        "start": "0x000297D2",
+        "end_exclusive": "0x000297D8",
+        "bytes_checked": 6,
+        "mismatches": 0,
+        "method": "listing-emitted bytes compared against decoded target ROM"
+      },
+      {
+        "start": "0x000298B8",
+        "end_exclusive": "0x000298BC",
+        "bytes_checked": 4,
+        "mismatches": 0,
+        "method": "listing-emitted bytes compared against decoded target ROM"
+      }
+    ],
+    "corrected_writer_xref": {
+      "path": "EVIDENCE/WO65803_ram_byte_bit_xref_corrected.tsv",
+      "blob": "2e7771338842e6700874ca00bfafea5fe8f1ceee",
+      "candidate_writer_pcs": [
+        "0x000656C2",
+        "0x000656DC"
+      ]
+    }
+  },
+  "routine": {
+    "name": "sub_65604",
+    "entry_pc": "0x00065604",
+    "gbr_setup": {
+      "save_old_gbr_pc": "0x00065604",
+      "literal_name": "word_656FE",
+      "literal_pc": "0x000656FE",
+      "literal_bytes": "B2 E0",
+      "literal_u16": "0xB2E0",
+      "sign_extended_value": "0xFFFFB2E0",
+      "load_pc": "0x00065606",
+      "ldc_pc": "0x00065608"
+    },
+    "current_state": {
+      "symbol": "S",
+      "address": "0xFFFFB2E2",
+      "width_bits": 16,
+      "read_pc": "0x00065624",
+      "zero_extend_pc": "0x00065628",
+      "register": "R5"
+    },
+    "threshold": {
+      "constructed_from": "0x64 << 2",
+      "construct_pcs": [
+        "0x00065622",
+        "0x00065626"
+      ],
+      "value": "0x0190",
+      "decimal": 400,
+      "first_compare_pc": "0x0006562A",
+      "first_branch_pc": "0x0006562C",
+      "target_compare_pc": "0x00065676",
+      "target_branch_pc": "0x000656B2",
+      "target_branch": "BT/S loc_656F8",
+      "update_condition": "S < 0x0190"
+    },
+    "selector": {
+      "base_literal_name": "word_65700",
+      "literal_pc": "0x00065700",
+      "literal_bytes": "B5 FE",
+      "sign_extended_base": "0xFFFFB5FE",
+      "read_pc": "0x000656B8",
+      "offset": 2,
+      "effective_address": "0xFFFFB600",
+      "test_pc": "0x000656BA",
+      "mask": "0x10",
+      "branch_pc": "0x000656BC",
+      "branch": "BT loc_656CE",
+      "bit4_clear_selects": "plus24",
+      "bit4_set_selects": "plus2"
+    },
+    "plus2_path": {
+      "condition": "S < 0x0190 AND U8[0xFFFFB600].bit4 == 1",
+      "add_pc": "0x000656BE",
+      "move_pc": "0x000656C0",
+      "expression": "S' = S + 2",
+      "writer": {
+        "pc": "0x000656C2",
+        "opcode_bytes": "C1 01",
+        "gbr": "0xFFFFB2E0",
+        "displacement": 2,
+        "effective_address": "0xFFFFB2E2",
+        "width_bits": 16,
+        "value": "S'"
+      },
+      "companion": {
+        "read_pc": "0x000656C4",
+        "address": "0xFFFFB320",
+        "width_bits": 16,
+        "arithmetic_pcs": [
+          "0x000656C6",
+          "0x000656C8",
+          "0x000656CC"
+        ],
+        "delay_slot_pc": "0x000656CC",
+        "store_pc": "0x000656F6",
+        "store_opcode": "C1 20",
+        "expression": "low16(NOT(S + 2))",
+        "invariant_basis": "sub_64E18 direct-update trace maintains FFFFB320 as low16(NOT(FFFFB2E2))"
+      }
+    },
+    "plus24_path": {
+      "condition": "S < 0x0190 AND U8[0xFFFFB600].bit4 == 0",
+      "branch_pc": "0x000656BC",
+      "entry_pc": "0x000656CE",
+      "add_pc": "0x000656D0",
+      "clamp_compare_pc": "0x000656D4",
+      "clamp_move_pc": "0x000656D8",
+      "expression": "S' = min_u16(S + 24, 0xFFFF)",
+      "writer": {
+        "pc": "0x000656DC",
+        "opcode_bytes": "C1 01",
+        "gbr": "0xFFFFB2E0",
+        "displacement": 2,
+        "effective_address": "0xFFFFB2E2",
+        "width_bits": 16,
+        "value": "S'"
+      },
+      "reachable_maximum": "0x01A7",
+      "overflow_possible_under_threshold": false,
+      "companion": {
+        "read_pc": "0x000656DE",
+        "address": "0xFFFFB320",
+        "width_bits": 16,
+        "reconstruct_pcs": [
+          "0x000656E4",
+          "0x000656E6"
+        ],
+        "add_pc": "0x000656E8",
+        "overflow_test_pc": "0x000656EA",
+        "overflow_mask": "0x000F0000",
+        "complement_pc": "0x000656F0",
+        "store_pc": "0x000656F6",
+        "store_opcode": "C1 20",
+        "expression": "low16(NOT(S + 24))",
+        "qualification": "the companion overflow branch is unreachable under S < 0x0190"
+      }
+    },
+    "static_callers": [
+      {
+        "caller_routine": "sub_28C36",
+        "pointer_load_pc": "0x000297D2",
+        "pointer_literal_pc": "0x000298B8",
+        "pointer_value": "0x00065604",
+        "call_pc": "0x000297D4",
+        "opcode_bytes": "42 0B",
+        "delay_slot_pc": "0x000297D6",
+        "periodic_cadence_proven": false
+      }
+    ],
+    "related_fields": {
+      "0xFFFFB320": "low-16 complement companion to FFFFB2E2",
+      "0xFFFFB2E4": "neighbour word adjusted earlier in the same routine; its producer/update semantics are not expanded here",
+      "0xFFFFB322": "companion word for FFFFB2E4, outside the target writer result",
+      "0xFFFFB600": "bit4 selects the +2 or +24 target update"
+    }
+  },
+  "boundaries": {
+    "unresolved": [
+      "upstream producer and refresh conditions for U16[FFFFB2E2]",
+      "producer and scheduling semantics of U8[FFFFB600]",
+      "the separate sub_5D2AC caller-pointer write path",
+      "reset/initialization and other indirect aliases outside this bounded routine",
+      "runtime cadence or scheduling frequency",
+      "physical meaning, units, sensor identity or calibration semantics"
+    ],
+    "global_writer_uniqueness_claimed": false,
+    "periodic_cadence_claimed": false,
+    "calibration_semantics_assigned": false
+  },
+  "change_control": {
+    "additive_evidence_only": true,
+    "rom_modified": false,
+    "listing_modified": false,
+    "calibration_xml_modified": false,
+    "calibration_inventory_modified": false,
+    "workbook_modified": false,
+    "donor_a2l_modified": false,
+    "shared_query_crosswalk_modified": false,
+    "findings_modified": false,
+    "parent_work_order": "CONTROL/WO90045.md",
+    "work_order": "CONTROL/WO90046.md"
+  }
+}
