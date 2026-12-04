@@ -159,3 +159,8 @@ Work orders are standalone/manual, `depends_on: []`, and are not inserted into W
 - `WO90036` — CLOSED after published ranker/report/manifest and CI readback.
 
 The scalar report's downstream byte-reader records distinguish `FFFF8B70` high/low bytes and `FFFF8B72` high/low bytes; no full-word physical interpretation or donor unit is assigned. No XML or target calibration semantics changed.
+
+
+### Scalar follow-through extension — 0x14ED4 pair
+
+The latest scalar trace now follows the pair beyond the caller's array selection. After `sub_55518` conditionally loads each fallback UWORD into `GBR+0/+2`, it upper-caps both against `UWORD[0x9184]` (stores `GBR+0x64/+0x66`), floors both against `UWORD[0x9182]` (stores `GBR+0x68/+0x6A`), and sets per-member changed flags at `GBR+0x97/+0x98`. This establishes a two-member range-limited processing path; the numerical bounds, physical domain and later consumers remain unresolved. No M4R units are transferred.
