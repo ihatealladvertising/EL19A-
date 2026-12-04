@@ -1836,6 +1836,74 @@ def compact_reference_index(idx: Dict[str, Any]) -> Dict[str, Any]:
     return compact
 
 
+def _hydrate_compact_lookups(ref_index: dict) -> dict:
+    """Reconstruct omitted address/payload lookup maps from retained compact_projection records."""
+    lookups = dict(ref_index.get("lookups", {}))
+    if not lookups.get("xml_by_addr") and ref_index.get("xml"):
+        xml_by_addr: Dict[str, List[dict]] = defaultdict(list)
+        for doc in ref_index.get("xml", []):
+            if doc.get("status") != "ok":
+                continue
+            for tbl in doc.get("tables", []):
+                addr_hex = tbl.get("storageaddress_hex")
+                if addr_hex:
+                    xml_by_addr[addr_hex].append({
+                        "doc_id": doc["doc_id"],
+                        "ecuid": tbl["ecuid"],
+                        "xmlid": tbl.get("xmlid", ""),
+                        "name": tbl["name"],
+                        "category": tbl.get("category", ""),
+                        "type": tbl["type"],
+                        "storagetype": tbl["storagetype"],
+                        "endian": tbl.get("endian", ""),
+                        "sizex": tbl["sizex"],
+                        "sizey": tbl["sizey"],
+                        "scaling": tbl["scaling"],
+                        "scaling_units": tbl["scaling_units"],
+                        "scaling_expression": tbl["scaling_expression"],
+                        "inherited_from": doc.get("inherited_from", []),
+                        "source_path": tbl["source_path"],
+                        "archive_member": tbl["archive_member"],
+                        "source_sha256": tbl["source_sha256"],
+                    })
+        lookups["xml_by_addr"] = dict(xml_by_addr)
+
+    if not lookups.get("a2l_by_addr") and (ref_index.get("wo70017_rows") or ref_index.get("a2l")):
+        a2l_by_addr: Dict[str, List[dict]] = defaultdict(list)
+        for a2l in ref_index.get("a2l", []):
+            for sym in a2l.get("symbols", []):
+                if sym.get("address_hex"):
+                    a2l_by_addr[sym["address_hex"]].append(sym)
+        for row in ref_index.get("wo70017_rows", []):
+            if row.get("address_hex"):
+                a2l_by_addr[row["address_hex"]].append(row)
+        lookups["a2l_by_addr"] = dict(a2l_by_addr)
+
+    if not lookups.get("payload_index"):
+        records = ref_index.get("xml_table_payload", {}).get("records", [])
+        if records:
+            payload_idx: Dict[str, List[dict]] = defaultdict(list)
+            for rec in records:
+                key = rec.get("payload_match_key")
+                if key:
+                    payload_idx[key].append({
+                        "rom_id": rec.get("linked_rom_id", rec.get("doc_id", "")),
+                        "source_path": rec.get("linked_source_path", rec.get("source_path", "")),
+                        "decoded_rom_sha256": rec.get("linked_decoded_rom_sha256", ""),
+                        "address": rec.get("storageaddress"),
+                        "address_hex": rec.get("storageaddress_hex", ""),
+                        "helper_kind": rec.get("table_type", ""),
+                        "element_type": rec.get("element_type", ""),
+                        "dim1": rec.get("sizex"),
+                        "dim2": rec.get("sizey"),
+                        "table_name": rec.get("table_name", ""),
+                        "xml_ecuid": rec.get("xml_ecuid", ""),
+                    })
+            lookups["payload_index"] = dict(payload_idx)
+
+    return lookups
+
+
 def match_target_against_index(
     target_catalogue: dict,
     ref_index: dict,
@@ -1846,7 +1914,7 @@ def match_target_against_index(
     Cross-reference a Milestone 2 `to_per_address_catalogue()` output against a built
     reference index. Keeps donor matches strictly typed and preserves all conflicts.
     """
-    lookups = ref_index.get("lookups", {})
+    lookups = _hydrate_compact_lookups(ref_index)
     payload_idx = lookups.get("payload_index", {})
     xml_by_addr = lookups.get("xml_by_addr", {})
     a2l_by_addr = lookups.get("a2l_by_addr", {})

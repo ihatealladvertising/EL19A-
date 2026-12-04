@@ -145,7 +145,10 @@ def resolve_candidate_evidence(
 
         # 4) Semantic confidence (STRICT barrier: donor hits never equal target verification)
         verified_entry = verified_map.get(addr_key)
-        donor_names = sorted({h.get("name") for h in xml_hits + a2l_hits if h.get("name")})
+        donor_names = sorted(
+            {h.get("name") for h in xml_hits + a2l_hits if h.get("name")}
+            | {p.get("table_name") or p.get("name") for p in pay_hits if p.get("table_name") or p.get("name")}
+        )
         if verified_entry is not None:
             semantic_conf = "target_verified"
         elif donor_names or nontriv_pay:
@@ -375,9 +378,15 @@ def generate_romraider_preview(
                     ET.SubElement(rom_el, "scaling", {k: str(v) for k, v in custom_sc.items()})
         elif allow_provisional_donor_names and entry["semantic_confidence"] == "provisional_donor_lead":
             xh = entry["donor_leads"]
-            cand_names = [h["name"] for h in xh.get("xml_hits", []) if h.get("name")] + [
-                h.get("name") for h in xh.get("a2l_hits", []) if h.get("name")
-            ]
+            cand_names = (
+                [h["name"] for h in xh.get("xml_hits", []) if h.get("name")]
+                + [h.get("name") for h in xh.get("a2l_hits", []) if h.get("name")]
+                + [
+                    p.get("table_name") or p.get("name")
+                    for p in xh.get("payload_hits", [])
+                    if p.get("table_name") or p.get("name")
+                ]
+            )
             if cand_names and not xh.get("conflicts"):
                 base_name = f"{cand_names[0]} [PROVISIONAL {addr_hex}]"
                 category = "Provisional Donor Leads (Unverified Scaling)"
