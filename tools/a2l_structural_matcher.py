@@ -169,6 +169,7 @@ def main():
     ap.add_argument("--v6-a2l", default="EVIDENCE/side project/64811000p2_m.a2l")
     ap.add_argument("--juke-s19", default="EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19")
     ap.add_argument("--juke-a2l", default="EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l")
+    ap.add_argument("--json-out", default=None, help="Optional path to write per-address structural A2L leads JSON")
     args = ap.parse_args()
 
     el = Path(args.el19a).read_bytes()
@@ -295,6 +296,51 @@ def main():
     for t, uncat, desc, vh, jh in pay_rows:
         if uncat:
             print(f"  0x{t:05X}* ({desc}): V6={vh[:3]} Juke={jh[:3]}")
+
+    if args.json_out:
+        import json
+        addr_leads = defaultdict(list)
+        for fn, pr, v_top, j_top, el_tbls, cons in uncat_leads:
+            for idx_c, c in enumerate(pr["calls"]):
+                t = c.get("table")
+                if t is None:
+                    continue
+                addr_hex = f"0x{t:05X}"
+                v_sym = v_top[2]["tbl_entries"][idx_c]["sym"] if v_top and idx_c < len(v_top[2]["tbl_entries"]) else None
+                j_sym = j_top[2]["tbl_entries"][idx_c]["sym"] if j_top and idx_c < len(j_top[2]["tbl_entries"]) else None
+                if v_sym and j_sym and norm_sym(v_sym) == norm_sym(j_sym):
+                    addr_leads[addr_hex].append({
+                        "name": v_sym,
+                        "source": "V6+Juke",
+                        "match_basis": "a2l_structural_consensus",
+                        "score": min(v_top[0], j_top[0]),
+                    })
+                else:
+                    if v_sym:
+                        addr_leads[addr_hex].append({
+                            "name": v_sym,
+                            "source": "V6",
+                            "match_basis": "a2l_structural_single",
+                            "score": v_top[0],
+                        })
+                    if j_sym:
+                        addr_leads[addr_hex].append({
+                            "name": j_sym,
+                            "source": "Juke",
+                            "match_basis": "a2l_structural_single",
+                            "score": j_top[0],
+                        })
+        for t, _uncat, _desc, vh, jh in pay_rows:
+            addr_hex = f"0x{t:05X}"
+            for s in vh:
+                addr_leads[addr_hex].append({"name": s, "source": "V6", "match_basis": "a2l_payload_helper_match"})
+            for s in jh:
+                addr_leads[addr_hex].append({"name": s, "source": "Juke", "match_basis": "a2l_payload_helper_match"})
+        Path(args.json_out).write_text(
+            json.dumps({"schema": "sh705x-a2l-structural-leads-v1", "addresses": dict(sorted(addr_leads.items()))}, indent=2),
+            encoding="utf-8",
+        )
+        print(f"Wrote structural A2L leads ({len(addr_leads)} addresses) -> {args.json_out}")
 
 
 if __name__ == "__main__":

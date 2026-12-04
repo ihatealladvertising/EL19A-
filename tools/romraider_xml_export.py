@@ -1535,6 +1535,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--catalogue", help="Milestone 2 per-address catalogue JSON path")
     ap.add_argument("--rom", help="Optional target ROM (.bin/.zip/.s19/.hex/.dat) to scan directly or enrich <romid>")
     ap.add_argument("--ref-index", help="Optional Milestone 3 reference index JSON path")
+    ap.add_argument("--a2l-matches", help="Optional a2l_structural_matcher --json-out JSON path")
     ap.add_argument("--out-dir", required=True, help="Output directory (never CALIBRATIONS/)")
     ap.add_argument("--stem", required=True, help="Filename stem for preview bundle")
     ap.add_argument("--allow-provisional-donor-names", action="store_true", help="Include [PROVISIONAL] donor table names (still keeps Raw scaling)")
@@ -1560,6 +1561,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.ref_index:
         ref_idx = json.loads(Path(args.ref_index).read_text(encoding="utf-8"))
         crossref = match_target_against_index(catalogue, ref_idx, target_rom=rom_bytes)
+    if args.a2l_matches:
+        a2l_doc = json.loads(Path(args.a2l_matches).read_text(encoding="utf-8"))
+        a2l_addrs = a2l_doc.get("addresses", {})
+        if crossref is None:
+            crossref = {"candidates": {}}
+        cands_map = crossref.setdefault("candidates", {})
+        for addr_hex, leads in a2l_addrs.items():
+            entry = cands_map.setdefault(addr_hex, {})
+            entry.setdefault("a2l_same_address_hits", []).extend(leads)
 
     resolution = resolve_candidate_evidence(catalogue, crossref)
     result = write_preview_bundle(
