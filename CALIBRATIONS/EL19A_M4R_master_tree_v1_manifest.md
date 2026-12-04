@@ -1,7 +1,7 @@
 # EL19A + Nissan / M4R A2L Master Symbol Tree v1 — Manifest
 
 - **Target ROM:** `VERSA f501.bin` (`8CMCKRN5`, SH7058, 1024 KiB)
-- **Output XML:** `CALIBRATIONS/EL19A_M4R_master_tree_v1.xml` (SHA-256: `e9c311ce897db2e4a10024640ac599aefdb671c180d6d4ccea208b0e48685d5d`)
+- **Output XML:** `CALIBRATIONS/EL19A_M4R_master_tree_v1.xml` (SHA-256: `06cb4347ba03fdb7c73f1e2aae95608a475049f884a5805a616fcb221a828de2`, 330676 bytes)
 - **Coverage Crosswalk:** `CALIBRATIONS/EL19A_M4R_master_tree_coverage.tsv` (441 EL19A calibration objects)
 - **M4R Master Symbol Tree Index:** `CALIBRATIONS/EL19A_M4R_master_symbol_tree_index.tsv` (7121 M4R-746 calibration symbols across 788 M4R functions)
 
@@ -15,3 +15,9 @@
 - All existing baselines (`EL19A_release1_conservative_v10.xml`, `EL19A_best_guess_provisional_full_definition.xml`, `EVIDENCE/`, `FINDINGS/`) remain unmodified.
 - Unverified targets strictly retain `[P]` / `[RAW]` tags and `Raw_*` identity scalings.
 - Unmapped M4R/Nissan master-tree tables are never fabricated as dummy `storageaddress="0x0"` XML tables; they are indexed in structured XML category headers and in `CALIBRATIONS/EL19A_M4R_master_symbol_tree_index.tsv`.
+
+## Metadata reconciliation — 2026-12-04 (WO90058)
+
+- The Output XML pin above previously recorded `e9c311ce897db2e4a10024640ac599aefdb671c180d6d4ccea208b0e48685d5d` (339860 bytes), which is the first revision of the file added in commit `907b881e`. Commit `7110bc73` rewrote 373 lines, leaving the committed XML at `06cb4347ba03fdb7c73f1e2aae95608a475049f884a5805a616fcb221a828de2` (330676 bytes).
+- The current pin was re-verified from the committed file bytes and agrees with `CALIBRATIONS/EL19A_M4R_master_tree_v1_build_manifest.json` (441 objects, 434 axis declarations, 28 applied overlay patches, base `50422084c0e107ab8cd3daa18caa00199cf59ac0b95c1f2776b8a733052826c6`) and with `EVIDENCE/EL19A_M4R_MASTER_TREE_REPRODUCIBILITY_2026-12-04.md` (WO90049).
+- This is a metadata-only correction: XML bytes, object tiers, axis declarations, scalings and names are unchanged, and the XML SHA-256 after the edit is still `06cb4347…28de2`.
