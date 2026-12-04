@@ -288,33 +288,61 @@ def render_nonclosed_work_orders(
         "# Non-Closed Work-Order Discovery",
         "",
         "> Read-only navigation view generated from current CONTROL/WO*.md files. "
-        "This is not an assignment queue, not a claim that every candidate is live, "
-        "and not permission to duplicate another worker's active task. Open each "
-        "source report and verify its checkpoint, supersession history and ownership.",
+        "This is not an assignment queue or a claim that every candidate is live. "
+        "Verify each source report, supersession history, checkpoint and ownership "
+        "before continuing work.",
         "",
-        f"Candidates: {len(records)}",
-        "",
-        "| Work order | Status | Priority | Lane | Owner | Metadata | Title |",
-        "|---|---|---|---|---|---|---|",
+        f"Candidates: {len(records)} "
+        f"(structured: {sum(r.has_meta and not r.meta_error for r in records)}, "
+        f"legacy/unstructured: {sum(not r.has_meta and not r.meta_error for r in records)}, "
+        f"malformed: {sum(bool(r.meta_error) for r in records)})",
     ]
-    for rec in records:
-        metadata = "malformed" if rec.meta_error else ("structured" if rec.has_meta else "legacy/unstructured")
-        title = rec.title.replace("|", "/").replace("\n", " ").strip()
-        fields = [
-            rec.wo_id,
-            rec.status or "UNKNOWN",
-            rec.priority or "UNSPECIFIED",
-            rec.lane or "UNSPECIFIED",
-            rec.owner or "UNSPECIFIED",
-            metadata,
-            title,
-        ]
-        lines.append("| " + " | ".join(value.replace("|", "/") for value in fields) + " |")
-        if rec.meta_error:
-            lines.append(f"<!-- {rec.wo_id} metadata error: {rec.meta_error.replace('--', '—')} -->")
-    if not records:
-        lines.append("| — | CLOSED | — | — | — | — | No non-closed report records found |")
+
+    def append_section(heading: str, subset: List[WorkOrderRecord], note: str = "") -> None:
+        lines.extend(["", f"## {heading}", ""])
+        if note:
+            lines.extend([f"> {note}", ""])
+        if not subset:
+            lines.append("None.")
+            return
+        lines.extend([
+            "| Work order | Status | Priority | Lane | Owner | Title |",
+            "|---|---|---|---|---|---|",
+        ])
+        for rec in subset:
+            title = rec.title.replace("|", "/").replace("\n", " ").strip()
+            fields = [
+                rec.wo_id,
+                rec.status or "UNKNOWN",
+                rec.priority or "UNSPECIFIED",
+                rec.lane or "UNSPECIFIED",
+                rec.owner or "UNSPECIFIED",
+                title,
+            ]
+            lines.append("| " + " | ".join(value.replace("|", "/") for value in fields) + " |")
+            if rec.meta_error:
+                lines.append(f"<!-- {rec.wo_id} metadata error: {rec.meta_error.replace('--', '—')} -->")
+
+    structured = [r for r in records if r.has_meta and not r.meta_error]
+    malformed = [r for r in records if r.meta_error]
+    legacy = [r for r in records if not r.has_meta and not r.meta_error]
+    append_section(
+        "Structured non-closed work orders",
+        structured,
+        "Current structured status/metadata. This is a discovery set, not dispatch permission; inspect the report and live assignment state.",
+    )
+    append_section(
+        "Malformed metadata requiring repair",
+        malformed,
+        "These reports are included so broken metadata cannot silently disappear from recovery.",
+    )
+    append_section(
+        "Legacy/unstructured non-closed records",
+        legacy,
+        "Historical text-derived states are not assumed to be live assignments. Reconcile individually before treating any as executable work.",
+    )
     return "\n".join(lines) + "\n"
+
 
 
 def load_live_queue_config(control_dir: pathlib.Path) -> Optional[Dict[str, Any]]:
