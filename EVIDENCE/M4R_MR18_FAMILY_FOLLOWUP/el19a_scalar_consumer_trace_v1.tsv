@@ -25,3 +25,7 @@ SC-2680	0x14ED4	0x0564A0	UWORD store	R14 first staged word	FFFF8AA6	first fallba
 SC-2680	0x14ED4	0x0564A2	UWORD store	R0 second staged word	FFFF8AA8	second fallback/output word	caller output address resolved
 SC-2680	0x14ED4	0x055C8A	UWORD read	[GBR+0x72]=FFFF8AA6	local stack offset 0x50	first caller-side read	later use remains open
 SC-2680	0x14ED4	0x055C92	UWORD read	[GBR+0x74]=FFFF8AA8	local stack offset 0x52	second caller-side read	later use remains open
+SC-2680	0x14ED4	0x055D00-0x055DC8	control	loop	R7=0..1; bound R11=2	conditional two-entry selection loop	branch-sensitive pair selection	control flow verified
+SC-2680	0x14ED4	0x055D4A	U8	guard	GBR+0xB4 == 0; U8[SP+0x54+R7] != 0	select stack fallback-pair branch	path condition for pair use	conditional only
+SC-2680	0x14ED4	0x055D78	UWORD read	SP+0x50 + 2*R7	R6	indexed read of first/second fallback word	pair consumer verified
+SC-2680	0x14ED4	0x055DB2	UWORD write	R6	GBR + 2*R7	selected fallback word enters two-element GBR working pair	later use/domain open
