@@ -1,0 +1,318 @@
+{
+  "schema": "el19a_ffff97c8_selector_trace_v1",
+  "date": "2026-12-04",
+  "status": "BOUNDED_NEGATIVE_NO_POST_RESET_NONZERO_WRITER_PROVEN",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+  "target": {
+    "address": "FFFF97C8",
+    "width": "U32",
+    "byte_range": [
+      "FFFF97C8",
+      "FFFF97CB"
+    ],
+    "ram_object": "undefined/reserved"
+  },
+  "references": {
+    "exact_absolute_text_matches": 1,
+    "declaration_line": 479979,
+    "direct_code_read": {
+      "pc": "0x0910F2",
+      "function": "sub_90EA4",
+      "instruction": "mov.l @(h'B4,gbr),r0",
+      "GBR": "FFFF9714",
+      "offset": "0xB4",
+      "effective_address": "FFFF97C8",
+      "destination_register": "R0 then R7",
+      "condition": "nonzero allows 0x110DA/0x0FC40 threshold path"
+    },
+    "direct_code_writes_to_exact_address": 0
+  },
+  "direct_store_audit": {
+    "longword_offset_b4": [
+      {
+        "pc": "0x0519CA",
+        "GBR": "FFFF897C",
+        "destination": "FFFF8A30"
+      },
+      {
+        "pc": "0x056FE0",
+        "GBR": "FFFF8B64",
+        "destination": "FFFF8C18"
+      },
+      {
+        "pc": "0x06231E",
+        "GBR": "FFFF8E54",
+        "destination": "FFFF8F08"
+      },
+      {
+        "pc": "0x0917D4",
+        "GBR": "FFFF9728",
+        "destination": "FFFF97DC"
+      }
+    ],
+    "byte_offset_b4": [
+      {
+        "pc": "0x0566B8",
+        "GBR": "FFFF8A88",
+        "destination": "FFFF8B3C"
+      },
+      {
+        "pc": "0x0765E4",
+        "GBR": "FFFF38DC",
+        "destination": "FFFF3990"
+      },
+      {
+        "pc": "0x0A045A",
+        "GBR": "FFFF34B0",
+        "destination": "FFFF3564"
+      },
+      {
+        "pc": "0x0A0FB2",
+        "GBR": "FFFF34B0",
+        "destination": "FFFF3564"
+      }
+    ],
+    "adjacent_offsets": {
+      "b8_longword": [
+        {
+          "pc": "0x056FE8",
+          "GBR": "FFFF8B64",
+          "destination": "FFFF8C1C"
+        },
+        {
+          "pc": "0x062C66",
+          "GBR": "FFFF8E54",
+          "destination": "FFFF8F0C"
+        },
+        {
+          "pc": "0x062CA4",
+          "GBR": "FFFF8E54",
+          "destination": "FFFF8F0C"
+        },
+        {
+          "pc": "0x063FA8",
+          "GBR": "FFFF8E54",
+          "destination": "FFFF8F0C"
+        },
+        {
+          "pc": "0x0917C4",
+          "GBR": "FFFF9728",
+          "destination": "FFFF97E0"
+        },
+        {
+          "pc": "0x0917CA",
+          "GBR": "FFFF9728",
+          "destination": "FFFF97E0"
+        }
+      ],
+      "c8_longword": [
+        {
+          "pc": "0x057D0C",
+          "GBR": "FFFF8B64",
+          "destination": "FFFF8C2C"
+        },
+        {
+          "pc": "0x09169E",
+          "GBR": "FFFF9728",
+          "destination": "FFFF97F0"
+        },
+        {
+          "pc": "0x0917A6",
+          "GBR": "FFFF9728",
+          "destination": "FFFF97F0"
+        }
+      ],
+      "a0_longword_destinations": [
+        "FFFF87AC",
+        "FFFF8AD4",
+        "FFFF8B28",
+        "FFFF8EF4",
+        "FFFF97B4",
+        "FFFF2DAC"
+      ]
+    }
+  },
+  "reset_fill": {
+    "caller_pc": "0x025066",
+    "helper": "sub_24EA8",
+    "fill_value": 0,
+    "fill_pc": "0x024EBA",
+    "loop_pc_range": [
+      "0x024EBC",
+      "0x024EC4"
+    ],
+    "start": "FFFF8478",
+    "end_exclusive": "FFFF9840",
+    "target_offset": "0x1350",
+    "target_dword_index": 1236,
+    "includes_full_target_dword": true,
+    "ordering": [
+      {
+        "pc": "0x025066",
+        "operation": "broad zero-fill including FFFF97C8"
+      },
+      {
+        "pc": "0x02506A",
+        "operation": "call sub_24E42 -> loc_29500 -> sub_7434C -> sub_91A4A"
+      },
+      {
+        "pc": "0x02506E",
+        "operation": "call sub_24F42"
+      },
+      {
+        "pc": "0x0250A8",
+        "operation": "call sub_20DCE callback sweep"
+      }
+    ],
+    "specific_reset_helper": "sub_91A4A",
+    "specific_store_to_selector": false
+  },
+  "copy_helper_audit": [
+    {
+      "helper": "sub_2245C",
+      "static_code_call_count": 91,
+      "contract": {
+        "count": "R0",
+        "source": "R2",
+        "destination": "R1",
+        "direction": "forward byte copy"
+      },
+      "resolved_nonobvious_calls": [
+        {
+          "pc": "0x0319FC",
+          "source": "ROM 0x148A4",
+          "destination": "stack R15",
+          "count": 9
+        },
+        {
+          "pc": "0x05F488",
+          "source": "ROM 0x14FC4",
+          "destination": "stack R15",
+          "count": 8
+        },
+        {
+          "pc": "0x07546E",
+          "source": "ROM 0x15030",
+          "destination": "stack R15",
+          "count": 22
+        },
+        {
+          "pc": "0x0825DC",
+          "source": "FFFF36BB",
+          "destination": "FFFF3FAC",
+          "count": 3,
+          "GBR": "FFFF34B0"
+        },
+        {
+          "pc": "0x082604",
+          "source": "FFFF36BB",
+          "destination": "FFFF3FAC",
+          "count": 3,
+          "GBR": "FFFF34B0"
+        },
+        {
+          "pc": "0x0858E4",
+          "source": "FFFFA23F",
+          "destination": "FFFFA317",
+          "count": 3
+        },
+        {
+          "pc": "0x085908",
+          "source": "FFFFA23F",
+          "destination": "FFFFA317",
+          "count": 3
+        },
+        {
+          "pc": "0x08A3D2_family",
+          "source": "GBR=FFFFA074 object family",
+          "destination": "stack-local buffers",
+          "note": "all calls in sub_8A3A0 family"
+        },
+        {
+          "pc": "0x0C234C",
+          "source": "ROM 0x15D38",
+          "destination": "stack R15",
+          "count": 24
+        },
+        {
+          "pc": "0x0C2358",
+          "source": "ROM 0x15D50",
+          "destination": "stack R15+0x18",
+          "count": 28
+        },
+        {
+          "pc": "0x0C2B88",
+          "source": "R12 pointer",
+          "destination": "stack R15",
+          "count": 8
+        }
+      ],
+      "main_state_copy_group": "All 91 callsites enumerated; the interrupt/state group writes ranges in FFFF1Exx, FFFF35xx, FFFF84xx, FFFF85xx, FFFF98xx and FFFF99xx. No destination overlaps FFFF97C8..CB."
+    },
+    {
+      "helper": "sub_21FFC",
+      "call_count": 4,
+      "all_resolved_no_overlap": true
+    },
+    {
+      "helper": "copy_longwords_by_size",
+      "call_count": 1,
+      "source": "FFFF8534",
+      "destination": "FFFF84D4",
+      "length": 96,
+      "overlap": false
+    },
+    {
+      "helper": "sub_22008",
+      "call_count": 1,
+      "source": "FFFF2118",
+      "destination": "FFFF2134",
+      "length": 28,
+      "overlap": false
+    },
+    {
+      "helper": "sub_24EA8",
+      "call_count": 3,
+      "selector_effect": "zero fill at 0x025066 covers target; other operation descriptor copy to FFFFB61C..FFFFBA63 does not overlap"
+    },
+    {
+      "helper": "sub_224EC",
+      "classification": "predicate/state helper; not a buffer-copy writer"
+    }
+  ],
+  "caller_output_pointers": [
+    {
+      "function": "sub_915A4",
+      "destination": "FFFF976C",
+      "role": "copy of comparator state FFFF9728"
+    },
+    {
+      "function": "sub_91802",
+      "destination": "FFFF97D0",
+      "role": "computed 0/1 availability predicate"
+    },
+    {
+      "function": "sub_91510",
+      "destinations": [
+        "FFFF97C2",
+        "FFFF97C3",
+        "FFFF9768",
+        "FFFF97C4"
+      ],
+      "role": "comparison output flags/status and comparator echo"
+    }
+  ],
+  "conclusion": {
+    "known_initial_value": 0,
+    "known_zero_writer": "sub_24EA8 broad fill at 0x025066",
+    "nonzero_post_reset_writer_proven": false,
+    "direct_same_address_store_found": false,
+    "resolved_copy_destination_overlap_found": false,
+    "runtime_always_zero_claimed": false,
+    "selector_semantics": "nonzero selector/guard for 0x110DA/0x0FC40 threshold branch",
+    "terminal_boundary": "computed/aliased pointer write, non-copy indirect callback store, or external/shared-state update not materialized as a direct static address remains possible"
+  },
+  "donor_semantics_transferred": false,
+  "xml_changed": false
+}
