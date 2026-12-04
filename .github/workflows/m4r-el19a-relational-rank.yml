@@ -63,38 +63,29 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config core.autocrlf false
-          git add \
-            EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_relational_rank_v1.tsv.gz \
-            EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_relational_rank_manifest_v1.json \
-            EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/M4R_EL19A_RELATIONAL_RANK_V1.md
-          if git diff --cached --quiet; then
-            echo "Rank table already current on main"
-          else
+          # Concurrent sessions may advance main while this job rebuilds.
+          # Keep the runner worktree (including unrelated local line-ending noise),
+          # but reset the index to the latest remote main before staging ONLY
+          # the generated ranking package. No force push, no unrelated paths.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --mixed origin/main
+            git add \
+              EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_relational_rank_v1.tsv.gz \
+              EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_relational_rank_manifest_v1.json \
+              EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/M4R_EL19A_RELATIONAL_RANK_V1.md
+            if git diff --cached --quiet; then
+              echo "Rank package already current on main"
+              exit 0
+            fi
             git commit -m "Publish deterministic M4R EL19A relational rank table"
-            # Drop remaining generated build byproducts so rebase starts clean.
-            git stash push --include-untracked -m "ranker-generated-byproducts" || true
-            # This is an isolated Actions checkout. Discard only local build
-            # byproducts (the validated package commit is already HEAD).
-            git reset --hard HEAD
-            git clean -ffdx
-            if test -n "$(git status --porcelain)"; then
-            git status --short
-            exit 1
-          fi
-            # Other sessions can publish to main while this evidence job runs.
-            # Rebase the generated-table commit onto the current main and retry
-            # a bounded number of times; never force-update the shared branch.
-            for attempt in 1 2 3; do
-              git fetch origin main
-              git rebase origin/main
-              if git push origin HEAD:main; then
-                exit 0
-              fi
-              echo "main advanced during publication attempt $attempt; rebasing and retrying"
-            done
-            echo "rank table publication could not fast-forward after 3 attempts" >&2
-            exit 1
-          fi
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "main advanced during publication attempt $attempt; rebuilding commit on latest main"
+          done
+          echo "rank package publication could not fast-forward after 3 attempts" >&2
+          exit 1
 
       - name: Upload ranked table and provenance
         uses: actions/upload-artifact@v4
