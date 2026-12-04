@@ -61,3 +61,17 @@ A PASS requires that the live register, operating protocol, findings/reconciliat
 - **Methods:** Recovery now distinguishes Worker 1-3 assignment queues from unqueued coordinator WO status, requires scanning current `CONTROL/WO*.md` records, and requires increment-level persistence plus a precise last-verified checkpoint. Lane ranges remain ID-allocation ranges; the live worker FIFO validates actual owner/lane assignment. `IN_PROGRESS` is an explicit active state, and `standalone` is registered for current coordinator work. No second queue or progress ledger is introduced.
 - **Fresh-session test:** PARTIAL. The current repository state and exact WO90037 outputs were recovered without relying on the earlier technical chats, but a separate clean conversation has not yet performed the end-to-end resume test. A PASS must wait until a fresh investigator reads the updated recovery guide, locates WO90037, verifies its last checkpoint and continues without repeating completed trace work.
 - **Actions:** Updated `CONTROL/registry_pins.json`, `tools/wo_registry.py`, `tools/test_wo_registry.py`, `CONTROL/WORKER_PROTOCOL.md`, `CONTROL/CHATGPT_CONTEXT_RECOVERY.md`, `CONTROL/CHATGPT_WORKPATH_CONTROL.md` and this review log. No calibration interpretation, XML, ROM/LST, work-order assignment or FIFO was changed. The new validation run and all remote readbacks must be checked after publication.
+
+
+### Post-publication CI readback — 2026-12-04
+
+- The above changes were published atomically to `main` in commit `6fb3c26c50dcbe0c644f3ea257dd3aca2de2f1cb`; all seven changed files were fetched back and their Git blob SHAs matched the commit tree.
+- Metadata-validation workflow run **862** (`47330889930`) executed `python3 tools/wo_registry.py validate` and **FAILED** before the registry test steps; both test steps were skipped. Therefore neither repository-wide validation nor the new regression test is yet verified as passing.
+- Exact remaining validator findings:
+  - `WO70110.md`, `WO70111.md`, `WO70135.md`, `WO70137.md`: missing structured `WO_META`.
+  - `WO70116.md`: metadata status is `CLOSED — BOUNDED COMPLETE`, not canonical `CLOSED`.
+  - `WO70132.md`, `WO70134.md`: explicit legacy values `priority=HIGH`, `lane=worker1` are outside the current registry vocabularies.
+  - `WO90023.md`: malformed JSON caused by an unescaped Windows path backslash at line 11, column 13.
+- These are source-record issues, not reasons to alter technical evidence. WO70110/70111 contain explicit owner/lane/priority/status fields and can be structured without invention; WO70116's body confirms its canonical closed disposition; WO90023's JSON path can be escaped without changing the path. WO70132/70134 explicitly say Worker 1 / HIGH but need a documented vocabulary mapping, not an arbitrary guessed P-level. WO70135/70137 lack complete canonical metadata; do not fabricate missing priority/assignment details merely to clear CI.
+- **Current validation disposition: FAIL / PARTIAL REPAIR.** The recovery and standalone-state changes are persisted and read back, but repository-wide metadata validation remains failed. The next action is a bounded metadata reconciliation of the ten exact cases above, preserving source statements and distinguishing safe normalization from unresolved fields. No worker FIFO or technical calibration work should be blocked by this publication check.
+
