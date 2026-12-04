@@ -1,0 +1,427 @@
+{
+  "application_context": {
+    "G35": {
+      "catalogue_classifications": {
+        "NOT_RECORDED": 4
+      },
+      "context_dispositions": {
+        "RESOLVED_UNIQUE_APPLICATION": 4
+      },
+      "context_sources": {
+        "WO90012_APPLICATION_AWARE_EVOLUTION_INPUTS": 4
+      },
+      "images": {
+        "ROMIMG:5de214416c9fabd9": {
+          "application_context_disposition": "RESOLVED_UNIQUE_APPLICATION",
+          "application_context_source": "WO90012_APPLICATION_AWARE_EVOLUTION_INPUTS",
+          "application_raw_year_values": [
+            "2006"
+          ],
+          "application_source_path": "EVIDENCE/rr roms/cm37a.bin.zip",
+          "engine_code": "VQ35DE",
+          "masterrom_id": "CM37A",
+          "model": "G35",
+          "model_year": "2006",
+          "rom_code": "CM37A",
+          "rom_code_role": "master",
+          "transmission": "MT"
+        },
+        "ROMIMG:6c1fd6d397e2fc5e": {
+          "application_context_disposition": "RESOLVED_UNIQUE_APPLICATION",
+          "application_context_source": "WO90012_APPLICATION_AWARE_EVOLUTION_INPUTS",
+          "application_raw_year_values": [
+            "2003"
+          ],
+          "application_source_path": "EVIDENCE/rr roms/AM605.zip",
+          "engine_code": "VQ35DE",
+          "masterrom_id": "AM607",
+          "model": "G35",
+          "model_year": "2003",
+          "rom_code": "AM605",
+          "rom_code_role": "variant",
+          "transmission": "AT"
+        },
+        "ROMIMG:7d73a8d939ee5c7d": {
+          "application_context_disposition": "RESOLVED_UNIQUE_APPLICATION",
+          "application_context_source": "WO90012_APPLICATION_AWARE_EVOLUTION_INPUTS",
+          "application_raw_year_values": [
+            "2003"
+          ],
+          "application_source_path": "EVIDENCE/rr roms/23710-AM905.bin.zip; EVIDENCE/rr roms/AM905_7055_20190313.bin.zip",
+          "engine_code": "VQ35DE",
+          "masterrom_id": "AM905",
+          "model": "G35",
+          "model_year": "2003",
+          "rom_code": "AM905",
+          "rom_code_role": "master",
+          "transmission": "AT"
+        },
+        "ROMIMG:d52a9d7d0c5e1451": {
+          "application_context_disposition": "RESOLVED_UNIQUE_APPLICATION",
+          "application_context_source": "WO90012_APPLICATION_AWARE_EVOLUTION_INPUTS",
+          "application_raw_year_values": [
+            "2004"
+          ],
+          "application_source_path": "EVIDENCE/rr roms/23710-AM91A.bin.zip",
+          "engine_code": "VQ35DE",
+          "masterrom_id": "AM91A",
+          "model": "G35",
+          "model_year": "2004",
+          "rom_code": "AM91A",
+          "rom_code_role": "master",
+          "transmission": "AT"
+        }
+      },
+      "images_with_context_record": 4,
+      "note": "Application/catalogue metadata is independent context only. It does not establish a table's physical semantics or prove target vehicle identity; conflicts are preserved without a winning interpretation.",
+      "preserved_catalogue_conflict_fields": {},
+      "selected_images": 4
+    },
+    "MR18": {
+      "catalogue_classifications": {
+        "exact_catalogue_claims_present_review_required": 1,
+        "no_exact_vehicle_catalogue_join": 2
+      },
+      "context_dispositions": {
+        "included_table_candidate_cohort": 3
+      },
+      "context_sources": {
+        "WO90012_MR18_TABLE_COHORT": 3
+      },
+      "images": {
+        "ROMIMG:50acb08f0e913a04": {
+          "application_context_disposition": "included_table_candidate_cohort",
+          "application_context_source": "WO90012_MR18_TABLE_COHORT",
+          "application_source_path": "EVIDENCE/23710-EL13A-08-C11-MR18DE-CVT.bin",
+          "catalogue_classification": "no_exact_vehicle_catalogue_join",
+          "catalogue_exact_rom_code_rows": [],
+          "catalogue_metadata_conflicts": [],
+          "documented_source_context_engine": "MR18DE",
+          "documented_source_context_label": "EL13A_MR18DE_CVT",
+          "documented_source_context_role": "lineage_candidate",
+          "engine_code": "",
+          "masterrom_id": "",
+          "model": "",
+          "model_year": "",
+          "rom_code": "",
+          "rom_code_role": "",
+          "transmission": ""
+        },
+        "ROMIMG:b515a81f80bb3299": {
+          "application_context_disposition": "included_table_candidate_cohort",
+          "application_context_source": "WO90012_MR18_TABLE_COHORT",
+          "application_source_path": "EVIDENCE/23710-8W83B-08-C11-MR18DE-AT.bin",
+          "catalogue_classification": "no_exact_vehicle_catalogue_join",
+          "catalogue_exact_rom_code_rows": [],
+          "catalogue_metadata_conflicts": [],
+          "documented_source_context_engine": "MR18DE",
+          "documented_source_context_label": "8W83B_MR18DE_AT",
+          "documented_source_context_role": "lineage_candidate",
+          "engine_code": "",
+          "masterrom_id": "",
+          "model": "",
+          "model_year": "",
+          "rom_code": "",
+          "rom_code_role": "",
+          "transmission": ""
+        },
+        "ROMIMG:bfe037e8e6c389e2": {
+          "application_context_disposition": "included_table_candidate_cohort",
+          "application_context_source": "WO90012_MR18_TABLE_COHORT",
+          "application_source_path": "VERSA f501.bin",
+          "catalogue_classification": "exact_catalogue_claims_present_review_required",
+          "catalogue_exact_rom_code_rows": [
+            {
+              "EngineCode": "MR20DE",
+              "IsMasterROM": "YES",
+              "Make": "Nissan",
+              "MasterROM_ID": "EL19A",
+              "Model": "Sentra",
+              "ROM_ID_AsListed": "EL19A",
+              "ROM_ID_Normalized": "EL19A",
+              "ROMsUpdated_SourceText": "EL19A",
+              "SourceLine": "1881",
+              "SourcePath": "EVIDENCE/master rom table/uprev ecus.txt",
+              "SourceURL": "https://github.com/ihatealladvertising/EL19A-/blob/main/EVIDENCE/master%20rom%20table/uprev%20ecus.txt",
+              "Transmission": "MT",
+              "VehicleYear": "2008"
+            }
+          ],
+          "catalogue_metadata_conflicts": [
+            {
+              "catalogue_model": "Sentra",
+              "catalogue_source_line": "1881",
+              "catalogue_source_path": "EVIDENCE/master rom table/uprev ecus.txt",
+              "catalogue_source_url": "https://github.com/ihatealladvertising/EL19A-/blob/main/EVIDENCE/master%20rom%20table/uprev%20ecus.txt",
+              "catalogue_transmission": "MT",
+              "catalogue_year_raw": "2008",
+              "disposition": "CONFLICT_PRESERVED_NO_WINNER",
+              "documented_source_context_value": "MR18DE",
+              "exact_catalogue_value": "MR20DE",
+              "field": "engine_code"
+            },
+            {
+              "disposition": "CONFLICT_PRESERVED_NO_WINNER",
+              "documented_source_context_value": "VERSA / EL19A target image context",
+              "exact_catalogue_value": [
+                "Sentra"
+              ],
+              "field": "model",
+              "note": "Exact EL19A ROM-code catalogue row is not target vehicle identity proof; preserve catalogue claim separately from target-grounded ROM identity."
+            }
+          ],
+          "documented_source_context_engine": "MR18DE",
+          "documented_source_context_label": "EL19A_MR18DE_MT",
+          "documented_source_context_role": "reference_target",
+          "engine_code": "MR20DE",
+          "masterrom_id": "EL19A",
+          "model": "Sentra",
+          "model_year": "2008",
+          "rom_code": "EL19A",
+          "rom_code_role": "",
+          "transmission": "MT"
+        }
+      },
+      "images_with_context_record": 3,
+      "note": "Application/catalogue metadata is independent context only. It does not establish a table's physical semantics or prove target vehicle identity; conflicts are preserved without a winning interpretation.",
+      "preserved_catalogue_conflict_fields": {
+        "engine_code": 1,
+        "model": 1
+      },
+      "selected_images": 3
+    }
+  },
+  "axis_evidence": {
+    "axis_placement_or_pointer_available": 0,
+    "candidate_endpoints_with_axis_storage_type_descriptors": 577,
+    "decoded_axis_values_available": 0,
+    "distinct_candidate_endpoints": 1091,
+    "note": "The pinned full-geometry schema provides axis storage-type descriptors only; no raw axis payload, decoded knot values, or axis placement is present in these selected source rows.",
+    "raw_axis_payload_bytes_available": 0
+  },
+  "candidate_source_workflow": {
+    "g35_artifact_id": 15618474242,
+    "mr18_artifact_id": 15619112960,
+    "run_id": 46907558203
+  },
+  "cohort_coverage": {
+    "G35": {
+      "axis_descriptor_observations": 157,
+      "candidate_pair_rows": 715,
+      "candidate_pair_rows_with_any_xml_match": 376,
+      "candidate_pair_rows_with_exact_reader_match": 0,
+      "distinct_observations": 465,
+      "observations_with_exact_reader_match": 0,
+      "observations_with_xml_matches": 194,
+      "unique_xml_documents_by_independence_class": {
+        "copied_a2l": 2,
+        "independent": 19,
+        "inherited_xml": 2,
+        "near_duplicate": 46
+      }
+    },
+    "MR18": {
+      "axis_descriptor_observations": 420,
+      "candidate_pair_rows": 756,
+      "candidate_pair_rows_with_any_xml_match": 58,
+      "candidate_pair_rows_with_exact_reader_match": 6,
+      "distinct_observations": 626,
+      "observations_with_exact_reader_match": 2,
+      "observations_with_xml_matches": 34,
+      "unique_xml_documents_by_independence_class": {
+        "copied_a2l": 2,
+        "independent": 16,
+        "near_duplicate": 13
+      }
+    }
+  },
+  "denominators": {
+    "candidate_endpoints_with_pair_fanout": 2942,
+    "candidate_pairs": 1471,
+    "distinct_candidate_observations": 1091,
+    "full_geometry_selected_rows": 1744,
+    "full_geometry_source_rows": 155276,
+    "g35": {
+      "candidate_pair_rows": 715,
+      "distinct_observation_endpoints": 465,
+      "pair_endpoint_rows": 1430,
+      "selected_full_geometry_rows": 872
+    },
+    "missing_or_mismatched_source_endpoints": 0,
+    "mr18": {
+      "candidate_pair_rows": 756,
+      "distinct_observation_endpoints": 626,
+      "pair_endpoint_rows": 1512,
+      "selected_full_geometry_rows": 872
+    }
+  },
+  "disposition": "RECONCILED_NO_SEMANTIC_PROMOTION",
+  "generated_utc_date": "2026-12-04",
+  "input_pins": {
+    "full_geometry": {
+      "bytes": 2252640,
+      "path": "/mnt/data/wo90015_inputs/nissan_rom_full_geometry_table_objects.tsv.gz",
+      "sha256": "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623"
+    },
+    "g35_application_context": {
+      "bytes": 10624,
+      "path": "/mnt/data/wo90015_inputs/NISSAN_ROM_FAMILY_INDEX/APPLICATION_AWARE_EVOLUTION_INPUTS_2026-12-02.json",
+      "sha256": "2eeda93e9a30044cf3c238ed3319e8d7a7192521b3ff7468314b96c943c29958"
+    },
+    "g35_candidate_archive": {
+      "bytes": 357465,
+      "path": "g35-vq35de-candidates.zip",
+      "sha256": "894ea029609e0651a132afdbd25d29f34895781c69ade95c0e6e991dc07f237f",
+      "workflow_run_id": 46907558203
+    },
+    "g35_candidates": {
+      "bytes": 2873123,
+      "path": "/mnt/data/wo90015_inputs/g35/table_candidate_pairs.tsv",
+      "sha256": "8bc9bed60aeab1cb8dd2f03ca1fac07086109255ee5fc6e0d322dae8196ab884"
+    },
+    "g35_source_archive": {
+      "bytes": 357465,
+      "path": "/mnt/data/g35-vq35de-candidates.zip",
+      "sha256": "894ea029609e0651a132afdbd25d29f34895781c69ade95c0e6e991dc07f237f"
+    },
+    "mr18_candidate_archive": {
+      "bytes": 353986,
+      "path": "mr18-table-candidates.zip",
+      "sha256": "b3584bee064465fc14c2b42ee590c25df802ad4df741bcb0a87e895aeade546d",
+      "workflow_run_id": 46907558203
+    },
+    "mr18_candidates": {
+      "bytes": 2570387,
+      "path": "/mnt/data/wo90015_inputs/mr18/table_candidate_pairs.tsv",
+      "sha256": "02701e3fc77d5236d25eeb2dbb140334167f1d30a52c43fc18a707aebb712616"
+    },
+    "mr18_cohort_context": {
+      "bytes": 52556,
+      "path": "/mnt/data/wo90015_inputs/mr18/MR18_TABLE_COHORT_2026-12-02.json",
+      "sha256": "4d77a98552e2a623aba538244b98dd31d01e3cb3714800e0bd88e37ba1bf90ec"
+    },
+    "mr18_source_archive": {
+      "bytes": 353986,
+      "path": "/mnt/data/mr18-table-candidates.zip",
+      "sha256": "b3584bee064465fc14c2b42ee590c25df802ad4df741bcb0a87e895aeade546d"
+    },
+    "xml_crosswalk": {
+      "bytes": 25512965,
+      "path": "/mnt/data/wo90015_inputs/nissan_xml_table_payload_crosswalk.tsv.gz",
+      "sha256": "071161397ee70478dbfa8f0e89b0153f54c2a9371abadab7fc88f897c346cdbf"
+    },
+    "xml_independence": {
+      "bytes": 112478,
+      "path": "/mnt/data/wo90015_inputs/xml_document_source_independence_2026-12-02.tsv",
+      "sha256": "98301a4e4875c471a43239bd5f7c83568994ac9c62b94d02e7b8e80e5db8ff38"
+    }
+  },
+  "outputs": {
+    "NONUNIFORM_CANDIDATE_ENDPOINT_EVIDENCE_2026-12-04.tsv": {
+      "bytes": 1827859,
+      "data_rows": 1091,
+      "sha256": "43f2cf3448d8fe57736e8731ea84358422f0ea708512305b1232159104d52143"
+    },
+    "NONUNIFORM_CANDIDATE_EVIDENCE_JOIN_2026-12-04.tsv": {
+      "bytes": 2656930,
+      "data_rows": 1471,
+      "sha256": "cd2d48656a3d5e88fc27094b10c23ef3eb5f401320ce4cbbe64f57f4ca280319"
+    },
+    "NONUNIFORM_CANDIDATE_EVIDENCE_REPORT_2026-12-04.md": {
+      "bytes": 6109,
+      "sha256": "2c761eb686765624fd88ddf4bf696cbef4321105d1d0c68a64e624c54aaea49a"
+    },
+    "NONUNIFORM_CANDIDATE_XML_DECLARATION_LINKS_2026-12-04.tsv": {
+      "bytes": 10147511,
+      "data_rows": 9517,
+      "sha256": "1ea4f0a0a1d04dd87cbc994907bf99c7d1d16100e4ee07671231b19ea6983f8a"
+    }
+  },
+  "reader_evidence": {
+    "candidate_pair_rows_with_exact_reader_match": 6,
+    "distinct_exact_reader_endpoint_observations": 2,
+    "exact_rom_hash_address_extent_payload_endpoint_matches": 2,
+    "g35_exact_reader_endpoint_matches": 0,
+    "mr18_exact_reader_endpoint_matches": 2,
+    "physical_roles_promoted": 0,
+    "trace_refs": [
+      "EVIDENCE/READER_TRACE_V0_1/EL19A_F501_0F10E.reader_trace.json",
+      "EVIDENCE/READER_TRACE_V0_1/EL19A_F501_10F8A_32PT_UWORD.reader_trace.json"
+    ]
+  },
+  "schema": "wo90015-nonuniform-candidate-evidence-join-v2",
+  "semantic_disposition": {
+    "calibration_evolution_events_emitted": false,
+    "candidate_rows_remain_hypotheses": true,
+    "physical_names_units_conversions_promoted": false,
+    "target_proof_inferred_from_xml": false
+  },
+  "validation": {
+    "calibration_semantics_promoted_rows": 0,
+    "candidate_endpoint_appearances": 2942,
+    "candidate_pair_rows": 1471,
+    "distinct_candidate_observation_ids": 1091,
+    "endpoint_source_rows_verified_all_fields": 2942,
+    "exact_xml_endpoint_links": 9517,
+    "g35_candidate_pair_rows": 715,
+    "missing_or_mismatched_endpoint_joins": 0,
+    "mr18_candidate_pair_rows": 756,
+    "original_pair_ids_exactly_preserved": true,
+    "reader_exact_endpoint_matches": 2,
+    "reader_pair_rows": 6,
+    "semantic_equivalence_asserted_rows": 0,
+    "xml_crosswalk_rows_scanned": 431940,
+    "xml_target_proof_true_rows": 0
+  },
+  "work_order": "WO90015",
+  "xml_crosswalk": {
+    "all_matches_is_target_proof_false": true,
+    "exact_duplicate_fanout_hits_collapsed": 0,
+    "exact_image_sha_address_extent_payload_join_hits_before_exact_row_dedupe": 9517,
+    "exact_image_sha_address_extent_payload_join_rows_after_exact_row_dedupe": 9517,
+    "geometry_agreement_rows": {
+      "CONFLICT": 1783,
+      "YES": 7734
+    },
+    "matched_crosswalk_sides": {
+      "counterpart": 6414,
+      "linked": 3103
+    },
+    "note": "Exact decoded-ROM SHA + candidate address + extent + payload key. Matches are crosswalk context only; all rows remain non-target-proof. XML document independence is counted by unique doc_id, not repeated crosswalk row fan-out.",
+    "source_rows": 431940,
+    "unique_endpoint_observations_with_xml_matches": 228,
+    "unique_pair_rows_with_any_xml_match": 434,
+    "unique_xml_documents_by_independence_class": {
+      "copied_a2l": 2,
+      "independent": 19,
+      "inherited_xml": 2,
+      "near_duplicate": 46
+    },
+    "xml_axis_declaration_metadata": {
+      "counterpart": {
+        "axis_detail_entries": 8462,
+        "axis_detail_entries_with_static_values": 2486,
+        "axis_detail_entries_with_storage_address": 5980,
+        "crosswalk_match_rows": 6414,
+        "distinct_endpoint_observations_with_axis_details": 225,
+        "distinct_endpoint_observations_with_axis_storage_signature": 118,
+        "distinct_xml_documents_with_axis_details": 69,
+        "note": "XML-declared axis metadata only; storage addresses/static values are not raw target ROM axis bytes or target-side query proof. Duplicate declaration fan-out is retained at row level.",
+        "rows_with_axis_details_json": 6390,
+        "rows_with_axis_storage_signature": 4210
+      },
+      "linked": {
+        "axis_detail_entries": 4294,
+        "axis_detail_entries_with_static_values": 1354,
+        "axis_detail_entries_with_storage_address": 2940,
+        "crosswalk_match_rows": 3103,
+        "distinct_endpoint_observations_with_axis_details": 46,
+        "distinct_endpoint_observations_with_axis_storage_signature": 26,
+        "distinct_xml_documents_with_axis_details": 9,
+        "note": "XML-declared axis metadata only; storage addresses/static values are not raw target ROM axis bytes or target-side query proof. Duplicate declaration fan-out is retained at row level.",
+        "rows_with_axis_details_json": 3103,
+        "rows_with_axis_storage_signature": 1865
+      }
+    }
+  }
+}
