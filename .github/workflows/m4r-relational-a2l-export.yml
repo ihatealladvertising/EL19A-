@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "tools/export_m4r_relational_a2l.py"
+      - "tests/test_export_m4r_relational_a2l.py"
       - ".github/workflows/m4r-relational-a2l-export.yml"
       - "EVIDENCE/renault new/m4r/**"
       - "EVIDENCE/EL19A_CALIBRATION_ADDRESS_REGISTER/**"
