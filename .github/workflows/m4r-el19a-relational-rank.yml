@@ -1,0 +1,67 @@
+name: M4R EL19A relational rank
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/m4r-el19a-relational-rank.yml"
+      - "tools/rank_m4r_el19a_relational_candidates.py"
+      - "tools/rank_m4r_el19a_relational_candidates.py.gz.b64"
+      - "tests/test_rank_m4r_el19a_relational_candidates.py"
+      - "tests/test_rank_m4r_el19a_relational_candidates.py.gz.b64"
+      - "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_v1.jsonl.gz"
+      - "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_target_join_v1.tsv.gz"
+      - "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/el19a_m4r_axis_crosswalk_v1.tsv.gz"
+
+permissions:
+  contents: read
+
+jobs:
+  rank:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run focused relational ranker tests
+        run: python -m unittest discover -s tests -p "test_rank_m4r_el19a_relational_candidates.py" -v
+
+      - name: Rebuild ranked evidence
+        run: python tools/rank_m4r_el19a_relational_candidates.py
+
+      - name: Verify input pins
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          manifest = json.loads(Path("EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_relational_rank_manifest_v1.json").read_text())
+          for item in manifest["inputs"].values():
+              path = Path(item["path"])
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              if digest != item["sha256"]:
+                  raise SystemExit(f"input SHA mismatch: {path}: {digest} != {item['sha256']}")
+          counts = manifest["counts"]
+          assert counts["target_join_rows"] == counts["ranked_rows"] == 11207, counts
+          assert counts["axis_crosswalk_rows"] == 33866, counts
+          assert manifest["validation"]["target_semantic_transfer_all_false"] is True
+          print(json.dumps({"input_pins":"PASS","counts":counts,"tiers":manifest["tier_counts"]}, indent=2))
+          PY
+
+      - name: Verify ranked outputs
+        run: python tools/rank_m4r_el19a_relational_candidates.py --check
+
+      - name: Upload ranked table and provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: m4r-el19a-relational-rank-v1
+          if-no-files-found: error
+          path: |
+            EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_relational_rank_v1.tsv.gz
+            EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_relational_rank_manifest_v1.json
+            EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/M4R_EL19A_RELATIONAL_RANK_V1.md
