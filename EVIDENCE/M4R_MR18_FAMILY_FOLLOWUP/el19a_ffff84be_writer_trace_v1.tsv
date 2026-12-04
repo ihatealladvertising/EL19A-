@@ -14,3 +14,6 @@ read	0x0910C6	FFFF84BE	R4	U8	+3	argument to sub_915A4	verified_reader
 read	0x091110	FFFF84BE	R4	U8	+3	argument to sub_91510; 0x110DA query	verified_reader
 read	0x0911C6	FFFF84BE	R0	U8	+3	0x10A74 / 0x0FB32 query	verified_reader
 read	0x091350	FFFF84BE	R0	U8	+3	snapshot to FFFFB350+0x18	verified_reader
+descriptor_copy	0x024F16	ROM 0x16CD0..0x16FFF?	FFFFB61C..FFFFBA63	U32	0xD4 slot	copy helper sub_24EA8 copies longwords source R5 to destination R6; literal at ROM 0x16DA4 maps to FFFFB6F0	alias_initialized_not_writer
+descriptor_table_use	0x020432	FFFFB61C	FFFFB61C+0x0E / +0x10	U16	increment	INT_ATU31_IMI3A increments two descriptor fields; no code access to +0xD4 is shown	no_alias_deref
+static_coverage	whole annotated listing	FFFFB6F0	no explicit instruction reference	-	text exact-address search	no direct FFFFB6F0 ref found; dynamic indexed use not excluded	writer_unresolved
