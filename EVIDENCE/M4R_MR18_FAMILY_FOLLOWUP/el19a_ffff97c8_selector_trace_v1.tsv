@@ -1,0 +1,22 @@
+event	pc_or_range	source	destination_or_effect	type	detail	status
+direct_reader	0x0910F2	GBR=FFFF9714 +0xB4	U32[FFFF97C8] -> R0/R7	U32	nonzero gates 0x110DA lookup	verified
+absolute_reference_scan	pinned annotated LST	FFFF97C8	only undefined RAM declaration at line 479979	address	no direct instruction literal or store found	bounded_negative
+long_store_b4	0x0519CA	R0	FFFF8A30	U32	GBR=FFFF897C +0xB4	verified_nonmatch
+long_store_b4	0x056FE0	R0	FFFF8C18	U32	GBR=FFFF8B64 +0xB4	verified_nonmatch
+long_store_b4	0x06231E	R0	FFFF8F08	U32	GBR=FFFF8E54 +0xB4	verified_nonmatch
+long_store_b4	0x0917D4	R0	FFFF97DC	U32	GBR=FFFF9728 +0xB4	verified_nonmatch
+byte_store_b4	0x0566B8	R0	FFFF8B3C	U8	GBR=FFFF8A88 +0xB4	verified_nonmatch
+byte_store_b4	0x0765E4	R0	FFFF3990	U8	GBR=FFFF38DC +0xB4	verified_nonmatch
+byte_store_b4	0x0A045A/0x0A0FB2	R0	FFFF3564	U8	GBR=FFFF34B0 +0xB4	verified_nonmatch
+nearby_b8_store	0x0917C4/0x0917CA	R0	FFFF97E0	U32	GBR=FFFF9728 +0xB8; not selector	verified_nonmatch
+nearby_c8_store	0x09169E/0x0917A6	R0	FFFF97F0	U32	GBR=FFFF9728 +0xC8; not selector	verified_nonmatch
+broad_fill	0x025066	zero from I VECT1 immediate	FFFF8478..FFFF983F	U32 fill	target is at offset 0x1350, dword index 1236	verified_zero_writer
+reset_call	0x02506A	INT_TRAPA62	loc_29500 -> sub_7434C -> sub_91A4A	call	occurs after fill and before callback sweep	verified_order
+callback_start	0x0250A8	sub_20DCE	122-callback sweep	control	begins after broad zero fill/reset sequence	verified_order
+copy_helper	91 static sub_2245C callsites	R2 source	R1 destination	bytes	all calls inventoried; no resolved destination overlap with FFFF97C8..CB	bounded_negative
+copy_longwords	0x020EF0	FFFF8534	FFFF84D4	96 bytes	no overlap	verified_nonmatch
+copy_block	0x020F5A	FFFF2118	FFFF2134	28 bytes	no overlap	verified_nonmatch
+descriptor_copy	0x024F16-0x024F22	ROM 0x16CD0	FFFFB61C..FFFFBA63	1096 bytes	no overlap; distinct from broad zero fill	verified_nonmatch
+caller_output	0x090FDC	FFFF97D0	computed eligibility predicate	U32	separate from FFFF97C8 selector	verified_nonmatch
+caller_output	0x0910CA	FFFF976C	comparator state copy	U32	separate from FFFF97C8 selector	verified_nonmatch
+caller_outputs	0x09111C	FFFF97C2/97C3/97C4/9768	flags/status/value copies	U8/U32	none overlaps FFFF97C8..CB	verified_nonmatch
