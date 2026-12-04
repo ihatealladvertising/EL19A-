@@ -19,3 +19,9 @@ SC-2684	0x14EF4	0x041086	U8 read	FFFF8B70 high byte	shift left two; arithmetic c
 SC-2684	0x14EF4	0x0C14EE	U8 read	FFFF8B71 low byte	subtract 0x10; signed argument to sub_22A8C	first output low-byte reader	generic helper semantics unresolved
 SC-2684	0x14EF4	0x04C84A	U8 read	FFFF8B73 low byte	shift left two; compare UWORD FFFF1D44	second output low-byte reader	branch/control use; units unresolved
 SC-2684	0x14EF4	0x04CED2	U8 read	FFFF8B72 high byte	compare UWORD FFFF2BD6	second output high-byte reader	sub_4CEB8 branch use; units unresolved
+SC-2680	0x14ED4	0x055802-0x055810	pointer	caller setup	GBR=FFFF8A34; pointer=GBR+0x72	stack argument slot used by sub_562D4	output pair destination FFFF8AA6/FFFF8AA8	caller buffer resolved
+SC-2680	0x14ED4	0x055820	call	caller	call sub_562D4 from sub_55518	callee writes two UWORDs through output pointer	caller relation verified
+SC-2680	0x14ED4	0x0564A0	UWORD store	R14 first staged word	FFFF8AA6	first fallback/output word	caller output address resolved
+SC-2680	0x14ED4	0x0564A2	UWORD store	R0 second staged word	FFFF8AA8	second fallback/output word	caller output address resolved
+SC-2680	0x14ED4	0x055C8A	UWORD read	[GBR+0x72]=FFFF8AA6	local stack offset 0x50	first caller-side read	later use remains open
+SC-2680	0x14ED4	0x055C92	UWORD read	[GBR+0x74]=FFFF8AA8	local stack offset 0x52	second caller-side read	later use remains open
