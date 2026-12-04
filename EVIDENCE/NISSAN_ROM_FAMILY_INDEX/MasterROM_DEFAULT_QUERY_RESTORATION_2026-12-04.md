@@ -159,6 +159,21 @@ Result: **35 tests, OK** (0 failures, 0 errors, 0 skips). The new `tests/test_ma
 
 Existing provider, application-context and external-catalogue regressions continue to pass unchanged.
 
+## Remote readback
+
+Readback was performed against `origin/main` at publish commit `52d3b0c3f59cbf5828c86c345f2791ef9dec149d`. For each path, the remote `git ls-tree` blob SHA-1 was compared with the local `git hash-object` value, and the remote blob content was re-hashed with SHA-256.
+
+| Path | Blob SHA-1 | Remote bytes | Remote SHA-256 | Status |
+| --- | --- | ---: | --- | --- |
+| `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_masterrom_application_context.json.gz` | `84128f1e76fc4ae2eca8313c4ec1e3938a0c6e83` | 6,018,455 | `63fd3ab1610df0db89637484e44f60a67f3fa6d6616ff0ebd3aaa0aff26d7a93` | MATCH |
+| `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_masterrom_application_context_manifest.json` | `935e08ac88d944a3921431d42616fb476a115027` | 3,696 | `352f0b6b7e7a0eea7941cdf9b29bffdd7cc8af7ed997f1d38afb9141de390a00` | MATCH |
+| `lib/romtool/application_context.py` | `5e5e6338c8bf95e8702b94d55db9734d1215af11` | 52,260 | `263e31ad8c60f9f25627e4647ccb70a9274bbb3e4d3de2ccb22858862f36a42d` | MATCH |
+| `tests/test_masterrom_default_query.py` | `ad8adf7bdc49bc68030bbfc9eb1749c1a1606d79` | 6,884 | `a81d891d2567ba00592e4dc583b1eea748206b0d69c85b787778d841aa0d984b` | MATCH |
+| `CONTROL/WO90048.md` | `114189caa8aaf7eb3111964690f1ba32e36a2094` | 9,120 | `534c8744fc07bc445a6d096405c7cc2597799030f5ea649057343d8a500ed16b` | MATCH |
+| this report | `9e84eb348c521206816bb94ea16f2e9be6f9361b` | 11,748 | `df42b0443278d252b5c0fdd46a1bb9e64c3ce2e267c3c4d7346d4b43db935e97` | MATCH |
+
+Result: `ALL_READBACK_OK` (all six paths matched).
+
 ## Constraints respected
 
 - No source family, ROM-code, vehicle or external-claim catalogue was modified.
