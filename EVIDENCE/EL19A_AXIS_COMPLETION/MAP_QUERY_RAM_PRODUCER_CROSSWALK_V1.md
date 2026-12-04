@@ -23,7 +23,7 @@
 | FFFF98D8 | 0x20F48 copy from FFFF998E; source has separate FFFF2284-copy and FFFF1908/190A clamp writer paths | Internal UWORD state; physical domain unresolved |
 | FFFF2284 | Direct UWORD writer at 0x6F866 after weighted curve blend, optional 0x10246 factor, scaling/clamp and selection | Internal weighted lookup state; physical domain unresolved |
 | FFFF28F8 | Direct UWORD writer at 0x6F696; max(0x8000, min(FFFF28FA, lookup 0x10A34 queried by FFFF9878 on axis 0x109B4)) | Internal lookup/scale state; input semantics unresolved |
-| FFFF9878 | Snapshot from FFFF992E via 0x20F48 at offset +0x18; FFFF992E is a capped runtime word written at 0x65226 | Internal UWORD query/selector state; physical domain unresolved |
+| FFFF9878 | Snapshot from FFFF992E via 0x20F48 at offset +0x18; FFFF992E is capped from FFFF9858 at 0x65226; FFFF9858 is written at 0x6512C | Internal UWORD query/selector state; physical domain unresolved |
 | FFFF278C | Writer alternatives at 0x6EAD4 and 0x6EB1A; first may source FFFF9878, second ROM[0x956E] or zero | Internal selector state; physical domain unresolved |
 | FFFF278A | Writer at 0x6EB3A chooses 0x03E8 or ROM[0x956A] according to sub_228F0(0x5D) | Internal selector state; physical domain unresolved |
 
@@ -60,7 +60,7 @@ WO65086 identifies the same runtime override as FFFF35C8+0x53.bit2; WO65112 reco
 
 **MOV.W displacement rule used here:** the instruction opcode encodes raw displacement 0x0C, scaled once to byte offset 0x18. The LST's `h'18` annotation is already that effective byte offset. Thus R6=FFFF9860 reads FFFF9878; it is not multiplied again to produce FFFF9890.
 
-FFFF9858 remains the unresolved source boundary. WO65088's bounded direct/literal review did not establish a direct UWORD producer; WO65103's enumerated literal block-copy destinations do not include it. A dynamic receive-parser destination range could in principle include it, but no packet write is demonstrated. This is not a claim that the word is immutable.
+FFFF9858 has a direct UWORD writer at 0x6512C in sub_6502C (GBR=FFFF9858). Its final store is the lower of U16[FFFF10FC] and a branch-adjusted R5 value derived from U16[FFFF9932]/U16[FFFF9936] plus status/ROM-threshold logic. This supersedes WO65088's earlier bounded no-direct-writer conclusion, which missed this GBR-relative store. Upstream producers and refresh timing of FFFF9932, FFFF9936 and FFFF10FC remain unresolved.
 
 ## Other important distinctions
 
@@ -84,6 +84,6 @@ No broad RAM census was repeated. No calibration XML, address register, donor A2
 
 ## Next recoverable work
 
-1. Trace the producer of UWORD FFFF9858 only from a concrete exact writer/transport discriminator; do not repeat WO65088's completed direct/literal review.
+1. Trace upstream producers and refresh conditions for UWORD FFFF9932, UWORD FFFF9936 and UWORD FFFF10FC using exact writer/transfer evidence; do not repeat WO65088's completed FFFF9858 direct/literal review.
 2. Determine callback/snapshot freshness only if required to establish when FFFF992E becomes visible at FFFF9878.
 3. Keep all physical-domain interpretations unresolved unless target-side producer arithmetic supports a conversion.
