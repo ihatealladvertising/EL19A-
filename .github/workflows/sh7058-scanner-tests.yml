@@ -297,6 +297,11 @@ jobs:
           tests/test_external_nissan_catalogue.py
       - name: Run calibration lineage focused tests
         run: python3 -m unittest -v tests/test_calibration_lineage.py
+      - name: Run context-aware scanner focused tests
+        run: >
+          python3 -m unittest -v
+          tests/test_context_scan.py
+          tests/test_context_aware_scantool.py
       - name: Run synthetic regression tests (no real ROMs)
         env:
           READER_TRACE_PINNED_WINDOWS: ${{ runner.temp }}/reader-trace-pinned-listing-windows.json
@@ -331,7 +336,6 @@ jobs:
           tests/test_sh705x_semantic_context.py
           tests/test_evidence_graph.py
           tests/test_context_scan.py
-          tests/test_context_aware_scantool.py
           tests/test_context_aware_scantool.py
           tests/test_masterrom_application_context.py
           tests/test_masterrom_provider.py
