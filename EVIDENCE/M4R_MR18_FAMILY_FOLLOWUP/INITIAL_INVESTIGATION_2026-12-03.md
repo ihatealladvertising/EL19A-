@@ -43,7 +43,9 @@ A comparison of referenced conversion definitions found 5,097 shared characteris
 
 ## 4. What the current EL19A cross-match covers
 
-The Stage 3 EMS3110 pass extracts 428 M4R-746 vectors and 315 M4R-712 vectors. Its current shape index covers CURVE/MAP data only; it does not cross-match the thousands of VALUE scalars or standalone AXIS_PTS as first-class target candidates. The raw scan counted 857 M4R-746 and 647 M4R-712 CURVE/MAP declarations; the difference between declarations and extracted vectors remains to be itemized.
+The repository's canonical A2L parser already parses the full relational declarations. WO70049 explicitly confirms that full relational object dictionaries, including scalar declarations, exist in the build-time reference-index object. The limitation is persistence: `run_nissan_rom_family_index.py` invokes `romraider_ref_index.py build --compact`, and `compact_reference_index()` deliberately removes the `a2l` object collection and large `a2l_by_addr` lookup. The committed compact index `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/workbench/rr_roms_reference_index.json` sets `compact_projection.omitted_full_a2l_objects=true`; it records omitted lookup counts instead of the full objects. WO70094 therefore encountered `omitted_lookup_counts.a2l_by_addr=48747` and could not perform the intended full relational join. The dictionaries were parsed during generation, but they are not currently available as a persistent, queryable A2L relational export.
+
+The existing EMS3110 shape bucket remains narrower: it extracts 428 M4R-746 and 315 M4R-712 CURVE/MAP vectors. It does not turn the thousands of VALUE scalars or standalone AXIS_PTS into target candidates. The raw scan counted 857 M4R-746 and 647 M4R-712 CURVE/MAP declarations; the difference between declarations and extracted vectors remains to be itemized. Thus the key gap is not parser capability or missing A2L input; it is the lack of a separately persisted, full M4R relational export and a target join that consumes it.
 
 Stage 3 reports 41 target rows with an EMS3110 lead; 40 distinct target addresses carry an M4R-746 or M4R-712 lead. The EMS3110 candidate set also contains a separate Kangoo 1.6 donor, so mixed EMS3110 counts are not M4R-only. Across M4R entries there are 17 exact 16-bin normalized-shape lead records at four target addresses and 57 Pearson-≥0.990 lead records across 36 target addresses.
 
@@ -66,14 +68,14 @@ Other high-Pearson matches also require negative checks. For example, EL19A `0x1
 
 ## 6. Assessment and follow-up
 
-M4R should be treated as a **high-value first-line engine-family donor**, not merely an incidental cross-architecture shape corpus. The two A2Ls share extensive calibration vocabulary, geometry and many conversion definitions. This justifies building a complete relational M4R dictionary and using it to rank EL19A hypotheses.
+M4R should be treated as a **high-value first-line engine-family donor**, not merely an incidental cross-architecture shape corpus. The two A2Ls share extensive calibration vocabulary, geometry and many conversion definitions. The canonical parser already creates the full relational dictionaries during the family-index build; the missing product is a persistent, size-managed export of those records and a target-side relational join that consumes them.
 
 It is still not safe to populate EL19A XML with M4R names, units, axes or conversions. WO70094 was correctly RECORD_ONLY; no target-side semantic transfer was made. No calibration XML or target evidence was changed in this investigation.
 
 Next work, in order:
 
-1. Reconcile the canonical parser's declaration counts against the raw block scan. Account for CHARACTERISTIC, AXIS_PTS, COMPU_METHOD, COMPU_TAB/COMPU_VTAB, RECORD_LAYOUT, FUNCTION and reference edges.
-2. Build complete dictionaries for both M4R A2Ls, resolving all VALUE scalars, CURVE/MAP objects, axis references, storage layouts, byte order, conversion methods/tables and bytes in every available calibration image.
+1. Reconcile canonical parser output counts against the raw block scan; account for CHARACTERISTIC, AXIS_PTS, COMPU_METHOD, COMPU_TAB/COMPU_VTAB, RECORD_LAYOUT, FUNCTION and reference edges.
+2. Add a bounded persistent export from the existing full in-memory A2L index before compaction. Preserve all VALUE scalars, CURVE/MAP objects, AXIS_PTS, conversion methods/tables, record layouts, FUNCTION/GROUP relationships and source hashes; prefer a deterministic JSONL/TSV plus compressed full-detail sidecar over publishing the full unbounded reference index.
 3. Join those dictionaries to the complete EL19A candidate and reader registers. Treat raw-byte matches, geometry matches, normalized shape and Pearson as distinct evidence classes.
 4. Trace the strongest candidates on EL19A, starting with `0x110DA` / `Ctp_sta_off_ofs`, then test axis/query/consumer compatibility and retain false friends.
 5. Promote names, units, conversions, axes or XML entries only when the target-side reader/query/consumer evidence supports them.
@@ -82,7 +84,7 @@ Next work, in order:
 
 Local evidence capture is generally strong: WO70049, WO70068, WO70094 and WO70082 record bounded objectives, sources, methods, results, limits and publication status. Stage 3 JSON/TSV and the axis/query registers preserve machine-readable evidence and non-promotion boundaries.
 
-Global resumability is weaker. The M4R story was split across those work orders and generated outputs; there was no single concise record saying what is established and what comes next. This note closes that navigation gap for the M4R-to-MR18 thread. It is additive, does not create a new FIFO assignment and does not supersede earlier work orders.
+There is one important data-persistence gap: the full relational A2L objects exist during the build, but the committed compact reference index explicitly drops them. WO70094 records the resulting inability to access the large A2L address lookup. There was also no single concise M4R resume note. This report closes the navigation gap and identifies a precise export improvement; it does not claim that the missing persistent export has already been built. It is additive, does not create a new FIFO assignment and does not supersede earlier work orders.
 
 ### Source pointers
 
