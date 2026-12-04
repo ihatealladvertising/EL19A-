@@ -86,7 +86,25 @@
       "0x025066"
     ],
     "consumer_status": "unresolved",
-    "caveat": "Copied pointer alias is established; write-through use is not."
+    "caveat": "Copied pointer alias is established; write-through use is not.",
+    "static_reference_coverage": {
+      "table_base": "FFFFB61C",
+      "table_base_direct_code_reference_pc": "0x020432",
+      "code_function": "INT_ATU31_IMI3A",
+      "routine_effects": [
+        {
+          "pc": "0x020444-0x02044C",
+          "effect": "increment UWORD descriptor field at table base +0x0E"
+        },
+        {
+          "pc": "0x02044E-0x020456",
+          "effect": "increment UWORD descriptor field at table base +0x10"
+        }
+      ],
+      "alias_code_reference": "No explicit instruction reference to FFFFB6F0 found by whole-listing exact text search.",
+      "dynamic_indexed_consumer": "Not excluded; this static exact-address pass does not resolve a derived-base/indexed reader.",
+      "result": "No demonstrated write-through from descriptor alias FFFFB6F0 to FFFF84BE."
+    }
   },
   "readers": [
     {
@@ -126,7 +144,8 @@
       "use": "snapshot to FFFFB350+0x18"
     }
   ],
-  "conclusion": "No writer to offset +3 established. Direct sibling writes at +1,+2,+6 found. sub_2245C copies source record outward only. Continue bounded follow-up on copied descriptor slot FFFFB6F0; no physical domain assigned.",
+  "conclusion": "Writer for offset +3 remains unresolved. Direct sibling stores at +1,+2,+6 were identified; sub_2245C mirror copies are outward from the source record. The descriptor table copy establishes an alias pointer at FFFFB6F0, but the annotated listing has no explicit direct reference to that alias and no write-through has been proved. Dynamic/indexed consumer possibility remains open. No physical domain assigned.",
   "semantics_promoted": false,
-  "xml_changed": false
+  "xml_changed": false,
+  "next_step": "Only continue if a source-derived indexed descriptor consumer is found. Resolve its effective pointer and then prove an actual store to FFFF84BE or stop at the computed-address boundary."
 }
