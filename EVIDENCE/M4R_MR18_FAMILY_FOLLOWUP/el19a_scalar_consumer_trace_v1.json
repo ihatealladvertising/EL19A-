@@ -53,16 +53,65 @@
         {
           "pc": "0x0564A2",
           "operation": "write second UWORD at output pointer +2"
+        },
+        {
+          "pc": "0x055802-0x055810",
+          "operation": "caller computes GBR+0x72=FFFF8AA6 and places pointer in output argument stack slot"
+        },
+        {
+          "pc": "0x055820",
+          "operation": "sub_55518 calls sub_562D4"
+        },
+        {
+          "pc": "0x0564A0",
+          "operation": "callee writes first output UWORD to FFFF8AA6"
+        },
+        {
+          "pc": "0x0564A2",
+          "operation": "callee writes second output UWORD to FFFF8AA8"
+        },
+        {
+          "pc": "0x055C8A",
+          "operation": "caller reads first output UWORD back to local stack offset 0x50"
+        },
+        {
+          "pc": "0x055C92",
+          "operation": "caller reads second output UWORD back to local stack offset 0x52"
         }
       ],
-      "role": "first word of a two-word conditional fallback/output pair",
-      "downstream": "caller-supplied pair; caller meaning not yet traced",
+      "role": "first UWORD of a conditional fallback/output pair passed from sub_562D4 to sub_55518",
+      "downstream": "sub_55518 output pair at FFFF8AA6/FFFF8AA8; immediate caller-side reads at 0x055C8A/0x055C92 stage the words into local stack offsets 0x50/0x52. Subsequent use of those local values remains open.",
       "m4r_numeric_hits": [
         "Cxx_max_n_tco_toil_dft (both sources; donor x*4)",
         "Cxx_max_n_gear_dft (M4R-712; donor x*4)"
       ],
       "target_unit_or_domain": null,
-      "semantics_promoted": false
+      "semantics_promoted": false,
+      "caller": {
+        "function": "sub_55518",
+        "call_pc": "0x055820",
+        "caller_gbr": "FFFF8A34",
+        "output_pointer_expression": "GBR+0x72",
+        "output_pointer": "FFFF8AA6",
+        "stack_argument_slot": "caller SP+0x1C (the callee's incoming argument at entry SP+0x1C after its prologue)",
+        "outputs": [
+          "FFFF8AA6",
+          "FFFF8AA8"
+        ],
+        "first_readers": [
+          {
+            "pc": "0x055C8A",
+            "operation": "read UWORD [GBR+0x72] (FFFF8AA6)",
+            "destination": "local stack offset 0x50"
+          },
+          {
+            "pc": "0x055C92",
+            "operation": "read UWORD [GBR+0x74] (FFFF8AA8)",
+            "destination": "local stack offset 0x52"
+          }
+        ],
+        "next_edge": "Trace use of stack locals 0x50/0x52 in remainder of sub_55518"
+      }
     },
     {
       "id": "SC-2684",
@@ -187,6 +236,6 @@
       ]
     }
   ],
-  "next_step": "Trace the sub_562D4 caller's output pair at its supplied buffer pointer and identify the dispatching caller of pointer-table entry 0x2195C; do not transfer donor units or names.",
+  "next_step": "Trace sub_55518's use of local stack values 0x50/0x52 and resolve the dispatching caller for pointer-table entry 0x2195C. No donor physical labels are promoted.",
   "donor_semantics_transferred": false
 }
