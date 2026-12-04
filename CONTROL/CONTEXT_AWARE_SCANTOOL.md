@@ -1,0 +1,111 @@
+# Context-aware SH705x scanner — command and output contract
+
+## Purpose
+
+`tools/context_aware_scantool.py` is a thin single-run façade over the existing SH705x ROM loader, scanner, per-address catalogue, relational reference index, MasterROM resolver, cross-ROM axis profiler and typed optional-evidence providers.
+
+It is a read-only structural scanner and evidence correlator. It is **not** an automatic physical-semantics or unit/conversion promoter. Existing component CLIs and the one-address `tools/nissan_sh705x_dossier.py` remain independently usable and unchanged.
+
+## Minimal run
+
+From the repository root:
+
+```bash
+python tools/context_aware_scantool.py \
+  --rom "VERSA f501.bin" \
+  --out-dir "EVIDENCE/context_scan/el19a" \
+  --profile SH7058 \
+  --address-space file_offset
+```
+
+The ROM loader accepts its existing BIN, ZIP, S19, Intel HEX, DAT, OLS and supported Osiris paths. A ZIP is decoded using the loader's existing member-selection rules. The manifest records the original container hash and the decoded image hash separately.
+
+The default processor label is `UNKNOWN`; it is not inferred from the filename or FID. Supply `--profile SH7055` or `--profile SH7058` only when that profile is known from independent evidence.
+
+## Optional evidence inputs
+
+### A2L/XML/reference sources
+
+Build a temporary relational index only from explicitly named sources:
+
+```bash
+python tools/context_aware_scantool.py \
+  --rom target.bin --out-dir out/target \
+  --profile SH7058 \
+  --a2l donor.a2l \
+  --xml-source donor.xml \
+  --donor-rom donor.bin
+```
+
+Or load a prebuilt reference index:
+
+```bash
+python tools/context_aware_scantool.py \
+  --rom target.bin --out-dir out/target \
+  --reference-index reference_index.json.gz \
+  --expected-reference-sha256 <64-hex-sha256>
+```
+
+Do not combine `--reference-index` with `--a2l`, `--xml-source` or `--donor-rom` in the same run. Reference hits retain their donor/cross-architecture classes, source paths and `is_target_proof=false`; a matching name, address or payload does not independently prove target semantics.
+
+### MasterROM context
+
+```bash
+python tools/context_aware_scantool.py \
+  --rom target.bin --out-dir out/target \
+  --masterrom-context EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_masterrom_application_context.json.gz \
+  --expected-masterrom-sha256 <64-hex-sha256>
+```
+
+The resolver joins by exact decoded-ROM SHA-256. It does not fall back to FID, filename, vehicle name or fuzzy identity. Ambiguous, conflicting and unmatched states are preserved.
+
+### Reader and variant evidence
+
+Use `--reader-source` and `--variant-source` for existing JSON/TSV artifacts. Repeat each flag for multiple sources. Optional `--expected-reader-hash NAME=SHA256` and `--expected-variant-hash NAME=SHA256` pins validate the named source file. The provider's returned availability and evidence class remain explicit; absent providers are marked `not_requested`, and stale/missing/hash-mismatched providers remain `unavailable`.
+
+### Cross-ROM comparison
+
+Cross-ROM profiling is never automatic. Name each comparison ROM explicitly:
+
+```bash
+python tools/context_aware_scantool.py \
+  --rom target.bin --out-dir out/target \
+  --compare-rom sibling-a.bin \
+  --compare-rom sibling-b.bin
+```
+
+The reader/axis profiler runs only for the target and named comparison images. CFG is disabled by default; `--crossrom-cfg` enables the bounded CFG pass. Uniform-byte payload inclusion is separately opt-in with `--include-uniform-crossrom`. Comparison rows retain both decoded image hashes and state `semantic_equivalence_asserted=false`.
+
+## Output package
+
+A successful or failed run writes as much of this package as is safe:
+
+| Artifact | Meaning |
+|---|---|
+| `scan_export.json` | Canonical per-helper/per-call/per-table scanner export, including unresolved calls and geometry variants |
+| `catalogue.json` | Lossless per-address catalogue with distinct address-space labels, observations, axes, conflicts and implicit-grid evidence |
+| `reference_index.json` | Optional built relational reference index, if A2L/XML/donor-ROM sources were supplied |
+| `reference_matches.json` | Optional candidate-level reference hits, conflicts and donor evidence |
+| `cross_rom_profiles.json` | Optional raw table/axis/reader profiles for explicit comparison ROMs |
+| `cross_rom_comparison.json` | Optional exact-payload/address/axis/reader comparisons; never semantic proof |
+| `run_logs.json` | Captured stdout/stderr per wrapped stage |
+| `evidence_dossier.json` | Whole-run, per-candidate explanation of structural facts, calls, axes, reference evidence, MasterROM identity, cross-ROM matches, provider state, conflicts and unresolved observations |
+| `run_manifest.json` | Tool/source hashes, container/decoded image identity, command, cwd, stage outcomes, warnings/errors, exit status and all other artifact hashes |
+
+The manifest omits its own hash to avoid recursive hashing. It records the hash and size of the dossier and every other output. Output JSON is deterministically sorted; timestamps are intentionally omitted. The same inputs and command/cwd produce stable dossier/manifest identities.
+
+## Evidence boundaries
+
+- Scanner candidates, calls, geometry, byte spans and axes are target-ROM structural observations.
+- Numeric scanner addresses are decoded-image offsets. The default catalogue address space is `file_offset`; choosing `rom_ea` is an explicit caller declaration, not an address translation proof. RAM addresses are not accepted as table-candidate space.
+- A2L/XML/donor matches are hypotheses and retain their source provenance.
+- MasterROM resolution is catalogue/application evidence attached only by exact decoded image identity.
+- Cross-ROM rows are comparative evidence. They do not assert semantic equivalence.
+- Optional sources are never represented as empty successful evidence when they were not supplied or failed validation.
+- No aggregate confidence score is generated. Contradictions, variants, unresolved calls and unavailable sources remain visible.
+
+## Failure behaviour
+
+Target decode and structural scan are required. A required-stage failure produces a nonzero exit code and a failure manifest with the failing stage, logs and any artifacts already written. Optional evidence failures are retained as `unavailable` with reasons and warnings; they do not erase a valid target scan.
+
+This command does not rewrite the input ROM, A2L files, XML definitions, Findings or source catalogues. It does not scan an implicit sibling list or the whole ROM corpus.
