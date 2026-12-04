@@ -48,9 +48,11 @@ ROM table `0x16CD0..` is copied by `sub_24EA8` from R5 to R6, longword-by-longwo
 - destination `FFFFB61C`;
 - end `FFFFBA64` (exclusive).
 
-The literal pointer `FFFF84BB` at ROM `0x16DA4` is at offset `0xD4` from the table base, so the corresponding copied pointer slot is `FFFFB6F0`. This is a real copied alias to the record base, but no instruction-level consumer of that slot or store through it has yet been resolved. The only direct code load of the table base found in this pass is `0x020432`; that routine updates descriptor-table fields at offsets +0x0E and +0x10, not the +0xD4 pointer slot. Calls to `sub_24EA8` occur at `0x024D86`, `0x024E58` and `0x025066`.
+The ROM pointer table at `0x16CD0` is copied by `sub_24EA8` into the RAM block `FFFFB61C..FFFFBA63`. The copy loop at `0x024F16` reads longwords from the ROM source pointer R5 and writes them to the RAM destination pointer R6, incrementing each by four until the destination reaches the exclusive end `FFFFBA64`. The literal pointer `FFFF84BB` at ROM `0x16DA4` is `0xD4` bytes from the ROM table base, so its copied RAM slot is `FFFFB6F0`.
 
-Treat `FFFFB6F0` as an open computed-pointer lead, not as proof of a writer.
+The annotated listing contains no direct code reference to `FFFFB6F0`; the only literal RAM-table-base code reference found is `0x020432`, which loads `FFFFB61C` into R11 and updates fields at offsets `+0x0E` and `+0x10`, not the `+0xD4` pointer slot. The three known `sub_24EA8` callsites are `0x024D86`, `0x024E58` and `0x025066`. This narrows the static evidence but does not exclude a dynamic/indexed consumer that derives its base elsewhere. No write-through from `FFFFB6F0` to `FFFF84BE` has been demonstrated.
+
+Treat `FFFFB6F0` as an unresolved data-pointer alias only. It is not proof of a record writer or a producer for offset +3.
 
 ## Reader reconciliation
 
@@ -75,3 +77,8 @@ The earlier `FFFFA370` comparison and all these consumers establish use contexts
 **The writer of `FFFF84BE` remains unresolved.** This pass rules out the two known `sub_2245C` mirror copies as incoming writers, confirms sibling updates at +1/+2/+6, and recovers the `FFFFB6F0` descriptor alias. The next bounded action is to resolve the descriptor-table consumer/call paths for the +0xD4 slot and determine whether it can write through the pointer or merely references it as data. Continue following only proven effective addresses; stop at an explicit unknown predecessor or generic helper boundary.
 
 Do not label the byte coolant temperature, voltage, load, or any other physical quantity. No EL19A XML or target semantics were changed.
+
+
+### Static reference coverage note
+
+A whole-listing text search finds the `FFFF84BB` record base at the known read/store sites and finds the ROM literal at `0x16DA4`. It does not find an explicit code reference to RAM alias `FFFFB6F0`. The descriptor-table copy is therefore a proven copy-initialization relationship, but its consumer cannot be inferred from the copy alone. Dynamic indexed consumers remain outside this static exact-address check.
