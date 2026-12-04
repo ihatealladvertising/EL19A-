@@ -24,7 +24,7 @@ At entry, `GBR=0xFFFFB2E0`. The routine loads `A=U16[FFFF9934]` and `S=U16[FFFFB
 - If `A>=S` **and** `U8[FFFF1E4A].bit2==0`, the routine seeds the candidate `P=U16[FFFF2F7E]` with the current state `S` at `0x64E40`.
 - Otherwise it calls `sub_64FB6` at `0x64E42`. The producer/contents of `P` on that helper path remain outside the scope of this work order.
 
-The routine then prepares status byte `FFFF35F2`. Its bit 0 is cleared only when all of these conditions are met: `FFFF99F0.bit7==0`, `FFFF99F0.bit6==0`, `U8[FFFF858A]>=0x64`, and `FFFF35E5.bit3==0`. If any fails, bit 0 is set. The value is written back to `FFFF35F2` at `0x64E80`.
+The routine then prepares status byte `FFFF35F2`. Its bit 0 is cleared only when all of these conditions are met: `FFFF99F0.bit7==1`, `FFFF99F0.bit6==0`, `U8[FFFF858A]>=0x64`, and `FFFF35E5.bit3==0`. If any fails, bit 0 is set. The value is written back to `FFFF35F2` at `0x64E80`.
 
 Next, `A=U16[FFFF9934]` must satisfy the inclusive raw range `0x003C <= A <= 0x03C4`: the lower threshold is UWORD ROM `0x91C6=0x003C`; the upper threshold is UWORD ROM `0x91C2=0x03C4`. If either comparison fails, the routine takes the non-update/exit path.
 
