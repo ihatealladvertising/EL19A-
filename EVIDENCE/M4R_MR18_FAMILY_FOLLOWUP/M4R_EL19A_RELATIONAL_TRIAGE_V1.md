@@ -44,8 +44,8 @@ This probe used **48 typed, in-bounds one-element EL19A candidates** carrying `C
 
 | EL19A scalar | Target width/value | Donor numeric coincidences | M4R declaration(s) | Target-side reader context | Disposition |
 |---|---:|---:|---|---|---|
-| `0x14ED4` / SC-2680 | UWORD / 25,600 | 3 rows, 2 names | `Cxx_max_n_tco_toil_dft` in both versions (x4 → 6,400 rpm); plus M4R-712 `Cxx_max_n_gear_dft` (x4 → 6,400 rpm) | Read at `0x056438` in `sub_562D4`; prior scalar inventory says copied to a GBR-relative RAM destination | Low-count raw numeric coincidence; target consumer/domain not traced |
-| `0x14EF4` / SC-2684 | UWORD / 25,000 | 3 rows, 2 names | `Cxx_l_v_lamb_thd` in both versions (unit mV, x1); plus M4R-746 `Cxx_h_thd_tra_acel_ok` | Read at `0x057BEA` in `sub_56AAA`; prior scalar inventory says written to an indexed RAM destination | Low-count raw numeric coincidence; target consumer/domain not traced |
+| `0x14ED4` / SC-2680 | UWORD / 25,600 | 3 rows, 2 names | `Cxx_max_n_tco_toil_dft` in both versions (donor formula `x*4` only); plus M4R-712 `Cxx_max_n_gear_dft` (donor formula `x*4` only) | At `0x056438`, selected when a byte argument is `0xFF`; forms the first word of a two-UWORD fallback/output pair returned by `sub_562D4` | Low-count raw numeric coincidence; target output domain and units remain unresolved |
+| `0x14EF4` / SC-2684 | UWORD / 25,000 | 3 rows, 2 names | `Cxx_l_v_lamb_thd` in both versions (donor unit mV, `x*1` only); plus M4R-746 `Cxx_h_thd_tra_acel_ok` | At `0x057BEA`, used as the first upper clamp bound in a paired two-channel calculation; paired lower bound at `0x14EF8` | Low-count raw numeric coincidence; target calculation domain and units remain unresolved |
 | `0x0DFF0` / SC-2427 | UBYTE / 101 | 1 row, 1 name | M4R-746 `Cxx_alco_ad_n_prs_fil` (x0.002−1; function `CbSpvCms_Fasalco`) | Reads at `0x02AB72` and `0x0B416C`; prior scalar inventory records stack/RAM passage | Single donor numeric coincidence, only one M4R version; weak lead |
 
 The exact conversion formulas above describe the donor declaration only. They are not EL19A conversion candidates unless target-side consumers independently establish the same relationship. The many remaining scalar coincidences are multi-name raw-value collisions or common constants and are not promoted.
@@ -72,8 +72,17 @@ WO65263 also records a reader at `0x38FB4` (`sub_38F62`) that compares `U8[FFFFA
 
 ## 4. Next bounded work
 
-1. Trace the write/producer topology specifically for `FFFF84BB+3`, including dynamic base/index forms, bulk-copy source ranges and the four non-query readers; retain all possible writer paths and branch conditions.
-2. For scalar coincidences `0x14ED4` and `0x14EF4`, inspect the full target reader-to-consumer chains at `0x056438` and `0x057BEA`; determine whether they are scalar parameters, copied thresholds or members of a structure before interpreting donor descriptions.
-3. Extend the relational scalar join only when target byte width, extent, endianness, reader references and target-value provenance are pinned. Keep same-width numerical coincidence, exact bytes, same symbol, matching conversion and matching function as separate evidence fields.
+1. Continue the bounded `FFFF84BB+3` writer search by resolving the copied descriptor pointer at `FFFFB6F0`; the known mirror copies are outward from the source record, and no direct +3 write is confirmed. See `EL19A_FFFF84BE_WRITER_TRACE_V1.md`.
+2. Continue the scalar chains downstream of the proven target roles: trace the caller/consumer of the `sub_562D4` fallback output pair and the first independent readers of `FFFF8B70/FFFF8B72` produced by the `sub_56AAA` clamp path. See `EL19A_SCALAR_CONSUMER_TRACE_V1.md`.
+3. Expand relational candidate ranking with per-characteristic own-axis, conversion and FUNCTION evidence. Keep same-width numerical coincidence, exact bytes, same symbol, matching conversion and matching function as separate evidence fields.
 
 **Protected boundary:** no EL19A XML, ROM, parser, donor A2L, target register or semantic record was modified by this triage.
+
+
+## 2026-12-04 focused target-side trace addendum
+
+The follow-up instruction traces are published separately:
+- `EL19A_FFFF84BE_WRITER_TRACE_V1.md` / corresponding JSON and TSV: direct sibling-field writes at offsets +1, +2 and +6 are identified; `sub_2245C` copies the source record outward; no +3 writer is confirmed. ROM descriptor pointer `FFFF84BB` at `0x16DA4` is copied into RAM slot `FFFFB6F0`, whose consumer remains unresolved. The `0x110DA / 0x0FC40` query path is confirmed.
+- `EL19A_SCALAR_CONSUMER_TRACE_V1.md` / corresponding JSON and TSV: `0x14ED4` is the first word of a conditional two-word fallback/output pair in `sub_562D4`; `0x14EF4` is the first upper clamp bound in a paired two-channel calculation, paired with `0x14EF8`. Both target physical domains remain unknown.
+
+**Arithmetic erratum:** the earlier draft expression `25,600 × 4 = 6,400 rpm` was incorrect. No target-side multiplication by the donor formula is implied. The donor formula is retained only as a source-scoped A2L declaration; it is not applied to the EL19A raw value.
