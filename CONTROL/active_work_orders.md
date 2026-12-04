@@ -37,8 +37,8 @@ Edit this JSON block to add, remove, transfer or reorder an active assignment. E
       "lane": "aistudio",
       "work_orders": [
         {
-          "wo_id": "WO90051",
-          "title": "Build the unified context-aware SH705x scanner façade",
+          "wo_id": "WO90052",
+          "title": "Deliver generalized calibration recognition and evolution",
           "status": "RESERVED"
         }
       ]
