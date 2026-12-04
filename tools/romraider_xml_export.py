@@ -1540,6 +1540,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--stem", required=True, help="Filename stem for preview bundle")
     ap.add_argument("--allow-provisional-donor-names", action="store_true", help="Include [PROVISIONAL] donor table names (still keeps Raw scaling)")
     ap.add_argument("--skip-trivial", action="store_true", help="Move <=2-distinct-byte constant blobs to unresolved report")
+    ap.add_argument("--include-scalars", action="store_true", help="Emit classified 1D scalar <table/> entries from sh705x_semantic_context")
     ap.add_argument("--no-strict", action="store_true", help="Write preview bundle even if validation reports errors")
     args = ap.parse_args(argv)
 
@@ -1586,6 +1587,44 @@ def main(argv: Optional[List[str]] = None) -> int:
         f"Exported preview XML ({result['validation']['summary']['table_count']} tables, "
         f"valid={result['validation']['valid']}) -> {result['xml_path']}"
     )
+    if args.include_scalars and rom_bytes is not None:
+        from sh705x_semantic_context import build_semantic_context_report  # noqa: E402
+
+        ctx = build_semantic_context_report(rom_bytes, rom_label=Path(args.rom).name if args.rom else args.stem)
+        scalar_classes = {"scalar_compare", "scalar_bitmask", "scalar_arith", "scalar_direct_read"}
+        xml_path = Path(result["xml_path"])
+        tree = ET.parse(xml_path)
+        rom_el = tree.getroot().find(".//rom")
+        if rom_el is not None:
+            existing_addrs = {t.get("storageaddress") for t in rom_el.findall("table") if t.get("storageaddress")}
+            added = 0
+            for sc in ctx.get("scalar_candidates", []):
+                uclass = sc.get("usage_class")
+                addr_hex = sc.get("address_hex")
+                if uclass not in scalar_classes or not addr_hex or addr_hex in existing_addrs:
+                    continue
+                stype = sc.get("inferred_storage") or "uint16"
+                raw_sc = RAW_SCALINGS.get(stype, RAW_SCALINGS["uint16"])
+                ET.SubElement(
+                    rom_el,
+                    "table",
+                    {
+                        "name": f"RAW_{addr_hex}_1D_{uclass}_{stype}",
+                        "category": f"Raw Discovered Scalars ({uclass})",
+                        "type": "1D",
+                        "scaling": raw_sc["name"],
+                        "storageaddress": addr_hex,
+                        "storagetype": stype,
+                        "endian": "big",
+                        "sizex": "1",
+                        "sizey": "1",
+                    },
+                )
+                existing_addrs.add(addr_hex)
+                added += 1
+            ET.indent(tree, space="  ")
+            tree.write(xml_path, encoding="utf-8", xml_declaration=True)
+            print(f"Appended {added} classified 1D scalar tables -> {xml_path}")
     return 0
 
 
