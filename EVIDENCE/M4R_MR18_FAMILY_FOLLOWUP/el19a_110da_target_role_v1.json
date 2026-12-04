@@ -91,7 +91,33 @@
       "source_store_through_pointer_pc": "0x0917DA",
       "source_initializer": "sub_91A4A stores zero to FFFF9728 at 0x091A8E",
       "other_direct_writers_found": false,
-      "dynamic_or_aliased_updates": "unresolved"
+      "dynamic_or_aliased_updates": "unresolved",
+      "value_copy_to_R6_pc": "0x0917D2",
+      "caller_pointer_stack_arg": "+0xC",
+      "pointer_loaded_pc": "0x0917D6",
+      "output_copy_pc": "0x0917DA",
+      "output_copy_target": "U32[FFFF976C]",
+      "same_value_writeback_pc": "0x0917EA",
+      "same_value_writeback_target": "U32[FFFF9728]",
+      "same_value_writeback": true,
+      "direct_base_setup": {
+        "function": "sub_915A4",
+        "pc_range": [
+          "0x0915B6",
+          "0x0915B8"
+        ],
+        "GBR": "FFFF9728"
+      },
+      "callsites": [
+        "0x0910CA"
+      ],
+      "reset_write": {
+        "function": "sub_91A4A",
+        "pc": "0x091A8E",
+        "value": 0
+      },
+      "other_direct_stores_found": false,
+      "computed_or_aliased_updates": "not excluded"
     },
     "register_inputs": {
       "R5": {
@@ -258,7 +284,7 @@
     }
   ],
   "unresolved": [
-    "No direct writer to U32[FFFF9728] beyond the reset initializer sub_91A4A, which sets it to zero; computed/aliased updates remain possible.",
+    "U32[FFFF9728] is reset to zero at 0x091A8E. sub_915A4 reads it at 0x0917D0, copies it to caller pointer FFFF976C at 0x0917DA, and self-writes the same value at 0x0917EA. No independent direct writer/base user found; computed/aliased runtime update remains the terminal source boundary.",
     "Upstream producers of gate fields U32[FFFF97C8] and U32[FFFF97D0] remain open.",
     "The later independent consumers of FFFF97A4, FFFF97AD, FFFF97AE and FFFF33A8 remain open.",
     "Upstream producer and physical meaning of alternate input FFFF9B20+0 remain open.",
