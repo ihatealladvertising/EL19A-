@@ -75,3 +75,15 @@ The call at `0x055820` is from `sub_55518`. The caller's GBR is `FFFF8A34`; it c
 ### 0x14ED4 pair — indexed caller use
 
 Within `sub_55518`, the two output words at `FFFF8AA6/FFFF8AA8` are copied to local stack slots `SP+0x50` and `SP+0x52` (PCs `0x055C8A/0x055C92`). A two-entry loop at `0x055D00–0x055DC8` selects among several alternative word pairs using per-entry status bytes. In the path gated by `GBR+0xB4 == 0` and nonzero `U8[SP+0x54+r7]`, the handler loads `UWORD[SP+0x50 + 2*r7]` at `0x055D78` and writes it to `UWORD[GBR + 2*r7]` at `0x055DB2`. Thus the `0x14ED4/0x14ED6` fallback pair is not merely returned; it can populate a two-element GBR working pair under that branch. The alternative branches source other stack or GBR arrays, so this does not establish an unconditional assignment or physical meaning.
+
+
+### 0x14ED4 pair — first consumers in the GBR working block
+
+The two-entry selection is followed immediately by a target-side clamp sequence in the same `sub_55518` caller:
+- `0x055DD8` reads `UWORD[GBR+0]`; `0x055DDA` reads `UWORD[0x9184]`. The compare/branch at `0x055DE0–0x055DE4` selects the lower of those two values and stores it at `GBR+0x64` (`0x055DE6`).
+- `0x055DE8` reads `UWORD[GBR+2]` and applies the same upper-cap operation against `UWORD[0x9184]`, storing at `GBR+0x66` (`0x055E08`).
+- `0x055E0C–0x055E20` then applies a floor operation using `UWORD[0x9182]` to the first capped value and stores the result at `GBR+0x68`.
+- `0x055E22–0x055E2C` applies the same floor operation to the second capped value and stores it at `GBR+0x6A`.
+- At `0x055E32–0x055E3C`, the final first value (`GBR+0x68`) is compared with original `GBR+0`; the inverted equality result is stored as a change flag at `GBR+0x97`. At `0x055E3E–0x055E4C`, the second final value (`GBR+0x6A`) is compared with original `GBR+2`; its change flag is stored at `GBR+0x98`.
+
+This pins the immediate role further: the fallback pair can feed a two-channel working pair, each member is capped by the word at `0x9184`, then floored by the word at `0x9182`, and per-member changed flags are produced. The physical meaning/units of either bound, and the downstream meaning of the final pair at `GBR+0x68/+0x6A`, remain unknown. The ROM constant values are not inferred from their addresses.
