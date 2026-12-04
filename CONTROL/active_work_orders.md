@@ -35,7 +35,13 @@ Edit this JSON block to add, remove, transfer or reorder an active assignment. E
       "slot": "Worker 3",
       "owner": "aistudio-sh705x-worker3",
       "lane": "aistudio",
-      "work_orders": []
+      "work_orders": [
+        {
+          "wo_id": "WO90048",
+          "title": "Restore default-path MasterROM application-context queries",
+          "status": "RESERVED"
+        }
+      ]
     }
   ]
 }
