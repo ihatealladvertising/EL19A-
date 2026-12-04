@@ -105,3 +105,18 @@ The scalar probe found numeric same-width coincidences, not byte identity or tar
 - `EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.json` / `.tsv` — target-ranked M4R/EMS3110 leads.
 - `EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl` and `curve_reader_query_register_v1.tsv` — target axis/query evidence.
 - `tools/el19a_stage3_crossmatch.py` and `tools/romraider_ref_index.py` — comparison and parser implementation.
+
+
+## 2026-12-04 continuation — independent work orders and first target traces
+
+New coordinator work orders (all with `depends_on: []`; no worker FIFO or integration lock added):
+- `CONTROL/WO90034.md`: resolve the `FFFF84BE` writer and copied descriptor-pointer path (P1).
+- `CONTROL/WO90035.md`: trace target consumers of `0x14ED4` and `0x14EF4` (P1).
+- `CONTROL/WO90036.md`: implement evidence-weighted M4R relational ranking (P2).
+
+First-pass evidence packages:
+- `EL19A_FFFF84BE_WRITER_TRACE_V1.md` with JSON/TSV: confirms the `0x110DA / 0x0FC40` query path, resolves outward mirror-copy direction and the copied pointer slot `FFFFB6F0`; direct writer of byte offset +3 remains unresolved.
+- `EL19A_SCALAR_CONSUMER_TRACE_V1.md` with JSON/TSV: `0x14ED4` is the first member of a sentinel-selected two-word fallback/output pair; `0x14EF4` is the first upper clamp limit in a paired two-channel calculation. Caller/output consumers and physical domains remain open.
+- `M4R_EL19A_RELATIONAL_TRIAGE_V1.md` corrected for the donor-conversion arithmetic error and updated with these target-side roles.
+
+No EL19A XML, calibration semantics, conversion or units were changed. M4R remains cross-architecture donor evidence only.
