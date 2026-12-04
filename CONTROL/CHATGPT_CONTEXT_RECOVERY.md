@@ -4,8 +4,8 @@
 
 ## Mandatory recovery sequence
 
-1. Read `CONTROL/active_work_orders.md` first for Worker 1-3 assignments, their FIFO order and genuine blockers. It is authoritative for those worker queues, not a complete inventory of every open WO.
-2. Discover non-closed WO candidates across all current reports. When a local checkout is available, run `python tools/wo_registry.py discover-open`; otherwise enumerate current `CONTROL/WO*.md` files on remote `main`. This is a transient navigation view, not an assignment queue: inspect each source report for its latest checkpoint, supersession history and actual ownership. Include unqueued coordinator/standalone WOs (including `IN_PROGRESS`). Do not mistake empty worker FIFOs for an idle project or a non-CLOSED historical record for a fresh assignment. Current example: `CONTROL/WO90037.md`.
+1. Read current `CONTROL/WO*.md` discovery from remote `main`. `CONTROL/active_work_orders.md` is a protected, empty legacy FIFO artifact and is not a work-selection gate under the flat-pool policy.
+2. Run `python tools/wo_registry.py discover-open` when a local checkout is available; otherwise inspect current `CONTROL/WO*.md` files on remote `main`. Choose from structured `RESERVED` WOs according to user priority and real hard prerequisites. Treat `IN_PROGRESS` as owned and do not duplicate it. Legacy/unstructured entries are historical candidates requiring source reconciliation, not confirmed live assignments. Recent sequence `WO90037` and `WO90038` is CLOSED; verify their evidence before attempting related new work.
 3. Read this file and `CONTROL/WORKER_PROTOCOL.md` for operating rules.
 4. Read `FINDINGS/INDEX.md` and `FINDINGS/README.md` for the current technical-knowledge authority and migration state.
 5. Read the relevant current WO report(s) and cited dependencies only as needed. Distinguish hard prerequisites from optional context.
@@ -16,8 +16,8 @@ Read `CONTROL/PROJECT_KNOWLEDGE_PROCESS_REVIEW.md` as part of recovery; its late
 
 ## Source-of-truth hierarchy
 
-- Worker 1-3 assignment/FIFO lifecycle: `CONTROL/active_work_orders.md`.
-- Unqueued coordinator/standalone WO lifecycle and progress: the structured metadata and checkpoint in that specific `CONTROL/WO<ID>.md`; discover these by scanning current WO records, not by assuming the FIFO register lists them.
+- Work-order lifecycle and active owner: structured metadata and the checkpoint in each `CONTROL/WO<ID>.md`.
+- Work selection: structured `RESERVED` WOs form one global pool. `active_work_orders.md` is an empty legacy FIFO compatibility artifact, not a second authority or a dispatch gate.
 - Execution rules: `CONTROL/WORKER_PROTOCOL.md`.
 - Calibration interpretation: `FINDINGS/INDEX.md` and linked finding/reconciliation records.
 - Raw evidence: exact linked ROM/LST, screenshot, A2L, donor, diagnostic or literature artifact.

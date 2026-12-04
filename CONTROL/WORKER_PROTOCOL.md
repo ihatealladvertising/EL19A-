@@ -123,11 +123,11 @@ Formal findings are required for material calibration-knowledge changes, not for
 
 When promoting or reconciling, consult the relevant existing finding(s), allocate a new ID only when actually publishing the record, update `FINDINGS/INDEX.md`, and read back the record and index entry. Never overwrite a historical finding or another worker's report. If publication is LOCKED, preserve the complete draft with the WO's local result and continue technical work; do not allocate IDs or create a separate ledger just to wait.
 
-The existing Findings index and record conventions remain the durable calibration-knowledge layer. The operational register remains the lifecycle/assignment authority.
+The existing Findings index and record conventions remain the durable calibration-knowledge layer. Individual WO reports carry lifecycle and active-owner metadata. The protected active_work_orders.md file is an empty legacy FIFO compatibility artifact; it does not limit pickup under the flat-pool policy.
 
 ## Reconciliation rules
 
-Reconciliation is a normal part of every lane, not a coordinator-only duty.
+Reconciliation is a normal part of the global work pool, not a coordinator-only duty.
 
 - Compare new findings with the specifically relevant earlier WO reports and register claims. Reuse exact evidence and report anchors; do not conduct broad archive audits by default.
 - If the current WO resolves a contradiction within its scope, state the old claim, corrected claim, evidence and confidence in the new report; append a concise reconciliation entry to the register.
@@ -138,7 +138,7 @@ Reconciliation is a normal part of every lane, not a coordinator-only duty.
 
 ## Durable calibration knowledge preservation (effective 2026-11-23)
 
-The authoritative calibration knowledge layer is `FINDINGS/INDEX.md`, governed by `FINDINGS/README.md`. The operational register remains the sole lifecycle authority; it is not the technical findings database.
+The authoritative calibration knowledge layer is `FINDINGS/INDEX.md`, governed by `FINDINGS/README.md`. Individual WO reports remain the lifecycle and active-owner authority; the protected FIFO compatibility file is not the dispatch authority.
 
 - Any result that materially changes a calibration object's proposed identity, geometry, axes/query domain, storage, scaling, units, confidence, XML disposition or evidence status MUST be promoted into a stable finding record. A sentence in a WO report or chat is not sufficient.
 - Every finding must link to exact source evidence, source WO/report anchors, affected addresses and inventory/XML objects; distinguish observation, inference, confidence and unresolved boundary.
@@ -158,11 +158,11 @@ The acceptance test is whether a competent investigator without conversation acc
 
 ## ChatGPT context recovery
 
-A fresh ChatGPT session must follow `CONTROL/CHATGPT_CONTEXT_RECOVERY.md`. Start with the live operational register, then this protocol and the findings index; read current WO reports and source evidence as required. Do not treat saved memory, chat summaries or stale `PROJECT_STATE.md` snapshots as authoritative. Never claim repository state without current readback.
+A fresh ChatGPT session must follow `CONTROL/CHATGPT_CONTEXT_RECOVERY.md`. Start with current WO discovery using `python tools/wo_registry.py discover-open` where available, then this protocol and the findings index; inspect structured RESERVED and IN_PROGRESS reports before choosing work. Do not use the protected empty FIFO file as a dispatch gate. Do not treat saved memory, chat summaries or stale `PROJECT_STATE.md` snapshots as authoritative. Never claim repository state without current readback.
 
 ## Semantic evidence workstream
 
-Semantic investigations run alongside the three existing structural worker lanes; there is no fourth lane. The purpose is to move from verified locations and reader mechanics toward defensible input, function and output identities. The semantic hypothesis and identity-layer requirements below apply to WOs explicitly labelled `SEMANTIC`; they do not apply to every XML inclusion decision. Release 1 may include structurally verified objects under generic raw/provisional labels without resolving their full physical identity.
+Semantic investigations are ordinary work in the same global pool; they are not a separate lane or fourth worker slot. The purpose is to move from verified locations and reader mechanics toward defensible input, function and output identities. The semantic hypothesis and identity-layer requirements below apply to WOs explicitly labelled `SEMANTIC`; they do not apply to every XML inclusion decision. Release 1 may include structurally verified objects under generic raw/provisional labels without resolving their full physical identity.
 
 For every new WO labeled `SEMANTIC`, and every existing semantic WO before execution/continuation, include a falsifiable hypothesis record with:
 - **Hypothesis:** proposed input, function, output or physical role/name.
@@ -183,7 +183,7 @@ Semantic workstream phases:
 4. identify outputs by tracing backward from selected MMIO/actuator sinks through command variables and calculations to lookup results;
 5. corroborate only the strongest candidates against independent donor definitions and diagnostic/literature references.
 
-Two bounded companion tracks are authorized when queued as explicit WOs: (a) static Mode $06 service-support/dispatch and, only if present, monitor ID/result/limit/scaling provenance; vehicle access remains deferred; (b) sink-first actuator tracing from selected existing MMIO census endpoints. Neither permits a broad firmware/peripheral emulator, live-vehicle testing, or an indiscriminate MMIO sweep.
+Two bounded companion tracks are authorized when recorded as explicit WOs in the global work pool: (a) static Mode $06 service-support/dispatch and, only if present, monitor ID/result/limit/scaling provenance; vehicle access remains deferred; (b) sink-first actuator tracing from selected existing MMIO census endpoints. Neither permits a broad firmware/peripheral emulator, live-vehicle testing, or an indiscriminate MMIO sweep.
 
 Rank semantic tests by expected information gain across competing hypotheses, not by the number of addresses inspected. Reuse completed WO65106 MMIO and WO65173 diagnostic joins; do not repeat their inventories. Donor comparisons must be selective and must test a concrete discriminator; address matching or donor-name agreement alone is insufficient.
 
@@ -201,13 +201,13 @@ Rank semantic tests by expected information gain across competing hypotheses, no
 
 `CONTROL/INTEGRATION_STATUS.md` is the publication gate. Fetch/read it immediately before publishing; do not rely on a cached copy.
 
-- **UNLOCKED:** publish your authorized report/evidence and your own lifecycle changes to `main`. Use explicit paths, fetch the latest version before editing shared files, preserve other workers' changes, and read back every published file.
+- **UNLOCKED:** publish your authorized report/evidence and update the relevant WO's own lifecycle metadata on `main`. Use explicit paths, fetch the latest version before editing shared files, preserve concurrent changes, and read back every published file.
 - **LOCKED or unreadable:** do not stage, commit, push or edit the protected shared register. Save the complete local result, mark it publication-pending in your WO/handoff, and continue with another independent technical task. Do not create a mandatory local ledger or stop work.
 - The gate controls publication only. It never blocks investigation, analysis, local report preparation or selection of any available `RESERVED` work.
-- All workers, including Worker 2, may publish their own authorized work when the gate is UNLOCKED. No extra coordinator approval is needed for routine publication within the WO's scope.
+- Any worker may publish its authorized work on a picked-up WO when the gate is UNLOCKED. No extra coordinator approval is needed for routine publication within the WO's scope.
 - Use `main` only. Do not create branches or PRs; do not force-push, rewrite history, or use broad add/cleanup/reset operations.
 - Before changing a WO report or its metadata, fetch its latest version and edit only the authorized WO/evidence paths. Do not edit the protected `active_work_orders.md` compatibility register. If a write is rejected, fetch again, reconcile concurrent changes and retry once. If it still fails, preserve the local result and report the exact error.
-- Publish reports and required evidence/findings before marking a WO CLOSED. Read back the published artifacts and register from remote `main`; only then report remote closure.
+- Publish reports and required evidence/findings before marking a WO CLOSED. Read back the published artifacts and the WO metadata from remote `main`; only then report remote closure. Do not modify the protected legacy FIFO register as part of routine pickup or closeout.
 - Use explicit authorized paths. Treat ignored, untracked and user-owned files as protected. Never use `git add .`, `git add -A`, `git clean`, destructive reset/restore or force-add.
 
 ## Closeout and stop conditions

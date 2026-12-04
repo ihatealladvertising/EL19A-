@@ -19,7 +19,7 @@ The user will provide plans and observations, including material from external e
 
 The user's later direction is a manually prioritized, flat work-order model: work should be discoverable and available to any capable worker; the user sets priorities; ChatGPT concentrates on research and producing/maintaining useful work orders, escalating only exceptional conflicts. Avoid adding more coordinator gates, locks, artificial dependencies, FIFO micromanagement or parallel administrative registers.
 
-**This target model is not yet fully implemented in the live repository.** `CONTROL/active_work_orders.md` still describes three fixed worker FIFOs, while coordinator-owned standalone WOs exist outside them. Until a deliberate migration reconciles the register, protocol and tooling, do not claim the repository already operates as a fully flat pool. Preserve existing assigned work, but discover standalone work independently as required by `CHATGPT_CONTEXT_RECOVERY.md`.
+**Flat-pool pickup is the operational policy for structured work orders.** Any worker may pick any `RESERVED` WO regardless of original owner or ID lane; `IN_PROGRESS` plus current `owner` identifies the single active executor. The protected `CONTROL/active_work_orders.md` still contains an empty FIFO block and contradictory legacy dispatch prose; do not use that file as a work gate. It has not been edited because it is protected. The remaining inconsistency is documented and must be reconciled only through an authorized maintenance path.
 
 Treat every conversation as disposable execution context. For substantial tasks, persist each validated increment as soon as it is useful. Keep the checkpoint in the existing WO report: last verified result, exact output paths/commit, unfinished operation, next executable action, and remaining acceptance conditions. Do not create a second progress ledger or postpone all compilation until the final conversation.
 
@@ -27,8 +27,8 @@ Treat every conversation as disposable execution context. For substantial tasks,
 
 When the user asks for status, continuation, planning or execution:
 
-1. Refresh `main` and read `CONTROL/active_work_orders.md`, `CONTROL/WORKER_PROTOCOL.md`, the current integration gate and the relevant work orders/evidence.
-2. Run `python tools/wo_registry.py discover-open` when a local checkout is available (otherwise scan current `CONTROL/WO*.md` records) to find non-CLOSED candidates, including unqueued coordinator/standalone work. Treat this as a navigation view only; verify each report and its checkpoint before continuing. The worker FIFOs are not the complete project work inventory.
+1. Refresh `main` and read `CONTROL/WORKER_PROTOCOL.md`, the current integration gate and the relevant work orders/evidence. Read `CONTROL/active_work_orders.md` only to recognize its protected, empty legacy FIFO compatibility status; do not use it to select or exclude work.
+2. Run `python tools/wo_registry.py discover-open` when a local checkout is available (otherwise inspect current `CONTROL/WO*.md` records). Choose any structured `RESERVED` WO consistent with user priorities and genuine hard prerequisites, regardless of former worker, owner or ID namespace. Treat `IN_PROGRESS` as owned; do not duplicate it. Legacy/unstructured candidates require source reconciliation before treating them as executable work.
 3. Identify the parent objective, its ordered deliverables, completed work, in-progress work, genuine blockers and next eligible actions.
 4. Keep the parent roadmap visible in durable control/work-order records. Each child WO must state which parent deliverable it advances and what remains after it closes.
 5. Prefer the next useful existing assignment or the smallest missing package. Do not create a new WO when an existing one already owns the work.
