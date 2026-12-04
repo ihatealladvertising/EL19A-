@@ -57,3 +57,14 @@ SC-2684	0x14EF4	0x057B44	UWORD read/compare	UWORD[FFFF2136] vs UWORD[0x917E]	cha
 SC-2684	0x14EF4	0x057B60	UWORD read/compare	UWORD[FFFF2136] vs UWORD[0x9180]	alternate channel-2 status branch	compares receiving/snapshot buffer second word against second bound	ordering unresolved
 SC-2684	0x14EF4	0x057B76	U8 store	R12	FFFF8C15 (GBR+0xB1)	channel-2 status byte derived from prior-pair comparisons and GBR+0xB8/R10	first consumer open
 SC-2684	0x14EF4	0x020F5A	block copy	FFFF2118..FFFF2133	FFFF2134..FFFF214F	sub_22008 copies 28 bytes; first UWORD pair to FFFF2134/2136	persistent state/snapshot buffer relation; schedule order open
+SC-2680	0x14ED4	0x056AC6	UWORD init	constant 0x6400	FFFF8A34	initializer sub_56AAA sets first current/default pair word	matches raw 0x14ED4 value 0x6400; numeric correspondence only	domain unresolved
+SC-2680	0x14ED4	0x056AC8	UWORD init	constant 0x6400	FFFF8A36	initializer sub_56AAA sets second current/default pair word	no donor semantics transferred
+SC-2680	0x14ED4	0x055D78-0x055DB2	UWORD selection	SP+0x50+2*R7 (fallback pair) or alternate source arrays	GBR+0/+2	two-entry conditional selection in sub_55518	first direct working-pair use
+SC-2680	0x14ED4	0x055DD8-0x055E08	UWORD cap	GBR+0/+2; UWORD[0x9184]	GBR+0x64/+0x66	upper-cap each pair member	bounded working pair
+SC-2680	0x14ED4	0x055E0C-0x055E2C	UWORD floor	GBR+0x64/+0x66; UWORD[0x9182]	FFFF8A9C/FFFF8A9E	final output pair after lower floor	physical domain unresolved
+SC-2680	0x14ED4	0x055E3C	U8 flag	UWORD[FFFF8A9C] vs UWORD[FFFF8A34]	FFFF8ACB	1 iff first final word differs from original first word	changed flag; independent consumer not found
+SC-2680	0x14ED4	0x055E4C	U8 flag	UWORD[FFFF8A9E] vs UWORD[FFFF8A36]	FFFF8ACC	1 iff second final word differs from original second word	changed flag; independent consumer not found
+SC-2684	0x14EF4	0x020F5A/0x020F5C	block copy	FFFF2118..FFFF2133	FFFF2134..FFFF214F	28-byte sub_22008 copy before INT_TRAPA62 callback loop	previous-sweep snapshot ordering verified
+SC-2684	0x14EF4	0x02120E-0x021218	callback loop	pointer table 0x2187C	122 callbacks; slot 0x2195C=index56	callback #56 invokes loc_56B38->loc_56B3C	runs after snapshot copy
+SC-2684	0x14EF4	0x057B78-0x057B90	U8 read/control	FFFF8C14 (GBR+0xB0)	GBR+0x24 selection	read and >=1 test steers zero vs GBR+0x2C	channel-1 status consumer verified
+SC-2684	0x14EF4	0x057B76	U8 write	R12	FFFF8C15 (GBR+0xB1)	channel-2 status output	no load from +0xB1 under GBR=FFFF8B64 in handler
