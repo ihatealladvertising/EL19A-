@@ -1,0 +1,316 @@
+{
+  "schema": "el19a.ram_state_update_trace",
+  "schema_version": "1.0.0",
+  "trace_id": "EL19A_FFFFB2E2_SUB64E18_UPDATE_TRACE_V1",
+  "status": "COMPLETE_BOUNDED_RECORD_ONLY",
+  "trace_date": "2026-12-04",
+  "target": {
+    "address": "0xFFFFB2E2",
+    "width_bits": 16,
+    "access_type": "UWORD",
+    "routine": "sub_64E18",
+    "direct_writer_pcs": [
+      "0x00064EE2",
+      "0x00064F84"
+    ],
+    "physical_meaning": null,
+    "units": null
+  },
+  "source_pins": {
+    "repository": "ihatealladvertising/EL19A-",
+    "ref": "main",
+    "target_rom": {
+      "path": "VERSA f501.bin",
+      "size_bytes": 1048576,
+      "md5": "46991697c502052752a2cabcb84c9e27",
+      "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+    },
+    "annotated_listing": {
+      "filename": "EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst",
+      "size_bytes": 27045080,
+      "md5": "99635224d16ab7705445e27bf233e549",
+      "sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549"
+    },
+    "byte_validation": [
+      {
+        "start": "0x00064E18",
+        "end_exclusive": "0x00064FB6",
+        "listing_bytes_checked": 414,
+        "mismatches": 0
+      },
+      {
+        "start": "0x00064CD6",
+        "end_exclusive": "0x00064CD8",
+        "listing_bytes_checked": 2,
+        "mismatches": 0
+      }
+    ],
+    "raw_bytes": {
+      "0x00064EE2": "C1 01",
+      "0x00064EE6": "C1 20",
+      "0x00064F84": "C1 01",
+      "0x00064F8A": "C1 20",
+      "0x000091C2": "03 C4",
+      "0x000091C6": "00 3C",
+      "0x00064CD6": "B0 9F"
+    },
+    "corrected_writer_xref": {
+      "path": "EVIDENCE/WO65803_ram_byte_bit_xref_corrected.tsv",
+      "blob": "2e7771338842e6700874ca00bfafea5fe8f1ceee",
+      "matching_writer_pcs": [
+        "0x00064EE2",
+        "0x00064F84"
+      ]
+    }
+  },
+  "routine": {
+    "name": "sub_64E18",
+    "entry_pc": "0x00064E18",
+    "gbr": "0xFFFFB2E0",
+    "caller": {
+      "entry": "loc_64CC4",
+      "pointer_table_pc": "0x000217C8",
+      "pointer_table_value": "0x00064CC4",
+      "direct_bsr_pc": "0x00064CD6",
+      "direct_bsr_opcode": "B0 9F",
+      "preceding_call": "sub_64CEE",
+      "following_call": "sub_6502C",
+      "runtime_cadence_proven": false
+    }
+  },
+  "variables": {
+    "A": {
+      "address": "0xFFFF9934",
+      "width_bits": 16,
+      "initial_read_pc": "0x00064E26",
+      "range_check_read_pc": "0x00064E82",
+      "role": "initial comparison and common validity range"
+    },
+    "S": {
+      "address": "0xFFFFB2E2",
+      "width_bits": 16,
+      "read_pcs": [
+        "0x00064E2A",
+        "0x00064EB6"
+      ],
+      "role": "retained state"
+    },
+    "P": {
+      "address": "0xFFFF2F7E",
+      "width_bits": 16,
+      "read_pcs": [
+        "0x00064EB4",
+        "0x00064ED4"
+      ],
+      "role": "working candidate / decrease floor / direction selector",
+      "initial_seed": {
+        "pc": "0x00064E40",
+        "expression": "P=S",
+        "condition": "A>=S AND U8[0xFFFF1E4A].bit2==0"
+      },
+      "alternative_producer": {
+        "helper": "sub_64FB6",
+        "call_pc": "0x00064E42",
+        "traced": false
+      }
+    }
+  },
+  "status_preparation": {
+    "output_byte": "0xFFFF35F2",
+    "source_byte": "0xFFFF35F2",
+    "write_pc": "0x00064E80",
+    "bit0_clear_only_if_all": [
+      "U8[0xFFFF99F0].bit7 == 1",
+      "U8[0xFFFF99F0].bit6 == 0",
+      "U8[0xFFFF858A] >= 0x64",
+      "U8[0xFFFF35E5].bit3 == 0"
+    ],
+    "otherwise": "set U8[0xFFFF35F2].bit0 to 1"
+  },
+  "common_validity": {
+    "candidate_A_range": {
+      "expression": "0x003C <= U16[0xFFFF9934] <= 0x03C4",
+      "lower_rom": {
+        "address": "0x000091C6",
+        "raw_bytes": "00 3C",
+        "u16": "0x003C",
+        "comparison_pc": "0x00064E8C"
+      },
+      "upper_rom": {
+        "address": "0x000091C2",
+        "raw_bytes": "03 C4",
+        "u16": "0x03C4",
+        "comparison_pc": "0x00064E9A"
+      }
+    },
+    "status_conditions": [
+      {
+        "address": "0xFFFF35F2",
+        "bit": 0,
+        "required": 0,
+        "check_pc": "0x00064EA6"
+      },
+      {
+        "address": "0xFFFF35CD",
+        "bit": 2,
+        "required": 1,
+        "check_pc": "0x00064EAC"
+      }
+    ],
+    "if_any_common_condition_fails": "exit without updating FFFF B2E2"
+  },
+  "direction_selector": {
+    "candidate": "P=U16[0xFFFF2F7E]",
+    "old_state": "S=U16[0xFFFFB2E2]",
+    "compare_pc": "0x00064EBC",
+    "condition": "P>=S selects increase; P<S selects decrease"
+  },
+  "decrease_path": {
+    "entry_condition": "P<S AND common_validity_passed",
+    "status_setup": {
+      "write_pc": "0x00064EC2",
+      "address": "0xFFFF38EA",
+      "value": "0x14"
+    },
+    "update_gate": {
+      "address": "0xFFFF38EB",
+      "test_pc": "0x00064EC8",
+      "required_value": "0x00",
+      "nonzero_effect": "exit without updating state"
+    },
+    "arithmetic": {
+      "subtract_pc": "0x00064ECA",
+      "subtract_immediate": 24,
+      "signed_nonnegative_test_pc": "0x00064ECC",
+      "underflow_rule": "if S<24, replace S-24 with 0xFFFFFFFF before UWORD comparison",
+      "floor_candidate": "P",
+      "unsigned_max_pc": "0x00064EDA",
+      "expression": "S'=max_u16(P, (S>=24 ? S-24 : 0xFFFF))"
+    },
+    "writer": {
+      "pc": "0x00064EE2",
+      "opcode_bytes": "C1 01",
+      "effective_address": "0xFFFFB2E2",
+      "width_bits": 16,
+      "value": "S'"
+    },
+    "complement_store": {
+      "pc": "0x00064EE6",
+      "opcode_bytes": "C1 20",
+      "address": "0xFFFFB320",
+      "value": "low16(NOT(S'))"
+    },
+    "status_finish": {
+      "pc": "0x00064EEC",
+      "address": "0xFFFF38EB",
+      "value": "0x96"
+    }
+  },
+  "increase_path": {
+    "entry_condition": "P>=S AND common_validity_passed",
+    "status_setup": {
+      "pc": "0x00064F26",
+      "address": "0xFFFF38EB",
+      "value": "0x96"
+    },
+    "neighbour_limits": {
+      "b2e4_plus_2": {
+        "source": "U16[0xFFFFB2E4]",
+        "expression": "R5=min_u16(U16[0xFFFFB2E4]+2,0xFFFF)",
+        "setup_pcs": [
+          "0x00064F28",
+          "0x00064F2A",
+          "0x00064F30",
+          "0x00064F32",
+          "0x00064F34",
+          "0x00064F36",
+          "0x00064F40",
+          "0x00064F42"
+        ]
+      },
+      "state_plus_2": {
+        "source": "S",
+        "expression": "R4=min_u16(S+2,0xFFFF)",
+        "setup_pcs": [
+          "0x00064F44",
+          "0x00064F46",
+          "0x00064F48",
+          "0x00064F4C",
+          "0x00064F4E"
+        ]
+      }
+    },
+    "additional_bound_gate": {
+      "skip_comparisons_if": "U8[0xFFFF1E4A].bit3==0 AND U8[0xFFFF1E4A].bit2==1",
+      "otherwise_require": [
+        "U16[0xFFFF2F8A] <= min_u16(U16[0xFFFFB2E4]+2,0xFFFF)",
+        "P > min_u16(S+2,0xFFFF)"
+      ],
+      "bound_reads": [
+        "0x00064F5E",
+        "0x00064F68"
+      ]
+    },
+    "update_gate": {
+      "address": "0xFFFF38EA",
+      "read_pc": "0x00064F70",
+      "required_value": "0x00",
+      "nonzero_effect": "exit without updating state"
+    },
+    "arithmetic": {
+      "increment_pc": "0x00064F78",
+      "increment": 1,
+      "saturation": "clamp to 0xFFFF",
+      "expression": "S'=min_u16(S+1,0xFFFF)"
+    },
+    "writer": {
+      "pc": "0x00064F84",
+      "opcode_bytes": "C1 01",
+      "effective_address": "0xFFFFB2E2",
+      "width_bits": 16,
+      "value": "S'"
+    },
+    "complement_store": {
+      "pc": "0x00064F8A",
+      "opcode_bytes": "C1 20",
+      "address": "0xFFFFB320",
+      "value": "low16(NOT(S'))",
+      "delay_slot_of_branch_pc": "0x00064F88"
+    }
+  },
+  "related_words": {
+    "0xFFFFB320": "low16(NOT(new FFFFB2E2 state))",
+    "0xFFFFB2E4": "UWORD input to the increase-path neighbour limit",
+    "0xFFFF2F8A": "UWORD additional bound",
+    "0xFFFF9934": "UWORD common range / seed comparison input",
+    "0xFFFF38EA": "byte update gate on increase; set to 0x14 in decrease path",
+    "0xFFFF38EB": "byte update gate on decrease; written 0x96 on successful update paths"
+  },
+  "boundaries": {
+    "unresolved": [
+      "producer and runtime refresh of P=U16[FFFF2F7E] via sub_64FB6",
+      "producer and refresh timing of U16[FFFF2F8A]",
+      "producer and refresh timing of U16[FFFFB2E4]",
+      "producer and refresh timing of U16[FFFF9934]",
+      "upstream and scheduling semantics of status bytes FFFF99F0, FFFF858A, FFFF35E5, FFFF35F2 and FFFF35CD",
+      "other direct writers to FFFFB2E2 in sub_65604",
+      "register-indirect sub_5D2AC serial path and any reset/initialization stores",
+      "physical meaning, units, sensor identity and calibration semantics"
+    ],
+    "global_writer_uniqueness_claimed": false,
+    "periodic_cadence_claimed": false,
+    "calibration_semantics_assigned": false
+  },
+  "change_control": {
+    "additive_evidence_only": true,
+    "rom_modified": false,
+    "listing_modified": false,
+    "calibration_xml_modified": false,
+    "calibration_inventory_modified": false,
+    "workbook_modified": false,
+    "donor_a2l_modified": false,
+    "shared_query_crosswalk_modified": false,
+    "findings_modified": false,
+    "work_order": "CONTROL/WO90045.md"
+  }
+}
