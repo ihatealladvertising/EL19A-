@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
-"""Legacy work-order metadata utility.
+"""Work-order metadata parser, validator and read-only discovery utility.
 
-The live assignment authority is CONTROL/active_work_orders.md. This utility is
-not a dispatcher and its generated readiness, lease and target-scope-lock views
-must not be used to block or assign technical work. Worker execution and
-publication rules are defined by CONTROL/WORKER_PROTOCOL.md and
-CONTROL/INTEGRATION_PROCEDURE.md.
-
-The remaining CLI is retained for backward-compatible metadata inspection.
+Structured CONTROL/WO*.md records carry lifecycle and claim state. OPEN with an
+empty owner is available; IN_PROGRESS with a concrete owner is the claim record.
+RESERVED and CLAIMED remain accepted only for legacy work-order compatibility.
+This module does not maintain a second queue or acquire a separate claim lock.
 """
 
 from __future__ import annotations
@@ -41,6 +38,7 @@ TITLE_RE = re.compile(r"^#\s*WO(\d+)\s*[—–\-:]\s*(.+)$", re.M)
 KV_LINE_RE = lambda key: re.compile(rf"^\*\*{re.escape(key)}:\*\*\s*(.+)$", re.M)
 
 ALLOWED_STATUSES = {"OPEN", "RESERVED", "CLAIMED", "IN_PROGRESS", "BLOCKED", "CLOSED"}
+NEW_WO_STATUSES = {"OPEN", "IN_PROGRESS", "BLOCKED", "CLOSED"}
 ALLOWED_PRIORITIES = {"P0", "P1", "P2", "P3", "HIGH"}
 # Preserve explicit legacy execution-slot labels only on completed historical WOs.
 LEGACY_CLOSED_LANES = {"legacy", "worker1", "worker2", "worker3"}
@@ -723,7 +721,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_init.add_argument("--title", required=True)
     p_init.add_argument("--priority", default="P1", choices=sorted(ALLOWED_PRIORITIES))
     p_init.add_argument("--depends-on", nargs="*", default=[])
-    p_init.add_argument("--status", default="OPEN", choices=sorted(ALLOWED_STATUSES))
+    p_init.add_argument("--status", default="OPEN", choices=sorted(NEW_WO_STATUSES))
     p_init.add_argument("--wo-id", default=None, help="Explicit WOxxxxx ID (auto-allocated if omitted)")
     p_init.add_argument("--remote", action="store_true")
 

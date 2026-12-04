@@ -474,6 +474,8 @@ class TestWoRegistry(unittest.TestCase):
         meta = json.loads(meta_text)
         self.assertEqual(meta["status"], "OPEN")
         self.assertEqual(meta["owner"], "")
+        self.assertNotIn("RESERVED", wr.NEW_WO_STATUSES)
+        self.assertNotIn("CLAIMED", wr.NEW_WO_STATUSES)
         self.assertEqual(meta["depends_on"], ["WO70000"])
         self.assertEqual(meta["branch"], "main")
         self.assertNotIn("claimed_at", meta)
