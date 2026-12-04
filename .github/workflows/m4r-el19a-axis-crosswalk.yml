@@ -1,3 +1,4 @@
+# A reader-register edit can also trigger the M4R export workflow. If that exporter advances main during this run, rerun the crosswalk from the new main tip; the stale-publication guard is intentional.
 name: EL19A to M4R axis-first crosswalk
 # Rebuild after reader-query provenance refresh; reserve coordinator WO identifiers in reserve lane.
 
