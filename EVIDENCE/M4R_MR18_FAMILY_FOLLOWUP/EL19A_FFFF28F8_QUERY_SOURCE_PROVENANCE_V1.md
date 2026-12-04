@@ -97,7 +97,7 @@ This describes the executed arithmetic. The upstream producer and scheduling of 
 ### 2. Compare updated FFFF28FA with lookup 0x10A34
 
 - At 0x6F666, R6 is loaded with base FFFF9860.
-- At 0x6F66A, `mov.w @(h'18,r6),r0` reads UWORD FFFF9878. That zero-extended word is the lookup query.
+- At 0x6F66A, `mov.w @(h'18,r6),r0` reads UWORD FFFF9890. That zero-extended word is the lookup query.
 - R4 is set to ROM table 0x10A34; R5 is set to ROM axis 0x109B4.
 - The call at 0x6F674 invokes helper sub_22F80 with the table, axis and query.
 - The UWORD return value is retained in R2 and staged at UWORD FFFF2B52 by 0x6F67C.
@@ -107,7 +107,7 @@ This describes the executed arithmetic. The upstream producer and scheduling of 
 The value stored at 0x6F696 is therefore:
 
 ```text
-lookup_value = U16(sub_22F80(table=0x10A34, axis=0x109B4, query=U16[FFFF9878]))
+lookup_value = U16(sub_22F80(table=0x10A34, axis=0x109B4, query=U16[FFFF9890]))
 FFFF28F8 = max(0x8000, min(U16[FFFF28FA], lookup_value))
 ```
 
@@ -126,6 +126,6 @@ FFFF28F8 is consumed later by the loc_6F69E calculation after the FFFF2286 weigh
 - WO65275: prior deferral of the source dependencies feeding the FFFF1000 / FFFF2284 cascade.
 - Pinned V16 LST windows 0x6F5E8–0x6F69C, 0x6F6AE–0x6F6B0 and 0x6F7B0–0x6F880.
 
-**Still unresolved:** the physical or calibration meaning of ROM word 0x9684, FFFF28FA, FFFF9878, map 0x10A34, axis 0x109B4, and selector FFFF1E07.bit4; upstream production/scheduling of the state word and selector; and the producer of FFFF9878. No M4R label, unit, conversion, or XML name is transferred.
+**Still unresolved:** the physical or calibration meaning of ROM word 0x9684, FFFF28FA, FFFF9890, map 0x10A34, axis 0x109B4, and selector FFFF1E07.bit4; upstream production/scheduling of the state word and selector; and the producer of FFFF9890. No M4R label, unit, conversion, or XML name is transferred.
 
 **Disposition:** direct FFFF28F8 writer and raw software expression confirmed; physical semantics remain unassigned.
