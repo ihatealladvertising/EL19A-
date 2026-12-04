@@ -52,13 +52,13 @@
     ]
   },
   "output": {
-    "bytes": 14021055,
+    "bytes": 14032891,
     "markdown_bytes": 3815,
     "markdown_path": "EL19A_M4R_AXIS_CROSSWALK_V1.md",
     "markdown_sha256": "f834294b00a89a97cbe0e547d1f5a92e736e07baf3c9523f7894104fc9b40ae6",
     "path": "el19a_m4r_axis_crosswalk_v1.tsv.gz",
     "rows": 33866,
-    "sha256": "dadaa1bbd88668b4edf5fbd516458bea54eff36e7f5b86b02c9000184bc53d47"
+    "sha256": "6f6089655df243882c3d4dba3b577a36b3d6eda1d4576a3582e215f152a1ade9"
   },
   "per_target_axis": {
     "0x0CD56": {
@@ -1638,23 +1638,23 @@
           "axis_values_status": "MATCH",
           "axis_vector_record_id": "AX-0E09A-1-8",
           "caller_function": "sub_4DAB0",
-          "confidence": "HIGH for literal target pointer and concrete reader call; LOW for physical role",
+          "confidence": "HIGH for immediate query byte, block-copy path and source-byte writer/PID43 shared use; LOW for physical units and curve/output purpose.",
           "curve_address": "0x0EBE8",
           "helper_entry": "sub_22EFC",
           "literal_pointer_load_pc": "0x04db12",
           "lookup_search_interpolation_clamp": "8-point UBYTE axis search via sub_233CC; interpolates adjacent data bytes through sub_231C8",
-          "ordered_query_transform": "8-point UBYTE axis search via sub_233CC; interpolates adjacent data bytes through sub_231C8",
-          "physical_domain_status": "explicit ROM breakpoint search; query and output engineering units unresolved",
-          "query_operand": "UBYTE R6",
-          "query_producer_lineage": "axis-search helper and query register proven; upstream producer/physical units unresolved",
-          "query_source_class": "DIRECT_ROM_AXIS",
+          "ordered_query_transform": "identity UBYTE snapshot copy FFFF84A4->FFFF849A; read to R6 and zero-extend at 0x4DAD6; 8-point UBYTE axis search via sub_233CC and interpolation via sub_231C8.",
+          "physical_domain_status": "Query is a snapshot of quotient-derived U8[FFFF84A4], also used by CAN PID $43 Absolute Load response serialization. This is diagnostic absolute-load-associated software context only; source quotient inputs, engineering units and calibration physical domain remain unproven. Do not transfer M4R tco/Celsius.",
+          "query_operand": "UBYTE R6 = U8[FFFF849A]",
+          "query_producer_lineage": "sub_4DAB0 GBR=FFFF8498 at 0x4DABE; reads U8[FFFF849A] at 0x4DAD4 and zero-extends to R6 at 0x4DAD6; R6 remains live to sub_22EFC call 0x4DB1A. sub_20DCE (INT_TRAPA62 state-update path) calls sub_2245C at 0x20E36 with source FFFF84A4, destination FFFF849A, length 10; source U8[FFFF84A4] is written by sub_3723C at 0x3798E after a clamped sub_21BE4 quotient. Same source feeds CAN PID $43 Absolute Load response (2x byte, two-byte encoding). Upstream quotient meaning and physical units unproven.",
+          "query_source_class": "RAM_BYTE",
           "reader_call_pc": "0x04db1a",
-          "result_staging_or_first_consumer": "first consumer not traced; outside this bounded query work",
+          "result_staging_or_first_consumer": "sub_22EFC returns result in R0 at 0x4DB1A; 0x4DB1C-0x4DB1E zero-extend/copy to R6/R2; participates in multiply at 0x4DB32; combined calculation later writes UWORD FFFF1C8C at 0x4DC1E. Physical role unresolved.",
           "row_id": "116",
           "selector_or_mode_branch": "No selector proven for this call row",
           "semantic_completion_status": "RAW_ROM_AXIS_ESTABLISHED",
-          "supported_physical_conversion": "NONE PROMOTED — raw/index/query coordinate only",
-          "unresolved_boundary": "The prior strict 291-object candidate export omitted this ROM address; this row proves only the literal reader call/selector described, not export/catalogue inclusion or a semantic name."
+          "supported_physical_conversion": "NONE PROMOTED — UBYTE query coordinate only; PID $43 response encoding is not a calibration conversion.",
+          "unresolved_boundary": "Engineering meaning of sub_21BE4 operands and FFFF84A4 quotient; physical units; update cadence/order relative to sub_4DAB0; physical role of curve 0x0EBE8 and output state FFFF1C8C."
         }
       ],
       "reader_curve_addresses": [
@@ -30591,7 +30591,7 @@
     "axis_vector_file_sha256": "cdf6fd773b87785b89be40d068d8110f9ec3416c6dd3e92644e07f9fe3b3dc33",
     "excluded_non_rom_vector_rows": 10,
     "reader_query_file": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_reader_query_register_v1.tsv",
-    "reader_query_file_sha256": "f8fa6b1195e3e8ddf192df8168f0c24817bee8d1237b564dd806ca65c11c66c1",
+    "reader_query_file_sha256": "8caee47c2e173179272394e3c0d416627a0fa530119b5bd9eb25f2e6db808c0e",
     "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
     "verified_rom_axis_count": 59
   }

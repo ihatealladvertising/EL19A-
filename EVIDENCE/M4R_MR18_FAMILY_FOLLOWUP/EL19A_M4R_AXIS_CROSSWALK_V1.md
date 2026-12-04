@@ -58,13 +58,3 @@ Each pair retains donor conversion declarations, input quantity and MEASUREMENT 
 - No target XML, axis, query register or semantic finding is modified by this crosswalk.
 
 The compressed TSV contains every target-axis × donor-axis pair; the JSON manifest contains per-target reader context and the top candidate records.
-
-
-## Query-source clarification for exact axis match 0x0E09A
-
-For curve 0x0EBE8 / axis 0x0E09A, the target reader query is R6 = U8[FFFF849A], loaded at 0x4DAD4–0x4DAD6 in sub_4DAB0 and consumed by sub_22EFC at 0x4DB1A. The FFFF85A9 read at 0x4DB16 is a separate R0 input to subsequent arithmetic. The immediate source chain for FFFF849A is proven: sub_20DCE copies U8[FFFF84A4] to U8[FFFF849A], with the source byte written by sub_3723C@0x3798E. Its engineering domain and physical units remain unresolved. The two exact donor vector matches remain structural-only; no TCO semantic promotion is justified.
-
-
-## FFFF849A source-chain clarification
-
-The exact target query for 0x0E09A / 0x0EBE8 is sourced from a ten-byte runtime snapshot copied from FFFF84A4 by sub_20DCE@0x20E36. FFFF84A4 is a quotient-derived byte written at sub_3723C@0x3798E and shared by CAN PID $43 Absolute Load serialization. The full source-byte engineering units and the map's physical purpose remain unresolved. The M4R tco/Celsius annotation is not transferred.
