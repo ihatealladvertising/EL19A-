@@ -86,6 +86,16 @@ Local evidence capture is generally strong: WO70049, WO70068, WO70094 and WO7008
 
 There is one important data-persistence gap: the full relational A2L objects exist during the build, but the committed compact reference index explicitly drops them. WO70094 records the resulting inability to access the large A2L address lookup. There was also no single concise M4R resume note. This report closes the navigation gap and identifies a precise export improvement; it does not claim that the missing persistent export has already been built. It is additive, does not create a new FIFO assignment and does not supersede earlier work orders.
 
+### Subsequent relational and scalar triage (2026-12-04)
+
+The separate relational export and first target join were subsequently published and validated. Follow-up triage is recorded in:
+
+- `EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/M4R_EL19A_RELATIONAL_TRIAGE_V1.md` — joins each donor characteristic's own declared AXIS_PTS_REF to the target-axis crosswalk and reports the separate one-element scalar probe.
+- `EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_scalar_value_probe_manifest_v1.json` — counts and three low-count scalar numeric-coincidence review candidates.
+- `EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_110da_first_case_join_v1.json` — refreshed query-source and `FFFF84BE` writer boundary.
+
+The scalar probe found numeric same-width coincidences, not byte identity or target semantics. The `FFFF84BE` field remains unresolved despite sensor-related context in adjacent `FFFF84BB` structure members. No target XML or semantic promotion resulted.
+ 
 ### Source pointers
 
 - `CONTROL/WO70049.md` — M4R donor assets and pairing.
