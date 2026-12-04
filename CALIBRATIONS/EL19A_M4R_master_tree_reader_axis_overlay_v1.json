@@ -1,0 +1,2359 @@
+{
+  "schema": "el19a-master-tree-reader-axis-overlay-v1",
+  "purpose": "Reapply the Gemini-published EL19A master-tree axis changes after the master-tree XML is regenerated.",
+  "target_rom_artifact": "VERSA f501.bin",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "source_xml": {
+    "path": "CALIBRATIONS/EL19A_M4R_master_tree_v1.xml",
+    "commit": "907b881ee2d47fa922d7d07a0f5a38953d16fff5",
+    "blob_sha": "83e206c31e43a00b9aad30007f416ea01c50d98a",
+    "role": "pre-reader-axis master-tree XML"
+  },
+  "reference_xml": {
+    "path": "CALIBRATIONS/EL19A_M4R_master_tree_v1.xml",
+    "commit": "7110bc7303fac81a2a93908bd64d87aafae83c2f",
+    "blob_sha": "e109d5cb304145e63f9c45fd6efd06cca144762f",
+    "role": "Gemini-published axis-corrected reference XML"
+  },
+  "reader_source": {
+    "path": "CALIBRATIONS/EL19A_M4R_master_tree_reader_source.json",
+    "blob_sha": "65fb811200ae6b1c66f2c939dd7aa6e3be3f61a1",
+    "observation_count": 146,
+    "helper_convention": "All 14 Nissan SH7058 3D_AXIS helpers (0x22B44..0x230E8) index table[R5_row * dimX + R6_col], so X(col)=R6(axis2) and Y(row)=R5(axis1)."
+  },
+  "audit_scope": {
+    "reference_table_count": 372,
+    "reader_observation_count": 146,
+    "reader_observations_with_two_axes": 49,
+    "reader_observations_with_one_axis": 97,
+    "unverified_table_count": 295,
+    "unverified_tables_modified": 0
+  },
+  "patch_counts": {
+    "rom_axis_addresses_added": 8,
+    "x_y_orientation_corrected": 19,
+    "single_axis_address_corrected": 1
+  },
+  "validation_note": "This overlay preserves the assignments in the published reference XML. The source reader JSON and reference XML were both produced in the same Gemini pass; agreement between them is not independent validation. Retain the explicit 295-table unverified remainder.",
+  "patches": [
+    {
+      "table_address": "0X0A092",
+      "change_kind": "rom_axis_addresses_added",
+      "table_name": "[RAW] 8x8 UINT8 Table (0A092) [CONST/FLAT]",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | juke_1tv1b_hits=5 | gtr_1jf51a_hits=2 | v6_cw=mCNGDLY(FALSE_FRIEND);mMABFSFT(FALSE_FRIEND);mMDSFACSL(FALSE_FRIEND) | m4r_lead=id_amp_temp_fuel@[&quot;EVAM_application_incidence_for_system_monitoring&quot;] (score=16.0, T5_WEAK_OR_",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "Static X Axis (STATIC; unverified units)",
+              "type": "Static X Axis",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "8"
+            },
+            "data": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7"
+            ]
+          },
+          {
+            "attributes": {
+              "name": "Static Y Axis (STATIC; unverified units)",
+              "type": "Static Y Axis",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "8"
+            },
+            "data": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7"
+            ]
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[AXIS_WIRED: X=0x0DF21(R6,col), Y=0x0DF2D(R5,row) via sub_22C00 @ 0x6F46A] | Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | juke_1tv1b_hits=5 | gtr_1jf51a_hits=2 | v6_cw=mCNGDLY(FALSE_FRIEND);mMABFSFT(FALSE_FRIEND);mMDSFACSL(FALSE_FRIEND) | m4r_lead=id_amp_temp_fuel@[&quot;EVAM_application_incidence_for_system_monitoring&quot;] (score=16.0, T5_WEAK_OR_",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0DF21",
+              "type": "X Axis",
+              "storageaddress": "0x0DF21",
+              "storagetype": "uint8",
+              "endian": "big",
+              "scaling": "Axis_Raw",
+              "sizex": "8"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0DF2D",
+              "type": "Y Axis",
+              "storageaddress": "0x0DF2D",
+              "storagetype": "uint8",
+              "endian": "big",
+              "scaling": "Axis_Raw",
+              "sizey": "8"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x0A092",
+          "reader_id": "sh7058_3d_sub_22C00",
+          "call_pc": "0x6F46A",
+          "helper_hex": "0x22C00",
+          "axis1_address": "0x0DF21",
+          "axis2_address": "0x0DF2D",
+          "axis_order": [
+            "0x0DF21",
+            "0x0DF2D"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X0ADF2",
+      "change_kind": "rom_axis_addresses_added",
+      "table_name": "[RAW] 8x8 UINT8 Table (0ADF2) [CONST/FLAT]",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | juke_1tv1b_hits=3 | gtr_1jf51a_hits=3 | v6_cw=mCNGDLY(FALSE_FRIEND);mMABFSFT(FALSE_FRIEND);P-Gain Computed Map (Bank 1)(FALSE_FRIEND) | m4r_lead=id_amp_temp_fuel@[&quot;EVAM_application_incidence_for_system_monitoring&quot;] (scor",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "Static X Axis (STATIC; unverified units)",
+              "type": "Static X Axis",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "8"
+            },
+            "data": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7"
+            ]
+          },
+          {
+            "attributes": {
+              "name": "Static Y Axis (STATIC; unverified units)",
+              "type": "Static Y Axis",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "8"
+            },
+            "data": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7"
+            ]
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[AXIS_WIRED: X=0x0F4CA(R6,col), Y=0x0F4AE(R5,row) via sub_22C00 @ 0xAE910] | Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | juke_1tv1b_hits=3 | gtr_1jf51a_hits=3 | v6_cw=mCNGDLY(FALSE_FRIEND);mMABFSFT(FALSE_FRIEND);P-Gain Computed Map (Bank 1)(FALSE_FRIEND) | m4r_lead=id_amp_temp_fuel@[&quot;EVAM_application_incidence_for_system_monitoring&quot;] (scor",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0F4CA",
+              "type": "X Axis",
+              "storageaddress": "0x0F4CA",
+              "storagetype": "uint8",
+              "endian": "big",
+              "scaling": "Axis_Raw",
+              "sizex": "8"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0F4AE",
+              "type": "Y Axis",
+              "storageaddress": "0x0F4AE",
+              "storagetype": "uint8",
+              "endian": "big",
+              "scaling": "Axis_Raw",
+              "sizey": "8"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x0ADF2",
+          "reader_id": "sh7058_3d_sub_22C00",
+          "call_pc": "0xAE910",
+          "helper_hex": "0x22C00",
+          "axis1_address": "0x0F4CA",
+          "axis2_address": "0x0F4AE",
+          "axis_order": [
+            "0x0F4CA",
+            "0x0F4AE"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X0BB56",
+      "change_kind": "rom_axis_addresses_added",
+      "table_name": "[RAW] 16x16 UINT16 Table (0BB56)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=False | Stage3=T2A_MISSING_R1_SINGLE_AXIS(score=46.0) | juke_1tv1b_hits=4 | gtr_1jf51a_hits=2",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "Static X Axis (STATIC; unverified units)",
+              "type": "Static X Axis",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "16"
+            },
+            "data": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15"
+            ]
+          },
+          {
+            "attributes": {
+              "name": "Static Y Axis (STATIC; unverified units)",
+              "type": "Static Y Axis",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "16"
+            },
+            "data": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15"
+            ]
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[AXIS_WIRED: X=0x0F912(R6,col), Y=0x0F8F2(R5,row) via sub_22D30 @ 0x703D0] | Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=False | Stage3=T2A_MISSING_R1_SINGLE_AXIS(score=46.0) | juke_1tv1b_hits=4 | gtr_1jf51a_hits=2",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0F912",
+              "type": "X Axis",
+              "storageaddress": "0x0F912",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0F8F2",
+              "type": "Y Axis",
+              "storageaddress": "0x0F8F2",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x0BB56",
+          "reader_id": "sh7058_3d_sub_22D30",
+          "call_pc": "0x703D0",
+          "helper_hex": "0x22D30",
+          "axis1_address": "0x0F912",
+          "axis2_address": "0x0F8F2",
+          "axis_order": [
+            "0x0F912",
+            "0x0F8F2"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X11744",
+      "change_kind": "rom_axis_addresses_added",
+      "table_name": "[RAW] 16x16 UINT16 Table (11744)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=False | Stage3=T2A_MISSING_R1_SINGLE_AXIS(score=46.0) | juke_1tv1b_hits=4 | gtr_1jf51a_hits=2",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "Static X Axis (STATIC; unverified units)",
+              "type": "Static X Axis",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "16"
+            },
+            "data": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15"
+            ]
+          },
+          {
+            "attributes": {
+              "name": "Static Y Axis (STATIC; unverified units)",
+              "type": "Static Y Axis",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "16"
+            },
+            "data": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15"
+            ]
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[AXIS_WIRED: X=0x1295E(R6,col), Y=0x1293E(R5,row) via sub_230B0 @ 0x70522] | Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=False | Stage3=T2A_MISSING_R1_SINGLE_AXIS(score=46.0) | juke_1tv1b_hits=4 | gtr_1jf51a_hits=2",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x1295E",
+              "type": "X Axis",
+              "storageaddress": "0x1295E",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x1293E",
+              "type": "Y Axis",
+              "storageaddress": "0x1293E",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x11744",
+          "reader_id": "sh7058_3d_sub_230B0",
+          "call_pc": "0x70522",
+          "helper_hex": "0x230B0",
+          "axis1_address": "0x1295E",
+          "axis2_address": "0x1293E",
+          "axis_order": [
+            "0x1295E",
+            "0x1293E"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X11944",
+      "change_kind": "rom_axis_addresses_added",
+      "table_name": "[RAW] 8x8 UINT16 Table (11944)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=False | Stage3=T2A_MISSING_R1_SINGLE_AXIS(score=18.0) | m4r_lead=Cmp_is_p_err_gear_fac@[&quot;SmIsrCtl_Propxxx&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "Static X Axis (STATIC; unverified units)",
+              "type": "Static X Axis",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "8"
+            },
+            "data": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7"
+            ]
+          },
+          {
+            "attributes": {
+              "name": "Static Y Axis (STATIC; unverified units)",
+              "type": "Static Y Axis",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "8"
+            },
+            "data": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7"
+            ]
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[AXIS_WIRED: X=0x129CE(R6,col), Y=0x129DE(R5,row) via sub_23078 @ 0x6F966] | Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=False | Stage3=T2A_MISSING_R1_SINGLE_AXIS(score=18.0) | m4r_lead=Cmp_is_p_err_gear_fac@[&quot;SmIsrCtl_Propxxx&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x129CE",
+              "type": "X Axis",
+              "storageaddress": "0x129CE",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "8"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x129DE",
+              "type": "Y Axis",
+              "storageaddress": "0x129DE",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "8"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x11944",
+          "reader_id": "sh7058_3d_sub_23078",
+          "call_pc": "0x6F966",
+          "helper_hex": "0x23078",
+          "axis1_address": "0x129CE",
+          "axis2_address": "0x129DE",
+          "axis_order": [
+            "0x129CE",
+            "0x129DE"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X0C756",
+      "change_kind": "x_y_orientation_corrected",
+      "table_name": "[P] Throttle / Pedal Control Correction Table (0C756)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=12.0)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0FCBC",
+              "type": "X Axis",
+              "storageaddress": "0x0FCBC",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0FCDC",
+              "type": "Y Axis",
+              "storageaddress": "0x0FCDC",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[ORIENTATION_CORRECTED_FROM_V10: X=0x0FCDC(R6,col), Y=0x0FCBC(R5,row)] | Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=12.0)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0FCDC",
+              "type": "X Axis",
+              "storageaddress": "0x0FCDC",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0FCBC",
+              "type": "Y Axis",
+              "storageaddress": "0x0FCBC",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x0C756",
+          "reader_id": "sh7058_3d_sub_22D30",
+          "call_pc": "0x6BB24",
+          "helper_hex": "0x22D30",
+          "axis1_address": "0x0FCDC",
+          "axis2_address": "0x0FCBC",
+          "axis_order": [
+            "0x0FCDC",
+            "0x0FCBC"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X0CD56",
+      "change_kind": "x_y_orientation_corrected",
+      "table_name": "[P] [LINKED] Throttle / Pedal Control Correction Table (0CD56)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=v10_baseline | FND=FND-000017; REC-000019; REC-000021 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=6.0)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0E2C9",
+              "type": "X Axis",
+              "storageaddress": "0x0E2C9",
+              "scaling": "Axis_Raw",
+              "storagetype": "uint8",
+              "endian": "big",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0FEC0",
+              "type": "Y Axis",
+              "storageaddress": "0x0FEC0",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[ORIENTATION_CORRECTED_FROM_V10: X=0x0FEC0(R6,col), Y=0x0E2C9(R5,row)] | Source=v10_baseline | FND=FND-000017; REC-000019; REC-000021 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=6.0)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0FEC0",
+              "type": "X Axis",
+              "storageaddress": "0x0FEC0",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0E2C9",
+              "type": "Y Axis",
+              "storageaddress": "0x0E2C9",
+              "storagetype": "uint8",
+              "endian": "big",
+              "scaling": "Axis_Raw",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x0CD56",
+          "reader_id": "sh7058_3d_sub_22D68",
+          "call_pc": "0x66150",
+          "helper_hex": "0x22D68",
+          "axis1_address": "0x0FEC0",
+          "axis2_address": "0x0E2C9",
+          "axis_order": [
+            "0x0FEC0",
+            "0x0E2C9"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X0D456",
+      "change_kind": "x_y_orientation_corrected",
+      "table_name": "[P] Throttle / Pedal Control Correction Table (0D456)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=15.0) | juke_1tv1b_hits=2 | v6_cw=mTAPTR1(DONOR_HYPOTHESIS_ONLY)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0F6F2",
+              "type": "X Axis",
+              "storageaddress": "0x0F6F2",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x1133A",
+              "type": "Y Axis",
+              "storageaddress": "0x1133A",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[ORIENTATION_CORRECTED_FROM_V10: X=0x1133A(R6,col), Y=0x0F6F2(R5,row)] | Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=15.0) | juke_1tv1b_hits=2 | v6_cw=mTAPTR1(DONOR_HYPOTHESIS_ONLY)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x1133A",
+              "type": "X Axis",
+              "storageaddress": "0x1133A",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0F6F2",
+              "type": "Y Axis",
+              "storageaddress": "0x0F6F2",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x0D456",
+          "reader_id": "sh7058_3d_sub_22D30",
+          "call_pc": "0x66E26",
+          "helper_hex": "0x22D30",
+          "axis1_address": "0x1133A",
+          "axis2_address": "0x0F6F2",
+          "axis_order": [
+            "0x1133A",
+            "0x0F6F2"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X0B7D6",
+      "change_kind": "x_y_orientation_corrected",
+      "table_name": "[P] Constant Additive Accumulator Lookup Surface (0B7D6; all cells 0x8000)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=v10_baseline",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis @ 0x0FCFC (query UWORD FFFF85B2; raw domain unresolved)",
+              "type": "X Axis",
+              "storageaddress": "0x0FCFC",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizex": "8"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis @ 0x0FD3C (query UWORD FFFF8494; raw domain unresolved)",
+              "type": "Y Axis",
+              "storageaddress": "0x0FD3C",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizey": "8"
+            },
+            "data": []
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[ORIENTATION_CORRECTED_FROM_V10: X=0x0FD3C(R6,col), Y=0x0FCFC(R5,row)] | Source=v10_baseline",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0FD3C",
+              "type": "X Axis",
+              "storageaddress": "0x0FD3C",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "8"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0FCFC",
+              "type": "Y Axis",
+              "storageaddress": "0x0FCFC",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "8"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x0B7D6",
+          "reader_id": "sh7058_3d_sub_22CF8",
+          "call_pc": "0x39FF4",
+          "helper_hex": "0x22CF8",
+          "axis1_address": "0x0FD3C",
+          "axis2_address": "0x0FCFC",
+          "axis_order": [
+            "0x0FD3C",
+            "0x0FCFC"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X0EC30",
+      "change_kind": "single_axis_address_corrected",
+      "table_name": "[P] Engine Operating Correction Curve (0EC30)",
+      "table_type": "2D",
+      "expected_before": {
+        "description": "Source=v10_baseline | Stage3=T1B_R1_UNRESOLVED_MULTI_AXIS(score=49.0) | wo70046_top_candidates=mTKADVA@0x0D30A[A]; mTKADVR@0x0D312[A]; mTKANBAKU@0x0D31A[A] | m4r_lead=id_maf_min_ad_1_knk@[&quot;KNCK_Activation_cond&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0F0CE",
+              "type": "Y Axis",
+              "storageaddress": "0x0F0CE",
+              "scaling": "Axis_Raw",
+              "storagetype": "uint8",
+              "endian": "big",
+              "sizey": "8"
+            },
+            "data": []
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[AXIS_FIXED: Y=0x0F0D6 (0x0F0CE+8 via add #8,r5 at 0xA3E52)] | Source=v10_baseline | Stage3=T1B_R1_UNRESOLVED_MULTI_AXIS(score=49.0) | wo70046_top_candidates=mTKADVA@0x0D30A[A]; mTKADVR@0x0D312[A]; mTKANBAKU@0x0D31A[A] | m4r_lead=id_maf_min_ad_1_knk@[&quot;KNCK_Activation_cond&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0F0D6",
+              "type": "Y Axis",
+              "storageaddress": "0x0F0D6",
+              "scaling": "Axis_Raw",
+              "storagetype": "uint8",
+              "endian": "big",
+              "sizey": "8"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x0EC30",
+          "reader_id": "sh7058_2d_sub_22EFC",
+          "call_pc": "0xA3E56",
+          "helper_hex": "0x22EFC",
+          "axis1_address": "0x0F0D6"
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X0AF72",
+      "change_kind": "x_y_orientation_corrected",
+      "table_name": "[P] Engine Operating Correction Map (0AF72)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=v10_baseline",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0F49E",
+              "type": "X Axis",
+              "storageaddress": "0x0F49E",
+              "scaling": "Axis_Raw",
+              "storagetype": "uint8",
+              "endian": "big",
+              "sizex": "8"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0F50A",
+              "type": "Y Axis",
+              "storageaddress": "0x0F50A",
+              "scaling": "Axis_Raw",
+              "storagetype": "uint8",
+              "endian": "big",
+              "sizey": "8"
+            },
+            "data": []
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[ORIENTATION_CORRECTED_FROM_V10: X=0x0F50A(R6,col), Y=0x0F49E(R5,row)] | Source=v10_baseline",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0F50A",
+              "type": "X Axis",
+              "storageaddress": "0x0F50A",
+              "storagetype": "uint8",
+              "endian": "big",
+              "scaling": "Axis_Raw",
+              "sizex": "8"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0F49E",
+              "type": "Y Axis",
+              "storageaddress": "0x0F49E",
+              "storagetype": "uint8",
+              "endian": "big",
+              "scaling": "Axis_Raw",
+              "sizey": "8"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x0AF72",
+          "reader_id": "sh7058_3d_sub_22C00",
+          "call_pc": "0xAE928",
+          "helper_hex": "0x22C00",
+          "axis1_address": "0x0F50A",
+          "axis2_address": "0x0F49E",
+          "axis_order": [
+            "0x0F50A",
+            "0x0F49E"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X0B622",
+      "change_kind": "x_y_orientation_corrected",
+      "table_name": "[P] Engine Operating Correction Map (0B622)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=12.0) | m4r_lead=Cmp_is_p_err_gear_fac@[&quot;SmIsrCtl_Propxxx&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0F7D2",
+              "type": "X Axis",
+              "storageaddress": "0x0F7D2",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizex": "8"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0F7E2",
+              "type": "Y Axis",
+              "storageaddress": "0x0F7E2",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizey": "8"
+            },
+            "data": []
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[ORIENTATION_CORRECTED_FROM_V10: X=0x0F7E2(R6,col), Y=0x0F7D2(R5,row)] | Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=12.0) | m4r_lead=Cmp_is_p_err_gear_fac@[&quot;SmIsrCtl_Propxxx&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0F7E2",
+              "type": "X Axis",
+              "storageaddress": "0x0F7E2",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "8"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0F7D2",
+              "type": "Y Axis",
+              "storageaddress": "0x0F7D2",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "8"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x0B622",
+          "reader_id": "sh7058_3d_sub_22CF8",
+          "call_pc": "0x6992C",
+          "helper_hex": "0x22CF8",
+          "axis1_address": "0x0F7E2",
+          "axis2_address": "0x0F7D2",
+          "axis_order": [
+            "0x0F7E2",
+            "0x0F7D2"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X0B756",
+      "change_kind": "x_y_orientation_corrected",
+      "table_name": "[P] Variable Additive Accumulator Lookup Surface (0B756)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=v10_baseline | FND=FND-000007; REC-000007 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=0.0) | m4r_lead=Cmp_is_p_err_gear_fac@[&quot;SmIsrCtl_Propxxx&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis @ 0x0FCFC (query UWORD FFFF85B2; raw domain unresolved)",
+              "type": "X Axis",
+              "storageaddress": "0x0FCFC",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizex": "8"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis @ 0x0FD3C (query UWORD FFFF8494; raw domain unresolved)",
+              "type": "Y Axis",
+              "storageaddress": "0x0FD3C",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizey": "8"
+            },
+            "data": []
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[ORIENTATION_CORRECTED_FROM_V10: X=0x0FD3C(R6,col), Y=0x0FCFC(R5,row)] | Source=v10_baseline | FND=FND-000007; REC-000007 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=0.0) | m4r_lead=Cmp_is_p_err_gear_fac@[&quot;SmIsrCtl_Propxxx&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0FD3C",
+              "type": "X Axis",
+              "storageaddress": "0x0FD3C",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "8"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0FCFC",
+              "type": "Y Axis",
+              "storageaddress": "0x0FCFC",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "8"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x0B756",
+          "reader_id": "sh7058_3d_sub_22CF8",
+          "call_pc": "0x39FE2",
+          "helper_hex": "0x22CF8",
+          "axis1_address": "0x0FD3C",
+          "axis2_address": "0x0FCFC",
+          "axis_order": [
+            "0x0FD3C",
+            "0x0FCFC"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X0B956",
+      "change_kind": "x_y_orientation_corrected",
+      "table_name": "[P] Engine Operating Correction Map (0B956)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=21.0)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x10994",
+              "type": "X Axis",
+              "storageaddress": "0x10994",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0FDAC",
+              "type": "Y Axis",
+              "storageaddress": "0x0FDAC",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[ORIENTATION_CORRECTED_FROM_V10: X=0x0FDAC(R6,col), Y=0x10994(R5,row)] | Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=21.0)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0FDAC",
+              "type": "X Axis",
+              "storageaddress": "0x0FDAC",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x10994",
+              "type": "Y Axis",
+              "storageaddress": "0x10994",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x0B956",
+          "reader_id": "sh7058_3d_sub_22D30",
+          "call_pc": "0x96A08",
+          "helper_hex": "0x22D30",
+          "axis1_address": "0x0FDAC",
+          "axis2_address": "0x10994",
+          "axis_order": [
+            "0x0FDAC",
+            "0x10994"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X0C0D6",
+      "change_kind": "x_y_orientation_corrected",
+      "table_name": "[P] Engine Operating Correction Map (0C0D6)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=v10_baseline | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0FB02",
+              "type": "X Axis",
+              "storageaddress": "0x0FB02",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0FBF0",
+              "type": "Y Axis",
+              "storageaddress": "0x0FBF0",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[ORIENTATION_CORRECTED_FROM_V10: X=0x0FBF0(R6,col), Y=0x0FB02(R5,row)] | Source=v10_baseline | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0FBF0",
+              "type": "X Axis",
+              "storageaddress": "0x0FBF0",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0FB02",
+              "type": "Y Axis",
+              "storageaddress": "0x0FB02",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x0C0D6",
+          "reader_id": "sh7058_3d_sub_22D30",
+          "call_pc": "0xA95D2",
+          "helper_hex": "0x22D30",
+          "axis1_address": "0x0FBF0",
+          "axis2_address": "0x0FB02",
+          "axis_order": [
+            "0x0FBF0",
+            "0x0FB02"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X0C3D6",
+      "change_kind": "x_y_orientation_corrected",
+      "table_name": "[P] Engine Operating Correction Map (0C3D6)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=v10_baseline | FND=FND-000002; FND-000005; FND-000014; FND-000017; REC-000019 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=18.0) | m4r_lead=Cmp_is_p_err_gear_fac@[&quot;SmIsrCtl_Propxxx&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0FE20",
+              "type": "X Axis",
+              "storageaddress": "0x0FE20",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizex": "8"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0FE10",
+              "type": "Y Axis",
+              "storageaddress": "0x0FE10",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizey": "8"
+            },
+            "data": []
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[ORIENTATION_CORRECTED_FROM_V10: X=0x0FE10(R6,col), Y=0x0FE20(R5,row)] | Source=v10_baseline | FND=FND-000002; FND-000005; FND-000014; FND-000017; REC-000019 | Stage3=T3_FINDINGS_QUALIFIED_OR_CONSTANT(score=18.0) | m4r_lead=Cmp_is_p_err_gear_fac@[&quot;SmIsrCtl_Propxxx&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0FE10",
+              "type": "X Axis",
+              "storageaddress": "0x0FE10",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "8"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0FE20",
+              "type": "Y Axis",
+              "storageaddress": "0x0FE20",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "8"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x0C3D6",
+          "reader_id": "sh7058_3d_sub_22CF8",
+          "call_pc": "0x6F6DC",
+          "helper_hex": "0x22CF8",
+          "axis1_address": "0x0FE10",
+          "axis2_address": "0x0FE20",
+          "axis_order": [
+            "0x0FE10",
+            "0x0FE20"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X0C956",
+      "change_kind": "x_y_orientation_corrected",
+      "table_name": "[P] Engine Operating Correction Map (0C956)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=v10_baseline",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0FCBC",
+              "type": "X Axis",
+              "storageaddress": "0x0FCBC",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0FCDC",
+              "type": "Y Axis",
+              "storageaddress": "0x0FCDC",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[ORIENTATION_CORRECTED_FROM_V10: X=0x0FCDC(R6,col), Y=0x0FCBC(R5,row)] | Source=v10_baseline",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0FCDC",
+              "type": "X Axis",
+              "storageaddress": "0x0FCDC",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0FCBC",
+              "type": "Y Axis",
+              "storageaddress": "0x0FCBC",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x0C956",
+          "reader_id": "sh7058_3d_sub_22D30",
+          "call_pc": "0x6BB40",
+          "helper_hex": "0x22D30",
+          "axis1_address": "0x0FCDC",
+          "axis2_address": "0x0FCBC",
+          "axis_order": [
+            "0x0FCDC",
+            "0x0FCBC"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X0D656",
+      "change_kind": "x_y_orientation_corrected",
+      "table_name": "[P] Engine Operating Correction Map (0D656)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=v10_baseline",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0F6F2",
+              "type": "X Axis",
+              "storageaddress": "0x0F6F2",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x1133A",
+              "type": "Y Axis",
+              "storageaddress": "0x1133A",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[ORIENTATION_CORRECTED_FROM_V10: X=0x1133A(R6,col), Y=0x0F6F2(R5,row)] | Source=v10_baseline",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x1133A",
+              "type": "X Axis",
+              "storageaddress": "0x1133A",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0F6F2",
+              "type": "Y Axis",
+              "storageaddress": "0x0F6F2",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x0D656",
+          "reader_id": "sh7058_3d_sub_22D30",
+          "call_pc": "0x66E3C",
+          "helper_hex": "0x22D30",
+          "axis1_address": "0x1133A",
+          "axis2_address": "0x0F6F2",
+          "axis_order": [
+            "0x1133A",
+            "0x0F6F2"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X119C4",
+      "change_kind": "x_y_orientation_corrected",
+      "table_name": "[P] Engine Operating Correction Map (119C4)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=v10_baseline",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x1298E",
+              "type": "X Axis",
+              "storageaddress": "0x1298E",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x129AE",
+              "type": "Y Axis",
+              "storageaddress": "0x129AE",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[ORIENTATION_CORRECTED_FROM_V10: X=0x129AE(R6,col), Y=0x1298E(R5,row)] | Source=v10_baseline",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x129AE",
+              "type": "X Axis",
+              "storageaddress": "0x129AE",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x1298E",
+              "type": "Y Axis",
+              "storageaddress": "0x1298E",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x119C4",
+          "reader_id": "sh7058_3d_sub_230B0",
+          "call_pc": "0x69CC4",
+          "helper_hex": "0x230B0",
+          "axis1_address": "0x129AE",
+          "axis2_address": "0x1298E",
+          "axis_order": [
+            "0x129AE",
+            "0x1298E"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X11BC4",
+      "change_kind": "x_y_orientation_corrected",
+      "table_name": "[P] Engine Operating Correction Map (11BC4)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=12.0)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x1298E",
+              "type": "X Axis",
+              "storageaddress": "0x1298E",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x129AE",
+              "type": "Y Axis",
+              "storageaddress": "0x129AE",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[ORIENTATION_CORRECTED_FROM_V10: X=0x129AE(R6,col), Y=0x1298E(R5,row)] | Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=12.0)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x129AE",
+              "type": "X Axis",
+              "storageaddress": "0x129AE",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x1298E",
+              "type": "Y Axis",
+              "storageaddress": "0x1298E",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x11BC4",
+          "reader_id": "sh7058_3d_sub_230B0",
+          "call_pc": "0x69CA8",
+          "helper_hex": "0x230B0",
+          "axis1_address": "0x129AE",
+          "axis2_address": "0x1298E",
+          "axis_order": [
+            "0x129AE",
+            "0x1298E"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X11FC4",
+      "change_kind": "x_y_orientation_corrected",
+      "table_name": "[P] Engine Operating Correction Map (11FC4)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=v10_baseline | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=6.0)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x128AE",
+              "type": "X Axis",
+              "storageaddress": "0x128AE",
+              "scaling": "Axis_Raw",
+              "storagetype": "uint8",
+              "endian": "big",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x129EE",
+              "type": "Y Axis",
+              "storageaddress": "0x129EE",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[ORIENTATION_CORRECTED_FROM_V10: X=0x129EE(R6,col), Y=0x128AE(R5,row)] | Source=v10_baseline | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=6.0)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x129EE",
+              "type": "X Axis",
+              "storageaddress": "0x129EE",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x128AE",
+              "type": "Y Axis",
+              "storageaddress": "0x128AE",
+              "storagetype": "uint8",
+              "endian": "big",
+              "scaling": "Axis_Raw",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x11FC4",
+          "reader_id": "sh7058_3d_sub_230E8",
+          "call_pc": "0x6978E",
+          "helper_hex": "0x230E8",
+          "axis1_address": "0x129EE",
+          "axis2_address": "0x128AE",
+          "axis_order": [
+            "0x129EE",
+            "0x128AE"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X121C4",
+      "change_kind": "x_y_orientation_corrected",
+      "table_name": "[P] Engine Operating Correction Map (121C4)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=15.0) | juke_1tv1b_hits=2 | v6_cw=mTAPTR1(DONOR_HYPOTHESIS_ONLY)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x128DE",
+              "type": "X Axis",
+              "storageaddress": "0x128DE",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x12E18",
+              "type": "Y Axis",
+              "storageaddress": "0x12E18",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[ORIENTATION_CORRECTED_FROM_V10: X=0x12E18(R6,col), Y=0x128DE(R5,row)] | Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=15.0) | juke_1tv1b_hits=2 | v6_cw=mTAPTR1(DONOR_HYPOTHESIS_ONLY)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x12E18",
+              "type": "X Axis",
+              "storageaddress": "0x12E18",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x128DE",
+              "type": "Y Axis",
+              "storageaddress": "0x128DE",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x121C4",
+          "reader_id": "sh7058_3d_sub_230B0",
+          "call_pc": "0x67DCA",
+          "helper_hex": "0x230B0",
+          "axis1_address": "0x12E18",
+          "axis2_address": "0x128DE",
+          "axis_order": [
+            "0x12E18",
+            "0x128DE"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X123C4",
+      "change_kind": "x_y_orientation_corrected",
+      "table_name": "[P] Engine Operating Correction Map (123C4)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=v10_baseline",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x128DE",
+              "type": "X Axis",
+              "storageaddress": "0x128DE",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x12E18",
+              "type": "Y Axis",
+              "storageaddress": "0x12E18",
+              "scaling": "Raw_UWORD",
+              "storagetype": "uint16",
+              "endian": "big",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[ORIENTATION_CORRECTED_FROM_V10: X=0x12E18(R6,col), Y=0x128DE(R5,row)] | Source=v10_baseline",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x12E18",
+              "type": "X Axis",
+              "storageaddress": "0x12E18",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "16"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x128DE",
+              "type": "Y Axis",
+              "storageaddress": "0x128DE",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "16"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x123C4",
+          "reader_id": "sh7058_3d_sub_230B0",
+          "call_pc": "0x67DE8",
+          "helper_hex": "0x230B0",
+          "axis1_address": "0x12E18",
+          "axis2_address": "0x128DE",
+          "axis_order": [
+            "0x12E18",
+            "0x128DE"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X0A342",
+      "change_kind": "x_y_orientation_corrected",
+      "table_name": "[P] Temperature Compensation Table (0A342)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=12.0) | m4r_lead=id_amp_temp_fuel@[&quot;EVAM_application_incidence_for_system_monitoring&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis @ 0x0DFF2 (query UBYTE FFFF857A; raw domain unresolved)",
+              "type": "X Axis",
+              "storageaddress": "0x0DFF2",
+              "scaling": "Axis_Raw",
+              "storagetype": "uint8",
+              "endian": "big",
+              "sizex": "8"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis @ 0x0DFFA (query UWORD FFFF85DA; raw domain unresolved)",
+              "type": "Y Axis",
+              "storageaddress": "0x0DFFA",
+              "scaling": "Axis_Raw",
+              "storagetype": "uint8",
+              "endian": "big",
+              "sizey": "8"
+            },
+            "data": []
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[ORIENTATION_CORRECTED_FROM_V10: X=0x0DFFA(R6,col), Y=0x0DFF2(R5,row)] | Source=v10_baseline | Stage3=T2B_R1_UNRESOLVED_SINGLE_AXIS(score=12.0) | m4r_lead=id_amp_temp_fuel@[&quot;EVAM_application_incidence_for_system_monitoring&quot;] (score=16.0, T5_WEAK_OR_UNRESOLVED)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0DFFA",
+              "type": "X Axis",
+              "storageaddress": "0x0DFFA",
+              "storagetype": "uint8",
+              "endian": "big",
+              "scaling": "Axis_Raw",
+              "sizex": "8"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0DFF2",
+              "type": "Y Axis",
+              "storageaddress": "0x0DFF2",
+              "storagetype": "uint8",
+              "endian": "big",
+              "scaling": "Axis_Raw",
+              "sizey": "8"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x0A342",
+          "reader_id": "sh7058_3d_sub_22C38",
+          "call_pc": "0x37BF8",
+          "helper_hex": "0x22C38",
+          "axis1_address": "0x0DFFA",
+          "axis2_address": "0x0DFF2",
+          "axis_order": [
+            "0x0DFFA",
+            "0x0DFF2"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X0A382",
+      "change_kind": "x_y_orientation_corrected",
+      "table_name": "[P] Temperature Compensation Table (Selected Default Bank 0A382)",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=v10_baseline",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis @ 0x0DFF2 (query UBYTE FFFF857A; raw domain unresolved)",
+              "type": "X Axis",
+              "storageaddress": "0x0DFF2",
+              "scaling": "Axis_Raw",
+              "storagetype": "uint8",
+              "endian": "big",
+              "sizex": "8"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis @ 0x0DFFA (query UWORD FFFF85DA; raw domain unresolved)",
+              "type": "Y Axis",
+              "storageaddress": "0x0DFFA",
+              "scaling": "Axis_Raw",
+              "storagetype": "uint8",
+              "endian": "big",
+              "sizey": "8"
+            },
+            "data": []
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[ORIENTATION_CORRECTED_FROM_V10: X=0x0DFFA(R6,col), Y=0x0DFF2(R5,row)] | Source=v10_baseline",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0DFFA",
+              "type": "X Axis",
+              "storageaddress": "0x0DFFA",
+              "storagetype": "uint8",
+              "endian": "big",
+              "scaling": "Axis_Raw",
+              "sizex": "8"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0DFF2",
+              "type": "Y Axis",
+              "storageaddress": "0x0DFF2",
+              "storagetype": "uint8",
+              "endian": "big",
+              "scaling": "Axis_Raw",
+              "sizey": "8"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x0A382",
+          "reader_id": "sh7058_3d_sub_22C38",
+          "call_pc": "0x37BF8",
+          "helper_hex": "0x22C38",
+          "axis1_address": "0x0DFFA",
+          "axis2_address": "0x0DFF2",
+          "axis_order": [
+            "0x0DFFA",
+            "0x0DFF2"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X09F7E",
+      "change_kind": "rom_axis_addresses_added",
+      "table_name": "[P] 4x4 UINT8 (M4R-Lead: id_knks_thd_add) (09F7E) [CONST/FLAT]",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | juke_1tv1b_hits=18 | gtr_1jf51a_hits=9 | v6_cw=MBT Flame Speed Map(FALSE_FRIEND);mKHTMAP(FALSE_FRIEND);mMDUMP(FALSE_FRIEND) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "Static X Axis (STATIC; unverified units)",
+              "type": "Static X Axis",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "4"
+            },
+            "data": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ]
+          },
+          {
+            "attributes": {
+              "name": "Static Y Axis (STATIC; unverified units)",
+              "type": "Static Y Axis",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "4"
+            },
+            "data": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ]
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[AXIS_WIRED: X=0x0DE82(R6,col), Y=0x0DE7E(R5,row) via sub_22B44 @ 0x6F59A] | Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | juke_1tv1b_hits=18 | gtr_1jf51a_hits=9 | v6_cw=MBT Flame Speed Map(FALSE_FRIEND);mKHTMAP(FALSE_FRIEND);mMDUMP(FALSE_FRIEND) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0DE82",
+              "type": "X Axis",
+              "storageaddress": "0x0DE82",
+              "storagetype": "uint8",
+              "endian": "big",
+              "scaling": "Axis_Raw",
+              "sizex": "4"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0DE7E",
+              "type": "Y Axis",
+              "storageaddress": "0x0DE7E",
+              "storagetype": "uint8",
+              "endian": "big",
+              "scaling": "Axis_Raw",
+              "sizey": "4"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x09F7E",
+          "reader_id": "sh7058_3d_sub_22B44",
+          "call_pc": "0x6F59A",
+          "helper_hex": "0x22B44",
+          "axis1_address": "0x0DE82",
+          "axis2_address": "0x0DE7E",
+          "axis_order": [
+            "0x0DE82",
+            "0x0DE7E"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X0A3C2",
+      "change_kind": "rom_axis_addresses_added",
+      "table_name": "[P] 4x4 UINT8 (M4R-Lead: id_knks_thd_add) (0A3C2) [CONST/FLAT]",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | juke_1tv1b_hits=45 | gtr_1jf51a_hits=21 | v6_cw=MBT Flame Speed Map(FALSE_FRIEND);mKHTMAP(FALSE_FRIEND);mMDUMP(FALSE_FRIEND) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "Static X Axis (STATIC; unverified units)",
+              "type": "Static X Axis",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "4"
+            },
+            "data": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ]
+          },
+          {
+            "attributes": {
+              "name": "Static Y Axis (STATIC; unverified units)",
+              "type": "Static Y Axis",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "4"
+            },
+            "data": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ]
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[AXIS_WIRED: X=0x0DF29(R6,col), Y=0x0DF35(R5,row) via sub_22B44 @ 0x6F37C] | Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | juke_1tv1b_hits=45 | gtr_1jf51a_hits=21 | v6_cw=MBT Flame Speed Map(FALSE_FRIEND);mKHTMAP(FALSE_FRIEND);mMDUMP(FALSE_FRIEND) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0DF29",
+              "type": "X Axis",
+              "storageaddress": "0x0DF29",
+              "storagetype": "uint8",
+              "endian": "big",
+              "scaling": "Axis_Raw",
+              "sizex": "4"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0DF35",
+              "type": "Y Axis",
+              "storageaddress": "0x0DF35",
+              "storagetype": "uint8",
+              "endian": "big",
+              "scaling": "Axis_Raw",
+              "sizey": "4"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x0A3C2",
+          "reader_id": "sh7058_3d_sub_22B44",
+          "call_pc": "0x6F37C",
+          "helper_hex": "0x22B44",
+          "axis1_address": "0x0DF29",
+          "axis2_address": "0x0DF35",
+          "axis_order": [
+            "0x0DF29",
+            "0x0DF35"
+          ]
+        }
+      ],
+      "observation_count": 1
+    },
+    {
+      "table_address": "0X0AFC2",
+      "change_kind": "rom_axis_addresses_added",
+      "table_name": "[P] 4x4 UINT8 (M4R-Lead: id_knks_thd_add) (0AFC2) [CONST/FLAT]",
+      "table_type": "3D",
+      "expected_before": {
+        "description": "Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | juke_1tv1b_hits=45 | gtr_1jf51a_hits=21 | v6_cw=MBT Flame Speed Map(FALSE_FRIEND);mKHTMAP(FALSE_FRIEND);mMDUMP(FALSE_FRIEND) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "Static X Axis (STATIC; unverified units)",
+              "type": "Static X Axis",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizex": "4"
+            },
+            "data": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ]
+          },
+          {
+            "attributes": {
+              "name": "Static Y Axis (STATIC; unverified units)",
+              "type": "Static Y Axis",
+              "storagetype": "uint16",
+              "endian": "big",
+              "scaling": "Raw_UWORD",
+              "sizey": "4"
+            },
+            "data": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ]
+          }
+        ]
+      },
+      "desired_after": {
+        "description": "[AXIS_WIRED: X=0x0E3EF(R6,col), Y=0x0E3F3(R5,row) via sub_22B44 @ 0x6D7DE] | Source=EL19A_CALIBRATION_ADDRESS_REGISTER(TARGET_CANDIDATE) | Helper=3D_AXIS | Calls=1 | Const=True | Stage3=T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE(score=0.0) | juke_1tv1b_hits=45 | gtr_1jf51a_hits=21 | v6_cw=MBT Flame Speed Map(FALSE_FRIEND);mKHTMAP(FALSE_FRIEND);mMDUMP(FALSE_FRIEND) | m4r_lead=id_knks_thd_add@[&quot;KNCK_Detection&quot;] (score=21.0, T5_WEAK_OR_UNRESOLVED)",
+        "axis_children": [
+          {
+            "attributes": {
+              "name": "X Axis Raw @ 0x0E3EF",
+              "type": "X Axis",
+              "storageaddress": "0x0E3EF",
+              "storagetype": "uint8",
+              "endian": "big",
+              "scaling": "Axis_Raw",
+              "sizex": "4"
+            },
+            "data": []
+          },
+          {
+            "attributes": {
+              "name": "Y Axis Raw @ 0x0E3F3",
+              "type": "Y Axis",
+              "storageaddress": "0x0E3F3",
+              "storagetype": "uint8",
+              "endian": "big",
+              "scaling": "Axis_Raw",
+              "sizey": "4"
+            },
+            "data": []
+          }
+        ]
+      },
+      "reader_observations": [
+        {
+          "address": "0x0AFC2",
+          "reader_id": "sh7058_3d_sub_22B44",
+          "call_pc": "0x6D7DE",
+          "helper_hex": "0x22B44",
+          "axis1_address": "0x0E3EF",
+          "axis2_address": "0x0E3F3",
+          "axis_order": [
+            "0x0E3EF",
+            "0x0E3F3"
+          ]
+        }
+      ],
+      "observation_count": 1
+    }
+  ]
+}
