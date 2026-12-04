@@ -164,3 +164,12 @@ The scalar report's downstream byte-reader records distinguish `FFFF8B70` high/l
 ### Scalar follow-through extension — 0x14ED4 pair
 
 The latest scalar trace now follows the pair beyond the caller's array selection. After `sub_55518` conditionally loads each fallback UWORD into `GBR+0/+2`, it upper-caps both against `UWORD[0x9184]` (stores `GBR+0x64/+0x66`), floors both against `UWORD[0x9182]` (stores `GBR+0x68/+0x6A`), and sets per-member changed flags at `GBR+0x97/+0x98`. This establishes a two-member range-limited processing path; the numerical bounds, physical domain and later consumers remain unresolved. No M4R units are transferred.
+
+
+### Scalar trace extension — ratio/state handoff (2026-12-04)
+
+- `0x14EF4`: the callback caller is resolved (`INT_TRAPA62 -> sub_20DCE`, 122-entry table, index 56 at `0x2195C`, pointer `0x56B38`, branch to `loc_56B3C`). The selected paired clamp values at `FFFF8BCA/BCC` become divisors in `sub_21AC0` signed ratio calculations: numerator is `UWORD[SP+0x70]` / `UWORD[SP+0x74]` times `0x6400`; zero divisors select `0xFFFF`. Each quotient is min-capped against `UWORD[0x917E]`, then max-floored against `UWORD[0x9180]`, and emitted at `FFFF2118/FFFF211A`.
+- In the same handler, the pair at `FFFF2134/FFFF2136` is compared with `0x917E/0x9180` under separate per-channel branches; status bytes are written at `FFFF8C14/FFFF8C15`. A separate `sub_22008` call copies the 28-byte block `FFFF2118..FFFF2133` to `FFFF2134..FFFF214F`. It is a state/snapshot relationship, but exact ordering relative to the interrupt callback sweep remains unresolved.
+- `0x14ED4`: the conditional fallback pair now traces through the caller's two-entry selection into `GBR+0/+2`, then through an upper cap at `UWORD[0x9184]`, a floor at `UWORD[0x9182]`, final words at `FFFF8A9C/FFFF8A9E`, and changed flags at `FFFF8ACB/FFFF8ACC`. Further independent uses and physical domain remain unresolved.
+
+No M4R symbol, unit or physical interpretation has been transferred; no XML/calibration change.
