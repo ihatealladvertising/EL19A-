@@ -1,6 +1,6 @@
 {
   "schema": "el19a_ffff84be_writer_trace_v1",
-  "status": "WRITER_UNRESOLVED_INDIRECT_TABLE_FOLLOWUP",
+  "status": "WRITER_IDENTIFIED_CALLBACK22_NTC_DERIVED_WITH_HOLD_LAST_BRANCH",
   "date": "2026-12-04",
   "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
   "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
@@ -158,8 +158,105 @@
       "use": "snapshot to FFFFB350+0x18"
     }
   ],
-  "conclusion": "Writer for offset +3 remains unresolved. Direct sibling stores at +1,+2,+6 were identified; sub_2245C mirror copies are outward from the source record. The descriptor table copy establishes an alias pointer at FFFFB6F0, but the annotated listing has no explicit direct reference to that alias and no write-through has been proved. Dynamic/indexed consumer possibility remains open. No physical domain assigned.",
+  "conclusion": "Writer to U8[FFFF84BE] is proven at PC 0x03544E in callback #22 loc_353EC. It selects current AN27/F406 NTC-derived byte U8[FFFF84C1] (or alternate U8[FFFF9B20] on the preselection branch) when sub_355B6 returns nonzero; on zero it restores the prior callback-cycle value from U8[FFFF84C5]. The snapshot mapping is proven by sub_20C38's post-loop 7-byte copy FFFF84BB..C1 to FFFF84C2..C8. No physical conversion/unit for 0x110DA is newly assigned.",
   "semantics_promoted": false,
   "xml_changed": false,
-  "next_step": "Only continue if a source-derived indexed descriptor consumer is found. Resolve its effective pointer and then prove an actual store to FFFF84BE or stop at the computed-address boundary."
+  "next_step": "The main writer blocker is resolved. Only follow the alternate FFFF9B20 source and state-guard producer if this is needed to discriminate physical query semantics; otherwise record the proven NTC-derived/hold-last lineage and close WO90034.",
+  "proven_writer": {
+    "function": "loc_353EC",
+    "callback_index_zero_based": 22,
+    "callback_table_base": "0x21760",
+    "callback_pointer_slot": "0x217B8",
+    "callback_pointer_value": "0x000353EC",
+    "dispatcher_function": "sub_20C38",
+    "dispatcher_loop": {
+      "start_pc": "0x020C58",
+      "call_pc": "0x020C5E",
+      "end_pc": "0x020C64",
+      "first_index": 0,
+      "last_index": 61,
+      "callback_count": 62
+    },
+    "gbr_setup_pc": "0x0353F0",
+    "gbr_value": "FFFF84B8",
+    "store_pc": "0x03544E",
+    "instruction": "mov.b r0,@(6,gbr)",
+    "effective_destination": "FFFF84BE",
+    "width": "U8"
+  },
+  "source_selection": {
+    "gate_function": "sub_355B6",
+    "gate_call_pc": "0x035432",
+    "gate_test_pc": "0x035436",
+    "branch_to_hold_snapshot_pc": "0x035438",
+    "update_current_path": {
+      "condition": "sub_355B6 returns nonzero",
+      "source_temp": "FFFF84C1",
+      "source_companion": "FFFF84BF",
+      "dest_temp": "FFFF84BE",
+      "dest_companion": "FFFF84C0"
+    },
+    "hold_previous_path": {
+      "condition": "sub_355B6 returns zero",
+      "source_temp": "FFFF84C5",
+      "source_companion": "FFFF84C7",
+      "dest_temp": "FFFF84BE",
+      "dest_companion": "FFFF84C0"
+    },
+    "source_temperature": {
+      "origin": "AN27 channel 0x1B ADC -> FFFF1798+0x1C >> 2 -> sub_22E28 using NTC curve 0xF406 -> FFFF8589 -> filtered/slew/failsafe -> FFFF84C1",
+      "provenance_control": "CONTROL/WO65056.md",
+      "alternate": "If U8[FFFF9BC0].bit0 is clear, callback passes U8[FFFF9B20] to the output stage; that byte's upstream origin remains unresolved."
+    },
+    "source_companion": {
+      "origin": "sub_35570 reads FFFF84C1, clamps below 0x0A / at-or-above 0xAA, rescales in-range through sub_21AC0, and stores at FFFF84BF"
+    }
+  },
+  "snapshot": {
+    "function": "sub_20C38",
+    "loop_call_range": [
+      "0x020C58",
+      "0x020C64"
+    ],
+    "snapshot_copy": {
+      "pc": "0x020C7E",
+      "helper": "sub_2245C",
+      "source": "FFFF84BB",
+      "destination": "FFFF84C2",
+      "length": 7,
+      "delay_slot_pc": "0x020C80"
+    },
+    "direction": "source_to_destination",
+    "mapping": {
+      "FFFF84C5": "previous completed callback pass FFFF84BE",
+      "FFFF84C7": "previous completed callback pass FFFF84C0"
+    },
+    "order": "callback #22 executes within the 62-entry loop before the post-loop snapshot copy; C5/C7 therefore refer to the preceding completed pass"
+  },
+  "gate_semantics": {
+    "inputs": [
+      "U8[FFFF1E42]",
+      "U8[FFFF99F1].bit6",
+      "U8[FFFF858A]"
+    ],
+    "pc_range": [
+      "0x0355B6",
+      "0x0355E8"
+    ],
+    "conditions": [
+      {
+        "when": "FFFF99F1.bit6 == 0 && FFFF858A < 0x64",
+        "effect": "clear bit 0x40 in FFFF1E42; store; return 1 (also returns 1 if bit was already clear)"
+      },
+      {
+        "when": "otherwise, FFFF1E42.bit6 == 0",
+        "effect": "set bit 0x40 in FFFF1E42; store; return 1"
+      },
+      {
+        "when": "otherwise, FFFF1E42.bit6 == 1",
+        "effect": "return 0 without store"
+      }
+    ],
+    "interpretation": "zero return selects the previous-cycle hold path; do not treat every nonzero return as a proven edge transition"
+  }
 }
