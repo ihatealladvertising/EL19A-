@@ -17,3 +17,8 @@ first_consumer	0x091124-0x091126	FFFF97C3	FFFF97AD	U8	read output flag+7 and cop
 first_consumer	0x091128-0x09112A	FFFF9768	FFFF33A8	U32	read comparator echo and copy to object field	verified
 first_consumer	0x09112C-0x091130	FFFF97C4	FFFF97AE	U8	read local status+8 and copy	verified
 alternate_lookup	0x0911BC-0x0911D8	branch-state R7; query FFFF84BE	0x10A74/0x0FB32 -> GBR+0x40	UWORD*255	R7 recomputed after first call; independent alternative branch	verified
+comparator_read	0x0917D0	U32[FFFF9728] (GBR+0 under GBR=FFFF9728)	R0/R6	U32	sub_915A4 reads comparator state value	verified
+comparator_copy	0x0917D6-0x0917DA	R6 and arg+0xC pointer FFFF976C	U32[FFFF976C]	U32	copy of current comparator state to caller-supplied output pointer	verified
+comparator_echo	0x0917EA	R0 unchanged from 0x0917D0	U32[FFFF9728]	U32	write same loaded value back to same source field; self-preserving echo, not producer	verified
+comparator_reset	0x091A8E	constant 0	U32[FFFF9728]	U32	sub_91A4A reset initializer	verified
+comparator_source_boundary	whole pinned LST	FFFF9728	no independent direct writer/base-user found	U32	computed/aliased runtime updates are not excluded	unresolved
