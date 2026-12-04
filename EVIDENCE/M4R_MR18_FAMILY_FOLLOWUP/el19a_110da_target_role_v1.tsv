@@ -32,3 +32,17 @@ enable_gate_writer_search	all direct GBR-relative word stores	FFFF85DA	no direct
 state_gate_read	0x0910F2	U32[FFFF97C8]	R7 threshold-table selector gate	U32	GBR=FFFF9714+0xB4; nonzero required	verified_read
 state_gate_read	0x09111A	U32[FFFF97D0]	R5 enable/availability gate	U32	GBR=FFFF9714+0xBC; nonzero required	verified_read
 state_gate_writer_search	all direct GBR-relative long stores	FFFF97C8/FFFF97D0	no store under GBR=FFFF9714 offsets +0xB4/+0xBC	U32	other bases only; computed/bulk update not excluded	bounded negative
+eligibility_gate_call	0x090FDC	sub_90EA4 -> sub_91802	call	R4=FFFF84BE query; R5=FFFF84C1 current NTC; R6=FFFF852A; R7=UWORD[FFFF1CD8] in delay slot	verified
+eligibility_gate_pointer	0x090FA6-0x090FB0	GBR=FFFF9714 + 0xBC	caller stack +0x28 = FFFF97D0	U32*	third output pointer passed to sub_91802	verified
+eligibility_gate_init	0x0919CC	constant 0	R2	U32	default result false	verified
+eligibility_gate_true	0x091A0C	predicate path	R2=1	U32	sole true-setting instruction after state/range checks	verified
+eligibility_gate_store	0x091A14-0x091A18	R2 result	U32[FFFF97D0]	U32	output pointer read from caller arg+0x28 then store	verified_writer
+eligibility_gate_stack_input	0x090F7E	U8[FFFF974D]	caller SP+3 / arg+0	U8	input flag to sub_91802	verified
+eligibility_gate_stack_input	0x090F82	U8[FFFF9798]	caller SP+7 / arg+4	U8	selects 86BD..86C0 vs 897E..897F thresholds	verified
+eligibility_gate_stack_input	0x090F86	U8[FFFF9797]	caller SP+0xB / arg+8	U8	copied into callee local+0x3F	verified
+eligibility_gate_stack_input	0x090F8C	U8[FFFF9796]	caller SP+0xF / arg+0xC	U8	copied into callee local+0x37	verified
+eligibility_gate_stack_input	0x090F9A	U8[FFFF9799]	caller SP+0x13 / arg+0x10	U8	copied into callee local+0x3B	verified
+eligibility_gate_stack_input	0x090FA8	U8[FFFF979A]	caller SP+0x17 / arg+0x14	U8	copied into callee local+0x3F	verified
+eligibility_gate_thresholds	0x091850-0x091876	U8[FFFF86BD..FFFF86C0] or U8[FFFF897E..FFFF897F]	R6 composite range status	U8	threshold branch chosen by caller arg+4 byte FFFF9798	verified_range_checks
+eligibility_gate_internal_flags	0x0918E6-0x091A08	FFFF974F; FFFF9751; FFFF8424; stack flags	R2 final eligibility	U8	multiple state predicates before R2 can become one	verified_composite
+selector_direct_store_audit	all offset A0 stores	GBR-specific A0 destinations	FFFF97C8	U32	all six stores resolve to unrelated addresses	no_direct_writer_found
