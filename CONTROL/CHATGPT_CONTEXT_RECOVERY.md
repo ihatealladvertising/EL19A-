@@ -14,6 +14,14 @@
 
 Read `CONTROL/PROJECT_KNOWLEDGE_PROCESS_REVIEW.md` as part of recovery; its latest entry records known documentation gaps, contradictions, method changes and fresh-session test results. The review log is a diagnostic aid, not a substitute for the live register or findings index.
 
+## ChatGPT default operating mode
+
+For queue/progress inquiries, refresh `main` and report the actual current structured WO states, owners, recent completed outputs, blockers and next available task. Do not infer state from chat memory. For an outside evaluation, reconcile it against current artifacts and findings before generating tasks; update existing WOs when they already cover the work and create only non-duplicative bounded WOs for genuine gaps.
+
+When the user has not supplied a new evaluation, continue the programme rather than waiting for one: on execution/continuation requests, select the highest-value available task under user priorities and perform as much as practical directly. Every substantial ChatGPT increment must have an existing or newly created WO, a published claim, a concrete stop condition and a durable checkpoint. Trivial status answers need no new WO.
+
+Use local agents only for tasks that require a complete local workspace. After their outputs return, ChatGPT resumes as integrator: verify the returned provenance and execution evidence, reconcile it against source and current `main`, fix or integrate what is practical, and continue in the same parent objective through a separately bounded WO when needed. An agent handoff is not programme completion.
+
 ## Source-of-truth hierarchy
 
 - Work-order lifecycle and active owner: structured metadata and the checkpoint in each `CONTROL/WO<ID>.md`.

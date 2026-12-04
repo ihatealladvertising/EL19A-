@@ -16,6 +16,28 @@ The user will provide plans and observations, including material from external e
 7. Continue the broader plan after each bounded task closes. A completed first or second task is a checkpoint, not a reason to stop or restart the programme.
 
 ## Current control-model mismatch and context-loss response — 2026-12-04
+## Standing ChatGPT interaction and execution model — user instruction, 2026-12-04
+
+The normal user interaction pattern is:
+1. The user asks about the live work-order queue, an individual task, or overall programme progress. ChatGPT refreshes current `main`, reports actual states/owners/outputs and identifies the next useful action.
+2. The user may supply an outside evaluation of a high-impact workpath. ChatGPT checks each material claim against current source, artifacts, work orders and evidence; distinguishes already completed, active, incorrect, incomplete and genuinely new items; then updates an existing WO or creates only the smallest non-duplicative new work orders.
+3. When no new outside evaluation is supplied, ChatGPT does not wait for one. During execution/continuation requests it selects the highest-value available task consistent with user priorities and continues implementation itself as far as its available workspace and tools practically permit.
+
+**ChatGPT is an implementing integrator, not merely a dispatcher.** It should personally perform remote repository research, architecture, source reconciliation, code/document edits, tests that can be run in its available environment, CI inspection, acceptance review and integration. A browser/workspace limitation is a boundary for the affected operation, not a reason to hand off the whole workpath.
+
+**Every substantial ChatGPT task is bounded by a transparent work order.** Reuse an existing WO when its scope matches. Otherwise create a small WO, publish it as `OPEN`, claim it as `IN_PROGRESS` with a unique owner on `main`, and then investigate. Record each useful increment in that WO with exact inputs/source pins, changed paths, outputs, validation, current confidence, unresolved issues, and one next action. A trivial queue/status answer does not require a new WO; substantive research, implementation or integration does.
+
+**Local-agent handoff is deliberately narrow.** Use a local agent only for the individual operation that genuinely requires a complete local workspace (for example, local ROM/LST/A2L inspection, full-corpus execution, large local builds or desktop RomRaider validation). Do not hand off architecture, source review or integration that ChatGPT can perform. The agent's WO states exact inputs, authorized outputs, commands, stop condition and acceptance evidence. The return must identify exact repository/workspace revision, commands and working directory, exit codes, test output, input/output paths and hashes, generated artifacts, warnings/failures and unresolved issues.
+
+**ChatGPT resumes from the agent result.** It reads the returned artifacts, independently reviews source/provenance and execution evidence, reconciles the result with the parent objective and current main, resolves integration defects where practical, and continues the next bounded increment. A worker's closed WO closes only that assigned operation; it does not close the parent objective. If post-handoff integration is a separate substantial increment, ChatGPT records and claims its own small integration WO rather than modifying another owner's task or leaving integration implicit.
+
+Evidence states must remain distinct:
+- **Source verified:** the code, report, data structure or source artifact was inspected.
+- **Execution verified:** the prescribed operation actually ran and returned reproducible command/exit/test/output evidence.
+- **Integration verified:** the artifacts were published and fetched/read back from current `main`, with the expected hashes/content.
+
+Do not claim an execution or integration state based only on source inspection. Keep one active WO per executor and one active owner per WO. Never duplicate another executor's `IN_PROGRESS` scope. Keep the global pool flat: no serial task chains, artificial dependencies, worker FIFOs, separate claim registers, leases or coordinator approval gates.
+
 
 The user's direction is a manually prioritized, flat work-order model: any capable worker can claim any OPEN task; the user sets priorities. ChatGPT should perform as much research, implementation, documentation, testing and integration as its available workspace/tools practically allow, then hand off only the individual operations that genuinely require a complete local workspace (for example, local ROM/LST/A2L access, full-runtime builds, exhaustive scripts or desktop RomRaider validation). ChatGPT remains responsible for architecture, acceptance and review of the handoff. Avoid coordinator gates, separate locks, artificial dependencies, FIFO micromanagement or parallel administrative registers.
 
