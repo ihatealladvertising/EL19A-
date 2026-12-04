@@ -79,8 +79,8 @@
           "operation": "caller reads second output UWORD back to local stack offset 0x52"
         }
       ],
-      "role": "first UWORD of a conditional fallback/output pair passed from sub_562D4 to sub_55518",
-      "downstream": "sub_55518 output pair at FFFF8AA6/FFFF8AA8; immediate caller-side reads at 0x055C8A/0x055C92 stage the words into local stack offsets 0x50/0x52. Subsequent use of those local values remains open.",
+      "role": "first member of a conditionally selected two-word fallback pair that can populate a two-element GBR working pair",
+      "downstream": "sub_55518 caller writes the pair to FFFF8AA6/FFFF8AA8, reads it to stack locals SP+0x50/SP+0x52 at 0x055C8A/0x055C92, then under the branch conditions recorded in caller.two_entry_use selects each indexed UWORD at 0x055D78 and writes it to GBR+2*R7 at 0x055DB2. Two-entry selection feeds a GBR working pair; eventual subsystem meaning remains unresolved.",
       "m4r_numeric_hits": [
         "Cxx_max_n_tco_toil_dft (both sources; donor x*4)",
         "Cxx_max_n_gear_dft (M4R-712; donor x*4)"
@@ -110,7 +110,32 @@
             "destination": "local stack offset 0x52"
           }
         ],
-        "next_edge": "Trace use of stack locals 0x50/0x52 in remainder of sub_55518"
+        "next_edge": "Trace use of stack locals 0x50/0x52 in remainder of sub_55518",
+        "two_entry_use": {
+          "loop": {
+            "start_pc": "0x055D00",
+            "end_pc": "0x055DC8",
+            "index_register": "R7",
+            "initial_index": 0,
+            "exclusive_bound": 2,
+            "bound_register": "R11"
+          },
+          "branch_conditions": {
+            "entry_status_byte": "U8[SP+0x38+R7] == 1",
+            "guard_1": "U8[SP+0x40+R7] == 0",
+            "guard_2": "U8[SP+0x48+R7] == 0",
+            "guard_3": "U8[SP+0x64+R7] == 0",
+            "gbr_flag": "U8[GBR+0xB4] == 0",
+            "guard_4": "U8[SP+0x4C+R7] == 0",
+            "selecting_flag": "U8[SP+0x54+R7] != 0"
+          },
+          "source_load_pc": "0x055D78",
+          "source_expression": "UWORD[SP+0x50 + 2*R7]",
+          "destination_store_pc": "0x055DB2",
+          "destination_expression": "UWORD[GBR + 2*R7]",
+          "semantics": "conditional selection of one of two fallback words into a two-element GBR working pair; alternate branches read other arrays/buffers",
+          "physical_domain": null
+        }
       }
     },
     {
@@ -236,6 +261,6 @@
       ]
     }
   ],
-  "next_step": "Trace sub_55518's use of local stack values 0x50/0x52 and resolve the dispatching caller for pointer-table entry 0x2195C. No donor physical labels are promoted.",
+  "next_step": "Trace first consumers of the two-word GBR working pair at offsets +0/+2, then identify the dispatching caller of ROM pointer table entry 0x2195C for loc_56B3C. No M4R units/symbols transferred.",
   "donor_semantics_transferred": false
 }
