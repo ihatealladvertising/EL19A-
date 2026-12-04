@@ -7,6 +7,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
+from lib.romtool.context_scan import atomic_write_gzip_json, sha256_file
 from tools import context_aware_scantool as cli
 
 
@@ -55,6 +56,88 @@ class ContextAwareScanCliTests(unittest.TestCase):
         self.assertEqual(args.address_space, "file_offset")
         with self.assertRaises(SystemExit):
             cli._parser().parse_args(["--rom", "target.bin", "--out-dir", "out", "--address-space", "rom_ea"])
+
+
+    def test_masterrom_gzip_context_uses_exact_decoded_sha256(self):
+        decoded = b"synthetic target with exact MasterROM image"
+        decoded_sha = hashlib.sha256(decoded).hexdigest()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rom_path = root / "target.bin"
+            rom_path.write_bytes(b"container bytes")
+            context_path = root / "masterrom_context.json.gz"
+            context = {
+                "schema": "nissan-masterrom-application-context-v1",
+                "context_sha256": "synthetic-context-hash",
+                "images": [{
+                    "image_id": "ROMIMG:synthetic",
+                    "decoded_rom_sha256": decoded_sha,
+                    "candidate_application_ids": ["masterrom:CD003"],
+                    "candidate_master_rom_ids": ["CD003"],
+                    "application_disposition": "RESOLVED_UNIQUE_APPLICATION",
+                    "application_memberships": [],
+                }],
+            }
+            atomic_write_gzip_json(context_path, context)
+            context_sha = sha256_file(context_path)
+            out_dir = root / "masterrom-run"
+            scan_doc, catalogue = self._mock_pipeline(decoded)
+            output = io.StringIO()
+            with (
+                mock.patch.object(cli, "load_any_rom", return_value=decoded),
+                mock.patch.object(cli, "parse_nissan_metadata", return_value={"fid": None, "fid_cpu": None}),
+                mock.patch.object(cli, "discover_helpers", return_value={}),
+                mock.patch.object(cli, "extract_calls", return_value=[]),
+                mock.patch.object(cli, "build_scan_export", return_value=scan_doc),
+                mock.patch.object(cli, "to_per_address_catalogue", return_value=catalogue),
+                mock.patch.object(cli, "extract_implicit_grids", return_value={}),
+                redirect_stdout(output),
+            ):
+                rc = cli.main([
+                    "--rom", str(rom_path), "--out-dir", str(out_dir), "--root", str(root),
+                    "--masterrom-context", str(context_path),
+                    "--expected-masterrom-sha256", context_sha,
+                ])
+            self.assertEqual(rc, 0, output.getvalue())
+            dossier = json.loads((out_dir / "evidence_dossier.json").read_text(encoding="utf-8"))
+            manifest = json.loads((out_dir / "run_manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(dossier["masterrom_image_context"]["resolution_status"], "EXACT_DECODED_SHA256_MATCH")
+            self.assertEqual(dossier["masterrom_image_context"]["image_id"], "ROMIMG:synthetic")
+            self.assertEqual(dossier["candidate_evidence"][0]["masterrom_context_ref"]["candidate_master_rom_ids"], ["CD003"])
+            source = next(row for row in manifest["sources"] if row["source_id"] == "masterrom-application-context")
+            self.assertEqual(source["expected_sha256"], context_sha)
+            self.assertEqual(source["observed_sha256"], context_sha)
+
+    def test_masterrom_context_without_expected_hash_is_unavailable(self):
+        decoded = b"target image without a MasterROM pin"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rom_path = root / "target.bin"
+            rom_path.write_bytes(b"container bytes")
+            context_path = root / "masterrom_context.json"
+            context_path.write_text(json.dumps({"images": []}), encoding="utf-8")
+            out_dir = root / "un-pinned-masterrom-run"
+            scan_doc, catalogue = self._mock_pipeline(decoded)
+            output = io.StringIO()
+            with (
+                mock.patch.object(cli, "load_any_rom", return_value=decoded),
+                mock.patch.object(cli, "parse_nissan_metadata", return_value={"fid": None, "fid_cpu": None}),
+                mock.patch.object(cli, "discover_helpers", return_value={}),
+                mock.patch.object(cli, "extract_calls", return_value=[]),
+                mock.patch.object(cli, "build_scan_export", return_value=scan_doc),
+                mock.patch.object(cli, "to_per_address_catalogue", return_value=catalogue),
+                mock.patch.object(cli, "extract_implicit_grids", return_value={}),
+                redirect_stdout(output),
+            ):
+                rc = cli.main([
+                    "--rom", str(rom_path), "--out-dir", str(out_dir), "--root", str(root),
+                    "--masterrom-context", str(context_path),
+                ])
+            self.assertEqual(rc, 0, output.getvalue())
+            dossier = json.loads((out_dir / "evidence_dossier.json").read_text(encoding="utf-8"))
+            self.assertEqual(dossier["stages"]["masterrom"]["status"], "unavailable")
+            self.assertEqual(dossier["masterrom_image_context"]["reason"], "expected_masterrom_sha256_required")
+            self.assertTrue(any("expected_masterrom_sha256_required" in w for w in dossier["warnings"]))
 
     def test_minimal_run_writes_catalogue_dossier_and_manifest(self):
         decoded = bytes(range(256)) * 4

@@ -176,7 +176,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--expected-reference-source-hash", action="append", default=[],
                         help="Optional source pin NAME=SHA256 for an A2L/XML/donor-ROM file")
     parser.add_argument("--masterrom-context", help="Optional MasterROM context JSON or deterministic .json.gz")
-    parser.add_argument("--expected-masterrom-sha256", help="Optional SHA-256 pin for the MasterROM context file")
+    parser.add_argument("--expected-masterrom-sha256", help="Required SHA-256 pin when --masterrom-context is supplied")
     parser.add_argument("--reader-source", action="append", default=[],
                         help="Optional reader trace JSON/TSV source (repeatable)")
     parser.add_argument("--expected-reader-hash", action="append", default=[],

@@ -54,10 +54,10 @@ Do not combine `--reference-index` with `--a2l`, `--xml-source` or `--donor-rom`
 python tools/context_aware_scantool.py \
   --rom target.bin --out-dir out/target \
   --masterrom-context EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_masterrom_application_context.json.gz \
-  --expected-masterrom-sha256 <64-hex-sha256>
+  --expected-masterrom-sha256 63fd3ab1610df0db89637484e44f60a67f3fa6d6616ff0ebd3aaa0aff26d7a93
 ```
 
-The resolver joins by exact decoded-ROM SHA-256. It does not fall back to FID, filename, vehicle name or fuzzy identity. Ambiguous, conflicting and unmatched states are preserved.
+The expected SHA-256 pin is mandatory whenever `--masterrom-context` is supplied. The repository's current published snapshot is pinned above; for later revisions, use the output SHA-256 in its manifest. The resolver joins by exact decoded-ROM SHA-256. It does not fall back to FID, filename, vehicle name or fuzzy identity. Ambiguous, conflicting and unmatched states are preserved.
 
 ### Reader and variant evidence
 
