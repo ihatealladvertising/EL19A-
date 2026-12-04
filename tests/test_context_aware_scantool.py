@@ -127,6 +127,38 @@ class ContextAwareScanCliTests(unittest.TestCase):
             self.assertIn("synthetic scanner failure", manifest["errors"][0])
             self.assertTrue(any("Traceback" in value for key, value in logs.items() if key.endswith(".stderr")))
 
+
+    def test_prebuilt_reference_without_expected_hash_is_unavailable(self):
+        decoded = b"target image without a reference hash pin"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rom_path = root / "target.bin"
+            rom_path.write_bytes(b"container bytes")
+            ref_path = root / "reference.json"
+            ref_path.write_text(json.dumps({"schema": "reference"}), encoding="utf-8")
+            out_dir = root / "missing-pin-run"
+            scan_doc, catalogue = self._mock_pipeline(decoded)
+            output = io.StringIO()
+            with (
+                mock.patch.object(cli, "load_any_rom", return_value=decoded),
+                mock.patch.object(cli, "parse_nissan_metadata", return_value={"fid": None, "fid_cpu": None}),
+                mock.patch.object(cli, "discover_helpers", return_value={}),
+                mock.patch.object(cli, "extract_calls", return_value=[]),
+                mock.patch.object(cli, "build_scan_export", return_value=scan_doc),
+                mock.patch.object(cli, "to_per_address_catalogue", return_value=catalogue),
+                mock.patch.object(cli, "extract_implicit_grids", return_value={}),
+                redirect_stdout(output),
+            ):
+                rc = cli.main([
+                    "--rom", str(rom_path), "--out-dir", str(out_dir), "--root", str(root),
+                    "--reference-index", str(ref_path),
+                ])
+            self.assertEqual(rc, 0, output.getvalue())
+            dossier = json.loads((out_dir / "evidence_dossier.json").read_text(encoding="utf-8"))
+            self.assertEqual(dossier["stages"]["reference_index"]["status"], "unavailable")
+            self.assertEqual(dossier["stages"]["reference_index"]["reason"], "expected_reference_sha256_required")
+            self.assertEqual(dossier["reference_index_summary"]["candidate_count"], 0)
+
     def test_stale_prebuilt_reference_is_unavailable_not_empty_success(self):
         decoded = b"target image for stale reference"
         with tempfile.TemporaryDirectory() as directory:

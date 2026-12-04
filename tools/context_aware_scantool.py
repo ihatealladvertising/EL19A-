@@ -39,6 +39,7 @@ from sh705x_rom_loader import load_any_rom, parse_nissan_metadata  # noqa: E402
 from romraider_ref_index import build_reference_index, match_target_against_index  # noqa: E402
 from lib.romtool.application_context import resolve_image_application_context  # noqa: E402
 from lib.romtool.context_scan import (  # noqa: E402
+    atomic_write_gzip_json,
     atomic_write_json,
     build_run_dossier,
     build_run_manifest,
@@ -383,7 +384,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 sources, source_keys, "reference-index", reference_file, "donor",
                 expected_sha256=reference_expected,
             )
-            if row["availability_state"] != "available":
+            if not reference_expected:
+                row["availability_state"] = "unavailable"
+                row["reason"] = "expected_reference_sha256_required"
+                stages["reference_index"] = {
+                    "status": "unavailable",
+                    "reason": "expected_reference_sha256_required",
+                }
+                warnings.append("reference_index: expected_reference_sha256_required")
+            elif row["availability_state"] != "available":
                 stages["reference_index"] = {"status": "unavailable", "reason": row["reason"]}
                 warnings.append("reference_index: " + row["reason"])
             else:
@@ -424,7 +433,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         xml_inputs=[_resolve(root, p) for p in args.xml_source],
                         rom_paths=[_resolve(root, p) for p in args.donor_rom],
                     )
-                    artifacts.append(atomic_write_json(out_dir / "reference_index.json", idx))
+                    artifacts.append(atomic_write_gzip_json(out_dir / "reference_index.json.gz", idx))
                     return idx
                 ref_index = _stage("reference_index_build", _build_ref, stages, logs,
                                    required=False, errors=errors, warnings=warnings)

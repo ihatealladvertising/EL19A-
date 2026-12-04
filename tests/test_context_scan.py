@@ -7,6 +7,7 @@ from lib.romtool.context_scan import (
     RUN_DOSSIER_SCHEMA,
     RUN_MANIFEST_SCHEMA,
     atomic_write_json,
+    atomic_write_gzip_json,
     build_run_dossier,
     build_run_manifest,
     sha256_file,
@@ -181,6 +182,23 @@ class ContextScanCompositionTests(unittest.TestCase):
             self.assertEqual(first["artifacts"][0]["sha256"], sha256_file(artifact))
             self.assertEqual(first["exit_status"], 0)
             self.assertNotIn("created_at", first)
+
+
+    def test_gzip_json_is_deterministic_and_pins_compressed_and_plain_bytes(self):
+        import gzip
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            value = {"z": [1, 2], "schema": "gzip-test", "nested": {"x": True}}
+            first = atomic_write_gzip_json(root / "first.json.gz", value)
+            second = atomic_write_gzip_json(root / "second.json.gz", value)
+            self.assertEqual(first["sha256"], second["sha256"])
+            self.assertEqual((root / "first.json.gz").read_bytes(), (root / "second.json.gz").read_bytes())
+            with gzip.open(root / "first.json.gz", "rt", encoding="utf-8") as stream:
+                self.assertEqual(json.load(stream), value)
+            self.assertEqual(first["compression"], "gzip")
+            self.assertEqual(first["uncompressed_sha256"], second["uncompressed_sha256"])
+            self.assertGreater(first["uncompressed_size_bytes"], first["size_bytes"])
 
 
 if __name__ == "__main__":

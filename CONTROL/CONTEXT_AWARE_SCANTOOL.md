@@ -37,7 +37,7 @@ python tools/context_aware_scantool.py \
   --donor-rom donor.bin
 ```
 
-Or load a prebuilt reference index:
+Or load a prebuilt reference index (an expected SHA-256 is mandatory):
 
 ```bash
 python tools/context_aware_scantool.py \
@@ -84,7 +84,7 @@ A successful or failed run writes as much of this package as is safe:
 |---|---|
 | `scan_export.json` | Canonical per-helper/per-call/per-table scanner export, including unresolved calls and geometry variants |
 | `catalogue.json` | Lossless per-address catalogue with distinct address-space labels, observations, axes, conflicts and implicit-grid evidence |
-| `reference_index.json` | Optional built relational reference index, if A2L/XML/donor-ROM sources were supplied |
+| `reference_index.json.gz` | Optional built relational reference index, deterministically gzip-compressed; manifest pins compressed and canonical uncompressed hashes |
 | `reference_matches.json` | Optional candidate-level reference hits, conflicts and donor evidence |
 | `cross_rom_profiles.json` | Optional raw table/axis/reader profiles for explicit comparison ROMs |
 | `cross_rom_comparison.json` | Optional exact-payload/address/axis/reader comparisons; never semantic proof |
