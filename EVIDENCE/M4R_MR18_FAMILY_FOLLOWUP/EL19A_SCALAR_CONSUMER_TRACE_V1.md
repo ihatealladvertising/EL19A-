@@ -24,15 +24,17 @@ Donor coincidence remains only numeric: M4R-746 and M4R-712 both contain `Cxx_ma
 
 ## 2. 0x14EF4 — upper clamp bound in a paired, two-channel calculation
 
-Target candidate `SC-2684` is a UWORD at ROM `0x14EF4`, raw decimal 25,000 (`0x61A8`). It is read in the long calculation path beginning at `sub_56AAA` (the routine branches into the body at `0x056B3C`):
+Target candidate `SC-2684` is a UWORD at ROM `0x14EF4`, raw decimal 25,000 (`0x61A8`). It is read in the handler body at `loc_56B3C`, reached by a ROM pointer-table entry at `0x2195C` containing `0x00056B38`; `loc_56B38` branches to `loc_56B3C`. This is **not** the initializer `sub_56AAA`.
 
 - At `0x057BE2`, R12 is loaded with the address `0x14EF4`; at `0x057BEA`, the UWORD is loaded into R6.
 - The first computed signed intermediate is in R13. At `0x057C02`, the routine compares R13 against R6. When R13 exceeds the `0x14EF4` value, the value held in R6 is selected as the upper clamp result.
 - Otherwise, the routine loads the word at `0x14EF8` (`0x057C0E–0x057C12`) and applies the corresponding lower clamp. Thus `0x14EF4` and `0x14EF8` form an upper/lower bound pair for this first computed channel.
 - The second channel uses the adjacent upper word `0x14EF6` at `0x057C20` and the adjacent lower word `0x14EFA` at `0x057C2A–0x057C2E`. The same signed upper/lower clamp pattern is applied to R14.
-- The selected values are retained in the routine's GBR working fields and later stored as two UWORD results at `FFFF8B70` and `FFFF8B72` (`0x057E20` and `0x057E24`, with GBR=`FFFF8B64`).
+- The two selected clamp results are retained in the handler's GBR working fields at offsets `+0x66` and `+0x68` (the first-channel selection is stored at `0x057C1E`; the second-channel selection is stored at `0x057C3E`). Later in this same handler, additional calculations populate a larger state record at GBR=`FFFF8B64`, including two UWORD fields at `FFFF8B70` and `FFFF8B72` (`0x057E20` and `0x057E24`). These are later handler outputs, not demonstrated byte-for-byte copies of the clamp limits.
 
-This establishes `0x14EF4` as the first channel's upper limit in a paired, two-channel clamp operation. It is not used as an index or direct lookup query in this path. The runtime calculation's physical domain and the downstream consumer of the two output words remain unresolved.
+The true call-graph distinction matters: `sub_2A024` calls `sub_57E62` at `0x02A034` to clear the `FFFF8B64` record, then calls `sub_56AAA` at `0x02A03A`. `sub_56AAA` switches GBR to `FFFF8A38`, initializes its own `0x8A38` state fields and returns at `0x056B24` (GBR restored in the delay slot at `0x056B26`). Separately, the pointer-table word at ROM `0x2195C` is `0x00056B38`; execution at `loc_56B38` branches to the calculation handler beginning at `loc_56B3C`, which sets GBR to `FFFF8B64` at `0x056B50`. The dispatching consumer of the pointer-table entry is not yet identified.
+
+This establishes `0x14EF4` as the first channel's upper limit in a paired, two-channel clamp operation within that handler. It is not used as an index or direct lookup query in this path. The runtime calculation's physical domain and any relationship between its two clamp selections and the later state outputs remain unresolved.
 
 Donor values at the same raw number collide with `Cxx_l_v_lamb_thd` (mV, `x*1`) in both donor A2Ls and with `Cxx_h_thd_tra_acel_ok` (m/s²) in M4R-746. Their conflicting donor domains are a good illustration of why numeric equality alone cannot label the EL19A scalar.
 
@@ -41,8 +43,23 @@ Donor values at the same raw number collide with `Cxx_l_v_lamb_thd` (mV, `x*1`) 
 | Target address | Direct target role now established | Still unresolved |
 |---|---|---|
 | `0x14ED4` | First UWORD of a two-word fallback/output pair selected when an argument byte is `0xFF` | Sentinel meaning, caller purpose, physical units/domain |
-| `0x14EF4` | Upper clamp limit for the first of two calculated signed channel values; paired with lower bound `0x14EF8` | Physical domain of calculations, downstream use of results at `FFFF8B70/72` |
+| `0x14EF4` | Upper clamp limit for the first of two signed intermediates in the `loc_56B3C` handler; paired with lower `0x14EF8` and second-channel bounds `0x14EF6/0x14EFA` | Handler dispatch/caller, physical domain, relation to subsequent `FFFF8B70/72` outputs |
 
 ## Next bounded action
 
-Trace the caller and downstream use of the `sub_562D4` output pair, and follow the two final words at `FFFF8B70/FFFF8B72` from the `sub_56AAA` path to their first independent readers. Preserve each branch and arithmetic transform. Do not promote the M4R RPM, mV or acceleration labels.
+Next, resolve the caller/output-buffer consumers of the `sub_562D4` fallback pair and the dispatching caller for pointer-table entry `0x2195C`. Keep the byte-level readers of `FFFF8B70..FFFF8B73` separate: `sub_40F18` reads the high byte at `FFFF8B70` (PC `0x041086`) and uses it scaled by four in arithmetic contributing to a value stored at `FFFF1000+0x14` (PC `0x041102`); the code around `0x0C14EE` reads low byte `FFFF8B71`, subtracts `0x10` and passes it to generic helper `sub_22A8C`; the code at `0x04C84A` reads low byte `FFFF8B73`, shifts it by two and compares it to `UWORD[FFFF1D44]`; `sub_4CEB8` at `0x04CED2` reads high byte `FFFF8B72` and compares it to `UWORD[FFFF2BD6]`, affecting its branch. These are proven byte uses, not proof of a physical domain. Do not promote the M4R RPM, mV or acceleration labels.
+
+
+## 2026-12-04 call-graph and output-consumer correction
+
+The first draft incorrectly described the `0x14EF4` reader as part of `sub_56AAA`. The corrected target call graph is:
+- `sub_2A024` calls `sub_57E62` (reset of `FFFF8B64` state) then `sub_56AAA` (initializes a different `FFFF8A38` block and returns).
+- ROM pointer-table entry `0x2195C` contains `0x00056B38`; that stub branches into a separate handler body at `loc_56B3C`, which sets GBR to `FFFF8B64`. That handler contains the `0x14EF4` read and clamp logic. The caller that dispatches entry `0x2195C` remains unresolved.
+
+The first independent byte-level consumers of the later handler state are now identified:
+- `FFFF8B70` high byte: `sub_40F18`, PC `0x041086`; shifted left two and combined with other terms before a bounded word is stored at `FFFF1000+0x14` (PC `0x041102`).
+- `FFFF8B71` low byte: PC `0x0C14EE`; decremented by `0x10` and passed as a signed argument to generic routine `sub_22A8C`.
+- `FFFF8B73` low byte: PC `0x04C84A`; shifted left two and compared with a state word at `FFFF1D44`.
+- `FFFF8B72` high byte: `sub_4CEB8`, PC `0x04CED2`; compared with a state word at `FFFF2BD6`, steering a branch.
+
+These accesses are byte-specific (the target is big-endian), and several readers use only one byte of the produced UWORD. They do not by themselves establish a physical unit or calibration domain.
