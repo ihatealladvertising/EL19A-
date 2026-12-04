@@ -32,7 +32,12 @@ Target candidate `SC-2684` is a UWORD at ROM `0x14EF4`, raw decimal 25,000 (`0x6
 - The first computed signed intermediate is in R13. At `0x057C02`, the routine compares R13 against R6. When R13 exceeds the `0x14EF4` value, the value held in R6 is selected as the upper clamp result.
 - Otherwise, the routine loads the word at `0x14EF8` (`0x057C0E–0x057C12`) and applies the corresponding lower clamp. Thus `0x14EF4` and `0x14EF8` form an upper/lower bound pair for this first computed channel.
 - The second channel uses the adjacent upper word `0x14EF6` at `0x057C20` and the adjacent lower word `0x14EFA` at `0x057C2A–0x057C2E`. The same signed upper/lower clamp pattern is applied to R14.
-- The two selected clamp results are retained in the handler's GBR working fields at offsets `+0x66` and `+0x68` (the first-channel selection is stored at `0x057C1E`; the second-channel selection is stored at `0x057C3E`). Later in this same handler, additional calculations populate a larger state record at GBR=`FFFF8B64`, including two UWORD fields at `FFFF8B70` and `FFFF8B72` (`0x057E20` and `0x057E24`). These are later handler outputs, not demonstrated byte-for-byte copies of the clamp limits.
+- The two selected clamp results are stored at GBR offsets `+0x66` and `+0x68` (absolute `FFFF8BCA` and `FFFF8BCC`) at `0x057C1E` and `0x057C3E`. The handler immediately uses each selected value as a divisor in a two-channel ratio calculation:
+- For channel 1, if `UWORD[GBR+0x66]` is nonzero, the handler loads a stack-supplied UWORD from `SP+0x70`, multiplies it by `0x6400` (`0x64 << 8`) and calls `sub_21AC0` at `0x057C56` with `R0=clamp1` and `R1=MACL` (the product). `sub_21AC0` performs signed division of R1 by R0 and returns the quotient in R0. If the selected clamp is zero, the caller instead selects `0xFFFF`. The quotient/sentinel is staged at GBR+0x6E (`FFFF8BD2`) at `0x057C66`.
+- Channel 2 follows the same sequence using `UWORD[GBR+0x68]`, the stack UWORD at `SP+0x74`, and the same multiplier `0x6400`; the quotient/sentinel is stored at GBR+0x70 (`FFFF8BD4`) at `0x057CA8`.
+- Each quotient is then capped against the corresponding word in the limit pair at `0x917E/0x9180`; the capped results are staged at GBR+0x72/+0x74 (`FFFF8BD6/FFFF8BD8`) at `0x057CBA/0x057CCA`. The two capped UWORDs are written to `FFFF2118` and `FFFF211A` at `0x057CDC/0x057CDE` and `0x057CEC`.
+
+Separately, later calculations in the same handler populate the larger `FFFF8B64` state record, including UWORD fields at `FFFF8B70` and `FFFF8B72` (`0x057E20/0x057E24`). Those are not copies of the clamp limits or the quotient outputs; keep their four byte-level readers distinct from the `FFFF2118/FFFF211A` pair.
 
 The true call-graph distinction matters: `sub_2A024` calls `sub_57E62` at `0x02A034` to clear the `FFFF8B64` record, then calls `sub_56AAA` at `0x02A03A`. `sub_56AAA` switches GBR to `FFFF8A38`, initializes its own `0x8A38` state fields and returns at `0x056B24` (GBR restored in the delay slot at `0x056B26`). Separately, the pointer-table word at ROM `0x2195C` is `0x00056B38`; execution at `loc_56B38` branches to the calculation handler beginning at `loc_56B3C`, which sets GBR to `FFFF8B64` at `0x056B50`. The dispatching consumer of the pointer-table entry is not yet identified.
 
@@ -94,3 +99,13 @@ This pins the immediate role further: the fallback pair can feed a two-channel w
 `INT_TRAPA62` calls `sub_20DCE` at `0x0250A8`. `sub_20DCE` starts its callback sweep at `0x02120C`: R13 is set to `0x7A` (122), R14 to pointer-table base `0x2187C`, and the loop at `0x021210–0x021218` loads a longword function pointer, invokes it with `jsr @r2`, increments the table pointer by four in the delay slot, decrements the count and repeats. Entry `0x2195C` is zero-based callback index `(0x2195C-0x2187C)/4 = 56` (the 57th callback). Its longword `0x00056B38` is invoked, and that stub branches to `loc_56B3C`, the handler reading `0x14EF4`. The actual execution chain is therefore `INT_TRAPA62 -> sub_20DCE -> table[56] -> loc_56B38 -> loc_56B3C`.
 
 This proves the handler's scheduler context, but does not identify the physical source/domain of the computed values or the operational meaning of the two-channel clamp.
+
+
+### 0x14EF4 clamp-to-ratio-to-output trace
+
+The selected upper/lower clamp results are at `FFFF8BCA` and `FFFF8BCC` (`GBR+0x66/+0x68`). Each is then used as a divisor in a signed ratio:
+- Channel 1: `R1 = UWORD[SP+0x70] * 0x6400` via `MUL.L`; `R0 = UWORD[FFFF8BCA]`; call `sub_21AC0` at `0x057C56`. The helper performs signed `R1/R0` division and returns the quotient in R0. A zero divisor bypasses the helper and selects `0xFFFF`. Result staged at `FFFF8BD2` (`GBR+0x6E`).
+- Channel 2: `R1 = UWORD[SP+0x74] * 0x6400`; `R0 = UWORD[FFFF8BCC]`; call at `0x057C76`; zero divisor selects `0xFFFF`. Result staged at `FFFF8BD4` (`GBR+0x70`).
+- The two results are individually capped by UWORD limits `[0x917E]` and `[0x9180]`, producing `FFFF8BD6/FFFF8BD8` (`GBR+0x72/+0x74`), then written as a UWORD pair at `FFFF2118/FFFF211A` in PCs `0x057CDC/0x057CDE` and `0x057CEC`.
+
+This establishes that `0x14EF4` participates in a two-channel divisor-clamp/ratio path whose capped outputs enter the `FFFF2118` pair. Neither the physical units of the numerator/denominator nor the semantics of the output record are established here.
