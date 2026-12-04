@@ -198,6 +198,299 @@ def extract_symbol_raw(symbol: dict, record_layouts: dict, image: bytes, byte_or
     }
 
 
+
+
+def axis_monotonicity(values: list[Any] | None) -> str:
+    if not values or len(values) < 2:
+        return "INSUFFICIENT_POINTS"
+    try:
+        nums = [float(v) for v in values]
+    except (TypeError, ValueError):
+        return "NON_NUMERIC"
+    if all(a == b for a, b in zip(nums, nums[1:])):
+        return "CONSTANT"
+    if all(a < b for a, b in zip(nums, nums[1:])):
+        return "STRICT_INCREASING"
+    if all(a <= b for a, b in zip(nums, nums[1:])):
+        return "NONDECREASING_WITH_DUPLICATES"
+    if all(a > b for a, b in zip(nums, nums[1:])):
+        return "STRICT_DECREASING"
+    if all(a >= b for a, b in zip(nums, nums[1:])):
+        return "NONINCREASING_WITH_DUPLICATES"
+    return "NON_MONOTONIC"
+
+
+def _json_cell(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def build_axis_catalogue_rows(source_key: str, source_meta: dict, symbols: list[dict], parsed: dict) -> list[dict]:
+    """Flatten every source-scoped AXIS_PTS declaration and its exact relations."""
+    axes = [s for s in symbols if s.get("record_kind") == "AXIS_PTS"]
+    characteristics = [s for s in symbols if s.get("record_kind") == "CHARACTERISTIC"]
+    measurements_by_name: dict[str, list[dict]] = {}
+    for item in (s for s in symbols if s.get("record_kind") == "MEASUREMENT"):
+        measurements_by_name.setdefault(item.get("name") or "", []).append(item)
+
+    name_counts: dict[str, int] = {}
+    address_counts: dict[str, int] = {}
+    for axis in axes:
+        name = axis.get("name") or ""
+        address = axis.get("address_hex") or ""
+        name_counts[name] = name_counts.get(name, 0) + 1
+        if address:
+            address_counts[address] = address_counts.get(address, 0) + 1
+
+    methods = parsed.get("compu_methods", {})
+    tables = parsed.get("compu_tabs", {})
+    layouts = parsed.get("record_layouts", {})
+    functions = parsed.get("functions", {})
+    groups = parsed.get("groups", {})
+    duplicate_addresses = parsed.get("duplicate_addresses", {})
+    rows = []
+
+    for axis in axes:
+        name = axis.get("name") or ""
+        address = axis.get("address_hex") or ""
+        input_quantity = axis.get("input_quantity")
+        method_name = axis.get("compu_method")
+        method = methods.get(method_name or "", {})
+        table_ref = method.get("compu_tab_ref")
+        table = tables.get(table_ref or "", {})
+        raw = axis.get("raw_data") or {}
+        raw_values = raw.get("raw_values")
+        physical_values = raw.get("physical_values")
+        raw_hex = raw.get("raw_bytes_hex")
+        payload_hash = None
+        payload_bytes = None
+        if isinstance(raw_hex, str):
+            try:
+                payload = bytes.fromhex(raw_hex)
+                payload_hash = sha256(payload)
+                payload_bytes = len(payload)
+            except ValueError:
+                raw_hex = None
+
+        dtype = axis.get("datatype_hint")
+        type_info = type_spec(dtype)
+        width = type_info[1] if type_info else None
+        point_count = axis.get("max_points")
+        declared_bytes = int(point_count) * width if point_count is not None and width else None
+        header = raw.get("header") or {}
+        stored_count = header.get("stored_count")
+        if not header:
+            stored_count_status = "NO_COUNT_HEADER"
+        elif stored_count is None:
+            stored_count_status = "HEADER_COUNT_UNAVAILABLE"
+        elif point_count is not None and int(stored_count) == int(point_count):
+            stored_count_status = "MATCH"
+        else:
+            stored_count_status = "MISMATCH"
+
+        matches = measurements_by_name.get(input_quantity or "", []) if input_quantity else []
+        if not input_quantity:
+            measurement_status = "NO_INPUT_QUANTITY_DECLARED"
+        elif len(matches) == 0:
+            measurement_status = "NO_EXACT_MEASUREMENT_MATCH"
+        elif len(matches) == 1:
+            measurement_status = "ONE_EXACT_MEASUREMENT_MATCH"
+        else:
+            measurement_status = "MULTIPLE_EXACT_MEASUREMENT_MATCHES"
+        measurement_rows = [{
+            "name": m.get("name"), "description": m.get("desc"), "address": m.get("address_hex"),
+            "datatype": m.get("datatype_hint"), "conversion_method": m.get("compu_method"),
+            "unit": m.get("unit"), "linear_formula": m.get("linear_formula"),
+            "linear_scale": m.get("linear_scale"), "linear_offset": m.get("linear_offset"),
+            "functions": m.get("functions") or [],
+        } for m in matches]
+
+        characteristic_refs = []
+        for characteristic in characteristics:
+            for axis_index, descriptor in enumerate(characteristic.get("axes") or []):
+                if descriptor.get("axis_pts_ref") == name:
+                    characteristic_refs.append({
+                        "characteristic_symbol_id": characteristic.get("symbol_id"),
+                        "characteristic_name": characteristic.get("name"),
+                        "characteristic_description": characteristic.get("desc"),
+                        "characteristic_type": characteristic.get("char_type"),
+                        "characteristic_address": characteristic.get("address_hex"),
+                        "characteristic_record_layout": characteristic.get("record_layout"),
+                        "axis_index": descriptor.get("axis_index", axis_index),
+                        "axis_descriptor": descriptor,
+                    })
+
+        function_list = axis.get("function_list") or []
+        function_def_ref = axis.get("functions") or []
+        group_names = axis.get("groups") or []
+        function_list_descriptions = {n: (functions.get(n) or {}).get("desc") for n in function_list}
+        function_def_ref_descriptions = {n: (functions.get(n) or {}).get("desc") for n in function_def_ref}
+        group_descriptions = {n: (groups.get(n) or {}).get("desc") for n in group_names}
+        unresolved_function_list = [n for n in function_list if n not in functions]
+        unresolved_function_def_ref = [n for n in function_def_ref if n not in functions]
+        unresolved_groups = [n for n in group_names if n not in groups]
+
+        if not method_name:
+            conversion_disposition = "NO_COMPU_METHOD_DECLARED"
+        elif method.get("conversion_type") == "RAT_FUNC":
+            inverse = inverse_rat_func(method)
+            conversion_disposition = "RAT_FUNC_INVERTIBLE_AFFINE" if inverse and inverse.get("raw_to_physical_formula") else "RAT_FUNC_NON_AFFINE_OR_UNSUPPORTED"
+        elif table_ref and table:
+            conversion_disposition = "CONVERSION_TABLE_RETAINED_NOT_APPLIED"
+        elif table_ref:
+            conversion_disposition = "CONVERSION_TABLE_REFERENCE_UNRESOLVED"
+        else:
+            conversion_disposition = "DECLARED_METHOD_RETAINED_NOT_APPLIED"
+
+        raw_status = raw.get("status") or "RAW_DATA_NOT_AVAILABLE"
+        unresolved = []
+        if raw_status != "OK":
+            unresolved.append("RAW_DATA:" + str(raw_status))
+        if stored_count_status == "MISMATCH":
+            unresolved.append("STORED_COUNT_DIFFERS_FROM_DECLARED_MAX_POINTS")
+        if measurement_status in ("NO_EXACT_MEASUREMENT_MATCH", "MULTIPLE_EXACT_MEASUREMENT_MATCHES"):
+            unresolved.append("INPUT_MEASUREMENT_JOIN:" + measurement_status)
+        if unresolved_function_list:
+            unresolved.append("UNRESOLVED_FUNCTION_LIST:" + ",".join(unresolved_function_list))
+        if unresolved_function_def_ref:
+            unresolved.append("UNRESOLVED_FUNCTION_DEF_REF:" + ",".join(unresolved_function_def_ref))
+        if unresolved_groups:
+            unresolved.append("UNRESOLVED_GROUPS:" + ",".join(unresolved_groups))
+        if conversion_disposition == "CONVERSION_TABLE_REFERENCE_UNRESOLVED":
+            unresolved.append("COMPU_TAB_REFERENCE_NOT_FOUND:" + str(table_ref))
+        if not method_name:
+            unresolved.append("NO_COMPU_METHOD_DECLARED")
+
+        layout_name = axis.get("record_layout")
+        layout = layouts.get(layout_name or "", {})
+        rows.append({
+            "source_key": source_key,
+            "a2l_path": source_meta.get("a2l_path"),
+            "a2l_sha256": source_meta.get("a2l_sha256"),
+            "calibration_path": source_meta.get("calibration_path"),
+            "calibration_container_sha256": source_meta.get("calibration_container_sha256"),
+            "decoded_calibration_sha256": source_meta.get("decoded_calibration_sha256"),
+            "processor_identity": source_meta.get("processor_identity"),
+            "source_byte_order": source_meta.get("byte_order"),
+            "axis_symbol_id": axis.get("symbol_id"),
+            "axis_name": name,
+            "axis_description": axis.get("desc"),
+            "axis_address": address,
+            "address_space": axis.get("address_space"),
+            "record_layout": layout_name,
+            "record_layout_definition": layout.get("raw_block"),
+            "datatype": dtype,
+            "element_width_bytes": width,
+            "max_points": point_count,
+            "declared_lower_limit": axis.get("lower_limit"),
+            "declared_upper_limit": axis.get("upper_limit"),
+            "declared_data_byte_length": declared_bytes,
+            "data_address": raw.get("data_address") or address,
+            "decoded_payload_byte_length": payload_bytes,
+            "count_header": header,
+            "stored_count": stored_count,
+            "stored_count_status": stored_count_status,
+            "raw_data_status": raw_status,
+            "raw_byte_order": raw.get("byte_order"),
+            "raw_payload_sha256": payload_hash,
+            "raw_bytes_hex": raw_hex,
+            "raw_values": raw_values,
+            "raw_monotonicity": axis_monotonicity(raw_values),
+            "physical_values": physical_values,
+            "physical_monotonicity": axis_monotonicity(physical_values),
+            "conversion_method": method_name,
+            "conversion_type": method.get("conversion_type"),
+            "conversion_description": method.get("desc"),
+            "conversion_unit": method.get("unit") or axis.get("unit"),
+            "conversion_coefficients": method.get("coeffs"),
+            "conversion_linear_formula": method.get("linear_formula"),
+            "conversion_linear_scale": method.get("linear_scale"),
+            "conversion_linear_offset": method.get("linear_offset"),
+            "conversion_table_reference": table_ref,
+            "conversion_table": table or None,
+            "conversion_disposition": conversion_disposition,
+            "input_quantity": input_quantity,
+            "input_measurement_match_status": measurement_status,
+            "input_measurement_matches": measurement_rows,
+            "axis_function_list": function_list,
+            "axis_function_list_descriptions": function_list_descriptions,
+            "function_def_ref_associations": function_def_ref,
+            "function_def_ref_descriptions": function_def_ref_descriptions,
+            "group_associations": group_names,
+            "group_descriptions": group_descriptions,
+            "characteristic_reference_count": len(characteristic_refs),
+            "characteristic_references": characteristic_refs,
+            "same_name_axis_declaration_count": name_counts.get(name, 0),
+            "same_address_axis_declaration_count": address_counts.get(address, 0) if address else 0,
+            "duplicate_symbols_at_address": duplicate_addresses.get(address, []) if address else [],
+            "unresolved_function_list": unresolved_function_list,
+            "unresolved_function_def_ref": unresolved_function_def_ref,
+            "unresolved_groups": unresolved_groups,
+            "unresolved_reasons": unresolved,
+            "evidence_class": "cross_arch_donor",
+            "sh705x_compatible": False,
+            "is_target_proof": False,
+        })
+    return rows
+
+
+def axis_catalogue_summary(rows: list[dict], source_keys: list[str]) -> dict:
+    def counts(field: str) -> dict[str, int]:
+        result = {}
+        for row in rows:
+            value = row.get(field) or "UNSPECIFIED"
+            result[value] = result.get(value, 0) + 1
+        return dict(sorted(result.items()))
+
+    by_source = {source: sum(1 for row in rows if row["source_key"] == source) for source in source_keys}
+    duplicate_names = {}
+    duplicate_addresses = {}
+    for row in rows:
+        if row["same_name_axis_declaration_count"] > 1:
+            duplicate_names[f'{row["source_key"]}:{row["axis_name"]}'] = row["same_name_axis_declaration_count"]
+        if row["same_address_axis_declaration_count"] > 1:
+            duplicate_addresses[f'{row["source_key"]}:{row["axis_address"]}'] = row["same_address_axis_declaration_count']
+    return {
+        "rows": len(rows),
+        "rows_by_source": by_source,
+        "raw_data_status": counts("raw_data_status"),
+        "conversion_disposition": counts("conversion_disposition"),
+        "raw_monotonicity": counts("raw_monotonicity"),
+        "physical_monotonicity": counts("physical_monotonicity"),
+        "input_measurement_match_status": counts("input_measurement_match_status"),
+        "axes_with_characteristic_references": sum(1 for row in rows if row["characteristic_reference_count"] > 0),
+        "characteristic_reference_edges": sum(row["characteristic_reference_count"] for row in rows),
+        "axes_with_function_list_membership": sum(1 for row in rows if row["axis_function_list"]),
+        "axes_with_function_def_ref_associations": sum(1 for row in rows if row["function_def_ref_associations"]),
+        "axes_with_group_associations": sum(1 for row in rows if row["group_associations"]),
+        "duplicate_axis_name_groups": duplicate_names,
+        "duplicate_axis_address_groups": duplicate_addresses,
+        "rows_with_unresolved_reasons": sum(1 for row in rows if row["unresolved_reasons"]),
+        "all_rows_donor_only": all(row["evidence_class"] == "cross_arch_donor" and not row["sh705x_compatible"] and not row["is_target_proof"] for row in rows),
+    }
+
+
+AXIS_CATALOGUE_FIELDS = [
+    "source_key", "a2l_path", "a2l_sha256", "calibration_path", "calibration_container_sha256",
+    "decoded_calibration_sha256", "processor_identity", "source_byte_order", "axis_symbol_id",
+    "axis_name", "axis_description", "axis_address", "address_space", "record_layout",
+    "record_layout_definition", "datatype", "element_width_bytes", "max_points",
+    "declared_lower_limit", "declared_upper_limit", "declared_data_byte_length", "data_address",
+    "decoded_payload_byte_length", "count_header", "stored_count", "stored_count_status",
+    "raw_data_status", "raw_byte_order", "raw_payload_sha256", "raw_bytes_hex", "raw_values",
+    "raw_monotonicity", "physical_values", "physical_monotonicity", "conversion_method",
+    "conversion_type", "conversion_description", "conversion_unit", "conversion_coefficients",
+    "conversion_linear_formula", "conversion_linear_scale", "conversion_linear_offset",
+    "conversion_table_reference", "conversion_table", "conversion_disposition", "input_quantity",
+    "input_measurement_match_status", "input_measurement_matches", "axis_function_list",
+    "axis_function_list_descriptions", "function_def_ref_associations", "function_def_ref_descriptions",
+    "group_associations", "group_descriptions", "characteristic_reference_count",
+    "characteristic_references", "same_name_axis_declaration_count",
+    "same_address_axis_declaration_count", "duplicate_symbols_at_address",
+    "unresolved_function_list", "unresolved_function_def_ref", "unresolved_groups",
+    "unresolved_reasons", "evidence_class", "sh705x_compatible", "is_target_proof",
+]
+
+
 def normalize16(values: list[Any] | None) -> list[int] | None:
     if not values or len(values) < 2:
         return None
@@ -288,6 +581,7 @@ def build() -> dict:
     all_relational_rows: list[dict] = []
     all_characteristics: list[dict] = []
     all_axis_symbols: list[dict] = []
+    all_axis_catalogue_rows: list[dict] = []
     summary_sources = []
 
     for spec in SOURCES:
@@ -359,6 +653,7 @@ def build() -> dict:
             "duplicate_address_groups": len(parsed.get("duplicate_addresses", {})),
             "duplicate_addresses": parsed.get("duplicate_addresses", {}),
         })
+        all_axis_catalogue_rows.extend(build_axis_catalogue_rows(spec["source_key"], summary_sources[-1], symbols, parsed))
         parsed_sources.append(parsed)
 
     target_register, target_records, _ = load_target_data(args.target_register)
@@ -431,6 +726,9 @@ def build() -> dict:
     out.mkdir(parents=True, exist_ok=True)
     relational_path = out / "m4r_relational_a2l_v1.jsonl.gz"
     join_path = out / "m4r_el19a_target_join_v1.tsv.gz"
+    axis_catalogue_path = out / "m4r_axis_catalogue_v1.tsv.gz"
+    axis_catalogue_manifest_path = out / "m4r_axis_catalogue_manifest_v1.json"
+    axis_guide_path = out / "M4R_AXIS_CATALOGUE_V1.md"
     manifest_path = out / "m4r_relational_a2l_manifest_v1.json"
 
     gzip_jsonl(relational_path, all_relational_rows)
@@ -438,9 +736,78 @@ def build() -> dict:
         "target_address", "donor_source", "donor_symbol", "match_class", "is_target_proof"
     ]
     gzip_tsv(join_path, join_rows, fields)
+    gzip_tsv(axis_catalogue_path, all_axis_catalogue_rows, AXIS_CATALOGUE_FIELDS)
+
+    axis_source_keys = [x["source_key"] for x in summary_sources]
+    axis_summary = axis_catalogue_summary(all_axis_catalogue_rows, axis_source_keys)
+    axis_bytes = axis_catalogue_path.read_bytes()
+    axis_catalogue_manifest = {
+        "schema": "m4r-axis-catalogue-manifest-v1",
+        "source_files": [{
+            "source_key": x["source_key"], "a2l_path": x["a2l_path"], "a2l_sha256": x["a2l_sha256"],
+            "calibration_path": x["calibration_path"],
+            "calibration_container_sha256": x["calibration_container_sha256"],
+            "decoded_calibration_sha256": x["decoded_calibration_sha256"],
+            "processor_identity": x["processor_identity"], "byte_order": x["byte_order"],
+            "axis_pts_count": x["symbol_counts_by_kind"]["AXIS_PTS"],
+        } for x in summary_sources],
+        "counts": axis_summary,
+        "output": {"path": axis_catalogue_path.name, "bytes": len(axis_bytes), "sha256": sha256(axis_bytes)},
+        "interpretation_rules": [
+            "One row is retained for every parsed source-scoped AXIS_PTS declaration; duplicate names and addresses are not collapsed.",
+            "AXIS_PTS declarations, CHARACTERISTIC AXIS_DESCR references, FUNCTION_LIST links, FUNCTION DEF/REF links, GROUP links and MEASUREMENT joins are distinct relations.",
+            "MEASUREMENT links are exact-name, source-scoped matches; zero and multiple matches are explicit.",
+            "Raw calibration values and bytes are primary observations. Physical values are populated only when the existing exporter supports an invertible affine RAT_FUNC conversion.",
+            "COMPU_TAB/VTAB declarations are retained as referenced conversion tables; the catalogue does not silently interpolate or reinterpret them.",
+            "Every row is cross_arch_donor, sh705x_compatible=false and is_target_proof=false. No donor semantics are transferred to EL19A.",
+        ],
+    }
+    axis_catalogue_manifest_path.write_text(
+        json.dumps(axis_catalogue_manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    guide_lines = [
+        "# M4R Relational Axis Catalogue v1",
+        "",
+        "This is a donor-side, source-scoped catalogue of every parsed AXIS_PTS declaration in the paired M4R-746 and M4R-712 A2L/calibration inputs.",
+        "",
+        "## Coverage",
+        "",
+        f'- Axis rows: **{axis_summary["rows"]}**',
+        f'- Rows by source: {_json_cell(axis_summary["rows_by_source"])}',
+        f'- Decoded raw axis data: {_json_cell(axis_summary["raw_data_status"])}',
+        f'- Exact input-measurement joins: {_json_cell(axis_summary["input_measurement_match_status"])}',
+        f'- Characteristic-to-axis reference edges: **{axis_summary["characteristic_reference_edges"]}**',
+        "",
+        "## Row structure",
+        "",
+        "Each row preserves A2L/calibration identity, symbol/address/layout/storage, declared point count and limits, raw bytes/hash/values, supported physical conversion results, conversion method/table references, input-quantity measurement matches, characteristic AXIS_PTS_REF edges, FUNCTION_LIST membership, FUNCTION DEF/REF associations, GROUP associations, duplicate notes and unresolved reasons.",
+        "",
+        "JSON-valued cells are compact JSON strings. Multiple relationships remain arrays; no name/address deduplication is performed.",
+        "",
+        "## Conversion handling",
+        "",
+        "Raw values remain authoritative. The current exporter computes physical values only for invertible affine RAT_FUNC definitions. Conversion tables and unsupported nonlinear methods are retained with their declarations and explicit dispositions, not silently evaluated.",
+        "",
+        "## Evidence boundary",
+        "",
+        "Both M4R sources are cross-architecture MR20DE-family donor evidence. All rows are marked cross_arch_donor, sh705x_compatible=false, and is_target_proof=false. This catalogue does not authorize EL19A symbol, axis, unit, scaling, conversion or XML promotion. Target-side query and consumer evidence remains mandatory.",
+        "",
+        "## Pinned sources",
+        "",
+    ]
+    for source in summary_sources:
+        guide_lines.append(
+            f'- {source["source_key"]}: A2L {source["a2l_path"]} SHA-256 {source["a2l_sha256"]}; '
+            f'decoded calibration SHA-256 {source["decoded_calibration_sha256"]}.'
+        )
+    guide_lines.extend(["", "The compressed TSV and machine-readable manifest are generated by tools/export_m4r_relational_a2l.py."])
+    axis_guide_path.write_text("\n".join(guide_lines) + "\n", encoding="utf-8")
 
     rel_bytes = relational_path.read_bytes()
     join_bytes = join_path.read_bytes()
+    axis_manifest_bytes = axis_catalogue_manifest_path.read_bytes()
+    axis_guide_bytes = axis_guide_path.read_bytes()
     target_vectors_raw = args.target_vectors.read_bytes()
     target_queries_raw = args.target_queries.read_bytes()
     target_register_raw = args.target_register.read_bytes()
@@ -465,6 +832,12 @@ def build() -> dict:
             "characteristics": sum(x["symbol_counts_by_kind"]["CHARACTERISTIC"] for x in summary_sources),
             "axis_pts": sum(x["symbol_counts_by_kind"]["AXIS_PTS"] for x in summary_sources),
             "measurements": sum(x["symbol_counts_by_kind"]["MEASUREMENT"] for x in summary_sources),
+            "axis_catalogue_rows": len(all_axis_catalogue_rows),
+            "axis_catalogue_rows_by_source": axis_summary["rows_by_source"],
+            "axis_catalogue_raw_data_status": axis_summary["raw_data_status"],
+            "axis_catalogue_conversion_disposition": axis_summary["conversion_disposition"],
+            "axis_catalogue_measurement_match_status": axis_summary["input_measurement_match_status"],
+            "axis_catalogue_characteristic_reference_edges": axis_summary["characteristic_reference_edges"],
             "target_candidate_records": len(target_candidate_records),
             "target_join_rows": len(join_rows),
             "target_addresses_joined": len(set(r["target_address"] for r in join_rows)),
@@ -474,9 +847,13 @@ def build() -> dict:
         "outputs": {
             relational_path.name: {"bytes": len(rel_bytes), "sha256": sha256(rel_bytes)},
             join_path.name: {"bytes": len(join_bytes), "sha256": sha256(join_bytes)},
+            axis_catalogue_path.name: {"bytes": len(axis_bytes), "sha256": sha256(axis_bytes)},
+            axis_catalogue_manifest_path.name: {"bytes": len(axis_manifest_bytes), "sha256": sha256(axis_manifest_bytes)},
+            axis_guide_path.name: {"bytes": len(axis_guide_bytes), "sha256": sha256(axis_guide_bytes)},
         },
         "interpretation_rules": [
             "All M4R symbols, MEASUREMENTs, AXIS_PTS, COMPU_METHODs/tables, RECORD_LAYOUTs, FUNCTIONs and GROUPs are preserved as relational JSONL records.",
+            "Every parsed AXIS_PTS declaration is also flattened into the source-scoped m4r_axis_catalogue_v1.tsv.gz with exact characteristic, measurement and function/group relationships.",
             "Every M4R row is cross_arch_donor, sh705x_compatible=false, and is_target_proof=false.",
             "Target joins require matching declared point count and storage width; normalized shape and Pearson are separate comparison fields.",
             "RAT_FUNC coefficients are preserved as declared PHYS-to-INTERNAL relations; only invertible affine cases receive a computed inverse for raw-to-physical display.",
