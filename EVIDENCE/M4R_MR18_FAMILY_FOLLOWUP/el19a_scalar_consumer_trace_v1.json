@@ -1,0 +1,134 @@
+{
+  "schema": "el19a_scalar_consumer_trace_v1",
+  "date": "2026-12-04",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+  "status": "FIRST_TARGET_CONSUMER_ROLES_RECOVERED_DOWNSTREAM_TRACE_OPEN",
+  "candidates": [
+    {
+      "id": "SC-2680",
+      "address": "0x14ED4",
+      "width": "UWORD",
+      "raw_decimal": 25600,
+      "raw_hex": "0x6400",
+      "reader_pc": "0x056438",
+      "function": "sub_562D4",
+      "gate": {
+        "pc": "0x056432",
+        "condition": "low byte of stack-passed arg at @(0x40,r15) == 0xFF"
+      },
+      "dataflow": [
+        {
+          "pc": "0x056436",
+          "operation": "load address 0x14ED4 into R6"
+        },
+        {
+          "pc": "0x056438",
+          "operation": "load UWORD [R6] into R0"
+        },
+        {
+          "pc": "0x05643A",
+          "operation": "stage R0 at FFFF8B04 (GBR-relative local)"
+        },
+        {
+          "pc": "0x05643C",
+          "operation": "branch to 0x056494"
+        },
+        {
+          "pc": "0x05643E",
+          "operation": "delay slot loads UWORD [0x14ED6]"
+        },
+        {
+          "pc": "0x056496",
+          "operation": "load first staged UWORD from FFFF8B04"
+        },
+        {
+          "pc": "0x05649E",
+          "operation": "load second staged UWORD from FFFF8B06"
+        },
+        {
+          "pc": "0x0564A0",
+          "operation": "write first UWORD through caller-supplied output pointer"
+        },
+        {
+          "pc": "0x0564A2",
+          "operation": "write second UWORD at output pointer +2"
+        }
+      ],
+      "role": "first word of a two-word conditional fallback/output pair",
+      "downstream": "caller-supplied pair; caller meaning not yet traced",
+      "m4r_numeric_hits": [
+        "Cxx_max_n_tco_toil_dft (both sources; donor x*4)",
+        "Cxx_max_n_gear_dft (M4R-712; donor x*4)"
+      ],
+      "target_unit_or_domain": null,
+      "semantics_promoted": false
+    },
+    {
+      "id": "SC-2684",
+      "address": "0x14EF4",
+      "width": "UWORD",
+      "raw_decimal": 25000,
+      "raw_hex": "0x61A8",
+      "reader_pc": "0x057BEA",
+      "function": "sub_56AAA (body entered at 0x056B3C)",
+      "dataflow": [
+        {
+          "pc": "0x057BE2",
+          "operation": "load 0x14EF4 base address into R12"
+        },
+        {
+          "pc": "0x057BEA",
+          "operation": "load UWORD [R12] into R6"
+        },
+        {
+          "pc": "0x057C02",
+          "operation": "signed compare of first computed intermediate R13 against R6"
+        },
+        {
+          "pc": "0x057C1C",
+          "operation": "select R6 as upper clamp when R13 exceeds limit"
+        },
+        {
+          "pc": "0x057C0E-0x057C12",
+          "operation": "load 0x14EF8 and apply lower clamp otherwise"
+        },
+        {
+          "pc": "0x057C20",
+          "operation": "load adjacent upper bound UWORD [0x14EF6] for second computed value R14"
+        },
+        {
+          "pc": "0x057C2A-0x057C2E",
+          "operation": "load adjacent lower bound [0x14EFA] and clamp second value"
+        },
+        {
+          "pc": "0x057E20",
+          "operation": "store selected first output to FFFF8B70 (GBR=FFFF8B64)"
+        },
+        {
+          "pc": "0x057E24",
+          "operation": "store selected second output to FFFF8B72"
+        }
+      ],
+      "role": "upper clamp limit for first member of a paired two-channel calculation",
+      "paired_limits": {
+        "upper_first": "0x14EF4",
+        "lower_first": "0x14EF8",
+        "upper_second": "0x14EF6",
+        "lower_second": "0x14EFA"
+      },
+      "output_words": [
+        "FFFF8B70",
+        "FFFF8B72"
+      ],
+      "m4r_numeric_hits": [
+        "Cxx_l_v_lamb_thd (both sources; donor mV x*1)",
+        "Cxx_h_thd_tra_acel_ok (M4R-746; donor m/s^2)"
+      ],
+      "target_unit_or_domain": null,
+      "semantics_promoted": false
+    }
+  ],
+  "next_step": "Trace sub_562D4 callers/output pair consumers and the first independent readers of FFFF8B70/FFFF8B72.",
+  "donor_semantics_transferred": false
+}
