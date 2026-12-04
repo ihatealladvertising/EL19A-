@@ -1,6 +1,6 @@
 {
   "schema": "m4r-el19a-first-case-relational-join-v1",
-  "status": "FIRST_CASE_QUERY_SOURCE_TRACE_ADDED_EXPORT_PIPELINE_NOT_YET_EXECUTED",
+  "status": "FIRST_CASE_QUERY_SOURCE_TRACE_AND_RELATIONAL_EXPORT_PUBLISHED",
   "source_revision": "63a777540a1d1b33eae4bf9f51fd1cc44e2694f2",
   "target": {
     "ecu": "Nissan EL19A / MR18DE",
@@ -275,7 +275,7 @@
     "no_target_scaling_or_units_promoted": true,
     "no_claim_of_same_ecu_or_same_calibration_values": true,
     "next_target_question": "Identify the upstream writer/provenance and physical domain of UBYTE[FFFF84BE]; do not repeat the confirmed sub_90EA4→sub_91510→sub_22F54 call chain or helper mechanics.",
-    "export_pipeline": "tools/export_m4r_relational_a2l.py and .github/workflows/m4r-relational-a2l-export.yml are committed, but the workflow has not yet executed in this environment.",
+    "export_pipeline": "PUBLISHED_AND_VALIDATED: GitHub Actions run 47254710264 completed SUCCESS; validated files are committed to main at 3f952cb53588ad4866828f85926031bdb2212b54. Build input revision: 8152ec72f27124570c547f8db8d360739d0c0036. See m4r_relational_a2l_manifest_v1.json for source pins, counts and output SHA-256 values.",
     "query_trace_artifact": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_110da_query_provenance_v1.json"
   },
   "sources": {
@@ -285,5 +285,31 @@
     "initial_investigation": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/INITIAL_INVESTIGATION_2026-12-03.md",
     "ram_byte_bit_xref": "EVIDENCE/WO65118_ram_byte_bit_xref.tsv (SHA-1 cd1f176c6f6ffb33aef531c22b75ee67bfd4e6a4; address bucket FFFF84BE)",
     "query_provenance_work_order": "CONTROL/WO65245.md (caller context)"
+  },
+  "relational_export_validation": {
+    "status": "PUBLISHED_AND_VALIDATED",
+    "workflow_run_id": 47254710264,
+    "workflow_conclusion": "success",
+    "publication_commit": "3f952cb53588ad4866828f85926031bdb2212b54",
+    "source_revision": "8152ec72f27124570c547f8db8d360739d0c0036",
+    "manifest_path": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_manifest_v1.json",
+    "manifest_blob_sha1": "adfd521818daf270575c8bc626427e67443ae802",
+    "counts": {
+      "source_a2ls": 2,
+      "relational_records": 36797,
+      "characteristics": 12405,
+      "axis_pts": 574,
+      "measurements": 19084,
+      "target_candidate_records": 291,
+      "target_join_rows": 11207,
+      "target_addresses_joined": 280,
+      "target_0x110DA_Ctp_sta_off_ofs_rows": 2
+    },
+    "output_sha256": {
+      "m4r_relational_a2l_v1.jsonl.gz": "4f3c0c6825b606039f38a665d22ad3208d7c1cd7379e3c29065c0b59c8c5f85e",
+      "m4r_el19a_target_join_v1.tsv.gz": "df955d9669190c4fc292968d237cd5ac55f3052cc1c5705e5570f775476b9073",
+      "m4r_axis_catalogue_v1.tsv.gz": "c89c8f4be9b21cf18c54f450ff26527eadf26bbcf4294bf5f73a4f46b57956e4"
+    },
+    "all_donor_records_non_authoritative": true
   }
 }
