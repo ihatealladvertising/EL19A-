@@ -320,6 +320,18 @@ Checkpoint report/JSON and the three detailed TSVs are published under `EVIDENCE
 At this checkpoint, the report and compact summary had been published on main and read back in commit `27481d689b7776faf51ea10955c9449e7815e23b`; the three detailed TSVs were locally computed and packaged but not yet individually published. This temporary publication gap was resolved by the later user upload commit `b5d17d5ebb44fcda631a1f257c8f7813490f48de`. Final row counts, byte counts and local/remote Git blob identities are recorded in `CONTROL/WO90015.md`.
 
 ## 15. Flat claiming and context-aware scanner continuation — 2026-12-04
+## 16. User interaction, ChatGPT-led execution and agent handback — 2026-12-04
+
+The user's normal interaction is expected to focus on the current work-order queue and overall programme progress, supplemented by outside evaluations of high-impact workpaths. ChatGPT refreshes main and reports live status/ownership when asked. When an outside evaluation arrives, ChatGPT reconciles it against current code, artifacts, findings and WOs, then updates existing tasks or creates only genuinely new, bounded tasks.
+
+**In the absence of a new outside evaluation, ChatGPT continues useful work itself.** It selects the highest-value available work under user priorities and performs remote research, architecture, source reconciliation, code/document changes, test work that can be run, CI inspection and integration wherever practical. Browser/local-workspace limitations are scoped to the individual operation that requires the complete workspace; they do not turn ChatGPT into a passive coordinator.
+
+**Every substantial ChatGPT increment is work-order bounded.** Reuse a matching existing WO. Otherwise create the smallest useful WO, publish it as OPEN, claim it as IN_PROGRESS with the ChatGPT executor ID, then work. Maintain exact checkpoints, source pins, changes, outputs, tests, limits and the next executable action. Do not perform substantial untracked investigations outside this recovery structure. Trivial status responses do not need their own WO.
+
+**Local-agent handoff and ChatGPT resumption:** delegate only the exact ROM/LST/A2L/runtime/desktop operation that needs the complete local workspace. Give that operation its own bounded WO, with exact revision, inputs, authorized outputs, commands, acceptance and stop condition. The return must contain commands/working directory/exit codes, tests, input/output hashes, artifacts, warnings and unresolved issues. ChatGPT then reads the outputs, reviews provenance and technical correctness, integrates what it can, and continues the parent objective through the next ChatGPT-owned bounded increment. A worker's WO closure is not parent-objective closure. Separate source, execution and integration verification; never infer one from another.
+
+This does not add a queue, dependency chain, manager gate or second registry. The six active continuation tasks in §15 remain independently claimable, with current ownership read from each WO on `main`. A local-agent task is not duplicated by ChatGPT while its owner is active; ChatGPT can work on a different, non-overlapping OPEN task if the user priorities warrant it.
+
 
 This addendum supersedes older §12–§14 wording that described a serial ChatGPT reserve-lane chain, worker FIFO dispatch, or a requirement that ChatGPT stop at hand-off planning.
 

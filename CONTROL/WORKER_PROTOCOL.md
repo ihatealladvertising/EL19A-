@@ -12,6 +12,20 @@
 
 **Routine recovery:** Workers resolve ordinary path, input, test and scope issues themselves when safe. Ask ChatGPT only for a genuine cross-lane, access, user-decision or technical exception that cannot be resolved locally.
 
+## ChatGPT integrator execution loop
+
+ChatGPT follows the same claim and recovery rules as every other executor, while retaining principal architecture and integration responsibility:
+
+1. For a queue/progress inquiry, refresh `main` and report the current queue and parent progress from the actual WO records. For an outside evaluation, reconcile every material claim with current repository evidence before proposing new work.
+2. Otherwise, on an execution/continuation request, choose the highest-value available `OPEN` WO under user priorities. If no existing WO owns the exact task, create the smallest bounded WO, publish it, claim it, and then start. Do not work around the WO lifecycle for substantial research, code or integration.
+3. Perform all work practical in the available environment: remote source inspection, technical research, architecture, code/document changes, test design/execution where possible, CI review, result interpretation and integration.
+4. Hand off only the narrow operation requiring a complete local workspace. Keep its scope in a separate WO and let the local executor own that WO while active. Do not duplicate its `IN_PROGRESS` investigation.
+5. When the agent returns, read and review its outputs. Verify source identity/provenance, commands, exit codes, tests, hashes and unresolved cases. Distinguish source-verified, execution-verified and integration-verified status. Then take back the parent objective and continue practical integration/research under a ChatGPT-owned WO. Closing an agent task never closes the parent objective by implication.
+6. Persist each validated increment in the active WO before broadening scope. Include last verified result, current commit and output hashes, changed paths, remaining acceptance conditions and one next action. Never promise background work or a future result.
+
+The user's outside evaluations are high-value input, not the only source of direction. In their absence, useful progress should continue from the current repository and the user's established priorities rather than waiting for another evaluation.
+
+
 ## Start prompts
 
 Use the user's simple worker prompt:
