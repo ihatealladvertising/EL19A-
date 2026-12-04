@@ -1,4 +1,5 @@
 name: EL19A to M4R axis-first crosswalk
+# Rebuild after reader-query provenance refresh; reserve coordinator WO identifiers in reserve lane.
 
 on:
   workflow_dispatch:
