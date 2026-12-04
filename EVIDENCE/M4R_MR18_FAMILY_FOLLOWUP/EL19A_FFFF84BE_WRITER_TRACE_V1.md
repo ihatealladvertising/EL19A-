@@ -1,6 +1,6 @@
 # EL19A FFFF84BE Writer Trace — V1 (bounded progress)
 
-**Status:** WRITER UNRESOLVED — direct record stores and bulk-copy paths partially reconciled; descriptor-table alias remains an indirect lead.  
+**Status:** WRITER IDENTIFIED — GBR-relative store and callback-cycle source selection proven; source is an NTC-derived field with hold-last fallback.  
 **Date:** 2026-12-04  
 **Disposition:** RECORD_ONLY. No physical-unit or sensor-domain promotion.
 
@@ -74,7 +74,7 @@ The earlier `FFFFA370` comparison and all these consumers establish use contexts
 
 ## Current conclusion and next bounded action
 
-**The writer of `FFFF84BE` remains unresolved.** This pass rules out the two known `sub_2245C` mirror copies as incoming writers, confirms sibling updates at +1/+2/+6, and recovers the `FFFFB6F0` descriptor alias. The next bounded action is to resolve the descriptor-table consumer/call paths for the +0xD4 slot and determine whether it can write through the pointer or merely references it as data. Continue following only proven effective addresses; stop at an explicit unknown predecessor or generic helper boundary.
+**The direct writer of `FFFF84BE` is now proven at PC `0x03544E` in `loc_353EC`.** The routine sets GBR to `FFFF84B8` at `0x0353F0`, then executes `mov.b r0,@(6,gbr)`; the effective destination is `FFFF84BE`. The descriptor-table alias `FFFFB6F0` remains a separate, unused-by-direct-reference lead; it is not needed to explain this writer.
 
 Do not label the byte coolant temperature, voltage, load, or any other physical quantity. No EL19A XML or target semantics were changed.
 
@@ -82,3 +82,71 @@ Do not label the byte coolant temperature, voltage, load, or any other physical 
 ### Static reference coverage note
 
 A whole-listing text search finds the `FFFF84BB` record base at the known read/store sites and finds the ROM literal at `0x16DA4`. It does not find an explicit code reference to RAM alias `FFFFB6F0`. The descriptor-table copy is therefore a proven copy-initialization relationship, but its consumer cannot be inferred from the copy alone. Dynamic indexed consumers remain outside this static exact-address check.
+
+
+## 2026-12-04 — definitive writer and callback-cycle source selection
+
+### Direct store and callback identity
+
+The writer is the callback body `loc_353EC`:
+
+| PC | Instruction/effect | Proven address |
+|---|---|---|
+| `0x0353F0` | load `0x84B8` into GBR | GBR = `FFFF84B8` |
+| `0x03544E` | `mov.b r0,@(6,gbr)` | **U8[`FFFF84BE`] = R0** |
+
+This callback is registered at ROM pointer-table slot `0x217B8`, whose value is `0x000353EC`. The table base is `0x21760`; the slot is `0x58` bytes from the base, i.e. zero-based callback index 22. The dispatcher in `sub_20C38` walks 62 entries (`R12=0..61`) and calls each pointer through `R2` at `0x020C5E`. Therefore the writer is not an isolated code path: it runs as callback #22 in that callback pass.
+
+### Source-selection dataflow
+
+Immediately before the store, `sub_353EC` calls `sub_355B6` at `0x035432` and tests its return at `0x035436`:
+
+- **Nonzero return:** execution falls through `0x03543A–0x035440`. It reads `U8[FFFF84C1]` into R6 and `U8[FFFF84BF]` into R2, then stores those bytes to `FFFF84BE` and `FFFF84C0` respectively.
+- **Zero return:** branch at `0x035438` enters `loc_35444`. It reads `U8[FFFF84C5]` into R6 and `U8[FFFF84C7]` into R2, then stores them to `FFFF84BE` and `FFFF84C0`.
+
+The byte pair is therefore updated from the current `84C1/84BF` source pair on the nonzero path, or restored from the previous callback-cycle snapshot on the zero path.
+
+### Why C5/C7 are previous-cycle values, not a separate input
+
+The callback loop completes before the snapshot operation. In `sub_20C38`:
+
+1. Callback indices 0 through 61 execute at `0x020C58–0x020C64`.
+2. After the loop, `0x020C76` loads destination `FFFF84C2` into R1.
+3. `0x020C7A` loads source `FFFF84BB` into R2.
+4. `0x020C7E` calls `sub_2245C` with length 7 in the delay slot at `0x020C80`.
+
+The copy direction is source-to-destination, so after each completed callback pass:
+`FFFF84BB..FFFF84C1 -> FFFF84C2..FFFF84C8`.
+
+Consequently, the source bytes used by the zero-return path have an exact identity:
+- `FFFF84C5` is the prior pass's `FFFF84BE` (offset +3);
+- `FFFF84C7` is the prior pass's `FFFF84C0` (offset +5).
+
+This is a previous-cycle hold/restore path. It is not an independent sensor signal and it is not evidence of a descriptor-table write-through. Callback #22 executes before the end-of-pass copy, so these snapshot bytes hold values from the prior completed callback pass.
+
+### Current source pair: NTC-derived temperature and its normalized companion
+
+The first source, `FFFF84C1`, is independently traced in `CONTROL/WO65056.md`:
+- AN27 / channel `0x1B` raw ADC is read through `sub_253C0` and stored at `FFFF1798+0x1C`;
+- the value is shifted right two into `FFFF8588`;
+- the 32-point NTC conversion table `0xF406` is evaluated by `sub_22E28`, producing the temperature-derived byte in `FFFF8589`;
+- `sub_3548A`, `sub_354C0` and `sub_354E6` provide conversion, slew/failsafe handling; callback #22 places the resulting byte in `FFFF84C1` at delay-slot PC `0x035430`.
+
+There is also a caller-selection branch before the slew/failsafe block: if `U8[FFFF9BC0].bit0` is clear, the callback uses `U8[FFFF9B20]` as the value passed into the output stage; if set, it follows the ADC/NTC validity and slew/failsafe path. The upstream origin of that alternate `FFFF9B20` byte is not assigned here.
+
+The companion `FFFF84BF` is derived from `FFFF84C1` by `sub_35570`: values below `0x0A` clamp to zero, values at/above `0xAA` clamp to `0xFF`, and in-range values are rescaled through `sub_21AC0`; the result is stored at offset +4 (`FFFF84BF`). WO65056 documents the same-channel normalization and its raw-minus-50°C scaling.
+
+**Target-side interpretation:** `FFFF84BE` is a callback-maintained, temperature-derived byte sourced from the AN27/F406 NTC path (or the unresolved `FFFF9B20` alternate source), with a previous-cycle hold/restore branch. This proves its source lineage far more strongly than the earlier reader/copy census. The exact meaning of the `sub_355B6` state guard and the producer of its alternate `FFFF9B20` input remain open; no new unit or calibration conversion is assigned to `0x110DA` from this finding alone.
+
+### Selection guard details
+
+`sub_355B6` uses `U8[FFFF1E42]`, bit `0x40` of `U8[FFFF99F1]`, and `U8[FFFF858A]`:
+- if `FFFF99F1.bit6` is clear and `FFFF858A < 0x64`, it clears bit `0x40` in `FFFF1E42` and returns 1;
+- otherwise, if bit `0x40` in `FFFF1E42` is clear, it sets that bit and returns 1;
+- otherwise it returns 0 without changing `FFFF1E42`.
+
+Thus the zero return has a specific state meaning: the asserted condition is already represented in `FFFF1E42.bit6`, so the writer chooses the previous-cycle snapshot. Do not simplify every nonzero result to “a state transition”: in the clear-condition path the routine writes the cleared bit and returns nonzero even if it was already clear.
+
+### Updated conclusion
+
+The original writer blocker is resolved: the exact store is `0x03544E -> FFFF84BE`, and its two input paths are identified. The remaining work is bounded to the alternate input `FFFF9B20` and the interpretation of the `FFFF1E42/FFFF99F1/FFFF858A` guard if that distinction materially changes the query's domain. The descriptor alias `FFFFB6F0` has no demonstrated write-through role. No XML, target table, units or conversions were changed.
