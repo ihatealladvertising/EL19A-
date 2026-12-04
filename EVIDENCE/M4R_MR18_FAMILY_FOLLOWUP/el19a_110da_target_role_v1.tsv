@@ -1,0 +1,16 @@
+event	pc	source	destination_or_effect	type	detail	status
+query_read	0x091110	U8[FFFF84BE]	R4	U8	sub_90EA4 query to sub_91510	verified
+caller_operand	0x090FD4	U32[FFFF9714+0x58]	R13->R6->R8	U32	separate comparison operand	verified
+caller_guard	0x09111A	U32[FFFF9714+0xBC]	R5	U32	nonzero guard	verified
+selector	0x090FBA	U8[FFFF1992]	R7	U8	nonzero selects 0x110DA; zero selects alternate 0x10A74 branch	verified
+stack_guard	0x091522/0x09152C	callerSP+0/callerSP+4	R9/R13	U8	R9==1 and R13!=0; producers unresolved	partial
+lookup	0x09154A	R6 query, axis 0x0FC40, curve 0x110DA	R0	UWORD	sub_22F54 UWORD interpolation	verified
+axis_fraction	0x02340C/0x023700	axis knots and query	Q16 fraction	U32	unsigned division; endpoint clamp	verified
+interpolation	0x0231C8	adjacent curve values and Q16	UWORD	UWORD	linear interpolation with truncation	verified
+scale	0x09154E-0x091554	lookup UWORD	lookup*64	U32	three shift-left-two operations	verified
+compare	0x091556	R8=U32[FFFF9714+0x58]	R8 >= lookup*64	boolean	sets one of local GBR+6/+7 flags	verified
+output_pointer	0x0910EA	callee arg +8	FFFF1BC5	U8	local GBR+6 flag	pointer resolved; reader open
+output_pointer	0x0910FE	callee arg +0xC	FFFF1BC6	U8	local GBR+7 flag	pointer resolved; reader open
+output_pointer	0x09110A	callee arg +0x10	FFFF9768	U32	local GBR+0 echo of R8	pointer resolved; reader open
+output_pointer	0x091114	callee arg +0x14	FFFF1BC7	U8	local GBR+8 status	pointer resolved; reader open
+alternate_lookup	0x0911C6	U8[FFFF84BE], axis 0x0FB32, curve 0x10A74	GBR+0x40	UWORD	R7==0 branch; scale result by 255	verified
