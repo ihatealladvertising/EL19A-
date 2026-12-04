@@ -37,9 +37,9 @@ Edit this JSON block to add, remove, transfer or reorder an active assignment. E
       "lane": "aistudio",
       "work_orders": [
         {
-          "wo_id": "WO90052",
-          "title": "Deliver generalized calibration recognition and evolution",
-          "status": "CLOSED"
+          "wo_id": "WO90055",
+          "title": "Run the context-aware scanner on the pinned EL19A ROM",
+          "status": "RESERVED"
         }
       ]
     }
