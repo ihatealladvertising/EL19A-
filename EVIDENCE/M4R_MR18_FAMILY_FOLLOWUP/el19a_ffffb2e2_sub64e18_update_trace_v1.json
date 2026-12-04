@@ -117,15 +117,28 @@
   },
   "status_preparation": {
     "output_byte": "0xFFFF35F2",
-    "source_byte": "0xFFFF35F2",
+    "source_byte": "0xFFFF99F1",
     "write_pc": "0x00064E80",
     "bit0_clear_only_if_all": [
-      "U8[0xFFFF99F0].bit7 == 1",
-      "U8[0xFFFF99F0].bit6 == 0",
+      "U8[0xFFFF99F1].bit7 == 1",
+      "U8[0xFFFF99F1].bit6 == 0",
       "U8[0xFFFF858A] >= 0x64",
       "U8[0xFFFF35E5].bit3 == 0"
     ],
-    "otherwise": "set U8[0xFFFF35F2].bit0 to 1"
+    "otherwise": "set U8[0xFFFF35F2].bit0 to 1",
+    "address_derivation": {
+      "literal_pc": "0x00064EF2",
+      "literal_name": "word_64EF2",
+      "literal_bytes": "99 F1",
+      "literal_u16": "0x99F1",
+      "sign_extended_register": "R2=0xFFFF99F1",
+      "load_pc": "0x00064E46",
+      "dereference_pc": "0x00064E4C",
+      "status_test_pcs": [
+        "0x00064E52",
+        "0x00064E58"
+      ]
+    }
   },
   "common_validity": {
     "candidate_A_range": {
@@ -292,7 +305,7 @@
       "producer and refresh timing of U16[FFFF2F8A]",
       "producer and refresh timing of U16[FFFFB2E4]",
       "producer and refresh timing of U16[FFFF9934]",
-      "upstream and scheduling semantics of status bytes FFFF99F0, FFFF858A, FFFF35E5, FFFF35F2 and FFFF35CD",
+      "upstream and scheduling semantics of status bytes FFFF99F1, FFFF858A, FFFF35E5, FFFF35F2 and FFFF35CD",
       "other direct writers to FFFFB2E2 in sub_65604",
       "register-indirect sub_5D2AC serial path and any reset/initialization stores",
       "physical meaning, units, sensor identity and calibration semantics"
@@ -312,5 +325,13 @@
     "shared_query_crosswalk_modified": false,
     "findings_modified": false,
     "work_order": "CONTROL/WO90045.md"
+  },
+  "post_close_correction": {
+    "date": "2026-12-04",
+    "field": "status_preparation.source_byte",
+    "prior_value": "0xFFFF99F0",
+    "corrected_value": "0xFFFF99F1",
+    "evidence": "word_64EF2 at 0x64EF2 contains 99 F1; MOV.W at 0x64E46 sign-extends to R2=FFFF99F1; MOV.B @R2 at 0x64E4C reads that byte.",
+    "impact": "Address correction only. Existing bit polarities, equations, branch predicates, threshold values and unresolved boundaries are unchanged."
   }
 }
