@@ -31,6 +31,16 @@ jobs:
       - name: Validate work-order metadata and FIFO ownership
         run: python3 tools/wo_registry.py validate
 
+      # Keep targeted regression feedback visible even when unrelated pre-existing
+      # metadata records make the repository-wide validator fail.
+      - name: Run focused standalone/transferred registry regressions
+        if: always()
+        run: |
+          python3 -m unittest -v \
+            tools.test_wo_registry.TestWoRegistry.test_transferred_and_standalone_work_orders_validate_without_lane_id_coupling \
+            tools.test_wo_registry.TestWoRegistry.test_rejects_ambiguous_owner_and_unknown_lane \
+            tools.test_wo_registry.TestWoRegistry.test_overlapping_target_scopes_do_not_create_execution_locks
+
       - name: Run work-order registry tests
         run: python3 -m unittest -v tools/test_wo_registry.py
 
