@@ -1,4 +1,6 @@
+import gzip
 import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -185,8 +187,6 @@ class ContextScanCompositionTests(unittest.TestCase):
 
 
     def test_gzip_json_is_deterministic_and_pins_compressed_and_plain_bytes(self):
-        import gzip
-
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             value = {"z": [1, 2], "schema": "gzip-test", "nested": {"x": True}}
@@ -198,7 +198,11 @@ class ContextScanCompositionTests(unittest.TestCase):
                 self.assertEqual(json.load(stream), value)
             self.assertEqual(first["compression"], "gzip")
             self.assertEqual(first["uncompressed_sha256"], second["uncompressed_sha256"])
-            self.assertGreater(first["uncompressed_size_bytes"], first["size_bytes"])
+            self.assertEqual(first["size_bytes"], (root / "first.json.gz").stat().st_size)
+            with gzip.open(root / "first.json.gz", "rb") as stream:
+                plain = stream.read()
+            self.assertEqual(first["uncompressed_size_bytes"], len(plain))
+            self.assertEqual(first["uncompressed_sha256"], hashlib.sha256(plain).hexdigest())
 
 
 if __name__ == "__main__":
