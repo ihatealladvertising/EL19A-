@@ -150,3 +150,14 @@ Thus the zero return has a specific state meaning: the asserted condition is alr
 ### Updated conclusion
 
 The original writer blocker is resolved: the exact store is `0x03544E -> FFFF84BE`, and its two input paths are identified. The remaining work is bounded to the alternate input `FFFF9B20` and the interpretation of the `FFFF1E42/FFFF99F1/FFFF858A` guard if that distinction materially changes the query's domain. The descriptor alias `FFFFB6F0` has no demonstrated write-through role. No XML, target table, units or conversions were changed.
+
+
+### Alternate-input bank boundary
+
+A cross-callback check identifies the role of the alternate source:
+- Callback #22 (`loc_353EC`) tests `U8[FFFF9BC0].bit0`. When clear, it loads `U8[FFFF9B20+0]` into R2 at `0x035406`, and this becomes the byte written to `FFFF84C1` before the current/hold selection.
+- Adjacent callback #23 (`loc_3567C`, pointer-table slot `0x217BC`) tests bit `0x02` in `U8[FFFF9BC0+1]`. When that bit is clear, it loads `U8[FFFF9B20+9]` at `0x035692`; that value enters the AN31 processing path and is written to `FFFF84BC` at delay-slot PC `0x0356BE`.
+
+The paired uses establish `FFFF9B20[0]` and `FFFF9B20[9]` as channel-specific alternate input bytes selected by corresponding `FFFF9BC0` flag bits. The upstream producer/source semantics of the bank bytes are not proven by this bounded trace. This is the terminal external-input boundary; do not infer their physical domain.
+
+**WO90034 acceptance is met:** the exact `FFFF84BE` writer, current sensor-derived source path, hold-last snapshot path, scheduler ordering and alternate-input branch are all recorded. The remaining upstream producer of the alternate input bank is outside the bounded writer task.
