@@ -3,7 +3,7 @@
   "date": "2026-12-04",
   "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
   "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
-  "status": "FIRST_TARGET_CONSUMER_ROLES_RECOVERED_DOWNSTREAM_TRACE_OPEN",
+  "status": "TARGET_ROLES_AND_FIRST_OUTPUT_READERS_RECOVERED_DISPATCHER_AND_DOMAIN_OPEN",
   "candidates": [
     {
       "id": "SC-2680",
@@ -71,7 +71,7 @@
       "raw_decimal": 25000,
       "raw_hex": "0x61A8",
       "reader_pc": "0x057BEA",
-      "function": "sub_56AAA (body entered at 0x056B3C)",
+      "function": "loc_56B3C (handler reached via pointer-table entry 0x2195C -> 0x56B38 -> 0x56B3C)",
       "dataflow": [
         {
           "pc": "0x057BE2",
@@ -102,15 +102,23 @@
           "operation": "load adjacent lower bound [0x14EFA] and clamp second value"
         },
         {
+          "pc": "0x057C1E",
+          "operation": "store first-channel upper/lower-clamped selection into FFFF8BCA (GBR+0x66)"
+        },
+        {
+          "pc": "0x057C3E",
+          "operation": "store second-channel upper/lower-clamped selection into FFFF8BCC (GBR+0x68)"
+        },
+        {
           "pc": "0x057E20",
-          "operation": "store selected first output to FFFF8B70 (GBR=FFFF8B64)"
+          "operation": "store later handler output R13 to FFFF8B70 (GBR+0x0C), after intervening calculations"
         },
         {
           "pc": "0x057E24",
-          "operation": "store selected second output to FFFF8B72"
+          "operation": "store later handler output R14 to FFFF8B72 (GBR+0x0E), after intervening calculations"
         }
       ],
-      "role": "upper clamp limit for first member of a paired two-channel calculation",
+      "role": "upper clamp bound for first signed intermediate in paired two-channel handler calculation",
       "paired_limits": {
         "upper_first": "0x14EF4",
         "lower_first": "0x14EF8",
@@ -126,9 +134,59 @@
         "Cxx_h_thd_tra_acel_ok (M4R-746; donor m/s^2)"
       ],
       "target_unit_or_domain": null,
-      "semantics_promoted": false
+      "semantics_promoted": false,
+      "entry": {
+        "pointer_table_entry": "0x2195C",
+        "pointer_value": "0x00056B38",
+        "stub_pc": "0x056B38",
+        "stub_operation": "BRA loc_56B3C",
+        "handler_entry": "0x056B3C",
+        "handler_gbr": "FFFF8B64",
+        "dispatcher": "unresolved"
+      },
+      "initializer_separation": {
+        "caller": "sub_2A024",
+        "reset_call_pc": "0x02A034",
+        "reset_function": "sub_57E62",
+        "initializer_call_pc": "0x02A03A",
+        "initializer": "sub_56AAA",
+        "initializer_gbr": "FFFF8A38",
+        "initializer_return_pc": "0x056B24",
+        "gbr_restore_delay_slot": "0x056B26",
+        "distinction": "sub_56AAA initializes a separate FFFF8A38 block and does not read 0x14EF4"
+      },
+      "downstream_readers": [
+        {
+          "pc": "0x041086",
+          "function": "sub_40F18",
+          "address": "FFFF8B70",
+          "byte": "high byte of big-endian UWORD at FFFF8B70",
+          "operation": "zero extend and shift left two at 0x041090; combine with other terms; final bounded UWORD stored at FFFF1014 at 0x041102"
+        },
+        {
+          "pc": "0x0C14EE",
+          "function": "handler at 0x0C14C4",
+          "address": "FFFF8B71",
+          "byte": "low byte of big-endian UWORD at FFFF8B70",
+          "operation": "zero extend, subtract 0x10 and sign extend; supplied as argument to generic helper sub_22A8C at 0x0C14F8"
+        },
+        {
+          "pc": "0x04C84A",
+          "function": "handler at 0x04C7FC",
+          "address": "FFFF8B73",
+          "byte": "low byte of big-endian UWORD at FFFF8B72",
+          "operation": "zero extend, shift left two and compare against UWORD[FFFF1D44] at 0x04C852"
+        },
+        {
+          "pc": "0x04CED2",
+          "function": "sub_4CEB8",
+          "address": "FFFF8B72",
+          "byte": "high byte of big-endian UWORD at FFFF8B72",
+          "operation": "zero extend and compare against UWORD[FFFF2BD6] at 0x04CED8; branch to 0x04CF02 otherwise"
+        }
+      ]
     }
   ],
-  "next_step": "Trace sub_562D4 callers/output pair consumers and the first independent readers of FFFF8B70/FFFF8B72.",
+  "next_step": "Trace the sub_562D4 caller's output pair at its supplied buffer pointer and identify the dispatching caller of pointer-table entry 0x2195C; do not transfer donor units or names.",
   "donor_semantics_transferred": false
 }
