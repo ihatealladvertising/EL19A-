@@ -19,7 +19,7 @@ Function entry: sub_6EAAC at 0x6EAAC. The prologue saves R14, PR and GBR.
 
 ## FFFF278C — two conditional writer alternatives
 
-### Writer A: UWORD FFFF9890
+### Writer A: UWORD FFFF9878
 
 At 0x6EAB8–0x6EAD4:
 
@@ -42,7 +42,7 @@ At 0x6EAB8–0x6EAD4:
 0006EAD4  07 25       mov.w   r2, @(r0,r7)
 ```
 
-Gate: UBYTE FFFF362F.bit3 must be set, and `sub_228F0(0x5C)` must return zero (R0==0). On this branch, the word at FFFF9860+0x18 is read into R0; for `mov.w @(h'18,r6)` the word displacement scales by ×2, so its effective address is FFFF9890. That UWORD is written to FFFF2150+0x63C = FFFF278C at 0x6EAD4.
+Gate: UBYTE FFFF362F.bit3 must be set, and `sub_228F0(0x5C)` must return zero (R0==0). On this branch, the word at FFFF9860+0x18 is read into R0; for `mov.w @(h'18,r6)` the word displacement scales by ×2, so its effective address is FFFF9878. That UWORD is written to FFFF2150+0x63C = FFFF278C at 0x6EAD4.
 
 ### Writer B: zero or ROM UWORD 0x956E
 
@@ -70,7 +70,7 @@ Combined writer expression:
 
 ```text
 if U8[FFFF362F].bit3 != 0 and sub_228F0(0x5C) == 0:
-    U16[FFFF278C] = U16[FFFF9890]
+    U16[FFFF278C] = U16[FFFF9878]
 else:
     U16[FFFF278C] = (U8[FFFF860B].bit3 != 0) ? U16[ROM 0x956E] : 0
 ```
@@ -121,8 +121,8 @@ The later loc_6F69E calculation reads UWORD FFFF278A at 0x6F848 as one input to 
 ## Remaining boundary
 
 1. `sub_228F0` internal meaning and state/argument semantics are unresolved; preserve calls by exact argument 0x5C or 0x5D.
-2. Physical meaning and units of UWORD FFFF9890, ROM[0x956E], ROM[0x956A], and constant 0x03E8 are unassigned.
-3. The upstream producer of FFFF9890 and the runtime ordering/freshness of these writer paths relative to readers at 0x6F848/0x6F862 are not established.
+2. Physical meaning and units of UWORD FFFF9878, ROM[0x956E], ROM[0x956A], and constant 0x03E8 are unassigned.
+3. The upstream producer of FFFF9878 and the runtime ordering/freshness of these writer paths relative to readers at 0x6F848/0x6F862 are not established.
 4. No donor semantic or conversion is transferred; no XML/calibration definition is modified.
 
 **Disposition:** both direct writer formulas confirmed; software-state roles only; physical-domain semantics unresolved.
