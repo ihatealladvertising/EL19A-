@@ -1,6 +1,6 @@
 {
   "schema": "m4r-el19a-first-case-relational-join-v1",
-  "status": "FIRST_CASE_QUERY_SOURCE_TRACE_AND_RELATIONAL_EXPORT_PUBLISHED",
+  "status": "FIRST_CASE_RELATIONAL_TRIAGE_PUBLISHED_QUERY_WRITER_OPEN",
   "source_revision": "63a777540a1d1b33eae4bf9f51fd1cc44e2694f2",
   "target": {
     "ecu": "Nissan EL19A / MR18DE",
@@ -274,8 +274,8 @@
     "no_target_xml_changes": true,
     "no_target_scaling_or_units_promoted": true,
     "no_claim_of_same_ecu_or_same_calibration_values": true,
-    "next_target_question": "Identify the upstream writer/provenance and physical domain of UBYTE[FFFF84BE]; do not repeat the confirmed sub_90EA4→sub_91510→sub_22F54 call chain or helper mechanics.",
-    "export_pipeline": "PUBLISHED_AND_VALIDATED: GitHub Actions run 47254710264 completed SUCCESS; validated files are committed to main at 3f952cb53588ad4866828f85926031bdb2212b54. Build input revision: 8152ec72f27124570c547f8db8d360739d0c0036. See m4r_relational_a2l_manifest_v1.json for source pins, counts and output SHA-256 values.",
+    "next_target_question": "Trace the direct or indirect writer/producer of U8[FFFF84BB+3] (FFFF84BE), including computed bases and bulk-copy paths; separately trace the consumer chains of target scalar candidates 0x14ED4 and 0x14EF4 before comparing their donor descriptions.",
+    "export_pipeline": "PUBLISHED_AND_VALIDATED: GitHub Actions run 47254710264 completed SUCCESS; source/row/output hashes are in m4r_relational_a2l_manifest_v1.json. Export and join published on main at 3f952cb53588ad4866828f85926031bdb2212b54.",
     "query_trace_artifact": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_110da_query_provenance_v1.json"
   },
   "sources": {
@@ -311,5 +311,137 @@
       "m4r_axis_catalogue_v1.tsv.gz": "c89c8f4be9b21cf18c54f450ff26527eadf26bbcf4294bf5f73a4f46b57956e4"
     },
     "all_donor_records_non_authoritative": true
+  },
+  "relational_triage_followup": {
+    "report_path": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/M4R_EL19A_RELATIONAL_TRIAGE_V1.md",
+    "report_publication_commit": "ad75f4006f761c7ffdb48576f9b77fee17655c16",
+    "curve_join": {
+      "target_join_rows": 11207,
+      "target_addresses": 280,
+      "strong_value_shape_rows": 44,
+      "strong_value_shape_target_addresses": 14,
+      "strong_value_shape_classes": {
+        "NORMALIZED_16_BIN_EXACT": 1,
+        "PEARSON_GE_0_990": 43
+      },
+      "donor_own_axis_relation": {
+        "NO_USEFUL_AXIS_MATCH": 25,
+        "NO_AXIS_LINK_OR_NO_CROSSWALK_ROW": 13,
+        "WEAK_AXIS_SIMILARITY": 6
+      },
+      "m4r_versions": {
+        "DUAL_VERSION_DECLARATION_CONCORDANT": 32,
+        "ONLY_ONE_A2L_DECLARATION": 12
+      },
+      "conclusion": "Strong donor value-shape similarity generally lacks a strong comparison of that same donor characteristic's declared axis to the target axis. No donor semantics promoted."
+    },
+    "scalar_probe": {
+      "source_path": "EVIDENCE/EL19A_SCALAR_ARRAY_COMPLETION/scalar_candidate_reconciliation_v1.tsv",
+      "source_git_blob_sha1": "e3b71b94e52240df579ad8b3c455744a6c8ff1d4",
+      "target_candidates": 48,
+      "candidate_status": "46 CALIBRATION_CANDIDATE; 2 CALIBRATION_CANDIDATE;UNRESOLVED",
+      "target_width_counts": {
+        "uint8": 29,
+        "uint16": 19
+      },
+      "donor_value_rows_compared": 10349,
+      "donor_width_counts": {
+        "UBYTE": 4775,
+        "UWORD": 5574
+      },
+      "numeric_value_coincidences": 39,
+      "numeric_value_coincidences_by_width": {
+        "uint8": "29/29",
+        "uint16": "10/19"
+      },
+      "collision_bands": {
+        "NO_NUMERIC_COINCIDENCE": 9,
+        "LOW_COUNT_1_TO_19": 17,
+        "MODERATE_20_TO_99": 10,
+        "HIGH_COLLISION_100_PLUS": 12
+      },
+      "review_candidates": [
+        {
+          "target_address": "0x14ED4",
+          "width": "UWORD",
+          "target_value": 25600,
+          "donor_symbol": "Cxx_max_n_tco_toil_dft",
+          "donor_versions": [
+            "M4R-746",
+            "M4R-712"
+          ],
+          "donor_unit": "rpm",
+          "donor_formula": "x*4",
+          "target_reader_pc": "0x056438",
+          "target_function": "sub_562D4",
+          "target_boundary": "target reader copies value to a GBR-relative RAM destination; consumer/domain not traced"
+        },
+        {
+          "target_address": "0x14EF4",
+          "width": "UWORD",
+          "target_value": 25000,
+          "donor_symbol": "Cxx_l_v_lamb_thd",
+          "donor_versions": [
+            "M4R-746",
+            "M4R-712"
+          ],
+          "donor_unit": "mV",
+          "donor_formula": "x*1",
+          "target_reader_pc": "0x057BEA",
+          "target_function": "sub_56AAA",
+          "target_boundary": "target reader writes to an indexed RAM destination; consumer/domain not traced"
+        },
+        {
+          "target_address": "0x0DFF0",
+          "width": "UBYTE",
+          "target_value": 101,
+          "donor_symbol": "Cxx_alco_ad_n_prs_fil",
+          "donor_versions": [
+            "M4R-746"
+          ],
+          "donor_unit": "%/(hPa*rpm)",
+          "donor_formula": "x*0.002-1",
+          "target_reader_pcs": [
+            "0x02AB72",
+            "0x0B416C"
+          ],
+          "target_boundary": "single numeric collision from one M4R version; no semantic alignment"
+        }
+      ],
+      "evidence_class": "RAW_NUMERIC_VALUE_COINCIDENCE_CROSS_ENDIAN",
+      "interpretation": "Same-width numeric equality only; M4R little-endian and EL19A big-endian encodings are not byte-equal evidence. Common values create extensive collisions. No scalar semantic or unit transfer."
+    },
+    "query_writer_followup": {
+      "query_byte": "FFFF84BE = UBYTE[FFFF84BB+3]",
+      "global_ram_xref_blob_sha1": "2665ee62669ddcc141c1f659c0a1d4ac2cdaf423",
+      "global_ram_xref_direct_reads": [
+        "0x290AC",
+        "0x295B6",
+        "0x38FBA",
+        "0x7C1C4",
+        "0x90FC8",
+        "0x910C6",
+        "0x911C6",
+        "0x91350"
+      ],
+      "direct_write_rows_in_global_xref": 0,
+      "important_limit": "Zero direct write rows in WO65118 is not proof of no writer: computed pointers, block-copy loops and some predecessor-block bases are not fully resolved; the already known 0x091110 read is also absent from that global xref.",
+      "structure_context": {
+        "work_order": "WO65056",
+        "other_fields": {
+          "offset_0_FFFF84BB": "AN31 channel 0x1F path",
+          "offset_1_FFFF84BC": "AN31 channel 0x1F filtered path",
+          "offset_4_FFFF84BF": "clamped/rescaled byte derived from offset +6 NTC result",
+          "offset_6_FFFF84C1": "AN27 channel 0x1B, NTC curve 0xF406, filtering and slew"
+        },
+        "bulk_copies": [
+          "FFFF84BB..FFFF84C1 -> FFFF84B4..FFFF84BA",
+          "FFFF84BB..FFFF84C1 -> FFFF84C2..FFFF84C8"
+        ],
+        "offset_3_writer_status": "NOT IDENTIFIED"
+      },
+      "additional_reader": "WO65263 records 0x38FB4 in sub_38F62 comparing U8[FFFFA370] with U8[FFFF84BB+3] before a subtract/clamp path. This is a comparison use, not a semantic label.",
+      "conclusion": "FFFF84BE sits in a sensor-related record, but the producer of offset +3 is unresolved. Do not assign coolant-temperature, voltage or another physical domain."
+    }
   }
 }
