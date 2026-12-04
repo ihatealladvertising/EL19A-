@@ -17,7 +17,8 @@
       "ONE_EXACT_MEASUREMENT_MATCH": 533
     },
     "axis_catalogue_raw_data_status": {
-      "RAW_DATA_NOT_AVAILABLE": 574
+      "NO_DECLARED_AXIS_POINT_COUNT": 17,
+      "OK": 557
     },
     "axis_catalogue_rows": 574,
     "axis_catalogue_rows_by_source": {
@@ -92,24 +93,24 @@
   ],
   "outputs": {
     "M4R_AXIS_CATALOGUE_V1.md": {
-      "bytes": 2253,
-      "sha256": "42645011318c33e1a34323ff45a01a72698500803f691b4a74d00ad7af1837ed"
+      "bytes": 2267,
+      "sha256": "a4ab59e185adf2c18b7cdd7119204417db941f617bafcd3f9c9ad120c8ea1412"
     },
     "m4r_axis_catalogue_manifest_v1.json": {
-      "bytes": 3327,
-      "sha256": "23dbbee161adec5673ea092ecb2bd3d7a6743dc32c480ad5645e3914c1d64a0a"
+      "bytes": 3538,
+      "sha256": "4604f8982f8fd1290073a2d75dc728fb73c70bb33b8ff82c2057edf71348bb03"
     },
     "m4r_axis_catalogue_v1.tsv.gz": {
-      "bytes": 147426,
-      "sha256": "ca0933a8ac908f4e56646e9cdfcc27c19aba20d6c38ba48edab5a3af09f18ed7"
+      "bytes": 211331,
+      "sha256": "c89c8f4be9b21cf18c54f450ff26527eadf26bbcf4294bf5f73a4f46b57956e4"
     },
     "m4r_el19a_target_join_v1.tsv.gz": {
       "bytes": 444751,
       "sha256": "df955d9669190c4fc292968d237cd5ac55f3052cc1c5705e5570f775476b9073"
     },
     "m4r_relational_a2l_v1.jsonl.gz": {
-      "bytes": 1875106,
-      "sha256": "0f4f9aeae0b4a2bdcaad8787a3d9b771f237fb372fc90d4321e441db9424a071"
+      "bytes": 1952255,
+      "sha256": "4f3c0c6825b606039f38a665d22ad3208d7c1cd7379e3c29065c0b59c8c5f85e"
     }
   },
   "schema": "m4r-relational-a2l-export-v1",
@@ -7295,7 +7296,7 @@
       }
     }
   ],
-  "source_revision": "de51e3619ee4324e5a7355c3294745e70fb3a47f",
+  "source_revision": "cf407ce3eb85a8cd730ffc4e065b205865b09843",
   "target": {
     "address_space": "rom_ea",
     "fid": "8CMCKRN5",

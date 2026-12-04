@@ -6,7 +6,7 @@ This is a donor-side, source-scoped catalogue of every parsed AXIS_PTS declarati
 
 - Axis rows: **574**
 - Rows by source: {"M4R-712":257,"M4R-746":317}
-- Decoded raw axis data: {"RAW_DATA_NOT_AVAILABLE":574}
+- Decoded raw axis data: {"NO_DECLARED_AXIS_POINT_COUNT":17,"OK":557}
 - Exact input-measurement joins: {"NO_EXACT_MEASUREMENT_MATCH":24,"NO_INPUT_QUANTITY_DECLARED":17,"ONE_EXACT_MEASUREMENT_MATCH":533}
 - Characteristic-to-axis reference edges: **2008**
 

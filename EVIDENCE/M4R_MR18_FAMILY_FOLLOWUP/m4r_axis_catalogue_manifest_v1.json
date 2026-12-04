@@ -19,20 +19,27 @@
       "ONE_EXACT_MEASUREMENT_MATCH": 533
     },
     "physical_monotonicity": {
-      "INSUFFICIENT_POINTS": 574
+      "CONSTANT": 29,
+      "INSUFFICIENT_POINTS": 20,
+      "NONDECREASING_WITH_DUPLICATES": 2,
+      "STRICT_INCREASING": 523
     },
     "raw_data_status": {
-      "RAW_DATA_NOT_AVAILABLE": 574
+      "NO_DECLARED_AXIS_POINT_COUNT": 17,
+      "OK": 557
     },
     "raw_monotonicity": {
-      "INSUFFICIENT_POINTS": 574
+      "CONSTANT": 32,
+      "INSUFFICIENT_POINTS": 17,
+      "NONDECREASING_WITH_DUPLICATES": 2,
+      "STRICT_INCREASING": 523
     },
     "rows": 574,
     "rows_by_source": {
       "M4R-712": 257,
       "M4R-746": 317
     },
-    "rows_with_unresolved_reasons": 574
+    "rows_with_unresolved_reasons": 41
   },
   "interpretation_rules": [
     "One row is retained for every parsed source-scoped AXIS_PTS declaration; duplicate names and addresses are not collapsed.",
@@ -43,9 +50,9 @@
     "Every row is cross_arch_donor, sh705x_compatible=false and is_target_proof=false. No donor semantics are transferred to EL19A."
   ],
   "output": {
-    "bytes": 147426,
+    "bytes": 211331,
     "path": "m4r_axis_catalogue_v1.tsv.gz",
-    "sha256": "ca0933a8ac908f4e56646e9cdfcc27c19aba20d6c38ba48edab5a3af09f18ed7"
+    "sha256": "c89c8f4be9b21cf18c54f450ff26527eadf26bbcf4294bf5f73a4f46b57956e4"
   },
   "schema": "m4r-axis-catalogue-manifest-v1",
   "source_files": [
