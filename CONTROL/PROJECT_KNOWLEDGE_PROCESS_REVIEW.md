@@ -124,3 +124,11 @@ A PASS requires that the live register, operating protocol, findings/reconciliat
 - No physical table names, units, conversions, semantic-equivalence, target-proof claims or evolution events promoted.
 - Three detail TSVs validated locally with exact denominators/hashes. ZIP bundle SHA-256: `e85e12aaf8a530220d8e980942f08b2df18aa730db055519293f0573069c9f3a`. Report and compact JSON summary are committed in this checkpoint; individual remote publication/readback of the three TSVs remains pending, so WO90015 remains IN_PROGRESS.
 - WO90039 is CLOSED. Flat-pool pickup remains the active policy; protected legacy FIFO file untouched. Fresh-session acceptance remains PARTIAL pending a separate-chat resume test.
+
+
+### Post-publication validation — 2026-12-04
+
+- WO90015 report and compact JSON summary were read back from main at commit 27481d689b7776faf51ea10955c9449e7815e23b.
+- Work-Order Metadata Validation run 890 (47340701461) passed all steps: metadata validation, focused recovery tests, full registry tests, legacy metadata sidecar tests and discovery.
+- Discovery snapshot: 72 non-CLOSED report records, 2 structured (WO70130 CLAIMED; WO90015 IN_PROGRESS), 70 legacy/unstructured and 0 malformed.
+- WO90015 remains IN_PROGRESS solely for publication/readback of the three detailed TSVs. No semantic promotions or calibration changes.

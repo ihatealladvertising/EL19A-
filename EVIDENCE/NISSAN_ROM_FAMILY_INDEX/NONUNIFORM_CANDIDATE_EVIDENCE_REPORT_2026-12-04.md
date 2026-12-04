@@ -60,4 +60,4 @@
 
 Five-file ZIP bundle: `WO90015_nonuniform_evidence_join_2026-12-04.zip`, SHA-256 `e85e12aaf8a530220d8e980942f08b2df18aa730db055519293f0573069c9f3a`.
 
-**Remote publication status:** the report and compact summary are being published to `main`. The three detailed TSVs are computed, validated and packaged in the ZIP, but are not yet individually committed to remote `main`. WO90015 remains IN_PROGRESS until these three paths are published and read back; the local bundle is not remote publication.
+**Remote publication status:** the report and compact summary were published to `main` and read back in commit `27481d689b7776faf51ea10955c9449e7815e23b`. The three detailed TSVs are computed, validated and packaged in the ZIP, but are not yet individually committed to remote `main`. WO90015 remains IN_PROGRESS until these three paths are published and read back; the local bundle is not remote publication.

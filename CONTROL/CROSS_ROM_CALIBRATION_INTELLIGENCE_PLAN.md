@@ -305,7 +305,7 @@ Work is selected from the global structured RESERVED pool; former owner/lane doe
 
 ### Separate CI state
 
-The technical SH705x workflow is green on run 46907558203. Work-Order Metadata Validation run 886 (47336311855) passed metadata validation, focused recovery tests, the full registry suite, legacy metadata sidecar tests and read-only discovery. Run 885 (47336080638) also passed discovery after flat-pool documentation alignment. The three large WO90015 TSVs remain in the local evidence bundle pending individual remote publication.
+The technical SH705x workflow is green on run 46907558203. Work-Order Metadata Validation run 886 (47336311855) passed metadata validation, focused recovery tests, the full registry suite, legacy metadata sidecar tests and read-only discovery. Runs 885 (47336080638) and 890 (47340701461) also passed. Run 890 discovery found 72 non-closed records: 2 structured (WO70130 CLAIMED; WO90015 IN_PROGRESS), 70 legacy/unstructured and zero malformed. The three large WO90015 TSVs remain in the local evidence bundle pending individual remote publication.
 
 ### Next exact action — WO90015
 
@@ -321,4 +321,4 @@ Checkpoint report/JSON are published under `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/NON
 
 ### WO90015 evidence-join checkpoint — 2026-12-04
 
-The report and compact summary are being published on main. The three detailed TSVs are computed, validated and packaged in `WO90015_nonuniform_evidence_join_2026-12-04.zip` (SHA-256 `e85e12aaf8a530220d8e980942f08b2df18aa730db055519293f0573069c9f3a`). Pair TSV: 1,471 rows / 2,656,930 bytes / `cd2d48656a3d5e88fc27094b10c23ef3eb5f401320ce4cbbe64f57f4ca280319`. Endpoint TSV: 1,091 rows / 1,827,859 bytes / `43f2cf3448d8fe57736e8731ea84358422f0ea708512305b1232159104d52143`. XML link TSV: 9,517 rows / 10,147,511 bytes / `1ea4f0a0a1d04dd87cbc994907bf99c7d1d16100e4ee07671231b19ea6983f8a`. WO90015 remains IN_PROGRESS until these three remote paths are read back.
+The report and compact summary were published on main and read back in commit `27481d689b7776faf51ea10955c9449e7815e23b`. The three detailed TSVs are computed, validated and packaged in `WO90015_nonuniform_evidence_join_2026-12-04.zip` (SHA-256 `e85e12aaf8a530220d8e980942f08b2df18aa730db055519293f0573069c9f3a`). Pair TSV: 1,471 rows / 2,656,930 bytes / `cd2d48656a3d5e88fc27094b10c23ef3eb5f401320ce4cbbe64f57f4ca280319`. Endpoint TSV: 1,091 rows / 1,827,859 bytes / `43f2cf3448d8fe57736e8731ea84358422f0ea708512305b1232159104d52143`. XML link TSV: 9,517 rows / 10,147,511 bytes / `1ea4f0a0a1d04dd87cbc994907bf99c7d1d16100e4ee07671231b19ea6983f8a`. WO90015 remains IN_PROGRESS until these three remote paths are read back.
