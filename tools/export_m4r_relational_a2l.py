@@ -599,6 +599,7 @@ def build() -> dict:
             raise RuntimeError(f"{spec['source_key']} decoded calibration SHA-256 mismatch: {image_hash}")
 
         symbols = parsed.get("symbols", [])
+        enriched_symbols = []
         for symbol in symbols:
             symbol = dict(symbol)
             symbol["source_key"] = spec["source_key"]
@@ -608,6 +609,7 @@ def build() -> dict:
             symbol["raw_data"] = extract_symbol_raw(symbol, parsed.get("record_layouts", {}), image,
                                                       parsed.get("byte_order", "MSB_FIRST"),
                                                       parsed.get("compu_methods", {}))
+            enriched_symbols.append(symbol)
             all_relational_rows.append({"record_type": "symbol", "source_key": spec["source_key"], "record": symbol})
             if symbol.get("record_kind") == "CHARACTERISTIC":
                 all_characteristics.append({"source_key": spec["source_key"], "symbol": symbol,
@@ -626,8 +628,8 @@ def build() -> dict:
                     "source_sha256": a2l_hash, "is_target_proof": False,
                 })
         # Explicitly persist characteristic-to-axis edges with the resolved AXIS_PTS object.
-        axis_by_name = {s.get("name"): s for s in symbols if s.get("record_kind") == "AXIS_PTS"}
-        for char in (s for s in symbols if s.get("record_kind") == "CHARACTERISTIC"):
+        axis_by_name = {s.get("name"): s for s in enriched_symbols if s.get("record_kind") == "AXIS_PTS"}
+        for char in (s for s in enriched_symbols if s.get("record_kind") == "CHARACTERISTIC"):
             for axis_index, axis_desc in enumerate(char.get("axes") or []):
                 axis_name = axis_desc.get("axis_pts_ref")
                 all_relational_rows.append({
@@ -653,7 +655,7 @@ def build() -> dict:
             "duplicate_address_groups": len(parsed.get("duplicate_addresses", {})),
             "duplicate_addresses": parsed.get("duplicate_addresses", {}),
         })
-        all_axis_catalogue_rows.extend(build_axis_catalogue_rows(spec["source_key"], summary_sources[-1], symbols, parsed))
+        all_axis_catalogue_rows.extend(build_axis_catalogue_rows(spec["source_key"], summary_sources[-1], enriched_symbols, parsed))
         parsed_sources.append(parsed)
 
     target_register, target_records, _ = load_target_data(args.target_register)

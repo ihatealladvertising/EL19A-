@@ -70,6 +70,7 @@ jobs:
           assert axis_manifest["counts"]["rows"] == manifest["counts"]["axis_catalogue_rows"]
           assert axis_manifest["counts"]["rows_by_source"] == {"M4R-746": 317, "M4R-712": 257}
           assert axis_manifest["counts"]["all_rows_donor_only"] is True
+          assert axis_manifest["counts"]["raw_data_status"].get("OK", 0) > 0, axis_manifest["counts"]["raw_data_status"]
           with gzip.open(out / "m4r_axis_catalogue_v1.tsv.gz", "rt", encoding="utf-8", newline="") as f:
               axis_rows = list(csv.DictReader(f, delimiter="\t"))
           assert len(axis_rows) == axis_manifest["counts"]["rows"]
