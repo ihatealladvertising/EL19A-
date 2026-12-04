@@ -70,6 +70,8 @@ jobs:
             echo "Rank table already current on main"
           else
             git commit -m "Publish deterministic M4R EL19A relational rank table"
+            # Drop remaining generated build byproducts so rebase starts clean.
+            git stash push --include-untracked -m "ranker-generated-byproducts" || true
             # Other sessions can publish to main while this evidence job runs.
             # Rebase the generated-table commit onto the current main and retry
             # a bounded number of times; never force-update the shared branch.
