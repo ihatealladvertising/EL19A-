@@ -1,0 +1,19 @@
+ID	KIND	PC	OPCODE_BYTES	SOURCE_OR_BASE	EXPRESSION_OR_OPERATION	DESTINATION	WIDTH_BITS	CONDITION_OR_ROLE	STATUS
+E01	base_setup	0x687E2-0x687E4	D0 31 40 1E	ROM pointer FFFF1E44	Set GBR=FFFF1E44; note GBR is not used for target word store	GBR	32	local byte-state area	PROVEN_ROM_BYTES
+E02	base_setup	0x687EA	9E 5B	word_688A4=FFFF9916	Load R14 base	R14	32	UWORD store base for 9932/9934	PROVEN_ROM_BYTES
+E03	input_base	0x687E8	D2 30	off_688AC=FFFF2CAC	Load first input base	R2	32	input word at [R2]	PROVEN_ROM_BYTES
+E04	input_read	0x687EC	64 21	U16/S16[FFFF2CAC]	MOV.W @R2,R4; sign-extend to 32-bit	R4	16	signed subtraction operand	PROVEN_ROM_BYTES
+E05	input_base	0x687EE	97 5A	word_688A6=FFFFB2E0	Load second input base	R7	32	second input at base+2	PROVEN_ROM_BYTES
+E06	companion_store	0x687F0-0x687F2	60 43 81 EF	R4; R14=FFFF9916	Copy R4 to R0; MOV.W R0,@(disp,R14), raw disp F scaled to byte disp 0x1E; effective address FFFF9934	FFFF9934	16	low word of S16[FFFF2CAC]; later read at 0x6884A	PROVEN_ROM_BYTES
+E07	input_read	0x687F4	85 71	S16[FFFFB2E0+2]	MOV.W @(2,R7),R0; sign-extend to 32-bit	R0	16	second signed subtraction operand = S16[FFFFB2E2]	PROVEN_ROM_BYTES
+E08	comparison_copy	0x687FA	65 4D	R4=signext(S16[FFFF2CAC])	EXTU.W R4,R5	R5	16	unsigned copy for later threshold comparison only; not used in subtraction	PROVEN_ROM_BYTES
+E09	arithmetic	0x687F6-0x687FC	62 43 32 08	R4; R0	R2=R4-R0, where both were sign-extended MOV.W operands	R2	32	signed 32-bit subtraction	PROVEN_ROM_BYTES
+E10	result_copy	0x687FE	60 23	R2	Copy subtraction result to R0	R0	32	prepared for UWORD store	PROVEN_ROM_BYTES
+E11	rom_threshold_read	0x687F8-0x68802	D6 2D 62 61 62 2D	U16[ROM 0x91C6]	Load then EXTU.W threshold 0x003C	R2	16	subsequent branch condition only	PROVEN_ROM_BYTES
+E12	threshold_compare	0x68804	35 23	R5=U16[FFFF2CAC]; R2=U16[ROM 0x91C6]	CMP/GE; T set when R5>=0x003C	T	1	both operands zero-extended; signed CMP/GE equals unsigned-domain comparison	PROVEN_CONTROL_FLOW
+E13	delayed_branch	0x68806	8F 46	T from 0x68804	BF/S loc_68896	PC	n/a	slot instruction at 68808 executes before branch completes for both T states	PROVEN_SH2_ISA
+E14	target_store	0x68808	81 EE	R0=R4-R0; R14=FFFF9916; raw disp E scaled to 0x1C	MOV.W R0,@(disp,R14); effective address FFFF9932; low 16 bits stored	FFFF9932	16	delay-slot store, executes on either branch outcome	PROVEN_ROM_BYTES_AND_SH2_ISA
+E15	companion_read	0x6884A	85 EF	U16[FFFF9916+0x1E]	MOV.W @(disp,R14),R0; rereads FFFF9934	R0	16	used in following validation logic	PROVEN_ROM_BYTES
+E16	pointer_table	0x217C0	00 06 87 DC	big-endian pointer-table word	Value 0x000687DC points to loc_687DC	loc_687DC	32	no direct named BSR found; dispatch cadence unresolved	PROVEN_ROM_BYTES
+E17	xref_label_discrepancy	xref row PC 0x68808	2e777133...	WO65803 corrected xref	xref owner label sub_685A6; annotated LST places PC under loc_687DC after sub_685A6 return; keep mismatch explicit	ownership label	n/a	effective address is corroborated; function-owner claim not adopted	RECONCILED_WITH_CAVEAT
+E18	unresolved	n/a	n/a	upstream writers/refresh for FFFF2CAC and FFFFB2E2; table dispatcher; other possible FFFF9932 writers	Stop at immediate input boundary	n/a	n/a	no physical semantics or global uniqueness claim	OPEN_BOUNDARY
