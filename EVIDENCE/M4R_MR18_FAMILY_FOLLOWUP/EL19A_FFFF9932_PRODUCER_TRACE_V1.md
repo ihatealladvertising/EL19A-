@@ -31,8 +31,8 @@ A companion store at `0x687F2` uses opcode `81 EF`, raw displacement nibble `0xF
 | `0x687E8` | `D2 30` | Load `R2=0xFFFF2CAC` |
 | `0x687EA` | `9E 5B` | Load `R14=0xFFFF9916` |
 | `0x687EC` | `64 21` | `MOV.W @R2,R4`: read `S16[0xFFFF2CAC]` with sign extension |
-| `0x687F0`–`0x687F2` | `60 43 81 EF` | Copy `R4` to `R0`, then store its low word to `0xFFFF9934` |
 | `0x687EE` | `97 5A` | Load `R7=0xFFFFB2E0` |
+| `0x687F0`–`0x687F2` | `60 43 81 EF` | Copy `R4` to `R0`, then store its low word to `0xFFFF9934` |
 | `0x687F4` | `85 71` | `MOV.W @(2,R7),R0`: read and sign-extend `S16[0xFFFFB2E2]` |
 | `0x687F6` | `62 43` | Copy signed `R4` to `R2` |
 | `0x687FA` | `65 4D` | `EXTU.W R4,R5`: make an unsigned copy for the later comparison |
@@ -78,3 +78,4 @@ The corrected global RAM xref records PC `0x68808` as a write to `FFFF9932`, but
 ## Change controls
 
 This is additive evidence only. No ROM, listing, calibration XML, calibration inventory, workbook, donor A2L, shared query crosswalk, or Findings file was changed.
+
