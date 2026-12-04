@@ -39,7 +39,7 @@ Edit this JSON block to add, remove, transfer or reorder an active assignment. E
         {
           "wo_id": "WO90055",
           "title": "Run the context-aware scanner on the pinned EL19A ROM",
-          "status": "RESERVED"
+          "status": "CLOSED"
         }
       ]
     }
