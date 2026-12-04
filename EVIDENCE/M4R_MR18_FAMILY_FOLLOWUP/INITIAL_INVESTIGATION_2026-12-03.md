@@ -178,3 +178,8 @@ No M4R symbol, unit or physical interpretation has been transferred; no XML/cali
 ## 2026-12-04 — WO90034 writer resolved and closed
 
 The FFFF84BE writer is now proven at `0x03544E` in callback #22 `loc_353EC` (GBR=`FFFF84B8`, store offset +6). It selects current AN27/F406 NTC-derived `FFFF84C1` plus normalized companion `FFFF84BF`, or restores the prior callback-pass snapshot from `FFFF84C5/FFFF84C7`. `sub_20C38` copies `FFFF84BB..C1` to `FFFF84C2..C8` after the complete 62-callback loop, proving the hold-last mapping. When `FFFF9BC0.bit0` is clear, callback #22 instead uses alternate input `FFFF9B20+0`; adjacent callback #23 uses `FFFF9B20+9` when `FFFF9BC1.bit1` is clear. The source bank's upstream producer remains an explicit external-input boundary. WO90034 is CLOSED; no target XML or 0x110DA unit/conversion was changed.
+
+
+## 2026-12-04 — WO90035 bounded scalar trace closed
+
+The 0x14ED4 and 0x14EF4 target-side consumer trace is published and closed with explicit physical-domain boundaries. For 0x14ED4, the fallback pair flows through a guarded two-entry selection and per-channel upper/lower bounds into FFFF8A9C/FFFF8A9E; FFFF8ACB/FFFF8ACC record whether those final words differ from FFFF8A34/FFFF8A36. sub_56AAA seeds the baseline pair to 0x6400, matching the first 0x14ED4 raw default numerically only. For 0x14EF4, the ratio pair at FFFF2118/211A is copied to the prior-state block FFFF2134/2136 before the 122-callback INT_TRAPA62 sweep; callback 56 then compares that pre-sweep pair with current values and writes FFFF8C14/15. FFFF8C14 is read within the handler; FFFF8C15 has no same-GBR reader in the pinned static listing. Neither scalar receives a physical unit/domain from donor coincidences. No EL19A XML change.
