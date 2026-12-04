@@ -120,3 +120,32 @@ First-pass evidence packages:
 - `M4R_EL19A_RELATIONAL_TRIAGE_V1.md` corrected for the donor-conversion arithmetic error and updated with these target-side roles.
 
 No EL19A XML, calibration semantics, conversion or units were changed. M4R remains cross-architecture donor evidence only.
+
+
+## 2026-12-04 verified continuation update
+
+### Independent work orders
+- `CONTROL/WO90034.md` — P1, FFFF84BE writer provenance; currently IN_PROGRESS, no dependency/FIFO added.
+- `CONTROL/WO90035.md` — P1, scalar consumer traces; currently IN_PROGRESS, no dependency/FIFO added.
+- `CONTROL/WO90036.md` — P2, relational ranking implementation; pipeline completed and CI verified.
+
+### FFFF84BE writer status
+- `EL19A_FFFF84BE_WRITER_TRACE_V1.md` and JSON/TSV record direct writes to record offsets +1, +2 and +6 but no direct +3 writer.
+- `sub_2245C` copies seven bytes from `FFFF84BB..FFFF84C1` outward to `FFFF84B4..FFFF84BA` and `FFFF84C2..FFFF84C8`; it is not an incoming writer.
+- ROM pointer `FFFF84BB` at `0x16DA4` is copied as a longword into descriptor RAM slot `FFFFB6F0` by `sub_24EA8`; the annotated listing has no explicit code reference to that RAM alias. The only direct table-base code use at `0x020432` updates descriptor counters at +0x0E/+0x10. Dynamic/indexed consumers remain a possibility, so the writer remains unresolved.
+- `0x110DA / 0x0FC40` query source is confirmed at `0x091110` and the lookup call at `0x09154A`; no physical domain is assigned to FFFF84BE.
+
+### Scalar target roles
+- `0x14ED4` is the first word of a conditional fallback pair selected when a stack argument byte is `0xFF`. `sub_562D4` returns the pair through a caller pointer at `FFFF8AA6/FFFF8AA8` in `sub_55518`. The caller reads the pair at `0x055C8A/0x055C92` into stack locals +0x50/+0x52, then a two-entry status-controlled loop at `0x055D00..0x055DC8` can read `UWORD[SP+0x50+2*R7]` at `0x055D78` and store it into `GBR+2*R7` at `0x055DB2`. Other branches choose alternate buffers. Pair's physical domain and final GBR-pair consumer remain open.
+- `0x14EF4` is an upper clamp bound for the first signed intermediate in a paired two-channel calculation at `loc_56B3C`. It is reached from pointer-table entry `0x2195C -> 0x56B38 -> 0x56B3C`; this is not `sub_56AAA`, which separately initializes the `FFFF8A38` block and returns. The dispatcher of entry `0x2195C` remains unresolved. No target unit is inferred.
+- Later handler-state byte readers are separately recorded for `FFFF8B70/71/72/73`; because the target is big-endian and the code reads individual bytes, these are not promoted as full-word or physical-unit consumers.
+- The earlier arithmetic typo `25,600 × 4 = 6,400` has been removed. Donor `x*4` is recorded only as donor declaration evidence; it is not applied to EL19A.
+
+### Relational ranking / CI
+- Rank implementation and tests: `tools/rank_m4r_el19a_relational_candidates.py` + packed source/test payloads; test runner uses standard `unittest` discovery.
+- Evidence report: `M4R_EL19A_RELATIONAL_RANK_V1.md`; manifest: `m4r_el19a_relational_rank_manifest_v1.json`.
+- One rank row per target × source-scoped donor characteristic: 11,207 ranked rows. Own-axis evidence follows only the exact donor characteristic's own `AXIS_PTS_REF`; target conversion/FUNCTION mappings remain UNKNOWN where unproven. Shape-only candidates are capped at T4.
+- Tier counts: T2 own-axis/value lead with donor conflict 2; T3 own-axis only 2; T4 value-shape only 217; T5 weak/unresolved 10,986.
+- Workflow `.github/workflows/m4r-el19a-relational-rank.yml`, CI run `47260744155` completed SUCCESS: 10 focused tests passed; 11,207 rows rebuilt; input pins and outputs verified; ranked table artifact `15806500896` uploaded (`m4r-el19a-relational-rank-v1`, 347,582 bytes, digest `sha256:ac2b791259be62fb24afbf1fe8c5ba669a6fe447b9b11620d3e55872566ab08e`).
+
+No EL19A RomRaider XML, table unit, conversion, axis semantics or calibration value was changed. M4R data remains cross-family donor evidence only.
