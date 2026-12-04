@@ -266,7 +266,7 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 
 **Checkpoint date:** 2026-12-04 (Montevideo local date)  
 **Authority branch:** main  
-**Current technical phase:** **Phase B/D — non-uniform G35/MR18 candidate evidence joining completed at an explicit no-promotion boundary. Exact geometry, XML declaration context and exact-ROM reader coverage are reconciled; remote publication of the three row-level TSVs remains the WO90015 acceptance item.**  
+**Current technical phase:** **Phase B/D — non-uniform G35/MR18 candidate evidence joining is CLOSED at an explicit no-promotion boundary. Exact geometry, XML declaration context and exact-ROM reader coverage are reconciled; all three row-level TSVs, report, summary and evidence ZIP are published and read back under `EVIDENCE/wo90015/`.**  
 **Current gate:** CONTROL/INTEGRATION_STATUS.md remains **UNLOCKED**. Structured RESERVED WOs form one global pool under the flat-pickup protocol; IN_PROGRESS plus owner identifies the active executor. The protected empty FIFO file is a legacy compatibility artifact, not a dispatch gate.
 
 ### Completed programme and coordinator work orders
@@ -299,17 +299,21 @@ Every G35 and MR18 candidate pair ID is preserved exactly compared with the pre-
 | WO90012 | CLOSED | Application/year/source-clean G35 input selection. |
 | WO90013 | CLOSED | Initial G35 bounded candidate pilot. |
 | WO90014 | CLOSED | Native repeated-byte endpoint flags and G35/MR18 reruns. |
-| WO90015 | IN_PROGRESS — analysis complete; detailed TSV remote publication pending | Exact source-row reconciliation and XML/reader evidence coverage completed; no semantic promotion. |
+| WO90015 | CLOSED — BOUNDED COMPLETE | Exact source-row reconciliation and XML/reader evidence coverage completed; all detailed TSVs published/read back; no semantic promotion. |
 
 Work is selected from the global structured RESERVED pool; former owner/lane does not restrict pickup. WO90039 is now CLOSED as a bounded negative selector-source result. No integration gate change is required.
 
 ### Separate CI state
 
-The technical SH705x workflow is green on run 46907558203. Work-Order Metadata Validation run 886 (47336311855) passed metadata validation, focused recovery tests, the full registry suite, legacy metadata sidecar tests and read-only discovery. Runs 885 (47336080638) and 890 (47340701461) also passed. Run 890 discovery found 72 non-closed records: 2 structured (WO70130 CLAIMED; WO90015 IN_PROGRESS), 70 legacy/unstructured and zero malformed. The three large WO90015 TSVs remain in the local evidence bundle pending individual remote publication.
+The technical SH705x workflow remains green on run 46907558203. Work-Order Metadata Validation runs 886 (47336311855), 890 (47340701461) and 891 (47341055308) passed their respective metadata validation, focused recovery tests, full registry tests, legacy metadata sidecar tests and read-only discovery steps. Run 891 validated commit `80e3aee1b4de8d7ece1f332bf2835f9e069fc832`; the subsequent manual artifact upload commit `b5d17d5ebb44fcda631a1f257c8f7813490f48de` supplied the missing detailed TSV paths. WO90015's standalone summary manifest was corrected in commit `6362b03578f226d4362b830bc8e991022b65a860`, and its lifecycle record was closed in commit `0f05ede3e5f377dbc64d5f6734843452c560e36d`. A fresh validation on the resulting main head is the remaining process check.
 
-### Next exact action — WO90015
+### WO90015 completion — 2026-12-04
 
-WO90015's exact join and evidence accounting are computed and validated: 1,471 pairs, 2,942 endpoint appearances, 1,091 distinct observations and zero source mismatches; 9,517 exact XML links across 228 observations and 434 pair rows; 19 independent XML documents after document-level deduplication; 1,783 geometry conflicts retained; two exact EL19A Reader Trace endpoints across six MR18 pair rows and zero G35 matches. No raw target axes or decoded axis values were available. No semantic/evolution event is promoted. The remaining action is to publish the three validated 2026-12-04 TSVs to main and read back their hashes; keep WO90015 IN_PROGRESS until that is done.
+WO90015 is **CLOSED — BOUNDED COMPLETE**. Exact join and evidence accounting: 1,471 pairs, 2,942 endpoint appearances, 1,091 distinct observations and zero source mismatches; 9,517 exact XML links across 228 observations and 434 pair rows; 19 independent XML documents after document-level deduplication; 1,783 geometry conflicts retained; two exact EL19A Reader Trace endpoints across six MR18 pair rows and zero G35 matches. No raw target axes or decoded axis values were available. No semantic/evolution event is promoted.
+
+The user-provided main upload commit `b5d17d5ebb44fcda631a1f257c8f7813490f48de` added all three detailed TSVs, report, summary and five-file ZIP under `EVIDENCE/wo90015/`. Local/remote Git blob identities match exactly for the three TSVs. The report and ZIP also match their generated local bytes. The standalone summary's embedded report byte count/SHA-256 was corrected in commit `6362b03578f226d4362b830bc8e991022b65a860`; its Git blob is `ee101a7e10f02c19a44fc788947fb1c7cf403fc1`. The WO90015 structured status was changed to CLOSED in commit `0f05ede3e5f377dbc64d5f6734843452c560e36`. The ZIP remains the original five-file generated snapshot and contains the pre-correction copy of the summary; the standalone repository JSON has the corrected report pin.
+
+No target semantic proof, physical name, unit, conversion, calibration equivalence or evolution event was promoted.
 
 
 ### WO90015 bounded evidence checkpoint — 2026-12-02
@@ -321,4 +325,4 @@ Checkpoint report/JSON are published under `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/NON
 
 ### WO90015 evidence-join checkpoint — 2026-12-04
 
-The report and compact summary were published on main and read back in commit `27481d689b7776faf51ea10955c9449e7815e23b`. The three detailed TSVs are computed, validated and packaged in `WO90015_nonuniform_evidence_join_2026-12-04.zip` (SHA-256 `e85e12aaf8a530220d8e980942f08b2df18aa730db055519293f0573069c9f3a`). Pair TSV: 1,471 rows / 2,656,930 bytes / `cd2d48656a3d5e88fc27094b10c23ef3eb5f401320ce4cbbe64f57f4ca280319`. Endpoint TSV: 1,091 rows / 1,827,859 bytes / `43f2cf3448d8fe57736e8731ea84358422f0ea708512305b1232159104d52143`. XML link TSV: 9,517 rows / 10,147,511 bytes / `1ea4f0a0a1d04dd87cbc994907bf99c7d1d16100e4ee07671231b19ea6983f8a`. WO90015 remains IN_PROGRESS until these three remote paths are read back.
+At this checkpoint, the report and compact summary had been published on main and read back in commit `27481d689b7776faf51ea10955c9449e7815e23b`; the three detailed TSVs were locally computed and packaged but not yet individually published. This temporary publication gap was resolved by the later user upload commit `b5d17d5ebb44fcda631a1f257c8f7813490f48de`. Final row counts, byte counts and local/remote Git blob identities are recorded in `CONTROL/WO90015.md`.
