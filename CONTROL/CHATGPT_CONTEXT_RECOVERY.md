@@ -5,7 +5,7 @@
 ## Mandatory recovery sequence
 
 1. Read current `CONTROL/WO*.md` discovery from remote `main`. `CONTROL/active_work_orders.md` is a protected, empty legacy FIFO artifact and is not a work-selection gate under the flat-pool policy.
-2. Run `python tools/wo_registry.py discover-open` when a local checkout is available; otherwise inspect current `CONTROL/WO*.md` files on remote `main`. Choose from structured `RESERVED` WOs according to user priority and real hard prerequisites. Treat `IN_PROGRESS` as owned and do not duplicate it. Legacy/unstructured entries are historical candidates requiring source reconciliation, not confirmed live assignments. Recent sequence `WO90037` and `WO90038` is CLOSED; verify their evidence before attempting related new work.
+2. Run `python tools/wo_registry.py discover-open` when a local checkout is available; otherwise inspect current `CONTROL/WO*.md` files on remote `main`. Choose from structured `RESERVED` WOs according to user priority and real hard prerequisites. Treat `IN_PROGRESS` as owned and do not duplicate it. Legacy/unstructured entries are historical candidates requiring source reconciliation, not confirmed live assignments. Recent sequence `WO90037`–`WO90039` is CLOSED; verify the published evidence before starting any related follow-on work.
 3. Read this file and `CONTROL/WORKER_PROTOCOL.md` for operating rules.
 4. Read `FINDINGS/INDEX.md` and `FINDINGS/README.md` for the current technical-knowledge authority and migration state.
 5. Read the relevant current WO report(s) and cited dependencies only as needed. Distinguish hard prerequisites from optional context.
