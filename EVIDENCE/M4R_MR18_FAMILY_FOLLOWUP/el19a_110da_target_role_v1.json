@@ -429,7 +429,7 @@
     "U32[FFFF97D0] is written by sub_91802 as a composite 0/1 eligibility predicate; the precise application-specific meaning of that predicate remains open.",
     "U32[FFFF97C8] is read as a nonzero selector by sub_90EA4; a direct store audit of all offset-0xA0 GBR writes found no store resolving to FFFF97C8. Computed pointer or block-copy producer remains open.",
     "U32[FFFF97D0] is now proven to be written by sub_91802 as a composite 0/1 eligibility predicate; its wider application-specific meaning is unknown.",
-    "U32[FFFF97C8] remains a read-only selector in direct code xrefs; a direct offset-0xA0 store audit found no same-address writer, while computed/bulk update paths remain possible."
+    "U32[FFFF97C8] is read as a nonzero selector at 0x0910F2. Direct GBR+0xB4 stores were enumerated; none has GBR=FFFF9714. Computed-pointer/block-copy producer remains unresolved."
   ],
   "donor_semantics_transferred": false,
   "xml_changed": false,
@@ -500,46 +500,73 @@
   "selector_ffff97c8": {
     "read_pc": "0x0910F2",
     "reader_function": "sub_90EA4",
+    "address_formula": "GBR=FFFF9714 + 0xB4",
     "required": "nonzero",
-    "exact_address_writer": "not found in static direct xref search",
-    "offset_a0_store_audit": [
+    "exact_address_writer": "not found among direct GBR+0xB4 stores or exact literal xrefs",
+    "direct_offset_b4_store_audit": [
       {
-        "pc": "0x035A4E",
-        "function": "sub_3A4E0",
-        "gbr": "FFFF870C",
-        "effective_destination": "FFFF87AC"
+        "pc": "0x0519CA",
+        "function": "sub_513AC",
+        "gbr": "FFFF897C",
+        "effective_destination": "FFFF8A30"
       },
       {
-        "pc": "0x055A4E",
-        "function": "sub_55518",
-        "gbr": "FFFF8A34",
-        "effective_destination": "FFFF8AD4"
+        "pc": "0x056FE0",
+        "function": "loc_56B3C handler",
+        "gbr": "FFFF8B64",
+        "effective_destination": "FFFF8C18"
       },
       {
-        "pc": "0x0566FE",
-        "function": "sub_5667C",
-        "gbr": "FFFF8A88",
-        "effective_destination": "FFFF8B28"
-      },
-      {
-        "pc": "0x06191E",
+        "pc": "0x06231E",
         "function": "sub_5FA70",
         "gbr": "FFFF8E54",
-        "effective_destination": "FFFF8EF4"
+        "effective_destination": "FFFF8F08"
       },
       {
-        "pc": "0x091248",
-        "function": "sub_90EA4",
-        "gbr": "FFFF9714",
-        "effective_destination": "FFFF97B4"
-      },
-      {
-        "pc": "0x0BCEEA",
-        "function": "sub_BCDEE",
-        "gbr": "FFFF2D0C",
-        "effective_destination": "FFFF2DAC"
+        "pc": "0x0917D4",
+        "function": "sub_915A4",
+        "gbr": "FFFF9728",
+        "effective_destination": "FFFF97DC"
       }
     ],
-    "conclusion": "No direct store resolves to FFFF97C8. Computed-pointer/block-copy producer remains unresolved."
+    "direct_offset_bc_store_audit": [
+      {
+        "pc": "0x056DBE",
+        "function": "loc_56B3C handler",
+        "gbr": "FFFF8B64",
+        "effective_destination": "FFFF8C20"
+      },
+      {
+        "pc": "0x06131A",
+        "function": "sub_5FA70",
+        "gbr": "FFFF8E54",
+        "effective_destination": "FFFF8F10"
+      },
+      {
+        "pc": "0x061364",
+        "function": "sub_5FA70",
+        "gbr": "FFFF8E54",
+        "effective_destination": "FFFF8F10"
+      },
+      {
+        "pc": "0x061F2A",
+        "function": "sub_5FA70",
+        "gbr": "FFFF8E54",
+        "effective_destination": "FFFF8F10"
+      },
+      {
+        "pc": "0x062350",
+        "function": "sub_5FA70",
+        "gbr": "FFFF8E54",
+        "effective_destination": "FFFF8F10"
+      },
+      {
+        "pc": "0x091732",
+        "function": "sub_915A4",
+        "gbr": "FFFF9728",
+        "effective_destination": "FFFF97E4"
+      }
+    ],
+    "conclusion": "None of these stores targets FFFF97C8. Computed pointer or block-copy producer remains unresolved."
   }
 }
