@@ -35,7 +35,7 @@ Target candidate `SC-2684` is a UWORD at ROM `0x14EF4`, raw decimal 25,000 (`0x6
 - The two selected clamp results are stored at GBR offsets `+0x66` and `+0x68` (absolute `FFFF8BCA` and `FFFF8BCC`) at `0x057C1E` and `0x057C3E`. The handler immediately uses each selected value as a divisor in a two-channel ratio calculation:
 - For channel 1, if `UWORD[GBR+0x66]` is nonzero, the handler loads a stack-supplied UWORD from `SP+0x70`, multiplies it by `0x6400` (`0x64 << 8`) and calls `sub_21AC0` at `0x057C56` with `R0=clamp1` and `R1=MACL` (the product). `sub_21AC0` performs signed division of R1 by R0 and returns the quotient in R0. If the selected clamp is zero, the caller instead selects `0xFFFF`. The quotient/sentinel is staged at GBR+0x6E (`FFFF8BD2`) at `0x057C66`.
 - Channel 2 follows the same sequence using `UWORD[GBR+0x68]`, the stack UWORD at `SP+0x74`, and the same multiplier `0x6400`; the quotient/sentinel is stored at GBR+0x70 (`FFFF8BD4`) at `0x057CA8`.
-- Each quotient is then capped against the corresponding word in the limit pair at `0x917E/0x9180`; the capped results are staged at GBR+0x72/+0x74 (`FFFF8BD6/FFFF8BD8`) at `0x057CBA/0x057CCA`. The two capped UWORDs are written to `FFFF2118` and `FFFF211A` at `0x057CDC/0x057CDE` and `0x057CEC`.
+- Each quotient is first capped with `min(quotient, UWORD[0x917E])`, producing GBR+0x72/+0x74 (`FFFF8BD6/FFFF8BD8`) at `0x057CBA/0x057CCA`. The subsequent output stage applies `max(staged_value, UWORD[0x9180])` to each channel and writes the resulting UWORD pair to `FFFF2118` and `FFFF211A` at `0x057CDC/0x057CDE` and `0x057CEC`.
 
 Separately, later calculations in the same handler populate the larger `FFFF8B64` state record, including UWORD fields at `FFFF8B70` and `FFFF8B72` (`0x057E20/0x057E24`). Those are not copies of the clamp limits or the quotient outputs; keep their four byte-level readers distinct from the `FFFF2118/FFFF211A` pair.
 
@@ -109,3 +109,8 @@ The selected upper/lower clamp results are at `FFFF8BCA` and `FFFF8BCC` (`GBR+0x
 - The two results are individually capped by UWORD limits `[0x917E]` and `[0x9180]`, producing `FFFF8BD6/FFFF8BD8` (`GBR+0x72/+0x74`), then written as a UWORD pair at `FFFF2118/FFFF211A` in PCs `0x057CDC/0x057CDE` and `0x057CEC`.
 
 This establishes that `0x14EF4` participates in a two-channel divisor-clamp/ratio path whose capped outputs enter the `FFFF2118` pair. Neither the physical units of the numerator/denominator nor the semantics of the output record are established here.
+
+
+### FFFF2118 output-block handoff
+
+The `FFFF2118/FFFF211A` UWORD pair is at the head of a 28-byte state block. At `0x020F54–0x020F5A`, a caller sets `R2=FFFF2118` (source), `R1=FFFF2134` (destination), and the JSR delay slot supplies `R0=0x1C` bytes; it calls `sub_22008`. The helper is a table-dispatched unrolled longword block-copy routine, so it copies `FFFF2118..FFFF2133` to `FFFF2134..FFFF214F`, including the two ratio outputs in the first four bytes. This is a snapshot/copy handoff, not a semantic transformation. Further interpretation of the pair in the receiving block is not yet established.
