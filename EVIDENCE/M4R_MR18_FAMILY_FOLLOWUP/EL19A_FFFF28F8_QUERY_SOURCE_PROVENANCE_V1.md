@@ -97,7 +97,7 @@ This describes the executed arithmetic. The upstream producer and scheduling of 
 ### 2. Compare updated FFFF28FA with lookup 0x10A34
 
 - At 0x6F666, R6 is loaded with base FFFF9860.
-- At 0x6F66A, `mov.w @(h'18,r6),r0` reads UWORD FFFF9890. That zero-extended word is the lookup query.
+- At 0x6F66A, `mov.w @(h'18,r6),r0` reads UWORD FFFF9890. This is a word-register displacement and scales by ×2: FFFF9860 + (0x18 × 2) = FFFF9890. That zero-extended word is the lookup query.
 - R4 is set to ROM table 0x10A34; R5 is set to ROM axis 0x109B4.
 - The call at 0x6F674 invokes helper sub_22F80 with the table, axis and query.
 - The UWORD return value is retained in R2 and staged at UWORD FFFF2B52 by 0x6F67C.
