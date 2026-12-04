@@ -29,3 +29,6 @@ snapshot_map	0x020C7E	FFFF84C0	FFFF84C7	U8	copy offset +5	callback #22 reads thi
 source_ntc	0x028B40 / 0x03548A	AN27 channel 0x1B ADC -> FFFF1798+0x1C -> sub_22E28 curve 0xF406	FFFF84C1	U8	F406 NTC output; filtering/slew/failsafe also evidenced at sub_3548A/354C0/354E6	WO65056 and callback22 path	proven_NTC_derived_source_path
 source_rescale	0x035570-0x0355AC	FFFF84C1	FFFF84BF	U8	clamp <0x0A to 0; >=0xAA to 0xFF; normalize via sub_21AC0	callback22 helper sub_35570	proven_same_channel_companion
 alternate_source	0x035402-0x035406	FFFF9B20	R2 -> sub_35570 -> FFFF84C1	U8	used when U8[FFFF9BC0].bit0 is clear	upstream writer/domain not traced	alternate_input_open
+alternate_input	0x035406	FFFF9B20+0	R2 -> FFFF84C1	U8	selector FFFF9BC0.bit0 == 0	callback #22 loc_353EC selects channel alternate input before NTC/current output stage	upstream producer unresolved_external_boundary
+alternate_input_peer	0x035692	FFFF9B20+9	R2 -> sub_357A4 -> FFFF84BC	U8	selector FFFF9BC1.bit1 == 0	callback #23 loc_3567C selects the matching channel alternate input	channel-bank pattern confirmed; upstream producer unresolved
+alternate_bank_selector	0x0353FA / 0x035688	FFFF9BC0 / FFFF9BC1	callback #22 / #23 source branch	U8	bit0 / bit1	per-channel alternate-input selection	selector relationship verified
