@@ -46,3 +46,7 @@ jobs:
 
       - name: Run legacy metadata sidecar tests
         run: python3 -m unittest -v tools/test_wo_legacy_metadata_backfill.py
+
+      - name: Discover non-closed work-order candidates (read-only)
+        if: always()
+        run: python3 tools/wo_registry.py discover-open
