@@ -39,7 +39,7 @@ Edit this JSON block to add, remove, transfer or reorder an active assignment. E
         {
           "wo_id": "WO90050",
           "title": "Normalize MR18 cohort schemas for calibration-lineage inputs",
-          "status": "RESERVED"
+          "status": "CLOSED"
         }
       ]
     }

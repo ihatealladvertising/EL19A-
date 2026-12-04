@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-04",
+  "inclusion_criteria": "Include if cohort disposition == 'included' OR lineage role in ('reference_target', 'lineage_candidate')",
+  "output_files": {
+    "normalized_json": {
+      "path": "EVIDENCE\\NISSAN_ROM_FAMILY_INDEX\\MR18_LINEAGE_COHORT_NORMALIZED_2026-12-04.json",
+      "sha256": "90ec29993d7c23256aa148d4cde442e643a96df80b2e7d4f684214d7b3baa2a9"
+    }
+  },
+  "schema": "nissan-mr18-lineage-cohort-normalization-manifest-v1",
+  "source_files": {
+    "cohort_report": {
+      "path": "EVIDENCE\\NISSAN_ROM_FAMILY_INDEX\\MR18_TABLE_COHORT_2026-12-02.json",
+      "rows": 5,
+      "schema": "nissan-mr18-table-cohort-report-v1",
+      "sha256": "1de557014a871cd5f9d0d65a6a9c474d5b6cb218f0f0d7cf1e050ce8371b4bd5"
+    },
+    "function_lineage_inputs": {
+      "path": "EVIDENCE\\NISSAN_ROM_FAMILY_INDEX\\mr18_function_lineage_inputs.json",
+      "rows": 7,
+      "schema": "nissan-mr18-function-lineage-inputs-v1",
+      "sha256": "bb3f2325eb26f9a41c1d482bad3b6a5ac416088b1caf72e586859b91ecacb7bb"
+    }
+  },
+  "statistics": {
+    "cohort_images": 4,
+    "duplicate_image_ids": 0,
+    "excluded_images": 3,
+    "image_id_conflicts": 0,
+    "included_images": 4,
+    "lineage_images": 7,
+    "unified_entries": 7,
+    "unique_shas": 7
+  }
+}

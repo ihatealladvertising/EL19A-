@@ -1,0 +1,128 @@
+{
+  "conflicts": [],
+  "date": "2026-12-04",
+  "duplicates": [],
+  "image_ids": [
+    "ROMIMG:50acb08f0e913a04",
+    "ROMIMG:680be19d3483c0d6",
+    "ROMIMG:b515a81f80bb3299",
+    "ROMIMG:bfe037e8e6c389e2"
+  ],
+  "provenance": [
+    {
+      "cohort_disposition": "excluded_secondary_architecture",
+      "cohort_label": "C12W_3DD9A_MR18DE",
+      "cohort_role": "excluded_or_separate",
+      "decoded_rom_sha256": "28119daaca1a0641e739ed85d74eacc134988dace10bf00a09875196c9186d42",
+      "image_id": "ROMIMG:28119daaca1a0641",
+      "include": false,
+      "include_rationale": "cohort disposition=excluded_secondary_architecture; lineage role=lineage_candidate",
+      "lineage_label": "C12W_3DD9A_MR18DE",
+      "lineage_role": "lineage_candidate",
+      "sources": [
+        "cohort",
+        "lineage"
+      ]
+    },
+    {
+      "cohort_disposition": "included",
+      "cohort_label": "EL13A_MR18DE_CVT",
+      "cohort_role": "lineage_candidate",
+      "decoded_rom_sha256": "50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a",
+      "image_id": "ROMIMG:50acb08f0e913a04",
+      "include": true,
+      "include_rationale": "cohort disposition=included; lineage role=lineage_candidate",
+      "lineage_label": "EL13A_MR18DE_CVT",
+      "lineage_role": "lineage_candidate",
+      "sources": [
+        "cohort",
+        "lineage"
+      ]
+    },
+    {
+      "cohort_disposition": null,
+      "cohort_label": null,
+      "cohort_role": null,
+      "decoded_rom_sha256": "67af622b358cbac25f9c8a4fd5fbcb9a04b37c98fe110dfe8f111450f2636495",
+      "image_id": "ROMIMG:67af622b358cbac2",
+      "include": false,
+      "include_rationale": "lineage only; role=negative_control",
+      "lineage_label": "EM62B_SH7055_unrelated",
+      "lineage_role": "negative_control",
+      "sources": [
+        "lineage"
+      ]
+    },
+    {
+      "cohort_disposition": null,
+      "cohort_label": null,
+      "cohort_role": null,
+      "decoded_rom_sha256": "680be19d3483c0d6b338ee7c2f7f9ee176f75469a1393721c74142ab4daa110f",
+      "image_id": "ROMIMG:680be19d3483c0d6",
+      "include": true,
+      "include_rationale": "lineage only; role=lineage_candidate",
+      "lineage_label": "EE310_MR18DE_MT_older",
+      "lineage_role": "lineage_candidate",
+      "sources": [
+        "lineage"
+      ]
+    },
+    {
+      "cohort_disposition": "included",
+      "cohort_label": "8W83B_MR18DE_AT",
+      "cohort_role": "lineage_candidate",
+      "decoded_rom_sha256": "b515a81f80bb32993b3ccf7376792f612fc19fec2421ac462a3eceb89ef23606",
+      "image_id": "ROMIMG:b515a81f80bb3299",
+      "include": true,
+      "include_rationale": "cohort disposition=included; lineage role=lineage_candidate",
+      "lineage_label": "8W83B_MR18DE_AT",
+      "lineage_role": "lineage_candidate",
+      "sources": [
+        "cohort",
+        "lineage"
+      ]
+    },
+    {
+      "cohort_disposition": "included",
+      "cohort_label": "EL19A_MR18DE_MT",
+      "cohort_role": "reference_target",
+      "decoded_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "image_id": "ROMIMG:bfe037e8e6c389e2",
+      "include": true,
+      "include_rationale": "cohort disposition=included; lineage role=reference_target",
+      "lineage_label": "EL19A_MR18DE_MT",
+      "lineage_role": "reference_target",
+      "sources": [
+        "cohort",
+        "lineage"
+      ]
+    },
+    {
+      "cohort_disposition": null,
+      "cohort_label": null,
+      "cohort_role": null,
+      "decoded_rom_sha256": "fceae3e61f6517b1eb287c4938984498bfa5164688c3985d98baeeaaf52b04f1",
+      "image_id": "ROMIMG:fceae3e61f6517b1",
+      "include": false,
+      "include_rationale": "lineage only; role=negative_control",
+      "lineage_label": "CF48D_unrelated",
+      "lineage_role": "negative_control",
+      "sources": [
+        "lineage"
+      ]
+    }
+  ],
+  "schema": "nissan-mr18-lineage-cohort-normalized-v1",
+  "source_pins": {
+    "cohort_report": {
+      "path": "EVIDENCE\\NISSAN_ROM_FAMILY_INDEX\\MR18_TABLE_COHORT_2026-12-02.json",
+      "schema": "nissan-mr18-table-cohort-report-v1",
+      "sha256": "1de557014a871cd5f9d0d65a6a9c474d5b6cb218f0f0d7cf1e050ce8371b4bd5"
+    },
+    "function_lineage_inputs": {
+      "path": "EVIDENCE\\NISSAN_ROM_FAMILY_INDEX\\mr18_function_lineage_inputs.json",
+      "schema": "nissan-mr18-function-lineage-inputs-v1",
+      "sha256": "bb3f2325eb26f9a41c1d482bad3b6a5ac416088b1caf72e586859b91ecacb7bb"
+    }
+  }
+}
