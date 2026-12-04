@@ -56,7 +56,7 @@ Next, trace the branch-selected GBR working pair at offsets +0/+2 after `0x055DB
 
 The first draft incorrectly described the `0x14EF4` reader as part of `sub_56AAA`. The corrected target call graph is:
 - `sub_2A024` calls `sub_57E62` (reset of `FFFF8B64` state) then `sub_56AAA` (initializes a different `FFFF8A38` block and returns).
-- ROM pointer-table entry `0x2195C` contains `0x00056B38`; that stub branches into a separate handler body at `loc_56B3C`, which sets GBR to `FFFF8B64`. That handler contains the `0x14EF4` read and clamp logic. The caller that dispatches entry `0x2195C` remains unresolved.
+- ROM pointer-table entry `0x2195C` contains `0x00056B38`; that stub branches into a separate handler body at `loc_56B3C`, which sets GBR to `FFFF8B64`. That handler contains the `0x14EF4` read and clamp logic. The entry dispatcher is `sub_20DCE`, called by `INT_TRAPA62` at `0x0250A8`. At `0x02120C`, it sets a count of `0x7A` (122) and the pointer-table base `0x2187C`; its loop at `0x021210–0x021218` loads and calls each longword entry, incrementing the pointer by four. Entry `0x2195C` is `(0x2195C-0x2187C)/4 = 56`, the zero-based 57th callback. The pointer `0x00056B38` is called at iteration 56 and branches into `loc_56B3C`. Thus the call chain is `INT_TRAPA62 -> sub_20DCE -> callback table[56] -> loc_56B38 -> loc_56B3C`.
 
 The first independent byte-level consumers of the later handler state are now identified:
 - `FFFF8B70` high byte: `sub_40F18`, PC `0x041086`; shifted left two and combined with other terms before a bounded word is stored at `FFFF1000+0x14` (PC `0x041102`).
@@ -87,3 +87,10 @@ The two-entry selection is followed immediately by a target-side clamp sequence 
 - At `0x055E32–0x055E3C`, the final first value (`GBR+0x68`) is compared with original `GBR+0`; the inverted equality result is stored as a change flag at `GBR+0x97`. At `0x055E3E–0x055E4C`, the second final value (`GBR+0x6A`) is compared with original `GBR+2`; its change flag is stored at `GBR+0x98`.
 
 This pins the immediate role further: the fallback pair can feed a two-channel working pair, each member is capped by the word at `0x9184`, then floored by the word at `0x9182`, and per-member changed flags are produced. The physical meaning/units of either bound, and the downstream meaning of the final pair at `GBR+0x68/+0x6A`, remain unknown. The ROM constant values are not inferred from their addresses.
+
+
+### 0x14EF4 handler dispatch — resolved
+
+`INT_TRAPA62` calls `sub_20DCE` at `0x0250A8`. `sub_20DCE` starts its callback sweep at `0x02120C`: R13 is set to `0x7A` (122), R14 to pointer-table base `0x2187C`, and the loop at `0x021210–0x021218` loads a longword function pointer, invokes it with `jsr @r2`, increments the table pointer by four in the delay slot, decrements the count and repeats. Entry `0x2195C` is zero-based callback index `(0x2195C-0x2187C)/4 = 56` (the 57th callback). Its longword `0x00056B38` is invoked, and that stub branches to `loc_56B3C`, the handler reading `0x14EF4`. The actual execution chain is therefore `INT_TRAPA62 -> sub_20DCE -> table[56] -> loc_56B38 -> loc_56B3C`.
+
+This proves the handler's scheduler context, but does not identify the physical source/domain of the computed values or the operational meaning of the two-channel clamp.
