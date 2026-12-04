@@ -245,7 +245,7 @@
           "operation": "store later handler output R14 to FFFF8B72 (GBR+0x0E), after intervening calculations"
         }
       ],
-      "role": "upper clamp bound for first signed intermediate in paired two-channel handler calculation",
+      "role": "upper bound for channel-1 signed intermediate, subsequently used as divisor after paired range clamp; channel-1 quotient is capped and emitted to FFFF2118/FFFF211A pair",
       "paired_limits": {
         "upper_first": "0x14EF4",
         "lower_first": "0x14EF8",
@@ -323,9 +323,90 @@
           "byte": "high byte of big-endian UWORD at FFFF8B72",
           "operation": "zero extend and compare against UWORD[FFFF2BD6] at 0x04CED8; branch to 0x04CF02 otherwise"
         }
+      ],
+      "clamp_results": [
+        {
+          "pc": "0x057C1E",
+          "gbr_offset": "0x66",
+          "absolute": "FFFF8BCA",
+          "channel": 1,
+          "source": "signed first intermediate R13 clamped between UWORD[0x14EF4] upper and UWORD[0x14EF8] lower"
+        },
+        {
+          "pc": "0x057C3E",
+          "gbr_offset": "0x68",
+          "absolute": "FFFF8BCC",
+          "channel": 2,
+          "source": "signed second intermediate R14 clamped between UWORD[0x14EF6] upper and UWORD[0x14EFA] lower"
+        }
+      ],
+      "ratio_path": [
+        {
+          "channel": 1,
+          "divisor": "UWORD[FFFF8BCA]",
+          "zero_divisor_value": "0xFFFF",
+          "numerator": "UWORD[SP+0x70] * 0x6400",
+          "multiply_pc": "0x057C54",
+          "call_pc": "0x057C56",
+          "helper": "sub_21AC0",
+          "register_contract": {
+            "R0": "selected clamp value (divisor)",
+            "R1": "MUL.L product (numerator), passed from MACL in JSR delay slot"
+          },
+          "helper_operation": "signed R1/R0 division; quotient returned in R0",
+          "result_gbr_offset": "0x6E",
+          "result_address": "FFFF8BD2",
+          "stage_pc": "0x057C66"
+        },
+        {
+          "channel": 2,
+          "divisor": "UWORD[FFFF8BCC]",
+          "zero_divisor_value": "0xFFFF",
+          "numerator": "UWORD[SP+0x74] * 0x6400",
+          "multiply_pc": "0x057C74",
+          "call_pc": "0x057C76",
+          "helper": "sub_21AC0",
+          "register_contract": {
+            "R0": "selected clamp value (divisor)",
+            "R1": "MUL.L product (numerator), passed from MACL in JSR delay slot"
+          },
+          "helper_operation": "signed R1/R0 division; quotient returned in R0",
+          "result_gbr_offset": "0x70",
+          "result_address": "FFFF8BD4",
+          "stage_pc": "0x057CA8"
+        }
+      ],
+      "ratio_output_caps": [
+        {
+          "channel": 1,
+          "limit_address": "0x917E",
+          "output_gbr_offset": "0x72",
+          "output_address": "FFFF8BD6",
+          "compare_sequence": "0x057CAA-0x057CBA"
+        },
+        {
+          "channel": 2,
+          "limit_address": "0x9180",
+          "output_gbr_offset": "0x74",
+          "output_address": "FFFF8BD8",
+          "compare_sequence": "0x057CBC-0x057CCA"
+        }
+      ],
+      "output_pair": [
+        {
+          "pc": "0x057CDC",
+          "pc_delay_slot": "0x057CDE",
+          "destination": "FFFF2118",
+          "value": "min(UWORD[FFFF8BD6], UWORD[0x917E])"
+        },
+        {
+          "pc": "0x057CEC",
+          "destination": "FFFF211A",
+          "value": "min(UWORD[FFFF8BD8], UWORD[0x9180])"
+        }
       ]
     }
   ],
-  "next_step": "Trace consumers of the first and second clamp results at FFFF8BCA/FFFF8BCC, then the four byte-level readers of later outputs FFFF8B70..FFFF8B73 to establish whether they converge on a labelled subsystem boundary. Do not promote donor units or semantics.",
+  "next_step": "Trace first consumer(s) of the FFFF2118/FFFF211A output pair and independently trace final output values/flags of the 0x14ED4 fallback path. No physical units or donor labels are transferred.",
   "donor_semantics_transferred": false
 }
