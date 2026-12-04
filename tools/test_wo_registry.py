@@ -60,7 +60,7 @@ class TestWoRegistry(unittest.TestCase):
             wr.scopes_overlap(wr.normalize_scope_token("docs-only"), wr.normalize_scope_token("docs-only"))
         )
 
-    def test_rejects_ambiguous_owner_and_wrong_lane(self) -> None:
+    def test_rejects_ambiguous_owner_and_unknown_lane(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             cdir = pathlib.Path(tmp) / "CONTROL"
             cdir.mkdir()
@@ -70,7 +70,7 @@ class TestWoRegistry(unittest.TestCase):
                 wr.render_init_wo(
                     wo_id="WO70001",
                     title="Bad owner and lane",
-                    lane="git-1",
+                    lane="unknown-lane",
                     owner="current session",
                     priority="P1",
                     scope=["0x0E904"],
@@ -82,7 +82,7 @@ class TestWoRegistry(unittest.TestCase):
             )
             errs = wr.validate_repo(cdir, pins)
             joined = "\n".join(errs)
-            self.assertIn("outside lane `git-1`", joined)
+            self.assertIn("unknown `lane`", joined)
             self.assertIn("banned placeholder `owner`", joined)
 
     def test_overlapping_target_scopes_do_not_create_execution_locks(self) -> None:
@@ -164,6 +164,49 @@ class TestWoRegistry(unittest.TestCase):
                 any("WO70038.md: missing required" in e for e in forced),
                 msg="Editing a grandfathered legacy WO must force v4 metadata validation",
             )
+
+    def test_transferred_and_standalone_work_orders_validate_without_lane_id_coupling(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = pathlib.Path(tmp) / "CONTROL"
+            cdir.mkdir()
+            pins = wr.load_pins(write_sample_pins(cdir))
+            pins["lanes"]["reserve"] = {
+                "min_id": 90000, "max_id": 90033, "description": "Historical reserve"
+            }
+            pins["lanes"]["standalone"] = {
+                "min_id": 90034, "max_id": 99999, "description": "Standalone coordinator work"
+            }
+
+            # WO90024 retains its AI Studio owner lane but was assigned a reserve ID.
+            (cdir / "WO90024.md").write_text(wr.render_init_wo(
+                wo_id="WO90024", title="Transferred coordinator work",
+                lane="aistudio", owner="aistudio-sh705x-worker1",
+                priority="P1", depends_on=[], branch="main", status="CLOSED",
+            ), encoding="utf-8")
+
+            # WO90037 is active coordinator work and is deliberately outside worker FIFOs.
+            (cdir / "WO90037.md").write_text(wr.render_init_wo(
+                wo_id="WO90037", title="Standalone target investigation",
+                lane="standalone", owner="chatgpt-coordinator",
+                priority="P1", depends_on=[], branch="main", status="IN_PROGRESS",
+            ), encoding="utf-8")
+
+            queue = {"schema": "wo-queue-v1", "queues": []}
+            (cdir / "active_work_orders.md").write_text(
+                "# Active register\n\n"
+                "<!-- WO_QUEUE_DATA_START -->\n"
+                + json.dumps(queue, indent=2)
+                + "\n<!-- WO_QUEUE_DATA_END -->\n",
+                encoding="utf-8",
+            )
+
+            errors = wr.validate_repo(cdir, pins)
+            self.assertEqual(errors, [], msg=f"Unexpected validation errors: {errors}")
+
+            records = wr.load_all_wos(cdir, pins)
+            by_id = {record.wo_id: record for record in records}
+            self.assertEqual(wr.effective_queue_state(by_id["WO90037"], by_id), ("ACTIVE", []))
+            self.assertEqual(wr.compute_next_id(cdir, pins, "standalone"), 90038)
 
     def test_real_repository_wos_parse_and_validate_cleanly(self) -> None:
         real_control = wr.DEFAULT_CONTROL_DIR

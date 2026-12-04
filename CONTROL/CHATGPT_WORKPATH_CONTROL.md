@@ -15,17 +15,26 @@ The user will provide plans and observations, including material from external e
 6. Track progress across conversations by reading the repository records, not by relying on conversational recall or reconstructing the plan from scratch.
 7. Continue the broader plan after each bounded task closes. A completed first or second task is a checkpoint, not a reason to stop or restart the programme.
 
+## Current control-model mismatch and context-loss response — 2026-12-04
+
+The user's later direction is a manually prioritized, flat work-order model: work should be discoverable and available to any capable worker; the user sets priorities; ChatGPT concentrates on research and producing/maintaining useful work orders, escalating only exceptional conflicts. Avoid adding more coordinator gates, locks, artificial dependencies, FIFO micromanagement or parallel administrative registers.
+
+**This target model is not yet fully implemented in the live repository.** `CONTROL/active_work_orders.md` still describes three fixed worker FIFOs, while coordinator-owned standalone WOs exist outside them. Until a deliberate migration reconciles the register, protocol and tooling, do not claim the repository already operates as a fully flat pool. Preserve existing assigned work, but discover standalone work independently as required by `CHATGPT_CONTEXT_RECOVERY.md`.
+
+Treat every conversation as disposable execution context. For substantial tasks, persist each validated increment as soon as it is useful. Keep the checkpoint in the existing WO report: last verified result, exact output paths/commit, unfinished operation, next executable action, and remaining acceptance conditions. Do not create a second progress ledger or postpone all compilation until the final conversation.
+
 ## Required ChatGPT work loop
 
 When the user asks for status, continuation, planning or execution:
 
 1. Refresh `main` and read `CONTROL/active_work_orders.md`, `CONTROL/WORKER_PROTOCOL.md`, the current integration gate and the relevant work orders/evidence.
-2. Identify the parent objective, its ordered deliverables, completed work, in-progress work, genuine blockers and next eligible actions.
-3. Keep the parent roadmap visible in durable control/work-order records. Each child WO must state which parent deliverable it advances and what remains after it closes.
-4. Prefer the next useful existing assignment or the smallest missing package. Do not create a new WO when an existing one already owns the work.
-5. If a dependency is merely preferred context, mark it optional rather than blocking execution. If a genuine blocker exists, state the precise missing artifact or decision and continue independent work.
-6. After execution, record reproducible methods, source identities/hashes, outputs, validation, limitations and explicit completion disposition in the WO. Publish and read back according to the worker/integration protocol.
-7. Update the broader roadmap/status so the next conversation can resume from the actual next action, not from a generic project summary.
+2. Independently scan current `CONTROL/WO*.md` records for unqueued coordinator/standalone work and inspect each non-CLOSED checkpoint. The worker FIFOs are not the complete project work inventory.
+3. Identify the parent objective, its ordered deliverables, completed work, in-progress work, genuine blockers and next eligible actions.
+4. Keep the parent roadmap visible in durable control/work-order records. Each child WO must state which parent deliverable it advances and what remains after it closes.
+5. Prefer the next useful existing assignment or the smallest missing package. Do not create a new WO when an existing one already owns the work.
+6. If a dependency is merely preferred context, mark it optional rather than blocking execution. If a genuine blocker exists, state the precise missing artifact or decision and continue independent work.
+7. After each meaningful increment, record reproducible methods, source identities/hashes, outputs, validation, limitations and explicit completion disposition in the WO. Publish and read back according to the worker/integration protocol.
+8. Update the broader roadmap/status so the next conversation can resume from the actual next action, not from a generic project summary.
 
 ## Continuity and reporting rules
 
@@ -37,7 +46,7 @@ When the user asks for status, continuation, planning or execution:
 - Keep evidence, inference, hypothesis and semantic interpretation separate.
 - Do not mark a parent deliverable complete merely because its child WO is closed; evaluate the parent's full acceptance conditions.
 - Do not allow a local blocker or one completed task to erase the remaining sequence. Always state the next actionable work package and the downstream path.
-- Respect worker ownership, FIFO order, concurrent changes, integration gate and all existing safety/publication rules. This note does not override `WORKER_PROTOCOL.md`, `active_work_orders.md`, or the integration procedure.
+- Respect existing assignments and concurrent changes until the control model is deliberately migrated; do not elevate FIFO position into a technical dependency or treat the worker register as the complete inventory of open coordinator work. Respect the integration gate and publication rules. This note does not override `WORKER_PROTOCOL.md`, `active_work_orders.md`, or the integration procedure.
 - Keep responses concise, but include enough path/status information to make progress auditable.
 
 ## Expected status format

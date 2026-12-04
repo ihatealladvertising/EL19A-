@@ -6,7 +6,7 @@
 
 **Simple worker loop:** Read your own queue, choose the next useful assigned work order whose actual prerequisites are available, investigate it, record the result, publish when permitted, and continue. Do not wait for optional inputs or unrelated work. If one task is genuinely blocked, record why and continue another independent task.
 
-**Lifecycle:** `RESERVED` = assigned and available (it may remain RESERVED while being worked); `BLOCKED` = a genuine unresolved blocker; `CLOSED` = completed, published and read back. `CLAIMED` is retained for legacy records but no separate claim/status commit is required. A technically complete result may remain locally saved while publication is locked; that does not prevent further technical work.
+**Lifecycle:** `RESERVED` = assigned and available (it may remain RESERVED while being worked); `IN_PROGRESS` = an actively executing coordinator-owned standalone WO; `BLOCKED` = a genuine unresolved blocker; `CLOSED` = completed, published and read back. `CLAIMED` is retained for legacy records but no separate claim/status commit is required. A technically complete result may remain locally saved while publication is locked; that does not prevent further technical work.
 
 **Dependencies:** Use dependencies only when a specific artifact is genuinely required before work can start. Related work, preferred order and useful context are not dependencies. Treat useful later-arriving material as optional. If a listed dependency is stale or its required artifact is already available, record that fact and proceed; do not let stale metadata stop useful work. Change queue metadata only within your lane's authority.
 
@@ -19,6 +19,8 @@ Use the user's simple worker prompt:
 > You are Worker N. Follow `CONTROL/WORKER_PROTOCOL.md` and run your autonomous work loop until no eligible work remains.
 
 Run no more than one active investigation per worker slot. All three slots may work independently. Do not run duplicate sessions in the same slot.
+
+**Coordinator-owned standalone work:** The three Worker 1-3 FIFOs do not enumerate every coordinator investigation. A standalone WO (currently using the `standalone` ID range beginning at WO90034) is intentionally unqueued; its own metadata and report carry its status and checkpoint. An empty worker FIFO does not mean all project work is idle. Fresh-session recovery must scan the current `CONTROL/WO*.md` records for unqueued non-CLOSED work. This is not a fourth worker slot or another dispatch gate.
 
 ## Execution and reporting
 

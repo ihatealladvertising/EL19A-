@@ -40,7 +40,7 @@ WO_ID_RE = re.compile(r"^WO(\d+)$")
 TITLE_RE = re.compile(r"^#\s*WO(\d+)\s*[—–\-:]\s*(.+)$", re.M)
 KV_LINE_RE = lambda key: re.compile(rf"^\*\*{re.escape(key)}:\*\*\s*(.+)$", re.M)
 
-ALLOWED_STATUSES = {"RESERVED", "CLAIMED", "BLOCKED", "CLOSED"}
+ALLOWED_STATUSES = {"RESERVED", "CLAIMED", "IN_PROGRESS", "BLOCKED", "CLOSED"}
 ALLOWED_PRIORITIES = {"P0", "P1", "P2", "P3"}
 NON_LOCKING_KEYS = {"docs-only", "non-locking", "meta-only"}
 
@@ -301,7 +301,7 @@ def effective_queue_state(rec: WorkOrderRecord, by_id: Dict[str, WorkOrderRecord
         return "BLOCKED", blockers
     if waiting:
         return "WAITING_DEPS", [f"{dep} ({by_id[dep].status})" for dep in waiting]
-    if rec.status == "CLAIMED":
+    if rec.status in {"CLAIMED", "IN_PROGRESS"}:
         return "ACTIVE", []
     if rec.status == "RESERVED":
         return "READY", []
@@ -374,7 +374,7 @@ def validate_live_queues(
                 errors.append(f"{item_prefix}: owner mismatch for {wo_id}: queue={owner!r}, metadata={rec.owner!r}")
             if rec.lane != lane:
                 errors.append(f"{item_prefix}: lane mismatch for {wo_id}: queue={lane!r}, metadata={rec.lane!r}")
-            if rec.status not in {"RESERVED", "CLAIMED", "BLOCKED"}:
+            if rec.status not in {"RESERVED", "CLAIMED", "IN_PROGRESS", "BLOCKED"}:
                 errors.append(f"{item_prefix}: {wo_id} has non-runnable lifecycle {rec.status!r}")
             for dep in rec.depends_on:
                 if dep not in by_id:
@@ -472,16 +472,13 @@ def validate_repo(
 
         if rec.lane not in lanes:
             errors.append(f"{rec.path.name}: unknown `lane` {rec.lane!r} (valid: {sorted(lanes)})")
-        else:
-            lo = int(lanes[rec.lane]["min_id"])
-            hi = int(lanes[rec.lane]["max_id"])
-            if not (lo <= rec.num_id <= hi):
-                errors.append(
-                    f"{rec.path.name}: ID {rec.num_id} is outside lane `{rec.lane}` range [{lo}..{hi}]"
-                )
+        # Lane ranges allocate new IDs; they are not immutable ownership partitions.
+        # Transferred/reserved WOs may retain their original owner lane after receiving
+        # a coordinator ID. Actual worker assignment is validated against the live
+        # FIFO below, where the queue owner and lane must match the WO metadata.
 
         owner_clean = rec.owner.strip().lower()
-        if rec.status in {"CLAIMED", "CLOSED"}:
+        if rec.status in {"CLAIMED", "IN_PROGRESS", "CLOSED"}:
             if not owner_clean or owner_clean in banned_owners or "current session" in owner_clean or "this session" in owner_clean or owner_clean == "unclaimed":
                 errors.append(
                     f"{rec.path.name}: ambiguous or missing `owner` ({rec.owner!r}); "

@@ -4,18 +4,20 @@
 
 ## Mandatory recovery sequence
 
-1. Read `CONTROL/active_work_orders.md` first. It alone determines current WO ownership, status, FIFO queues and blockers.
-2. Read this file and `CONTROL/WORKER_PROTOCOL.md` for operating rules.
-3. Read `FINDINGS/INDEX.md` and `FINDINGS/README.md` for the current technical-knowledge authority and migration state.
-4. Read the current assigned WO report for each active lane only when that lane matters to the request. Read its cited dependencies only as needed.
-5. Read the relevant calibration inventory and XML baseline/build manifest before definition work. Do not infer current state from `PROJECT_STATE.md` unless its synchronization block is current; it may be historical.
-6. For technical questions, follow finding IDs to their source WOs/evidence. Chat summaries and memory are navigation aids, never technical authority.
+1. Read `CONTROL/active_work_orders.md` first for Worker 1-3 assignments, their FIFO order and genuine blockers. It is authoritative for those worker queues, not a complete inventory of every open WO.
+2. Enumerate the current `CONTROL/WO*.md` records on remote `main`. Identify unqueued coordinator/standalone WOs whose own metadata says they are not CLOSED (including `IN_PROGRESS`); read their latest checkpoints and linked outputs. Do not mistake empty worker FIFOs for an idle project, and do not mistake archived, superseded or duplicate reports for active work. Current example: `CONTROL/WO90037.md`.
+3. Read this file and `CONTROL/WORKER_PROTOCOL.md` for operating rules.
+4. Read `FINDINGS/INDEX.md` and `FINDINGS/README.md` for the current technical-knowledge authority and migration state.
+5. Read the relevant current WO report(s) and cited dependencies only as needed. Distinguish hard prerequisites from optional context.
+6. Read the relevant calibration inventory and XML baseline/build manifest before definition work. Do not infer current state from `PROJECT_STATE.md` unless its synchronization block is current; it may be historical.
+7. For technical questions, follow finding IDs to their source WOs/evidence. Chat summaries and memory are navigation aids, never technical authority.
 
 Read `CONTROL/PROJECT_KNOWLEDGE_PROCESS_REVIEW.md` as part of recovery; its latest entry records known documentation gaps, contradictions, method changes and fresh-session test results. The review log is a diagnostic aid, not a substitute for the live register or findings index.
 
 ## Source-of-truth hierarchy
 
-- Work-order lifecycle/assignment: `CONTROL/active_work_orders.md`.
+- Worker 1-3 assignment/FIFO lifecycle: `CONTROL/active_work_orders.md`.
+- Unqueued coordinator/standalone WO lifecycle and progress: the structured metadata and checkpoint in that specific `CONTROL/WO<ID>.md`; discover these by scanning current WO records, not by assuming the FIFO register lists them.
 - Execution rules: `CONTROL/WORKER_PROTOCOL.md`.
 - Calibration interpretation: `FINDINGS/INDEX.md` and linked finding/reconciliation records.
 - Raw evidence: exact linked ROM/LST, screenshot, A2L, donor, diagnostic or literature artifact.
@@ -48,10 +50,12 @@ Avoid dumping historical queues, old project-state snapshots or unrelated memory
 ## Update discipline
 
 When a session makes a material project decision or discovers a reusable technical result:
-1. Commit the exact source/report.
-2. Create/update finding and reconciliation records if calibration interpretation changes.
-3. Update the calibration inventory pointers where affected.
-4. Update the operational register only for lifecycle status and concise links.
-5. Verify GitHub readback and record commit/blob SHAs in the response.
+1. Persist each independently useful, validated increment to its authorized evidence/report path; do not defer a large compilation until the end of a conversation.
+2. Record the exact last verified checkpoint, completed outputs, unfinished operation and next executable action in the WO report.
+3. Commit the exact source/report and verify remote readback.
+4. Create/update finding and reconciliation records if calibration interpretation changes.
+5. Update the calibration inventory pointers where affected.
+6. Update the operational register only for lifecycle status and concise links.
+7. Verify GitHub readback and record commit/blob SHAs in the response.
 
 This file is a recovery guide, not a competing state register. Keep live status and technical claims in their authoritative files.
