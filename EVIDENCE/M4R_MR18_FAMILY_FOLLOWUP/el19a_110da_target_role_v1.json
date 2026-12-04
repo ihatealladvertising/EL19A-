@@ -75,13 +75,28 @@
     ],
     "compare_pc": "0x091556",
     "comparison": "R8 >= UWORD(lookup(FFFF84BE))*64",
-    "compare_operand": "U32[FFFF9714+0x58] loaded at 0x090FD4 and moved through R13/R6 into R8",
+    "compare_operand": "U32[FFFF976C] (GBR FFFF9714 + 0x58), loaded at 0x0910CE and passed via R13/R6 into sub_91510 R8",
     "guards": {
-      "R5": "U32[FFFF9714+0xBC], read at 0x09111A, must be nonzero",
-      "R7": "U8[FFFF1992], read at 0x090FBA, must be nonzero",
+      "R5": "U32[FFFF97D0] (GBR FFFF9714 + 0xBC), read at 0x09111A, must be nonzero",
+      "R7": "U32[FFFF97C8] (GBR FFFF9714 + 0xB4), read at 0x0910F2, must be nonzero. U8[FFFF1992] was a previous input to sub_915A4 and was overwritten in R7 at 0x0910F6.",
       "local": "U8[FFFF971C].bit7 must be clear",
-      "stack_arg_0": "R9 from callerSP+0 at 0x091522; must equal 1; defining store unresolved",
-      "stack_arg_4": "R13 from callerSP+4 at 0x09152C; must be nonzero; defining store unresolved"
+      "stack_arg_0": {
+        "source": "U8[FFFF1CD1]",
+        "source_load_pc": "0x09108C",
+        "source_base": "R11=FFFF1CA8, offset 0x29",
+        "stack_store_pc": "0x091096",
+        "stack_slot": "SP+3 (low byte of caller SP+0 word)",
+        "callee_read_pc": "0x091522",
+        "condition": "must equal 1"
+      },
+      "stack_arg_4": {
+        "source": "U8[FFFF85DB] (low byte of UWORD[FFFF85DA])",
+        "word_load_pc": "0x0910A0",
+        "stack_store_pc": "0x0910A8",
+        "stack_slot": "SP+6 (low byte of caller SP+4 word)",
+        "callee_read_pc": "0x09152C",
+        "condition": "must be nonzero"
+      }
     },
     "effects": {
       "local_flag6": "U8[FFFF9716]=1 on comparison true",
@@ -93,25 +108,48 @@
       {
         "caller_store_pc": "0x0910EA",
         "address": "FFFF1BC5",
-        "local_source": "GBR+6 flag"
+        "local_source": "GBR+6 flag",
+        "first_consumer": "not found in pinned direct/exact-address search"
       },
       {
         "caller_store_pc": "0x0910FE",
         "address": "FFFF1BC6",
-        "local_source": "GBR+7 flag"
+        "local_source": "GBR+7 flag",
+        "first_consumer": "not found in pinned direct/exact-address search"
       },
       {
         "caller_store_pc": "0x09110A",
         "address": "FFFF9768",
-        "local_source": "GBR+0 longword R8"
+        "local_source": "GBR+0 longword R8",
+        "first_consumer": {
+          "pc": "0x091128",
+          "source": "U32[FFFF9768]",
+          "destination": "U32[FFFF3370+0x38]",
+          "store_pc": "0x09112A",
+          "status": "first caller-side consumer verified"
+        }
       },
       {
         "caller_store_pc": "0x091114",
         "address": "FFFF1BC7",
-        "local_source": "GBR+8 status"
+        "local_source": "GBR+8 status",
+        "first_consumer": "not found in pinned direct/exact-address search"
       }
     ],
-    "downstream_readers": "independent first readers of these destinations not established"
+    "downstream_readers": "independent first readers of these destinations not established",
+    "compare_operand_absolute": "FFFF976C",
+    "compare_operand_load_pc": "0x0910CE",
+    "compare_operand_producer": {
+      "function": "sub_915A4",
+      "call_pc": "0x0910CA",
+      "pointer_argument_c": "FFFF976C",
+      "pointer_setup_pc": "0x091070",
+      "source_address": "FFFF9728",
+      "source_read_pc": "0x0917D0",
+      "destination_store_pc": "0x0917DA",
+      "source_initializer": "sub_91A4A sets FFFF9728=0xFFFFFFFF at 0x091A8E",
+      "dynamic_updates": "not yet established"
+    }
   },
   "alternate_branch": {
     "selector": "R7 = U8[FFFF1992]",
@@ -177,11 +215,12 @@
     }
   ],
   "unresolved": [
-    "Caller stack arg +0 (mode) and +4 (enable) values not traced to defining stores.",
-    "Producer and engineering domain of U32[FFFF9714+0x58] comparator operand unresolved.",
-    "Independent consumers of FFFF1BC5/FFFF1BC6/FFFF1BC7/FFFF9768 unresolved.",
-    "Upstream producer and physical meaning of alternate bank FFFF9B20+0 unresolved."
+    "Upstream dynamic producer/updates of U32[FFFF9728], which sub_915A4 copies to comparator field FFFF976C. Initializer sub_91A4A sets FFFF9728 to 0xFFFFFFFF.",
+    "Upstream state producers of selector U32[FFFF97C8] and nonzero guard U32[FFFF97D0].",
+    "Independent first readers of status/flag destinations FFFF1BC5/FFFF1BC6/FFFF1BC7.",
+    "Upstream producer and physical meaning of alternate input FFFF9B20+0 remain open."
   ],
   "donor_semantics_transferred": false,
-  "xml_changed": false
+  "xml_changed": false,
+  "caller_corrected": true
 }
