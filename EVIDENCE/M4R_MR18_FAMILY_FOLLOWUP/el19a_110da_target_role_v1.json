@@ -427,99 +427,119 @@
     "Enable gate UWORD[FFFF85DA] is read at five sites; direct GBR-relative stores do not target that absolute address. Computed/aliased or bulk initialization source remains unresolved.",
     "State gates U32[FFFF97C8] and U32[FFFF97D0] are read under GBR=FFFF9714; the direct same-base store scan found no writer, leaving external/copy/computed producer unresolved.",
     "U32[FFFF97D0] is written by sub_91802 as a composite 0/1 eligibility predicate; the precise application-specific meaning of that predicate remains open.",
-    "U32[FFFF97C8] is read as a nonzero selector by sub_90EA4; a direct store audit of all offset-0xA0 GBR writes found no store resolving to FFFF97C8. Computed pointer or block-copy producer remains open."
+    "U32[FFFF97C8] is read as a nonzero selector by sub_90EA4; a direct store audit of all offset-0xA0 GBR writes found no store resolving to FFFF97C8. Computed pointer or block-copy producer remains open.",
+    "U32[FFFF97D0] is now proven to be written by sub_91802 as a composite 0/1 eligibility predicate; its wider application-specific meaning is unknown.",
+    "U32[FFFF97C8] remains a read-only selector in direct code xrefs; a direct offset-0xA0 store audit found no same-address writer, while computed/bulk update paths remain possible."
   ],
   "donor_semantics_transferred": false,
   "xml_changed": false,
   "caller_corrected": true,
   "eligibility_gate_ffff97d0": {
-    "status": "WRITER_AND_COMPOSITE_PREDICATE_RESOLVED",
-    "caller": "sub_90EA4",
+    "status": "WRITER_RESOLVED_COMPOSITE_BOOLEAN",
+    "caller_function": "sub_90EA4",
     "callee": "sub_91802",
     "call_pc": "0x090FDC",
-    "output_pointer_setup_pc": "0x090FA6-0x090FB0",
-    "output_pointer": "FFFF97D0",
-    "pointer_stack_arg": "caller SP+0x28 / callee SP+0x50",
+    "pointer_setup_pc": "0x090FA6-0x090FB0",
+    "pointer_stack_slot": "caller SP+0x28",
+    "pointer_address": "FFFF97D0",
+    "callee_pointer_read_pc": "0x091A14",
     "store_pc": "0x091A18",
     "result_register": "R2",
-    "initialize_false_pc": "0x0919CC",
-    "set_true_pc": "0x091A0C",
+    "default_zero_pc": "0x0919CC",
+    "true_set_pc": "0x091A0C",
     "inputs": {
-      "query": "U8[FFFF84BE] in R4",
-      "current_ntc": "U8[FFFF84C1] in R5",
-      "auxiliary": "U8[FFFF852A] in R6",
-      "selector": "UWORD[FFFF1CD8] in R7 (delay slot 0x090FDE)",
+      "R4": "U8[FFFF84BE] query",
+      "R5": "U8[FFFF84C1] current AN27/F406 byte",
+      "R6": "U8[FFFF852A] auxiliary",
+      "R7": "UWORD[FFFF1CD8] loaded in caller delay slot 0x090FDE",
       "stack_bytes": [
-        "U8[FFFF974D] (caller arg+0)",
-        "U8[FFFF9798] (caller arg+4)",
-        "U8[FFFF9797] (caller arg+8)",
-        "U8[FFFF9796] (caller arg+C)",
-        "U8[FFFF9799] (caller arg+0x10)",
-        "U8[FFFF979A] (caller arg+0x14)"
+        {
+          "caller_argument": "+0",
+          "address": "FFFF974D"
+        },
+        {
+          "caller_argument": "+4",
+          "address": "FFFF9798",
+          "role": "selects threshold bank"
+        },
+        {
+          "caller_argument": "+8",
+          "address": "FFFF9797"
+        },
+        {
+          "caller_argument": "+0xC",
+          "address": "FFFF9796"
+        },
+        {
+          "caller_argument": "+0x10",
+          "address": "FFFF9799"
+        },
+        {
+          "caller_argument": "+0x14",
+          "address": "FFFF979A"
+        }
       ],
-      "internal_state": [
-        "U8[FFFF974F]",
-        "U8[FFFF9751]",
-        "U8[FFFF8424]"
-      ],
-      "threshold_alternatives": [
-        "U8[FFFF86BD..FFFF86C0] when caller arg+4 byte FFFF9798 nonzero",
-        "U8[FFFF897E..FFFF897F] when caller arg+4 byte FFFF9798 zero"
+      "state_bytes_and_thresholds": [
+        "FFFF974F",
+        "FFFF9751",
+        "FFFF8424",
+        "FFFF86BD..FFFF86C0",
+        "FFFF897E..FFFF897F"
       ]
     },
-    "semantics": "Composite 0/1 availability/eligibility predicate for the 0x110DA caller; its application-specific meaning is not established.",
-    "exact_condition": "R2 is 0 by default and becomes 1 only at 0x091A0C after the routine's branch and threshold/status tests. Preserve the individual guards; do not reduce to a single temperature test."
+    "threshold_selection": {
+      "when": "U8[FFFF9798] != 0",
+      "source": "U8[FFFF86BD..FFFF86C0]"
+    },
+    "alternate_threshold_selection": {
+      "when": "U8[FFFF9798] == 0",
+      "source": "U8[FFFF897E..FFFF897F]"
+    },
+    "interpretation": "Composite 0/1 availability/eligibility predicate for the 0x110DA caller. Broader ECU subsystem meaning is not established."
   },
   "selector_ffff97c8": {
     "read_pc": "0x0910F2",
-    "read_function": "sub_90EA4",
-    "width": "U32",
-    "required": "nonzero for the 0x110DA path",
-    "exact_address_writer": "not found in pinned direct instruction scan",
-    "direct_offset_a0_store_audit": [
+    "reader_function": "sub_90EA4",
+    "required": "nonzero",
+    "exact_address_writer": "not found in static direct xref search",
+    "offset_a0_store_audit": [
       {
         "pc": "0x035A4E",
         "function": "sub_3A4E0",
         "gbr": "FFFF870C",
-        "effective": "FFFF87AC",
-        "not_target": true
+        "effective_destination": "FFFF87AC"
       },
       {
         "pc": "0x055A4E",
         "function": "sub_55518",
         "gbr": "FFFF8A34",
-        "effective": "FFFF8AD4",
-        "not_target": true
+        "effective_destination": "FFFF8AD4"
       },
       {
         "pc": "0x0566FE",
-        "function": "loc_56B3C handler",
-        "gbr": "FFFF8B64",
-        "effective": "FFFF8C04",
-        "not_target": true
+        "function": "sub_5667C",
+        "gbr": "FFFF8A88",
+        "effective_destination": "FFFF8B28"
       },
       {
         "pc": "0x06191E",
         "function": "sub_5FA70",
         "gbr": "FFFF8E54",
-        "effective": "FFFF8EF4",
-        "not_target": true
+        "effective_destination": "FFFF8EF4"
       },
       {
         "pc": "0x091248",
         "function": "sub_90EA4",
         "gbr": "FFFF9714",
-        "effective": "FFFF97B4",
-        "not_target": true
+        "effective_destination": "FFFF97B4"
       },
       {
         "pc": "0x0BCEEA",
         "function": "sub_BCDEE",
         "gbr": "FFFF2D0C",
-        "effective": "FFFF2DAC",
-        "not_target": true
+        "effective_destination": "FFFF2DAC"
       }
     ],
-    "conclusion": "No direct same-address writer found; computed pointer and block-copy possibilities remain open."
+    "conclusion": "No direct store resolves to FFFF97C8. Computed-pointer/block-copy producer remains unresolved."
   }
 }
