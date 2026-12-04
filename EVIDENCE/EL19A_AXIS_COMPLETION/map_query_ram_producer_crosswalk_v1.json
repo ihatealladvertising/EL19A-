@@ -3,8 +3,8 @@
   "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
   "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
   "output_path": "EVIDENCE/EL19A_AXIS_COMPLETION/map_query_ram_producer_crosswalk_v1.tsv",
-  "row_count": 10,
-  "scope": "Additive joined index for eight recurring query cells plus the FFFF98D8 and FFFF2284 source-side RAM dependencies found while tracing FFFF345E. The original map-reader query register remains unchanged.",
+  "row_count": 11,
+  "scope": "Additive joined index for eight recurring query cells plus FFFF98D8, FFFF2284 and FFFF28F8 dependencies found while tracing the FFFF345E source chain. The original map-reader query register remains unchanged.",
   "input_sources": {
     "map_reader_query_register_v1": "1830cf391e0757a5686b7fe1185c7827dccfed57",
     "WO65056": "db0d792dfd27d198491c20c2b6de83c0e317983e",
@@ -32,7 +32,8 @@
     "WO65401": "66f25ac14ec36acc3c1cb8ca066d826b38125737",
     "FFFF98D8_report_v1": "1d7bdd7cfa996dcff9db8f4dbb712568e8506a65",
     "FFFF98D8_report_v2": "8c88d2d7833d2c34fe10a308fc7fbf3849f4c60c",
-    "FFFF2284_2286_address_correction": "dc2d1c324665cb37d76c58680bc3f54ec14fc458"
+    "FFFF2284_2286_address_correction": "dc2d1c324665cb37d76c58680bc3f54ec14fc458",
+    "FFFF28F8_report": "c982eb7488b827c83c339df9b16500b7ca65f89e"
   },
   "explicit_limits": [
     "FFFF85DA's PID 0x0C same-cell association is not a universal axis conversion; timer-derived query remains raw in table contexts.",
@@ -41,6 +42,7 @@
     "No donor A2L labels, units or conversions are imported into the target definition.",
     "FFFF98D8 is now traced as a snapshot copy of FFFF998E; FFFF998E has two documented conditional writer paths (one from FFFF2284, one via sub_21AC0). The upstream FFFF2284 producer and snapshot freshness ordering remain unresolved.",
     "FFFF2284 now has a confirmed UWORD producer at 0x6F866 in the loc_6F69E weighted-lookup/clamp cascade. Its upstream inputs and the scheduling of the FFFF998E writer alternatives remain unresolved.",
-    "The old FFFF23B8 / FFFF23BC effective-address claims at 0x6F866 / 0x6F7D0 are superseded by corrected UWORD destinations FFFF2284 / FFFF2286."
+    "The old FFFF23B8 / FFFF23BC effective-address claims at 0x6F866 / 0x6F7D0 are superseded by corrected UWORD destinations FFFF2284 / FFFF2286.",
+    "FFFF28F8 has a confirmed UWORD writer at 0x6F696. Its raw expression is max(0x8000, min(U16[FFFF28FA], lookup_0x10A34(query=U16[FFFF9878], axis=0x109B4))); FFFF28FA is updated by ROM[0x9684] according to FFFF1E07.bit4. Physical meanings and upstream producers remain unresolved."
   ]
 }
