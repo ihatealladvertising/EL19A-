@@ -6,7 +6,6 @@ on:
     paths:
       - "tools/sh7058_cross_rom_scanner.py"
       - "tools/context_aware_scantool.py"
-      - "tools/context_aware_scantool.py"
       - "tools/test_sh7058_cross_rom_scanner.py"
       - "tools/sh705x_rom_loader.py"
       - "tools/osiris_rom_inspector.py"
@@ -69,7 +68,6 @@ on:
       - "lib/romtool/evidence_graph.py"
       - "tests/test_evidence_graph.py"
       - "tests/test_context_scan.py"
-      - "tests/test_context_aware_scantool.py"
       - "tests/test_context_aware_scantool.py"
       - "lib/romtool/application_context.py"
       - "lib/romtool/external_nissan_catalogue.py"
@@ -97,7 +95,6 @@ on:
     paths:
       - "tools/sh7058_cross_rom_scanner.py"
       - "tools/context_aware_scantool.py"
-      - "tools/context_aware_scantool.py"
       - "tools/test_sh7058_cross_rom_scanner.py"
       - "tools/sh705x_rom_loader.py"
       - "tools/osiris_rom_inspector.py"
@@ -160,7 +157,6 @@ on:
       - "lib/romtool/evidence_graph.py"
       - "tests/test_evidence_graph.py"
       - "tests/test_context_scan.py"
-      - "tests/test_context_aware_scantool.py"
       - "tests/test_context_aware_scantool.py"
       - "lib/romtool/application_context.py"
       - "lib/romtool/evidence/provider.py"
@@ -196,8 +192,6 @@ jobs:
         run: >
           python3 -m py_compile
           tools/sh7058_cross_rom_scanner.py
-          tools/context_aware_scantool.py
-          tests/test_context_aware_scantool.py
           tools/context_aware_scantool.py
           tests/test_context_aware_scantool.py
           tools/test_sh7058_cross_rom_scanner.py

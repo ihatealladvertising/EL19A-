@@ -49,6 +49,11 @@ class ContextAwareScanCliTests(unittest.TestCase):
         }
         return scan_doc, catalogue
 
+    def test_parser_uses_unknown_profile_and_file_offset_defaults(self):
+        args = cli._parser().parse_args(["--rom", "target.bin", "--out-dir", "out"])
+        self.assertEqual(args.profile, "UNKNOWN")
+        self.assertEqual(args.address_space, "file_offset")
+
     def test_minimal_run_writes_catalogue_dossier_and_manifest(self):
         decoded = bytes(range(256)) * 4
         with tempfile.TemporaryDirectory() as directory:
