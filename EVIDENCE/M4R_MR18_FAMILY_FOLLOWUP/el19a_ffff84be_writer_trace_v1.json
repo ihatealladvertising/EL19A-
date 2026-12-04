@@ -104,6 +104,20 @@
       "alias_code_reference": "No explicit instruction reference to FFFFB6F0 found by whole-listing exact text search.",
       "dynamic_indexed_consumer": "Not excluded; this static exact-address pass does not resolve a derived-base/indexed reader.",
       "result": "No demonstrated write-through from descriptor alias FFFFB6F0 to FFFF84BE."
+    },
+    "table_bytes": 1096,
+    "table_rom_end_exclusive": "0x17118",
+    "copy_implementation": {
+      "helper": "sub_24EA8",
+      "setup_pc_range": "0x024F08-0x024F14",
+      "loop_start_pc": "0x024F16",
+      "source_register": "R5",
+      "destination_register": "R6",
+      "copy_width_bytes": 4,
+      "source_increment": "R5 += 4 in delay slot at 0x024F22",
+      "destination_increment": "R6 += 4 at 0x024F1A",
+      "stop_condition": "R6>= FFFFB A64",
+      "table_size_bytes": 1096
     }
   },
   "readers": [
