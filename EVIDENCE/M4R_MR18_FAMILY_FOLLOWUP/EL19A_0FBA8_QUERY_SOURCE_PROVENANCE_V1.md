@@ -116,7 +116,7 @@ The xref's own method-limit declaration is material: computed pointers, pointer 
 
 ## 5. Crosswalk disposition
 
-WO90029 also exposes an important contrasting example: target axis `0x0E09A` has an exact raw numeric vector match `[0,32,64,96,128,160,192,224]` to M4R axis `ldp_tco_ip_nr_mpl` in both M4R versions. The M4R A2L associates that donor axis with input quantity `tco`, °C, and `ip_nr_mpl` characteristics. But the target reader's query source is `FFFF85A9`, whose separate target-side lineage is timer/rate-derived and has unresolved engineering units. This is a concrete example of why even exact raw-axis equality must not transfer a donor's physical label.
+WO90029 also exposes an important contrasting example: target axis `0x0E09A` has an exact raw numeric vector match `[0,32,64,96,128,160,192,224]` to M4R axis `ldp_tco_ip_nr_mpl` in both M4R versions. The M4R A2L associates that donor axis with input quantity `tco`, °C, and `ip_nr_mpl` characteristics. The target reader call at 0x04DB1A uses R6 = U8[FFFF849A], loaded from GBR=FFFF8498 at 0x04DAD4–0x04DAD6. The separate FFFF85A9 read at 0x04DB16 is into R0 and feeds later arithmetic, not the query register. This is a concrete example of why even exact raw-axis equality must not transfer a donor's physical label.
 
 For `0x0FBA8`, the four M4R-712 candidates instead describe RPM/static-error-difference axes. The EL19A query formula is structurally compatible with a difference calculation, but the unknown `FFFF97C4` source prevents an RPM promotion. Keep all crosswalk matches structural-only.
 
@@ -133,3 +133,10 @@ Reused without repetition:
 **Stop boundary:** no producer for `FFFF97C4` is proven. A future continuation needs a concrete dynamic-pointer, block-copy, or alternate-context write lead. Do not repeat the global xref or broaden into a new RAM census solely to search for one.
 
 **No target ROM, LST, axis-vector, query-register, address-register, XML, donor A2L, calibration image, or shared index was modified.**
+
+
+## Addendum — corrected 0x0E09A target query register (2026-12-04)
+
+Direct LST reconciliation shows that sub_4DAB0 sets GBR to FFFF8498, reads U8[FFFF849A] at 0x4DAD4, zero-extends it into R6 at 0x4DAD6, then retains R6 through the second sub_22EFC call at 0x4DB1A for curve 0x0EBE8 / axis 0x0E09A. The helper uses R6 as its UBYTE query. The FFFF85A9 read at 0x4DB16 is a separate R0 input for following arithmetic.
+
+The upstream producer and physical units for FFFF849A remain unresolved. Exact raw-vector equality with M4R ldp_tco_ip_nr_mpl remains structural-only and does not prove a coolant-temperature target axis.
