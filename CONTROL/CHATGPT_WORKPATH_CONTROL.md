@@ -17,9 +17,9 @@ The user will provide plans and observations, including material from external e
 
 ## Current control-model mismatch and context-loss response — 2026-12-04
 
-The user's later direction is a manually prioritized, flat work-order model: work should be discoverable and available to any capable worker; the user sets priorities; ChatGPT concentrates on research and producing/maintaining useful work orders, escalating only exceptional conflicts. Avoid adding more coordinator gates, locks, artificial dependencies, FIFO micromanagement or parallel administrative registers.
+The user's direction is a manually prioritized, flat work-order model: any capable worker can claim any OPEN task; the user sets priorities. ChatGPT should perform as much research, implementation, documentation, testing and integration as its available workspace/tools practically allow, then hand off only the individual operations that genuinely require a complete local workspace (for example, local ROM/LST/A2L access, full-runtime builds, exhaustive scripts or desktop RomRaider validation). ChatGPT remains responsible for architecture, acceptance and review of the handoff. Avoid coordinator gates, separate locks, artificial dependencies, FIFO micromanagement or parallel administrative registers.
 
-**Flat-pool pickup is the operational policy for structured work orders.** Any worker may pick any `RESERVED` WO regardless of original owner or ID lane; `IN_PROGRESS` plus current `owner` identifies the single active executor. The protected `CONTROL/active_work_orders.md` still contains an empty FIFO block and contradictory legacy dispatch prose; do not use that file as a work gate. It has not been edited because it is protected. The remaining inconsistency is documented and must be reconciled only through an authorized maintenance path.
+**Flat-pool claiming is the operational policy.** New work orders use `OPEN` with an empty owner. A worker claims by committing `status=IN_PROGRESS` and its unique `owner` to `main`; the claim is effective only after that commit is pushed and visible. Legacy `RESERVED` records remain claimable during migration. `CONTROL/active_work_orders.md` is a protected empty legacy FIFO artifact, not a work-selection or claiming authority.
 
 Treat every conversation as disposable execution context. For substantial tasks, persist each validated increment as soon as it is useful. Keep the checkpoint in the existing WO report: last verified result, exact output paths/commit, unfinished operation, next executable action, and remaining acceptance conditions. Do not create a second progress ledger or postpone all compilation until the final conversation.
 
@@ -28,7 +28,7 @@ Treat every conversation as disposable execution context. For substantial tasks,
 When the user asks for status, continuation, planning or execution:
 
 1. Refresh `main` and read `CONTROL/WORKER_PROTOCOL.md`, the current integration gate and the relevant work orders/evidence. Read `CONTROL/active_work_orders.md` only to recognize its protected, empty legacy FIFO compatibility status; do not use it to select or exclude work.
-2. Run `python tools/wo_registry.py discover-open` when a local checkout is available (otherwise inspect current `CONTROL/WO*.md` records). Choose any structured `RESERVED` WO consistent with user priorities and genuine hard prerequisites, regardless of former worker, owner or ID namespace. Treat `IN_PROGRESS` as owned; do not duplicate it. Legacy/unstructured candidates require source reconciliation before treating them as executable work.
+2. Run `python tools/wo_registry.py discover-open` when a local checkout is available (otherwise inspect current `CONTROL/WO*.md` records). Choose any structured `OPEN` WO consistent with user priorities and genuine hard prerequisites, regardless of former worker, owner or ID namespace. Publish `IN_PROGRESS` plus a unique owner to `main` before investigating. Treat another owner's `IN_PROGRESS` as owned; do not duplicate it. Legacy/unstructured candidates require source reconciliation before treating them as executable work.
 3. Identify the parent objective, its ordered deliverables, completed work, in-progress work, genuine blockers and next eligible actions.
 4. Keep the parent roadmap visible in durable control/work-order records. Each child WO must state which parent deliverable it advances and what remains after it closes.
 5. Prefer the next useful existing assignment or the smallest missing package. Do not create a new WO when an existing one already owns the work.
@@ -46,7 +46,7 @@ When the user asks for status, continuation, planning or execution:
 - Keep evidence, inference, hypothesis and semantic interpretation separate.
 - Do not mark a parent deliverable complete merely because its child WO is closed; evaluate the parent's full acceptance conditions.
 - Do not allow a local blocker or one completed task to erase the remaining sequence. Always state the next actionable work package and the downstream path.
-- Respect existing assignments and concurrent changes until the control model is deliberately migrated; do not elevate FIFO position into a technical dependency or treat the worker register as the complete inventory of open coordinator work. Respect the integration gate and publication rules. This note does not override `WORKER_PROTOCOL.md`, `active_work_orders.md`, or the integration procedure.
+- Respect existing assignments and concurrent changes until the control model is deliberately migrated; do not elevate FIFO position into a technical dependency or treat the worker register as the complete inventory of open coordinator work. Respect the integration gate and publication rules. This note is implemented by `WORKER_PROTOCOL.md` and `INTEGRATION_PROCEDURE.md`; the protected empty `active_work_orders.md` is not a dispatch authority.
 - Keep responses concise, but include enough path/status information to make progress auditable.
 
 ## Expected status format
@@ -56,7 +56,7 @@ For a broad plan, report:
 2. **Deliverables in order**, each marked complete / partial / active / blocked / not started
 3. **Evidence and exact repository locations** supporting each status
 4. **Current bottleneck(s)**, distinguishing hard prerequisites from optional context
-5. **Next work order/action**, including owner and queue position where relevant
+5. **Next work order/action**, including status and owner where relevant
 6. **What remains after that action**, so the broader path stays visible
 
 ## Current application

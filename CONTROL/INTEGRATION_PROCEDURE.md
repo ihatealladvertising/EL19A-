@@ -2,12 +2,12 @@
 
 **Purpose:** Publish completed technical work safely to shared `main`. This procedure protects repository integrity; it must not slow or gate technical investigation.
 
-**Authority:** `CONTROL/INTEGRATION_STATUS.md` is the publication gate. `CONTROL/active_work_orders.md` is the assignment and lifecycle authority. `CONTROL/WORKER_PROTOCOL.md` governs investigation and reporting.
+**Authority:** `CONTROL/INTEGRATION_STATUS.md` is the publication gate. `CONTROL/WO*.md` structured metadata is the assignment and lifecycle authority; `CONTROL/active_work_orders.md` is a protected empty legacy artifact. `CONTROL/WORKER_PROTOCOL.md` governs investigation and reporting.
 
 ## Worker behavior
 
 1. Continue technical work regardless of gate state. A publication lock is not a work stop.
-2. Before publishing, fetch latest `main` and read `CONTROL/INTEGRATION_STATUS.md`.
+2. Before publishing, fetch latest `main` and read `CONTROL/INTEGRATION_STATUS.md`. Do not use or edit the protected empty FIFO file.
 3. If **LOCKED**, do not stage, commit, push or edit the remote register. Preserve the completed report and outputs locally, mark the WO publication-pending in its report/handoff, and continue independent assigned work. A separate pending-publication ledger is optional, not required.
 4. If **UNLOCKED**, publish the complete authorized output set to `main`. This applies equally to Workers 1, 2 and 3; no worker has a local-only publication restriction.
 5. Publish reports and required evidence/findings before changing the WO lifecycle to CLOSED.

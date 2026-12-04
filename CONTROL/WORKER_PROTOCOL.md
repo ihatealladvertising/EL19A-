@@ -4,9 +4,9 @@
 
 **Assignment source:** The work pool is the set of current `CONTROL/WO*.md` records. Use `python tools/wo_registry.py discover-open` as a read-only discovery view, then inspect the WO itself. `CONTROL/active_work_orders.md` still contains an empty, protected legacy FIFO block; it is not a dispatch gate under the user-directed flat model. `WO_META.lane` is an ID/allocation namespace, not an execution restriction.
 
-**Simple worker loop:** Read the global non-closed discovery view, then choose any useful structured `RESERVED` WO consistent with user-set priorities and available hard prerequisites, regardless of its original owner or lane. Before starting, refresh that WO from `main`; change it to `IN_PROGRESS` and set `owner` to the executing worker. Do not duplicate a WO already `IN_PROGRESS` under another active owner. If one task is genuinely blocked, record the precise blocker and take another independent `RESERVED` WO.
+**Simple worker loop:** Read `python tools/wo_registry.py discover-open` (or inspect current `CONTROL/WO*.md` files on `main`). Choose any `OPEN` WO consistent with user priorities; legacy `RESERVED` records remain claimable during migration. To claim, refresh `main`, change the WO to `IN_PROGRESS`, set `owner` to your unique worker/session ID, then publish that metadata change to `main` using a normal non-force commit/push. Start only after the claim is visible on `main`. The first successful fast-forward push wins. If your push is rejected, refresh `main`: if another owner has set that WO to `IN_PROGRESS`, abandon your claim and choose another `OPEN` WO; do not rebase or overwrite the winning claim. Otherwise reconcile the unrelated main change, rerun affected checks and retry once.
 
-**Lifecycle:** `RESERVED` = globally available for pickup by any worker; the recorded owner may be the creator or previous coordinator and does not reserve the task. `IN_PROGRESS` = actively being executed by the worker named in `owner`; treat this as the single active owner for that WO. `BLOCKED` = a genuine unavailable prerequisite or authorization blocker. `CLOSED` = completed, published and read back. `CLAIMED` is a legacy state; inspect its checkpoint and owner before resuming or taking it over. A publication lock never blocks technical work or local preparation.
+**Lifecycle:** `OPEN` = globally available; `owner` must be empty. `IN_PROGRESS` = claimed by the one worker named in `owner`; this state is the claim record. `BLOCKED` = a genuine unavailable prerequisite or authorization blocker. `CLOSED` = completed, published and read back. `RESERVED` is a legacy synonym for `OPEN` and remains claimable during migration; do not create new `RESERVED` WOs. `CLAIMED` is older legacy state; inspect its checkpoint/owner before taking it over. No lease, queue, manager approval or separate claim registry is used.
 
 **Dependencies:** Use `depends_on` only when a specific artifact is genuinely required before work can start. Related work, preferred order and useful context are not dependencies. Treat useful later-arriving material as optional. If a listed dependency is stale or its required artifact is already available, record that fact and proceed. There is no FIFO-order dependency and no worker-lane permission boundary.
 
@@ -16,22 +16,22 @@
 
 Use the user's simple worker prompt:
 
-> You are Worker N. Follow `CONTROL/WORKER_PROTOCOL.md`, inspect `python tools/wo_registry.py discover-open`, and work on any available `RESERVED` WO consistent with user priorities. Continue with another independent WO when useful work remains.
+> You are Worker N. Follow `CONTROL/WORKER_PROTOCOL.md`, inspect `python tools/wo_registry.py discover-open`, and claim any `OPEN` WO consistent with user priorities. Publish `OPEN` → `IN_PROGRESS` with your unique owner ID before investigating; a rejected claim push means refresh `main` and do not duplicate another owner's claim.
 
-Workers may pick any `RESERVED` WO regardless of original worker, owner or lane. Keep one active owner per individual WO, not one task per worker slot. Do not start a duplicate session on a WO already `IN_PROGRESS` under another active owner.
+Workers may claim any `OPEN` (or legacy `RESERVED`) WO regardless of original worker, owner or lane. Keep one active WO per worker and one active owner per WO. Do not start a duplicate session on a WO already `IN_PROGRESS` under another active owner.
 
 **Standalone and transferred work:** `standalone`, `reserve`, `aistudio`, `git-1` and `git-2` are historical WO ID/allocation namespaces, not execution lanes. Every structured `RESERVED` WO is in the same pool, including coordinator-created, transferred and formerly unqueued work. The empty legacy FIFO block is retained only for compatibility; no separate coordinator queue or worker dispatch gate exists.
 
 ## Execution and reporting
 
-1. Run `python tools/wo_registry.py discover-open` where a checkout is available (otherwise inspect current WO records on `main`). Choose any structured `RESERVED` WO according to user priority; do not filter by owner, ID namespace or former FIFO. Read its objective and only the source material needed to execute it.
+1. Run `python tools/wo_registry.py discover-open` where a checkout is available (otherwise inspect current WO records on `main`). Choose any structured `OPEN` WO (or legacy `RESERVED` WO) according to user priority; do not filter by owner, ID namespace or former FIFO. Claim it by publishing `IN_PROGRESS` plus your unique `owner` to `main` before investigation. If another owner wins the push, stop that task and choose another. Read only the source material needed for the selected objective.
 2. Confirm its objective, scope, expected outputs and stop condition. Do not expand scope merely because adjacent questions arise.
 3. Perform the technical investigation. Prefer direct target evidence; keep observation, inference, hypothesis and unresolved boundary distinct.
 4. Write the substantive result to `CONTROL/WO<ID>.md` and create the specifically useful supporting evidence files authorized by the WO. Include exact source paths, hashes/addresses/PCs where relevant, commands or method, result, confidence, limitations and changed paths.
 5. Read back the report and required outputs. Check that they exist and contain the expected data. Do not claim a file was written or verified unless it was actually read back.
 6. Record a concise findings disposition: **PROMOTE** if the result materially changes calibration interpretation; **RECONCILE** if it corrects or qualifies an existing finding; otherwise **RECORD_ONLY**. Do not create formal FND/REC records for routine traces or negative results that do not change a material claim. Preserve uncertainty rather than forcing a conclusion.
-7. Check the integration gate before publishing. If UNLOCKED, publish authorized files and the WO lifecycle update (`IN_PROGRESS`/active owner when picked up; `CLOSED` only after required outputs are read back). If LOCKED or unreadable, save the complete local result, report it as publication-pending, and continue with another independent WO. Do not edit the protected legacy FIFO register merely to claim work.
-8. Continue until no useful priority-aligned `RESERVED` WO remains or every remaining candidate has a genuine prerequisite/blocker. In the handoff, state completed work, paths, publication/readback status and any real blocker.
+7. Check the integration gate before publishing. If UNLOCKED, publish authorized files and WO lifecycle updates (`IN_PROGRESS`/owner when claiming; `OPEN`/empty owner when releasing; `CLOSED` only after required outputs are read back). If LOCKED or unreadable, save the complete local result and report it as publication-pending. Do not edit the protected legacy FIFO register.
+8. Continue until no useful priority-aligned `OPEN` WO remains or every remaining candidate has a genuine prerequisite/blocker. In the handoff, state completed work, paths, publication/readback status and any real blocker.
 
 All workers have the same execution and publication rights. No worker is confined to its historic slot or ID-allocation lane.
 
@@ -158,7 +158,7 @@ The acceptance test is whether a competent investigator without conversation acc
 
 ## ChatGPT context recovery
 
-A fresh ChatGPT session must follow `CONTROL/CHATGPT_CONTEXT_RECOVERY.md`. Start with current WO discovery using `python tools/wo_registry.py discover-open` where available, then this protocol and the findings index; inspect structured RESERVED and IN_PROGRESS reports before choosing work. Do not use the protected empty FIFO file as a dispatch gate. Do not treat saved memory, chat summaries or stale `PROJECT_STATE.md` snapshots as authoritative. Never claim repository state without current readback.
+A fresh ChatGPT session must follow `CONTROL/CHATGPT_CONTEXT_RECOVERY.md`. Start with current WO discovery using `python tools/wo_registry.py discover-open` where available, then this protocol and the findings index; inspect structured OPEN, legacy RESERVED and IN_PROGRESS reports before choosing work. Do not use the protected empty FIFO file as a dispatch gate. Do not treat saved memory, chat summaries or stale `PROJECT_STATE.md` snapshots as authoritative. Never claim repository state without current readback.
 
 ## Semantic evidence workstream
 
@@ -203,7 +203,7 @@ Rank semantic tests by expected information gain across competing hypotheses, no
 
 - **UNLOCKED:** publish your authorized report/evidence and update the relevant WO's own lifecycle metadata on `main`. Use explicit paths, fetch the latest version before editing shared files, preserve concurrent changes, and read back every published file.
 - **LOCKED or unreadable:** do not stage, commit, push or edit the protected shared register. Save the complete local result, mark it publication-pending in your WO/handoff, and continue with another independent technical task. Do not create a mandatory local ledger or stop work.
-- The gate controls publication only. It never blocks investigation, analysis, local report preparation or selection of any available `RESERVED` work.
+- The gate controls publication only. It never blocks investigation, analysis, local report preparation or selection of any available `OPEN` work.
 - Any worker may publish its authorized work on a picked-up WO when the gate is UNLOCKED. No extra coordinator approval is needed for routine publication within the WO's scope.
 - Use `main` only. Do not create branches or PRs; do not force-push, rewrite history, or use broad add/cleanup/reset operations.
 - Before changing a WO report or its metadata, fetch its latest version and edit only the authorized WO/evidence paths. Do not edit the protected `active_work_orders.md` compatibility register. If a write is rejected, fetch again, reconcile concurrent changes and retry once. If it still fails, preserve the local result and report the exact error.
@@ -213,9 +213,9 @@ Rank semantic tests by expected information gain across competing hypotheses, no
 ## Closeout and stop conditions
 
 - CLOSED — BOUNDED COMPLETE means the issued question was answered to its stated boundary, including a supported negative or unresolved external endpoint.
-- BLOCKED is reserved for a genuinely unavailable required input/dependency. Explain the exact missing item and continue with another independent `RESERVED` WO when possible.
+- BLOCKED is reserved for a genuinely unavailable required input/dependency. Explain the exact missing item and continue with another independent `OPEN` WO when possible.
 - Do not leave a bounded, completed investigation active merely because physical semantics or a later external endpoint remain unknown.
-- Stop only when no useful priority-aligned `RESERVED` WO remains, a genuine technical/authorization blocker prevents safe work, or a repository write fails after one safe retry. Do not wait for another worker.
+- Stop only when no useful priority-aligned `OPEN` WO remains, a genuine technical/authorization blocker prevents safe work, or a repository write fails after one safe retry. Do not wait for another worker.
 
 ## Protected and user-owned material
 
@@ -229,9 +229,9 @@ In particular, using youtube videos.txt is a user-owned local file and must rema
 
 | Metadata | Meaning |
 |---|---|
-| `status=RESERVED` | Globally available for pickup by any worker |
-| `status=IN_PROGRESS` | One active execution; `owner` names the current executor |
+| `status=OPEN` | Globally available; `owner` is empty |
+| `status=IN_PROGRESS` | Claimed by one worker; `owner` names that executor |
+| `status=RESERVED` | Legacy claimable equivalent of OPEN; do not create new ones |
 | `lane` | ID/allocation namespace only; not an execution restriction |
-| `owner` on a RESERVED WO | Creator/previous owner metadata; not an exclusive reservation |
 
-One active owner per individual WO prevents duplicate execution. A worker can take any `RESERVED` WO, regardless of former worker, owner or lane. Any worker may identify useful follow-on work, but do not create unnecessary WOs or dependency chains.
+The work-order commit on `main` is the claim record. A normal non-force push is fast-forward-only: concurrent claims from the same base cannot both win. The losing worker refreshes `main`; if the WO is now `IN_PROGRESS` under another owner, it abandons that claim and picks another `OPEN` WO. No separate registry, lease, lock, FIFO or coordinator approval is needed.

@@ -5,7 +5,7 @@
 ## Mandatory recovery sequence
 
 1. Read current `CONTROL/WO*.md` discovery from remote `main`. `CONTROL/active_work_orders.md` is a protected, empty legacy FIFO artifact and is not a work-selection gate under the flat-pool policy.
-2. Run `python tools/wo_registry.py discover-open` when a local checkout is available; otherwise inspect current `CONTROL/WO*.md` files on remote `main`. Choose from structured `RESERVED` WOs according to user priority and real hard prerequisites. Treat `IN_PROGRESS` as owned and do not duplicate it. Legacy/unstructured entries are historical candidates requiring source reconciliation, not confirmed live assignments. Recent sequence `WO90037`–`WO90039` is CLOSED; verify the published evidence before starting any related follow-on work.
+2. Run `python tools/wo_registry.py discover-open` when a local checkout is available; otherwise inspect current `CONTROL/WO*.md` files on remote `main`. Choose from structured `OPEN` WOs according to user priority and real hard prerequisites; legacy `RESERVED` WOs remain claimable during migration. Claim by publishing `IN_PROGRESS` plus a unique owner to `main` before investigation. Treat another owner's `IN_PROGRESS` as owned and do not duplicate it. Legacy/unstructured entries are historical candidates requiring source reconciliation, not confirmed live assignments. Recent sequence `WO90037`–`WO90039` is CLOSED; verify the published evidence before starting any related follow-on work.
 3. Read this file and `CONTROL/WORKER_PROTOCOL.md` for operating rules.
 4. Read `FINDINGS/INDEX.md` and `FINDINGS/README.md` for the current technical-knowledge authority and migration state.
 5. Read the relevant current WO report(s) and cited dependencies only as needed. Distinguish hard prerequisites from optional context.
@@ -17,7 +17,7 @@ Read `CONTROL/PROJECT_KNOWLEDGE_PROCESS_REVIEW.md` as part of recovery; its late
 ## Source-of-truth hierarchy
 
 - Work-order lifecycle and active owner: structured metadata and the checkpoint in each `CONTROL/WO<ID>.md`.
-- Work selection: structured `RESERVED` WOs form one global pool. `active_work_orders.md` is an empty legacy FIFO compatibility artifact, not a second authority or a dispatch gate.
+- Work selection: structured `OPEN` WOs form one global claim pool; legacy `RESERVED` WOs remain claimable during migration. `active_work_orders.md` is an empty legacy FIFO compatibility artifact, not a second authority or a dispatch gate.
 - Execution rules: `CONTROL/WORKER_PROTOCOL.md`.
 - Calibration interpretation: `FINDINGS/INDEX.md` and linked finding/reconciliation records.
 - Raw evidence: exact linked ROM/LST, screenshot, A2L, donor, diagnostic or literature artifact.
