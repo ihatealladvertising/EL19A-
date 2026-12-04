@@ -141,3 +141,15 @@ A PASS requires that the live register, operating protocol, findings/reconciliat
 - `CONTROL/WO90015.md` status is now canonical `CLOSED`, with remote paths, row counts, hashes and the ZIP-summary caveat documented. `CONTROL/CROSS_ROM_CALIBRATION_INTELLIGENCE_PLAN.md` §14 records the completion in commit `6c81bfeea928a7133672dbb5190e2e88c0d6ba2d`.
 - Technical boundary remains unchanged: no table physical names, units, conversions, semantic-equivalence claims, target proof or calibration-evolution events were promoted. No ROM binaries, calibration XMLs, matcher outputs or the protected FIFO compatibility artifact were changed.
 - Work-Order Metadata Validation run 894 (`47344711833`) succeeded on closeout commit `726289cc54de097993c21e1b7cde10eb0a795f6e`: metadata validation, focused standalone/transferred registry regressions, full work-order registry tests, legacy metadata sidecar tests and read-only discovery all passed. Discovery returned 71 non-closed candidates: 1 structured (`WO70130` CLAIMED), 70 legacy/unstructured, 0 malformed; WO90015 is absent because it is CLOSED.
+
+
+## Review entry — 2026-12-04 (ChatGPT incremental execution reliability implementation)
+
+- **Trigger:** User reported repeated task/interruption failures and asked for the fix to be implemented before context loss.
+- **Changes:** Added an explicit execution contract to `CONTROL/CHATGPT_WORKPATH_CONTROL.md` and an interruption/checkpoint recovery procedure to `CONTROL/CHATGPT_CONTEXT_RECOVERY.md`. Both were published and read back from remote `main`.
+- **Operational rules:** Declare WO/increment/boundary before technical investigation; keep each increment independently verifiable; checkpoint in the existing WO before the next major increment or broad fetch; use narrow source reads; treat tool truncation as missing evidence; recover from verified `main` checkpoints rather than chat memory.
+- **Context visibility:** No live context/token meter is available to ChatGPT. GREEN/AMBER/RED are qualitative control signals only; no percentage or remaining-token estimate is claimed.
+- **Design constraint:** No new queue, progress ledger, integration gate, worker lane or artificial dependency was introduced. Existing WOs remain the durable checkpoints.
+- **Publication:** Workpath control commit `14cf5b006690e08f60c4217f39bb6065416d6486`; context recovery commit `acde74027e539ecd6a072cf3c8f933b4190b7279`. Both complete files were fetched back and blob SHAs matched.
+- **Acceptance:** **PARTIAL / NOT YET TESTED.** A separate clean conversation must demonstrate recovery of a live WO and continuation from its verified checkpoint without repeating completed work. The instructions being published are not themselves proof that the workflow survives a real interruption.
+- **Technical scope:** No ROM, LST, A2L, calibration XML, calibration values, Findings or worker assignments were changed.
