@@ -281,7 +281,7 @@ class TestWoRegistry(unittest.TestCase):
             self.assertLess(report.index("WO90037"), report.index("WO70038"))
             self.assertIn("Historical text-derived states are not assumed", report)
             self.assertNotIn("WO90036", report)
-            self.assertIn("not an assignment queue", report)
+            self.assertIn("not a second queue", report)
             self.assertIn("\n| Work order |", report)
             self.assertTrue(report.endswith("\n"))
 
