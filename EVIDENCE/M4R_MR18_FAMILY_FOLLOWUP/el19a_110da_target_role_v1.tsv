@@ -53,9 +53,10 @@ eligibility_true	0x091A0C	composite threshold/state path	R2=1	U32	only true-sett
 eligibility_store	0x091A14-0x091A18	R2	U32[FFFF97D0]	U32	callee loads caller output pointer and writes boolean	verified
 eligibility_threshold_choice	0x091850-0x091876	U8[FFFF9798]	threshold source selection	U8	nonzero -> FFFF86BD..C0; zero -> FFFF897E..7F	verified
 eligibility_inputs	0x090F7E-0x090FA8	FFFF974D/9798/9797/9796/9799/979A	caller stack args +0..+0x14	U8	state/status bytes consumed in sub_91802 predicate	verified
-selector_store_audit	0x035A4E	GBR=FFFF870C	FFFF87AC	U32	offset+0xA0 store; not FFFF97C8	verified_nonmatch
-selector_store_audit	0x055A4E	GBR=FFFF8A34	FFFF8AD4	U32	offset+0xA0 store; not FFFF97C8	verified_nonmatch
-selector_store_audit	0x0566FE	GBR=FFFF8A88	FFFF8B28	U32	offset+0xA0 store; not FFFF97C8	verified_nonmatch
-selector_store_audit	0x06191E	GBR=FFFF8E54	FFFF8EF4	U32	offset+0xA0 store; not FFFF97C8	verified_nonmatch
-selector_store_audit	0x091248	GBR=FFFF9714	FFFF97B4	U32	offset+0xA0 store; not FFFF97C8	verified_nonmatch
-selector_store_audit	0x0BCEEA	GBR=FFFF2D0C	FFFF2DAC	U32	offset+0xA0 store; not FFFF97C8	verified_nonmatch
+selector_store_audit	0x0519CA	sub_513AC GBR=FFFF897C +0xB4	FFFF8A30	U32	direct B4 store not FFFF97C8	verified_nonmatch
+selector_store_audit	0x056FE0	loc_56B3C GBR=FFFF8B64 +0xB4	FFFF8C18	U32	direct B4 store not FFFF97C8	verified_nonmatch
+selector_store_audit	0x06231E	sub_5FA70 GBR=FFFF8E54 +0xB4	FFFF8F08	U32	direct B4 store not FFFF97C8	verified_nonmatch
+selector_store_audit	0x0917D4	sub_915A4 GBR=FFFF9728 +0xB4	FFFF97DC	U32	direct B4 store not FFFF97C8	verified_nonmatch
+availability_pointer_audit	0x056DBE	loc_56B3C GBR=FFFF8B64 +0xBC	FFFF8C20	U32	direct BC store not FFFF97D0; separate pointer writer sub_91802	verified_nonmatch
+availability_pointer_audit	0x06131A/0x061364/0x061F2A/0x062350	sub_5FA70 GBR=FFFF8E54 +0xBC	FFFF8F10	U32	direct BC stores not FFFF97D0	verified_nonmatch
+availability_pointer_audit	0x091732	sub_915A4 GBR=FFFF9728 +0xBC	FFFF97E4	U32	direct BC store not FFFF97D0	verified_nonmatch
