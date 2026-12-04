@@ -75,8 +75,11 @@ jobs:
             # This is an isolated Actions checkout. Discard only local build
             # byproducts (the validated package commit is already HEAD).
             git reset --hard HEAD
-            git clean -fd
-            test -z "$(git status --porcelain)"
+            git clean -ffdx
+            if test -n "$(git status --porcelain)"; then
+            git status --short
+            exit 1
+          fi
             # Other sessions can publish to main while this evidence job runs.
             # Rebase the generated-table commit onto the current main and retry
             # a bounded number of times; never force-update the shared branch.
