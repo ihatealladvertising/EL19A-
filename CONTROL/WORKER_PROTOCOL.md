@@ -1,14 +1,14 @@
 # EL19A Worker Protocol
 
-**Purpose:** Help Workers 1, 2 and 3 make technical progress autonomously. The process is subordinate to the investigation: do not create administration, dependencies or approval steps that do not materially improve safety or evidence quality.
+**Purpose:** Enable any available worker to execute useful, bounded work from one globally visible pool. The user controls priorities. Keep the process subordinate to the investigation; do not create administrative gates, artificial ownership restrictions, FIFO micromanagement or unnecessary dependencies.
 
-**Assignment source:** `CONTROL/active_work_orders.md` is the live assignment list. The three worker queues and explicit owner fields prevent duplicate work. The generated dashboard is an optional status view, not a dispatch prerequisite.
+**Assignment source:** The work pool is the set of current `CONTROL/WO*.md` records. Use `python tools/wo_registry.py discover-open` as a read-only discovery view, then inspect the WO itself. `CONTROL/active_work_orders.md` still contains an empty, protected legacy FIFO block; it is not a dispatch gate under the user-directed flat model. `WO_META.lane` is an ID/allocation namespace, not an execution restriction.
 
-**Simple worker loop:** Read your own queue, choose the next useful assigned work order whose actual prerequisites are available, investigate it, record the result, publish when permitted, and continue. Do not wait for optional inputs or unrelated work. If one task is genuinely blocked, record why and continue another independent task.
+**Simple worker loop:** Read the global non-closed discovery view, then choose any useful structured `RESERVED` WO consistent with user-set priorities and available hard prerequisites, regardless of its original owner or lane. Before starting, refresh that WO from `main`; change it to `IN_PROGRESS` and set `owner` to the executing worker. Do not duplicate a WO already `IN_PROGRESS` under another active owner. If one task is genuinely blocked, record the precise blocker and take another independent `RESERVED` WO.
 
-**Lifecycle:** `RESERVED` = assigned and available (it may remain RESERVED while being worked); `IN_PROGRESS` = an actively executing coordinator-owned standalone WO; `BLOCKED` = a genuine unresolved blocker; `CLOSED` = completed, published and read back. `CLAIMED` is retained for legacy records but no separate claim/status commit is required. A technically complete result may remain locally saved while publication is locked; that does not prevent further technical work.
+**Lifecycle:** `RESERVED` = globally available for pickup by any worker; the recorded owner may be the creator or previous coordinator and does not reserve the task. `IN_PROGRESS` = actively being executed by the worker named in `owner`; treat this as the single active owner for that WO. `BLOCKED` = a genuine unavailable prerequisite or authorization blocker. `CLOSED` = completed, published and read back. `CLAIMED` is a legacy state; inspect its checkpoint and owner before resuming or taking it over. A publication lock never blocks technical work or local preparation.
 
-**Dependencies:** Use dependencies only when a specific artifact is genuinely required before work can start. Related work, preferred order and useful context are not dependencies. Treat useful later-arriving material as optional. If a listed dependency is stale or its required artifact is already available, record that fact and proceed; do not let stale metadata stop useful work. Change queue metadata only within your lane's authority.
+**Dependencies:** Use `depends_on` only when a specific artifact is genuinely required before work can start. Related work, preferred order and useful context are not dependencies. Treat useful later-arriving material as optional. If a listed dependency is stale or its required artifact is already available, record that fact and proceed. There is no FIFO-order dependency and no worker-lane permission boundary.
 
 **Routine recovery:** Workers resolve ordinary path, input, test and scope issues themselves when safe. Ask ChatGPT only for a genuine cross-lane, access, user-decision or technical exception that cannot be resolved locally.
 
@@ -16,22 +16,22 @@
 
 Use the user's simple worker prompt:
 
-> You are Worker N. Follow `CONTROL/WORKER_PROTOCOL.md` and run your autonomous work loop until no eligible work remains.
+> You are Worker N. Follow `CONTROL/WORKER_PROTOCOL.md`, inspect `python tools/wo_registry.py discover-open`, and work on any available `RESERVED` WO consistent with user priorities. Continue with another independent WO when useful work remains.
 
-Run no more than one active investigation per worker slot. All three slots may work independently. Do not run duplicate sessions in the same slot.
+Workers may pick any `RESERVED` WO regardless of original worker, owner or lane. Keep one active owner per individual WO, not one task per worker slot. Do not start a duplicate session on a WO already `IN_PROGRESS` under another active owner.
 
-**Coordinator-owned standalone work:** The three Worker 1-3 FIFOs do not enumerate every coordinator investigation. A standalone WO (currently using the `standalone` ID range beginning at WO90034) is intentionally unqueued; its own metadata and report carry its status and checkpoint. An empty worker FIFO does not mean all project work is idle. Fresh-session recovery must scan the current `CONTROL/WO*.md` records for unqueued non-CLOSED work. This is not a fourth worker slot or another dispatch gate.
+**Standalone and transferred work:** `standalone`, `reserve`, `aistudio`, `git-1` and `git-2` are historical WO ID/allocation namespaces, not execution lanes. Every structured `RESERVED` WO is in the same pool, including coordinator-created, transferred and formerly unqueued work. The empty legacy FIFO block is retained only for compatibility; no separate coordinator queue or worker dispatch gate exists.
 
 ## Execution and reporting
 
-1. Read the live queue and the next useful work order assigned to your slot. Read the work order and only the source material needed to execute it.
+1. Run `python tools/wo_registry.py discover-open` where a checkout is available (otherwise inspect current WO records on `main`). Choose any structured `RESERVED` WO according to user priority; do not filter by owner, ID namespace or former FIFO. Read its objective and only the source material needed to execute it.
 2. Confirm its objective, scope, expected outputs and stop condition. Do not expand scope merely because adjacent questions arise.
 3. Perform the technical investigation. Prefer direct target evidence; keep observation, inference, hypothesis and unresolved boundary distinct.
 4. Write the substantive result to `CONTROL/WO<ID>.md` and create the specifically useful supporting evidence files authorized by the WO. Include exact source paths, hashes/addresses/PCs where relevant, commands or method, result, confidence, limitations and changed paths.
 5. Read back the report and required outputs. Check that they exist and contain the expected data. Do not claim a file was written or verified unless it was actually read back.
 6. Record a concise findings disposition: **PROMOTE** if the result materially changes calibration interpretation; **RECONCILE** if it corrects or qualifies an existing finding; otherwise **RECORD_ONLY**. Do not create formal FND/REC records for routine traces or negative results that do not change a material claim. Preserve uncertainty rather than forcing a conclusion.
-7. Check the integration gate before publishing. If UNLOCKED, publish authorized files and your own lifecycle update to `main`, then read them back. If LOCKED or unreadable, save the complete local result, report it as publication-pending, and continue with the next independent assigned task. A separate pending ledger is not required.
-8. Continue until no useful assigned work remains or every remaining task has a genuine prerequisite/blocker. In the handoff, state only the work completed, paths, publication/readback status and any real blocker.
+7. Check the integration gate before publishing. If UNLOCKED, publish authorized files and the WO lifecycle update (`IN_PROGRESS`/active owner when picked up; `CLOSED` only after required outputs are read back). If LOCKED or unreadable, save the complete local result, report it as publication-pending, and continue with another independent WO. Do not edit the protected legacy FIFO register merely to claim work.
+8. Continue until no useful priority-aligned `RESERVED` WO remains or every remaining candidate has a genuine prerequisite/blocker. In the handoff, state completed work, paths, publication/readback status and any real blocker.
 
 Worker 2 has the same publication rights and responsibilities as Workers 1 and 3. There is no Worker-2-only local-execution restriction. Worker 2 should execute its assigned technical work, not act as project coordinator.
 
@@ -227,10 +227,11 @@ In particular, using youtube videos.txt is a user-owned local file and must rema
 
 ## One-glance lane rules
 
-| Slot | Owns |
+| Metadata | Meaning |
 |---|---|
-| Worker 1 | Work orders explicitly assigned to Worker 1 |
-| Worker 2 | Work orders explicitly assigned to Worker 2 |
-| Worker 3 | Work orders explicitly assigned to Worker 3 |
+| `status=RESERVED` | Globally available for pickup by any worker |
+| `status=IN_PROGRESS` | One active execution; `owner` names the current executor |
+| `lane` | ID/allocation namespace only; not an execution restriction |
+| `owner` on a RESERVED WO | Creator/previous owner metadata; not an exclusive reservation |
 
-Ownership prevents duplicate execution; it is not a reason to add more management. A worker may not alter another lane's assignment or lifecycle without an explicit user-directed transfer. Any worker may identify and propose useful follow-on work, but do not create unnecessary WOs or dependency chains.
+One active owner per individual WO prevents duplicate execution. A worker can take any `RESERVED` WO, regardless of former worker, owner or lane. Any worker may identify useful follow-on work, but do not create unnecessary WOs or dependency chains.
