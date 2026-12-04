@@ -24,7 +24,7 @@ At entry, `GBR=0xFFFFB2E0`. The routine loads `A=U16[FFFF9934]` and `S=U16[FFFFB
 - If `A>=S` **and** `U8[FFFF1E4A].bit2==0`, the routine seeds the candidate `P=U16[FFFF2F7E]` with the current state `S` at `0x64E40`.
 - Otherwise it calls `sub_64FB6` at `0x64E42`. The producer/contents of `P` on that helper path remain outside the scope of this work order.
 
-The routine then prepares status byte `FFFF35F2`. Its bit 0 is cleared only when all of these conditions are met: `FFFF99F0.bit7==1`, `FFFF99F0.bit6==0`, `U8[FFFF858A]>=0x64`, and `FFFF35E5.bit3==0`. If any fails, bit 0 is set. The value is written back to `FFFF35F2` at `0x64E80`.
+The routine then prepares status byte `FFFF35F2`. Its bit 0 is cleared only when all of these conditions are met: `FFFF99F1.bit7==1`, `FFFF99F1.bit6==0`, `U8[FFFF858A]>=0x64`, and `FFFF35E5.bit3==0`. If any fails, bit 0 is set. The value is written back to `FFFF35F2` at `0x64E80`.
 
 Next, `A=U16[FFFF9934]` must satisfy the inclusive raw range `0x003C <= A <= 0x03C4`: the lower threshold is UWORD ROM `0x91C6=0x003C`; the upper threshold is UWORD ROM `0x91C2=0x03C4`. If either comparison fails, the routine takes the non-update/exit path.
 
@@ -106,3 +106,8 @@ The annotated listing contains a direct `BSR sub_64E18` at `0x64CD6` inside `loc
 ## Change controls
 
 This is additive evidence only. No ROM, listing, calibration XML, calibration inventory, workbook, donor A2L, shared query crosswalk, or Findings file was changed.
+
+
+## Post-close correction — source byte address (2026-12-04)
+
+The status input byte is **FFFF99F1**, not FFFF99F0. The listing literal `word_64EF2` at ROM PC `0x64EF2` contains `99 F1`; the instruction at `0x64E46` loads that word into R2 and the instruction at `0x64E4C` reads the byte through R2. The status-bit tests at `0x64E52` and `0x64E58` therefore operate on `U8[FFFF99F1]`. The earlier report used the adjacent RAM address by mistake. This correction changes only the source-byte address; the previously corrected bit polarities, branch conditions, update equations, ROM thresholds and unresolved boundaries remain unchanged.
