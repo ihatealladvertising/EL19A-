@@ -39,7 +39,7 @@ After the 2286 intermediate is written, the same routine:
 1. Tests FFFF8617.bit3. When set, it calls the third lookup 0x10246 and stages the UWORD factor at FFFF29AC; otherwise it uses the Q15 unity factor 0x8000.
 2. Multiplies that factor by UWORD FFFF2286, performs the recorded rounding/shift, and multiplies by UWORD FFFF28F8.
 3. Bounds the resulting value against the local 0x320 limit.
-4. Selects a value using UWORD FFFF9878 and UWORD FFFF278A.
+4. Selects a value using UWORD FFFF9890 and UWORD FFFF278A.
 5. Tests UBYTE FFFF355E.bit3; when set, it loads UWORD FFFF278C as the selected value at 0x6F862.
 6. Moves the selected UWORD from R6 to R0 at 0x6F864 and stores it at 0x6F866:
 
@@ -86,4 +86,4 @@ The historical reports are retained. This record is the explicit correction for 
 - WO65401: earlier FFFF2284 consumer trace; its classification of 0x6F866 as a read is superseded.
 - WO65803 corrected xref: opcode-verified EA records.
 
-No donor symbol, conversion, engineering unit, calibration label or RomRaider definition is promoted. The physical meanings of FFFF84EA, FFFF2462, FFFF28E6, FFFF28F8, FFFF9878, FFFF278A, FFFF278C and the gated state values remain unassigned. The runtime order of the conditional FFFF998E writers and the 0x20F48 snapshot remains unresolved.
+No donor symbol, conversion, engineering unit, calibration label or RomRaider definition is promoted. The physical meanings of FFFF84EA, FFFF2462, FFFF28E6, FFFF28F8, FFFF9890, FFFF278A, FFFF278C and the gated state values remain unassigned. The runtime order of the conditional FFFF998E writers and the 0x20F48 snapshot remains unresolved.
