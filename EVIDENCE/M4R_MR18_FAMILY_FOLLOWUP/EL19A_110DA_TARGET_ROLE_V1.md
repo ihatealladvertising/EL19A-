@@ -133,3 +133,49 @@ Therefore, the sub_915A4 tail is a read → caller-output copy → same-value wr
 The one proven reset write is `sub_91A4A` at `0x091A8E`, which writes zero to `FFFF9728`. The only literal GBR-base setup for `FFFF9728` found is `sub_915A4` at `0x0915B6–0x0915B8`, and the only callsite found is `0x0910CA`. No other direct store to that exact RAM word is found in the pinned LST. A computed/aliased write from outside this direct-base/reference coverage is not excluded, so runtime constancy at zero is **not** claimed.
 
 This narrows the unresolved source to a producer outside the known sub_915A4/sub_91A4A path (or a dynamic/aliased write not represented by an exact address). The table comparison contract remains: `U32[FFFF976C] >= threshold`, where FFFF976C is a copy of the FFFF9728 state word.
+
+
+## 2026-12-04 — mode/enable source-field producer pass
+
+### Mode byte FFFF1CD1
+
+The mode byte read by `sub_91510` at its caller-stack argument +0 is copied from a preceding state structure, not written by a dedicated literal store at the observed load site.
+
+In `sub_20DCE` (called from `INT_TRAPA62`), after the 122-entry callback loop:
+- `0x021224` loads copy length `0x6A` into R0.
+- `0x02122A` loads destination `FFFF1CA8` into R1.
+- `0x021232` loads source `FFFF1D12` into R2.
+- `0x021234` calls R11, which was initialized to `sub_2245C` at `0x020E18`; no intervening R11 replacement occurs.
+- The helper's established contract is source R2 to destination R1, count R0.
+
+Therefore the whole structure range `FFFF1D12..FFFF1D7B` is copied to `FFFF1CA8..FFFF1D11`. At matching offset +0x29:
+**`U8[FFFF1CD1] = U8[FFFF1D3B]`** after that dispatcher pass.
+
+Static exact-field reference coverage for `FFFF1D3B` finds loads at `0x044E94`, `0x05B21E`, and `0x059F50`; no direct byte store to that exact field is present. The byte is used as an arithmetic/state input in:
+- `sub_44E74` (GBR=`FFFF1D12`), with adjacent fields `FFFF1D13` and `FFFF1D1A), contributing to a bounded computed byte written to `FFFF1E6E+5);
+- `sub_5B1F4` (GBR=`FFFF1D12`), as the minuend against `FFFF1D4C`, then clamped and used in a table/interpolation path.
+
+This shows the source byte is active state used in downstream calculations, but does **not** establish its upstream producer or physical domain. The mode gate inherits this byte through the post-callback structure copy; no semantic name is assigned.
+
+### Enable word FFFF85DA
+
+The gate is the low byte `U8[FFFF85DB]` of `UWORD[FFFF85DA]`. Confirmed readers:
+- `0x034AB6` and `0x034B2E` access `GBR+0xA6` with GBR=`FFFF8534`, then compare the word to `0x18`.
+- `0x035120`, `0x035156`, and `0x035186` access `GBR+0x16` with GBR=`FFFF85C4`; these feed separate threshold/flag calculations in `sub_35100).
+
+A direct-store audit of every `mov.w r0,@(h'16,gbr)` and `mov.w r0,@(h'A6,gbr)` site in the pinned LST found **no store while GBR is FFFF85C4 or FFFF8534**. The enumerated stores run with other bases (including FFFF8000, FFFF1798, FFFF8E54, FFFF2D2C, FFFFB4A8, FFFF9350, FFFF3B88, FFFFA058, FFFFB2C4, FFFF2F00 and FFFF8B64). Thus none is a direct producer of FFFF85DA. No exact-address literal write was found either. Computed/aliased writes or initialization/copy paths remain outside this direct-store result.
+
+### Gate fields U32[FFFF97C8] and U32[FFFF97D0]
+
+The comparison/selector gates are read at `0x0910F2` and `0x09111A` with GBR=`FFFF9714` (+0xB4/+0xBC). A search of all direct `mov.l rN,@(h'B4,gbr)` and `mov.l rN,@(h'BC,gbr)` stores shows no store with GBR=`FFFF9714`. Same-offset stores elsewhere belong to unrelated bases (FFFF897C, FFFF8B64, FFFF8D5C, FFFF8E54, FFFF9728, FFFF2150). The values remain external state inputs to `sub_90EA4`; no fixed/default value or runtime meaning is inferred.
+
+## Current bounded conclusion
+
+The stack gate sources are better traced:
+- mode arg +0 = copied byte `FFFF1D3B -> FFFF1CD1`, must equal 1;
+- enable arg +4 = low byte `FFFF85DB`, must equal zero;
+- selector = `U32[FFFF97C8]`, must be nonzero;
+- comparator-state availability guard = `U32[FFFF97D0]`, must be nonzero;
+- local bit7 at `FFFF971C` must be clear.
+
+The update/copy source for FFFF1D3B, the configuration/update source of FFFF85DA, and producers of FFFF97C8/FFFF97D0 remain the explicit terminal state-input boundaries. The 0x110DA curve's target runtime role remains a conditional threshold comparison; its physical output unit remains unassigned.
