@@ -60,3 +60,14 @@ selector_store_audit	0x0917D4	sub_915A4 GBR=FFFF9728 +0xB4	FFFF97DC	U32	direct B
 availability_pointer_audit	0x056DBE	loc_56B3C GBR=FFFF8B64 +0xBC	FFFF8C20	U32	direct BC store not FFFF97D0; separate pointer writer sub_91802	verified_nonmatch
 availability_pointer_audit	0x06131A/0x061364/0x061F2A/0x062350	sub_5FA70 GBR=FFFF8E54 +0xBC	FFFF8F10	U32	direct BC stores not FFFF97D0	verified_nonmatch
 availability_pointer_audit	0x091732	sub_915A4 GBR=FFFF9728 +0xBC	FFFF97E4	U32	direct BC store not FFFF97D0	verified_nonmatch
+threshold_true	0x091556/0x09155E	U32[FFFF976C] >= UWORD(lookup(FFFF84BE))*64	local flag FFFF9716 (+6) then caller FFFF97A4	U8	cmp/hs true path; local +6 set to 1	verified
+threshold_false	0x091556/0x091560	U32[FFFF976C] < UWORD(lookup(FFFF84BE))*64	local flag FFFF9717 (+7) then caller FFFF97AD	U8	cmp/hs false path; local +7 set to 1	verified
+status_true_bit	0x091452-0x09145E	FFFF97A4	FFFF9A16 bit 0x04	U8	set when flag +6 nonzero; clear otherwise	verified_first_consumer
+status_false_bit	0x09148E-0x09149A	FFFF97AD	FFFF9A16 bit 0x02	U8	set when flag +7 nonzero; clear otherwise	verified_first_consumer
+status_snapshot	0x0210D8-0x0210E2	FFFF9A16..FFFF9A17	FFFF9A14..FFFF9A15	2 bytes	two-byte status snapshot	verified
+status_clear	0x091AE2-0x091AEA	FFFF9A16 and FFFF9A14	both bytes AND 0xF9	U8	clears threshold bits 0x02 and 0x04 in live and snapshot bytes	sub_91AD0 lifecycle clear
+status_clear_high	0x091AF0-0x091AFA	FFFF9A16 and FFFF9A14	both bytes AND 0x3F	U8	clears bits 0x40 and 0x80 in both bytes	sub_91AD0 lifecycle clear
+status_whole_byte	0x070C5A	FFFF9A16	R0 then modifies bit0 and writes back	U8	sub_70C4C calls sub_90EA4 then reads full status byte	verified_consumer
+adjacent_status	0x09149E-0x0914B4	FFFF97AE	FFFF360D bit 0x10	U8	local +8 status flag controls bit 4 of hardware/status byte	verified
+status_other_bit	0x075E60	FFFF9A14	bit 0x01 test	U8	copied byte consumer; does not test 0x02/0x04 threshold bits	verified_nonmatching_bit
+status_other_bit	0x08B184	FFFF9A14	bit 0x08 test	U8	copied byte consumer; does not test 0x02/0x04 threshold bits	verified_nonmatching_bit
