@@ -1,6 +1,6 @@
 {
   "schema": "m4r-el19a-first-case-relational-join-v1",
-  "status": "FIRST_CASE_EVIDENCE_RECONCILED_EXPORT_PIPELINE_NOT_YET_EXECUTED",
+  "status": "FIRST_CASE_QUERY_SOURCE_TRACE_ADDED_EXPORT_PIPELINE_NOT_YET_EXECUTED",
   "source_revision": "63a777540a1d1b33eae4bf9f51fd1cc44e2694f2",
   "target": {
     "ecu": "Nissan EL19A / MR18DE",
@@ -39,7 +39,7 @@
       "physical_units": "UNRESOLVED"
     },
     "reader": {
-      "caller": "sub_91510",
+      "caller": "sub_90EA4",
       "pointer_load_pc": "0x091544",
       "call_pc": "0x09154A",
       "helper": "sub_22F54",
@@ -47,12 +47,30 @@
       "query_operand": "UWORD R6",
       "search_helper": "sub_2340C",
       "interpolation_helper": "sub_231C8",
-      "query_producer": "UNRESOLVED",
+      "query_producer": "IMMEDIATE_SOURCE_CELL_IDENTIFIED_AS_U8_FFFF84BE; UPSTREAM_WRITER_UNRESOLVED",
       "physical_query_domain": "UNRESOLVED",
-      "result_consumer": "NOT YET TRACED"
+      "result_consumer": "NOT YET TRACED",
+      "reader_function": "sub_91510",
+      "caller_call_pc": "0x09111C",
+      "query_source": {
+        "effective_address": "FFFF84BE",
+        "base_register": "R10",
+        "base_value": "FFFF84BB",
+        "byte_offset": 3,
+        "width": "UBYTE",
+        "load_pc": "0x091110",
+        "transfer_to_r4_pc": "0x091118",
+        "helper_query_register": "R6",
+        "zero_extend_pc": "0x091542",
+        "query_helper_call_pc": "0x09154A",
+        "branch_condition": "R9 == 1 at 0x09153C-0x091540 selects the 0x110DA branch",
+        "upstream_writer": "UNRESOLVED",
+        "sensor_origin": "UNRESOLVED",
+        "physical_units": "UNRESOLVED"
+      }
     },
-    "current_register_disposition": "RAW_ROM_AXIS_ESTABLISHED",
-    "confidence": "HIGH for target extent, UWORD geometry, literal pointer, helper call and raw axis; LOW for physical role and units"
+    "current_register_disposition": "RAW_ROM_AXIS_AND_IMMEDIATE_QUERY_SOURCE_ESTABLISHED; UPSTREAM_WRITER_AND_PHYSICAL_DOMAIN_UNRESOLVED",
+    "confidence": "HIGH for target extent, UWORD geometry, literal pointer, helper call, raw axis, and immediate query-cell dataflow; LOW for physical role, upstream writer, and units"
   },
   "donor": {
     "family_relationship": "M4R is the MR20DE variant in the MR18DE/MR20 engine family; used here as a first-line engine-family donor, not a proof of identical ECU calibration.",
@@ -244,25 +262,28 @@
     ],
     "normalized_shape": "EXACT",
     "axis_breakpoints": "NOT EQUAL: M4R decoded physical coolant knots are [-30,-20,-10,0,10,20,40,90] °C; EL19A target knots are raw [50,55,60,65,70,75,80,90] with units unresolved.",
-    "candidate_interpretation": "Ctp_sta_off_ofs is a strong engine-family semantic candidate for investigation, but target R6 query provenance must establish that EL19A indexes this curve by coolant temperature before transferring its semantic name, RPM conversion or axis units.",
+    "candidate_interpretation": "Ctp_sta_off_ofs remains an engine-family semantic candidate, but EL19A queries 0x110DA using UBYTE[FFFF84BE] zero-extended to UWORD. The upstream writer, physical domain, units and downstream control meaning of FFFF84BE remain unresolved; do not transfer the M4R coolant axis or RPM conversion.",
     "evidence_status": "DONOR_SEMANTIC_CANDIDATE_ONLY; NO TARGET SEMANTIC PROMOTION"
   },
   "conflicting_legacy_evidence": {
     "source": "CONTROL/WO64902.md",
     "note": "Earlier note describes 0x110DA and 0x10A74 as voltage-dependent lookups using query source FFFF84BE through sub_91510, while explicitly leaving injector-latency/14V meaning unproven.",
-    "reconciliation": "The newer curve_reader_query_register row identifies the 0x09154A query operand as UWORD R6 and records its upstream producer and physical units as unresolved. It does not confirm the voltage hypothesis; retain it as a competing historical lead."
+    "reconciliation": "The new listing trace resolves the immediate query source: sub_90EA4 reads UBYTE[FFFF84BE] and passes it through R4 to sub_91510, which zero-extends it into R6 for the 0x110DA call. This identifies the RAM cell, not its upstream writer or engineering domain. WO64902's voltage hypothesis remains unconfirmed and is neither promoted nor ruled out."
   },
   "boundaries": {
     "no_target_xml_changes": true,
     "no_target_scaling_or_units_promoted": true,
     "no_claim_of_same_ecu_or_same_calibration_values": true,
-    "next_target_question": "Trace the upstream producer of R6 at sub_91510 callsite 0x09154A and its branch context; do not repeat the already-established helper mechanics or the older bounded query audit.",
-    "export_pipeline": "tools/export_m4r_relational_a2l.py and .github/workflows/m4r-relational-a2l-export.yml are committed, but the workflow has not yet executed in this environment."
+    "next_target_question": "Identify the upstream writer/provenance and physical domain of UBYTE[FFFF84BE]; do not repeat the confirmed sub_90EA4→sub_91510→sub_22F54 call chain or helper mechanics.",
+    "export_pipeline": "tools/export_m4r_relational_a2l.py and .github/workflows/m4r-relational-a2l-export.yml are committed, but the workflow has not yet executed in this environment.",
+    "query_trace_artifact": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_110da_query_provenance_v1.json"
   },
   "sources": {
     "target_register": "EVIDENCE/EL19A_CALIBRATION_ADDRESS_REGISTER/EL19A_CALIBRATION_ADDRESS_REGISTER_v1.json",
     "target_axis_vectors": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_vectors_v1.jsonl",
     "target_reader_query_register": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_reader_query_register_v1.tsv",
-    "initial_investigation": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/INITIAL_INVESTIGATION_2026-12-03.md"
+    "initial_investigation": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/INITIAL_INVESTIGATION_2026-12-03.md",
+    "ram_byte_bit_xref": "EVIDENCE/WO65118_ram_byte_bit_xref.tsv (SHA-1 cd1f176c6f6ffb33aef531c22b75ee67bfd4e6a4; address bucket FFFF84BE)",
+    "query_provenance_work_order": "CONTROL/WO65245.md (caller context)"
   }
 }
