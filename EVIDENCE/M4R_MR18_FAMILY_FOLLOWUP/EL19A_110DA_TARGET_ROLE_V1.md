@@ -243,3 +243,31 @@ A scan of the six direct longword stores using offset `0xA0` from GBR resolves a
 - `0x0BCEEA`, `sub_BCDEE`, GBR=`FFFF2D0C` → `FFFF2DAC`.
 
 None writes `FFFF97C8`. The direct read at `0x0910F2` remains the only exact-address code reference found for that selector in the pinned listing. Computed-pointer and block-copy writes remain possible, so its producer stays open.
+
+
+## 2026-12-04 — threshold comparison mapped into the ECU status bitfield
+
+The outputs of `sub_91510` have a proven first semantic consumer inside `sub_90EA4`:
+
+- `sub_91510` at `0x091556` performs `cmp/hs r2,r8`, where R8 is `U32[FFFF976C]` and R2 is `UWORD(lookup(FFFF84BE))*64`.
+- If R8 is greater than or equal to the threshold, the branch falls through to `0x09155E` and sets local flag +6 to 1. The caller copies that flag to `FFFF97A4`.
+- If R8 is below the threshold, the branch at `0x091558` reaches `0x091560` and sets local flag +7 to 1. The caller copies that flag to `FFFF97AD`.
+
+In the common tail of `sub_90EA4`:
+- `0x091452` reads `U8[FFFF97A4]`. At `0x09145A/0x09145C`, it clears or sets bit `0x04` of the existing status byte; `0x09145E` writes the result through R11=`FFFF9A16`.
+- `0x09148E` reads `U8[FFFF97AD]`. At `0x091496/0x091498`, it clears or sets bit `0x02`; `0x09149A` writes the updated status byte to `FFFF9A16`.
+
+Thus the proven state mapping is:
+- **`FFFF9A16.bit2` (mask `0x04`) = comparison true / comparator value at or above the scaled 0x110DA threshold**, when that comparison branch executes.
+- **`FFFF9A16.bit1` (mask `0x02`) = comparison false / comparator value below the threshold**, when the branch executes.
+
+The routine also routes local status +8 / caller output `FFFF97AE` into bit `0x10` of `FFFF360D` at `0x09149E–0x0914B4`. The comparator echo longword is separately copied from `FFFF9768` to `FFFF33A8` at `0x091128–0x09112A`.
+
+### Status-record handling beyond the first consumer
+
+- The two-byte state `FFFF9A16..FFFF9A17` is copied to `FFFF9A14..FFFF9A15` at `0x0210D8–0x0210E2`. This is a byte-for-byte status snapshot; no physical label is established.
+- `sub_91AD0` reads and modifies `FFFF9A16` through `FFFF9A14+2` and `FFFF9A14` directly. It applies `AND #0xF9` to each byte, clearing bits `0x02` and `0x04`, then `AND #0x3F`, clearing bits `0x40` and `0x80`. This is direct evidence that the threshold outcome bits are reset/cleared in both the live and copied status bytes; it does not provide an application-specific name for them.
+- The later `sub_70C4C` call sequence invokes `sub_90EA4`, then reads the whole `FFFF9A16` byte at `0x070C5A` and adjusts bit `0x01` while preserving the other bits.
+- Other exact consumers of the copied byte `FFFF9A14` test bit `0x01` at `0x075E60` and bit `0x08` at `0x08B184`. These do not independently reinterpret threshold bits `0x02/0x04`.
+
+This establishes a real ECU status-bit output from the lookup. It does **not** prove what vehicle-level feature or physical quantity those two bits name. The downstream semantic boundary is the status bitfield and its clearing/snapshot lifecycle; no label is imported from M4R or guessed from the query source.
