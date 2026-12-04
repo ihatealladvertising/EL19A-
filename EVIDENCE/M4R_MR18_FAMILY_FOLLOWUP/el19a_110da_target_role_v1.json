@@ -420,15 +420,106 @@
   ],
   "unresolved": [
     "U32[FFFF9728] is reset to zero at 0x091A8E. sub_915A4 reads it at 0x0917D0, copies it to caller pointer FFFF976C at 0x0917DA, and self-writes the same value at 0x0917EA. No independent direct writer/base user found; computed/aliased runtime update remains the terminal source boundary.",
-    "Upstream producers of gate fields U32[FFFF97C8] and U32[FFFF97D0] remain open.",
     "The later independent consumers of FFFF97A4, FFFF97AD, FFFF97AE and FFFF33A8 remain open.",
     "Upstream producer and physical meaning of alternate input FFFF9B20+0 remain open.",
     "Engineering unit/domain of 0x110DA result remains unknown.",
     "Mode byte U8[FFFF1CD1] is filled by a post-callback 0x6A-byte copy from U8[FFFF1D3B], but the source field has no direct store among its three exact load xrefs; computed/aliased upstream producer/domain remains unresolved.",
     "Enable gate UWORD[FFFF85DA] is read at five sites; direct GBR-relative stores do not target that absolute address. Computed/aliased or bulk initialization source remains unresolved.",
-    "State gates U32[FFFF97C8] and U32[FFFF97D0] are read under GBR=FFFF9714; the direct same-base store scan found no writer, leaving external/copy/computed producer unresolved."
+    "State gates U32[FFFF97C8] and U32[FFFF97D0] are read under GBR=FFFF9714; the direct same-base store scan found no writer, leaving external/copy/computed producer unresolved.",
+    "U32[FFFF97D0] is written by sub_91802 as a composite 0/1 eligibility predicate; the precise application-specific meaning of that predicate remains open.",
+    "U32[FFFF97C8] is read as a nonzero selector by sub_90EA4; a direct store audit of all offset-0xA0 GBR writes found no store resolving to FFFF97C8. Computed pointer or block-copy producer remains open."
   ],
   "donor_semantics_transferred": false,
   "xml_changed": false,
-  "caller_corrected": true
+  "caller_corrected": true,
+  "eligibility_gate_ffff97d0": {
+    "status": "WRITER_AND_COMPOSITE_PREDICATE_RESOLVED",
+    "caller": "sub_90EA4",
+    "callee": "sub_91802",
+    "call_pc": "0x090FDC",
+    "output_pointer_setup_pc": "0x090FA6-0x090FB0",
+    "output_pointer": "FFFF97D0",
+    "pointer_stack_arg": "caller SP+0x28 / callee SP+0x50",
+    "store_pc": "0x091A18",
+    "result_register": "R2",
+    "initialize_false_pc": "0x0919CC",
+    "set_true_pc": "0x091A0C",
+    "inputs": {
+      "query": "U8[FFFF84BE] in R4",
+      "current_ntc": "U8[FFFF84C1] in R5",
+      "auxiliary": "U8[FFFF852A] in R6",
+      "selector": "UWORD[FFFF1CD8] in R7 (delay slot 0x090FDE)",
+      "stack_bytes": [
+        "U8[FFFF974D] (caller arg+0)",
+        "U8[FFFF9798] (caller arg+4)",
+        "U8[FFFF9797] (caller arg+8)",
+        "U8[FFFF9796] (caller arg+C)",
+        "U8[FFFF9799] (caller arg+0x10)",
+        "U8[FFFF979A] (caller arg+0x14)"
+      ],
+      "internal_state": [
+        "U8[FFFF974F]",
+        "U8[FFFF9751]",
+        "U8[FFFF8424]"
+      ],
+      "threshold_alternatives": [
+        "U8[FFFF86BD..FFFF86C0] when caller arg+4 byte FFFF9798 nonzero",
+        "U8[FFFF897E..FFFF897F] when caller arg+4 byte FFFF9798 zero"
+      ]
+    },
+    "semantics": "Composite 0/1 availability/eligibility predicate for the 0x110DA caller; its application-specific meaning is not established.",
+    "exact_condition": "R2 is 0 by default and becomes 1 only at 0x091A0C after the routine's branch and threshold/status tests. Preserve the individual guards; do not reduce to a single temperature test."
+  },
+  "selector_ffff97c8": {
+    "read_pc": "0x0910F2",
+    "read_function": "sub_90EA4",
+    "width": "U32",
+    "required": "nonzero for the 0x110DA path",
+    "exact_address_writer": "not found in pinned direct instruction scan",
+    "direct_offset_a0_store_audit": [
+      {
+        "pc": "0x035A4E",
+        "function": "sub_3A4E0",
+        "gbr": "FFFF870C",
+        "effective": "FFFF87AC",
+        "not_target": true
+      },
+      {
+        "pc": "0x055A4E",
+        "function": "sub_55518",
+        "gbr": "FFFF8A34",
+        "effective": "FFFF8AD4",
+        "not_target": true
+      },
+      {
+        "pc": "0x0566FE",
+        "function": "loc_56B3C handler",
+        "gbr": "FFFF8B64",
+        "effective": "FFFF8C04",
+        "not_target": true
+      },
+      {
+        "pc": "0x06191E",
+        "function": "sub_5FA70",
+        "gbr": "FFFF8E54",
+        "effective": "FFFF8EF4",
+        "not_target": true
+      },
+      {
+        "pc": "0x091248",
+        "function": "sub_90EA4",
+        "gbr": "FFFF9714",
+        "effective": "FFFF97B4",
+        "not_target": true
+      },
+      {
+        "pc": "0x0BCEEA",
+        "function": "sub_BCDEE",
+        "gbr": "FFFF2D0C",
+        "effective": "FFFF2DAC",
+        "not_target": true
+      }
+    ],
+    "conclusion": "No direct same-address writer found; computed pointer and block-copy possibilities remain open."
+  }
 }
