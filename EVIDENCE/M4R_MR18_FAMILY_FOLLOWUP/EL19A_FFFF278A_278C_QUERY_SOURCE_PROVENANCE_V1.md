@@ -42,7 +42,7 @@ At 0x6EAB8–0x6EAD4:
 0006EAD4  07 25       mov.w   r2, @(r0,r7)
 ```
 
-Gate: UBYTE FFFF362F.bit3 must be set, and `sub_228F0(0x5C)` must return zero (R0==0). On this branch, the word at FFFF9860+0x18 is read into R0; for `mov.w @(h'18,r6)` the word displacement scales by ×2, so its effective address is FFFF9878. That UWORD is written to FFFF2150+0x63C = FFFF278C at 0x6EAD4.
+Gate: UBYTE FFFF362F.bit3 must be set, and `sub_228F0(0x5C)` must return zero (R0==0). On this branch, the word at FFFF9860+0x18 is read into R0; opcode 0x856C encodes raw displacement 0x0C; MOV.W scales that raw field once to byte offset 0x18. The LST annotation h'18 is already the byte offset, so FFFF9860+0x18=FFFF9878; do not scale the annotation a second time. That UWORD is written to FFFF2150+0x63C = FFFF278C at 0x6EAD4.
 
 ### Writer B: zero or ROM UWORD 0x956E
 
