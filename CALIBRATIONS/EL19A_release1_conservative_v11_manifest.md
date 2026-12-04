@@ -20,6 +20,13 @@ v10 raw-byte SHA-256: `fdbe673894c5b44fa06e0ffb4e54f3d3417c05fe6e839b2b5b25b31fe
 v11 raw-byte SHA-256: `83dfc63154a3a866d731522d44e8ae01c89678677d219337b2ed69cbd8c09de6`.
 v11 byte count: 187762.
 
+## Published output identities
+
+| Output | Git blob SHA-1 | Raw-byte SHA-256 | Bytes |
+|---|---|---|---:|
+| `CALIBRATIONS/EL19A_release1_conservative_v11.xml` | `b713db3fafb3136a1ba00962b76848320736a66a` | `83dfc63154a3a866d731522d44e8ae01c89678677d219337b2ed69cbd8c09de6` | 187762 |
+| `EVIDENCE/EL19A_DEFINITION_PROVENANCE/v11_map_additions.csv` | `3030f53839c2bd445ebb143d45dc8940571e4fe7` | pending independent raw-byte digest | 6675 |
+
 ## Result
 
 - v10 objects preserved: 260.
