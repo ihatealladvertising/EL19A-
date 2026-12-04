@@ -1,0 +1,196 @@
+import hashlib
+import io
+import json
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+from tools import context_aware_scantool as cli
+
+
+class ContextAwareScanCliTests(unittest.TestCase):
+    def _mock_pipeline(self, decoded):
+        scan_doc = {
+            "schema": "sh7058-cross-rom-scan-v1",
+            "input": {"decoded_rom_sha256": hashlib.sha256(decoded).hexdigest()},
+            "tool": {"name": "synthetic", "source_sha256": "a" * 64},
+            "layout": {"inference_method": "synthetic"},
+            "summary": {
+                "helper_count": 1, "call_count": 1,
+                "resolved_call_count": 1, "unresolved_call_count": 0,
+                "unique_resolved_table_bases": 1,
+            },
+            "helpers": [],
+            "calls": [{"call_pc": 0x22000, "table": 0x9000}],
+            "tables": [],
+        }
+        catalogue = {
+            "schema": "sh705x-per-address-catalogue-v1",
+            "manifest": {"address_space": "file_offset", "processor_profile": "SH7058"},
+            "candidates": [{
+                "candidate_id": "cand:synthetic#file_offset:0x09000",
+                "identity_key": {"decoded_rom_sha256": hashlib.sha256(decoded).hexdigest()},
+                "base": 0x9000, "base_hex": "0x09000",
+                "address_space": "file_offset", "ea": None, "file_offset": 0x9000,
+                "evidence_class": "target",
+                "geometry_variants": [], "geometry_conflict": False,
+                "axis1_variants": [], "axis2_variants": [],
+                "axis1_conflict": False, "axis2_conflict": False,
+                "axis_links": [], "spans": [],
+            }],
+            "observations": [{
+                "base": 0x9000, "base_hex": "0x09000",
+                "call_pc": 0x22000, "call_pc_hex": "0x22000",
+                "resolution_status": "candidate_resolved",
+            }],
+            "axes": [],
+        }
+        return scan_doc, catalogue
+
+    def test_parser_uses_unknown_profile_and_file_offset_defaults(self):
+        args = cli._parser().parse_args(["--rom", "target.bin", "--out-dir", "out"])
+        self.assertEqual(args.profile, "UNKNOWN")
+        self.assertEqual(args.address_space, "file_offset")
+        with self.assertRaises(SystemExit):
+            cli._parser().parse_args(["--rom", "target.bin", "--out-dir", "out", "--address-space", "rom_ea"])
+
+    def test_minimal_run_writes_catalogue_dossier_and_manifest(self):
+        decoded = bytes(range(256)) * 4
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rom_path = root / "target.bin"
+            rom_path.write_bytes(b"container bytes")
+            out_dir = root / "run"
+            scan_doc, catalogue = self._mock_pipeline(decoded)
+            output = io.StringIO()
+            with (
+                mock.patch.object(cli, "load_any_rom", return_value=decoded),
+                mock.patch.object(cli, "parse_nissan_metadata", return_value={
+                    "fid": "TESTFID", "fid_cpu": "SH7058", "loader": None,
+                    "loader_addr": None, "fid_addr": 0x100,
+                }),
+                mock.patch.object(cli, "discover_helpers", return_value={0x20000: object()}),
+                mock.patch.object(cli, "extract_calls", return_value=[{"call_pc": 0x22000}]),
+                mock.patch.object(cli, "build_scan_export", return_value=scan_doc),
+                mock.patch.object(cli, "to_per_address_catalogue", return_value=catalogue),
+                mock.patch.object(cli, "extract_implicit_grids", return_value={}),
+                redirect_stdout(output),
+            ):
+                rc = cli.main([
+                    "--rom", str(rom_path), "--out-dir", str(out_dir),
+                    "--root", str(root), "--profile", "SH7058",
+                ])
+            self.assertEqual(rc, 0, output.getvalue())
+            self.assertTrue((out_dir / "scan_export.json").is_file())
+            self.assertTrue((out_dir / "catalogue.json").is_file())
+            self.assertTrue((out_dir / "evidence_dossier.json").is_file())
+            self.assertTrue((out_dir / "run_manifest.json").is_file())
+            dossier = json.loads((out_dir / "evidence_dossier.json").read_text(encoding="utf-8"))
+            manifest = json.loads((out_dir / "run_manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(dossier["summary"]["candidate_count"], 1)
+            self.assertEqual(dossier["summary"]["observation_count"], 1)
+            self.assertEqual(dossier["reference_index_summary"]["candidate_count"], 0)
+            self.assertEqual(dossier["reference_index_summary"]["schema"], None)
+            self.assertEqual(dossier["masterrom_image_context"]["resolution_status"], "NOT_REQUESTED")
+            self.assertEqual(dossier["cross_rom_comparison"]["status"], "not_requested")
+            self.assertEqual(manifest["run_status"], "success")
+            self.assertEqual(manifest["target"]["decoded_rom_sha256"], hashlib.sha256(decoded).hexdigest())
+            self.assertIn("catalogue.json", [Path(row["path"]).name for row in manifest["artifacts"]])
+            self.assertIn("run_logs.json", [Path(row["path"]).name for row in manifest["artifacts"]])
+
+    def test_required_scan_failure_still_writes_failure_manifest(self):
+        decoded = b"synthetic image"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rom_path = root / "target.bin"
+            rom_path.write_bytes(b"container bytes")
+            out_dir = root / "failed-run"
+            output = io.StringIO()
+            with (
+                mock.patch.object(cli, "load_any_rom", return_value=decoded),
+                mock.patch.object(cli, "parse_nissan_metadata", return_value={"fid": None, "fid_cpu": None}),
+                mock.patch.object(cli, "discover_helpers", side_effect=RuntimeError("synthetic scanner failure")),
+                redirect_stdout(output),
+            ):
+                rc = cli.main([
+                    "--rom", str(rom_path), "--out-dir", str(out_dir), "--root", str(root),
+                ])
+            self.assertEqual(rc, 1, output.getvalue())
+            self.assertTrue((out_dir / "evidence_dossier.json").is_file())
+            self.assertTrue((out_dir / "run_manifest.json").is_file())
+            manifest = json.loads((out_dir / "run_manifest.json").read_text(encoding="utf-8"))
+            logs = json.loads((out_dir / "run_logs.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["run_status"], "failure")
+            self.assertEqual(manifest["stages"]["scan"]["status"], "failed")
+            self.assertIn("synthetic scanner failure", manifest["errors"][0])
+            self.assertTrue(any("Traceback" in value for key, value in logs.items() if key.endswith(".stderr")))
+
+
+    def test_prebuilt_reference_without_expected_hash_is_unavailable(self):
+        decoded = b"target image without a reference hash pin"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rom_path = root / "target.bin"
+            rom_path.write_bytes(b"container bytes")
+            ref_path = root / "reference.json"
+            ref_path.write_text(json.dumps({"schema": "reference"}), encoding="utf-8")
+            out_dir = root / "missing-pin-run"
+            scan_doc, catalogue = self._mock_pipeline(decoded)
+            output = io.StringIO()
+            with (
+                mock.patch.object(cli, "load_any_rom", return_value=decoded),
+                mock.patch.object(cli, "parse_nissan_metadata", return_value={"fid": None, "fid_cpu": None}),
+                mock.patch.object(cli, "discover_helpers", return_value={}),
+                mock.patch.object(cli, "extract_calls", return_value=[]),
+                mock.patch.object(cli, "build_scan_export", return_value=scan_doc),
+                mock.patch.object(cli, "to_per_address_catalogue", return_value=catalogue),
+                mock.patch.object(cli, "extract_implicit_grids", return_value={}),
+                redirect_stdout(output),
+            ):
+                rc = cli.main([
+                    "--rom", str(rom_path), "--out-dir", str(out_dir), "--root", str(root),
+                    "--reference-index", str(ref_path),
+                ])
+            self.assertEqual(rc, 0, output.getvalue())
+            dossier = json.loads((out_dir / "evidence_dossier.json").read_text(encoding="utf-8"))
+            self.assertEqual(dossier["stages"]["reference_index"]["status"], "unavailable")
+            self.assertEqual(dossier["stages"]["reference_index"]["reason"], "expected_reference_sha256_required")
+            self.assertEqual(dossier["reference_index_summary"]["candidate_count"], 0)
+
+    def test_stale_prebuilt_reference_is_unavailable_not_empty_success(self):
+        decoded = b"target image for stale reference"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rom_path = root / "target.bin"
+            rom_path.write_bytes(b"container bytes")
+            ref_path = root / "reference.json"
+            ref_path.write_text(json.dumps({"schema": "reference"}), encoding="utf-8")
+            out_dir = root / "stale-ref-run"
+            scan_doc, catalogue = self._mock_pipeline(decoded)
+            output = io.StringIO()
+            with (
+                mock.patch.object(cli, "load_any_rom", return_value=decoded),
+                mock.patch.object(cli, "parse_nissan_metadata", return_value={"fid": None, "fid_cpu": None}),
+                mock.patch.object(cli, "discover_helpers", return_value={}),
+                mock.patch.object(cli, "extract_calls", return_value=[]),
+                mock.patch.object(cli, "build_scan_export", return_value=scan_doc),
+                mock.patch.object(cli, "to_per_address_catalogue", return_value=catalogue),
+                mock.patch.object(cli, "extract_implicit_grids", return_value={}),
+                redirect_stdout(output),
+            ):
+                rc = cli.main([
+                    "--rom", str(rom_path), "--out-dir", str(out_dir), "--root", str(root),
+                    "--reference-index", str(ref_path), "--expected-reference-sha256", "0" * 64,
+                ])
+            self.assertEqual(rc, 0, output.getvalue())
+            dossier = json.loads((out_dir / "evidence_dossier.json").read_text(encoding="utf-8"))
+            self.assertEqual(dossier["stages"]["reference_index"]["status"], "unavailable")
+            self.assertIn("source_hash_mismatch", dossier["stages"]["reference_index"]["reason"])
+            self.assertEqual(dossier["reference_index_summary"]["candidate_count"], 0)
+            self.assertTrue(any("reference_index:" in warning for warning in dossier["warnings"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

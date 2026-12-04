@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "tools/sh7058_cross_rom_scanner.py"
+      - "tools/context_aware_scantool.py"
       - "tools/test_sh7058_cross_rom_scanner.py"
       - "tools/sh705x_rom_loader.py"
       - "tools/osiris_rom_inspector.py"
@@ -67,6 +68,7 @@ on:
       - "lib/romtool/evidence_graph.py"
       - "tests/test_evidence_graph.py"
       - "tests/test_context_scan.py"
+      - "tests/test_context_aware_scantool.py"
       - "lib/romtool/application_context.py"
       - "lib/romtool/external_nissan_catalogue.py"
       - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_external_catalogue_claims.tsv"
@@ -92,6 +94,7 @@ on:
     branches: [main]
     paths:
       - "tools/sh7058_cross_rom_scanner.py"
+      - "tools/context_aware_scantool.py"
       - "tools/test_sh7058_cross_rom_scanner.py"
       - "tools/sh705x_rom_loader.py"
       - "tools/osiris_rom_inspector.py"
@@ -154,6 +157,7 @@ on:
       - "lib/romtool/evidence_graph.py"
       - "tests/test_evidence_graph.py"
       - "tests/test_context_scan.py"
+      - "tests/test_context_aware_scantool.py"
       - "lib/romtool/application_context.py"
       - "lib/romtool/evidence/provider.py"
       - "lib/romtool/evidence/masterrom_provider.py"
@@ -188,6 +192,8 @@ jobs:
         run: >
           python3 -m py_compile
           tools/sh7058_cross_rom_scanner.py
+          tools/context_aware_scantool.py
+          tests/test_context_aware_scantool.py
           tools/test_sh7058_cross_rom_scanner.py
           tools/sh705x_rom_loader.py
           tools/osiris_rom_inspector.py
@@ -285,6 +291,11 @@ jobs:
           tests/test_external_nissan_catalogue.py
       - name: Run calibration lineage focused tests
         run: python3 -m unittest -v tests/test_calibration_lineage.py
+      - name: Run context-aware scanner focused tests
+        run: >
+          python3 -m unittest -v
+          tests/test_context_scan.py
+          tests/test_context_aware_scantool.py
       - name: Run synthetic regression tests (no real ROMs)
         env:
           READER_TRACE_PINNED_WINDOWS: ${{ runner.temp }}/reader-trace-pinned-listing-windows.json
@@ -319,6 +330,7 @@ jobs:
           tests/test_sh705x_semantic_context.py
           tests/test_evidence_graph.py
           tests/test_context_scan.py
+          tests/test_context_aware_scantool.py
           tests/test_masterrom_application_context.py
           tests/test_masterrom_provider.py
           tests/test_calibration_lineage.py

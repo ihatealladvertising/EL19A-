@@ -6,7 +6,9 @@ metadata. The command-line adapter owns those execution tasks.
 """
 from __future__ import annotations
 
+import gzip
 import hashlib
+import io
 import json
 import os
 import platform
@@ -63,6 +65,42 @@ def atomic_write_json(path: str | Path, value: Any) -> dict[str, Any]:
         "size_bytes": len(payload),
     }
 
+
+
+def atomic_write_gzip_json(path: str | Path, value: Any) -> dict[str, Any]:
+    """Atomically write deterministic gzip-compressed pretty JSON.
+
+    Both compressed and canonical uncompressed SHA-256/size are returned so
+    the run manifest can verify the published file and its decoded content.
+    """
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    payload = (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
+    buffer = io.BytesIO()
+    with gzip.GzipFile(fileobj=buffer, mode="wb", filename="", mtime=0, compresslevel=9) as stream:
+        stream.write(payload)
+    compressed = buffer.getvalue()
+    fd, temp_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp", dir=str(target.parent))
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(compressed)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp_name, target)
+    except Exception:
+        try:
+            os.unlink(temp_name)
+        except OSError:
+            pass
+        raise
+    return {
+        "path": str(target),
+        "sha256": sha256_bytes(compressed),
+        "size_bytes": len(compressed),
+        "compression": "gzip",
+        "uncompressed_sha256": sha256_bytes(payload),
+        "uncompressed_size_bytes": len(payload),
+    }
 
 def source_record(
     source_id: str,
@@ -242,7 +280,15 @@ def build_run_dossier(
             ) if base is not None else [],
             "axis_evidence": linked_axes,
             "reference_evidence": reference,
-            "masterrom_image_context": dict(masterrom_resolution or {}),
+            "masterrom_context_ref": {
+                "resolution_status": (masterrom_resolution or {}).get("resolution_status", "NOT_REQUESTED"),
+                "image_id": (masterrom_resolution or {}).get("image_id"),
+                "decoded_rom_sha256": (masterrom_resolution or {}).get("decoded_rom_sha256"),
+                "candidate_application_ids": list((masterrom_resolution or {}).get("candidate_application_ids") or []),
+                "candidate_master_rom_ids": list((masterrom_resolution or {}).get("candidate_master_rom_ids") or []),
+                "application_disposition": (masterrom_resolution or {}).get("application_disposition"),
+                "context_sha256": (masterrom_resolution or {}).get("context_sha256"),
+            },
             "cross_rom_evidence": cross_rom,
             "evidence_boundary": {
                 "structural_candidate_class": candidate.get("evidence_class", "target"),
@@ -419,6 +465,7 @@ __all__ = [
     "sha256_json",
     "sha256_file",
     "atomic_write_json",
+    "atomic_write_gzip_json",
     "source_record",
     "build_run_dossier",
     "build_run_manifest",
