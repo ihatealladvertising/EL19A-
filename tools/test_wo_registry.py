@@ -79,6 +79,7 @@ class TestWoRegistry(unittest.TestCase):
                     depends_on=[],
                     branch="b1",
                     claimed_at="2026-11-21T19:00:00Z",
+                    status="RESERVED",
                 ),
                 encoding="utf-8",
             )
@@ -96,13 +97,13 @@ class TestWoRegistry(unittest.TestCase):
                 wr.render_init_wo(
                     wo_id="WO70001", title="Trace E904", lane="aistudio",
                     owner="aistudio-s1", priority="P1", scope=["0xE904"],
-                    depends_on=[], branch="main", claimed_at="",
+                    depends_on=[], branch="main", claimed_at="", status="RESERVED",
                 ), encoding="utf-8")
             (cdir / "WO80001.md").write_text(
                 wr.render_init_wo(
                     wo_id="WO80001", title="Related E904 trace", lane="git-2",
                     owner="git-kilo-2", priority="P1", scope=["0x0000E904"],
-                    depends_on=[], branch="main", claimed_at="",
+                    depends_on=[], branch="main", claimed_at="", status="RESERVED",
                 ), encoding="utf-8")
             self.assertEqual(wr.validate_repo(cdir, pins), [])
 
@@ -460,9 +461,9 @@ class TestWoRegistry(unittest.TestCase):
     def test_new_work_order_template_uses_only_simple_metadata(self) -> None:
         rendered = wr.render_init_wo(
             wo_id="WO70001",
-            title="Simple assigned task",
+            title="Simple open task",
             lane="aistudio",
-            owner="aistudio-s1",
+            owner="",
             priority="P1",
             depends_on=["WO70000"],
             branch="feature/ignored",
@@ -472,6 +473,7 @@ class TestWoRegistry(unittest.TestCase):
         meta_text = rendered.split("<!-- WO_META_START -->", 1)[1].split("<!-- WO_META_END -->", 1)[0]
         meta = json.loads(meta_text)
         self.assertEqual(meta["status"], "OPEN")
+        self.assertEqual(meta["owner"], "")
         self.assertEqual(meta["depends_on"], ["WO70000"])
         self.assertEqual(meta["branch"], "main")
         self.assertNotIn("claimed_at", meta)
