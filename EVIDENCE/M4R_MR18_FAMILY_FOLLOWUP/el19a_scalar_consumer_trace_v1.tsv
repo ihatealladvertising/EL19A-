@@ -1,0 +1,14 @@
+candidate_id	rom_address	event_pc	width	operation	source_or_condition	destination_or_use	role	semantic_status
+SC-2680	0x14ED4	0x056432	UWORD	gate	arg byte == 0xFF	conditional path in sub_562D4	sentinel-gated fallback	unit unresolved
+SC-2680	0x14ED4	0x056438	UWORD	read	[0x14ED4]	R0	first word of fallback pair	target role verified
+SC-2680	0x14ED4	0x05643A	UWORD	stage	R0	FFFF8B04	local staging for output pair	target role verified
+SC-2680	0x14ED4	0x05643E	UWORD	delay-slot read	[0x14ED6]	R0	second word of fallback pair	target role verified
+SC-2680	0x14ED4	0x0564A0	UWORD	output write	FFFF8B04 / caller pointer	caller output[0]	first word of returned pair	caller purpose unresolved
+SC-2680	0x14ED4	0x0564A2	UWORD	output write	FFFF8B06 / caller pointer	caller output[1]	second word of returned pair	caller purpose unresolved
+SC-2684	0x14EF4	0x057BEA	UWORD	read	[0x14EF4]	R6	upper clamp for first computed value	target role verified
+SC-2684	0x14EF4	0x057C02	UWORD	compare	R13 vs R6	select upper path if R13 > R6	upper bound	unit/domain unresolved
+SC-2684	0x14EF4	0x057C0E-0x057C12	UWORD	lower-bound read	[0x14EF8]	R4 then clamp selection	lower bound for first computed value	pair relationship verified
+SC-2684	0x14EF4	0x057C20	UWORD	adjacent upper-bound read	[0x14EF6]	R0	upper bound for second computed value	pair relationship verified
+SC-2684	0x14EF4	0x057C2A-0x057C2E	UWORD	adjacent lower-bound read	[0x14EFA]	R0/R4	lower bound for second computed value	pair relationship verified
+SC-2684	0x14EF4	0x057E20	UWORD	output store	selected R13	FFFF8B70	first final clamped value	downstream consumer open
+SC-2684	0x14EF4	0x057E24	UWORD	output store	selected R14	FFFF8B72	second final clamped value	downstream consumer open
