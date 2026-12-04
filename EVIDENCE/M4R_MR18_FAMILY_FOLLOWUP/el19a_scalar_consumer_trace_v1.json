@@ -379,17 +379,33 @@
       "ratio_output_caps": [
         {
           "channel": 1,
-          "limit_address": "0x917E",
-          "output_gbr_offset": "0x72",
-          "output_address": "FFFF8BD6",
-          "compare_sequence": "0x057CAA-0x057CBA"
+          "first_stage": {
+            "limit": "UWORD[0x917E]",
+            "operation": "min(quotient, UWORD[0x917E])",
+            "result": "FFFF8BD6",
+            "pc": "0x057CAA-0x057CBA"
+          },
+          "second_stage": {
+            "limit": "UWORD[0x9180]",
+            "operation": "max(staged_value, UWORD[0x9180])",
+            "destination": "FFFF2118",
+            "pc": "0x057CD0-0x057CDE"
+          }
         },
         {
           "channel": 2,
-          "limit_address": "0x9180",
-          "output_gbr_offset": "0x74",
-          "output_address": "FFFF8BD8",
-          "compare_sequence": "0x057CBC-0x057CCA"
+          "first_stage": {
+            "limit": "UWORD[0x917E]",
+            "operation": "min(quotient, UWORD[0x917E])",
+            "result": "FFFF8BD8",
+            "pc": "0x057CBC-0x057CCA"
+          },
+          "second_stage": {
+            "limit": "UWORD[0x9180]",
+            "operation": "max(staged_value, UWORD[0x9180])",
+            "destination": "FFFF211A",
+            "pc": "0x057CE0-0x057CEC"
+          }
         }
       ],
       "output_pair": [
@@ -397,16 +413,27 @@
           "pc": "0x057CDC",
           "pc_delay_slot": "0x057CDE",
           "destination": "FFFF2118",
-          "value": "min(UWORD[FFFF8BD6], UWORD[0x917E])"
+          "value": "max(min(channel1_quotient, UWORD[0x917E]), UWORD[0x9180])"
         },
         {
           "pc": "0x057CEC",
           "destination": "FFFF211A",
-          "value": "min(UWORD[FFFF8BD8], UWORD[0x9180])"
+          "value": "max(min(channel2_quotient, UWORD[0x917E]), UWORD[0x9180])"
         }
-      ]
+      ],
+      "output_block_handoff": {
+        "call_pc": "0x020F5A",
+        "caller": "block-copy caller around 0x020F54",
+        "helper": "sub_22008",
+        "source_register": "R2=FFFF2118",
+        "destination_register": "R1=FFFF2134",
+        "byte_count_register": "R0=0x1C (set in JSR delay slot at 0x020F5C)",
+        "operation": "copy 28 bytes FFFF2118..FFFF2133 to FFFF2134..FFFF214F",
+        "first_four_bytes": "UWORD pair FFFF2118/FFFF211A is copied to FFFF2134/FFFF2136",
+        "semantics": "snapshot/block copy; helper does not interpret the ratio pair"
+      }
     }
   ],
-  "next_step": "Trace first consumer(s) of the FFFF2118/FFFF211A output pair and independently trace final output values/flags of the 0x14ED4 fallback path. No physical units or donor labels are transferred.",
+  "next_step": "Trace reads of the copied receiving pair at FFFF2134/FFFF2136 if directly available; also trace the final output values/flags of the 0x14ED4 fallback caller to first independent consumers.",
   "donor_semantics_transferred": false
 }
