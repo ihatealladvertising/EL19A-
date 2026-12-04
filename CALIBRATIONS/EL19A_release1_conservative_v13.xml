@@ -213,7 +213,6 @@
 				<data>208</data>
 				<data>224</data>
 				<data>240</data>
-				<data>224</data>
 			</table>
 		</table>
 		<!-- Release 1 RAW/PROVISIONAL; row 027, 0x0EDA0; physical meaning unresolved. -->
@@ -236,7 +235,6 @@
 				<data>208</data>
 				<data>224</data>
 				<data>240</data>
-				<data>224</data>
 			</table>
 		</table>
 		<!-- Release 1 RAW/PROVISIONAL; row 028, 0x0EE68; physical meaning unresolved. -->
@@ -260,7 +258,6 @@
 				<data>208</data>
 				<data>224</data>
 				<data>240</data>
-				<data>224</data>
 			</table>
 		</table>
 		<!-- Release 1 RAW/PROVISIONAL; row 029, 0x0F01C; physical meaning unresolved. -->
@@ -284,7 +281,6 @@
 				<data>208</data>
 				<data>224</data>
 				<data>240</data>
-				<data>224</data>
 			</table>
 		</table>
 		<!-- FND-000019 / REC-000023: separate four-entry UBYTE indexed floor array, not a physical-axis curve. Bin = count(thresholds [6,8,12] at 0x0E21A <= U8[FFFF84E4]), capped at 3. Target bytes are 38,48,54,62; values floor both 0x0F01C and 0x0EE68 results. Physical domain of FFFF84E4 is unresolved. -->
@@ -364,7 +360,6 @@
 				<data>208</data>
 				<data>224</data>
 				<data>240</data>
-				<data>224</data>
 			</table>
 		</table>
 		<!-- Release 1 RAW/PROVISIONAL; row 035, 0x0F2B2; physical meaning unresolved. -->
@@ -408,7 +403,6 @@
 				<data>208</data>
 				<data>224</data>
 				<data>240</data>
-				<data>224</data>
 			</table>
 		</table>
 		<!-- Release 1 RAW/PROVISIONAL; row 037, 0x0E974; physical meaning unresolved. -->
