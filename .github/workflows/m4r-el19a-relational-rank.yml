@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -65,7 +67,19 @@ jobs:
             echo "Rank table already current on main"
           else
             git commit -m "Publish deterministic M4R EL19A relational rank table"
-            git push origin HEAD:main
+            # Other sessions can publish to main while this evidence job runs.
+            # Rebase the generated-table commit onto the current main and retry
+            # a bounded number of times; never force-update the shared branch.
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              echo "main advanced during publication attempt $attempt; rebasing and retrying"
+            done
+            echo "rank table publication could not fast-forward after 3 attempts" >&2
+            exit 1
           fi
 
       - name: Upload ranked table and provenance
