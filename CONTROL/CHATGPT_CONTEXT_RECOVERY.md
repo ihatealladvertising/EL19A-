@@ -59,3 +59,44 @@ When a session makes a material project decision or discovers a reusable technic
 7. Verify GitHub readback and record commit/blob SHAs in the response.
 
 This file is a recovery guide, not a competing state register. Keep live status and technical claims in their authoritative files.
+
+## Interruption recovery — mandatory
+
+This section is the operational counterpart to the execution contract in `CONTROL/CHATGPT_WORKPATH_CONTROL.md`. It adds no parallel progress ledger.
+
+### Resume procedure
+
+1. Refresh remote `main`; identify the exact active WO from current structured metadata and its report.
+2. Read the WO's latest checkpoint and verify the referenced report/evidence artifacts and their current blob/hash identities.
+3. Confirm the last completed increment, the remaining acceptance conditions and the single next operation.
+4. Do not repeat verified work. Do not infer that an operation ran merely because it appears in a prior chat message or an unverified draft.
+5. Resume only the next operation inside the WO's existing scope. If the checkpoint conflicts with the source artifacts, stop and reconcile the discrepancy additively before continuing.
+
+### Minimum checkpoint schema inside the existing WO
+
+Each substantial increment must leave a compact checkpoint containing:
+
+- **Checkpoint date and source revision:** remote `main` commit used.
+- **Last verified increment:** one-sentence result, with exact function/PC/address/range anchors as applicable.
+- **Evidence readback:** required artifact paths and current blob SHA / content hash; note anything local-only or publication-pending.
+- **Source pins:** ROM, LST, A2L, donor or other input identity/hash relevant to the increment.
+- **Unresolved boundary:** what is not known, what alternatives remain possible, and what was not searched.
+- **Next operation:** one executable action with exact target function/address/file range.
+- **Acceptance remaining:** explicit items still needed before the WO can close.
+
+The checkpoint belongs in the WO report (or its already-authorized report/evidence package). Do not create a separate session log, scratch progress register or duplicate work order.
+
+### Truncation or context-loss response
+
+- A tool response marked truncated is incomplete. Re-fetch the required section in a smaller range or extract only the required fields. Never treat an unseen tail as inspected.
+- If prior conversation context is missing, do not reconstruct technical facts from memory. Refresh `main` and recover from the last verified checkpoint and its cited evidence.
+- If the current increment was not persisted, mark it unverified. Preserve only what can be reproduced from the current tool/source state; resume from the preceding verified checkpoint.
+- If safe publication is unavailable, preserve the complete local result only where permitted, record publication as pending in the WO when that can be done safely, and tell the user exactly what remains unverified. Do not claim remote completion.
+
+### Context-risk states
+
+Context risk is not a token meter. ChatGPT cannot reliably inspect exact remaining context or predict a platform overflow point. Use the qualitative GREEN/AMBER/RED signals defined in `CHATGPT_WORKPATH_CONTROL.md`. RED means stop expanding the technical scope and recover a verified checkpoint first.
+
+### Fresh-session acceptance
+
+The process is not proven merely because these instructions are published. Mark fresh-session recovery **PARTIAL / NOT YET TESTED** until a separate clean conversation can identify a live WO, verify its checkpoint and continue at the next operation without repeating completed work. Record the outcome in the existing process review only after that test is actually performed.
