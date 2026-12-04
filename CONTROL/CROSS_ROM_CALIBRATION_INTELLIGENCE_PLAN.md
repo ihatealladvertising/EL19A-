@@ -191,9 +191,9 @@ Every WO must be executable in one sitting by a modest coding model:
 - explicit unavailable/conflicting handling;
 - no broad "analyse the repo" instruction, no hidden prerequisite and no dependency on chat history.
 
-Keep parent plan and current phase here. Keep task-specific findings and execution detail in each WO. Do not create a second queue, dashboard or coordinator ledger. Preserve current Worker 2 FIFO and the EL19A release track. WOs in this programme should reuse existing tools and indexes, not rewrite them.
+Keep parent plan and current phase here. Keep task-specific findings and execution detail in each WO. Do not create a second queue, dashboard or coordinator ledger. `CONTROL/active_work_orders.md` is protected legacy material and is not an assignment authority. WOs in this programme reuse existing tools and indexes rather than rewriting them.
 
-**Interruption checkpoint:** if work stops, resume from §14 after rereading this plan, `CONTROL/active_work_orders.md`, `CONTROL/WORKER_PROTOCOL.md`, `CONTROL/INTEGRATION_STATUS.md`, the current worker WOs named in the live register, and the one currently eligible ChatGPT-owned reserve-lane WO named in §14. Phase A contract/source-map work is complete; the current phase and exact next action are recorded in §14. Do not repeat completed catalogue scans, family-index builds or cohort inventories.
+**Interruption checkpoint:** if work stops, resume from the latest checkpoint after rereading this plan, `CONTROL/WORKER_PROTOCOL.md`, `CONTROL/INTEGRATION_STATUS.md` and relevant `OPEN`/`IN_PROGRESS` WO records on current `main`. The protected `active_work_orders.md` is not a selector or assignment authority. The current independently claimable work set is recorded in §15. Do not repeat completed catalogue scans, family-index builds or cohort inventories.
 
 ## 11. Explicit exclusions
 
@@ -232,7 +232,7 @@ The following ownership is explicit:
 
 ### Work-order boundary
 
-Worker work orders remain bounded, self-contained assignments for the worker slots in `active_work_orders.md`. Use them for discrete evidence gathering, source verification, fixture preparation, independent review or a narrowly separable adapter. ChatGPT's central implementation remains its own responsibility and must still be carried through to working code, tests and acceptance.
+Work orders are bounded, self-contained tasks in one global `OPEN` pool. Use local-agent execution only for discrete operations that genuinely require a complete workspace, such as local ROM/LST/A2L scans, full-runtime builds or desktop RomRaider validation. ChatGPT continues practical research, architecture, source and code/document edits, CI review, work-order preparation, technical acceptance review and integration.
 
 **User-directed flat work-order pool (2026-12-04):** All new tasks are published directly as `OPEN` work orders in `CONTROL/WO<ID>.md`. Any capable worker may claim any `OPEN` task regardless of ID namespace or historical owner. New WOs have an empty owner and `depends_on: []` unless a specific artifact is truly required before work can start. Do not create a serial coordinator chain, reserved lanes, worker FIFOs, leases, claim registry or administrative dashboard.
 
@@ -259,7 +259,7 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 **Checkpoint date:** 2026-12-04 (Montevideo local date)  
 **Authority branch:** main  
 **Current technical phase:** **Phase B/D — non-uniform G35/MR18 candidate evidence joining is CLOSED at an explicit no-promotion boundary. Exact geometry, XML declaration context and exact-ROM reader coverage are reconciled; all three row-level TSVs, report, summary and evidence ZIP are published and read back under `EVIDENCE/wo90015/`.**  
-**Current gate:** CONTROL/INTEGRATION_STATUS.md remains **UNLOCKED**. Structured RESERVED WOs form one global pool under the flat-pickup protocol; IN_PROGRESS plus owner identifies the active executor. The protected empty FIFO file is a legacy compatibility artifact, not a dispatch gate.
+**Current gate (historical checkpoint):** CONTROL/INTEGRATION_STATUS.md was **UNLOCKED** at this checkpoint. New structured WOs use `OPEN`; legacy `RESERVED` remain claimable during migration. `IN_PROGRESS` plus owner identifies the active executor. Verify the live gate and branch head before any publication.
 
 ### Completed programme and coordinator work orders
 
@@ -293,7 +293,7 @@ Every G35 and MR18 candidate pair ID is preserved exactly compared with the pre-
 | WO90014 | CLOSED | Native repeated-byte endpoint flags and G35/MR18 reruns. |
 | WO90015 | CLOSED — BOUNDED COMPLETE | Exact source-row reconciliation and XML/reader evidence coverage completed; all detailed TSVs published/read back; no semantic promotion. |
 
-Work is selected from the global structured RESERVED pool; former owner/lane does not restrict pickup. WO90039 is now CLOSED as a bounded negative selector-source result. No integration gate change is required.
+Work is selected from the global structured OPEN pool (plus legacy RESERVED records); former owner/lane does not restrict claiming. WO90039 is now CLOSED as a bounded negative selector-source result. No integration gate change is required.
 
 ### Separate CI state
 
@@ -312,7 +312,7 @@ No target semantic proof, physical name, unit, conversion, calibration equivalen
 
 The initial bounded pass confirms 715 G35 and 756 MR18 both-endpoint-nonuniform candidate rows. It found six MR18 pair rows resolving to two exact EL19A reader-trace observations (0x10F8A and 0x0F10E) by exact decoded SHA-256, address, extent and payload SHA-256; no G35 reader match. Axis storage descriptors exist for 157 distinct G35 and 420 distinct MR18 endpoints, but raw axis bytes/decoded values are not present in the candidate artifacts. XML source-index evidence links three G35 images to documents (one independent document link for CM37A) and none of the three MR18 images; candidate-level XML declaration joins remain outstanding. No semantic promotion is made.
 
-Checkpoint report/JSON are published under `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/NONUNIFORM_CANDIDATE_EVIDENCE_{REPORT,SUMMARY}_2026-12-02`. WO90015 remains RESERVED pending exact full-geometry row reconciliation, candidate-hash lookup in the authoritative XML crosswalk, axis payload/value coverage and publication of the final row-level TSV.
+Checkpoint report/JSON and the three detailed TSVs are published under `EVIDENCE/wo90015/`. WO90015 is CLOSED — the 2026-12-04 endpoint, axis, reader and XML declaration joins were published and read back; no semantic promotion was made.
 
 
 ### WO90015 evidence-join checkpoint — 2026-12-04

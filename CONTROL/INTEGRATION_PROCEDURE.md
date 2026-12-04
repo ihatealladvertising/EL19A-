@@ -17,12 +17,12 @@
 ## Safe publication checklist
 
 - Refresh remote `main` immediately before preparing the publication.
-- Read the current gate and current `CONTROL/active_work_orders.md`.
+- Read the current gate and latest `main` head. Claim/lifecycle authority is in each `CONTROL/WO*.md`; do not use the protected FIFO artifact for dispatch.
 - Confirm the paths are within the WO's authorized scope and do not overwrite another worker's active work.
 - Stage or update explicit paths only. Never use broad add-all or cleanup operations.
-- Preserve unrelated and concurrent changes. For shared register/index updates, use the latest content and blob SHA; make additive/minimal edits.
+- Preserve unrelated and concurrent changes. For Git writes, use normal fast-forward-only pushes to `main` (never force). A claim is complete only after the `OPEN` → `IN_PROGRESS` WO commit is visible on `main`. For direct GitHub API writes, create blobs/tree/commit parented to the fetched `main` head and update `refs/heads/main` with `expected_sha` compare-and-swap; a stale head must be rejected. Verify the branch head and read back the exact paths.
 - Use `main` only. Do not create branches or PRs. Never force-push, rewrite history, or use destructive reset/restore/clean commands.
-- If a write or push is rejected, fetch latest `main`, reconcile against the new version, preserve concurrent changes and retry once. If the retry fails, stop repository writes, preserve the local work and report the exact error.
+- If an ordinary work push is rejected, fetch latest `main`, inspect concurrent changes, merge/rebase only authorized non-conflicting work, rerun affected checks and retry once. If a claim push is rejected, refresh `main`: if the same WO is now `IN_PROGRESS` under another owner, abandon that claim and choose another `OPEN` WO; never rebase a losing claim over the winner. If the retry fails, stop repository writes and report the exact error.
 - Read back every published artifact and lifecycle update from remote `main`; verify the commit and content. Do not claim publication or closure based only on a successful local write or chat message.
 
 ## Findings
@@ -38,7 +38,7 @@ Use only the exact paths authorized by the work order. Ignored, untracked and us
 A publication is complete only when:
 - the authorized report and required outputs are on remote `main`;
 - any required Findings records and index updates are on remote `main`;
-- the live register accurately reflects the WO lifecycle;
+- each individual WO file accurately reflects lifecycle and owner;
 - all changed paths have been fetched/read back and verified.
 
 A locked gate delays publication only. It does not invalidate local technical completion or prevent the worker from continuing other independent work.
