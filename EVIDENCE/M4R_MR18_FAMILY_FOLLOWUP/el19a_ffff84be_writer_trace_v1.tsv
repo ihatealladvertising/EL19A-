@@ -1,0 +1,16 @@
+event_type	pc	source	destination	width	length_or_offset	context	status
+write	0x028B40	R0 from sub_22E28	FFFF84C1	U8	+6	AN27/channel 0x1B path	verified_not_target
+write_delay_slot	0x028B80	R0 from sub_357A4	FFFF84BC	U8	+1	channel 0x1F path	verified_not_target
+write	0x0655D2	R0	FFFF84BD	U8	+2	bounded arithmetic/clamp	verified_not_target
+copy	0x020C7E	FFFF84BB..FFFF84C1	FFFF84C2..FFFF84C8	bytes	7	sub_2245C source R2 to destination R1	outward_not_writer
+copy	0x020ECC	FFFF84BB..FFFF84C1	FFFF84B4..FFFF84BA	bytes	7	sub_2245C source R2 to destination R1	outward_not_writer
+descriptor_pointer	0x16DA4	ROM literal FFFF84BB	FFFFB6F0	U32	ROM table offset +0xD4	sub_24EA8 copies 16CD0 to FFFFB61C	consumer_unresolved
+read	0x0290AC	FFFF84BE	R0	U8	+3	copies to R8+0x62B and R8+0x62A	verified_reader
+read	0x0295B6	FFFF84BE	R0	U8	+3	copies to R3+0xA8F	verified_reader
+read	0x038FBA	FFFF84BE	R0	U8	+3	compare/subtract/clamp with FFFFA34C+0x24	verified_reader
+read	0x07C1C4	FFFF84BE	R0	U8	+3	compare with FFFF8EB9; branch/status effect	verified_reader
+read	0x090FC8	FFFF84BE	R4	U8	+3	argument to sub_91802	verified_reader
+read	0x0910C6	FFFF84BE	R4	U8	+3	argument to sub_915A4	verified_reader
+read	0x091110	FFFF84BE	R4	U8	+3	argument to sub_91510; 0x110DA query	verified_reader
+read	0x0911C6	FFFF84BE	R0	U8	+3	0x10A74 / 0x0FB32 query	verified_reader
+read	0x091350	FFFF84BE	R0	U8	+3	snapshot to FFFFB350+0x18	verified_reader
