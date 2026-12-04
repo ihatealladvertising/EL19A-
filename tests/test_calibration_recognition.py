@@ -1,41 +1,38 @@
 #!/usr/bin/env python3
+"""Unit tests for calibration concept recognition and evolution (WO90057).
+
+Portable: no developer-specific absolute paths, no top-level script assertions.
 """
-WO90052 — Focused synthetic tests for calibration concept recognition and evolution.
-Tests: relocation with preserved lineage, changed payload with same concept candidate,
-incompatible geometry, copied donor metadata, duplicate observations, ambiguous matches, abstention.
-"""
-import csv
+from __future__ import annotations
+
+import gzip
 import hashlib
 import json
 import tempfile
+import unittest
 from pathlib import Path
-import sys
-from typing import Any
-
-sys.path.insert(0, str(Path("C:/EL19A-repo")))
 
 from lib.romtool.calibration_recognition import (
-    build_materialized_rows,
+    EVENT_AXIS,
+    EVENT_GEOMETRY,
+    EVENT_METADATA,
+    EVENT_NONE,
+    EVENT_PAYLOAD,
+    EVENT_RELOCATION,
     build_concept_identities,
+    build_materialized_rows,
+    classify_evolution_events,
     compute_recognition_evidence,
-    classify_evolution_event,
+    run_bounded_comparison,
     ConstantBytePayloadClassifier,
-    _geometry,
-    _axis_signature,
-    _norm,
 )
+from lib.romtool.calibration_lineage import load_full_geometry_objects
 
-def sha256_json(value: Any) -> str:
-    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
-
-def _norm(value: Any) -> str:
-    return str(value or "").strip().lower()
 
 def make_row(**kwargs) -> dict:
-    """Create a minimal geometry row."""
     defaults = {
         "image_id": "ROMIMG:aaaaaaaaaaaaaaaa",
-        "rom_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "rom_sha256": "a" * 64,
         "address": "0x10000",
         "extent_bytes": "16",
         "table_kind": "2D_AXIS",
@@ -44,7 +41,7 @@ def make_row(**kwargs) -> dict:
         "byte_order": "big",
         "dim1": "8",
         "dim2": "0",
-        "payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "payload_sha256": "a" * 64,
         "axis1_storage_type": "uint8",
         "axis2_storage_type": "none",
         "geometry_conflict": "",
@@ -55,187 +52,155 @@ def make_row(**kwargs) -> dict:
     defaults.update(kwargs)
     return defaults
 
-# ── Test 1: Relocation with preserved lineage ─────────────────────────────
-print("Test 1: Relocation with preserved lineage...")
-payload_classifier = ConstantBytePayloadClassifier()
-row_a = make_row(address="0x10000", payload_sha256="a" * 64)
-row_b = make_row(address="0x20000", payload_sha256="a" * 64)  # Same payload, different address
-# Add required fields for _row_id
-row_a["_lineage_row_number"] = 1
-row_b["_lineage_row_number"] = 2
 
-evidence = compute_recognition_evidence(row_a, row_b, payload_classifier)
-ev_by_dim = {e.dimension: e for e in evidence}
-
-assert ev_by_dim["payload"].support == 1.0, "Payload should match"
-assert ev_by_dim["geometry_representation"].support == 1.0, "Geometry should match"
-assert ev_by_dim["axis"].support == 1.0, "Axis should match"
-assert ev_by_dim["address_relocation"].details["relocated"] == True, "Should detect relocation"
-assert ev_by_dim["address_relocation"].support == 0.5, "Relocation should have partial support"
-
-# Classify evolution
-pair_mock = {"table_observation_a": "obs_a", "table_observation_b": "obs_b", "image_a": "img_a", "image_b": "img_b"}
-event = classify_evolution_event(evidence, pair_mock, pair_mock)
-assert event.event_type == "address_relocation", f"Expected address_relocation, got {event.event_type}"
-print("  PASS: Relocation with preserved lineage correctly classified")
-
-# ── Test 2: Changed payload with same concept candidate ────────────────────
-print("Test 2: Changed payload with same concept candidate...")
-row_a = make_row(payload_sha256="a" * 64)
-row_b = make_row(payload_sha256="b" * 64)  # Different payload, same geometry
-row_a["_lineage_row_number"] = 1
-row_b["_lineage_row_number"] = 2
-
-evidence = compute_recognition_evidence(row_a, row_b, payload_classifier)
-ev_by_dim = {e.dimension: e for e in evidence}
-
-assert ev_by_dim["payload"].support == 0.0, "Payload should not match"
-assert ev_by_dim["geometry_representation"].support == 1.0, "Geometry should match"
-assert ev_by_dim["axis"].support == 1.0, "Axis should match"
-
-event = classify_evolution_event(evidence, pair_mock, pair_mock)
-assert event.event_type == "payload_only", f"Expected payload_only, got {event.event_type}"
-print("  PASS: Changed payload with same geometry correctly classified")
-
-# ── Test 3: Incompatible geometry ─────────────────────────────────────────
-print("Test 3: Incompatible geometry...")
-row_a = make_row(table_kind="2D_AXIS", dim1="8", extent_bytes="16")
-row_b = make_row(table_kind="3D_AXIS", dim1="8", dim2="8", extent_bytes="64")  # Different geometry
-row_a["_lineage_row_number"] = 1
-row_b["_lineage_row_number"] = 2
-
-evidence = compute_recognition_evidence(row_a, row_b, payload_classifier)
-ev_by_dim = {e.dimension: e for e in evidence}
-
-assert ev_by_dim["geometry_representation"].support == 0.0, "Geometry should not match"
-assert ev_by_dim["geometry_representation"].contradiction == 1.0, "Geometry should contradict"
-print("  PASS: Incompatible geometry correctly detected")
-
-# ── Test 4: Copied donor metadata (same geometry/payload but flagged as donor) ────
-print("Test 4: Copied donor metadata...")
-row_a = make_row(source_class="structural")
-row_b = make_row(source_class="donor_xml")  # Same geometry/payload but donor source
-row_a["_lineage_row_number"] = 1
-row_b["_lineage_row_number"] = 2
-
-evidence = compute_recognition_evidence(row_a, row_b, payload_classifier)
-ev_by_dim = {e.dimension: e for e in evidence}
-
-# Should match on geometry/payload but donor metadata is not in evidence dimensions
-assert ev_by_dim["geometry_representation"].support == 1.0
-assert ev_by_dim["payload"].support == 1.0
-# A2L/XML independence dimension should be unavailable
-assert ev_by_dim["a2l_xml_independence"].unavailable == True
-print("  PASS: Copied donor metadata correctly shows unavailable A2L/XML independence")
-
-# ── Test 5: Duplicate observations ──────────────────────────────────────────
-print("Test 5: Duplicate observations...")
-row_a = make_row()
-row_b = make_row()  # Identical row
-row_a["_lineage_row_number"] = 1
-row_b["_lineage_row_number"] = 2
-
-evidence = compute_recognition_evidence(row_a, row_b, payload_classifier)
-ev_by_dim = {e.dimension: e for e in evidence}
-
-# All dimensions should match
-for dim in ["geometry_representation", "payload", "axis", "address_relocation"]:
-    assert ev_by_dim[dim].support == 1.0, f"{dim} should match for duplicates"
-print("  PASS: Duplicate observations correctly match on all dimensions")
-
-# ── Test 6: Ambiguous matches (same payload, different geometry) ────────────
-print("Test 6: Ambiguous matches (same payload, different geometry)...")
-row_a = make_row(payload_sha256="a" * 64, table_kind="2D_AXIS", dim1="8", extent_bytes="16")
-row_b = make_row(payload_sha256="a" * 64, table_kind="3D_AXIS", dim1="8", dim2="8", extent_bytes="16")  # Same extent
-row_a["_lineage_row_number"] = 1
-row_b["_lineage_row_number"] = 2
-
-evidence = compute_recognition_evidence(row_a, row_b, payload_classifier)
-ev_by_dim = {e.dimension: e for e in evidence}
-
-assert ev_by_dim["payload"].support == 1.0, "Payload should match"
-assert ev_by_dim["geometry_representation"].support == 0.0, "Geometry should not match"
-print("  PASS: Ambiguous match correctly shows payload match but geometry conflict")
-
-# ── Test 7: Abstention (unavailable dimensions) ────────────────────────────
-print("Test 7: Abstention (unavailable dimensions)...")
-row_a = make_row()
-row_b = make_row()
-row_a["_lineage_row_number"] = 1
-row_b["_lineage_row_number"] = 2
-
-evidence = compute_recognition_evidence(row_a, row_b, payload_classifier)
-ev_by_dim = {e.dimension: e for e in evidence}
-
-unavailable_dims = [e.dimension for e in evidence if e.unavailable]
-expected_unavailable = {"function_neighbourhood", "reader_query", "ram_consumer", "a2l_xml_independence", "application_context"}
-assert set(unavailable_dims) == expected_unavailable, f"Unexpected unavailable: {unavailable_dims}"
-print("  PASS: Unavailable dimensions correctly reported as abstentions")
-
-# ── Test 8: Stable ordering / determinism ──────────────────────────────────
-print("Test 8: Stable ordering / determinism...")
-row_a = make_row(address="0x10000")
-row_b = make_row(address="0x20000")
-row_a["_lineage_row_number"] = 1
-row_b["_lineage_row_number"] = 2
-
-evidence1 = compute_recognition_evidence(row_a, row_b, payload_classifier)
-evidence2 = compute_recognition_evidence(row_a, row_b, payload_classifier)
-
-# Results should be identical
-for e1, e2 in zip(evidence1, evidence2):
-    assert e1.support == e2.support
-    assert e1.contradiction == e2.contradiction
-    assert e1.unavailable == e2.unavailable
-    assert e1.abstention_reason == e2.abstention_reason
-print("  PASS: Recognition evidence is deterministic")
-
-# ── Test 9: Concept identity building ──────────────────────────────────────
-print("Test 9: Concept identity building...")
-# Create mock pairs
-pairs = [
-    {
-        "pair_id": "pair1",
+def make_pair(pair_id: str, obs_a: str, obs_b: str, **kwargs) -> dict:
+    pair = {
+        "pair_id": pair_id,
         "match_basis": "exact_payload_and_geometry",
-        "table_observation_a": "tblobs:obs1",
-        "table_observation_b": "tblobs:obs2",
-    },
-    {
-        "pair_id": "pair2",
-        "match_basis": "exact_payload_representation_conflict",
-        "table_observation_a": "tblobs:obs2",
-        "table_observation_b": "tblobs:obs3",
-    },
-]
+        "table_observation_a": obs_a,
+        "table_observation_b": obs_b,
+        "image_a": "ROMIMG:aaaaaaaaaaaaaaaa",
+        "image_b": "ROMIMG:bbbbbbbbbbbbbbbb",
+    }
+    pair.update(kwargs)
+    return pair
 
-row_id_to_row = {
-    "tblobs:obs1": make_row(address="0x10000"),
-    "tblobs:obs2": make_row(address="0x20000"),
-    "tblobs:obs3": make_row(address="0x30000"),
-}
-for k, v in row_id_to_row.items():
-    v["_lineage_row_number"] = 1
 
-concepts = build_concept_identities(pairs, row_id_to_row)
-assert len(concepts) == 2, f"Expected 2 concepts, got {len(concepts)}"
-assert "concept:pair1" in concepts
-assert "concept:pair2" in concepts
-print("  PASS: Concept identities built correctly")
+class ConceptIdentityTests(unittest.TestCase):
+    def test_shared_observation_across_pairs_is_one_concept(self):
+        rows = {
+            "obs1": make_row(image_id="ROMIMG:img1", address="0x100"),
+            "obs2": make_row(image_id="ROMIMG:img2", address="0x200"),
+            "obs3": make_row(image_id="ROMIMG:img3", address="0x300"),
+        }
+        pairs = [make_pair("p1", "obs1", "obs2"), make_pair("p2", "obs2", "obs3")]
+        concepts = build_concept_identities(pairs, rows)
+        self.assertEqual(len(concepts), 1)
+        concept = next(iter(concepts.values()))
+        self.assertEqual(concept.instances, ["obs1", "obs2", "obs3"])
+        self.assertEqual(len(concept.pair_ids), 2)
 
-# ── Test 10: Materialized rows replicate lineage matcher ───────────────────
-print("Test 10: Materialized rows replicate lineage matcher...")
-geometry_rows = [make_row(image_id=f"ROMIMG:img{i}", address=f"0x{10000+i*100:X}") for i in range(3)]
-for i, r in enumerate(geometry_rows):
-    r["extent_bytes"] = "16"
-    r["payload_sha256"] = hashlib.sha256(str(i).encode()).hexdigest()
+    def test_pair_ordering_does_not_change_concept_ids(self):
+        rows = {
+            "obs1": make_row(image_id="ROMIMG:img1", address="0x100"),
+            "obs2": make_row(image_id="ROMIMG:img2", address="0x200"),
+            "obs3": make_row(image_id="ROMIMG:img3", address="0x300"),
+        }
+        pairs = [make_pair("p1", "obs1", "obs2"), make_pair("p2", "obs2", "obs3")]
+        forward = build_concept_identities(pairs, rows)
+        backward = build_concept_identities(list(reversed(pairs)), rows)
+        self.assertEqual(sorted(forward), sorted(backward))
 
-image_ids = ["ROMIMG:img0", "ROMIMG:img2"]
-materialized, row_id_to_row = build_materialized_rows(geometry_rows, image_ids)
+    def test_unlinked_observations_are_not_forced_into_a_concept(self):
+        rows = {
+            "obs1": make_row(image_id="ROMIMG:img1"),
+            "obs2": make_row(image_id="ROMIMG:img2"),
+        }
+        pairs = [make_pair("p1", "obs1", "obs2", match_basis="same_address_same_geometry_payload_changed")]
+        self.assertEqual(build_concept_identities(pairs, rows), {})
 
-assert len(materialized) == 2, f"Expected 2 materialized rows, got {len(materialized)}"
-assert materialized[0]["image_id"] == "ROMIMG:img0"
-assert materialized[1]["image_id"] == "ROMIMG:img2"
-assert len(row_id_to_row) == 2
-print("  PASS: Materialized rows correctly filter and sort")
+    def test_missing_observation_row_is_abstained(self):
+        rows = {"obs1": make_row(image_id="ROMIMG:img1")}
+        pairs = [make_pair("p1", "obs1", "obs-missing")]
+        self.assertEqual(build_concept_identities(pairs, rows), {})
 
-print("\n=== ALL TESTS PASSED ===")
+
+class EvolutionEventTests(unittest.TestCase):
+    classifier = ConstantBytePayloadClassifier()
+
+    def _events(self, row_a: dict, row_b: dict, pair: dict, **kwargs):
+        evidence = compute_recognition_evidence(row_a, row_b, self.classifier)
+        return evidence, classify_evolution_events(evidence, pair, **kwargs)
+
+    def test_pure_relocation_is_one_relocation_event(self):
+        row_a = make_row(address="0x10000")
+        row_b = make_row(address="0x20000")
+        _, events = self._events(row_a, row_b, make_pair("p1", "obs1", "obs2"))
+        self.assertEqual([e.event_type for e in events], [EVENT_RELOCATION])
+
+    def test_relocation_with_payload_change_keeps_both_events(self):
+        row_a = make_row(address="0x10000", payload_sha256="a" * 64)
+        row_b = make_row(address="0x20000", payload_sha256="b" * 64)
+        _, events = self._events(row_a, row_b, make_pair("p1", "obs1", "obs2"))
+        self.assertEqual(sorted(e.event_type for e in events), sorted([EVENT_RELOCATION, EVENT_PAYLOAD]))
+
+    def test_relocation_with_geometry_and_axis_changes_keeps_all_events(self):
+        row_a = make_row(address="0x10000")
+        # geometry, axis and extent all differ, so payload differs as well.
+        row_b = make_row(address="0x20000", table_kind="3D_AXIS", dim2="8", extent_bytes="64",
+                         axis1_storage_type="uint16")
+        _, events = self._events(row_a, row_b, make_pair("p1", "obs1", "obs2"))
+        self.assertEqual(
+            sorted(e.event_type for e in events),
+            sorted([EVENT_RELOCATION, EVENT_GEOMETRY, EVENT_AXIS, EVENT_PAYLOAD]),
+        )
+
+    def test_unchanged_structure_is_not_metadata_only(self):
+        row = make_row()
+        _, events = self._events(row, make_row(), make_pair("p1", "obs1", "obs2"))
+        self.assertEqual([e.event_type for e in events], [EVENT_NONE])
+
+    def test_metadata_only_requires_an_explicit_metadata_source(self):
+        row = make_row()
+        pair = make_pair("p1", "obs1", "obs2")
+        _, events = self._events(row, make_row(), pair, metadata_changed=True)
+        self.assertEqual([e.event_type for e in events], [EVENT_METADATA])
+
+    def test_same_payload_transition_on_different_pairs_has_unique_event_ids(self):
+        row_a = make_row(address="0x10000", payload_sha256="a" * 64)
+        row_b = make_row(address="0x20000", payload_sha256="b" * 64)
+        _, first = self._events(row_a, row_b, make_pair("p1", "obs1", "obs2"))
+        _, second = self._events(row_a, row_b, make_pair("p2", "obs3", "obs4"))
+        self.assertEqual([e.event_type for e in first], [e.event_type for e in second])
+        ids = {e.event_id for e in first} | {e.event_id for e in second}
+        self.assertEqual(len(ids), len(first) + len(second))
+
+    def test_recognition_evidence_reports_unavailable_dimensions(self):
+        evidence = compute_recognition_evidence(make_row(), make_row(), self.classifier)
+        unavailable = {e.dimension for e in evidence if e.unavailable}
+        self.assertEqual(unavailable, {
+            "function_neighbourhood", "reader_query", "ram_consumer",
+            "a2l_xml_independence", "application_context",
+        })
+        self.assertTrue(all(e.abstention_reason for e in evidence if e.unavailable))
+
+
+class MaterializationTests(unittest.TestCase):
+    def test_materialized_rows_filter_sort_and_assign_ids(self):
+        geometry_rows = [make_row(image_id=f"ROMIMG:img{i}", address=f"0x{0x10000 + i * 0x100:X}") for i in range(3)]
+        for index, row in enumerate(geometry_rows):
+            row["extent_bytes"] = "16"
+            row["payload_sha256"] = hashlib.sha256(str(index).encode()).hexdigest()
+        materialized, row_id_to_row = build_materialized_rows(geometry_rows, ["ROMIMG:img0", "ROMIMG:img2"])
+        self.assertEqual([row["image_id"] for row in materialized], ["ROMIMG:img0", "ROMIMG:img2"])
+        self.assertEqual(len(row_id_to_row), 2)
+
+
+class SourcePinTests(unittest.TestCase):
+    objects_path = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz")
+
+    def test_source_pin_match_and_mismatch(self):
+        if not self.objects_path.is_file():
+            self.skipTest("pinned full-geometry source is not present in this checkout")
+        rows, observed = load_full_geometry_objects(self.objects_path)
+        self.assertTrue(rows)
+        with self.assertRaises(ValueError):
+            load_full_geometry_objects(self.objects_path, "0" * 64)
+        self.assertEqual(load_full_geometry_objects(self.objects_path, observed)[1], observed)
+
+    def test_caller_pin_is_enforced_and_recorded_by_the_bounded_run(self):
+        cohort = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/MR18_LINEAGE_COHORT_NORMALIZED_2026-12-04.json")
+        if not self.objects_path.is_file() or not cohort.is_file():
+            self.skipTest("pinned recognition inputs are not present in this checkout")
+        image_ids = json.loads(cohort.read_text(encoding="utf-8"))["image_ids"]
+        with tempfile.TemporaryDirectory() as directory:
+            out_dir = Path(directory)
+            with self.assertRaises(ValueError):
+                run_bounded_comparison(self.objects_path, image_ids, out_dir, expected_sha256="0" * 64)
+            result = run_bounded_comparison(self.objects_path, image_ids, out_dir)
+            self.assertEqual(result["source"]["observed_sha256"], result["source"]["expected_sha256"])
+            self.assertEqual(sorted(result["source"]["requested_image_ids"]), sorted(image_ids))
+
+
+if __name__ == "__main__":
+    unittest.main()

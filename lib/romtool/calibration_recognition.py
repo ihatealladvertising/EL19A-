@@ -6,6 +6,20 @@ Extends the existing calibration-lineage matcher from observation-pair similarit
 into generalized, explainable calibration-concept recognition and ROM-to-ROM
 evolution records. Builds on existing canonical instance identity, full-geometry
 observations, family/application metadata and typed evidence graph.
+
+Corrections in v2 (WO90057):
+
+* concept identity is derived from the observation graph across every candidate
+  pair, not from one pair at a time;
+* event identity includes the pair, both endpoints, both images, the event class
+  and the evidence version, so equal payload transitions on different pairs stay
+  distinct;
+* evolution is reported feature by feature, so a relocation never hides a
+  co-occurring payload/geometry/axis change;
+* ``metadata_only`` is only emitted when an explicit metadata source says the
+  metadata changed; structural equality alone yields ``no_observed_change``;
+* the caller's ``--expected-sha256`` pin is enforced when loading the
+  full-geometry source and is recorded with the observed hash.
 """
 from __future__ import annotations
 
@@ -15,22 +29,36 @@ import json
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Mapping, Sequence, Optional
+from typing import Any, Mapping, Optional, Sequence
 
 from lib.romtool.calibration_lineage import (
-    load_full_geometry_objects,
+    DEFAULT_OBJECTS_SHA256,
+    build_from_files,
     build_table_candidate_pairs,
+    load_full_geometry_objects,
     ConstantBytePayloadClassifier,
-    SCHEMA as LINEAGE_SCHEMA,
     GEOMETRY_FIELDS,
-    PAIR_FIELDS,
-    _norm,
     _geometry,
+    _norm,
     _row_id,
 )
 
-SCHEMA_CONCEPT = "nissan-calibration-concept-recognition-v1"
-SCHEMA_EVOLUTION = "nissan-calibration-evolution-v1"
+SCHEMA_CONCEPT = "nissan-calibration-concept-recognition-v2"
+SCHEMA_EVOLUTION = "nissan-calibration-evolution-v2"
+EVIDENCE_VERSION = "nissan-calibration-recognition-evidence-v2"
+
+# Candidate pair bases that justify linking two observations into one concept.
+CONCEPT_LINK_BASES = frozenset({
+    "exact_payload_and_geometry",
+    "exact_payload_representation_conflict",
+})
+
+EVENT_PAYLOAD = "payload_changed"
+EVENT_GEOMETRY = "geometry_representation_changed"
+EVENT_AXIS = "axis_changed"
+EVENT_RELOCATION = "address_relocation"
+EVENT_METADATA = "metadata_only"
+EVENT_NONE = "no_observed_change"
 
 EVIDENCE_DIMENSIONS = (
     "geometry_representation",
@@ -48,34 +76,39 @@ EVIDENCE_DIMENSIONS = (
 @dataclass
 class ConceptIdentity:
     """Stable concept identity independent of address and display name."""
+
     concept_id: str
     canonical_geometry: tuple
     canonical_payload_extent: int
     canonical_axis_signature: tuple
-    instances: list[str]  # observation IDs
+    instances: list[str]  # observation IDs, sorted
     source_rows: list[Mapping[str, Any]] = field(default_factory=list)
+    pair_ids: list[str] = field(default_factory=list)
 
 
 @dataclass
 class EvolutionEvent:
-    """Evolution event between two concept instances."""
+    """One independently supported evolution change between two observations."""
+
     event_id: str
     concept_id: str
-    from_instance: str  # observation ID
-    to_instance: str    # observation ID
+    from_instance: str
+    to_instance: str
     from_image: str
     to_image: str
-    event_type: str  # payload_only, axis_only, geometry_representation, conversion, address_relocation, reader_query, consumer, code_generation, metadata_only, tune_patch, unresolved
-    evidence_vector: dict[str, Any]  # support/contradiction/unavailable/abstain per dimension
-    source_attribution: str  # which evidence source(s) support this
+    pair_id: str
+    event_type: str
+    evidence_vector: dict[str, Any]
+    source_attribution: str
 
 
 @dataclass
 class RecognitionEvidence:
     """Feature-level evidence vector for a candidate concept match."""
+
     dimension: str
-    support: float  # 0.0 to 1.0
-    contradiction: float  # 0.0 to 1.0
+    support: float
+    contradiction: float
     unavailable: bool
     abstention_reason: Optional[str]
     details: dict[str, Any]
@@ -119,15 +152,14 @@ def build_materialized_rows(
         _norm(r.get("element_type")),
         _norm(r.get("payload_sha256")),
     ))
-    
-    # Assign row_ids matching the lineage matcher's logic
-    row_id_to_row = {}
+
+    row_id_to_row: dict[str, Mapping[str, Any]] = {}
     for index, row in enumerate(materialized, start=1):
         obs_id = _row_id(row, index)
         row["_lineage_row_number"] = index
         row["_lineage_obs_id"] = obs_id
         row_id_to_row[obs_id] = row
-    
+
     return materialized, row_id_to_row
 
 
@@ -150,45 +182,65 @@ def build_concept_identities(
     pairs: list[Mapping[str, Any]],
     row_id_to_row: dict[str, Mapping[str, Any]],
 ) -> dict[str, ConceptIdentity]:
-    """Build stable concept identities from candidate pairs and materialized rows."""
-    
-    concept_groups: dict[str, list[str]] = defaultdict(list)
-    
+    """Group observations into concepts across the whole candidate-pair graph.
+
+    Only the explicit structural pair bases in ``CONCEPT_LINK_BASES`` justify a
+    link. Observations that appear in no such pair remain ungrouped (abstention)
+    rather than being forced into a concept.
+    """
+    parent: dict[str, str] = {}
+
+    def find(node: str) -> str:
+        parent.setdefault(node, node)
+        while parent[node] != node:
+            parent[node] = parent[parent[node]]
+            node = parent[node]
+        return node
+
+    def union(left: str, right: str) -> None:
+        root_left, root_right = find(left), find(right)
+        if root_left != root_right:
+            # Deterministic root choice keeps grouping independent of pair order.
+            first, second = sorted((root_left, root_right))
+            parent[second] = first
+
+    pair_ids_by_root: dict[str, set[str]] = defaultdict(set)
     for pair in pairs:
-        basis = pair.get("match_basis", "")
-        if basis in ("exact_payload_and_geometry", "exact_payload_representation_conflict"):
-            obs_a = pair.get("table_observation_a", "")
-            obs_b = pair.get("table_observation_b", "")
-            key = f"concept:{pair.get('pair_id', '')}"
-            concept_groups[key].extend([obs_a, obs_b])
-    
-    concepts = {}
-    for key, obs_ids in concept_groups.items():
-        if not obs_ids:
+        if str(pair.get("match_basis", "")) not in CONCEPT_LINK_BASES:
             continue
-        unique_obs = list(dict.fromkeys(obs_ids))
-        first_obs = unique_obs[0]
-        first_row = row_id_to_row.get(first_obs, {})
-        if not first_row:
+        obs_a = str(pair.get("table_observation_a", "") or "")
+        obs_b = str(pair.get("table_observation_b", "") or "")
+        if not obs_a or not obs_b:
             continue
-        concepts[key] = ConceptIdentity(
-            concept_id=key,
+        if obs_a not in row_id_to_row or obs_b not in row_id_to_row:
+            continue
+        union(obs_a, obs_b)
+        root = find(obs_a)
+        pair_id = str(pair.get("pair_id", "") or "")
+        if pair_id:
+            pair_ids_by_root[root].add(pair_id)
+
+    groups: dict[str, list[str]] = defaultdict(list)
+    for obs in parent:
+        groups[find(obs)].append(obs)
+
+    concepts: dict[str, ConceptIdentity] = {}
+    for root, members in groups.items():
+        instances = sorted(set(members))
+        if not instances:
+            continue
+        first_row = row_id_to_row[instances[0]]
+        concept_id = "concept:" + sha256_json({"instances": instances})[:32]
+        concepts[concept_id] = ConceptIdentity(
+            concept_id=concept_id,
             canonical_geometry=_geometry(first_row),
             canonical_payload_extent=int(first_row.get("extent_bytes", 0) or 0),
             canonical_axis_signature=_axis_signature(first_row),
-            instances=unique_obs,
+            instances=instances,
+            pair_ids=sorted(pair_ids_by_root.get(root, set())),
         )
-    
+
     return concepts
-
-
-def _axis_signature(row: Mapping[str, Any]) -> tuple[str, ...]:
-    return (
-        _norm(row.get("axis1_storage_type")),
-        _norm(row.get("axis2_storage_type")),
-        _norm(row.get("dim1")),
-        _norm(row.get("dim2")),
-    )
 
 
 def compute_recognition_evidence(
@@ -198,7 +250,7 @@ def compute_recognition_evidence(
 ) -> list[RecognitionEvidence]:
     """Compute feature-level evidence vector for a pair of observations."""
     evidence = []
-    
+
     # 1. Geometry/Representation
     geom_a = _geometry(obs_a)
     geom_b = _geometry(obs_b)
@@ -211,7 +263,7 @@ def compute_recognition_evidence(
         abstention_reason=None if geom_match else "geometry fields differ",
         details={"geometry_a": geom_a, "geometry_b": geom_b},
     ))
-    
+
     # 2. Payload
     payload_a = _norm(obs_a.get("payload_sha256"))
     payload_b = _norm(obs_b.get("payload_sha256"))
@@ -241,7 +293,7 @@ def compute_recognition_evidence(
             "byte_b": format(byte_b, "02x") if byte_b is not None else None,
         },
     ))
-    
+
     # 3. Axis
     axis_a = _axis_signature(obs_a)
     axis_b = _axis_signature(obs_b)
@@ -254,7 +306,7 @@ def compute_recognition_evidence(
         abstention_reason=None if axis_match else "axis storage types or dimensions differ",
         details={"axis_a": axis_a, "axis_b": axis_b},
     ))
-    
+
     # 4. Address Relocation
     addr_a = _norm(obs_a.get("address"))
     addr_b = _norm(obs_b.get("address"))
@@ -267,166 +319,179 @@ def compute_recognition_evidence(
         abstention_reason="verified relocation" if not addr_match else None,
         details={"address_a": addr_a, "address_b": addr_b, "relocated": not addr_match},
     ))
-    
-    # 5. Function/Neighbourhood
-    evidence.append(RecognitionEvidence(
-        dimension="function_neighbourhood",
-        support=0.0,
-        contradiction=0.0,
-        unavailable=True,
-        abstention_reason="CFG context not available in calibration lineage",
-        details={},
-    ))
-    
-    # 6. Reader/Query
-    evidence.append(RecognitionEvidence(
-        dimension="reader_query",
-        support=0.0,
-        contradiction=0.0,
-        unavailable=True,
-        abstention_reason="reader trace not available in calibration lineage",
-        details={},
-    ))
-    
-    # 7. RAM/Consumer
-    evidence.append(RecognitionEvidence(
-        dimension="ram_consumer",
-        support=0.0,
-        contradiction=0.0,
-        unavailable=True,
-        abstention_reason="RAM consumer analysis not available in calibration lineage",
-        details={},
-    ))
-    
-    # 8. A2L/XML Source Independence
-    evidence.append(RecognitionEvidence(
-        dimension="a2l_xml_independence",
-        support=0.0,
-        contradiction=0.0,
-        unavailable=True,
-        abstention_reason="A2L/XML source tracking not in calibration lineage",
-        details={},
-    ))
-    
-    # 9. Application Context
-    evidence.append(RecognitionEvidence(
-        dimension="application_context",
-        support=0.0,
-        contradiction=0.0,
-        unavailable=True,
-        abstention_reason="MasterROM/application context not in calibration lineage",
-        details={},
-    ))
-    
+
+    # 5-9. Dimensions this evidence source cannot observe.
+    for dimension, reason in (
+        ("function_neighbourhood", "CFG context not available in calibration lineage"),
+        ("reader_query", "reader trace not available in calibration lineage"),
+        ("ram_consumer", "RAM consumer analysis not available in calibration lineage"),
+        ("a2l_xml_independence", "A2L/XML source tracking not in calibration lineage"),
+        ("application_context", "MasterROM/application context not in calibration lineage"),
+    ):
+        evidence.append(RecognitionEvidence(
+            dimension=dimension,
+            support=0.0,
+            contradiction=0.0,
+            unavailable=True,
+            abstention_reason=reason,
+            details={},
+        ))
+
     return evidence
 
 
-def classify_evolution_event(
+def classify_evolution_events(
     evidence: list[RecognitionEvidence],
-    obs_a: Mapping[str, Any],
-    obs_b: Mapping[str, Any],
-) -> EvolutionEvent:
-    """Classify the evolution event type based on evidence vector."""
-    
+    pair: Mapping[str, Any],
+    *,
+    metadata_changed: Optional[bool] = None,
+) -> list[EvolutionEvent]:
+    """Return one event per independently supported change dimension.
+
+    ``metadata_changed`` must come from an explicit metadata source. When it is
+    ``None`` (no such source), structural equality yields ``no_observed_change``
+    rather than a metadata claim.
+    """
     ev_by_dim = {e.dimension: e for e in evidence}
-    
     payload_match = ev_by_dim["payload"].support >= 1.0
     geometry_match = ev_by_dim["geometry_representation"].support >= 1.0
     axis_match = ev_by_dim["axis"].support >= 1.0
-    addr_relocated = ev_by_dim["address_relocation"].details.get("relocated", False)
-    
-    if payload_match and geometry_match and axis_match and not addr_relocated:
-        event_type = "metadata_only"
-    elif not payload_match and geometry_match and axis_match and not addr_relocated:
-        event_type = "payload_only"
-    elif payload_match and not geometry_match and axis_match and not addr_relocated:
-        event_type = "geometry_representation"
-    elif payload_match and geometry_match and not axis_match and not addr_relocated:
-        event_type = "axis_only"
-    elif addr_relocated and payload_match and geometry_match and axis_match:
-        event_type = "address_relocation"
-    elif addr_relocated:
-        event_type = "address_relocation"
-    else:
-        event_type = "unresolved"
-    
-    event_id = "evo:" + sha256_json([
-        ev_by_dim["payload"].details.get("payload_sha256_a", ""),
-        ev_by_dim["payload"].details.get("payload_sha256_b", ""),
-        event_type,
-    ])
-    
-    return EvolutionEvent(
-        event_id=event_id,
-        concept_id="",
-        from_instance=_norm(obs_a.get("table_observation_a", "")),
-        to_instance=_norm(obs_b.get("table_observation_b", "")),
-        from_image=_norm(obs_a.get("image_a", "")),
-        to_image=_norm(obs_b.get("image_b", "")),
-        event_type=event_type,
-        evidence_vector={e.dimension: {
+    relocated = bool(ev_by_dim["address_relocation"].details.get("relocated", False))
+
+    event_types: list[str] = []
+    if not payload_match:
+        event_types.append(EVENT_PAYLOAD)
+    if not geometry_match:
+        event_types.append(EVENT_GEOMETRY)
+    if not axis_match:
+        event_types.append(EVENT_AXIS)
+    if relocated:
+        event_types.append(EVENT_RELOCATION)
+    if not event_types:
+        if metadata_changed is True:
+            event_types.append(EVENT_METADATA)
+        else:
+            event_types.append(EVENT_NONE)
+
+    pair_id = str(pair.get("pair_id", "") or "")
+    obs_a = str(pair.get("table_observation_a", "") or "")
+    obs_b = str(pair.get("table_observation_b", "") or "")
+    image_a = str(pair.get("image_a", "") or "")
+    image_b = str(pair.get("image_b", "") or "")
+    evidence_vector = {
+        e.dimension: {
             "support": e.support,
             "contradiction": e.contradiction,
             "unavailable": e.unavailable,
             "abstention_reason": e.abstention_reason,
-        } for e in evidence},
-        source_attribution="calibration_lineage",
-    )
+        }
+        for e in evidence
+    }
+
+    events: list[EvolutionEvent] = []
+    for event_type in event_types:
+        event_id = "evo:" + sha256_json({
+            "evidence_version": EVIDENCE_VERSION,
+            "pair_id": pair_id,
+            "from_instance": obs_a,
+            "to_instance": obs_b,
+            "from_image": image_a,
+            "to_image": image_b,
+            "event_type": event_type,
+        })
+        events.append(EvolutionEvent(
+            event_id=event_id,
+            concept_id="",
+            from_instance=obs_a,
+            to_instance=obs_b,
+            from_image=image_a,
+            to_image=image_b,
+            pair_id=pair_id,
+            event_type=event_type,
+            evidence_vector=evidence_vector,
+            source_attribution="calibration_lineage",
+        ))
+    return events
+
+
+def _concept_instances(concept: ConceptIdentity, row_id_to_row: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]:
+    instances = []
+    for obs_id in concept.instances:
+        row = row_id_to_row.get(obs_id) or {}
+        instances.append({
+            "instance_id": obs_id,
+            "image_id": _norm(row.get("image_id")),
+            "address": _norm(row.get("address")),
+            "extent_bytes": _norm(row.get("extent_bytes")),
+            "payload_sha256": _norm(row.get("payload_sha256")),
+        })
+    return instances
 
 
 def run_bounded_comparison(
     objects_path: Path,
     image_ids: Sequence[str],
     out_dir: Path,
+    expected_sha256: Optional[str] = None,
+    metadata_source: Optional[Mapping[str, Any]] = None,
 ) -> dict[str, Any]:
-    """Run bounded G35/MR18 comparison using existing lineage outputs."""
-    
-    # Load existing lineage outputs
+    """Run a bounded comparison using existing lineage pair outputs."""
+    out_dir = Path(out_dir)
     pairs_path = out_dir / "table_candidate_pairs.tsv"
     summary_path = out_dir / "run_manifest.json"
-    
+
     if not pairs_path.exists() or not summary_path.exists():
-        from lib.romtool.calibration_lineage import build_from_files
-        build_from_files(objects_path, out_dir, image_ids)
-    
+        build_from_files(objects_path, out_dir, image_ids, expected_sha256)
+
     pairs, summary = load_calibration_lineage_output(pairs_path, summary_path)
-    
-    # Load and materialize geometry rows (replicating lineage matcher's logic)
-    geometry_rows, _ = load_full_geometry_objects(objects_path)
+
+    pin = expected_sha256 or (summary.get("input") or {}).get("expected_sha256")
+    pin = pin or DEFAULT_OBJECTS_SHA256
+    geometry_rows, observed_hash = load_full_geometry_objects(objects_path, pin)
     materialized, row_id_to_row = build_materialized_rows(geometry_rows, image_ids)
-    
-    # Build concept identities
+
     concepts = build_concept_identities(pairs, row_id_to_row)
-    
-    # Compute recognition evidence and evolution events for each pair
+    concept_by_observation: dict[str, str] = {}
+    for concept in concepts.values():
+        for obs_id in concept.instances:
+            concept_by_observation[obs_id] = concept.concept_id
+
+    # A metadata source, when supplied, is explicit per pair. Absent it, no
+    # metadata-only change can be asserted.
+    metadata_by_pair: dict[str, bool] = {}
+    if isinstance(metadata_source, Mapping):
+        for pair_id, changed in (metadata_source.get("changed_pairs") or {}).items():
+            metadata_by_pair[str(pair_id)] = bool(changed)
+
     payload_classifier = ConstantBytePayloadClassifier()
-    evolution_events = []
+    evolution_events: list[EvolutionEvent] = []
     recognition_reports = []
-    
+
     for pair in pairs:
-        obs_a_id = pair.get("table_observation_a", "")
-        obs_b_id = pair.get("table_observation_b", "")
-        
+        obs_a_id = str(pair.get("table_observation_a", "") or "")
+        obs_b_id = str(pair.get("table_observation_b", "") or "")
         row_a = row_id_to_row.get(obs_a_id)
         row_b = row_id_to_row.get(obs_b_id)
-        
         if not row_a or not row_b:
             continue
-        
+
         evidence = compute_recognition_evidence(row_a, row_b, payload_classifier)
-        event = classify_evolution_event(evidence, pair, pair)
-        
-        # Assign concept ID
-        for cid, concept in concepts.items():
-            if obs_a_id in concept.instances or obs_b_id in concept.instances:
-                event.concept_id = cid
-                break
-        
-        evolution_events.append(event)
+        pair_id = str(pair.get("pair_id", "") or "")
+        events = classify_evolution_events(
+            evidence,
+            pair,
+            metadata_changed=metadata_by_pair.get(pair_id),
+        )
+        concept_id = concept_by_observation.get(obs_a_id) or concept_by_observation.get(obs_b_id, "")
+        for event in events:
+            event.concept_id = concept_id
+        evolution_events.extend(events)
+
         recognition_reports.append({
-            "pair_id": pair.get("pair_id", ""),
-            "image_a": pair.get("image_a", ""),
-            "image_b": pair.get("image_b", ""),
+            "pair_id": pair_id,
+            "concept_id": concept_id,
+            "image_a": str(pair.get("image_a", "") or ""),
+            "image_b": str(pair.get("image_b", "") or ""),
             "evidence": [{
                 "dimension": e.dimension,
                 "support": e.support,
@@ -436,18 +501,32 @@ def run_bounded_comparison(
                 "details": e.details,
             } for e in evidence],
         })
-    
-    # Build output
+
+    event_ids = [event.event_id for event in evolution_events]
+    if len(event_ids) != len(set(event_ids)):
+        raise RuntimeError("evolution event IDs are not unique")
+
     output = {
         "schema": SCHEMA_CONCEPT,
+        "evidence_version": EVIDENCE_VERSION,
+        "source": {
+            "path": str(objects_path),
+            "expected_sha256": (pin or "").lower() or None,
+            "observed_sha256": observed_hash,
+            "pair_source": str(pairs_path),
+            "candidate_pair_rows": len(pairs),
+            "requested_image_ids": sorted(str(x) for x in image_ids),
+            "materialized_rows": len(materialized),
+        },
         "concepts": [{
-            "concept_id": cid,
+            "concept_id": concept.concept_id,
             "canonical_geometry": concept.canonical_geometry,
             "canonical_payload_extent": concept.canonical_payload_extent,
             "canonical_axis_signature": concept.canonical_axis_signature,
             "instance_count": len(concept.instances),
-            "instances": concept.instances,
-        } for cid, concept in concepts.items()],
+            "instances": _concept_instances(concept, row_id_to_row),
+            "pair_ids": concept.pair_ids,
+        } for concept in concepts.values()],
         "recognition_reports": recognition_reports,
         "evolution_events": [{
             "event_id": e.event_id,
@@ -456,50 +535,33 @@ def run_bounded_comparison(
             "to_instance": e.to_instance,
             "from_image": e.from_image,
             "to_image": e.to_image,
+            "pair_id": e.pair_id,
             "event_type": e.event_type,
             "evidence_vector": e.evidence_vector,
             "source_attribution": e.source_attribution,
         } for e in evolution_events],
         "statistics": {
             "concepts": len(concepts),
+            "concepts_with_multiple_instances": len([c for c in concepts.values() if len(c.instances) > 1]),
             "recognition_reports": len(recognition_reports),
             "evolution_events": len(evolution_events),
+            "events_per_pair": sorted({len({e.pair_id for e in evolution_events})}),
             "event_types": dict(Counter(e.event_type for e in evolution_events)),
         },
     }
-    
+
     return output
 
 
-def main():
-    import argparse
-    parser = argparse.ArgumentParser(description="Generalized calibration concept recognition and evolution")
-    parser.add_argument("--objects", required=True, help="Full-geometry TSV or TSV.GZ")
-    parser.add_argument("--cohort-json", required=True, help="JSON with image_ids array")
-    parser.add_argument("--out-dir", required=True, help="Output directory")
-    parser.add_argument("--expected-sha256", default="3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623")
-    args = parser.parse_args()
-    
-    cohort = json.loads(Path(args.cohort_json).read_text(encoding="utf-8"))
-    image_ids = cohort.get("image_ids", [])
-    if not isinstance(image_ids, list) or not image_ids:
-        parser.error("cohort JSON must contain a non-empty image_ids array")
-    
-    out_dir = Path(args.out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    
-    result = run_bounded_comparison(Path(args.objects), image_ids, out_dir)
-    
-    # Write outputs
+def write_outputs(result: Mapping[str, Any], out_dir: Path) -> None:
+    out_dir = Path(out_dir)
     (out_dir / "concept_recognition.json").write_text(
         json.dumps(result, indent=2, sort_keys=True), encoding="utf-8"
     )
-    
-    # Write TSV summary of evolution events
     with (out_dir / "evolution_events.tsv").open("w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=[
             "event_id", "concept_id", "from_instance", "to_instance",
-            "from_image", "to_image", "event_type", "source_attribution",
+            "from_image", "to_image", "pair_id", "event_type", "source_attribution",
         ], delimiter="\t", lineterminator="\n")
         writer.writeheader()
         for e in result["evolution_events"]:
@@ -510,10 +572,33 @@ def main():
                 "to_instance": e["to_instance"],
                 "from_image": e["from_image"],
                 "to_image": e["to_image"],
+                "pair_id": e["pair_id"],
                 "event_type": e["event_type"],
                 "source_attribution": e["source_attribution"],
             })
-    
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    import argparse
+    parser = argparse.ArgumentParser(description="Generalized calibration concept recognition and evolution")
+    parser.add_argument("--objects", required=True, help="Full-geometry TSV or TSV.GZ")
+    parser.add_argument("--cohort-json", required=True, help="JSON with image_ids array")
+    parser.add_argument("--out-dir", required=True, help="Output directory")
+    parser.add_argument("--expected-sha256", default="3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623")
+    args = parser.parse_args(argv)
+
+    cohort = json.loads(Path(args.cohort_json).read_text(encoding="utf-8"))
+    image_ids = cohort.get("image_ids", [])
+    if not isinstance(image_ids, list) or not image_ids:
+        parser.error("cohort JSON must contain a non-empty image_ids array")
+
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    result = run_bounded_comparison(
+        Path(args.objects), image_ids, out_dir, expected_sha256=args.expected_sha256
+    )
+    write_outputs(result, out_dir)
     print(json.dumps(result["statistics"], indent=2, sort_keys=True))
     return 0
 

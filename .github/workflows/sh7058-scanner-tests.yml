@@ -291,6 +291,8 @@ jobs:
           tests/test_external_nissan_catalogue.py
       - name: Run calibration lineage focused tests
         run: python3 -m unittest -v tests/test_calibration_lineage.py
+      - name: Run calibration recognition and evolution focused tests
+        run: python3 -m unittest -v tests/test_calibration_recognition.py
       - name: Run context-aware scanner focused tests
         run: >
           python3 -m unittest -v
