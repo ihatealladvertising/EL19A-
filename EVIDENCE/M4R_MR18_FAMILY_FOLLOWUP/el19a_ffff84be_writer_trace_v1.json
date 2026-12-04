@@ -1,6 +1,6 @@
 {
   "schema": "el19a_ffff84be_writer_trace_v1",
-  "status": "WRITER_IDENTIFIED_CALLBACK22_NTC_DERIVED_WITH_HOLD_LAST_BRANCH",
+  "status": "WRITER_RESOLVED_WITH_ALTERNATE_BANK_UPSTREAM_BOUNDARY",
   "date": "2026-12-04",
   "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
   "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
@@ -158,10 +158,10 @@
       "use": "snapshot to FFFFB350+0x18"
     }
   ],
-  "conclusion": "Writer to U8[FFFF84BE] is proven at PC 0x03544E in callback #22 loc_353EC. It selects current AN27/F406 NTC-derived byte U8[FFFF84C1] (or alternate U8[FFFF9B20] on the preselection branch) when sub_355B6 returns nonzero; on zero it restores the prior callback-cycle value from U8[FFFF84C5]. The snapshot mapping is proven by sub_20C38's post-loop 7-byte copy FFFF84BB..C1 to FFFF84C2..C8. No physical conversion/unit for 0x110DA is newly assigned.",
+  "conclusion": "Writer to U8[FFFF84BE] is proven at PC 0x03544E in callback #22 loc_353EC. The callback selects current AN27/F406 NTC-derived byte U8[FFFF84C1] (or alternate bank byte U8[FFFF9B20+0] when FFFF9BC0.bit0 is clear) when sub_355B6 returns nonzero; on zero it restores the prior callback-cycle value from U8[FFFF84C5]. The previous-pass snapshot mapping is proven by sub_20C38's post-loop 7-byte copy FFFF84BB..C1 to FFFF84C2..C8. The upstream producer of the channel alternate-input bank remains an explicit external-input boundary. No physical conversion/unit for 0x110DA is newly assigned.",
   "semantics_promoted": false,
   "xml_changed": false,
-  "next_step": "The main writer blocker is resolved. Only follow the alternate FFFF9B20 source and state-guard producer if this is needed to discriminate physical query semantics; otherwise record the proven NTC-derived/hold-last lineage and close WO90034.",
+  "next_step": "No further FFFF84BE writer search is required for WO90034. Keep the FFFF9B20 bank's upstream producer as a separate optional investigation only if target query semantics require it.",
   "proven_writer": {
     "function": "loc_353EC",
     "callback_index_zero_based": 22,
@@ -258,5 +258,32 @@
       }
     ],
     "interpretation": "zero return selects the previous-cycle hold path; do not treat every nonzero return as a proven edge transition"
+  },
+  "alternate_input_bank": {
+    "base": "FFFF9B20",
+    "selector_base": "FFFF9BC0",
+    "channel_entries": [
+      {
+        "callback_index": 22,
+        "callback": "loc_353EC",
+        "selector_byte": "FFFF9BC0",
+        "selector_condition": "bit0 == 0",
+        "read_pc": "0x035406",
+        "source": "FFFF9B20+0",
+        "destination_path": "R2 -> FFFF84C1 -> FFFF84BE when sub_355B6 returns nonzero",
+        "upstream_producer": "unresolved_external_or_shared_input"
+      },
+      {
+        "callback_index": 23,
+        "callback": "loc_3567C",
+        "selector_byte": "FFFF9BC1",
+        "selector_condition": "bit1 == 0",
+        "read_pc": "0x035692",
+        "source": "FFFF9B20+9",
+        "destination_path": "R2 -> sub_357A4 -> FFFF84BC at delay slot 0x0356BE",
+        "upstream_producer": "unresolved_external_or_shared_input"
+      }
+    ],
+    "conclusion": "FFFF9B20 is a channel-specific alternate-input bank selected by FFFF9BC0 flag bits; semantic producer not established in this bounded trace."
   }
 }
