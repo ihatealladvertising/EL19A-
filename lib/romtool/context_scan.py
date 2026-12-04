@@ -242,7 +242,15 @@ def build_run_dossier(
             ) if base is not None else [],
             "axis_evidence": linked_axes,
             "reference_evidence": reference,
-            "masterrom_image_context": dict(masterrom_resolution or {}),
+            "masterrom_context_ref": {
+                "resolution_status": (masterrom_resolution or {}).get("resolution_status", "NOT_REQUESTED"),
+                "image_id": (masterrom_resolution or {}).get("image_id"),
+                "decoded_rom_sha256": (masterrom_resolution or {}).get("decoded_rom_sha256"),
+                "candidate_application_ids": list((masterrom_resolution or {}).get("candidate_application_ids") or []),
+                "candidate_master_rom_ids": list((masterrom_resolution or {}).get("candidate_master_rom_ids") or []),
+                "application_disposition": (masterrom_resolution or {}).get("application_disposition"),
+                "context_sha256": (masterrom_resolution or {}).get("context_sha256"),
+            },
             "cross_rom_evidence": cross_rom,
             "evidence_boundary": {
                 "structural_candidate_class": candidate.get("evidence_class", "target"),

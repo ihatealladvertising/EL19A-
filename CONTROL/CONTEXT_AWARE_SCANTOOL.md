@@ -97,7 +97,7 @@ The manifest omits its own hash to avoid recursive hashing. It records the hash 
 ## Evidence boundaries
 
 - Scanner candidates, calls, geometry, byte spans and axes are target-ROM structural observations.
-- Numeric scanner addresses are decoded-image offsets. The default catalogue address space is `file_offset`; choosing `rom_ea` is an explicit caller declaration, not an address translation proof. RAM addresses are not accepted as table-candidate space.
+- Numeric scanner addresses are decoded-image offsets. The façade currently supports only `file_offset`; it rejects `rom_ea` and RAM labels because no explicit target memory-map translation is part of this execution path.
 - A2L/XML/donor matches are hypotheses and retain their source provenance.
 - MasterROM resolution is catalogue/application evidence attached only by exact decoded image identity.
 - Cross-ROM rows are comparative evidence. They do not assert semantic equivalence.

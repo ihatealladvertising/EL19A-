@@ -53,6 +53,8 @@ class ContextAwareScanCliTests(unittest.TestCase):
         args = cli._parser().parse_args(["--rom", "target.bin", "--out-dir", "out"])
         self.assertEqual(args.profile, "UNKNOWN")
         self.assertEqual(args.address_space, "file_offset")
+        with self.assertRaises(SystemExit):
+            cli._parser().parse_args(["--rom", "target.bin", "--out-dir", "out", "--address-space", "rom_ea"])
 
     def test_minimal_run_writes_catalogue_dossier_and_manifest(self):
         decoded = bytes(range(256)) * 4

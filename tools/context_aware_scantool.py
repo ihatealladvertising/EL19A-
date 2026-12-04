@@ -164,8 +164,8 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--address-space", default="file_offset",
-        choices=("file_offset", "rom_ea"),
-        help="Domain attached to numeric scanner offsets; file_offset is the evidence-safe default.",
+        choices=("file_offset",),
+        help="Scanner candidates are decoded-image offsets; ROM-EA translation is not yet implemented.",
     )
     parser.add_argument("--a2l", action="append", default=[], help="Optional A2L reference source (repeatable)")
     parser.add_argument("--xml-source", action="append", default=[], help="Optional XML reference source (repeatable)")
