@@ -35,3 +35,7 @@ SC-2680	0x14ED4	0x055E0C-0x055E20	UWORD read/floor	GBR+0x64 vs UWORD[0x9182]	GBR
 SC-2680	0x14ED4	0x055E22-0x055E2C	UWORD read/floor	GBR+0x66 vs UWORD[0x9182]	GBR+0x6A	second member floor via max	bound value/domain unresolved
 SC-2680	0x14ED4	0x055E32-0x055E3C	UWORD compare	GBR+0x68 vs GBR+0	GBR+0x97	first member changed flag = inverted equality	flag semantics verified
 SC-2680	0x14ED4	0x055E3E-0x055E4C	UWORD compare	GBR+0x6A vs GBR+2	GBR+0x98	second member changed flag = inverted equality	flag semantics verified
+SC-2684	0x14EF4	0x0250A8	call	interrupt caller	INT_TRAPA62 calls sub_20DCE	state update callback sweep	entry context confirmed
+SC-2684	0x14EF4	0x02120C	setup	callback dispatcher	R13=0x7A (122); R14=0x2187C	begin 122-entry callback iteration	dispatcher setup verified
+SC-2684	0x14EF4	0x021210-0x021218	indirect call loop	U32[R14]; jsr @R2; R14+=4; decrement count	callback table 0x2187C..0x21A60	invoke each of 122 callbacks	dispatch iteration verified
+SC-2684	0x14EF4	0x2195C	callback index	(0x2195C-0x2187C)/4 = 56	0x00056B38 -> loc_56B38 -> loc_56B3C	57th callback in sweep	caller chain resolved
