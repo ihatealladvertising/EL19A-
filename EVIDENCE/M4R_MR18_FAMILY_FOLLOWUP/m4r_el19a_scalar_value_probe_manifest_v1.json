@@ -1,0 +1,125 @@
+{
+  "schema": "m4r-el19a-scalar-value-probe-v1",
+  "status": "RESEARCH_ONLY_RAW_NUMERIC_COINCIDENCES",
+  "target": {
+    "rom": "EVIDENCE/VERSA f501.bin",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "fid": "8CMCKRN5"
+  },
+  "inputs": {
+    "m4r_relational_export": {
+      "path": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_v1.jsonl.gz",
+      "sha256": "4f3c0c6825b606039f38a665d22ad3208d7c1cd7379e3c29065c0b59c8c5f85e"
+    },
+    "scalar_candidate_reconciliation": {
+      "path": "EVIDENCE/EL19A_SCALAR_ARRAY_COMPLETION/scalar_candidate_reconciliation_v1.tsv",
+      "git_blob_sha1": "e3b71b94e52240df579ad8b3c455744a6c8ff1d4"
+    }
+  },
+  "method": {
+    "target_filter": "classification contains CALIBRATION_CANDIDATE; provider_span_status=in_bounds; provider_width_bytes=1 or 2; provider_element_type=uint8 or uint16",
+    "donor_filter": "record_kind=CHARACTERISTIC; char_type=VALUE; datatype_hint=UBYTE or UWORD; raw_data.status=OK; raw_data.count=1",
+    "match_rule": "same numeric raw value and same declared element width",
+    "evidence_class": "RAW_NUMERIC_VALUE_COINCIDENCE_CROSS_ENDIAN",
+    "not_equivalent_to": [
+      "byte-for-byte payload equality",
+      "same physical unit",
+      "same conversion",
+      "same ECU function",
+      "same semantic identity"
+    ]
+  },
+  "counts": {
+    "target_candidates": 48,
+    "target_candidates_by_width": {
+      "UBYTE": 29,
+      "UWORD": 19
+    },
+    "target_candidates_with_numeric_coincidence": 39,
+    "numeric_coincidences_by_width": {
+      "UBYTE": "29/29",
+      "UWORD": "10/19"
+    },
+    "target_candidates_without_numeric_coincidence": 9,
+    "donor_single_value_declarations_compared": 10349,
+    "donor_declarations_by_width": {
+      "UBYTE": 4775,
+      "UWORD": 5574
+    },
+    "collision_bands": {
+      "NO_NUMERIC_COINCIDENCE": 9,
+      "LOW_COUNT_1_TO_19_DONOR_ROWS": 17,
+      "MODERATE_20_TO_99_DONOR_ROWS": 10,
+      "HIGH_COLLISION_100_PLUS_DONOR_ROWS": 12
+    }
+  },
+  "selected_low_count_candidates": [
+    {
+      "target_address": "0x14ED4",
+      "candidate_id": "SC-2680",
+      "width": "UWORD",
+      "raw_value": 25600,
+      "provider_span_sha256": "4658d6abbbaf7748c172ed5a3e003cdb8997648f88724834e41f75e54520e142",
+      "target_reader_pc": "0x056438",
+      "target_reader_function": "sub_562D4",
+      "target_reader_note": "Copied to a GBR-relative RAM destination; destination consumer not traced",
+      "donor_match_rows": 3,
+      "donor_unique_names": 2,
+      "shared_name": "Cxx_max_n_tco_toil_dft",
+      "donor_versions": [
+        "M4R-746",
+        "M4R-712"
+      ],
+      "donor_unit": "rpm",
+      "donor_raw_to_physical_formula": "x*4",
+      "additional_donor_collision": "M4R-712 Cxx_max_n_gear_dft"
+    },
+    {
+      "target_address": "0x14EF4",
+      "candidate_id": "SC-2684",
+      "width": "UWORD",
+      "raw_value": 25000,
+      "provider_span_sha256": "8527317a8cfdf2be9654e98e61f4694b64fc9ebcb3237dae20ec3c6327fb2b18",
+      "target_reader_pc": "0x057BEA",
+      "target_reader_function": "sub_56AAA",
+      "target_reader_note": "Written to an indexed RAM destination; destination consumer not traced",
+      "donor_match_rows": 3,
+      "donor_unique_names": 2,
+      "shared_name": "Cxx_l_v_lamb_thd",
+      "donor_versions": [
+        "M4R-746",
+        "M4R-712"
+      ],
+      "donor_unit": "mV",
+      "donor_raw_to_physical_formula": "x*1",
+      "additional_donor_collision": "M4R-746 Cxx_h_thd_tra_acel_ok"
+    },
+    {
+      "target_address": "0x0DFF0",
+      "candidate_id": "SC-2427",
+      "width": "UBYTE",
+      "raw_value": 101,
+      "provider_span_sha256": "3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea",
+      "target_reader_pcs": [
+        "0x02AB72",
+        "0x0B416C"
+      ],
+      "donor_match_rows": 1,
+      "donor_unique_names": 1,
+      "shared_name": null,
+      "donor_versions": [
+        "M4R-746"
+      ],
+      "donor_symbol": "Cxx_alco_ad_n_prs_fil",
+      "donor_unit": "%/(hPa*rpm)",
+      "donor_raw_to_physical_formula": "x*0.002-1"
+    }
+  ],
+  "interpretation_boundary": [
+    "Numeric coincidences remain donor hypotheses only, not target proof.",
+    "M4R-746 and M4R-712 are related engine-family variants and are not independent confirmation.",
+    "M4R calibration storage is little-endian; EL19A target values are big-endian. Same numeric value is not exact byte identity.",
+    "Two target candidates retain an additional UNRESOLVED classification and remain explicitly qualified.",
+    "No EL19A units, scaling, A2L symbol, XML title or target semantic was promoted."
+  ]
+}
