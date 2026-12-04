@@ -1,6 +1,7 @@
 # EL19A 0x110DA — Target-Side Role Trace V1
 
-**Status:** Target role partially resolved; stack gates and downstream consumers open. **Disposition:** RECORD_ONLY.
+**Status:** Runtime role established as a conditional threshold lookup; input-state producers and downstream consumers remain open.  
+**Disposition:** RECORD_ONLY. No target units, conversions, symbol titles or XML semantics promoted.
 
 ## Pinned vectors
 
@@ -9,17 +10,27 @@ Target ROM SHA-256: `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f6
 - Axis `0x0FC40`: 8 UWORD big-endian knots `[50,55,60,65,70,75,80,90]`; bytes `00320037003c00410046004b0050005a`; SHA-256 `b02a86a5872b9e82654b2bd80317494a9001c90939046d8354bc77cc73da9ea5`.
 - Curve `0x110DA`: 8 UWORD big-endian values `[2212,2589,2949,3293,3561,3783,4014,4506]`; bytes `08a40a1d0b850cdd0de90ec70fae119a`; SHA-256 `8b3d321053eefdba63c843cf80a97a172c0555bc805283b437ee762db6405898`.
 
-Both windows were independently re-read from the pinned ROM.
+Both exact windows were independently re-read from the pinned ROM and match the vector catalogue.
 
-## Query input and interpolation
+## Query lineage
 
-WO90034 proves callback #22 `loc_353EC` writes `U8[FFFF84BE]` at `0x03544E`. The current-input path uses AN27/channel 0x1B NTC curve `0xF406` via `FFFF84C1`; a prior-cycle hold path reads `FFFF84C5`; an alternate source `FFFF9B20+0` is selected when `FFFF9BC0.bit0` is clear.
+WO90034 proves callback #22 `loc_353EC` writes `U8[FFFF84BE]` at PC `0x03544E`. The current-input branch sources `FFFF84C1`, the AN27/channel 0x1B NTC curve `0xF406` path; a hold branch restores the preceding callback-cycle value from `FFFF84C5`; and when `FFFF9BC0.bit0` is clear, the callback selects alternate input `FFFF9B20+0`. The alternate bank's upstream physical source remains unresolved.
 
-On the current AN27/F406 path, WO65056 records raw-minus-50°C scaling. Thus knots 50..90 conditionally correspond to 0..40°C on that source path only. The alternate source's physical meaning remains unknown.
+WO65056 documents raw-minus-50°C scaling for the current AN27/F406 source path. **Only while that path is selected**, raw query knots 50..90 conditionally correspond to 0..40°C. The alternate source and hold-state do not prove that `FFFF84BE` is unconditionally a temperature value.
 
-`sub_22F54` searches the UWORD axis through `sub_2340C), then interpolates adjacent UWORD curve entries with `sub_231C8`. For in-range queries, the Q16 fraction is `floor((query-lower)*65536/(upper-lower))`, calculated with the unsigned DIV1 helper `sub_23700`. The ascending curve result is `lower_value + floor((upper_value-lower_value)*fraction/65536)`; no rounding. Exact knots and out-of-range queries hold the endpoint values.
+## Interpolation mechanics
 
-| Query | Table result | Result × 64 |
+`sub_22F54` passes the UWORD query to the axis search helper `sub_2340C`, starting from byte offset `0x0E` (the final knot of the eight-point axis). The helper searches backward through the big-endian UWORD axis. For an in-range interval it computes a Q16 fraction with `sub_23700`:
+
+`fraction = floor((query - lower_axis) * 65536 / (upper_axis - lower_axis))`
+
+`sub_23700` is a 32-step unsigned DIV1 quotient helper; it truncates. `sub_22F54` then loads the adjacent UWORD curve values and tail-calls `sub_231C8`. Since this target curve is ascending, the result is:
+
+`lower_value + floor((upper_value - lower_value) * fraction / 65536)`
+
+There is no rounding. Exact-knot hits and queries outside the axis endpoints return a zero fraction and hold the corresponding endpoint value.
+
+| Query | UWORD result | Result × 64 |
 |---:|---:|---:|
 | 50 | 2212 | 141568 |
 | 52 | 2362 | 151168 |
@@ -32,36 +43,76 @@ On the current AN27/F406 path, WO65056 records raw-minus-50°C scaling. Thus kno
 | 85 | 4260 | 272640 |
 | 90 or above | 4506 | 288384 |
 
-## Proven runtime role
+## Target-proven caller and comparison
 
-`sub_90EA4` reads `U8[FFFF84BE]` at `0x091110` and calls `sub_91510` at `0x09111C`. In the eligible branch, `sub_91510` calls `sub_22F54` at `0x09154A` using curve `0x110DA), axis `0x0FC40), query in R6.
+`sub_90EA4` prepares the call to `sub_91510` at `0x09111C`. The query byte `FFFF84BE` is loaded at `0x091110` from record base `R10=FFFF84BB), offset +3, then passed in R4.
 
-The returned UWORD is zero-extended and shifted left six bits at `0x09154E–0x091554), then compared at `0x091556` against R8. R8 originates from `U32[FFFF9714+0x58]`, loaded at `0x090FD4), moved through R13 and passed as R6; `sub_91510` copies it to R8. Therefore **0x110DA supplies a query-dependent threshold, scaled by 64, for comparison against a separate 32-bit runtime value.** The table result itself is not the returned longword.
+The independent comparator input is **U32[FFFF976C]**:
+- `sub_90EA4` constructs pointer `FFFF976C` at `0x09106A–0x091070` and passes it to `sub_915A4` as its stack argument +0xC.
+- `sub_915A4` runs with GBR=`FFFF9728`. It loads `U32[FFFF9728]` at `0x0917D0` and writes it through the supplied pointer at `0x0917DA), so `FFFF976C` receives a copy of `U32[FFFF9728]`.
+- The caller loads `U32[FFFF976C]` at `0x0910CE`, moves it to R13 at `0x0910D4`, and passes it through R6 at `0x091116). `sub_91510` copies R6 into R8 at `0x091524`.
 
-Additional caller inputs:
-- R5 = `U32[FFFF9714+0xBC]`, read at `0x09111A), required nonzero.
-- R7 = `U8[FFFF1992]), read at `0x090FBA), required nonzero for the 0x110DA path.
-- `U8[FFFF971C].bit7` must be clear.
-- Stack arg +0 (read into R9 at `0x091522`) must equal 1; stack arg +4 (read into R13 at `0x09152C`) must be nonzero. Their defining caller stores remain unresolved.
+Thus, when its guard conditions permit the lookup, `sub_91510` calls `sub_22F54` at `0x09154A` with curve `0x110DA`, axis `0x0FC40), and the zero-extended `FFFF84BE` query. It zero-extends the UWORD result and shifts left six bits at `0x09154E–0x091554`. At `0x091556` it performs `cmp/hs r2,r8`: **U32[FFFF976C] >= lookup(FFFF84BE) × 64**.
 
-`sub_91510` writes local flags +6/+7 (one selected flag set to 1), local status +8 (set to 1), and local longword +0 (echo of R8). The caller's output pointers resolve as follows: `0x0910EA -> FFFF1BC5` (flag +6), `0x0910FE -> FFFF1BC6` (flag +7), `0x09110A -> FFFF9768` (longword +0), and `0x091114 -> FFFF1BC7` (status +8). Independent downstream readers of these destinations are not yet identified.
+The curve is therefore a query-dependent threshold used in a conditional comparison. The lookup output is not the longword returned by the helper; the longword field emitted by `sub_91510` is the separate comparator value R8.
 
-## Alternative curve branch
+### Exact guards
 
-At `0x0911BC`, the caller tests R7. If R7 is zero, it skips the 0x110DA threshold branch and invokes a separate `sub_22F54` lookup using curve `0x10A74), axis `0x0FB32), and the same `FFFF84BE` query at `0x0911C6). That result is multiplied by 255 and stored at `GBR+0x40`. If R7 is nonzero, the second lookup is skipped. These are alternative lookup branches, not one combined calibration.
+The call-site stack bytes and register guards are now traced to their sources:
+
+| Gate | Source and staging | Required state for the 0x110DA comparison |
+|---|---|---|
+| Stack arg +0 / mode | `U8[FFFF1CD1]` loaded at `0x09108C`, staged at caller SP+3 at `0x091096`, read by callee at `0x091522` | **equals 1** |
+| Stack arg +4 / enable | low byte `U8[FFFF85DB]` of `UWORD[FFFF85DA]`, word loaded at `0x0910A0`, staged at SP+6 at `0x0910A8`, read at `0x09152C` | **equals 0** |
+| R5 | `U32[FFFF97D0]`, loaded at `0x0911A` | nonzero |
+| R7 | `U32[FFFF97C8]`, loaded at `0x0910F2` and moved to R7 at `0x0910F6` | nonzero |
+| Local state | `U8[FFFF971C].bit7` tested at `0x091526–0x09152A` | clear |
+
+The raw byte `U8[FFFF1992]` is an earlier input to `sub_915A4`; it is **not** the R7 gate at `sub_91510`, because R7 is overwritten by `U32[FFFF97C8]` before the `sub_91510` call.
+
+The branch logic matters: a nonzero stack arg +4 branches to a path that clears local flag bytes +6/+7 and skips the table. If R5 or R7 is zero, the routine skips the comparison. If stack arg +0 is not 1, it skips the lookup but still sets local status +8 and copies the comparator operand. If bit7 in `FFFF971C` is set, it takes the state-setting path and also skips the lookup. Only the combined required states in the table above reach the `0x110DA` lookup.
+
+When the comparison executes:
+- If `U32[FFFF976C] >= threshold`, local byte `FFFF9716` (+6) is set to 1.
+- Otherwise local byte `FFFF9717` (+7) is set to 1.
+- Local byte `FFFF9718` (+8) is set to 1.
+- Local longword `FFFF9710` (+0) receives R8, the comparator operand.
+
+For paths that skip the comparison, +6/+7/+8/+0 are not all refreshed in the same way: the arg+4-nonzero branch clears +6/+7; the arg+0-not-1 branch sets +8 and +0; other early guard branches preserve prior values. The routine then copies the local fields through the output pointers regardless. `sub_91A4A` initializes the local +0/+6/+7/+8 fields to zero during its reset path.
+
+## Output pointers and first caller consumers
+
+The caller supplies these pointers to `sub_91510`:
+
+| Pointer argument | Destination | Callee field |
+|---|---|---|
+| +8 | `FFFF97C2` (GBR+0xAE) | local byte +6, `FFFF9716` |
+| +0xC | `FFFF97C3` (GBR+0xAF) | local byte +7, `FFFF9717` |
+| +0x10 | `FFFF9768` (GBR+0x54) | local longword +0, `FFFF9710` |
+| +0x14 | `FFFF97C4` (GBR+0xB0) | local byte +8, `FFFF9718` |
+
+All four are consumed immediately after the call:
+- `0x091120–0x091122`: read `FFFF97C2`, copy to `FFFF97A4`.
+- `0x091124–0x091126`: read `FFFF97C3`, copy to `FFFF97AD`.
+- `0x091128–0x09112A`: read `FFFF9768`, copy to `FFFF33A8` (`R8=FFFF3370`, offset +0x38).
+- `0x09112C–0x091130`: read `FFFF97C4`, copy to `FFFF97AE`.
+
+These are the proven first consumers. The subsequent independent consumers of the copied flags/state fields remain open.
+
+## Separate 0x10A74 lookup branch
+
+The later `0x10A74/0x0FB32` lookup is not a simple complement to the R7 gate at `sub_91510`. After that call, `sub_90EA4` recomputes R7 from other state:
+- It tests `U32[FFFF97D0]` at `0x09114E–0x091152`; if zero, it also tests the query byte R6 at `0x091154–0x091158`.
+- It tests `U8[FFFF974C]` at `0x09115A–0x09115E`.
+- Depending on those branches it either loads `U32[FFFF9724]` into R7 at `0x0911B8), or computes `U32[FFFF9720] + UWORD[FFFF9738]` at `0x091160–0x091178` (using `0xFFFFFFFF` on wrap).
+- At `0x0911BC`, zero R7 selects the separate `0x10A74/0x0FB32` lookup using the same query; nonzero skips it. That result is multiplied by 255 and stored at `GBR+0x40`.
+
+Do not transfer semantics between `0x110DA/0x0FC40` and `0x10A74/0x0FB32` merely because they share the query.
 
 ## Remaining boundaries
 
-Trace the upstream writer/domain of `U32[FFFF9728]` (copied by `sub_915A4` to comparator field `FFFF976C`), the state producers of selector `U32[FFFF97C8]` and guard `U32[FFFF97D0]`, and independent readers of `FFFF1BC5/1BC6/1BC7`. The two stack gates and the `FFFF9768` first consumer are now resolved. The alternate `FFFF9B20+0` source also remains an explicit provenance boundary. No curve unit/physical output domain is assigned; no M4R semantics or XML changes.
-
-
-## 2026-12-04 — caller inputs and comparator producer correction
-
-A raw listing re-read corrects the earlier caller register notes:
-- Comparator operand is **U32[FFFF976C]**, not FFFF975C. It is loaded at PC `0x0910CE` from GBR=`FFFF9714` + `0x58`, moved through R13/R6, then copied by `sub_91510` into R8.
-- The operand is prepared by `sub_915A4`, called at `0x0910CA`. The caller places `FFFF976C` in sub_915A4's stack argument +0xC at `0x091070`; the callee loads `U32[FFFF9728]` at `0x0917D0` and writes it to the supplied pointer at `0x0917DA`. Thus the comparison value is a copied state word, not a value directly loaded at 0x090FD4. The initializer `sub_91A4A` sets `FFFF9728` to `0xFFFFFFFF` at `0x091A8E`; dynamic runtime updates of that word remain to be established.
-- R5 is `U32[FFFF97D0]` (GBR+0xBC), read at `0x09111A`, nonzero guard.
-- R7 is `U32[FFFF97C8]` (GBR+0xB4), read at `0x0910F2`, nonzero selector for the `0x110DA` branch. The byte `U8[FFFF1992]` was used earlier as an input to `sub_915A4` and is overwritten in R7 at `0x0910F6`; it is not the selector consumed by `sub_91510`.
-- Stack mode arg +0 comes from `U8[FFFF1CD1]` (loaded at `0x09108C`, staged at SP+3 at `0x091096`) and must equal 1.
-- Stack enable arg +4 uses the low byte `U8[FFFF85DB]` of `UWORD[FFFF85DA]` (word loaded at `0x0910A0`, staged at SP+6 at `0x0910A8`) and must be nonzero.
-- Output longword `FFFF9768` is consumed after the call: PC `0x091128` loads it and `0x09112A` copies it to `FFFF3370+0x38`. The three flag/status bytes `FFFF1BC5/1BC6/1BC7` remain unresolved beyond their writes.
+1. `U32[FFFF9728]` is the source of comparator value `U32[FFFF976C]`. The reset routine `sub_91A4A` initializes `FFFF9728` to zero at `0x091A8E`; no other direct store to this exact address was found in the pinned listing. Dynamic/aliased updates remain unproven.
+2. The upstream producers of state gate fields `U32[FFFF97C8]` and `U32[FFFF97D0]` are not yet identified.
+3. The later consumers of `FFFF97A4`, `FFFF97AD`, `FFFF97AE`, and `FFFF33A8` remain outside the current bounded trace.
+4. Alternate input `FFFF9B20+0` still lacks an upstream producer/physical interpretation.
+5. The table output's engineering unit/domain remains unknown. The only temperature mapping established is conditional on the active AN27/F406 query source. No M4R donor semantics or RomRaider XML changes.
