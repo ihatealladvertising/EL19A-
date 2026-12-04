@@ -1,6 +1,6 @@
 # Shared EL19A RAM query producer crosswalk v1
 
-**Purpose:** compact, additive index joining recurring reader-query RAM cells to their best currently published target-side producer or transfer evidence. The register now contains the eight original shared query cells plus two source-side dependencies, FFFF98D8 and FFFF2284, found while tracing FFFF345E.
+**Purpose:** compact, additive index joining recurring reader-query RAM cells to their best currently published target-side producer or transfer evidence. The register now contains the eight original shared query cells plus three source-side dependencies, FFFF98D8, FFFF2284 and FFFF28F8, found while tracing FFFF345E.
 
 - Target ROM SHA-256: bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a
 - Annotated listing SHA-256: 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549
@@ -22,6 +22,7 @@
 | FFFF345E | Direct UWORD writer at 0x7002C; active pinned-ROM expression is max(U16[FFFF84E0], U16[FFFF98D8]) | Physical domain unresolved |
 | FFFF98D8 | Snapshot from FFFF998E at 0x20F48; source has a FFFF2284 copy path and separate FFFF1908/FFFF190A clamp path | Internal UWORD state; physical domain unresolved |
 | FFFF2284 | Direct UWORD writer at 0x6F866 after weighted curve blend, optional 0x10246 factor, scaling/clamp and selection; intermediate FFFF2286 is written at 0x6F7D0 | Internal weighted lookup/filter state; physical domain unresolved |
+| FFFF28F8 | Direct UWORD writer at 0x6F696; value is max(0x8000, min(FFFF28FA, lookup 0x10A34 queried by FFFF9878 on axis 0x109B4)) | Internal lookup/scale state; input producers and physical meanings unresolved |
 
 ## FFFF345E and FFFF98D8 current source graph
 
@@ -35,12 +36,13 @@ FFFF998E has two documented conditional writer paths:
 - At 0x6CA36, a gated branch copies UWORD FFFF2284 into FFFF998E.
 - At 0x6CACA, a separate convergent output path writes the clamped sub_21AC0 result reached from the FFFF1908 or FFFF190A branches.
 
-FFFF2284 now has a confirmed target-side writer at 0x6F866. It is formed by the loc_6F69E weighted curve/clamp cascade: FFFF28E6 weights the normal/Trustful curve pair, whose blend is written to FFFF2286 at 0x6F7D0; optional map 0x10246, FFFF28F8 scaling, a 0x320 bound and the FFFF9878/FFFF278A/FFFF278C selection path lead to the FFFF2284 store. The FFFF2284 source calculation's upstream inputs and the freshness/order relationship between both FFFF998E writers, the 0x20F48 snapshot and the FFFF345E reader remain unresolved. FFFF84E0 is a separate source branch: the 96-byte copy at 0x20EF0 transfers FFFF8540 to FFFF84E0; one direct zero-initialization of FFFF8540 is recorded at 0xC2318, without a global uniqueness claim.
+FFFF2284 now has a confirmed target-side writer at 0x6F866. It is formed by the loc_6F69E weighted curve/clamp cascade: FFFF28E6 weights the normal/Trustful curve pair, whose blend is written to FFFF2286 at 0x6F7D0; optional map 0x10246, FFFF28F8 scaling, a 0x320 bound and the FFFF9878/FFFF278A/FFFF278C selection path lead to the FFFF2284 store. FFFF28F8 itself is written at 0x6F696 in sub_6F5E8: it is the floor-bounded minimum of updated FFFF28FA and lookup 0x10A34 queried by UWORD FFFF9878 on axis 0x109B4, with a floor of 0x8000. FFFF28FA is updated by adding or subtracting ROM UWORD[0x9684] according to FFFF1E07.bit4. The upstream meanings of those fields and the freshness/order relationship between both FFFF998E writers, the 0x20F48 snapshot and the FFFF345E reader remain unresolved. FFFF84E0 is a separate source branch: the 96-byte copy at 0x20EF0 transfers FFFF8540 to FFFF84E0; one direct zero-initialization of FFFF8540 is recorded at 0xC2318, without a global uniqueness claim.
 
 Detailed source traces:
 - EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/EL19A_FFFF345E_QUERY_SOURCE_PROVENANCE_V3.md
 - EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/EL19A_FFFF98D8_QUERY_SOURCE_PROVENANCE_V2.md
 - EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/EL19A_FFFF2284_2286_GBR_ADDRESS_CORRECTION_V1.md
+- EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/EL19A_FFFF28F8_QUERY_SOURCE_PROVENANCE_V1.md
 
 ## Other important distinctions
 
@@ -53,7 +55,7 @@ The TSV records each field's width, consumers, query use, producer/copy lineage,
 
 ## Next recoverable work
 
-1. Trace the upstream producers of FFFF28F8, FFFF278A/FFFF278C and the controlling selector bits that feed the FFFF2284 calculation.
+1. Trace the source/update paths for FFFF278A/FFFF278C and the selector bits feeding the FFFF2284 calculation.
 2. Keep the two conditional FFFF998E writer paths separate and determine whether either path executes before the 0x20F48 snapshot and later FFFF98D8 read.
-3. Keep the FFFF84E0 / FFFF8540 path separate from the FFFF998E snapshot branch.
-4. Retain physical domains as unresolved until target-side producer arithmetic supports a conversion.
+3. Investigate the physical/source meaning of FFFF9878 only through its target-side producer/transfer path; do not inherit donor units from map 0x10A34/axis 0x109B4.
+4. Keep the FFFF84E0 / FFFF8540 path separate from the FFFF998E snapshot branch, and retain physical domains as unresolved until target-side producer arithmetic supports a conversion.
