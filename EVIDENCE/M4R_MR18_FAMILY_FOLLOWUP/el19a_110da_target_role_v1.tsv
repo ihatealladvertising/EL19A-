@@ -1,9 +1,9 @@
 event	pc	source	destination_or_effect	type	detail	status
 query_read	0x091110	U8[FFFF84BE]	R4	U8	sub_90EA4 query to sub_91510	verified
-caller_operand	0x090FD4	U32[FFFF9714+0x58]	R13->R6->R8	U32	separate comparison operand	verified
-caller_guard	0x09111A	U32[FFFF9714+0xBC]	R5	U32	nonzero guard	verified
-selector	0x090FBA	U8[FFFF1992]	R7	U8	nonzero selects 0x110DA; zero selects alternate 0x10A74 branch	verified
-stack_guard	0x091522/0x09152C	callerSP+0/callerSP+4	R9/R13	U8	R9==1 and R13!=0; producers unresolved	partial
+caller_operand	0x0910CE	U32[FFFF976C]	R13->R6->R8	U32	loaded from GBR+0x58; produced by sub_915A4 via pointer arg+C	verified
+caller_guard	0x09111A	U32[FFFF97D0]	R5	U32	GBR+0xBC nonzero guard	verified
+selector	0x0910F2	U32[FFFF97C8]	R7	U32	GBR+0xB4; earlier U8[FFFF1992] R7 input to sub_915A4 overwritten at 0x0910F6	verified
+stack_guard	0x091522	U8[FFFF1CD1] loaded at 0x09108C and staged SP+3 at 0x091096	R9	U8	R9==1	verified
 lookup	0x09154A	R6 query, axis 0x0FC40, curve 0x110DA	R0	UWORD	sub_22F54 UWORD interpolation	verified
 axis_fraction	0x02340C/0x023700	axis knots and query	Q16 fraction	U32	unsigned division; endpoint clamp	verified
 interpolation	0x0231C8	adjacent curve values and Q16	UWORD	UWORD	linear interpolation with truncation	verified
@@ -14,3 +14,10 @@ output_pointer	0x0910FE	callee arg +0xC	FFFF1BC6	U8	local GBR+7 flag	pointer res
 output_pointer	0x09110A	callee arg +0x10	FFFF9768	U32	local GBR+0 echo of R8	pointer resolved; reader open
 output_pointer	0x091114	callee arg +0x14	FFFF1BC7	U8	local GBR+8 status	pointer resolved; reader open
 alternate_lookup	0x0911C6	U8[FFFF84BE], axis 0x0FB32, curve 0x10A74	GBR+0x40	UWORD	R7==0 branch; scale result by 255	verified
+comparator_producer	0x091070	GBR+0x58 (FFFF976C)	stack argument +0xC to sub_915A4	U32 pointer	prepared as output pointer	verified
+comparator_source	0x0917D0	U32[FFFF9728]	R6	U32	sub_915A4 reads source state word	producer upstream open
+comparator_store	0x0917DA	R6 (copy of U32[FFFF9728])	U32[FFFF976C]	U32	sub_915A4 writes through arg_C pointer	verified
+comparator_init	0x091A8E	IVECT1=0xFFFFFFFF	U32[FFFF9728]	U32	sub_91A4A initializes shared state word	verified_initializer
+stack_mode_gate	0x09108C/0x091096	U8[FFFF1CD1]	SP+3 -> sub_91510 arg+0 -> R9	U8	mode must equal 1	verified
+stack_enable_gate	0x0910A0/0x0910A8	U8[FFFF85DB]	SP+7 -> sub_91510 arg+4 -> R13	U8	enable must be nonzero	verified
+output_consumer	0x091128/0x09112A	U32[FFFF9768]	U32[FFFF3370+0x38]	U32	caller copies sub_91510 echoed comparator operand	verified_first_consumer
