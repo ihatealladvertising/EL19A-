@@ -17,3 +17,15 @@ read	0x091350	FFFF84BE	R0	U8	+3	snapshot to FFFFB350+0x18	verified_reader
 descriptor_copy	0x024F16	ROM 0x16CD0..0x16FFF?	FFFFB61C..FFFFBA63	U32	0xD4 slot	copy helper sub_24EA8 copies longwords source R5 to destination R6; literal at ROM 0x16DA4 maps to FFFFB6F0	alias_initialized_not_writer
 descriptor_table_use	0x020432	FFFFB61C	FFFFB61C+0x0E / +0x10	U16	increment	INT_ATU31_IMI3A increments two descriptor fields; no code access to +0xD4 is shown	no_alias_deref
 static_coverage	whole annotated listing	FFFFB6F0	no explicit instruction reference	-	text exact-address search	no direct FFFFB6F0 ref found; dynamic indexed use not excluded	writer_unresolved
+writer	0x03544E	R0 from branch-selected R6	FFFF84BE	U8	GBR=FFFF84B8 set at 0x0353F0; offset +6	loc_353EC callback #22 from table 0x217B8	proven_direct_writer
+writer_companion	0x035454	R0 copied from R2 in delay slot	FFFF84C0	U8	GBR=FFFF84B8	loc_353EC callback #22; pair companion follows FFFF84BE source selection	proven_direct_writer
+source_select_current	0x03543A-0x035440	FFFF84C1 and FFFF84BF	FFFF84BE and FFFF84C0	U8	+9/+7 to +6/+8	selected when sub_355B6 returns nonzero	current_temp_and_rescaled_companion
+source_select_hold	0x035444-0x03544A	FFFF84C5 and FFFF84C7	FFFF84BE and FFFF84C0	U8	+0xD/+0xF to +6/+8	selected when sub_355B6 returns zero	previous_cycle_snapshot_restore
+gate	0x0355B6-0x0355E8	FFFF99F1.bit6; FFFF858A; FFFF1E42.bit6	R0 return to callback22	U8 flags	clear-state path returns 1; else sets FFFF1E42.bit6 if clear and returns 1; else returns 0	controls current-source vs hold-snapshot branch
+callback_dispatch	0x020C5E	R2=[0x21760 + 4*R12]	JSR callback	U32	62 entries, indices 0..61	loc_353EC pointer at slot 0x217B8 = index 22	callback_identity_verified
+snapshot_copy	0x020C7E	FFFF84BB..FFFF84C1	FFFF84C2..FFFF84C8	bytes	7	post-callback-loop sub_2245C call, length in delay slot 0x020C80	prior-pass snapshot mapping verified
+snapshot_map	0x020C7E	FFFF84BE	FFFF84C5	U8	copy offset +3	callback #22 reads this before current pass snapshot	previous_pass_value_for_BE
+snapshot_map	0x020C7E	FFFF84C0	FFFF84C7	U8	copy offset +5	callback #22 reads this before current pass snapshot	previous_pass_value_for_C0
+source_ntc	0x028B40 / 0x03548A	AN27 channel 0x1B ADC -> FFFF1798+0x1C -> sub_22E28 curve 0xF406	FFFF84C1	U8	F406 NTC output; filtering/slew/failsafe also evidenced at sub_3548A/354C0/354E6	WO65056 and callback22 path	proven_NTC_derived_source_path
+source_rescale	0x035570-0x0355AC	FFFF84C1	FFFF84BF	U8	clamp <0x0A to 0; >=0xAA to 0xFF; normalize via sub_21AC0	callback22 helper sub_35570	proven_same_channel_companion
+alternate_source	0x035402-0x035406	FFFF9B20	R2 -> sub_35570 -> FFFF84C1	U8	used when U8[FFFF9BC0].bit0 is clear	upstream writer/domain not traced	alternate_input_open
