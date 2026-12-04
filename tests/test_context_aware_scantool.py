@@ -143,6 +143,87 @@ class ContextAwareScanCliTests(unittest.TestCase):
             self.assertEqual(source["reason"], "expected_masterrom_sha256_required")
             self.assertTrue(any("expected_masterrom_sha256_required" in w for w in dossier["warnings"]))
 
+    def test_access_index_provider_is_explicit_and_hash_validated(self):
+        import csv
+
+        decoded = bytes(range(128)) * 4
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rom_path = root / "target.bin"
+            rom_path.write_bytes(decoded)
+            listing = root / "target.lst"
+            listing.write_text("synthetic listing", encoding="utf-8")
+            index_dir = root / "INDEX"
+            index_dir.mkdir()
+            index_files = (
+                "wo65115_validation.tsv", "function_gbr_map.tsv",
+                "catalog_179_consumer_summary.tsv",
+            )
+            for name in index_files:
+                with (index_dir / name).open("w", encoding="utf-8", newline="") as stream:
+                    writer = csv.writer(stream, delimiter="\\t")
+                    writer.writerow(["field_a", "field_b"])
+                    writer.writerow(["value_a", "value_b"])
+            listing_sha = hashlib.sha256(listing.read_bytes()).hexdigest()
+            rom_md5 = hashlib.md5(rom_path.read_bytes()).hexdigest()
+            out_dir = root / "access-index-run"
+            scan_doc, catalogue = self._mock_pipeline(decoded)
+            output = io.StringIO()
+            with (
+                mock.patch.object(cli, "load_any_rom", return_value=decoded),
+                mock.patch.object(cli, "parse_nissan_metadata", return_value={"fid": None, "fid_cpu": None}),
+                mock.patch.object(cli, "discover_helpers", return_value={}),
+                mock.patch.object(cli, "extract_calls", return_value=[]),
+                mock.patch.object(cli, "build_scan_export", return_value=scan_doc),
+                mock.patch.object(cli, "to_per_address_catalogue", return_value=catalogue),
+                mock.patch.object(cli, "extract_implicit_grids", return_value={}),
+                redirect_stdout(output),
+            ):
+                rc = cli.main([
+                    "--rom", str(rom_path), "--out-dir", str(out_dir), "--root", str(root),
+                    "--access-index-dir", str(index_dir), "--index-listing", str(listing),
+                    "--expected-index-rom-md5", rom_md5,
+                    "--expected-index-listing-sha256", listing_sha,
+                ])
+            self.assertEqual(rc, 0, output.getvalue())
+            dossier = json.loads((out_dir / "evidence_dossier.json").read_text(encoding="utf-8"))
+            result = next(row for row in dossier["providers"] if row["provider_id"] == "sh705x.access_index")
+            self.assertEqual(result["availability_state"], "available")
+            self.assertEqual(result["payload"]["wo65115_validation.tsv"]["row_count"], 1)
+            self.assertEqual(dossier["stages"]["access_index"]["status"], "available")
+
+    def test_access_index_provider_without_hash_pins_is_unavailable(self):
+        decoded = b"target image with no static index pins"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rom_path = root / "target.bin"
+            rom_path.write_bytes(decoded)
+            index_dir = root / "INDEX"
+            index_dir.mkdir()
+            out_dir = root / "un-pinned-index-run"
+            scan_doc, catalogue = self._mock_pipeline(decoded)
+            output = io.StringIO()
+            with (
+                mock.patch.object(cli, "load_any_rom", return_value=decoded),
+                mock.patch.object(cli, "parse_nissan_metadata", return_value={"fid": None, "fid_cpu": None}),
+                mock.patch.object(cli, "discover_helpers", return_value={}),
+                mock.patch.object(cli, "extract_calls", return_value=[]),
+                mock.patch.object(cli, "build_scan_export", return_value=scan_doc),
+                mock.patch.object(cli, "to_per_address_catalogue", return_value=catalogue),
+                mock.patch.object(cli, "extract_implicit_grids", return_value={}),
+                redirect_stdout(output),
+            ):
+                rc = cli.main([
+                    "--rom", str(rom_path), "--out-dir", str(out_dir), "--root", str(root),
+                    "--access-index-dir", str(index_dir),
+                ])
+            self.assertEqual(rc, 0, output.getvalue())
+            dossier = json.loads((out_dir / "evidence_dossier.json").read_text(encoding="utf-8"))
+            result = next(row for row in dossier["providers"] if row["provider_id"] == "sh705x.access_index")
+            self.assertEqual(result["availability_state"], "unavailable")
+            self.assertIn("--index-listing", result["reason"])
+            self.assertIn("--expected-index-rom-md5", result["reason"])
+
     def test_minimal_run_writes_catalogue_dossier_and_manifest(self):
         decoded = bytes(range(256)) * 4
         with tempfile.TemporaryDirectory() as directory:

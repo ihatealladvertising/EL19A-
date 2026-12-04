@@ -52,6 +52,8 @@ from lib.romtool.cross_rom_axis_reader import (  # noqa: E402
 )
 from lib.romtool.evidence.reader_trace_provider import ReaderTraceProvider  # noqa: E402
 from lib.romtool.evidence.variant_provider import VariantProvider  # noqa: E402
+from lib.romtool.evidence.access_index_provider import AccessIndexProvider  # noqa: E402
+from lib.romtool.evidence.diagnostic_provider import DiagnosticProvider  # noqa: E402
 
 TOOL_NAME = "context_aware_scantool.py"
 TOOL_VERSION = "0.1.0"
@@ -183,6 +185,11 @@ def _parser() -> argparse.ArgumentParser:
                         help="Optional reader source pin NAME=SHA256 (repeatable)")
     parser.add_argument("--variant-source", action="append", default=[],
                         help="Optional variant/cross-ROM JSON/TSV source (repeatable)")
+    parser.add_argument("--access-index-dir", help="Optional EL19A static access-index directory; validates exact raw ROM MD5 and listing SHA-256")
+    parser.add_argument("--diagnostic-index-dir", help="Optional EL19A diagnostic-index directory; validates exact raw ROM MD5 and listing SHA-256")
+    parser.add_argument("--index-listing", help="Annotated listing required by the EL19A access/diagnostic providers")
+    parser.add_argument("--expected-index-rom-md5", help="Required 32-hex raw ROM MD5 for EL19A access/diagnostic providers")
+    parser.add_argument("--expected-index-listing-sha256", help="Required 64-hex listing SHA-256 for EL19A access/diagnostic providers")
     parser.add_argument("--expected-variant-hash", action="append", default=[],
                         help="Optional variant source pin NAME=SHA256 (repeatable)")
     parser.add_argument("--compare-rom", action="append", default=[],
@@ -238,6 +245,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         ROOT / "lib/romtool/evidence/provider.py",
         ROOT / "lib/romtool/evidence/reader_trace_provider.py",
         ROOT / "lib/romtool/evidence/variant_provider.py",
+        ROOT / "lib/romtool/evidence/access_index_provider.py",
+        ROOT / "lib/romtool/evidence/diagnostic_provider.py",
     ]
     for tool_path in tool_paths:
         tool_row = source_record(
@@ -468,9 +477,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if not str(args.expected_masterrom_sha256 or "").strip():
             master_source["availability_state"] = "unavailable"
             master_source["reason"] = "expected_masterrom_sha256_required"
-        if not str(args.expected_masterrom_sha256 or "").strip():
-            master_source["availability_state"] = "unavailable"
-            master_source["reason"] = "expected_masterrom_sha256_required"
         if master_source["availability_state"] != "available":
             masterrom_resolution = {
                 "resolution_status": "MASTERROM_CONTEXT_UNAVAILABLE",
@@ -565,6 +571,164 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             })
             stages[provider_id] = {"status": "unavailable", "reason": message}
             warnings.append(provider_id + ": " + message)
+
+    # EL19A-specific access/diagnostic indexes are only attached by explicit
+    # request and only after validating both raw-ROM and annotated-listing pins.
+    for provider_id, raw_index_dir, provider_cls in (
+        ("access_index", args.access_index_dir, AccessIndexProvider),
+        ("diagnostic_index", args.diagnostic_index_dir, DiagnosticProvider),
+    ):
+        if not raw_index_dir:
+            provider_results.append(_not_requested(
+                "sh705x." + provider_id,
+                "heuristic",
+                "No explicit --{} supplied".format(
+                    "access-index-dir" if provider_id == "access_index" else "diagnostic-index-dir"
+                ),
+            ))
+            stages[provider_id] = {"status": "not_requested"}
+            continue
+
+        missing_pins = []
+        if not args.index_listing:
+            missing_pins.append("--index-listing")
+        if not args.expected_index_rom_md5:
+            missing_pins.append("--expected-index-rom-md5")
+        if not args.expected_index_listing_sha256:
+            missing_pins.append("--expected-index-listing-sha256")
+        if missing_pins:
+            reason = "required provider inputs/pins missing: " + ", ".join(missing_pins)
+            provider_results.append({
+                "provider_id": "sh705x." + provider_id,
+                "schema_version": "sh705x-evidence-provider-v1",
+                "availability_state": "unavailable",
+                "reason": reason,
+                "evidence_class": "heuristic",
+                "source_paths": [str(_resolve(root, raw_index_dir))],
+                "source_hashes": {},
+                "payload": {},
+                "payload_reference": None,
+            })
+            stages[provider_id] = {"status": "unavailable", "reason": reason}
+            warnings.append(provider_id + ": " + reason)
+            continue
+        if target_path.suffix.lower() not in {".bin", ".rom"}:
+            reason = "EL19A access/diagnostic providers require the original raw ROM file, not a container"
+            provider_results.append({
+                "provider_id": "sh705x." + provider_id,
+                "schema_version": "sh705x-evidence-provider-v1",
+                "availability_state": "unavailable",
+                "reason": reason,
+                "evidence_class": "heuristic",
+                "source_paths": [str(target_path), str(_resolve(root, args.index_listing))],
+                "source_hashes": {},
+                "payload": {},
+                "payload_reference": None,
+            })
+            stages[provider_id] = {"status": "unavailable", "reason": reason}
+            warnings.append(provider_id + ": " + reason)
+            continue
+        if target_rom is None:
+            reason = "target ROM decode failed; EL19A access/diagnostic provider not run"
+            provider_results.append({
+                "provider_id": "sh705x." + provider_id,
+                "schema_version": "sh705x-evidence-provider-v1",
+                "availability_state": "unavailable",
+                "reason": reason,
+                "evidence_class": "heuristic",
+                "source_paths": [str(target_path), str(_resolve(root, args.index_listing))],
+                "source_hashes": {},
+                "payload": {},
+                "payload_reference": None,
+            })
+            stages[provider_id] = {"status": "unavailable", "reason": reason}
+            warnings.append(provider_id + ": " + reason)
+            continue
+
+        provider_rom_md5 = str(args.expected_index_rom_md5).strip().lower()
+        provider_listing_sha = str(args.expected_index_listing_sha256).strip().lower()
+        if len(provider_rom_md5) != 32 or any(ch not in "0123456789abcdef" for ch in provider_rom_md5):
+            reason = "expected-index-rom-md5 must be a 32-character hexadecimal MD5"
+            provider_results.append({
+                "provider_id": "sh705x." + provider_id, "schema_version": "sh705x-evidence-provider-v1",
+                "availability_state": "unavailable", "reason": reason, "evidence_class": "heuristic",
+                "source_paths": [], "source_hashes": {}, "payload": {}, "payload_reference": None,
+            })
+            stages[provider_id] = {"status": "unavailable", "reason": reason}
+            warnings.append(provider_id + ": " + reason)
+            continue
+        if len(provider_listing_sha) != 64 or any(ch not in "0123456789abcdef" for ch in provider_listing_sha):
+            reason = "expected-index-listing-sha256 must be a 64-character hexadecimal SHA-256"
+            provider_results.append({
+                "provider_id": "sh705x." + provider_id, "schema_version": "sh705x-evidence-provider-v1",
+                "availability_state": "unavailable", "reason": reason, "evidence_class": "heuristic",
+                "source_paths": [], "source_hashes": {}, "payload": {}, "payload_reference": None,
+            })
+            stages[provider_id] = {"status": "unavailable", "reason": reason}
+            warnings.append(provider_id + ": " + reason)
+            continue
+
+        listing_path = _resolve(root, args.index_listing)
+        index_dir = _resolve(root, raw_index_dir)
+        _add_source(
+            sources, source_keys, provider_id + ":listing", listing_path, "heuristic",
+            expected_sha256=provider_listing_sha,
+        )
+        for index_name in (
+            ("wo65115_validation.tsv", "function_gbr_map.tsv", "catalog_179_consumer_summary.tsv")
+            if provider_id == "access_index"
+            else ("obd_mode01_pid_map.tsv", "consult_mode22_pid_map.tsv", "dtc_198_and_writers.tsv", "sh7058_mmio_census.tsv")
+        ):
+            _add_source(sources, source_keys, provider_id + ":" + index_name,
+                        index_dir / index_name, "heuristic")
+        provider = provider_cls(
+            target_path,
+            listing_path,
+            index_dir=index_dir,
+            expected_rom_md5=provider_rom_md5,
+            expected_listing_sha256=provider_listing_sha,
+        )
+        result = _stage(
+            provider_id,
+            lambda provider=provider: provider.fetch().to_dict(),
+            stages,
+            logs,
+            required=False,
+            errors=errors,
+            warnings=warnings,
+        )
+        if result is None:
+            result = {
+                "provider_id": "sh705x." + provider_id,
+                "schema_version": "sh705x-evidence-provider-v1",
+                "availability_state": "unavailable",
+                "reason": stages[provider_id].get("reason", "provider execution failed"),
+                "evidence_class": "heuristic",
+                "source_paths": [str(target_path), str(listing_path), str(index_dir)],
+                "source_hashes": {},
+                "payload": {},
+                "payload_reference": None,
+            }
+        provider_results.append(result)
+        stages[provider_id] = {
+            "status": result.get("availability_state", "unavailable"),
+            "reason": result.get("reason", ""),
+            "source_count": len(result.get("source_paths") or []),
+        }
+        if result.get("availability_state") == "unavailable":
+            warnings.append(provider_id + ": " + str(result.get("reason") or "unavailable"))
+        for source_path, digest in (result.get("source_hashes") or {}).items():
+            sources.append({
+                "source_id": provider_id + ":" + source_path,
+                "path": source_path,
+                "availability_state": "available",
+                "required": True,
+                "evidence_class": "heuristic",
+                "expected_sha256": None,
+                "observed_sha256": digest,
+                "size_bytes": None,
+                "reason": "",
+            })
 
     # Cross-ROM profiling executes only for explicit --compare-rom arguments.
     if args.compare_rom and target_rom is not None:

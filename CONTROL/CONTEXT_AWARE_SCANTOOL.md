@@ -63,6 +63,30 @@ The expected SHA-256 pin is mandatory whenever `--masterrom-context` is supplied
 
 Use `--reader-source` and `--variant-source` for existing JSON/TSV artifacts. Repeat each flag for multiple sources. Optional `--expected-reader-hash NAME=SHA256` and `--expected-variant-hash NAME=SHA256` pins validate the named source file. The provider's returned availability and evidence class remain explicit; absent providers are marked `not_requested`, and stale/missing/hash-mismatched providers remain `unavailable`.
 
+### EL19A access and diagnostic index context
+
+The static access/index and diagnostic providers are EL19A-specific opt-ins. They require:
+- a raw `VERSA f501.bin`-format target path (not ZIP/S19/another container);
+- `--index-listing` with the annotated EL19A listing;
+- `--expected-index-rom-md5` with the raw target ROM MD5;
+- `--expected-index-listing-sha256` with the listing SHA-256;
+- `--access-index-dir` and/or `--diagnostic-index-dir` with the respective prebuilt TSV family.
+
+Example for the two provider families:
+
+```bash
+python tools/context_aware_scantool.py \
+  --rom "VERSA f501.bin" --out-dir out/el19a \
+  --profile SH7058 \
+  --index-listing "EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst" \
+  --expected-index-rom-md5 46991697c502052752a2cabcb84c9e27 \
+  --expected-index-listing-sha256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549 \
+  --access-index-dir INDEX \
+  --diagnostic-index-dir INDEX
+```
+
+These providers only expose source-pinned row-count/column/first-row summaries and are heuristic evidence. They are attached at run level, not automatically asserted against every candidate. Missing TSVs, wrong raw ROM MD5 or wrong listing hash yield `unavailable`; the façade never applies EL19A indexes to another target.
+
 ### Cross-ROM comparison
 
 Cross-ROM profiling is never automatic. Name each comparison ROM explicitly:
