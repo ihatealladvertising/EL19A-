@@ -1,6 +1,6 @@
 # EL19A Release 1 Conservative v14 — PID-derived ignition operating axes
 
-**Status:** PUBLISHED — additive successor to v13; XML readback verified.
+**Status:** PUBLISHED — additive successor to v13; XML readback verified and structural comparison passed.
 **Target:** Nissan EL19A / MR18DE MT / SH7058 / FID 8CMCKRN5.
 **Target ROM SHA-256:** bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a.
 
@@ -40,7 +40,10 @@ The three 16×16 UBYTE placements 0x09B2E, 0x09C2E and 0x09DAE now display the s
 ## Validation
 
 - XML tag-stack parse passed before publication; remote readback matched exactly.
-- 273 table objects and 273 unique storage addresses are expected; full cross-version structural/payload comparison remains in progress.
-- Six ignition-family axis elements (three X, three Y) have new display scaling and labels; all remain linked to the same ROM vectors.
-- No map storage address, geometry, data scaling, inclusion or payload extent was intentionally changed.
+- XML parsed with a tag-stack check; remote readback exactly matches the submitted content.
+- 273 top-level calibration objects and 273 unique storage addresses in both v13 and v14; no missing or additional objects.
+- All 273 top-level table opening tags are byte-identical; all 585 table opening tags remain in the same order. Exactly six nested axis tags changed (three X and three Y); every other table tag is unchanged.
+- All scaling references resolve. New scales are Axis_AbsoluteLoad_PID43 and Axis_EngineSpeed_PID0C.
+- All six axes retain the same storage addresses, widths and point counts; only display names and scaling references changed.
+- No map storage address, data geometry, data scaling, inclusion or payload extent changed. No table payload bytes are embedded in the XML; target ROM hash remains pinned.
 - RomRaider GUI import is not claimed; user confirmation remains pending.
