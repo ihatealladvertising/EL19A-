@@ -195,8 +195,8 @@
 		</table>
 		<!-- Release 1 RAW/PROVISIONAL; row 026, 0x0ED64; physical meaning unresolved. -->
 		<table name="[P] Strict Fuel-Cut Threshold Curve (ED64)" category="SPEC//Fuel Delivery//Fuel Cut//Main" storageaddress="0x0ED64" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
-			<!-- Target query U8[FFFF84B8] is the rescaled AN27 NTC ECT byte. sub_22E10 uses 16 stored points at 0,16,...,224; queries >=240 clamp to point 15. Keep raw query coordinates; no Celsius conversion is established. -->
-			<table name="Y Coolant-Temperature Query (AN27 NTC-derived; raw 0..224; °C unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16">
+			<!-- Target query U8[FFFF84B8] is the rescaled AN27 NTC ECT byte. sub_22E10 uses 16 stored points at 0,16,...,240; queries >=240 return point 15. Keep raw query coordinates; no Celsius conversion is established. -->
+			<table name="Y Coolant-Temperature Query (AN27 NTC-derived; raw 0..240; °C unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16">
 				<data>0</data>
 				<data>16</data>
 				<data>32</data>
@@ -212,13 +212,14 @@
 				<data>192</data>
 				<data>208</data>
 				<data>224</data>
+				<data>240</data>
 				<data>224</data>
 			</table>
 		</table>
 		<!-- Release 1 RAW/PROVISIONAL; row 027, 0x0EDA0; physical meaning unresolved. -->
 		<table name="[P] Soft Fuel-Cut Threshold Curve (EDA0)" category="SPEC//Fuel Delivery//Fuel Cut//Main" storageaddress="0x0EDA0" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
-			<!-- Target query U8[FFFF84B8] is the rescaled AN27 NTC ECT byte. sub_22E10 uses 16 stored points at 0,16,...,224; queries >=240 clamp to point 15. Keep raw query coordinates; no Celsius conversion is established. -->
-			<table name="Y Coolant-Temperature Query (AN27 NTC-derived; raw 0..224; °C unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16">
+			<!-- Target query U8[FFFF84B8] is the rescaled AN27 NTC ECT byte. sub_22E10 uses 16 stored points at 0,16,...,240; queries >=240 return point 15. Keep raw query coordinates; no Celsius conversion is established. -->
+			<table name="Y Coolant-Temperature Query (AN27 NTC-derived; raw 0..240; °C unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16">
 				<data>0</data>
 				<data>16</data>
 				<data>32</data>
@@ -234,14 +235,15 @@
 				<data>192</data>
 				<data>208</data>
 				<data>224</data>
+				<data>240</data>
 				<data>224</data>
 			</table>
 		</table>
 		<!-- Release 1 RAW/PROVISIONAL; row 028, 0x0EE68; physical meaning unresolved. -->
 		<table name="[P] Companion Coolant-Temperature-Indexed Curve (0EE68)" category="Engine Control//Coolant Temperature//Curves" storageaddress="0x0EE68" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
 			<!-- FND-000019 / REC-000023: companion 16-point UBYTE curve read by sub_48D2E at 0x048E70 using U8[FFFF84B8], the rescaled AN27 NTC coolant-temperature image. Fixed query grid 0,16,...,240; Celsius conversion unresolved. Its result is floored by 0x0F02C and published to FFFF1384. Prior Rpm_x25 display scaling is unsupported; show raw UBYTE values. -->
-			<!-- Target query U8[FFFF84B8] is the rescaled AN27 NTC ECT byte. sub_22E10 uses 16 stored points at 0,16,...,224; queries >=240 clamp to point 15. Keep raw query coordinates; no Celsius conversion is established. -->
-			<table name="Y Coolant-Temperature Query (AN27 NTC-derived; raw 0..224; °C unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16">
+			<!-- Target query U8[FFFF84B8] is the rescaled AN27 NTC ECT byte. sub_22E10 uses 16 stored points at 0,16,...,240; queries >=240 return point 15. Keep raw query coordinates; no Celsius conversion is established. -->
+			<table name="Y Coolant-Temperature Query (AN27 NTC-derived; raw 0..240; °C unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16">
 				<data>0</data>
 				<data>16</data>
 				<data>32</data>
@@ -257,14 +259,15 @@
 				<data>192</data>
 				<data>208</data>
 				<data>224</data>
+				<data>240</data>
 				<data>224</data>
 			</table>
 		</table>
 		<!-- Release 1 RAW/PROVISIONAL; row 029, 0x0F01C; physical meaning unresolved. -->
 		<table name="[P] Coolant-Temperature-Indexed Curve (0F01C)" category="Engine Control//Coolant Temperature//Curves" storageaddress="0x0F01C" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
 			<!-- FND-000019 / REC-000023: 16-point UBYTE curve read by sub_48D2E at 0x048E60 using U8[FFFF84B8], the rescaled AN27 NTC coolant-temperature image. Fixed query grid 0,16,...,240; Celsius conversion unresolved. Its result is floored by 0x0F02C and published to FFFF1441. Prior Rpm_x25 display scaling is unsupported; show raw UBYTE values. -->
-			<!-- Target query U8[FFFF84B8] is the rescaled AN27 NTC ECT byte. sub_22E10 uses 16 stored points at 0,16,...,224; queries >=240 clamp to point 15. Keep raw query coordinates; no Celsius conversion is established. -->
-			<table name="Y Coolant-Temperature Query (AN27 NTC-derived; raw 0..224; °C unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16">
+			<!-- Target query U8[FFFF84B8] is the rescaled AN27 NTC ECT byte. sub_22E10 uses 16 stored points at 0,16,...,240; queries >=240 return point 15. Keep raw query coordinates; no Celsius conversion is established. -->
+			<table name="Y Coolant-Temperature Query (AN27 NTC-derived; raw 0..240; °C unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16">
 				<data>0</data>
 				<data>16</data>
 				<data>32</data>
@@ -280,6 +283,7 @@
 				<data>192</data>
 				<data>208</data>
 				<data>224</data>
+				<data>240</data>
 				<data>224</data>
 			</table>
 		</table>
@@ -341,9 +345,9 @@
 			</table>
 		</table>
 		<!-- Release 1 RAW/PROVISIONAL; row 034, 0x0F10E; physical meaning unresolved. -->
-		<table name="[P] Cranking-Fuel Candidate vs Coolant Query (F10E)" category="SPEC//Engine Start Performance//Cranking Control//Main" storageaddress="0x0F10E" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
-			<!-- Target query U8[FFFF84B8] is the rescaled AN27 NTC ECT byte. sub_22E10 uses 16 stored points at 0,16,...,224; queries >=240 clamp to point 15. Keep raw query coordinates; no Celsius conversion is established. -->
-			<table name="Y Coolant-Temperature Query (AN27 NTC-derived; raw 0..224; °C unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16">
+		<table name="[P] Cranking-Fuel Candidate Lookup Curve (F10E)" category="SPEC//Engine Start Performance//Cranking Control//Main" storageaddress="0x0F10E" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
+			<!-- Target query U8[FFFF84B8] is the rescaled AN27 NTC ECT byte. sub_22E10 uses 16 stored points at 0,16,...,240; queries >=240 return point 15. Keep raw query coordinates; no Celsius conversion is established. -->
+			<table name="Y Coolant-Temperature Query (AN27 NTC-derived; raw 0..240; °C unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16">
 				<data>0</data>
 				<data>16</data>
 				<data>32</data>
@@ -359,6 +363,7 @@
 				<data>192</data>
 				<data>208</data>
 				<data>224</data>
+				<data>240</data>
 				<data>224</data>
 			</table>
 		</table>
@@ -385,8 +390,8 @@
 		</table>
 		<!-- Release 1 RAW/PROVISIONAL; row 036, 0x0F426; physical meaning unresolved. -->
 		<table name="[P] Fuel-Cut Prohibition Curve (F426)" category="SPEC//Fuel Delivery//Fuel Cut//Main" storageaddress="0x0F426" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16">
-			<!-- Target query U8[FFFF84B8] is the rescaled AN27 NTC ECT byte. sub_22E10 uses 16 stored points at 0,16,...,224; queries >=240 clamp to point 15. Keep raw query coordinates; no Celsius conversion is established. -->
-			<table name="Y Coolant-Temperature Query (AN27 NTC-derived; raw 0..224; °C unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16">
+			<!-- Target query U8[FFFF84B8] is the rescaled AN27 NTC ECT byte. sub_22E10 uses 16 stored points at 0,16,...,240; queries >=240 return point 15. Keep raw query coordinates; no Celsius conversion is established. -->
+			<table name="Y Coolant-Temperature Query (AN27 NTC-derived; raw 0..240; °C unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16">
 				<data>0</data>
 				<data>16</data>
 				<data>32</data>
@@ -402,6 +407,7 @@
 				<data>192</data>
 				<data>208</data>
 				<data>224</data>
+				<data>240</data>
 				<data>224</data>
 			</table>
 		</table>
