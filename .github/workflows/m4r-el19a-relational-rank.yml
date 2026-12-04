@@ -72,6 +72,11 @@ jobs:
             git commit -m "Publish deterministic M4R EL19A relational rank table"
             # Drop remaining generated build byproducts so rebase starts clean.
             git stash push --include-untracked -m "ranker-generated-byproducts" || true
+            # This is an isolated Actions checkout. Discard only local build
+            # byproducts (the validated package commit is already HEAD).
+            git reset --hard HEAD
+            git clean -fd
+            test -z "$(git status --porcelain)"
             # Other sessions can publish to main while this evidence job runs.
             # Rebase the generated-table commit onto the current main and retry
             # a bounded number of times; never force-update the shared branch.
