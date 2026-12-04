@@ -1,6 +1,6 @@
 {
   "schema": "el19a_110da_target_role_v1",
-  "status": "CONDITIONAL_THRESHOLD_ROLE_ESTABLISHED_CALLER_GATE_PRODUCERS_BOUNDED",
+  "status": "TARGET_THRESHOLD_AND_STATUS_BIT_OUTPUT_ESTABLISHED_UPSTREAM_DOMAIN_BOUNDARIES_REMAIN",
   "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
   "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
   "axis": {
@@ -355,6 +355,112 @@
         "computed_or_bulk_update": "not excluded"
       },
       "upstream_producer_or_domain": "unresolved"
+    },
+    "threshold_status_bits": {
+      "status_byte": "FFFF9A16",
+      "status_record_snapshot": {
+        "source": "FFFF9A16..FFFF9A17",
+        "destination": "FFFF9A14..FFFF9A15",
+        "copy_pcs": [
+          "0x0210D8",
+          "0x0210DA",
+          "0x0210DC",
+          "0x0210E2"
+        ],
+        "width_bytes": 2
+      },
+      "true_condition": {
+        "comparison": "U32[FFFF976C] >= UWORD(lookup(FFFF84BE))*64",
+        "subroutine_flag": "FFFF97A4 (callee local +6)",
+        "status_mask": "0x04",
+        "status_bit": 2,
+        "update_pcs": [
+          "0x091452",
+          "0x09145A",
+          "0x09145C",
+          "0x09145E"
+        ],
+        "behavior": "set bit 0x04 when flag nonzero; clear bit when zero"
+      },
+      "false_condition": {
+        "comparison": "U32[FFFF976C] < UWORD(lookup(FFFF84BE))*64",
+        "subroutine_flag": "FFFF97AD (callee local +7)",
+        "status_mask": "0x02",
+        "status_bit": 1,
+        "update_pcs": [
+          "0x09148E",
+          "0x091496",
+          "0x091498",
+          "0x09149A"
+        ],
+        "behavior": "set bit 0x02 when flag nonzero; clear bit when zero"
+      },
+      "adjacent_status": {
+        "valid_flag": "FFFF97AE (callee local +8)",
+        "destination": "FFFF360D",
+        "mask": "0x10",
+        "update_pcs": [
+          "0x09149E",
+          "0x0914AA",
+          "0x0914B4"
+        ]
+      },
+      "first_lifecycle_consumers": [
+        {
+          "function": "sub_91AD0",
+          "pc_range": [
+            "0x091AE2",
+            "0x091AFA"
+          ],
+          "addresses": [
+            "FFFF9A16",
+            "FFFF9A14"
+          ],
+          "operation": "AND #0xF9 clears masks 0x02/0x04 in both bytes"
+        },
+        {
+          "function": "sub_91AD0",
+          "pc_range": [
+            "0x091AF0",
+            "0x091AFA"
+          ],
+          "addresses": [
+            "FFFF9A16",
+            "FFFF9A14"
+          ],
+          "operation": "AND #0x3F clears masks 0x40/0x80 in both bytes"
+        },
+        {
+          "function": "sub_70C4C",
+          "pc": "0x070C5A",
+          "address": "FFFF9A16",
+          "operation": "reads whole byte after sub_90EA4; subsequent logic modifies bit0 while preserving remaining bits"
+        },
+        {
+          "function": "sub_210xx status snapshot",
+          "pc_range": [
+            "0x0210D8",
+            "0x0210E2"
+          ],
+          "source": "FFFF9A16..FFFF9A17",
+          "destination": "FFFF9A14..FFFF9A15",
+          "operation": "two-byte state snapshot"
+        },
+        {
+          "function": "sub_75E7C caller block",
+          "pc": "0x075E60",
+          "address": "FFFF9A14",
+          "operation": "tests bit0 (not threshold bits)"
+        },
+        {
+          "function": "sub_8B16A",
+          "pc": "0x08B184",
+          "address": "FFFF9A14",
+          "operation": "tests bit3 (not threshold bits)"
+        }
+      ],
+      "semantic_name": null,
+      "interpretation": "The table comparison produces a mutually exclusive threshold outcome in status bits 0x04/0x02 of FFFF9A16; ECU feature-level names are not proven."
     }
   },
   "alternate_branch": {
@@ -425,11 +531,13 @@
     "Engineering unit/domain of 0x110DA result remains unknown.",
     "Mode byte U8[FFFF1CD1] is filled by a post-callback 0x6A-byte copy from U8[FFFF1D3B], but the source field has no direct store among its three exact load xrefs; computed/aliased upstream producer/domain remains unresolved.",
     "Enable gate UWORD[FFFF85DA] is read at five sites; direct GBR-relative stores do not target that absolute address. Computed/aliased or bulk initialization source remains unresolved.",
-    "State gates U32[FFFF97C8] and U32[FFFF97D0] are read under GBR=FFFF9714; the direct same-base store scan found no writer, leaving external/copy/computed producer unresolved.",
-    "U32[FFFF97D0] is written by sub_91802 as a composite 0/1 eligibility predicate; the precise application-specific meaning of that predicate remains open.",
     "U32[FFFF97C8] is read as a nonzero selector by sub_90EA4; a direct store audit of all offset-0xA0 GBR writes found no store resolving to FFFF97C8. Computed pointer or block-copy producer remains open.",
     "U32[FFFF97D0] is now proven to be written by sub_91802 as a composite 0/1 eligibility predicate; its wider application-specific meaning is unknown.",
-    "U32[FFFF97C8] is read as a nonzero selector at 0x0910F2. Direct GBR+0xB4 stores were enumerated; none has GBR=FFFF9714. Computed-pointer/block-copy producer remains unresolved."
+    "U32[FFFF97C8] is read as a nonzero selector at 0x0910F2. Direct GBR+0xB4 stores were enumerated; none has GBR=FFFF9714. Computed-pointer/block-copy producer remains unresolved.",
+    "U32[FFFF97C8] nonzero selector source remains unresolved after direct GBR+0xB4 store audit; computed-pointer/block-copy updates are not excluded.",
+    "U32[FFFF9728] comparator state is reset to zero, read/copied/self-echoed by sub_915A4; no independent direct writer found, but computed/aliased updates are not excluded.",
+    "The threshold outcome bits are mapped to FFFF9A16 masks 0x04/0x02 and their clear/snapshot lifecycle; application-specific semantic names and vehicle-level meaning remain unknown.",
+    "The 0x110DA curve result has no target-proven physical output unit. The current AN27/F406 query axis mapping is conditional; alternate input FFFF9B20+0 remains unresolved."
   ],
   "donor_semantics_transferred": false,
   "xml_changed": false,
