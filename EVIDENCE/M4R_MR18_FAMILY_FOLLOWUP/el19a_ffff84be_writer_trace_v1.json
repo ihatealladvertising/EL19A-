@@ -116,7 +116,7 @@
       "copy_width_bytes": 4,
       "source_increment": "R5 += 4 in delay slot at 0x024F22",
       "destination_increment": "R6 += 4 at 0x024F1A",
-      "stop_condition": "R6>= FFFFB A64",
+      "stop_condition": "R6 >= FFFFBA64",
       "table_size_bytes": 1096
     }
   },
