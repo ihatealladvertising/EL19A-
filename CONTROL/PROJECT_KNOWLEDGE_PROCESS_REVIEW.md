@@ -132,3 +132,12 @@ A PASS requires that the live register, operating protocol, findings/reconciliat
 - Work-Order Metadata Validation run 890 (47340701461) passed all steps: metadata validation, focused recovery tests, full registry tests, legacy metadata sidecar tests and discovery.
 - Discovery snapshot: 72 non-CLOSED report records, 2 structured (WO70130 CLAIMED; WO90015 IN_PROGRESS), 70 legacy/unstructured and 0 malformed.
 - WO90015 remains IN_PROGRESS solely for publication/readback of the three detailed TSVs. No semantic promotions or calibration changes.
+
+### WO90015 remote evidence publication and lifecycle closeout — 2026-12-04
+
+- The user supplied `EVIDENCE/wo90015/` as the remote location for the missing detailed artifacts. Main upload commit `b5d17d5ebb44fcda631a1f257c8f7813490f48de` contains the pair TSV, endpoint TSV, XML declaration TSV, report, summary JSON and five-file ZIP.
+- All three detailed TSVs were checked against the generated local files. File sizes, SHA-256 values, and Git blob identities match exactly: pair TSV 1,471 rows / 2,656,930 bytes; endpoint TSV 1,091 rows / 1,827,859 bytes; XML declaration links 9,517 rows / 10,147,511 bytes. No transfer corruption or row loss.
+- The report and ZIP also match their generated local bytes. The standalone summary's embedded report byte-count/SHA-256 entry was stale; it was corrected to the published 6,397-byte report in commit `6362b03578f226d4362b830bc8e991022b65a860`. The ZIP is retained as the original five-file generated snapshot with its pre-correction summary copy; the standalone repository JSON is authoritative for the corrected pin.
+- `CONTROL/WO90015.md` status is now canonical `CLOSED`, with remote paths, row counts, hashes and the ZIP-summary caveat documented. `CONTROL/CROSS_ROM_CALIBRATION_INTELLIGENCE_PLAN.md` §14 records the completion in commit `6c81bfeea928a7133672dbb5190e2e88c0d6ba2d`.
+- Technical boundary remains unchanged: no table physical names, units, conversions, semantic-equivalence claims, target proof or calibration-evolution events were promoted. No ROM binaries, calibration XMLs, matcher outputs or the protected FIFO compatibility artifact were changed.
+- A fresh metadata-validation run is required against the final lifecycle/control commits before the closeout is considered process-validated.
