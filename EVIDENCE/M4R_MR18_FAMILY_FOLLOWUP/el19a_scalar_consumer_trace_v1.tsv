@@ -29,3 +29,9 @@ SC-2680	0x14ED4	0x055D00-0x055DC8	control	loop	R7=0..1; bound R11=2	conditional 
 SC-2680	0x14ED4	0x055D4A	U8	guard	GBR+0xB4 == 0; U8[SP+0x54+R7] != 0	select stack fallback-pair branch	path condition for pair use	conditional only
 SC-2680	0x14ED4	0x055D78	UWORD read	SP+0x50 + 2*R7	R6	indexed read of first/second fallback word	pair consumer verified
 SC-2680	0x14ED4	0x055DB2	UWORD write	R6	GBR + 2*R7	selected fallback word enters two-element GBR working pair	later use/domain open
+SC-2680	0x14ED4	0x055DD8-0x055DE6	UWORD read/cap	GBR+0 vs UWORD[0x9184]	GBR+0x64	first working-pair member upper-capped via min	bound value/domain unresolved
+SC-2680	0x14ED4	0x055DE8-0x055E08	UWORD read/cap	GBR+2 vs UWORD[0x9184]	GBR+0x66	second working-pair member upper-capped via min	bound value/domain unresolved
+SC-2680	0x14ED4	0x055E0C-0x055E20	UWORD read/floor	GBR+0x64 vs UWORD[0x9182]	GBR+0x68	first member floor via max	bound value/domain unresolved
+SC-2680	0x14ED4	0x055E22-0x055E2C	UWORD read/floor	GBR+0x66 vs UWORD[0x9182]	GBR+0x6A	second member floor via max	bound value/domain unresolved
+SC-2680	0x14ED4	0x055E32-0x055E3C	UWORD compare	GBR+0x68 vs GBR+0	GBR+0x97	first member changed flag = inverted equality	flag semantics verified
+SC-2680	0x14ED4	0x055E3E-0x055E4C	UWORD compare	GBR+0x6A vs GBR+2	GBR+0x98	second member changed flag = inverted equality	flag semantics verified
