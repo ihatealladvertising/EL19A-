@@ -32,7 +32,7 @@
     "WO65401": "66f25ac14ec36acc3c1cb8ca066d826b38125737",
     "FFFF98D8_report_v1": "1d7bdd7cfa996dcff9db8f4dbb712568e8506a65",
     "FFFF98D8_report_v2": "8c88d2d7833d2c34fe10a308fc7fbf3849f4c60c",
-    "FFFF2284_2286_address_correction": "dc2d1c324665cb37d76c58680bc3f54ec14fc458",
+    "FFFF2284_2286_address_correction": "e5721e97ebddcb6de139a0d91aa67ed365014e03",
     "FFFF28F8_report": "e92d93f37d53cf52dc66bb15b5958beabf5b69bd",
     "FFFF278A_278C_report": "3a35919b828206c5c4321cad3dee3a8f83620e3f"
   },
@@ -47,6 +47,7 @@
     "FFFF28F8 has a confirmed UWORD writer at 0x6F696. Its raw expression is max(0x8000, min(U16[FFFF28FA], lookup_0x10A34(query=U16[FFFF9878], axis=0x109B4))); FFFF28FA is updated by ROM[0x9684] according to FFFF1E07.bit4. Physical meanings and upstream producers remain unresolved.",
     "The mov.w @(h'18,r6) reads in sub_6F5E8 and sub_6EAAC use scaled word displacement 0x18*2, so with R6=FFFF9860 the actual operand is FFFF9890, not FFFF9878. Earlier internal notes using FFFF9878 for these reads are superseded.",
     "FFFF9890 is carried from FFFF9946 by the 0x20F48 snapshot. Its upstream producer is still open.",
-    "FFFF278C has two conditional writer alternatives: FFFF9890 when FFFF362F.bit3 is set and sub_228F0(0x5C)==0; otherwise ROM[0x956E] or zero by FFFF860B.bit3. FFFF278A is selected by sub_228F0(0x5D) between 0x03E8 and ROM[0x956A]. Their physical semantics remain unresolved."
+    "FFFF278C has two conditional writer alternatives: FFFF9890 when FFFF362F.bit3 is set and sub_228F0(0x5C)==0; otherwise ROM[0x956E] or zero by FFFF860B.bit3. FFFF278A is selected by sub_228F0(0x5D) between 0x03E8 and ROM[0x956A]. Their physical semantics remain unresolved.",
+    "A word displacement of h'18 from R6=FFFF9860 scales by two; the effective address is FFFF9890. Any FFFF9878 interpretation of the reads at 0x6F66A or 0x6EACC is superseded."
   ]
 }
