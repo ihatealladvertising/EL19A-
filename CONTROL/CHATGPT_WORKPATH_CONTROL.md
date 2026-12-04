@@ -62,3 +62,62 @@ For a broad plan, report:
 ## Current application
 
 This control note is a standing instruction for future EL19A work. Apply it whenever the user supplies a new plan, outside evaluation, workpath observation or request to continue. Reconcile new information with the existing programme rather than replacing the programme with a fresh isolated plan.
+
+## Execution reliability addendum — 2026-12-04
+
+This addendum turns the existing modular/recoverable instruction into an execution contract. It does not create a new queue, ledger, lock, worker lane or approval gate.
+
+### 1. Declare the execution boundary before investigating
+
+For every substantial EL19A continuation, before the first technical tool call, tell the user:
+
+- **Active work order:** exact WO ID and repository path.
+- **Current increment:** one concrete, independently verifiable question or operation.
+- **Boundary:** the functions, addresses, inputs and exclusions relevant to this increment.
+- **Next durable result:** the exact report/evidence artifact or checkpoint that will be updated.
+
+Use an existing WO whenever it owns the work. If a multi-step technical task has no suitable WO, create the smallest useful bounded WO before broad investigation. Do not create a WO for a trivial single-step request, and do not create duplicate WOs where an existing record already owns the scope. The user's priorities choose work; ChatGPT must not invent extra dependencies or management gates.
+
+### 2. Execute in small, independently recoverable increments
+
+- One increment should normally establish one bounded dataflow edge, one function/caller contract, one reader/writer family, one calculation, or one validation result—not an entire broad investigation.
+- Do not start the next major increment until the current verified result has been recorded in its existing WO or authorized evidence artifact.
+- Keep raw tool output small. Fetch narrow line ranges or selected JSON fields; inspect large TSV/JSON files in bounded slices; avoid combining many full reports or large listings in one response.
+- Search excerpts are navigation aids, not proof. Verify material claims against the source artifact and exact instruction/data locations.
+- If a tool explicitly reports truncation, treat the missing portion as unread. Do not reason from a partial tail or claim complete inspection. Re-fetch only the necessary ranges/fields in smaller calls.
+- Preserve the exact source pins, effective addresses, register/stack provenance, branch conditions, widths, signedness and stop boundary needed to reproduce the result. Do not replace these with a narrative-only summary.
+
+### 3. Checkpoint before context or output risk becomes critical
+
+After each meaningful verified increment—and always before a second broad investigation, large evidence fetch, expensive batch or scope expansion—update the existing WO checkpoint. It must contain:
+
+1. Last verified increment and exact result.
+2. Source ROM/LST/A2L or other pins used.
+3. Exact evidence paths, current commit and blob/hash identities where published.
+4. What has not been verified; unresolved alternatives and exclusions.
+5. The single next executable operation, including exact function/address/file range.
+6. Acceptance items still outstanding.
+
+Do not create a parallel progress file. A checkpoint must be sufficient for another investigator to continue without reading this conversation.
+
+### 4. Be honest about context visibility
+
+ChatGPT cannot reliably inspect a live context-window meter, exact remaining tokens, or a guaranteed overflow threshold. Never invent a percentage, token count or claim that overflow is imminent based on an unavailable meter.
+
+Use an explicit qualitative risk state instead:
+
+- **GREEN:** current scope and source material remain manageable; continue one bounded increment.
+- **AMBER:** conversation/tool history is accumulating, large source material is involved, multiple corrections have occurred, or output is approaching truncation. Stop broadening; persist the current increment and re-read the checkpoint before continuing.
+- **RED:** a response/tool output is truncated, context has demonstrably been lost/compacted, a prior action cannot be reconstructed, or the current source of truth is uncertain. Stop technical expansion. Recover the last published checkpoint from remote `main`; do not guess or repeat work until the checkpoint is verified.
+
+These are operating signals, not measurements of actual context consumption. Prefer a conservative checkpoint over an unsupported estimate.
+
+### 5. Recovery and user-visible transparency
+
+- At the start of substantial work, identify the WO and increment to the user. During longer work, report durable findings or a concrete blocker—not generic progress narration.
+- If interrupted, resume from the latest verified WO checkpoint, not from the last conversational claim. Refresh `main`, verify the report and referenced artifacts, and repeat only the unfinished operation.
+- If no verified checkpoint exists for an unpersisted increment, label that work unverified and resume from the preceding checkpoint.
+- Before reporting completion, verify required outputs and the WO lifecycle/readback. Do not describe technical completion, publication, test success or recovery acceptance beyond what was actually verified.
+- A future clean-conversation recovery drill is the test of this change. Until performed, record fresh-session recovery as **PARTIAL / NOT YET TESTED**, not PASS.
+
+The intended failure mode is loss of at most the current unpersisted increment—not loss of the investigation, its corrections, or its next action.
