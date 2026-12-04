@@ -448,7 +448,7 @@ def axis_catalogue_summary(rows: list[dict], source_keys: list[str]) -> dict:
         if row["same_name_axis_declaration_count"] > 1:
             duplicate_names[f'{row["source_key"]}:{row["axis_name"]}'] = row["same_name_axis_declaration_count"]
         if row["same_address_axis_declaration_count"] > 1:
-            duplicate_addresses[f'{row["source_key"]}:{row["axis_address"]}'] = row["same_address_axis_declaration_count']
+            duplicate_addresses[f'{row["source_key"]}:{row["axis_address"]}'] = row["same_address_axis_declaration_count"]
     return {
         "rows": len(rows),
         "rows_by_source": by_source,
