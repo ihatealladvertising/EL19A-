@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import contextlib
+import io
 import json
 import pathlib
 import sys
@@ -278,6 +280,34 @@ class TestWoRegistry(unittest.TestCase):
             self.assertIn("not an assignment queue", report)
             self.assertIn("\n| Work order |", report)
             self.assertTrue(report.endswith("\n"))
+
+    def test_discover_open_cli_command(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = pathlib.Path(tmp) / "CONTROL"
+            cdir.mkdir()
+            pins_path = write_sample_pins(cdir)
+            pins = wr.load_pins(pins_path)
+            pins["lanes"]["standalone"] = {
+                "min_id": 90000, "max_id": 99999, "description": "Standalone"
+            }
+            pins_path.write_text(json.dumps(pins, indent=2), encoding="utf-8")
+            (cdir / "WO90037.md").write_text(wr.render_init_wo(
+                wo_id="WO90037", title="Standalone coordinator investigation",
+                lane="standalone", owner="chatgpt-coordinator", priority="P1",
+                depends_on=[], branch="main", status="IN_PROGRESS",
+            ), encoding="utf-8")
+
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                result = wr.main([
+                    "--control-dir", str(cdir),
+                    "--pins", str(pins_path),
+                    "discover-open",
+                ])
+            self.assertEqual(result, 0)
+            self.assertIn("WO90037", output.getvalue())
+            self.assertIn("\n| Work order |", output.getvalue())
+            self.assertTrue(output.getvalue().endswith("\n"))
 
     def test_real_repository_wos_parse_and_validate_cleanly(self) -> None:
         real_control = wr.DEFAULT_CONTROL_DIR
