@@ -149,3 +149,13 @@ No EL19A XML, calibration semantics, conversion or units were changed. M4R remai
 - Workflow `.github/workflows/m4r-el19a-relational-rank.yml`, CI run `47260744155` completed SUCCESS: 10 focused tests passed; 11,207 rows rebuilt; input pins and outputs verified; ranked table artifact `15806500896` uploaded (`m4r-el19a-relational-rank-v1`, 347,582 bytes, digest `sha256:ac2b791259be62fb24afbf1fe8c5ba669a6fe447b9b11620d3e55872566ab08e`).
 
 No EL19A RomRaider XML, table unit, conversion, axis semantics or calibration value was changed. M4R data remains cross-family donor evidence only.
+
+
+## 2026-12-04 final checkpoint — work-order lifecycle and scalar pair follow-through
+
+Work orders are standalone/manual, `depends_on: []`, and are not inserted into Worker 1/2/3 FIFOs:
+- `WO90034` — IN_PROGRESS; `FFFF84BE` writer unresolved. The descriptor-table alias `FFFFB6F0` is copied from ROM data but has no explicit direct code reference in the annotated listing; this is not proof of a write-through.
+- `WO90035` — IN_PROGRESS; scalar target consumer tracing. `0x14ED4` caller-side pair is now traced into a branch-selected, two-element GBR working pair at `sub_55518` PCs `0x055D78/0x055DB2`. Further GBR consumers remain open. `0x14EF4` is read in `loc_56B3C` via pointer-table entry `0x2195C`, not in `sub_56AAA`; its dispatcher remains open.
+- `WO90036` — CLOSED after published ranker/report/manifest and CI readback.
+
+The scalar report's downstream byte-reader records distinguish `FFFF8B70` high/low bytes and `FFFF8B72` high/low bytes; no full-word physical interpretation or donor unit is assigned. No XML or target calibration semantics changed.
