@@ -50,3 +50,10 @@ SC-2684	0x14EF4	0x057CBC-0x057CCA	UWORD cap	min(UWORD[FFFF8BD4], UWORD[0x917E])	
 SC-2684	0x14EF4	0x057CD0-0x057CDE	UWORD floor/output	max(UWORD[FFFF8BD6], UWORD[0x9180])	FFFF2118	first capped ratio output	output pair target use open
 SC-2684	0x14EF4	0x057CE0-0x057CEC	UWORD floor/output	max(UWORD[FFFF8BD8], UWORD[0x9180])	FFFF211A	second capped ratio output	output pair target use open
 SC-2684	0x14EF4	0x020F5A	block copy	R2=FFFF2118; R1=FFFF2134; R0=0x1C delay slot	sub_22008 copies 28 bytes FFFF2118..FFFF2133 to FFFF2134..FFFF214F	first 4 bytes copied as output pair snapshot	receiver pair semantics open
+SC-2684	0x14EF4	0x057AFE	UWORD read/compare	UWORD[FFFF2134] vs UWORD[0x917E]	channel-1 status branch	compares receiving/snapshot buffer first word against upper cap	ordering versus copy update unresolved
+SC-2684	0x14EF4	0x057B1A	UWORD read/compare	UWORD[FFFF2134] vs UWORD[0x9180]	alternate channel-1 status branch	compares receiving/snapshot buffer first word against second bound	ordering unresolved
+SC-2684	0x14EF4	0x057B2C	U8 store	R11	FFFF8C14 (GBR+0xB0)	channel-1 status byte derived from prior-pair comparisons and GBR+0x2C/+0xB4	first consumer open
+SC-2684	0x14EF4	0x057B44	UWORD read/compare	UWORD[FFFF2136] vs UWORD[0x917E]	channel-2 status branch	compares receiving/snapshot buffer second word against upper cap	ordering versus copy update unresolved
+SC-2684	0x14EF4	0x057B60	UWORD read/compare	UWORD[FFFF2136] vs UWORD[0x9180]	alternate channel-2 status branch	compares receiving/snapshot buffer second word against second bound	ordering unresolved
+SC-2684	0x14EF4	0x057B76	U8 store	R12	FFFF8C15 (GBR+0xB1)	channel-2 status byte derived from prior-pair comparisons and GBR+0xB8/R10	first consumer open
+SC-2684	0x14EF4	0x020F5A	block copy	FFFF2118..FFFF2133	FFFF2134..FFFF214F	sub_22008 copies 28 bytes; first UWORD pair to FFFF2134/2136	persistent state/snapshot buffer relation; schedule order open
