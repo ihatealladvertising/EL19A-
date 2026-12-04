@@ -39,7 +39,7 @@ At entry, `GBR=0xFFFF9858`.
 2. `0x65040` reads UWORD `FFFF9932` (GBR + `0xDA`). The same signed nonnegative test is applied; a negative value becomes `0xFFFF` in `R5`.
 3. The initial comparison operands are `R4=normalized(FFFF9936)` and `R5=normalized(FFFF9932)`. If `U8[FFFF1E64].bit6` is set, the additional selector logic applies:
    - `U8[FFFF1E64].bit7` set replaces `R5` with the `FFFF9936` candidate; clear leaves the `FFFF9932` candidate in `R5`.
-   - `U8[FFFF1E63].bit0` set replaces `R4` with the saved `FFFF9932` candidate; clear leaves `R4) as the `FFFF9936` candidate.
+   - `U8[FFFF1E63].bit0` set replaces `R4` with the saved `FFFF9932` candidate; clear leaves `R4` as the `FFFF9936` candidate.
 4. The common comparison at `0x65076–0x6507C` makes `R5=min(R5,R4)`. Thus the selector-adjusted candidate is an unsigned minimum of the selected/sanitized input words.
 5. After the selector, `R5` is forced to `0xFFFF` if `U8[FFFF860D].bit3` is set, or (when that bit is clear) if `U8[FFFF8602].bit7` is set.
 
@@ -51,7 +51,7 @@ Let `S=U16[0xFFFF10FC]` on entry to the update logic and `C=R5` after the candid
 
 ### Exceptional sentinel
 
-At `0x6507E–0x65092`, the exceptional path writes `S'=0xFFFF` and jumps directly to the final `FFFF9858) output store when **both** conditions hold:
+At `0x6507E–0x65092`, the exceptional path writes `S'=0xFFFF` and jumps directly to the final `FFFF9858` output store when **both** conditions hold:
 
 - `U8[FFFF1E64].bit6 == 0`; and
 - `U8[FFFF1E6C].bit7 == 0`.
@@ -73,7 +73,7 @@ These are raw ROM constants; no physical conversion or calibration meaning is in
 
 ### Increase or decrease
 
-The old state is loaded as UWORD at `0x650D2) and zero-extended. The selected candidate `C` is also zero-extended for the comparison.
+The old state is loaded as UWORD at `0x650D2` and zero-extended. The selected candidate `C` is also zero-extended for the comparison.
 
 - **Increase branch:** taken only when `C >= S` and `U8[FFFF362F].bit3 == 0`. The ROM increment byte at `0x8464` is `4`. The result is `S' = min(S + 4, T)`, written as UWORD at `0x650FE`.
 - **Decrease branch:** taken when `C < S` **or** `U8[FFFF362F].bit3 == 1`. The ROM decrement byte at `0x8465` is `4`. If `S >= 4`, the result is `S'=S-4`; if `S < 4`, the code writes the sentinel `0xFFFF` rather than zero. The result is written as UWORD at `0x65116`.
