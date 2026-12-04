@@ -242,6 +242,41 @@ class TestWoRegistry(unittest.TestCase):
             self.assertEqual(records["WO70135"].priority, "")
             self.assertEqual(records["WO70135"].lane, "legacy")
 
+    def test_discover_open_includes_unqueued_standalone_and_legacy_candidates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = pathlib.Path(tmp) / "CONTROL"
+            cdir.mkdir()
+            pins = wr.load_pins(write_sample_pins(cdir))
+            pins["lanes"]["standalone"] = {
+                "min_id": 90000, "max_id": 99999, "description": "Standalone"
+            }
+
+            (cdir / "WO90037.md").write_text(wr.render_init_wo(
+                wo_id="WO90037", title="Standalone coordinator investigation",
+                lane="standalone", owner="chatgpt-coordinator", priority="P1",
+                depends_on=[], branch="main", status="IN_PROGRESS",
+            ), encoding="utf-8")
+            (cdir / "WO90036.md").write_text(wr.render_init_wo(
+                wo_id="WO90036", title="Completed coordinator investigation",
+                lane="standalone", owner="chatgpt-coordinator", priority="P1",
+                depends_on=[], branch="main", status="CLOSED",
+            ), encoding="utf-8")
+            (cdir / "WO70038.md").write_text(
+                "# WO70038 — Legacy blocked report\n\n"
+                "**Status:** BLOCKED\n**Owner:** Worker 2\n",
+                encoding="utf-8",
+            )
+
+            discovered = wr.discover_nonclosed_work_orders(cdir, pins)
+            self.assertEqual([r.wo_id for r in discovered], ["WO70038", "WO90037"])
+            report = wr.render_nonclosed_work_orders(cdir, pins)
+            self.assertIn("WO90037", report)
+            self.assertIn("IN_PROGRESS", report)
+            self.assertIn("WO70038", report)
+            self.assertIn("legacy/unstructured", report)
+            self.assertNotIn("WO90036", report)
+            self.assertIn("not an assignment queue", report)
+
     def test_real_repository_wos_parse_and_validate_cleanly(self) -> None:
         real_control = wr.DEFAULT_CONTROL_DIR
         real_pins = wr.load_pins(wr.DEFAULT_PINS_PATH)

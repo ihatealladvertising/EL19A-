@@ -5,7 +5,7 @@
 ## Mandatory recovery sequence
 
 1. Read `CONTROL/active_work_orders.md` first for Worker 1-3 assignments, their FIFO order and genuine blockers. It is authoritative for those worker queues, not a complete inventory of every open WO.
-2. Enumerate the current `CONTROL/WO*.md` records on remote `main`. Identify unqueued coordinator/standalone WOs whose own metadata says they are not CLOSED (including `IN_PROGRESS`); read their latest checkpoints and linked outputs. Do not mistake empty worker FIFOs for an idle project, and do not mistake archived, superseded or duplicate reports for active work. Current example: `CONTROL/WO90037.md`.
+2. Discover non-closed WO candidates across all current reports. When a local checkout is available, run `python tools/wo_registry.py discover-open`; otherwise enumerate current `CONTROL/WO*.md` files on remote `main`. This is a transient navigation view, not an assignment queue: inspect each source report for its latest checkpoint, supersession history and actual ownership. Include unqueued coordinator/standalone WOs (including `IN_PROGRESS`). Do not mistake empty worker FIFOs for an idle project or a non-CLOSED historical record for a fresh assignment. Current example: `CONTROL/WO90037.md`.
 3. Read this file and `CONTROL/WORKER_PROTOCOL.md` for operating rules.
 4. Read `FINDINGS/INDEX.md` and `FINDINGS/README.md` for the current technical-knowledge authority and migration state.
 5. Read the relevant current WO report(s) and cited dependencies only as needed. Distinguish hard prerequisites from optional context.

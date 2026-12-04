@@ -28,7 +28,7 @@ Treat every conversation as disposable execution context. For substantial tasks,
 When the user asks for status, continuation, planning or execution:
 
 1. Refresh `main` and read `CONTROL/active_work_orders.md`, `CONTROL/WORKER_PROTOCOL.md`, the current integration gate and the relevant work orders/evidence.
-2. Independently scan current `CONTROL/WO*.md` records for unqueued coordinator/standalone work and inspect each non-CLOSED checkpoint. The worker FIFOs are not the complete project work inventory.
+2. Run `python tools/wo_registry.py discover-open` when a local checkout is available (otherwise scan current `CONTROL/WO*.md` records) to find non-CLOSED candidates, including unqueued coordinator/standalone work. Treat this as a navigation view only; verify each report and its checkpoint before continuing. The worker FIFOs are not the complete project work inventory.
 3. Identify the parent objective, its ordered deliverables, completed work, in-progress work, genuine blockers and next eligible actions.
 4. Keep the parent roadmap visible in durable control/work-order records. Each child WO must state which parent deliverable it advances and what remains after it closes.
 5. Prefer the next useful existing assignment or the smallest missing package. Do not create a new WO when an existing one already owns the work.

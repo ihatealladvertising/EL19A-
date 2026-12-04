@@ -265,6 +265,58 @@ def load_all_wos(control_dir: pathlib.Path, pins: Dict[str, Any]) -> List[WorkOr
 
 
 
+def discover_nonclosed_work_orders(
+    control_dir: pathlib.Path,
+    pins: Dict[str, Any],
+) -> List[WorkOrderRecord]:
+    """Return every current WO report not normalized to CLOSED.
+
+    This is a read-only discovery aid, not a dispatch list or lifecycle authority.
+    It intentionally includes unqueued coordinator work and records with missing or
+    malformed metadata so a fresh session can inspect the source report.
+    """
+    return [rec for rec in load_all_wos(control_dir, pins) if rec.status != "CLOSED"]
+
+
+def render_nonclosed_work_orders(
+    control_dir: pathlib.Path,
+    pins: Dict[str, Any],
+) -> str:
+    """Render a transient, deterministic navigation view; persist no second register."""
+    records = discover_nonclosed_work_orders(control_dir, pins)
+    lines = [
+        "# Non-Closed Work-Order Discovery",
+        "",
+        "> Read-only navigation view generated from current CONTROL/WO*.md files. "
+        "This is not an assignment queue, not a claim that every candidate is live, "
+        "and not permission to duplicate another worker's active task. Open each "
+        "source report and verify its checkpoint, supersession history and ownership.",
+        "",
+        f"Candidates: {len(records)}",
+        "",
+        "| Work order | Status | Priority | Lane | Owner | Metadata | Title |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for rec in records:
+        metadata = "malformed" if rec.meta_error else ("structured" if rec.has_meta else "legacy/unstructured")
+        title = rec.title.replace("|", "/").replace("\\n", " ").strip()
+        fields = [
+            rec.wo_id,
+            rec.status or "UNKNOWN",
+            rec.priority or "UNSPECIFIED",
+            rec.lane or "UNSPECIFIED",
+            rec.owner or "UNSPECIFIED",
+            metadata,
+            title,
+        ]
+        lines.append("| " + " | ".join(value.replace("|", "/") for value in fields) + " |")
+        if rec.meta_error:
+            lines.append(f"<!-- {rec.wo_id} metadata error: {rec.meta_error.replace('--', '—')} -->")
+    if not records:
+        lines.append("| — | CLOSED | — | — | — | — | No non-closed report records found |")
+    return "\\n".join(lines) + "\\n"
+
+
 def load_live_queue_config(control_dir: pathlib.Path) -> Optional[Dict[str, Any]]:
     """Read the single authoritative FIFO block embedded in active_work_orders.md."""
     register_path = control_dir / "active_work_orders.md"
@@ -612,6 +664,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--pins", type=pathlib.Path, default=DEFAULT_PINS_PATH)
     sub = parser.add_subparsers(dest="cmd", required=True)
 
+    p_discover = sub.add_parser(
+        "discover-open",
+        help="List all non-CLOSED WO report candidates across queues and standalone work (read-only)",
+    )
+
     p_val = sub.add_parser("validate", help="Validate WO metadata, queue ownership and references (not readiness or scope locks)")
     p_val.add_argument("--changed-files", nargs="*", default=[])
     p_val.add_argument("--forbid-register-edit", action="store_true")
@@ -639,6 +696,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     args = parser.parse_args(argv)
     pins = load_pins(args.pins)
+
+    if args.cmd == "discover-open":
+        print(render_nonclosed_work_orders(args.control_dir, pins), end="")
+        return 0
 
     if args.cmd == "validate":
         errs = validate_repo(
