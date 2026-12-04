@@ -208,6 +208,40 @@ class TestWoRegistry(unittest.TestCase):
             self.assertEqual(wr.effective_queue_state(by_id["WO90037"], by_id), ("ACTIVE", []))
             self.assertEqual(wr.compute_next_id(cdir, pins, "standalone"), 90038)
 
+    def test_closed_historical_metadata_preserves_high_worker_slot_and_unknowns(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = pathlib.Path(tmp) / "CONTROL"
+            cdir.mkdir()
+            pins = wr.load_pins(write_sample_pins(cdir))
+
+            # Preserve the exact source-authored HIGH priority and Worker 1 slot.
+            (cdir / "WO70132.md").write_text(wr.render_init_wo(
+                wo_id="WO70132", title="Historical Worker 1 administrative record",
+                lane="worker1", owner="Worker 1", priority="HIGH",
+                depends_on=[], branch="main", status="CLOSED",
+            ), encoding="utf-8")
+
+            # No priority or execution lane was stated: preserve both as unknown,
+            # rather than fabricating a P-level or a worker environment.
+            rendered = wr.render_init_wo(
+                wo_id="WO70135", title="Historical bounded technical report",
+                lane="legacy", owner="Worker 1", priority="P1",
+                depends_on=[], branch="main", status="CLOSED",
+            )
+            match = wr.META_RE.search(rendered)
+            metadata = json.loads(match.group(1))
+            metadata["priority"] = None
+            rendered = rendered[:match.start(1)] + json.dumps(metadata, indent=2) + rendered[match.end(1):]
+            (cdir / "WO70135.md").write_text(rendered, encoding="utf-8")
+
+            errors = wr.validate_repo(cdir, pins)
+            self.assertEqual(errors, [], msg=f"Unexpected validation errors: {errors}")
+            records = {r.wo_id: r for r in wr.load_all_wos(cdir, pins)}
+            self.assertEqual(records["WO70132"].priority, "HIGH")
+            self.assertEqual(records["WO70132"].lane, "worker1")
+            self.assertEqual(records["WO70135"].priority, "")
+            self.assertEqual(records["WO70135"].lane, "legacy")
+
     def test_real_repository_wos_parse_and_validate_cleanly(self) -> None:
         real_control = wr.DEFAULT_CONTROL_DIR
         real_pins = wr.load_pins(wr.DEFAULT_PINS_PATH)

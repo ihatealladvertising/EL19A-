@@ -41,7 +41,9 @@ TITLE_RE = re.compile(r"^#\s*WO(\d+)\s*[—–\-:]\s*(.+)$", re.M)
 KV_LINE_RE = lambda key: re.compile(rf"^\*\*{re.escape(key)}:\*\*\s*(.+)$", re.M)
 
 ALLOWED_STATUSES = {"RESERVED", "CLAIMED", "IN_PROGRESS", "BLOCKED", "CLOSED"}
-ALLOWED_PRIORITIES = {"P0", "P1", "P2", "P3"}
+ALLOWED_PRIORITIES = {"P0", "P1", "P2", "P3", "HIGH"}
+# Preserve explicit legacy execution-slot labels only on completed historical WOs.
+LEGACY_CLOSED_LANES = {"legacy", "worker1", "worker2", "worker3"}
 NON_LOCKING_KEYS = {"docs-only", "non-locking", "meta-only"}
 
 HEX_SINGLE_RE = re.compile(r"^(?:0x)?([0-9a-fA-F]{4,8})$")
@@ -204,7 +206,7 @@ def parse_wo_file(path: pathlib.Path, pins: Dict[str, Any]) -> Optional[WorkOrde
             num_id=num_id,
             title=str(meta.get("title", "")),
             status=str(meta.get("status", "")).upper(),
-            priority=str(meta.get("priority", "")).upper(),
+            priority=(str(meta.get("priority", "")).upper() if meta.get("priority") is not None else ""),
             owner=str(meta.get("owner", "")),
             lane=str(meta.get("lane", "")),
             claimed_at=meta.get("claimed_at") or None,
@@ -465,13 +467,14 @@ def validate_repo(
         if rec.status not in ALLOWED_STATUSES:
             errors.append(f"{rec.path.name}: invalid `status` {rec.status!r} (expected {sorted(ALLOWED_STATUSES)})")
 
-        if rec.priority not in ALLOWED_PRIORITIES:
+        if rec.priority not in ALLOWED_PRIORITIES and not (rec.status == "CLOSED" and rec.priority == ""):
             errors.append(
-                f"{rec.path.name}: invalid `priority` {rec.priority!r} (expected {sorted(ALLOWED_PRIORITIES)})"
+                f"{rec.path.name}: invalid `priority` {rec.priority!r} "
+                f"(expected {sorted(ALLOWED_PRIORITIES)}; null is allowed only for CLOSED records)"
             )
 
-        if rec.lane not in lanes:
-            errors.append(f"{rec.path.name}: unknown `lane` {rec.lane!r} (valid: {sorted(lanes)})")
+        if rec.lane not in lanes and not (rec.status == "CLOSED" and rec.lane in LEGACY_CLOSED_LANES):
+            errors.append(f"{rec.path.name}: unknown `lane` {rec.lane!r} (valid: {sorted(lanes)}; legacy slot labels are accepted only for CLOSED records)")
         # Lane ranges allocate new IDs; they are not immutable ownership partitions.
         # Transferred/reserved WOs may retain their original owner lane after receiving
         # a coordinator ID. Actual worker assignment is validated against the live
