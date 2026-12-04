@@ -3,8 +3,8 @@
   "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
   "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
   "output_path": "EVIDENCE/EL19A_AXIS_COMPLETION/map_query_ram_producer_crosswalk_v1.tsv",
-  "row_count": 9,
-  "scope": "Additive joined index for eight recurring query cells plus the FFFF98D8 source-side RAM snapshot dependency discovered while tracing FFFF345E. The map reader query register remains unchanged.",
+  "row_count": 10,
+  "scope": "Additive joined index for eight recurring query cells plus the FFFF98D8 and FFFF2284 source-side RAM dependencies found while tracing FFFF345E. The original map-reader query register remains unchanged.",
   "input_sources": {
     "map_reader_query_register_v1": "1830cf391e0757a5686b7fe1185c7827dccfed57",
     "WO65056": "db0d792dfd27d198491c20c2b6de83c0e317983e",
@@ -30,13 +30,17 @@
     "WO65377": "3802287fd0a3b8126b8bae31737a5bc2d0a4b973",
     "WO65389": "0d72152e3a3f1392c5c3afbd980a004a600f1fa6",
     "WO65401": "66f25ac14ec36acc3c1cb8ca066d826b38125737",
-    "FFFF98D8_report_v1": "b81d5b545de89520a4fd744741406b9bbc26b17e"
+    "FFFF98D8_report_v1": "1d7bdd7cfa996dcff9db8f4dbb712568e8506a65",
+    "FFFF98D8_report_v2": "8c88d2d7833d2c34fe10a308fc7fbf3849f4c60c",
+    "FFFF2284_2286_address_correction": "dc2d1c324665cb37d76c58680bc3f54ec14fc458"
   },
   "explicit_limits": [
     "FFFF85DA's PID 0x0C same-cell association is not a universal axis conversion; timer-derived query remains raw in table contexts.",
     "FFFF85A4 has a producer gap in reviewed scope only; no global no-writer claim.",
     "FFFF345E direct writer and active-path expression are confirmed as max(U16[FFFF84E0],U16[FFFF98D8]); the producer of FFFF98D8 and any additional FFFF84E0 updates remain open.",
     "No donor A2L labels, units or conversions are imported into the target definition.",
-    "FFFF98D8 is now traced as a snapshot copy of FFFF998E; FFFF998E has two documented conditional writer paths (one from FFFF2284, one via sub_21AC0). The upstream FFFF2284 producer and snapshot freshness ordering remain unresolved."
+    "FFFF98D8 is now traced as a snapshot copy of FFFF998E; FFFF998E has two documented conditional writer paths (one from FFFF2284, one via sub_21AC0). The upstream FFFF2284 producer and snapshot freshness ordering remain unresolved.",
+    "FFFF2284 now has a confirmed UWORD producer at 0x6F866 in the loc_6F69E weighted-lookup/clamp cascade. Its upstream inputs and the scheduling of the FFFF998E writer alternatives remain unresolved.",
+    "The old FFFF23B8 / FFFF23BC effective-address claims at 0x6F866 / 0x6F7D0 are superseded by corrected UWORD destinations FFFF2284 / FFFF2286."
   ]
 }
