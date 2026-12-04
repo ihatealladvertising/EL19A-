@@ -1,23 +1,19 @@
 event	pc	source	destination_or_effect	type	detail	status
-query_read	0x091110	U8[FFFF84BE]	R4	U8	sub_90EA4 query to sub_91510	verified
-caller_operand	0x0910CE	U32[FFFF976C]	R13->R6->R8	U32	loaded from GBR+0x58; produced by sub_915A4 via pointer arg+C	verified
-caller_guard	0x09111A	U32[FFFF97D0]	R5	U32	GBR+0xBC nonzero guard	verified
-selector	0x0910F2	U32[FFFF97C8]	R7	U32	GBR+0xB4; earlier U8[FFFF1992] R7 input to sub_915A4 overwritten at 0x0910F6	verified
-stack_guard	0x091522	U8[FFFF1CD1] loaded at 0x09108C and staged SP+3 at 0x091096	R9	U8	R9==1	verified
-lookup	0x09154A	R6 query, axis 0x0FC40, curve 0x110DA	R0	UWORD	sub_22F54 UWORD interpolation	verified
-axis_fraction	0x02340C/0x023700	axis knots and query	Q16 fraction	U32	unsigned division; endpoint clamp	verified
-interpolation	0x0231C8	adjacent curve values and Q16	UWORD	UWORD	linear interpolation with truncation	verified
-scale	0x09154E-0x091554	lookup UWORD	lookup*64	U32	three shift-left-two operations	verified
-compare	0x091556	R8=U32[FFFF9714+0x58]	R8 >= lookup*64	boolean	sets one of local GBR+6/+7 flags	verified
-output_pointer	0x0910EA	callee arg +8	FFFF1BC5	U8	local GBR+6 flag	pointer resolved; reader open
-output_pointer	0x0910FE	callee arg +0xC	FFFF1BC6	U8	local GBR+7 flag	pointer resolved; reader open
-output_pointer	0x09110A	callee arg +0x10	FFFF9768	U32	local GBR+0 echo of R8	pointer resolved; reader open
-output_pointer	0x091114	callee arg +0x14	FFFF1BC7	U8	local GBR+8 status	pointer resolved; reader open
-alternate_lookup	0x0911C6	U8[FFFF84BE], axis 0x0FB32, curve 0x10A74	GBR+0x40	UWORD	R7==0 branch; scale result by 255	verified
-comparator_producer	0x091070	GBR+0x58 (FFFF976C)	stack argument +0xC to sub_915A4	U32 pointer	prepared as output pointer	verified
-comparator_source	0x0917D0	U32[FFFF9728]	R6	U32	sub_915A4 reads source state word	producer upstream open
-comparator_store	0x0917DA	R6 (copy of U32[FFFF9728])	U32[FFFF976C]	U32	sub_915A4 writes through arg_C pointer	verified
-comparator_init	0x091A8E	IVECT1=0xFFFFFFFF	U32[FFFF9728]	U32	sub_91A4A initializes shared state word	verified_initializer
-stack_mode_gate	0x09108C/0x091096	U8[FFFF1CD1]	SP+3 -> sub_91510 arg+0 -> R9	U8	mode must equal 1	verified
-stack_enable_gate	0x0910A0/0x0910A8	U8[FFFF85DB]	SP+7 -> sub_91510 arg+4 -> R13	U8	enable must be nonzero	verified
-output_consumer	0x091128/0x09112A	U32[FFFF9768]	U32[FFFF3370+0x38]	U32	caller copies sub_91510 echoed comparator operand	verified_first_consumer
+query	0x091110	U8[FFFF84BE]=U8[FFFF84BB+3]	R4	U8	passed into sub_91510	verified
+stack_mode	0x09108C/0x091096	U8[FFFF1CD1]	caller SP+3, arg0	U8	callee reads at 0x091522; must equal 1	verified
+stack_enable	0x0910A0/0x0910A8	low byte U8[FFFF85DB] of UWORD[FFFF85DA]	caller SP+6, arg4	U8	callee reads at 0x09152C; must equal 0 for lookup	verified
+R5_gate	0x09111A	U32[FFFF97D0]	R5	U32	nonzero required	verified
+R7_gate	0x0910F2/0x0910F6	U32[FFFF97C8]	R7	U32	nonzero required; this overwrites earlier R7 input from FFFF1992	verified
+local_gate	0x091526-0x09152A	U8[FFFF971C].bit7	lookup branch	flag	must be clear	verified
+comparator_produce	0x0917D0/0x0917DA	U32[FFFF9728]	U32[FFFF976C]	U32	sub_915A4 reads source and stores via pointer arg+C	verified
+comparator_init	0x091A8E	constant zero	U32[FFFF9728]	U32	sub_91A4A reset initialization; no other direct store located	verified_initializer
+lookup	0x09154A	U8[FFFF84BE], axis 0x0FC40, curve 0x110DA	UWORD R0	sub_22F54	conditional lookup	verified
+scale	0x09154E-0x091554	lookup UWORD	lookup*64	U32	zero extend + 3 shift-left-two instructions	verified
+compare	0x091556	U32[FFFF976C]	R8 >= lookup*64	boolean	sets local flag+6 if true, flag+7 if false	verified
+out_ptr	0x0910EA/0x0910FE	local FFFF9716/FFFF9717	FFFF97C2/FFFF97C3	U8	out args +8/+C	verified
+out_ptr	0x09110A/0x091114	local FFFF9710/FFFF9718	FFFF9768/FFFF97C4	U32/U8	out args +10/+14	verified
+first_consumer	0x091120-0x091122	FFFF97C2	FFFF97A4	U8	read output flag+6 and copy	verified
+first_consumer	0x091124-0x091126	FFFF97C3	FFFF97AD	U8	read output flag+7 and copy	verified
+first_consumer	0x091128-0x09112A	FFFF9768	FFFF33A8	U32	read comparator echo and copy to object field	verified
+first_consumer	0x09112C-0x091130	FFFF97C4	FFFF97AE	U8	read local status+8 and copy	verified
+alternate_lookup	0x0911BC-0x0911D8	branch-state R7; query FFFF84BE	0x10A74/0x0FB32 -> GBR+0x40	UWORD*255	R7 recomputed after first call; independent alternative branch	verified
