@@ -173,3 +173,8 @@ The latest scalar trace now follows the pair beyond the caller's array selection
 - `0x14ED4`: the conditional fallback pair now traces through the caller's two-entry selection into `GBR+0/+2`, then through an upper cap at `UWORD[0x9184]`, a floor at `UWORD[0x9182]`, final words at `FFFF8A9C/FFFF8A9E`, and changed flags at `FFFF8ACB/FFFF8ACC`. Further independent uses and physical domain remain unresolved.
 
 No M4R symbol, unit or physical interpretation has been transferred; no XML/calibration change.
+
+
+## 2026-12-04 — WO90034 writer resolved and closed
+
+The FFFF84BE writer is now proven at `0x03544E` in callback #22 `loc_353EC` (GBR=`FFFF84B8`, store offset +6). It selects current AN27/F406 NTC-derived `FFFF84C1` plus normalized companion `FFFF84BF`, or restores the prior callback-pass snapshot from `FFFF84C5/FFFF84C7`. `sub_20C38` copies `FFFF84BB..C1` to `FFFF84C2..C8` after the complete 62-callback loop, proving the hold-last mapping. When `FFFF9BC0.bit0` is clear, callback #22 instead uses alternate input `FFFF9B20+0`; adjacent callback #23 uses `FFFF9B20+9` when `FFFF9BC1.bit1` is clear. The source bank's upstream producer remains an explicit external-input boundary. WO90034 is CLOSED; no target XML or 0x110DA unit/conversion was changed.
