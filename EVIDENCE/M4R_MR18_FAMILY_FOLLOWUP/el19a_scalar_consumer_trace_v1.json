@@ -3,7 +3,7 @@
   "date": "2026-12-04",
   "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
   "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
-  "status": "TARGET_ROLES_AND_FIRST_OUTPUT_READERS_RECOVERED_DISPATCHER_AND_DOMAIN_OPEN",
+  "status": "BOUNDED_TARGET_CONSUMER_TRACES_COMPLETE_PHYSICAL_DOMAINS_UNRESOLVED",
   "candidates": [
     {
       "id": "SC-2680",
@@ -189,7 +189,60 @@
           }
         ],
         "physical_domain": null
-      }
+      },
+      "default_pair_context": {
+        "initializer_function": "sub_56AAA",
+        "initializer_gbr": "FFFF8A38",
+        "pair_pointer_pc": "0x056AB6",
+        "pair_base": "FFFF8A34",
+        "stores": [
+          {
+            "pc": "0x056AC6",
+            "address": "FFFF8A34",
+            "value": "0x6400"
+          },
+          {
+            "pc": "0x056AC8",
+            "address": "FFFF8A36",
+            "value": "0x6400"
+          }
+        ],
+        "relation": "The first initializer word equals raw 0x14ED4 (0x6400). This is numeric/default correspondence only; target physical domain remains unknown."
+      },
+      "final_outputs": {
+        "output_pair": [
+          {
+            "pc": "0x055E20",
+            "gbr_offset": "0x68",
+            "address": "FFFF8A9C",
+            "operation": "max(min(selected_pair[0], UWORD[0x9184]), UWORD[0x9182])"
+          },
+          {
+            "pc": "0x055E2C",
+            "gbr_offset": "0x6A",
+            "address": "FFFF8A9E",
+            "operation": "max(min(selected_pair[1], UWORD[0x9184]), UWORD[0x9182])"
+          }
+        ],
+        "changed_flags": [
+          {
+            "pc": "0x055E3C",
+            "gbr_offset": "0x97",
+            "address": "FFFF8ACB",
+            "meaning": "1 iff FFFF8A9C differs from original UWORD[FFFF8A34]"
+          },
+          {
+            "pc": "0x055E4C",
+            "gbr_offset": "0x98",
+            "address": "FFFF8ACC",
+            "meaning": "1 iff FFFF8A9E differs from original UWORD[FFFF8A36]"
+          }
+        ],
+        "caller_gbr": "FFFF8A34",
+        "static_reference_boundary": "Only sub_55518 is proven to set GBR=FFFF8A34. The final fields and flags have internal reads for comparison, but no independent consumer at those exact absolute addresses was found in the bounded static xref. Other uses of identical GBR offsets execute with different bases.",
+        "physical_domain": null
+      },
+      "next_edge": "No independent consumer of FFFF8A9C/FFFF8A9E/FFFF8ACB/FFFF8ACC proven by the pinned direct/static reference search; preserve this endpoint as unresolved physical-domain boundary."
     },
     {
       "id": "SC-2684",
@@ -431,7 +484,21 @@
         "operation": "copy 28 bytes FFFF2118..FFFF2133 to FFFF2134..FFFF214F",
         "first_four_bytes": "UWORD pair FFFF2118/FFFF211A is copied to FFFF2134/FFFF2136",
         "semantics": "snapshot/block copy; helper does not interpret the ratio pair",
-        "ordering": "not established relative to INT_TRAPA62 callback sweep; handler reads FFFF2134/2136 in its evaluation path and separate sub_22008 block-copy routine copies FFFF2118..FFFF2133 to FFFF2134..FFFF214F",
+        "ordering": {
+          "copy_call_pc": "0x020F5A",
+          "size_delay_slot_pc": "0x020F5C",
+          "size_bytes": 28,
+          "source": "FFFF2118",
+          "destination": "FFFF2134",
+          "callback_loop_start_pc": "0x02120E",
+          "callback_pointer_table": "0x2187C",
+          "callback_count": 122,
+          "target_callback_index": 56,
+          "target_callback_slot": "0x2195C",
+          "target_callback_value": "0x00056B38",
+          "target_handler": "loc_56B3C",
+          "order": "The block snapshot is copied before the 122-entry callback sweep. The callback-56 handler therefore compares the pre-sweep FFFF2134/2136 pair with its current ratio result."
+        },
         "dataflow_interpretation": "Two corresponding 28-byte block buffers; their first UWORD pair are compared against 0x917E/0x9180 and combined with handler state to produce flags +0xB0/+0xB1. Do not assert exact cycle order."
       },
       "state_comparisons": [
@@ -457,7 +524,13 @@
             "pc": "0x057B2C",
             "address": "FFFF8C14",
             "gbr_offset": "0xB0",
-            "value_source": "R11"
+            "value_source": "R11",
+            "first_consumer": {
+              "pc": "0x057B78",
+              "address": "FFFF8C14",
+              "operation": "read GBR+0xB0 and compare >=1 at 0x057B7C; selects zero or GBR+0x2C into GBR+0x24 at 0x057B90",
+              "status": "same_handler_consumer_verified"
+            }
           }
         },
         {
@@ -482,12 +555,17 @@
             "pc": "0x057B76",
             "address": "FFFF8C15",
             "gbr_offset": "0xB1",
-            "value_source": "R12"
+            "value_source": "R12",
+            "first_consumer": {
+              "status": "not_found_under_GBR_FFFF8B64",
+              "evidence": "No GBR+0xB1 load exists in loc_56B3C. Other absolute-code occurrences of mov.b @(h'B1,gbr) use different GBR bases. sub_57E62 does not initialize offset +0xB1.",
+              "physical_domain": null
+            }
           }
         }
       ]
     }
   ],
-  "next_step": "Trace the first consumers of the generated FFFF8C14/FFFF8C15 status bytes and confirm the scheduler order of the block copy and callback sweep only if direct control-flow evidence supports it. Continue 0x14ED4 final pair + flags consumers.",
+  "next_step": "No further bounded target consumer was proven for FFFF8A9C/A/E change fields or FFFF8C15. Preserve domains as unresolved; any further investigation should be a separate task for physical-domain attribution or alternate input provenance.",
   "donor_semantics_transferred": false
 }
