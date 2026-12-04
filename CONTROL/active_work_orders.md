@@ -39,7 +39,7 @@ Edit this JSON block to add, remove, transfer or reorder an active assignment. E
         {
           "wo_id": "WO90052",
           "title": "Deliver generalized calibration recognition and evolution",
-          "status": "RESERVED"
+          "status": "CLOSED"
         }
       ]
     }
