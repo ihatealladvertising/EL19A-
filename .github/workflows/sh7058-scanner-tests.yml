@@ -66,6 +66,7 @@ on:
       - "tests/test_sh705x_semantic_context.py"
       - "lib/romtool/evidence_graph.py"
       - "tests/test_evidence_graph.py"
+      - "tests/test_context_scan.py"
       - "lib/romtool/application_context.py"
       - "lib/romtool/external_nissan_catalogue.py"
       - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_external_catalogue_claims.tsv"
@@ -152,6 +153,7 @@ on:
       - "tests/test_sh705x_semantic_context.py"
       - "lib/romtool/evidence_graph.py"
       - "tests/test_evidence_graph.py"
+      - "tests/test_context_scan.py"
       - "lib/romtool/application_context.py"
       - "lib/romtool/evidence/provider.py"
       - "lib/romtool/evidence/masterrom_provider.py"
@@ -242,6 +244,8 @@ jobs:
           tools/sh705x_semantic_context.py
           tests/test_sh705x_semantic_context.py
           lib/romtool/evidence_graph.py
+          lib/romtool/context_scan.py
+          tests/test_context_scan.py
           lib/romtool/application_context.py
           lib/romtool/external_nissan_catalogue.py
           tests/test_external_nissan_catalogue.py
@@ -314,6 +318,7 @@ jobs:
           tests/test_sh705x_processor_profile_split.py
           tests/test_sh705x_semantic_context.py
           tests/test_evidence_graph.py
+          tests/test_context_scan.py
           tests/test_masterrom_application_context.py
           tests/test_masterrom_provider.py
           tests/test_calibration_lineage.py
