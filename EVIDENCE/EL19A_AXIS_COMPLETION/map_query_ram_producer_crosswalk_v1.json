@@ -35,7 +35,8 @@
     "FFFF2284_2286_address_correction": "2da7bb3889a1d3b7cce0fa76a693edf7c2fe3610",
     "FFFF28F8_report": "cf5a256797e83332609c041f77b8acea99222ce4",
     "FFFF278A_278C_report": "b764b41dc136e5c087288d179b386c8af8d6c634",
-    "FFFF9878_report": "51f0bea0e2d8f123fb455e6f1461efbca719044b"
+    "FFFF9878_report": "51f0bea0e2d8f123fb455e6f1461efbca719044b",
+    "FFFF9858_report": "96e4cfc542964f1a43308aa8c29b6c0fe8ac772c"
   },
   "explicit_limits": [
     "FFFF85DA's PID 0x0C same-cell association is not a universal axis conversion; timer-derived query remains raw in table contexts.",
@@ -47,8 +48,9 @@
     "The old FFFF23B8 / FFFF23BC effective-address claims at 0x6F866 / 0x6F7D0 are superseded by corrected UWORD destinations FFFF2284 / FFFF2286.",
     "Correct query/source chain: UWORD FFFF992E -> (sub_20DCE 0x20F48 copy, offset +0x18) -> UWORD FFFF9878. The direct 0x65226 writer is in sub_65174 with corrected EA FFFF992E; the old FFFF9946 and FFFF9890 interpretations are superseded.",
     "For `mov.w @(h'18,r6),r0` with R6=FFFF9860, opcode 0x856C encodes raw displacement 0x0C and scales it once to byte offset 0x18. The LST's h'18 annotation is already that byte offset; EA is FFFF9878, not FFFF9890.",
-    "FFFF992E = min(max(0, U16[FFFF9858] - U16[ROM 0x942E](8) - 6), ceiling), where ceiling is 1000 if ROM[0x8405].bit0 is set and 800 if clear, further forced to 800 by FFFF361B.bit2. FFFF9858's producer remains unresolved.",
     "Correct FFFF9878 chain: sub_65174 writes UWORD FFFF992E at 0x65226; sub_20DCE copies FFFF992E to FFFF9878 at 0x20F48, offset +0x18. The FFFF9858 source producer remains unresolved.",
-    "The LST h'18 displacement annotation at 0x6F66A/0x6EACC is the already-scaled byte offset. Opcode 0x856C encodes raw displacement 0x0C, scaled once by MOV.W to 0x18; the corrected effective address is FFFF9878."
+    "The LST h'18 displacement annotation at 0x6F66A/0x6EACC is the already-scaled byte offset. Opcode 0x856C encodes raw displacement 0x0C, scaled once by MOV.W to 0x18; the corrected effective address is FFFF9878.",
+    "FFFF9858 has a direct UWORD writer at 0x6512C in sub_6502C (GBR=FFFF9858). Its final store is min(R5_branch_value, U16[FFFF10FC]); R5 is branch-adjusted from signed/nonnegative UWORD state at FFFF9932/FFFF9936 and status/ROM thresholds. The upstream producers and freshness of FFFF9932, FFFF9936 and FFFF10FC remain unresolved.",
+    "WO65088's bounded direct/literal producer review missed the GBR-relative writer at 0x6512C; its no-direct-writer conclusion is superseded for FFFF9858."
   ]
 }
