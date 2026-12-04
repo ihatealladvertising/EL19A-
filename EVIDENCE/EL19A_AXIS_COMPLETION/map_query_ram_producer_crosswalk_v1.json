@@ -4,7 +4,7 @@
   "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
   "output_path": "EVIDENCE/EL19A_AXIS_COMPLETION/map_query_ram_producer_crosswalk_v1.tsv",
   "row_count": 9,
-  "scope": "Additive joined index for eight recurring query cells plus the FFFF98D8 source-side RAM snapshot dependency discovered while tracing FFFF345E. Does not modify map_reader_query_register_v1.tsv or promote target XML names/scalings.",
+  "scope": "Additive joined index for eight recurring query cells plus the FFFF98D8 source-side RAM snapshot dependency discovered while tracing FFFF345E. The map reader query register remains unchanged.",
   "input_sources": {
     "map_reader_query_register_v1": "1830cf391e0757a5686b7fe1185c7827dccfed57",
     "WO65056": "db0d792dfd27d198491c20c2b6de83c0e317983e",
@@ -29,7 +29,8 @@
     "FFFF98D8_report": "",
     "WO65377": "3802287fd0a3b8126b8bae31737a5bc2d0a4b973",
     "WO65389": "0d72152e3a3f1392c5c3afbd980a004a600f1fa6",
-    "WO65401": "66f25ac14ec36acc3c1cb8ca066d826b38125737"
+    "WO65401": "66f25ac14ec36acc3c1cb8ca066d826b38125737",
+    "FFFF98D8_report_v1": "b81d5b545de89520a4fd744741406b9bbc26b17e"
   },
   "explicit_limits": [
     "FFFF85DA's PID 0x0C same-cell association is not a universal axis conversion; timer-derived query remains raw in table contexts.",
