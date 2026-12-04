@@ -16,7 +16,7 @@ Target candidate `SC-2680` is a UWORD at ROM `0x14ED4`, raw decimal 25,600 (`0x6
 - The routine loads a stack-passed byte argument into R1 at `0x0562F4` (from `@(0x40,r15)` after the prologue/locals) and later compares it with `0xFF` at `0x056432`.
 - On the equal path, it loads the address `0x14ED4` at `0x056436`, reads the UWORD at `0x056438`, and stages it at the GBR-relative local word `FFFF8B04` at `0x05643A`.
 - The branch at `0x05643C` has a delay-slot load at `0x05643E` of the adjacent UWORD at `0x14ED6`. This is a two-word fallback pair, not an isolated scalar.
-- The pair is loaded from `FFFF8B04/FFFF8B06` at `0x056496/0x05649E` and written through the caller-supplied output pointer at `0x0564A0/0x0564A2`.
+- The pair is loaded from `FFFF8B04/FFFF8B06` at `0x056496/0x05649E` and written through the caller-supplied output pointer at `0x0564A0/0x0564A2`. The caller is `sub_55518` at callsite `0x055820`. Its GBR is `FFFF8A34`; at `0x055802–0x055810` it computes `GBR+0x72 = FFFF8AA6` and places that pointer in the stack argument slot consumed by the callee's `0x4C(r15)` load. Thus the two output words land at `FFFF8AA6` and `FFFF8AA8`. Later in the same caller, `0x055C8A` reads the first word from `GBR+0x72` and stages it at stack offset `0x50`; `0x055C92` reads the second word from `GBR+0x74` and stages it at stack offset `0x52`. These are the first caller-side reads found; their subsequent use inside the remainder of `sub_55518` is still being traced.
 
 The non-sentinel path derives the corresponding words from runtime inputs and working values before writing the same output pair. Therefore `0x14ED4` is used as the first member of a conditional fallback/output pair when the corresponding argument byte is `0xFF`. The caller-level meaning of that sentinel and the physical domain of the output pair remain unresolved.
 
@@ -42,12 +42,12 @@ Donor values at the same raw number collide with `Cxx_l_v_lamb_thd` (mV, `x*1`) 
 
 | Target address | Direct target role now established | Still unresolved |
 |---|---|---|
-| `0x14ED4` | First UWORD of a two-word fallback/output pair selected when an argument byte is `0xFF` | Sentinel meaning, caller purpose, physical units/domain |
+| `0x14ED4` | First UWORD of a sentinel-selected output pair written by `sub_562D4` to `FFFF8AA6/FFFF8AA8`; first caller reads at `0x055C8A/0x055C92` copy both words to local stack slots | Sentinel meaning and later uses in `sub_55518`, physical units/domain |
 | `0x14EF4` | Upper clamp limit for the first of two signed intermediates in the `loc_56B3C` handler; paired with lower `0x14EF8` and second-channel bounds `0x14EF6/0x14EFA` | Handler dispatch/caller, physical domain, relation to subsequent `FFFF8B70/72` outputs |
 
 ## Next bounded action
 
-Next, resolve the caller/output-buffer consumers of the `sub_562D4` fallback pair and the dispatching caller for pointer-table entry `0x2195C`. Keep the byte-level readers of `FFFF8B70..FFFF8B73` separate: `sub_40F18` reads the high byte at `FFFF8B70` (PC `0x041086`) and uses it scaled by four in arithmetic contributing to a value stored at `FFFF1000+0x14` (PC `0x041102`); the code around `0x0C14EE` reads low byte `FFFF8B71`, subtracts `0x10` and passes it to generic helper `sub_22A8C`; the code at `0x04C84A` reads low byte `FFFF8B73`, shifts it by two and compares it to `UWORD[FFFF1D44]`; `sub_4CEB8` at `0x04CED2` reads high byte `FFFF8B72` and compares it to `UWORD[FFFF2BD6]`, affecting its branch. These are proven byte uses, not proof of a physical domain. Do not promote the M4R RPM, mV or acceleration labels.
+Next, trace the use of the pair staged at stack offsets `0x50/0x52` in `sub_55518`, and resolve the dispatching caller for pointer-table entry `0x2195C`. Keep the byte-level readers of `FFFF8B70..FFFF8B73` separate: `sub_40F18` reads the high byte at `FFFF8B70` (PC `0x041086`) and uses it scaled by four in arithmetic contributing to a value stored at `FFFF1000+0x14` (PC `0x041102`); the code around `0x0C14EE` reads low byte `FFFF8B71`, subtracts `0x10` and passes it to generic helper `sub_22A8C`; the code at `0x04C84A` reads low byte `FFFF8B73`, shifts it by two and compares it to `UWORD[FFFF1D44]`; `sub_4CEB8` at `0x04CED2` reads high byte `FFFF8B72` and compares it to `UWORD[FFFF2BD6]`, affecting its branch. These are proven byte uses, not proof of a physical domain. Do not promote the M4R RPM, mV or acceleration labels.
 
 
 ## 2026-12-04 call-graph and output-consumer correction
@@ -63,3 +63,8 @@ The first independent byte-level consumers of the later handler state are now id
 - `FFFF8B72` high byte: `sub_4CEB8`, PC `0x04CED2`; compared with a state word at `FFFF2BD6`, steering a branch.
 
 These accesses are byte-specific (the target is big-endian), and several readers use only one byte of the produced UWORD. They do not by themselves establish a physical unit or calibration domain.
+
+
+### 0x14ED4 caller/output buffer join
+
+The call at `0x055820` is from `sub_55518`. The caller's GBR is `FFFF8A34`; it constructs the output pointer `GBR+0x72 = FFFF8AA6` and passes that stack pointer slot to `sub_562D4`. The callee's output stores at `0x0564A0/0x0564A2` therefore write the fallback pair to `FFFF8AA6/FFFF8AA8`. The same caller first reads the words back at `0x055C8A/0x055C92`, staging them at local stack offsets `0x50/0x52`. The next unresolved edge is the use of those local staged words within the rest of `sub_55518`; no physical domain is assigned.
