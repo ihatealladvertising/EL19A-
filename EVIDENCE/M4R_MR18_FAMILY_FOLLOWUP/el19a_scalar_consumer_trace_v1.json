@@ -245,7 +245,7 @@
           "operation": "store later handler output R14 to FFFF8B72 (GBR+0x0E), after intervening calculations"
         }
       ],
-      "role": "upper bound for channel-1 signed intermediate, subsequently used as divisor after paired range clamp; channel-1 quotient is capped and emitted to FFFF2118/FFFF211A pair",
+      "role": "per-channel upper clamp input used in signed ratio calculations; ratio results are bounded using 0x917E then 0x9180 and written as a UWORD pair into FFFF2118/211A, whose mirrored FFFF2134/2136 pair is compared by the handler to set per-channel state bytes",
       "paired_limits": {
         "upper_first": "0x14EF4",
         "lower_first": "0x14EF8",
@@ -430,10 +430,64 @@
         "byte_count_register": "R0=0x1C (set in JSR delay slot at 0x020F5C)",
         "operation": "copy 28 bytes FFFF2118..FFFF2133 to FFFF2134..FFFF214F",
         "first_four_bytes": "UWORD pair FFFF2118/FFFF211A is copied to FFFF2134/FFFF2136",
-        "semantics": "snapshot/block copy; helper does not interpret the ratio pair"
-      }
+        "semantics": "snapshot/block copy; helper does not interpret the ratio pair",
+        "ordering": "not established relative to INT_TRAPA62 callback sweep; handler reads FFFF2134/2136 in its evaluation path and separate sub_22008 block-copy routine copies FFFF2118..FFFF2133 to FFFF2134..FFFF214F",
+        "dataflow_interpretation": "Two corresponding 28-byte block buffers; their first UWORD pair are compared against 0x917E/0x9180 and combined with handler state to produce flags +0xB0/+0xB1. Do not assert exact cycle order."
+      },
+      "state_comparisons": [
+        {
+          "channel": 1,
+          "prior_or_receiving_word": "UWORD[FFFF2134]",
+          "reads": [
+            {
+              "pc": "0x057AFE",
+              "compare": "UWORD[0x917E]"
+            },
+            {
+              "pc": "0x057B1A",
+              "compare": "UWORD[0x9180]",
+              "condition": "alternate branch"
+            }
+          ],
+          "combined_inputs": [
+            "GBR+0x2C sign/state value",
+            "GBR+0xB4 flag"
+          ],
+          "status_output": {
+            "pc": "0x057B2C",
+            "address": "FFFF8C14",
+            "gbr_offset": "0xB0",
+            "value_source": "R11"
+          }
+        },
+        {
+          "channel": 2,
+          "prior_or_receiving_word": "UWORD[FFFF2136]",
+          "reads": [
+            {
+              "pc": "0x057B44",
+              "compare": "UWORD[0x917E]"
+            },
+            {
+              "pc": "0x057B60",
+              "compare": "UWORD[0x9180]",
+              "condition": "alternate branch"
+            }
+          ],
+          "combined_inputs": [
+            "GBR+0xB8 flag",
+            "R10 sign/state value"
+          ],
+          "status_output": {
+            "pc": "0x057B76",
+            "address": "FFFF8C15",
+            "gbr_offset": "0xB1",
+            "value_source": "R12"
+          }
+        }
+      ]
     }
   ],
-  "next_step": "Trace reads of the copied receiving pair at FFFF2134/FFFF2136 if directly available; also trace the final output values/flags of the 0x14ED4 fallback caller to first independent consumers.",
+  "next_step": "Trace the first consumers of the generated FFFF8C14/FFFF8C15 status bytes and confirm the scheduler order of the block copy and callback sweep only if direct control-flow evidence supports it. Continue 0x14ED4 final pair + flags consumers.",
   "donor_semantics_transferred": false
 }
