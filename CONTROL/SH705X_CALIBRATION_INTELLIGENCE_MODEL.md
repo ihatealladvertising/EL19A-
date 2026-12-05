@@ -100,7 +100,7 @@ when identical extents occur at different addresses in the same ROM.
 | `instance_id` | string | yes | Persistent ID, format `calinst:<sha256-of-instance-locator>`. |
 | `obj_id` | string | yes | Existing v1.0 `obj:<...>` reference; retain unchanged, but do not use alone as a unique storage locator. |
 | `artifact_id` | string | yes | Existing v1.0 ROM artifact identity containing the storage object. |
-| `storage_address_domain` | enum `file_offset`, `rom_ea`, `ram_address` | yes | Exact domain of `table_address`; never inferred from a numeric address alone. |
+| `storage_address_domain` | enum `file_offset`, `rom_ea`, `unknown` | yes | Exact domain of `table_address`; never inferred from a numeric address alone. |
 | `table_address` | string or integer | yes | Exact storage start in `storage_address_domain`, preserving the source representation where available. |
 | `byte_extent` | integer | yes | Exact storage extent in bytes. |
 | `element_type` | string | yes | v1.0 element/storage type; preserve unknown types verbatim. |
@@ -145,6 +145,7 @@ automatically break lineage; similarity alone does not prove it.
 | `edge_id` | string | yes | Globally unique, format `caledge:<sha256-of-edge-payload>`. |
 | `source` | string | yes | Source identity: `calcon:<...>`, `calinst:<...>` or `obj:<...>`. |
 | `target` | string | yes | Target identity: `calcon:<...>`, `calinst:<...>` or `obj:<...>`. |
+| `claim_key` | string | no | Immutable discriminator for distinct claims sharing endpoints, type and direction; omit for the canonical shared edge. |
 | `relationship_type` | enum `relocation`, `payload_change`, `axis_change`, `geometry_change`, `conversion_change`, `reader_change`, `consumer_change`, `code_change`, `metadata_change`, `patch_change`, `tune_change`, `unknown_change`, `candidate_match`, `alias`, `duplicate_declaration`, `negative_evidence` | yes | Typed relationship. |
 | `direction` | enum `directional`, `symmetric` | yes | Whether the relationship has a defined source→target direction. |
 | `status` | enum `hypothesis`, `supported`, `conflicted`, `rejected`, `unresolved` | yes | Evaluation status of the edge. |
@@ -333,10 +334,14 @@ required when status is `unresolved` or `rejected`.
       ],
       "description": "Proposed idle speed control target; donor name is a hypothesis only.",
       "evidence_class": "donor",
-      "source_links": {
-        "wo": "WO70108",
-        "donor_xml": "EVIDENCE/CF48D.xml"
-      },
+      "source_links": [
+        {
+          "wo": "WO70108"
+        },
+        {
+          "donor_xml": "EVIDENCE/CF48D.xml"
+        }
+      ],
       "instances": [
         "calinst:9e2d4b6a8f0c1e3b5d7f9a2c4e6d8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7"
       ],
@@ -470,10 +475,14 @@ required when status is `unresolved` or `rejected`.
       ],
       "description": "Fuel enrichment lookup across load and RPM.",
       "evidence_class": "target",
-      "source_links": {
-        "wo": "WO70099",
-        "scanner": "sh7058_cross_rom_scanner.py"
-      },
+      "source_links": [
+        {
+          "wo": "WO70099"
+        },
+        {
+          "scanner": "sh7058_cross_rom_scanner.py"
+        }
+      ],
       "instances": [
         "calinst:a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2",
         "calinst:b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3"
