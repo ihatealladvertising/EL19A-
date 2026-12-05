@@ -1183,5 +1183,112 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
         })
 
 
+    def test_tunable_v3_expands_non_ignition_axes_and_preserves_ignition_axes(self):
+        base = Path(__file__).resolve().parent.parent / "CALIBRATIONS"
+        v2_path = base / "EL19A_SH7058_tunable_v2.xml"
+        v3_path = base / "EL19A_SH7058_tunable_v3.xml"
+        self.assertTrue(v3_path.is_file(), "tunable v3 must be committed")
+        v2_root = ET.fromstring(v2_path.read_text(encoding="utf-8"))
+        v3_text = v3_path.read_text(encoding="utf-8")
+        v3_root = ET.fromstring(v3_text)
+        rom = v3_root.find("./rom")
+        self.assertIsNotNone(rom)
+        self.assertEqual(rom.findall("./scaling"), [])
+        tables = rom.findall("./table")
+        axes = [axis for table in tables for axis in table.findall("./table")]
+        self.assertEqual(len(tables), 313)
+        self.assertEqual(len(axes), 336)
+
+        strict = rxml.validate_romraider_xml(
+            v3_text, rom_size=1048576, require_complete_axes=True,
+            require_inline_scaling=True,
+        )
+        self.assertTrue(strict["valid"], strict["errors"])
+
+        def table_at(root, address):
+            root_rom = root.find("./rom")
+            return next(
+                table for table in root_rom.findall("./table")
+                if table.attrib.get("storageaddress") == address
+            )
+
+        def axis_by_type(table, axis_type):
+            return next(
+                axis for axis in table.findall("./table")
+                if axis.attrib.get("type") == axis_type
+            )
+
+        def axis_by_address(table, address):
+            return next(
+                axis for axis in table.findall("./table")
+                if axis.attrib.get("storageaddress") == address
+            )
+
+        # The 0x0A8A2 Y query is the ADC/NTC-derived FFFF84B8 path.
+        a8a2_y = axis_by_type(table_at(v3_root, "0x0A8A2"), "Static Y Axis")
+        self.assertEqual(a8a2_y.attrib["scaling"], "Axis_Temp_C_from_NTC_x0p625_minus40_P")
+        temp = a8a2_y.find("./scaling")
+        self.assertEqual(temp.attrib["units"], "Celsius")
+        self.assertEqual(temp.attrib["expression"], "x*0.625-40")
+        self.assertEqual(temp.attrib["to_byte"], "x*1.6+64")
+        self.assertEqual(
+            [int(item.text) for item in a8a2_y.findall("./data")],
+            [0, 32, 64, 96, 128, 160, 192, 224],
+        )
+        self.assertEqual(
+            [round(v * 0.625 - 40, 3) for v in [0, 32, 64, 96, 128, 160, 192, 224]],
+            [-40, -20, 0, 20, 40, 60, 80, 100],
+        )
+
+        # The constant companion has the same sensor-derived Y query, but stays
+        # a constant/non-tunable object. The X query is explicitly left raw.
+        a412 = table_at(v3_root, "0x0A412")
+        a412_y = axis_by_type(a412, "Static Y Axis")
+        self.assertEqual(a412_y.attrib["scaling"], "Axis_Temp_C_from_NTC_x0p625_minus40_P")
+        self.assertIn("FFFF84B8", a412_y.attrib["name"])
+        self.assertIn("FFFF851A", axis_by_type(a412, "Static X Axis").attrib["name"])
+
+        # The helper doubles FFFF84A4 before lookup; Dec 5 Shift's provisional
+        # 0.78125%/LSB alias thus becomes 0.390625% per stored grid step.
+        a0f2 = table_at(v3_root, "0x0A0F2")
+        a0f2_x = axis_by_type(a0f2, "Static X Axis")
+        self.assertEqual(a0f2_x.attrib["scaling"], "Axis_Load_Pct_x0p390625_P")
+        load = a0f2_x.find("./scaling")
+        self.assertEqual(load.attrib["units"], "%")
+        self.assertEqual(load.attrib["expression"], "x*0.390625")
+        self.assertEqual(load.attrib["to_byte"], "x/0.390625")
+        self.assertIn("[P;", a0f2_x.attrib["name"])
+        self.assertIn("FFFF84A4", a0f2_x.attrib["name"])
+        self.assertIn("FFFF85D1", axis_by_type(a0f2, "Static Y Axis").attrib["name"])
+
+        # Target-side reader evidence corrects these X/Y roles; neither axis is
+        # assigned a physical unit by this patch.
+        a342 = table_at(v3_root, "0x0A342")
+        self.assertEqual(axis_by_address(a342, "0x0DFF2").attrib["type"], "X Axis")
+        self.assertEqual(axis_by_address(a342, "0x0DFFA").attrib["type"], "Y Axis")
+        self.assertEqual(axis_by_address(a342, "0x0DFF2").attrib["scaling"], "Axis_Raw")
+        self.assertEqual(axis_by_address(a342, "0x0DFFA").attrib["scaling"], "Axis_Raw")
+        c3d6 = table_at(v3_root, "0x0C3D6")
+        self.assertEqual(axis_by_address(c3d6, "0x0FE20").attrib["type"], "X Axis")
+        self.assertEqual(axis_by_address(c3d6, "0x0FE10").attrib["type"], "Y Axis")
+        self.assertEqual(axis_by_address(c3d6, "0x0FE20").attrib["scaling"], "Raw_UWORD")
+        self.assertEqual(axis_by_address(c3d6, "0x0FE10").attrib["scaling"], "Raw_UWORD")
+
+        # Preserve the current working ignition axes byte-for-byte at the node
+        # attribute and inline-scaling level.
+        ignition_maps = [
+            "0x09B2E", "0x09C2E", "0x0A0E2", "0x0A272",
+            "0x0AB22", "0x0AFF2", "0x0B012", "0x0B112", "0x0B212",
+        ]
+        for address in ignition_maps:
+            old_axes = table_at(v2_root, address).findall("./table")
+            new_axes = table_at(v3_root, address).findall("./table")
+            self.assertEqual(
+                [(a.attrib, [s.attrib for s in a.findall("./scaling")]) for a in old_axes],
+                [(a.attrib, [s.attrib for s in a.findall("./scaling")]) for a in new_axes],
+                f"ignition-family axes changed at {address}",
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
