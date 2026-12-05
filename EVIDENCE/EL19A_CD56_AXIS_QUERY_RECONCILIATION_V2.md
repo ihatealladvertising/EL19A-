@@ -1,6 +1,6 @@
 # EL19A CD56 / 11FC4 Exact Caller Query and Branch Reconciliation V2
 
-**WO:** WO90091 — IN_PROGRESS  
+**WO:** WO90091 — OPEN (flat work-pool; no owner reservation)  
 **Target:** VERSA f501.bin, SHA-256 bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a  
 **Listing:** EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst, SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549  
 **Purpose:** Supersedes V1 query operands for all 8 CD56 and 5 trust-reader callsites. No XML or code changed.
