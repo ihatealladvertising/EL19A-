@@ -1,7 +1,7 @@
 # EL19A 15-Hour Finite-Space Reverse-Engineering Roadmap
 
 - **Target ROM:** `VERSA f501.bin` (`FID = 8CMCKRN5`, `SH705822N`, `1,048,576` bytes, SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`)
-- **Current Baseline Tunable Artifact:** `CALIBRATIONS/EL19A_SH7058_tunable_v1.xml` (`313` audited surfaces: `291` helper-backed tables + `22` verified/consensus scalars, `331` axes, `0` swapped X/Y orientations, `0` non-monotonic axes, `0` errors)
+- **Current Baseline Tunable Artifact:** `CALIBRATIONS/EL19A_SH7058_tunable_v2.xml` (`313` audited surfaces: `291` helper-backed tables + `22` verified/consensus scalars, `336` axes, inline scaling on all `649` table/axis nodes, `0` root-level scaling elements; v1 remains unchanged)
 - **Foundational Domain Map:** `EVIDENCE/EL19A_SNAPSHOT_AND_QUERY_DOMAIN_MAP_V1.{md,json,tsv}` (`24` `sub_20DCE` block copies, `70` scalar mirrors, `35` OBD/Consult-anchored RAM cells, `58` resolved axis rows)
 - **Queued `RESERVED` `standalone` Work Orders:** `WO90040` -> `WO90041` -> `WO90042` -> `WO90043`
 
@@ -20,7 +20,7 @@ The EL19A calibration region is **bounded and small**, and we have an **exact st
 Even before any further disassembly, partitioning the `291` helper-backed surfaces eliminates clutter:
 - **`108` are constant (`distinct_bytes <= 2` or flat)** -> quarantined in `[System & Non-Tunable // Constant Surfaces]`.
 - Only **`183` helper-backed tables** are non-constant in `VERSA f501.bin`, and only **`37` tables + `2` QDSPT scalars (`39` total)** actually differ from `EL13A`!
-- Furthermore, **every M4R TriCore cross-arch lead (`37` tables)** stays strictly quarantined until independently verified in SH7058 code; `EL19A_SH7058_tunable_v1.xml` preserves zero M4R symbol/unit leakage.
+- Furthermore, **every M4R TriCore cross-arch lead (`37` tables)** stays strictly quarantined until independently verified in SH7058 code; `EL19A_SH7058_tunable_v2.xml` preserves zero M4R symbol/unit leakage.
 
 ---
 
@@ -56,7 +56,7 @@ python3 tools/sh705x_semantic_context.py --rom "VERSA f501.bin" --out /tmp/el19a
 
 # 2. Audit any updated tunable XML with target reader orientation and bounds checks
 python3 tools/nissan_sh705x_workbench.py xml-audit \
-  --xml CALIBRATIONS/EL19A_SH7058_tunable_v1.xml \
+  --xml CALIBRATIONS/EL19A_SH7058_tunable_v2.xml \
   --rom "VERSA f501.bin" \
   --reader-source CALIBRATIONS/EL19A_M4R_master_tree_reader_source.json
 
