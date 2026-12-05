@@ -52,3 +52,8 @@ The previous V1 record labelled `FFFF85D4` and its snapshot mirror `FFFF85AC` as
 The `0xBB56 Y` view and `0x0CD56 X` callsite `0x6B6E0` therefore use a **raw timer-rate-derived query coordinate**. For `0x0CD56 X`, the helper multiplier ×16 is supported, so display the axis as `stored*16 raw timer-rate units`; do not display `x*50 RPM`. The separate `FFFF85DA/FFFF85B2` PID 0x0C diagnostic display path remains distinct and is not evidence for the physical scale of `FFFF85AC`.
 
 Source pins: WO65099 blob `f3fe185e059e0877cd92405905c99ffa08457cf5`; WO65092 blob `5427dede8ee9b81d131a4c4bc95d0cf75244e41d`.
+
+
+## WO90091 helper-profile erratum — 2026-12-05
+
+The earlier helper-axis profile paragraph and same-day X/Y correction are superseded. Exact sub_22D68 row-major indexing proves that R5 is the Y/row axis and R6 is the X/column axis: CD56 Y=0x0E2C9 uses sub_23494 UBYTE×16; CD56 X=0x0FEC0 uses sub_2340C UWORD×1. The matching-shape 11FC4 trust reader uses Y=0x128AE / R5 / sub_2364C UBYTE×16 and X=0x129EE / R6 / sub_2360C UWORD×1. See EVIDENCE/EL19A_CD56_AXIS_QUERY_RECONCILIATION_V2.md and map_axis_register_v2.tsv, map_reader_query_register_v2.tsv, map_axis_vectors_v2.jsonl, and EL19A_HELPER_AXIS_QUERY_MULTIPLIER_CROSSWALK_V2.tsv. V1 inputs are retained; V2 is the corrected successor.
