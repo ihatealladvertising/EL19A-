@@ -1,0 +1,5 @@
+callsite_pc	callee	caller_context	ordering	gate	confidence
+0x0208A6	sub_257AC	sub_2088C	first snapshot calculation in helper	FFFF1E64.bit0 set => early return; else process FFFF14E0 and refresh FFFF8650	high
+0x0208AC	sub_25804	sub_2088C	second snapshot calculation in helper	FFFF1E64.bit0 set => early return; else process FFFF14E0 and refresh FFFF8654	high
+0x0268E0	sub_2088C	branch path 0x0268D8-0x0268DE; enclosing vector ancestry not yet resolved	paired snapshots above	shared gates	high for call; medium for vector attribution
+0x0276A8	sub_2088C	path 0x0276A6; enclosing vector ancestry not yet resolved	paired snapshots above	shared gates	high for call; medium for vector attribution
