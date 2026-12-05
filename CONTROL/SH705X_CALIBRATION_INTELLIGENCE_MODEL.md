@@ -26,6 +26,30 @@ No v1.0 field is renamed, removed or redefined. v1.0 consumers silently ignore t
 satisfying backward compatibility. No Python code, JSON Schema, database, graph engine or
 network dependency is introduced by this specification.
 
+### Cross-ROM serialization form
+
+For a single-ROM run, the five arrays may be embedded as optional top-level fields in a
+`sh705x-datamodel-v1.1.0` envelope. A multi-ROM comparison must not overload the v1.0 singular
+`artifact_id` with a synthetic "combined ROM". Instead, serialize a sidecar bundle:
+
+```json
+{
+  "base_schema": "spec:sh705x-datamodel-v1.0.0",
+  "extension_schema": "sh705x-calibration-intelligence-v1.1.0",
+  "input_artifacts": ["rom:<basename>#<decoded_sha256>"],
+  "calibration_concepts": [],
+  "calibration_instances": [],
+  "calibration_lineage_edges": [],
+  "calibration_change_events": [],
+  "recognition_candidates": []
+}
+```
+
+This bundle wrapper is not a sixth entity type. Each instance carries its own `artifact_id`;
+cross-ROM candidates refer to two explicit instance IDs. The generic evidence-graph snapshot is a
+separate provenance-preserving sidecar. The five arrays retain the same field and identity rules
+whether embedded in a single-ROM v1.1 envelope or carried in this cross-ROM bundle.
+
 ## 2. Entities reused from v1.0 (as-is, not duplicated)
 
 Every v1.0 identity and field is referenced by its existing ID format; none is re-specified:
@@ -109,6 +133,7 @@ when identical extents occur at different addresses in the same ROM.
 | `payload_sha256` | string | yes | SHA-256 of the exact raw storage extent. |
 | `translation_provenance` | string | yes | How the address was derived; mutable provenance, not identity. |
 | `resolution_status` | enum `resolved`, `unresolved`, `conflicting` | yes | Current locator-resolution state; mutable status, not identity. |
+| `source_observation_ids` | string[] | no | Original source observation IDs (e.g. `tblobs:<...>`); retained as source identities, not replacements for `obj_id` or `instance_id`. |
 | `evidence_links` | object[] | no | Links to `ev:<...>` evidence records supporting the instance. |
 
 ### 4.2 Identity rules
