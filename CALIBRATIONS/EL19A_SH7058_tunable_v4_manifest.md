@@ -47,3 +47,10 @@ Total: 150 renamed axes; eight exact vector populations. The labels use `physica
 Build-time structural checks and exact remote readback passed. A dedicated regression was added to `tools/test_romraider_xml_export.py` to assert the strict RomRaider XML structure and complete v3-to-v4 axis/vector/scaling preservation. GitHub Actions status is recorded in WO90084 after completion.
 
 **RomRaider desktop GUI validation has not been performed.** Raw-axis descriptions are better surfaced, but physical tuning domains remain open work in WO90042 and other target reader investigations.
+## GitHub Actions result
+
+- Workflow: `SH705x Scanner & Workbench Regression Tests`, run #470 (`47554857859`), head commit `4fe01f70de11f648b7fd559f277aedc8f650829d`.
+- The new `test_tunable_v4_labels_all_static_grids_without_changing_axis_data` passed.
+- The preceding v3 regression `test_tunable_v3_expands_non_ignition_axes_and_preserves_ignition_axes` also passed.
+- Overall workflow conclusion: FAILURE — 519 tests run, one unrelated existing failure in `tools/test_sh705x_discovery_v2.py:231`, `test_opt_in_enhanced_call_window_vs_untouched_baseline` (expected `base_calls[0]["table"] is None`, received `36864`). No v3/v4 RomRaider XML regression failed. Five tests were skipped.
+- Do not describe the broad CI workflow as green. The XML-specific regression status is PASS; the broader repository suite remains blocked by the independent discovery-v2 failure.
