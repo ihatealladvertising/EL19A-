@@ -17,27 +17,27 @@ This crosswalk joins helper axis multipliers to exact map × dimension × callsi
 - Reader-register rows: **180**.
 - X/Y rows: **90 / 90**.
 - Target candidates + target supplemental: **120**.
-- Helper profile present: **98/120**.
-- Numeric dimension multiplier present: **95/120**.
-- Target/supplemental multiplier distribution: **{"x1":78,"x4":9,"UNRESOLVED":25,"x16":8}**.
-- Exact query RAM domain + numeric multiplier composed into physical display candidates: **16** ({"%":7,"rpm":9}).
-- ×4 rows: **0** across maps ``.
-- ×16 rows: **0** across maps ``.
+- Helper profile present: **108/120**.
+- Numeric dimension multiplier present: **105/120**.
+- Target/supplemental multiplier distribution: **{"x1":83,"x4":9,"UNRESOLVED":15,"x16":13}**.
+- Exact query RAM domain + numeric multiplier composed into physical display candidates: **16** (`%`: 7, `rpm`: 9).
+- ×4 rows: **9** across maps `0x9B2E, 0x9C2E, 0xA272, 0xA342, 0xA552, 0xAB22`.
+- ×16 rows: **13** across maps `0xCD56, 0x11FC4`.
 
 ### Disposition counts (all 180 source rows)
 
-- `QUERY_MULTIPLIER_AND_PHYSICAL_DOMAIN_COMPOSED_CANDIDATE`: 15
-- `QUERY_MULTIPLIER_KNOWN_RAW_QUERY_DOMAIN`: 71
+- `QUERY_MULTIPLIER_AND_PHYSICAL_DOMAIN_COMPOSED_CANDIDATE`: 16
+- `QUERY_MULTIPLIER_KNOWN_RAW_QUERY_DOMAIN`: 80
 - `QUERY_MULTIPLIER_KNOWN_FIXED_OR_RAW_DOMAIN`: 7
 - `QUERY_MULTIPLIER_KNOWN_PHYSICAL_SCALE_CONDITIONAL`: 2
 - `PROFILE_DIMENSION_UNRESOLVED`: 3
-- `NO_EXACT_HELPER_PROFILE`: 22
+- `NO_EXACT_HELPER_PROFILE`: 12
 - `NON_TARGET_SOURCE_REFERENCE_ONLY`: 36
 - `EXCLUDED_OVERLAY_NO_INDEPENDENT_PROMOTION`: 24
 
 ### Physical display composition counts by RAM domain
 
-- `rpm`: 8
+- `rpm`: 9
 - `%`: 7
 - `degC`: 0
 - `% / raw`: 0
@@ -48,6 +48,7 @@ This crosswalk joins helper axis multipliers to exact map × dimension × callsi
 The exact-ROM profile uses:
 - `X_shift` for X/column;
 - `Y_shift` for Y/row;
+- special `sub_22D68` / `sub_230E8` orientation: R5 is X and R6 is Y, giving X×16 and Y×1;
 - `Y_shift=4` for `sub_2344C(u8*4)`;
 - `Y_shift=16` for `sub_23494(u8*16)`;
 - `1` for the listed `sub_233CC(u8*1)`, `sub_2340C(u16*1)` and fixed-grid paths.
@@ -69,7 +70,7 @@ A null or absent dimension field is **not** treated as ×1. For example, `sub_22
 2. A known ×4/×16 axis can be emitted as `x*4` / `x*16` raw query counts when its source unit is unresolved. It cannot be labelled RPM without a supported RAM-domain chain.
 3. Shared ROM axis storage is not a physical-domain key. `0x0E006` is RPM for `0x0A272 Y` (query `FFFF85DA`) but fixed-query candidate for `0x0A0E2 Y` (query `FFFF85A4`).
 4. `0x0A552 Y` is a ×4 raw-query-coordinate candidate; no physical unit is implied.
-5. `sub_22D68` ×16 Y paths are high-value candidates for batch resolution, but each callsite's exact query RAM and producer must be joined before physical conversion.
+5. `sub_22D68` / `sub_230E8` ×16 X paths are high-value candidates. At `0x6B6E0`, the exact X query is `FFFF85AC` (3.125 RPM/count), so X×16 yields `x*50 RPM`; other callsites and the Y stack query still require tracing.
 6. `sub_22AB8` fixed-grid paths can be represented as the actual 0,32,…,224 query grid; they must not be exported as arbitrary 0..7 sample-index axes.
 7. `FFFF84B8` is NTC-derived but the physical °C scale remains conditional; keep the provisional label and no sensor identity.
 
