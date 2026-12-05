@@ -24,3 +24,18 @@ The prior V1 text and JSON incorrectly assigned `raw * 50 RPM` to `U8[FFFF85CC]`
 All eight `resolved_register_axis_rows` that query `FFFF85A4` have therefore been reclassified as fixed-query candidates, not RPM. Affected map/dimensions: `0xA0E2 Y`, `0xADF2 Y`, `0xAFF2 X/Y`, `0xB012 Y`, `0xB112 Y`, `0xB212 Y`, and `0xAF72 X`. The map axes remain raw ROM breakpoints. This does not prove every runtime read always sees 0xFF: callback conditions, alternate writers and snapshot freshness/order remain open.
 
 The supported RPM paths through `FFFF85DA` and its exact `FFFF85B2` mirror are unchanged. The corrected JSON now distinguishes physical-domain axis rows from fixed-query and raw/mixed rows. See `EVIDENCE/EL19A_85A4_QUERY_CONSTANT_RECONCILIATION_V1.tsv` for the eight row-level records.
+
+
+## Helper-axis profile erratum — sub_22D68 / sub_230E8 (2026-12-05)
+
+The helper-axis contract in the accompanying JSON has been corrected after direct LST inspection. The earlier `sub_22D68` X/Y multiplier labels were reversed.
+
+- `sub_22D68` at `0x22D68`: R5 is the first/X axis pointer and is passed to `sub_23494`, whose UBYTE breakpoint comparison performs `×16`; R6 is the second/Y axis pointer and is passed to `sub_2340C`, whose UWORD breakpoint comparison is `×1`.
+- Target callsites load X=`0x0E2C9` into R5 and Y=`0x0FEC0` into R6 (e.g. `0x6614A–0x66150`, `0x6B6D6–0x6B6E0`). REC-000021 / WO65131 independently pin the map's X/Y geometry.
+- The `sub_230E8` trust-twin has the same pointer/element-width ordering: R5/X UBYTE through `sub_2364C` ×16; R6/Y UWORD through `sub_2360C` ×1. Its callers load X=`0x128AE`, Y=`0x129EE`.
+
+The corrected helper contracts are:
+- `sub_22D68`: X ×16; Y ×1.
+- `sub_230E8`: X ×16; Y ×1.
+
+This corrects only the helper multiplier/axis-role profile. It does not resolve all query sources. At `0x6B6E0`, R7 is loaded from `U16[FFFF859C+0x10]` (= `FFFF85AC`), which has a 3.125 RPM/count source domain; with X ×16, that specific X axis view yields `x*50 RPM`. Other callsites and stack query arguments remain under WO90091. Source: annotated LST lines 26269–26295, 26847–26864, 27649–27680, 27690–27720; WO65131; WO65293; REC-000021.
