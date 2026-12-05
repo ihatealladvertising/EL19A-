@@ -5,7 +5,7 @@
 **Reader register:** blob `1830cf391e0757a5686b7fe1185c7827dccfed57`  
 **Axis register:** blob `130715f65b523a1d507d0c1c037d1de2b39b637d`  
 **Axis vectors:** blob `d41a80061e1e127495b667d9dde51b43bd183181`  
-**Corrected snapshot/query-domain JSON:** blob `993d30692b7d7536120fb47a568ea591ff1f763f`  
+**Corrected snapshot/query-domain JSON:** blob `7a197c884f05e64fa5bd30c174e1ea701ebca530`  
 **Disposition:** READ-ONLY CROSSWALK; no XML or code changed.
 
 ## 1. Purpose
@@ -20,7 +20,7 @@ This crosswalk joins helper axis multipliers to exact map × dimension × callsi
 - Helper profile present: **98/120**.
 - Numeric dimension multiplier present: **95/120**.
 - Target/supplemental multiplier distribution: **{"x1":78,"x4":9,"UNRESOLVED":25,"x16":8}**.
-- Exact query RAM domain + numeric multiplier composed into physical display candidates: **15**.
+- Exact query RAM domain + numeric multiplier composed into physical display candidates: **16** ({"%":7,"rpm":9}).
 - ×4 rows: **0** across maps ``.
 - ×16 rows: **0** across maps ``.
 
@@ -78,3 +78,16 @@ A null or absent dimension field is **not** treated as ×1. For example, `sub_22
 Use this crosswalk as a deterministic input to WO90043/v7. Implement query-coordinate multipliers first; apply physical display scaling only where the exact RAM-domain record and caller transform support composition. Keep null profile dimensions unresolved, overlay views excluded and all physical/fixed/raw statuses distinct.
 
 The current exporter does not consume this crosswalk automatically. This is an evidence bridge, not an assertion that the software pipeline is already integrated.
+
+
+## Addendum — helper-axis role correction (2026-12-05)
+
+The first crosswalk draft incorrectly trusted the earlier profile's X/Y labels for `sub_22D68`. Direct LST inspection resolves the role by both helper call and target caller pointer:
+- `sub_22D68`: R5 → `sub_23494` (UBYTE ×16); R6 → `sub_2340C` (UWORD ×1). Target callers load `0x0E2C9` (map X, UBYTE) into R5 and `0x0FEC0` (map Y, UWORD) into R6.
+- `sub_230E8`: R5 → `sub_2364C` (UBYTE ×16); R6 → `sub_2360C` (UWORD ×1). Target callers load `0x128AE` (map X, UBYTE) and `0x129EE` (map Y, UWORD).
+
+The exact helper contracts in the snapshot JSON have been corrected accordingly. The resulting target/supplemental distribution is **x1=83, x4=9, x16=13, unresolved=15**. The ×16 rows now cover both `0x0CD56` and `0x11FC4`, not just the former.
+
+One concrete physical composition is now established: at `0x6B6E0`, `R7=U16[FFFF859C+0x10]=U16[FFFF85AC]`; the corrected snapshot-domain register gives 3.125 RPM/count. With X ×16, that callsite's X axis is `axis*50 RPM`. The Y query is still the helper's stack `arg_0` and remains unresolved. WO90091 traces the remaining callsites and branch alternatives.
+
+**Source evidence:** annotated LST lines 26269–26295, 26847–26864, 27649–27680, 27690–27720; WO65131; WO65293; REC-000021; WO90089.
