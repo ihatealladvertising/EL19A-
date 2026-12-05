@@ -691,11 +691,22 @@
       "elem": "uint16"
     },
     "sub_22D68": {
-      "Y_shift": 16,
-      "X_shift": 1,
-      "Y_mode": "sub_23494(u8*16)",
-      "X_mode": "sub_2340C(u16*1)",
-      "elem": "uint16"
+      "X_shift": 16,
+      "Y_shift": 1,
+      "X_mode": "sub_23494(u8*16) on R5",
+      "Y_mode": "sub_2340C(u16*1) on R6",
+      "elem": "uint16",
+      "X_axis_register": "R5",
+      "Y_axis_register": "R6",
+      "orientation_evidence": "LST sub_22D68 0x22D68-0x22D86: R5 is passed to sub_23494 (UBYTE breakpoint ×16); R6 is passed to sub_2340C (UWORD breakpoint ×1). Target callers load X=0x0E2C9 into R5 and Y=0x0FEC0 into R6 (e.g. 0x6614A-0x66150, 0x6B6D6-0x6B6E0); REC-000021 / WO65131 confirm map X/Y axis roles. Prior X/Y shift labels were inverted.",
+      "evidence": [
+        "LST lines 26269-26295",
+        "LST lines 200844-200852",
+        "LST lines 215151-215160",
+        "REC-000021",
+        "WO65131",
+        "WO65293"
+      ]
     },
     "sub_22DA8": {
       "Y_shift": 1,
@@ -751,6 +762,23 @@
       "Y_mode": "sub_2340C(u16*1)",
       "X_mode": null,
       "elem": "uint16"
+    },
+    "sub_230E8": {
+      "X_shift": 16,
+      "Y_shift": 1,
+      "X_mode": "sub_2364C(u8*16) on R5",
+      "Y_mode": "sub_2360C(u16*1) on R6",
+      "elem": "uint16",
+      "X_axis_register": "R5",
+      "Y_axis_register": "R6",
+      "orientation_evidence": "LST sub_230E8 0x230E8-0x23106: R5 is passed to sub_2364C (UBYTE breakpoint ×16); R6 is passed to sub_2360C (UWORD breakpoint ×1). Target callers load X=0x128AE into R5 and Y=0x129EE into R6 (e.g. 0x69786-0x6978E, 0x6A3C4-0x6A3CA); REC-000021 / WO65131 confirm map X/Y axis roles.",
+      "evidence": [
+        "LST lines 26847-26864",
+        "LST lines 27649-27680",
+        "LST lines 27690-27720",
+        "REC-000021",
+        "WO65131"
+      ]
     }
   },
   "proven_ram_domains": {
@@ -1895,6 +1923,12 @@
       "WO65626": "b0a5ddf7707ad7961957d27358a925c67c8dabdd",
       "WO65638": "30992c70c6a108d3558d676690b5977ac7e3a399",
       "WO65103": "8a63068980cd9ee6983adeeb9d65dcc3bb439215"
+    },
+    "helper_axis_profile_correction": {
+      "date": "2026-12-05",
+      "finding": "The previous sub_22D68 helper profile had X/Y multipliers reversed. Target code passes R5 (map X, UBYTE) through sub_23494 ×16 and R6 (map Y, UWORD) through sub_2340C ×1. The sub_230E8 trust-twin helper uses the corresponding sub_2364C ×16 and sub_2360C ×1 paths.",
+      "source": "LST lines 26269-26295, 26847-26864, 27649-27680, 27690-27720; WO65131; REC-000021.",
+      "consequence": "sub_22D68 and sub_230E8 map X axes are ×16; Y axes are ×1. Do not use the prior profile mapping."
     }
   }
 }
