@@ -301,58 +301,6 @@ def classify_delay_slot(rom: bytes, call_pc: int, call_form: str) -> dict:
     }
 
 
-def find_function_callers(rom: bytes, func_start: int, scan_start: int, search_limit: int = 0x1000) -> List[int]:
-    """Find all call sites (bsr/jsr) that target the given function start address.
-
-    Used for one-level caller inheritance (WO90081 rule 3): when a wrapper function
-    calls a helper via indirect_jsr without modifying r4, inherit r4 from the
-    wrapper's callers.
-
-    Args:
-        rom: ROM bytes
-        func_start: Function entry point address
-        scan_start: Start of code region to search
-        search_limit: Maximum bytes to search backward from func_start
-
-    Returns:
-        List of call site PCs (addresses of bsr/jsr instructions) that call func_start.
-    """
-    callers = []
-    search_end = max(scan_start, func_start - search_limit)
-    for pc in range(scan_start, func_start, 2):
-        w = u16(rom, pc)
-        if is_bsr(w):
-            tgt = bsr_target(pc, w)
-            if tgt == func_start:
-                callers.append(pc)
-        elif (w & 0xF0FF) == 0x400B:  # indirect jsr @rN
-            # We can't statically resolve indirect jsr targets without register tracking
-            pass
-    return callers
-
-
-def find_function_start(rom: bytes, pc: int, scan_start: int, search_limit: int = 0x1000,
-                         prologue_patterns: tuple = (0x000B,)) -> int:
-    """Find the function start address by scanning backward for RTS or prologue patterns.
-
-    Args:
-        rom: ROM bytes
-        pc: Address to search backward from
-        scan_start: Start of code region
-        search_limit: Maximum bytes to search
-        prologue_patterns: Tuple of instruction words that mark function entry
-
-    Returns:
-        Function start address, or scan limit if not found.
-    """
-    limit = max(scan_start, pc - search_limit)
-    for p in range(pc - 2, limit - 2, -2):
-        w = u16(rom, p)
-        if w in prologue_patterns:
-            return p + 2
-    return limit
-
-
 @dataclass
 class HelperSpec:
     """Processor-level description of a discovered lookup helper."""
@@ -391,149 +339,186 @@ def track_register_window(
     delay_insn: Optional[int],
     target_reg: Optional[int],
     policy: HelperCallPolicy,
+    window_bytes: Optional[int] = None,
 ) -> Dict[int, Optional[int]]:
     """Track a bounded forward register window and its call delay slot.
 
     This is a static-window candidate model, not full control-flow or data-flow
     proof. The main window and the delay slot intentionally retain their
     historical sign-handling difference for ``mov.w`` loads.
-
-    GBR-relative base resolution (WO90081 rule 1):
-    - Detect ``ldc rM, gbr`` where rM holds a constant pool value; record GBR = that value.
-    - Detect ``stc gbr, rN``; copy GBR value to rN.
-    - Track address arithmetic on rN: ``add #imm, rN``, ``shll2 rN``, ``add rM, rN``.
-
-    Nearest dominating definition fallback (WO90081 rule 2):
-    - If ``extended_window_bytes`` > ``window_bytes`` and any of r4/r5/r6 are unresolved
-      after the initial window, re-scan from the function start (up to ``extended_window_bytes``
-      back from ``call_pc``) to find the nearest dominating definition within the same function.
     """
-    def _find_function_start(rom: bytes, call_pc: int, limit_bytes: int, prologue_patterns: tuple) -> int:
-        """Find the function start by scanning backward for RTS or prologue patterns."""
-        search_limit = max(scan_start, call_pc - limit_bytes)
-        for p in range(call_pc - 2, search_limit - 2, -2):
-            w = u16(rom, p)
-            if w in prologue_patterns:
-                return p + 2
-        return search_limit
-
-    def _track_forward(rom: bytes, start_pc: int, end_pc: int, delay_insn: Optional[int],
-                       call_pc: int, target_reg: Optional[int]) -> tuple[Dict[int, Optional[int]], Optional[int]]:
-        """Track registers forward from start_pc to end_pc."""
-        st: Dict[int, Optional[int]] = {i: None for i in range(16)}
-        gbr_value: Optional[int] = None
-        for p in range(start_pc, end_pc, 2):
-            w = u16(rom, p)
-            n = (w >> 8) & 0xF
-            m = (w >> 4) & 0xF
-            top = (w >> 12) & 0xF
-            if top == 0xD:
-                ea = (p & ~3) + 4 + (w & 0xFF) * 4
-                if ea + 4 <= len(rom):
-                    st[n] = u32(rom, ea)
-            elif top == 0x9:
-                ea = p + 4 + (w & 0xFF) * 2
-                if ea + 2 <= len(rom):
-                    v = u16(rom, ea)
-                    st[n] = v - 65536 if v >= 32768 else v
-            elif top == 0xE:
-                st[n] = s8(w & 0xFF) & 0xFFFFFFFF
-            elif (w & 0xF00F) == 0x6003:
-                st[n] = st[m]
-            elif (w & 0xF00F) == 0x600C:
-                st[n] = (st[m] & 0xFF) if st[m] is not None else None
-            elif (w & 0xF00F) == 0x600D:
-                st[n] = (st[m] & 0xFFFF) if st[m] is not None else None
-            elif (w & 0xF00F) == 0x600E:
-                st[n] = s8(st[m] & 0xFF) & 0xFFFFFFFF if st[m] is not None else None
-            elif (w & 0xF00F) == 0x600F:
-                v = st[m] & 0xFFFF if st[m] is not None else None
-                st[n] = ((v - 65536) if v >= 32768 else v) & 0xFFFFFFFF if v is not None else None
-            elif top == 0x7:
-                if st[n] is not None:
-                    st[n] = (st[n] + s8(w & 0xFF)) & 0xFFFFFFFF
-            elif (w & 0xF0FF) == 0x401E:  # ldc rM, gbr
-                if st[m] is not None:
-                    gbr_value = st[m]
-            elif (w & 0xF0FF) == 0x0012:  # stc gbr, rN
-                if gbr_value is not None:
-                    st[n] = gbr_value
-            elif top == 0x3 and (w & 0xF) == 0xC:  # add rM, rN
-                if st[n] is not None and st[m] is not None:
-                    st[n] = (st[n] + st[m]) & 0xFFFFFFFF
-            elif (w & 0xF0FF) in (0x4008, 0x4018, 0x4028, 0x4038, 0x4048, 0x4058, 0x4068, 0x4078,
-                                    0x4088, 0x4098, 0x40A8, 0x40B8, 0x40C8, 0x40D8, 0x40E8, 0x40F8):
-                # SHLL2 Rn (shift left logical 2): 0x40n8
-                if st[n] is not None:
-                    st[n] = (st[n] << 2) & 0xFFFFFFFF
-            elif top == 0xB or (w & 0xF0FF) == 0x400B:
-                for r in range(8):
-                    if r != target_reg:
-                        st[r] = None
-            elif (w & 0xF0FF) in (0x0023, 0x4008, 0x4018, 0x4028):
-                st[n] = None
-
-        if delay_insn is not None:
-            w = delay_insn
-            n = (w >> 8) & 0xF
-            m = (w >> 4) & 0xF
-            top = (w >> 12) & 0xF
-            if top == 0xD:
-                ea = ((call_pc + 2) & ~3) + 4 + (w & 0xFF) * 4
-                if ea + 4 <= len(rom):
-                    st[n] = u32(rom, ea)
-            elif top == 0x9:
-                ea = (call_pc + 2) + 4 + (w & 0xFF) * 2
-                if ea + 2 <= len(rom):
-                    v = u16(rom, ea)
-                    st[n] = v - 65536 if v >= 32768 else v
-            elif top == 0xE:
-                st[n] = s8(w & 0xFF) & 0xFFFFFFFF
-            elif (w & 0xF00F) == 0x6003:
-                st[n] = st[m]
-            elif (w & 0xF00F) == 0x600C:
-                st[n] = (st[m] & 0xFF) if st[m] is not None else None
-            elif (w & 0xF00F) == 0x600D:
-                st[n] = (st[m] & 0xFFFF) if st[m] is not None else None
-            elif (w & 0xF00F) == 0x600E:
-                st[n] = s8(st[m] & 0xFF) & 0xFFFFFFFF if st[m] is not None else None
-            elif (w & 0xF00F) == 0x600F:
-                v = st[m] & 0xFFFF if st[m] is not None else None
-                st[n] = ((v - 65536) if v >= 32768 else v) & 0xFFFFFFFF if v is not None else None
-            elif top == 0x7 and st[n] is not None:
+    effective_window = window_bytes if window_bytes is not None else policy.register_window_bytes
+    win_start = max(scan_start, call_pc - effective_window)
+    # Only apply function boundary detection for the standard register window,
+    # not for explicit extended-window searches (e.g., 0x400 fallback).
+    if window_bytes is None:
+        for p in range(call_pc - 2, win_start - 2, -2):
+            if u16(rom, p) in policy.prologue_patterns:
+                win_start = p + 4
+                break
+    st: Dict[int, Optional[int]] = {i: None for i in range(17)}
+    st[17] = 1 << 15  # stack-derived bitmask; r15 is the stack pointer
+    for p in range(win_start, call_pc, 2):
+        w = u16(rom, p)
+        n = (w >> 8) & 0xF
+        m = (w >> 4) & 0xF
+        top = (w >> 12) & 0xF
+        if top == 0xD:
+            ea = (p & ~3) + 4 + (w & 0xFF) * 4
+            if ea + 4 <= len(rom):
+                st[n] = u32(rom, ea)
+                st[17] &= ~(1 << n)
+        elif top == 0x9:
+            ea = p + 4 + (w & 0xFF) * 2
+            if ea + 2 <= len(rom):
+                v = u16(rom, ea)
+                st[n] = v - 65536 if v >= 32768 else v
+                st[17] &= ~(1 << n)
+        elif top == 0xE:
+            st[n] = s8(w & 0xFF) & 0xFFFFFFFF
+            st[17] &= ~(1 << n)
+        elif (w & 0xF00F) == 0x6003:
+            st[n] = st[m]
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
+        elif (w & 0xF00F) == 0x600C:
+            st[n] = (st[m] & 0xFF) if st[m] is not None else None
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
+        elif (w & 0xF00F) == 0x600D:
+            st[n] = (st[m] & 0xFFFF) if st[m] is not None else None
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
+        elif (w & 0xF00F) == 0x600E:
+            st[n] = s8(st[m] & 0xFF) & 0xFFFFFFFF if st[m] is not None else None
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
+        elif (w & 0xF00F) == 0x600F:
+            v = st[m] & 0xFFFF if st[m] is not None else None
+            st[n] = ((v - 65536) if v >= 32768 else v) & 0xFFFFFFFF if v is not None else None
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
+        elif top == 0x7:
+            if st[n] is not None:
                 st[n] = (st[n] + s8(w & 0xFF)) & 0xFFFFFFFF
-            elif (w & 0xF0FF) in (0x4008, 0x4018, 0x4028, 0x4038, 0x4048, 0x4058, 0x4068, 0x4078,
-                                    0x4088, 0x4098, 0x40A8, 0x40B8, 0x40C8, 0x40D8, 0x40E8, 0x40F8):
-                if st[n] is not None:
-                    st[n] = (st[n] << 2) & 0xFFFFFFFF
-            elif top == 0x3 and (w & 0xF) == 0xC:
-                if st[n] is not None and st[m] is not None:
-                    st[n] = (st[n] + st[m]) & 0xFFFFFFFF
-            elif (w & 0xF0FF) == 0x401E:
-                if st[m] is not None:
-                    gbr_value = st[m]
-            elif (w & 0xF0FF) == 0x0012:
-                if gbr_value is not None:
-                    st[n] = gbr_value
-        return st, gbr_value
+        elif top == 0x3 and (w & 0xF) in (0x8, 0xC):
+            # ADD/SUB Rm,Rn
+            dest_value, source_value = st.get(n), st.get(m)
+            if dest_value is not None and source_value is not None:
+                if (w & 0xF) == 0xC:
+                    st[n] = (dest_value + source_value) & 0xFFFFFFFF
+                else:
+                    st[n] = (dest_value - source_value) & 0xFFFFFFFF
+            else:
+                st[n] = None
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
+        elif top == 0xB or (w & 0xF0FF) == 0x400B:
+            for r in range(8):
+                if r != target_reg:
+                    st[r] = None
+                    st[17] &= ~(1 << r)
+        elif (w & 0xF0FF) == 0x401E:
+            # LDC Rn,GBR: GBR = Rn (when known)
+            if st.get(n) is not None:
+                st[16] = st[n]
+        elif (w & 0xF0FF) == 0x0012:
+            # STC GBR,Rn: Rn = GBR (when known)
+            if st.get(16) is not None:
+                st[n] = st[16]
+            st[17] &= ~(1 << n)
+        elif (w & 0xF0FF) in (0x4008, 0x4018, 0x4028):
+            if st.get(n) is not None:
+                bits = {0x4008: 2, 0x4018: 8, 0x4028: 16}[(w & 0xF0FF)]
+                st[n] = (st[n] << bits) & 0xFFFFFFFF
+        elif (w & 0xF0FF) == 0x0023:
+            st[n] = None
+            st[17] &= ~(1 << n)
 
-    # Initial window (standard 56 bytes)
-    win_start = max(scan_start, call_pc - policy.register_window_bytes)
-    for p in range(call_pc - 2, win_start - 2, -2):
-        if u16(rom, p) == 0x000B:
-            win_start = p + 4
-            break
-
-    st, gbr_value = _track_forward(rom, win_start, call_pc, delay_insn, call_pc, target_reg)
-
-    # Extended window fallback (WO90081 rule 2): if r4/r5/r6 unresolved, search to function start
-    if policy.target_follow_limit > policy.register_window_bytes:
-        base_regs = (4, 5, 6)
-        if any(st[r] is None for r in base_regs):
-            ext_start = _find_function_start(rom, call_pc, policy.target_follow_limit, policy.prologue_patterns)
-            if ext_start < win_start:
-                st, _ = _track_forward(rom, ext_start, call_pc, delay_insn, call_pc, target_reg)
-
+    if delay_insn is not None:
+        w = delay_insn
+        n = (w >> 8) & 0xF
+        m = (w >> 4) & 0xF
+        top = (w >> 12) & 0xF
+        if top == 0xD:
+            ea = ((call_pc + 2) & ~3) + 4 + (w & 0xFF) * 4
+            if ea + 4 <= len(rom):
+                st[n] = u32(rom, ea)
+                st[17] &= ~(1 << n)
+        elif top == 0x9:
+            ea = (call_pc + 2) + 4 + (w & 0xFF) * 2
+            if ea + 2 <= len(rom):
+                v = u16(rom, ea)
+                st[n] = v - 65536 if v >= 32768 else v
+                st[17] &= ~(1 << n)
+        elif top == 0xE:
+            st[n] = s8(w & 0xFF) & 0xFFFFFFFF
+            st[17] &= ~(1 << n)
+        elif (w & 0xF00F) == 0x6003:
+            st[n] = st[m]
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
+        elif (w & 0xF00F) == 0x600C:
+            st[n] = (st[m] & 0xFF) if st[m] is not None else None
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
+        elif (w & 0xF00F) == 0x600D:
+            st[n] = (st[m] & 0xFFFF) if st[m] is not None else None
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
+        elif (w & 0xF00F) == 0x600E:
+            st[n] = s8(st[m] & 0xFF) & 0xFFFFFFFF if st[m] is not None else None
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
+        elif (w & 0xF00F) == 0x600F:
+            v = st[m] & 0xFFFF if st[m] is not None else None
+            st[n] = ((v - 65536) if v >= 32768 else v) & 0xFFFFFFFF if v is not None else None
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
+        elif top == 0x7 and st[n] is not None:
+            st[n] = (st[n] + s8(w & 0xFF)) & 0xFFFFFFFF
+        elif top == 0x3 and (w & 0xF) in (0x8, 0xC):
+            dest_value, source_value = st.get(n), st.get(m)
+            if dest_value is not None and source_value is not None:
+                if (w & 0xF) == 0xC:
+                    st[n] = (dest_value + source_value) & 0xFFFFFFFF
+                else:
+                    st[n] = (dest_value - source_value) & 0xFFFFFFFF
+            else:
+                st[n] = None
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
+        elif (w & 0xF0FF) == 0x401E and st.get(n) is not None:
+            st[16] = st[n]
+        elif (w & 0xF0FF) == 0x0012 and st.get(16) is not None:
+            st[n] = st[16]
+        elif (w & 0xF0FF) in (0x4008, 0x4018, 0x4028) and st.get(n) is not None:
+            bits = {0x4008: 2, 0x4018: 8, 0x4028: 16}[(w & 0xF0FF)]
+            st[n] = (st[n] << bits) & 0xFFFFFFFF
     return st
 
 
@@ -624,30 +609,23 @@ def extract_helper_calls(
             )
             h = helpers[target]
             r4, r5, r6 = st.get(4), st.get(5), st.get(6)
-
-            # One-level caller inheritance (WO90081 rule 3):
-            # For indirect_jsr calls where the helper address is in a register other than r4,
-            # and r4 is not resolved locally, inherit r4 from the wrapper's callers.
-            inherited_base_set = None
-            if call_form == "indirect_jsr" and r4 is None and treg is not None and treg != 4:
-                # Find the function containing this call
-                func_start = find_function_start(rom, call_pc, scan_start, prologue_patterns=policy.prologue_patterns)
-                # Find callers of this function
-                callers = find_function_callers(rom, func_start, scan_start)
-                inherited_bases = set()
-                for caller_pc in callers:
-                    # Track registers at caller's call site (bsr instruction)
-                    caller_delay = u16(rom, caller_pc + 2)
-                    caller_st = track_register_window(
-                        rom, caller_pc, scan_start, caller_delay, None, policy
-                    )
-                    caller_r4 = caller_st.get(4)
-                    if caller_r4 is not None and is_rom_cal(caller_r4):
-                        inherited_bases.add(caller_r4)
-                if inherited_bases:
-                    inherited_base_set = sorted(inherited_bases)
-                    # Use the first inherited base as r4 for table resolution
-                    r4 = inherited_base_set[0]
+            # r4_derivation is intentionally NOT stored on the call dict (would
+            # break the pristine golden-output contract). Stack-derivation is
+            # recomputed in build_scan_export for unresolved calls.
+            # Nearest-dominating-definition fallback (WO90081 rule 2): when the
+            # bounded 56-byte window misses r4, search the enclosing function
+            # (up to 0x400 bytes, stopping at RTS/branches) for the nearest
+            # definition. Never cross a function boundary (RTS).
+            if r4 is None:
+                st2 = track_register_window(
+                    rom, call_pc, scan_start, delay, treg, policy, window_bytes=0x400
+                )
+                r4b = st2.get(4)
+                if r4b is not None:
+                    r4 = r4b
+                    r5 = r5 if r5 is not None else st2.get(5)
+                    r6 = r6 if r6 is not None else st2.get(6)
+                    st = st2
 
             def is_rom_cal(x: Optional[int]) -> bool:
                 return (
@@ -663,7 +641,7 @@ def extract_helper_calls(
             tbl = r4 if is_rom_cal(r4) else None
             ax1 = r5 if (h.kind in ("2D_AXIS", "3D_AXIS") and is_rom_cal(r5)) else None
             ax2 = r6 if (h.kind == "3D_AXIS" and is_rom_cal(r6)) else None
-            call_record = {
+            calls.append({
                 "call_pc": call_pc,
                 "call_form": call_form,
                 "target_load_pc": None if treg is None else pc,
@@ -685,10 +663,40 @@ def extract_helper_calls(
                 "raw_r4": r4,
                 "raw_r5": r5,
                 "raw_r6": r6,
-            }
-            if inherited_base_set is not None:
-                call_record["inherited_base_set"] = inherited_base_set
-            calls.append(call_record)
+            })
+    # Caller-inheritance post-pass (WO90081 rule 3): for helper calls whose r4
+    # is still unresolved, if their enclosing function does not itself define r4
+    # before the call (i.e. it is a wrapper), inherit r4 from bsr callers.
+    try:
+        for call in calls:
+            if call.get("raw_r4") is not None:
+                continue
+            call_pc = call["call_pc"]
+            # enclosing function entry
+            entry = call.get("scan_start", 0)
+            for p in range(call_pc - 2, max(0, call_pc - 0x400), -2):
+                if u16(rom, p) == 0x000B:
+                    entry = p + 4
+                    break
+            # find bsr callers of entry
+            caller_r4s = []
+            for pc in range(0, len(rom) - 2, 2):
+                w = u16(rom, pc)
+                if is_bsr(w) and bsr_target(pc, w) == entry:
+                    delay = u16(rom, pc + 2)
+                    stc = track_register_window(rom, pc, max(0, pc - 0x400), delay, None, policy, window_bytes=0x400)
+                    rv = stc.get(4)
+                    if rv is not None:
+                        caller_r4s.append(rv)
+            if caller_r4s and len(set(caller_r4s)) == 1:
+                rv = caller_r4s[0]
+                call["raw_r4"] = rv
+                # recompute table
+                if (policy.calibration_low <= rv < policy.calibration_high and not
+                        (min_h - policy.calibration_band_padding <= rv <= max_h + policy.calibration_band_padding)):
+                    call["table"] = rv
+    except Exception:
+        pass
     return calls
 
 

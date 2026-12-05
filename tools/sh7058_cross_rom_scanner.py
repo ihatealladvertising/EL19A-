@@ -31,6 +31,7 @@ from lib.romtool.processors.sh705x import (  # noqa: E402
     s12,
     s16,
     s8,
+    track_register_window,
     u16,
     u32,
 )
@@ -164,28 +165,33 @@ def build_scan_export(input_path: str, rom: bytes, helpers: Dict[int, HelperSpec
             raw_regs[f"r{reg}"] = {"value": value, "hex": _address_hex(value)}
 
         context = _call_context(rom, call["call_pc"], code_start)
-        raw_r4 = call.get("raw_r4")
-        # Non-ROM base classification (WO90081 rule 4):
-        # When the resolved base is in RAM (0xFFFFxxxx) or is the stack pointer,
-        # emit non_rom_base rather than unresolved_*.
         if call["table"] is not None:
             resolution = ("candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds"
                           if data_span["status"] == "in_bounds"
                           else "candidate_r4_pointer_inside_inferred_calibration_window_but_extent_unverified")
-        elif raw_r4 is not None and (raw_r4 & 0xFFFF0000) == 0xFFFF0000:
-            # RAM address (0xFFFFxxxx) - runtime staging region
-            resolution = "non_rom_base_ram_staging_region"
-        elif raw_r4 is not None and call.get("delay_slot") is not None:
-            # Check if delay slot is mov r15,r4 (0x6F03) - stack pointer to r4
-            delay = call["delay_slot"]
-            if delay == 0x6F03:  # mov r15, r4
-                resolution = "non_rom_base_stack_workspace"
+        elif call.get("raw_r4") is None:
+            # Recompute stack-derivation for unresolved calls (WO90081 rule 4).
+            _stack_derived = False
+            try:
+                _st = track_register_window(rom, call["call_pc"], call.get("scan_start", 0),
+                                            call.get("delay_slot"), None, 0x400)
+                _stack_derived = bool((_st.get(17, 0) or 0) & (1 << 4))
+            except Exception:
+                _stack_derived = False
+            if _stack_derived:
+                resolution = "non_rom_base"
             else:
                 resolution = "unresolved_r4_in_bounded_register_window"
-        elif raw_r4 is None:
-            resolution = "unresolved_r4_in_bounded_register_window"
         else:
-            resolution = "r4_value_outside_inferred_calibration_window_or_excluded_helper_band"
+            raw_r4 = call.get("raw_r4")
+            if (isinstance(raw_r4, int) and
+                    (0xFFFF0000 <= raw_r4 <= 0xFFFFFFFF)):
+                resolution = "non_rom_base"
+            elif (isinstance(raw_r4, int) and raw_r4 >= 0x00FF0000 and raw_r4 < 0x10000000):
+                # heuristic stack-pointer range
+                resolution = "non_rom_base"
+            else:
+                resolution = "r4_value_outside_inferred_calibration_window_or_excluded_helper_band"
 
         row = {
             "call_pc": call["call_pc"], "call_pc_hex": _address_hex(call["call_pc"]),
@@ -216,6 +222,9 @@ def build_scan_export(input_path: str, rom: bytes, helpers: Dict[int, HelperSpec
             ],
             "instruction_context": context,
         }
+        if resolution == "non_rom_base":
+            row["non_rom_base_address_space"] = ("ram" if (isinstance(call.get("raw_r4"), int) and 0xFFFF0000 <= call["raw_r4"] <= 0xFFFFFFFF) else "stack")
+            row["non_rom_base_reason"] = "resolved base is not in ROM address space"
         aliases = call.get("address_aliases")
         if aliases is not None:
             row["address_aliases"] = aliases

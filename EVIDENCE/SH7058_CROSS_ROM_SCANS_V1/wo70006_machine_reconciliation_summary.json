@@ -4,12 +4,12 @@
     "scanner_bases_in_catalogue": 141,
     "scanner_bases_in_scope_matrix": 176,
     "scanner_bases_in_xml": 176,
-    "scanner_bases_missing_catalogue": 150,
-    "scanner_bases_missing_xml": 115,
+    "scanner_bases_missing_catalogue": 152,
+    "scanner_bases_missing_xml": 117,
     "scanner_call_records": 377,
-    "scanner_resolved_calls": 362,
-    "scanner_unique_bases": 291,
-    "scanner_unresolved_calls": 15,
+    "scanner_resolved_calls": 369,
+    "scanner_unique_bases": 293,
+    "scanner_unresolved_calls": 8,
     "scope_matrix_rows": 261,
     "xml_addresses_missing_scanner": 78,
     "xml_top_level_tables": 254
@@ -19,7 +19,7 @@
     "Caller-start candidates are heuristic.",
     "Payload equality does not establish semantic identity or donor portability."
   ],
-  "pinned_commit": "0bd39522c4a3810b3d8d247fb7673f96c61e822d",
+  "pinned_commit": "e2fe179b9693b2a5356bf7d2e9e6aa9cb8d3c7e4",
   "schema": "wo70006-machine-reconciliation-summary-v1",
   "target_rom": {
     "md5": "46991697c502052752a2cabcb84c9e27",

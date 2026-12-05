@@ -390,7 +390,7 @@ class ProvenanceRuleTests(unittest.TestCase):
             target_follow_limit=200,  # Extended window (200 > 56)
             prologue_patterns=(0x000B, 0x4F22),
         )
-        st = backend.track_register_window(bytes(rom), 0x180, 0x00, 0x0000, None, policy_ext)
+        st = backend.track_register_window(bytes(rom), 0x180, 0x00, 0x0000, None, policy_ext, window_bytes=0x400)
         self.assertEqual(st[4], 0x15000)
 
     def test_rule3_one_level_caller_inheritance(self):
