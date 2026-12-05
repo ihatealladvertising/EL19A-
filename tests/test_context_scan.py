@@ -149,6 +149,28 @@ class ContextScanCompositionTests(unittest.TestCase):
             {"geometry_conflict", "axis2_conflict"},
         )
 
+    def test_reference_conflicts_do_not_inflate_geometry_axis_conflict_count(self):
+        catalogue = self._catalogue()
+        reference_matches = {
+            "candidates": {
+                "0x09000": {
+                    "conflicts": [{"conflict_type": "address_geometry", "source": "synthetic"}]
+                }
+            }
+        }
+        result = build_run_dossier(
+            target={"decoded_rom_sha256": "a" * 64},
+            catalogue=catalogue,
+            stages={},
+            reference_matches=reference_matches,
+        )
+        self.assertEqual(result["summary"]["geometry_or_axis_conflict_count"], 0)
+        self.assertEqual(result["summary"]["reference_conflict_count"], 1)
+        self.assertEqual(
+            [row["conflict_type"] for row in result["conflicts"]],
+            ["reference_index_conflicts"],
+        )
+
     def test_source_hash_mismatch_is_unavailable_not_available(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "source.json"

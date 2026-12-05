@@ -336,7 +336,8 @@ def build_run_dossier(
         "observation_count": len(observations),
         "resolved_observation_count": len(observations) - len(unresolved_observations),
         "unresolved_observation_count": len(unresolved_observations),
-        "geometry_or_axis_conflict_count": len(conflicts),
+        "geometry_or_axis_conflict_count": sum(1 for row in conflicts if row.get("conflict_type") in {"geometry_conflict", "axis1_conflict", "axis2_conflict"}),
+        "reference_conflict_count": sum(1 for row in conflicts if row.get("conflict_type") == "reference_index_conflicts"),
         "reference_candidate_count": len(ref_candidates),
         "reference_candidate_hit_count": sum(
             1 for row in ref_candidates.values()
