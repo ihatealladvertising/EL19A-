@@ -1822,7 +1822,7 @@
     "fixed_query_axis_rows": 8,
     "other_raw_or_mixed_axis_rows": 4,
     "unique_maps_with_any_resolved_axis": 22,
-    "physical_ram_domain_count": 31,
+    "physical_ram_domain_count": 29,
     "ram_domain_unit_counts": {
       "%": 12,
       "lambda": 3,
@@ -1833,7 +1833,8 @@
       "km/h": 2,
       "deg BTDC": 2,
       "rpm": 4
-    }
+    },
+    "raw_or_mixed_ram_domain_count": 6
   },
   "errata": {
     "date": "2026-12-05",
