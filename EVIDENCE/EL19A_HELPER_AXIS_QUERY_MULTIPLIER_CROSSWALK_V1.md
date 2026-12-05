@@ -20,7 +20,7 @@ This crosswalk joins helper axis multipliers to exact map × dimension × callsi
 - Helper profile present: **108/120**.
 - Numeric dimension multiplier present: **105/120**.
 - Target/supplemental multiplier distribution: **{"x1":83,"x4":9,"UNRESOLVED":15,"x16":13}**.
-- Exact query RAM domain + numeric multiplier composed into physical display candidates: **16** (`%`: 7, `rpm`: 9).
+- Exact query RAM domain + numeric multiplier composed into supported engineering/diagnostic display candidates: **15** (`%`: 7, diagnostic RPM display: 8).
 - ×4 rows: **9** across maps `0x9B2E, 0x9C2E, 0xA272, 0xA342, 0xA552, 0xAB22`.
 - ×16 rows: **13** across maps `0xCD56, 0x11FC4`.
 
@@ -57,10 +57,10 @@ A null or absent dimension field is **not** treated as ×1. For example, `sub_22
 
 ## 4. Physical-domain composition
 
-- `FFFF85DA` / exact mirror `FFFF85B2`: 12.5 RPM/count; a ×4 breakpoint helper yields `axis * 50 RPM`, while ×1 yields `axis * 12.5 RPM`.
+- `FFFF85DA` / exact mirror `FFFF85B2`: PID 0x0C serializer and SAE decode support a **diagnostic RPM display** of 12.5 RPM/count; a ×4 breakpoint helper yields `axis * 50 diagnostic RPM`. The physical timer/capture calibration remains unresolved.
 - `FFFF85AC`: where the exact query source is established as 3.125 RPM/count, ×16 yields `axis * 50 RPM`.
 - `FFFF84A4` / snapshot mirror `FFFF849A`: PID 0x43 display is approximately `raw * 200/255 %`; compose only when the exact reader consumes that byte and no caller transform changes it.
-- `FFFF85A4`: fixed-query-255 candidate after WO90089; never RPM.
+- `FFFF85A4`: fixed-query-255 candidate after WO90089; never RPM.\n- `FFFF85AC` / `FFFF85D4`: timer-rate-derived (`U16[FFFF8596] >> 4`) and mirrored by snapshot; hardware timebase/event identity and RPM conversion are unresolved. Do not label these 3.125 RPM/count.
 - `FFFF84B8`: AN27 NTC-derived/rescaled query. The target acquisition path is known, but the exact physical °C conversion remains conditional on board reference voltage and NTC curve semantics; no automatic °C promotion.
 - Unknown RAM operands and `FFFF8494 >> 8` remain raw query coordinates.
 
@@ -92,3 +92,8 @@ The exact helper contracts in the snapshot JSON have been corrected accordingly.
 One concrete physical composition is now established: at `0x6B6E0`, `R7=U16[FFFF859C+0x10]=U16[FFFF85AC]`; the corrected snapshot-domain register gives 3.125 RPM/count. With X ×16, that callsite's X axis is `axis*50 RPM`. The Y query is still the helper's stack `arg_0` and remains unresolved. WO90091 traces the remaining callsites and branch alternatives.
 
 **Source evidence:** annotated LST lines 26269–26295, 26847–26864, 27649–27680, 27690–27720; WO65131; WO65293; REC-000021; WO90089.
+
+
+## Addendum — FFFF85AC timer-rate domain correction (2026-12-05)
+
+The `0x6B6E0` query source is exact, but its physical unit is not RPM. WO65099 proves `FFFF85D4=U16[FFFF8596]>>4` and the snapshot copy maps that word to `FFFF85AC`. WO65092/WO65181 establish `FFFF8596` as reciprocal timer/counter-derived from `FFFF85E4`; the hardware timebase/event identity and RPM conversion are unresolved. The earlier `3.125 RPM/count` assumption is withdrawn. The X axis of `0x0CD56` remains helper ×16 in raw timer-rate query units only.
