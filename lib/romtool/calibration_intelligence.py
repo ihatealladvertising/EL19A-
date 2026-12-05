@@ -478,25 +478,35 @@ def build_pilot_bundle(root: str | Path) -> dict[str, Any]:
         else:
             instances_by_id[instance_id] = instance
         artifact = instance["artifact_id"]
-        artifacts[artifact] = {
+        artifact_row = artifacts.setdefault(artifact, {
             "artifact_id": artifact,
             "decoded_sha256": _text(row.get("rom_sha256")).lower(),
             "image_id": _text(row.get("image_id")),
-            "source_path": _text(row.get("source_file")),
-            "cohort": _text(row.get("cohort")),
-        }
+            "source_paths": [],
+            "cohorts": [],
+        })
+        source_path = _text(row.get("source_file"))
+        cohort = _text(row.get("cohort"))
+        if source_path and source_path not in artifact_row["source_paths"]:
+            artifact_row["source_paths"].append(source_path)
+        if cohort and cohort not in artifact_row["cohorts"]:
+            artifact_row["cohorts"].append(cohort)
         rom_ev = "ev:" + _text(row.get("rom_sha256")).lower()
-        evidence_by_id.setdefault(rom_ev, {
+        rom_evidence = evidence_by_id.setdefault(rom_ev, {
             "ev_id": rom_ev,
-            "source_path": _text(row.get("source_file")),
+            "source_path": source_path,
             "source_hash": _text(row.get("rom_sha256")).lower(),
             "evidence_class": "target",
             "extraction_method": "WO90015 exact endpoint evidence",
             "observation": "decoded ROM image identified by SHA-256; table observations are linked by tblobs ID",
             "confidence": "high",
             "status": "verified",
-            "links": {"image_id": _text(row.get("image_id"))},
+            "links": {"image_ids": [], "source_paths": []},
         })
+        if _text(row.get("image_id")) and _text(row.get("image_id")) not in rom_evidence["links"]["image_ids"]:
+            rom_evidence["links"]["image_ids"].append(_text(row.get("image_id")))
+        if source_path and source_path not in rom_evidence["links"]["source_paths"]:
+            rom_evidence["links"]["source_paths"].append(source_path)
 
     xml_by_observation: dict[str, list[dict[str, Any]]] = {}
     xml_doc_records: dict[str, dict[str, Any]] = {}
@@ -506,20 +516,26 @@ def build_pilot_bundle(root: str | Path) -> dict[str, Any]:
         link = _xml_link(row)
         if link:
             ev_id = link["ev_id"]
-            xml_doc_records.setdefault(ev_id, {
+            xml_record = xml_doc_records.setdefault(ev_id, {
                 "ev_id": ev_id,
                 "source_path": _text(row.get("xml_source_path")),
                 "source_hash": _text(row.get("xml_source_sha256")).lower(),
                 "evidence_class": "donor",
                 "extraction_method": "WO90015 XML declaration crosswalk",
-                "observation": "donor declaration {}; not target proof".format(_text(row.get("xml_doc_id"))),
+                "observation": "donor declaration metadata; not target proof",
                 "confidence": "observed",
                 "status": "declaration_only",
-                "links": {
-                    "xml_doc_id": _text(row.get("xml_doc_id")),
-                    "independence_class": _independence(row.get("xml_independence_class")),
-                },
+                "links": {"xml_doc_ids": [], "independence_classes": [], "source_paths": []},
             })
+            doc_id = _text(row.get("xml_doc_id"))
+            independence_class = _independence(row.get("xml_independence_class"))
+            xml_path = _text(row.get("xml_source_path"))
+            if doc_id and doc_id not in xml_record["links"]["xml_doc_ids"]:
+                xml_record["links"]["xml_doc_ids"].append(doc_id)
+            if independence_class not in xml_record["links"]["independence_classes"]:
+                xml_record["links"]["independence_classes"].append(independence_class)
+            if xml_path and xml_path not in xml_record["links"]["source_paths"]:
+                xml_record["links"]["source_paths"].append(xml_path)
 
     candidates_by_id: dict[str, dict[str, Any]] = {}
     pair_rows_enriched: list[dict[str, Any]] = []
@@ -583,8 +599,16 @@ def build_pilot_bundle(root: str | Path) -> dict[str, Any]:
     candidates = [candidates_by_id[key] for key in sorted(candidates_by_id)]
     instances = [instances_by_id[key] for key in sorted(instances_by_id)]
     artifact_rows = [artifacts[key] for key in sorted(artifacts)]
+    for row in artifact_rows:
+        row["source_paths"] = sorted(row["source_paths"])
+        row["cohorts"] = sorted(row["cohorts"])
     evidence_records = [evidence_by_id[key] for key in sorted(evidence_by_id)]
     evidence_records.extend(xml_doc_records[key] for key in sorted(xml_doc_records))
+    for record in evidence_records:
+        links = record.get("links") or {}
+        for key, value in list(links.items()):
+            if isinstance(value, list):
+                links[key] = sorted(value)
 
     evidence_link_rows: list[dict[str, Any]] = []
     for instance in instances:
