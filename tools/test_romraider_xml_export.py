@@ -1257,6 +1257,7 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
         self.assertEqual(load.attrib["units"], "%")
         self.assertEqual(load.attrib["expression"], "x*0.390625")
         self.assertEqual(load.attrib["to_byte"], "x/0.390625")
+        self.assertEqual(load.attrib["name"], a0f2_x.attrib["scaling"])
         self.assertIn("[P;", a0f2_x.attrib["name"])
         self.assertIn("FFFF84A4", a0f2_x.attrib["name"])
         self.assertIn("FFFF85D1", axis_by_type(a0f2, "Static Y Axis").attrib["name"])
