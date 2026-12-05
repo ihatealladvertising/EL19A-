@@ -448,6 +448,12 @@ def build_pilot_bundle(root: str | Path) -> dict[str, Any]:
         raise ValueError("WO90015 summary unexpectedly asserts semantic equivalence")
     if int(validation.get("xml_target_proof_true_rows", 0)) != 0:
         raise ValueError("WO90015 summary unexpectedly promotes XML to target proof")
+    if any(_bool(row.get("semantic_equivalence_asserted")) is True for row in pair_rows):
+        raise ValueError("a WO90015 pair row asserts semantic equivalence; refusing promotion")
+    if any(_bool(row.get("calibration_semantics_promoted")) is True for row in pair_rows):
+        raise ValueError("a WO90015 pair row promotes calibration semantics; refusing promotion")
+    if any(_bool(row.get("is_target_proof")) is True for row in xml_rows):
+        raise ValueError("an XML declaration row is marked target proof; refusing promotion")
 
     endpoint_by_observation: dict[str, dict[str, Any]] = {}
     instances_by_id: dict[str, dict[str, Any]] = {}
