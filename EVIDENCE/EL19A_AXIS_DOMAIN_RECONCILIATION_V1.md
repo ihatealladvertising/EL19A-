@@ -46,9 +46,11 @@ No PID label was propagated unless the target reader consumes that same source c
 
 ## 3. Map-by-dimension decisions
 
+The three ignition-family placements are included as a positive control: all three use the same target reader family and the same proven PID-derived display axes. The RAM crosswalk's older generic note that RPM is not promoted is superseded for these specific reader/caller paths by the direct PID serializer arithmetic and the target ×4 breakpoint comparison documented in WO65245, WO90062 and FND-000041.
+
 | Map | Dimension | Exact query | Current v6 | Reconciliation |
 |---|---|---|---|---|
-| 0x0A0E2 | X | U8[FFFF849A] | Load % ×200/255 | Retain provisional PID-0x43-derived display; FFFF849A is snapshot copy of FFFF84A4. |
+| 0x09B2E/0x09C2E/0x09DAE | X | U8[FFFF849A] | Load % ×200/255 | Retain target-supported PID-0x43 display; exact snapshot copy and raw reader use. |\n| 0x09B2E/0x09C2E/0x09DAE | Y | U16[FFFF85B2] | RPM ×50 | Retain target-supported PID-0x0C display; exact snapshot copy and ×4 reader comparison. |\n| 0x0A0E2 | X | U8[FFFF849A] | Load % ×200/255 | Retain provisional PID-0x43-derived display; FFFF849A is snapshot copy of FFFF84A4. |
 | 0x0A0E2 | Y | U8[FFFF85A4] | RPM ×50 | **Correct to raw.** Producer unresolved; do not transfer A272 RPM scaling across a shared ROM axis address. |
 | 0x0A272 | X | U8[FFFF84A4] | Load % ×200/255 | Retain provisional PID-0x43-derived display; direct source byte. |
 | 0x0A272 | Y | U16[FFFF85DA] | RPM ×50 | Retain. PID 0x0C encoding gives 12.5 RPM/count; target reader compares stored breakpoints ×4, net x50 RPM. |
