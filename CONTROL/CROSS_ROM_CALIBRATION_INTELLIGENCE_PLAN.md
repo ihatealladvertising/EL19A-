@@ -392,3 +392,12 @@ The historical six-task list above is superseded by current structured WO metada
 The graph adapter remains the single Phase B graph engine. Directional `query_instance`/`donor_instance` references are now supported in the generic registry, and tests cover directional matched/unmatched references, many-to-many concept-instance cardinality, duplicate source rows, XML independence classes, and explicit retention of unavailable axis evidence. Broad CI on commit `9a5e77869c0c1ffcbf41ec2461b4e87e6f0725c3` passed 503 tests (2 skipped); the pinned pilot suite passed 5/5.
 
 Two CI graph artifacts from runs `47465082274` and `47523845067` produced byte-identical six-file output sets and identical pilot/graph deterministic IDs. This is corroborating reproducibility evidence only. **WO90074 remains the authoritative local replay/publication/readback handoff** and is currently `IN_PROGRESS`; do not close WO90073 until its six repository files and exact hashes are fetched back.
+
+
+### Phase B pilot closeout — 2026-12-05
+
+**WO90073 and WO90074 are CLOSED.** The seven-image WO90015 calibration-intelligence bundle and graph are published under `EVIDENCE/calibration_intelligence/pilot_wo90015/`. Two local executions produced identical output hashes; all six files and the execution report were read back from main. Broad CI on `9a5e77869c0c1ffcbf41ec2461b4e87e6f0725c3` passed 503 tests (2 skipped), including 5/5 pinned pilot tests.
+
+The pilot retains 1,471 unresolved symmetric peer candidates across seven images, 1,091 instances and 9,517 XML declaration links. It promotes no physical semantics and emits no concepts, lineage edges or change events. 577 axis-storage descriptors exist, but raw axis bytes, decoded knots and axis placement remain absent. The output is a deterministic structural evidence graph, not a calibration equivalence decision.
+
+The graph files are 55.4 MB nodes and 63.9 MB edges; downstream consumers should stream JSONL rather than load the complete graph into memory by default.
