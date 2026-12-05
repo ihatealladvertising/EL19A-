@@ -385,3 +385,10 @@ The historical six-task list above is superseded by current structured WO metada
 - Metadata validation `47462456381` on commit `a5d44d555f2a96399744390102b2d3f4f832bdf0`: SUCCESS.
 - **WO90074** is OPEN for local execution/publication of the actual bundle and graph files; WO90073 remains IN_PROGRESS until those artifacts are read back.
 - **WO90075** is OPEN for local triage of the 15 unresolved Reader Trace call observations from the current façade run. This is a separate scanner-quality task; it must not duplicate the active WO90064 MBT/fresh-air trace or closed ignition/fueling work.
+
+
+### Phase B contract review and artifact replay checkpoint — 2026-12-05
+
+The graph adapter remains the single Phase B graph engine. Directional `query_instance`/`donor_instance` references are now supported in the generic registry, and tests cover directional matched/unmatched references, many-to-many concept-instance cardinality, duplicate source rows, XML independence classes, and explicit retention of unavailable axis evidence. Broad CI on commit `9a5e77869c0c1ffcbf41ec2461b4e87e6f0725c3` passed 503 tests (2 skipped); the pinned pilot suite passed 5/5.
+
+Two CI graph artifacts from runs `47465082274` and `47523845067` produced byte-identical six-file output sets and identical pilot/graph deterministic IDs. This is corroborating reproducibility evidence only. **WO90074 remains the authoritative local replay/publication/readback handoff** and is currently `IN_PROGRESS`; do not close WO90073 until its six repository files and exact hashes are fetched back.
