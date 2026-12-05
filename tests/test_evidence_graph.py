@@ -83,6 +83,15 @@ class EvidenceGraphTests(unittest.TestCase):
                 }],
             },
             {
+                "source_id": "directional-candidates",
+                "source_hash": "6" * 64,
+                "records": [{
+                    "candidate_id": "calrec:directional",
+                    "query_instance": "calinst:a",
+                    "donor_instance": "calinst:missing",
+                }],
+            },
+            {
                 "source_id": "edges",
                 "source_hash": "4" * 64,
                 "records": [{
@@ -101,8 +110,14 @@ class EvidenceGraphTests(unittest.TestCase):
         self.assertIn("recognition_candidate", node_types)
         self.assertIn("calibration_lineage_edge", node_types)
         self.assertIn("calibration_change_event", node_types)
-        self.assertGreaterEqual(snapshot["manifest"]["resolved_reference_count"], 4)
-        self.assertGreaterEqual(snapshot["manifest"]["unmatched_reference_count"], 2)
+        self.assertGreaterEqual(snapshot["manifest"]["resolved_reference_count"], 5)
+        self.assertGreaterEqual(snapshot["manifest"]["unmatched_reference_count"], 3)
+        query_refs = [e for e in snapshot["edges"] if e.get("reference_field") == "query_instance"]
+        donor_refs = [e for e in snapshot["edges"] if e.get("reference_field") == "donor_instance"]
+        self.assertEqual(len(query_refs), 1)
+        self.assertEqual(query_refs[0]["status"], "resolved")
+        self.assertEqual(len(donor_refs), 1)
+        self.assertEqual(donor_refs[0]["status"], "unmatched")
 
     def test_hash_mismatch_becomes_explicit_unavailable_source(self):
         snapshot = build_graph_snapshot([{

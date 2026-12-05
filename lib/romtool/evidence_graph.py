@@ -36,6 +36,8 @@ REFERENCE_FIELDS = {
     "superseded_part_number_id": "nissan_catalogue_part_number",
     "instance_a": "calibration_instance",
     "instance_b": "calibration_instance",
+    "query_instance": "calibration_instance",
+    "donor_instance": "calibration_instance",
     "instances": "calibration_instance",
     "before_instance": "calibration_instance",
     "after_instance": "calibration_instance",
