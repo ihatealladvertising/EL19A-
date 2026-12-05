@@ -50,7 +50,7 @@ Build-time structural checks and exact remote readback passed. A dedicated regre
 ## GitHub Actions result
 
 - Preliminary workflow: run #470 (`47554857859`), head commit `4fe01f70de11f648b7fd559f277aedc8f650829d`, passed the v4 regression before the two suffixed 0x0D8D6 labels were corrected.
-- Final XML/test correction is in commit `c1ea5ab267655990946a1711b7c0645e59b8afd1`; workflow run #471 (`47555153532`) is the acceptance run for all 152 labels and the expanded regression.
+- Final XML/test correction is in commit `c1ea5ab267655990946a1711b7c0645e59b8afd1`; workflow run #471 (`47555153532`) is the acceptance run for all 152 labels and the expanded regression, and `test_tunable_v4_labels_all_static_grids_without_changing_axis_data` passed.
 - The preceding v3 regression `test_tunable_v3_expands_non_ignition_axes_and_preserves_ignition_axes` also passed.
-- Overall workflow conclusion: FAILURE — 519 tests run, one unrelated existing failure in `tools/test_sh705x_discovery_v2.py:231`, `test_opt_in_enhanced_call_window_vs_untouched_baseline` (expected `base_calls[0]["table"] is None`, received `36864`). No v3/v4 RomRaider XML regression failed. Five tests were skipped.
+- Final acceptance run #471 (`47555153532`) completed with the v4 regression passing. Overall workflow conclusion remains FAILURE — 519 tests run, one unrelated existing failure in `tools/test_sh705x_discovery_v2.py:231`, `test_opt_in_enhanced_call_window_vs_untouched_baseline` (expected `base_calls[0]["table"] is None`, received `36864`). No v3/v4 RomRaider XML regression failed. Five tests were skipped.
 - Do not describe the broad CI workflow as green. The XML-specific regression status is PASS; the broader repository suite remains blocked by the independent discovery-v2 failure.
