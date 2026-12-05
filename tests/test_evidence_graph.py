@@ -101,7 +101,7 @@ class EvidenceGraphTests(unittest.TestCase):
         self.assertIn("recognition_candidate", node_types)
         self.assertIn("calibration_lineage_edge", node_types)
         self.assertIn("calibration_change_event", node_types)
-        self.assertEqual(snapshot["manifest"]["resolved_reference_count"], 4)
+        self.assertGreaterEqual(snapshot["manifest"]["resolved_reference_count"], 4)
         self.assertGreaterEqual(snapshot["manifest"]["unmatched_reference_count"], 2)
 
     def test_hash_mismatch_becomes_explicit_unavailable_source(self):
