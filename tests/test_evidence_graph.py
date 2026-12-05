@@ -26,6 +26,36 @@ class EvidenceGraphTests(unittest.TestCase):
         object_nodes = [n for n in first["nodes"] if n["node_type"] == "calibration_object"]
         self.assertEqual(len(object_nodes), 1)
 
+    def test_many_to_many_concept_instance_references_are_preserved(self):
+        snapshot = build_graph_snapshot([
+            {
+                "source_id": "instances",
+                "source_hash": "a" * 64,
+                "records": [
+                    {"instance_id": "calinst:one"},
+                    {"instance_id": "calinst:two"},
+                ],
+            },
+            {
+                "source_id": "concepts",
+                "source_hash": "b" * 64,
+                "records": [
+                    {"concept_id": "calcon:one", "instances": ["calinst:one", "calinst:two"]},
+                    {"concept_id": "calcon:two", "instances": ["calinst:one", "calinst:two"]},
+                ],
+            },
+        ])
+        concept_refs = [
+            edge for edge in snapshot["edges"]
+            if edge.get("reference_field", "").startswith("instances[")
+        ]
+        self.assertEqual(len(concept_refs), 4)
+        self.assertTrue(all(edge["status"] == "resolved" for edge in concept_refs))
+        concept_ids = {node["node_id"] for node in snapshot["nodes"] if node["node_type"] == "calibration_concept"}
+        instance_ids = {node["node_id"] for node in snapshot["nodes"] if node["node_type"] == "calibration_instance"}
+        self.assertEqual(concept_ids, {"calcon:one", "calcon:two"})
+        self.assertEqual(instance_ids, {"calinst:one", "calinst:two"})
+
     def test_unmatched_references_are_retained(self):
         snapshot = build_graph_snapshot([{
             "source_id": "reader",

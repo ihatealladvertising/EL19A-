@@ -6,6 +6,7 @@ from lib.romtool.calibration_intelligence import (
     DIMENSIONS,
     _candidate_id,
     _instance_from_endpoint,
+    _xml_link,
     build_pilot_bundle,
     write_pilot_outputs,
 )
@@ -49,6 +50,20 @@ class CalibrationIntelligencePilotTests(unittest.TestCase):
             _candidate_id("calinst:a", "calinst:b", "exact_payload_and_geometry", "directional"),
             _candidate_id("calinst:b", "calinst:a", "exact_payload_and_geometry", "directional"),
         )
+
+    def test_xml_link_preserves_independence_class_and_source_provenance(self):
+        for index, independence in enumerate(("independent", "near_duplicate", "inherited_xml", "copied_a2l", "unknown")):
+            link = _xml_link({
+                "xml_source_sha256": ("%x" % (index + 1)) * 64,
+                "xml_independence_class": independence,
+                "xml_independence_tags": "fixture classification",
+                "xml_doc_id": "xml:fixture-{}".format(index),
+                "xml_source_path": "fixture-{}.xml".format(index),
+            })
+            self.assertEqual(link["source_independence"], independence)
+            self.assertEqual(link["independence_reason"], "fixture classification")
+            self.assertEqual(link["source_record_id"], "xml:fixture-{}".format(index))
+            self.assertEqual(link["source_path"], "fixture-{}.xml".format(index))
 
     def test_pinned_wo90015_pilot_preserves_denominators_and_nonclaims(self):
         pilot = build_pilot_bundle(self.root)
