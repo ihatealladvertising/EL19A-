@@ -7,9 +7,11 @@
 **Operational authority:** `CONTROL/active_work_orders.md`  
 **Work-order ownership:** ChatGPT — coordinator/integrator, outside Worker 1/2/3 lanes
 
-## Release-gate clarification — effective immediately
+## Release-gate clarification — effective immediately (amended 2026-12-05)
 
-This axis-completion workstream improves physical interpretation and practical tuneability; it is **not an all-or-nothing prerequisite for publishing the EL19A definition**. Structurally established maps and curves may be included in rolling definition releases with raw values, raw query axes or explicitly labelled sample indices while WO70079–WO70081 continue. Complete physical-axis closure for every object is not required before a useful release. Apply [DEFINITION_PROGRESS_POLICY.md](DEFINITION_PROGRESS_POLICY.md): unresolved physical meaning is an enrichment task, not a reason to HOLD a structurally valid calibration.
+This axis-completion workstream improves physical interpretation and practical tuneability; it is **not an all-or-nothing prerequisite for publishing the EL19A definition**. Structurally established maps and curves may be included in rolling definition releases with raw values, raw query axes or explicitly labelled sample indices while remaining semantic work continues. Furthermore, per `CONTROL/DEFINITION_PROGRESS_POLICY.md` **§9 (2026-12-05)**:
+- **1-hop RAM snapshot-alias & shift propagation (`sub_20DCE`)** (`FFFF85C4->859C`, `FFFF8534->84D4`, `FFFF84A4->849A` + `×1`/`×4`/`×16` helper shifts) establishes target RPM, Absolute Load, and Temperature axes across dependent tables without repeating per-table upstream traces.
+- Convergent **same-architecture SH7058** axis evidence (`23710-EE310` with `105` exact+axes, `23710-8W83B`, `23710-EL13A`, `CF48D`, V6/Juke A2Ls) should be promoted under `[SH7058-CONSENSUS]` / `[P]` rather than stripped to `Axis_Raw`. Cross-arch M4R Pearson shape-only matches (`0/44` declared axes) must **not** be transferred.
 
 ## 1. Decision and independence
 
@@ -49,11 +51,11 @@ For each unresolved map and curve, trace enough of the target reader path to cla
 
 Only publish physical axis labels, engineering units or conversions when the target-side arithmetic supports them. If not, retain raw values and an honestly labelled raw/index/query domain. A reader's dynamic query must not be replaced with a plausible donor breakpoint vector.
 
-## 3. Evidence hierarchy and donor use
+## 3. Evidence hierarchy and donor use (amended 2026-12-05)
 
-**Target ROM and target reader evidence are authoritative.** CF48D, CF49A, V6, Juke, Tiida/C12W, Renault/M4R and other Nissan definitions are targeted discovery and cross-check sources only. A donor can identify a candidate axis layout, conversion formula, naming family, storage convention or likely reader pattern. It cannot establish EL19A address, raw contents, physical domain, scale or semantic role without a confirming EL19A target path.
+**Target ROM, `sub_20DCE` snapshot-bank proofs, and SH7058-native structural consensus govern working XML axes.** Once a target bank producer (such as OBD PID `0x0C` RPM at `FFFF85DA -> FFFF85B2/A9/A4`, OBD `0x43` Load at `FFFF84A4 -> FFFF849A`, or AN27/AN31 NTC channels in `FFFF8534 -> FFFF84D4`) is verified, every map/curve indexing that mirrored struct inherits that physical axis domain scaled by its reader helper shift (`×1`, `×4`, `×16`).
 
-Every donor comparison must record exact donor source path, ROM/FID/ECUID identity where available, source hash, object/axis addresses, match basis (exact address, exact payload, same geometry, symbol relation, reader/helper family or scaling formula) and limitations. Keep cross-architecture donors separately typed. No majority vote, name match, same-shape match or payload similarity may silently promote target semantics.
+For tables without a direct OBD/Consult sink trace yet, **same-architecture SH7058** donors (`CF48D`, `23710-EE310`, `23710-8W83B`, `23710-EL13A`, V6 `64811000p2_m.a2l`, Juke `RFCC_2XHK19BDF1.a2l`) may supply working `[SH7058-CONSENSUS]` / `[P]` axis labels and scalings when payload/bracket/geometry and target caller arithmetic agree without contradiction (`is_target_proof=False` retained in metadata). Cross-architecture Renault/M4R shape-only matches must stay isolated and never overwrite SH7058 axes.
 
 ## 4. Inputs and frozen boundaries
 

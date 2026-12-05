@@ -1,0 +1,60 @@
+kind	target_addr	dim	helper	shift	axis_addr	query_ram	domain_name	unit	axis_formula	proof_anchor
+MAP	0x9b2e	X	sub_22CB8	1	0x0E4AC	0xFFFF849A	Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	sub_20DCE@0x20E36 <- 0xFFFF84A4
+MAP	0x9b2e	X	sub_22CB8	1	0x0E4AC	0xFFFF849A	Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	sub_20DCE@0x20E36 <- 0xFFFF84A4
+MAP	0x9b2e	X	sub_22CB8	1	0x0E4AC	0xFFFF849A	Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	sub_20DCE@0x20E36 <- 0xFFFF84A4
+MAP	0x9b2e	Y	sub_22CB8	4	0x0E4BC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0x9b2e	Y	sub_22CB8	4	0x0E4BC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0x9b2e	Y	sub_22CB8	4	0x0E4BC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0x9c2e	X	sub_22CB8	1	0x0E4AC	0xFFFF849A	Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	sub_20DCE@0x20E36 <- 0xFFFF84A4
+MAP	0x9c2e	Y	sub_22CB8	4	0x0E4BC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0xa0e2	X	sub_22B44	1	0x0E002	0xFFFF849A	Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	sub_20DCE@0x20E36 <- 0xFFFF84A4
+MAP	0xa0e2	Y	sub_22B44	1	0x0E006	0xFFFF85A4	Engine Speed Coarse (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)
+MAP	0xa0f2	X	sub_22AB8	1	0,32,64,96,128,160,192,224	0xFFFF84A4	Absolute Engine Load / Base Fuel Schedule (BFS)	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	OBD 0x43 @0xB9AEE (shll -> 2*U8*100/255)
+MAP	0xa272	X	sub_22BC0	1	0x0E002	0xFFFF84A4	Absolute Engine Load / Base Fuel Schedule (BFS)	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	OBD 0x43 @0xB9AEE (shll -> 2*U8*100/255)
+MAP	0xa272	Y	sub_22BC0	4	0x0E006	0xFFFF85DA	Engine Speed (RPM)	rpm	x * 50 RPM	OBD 0x0C @0xB9062 (mulu 50) + Consult 0x1201
+MAP	0xa412	Y	sub_22AB8	1	0,32,64,96,128,160,192,224	0xFFFF84B8	Throttle / Pedal Rescaled Index [Snapshot]	% / raw	mirror of FFFF84BF (note: sub_5C474 also writes)	sub_20DCE@0x20ECC <- 0xFFFF84BF
+MAP	0xa8a2	Y	sub_22AB8	1	0,32,64,96,128,160,192,224	0xFFFF84B8	Throttle / Pedal Rescaled Index [Snapshot]	% / raw	mirror of FFFF84BF (note: sub_5C474 also writes)	sub_20DCE@0x20ECC <- 0xFFFF84BF
+MAP	0xab22	Y	sub_22C38	4	0x0E24D	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0xadf2	Y	sub_22C00	1	0x0F4AE	0xFFFF85A4	Engine Speed Coarse (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)
+MAP	0xaff2	X	sub_22B44	1	0x0E5C8	0xFFFF85A4	Engine Speed Coarse (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)
+MAP	0xaff2	Y	sub_22B44	1	0x0E5CC	0xFFFF85A4	Engine Speed Coarse (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)
+MAP	0xb012	Y	sub_22DA8	1	0x0E0BE	0xFFFF85A4	Engine Speed Coarse (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)
+MAP	0xb112	Y	sub_22DA8	1	0x0E0BE	0xFFFF85A4	Engine Speed Coarse (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)
+MAP	0xb212	Y	sub_22DA8	1	0x0E0BE	0xFFFF85A4	Engine Speed Coarse (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)
+MAP	0xb756	X	sub_22CF8	1	0x0FCFC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 12.5 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0xb956	Y	sub_22D30	1	0x0FDAC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 12.5 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0xbb56	Y	sub_22D30	1	0x0F912	0xFFFF85AC	Engine Speed Hi-Res (RPM) [Snapshot]	rpm	x * 3.125 RPM	sub_20DCE@0x20F08 <- 0xFFFF85D4
+MAP	0xd456	Y	sub_22D30	1	0x1133A	0xFFFF84FE	Consult Mode 22 CID 0x121A [Snapshot]	raw	mirror of FFFF855E	sub_20DCE@0x20EF0 <- 0xFFFF855E
+MAP	0x121c4	Y	sub_230B0	1	0x12E18	0xFFFF84FE	Consult Mode 22 CID 0x121A [Snapshot]	raw	mirror of FFFF855E	sub_20DCE@0x20EF0 <- 0xFFFF855E
+MAP	0x9dae	X	sub_22CB8	1	0x0E4AC	0xFFFF849A	Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	sub_20DCE@0x20E36 <- 0xFFFF84A4
+MAP	0x9dae	X	sub_22CB8	1	0x0E4AC	0xFFFF849A	Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	sub_20DCE@0x20E36 <- 0xFFFF84A4
+MAP	0x9dae	Y	sub_22CB8	4	0x0E4BC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0x9dae	Y	sub_22CB8	4	0x0E4BC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0xaf72	X		1	0x0F49E	0xFFFF85A4	Engine Speed Coarse (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)
+MAP	0xb7d6	X	sub_22CF8	1	0x0FCFC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 12.5 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0xb7d6	X	sub_22CF8	1	0x0FCFC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 12.5 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0x9b2e	X	sub_22CB8	1	0x0E4BC	0xFFFF849A	Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	sub_20DCE@0x20E36 <- 0xFFFF84A4
+MAP	0x9b2e	X	sub_22CB8	1	0x0E4BC	0xFFFF849A	Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	sub_20DCE@0x20E36 <- 0xFFFF84A4
+MAP	0x9b2e	Y	sub_22CB8	4	0x0E4AC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0x9b2e	Y	sub_22CB8	4	0x0E4AC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0x9b2e	X	sub_22CB8	1	0x0E4BC	0xFFFF849A	Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	sub_20DCE@0x20E36 <- 0xFFFF84A4
+MAP	0x9b2e	X	sub_22CB8	1	0x0E4BC	0xFFFF849A	Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	sub_20DCE@0x20E36 <- 0xFFFF84A4
+MAP	0x9b2e	Y	sub_22CB8	4	0x0E4AC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0x9b2e	Y	sub_22CB8	4	0x0E4AC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0x9c2e	X	sub_22CB8	1	0x0E4BC	0xFFFF849A	Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	sub_20DCE@0x20E36 <- 0xFFFF84A4
+MAP	0x9c2e	X	sub_22CB8	1	0x0E4BC	0xFFFF849A	Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	sub_20DCE@0x20E36 <- 0xFFFF84A4
+MAP	0x9c2e	Y	sub_22CB8	4	0x0E4AC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0x9c2e	Y	sub_22CB8	4	0x0E4AC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0x9c2e	X	sub_22CB8	1	0x0E4BC	0xFFFF849A	Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	sub_20DCE@0x20E36 <- 0xFFFF84A4
+MAP	0x9c2e	X	sub_22CB8	1	0x0E4BC	0xFFFF849A	Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	sub_20DCE@0x20E36 <- 0xFFFF84A4
+MAP	0x9c2e	Y	sub_22CB8	4	0x0E4AC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0x9c2e	Y	sub_22CB8	4	0x0E4AC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0x9dae	X	sub_22CB8	1	0x0E4BC	0xFFFF849A	Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	sub_20DCE@0x20E36 <- 0xFFFF84A4
+MAP	0x9dae	X	sub_22CB8	1	0x0E4BC	0xFFFF849A	Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	sub_20DCE@0x20E36 <- 0xFFFF84A4
+MAP	0x9dae	Y	sub_22CB8	4	0x0E4AC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0x9dae	Y	sub_22CB8	4	0x0E4AC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0x9dae	X	sub_22CB8	1	0x0E4BC	0xFFFF849A	Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	sub_20DCE@0x20E36 <- 0xFFFF84A4
+MAP	0x9dae	X	sub_22CB8	1	0x0E4BC	0xFFFF849A	Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	sub_20DCE@0x20E36 <- 0xFFFF84A4
+MAP	0x9dae	Y	sub_22CB8	4	0x0E4AC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+MAP	0x9dae	Y	sub_22CB8	4	0x0E4AC	0xFFFF85B2	Engine Speed (RPM) [Snapshot]	rpm	x * 50 RPM	sub_20DCE@0x20F08 <- 0xFFFF85DA
+CURVE	0x0ebe8	X	sub_22EFC	1	0x0E09A	0xFFFF849A	Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]	%	raw * 200/255 % (approx raw * 0.78125 %, 128=100%)	sub_20DCE@0x20E36 <- 0xFFFF84A4

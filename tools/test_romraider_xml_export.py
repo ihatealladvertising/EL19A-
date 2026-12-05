@@ -342,6 +342,165 @@ class ConfidenceBarrierAndPreviewExportTests(unittest.TestCase):
         by_addr = {r["address_hex"]: r for r in res["resolved_candidates"]}
         self.assertFalse(by_addr["0x09200"]["axes"][0]["orientation_proven"])
 
+    def test_sh7058_consensus_quarantine_and_const_flat_separation(self):
+        rom = _synth_multi_helper_rom()
+        helpers = discover_helpers(rom)
+        calls = extract_calls(rom, helpers)
+        scan_doc = build_scan_export("synth_cons.bin", rom, helpers, calls)
+        cat = d2.to_per_address_catalogue(scan_doc)
+
+        cons_map = {
+            "0x09000": {
+                "name": "Target_AFR_Consensus",
+                "category": "Fueling // Target AFR",
+                "scaling": {
+                    "name": "AFR_Ratio",
+                    "units": "AFR",
+                    "expression": "x*0.1",
+                    "to_byte": "x/0.1",
+                    "format": "0.0",
+                    "storagetype": "uint16",
+                    "endian": "big",
+                },
+                "axes": {
+                    "axis1": {
+                        "name": "RPM_Axis",
+                        "scaling": {
+                            "name": "RPM_50",
+                            "units": "RPM",
+                            "expression": "x*50",
+                            "to_byte": "x/50",
+                            "format": "0",
+                            "storagetype": "uint8",
+                            "endian": "big",
+                        },
+                    }
+                },
+            },
+            "0x09020": {
+                "name": "id_knks_thd_add",
+                "quarantined_m4r": True,
+                "quarantine_reason": "M4R EMS3110 shape-only collision",
+            },
+        }
+        res = rxml.resolve_candidate_evidence(cat, sh7058_consensus=cons_map)
+        by_addr = {r["address_hex"]: r for r in res["resolved_candidates"]}
+        self.assertEqual(by_addr["0x09000"]["semantic_confidence"], "sh7058_consensus_lead")
+        self.assertEqual(by_addr["0x09000"]["export_eligibility"], "eligible_sh7058_consensus")
+        self.assertEqual(by_addr["0x09020"]["semantic_confidence"], "unknown_raw_only")
+        self.assertTrue(by_addr["0x09020"]["m4r_quarantined"])
+
+        # Strict defaults keep RAW_* + Raw_UWORD even if consensus passed to resolver
+        _, prov_def, val_def, _ = rxml.generate_romraider_preview(cat, res, rom_bytes=rom)
+        self.assertTrue(val_def["valid"])
+        self.assertEqual(val_def["summary"]["target_verified_count"], 0)
+        em_def = {t["address_hex"]: t for t in prov_def["emitted_tables"]}
+        self.assertTrue(em_def["0x09000"]["xml_name"].startswith("RAW_0x09000"))
+        self.assertEqual(em_def["0x09000"]["scaling"], "Raw_UWORD")
+
+        # Opt-in SH7058 consensus + constant/flat separation
+        xml_opt, prov_opt, val_opt, _ = rxml.generate_romraider_preview(
+            cat,
+            res,
+            rom_bytes=rom,
+            allow_sh7058_consensus=True,
+            separate_const_flat=True,
+            skip_trivial=False,
+        )
+        self.assertTrue(val_opt["valid"], val_opt)
+        self.assertEqual(val_opt["summary"]["target_verified_count"], 0)
+        self.assertEqual(val_opt["summary"]["sh7058_consensus_lead_count"], 1)
+        em_opt = {t["address_hex"]: t for t in prov_opt["emitted_tables"]}
+        self.assertEqual(em_opt["0x09000"]["name_source"], "sh7058_consensus")
+        self.assertEqual(em_opt["0x09000"]["scaling"], "AFR_Ratio")
+        self.assertIn("[SH7058-CONSENSUS]", em_opt["0x09000"]["xml_name"])
+        # Quarantined M4R entry stays raw
+        self.assertEqual(em_opt["0x09020"]["name_source"], "raw_placeholder")
+        self.assertEqual(em_opt["0x09020"]["scaling"], "Raw_UWORD")
+
+        root = ET.fromstring(xml_opt)
+        by_sa = {t.attrib["storageaddress"]: t for t in root.findall("./rom/table")}
+        self.assertEqual(by_sa["0x09020"].attrib["category"], "M4R Shape-Only Quarantined (Raw Only)")
+        self.assertEqual(by_sa["0x09300"].attrib["category"], "[System & Non-Tunable // Constant Surfaces]")
+        y_ax = by_sa["0x09000"].find("./table")
+        self.assertEqual(y_ax.attrib["name"], "RPM_Axis")
+        self.assertEqual(y_ax.attrib["scaling"], "RPM_50")
+
+    def test_protocol_profile_presets_and_reversibility(self):
+        rom = _synth_multi_helper_rom()
+        helpers = discover_helpers(rom)
+        calls = extract_calls(rom, helpers)
+        scan_doc = build_scan_export("synth_profiles.bin", rom, helpers, calls)
+        cat = d2.to_per_address_catalogue(scan_doc)
+
+        sh_cons = {
+            "0x09000": {
+                "name": "Target_AFR_Consensus",
+                "category": "Fueling // Target AFR",
+                "scaling": {
+                    "name": "AFR_Ratio",
+                    "units": "AFR",
+                    "expression": "x*0.1",
+                    "to_byte": "x/0.1",
+                    "format": "0.0",
+                    "storagetype": "uint16",
+                    "endian": "big",
+                },
+                "axes": {
+                    "axis1": {
+                        "name": "RPM_Axis",
+                        "scaling": {
+                            "name": "RPM_50",
+                            "units": "RPM",
+                            "expression": "x*50",
+                            "to_byte": "x/50",
+                            "format": "0",
+                            "storagetype": "uint8",
+                            "endian": "big",
+                        },
+                    }
+                },
+            }
+        }
+        res = rxml.resolve_candidate_evidence(cat, sh7058_consensus=sh_cons)
+
+        # Profile A: pre-dec5-conservative enforces strict raw mode and rejects consensus flags
+        xml_a, prov_a, val_a, _ = rxml.generate_romraider_preview(
+            cat, res, rom_bytes=rom, protocol_profile="pre-dec5-conservative"
+        )
+        self.assertEqual(prov_a["protocol_profile"], "pre-dec5-conservative")
+        self.assertEqual(val_a["summary"]["protocol_profile"], "pre-dec5-conservative")
+        self.assertEqual(val_a["summary"]["target_verified_count"], 0)
+        root_a = ET.fromstring(xml_a)
+        by_sa_a = {t.attrib["storageaddress"]: t for t in root_a.findall("./rom/table")}
+        self.assertTrue(by_sa_a["0x09000"].attrib["name"].startswith("RAW_0x09000"))
+        self.assertNotEqual(
+            by_sa_a["0x09300"].attrib["category"],
+            "[System & Non-Tunable // Constant Surfaces]",
+        )
+        with self.assertRaises(ValueError):
+            rxml.generate_romraider_preview(
+                cat,
+                res,
+                rom_bytes=rom,
+                protocol_profile="pre-dec5-conservative",
+                allow_sh7058_consensus=True,
+            )
+
+        # Profile B: dec5-shift enables SH7058 consensus + [CONST/FLAT] quarantine automatically
+        xml_b, prov_b, val_b, _ = rxml.generate_romraider_preview(
+            cat, res, rom_bytes=rom, protocol_profile="dec5-shift"
+        )
+        self.assertEqual(prov_b["protocol_profile"], "dec5-shift")
+        self.assertEqual(val_b["summary"]["protocol_profile"], "dec5-shift")
+        root_b = ET.fromstring(xml_b)
+        by_sa_b = {t.attrib["storageaddress"]: t for t in root_b.findall("./rom/table")}
+        self.assertIn("[SH7058-CONSENSUS]", by_sa_b["0x09000"].attrib["name"])
+        self.assertEqual(
+            by_sa_b["0x09300"].attrib["category"],
+            "[System & Non-Tunable // Constant Surfaces]",
+        )
+
 
 class ValidatorSafetyAndCliTests(unittest.TestCase):
     def test_validator_errors_warnings_calibrations_guard_and_strict_preserve(self):

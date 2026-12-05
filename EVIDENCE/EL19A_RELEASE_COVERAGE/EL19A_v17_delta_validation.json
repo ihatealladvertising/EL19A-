@@ -108,11 +108,11 @@
   "status": "success",
   "v16_git_blob_sha1": "4af3438b98de20148c5d3df326a815ab98d593ab",
   "v16_objects_unchanged": true,
-  "v16_path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\CALIBRATIONS\\EL19A_release1_conservative_v16.xml",
+  "v16_path": "/app/applet/CALIBRATIONS/EL19A_release1_conservative_v16.xml",
   "v16_top_level_count": 273,
   "v17_all_table_element_count": 789,
   "v17_git_blob_sha1": "1eecfda42c828032e6635e78249cc685025b1755",
-  "v17_path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\CALIBRATIONS\\EL19A_release1_conservative_v17.xml",
+  "v17_path": "/app/applet/CALIBRATIONS/EL19A_release1_conservative_v17.xml",
   "v17_top_level_count": 375,
   "v17_unique_storage_address_count": 375
 }

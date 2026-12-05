@@ -19,6 +19,7 @@ if str(_REPO_ROOT) not in sys.path:
 from tools.sh705x_semantic_context import (  # noqa: E402
     build_semantic_context_report,
     classify_cal_scalar_candidates,
+    detect_ram_snapshot_aliases,
     extract_binary_function_contexts,
     join_index_semantics,
     load_index_semantic_tables,
@@ -314,6 +315,120 @@ class SemanticContextTests(unittest.TestCase):
             loaded = json.loads(out_path.read_text(encoding="utf-8"))
             self.assertEqual(loaded["schema"], "sh705x-semantic-context-v1")
             self.assertGreaterEqual(loaded["summary"]["function_count"], 2)
+
+    def test_ram_snapshot_aliases_and_obd_propagation(self) -> None:
+        rom = bytearray(_make_blank_rom(0x30000))
+        # Helper at 0x02100: bytewise memcpy pattern (@r2+ -> @r1)
+        # mov.b @r2+, r0 (0x6024); mov.b r0, @r1 (0x2100); rts (0x000B); nop (0x0009)
+        for off, word in enumerate((0x6024, 0x2100, 0x000B, 0x0009)):
+            _put_u16(rom, 0x02100 + off * 2, word)
+
+        # Fake dispatch table at 0x02200 (not a RAM copy helper)
+        _put_u16(rom, 0x02200, 0x000B)
+        _put_u16(rom, 0x02202, 0x0009)
+
+        # Function S at 0x20200:
+        # 20200: 4F22  sts.l pr, @-r15
+        # 20202: D00A  mov.l @(0x2022C), r0 -> 0xFFFF1000 (GBR)
+        # 20204: 401E  ldc r0, gbr
+        # 20206: C408  mov.b @(8, gbr), r0 -> reads 0xFFFF1008
+        # 20208: C030  mov.b r0, @(0x30, gbr) -> scalar mirror 0xFFFF1008 -> 0xFFFF1030
+        # 2020A: D209  mov.l @(0x20230), r2 -> 0xFFFF1008 (src)
+        # 2020C: D109  mov.l @(0x20234), r1 -> 0xFFFF1020 (dst)
+        # 2020E: D30A  mov.l @(0x20238), r3 -> 0x00002100 (memcpy helper)
+        # 20210: 430B  jsr @r3
+        # 20212: E004  mov #4, r0  (delay slot sets length=4 BEFORE call!)
+        # 20214: 000B  rts
+        # 20216: 0009  nop
+        snap_words = [
+            (0x20200, 0x4F22),
+            (0x20202, 0xD00A),
+            (0x20204, 0x401E),
+            (0x20206, 0xC408),
+            (0x20208, 0xC030),
+            (0x2020A, 0xD209),
+            (0x2020C, 0xD109),
+            (0x2020E, 0xD30A),
+            (0x20210, 0x430B),
+            (0x20212, 0xE004),
+            (0x20214, 0x000B),
+            (0x20216, 0x0009),
+        ]
+        for pc, word in snap_words:
+            _put_u16(rom, pc, word)
+        _put_u32(rom, 0x2022C, 0xFFFF1000)
+        _put_u32(rom, 0x20230, 0xFFFF1008)
+        _put_u32(rom, 0x20234, 0xFFFF1020)
+        _put_u32(rom, 0x20238, 0x00002100)
+
+        # Lookup function L at 0x20300 reading snapshot destination 0xFFFF1020
+        # 20300: 4F22  sts.l pr, @-r15
+        # 20302: D005  mov.l @(0x20318), r0 -> 0xFFFF1000 (GBR)
+        # 20304: 401E  ldc r0, gbr
+        # 20306: C510  mov.w @(0x20, gbr), r0 -> reads 0xFFFF1020
+        # 20308: D304  mov.l @(0x2031C), r3 -> 0x00002200 (lookup helper)
+        # 2030A: 430B  jsr @r3  <-- call site 0x2030A
+        # 2030C: 0009  nop
+        # 2030E: 000B  rts
+        # 20310: 0009  nop
+        for pc, word in (
+            (0x20300, 0x4F22),
+            (0x20302, 0xD005),
+            (0x20304, 0x401E),
+            (0x20306, 0xC510),
+            (0x20308, 0xD304),
+            (0x2030A, 0x430B),
+            (0x2030C, 0x0009),
+            (0x2030E, 0x000B),
+            (0x20310, 0x0009),
+        ):
+            _put_u16(rom, pc, word)
+        _put_u32(rom, 0x20318, 0xFFFF1000)
+        _put_u32(rom, 0x2031C, 0x00002200)
+
+        rom_bytes = bytes(rom)
+        rom_sha = hashlib.sha256(rom_bytes).hexdigest().lower()
+        ctxs, pools = extract_binary_function_contexts(rom_bytes, scan_start=0x20000, helpers={})
+        aliases = detect_ram_snapshot_aliases(rom_bytes, ctxs, pool_pcs=pools)
+
+        self.assertEqual(len(aliases["block_copies"]), 1)
+        bc = aliases["block_copies"][0]
+        self.assertEqual(bc["src_ea"], 0xFFFF1008)
+        self.assertEqual(bc["dst_ea"], 0xFFFF1020)
+        self.assertEqual(bc["length_bytes"], 4)
+        self.assertTrue(any(sc["src_ea"] == 0xFFFF1008 and sc["dst_ea"] == 0xFFFF1030 for sc in aliases["scalar_copies"]))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            idx_dir = Path(tmp)
+            (idx_dir / "obd_mode01_pid_map.tsv").write_text(
+                "pid_hex\tsae_name\tunit\tsae_formula\tkline_ram_sources\tcan_ram_sources\trom_constants\n"
+                "0x0C\tEngine speed\trpm\t(A*256+B)/4\t0xFFFF1008\t0xFFFF1008\t\n",
+                encoding="utf-8",
+            )
+            idx_tables = load_index_semantic_tables(rom_bytes, index_dir=idx_dir, expected_rom_sha256=rom_sha)
+            traced = trace_lookup_call_contexts(
+                rom_bytes,
+                [{
+                    "call_pc": 0x2030A,
+                    "helper": 0x02200,
+                    "kind": "2D",
+                    "table": 0x09020,
+                    "axis1": 0x09000,
+                    "axis2": None,
+                    "dim1": 4,
+                    "dim2": None,
+                    "elem_type": "uint8",
+                }],
+                ctxs,
+                pool_pcs=pools,
+                index_tables=idx_tables,
+                ram_snapshot_aliases=aliases,
+            )
+            joined = traced[0]["index_joins"]
+            self.assertFalse(joined["is_target_proof"])
+            self.assertEqual(joined["query_obd_pids"][0]["pid_hex"], "0x0C")
+            self.assertEqual(joined["query_obd_pids"][0]["via_snapshot_alias"], "0xFFFF1020<-0xFFFF1008")
+            self.assertTrue(joined["snapshot_alias_links"])
 
 
 if __name__ == "__main__":

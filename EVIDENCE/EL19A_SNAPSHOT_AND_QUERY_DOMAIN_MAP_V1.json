@@ -1,0 +1,1816 @@
+{
+  "schema": "el19a-snapshot-and-query-domain-map-v1",
+  "target_rom": "VERSA f501.bin",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "sub_20DCE_range": "0x20DCE..0x212BC",
+  "block_copies": [
+    {
+      "call_pc": "0x20E20",
+      "helper_pc": "0x2245C",
+      "src_ram": "0xFFFF848A",
+      "dst_ram": "0xFFFF8480",
+      "length_bytes": 10,
+      "delta": -10
+    },
+    {
+      "call_pc": "0x20E36",
+      "helper_pc": "0x2245C",
+      "src_ram": "0xFFFF84A4",
+      "dst_ram": "0xFFFF849A",
+      "length_bytes": 10,
+      "delta": -10
+    },
+    {
+      "call_pc": "0x20ECC",
+      "helper_pc": "0x2245C",
+      "src_ram": "0xFFFF84BB",
+      "dst_ram": "0xFFFF84B4",
+      "length_bytes": 7,
+      "delta": -7
+    },
+    {
+      "call_pc": "0x20EF0",
+      "helper_pc": "0x21F3C",
+      "src_ram": "0xFFFF8534",
+      "dst_ram": "0xFFFF84D4",
+      "length_bytes": 96,
+      "delta": -96
+    },
+    {
+      "call_pc": "0x20F08",
+      "helper_pc": "0x21FFC",
+      "src_ram": "0xFFFF85C4",
+      "dst_ram": "0xFFFF859C",
+      "length_bytes": 40,
+      "delta": -40
+    },
+    {
+      "call_pc": "0x20F16",
+      "helper_pc": "0x2245C",
+      "src_ram": "0xFFFF1000",
+      "dst_ram": "0xFFFF102A",
+      "length_bytes": 42,
+      "delta": 42
+    },
+    {
+      "call_pc": "0x20F1E",
+      "helper_pc": "0x2245C",
+      "src_ram": "0xFFFF1C6C",
+      "dst_ram": "0xFFFF1C72",
+      "length_bytes": 6,
+      "delta": 6
+    },
+    {
+      "call_pc": "0x20F48",
+      "helper_pc": "0x2245C",
+      "src_ram": "0xFFFF9916",
+      "dst_ram": "0xFFFF9860",
+      "length_bytes": 182,
+      "delta": -182
+    },
+    {
+      "call_pc": "0x20F50",
+      "helper_pc": "0x2245C",
+      "src_ram": "0xFFFF99D2",
+      "dst_ram": "0xFFFF99CC",
+      "length_bytes": 6,
+      "delta": -6
+    },
+    {
+      "call_pc": "0x20F5A",
+      "helper_pc": "0x22008",
+      "src_ram": "0xFFFF2118",
+      "dst_ram": "0xFFFF2134",
+      "length_bytes": 28,
+      "delta": 28
+    },
+    {
+      "call_pc": "0x20F70",
+      "helper_pc": "0x21FFC",
+      "src_ram": "0xFFFFA34C",
+      "dst_ram": "0xFFFFA324",
+      "length_bytes": 40,
+      "delta": -40
+    },
+    {
+      "call_pc": "0x20FB6",
+      "helper_pc": "0x2245C",
+      "src_ram": "0xFFFF85FF",
+      "dst_ram": "0xFFFF8605",
+      "length_bytes": 3,
+      "delta": 6
+    },
+    {
+      "call_pc": "0x20FBE",
+      "helper_pc": "0x2245C",
+      "src_ram": "0xFFFF8602",
+      "dst_ram": "0xFFFF85FF",
+      "length_bytes": 3,
+      "delta": -3
+    },
+    {
+      "call_pc": "0x20FE2",
+      "helper_pc": "0x2245C",
+      "src_ram": "0xFFFF861A",
+      "dst_ram": "0xFFFF8613",
+      "length_bytes": 7,
+      "delta": -7
+    },
+    {
+      "call_pc": "0x21000",
+      "helper_pc": "0x2245C",
+      "src_ram": "0xFFFF1D83",
+      "dst_ram": "0xFFFF1D8E",
+      "length_bytes": 11,
+      "delta": 11
+    },
+    {
+      "call_pc": "0x210D0",
+      "helper_pc": "0x2245C",
+      "src_ram": "0xFFFF9A04",
+      "dst_ram": "0xFFFF99F4",
+      "length_bytes": 16,
+      "delta": -16
+    },
+    {
+      "call_pc": "0x210E8",
+      "helper_pc": "0x2245C",
+      "src_ram": "0xFFFF34B3",
+      "dst_ram": "0xFFFF34BA",
+      "length_bytes": 7,
+      "delta": 7
+    },
+    {
+      "call_pc": "0x21234",
+      "helper_pc": "0x2245C",
+      "src_ram": "0xFFFF1D12",
+      "dst_ram": "0xFFFF1CA8",
+      "length_bytes": 106,
+      "delta": -106
+    },
+    {
+      "call_pc": "0x2123C",
+      "helper_pc": "0x2245C",
+      "src_ram": "0xFFFF33E6",
+      "dst_ram": "0xFFFF33DE",
+      "length_bytes": 8,
+      "delta": -8
+    },
+    {
+      "call_pc": "0x21244",
+      "helper_pc": "0x2245C",
+      "src_ram": "0xFFFF33E6",
+      "dst_ram": "0xFFFF33EE",
+      "length_bytes": 8,
+      "delta": 8
+    },
+    {
+      "call_pc": "0x2124C",
+      "helper_pc": "0x21F3C",
+      "src_ram": "0xFFFF3454",
+      "dst_ram": "0xFFFF33F8",
+      "length_bytes": 92,
+      "delta": -92
+    },
+    {
+      "call_pc": "0x21254",
+      "helper_pc": "0x21F3C",
+      "src_ram": "0xFFFFB4A8",
+      "dst_ram": "0xFFFFB374",
+      "length_bytes": 308,
+      "delta": -308
+    },
+    {
+      "call_pc": "0x21270",
+      "helper_pc": "0x2245C",
+      "src_ram": "0xFFFF1E6E",
+      "dst_ram": "0xFFFF1E63",
+      "length_bytes": 11,
+      "delta": -11
+    },
+    {
+      "call_pc": "0x21284",
+      "helper_pc": "0x2245C",
+      "src_ram": "0xFFFF3628",
+      "dst_ram": "0xFFFF3616",
+      "length_bytes": 18,
+      "delta": -18
+    }
+  ],
+  "scalar_copies": [
+    {
+      "call_pc": "0x20E00",
+      "src_ram": "0xFFFF864B",
+      "dst_ram": "0xFFFF864A",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20E0A",
+      "src_ram": "0xFFFF8642",
+      "dst_ram": "0xFFFF864B",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20E14",
+      "src_ram": "0xFFFF847C",
+      "dst_ram": "0xFFFF8478",
+      "width_bytes": 2
+    },
+    {
+      "call_pc": "0x20E1A",
+      "src_ram": "0xFFFF847E",
+      "dst_ram": "0xFFFF847A",
+      "width_bytes": 2
+    },
+    {
+      "call_pc": "0x20E2C",
+      "src_ram": "0xFFFF8494",
+      "dst_ram": "0xFFFF8498",
+      "width_bytes": 2
+    },
+    {
+      "call_pc": "0x20E34",
+      "src_ram": "0xFFFF8496",
+      "dst_ram": "0xFFFF8494",
+      "width_bytes": 2
+    },
+    {
+      "call_pc": "0x20EB0",
+      "src_ram": "0xFFFF84AE",
+      "dst_ram": "0xFFFF84B2",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20EB4",
+      "src_ram": "0xFFFF84AF",
+      "dst_ram": "0xFFFF84B3",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20EC4",
+      "src_ram": "0xFFFF84B0",
+      "dst_ram": "0xFFFF84AE",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20EC8",
+      "src_ram": "0xFFFF84B1",
+      "dst_ram": "0xFFFF84AF",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20EDE",
+      "src_ram": "0xFFFF84C9",
+      "dst_ram": "0xFFFF84CD",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20EE4",
+      "src_ram": "0xFFFF84CA",
+      "dst_ram": "0xFFFF84CE",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20EE8",
+      "src_ram": "0xFFFF84CB",
+      "dst_ram": "0xFFFF84C9",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20EEE",
+      "src_ram": "0xFFFF84CC",
+      "dst_ram": "0xFFFF84CA",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20EFC",
+      "src_ram": "0xFFFF8594",
+      "dst_ram": "0xFFFF8598",
+      "width_bytes": 2
+    },
+    {
+      "call_pc": "0x20F04",
+      "src_ram": "0xFFFF8596",
+      "dst_ram": "0xFFFF8594",
+      "width_bytes": 2
+    },
+    {
+      "call_pc": "0x20F14",
+      "src_ram": "0xFFFF85ED",
+      "dst_ram": "0xFFFF85EC",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20F2A",
+      "src_ram": "0xFFFF9844",
+      "dst_ram": "0xFFFF9840",
+      "width_bytes": 4
+    },
+    {
+      "call_pc": "0x20F32",
+      "src_ram": "0xFFFF9850",
+      "dst_ram": "0xFFFF984C",
+      "width_bytes": 2
+    },
+    {
+      "call_pc": "0x20F34",
+      "src_ram": "0xFFFF9852",
+      "dst_ram": "0xFFFF984E",
+      "width_bytes": 2
+    },
+    {
+      "call_pc": "0x20F3E",
+      "src_ram": "0xFFFF9858",
+      "dst_ram": "0xFFFF9854",
+      "width_bytes": 2
+    },
+    {
+      "call_pc": "0x20F44",
+      "src_ram": "0xFFFF985A",
+      "dst_ram": "0xFFFF9856",
+      "width_bytes": 2
+    },
+    {
+      "call_pc": "0x20F66",
+      "src_ram": "0xFFFF33CC",
+      "dst_ram": "0xFFFF33D0",
+      "width_bytes": 2
+    },
+    {
+      "call_pc": "0x20F6E",
+      "src_ram": "0xFFFF33CE",
+      "dst_ram": "0xFFFF33D2",
+      "width_bytes": 2
+    },
+    {
+      "call_pc": "0x20F7C",
+      "src_ram": "0xFFFFA375",
+      "dst_ram": "0xFFFFA374",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20F82",
+      "src_ram": "0xFFFF85F0",
+      "dst_ram": "0xFFFF85F2",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20F88",
+      "src_ram": "0xFFFF85F1",
+      "dst_ram": "0xFFFF85F0",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20F8E",
+      "src_ram": "0xFFFF85F4",
+      "dst_ram": "0xFFFF85F3",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20F96",
+      "src_ram": "0xFFFF85F5",
+      "dst_ram": "0xFFFF85F7",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20F9E",
+      "src_ram": "0xFFFF85F6",
+      "dst_ram": "0xFFFF85F5",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20FAA",
+      "src_ram": "0xFFFF85FB",
+      "dst_ram": "0xFFFF85FA",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20FB0",
+      "src_ram": "0xFFFF85F9",
+      "dst_ram": "0xFFFF85F8",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20FB2",
+      "src_ram": "0xFFFF85FE",
+      "dst_ram": "0xFFFF85FD",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20FCA",
+      "src_ram": "0xFFFF8609",
+      "dst_ram": "0xFFFF8608",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20FD0",
+      "src_ram": "0xFFFF860B",
+      "dst_ram": "0xFFFF860F",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20FD2",
+      "src_ram": "0xFFFF860C",
+      "dst_ram": "0xFFFF8610",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20FDC",
+      "src_ram": "0xFFFF860D",
+      "dst_ram": "0xFFFF860B",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20FE0",
+      "src_ram": "0xFFFF860E",
+      "dst_ram": "0xFFFF860C",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20FEE",
+      "src_ram": "0xFFFF8622",
+      "dst_ram": "0xFFFF8621",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20FF8",
+      "src_ram": "0xFFFF8626",
+      "dst_ram": "0xFFFF8659",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x20FFE",
+      "src_ram": "0xFFFF8627",
+      "dst_ram": "0xFFFF865A",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x2100C",
+      "src_ram": "0xFFFF1D7D",
+      "dst_ram": "0xFFFF1D7F",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x21016",
+      "src_ram": "0xFFFF99D8",
+      "dst_ram": "0xFFFF99DA",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x21020",
+      "src_ram": "0xFFFF1D7C",
+      "dst_ram": "0xFFFF1D7E",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x21080",
+      "src_ram": "0xFFFF99D9",
+      "dst_ram": "0xFFFF99D8",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x21086",
+      "src_ram": "0xFFFF99DC",
+      "dst_ram": "0xFFFF99DB",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x2108A",
+      "src_ram": "0xFFFF99E7",
+      "dst_ram": "0xFFFF99EB",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x2108C",
+      "src_ram": "0xFFFF99DD",
+      "dst_ram": "0xFFFF99DF",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x21090",
+      "src_ram": "0xFFFF99DE",
+      "dst_ram": "0xFFFF99DD",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x21094",
+      "src_ram": "0xFFFF99E1",
+      "dst_ram": "0xFFFF99E0",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x21098",
+      "src_ram": "0xFFFF99E4",
+      "dst_ram": "0xFFFF99E3",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x2109C",
+      "src_ram": "0xFFFF99E6",
+      "dst_ram": "0xFFFF99E5",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x210A4",
+      "src_ram": "0xFFFF99E8",
+      "dst_ram": "0xFFFF99EC",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x210AE",
+      "src_ram": "0xFFFF99EA",
+      "dst_ram": "0xFFFF99E8",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x210B2",
+      "src_ram": "0xFFFF99E9",
+      "dst_ram": "0xFFFF99E7",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x210DC",
+      "src_ram": "0xFFFF9A16",
+      "dst_ram": "0xFFFF9A14",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x210E2",
+      "src_ram": "0xFFFF9A17",
+      "dst_ram": "0xFFFF9A15",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x210F6",
+      "src_ram": "0xFFFF34B0",
+      "dst_ram": "0xFFFF34B1",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x210FC",
+      "src_ram": "0xFFFFB5E5",
+      "dst_ram": "0xFFFFB5E4",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x2122C",
+      "src_ram": "0xFFFF1CA5",
+      "dst_ram": "0xFFFF1CA4",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x21230",
+      "src_ram": "0xFFFF1CA5",
+      "dst_ram": "0xFFFF1CA6",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x21260",
+      "src_ram": "0xFFFF1E5D",
+      "dst_ram": "0xFFFF1E5C",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x21262",
+      "src_ram": "0xFFFF1E5D",
+      "dst_ram": "0xFFFF1E5E",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x21266",
+      "src_ram": "0xFFFF1E5F",
+      "dst_ram": "0xFFFF1E61",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x2126A",
+      "src_ram": "0xFFFF1E60",
+      "dst_ram": "0xFFFF1E5F",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x2126C",
+      "src_ram": "0xFFFF1E60",
+      "dst_ram": "0xFFFF1E62",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x2127C",
+      "src_ram": "0xFFFF3614",
+      "dst_ram": "0xFFFF3613",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x2127E",
+      "src_ram": "0xFFFF3614",
+      "dst_ram": "0xFFFF3615",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x21290",
+      "src_ram": "0xFFFFB605",
+      "dst_ram": "0xFFFFB603",
+      "width_bytes": 1
+    },
+    {
+      "call_pc": "0x21292",
+      "src_ram": "0xFFFFB606",
+      "dst_ram": "0xFFFFB604",
+      "width_bytes": 1
+    }
+  ],
+  "helper_axis_contracts": {
+    "sub_22AB8": {
+      "Y_shift": 1,
+      "X_shift": 1,
+      "Y_mode": "FIXED_GRID_0_32_224",
+      "X_mode": "FIXED_GRID_0_32_224",
+      "elem": "uint8"
+    },
+    "sub_22B44": {
+      "Y_shift": 1,
+      "X_shift": 1,
+      "Y_mode": "sub_233CC(u8*1)",
+      "X_mode": "sub_233CC(u8*1)",
+      "elem": "uint8"
+    },
+    "sub_22B7C": {
+      "Y_shift": 1,
+      "X_shift": 1,
+      "Y_mode": "sub_233CC(u8*1)",
+      "X_mode": "sub_233CC(u8*1)",
+      "elem": "uint8"
+    },
+    "sub_22BC0": {
+      "Y_shift": 4,
+      "X_shift": 1,
+      "Y_mode": "sub_2344C(u8*4)",
+      "X_mode": "sub_233CC(u8*1)",
+      "elem": "uint8"
+    },
+    "sub_22C00": {
+      "Y_shift": 1,
+      "X_shift": 1,
+      "Y_mode": "sub_233CC(u8*1)",
+      "X_mode": "sub_233CC(u8*1)",
+      "elem": "uint8"
+    },
+    "sub_22C38": {
+      "Y_shift": 4,
+      "X_shift": 1,
+      "Y_mode": "sub_2344C(u8*4)",
+      "X_mode": "sub_233CC(u8*1)",
+      "elem": "uint8"
+    },
+    "sub_22C78": {
+      "Y_shift": 4,
+      "X_shift": 1,
+      "Y_mode": "sub_2344C(u8*4)",
+      "X_mode": "sub_233CC(u8*1)",
+      "elem": "uint8"
+    },
+    "sub_22CB8": {
+      "Y_shift": 4,
+      "X_shift": 1,
+      "Y_mode": "sub_2344C(u8*4)",
+      "X_mode": "sub_233CC(u8*1)",
+      "elem": "uint8_ign_bit7"
+    },
+    "sub_22CF8": {
+      "Y_shift": 1,
+      "X_shift": 1,
+      "Y_mode": "sub_2340C(u16*1)",
+      "X_mode": "sub_2340C(u16*1)",
+      "elem": "uint16"
+    },
+    "sub_22D30": {
+      "Y_shift": 1,
+      "X_shift": 1,
+      "Y_mode": "sub_2340C(u16*1)",
+      "X_mode": "sub_2340C(u16*1)",
+      "elem": "uint16"
+    },
+    "sub_22D68": {
+      "Y_shift": 16,
+      "X_shift": 1,
+      "Y_mode": "sub_23494(u8*16)",
+      "X_mode": "sub_2340C(u16*1)",
+      "elem": "uint16"
+    },
+    "sub_22DA8": {
+      "Y_shift": 1,
+      "X_shift": null,
+      "Y_mode": "sub_233CC(u8*1)",
+      "X_mode": null,
+      "elem": "uint8"
+    },
+    "sub_22E10": {
+      "Y_shift": 1,
+      "X_shift": null,
+      "Y_mode": "FIXED_GRID_16PT",
+      "X_mode": null,
+      "elem": "uint8"
+    },
+    "sub_22EFC": {
+      "Y_shift": 1,
+      "X_shift": null,
+      "Y_mode": "sub_233CC(u8*1)",
+      "X_mode": null,
+      "elem": "uint8"
+    },
+    "sub_22F28": {
+      "Y_shift": 1,
+      "X_shift": null,
+      "Y_mode": "sub_233CC(u8*1)",
+      "X_mode": "uint8"
+    },
+    "sub_22F54": {
+      "Y_shift": 1,
+      "X_shift": null,
+      "Y_mode": "sub_2340C(u16*1)",
+      "X_mode": null,
+      "elem": "uint16"
+    },
+    "sub_22F80": {
+      "Y_shift": 1,
+      "X_shift": null,
+      "Y_mode": "sub_2340C(u16*1)",
+      "X_mode": null,
+      "elem": "uint16"
+    },
+    "sub_22FAC": {
+      "Y_shift": 1,
+      "X_shift": null,
+      "Y_mode": "sub_2340C(u16*1)",
+      "X_mode": null,
+      "elem": "uint16"
+    },
+    "sub_22FD8": {
+      "Y_shift": 1,
+      "X_shift": null,
+      "Y_mode": "sub_2340C(u16*1)",
+      "X_mode": null,
+      "elem": "uint16"
+    }
+  },
+  "proven_ram_domains": {
+    "0xFFFF1C6C": {
+      "name": "Short Term Fuel Trim Bank 1 (STFT1)",
+      "unit": "%",
+      "formula": "OBD 0x06 / 0x14 scaled",
+      "width": "U16",
+      "proof": "OBD 0x06 CAN @0xB8F28",
+      "snapshot_source": null
+    },
+    "0xFFFF1C72": {
+      "name": "Short Term Fuel Trim Bank 1 (STFT1) [Snapshot]",
+      "unit": "%",
+      "formula": "mirror of FFFF1C6C",
+      "width": "U16",
+      "proof": "sub_20DCE@0x20F1E <- 0xFFFF1C6C",
+      "snapshot_source": "0xFFFF1C6C"
+    },
+    "0xFFFF33DE": {
+      "name": "Commanded Equivalence Ratio (Target AFR / Lambda)",
+      "unit": "lambda",
+      "formula": "(U16 * 0x0E5B * gbr+2) -> OBD 0x44",
+      "width": "U16",
+      "proof": "OBD 0x44 CAN @0xB9B28 (copied from FFFF33E6 @0x2123C)",
+      "snapshot_source": "0xFFFF33E6"
+    },
+    "0xFFFF33E6": {
+      "name": "Commanded Equivalence Ratio Source",
+      "unit": "lambda",
+      "formula": "source for FFFF33DE & FFFF33EE",
+      "width": "U16",
+      "proof": "sub_20DCE@0x2123C / 0x21244",
+      "snapshot_source": null
+    },
+    "0xFFFF33EE": {
+      "name": "Commanded Equivalence Ratio [Snapshot 2]",
+      "unit": "lambda",
+      "formula": "mirror of FFFF33E6",
+      "width": "U16",
+      "proof": "sub_20DCE@0x21244 <- 0xFFFF33E6",
+      "snapshot_source": "0xFFFF33E6"
+    },
+    "0xFFFF341C": {
+      "name": "Calculated Engine Load [Snapshot]",
+      "unit": "%",
+      "formula": "raw * 100/255 %",
+      "width": "U8",
+      "proof": "OBD 0x04 CAN @0xB8EE4 + sub_20DCE@0x2124C <- 0xFFFF3478",
+      "snapshot_source": "0xFFFF3478"
+    },
+    "0xFFFF3442": {
+      "name": "Engine Coolant Temperature (ECT) [Snapshot]",
+      "unit": "degC",
+      "formula": "raw - 40 degC",
+      "width": "U8",
+      "proof": "OBD 0x05 CAN @0xB8F08 + sub_20DCE@0x2124C <- 0xFFFF349E",
+      "snapshot_source": "0xFFFF349E"
+    },
+    "0xFFFF3478": {
+      "name": "Calculated Engine Load Source",
+      "unit": "%",
+      "formula": "raw * 100/255 %",
+      "width": "U8",
+      "proof": "OBD 0x04 K-line @0x32148",
+      "snapshot_source": null
+    },
+    "0xFFFF349E": {
+      "name": "Engine Coolant Temperature (ECT)",
+      "unit": "degC",
+      "formula": "raw - 40 degC",
+      "width": "U8",
+      "proof": "OBD 0x05 K-line @0x3215A",
+      "snapshot_source": null
+    },
+    "0xFFFF849A": {
+      "name": "Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]",
+      "unit": "%",
+      "formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "width": "U8",
+      "proof": "sub_20DCE@0x20E36 <- 0xFFFF84A4",
+      "snapshot_source": "0xFFFF84A4"
+    },
+    "0xFFFF84A4": {
+      "name": "Absolute Engine Load / Base Fuel Schedule (BFS)",
+      "unit": "%",
+      "formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "width": "U8",
+      "proof": "OBD 0x43 @0xB9AEE (shll -> 2*U8*100/255)",
+      "snapshot_source": null
+    },
+    "0xFFFF84B6": {
+      "name": "Relative Throttle Position (TPS) [Snapshot]",
+      "unit": "%",
+      "formula": "raw * 100/255 %",
+      "width": "U8",
+      "proof": "sub_20DCE@0x20ECC <- 0xFFFF84BD",
+      "snapshot_source": "0xFFFF84BD"
+    },
+    "0xFFFF84B8": {
+      "name": "Throttle / Pedal Rescaled Index [Snapshot]",
+      "unit": "% / raw",
+      "formula": "mirror of FFFF84BF (note: sub_5C474 also writes)",
+      "width": "U8",
+      "proof": "sub_20DCE@0x20ECC <- 0xFFFF84BF",
+      "snapshot_source": "0xFFFF84BF"
+    },
+    "0xFFFF84BD": {
+      "name": "Relative Throttle Position (TPS)",
+      "unit": "%",
+      "formula": "raw * 100/255 %",
+      "width": "U8",
+      "proof": "OBD 0x45 CAN @0xB9B88 + OBD 0x11 K-line @0x32332",
+      "snapshot_source": null
+    },
+    "0xFFFF84BF": {
+      "name": "Throttle / Pedal Rescaled Index (sub_35570)",
+      "unit": "% / raw",
+      "formula": "U8[(FFFF84C1 - 10) * 256 / 170]",
+      "width": "U8",
+      "proof": "sub_35570@0x355AC (in 0xFFFF84BB TPS struct)",
+      "snapshot_source": null
+    },
+    "0xFFFF84FE": {
+      "name": "Consult Mode 22 CID 0x121A [Snapshot]",
+      "unit": "raw",
+      "formula": "mirror of FFFF855E",
+      "width": "U16",
+      "proof": "sub_20DCE@0x20EF0 <- 0xFFFF855E",
+      "snapshot_source": "0xFFFF855E"
+    },
+    "0xFFFF852A": {
+      "name": "Battery Voltage (VBAT) [Snapshot]",
+      "unit": "V",
+      "formula": "mirror of FFFF858A",
+      "width": "U8",
+      "proof": "sub_20DCE@0x20EF0 <- 0xFFFF858A",
+      "snapshot_source": "0xFFFF858A"
+    },
+    "0xFFFF8531": {
+      "name": "Vehicle Speed (VSS) [Snapshot]",
+      "unit": "km/h",
+      "formula": "raw * 1 km/h",
+      "width": "U8",
+      "proof": "sub_20DCE@0x20EF0 <- 0xFFFF8591",
+      "snapshot_source": "0xFFFF8591"
+    },
+    "0xFFFF855E": {
+      "name": "Consult Mode 22 CID 0x121A Word",
+      "unit": "raw",
+      "formula": "Consult CID 0x121A (temp/aux sensor)",
+      "width": "U16",
+      "proof": "INDEX/consult_mode22_pid_map.tsv CID 0x121A",
+      "snapshot_source": null
+    },
+    "0xFFFF858A": {
+      "name": "Battery Voltage (VBAT)",
+      "unit": "V",
+      "formula": "CAN OBD 0x42 scaled",
+      "width": "U8",
+      "proof": "OBD 0x42 CAN @0xB9A94",
+      "snapshot_source": null
+    },
+    "0xFFFF8591": {
+      "name": "Vehicle Speed (VSS)",
+      "unit": "km/h",
+      "formula": "raw * 1 km/h",
+      "width": "U8",
+      "proof": "OBD 0x0D CAN @0xB90B2 + K-line @0x32296",
+      "snapshot_source": null
+    },
+    "0xFFFF85A3": {
+      "name": "Ignition Timing Advance (Final) [Snapshot]",
+      "unit": "deg BTDC",
+      "formula": "mirror of FFFF85CB",
+      "width": "U8",
+      "proof": "sub_20DCE@0x20F08 <- 0xFFFF85CB",
+      "snapshot_source": "0xFFFF85CB"
+    },
+    "0xFFFF85A4": {
+      "name": "Engine Speed Coarse (RPM) [Snapshot]",
+      "unit": "rpm",
+      "formula": "raw * 50 RPM",
+      "width": "U8",
+      "proof": "sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)",
+      "snapshot_source": "0xFFFF85CC"
+    },
+    "0xFFFF85AC": {
+      "name": "Engine Speed Hi-Res (RPM) [Snapshot]",
+      "unit": "rpm",
+      "formula": "raw * 3.125 RPM",
+      "width": "U16",
+      "proof": "sub_20DCE@0x20F08 <- 0xFFFF85D4",
+      "snapshot_source": "0xFFFF85D4"
+    },
+    "0xFFFF85B2": {
+      "name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "formula": "raw * 12.5 RPM",
+      "width": "U16",
+      "proof": "sub_20DCE@0x20F08 <- 0xFFFF85DA",
+      "snapshot_source": "0xFFFF85DA"
+    },
+    "0xFFFF85CB": {
+      "name": "Ignition Timing Advance (Final)",
+      "unit": "deg BTDC",
+      "formula": "(112 - raw) - 64 = 48 - raw deg (check sign @0xB90FA)",
+      "width": "U8",
+      "proof": "OBD 0x0E CAN @0xB90FA + K-line @0x322BA",
+      "snapshot_source": null
+    },
+    "0xFFFF85CC": {
+      "name": "Engine Speed Coarse (RPM)",
+      "unit": "rpm",
+      "formula": "raw * 50 RPM",
+      "width": "U8",
+      "proof": "sub_34710@0x34798 (FFFF85DA >> 2, clamped 255)",
+      "snapshot_source": null
+    },
+    "0xFFFF85D4": {
+      "name": "Engine Speed Hi-Res (RPM)",
+      "unit": "rpm",
+      "formula": "raw * 3.125 RPM",
+      "width": "U16",
+      "proof": "sub_34710@0x3475C (4x resolution of FFFF85DA)",
+      "snapshot_source": null
+    },
+    "0xFFFF85DA": {
+      "name": "Engine Speed (RPM)",
+      "unit": "rpm",
+      "formula": "raw * 12.5 RPM",
+      "width": "U16",
+      "proof": "OBD 0x0C @0xB9062 (mulu 50) + Consult 0x1201",
+      "snapshot_source": null
+    },
+    "0xFFFF987C": {
+      "name": "Accelerator Pedal Position D (APP1) [Snapshot]",
+      "unit": "%",
+      "formula": "mirror of FFFF9932",
+      "width": "U16",
+      "proof": "sub_20DCE@0x20F48 <- 0xFFFF9932",
+      "snapshot_source": "0xFFFF9932"
+    },
+    "0xFFFF98EE": {
+      "name": "Intake Air Temperature (IAT) [Snapshot]",
+      "unit": "degC",
+      "formula": "raw - 40 degC",
+      "width": "U8",
+      "proof": "sub_20DCE@0x20F48 <- 0xFFFF99A4",
+      "snapshot_source": "0xFFFF99A4"
+    },
+    "0xFFFF98FE": {
+      "name": "Absolute Throttle Position (TPS1) [Snapshot]",
+      "unit": "%",
+      "formula": "mirror of FFFF99B4",
+      "width": "U16",
+      "proof": "sub_20DCE@0x20F48 <- 0xFFFF99B4",
+      "snapshot_source": "0xFFFF99B4"
+    },
+    "0xFFFF9932": {
+      "name": "Accelerator Pedal Position D (APP1)",
+      "unit": "%",
+      "formula": "raw * 100/255 % (OBD 0x49)",
+      "width": "U16",
+      "proof": "OBD 0x49 CAN @0xB9BFE",
+      "snapshot_source": null
+    },
+    "0xFFFF99A4": {
+      "name": "Intake Air Temperature (IAT)",
+      "unit": "degC",
+      "formula": "raw - 40 degC",
+      "width": "U8",
+      "proof": "OBD 0x0F CAN @0xB9176 + K-line @0x322FA",
+      "snapshot_source": null
+    },
+    "0xFFFF99B4": {
+      "name": "Absolute Throttle Position (TPS1)",
+      "unit": "%",
+      "formula": "raw * 100/255 % (OBD 0x11)",
+      "width": "U16",
+      "proof": "OBD 0x11 CAN @0xB91D8",
+      "snapshot_source": null
+    }
+  },
+  "resolved_register_axis_rows": [
+    {
+      "kind": "MAP",
+      "target_addr": "0x9b2e",
+      "dim": "X",
+      "helper": "sub_22CB8",
+      "shift": 1,
+      "axis_addr": "0x0E4AC",
+      "query_ram": "0xFFFF849A",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "sub_20DCE@0x20E36 <- 0xFFFF84A4"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9b2e",
+      "dim": "X",
+      "helper": "sub_22CB8",
+      "shift": 1,
+      "axis_addr": "0x0E4AC",
+      "query_ram": "0xFFFF849A",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "sub_20DCE@0x20E36 <- 0xFFFF84A4"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9b2e",
+      "dim": "X",
+      "helper": "sub_22CB8",
+      "shift": 1,
+      "axis_addr": "0x0E4AC",
+      "query_ram": "0xFFFF849A",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "sub_20DCE@0x20E36 <- 0xFFFF84A4"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9b2e",
+      "dim": "Y",
+      "helper": "sub_22CB8",
+      "shift": 4,
+      "axis_addr": "0x0E4BC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9b2e",
+      "dim": "Y",
+      "helper": "sub_22CB8",
+      "shift": 4,
+      "axis_addr": "0x0E4BC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9b2e",
+      "dim": "Y",
+      "helper": "sub_22CB8",
+      "shift": 4,
+      "axis_addr": "0x0E4BC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9c2e",
+      "dim": "X",
+      "helper": "sub_22CB8",
+      "shift": 1,
+      "axis_addr": "0x0E4AC",
+      "query_ram": "0xFFFF849A",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "sub_20DCE@0x20E36 <- 0xFFFF84A4"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9c2e",
+      "dim": "Y",
+      "helper": "sub_22CB8",
+      "shift": 4,
+      "axis_addr": "0x0E4BC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0xa0e2",
+      "dim": "X",
+      "helper": "sub_22B44",
+      "shift": 1,
+      "axis_addr": "0x0E002",
+      "query_ram": "0xFFFF849A",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "sub_20DCE@0x20E36 <- 0xFFFF84A4"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0xa0e2",
+      "dim": "Y",
+      "helper": "sub_22B44",
+      "shift": 1,
+      "axis_addr": "0x0E006",
+      "query_ram": "0xFFFF85A4",
+      "domain_name": "Engine Speed Coarse (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0xa0f2",
+      "dim": "X",
+      "helper": "sub_22AB8",
+      "shift": 1,
+      "axis_addr": "0,32,64,96,128,160,192,224",
+      "query_ram": "0xFFFF84A4",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS)",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "OBD 0x43 @0xB9AEE (shll -> 2*U8*100/255)"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0xa272",
+      "dim": "X",
+      "helper": "sub_22BC0",
+      "shift": 1,
+      "axis_addr": "0x0E002",
+      "query_ram": "0xFFFF84A4",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS)",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "OBD 0x43 @0xB9AEE (shll -> 2*U8*100/255)"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0xa272",
+      "dim": "Y",
+      "helper": "sub_22BC0",
+      "shift": 4,
+      "axis_addr": "0x0E006",
+      "query_ram": "0xFFFF85DA",
+      "domain_name": "Engine Speed (RPM)",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "OBD 0x0C @0xB9062 (mulu 50) + Consult 0x1201"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0xa412",
+      "dim": "Y",
+      "helper": "sub_22AB8",
+      "shift": 1,
+      "axis_addr": "0,32,64,96,128,160,192,224",
+      "query_ram": "0xFFFF84B8",
+      "domain_name": "Throttle / Pedal Rescaled Index [Snapshot]",
+      "unit": "% / raw",
+      "axis_formula": "mirror of FFFF84BF (note: sub_5C474 also writes)",
+      "proof_anchor": "sub_20DCE@0x20ECC <- 0xFFFF84BF"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0xa8a2",
+      "dim": "Y",
+      "helper": "sub_22AB8",
+      "shift": 1,
+      "axis_addr": "0,32,64,96,128,160,192,224",
+      "query_ram": "0xFFFF84B8",
+      "domain_name": "Throttle / Pedal Rescaled Index [Snapshot]",
+      "unit": "% / raw",
+      "axis_formula": "mirror of FFFF84BF (note: sub_5C474 also writes)",
+      "proof_anchor": "sub_20DCE@0x20ECC <- 0xFFFF84BF"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0xab22",
+      "dim": "Y",
+      "helper": "sub_22C38",
+      "shift": 4,
+      "axis_addr": "0x0E24D",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0xadf2",
+      "dim": "Y",
+      "helper": "sub_22C00",
+      "shift": 1,
+      "axis_addr": "0x0F4AE",
+      "query_ram": "0xFFFF85A4",
+      "domain_name": "Engine Speed Coarse (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0xaff2",
+      "dim": "X",
+      "helper": "sub_22B44",
+      "shift": 1,
+      "axis_addr": "0x0E5C8",
+      "query_ram": "0xFFFF85A4",
+      "domain_name": "Engine Speed Coarse (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0xaff2",
+      "dim": "Y",
+      "helper": "sub_22B44",
+      "shift": 1,
+      "axis_addr": "0x0E5CC",
+      "query_ram": "0xFFFF85A4",
+      "domain_name": "Engine Speed Coarse (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0xb012",
+      "dim": "Y",
+      "helper": "sub_22DA8",
+      "shift": 1,
+      "axis_addr": "0x0E0BE",
+      "query_ram": "0xFFFF85A4",
+      "domain_name": "Engine Speed Coarse (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0xb112",
+      "dim": "Y",
+      "helper": "sub_22DA8",
+      "shift": 1,
+      "axis_addr": "0x0E0BE",
+      "query_ram": "0xFFFF85A4",
+      "domain_name": "Engine Speed Coarse (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0xb212",
+      "dim": "Y",
+      "helper": "sub_22DA8",
+      "shift": 1,
+      "axis_addr": "0x0E0BE",
+      "query_ram": "0xFFFF85A4",
+      "domain_name": "Engine Speed Coarse (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0xb756",
+      "dim": "X",
+      "helper": "sub_22CF8",
+      "shift": 1,
+      "axis_addr": "0x0FCFC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 12.5 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0xb956",
+      "dim": "Y",
+      "helper": "sub_22D30",
+      "shift": 1,
+      "axis_addr": "0x0FDAC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 12.5 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0xbb56",
+      "dim": "Y",
+      "helper": "sub_22D30",
+      "shift": 1,
+      "axis_addr": "0x0F912",
+      "query_ram": "0xFFFF85AC",
+      "domain_name": "Engine Speed Hi-Res (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 3.125 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85D4"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0xd456",
+      "dim": "Y",
+      "helper": "sub_22D30",
+      "shift": 1,
+      "axis_addr": "0x1133A",
+      "query_ram": "0xFFFF84FE",
+      "domain_name": "Consult Mode 22 CID 0x121A [Snapshot]",
+      "unit": "raw",
+      "axis_formula": "mirror of FFFF855E",
+      "proof_anchor": "sub_20DCE@0x20EF0 <- 0xFFFF855E"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x121c4",
+      "dim": "Y",
+      "helper": "sub_230B0",
+      "shift": 1,
+      "axis_addr": "0x12E18",
+      "query_ram": "0xFFFF84FE",
+      "domain_name": "Consult Mode 22 CID 0x121A [Snapshot]",
+      "unit": "raw",
+      "axis_formula": "mirror of FFFF855E",
+      "proof_anchor": "sub_20DCE@0x20EF0 <- 0xFFFF855E"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9dae",
+      "dim": "X",
+      "helper": "sub_22CB8",
+      "shift": 1,
+      "axis_addr": "0x0E4AC",
+      "query_ram": "0xFFFF849A",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "sub_20DCE@0x20E36 <- 0xFFFF84A4"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9dae",
+      "dim": "X",
+      "helper": "sub_22CB8",
+      "shift": 1,
+      "axis_addr": "0x0E4AC",
+      "query_ram": "0xFFFF849A",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "sub_20DCE@0x20E36 <- 0xFFFF84A4"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9dae",
+      "dim": "Y",
+      "helper": "sub_22CB8",
+      "shift": 4,
+      "axis_addr": "0x0E4BC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9dae",
+      "dim": "Y",
+      "helper": "sub_22CB8",
+      "shift": 4,
+      "axis_addr": "0x0E4BC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0xaf72",
+      "dim": "X",
+      "helper": "",
+      "shift": 1,
+      "axis_addr": "0x0F49E",
+      "query_ram": "0xFFFF85A4",
+      "domain_name": "Engine Speed Coarse (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0xb7d6",
+      "dim": "X",
+      "helper": "sub_22CF8",
+      "shift": 1,
+      "axis_addr": "0x0FCFC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 12.5 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0xb7d6",
+      "dim": "X",
+      "helper": "sub_22CF8",
+      "shift": 1,
+      "axis_addr": "0x0FCFC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 12.5 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9b2e",
+      "dim": "X",
+      "helper": "sub_22CB8",
+      "shift": 1,
+      "axis_addr": "0x0E4BC",
+      "query_ram": "0xFFFF849A",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "sub_20DCE@0x20E36 <- 0xFFFF84A4"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9b2e",
+      "dim": "X",
+      "helper": "sub_22CB8",
+      "shift": 1,
+      "axis_addr": "0x0E4BC",
+      "query_ram": "0xFFFF849A",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "sub_20DCE@0x20E36 <- 0xFFFF84A4"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9b2e",
+      "dim": "Y",
+      "helper": "sub_22CB8",
+      "shift": 4,
+      "axis_addr": "0x0E4AC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9b2e",
+      "dim": "Y",
+      "helper": "sub_22CB8",
+      "shift": 4,
+      "axis_addr": "0x0E4AC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9b2e",
+      "dim": "X",
+      "helper": "sub_22CB8",
+      "shift": 1,
+      "axis_addr": "0x0E4BC",
+      "query_ram": "0xFFFF849A",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "sub_20DCE@0x20E36 <- 0xFFFF84A4"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9b2e",
+      "dim": "X",
+      "helper": "sub_22CB8",
+      "shift": 1,
+      "axis_addr": "0x0E4BC",
+      "query_ram": "0xFFFF849A",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "sub_20DCE@0x20E36 <- 0xFFFF84A4"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9b2e",
+      "dim": "Y",
+      "helper": "sub_22CB8",
+      "shift": 4,
+      "axis_addr": "0x0E4AC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9b2e",
+      "dim": "Y",
+      "helper": "sub_22CB8",
+      "shift": 4,
+      "axis_addr": "0x0E4AC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9c2e",
+      "dim": "X",
+      "helper": "sub_22CB8",
+      "shift": 1,
+      "axis_addr": "0x0E4BC",
+      "query_ram": "0xFFFF849A",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "sub_20DCE@0x20E36 <- 0xFFFF84A4"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9c2e",
+      "dim": "X",
+      "helper": "sub_22CB8",
+      "shift": 1,
+      "axis_addr": "0x0E4BC",
+      "query_ram": "0xFFFF849A",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "sub_20DCE@0x20E36 <- 0xFFFF84A4"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9c2e",
+      "dim": "Y",
+      "helper": "sub_22CB8",
+      "shift": 4,
+      "axis_addr": "0x0E4AC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9c2e",
+      "dim": "Y",
+      "helper": "sub_22CB8",
+      "shift": 4,
+      "axis_addr": "0x0E4AC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9c2e",
+      "dim": "X",
+      "helper": "sub_22CB8",
+      "shift": 1,
+      "axis_addr": "0x0E4BC",
+      "query_ram": "0xFFFF849A",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "sub_20DCE@0x20E36 <- 0xFFFF84A4"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9c2e",
+      "dim": "X",
+      "helper": "sub_22CB8",
+      "shift": 1,
+      "axis_addr": "0x0E4BC",
+      "query_ram": "0xFFFF849A",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "sub_20DCE@0x20E36 <- 0xFFFF84A4"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9c2e",
+      "dim": "Y",
+      "helper": "sub_22CB8",
+      "shift": 4,
+      "axis_addr": "0x0E4AC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9c2e",
+      "dim": "Y",
+      "helper": "sub_22CB8",
+      "shift": 4,
+      "axis_addr": "0x0E4AC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9dae",
+      "dim": "X",
+      "helper": "sub_22CB8",
+      "shift": 1,
+      "axis_addr": "0x0E4BC",
+      "query_ram": "0xFFFF849A",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "sub_20DCE@0x20E36 <- 0xFFFF84A4"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9dae",
+      "dim": "X",
+      "helper": "sub_22CB8",
+      "shift": 1,
+      "axis_addr": "0x0E4BC",
+      "query_ram": "0xFFFF849A",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "sub_20DCE@0x20E36 <- 0xFFFF84A4"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9dae",
+      "dim": "Y",
+      "helper": "sub_22CB8",
+      "shift": 4,
+      "axis_addr": "0x0E4AC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9dae",
+      "dim": "Y",
+      "helper": "sub_22CB8",
+      "shift": 4,
+      "axis_addr": "0x0E4AC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9dae",
+      "dim": "X",
+      "helper": "sub_22CB8",
+      "shift": 1,
+      "axis_addr": "0x0E4BC",
+      "query_ram": "0xFFFF849A",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "sub_20DCE@0x20E36 <- 0xFFFF84A4"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9dae",
+      "dim": "X",
+      "helper": "sub_22CB8",
+      "shift": 1,
+      "axis_addr": "0x0E4BC",
+      "query_ram": "0xFFFF849A",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "sub_20DCE@0x20E36 <- 0xFFFF84A4"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9dae",
+      "dim": "Y",
+      "helper": "sub_22CB8",
+      "shift": 4,
+      "axis_addr": "0x0E4AC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "MAP",
+      "target_addr": "0x9dae",
+      "dim": "Y",
+      "helper": "sub_22CB8",
+      "shift": 4,
+      "axis_addr": "0x0E4AC",
+      "query_ram": "0xFFFF85B2",
+      "domain_name": "Engine Speed (RPM) [Snapshot]",
+      "unit": "rpm",
+      "axis_formula": "x * 50 RPM",
+      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85DA"
+    },
+    {
+      "kind": "CURVE",
+      "target_addr": "0x0ebe8",
+      "dim": "X",
+      "helper": "sub_22EFC",
+      "shift": 1,
+      "axis_addr": "0x0E09A",
+      "query_ram": "0xFFFF849A",
+      "domain_name": "Absolute Engine Load / Base Fuel Schedule (BFS) [Snapshot]",
+      "unit": "%",
+      "axis_formula": "raw * 200/255 % (approx raw * 0.78125 %, 128=100%)",
+      "proof_anchor": "sub_20DCE@0x20E36 <- 0xFFFF84A4"
+    }
+  ],
+  "summary": {
+    "block_copy_count": 24,
+    "scalar_copy_count": 70,
+    "proven_ram_cell_count": 35,
+    "resolved_map_axis_rows": 58,
+    "resolved_curve_axis_rows": 1,
+    "unique_maps_with_proven_axis_domain": 21,
+    "unique_maps_with_both_axes_proven": 6
+  }
+}

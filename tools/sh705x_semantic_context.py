@@ -283,6 +283,7 @@ def join_index_semantics(
     ram_writes: Sequence[int] = (),
     func_ea: Optional[int] = None,
     rom_ea: Optional[int] = None,
+    ram_snapshot_aliases: Optional[Mapping[str, Any]] = None,
 ) -> dict:
     """Attach non-authoritative INDEX PID/DTC/MMIO joins for traced RAM/func/ROM EAs."""
     if not index_tables or index_tables.get("status") != "available":
@@ -292,6 +293,38 @@ def join_index_semantics(
             "evidence_class": "index_pid_join",
             "is_target_proof": False,
         }
+
+    dst_to_src: Mapping[int, dict] = (
+        (ram_snapshot_aliases or {}).get("dst_to_src")
+        or index_tables.get("ram_snapshot_dst_to_src")
+        or {}
+    )
+    src_to_dsts: Mapping[int, Sequence[dict]] = (
+        (ram_snapshot_aliases or {}).get("src_to_dsts")
+        or index_tables.get("ram_snapshot_src_to_dsts")
+        or {}
+    )
+
+    def _expand_ram_aliases(ea: int) -> List[Tuple[int, Optional[str]]]:
+        seen = {ea}
+        ordered: List[Tuple[int, Optional[str]]] = [(ea, None)]
+        cur = ea
+        for _ in range(3):
+            link = dst_to_src.get(cur)
+            if not link:
+                break
+            src_ea = int(link["src_ea"])
+            if src_ea in seen:
+                break
+            seen.add(src_ea)
+            ordered.append((src_ea, f"{_hex(cur, 8)}<-{_hex(src_ea, 8)}"))
+            cur = src_ea
+        for link in src_to_dsts.get(ea, ()):
+            d_ea = int(link["dst_ea"])
+            if d_ea not in seen:
+                seen.add(d_ea)
+                ordered.append((d_ea, f"{_hex(ea, 8)}->{_hex(d_ea, 8)}"))
+        return ordered
 
     ram_to_obd = index_tables.get("ram_to_obd", {})
     ram_to_cid = index_tables.get("ram_to_cid", {})
@@ -304,33 +337,43 @@ def join_index_semantics(
     query_obd: List[dict] = []
     query_cid: List[dict] = []
     query_dtc: List[dict] = []
+    snapshot_read_links: List[dict] = []
     for ea in ram_reads:
         hx = _hex(ea, 8)
-        for rec in ram_to_obd.get(ea, ()):
-            query_obd.append({"ram_ea": hx, **rec})
-        for rec in ram_to_cid.get(ea, ()):
-            query_cid.append({"ram_ea": hx, **rec})
-        for rec in ram_to_dtc.get(ea, ()):
-            query_dtc.append({"ram_ea": hx, **rec})
+        for cand_ea, via_alias in _expand_ram_aliases(ea):
+            if via_alias is not None:
+                snapshot_read_links.append({"ram_ea": hx, "alias_ea": _hex(cand_ea, 8), "path": via_alias})
+            extra = {"via_snapshot_alias": via_alias} if via_alias is not None else {}
+            for rec in ram_to_obd.get(cand_ea, ()):
+                query_obd.append({"ram_ea": hx, **extra, **rec})
+            for rec in ram_to_cid.get(cand_ea, ()):
+                query_cid.append({"ram_ea": hx, **extra, **rec})
+            for rec in ram_to_dtc.get(cand_ea, ()):
+                query_dtc.append({"ram_ea": hx, **extra, **rec})
 
     dest_obd: List[dict] = []
     dest_cid: List[dict] = []
     dest_dtc: List[dict] = []
+    snapshot_write_links: List[dict] = []
     for ea in ram_writes:
         hx = _hex(ea, 8)
-        for rec in ram_to_obd.get(ea, ()):
-            dest_obd.append({"ram_ea": hx, **rec})
-        for rec in ram_to_cid.get(ea, ()):
-            dest_cid.append({"ram_ea": hx, **rec})
-        for rec in ram_to_dtc.get(ea, ()):
-            dest_dtc.append({"ram_ea": hx, **rec})
+        for cand_ea, via_alias in _expand_ram_aliases(ea):
+            if via_alias is not None:
+                snapshot_write_links.append({"ram_ea": hx, "alias_ea": _hex(cand_ea, 8), "path": via_alias})
+            extra = {"via_snapshot_alias": via_alias} if via_alias is not None else {}
+            for rec in ram_to_obd.get(cand_ea, ()):
+                dest_obd.append({"ram_ea": hx, **extra, **rec})
+            for rec in ram_to_cid.get(cand_ea, ()):
+                dest_cid.append({"ram_ea": hx, **extra, **rec})
+            for rec in ram_to_dtc.get(cand_ea, ()):
+                dest_dtc.append({"ram_ea": hx, **extra, **rec})
 
     fn_dtcs = _dedup_dicts(func_to_dtc.get(func_ea, ()) if func_ea is not None else ())
     fn_mmios = _dedup_dicts(func_to_mmio.get(func_ea, ()) if func_ea is not None else ())
     rom_obd = _dedup_dicts(rom_to_obd.get(rom_ea, ()) if rom_ea is not None else ())
     rom_cid = _dedup_dicts(rom_to_cid.get(rom_ea, ()) if rom_ea is not None else ())
 
-    return {
+    out = {
         "status": "available",
         "evidence_class": "index_pid_join",
         "is_target_proof": False,
@@ -345,6 +388,9 @@ def join_index_semantics(
         "rom_obd_consts": rom_obd,
         "rom_consult_entries": rom_cid,
     }
+    if snapshot_read_links or snapshot_write_links:
+        out["snapshot_alias_links"] = _dedup_dicts(snapshot_read_links + snapshot_write_links)
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -610,6 +656,250 @@ def extract_binary_function_contexts(
     return func_contexts, all_pool_pcs
 
 
+def _is_ram_copy_helper(rom: bytes, target: Optional[int]) -> bool:
+    """Return True when `target` begins with a pure-binary SH-2 memcpy/block-copy pattern."""
+    if target is None or target < 0x200 or target + 16 > len(rom):
+        return False
+    words = [u16(rom, target + off) for off in range(0, min(72, len(rom) - target), 2)]
+    has_byte_src = 0x6024 in words or 0x6124 in words or 0x6025 in words or 0x6026 in words
+    has_r1_store = any((w & 0xFF0F) in (0x2100, 0x2101, 0x2102) or (w & 0xFFF0) in (0x8010, 0x8110, 0x1100) for w in words)
+    has_braf = any((w & 0xF0FF) == 0x0023 for w in words)
+    has_r2_disp_load = any((w & 0xF0F0) == 0x5020 for w in words)
+    has_r1_disp_store = any((w & 0xFF00) == 0x1100 for w in words)
+    return (has_byte_src and has_r1_store) or (has_braf and has_r2_disp_load and has_r1_disp_store)
+
+
+def detect_ram_snapshot_aliases(
+    rom: bytes,
+    func_contexts: Mapping[int, dict],
+    *,
+    pool_pcs: Optional[Set[int]] = None,
+    max_block_bytes: int = 1024,
+) -> dict:
+    """Detect RAM-to-RAM snapshot block copies and scalar mirrors across functions.
+
+    Executes SH-2 branch/call delay slots before reading block-copy call arguments
+    ``(R2=src_ram, R1=dst_ram, R0=len_bytes)`` when calling verified RAM-copy helpers,
+    plus single-instruction scalar RAM-to-RAM copies via GBR or base registers.
+    """
+    pool_set = pool_pcs or set()
+    copy_helper_cache: Dict[int, bool] = {}
+    block_copies: List[dict] = []
+    scalar_copies: List[dict] = []
+    dst_to_src: Dict[int, dict] = {}
+    src_to_dsts: Dict[int, List[dict]] = defaultdict(list)
+
+    for fn_ea, fc in sorted(func_contexts.items()):
+        fn_end = int(fc["end_pc"])
+        regs: Dict[int, Any] = {i: None for i in range(16)}
+        gbr: Optional[int] = None
+
+        def _step(step_pc: int) -> None:
+            nonlocal gbr
+            if step_pc >= fn_end or step_pc in pool_set:
+                return
+            w = u16(rom, step_pc)
+            f = decode_instruction(w)
+            top, n, m, imm8 = f.top, f.n, f.m, f.imm8
+            d4 = w & 0xF
+
+            if top == 0xE:
+                regs[n] = s8(imm8) & 0xFFFFFFFF
+            elif top == 0x7:
+                if isinstance(regs.get(n), int):
+                    regs[n] = (regs[n] + s8(imm8)) & 0xFFFFFFFF
+            elif top == 0x9:
+                ea = step_pc + 4 + imm8 * 2
+                if ea + 2 <= len(rom):
+                    regs[n] = s16(rom, ea) & 0xFFFFFFFF
+            elif top == 0xD:
+                ea = ((step_pc + 4) & ~3) + imm8 * 4
+                if ea + 4 <= len(rom):
+                    regs[n] = u32(rom, ea)
+            elif (w & 0xF0FF) == 0x401E:
+                if isinstance(regs.get(n), int):
+                    gbr = regs[n]
+            elif top == 0x4:
+                lo = w & 0xFF
+                if isinstance(regs.get(n), int):
+                    shifts = {0x00: 1, 0x08: 2, 0x18: 8, 0x28: 16}
+                    rshifts = {0x01: 1, 0x09: 2, 0x19: 8, 0x29: 16}
+                    if lo in shifts:
+                        regs[n] = (regs[n] << shifts[lo]) & 0xFFFFFFFF
+                    elif lo in rshifts:
+                        regs[n] = (regs[n] >> rshifts[lo]) & 0xFFFFFFFF
+            elif top == 0x3:
+                sub = w & 0xF
+                if sub == 0xC and isinstance(regs.get(n), int) and isinstance(regs.get(m), int):
+                    regs[n] = (regs[n] + regs[m]) & 0xFFFFFFFF
+                elif sub == 0x8 and isinstance(regs.get(n), int) and isinstance(regs.get(m), int):
+                    regs[n] = (regs[n] - regs[m]) & 0xFFFFFFFF
+                elif sub in (0x8, 0xA, 0xB, 0xC, 0xE, 0xF):
+                    regs[n] = None
+            elif top == 0x6:
+                sub = w & 0xF
+                if sub == 0x3:
+                    regs[n] = regs.get(m)
+                elif sub == 0xC:
+                    regs[n] = (regs[m] & 0xFF) if isinstance(regs.get(m), int) else None
+                elif sub == 0xD:
+                    regs[n] = (regs[m] & 0xFFFF) if isinstance(regs.get(m), int) else None
+                elif sub in (0, 1, 2):
+                    base = regs.get(m)
+                    if isinstance(base, int) and _RAM_LO <= base <= _RAM_HI:
+                        regs[n] = ("MEM", base, {0: 1, 1: 2, 2: 4}[sub])
+                    else:
+                        regs[n] = None
+                else:
+                    regs[n] = None
+            elif (w & 0xFF00) in (0x8400, 0x8500):
+                base = regs.get(m)
+                scale = 1 if (w & 0xFF00) == 0x8400 else 2
+                if isinstance(base, int) and _RAM_LO <= ((base + d4 * scale) & 0xFFFFFFFF) <= _RAM_HI:
+                    regs[0] = ("MEM", (base + d4 * scale) & 0xFFFFFFFF, scale)
+                else:
+                    regs[0] = None
+            elif (w & 0xFF00) in (0x8000, 0x8100):
+                base = regs.get(m)
+                scale = 1 if (w & 0xFF00) == 0x8000 else 2
+                src_mem = regs.get(0)
+                if isinstance(base, int) and isinstance(src_mem, tuple) and src_mem[0] == "MEM":
+                    dst_ea = (base + d4 * scale) & 0xFFFFFFFF
+                    if _RAM_LO <= dst_ea <= _RAM_HI and src_mem[1] != dst_ea:
+                        scalar_copies.append({
+                            "pc": step_pc, "pc_hex": _hex(step_pc), "func_ea": fn_ea,
+                            "src_ea": src_mem[1], "src_hex": _hex(src_mem[1], 8),
+                            "dst_ea": dst_ea, "dst_hex": _hex(dst_ea, 8), "width": scale,
+                        })
+            elif (w & 0xF00F) in (0x2000, 0x2001, 0x2002):
+                base = regs.get(n)
+                src_mem = regs.get(m)
+                width = {0: 1, 1: 2, 2: 4}[w & 0xF]
+                if isinstance(base, int) and isinstance(src_mem, tuple) and src_mem[0] == "MEM":
+                    if _RAM_LO <= base <= _RAM_HI and src_mem[1] != base:
+                        scalar_copies.append({
+                            "pc": step_pc, "pc_hex": _hex(step_pc), "func_ea": fn_ea,
+                            "src_ea": src_mem[1], "src_hex": _hex(src_mem[1], 8),
+                            "dst_ea": base, "dst_hex": _hex(base, 8), "width": width,
+                        })
+            elif (w & 0xFF00) in (0xC400, 0xC500):
+                scale = 1 if (w & 0xFF00) == 0xC400 else 2
+                if isinstance(gbr, int) and _RAM_LO <= ((gbr + imm8 * scale) & 0xFFFFFFFF) <= _RAM_HI:
+                    regs[0] = ("MEM", (gbr + imm8 * scale) & 0xFFFFFFFF, scale)
+                else:
+                    regs[0] = None
+            elif (w & 0xFF00) in (0xC000, 0xC100):
+                scale = 1 if (w & 0xFF00) == 0xC000 else 2
+                src_mem = regs.get(0)
+                if isinstance(gbr, int) and isinstance(src_mem, tuple) and src_mem[0] == "MEM":
+                    dst_ea = (gbr + imm8 * scale) & 0xFFFFFFFF
+                    if _RAM_LO <= dst_ea <= _RAM_HI and src_mem[1] != dst_ea:
+                        scalar_copies.append({
+                            "pc": step_pc, "pc_hex": _hex(step_pc), "func_ea": fn_ea,
+                            "src_ea": src_mem[1], "src_hex": _hex(src_mem[1], 8),
+                            "dst_ea": dst_ea, "dst_hex": _hex(dst_ea, 8), "width": scale,
+                        })
+
+        pc = fn_ea
+        while pc < fn_end:
+            if pc in pool_set:
+                pc += 2
+                continue
+            w = u16(rom, pc)
+            is_jsr = (w & 0xF0FF) == 0x400B
+            is_bsr = (w >> 12) == 0xB
+            if is_jsr or is_bsr:
+                target = regs.get((w >> 8) & 0xF) if is_jsr else branch_target(pc, w)
+                if pc + 2 < fn_end:
+                    _step(pc + 2)
+                if isinstance(target, int):
+                    if target not in copy_helper_cache:
+                        copy_helper_cache[target] = _is_ram_copy_helper(rom, target)
+                    if (
+                        copy_helper_cache[target]
+                        and isinstance(regs.get(2), int)
+                        and isinstance(regs.get(1), int)
+                        and isinstance(regs.get(0), int)
+                        and _RAM_LO <= regs[2] <= _RAM_HI
+                        and _RAM_LO <= regs[1] <= _RAM_HI
+                        and 1 <= regs[0] <= max_block_bytes
+                        and regs[2] != regs[1]
+                    ):
+                        block_copies.append({
+                            "call_pc": pc,
+                            "call_pc_hex": _hex(pc),
+                            "func_ea": fn_ea,
+                            "helper_pc": target,
+                            "helper_hex": _hex(target),
+                            "src_ea": regs[2],
+                            "src_hex": _hex(regs[2], 8),
+                            "dst_ea": regs[1],
+                            "dst_hex": _hex(regs[1], 8),
+                            "length_bytes": regs[0],
+                        })
+                for r in range(8):
+                    regs[r] = None
+                pc += 4
+                continue
+            if (w >> 12) == 0xA:
+                disp = w & 0xFFF
+                if disp & 0x800:
+                    disp -= 4096
+                target = pc + 4 + disp * 2
+                if pc + 2 < fn_end:
+                    _step(pc + 2)
+                if pc < target < fn_end:
+                    pc = target
+                    continue
+                pc += 4
+                continue
+            _step(pc)
+            pc += 2
+
+    for bc in block_copies:
+        src_base = int(bc["src_ea"])
+        dst_base = int(bc["dst_ea"])
+        for off in range(int(bc["length_bytes"])):
+            s_ea = src_base + off
+            d_ea = dst_base + off
+            link = {
+                "src_ea": s_ea,
+                "dst_ea": d_ea,
+                "kind": "block_copy",
+                "call_pc": bc["call_pc"],
+                "func_ea": bc["func_ea"],
+                "length_bytes": bc["length_bytes"],
+            }
+            dst_to_src.setdefault(d_ea, link)
+            src_to_dsts[s_ea].append(link)
+
+    for sc in scalar_copies:
+        src_base = int(sc["src_ea"])
+        dst_base = int(sc["dst_ea"])
+        for off in range(int(sc["width"])):
+            s_ea = src_base + off
+            d_ea = dst_base + off
+            link = {
+                "src_ea": s_ea,
+                "dst_ea": d_ea,
+                "kind": "scalar_copy",
+                "call_pc": sc["pc"],
+                "func_ea": sc["func_ea"],
+                "length_bytes": sc["width"],
+            }
+            dst_to_src.setdefault(d_ea, link)
+            src_to_dsts[s_ea].append(link)
+
+    return {
+        "block_copies": block_copies,
+        "scalar_copies": scalar_copies,
+        "dst_to_src": dst_to_src,
+        "src_to_dsts": dict(src_to_dsts),
+        "aliased_dst_count": len(dst_to_src),
+        "aliased_src_count": len(src_to_dsts),
+    }
+
+
 def _find_enclosing_func(func_starts: Sequence[int], func_contexts: Mapping[int, dict], pc: int) -> Optional[dict]:
     if not func_starts:
         return None
@@ -672,6 +962,7 @@ def trace_lookup_call_contexts(
     pre_window_bytes: int = 96,
     post_window_bytes: int = 72,
     index_tables: Optional[Mapping[str, Any]] = None,
+    ram_snapshot_aliases: Optional[Mapping[str, Any]] = None,
 ) -> List[dict]:
     """Trace binary pre-call RAM/transforms and post-call R0/destination RAM per lookup call."""
     func_starts = sorted(func_contexts.keys())
@@ -765,6 +1056,7 @@ def trace_lookup_call_contexts(
             ram_writes=dest_eas,
             func_ea=fc["func_ea"] if fc else None,
             rom_ea=call.get("table"),
+            ram_snapshot_aliases=ram_snapshot_aliases,
         )
 
         rows.append({
@@ -936,6 +1228,7 @@ def classify_cal_scalar_candidates(
     raw_scalars: Optional[Sequence[Mapping[str, Any]]] = None,
     min_cal_addr: int = DEFAULT_MIN_CAL_ADDR,
     index_tables: Optional[Mapping[str, Any]] = None,
+    ram_snapshot_aliases: Optional[Mapping[str, Any]] = None,
 ) -> dict:
     """Filter raw literal-pool scalar hits and classify genuine scalars vs bitmasks/arrays/noise."""
     pool_set = pool_pcs or set()
@@ -1018,6 +1311,7 @@ def classify_cal_scalar_candidates(
             ram_writes=sorted(nearby_ram_writes),
             func_ea=primary_func,
             rom_ea=addr,
+            ram_snapshot_aliases=ram_snapshot_aliases,
         )
 
         scalar_widths = [w for w in all_widths if w in ("uint8", "uint16", "uint32")]
@@ -1092,11 +1386,19 @@ def build_semantic_context_report(
     func_contexts, pool_pcs = extract_binary_function_contexts(
         rom, scan_start=scan_start, helpers=helpers
     )
+    snapshot_aliases = detect_ram_snapshot_aliases(
+        rom, func_contexts, pool_pcs=pool_pcs
+    )
     index_tables = load_index_semantic_tables(
         rom, index_dir=index_dir, expected_rom_sha256=expected_el19a_sha256
     )
     traced_calls = trace_lookup_call_contexts(
-        rom, calls, func_contexts, pool_pcs=pool_pcs, index_tables=index_tables
+        rom,
+        calls,
+        func_contexts,
+        pool_pcs=pool_pcs,
+        index_tables=index_tables,
+        ram_snapshot_aliases=snapshot_aliases,
     )
     scalar_bundle = classify_cal_scalar_candidates(
         rom,
@@ -1106,6 +1408,7 @@ def build_semantic_context_report(
         pool_pcs=pool_pcs,
         min_cal_addr=min_cal_addr,
         index_tables=index_tables,
+        ram_snapshot_aliases=snapshot_aliases,
     )
 
     calls_with_query_ram = sum(1 for c in traced_calls if c["pre_call_ram_reads"])
@@ -1116,6 +1419,10 @@ def build_semantic_context_report(
         or c["index_joins"].get("query_consult_cids")
         or c["index_joins"].get("dest_obd_pids")
         or c["index_joins"].get("dest_consult_cids")
+    )
+    calls_with_snapshot_pid = sum(
+        1 for c in traced_calls
+        if c["index_joins"].get("snapshot_alias_links")
     )
     scalars_with_pid_or_dtc = sum(
         1 for s in scalar_bundle["scalars"]
@@ -1165,15 +1472,25 @@ def build_semantic_context_report(
             "function_count": len(func_contexts),
             "functions_with_gbr": sum(1 for fc in func_contexts.values() if fc["gbr_bases"]),
             "filtered_literal_pool_words": len(pool_pcs),
+            "snapshot_block_copies": len(snapshot_aliases["block_copies"]),
+            "snapshot_scalar_copies": len(snapshot_aliases["scalar_copies"]),
+            "snapshot_aliased_dst_bytes": snapshot_aliases["aliased_dst_count"],
             "lookup_call_count": len(traced_calls),
             "lookup_calls_with_query_ram": calls_with_query_ram,
             "lookup_calls_with_dest_ram": calls_with_dest_ram,
             "lookup_calls_with_index_pid": calls_with_pid,
+            "lookup_calls_with_snapshot_alias": calls_with_snapshot_pid,
             "raw_scalar_candidates": scalar_bundle["raw_candidate_count"],
             "retained_scalar_candidates": scalar_bundle["retained_count"],
             "filtered_scalar_counts": scalar_bundle["filtered_counts"],
             "scalar_usage_classes": scalar_bundle["usage_class_counts"],
             "scalars_with_index_join": scalars_with_pid_or_dtc,
+        },
+        "ram_snapshot_aliases": {
+            "evidence_class": "binary_static_flow",
+            "is_target_proof": False,
+            "block_copies": snapshot_aliases["block_copies"],
+            "scalar_copy_count": len(snapshot_aliases["scalar_copies"]),
         },
         "functions": func_summaries,
         "lookup_calls": traced_calls,
