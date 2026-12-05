@@ -413,3 +413,10 @@ The graph files are 55.4 MB nodes and 63.9 MB edges; downstream consumers should
 - **CLOSED:** WO90051 façade parent; WO90072 fresh EL19A run package; WO90073 Phase B adapter/integration; WO90074 Phase B local replay/publication; WO90052 generalized recognition/evolution; WO90053 holdout/acquisition controls; WO90047 FFFFB2E2 trace; WO90063 ignition conversion trace; WO90064 MBT/fresh-air counterpart trace.
 - **IN_PROGRESS:** WO90075 unresolved 15-call triage (ChatGPT-owned worker identity `chatgpt-worker-wo90075-2026-12-05`); WO90076 FFFF1C79 versus ignition-map output-path reconciliation (local worker `aistudio-sh705x-worker2-wo90076`).
 - These are independent scopes. No lane/FIFO/dependency restriction is implied. WO90075 must exclude WO90063/64/65 scope overlaps; WO90076 must preserve the distinction between raw map output and downstream signed/high-byte path until the exact dataflow relation is established.
+
+
+### WO90079 closeout and additive v17 handoff — 2026-12-05
+
+Current v16 coverage is 187/291 scanner candidates. The other 104 are 102 matrix-ready RAW/PROVISIONAL candidates and two structural overlap holds. The WO65324 strict preview contains the exact 102 ready additions plus the 187 candidates already in v16, but omits 86 XML-only v16 objects. The correct successor is additive: preserve all 273 v16 objects, add 102 preview-backed candidates, keep both holds out, yielding 375 unique calibration objects.
+
+WO90079 is CLOSED with a 291-row coverage TSV/report. **WO90080 is OPEN** for any local worker to implement and validate the additive v17 merge. No lane/FIFO restrictions apply. The 102 additions include 76 constant stock payloads and 26 non-constant payloads; constant stock data are not excluded solely for being constant. No donor semantics are transferred.
