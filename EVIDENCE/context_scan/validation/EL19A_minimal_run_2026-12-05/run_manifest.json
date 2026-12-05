@@ -1,0 +1,343 @@
+{
+  "artifacts": [
+    {
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\wo90072\\out\\catalogue.json",
+      "sha256": "d507942f1d2c734f23ac478729a9a5aea87e90951ec0f3bf72b3b0f8e55f3cc6",
+      "size_bytes": 3327196
+    },
+    {
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\wo90072\\out\\evidence_dossier.json",
+      "sha256": "690a8a5a1731365b873c42b28477c343bdd6361174644aadf58d67ce2c5ee68f",
+      "size_bytes": 4132753
+    },
+    {
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\wo90072\\out\\run_logs.json",
+      "sha256": "fef5c3d3da8f7aefea3448d96aabcf29735bc5e919c9f647a102cc0a76f462c2",
+      "size_bytes": 169
+    },
+    {
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\wo90072\\out\\scan_export.json",
+      "sha256": "5137ddb60abccb2f3e8863e983e5749913bb7bab8e9b8133f9076f4a7be8367e",
+      "size_bytes": 2913722
+    }
+  ],
+  "command_line": [
+    "context_aware_scantool.py",
+    "--rom",
+    "VERSA f501.bin",
+    "--out-dir",
+    "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\wo90072\\out",
+    "--profile",
+    "SH7058"
+  ],
+  "deterministic_id": "0ae82a37285cb8be230af8ff0e76fa73ab1773fcb72cf8974be949a92bfd42e5",
+  "errors": [],
+  "exit_status": 0,
+  "logs": {
+    "run_logs.json": "fef5c3d3da8f7aefea3448d96aabcf29735bc5e919c9f647a102cc0a76f462c2"
+  },
+  "manifest_policy": {
+    "all_artifacts_except_this_manifest_are_hash_pinned": true,
+    "deterministic": true,
+    "manifest_self_hash": "omitted to avoid recursive hashing",
+    "timestamps_included": false
+  },
+  "python_version": "3.12.10",
+  "run_status": "success",
+  "schema": "context-aware-sh705x-run-manifest-v1",
+  "sources": [
+    {
+      "availability_state": "available",
+      "decoded_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "decoded_size_bytes": 1048576,
+      "evidence_class": "target",
+      "expected_sha256": null,
+      "observed_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon\\VERSA f501.bin",
+      "reason": "",
+      "required": true,
+      "size_bytes": 1048576,
+      "source_id": "target-rom"
+    }
+  ],
+  "stages": {
+    "access_index": {
+      "status": "not_requested"
+    },
+    "catalogue": {
+      "axis_count": 146,
+      "candidate_count": 291,
+      "implicit_grid_count": 11,
+      "observation_count": 377,
+      "status": "completed"
+    },
+    "cross_rom": {
+      "reason": "No explicit --compare-rom inputs supplied",
+      "status": "not_requested"
+    },
+    "diagnostic_index": {
+      "status": "not_requested"
+    },
+    "masterrom": {
+      "status": "not_requested"
+    },
+    "reader_trace": {
+      "status": "not_requested"
+    },
+    "reference_index": {
+      "reason": "No reference index, A2L, XML or donor ROM inputs supplied",
+      "status": "not_requested"
+    },
+    "scan": {
+      "call_count": 377,
+      "helper_count": 34,
+      "required": true,
+      "resolved_call_count": 362,
+      "status": "completed",
+      "unresolved_call_count": 15
+    },
+    "target_decode": {
+      "required": true,
+      "status": "completed"
+    },
+    "target_metadata": {
+      "required": false,
+      "status": "completed"
+    },
+    "tool_source_integrity": {
+      "required": true,
+      "source_count": 18,
+      "status": "completed"
+    },
+    "variant_metadata": {
+      "status": "not_requested"
+    }
+  },
+  "target": {
+    "address_space": "file_offset",
+    "container_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "container_size_bytes": 1048576,
+    "decoded_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "decoded_rom_size_bytes": 1048576,
+    "fid": "8CMCKRN5",
+    "fid_cpu": "SH705822N",
+    "fid_offset": 80536,
+    "input_path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon\\VERSA f501.bin",
+    "loader_id": "LOADER80",
+    "loader_offset": 20404,
+    "metadata": {
+      "bootblock_ff": false,
+      "fid": "8CMCKRN5",
+      "fid_addr": 80536,
+      "fid_cpu": "SH705822N",
+      "ivt_unique": 7,
+      "loader": "LOADER80",
+      "loader_addr": 20404,
+      "ramf_ptrs": 16
+    },
+    "processor_profile": "SH7058"
+  },
+  "tool_sources": [
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "263e31ad8c60f9f25627e4647ccb70a9274bbb3e4d3de2ccb22858862f36a42d",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon\\lib\\romtool\\application_context.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 52260,
+      "source_id": "tool:application_context.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "7956e778d56a19dbcb6d2629877dc159332e62997480a6996f2dae633d9c4599",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon\\lib\\romtool\\context_scan.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 19813,
+      "source_id": "tool:context_scan.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "ad96cf81ea6dc02749b41335d0855f327d90d2694a0cdc5f4d4a83166fd3b291",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon\\lib\\romtool\\cross_rom_axis_reader.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 62508,
+      "source_id": "tool:cross_rom_axis_reader.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "ec324110a7ee3145a846ff794f52ba84d469fe31fc5b9c03fd3b923a9d5c9e0e",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon\\lib\\romtool\\evidence\\access_index_provider.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 4071,
+      "source_id": "tool:access_index_provider.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "c1a368e56591d504a5f6528a9f032f69277d60807456c3d8e1cd54ff57e8c8a7",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon\\lib\\romtool\\evidence\\diagnostic_provider.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 4014,
+      "source_id": "tool:diagnostic_provider.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "f55b4675ec0eee26be9ab5f9c4901dfd866aa23a6708104f60de047ae2f6d808",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon\\lib\\romtool\\evidence\\provider.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 8198,
+      "source_id": "tool:provider.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "420491df9625734f1aa3181ce4f93cf0c68a90fba1b438d236e4c8c6bc626c00",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon\\lib\\romtool\\evidence\\reader_trace_provider.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 3095,
+      "source_id": "tool:reader_trace_provider.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "7cb5a3fa2f1027de0feb6004f9ddbe007b9f0119dc7564e1ec7e3ff29148e6a4",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon\\lib\\romtool\\evidence\\variant_provider.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 3127,
+      "source_id": "tool:variant_provider.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "bb53324c36290adff23516207d85ff68d5d969afa411873f73716b6394d5c667",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon\\lib\\romtool\\processors\\__init__.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 804,
+      "source_id": "tool:__init__.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "c2e6b9e0693510d589d41e97283e6dbae618861fac5af26fc2cee29d1f275f0c",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon\\lib\\romtool\\processors\\sh705x.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 102108,
+      "source_id": "tool:sh705x.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "19cb967d7300c6941b9d3b8428fdca66473a69bab39c35f13205e30fec1408dc",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon\\lib\\romtool\\profiles\\__init__.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 923,
+      "source_id": "tool:__init__.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "bcd325e80d2d97ebb853dc02411f0c7472f7797c17ad58074e72986e65cfc1e8",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon\\lib\\romtool\\profiles\\nissan_sh705x.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 16059,
+      "source_id": "tool:nissan_sh705x.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "cb06b7614bd1dbf10da57c686b9e1a39eb59c54d767ef80ffc47a7d17b638fef",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon\\tools\\context_aware_scantool.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 46427,
+      "source_id": "tool:context_aware_scantool.py",
+      "tool_version": "0.1.0"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "527af1fc4bfdd93e304c78ce21b3fb3c5ded230d8db78a3d4f08adf2674f2ae6",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon\\tools\\osiris_rom_inspector.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 27023,
+      "source_id": "tool:osiris_rom_inspector.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "29204ed5c1c91e35eff1a16815c4c5b1269af8f583fda6bd87410c485bbf41f1",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon\\tools\\romraider_ref_index.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 90156,
+      "source_id": "tool:romraider_ref_index.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "9cafbc13a4390c8c41b6c0faecfdb0f3bf45c56f81fd0bcfc34bbf6dbbc62bc7",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon\\tools\\sh7058_cross_rom_scanner.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 29175,
+      "source_id": "tool:sh7058_cross_rom_scanner.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "2afda4ecf4dee7d7f691b51ec3744948292bcfe26f3cc53b5b52b10f0d9537b6",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon\\tools\\sh705x_discovery_v2.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 41054,
+      "source_id": "tool:sh705x_discovery_v2.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "0e7a2ffe6a17af30215994ae64e6fddc1408aa550d820042db843b4ef70e8e46",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon\\tools\\sh705x_rom_loader.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 19103,
+      "source_id": "tool:sh705x_rom_loader.py"
+    }
+  ],
+  "warnings": [],
+  "working_directory": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon"
+}

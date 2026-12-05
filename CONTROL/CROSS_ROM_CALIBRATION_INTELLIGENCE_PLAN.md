@@ -385,3 +385,24 @@ The historical six-task list above is superseded by current structured WO metada
 - Metadata validation `47462456381` on commit `a5d44d555f2a96399744390102b2d3f4f832bdf0`: SUCCESS.
 - **WO90074** is OPEN for local execution/publication of the actual bundle and graph files; WO90073 remains IN_PROGRESS until those artifacts are read back.
 - **WO90075** is OPEN for local triage of the 15 unresolved Reader Trace call observations from the current façade run. This is a separate scanner-quality task; it must not duplicate the active WO90064 MBT/fresh-air trace or closed ignition/fueling work.
+
+
+### Phase B contract review and artifact replay checkpoint — 2026-12-05
+
+The graph adapter remains the single Phase B graph engine. Directional `query_instance`/`donor_instance` references are now supported in the generic registry, and tests cover directional matched/unmatched references, many-to-many concept-instance cardinality, duplicate source rows, XML independence classes, and explicit retention of unavailable axis evidence. Broad CI on commit `9a5e77869c0c1ffcbf41ec2461b4e87e6f0725c3` passed 503 tests (2 skipped); the pinned pilot suite passed 5/5.
+
+Two CI graph artifacts from runs `47465082274` and `47523845067` produced byte-identical six-file output sets and identical pilot/graph deterministic IDs. This is corroborating reproducibility evidence only. **WO90074 remains the authoritative local replay/publication/readback handoff** and is currently `IN_PROGRESS`; do not close WO90073 until its six repository files and exact hashes are fetched back.
+
+
+### Phase B pilot closeout — 2026-12-05
+
+**WO90073 and WO90074 are CLOSED.** The seven-image WO90015 calibration-intelligence bundle and graph are published under `EVIDENCE/calibration_intelligence/pilot_wo90015/`. Two local executions produced identical output hashes; all six files and the execution report were read back from main. Broad CI on `9a5e77869c0c1ffcbf41ec2461b4e87e6f0725c3` passed 503 tests (2 skipped), including 5/5 pinned pilot tests.
+
+The pilot retains 1,471 unresolved symmetric peer candidates across seven images, 1,091 instances and 9,517 XML declaration links. It promotes no physical semantics and emits no concepts, lineage edges or change events. 577 axis-storage descriptors exist, but raw axis bytes, decoded knots and axis placement remain absent. The output is a deterministic structural evidence graph, not a calibration equivalence decision.
+
+The graph files are 55.4 MB nodes and 63.9 MB edges; downstream consumers should stream JSONL rather than load the complete graph into memory by default.
+
+
+### WO90051 parent façade closeout — 2026-12-05
+
+**WO90051 is CLOSED.** WO90072 published and read back the five-file fresh EL19A minimal run package and report. The pinned run exits 0 and reproduces the 291-candidate / 377-observation / 146-axis / 11-grid / 34-helper / 377-call / 362-resolved / 15-unresolved baseline. The run manifest and evidence dossier are now directly inspectable in the repository. Import-time failure reporting is covered by WO90071. The remaining 15-call triage is separately OPEN as WO90075 and does not block the façade deliverable.

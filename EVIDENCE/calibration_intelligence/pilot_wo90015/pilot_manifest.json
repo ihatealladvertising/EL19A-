@@ -1,0 +1,120 @@
+{
+  "deterministic_id": "de149049b4368293729ad121b64d0bbfee55f5697821667a82d3fd014bd60462",
+  "graph_deterministic_id": "54c62bfebfba76ad54835481d4ea1dd194164eb3e25b52419cd5404ccabdcc58",
+  "outputs": {
+    "calibration_intelligence_bundle.json": {
+      "bytes": 10067888,
+      "path": "calibration_intelligence_bundle.json",
+      "sha256": "6752043210e945117d1e6267a700804f22474ce3992c0e1dacaf28b348e610b2"
+    },
+    "graph/edges.jsonl": {
+      "bytes": 63935461,
+      "path": "graph/edges.jsonl",
+      "records": 182075,
+      "sha256": "071fb5009785d419165140447cfaf6f8d93a71822ed8b617fd87f6a1bf819894"
+    },
+    "graph/manifest.json": {
+      "bytes": 1058,
+      "path": "graph/manifest.json",
+      "sha256": "6be4a09275b2ecaeaf3d39d77bbf89f8746c8bb3f7076a40b44e5c6723a93b64"
+    },
+    "graph/nodes.jsonl": {
+      "bytes": 55357101,
+      "path": "graph/nodes.jsonl",
+      "records": 33771,
+      "sha256": "baec1cfd0f5c7b193ce938c9bbf6bd595edf445bbac2447ec0d9791cd0caca70"
+    },
+    "graph/unmatched_references.jsonl": {
+      "bytes": 0,
+      "path": "graph/unmatched_references.jsonl",
+      "records": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "schema": "sh705x-calibration-intelligence-pilot-manifest-v1",
+  "source_pins": [
+    {
+      "expected_git_blob_sha1": "82260f6be1ab3200f87fb40327099fcf8440b371",
+      "observed_git_blob_sha1": "82260f6be1ab3200f87fb40327099fcf8440b371",
+      "path": "EVIDENCE/wo90015/NONUNIFORM_CANDIDATE_EVIDENCE_JOIN_2026-12-04.tsv",
+      "record_count": 1471,
+      "sha256": "cd2d48656a3d5e88fc27094b10c23ef3eb5f401320ce4cbbe64f57f4ca280319",
+      "size_bytes": 2656930,
+      "source_id": "pair_rows"
+    },
+    {
+      "expected_git_blob_sha1": "6193cb7d7839192486cf71fcb7cbe0750dd6621c",
+      "observed_git_blob_sha1": "6193cb7d7839192486cf71fcb7cbe0750dd6621c",
+      "path": "EVIDENCE/wo90015/NONUNIFORM_CANDIDATE_ENDPOINT_EVIDENCE_2026-12-04.tsv",
+      "record_count": 1091,
+      "sha256": "43f2cf3448d8fe57736e8731ea84358422f0ea708512305b1232159104d52143",
+      "size_bytes": 1827859,
+      "source_id": "endpoint_rows"
+    },
+    {
+      "expected_git_blob_sha1": "87a25efa149c8a9ccf75ea51d26b3cb44438b136",
+      "observed_git_blob_sha1": "87a25efa149c8a9ccf75ea51d26b3cb44438b136",
+      "path": "EVIDENCE/wo90015/NONUNIFORM_CANDIDATE_XML_DECLARATION_LINKS_2026-12-04.tsv",
+      "record_count": 9517,
+      "sha256": "1ea4f0a0a1d04dd87cbc994907bf99c7d1d16100e4ee07671231b19ea6983f8a",
+      "size_bytes": 10147511,
+      "source_id": "xml_links"
+    },
+    {
+      "expected_git_blob_sha1": "ee101a7e10f02c19a44fc788947fb1c7cf403fc1",
+      "observed_git_blob_sha1": "ee101a7e10f02c19a44fc788947fb1c7cf403fc1",
+      "path": "EVIDENCE/wo90015/NONUNIFORM_CANDIDATE_EVIDENCE_SUMMARY_2026-12-04.json",
+      "record_count": 1,
+      "sha256": "d5ddabf035169e0c35a33aa5727192e05e629222fdba0fea3fe71df347a03d91",
+      "size_bytes": 17555,
+      "source_id": "summary"
+    }
+  ],
+  "summary": {
+    "axis_placement_observations": 0,
+    "axis_storage_descriptor_observations": 577,
+    "calibration_instance_entities": 1091,
+    "calibration_semantics_promoted_rows": 0,
+    "candidate_entities": 1471,
+    "cohort_coverage": {
+      "G35": {
+        "axis_descriptor_observations": 157,
+        "candidate_pair_rows": 715,
+        "candidate_pair_rows_with_any_xml_match": 376,
+        "candidate_pair_rows_with_exact_reader_match": 0,
+        "distinct_observations": 465,
+        "observations_with_exact_reader_match": 0,
+        "observations_with_xml_matches": 194,
+        "unique_xml_documents_by_independence_class": {
+          "copied_a2l": 2,
+          "independent": 19,
+          "inherited_xml": 2,
+          "near_duplicate": 46
+        }
+      },
+      "MR18": {
+        "axis_descriptor_observations": 420,
+        "candidate_pair_rows": 756,
+        "candidate_pair_rows_with_any_xml_match": 58,
+        "candidate_pair_rows_with_exact_reader_match": 6,
+        "distinct_observations": 626,
+        "observations_with_exact_reader_match": 2,
+        "observations_with_xml_matches": 34,
+        "unique_xml_documents_by_independence_class": {
+          "copied_a2l": 2,
+          "independent": 16,
+          "near_duplicate": 13
+        }
+      }
+    },
+    "decoded_axis_value_observations": 0,
+    "distinct_observation_endpoints": 1091,
+    "pair_source_rows": 1471,
+    "raw_axis_payload_bytes_available": 0,
+    "rom_image_count": 7,
+    "semantic_equivalence_asserted_candidates": 0,
+    "target_proof_candidates": 0,
+    "xml_declaration_links": 9517,
+    "xml_target_proof_true_rows": 0
+  }
+}
