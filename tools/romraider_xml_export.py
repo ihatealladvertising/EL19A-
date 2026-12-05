@@ -318,6 +318,25 @@ def resolve_protocol_profile(
     return "custom", allow_sh7058_consensus, separate_const_flat
 
 
+def _append_inline_scaling(
+    table_el: ET.Element,
+    scaling_name: str,
+    scaling_specs: Dict[str, dict],
+) -> None:
+    """Attach a RomRaider scaling definition to the table/axis that consumes it."""
+    spec = scaling_specs.get(scaling_name)
+    if spec is None:
+        raise ValueError(f"No scaling specification registered for {scaling_name!r}")
+    existing = table_el.findall("./scaling")
+    if existing:
+        if len(existing) == 1 and existing[0].attrib.get("name") == scaling_name:
+            return
+        raise ValueError(
+            f"Conflicting inline scaling children for {table_el.attrib.get('name', '<unnamed>')!r}"
+        )
+    ET.SubElement(table_el, "scaling", {k: str(v) for k, v in spec.items()})
+
+
 def generate_romraider_preview(
     catalogue: dict,
     resolution: dict,
@@ -379,7 +398,6 @@ def generate_romraider_preview(
     declared_scalings: Dict[str, dict] = {}
     for sspec in RAW_SCALINGS.values():
         declared_scalings[sspec["name"]] = dict(sspec)
-        ET.SubElement(rom_el, "scaling", sspec)
 
     # Track optional target-verified custom scalings
     used_names: Dict[str, int] = defaultdict(int)
@@ -436,7 +454,6 @@ def generate_romraider_preview(
                 scaling_name = custom_sc["name"]
                 if scaling_name not in declared_scalings:
                     declared_scalings[scaling_name] = dict(custom_sc)
-                    ET.SubElement(rom_el, "scaling", {k: str(v) for k, v in custom_sc.items()})
         elif allow_sh7058_consensus and c_sem is not None and not c_quarantined:
             suffix = c_sem.get("tag_suffix")
             if suffix is None:
@@ -449,7 +466,6 @@ def generate_romraider_preview(
                 scaling_name = custom_sc["name"]
                 if scaling_name not in declared_scalings:
                     declared_scalings[scaling_name] = dict(custom_sc)
-                    ET.SubElement(rom_el, "scaling", {k: str(v) for k, v in custom_sc.items()})
         elif allow_provisional_donor_names and entry["semantic_confidence"] == "provisional_donor_lead" and not c_quarantined:
             xh = entry["donor_leads"]
             cand_names = (
@@ -502,6 +518,7 @@ def generate_romraider_preview(
             t_attrs["sizey"] = str(dim1 * dim2)
 
         tbl_el = ET.SubElement(rom_el, "table", t_attrs)
+        _append_inline_scaling(tbl_el, scaling_name, declared_scalings)
 
         # Emit axis children cleanly preserving explicit vs computed implicit-grid distinction
         cons_axes = (c_sem.get("axes") or {}) if (allow_sh7058_consensus and c_sem and not c_quarantined) else {}
@@ -527,14 +544,13 @@ def generate_romraider_preview(
                     ax_sc = ax_sc_spec["name"]
                     if ax_sc not in declared_scalings:
                         declared_scalings[ax_sc] = dict(ax_sc_spec)
-                        ET.SubElement(rom_el, "scaling", {k: str(v) for k, v in ax_sc_spec.items()})
                 ax_role_tag = "X Axis" if (t_type == "3D" and role == "axis1") else "Y Axis"
                 if ax_role_tag == "X Axis":
                     has_x_axis = True
                 else:
                     has_y_axis = True
                 ax_name = _unique_axis_name(ax_ovr.get("name") or f"AXIS_{ax['address_hex']}", ax_role_tag)
-                ET.SubElement(tbl_el, "table", {
+                ax_el = ET.SubElement(tbl_el, "table", {
                     "name": ax_name,
                     "type": ax_role_tag,
                     "scaling": ax_sc,
@@ -543,6 +559,7 @@ def generate_romraider_preview(
                     "endian": "big",
                     "sizey" if ax_role_tag == "Y Axis" else "sizex": str(ax.get("count") or 1),
                 })
+                _append_inline_scaling(ax_el, ax_sc, declared_scalings)
             elif ax.get("axis_origin") == "computed_implicit_grid_stub":
                 cnt = int(ax.get("count") or 1)
                 step = ax.get("axis_step") or 1
@@ -564,6 +581,7 @@ def generate_romraider_preview(
                     "endian": "big",
                     "sizey" if st_type == "Static Y Axis" else "sizex": str(cnt),
                 })
+                _append_inline_scaling(ax_el, "Raw_UWORD", declared_scalings)
                 for idx in range(cnt):
                     d_el = ET.SubElement(ax_el, "data")
                     d_el.text = str(start + idx * step)
@@ -578,6 +596,7 @@ def generate_romraider_preview(
                 "endian": "big",
                 "sizex": str(dim1),
             })
+            _append_inline_scaling(ax_el, "Raw_UWORD", declared_scalings)
             for idx in range(dim1):
                 d_el = ET.SubElement(ax_el, "data")
                 d_el.text = str(idx)
@@ -591,6 +610,7 @@ def generate_romraider_preview(
                 "endian": "big",
                 "sizey": str(y_cnt),
             })
+            _append_inline_scaling(ax_el, "Raw_UWORD", declared_scalings)
             for idx in range(y_cnt):
                 d_el = ET.SubElement(ax_el, "data")
                 d_el.text = str(idx)
@@ -649,6 +669,7 @@ def generate_romraider_preview(
         rom_size=decoded_size or None,
         emitted_records=emitted_records,
         require_complete_axes=True,
+        require_inline_scaling=True,
     )
     validation_report.setdefault("summary", {})["protocol_profile"] = effective_profile
     return xml_text, provenance_report, validation_report, unresolved_report
@@ -749,8 +770,6 @@ def generate_evidence_gated_1d_preview(
     ))
 
     declared_scalings: Dict[str, dict] = {sspec["name"]: dict(sspec) for sspec in RAW_SCALINGS.values()}
-    for sspec in RAW_SCALINGS.values():
-        ET.SubElement(rom_el, "scaling", sspec)
 
     emitted: List[dict] = []
     held: List[dict] = []
@@ -805,6 +824,7 @@ def generate_evidence_gated_1d_preview(
             t_attrs["sizex"] = "1"
             t_attrs["sizey"] = "1"
         tbl_el = ET.SubElement(rom_el, "table", t_attrs)
+        _append_inline_scaling(tbl_el, scaling_name, declared_scalings)
 
         axis_points: List[str] = []
         if t_type == "2D":
@@ -818,6 +838,7 @@ def generate_evidence_gated_1d_preview(
                 "endian": "big",
                 "sizey": str(count),
             })
+            _append_inline_scaling(ax_el, "Raw_UWORD", declared_scalings)
             pts = axis_points if axis_points else [str(i) for i in range(count)]
             for p in pts:
                 ET.SubElement(ax_el, "data").text = str(p)
@@ -838,7 +859,11 @@ def generate_evidence_gated_1d_preview(
 
     _indent_xml(root)
     xml_text = '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode") + "\n"
-    validation = validate_romraider_xml(xml_text, emitted_records=emitted)
+    validation = validate_romraider_xml(
+        xml_text,
+        emitted_records=emitted,
+        require_inline_scaling=True,
+    )
 
     one_d_total = sum(1 for r in records if ((r.get("evidence_dimensions") or {}).get("one_d_gate_input") or {}).get("is_one_dimensional"))
     eligible_total = sum(1 for r in records if (r.get("integrated_confidence") or {}).get("preview_eligible_1d"))
@@ -971,6 +996,7 @@ def validate_romraider_xml(
     emitted_records: Optional[List[dict]] = None,
     rom_bytes: Optional[bytes] = None,
     require_complete_axes: bool = False,
+    require_inline_scaling: bool = False,
 ) -> dict:
     """Validate structure, scaling refs, unique names, bounds, nested axis extents and overlaps.
 
@@ -1001,7 +1027,45 @@ def validate_romraider_xml(
     if romid is None or romid.findtext("./ecuid") is None:
         errors.append({"code": "missing_romid_ecuid", "message": "Missing <romid>/<ecuid>"})
 
-    declared_scalings = {s.attrib.get("name") for s in rom_el.findall("./scaling") if s.attrib.get("name")}
+    root_scaling_elements = rom_el.findall("./scaling")
+    declared_scalings = {s.attrib.get("name") for s in root_scaling_elements if s.attrib.get("name")}
+    if require_inline_scaling and root_scaling_elements:
+        errors.append({
+            "code": "root_level_scalings_not_supported",
+            "count": len(root_scaling_elements),
+        })
+
+    def _check_inline_scaling(element: ET.Element, table_name: str, axis_name: Optional[str], scale_ref: str) -> None:
+        inline = element.findall("./scaling")
+        label = {"table": table_name}
+        if axis_name is not None:
+            label["axis"] = axis_name
+        if not scale_ref:
+            if inline:
+                errors.append({"code": "unexpected_inline_scaling", **label, "count": len(inline)})
+            return
+        names = [item.attrib.get("name", "") for item in inline]
+        if len(inline) == 0:
+            errors.append({
+                "code": "missing_inline_scaling",
+                **label,
+                "scaling": scale_ref,
+            })
+        elif len(inline) > 1:
+            errors.append({
+                "code": "duplicate_inline_scaling",
+                **label,
+                "scaling": scale_ref,
+                "inline_names": names,
+            })
+        elif names[0] != scale_ref:
+            errors.append({
+                "code": "inline_scaling_name_mismatch",
+                **label,
+                "scaling": scale_ref,
+                "inline_name": names[0],
+            })
+
     seen_names: Dict[str, int] = defaultdict(int)
     spans: List[Tuple[int, int, str]] = []
     axis_spans: List[Tuple[int, int, str]] = []
@@ -1012,7 +1076,9 @@ def validate_romraider_xml(
         tname = tbl.attrib.get("name", "")
         seen_names[tname] += 1
         sc_ref = tbl.attrib.get("scaling", "")
-        if sc_ref and sc_ref not in declared_scalings:
+        if require_inline_scaling:
+            _check_inline_scaling(tbl, tname, None, sc_ref)
+        elif sc_ref and sc_ref not in declared_scalings:
             errors.append({"code": "missing_scaling_ref", "table": tname, "scaling": sc_ref})
 
         sa_s = tbl.attrib.get("storageaddress", "")
@@ -1043,7 +1109,9 @@ def validate_romraider_xml(
             cname = ch.attrib.get("name", "")
             seen_axis_names[cname] += 1
             csc = ch.attrib.get("scaling", "")
-            if csc and csc not in declared_scalings:
+            if require_inline_scaling:
+                _check_inline_scaling(ch, tname, cname, csc)
+            elif csc and csc not in declared_scalings:
                 errors.append({"code": "missing_axis_scaling_ref", "table": tname,
                                "axis": cname, "scaling": csc})
             atype = ch.attrib.get("type", "")
