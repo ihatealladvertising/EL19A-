@@ -691,21 +691,19 @@
       "elem": "uint16"
     },
     "sub_22D68": {
-      "X_shift": 16,
-      "Y_shift": 1,
-      "X_mode": "sub_23494(u8*16) on R5",
-      "Y_mode": "sub_2340C(u16*1) on R6",
+      "X_shift": 1,
+      "Y_shift": 16,
+      "X_mode": "sub_2340C(u16*1) on R6",
+      "Y_mode": "sub_23494(u8*16) on R5",
       "elem": "uint16",
-      "X_axis_register": "R5",
-      "Y_axis_register": "R6",
-      "orientation_evidence": "LST sub_22D68 0x22D68-0x22D86: R5 is passed to sub_23494 (UBYTE breakpoint ×16); R6 is passed to sub_2340C (UWORD breakpoint ×1). Target callers load X=0x0E2C9 into R5 and Y=0x0FEC0 into R6 (e.g. 0x6614A-0x66150, 0x6B6D6-0x6B6E0); REC-000021 / WO65131 confirm map X/Y axis roles. Prior X/Y shift labels were inverted.",
+      "X_axis_register": "R6",
+      "Y_axis_register": "R5",
+      "orientation_evidence": "sub_22D68 wrapper passes R5 to sub_23494 and R6 to sub_2340C. The first search result supplies the row offset; the second supplies the column offset. loc_232D0 multiplies the first offset by the 16-UWORD row stride (32 bytes), then adds the second offset. Therefore R5 is Y/row and R6 is X/column. For CD56, Y=0x0E2C9 (UBYTE x16), X=0x0FEC0 (UWORD x1).",
       "evidence": [
-        "LST lines 26269-26295",
-        "LST lines 200844-200852",
-        "LST lines 215151-215160",
-        "REC-000021",
-        "WO65131",
-        "WO65293"
+        "WO70131_helper_chain_sub_22D68.json blob 19cbe14c367414996446e87fd16e279e15b54ea4",
+        "WO70131_helper_chain_sub_23494.json blob 8fd0534b1dc18e355d182b53e247b071d9292cf1",
+        "WO70131_helper_chain_sub_2340C.json blob 2299e84879372d14ed561a7079e599ce377c1ba9",
+        "WO65131 blob 65555d5cd65037aedf8564730f38029ccd762151"
       ]
     },
     "sub_22DA8": {
@@ -764,20 +762,18 @@
       "elem": "uint16"
     },
     "sub_230E8": {
-      "X_shift": 16,
-      "Y_shift": 1,
-      "X_mode": "sub_2364C(u8*16) on R5",
-      "Y_mode": "sub_2360C(u16*1) on R6",
+      "X_shift": 1,
+      "Y_shift": 16,
+      "X_mode": "sub_2360C(u16*1) on R6",
+      "Y_mode": "sub_2364C(u8*16) on R5",
       "elem": "uint16",
-      "X_axis_register": "R5",
-      "Y_axis_register": "R6",
-      "orientation_evidence": "LST sub_230E8 0x230E8-0x23106: R5 is passed to sub_2364C (UBYTE breakpoint ×16); R6 is passed to sub_2360C (UWORD breakpoint ×1). Target callers load X=0x128AE into R5 and Y=0x129EE into R6 (e.g. 0x69786-0x6978E, 0x6A3C4-0x6A3CA); REC-000021 / WO65131 confirm map X/Y axis roles.",
+      "X_axis_register": "R6",
+      "Y_axis_register": "R5",
+      "orientation_evidence": "Matching-shape trust reader sub_230E8 uses UBYTE x16 on R5 and UWORD x1 on R6. WO65131 pins the 0x11FC4 caller: R5=0x128AE is Y; R6=0x129EE is X. The trust helper follows the same first-axis-row / second-axis-column contract; retain its distinct reader and query evidence.",
       "evidence": [
-        "LST lines 26847-26864",
-        "LST lines 27649-27680",
-        "LST lines 27690-27720",
-        "REC-000021",
-        "WO65131"
+        "WO65131 blob 65555d5cd65037aedf8564730f38029ccd762151",
+        "WO64915 blob 9d8cadb510ddad2b187351b7465aa9478a1c4c7c",
+        "Pinned LST helper/caller windows recorded by WO65131"
       ]
     }
   },
@@ -1926,9 +1922,23 @@
     },
     "helper_axis_profile_correction": {
       "date": "2026-12-05",
+      "status": "CURRENT",
+      "finding": "The persisted helper profiles had X/Y dimension labels reversed. The first axis search supplies the row/Y index; the second search supplies the column/X index. sub_22D68 passes R5 to sub_23494 (UBYTE x16) and R6 to sub_2340C (UWORD x1); row-major loc_232D0 uses the first result as row offset and the second as column offset. The matching-shape sub_230E8 trust path uses R5/sub_2364C (UBYTE x16) for Y and R6/sub_2360C (UWORD x1) for X.",
+      "consequence": "For 0x0CD56: Y=0x0E2C9, x16; X=0x0FEC0, x1. For 0x11FC4: Y=0x128AE, x16; X=0x129EE, x1. This supersedes the original helper-profile dimension labels and the earlier same-day erratum that repeated the inversion.",
+      "evidence": {
+        "sub_22D68": "WO70131 helper-chain JSON blob 19cbe14c367414996446e87fd16e279e15b54ea4",
+        "sub_23494": "WO70131 helper-chain JSON blob 8fd0534b1dc18e355d182b53e247b071d9292cf1",
+        "sub_2340C": "WO70131 helper-chain JSON blob 2299e84879372d14ed561a7079e599ce377c1ba9",
+        "callers": "WO65131 blob 65555d5cd65037aedf8564730f38029ccd762151; WO64972 blob 6cf309c09d50549301ec27fe8091b7bbae59fbe1; WO64915 blob 9d8cadb510ddad2b187351b7465aa9478a1c4c7c"
+      }
+    },
+    "superseded_helper_axis_profile_correction": {
+      "date": "2026-12-05",
       "finding": "The previous sub_22D68 helper profile had X/Y multipliers reversed. Target code passes R5 (map X, UBYTE) through sub_23494 ×16 and R6 (map Y, UWORD) through sub_2340C ×1. The sub_230E8 trust-twin helper uses the corresponding sub_2364C ×16 and sub_2360C ×1 paths.",
       "source": "LST lines 26269-26295, 26847-26864, 27649-27680, 27690-27720; WO65131; REC-000021.",
-      "consequence": "sub_22D68 and sub_230E8 map X axes are ×16; Y axes are ×1. Do not use the prior profile mapping."
+      "consequence": "sub_22D68 and sub_230E8 map X axes are ×16; Y axes are ×1. Do not use the prior profile mapping.",
+      "status": "SUPERSEDED — dimension labels were reversed because R5/R6 order was mistaken for X/Y order",
+      "superseded_by": "The 2026-12-05 row-major indexing reconciliation recorded in helper_axis_profile_correction"
     }
   }
 }
