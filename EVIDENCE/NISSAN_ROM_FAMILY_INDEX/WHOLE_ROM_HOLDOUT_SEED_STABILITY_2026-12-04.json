@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-04",
+  "holdout_fraction": 0.25,
+  "schema": "nissan-whole-rom-holdout-seed-stability-v1",
+  "seeds": [
+    {
+      "abstained_count": 57,
+      "answered_count": 111,
+      "evaluable_holdout_count": 168,
+      "false_promotion_rate": 0.0,
+      "holdout_group_count": 2714,
+      "holdout_image_count": 2856,
+      "leakage_check_passed": true,
+      "seed": "nissan-whole-rom-holdout-2026-12-04",
+      "structural_balanced_accuracy": 0.457311,
+      "structural_top1_recall_all": 0.660714,
+      "structural_top1_seen_answered": 1.0,
+      "structural_top3_seen_answered": 1.0,
+      "train_image_count": 8438
+    },
+    {
+      "abstained_count": 58,
+      "answered_count": 35,
+      "evaluable_holdout_count": 93,
+      "false_promotion_rate": 0.0,
+      "holdout_group_count": 2714,
+      "holdout_image_count": 2781,
+      "leakage_check_passed": true,
+      "seed": "nissan-whole-rom-holdout-2026-12-04-b",
+      "structural_balanced_accuracy": 0.385005,
+      "structural_top1_recall_all": 0.376344,
+      "structural_top1_seen_answered": 1.0,
+      "structural_top3_seen_answered": 1.0,
+      "train_image_count": 8513
+    },
+    {
+      "abstained_count": 33,
+      "answered_count": 70,
+      "evaluable_holdout_count": 103,
+      "false_promotion_rate": 0.0,
+      "holdout_group_count": 2714,
+      "holdout_image_count": 2791,
+      "leakage_check_passed": true,
+      "seed": "nissan-whole-rom-holdout-2026-12-04-c",
+      "structural_balanced_accuracy": 0.418486,
+      "structural_top1_recall_all": 0.679612,
+      "structural_top1_seen_answered": 1.0,
+      "structural_top3_seen_answered": 1.0,
+      "train_image_count": 8503
+    }
+  ]
+}
