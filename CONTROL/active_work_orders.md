@@ -30,6 +30,18 @@ Edit this JSON block to add, remove, transfer or reorder an active assignment. E
       "owner": "aistudio-sh705x-worker2",
       "lane": "aistudio",
       "work_orders": []
+    },
+    {
+      "slot": "Worker 3",
+      "owner": "aistudio-sh705x-worker3",
+      "lane": "aistudio",
+      "work_orders": [
+        {
+          "wo_id": "WO90081",
+          "title": "Resolve GBR-relative, nearest-definition, caller-inherited and non-ROM scanner observations",
+          "status": "RESERVED"
+        }
+      ]
     }
   ]
 }
