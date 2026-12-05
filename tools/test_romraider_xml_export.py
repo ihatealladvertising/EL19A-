@@ -1052,5 +1052,136 @@ class XmlAuditTests(unittest.TestCase):
             self.assertEqual([w for w in v_tun["warnings"] if w["code"] == "duplicate_axis_name"], [])
 
 
+
+class InlineScalingCompatibilityTests(unittest.TestCase):
+    def test_strict_validator_rejects_root_scales_and_accepts_inline_scales(self):
+        xml_text = """<?xml version="1.0" encoding="UTF-8"?>
+<roms><rom><romid><ecuid>EL19A</ecuid></romid>
+<table name="Map" type="2D" scaling="Raw_UBYTE" storageaddress="0x08000" storagetype="uint8" sizey="2">
+  <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" storagetype="uint8" endian="big" />
+  <table name="Engine Speed (RPM)" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x08020" storagetype="uint8" sizey="2">
+    <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" storagetype="uint8" endian="big" />
+  </table>
+</table>
+</rom></roms>
+"""
+        good = rxml.validate_romraider_xml(
+            xml_text, rom_size=1048576, require_complete_axes=True,
+            require_inline_scaling=True,
+        )
+        self.assertTrue(good["valid"], good["errors"])
+
+        root_only = xml_text.replace(
+            '  <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" storagetype="uint8" endian="big" />\n',
+            '',
+        ).replace(
+            '    <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" storagetype="uint8" endian="big" />\n',
+            '',
+        ).replace(
+            '<rom><romid><ecuid>EL19A</ecuid></romid>\n',
+            '<rom><romid><ecuid>EL19A</ecuid></romid>\n'
+            '<scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" storagetype="uint8" endian="big" />\n'
+            '<scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" storagetype="uint8" endian="big" />\n',
+        )
+        bad = rxml.validate_romraider_xml(root_only, require_inline_scaling=True)
+        codes = [item["code"] for item in bad["errors"]]
+        self.assertIn("root_level_scalings_not_supported", codes)
+        self.assertEqual(codes.count("missing_inline_scaling"), 2)
+
+    def test_evidence_gated_1d_preview_emits_inline_table_and_axis_scalings(self):
+        count = 4
+        checks = {
+            "address": {"status": "PROVEN"},
+            "storage_type": {"status": "PROVEN"},
+            "count": {"status": "PROVEN"},
+            "extent": {"status": "PROVEN"},
+            "axis_lookup_convention": {
+                "status": "PROVEN",
+                "axis_model": {
+                    "kind": "explicit_axis",
+                    "point_count": count,
+                    "strictly_increasing": True,
+                    "reconciliation_status": "PROVEN",
+                    "points": [0, 1, 2, 3],
+                },
+            },
+            "reader_mechanics": {"status": "PROVEN"},
+            "consumer": {"status": "PROVEN"},
+        }
+        report = {
+            "target": {"decoded_rom_sha256": "a" * 64},
+            "records": [{
+                "address": 0x09000,
+                "address_hex": "0x09000",
+                "geometry": "4x1",
+                "helper_kinds": "2D_AXIS",
+                "evidence_dimensions": {
+                    "one_d_gate_input": {
+                        "is_one_dimensional": True,
+                        "is_scalar": False,
+                        "element_type": "uint8",
+                        "dim1": count,
+                        "dim2": 1,
+                        "count": count,
+                        "checks": checks,
+                    }
+                },
+                "integrated_confidence": {
+                    "hold_status": "PREVIEW_ELIGIBLE_1D",
+                    "preview_eligible_1d": True,
+                },
+            }],
+        }
+        result = rxml.generate_evidence_gated_1d_preview(report)
+        self.assertTrue(result["validation"]["valid"], result["validation"]["errors"])
+        root = ET.fromstring(result["xml_text"])
+        rom = root.find("./rom")
+        self.assertEqual(rom.findall("./scaling"), [])
+        table = rom.find("./table")
+        self.assertEqual(len(table.findall("./scaling")), 1)
+        axis = table.find("./table")
+        self.assertEqual(len(axis.findall("./scaling")), 1)
+        self.assertEqual(axis.find("./scaling").attrib.get("name"), "Raw_UWORD")
+
+    def test_tunable_v2_is_strictly_inline_and_preserves_all_rpm_factors(self):
+        xml_path = Path(__file__).resolve().parent.parent / "CALIBRATIONS" / "EL19A_SH7058_tunable_v2.xml"
+        self.assertTrue(xml_path.is_file(), "tunable v2 must be committed")
+        xml_text = xml_path.read_text(encoding="utf-8")
+        root = ET.fromstring(xml_text)
+        rom = root.find("./rom")
+        self.assertIsNotNone(rom)
+        self.assertEqual(rom.findall("./scaling"), [])
+        tables = rom.findall("./table")
+        axes = [axis for table in tables for axis in table.findall("./table")]
+        self.assertEqual(len(tables), 313)
+        self.assertEqual(len(axes), 336)
+
+        strict = rxml.validate_romraider_xml(
+            xml_text, rom_size=1048576, require_complete_axes=True,
+            require_inline_scaling=True,
+        )
+        self.assertTrue(strict["valid"], strict["errors"])
+        ordinary = rxml.validate_romraider_xml(
+            xml_text, rom_size=1048576, require_complete_axes=True,
+        )
+        self.assertTrue(ordinary["valid"], ordinary["errors"])
+
+        rpm_scales = {"Axis_RPM_x50", "Axis_RPM_x12p5", "Axis_RPM_x3p125"}
+        rpm_axes = [axis for axis in axes if axis.attrib.get("scaling") in rpm_scales]
+        self.assertEqual(len(rpm_axes), 13)
+        counts = {}
+        for axis in rpm_axes:
+            inline = axis.findall("./scaling")
+            self.assertEqual(len(inline), 1)
+            self.assertEqual(inline[0].attrib.get("name"), axis.attrib.get("scaling"))
+            self.assertEqual(inline[0].attrib.get("units"), "RPM")
+            counts[axis.attrib["scaling"]] = counts.get(axis.attrib["scaling"], 0) + 1
+        self.assertEqual(counts, {
+            "Axis_RPM_x50": 10,
+            "Axis_RPM_x12p5": 2,
+            "Axis_RPM_x3p125": 1,
+        })
+
+
 if __name__ == "__main__":
     unittest.main()
