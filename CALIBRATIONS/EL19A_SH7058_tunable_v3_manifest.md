@@ -9,7 +9,7 @@
 | Artifact | Git blob SHA-1 | Characters |
 |---|---|---:|
 | EL19A_SH7058_tunable_v2.xml (preserved input) | 1fc095f2708f53d87a5bcf8aa70e6e15d6b16a7e | 275,382 |
-| EL19A_SH7058_tunable_v3.xml (active successor) | aee0460b607a1d2903a3a582a2aa6d7a9807a637 | 275,584 |
+| EL19A_SH7058_tunable_v3.xml (active successor) | 7635ecec554aea5f586b37b2a3a112ce328eef7f | 275,584 |
 
 v2 remains byte-for-byte preserved. v3 was created from v2, not v1 or the conservative release line.
 
