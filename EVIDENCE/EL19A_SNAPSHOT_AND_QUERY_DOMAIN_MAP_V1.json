@@ -931,12 +931,15 @@
       "snapshot_source": "0xFFFF85CB"
     },
     "0xFFFF85A4": {
-      "name": "Engine Speed Coarse (RPM) [Snapshot]",
-      "unit": "rpm",
-      "formula": "raw * 50 RPM",
+      "name": "Fixed Query Byte (Snapshot) [constant-255 candidate]",
+      "unit": "raw",
+      "formula": "snapshot copy of FFFF85CC; known writer path supplies 0xFF; not RPM",
       "width": "U8",
-      "proof": "sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)",
-      "snapshot_source": "0xFFFF85CC"
+      "proof": "WO65103 sub_20DCE 40-byte copy FFFF85C4->FFFF859C at 0x20F08; offset +0x08 maps FFFF85CC to FFFF85A4. Source writer value from WO65638 is constant 0xFF.",
+      "snapshot_source": "0xFFFF85CC",
+      "known_snapshot_value_candidate": 255,
+      "snapshot_freshness_and_order": "OPEN",
+      "alternate_writer_completeness": "OPEN"
     },
     "0xFFFF85AC": {
       "name": "Engine Speed Hi-Res (RPM) [Snapshot]",
@@ -963,12 +966,15 @@
       "snapshot_source": null
     },
     "0xFFFF85CC": {
-      "name": "Engine Speed Coarse (RPM)",
-      "unit": "rpm",
-      "formula": "raw * 50 RPM",
+      "name": "Fixed Query Byte (known callback writer)",
+      "unit": "raw",
+      "formula": "constant 0xFF on the known loc_3470C callback path; no RPM conversion",
       "width": "U8",
-      "proof": "sub_34710@0x34798 (FFFF85DA >> 2, clamped 255)",
-      "snapshot_source": null
+      "proof": "WO65626 resolves 0x34798 to U8[FFFF85CC]; WO65638 proves 0x34792 delay-slot MOV R5,R6 forces R6=0xFF on both branch outcomes before the 0x34798 store",
+      "snapshot_source": null,
+      "known_value": 255,
+      "global_writer_completeness": "OPEN",
+      "callback_execution_conditions": "OPEN"
     },
     "0xFFFF85D4": {
       "name": "Engine Speed Hi-Res (RPM)",
@@ -1161,10 +1167,10 @@
       "shift": 1,
       "axis_addr": "0x0E006",
       "query_ram": "0xFFFF85A4",
-      "domain_name": "Engine Speed Coarse (RPM) [Snapshot]",
-      "unit": "rpm",
-      "axis_formula": "x * 50 RPM",
-      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)"
+      "domain_name": "Fixed Query Byte (Snapshot) [constant-255 candidate]",
+      "unit": "raw",
+      "axis_formula": "Raw ROM breakpoints; known FFFF85CC writer stores 0xFF and sub_20DCE copies +0x08 to FFFF85A4; no RPM scale. Callback execution, alternate writers and snapshot freshness/order remain open.",
+      "proof_anchor": "WO65638@0x34798: U8[FFFF85CC]=0xFF via unconditional branch delay slot; WO65103 sub_20DCE@0x20F08 copies FFFF85C4->FFFF859C, +0x08 maps to FFFF85A4"
     },
     {
       "kind": "MAP",
@@ -1252,10 +1258,10 @@
       "shift": 1,
       "axis_addr": "0x0F4AE",
       "query_ram": "0xFFFF85A4",
-      "domain_name": "Engine Speed Coarse (RPM) [Snapshot]",
-      "unit": "rpm",
-      "axis_formula": "x * 50 RPM",
-      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)"
+      "domain_name": "Fixed Query Byte (Snapshot) [constant-255 candidate]",
+      "unit": "raw",
+      "axis_formula": "Raw ROM breakpoints; known FFFF85CC writer stores 0xFF and sub_20DCE copies +0x08 to FFFF85A4; no RPM scale. Callback execution, alternate writers and snapshot freshness/order remain open.",
+      "proof_anchor": "WO65638@0x34798: U8[FFFF85CC]=0xFF via unconditional branch delay slot; WO65103 sub_20DCE@0x20F08 copies FFFF85C4->FFFF859C, +0x08 maps to FFFF85A4"
     },
     {
       "kind": "MAP",
@@ -1265,10 +1271,10 @@
       "shift": 1,
       "axis_addr": "0x0E5C8",
       "query_ram": "0xFFFF85A4",
-      "domain_name": "Engine Speed Coarse (RPM) [Snapshot]",
-      "unit": "rpm",
-      "axis_formula": "x * 50 RPM",
-      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)"
+      "domain_name": "Fixed Query Byte (Snapshot) [constant-255 candidate]",
+      "unit": "raw",
+      "axis_formula": "Raw ROM breakpoints; known FFFF85CC writer stores 0xFF and sub_20DCE copies +0x08 to FFFF85A4; no RPM scale. Callback execution, alternate writers and snapshot freshness/order remain open.",
+      "proof_anchor": "WO65638@0x34798: U8[FFFF85CC]=0xFF via unconditional branch delay slot; WO65103 sub_20DCE@0x20F08 copies FFFF85C4->FFFF859C, +0x08 maps to FFFF85A4"
     },
     {
       "kind": "MAP",
@@ -1278,10 +1284,10 @@
       "shift": 1,
       "axis_addr": "0x0E5CC",
       "query_ram": "0xFFFF85A4",
-      "domain_name": "Engine Speed Coarse (RPM) [Snapshot]",
-      "unit": "rpm",
-      "axis_formula": "x * 50 RPM",
-      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)"
+      "domain_name": "Fixed Query Byte (Snapshot) [constant-255 candidate]",
+      "unit": "raw",
+      "axis_formula": "Raw ROM breakpoints; known FFFF85CC writer stores 0xFF and sub_20DCE copies +0x08 to FFFF85A4; no RPM scale. Callback execution, alternate writers and snapshot freshness/order remain open.",
+      "proof_anchor": "WO65638@0x34798: U8[FFFF85CC]=0xFF via unconditional branch delay slot; WO65103 sub_20DCE@0x20F08 copies FFFF85C4->FFFF859C, +0x08 maps to FFFF85A4"
     },
     {
       "kind": "MAP",
@@ -1291,10 +1297,10 @@
       "shift": 1,
       "axis_addr": "0x0E0BE",
       "query_ram": "0xFFFF85A4",
-      "domain_name": "Engine Speed Coarse (RPM) [Snapshot]",
-      "unit": "rpm",
-      "axis_formula": "x * 50 RPM",
-      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)"
+      "domain_name": "Fixed Query Byte (Snapshot) [constant-255 candidate]",
+      "unit": "raw",
+      "axis_formula": "Raw ROM breakpoints; known FFFF85CC writer stores 0xFF and sub_20DCE copies +0x08 to FFFF85A4; no RPM scale. Callback execution, alternate writers and snapshot freshness/order remain open.",
+      "proof_anchor": "WO65638@0x34798: U8[FFFF85CC]=0xFF via unconditional branch delay slot; WO65103 sub_20DCE@0x20F08 copies FFFF85C4->FFFF859C, +0x08 maps to FFFF85A4"
     },
     {
       "kind": "MAP",
@@ -1304,10 +1310,10 @@
       "shift": 1,
       "axis_addr": "0x0E0BE",
       "query_ram": "0xFFFF85A4",
-      "domain_name": "Engine Speed Coarse (RPM) [Snapshot]",
-      "unit": "rpm",
-      "axis_formula": "x * 50 RPM",
-      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)"
+      "domain_name": "Fixed Query Byte (Snapshot) [constant-255 candidate]",
+      "unit": "raw",
+      "axis_formula": "Raw ROM breakpoints; known FFFF85CC writer stores 0xFF and sub_20DCE copies +0x08 to FFFF85A4; no RPM scale. Callback execution, alternate writers and snapshot freshness/order remain open.",
+      "proof_anchor": "WO65638@0x34798: U8[FFFF85CC]=0xFF via unconditional branch delay slot; WO65103 sub_20DCE@0x20F08 copies FFFF85C4->FFFF859C, +0x08 maps to FFFF85A4"
     },
     {
       "kind": "MAP",
@@ -1317,10 +1323,10 @@
       "shift": 1,
       "axis_addr": "0x0E0BE",
       "query_ram": "0xFFFF85A4",
-      "domain_name": "Engine Speed Coarse (RPM) [Snapshot]",
-      "unit": "rpm",
-      "axis_formula": "x * 50 RPM",
-      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)"
+      "domain_name": "Fixed Query Byte (Snapshot) [constant-255 candidate]",
+      "unit": "raw",
+      "axis_formula": "Raw ROM breakpoints; known FFFF85CC writer stores 0xFF and sub_20DCE copies +0x08 to FFFF85A4; no RPM scale. Callback execution, alternate writers and snapshot freshness/order remain open.",
+      "proof_anchor": "WO65638@0x34798: U8[FFFF85CC]=0xFF via unconditional branch delay slot; WO65103 sub_20DCE@0x20F08 copies FFFF85C4->FFFF859C, +0x08 maps to FFFF85A4"
     },
     {
       "kind": "MAP",
@@ -1447,10 +1453,10 @@
       "shift": 1,
       "axis_addr": "0x0F49E",
       "query_ram": "0xFFFF85A4",
-      "domain_name": "Engine Speed Coarse (RPM) [Snapshot]",
-      "unit": "rpm",
-      "axis_formula": "x * 50 RPM",
-      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85CC (confirmed via MAP-A0E2 0x0E006 x1 vs MAP-A272 0x0E006 x4)"
+      "domain_name": "Fixed Query Byte (Snapshot) [constant-255 candidate]",
+      "unit": "raw",
+      "axis_formula": "Raw ROM breakpoints; known FFFF85CC writer stores 0xFF and sub_20DCE copies +0x08 to FFFF85A4; no RPM scale. Callback execution, alternate writers and snapshot freshness/order remain open.",
+      "proof_anchor": "WO65638@0x34798: U8[FFFF85CC]=0xFF via unconditional branch delay slot; WO65103 sub_20DCE@0x20F08 copies FFFF85C4->FFFF859C, +0x08 maps to FFFF85A4"
     },
     {
       "kind": "MAP",
@@ -1808,9 +1814,86 @@
     "block_copy_count": 24,
     "scalar_copy_count": 70,
     "proven_ram_cell_count": 35,
-    "resolved_map_axis_rows": 58,
+    "resolved_map_axis_rows": 59,
     "resolved_curve_axis_rows": 1,
-    "unique_maps_with_proven_axis_domain": 21,
-    "unique_maps_with_both_axes_proven": 6
+    "unique_maps_with_proven_axis_domain": 12,
+    "unique_maps_with_both_axes_proven": 4,
+    "physical_map_axis_rows": 47,
+    "fixed_query_axis_rows": 8,
+    "other_raw_or_mixed_axis_rows": 4,
+    "unique_maps_with_any_resolved_axis": 22,
+    "physical_ram_domain_count": 31,
+    "ram_domain_unit_counts": {
+      "%": 12,
+      "lambda": 3,
+      "degC": 4,
+      "% / raw": 2,
+      "raw": 4,
+      "V": 2,
+      "km/h": 2,
+      "deg BTDC": 2,
+      "rpm": 4
+    }
+  },
+  "errata": {
+    "date": "2026-12-05",
+    "supersedes": "The previous V1 claim that FFFF85CC and snapshot FFFF85A4 were dynamic Engine Speed Coarse (RPM), raw*50 RPM.",
+    "finding": "WO65638 proves the known 0x34798 writer stores constant 0xFF to U8[FFFF85CC]. The apparent U16[FFFF85CE] >> 5 value is overwritten by the unconditional 0x34792 branch delay slot. WO65103 proves the sub_20DCE 40-byte copy FFFF85C4->FFFF859C; offset +8 maps FFFF85CC to FFFF85A4.",
+    "affected_axis_views": [
+      {
+        "map": "0xa0e2",
+        "dimension": "Y",
+        "axis": "0x0E006",
+        "query": "0xFFFF85A4"
+      },
+      {
+        "map": "0xadf2",
+        "dimension": "Y",
+        "axis": "0x0F4AE",
+        "query": "0xFFFF85A4"
+      },
+      {
+        "map": "0xaff2",
+        "dimension": "X",
+        "axis": "0x0E5C8",
+        "query": "0xFFFF85A4"
+      },
+      {
+        "map": "0xaff2",
+        "dimension": "Y",
+        "axis": "0x0E5CC",
+        "query": "0xFFFF85A4"
+      },
+      {
+        "map": "0xb012",
+        "dimension": "Y",
+        "axis": "0x0E0BE",
+        "query": "0xFFFF85A4"
+      },
+      {
+        "map": "0xb112",
+        "dimension": "Y",
+        "axis": "0x0E0BE",
+        "query": "0xFFFF85A4"
+      },
+      {
+        "map": "0xb212",
+        "dimension": "Y",
+        "axis": "0x0E0BE",
+        "query": "0xFFFF85A4"
+      },
+      {
+        "map": "0xaf72",
+        "dimension": "X",
+        "axis": "0x0F49E",
+        "query": "0xFFFF85A4"
+      }
+    ],
+    "limits": "Global alternate-writer completeness, callback execution conditions and snapshot freshness/order remain open. Do not infer that every runtime read is always 0xFF. No RPM scaling applies to the known writer path.",
+    "evidence": {
+      "WO65626": "b0a5ddf7707ad7961957d27358a925c67c8dabdd",
+      "WO65638": "30992c70c6a108d3558d676690b5977ac7e3a399",
+      "WO65103": "8a63068980cd9ee6983adeeb9d65dcc3bb439215"
+    }
   }
 }
