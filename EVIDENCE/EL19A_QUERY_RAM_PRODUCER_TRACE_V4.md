@@ -1,0 +1,78 @@
+# EL19A FFFF85C2 producer lineage — V4
+
+Date: 2026-12-05  
+Target: VERSA f501.bin, FID 8CMCKRN5, SH7058  
+Pinned annotated LST SHA-256: `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`
+
+V4 resolves the immediate upstream source of FFFF85C2. It supersedes the “FFFF85C2 producer/domain unresolved” wording in V3, but does not assign a physical unit or close the global alias/freshness census.
+
+## 1. Exact copy into FFFF85C2
+
+In `sub_20DCE`:
+- 0x20EFA loads destination base R1 = FFFF859C.
+- 0x20F06 loads source base R2 = FFFF85C4.
+- 0x20F08 calls `sub_21FFC`; delay slot 0x20F0A sets length R0 = 0x28 bytes.
+- `sub_21FFC` copies ten longwords (40 bytes), offsets 0x00–0x24, source to same destination offsets.
+
+Therefore:
+- destination FFFF859C + 0x26 = **FFFF85C2**;
+- source FFFF85C4 + 0x26 = **FFFF85EA**;
+- UWORD FFFF85EA is copied byte-for-byte to UWORD FFFF85C2.
+
+This is the concrete source path for the later UWORD read at 0x39666 in `sub_3964C`. It is a bulk-copy writer, not a direct UWORD store at FFFF85C2.
+
+## 2. Producer of source word FFFF85EA: loc_347C4
+
+The annotated LST at 0x347C4–0x34808 gives this exact sequence:
+
+1. GBR is set to FFFF1990 at 0x347CC–0x347CE.
+2. UBYTE FFFF99E9 is read at 0x347D0–0x347D2; `tst #8,r0` at 0x347D4; `bf loc_347EE` at 0x347D6.
+3. **If FFFF99E9.bit3 is set**, BF is taken and R2 is set to `IVECT1 = 0x044E` at 0x347EE.
+4. **If FFFF99E9.bit3 is clear**, the calculation path runs:
+   - R6 receives ROM pointer 0x8A0A at 0x347D8.
+   - R0 receives UDWORD FFFF1C64 at 0x347DA (GBR FFFF1990 + displacement 0x2D4).
+   - R2 receives UBYTE[ROM 0x8A0A] at 0x347DC and is zero-extended to R13 at 0x347E0.
+   - `mul.l r13,r0` at 0x347E4 forms the 32-bit product in MACL.
+   - R1 is loaded with 0x00B71B00 at 0x347E2.
+   - `sub_21BE4` is called at 0x347E6; the delay slot 0x347E8 transfers MACL (the product) to R0. The helper's operand contract is unsigned R1/R0 quotient. Thus the calculated R2 is the helper quotient for numerator 0x00B71B00 and divisor UDWORD[FFFF1C64] × UBYTE[ROM 0x8A0A], subject to the helper's exact 32-bit division behavior.
+   - The result is moved to R2 at 0x347EC.
+5. Both paths converge at 0x347F0. R2 is stored as UWORD to FFFF1C60 at 0x347F4. It is then zero-extended, shifted right one at 0x347FA, and stored at 0x347FE to **UWORD FFFF85EA** (R2 base FFFF85C4 plus byte displacement 0x26).
+
+The helper `sub_21BE4` has a zero-divisor branch at 0x21C6E–0x21C78 that returns I VECT1 (0x044E) and records the same marker at FFFF983C. Consequently, both the explicit FFFF99E9.bit3-set path and a zero product/divisor path can yield 0x044E before the final right shift. Do not conflate this sentinel with a physical value.
+
+Compact expression:
+```
+if U8[FFFF99E9] & 0x08:
+    intermediate = 0x044E
+else:
+    p = U32[FFFF1C64] * U8[ROM 0x8A0A]   # 32-bit MACL product
+    intermediate = sub_21BE4(0x00B71B00, p)  # unsigned R1/R0 quotient;
+                                             # zero divisor returns 0x044E
+U16[FFFF85EA] = U16(intermediate) >> 1
+```
+
+## 3. Callback and snapshot relationship
+
+`loc_347C4` is entry index 2 in the six-entry callback table `off_21858` at 0x21858–0x2186C. The `sub_209A6` / `INT_ATU31_IMI3A` dispatcher selects this group only under its recorded status gates:
+- entry condition: FFFF8641.bit1 clear;
+- selected status snapshot R0 satisfies `(R0 & 0xE8) == 0x08` (bits 7, 6, and 5 clear; bit 3 set).
+
+Within that group, index 1 (`loc_3470C`) runs before index 2 (`loc_347C4`). The latter writes FFFF85EA. The separate `INT_TRAPA62 → sub_20DCE` path later copies FFFF85EA into FFFF85C2 when its own wait/status gate releases. There is no proven total ordering or freshness guarantee between these interrupt/service contexts.
+
+The downstream `sub_3964C` callback reads UWORD FFFF85C2, floors it to 0x20, and stores it to FFFF196C at 0x39678. The existing default write of 0x20 to FFFF196C at 0x29048 remains separate.
+
+## 4. Remaining source and census boundaries
+
+- FFFF1C64 is read as UDWORD at 0x347DA. The pinned LST has no other textual reference to FFFF1C64; no static producer or physical domain is established here. Indirect aliases, DMA/peripheral inputs, or external update paths are not excluded.
+- ROM byte 0x8A0A and constant 0x00B71B00 are arithmetic inputs only; no calibration name, sensor identity, engineering unit, or physical function is promoted.
+- WO65118 fixed-address xref records the explicit FFFF85EA UWORD write at 0x347FE. The FFFF85C2 destination is reached through the 40-byte `sub_21FFC` copy, which is outside a simple direct-store search. A complete alternate block-copy/dynamic-alias census is still open.
+- No physical unit is assigned to FFFF85EA, FFFF85C2, or FFFF196C.
+
+## 5. v7 integration constraints
+
+- Update FFFF196C's source lineage to: default 0x20 at 0x29048; scheduled refresh at 0x39678 from UWORD FFFF85C2 floored to 0x20; FFFF85C2 receives the snapshot copy of UWORD FFFF85EA; FFFF85EA is generated by `loc_347C4` as above.
+- Keep the query as raw UWORD and retain the exact reader-specific helper multiplier. No RPM/load/temperature conversion.
+- Preserve map × dimension × reader × exact query operand joins.
+- Six successor-only view corrections remain mandatory: 0x0A0E2 Y; 0x0AFF2 X/Y; 0x0B012 Y; 0x0B112 Y; 0x0B212 Y.
+- 0x0ADF2 remains unchanged with static raw axes.
+- No v6 or production XML changes.
