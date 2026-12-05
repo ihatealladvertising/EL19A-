@@ -57,3 +57,7 @@ Source pins: WO65099 blob `f3fe185e059e0877cd92405905c99ffa08457cf5`; WO65092 bl
 ## WO90091 helper-profile erratum — 2026-12-05
 
 The earlier helper-axis profile paragraph and same-day X/Y correction are superseded. Exact sub_22D68 row-major indexing proves that R5 is the Y/row axis and R6 is the X/column axis: CD56 Y=0x0E2C9 uses sub_23494 UBYTE×16; CD56 X=0x0FEC0 uses sub_2340C UWORD×1. The matching-shape 11FC4 trust reader uses Y=0x128AE / R5 / sub_2364C UBYTE×16 and X=0x129EE / R6 / sub_2360C UWORD×1. See EVIDENCE/EL19A_CD56_AXIS_QUERY_RECONCILIATION_V2.md and map_axis_register_v2.tsv, map_reader_query_register_v2.tsv, map_axis_vectors_v2.jsonl, and EL19A_HELPER_AXIS_QUERY_MULTIPLIER_CROSSWALK_V2.tsv. V1 inputs are retained; V2 is the corrected successor.
+
+## Trust-reader helper proof addendum — 2026-12-05
+
+sub_230E8 is now directly traced in the pinned target listing: it passes R5 to sub_2364C (UBYTE×16), R6 to sub_2360C (UWORD×1), then sends the first result to the row offset and the second to the column offset at loc_235B0. Therefore the 11FC4 trust placement has Y=0x128AE/R5/×16 and X=0x129EE/R6/×1. This is direct target helper/indexing evidence, not merely a same-shape donor or reader analogy. All five trust callsites and their R7/stack operands are recorded in EVIDENCE/EL19A_CD56_AXIS_QUERY_RECONCILIATION_V2.tsv.
