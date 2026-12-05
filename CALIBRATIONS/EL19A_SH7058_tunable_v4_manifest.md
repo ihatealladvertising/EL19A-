@@ -8,16 +8,16 @@
 | Artifact | Git blob SHA-1 | Characters |
 |---|---|---:|
 | v3 source | 7635ecec554aea5f586b37b2a3a112ce328eef7f | 275,584 |
-| v4 output | 3eef3930ff8cfa8f4158710059ff1d7c6f5f2eec | 282,763 |
-| Regression module | 9b214c072507251ae3804c09c8f751bc58af69d8 | 68,563 |
+| v4 output | b49ff33b084da0bf330cbc5c42824a0c6e16d146 | 282,871 |
+| Regression module | e77780aad16f6cc72718abbbaec2a021e0b04a08 | 68,578 |
 
 v3 remains byte-for-byte preserved. v4 was generated directly from the pinned v3 content.
 
 ## Purpose and change
 
-The v3 XML still contained 150 static axes named `Implicit Grid (computed stub)`. Those nodes already had concrete UWORD vectors and numeric values in RomRaider, but the generic name hid the vector/cardinality and encouraged readers to mistake a known raw grid for an absent axis.
+The v3 XML still contained 152 static axes named `Implicit Grid (computed stub)`. Those nodes already had concrete UWORD vectors and numeric values in RomRaider, but the generic name hid the vector/cardinality and encouraged readers to mistake a known raw grid for an absent axis.
 
-v4 renames exactly those 150 static axes. Each label now describes the literal number of points, start/end and step. No physical unit or semantic calibration identity is added. The exception is `0x0FEE0`, whose static `0..63` vector is explicitly a presentation index according to its target reader record; it is labelled as such, with its physical unit left unresolved.
+v4 renames exactly those 152 static axes. Each label now describes the literal number of points, start/end and step. No physical unit or semantic calibration identity is added. The exception is `0x0FEE0`, whose static `0..63` vector is explicitly a presentation index according to its target reader record; it is labelled as such, with its physical unit left unresolved.
 
 ## Exact vector populations renamed
 
@@ -25,20 +25,20 @@ v4 renames exactly those 150 static axes. Each label now describes the literal n
 |---:|---|---|
 | 66 | `0, 32, 64, 96, 128, 160, 192, 224` | 8-point raw UWORD grid, step 32 |
 | 45 | `0, 16, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240` | 16-point raw UWORD grid, step 16 |
-| 16 | `0x0000..0xF000`, step `0x1000` | 16-point raw UWORD grid |
+| 18 | `0x0000..0xF000`, step `0x1000` | 16-point raw UWORD grid |
 | 13 | `0x0000..0xE000`, step `0x2000` | 8-point raw UWORD grid |
 | 6 | `0, 64, 128, 192` | 4-point raw UWORD grid, step 64 |
 | 2 | `0x0000..0xC000`, step `0x4000` | 4-point raw UWORD grid |
 | 1 | `0..248`, step `8` | 32-point raw UWORD grid |
 | 1 | `0..63`, step `1` | 64-point static presentation index (`0x0FEE0`) |
 
-Total: 150 renamed axes; eight exact vector populations. The labels use `physical unit unresolved` because the vectors alone do not establish RPM, load, temperature, throttle, torque or other engineering units.
+Total: 152 renamed axes; eight exact vector populations. The labels use `physical unit unresolved` because the vectors alone do not establish RPM, load, temperature, throttle, torque or other engineering units.
 
 ## Preservation guarantees
 
 - 313 top-level calibration objects; 336 axes; 649 inline scaling declarations; zero root-level scaling declarations.
 - No table or axis address, X/Y role, axis storage type, endian, scaling reference, inline scaling attributes, axis data value or calibration payload is changed.
-- For all 150 changed axes, only the `name` attribute differs from v3. The regression compares every top-level table, every axis attribute other than the changed name, every inline scaling attribute and every axis data value between v3 and v4.
+- For all 152 changed axes, only the `name` attribute differs from v3. The regression compares every top-level table, every axis attribute other than the changed name, every inline scaling attribute and every axis data value between v3 and v4.
 - Existing ignition axes and the v3 temperature-derived/provisional-load axes are unchanged because this is a strict label-only successor to v3.
 - v3/v2/v1 are retained unchanged.
 
