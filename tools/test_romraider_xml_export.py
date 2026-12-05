@@ -1339,7 +1339,7 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
                 new_values = [x.text for x in new_axis.findall("./data")]
                 self.assertEqual(old_values, new_values)
 
-                if old_name == "Implicit Grid (computed stub)":
+                if old_name and old_name.startswith("Implicit Grid (computed stub)"):
                     old_generic_count += 1
                     renamed_count += 1
                     values = [int(x) for x in old_values]
@@ -1376,9 +1376,9 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
                 else:
                     self.assertEqual(new_name, old_name)
 
-        self.assertEqual(old_generic_count, 150)
-        self.assertEqual(renamed_count, 150)
-        self.assertNotIn('name="Implicit Grid (computed stub)"', v4_text)
+        self.assertEqual(old_generic_count, 152)
+        self.assertEqual(renamed_count, 152)
+        self.assertNotIn("Implicit Grid (computed stub)", v4_text)
 
         # v4 is a label-only successor: every data/output axis and scaling is
         # identical to v3, which already pins the current ignition and
