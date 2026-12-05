@@ -406,3 +406,10 @@ The graph files are 55.4 MB nodes and 63.9 MB edges; downstream consumers should
 ### WO90051 parent façade closeout — 2026-12-05
 
 **WO90051 is CLOSED.** WO90072 published and read back the five-file fresh EL19A minimal run package and report. The pinned run exits 0 and reproduces the 291-candidate / 377-observation / 146-axis / 11-grid / 34-helper / 377-call / 362-resolved / 15-unresolved baseline. The run manifest and evidence dossier are now directly inspectable in the repository. Import-time failure reporting is covered by WO90071. The remaining 15-call triage is separately OPEN as WO90075 and does not block the façade deliverable.
+
+
+### Live work-order status after scanner and Phase B closeouts — 2026-12-05
+
+- **CLOSED:** WO90051 façade parent; WO90072 fresh EL19A run package; WO90073 Phase B adapter/integration; WO90074 Phase B local replay/publication; WO90052 generalized recognition/evolution; WO90053 holdout/acquisition controls; WO90047 FFFFB2E2 trace; WO90063 ignition conversion trace; WO90064 MBT/fresh-air counterpart trace.
+- **IN_PROGRESS:** WO90075 unresolved 15-call triage (ChatGPT-owned worker identity `chatgpt-worker-wo90075-2026-12-05`); WO90076 FFFF1C79 versus ignition-map output-path reconciliation (local worker `aistudio-sh705x-worker2-wo90076`).
+- These are independent scopes. No lane/FIFO/dependency restriction is implied. WO90075 must exclude WO90063/64/65 scope overlaps; WO90076 must preserve the distinction between raw map output and downstream signed/high-byte path until the exact dataflow relation is established.
