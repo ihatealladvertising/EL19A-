@@ -61,3 +61,8 @@ The earlier helper-axis profile paragraph and same-day X/Y correction are supers
 ## Trust-reader helper proof addendum — 2026-12-05
 
 sub_230E8 is now directly traced in the pinned target listing: it passes R5 to sub_2364C (UBYTE×16), R6 to sub_2360C (UWORD×1), then sends the first result to the row offset and the second to the column offset at loc_235B0. Therefore the 11FC4 trust placement has Y=0x128AE/R5/×16 and X=0x129EE/R6/×1. This is direct target helper/indexing evidence, not merely a same-shape donor or reader analogy. All five trust callsites and their R7/stack operands are recorded in EVIDENCE/EL19A_CD56_AXIS_QUERY_RECONCILIATION_V2.tsv.
+
+
+## WO90091 final dimension/query correction — 2026-12-05
+
+The earlier WO90089/WO90090 prose describing the 0x6B6E0 FFFF85AC query as an X-axis view is superseded. The exact sub_22D68 indexing proof places R7 on the first R5 search, which is the row/Y axis. Thus 0x6B6E0 is a Y query for axis 0x0E2C9, whose stored breakpoints are compared ×16. FFFF85AC remains timer/counter-derived with engineering units unresolved; do not infer RPM or any physical conversion. The previous sentence assigning X=0x0FEC0 to this query was wrong; X=0x0FEC0 is the second R6 column axis and is compared ×1. See EVIDENCE/EL19A_CD56_AXIS_QUERY_RECONCILIATION_V2.md/.tsv and the corrected V2 axis/query registers and crosswalk.
