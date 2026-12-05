@@ -2,7 +2,7 @@
 
 **Status:** SEEDED — TWO A2L SYNTHESIS BATCHES MIGRATED; ONGOING  
 **Authority:** This index is the entry point for calibration interpretation. See [README](README.md) for the full schemas and the mandatory XML build gate.  
-**Index revision:** FND-000040 / REC-000043 — adds the target structure/reader finding for 0x0AB62/0x0AB72 and corrects their unsupported Fuel Cut labels; REC-000043 scopes the FFFF1C79 signed-high-byte equivalence to its differential feed only. Prior index revisions, the FND-000038 EFA4 sequential QDSPT contribution, and the EL19A non-calibration domain boundary remain retained.
+**Index revision:** FND-000041 / REC-000044 — adds ETC/torque correction-family query, axis-role and weighted-blend reconciliation; corrects B756/B956 RPM axes, mirror pairings and the D8D6/DAB6 active-definition hold. Prior index revisions, FND-000038 and REC-000043 remain retained.
 
 ## Record schema
 
@@ -29,7 +29,7 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 | `0x8550` | `FND-000029` | `REC-000029`, `REC-000031` | Included as raw UBYTE with `mDSHCUT` candidate title only; reported reader/compare mechanics survive without `FFFF1DB4`; no `FFFF1018` gate, dashpot endpoint, Celsius conversion or donor `0x84C4` claim; true `0x4044A` store destination unresolved. |
 | `0x0E904`; axis `0x0FA62` | `FND-000005` | `REC-000005` | XML v3 static `0–240` axis is wrong; future build uses explicit UWORD axis at `0x0FA62`; no XML edit in this revision. |
 | `0x0F406` | `FND-000006` | `REC-000006` | Strong `mTTWN` donor candidate by geometry/output/context; `20 mV/count` is conditional on unknown board AVref; physical identity MED-LOW and unpromoted. |
-| `0x0B756`, `0x0B7D6`; axes `0x0FCFC`/`0x0FD3C` | `FND-000007`, `FND-000036` | `REC-000007`, `REC-000038` | Distinct parallel 8×8 UWORD correction surfaces with raw shared queries; `B7D6` constant-neutral; donor RPM/ms/N×TP semantics unpromoted. |
+| `0x0B756`, `0x0B7D6`; axes `0x0FCFC`/`0x0FD3C` | `FND-000007`, `FND-000036`, `FND-000041` | `REC-000007`, `REC-000038`, `REC-000044` | B756 X=0x0FCFC uses U16 FFFF85B2 and PID 0x0C RPM ×12.5; Y=0x0FD3C uses raw U16 FFFF8494. B7D6 remains a separate constant-neutral parallel path; physical output identity unresolved. |
 | `0x0E904`, `0x0E914`, `0x0E934` | `FND-000008` | `REC-000008` | No V6 counterpart established among bounded candidates; withdrawn raw-vs-converted range contradictions retained only as history. |
 | `0x0A272`; axes `0x0E006`/`0x0E002` | `FND-000009`, `FND-000036` | `REC-000009`, `REC-000038` | Target caller gives Y=`E006`/X=`E002` and matches XML; workbook “Not established” superseded; A0E2 remains a separate object. |
 | `0x0A0E2`, `0x0A342`, `0x0A382`; axes `0x0E002`/`0x0E006`, `0x0DFF2`/`0x0DFFA` | `FND-000036` | `REC-000038` | `0x0A0E2` -> raw `FFFF1207`, gain-blended `min(255,(raw*U8[FFFF1208]*U8[FFFF11FE])>>14)` into `FFFF1206`, read back at `0x43F6A` as a signed-divide ratio multiplier. `0x0A342` X query resolved to `U8[FFFF857A]`, outputs `FFFF1852`, edge-latched `FFFF185A` under bit5 of `FFFF1E40`, and gain-scaled `FFFF189C`/`FFFF18C4`. `0x0A382` is the default pointer at the same callsite, overridden to `0x0A342` when bit7 of `U8[FFFF85FB]` is clear; retained source-only, not promoted. No absolute reader found for any staging cell; physical meaning unresolved. |

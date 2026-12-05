@@ -1385,5 +1385,91 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
         # provisional physical-axis regression checks.
 
 
+
+    def test_tunable_v5_integrates_etc_reader_axes_and_weighted_correction_banks(self):
+        base = Path(__file__).resolve().parent.parent / "CALIBRATIONS"
+        v4_text = (base / "EL19A_SH7058_tunable_v4.xml").read_text(encoding="utf-8")
+        v5_text = (base / "EL19A_SH7058_tunable_v5.xml").read_text(encoding="utf-8")
+        v4_rom = ET.fromstring(v4_text).find("./rom")
+        v5_rom = ET.fromstring(v5_text).find("./rom")
+        self.assertIsNotNone(v4_rom)
+        self.assertIsNotNone(v5_rom)
+        v4_tables = {t.attrib.get("storageaddress"): t for t in v4_rom.findall("./table")}
+        v5_tables = {t.attrib.get("storageaddress"): t for t in v5_rom.findall("./table")}
+        self.assertEqual(len(v5_tables), 315)
+        self.assertEqual(sum(len(t.findall("./table")) for t in v5_tables.values()), 341)
+        self.assertEqual(len(v5_rom.findall(".//scaling")), 656)
+        self.assertEqual(v5_rom.findall("./scaling"), [])
+        self.assertNotIn("0x0D8D6", v5_tables)
+        self.assertNotIn("0x0DAB6", v5_tables)
+        self.assertIn("0x0D8D6", v4_tables)
+        self.assertIn("0x0DAB6", v4_tables)
+        required = {
+            "0x0B756", "0x0B956", "0x0C756", "0x0C956",
+            "0x119C4", "0x11BC4", "0x0CD56", "0x11FC4",
+            "0x0D456", "0x0D656", "0x121C4", "0x123C4",
+        }
+        self.assertTrue(required.issubset(v5_tables))
+
+        def assert_axis(map_address, axis_address, axis_type, scaling_name, size_attribute):
+            axis = next((a for a in v5_tables[map_address].findall("./table")
+                         if a.attrib.get("storageaddress") == axis_address), None)
+            self.assertIsNotNone(axis, f"{map_address} missing axis {axis_address}")
+            self.assertEqual(axis.attrib.get("type"), axis_type)
+            self.assertEqual(axis.attrib.get("scaling"), scaling_name)
+            self.assertIn(size_attribute, axis.attrib)
+            scaling = axis.find("./scaling")
+            self.assertIsNotNone(scaling)
+            self.assertEqual(scaling.attrib.get("name"), scaling_name)
+
+        assert_axis("0x0B756", "0x0FCFC", "X Axis", "Axis_RPM_x12p5", "sizex")
+        assert_axis("0x0B756", "0x0FD3C", "Y Axis", "Raw_UWORD", "sizey")
+        assert_axis("0x0B956", "0x10994", "X Axis", "Raw_UWORD", "sizex")
+        assert_axis("0x0B956", "0x0FDAC", "Y Axis", "Axis_RPM_x12p5", "sizey")
+        for addr in ("0x0C756", "0x0C956"):
+            assert_axis(addr, "0x0FCBC", "X Axis", "Raw_UWORD", "sizex")
+            assert_axis(addr, "0x0FCDC", "Y Axis", "Raw_UWORD", "sizey")
+        for addr in ("0x119C4", "0x11BC4"):
+            assert_axis(addr, "0x1298E", "X Axis", "Raw_UWORD", "sizex")
+            assert_axis(addr, "0x129AE", "Y Axis", "Raw_UWORD", "sizey")
+        for addr, xaddr, yaddr in [
+            ("0x0CD56", "0x0E2C9", "0x0FEC0"),
+            ("0x11FC4", "0x128AE", "0x129EE"),
+        ]:
+            assert_axis(addr, xaddr, "X Axis", "Axis_Raw", "sizex")
+            assert_axis(addr, yaddr, "Y Axis", "Raw_UWORD", "sizey")
+        for addr, xaddr, yaddr in [
+            ("0x0D456", "0x0F6F2", "0x1133A"),
+            ("0x0D656", "0x0F6F2", "0x1133A"),
+            ("0x121C4", "0x128DE", "0x12E18"),
+            ("0x123C4", "0x128DE", "0x12E18"),
+        ]:
+            assert_axis(addr, xaddr, "X Axis", "Raw_UWORD", "sizex")
+            assert_axis(addr, yaddr, "Y Axis", "Raw_UWORD", "sizey")
+
+        for address, old_table in v4_tables.items():
+            if address in {"0x0D8D6", "0x0DAB6"}:
+                continue
+            new_table = v5_tables.get(address)
+            self.assertIsNotNone(new_table, f"v5 dropped retained table {address}")
+            self.assertEqual(old_table.attrib.get("sizex"), new_table.attrib.get("sizex"))
+            self.assertEqual(old_table.attrib.get("sizey"), new_table.attrib.get("sizey"))
+            old_axes = {a.attrib.get("storageaddress"): a for a in old_table.findall("./table")}
+            new_axes = {a.attrib.get("storageaddress"): a for a in new_table.findall("./table")}
+            for axis_address, old_axis in old_axes.items():
+                new_axis = new_axes.get(axis_address)
+                self.assertIsNotNone(new_axis, f"{address} lost axis {axis_address}")
+                self.assertEqual(
+                    [d.text for d in old_axis.findall("./data")],
+                    [d.text for d in new_axis.findall("./data")],
+                    f"axis vector changed at {address}/{axis_address}",
+                )
+        strict = rxml.validate_romraider_xml(
+            v5_text, rom_size=1048576, require_complete_axes=True,
+            require_inline_scaling=True,
+        )
+        self.assertTrue(strict["valid"], strict["errors"])
+
+
 if __name__ == "__main__":
     unittest.main()
