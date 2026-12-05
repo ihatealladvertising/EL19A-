@@ -78,3 +78,13 @@ Snapshot freshness/order and callback execution conditions remain open. This rep
 - WO65092.md: blob 5427dede8ee9b81d131a4c4bc95d0cf75244e41d.
 
 Remaining work: resolve R7/stack producers for the other callsites, validate each branch/gate and update the complete WO90090 crosswalk without transferring physical units by analogy. No XML changes are authorized by this WO.
+
+## Additional corrected register products
+
+The complete V2 axis/query inputs are now published:
+- EVIDENCE/EL19A_AXIS_COMPLETION/map_axis_register_v2.tsv — 128 axis rows, with CD56 and 11FC4 dimension assignments corrected.
+- EVIDENCE/EL19A_AXIS_COMPLETION/map_reader_query_register_v2.tsv — full reader/query register with the CD56 and 11FC4 rows reassigned by exact reader dimension; known query operands added where traced.
+- EVIDENCE/EL19A_AXIS_COMPLETION/map_axis_vectors_v2.jsonl — vector-to-map dimension links corrected for both placements.
+- EVIDENCE/EL19A_HELPER_AXIS_QUERY_MULTIPLIER_CROSSWALK_V2.tsv — 180 rows; all 26 CD56/11FC4 map × dimension × reader rows corrected. FFFF85AC remains timer-derived with no physical-unit conversion.
+
+All V1 source registers remain preserved. V2 files are additive successors; do not combine their dimension labels with V1 rows.
