@@ -258,40 +258,66 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 
 **Checkpoint date:** 2026-12-05 (Montevideo local date)  
 **Authority branch:** main  
-**Current technical phase:** **Phase A integration review completed; Phase B deterministic graph assembler is the next implementation increment.** The original Phase A artifacts are retained; WO90070 reconciled the model identity/cardinality rules and refreshed stale source pins without rebuilding any corpus.
+**Current main HEAD:** `38b292af8b83212778558b8dca8cf4bebf3f7485`  
+**Integration gate:** UNLOCKED  
+**Current technical phase:** Phase A accepted; Phase B adapter source/tests accepted; actual graph bundle publication is still pending.
 
-### Phase A acceptance and corrections
+### Phase A — accepted
 
-- WO70108's model contract and WO70109's 30-row source map are present on main. Their WO70108 report's "local, pending publication" note is stale: the corrected model is published at blob `ec98c5ab690c9be05b3cacb5c6a8e8f2c804257d`; the source-map refresh overlay is blob `4208634477d3501ec14ab3dd175ba4470ec6261e`.
-- The model now describes five entity types and five top-level keys. Instance identity is a stable ROM/address/extent/geometry/payload locator; mutable resolution state is excluded. The concept-instance relation is many-to-many. Edge, event and recognition-candidate IDs exclude mutable evidence/status fields. Evidence links use v1.0 `ev_id` and carry source-independence metadata per link. Example source_links and edge claim_key fields are aligned to the schema.
-- The original `CONTROL/CROSS_ROM_CALIBRATION_SOURCE_MAP.tsv` remains the historical Phase A snapshot. `CONTROL/CROSS_ROM_CALIBRATION_SOURCE_MAP_REFRESH_2026-12-05.tsv` records current pins for changed sources S22, S25, S26 and S27; no historical source row is deleted or rewritten.
-- Source map v1 contains exactly 30 rows, each with a pin, grain, join classification, evidence class, coverage and a `cannot_prove` boundary. It is an inventory snapshot, not a guarantee that every path remains at its original pin; consult the dated refresh overlay for current changed sources.
+- The additive model contract and 30-row source map are published. Model blob: `ec98c5ab690c9be05b3cacb5c6a8e8f2c804257d`; dated source-map refresh overlay: `4208634477d3501ec14ab3dd175ba4470ec6261e`.
+- The model retains five entity types and five top-level entity arrays. Instance identity is a stable ROM/address-domain/address/extent/geometry/payload locator; mutable resolution/evidence/status is excluded. Concept-instance relations are many-to-many. Evidence links use v1.0 `ev_id` and carry source-independence metadata per link.
+- The source map is a 30-row inventory snapshot with exact pins, grain, join classification, evidence class, coverage and cannot-prove boundaries. It is not a live path authority; use the dated refresh overlay for changed sources.
 
-### Phase B pilot — existing evidence only
+### Phase B — deterministic adapter implemented; output package pending
 
-Use the completed WO90015 evidence package; do not rerun scans or regenerate candidate populations.
+Use the existing WO90015 evidence package only. Do not rerun scans or regenerate candidate populations.
 
-| Input | Remote blob SHA-1 | Use |
+| Input | Git blob SHA-1 | Records / use |
 |---|---|---|
-| `EVIDENCE/wo90015/NONUNIFORM_CANDIDATE_EVIDENCE_JOIN_2026-12-04.tsv` | `82260f6be1ab3200f87fb40327099fcf8440b371` | 1,471 candidate pair rows (715 G35, 756 MR18) |
-| `EVIDENCE/wo90015/NONUNIFORM_CANDIDATE_ENDPOINT_EVIDENCE_2026-12-04.tsv` | `6193cb7d7839192486cf71fcb7cbe0750dd6621c` | 1,091 distinct table observations |
-| `EVIDENCE/wo90015/NONUNIFORM_CANDIDATE_XML_DECLARATION_LINKS_2026-12-04.tsv` | `87a25efa149c8a9ccf75ea51d26b3cb44438b136` | 9,517 exact endpoint-to-crosswalk declaration links |
-| `EVIDENCE/wo90015/NONUNIFORM_CANDIDATE_EVIDENCE_SUMMARY_2026-12-04.json` | `ee101a7e10f02c19a44fc788947fb1c7cf403fc1` | Coverage, denominators, provenance and limitations |
+| `EVIDENCE/wo90015/NONUNIFORM_CANDIDATE_EVIDENCE_JOIN_2026-12-04.tsv` | `82260f6be1ab3200f87fb40327099fcf8440b371` | 1,471 candidate pair rows |
+| `EVIDENCE/wo90015/NONUNIFORM_CANDIDATE_ENDPOINT_EVIDENCE_2026-12-04.tsv` | `6193cb7d7839192486cf71fcb7cbe0750dd6621c` | 1,091 distinct observations |
+| `EVIDENCE/wo90015/NONUNIFORM_CANDIDATE_XML_DECLARATION_LINKS_2026-12-04.tsv` | `87a25efa149c8a9ccf75ea51d26b3cb44438b136` | 9,517 exact XML declaration links |
+| `EVIDENCE/wo90015/NONUNIFORM_CANDIDATE_EVIDENCE_SUMMARY_2026-12-04.json` | `ee101a7e10f02c19a44fc788947fb1c7cf403fc1` | Coverage, denominators and limitations |
 
-The seven decoded images are the four G35 hashes `5de214416c9fabd9e4ec337a31607a6c7d56290db6de7a900b2f1548d1afa3f0`, `6c1fd6d397e2fc5e472920c827a4d18c04defe2476aec97b8cf3296c232d05b2`, `7d73a8d939ee5c7d6e77d07ce46cd16f3f478eeb02b94ac5af41d53eee9d75b9`, `d52a9d7d0c5e145189e2897842cb13d0a08f75ea1601b421944e95b80da14eef`; and the three MR18 hashes `50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a`, `b515a81f80bb32993b3ccf7376792f612fc19fec2421ac462a3eceb89ef23606`, `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`.
+The seven decoded images are the four G35 hashes `5de214416c9fabd9e4ec337a31607a6c7d56290db6de7a900b2f1548d1afa3f0`, `6c1fd6d397e2fc5e472920c827a4d18c04defe2476aec97b8cf3296c232d05b2`, `7d73a8d939ee5c7d6e77d07ce46cd16f3f478eeb02b94ac5af41d53eee9d75b9`, `d52a9d7d0c5e145189e2897842cb13d0a08f75ea1601b421944e95b80da14eef`; and MR18 hashes `50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a`, `b515a81f80bb32993b3ccf7376792f612fc19fec2421ac462a3eceb89ef23606`, `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`.
 
-Pilot graph rules:
-- Preserve each exact source row and its multiplicity. Derive ROM-scoped instances from decoded ROM SHA, storage domain/address, extent, geometry/storage type and payload SHA; retain the source `tblobs:` observation ID as a source identity, not as a replacement v1 `obj_id`.
-- Emit symmetric peer-pair recognition candidates for the pair rows using neutral `instance_a`/`instance_b` roles; never infer query/donor from source row order. Exact payload/geometry is structural support only; every candidate retains `semantic_equivalence_asserted=false`. Do not create supported calibration concepts, semantic lineage edges or change events from these rows alone.
-- Preserve application context as source-tagged evidence. The four G35 images have unique application records; the MR18 cohort includes two no-exact-vehicle-catalogue joins and an EL19A catalogue/model/engine conflict that must remain unresolved.
-- Axis evidence is explicitly unavailable at the target-byte level in this pilot: 577/1,091 observations have axis storage-type descriptors, but raw axis bytes, decoded values and axis placement are each 0. Two EL19A observations have exact Reader Trace matches (six pair-row appearances); G35 exact reader matches are zero. Reader meanings remain unresolved.
-- XML declarations remain donor evidence with document independence classes. No XML row is target proof; near-duplicate, inherited XML and copied A2L sources do not count as independent votes.
+Implemented source:
+- `lib/romtool/evidence_graph.py`: blob `305cdec0911f61ee6364447f4968a27caeb52496`.
+- `tests/test_evidence_graph.py`: blob `45bef6dbd9f9830976f56a69d0744f902cf749de`.
+- `lib/romtool/calibration_intelligence.py`: blob `b416a81a14e40a6aaf1722056c3454780d5dafac`.
+- `tests/test_calibration_intelligence.py`: blob `463d26f6fff5769df6202d54c1bcb49a8194cfb7`.
 
-**Phase B implementation boundary:** do not create another generic graph engine. Reuse `lib/romtool/evidence_graph.py` (current main blob `899df0d2cf2da647c2fde64ec29038b946bf0059`) for deterministic source-artifact nodes, source-row nodes, typed identity/reference edges, unmatched references and JSONL output; reuse `lib/romtool/calibration_lineage.py` only for its established observation-ID and candidate-source contract, not to rescan the corpus. Add a thin adapter `lib/romtool/calibration_intelligence.py` that reads the four pinned WO90015 artifacts, validates their Git blob SHA-1 pins, computes SHA-256 evidence identities, builds the multi-ROM v1.1 sidecar bundle (`base_schema`, `extension_schema`, `input_artifacts`, and five entity arrays) and passes provenance-bearing records to the existing graph core. Extend the existing graph identity/reference registries for `caledge:`, `calevent:` and `calrec:` identities and the relevant instance/candidate/event references. Preserve unmatched rows, duplicate declarations, conflicts, source independence and unavailable dimensions. Add synthetic tests for ID stability under evidence/status updates, repeated identical payloads at different addresses, many-to-many concept links, duplicate declaration multiplicity, source-independence classes and deterministic serialization. Do not implement recognition scoring or evolution classification in this first Phase B slice.
+The adapter validates all four Git blob pins, builds ROM-scoped instances and symmetric peer-pair candidates, preserves row multiplicity and source independence, and emits separate support/contradiction/unavailable evidence dimensions. It does not infer query/donor roles, create supported concepts/lineages/change events, or promote semantics. The pilot preserves 577 axis-storage descriptors but zero raw axis bytes, decoded axis values or axis-placement evidence.
 
-**WO90070 closeout:** source/model/plan readbacks verified on main at commit `351e9608be5b437bef37bf7f2d0f47b5f57cae06`; corrected model blob `ec98c5ab690c9be05b3cacb5c6a8e8f2c804257d`; refresh overlay blob `4208634477d3501ec14ab3dd175ba4470ec6261e`; this plan's pre-closeout blob `298faaa09cd98326643d4e407371ef52f56442bb`. Both model JSON examples parse. No Python test suite or graph assembly was run in this WO.
+**CI:** broad scanner/workbench run `47462252390` on `904f9012fade6b68632243882a0e3cc99f0cc508` passed; all four real-input adapter tests passed in 12.816 seconds. The output graph bundle is not yet published. WO90074 is OPEN for a local worker to execute twice, publish the bundle/manifest/graph JSONL and verify readback. WO90073 remains IN_PROGRESS until that package is integrated.
 
-**Next exact actions:** WO90073 is the ChatGPT-owned Phase B adapter implementation. WO90072 is OPEN for a local worker to publish a fresh minimal EL19A run package against the current façade source. WO90067 is CLOSED with its execution report and summary read back; WO90071 is CLOSED with the import-time failure-manifest fix. WO90064 remains with its existing active owner.
+### EL19A scanner and definition track
+
+- WO90067 CLOSED: local current-workspace validation report and machine summary are published/read back. It reports 17/17 tests, four successful run modes, 291 candidates, 377 call observations, 146 axes, 11 implicit grids, 362 resolved and 15 unresolved calls, with hash-reconciled artifacts and deterministic replay.
+- WO90071 CLOSED: missing transitive-source/import failures now produce an explicit failure manifest instead of aborting before `main()`.
+- WO90066/68/69 CLOSED: source audit, metadata compatibility repair and synthetic listing fixture correction.
+- WO90064 CLOSED: target trace rules out the proposed EL19A MBT Flame Speed/Fresh Air Rate counterparts at the donor locations. Its 0x0AB62/0x0AB72 result is recorded in FND-000040/REC-000042.
+- WO90063 CLOSED: ignition-family outputs remain raw UBYTE intermediate modifiers; no degrees conversion is proven. WO90076 is OPEN to reconcile the remaining FFFF1C79 path against the earlier FND-000003 wording.
+- Current additive RomRaider definition: `CALIBRATIONS/EL19A_release1_conservative_v16.xml`, blob `4af3438b98de20148c5d3df326a815ab98d593ab`. v16 corrects the internal XMLID and stale 254-object comment; v15 and earlier releases remain preserved.
+- WO90077 CLOSED: FND-000040/REC-000042 and additive v15 corrected the unsupported Fuel Cut labels on 0x0AB62/0x0AB72 while retaining both raw objects.
+- WO90078 CLOSED: v16 XML identity correction and repeatable release validator published. Broad CI run `47464556918` and metadata validation `47464751595` passed. No RomRaider GUI import is claimed.
+- WO90051 remains IN_PROGRESS as the parent context-aware façade deliverable. Its current-main run package is still pending WO90072.
+
+### Current work orders — flat shared pool
+
+| Work order | State | Executor / purpose |
+|---|---|---|
+| WO90051 | IN_PROGRESS | ChatGPT parent façade integration; await current-main run package |
+| WO90072 | OPEN | Unclaimed local task: fresh current-main minimal EL19A façade run and five-file package |
+| WO90073 | IN_PROGRESS | ChatGPT Phase B adapter; source/tests complete, output publication pending |
+| WO90074 | OPEN | Unclaimed local task: execute and publish deterministic WO90015 graph bundle |
+| WO90075 | OPEN | Unclaimed local task: triage the 15 unresolved Reader Trace call observations |
+| WO90076 | OPEN | Unclaimed local task: reconcile FFFF1C79 with the ignition-family raw map path |
+
+No local worker claim is currently visible for WO90072/74/75/76. These are independent OPEN tasks in the flat pool; there are no worker lanes, FIFO dispatch or artificial dependency chain. The integration gate is UNLOCKED.
+
+**Next exact actions:** local workers may claim any OPEN workspace-intensive WO. ChatGPT continues independent source/architecture work and integrates each result when returned. Do not close WO90051 until the current-main run package is published and read back; do not close WO90073 until the actual graph bundle is published and read back.
+
 
 ## 15. Flat claiming and context-aware scanner continuation — 2026-12-04
 ## 16. User interaction, ChatGPT-led execution and agent handback — 2026-12-04
