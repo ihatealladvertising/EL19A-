@@ -25,6 +25,7 @@ MEMBER = "synthetic_stage16.lst"
 
 
 SYNTHETIC_HELPERS = ("sub_22E10", "sub_22FAC", "sub_22B44", "sub_22DF8", "sub_233CC", "sub_2340C", "sub_231C8", "sub_21AC0", "sub_21BE4", "sub_22EFC", "sub_23700", "sub_22E60", "sub_22E7C", "sub_22F28", "sub_22F54", "sub_22F80", "sub_223FC", "sub_223FE", "sub_228F0", "sub_224EC", "sub_22C00", "sub_22E28", "sub_2319C", "sub_23798", "sub_22494", "sub_22448", "sub_22D68", "sub_23494", "sub_22DE0", "sub_64522", "sub_76736")
+SYNTHETIC_CALL_SITES = (0x85B2E, 0x648D8, 0x5B3C0)
 
 
 def make_listing():
@@ -81,8 +82,7 @@ def make_listing():
     lines.append("loc_2369C:")
     lines.append("0002369C  60 53  CODE  mov r5,r0 ; synthetic bit-unpack entry")
     lines.append("0002369E  00 0B  CODE  rts")
-    call_pcs = (0x85B2E, 0x648D8, 0x5B3C0)
-    for pc in call_pcs:
+    for pc in SYNTHETIC_CALL_SITES:
         lines.append("sub_90000:")
         lines.append(f"{pc - 2:08X}  60 53  CODE  mov r5,r0")
         lines.append(f"{pc:08X}  42 0B  CODE  jsr @r2")
@@ -145,7 +145,7 @@ class ListingSourceTests(unittest.TestCase):
 
     def test_helper_functions_and_callsite_windows_are_selected(self):
         records = parse_listing_records(make_listing())
-        windows = extract_helper_and_call_windows(records, helper_functions=SYNTHETIC_HELPERS)
+        windows = extract_helper_and_call_windows(records, helper_functions=SYNTHETIC_HELPERS, call_sites=SYNTHETIC_CALL_SITES)
         self.assertEqual(set(windows["helper_functions"]), {
             "sub_22E10", "sub_22FAC", "sub_22B44", "sub_22DF8",
             "sub_233CC", "sub_2340C", "sub_231C8", "sub_21AC0",
