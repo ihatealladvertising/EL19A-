@@ -420,3 +420,10 @@ The graph files are 55.4 MB nodes and 63.9 MB edges; downstream consumers should
 Current v16 coverage is 187/291 scanner candidates. The other 104 are 102 matrix-ready RAW/PROVISIONAL candidates and two structural overlap holds. The WO65324 strict preview contains the exact 102 ready additions plus the 187 candidates already in v16, but omits 86 XML-only v16 objects. The correct successor is additive: preserve all 273 v16 objects, add 102 preview-backed candidates, keep both holds out, yielding 375 unique calibration objects.
 
 WO90079 is CLOSED with a 291-row coverage TSV/report. **WO90080 is OPEN** for any local worker to implement and validate the additive v17 merge. No lane/FIFO restrictions apply. The 102 additions include 76 constant stock payloads and 26 non-constant payloads; constant stock data are not excluded solely for being constant. No donor semantics are transferred.
+
+
+### WO90075/WO90076 integration and next bounded work — 2026-12-05
+
+WO90075 and WO90076 are now CLOSED and their reports are read back. WO90075 enumerates all 15 unresolved calls; its four proposed scanner rules improve 11/15 classifications (two existing GBR-relative bases, five new-base call observations yielding six new addresses, two duplicates and two non-ROM statuses). Three ignition calls remain owned by WO90063; one indirect base remains a four-way runtime ambiguity. WO90081 is OPEN for a local worker to implement those narrow scanner rules and a fresh pinned scan.
+
+WO90076 proves the two-feed FFFF1C79 writer and separates it from the WO90063 staged-byte path. WO90082 is IN_PROGRESS for the additive FND-000003/REC-000043 and conversion-trace-v2 correction. WO90080 remains OPEN for the additive v17 XML merge. No worker lanes or FIFO dependencies apply.

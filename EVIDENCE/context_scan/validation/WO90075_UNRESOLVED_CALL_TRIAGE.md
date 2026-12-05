@@ -197,3 +197,10 @@ No production scanner code, XML, Findings record or definition file was modified
   runtime buffer contains.
 - The ignition-family rows are cited, not re-derived; WO90063 owns that analysis.
 - No CI run or repository test suite was executed for this triage; only the façade run described above was run.
+
+
+### Classification-count clarification (2026-12-05)
+
+The exclusive classification counts are 2 duplicate existing bases + 2 already-catalogued bases confirmed by GBR-relative trace + 5 new structural-base call observations + 3 WO90063 ignition-family observations + 1 ambiguous indirect observation + 2 non-ROM observations = **15**. The separate GBR-relative (4), inherited-r4 (2) and cross-block (1) rows in the summary are overlapping mechanism tags, not additional observations.
+
+The four proposed scanner rules improve 11/15 classifications (2 existing-base confirmations, 5 new-base call observations, 2 duplicates, 2 non-ROM statuses). They do not resolve the three ignition-scope observations anew, and they do not choose one of the four runtime alternatives in row 9.
