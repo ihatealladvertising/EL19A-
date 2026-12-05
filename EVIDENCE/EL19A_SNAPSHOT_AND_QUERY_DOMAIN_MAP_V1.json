@@ -769,11 +769,10 @@
       "elem": "uint16",
       "X_axis_register": "R6",
       "Y_axis_register": "R5",
-      "orientation_evidence": "Matching-shape trust reader sub_230E8 uses UBYTE x16 on R5 and UWORD x1 on R6. WO65131 pins the 0x11FC4 caller: R5=0x128AE is Y; R6=0x129EE is X. The trust helper follows the same first-axis-row / second-axis-column contract; retain its distinct reader and query evidence.",
+      "orientation_evidence": "Direct target instructions: sub_230E8 at 0x230F2 calls sub_2364C on R5; at 0x23102 calls sub_2360C on R6; it then shifts the first result at 0x2310C and jumps to loc_235B0. loc_235B0 at 0x235B6 multiplies the first index by the row stride and uses the second index as column offset. Therefore R5 is Y/row and R6 is X/column. WO65131 callers independently pass 0x128AE in R5 and 0x129EE in R6.",
       "evidence": [
-        "WO65131 blob 65555d5cd65037aedf8564730f38029ccd762151",
-        "WO64915 blob 9d8cadb510ddad2b187351b7465aa9478a1c4c7c",
-        "Pinned LST helper/caller windows recorded by WO65131"
+        "Pinned LST 0x230E8-0x2311A; 0x235B0-0x235C4",
+        "WO65131 blob 65555d5cd65037aedf8564730f38029ccd762151"
       ]
     }
   },
@@ -1934,7 +1933,7 @@
       "date": "2026-12-05",
       "status": "CURRENT",
       "finding": "The persisted helper profiles had X/Y dimension labels reversed. The first axis search supplies the row/Y index; the second search supplies the column/X index. sub_22D68 passes R5 to sub_23494 (UBYTE x16) and R6 to sub_2340C (UWORD x1); row-major loc_232D0 uses the first result as row offset and the second as column offset. The matching-shape sub_230E8 trust path uses R5/sub_2364C (UBYTE x16) for Y and R6/sub_2360C (UWORD x1) for X.",
-      "consequence": "For 0x0CD56: Y=0x0E2C9, x16; X=0x0FEC0, x1. For 0x11FC4: Y=0x128AE, x16; X=0x129EE, x1. This supersedes the original helper-profile dimension labels and the earlier same-day erratum that repeated the inversion.",
+      "consequence": "For 0x0CD56: Y=0x0E2C9, x16; X=0x0FEC0, x1. For 0x11FC4: Y=0x128AE, x16; X=0x129EE, x1. This supersedes the original helper-profile dimension labels and the earlier same-day erratum that repeated the inversion. The trust reader orientation is now direct instruction-level proof from sub_230E8/loc_235B0, not only a matching-shape inference.",
       "evidence": {
         "sub_22D68": "WO70131 helper-chain JSON blob 19cbe14c367414996446e87fd16e279e15b54ea4",
         "sub_23494": "WO70131 helper-chain JSON blob 8fd0534b1dc18e355d182b53e247b071d9292cf1",
