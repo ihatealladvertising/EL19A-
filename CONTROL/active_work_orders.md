@@ -44,7 +44,7 @@ Edit this JSON block to add, remove, transfer or reorder an active assignment. E
         {
           "wo_id": "WO90065",
           "title": "Resolve practical operating axes for EL19A fueling and transient maps",
-          "status": "RESERVED"
+          "status": "CLOSED"
         }
       ]
     }
