@@ -8,22 +8,23 @@
 
 ## 1. Purpose and standing
 
-This document is a specification task only. It adds four additive concepts to the existing
-`spec:sh705x-datamodel-v1.0.0` envelope so the cross-ROM calibration-intelligence system can
-represent:
+This document specifies five additive entity types in the existing
+`spec:sh705x-datamodel-v1.0.0` envelope:
 
 - a **calibration concept** — a logical role independent of any single ROM address, payload,
   engine, year or donor symbol;
+- a **calibration instance** — one ROM-scoped storage object at an exact address and extent;
 - a **calibration lineage edge** — a typed, evidence-backed relationship between instances or
   concepts;
 - a **calibration change event** — an observed difference between related instances;
 - a **recognition candidate** — a proposed match with separate evidence dimensions, support,
   contradiction and unavailable reasons.
 
-No v1.0 field is renamed, removed or redefined. v1.0 consumers silently ignore the new top-level
-keys (`calibration_concepts`, `calibration_lineage_edges`, `calibration_change_events`,
-`recognition_candidates`), satisfying backward compatibility. No Python code, JSON Schema,
-database, graph engine or network dependency is introduced by this specification.
+The extension adds five top-level keys: `calibration_concepts`, `calibration_instances`,
+`calibration_lineage_edges`, `calibration_change_events` and `recognition_candidates`.
+No v1.0 field is renamed, removed or redefined. v1.0 consumers silently ignore these new keys,
+satisfying backward compatibility. No Python code, JSON Schema, database, graph engine or
+network dependency is introduced by this specification.
 
 ## 2. Entities reused from v1.0 (as-is, not duplicated)
 
@@ -40,9 +41,11 @@ Every v1.0 identity and field is referenced by its existing ID format; none is r
 | Evidence | `ev:<sha256-of-source>` | `ev_id`, `source_path`, `source_hash`, `evidence_class`, `extraction_method`, `observation`, `confidence`, `status`, `links` |
 | Analysis run | `run:<tool>#<version>#<input_sha256>` | `run_id`, `tool_name`, `tool_version`, `timestamp`, `input_artifacts`, `output_schema_version`, `deterministic_id`, `arguments` |
 
-Rule: new entities never invent a replacement ID for an existing v1.0 identity. A
-`CALIBRATION_CONCEPT` references instances by their existing `obj_id`, never by re-deriving an
-address or payload hash.
+Rule: the extension never renames or replaces a v1.0 `obj_id`. A `CALIBRATION_INSTANCE`
+retains that `obj_id` as a source-model reference and adds a location-aware `instance_id`.
+Because the v1.0 `obj_id` recipe is artifact plus extent hash and does not itself include the
+storage address, do not assume `obj_id` alone uniquely locates repeated identical payloads in one
+ROM. Concepts link to `instance_id`, not directly to an ambiguous payload-only object key.
 
 ## 3. New entity: CALIBRATION_CONCEPT
 
@@ -55,22 +58,26 @@ labels; none is promoted to target fact by donor agreement.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `concept_id` | string | yes | Globally unique, format `calcon:<sha256-of-proposal-payload>`. Must not be derived only from a display name, address or donor A2L symbol. |
+| `concept_id` | string | yes | Persistent ID, format `calcon:<sha256-of-concept-key>`; allocated once and retained as evidence/labels evolve. |
+| `concept_key` | string | yes | Immutable, canonical proposal anchor used to allocate the ID; not a display label or donor symbol alone. |
 | `label` | string | yes | Primary human-readable label; a hypothesis, not a target fact. |
 | `aliases` | string[] | no | Competing or historical names for the same concept. |
 | `description` | string | no | Free-text scope of the proposed role; does not assert units or consumer. |
 | `evidence_class` | enum `target`, `donor`, `cross_arch`, `heuristic` | yes | Source class of the concept proposal; donor proposals are never target proof. |
-| `source_links` | object | yes | Links to WO, finding, reconciliation or scan records that proposed this concept. |
-| `instances` | object[] | no | Zero or more `calibration_instance` entries linking this concept to ROM-specific instances. |
+| `source_links` | object[] | yes | Provenance links to WO, finding, reconciliation, scan or declaration records; may grow without changing identity. |
+| `instances` | string[] | no | Zero or more `calinst:<...>` IDs linking this concept to ROM-specific instances. |
 | `status` | enum `proposed`, `supported`, `conflicted`, `unresolved`, `rejected` | yes | Current evaluation status of the concept. |
 | `abstention_reason` | string | no | Explicit reason when status is `unresolved` or `rejected` (e.g. insufficient target evidence). |
 
 ### 3.2 Identity rules
 
-- `concept_id` = `sha256(canonical_json({label, aliases, description, evidence_class, source_links}))`.
-- Two proposals with identical content produce the same `concept_id`; differing labels or aliases
-  produce different IDs (competing concepts are preserved, not merged).
-- A concept ID must not rest on absolute addresses, donor names or payload hashes alone.
+- `concept_id` = `calcon:` + `sha256(canonical_json({concept_key}))`.
+- `concept_key` is immutable after allocation. It is formed from a stable proposal anchor and
+  discriminator; it must not be only a display label, absolute address, donor symbol or payload
+  hash. A source declaration may contribute its document identity and declaration identity, but
+  the donor's proposed physical name is not itself the concept identity.
+- Labels, aliases, descriptions, evidence class, source links and status may be revised without
+  changing `concept_id`. Competing proposals receive different keys and remain separate.
 
 ### 3.3 Cardinality
 
@@ -79,39 +86,51 @@ labels; none is promoted to target fact by donor agreement.
 - Competing labels for the same logical role remain separate concepts with explicit
   `status` and `abstention_reason`; no winning label is selected.
 
-## 4. New entity: CALIBRATION_INSTANCE (links concept to instance)
+## 4. New entity: CALIBRATION_INSTANCE (ROM-scoped storage object)
 
-A calibration instance is a ROM-specific object observed in one decoded ROM at a particular
-address/extent/geometry with its own payload and source provenance. The instance entity is the
-join key between a v1.0 calibration object and a `CALIBRATION_CONCEPT`.
+A calibration instance is one ROM-specific storage object at an exact location, extent and
+geometry. It is distinct from the logical concept that may later be associated with it. Its
+immutable locator supplements the v1.0 `obj_id`, whose payload-derived suffix alone may collide
+when identical extents occur at different addresses in the same ROM.
 
 ### 4.1 Fields
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `instance_id` | string | yes | Globally unique, format `calinst:<sha256-of-instance-payload>`. |
-| `obj_id` | string | yes | References the existing v1.0 `obj:<...>` calibration object identity. |
-| `concept_id` | string | no | References a `calcon:<...>` concept, or absent when no concept is proposed. |
-| `address_domain` | enum `file_offset`, `rom_ea`, `ram_ea` | yes | Explicit address domain; never defaulted to `rom_ea`. |
-| `translation_provenance` | string | yes | How the address was derived (e.g. `helper-relative`, `scanner-offset`, `unknown`). |
-| `resolution_status` | enum `resolved`, `unresolved`, `conflicting` | yes | Whether the instance has a single consistent identity. |
-| `payload_sha256` | string | yes | Copied from the v1.0 object; immutable payload identity. |
-| `evidence_links` | object[] | no | Links to `ev:<...>` records supporting this instance. |
-| `status` | enum `observed`, `duplicate`, `conflicting`, `unresolved` | yes | Instance-level status. |
+| `instance_id` | string | yes | Persistent ID, format `calinst:<sha256-of-instance-locator>`. |
+| `obj_id` | string | yes | Existing v1.0 `obj:<...>` reference; retain unchanged, but do not use alone as a unique storage locator. |
+| `artifact_id` | string | yes | Existing v1.0 ROM artifact identity containing the storage object. |
+| `storage_address_domain` | enum `file_offset`, `rom_ea`, `ram_address` | yes | Exact domain of `table_address`; never inferred from a numeric address alone. |
+| `table_address` | string or integer | yes | Exact storage start in `storage_address_domain`, preserving the source representation where available. |
+| `byte_extent` | integer | yes | Exact storage extent in bytes. |
+| `element_type` | string | yes | v1.0 element/storage type; preserve unknown types verbatim. |
+| `dim1` | integer or null | yes | First dimension from the source object; null only when unresolved. |
+| `dim2` | integer or null | yes | Second dimension from the source object; null only when unresolved. |
+| `payload_sha256` | string | yes | SHA-256 of the exact raw storage extent. |
+| `translation_provenance` | string | yes | How the address was derived; mutable provenance, not identity. |
+| `resolution_status` | enum `resolved`, `unresolved`, `conflicting` | yes | Current locator-resolution state; mutable status, not identity. |
+| `evidence_links` | object[] | no | Links to `ev:<...>` evidence records supporting the instance. |
 
 ### 4.2 Identity rules
 
-- `instance_id` = `sha256(canonical_json({obj_id, address_domain, translation_provenance, resolution_status, payload_sha256}))`.
-- The same `obj_id` observed in two different ROMs produces two different `instance_id`s (ROM
-  scope is part of identity through `obj_id`, which embeds `artifact_id`).
-- Two records with identical instance content produce the same `instance_id`; duplicates are
-  retained as separate records with the same ID, never collapsed.
+- `instance_id` = `calinst:` + `sha256(canonical_json({artifact_id, storage_address_domain, table_address, byte_extent, element_type, dim1, dim2, payload_sha256}))`.
+- `translation_provenance`, `resolution_status`, evidence links, labels and other mutable
+  interpretation state are excluded from the ID. Improving an address translation or resolving
+  a conflict must not create a new physical instance.
+- Relocation to another address or a different decoded ROM creates a different instance; a
+  lineage edge may relate those instances.
+- Identical payloads at different addresses in the same ROM create distinct instances because
+  `table_address` is part of the locator.
+- Repeated declarations of the same storage object do not create duplicate instance records.
+  Preserve each declaration/source row separately as evidence linked to the same instance. Do not
+  collapse source-row multiplicity or independent-document provenance.
 
 ### 4.3 Cardinality
 
-- One instance belongs to exactly one ROM artifact (through `obj_id` → `artifact_id`).
-- One instance links to at most one concept (`concept_id` is optional and single-valued).
-- One concept links to zero or more instances.
+- One instance belongs to exactly one ROM artifact (`artifact_id`).
+- A concept may reference zero or more instance IDs in its `instances` array.
+- One instance may be referenced by zero or more concepts; the relation is many-to-many.
+- `obj_id` remains a v1.0 cross-reference, not the sole instance key.
 
 ## 5. New entity: CALIBRATION_LINEAGE_EDGE
 
@@ -135,10 +154,13 @@ automatically break lineage; similarity alone does not prove it.
 
 ### 5.2 Identity rules
 
-- `edge_id` = `sha256(canonical_json({source, target, relationship_type, direction, status, confidence}))`.
-- Source and target are ordered for directional edges; swapping them produces a different edge ID.
-- For symmetric edges, source/target ordering is canonicalized (lexicographic) so the same pair
-  produces one edge ID regardless of input order.
+- `edge_id` = `caledge:` + `sha256(canonical_json({source, target, relationship_type, direction, claim_key}))`.
+- `claim_key` is an optional immutable discriminator used only when distinct claims with the
+  same endpoints/type/direction must remain separate; omit it for the canonical shared edge.
+- Mutable `status`, `confidence`, `evidence_links` and `abstention_reason` are excluded from
+  identity. New evidence updates the existing edge instead of creating a new edge ID.
+- Source and target are ordered for directional edges. For symmetric edges, canonicalize the
+  pair lexicographically before hashing.
 
 ### 5.3 Status values
 
@@ -170,7 +192,8 @@ conversion, reader/function, consumer, relocation, code, metadata, tune/patch or
 
 ### 6.2 Identity rules
 
-- `event_id` = `sha256(canonical_json({edge_id, event_type, before_instance, after_instance, description}))`.
+- `event_id` = `calevent:` + `sha256(canonical_json({edge_id, event_type, before_instance, after_instance}))`.
+- Mutable description, evidence links and chronology annotation are excluded from identity.
 
 ### 6.3 Cardinality
 
@@ -200,16 +223,20 @@ donor-name agreement alone is insufficient.
 
 ### 7.2 Identity rules
 
-- `candidate_id` = `sha256(canonical_json({query_instance, donor_instance, match_basis, evidence_dimensions}))`.
+- `candidate_id` = `calrec:` + `sha256(canonical_json({query_instance, donor_instance, match_basis}))`.
+- Mutable evidence dimensions, overall rank, status and abstention reason are excluded from
+  identity; additional evidence updates the same candidate.
 - Address matching or donor-name agreement alone produces `status: unresolved` with an explicit
   `abstention_reason`.
 
 ## 8. Evidence dimensions (kept separate, never collapsed into one score)
 
 Each `RECOGNITION_CANDIDATE.evidence_dimensions` contains ten named dimensions. Each dimension
-has three sub-fields: `support` (string[] of evidence IDs), `contradiction` (string[] of evidence
-IDs) and `unavailable` (boolean with reason). No dimension is synthesized into a single
-similarity score.
+has three sub-fields: `support` and `contradiction` (arrays of evidence-link objects), and
+`unavailable` (boolean with a separate reason when true). Every evidence-link object uses the
+v1.0 `ev_id` field and carries its own `source_independence` and `independence_reason`.
+Independence is attached to each source link, not to an aggregate dimension. No dimension is
+synthesized into a single similarity score.
 
 | # | Dimension | Source examples |
 |---|---|---|
@@ -234,7 +261,7 @@ votes. Each `evidence_link` carries:
 
 | Field | Type | Description |
 |---|---|---|
-| `evidence_id` | string | `ev:<sha256-of-source>` reference. |
+| `ev_id` | string | Existing v1.0 `ev:<...>` evidence identity. |
 | `source_independence` | enum `independent`, `near_duplicate`, `inherited_xml`, `copied_a2l`, `unknown` | Whether this source is an independent observation. |
 | `independence_reason` | string | Explanation of the independence classification. |
 
@@ -246,15 +273,15 @@ decoded ROM SHA-256 are counted once; inherited XML and copied A2Ls are marked
 
 | Entity | ID format | Key components | Never derived from |
 |---|---|---|---|
-| CALIBRATION_CONCEPT | `calcon:<sha256>` | label, aliases, description, evidence_class, source_links | display name, address, donor symbol |
-| CALIBRATION_INSTANCE | `calinst:<sha256>` | obj_id, address_domain, translation_provenance, resolution_status, payload_sha256 | mutable display name |
-| CALIBRATION_LINEAGE_EDGE | `caledge:<sha256>` | source, target, relationship_type, direction, status, confidence | similarity alone |
-| CALIBRATION_CHANGE_EVENT | `calevent:<sha256>` | edge_id, event_type, before_instance, after_instance, description | year ordering |
-| RECOGNITION_CANDIDATE | `calrec:<sha256>` | query_instance, donor_instance, match_basis, evidence_dimensions | donor-name agreement |
+| CALIBRATION_CONCEPT | `calcon:<sha256>` | immutable concept_key | mutable label, aliases, source links, status |
+| CALIBRATION_INSTANCE | `calinst:<sha256>` | artifact_id, storage domain/address, extent, geometry, payload hash | mutable translation provenance and resolution status |
+| CALIBRATION_LINEAGE_EDGE | `caledge:<sha256>` | source, target, relationship type, direction, optional claim_key | status, confidence, evidence links |
+| CALIBRATION_CHANGE_EVENT | `calevent:<sha256>` | edge_id, event_type, before_instance, after_instance | description, evidence links, chronology annotation |
+| RECOGNITION_CANDIDATE | `calrec:<sha256>` | query_instance, donor_instance, match_basis | evidence dimensions, rank, status |
 
 Cardinality rules:
-- One concept ↔ many instances (many-to-many, preserved).
-- One instance → at most one concept.
+- One concept ↔ many instances; one instance may be referenced by many concepts (many-to-many).
+- Each instance has one immutable ROM-scoped storage locator; duplicate declarations are separate evidence rows, not duplicate instance records.
 - One edge → exactly one source and one target; directional or symmetric.
 - One edge → zero or more change events.
 - One candidate → exactly one query instance and one donor instance.
@@ -300,26 +327,46 @@ required when status is `unresolved` or `rejected`.
     {
       "concept_id": "calcon:3a7f1c9e2d4b6a8f0c1e3b5d7f9a2c4e6d8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4",
       "label": "idle_speed_target_rpm",
-      "aliases": ["idle_rpm_target", "ISC_target_speed"],
+      "aliases": [
+        "idle_rpm_target",
+        "ISC_target_speed"
+      ],
       "description": "Proposed idle speed control target; donor name is a hypothesis only.",
       "evidence_class": "donor",
-      "source_links": {"wo": "WO70108", "donor_xml": "EVIDENCE/CF48D.xml"},
-      "instances": [],
+      "source_links": {
+        "wo": "WO70108",
+        "donor_xml": "EVIDENCE/CF48D.xml"
+      },
+      "instances": [
+        "calinst:9e2d4b6a8f0c1e3b5d7f9a2c4e6d8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7"
+      ],
       "status": "proposed",
-      "abstention_reason": "no target-side consumer evidence yet"
+      "abstention_reason": "no target-side consumer evidence yet",
+      "concept_key": "proposal:CF48D-document-identity-plus-object-proposal-001"
     }
   ],
   "calibration_instances": [
     {
       "instance_id": "calinst:9e2d4b6a8f0c1e3b5d7f9a2c4e6d8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7",
       "obj_id": "obj:rom:VERSA_f501.bin#bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a#588cff998ac404f6c52735522519ee49af83e3b33083b6fc5e415abaed131428",
-      "concept_id": "calcon:3a7f1c9e2d4b6a8f0c1e3b5d7f9a2c4e6d8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4",
       "address_domain": "rom_ea",
       "translation_provenance": "scanner-offset",
       "resolution_status": "resolved",
       "payload_sha256": "588cff998ac404f6c52735522519ee49af83e3b33083b6fc5e415abaed131428",
-      "evidence_links": [{"evidence_id": "ev:bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a", "source_independence": "independent", "independence_reason": "target ROM bytes"}],
-      "status": "observed"
+      "evidence_links": [
+        {
+          "source_independence": "independent",
+          "independence_reason": "target ROM bytes",
+          "ev_id": "ev:bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+        }
+      ],
+      "artifact_id": "rom:VERSA_f501.bin#bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "storage_address_domain": "rom_ea",
+      "table_address": "0x369ea",
+      "byte_extent": 256,
+      "element_type": "uint8",
+      "dim1": 16,
+      "dim2": 16
     }
   ],
   "recognition_candidates": [
@@ -329,16 +376,76 @@ required when status is `unresolved` or `rejected`.
       "donor_instance": "obj:rom:CF48D.bin#cf48dsha256example00000000000000000000000001#2f8e7a5c9d1e3b4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0",
       "match_basis": "same_geometry_16x16_uint16",
       "evidence_dimensions": {
-        "1_application_rom_identity": {"support": [], "contradiction": [], "unavailable": true, "reason": "different ROM families"},
-        "2_firmware_lineage": {"support": [], "contradiction": [], "unavailable": true, "reason": "no shared function fingerprint"},
-        "3_structural_table_evidence": {"support": ["ev:geometry-match-16x16-uint16"], "contradiction": [], "unavailable": false},
-        "4_payload_evidence": {"support": [], "contradiction": [], "unavailable": true, "reason": "different payload bytes"},
-        "5_function_neighbourhood": {"support": [], "contradiction": [], "unavailable": true, "reason": "no caller match"},
-        "6_reader_query": {"support": [], "contradiction": [], "unavailable": true, "reason": "no target call PC"},
-        "7_ram_consumer": {"support": [], "contradiction": [], "unavailable": true, "reason": "no RAM trace"},
-        "8_donor_metadata": {"support": ["ev:cf48d-a2l-idle-rpm"], "contradiction": [], "unavailable": false, "source_independence": "copied_a2l", "independence_reason": "A2L imported from donor XML"},
-        "9_target_semantic_evidence": {"support": [], "contradiction": [], "unavailable": true, "reason": "no target consumer proof"},
-        "10_variant_evolution": {"support": [], "contradiction": [], "unavailable": true, "reason": "no controlled pair"}
+        "1_application_rom_identity": {
+          "support": [],
+          "contradiction": [],
+          "unavailable": true,
+          "reason": "different ROM families"
+        },
+        "2_firmware_lineage": {
+          "support": [],
+          "contradiction": [],
+          "unavailable": true,
+          "reason": "no shared function fingerprint"
+        },
+        "3_structural_table_evidence": {
+          "support": [
+            {
+              "ev_id": "ev:geometry-match-16x16-uint16",
+              "source_independence": "unknown",
+              "independence_reason": "source independence not established by this example"
+            }
+          ],
+          "contradiction": [],
+          "unavailable": false
+        },
+        "4_payload_evidence": {
+          "support": [],
+          "contradiction": [],
+          "unavailable": true,
+          "reason": "different payload bytes"
+        },
+        "5_function_neighbourhood": {
+          "support": [],
+          "contradiction": [],
+          "unavailable": true,
+          "reason": "no caller match"
+        },
+        "6_reader_query": {
+          "support": [],
+          "contradiction": [],
+          "unavailable": true,
+          "reason": "no target call PC"
+        },
+        "7_ram_consumer": {
+          "support": [],
+          "contradiction": [],
+          "unavailable": true,
+          "reason": "no RAM trace"
+        },
+        "8_donor_metadata": {
+          "support": [
+            {
+              "ev_id": "ev:cf48d-a2l-idle-rpm",
+              "source_independence": "copied_a2l",
+              "independence_reason": "A2L imported from donor XML"
+            }
+          ],
+          "contradiction": [],
+          "unavailable": false
+        },
+        "9_target_semantic_evidence": {
+          "support": [],
+          "contradiction": [],
+          "unavailable": true,
+          "reason": "no target consumer proof"
+        },
+        "10_variant_evolution": {
+          "support": [],
+          "contradiction": [],
+          "unavailable": true,
+          "reason": "no controlled pair"
+        }
       },
       "overall_rank": null,
       "is_target_proof": false,
@@ -357,37 +464,69 @@ required when status is `unresolved` or `rejected`.
     {
       "concept_id": "calcon:7f1c9e2d4b6a8f0c1e3b5d7f9a2c4e6d8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5",
       "label": "fuel_enrichment_map",
-      "aliases": ["fuel_map", "enrichment_table"],
+      "aliases": [
+        "fuel_map",
+        "enrichment_table"
+      ],
       "description": "Fuel enrichment lookup across load and RPM.",
       "evidence_class": "target",
-      "source_links": {"wo": "WO70099", "scanner": "sh7058_cross_rom_scanner.py"},
-      "instances": [],
+      "source_links": {
+        "wo": "WO70099",
+        "scanner": "sh7058_cross_rom_scanner.py"
+      },
+      "instances": [
+        "calinst:a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2",
+        "calinst:b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3"
+      ],
       "status": "supported",
-      "abstention_reason": ""
+      "abstention_reason": "",
+      "concept_key": "proposal:target-WO70099-plus-table-observation-001"
     }
   ],
   "calibration_instances": [
     {
       "instance_id": "calinst:a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2",
       "obj_id": "obj:rom:VERSA_f501.bin#bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a#588cff998ac404f6c52735522519ee49af83e3b33083b6fc5e415abaed131428",
-      "concept_id": "calcon:7f1c9e2d4b6a8f0c1e3b5d7f9a2c4e6d8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5",
       "address_domain": "rom_ea",
       "translation_provenance": "helper-relative",
       "resolution_status": "resolved",
       "payload_sha256": "588cff998ac404f6c52735522519ee49af83e3b33083b6fc5e415abaed131428",
-      "evidence_links": [{"evidence_id": "ev:scanner-scan-001", "source_independence": "independent", "independence_reason": "target ROM scan"}],
-      "status": "observed"
+      "evidence_links": [
+        {
+          "source_independence": "independent",
+          "independence_reason": "target ROM scan",
+          "ev_id": "ev:scanner-scan-001"
+        }
+      ],
+      "artifact_id": "rom:VERSA_f501.bin#bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "storage_address_domain": "rom_ea",
+      "table_address": "0x369ea",
+      "byte_extent": 512,
+      "element_type": "uint8",
+      "dim1": 16,
+      "dim2": 32
     },
     {
       "instance_id": "calinst:b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3",
       "obj_id": "obj:rom:EL13A_stock.bin#a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2#c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4",
-      "concept_id": "calcon:7f1c9e2d4b6a8f0c1e3b5d7f9a2c4e6d8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5",
       "address_domain": "rom_ea",
       "translation_provenance": "helper-relative",
       "resolution_status": "resolved",
       "payload_sha256": "c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4",
-      "evidence_links": [{"evidence_id": "ev:el13a-scan-002", "source_independence": "independent", "independence_reason": "separate decoded ROM image"}],
-      "status": "observed"
+      "evidence_links": [
+        {
+          "source_independence": "independent",
+          "independence_reason": "separate decoded ROM image",
+          "ev_id": "ev:el13a-scan-002"
+        }
+      ],
+      "artifact_id": "rom:EL13A_stock.bin#a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2",
+      "storage_address_domain": "rom_ea",
+      "table_address": "0x369ea",
+      "byte_extent": 512,
+      "element_type": "uint8",
+      "dim1": 16,
+      "dim2": 32
     }
   ],
   "calibration_lineage_edges": [
@@ -398,7 +537,13 @@ required when status is `unresolved` or `rejected`.
       "relationship_type": "payload_change",
       "direction": "directional",
       "status": "supported",
-      "evidence_links": [{"evidence_id": "ev:payload-diff-001", "source_independence": "independent", "independence_reason": "two distinct ROM images"}],
+      "evidence_links": [
+        {
+          "source_independence": "independent",
+          "independence_reason": "two distinct ROM images",
+          "ev_id": "ev:payload-diff-001"
+        }
+      ],
       "confidence": "high",
       "abstention_reason": ""
     }
@@ -411,7 +556,13 @@ required when status is `unresolved` or `rejected`.
       "before_instance": "calinst:a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2",
       "after_instance": "calinst:b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3",
       "description": "Same geometry and address domain; payload bytes differ at 12 of 512 positions. No axis, conversion or reader change observed.",
-      "evidence_links": [{"evidence_id": "ev:payload-diff-001", "source_independence": "independent", "independence_reason": "two distinct ROM images"}],
+      "evidence_links": [
+        {
+          "source_independence": "independent",
+          "independence_reason": "two distinct ROM images",
+          "ev_id": "ev:payload-diff-001"
+        }
+      ],
       "chronology_asserted": false
     }
   ],

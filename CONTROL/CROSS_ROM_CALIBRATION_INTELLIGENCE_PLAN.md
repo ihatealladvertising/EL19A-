@@ -256,68 +256,40 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 
 ## 14. Current resumption checkpoint
 
-**Checkpoint date:** 2026-12-04 (Montevideo local date)  
+**Checkpoint date:** 2026-12-05 (Montevideo local date)  
 **Authority branch:** main  
-**Current technical phase:** **Phase B/D — non-uniform G35/MR18 candidate evidence joining is CLOSED at an explicit no-promotion boundary. Exact geometry, XML declaration context and exact-ROM reader coverage are reconciled; all three row-level TSVs, report, summary and evidence ZIP are published and read back under `EVIDENCE/wo90015/`.**  
-**Current gate (historical checkpoint):** CONTROL/INTEGRATION_STATUS.md was **UNLOCKED** at this checkpoint. New structured WOs use `OPEN`; legacy `RESERVED` remain claimable during migration. `IN_PROGRESS` plus owner identifies the active executor. Verify the live gate and branch head before any publication.
+**Current technical phase:** **Phase A integration review completed; Phase B deterministic graph assembler is the next implementation increment.** The original Phase A artifacts are retained; WO90070 reconciled the model identity/cardinality rules and refreshed stale source pins without rebuilding any corpus.
 
-### Completed programme and coordinator work orders
+### Phase A acceptance and corrections
 
-- WO90008: **CLOSED** — 8,791 distinct 23710 path part numbers; 780 exact UpRev-code matches; 8,011 unmatched; 401 ranked batches.
-- WO90009 / WO90010: **CLOSED with provider limitation** — same 20 exact batch-0001 targets on PartSouq and NissanPartsDeal; all 40 attempts PAGE_UNAVAILABLE, zero positive claims.
-- WO90011: **CLOSED** — current MasterROM application-context provider and regressions verified; 695 external claims / 694 distinct P/Ns / 533 exact matched images / 534 image-P/N links / 49 applications / 26 supersession links; no MasterROM membership change.
-- WO90012: **CLOSED** — four G35/VQ35DE images had clean year and unique application context; five ambiguous cohort images excluded without coercion.
-- WO90013: **CLOSED** — initial four-image G35 pilot (3,320 candidate rows / six ROM pairs) and three-image MR18 pilot (3,100 rows / three pairs) completed. No semantic equivalence asserted.
-- WO90014: **CLOSED** — shared matcher now emits exact repeated-byte endpoint classifications and reconciled pair/run quality counters. Final Actions run [46907558203](https://github.com/ihatealladvertising/EL19A-/actions/runs/46907558203) succeeded end-to-end, including compile, MasterROM regressions, 14 focused matcher tests, synthetic suite, bounded MR18/G35 reruns and provider rebuild.
+- WO70108's model contract and WO70109's 30-row source map are present on main. Their WO70108 report's "local, pending publication" note is stale: the model is currently published at blob `9b12ad4612e498eb14a39fe485b62b892617a261`.
+- The model now describes five entity types and five top-level keys. Instance identity is a stable ROM/address/extent/geometry/payload locator; mutable resolution state is excluded. The concept-instance relation is many-to-many. Edge, event and recognition-candidate IDs exclude mutable evidence/status fields. Evidence links use v1.0 `ev_id` and carry source-independence metadata per link.
+- The original `CONTROL/CROSS_ROM_CALIBRATION_SOURCE_MAP.tsv` remains the historical Phase A snapshot. `CONTROL/CROSS_ROM_CALIBRATION_SOURCE_MAP_REFRESH_2026-12-05.tsv` records current pins for changed sources S22, S25, S26 and S27; no historical source row is deleted or rewritten.
+- Source map v1 contains exactly 30 rows, each with a pin, grain, join classification, evidence class, coverage and a `cannot_prove` boundary. It is an inventory snapshot, not a guarantee that every path remains at its original pin; consult the dated refresh overlay for current changed sources.
 
-### WO90014 matcher-quality result
+### Phase B pilot — existing evidence only
 
-The full-geometry input remains pinned to SHA-256 3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623 (155,276 rows / 541 images). The classifier checks each repeated byte value 0x00–0xFF at the exact positive extent using 64 KiB chunks and caches extent hashes and exact extent/hash classifications. Invalid inputs remain explicitly unchecked.
+Use the completed WO90015 evidence package; do not rerun scans or regenerate candidate populations.
 
-**G35/VQ35DE:** four images / 872 observations / six ROM pairs / 3,320 candidate rows. Basis counts remain 2,104 exact payload+compatible geometry; 1,200 representation conflicts; 16 same-address/geometry changed-payload. Fill audit: 715 both-endpoint non-uniform rows; 2,593 both-uniform rows; 12 with one uniform endpoint. Endpoints: 5,198 uniform / 1,442 checked non-uniform / 0 unchecked.
-
-**MR18 (EL19A/EL13A/8W83B):** three images / 872 observations / three ROM pairs / 3,100 candidate rows. Basis counts remain 1,792 exact-compatible; 1,263 representation conflicts; 45 same-address/geometry changed-payload. Fill audit: 756 both-endpoint non-uniform rows; 2,332 both-uniform rows; 12 with one uniform endpoint. Endpoints: 4,676 uniform / 1,524 checked non-uniform / 0 unchecked.
-
-Every G35 and MR18 candidate pair ID is preserved exactly compared with the pre-annotation artifacts; no rows were added or removed. Independent endpoint-hash audit, per-pair/run counter reconciliation and artifact ZIP/hash/row-count checks passed. No row asserts semantic equivalence. Full report and pins: MATCHER_CONSTANT_FILL_QUALITY_2026-12-02.md and .json.
-
-### Coordinator work-order register
-
-| WO | State | Purpose |
+| Input | Remote blob SHA-1 | Use |
 |---|---|---|
-| WO90008 | CLOSED | Unmatched 23710 path manifest. |
-| WO90009 | CLOSED / PAGE_UNAVAILABLE | PartSouq batch 0001. |
-| WO90010 | CLOSED / PAGE_UNAVAILABLE | NissanPartsDeal batch 0001. |
-| WO90011 | CLOSED | Current MasterROM application-context provider. |
-| WO90012 | CLOSED | Application/year/source-clean G35 input selection. |
-| WO90013 | CLOSED | Initial G35 bounded candidate pilot. |
-| WO90014 | CLOSED | Native repeated-byte endpoint flags and G35/MR18 reruns. |
-| WO90015 | CLOSED — BOUNDED COMPLETE | Exact source-row reconciliation and XML/reader evidence coverage completed; all detailed TSVs published/read back; no semantic promotion. |
+| `EVIDENCE/wo90015/NONUNIFORM_CANDIDATE_EVIDENCE_JOIN_2026-12-04.tsv` | `82260f6be1ab3200f87fb40327099fcf8440b371` | 1,471 candidate pair rows (715 G35, 756 MR18) |
+| `EVIDENCE/wo90015/NONUNIFORM_CANDIDATE_ENDPOINT_EVIDENCE_2026-12-04.tsv` | `6193cb7d7839192486cf71fcb7cbe0750dd6621c` | 1,091 distinct table observations |
+| `EVIDENCE/wo90015/NONUNIFORM_CANDIDATE_XML_DECLARATION_LINKS_2026-12-04.tsv` | `87a25efa149c8a9ccf75ea51d26b3cb44438b136` | 9,517 exact endpoint-to-crosswalk declaration links |
+| `EVIDENCE/wo90015/NONUNIFORM_CANDIDATE_EVIDENCE_SUMMARY_2026-12-04.json` | `ee101a7e10f02c19a44fc788947fb1c7cf403fc1` | Coverage, denominators, provenance and limitations |
 
-Work is selected from the global structured OPEN pool (plus legacy RESERVED records); former owner/lane does not restrict claiming. WO90039 is now CLOSED as a bounded negative selector-source result. No integration gate change is required.
+The seven decoded images are the four G35 hashes `5de214416c9fabd9e4ec337a31607a6c7d56290db6de7a900b2f1548d1afa3f0`, `6c1fd6d397e2fc5e472920c827a4d18c04defe2476aec97b8cf3296c232d05b2`, `7d73a8d939ee5c7d6e77d07ce46cd16f3f478eeb02b94ac5af41d53eee9d75b9`, `d52a9d7d0c5e145189e2897842cb13d0a08f75ea1601b421944e95b80da14eef`; and the three MR18 hashes `50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a`, `b515a81f80bb32993b3ccf7376792f612fc19fec2421ac462a3eceb89ef23606`, `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`.
 
-### Separate CI state
+Pilot graph rules:
+- Preserve each exact source row and its multiplicity. Derive ROM-scoped instances from decoded ROM SHA, storage domain/address, extent, geometry/storage type and payload SHA; retain the source `tblobs:` observation ID as a source identity, not as a replacement v1 `obj_id`.
+- Emit recognition candidates for the pair rows. Exact payload/geometry is structural support only; every pair retains `semantic_equivalence_asserted=false`. Do not create supported calibration concepts, semantic lineage edges or change events from these rows alone.
+- Preserve application context as source-tagged evidence. The four G35 images have unique application records; the MR18 cohort includes two no-exact-vehicle-catalogue joins and an EL19A catalogue/model/engine conflict that must remain unresolved.
+- Axis evidence is explicitly unavailable at the target-byte level in this pilot: 577/1,091 observations have axis storage-type descriptors, but raw axis bytes, decoded values and axis placement are each 0. Two EL19A observations have exact Reader Trace matches (six pair-row appearances); G35 exact reader matches are zero. Reader meanings remain unresolved.
+- XML declarations remain donor evidence with document independence classes. No XML row is target proof; near-duplicate, inherited XML and copied A2L sources do not count as independent votes.
 
-The technical SH705x workflow remains green on run 46907558203. Work-Order Metadata Validation runs 886 (47336311855), 890 (47340701461) and 891 (47341055308) passed their respective metadata validation, focused recovery tests, full registry tests, legacy metadata sidecar tests and read-only discovery steps. Run 891 validated commit `80e3aee1b4de8d7ece1f332bf2835f9e069fc832`; the subsequent manual artifact upload commit `b5d17d5ebb44fcda631a1f257c8f7813490f48de` supplied the missing detailed TSV paths. WO90015's standalone summary manifest was corrected in commit `6362b03578f226d4362b830bc8e991022b65a860`, and its lifecycle record was closed in commit `0f05ede3e5f377dbc64d5f6734843452c560e36d`. Work-Order Metadata Validation run 894 (`47344711833`) then succeeded on commit `726289cc54de097993c21e1b7cde10eb0a795f6e`, including metadata validation, focused and full registry tests, legacy metadata sidecar tests, and read-only discovery. Discovery reported 71 non-closed candidates: 1 structured (`WO70130` CLAIMED), 70 legacy/unstructured and 0 malformed; WO90015 is no longer in the structured non-closed set.
+**Phase B implementation boundary:** add a deterministic assembler under `lib/romtool/` with a thin tool entry point only if required by existing architecture. It reads the four pinned WO90015 artifacts, validates all input hashes and schema headers, builds the additive v1.1 envelope/graph snapshot plus a manifest, preserves unmatched rows/duplicates/conflicts/unavailable dimensions, and emits a compact per-ROM/per-candidate dossier. Add synthetic tests for ID stability under evidence/status updates, repeated identical payloads at different addresses, many-to-many concept links, duplicate declaration multiplicity, source-independence classes, and deterministic serialization. Do not implement recognition scoring or evolution classification in this first Phase B slice.
 
-### WO90015 completion — 2026-12-04
-
-WO90015 is **CLOSED — BOUNDED COMPLETE**. Exact join and evidence accounting: 1,471 pairs, 2,942 endpoint appearances, 1,091 distinct observations and zero source mismatches; 9,517 exact XML links across 228 observations and 434 pair rows; 19 independent XML documents after document-level deduplication; 1,783 geometry conflicts retained; two exact EL19A Reader Trace endpoints across six MR18 pair rows and zero G35 matches. No raw target axes or decoded axis values were available. No semantic/evolution event is promoted.
-
-The user-provided main upload commit `b5d17d5ebb44fcda631a1f257c8f7813490f48de` added all three detailed TSVs, report, summary and five-file ZIP under `EVIDENCE/wo90015/`. Local/remote Git blob identities match exactly for the three TSVs. The report and ZIP also match their generated local bytes. The standalone summary's embedded report byte count/SHA-256 was corrected in commit `6362b03578f226d4362b830bc8e991022b65a860`; its Git blob is `ee101a7e10f02c19a44fc788947fb1c7cf403fc1`. The WO90015 structured status was changed to CLOSED in commit `0f05ede3e5f377dbc64d5f6734843452c560e36`. The ZIP remains the original five-file generated snapshot and contains the pre-correction copy of the summary; the standalone repository JSON has the corrected report pin.
-
-No target semantic proof, physical name, unit, conversion, calibration equivalence or evolution event was promoted.
-
-
-### WO90015 bounded evidence checkpoint — 2026-12-02
-
-The initial bounded pass confirms 715 G35 and 756 MR18 both-endpoint-nonuniform candidate rows. It found six MR18 pair rows resolving to two exact EL19A reader-trace observations (0x10F8A and 0x0F10E) by exact decoded SHA-256, address, extent and payload SHA-256; no G35 reader match. Axis storage descriptors exist for 157 distinct G35 and 420 distinct MR18 endpoints, but raw axis bytes/decoded values are not present in the candidate artifacts. XML source-index evidence links three G35 images to documents (one independent document link for CM37A) and none of the three MR18 images; candidate-level XML declaration joins remain outstanding. No semantic promotion is made.
-
-Checkpoint report/JSON and the three detailed TSVs are published under `EVIDENCE/wo90015/`. WO90015 is CLOSED — the 2026-12-04 endpoint, axis, reader and XML declaration joins were published and read back; no semantic promotion was made.
-
-
-### WO90015 evidence-join checkpoint — 2026-12-04
-
-At this checkpoint, the report and compact summary had been published on main and read back in commit `27481d689b7776faf51ea10955c9449e7815e23b`; the three detailed TSVs were locally computed and packaged but not yet individually published. This temporary publication gap was resolved by the later user upload commit `b5d17d5ebb44fcda631a1f257c8f7813490f48de`. Final row counts, byte counts and local/remote Git blob identities are recorded in `CONTROL/WO90015.md`.
+**Next exact action:** open and claim a separate bounded Phase B implementation WO after WO90070 closeout. WO90067 remains an independent OPEN local-workspace execution task; WO90064 remains with its existing active owner.
 
 ## 15. Flat claiming and context-aware scanner continuation — 2026-12-04
 ## 16. User interaction, ChatGPT-led execution and agent handback — 2026-12-04
@@ -350,3 +322,8 @@ These tasks are available independently. Priority labels help the user select wo
 **ChatGPT/local-agent division:** ChatGPT continues remote source inspection, research, architecture, documentation, practical code edits, CI review, work-order preparation, technical result review and integration wherever possible. A local agent receives only the specific operation requiring the complete workspace. Its handoff must return: exact main/workspace revision; commands and working directory; exit codes and test output; exact input/output paths and hashes; generated artifacts; warnings/failures; unresolved items; and one next action. State separately whether each result is source-verified, execution-verified and integration-verified.
 
 **Current technical continuation:** WO90047 remains its own active, bounded `IN_PROGRESS` investigation unless its owner releases or closes it. The new OPEN scanner/application tasks do not supersede or duplicate its FFFFB2E2 trace scope.
+
+
+### Live continuation state — refreshed 2026-12-05
+
+The historical six-task list above is superseded by current structured WO metadata on main. Relevant current records: WO90064 is IN_PROGRESS under its existing local owner (EL19A MBT/fresh-air counterpart investigation); WO90067 is OPEN and ownerless (full-workspace scanner validation, available to any local worker); WO90051 remains IN_PROGRESS as the parent context-aware façade deliverable; WO70130 remains legacy CLAIMED under `chatgpt-coordinator` and requires checkpoint/owner recovery before any takeover. WO90066, WO90068 and WO90069 are CLOSED. WO90070 is the current ChatGPT-owned Phase A reconciliation task. The protected legacy FIFO is not used for dispatch.
