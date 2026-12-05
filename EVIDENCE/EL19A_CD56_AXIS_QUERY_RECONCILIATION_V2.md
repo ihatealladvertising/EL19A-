@@ -26,13 +26,7 @@ All stack operands are UWORD values at caller SP+2, which is the reader's stack 
 
 ## 3. FFFF13D8 producer boundary
 
-All seven callsites using FFFF13D8 read the low UWORD from FFFF1054+0x384. The pinned listing contains a known direct 32-bit writer at PC 0x60F12: mov.l r0,@(0x384,gbr), with GBR=FFFF1054. The value in r4 reaching that store has branch alternatives:
-- U16 FFFF84F4 on the path through 0x60DF0-0x60DF6.
-- U16 FFFF8E3E on the path through 0x60DF8-0x60DFA.
-- Subsequent state conditions at 0x60EF2-0x60F0A can override r4 to 1 or 0 before the store.
-- If the stored cell is zero, a separate ADC-derived fallback is loaded into R7 at 0x60F24-0x60F2E; that fallback is not the FFFF13D8 cell read by the map callers.
-
-This is a state/sensor-derived mixed UWORD query source with unresolved physical semantics, not proof of RPM or load. The known writer is documented; global alternate-writer completeness is not claimed.
+All seven callsites using FFFF13D8 read a UWORD from FFFF1054+0x384. The apparent store at PC 0x60F12 is not a writer to this cell: its enclosing function sub_5FA70 sets GBR=FFFF8E54 at 0x5FA86, so mov.l r0,@(0x384,gbr) targets FFFF91D8. The pinned listing therefore does not establish a producer for FFFF13D8. Treat its producer, update context and physical domain as unresolved; do not transfer the FFFF91D8 writer's source semantics by offset analogy. The query width and caller operand remain proven UWORD reads; global alternate-writer completeness is not claimed.
 
 ## 4. FFFF85AC producer/domain
 
