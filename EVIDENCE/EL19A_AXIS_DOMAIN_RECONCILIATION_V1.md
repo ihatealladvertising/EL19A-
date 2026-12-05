@@ -91,3 +91,16 @@ The `FFFF85A4` writer/producer conflict remains open. The snapshot summary conta
 The `0x0A552` query sources remain unresolved even though its reader's ×4 axis arithmetic is known. The proposed scaling is query-coordinate display only.
 
 No desktop RomRaider GUI import was performed. This is evidence input for v7 integration, not GUI validation.
+
+
+## 7. Addendum — correction from WO65638 (2026-12-05)
+
+The first publication of this reconciliation treated `FFFF85A4` as producer-unresolved because the query crosswalk and WO65329/WO65341 bounded searches did not cover the later-discovered callback writer. That was incomplete. The exact target-side chain is now:
+
+1. WO65626 resolves `0x34798 C0 38` under `GBR=FFFF8594` to `U8[FFFF85CC]`.
+2. WO65638 proves `0x34792 mov r5,r6` is the delay slot of `0x34790 bf loc_34794`; it executes regardless of branch outcome. The target is the immediately following instruction. Both paths therefore reach `0x34794` with `r6=0xFF`, and `0x34798` stores constant `0xFF`. The preceding `U16[FFFF85CE] >> 5` candidate does not survive.
+3. WO65103 proves `sub_20DCE` copies 40 bytes from `FFFF85C4` to `FFFF859C` at `0x20F08`. Source offset +8 (`FFFF85CC`) maps to destination offset +8 (`FFFF85A4`).
+
+Accordingly, the V1 snapshot JSON statement that `FFFF85CC` is `raw*50 RPM` from `FFFF85DA >> 2` is superseded for this writer path. The map reader's raw query `FFFF85A4` must not be presented as RPM. The four v6 axis views identified above should retain raw ROM breakpoints with a fixed-query note, not an RPM scaling.
+
+**Boundary:** WO65638 explicitly does not claim global writer completeness. The callback's execution conditions, possible alternate writers, and ordering/freshness relative to the snapshot copy remain to be reconciled. This addendum does not claim that every runtime read of FFFF85A4 must always equal 0xFF; it establishes the known writer's constant value and its known mirror path.
