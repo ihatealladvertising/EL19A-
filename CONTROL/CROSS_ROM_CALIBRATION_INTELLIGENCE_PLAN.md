@@ -401,3 +401,8 @@ Two CI graph artifacts from runs `47465082274` and `47523845067` produced byte-i
 The pilot retains 1,471 unresolved symmetric peer candidates across seven images, 1,091 instances and 9,517 XML declaration links. It promotes no physical semantics and emits no concepts, lineage edges or change events. 577 axis-storage descriptors exist, but raw axis bytes, decoded knots and axis placement remain absent. The output is a deterministic structural evidence graph, not a calibration equivalence decision.
 
 The graph files are 55.4 MB nodes and 63.9 MB edges; downstream consumers should stream JSONL rather than load the complete graph into memory by default.
+
+
+### WO90051 parent façade closeout — 2026-12-05
+
+**WO90051 is CLOSED.** WO90072 published and read back the five-file fresh EL19A minimal run package and report. The pinned run exits 0 and reproduces the 291-candidate / 377-observation / 146-axis / 11-grid / 34-helper / 377-call / 362-resolved / 15-unresolved baseline. The run manifest and evidence dossier are now directly inspectable in the repository. Import-time failure reporting is covered by WO90071. The remaining 15-call triage is separately OPEN as WO90075 and does not block the façade deliverable.
