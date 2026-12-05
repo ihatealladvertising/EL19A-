@@ -2,7 +2,7 @@
 
 - **Target ROM:** `VERSA f501.bin` (SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`)
 - **Snapshot Engine (`sub_20DCE`, `0x20DCE..0x212BC`):** 24 RAM-to-RAM block copies + 70 scalar mirrors
-- **Resolved RAM cells:** 35 primary/snapshot cells; 33 retain physical/diagnostic domains, while FFFF85CC and FFFF85A4 are fixed-query state candidates after WO65638. Callback execution, alternate writers and snapshot freshness/order remain open.
+- **Resolved RAM cells:** 35 primary/snapshot cells; 29 have a physical engineering unit; six are raw or mixed/query-state domains, while FFFF85CC and FFFF85A4 are fixed-query state candidates after WO65638. Callback execution, alternate writers and snapshot freshness/order remain open.
 - **Resolved Map Axis Rows:** 59 rows across 22 unique maps: 47 physical-domain rows, 8 fixed-query rows for FFFF85A4, and 4 raw/mixed rows. 12 maps have at least one physical-domain row; 4 have BOTH X and Y physical domains proven after the FFFF85A4 correction.
 
 ## Key Proven Physical Chains
