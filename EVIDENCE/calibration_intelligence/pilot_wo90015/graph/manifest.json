@@ -1,0 +1,34 @@
+{
+  "available_source_count": 9,
+  "deterministic_id": "54c62bfebfba76ad54835481d4ea1dd194164eb3e25b52419cd5404ccabdcc58",
+  "duplicate_source_rows_preserved": true,
+  "edge_count": 182075,
+  "node_count": 33771,
+  "outputs": {
+    "edges.jsonl": {
+      "bytes": 63935461,
+      "path": "edges.jsonl",
+      "records": 182075,
+      "sha256": "071fb5009785d419165140447cfaf6f8d93a71822ed8b617fd87f6a1bf819894"
+    },
+    "nodes.jsonl": {
+      "bytes": 55357101,
+      "path": "nodes.jsonl",
+      "records": 33771,
+      "sha256": "baec1cfd0f5c7b193ce938c9bbf6bd595edf445bbac2447ec0d9791cd0caca70"
+    },
+    "unmatched_references.jsonl": {
+      "bytes": 0,
+      "path": "unmatched_references.jsonl",
+      "records": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "resolved_reference_count": 77668,
+  "schema": "sh705x-evidence-graph-v1",
+  "source_count": 9,
+  "source_record_count": 27519,
+  "unavailable_source_count": 0,
+  "unavailable_sources_preserved": true,
+  "unmatched_reference_count": 0
+}
