@@ -341,3 +341,9 @@ The historical six-task list above is superseded by current structured WO metada
 - **WO90072:** OPEN, local workspace-intensive handoff to publish one fresh minimal EL19A run package from current main, including all five façade outputs and their verified hashes.
 - **WO90073:** IN_PROGRESS, ChatGPT-owned Phase B graph adapter. It reuses the existing evidence graph core rather than creating a second graph engine.
 - **WO90051 parent integration remains IN_PROGRESS;** WO90072 and WO90073 are independent child increments, not execution lanes or FIFO dependencies.
+
+
+### Phase B output publication handoff
+
+- **WO90074** is OPEN for a local worker to execute the committed adapter and publish the deterministic seven-image graph bundle and graph JSONL outputs. This is a bounded execution/publication handoff, not a worker lane or a prerequisite chain.
+- The adapter implementation and four real-input tests are already on main. Scanner regression CI passed on commit `904f9012fade6b68632243882a0e3cc99f0cc508`; work-order metadata validation for the subsequent model/plan update is pending.
