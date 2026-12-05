@@ -1,7 +1,7 @@
 [
   {
     "comparison_method": "same-address+shared-helper-kind; exact-payload SHA-256 plus byte-length; unique sibling table bases",
-    "exact_payload_match_count": 257,
+    "exact_payload_match_count": 259,
     "exact_payload_matches": [
       {
         "sibling_table": 39982,
@@ -8521,6 +8521,21 @@
         ]
       },
       {
+        "sibling_table": 64700,
+        "sibling_table_hex": "0x0FCBC",
+        "target_matches": [
+          {
+            "byte_length": 32,
+            "distinct_byte_values": 18,
+            "payload_sha256": "7f44b230c4d272e4e13e1d3bcbdf7f8518caca126e5b243bbc3e1968ded8dfa4",
+            "sibling_table": 64700,
+            "sibling_table_hex": "0x0FCBC",
+            "target_table": 64700,
+            "target_table_hex": "0x0FCBC"
+          }
+        ]
+      },
+      {
         "sibling_table": 65216,
         "sibling_table_hex": "0x0FEC0",
         "target_matches": [
@@ -10744,6 +10759,21 @@
         ]
       },
       {
+        "sibling_table": 75950,
+        "sibling_table_hex": "0x128AE",
+        "target_matches": [
+          {
+            "byte_length": 32,
+            "distinct_byte_values": 22,
+            "payload_sha256": "690e130329ae0a76395279646a3382af323eea0861113719dafb569c0ceff7fa",
+            "sibling_table": 75950,
+            "sibling_table_hex": "0x128AE",
+            "target_table": 75950,
+            "target_table_hex": "0x128AE"
+          }
+        ]
+      },
+      {
         "sibling_table": 76030,
         "sibling_table_hex": "0x128FE",
         "target_matches": [
@@ -11068,20 +11098,20 @@
         ]
       }
     ],
-    "nontrivial_exact_payload_match_count": 160,
+    "nontrivial_exact_payload_match_count": 162,
     "relocated_exact_payload_match_count": 3,
-    "same_address_and_helper_kind_count": 291,
-    "same_address_exact_payload_match_count": 254,
+    "same_address_and_helper_kind_count": 293,
+    "same_address_exact_payload_match_count": 256,
     "sibling_rom": "EVIDENCE/23710-EL13A-08-C11-MR18DE-CVT.bin",
     "sibling_rom_sha256": "50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a",
-    "sibling_unique_table_bases": 291,
+    "sibling_unique_table_bases": 293,
     "target_rom": "VERSA f501.bin",
     "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
-    "target_unique_table_bases": 291
+    "target_unique_table_bases": 293
   },
   {
     "comparison_method": "same-address+shared-helper-kind; exact-payload SHA-256 plus byte-length; unique sibling table bases",
-    "exact_payload_match_count": 250,
+    "exact_payload_match_count": 252,
     "exact_payload_matches": [
       {
         "sibling_table": 39954,
@@ -19556,6 +19586,21 @@
         ]
       },
       {
+        "sibling_table": 64668,
+        "sibling_table_hex": "0x0FC9C",
+        "target_matches": [
+          {
+            "byte_length": 32,
+            "distinct_byte_values": 18,
+            "payload_sha256": "7f44b230c4d272e4e13e1d3bcbdf7f8518caca126e5b243bbc3e1968ded8dfa4",
+            "sibling_table": 64668,
+            "sibling_table_hex": "0x0FC9C",
+            "target_table": 64700,
+            "target_table_hex": "0x0FCBC"
+          }
+        ]
+      },
+      {
         "sibling_table": 65184,
         "sibling_table_hex": "0x0FEA0",
         "target_matches": [
@@ -21710,6 +21755,21 @@
         ]
       },
       {
+        "sibling_table": 75910,
+        "sibling_table_hex": "0x12886",
+        "target_matches": [
+          {
+            "byte_length": 32,
+            "distinct_byte_values": 22,
+            "payload_sha256": "690e130329ae0a76395279646a3382af323eea0861113719dafb569c0ceff7fa",
+            "sibling_table": 75910,
+            "sibling_table_hex": "0x12886",
+            "target_table": 75950,
+            "target_table_hex": "0x128AE"
+          }
+        ]
+      },
+      {
         "sibling_table": 75990,
         "sibling_table_hex": "0x128D6",
         "target_matches": [
@@ -22034,20 +22094,20 @@
         ]
       }
     ],
-    "nontrivial_exact_payload_match_count": 155,
-    "relocated_exact_payload_match_count": 249,
+    "nontrivial_exact_payload_match_count": 157,
+    "relocated_exact_payload_match_count": 251,
     "same_address_and_helper_kind_count": 14,
     "same_address_exact_payload_match_count": 1,
     "sibling_rom": "EVIDENCE/23710-8W83B-08-C11-MR18DE-AT.bin",
     "sibling_rom_sha256": "b515a81f80bb32993b3ccf7376792f612fc19fec2421ac462a3eceb89ef23606",
-    "sibling_unique_table_bases": 290,
+    "sibling_unique_table_bases": 292,
     "target_rom": "VERSA f501.bin",
     "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
-    "target_unique_table_bases": 291
+    "target_unique_table_bases": 293
   },
   {
     "comparison_method": "same-address+shared-helper-kind; exact-payload SHA-256 plus byte-length; unique sibling table bases",
-    "exact_payload_match_count": 188,
+    "exact_payload_match_count": 191,
     "exact_payload_matches": [
       {
         "sibling_table": 29609,
@@ -22061,6 +22121,21 @@
             "sibling_table_hex": "0x073A9",
             "target_table": 39726,
             "target_table_hex": "0x09B2E"
+          }
+        ]
+      },
+      {
+        "sibling_table": 29865,
+        "sibling_table_hex": "0x074A9",
+        "target_matches": [
+          {
+            "byte_length": 256,
+            "distinct_byte_values": 45,
+            "payload_sha256": "f3fe03f015ea7f764c711ea37c1552bea7731bdf19d6d879c0ff06c2d7b7d0f6",
+            "sibling_table": 29865,
+            "sibling_table_hex": "0x074A9",
+            "target_table": 39982,
+            "target_table_hex": "0x09C2E"
           }
         ]
       },
@@ -24675,6 +24750,210 @@
             "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
             "sibling_table": 38854,
             "sibling_table_hex": "0x097C6",
+            "target_table": 62246,
+            "target_table_hex": "0x0F326"
+          }
+        ]
+      },
+      {
+        "sibling_table": 38870,
+        "sibling_table_hex": "0x097D6",
+        "target_matches": [
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
+            "target_table": 57810,
+            "target_table_hex": "0x0E1D2"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
+            "target_table": 58816,
+            "target_table_hex": "0x0E5C0"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
+            "target_table": 58856,
+            "target_table_hex": "0x0E5E8"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
+            "target_table": 58956,
+            "target_table_hex": "0x0E64C"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
+            "target_table": 58968,
+            "target_table_hex": "0x0E658"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
+            "target_table": 59320,
+            "target_table_hex": "0x0E7B8"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
+            "target_table": 59440,
+            "target_table_hex": "0x0E830"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
+            "target_table": 59448,
+            "target_table_hex": "0x0E838"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
+            "target_table": 59916,
+            "target_table_hex": "0x0EA0C"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
+            "target_table": 59996,
+            "target_table_hex": "0x0EA5C"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
+            "target_table": 60120,
+            "target_table_hex": "0x0EAD8"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
+            "target_table": 60732,
+            "target_table_hex": "0x0ED3C"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
+            "target_table": 61460,
+            "target_table_hex": "0x0F014"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
+            "target_table": 61610,
+            "target_table_hex": "0x0F0AA"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
+            "target_table": 61626,
+            "target_table_hex": "0x0F0BA"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
+            "target_table": 61634,
+            "target_table_hex": "0x0F0C2"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
+            "target_table": 61686,
+            "target_table_hex": "0x0F0F6"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
+            "target_table": 61750,
+            "target_table_hex": "0x0F136"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
+            "target_table": 61758,
+            "target_table_hex": "0x0F13E"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
+            "target_table": 61766,
+            "target_table_hex": "0x0F146"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
+            "target_table": 62070,
+            "target_table_hex": "0x0F276"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 38870,
+            "sibling_table_hex": "0x097D6",
             "target_table": 62246,
             "target_table_hex": "0x0F326"
           }
@@ -31971,6 +32250,21 @@
         ]
       },
       {
+        "sibling_table": 41544,
+        "sibling_table_hex": "0x0A248",
+        "target_matches": [
+          {
+            "byte_length": 32,
+            "distinct_byte_values": 18,
+            "payload_sha256": "7f44b230c4d272e4e13e1d3bcbdf7f8518caca126e5b243bbc3e1968ded8dfa4",
+            "sibling_table": 41544,
+            "sibling_table_hex": "0x0A248",
+            "target_table": 64700,
+            "target_table_hex": "0x0FCBC"
+          }
+        ]
+      },
+      {
         "sibling_table": 41692,
         "sibling_table_hex": "0x0A2DC",
         "target_matches": [
@@ -33231,20 +33525,20 @@
         ]
       }
     ],
-    "nontrivial_exact_payload_match_count": 96,
-    "relocated_exact_payload_match_count": 188,
+    "nontrivial_exact_payload_match_count": 98,
+    "relocated_exact_payload_match_count": 191,
     "same_address_and_helper_kind_count": 0,
     "same_address_exact_payload_match_count": 0,
     "sibling_rom": "EVIDENCE/23710-EE310-07-C11-MR18DE-MT.bin",
     "sibling_rom_sha256": "680be19d3483c0d6b338ee7c2f7f9ee176f75469a1393721c74142ab4daa110f",
-    "sibling_unique_table_bases": 248,
+    "sibling_unique_table_bases": 252,
     "target_rom": "VERSA f501.bin",
     "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
-    "target_unique_table_bases": 291
+    "target_unique_table_bases": 293
   },
   {
     "comparison_method": "same-address+shared-helper-kind; exact-payload SHA-256 plus byte-length; unique sibling table bases",
-    "exact_payload_match_count": 117,
+    "exact_payload_match_count": 118,
     "exact_payload_matches": [
       {
         "sibling_table": 37374,
@@ -41206,6 +41500,21 @@
         ]
       },
       {
+        "sibling_table": 48822,
+        "sibling_table_hex": "0x0BEB6",
+        "target_matches": [
+          {
+            "byte_length": 32,
+            "distinct_byte_values": 18,
+            "payload_sha256": "7f44b230c4d272e4e13e1d3bcbdf7f8518caca126e5b243bbc3e1968ded8dfa4",
+            "sibling_table": 48822,
+            "sibling_table_hex": "0x0BEB6",
+            "target_table": 64700,
+            "target_table_hex": "0x0FCBC"
+          }
+        ]
+      },
+      {
         "sibling_table": 48970,
         "sibling_table_hex": "0x0BF4A",
         "target_matches": [
@@ -42733,8 +43042,8 @@
         ]
       }
     ],
-    "nontrivial_exact_payload_match_count": 37,
-    "relocated_exact_payload_match_count": 117,
+    "nontrivial_exact_payload_match_count": 38,
+    "relocated_exact_payload_match_count": 118,
     "same_address_and_helper_kind_count": 0,
     "same_address_exact_payload_match_count": 0,
     "sibling_rom": "EVIDENCE/unknown_EM62B_SH7055.bin.zip",
@@ -42742,11 +43051,11 @@
     "sibling_unique_table_bases": 274,
     "target_rom": "VERSA f501.bin",
     "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
-    "target_unique_table_bases": 291
+    "target_unique_table_bases": 293
   },
   {
     "comparison_method": "same-address+shared-helper-kind; exact-payload SHA-256 plus byte-length; unique sibling table bases",
-    "exact_payload_match_count": 103,
+    "exact_payload_match_count": 106,
     "exact_payload_matches": [
       {
         "sibling_table": 37073,
@@ -43669,6 +43978,210 @@
             "sibling_table_hex": "0x0B6EC",
             "target_table": 58752,
             "target_table_hex": "0x0E580"
+          }
+        ]
+      },
+      {
+        "sibling_table": 46852,
+        "sibling_table_hex": "0x0B704",
+        "target_matches": [
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 57810,
+            "target_table_hex": "0x0E1D2"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 58816,
+            "target_table_hex": "0x0E5C0"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 58856,
+            "target_table_hex": "0x0E5E8"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 58956,
+            "target_table_hex": "0x0E64C"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 58968,
+            "target_table_hex": "0x0E658"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 59320,
+            "target_table_hex": "0x0E7B8"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 59440,
+            "target_table_hex": "0x0E830"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 59448,
+            "target_table_hex": "0x0E838"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 59916,
+            "target_table_hex": "0x0EA0C"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 59996,
+            "target_table_hex": "0x0EA5C"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 60120,
+            "target_table_hex": "0x0EAD8"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 60732,
+            "target_table_hex": "0x0ED3C"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 61460,
+            "target_table_hex": "0x0F014"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 61610,
+            "target_table_hex": "0x0F0AA"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 61626,
+            "target_table_hex": "0x0F0BA"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 61634,
+            "target_table_hex": "0x0F0C2"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 61686,
+            "target_table_hex": "0x0F0F6"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 61750,
+            "target_table_hex": "0x0F136"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 61758,
+            "target_table_hex": "0x0F13E"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 61766,
+            "target_table_hex": "0x0F146"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 62070,
+            "target_table_hex": "0x0F276"
+          },
+          {
+            "byte_length": 8,
+            "distinct_byte_values": 1,
+            "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "sibling_table": 46852,
+            "sibling_table_hex": "0x0B704",
+            "target_table": 62246,
+            "target_table_hex": "0x0F326"
           }
         ]
       },
@@ -48260,6 +48773,21 @@
         ]
       },
       {
+        "sibling_table": 51074,
+        "sibling_table_hex": "0x0C782",
+        "target_matches": [
+          {
+            "byte_length": 32,
+            "distinct_byte_values": 18,
+            "payload_sha256": "7f44b230c4d272e4e13e1d3bcbdf7f8518caca126e5b243bbc3e1968ded8dfa4",
+            "sibling_table": 51074,
+            "sibling_table_hex": "0x0C782",
+            "target_table": 64700,
+            "target_table_hex": "0x0FCBC"
+          }
+        ]
+      },
+      {
         "sibling_table": 51266,
         "sibling_table_hex": "0x0C842",
         "target_matches": [
@@ -49622,6 +50150,21 @@
         ]
       },
       {
+        "sibling_table": 56930,
+        "sibling_table_hex": "0x0DE62",
+        "target_matches": [
+          {
+            "byte_length": 32,
+            "distinct_byte_values": 18,
+            "payload_sha256": "7f44b230c4d272e4e13e1d3bcbdf7f8518caca126e5b243bbc3e1968ded8dfa4",
+            "sibling_table": 56930,
+            "sibling_table_hex": "0x0DE62",
+            "target_table": 64700,
+            "target_table_hex": "0x0FCBC"
+          }
+        ]
+      },
+      {
         "sibling_table": 57314,
         "sibling_table_hex": "0x0DFE2",
         "target_matches": [
@@ -49694,16 +50237,16 @@
         ]
       }
     ],
-    "nontrivial_exact_payload_match_count": 31,
-    "relocated_exact_payload_match_count": 103,
+    "nontrivial_exact_payload_match_count": 33,
+    "relocated_exact_payload_match_count": 106,
     "same_address_and_helper_kind_count": 0,
     "same_address_exact_payload_match_count": 0,
     "sibling_rom": "EVIDENCE/CF48D.bin",
     "sibling_rom_sha256": "fceae3e61f6517b1eb287c4938984498bfa5164688c3985d98baeeaaf52b04f1",
-    "sibling_unique_table_bases": 278,
+    "sibling_unique_table_bases": 281,
     "target_rom": "VERSA f501.bin",
     "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
-    "target_unique_table_bases": 291
+    "target_unique_table_bases": 293
   },
   {
     "comparison_method": "same-address+shared-helper-kind; exact-payload SHA-256 plus byte-length; unique sibling table bases",
@@ -70314,14 +70857,14 @@
     "same_address_exact_payload_match_count": 0,
     "sibling_rom": "EVIDENCE/Nissan Tiida_C12W_3DD9A_705828N.bin",
     "sibling_rom_sha256": "28119daaca1a0641e739ed85d74eacc134988dace10bf00a09875196c9186d42",
-    "sibling_unique_table_bases": 581,
+    "sibling_unique_table_bases": 583,
     "target_rom": "VERSA f501.bin",
     "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
-    "target_unique_table_bases": 291
+    "target_unique_table_bases": 293
   },
   {
     "comparison_method": "same-address+shared-helper-kind; exact-payload SHA-256 plus byte-length; unique sibling table bases",
-    "exact_payload_match_count": 241,
+    "exact_payload_match_count": 242,
     "exact_payload_matches": [
       {
         "sibling_table": 40758,
@@ -70845,6 +71388,21 @@
             "sibling_table_hex": "0x0A246",
             "target_table": 42002,
             "target_table_hex": "0x0A412"
+          }
+        ]
+      },
+      {
+        "sibling_table": 41670,
+        "sibling_table_hex": "0x0A2C6",
+        "target_matches": [
+          {
+            "byte_length": 64,
+            "distinct_byte_values": 1,
+            "payload_sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b",
+            "sibling_table": 41670,
+            "sibling_table_hex": "0x0A2C6",
+            "target_table": 41106,
+            "target_table_hex": "0x0A092"
           }
         ]
       },
@@ -91832,14 +92390,14 @@
       }
     ],
     "nontrivial_exact_payload_match_count": 71,
-    "relocated_exact_payload_match_count": 241,
+    "relocated_exact_payload_match_count": 242,
     "same_address_and_helper_kind_count": 0,
     "same_address_exact_payload_match_count": 0,
     "sibling_rom": "EVIDENCE/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip",
     "sibling_rom_sha256": "6c8073482993f55cb9821b94be08b95cd8d2a53243db79c018ced6b61f8448d2",
-    "sibling_unique_table_bases": 482,
+    "sibling_unique_table_bases": 483,
     "target_rom": "VERSA f501.bin",
     "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
-    "target_unique_table_bases": 291
+    "target_unique_table_bases": 293
   }
 ]

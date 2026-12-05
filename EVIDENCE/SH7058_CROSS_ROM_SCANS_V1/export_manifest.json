@@ -1,6 +1,6 @@
 {
   "cross_rom_comparison_count": 7,
-  "git_commit": "0bd39522c4a3810b3d8d247fb7673f96c61e822d",
+  "git_commit": "e2fe179b9693b2a5356bf7d2e9e6aa9cb8d3c7e4",
   "input_files": [
     {
       "path": "VERSA f501.bin",
@@ -44,13 +44,13 @@
     },
     {
       "path": "tools/sh7058_cross_rom_scanner.py",
-      "sha256": "9cafbc13a4390c8c41b6c0faecfdb0f3bf45c56f81fd0bcfc34bbf6dbbc62bc7",
-      "size_bytes": 29175
+      "sha256": "188c9b94fff759b9d2b4e6318af777d176a006cb33e82150984ecdb921dd8566",
+      "size_bytes": 30423
     },
     {
       "path": "lib/romtool/processors/sh705x.py",
-      "sha256": "c2e6b9e0693510d589d41e97283e6dbae618861fac5af26fc2cee29d1f275f0c",
-      "size_bytes": 102108
+      "sha256": "7d8763fac113061891c4fca972e9367a54cda3ee92ec17418f93e586495f7caf",
+      "size_bytes": 107081
     },
     {
       "path": "lib/romtool/profiles/nissan_sh705x.py",
@@ -61,13 +61,13 @@
   "outputs": [
     {
       "path": "cross_rom_scan.json",
-      "sha256": "0fa92b5218c669bfae86adb0ce8dbb27f7b64655276f2d13653556b8f2c831a9",
-      "size_bytes": 35000449
+      "sha256": "79e9c2f5876f20bfdb870f3fc2d8f31a1a63d10a81b89c00d9e624c55d5f396a",
+      "size_bytes": 35073224
     },
     {
       "path": "tsv/23710-8W83B-08-C11-MR18DE-AT_b515a81f.calls.tsv",
-      "sha256": "d61dfab7aa5e619b9c59bfce13a19c60858c63bce32f4693bcfe6ab4646439a5",
-      "size_bytes": 1365103
+      "sha256": "ee61096ae4a6169c0320da79d2b0ad5fcd9db13ce16ef5e428bed6bfaaf5a3ec",
+      "size_bytes": 1370146
     },
     {
       "path": "tsv/23710-8W83B-08-C11-MR18DE-AT_b515a81f.helpers.tsv",
@@ -76,13 +76,13 @@
     },
     {
       "path": "tsv/23710-8W83B-08-C11-MR18DE-AT_b515a81f.tables.tsv",
-      "sha256": "df5e2a7d555bf72fef370e5fef28cbf5bbc9c544a3d2c32951af983b4ecaa555",
-      "size_bytes": 146868
+      "sha256": "b303a08695b1e2c4ba5a9bce444de4ee27f4c014ac9e4a752a1c8c10477589e7",
+      "size_bytes": 148390
     },
     {
       "path": "tsv/23710-EE310-07-C11-MR18DE-MT_680be19d.calls.tsv",
-      "sha256": "e98899825a016d2a6351c464ccbea0409d169c49827be69c8743bba2e4be3d16",
-      "size_bytes": 1168979
+      "sha256": "03563cfc0505189d7efc909d48bf030368b102f5f1c4b065482b2f9dab15c761",
+      "size_bytes": 1170590
     },
     {
       "path": "tsv/23710-EE310-07-C11-MR18DE-MT_680be19d.helpers.tsv",
@@ -91,13 +91,13 @@
     },
     {
       "path": "tsv/23710-EE310-07-C11-MR18DE-MT_680be19d.tables.tsv",
-      "sha256": "b8d31d1b59da22d1de41d837295910ba32f69423cb24b8825ff7967d17d547f2",
-      "size_bytes": 120886
+      "sha256": "a70a58846f3a14df6dd8451b22a429d6457b2725ed865695d8197561ce270552",
+      "size_bytes": 123189
     },
     {
       "path": "tsv/23710-EL13A-08-C11-MR18DE-CVT_50acb08f.calls.tsv",
-      "sha256": "cd29e0cee8ca84f6c6f5e0b520d3658baa8d22bdc26e3efadba26e40218e2a17",
-      "size_bytes": 1368173
+      "sha256": "d0d16bd14889a08511a3a08ddb0e781fc52beb33eccd92279bc1e5402cf4f1b8",
+      "size_bytes": 1373207
     },
     {
       "path": "tsv/23710-EL13A-08-C11-MR18DE-CVT_50acb08f.helpers.tsv",
@@ -106,13 +106,13 @@
     },
     {
       "path": "tsv/23710-EL13A-08-C11-MR18DE-CVT_50acb08f.tables.tsv",
-      "sha256": "ba03acb4d0984068c678e581fac58de12feee7d3e3557cd775c872ea75987df0",
-      "size_bytes": 147451
+      "sha256": "e21695f1a4cd4ec06c76f074637a7a3cd473253ea49095839104d040789d4cc2",
+      "size_bytes": 148973
     },
     {
       "path": "tsv/CF48D_fceae3e6.calls.tsv",
-      "sha256": "28097dc4c3b614a88c3d0cd3b1635534cb2cdfd06b7e96b2c026e2e20b6d9cef",
-      "size_bytes": 1357007
+      "sha256": "60734af2b2b5a0f14cd38a3dfab227503afa78ed41f78bf23ad335da43547867",
+      "size_bytes": 1360029
     },
     {
       "path": "tsv/CF48D_fceae3e6.helpers.tsv",
@@ -121,13 +121,13 @@
     },
     {
       "path": "tsv/CF48D_fceae3e6.tables.tsv",
-      "sha256": "47cfb6fb9dffd8e7189fd4c1169f26be55caa1d8672e1e1836733cbe5972e3bd",
-      "size_bytes": 137063
+      "sha256": "da1afad6eafbe3ee983174e0d3b8850de6d7eab96830f3552ed26d141e0ca5fc",
+      "size_bytes": 138638
     },
     {
       "path": "tsv/Nissan Tiida_C12W_3DD9A_705828N_28119daa.calls.tsv",
-      "sha256": "d536f9cf0f1c245eff4f1a74bf9a4f6bdb0a639732eb2df6582c8c7cd1093eab",
-      "size_bytes": 2773340
+      "sha256": "f11afed838afb4d6941e92ecb4506b46e4f07c401e063a3c459c4e83f3cca2d4",
+      "size_bytes": 2775861
     },
     {
       "path": "tsv/Nissan Tiida_C12W_3DD9A_705828N_28119daa.helpers.tsv",
@@ -136,13 +136,13 @@
     },
     {
       "path": "tsv/Nissan Tiida_C12W_3DD9A_705828N_28119daa.tables.tsv",
-      "sha256": "fbb3937020af86a7d653a1332e57c08947339b9b2e7287ab231157ec5dc9acae",
-      "size_bytes": 317684
+      "sha256": "488947a41b49e775b43b8c9626f1aac3f9fcb4efbacd9ce83a11aca5eed8a74e",
+      "size_bytes": 318856
     },
     {
       "path": "tsv/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR_6c807348.calls.tsv",
-      "sha256": "19924f9c21698fca61fb9b6031192085e9fa64157da66298908ae440b1ec520b",
-      "size_bytes": 2238458
+      "sha256": "986395b2d344beb724ed3ca9834cc137894afd3c3b724e5cf70cf665189e5333",
+      "size_bytes": 2238940
     },
     {
       "path": "tsv/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR_6c807348.helpers.tsv",
@@ -151,13 +151,13 @@
     },
     {
       "path": "tsv/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR_6c807348.tables.tsv",
-      "sha256": "7f4a6fd81f7c5303feb9e2490b387c13699b13a70762172b324ee883d49b25e4",
-      "size_bytes": 260429
+      "sha256": "a4ca934ff48503dfb8805f6fefd6620986cb681aec2de00551827af924843952",
+      "size_bytes": 261182
     },
     {
       "path": "tsv/VERSA f501_bfe037e8.calls.tsv",
-      "sha256": "ec612352fdae4a920c8b61f2ac8c574bed88ed20b93abe7e658d144745625091",
-      "size_bytes": 1368179
+      "sha256": "ac189ac6f2ced34b10d9a4820825cea662efa35a6d0baa363657fc939c499b07",
+      "size_bytes": 1373213
     },
     {
       "path": "tsv/VERSA f501_bfe037e8.helpers.tsv",
@@ -166,13 +166,13 @@
     },
     {
       "path": "tsv/VERSA f501_bfe037e8.tables.tsv",
-      "sha256": "2bd29d8a4d0897495d74c8da1be3d361c964755a7056e0d7eb957c933cce1ff6",
-      "size_bytes": 147455
+      "sha256": "044bf8b6ec0e86b54ad719cd65201c2955c50172941de67ded435e73b235501d",
+      "size_bytes": 148977
     },
     {
       "path": "tsv/unknown_EM62B_SH7055.bin_67af622b.calls.tsv",
-      "sha256": "cf9047a12d47c8d1f10d3b30375b33d7e9f6ee7f48e9bdd848dfceb1c42b831b",
-      "size_bytes": 1219391
+      "sha256": "200cfeb197f40f8c43a30f86a0b97e9e72aee4acf4cb2e916e4988946b9212ef",
+      "size_bytes": 1219562
     },
     {
       "path": "tsv/unknown_EM62B_SH7055.bin_67af622b.helpers.tsv",
@@ -191,28 +191,28 @@
       "decoded_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
       "helper_count": 34,
       "path": "VERSA f501.bin",
-      "table_count": 291
+      "table_count": 293
     },
     {
       "call_count": 377,
       "decoded_rom_sha256": "50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a",
       "helper_count": 34,
       "path": "EVIDENCE/23710-EL13A-08-C11-MR18DE-CVT.bin",
-      "table_count": 291
+      "table_count": 293
     },
     {
       "call_count": 376,
       "decoded_rom_sha256": "b515a81f80bb32993b3ccf7376792f612fc19fec2421ac462a3eceb89ef23606",
       "helper_count": 34,
       "path": "EVIDENCE/23710-8W83B-08-C11-MR18DE-AT.bin",
-      "table_count": 290
+      "table_count": 292
     },
     {
       "call_count": 325,
       "decoded_rom_sha256": "680be19d3483c0d6b338ee7c2f7f9ee176f75469a1393721c74142ab4daa110f",
       "helper_count": 37,
       "path": "EVIDENCE/23710-EE310-07-C11-MR18DE-MT.bin",
-      "table_count": 248
+      "table_count": 252
     },
     {
       "call_count": 338,
@@ -226,23 +226,23 @@
       "decoded_rom_sha256": "fceae3e61f6517b1eb287c4938984498bfa5164688c3985d98baeeaaf52b04f1",
       "helper_count": 34,
       "path": "EVIDENCE/CF48D.bin",
-      "table_count": 278
+      "table_count": 281
     },
     {
       "call_count": 753,
       "decoded_rom_sha256": "28119daaca1a0641e739ed85d74eacc134988dace10bf00a09875196c9186d42",
       "helper_count": 37,
       "path": "EVIDENCE/Nissan Tiida_C12W_3DD9A_705828N.bin",
-      "table_count": 581
+      "table_count": 583
     },
     {
       "call_count": 603,
       "decoded_rom_sha256": "6c8073482993f55cb9821b94be08b95cd8d2a53243db79c018ced6b61f8448d2",
       "helper_count": 37,
       "path": "EVIDENCE/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip",
-      "table_count": 482
+      "table_count": 483
     }
   ],
-  "scanner_input_sha256": "9cafbc13a4390c8c41b6c0faecfdb0f3bf45c56f81fd0bcfc34bbf6dbbc62bc7",
+  "scanner_input_sha256": "188c9b94fff759b9d2b4e6318af777d176a006cb33e82150984ecdb921dd8566",
   "schema": "sh7058-cross-rom-export-manifest-v1"
 }
