@@ -56,7 +56,7 @@ All 187 present candidates match storage type, dimensions and declared extent ex
 
 The exact additions are **70 `2D_IMPL`** objects and **32 `2D_AXIS`** objects with explicit axis1 link records. They comprise **76 constant +26 non-constant** target payloads. Constant-in-stock does not by itself make an object a structural hold; the governing policy and WO70031 matrix classify all 102 as RAW/PROVISIONAL ready.
 
-**Non-constant missing addresses:** 0X0DE6E, 0X0E2ED, 0X0E434, 0X0E43C, 0X0E590, 0X0E8B0, 0X0E9E4, 0X0EB78, 0X0F536, 0X0F692, 0X0F952, 0X10266, 0X102FC, 0X1037C, 0X103AC, 0X1063C, 0X1064C, 0X1074C, 0X1075C, 0X10A34, 0X10AC4, 0X10CC2, 0X10FFA, 0X1108A, 0X12A4E, 0X12D18.
+**Non-constant missing addresses:** 0x0DE6E, 0x0E2ED, 0x0E434, 0x0E43C, 0x0E590, 0x0E8B0, 0x0E9E4, 0x0EB78, 0x0F536, 0x0F692, 0x0F952, 0x10266, 0x102FC, 0x1037C, 0x103AC, 0x1063C, 0x1064C, 0x1074C, 0x1075C, 0x10A34, 0x10AC4, 0x10CC2, 0x10FFA, 0x1108A, 0x12A4E, 0x12D18.
 
 The older Stage 2 note `DEFER_CONSTANT_INDEX_STUB` for `0x10FFA` is retained in the TSV, but the newer target-byte-verified structural matrix marks it `READY_RAW_PROVISIONAL`; its unresolved role is not a structural defect. Stage 3 `HOLD_MISSING_AXIS_LOOKUP_CONVENTION` is semantic enrichment, not a structural hold. The donor geometry conflict reported for `0x1037C` is not transferred into target structural status: the matrix marks the EL19A object RAW/PROVISIONAL ready.
 
