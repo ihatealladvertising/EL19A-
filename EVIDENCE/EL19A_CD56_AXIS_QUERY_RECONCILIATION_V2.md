@@ -58,3 +58,21 @@ Trust call 0x6978E is traced as above. Calls 0x6A3CA, 0x6A6F2, 0x6A7D4 and 0x6FE
 - EVIDENCE/EL19A_AXIS_COMPLETION/map_axis_vectors_v2.jsonl.
 
 V2 supersedes V1 for the CD56/11FC4 dimension and query fields. Remaining WO90091 work is to complete the four unresolved trust caller query paths, verify global alternate writers/snapshot freshness where material, and hand off the final corrected inputs to WO90043. The active v6 XML remains untouched.
+
+## Addendum — direct trust-reader helper and caller operand closure (2026-12-05)
+
+The trust reader is now direct instruction-level proof, not merely a matching-shape inference. sub_230E8 at 0x230F2 calls sub_2364C on R5; at 0x23102 calls sub_2360C on R6; it shifts the first result at 0x2310C and jumps to loc_235B0. loc_235B0 at 0x235B6 multiplies the first index by the row stride and uses the second index as column offset. Therefore 11FC4 Y=0x128AE/R5/UBYTE×16 and X=0x129EE/R6/UWORD×1.
+
+All five trust-reader callsites now have exact R7 and stack arg_0 operands:
+
+| Call PC | Y query (R7) | X query (stack arg_0) | Path note |
+|---|---|---|---|
+| 0x6978E | U16 FFFF196C | sub_2319C result staged at FFFF177A | caller path through sub_2319C |
+| 0x6A3CA | U16 FFFF196C | sub_2319C result | call only when FFFF8B52.bit5 clear |
+| 0x6A6F2 | U16 FFFF196C | literal 0xFFFF | status branches converge at loc_6A6DA |
+| 0x6A7D4 | U16 FFFF196C | literal 0 | unconditional within sub_6A7B8 |
+| 0x6FED4 | U16 FFFF196C | sub_2319C result | sub_21BE4 branch alternatives converge before lookup |
+
+The producer of FFFF196C (U16[FFFF1860+0x10C]) remains unresolved in the pinned listing cross-reference. This is an explicit boundary, not a reason to borrow the producer of FFFF13D8 or another nearby RAM cell. No physical unit is assigned to FFFF196C or to the derived sub_2319C outputs.
+
+This addendum supersedes the earlier V2 sentence that four trust caller query pairs remained unresolved. All 5 trust caller operand pairs are now traced; the RAM producer/domain of FFFF196C remains open.
