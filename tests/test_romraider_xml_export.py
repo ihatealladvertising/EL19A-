@@ -246,6 +246,14 @@ class InlineScalingValidationTests(unittest.TestCase):
             require_inline_scaling=True,
         )
         self.assertTrue(report["valid"], report["errors"])
+        # The ordinary workbench XML audit (without strict mode) must also accept
+        # inline definitions, because it is the established read-only validation path.
+        legacy_audit = rxml.validate_romraider_xml(
+            xml_text,
+            rom_size=1048576,
+            require_complete_axes=True,
+        )
+        self.assertTrue(legacy_audit["valid"], legacy_audit["errors"])
 
         rpm_scalings = {"Axis_RPM_x50", "Axis_RPM_x12p5", "Axis_RPM_x3p125"}
         rpm_axes = [axis for axis in axis_tables if axis.attrib.get("scaling") in rpm_scalings]
