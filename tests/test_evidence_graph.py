@@ -38,6 +38,72 @@ class EvidenceGraphTests(unittest.TestCase):
         self.assertEqual(unmatched["target_id"], "obj:missing")
         self.assertEqual(unmatched["reference_field"], "target")
 
+    def test_git_blob_mismatch_becomes_explicit_unavailable_source(self):
+        snapshot = build_graph_snapshot([{
+            "source_id": "pinned-input",
+            "source_path": "pilot.tsv",
+            "source_hash": "a" * 64,
+            "expected_git_blob_sha1": "b" * 40,
+            "observed_git_blob_sha1": "c" * 40,
+            "evidence_class": "derived",
+            "records": [{"pair_id": "calpair:one"}],
+        }])
+        self.assertEqual(snapshot["manifest"]["unavailable_source_count"], 1)
+        self.assertEqual(snapshot["manifest"]["source_record_count"], 0)
+        self.assertEqual(snapshot["source_summaries"][0]["reason"], "git_blob_sha1_mismatch")
+        node = next(n for n in snapshot["nodes"] if n["node_type"] == "source_artifact")
+        self.assertEqual(node["expected_git_blob_sha1"], "b" * 40)
+        self.assertEqual(node["observed_git_blob_sha1"], "c" * 40)
+
+    def test_calibration_entity_types_and_array_references_are_resolved(self):
+        snapshot = build_graph_snapshot([
+            {
+                "source_id": "instances",
+                "source_hash": "1" * 64,
+                "records": [{
+                    "instance_id": "calinst:a",
+                    "source_observation_ids": ["tblobs:a", "tblobs:b"],
+                }],
+            },
+            {
+                "source_id": "observations",
+                "source_hash": "2" * 64,
+                "records": [
+                    {"observation_id": "tblobs:a"},
+                    {"observation_id": "tblobs:b"},
+                ],
+            },
+            {
+                "source_id": "candidates",
+                "source_hash": "3" * 64,
+                "records": [{
+                    "candidate_id": "calrec:a",
+                    "instance_a": "calinst:a",
+                    "instance_b": "calinst:missing",
+                }],
+            },
+            {
+                "source_id": "edges",
+                "source_hash": "4" * 64,
+                "records": [{
+                    "edge_id": "caledge:a",
+                    "source": "calinst:a",
+                    "target": "calinst:missing",
+                }],
+            },
+            {
+                "source_id": "events",
+                "source_hash": "5" * 64,
+                "records": [{"event_id": "calevent:a", "edge_id": "caledge:a"}],
+            },
+        ])
+        node_types = {n["node_type"] for n in snapshot["nodes"]}
+        self.assertIn("recognition_candidate", node_types)
+        self.assertIn("calibration_lineage_edge", node_types)
+        self.assertIn("calibration_change_event", node_types)
+        self.assertEqual(snapshot["manifest"]["resolved_reference_count"], 4)
+        self.assertGreaterEqual(snapshot["manifest"]["unmatched_reference_count"], 2)
+
     def test_hash_mismatch_becomes_explicit_unavailable_source(self):
         snapshot = build_graph_snapshot([{
             "source_id": "optional-reader",

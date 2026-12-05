@@ -34,6 +34,18 @@ REFERENCE_FIELDS = {
     "vehicle_application_id": "nissan_vehicle_application",
     "catalogue_part_number_id": "nissan_catalogue_part_number",
     "superseded_part_number_id": "nissan_catalogue_part_number",
+    "instance_a": "calibration_instance",
+    "instance_b": "calibration_instance",
+    "instances": "calibration_instance",
+    "before_instance": "calibration_instance",
+    "after_instance": "calibration_instance",
+    "source_observation_ids": "table_observation",
+    "table_observation_a": "table_observation",
+    "table_observation_b": "table_observation",
+    "candidate_id": "recognition_candidate",
+    "edge_id": "calibration_lineage_edge",
+    "event_id": "calibration_change_event",
+    "xml_doc_id": "xml_document",
 }
 IDENTITY_FIELDS = (
     ("artifact_id", "rom_artifact"),
@@ -52,6 +64,12 @@ IDENTITY_FIELDS = (
     ("vehicle_application_id", "nissan_vehicle_application"),
     ("catalogue_part_number_id", "nissan_catalogue_part_number"),
     ("superseded_part_number_id", "nissan_catalogue_part_number"),
+    ("candidate_id", "recognition_candidate"),
+    ("edge_id", "calibration_lineage_edge"),
+    ("event_id", "calibration_change_event"),
+    ("observation_id", "table_observation"),
+    ("pair_id", "candidate_pair"),
+    ("xml_doc_id", "xml_document"),
 )
 
 
@@ -73,9 +91,14 @@ def _stable_source(source: Mapping[str, Any]) -> dict[str, Any]:
         raise ValueError("availability_state must be available or unavailable")
     expected = str(source.get("expected_hash") or "").lower()
     observed = str(source.get("observed_hash") or source.get("source_hash") or "").lower()
+    expected_git_blob = str(source.get("expected_git_blob_sha1") or "").lower()
+    observed_git_blob = str(source.get("observed_git_blob_sha1") or "").lower()
     if state == "available" and expected and observed != expected:
         state = "unavailable"
         reason = "source_hash_mismatch"
+    elif state == "available" and expected_git_blob and observed_git_blob != expected_git_blob:
+        state = "unavailable"
+        reason = "git_blob_sha1_mismatch"
     else:
         reason = str(source.get("reason") or "")
     if state == "unavailable" and not reason:
@@ -87,6 +110,8 @@ def _stable_source(source: Mapping[str, Any]) -> dict[str, Any]:
         "source_path": str(source.get("source_path") or ""),
         "source_hash": observed or None,
         "expected_hash": expected or None,
+        "expected_git_blob_sha1": expected_git_blob or None,
+        "observed_git_blob_sha1": observed_git_blob or None,
         "availability_state": state,
         "evidence_class": str(source.get("evidence_class") or "unknown"),
         "reason": reason,
@@ -125,6 +150,8 @@ def build_graph_snapshot(sources: Iterable[Mapping[str, Any]]) -> dict[str, Any]
             "source_path": source["source_path"],
             "source_hash": source["source_hash"],
             "expected_hash": source["expected_hash"],
+            "expected_git_blob_sha1": source["expected_git_blob_sha1"],
+            "observed_git_blob_sha1": source["observed_git_blob_sha1"],
             "evidence_class": source["evidence_class"],
             "availability_state": source["availability_state"],
             "reason": source["reason"],
@@ -135,6 +162,8 @@ def build_graph_snapshot(sources: Iterable[Mapping[str, Any]]) -> dict[str, Any]
                 "source_path": source["source_path"],
                 "source_hash": source["source_hash"],
                 "expected_hash": source["expected_hash"],
+                "expected_git_blob_sha1": source["expected_git_blob_sha1"],
+                "observed_git_blob_sha1": source["observed_git_blob_sha1"],
                 "availability_state": "unavailable",
                 "reason": source["reason"],
                 "declared_record_count": source["declared_record_count"],
@@ -193,13 +222,17 @@ def build_graph_snapshot(sources: Iterable[Mapping[str, Any]]) -> dict[str, Any]
 
             for field, entity_type in REFERENCE_FIELDS.items():
                 target = raw_row.get(field)
-                if target is not None and str(target).strip():
+                if isinstance(target, (list, tuple)):
+                    for index, item in enumerate(target):
+                        if item is not None and str(item).strip():
+                            pending_refs.append((row_id, str(item), "{}[{}]".format(field, index), entity_type))
+                elif target is not None and str(target).strip():
                     pending_refs.append((row_id, str(target), field, entity_type))
 
             for field in ("source", "target"):
                 target = raw_row.get(field)
                 if isinstance(target, str) and target.startswith(
-                    ("rom:", "obj:", "call:", "ev:", "calcon:", "calinst:", "conv:")
+                    ("rom:", "obj:", "call:", "ev:", "calcon:", "calinst:", "conv:", "caledge:", "calevent:", "calrec:")
                 ):
                     pending_refs.append((row_id, target, field, "referenced_entity"))
 
@@ -208,6 +241,8 @@ def build_graph_snapshot(sources: Iterable[Mapping[str, Any]]) -> dict[str, Any]
             "source_path": source["source_path"],
             "source_hash": source["source_hash"],
             "expected_hash": source["expected_hash"],
+            "expected_git_blob_sha1": source["expected_git_blob_sha1"],
+            "observed_git_blob_sha1": source["observed_git_blob_sha1"],
             "availability_state": "available",
             "reason": source["reason"],
             "declared_record_count": source["declared_record_count"],
