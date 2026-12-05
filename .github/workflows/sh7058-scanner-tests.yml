@@ -82,6 +82,10 @@ on:
       - "tests/test_calibration_lineage.py"
       - "tests/test_calibration_intelligence.py"
       - "lib/romtool/calibration_intelligence.py"
+      - "CALIBRATIONS/EL19A_release1_conservative_v15.xml"
+      - "CALIBRATIONS/EL19A_release1_conservative_v16.xml"
+      - "tools/validate_el19a_release.py"
+      - "tests/test_el19a_release_v16.py"
       - "lib/romtool/calibration_lineage.py"
       - "tools/nissan_calibration_lineage.py"
       - "tools/build_mr18_table_cohort.py"
@@ -172,6 +176,10 @@ on:
       - "tests/test_calibration_lineage.py"
       - "tests/test_calibration_intelligence.py"
       - "lib/romtool/calibration_intelligence.py"
+      - "CALIBRATIONS/EL19A_release1_conservative_v15.xml"
+      - "CALIBRATIONS/EL19A_release1_conservative_v16.xml"
+      - "tools/validate_el19a_release.py"
+      - "tests/test_el19a_release_v16.py"
       - "tests/fixtures/romtool/**"
       - "tests/fixtures/wo70069/**"
       - "tools/cross_rom_axis_reader.py"
@@ -269,6 +277,8 @@ jobs:
           lib/romtool/calibration_lineage.py
           lib/romtool/calibration_intelligence.py
           tests/test_calibration_intelligence.py
+          tools/validate_el19a_release.py
+          tests/test_el19a_release_v16.py
           tools/nissan_calibration_lineage.py
           tests/test_calibration_lineage.py
           tools/build_mr18_table_cohort.py
@@ -299,6 +309,10 @@ jobs:
         run: python3 -m unittest -v tests/test_calibration_lineage.py
       - name: Run calibration intelligence pinned pilot tests
         run: python3 -m unittest -v tests/test_calibration_intelligence.py
+      - name: Validate EL19A v16 XML release against pinned v15
+        run: python3 tools/validate_el19a_release.py
+      - name: Run EL19A v16 release validator tests
+        run: python3 -m unittest -v tests/test_el19a_release_v16.py
       - name: Run calibration recognition and evolution focused tests
         run: python3 -m unittest -v tests/test_calibration_recognition.py
       - name: Run context-aware scanner focused tests
