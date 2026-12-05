@@ -1471,5 +1471,107 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
         self.assertTrue(strict["valid"], strict["errors"])
 
 
+
+    def test_tunable_v6_restores_complete_ignition_family_without_semantic_overpromotion(self):
+        base = Path(__file__).resolve().parent.parent / "CALIBRATIONS"
+        v5_text = (base / "EL19A_SH7058_tunable_v5.xml").read_text(encoding="utf-8")
+        v6_text = (base / "EL19A_SH7058_tunable_v6.xml").read_text(encoding="utf-8")
+        v5_rom = ET.fromstring(v5_text).find("./rom")
+        v6_rom = ET.fromstring(v6_text).find("./rom")
+        self.assertIsNotNone(v5_rom)
+        self.assertIsNotNone(v6_rom)
+        v5_tables = {t.attrib.get("storageaddress"): t for t in v5_rom.findall("./table")}
+        v6_tables = {t.attrib.get("storageaddress"): t for t in v6_rom.findall("./table")}
+        self.assertEqual(len(v6_tables), 316)
+        self.assertEqual(sum(len(t.findall("./table")) for t in v6_tables.values()), 343)
+        self.assertEqual(len(v6_rom.findall(".//scaling")), 659)
+        self.assertEqual(v6_rom.findall("./scaling"), [])
+
+        # The three map placements must remain distinct XML objects.
+        family = ("0x09B2E", "0x09C2E", "0x09DAE")
+        self.assertTrue(set(family).issubset(v6_tables))
+        self.assertNotIn("0x09DAE", v5_tables)
+        for address in family:
+            table = v6_tables[address]
+            self.assertIn("Candidate Ignition Map Family", table.attrib.get("name", ""))
+            self.assertNotIn("Cold Ignition", table.attrib.get("name", ""))
+            self.assertNotIn("High Octane", table.attrib.get("name", ""))
+            self.assertNotIn("High Detonation", table.attrib.get("name", ""))
+            self.assertEqual(table.attrib.get("category"), "Ignition Timing//Candidate Family")
+            self.assertEqual(table.attrib.get("scaling"), "Raw_UBYTE")
+            data_scale = table.find("./scaling")
+            self.assertIsNotNone(data_scale)
+            self.assertEqual(data_scale.attrib.get("name"), "Raw_UBYTE")
+            self.assertEqual(data_scale.attrib.get("expression"), "x")
+            axes = {a.attrib.get("storageaddress"): a for a in table.findall("./table")}
+            self.assertEqual(set(axes), {"0x0E4AC", "0x0E4BC"})
+            x_axis = axes["0x0E4AC"]
+            y_axis = axes["0x0E4BC"]
+            self.assertEqual(x_axis.attrib.get("type"), "X Axis")
+            self.assertEqual(x_axis.attrib.get("name"), "Absolute Load (%)")
+            self.assertEqual(x_axis.attrib.get("scaling"), "Axis_Abs_Load_x200_255")
+            x_scale = x_axis.find("./scaling")
+            self.assertEqual(x_scale.attrib.get("expression"), "x*200/255")
+            self.assertEqual(x_scale.attrib.get("to_byte"), "x*255/200")
+            self.assertEqual(y_axis.attrib.get("type"), "Y Axis")
+            self.assertEqual(y_axis.attrib.get("name"), "Engine Speed (RPM)")
+            self.assertEqual(y_axis.attrib.get("scaling"), "Axis_RPM_x50")
+            y_scale = y_axis.find("./scaling")
+            self.assertEqual(y_scale.attrib.get("expression"), "x*50")
+            self.assertEqual(y_scale.attrib.get("to_byte"), "x/50")
+
+        # The two duplicate placements are intentionally retained because
+        # code calls them separately and selects different result paths.
+        map_9c = v6_tables["0x09C2E"]
+        map_9d = v6_tables["0x09DAE"]
+        self.assertEqual(
+            {k: v for k, v in map_9c.attrib.items() if k not in {"name", "storageaddress"}},
+            {k: v for k, v in map_9d.attrib.items() if k not in {"name", "storageaddress"}},
+        )
+        self.assertEqual(
+            [ET.tostring(child) for child in map_9c],
+            [ET.tostring(child) for child in map_9d],
+        )
+        self.assertEqual(v6_tables["0x09B2E"].attrib.get("scaling"), "Raw_UBYTE")
+
+        # ROM payload facts are checked against the exact pinned target image.
+        rom_path = Path(__file__).resolve().parent.parent / "VERSA f501.bin"
+        rom_bytes = rom_path.read_bytes()
+        self.assertEqual(len(rom_bytes), 1048576)
+        self.assertEqual(
+            hashlib.sha256(rom_bytes).hexdigest(),
+            "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        )
+        map_9b = rom_bytes[0x09B2E:0x09B2E + 256]
+        map_9c = rom_bytes[0x09C2E:0x09C2E + 256]
+        map_9d = rom_bytes[0x09DAE:0x09DAE + 256]
+        self.assertEqual(map_9c, map_9d)
+        self.assertNotEqual(map_9b, map_9c)
+        self.assertEqual(sum(a != b for a, b in zip(map_9b, map_9c)), 47)
+        self.assertEqual(sum((a & 0x7F) != (b & 0x7F) for a, b in zip(map_9b, map_9c)), 25)
+        self.assertEqual(sum((a & 0x80) != (b & 0x80) for a, b in zip(map_9b, map_9c)), 22)
+
+        # Other ignition/knock maps and adjacent timing/ETC objects remain present.
+        for address in (
+            "0x0A452", "0x0B012", "0x0B112", "0x0B212",
+            "0x0A0E2", "0x0A272", "0x0AFF2",
+        ):
+            self.assertIn(address, v6_tables)
+
+        # Every non-ignition-family root object remains unchanged from v5.
+        for address, old_table in v5_tables.items():
+            if address in family:
+                continue
+            new_table = v6_tables.get(address)
+            self.assertIsNotNone(new_table, f"v6 dropped unrelated v5 object {address}")
+            self.assertEqual(ET.tostring(old_table), ET.tostring(new_table), address)
+
+        strict = rxml.validate_romraider_xml(
+            v6_text, rom_size=1048576, require_complete_axes=True,
+            require_inline_scaling=True,
+        )
+        self.assertTrue(strict["valid"], strict["errors"])
+
+
 if __name__ == "__main__":
     unittest.main()
