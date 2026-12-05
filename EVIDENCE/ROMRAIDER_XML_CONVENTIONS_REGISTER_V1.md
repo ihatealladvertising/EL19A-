@@ -157,3 +157,16 @@ The two same-name, same-CRC32/size entries between the latter pair are `5Y701.xm
 - `EVIDENCE/NissanDefinitions-master.zip`
 - `EVIDENCE/NissanDefs-master.zip`
 - `EVIDENCE/NissanDefs-master(1).zip`
+
+
+## 10. Expanded survey scope — all non-EL19A ROM definitions (2026-12-05)
+
+The next phase is intentionally broader than the three Nissan ZIPs listed above. The objective is to document the range of XML definition approaches actually used across the repository's available ROMs, while excluding EL19A production definitions, historical EL19A definitions, EL19A fragments and generated EL19A previews from the survey corpus and all convention-prevalence denominators.
+
+The repository already contains a wider evidence base than the initial standalone-file review:
+
+- WO70048 records a recursive inventory attempt covering 13 loose XML files, 146 ZIP archives, 624 XML/table_templates archive members and 25,672 extracted table entries. Its report claims 637 inventory rows and 622 duplicate-content entries, but its loose-file rows contain the error 'hashlib' has no attribute 'crc32' and zeroed metadata. Those loose-file rows and aggregate counts are therefore not accepted as validated results until independently re-run.
+- The 2026-12-02 source-independence audit indexes 316 XML document records: 164 primary near-duplicate, 73 independent A2L, 71 inherited XML, 4 unknown and 4 copied A2L. These are document-lineage classes, not XML syntax/dialect classes. Tag totals overlap and must not be summed. Same-name variants and inherited documents are not independent convention votes.
+- The three principal Nissan ZIPs contain 309 XML member occurrences (190, 36 and 83 respectively). This is only a subset of the wider archive corpus. Pairwise filename/CRC metadata comparisons are preliminary and do not substitute for member SHA-256 or XML parsing.
+
+The comprehensive read-only survey is tracked in CONTROL/WO90087.md. It will build a valid source manifest, separate document lineage from structural dialects, compare actual XML roots/attributes/table/axis/scaling/naming/category/mask/inheritance approaches across ROMs, and record practical trade-offs. It will not modify any EL19A or donor definition. This section records scope and known evidence limitations only; it does not claim that the survey has been completed.
