@@ -1007,21 +1007,6 @@
           ]
         },
         {
-          "sibling_table": 55990,
-          "sibling_table_hex": "0x0DAB6",
-          "target_matches": [
-            {
-              "byte_length": 32,
-              "distinct_byte_values": 18,
-              "payload_sha256": "7f8fa86afee605c58c0b9f28320044314d2cd14fffe107bc2b2c338d18f64ff6",
-              "sibling_table": 55990,
-              "sibling_table_hex": "0x0DAB6",
-              "target_table": 55990,
-              "target_table_hex": "0x0DAB6"
-            }
-          ]
-        },
-        {
           "sibling_table": 56942,
           "sibling_table_hex": "0x0DE6E",
           "target_matches": [
@@ -3013,6 +2998,21 @@
               "sibling_table_hex": "0x0E668",
               "target_table": 61444,
               "target_table_hex": "0x0F004"
+            }
+          ]
+        },
+        {
+          "sibling_table": 59126,
+          "sibling_table_hex": "0x0E6F6",
+          "target_matches": [
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 23,
+              "payload_sha256": "0deb3b5b49acc1b3a50ab6fc58d8747157f437519b5617bd55ce5486b76d4f64",
+              "sibling_table": 59126,
+              "sibling_table_hex": "0x0E6F6",
+              "target_table": 59126,
+              "target_table_hex": "0x0E6F6"
             }
           ]
         },
@@ -8548,6 +8548,15 @@
               "sibling_table_hex": "0x0FEC0",
               "target_table": 65216,
               "target_table_hex": "0x0FEC0"
+            },
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 16,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+              "sibling_table": 65216,
+              "sibling_table_hex": "0x0FEC0",
+              "target_table": 76270,
+              "target_table_hex": "0x129EE"
             }
           ]
         },
@@ -10760,21 +10769,6 @@
           ]
         },
         {
-          "sibling_table": 75950,
-          "sibling_table_hex": "0x128AE",
-          "target_matches": [
-            {
-              "byte_length": 32,
-              "distinct_byte_values": 22,
-              "payload_sha256": "690e130329ae0a76395279646a3382af323eea0861113719dafb569c0ceff7fa",
-              "sibling_table": 75950,
-              "sibling_table_hex": "0x128AE",
-              "target_table": 75950,
-              "target_table_hex": "0x128AE"
-            }
-          ]
-        },
-        {
           "sibling_table": 76030,
           "sibling_table_hex": "0x128FE",
           "target_matches": [
@@ -10795,6 +10789,30 @@
               "sibling_table_hex": "0x128FE",
               "target_table": 76030,
               "target_table_hex": "0x128FE"
+            }
+          ]
+        },
+        {
+          "sibling_table": 76270,
+          "sibling_table_hex": "0x129EE",
+          "target_matches": [
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 16,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+              "sibling_table": 76270,
+              "sibling_table_hex": "0x129EE",
+              "target_table": 65216,
+              "target_table_hex": "0x0FEC0"
+            },
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 16,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+              "sibling_table": 76270,
+              "sibling_table_hex": "0x129EE",
+              "target_table": 76270,
+              "target_table_hex": "0x129EE"
             }
           ]
         },
@@ -12113,21 +12131,6 @@
               "sibling_table_hex": "0x0D8BA",
               "target_table": 55510,
               "target_table_hex": "0x0D8D6"
-            }
-          ]
-        },
-        {
-          "sibling_table": 55962,
-          "sibling_table_hex": "0x0DA9A",
-          "target_matches": [
-            {
-              "byte_length": 32,
-              "distinct_byte_values": 18,
-              "payload_sha256": "7f8fa86afee605c58c0b9f28320044314d2cd14fffe107bc2b2c338d18f64ff6",
-              "sibling_table": 55962,
-              "sibling_table_hex": "0x0DA9A",
-              "target_table": 55990,
-              "target_table_hex": "0x0DAB6"
             }
           ]
         },
@@ -14123,6 +14126,21 @@
               "sibling_table_hex": "0x0E64C",
               "target_table": 61444,
               "target_table_hex": "0x0F004"
+            }
+          ]
+        },
+        {
+          "sibling_table": 59098,
+          "sibling_table_hex": "0x0E6DA",
+          "target_matches": [
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 23,
+              "payload_sha256": "0deb3b5b49acc1b3a50ab6fc58d8747157f437519b5617bd55ce5486b76d4f64",
+              "sibling_table": 59098,
+              "sibling_table_hex": "0x0E6DA",
+              "target_table": 59126,
+              "target_table_hex": "0x0E6F6"
             }
           ]
         },
@@ -19613,6 +19631,15 @@
               "sibling_table_hex": "0x0FEA0",
               "target_table": 65216,
               "target_table_hex": "0x0FEC0"
+            },
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 16,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+              "sibling_table": 65184,
+              "sibling_table_hex": "0x0FEA0",
+              "target_table": 76270,
+              "target_table_hex": "0x129EE"
             }
           ]
         },
@@ -21756,21 +21783,6 @@
           ]
         },
         {
-          "sibling_table": 75910,
-          "sibling_table_hex": "0x12886",
-          "target_matches": [
-            {
-              "byte_length": 32,
-              "distinct_byte_values": 22,
-              "payload_sha256": "690e130329ae0a76395279646a3382af323eea0861113719dafb569c0ceff7fa",
-              "sibling_table": 75910,
-              "sibling_table_hex": "0x12886",
-              "target_table": 75950,
-              "target_table_hex": "0x128AE"
-            }
-          ]
-        },
-        {
           "sibling_table": 75990,
           "sibling_table_hex": "0x128D6",
           "target_matches": [
@@ -21791,6 +21803,30 @@
               "sibling_table_hex": "0x128D6",
               "target_table": 76030,
               "target_table_hex": "0x128FE"
+            }
+          ]
+        },
+        {
+          "sibling_table": 76230,
+          "sibling_table_hex": "0x129C6",
+          "target_matches": [
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 16,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+              "sibling_table": 76230,
+              "sibling_table_hex": "0x129C6",
+              "target_table": 65216,
+              "target_table_hex": "0x0FEC0"
+            },
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 16,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+              "sibling_table": 76230,
+              "sibling_table_hex": "0x129C6",
+              "target_table": 76270,
+              "target_table_hex": "0x129EE"
             }
           ]
         },
@@ -23074,50 +23110,410 @@
           ]
         },
         {
-          "sibling_table": 33533,
-          "sibling_table_hex": "0x082FD",
+          "sibling_table": 33621,
+          "sibling_table_hex": "0x08355",
           "target_matches": [
             {
               "byte_length": 8,
               "distinct_byte_values": 1,
-              "payload_sha256": "12a3ae445661ce5dee78d0650d33362dec29c4f82af05e7e57fb595bbbacf0ca",
-              "sibling_table": 33533,
-              "sibling_table_hex": "0x082FD",
-              "target_table": 58984,
-              "target_table_hex": "0x0E668"
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 57810,
+              "target_table_hex": "0x0E1D2"
             },
             {
               "byte_length": 8,
               "distinct_byte_values": 1,
-              "payload_sha256": "12a3ae445661ce5dee78d0650d33362dec29c4f82af05e7e57fb595bbbacf0ca",
-              "sibling_table": 33533,
-              "sibling_table_hex": "0x082FD",
-              "target_table": 61412,
-              "target_table_hex": "0x0EFE4"
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 58816,
+              "target_table_hex": "0x0E5C0"
             },
             {
               "byte_length": 8,
               "distinct_byte_values": 1,
-              "payload_sha256": "12a3ae445661ce5dee78d0650d33362dec29c4f82af05e7e57fb595bbbacf0ca",
-              "sibling_table": 33533,
-              "sibling_table_hex": "0x082FD",
-              "target_table": 61444,
-              "target_table_hex": "0x0F004"
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 58856,
+              "target_table_hex": "0x0E5E8"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 58956,
+              "target_table_hex": "0x0E64C"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 58968,
+              "target_table_hex": "0x0E658"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 59320,
+              "target_table_hex": "0x0E7B8"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 59440,
+              "target_table_hex": "0x0E830"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 59448,
+              "target_table_hex": "0x0E838"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 59916,
+              "target_table_hex": "0x0EA0C"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 59996,
+              "target_table_hex": "0x0EA5C"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 60120,
+              "target_table_hex": "0x0EAD8"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 60732,
+              "target_table_hex": "0x0ED3C"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 61460,
+              "target_table_hex": "0x0F014"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 61610,
+              "target_table_hex": "0x0F0AA"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 61626,
+              "target_table_hex": "0x0F0BA"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 61634,
+              "target_table_hex": "0x0F0C2"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 61686,
+              "target_table_hex": "0x0F0F6"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 61750,
+              "target_table_hex": "0x0F136"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 61758,
+              "target_table_hex": "0x0F13E"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 61766,
+              "target_table_hex": "0x0F146"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 62070,
+              "target_table_hex": "0x0F276"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33621,
+              "sibling_table_hex": "0x08355",
+              "target_table": 62246,
+              "target_table_hex": "0x0F326"
             }
           ]
         },
         {
-          "sibling_table": 33629,
-          "sibling_table_hex": "0x0835D",
+          "sibling_table": 33717,
+          "sibling_table_hex": "0x083B5",
           "target_matches": [
             {
               "byte_length": 8,
               "distinct_byte_values": 1,
-              "payload_sha256": "d75d03ea427337e09ba4ca1d7c7de71807adb81615b07e0364544321079ddca7",
-              "sibling_table": 33629,
-              "sibling_table_hex": "0x0835D",
-              "target_table": 59472,
-              "target_table_hex": "0x0E850"
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 57810,
+              "target_table_hex": "0x0E1D2"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 58816,
+              "target_table_hex": "0x0E5C0"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 58856,
+              "target_table_hex": "0x0E5E8"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 58956,
+              "target_table_hex": "0x0E64C"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 58968,
+              "target_table_hex": "0x0E658"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 59320,
+              "target_table_hex": "0x0E7B8"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 59440,
+              "target_table_hex": "0x0E830"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 59448,
+              "target_table_hex": "0x0E838"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 59916,
+              "target_table_hex": "0x0EA0C"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 59996,
+              "target_table_hex": "0x0EA5C"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 60120,
+              "target_table_hex": "0x0EAD8"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 60732,
+              "target_table_hex": "0x0ED3C"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 61460,
+              "target_table_hex": "0x0F014"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 61610,
+              "target_table_hex": "0x0F0AA"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 61626,
+              "target_table_hex": "0x0F0BA"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 61634,
+              "target_table_hex": "0x0F0C2"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 61686,
+              "target_table_hex": "0x0F0F6"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 61750,
+              "target_table_hex": "0x0F136"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 61758,
+              "target_table_hex": "0x0F13E"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 61766,
+              "target_table_hex": "0x0F146"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 62070,
+              "target_table_hex": "0x0F276"
+            },
+            {
+              "byte_length": 8,
+              "distinct_byte_values": 1,
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+              "sibling_table": 33717,
+              "sibling_table_hex": "0x083B5",
+              "target_table": 62246,
+              "target_table_hex": "0x0F326"
             }
           ]
         },
@@ -23226,21 +23622,6 @@
               "sibling_table_hex": "0x09018",
               "target_table": 55510,
               "target_table_hex": "0x0D8D6"
-            }
-          ]
-        },
-        {
-          "sibling_table": 37368,
-          "sibling_table_hex": "0x091F8",
-          "target_matches": [
-            {
-              "byte_length": 32,
-              "distinct_byte_values": 18,
-              "payload_sha256": "7f8fa86afee605c58c0b9f28320044314d2cd14fffe107bc2b2c338d18f64ff6",
-              "sibling_table": 37368,
-              "sibling_table_hex": "0x091F8",
-              "target_table": 55990,
-              "target_table_hex": "0x0DAB6"
             }
           ]
         },
@@ -32277,6 +32658,15 @@
               "sibling_table_hex": "0x0A2DC",
               "target_table": 65216,
               "target_table_hex": "0x0FEC0"
+            },
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 16,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+              "sibling_table": 41692,
+              "sibling_table_hex": "0x0A2DC",
+              "target_table": 76270,
+              "target_table_hex": "0x129EE"
             }
           ]
         },
@@ -33358,6 +33748,30 @@
           ]
         },
         {
+          "sibling_table": 46436,
+          "sibling_table_hex": "0x0B564",
+          "target_matches": [
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 16,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+              "sibling_table": 46436,
+              "sibling_table_hex": "0x0B564",
+              "target_table": 65216,
+              "target_table_hex": "0x0FEC0"
+            },
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 16,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+              "sibling_table": 46436,
+              "sibling_table_hex": "0x0B564",
+              "target_table": 76270,
+              "target_table_hex": "0x129EE"
+            }
+          ]
+        },
+        {
           "sibling_table": 46468,
           "sibling_table_hex": "0x0B584",
           "target_matches": [
@@ -33532,7 +33946,7 @@
       "same_address_exact_payload_match_count": 0,
       "sibling_rom": "EVIDENCE/23710-EE310-07-C11-MR18DE-MT.bin",
       "sibling_rom_sha256": "680be19d3483c0d6b338ee7c2f7f9ee176f75469a1393721c74142ab4daa110f",
-      "sibling_unique_table_bases": 252,
+      "sibling_unique_table_bases": 251,
       "target_rom": "VERSA f501.bin",
       "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
       "target_unique_table_bases": 293
@@ -41527,6 +41941,15 @@
               "sibling_table_hex": "0x0BF4A",
               "target_table": 65216,
               "target_table_hex": "0x0FEC0"
+            },
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 16,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+              "sibling_table": 48970,
+              "sibling_table_hex": "0x0BF4A",
+              "target_table": 76270,
+              "target_table_hex": "0x129EE"
             }
           ]
         },
@@ -42835,6 +43258,15 @@
               "sibling_table_hex": "0x0D654",
               "target_table": 65216,
               "target_table_hex": "0x0FEC0"
+            },
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 16,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+              "sibling_table": 54868,
+              "sibling_table_hex": "0x0D654",
+              "target_table": 76270,
+              "target_table_hex": "0x129EE"
             }
           ]
         },
@@ -43056,7 +43488,7 @@
     },
     {
       "comparison_method": "same-address+shared-helper-kind; exact-payload SHA-256 plus byte-length; unique sibling table bases",
-      "exact_payload_match_count": 106,
+      "exact_payload_match_count": 108,
       "exact_payload_matches": [
         {
           "sibling_table": 37073,
@@ -46701,6 +47133,30 @@
           ]
         },
         {
+          "sibling_table": 48540,
+          "sibling_table_hex": "0x0BD9C",
+          "target_matches": [
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 1,
+              "payload_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+              "sibling_table": 48540,
+              "sibling_table_hex": "0x0BD9C",
+              "target_table": 65926,
+              "target_table_hex": "0x10186"
+            },
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 1,
+              "payload_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+              "sibling_table": 48540,
+              "sibling_table_hex": "0x0BD9C",
+              "target_table": 68452,
+              "target_table_hex": "0x10B64"
+            }
+          ]
+        },
+        {
           "sibling_table": 48574,
           "sibling_table_hex": "0x0BDBE",
           "target_matches": [
@@ -48800,6 +49256,15 @@
               "sibling_table_hex": "0x0C842",
               "target_table": 65216,
               "target_table_hex": "0x0FEC0"
+            },
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 16,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+              "sibling_table": 51266,
+              "sibling_table_hex": "0x0C842",
+              "target_table": 76270,
+              "target_table_hex": "0x129EE"
             }
           ]
         },
@@ -50166,6 +50631,30 @@
           ]
         },
         {
+          "sibling_table": 56994,
+          "sibling_table_hex": "0x0DEA2",
+          "target_matches": [
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 16,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+              "sibling_table": 56994,
+              "sibling_table_hex": "0x0DEA2",
+              "target_table": 65216,
+              "target_table_hex": "0x0FEC0"
+            },
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 16,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+              "sibling_table": 56994,
+              "sibling_table_hex": "0x0DEA2",
+              "target_table": 76270,
+              "target_table_hex": "0x129EE"
+            }
+          ]
+        },
+        {
           "sibling_table": 57314,
           "sibling_table_hex": "0x0DFE2",
           "target_matches": [
@@ -50238,8 +50727,8 @@
           ]
         }
       ],
-      "nontrivial_exact_payload_match_count": 33,
-      "relocated_exact_payload_match_count": 106,
+      "nontrivial_exact_payload_match_count": 34,
+      "relocated_exact_payload_match_count": 108,
       "same_address_and_helper_kind_count": 0,
       "same_address_exact_payload_match_count": 0,
       "sibling_rom": "EVIDENCE/CF48D.bin",
@@ -65754,6 +66243,15 @@
               "sibling_table_hex": "0x13964",
               "target_table": 65216,
               "target_table_hex": "0x0FEC0"
+            },
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 16,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+              "sibling_table": 80228,
+              "sibling_table_hex": "0x13964",
+              "target_table": 76270,
+              "target_table_hex": "0x129EE"
             }
           ]
         },
@@ -70638,6 +71136,15 @@
               "sibling_table_hex": "0x163F4",
               "target_table": 65216,
               "target_table_hex": "0x0FEC0"
+            },
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 16,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+              "sibling_table": 91124,
+              "sibling_table_hex": "0x163F4",
+              "target_table": 76270,
+              "target_table_hex": "0x129EE"
             }
           ]
         },
@@ -70858,7 +71365,7 @@
       "same_address_exact_payload_match_count": 0,
       "sibling_rom": "EVIDENCE/Nissan Tiida_C12W_3DD9A_705828N.bin",
       "sibling_rom_sha256": "28119daaca1a0641e739ed85d74eacc134988dace10bf00a09875196c9186d42",
-      "sibling_unique_table_bases": 583,
+      "sibling_unique_table_bases": 584,
       "target_rom": "VERSA f501.bin",
       "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
       "target_unique_table_bases": 293
@@ -87589,6 +88096,15 @@
               "sibling_table_hex": "0x1102E",
               "target_table": 65216,
               "target_table_hex": "0x0FEC0"
+            },
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 16,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+              "sibling_table": 69678,
+              "sibling_table_hex": "0x1102E",
+              "target_table": 76270,
+              "target_table_hex": "0x129EE"
             }
           ]
         },
@@ -92134,6 +92650,15 @@
               "sibling_table_hex": "0x13F14",
               "target_table": 65216,
               "target_table_hex": "0x0FEC0"
+            },
+            {
+              "byte_length": 32,
+              "distinct_byte_values": 16,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+              "sibling_table": 81684,
+              "sibling_table_hex": "0x13F14",
+              "target_table": 76270,
+              "target_table_hex": "0x129EE"
             }
           ]
         },
@@ -97791,20 +98316,20 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 69354,
-          "axis1_hex": "0x10EEA",
+          "axis1": 69642,
+          "axis1_hex": "0x1100A",
           "axis1_span": {
             "byte_length": 64,
             "count": 32,
-            "distinct_byte_values": 61,
+            "distinct_byte_values": 32,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 69418,
-            "end_exclusive_hex": "0x10F2A",
+            "end_exclusive": 69706,
+            "end_exclusive_hex": "0x1104A",
             "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 69354,
-            "start_hex": "0x10EEA",
+            "sha256": "52a1842db29a8c540df754c3a793c3a714ba343c762c95dac1aa0118c8c1595e",
+            "start": 69642,
+            "start_hex": "0x1100A",
             "status": "in_bounds"
           },
           "axis1_type": "uint16",
@@ -97983,8 +98508,8 @@
               "value": 69354
             },
             "r5": {
-              "hex": "0x10EEA",
-              "value": 69354
+              "hex": "0x1100A",
+              "value": 69642
             },
             "r6": {
               "hex": null,
@@ -98021,20 +98546,20 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 69354,
-          "axis1_hex": "0x10EEA",
+          "axis1": 69706,
+          "axis1_hex": "0x1104A",
           "axis1_span": {
             "byte_length": 64,
             "count": 32,
-            "distinct_byte_values": 61,
+            "distinct_byte_values": 12,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 69418,
-            "end_exclusive_hex": "0x10F2A",
+            "end_exclusive": 69770,
+            "end_exclusive_hex": "0x1108A",
             "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 69354,
-            "start_hex": "0x10EEA",
+            "sha256": "0d27489a9b3e7c3a1f809778d2b1ac914751dbbe2005e9d09a2a7dc818e15563",
+            "start": 69706,
+            "start_hex": "0x1104A",
             "status": "in_bounds"
           },
           "axis1_type": "uint16",
@@ -98255,8 +98780,8 @@
               "value": 69418
             },
             "r5": {
-              "hex": "0x10EEA",
-              "value": 69354
+              "hex": "0x1104A",
+              "value": 69706
             },
             "r6": {
               "hex": null,
@@ -100946,8 +101471,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0xFFFF1798",
-              "value": 4294907800
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -107696,8 +108221,8 @@
               "value": 59876
             },
             "r5": {
-              "hex": "0x00062",
-              "value": 98
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -112807,8 +113332,8 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": "0x0DAB6",
-              "value": 55990
+              "hex": "0x0E6F6",
+              "value": 59126
             },
             "r5": {
               "hex": "0x06900",
@@ -112820,20 +113345,20 @@
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
-          "table": 55990,
-          "table_hex": "0x0DAB6",
+          "table": 59126,
+          "table_hex": "0x0E6F6",
           "table_span": {
             "byte_length": 32,
             "count": 16,
-            "distinct_byte_values": 18,
+            "distinct_byte_values": 23,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 56022,
-            "end_exclusive_hex": "0x0DAD6",
+            "end_exclusive": 59158,
+            "end_exclusive_hex": "0x0E716",
             "in_bounds": true,
-            "sha256": "7f8fa86afee605c58c0b9f28320044314d2cd14fffe107bc2b2c338d18f64ff6",
-            "start": 55990,
-            "start_hex": "0x0DAB6",
+            "sha256": "0deb3b5b49acc1b3a50ab6fc58d8747157f437519b5617bd55ce5486b76d4f64",
+            "start": 59126,
+            "start_hex": "0x0E6F6",
             "status": "in_bounds"
           },
           "target_load_pc": 275708,
@@ -118575,8 +119100,8 @@
               "value": 62674
             },
             "r5": {
-              "hex": "0x0007F",
-              "value": 127
+              "hex": "0x000FF",
+              "value": 255
             },
             "r6": {
               "hex": null,
@@ -141408,8 +141933,6 @@
             "window_start": 390334,
             "window_start_hex": "0x5F4BE"
           },
-          "non_rom_base_address_space": "stack",
-          "non_rom_base_reason": "resolved base is not in ROM address space",
           "raw_registers": {
             "r4": {
               "hex": null,
@@ -141424,7 +141947,7 @@
               "value": null
             }
           },
-          "resolution_status": "non_rom_base",
+          "resolution_status": "unresolved_r4_in_bounded_register_window",
           "table": null,
           "table_hex": null,
           "table_span": {
@@ -150524,22 +151047,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 69354,
-          "axis1_hex": "0x10EEA",
-          "axis1_span": {
-            "byte_length": 64,
-            "count": 32,
-            "distinct_byte_values": 61,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 69418,
-            "end_exclusive_hex": "0x10F2A",
-            "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 69354,
-            "start_hex": "0x10EEA",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -150692,8 +151202,8 @@
               "value": 69642
             },
             "r5": {
-              "hex": "0x10EEA",
-              "value": 69354
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": "0x0FFFF",
@@ -151002,22 +151512,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 76766,
-          "axis1_hex": "0x12BDE",
-          "axis1_span": {
-            "byte_length": 64,
-            "count": 32,
-            "distinct_byte_values": 61,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 76830,
-            "end_exclusive_hex": "0x12C1E",
-            "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 76766,
-            "start_hex": "0x12BDE",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -151170,8 +151667,8 @@
               "value": 76990
             },
             "r5": {
-              "hex": "0x12BDE",
-              "value": 76766
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": "0x0FFFF",
@@ -153345,22 +153842,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 52566,
-          "axis1_hex": "0x0CD56",
-          "axis1_span": {
-            "byte_length": 32,
-            "count": 16,
-            "distinct_byte_values": 18,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 52598,
-            "end_exclusive_hex": "0x0CD76",
-            "in_bounds": true,
-            "sha256": "ef9406a166d1149342aa0ff9a886a4188694c5b7150f011d572dfefd3b365ad2",
-            "start": 52566,
-            "start_hex": "0x0CD56",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -153579,12 +154063,12 @@
               "value": 65216
             },
             "r5": {
-              "hex": "0x0CD56",
-              "value": 52566
+              "hex": null,
+              "value": null
             },
             "r6": {
-              "hex": "0x01D12",
-              "value": 7442
+              "hex": "0x09D12",
+              "value": 40210
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -153617,22 +154101,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 52566,
-          "axis1_hex": "0x0CD56",
-          "axis1_span": {
-            "byte_length": 32,
-            "count": 16,
-            "distinct_byte_values": 18,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 52598,
-            "end_exclusive_hex": "0x0CD76",
-            "in_bounds": true,
-            "sha256": "ef9406a166d1149342aa0ff9a886a4188694c5b7150f011d572dfefd3b365ad2",
-            "start": 52566,
-            "start_hex": "0x0CD56",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -153851,8 +154322,8 @@
               "value": 65216
             },
             "r5": {
-              "hex": "0x0CD56",
-              "value": 52566
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -154114,8 +154585,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x01D12",
-              "value": 7442
+              "hex": "0x09D12",
+              "value": 40210
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -154624,8 +155095,8 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": "0x128AE",
-              "value": 75950
+              "hex": "0x129EE",
+              "value": 76270
             },
             "r5": {
               "hex": null,
@@ -154637,20 +155108,20 @@
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
-          "table": 75950,
-          "table_hex": "0x128AE",
+          "table": 76270,
+          "table_hex": "0x129EE",
           "table_span": {
             "byte_length": 32,
             "count": 16,
-            "distinct_byte_values": 22,
+            "distinct_byte_values": 16,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 75982,
-            "end_exclusive_hex": "0x128CE",
+            "end_exclusive": 76302,
+            "end_exclusive_hex": "0x12A0E",
             "in_bounds": true,
-            "sha256": "690e130329ae0a76395279646a3382af323eea0861113719dafb569c0ceff7fa",
-            "start": 75950,
-            "start_hex": "0x128AE",
+            "sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+            "start": 76270,
+            "start_hex": "0x129EE",
             "status": "in_bounds"
           },
           "target_load_pc": 431216,
@@ -161753,8 +162224,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x02150",
-              "value": 8528
+              "hex": "0x0A150",
+              "value": 41296
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -186098,8 +186569,8 @@
               "value": 57628
             },
             "r6": {
-              "hex": "0x00000",
-              "value": 0
+              "hex": "0x000BE",
+              "value": 190
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -191256,39 +191727,6 @@
         },
         {
           "axis1_conflict": false,
-          "axis1_variants": [],
-          "axis2_conflict": false,
-          "axis2_variants": [],
-          "call_pcs": [
-            275710
-          ],
-          "geometry_conflict": false,
-          "geometry_variants": [
-            {
-              "byte_length": 32,
-              "dim1": 16,
-              "dim2": 1,
-              "distinct_byte_values": 18,
-              "element_type": "uint16",
-              "element_width_bytes": 2,
-              "end_exclusive": 56022,
-              "end_exclusive_hex": "0x0DAD6",
-              "helper_kind": "2D_IMPL",
-              "in_bounds": true,
-              "payload_sha256": "7f8fa86afee605c58c0b9f28320044314d2cd14fffe107bc2b2c338d18f64ff6"
-            }
-          ],
-          "helper_addresses": [
-            142972
-          ],
-          "helper_kinds": [
-            "2D_IMPL"
-          ],
-          "table": 55990,
-          "table_hex": "0x0DAB6"
-        },
-        {
-          "axis1_conflict": false,
           "axis1_variants": [
             {
               "address": 58093,
@@ -192192,6 +192630,39 @@
           ],
           "table": 59016,
           "table_hex": "0x0E688"
+        },
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            275710
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 32,
+              "dim1": 16,
+              "dim2": 1,
+              "distinct_byte_values": 23,
+              "element_type": "uint16",
+              "element_width_bytes": 2,
+              "end_exclusive": 59158,
+              "end_exclusive_hex": "0x0E716",
+              "helper_kind": "2D_IMPL",
+              "in_bounds": true,
+              "payload_sha256": "0deb3b5b49acc1b3a50ab6fc58d8747157f437519b5617bd55ce5486b76d4f64"
+            }
+          ],
+          "helper_addresses": [
+            142972
+          ],
+          "helper_kinds": [
+            "2D_IMPL"
+          ],
+          "table": 59126,
+          "table_hex": "0x0E6F6"
         },
         {
           "axis1_conflict": false,
@@ -197041,15 +197512,7 @@
         },
         {
           "axis1_conflict": false,
-          "axis1_variants": [
-            {
-              "address": 52566,
-              "count": 16,
-              "end_exclusive": 52598,
-              "sha256": "ef9406a166d1149342aa0ff9a886a4188694c5b7150f011d572dfefd3b365ad2",
-              "type": "uint16"
-            }
-          ],
+          "axis1_variants": [],
           "axis2_conflict": false,
           "axis2_variants": [],
           "call_pcs": [
@@ -199125,15 +199588,8 @@
           "table_hex": "0x10ECA"
         },
         {
-          "axis1_conflict": true,
+          "axis1_conflict": false,
           "axis1_variants": [
-            {
-              "address": 69354,
-              "count": 32,
-              "end_exclusive": 69418,
-              "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-              "type": "uint16"
-            },
             {
               "address": 69642,
               "count": 32,
@@ -199175,15 +199631,8 @@
           "table_hex": "0x10EEA"
         },
         {
-          "axis1_conflict": true,
+          "axis1_conflict": false,
           "axis1_variants": [
-            {
-              "address": 69354,
-              "count": 32,
-              "end_exclusive": 69418,
-              "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-              "type": "uint16"
-            },
             {
               "address": 69706,
               "count": 32,
@@ -199819,39 +200268,6 @@
         },
         {
           "axis1_conflict": false,
-          "axis1_variants": [],
-          "axis2_conflict": false,
-          "axis2_variants": [],
-          "call_pcs": [
-            431218
-          ],
-          "geometry_conflict": false,
-          "geometry_variants": [
-            {
-              "byte_length": 32,
-              "dim1": 16,
-              "dim2": 1,
-              "distinct_byte_values": 22,
-              "element_type": "uint16",
-              "element_width_bytes": 2,
-              "end_exclusive": 75982,
-              "end_exclusive_hex": "0x128CE",
-              "helper_kind": "2D_AXIS",
-              "in_bounds": true,
-              "payload_sha256": "690e130329ae0a76395279646a3382af323eea0861113719dafb569c0ceff7fa"
-            }
-          ],
-          "helper_addresses": [
-            143728
-          ],
-          "helper_kinds": [
-            "2D_AXIS"
-          ],
-          "table": 75950,
-          "table_hex": "0x128AE"
-        },
-        {
-          "axis1_conflict": false,
           "axis1_variants": [
             {
               "address": 77144,
@@ -199893,6 +200309,39 @@
           ],
           "table": 76030,
           "table_hex": "0x128FE"
+        },
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            431218
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 32,
+              "dim1": 16,
+              "dim2": 1,
+              "distinct_byte_values": 16,
+              "element_type": "uint16",
+              "element_width_bytes": 2,
+              "end_exclusive": 76302,
+              "end_exclusive_hex": "0x12A0E",
+              "helper_kind": "2D_AXIS",
+              "in_bounds": true,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950"
+            }
+          ],
+          "helper_addresses": [
+            143728
+          ],
+          "helper_kinds": [
+            "2D_AXIS"
+          ],
+          "table": 76270,
+          "table_hex": "0x129EE"
         },
         {
           "axis1_conflict": false,
@@ -200547,7 +200996,6 @@
           47958,
           49878,
           55382,
-          55990,
           56942,
           57810,
           58093,
@@ -200567,6 +201015,7 @@
           58964,
           58968,
           58984,
+          59126,
           59184,
           59320,
           59408,
@@ -200651,7 +201100,7 @@
           69770,
           71492,
           72004,
-          75950,
+          76270,
           76366,
           77080
         ],
@@ -206126,20 +206575,20 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 69354,
-          "axis1_hex": "0x10EEA",
+          "axis1": 69642,
+          "axis1_hex": "0x1100A",
           "axis1_span": {
             "byte_length": 64,
             "count": 32,
-            "distinct_byte_values": 61,
+            "distinct_byte_values": 32,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 69418,
-            "end_exclusive_hex": "0x10F2A",
+            "end_exclusive": 69706,
+            "end_exclusive_hex": "0x1104A",
             "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 69354,
-            "start_hex": "0x10EEA",
+            "sha256": "52a1842db29a8c540df754c3a793c3a714ba343c762c95dac1aa0118c8c1595e",
+            "start": 69642,
+            "start_hex": "0x1100A",
             "status": "in_bounds"
           },
           "axis1_type": "uint16",
@@ -206318,8 +206767,8 @@
               "value": 69354
             },
             "r5": {
-              "hex": "0x10EEA",
-              "value": 69354
+              "hex": "0x1100A",
+              "value": 69642
             },
             "r6": {
               "hex": null,
@@ -206356,20 +206805,20 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 69354,
-          "axis1_hex": "0x10EEA",
+          "axis1": 69706,
+          "axis1_hex": "0x1104A",
           "axis1_span": {
             "byte_length": 64,
             "count": 32,
-            "distinct_byte_values": 61,
+            "distinct_byte_values": 12,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 69418,
-            "end_exclusive_hex": "0x10F2A",
+            "end_exclusive": 69770,
+            "end_exclusive_hex": "0x1108A",
             "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 69354,
-            "start_hex": "0x10EEA",
+            "sha256": "0d27489a9b3e7c3a1f809778d2b1ac914751dbbe2005e9d09a2a7dc818e15563",
+            "start": 69706,
+            "start_hex": "0x1104A",
             "status": "in_bounds"
           },
           "axis1_type": "uint16",
@@ -206590,8 +207039,8 @@
               "value": 69418
             },
             "r5": {
-              "hex": "0x10EEA",
-              "value": 69354
+              "hex": "0x1104A",
+              "value": 69706
             },
             "r6": {
               "hex": null,
@@ -209281,8 +209730,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0xFFFF1798",
-              "value": 4294907800
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -216031,8 +216480,8 @@
               "value": 59876
             },
             "r5": {
-              "hex": "0x00062",
-              "value": 98
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -221142,8 +221591,8 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": "0x0DAB6",
-              "value": 55990
+              "hex": "0x0E6F6",
+              "value": 59126
             },
             "r5": {
               "hex": "0x06900",
@@ -221155,20 +221604,20 @@
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
-          "table": 55990,
-          "table_hex": "0x0DAB6",
+          "table": 59126,
+          "table_hex": "0x0E6F6",
           "table_span": {
             "byte_length": 32,
             "count": 16,
-            "distinct_byte_values": 18,
+            "distinct_byte_values": 23,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 56022,
-            "end_exclusive_hex": "0x0DAD6",
+            "end_exclusive": 59158,
+            "end_exclusive_hex": "0x0E716",
             "in_bounds": true,
-            "sha256": "7f8fa86afee605c58c0b9f28320044314d2cd14fffe107bc2b2c338d18f64ff6",
-            "start": 55990,
-            "start_hex": "0x0DAB6",
+            "sha256": "0deb3b5b49acc1b3a50ab6fc58d8747157f437519b5617bd55ce5486b76d4f64",
+            "start": 59126,
+            "start_hex": "0x0E6F6",
             "status": "in_bounds"
           },
           "target_load_pc": 275708,
@@ -226910,8 +227359,8 @@
               "value": 62674
             },
             "r5": {
-              "hex": "0x0007F",
-              "value": 127
+              "hex": "0x000FF",
+              "value": 255
             },
             "r6": {
               "hex": null,
@@ -249743,8 +250192,6 @@
             "window_start": 390334,
             "window_start_hex": "0x5F4BE"
           },
-          "non_rom_base_address_space": "stack",
-          "non_rom_base_reason": "resolved base is not in ROM address space",
           "raw_registers": {
             "r4": {
               "hex": null,
@@ -249759,7 +250206,7 @@
               "value": null
             }
           },
-          "resolution_status": "non_rom_base",
+          "resolution_status": "unresolved_r4_in_bounded_register_window",
           "table": null,
           "table_hex": null,
           "table_span": {
@@ -258859,22 +259306,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 69354,
-          "axis1_hex": "0x10EEA",
-          "axis1_span": {
-            "byte_length": 64,
-            "count": 32,
-            "distinct_byte_values": 61,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 69418,
-            "end_exclusive_hex": "0x10F2A",
-            "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 69354,
-            "start_hex": "0x10EEA",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -259027,8 +259461,8 @@
               "value": 69642
             },
             "r5": {
-              "hex": "0x10EEA",
-              "value": 69354
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": "0x0FFFF",
@@ -259337,22 +259771,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 76766,
-          "axis1_hex": "0x12BDE",
-          "axis1_span": {
-            "byte_length": 64,
-            "count": 32,
-            "distinct_byte_values": 61,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 76830,
-            "end_exclusive_hex": "0x12C1E",
-            "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 76766,
-            "start_hex": "0x12BDE",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -259505,8 +259926,8 @@
               "value": 76990
             },
             "r5": {
-              "hex": "0x12BDE",
-              "value": 76766
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": "0x0FFFF",
@@ -261680,22 +262101,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 52566,
-          "axis1_hex": "0x0CD56",
-          "axis1_span": {
-            "byte_length": 32,
-            "count": 16,
-            "distinct_byte_values": 18,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 52598,
-            "end_exclusive_hex": "0x0CD76",
-            "in_bounds": true,
-            "sha256": "ef9406a166d1149342aa0ff9a886a4188694c5b7150f011d572dfefd3b365ad2",
-            "start": 52566,
-            "start_hex": "0x0CD56",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -261914,12 +262322,12 @@
               "value": 65216
             },
             "r5": {
-              "hex": "0x0CD56",
-              "value": 52566
+              "hex": null,
+              "value": null
             },
             "r6": {
-              "hex": "0x01D12",
-              "value": 7442
+              "hex": "0x09D12",
+              "value": 40210
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -261952,22 +262360,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 52566,
-          "axis1_hex": "0x0CD56",
-          "axis1_span": {
-            "byte_length": 32,
-            "count": 16,
-            "distinct_byte_values": 18,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 52598,
-            "end_exclusive_hex": "0x0CD76",
-            "in_bounds": true,
-            "sha256": "ef9406a166d1149342aa0ff9a886a4188694c5b7150f011d572dfefd3b365ad2",
-            "start": 52566,
-            "start_hex": "0x0CD56",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -262186,8 +262581,8 @@
               "value": 65216
             },
             "r5": {
-              "hex": "0x0CD56",
-              "value": 52566
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -262449,8 +262844,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x01D12",
-              "value": 7442
+              "hex": "0x09D12",
+              "value": 40210
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -262959,8 +263354,8 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": "0x128AE",
-              "value": 75950
+              "hex": "0x129EE",
+              "value": 76270
             },
             "r5": {
               "hex": null,
@@ -262972,20 +263367,20 @@
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
-          "table": 75950,
-          "table_hex": "0x128AE",
+          "table": 76270,
+          "table_hex": "0x129EE",
           "table_span": {
             "byte_length": 32,
             "count": 16,
-            "distinct_byte_values": 22,
+            "distinct_byte_values": 16,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 75982,
-            "end_exclusive_hex": "0x128CE",
+            "end_exclusive": 76302,
+            "end_exclusive_hex": "0x12A0E",
             "in_bounds": true,
-            "sha256": "690e130329ae0a76395279646a3382af323eea0861113719dafb569c0ceff7fa",
-            "start": 75950,
-            "start_hex": "0x128AE",
+            "sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+            "start": 76270,
+            "start_hex": "0x129EE",
             "status": "in_bounds"
           },
           "target_load_pc": 431216,
@@ -270088,8 +270483,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x02150",
-              "value": 8528
+              "hex": "0x0A150",
+              "value": 41296
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -294433,8 +294828,8 @@
               "value": 57628
             },
             "r6": {
-              "hex": "0x00000",
-              "value": 0
+              "hex": "0x000BE",
+              "value": 190
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -299591,39 +299986,6 @@
         },
         {
           "axis1_conflict": false,
-          "axis1_variants": [],
-          "axis2_conflict": false,
-          "axis2_variants": [],
-          "call_pcs": [
-            275710
-          ],
-          "geometry_conflict": false,
-          "geometry_variants": [
-            {
-              "byte_length": 32,
-              "dim1": 16,
-              "dim2": 1,
-              "distinct_byte_values": 18,
-              "element_type": "uint16",
-              "element_width_bytes": 2,
-              "end_exclusive": 56022,
-              "end_exclusive_hex": "0x0DAD6",
-              "helper_kind": "2D_IMPL",
-              "in_bounds": true,
-              "payload_sha256": "7f8fa86afee605c58c0b9f28320044314d2cd14fffe107bc2b2c338d18f64ff6"
-            }
-          ],
-          "helper_addresses": [
-            142972
-          ],
-          "helper_kinds": [
-            "2D_IMPL"
-          ],
-          "table": 55990,
-          "table_hex": "0x0DAB6"
-        },
-        {
-          "axis1_conflict": false,
           "axis1_variants": [
             {
               "address": 58093,
@@ -300527,6 +300889,39 @@
           ],
           "table": 59016,
           "table_hex": "0x0E688"
+        },
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            275710
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 32,
+              "dim1": 16,
+              "dim2": 1,
+              "distinct_byte_values": 23,
+              "element_type": "uint16",
+              "element_width_bytes": 2,
+              "end_exclusive": 59158,
+              "end_exclusive_hex": "0x0E716",
+              "helper_kind": "2D_IMPL",
+              "in_bounds": true,
+              "payload_sha256": "0deb3b5b49acc1b3a50ab6fc58d8747157f437519b5617bd55ce5486b76d4f64"
+            }
+          ],
+          "helper_addresses": [
+            142972
+          ],
+          "helper_kinds": [
+            "2D_IMPL"
+          ],
+          "table": 59126,
+          "table_hex": "0x0E6F6"
         },
         {
           "axis1_conflict": false,
@@ -305376,15 +305771,7 @@
         },
         {
           "axis1_conflict": false,
-          "axis1_variants": [
-            {
-              "address": 52566,
-              "count": 16,
-              "end_exclusive": 52598,
-              "sha256": "ef9406a166d1149342aa0ff9a886a4188694c5b7150f011d572dfefd3b365ad2",
-              "type": "uint16"
-            }
-          ],
+          "axis1_variants": [],
           "axis2_conflict": false,
           "axis2_variants": [],
           "call_pcs": [
@@ -307460,15 +307847,8 @@
           "table_hex": "0x10ECA"
         },
         {
-          "axis1_conflict": true,
+          "axis1_conflict": false,
           "axis1_variants": [
-            {
-              "address": 69354,
-              "count": 32,
-              "end_exclusive": 69418,
-              "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-              "type": "uint16"
-            },
             {
               "address": 69642,
               "count": 32,
@@ -307510,15 +307890,8 @@
           "table_hex": "0x10EEA"
         },
         {
-          "axis1_conflict": true,
+          "axis1_conflict": false,
           "axis1_variants": [
-            {
-              "address": 69354,
-              "count": 32,
-              "end_exclusive": 69418,
-              "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-              "type": "uint16"
-            },
             {
               "address": 69706,
               "count": 32,
@@ -308154,39 +308527,6 @@
         },
         {
           "axis1_conflict": false,
-          "axis1_variants": [],
-          "axis2_conflict": false,
-          "axis2_variants": [],
-          "call_pcs": [
-            431218
-          ],
-          "geometry_conflict": false,
-          "geometry_variants": [
-            {
-              "byte_length": 32,
-              "dim1": 16,
-              "dim2": 1,
-              "distinct_byte_values": 22,
-              "element_type": "uint16",
-              "element_width_bytes": 2,
-              "end_exclusive": 75982,
-              "end_exclusive_hex": "0x128CE",
-              "helper_kind": "2D_AXIS",
-              "in_bounds": true,
-              "payload_sha256": "690e130329ae0a76395279646a3382af323eea0861113719dafb569c0ceff7fa"
-            }
-          ],
-          "helper_addresses": [
-            143728
-          ],
-          "helper_kinds": [
-            "2D_AXIS"
-          ],
-          "table": 75950,
-          "table_hex": "0x128AE"
-        },
-        {
-          "axis1_conflict": false,
           "axis1_variants": [
             {
               "address": 77144,
@@ -308228,6 +308568,39 @@
           ],
           "table": 76030,
           "table_hex": "0x128FE"
+        },
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            431218
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 32,
+              "dim1": 16,
+              "dim2": 1,
+              "distinct_byte_values": 16,
+              "element_type": "uint16",
+              "element_width_bytes": 2,
+              "end_exclusive": 76302,
+              "end_exclusive_hex": "0x12A0E",
+              "helper_kind": "2D_AXIS",
+              "in_bounds": true,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950"
+            }
+          ],
+          "helper_addresses": [
+            143728
+          ],
+          "helper_kinds": [
+            "2D_AXIS"
+          ],
+          "table": 76270,
+          "table_hex": "0x129EE"
         },
         {
           "axis1_conflict": false,
@@ -314258,20 +314631,20 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 69322,
-          "axis1_hex": "0x10ECA",
+          "axis1": 69610,
+          "axis1_hex": "0x10FEA",
           "axis1_span": {
             "byte_length": 64,
             "count": 32,
-            "distinct_byte_values": 61,
+            "distinct_byte_values": 32,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 69386,
-            "end_exclusive_hex": "0x10F0A",
+            "end_exclusive": 69674,
+            "end_exclusive_hex": "0x1102A",
             "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 69322,
-            "start_hex": "0x10ECA",
+            "sha256": "52a1842db29a8c540df754c3a793c3a714ba343c762c95dac1aa0118c8c1595e",
+            "start": 69610,
+            "start_hex": "0x10FEA",
             "status": "in_bounds"
           },
           "axis1_type": "uint16",
@@ -314450,8 +314823,8 @@
               "value": 69322
             },
             "r5": {
-              "hex": "0x10ECA",
-              "value": 69322
+              "hex": "0x10FEA",
+              "value": 69610
             },
             "r6": {
               "hex": null,
@@ -314488,20 +314861,20 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 69322,
-          "axis1_hex": "0x10ECA",
+          "axis1": 69674,
+          "axis1_hex": "0x1102A",
           "axis1_span": {
             "byte_length": 64,
             "count": 32,
-            "distinct_byte_values": 61,
+            "distinct_byte_values": 12,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 69386,
-            "end_exclusive_hex": "0x10F0A",
+            "end_exclusive": 69738,
+            "end_exclusive_hex": "0x1106A",
             "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 69322,
-            "start_hex": "0x10ECA",
+            "sha256": "0d27489a9b3e7c3a1f809778d2b1ac914751dbbe2005e9d09a2a7dc818e15563",
+            "start": 69674,
+            "start_hex": "0x1102A",
             "status": "in_bounds"
           },
           "axis1_type": "uint16",
@@ -314722,8 +315095,8 @@
               "value": 69386
             },
             "r5": {
-              "hex": "0x10ECA",
-              "value": 69322
+              "hex": "0x1102A",
+              "value": 69674
             },
             "r6": {
               "hex": null,
@@ -317413,8 +317786,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0xFFFF172C",
-              "value": 4294907692
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -324235,8 +324608,8 @@
               "value": 59848
             },
             "r5": {
-              "hex": "0x0005A",
-              "value": 90
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -329346,8 +329719,8 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": "0x0DA9A",
-              "value": 55962
+              "hex": "0x0E6DA",
+              "value": 59098
             },
             "r5": {
               "hex": "0x06900",
@@ -329359,20 +329732,20 @@
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
-          "table": 55962,
-          "table_hex": "0x0DA9A",
+          "table": 59098,
+          "table_hex": "0x0E6DA",
           "table_span": {
             "byte_length": 32,
             "count": 16,
-            "distinct_byte_values": 18,
+            "distinct_byte_values": 23,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 55994,
-            "end_exclusive_hex": "0x0DABA",
+            "end_exclusive": 59130,
+            "end_exclusive_hex": "0x0E6FA",
             "in_bounds": true,
-            "sha256": "7f8fa86afee605c58c0b9f28320044314d2cd14fffe107bc2b2c338d18f64ff6",
-            "start": 55962,
-            "start_hex": "0x0DA9A",
+            "sha256": "0deb3b5b49acc1b3a50ab6fc58d8747157f437519b5617bd55ce5486b76d4f64",
+            "start": 59098,
+            "start_hex": "0x0E6DA",
             "status": "in_bounds"
           },
           "target_load_pc": 275332,
@@ -335108,8 +335481,8 @@
               "value": 62646
             },
             "r5": {
-              "hex": "0x0007F",
-              "value": 127
+              "hex": "0x000FF",
+              "value": 255
             },
             "r6": {
               "hex": null,
@@ -357827,8 +358200,6 @@
             "window_start": 389758,
             "window_start_hex": "0x5F27E"
           },
-          "non_rom_base_address_space": "stack",
-          "non_rom_base_reason": "resolved base is not in ROM address space",
           "raw_registers": {
             "r4": {
               "hex": null,
@@ -357843,7 +358214,7 @@
               "value": null
             }
           },
-          "resolution_status": "non_rom_base",
+          "resolution_status": "unresolved_r4_in_bounded_register_window",
           "table": null,
           "table_hex": null,
           "table_span": {
@@ -366943,22 +367314,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 69322,
-          "axis1_hex": "0x10ECA",
-          "axis1_span": {
-            "byte_length": 64,
-            "count": 32,
-            "distinct_byte_values": 61,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 69386,
-            "end_exclusive_hex": "0x10F0A",
-            "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 69322,
-            "start_hex": "0x10ECA",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -367111,8 +367469,8 @@
               "value": 69610
             },
             "r5": {
-              "hex": "0x10ECA",
-              "value": 69322
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": "0x0FFFF",
@@ -367421,22 +367779,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 76726,
-          "axis1_hex": "0x12BB6",
-          "axis1_span": {
-            "byte_length": 64,
-            "count": 32,
-            "distinct_byte_values": 61,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 76790,
-            "end_exclusive_hex": "0x12BF6",
-            "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 76726,
-            "start_hex": "0x12BB6",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -367589,8 +367934,8 @@
               "value": 76950
             },
             "r5": {
-              "hex": "0x12BB6",
-              "value": 76726
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": "0x0FFFF",
@@ -369764,22 +370109,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 52538,
-          "axis1_hex": "0x0CD3A",
-          "axis1_span": {
-            "byte_length": 32,
-            "count": 16,
-            "distinct_byte_values": 18,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 52570,
-            "end_exclusive_hex": "0x0CD5A",
-            "in_bounds": true,
-            "sha256": "ef9406a166d1149342aa0ff9a886a4188694c5b7150f011d572dfefd3b365ad2",
-            "start": 52538,
-            "start_hex": "0x0CD3A",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -369998,12 +370330,12 @@
               "value": 65184
             },
             "r5": {
-              "hex": "0x0CD3A",
-              "value": 52538
+              "hex": null,
+              "value": null
             },
             "r6": {
-              "hex": "0x01CA6",
-              "value": 7334
+              "hex": "0x09CA6",
+              "value": 40102
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -370036,22 +370368,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 52538,
-          "axis1_hex": "0x0CD3A",
-          "axis1_span": {
-            "byte_length": 32,
-            "count": 16,
-            "distinct_byte_values": 18,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 52570,
-            "end_exclusive_hex": "0x0CD5A",
-            "in_bounds": true,
-            "sha256": "ef9406a166d1149342aa0ff9a886a4188694c5b7150f011d572dfefd3b365ad2",
-            "start": 52538,
-            "start_hex": "0x0CD3A",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -370270,8 +370589,8 @@
               "value": 65184
             },
             "r5": {
-              "hex": "0x0CD3A",
-              "value": 52538
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -370533,8 +370852,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x01CA6",
-              "value": 7334
+              "hex": "0x09CA6",
+              "value": 40102
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -371043,8 +371362,8 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": "0x12886",
-              "value": 75910
+              "hex": "0x129C6",
+              "value": 76230
             },
             "r5": {
               "hex": null,
@@ -371056,20 +371375,20 @@
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
-          "table": 75910,
-          "table_hex": "0x12886",
+          "table": 76230,
+          "table_hex": "0x129C6",
           "table_span": {
             "byte_length": 32,
             "count": 16,
-            "distinct_byte_values": 22,
+            "distinct_byte_values": 16,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 75942,
-            "end_exclusive_hex": "0x128A6",
+            "end_exclusive": 76262,
+            "end_exclusive_hex": "0x129E6",
             "in_bounds": true,
-            "sha256": "690e130329ae0a76395279646a3382af323eea0861113719dafb569c0ceff7fa",
-            "start": 75910,
-            "start_hex": "0x12886",
+            "sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+            "start": 76230,
+            "start_hex": "0x129C6",
             "status": "in_bounds"
           },
           "target_load_pc": 430552,
@@ -378172,8 +378491,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x020A4",
-              "value": 8356
+              "hex": "0x0A0A4",
+              "value": 41124
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -387540,8 +387859,8 @@
               "value": 68196
             },
             "r5": {
-              "hex": "0x0FFFC",
-              "value": 65532
+              "hex": "0x0C3FC",
+              "value": 50172
             },
             "r6": {
               "hex": "0xFFFFFFFF",
@@ -395010,8 +395329,8 @@
               "value": 188
             },
             "r6": {
-              "hex": "0xFFFF340D",
-              "value": 4294915085
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -402359,8 +402678,8 @@
               "value": 57600
             },
             "r6": {
-              "hex": "0x00000",
-              "value": 0
+              "hex": "0x000BE",
+              "value": 190
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -407517,39 +407836,6 @@
         },
         {
           "axis1_conflict": false,
-          "axis1_variants": [],
-          "axis2_conflict": false,
-          "axis2_variants": [],
-          "call_pcs": [
-            275334
-          ],
-          "geometry_conflict": false,
-          "geometry_variants": [
-            {
-              "byte_length": 32,
-              "dim1": 16,
-              "dim2": 1,
-              "distinct_byte_values": 18,
-              "element_type": "uint16",
-              "element_width_bytes": 2,
-              "end_exclusive": 55994,
-              "end_exclusive_hex": "0x0DABA",
-              "helper_kind": "2D_IMPL",
-              "in_bounds": true,
-              "payload_sha256": "7f8fa86afee605c58c0b9f28320044314d2cd14fffe107bc2b2c338d18f64ff6"
-            }
-          ],
-          "helper_addresses": [
-            142960
-          ],
-          "helper_kinds": [
-            "2D_IMPL"
-          ],
-          "table": 55962,
-          "table_hex": "0x0DA9A"
-        },
-        {
-          "axis1_conflict": false,
           "axis1_variants": [
             {
               "address": 58065,
@@ -408453,6 +408739,39 @@
           ],
           "table": 58988,
           "table_hex": "0x0E66C"
+        },
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            275334
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 32,
+              "dim1": 16,
+              "dim2": 1,
+              "distinct_byte_values": 23,
+              "element_type": "uint16",
+              "element_width_bytes": 2,
+              "end_exclusive": 59130,
+              "end_exclusive_hex": "0x0E6FA",
+              "helper_kind": "2D_IMPL",
+              "in_bounds": true,
+              "payload_sha256": "0deb3b5b49acc1b3a50ab6fc58d8747157f437519b5617bd55ce5486b76d4f64"
+            }
+          ],
+          "helper_addresses": [
+            142960
+          ],
+          "helper_kinds": [
+            "2D_IMPL"
+          ],
+          "table": 59098,
+          "table_hex": "0x0E6DA"
         },
         {
           "axis1_conflict": false,
@@ -413261,15 +413580,7 @@
         },
         {
           "axis1_conflict": false,
-          "axis1_variants": [
-            {
-              "address": 52538,
-              "count": 16,
-              "end_exclusive": 52570,
-              "sha256": "ef9406a166d1149342aa0ff9a886a4188694c5b7150f011d572dfefd3b365ad2",
-              "type": "uint16"
-            }
-          ],
+          "axis1_variants": [],
           "axis2_conflict": false,
           "axis2_variants": [],
           "call_pcs": [
@@ -415344,15 +415655,8 @@
           "table_hex": "0x10EAA"
         },
         {
-          "axis1_conflict": true,
+          "axis1_conflict": false,
           "axis1_variants": [
-            {
-              "address": 69322,
-              "count": 32,
-              "end_exclusive": 69386,
-              "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-              "type": "uint16"
-            },
             {
               "address": 69610,
               "count": 32,
@@ -415394,15 +415698,8 @@
           "table_hex": "0x10ECA"
         },
         {
-          "axis1_conflict": true,
+          "axis1_conflict": false,
           "axis1_variants": [
-            {
-              "address": 69322,
-              "count": 32,
-              "end_exclusive": 69386,
-              "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-              "type": "uint16"
-            },
             {
               "address": 69674,
               "count": 32,
@@ -416038,39 +416335,6 @@
         },
         {
           "axis1_conflict": false,
-          "axis1_variants": [],
-          "axis2_conflict": false,
-          "axis2_variants": [],
-          "call_pcs": [
-            430554
-          ],
-          "geometry_conflict": false,
-          "geometry_variants": [
-            {
-              "byte_length": 32,
-              "dim1": 16,
-              "dim2": 1,
-              "distinct_byte_values": 22,
-              "element_type": "uint16",
-              "element_width_bytes": 2,
-              "end_exclusive": 75942,
-              "end_exclusive_hex": "0x128A6",
-              "helper_kind": "2D_AXIS",
-              "in_bounds": true,
-              "payload_sha256": "690e130329ae0a76395279646a3382af323eea0861113719dafb569c0ceff7fa"
-            }
-          ],
-          "helper_addresses": [
-            143716
-          ],
-          "helper_kinds": [
-            "2D_AXIS"
-          ],
-          "table": 75910,
-          "table_hex": "0x12886"
-        },
-        {
-          "axis1_conflict": false,
           "axis1_variants": [
             {
               "address": 77104,
@@ -416112,6 +416376,39 @@
           ],
           "table": 75990,
           "table_hex": "0x128D6"
+        },
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            430554
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 32,
+              "dim1": 16,
+              "dim2": 1,
+              "distinct_byte_values": 16,
+              "element_type": "uint16",
+              "element_width_bytes": 2,
+              "end_exclusive": 76262,
+              "end_exclusive_hex": "0x129E6",
+              "helper_kind": "2D_AXIS",
+              "in_bounds": true,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950"
+            }
+          ],
+          "helper_addresses": [
+            143716
+          ],
+          "helper_kinds": [
+            "2D_AXIS"
+          ],
+          "table": 76230,
+          "table_hex": "0x129C6"
         },
         {
           "axis1_conflict": false,
@@ -423857,8 +424154,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x-6924",
-              "value": -26916
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -434969,8 +435266,8 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": "0x091F8",
-              "value": 37368
+              "hex": "0x0A078",
+              "value": 41080
             },
             "r5": {
               "hex": "0x0B200",
@@ -434982,20 +435279,20 @@
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
-          "table": 37368,
-          "table_hex": "0x091F8",
+          "table": 41080,
+          "table_hex": "0x0A078",
           "table_span": {
             "byte_length": 32,
             "count": 16,
-            "distinct_byte_values": 18,
+            "distinct_byte_values": 14,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 37400,
-            "end_exclusive_hex": "0x09218",
+            "end_exclusive": 41112,
+            "end_exclusive_hex": "0x0A098",
             "in_bounds": true,
-            "sha256": "7f8fa86afee605c58c0b9f28320044314d2cd14fffe107bc2b2c338d18f64ff6",
-            "start": 37368,
-            "start_hex": "0x091F8",
+            "sha256": "4c5f9a706d4693af3242f090da19c6166db099f364fb30983b1345be3094b543",
+            "start": 41080,
+            "start_hex": "0x0A078",
             "status": "in_bounds"
           },
           "target_load_pc": 163038,
@@ -441190,8 +441487,8 @@
               "value": 41224
             },
             "r5": {
-              "hex": "0x0007F",
-              "value": 127
+              "hex": "0x000FF",
+              "value": 255
             },
             "r6": {
               "hex": null,
@@ -444437,34 +444734,34 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": "0x082ED",
-              "value": 33517
+              "hex": null,
+              "value": null
             },
             "r5": {
               "hex": null,
               "value": null
             },
             "r6": {
-              "hex": "0x-44D7",
-              "value": -17623
+              "hex": null,
+              "value": null
             }
           },
-          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
-          "table": 33517,
-          "table_hex": "0x082ED",
+          "resolution_status": "unresolved_r4_in_bounded_register_window",
+          "table": null,
+          "table_hex": null,
           "table_span": {
-            "byte_length": 8,
+            "byte_length": null,
             "count": 8,
-            "distinct_byte_values": 2,
+            "distinct_byte_values": null,
             "element_type": "uint8",
             "element_width_bytes": 1,
-            "end_exclusive": 33525,
-            "end_exclusive_hex": "0x082F5",
-            "in_bounds": true,
-            "sha256": "407df9e3d732f6bd07c26987c539a9a2b296016ceb31a852bed34a780e47b1d8",
-            "start": 33517,
-            "start_hex": "0x082ED",
-            "status": "in_bounds"
+            "end_exclusive": null,
+            "end_exclusive_hex": null,
+            "in_bounds": false,
+            "sha256": null,
+            "start": null,
+            "start_hex": null,
+            "status": "unresolved_address"
           },
           "target_load_pc": 183340,
           "target_load_pc_hex": "0x2CC2C",
@@ -450953,8 +451250,8 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": "0x082FD",
-              "value": 33533
+              "hex": "0x08355",
+              "value": 33621
             },
             "r5": {
               "hex": "0x0007D",
@@ -450966,20 +451263,20 @@
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
-          "table": 33533,
-          "table_hex": "0x082FD",
+          "table": 33621,
+          "table_hex": "0x08355",
           "table_span": {
             "byte_length": 8,
             "count": 8,
             "distinct_byte_values": 1,
             "element_type": "uint8",
             "element_width_bytes": 1,
-            "end_exclusive": 33541,
-            "end_exclusive_hex": "0x08305",
+            "end_exclusive": 33629,
+            "end_exclusive_hex": "0x0835D",
             "in_bounds": true,
-            "sha256": "12a3ae445661ce5dee78d0650d33362dec29c4f82af05e7e57fb595bbbacf0ca",
-            "start": 33533,
-            "start_hex": "0x082FD",
+            "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "start": 33621,
+            "start_hex": "0x08355",
             "status": "in_bounds"
           },
           "target_load_pc": 208324,
@@ -451212,8 +451509,8 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": "0x082FD",
-              "value": 33533
+              "hex": null,
+              "value": null
             },
             "r5": {
               "hex": "0x0007D",
@@ -451224,22 +451521,22 @@
               "value": null
             }
           },
-          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
-          "table": 33533,
-          "table_hex": "0x082FD",
+          "resolution_status": "unresolved_r4_in_bounded_register_window",
+          "table": null,
+          "table_hex": null,
           "table_span": {
-            "byte_length": 8,
+            "byte_length": null,
             "count": 8,
-            "distinct_byte_values": 1,
+            "distinct_byte_values": null,
             "element_type": "uint8",
             "element_width_bytes": 1,
-            "end_exclusive": 33541,
-            "end_exclusive_hex": "0x08305",
-            "in_bounds": true,
-            "sha256": "12a3ae445661ce5dee78d0650d33362dec29c4f82af05e7e57fb595bbbacf0ca",
-            "start": 33533,
-            "start_hex": "0x082FD",
-            "status": "in_bounds"
+            "end_exclusive": null,
+            "end_exclusive_hex": null,
+            "in_bounds": false,
+            "sha256": null,
+            "start": null,
+            "start_hex": null,
+            "status": "unresolved_address"
           },
           "target_load_pc": 208370,
           "target_load_pc_hex": "0x32DF2",
@@ -451471,8 +451768,8 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": "0x0835D",
-              "value": 33629
+              "hex": "0x083B5",
+              "value": 33717
             },
             "r5": {
               "hex": "0x0007D",
@@ -451484,20 +451781,20 @@
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
-          "table": 33629,
-          "table_hex": "0x0835D",
+          "table": 33717,
+          "table_hex": "0x083B5",
           "table_span": {
             "byte_length": 8,
             "count": 8,
             "distinct_byte_values": 1,
             "element_type": "uint8",
             "element_width_bytes": 1,
-            "end_exclusive": 33637,
-            "end_exclusive_hex": "0x08365",
+            "end_exclusive": 33725,
+            "end_exclusive_hex": "0x083BD",
             "in_bounds": true,
-            "sha256": "d75d03ea427337e09ba4ca1d7c7de71807adb81615b07e0364544321079ddca7",
-            "start": 33629,
-            "start_hex": "0x0835D",
+            "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "start": 33717,
+            "start_hex": "0x083B5",
             "status": "in_bounds"
           },
           "target_load_pc": 208506,
@@ -451730,8 +452027,8 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": "0x0835D",
-              "value": 33629
+              "hex": null,
+              "value": null
             },
             "r5": {
               "hex": null,
@@ -451742,22 +452039,22 @@
               "value": null
             }
           },
-          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
-          "table": 33629,
-          "table_hex": "0x0835D",
+          "resolution_status": "unresolved_r4_in_bounded_register_window",
+          "table": null,
+          "table_hex": null,
           "table_span": {
-            "byte_length": 8,
+            "byte_length": null,
             "count": 8,
-            "distinct_byte_values": 1,
+            "distinct_byte_values": null,
             "element_type": "uint8",
             "element_width_bytes": 1,
-            "end_exclusive": 33637,
-            "end_exclusive_hex": "0x08365",
-            "in_bounds": true,
-            "sha256": "d75d03ea427337e09ba4ca1d7c7de71807adb81615b07e0364544321079ddca7",
-            "start": 33629,
-            "start_hex": "0x0835D",
-            "status": "in_bounds"
+            "end_exclusive": null,
+            "end_exclusive_hex": null,
+            "in_bounds": false,
+            "sha256": null,
+            "start": null,
+            "start_hex": null,
+            "status": "unresolved_address"
           },
           "target_load_pc": 208588,
           "target_load_pc_hex": "0x32ECC",
@@ -459055,8 +459352,8 @@
               "value": 102
             },
             "r6": {
-              "hex": "0x-609A",
-              "value": -24730
+              "hex": "0xFFFF5F66",
+              "value": 4294926182
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -459591,8 +459888,8 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": "0x00037",
-              "value": 55
+              "hex": "0x00136",
+              "value": 310
             },
             "r5": {
               "hex": "0x0956D",
@@ -471149,22 +471446,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 43154,
-          "axis1_hex": "0x0A892",
-          "axis1_span": {
-            "byte_length": 64,
-            "count": 32,
-            "distinct_byte_values": 61,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 43218,
-            "end_exclusive_hex": "0x0A8D2",
-            "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 43154,
-            "start_hex": "0x0A892",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -471317,8 +471601,8 @@
               "value": 43378
             },
             "r5": {
-              "hex": "0x0A892",
-              "value": 43154
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": "0x0FFFF",
@@ -471627,22 +471911,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 46804,
-          "axis1_hex": "0x0B6D4",
-          "axis1_span": {
-            "byte_length": 64,
-            "count": 32,
-            "distinct_byte_values": 61,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 46868,
-            "end_exclusive_hex": "0x0B714",
-            "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 46804,
-            "start_hex": "0x0B6D4",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -471795,8 +472066,8 @@
               "value": 46964
             },
             "r5": {
-              "hex": "0x0B6D4",
-              "value": 46804
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": "0x0FFFF",
@@ -473970,22 +474241,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 36248,
-          "axis1_hex": "0x08D98",
-          "axis1_span": {
-            "byte_length": 32,
-            "count": 16,
-            "distinct_byte_values": 18,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 36280,
-            "end_exclusive_hex": "0x08DB8",
-            "in_bounds": true,
-            "sha256": "5b7d46306b067d402d9c33d749874862e3b8c16a19d545ff68f891e282355fce",
-            "start": 36248,
-            "start_hex": "0x08D98",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -474204,12 +474462,12 @@
               "value": 41692
             },
             "r5": {
-              "hex": "0x08D98",
-              "value": 36248
+              "hex": null,
+              "value": null
             },
             "r6": {
-              "hex": "0x00020",
-              "value": 32
+              "hex": "0x08020",
+              "value": 32800
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -474242,22 +474500,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 36248,
-          "axis1_hex": "0x08D98",
-          "axis1_span": {
-            "byte_length": 32,
-            "count": 16,
-            "distinct_byte_values": 18,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 36280,
-            "end_exclusive_hex": "0x08DB8",
-            "in_bounds": true,
-            "sha256": "5b7d46306b067d402d9c33d749874862e3b8c16a19d545ff68f891e282355fce",
-            "start": 36248,
-            "start_hex": "0x08D98",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -474476,8 +474721,8 @@
               "value": 41692
             },
             "r5": {
-              "hex": "0x08D98",
-              "value": 36248
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -474739,8 +474984,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x00020",
-              "value": 32
+              "hex": "0x08020",
+              "value": 32800
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -475249,8 +475494,8 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": "0x0B464",
-              "value": 46180
+              "hex": "0x0B564",
+              "value": 46436
             },
             "r5": {
               "hex": null,
@@ -475262,20 +475507,20 @@
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
-          "table": 46180,
-          "table_hex": "0x0B464",
+          "table": 46436,
+          "table_hex": "0x0B564",
           "table_span": {
             "byte_length": 32,
             "count": 16,
-            "distinct_byte_values": 20,
+            "distinct_byte_values": 16,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 46212,
-            "end_exclusive_hex": "0x0B484",
+            "end_exclusive": 46468,
+            "end_exclusive_hex": "0x0B584",
             "in_bounds": true,
-            "sha256": "e24985fac7495eb67748854aad21c31b79e838377e5306aef01b79f10c721261",
-            "start": 46180,
-            "start_hex": "0x0B464",
+            "sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+            "start": 46436,
+            "start_hex": "0x0B564",
             "status": "in_bounds"
           },
           "target_load_pc": 289996,
@@ -482114,12 +482359,12 @@
               "value": 41544
             },
             "r5": {
-              "hex": null,
-              "value": null
+              "hex": "0xFFFFD184",
+              "value": 4294955396
             },
             "r6": {
-              "hex": "0x0A770",
-              "value": 42864
+              "hex": "0x02770",
+              "value": 10096
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -495171,8 +495416,8 @@
               "value": 134
             },
             "r6": {
-              "hex": "0x-44A2",
-              "value": -17570
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -499810,14 +500055,14 @@
           "3D_AXIS": 16,
           "3D_IMPL": 3
         },
-        "resolved_call_count": 313,
+        "resolved_call_count": 310,
         "resolved_calls_with_unverified_extent": 0,
         "tables_with_geometry_conflicts": 0,
         "transfer_counts_by_form": {
           "indirect_jsr": 325
         },
-        "unique_resolved_table_bases": 252,
-        "unresolved_call_count": 12
+        "unique_resolved_table_bases": 251,
+        "unresolved_call_count": 15
       },
       "tables": [
         {
@@ -501376,41 +501621,7 @@
           "axis2_conflict": false,
           "axis2_variants": [],
           "call_pcs": [
-            183346
-          ],
-          "geometry_conflict": false,
-          "geometry_variants": [
-            {
-              "byte_length": 8,
-              "dim1": 8,
-              "dim2": 1,
-              "distinct_byte_values": 2,
-              "element_type": "uint8",
-              "element_width_bytes": 1,
-              "end_exclusive": 33525,
-              "end_exclusive_hex": "0x082F5",
-              "helper_kind": "2D_IMPL",
-              "in_bounds": true,
-              "payload_sha256": "407df9e3d732f6bd07c26987c539a9a2b296016ceb31a852bed34a780e47b1d8"
-            }
-          ],
-          "helper_addresses": [
-            24068
-          ],
-          "helper_kinds": [
-            "2D_IMPL"
-          ],
-          "table": 33517,
-          "table_hex": "0x082ED"
-        },
-        {
-          "axis1_conflict": false,
-          "axis1_variants": [],
-          "axis2_conflict": false,
-          "axis2_variants": [],
-          "call_pcs": [
-            208326,
-            208380
+            208326
           ],
           "geometry_conflict": false,
           "geometry_variants": [
@@ -501421,11 +501632,11 @@
               "distinct_byte_values": 1,
               "element_type": "uint8",
               "element_width_bytes": 1,
-              "end_exclusive": 33541,
-              "end_exclusive_hex": "0x08305",
+              "end_exclusive": 33629,
+              "end_exclusive_hex": "0x0835D",
               "helper_kind": "2D_IMPL",
               "in_bounds": true,
-              "payload_sha256": "12a3ae445661ce5dee78d0650d33362dec29c4f82af05e7e57fb595bbbacf0ca"
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
             }
           ],
           "helper_addresses": [
@@ -501434,8 +501645,8 @@
           "helper_kinds": [
             "2D_IMPL"
           ],
-          "table": 33533,
-          "table_hex": "0x082FD"
+          "table": 33621,
+          "table_hex": "0x08355"
         },
         {
           "axis1_conflict": false,
@@ -501443,8 +501654,7 @@
           "axis2_conflict": false,
           "axis2_variants": [],
           "call_pcs": [
-            208508,
-            208598
+            208508
           ],
           "geometry_conflict": false,
           "geometry_variants": [
@@ -501455,11 +501665,11 @@
               "distinct_byte_values": 1,
               "element_type": "uint8",
               "element_width_bytes": 1,
-              "end_exclusive": 33637,
-              "end_exclusive_hex": "0x08365",
+              "end_exclusive": 33725,
+              "end_exclusive_hex": "0x083BD",
               "helper_kind": "2D_IMPL",
               "in_bounds": true,
-              "payload_sha256": "d75d03ea427337e09ba4ca1d7c7de71807adb81615b07e0364544321079ddca7"
+              "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
             }
           ],
           "helper_addresses": [
@@ -501468,8 +501678,8 @@
           "helper_kinds": [
             "2D_IMPL"
           ],
-          "table": 33629,
-          "table_hex": "0x0835D"
+          "table": 33717,
+          "table_hex": "0x083B5"
         },
         {
           "axis1_conflict": false,
@@ -501836,39 +502046,6 @@
           ],
           "table": 36888,
           "table_hex": "0x09018"
-        },
-        {
-          "axis1_conflict": false,
-          "axis1_variants": [],
-          "axis2_conflict": false,
-          "axis2_variants": [],
-          "call_pcs": [
-            163040
-          ],
-          "geometry_conflict": false,
-          "geometry_variants": [
-            {
-              "byte_length": 32,
-              "dim1": 16,
-              "dim2": 1,
-              "distinct_byte_values": 18,
-              "element_type": "uint16",
-              "element_width_bytes": 2,
-              "end_exclusive": 37400,
-              "end_exclusive_hex": "0x09218",
-              "helper_kind": "2D_IMPL",
-              "in_bounds": true,
-              "payload_sha256": "7f8fa86afee605c58c0b9f28320044314d2cd14fffe107bc2b2c338d18f64ff6"
-            }
-          ],
-          "helper_addresses": [
-            24188
-          ],
-          "helper_kinds": [
-            "2D_IMPL"
-          ],
-          "table": 37368,
-          "table_hex": "0x091F8"
         },
         {
           "axis1_conflict": false,
@@ -506470,6 +506647,39 @@
           "axis2_conflict": false,
           "axis2_variants": [],
           "call_pcs": [
+            163040
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 32,
+              "dim1": 16,
+              "dim2": 1,
+              "distinct_byte_values": 14,
+              "element_type": "uint16",
+              "element_width_bytes": 2,
+              "end_exclusive": 41112,
+              "end_exclusive_hex": "0x0A098",
+              "helper_kind": "2D_IMPL",
+              "in_bounds": true,
+              "payload_sha256": "4c5f9a706d4693af3242f090da19c6166db099f364fb30983b1345be3094b543"
+            }
+          ],
+          "helper_addresses": [
+            24188
+          ],
+          "helper_kinds": [
+            "2D_IMPL"
+          ],
+          "table": 41080,
+          "table_hex": "0x0A078"
+        },
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
             70304,
             113406,
             125330,
@@ -506926,15 +507136,7 @@
         },
         {
           "axis1_conflict": false,
-          "axis1_variants": [
-            {
-              "address": 36248,
-              "count": 16,
-              "end_exclusive": 36280,
-              "sha256": "5b7d46306b067d402d9c33d749874862e3b8c16a19d545ff68f891e282355fce",
-              "type": "uint16"
-            }
-          ],
+          "axis1_variants": [],
           "axis2_conflict": false,
           "axis2_variants": [],
           "call_pcs": [
@@ -508701,39 +508903,6 @@
         },
         {
           "axis1_conflict": false,
-          "axis1_variants": [],
-          "axis2_conflict": false,
-          "axis2_variants": [],
-          "call_pcs": [
-            289998
-          ],
-          "geometry_conflict": false,
-          "geometry_variants": [
-            {
-              "byte_length": 32,
-              "dim1": 16,
-              "dim2": 1,
-              "distinct_byte_values": 20,
-              "element_type": "uint16",
-              "element_width_bytes": 2,
-              "end_exclusive": 46212,
-              "end_exclusive_hex": "0x0B484",
-              "helper_kind": "2D_AXIS",
-              "in_bounds": true,
-              "payload_sha256": "e24985fac7495eb67748854aad21c31b79e838377e5306aef01b79f10c721261"
-            }
-          ],
-          "helper_addresses": [
-            24876
-          ],
-          "helper_kinds": [
-            "2D_AXIS"
-          ],
-          "table": 46180,
-          "table_hex": "0x0B464"
-        },
-        {
-          "axis1_conflict": false,
           "axis1_variants": [
             {
               "address": 47102,
@@ -508775,6 +508944,39 @@
           ],
           "table": 46196,
           "table_hex": "0x0B474"
+        },
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            289998
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 32,
+              "dim1": 16,
+              "dim2": 1,
+              "distinct_byte_values": 16,
+              "element_type": "uint16",
+              "element_width_bytes": 2,
+              "end_exclusive": 46468,
+              "end_exclusive_hex": "0x0B584",
+              "helper_kind": "2D_AXIS",
+              "in_bounds": true,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950"
+            }
+          ],
+          "helper_addresses": [
+            24876
+          ],
+          "helper_kinds": [
+            "2D_AXIS"
+          ],
+          "table": 46436,
+          "table_hex": "0x0B564"
         },
         {
           "axis1_conflict": false,
@@ -519574,8 +519776,8 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": null,
-              "value": null
+              "hex": "0x08336",
+              "value": 33590
             },
             "r5": {
               "hex": "0x00082",
@@ -519586,22 +519788,22 @@
               "value": null
             }
           },
-          "resolution_status": "unresolved_r4_in_bounded_register_window",
-          "table": null,
-          "table_hex": null,
+          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+          "table": 33590,
+          "table_hex": "0x08336",
           "table_span": {
-            "byte_length": null,
+            "byte_length": 16,
             "count": 16,
-            "distinct_byte_values": null,
+            "distinct_byte_values": 10,
             "element_type": "uint8",
             "element_width_bytes": 1,
-            "end_exclusive": null,
-            "end_exclusive_hex": null,
-            "in_bounds": false,
-            "sha256": null,
-            "start": null,
-            "start_hex": null,
-            "status": "unresolved_address"
+            "end_exclusive": 33606,
+            "end_exclusive_hex": "0x08346",
+            "in_bounds": true,
+            "sha256": "2e66bb16e3fc735982c4baecdd9a19e7e51955deabfc2f3068642581dab6deef",
+            "start": 33590,
+            "start_hex": "0x08336",
+            "status": "in_bounds"
           },
           "target_load_pc": 164134,
           "target_load_pc_hex": "0x28126",
@@ -529854,33 +530056,33 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": "0x0ADD6",
-              "value": 44502
+              "hex": "0x0B706",
+              "value": 46854
             },
             "r5": {
               "hex": "0x00000",
               "value": 0
             },
             "r6": {
-              "hex": null,
-              "value": null
+              "hex": "0x00930",
+              "value": 2352
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
-          "table": 44502,
-          "table_hex": "0x0ADD6",
+          "table": 46854,
+          "table_hex": "0x0B706",
           "table_span": {
             "byte_length": 32,
             "count": 16,
-            "distinct_byte_values": 18,
+            "distinct_byte_values": 11,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 44534,
-            "end_exclusive_hex": "0x0ADF6",
+            "end_exclusive": 46886,
+            "end_exclusive_hex": "0x0B726",
             "in_bounds": true,
-            "sha256": "c04e051a0ebdc2e1cb800236b3b364dcfb9bb3e336d444c0315c387e8c207e2d",
-            "start": 44502,
-            "start_hex": "0x0ADD6",
+            "sha256": "3ea6c46016a12d7d2527b50512ad9fb6897629856e8c556ea68305adbfe62a07",
+            "start": 46854,
+            "start_hex": "0x0B706",
             "status": "in_bounds"
           },
           "target_load_pc": 193058,
@@ -539249,8 +539451,8 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": "0x09B12",
-              "value": 39698
+              "hex": "0x00000",
+              "value": 0
             },
             "r5": {
               "hex": null,
@@ -539261,22 +539463,22 @@
               "value": -31551
             }
           },
-          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
-          "table": 39698,
-          "table_hex": "0x09B12",
+          "resolution_status": "r4_value_outside_inferred_calibration_window_or_excluded_helper_band",
+          "table": null,
+          "table_hex": null,
           "table_span": {
-            "byte_length": 8,
+            "byte_length": null,
             "count": 8,
-            "distinct_byte_values": 2,
+            "distinct_byte_values": null,
             "element_type": "uint8",
             "element_width_bytes": 1,
-            "end_exclusive": 39706,
-            "end_exclusive_hex": "0x09B1A",
-            "in_bounds": true,
-            "sha256": "407df9e3d732f6bd07c26987c539a9a2b296016ceb31a852bed34a780e47b1d8",
-            "start": 39698,
-            "start_hex": "0x09B12",
-            "status": "in_bounds"
+            "end_exclusive": null,
+            "end_exclusive_hex": null,
+            "in_bounds": false,
+            "sha256": null,
+            "start": null,
+            "start_hex": null,
+            "status": "unresolved_address"
           },
           "target_load_pc": 212446,
           "target_load_pc_hex": "0x33DDE",
@@ -556317,8 +556519,8 @@
               "value": 50368
             },
             "r5": {
-              "hex": "0x02600",
-              "value": 9728
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -563511,8 +563713,8 @@
               "value": 54628
             },
             "r6": {
-              "hex": "0x0BC4D",
-              "value": 48205
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -565383,22 +565585,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 50448,
-          "axis1_hex": "0x0C510",
-          "axis1_span": {
-            "byte_length": 64,
-            "count": 32,
-            "distinct_byte_values": 61,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 50512,
-            "end_exclusive_hex": "0x0C550",
-            "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 50448,
-            "start_hex": "0x0C510",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -565551,8 +565740,8 @@
               "value": 50672
             },
             "r5": {
-              "hex": "0x0C510",
-              "value": 50448
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -565861,22 +566050,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 55236,
-          "axis1_hex": "0x0D7C4",
-          "axis1_span": {
-            "byte_length": 64,
-            "count": 32,
-            "distinct_byte_values": 61,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 55300,
-            "end_exclusive_hex": "0x0D804",
-            "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 55236,
-            "start_hex": "0x0D7C4",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -566035,8 +566211,8 @@
               "value": 55396
             },
             "r5": {
-              "hex": "0x0D7C4",
-              "value": 55236
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -568197,22 +568373,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 42326,
-          "axis1_hex": "0x0A556",
-          "axis1_span": {
-            "byte_length": 32,
-            "count": 16,
-            "distinct_byte_values": 19,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 42358,
-            "end_exclusive_hex": "0x0A576",
-            "in_bounds": true,
-            "sha256": "9cc031ca6c867d683c885b1b02e29e10a648638a98ac28682825e5741f3efdee",
-            "start": 42326,
-            "start_hex": "0x0A556",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -568431,8 +568594,8 @@
               "value": 48970
             },
             "r5": {
-              "hex": "0x0A556",
-              "value": 42326
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -575907,8 +576070,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x08B10",
-              "value": 35600
+              "hex": "0x00B10",
+              "value": 2832
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -576166,8 +576329,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x08B10",
-              "value": 35600
+              "hex": "0x00B10",
+              "value": 2832
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -585218,8 +585381,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x-7A83",
-              "value": -31363
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -589046,8 +589209,8 @@
               "value": 45871
             },
             "r5": {
-              "hex": "0x00096",
-              "value": 150
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -590295,8 +590458,8 @@
               "value": 48341
             },
             "r5": {
-              "hex": "0x00013",
-              "value": 19
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -595373,6 +595536,39 @@
       "tables": [
         {
           "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            164138
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 16,
+              "dim1": 16,
+              "dim2": 1,
+              "distinct_byte_values": 10,
+              "element_type": "uint8",
+              "element_width_bytes": 1,
+              "end_exclusive": 33606,
+              "end_exclusive_hex": "0x08346",
+              "helper_kind": "2D_IMPL",
+              "in_bounds": true,
+              "payload_sha256": "2e66bb16e3fc735982c4baecdd9a19e7e51955deabfc2f3068642581dab6deef"
+            }
+          ],
+          "helper_addresses": [
+            87804
+          ],
+          "helper_kinds": [
+            "2D_IMPL"
+          ],
+          "table": 33590,
+          "table_hex": "0x08336"
+        },
+        {
+          "axis1_conflict": false,
           "axis1_variants": [
             {
               "address": 45715,
@@ -596749,39 +596945,6 @@
         },
         {
           "axis1_conflict": false,
-          "axis1_variants": [],
-          "axis2_conflict": false,
-          "axis2_variants": [],
-          "call_pcs": [
-            212450
-          ],
-          "geometry_conflict": false,
-          "geometry_variants": [
-            {
-              "byte_length": 8,
-              "dim1": 8,
-              "dim2": 1,
-              "distinct_byte_values": 2,
-              "element_type": "uint8",
-              "element_width_bytes": 1,
-              "end_exclusive": 39706,
-              "end_exclusive_hex": "0x09B1A",
-              "helper_kind": "2D_IMPL",
-              "in_bounds": true,
-              "payload_sha256": "407df9e3d732f6bd07c26987c539a9a2b296016ceb31a852bed34a780e47b1d8"
-            }
-          ],
-          "helper_addresses": [
-            87780
-          ],
-          "helper_kinds": [
-            "2D_IMPL"
-          ],
-          "table": 39698,
-          "table_hex": "0x09B12"
-        },
-        {
-          "axis1_conflict": false,
           "axis1_variants": [
             {
               "address": 48634,
@@ -597308,39 +597471,6 @@
           ],
           "table": 43990,
           "table_hex": "0x0ABD6"
-        },
-        {
-          "axis1_conflict": false,
-          "axis1_variants": [],
-          "axis2_conflict": false,
-          "axis2_variants": [],
-          "call_pcs": [
-            193062
-          ],
-          "geometry_conflict": false,
-          "geometry_variants": [
-            {
-              "byte_length": 32,
-              "dim1": 16,
-              "dim2": 1,
-              "distinct_byte_values": 18,
-              "element_type": "uint16",
-              "element_width_bytes": 2,
-              "end_exclusive": 44534,
-              "end_exclusive_hex": "0x0ADF6",
-              "helper_kind": "2D_IMPL",
-              "in_bounds": true,
-              "payload_sha256": "c04e051a0ebdc2e1cb800236b3b364dcfb9bb3e336d444c0315c387e8c207e2d"
-            }
-          ],
-          "helper_addresses": [
-            87912
-          ],
-          "helper_kinds": [
-            "2D_IMPL"
-          ],
-          "table": 44502,
-          "table_hex": "0x0ADD6"
         },
         {
           "axis1_conflict": false,
@@ -600272,6 +600402,39 @@
           ],
           "table": 46851,
           "table_hex": "0x0B703"
+        },
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            193062
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 32,
+              "dim1": 16,
+              "dim2": 1,
+              "distinct_byte_values": 11,
+              "element_type": "uint16",
+              "element_width_bytes": 2,
+              "end_exclusive": 46886,
+              "end_exclusive_hex": "0x0B726",
+              "helper_kind": "2D_IMPL",
+              "in_bounds": true,
+              "payload_sha256": "3ea6c46016a12d7d2527b50512ad9fb6897629856e8c556ea68305adbfe62a07"
+            }
+          ],
+          "helper_addresses": [
+            87912
+          ],
+          "helper_kinds": [
+            "2D_IMPL"
+          ],
+          "table": 46854,
+          "table_hex": "0x0B706"
         },
         {
           "axis1_conflict": false,
@@ -615594,8 +615757,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0xFFFF1C74",
-              "value": 4294909044
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -621285,8 +621448,8 @@
               "value": 47616
             },
             "r5": {
-              "hex": "0x000CC",
-              "value": 204
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -625877,12 +626040,12 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": "0x0B0EC",
-              "value": 45292
+              "hex": "0x0BD9C",
+              "value": 48540
             },
             "r5": {
-              "hex": null,
-              "value": null
+              "hex": "0x08C00",
+              "value": 35840
             },
             "r6": {
               "hex": "0x0851F",
@@ -625890,20 +626053,20 @@
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
-          "table": 45292,
-          "table_hex": "0x0B0EC",
+          "table": 48540,
+          "table_hex": "0x0BD9C",
           "table_span": {
             "byte_length": 32,
             "count": 16,
-            "distinct_byte_values": 19,
+            "distinct_byte_values": 1,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 45324,
-            "end_exclusive_hex": "0x0B10C",
+            "end_exclusive": 48572,
+            "end_exclusive_hex": "0x0BDBC",
             "in_bounds": true,
-            "sha256": "150cecfc8d44dc4eff0f7489824ad01a1a0b82952be55aac2b228db3b5f1a26b",
-            "start": 45292,
-            "start_hex": "0x0B0EC",
+            "sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+            "start": 48540,
+            "start_hex": "0x0BD9C",
             "status": "in_bounds"
           },
           "target_load_pc": 189402,
@@ -641167,8 +641330,8 @@
               "value": 52272
             },
             "r5": {
-              "hex": "0x00000",
-              "value": 0
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": "0x-7B60",
@@ -641430,8 +641593,8 @@
               "value": 156
             },
             "r6": {
-              "hex": "0x00027",
-              "value": 39
+              "hex": "0xFFFFFF67",
+              "value": 4294967143
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -659357,12 +659520,10 @@
             "window_start": 325850,
             "window_start_hex": "0x4F8DA"
           },
-          "non_rom_base_address_space": "stack",
-          "non_rom_base_reason": "resolved base is not in ROM address space",
           "raw_registers": {
             "r4": {
-              "hex": null,
-              "value": null
+              "hex": "0x44083431",
+              "value": 1141388337
             },
             "r5": {
               "hex": "0x00000",
@@ -659373,7 +659534,7 @@
               "value": null
             }
           },
-          "resolution_status": "non_rom_base",
+          "resolution_status": "r4_value_outside_inferred_calibration_window_or_excluded_helper_band",
           "table": null,
           "table_hex": null,
           "table_span": {
@@ -669549,22 +669710,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 53510,
-          "axis1_hex": "0x0D106",
-          "axis1_span": {
-            "byte_length": 64,
-            "count": 32,
-            "distinct_byte_values": 61,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 53574,
-            "end_exclusive_hex": "0x0D146",
-            "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 53510,
-            "start_hex": "0x0D106",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -669717,8 +669865,8 @@
               "value": 53782
             },
             "r5": {
-              "hex": "0x0D106",
-              "value": 53510
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": "0x0FFFF",
@@ -670027,22 +670175,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 57250,
-          "axis1_hex": "0x0DFA2",
-          "axis1_span": {
-            "byte_length": 64,
-            "count": 32,
-            "distinct_byte_values": 61,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 57314,
-            "end_exclusive_hex": "0x0DFE2",
-            "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 57250,
-            "start_hex": "0x0DFA2",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -670195,8 +670330,8 @@
               "value": 57378
             },
             "r5": {
-              "hex": "0x0DFA2",
-              "value": 57250
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": "0x0FFFF",
@@ -672370,22 +672505,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 42892,
-          "axis1_hex": "0x0A78C",
-          "axis1_span": {
-            "byte_length": 32,
-            "count": 16,
-            "distinct_byte_values": 24,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 42924,
-            "end_exclusive_hex": "0x0A7AC",
-            "in_bounds": true,
-            "sha256": "c4fa6c1ce1f45cb4130f0e1fb34ac16860ea55a3a6a264192532b7c2f3d3da89",
-            "start": 42892,
-            "start_hex": "0x0A78C",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -672604,12 +672726,12 @@
               "value": 51266
             },
             "r5": {
-              "hex": "0x0A78C",
-              "value": 42892
+              "hex": null,
+              "value": null
             },
             "r6": {
-              "hex": "0x02330",
-              "value": 9008
+              "hex": "0x0A330",
+              "value": 41776
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -672642,22 +672764,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 42892,
-          "axis1_hex": "0x0A78C",
-          "axis1_span": {
-            "byte_length": 32,
-            "count": 16,
-            "distinct_byte_values": 24,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 42924,
-            "end_exclusive_hex": "0x0A7AC",
-            "in_bounds": true,
-            "sha256": "c4fa6c1ce1f45cb4130f0e1fb34ac16860ea55a3a6a264192532b7c2f3d3da89",
-            "start": 42892,
-            "start_hex": "0x0A78C",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -672876,8 +672985,8 @@
               "value": 51266
             },
             "r5": {
-              "hex": "0x0A78C",
-              "value": 42892
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -673139,8 +673248,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x02330",
-              "value": 9008
+              "hex": "0x0A330",
+              "value": 41776
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -673649,8 +673758,8 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": "0x0DE10",
-              "value": 56848
+              "hex": "0x0DEA2",
+              "value": 56994
             },
             "r5": {
               "hex": null,
@@ -673662,20 +673771,20 @@
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
-          "table": 56848,
-          "table_hex": "0x0DE10",
+          "table": 56994,
+          "table_hex": "0x0DEA2",
           "table_span": {
             "byte_length": 32,
             "count": 16,
-            "distinct_byte_values": 22,
+            "distinct_byte_values": 16,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 56880,
-            "end_exclusive_hex": "0x0DE30",
+            "end_exclusive": 57026,
+            "end_exclusive_hex": "0x0DEC2",
             "in_bounds": true,
-            "sha256": "9e5fd01c2510082acf7a6e02c172d00cf25a871679bb38d234e32fb892439607",
-            "start": 56848,
-            "start_hex": "0x0DE10",
+            "sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950",
+            "start": 56994,
+            "start_hex": "0x0DEA2",
             "status": "in_bounds"
           },
           "target_load_pc": 372018,
@@ -681393,8 +681502,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x010B4",
-              "value": 4276
+              "hex": "0x090B4",
+              "value": 37044
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -681652,8 +681761,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x02630",
-              "value": 9776
+              "hex": "0x0A630",
+              "value": 42544
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -681911,8 +682020,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x0FFFF",
-              "value": 65535
+              "hex": "0x07FFF",
+              "value": 32767
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -685717,8 +685826,8 @@
               "value": 52888
             },
             "r5": {
-              "hex": "0x0FFFC",
-              "value": 65532
+              "hex": "0x0C3FC",
+              "value": 50172
             },
             "r6": {
               "hex": "0xFFFFFFFF",
@@ -703817,39 +703926,6 @@
         },
         {
           "axis1_conflict": false,
-          "axis1_variants": [],
-          "axis2_conflict": false,
-          "axis2_variants": [],
-          "call_pcs": [
-            189404
-          ],
-          "geometry_conflict": false,
-          "geometry_variants": [
-            {
-              "byte_length": 32,
-              "dim1": 16,
-              "dim2": 1,
-              "distinct_byte_values": 19,
-              "element_type": "uint16",
-              "element_width_bytes": 2,
-              "end_exclusive": 45324,
-              "end_exclusive_hex": "0x0B10C",
-              "helper_kind": "2D_IMPL",
-              "in_bounds": true,
-              "payload_sha256": "150cecfc8d44dc4eff0f7489824ad01a1a0b82952be55aac2b228db3b5f1a26b"
-            }
-          ],
-          "helper_addresses": [
-            29116
-          ],
-          "helper_kinds": [
-            "2D_IMPL"
-          ],
-          "table": 45292,
-          "table_hex": "0x0B0EC"
-        },
-        {
-          "axis1_conflict": false,
           "axis1_variants": [
             {
               "address": 46306,
@@ -707172,6 +707248,39 @@
         },
         {
           "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            189404
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 32,
+              "dim1": 16,
+              "dim2": 1,
+              "distinct_byte_values": 1,
+              "element_type": "uint16",
+              "element_width_bytes": 2,
+              "end_exclusive": 48572,
+              "end_exclusive_hex": "0x0BDBC",
+              "helper_kind": "2D_IMPL",
+              "in_bounds": true,
+              "payload_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
+            }
+          ],
+          "helper_addresses": [
+            29116
+          ],
+          "helper_kinds": [
+            "2D_IMPL"
+          ],
+          "table": 48540,
+          "table_hex": "0x0BD9C"
+        },
+        {
+          "axis1_conflict": false,
           "axis1_variants": [
             {
               "address": 45845,
@@ -709551,15 +709660,7 @@
         },
         {
           "axis1_conflict": false,
-          "axis1_variants": [
-            {
-              "address": 42892,
-              "count": 16,
-              "end_exclusive": 42924,
-              "sha256": "c4fa6c1ce1f45cb4130f0e1fb34ac16860ea55a3a6a264192532b7c2f3d3da89",
-              "type": "uint16"
-            }
-          ],
+          "axis1_variants": [],
           "axis2_conflict": false,
           "axis2_variants": [],
           "call_pcs": [
@@ -712248,39 +712349,6 @@
         },
         {
           "axis1_conflict": false,
-          "axis1_variants": [],
-          "axis2_conflict": false,
-          "axis2_variants": [],
-          "call_pcs": [
-            372020
-          ],
-          "geometry_conflict": false,
-          "geometry_variants": [
-            {
-              "byte_length": 32,
-              "dim1": 16,
-              "dim2": 1,
-              "distinct_byte_values": 22,
-              "element_type": "uint16",
-              "element_width_bytes": 2,
-              "end_exclusive": 56880,
-              "end_exclusive_hex": "0x0DE30",
-              "helper_kind": "2D_AXIS",
-              "in_bounds": true,
-              "payload_sha256": "9e5fd01c2510082acf7a6e02c172d00cf25a871679bb38d234e32fb892439607"
-            }
-          ],
-          "helper_addresses": [
-            29752
-          ],
-          "helper_kinds": [
-            "2D_AXIS"
-          ],
-          "table": 56848,
-          "table_hex": "0x0DE10"
-        },
-        {
-          "axis1_conflict": false,
           "axis1_variants": [
             {
               "address": 57452,
@@ -712355,6 +712423,39 @@
           ],
           "table": 56930,
           "table_hex": "0x0DE62"
+        },
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            372020
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 32,
+              "dim1": 16,
+              "dim2": 1,
+              "distinct_byte_values": 16,
+              "element_type": "uint16",
+              "element_width_bytes": 2,
+              "end_exclusive": 57026,
+              "end_exclusive_hex": "0x0DEC2",
+              "helper_kind": "2D_AXIS",
+              "in_bounds": true,
+              "payload_sha256": "47619a7e4ac9d0f60b6d1261524d2bd03e85e51088f9333270e1421478668950"
+            }
+          ],
+          "helper_addresses": [
+            29752
+          ],
+          "helper_kinds": [
+            "2D_AXIS"
+          ],
+          "table": 56994,
+          "table_hex": "0x0DEA2"
         },
         {
           "axis1_conflict": false,
@@ -712695,7 +712796,6 @@
           41868,
           43404,
           44428,
-          45292,
           45596,
           46131,
           46306,
@@ -712776,6 +712876,7 @@
           48446,
           48502,
           48510,
+          48540,
           48574,
           48614,
           48622,
@@ -712897,8 +712998,8 @@
           53990,
           54006,
           55754,
-          56848,
           56930,
+          56994,
           57090,
           57122,
           57452,
@@ -729649,8 +729750,8 @@
               "value": 78218
             },
             "r6": {
-              "hex": "0xFFFF308C",
-              "value": 4294914188
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -737492,8 +737593,8 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": null,
-              "value": null
+              "hex": "0x083FD",
+              "value": 33789
             },
             "r5": {
               "hex": null,
@@ -737504,22 +737605,22 @@
               "value": null
             }
           },
-          "resolution_status": "unresolved_r4_in_bounded_register_window",
-          "table": null,
-          "table_hex": null,
+          "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+          "table": 33789,
+          "table_hex": "0x083FD",
           "table_span": {
-            "byte_length": null,
+            "byte_length": 16,
             "count": 16,
-            "distinct_byte_values": null,
+            "distinct_byte_values": 11,
             "element_type": "uint8",
             "element_width_bytes": 1,
-            "end_exclusive": null,
-            "end_exclusive_hex": null,
-            "in_bounds": false,
-            "sha256": null,
-            "start": null,
-            "start_hex": null,
-            "status": "unresolved_address"
+            "end_exclusive": 33805,
+            "end_exclusive_hex": "0x0840D",
+            "in_bounds": true,
+            "sha256": "0d3f71fcaa36d0391af599c4e67a09956e2ea9a4cbfdf68ccd489c9b6c3fe6e1",
+            "start": 33789,
+            "start_hex": "0x083FD",
+            "status": "in_bounds"
           },
           "target_load_pc": 286384,
           "target_load_pc_hex": "0x45EB0",
@@ -751322,8 +751423,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x-7B3D",
-              "value": -31549
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -753366,8 +753467,8 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": "0x10AC2",
-              "value": 68290
+              "hex": "0x10AB2",
+              "value": 68274
             },
             "r5": {
               "hex": "0x0FFFF",
@@ -753379,20 +753480,20 @@
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
-          "table": 68290,
-          "table_hex": "0x10AC2",
+          "table": 68274,
+          "table_hex": "0x10AB2",
           "table_span": {
             "byte_length": 32,
             "count": 16,
-            "distinct_byte_values": 19,
+            "distinct_byte_values": 24,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 68322,
-            "end_exclusive_hex": "0x10AE2",
+            "end_exclusive": 68306,
+            "end_exclusive_hex": "0x10AD2",
             "in_bounds": true,
-            "sha256": "9b61079c3cac7d36f33a29d317cadd1c31a974306675d5134d76f751cedd1cce",
-            "start": 68290,
-            "start_hex": "0x10AC2",
+            "sha256": "e959c9e945eb531caae412b6e01c5873f1b47338eb906b1a9aad155b0a96ae89",
+            "start": 68274,
+            "start_hex": "0x10AB2",
             "status": "in_bounds"
           },
           "target_load_pc": 323018,
@@ -753625,8 +753726,8 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": "0x10BC2",
-              "value": 68546
+              "hex": "0x10BB2",
+              "value": 68530
             },
             "r5": {
               "hex": null,
@@ -753638,20 +753739,20 @@
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
-          "table": 68546,
-          "table_hex": "0x10BC2",
+          "table": 68530,
+          "table_hex": "0x10BB2",
           "table_span": {
             "byte_length": 32,
             "count": 16,
-            "distinct_byte_values": 8,
+            "distinct_byte_values": 7,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 68578,
-            "end_exclusive_hex": "0x10BE2",
+            "end_exclusive": 68562,
+            "end_exclusive_hex": "0x10BD2",
             "in_bounds": true,
-            "sha256": "25c45e03b13f1bd22ab68f999d6d04e46d1a19952da96445b9ab8613dba220f5",
-            "start": 68546,
-            "start_hex": "0x10BC2",
+            "sha256": "bfcfbe9a78db98c390b6a5e1dfc0de85c6f3a431e0c304683d0a526dd9e2e5c7",
+            "start": 68530,
+            "start_hex": "0x10BB2",
             "status": "in_bounds"
           },
           "target_load_pc": 323056,
@@ -779367,8 +779468,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x00004",
-              "value": 4
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -802024,8 +802125,8 @@
               "value": 87760
             },
             "r6": {
-              "hex": "0x08000",
-              "value": 32768
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -806202,8 +806303,8 @@
               "value": 77914
             },
             "r6": {
-              "hex": "0x08000",
-              "value": 32768
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -806474,8 +806575,8 @@
               "value": 77914
             },
             "r6": {
-              "hex": "0x08000",
-              "value": 32768
+              "hex": "0x112D8",
+              "value": 70360
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -824355,8 +824456,6 @@
             "window_start": 503434,
             "window_start_hex": "0x7AE8A"
           },
-          "non_rom_base_address_space": "stack",
-          "non_rom_base_reason": "resolved base is not in ROM address space",
           "raw_registers": {
             "r4": {
               "hex": null,
@@ -824371,7 +824470,7 @@
               "value": null
             }
           },
-          "resolution_status": "non_rom_base",
+          "resolution_status": "unresolved_r4_in_bounded_register_window",
           "table": null,
           "table_hex": null,
           "table_span": {
@@ -827794,8 +827893,8 @@
               "value": 77202
             },
             "r6": {
-              "hex": "0x009EC",
-              "value": 2540
+              "hex": "0x013D8",
+              "value": 5080
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -832932,8 +833031,8 @@
               "value": 80068
             },
             "r6": {
-              "hex": "0xFFFF3C1C",
-              "value": 4294917148
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -838636,22 +838735,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 86320,
-          "axis1_hex": "0x15130",
-          "axis1_span": {
-            "byte_length": 64,
-            "count": 32,
-            "distinct_byte_values": 61,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 86384,
-            "end_exclusive_hex": "0x15170",
-            "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 86320,
-            "start_hex": "0x15130",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -838804,8 +838890,8 @@
               "value": 86832
             },
             "r5": {
-              "hex": "0x15130",
-              "value": 86320
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -840759,22 +840845,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 91492,
-          "axis1_hex": "0x16564",
-          "axis1_span": {
-            "byte_length": 64,
-            "count": 32,
-            "distinct_byte_values": 61,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 91556,
-            "end_exclusive_hex": "0x165A4",
-            "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 91492,
-            "start_hex": "0x16564",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -840927,8 +841000,8 @@
               "value": 91780
             },
             "r5": {
-              "hex": "0x16564",
-              "value": 91492
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -842783,8 +842856,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0xFFFF1B6C",
-              "value": 4294908780
+              "hex": "0xFFFF9B6C",
+              "value": 4294941548
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -843076,20 +843149,20 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 60866,
-          "axis1_hex": "0x0EDC2",
+          "axis1": 61106,
+          "axis1_hex": "0x0EEB2",
           "axis1_span": {
             "byte_length": 32,
             "count": 16,
-            "distinct_byte_values": 20,
+            "distinct_byte_values": 26,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 60898,
-            "end_exclusive_hex": "0x0EDE2",
+            "end_exclusive": 61138,
+            "end_exclusive_hex": "0x0EED2",
             "in_bounds": true,
-            "sha256": "035ac592afef08f9a7d45bc7f99f3eaf480d9923b0dab070a0bbce2bf1f2c6cb",
-            "start": 60866,
-            "start_hex": "0x0EDC2",
+            "sha256": "9431375a8303c659bf10cb4f4adf0559f835699a9b31de445d861cb29620b6e2",
+            "start": 61106,
+            "start_hex": "0x0EEB2",
             "status": "in_bounds"
           },
           "axis1_type": "uint16",
@@ -843310,12 +843383,12 @@
               "value": 80228
             },
             "r5": {
-              "hex": "0x0EDC2",
-              "value": 60866
+              "hex": "0x0EEB2",
+              "value": 61106
             },
             "r6": {
-              "hex": "0xFFFF1B6C",
-              "value": 4294908780
+              "hex": "0xFFFF9B6C",
+              "value": 4294941548
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -843348,20 +843421,20 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 60866,
-          "axis1_hex": "0x0EDC2",
+          "axis1": 61106,
+          "axis1_hex": "0x0EEB2",
           "axis1_span": {
             "byte_length": 32,
             "count": 16,
-            "distinct_byte_values": 20,
+            "distinct_byte_values": 26,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 60898,
-            "end_exclusive_hex": "0x0EDE2",
+            "end_exclusive": 61138,
+            "end_exclusive_hex": "0x0EED2",
             "in_bounds": true,
-            "sha256": "035ac592afef08f9a7d45bc7f99f3eaf480d9923b0dab070a0bbce2bf1f2c6cb",
-            "start": 60866,
-            "start_hex": "0x0EDC2",
+            "sha256": "9431375a8303c659bf10cb4f4adf0559f835699a9b31de445d861cb29620b6e2",
+            "start": 61106,
+            "start_hex": "0x0EEB2",
             "status": "in_bounds"
           },
           "axis1_type": "uint16",
@@ -843582,8 +843655,8 @@
               "value": 80228
             },
             "r5": {
-              "hex": "0x0EDC2",
-              "value": 60866
+              "hex": "0x0EEB2",
+              "value": 61106
             },
             "r6": {
               "hex": null,
@@ -843620,22 +843693,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 60866,
-          "axis1_hex": "0x0EDC2",
-          "axis1_span": {
-            "byte_length": 32,
-            "count": 16,
-            "distinct_byte_values": 20,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 60898,
-            "end_exclusive_hex": "0x0EDE2",
-            "in_bounds": true,
-            "sha256": "035ac592afef08f9a7d45bc7f99f3eaf480d9923b0dab070a0bbce2bf1f2c6cb",
-            "start": 60866,
-            "start_hex": "0x0EDC2",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -843854,8 +843914,8 @@
               "value": 80228
             },
             "r5": {
-              "hex": "0x0EDC2",
-              "value": 60866
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -844117,8 +844177,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x0000F",
-              "value": 15
+              "hex": "0x0800F",
+              "value": 32783
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -853563,8 +853623,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0xFFFF2CE4",
-              "value": 4294913252
+              "hex": "0xFFFEACE4",
+              "value": 4294880484
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -868212,8 +868272,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0xFFFF20CC",
-              "value": 4294910156
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -871574,8 +871634,8 @@
               "value": 0
             },
             "r6": {
-              "hex": "0x-7B3D",
-              "value": -31549
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -882313,8 +882373,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x088D1",
-              "value": 35025
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -882452,8 +882512,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x088D1",
-              "value": 35025
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -906683,17 +906743,50 @@
           "3D_AXIS": 18,
           "3D_IMPL": 2
         },
-        "resolved_call_count": 731,
+        "resolved_call_count": 732,
         "resolved_calls_with_unverified_extent": 0,
         "tables_with_geometry_conflicts": 1,
         "transfer_counts_by_form": {
           "indirect_jmp": 1,
           "indirect_jsr": 752
         },
-        "unique_resolved_table_bases": 583,
-        "unresolved_call_count": 22
+        "unique_resolved_table_bases": 584,
+        "unresolved_call_count": 21
       },
       "tables": [
+        {
+          "axis1_conflict": false,
+          "axis1_variants": [],
+          "axis2_conflict": false,
+          "axis2_variants": [],
+          "call_pcs": [
+            286386
+          ],
+          "geometry_conflict": false,
+          "geometry_variants": [
+            {
+              "byte_length": 16,
+              "dim1": 16,
+              "dim2": 1,
+              "distinct_byte_values": 11,
+              "element_type": "uint8",
+              "element_width_bytes": 1,
+              "end_exclusive": 33805,
+              "end_exclusive_hex": "0x0840D",
+              "helper_kind": "2D_IMPL",
+              "in_bounds": true,
+              "payload_sha256": "0d3f71fcaa36d0391af599c4e67a09956e2ea9a4cbfdf68ccd489c9b6c3fe6e1"
+            }
+          ],
+          "helper_addresses": [
+            157828
+          ],
+          "helper_kinds": [
+            "2D_IMPL"
+          ],
+          "table": 33789,
+          "table_hex": "0x083FD"
+        },
         {
           "axis1_conflict": false,
           "axis1_variants": [
@@ -911761,14 +911854,14 @@
               "byte_length": 32,
               "dim1": 16,
               "dim2": 1,
-              "distinct_byte_values": 19,
+              "distinct_byte_values": 24,
               "element_type": "uint16",
               "element_width_bytes": 2,
-              "end_exclusive": 68322,
-              "end_exclusive_hex": "0x10AE2",
+              "end_exclusive": 68306,
+              "end_exclusive_hex": "0x10AD2",
               "helper_kind": "2D_IMPL",
               "in_bounds": true,
-              "payload_sha256": "9b61079c3cac7d36f33a29d317cadd1c31a974306675d5134d76f751cedd1cce"
+              "payload_sha256": "e959c9e945eb531caae412b6e01c5873f1b47338eb906b1a9aad155b0a96ae89"
             }
           ],
           "helper_addresses": [
@@ -911777,8 +911870,8 @@
           "helper_kinds": [
             "2D_IMPL"
           ],
-          "table": 68290,
-          "table_hex": "0x10AC2"
+          "table": 68274,
+          "table_hex": "0x10AB2"
         },
         {
           "axis1_conflict": false,
@@ -911794,14 +911887,14 @@
               "byte_length": 32,
               "dim1": 16,
               "dim2": 1,
-              "distinct_byte_values": 8,
+              "distinct_byte_values": 7,
               "element_type": "uint16",
               "element_width_bytes": 2,
-              "end_exclusive": 68578,
-              "end_exclusive_hex": "0x10BE2",
+              "end_exclusive": 68562,
+              "end_exclusive_hex": "0x10BD2",
               "helper_kind": "2D_IMPL",
               "in_bounds": true,
-              "payload_sha256": "25c45e03b13f1bd22ab68f999d6d04e46d1a19952da96445b9ab8613dba220f5"
+              "payload_sha256": "bfcfbe9a78db98c390b6a5e1dfc0de85c6f3a431e0c304683d0a526dd9e2e5c7"
             }
           ],
           "helper_addresses": [
@@ -911810,8 +911903,8 @@
           "helper_kinds": [
             "2D_IMPL"
           ],
-          "table": 68546,
-          "table_hex": "0x10BC2"
+          "table": 68530,
+          "table_hex": "0x10BB2"
         },
         {
           "axis1_conflict": false,
@@ -922405,10 +922498,10 @@
           "axis1_conflict": false,
           "axis1_variants": [
             {
-              "address": 60866,
+              "address": 61106,
               "count": 16,
-              "end_exclusive": 60898,
-              "sha256": "035ac592afef08f9a7d45bc7f99f3eaf480d9923b0dab070a0bbce2bf1f2c6cb",
+              "end_exclusive": 61138,
+              "sha256": "9431375a8303c659bf10cb4f4adf0559f835699a9b31de445d861cb29620b6e2",
               "type": "uint16"
             }
           ],
@@ -943762,8 +943855,8 @@
               "value": 67554
             },
             "r6": {
-              "hex": "0x066C1",
-              "value": 26305
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -945727,19 +945820,19 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": null,
-              "value": null
+              "hex": "0x00016",
+              "value": 22
             },
             "r5": {
-              "hex": null,
-              "value": null
+              "hex": "0x00016",
+              "value": 22
             },
             "r6": {
-              "hex": null,
-              "value": null
+              "hex": "0x00016",
+              "value": 22
             }
           },
-          "resolution_status": "unresolved_r4_in_bounded_register_window",
+          "resolution_status": "r4_value_outside_inferred_calibration_window_or_excluded_helper_band",
           "table": null,
           "table_hex": null,
           "table_span": {
@@ -958090,33 +958183,33 @@
           },
           "raw_registers": {
             "r4": {
-              "hex": "0x0E52A",
-              "value": 58666
+              "hex": "0x0E51A",
+              "value": 58650
             },
             "r5": {
               "hex": "0x00000",
               "value": 0
             },
             "r6": {
-              "hex": null,
-              "value": null
+              "hex": "0xFFFFFFF0",
+              "value": 4294967280
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
-          "table": 58666,
-          "table_hex": "0x0E52A",
+          "table": 58650,
+          "table_hex": "0x0E51A",
           "table_span": {
             "byte_length": 32,
             "count": 16,
-            "distinct_byte_values": 31,
+            "distinct_byte_values": 18,
             "element_type": "uint16",
             "element_width_bytes": 2,
-            "end_exclusive": 58698,
-            "end_exclusive_hex": "0x0E54A",
+            "end_exclusive": 58682,
+            "end_exclusive_hex": "0x0E53A",
             "in_bounds": true,
-            "sha256": "fe502a0144ac09cffcece55fc608408eee1cd8d7ea59f6d9fd41fe6e0a20e77f",
-            "start": 58666,
-            "start_hex": "0x0E52A",
+            "sha256": "1bf4998ebe940cc4cca694c8d4ecc453e4c8d932b95bc235ec3bf9a442ade6bd",
+            "start": 58650,
+            "start_hex": "0x0E51A",
             "status": "in_bounds"
           },
           "target_load_pc": 289506,
@@ -991642,8 +991735,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x00527",
-              "value": 1319
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -996539,8 +996632,8 @@
               "value": 91352
             },
             "r6": {
-              "hex": "0x0D114",
-              "value": 53524
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -1013596,8 +1013689,8 @@
               "value": 67076
             },
             "r6": {
-              "hex": "0x01078",
-              "value": 4216
+              "hex": "0x020F0",
+              "value": 8432
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -1021885,22 +1021978,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 75722,
-          "axis1_hex": "0x127CA",
-          "axis1_span": {
-            "byte_length": 64,
-            "count": 32,
-            "distinct_byte_values": 61,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 75786,
-            "end_exclusive_hex": "0x1280A",
-            "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 75722,
-            "start_hex": "0x127CA",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -1022053,8 +1022133,8 @@
               "value": 76090
             },
             "r5": {
-              "hex": "0x127CA",
-              "value": 75722
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -1022363,22 +1022443,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 82324,
-          "axis1_hex": "0x14194",
-          "axis1_span": {
-            "byte_length": 64,
-            "count": 32,
-            "distinct_byte_values": 61,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 82388,
-            "end_exclusive_hex": "0x141D4",
-            "in_bounds": true,
-            "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
-            "start": 82324,
-            "start_hex": "0x14194",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -1022537,8 +1022604,8 @@
               "value": 82612
             },
             "r5": {
-              "hex": "0x14194",
-              "value": 82324
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -1026862,22 +1026929,9 @@
             "query register/source, signedness and downstream consumer are not inferred by this export"
           ],
           "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-          "axis1": 54314,
-          "axis1_hex": "0x0D42A",
-          "axis1_span": {
-            "byte_length": 32,
-            "count": 16,
-            "distinct_byte_values": 18,
-            "element_type": "uint16",
-            "element_width_bytes": 2,
-            "end_exclusive": 54346,
-            "end_exclusive_hex": "0x0D44A",
-            "in_bounds": true,
-            "sha256": "1d5da078db5c64a16578b7cd500e9941b8b4c1b21d7803ddf605ef101aada0ff",
-            "start": 54314,
-            "start_hex": "0x0D42A",
-            "status": "in_bounds"
-          },
+          "axis1": null,
+          "axis1_hex": null,
+          "axis1_span": null,
           "axis1_type": "uint16",
           "axis2": null,
           "axis2_hex": null,
@@ -1027096,8 +1027150,8 @@
               "value": 69678
             },
             "r5": {
-              "hex": "0x0D42A",
-              "value": 54314
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -1037917,8 +1037971,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x03300",
-              "value": 13056
+              "hex": "0x0B300",
+              "value": 45824
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -1049015,8 +1049069,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0xFFFF85F9",
-              "value": 4294936057
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -1065020,8 +1065074,8 @@
               "value": 62655
             },
             "r5": {
-              "hex": "0x0002A",
-              "value": 42
+              "hex": null,
+              "value": null
             },
             "r6": {
               "hex": null,
@@ -1067625,8 +1067679,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x0898D",
-              "value": 35213
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -1067770,8 +1067824,8 @@
               "value": null
             },
             "r6": {
-              "hex": "0x0898D",
-              "value": 35213
+              "hex": null,
+              "value": null
             }
           },
           "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
@@ -1089780,14 +1089834,14 @@
               "byte_length": 32,
               "dim1": 16,
               "dim2": 1,
-              "distinct_byte_values": 31,
+              "distinct_byte_values": 18,
               "element_type": "uint16",
               "element_width_bytes": 2,
-              "end_exclusive": 58698,
-              "end_exclusive_hex": "0x0E54A",
+              "end_exclusive": 58682,
+              "end_exclusive_hex": "0x0E53A",
               "helper_kind": "2D_IMPL",
               "in_bounds": true,
-              "payload_sha256": "fe502a0144ac09cffcece55fc608408eee1cd8d7ea59f6d9fd41fe6e0a20e77f"
+              "payload_sha256": "1bf4998ebe940cc4cca694c8d4ecc453e4c8d932b95bc235ec3bf9a442ade6bd"
             }
           ],
           "helper_addresses": [
@@ -1089796,8 +1089850,8 @@
           "helper_kinds": [
             "2D_IMPL"
           ],
-          "table": 58666,
-          "table_hex": "0x0E52A"
+          "table": 58650,
+          "table_hex": "0x0E51A"
         },
         {
           "axis1_conflict": false,
