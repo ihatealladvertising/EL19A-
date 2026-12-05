@@ -16,10 +16,11 @@ Do not use old V53 accounting as current V58 inventory. Do not silently substitu
 | Disposition | Acceptance |
 |---|---|
 | **INCLUDE — ESTABLISHED** | Address/extent, storage, geometry, axes and displayed conversion are supported; any physical name/units used are supported. |
+| **INCLUDE — SH7058_CONSENSUS** | Structural facts are target-backed and **multiple same-architecture SH7058 signals** (`23710-EE310`, `23710-8W83B`, `23710-EL13A`, `CF48D`, V6/Juke A2Ls, `STAGE3_EL19A_UNIFIED_LEADS`, or `sub_20DCE` snapshot-alias/shift propagation) align with compatible target arithmetic without contradiction. Display working functional name, `COMPU_METHOD` scaling, and physical axes tagged `[SH7058-CONSENSUS]` / `[P]`. |
 | **INCLUDE — PROVISIONAL** | Address/extent, storage, geometry and axis mechanics are sufficiently supported for display. Use the best available functional name/category and a plausible conversion where a defensible candidate exists. Treat these as working hypotheses, not verified facts; retain raw scaling where no useful conversion guess is available. |
 | **EXCLUDE** | A material address, extent, storage, geometry or required axis representation conflict prevents a useful display. Record the reason. |
 
-**Working rule:** unresolved semantics are a refinement target, not a reason to strip useful candidate names/conversions or hold the definition back. Preserve a clear provisional marker or status note and correct guesses as better evidence arrives. Do not invent ROM addresses, data extents, dimensions or reader/axis mechanics.
+**Working rule (amended 2026-12-05 via `CONTROL/DEFINITION_PROGRESS_POLICY.md` §9):** Unresolved end-to-end traces are a refinement target, not a reason to strip tunable SH7058-consensus names, scalings, or snapshot-aliased RPM/Load/Temp axes back to `Raw_UBYTE` / `Axis_Raw`. Quarantine `[CONST/FLAT]` tables out of active tuning trees, and do **not** promote cross-arch M4R EMS3110 shape-only collisions (`id_knks_thd_add`). Keep `EL19A_best_guess_provisional_full_definition.xml` and `EL19A_release1_conservative_v10.xml` untouched as historical baselines.
 
 ## Execution sequence
 

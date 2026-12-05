@@ -125,3 +125,13 @@
 ## Rollout Complete
 All planned rollout milestones (**Milestones 0–5**) are complete and verified. To re-run ordinary synthetic CI checks locally, run the CI command above; to run full real-ROM golden corpus verification into a scratch directory outside `CALIBRATIONS/`, run:
 `python3 tools/run_golden_corpus_validation.py --out-dir /tmp/sh705x_golden_validation`
+
+---
+
+## Post-Milestone 5 Integration Priority (2026-12-05 Directive)
+
+Per `CONTROL/DEFINITION_PROGRESS_POLICY.md` **§9** and `CONTROL/CROSS_ROM_CALIBRATION_INTELLIGENCE_PLAN.md` **§14**, Milestones 0–5 left `tools/romraider_xml_export.py` capped at `target_verified_count=0` (`Raw_*` scalings only), leaving `EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.md` and `PROFILED_DONOR_VERSA_MATCHES_2026-12-03_QA_V1.md` unable to refine EL19A XMLs. Next tooling increments must implement:
+1. **`sub_20DCE` Snapshot-Bank & Shift Aliasing (`tools/sh705x_semantic_context.py` / `build_static_indices.py`):** Propagate `0x021F3C` (`FFFF8534 -> FFFF84D4`, 96B) and `0x021FFC` (`FFFF85C4 -> FFFF859C`, 40B; `FFFF84A4 -> FFFF849A`) + reader shifts (`×1`, `×4`, `×16`) so OBD/Consult PIDs unlock RPM, Absolute Load, and Temperature axes across ~50+ tables automatically.
+2. **`[SH7058-CONSENSUS]` Export Promotion & M4R Filter (`tools/romraider_xml_export.py`):** Add an evidence-tiered `[SH7058-CONSENSUS]` export mode that promotes convergent same-architecture SH7058 names, `COMPU_METHOD` scalings, and axes (from `EE310`, `8W83B`, `EL13A`, `CF48D`, V6/Juke A2Ls, `STAGE3`) while keeping `is_target_proof=False` in JSON provenance, banning cross-arch M4R shape-only promotions (`id_knks_thd_add`), and separating `[CONST/FLAT]` non-tunable tables.
+3. **Finite-Space Variant Diff & Sink-First Closeout:** Pair `EL19A` (MT) vs `23710-8W83B` (AT) and `23710-EL13A` (CVT) diffs with OBD/actuator sink-first anchors (Fuel, Ignition `0x470CE`/`FFFF85CB`, VTC, ETC `QH0`/`TVO`/`sub_36A26`).
+

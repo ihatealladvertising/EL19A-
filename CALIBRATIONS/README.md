@@ -34,11 +34,12 @@ The registered sequence is WO70078–WO70081: (1) every target map's X/Y storage
 
 For both maps and curves, record target ROM address, storage width/count/endian, exact raw values, stored ordering/orientation and all sharing relationships. Classify query inputs as ROM-axis, transformed RAM, timer/capture, inline index or implicit/fixed grid. Physical units/conversions are accepted only when EL19A arithmetic supports them. CF48D/CF49A/V6 and other Nissan definitions are discovery/cross-check resources, never target proof.
 
-## Working rules
+## Working rules (Dec 5 Shift vs Pre-Dec-5 Conservative — see `CONTROL/DEC5_SHIFT_AND_PROTOCOL_PROFILES.md`)
 
-- A structurally sound object should use the best available functional name/category and a plausible best-guess conversion where useful; mark it provisional and refine it as evidence improves.
-- Keep addresses, extents, dimensions and reader/axis mechanics evidence-led; do not invent table geometry.
-- A sample-index or fixed raw query axis must be labelled honestly; never imply physical units that are not supported.
-- Prefix provisional RomRaider object labels with `[P]`; use `[LINKED]` where one object's data also supplies another object's axis or query breakpoints, and warn users to edit linked objects together.
-- Semantic tracing refines candidate names/functions and conversions. It is not a universal prerequisite for including a useful best-guess object.
-- The release manifest must identify the ROM hash, XML baseline, Findings index revision, object dispositions, exclusions and unresolved items.
+Two distinct, non-interfering XML definition tracks coexist cleanly:
+- **Conservative target-proof release track (`pre-dec5-conservative`):** `CALIBRATIONS/EL19A_release1_conservative_v17.xml` (`375` unique objects via `tools/merge_el19a_release_delta.py`) retains strict raw/provisional gating without promoting donor/consensus units or scalings (`tools/romraider_xml_export.py --protocol-profile pre-dec5-conservative`).
+- **Dec 5 Shift finite-space tunable track (`dec5-shift`):** `CALIBRATIONS/EL19A_SH7058_tunable_v1.xml` (`313` audited surfaces via `EVIDENCE/EL19A_SNAPSHOT_AND_QUERY_DOMAIN_MAP_V1.md` and `--protocol-profile dec5-shift`) applies `CONTROL/DEFINITION_PROGRESS_POLICY.md` §9:
+  - Promote **same-architecture SH7058 consensus** (`EE310`, `8W83B`, `EL13A`, `CF48D`, V6/Juke A2Ls, `STAGE3_EL19A_UNIFIED_LEADS`) under `[SH7058-CONSENSUS]` / `[P]` rather than stripping back to `Raw_UBYTE` / `Axis_Raw`.
+  - Propagate `sub_20DCE` RAM snapshot mirrors (`FFFF85C4->859C`, `FFFF8534->84D4`, `FFFF84A4->849A`) plus reader shift multipliers (`×1`, `×4`, `×16`) directly into working RPM, Load, and Temp axes.
+  - **Ban cross-architecture M4R EMS3110 shape-only transfers** (`id_knks_thd_add`) unless declared donor axes and SH7058 context agree; quarantine `[CONST/FLAT]` non-tunable tables out of primary tuning categories.
+- Shared invariants for both tracks: keep addresses, extents, dimensions and reader/axis mechanics evidence-led; label sample-index or fixed raw query axes honestly; mark `[LINKED]` pairs cleanly; and keep `EL19A_best_guess_provisional_full_definition.xml`, `EL19A_release1_conservative_v10..v17.xml`, and `EL19A_M4R_master_tree_v1.xml` untouched by consensus promotions.

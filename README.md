@@ -22,12 +22,15 @@ Private repository for the Nissan EL19A / SH7058 ECU reverse-engineering project
 - [V53 historical source manifest](WORKBOOK/V53_SOURCE_MANIFEST.md)
 - [Artifact migration queue](MIGRATION_QUEUE.md)
 - [Calibration register guide](CALIBRATIONS/README.md)
+- [Dec 5 Shift & Protocol Profiles (`dec5-shift` vs `pre-dec5-conservative`)](CONTROL/DEC5_SHIFT_AND_PROTOCOL_PROFILES.md)
 
 ## Programme objective
 
 The project has two co-equal deliverables: a usable, progressively more tuneable EL19A / MR18DE MT RomRaider definition, and a reusable, deterministic SH705x ROM engineering toolkit. The definition must advance with existing tools and evidence now; completion of the generic toolkit is not a prerequisite.
 
 A structurally verified raw/provisional calibration object may be included with honest index axes and raw scaling even when physical semantics remain unresolved. Practical tuneability additionally requires defensible operating-cell selection and an observable relationship to the intended response. Do not let incomplete semantic knowledge block useful definition progress, and do not represent unknown axes or conversions as established facts.
+
+**Dec 5 Shift (`dec5-shift`, effective 2026-12-05 — see [Definition Progress Policy §9](CONTROL/DEFINITION_PROGRESS_POLICY.md) & [Protocol Profiles](CONTROL/DEC5_SHIFT_AND_PROTOCOL_PROFILES.md)):** Full end-to-end target traces are not required before promoting working names, `COMPU_METHOD` scalings, and axes under `[SH7058-CONSENSUS]` / `[P]` into the tunable XML line (`CALIBRATIONS/EL19A_SH7058_tunable_v1.xml`) when convergent **same-architecture SH7058** signals (`EE310`, `8W83B`, `EL13A`, `CF48D`, V6/Juke A2Ls, `STAGE3_EL19A_UNIFIED_LEADS`) and `sub_20DCE` RAM snapshot-bank propagation (`FFFF85C4->859C`, `FFFF8534->84D4`, `FFFF84A4->849A`) support them. Cross-architecture M4R Pearson shape-only transfers (`id_knks_thd_add`) are banned, `[CONST/FLAT]` clutter is quarantined, and core tuning maps advance via finite-space elimination (`EL19A` vs `8W83B`/`EL13A` + sink-first Fuel/Ignition/VTC/ETC traces). The prior strict target-proof **`pre-dec5-conservative`** protocol (`EL19A_release1_conservative_v17.xml`, `romraider_xml_export.py --protocol-profile pre-dec5-conservative`) remains preserved and cleanly re-implementable.
 
 The dedicated [EL19A Axis Completion workstream](CONTROL/EL19A_AXIS_COMPLETION_PLAN.md) is coordinator-owned and independent of generic tool development. It completes all map X/Y axis structures and reader/query domains, then the exact deferred 185 one-axis curve cohort, using target ROM/code as authority and Nissan donor definitions only for targeted cross-checks.
 

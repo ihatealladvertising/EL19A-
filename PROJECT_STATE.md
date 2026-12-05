@@ -16,6 +16,12 @@ This strategic directive supersedes the 2026-11-26 tool-first/byproduct hierarch
 - **Selective investigation:** prioritize axis/scalar/reader/consumer tracing when it unlocks a high-value object, resolves a release blocker or establishes a practical tuning relationship. Full physical-axis completion for every object is not a prerequisite for a useful definition.
 - **Scope discipline:** preserve current registered WOs/FIFOs; keep explicitly deferred future-version families (including 1D tables, DTC/CID and immobilizer isolation) outside the current release unless the user changes scope. The tool and definition tracks support each other but neither blocks the other.
 
+### 2026-12-05 Finite-Space & SH7058-Consensus Override (`CONTROL/DEFINITION_PROGRESS_POLICY.md` §9)
+
+- **End the `Raw_*`-only / `target_verified_count=0` stalemate:** Preserve `EL19A_release1_conservative_v10.xml` and `EL19A_best_guess_provisional_full_definition.xml` as immutable historical baselines, and promote **same-architecture SH7058 consensus** (`23710-EE310`, `23710-8W83B`, `23710-EL13A`, `CF48D`, V6/Juke A2Ls, `STAGE3_EL19A_UNIFIED_LEADS`) under `[SH7058-CONSENSUS]` / `[P]` rather than stripping tunable names, `COMPU_METHOD` scalings, and axes back to raw bytes.
+- **Propagate `sub_20DCE` snapshot bank mirrors:** Model `0x021F3C` (`FFFF8534->84D4`, 96B) and `0x021FFC` (`FFFF85C4->859C`, 40B; `FFFF84A4->849A`) plus reader shift multipliers (`×1`, `×4`, `×16`) in tooling and XMLs to unlock RPM, Load, and Temp axes in batch.
+- **Ban cross-arch M4R shape collisions & eliminate non-tunable noise:** Prohibit M4R Pearson shape-only transfers (`id_knks_thd_add`), quarantine `[CONST/FLAT]` tables, diff `EL19A` (MT) vs `8W83B` (AT) / `EL13A` (CVT), and prioritize sink-first Fuel/Ignition/VTC/ETC closeouts ahead of internal 1-bit flags or documented dead ends (`EVIDENCE/outside_investigation_blocker_hints.md`).
+
 ## EL19A Axis Completion — current dedicated workstream (2026-11-29)
 
 The user has directed a dedicated Axis Completion workstream, independent of generic SH705x tool development. The governing plan is `CONTROL/EL19A_AXIS_COMPLETION_PLAN.md`. Coordinator-owned WOs are registered outside Worker 1/2/3 lanes:

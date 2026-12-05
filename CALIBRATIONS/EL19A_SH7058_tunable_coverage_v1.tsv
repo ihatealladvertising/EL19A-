@@ -1,0 +1,314 @@
+address_hex	type	geometry	storagetype	distinct_bytes	is_constant	diff_el13a_bytes	diff_8w83b_bytes	m4r_quarantined	provenance_tier	scaling	category	xml_name	axes
+0x09B2E	3D	16x16	uint8	45	False	38	249	False	target_verified_axis_fixed	Ign_Degrees	Ignition Timing // Main	Cold Ignition Timing Map (16x16) [SH7058-TARGET] (09B2E)	X Axis:0x0E4AC(Axis_Load_Pct_0p78125) | Y Axis:0x0E4BC(Axis_RPM_x50)
+0x09C2E	3D	16x16	uint8	45	False	0	248	False	target_verified_axis_fixed	Ign_Degrees	Ignition Timing // Main	High Octane Ignition Timing Map (16x16) [SH7058-TARGET] (09C2E)	X Axis:0x0E4AC(Axis_Load_Pct_0p78125) | Y Axis:0x0E4BC(Axis_RPM_x50)
+0x09F7E	3D	4x4	uint8	1	True	0	16	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x09F7E_3D_AXIS_uint8_4x4 [CONST]	Y Axis:0x0DE7E(Raw_UBYTE) | X Axis:0x0DE82(Raw_UBYTE)
+0x0A092	3D	8x8	uint8	1	True	0	28	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0A092_3D_AXIS_uint8_8x8 [CONST]	Y Axis:0x0DF2D(Raw_UBYTE) | X Axis:0x0DF21(Raw_UBYTE)
+0x0A0E2	3D	4x4	uint8	16	False	0	16	False	target_verified_axis_fixed	Data_Pct_x0p78125	Electronic Throttle Control // Main	Throttle / Engine Load vs Coarse RPM Map A (4x4) [SH7058-TARGET] (0A0E2)	X Axis:0x0E002(Axis_Load_Pct_0p78125) | Y Axis:0x0E006(Axis_RPM_x50)
+0x0A0F2	3D	8x8	uint8	28	False	0	63	False	raw_structural	Raw_UBYTE	Engine Control//Corrections	RAW_0x0A0F2_3D_IMPL_uint8_8x8 [RAW]	Static X Axis:step=32 | Static Y Axis:step=32
+0x0A272	3D	4x4	uint8	15	False	0	16	False	target_verified_axis_fixed	Data_Pct_x0p78125	Electronic Throttle Control // Main	Throttle / Engine Load vs Coarse RPM Map B (4x4) [SH7058-TARGET] (0A272)	X Axis:0x0E002(Axis_Load_Pct_0p78125) | Y Axis:0x0E006(Axis_RPM_x50)
+0x0A342	3D	8x8	uint8	24	False	0	63	False	sh7058_consensus	Raw_UBYTE	Engine Temperature//Corrections	Temperature Compensation Table [SH7058-CONSENSUS] (0x0A342)	Y Axis:0x0DFF2(Axis_Raw) | X Axis:0x0DFFA(Axis_Raw)
+0x0A3C2	3D	4x4	uint8	1	True	0	16	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0A3C2_3D_AXIS_uint8_4x4 [CONST]	Y Axis:0x0DF35(Raw_UBYTE) | X Axis:0x0DF29(Raw_UBYTE)
+0x0A412	3D	8x8	uint8	1	True	0	28	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0A412_3D_IMPL_uint8_8x8 [CONST]	Static X Axis:step=32 | Static Y Axis:step=32
+0x0A452	3D	8x8	uint8	7	False	0	55	False	sh7058_consensus	Raw_UBYTE	Ignition Timing//Main	Idle Ignition Advance Map [SH7058-CONSENSUS] (0x0A452)	Y Axis:0x0F576(Axis_Raw) | X Axis:0x0F57E(Axis_Raw)
+0x0A552	3D	16x16	uint8	18	False	0	233	False	sh7058_consensus	Data_Pct_x0p78125	Fuel Delivery // Main	Target Fuel Enrichment / Compensation Map (16x16) [SH7058-CONSENSUS] (0A552)	Y Axis:0x0E291(Axis_Raw) | X Axis:0x0E339(Axis_Raw)
+0x0A652	3D	4x4	uint8	13	False	0	16	False	sh7058_consensus	Raw_UBYTE	Idle Speed Control//PID Control//Main	Idle Speed Correction Map 2 [SH7058-CONSENSUS] (0x0A652)	Y Axis:0x0E2A1(Axis_Raw) | X Axis:0x0E0A2(Axis_Raw)
+0x0A8A2	3D	8x8	uint8	14	False	0	63	False	sh7058_consensus	Raw_UBYTE	Airflow//Corrections	Intake-Air Temperature Compensation Map [SH7058-CONSENSUS] (0x0A8A2)	Static X Axis:step=32 | Static Y Axis:step=32
+0x0AB22	3D	8x8	uint8	10	False	0	58	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0AB22_3D_AXIS_uint8_8x8 [RAW]	Y Axis:0x0E24D(Axis_RPM_x50) | X Axis:0x0E022(Axis_Raw)
+0x0AB62	3D	4x4	uint8	6	False	0	16	False	sh7058_consensus	Raw_UBYTE	Fuel Delivery//Fuel Cut//Main	Fuel Cut Timing Map 2 [SH7058-CONSENSUS] (0x0AB62)	
+0x0AB72	3D	4x4	uint8	6	False	0	16	False	sh7058_consensus	Raw_UBYTE	Fuel Delivery//Fuel Cut//Main	Fuel Cut Timing Map 1 [SH7058-CONSENSUS] (0x0AB72)	Y Axis:0x0F54E(Axis_Raw) | X Axis:0x0F552(Axis_Raw)
+0x0AC12	3D	4x4	uint8	13	False	0	16	False	sh7058_consensus	Raw_UBYTE	Idle Speed Control//PID Control//Main	Idle Speed Correction Map 1 [SH7058-CONSENSUS] (0x0AC12)	Y Axis:0x0E2A1(Axis_Raw) | X Axis:0x0E0A2(Axis_Raw)
+0x0AC62	3D	8x8	uint8	30	False	0	61	False	sh7058_consensus	Raw_UBYTE	Fuel Delivery//Transient Correction	Fuel Compensation Map (Transient Throttle) 1A [SH7058-CONSENSUS] (0x0AC62)	Y Axis:0x0F226(Axis_Raw) | X Axis:0x0F22E(Axis_Raw)
+0x0ACA2	3D	8x8	uint8	30	False	0	61	False	sh7058_consensus	Raw_UBYTE	Fuel Delivery//Transient Correction	Fuel Compensation Map (Transient Throttle) 1B [SH7058-CONSENSUS] (0x0ACA2)	Y Axis:0x0F226(Axis_Raw) | X Axis:0x0F22E(Axis_Raw)
+0x0ACE2	3D	8x8	uint8	29	False	0	64	False	sh7058_consensus	Raw_UBYTE	Fuel Delivery//Transient Correction	Fuel Compensation Map (Transient Throttle) 2A [SH7058-CONSENSUS] (0x0ACE2)	Y Axis:0x0F226(Axis_Raw) | X Axis:0x0F22E(Axis_Raw)
+0x0AD22	3D	8x8	uint8	29	False	0	64	False	sh7058_consensus	Raw_UBYTE	Fuel Delivery//Transient Correction	Fuel Compensation Map (Transient Throttle) 2B [SH7058-CONSENSUS] (0x0AD22)	Y Axis:0x0F226(Axis_Raw) | X Axis:0x0F22E(Axis_Raw)
+0x0ADF2	3D	8x8	uint8	1	True	0	28	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0ADF2_3D_AXIS_uint8_8x8 [CONST]	
+0x0AFC2	3D	4x4	uint8	1	True	0	0	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0AFC2_3D_AXIS_uint8_4x4 [CONST]	Y Axis:0x0E3F3(Raw_UBYTE) | X Axis:0x0E3EF(Raw_UBYTE)
+0x0AFF2	3D	4x4	uint8	1	True	16	12	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0AFF2_3D_AXIS_uint8_4x4 [EL13A-DIFF]	Y Axis:0x0E5CC(Axis_RPM_x50) | X Axis:0x0E5C8(Axis_RPM_x50)
+0x0B012	3D	16x16	uint8	69	False	204	246	False	target_verified_axis_fixed	Raw_UBYTE	Ignition Timing // Knock Control	Knock Slice Map 1 (16x16) [SH7058-TARGET] (0B012)	X Axis:0x0E0E2(Axis_Raw) | Y Axis:0x0E0BE(Axis_RPM_x50)
+0x0B112	3D	16x16	uint8	47	False	249	255	False	target_verified_axis_fixed	Raw_UBYTE	Ignition Timing // Knock Control	Knock Slice Map 2 (16x16) [SH7058-TARGET] (0B112)	X Axis:0x0E0E2(Axis_Raw) | Y Axis:0x0E0BE(Axis_RPM_x50)
+0x0B212	3D	16x16	uint8	27	False	254	255	False	target_verified_axis_fixed	Raw_UBYTE	Ignition Timing // Knock Control	Knock Slice Map 3 (16x16) [SH7058-TARGET] (0B212)	X Axis:0x0E0E2(Axis_Raw) | Y Axis:0x0E0BE(Axis_RPM_x50)
+0x0B622	3D	8x8	uint16	2	True	0	28	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x0B622_3D_AXIS_uint16_8x8 [CONST]	Y Axis:0x0F7D2(Raw_UWORD) | X Axis:0x0F7E2(Raw_UWORD)
+0x0B756	3D	8x8	uint16	32	False	56	58	False	sh7058_consensus	Raw_UWORD	Engine Control//Maps	Variable Additive Accumulator Lookup Surface [SH7058-CONSENSUS] (0x0B756)	Y Axis:0x0FCFC(Raw_UWORD) | X Axis:0x0FD3C(Axis_RPM_x12p5)
+0x0B956	3D	16x16	uint16	115	False	0	474	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0B956_3D_AXIS_uint16_16x16 [RAW]	Y Axis:0x10994(Axis_RPM_x12p5) | X Axis:0x0FDAC(Raw_UWORD)
+0x0BB56	3D	16x16	uint16	2	True	0	26	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x0BB56_3D_AXIS_uint16_16x16 [CONST]	Y Axis:0x0F8F2(Axis_RPM_x3p125) | X Axis:0x0F912(Raw_UWORD)
+0x0C0D6	3D	16x16	uint16	126	False	150	367	False	el13a_active_diff_raw	Raw_UWORD	Active Tuned Surfaces // EL13A Sister-ROM Diffs	RAW_0x0C0D6_3D_AXIS_uint16_16x16 [EL13A-DIFF]	Y Axis:0x0FB02(Raw_UWORD) | X Axis:0x0FBF0(Raw_UWORD)
+0x0C2D6	3D	8x8	uint16	2	True	0	14	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x0C2D6_3D_AXIS_uint16_8x8 [CONST]	Y Axis:0x0FDF0(Raw_UWORD) | X Axis:0x0FE00(Raw_UWORD)
+0x0C3D6	3D	8x8	uint16	2	True	0	23	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x0C3D6_3D_AXIS_uint16_8x8 [CONST]	Y Axis:0x0FE20(Raw_UWORD) | X Axis:0x0FE10(Raw_UWORD)
+0x0C756	3D	16x16	uint16	180	False	0	508	False	sh7058_consensus	Raw_UWORD	Electronic Throttle Control//Corrections	Throttle / Pedal Control Correction Table [SH7058-CONSENSUS] (0x0C756)	Y Axis:0x0FCBC(Raw_UWORD) | X Axis:0x0FCDC(Raw_UWORD)
+0x0CD56	3D	16x16	uint16	159	False	0	450	False	sh7058_consensus	Raw_UWORD	Electronic Throttle Control//Corrections	[LINKED] Throttle / Pedal Control Correction Table [SH7058-CONSENSUS] (0x0CD56)	Y Axis:0x0E2C9(Axis_Raw) | X Axis:0x0FEC0(Raw_UWORD)
+0x0D456	3D	16x16	uint16	103	False	403	413	False	sh7058_consensus	Raw_UWORD	Electronic Throttle Control//Corrections	Throttle / Pedal Control Correction Table [SH7058-CONSENSUS] (0x0D456)	Y Axis:0x0F6F2(Raw_UWORD) | X Axis:0x1133A(Raw_UWORD)
+0x0D856	3D	8x8	uint16	2	True	0	27	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x0D856_3D_AXIS_uint16_8x8 [CONST]	Y Axis:0x104BC(Raw_UWORD) | X Axis:0x104AC(Raw_UWORD)
+0x0D8D6	3D	16x16	uint16	125	False	0	441	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0D8D6_3D_IMPL_uint16_16x16 [RAW]	Static X Axis:step=4096 | Static Y Axis:step=4096
+0x0DAB6	2D	16x1	uint16	18	False	0	32	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0DAB6_2D_IMPL_uint16_16x1 [RAW]	Static Y Axis:step=4096
+0x0DE6E	2D	16x1	uint8	16	False	0	16	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0DE6E_2D_AXIS_uint8_16x1 [RAW]	Y Axis:0x0E2ED(Raw_UBYTE)
+0x0E1D2	2D	8x1	uint8	1	True	0	0	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E1D2_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0E2ED	2D	16x1	uint8	15	False	0	16	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0E2ED_2D_AXIS_uint8_16x1 [RAW]	Y Axis:0x0DE6E(Raw_UBYTE)
+0x0E424	2D	16x1	uint8	4	False	0	6	False	sh7058_consensus	Raw_UBYTE	Engine Start Performance//After Start	Post-Start Correction mTA5N [SH7058-CONSENSUS] (0x0E424)	Static Y Axis:step=16
+0x0E434	2D	8x1	uint8	5	False	0	4	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0E434_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0E43C	2D	16x1	uint8	2	True	0	5	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E43C_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0E44C	2D	16x1	uint8	1	True	0	0	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E44C_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0E45C	2D	16x1	uint8	1	True	0	0	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E45C_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0E46C	2D	16x1	uint8	1	True	0	12	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E46C_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0E47C	2D	16x1	uint8	1	True	0	16	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E47C_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0E4CC	2D	8x1	uint8	4	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0E4CC_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0E4D4	2D	4x1	uint8	4	False	0	4	False	sh7058_consensus	Raw_UBYTE	Idle Speed Control//Corrections	Idle Operating Correction Gain Curve [SH7058-CONSENSUS] (0x0E4D4)	Static Y Axis:step=64
+0x0E520	2D	8x1	uint8	6	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0E520_2D_AXIS_uint8_8x1 [RAW]	Y Axis:0x0E032(Axis_Raw)
+0x0E548	2D	16x1	uint8	1	True	0	0	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E548_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0E580	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E580_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0E590	2D	8x1	uint8	3	False	0	6	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0E590_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0E5C0	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E5C0_2D_AXIS_uint8_8x1 [CONST]	Y Axis:0x0DFB0(Raw_UBYTE)
+0x0E5E8	2D	8x1	uint8	1	True	8	5	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E5E8_2D_IMPL_uint8_8x1 [EL13A-DIFF]	Static Y Axis:step=32
+0x0E624	2D	16x1	uint8	1	True	0	12	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E624_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0E634	2D	8x1	uint8	8	False	0	7	True	m4r_quarantined_raw	Raw_UBYTE	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x0E634_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_ajs_etc_coup_clos]	Static Y Axis:step=32
+0x0E64C	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E64C_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0E654	2D	4x1	uint8	1	True	0	4	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E654_2D_IMPL_uint8_4x1 [CONST]	Static Y Axis:step=64
+0x0E658	2D	8x1	uint8	1	True	8	5	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E658_2D_IMPL_uint8_8x1 [EL13A-DIFF]	Static Y Axis:step=32
+0x0E668	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E668_2D_AXIS_uint8_8x1 [CONST]	Y Axis:0x0E03A(Raw_UBYTE)
+0x0E678	2D	16x1	uint8	5	False	12	10	False	target_verified	Airflow_LitersPerMin	Electronic Throttle Control//Dashpot	QDSPT Basic Value Table (Drive) - mTDSHPTD [SH7058-TARGET] (0x0E678)	Static Y Axis:step=16
+0x0E688	2D	16x1	uint8	5	False	15	16	False	target_verified	Airflow_LitersPerMin	Electronic Throttle Control//Dashpot	QDSPT Basic Value Table (Neutral) - mTDSHPTN [SH7058-TARGET] (0x0E688)	Static Y Axis:step=16
+0x0E6F8	2D	8x1	uint8	8	False	0	8	True	m4r_quarantined_raw	Raw_UBYTE	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x0E6F8_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_owe_toil]	Static Y Axis:step=32
+0x0E700	2D	8x1	uint8	8	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0E700_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0E708	2D	8x1	uint8	5	False	0	8	True	m4r_quarantined_raw	Raw_UBYTE	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x0E708_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:ip_cur_ad_sp]	Static Y Axis:step=32
+0x0E730	2D	16x1	uint8	1	True	0	16	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E730_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0E748	2D	8x1	uint8	6	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0E748_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0E788	2D	16x1	uint8	2	True	0	16	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E788_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0E7B8	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E7B8_2D_AXIS_uint8_8x1 [CONST]	Y Axis:0x0E27D(Raw_UBYTE)
+0x0E7D0	2D	8x1	uint8	8	False	0	8	True	m4r_quarantined_raw	Raw_UBYTE	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x0E7D0_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_ajs_etc_coup_clos]	Static Y Axis:step=32
+0x0E7D8	2D	8x1	uint8	7	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0E7D8_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0E7E0	2D	8x1	uint8	3	False	0	6	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0E7E0_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0E800	2D	16x1	uint8	9	False	16	16	False	sh7058_consensus	Raw_UBYTE	Idle Speed Control//PID Control//Main	Warm-Up Decay Curve [SH7058-CONSENSUS] (0x0E800)	Static Y Axis:step=16
+0x0E810	2D	16x1	uint8	1	True	0	16	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E810_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0E828	2D	8x1	uint8	3	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0E828_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0E830	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E830_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0E838	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E838_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0E840	2D	8x1	uint8	7	False	2	8	False	el13a_active_diff_raw	Raw_UBYTE	Active Tuned Surfaces // EL13A Sister-ROM Diffs	RAW_0x0E840_2D_IMPL_uint8_8x1 [EL13A-DIFF]	Static Y Axis:step=32
+0x0E850	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E850_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0E898	2D	8x1	uint8	7	False	0	8	True	m4r_quarantined_raw	Raw_UBYTE	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x0E898_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:ip_pwm_cor]	Static Y Axis:step=32
+0x0E8B0	2D	8x1	uint8	7	False	0	8	True	m4r_quarantined_raw	Raw_UBYTE	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x0E8B0_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_tco_pinj_fim]	Static Y Axis:step=32
+0x0E8C0	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E8C0_2D_AXIS_uint8_8x1 [CONST]	Y Axis:0x0F53E(Raw_UBYTE)
+0x0E904	2D	16x1	uint8	16	False	0	16	False	sh7058_consensus	Raw_UBYTE	Airflow//Pressure Compensation	Barometric Pressure Correction Curve [SH7058-CONSENSUS] (0x0E904)	Y Axis:0x0FA62(Raw_UWORD)
+0x0E914	2D	16x1	uint8	10	False	0	16	False	sh7058_consensus	Raw_UBYTE	Airflow//Pressure Compensation	Pressure-Dependent Operating Correction Curve [SH7058-CONSENSUS] (0x0E914)	Y Axis:0x0FA82(Raw_UWORD)
+0x0E924	2D	16x1	uint8	2	True	0	14	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E924_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0E934	2D	16x1	uint8	13	False	0	15	True	m4r_quarantined_raw	Raw_UBYTE	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x0E934_2D_AXIS_uint8_16x1 [M4R-QUARANTINED:Ctp_eal_l_ti_i_cor_lpg]	Y Axis:0x0E082(Axis_Raw)
+0x0E94C	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E94C_2D_AXIS_uint8_8x1 [CONST]	Y Axis:0x0F546(Raw_UBYTE)
+0x0E954	2D	16x1	uint8	2	True	0	16	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E954_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0E974	2D	16x1	uint8	11	False	14	16	False	sh7058_consensus	Raw_UBYTE	Electronic Throttle Control//Main	Correction Chain Enable Gate (low-input detect) [SH7058-CONSENSUS] (0x0E974)	Static Y Axis:step=16
+0x0E984	2D	8x1	uint8	6	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0E984_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0E98C	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E98C_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0E9AC	2D	16x1	uint8	5	False	0	16	False	raw_structural	Raw_UBYTE	Diagnostics//Monitor Thresholds	RAW_0x0E9AC_2D_AXIS_uint8_16x1 [RAW]	Y Axis:0x0F51E(Axis_Raw)
+0x0E9BC	2D	8x1	uint8	8	False	0	8	True	m4r_quarantined_raw	Raw_UBYTE	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x0E9BC_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_owe_toil]	Static Y Axis:step=32
+0x0E9C4	2D	8x1	uint8	6	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0E9C4_2D_AXIS_uint8_8x1 [RAW]	Y Axis:0x0E8DC(Axis_Raw)
+0x0E9DC	2D	8x1	uint8	6	False	0	7	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0E9DC_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0E9E4	2D	8x1	uint8	2	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0E9E4_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0E9EC	2D	8x1	uint8	5	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0E9EC_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0E9FC	2D	16x1	uint8	15	False	0	16	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0E9FC_2D_IMPL_uint8_16x1 [RAW]	Static Y Axis:step=16
+0x0EA0C	2D	8x1	uint8	1	True	0	4	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0EA0C_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0EA14	2D	8x1	uint8	3	False	8	8	False	el13a_active_diff_raw	Raw_UBYTE	Active Tuned Surfaces // EL13A Sister-ROM Diffs	RAW_0x0EA14_2D_IMPL_uint8_8x1 [EL13A-DIFF]	Static Y Axis:step=32
+0x0EA2C	2D	16x1	uint8	11	False	0	16	False	sh7058_consensus	Raw_UBYTE	Idle Speed Control//PID Control//Main	Decay Curve A [SH7058-CONSENSUS] (0x0EA2C)	Static Y Axis:step=16
+0x0EA4C	2D	8x1	uint8	8	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0EA4C_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0EA54	2D	8x1	uint8	8	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0EA54_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0EA5C	2D	8x1	uint8	1	True	0	4	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0EA5C_2D_AXIS_uint8_8x1 [CONST]	Y Axis:0x0E12C(Raw_UBYTE)
+0x0EA90	2D	8x1	uint8	6	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0EA90_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0EA98	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0EA98_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0EAA0	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0EAA0_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0EAB8	2D	16x1	uint8	1	True	0	4	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0EAB8_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0EAC8	2D	16x1	uint8	1	True	0	16	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0EAC8_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0EAD8	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0EAD8_2D_AXIS_uint8_8x1 [CONST]	Y Axis:0x0DF39(Raw_UBYTE)
+0x0EB30	2D	16x1	uint8	7	False	0	16	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0EB30_2D_IMPL_uint8_16x1 [RAW]	Static Y Axis:step=16
+0x0EB78	2D	16x1	uint8	10	False	0	15	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0EB78_2D_AXIS_uint8_16x1 [RAW]	Y Axis:0x1500C(Raw_UBYTE)
+0x0EBA8	2D	4x1	uint8	1	True	0	4	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0EBA8_2D_IMPL_uint8_4x1 [CONST]	Static Y Axis:step=64
+0x0EBAC	2D	4x1	uint8	1	True	0	4	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0EBAC_2D_IMPL_uint8_4x1 [CONST]	Static Y Axis:step=64
+0x0EBB0	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0EBB0_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0EBC0	2D	8x1	uint8	8	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0EBC0_2D_AXIS_uint8_8x1 [RAW]	Y Axis:0x0E11C(Axis_Raw)
+0x0EBC8	2D	8x1	uint8	5	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0EBC8_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0EBD8	2D	8x1	uint8	4	False	0	6	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0EBD8_2D_AXIS_uint8_8x1 [RAW]	Y Axis:0x0E092(Axis_Raw)
+0x0EC08	2D	8x1	uint8	8	False	0	8	True	m4r_quarantined_raw	Raw_UBYTE	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x0EC08_2D_AXIS_uint8_8x1 [M4R-QUARANTINED:Ctp_owe_toil]	Y Axis:0x0F0CE(Axis_Raw)
+0x0EC30	2D	8x1	uint8	8	False	0	8	True	m4r_quarantined_raw	Raw_UBYTE	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x0EC30_2D_AXIS_uint8_8x1 [M4R-QUARANTINED:Ctp_sta_off_ofs]	Y Axis:0x0F0D6(Raw_UBYTE)
+0x0EC38	2D	16x1	uint8	1	True	0	16	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0EC38_2D_AXIS_uint8_16x1 [CONST]	Y Axis:0x0E0A6(Raw_UBYTE)
+0x0ECEE	2D	16x1	uint8	13	False	0	14	False	sh7058_consensus	Raw_UBYTE	Idle Speed Control//PID Control//Main	Idle Coolant Compensation Curve Fall A [SH7058-CONSENSUS] (0x0ECEE)	Static Y Axis:step=16
+0x0ED34	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0ED34_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0ED3C	2D	8x1	uint8	1	True	0	3	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0ED3C_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0ED64	2D	16x1	uint8	7	False	11	16	False	sh7058_consensus	Raw_UBYTE	Fuel Delivery//Fuel Cut//Main	Fuel Cut Bosch [SH7058-CONSENSUS] (0x0ED64)	Static Y Axis:step=16
+0x0ED8C	2D	16x1	uint8	1	True	11	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0ED8C_2D_IMPL_uint8_16x1 [EL13A-DIFF]	Static Y Axis:step=16
+0x0EDE8	2D	8x1	uint8	2	True	7	6	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0EDE8_2D_IMPL_uint8_8x1 [EL13A-DIFF]	Static Y Axis:step=32
+0x0EDF0	2D	16x1	uint8	10	False	0	16	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0EDF0_2D_IMPL_uint8_16x1 [RAW]	Static Y Axis:step=16
+0x0EE08	2D	16x1	uint8	11	False	16	14	False	sh7058_consensus	Raw_UBYTE	Electronic Throttle Control//Main	Throttle Correction Rate Curve A [SH7058-CONSENSUS] (0x0EE08)	Static Y Axis:step=16
+0x0EE28	2D	16x1	uint8	11	False	0	16	False	sh7058_consensus	Raw_UBYTE	Electronic Throttle Control//Main	Throttle Correction Rate Curve B [SH7058-CONSENSUS] (0x0EE28)	Static Y Axis:step=16
+0x0EE48	2D	16x1	uint8	1	True	11	12	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0EE48_2D_IMPL_uint8_16x1 [EL13A-DIFF]	Static Y Axis:step=16
+0x0EE68	2D	16x1	uint8	7	False	4	16	False	sh7058_consensus	Raw_UBYTE	Engine Control//Coolant Temperature//Curves	Companion Coolant-Temperature-Indexed Curve [SH7058-CONSENSUS] (0x0EE68)	Static Y Axis:step=16
+0x0EE96	2D	8x1	uint8	5	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0EE96_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0EE9E	2D	16x1	uint8	1	True	0	12	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0EE9E_2D_AXIS_uint8_16x1 [CONST]	Y Axis:0x0EEAE(Raw_UBYTE)
+0x0EEDE	2D	8x1	uint8	7	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0EEDE_2D_AXIS_uint8_8x1 [RAW]	Y Axis:0x0E04A(Axis_Raw)
+0x0EF74	2D	16x1	uint8	1	True	0	12	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0EF74_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0EF84	2D	16x1	uint8	1	True	0	15	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0EF84_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0EF94	2D	8x1	uint8	8	False	0	8	True	m4r_quarantined_raw	Raw_UBYTE	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x0EF94_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_is_ast_ofs]	Static Y Axis:step=32
+0x0EF9C	2D	8x1	uint8	5	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0EF9C_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0EFA4	2D	16x1	uint8	16	False	0	15	False	sh7058_consensus	Raw_UBYTE	Electronic Throttle Control//Dashpot	Sequential QDSPT-Family Contribution Curve [SH7058-CONSENSUS] (0x0EFA4)	Static Y Axis:step=16
+0x0EFC4	2D	4x1	uint8	1	True	0	4	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0EFC4_2D_IMPL_uint8_4x1 [CONST]	Static Y Axis:step=64
+0x0EFDC	2D	8x1	uint8	8	False	0	7	True	m4r_quarantined_raw	Raw_UBYTE	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x0EFDC_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_ajs_etc_coup_clos]	Static Y Axis:step=32
+0x0EFE4	2D	8x1	uint8	1	True	0	4	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0EFE4_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0EFEC	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0EFEC_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0EFFC	2D	8x1	uint8	5	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0EFFC_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0F004	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F004_2D_AXIS_uint8_8x1 [CONST]	Y Axis:0x0F00C(Raw_UBYTE)
+0x0F014	2D	8x1	uint8	1	True	0	7	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F014_2D_AXIS_uint8_8x1 [CONST]	Y Axis:0x0E285(Raw_UBYTE)
+0x0F01C	2D	16x1	uint8	8	False	0	16	False	sh7058_consensus	Raw_UBYTE	Engine Control//Coolant Temperature//Curves	Coolant-Temperature-Indexed Curve [SH7058-CONSENSUS] (0x0F01C)	Static Y Axis:step=16
+0x0F062	2D	16x1	uint8	12	False	0	16	False	sh7058_consensus	Raw_UBYTE	Airflow//Main	Ambient Pressure Reference Curve mTRPAMB [SH7058-CONSENSUS] (0x0F062)	Y Axis:0x0E0CE(Axis_Raw)
+0x0F072	2D	16x1	uint8	13	False	0	16	True	m4r_quarantined_raw	Raw_UBYTE	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x0F072_2D_IMPL_uint8_16x1 [M4R-QUARANTINED:Ctp_eal_l_ti_i_cor_lpg]	Static Y Axis:step=16
+0x0F082	2D	16x1	uint8	7	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0F082_2D_IMPL_uint8_16x1 [RAW]	Static Y Axis:step=16
+0x0F0AA	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F0AA_2D_AXIS_uint8_8x1 [CONST]	Y Axis:0x0F556(Raw_UBYTE)
+0x0F0B2	2D	8x1	uint8	5	False	0	8	True	m4r_quarantined_raw	Raw_UBYTE	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x0F0B2_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_raw_p_d_fac]	Static Y Axis:step=32
+0x0F0BA	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F0BA_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0F0C2	2D	8x1	uint8	1	True	8	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F0C2_2D_AXIS_uint8_8x1 [EL13A-DIFF]	Y Axis:0x0E3B3(Raw_UBYTE)
+0x0F0DE	2D	8x1	uint8	4	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0F0DE_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0F0E6	2D	8x1	uint8	4	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0F0E6_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0F0F6	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F0F6_2D_AXIS_uint8_8x1 [CONST]	Y Axis:0x0F55E(Raw_UBYTE)
+0x0F0FE	2D	8x1	uint8	5	False	0	7	True	m4r_quarantined_raw	Raw_UBYTE	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x0F0FE_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_is_d_err_fac]	Static Y Axis:step=32
+0x0F10E	2D	16x1	uint8	5	False	0	16	False	sh7058_consensus	Raw_UBYTE	Engine Start Performance//Cranking Control//Main	Cranking Fuel Value vs Coolant mTSTNGTM [SH7058-CONSENSUS] (0x0F10E)	Static Y Axis:step=16
+0x0F11E	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F11E_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0F12E	2D	8x1	uint8	8	False	0	8	True	m4r_quarantined_raw	Raw_UBYTE	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x0F12E_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_tco_ini_i_sta]	Static Y Axis:step=32
+0x0F136	2D	8x1	uint8	1	True	8	0	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F136_2D_IMPL_uint8_8x1 [EL13A-DIFF]	Static Y Axis:step=32
+0x0F13E	2D	8x1	uint8	1	True	8	0	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F13E_2D_IMPL_uint8_8x1 [EL13A-DIFF]	Static Y Axis:step=32
+0x0F146	2D	8x1	uint8	1	True	8	0	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F146_2D_IMPL_uint8_8x1 [EL13A-DIFF]	Static Y Axis:step=32
+0x0F176	2D	8x1	uint8	1	True	7	7	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F176_2D_AXIS_uint8_8x1 [EL13A-DIFF]	Y Axis:0x0F186(Raw_UBYTE)
+0x0F21E	2D	8x1	uint8	4	False	0	8	True	m4r_quarantined_raw	Raw_UBYTE	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x0F21E_2D_AXIS_uint8_8x1 [M4R-QUARANTINED:Ctp_raw_p_d_fac]	Y Axis:0x0EBB8(Axis_Raw)
+0x0F256	2D	16x1	uint8	11	False	0	12	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0F256_2D_IMPL_uint8_16x1 [RAW]	Static Y Axis:step=16
+0x0F276	2D	8x1	uint8	1	True	8	4	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F276_2D_AXIS_uint8_8x1 [EL13A-DIFF]	Y Axis:0x0E2C1(Raw_UBYTE)
+0x0F296	2D	16x1	uint8	1	True	0	16	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F296_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0F2A6	2D	8x1	uint8	7	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0F2A6_2D_AXIS_uint8_8x1 [RAW]	Y Axis:0x0E108(Axis_Raw)
+0x0F2C2	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F2C2_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0F2DA	2D	16x1	uint8	2	True	0	16	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F2DA_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0F326	2D	8x1	uint8	1	True	4	0	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F326_2D_AXIS_uint8_8x1 [EL13A-DIFF]	Y Axis:0x0E2C1(Raw_UBYTE)
+0x0F33E	2D	16x1	uint8	4	False	0	16	False	sh7058_consensus	Raw_UBYTE	Idle Speed Control//Limiters//General Limiters	Idle Decay Rate Curve 1 [SH7058-CONSENSUS] (0x0F33E)	Static Y Axis:step=16
+0x0F38E	2D	16x1	uint8	16	False	0	16	True	m4r_quarantined_raw	Raw_UBYTE	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x0F38E_2D_IMPL_uint8_16x1 [M4R-QUARANTINED:ip_tia_mes]	Static Y Axis:step=16
+0x0F39E	2D	8x1	uint8	7	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0F39E_2D_AXIS_uint8_8x1 [RAW]	Y Axis:0x0E124(Axis_Raw)
+0x0F3A6	2D	16x1	uint8	1	True	0	16	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F3A6_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0F3D6	2D	8x1	uint8	5	False	0	8	False	target_verified	TVO_Degrees_Ref	Electronic Throttle Control//Limiters//Degree Based	TVO Upper Limit Main - mTTVOULM [SH7058-TARGET] (0x0F3D6)	Y Axis:0x0F3C6(Raw_UBYTE)
+0x0F3DE	2D	8x1	uint8	5	False	0	8	False	target_verified	TVO_Degrees_Ref	Electronic Throttle Control//Limiters//Degree Based	TVO Upper Limit Secondary - mTTVOULMS [SH7058-TARGET] (0x0F3DE)	Y Axis:0x0F3CE(Raw_UBYTE)
+0x0F3EE	2D	16x1	uint8	1	True	0	15	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F3EE_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0F406	2D	32x1	uint8	32	False	0	32	False	sh7058_consensus	Raw_UBYTE	Sensors//Temperature	NTC Sensor Voltage-to-Temperature Linearization [SH7058-CONSENSUS] (0x0F406)	Static Y Axis:step=8
+0x0F426	2D	16x1	uint8	11	False	0	16	False	sh7058_consensus	Raw_UBYTE	Fuel Delivery//Fuel Cut//Main	Engine Speed Threshold Curve mTTXNEL [SH7058-CONSENSUS] (0x0F426)	Static Y Axis:step=16
+0x0F44E	2D	16x1	uint8	1	True	0	16	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F44E_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0F45E	2D	16x1	uint8	1	True	0	16	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F45E_2D_IMPL_uint8_16x1 [CONST]	Static Y Axis:step=16
+0x0F48E	2D	8x1	uint8	8	False	0	8	True	m4r_quarantined_raw	Raw_UBYTE	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x0F48E_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_sta_off_ofs]	Static Y Axis:step=32
+0x0F4BE	2D	4x1	uint8	2	True	0	4	False	sh7058_consensus	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	Throttle Active-Window Correction Curve [SH7058-CONSENSUS] (0x0F4BE)	Static Y Axis:step=64
+0x0F4C2	2D	8x1	uint8	3	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0F4C2_2D_AXIS_uint8_8x1 [RAW]	Y Axis:0x0F49E(Axis_Raw)
+0x0F4D2	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F4D2_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0F536	2D	8x1	uint8	5	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0F536_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0F566	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F566_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0F56E	2D	8x1	uint8	1	True	0	8	False	const_surface	Raw_UBYTE	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F56E_2D_IMPL_uint8_8x1 [CONST]	Static Y Axis:step=32
+0x0F692	2D	16x1	uint16	2	True	0	8	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F692_2D_AXIS_uint16_16x1 [CONST]	Y Axis:0x1128A(Raw_UWORD)
+0x0F6D2	2D	16x1	uint16	4	False	0	32	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0F6D2_2D_AXIS_uint16_16x1 [RAW]	
+0x0F712	2D	32x1	uint16	47	False	0	64	False	sh7058_consensus	Raw_UWORD	Engine Temperature//Corrections	Temperature Compensation Table [SH7058-CONSENSUS] (0x0F712)	Y Axis:0x10F8A(Raw_UWORD)
+0x0F8BE	2D	8x1	uint16	5	False	0	16	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0F8BE_2D_AXIS_uint16_8x1 [RAW]	Y Axis:0x0F9C2(Raw_UWORD)
+0x0F952	2D	8x1	uint16	2	True	0	16	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x0F952_2D_AXIS_uint16_8x1 [CONST]	Y Axis:0x0F942(Raw_UWORD)
+0x0FC90	2D	8x1	uint16	9	False	0	15	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0FC90_2D_AXIS_uint16_8x1 [RAW]	Y Axis:0x111EA(Raw_UWORD)
+0x0FEC0	2D	16x1	uint16	16	False	0	30	False	sh7058_consensus	Raw_UWORD	Engine Control//Curves	[LINKED] Engine Operating Correction Curve [SH7058-CONSENSUS] (0x0FEC0)	Y Axis:0x0CD56(Raw_UWORD)
+0x0FEE0	2D	64x1	uint16	94	False	0	128	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x0FEE0_2D_IMPL_uint16_64x1 [RAW]	Static Y Axis:step=1
+0x0FF70	2D	8x1	uint16	1	True	0	3	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x0FF70_2D_IMPL_uint16_8x1 [CONST]	Static Y Axis:step=8192
+0x1003E	2D	8x1	uint16	10	False	0	14	True	m4r_quarantined_raw	Raw_UWORD	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x1003E_2D_AXIS_uint16_8x1 [M4R-QUARANTINED:Ctp_sta_off_ofs]	Y Axis:0x0FBA8(Raw_UWORD)
+0x1007E	2D	8x1	uint16	5	False	0	8	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x1007E_2D_AXIS_uint16_8x1 [RAW]	Y Axis:0x112AA(Raw_UWORD)
+0x1008E	2D	8x1	uint16	6	False	0	8	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x1008E_2D_AXIS_uint16_8x1 [RAW]	Y Axis:0x112BA(Raw_UWORD)
+0x100BE	2D	16x1	uint16	10	False	0	29	True	m4r_quarantined_raw	Raw_UWORD	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x100BE_2D_IMPL_uint16_16x1 [M4R-QUARANTINED:Ctp_tco_clos_it_t]	Static Y Axis:step=4096
+0x100DE	2D	16x1	uint16	8	False	0	9	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x100DE_2D_IMPL_uint16_16x1 [RAW]	Static Y Axis:step=4096
+0x10146	2D	8x1	uint16	1	True	16	16	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x10146_2D_IMPL_uint16_8x1 [EL13A-DIFF]	Static Y Axis:step=8192
+0x10186	2D	16x1	uint16	1	True	0	30	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x10186_2D_IMPL_uint16_16x1 [CONST]	Static Y Axis:step=4096
+0x10206	2D	16x1	uint16	17	False	13	14	False	el13a_active_diff_raw	Raw_UWORD	Active Tuned Surfaces // EL13A Sister-ROM Diffs	RAW_0x10206_2D_AXIS_uint16_16x1 [EL13A-DIFF]	Y Axis:0x109B4(Raw_UWORD)
+0x10266	2D	16x1	uint16	17	False	0	25	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x10266_2D_IMPL_uint16_16x1 [RAW]	Static Y Axis:step=4096
+0x10286	2D	16x1	uint16	14	False	26	28	True	m4r_quarantined_raw	Raw_UWORD	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x10286_2D_AXIS_uint16_16x1 [M4R-QUARANTINED:Ctp_eal_l_ti_i_cor]	Y Axis:0x1072C(Raw_UWORD)
+0x102E6	2D	8x1	uint16	1	True	0	16	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x102E6_2D_IMPL_uint16_8x1 [CONST]	Static Y Axis:step=8192
+0x102FC	2D	16x1	uint16	28	False	0	31	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x102FC_2D_AXIS_uint16_16x1 [RAW]	Y Axis:0x112CA(Raw_UWORD)
+0x1031C	2D	16x1	uint16	29	False	0	30	True	m4r_quarantined_raw	Raw_UWORD	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x1031C_2D_AXIS_uint16_16x1 [M4R-QUARANTINED:Ctp_eal_l_ti_i_cor_lpg]	Y Axis:0x0F962(Raw_UWORD)
+0x1033C	2D	16x1	uint16	27	False	0	32	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x1033C_2D_IMPL_uint16_16x1 [RAW]	Static Y Axis:step=4096
+0x1037C	2D	4x1	uint16	2	True	0	7	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x1037C_2D_IMPL_uint16_4x1 [CONST]	Static Y Axis:step=16384
+0x103AC	2D	8x1	uint16	2	True	0	8	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x103AC_2D_IMPL_uint16_8x1 [CONST]	Static Y Axis:step=8192
+0x1040C	2D	8x1	uint16	12	False	0	16	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x1040C_2D_AXIS_uint16_8x1 [RAW]	Y Axis:0x1046C(Raw_UWORD)
+0x104EC	2D	8x1	uint16	9	False	0	8	True	m4r_quarantined_raw	Raw_UWORD	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x104EC_2D_AXIS_uint16_8x1 [M4R-QUARANTINED:Ctp_owe_toil]	Y Axis:0x0F932(Raw_UWORD)
+0x105FC	2D	16x1	uint16	15	False	0	32	True	m4r_quarantined_raw	Raw_UWORD	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x105FC_2D_AXIS_uint16_16x1 [M4R-QUARANTINED:Ctp_eal_l_ti_i_cor]	Y Axis:0x0FA42(Raw_UWORD)
+0x1061C	2D	16x1	uint16	28	False	0	29	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x1061C_2D_AXIS_uint16_16x1 [RAW]	Y Axis:0x0F982(Raw_UWORD)
+0x1063C	2D	8x1	uint16	2	True	0	0	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x1063C_2D_IMPL_uint16_8x1 [CONST]	Static Y Axis:step=8192
+0x1064C	2D	16x1	uint16	4	False	0	32	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x1064C_2D_IMPL_uint16_16x1 [RAW]	Static Y Axis:step=4096
+0x1074C	2D	8x1	uint16	2	True	0	8	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x1074C_2D_AXIS_uint16_8x1 [CONST]	Y Axis:0x112FA(Raw_UWORD)
+0x1075C	2D	8x1	uint16	2	True	0	8	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x1075C_2D_AXIS_uint16_8x1 [CONST]	Y Axis:0x1130A(Raw_UWORD)
+0x108B4	2D	16x1	uint16	4	False	0	32	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x108B4_2D_IMPL_uint16_16x1 [RAW]	Static Y Axis:step=4096
+0x10954	2D	16x1	uint16	15	False	0	32	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x10954_2D_AXIS_uint16_16x1 [RAW]	Y Axis:0x0F912(Raw_UWORD)
+0x10974	2D	8x1	uint16	7	False	0	15	False	sh7058_consensus	Raw_UWORD	Airflow//Corrections	Airflow / Load Compensation Curve [SH7058-CONSENSUS] (0x10974)	Static Y Axis:step=8192
+0x10984	2D	8x1	uint16	11	False	0	16	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x10984_2D_AXIS_uint16_8x1 [RAW]	Y Axis:0x0FBC8(Raw_UWORD)
+0x10A34	2D	16x1	uint16	2	True	0	32	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x10A34_2D_AXIS_uint16_16x1 [CONST]	Y Axis:0x109B4(Raw_UWORD)
+0x10A54	2D	8x1	uint16	7	False	0	8	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x10A54_2D_AXIS_uint16_8x1 [RAW]	Y Axis:0x0FB22(Raw_UWORD)
+0x10A64	2D	8x1	uint16	7	False	0	16	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x10A64_2D_AXIS_uint16_8x1 [RAW]	Y Axis:0x0FB22(Raw_UWORD)
+0x10A84	2D	16x1	uint16	20	False	0	26	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x10A84_2D_IMPL_uint16_16x1 [RAW]	Static Y Axis:step=4096
+0x10AC4	2D	16x1	uint16	2	True	0	32	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x10AC4_2D_IMPL_uint16_16x1 [CONST]	Static Y Axis:step=4096
+0x10AE4	2D	8x1	uint16	1	True	0	16	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x10AE4_2D_IMPL_uint16_8x1 [CONST]	Static Y Axis:step=8192
+0x10AF4	2D	16x1	uint16	8	False	0	0	True	m4r_quarantined_raw	Raw_UWORD	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x10AF4_2D_AXIS_uint16_16x1 [M4R-QUARANTINED:Ctp_tco_dec_sta_fim]	Y Axis:0x0FC10(Raw_UWORD)
+0x10B14	2D	16x1	uint16	8	False	0	32	True	m4r_quarantined_raw	Raw_UWORD	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x10B14_2D_AXIS_uint16_16x1 [M4R-QUARANTINED:Ctp_tco_dec_sta_fim]	Y Axis:0x0FC10(Raw_UWORD)
+0x10B34	2D	8x1	uint16	16	False	0	16	True	m4r_quarantined_raw	Raw_UWORD	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x10B34_2D_AXIS_uint16_8x1 [M4R-QUARANTINED:Ctp_sta_off_ofs]	Y Axis:0x0FC30(Raw_UWORD)
+0x10B44	2D	8x1	uint16	16	False	0	16	True	m4r_quarantined_raw	Raw_UWORD	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x10B44_2D_AXIS_uint16_8x1 [M4R-QUARANTINED:Ctp_sta_off_ofs]	Y Axis:0x0FC30(Raw_UWORD)
+0x10B64	2D	16x1	uint16	1	True	0	0	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x10B64_2D_IMPL_uint16_16x1 [CONST]	Static Y Axis:step=4096
+0x10BC8	2D	8x1	uint16	13	False	9	16	True	m4r_quarantined_raw	Raw_UWORD	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x10BC8_2D_AXIS_uint16_8x1 [M4R-QUARANTINED:Ctp_owe_toil]	Y Axis:0x10BD8(Raw_UWORD)
+0x10BE8	2D	16x1	uint16	17	False	0	18	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x10BE8_2D_AXIS_uint16_16x1 [RAW]	Y Axis:0x0FB68(Raw_UWORD)
+0x10C08	2D	8x1	uint16	1	True	0	0	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x10C08_2D_AXIS_uint16_8x1 [CONST]	Y Axis:0x1131A(Raw_UWORD)
+0x10C32	2D	8x1	uint16	1	True	0	11	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x10C32_2D_IMPL_uint16_8x1 [CONST]	Static Y Axis:step=8192
+0x10CC2	2D	16x1	uint16	17	False	13	14	False	el13a_active_diff_raw	Raw_UWORD	Active Tuned Surfaces // EL13A Sister-ROM Diffs	RAW_0x10CC2_2D_AXIS_uint16_16x1 [EL13A-DIFF]	Y Axis:0x109B4(Raw_UWORD)
+0x10D02	2D	8x1	uint16	1	True	0	7	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x10D02_2D_AXIS_uint16_8x1 [CONST]	Y Axis:0x1132A(Raw_UWORD)
+0x10D12	2D	4x1	uint16	8	False	0	8	False	sh7058_consensus	Raw_UWORD	Engine Control//Corrections	High-Branch Operating Gain [SH7058-CONSENSUS] (0x10D12)	Static Y Axis:step=16384
+0x10D42	2D	16x1	uint16	17	False	0	30	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x10D42_2D_IMPL_uint16_16x1 [RAW]	Static Y Axis:step=4096
+0x10D6A	2D	8x1	uint16	9	False	0	13	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x10D6A_2D_AXIS_uint16_8x1 [RAW]	Y Axis:0x10BB8(Raw_UWORD)
+0x10E6A	2D	8x1	uint16	9	False	0	16	False	sh7058_consensus	Raw_UWORD	Engine Control//Corrections	Speed-Dependent Operating Correction Curve [SH7058-CONSENSUS] (0x10E6A)	Static Y Axis:step=8192
+0x10E8A	2D	8x1	uint16	1	True	0	16	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x10E8A_2D_AXIS_uint16_8x1 [CONST]	Y Axis:0x0FAA2(Raw_UWORD)
+0x10EAA	2D	16x1	uint16	30	False	0	32	True	m4r_quarantined_raw	Raw_UWORD	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x10EAA_2D_AXIS_uint16_16x1 [M4R-QUARANTINED:ip_tco_mes]	Y Axis:0x105DC(Raw_UWORD)
+0x10ECA	2D	16x1	uint16	18	False	0	32	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x10ECA_2D_AXIS_uint16_16x1 [RAW]	Y Axis:0x105DC(Raw_UWORD)
+0x10EEA	2D	32x1	uint16	61	False	0	63	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x10EEA_2D_AXIS_uint16_32x1 [RAW]	Y Axis:0x1100A(Raw_UWORD)
+0x10F2A	2D	32x1	uint16	50	False	0	64	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x10F2A_2D_AXIS_uint16_32x1 [RAW]	Y Axis:0x1104A(Raw_UWORD)
+0x10F6A	2D	8x1	uint16	10	False	0	15	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x10F6A_2D_AXIS_uint16_8x1 [RAW]	Y Axis:0x112EA(Raw_UWORD)
+0x10F8A	2D	32x1	uint16	38	False	0	62	False	sh7058_consensus	Raw_UWORD	Airflow//Corrections	Airflow / Engine-Load Correction Table [SH7058-CONSENSUS] (0x10F8A)	Y Axis:0x0F712(Raw_UWORD)
+0x10FEA	2D	8x1	uint16	16	False	0	14	False	sh7058_consensus	Raw_UWORD	Engine Temperature//Warm-Up	Coolant-Temperature Compensation Curve [SH7058-CONSENSUS] (0x10FEA)	Static Y Axis:step=8192
+0x10FFA	2D	8x1	uint16	3	False	0	16	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x10FFA_2D_IMPL_uint16_8x1 [RAW]	Static Y Axis:step=8192
+0x1100A	2D	32x1	uint16	32	False	0	46	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x1100A_2D_AXIS_uint16_32x1 [RAW]	Y Axis:0x10EEA(Raw_UWORD)
+0x1104A	2D	32x1	uint16	12	False	0	48	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x1104A_2D_AXIS_uint16_32x1 [RAW]	Y Axis:0x10F2A(Raw_UWORD)
+0x1108A	2D	8x1	uint16	2	True	0	16	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x1108A_2D_IMPL_uint16_8x1 [CONST]	Static Y Axis:step=8192
+0x1109A	2D	16x1	uint16	19	False	0	30	True	m4r_quarantined_raw	Raw_UWORD	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x1109A_2D_IMPL_uint16_16x1 [M4R-QUARANTINED:ip_tia_mes]	Static Y Axis:step=4096
+0x110DA	2D	8x1	uint16	16	False	0	16	True	m4r_quarantined_raw	Raw_UWORD	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x110DA_2D_AXIS_uint16_8x1 [M4R-QUARANTINED:Ctp_sta_off_ofs]	Y Axis:0x0FC40(Raw_UWORD)
+0x11744	3D	16x16	uint16	2	True	0	8	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x11744_3D_AXIS_uint16_16x16 [CONST]	Y Axis:0x1293E(Raw_UWORD) | X Axis:0x1295E(Raw_UWORD)
+0x11944	3D	8x8	uint16	2	True	0	33	False	const_surface	Raw_UWORD	[System & Non-Tunable // Constant Surfaces]	RAW_0x11944_3D_AXIS_uint16_8x8 [CONST]	Y Axis:0x129DE(Raw_UWORD) | X Axis:0x129CE(Raw_UWORD)
+0x11BC4	3D	16x16	uint16	180	False	0	455	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x11BC4_3D_AXIS_uint16_16x16 [RAW]	Y Axis:0x1298E(Raw_UWORD) | X Axis:0x129AE(Raw_UWORD)
+0x11FC4	3D	16x16	uint16	159	False	0	445	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x11FC4_3D_AXIS_uint16_16x16 [RAW]	Y Axis:0x128AE(Axis_Raw) | X Axis:0x129EE(Raw_UWORD)
+0x121C4	3D	16x16	uint16	103	False	403	408	False	el13a_active_diff_raw	Raw_UWORD	Active Tuned Surfaces // EL13A Sister-ROM Diffs	RAW_0x121C4_3D_AXIS_uint16_16x16 [EL13A-DIFF]	Y Axis:0x128DE(Raw_UWORD) | X Axis:0x12E18(Raw_UWORD)
+0x128FE	2D	32x1	uint16	47	False	0	63	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x128FE_2D_AXIS_uint16_32x1 [RAW]	Y Axis:0x12D58(Raw_UWORD)
+0x12A0E	2D	16x1	uint16	10	False	0	29	True	m4r_quarantined_raw	Raw_UWORD	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x12A0E_2D_IMPL_uint16_16x1 [M4R-QUARANTINED:Ctp_tco_clos_it_t]	Static Y Axis:step=4096
+0x12A2E	2D	16x1	uint16	8	False	0	30	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x12A2E_2D_IMPL_uint16_16x1 [RAW]	Static Y Axis:step=4096
+0x12A4E	2D	16x1	uint16	17	False	13	32	False	el13a_active_diff_raw	Raw_UWORD	Active Tuned Surfaces // EL13A Sister-ROM Diffs	RAW_0x12A4E_2D_AXIS_uint16_16x1 [EL13A-DIFF]	Y Axis:0x12C3E(Raw_UWORD)
+0x12B0E	2D	8x1	uint16	9	False	0	16	True	m4r_quarantined_raw	Raw_UWORD	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x12B0E_2D_AXIS_uint16_8x1 [M4R-QUARANTINED:Ctp_owe_toil]	Y Axis:0x1297E(Raw_UWORD)
+0x12B5E	2D	16x1	uint16	18	False	0	32	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x12B5E_2D_AXIS_uint16_16x1 [RAW]	Y Axis:0x12B7E(Raw_UWORD)
+0x12C7E	2D	32x1	uint16	12	False	0	62	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x12C7E_2D_AXIS_uint16_32x1 [RAW]	Y Axis:0x12B9E(Raw_UWORD)
+0x12CBE	2D	32x1	uint16	32	False	0	49	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x12CBE_2D_AXIS_uint16_32x1 [RAW]	Y Axis:0x12BDE(Raw_UWORD)
+0x12D18	2D	16x1	uint16	17	False	13	32	False	el13a_active_diff_raw	Raw_UWORD	Active Tuned Surfaces // EL13A Sister-ROM Diffs	RAW_0x12D18_2D_AXIS_uint16_16x1 [EL13A-DIFF]	Y Axis:0x12C3E(Raw_UWORD)
+0x12D58	2D	32x1	uint16	38	False	0	63	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x12D58_2D_AXIS_uint16_32x1 [RAW]	Y Axis:0x128FE(Raw_UWORD)
+0x12D98	2D	16x1	uint16	19	False	0	32	True	m4r_quarantined_raw	Raw_UWORD	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x12D98_2D_IMPL_uint16_16x1 [M4R-QUARANTINED:ip_tia_mes]	Static Y Axis:step=4096
+0x14EE2	2D	8x1	uint8	6	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x14EE2_2D_AXIS_uint8_8x1 [RAW]	Y Axis:0x14EDA(Axis_Raw)
+0x14FDC	2D	8x1	uint16	9	False	0	13	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x14FDC_2D_AXIS_uint16_8x1 [RAW]	Y Axis:0x14FCC(Raw_UWORD)
+0x14FFC	2D	8x1	uint16	9	False	0	16	False	raw_structural	Raw_UWORD	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x14FFC_2D_AXIS_uint16_8x1 [RAW]	Y Axis:0x14FEC(Raw_UWORD)
+0x1501C	2D	8x1	uint16	6	False	0	14	True	m4r_quarantined_raw	Raw_UWORD	M4R Cross-Arch Quarantined Leads (Raw Only)	RAW_0x1501C_2D_IMPL_uint16_8x1 [M4R-QUARANTINED:Ctd_inj_efy_dz]	Static Y Axis:step=8192
+0x154D0	2D	8x1	uint8	5	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x154D0_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x154D8	2D	8x1	uint8	5	False	0	8	False	raw_structural	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	RAW_0x154D8_2D_IMPL_uint8_8x1 [RAW]	Static Y Axis:step=32
+0x0848A	1D	1x1	uint8	1	False	1	1	False	target_verified	Percent_ThrottleReduction	Electronic Throttle Control//Throttle Control Decel	QDSPT Reduction Rate (Drive) - mDDSHPTD [SH7058-TARGET] (0x0848A)	
+0x0848B	1D	1x1	uint8	1	False	1	1	False	target_verified	Percent_ThrottleReduction	Electronic Throttle Control//Throttle Control Decel	QDSPT Reduction Rate (Neutral) - mDDSHPTN [SH7058-TARGET] (0x0848B)	
+0x08550	1D	1x1	uint8	1	False	0	1	False	target_verified	Temp_Coolant_Min	Electronic Throttle Control//Throttle Control Decel	DSPT Prohibition Coolant Temperature - mDSHCUT [SH7058-TARGET] (0x08550)	
+0x08231	1D	1x1	uint8	1	False	0	1	False	sh7058_consensus	Raw_UBYTE	Electronic Throttle Control//Main	Integrator Lower Limit A [SH7058-CONSENSUS] (0x08231)	
+0x082E0	1D	1x1	uint8	1	False	0	1	False	sh7058_consensus	Raw_UBYTE	Electronic Throttle Control//Main	Gate Threshold B [SH7058-CONSENSUS] (0x082E0)	
+0x082E1	1D	1x1	uint8	1	False	0	1	False	sh7058_consensus	Raw_UBYTE	Electronic Throttle Control//Main	Set Threshold B [SH7058-CONSENSUS] (0x082E1)	
+0x08367	1D	1x1	uint8	1	False	0	1	False	sh7058_consensus	Raw_UBYTE	Unassigned//Scalars	Input Filter Coefficient k/128 [SH7058-CONSENSUS] (0x08367)	
+0x083A4	1D	1x1	uint8	1	False	0	1	False	sh7058_consensus	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	Unknown Count or Flag [SH7058-CONSENSUS] (0x083A4)	
+0x083B8	1D	1x1	uint8	1	False	0	1	False	sh7058_consensus	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	Unknown Threshold 83B8 [SH7058-CONSENSUS] (0x083B8)	
+0x0841D	1D	1x1	uint8	1	False	0	1	False	target_verified	Raw_UBYTE	Ignition Timing // Main	OBD 0x0E Ignition Timing Baseline Constant (112 - FFFF85CB) [SH7058-TARGET] (0841D)	
+0x08435	1D	1x1	uint8	1	False	0	1	False	sh7058_consensus	Raw_UBYTE	Electronic Throttle Control//Main	Actuator Command Offset Minus [SH7058-CONSENSUS] (0x08435)	
+0x08485	1D	1x1	uint8	1	False	0	1	False	sh7058_consensus	Raw_UBYTE	Unassigned//Scalars	Init-Copied Scalar to FFFF36C1 [SH7058-CONSENSUS] (0x08485)	
+0x085E0	1D	1x1	uint8	1	False	0	1	False	sh7058_consensus	Raw_UBYTE	Unassigned//Scalars	Input Threshold vs FFFF84B5 [SH7058-CONSENSUS] (0x085E0)	
+0x08620	1D	1x1	uint8	1	False	0	1	False	sh7058_consensus	Raw_UBYTE	Unresolved Dynamic Surfaces (SH7058 Raw)	Unknown Threshold 8620 [SH7058-CONSENSUS] (0x08620)	
+0x08808	1D	1x1	uint8	1	False	0	1	False	sh7058_consensus	Raw_UBYTE	Electronic Throttle Control//Main	Gate Threshold A [SH7058-CONSENSUS] (0x08808)	
+0x08809	1D	1x1	uint8	1	False	0	1	False	sh7058_consensus	Raw_UBYTE	Electronic Throttle Control//Main	Set Threshold A [SH7058-CONSENSUS] (0x08809)	
+0x0892D	1D	1x1	uint8	1	False	0	1	False	sh7058_consensus	Raw_UBYTE	Unassigned//Scalars	Input Qualifier Minimum [SH7058-CONSENSUS] (0x0892D)	
+0x08A9B	1D	1x1	uint8	1	False	0	1	False	sh7058_consensus	Raw_UBYTE	Electronic Throttle Control//Main	Actuator Command Active Limit [SH7058-CONSENSUS] (0x08A9B)	
+0x08B22	1D	1x1	uint8	1	False	0	1	False	sh7058_consensus	Raw_UBYTE	Unassigned//Scalars	Input Valid Lower Bound x128 [SH7058-CONSENSUS] (0x08B22)	
+0x08E5B	1D	1x1	uint8	1	False	0	1	False	sh7058_consensus	Raw_UBYTE	Electronic Throttle Control//Main	Actuator Command Offset Plus [SH7058-CONSENSUS] (0x08E5B)	
+0x0924E	1D	1x1	uint16	2	False	0	1	False	sh7058_consensus	Raw_UWORD	Electronic Throttle Control//Dashpot	QDSPT Enable Factor [SH7058-CONSENSUS] (0x0924E)	
+0x092C4	1D	1x1	uint16	2	False	0	1	False	sh7058_consensus	Raw_UWORD	Electronic Throttle Control//Dashpot	QDSPT APO Compensation Threshold [SH7058-CONSENSUS] (0x092C4)	

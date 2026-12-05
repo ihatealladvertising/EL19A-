@@ -1,9 +1,9 @@
 # EL19A Definition Progress Policy
 
-**Status:** USER-DIRECTED — PERMANENT OPERATING RULE  
-**Effective:** 2026-11-29  
+**Status:** USER-DIRECTED — ACTIVE OPERATING RULE (Profile: `dec5-shift`; `pre-dec5-conservative` in §§1–8 remains preserved and re-implementable per [`CONTROL/DEC5_SHIFT_AND_PROTOCOL_PROFILES.md`](DEC5_SHIFT_AND_PROTOCOL_PROFILES.md))  
+**Effective:** 2026-11-29 (Amended 2026-12-05: **Dec 5 Shift** — Finite-Space & SH7058-Consensus Override)  
 **Target:** Nissan EL19A / MR18DE MT / SH7058 / FID `8CMCKRN5`  
-**Authority:** This policy operationalizes the current programme direction in `CONTROL/active_work_orders.md`. It governs ChatGPT/coordinator decisions and all definition-building/review work. It supersedes any stricter assistant-imposed proof threshold that would delay a structurally supportable definition increment.
+**Authority:** This policy operationalizes the current programme direction. It governs ChatGPT/coordinator decisions and all definition-building/review work. Under the active `dec5-shift` profile (§9), it supersedes stricter proof thresholds that delayed tunable outputs; to run or restore the strict target-only `pre-dec5-conservative` protocol (§§1–8, `EL19A_release1_conservative_v17.xml`), follow [`CONTROL/DEC5_SHIFT_AND_PROTOCOL_PROFILES.md`](DEC5_SHIFT_AND_PROTOCOL_PROFILES.md).
 
 ## 1. Primary rule: advance the definition before pursuing complete understanding
 
@@ -73,8 +73,20 @@ Apply this higher bar selectively to the highest-value objects and claims. Do no
 
 ## 8. The governing question
 
-At every decision point, choose the highest-confidence representation that can be published **now**:
+At every decision point, choose the highest-confidence tunable representation that can be defended **now**:
 
-**confirmed physical meaning → provisional family/category → raw target calibration object → candidate-only inventory → HOLD only for a concrete structural/integrity defect.**
+**confirmed physical meaning (`[PROVEN]`) → multi-signal SH7058 consensus (`[SH7058-CONSENSUS]` / `[P]`) → raw target calibration object → candidate-only inventory → HOLD only for a concrete structural/integrity defect.**
 
-Never promote uncertainty into fact. Never demote uncertainty into an excuse for inaction.
+Never promote uncertainty into fact. Never use "incomplete end-to-end trace" as an excuse to strip working names, axes, or conversions back to raw hex.
+
+---
+
+## 9. 2026-12-05 Manager Override: Finite-Space Elimination & SH7058-Consensus Promotion
+
+**Why this override exists:** Strict end-to-end-trace gating stalled published definitions (`CALIBRATIONS/EL19A_release1_conservative_v10.xml`: `2/286` non-raw axes, `10/260` non-raw data scalings; `CALIBRATIONS/EL19A_M4R_master_tree_v1.xml`: `2/434` non-raw axes, `10/441` non-raw data scalings; `tools/romraider_xml_export.py` milestone output: `target_verified_count=0`), leaving `EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.md` (`166` 541-corpus exact payload donors, `112` V6 monotonic brackets) and `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/PROFILED_DONOR_VERSA_MATCHES_2026-12-03_QA_V1.md` (`105` exact+axis matches in `23710-EE310`, `74` in Qashqai, `57` in Juke, `37` in `CF48D`) unused. Because EL19A (`VERSA f501.bin`) is a **finite 1 MiB calibration space**, theorizing plus elimination is explicitly authorized to build a complete, confidently defendable tunable definition.
+
+1. **Authorize `INCLUDE_CONSENSUS` (`[SH7058-CONSENSUS]` / `[P]`):** When a target-verified structure aligns without contradiction across **multiple same-architecture SH7058 signals**—specifically exact payload / same-helper / same-geometry matches in `23710-EE310`, `23710-8W83B`, `23710-EL13A`, `CF48D`, `64811000p2_m.a2l`, `RFCC_2XHK19BDF1.a2l`, or `NissanDefinitions-master.zip`, corroborated by compatible `WO70046` monotonic brackets and compatible target caller width/shift arithmetic—promote the candidate **functional name, `COMPU_METHOD` scaling, and axes** into working RomRaider XMLs with a transparent `[SH7058-CONSENSUS]` / `[P]` tag (keeping `is_target_proof=False` in provenance metadata and leaving immutable baselines untouched). Do **not** strip such consensus tables back to `Raw_UBYTE` / `Axis_Raw`.
+2. **Ban cross-architecture M4R EMS3110 shape-only promotion:** Per `EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/M4R_EL19A_RELATIONAL_TRIAGE_V1.md`, M4R Pearson (`r >= 0.990`) / value-shape-only candidates matched `0/44` declared axes and stamped `25` flat/unrelated EL19A tables with `id_knks_thd_add` (`82` under `Knock & Misfire Control`) in `EL19A_M4R_master_tree_v1.xml`. Cross-arch M4R shape similarity is prohibited from naming or categorizing EL19A XML tables unless the donor's own declared `AXIS_PTS_REF` AND SH7058 target evidence agree.
+3. **1-hop RAM snapshot-alias & helper-shift axis propagation:** `sub_20DCE` (`0x020EF0` calling `0x021F3C` for 96B, `0x020F08` calling `0x021FFC` for 40B) mirrors live OBD/Consult RAM banks (`0xFFFF85C4 -> 0xFFFF859C`, `0xFFFF8534 -> 0xFFFF84D4`, `0xFFFF84A4 -> 0xFFFF849A`). Propagate verified PID domains across these bank mirrors plus helper shift multipliers (`×1`, `×4` / `shll2`, `×16`) directly in tooling and XML definitions to unlock RPM (`50/25/12.5/3.125 RPM/LSB`), Absolute Load (`x*0.78125%`), and Temperature axes across dependent tables without repeating per-table traces.
+4. **Finite-space elimination & sink-first ordering:** Shrink the active tuning surface by quarantining `[CONST/FLAT]` (`0x00`/`0xFF`/`0x8000`) tables, DTC/handler slots, descriptor blocks (`0x09A66`), and CID tables; diff `EL19A` (MT) vs `23710-8W83B` (AT) and `23710-EL13A` (CVT) to isolate MT/Rev-Hang/dashpot logic; and close out core Fuel, Ignition (`0x470CE`/`FFFF85CB -> 0x9B2E/0x9C2E`), VTC, and ETC (`QH0`/`TVO`/`sub_36A26`) maps backward from OBD/actuator sinks before touching internal 1-bit status flags.
+

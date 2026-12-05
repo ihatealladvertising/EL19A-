@@ -76,6 +76,7 @@ def resolve_candidate_evidence(
     *,
     implicit_grids: Optional[Dict[str, dict]] = None,
     target_verified_semantics: Optional[Dict[str, dict]] = None,
+    sh7058_consensus: Optional[Dict[str, dict]] = None,
 ) -> dict:
     """
     Resolve per-candidate confidence cleanly across four independent dimensions.
@@ -85,6 +86,7 @@ def resolve_candidate_evidence(
     code_twins = (crossref_matches or {}).get("code_twin_matches", [])
     has_code_twin = bool(code_twins)
     verified_map = {k.upper(): v for k, v in (target_verified_semantics or {}).items()}
+    consensus_map = {k.upper(): v for k, v in (sh7058_consensus or {}).items()}
     impl_grids = implicit_grids or catalogue.get("implicit_grids") or {}
 
     # Build quick lookup from axis_id -> axis metadata and detect shared-axis usage
@@ -145,12 +147,19 @@ def resolve_candidate_evidence(
 
         # 4) Semantic confidence (STRICT barrier: donor hits never equal target verification)
         verified_entry = verified_map.get(addr_key)
+        cons_entry = consensus_map.get(addr_key)
+        cons_quarantined = bool(
+            cons_entry
+            and (cons_entry.get("quarantined_m4r") or cons_entry.get("quarantine_reason"))
+        )
         donor_names = sorted(
             {h.get("name") for h in xml_hits + a2l_hits if h.get("name")}
             | {p.get("table_name") or p.get("name") for p in pay_hits if p.get("table_name") or p.get("name")}
         )
         if verified_entry is not None:
             semantic_conf = "target_verified"
+        elif cons_entry is not None and not cons_quarantined:
+            semantic_conf = "sh7058_consensus_lead"
         elif donor_names or nontriv_pay:
             semantic_conf = "provisional_donor_lead"
         else:
@@ -163,6 +172,8 @@ def resolve_candidate_evidence(
             export_elig = "hold_for_conflict"
         elif semantic_conf == "target_verified":
             export_elig = "eligible_verified"
+        elif semantic_conf == "sh7058_consensus_lead":
+            export_elig = "eligible_sh7058_consensus"
         elif crossref_conf == "donor_conflict":
             export_elig = "eligible_raw_with_conflict_note"
         elif semantic_conf == "provisional_donor_lead":
@@ -226,6 +237,8 @@ def resolve_candidate_evidence(
             "axes": axis_descriptors,
             "call_pcs": cand.get("call_pcs", []),
             "target_verified": verified_entry,
+            "sh7058_consensus": cons_entry,
+            "m4r_quarantined": cons_quarantined,
             "donor_leads": {
                 "xml_hits": xml_hits,
                 "a2l_hits": a2l_hits,
@@ -267,6 +280,44 @@ def _table_type_for_helper_kind(kind: str, dim1: int, dim2: int) -> str:
     return "2D"
 
 
+PROTOCOL_PRE_DEC5_CONSERVATIVE = "pre-dec5-conservative"
+PROTOCOL_DEC5_SHIFT = "dec5-shift"
+VALID_PROTOCOL_PROFILES = (PROTOCOL_PRE_DEC5_CONSERVATIVE, PROTOCOL_DEC5_SHIFT)
+
+
+def resolve_protocol_profile(
+    protocol_profile: Optional[str],
+    allow_sh7058_consensus: bool = False,
+    separate_const_flat: bool = False,
+) -> Tuple[str, bool, bool]:
+    """Resolve effective protocol mode (`pre-dec5-conservative` vs `dec5-shift`).
+
+    - `pre-dec5-conservative`: strict target-only scaling/naming gate; rejects
+      conflicting `--allow-sh7058-consensus` or `--separate-const-flat`.
+    - `dec5-shift`: enables SH7058 consensus promotion and `[CONST/FLAT]` separation.
+    - `None`: preserves historical flag behavior (`pre-dec5-conservative` by default).
+    """
+    if protocol_profile == PROTOCOL_PRE_DEC5_CONSERVATIVE:
+        if allow_sh7058_consensus or separate_const_flat:
+            raise ValueError(
+                "protocol_profile='pre-dec5-conservative' cannot be combined with "
+                "allow_sh7058_consensus=True or separate_const_flat=True"
+            )
+        return PROTOCOL_PRE_DEC5_CONSERVATIVE, False, False
+    if protocol_profile == PROTOCOL_DEC5_SHIFT:
+        return PROTOCOL_DEC5_SHIFT, True, True
+    if protocol_profile is not None:
+        raise ValueError(
+            f"Unsupported protocol_profile={protocol_profile!r}; "
+            f"expected one of {VALID_PROTOCOL_PROFILES}"
+        )
+    if allow_sh7058_consensus and separate_const_flat:
+        return PROTOCOL_DEC5_SHIFT, True, True
+    if not allow_sh7058_consensus and not separate_const_flat:
+        return PROTOCOL_PRE_DEC5_CONSERVATIVE, False, False
+    return "custom", allow_sh7058_consensus, separate_const_flat
+
+
 def generate_romraider_preview(
     catalogue: dict,
     resolution: dict,
@@ -274,6 +325,9 @@ def generate_romraider_preview(
     rom_bytes: Optional[bytes] = None,
     romid_override: Optional[dict] = None,
     allow_provisional_donor_names: bool = False,
+    allow_sh7058_consensus: bool = False,
+    separate_const_flat: bool = False,
+    protocol_profile: Optional[str] = None,
     skip_trivial: bool = False,
 ) -> Tuple[str, dict, dict, dict]:
     """
@@ -283,6 +337,11 @@ def generate_romraider_preview(
       3. `validation_report`
       4. `unresolved_report`
     """
+    effective_profile, allow_sh7058_consensus, separate_const_flat = resolve_protocol_profile(
+        protocol_profile,
+        allow_sh7058_consensus=allow_sh7058_consensus,
+        separate_const_flat=separate_const_flat,
+    )
     manifest = catalogue.get("manifest", {})
     inp = manifest.get("input", {})
     decoded_sha = inp.get("decoded_rom_sha256")
@@ -365,6 +424,8 @@ def generate_romraider_preview(
         # Tier D / unknown objects strictly use raw names & Raw_* scaling.
         # Even if allow_provisional_donor_names=True, donor hypotheses use [PROVISIONAL] tag and STILL keep Raw_* scaling!
         v_sem = entry.get("target_verified")
+        c_sem = entry.get("sh7058_consensus")
+        c_quarantined = bool(entry.get("m4r_quarantined") or (c_sem and c_sem.get("quarantined_m4r")))
         name_source = "raw_placeholder"
         if v_sem is not None:
             base_name = v_sem.get("name") or f"VERIFIED_{addr_hex}"
@@ -376,7 +437,20 @@ def generate_romraider_preview(
                 if scaling_name not in declared_scalings:
                     declared_scalings[scaling_name] = dict(custom_sc)
                     ET.SubElement(rom_el, "scaling", {k: str(v) for k, v in custom_sc.items()})
-        elif allow_provisional_donor_names and entry["semantic_confidence"] == "provisional_donor_lead":
+        elif allow_sh7058_consensus and c_sem is not None and not c_quarantined:
+            suffix = c_sem.get("tag_suffix")
+            if suffix is None:
+                suffix = " [SH7058-CONSENSUS]"
+            base_name = f"{c_sem.get('name') or f'CONSENSUS_{addr_hex}'}{suffix}"
+            category = c_sem.get("category") or "SH7058 Consensus Leads"
+            name_source = "sh7058_consensus"
+            custom_sc = c_sem.get("scaling")
+            if isinstance(custom_sc, dict) and custom_sc.get("name"):
+                scaling_name = custom_sc["name"]
+                if scaling_name not in declared_scalings:
+                    declared_scalings[scaling_name] = dict(custom_sc)
+                    ET.SubElement(rom_el, "scaling", {k: str(v) for k, v in custom_sc.items()})
+        elif allow_provisional_donor_names and entry["semantic_confidence"] == "provisional_donor_lead" and not c_quarantined:
             xh = entry["donor_leads"]
             cand_names = (
                 [h["name"] for h in xh.get("xml_hits", []) if h.get("name")]
@@ -396,9 +470,12 @@ def generate_romraider_preview(
                 category = "Raw Discovered Tables (Conflicting Donor Leads)" if xh.get("conflicts") else "Raw Discovered Tables"
         else:
             base_name = f"RAW_{addr_hex}_{geom.get('helper_kind', 'TBL')}_{etype}_{geom.get('dim1')}x{geom.get('dim2')}"
-            category = "Raw Discovered Tables"
+            category = "M4R Shape-Only Quarantined (Raw Only)" if c_quarantined else "Raw Discovered Tables"
 
-        # Flag shared-axis linkage clearly on category
+        if separate_const_flat and distinct_vals is not None and distinct_vals <= 2 and v_sem is None:
+            category = "[System & Non-Tunable // Constant Surfaces]"
+
+        # Flag shared-axis linkage clearly on name
         if any((ax.get("shared_consumers") or 0) > 1 for ax in entry.get("axes", [])):
             base_name = f"{base_name} [SHARED_AXIS]"
 
@@ -427,13 +504,23 @@ def generate_romraider_preview(
         tbl_el = ET.SubElement(rom_el, "table", t_attrs)
 
         # Emit axis children cleanly preserving explicit vs computed implicit-grid distinction
+        cons_axes = (c_sem.get("axes") or {}) if (allow_sh7058_consensus and c_sem and not c_quarantined) else {}
         for ax in entry.get("axes", []):
+            role = ax.get("role")
+            ax_ovr = cons_axes.get(role) or cons_axes.get(ax.get("address_hex", "")) or {}
             if ax.get("axis_origin") == "explicit_rom_axis":
                 ax_etype = ax.get("axis_type") if ax.get("axis_type") in RAW_SCALINGS else "uint8"
                 ax_sc = RAW_SCALINGS[ax_etype]["name"]
-                ax_role_tag = "X Axis" if (t_type == "3D" and ax["role"] == "axis1") else "Y Axis"
+                ax_sc_spec = ax_ovr.get("scaling")
+                if isinstance(ax_sc_spec, dict) and ax_sc_spec.get("name"):
+                    ax_sc = ax_sc_spec["name"]
+                    if ax_sc not in declared_scalings:
+                        declared_scalings[ax_sc] = dict(ax_sc_spec)
+                        ET.SubElement(rom_el, "scaling", {k: str(v) for k, v in ax_sc_spec.items()})
+                ax_role_tag = "X Axis" if (t_type == "3D" and role == "axis1") else "Y Axis"
+                ax_name = ax_ovr.get("name") or f"AXIS_{ax['address_hex']}"
                 ET.SubElement(tbl_el, "table", {
-                    "name": f"AXIS_{ax['address_hex']}",
+                    "name": ax_name,
                     "type": ax_role_tag,
                     "scaling": ax_sc,
                     "storageaddress": ax["address_hex"],
@@ -445,9 +532,9 @@ def generate_romraider_preview(
                 cnt = int(ax.get("count") or 1)
                 step = ax.get("axis_step") or 1
                 start = int(ax.get("axis_start") or 0)
-                st_type = "Static X Axis" if (t_type == "3D" and ax["role"] == "axis1") else "Static Y Axis"
+                st_type = "Static X Axis" if (t_type == "3D" and role == "axis1") else "Static Y Axis"
                 ax_el = ET.SubElement(tbl_el, "table", {
-                    "name": f"Implicit Grid (computed stub, orientation unverified)",
+                    "name": ax_ovr.get("name") or "Implicit Grid (computed stub, orientation unverified)",
                     "type": st_type,
                     "scaling": "Raw_UWORD",
                     "storagetype": "uint16",
@@ -491,6 +578,7 @@ def generate_romraider_preview(
     provenance_report = {
         "schema": SCHEMA_RESOLUTION_V1,
         "output_schema_version": DATA_MODEL_VERSION,
+        "protocol_profile": effective_profile,
         "target_rom_sha256": decoded_sha,
         "ecuid": ecuid,
         "xmlid": xmlid,
@@ -511,6 +599,7 @@ def generate_romraider_preview(
         rom_size=decoded_size or None,
         emitted_records=emitted_records,
     )
+    validation_report.setdefault("summary", {})["protocol_profile"] = effective_profile
     return xml_text, provenance_report, validation_report, unresolved_report
 
 
@@ -966,6 +1055,7 @@ def validate_romraider_xml(
 
     raw_count = sum(1 for r in (emitted_records or []) if r.get("semantic_confidence") == "unknown_raw_only")
     prov_count = sum(1 for r in (emitted_records or []) if r.get("semantic_confidence") == "provisional_donor_lead")
+    cons_count = sum(1 for r in (emitted_records or []) if r.get("semantic_confidence") == "sh7058_consensus_lead")
     ver_count = sum(1 for r in (emitted_records or []) if r.get("semantic_confidence") == "target_verified")
 
     return {
@@ -979,6 +1069,7 @@ def validate_romraider_xml(
             "declared_scaling_count": len(declared_scalings),
             "overlap_warning_count": len(warnings),
             "target_verified_count": ver_count,
+            "sh7058_consensus_lead_count": cons_count,
             "provisional_donor_lead_count": prov_count,
             "unknown_raw_only_count": raw_count,
         },
@@ -999,6 +1090,9 @@ def write_preview_bundle(
     *,
     rom_bytes: Optional[bytes] = None,
     allow_provisional_donor_names: bool = False,
+    allow_sh7058_consensus: bool = False,
+    separate_const_flat: bool = False,
+    protocol_profile: Optional[str] = None,
     skip_trivial: bool = False,
     strict: bool = True,
 ) -> dict:
@@ -1010,6 +1104,9 @@ def write_preview_bundle(
         resolution,
         rom_bytes=rom_bytes,
         allow_provisional_donor_names=allow_provisional_donor_names,
+        allow_sh7058_consensus=allow_sh7058_consensus,
+        separate_const_flat=separate_const_flat,
+        protocol_profile=protocol_profile,
         skip_trivial=skip_trivial,
     )
     if strict and not val["valid"]:
@@ -1539,6 +1636,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--out-dir", required=True, help="Output directory (never CALIBRATIONS/)")
     ap.add_argument("--stem", required=True, help="Filename stem for preview bundle")
     ap.add_argument("--allow-provisional-donor-names", action="store_true", help="Include [PROVISIONAL] donor table names (still keeps Raw scaling)")
+    ap.add_argument("--sh7058-consensus", help="Optional JSON map of SH7058 donor consensus / M4R quarantine entries keyed by address hex")
+    ap.add_argument("--allow-sh7058-consensus", action="store_true", help="Opt-in promotion of non-quarantined SH7058 consensus names & scalings")
+    ap.add_argument("--separate-const-flat", action="store_true", help="Route <=2-distinct-byte constant surfaces into [System & Non-Tunable // Constant Surfaces]")
+    ap.add_argument(
+        "--protocol-profile",
+        choices=list(VALID_PROTOCOL_PROFILES),
+        default=None,
+        help="Explicit export protocol preset (`pre-dec5-conservative` strict default vs `dec5-shift` consensus+quarantine)",
+    )
     ap.add_argument("--skip-trivial", action="store_true", help="Move <=2-distinct-byte constant blobs to unresolved report")
     ap.add_argument("--include-scalars", action="store_true", help="Emit classified 1D scalar <table/> entries from sh705x_semantic_context")
     ap.add_argument("--no-strict", action="store_true", help="Write preview bundle even if validation reports errors")
@@ -1546,6 +1652,11 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     if not args.catalogue and not args.rom:
         ap.error("Supply at least one of --catalogue or --rom")
+
+    if args.protocol_profile == PROTOCOL_PRE_DEC5_CONSERVATIVE and (
+        args.allow_sh7058_consensus or args.separate_const_flat
+    ):
+        ap.error("--protocol-profile pre-dec5-conservative cannot be combined with --allow-sh7058-consensus or --separate-const-flat")
 
     rom_bytes = load_any_rom(Path(args.rom)) if args.rom else None
     if args.catalogue:
@@ -1572,7 +1683,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             entry = cands_map.setdefault(addr_hex, {})
             entry.setdefault("a2l_same_address_hits", []).extend(leads)
 
-    resolution = resolve_candidate_evidence(catalogue, crossref)
+    sh7058_cons = json.loads(Path(args.sh7058_consensus).read_text(encoding="utf-8")) if args.sh7058_consensus else None
+    resolution = resolve_candidate_evidence(catalogue, crossref, sh7058_consensus=sh7058_cons)
     result = write_preview_bundle(
         Path(args.out_dir),
         args.stem,
@@ -1580,6 +1692,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         resolution,
         rom_bytes=rom_bytes,
         allow_provisional_donor_names=args.allow_provisional_donor_names,
+        allow_sh7058_consensus=args.allow_sh7058_consensus,
+        separate_const_flat=args.separate_const_flat,
+        protocol_profile=args.protocol_profile,
         skip_trivial=args.skip_trivial,
         strict=not args.no_strict,
     )

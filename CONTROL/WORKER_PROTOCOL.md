@@ -49,13 +49,13 @@ Workers may claim any `OPEN` (or legacy `RESERVED`) WO regardless of original wo
 
 All workers have the same execution and publication rights. No worker is confined to its historic slot or ID-allocation lane.
 
-## Permanent EL19A definition-progress override — user-directed
+## Active EL19A definition-progress override — Dec 5 Shift (user-directed, 2026-12-05)
 
-For all definition decisions, apply [`CONTROL/DEFINITION_PROGRESS_POLICY.md`](DEFINITION_PROGRESS_POLICY.md). This standing rule overrides any stricter interpretation that treats incomplete physical semantics as a reason to withhold an otherwise structurally established object or delay an incremental EL19A definition release.
+For all definition decisions under the active `dec5-shift` profile, apply [`CONTROL/DEFINITION_PROGRESS_POLICY.md`](DEFINITION_PROGRESS_POLICY.md) **§9 (Dec 5 Shift — Finite-Space & SH7058-Consensus Override)**. To re-implement or execute the prior strict target-proof `pre-dec5-conservative` protocol (§§1–8, `EL19A_release1_conservative_v17.xml`), follow [`CONTROL/DEC5_SHIFT_AND_PROTOCOL_PROFILES.md`](DEC5_SHIFT_AND_PROTOCOL_PROFILES.md). Do not unilaterally strip working `[SH7058-CONSENSUS]` names, scalings, or axes back to `Raw_UBYTE`/`Axis_Raw` while `dec5-shift` is active.
 
-Keep structural status, semantic confidence and practical tuneability separate. When structure is established, include the target object as raw or provisional if necessary; state uncertainty in its name/annotation and manifest. Donor correspondence and matching reader/helper/axis evidence may support a provisional family/category, but must not be presented as confirmed target units or subtype semantics.
+Keep structural status, semantic confidence and practical tuneability separate as metadata—never as a gate blocking useful display. Where target firmware proves structure and convergent **same-architecture SH7058** signals (`23710-EE310`, `23710-8W83B`, `23710-EL13A`, `CF48D`, `64811000p2_m.a2l`, `RFCC_2XHK19BDF1.a2l`, `STAGE3_EL19A_UNIFIED_LEADS`) align with compatible arithmetic, emit usable names, `COMPU_METHOD` scalings, and axes under explicit `[SH7058-CONSENSUS]` / `[P]` tags. Prohibit cross-architecture M4R EMS3110 shape-only transfers (`id_knks_thd_add`).
 
-A work order can stop at its own unresolved evidence boundary; that does not stop definition production. Record the boundary, then continue with the highest-confidence raw/provisional representation already justified. Do not guess, but do not turn the absence of a guess into inaction.
+A work order can stop at its own unresolved evidence boundary; that does not stop definition production or finite-space elimination. Record the boundary, propagate verified 1-hop `sub_20DCE` snapshot bank mirrors (`FFFF85C4->859C`, `FFFF8534->84D4`, `FFFF84A4->849A`), and move immediately to high-payoff Fuel/Ignition/VTC/ETC sinks or `EL19A` vs `8W83B`/`EL13A` diffs.
 
 ## Dual-deliverable ROM engineering objective
 
@@ -95,8 +95,8 @@ The first usable milestone is a supported SH7058 BIN producing a deterministic p
 ### Target facts and symbol hypotheses must remain separate
 
 - **Target structural facts** may be established from the target ROM bytes plus reproducible scanner/catalogue evidence: effective address and address-space mapping, element type/width/signedness, exact bounded extent, dimensions/geometry, byte order and payload identity. Full reader mechanics, query reconstruction, interpolation/clamp behavior and downstream consumer tracing are **not prerequisites** for a structurally supported raw/provisional entry.
-- **Reader/runtime enrichment** (exact caller, query source and transforms, search/interpolation/clamp mechanics, result staging and downstream consumer) is recorded when already available or when needed to resolve a structural conflict or establish a semantic claim. Do not trace every candidate merely to qualify it for raw/provisional inclusion.
-- **Donor hypotheses** include A2L names/units/conversions, sibling-ROM payload or shape matches, variant differences and external symbol associations. Retain source IDs/hashes and match basis. Exact-payload and same-geometry donor matches are corroborating confidence signals, not mandatory inclusion gates; they cannot populate target-side names, units, physical axes or scaling as proven facts.
+- **Reader/runtime enrichment & snapshot aliases** (`sub_20DCE`: `0x021F3C` 96B copy `FFFF8534->84D4`, `0x021FFC` 40B copy `FFFF85C4->859C` and `FFFF84A4->849A`, plus reader helper shifts `×1`/`×4`/`×16`) apply across all maps/curves reading those mirrored structs; do not re-trace individual tables once the bank producer is proven.
+- **Donor hypotheses & SH7058 consensus** separate provenance (`is_target_proof=False` in index/JSON reports) from XML usability: multi-signal **same-architecture SH7058** consensus (exact twin + A2L bracket + compatible width/shift math) IS eligible to populate working XML names, units, axes, and scalings under `[SH7058-CONSENSUS]` / `[P]`, whereas cross-architecture M4R Pearson shape-only matches must not be promoted into EL19A XML semantics.
 - Preserve duplicate declarations, competing geometries, unresolved references and unsupported metadata. Use null/unresolved states rather than guessed values.
 - A helper call, candidate base or donor match does not alone prove a complete table structure. Verify the target-byte extent and geometry, preserve conflicts, and retain the limitations of nearest-prologue caller candidates or bounded register-window heuristics.
 
@@ -123,7 +123,7 @@ A table should be described as **practically tuneable** only when the intended o
 - Route routine extraction/caller/reader tasks to whichever worker is available and capable; do not reserve such work to one slot.
 - Do not use FIFO or one-task-per-lane limits. Keep one active owner per WO; independent WOs may be executed in parallel by available workers.
 
-The 1D scalar/limiter sweep over `0x7800–0x9B00` remains complete under WO65090. Do not repeat it. Reuse existing reader indexes, helper crosswalks, maps, curves, Findings records and prior bounded negatives.
+The 1D scalar/limiter sweep over `0x7800–0x9B00` remains complete under WO65090. Do not repeat it. Likewise, do not open repetitive micro-WOs on documented dead ends (`EVIDENCE/outside_investigation_blocker_hints.md`): double-scaled `w`/`l` displacements in `EVIDENCE/WO65118_ram_byte_bit_xref.tsv` (`4,822/22,308` rows), `off_808B4` out-of-bounds slots (`> 0xC5`), `0xFFFF1800` Flash-buffer vs struct-base confusion, or `EM43A` Q4 `0xFF` padding (`0xC8000..0xFFFFF`). Reuse existing reader indexes, helper crosswalks, `sub_20DCE` snapshot mirrors, `EL19A` vs `8W83B`/`EL13A` diffs, Findings records, and prior bounded negatives.
 
 ## Findings and reconciliation — proportionate, not ceremonial
 

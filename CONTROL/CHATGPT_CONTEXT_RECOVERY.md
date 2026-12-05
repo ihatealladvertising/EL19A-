@@ -5,27 +5,27 @@
 ## Mandatory recovery sequence
 
 1. Read current `CONTROL/WO*.md` discovery from remote `main`. `CONTROL/active_work_orders.md` is a protected, empty legacy FIFO artifact and is not a work-selection gate under the flat-pool policy.
-2. Run `python tools/wo_registry.py discover-open` when a local checkout is available; otherwise inspect current `CONTROL/WO*.md` files on remote `main`. Choose from structured `OPEN` WOs according to user priority and real hard prerequisites; legacy `RESERVED` WOs remain claimable during migration. Claim by publishing `IN_PROGRESS` plus a unique owner to `main` before investigation. Treat another owner's `IN_PROGRESS` as owned and do not duplicate it. Legacy/unstructured entries are historical candidates requiring source reconciliation, not confirmed live assignments. Recent sequence `WO90037`–`WO90039` is CLOSED; verify the published evidence before starting any related follow-on work.
+2. Run `python tools/wo_registry.py discover-open` when a local checkout is available; otherwise inspect current `CONTROL/WO*.md` files on remote `main`. Choose from structured `RESERVED` WOs according to user priority and real hard prerequisites. Treat `IN_PROGRESS` as owned and do not duplicate it. Legacy/unstructured entries are historical candidates requiring source reconciliation, not confirmed live assignments. Recent sequence `WO90037`–`WO90039` is CLOSED; verify the published evidence before starting any related follow-on work.
 3. Read this file and `CONTROL/WORKER_PROTOCOL.md` for operating rules.
 4. Read `FINDINGS/INDEX.md` and `FINDINGS/README.md` for the current technical-knowledge authority and migration state.
 5. Read the relevant current WO report(s) and cited dependencies only as needed. Distinguish hard prerequisites from optional context.
-6. Read the relevant calibration inventory and XML baseline/build manifest before definition work. Do not infer current state from `PROJECT_STATE.md` unless its synchronization block is current; it may be historical.
-7. For technical questions, follow finding IDs to their source WOs/evidence. Chat summaries and memory are navigation aids, never technical authority.
+6. Read the relevant calibration inventory and XML baseline/build manifest before definition work, and enforce `CONTROL/DEFINITION_PROGRESS_POLICY.md` **§9 (2026-12-05 Finite-Space & SH7058-Consensus Override)**. Do not infer current state from `PROJECT_STATE.md` unless its synchronization block is current; it may be historical.
+7. For technical questions, follow finding IDs to their source WOs/evidence, and check `EVIDENCE/outside_investigation_blocker_hints.md` before launching any trace so known tool/address traps are not repeated. Chat summaries and memory are navigation aids, never technical authority.
 
 Read `CONTROL/PROJECT_KNOWLEDGE_PROCESS_REVIEW.md` as part of recovery; its latest entry records known documentation gaps, contradictions, method changes and fresh-session test results. The review log is a diagnostic aid, not a substitute for the live register or findings index.
 
-## ChatGPT default operating mode
+## Dec 5 Shift active defaults (effective 2026-12-05 — switchable per `CONTROL/DEC5_SHIFT_AND_PROTOCOL_PROFILES.md`)
 
-For queue/progress inquiries, refresh `main` and report the actual current structured WO states, owners, recent completed outputs, blockers and next available task. Do not infer state from chat memory. For an outside evaluation, reconcile it against current artifacts and findings before generating tasks; update existing WOs when they already cover the work and create only non-duplicative bounded WOs for genuine gaps.
-
-When the user has not supplied a new evaluation, continue the programme rather than waiting for one: on execution/continuation requests, select the highest-value available task under user priorities and perform as much as practical directly. Every substantial ChatGPT increment must have an existing or newly created WO, a published claim, a concrete stop condition and a durable checkpoint. Trivial status answers need no new WO.
-
-Use local agents only for tasks that require a complete local workspace. After their outputs return, ChatGPT resumes as integrator: verify the returned provenance and execution evidence, reconcile it against source and current `main`, fix or integrate what is practical, and continue in the same parent objective through a separately bounded WO when needed. An agent handoff is not programme completion.
+Unless explicitly instructed by the user to re-implement **`pre-dec5-conservative`** (per `CONTROL/DEC5_SHIFT_AND_PROTOCOL_PROFILES.md`, which preserves `EL19A_release1_conservative_v17.xml` and `romraider_xml_export.py --protocol-profile pre-dec5-conservative`), a fresh session operates under the **`dec5-shift`** profile and MUST advance the EL19A tunable definition and Comparison Kit along these active decisions rather than drifting silently into raw-only paralysis:
+- **Never strip tunable consensus back to `Raw_UBYTE`/`Axis_Raw`:** `v10` (`2/286` non-raw axes) and `romraider_xml_export.py` strict defaults (`target_verified_count=0`) stalled because donor/SH7058 consensus was blocked behind end-to-end trace gates. Promote convergent same-architecture SH7058 names, `COMPU_METHOD` scalings, and axes under `[SH7058-CONSENSUS]` / `[P]` per `CONTROL/DEFINITION_PROGRESS_POLICY.md` §9 (into the separate `EL19A_SH7058_tunable_v*.xml` track, leaving `EL19A_release1_conservative_v*` untouched).
+- **Prioritize SH7058 twins over cross-arch M4R Pearson matches:** Do NOT stamp M4R (`RD9A0200_INV.A2L` / `RD96C000_INV.A2L`) shape-only labels (`id_knks_thd_add`, `0/44` axis matches) onto EL19A tables. Use `23710-EE310`, `23710-8W83B`, `23710-EL13A`, `CF48D`, `64811000p2_m.a2l`, `RFCC_2XHK19BDF1.a2l`, and `STAGE3_EL19A_UNIFIED_LEADS`.
+- **Use `sub_20DCE` snapshot bank mirrors in axis resolution:** `0x020EF0` (`0x021F3C`, 96B) and `0x020F08` (`0x021FFC`, 40B) mirror live OBD/Consult banks (`FFFF85C4->859C`, `FFFF8534->84D4`, `FFFF84A4->849A`). Propagate PID domains + helper multipliers (`×1`, `×4`, `×16`) across dependent tables instead of filing per-table axis WOs (`EVIDENCE/EL19A_SNAPSHOT_AND_QUERY_DOMAIN_MAP_V1.md`).
+- **Avoid documented dead-end micro-WOs:** Do NOT chase `WO65118_ram_byte_bit_xref.tsv` double-scaled `w`/`l` EAs (`4,822/22,308` rows), `off_808B4` OOB slots (`> 0xC5`), `0xFFFF1800` Flash-buffer vs struct-base confusion, or Q4 `0xFF` padding (`0xC8000..0xFFFFF`, 5 non-`FF` bytes). Use finite-space elimination (`[CONST/FLAT]` quarantine, `EL19A` MT vs `8W83B` AT / `EL13A` CVT diff, sink-first Fuel/Ignition/VTC/ETC closeout via `WO90040`–`WO90043`).
 
 ## Source-of-truth hierarchy
 
 - Work-order lifecycle and active owner: structured metadata and the checkpoint in each `CONTROL/WO<ID>.md`.
-- Work selection: structured `OPEN` WOs form one global claim pool; legacy `RESERVED` WOs remain claimable during migration. `active_work_orders.md` is an empty legacy FIFO compatibility artifact, not a second authority or a dispatch gate.
+- Work selection: structured `RESERVED` WOs form one global pool. `active_work_orders.md` is an empty legacy FIFO compatibility artifact, not a second authority or a dispatch gate.
 - Execution rules: `CONTROL/WORKER_PROTOCOL.md`.
 - Calibration interpretation: `FINDINGS/INDEX.md` and linked finding/reconciliation records.
 - Raw evidence: exact linked ROM/LST, screenshot, A2L, donor, diagnostic or literature artifact.
@@ -36,10 +36,10 @@ Use local agents only for tasks that require a complete local workspace. After t
 ## Non-negotiable interpretation rules
 
 - Do not present a WO closure count as a count of major semantic discoveries.
-- Separate observation, inference, confidence, evidence grade and unresolved physical meaning.
+- Separate observation, inference, confidence (`[PROVEN]` vs `[SH7058-CONSENSUS]` vs `[P]` vs `[RAW]`), evidence grade and unresolved physical meaning—**without** withholding tunable SH7058-consensus scalings/axes or reverting to `Raw_*` placeholders.
 - Do not silently overwrite an older interpretation; use additive reconciliation records.
 - **Rev Hang exception:** E678/E688 retain the user's screenshot-finalized RPM presentation and values. Keep the ROM timer-derived 0–240 query domain as a separate runtime fact and investigate the mapping; do not replace those two finalized screenshot tables with timer-indexed curves.
-- For all other calibration objects, apply ROM reader/query/consumer evidence normally. Screenshot/A2L/donor evidence remains source-specific and conflicts must be reconciled rather than automatically privileging one source.
+- For all other calibration objects, apply ROM reader/query/consumer evidence, `sub_20DCE` snapshot-alias propagation, and SH7058-consensus rules (`DEFINITION_PROGRESS_POLICY.md` §9). Reject cross-arch M4R shape-only collisions unless confirmed by matching declared axes and SH7058 context.
 - Before every XML generation/revision, reconcile the affected objects against the findings index, not merely recent WO summaries.
 - Never claim an index migration, file update, commit or readback unless verified from GitHub in the current session.
 
@@ -67,44 +67,3 @@ When a session makes a material project decision or discovers a reusable technic
 7. Verify GitHub readback and record commit/blob SHAs in the response.
 
 This file is a recovery guide, not a competing state register. Keep live status and technical claims in their authoritative files.
-
-## Interruption recovery — mandatory
-
-This section is the operational counterpart to the execution contract in `CONTROL/CHATGPT_WORKPATH_CONTROL.md`. It adds no parallel progress ledger.
-
-### Resume procedure
-
-1. Refresh remote `main`; identify the exact active WO from current structured metadata and its report.
-2. Read the WO's latest checkpoint and verify the referenced report/evidence artifacts and their current blob/hash identities.
-3. Confirm the last completed increment, the remaining acceptance conditions and the single next operation.
-4. Do not repeat verified work. Do not infer that an operation ran merely because it appears in a prior chat message or an unverified draft.
-5. Resume only the next operation inside the WO's existing scope. If the checkpoint conflicts with the source artifacts, stop and reconcile the discrepancy additively before continuing.
-
-### Minimum checkpoint schema inside the existing WO
-
-Each substantial increment must leave a compact checkpoint containing:
-
-- **Checkpoint date and source revision:** remote `main` commit used.
-- **Last verified increment:** one-sentence result, with exact function/PC/address/range anchors as applicable.
-- **Evidence readback:** required artifact paths and current blob SHA / content hash; note anything local-only or publication-pending.
-- **Source pins:** ROM, LST, A2L, donor or other input identity/hash relevant to the increment.
-- **Unresolved boundary:** what is not known, what alternatives remain possible, and what was not searched.
-- **Next operation:** one executable action with exact target function/address/file range.
-- **Acceptance remaining:** explicit items still needed before the WO can close.
-
-The checkpoint belongs in the WO report (or its already-authorized report/evidence package). Do not create a separate session log, scratch progress register or duplicate work order.
-
-### Truncation or context-loss response
-
-- A tool response marked truncated is incomplete. Re-fetch the required section in a smaller range or extract only the required fields. Never treat an unseen tail as inspected.
-- If prior conversation context is missing, do not reconstruct technical facts from memory. Refresh `main` and recover from the last verified checkpoint and its cited evidence.
-- If the current increment was not persisted, mark it unverified. Preserve only what can be reproduced from the current tool/source state; resume from the preceding verified checkpoint.
-- If safe publication is unavailable, preserve the complete local result only where permitted, record publication as pending in the WO when that can be done safely, and tell the user exactly what remains unverified. Do not claim remote completion.
-
-### Context-risk states
-
-Context risk is not a token meter. ChatGPT cannot reliably inspect exact remaining context or predict a platform overflow point. Use the qualitative GREEN/AMBER/RED signals defined in `CHATGPT_WORKPATH_CONTROL.md`. RED means stop expanding the technical scope and recover a verified checkpoint first.
-
-### Fresh-session acceptance
-
-The process is not proven merely because these instructions are published. Mark fresh-session recovery **PARTIAL / NOT YET TESTED** until a separate clean conversation can identify a live WO, verify its checkpoint and continue at the next operation without repeating completed work. Record the outcome in the existing process review only after that test is actually performed.
