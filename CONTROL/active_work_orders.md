@@ -30,23 +30,6 @@ Edit this JSON block to add, remove, transfer or reorder an active assignment. E
       "owner": "aistudio-sh705x-worker2",
       "lane": "aistudio",
       "work_orders": []
-    },
-    {
-      "slot": "Worker 3",
-      "owner": "aistudio-sh705x-worker3",
-      "lane": "aistudio",
-      "work_orders": [
-        {
-          "wo_id": "WO90055",
-          "title": "Run the context-aware scanner on the pinned EL19A ROM",
-          "status": "CLOSED"
-        },
-        {
-          "wo_id": "WO90065",
-          "title": "Resolve practical operating axes for EL19A fueling and transient maps",
-          "status": "CLOSED"
-        }
-      ]
     }
   ]
 }
