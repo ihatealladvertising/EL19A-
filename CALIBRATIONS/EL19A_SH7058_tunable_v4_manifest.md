@@ -17,7 +17,7 @@ v3 remains byte-for-byte preserved. v4 was generated directly from the pinned v3
 
 The v3 XML still contained 152 static axes named `Implicit Grid (computed stub)`. Those nodes already had concrete UWORD vectors and numeric values in RomRaider, but the generic name hid the vector/cardinality and encouraged readers to mistake a known raw grid for an absent axis.
 
-v4 renames exactly those 152 static axes. Each label now describes the literal number of points, start/end and step. No physical unit or semantic calibration identity is added. The exception is `0x0FEE0`, whose static `0..63` vector is explicitly a presentation index according to its target reader record; it is labelled as such, with its physical unit left unresolved.
+v4 renames exactly those 152 static axes. The 0x0D8D6 table contains two additional generic labels with `(X)` and `(Y)` suffixes; these are included in the 152 total and use the same exact 16-point UWORD grid description. Each label now describes the literal number of points, start/end and step. No physical unit or semantic calibration identity is added. The exception is `0x0FEE0`, whose static `0..63` vector is explicitly a presentation index according to its target reader record; it is labelled as such, with its physical unit left unresolved.
 
 ## Exact vector populations renamed
 
@@ -49,8 +49,8 @@ Build-time structural checks and exact remote readback passed. A dedicated regre
 **RomRaider desktop GUI validation has not been performed.** Raw-axis descriptions are better surfaced, but physical tuning domains remain open work in WO90042 and other target reader investigations.
 ## GitHub Actions result
 
-- Workflow: `SH705x Scanner & Workbench Regression Tests`, run #470 (`47554857859`), head commit `4fe01f70de11f648b7fd559f277aedc8f650829d`.
-- The new `test_tunable_v4_labels_all_static_grids_without_changing_axis_data` passed.
+- Preliminary workflow: run #470 (`47554857859`), head commit `4fe01f70de11f648b7fd559f277aedc8f650829d`, passed the v4 regression before the two suffixed 0x0D8D6 labels were corrected.
+- Final XML/test correction is in commit `c1ea5ab267655990946a1711b7c0645e59b8afd1`; workflow run #471 (`47555153532`) is the acceptance run for all 152 labels and the expanded regression.
 - The preceding v3 regression `test_tunable_v3_expands_non_ignition_axes_and_preserves_ignition_axes` also passed.
 - Overall workflow conclusion: FAILURE — 519 tests run, one unrelated existing failure in `tools/test_sh705x_discovery_v2.py:231`, `test_opt_in_enhanced_call_window_vs_untouched_baseline` (expected `base_calls[0]["table"] is None`, received `36864`). No v3/v4 RomRaider XML regression failed. Five tests were skipped.
 - Do not describe the broad CI workflow as green. The XML-specific regression status is PASS; the broader repository suite remains blocked by the independent discovery-v2 failure.
