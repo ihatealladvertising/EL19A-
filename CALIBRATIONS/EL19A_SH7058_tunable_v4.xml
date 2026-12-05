@@ -430,7 +430,7 @@
     </table>
     <table name="RAW_0x0D8D6_3D_IMPL_uint16_16x16 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="3D" scaling="Raw_UWORD" storageaddress="0x0D8D6" storagetype="uint16" endian="big" sizex="16" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Implicit Grid (computed stub) (X)" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16">
+      <table name="Static raw UWORD grid [16 points; 0x0000..0xF000 step 0x1000; physical unit unresolved]" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>4096</data>
@@ -449,7 +449,7 @@
         <data>57344</data>
         <data>61440</data>
       </table>
-      <table name="Implicit Grid (computed stub) (Y)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
+      <table name="Static raw UWORD grid [16 points; 0x0000..0xF000 step 0x1000; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>4096</data>
