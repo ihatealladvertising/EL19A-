@@ -38,7 +38,7 @@ The annotated LST at 0x347C4–0x34808 gives this exact sequence:
    - The result is moved to R2 at 0x347EC.
 5. Both paths converge at 0x347F0. R2 is stored as UWORD to FFFF1C60 at 0x347F4. It is then zero-extended, shifted right one at 0x347FA, and stored at 0x347FE to **UWORD FFFF85EA** (R2 base FFFF85C4 plus byte displacement 0x26).
 
-The helper `sub_21BE4` has a zero-divisor branch at 0x21C6E–0x21C78 that returns I VECT1 (0x044E) and records the same marker at FFFF983C. Consequently, both the explicit FFFF99E9.bit3-set path and a zero product/divisor path can yield 0x044E before the final right shift. Do not conflate this sentinel with a physical value.
+The helper `sub_21BE4` has a zero-divisor branch at 0x21C6E–0x21C78 that returns IVECT1 (0x044E) and records the same marker at FFFF983C. Consequently, both the explicit FFFF99E9.bit3-set path and a zero product/divisor path can yield 0x044E before the final right shift. Do not conflate this sentinel with a physical value.
 
 Compact expression:
 ```
