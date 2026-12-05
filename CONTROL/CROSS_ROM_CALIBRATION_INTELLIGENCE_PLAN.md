@@ -347,3 +347,15 @@ The historical six-task list above is superseded by current structured WO metada
 
 - **WO90074** is OPEN for a local worker to execute the committed adapter and publish the deterministic seven-image graph bundle and graph JSONL outputs. This is a bounded execution/publication handoff, not a worker lane or a prerequisite chain.
 - The adapter implementation and four real-input tests are already on main. Scanner regression CI passed on commit `904f9012fade6b68632243882a0e3cc99f0cc508`; work-order metadata validation for the subsequent model/plan update is pending.
+
+
+### Phase B implementation checkpoint — CI and source readback (2026-12-05)
+
+- `lib/romtool/evidence_graph.py` blob `305cdec0911f61ee6364447f4968a27caeb52496`
+- `tests/test_evidence_graph.py` blob `45bef6dbd9f9830976f56a69d0744f902cf749de`
+- `lib/romtool/calibration_intelligence.py` blob `b416a81a14e40a6aaf1722056c3454780d5dafac`
+- `tests/test_calibration_intelligence.py` blob `463d26f6fff5769df6202d54c1bcb49a8194cfb7`
+- CI broad scanner/workbench workflow `47462252390`, commit `904f9012fade6b68632243882a0e3cc99f0cc508`: SUCCESS. Four real-input calibration-intelligence tests passed in 12.816 s, including pin validation, 1,471/1,091/9,517 denominators, 577/0/0/0 axis-evidence counts, all four XML independence classes, non-promotion and deterministic output hashes.
+- Metadata validation `47462456381` on commit `a5d44d555f2a96399744390102b2d3f4f832bdf0`: SUCCESS.
+- **WO90074** is OPEN for local execution/publication of the actual bundle and graph files; WO90073 remains IN_PROGRESS until those artifacts are read back.
+- **WO90075** is OPEN for local triage of the 15 unresolved Reader Trace call observations from the current façade run. This is a separate scanner-quality task; it must not duplicate the active WO90064 MBT/fresh-air trace or closed ignition/fueling work.
