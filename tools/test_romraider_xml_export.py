@@ -1291,5 +1291,99 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
             )
 
 
+    def test_tunable_v4_labels_all_static_grids_without_changing_axis_data(self):
+        base = Path(__file__).resolve().parent.parent / "CALIBRATIONS"
+        v3_path = base / "EL19A_SH7058_tunable_v3.xml"
+        v4_path = base / "EL19A_SH7058_tunable_v4.xml"
+        self.assertTrue(v4_path.is_file(), "tunable v4 must be committed")
+        v3_text = v3_path.read_text(encoding="utf-8")
+        v4_text = v4_path.read_text(encoding="utf-8")
+        v3_root = ET.fromstring(v3_text)
+        v4_root = ET.fromstring(v4_text)
+        v3_rom = v3_root.find("./rom")
+        v4_rom = v4_root.find("./rom")
+        self.assertIsNotNone(v3_rom)
+        self.assertIsNotNone(v4_rom)
+        self.assertEqual(v4_rom.findall("./scaling"), [])
+        v4_tables = v4_rom.findall("./table")
+        self.assertEqual(len(v4_tables), 313)
+        self.assertEqual(
+            sum(len(table.findall("./table")) for table in v4_tables), 336
+        )
+        all_v4_scales = v4_rom.findall(".//scaling")
+        self.assertEqual(len(all_v4_scales), 649)
+        strict = rxml.validate_romraider_xml(
+            v4_text, rom_size=1048576, require_complete_axes=True,
+            require_inline_scaling=True,
+        )
+        self.assertTrue(strict["valid"], strict["errors"])
+
+        old_generic_count = 0
+        renamed_count = 0
+        for old_table, new_table in zip(v3_rom.findall("./table"), v4_tables):
+            self.assertEqual(old_table.attrib, new_table.attrib)
+            old_axes = old_table.findall("./table")
+            new_axes = new_table.findall("./table")
+            self.assertEqual(len(old_axes), len(new_axes))
+            for old_axis, new_axis in zip(old_axes, new_axes):
+                old_attrs = dict(old_axis.attrib)
+                new_attrs = dict(new_axis.attrib)
+                old_name = old_attrs.pop("name", None)
+                new_name = new_attrs.pop("name", None)
+                self.assertEqual(old_attrs, new_attrs)
+                self.assertEqual(
+                    [x.attrib for x in old_axis.findall("./scaling")],
+                    [x.attrib for x in new_axis.findall("./scaling")],
+                )
+                old_values = [x.text for x in old_axis.findall("./data")]
+                new_values = [x.text for x in new_axis.findall("./data")]
+                self.assertEqual(old_values, new_values)
+
+                if old_name == "Implicit Grid (computed stub)":
+                    old_generic_count += 1
+                    renamed_count += 1
+                    values = [int(x) for x in old_values]
+                    self.assertTrue(values, "generic static axis must expose values")
+                    self.assertIn("unit unresolved", new_name)
+                    self.assertNotEqual(new_name, old_name)
+                    if old_table.attrib.get("storageaddress") == "0x0FEE0":
+                        self.assertEqual(
+                            new_name,
+                            "Static presentation index [64 points; 0..63; physical unit unresolved]",
+                        )
+                    else:
+                        self.assertTrue(
+                            new_name.startswith("Static raw UWORD grid ["),
+                            new_name,
+                        )
+                        self.assertIn(f"{len(values)} points;", new_name)
+                        if len(values) > 1 and all(
+                            values[i] - values[i - 1] == values[1] - values[0]
+                            for i in range(1, len(values))
+                        ) and values[1] > values[0]:
+                            step = values[1] - values[0]
+                            if values[-1] > 255:
+                                fmt = lambda value: f"0x{value:04X}"
+                                self.assertIn(
+                                    f"{fmt(values[0])}..{fmt(values[-1])} step {fmt(step)}",
+                                    new_name,
+                                )
+                            else:
+                                self.assertIn(
+                                    f"{values[0]}..{values[-1]} step {step}",
+                                    new_name,
+                                )
+                else:
+                    self.assertEqual(new_name, old_name)
+
+        self.assertEqual(old_generic_count, 150)
+        self.assertEqual(renamed_count, 150)
+        self.assertNotIn('name="Implicit Grid (computed stub)"', v4_text)
+
+        # v4 is a label-only successor: every data/output axis and scaling is
+        # identical to v3, which already pins the current ignition and
+        # provisional physical-axis regression checks.
+
+
 if __name__ == "__main__":
     unittest.main()
