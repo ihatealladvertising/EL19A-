@@ -164,11 +164,25 @@ def build_scan_export(input_path: str, rom: bytes, helpers: Dict[int, HelperSpec
             raw_regs[f"r{reg}"] = {"value": value, "hex": _address_hex(value)}
 
         context = _call_context(rom, call["call_pc"], code_start)
+        raw_r4 = call.get("raw_r4")
+        # Non-ROM base classification (WO90081 rule 4):
+        # When the resolved base is in RAM (0xFFFFxxxx) or is the stack pointer,
+        # emit non_rom_base rather than unresolved_*.
         if call["table"] is not None:
             resolution = ("candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds"
                           if data_span["status"] == "in_bounds"
                           else "candidate_r4_pointer_inside_inferred_calibration_window_but_extent_unverified")
-        elif call.get("raw_r4") is None:
+        elif raw_r4 is not None and (raw_r4 & 0xFFFF0000) == 0xFFFF0000:
+            # RAM address (0xFFFFxxxx) - runtime staging region
+            resolution = "non_rom_base_ram_staging_region"
+        elif raw_r4 is not None and call.get("delay_slot") is not None:
+            # Check if delay slot is mov r15,r4 (0x6F03) - stack pointer to r4
+            delay = call["delay_slot"]
+            if delay == 0x6F03:  # mov r15, r4
+                resolution = "non_rom_base_stack_workspace"
+            else:
+                resolution = "unresolved_r4_in_bounded_register_window"
+        elif raw_r4 is None:
             resolution = "unresolved_r4_in_bounded_register_window"
         else:
             resolution = "r4_value_outside_inferred_calibration_window_or_excluded_helper_band"

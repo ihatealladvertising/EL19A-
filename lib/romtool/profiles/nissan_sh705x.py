@@ -303,6 +303,7 @@ def make_helper_call_policy(
         calibration_band_padding=CAL_WINDOW_EXCLUSION_MARGIN,
         register_window_bytes=REGISTER_WINDOW_BYTES,
         target_follow_limit=TARGET_FOLLOW_LIMIT,
+        prologue_patterns=(0x000B, CALLER_PROLOGUE_WORD),
     )
 
 
