@@ -45,9 +45,9 @@ At 0x6B6E0 the Y query is U16[FFFF859C+0x10] = FFFF85AC. Its bounded lineage is 
 - At 0x6FBDA, X receives the same data/axis sub_22FAC output, stored at FFFF2150+0xA28 = FFFF2B78; its R6 query input is likewise sub_21BE4-derived from FFFF13D8.
 - At trust call 0x6978E, X receives sub_2319C output, staged at FFFF1054+0x726 = FFFF177A. Y/R7 is U16 FFFF196C. Both query domains remain unresolved.
 
-## 6. Trust twin remaining calls
+## 6. Trust twin caller operands
 
-Trust call 0x6978E is traced as above. Calls 0x6A3CA, 0x6A6F2, 0x6A7D4 and 0x6FED4 retain exact reader/axis roles but their caller R7 and stack arg_0 sources remain open; the TSV preserves these as unresolved rather than borrowing the 0x6978E values.
+All five sub_230E8 callers now have exact R7 and stack arg_0 sources. Y/R7 is U16 FFFF196C at 0x6978E, 0x6A3CA, 0x6A6F2, 0x6A7D4 and 0x6FED4. X/stack is respectively: sub_2319C result staged at FFFF177A; sub_2319C result; literal 0xFFFF; literal 0; and sub_2319C result. The producer of FFFF196C remains unresolved; no physical unit is assigned.
 
 ## 7. Outputs and supersession
 
