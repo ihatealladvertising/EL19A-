@@ -1,0 +1,3 @@
+vector	callsite_pc	pre-call producer	FFFF14E0 behavior	shared helper behavior	freshness implication	confidence
+INT_ATU02_ICI0A	0x0268E0	read ICR0A at 0x0268B2 from FFFFF434; store at 0x0268BA	refreshes from current ICR0A capture before helper	sub_257AC then sub_25804; shared FFFF1E64.bit0 gate	helper sees newly captured sample on this path	high
+INT_ATU12_IMI1AE	0x0276A8	no explicit ICR0A read/store found in inspected handler path	uses already stored FFFF14E0	sub_257AC then sub_25804; shared FFFF1E64.bit0 gate	may process prior capture again; eligible repeat can produce zero delta	high for callsite/vector and inspected no-refresh path; conditional implication
