@@ -213,10 +213,13 @@ donor-name agreement alone is insufficient.
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `candidate_id` | string | yes | Globally unique, format `calrec:<sha256-of-candidate-payload>`. |
-| `query_instance` | string | yes | `calinst:<...>` identity of the instance being matched. |
-| `donor_instance` | string | yes | `calinst:<...>` or `obj:<...>` identity of the candidate match. |
+| `instance_a` | string | yes | First `calinst:<...>` identity in the compared pair; source-side A/B order is retained separately. |
+| `instance_b` | string | yes | Second `calinst:<...>` identity in the compared pair. |
+| `comparison_orientation` | enum `symmetric`, `directional` | yes | Whether A/B are peer instances or an ordered query-to-donor comparison. |
+| `role_a` | enum `peer`, `query`, `donor`, `unknown` | no | Explicit comparison role for instance A; do not infer from source order. |
+| `role_b` | enum `peer`, `query`, `donor`, `unknown` | no | Explicit comparison role for instance B; do not infer from source order. |
 | `match_basis` | string | yes | Exact basis (e.g. `exact_payload`, `same_geometry`, `address_order_prior`, `donor_symbol_join`). |
-| `evidence_dimensions` | object | yes | Ten separate evidence dimensions (see §8), each with `support`, `contradiction`, `unavailable` and `source_independence`. |
+| `evidence_dimensions` | object | yes | Ten separate evidence dimensions (see §8), each with `support`, `contradiction` and `unavailable`; independence is carried by each evidence link. |
 | `overall_rank` | string or null | no | Optional ordering for review work only; never overwrites evidence vectors or satisfies target-proof. |
 | `is_target_proof` | boolean | yes | `false` unless target-side evidence establishes the match; donor matches are never target proof. |
 | `status` | enum `supported`, `weakened`, `rejected`, `unresolved` | yes | Evaluation status of the candidate. |
@@ -224,9 +227,12 @@ donor-name agreement alone is insufficient.
 
 ### 7.2 Identity rules
 
-- `candidate_id` = `calrec:` + `sha256(canonical_json({query_instance, donor_instance, match_basis}))`.
-- Mutable evidence dimensions, overall rank, status and abstention reason are excluded from
-  identity; additional evidence updates the same candidate.
+- `candidate_id` = `calrec:` + `sha256(canonical_json({instance_a, instance_b, match_basis, comparison_orientation}))`.
+- For `symmetric` comparisons, sort the two instance IDs lexicographically before hashing;
+  swapping source-side A/B must not create a second candidate. For `directional` comparisons,
+  preserve A/B order.
+- Mutable role labels, evidence dimensions, overall rank, status and abstention reason are
+  excluded from identity; additional evidence updates the same candidate.
 - Address matching or donor-name agreement alone produces `status: unresolved` with an explicit
   `abstention_reason`.
 
@@ -278,14 +284,14 @@ decoded ROM SHA-256 are counted once; inherited XML and copied A2Ls are marked
 | CALIBRATION_INSTANCE | `calinst:<sha256>` | artifact_id, storage domain/address, extent, geometry, payload hash | mutable translation provenance and resolution status |
 | CALIBRATION_LINEAGE_EDGE | `caledge:<sha256>` | source, target, relationship type, direction, optional claim_key | status, confidence, evidence links |
 | CALIBRATION_CHANGE_EVENT | `calevent:<sha256>` | edge_id, event_type, before_instance, after_instance | description, evidence links, chronology annotation |
-| RECOGNITION_CANDIDATE | `calrec:<sha256>` | query_instance, donor_instance, match_basis | evidence dimensions, rank, status |
+| RECOGNITION_CANDIDATE | `calrec:<sha256>` | instance_a, instance_b, match_basis, comparison_orientation | roles, evidence dimensions, rank, status |
 
 Cardinality rules:
 - One concept ↔ many instances; one instance may be referenced by many concepts (many-to-many).
 - Each instance has one immutable ROM-scoped storage locator; duplicate declarations are separate evidence rows, not duplicate instance records.
 - One edge → exactly one source and one target; directional or symmetric.
 - One edge → zero or more change events.
-- One candidate → exactly one query instance and one donor instance.
+- One candidate → exactly two instances; symmetric peer comparisons and directional query/donor comparisons are explicit and never inferred from row order.
 - Duplicate declarations, multi-geometry observations, conflicting matches and many-to-many
   joins are never collapsed.
 
@@ -343,7 +349,8 @@ required when status is `unresolved` or `rejected`.
         }
       ],
       "instances": [
-        "calinst:9e2d4b6a8f0c1e3b5d7f9a2c4e6d8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7"
+        "calinst:9e2d4b6a8f0c1e3b5d7f9a2c4e6d8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7",
+        "calinst:cf48d0000000000000000000000000000000000000000000000000000000000000"
       ],
       "status": "proposed",
       "abstention_reason": "no target-side consumer evidence yet",
@@ -372,13 +379,32 @@ required when status is `unresolved` or `rejected`.
       "element_type": "uint8",
       "dim1": 16,
       "dim2": 16
+    },
+    {
+      "instance_id": "calinst:cf48d0000000000000000000000000000000000000000000000000000000000000",
+      "obj_id": "obj:rom:CF48D.bin#cf48dsha256example00000000000000000000000001#2f8e7a5c9d1e3b4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0",
+      "artifact_id": "rom:CF48D.bin#cf48dsha256example00000000000000000000000001",
+      "storage_address_domain": "rom_ea",
+      "table_address": "0x0A000",
+      "byte_extent": 256,
+      "element_type": "uint8",
+      "dim1": 16,
+      "dim2": 16,
+      "payload_sha256": "2f8e7a5c9d1e3b4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0",
+      "translation_provenance": "scanner-offset",
+      "resolution_status": "resolved",
+      "evidence_links": [
+        {
+          "ev_id": "ev:cf48d-a2l-idle-rpm",
+          "source_independence": "copied_a2l",
+          "independence_reason": "A2L imported from donor XML"
+        }
+      ]
     }
   ],
   "recognition_candidates": [
     {
       "candidate_id": "calrec:1c9e2d4b6a8f0c1e3b5d7f9a2c4e6d8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8",
-      "query_instance": "calinst:9e2d4b6a8f0c1e3b5d7f9a2c4e6d8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7",
-      "donor_instance": "obj:rom:CF48D.bin#cf48dsha256example00000000000000000000000001#2f8e7a5c9d1e3b4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0",
       "match_basis": "same_geometry_16x16_uint16",
       "evidence_dimensions": {
         "1_application_rom_identity": {
@@ -455,7 +481,12 @@ required when status is `unresolved` or `rejected`.
       "overall_rank": null,
       "is_target_proof": false,
       "status": "unresolved",
-      "abstention_reason": "structural match only; donor name is a hypothesis, not target proof"
+      "abstention_reason": "structural match only; donor name is a hypothesis, not target proof",
+      "instance_a": "calinst:9e2d4b6a8f0c1e3b5d7f9a2c4e6d8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7",
+      "instance_b": "calinst:cf48d0000000000000000000000000000000000000000000000000000000000000",
+      "comparison_orientation": "directional",
+      "role_a": "query",
+      "role_b": "donor"
     }
   ]
 }
