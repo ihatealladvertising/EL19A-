@@ -6,7 +6,7 @@
 - **Resolved Map Axis Rows:** 59 rows across 22 unique maps: 47 physical-domain rows, 8 fixed-query rows for FFFF85A4, and 4 raw/mixed rows. 12 maps have at least one physical-domain row; 4 have BOTH X and Y physical domains proven after the FFFF85A4 correction.
 
 ## Key Proven Physical Chains
-- **RPM Divider Chain (`sub_3470C` -> `OBD 0x0C` @ `0xB9062`):** `U16[FFFF85DA]` (`12.5 RPM/LSB`) -> `sub_20DCE@0x20F08` -> `U16[FFFF85B2]` remains the supported RPM path. The separate `0x34798` writer to `U8[FFFF85CC]` is **constant 0xFF**, not `FFFF85DA >> 2`: `0x34792 mov r5,r6` is an unconditional branch delay slot and overwrites the calculated value. The same 40-byte snapshot copies `FFFF85CC` to `FFFF85A4` at offset +8; these are fixed-query candidates, not RPM domains. The x4/x16 helper multipliers apply only to their respective reader/query paths and do not restore RPM meaning to FFFF85A4.
+- **Diagnostic RPM display chain (`sub_3470C` -> OBD PID 0x0C @ `0xB9062`):** `U16[FFFF85DA]` -> `sub_20DCE@0x20F08` -> `U16[FFFF85B2]`. PID 0x0C multiplies by 50 and SAE decodes by /4, so the displayed axis conversion is `raw*12.5 RPM` and a ×4 breakpoint helper displays `x*50 RPM`. This is a target diagnostic display relationship; the physical timer-capture calibration remains unresolved. The separate `0x34798` writer to `U8[FFFF85CC]` is **constant 0xFF**, not `FFFF85DA >> 2`: `0x34792 mov r5,r6` is an unconditional branch delay slot and overwrites the calculated value. The same 40-byte snapshot copies `FFFF85CC` to `FFFF85A4` at offset +8; these are fixed-query candidates, not RPM domains. The separate `FFFF85D4` path is `U16[FFFF8596]>>4`; `FFFF85AC` is its snapshot mirror. WO65099/WO65092 show `FFFF8596` is reciprocal timer-rate-derived from `FFFF85E4`, with hardware timebase/event identity unresolved. Do not label `FFFF85D4` or `FFFF85AC` as 3.125 RPM/count. The x4/x16 helper multipliers apply only to their respective reader/query paths and do not restore RPM meaning to FFFF85A4 or FFFF85AC.
 - **Engine Load (`OBD 0x43` @ `0xB9AEE`):** `U8[FFFF84A4]` (`2 * U8 * 100 / 255 %`, approx `x * 0.78125%`, `128 = 100%`) -> `sub_20DCE@0x20E36` -> `U8[FFFF849A]`. Used directly (`x1` via `sub_233CC`) on Load axes `0x0E4AC`, `0x0E002`, `0x0E022`, `0x0E339`.
 - **Temperatures (`OBD 0x05` / `0x0F`):** `U8[FFFF349E] -> U8[FFFF3442]` (ECT `A-40 degC`); `U8[FFFF99A4] -> U8[FFFF98EE]` (IAT `A-40 degC`).
 - **Throttle / Pedal (`OBD 0x11 / 0x45 / 0x49`):** `U8[FFFF84BD] -> U8[FFFF84B6]` (TPS `%`); `U8[FFFF84BF] -> U8[FFFF84B8]` (rescaled `[10..180] -> [0..255]` in `sub_35570`); `U16[FFFF9932] -> U16[FFFF987C]` (APP1 `%`).
@@ -39,3 +39,16 @@ The corrected helper contracts are:
 - `sub_230E8`: X ×16; Y ×1.
 
 This corrects only the helper multiplier/axis-role profile. It does not resolve all query sources. At `0x6B6E0`, R7 is loaded from `U16[FFFF859C+0x10]` (= `FFFF85AC`), which has a 3.125 RPM/count source domain; with X ×16, that specific X axis view yields `x*50 RPM`. Other callsites and stack query arguments remain under WO90091. Source: annotated LST lines 26269–26295, 26847–26864, 27649–27680, 27690–27720; WO65131; WO65293; REC-000021.
+
+
+## Erratum — FFFF85AC / FFFF85D4 are timer-rate-derived, not RPM (2026-12-05)
+
+The previous V1 record labelled `FFFF85D4` and its snapshot mirror `FFFF85AC` as `raw*3.125 RPM`. This was an unsupported conversion and is superseded by WO65099 and WO65092:
+
+- At `0x3475C`, `loc_3470C` stores `U16[FFFF8596] >> 4` to `FFFF85D4`.
+- The `sub_20DCE` 40-byte copy maps source `FFFF85D4` at offset +0x10 to snapshot `FFFF85AC` at offset +0x10.
+- `FFFF8596` is derived from the timer-capture delta `FFFF85E4` through a reciprocal calculation with numerator 48,000,000. The hardware timebase/event identity and conversion to RPM are not proven. WO65099 explicitly says not to assume RPM.
+
+The `0xBB56 Y` view and `0x0CD56 X` callsite `0x6B6E0` therefore use a **raw timer-rate-derived query coordinate**. For `0x0CD56 X`, the helper multiplier ×16 is supported, so display the axis as `stored*16 raw timer-rate units`; do not display `x*50 RPM`. The separate `FFFF85DA/FFFF85B2` PID 0x0C diagnostic display path remains distinct and is not evidence for the physical scale of `FFFF85AC`.
+
+Source pins: WO65099 blob `f3fe185e059e0877cd92405905c99ffa08457cf5`; WO65092 blob `5427dede8ee9b81d131a4c4bc95d0cf75244e41d`.
