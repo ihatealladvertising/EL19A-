@@ -33,7 +33,7 @@ The V6 source chain remains:
 1. `INT_ATU02_ICI0A` branch R0=0x0B, with FFFF8684.bit7 set, reads UDWORD ICR0A at FFFFF434–FFFFF437 at 0x268B2 and stores it to FFFF14E0 at 0x268BA.
 2. The handler calls `sub_2088C` at 0x268E0; `sub_257AC` and `sub_25804` consume the current sample.
 3. `sub_25804` produces FFFF1C64 from the underflow-adjusted difference against FFFF8654 (or the 0xFFFFFFFF invalid marker).
-4. `loc_347C4` derives UWORD FFFF85EA from FFFF1C64 and ROM byte 0x8A0A (or IVE​​CT1 fallback).
+4. `loc_347C4` derives UWORD FFFF85EA from FFFF1C64 and ROM byte 0x8A0A (or IVECT1 fallback).
 5. `sub_20DCE` copies FFFF85EA to FFFF85C2 in its 40-byte snapshot.
 6. `sub_3964C` floors FFFF85C2 at 0x20 and stores FFFF196C.
 7. `sub_230E8` consumes FFFF196C as its R7/Y query, with the proven reader-specific UBYTE ×16 coordinate transform.
