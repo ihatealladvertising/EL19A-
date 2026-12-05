@@ -950,6 +950,107 @@ class XmlAuditTests(unittest.TestCase):
             self.assertEqual(stdout_doc["summary"]["table_count"], 1)
             self.assertTrue(stdout_doc["valid"])
 
+    def test_complete_axes_validation_fallback_and_tunable_v1_xml(self):
+        # 1) require_complete_axes=True rejects axisless 2D/3D and mismatched Static <data> counts
+        broken_xml = (
+            rxml.AUDIT_XML_HEADER if hasattr(rxml, "AUDIT_XML_HEADER") else AUDIT_XML_HEADER
+        ) + (
+            '<table name="NoAxes3D" type="3D" scaling="Raw_UBYTE" storageaddress="0x08000" storagetype="uint8" endian="big" sizex="4" sizey="4"/>\n'
+            '<table name="NoAxes2D" type="2D" scaling="Raw_UBYTE" storageaddress="0x08010" storagetype="uint8" endian="big" sizey="4"/>\n'
+            '<table name="BadStatic" type="2D" scaling="Raw_UBYTE" storageaddress="0x08020" storagetype="uint8" endian="big" sizey="4">\n'
+            '  <table name="S" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="4"><data>0</data><data>1</data></table>\n'
+            '</table>\n'
+            '</rom></roms>\n'
+        )
+        v_broken = rxml.validate_romraider_xml(broken_xml, require_complete_axes=True)
+        self.assertFalse(v_broken["valid"])
+        err_codes = [e["code"] for e in v_broken["errors"]]
+        self.assertEqual(err_codes.count("missing_required_table_axes"), 2)
+        self.assertIn("static_axis_data_count_mismatch", err_codes)
+
+        # 2) generate_romraider_preview synthesizes fallback Static axes for axisless 3D_AXIS/2D_AXIS & deduplicates X/Y names
+        cat, _ = _synthetic_catalogue_and_xref()
+        cat["candidates"] = [
+            {
+                "candidate_id": "c_3d_no_axes",
+                "base": 0x09000,
+                "base_hex": "0x09000",
+                "address_space": "rom_ea",
+                "call_pcs": [0x21010],
+                "helper_addresses": [0x20000],
+                "geometry_conflict": False,
+                "axis1_conflict": False,
+                "axis2_conflict": False,
+                "axis_links": [],
+                "geometry_variants": [{
+                    "helper_kind": "3D_AXIS",
+                    "element_type": "uint8",
+                    "dim1": 4,
+                    "dim2": 4,
+                    "byte_length": 16,
+                    "end_exclusive": 0x09010,
+                    "in_bounds": True,
+                    "distinct_byte_values": 6,
+                }],
+            },
+            {
+                "candidate_id": "c_3d_dup_names",
+                "base": 0x09100,
+                "base_hex": "0x09100",
+                "address_space": "rom_ea",
+                "call_pcs": [0x21020],
+                "helper_addresses": [0x20000],
+                "geometry_conflict": False,
+                "axis1_conflict": False,
+                "axis2_conflict": False,
+                "axis_links": [
+                    {"role": "axis1", "axis_id": "ax1"},
+                    {"role": "axis2", "axis_id": "ax2"},
+                ],
+                "geometry_variants": [{
+                    "helper_kind": "3D_AXIS",
+                    "element_type": "uint8",
+                    "dim1": 4,
+                    "dim2": 4,
+                    "byte_length": 16,
+                    "end_exclusive": 0x09110,
+                    "in_bounds": True,
+                    "distinct_byte_values": 6,
+                }],
+            },
+        ]
+        cat["axes"] = [
+            {"axis_id": "ax1", "address": 0x0E000, "address_hex": "0x0E000", "axis_type": "uint8", "count": 4, "shared_count": 1},
+            {"axis_id": "ax2", "address": 0x0E004, "address_hex": "0x0E004", "axis_type": "uint8", "count": 4, "shared_count": 1},
+        ]
+        sh_cons = {
+            "0x09100": {
+                "name": "Same_Name_Axes_Map",
+                "category": "Fueling",
+                "axes": {
+                    "axis1": {"name": "Engine Speed (RPM)"},
+                    "axis2": {"name": "Engine Speed (RPM)"},
+                },
+            }
+        }
+        res = rxml.resolve_candidate_evidence(cat, sh7058_consensus=sh_cons)
+        xml_out, _, val_out, _ = rxml.generate_romraider_preview(
+            cat, res, allow_sh7058_consensus=True
+        )
+        self.assertTrue(val_out["valid"], val_out)
+        self.assertEqual([w["code"] for w in val_out["warnings"] if w["code"] == "duplicate_axis_name"], [])
+
+        # 3) Repo tunable XML validates cleanly with complete axes & zero duplicate axis names
+        tunable_xml = Path(__file__).resolve().parent.parent / "CALIBRATIONS" / "EL19A_SH7058_tunable_v1.xml"
+        if tunable_xml.exists():
+            v_tun = rxml.validate_romraider_xml(
+                tunable_xml.read_text(encoding="utf-8"),
+                rom_size=1048576,
+                require_complete_axes=True,
+            )
+            self.assertTrue(v_tun["valid"], v_tun)
+            self.assertEqual([w for w in v_tun["warnings"] if w["code"] == "duplicate_axis_name"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

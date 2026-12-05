@@ -505,6 +505,17 @@ def generate_romraider_preview(
 
         # Emit axis children cleanly preserving explicit vs computed implicit-grid distinction
         cons_axes = (c_sem.get("axes") or {}) if (allow_sh7058_consensus and c_sem and not c_quarantined) else {}
+        seen_ax_names: Dict[str, int] = defaultdict(int)
+        has_x_axis = False
+        has_y_axis = False
+
+        def _unique_axis_name(raw_name: str, role_tag: str) -> str:
+            seen_ax_names[raw_name] += 1
+            if seen_ax_names[raw_name] == 1:
+                return raw_name
+            suffix = "(X)" if "X" in role_tag else "(Y)"
+            return f"{raw_name} {suffix}"
+
         for ax in entry.get("axes", []):
             role = ax.get("role")
             ax_ovr = cons_axes.get(role) or cons_axes.get(ax.get("address_hex", "")) or {}
@@ -518,7 +529,11 @@ def generate_romraider_preview(
                         declared_scalings[ax_sc] = dict(ax_sc_spec)
                         ET.SubElement(rom_el, "scaling", {k: str(v) for k, v in ax_sc_spec.items()})
                 ax_role_tag = "X Axis" if (t_type == "3D" and role == "axis1") else "Y Axis"
-                ax_name = ax_ovr.get("name") or f"AXIS_{ax['address_hex']}"
+                if ax_role_tag == "X Axis":
+                    has_x_axis = True
+                else:
+                    has_y_axis = True
+                ax_name = _unique_axis_name(ax_ovr.get("name") or f"AXIS_{ax['address_hex']}", ax_role_tag)
                 ET.SubElement(tbl_el, "table", {
                     "name": ax_name,
                     "type": ax_role_tag,
@@ -533,8 +548,16 @@ def generate_romraider_preview(
                 step = ax.get("axis_step") or 1
                 start = int(ax.get("axis_start") or 0)
                 st_type = "Static X Axis" if (t_type == "3D" and role == "axis1") else "Static Y Axis"
+                if st_type == "Static X Axis":
+                    has_x_axis = True
+                else:
+                    has_y_axis = True
+                ax_name = _unique_axis_name(
+                    ax_ovr.get("name") or "Implicit Grid (computed stub, orientation unverified)",
+                    st_type,
+                )
                 ax_el = ET.SubElement(tbl_el, "table", {
-                    "name": ax_ovr.get("name") or "Implicit Grid (computed stub, orientation unverified)",
+                    "name": ax_name,
                     "type": st_type,
                     "scaling": "Raw_UWORD",
                     "storagetype": "uint16",
@@ -544,6 +567,33 @@ def generate_romraider_preview(
                 for idx in range(cnt):
                     d_el = ET.SubElement(ax_el, "data")
                     d_el.text = str(start + idx * step)
+
+        # Ensure RomRaider-load-safe axis completeness for every emitted 2D/3D table
+        if t_type == "3D" and not has_x_axis:
+            ax_el = ET.SubElement(tbl_el, "table", {
+                "name": _unique_axis_name("X Sample Index (unverified fallback)", "Static X Axis"),
+                "type": "Static X Axis",
+                "scaling": "Raw_UWORD",
+                "storagetype": "uint16",
+                "endian": "big",
+                "sizex": str(dim1),
+            })
+            for idx in range(dim1):
+                d_el = ET.SubElement(ax_el, "data")
+                d_el.text = str(idx)
+        if t_type in ("2D", "3D") and not has_y_axis:
+            y_cnt = dim2 if t_type == "3D" else (dim1 * dim2)
+            ax_el = ET.SubElement(tbl_el, "table", {
+                "name": _unique_axis_name("Y Sample Index (unverified fallback)", "Static Y Axis"),
+                "type": "Static Y Axis",
+                "scaling": "Raw_UWORD",
+                "storagetype": "uint16",
+                "endian": "big",
+                "sizey": str(y_cnt),
+            })
+            for idx in range(y_cnt):
+                d_el = ET.SubElement(ax_el, "data")
+                d_el.text = str(idx)
 
         emitted_records.append({
             "xml_name": final_name,
@@ -598,6 +648,7 @@ def generate_romraider_preview(
         xml_text,
         rom_size=decoded_size or None,
         emitted_records=emitted_records,
+        require_complete_axes=True,
     )
     validation_report.setdefault("summary", {})["protocol_profile"] = effective_profile
     return xml_text, provenance_report, validation_report, unresolved_report
@@ -919,6 +970,7 @@ def validate_romraider_xml(
     rom_size: Optional[int] = None,
     emitted_records: Optional[List[dict]] = None,
     rom_bytes: Optional[bytes] = None,
+    require_complete_axes: bool = False,
 ) -> dict:
     """Validate structure, scaling refs, unique names, bounds, nested axis extents and overlaps.
 
@@ -983,6 +1035,8 @@ def validate_romraider_xml(
                            "end_exclusive": end_ex, "rom_size": rom_size})
         spans.append((sa, end_ex, tname))
 
+        has_x_axis = False
+        has_y_axis = False
         seen_axis_names: Dict[str, int] = defaultdict(int)
         for ch in tbl.findall("./table"):
             axis_count += 1
@@ -993,6 +1047,10 @@ def validate_romraider_xml(
                 errors.append({"code": "missing_axis_scaling_ref", "table": tname,
                                "axis": cname, "scaling": csc})
             atype = ch.attrib.get("type", "")
+            if atype in ("X Axis", "Static X Axis"):
+                has_x_axis = True
+            elif atype in ("Y Axis", "Static Y Axis"):
+                has_y_axis = True
             cst = ch.attrib.get("storagetype")
             csx = _parse_int_attr(ch.attrib.get("sizex"), 1)
             csy = _parse_int_attr(ch.attrib.get("sizey"), 1)
@@ -1011,6 +1069,16 @@ def validate_romraider_xml(
                 warnings.append({"code": "axis_length_mismatch", "table": tname, "axis": cname,
                                  "axis_type": atype, "declared_length": declared_len,
                                  "parent_dimension": parent_len})
+            if require_complete_axes and atype.startswith("Static"):
+                data_count = len(ch.findall("./data"))
+                if data_count != declared_len:
+                    errors.append({
+                        "code": "static_axis_data_count_mismatch",
+                        "table": tname,
+                        "axis": cname,
+                        "data_count": data_count,
+                        "declared_length": declared_len,
+                    })
             csa_s = ch.attrib.get("storageaddress", "")
             if csa_s:
                 try:
@@ -1025,6 +1093,25 @@ def validate_romraider_xml(
                     errors.append({"code": "axis_out_of_rom_bounds", "table": tname, "axis": cname,
                                    "storageaddress": csa_s, "end_exclusive": cend, "rom_size": rom_size})
                 axis_spans.append((csa, cend, f"{tname}/{cname}"))
+
+        if require_complete_axes:
+            tbl_type = tbl.attrib.get("type", "")
+            if tbl_type == "3D" and not (has_x_axis and has_y_axis):
+                errors.append({
+                    "code": "missing_required_table_axes",
+                    "table": tname,
+                    "table_type": tbl_type,
+                    "has_x_axis": has_x_axis,
+                    "has_y_axis": has_y_axis,
+                })
+            elif tbl_type == "2D" and not has_y_axis:
+                errors.append({
+                    "code": "missing_required_table_axes",
+                    "table": tname,
+                    "table_type": tbl_type,
+                    "has_x_axis": has_x_axis,
+                    "has_y_axis": has_y_axis,
+                })
 
         for aname, acnt in sorted(seen_axis_names.items()):
             if aname and acnt > 1:
