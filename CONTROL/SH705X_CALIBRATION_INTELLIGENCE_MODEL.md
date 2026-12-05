@@ -47,10 +47,16 @@ For a single-ROM run, the five arrays may be embedded as optional top-level fiel
 }
 ```
 
-This bundle wrapper is not a sixth entity type. Each instance carries its own `artifact_id`;
-cross-ROM candidates refer to two explicit instance IDs. The generic evidence-graph snapshot is a
-separate provenance-preserving sidecar. The five arrays retain the same field and identity rules
+This bundle wrapper is not a sixth entity type. The `artifacts`, `evidence` and
+`analysis_run` arrays/objects retain their v1.0 meanings; `source_pins` and `summary` are
+bundle provenance metadata. Each instance carries its own `artifact_id`; cross-ROM candidates
+refer to two explicit instance IDs. The generic evidence-graph snapshot is a separate
+provenance-preserving sidecar. The five extension arrays retain the same field and identity rules
 whether embedded in a single-ROM v1.1 envelope or carried in this cross-ROM bundle.
+
+In this pilot, `obj_id` is the v1.0 payload/artifact cross-reference; `instance_id` is the
+authoritative storage locator. When no separate v1.0 catalogue object record is bundled, the
+`obj_id` remains a cross-reference rather than a claim that the bundle contains that object row.
 
 ## 2. Entities reused from v1.0 (as-is, not duplicated)
 
