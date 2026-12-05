@@ -10,74 +10,71 @@
 
 ## 1. Purpose
 
-The RAM snapshot resolver and helper registry now provide separate pieces of evidence. This crosswalk joins them per map × dimension × callsite, so a reader's axis multiplier is not guessed from map family or shared axis storage. It explicitly separates:
-- stored ROM breakpoint values;
-- helper multiplier applied to each breakpoint before query comparison;
-- caller's own query transform and RAM operand;
-- the query RAM cell's physical/fixed/raw domain;
-- resulting physical display formula (only when the two domains can be safely composed).
-
-The helper multiplier is a **query-coordinate transform**, not automatically an engineering unit. A ×4 or ×16 helper can be known while the physical source remains raw, fixed, mixed or unresolved.
+This crosswalk joins helper axis multipliers to exact map × dimension × callsite rows, then joins the exact query RAM operand to the corrected RAM-domain registry. It separates stored ROM breakpoint values, helper arithmetic, caller query transform, RAM source domain and final physical display formula. A helper multiplier is a **query-coordinate transform**, not automatically an engineering unit.
 
 ## 2. Coverage
 
 - Reader-register rows: **180**.
 - X/Y rows: **90 / 90**.
 - Target candidates + target supplemental: **120**.
-- Other rows are retained as source references or excluded overlays; they are not independent target promotions.
-- Helper-profile multiplier distribution across target/supplemental rows: **{"x1":78,"x4":9,"UNRESOLVED":25,"x16":8}**.
-- Rows with exact helper profile: **98 / 120**.
-- Rows with numeric multiplier: **95 / 120**.
-- Rows with unresolved/missing dimension profile: **25**.
-- Target/supplemental rows with composed physical display formula: **0**.
-- Target/supplemental rows where domain is mixed/conditional or fixed/raw and physical scaling is withheld: **120**.
+- Helper profile present: **98/120**.
+- Numeric dimension multiplier present: **95/120**.
+- Target/supplemental multiplier distribution: **{"x1":78,"x4":9,"UNRESOLVED":25,"x16":8}**.
+- Exact query RAM domain + numeric multiplier composed into physical display candidates: **15**.
+- ×4 rows: **0** across maps ``.
+- ×16 rows: **0** across maps ``.
 
-### Disposition counts (all source rows)
+### Disposition counts (all 180 source rows)
 
-- `QUERY_MULTIPLIER_KNOWN_RAW_QUERY_DOMAIN`: 95
+- `QUERY_MULTIPLIER_AND_PHYSICAL_DOMAIN_COMPOSED_CANDIDATE`: 15
+- `QUERY_MULTIPLIER_KNOWN_RAW_QUERY_DOMAIN`: 71
+- `QUERY_MULTIPLIER_KNOWN_FIXED_OR_RAW_DOMAIN`: 7
+- `QUERY_MULTIPLIER_KNOWN_PHYSICAL_SCALE_CONDITIONAL`: 2
 - `PROFILE_DIMENSION_UNRESOLVED`: 3
 - `NO_EXACT_HELPER_PROFILE`: 22
 - `NON_TARGET_SOURCE_REFERENCE_ONLY`: 36
 - `EXCLUDED_OVERLAY_NO_INDEPENDENT_PROMOTION`: 24
 
+### Physical display composition counts by RAM domain
+
+- `rpm`: 8
+- `%`: 7
+- `degC`: 0
+- `% / raw`: 0
+- `raw`: 0
+
 ## 3. Helper multiplier interpretation
 
-The exact-ROM helper profile uses:
-- `X_shift` for the X/column axis;
-- `Y_shift` for the Y/row axis;
+The exact-ROM profile uses:
+- `X_shift` for X/column;
+- `Y_shift` for Y/row;
 - `Y_shift=4` for `sub_2344C(u8*4)`;
 - `Y_shift=16` for `sub_23494(u8*16)`;
-- `1` for the `sub_233CC(u8*1)` / `sub_2340C(u16*1)` paths and the listed fixed-grid helpers.
+- `1` for the listed `sub_233CC(u8*1)`, `sub_2340C(u16*1)` and fixed-grid paths.
 
-A null or absent dimension field is deliberately **not** treated as ×1. For example, `sub_22DA8` has a profiled Y ×1 path but no X multiplier in this contract; its X rows remain unresolved. The `sub_22F28` profile has an X mode label but no numeric X_shift, so those X rows also remain unresolved until the target call path proves the multiplier.
+A null or absent dimension field is **not** treated as ×1. For example, `sub_22DA8` has a profiled Y ×1 path but no X multiplier in this contract; `sub_22F28` has an X mode label but no numeric X_shift. Those X rows remain unresolved.
 
-## 4. Physical-domain composition rules
+## 4. Physical-domain composition
 
-- `FFFF85DA` / exact mirror `FFFF85B2`: RPM source is 12.5 RPM/count; a ×4 breakpoint helper yields `axis * 50 RPM`, while ×1 yields `axis * 12.5 RPM`.
-- `FFFF85AC`: where the exact query source is established as 3.125 RPM/count, a ×16 breakpoint helper yields `axis * 50 RPM`; do not infer this from helper alone.
-- `FFFF84A4` / snapshot mirror `FFFF849A`: PID 0x43 display is approximately `raw * 200/255 %`; only compose when the exact reader consumes this byte and no caller transform changes it.
-- `FFFF85A4`: fixed-query-255 candidate after WO90089; never RPM. The known writer is constant 0xFF and the snapshot path/freshness boundary remains explicit.
-- `FFFF84B8`: NTC-derived/rescaled query. Its exact ADC/NTC relationship is target-backed, but the board reference voltage and exact physical °C conversion remain conditional; do not automatically emit a °C scaling from helper multiplier alone.
-- Unknown RAM query operands and `FFFF8494 >> 8` remain raw query coordinates.
+- `FFFF85DA` / exact mirror `FFFF85B2`: 12.5 RPM/count; a ×4 breakpoint helper yields `axis * 50 RPM`, while ×1 yields `axis * 12.5 RPM`.
+- `FFFF85AC`: where the exact query source is established as 3.125 RPM/count, ×16 yields `axis * 50 RPM`.
+- `FFFF84A4` / snapshot mirror `FFFF849A`: PID 0x43 display is approximately `raw * 200/255 %`; compose only when the exact reader consumes that byte and no caller transform changes it.
+- `FFFF85A4`: fixed-query-255 candidate after WO90089; never RPM.
+- `FFFF84B8`: AN27 NTC-derived/rescaled query. The target acquisition path is known, but the exact physical °C conversion remains conditional on board reference voltage and NTC curve semantics; no automatic °C promotion.
+- Unknown RAM operands and `FFFF8494 >> 8` remain raw query coordinates.
 
-## 5. Important boundaries and findings
+## 5. High-value results and boundaries
 
-1. The 180-row register is not 180 independent target maps. It includes repeated callsites, XML/source-only references, supplemental finding rows and overlay views. The TSV retains each row and marks its source class.
-2. A helper multiplier does not prove a physical unit. A known ×4 axis can only be displayed as `x*4 raw query counts` if the query source is still unknown; it cannot be labelled RPM without a supported RAM domain.
-3. Shared ROM axis storage is not a physical-domain key. The `0x0E006` example has distinct reader queries: `0x0A272 Y` uses `FFFF85DA` (RPM path), while `0x0A0E2 Y` uses `FFFF85A4` (fixed-query candidate). Keep those XML views separate.
-4. `0x0A552 Y` is a useful ×4 raw-query-coordinate promotion candidate; no physical unit is implied.
-5. The `sub_22D68` ×16 Y family is a high-value candidate for batch resolution, but every callsite still needs its exact query RAM operand and source domain joined before physical conversion.
-6. The current exporter does not consume this crosswalk automatically. The output is a verified evidence bridge for WO90043/v7; automatic code promotion should follow only after tests cover null profiles, query-domain composition, overlays and per-dimension exceptions.
+1. 180 rows are not 180 independent maps: the register contains repeated callsites, XML/source-only references, supplemental findings and overlay views. The TSV preserves every row and its source class.
+2. A known ×4/×16 axis can be emitted as `x*4` / `x*16` raw query counts when its source unit is unresolved. It cannot be labelled RPM without a supported RAM-domain chain.
+3. Shared ROM axis storage is not a physical-domain key. `0x0E006` is RPM for `0x0A272 Y` (query `FFFF85DA`) but fixed-query candidate for `0x0A0E2 Y` (query `FFFF85A4`).
+4. `0x0A552 Y` is a ×4 raw-query-coordinate candidate; no physical unit is implied.
+5. `sub_22D68` ×16 Y paths are high-value candidates for batch resolution, but each callsite's exact query RAM and producer must be joined before physical conversion.
+6. `sub_22AB8` fixed-grid paths can be represented as the actual 0,32,…,224 query grid; they must not be exported as arbitrary 0..7 sample-index axes.
+7. `FFFF84B8` is NTC-derived but the physical °C scale remains conditional; keep the provisional label and no sensor identity.
 
-## 6. Recommended v7 use
+## 6. Integration recommendation
 
-- Apply per-map/per-dimension query-coordinate multipliers where the exact helper profile is numeric.
-- Apply physical scaling only for exact query RAM cells with supported domains and caller transforms.
-- Use raw query-coordinate labels for ×4/×16 paths with unknown source units.
-- Keep fixed-grid helpers as explicit query grids, not sample-index placeholders.
-- Quarantine overlays and non-target references from promotion counts.
-- Add regression cases for ×1/×4/×16, missing X profile, shared-axis/different-query maps, fixed FFFF85A4, and NTC-derived FFFF84B8 with AVref unresolved.
+Use this crosswalk as a deterministic input to WO90043/v7. Implement query-coordinate multipliers first; apply physical display scaling only where the exact RAM-domain record and caller transform support composition. Keep null profile dimensions unresolved, overlay views excluded and all physical/fixed/raw statuses distinct.
 
-## 7. Machine-readable detail
-
-See `EVIDENCE/EL19A_HELPER_AXIS_QUERY_MULTIPLIER_CROSSWALK_V1.tsv` for all 180 rows, including exact call PCs, helper profile, axis vector, query RAM operands, source-domain record, composed formula and unresolved boundary.
+The current exporter does not consume this crosswalk automatically. This is an evidence bridge, not an assertion that the software pipeline is already integrated.
