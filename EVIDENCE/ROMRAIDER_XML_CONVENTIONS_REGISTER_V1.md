@@ -113,6 +113,35 @@ Three repository archives appear to be the intended next comparison set:
 
 Their archive contents have **not yet been inspected or compared**. See `CONTROL/WO90086.md`. The three archive names are recorded as the intended set; verify this interpretation before treating it as definitive if the user meant a different group.
 
+
+
+### 8.1 Archive-container inventory — metadata-only checkpoint (2026-12-05)
+
+All three ZIP central directories were read from the pinned GitHub blobs. This is a verified container/member inventory; XML member payloads have not yet been decompressed and parsed.
+
+| Archive | Total members | XML members | Non-XML members | XML uncompressed bytes |
+|---|---:|---:|---:|---:|
+| `NissanDefinitions-master.zip` | 211 | 190 | 21 | 704,412 |
+| `NissanDefs-master.zip` | 43 | 36 | 7 | 95,596 |
+| `NissanDefs-master(1).zip` | 91 | 83 | 8 | 223,099 |
+| **Total occurrences** | **345** | **309** | **36** | **1,023,107** |
+
+Across the three archives there are 218 case-sensitive XML basenames, or 202 when basename case is folded. Case-folding is useful for candidate matching only: case differences are preserved because archive paths and XML identifiers may be case-sensitive. These are basename counts, not unique content counts.
+
+Pairwise overlap by exact case-sensitive basename, checked using central-directory CRC32 and uncompressed size:
+
+| Pair | Shared exact-case basenames | Same CRC32 + size | Different CRC32 and/or size |
+|---|---:|---:|---:|
+| Definitions vs Defs | 21 | 0 | 21 |
+| Definitions vs Defs (1) | 56 | 0 | 56 |
+| Defs vs Defs (1) | 34 | 2 | 32 |
+
+The two same-name, same-CRC32/size entries between the latter pair are `5Y701.xml` and `CD800.xml`. This is a strong duplicate-content indicator, but a final exact-byte SHA-256 comparison should still be made after extraction. No exact same-name payload match was found between the larger `NissanDefinitions-master.zip` archive and either smaller archive.
+
+**Preliminary implication:** these are not simply three interchangeable copies of one package. They have substantial overlapping filename populations but many same-name XML files differ in size/CRC, consistent with materially different revisions or export styles. The larger archive is organized into vehicle subdirectories and contains shared `A2L.xml` and `ScalingData.xml` resources; the two smaller archives are mostly flat collections and include `xmlheader`, `xmlfooter`, and `table_templates` support files. Full semantic/schema comparison remains pending.
+
+**Method boundary:** CRC32/size and central-directory member metadata are not cryptographic content hashes and do not establish XML semantics. All 309 XML member occurrences are ZIP method 8 (DEFLATE) in the inspected archives; the current remote inspection pass can enumerate metadata but does not decompress the members. The next step requires a local extraction/parser environment.
+
 ## 9. Source paths
 
 - `EVIDENCE/6J107_RomRaider.xml`
