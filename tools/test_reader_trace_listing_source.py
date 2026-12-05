@@ -24,9 +24,12 @@ from reader_trace_listing_source import (
 MEMBER = "synthetic_stage16.lst"
 
 
+SYNTHETIC_HELPERS = ("sub_22E10", "sub_22FAC", "sub_22B44", "sub_22DF8", "sub_233CC", "sub_2340C", "sub_231C8", "sub_21AC0", "sub_21BE4", "sub_22EFC", "sub_23700", "sub_22E60", "sub_22E7C", "sub_22F28", "sub_22F54", "sub_22F80", "sub_223FC", "sub_223FE", "sub_228F0", "sub_224EC", "sub_22C00", "sub_22E28", "sub_2319C", "sub_23798", "sub_22494", "sub_22448", "sub_22D68", "sub_23494", "sub_22DE0", "sub_64522", "sub_76736")
+
+
 def make_listing():
     lines = []
-    helpers = ("sub_22E10", "sub_22FAC", "sub_22B44", "sub_22DF8", "sub_233CC", "sub_2340C", "sub_231C8", "sub_21AC0", "sub_21BE4", "sub_22EFC", "sub_23700", "sub_22E60", "sub_22E7C", "sub_22F28", "sub_22F54", "sub_22F80", "sub_223FC", "sub_223FE", "sub_228F0", "sub_224EC", "sub_22C00", "sub_22E28", "sub_2319C", "sub_23798", "sub_22494", "sub_22448", "sub_22D68", "sub_23494", "sub_22DE0", "sub_64522", "sub_76736")
+    helpers = SYNTHETIC_HELPERS
     for index, helper in enumerate(helpers):
         # Keep synthetic helper code outside the real helper-entry window region.
         start = 0x26000 + (index * 0x100)
@@ -142,7 +145,7 @@ class ListingSourceTests(unittest.TestCase):
 
     def test_helper_functions_and_callsite_windows_are_selected(self):
         records = parse_listing_records(make_listing())
-        windows = extract_helper_and_call_windows(records)
+        windows = extract_helper_and_call_windows(records, helper_functions=SYNTHETIC_HELPERS)
         self.assertEqual(set(windows["helper_functions"]), {
             "sub_22E10", "sub_22FAC", "sub_22B44", "sub_22DF8",
             "sub_233CC", "sub_2340C", "sub_231C8", "sub_21AC0",
