@@ -80,6 +80,8 @@ on:
       - "tests/test_masterrom_provider.py"
       - "tests/test_external_nissan_catalogue.py"
       - "tests/test_calibration_lineage.py"
+      - "tests/test_calibration_intelligence.py"
+      - "lib/romtool/calibration_intelligence.py"
       - "lib/romtool/calibration_lineage.py"
       - "tools/nissan_calibration_lineage.py"
       - "tools/build_mr18_table_cohort.py"
@@ -168,6 +170,8 @@ on:
       - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_external_catalogue_claims.tsv"
       - "tests/test_external_nissan_catalogue.py"
       - "tests/test_calibration_lineage.py"
+      - "tests/test_calibration_intelligence.py"
+      - "lib/romtool/calibration_intelligence.py"
       - "tests/fixtures/romtool/**"
       - "tests/fixtures/wo70069/**"
       - "tools/cross_rom_axis_reader.py"
@@ -263,6 +267,8 @@ jobs:
           tests/test_masterrom_application_context.py
           tests/test_masterrom_provider.py
           lib/romtool/calibration_lineage.py
+          lib/romtool/calibration_intelligence.py
+          tests/test_calibration_intelligence.py
           tools/nissan_calibration_lineage.py
           tests/test_calibration_lineage.py
           tools/build_mr18_table_cohort.py
@@ -291,6 +297,8 @@ jobs:
           tests/test_external_nissan_catalogue.py
       - name: Run calibration lineage focused tests
         run: python3 -m unittest -v tests/test_calibration_lineage.py
+      - name: Run calibration intelligence pinned pilot tests
+        run: python3 -m unittest -v tests/test_calibration_intelligence.py
       - name: Run calibration recognition and evolution focused tests
         run: python3 -m unittest -v tests/test_calibration_recognition.py
       - name: Run context-aware scanner focused tests
