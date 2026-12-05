@@ -259,6 +259,29 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             tool_row["tool_version"] = TOOL_VERSION
         tool_sources.append(tool_row)
 
+    unavailable_tool_sources = [
+        row for row in tool_sources
+        if row.get("required") and row.get("availability_state") != "available"
+    ]
+    if unavailable_tool_sources:
+        reason = "; ".join(
+            "{}: {}".format(row.get("path"), row.get("reason") or row.get("availability_state"))
+            for row in unavailable_tool_sources
+        )
+        stages["tool_source_integrity"] = {
+            "status": "failed",
+            "required": True,
+            "unavailable_count": len(unavailable_tool_sources),
+            "reason": reason,
+        }
+        errors.append("required tool source integrity failure: " + reason)
+    else:
+        stages["tool_source_integrity"] = {
+            "status": "completed",
+            "required": True,
+            "source_count": len(tool_sources),
+        }
+
     target_rom = _stage(
         "target_decode",
         lambda: load_any_rom(target_path),

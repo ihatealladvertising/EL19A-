@@ -224,6 +224,37 @@ class ContextAwareScanCliTests(unittest.TestCase):
             self.assertIn("--index-listing", result["reason"])
             self.assertIn("--expected-index-rom-md5", result["reason"])
 
+    def test_missing_required_tool_source_marks_run_as_failure(self):
+        decoded = b"synthetic image with missing provenance source"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rom_path = root / "target.bin"
+            rom_path.write_bytes(b"container bytes")
+            out_dir = root / "missing-tool-source-run"
+            scan_doc, catalogue = self._mock_pipeline(decoded)
+            output = io.StringIO()
+            with (
+                mock.patch.object(cli, "ROOT", root),
+                mock.patch.object(cli, "TOOLS", root / "missing-tools"),
+                mock.patch.object(cli, "load_any_rom", return_value=decoded),
+                mock.patch.object(cli, "parse_nissan_metadata", return_value={"fid": None, "fid_cpu": None}),
+                mock.patch.object(cli, "discover_helpers", return_value={}),
+                mock.patch.object(cli, "extract_calls", return_value=[]),
+                mock.patch.object(cli, "build_scan_export", return_value=scan_doc),
+                mock.patch.object(cli, "to_per_address_catalogue", return_value=catalogue),
+                mock.patch.object(cli, "extract_implicit_grids", return_value={}),
+                redirect_stdout(output),
+            ):
+                rc = cli.main([
+                    "--rom", str(rom_path), "--out-dir", str(out_dir), "--root", str(root),
+                ])
+            self.assertEqual(rc, 1, output.getvalue())
+            manifest = json.loads((out_dir / "run_manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["run_status"], "failure")
+            self.assertEqual(manifest["stages"]["tool_source_integrity"]["status"], "failed")
+            self.assertGreater(manifest["stages"]["tool_source_integrity"]["unavailable_count"], 0)
+            self.assertTrue(any("required tool source integrity failure" in e for e in manifest["errors"]))
+
     def test_minimal_run_writes_catalogue_dossier_and_manifest(self):
         decoded = bytes(range(256)) * 4
         with tempfile.TemporaryDirectory() as directory:
