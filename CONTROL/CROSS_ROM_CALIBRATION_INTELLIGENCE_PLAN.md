@@ -262,7 +262,7 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 
 ### Phase A acceptance and corrections
 
-- WO70108's model contract and WO70109's 30-row source map are present on main. Their WO70108 report's "local, pending publication" note is stale: the model is currently published at blob `9b12ad4612e498eb14a39fe485b62b892617a261`.
+- WO70108's model contract and WO70109's 30-row source map are present on main. Their WO70108 report's "local, pending publication" note is stale: the corrected model is published at blob `ec98c5ab690c9be05b3cacb5c6a8e8f2c804257d`; the source-map refresh overlay is blob `4208634477d3501ec14ab3dd175ba4470ec6261e`.
 - The model now describes five entity types and five top-level keys. Instance identity is a stable ROM/address/extent/geometry/payload locator; mutable resolution state is excluded. The concept-instance relation is many-to-many. Edge, event and recognition-candidate IDs exclude mutable evidence/status fields. Evidence links use v1.0 `ev_id` and carry source-independence metadata per link. Example source_links and edge claim_key fields are aligned to the schema.
 - The original `CONTROL/CROSS_ROM_CALIBRATION_SOURCE_MAP.tsv` remains the historical Phase A snapshot. `CONTROL/CROSS_ROM_CALIBRATION_SOURCE_MAP_REFRESH_2026-12-05.tsv` records current pins for changed sources S22, S25, S26 and S27; no historical source row is deleted or rewritten.
 - Source map v1 contains exactly 30 rows, each with a pin, grain, join classification, evidence class, coverage and a `cannot_prove` boundary. It is an inventory snapshot, not a guarantee that every path remains at its original pin; consult the dated refresh overlay for current changed sources.
@@ -288,6 +288,8 @@ Pilot graph rules:
 - XML declarations remain donor evidence with document independence classes. No XML row is target proof; near-duplicate, inherited XML and copied A2L sources do not count as independent votes.
 
 **Phase B implementation boundary:** add a deterministic assembler under `lib/romtool/` with a thin tool entry point only if required by existing architecture. It reads the four pinned WO90015 artifacts, validates all input hashes and schema headers, builds the additive v1.1 envelope/graph snapshot plus a manifest, preserves unmatched rows/duplicates/conflicts/unavailable dimensions, and emits a compact per-ROM/per-candidate dossier. Add synthetic tests for ID stability under evidence/status updates, repeated identical payloads at different addresses, many-to-many concept links, duplicate declaration multiplicity, source-independence classes, and deterministic serialization. Do not implement recognition scoring or evolution classification in this first Phase B slice.
+
+**WO90070 closeout:** source/model/plan readbacks verified on main at commit `351e9608be5b437bef37bf7f2d0f47b5f57cae06`; corrected model blob `ec98c5ab690c9be05b3cacb5c6a8e8f2c804257d`; refresh overlay blob `4208634477d3501ec14ab3dd175ba4470ec6261e`; this plan's pre-closeout blob `298faaa09cd98326643d4e407371ef52f56442bb`. Both model JSON examples parse. No Python test suite or graph assembly was run in this WO.
 
 **Next exact action:** open and claim a separate bounded Phase B implementation WO after WO90070 closeout. WO90067 remains an independent OPEN local-workspace execution task; WO90064 remains with its existing active owner.
 
