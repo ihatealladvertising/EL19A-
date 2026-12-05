@@ -60,7 +60,7 @@
     </table>
     <table name="RAW_0x0A0F2_3D_IMPL_uint8_8x8 [RAW]" category="Engine Control//Corrections" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A0F2" storagetype="uint8" endian="big" sizex="8" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Absolute Load (%) [P; U8 FFFF84A4; query grid x2]" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8">"big" sizex="8">
+      <table name="Absolute Load (%) [P; U8 FFFF84A4; query grid x2]" type="Static X Axis" scaling="Axis_Load_Pct_x0p390625_P" storagetype="uint16" endian="big" sizex="8">
       <scaling name="Axis_Load_Pct_x0p390625_P" units="%" expression="x*0.390625" to_byte="x/0.390625" format="0.000" fineincrement="0.390625" coarseincrement="3.90625" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>32</data>
@@ -123,7 +123,7 @@
         <data>192</data>
         <data>224</data>
       </table>
-      <table name="Temperature-derived query (Celsius) [P; U8 FFFF84B8]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">t16" endian="big" sizey="8">
+      <table name="Temperature-derived query (Celsius) [P; U8 FFFF84B8]" type="Static Y Axis" scaling="Axis_Temp_C_from_NTC_x0p625_minus40_P" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Axis_Temp_C_from_NTC_x0p625_minus40_P" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>32</data>
@@ -175,7 +175,7 @@
         <data>192</data>
         <data>224</data>
       </table>
-      <table name="Temperature-derived query (Celsius) [P; U8 FFFF84B8]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">t16" endian="big" sizey="8">
+      <table name="Temperature-derived query (Celsius) [P; U8 FFFF84B8]" type="Static Y Axis" scaling="Axis_Temp_C_from_NTC_x0p625_minus40_P" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Axis_Temp_C_from_NTC_x0p625_minus40_P" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>32</data>
