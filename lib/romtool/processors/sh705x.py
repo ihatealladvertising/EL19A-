@@ -350,7 +350,8 @@ def track_register_window(
         if u16(rom, p) == 0x000B:
             win_start = p + 4
             break
-    st: Dict[int, Optional[int]] = {i: None for i in range(16)}
+    st: Dict[int, Optional[int]] = {i: None for i in range(17)}
+    st[17] = 1 << 15  # stack-derived bitmask; r15 is the stack pointer
     for p in range(win_start, call_pc, 2):
         w = u16(rom, p)
         n = (w >> 8) & 0xF
@@ -360,24 +361,47 @@ def track_register_window(
             ea = (p & ~3) + 4 + (w & 0xFF) * 4
             if ea + 4 <= len(rom):
                 st[n] = u32(rom, ea)
+                st[17] &= ~(1 << n)
         elif top == 0x9:
             ea = p + 4 + (w & 0xFF) * 2
             if ea + 2 <= len(rom):
                 v = u16(rom, ea)
                 st[n] = v - 65536 if v >= 32768 else v
+                st[17] &= ~(1 << n)
         elif top == 0xE:
             st[n] = s8(w & 0xFF) & 0xFFFFFFFF
+            st[17] &= ~(1 << n)
         elif (w & 0xF00F) == 0x6003:
             st[n] = st[m]
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
         elif (w & 0xF00F) == 0x600C:
             st[n] = (st[m] & 0xFF) if st[m] is not None else None
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
         elif (w & 0xF00F) == 0x600D:
             st[n] = (st[m] & 0xFFFF) if st[m] is not None else None
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
         elif (w & 0xF00F) == 0x600E:
             st[n] = s8(st[m] & 0xFF) & 0xFFFFFFFF if st[m] is not None else None
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
         elif (w & 0xF00F) == 0x600F:
             v = st[m] & 0xFFFF if st[m] is not None else None
             st[n] = ((v - 65536) if v >= 32768 else v) & 0xFFFFFFFF if v is not None else None
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
         elif top == 0x7:
             if st[n] is not None:
                 st[n] = (st[n] + s8(w & 0xFF)) & 0xFFFFFFFF
@@ -385,8 +409,23 @@ def track_register_window(
             for r in range(8):
                 if r != target_reg:
                     st[r] = None
-        elif (w & 0xF0FF) in (0x0023, 0x4008, 0x4018, 0x4028):
+                    st[17] &= ~(1 << r)
+        elif (w & 0xF0FF) == 0x401E:
+            # LDC Rn,GBR: GBR = Rn (when known)
+            if st.get(n) is not None:
+                st[16] = st[n]
+        elif (w & 0xF0FF) == 0x0012:
+            # STC GBR,Rn: Rn = GBR (when known)
+            if st.get(16) is not None:
+                st[n] = st[16]
+            st[17] &= ~(1 << n)
+        elif (w & 0xF0FF) in (0x4008, 0x4018, 0x4028):
+            if st.get(n) is not None:
+                bits = {0x4008: 2, 0x4018: 8, 0x4028: 16}[(w & 0xF0FF)]
+                st[n] = (st[n] << bits) & 0xFFFFFFFF
+        elif (w & 0xF0FF) == 0x0023:
             st[n] = None
+            st[17] &= ~(1 << n)
 
     if delay_insn is not None:
         w = delay_insn
@@ -397,26 +436,56 @@ def track_register_window(
             ea = ((call_pc + 2) & ~3) + 4 + (w & 0xFF) * 4
             if ea + 4 <= len(rom):
                 st[n] = u32(rom, ea)
+                st[17] &= ~(1 << n)
         elif top == 0x9:
             ea = (call_pc + 2) + 4 + (w & 0xFF) * 2
             if ea + 2 <= len(rom):
                 v = u16(rom, ea)
                 st[n] = v - 65536 if v >= 32768 else v
+                st[17] &= ~(1 << n)
         elif top == 0xE:
             st[n] = s8(w & 0xFF) & 0xFFFFFFFF
+            st[17] &= ~(1 << n)
         elif (w & 0xF00F) == 0x6003:
             st[n] = st[m]
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
         elif (w & 0xF00F) == 0x600C:
             st[n] = (st[m] & 0xFF) if st[m] is not None else None
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
         elif (w & 0xF00F) == 0x600D:
             st[n] = (st[m] & 0xFFFF) if st[m] is not None else None
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
         elif (w & 0xF00F) == 0x600E:
             st[n] = s8(st[m] & 0xFF) & 0xFFFFFFFF if st[m] is not None else None
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
         elif (w & 0xF00F) == 0x600F:
             v = st[m] & 0xFFFF if st[m] is not None else None
             st[n] = ((v - 65536) if v >= 32768 else v) & 0xFFFFFFFF if v is not None else None
+            if (st[17] >> m) & 1:
+                st[17] |= (1 << n)
+            else:
+                st[17] &= ~(1 << n)
         elif top == 0x7 and st[n] is not None:
             st[n] = (st[n] + s8(w & 0xFF)) & 0xFFFFFFFF
+        elif (w & 0xF0FF) == 0x401E and st.get(n) is not None:
+            st[16] = st[n]
+        elif (w & 0xF0FF) == 0x0012 and st.get(16) is not None:
+            st[n] = st[16]
+        elif (w & 0xF0FF) in (0x4008, 0x4018, 0x4028) and st.get(n) is not None:
+            bits = {0x4008: 2, 0x4018: 8, 0x4028: 16}[(w & 0xF0FF)]
+            st[n] = (st[n] << bits) & 0xFFFFFFFF
     return st
 
 
@@ -507,6 +576,23 @@ def extract_helper_calls(
             )
             h = helpers[target]
             r4, r5, r6 = st.get(4), st.get(5), st.get(6)
+            # r4_derivation is intentionally NOT stored on the call dict (would
+            # break the pristine golden-output contract). Stack-derivation is
+            # recomputed in build_scan_export for unresolved calls.
+            # Nearest-dominating-definition fallback (WO90081 rule 2): when the
+            # bounded 56-byte window misses r4, search the enclosing function
+            # (up to 0x400 bytes, stopping at RTS/branches) for the nearest
+            # definition. Never cross a function boundary (RTS).
+            if r4 is None:
+                st2 = track_register_window(
+                    rom, call_pc, scan_start, delay, treg, 0x400
+                )
+                r4b = st2.get(4)
+                if r4b is not None:
+                    r4 = r4b
+                    r5 = r5 if r5 is not None else st2.get(5)
+                    r6 = r6 if r6 is not None else st2.get(6)
+                    st = st2
 
             def is_rom_cal(x: Optional[int]) -> bool:
                 return (
@@ -545,6 +631,39 @@ def extract_helper_calls(
                 "raw_r5": r5,
                 "raw_r6": r6,
             })
+    # Caller-inheritance post-pass (WO90081 rule 3): for helper calls whose r4
+    # is still unresolved, if their enclosing function does not itself define r4
+    # before the call (i.e. it is a wrapper), inherit r4 from bsr callers.
+    try:
+        for call in calls:
+            if call.get("raw_r4") is not None:
+                continue
+            call_pc = call["call_pc"]
+            # enclosing function entry
+            entry = call.get("scan_start", 0)
+            for p in range(call_pc - 2, max(0, call_pc - 0x400), -2):
+                if u16(rom, p) == 0x000B:
+                    entry = p + 4
+                    break
+            # find bsr callers of entry
+            caller_r4s = []
+            for pc in range(0, len(rom) - 2, 2):
+                w = u16(rom, pc)
+                if is_bsr(w) and bsr_target(pc, w) == entry:
+                    delay = u16(rom, pc + 2)
+                    stc = track_register_window(rom, pc, max(0, pc - 0x400), delay, None, 0x400)
+                    rv = stc.get(4)
+                    if rv is not None:
+                        caller_r4s.append(rv)
+            if caller_r4s and len(set(caller_r4s)) == 1:
+                rv = caller_r4s[0]
+                call["raw_r4"] = rv
+                # recompute table
+                if (policy.calibration_low <= rv < policy.calibration_high and not
+                        (min_h - policy.calibration_band_padding <= rv <= max_h + policy.calibration_band_padding)):
+                    call["table"] = rv
+    except Exception:
+        pass
     return calls
 
 

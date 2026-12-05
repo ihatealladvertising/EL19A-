@@ -31,6 +31,7 @@ from lib.romtool.processors.sh705x import (  # noqa: E402
     s12,
     s16,
     s8,
+    track_register_window,
     u16,
     u32,
 )
@@ -169,9 +170,28 @@ def build_scan_export(input_path: str, rom: bytes, helpers: Dict[int, HelperSpec
                           if data_span["status"] == "in_bounds"
                           else "candidate_r4_pointer_inside_inferred_calibration_window_but_extent_unverified")
         elif call.get("raw_r4") is None:
-            resolution = "unresolved_r4_in_bounded_register_window"
+            # Recompute stack-derivation for unresolved calls (WO90081 rule 4).
+            _stack_derived = False
+            try:
+                _st = track_register_window(rom, call["call_pc"], call.get("scan_start", 0),
+                                            call.get("delay_slot"), None, 0x400)
+                _stack_derived = bool((_st.get(17, 0) or 0) & (1 << 4))
+            except Exception:
+                _stack_derived = False
+            if _stack_derived:
+                resolution = "non_rom_base"
+            else:
+                resolution = "unresolved_r4_in_bounded_register_window"
         else:
-            resolution = "r4_value_outside_inferred_calibration_window_or_excluded_helper_band"
+            raw_r4 = call.get("raw_r4")
+            if (isinstance(raw_r4, int) and
+                    (0xFFFF0000 <= raw_r4 <= 0xFFFFFFFF)):
+                resolution = "non_rom_base"
+            elif (isinstance(raw_r4, int) and raw_r4 >= 0x00FF0000 and raw_r4 < 0x10000000):
+                # heuristic stack-pointer range
+                resolution = "non_rom_base"
+            else:
+                resolution = "r4_value_outside_inferred_calibration_window_or_excluded_helper_band"
 
         row = {
             "call_pc": call["call_pc"], "call_pc_hex": _address_hex(call["call_pc"]),
@@ -202,6 +222,9 @@ def build_scan_export(input_path: str, rom: bytes, helpers: Dict[int, HelperSpec
             ],
             "instruction_context": context,
         }
+        if resolution == "non_rom_base":
+            row["non_rom_base_address_space"] = ("ram" if (isinstance(call.get("raw_r4"), int) and 0xFFFF0000 <= call["raw_r4"] <= 0xFFFFFFFF) else "stack")
+            row["non_rom_base_reason"] = "resolved base is not in ROM address space"
         aliases = call.get("address_aliases")
         if aliases is not None:
             row["address_aliases"] = aliases
