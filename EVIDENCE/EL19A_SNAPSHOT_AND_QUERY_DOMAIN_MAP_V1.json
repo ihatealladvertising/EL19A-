@@ -966,12 +966,13 @@
       "alternate_writer_completeness": "OPEN"
     },
     "0xFFFF85AC": {
-      "name": "Engine Speed Hi-Res (RPM) [Snapshot]",
-      "unit": "rpm",
-      "formula": "raw * 3.125 RPM",
+      "name": "Timer-rate-derived query (snapshot; physical unit unresolved)",
+      "unit": "raw",
+      "formula": "snapshot mirror of U16[FFFF85D4] = U16[FFFF8596] >> 4",
       "width": "U16",
-      "proof": "sub_20DCE@0x20F08 <- 0xFFFF85D4",
-      "snapshot_source": "0xFFFF85D4"
+      "proof": "sub_20DCE 40-byte copy FFFF85C4->FFFF859C at 0x20F08 maps source offset +0x10 (FFFF85D4) to destination +0x10 (FFFF85AC). WO65099; WO65103.",
+      "snapshot_source": "0xFFFF85D4",
+      "physical_conversion": "UNRESOLVED; do not label RPM or 3.125 RPM/count"
     },
     "0xFFFF85B2": {
       "name": "Engine Speed (RPM) [Snapshot]",
@@ -1001,12 +1002,13 @@
       "callback_execution_conditions": "OPEN"
     },
     "0xFFFF85D4": {
-      "name": "Engine Speed Hi-Res (RPM)",
-      "unit": "rpm",
-      "formula": "raw * 3.125 RPM",
+      "name": "Timer-rate-derived UWORD (physical unit unresolved)",
+      "unit": "raw",
+      "formula": "U16[FFFF8596] >> 4",
       "width": "U16",
-      "proof": "sub_34710@0x3475C (4x resolution of FFFF85DA)",
-      "snapshot_source": null
+      "proof": "loc_3470C reads U16[FFFF8596], shifts to R13, then shifts R13 right once and stores UWORD to GBR+0x40 = FFFF85D4 at 0x3475C. WO65099; WO65092.",
+      "snapshot_source": null,
+      "physical_conversion": "UNRESOLVED; FFFF8596 is reciprocal timer/counter-derived from FFFF85E4; hardware timebase/event identity and RPM conversion are not proven"
     },
     "0xFFFF85DA": {
       "name": "Engine Speed (RPM)",
@@ -1386,10 +1388,10 @@
       "shift": 1,
       "axis_addr": "0x0F912",
       "query_ram": "0xFFFF85AC",
-      "domain_name": "Engine Speed Hi-Res (RPM) [Snapshot]",
-      "unit": "rpm",
-      "axis_formula": "x * 3.125 RPM",
-      "proof_anchor": "sub_20DCE@0x20F08 <- 0xFFFF85D4"
+      "domain_name": "Timer-rate-derived query [physical unit unresolved]",
+      "unit": "raw",
+      "axis_formula": "x * 1 raw timer-rate query units; physical conversion unresolved",
+      "proof_anchor": "loc_3470C: FFFF85D4=U16[FFFF8596]>>4; sub_20DCE mirror FFFF85D4->FFFF85AC; WO65099/WO65092"
     },
     {
       "kind": "MAP",
@@ -1840,25 +1842,33 @@
     "proven_ram_cell_count": 35,
     "resolved_map_axis_rows": 59,
     "resolved_curve_axis_rows": 1,
-    "unique_maps_with_proven_axis_domain": 12,
-    "unique_maps_with_both_axes_proven": 4,
-    "physical_map_axis_rows": 47,
+    "unique_maps_with_proven_axis_domain": 7,
+    "unique_maps_with_both_axes_proven": 0,
+    "physical_map_axis_rows": 22,
     "fixed_query_axis_rows": 8,
     "other_raw_or_mixed_axis_rows": 4,
     "unique_maps_with_any_resolved_axis": 22,
-    "physical_ram_domain_count": 29,
+    "physical_ram_domain_count": 25,
     "ram_domain_unit_counts": {
       "%": 12,
       "lambda": 3,
       "degC": 4,
       "% / raw": 2,
-      "raw": 4,
+      "raw": 6,
       "V": 2,
       "km/h": 2,
       "deg BTDC": 2,
-      "rpm": 4
+      "rpm": 2
     },
-    "raw_or_mixed_ram_domain_count": 6
+    "raw_or_mixed_ram_domain_count": 8,
+    "engineering_unit_map_axis_rows": 22,
+    "diagnostic_rpm_display_axis_rows": 24,
+    "timer_rate_query_axis_rows": 1,
+    "unit_display_map_axis_rows": 46,
+    "unique_maps_with_diagnostic_rpm_axis": 8,
+    "unique_maps_with_unit_display_axis": 11,
+    "unique_maps_with_both_axes_displayed": 4,
+    "diagnostic_rpm_display_domain_count": 2
   },
   "errata": {
     "date": "2026-12-05",
@@ -1939,6 +1949,20 @@
       "consequence": "sub_22D68 and sub_230E8 map X axes are ×16; Y axes are ×1. Do not use the prior profile mapping.",
       "status": "SUPERSEDED — dimension labels were reversed because R5/R6 order was mistaken for X/Y order",
       "superseded_by": "The 2026-12-05 row-major indexing reconciliation recorded in helper_axis_profile_correction"
+    },
+    "timer_rate_domain_correction": {
+      "date": "2026-12-05",
+      "supersedes": "The previous V1 claim that FFFF85D4 / FFFF85AC were Engine Speed Hi-Res at 3.125 RPM/count.",
+      "finding": "WO65099 proves FFFF85D4=U16[FFFF8596]>>4 at 0x3475C; sub_20DCE copies FFFF85D4 to FFFF85AC. WO65092/WO65181 prove FFFF8596 is derived from a timer-capture interval via 48,000,000 / FFFF85E4, but the hardware timebase/event identity and physical RPM conversion are unresolved. WO65099 explicitly warns not to assume engine RPM.",
+      "affected_axis_views": [
+        "0xBB56 Y (FFFF85AC)",
+        "0xCD56 X at callsite 0x6B6E0 (FFFF85AC)"
+      ],
+      "disposition": "raw timer-rate query coordinate; no physical RPM scaling. For sub_22D68 X, retain helper ×16 only.",
+      "evidence": {
+        "WO65099": "f3fe185e059e0877cd92405905c99ffa08457cf5",
+        "WO65092": "5427dede8ee9b81d131a4c4bc95d0cf75244e41d"
+      }
     }
   }
 }
