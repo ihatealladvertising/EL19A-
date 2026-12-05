@@ -517,6 +517,7 @@ class RegressionTests(unittest.TestCase):
         for status in statuses:
             self.assertIn(status, [
                 'candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds',
+                'non_rom_base',
                 'non_rom_base_ram_staging_region',
                 'non_rom_base_stack_workspace',
                 'unresolved_r4_in_bounded_register_window'
