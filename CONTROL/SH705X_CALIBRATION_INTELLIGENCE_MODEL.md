@@ -36,7 +36,9 @@ For a single-ROM run, the five arrays may be embedded as optional top-level fiel
 {
   "base_schema": "spec:sh705x-datamodel-v1.0.0",
   "extension_schema": "sh705x-calibration-intelligence-v1.1.0",
-  "input_artifacts": ["rom:<basename>#<decoded_sha256>"],
+  "input_artifacts": [
+    "rom:<basename>#<decoded_sha256>"
+  ],
   "calibration_concepts": [],
   "calibration_instances": [],
   "calibration_lineage_edges": [],
@@ -247,6 +249,7 @@ donor-name agreement alone is insufficient.
 | `evidence_dimensions` | object | yes | Ten separate evidence dimensions (see §8), each with `support`, `contradiction` and `unavailable`; independence is carried by each evidence link. |
 | `overall_rank` | string or null | no | Optional ordering for review work only; never overwrites evidence vectors or satisfies target-proof. |
 | `is_target_proof` | boolean | yes | `false` unless target-side evidence establishes the match; donor matches are never target proof. |
+| `semantic_equivalence_asserted` | boolean | yes | Explicit assertion that the two instances are semantically equivalent; false for structural-only candidates. |
 | `status` | enum `supported`, `weakened`, `rejected`, `unresolved` | yes | Evaluation status of the candidate. |
 | `abstention_reason` | string | no | Explicit reason when status is `unresolved` or `rejected`. |
 
@@ -511,7 +514,8 @@ required when status is `unresolved` or `rejected`.
       "instance_b": "calinst:cf48d0000000000000000000000000000000000000000000000000000000000000",
       "comparison_orientation": "directional",
       "role_a": "query",
-      "role_b": "donor"
+      "role_b": "donor",
+      "semantic_equivalence_asserted": false
     }
   ]
 }
