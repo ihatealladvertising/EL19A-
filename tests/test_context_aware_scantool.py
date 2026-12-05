@@ -1,4 +1,6 @@
+import builtins
 import hashlib
+import importlib
 import io
 import json
 import tempfile
@@ -254,6 +256,39 @@ class ContextAwareScanCliTests(unittest.TestCase):
             self.assertEqual(manifest["stages"]["tool_source_integrity"]["status"], "failed")
             self.assertGreater(manifest["stages"]["tool_source_integrity"]["unavailable_count"], 0)
             self.assertTrue(any("required tool source integrity failure" in e for e in manifest["errors"]))
+
+    def test_module_import_failure_is_captured_in_failure_manifest(self):
+        real_import = builtins.__import__
+
+        def fail_scanner_import(name, globals=None, locals=None, fromlist=(), level=0):
+            if name == "sh7058_cross_rom_scanner":
+                raise ModuleNotFoundError("No module named 'osiris_rom_inspector'")
+            return real_import(name, globals, locals, fromlist, level)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rom_path = root / "target.bin"
+            rom_path.write_bytes(b"container bytes")
+            out_dir = root / "import-failure-run"
+            output = io.StringIO()
+            try:
+                with mock.patch("builtins.__import__", side_effect=fail_scanner_import):
+                    importlib.reload(cli)
+                self.assertIsNotNone(cli._DEPENDENCY_IMPORT_ERROR)
+                with redirect_stdout(output):
+                    rc = cli.main([
+                        "--rom", str(rom_path), "--out-dir", str(out_dir), "--root", str(root),
+                    ])
+                self.assertEqual(rc, 1, output.getvalue())
+                manifest = json.loads((out_dir / "run_manifest.json").read_text(encoding="utf-8"))
+                self.assertEqual(manifest["run_status"], "failure")
+                self.assertEqual(manifest["exit_status"], 1)
+                self.assertEqual(manifest["stages"]["tool_source_integrity"]["status"], "completed")
+                self.assertEqual(manifest["stages"]["dependency_import"]["status"], "failed")
+                self.assertTrue(any("osiris_rom_inspector" in e for e in manifest["errors"]))
+                self.assertTrue((out_dir / "run_logs.json").is_file())
+            finally:
+                importlib.reload(cli)
 
     def test_minimal_run_writes_catalogue_dossier_and_manifest(self):
         decoded = bytes(range(256)) * 4

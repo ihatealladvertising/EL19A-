@@ -16,6 +16,7 @@ import io
 import json
 import os
 import sys
+import tempfile
 import traceback
 from pathlib import Path
 from typing import Any, Mapping, Optional, Sequence
@@ -26,34 +27,40 @@ for candidate in (str(ROOT), str(TOOLS)):
     if candidate not in sys.path:
         sys.path.insert(0, candidate)
 
-from sh7058_cross_rom_scanner import (  # noqa: E402
-    build_scan_export,
-    discover_helpers,
-    extract_calls,
-)
-from sh705x_discovery_v2 import (  # noqa: E402
-    extract_implicit_grids,
-    to_per_address_catalogue,
-)
-from sh705x_rom_loader import load_any_rom, parse_nissan_metadata  # noqa: E402
-from romraider_ref_index import build_reference_index, match_target_against_index  # noqa: E402
-from lib.romtool.application_context import resolve_image_application_context  # noqa: E402
-from lib.romtool.context_scan import (  # noqa: E402
-    atomic_write_gzip_json,
-    atomic_write_json,
-    build_run_dossier,
-    build_run_manifest,
-    sha256_file,
-    source_record,
-)
-from lib.romtool.cross_rom_axis_reader import (  # noqa: E402
-    compare_rom_profiles,
-    profile_rom_tables_and_readers,
-)
-from lib.romtool.evidence.reader_trace_provider import ReaderTraceProvider  # noqa: E402
-from lib.romtool.evidence.variant_provider import VariantProvider  # noqa: E402
-from lib.romtool.evidence.access_index_provider import AccessIndexProvider  # noqa: E402
-from lib.romtool.evidence.diagnostic_provider import DiagnosticProvider  # noqa: E402
+_DEPENDENCY_IMPORT_ERROR: Optional[dict[str, str]] = None
+try:
+    from sh7058_cross_rom_scanner import (  # noqa: E402
+        build_scan_export,
+        discover_helpers,
+        extract_calls,
+    )
+    from sh705x_discovery_v2 import (  # noqa: E402
+        extract_implicit_grids,
+        to_per_address_catalogue,
+    )
+    from sh705x_rom_loader import load_any_rom, parse_nissan_metadata  # noqa: E402
+    from romraider_ref_index import build_reference_index, match_target_against_index  # noqa: E402
+    from lib.romtool.application_context import resolve_image_application_context  # noqa: E402
+    from lib.romtool.context_scan import (  # noqa: E402
+        atomic_write_gzip_json,
+        atomic_write_json,
+        build_run_dossier,
+        build_run_manifest,
+        sha256_file,
+        source_record,
+    )
+    from lib.romtool.cross_rom_axis_reader import (  # noqa: E402
+        compare_rom_profiles,
+        profile_rom_tables_and_readers,
+    )
+    from lib.romtool.evidence.reader_trace_provider import ReaderTraceProvider  # noqa: E402
+    from lib.romtool.evidence.variant_provider import VariantProvider  # noqa: E402
+    from lib.romtool.evidence.access_index_provider import AccessIndexProvider  # noqa: E402
+    from lib.romtool.evidence.diagnostic_provider import DiagnosticProvider  # noqa: E402
+except Exception as exc:
+    # Keep the CLI importable so main() can write a failure manifest if a
+    # required module or one of its transitive imports is missing.
+    _DEPENDENCY_IMPORT_ERROR = {"type": type(exc).__name__, "message": str(exc)}
 
 TOOL_NAME = "context_aware_scantool.py"
 TOOL_VERSION = "0.1.0"
@@ -77,6 +84,117 @@ def _hash_specs(values: Sequence[str]) -> dict[str, str]:
             raise ValueError("invalid NAME=SHA256 value {!r}".format(raw))
         result[name] = digest
     return result
+
+
+def _sha256_file_local(path: str | Path) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _source_record_local(
+    source_id: str,
+    path: str | Path,
+    *,
+    evidence_class: str,
+    required: bool = False,
+) -> dict[str, Any]:
+    source_path = Path(path)
+    exists = source_path.is_file()
+    observed = _sha256_file_local(source_path) if exists else ""
+    reason = "" if exists else ("required_source_missing" if required else "optional_source_not_present")
+    return {
+        "source_id": str(source_id),
+        "path": str(source_path),
+        "availability_state": "available" if exists else "unavailable",
+        "required": bool(required),
+        "evidence_class": str(evidence_class),
+        "expected_sha256": None,
+        "observed_sha256": observed or None,
+        "size_bytes": source_path.stat().st_size if exists else None,
+        "reason": reason,
+    }
+
+
+def _atomic_write_json_local(path: str | Path, value: Any) -> dict[str, Any]:
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    payload = (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
+    fd, temp_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp", dir=str(target.parent))
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp_name, target)
+    except Exception:
+        try:
+            os.unlink(temp_name)
+        except OSError:
+            pass
+        raise
+    return {"path": str(target), "sha256": hashlib.sha256(payload).hexdigest(), "size_bytes": len(payload)}
+
+
+def _write_preflight_failure(
+    out_dir: Path,
+    command_line: Sequence[str],
+    target_path: Path,
+    args: Any,
+    tool_sources: Sequence[Mapping[str, Any]],
+    stages: Mapping[str, Mapping[str, Any]],
+    errors: Sequence[str],
+) -> int:
+    target_exists = target_path.is_file()
+    logs = {
+        str(name) + ".stderr": str(value.get("reason") or "")
+        for name, value in stages.items()
+        if value.get("status") == "failed"
+    }
+    log_artifact = _atomic_write_json_local(out_dir / "run_logs.json", logs)
+    target = {
+        "input_path": str(target_path),
+        "container_sha256": _sha256_file_local(target_path) if target_exists else None,
+        "container_size_bytes": target_path.stat().st_size if target_exists else None,
+        "decoded_rom_sha256": None,
+        "decoded_rom_size_bytes": None,
+        "processor_profile": args.profile,
+        "address_space": args.address_space,
+    }
+    manifest = {
+        "schema": "context-aware-sh705x-run-manifest-v1",
+        "python_version": sys.version.split()[0],
+        "working_directory": os.getcwd(),
+        "command_line": [TOOL_NAME] + [str(value) for value in command_line],
+        "exit_status": 1,
+        "run_status": "failure",
+        "target": target,
+        "tool_sources": sorted([dict(row) for row in tool_sources], key=lambda row: str(row.get("path") or "")),
+        "sources": [],
+        "stages": {str(k): dict(v) for k, v in sorted(stages.items())},
+        "artifacts": [log_artifact],
+        "logs": {"run_logs.json": log_artifact["sha256"]},
+        "warnings": [],
+        "errors": sorted({str(value) for value in errors}),
+        "manifest_policy": {
+            "deterministic": True,
+            "timestamps_included": False,
+            "manifest_self_hash": "omitted to avoid recursive hashing",
+            "all_artifacts_except_this_manifest_are_hash_pinned": True,
+        },
+    }
+    canonical = json.dumps(manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    manifest["deterministic_id"] = hashlib.sha256(canonical).hexdigest()
+    manifest_result = _atomic_write_json_local(out_dir / "run_manifest.json", manifest)
+    print(json.dumps({
+        "run_status": "failure",
+        "exit_status": 1,
+        "manifest": manifest_result,
+        "tool_source_count": len(tool_sources),
+    }, indent=2, sort_keys=True))
+    return 1
 
 
 def _stage(
@@ -225,7 +343,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     warnings: list[str] = []
     errors: list[str] = []
     exit_status = 0
-    raw_container_sha = sha256_file(target_path) if target_path.is_file() else ""
+    raw_container_sha = _sha256_file_local(target_path) if target_path.is_file() else ""
     raw_container_size = target_path.stat().st_size if target_path.is_file() else None
 
     tool_paths = [
@@ -249,7 +367,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         ROOT / "lib/romtool/evidence/diagnostic_provider.py",
     ]
     for tool_path in tool_paths:
-        tool_row = source_record(
+        tool_row = _source_record_local(
             "tool:" + tool_path.name,
             tool_path,
             evidence_class="tooling",
@@ -281,6 +399,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "required": True,
             "source_count": len(tool_sources),
         }
+
+    if _DEPENDENCY_IMPORT_ERROR is not None:
+        import_reason = "{}: {}".format(
+            _DEPENDENCY_IMPORT_ERROR.get("type", "ImportError"),
+            _DEPENDENCY_IMPORT_ERROR.get("message", "required dependency import failed"),
+        )
+        stages["dependency_import"] = {
+            "status": "failed",
+            "required": True,
+            "reason": import_reason,
+        }
+        errors.append("required dependency import failure: " + import_reason)
+
+    if errors:
+        return _write_preflight_failure(
+            out_dir, command_line, target_path, args, tool_sources, stages, errors
+        )
 
     target_rom = _stage(
         "target_decode",
