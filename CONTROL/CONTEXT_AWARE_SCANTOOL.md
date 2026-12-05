@@ -130,6 +130,10 @@ The manifest omits its own hash to avoid recursive hashing. It records the hash 
 
 ## Failure behaviour
 
-Target decode and structural scan are required. A required-stage failure produces a nonzero exit code and a failure manifest with the failing stage, logs and any artifacts already written. Optional evidence failures are retained as `unavailable` with reasons and warnings; they do not erase a valid target scan.
+Target decode and structural scan are required. The façade also hashes every declared required tool source before running; if any required tool source is missing or unavailable, the manifest records a failed tool_source_integrity stage and the process exits nonzero. This prevents an incomplete source-provenance package from being reported as a successful run.
+
+A required-stage or required-tool-source failure produces a nonzero exit code and a failure manifest with the failing stage, logs and any artifacts already written. Optional evidence failures are retained as `unavailable` with reasons and warnings; they do not erase a valid target scan.
+
+Dossier summary conflict counts keep target geometry/axis conflicts separate from reference-index conflicts: geometry_or_axis_conflict_count counts only geometry_conflict, axis1_conflict and axis2_conflict records; reference_conflict_count counts reference_index_conflicts. The full conflicts array retains both classes and their details.
 
 This command does not rewrite the input ROM, A2L files, XML definitions, Findings or source catalogues. It does not scan an implicit sibling list or the whole ROM corpus.
