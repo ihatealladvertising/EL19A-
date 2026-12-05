@@ -50,3 +50,9 @@ The v6 regression checks all three separate map roots, raw map scaling, both axi
 FND-000003, FND-000030, FND-000032, REC-000033, REC-000041, WO70085, WO90062 and WO90063 govern the target interpretation. See EVIDENCE/EL19A_IGNITION_V6_RESTORATION_V1.md and REC-000045.
 
 **Validation boundary:** automated v6 regression is wired into the scanner/workbench suite; CI outcome will be recorded in WO90085. RomRaider desktop GUI import has not been performed.
+## CI readback — 2026-12-05
+
+- V6 ignition-family regression passed in SH705x Scanner & Workbench Regression Tests run #473 (`47566506663`): `test_tunable_v6_restores_complete_ignition_family_without_semantic_overpromotion ... ok`.
+- Work-Order Metadata Validation run #1096 (`47566506664`) passed.
+- The full scanner/workbench workflow concluded FAILURE after 521 tests, one failure and five skipped. Its sole failure is the unrelated pre-existing discovery-v2 test `test_opt_in_enhanced_call_window_vs_untouched_baseline` at `tools/test_sh705x_discovery_v2.py:231` (`36864` returned instead of `None`); the same test failed in run #472. No v6 XML regression failed.
+- RomRaider desktop GUI import remains unverified.
