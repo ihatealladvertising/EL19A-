@@ -1079,7 +1079,9 @@ def validate_romraider_xml(
         if require_inline_scaling:
             _check_inline_scaling(tbl, tname, None, sc_ref)
         elif sc_ref and sc_ref not in declared_scalings:
-            errors.append({"code": "missing_scaling_ref", "table": tname, "scaling": sc_ref})
+            inline_names = {item.attrib.get("name") for item in tbl.findall("./scaling")}
+            if sc_ref not in inline_names:
+                errors.append({"code": "missing_scaling_ref", "table": tname, "scaling": sc_ref})
 
         sa_s = tbl.attrib.get("storageaddress", "")
         st = tbl.attrib.get("storagetype", "uint16")
@@ -1112,8 +1114,10 @@ def validate_romraider_xml(
             if require_inline_scaling:
                 _check_inline_scaling(ch, tname, cname, csc)
             elif csc and csc not in declared_scalings:
-                errors.append({"code": "missing_axis_scaling_ref", "table": tname,
-                               "axis": cname, "scaling": csc})
+                inline_names = {item.attrib.get("name") for item in ch.findall("./scaling")}
+                if csc not in inline_names:
+                    errors.append({"code": "missing_axis_scaling_ref", "table": tname,
+                                   "axis": cname, "scaling": csc})
             atype = ch.attrib.get("type", "")
             if atype in ("X Axis", "Static X Axis"):
                 has_x_axis = True
