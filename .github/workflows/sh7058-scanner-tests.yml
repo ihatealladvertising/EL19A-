@@ -309,6 +309,17 @@ jobs:
         run: python3 -m unittest -v tests/test_calibration_lineage.py
       - name: Run calibration intelligence pinned pilot tests
         run: python3 -m unittest -v tests/test_calibration_intelligence.py
+      - name: Build WO90015 calibration-intelligence graph snapshot
+        run: >
+          python3 -m lib.romtool.calibration_intelligence
+          --root .
+          --out-dir "${RUNNER_TEMP}/calibration-intelligence-wo90015"
+      - name: Upload WO90015 calibration-intelligence graph snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: calibration-intelligence-wo90015
+          path: ${{ runner.temp }}/calibration-intelligence-wo90015/
+          retention-days: 30
       - name: Validate EL19A v16 XML release against pinned v15
         run: python3 tools/validate_el19a_release.py
       - name: Run EL19A v16 release validator tests
