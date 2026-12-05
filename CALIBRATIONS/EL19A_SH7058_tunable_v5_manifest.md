@@ -62,4 +62,4 @@ FFFF8494 remains a raw query of unknown physical domain. C756/C956, CD56/11FC4 a
 
 ## Validation boundary
 
-The v5 regression and broader CI results are recorded in WO90042 after workflow readback. **RomRaider desktop GUI validation has not been performed.**
+The v5-specific regression passed in SH705x Scanner & Workbench Regression Tests run #472 (`47559750760`). The full scanner/workbench suite concluded FAILURE after 520 tests: one unrelated existing failure in `tools/test_sh705x_discovery_v2.py:231`, `test_opt_in_enhanced_call_window_vs_untouched_baseline` (`36864` received instead of `None`); five tests skipped. No v5 XML regression failed. Work-Order Metadata Validation run #1094 (`47559891674`) passed after a separate metadata-only repair. **RomRaider desktop GUI validation has not been performed.**
