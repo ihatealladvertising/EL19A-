@@ -1648,8 +1648,14 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
         zero_index = axis(zero_vector, "Static Y Axis")
         self.assertEqual([int(d.text) for d in zero_index.findall("./data")],
                          list(range(8)))
+        # Historical V7 constants retain both bracketed and unbracketed category
+        # spellings; count both representations without changing the expected inventory.
+        constant_categories = {
+            "[System & Non-Tunable // Constant Surfaces]",
+            "System & Non-Tunable // Constant Surfaces",
+        }
         self.assertEqual(sum(1 for root in new.values()
-                             if unescape(root.attrib.get("category", "")) == "System & Non-Tunable // Constant Surfaces"),
+                             if unescape(root.attrib.get("category", "")) in constant_categories),
                          109)
 
         rom_path = Path(__file__).resolve().parent.parent / "VERSA f501.bin"
