@@ -3278,11 +3278,33 @@
         <data>7</data>
       </table>
     </table>
-    <table name="RAW_0x10BC8_2D_AXIS_uint16_8x1 [M4R-QUARANTINED:Ctp_owe_toil]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UWORD" storageaddress="0x10BC8" storagetype="uint16" endian="big" sizey="8">
-  <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Y Axis Raw @ 0x10BD8" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x10BD8" storagetype="uint16" endian="big" sizey="8">
+    <table name="RAW_0x10BC8_2D_DATA_UWORD_8x1 [SH7058-TARGET; EFFECTIVE-ZERO; RAW-ONLY]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x10BC8" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="Raw storage index 0..7 (not physical)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        <data>4</data>
+        <data>5</data>
+        <data>6</data>
+        <data>7</data>
+      </table>
     </table>
+    <table name="RAW_0x10BD8_2D_QUERY_AXIS_PAYLOAD_UWORD_8x1 [SH7058-TARGET; NON-MONOTONIC; RAW-ONLY]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x10BD8" storagetype="uint16" endian="big" sizey="8">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="Raw storage index 0..7 (not physical)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        <data>4</data>
+        <data>5</data>
+        <data>6</data>
+        <data>7</data>
+      </table>
     </table>
     <table name="RAW_0x10BE8_2D_AXIS_uint16_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x10BE8" storagetype="uint16" endian="big" sizey="16">
           <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
