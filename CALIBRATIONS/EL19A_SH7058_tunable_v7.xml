@@ -1080,7 +1080,7 @@
         <data>224</data>
       </table>
     </table>
-        <table name="RAW_0x0E848_2D_IMPL_uint8_8x1 [P: TARGET READER; RAW QUERY FFFF85A8]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E848" storagetype="uint8" endian="big" sizey="8">
+    <table name="RAW_0x0E848_2D_IMPL_uint8_8x1 [P: TARGET READER; RAW QUERY FFFF85A8]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E848" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD query grid [8 points; 0..224 step 32; physical domain unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
