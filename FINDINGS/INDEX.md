@@ -2,7 +2,7 @@
 
 **Status:** SEEDED — TWO A2L SYNTHESIS BATCHES MIGRATED; ONGOING  
 **Authority:** This index is the entry point for calibration interpretation. See [README](README.md) for the full schemas and the mandatory XML build gate.  
-**Index revision:** FND-000084 / REC-000084 — adds target-proven Q16 representation, corrects UNM_074 to its UWORD parent, and rejects donor-only F426 RPM/fuel-cut semantics.
+**Index revision:** FND-000084 / REC-000085 — adds target-proven Q16 representation, corrects UNM_074 to its UWORD parent and exact element addresses, and rejects donor-only F426 RPM/fuel-cut semantics.
 
 ## Record schema
 
@@ -289,5 +289,10 @@ Every material change to calibration interpretation must create or update a find
 | 0x093EC–0x093ED | FND-000080 — target-proven unitless Q16 coefficient | REC-000082 — additive display promotion |
 | 0x0F426–0x0F435 | FND-000081 — raw internal qualification lookup, not proven mTTXNEL RPM/fuel-cut | REC-000083 — remove donor-only semantic label/category |
 | 0x09372, 0x097AE, 0x097B2, 0x097F6–0x097FB | FND-000082 — raw threshold/cap/counter/timer roles | — |
-| 0x0928A–0x0928F | FND-000083 — corrected three-UWORD vector | REC-000084 — correct UNM_074 one-byte row |
+| 0x0928A–0x0928F | FND-000083 — corrected three-UWORD vector | REC-000084 / REC-000085 — correct UNM_074 parent vector and its third element address |
 | 0x09534–0x09535 | FND-000084 — shared UWORD coefficient, no common unit | — |
+
+
+### WO90222 additive notation reconciliation
+
+- `REC-000085` corrects the non-semantic shorthand `0x092C` to `0x0928C` in the UNM_074 three-UWORD vector description. The actual element addresses are `0x0928A`, `0x0928C`, and `0x0928E`; target bytes, extent and raw V8 representation are unchanged.

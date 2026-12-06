@@ -9,23 +9,23 @@
 - Source definition: `CALIBRATIONS/EL19A_SH7058_tunable_v7.xml`
 - Source V7 Git blob: `88ef1f4490a7ca061d822a341d8183556df34e52`
 - V8 definition: `CALIBRATIONS/EL19A_SH7058_tunable_v8.xml`
-- V8 Git blob after axis corrections, consensus promotions, and WO90221 coolant plausibility correction: `e0f1c9fbdf5ccc34846363dceffa88ba9ac7ee06`
+- V8 Git blob after axis corrections, consensus promotions, WO90221 coolant plausibility and WO90222 Tier-B increment: `1e9b9d5ba8b9d66c22bfcbbffd505921aa405047`
 - Work order: `CONTROL/WO90220.md` (IN_PROGRESS; claimed by `chatgpt-integrator-wo90220-20261206`)
 
 ## Structural and scaling inventory
 
 | Measure | V7 baseline | V8 current checkpoint |
 |---|---:|---:|
-| Calibration roots | 321 | 323 |
-| Child axes | 348 | 350 |
-| Inline scalings | 669 | 673 |
-| Root data using `Raw_*` | 311 | 304 |
-| Root data using non-raw scaling | 10 | 19 |
-| `[P]` / `[SH7058-CONSENSUS]` roots | 72 | 80 |
-| Consensus/provisional roots still raw-scaled | 71 | 70 |
+| Calibration roots | 321 | 330 |
+| Child axes | 348 | 352 |
+| Inline scalings | 669 | 682 |
+| Root data using `Raw_*` | 311 | 310 |
+| Root data using non-raw scaling | 10 | 20 |
+| `[P]` / `[SH7058-CONSENSUS]` roots | 72 | 79 |
+| Consensus/provisional roots still raw-scaled | 71 | 69 |
 | Consensus/provisional non-raw roots | 1 | 10 |
 
-The V7 root inventory is preserved and V8 adds the reader-confirmed soft-threshold companion `0x0EDA0` and separate four-entry floor table `0x0F02C`, bringing the root count to 323. V8 contains the consensus title/category promotion at `0x0DE6E`, target-proven X/Y pointer corrections at `0x0CD56` and `0x11FC4`, the NTC output-scaling promotion at `0x0F406`, the provisional raw−64 degree display at `0x09B2E/0x09C2E/0x09DAE`, the coolant plausibility reclassification at `0x0ED64/0x0EDA0`, the `0x0F02C` lower-floor lookup, and comments/provenance for 34 closed Tier-A trace reports. Coolant threshold and floor cells remain raw. The `0x0ED64/0x0EDA0` query coordinates stay raw; the floor table has only a static 0..3 index. No Celsius or physical bin conversion is applied. V8 has 304 raw-scaled roots and 19 non-raw roots; 80 roots are provisional/consensus (70 raw, 10 non-raw). The separate `0x0DE6E` donor-degree conversion remains excluded because it is an AXIS_PTS used reciprocally as data/axis in the target.
+The V7 root inventory is preserved. V8 first added the reader-confirmed soft-threshold companion `0x0EDA0` and separate four-entry floor table `0x0F02C`; the latest WO90222 Tier-B increment adds seven more target objects, bringing the working root count to 330. V8 contains the consensus title/category promotion at `0x0DE6E`, target-proven X/Y pointer corrections at `0x0CD56` and `0x11FC4`, the NTC output-scaling promotion at `0x0F406`, the provisional raw−64 degree display at `0x09B2E/0x09C2E/0x09DAE`, the coolant plausibility reclassification at `0x0ED64/0x0EDA0`, the `0x0F02C` lower-floor lookup, and comments/provenance for 34 closed Tier-A trace reports. Coolant threshold and floor cells remain raw. The `0x0ED64/0x0EDA0` query coordinates stay raw; the floor table has only a static 0..3 index. No Celsius or physical bin conversion is applied. V8 has 310 raw-scaled roots and 20 non-raw roots; 79 roots are provisional/consensus (69 raw, 10 non-raw). The separate `0x0DE6E` donor-degree conversion remains excluded because it is an AXIS_PTS used reciprocally as data/axis in the target.
 
 ## Closed Tier-A evidence folded into V8
 
@@ -360,3 +360,17 @@ Current V8 XML blob: `e0f1c9fbdf5ccc34846363dceffa88ba9ac7ee06`; current manifes
 - **Work-Order Inbound Reference Audit:** run **47706686465 — SUCCESS**.
 - XML audit artifact ID: `16011726034`.
 - This validation applies to the exact XML blob above. V8 inventory remains **323 roots / 350 axes / 673 inline scalings / 304 raw / 19 non-raw**; 80 provisional/consensus roots (70 raw / 10 non-raw). The 63-report Tier-A intake remains RECORD_ONLY/comment-only.
+
+
+## Tier-B WO90222 reviewed increment — live-main publication (2026-12-06)
+
+- Source main reviewed: `8f1c456cd462c259ad9e6ed6359baeaa4c4f3895`; frozen 97-row input `INDEX/el19a_vs_el13a_unmapped_targets.tsv`, blob `347a9fd5645607e976743811513100f3496cfbb7`.
+- Complete disposition register: `EVIDENCE/EL19A_WO90222_97_SCALAR_DISPOSITION_V1.tsv`, blob `0822986ec74ee209efe0d73e1d1259d97cb16e02`. It contains **97 rows / 97 unique IDs / 97 unique start addresses**, preserves all 15 original input columns including `classification` and `evidence_notes`, and adds nine disposition / interpretation / XML / donor / scaling / confidence columns.
+- Review report: `EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md`, blob `60393f7b5e0dc36da8cfc3a94a2832119bf85555`. Exact starting-address join to the 1,643-row donor crosswalk returns zero matches; this is not a relocated-symbol absence scan.
+- V8 XML blob: `1e9b9d5ba8b9d66c22bfcbbffd505921aa405047`.
+- Structural inventory: **330 roots / 352 axes / 682 inline scalings / 310 raw / 20 non-raw**; 79 provisional/consensus roots (69 raw / 10 non-raw).
+- Added six raw target objects and one target-proven unitless Q16 scaling at `0x093EC` (raw/65536; 0x2000 displays as 0.125). F426 at `0x0F426` is now a generic raw U8[FFFF84B8] lookup; Juke mTTXNEL name/axis/×12.5 RPM conversion is not transferred.
+- Limiter review establishes caps/counters/timer-count thresholds, not an engine-RPM or road-speed actuator limiter. No RPM or km/h conversion is introduced.
+- Findings index revision FND-000084 / REC-000085, blob `b0e38b7de860cb734bff71ef993a5a972d373930`.
+- V8 JSON manifest blob: `414ad67d3536edd8ed855e1dbae1ab0e8eec1862`.
+- **Validation is pending** on the exact XML blob above. The prior PASS on e0f1c9… does not carry forward. WO90222 remains IN_PROGRESS / P1 until current XML audit and required checks pass.

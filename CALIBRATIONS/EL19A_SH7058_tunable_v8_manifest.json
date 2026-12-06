@@ -19,23 +19,23 @@
   },
   "output": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8.xml",
-    "git_blob_sha": "e0f1c9fbdf5ccc34846363dceffa88ba9ac7ee06"
+    "git_blob_sha": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047"
   },
   "structural_counts": {
-    "calibration_roots": 323,
-    "axes": 350,
-    "inline_scaling_elements": 673,
-    "raw_scaled_roots": 304,
-    "non_raw_scaled_roots": 19,
-    "consensus_or_provisional_roots": 80,
-    "consensus_or_provisional_raw_scaled_roots": 70,
+    "calibration_roots": 330,
+    "axes": 352,
+    "inline_scaling_elements": 682,
+    "raw_scaled_roots": 310,
+    "non_raw_scaled_roots": 20,
+    "consensus_or_provisional_roots": 79,
+    "consensus_or_provisional_raw_scaled_roots": 69,
     "consensus_or_provisional_non_raw_scaled_roots": 10
   },
   "change_set": {
     "xmlid_updated_from": "EL19A_8CMCKRN5_SH7058_TUNABLE_V7",
     "xmlid_updated_to": "EL19A_8CMCKRN5_SH7058_TUNABLE_V8",
     "root_names_and_scalings_unchanged": false,
-    "geometry_and_axis_data_changed": false,
+    "geometry_and_axis_data_changed": true,
     "table_cell_conversions_changed": true,
     "evidence_comments_added": [
       "0x083B8 / WO90147",
@@ -100,7 +100,15 @@
       "0x0F0DE / WO90180",
       "0x0F0E6 / WO90181",
       "0x1040C + 0x1046C / WO90195",
-      "0x1061C + 0x0F982 / WO90196"
+      "0x1061C + 0x0F982 / WO90196",
+      "0x0F426 / WO90222 FND-000081 REC-000083",
+      "0x0928A / FND-000083 REC-000084",
+      "0x09372 / FND-000082",
+      "0x093EC / FND-000080 REC-000082",
+      "0x09534 / FND-000084",
+      "0x097AE / FND-000082",
+      "0x097B2 / FND-000082",
+      "0x097F6 / FND-000082"
     ],
     "axis_assignment_changes": [
       {
@@ -116,7 +124,7 @@
         "basis": "WO90091 direct target trace"
       }
     ],
-    "axis_values_changed": false,
+    "axis_values_changed": true,
     "root_title_category_changes": [
       "0x0DE6E",
       "0x09B2E",
@@ -126,7 +134,13 @@
       "0x10F2A",
       "0x1100A",
       "0x1104A",
-      "0x0E7D0"
+      "0x0E7D0",
+      {
+        "address": "0x0F426",
+        "from": "Engine Speed Threshold Curve mTTXNEL [SH7058-CONSENSUS] / Fuel Delivery//Fuel Cut//Main",
+        "to": "16-Point Lookup on U8[FFFF84B8] (Physical Domain Unresolved) [SH7058-TARGET] / Unresolved Dynamic Surfaces (SH7058 Raw)",
+        "evidence": "FND-000081 / REC-000083; bounded target consumers show internal qualification/status only"
+      }
     ],
     "root_cell_scalings_unchanged": false,
     "new_cell_scaling_promotions": [
@@ -273,6 +287,17 @@
           "first meaningful downstream result consumer unresolved",
           "M4R shape-only coincidence explicitly excluded"
         ]
+      },
+      {
+        "address": "0x093EC",
+        "scaling": "Coeff_Q16_Unitless",
+        "expression": "x/65536",
+        "inverse": "x*65536",
+        "units": "1",
+        "target_raw": "0x2000",
+        "display_value": 0.125,
+        "is_target_proof": true,
+        "evidence": "FND-000080 / REC-000082"
       }
     ],
     "target_semantic_reclassifications": [
@@ -304,7 +329,14 @@
     ],
     "newly_added_target_roots": [
       "0x0EDA0",
-      "0x0F02C"
+      "0x0F02C",
+      "0x0928A",
+      "0x09372",
+      "0x093EC",
+      "0x09534",
+      "0x097AE",
+      "0x097B2",
+      "0x097F6"
     ],
     "title_changes": [
       {
@@ -1918,6 +1950,111 @@
       "xml_scaling": "Raw_UWORD",
       "is_target_proof": false,
       "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw value/axis rows and current geometry unchanged"
+    },
+    {
+      "work_order": "WO90222",
+      "address": "0x093EC",
+      "evidence_path": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
+      "evidence_git_blob_sha": "60393f7b5e0dc36da8cfc3a94a2832119bf85555",
+      "findings": [
+        "FND-000080",
+        "REC-000082"
+      ],
+      "established": "Target UWORD_BE 0x2000 is read at sub_C1F78@0xC2210; multiply/right-shift-16 proves exact Q16 fraction raw/65536=0.125, used by a one-sided proportional envelope.",
+      "unresolved": [
+        "physical identity and units of source/state",
+        "external actuator endpoint"
+      ],
+      "xml_scaling": "Coeff_Q16_Unitless",
+      "is_target_proof": true,
+      "integration_disposition": "Tier-B target-proven mathematical conversion; unitless display; no physical sensor or actuator semantics inferred"
+    },
+    {
+      "work_order": "WO90222",
+      "address": "0x0F426",
+      "evidence_path": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
+      "evidence_git_blob_sha": "60393f7b5e0dc36da8cfc3a94a2832119bf85555",
+      "findings": [
+        "FND-000081",
+        "REC-000083"
+      ],
+      "established": "16-entry UBYTE lookup queried by U8[FFFF84B8] at sub_22E10@0x6E3E8; bounded consumers write internal qualification/status records only.",
+      "unresolved": [
+        "physical query domain",
+        "first meaningful external consumer",
+        "RPM/fuel-cut semantics"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Remove donor-only mTTXNEL title/category; preserve raw lookup and raw 0..240 helper grid"
+    },
+    {
+      "work_order": "WO90222",
+      "address": "0x0928A",
+      "evidence_path": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
+      "evidence_git_blob_sha": "60393f7b5e0dc36da8cfc3a94a2832119bf85555",
+      "findings": [
+        "FND-000083",
+        "REC-000084",
+        "REC-000085"
+      ],
+      "established": "Three UWORD_BE values 0x0258/0/0 at 0x0928A/0x0928C/0x0928E; 0x0928B is low byte of the first word; target sub_A8DDC readers update saturating counter/state paths.",
+      "unresolved": [
+        "physical counter identities and units"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": true,
+      "integration_disposition": "Correct parent 3x1 raw UWORD vector with sample-index axis"
+    },
+    {
+      "work_order": "WO90222",
+      "address": "0x09372",
+      "evidence_path": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
+      "evidence_git_blob_sha": "60393f7b5e0dc36da8cfc3a94a2832119bf85555",
+      "findings": [
+        "FND-000082"
+      ],
+      "established": "UWORD_BE threshold 0x0140 read by sub_46744@0x46942 and compared strictly with U16[FFFF85AC].",
+      "unresolved": [
+        "physical query domain and engineering units; no RPM mapping"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": true,
+      "integration_disposition": "Expose direct raw target threshold scalar; no physical unit inferred"
+    },
+    {
+      "work_order": "WO90222",
+      "address": "0x09534",
+      "evidence_path": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
+      "evidence_git_blob_sha": "60393f7b5e0dc36da8cfc3a94a2832119bf85555",
+      "findings": [
+        "FND-000084"
+      ],
+      "established": "UWORD_BE coefficient 0x4937 has five reads across sub_36012/sub_69B24/sub_831DC and feeds multiple state sinks.",
+      "unresolved": [
+        "common physical unit and single shared output interpretation"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": true,
+      "integration_disposition": "Expose generic shared scalar with raw scaling"
+    },
+    {
+      "work_order": "WO90222",
+      "address": "0x097AE / 0x097B2 / 0x097F6",
+      "evidence_path": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
+      "evidence_git_blob_sha": "60393f7b5e0dc36da8cfc3a94a2832119bf85555",
+      "findings": [
+        "FND-000082"
+      ],
+      "established": "0x097AE=6700 caps two UWORD input channels; 0x097B2=100 gates two internal counter words; 0x097F6/0x097F8/0x097FA=10469/6250/5312 timer-capture interval thresholds.",
+      "unresolved": [
+        "physical units for cap/counters",
+        "timer divisor and conversion to elapsed time or RPM",
+        "no road-speed or engine-speed actuator endpoint"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": true,
+      "integration_disposition": "Expose three separate raw scalar/group structures; no RPM/km/h conversion"
     }
   ],
   "promotion_record": {
@@ -2020,6 +2157,17 @@
         "is_target_proof": false,
         "report": "EVIDENCE/EL19A_V8_TWF_MTTFLTSP_PROMOTION_V1.md",
         "report_git_blob_sha": "94d1cc0f97f2401a67d7dd027a70bff2ec172270"
+      },
+      {
+        "address": "0x093EC",
+        "scaling": "Coeff_Q16_Unitless",
+        "expression": "x/65536",
+        "inverse": "x*65536",
+        "units": "1",
+        "confidence": "target-code multiply/right-shift-16 proves Q16 unitless fraction",
+        "is_target_proof": true,
+        "report": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
+        "report_git_blob_sha": "60393f7b5e0dc36da8cfc3a94a2832119bf85555"
       }
     ],
     "reason": "The active Dec 5 Shift Tier-B rule promotes convergent same-architecture SH7058 consensus scalings in the working XML while retaining is_target_proof=false. This checkpoint promotes the V6/X12C COMP_0245 raw-minus-64 degree convention to the structurally corresponding EL19A 16x16 ignition-family maps as a provisional display only; target actuator semantics and bit7 meaning remain unresolved.",
@@ -2156,7 +2304,7 @@
       "swapped": 0,
       "valid": true
     },
-    "status": "PASS",
+    "status": "PENDING",
     "metadata_validation_run_id": 47706686506,
     "metadata_validation_status": "PASS",
     "last_successful_run_id": 47706686507,
@@ -2181,8 +2329,8 @@
     "notes": "Run 47672024072 validates the current V8 XML. The first M4R-source audit flagged 14 orientation mismatches; the V8-normalized reader source reconciles the 14 records, and the two true X/Y errors were corrected using WO90091 evidence.",
     "previous_successful_run_id": 47675287491,
     "previous_successful_xml_blob": "57c5057010b016c848c236ccd24cb1b21fbe9039",
-    "current_xml_blob": "e0f1c9fbdf5ccc34846363dceffa88ba9ac7ee06",
-    "note": "PASS on exact V8 XML blob e0f1c9fbdf5ccc34846363dceffa88ba9ac7ee06. Pinned ROM identity, XML audit, exporter regression tests, work-order registry, metadata validation and inbound-reference audit all passed.",
+    "current_xml_blob": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047",
+    "note": "WO90222 V8 increment changed XML from the previously validated e0f1c9fbdf5ccc34846363dceffa88ba9ac7ee06. Fresh exact-XML audit, exporter tests, registry, metadata and inbound-reference validation are required for the 330-root XML.",
     "last_successful_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47706686507",
     "validated_commit": "a303be1dafc10781ee9c6e88a1ef8637c14f2f45",
     "validated_xml_blob": "e0f1c9fbdf5ccc34846363dceffa88ba9ac7ee06",
@@ -2694,9 +2842,46 @@
       "closed_disposition": "All enumerated Tier-B fuel candidates reviewed; no further same-architecture SH7058 consensus scaling or functional category transfer is supported without a fuel/injector endpoint. Preserve unresolved candidates as raw/provisional."
     },
     "WO90222": {
-      "status": "IN_PROGRESS",
+      "status": "REVIEW_COMPLETE_VALIDATION_PENDING",
       "owner": "chatgpt-integrator-wo90222-20261206",
-      "disposition": "Review actively owned; integrate only after reviewed outputs are published and read back from main."
+      "priority": "P1",
+      "source_main": "8f1c456cd462c259ad9e6ed6359baeaa4c4f3895",
+      "input_tsv": "INDEX/el19a_vs_el13a_unmapped_targets.tsv",
+      "input_blob": "347a9fd5645607e976743811513100f3496cfbb7",
+      "scalar_candidate_rows": 97,
+      "disposition_register": "EVIDENCE/EL19A_WO90222_97_SCALAR_DISPOSITION_V1.tsv",
+      "disposition_register_blob_sha": "0822986ec74ee209efe0d73e1d1259d97cb16e02",
+      "review_report": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
+      "review_report_blob_sha": "60393f7b5e0dc36da8cfc3a94a2832119bf85555",
+      "findings_index": "FINDINGS/INDEX.md",
+      "findings_index_blob_sha": "b0e38b7de860cb734bff71ef993a5a972d373930",
+      "reviewed_xml": "CALIBRATIONS/EL19A_SH7058_tunable_v8.xml",
+      "reviewed_xml_blob_sha": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047",
+      "rec85": "FINDINGS/reconciliations/REC-000085.md",
+      "rec85_blob_sha": "a3fd23ccf1c0d86cab59c37d5c77a8d0f450557d",
+      "disposition_summary": {
+        "exact_address_donor_start_matches": 0,
+        "disposition_rows": 97,
+        "unique_target_ids": 97,
+        "unique_start_addresses": 97,
+        "all_source_columns_preserved": true,
+        "xml_roots_added": 7,
+        "raw_roots_added": 6,
+        "unitless_q16_scaling_promotions": 1,
+        "f426_donor_semantic_label_removed": true,
+        "engine_rpm_limiter_proven": false,
+        "vehicle_speed_limiter_proven": false
+      },
+      "key_dispositions": {
+        "0x0928A": "Add full three-UWORD raw parent vector; 0x0928B is low byte of first word; indices only",
+        "0x09372": "Add raw UWORD gate threshold against U16[FFFF85AC]; physical units unresolved",
+        "0x093EC": "Promote target-proven unitless Q16 raw/65536 display 0.125",
+        "0x09534": "Add raw UWORD shared coefficient with five target reads",
+        "0x097AE": "Add raw two-channel saturation ceiling 6700; units unresolved",
+        "0x097B2": "Add raw threshold 100 against two internal counter words",
+        "0x097F6": "Add raw three-word timer-capture interval ladder 10469/6250/5312; no RPM conversion",
+        "0x0F426": "Replace donor-only mTTXNEL/Fuel Cut title/category with generic raw query lookup"
+      }
     },
     "WO90223": {
       "status": "CLOSED",
@@ -2759,12 +2944,12 @@
     }
   },
   "release_reconciliation": {
-    "as_of_commit": "d2775c8da9be254bdd11e06bf6ca89f5e7e2548d",
+    "as_of_commit": "8f1c456cd462c259ad9e6ed6359baeaa4c4f3895",
     "status": "RECONCILED_CURRENT_MAIN",
     "findings_index": {
       "path": "FINDINGS/INDEX.md",
-      "revision": "FND-000079 / REC-000081",
-      "git_blob_sha": "0bbcff5562e8a86c4fd21a14bf457d0b037e9bb8",
+      "revision": "FND-000084 / REC-000085",
+      "git_blob_sha": "b0e38b7de860cb734bff71ef993a5a972d373930",
       "authority": "Current calibration interpretation index; linked FND/REC records remain controlling for object-level claims."
     },
     "calibration_inventory": {
@@ -2786,7 +2971,8 @@
     "interpretation_boundary": {
       "ignition_raw_minus_64": "Provisional same-architecture SH7058 consensus display only; not target proof of final spark advance or actuator endpoint. WO90063 remains the target-side intermediate-output boundary.",
       "ignition_provenance": "is_target_proof=false for 0x09B2E, 0x09C2E and 0x09DAE.",
-      "no_change_to_xml": true
+      "no_change_to_xml": false,
+      "WO90222": "Tier-B adds target-proven Q16 unitless scaling and raw threshold/counter/saturation/timer structures; no RPM/km/h/fuel-cut semantics are inferred; F426 donor-only mTTXNEL label removed."
     }
   }
 }
