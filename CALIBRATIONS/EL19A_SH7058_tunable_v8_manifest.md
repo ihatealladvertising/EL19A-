@@ -231,3 +231,14 @@ The three ignition maps `0x09B2E/0x09C2E/0x09DAE` retain the full-byte reversibl
 
 
 **Machine-readable intake reconciliation:** the V8 JSON manifest carries all 46 closed WOs, 44 newly ingested report records plus the two previously folded roots, and the matching 46-entry closed-ID/report census.
+
+
+## Final validation readback for the 46-report V8 increment — 2026-12-06
+
+- Exact V8 XML blob: `33f995d41f6b94c2b0a39ce4da43b4d2b1159696`.
+- Validation commit: `b8e6c19d1103fadbf71cb2aec058a25abe02fe08`.
+- **EL19A Tunable V8 Validation:** run **47694233857 — SUCCESS**. Steps passed: exact pinned ROM identity, `xml-audit`, enforcement of `errors=0`, `swapped=0`, `valid=True`, `python3 -m unittest tools/test_romraider_xml_export.py`, and `python3 tools/wo_registry.py validate`.
+- **Work-Order Metadata Validation:** run **47694233970 — SUCCESS**.
+- **Work-Order Inbound Reference Audit:** run **47694233905 — SUCCESS**.
+- Structural audit: **323 tables / 350 axes**, zero XML errors, zero swapped objects, valid true. Exporter tests and work-order registry validation both passed.
+- The validation applies to the exact XML blob above. This manifest/WO checkpoint update does not alter XML bytes or the validated V8 XML blob.
