@@ -849,7 +849,8 @@
         <data>224</data>
       </table>
     </table>
-    <table name="RAW_0x0E700_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E700" storagetype="uint8" endian="big" sizey="8">
+        <!-- WO90155 trace: sub_45160 calls sub_22DF8 for 0x0E700 at PC 0x452DA with R5 from U8[GBR+0x164], stores result at GBR+0x4A2; a second lookup for 0x0E708 uses U8[GBR+0x168] at PC 0x452EE and stores at GBR+0x165/0x169. Physical role, units and downstream consumer remain unresolved. -->
+<table name="RAW_0x0E700_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E700" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
          <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -899,7 +900,8 @@
         <data>240</data>
       </table>
     </table>
-    <table name="RAW_0x0E748_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E748" storagetype="uint8" endian="big" sizey="8">
+        <!-- WO90156 trace: sub_5F478 calls sub_22DF8 for 0x0E748 at PC 0x5F4C8 with computed U8 query in R5; resolver context includes U8[FFFF1E55], U16[FFFF8494] and aliases FFFF8496/8498. Result is written to FFFF19C2 at PC 0x5F508 and processed by sub_5F518/sub_5F5A8. Physical role and units remain unresolved. -->
+<table name="RAW_0x0E748_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E748" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
           <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -955,7 +957,8 @@
         <data>224</data>
       </table>
     </table>
-    <table name="RAW_0x0E7D8_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E7D8" storagetype="uint8" endian="big" sizey="8">
+        <!-- WO90157 trace: sub_43E48 calls sub_22DF8 for 0x0E7D8 at PC 0x43E6A with query U8[FFFF84B8+4] (FFFF84BF alias); result is stored to FFFF1208 at PC 0x43E74. Physical role and units remain unresolved. -->
+<table name="RAW_0x0E7D8_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E7D8" storagetype="uint8" endian="big" sizey="8">
   <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -969,7 +972,8 @@
         <data>224</data>
       </table>
     </table>
-    <table name="RAW_0x0E7E0_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E7E0" storagetype="uint8" endian="big" sizey="8">
+        <!-- WO90158 trace: sub_4FF82 calls sub_22DF8 for 0x0E7E0 at PC 0x50014 with query U8[FFFF84B8]; result is stored to FFFF120E at PC 0x50020 and followed by a write to FFFF1E71 at PC 0x5003A. Physical role, units and full consumer semantics remain unresolved. -->
+<table name="RAW_0x0E7E0_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E7E0" storagetype="uint8" endian="big" sizey="8">
           <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -1027,7 +1031,8 @@
         <data>240</data>
       </table>
     </table>
-    <table name="RAW_0x0E828_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E828" storagetype="uint8" endian="big" sizey="8">
+        <!-- WO90159 trace: sub_4B03E calls sub_22DF8 for 0x0E828 at PC 0x4B16C with a clamped U8 query derived from FFFF849A; result is used with U8[FFFF1054+0x1DE] at PC 0x4B176. No catalog sink was established. Physical role and units remain unresolved. -->
+<table name="RAW_0x0E828_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E828" storagetype="uint8" endian="big" sizey="8">
   <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -1083,7 +1088,8 @@
         <data>224</data>
       </table>
     </table>
-    <table name="RAW_0x0E848_2D_IMPL_uint8_8x1 [P: TARGET READER; RAW QUERY FFFF85A8]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E848" storagetype="uint8" endian="big" sizey="8">
+        <!-- WO90160 trace: conditional path in sub_4421E/sub_44244 selects R4=0x0E848 (alternate R4=0x0E840); sub_22DF8 call at PC 0x44268 uses U8 query from FFFF859C+0x0C. No catalog sink or exact resolver row was established. Physical role and units remain unresolved. -->
+<table name="RAW_0x0E848_2D_IMPL_uint8_8x1 [P: TARGET READER; RAW QUERY FFFF85A8]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E848" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD query grid [8 points; 0..224 step 32; physical domain unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -1105,7 +1111,8 @@
         <data>224</data>
       </table>
     </table>
-    <table name="RAW_0x0E858_2D_IMPL_uint8_8x1 [P: TARGET READER; RAW QUERY FFFF85A8]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E858" storagetype="uint8" endian="big" sizey="8">
+        <!-- WO90161 trace: conditional path selects R4=0x0E858 when U16[FFFF1C78+0x20] is at least 0x4000 and bit 0 at 0x87C7 is set; sub_22DF8 is called at PC 0x44268 with R6=FFFF859C+0x0C. The eight payload bytes are constant 0x40. Physical role and units remain unresolved. -->
+<table name="RAW_0x0E858_2D_IMPL_uint8_8x1 [P: TARGET READER; RAW QUERY FFFF85A8]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E858" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD query grid [8 points; 0..224 step 32; physical domain unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -1235,7 +1242,8 @@
         <data>240</data>
       </table>
     </table>
-    <table name="RAW_0x0E984_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E984" storagetype="uint8" endian="big" sizey="8">
+        <!-- WO90162 trace: sub_28C36 calls sub_22DF8 for 0x0E984 at PC 0x28C40 with U8[FFFF84BB+4]; result is stored as a word at FFFF1000+0x1A at PC 0x28C4A. No further catalog sink was established. Physical role and units remain unresolved. -->
+<table name="RAW_0x0E984_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E984" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -1283,13 +1291,15 @@
         <data>224</data>
       </table>
     </table>
-    <table name="RAW_0x0E9C4_2D_AXIS_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E9C4" storagetype="uint8" endian="big" sizey="8">
+        <!-- WO90163 trace: sub_40F1A calls sub_22EFC for 0x0E9C4 at PC 0x40F96 with R5=0x0E8DC when U16[FFFF961A] is less than U16[FFFF3517+0x14]; result is consumed downstream with FFFF2150. Physical role, units and helper semantics remain unresolved. -->
+<table name="RAW_0x0E9C4_2D_AXIS_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E9C4" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Y Axis Raw @ 0x0E8DC" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0E8DC" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
     </table>
     </table>
-    <table name="RAW_0x0E9DC_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E9DC" storagetype="uint8" endian="big" sizey="8">
+        <!-- WO90164 trace: sub_401F6 calls sub_22DF8 for 0x0E9DC at PC 0x402F2 with U8[FFFF84B4+5]; resolver pre-reads include U16[FFFF117A] and U8[FFFF84B9]. Result stores occur at caller-relative offsets +0x260, +0x262 and +0x265. Physical role and units remain unresolved. -->
+<table name="RAW_0x0E9DC_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E9DC" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -1317,7 +1327,8 @@
         <data>224</data>
       </table>
     </table>
-    <table name="RAW_0x0E9EC_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E9EC" storagetype="uint8" endian="big" sizey="8">
+        <!-- WO90165 trace: sub_40F1A calls sub_22DF8 for 0x0E9EC at PC 0x40FD0 when GBR+0x56 bit 0 is set, with query U8[FFFF84D4+0x4A]; result is stored to FFFF2150+0x5F1 at PC 0x40FDC. Physical role and units remain unresolved. -->
+<table name="RAW_0x0E9EC_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E9EC" storagetype="uint8" endian="big" sizey="8">
           <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
     <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -1331,7 +1342,8 @@
         <data>224</data>
       </table>
     </table>
-    <table name="RAW_0x0E9FC_2D_IMPL_uint8_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E9FC" storagetype="uint8" endian="big" sizey="16">
+        <!-- WO90166 trace: sub_76744 calls sub_22E10 for 0x0E9FC at PC 0x7688A with a clamped query derived from U8[FFFF859C+0x0D] minus 0x10; result is stored to FFFF1054+0x26C at PC 0x76894. Lookup query gate is 0x00..0xEF. Physical role and units remain unresolved. -->
+<table name="RAW_0x0E9FC_2D_IMPL_uint8_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E9FC" storagetype="uint8" endian="big" sizey="16">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -1403,7 +1415,8 @@
         <data>240</data>
       </table>
     </table>
-    <table name="RAW_0x0EA4C_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EA4C" storagetype="uint8" endian="big" sizey="8">
+        <!-- WO90167 trace: sub_9652C calls sub_22DF8 for 0x0EA4C at PC 0x96570 with a clamped computed U8 query; result is stored to FFFF2150+0x608 at PC 0x9657A. Physical role and units remain unresolved. -->
+<table name="RAW_0x0EA4C_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EA4C" storagetype="uint8" endian="big" sizey="8">
      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2315,7 +2328,8 @@
           <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
         </table>
     </table>
-    <table name="RAW_0x0F256_2D_IMPL_uint8_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F256" storagetype="uint8" endian="big" sizey="16">
+        <!-- WO90182 trace: sub_A8736 calls sub_22E10 for 0x0F256 at PC 0xA8AC4 with a query derived from U8[FFFF84BA+6] scaled by four; result is stored to FFFF2150+0x970 (FFFF2AC0) at PC 0xA8ACE. A secondary store to FFFF2ABC is conditional on FFFF860B bit 7. No downstream reader of FFFF2AC0 was found in the pinned listing. Physical role and units remain unresolved. -->
+<table name="RAW_0x0F256_2D_IMPL_uint8_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F256" storagetype="uint8" endian="big" sizey="16">
     <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
