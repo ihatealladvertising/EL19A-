@@ -2096,6 +2096,14 @@
         <data>240</data>
       </table>
     </table>
+    <!-- FND-000019 / REC-000023: separate 4-entry UBYTE floor table, indexed by the 0..3 bin selected from U8[FFFF84E4] against ROM thresholds 0x0E21A..0x0E21C. Values 38,48,54,62 are lower bounds applied to the 0x0F01C and 0x0EE68 curve results before publication. Bin physical domain remains unresolved; no Celsius or gear/mode label is assigned. -->
+    <table name="Coolant Plausibility Curve Lower-Floor by Bin [P] (0x0F02C)" category="Diagnostics//Coolant Temperature Plausibility" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F02C" storagetype="uint8" endian="big" sizey="4">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Static UWORD bin index [0..3; FFFF84E4 selector domain unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="4">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data><data>1</data><data>2</data><data>3</data>
+      </table>
+    </table>
     <table name="Ambient Pressure Reference Curve mTRPAMB [SH7058-CONSENSUS] (0x0F062)" category="Airflow//Main" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F062" storagetype="uint8" endian="big" sizey="16">
      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Y Axis Raw @ 0x0E0CE" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0E0CE" storagetype="uint8" endian="big" sizey="16">
