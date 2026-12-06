@@ -310,7 +310,7 @@ The four additional non-raw roots are the reciprocal throttle-flow potential fam
 
 ## Tier-B WO90223 VTC / MAF / CVT applicability review — 2026-12-06
 
-**Disposition:** CLOSED / BOUNDED COMPLETE. Review report: EVIDENCE/EL19A_WO90223_VTC_MAF_CVT_REVIEW_V1.md (blob fadccbe0c74e96a05d0b65e7c7be345af46d0f56); machine-readable register: EVIDENCE/EL19A_WO90223_VTC_MAF_CVT_REVIEW_V1.tsv (blob 238e1afe85106c0e02192dbd3549179fcf942464).
+**Disposition:** CLOSED / BOUNDED COMPLETE. Review report: EVIDENCE/EL19A_WO90223_VTC_MAF_CVT_REVIEW_V1.md (blob 6cebb1d2e3e7f774bd4714800aaf4bb93788900b); machine-readable register: EVIDENCE/EL19A_WO90223_VTC_MAF_CVT_REVIEW_V1.tsv (blob 238e1afe85106c0e02192dbd3549179fcf942464).
 
 - VTC: 0x0EEDE remains a target-read 8-point raw UBYTE vector; the query producer/domain and first meaningful consumer remain unresolved, and V6/Juke donor leads conflict. No cam-angle name, degree unit or conversion was added.
 - MAF/ISC: no new candidate with a compatible target extent and reader/query path was found. Existing DB20/DC10 disputed and A342/A382 transient-response dispositions remain intact.
