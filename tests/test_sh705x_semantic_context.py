@@ -452,7 +452,7 @@ class SemanticContextTests(unittest.TestCase):
             path = Path(tmp) / "snapshot-map.json"
             raw = json.dumps(evidence, sort_keys=True).encode("utf-8")
             path.write_bytes(raw)
-            blob_sha1 = hashlib.sha1(f"blob {len(raw)}\\0".encode("ascii") + raw).hexdigest()
+            blob_sha1 = hashlib.sha1(f"blob {len(raw)}\0".encode("ascii") + raw).hexdigest()
             detected = {
                 "block_copies": [],
                 "scalar_copies": [],
@@ -520,7 +520,7 @@ class SemanticContextTests(unittest.TestCase):
             register_path = root / "register.tsv"
             import csv
             with register_path.open("w", encoding="utf-8", newline="") as handle:
-                writer = csv.DictWriter(handle, fieldnames=header, delimiter="\\t")
+                writer = csv.DictWriter(handle, fieldnames=header, delimiter="\t")
                 writer.writeheader()
                 writer.writerows(rows)
             crosswalk_path = root / "crosswalk.tsv"
@@ -540,11 +540,11 @@ class SemanticContextTests(unittest.TestCase):
                  "helper_profile_present": "false", "helper_mode": ""},
             ]
             with crosswalk_path.open("w", encoding="utf-8", newline="") as handle:
-                writer = csv.DictWriter(handle, fieldnames=crosswalk_header, delimiter="\\t")
+                writer = csv.DictWriter(handle, fieldnames=crosswalk_header, delimiter="\t")
                 writer.writeheader()
                 writer.writerows(crosswalk_rows)
             raw_crosswalk = crosswalk_path.read_bytes()
-            blob_sha1 = hashlib.sha1(f"blob {len(raw_crosswalk)}\\0".encode("ascii") + raw_crosswalk).hexdigest()
+            blob_sha1 = hashlib.sha1(f"blob {len(raw_crosswalk)}\0".encode("ascii") + raw_crosswalk).hexdigest()
             register = load_axis_query_register(
                 register_path,
                 expected_rom_sha256=target_sha,
