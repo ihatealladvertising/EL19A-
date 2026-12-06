@@ -175,7 +175,7 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 | `REC-000046` | FND-000043; `UNM_151`; `BLK_180`; Stage-16 target LST | Supersedes the five-word diff-span geometry and the 0x5CAA0 literal-pool attribution; corrects 0x10BAE to an eight-entry direct-index reader at 0x5C93E. |
 | `FND-000044` | WO90043; Stage-16 LST callsites `0xC07CA`, `0x6C05A`; helpers `sub_22F54`, `sub_2340C`, `sub_231C8`; payloads `0x10BC8`, `0x10BD8` | Target readers prove the pair; non-monotonic axis forces index 7/fraction 0 for U16 queries; effective helper output is zero and both consumers subtract 0x8000; raw-only, no physical axis. |
 | `REC-000047` | FND-000044; `UNM_152`; Stage-16 target LST | Corrects the 0x10BD8 two-word diff span to an eight-entry helper axis; target readers supersede M4R-only quarantine; raw-only representation retained. |
-| `FND-000045` | WO90043; Stage-16 LST `sub_441B0` at `0x4421E–0x4427E`; `sub_20DCE` 40-byte snapshot copy; WO65060 `sub_22DF8` contract | `0x0E848` / `0x0E858` are separate branch-selected 8×1 UBYTE vectors queried by `U8[FFFF85A8]` on the implicit 0..224/32 grid; result is sign-extended, offset by −128 and staged at `FFFF1237`; raw/provisional, physical identity unresolved. |
+| `FND-000045` | WO90043; Stage-16 LST `sub_441B0` at `0x4421E–0x4427E`; `sub_20DCE` 40-byte snapshot copy; WO65060 `sub_22DF8` contract | `0x0E848` / `0x0E858` are separate branch-selected 8×1 UBYTE vectors queried by `U8[FFFF85A8]` on the implicit 0..224/32 grid; result is sign-extended, offset by −128 and staged at `FFFF1237`, then consumed in correction arithmetic producing `FFFF1239` and `FFFF1D38`; raw/provisional, physical identity unresolved. |
 
 ## EL19A 1.0 owner-directed release scope
 
