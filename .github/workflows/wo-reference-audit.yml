@@ -1,0 +1,41 @@
+name: Work-Order Inbound Reference Audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/wo_reference_audit.py"
+      - "tools/test_wo_reference_audit.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run reference-audit tests
+        run: python3 -m unittest -v tools/test_wo_reference_audit.py
+      - name: Build repository-wide inbound-reference inventory
+        run: |
+          python3 tools/wo_reference_audit.py \
+            --repo-root . \
+            --json-out "$RUNNER_TEMP/wo-reference-audit.json" \
+            --markdown-out "$RUNNER_TEMP/wo-reference-audit.md"
+      - name: Upload reference inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: wo-inbound-reference-audit
+          path: |
+            ${{ runner.temp }}/wo-reference-audit.json
+            ${{ runner.temp }}/wo-reference-audit.md
+          retention-days: 14
