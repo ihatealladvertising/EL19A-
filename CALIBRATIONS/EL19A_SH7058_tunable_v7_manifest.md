@@ -13,7 +13,7 @@
 
 ## Mandatory query-domain corrections
 
-1. `0x0A0E2` Y axis `0x0E006`: RPM display removed; raw UBYTE breakpoints retained. The query is the `FFFF85A4` fixed-255 candidate, not a proven RPM signal.
+1. `0x0A0E2` Y axis `0x0E006`: RPM display removed; raw UBYTE breakpoints retained. The query is the `FFFF85A4` fixed-255 candidate, not a proven RPM signal. The map title is neutralized to remove the stale `Coarse RPM` claim; its existing cell scaling is preserved from v6 and remains subject to separate data-unit verification.
 2. `0x0AFF2` X/Y axes `0x0E5C8` / `0x0E5CC`: both RPM labels removed; raw UBYTE breakpoints retained with the same fixed-query qualification. The map's flat payload remains quarantined as a constant surface.
 3. `0x0B012`, `0x0B112`, `0x0B212` Y axis `0x0E0BE`: RPM display removed; raw UBYTE breakpoints retained. The known writer/mirror evidence supports a fixed-query candidate, not RPM.
 4. `0x0A552` Y axis `0x0E291`: reader comparison is ×4. The XML now expresses only the raw query-coordinate transform `x*4` / `x/4`; no RPM, load, temperature or other physical unit is assigned. X remains raw.
