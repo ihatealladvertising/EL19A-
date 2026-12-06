@@ -432,7 +432,7 @@ def load_axis_query_register(
                 target_mismatch_rows += 1
                 continue
             call_text = (row.get("call_pc_or_range") or "").strip()
-            call_match = re.fullmatch(r"(?:0x)?([0-9a-fA-F]{4,8})", call_text)
+            call_match = re.fullmatch(r"(?:0x)?([0-9a-fA-F]{4,8})", call_text, flags=re.IGNORECASE)
             if not call_match:
                 non_callsite_rows += 1
                 continue
