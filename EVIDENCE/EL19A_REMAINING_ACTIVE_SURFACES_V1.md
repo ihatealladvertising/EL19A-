@@ -109,7 +109,7 @@ This checkpoint reconciles the original 168-row unmapped-target export with curr
 - Published `CALIBRATIONS/EL19A_SH7058_tunable_v7.xml` as an additive successor of v6; 316 roots preserved.
 - Published `CALIBRATIONS/EL19A_SH7058_tunable_v7_manifest.md`.
 - Added `test_tunable_v7_rejects_unproven_rpm_axes_and_preserves_query_coordinates` to `tools/test_romraider_xml_export.py`.
-- Remote readback verified all three files. The full scanner/workbench workflow run #474 is still in progress; no test pass is claimed here.
+- Remote readback verified all three files. The V7 regression and full synthetic regression step passed in Actions run #477 (ID `47589452145`); the overall workflow was still running at this checkpoint. A fresh target-ROM `xml-audit` and RomRaider desktop GUI import remain unverified.
 - v1–v6 and the conservative release line remain unchanged. RomRaider desktop GUI import remains unverified.
 
 ### Remaining high-value work after these exclusions
