@@ -83,7 +83,7 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 
 | `0x1284E–0x1284F` (UNM_162) | `FND-000065` | `REC-000066` | Two UBYTE masks read by `sub_ABD58`; bits map to helper IDs `0x10–0x1D`; target `00 00` suppresses the per-ID `sub_71F74` calls when corresponding status bits are set; no direct RAM store/XML. |
 
-| `0x12866–0x12867` (UNM_163) and `0x1286C–0x1286D` (UNM_164) | `FND-000066` | `REC-000067` | Target UWORDs `0x2020` and `0x0000`; no exact reader or relevant `0x12844+0x22/+0x28` access identified. Keep raw, no XML. |
+| `0x12866` (UNM_163) and `0x1286C` (UNM_164) | `FND-000066` | `REC-000067` | Target UBYTEs `0x20` and `0x00`; no exact reader or relevant `0x12844+0x22/+0x28` access identified. Keep raw, no XML. |
 
 | `0x128DE–0x128FD` (UNM_165) | `FND-000067` | `REC-000068` | 16-point UWORD_BE axis, exact target duplicate at `0x0F6F2`; read dynamically by `sub_2360C` at `0x2360E/0x23624/0x23626`; maps `0x121C4/0x123C4` store results at `FFFF1732/FFFF1734`, blend to `FFFF1028`; producer of `FFFF1026` unresolved. |
 
