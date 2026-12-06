@@ -489,7 +489,7 @@ class SemanticContextTests(unittest.TestCase):
             register_path = Path(tmp) / "map_reader_query_register_v3.tsv"
             with register_path.open("w", encoding="utf-8", newline="") as handle:
                 import csv
-                writer = csv.DictWriter(handle, fieldnames=header, delimiter="\\t")
+                writer = csv.DictWriter(handle, fieldnames=header, delimiter="\t")
                 writer.writeheader()
                 writer.writerows(rows)
 
