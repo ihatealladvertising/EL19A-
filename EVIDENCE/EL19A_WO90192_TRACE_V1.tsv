@@ -1,0 +1,29 @@
+WO90192	0x10266	-	target bytes	32B, 16x BE u16 ramp 0,51,102,...,765,765 (step 0x33, top two entries equal)	CONFIRMED
+WO90192	0x10D42	-	target bytes	reachable 32B window byte-identical to 0x10266; indices 16..31 (0x012C x4, 0 x3, 0x1333,0x2666,0x399A,0x4CCD,0x4CCD, 0x0010 x4) unreachable by sub_22E7C	CONFIRMED
+WO90192	0x10D42	-	extent bound	helper max index 15 (gate >=0xF000 -> entry15; interpolation reads 14/15 only)	BOUNDED_NEGATIVE
+WO90192	both	0x00066CF0	caller flag gate	byte @0x8CCA bit1 clear -> bt loc_66DA0, both table reads skipped	CONFIRMED
+WO90192	both	0x00066CF4	query read	word @0xFFFF1000 -> r2	CONFIRMED
+WO90192	both	0x00066CFA	query scaling	mul.l r2,r6 with r6=0x51; cmp/hi 0xFFFF clamp at 0x66D02-0x66D06	CONFIRMED
+WO90192	0x10266	0x00066D0E	call 1	r4=0x10266, r5=extu.w(clamped query), delay 0x66D10 mov r2,r14	CONFIRMED
+WO90192	0x10266	0x00066D1A	result store 1	mov.w r0,@(0xA2,gbr) -> 0xFFFF10F6 (delay slot of second jsr)	CONFIRMED
+WO90192	0x10D42	0x00066D18	call 2	r4=0x10D42, r5=extu.w(r14); same clamped query, not first result	CONFIRMED
+WO90192	0x10D42	0x00066D24	result store 2	mov.w r6,@(r0,r2) with r0=0x432, r2=0xFFFF1054 -> 0xFFFF1486	CONFIRMED
+WO90192	both	0x00066D2E	route: pos > upper	FFFF112E > FFFF929E -> bt loc_66D9A -> FFFF10C4 = first result	CONFIRMED
+WO90192	both	0x00066D3C	route: aux gate	word @0xFFFF9876 > word @0x91AC -> loc_66D9A -> FFFF10C4 = first result	CONFIRMED
+WO90192	both	0x00066D48	route: pos <= lower	FFFF112E <= FFFF929C -> bra loc_66DA2, delay mov r6,r0 -> FFFF10C4 = second result	CONFIRMED
+WO90192	both	0x00066D4C	route: interpolation window	FFFF929C < FFFF112E <= FFFF929E -> 0x66D56..0x66D96	CONFIRMED
+WO90192	both	0x00066D6E	interpolation arithmetic	span=FFFF929E-FFFF929C, delta=pos-FFFF929C, diff=first-second; sub_21AC0(span, macl) divides; result=second+quotient clamped 0..0xFFFF	CONFIRMED
+WO90192	both	0x00066D54	dead branch	re-test pos > upper unreachable on this path -> loc_66DA4 exits without writing FFFF10C4	CONFIRMED
+WO90192	both	loc_21B74	divide-by-zero	sub_21AC0 with r0==0 returns 0 and writes 0x44E to 0xFFFF983C	CONFIRMED
+WO90192	both	0x00066D52	interpolation guard	cmp/gt r1,r4 against FFFF929E before 0x66D56	CONFIRMED
+WO90192	FFFF1000	0x00004BDC	query producer (init)	single byte 0xFF written at init; many read sites across image	PARTIAL
+WO90192	FFFF112E	0x00066CDA	position producer	sub_66C8E rts delay slot: word @0xFFFF84FE (flag 0x8B51 bit0) or byte @0x8486 x20	CONFIRMED
+WO90192	FFFF929C	0x00066CA4	governor lower	sub_66C8E: byte @0x8F56 x20	CONFIRMED
+WO90192	FFFF929E	0x00066CB2	governor upper	sub_66C8E: byte @0x8F59 x20	CONFIRMED
+WO90192	0x8CCA	0x00066CEC	flag read	mov.b @r6,r0, tst #2	CONFIRMED
+WO90192	FFFF10C4	0x00066DCA	first consumer	loc_66DBA reads gbr+0x70, computes value*255/word@0x91B4, clamps to 0xFF	CONFIRMED
+WO90192	FFFF1D16	0x00066DF4	consumer store	mov.b r0,@(4,r5) with r5=0xFFFF1D12; 0xFF when word@0x91B4 <= 0 (0x66DEC)	CONFIRMED
+WO90192	FFFF10F6	-	consumer search	no reader outside sub_66CDC; no LST symbol (gbr-only access)	BOUNDED_NEGATIVE
+WO90192	FFFF10C4	-	consumer search	UNDEFINED .res.b in LST map; reachable only via gbr+0x70	BOUNDED_NEGATIVE
+WO90192	FFFF1486	-	consumer search	UNDEFINED .res.b in LST map; no direct literal reader found	BOUNDED_NEGATIVE
+WO90192	both	-	grouping check	shared helper + shared caller verified; identical reachable values, no semantic transfer across roots	CONFIRMED
