@@ -51,6 +51,7 @@ The pinned V3 resolver JSON contains 377 lookup-call rows and six rows for this 
 
 - Literal pool: 0x5C4E8=0x0000E2ED, 0x5C4EC=0x0000DE6E, 0x5C4F0=0x00022F28.
 - 0x5C41E (0x64B3) moves R11 to R4; 0x5C420 (0x4D0B) calls through R13; delay-slot instruction 0x5C422 (0x65C3) moves R12 to R5.
+- The preceding sub_22F28 invocation preserves the high registers: ROM-pinned helper-effect record HE-22F28 specifies clobbers R0–R7 and preserves R8–R15; the regression test asserts that contract. R11, R12 and R13 therefore retain the loaded vector/helper pointers for this second call.
 - Thus the effective helper is sub_22F28, with R4=0x0E2ED and R5=0x0DE6E. R6 is not reconstructed at this second call and is left unresolved.
 
 The other six call rows have exact resolver call PCs and target-path snapshots. The call opcodes and delay-slot words were also checked against the target ROM. This is a bounded census of the four routines in this WO, not a claim that every sub_22F28 call elsewhere in the ROM has been catalogued.
