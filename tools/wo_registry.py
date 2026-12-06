@@ -44,7 +44,6 @@ ALLOWED_PRIORITIES = {"P0", "P1", "P2", "P3", "HIGH"}
 LEGACY_CLOSED_LANES = {"legacy", "worker1", "worker2", "worker3"}
 # Dec 5 two-tier model: Tier-A local micro-traces remain OPEN/RECORD_ONLY while
 # carrying the live local-agent identity; this exception must not leak into Tier B.
-TIER_A_RECORD_ONLY_WO_RANGE = (90146, 90219)
 NON_LOCKING_KEYS = {"docs-only", "non-locking", "meta-only"}
 
 HEX_SINGLE_RE = re.compile(r"^(?:0x)?([0-9a-fA-F]{4,8})$")
@@ -321,8 +320,8 @@ def render_nonclosed_work_orders(
         "",
         "> Read-only navigation view generated from current CONTROL/WO*.md files. "
         "This is a read-only discovery view, not a second queue. OPEN and legacy "
-        "RESERVED records are claimable; IN_PROGRESS records are owned by the "
-        "named owner; inspect ambiguous or legacy records before claiming.",
+        "RESERVED records are claimable; IN_PROGRESS and BLOCKED records are "
+        "not available until their status is changed.",
         "",
         f"Candidates: {len(records)} "
         f"(structured: {sum(r.has_meta and not r.meta_error for r in records)}, "
@@ -338,8 +337,8 @@ def render_nonclosed_work_orders(
             lines.append("None.")
             return
         lines.extend([
-            "| Work order | Status | Priority | Lane | Owner | Title |",
-            "|---|---|---|---|---|---|",
+            "| Work order | Status | Priority | Lane | Title |",
+            "|---|---|---|---|---|",
         ])
         for rec in subset:
             title = rec.title.replace("|", "/").replace("\n", " ").strip()
@@ -348,7 +347,6 @@ def render_nonclosed_work_orders(
                 rec.status or "UNKNOWN",
                 rec.priority or "UNSPECIFIED",
                 rec.lane or "UNSPECIFIED",
-                rec.owner or "UNSPECIFIED",
                 title,
             ]
             lines.append("| " + " | ".join(value.replace("|", "/") for value in fields) + " |")
@@ -536,7 +534,6 @@ def validate_repo(
     # order, owners and lifecycle snapshots do not assign work or block claims.
     known_wo_ids = {rec.wo_id for rec in records}
     seen_ids: Dict[str, pathlib.Path] = {}
-    banned_owners = {t.strip().lower() for t in pins.get("banned_owner_tokens", [])}
     lanes = pins.get("lanes", {})
 
     for rec in records:
@@ -572,7 +569,6 @@ def validate_repo(
             "lane",
             "status",
             "priority",
-            "owner",
             "depends_on",
             "branch",
         )
@@ -598,34 +594,8 @@ def validate_repo(
 
         if rec.lane not in lanes and not (rec.status == "CLOSED" and rec.lane in LEGACY_CLOSED_LANES):
             errors.append(f"{rec.path.name}: unknown `lane` {rec.lane!r} (valid: {sorted(lanes)}; legacy slot labels are accepted only for CLOSED records)")
-        # Lane is an ID/allocation namespace, not an execution permission or claim.
-        # The WO record itself carries the only live owner state.
-
-        owner_clean = rec.owner.strip().lower()
-        try:
-            numeric_wo_id = int(rec.wo_id.removeprefix("WO"))
-        except (TypeError, ValueError):
-            numeric_wo_id = -1
-        tier_a_record_only = TIER_A_RECORD_ONLY_WO_RANGE[0] <= numeric_wo_id <= TIER_A_RECORD_ONLY_WO_RANGE[1]
-        if rec.status == "OPEN":
-            if owner_clean and not tier_a_record_only:
-                errors.append(f"{rec.path.name}: OPEN work orders must have an empty owner; claim by publishing IN_PROGRESS plus the executor ID")
-            elif owner_clean and (
-                owner_clean in banned_owners
-                or "current session" in owner_clean
-                or "this session" in owner_clean
-                or owner_clean == "unclaimed"
-            ):
-                errors.append(f"{rec.path.name}: Tier-A RECORD_ONLY OPEN owner must be a concrete local executor ID")
-        elif rec.status in {"CLAIMED", "IN_PROGRESS", "CLOSED"}:
-            if not owner_clean or owner_clean in banned_owners or "current session" in owner_clean or "this session" in owner_clean or owner_clean == "unclaimed":
-                errors.append(
-                    f"{rec.path.name}: ambiguous or missing `owner` ({rec.owner!r}); "
-                    "use a concrete session/worker ID (never `current session`)"
-                )
-        elif rec.status == "RESERVED":
-            if owner_clean in banned_owners:
-                errors.append(f"{rec.path.name}: banned placeholder `owner` ({rec.owner!r})")
+        # Status alone controls availability and claiming. The legacy owner
+        # field is optional historical information, never a dispatch condition.
 
         if not isinstance(rec.meta_raw.get("depends_on"), list):
             errors.append(f"{rec.path.name}: `depends_on` must be a list")
@@ -709,8 +679,8 @@ def render_init_wo(
     wo_id: str,
     title: str,
     lane: str,
-    owner: str,
     priority: str,
+    owner: str = "",
     scope: Optional[List[str]] = None,
     depends_on: Optional[List[str]] = None,
     branch: str = "main",
@@ -725,17 +695,19 @@ def render_init_wo(
         "lane": lane,
         "status": status,
         "priority": priority,
-        "owner": owner,
         "depends_on": depends_on or [],
         "branch": "main",
     }
+    if owner.strip():
+        meta["owner"] = owner  # Optional historical note; not a lifecycle field.
     meta_json = json.dumps(meta, indent=2)
+    owner_line = f"**Owner (optional):** `{owner}`  \n" if owner.strip() else ""
     return (
         f"# {wo_id} — {title}\n\n"
         f"<!-- WO_META_START -->\n{meta_json}\n<!-- WO_META_END -->\n\n"
         f"**Status:** {status}  \n"
         f"**Priority:** {priority}  \n"
-        f"**Owner:** `{owner}` (`{lane}` lane)  \n"
+        f"{owner_line}"
         "**Branch:** `main`  \n\n"
         "## Objective\n\n"
         "- State the bounded question, inputs, useful steps and stop condition.\n\n"
@@ -772,7 +744,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     p_init = sub.add_parser("init", help="Create a simple structured WO file in an assigned lane")
     p_init.add_argument("--lane", required=True)
-    p_init.add_argument("--owner", default="", help="Leave empty for an OPEN unclaimed work order; set only when claiming")
+    p_init.add_argument("--owner", default="", help="Optional historical note only; status controls availability and claiming")
     p_init.add_argument("--title", required=True)
     p_init.add_argument("--priority", default="P1", choices=sorted(ALLOWED_PRIORITIES))
     p_init.add_argument("--depends-on", nargs="*", default=[])
