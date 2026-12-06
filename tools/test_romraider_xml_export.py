@@ -1583,7 +1583,7 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
 
         def roots(rom):
             return {node.attrib.get("storageaddress"): node
-                    for node in rom.findall(".//table[@type='3D']")}
+                    for node in rom.findall("./table")}
 
         def axis(root, kind):
             return next(node for node in root.findall("./table")
@@ -1617,11 +1617,25 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
         self.assertEqual(fuel_y.find("./scaling").attrib.get("to_byte"), "x/4")
         self.assertEqual(axis(new["0x0A552"], "X Axis").attrib.get("scaling"), "Axis_Raw")
 
-        # Retain independently supported display domains on unaffected dimensions.
-        self.assertEqual(axis(new["0x0A0E2"], "X Axis").attrib.get("scaling"),
-                         axis(old["0x0A0E2"], "X Axis").attrib.get("scaling"))
-        for address in ("0x09B2E", "0x09C2E", "0x09DAE"):
-            self.assertEqual(ET.tostring(new[address]), ET.tostring(old[address]))
+        # Retain independently supported per-view engineering display domains.
+        retained_rpm_axes = [
+            ("0x0A272", "Y Axis", "0x0E006", "Axis_RPM_x50"),
+            ("0x09B2E", "Y Axis", "0x0E4BC", "Axis_RPM_x50"),
+            ("0x09C2E", "Y Axis", "0x0E4BC", "Axis_RPM_x50"),
+            ("0x09DAE", "Y Axis", "0x0E4BC", "Axis_RPM_x50"),
+            ("0x0B756", "X Axis", "0x0FCFC", "Axis_RPM_x12p5"),
+            ("0x0B956", "Y Axis", "0x0FDAC", "Axis_RPM_x12p5"),
+        ]
+        for address, kind, axis_address, scaling in retained_rpm_axes:
+            a = axis(new[address], kind)
+            self.assertEqual(a.attrib.get("storageaddress"), axis_address)
+            self.assertEqual(a.attrib.get("scaling"), scaling)
+
+        # Every root object outside the six corrected map placements is unchanged.
+        changed = {"0x0A0E2", "0x0AFF2", "0x0B012", "0x0B112", "0x0B212", "0x0A552"}
+        for address in old:
+            if address not in changed:
+                self.assertEqual(ET.tostring(new[address]), ET.tostring(old[address]), address)
 
         strict = rxml.validate_romraider_xml(
             v7_text, rom_size=1048576, require_complete_axes=True,
