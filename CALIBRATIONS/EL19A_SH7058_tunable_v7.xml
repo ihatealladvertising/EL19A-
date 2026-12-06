@@ -58,7 +58,7 @@
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
     </table>
     </table>
-    <table name="Throttle / Engine Load vs Coarse RPM Map A (4x4) [SH7058-TARGET] (0A0E2)" category="Electronic Throttle Control // Main" type="3D" scaling="Data_Pct_x0p78125" storageaddress="0x0A0E2" storagetype="uint8" endian="big" sizex="4" sizey="4">
+    <table name="Engine Load vs Raw Query Index Map A (4x4) [SH7058-TARGET] (0A0E2)" category="Electronic Throttle Control // Main" type="3D" scaling="Data_Pct_x0p78125" storageaddress="0x0A0E2" storagetype="uint8" endian="big" sizex="4" sizey="4">
       <scaling name="Data_Pct_x0p78125" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.0" fineincrement="0.78125" coarseincrement="7.8125" storagetype="uint8" endian="big" />
       <table name="Engine Load / Base Fuel Schedule (%)" type="X Axis" scaling="Axis_Load_Pct_0p78125" storageaddress="0x0E002" storagetype="uint8" endian="big" sizex="4">
       <scaling name="Axis_Load_Pct_0p78125" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.0" fineincrement="0.78125" coarseincrement="7.8125" storagetype="uint8" endian="big" />
