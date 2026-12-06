@@ -83,13 +83,13 @@
         "address": "0x0ED64",
         "from": "Fuel Cut Bosch [SH7058-CONSENSUS]",
         "to": "Coolant-Temperature Strict Plausibility Threshold Curve [P]",
-        "reason": "FND-000018 / REC-000022 positively contradict fuel-cut label"
+        "reason": "FND-000018 / REC-000022 positively contradict the fuel-cut label; target query is coolant temperature and output is a status verdict"
       },
       {
         "address": "0x0EDA0",
         "from": "absent from V8",
         "to": "Coolant-Temperature Soft Plausibility Threshold Curve [P]",
-        "reason": "direct target reader pointer and output path verified in FND-000018 / REC-000022"
+        "reason": "direct target reader pointer and output path verified by FND-000018 / REC-000022"
       }
     ],
     "newly_added_target_root": "0x0EDA0",
@@ -516,15 +516,15 @@
       "swapped": 0,
       "valid": true
     },
-    "status": "PENDING_WO90221_V8_CHANGE_CI",
-    "github_actions_run_id": 47670148924,
-    "github_actions_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47670148924",
+    "status": "PASSED",
+    "github_actions_run_id": 47671075238,
+    "github_actions_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47671075238",
     "result": {
       "target_rom_bytes": 1048576,
       "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
       "xml_audit": {
-        "tables": 321,
-        "axes": 348,
+        "tables": 322,
+        "axes": 349,
         "errors": 0,
         "swapped": 0,
         "valid": true
@@ -651,11 +651,11 @@
       "review_report": "EVIDENCE/EL19A_WO90221_FUEL_RESIDUAL_RECONCILIATION_V1.md",
       "report_git_blob_sha": "397b1a493054490d533ac1c55259a3586334c1b3",
       "dispositions": {
-        "0x0A552": "preserve existing SH7058 consensus multiplier presentation; no injector/fuel-quantity/target-AFR endpoint proven",
-        "0x0ED64": "reclassify from fuel-cut to strict coolant-temperature plausibility threshold",
-        "0x0EDA0": "add soft coolant-temperature plausibility threshold companion",
-        "0x0EE68": "preserve raw coolant-temperature-indexed curve",
-        "0x0F01C": "preserve raw coolant-temperature-indexed curve",
+        "0x0A552": "preserve existing SH7058 consensus multiplier presentation; no injector/fuel-quantity/target-AFR endpoint proven; is_target_proof=false",
+        "0x0ED64": "reclassify from Fuel Cut Bosch to strict coolant-temperature plausibility threshold; Raw_UBYTE; no Celsius conversion",
+        "0x0EDA0": "add soft coolant-temperature plausibility threshold companion; Raw_UBYTE; no Celsius conversion",
+        "0x0EE68": "preserve raw coolant-temperature-indexed curve and query caption",
+        "0x0F01C": "preserve raw coolant-temperature-indexed curve and query caption",
         "0x0C0D6": "raw/provisional; no indexed downstream sink from FFFF2936",
         "0x10206_0x10CC2": "selector/blend family; no fuel-specific identity",
         "0x10286": "blend-weight lookup, not injector latency",
