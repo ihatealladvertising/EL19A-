@@ -80,3 +80,38 @@ The rollup of WO90040/WO90041/WO90042 results into `CALIBRATIONS/EL19A_SH7058_tu
 4. VTC/rev-limit/speed-limit/sensor-curve checklist (WO acceptance item 3) not individually verified in this pass; these surfaces are among the uncatalogued tables and scalar runs above and require a dedicated pass.
 EOF
 echo done
+
+## Additive elimination checkpoint — V7 axis correction and existing target findings (2026-12-05)
+
+This checkpoint reconciles the original 168-row unmapped-target export with current Findings and the dimension-specific query corrections. It prevents already-classified configuration/diagnostic structures from being counted again as calibration-map candidates.
+
+### Finite-space exclusions / no-repeat set
+
+| Address group | Target-side disposition | Evidence / action |
+|---|---|---|
+| `0x0B6A2`, `0x0B6FC` + `0x099F0`, `0x09A1D` | Paired 5×9 UWORD parameter matrices and UBYTE gate matrices; branch-selected by `FFFF861D.bit0`, columns selected by `FFFF1054+0x1E7`; each target row is column-constant. Not demonstrated to be calibration maps or gear/transmission tables. | `FND-000039`, `WO70090`, `WO70093`; retain as raw/provisional configuration surfaces, no physical labels, no repeat trace. |
+| `0x09392–0x0939F` | Seven-UWORD selector/adjustment parameter block; first five selected words are flat in EL19A and last two are increment/decrement operands. Not an axis-backed map. | `FND-000039`; source-only parameter block, no map promotion. |
+| `0x09A66–0x09ADD` | 30×4-byte configuration/descriptor records. Earlier 11×4 description is superseded; readers classify records and set status bits. | `FND-000039` / `REC-000040`; exclude from calibration definitions. |
+| `0x0B002` | Existing 4×4 inline-indexed UBYTE fixture; do not repeat discovery. | `FND-000028` / WO70033. |
+| `0x0AFF2` | 4×4 UBYTE object is all zero in EL19A; keep quarantined as a constant surface despite all 16 EL13A bytes differing. Both axes are raw in V7 because their query is the FFFF85A4 fixed-255 candidate. | `FND-000028`, WO90089, V7. |
+| `0x0B422`, `0x0B4A2`, `0x0B522`, `0x0B5A2` | Four direct-indexed 8×8 signed-word surfaces with 16-byte row stride; first consumer and RAM staging are known, but caller-supplied axis pointer and query producers remain unresolved. | `FND-000039`; retain raw/provisional; do not assign units or function from shape. |
+
+### Per-view query-domain corrections now present in V7
+
+- `0x0A0E2` Y / `0x0E006` is raw: its callsite query is `U8[FFFF85A4]`, distinct from `0x0A272` which shares the same ROM axis vector but queries `U16[FFFF85DA]`. The X view remains the existing load-percent display.
+- `0x0A272` Y remains diagnostic RPM ×50; its separate query path is not overwritten by the fixed-query correction.
+- `0x0AFF2` X/Y and `0x0B012/0x0B112/0x0B212` Y remain raw fixed-query candidate axes; do not call these RPM.
+- `0x0A552` Y uses ×4 only as a raw query-coordinate transform; its X remains raw.
+- The three ignition maps retain their established PID-derived load/RPM display axes. `0x0B756` X and `0x0B956` Y retain the separate PID 0x0C diagnostic RPM ×12.5 display. `0x0B756` / `0x0B7D6` are same-point, separate additive contributions, not alternate mode maps (`FND-000036`, `FND-000041`).
+
+### V7 checkpoint
+
+- Published `CALIBRATIONS/EL19A_SH7058_tunable_v7.xml` as an additive successor of v6; 316 roots preserved.
+- Published `CALIBRATIONS/EL19A_SH7058_tunable_v7_manifest.md`.
+- Added `test_tunable_v7_rejects_unproven_rpm_axes_and_preserves_query_coordinates` to `tools/test_romraider_xml_export.py`.
+- Remote readback verified all three files. The full scanner/workbench workflow run #474 is still in progress; no test pass is claimed here.
+- v1–v6 and the conservative release line remain unchanged. RomRaider desktop GUI import remains unverified.
+
+### Remaining high-value work after these exclusions
+
+The original 168-target file still contains uncatalogued scalar/curve candidates and 50 uncatalogued table/axis structures. The next discriminator should prioritize candidate groups with a concrete target caller and a plausible physical sink, not the largest byte-difference count alone. In particular, continue the WO90041 unresolved fuel cluster (`0x0C0D6`, paired UWORD curves, injector latency/K multiplier and fuel-cut cluster) and the remaining VTC/limiter/sensor candidates only where the target reader/query chain is recoverable. Do not treat the 5×9 branch matrices, descriptor records, checksum words or option byte as tuneable calibration surfaces.
