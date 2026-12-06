@@ -97,7 +97,7 @@ A V8-specific normalized reader source was added at `CALIBRATIONS/EL19A_SH7058_t
 ## Two-Tier execution state
 
 - **Tier A:** `WO90146–WO90219` remain local `RECORD_ONLY` / no-XML micro-traces. Open and in-progress records are not cancelled, duplicated, edited or used as blockers.
-- **Tier B:** `WO90220` and `WO90221` are IN_PROGRESS; `WO90222` and `WO90223` are OPEN and independently claimable. No `depends_on` execution gates were introduced.
+- **Tier B:** `WO90220` is IN_PROGRESS; `WO90221` is CLOSED — BOUNDED COMPLETE; `WO90222` and `WO90223` are OPEN and independently claimable. No `depends_on` execution gates were introduced.
 - `WO90221`: Fuel / K-multiplier / injector latency.
 - `WO90222`: Rev/speed limiters and the 97 EL13A-diff scalars.
 - `WO90223`: VTC / MAF and CVT applicability pruning.
@@ -109,8 +109,8 @@ A dedicated workflow `.github/workflows/el19a-tunable-validation.yml` has been a
 2. `python3 -m unittest tools/test_romraider_xml_export.py`.
 3. `python3 tools/wo_registry.py validate`.
 
-**Validation status:** PENDING — the latest successful run [47671075238](https://github.com/ihatealladvertising/EL19A-/actions/runs/47671075238) validated the immediately previous V8 XML (322 tables / 349 axes). WO90221 subsequently added the directly read `0x0F02C` floor lookup; current XML blob `5887ca08b5886cf094f8a78165fe12b46a465f52` requires a new full run.
+**Validation status:** PENDING — the current XML blob `5887ca08b5886cf094f8a78165fe12b46a465f52` includes the separate `0x0F02C` floor lookup and has an earlier successful run on the same XML (see next entry in the JSON manifest); the WO90221 closeout and manifest updates require a fresh full run.
 
 ## WO90221 residual fuel subsystem increment — 2026-12-06
 
-The first Tier-B fuel increment corrected `0x0ED64` from the contradicted Fuel Cut Bosch identity to a strict coolant-temperature plausibility threshold, and added its directly read soft-threshold companion `0x0EDA0`. Both remain raw UBYTE on the `FFFF84B8` coolant-query coordinate grid; no physical Celsius scale is assigned. The related `0x0EE68` and `0x0F01C` raw curves retain their query-proven coolant-temperature captions. `0x0A552` keeps its working multiplier display, with `is_target_proof=false`; no injector PW/fuel-mass/target-AFR endpoint is proven. Remaining table and scalar boundaries are recorded in `EVIDENCE/EL19A_WO90221_FUEL_RESIDUAL_RECONCILIATION_V1.md`.
+The Tier-B fuel work corrected `0x0ED64` from the contradicted Fuel Cut Bosch identity to a strict coolant-temperature plausibility threshold, and added its directly read soft-threshold companion `0x0EDA0`. Both remain raw UBYTE on the `FFFF84B8` coolant-query coordinate grid; no physical Celsius scale is assigned. The related `0x0EE68` and `0x0F01C` raw curves retain their query-proven coolant-temperature captions. `0x0A552` keeps its working multiplier display, with `is_target_proof=false`; no injector PW/fuel-mass/target-AFR endpoint is proven. Remaining table and scalar boundaries are recorded in `EVIDENCE/EL19A_WO90221_FUEL_RESIDUAL_RECONCILIATION_V1.md`. WO90221 is CLOSED — BOUNDED COMPLETE; K-multiplier/injector-latency and fuel-quantity endpoints remain explicitly unresolved.
