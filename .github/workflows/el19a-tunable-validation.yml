@@ -82,10 +82,37 @@ jobs:
           errors = summary["error_count"]
           valid = doc["valid"]
           print(f"errors={errors} swapped={swapped} valid={valid}")
+          if swapped:
+              rows = [
+                  {
+                      "name": row["name"],
+                      "address": row["address_hex"],
+                      "axes": [
+                          {
+                              "name": axis["name"],
+                              "type": axis["axis_type"],
+                              "address": axis["address_hex"],
+                              "role": axis["role"]
+                          }
+                          for axis in row["axes"]
+                      ],
+                      "orientation_basis": row["orientation_basis"]
+                  }
+                  for row in doc["tables"] if row["orientation"] == "swapped"
+              ]
+              print("SWAPPED_TABLE_DETAILS=" + json.dumps(rows, sort_keys=True))
           assert errors == 0, f"XML audit reported {errors} errors"
           assert swapped == 0, f"XML audit reported {swapped} swapped objects"
           assert valid is True, "XML audit did not report valid=True"
           PY
+      - name: Upload V8 XML audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v8-xml-audit
+          path: ${{ runner.temp }}/el19a-v8-xml-audit.json
+          if-no-files-found: warn
+          retention-days: 30
       - name: Run RomRaider XML exporter regression tests
         run: python3 -m unittest tools/test_romraider_xml_export.py
       - name: Validate work-order registry
