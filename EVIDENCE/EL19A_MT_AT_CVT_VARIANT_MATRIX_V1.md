@@ -1,3 +1,5 @@
+> **SUPERSEDED FOR CANONICAL RUN-30 COUNTS:** This V1 report and its companion TSV were assembled from a later main-branch scanner-export generation whose comparison JSON does not match the source-pinned run-30 Actions artifact. Use `EVIDENCE/EL19A_MT_AT_CVT_VARIANT_RECONCILIATION_V2.md` and `.json` for freshly verified input hashes, canonical 8W83B counts, and historical count disposition. V1 is retained as an earlier exploratory matrix; do not use its 252/157 totals or per-target primary rollup as run-30 facts.
+
 # EL19A MT / AT / CVT table inventory reconciliation — V1
 
 **Result:** row-level reconciliation of the pinned scanner exports. Semantic variant interpretation remains provisional.
