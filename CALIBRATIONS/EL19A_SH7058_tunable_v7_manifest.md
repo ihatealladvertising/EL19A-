@@ -7,8 +7,8 @@
 ## Lineage and structural result
 
 - Source: `EL19A_SH7058_tunable_v6.xml` (316 top-level calibration objects; v1–v6 preserved).
-- Output: `EL19A_SH7058_tunable_v7.xml` (320 top-level calibration objects, 347 axes, 667 inline scaling declarations; zero root-level scaling declarations).
-- This successor preserves all 316 v6 roots, changes seven axis views, neutralizes one stale root title, adds raw 8-entry vectors at `0x10BAE` and `0x10BD8`, reclassifies the target-read `0x10BC8` data vector from M4R-only quarantine to raw target evidence, and adds target-read raw vectors at `0x0E848` and `0x0E858` with the fixed 0..224/32 query grid; all other existing calibration payloads and geometry are preserved.
+- Output: `EL19A_SH7058_tunable_v7.xml` (321 top-level calibration objects, 348 axes, 669 inline scaling declarations; zero root-level scaling declarations).
+- This successor preserves all 316 v6 roots, changes seven axis views, neutralizes one stale root title, adds raw 8-entry vectors at `0x10BAE` and `0x10BD8`, reclassifies the target-read `0x10BC8` data vector from M4R-only quarantine to raw target evidence, adds target-read raw vectors at `0x0E848` and `0x0E858` with the fixed 0..224/32 query grid, and includes the already documented all-zero constant vector at `0x10C28`; all other existing calibration payloads and geometry are preserved.
 - v6 remains byte-for-byte unchanged.
 
 ## Mandatory query-domain corrections
@@ -31,8 +31,13 @@
 
 ## Regression
 
-The V7 regression asserts all six raw-axis corrections, the `0x0A552` ×4 raw-query-coordinate scaling, retention of unaffected RPM/display domains and ignition-family objects, object-count preservation, the neutralized `0x0A0E2` title, and strict RomRaider XML validation. The axis-only V7 revision passed in GitHub Actions run #477 (ID `47589452145`). The current revision adds `0x10BAE`, reclassifies `0x10BC8`, adds raw `0x10BD8`, and adds `0x0E848`/`0x0E858` as raw provisional curves with target-byte and query-grid regression checks. Full regression run #47592200538 on an intermediate commit had one failure: the preserved-object assertion compared XML sibling whitespace tails after insertion near `0x0E840`. The XML sibling indentation has been normalized and the test now compares table nodes without their sibling tails; a rerun against the corrected commit is pending. This is not a fresh real-ROM `xml-audit`; target-ROM audit remains a separate follow-up. RomRaider desktop GUI import remains unverified.
+The V7 regression asserts all six raw-axis corrections, the `0x0A552` ×4 raw-query-coordinate scaling, retention of unaffected RPM/display domains and ignition-family objects, object-count preservation, the neutralized `0x0A0E2` title, and strict RomRaider XML validation. The axis-only V7 revision passed in GitHub Actions run #477 (ID `47589452145`). The current revision includes five net additions over v6 (`0x10BAE`, `0x10BD8`, `0x0E848`, `0x0E858`, `0x10C28`), reclassifies `0x10BC8`, and retains the 0x10C28 all-zero constant vector. Counts are 321 roots, 348 axes and 669 inline scaling declarations. Full regression run #47592200538 on an intermediate commit had one failure: the preserved-object assertion compared XML sibling whitespace tails after insertion near `0x0E840`. The XML sibling indentation has been normalized and the test now compares table nodes without their sibling tails; a rerun against the corrected commit is pending. This is not a fresh real-ROM `xml-audit`; target-ROM audit remains a separate follow-up. RomRaider desktop GUI import remains unverified.
 
 
 - `0x10C28` reviewed under FND-000045/REC-000048; both the fixed-query helper and direct-selector reader reach only eight zero UWORD entries. The helper contributes zero and the direct-index subtraction is a no-op. Added under `System & Non-Tunable // Constant Surfaces` with static index 0–7.
 - Current V7 category counts: 109 `System & Non-Tunable // Constant Surfaces`, 84 `Unresolved Dynamic Surfaces (SH7058 Raw)`, and 36 `M4R Cross-Arch Quarantined Leads (Raw Only)`.
+
+
+## Count reconciliation — 2026-12-06
+
+The v7 XML already contains the 0x10C28 all-zero UWORD constant vector documented below, in addition to the four raw additions first listed in the earlier summary. Comparing the parsed root addresses against v6 yields 316 preserved roots plus five additions = 321; immediate child axes total 348 and inline scaling declarations total 669. The original manifest/test count of 320/347/667 omitted this existing 0x10C28 root and its axis/scaling declarations. The XML payload was not changed by this count correction.
