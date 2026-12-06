@@ -1117,10 +1117,10 @@
       "swapped": 0,
       "valid": true
     },
-    "status": "PENDING_POST_IGNITION_PROMOTION_CI",
+    "status": "PASS",
     "metadata_validation_run_id": 47670118229,
     "metadata_validation_status": "PASS",
-    "last_successful_run_id": 47675287491,
+    "last_successful_run_id": 47676481700,
     "last_successful_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47672024072",
     "last_successful_result": {
       "target_rom_bytes": 1048576,
@@ -1135,16 +1135,16 @@
       "romraider_xml_export_unittests": "PASS (22 tests)",
       "work_order_registry_validation": "PASS"
     },
-    "last_successful_commit": "cc082a92eab151896052d21a1b6944fe3cef9c2c",
-    "last_successful_xml_blob": "5887ca08b5886cf094f8a78165fe12b46a465f52",
+    "last_successful_commit": "66244ebb4efe0da05e968def32467c1f9e4f97b1",
+    "last_successful_xml_blob": "93157454000d2dad73558b7b63b6638d7aec9c18",
     "notes": "Run 47672024072 validates the current V8 XML. The first M4R-source audit flagged 14 orientation mismatches; the V8-normalized reader source reconciles the 14 records, and the two true X/Y errors were corrected using WO90091 evidence.",
     "previous_successful_run_id": 47675287491,
     "previous_successful_xml_blob": "57c5057010b016c848c236ccd24cb1b21fbe9039",
     "current_xml_blob": "93157454000d2dad73558b7b63b6638d7aec9c18",
-    "note": "The previous successful validation applies to the prior V8 XML blob only. This Tier-B ignition consensus increment changes three root cell scalings and requires a fresh run of all mandated validation commands before it is accepted.",
-    "last_successful_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47675287491",
-    "validated_commit": "66f8d97b7c277ea67fe26de67bbf1e05031aad8f",
-    "validated_xml_blob": "57c5057010b016c848c236ccd24cb1b21fbe9039",
+    "note": "PASS applies to the exact V8 XML blob 93157454000d2dad73558b7b63b6638d7aec9c18. Run 47676481700 validates the Tier-B ignition consensus display increment, including XML audit, zero swaps, 22 exporter tests and work-order registry validation.",
+    "last_successful_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47676481700",
+    "validated_commit": "66244ebb4efe0da05e968def32467c1f9e4f97b1",
+    "validated_xml_blob": "93157454000d2dad73558b7b63b6638d7aec9c18",
     "xml_audit": {
       "tables": 323,
       "axes": 350,
@@ -1162,7 +1162,8 @@
     "work_order_registry": {
       "command": "python3 tools/wo_registry.py validate",
       "result": "PASS"
-    }
+    },
+    "audit_artifact_id": 15999355986
   },
   "reader_source": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json",

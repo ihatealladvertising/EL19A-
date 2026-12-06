@@ -166,3 +166,17 @@ Evidence dossier: `EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md` (blob `9
 | [P]/consensus roots non-raw | 1 | 5 |
 
 The three cell-scaling changes do not alter ROM bytes, table geometry, axes, or bit7. Prior successful V8 validation run 47675287491 applies only to XML blob `57c5057010b016c848c236ccd24cb1b21fbe9039`; the new XML blob `93157454000d2dad73558b7b63b6638d7aec9c18` is **pending** its own mandatory validation. Do not treat this increment as accepted until the dedicated validation workflow passes all three required commands.
+
+
+## Validation of Tier-B ignition increment — 2026-12-06
+
+GitHub Actions run [47676481700](https://github.com/ihatealladvertising/EL19A-/actions/runs/47676481700) completed **SUCCESS** on commit `66244ebb4efe0da05e968def32467c1f9e4f97b1`, validating exact V8 XML blob `93157454000d2dad73558b7b63b6638d7aec9c18`.
+
+- `tools/nissan_sh705x_workbench.py xml-audit`: **323 tables, 350 axes, errors=0, warnings=140, unavailable=0, valid=True**.
+- Enforced orientation result: **errors=0, swapped=0, valid=True**.
+- `python3 -m unittest tools/test_romraider_xml_export.py`: **PASS — 22 tests**.
+- `python3 tools/wo_registry.py validate`: **PASS**.
+- Audit report artifact ID: `15999355986`.
+- Target ROM identity check: PASS for the pinned 1 MiB EL19A image and expected SHA-256.
+
+The new ignition scalings and their inverse have a 256/256 full-byte round-trip by construction. The three target axes, dimensions and placements were unchanged. Consensus provenance remains `is_target_proof=false`.
