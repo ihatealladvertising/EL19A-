@@ -7,8 +7,8 @@
 ## Lineage and structural result
 
 - Source: `EL19A_SH7058_tunable_v6.xml` (316 top-level calibration objects; v1–v6 preserved).
-- Output: `EL19A_SH7058_tunable_v7.xml` (318 top-level calibration objects, 345 axes, 663 inline scaling declarations; zero root-level scaling declarations).
-- This successor preserves all 316 v6 roots, changes seven axis views, neutralizes one stale root title, adds raw 8-entry vectors at `0x10BAE` and `0x10BD8`, and reclassifies the target-read `0x10BC8` data vector from M4R-only quarantine to raw target evidence; all other existing calibration payloads and geometry are preserved.
+- Output: `EL19A_SH7058_tunable_v7.xml` (320 top-level calibration objects, 347 axes, 667 inline scaling declarations; zero root-level scaling declarations).
+- This successor preserves all 316 v6 roots, changes seven axis views, neutralizes one stale root title, adds raw 8-entry vectors at `0x10BAE` and `0x10BD8`, reclassifies the target-read `0x10BC8` data vector from M4R-only quarantine to raw target evidence, and adds target-read raw vectors at `0x0E848` and `0x0E858` with the fixed 0..224/32 query grid; all other existing calibration payloads and geometry are preserved.
 - v6 remains byte-for-byte unchanged.
 
 ## Mandatory query-domain corrections
@@ -24,10 +24,11 @@
 - WO90088 / WO90089: dimension-specific axis-domain reconciliation and the FFFF85A4 constant-255 correction.
 - WO90090 / WO90091: helper multipliers are query-coordinate transforms; the CD56 / 11FC4 row/column assignments use V2 registers. Unresolved FFFF13D8 / FFFF196C producers remain unresolved and are not borrowed by analogy.
 - WO90043: FND-000042 confirms `0x10146` as an all-FFFF threshold sentinel retained raw/non-tunable; FND-000043/REC-000046 establish `0x10BAE` as an 8-entry direct-index Q15-style coefficient vector, now included raw with selector axis 0–7 and no physical units promoted.
+- WO90043 incremental trace: `0x0E848` and `0x0E858` are target-read 8×1 UBYTE vectors selected in `sub_441B0` (call PC `0x44268`, table pointer loads `0x4421E` / `0x44244`) and queried through `sub_22DF8` using `U8[FFFF85A8]` on the implicit `0,32,…,224` grid. Their output is staged at `FFFF1237`; physical identity and query units remain unresolved. Both are included as raw provisional objects.
 - The fixed-255 writer's global alternate-writer completeness, callback execution conditions and snapshot freshness/order remain open. This release does not claim every runtime read of FFFF85A4 is always 0xFF.
 - No M4R symbol, unit or conversion is promoted.
 - RomRaider desktop GUI import has not been performed.
 
 ## Regression
 
-The V7 regression asserts all six raw-axis corrections, the `0x0A552` ×4 raw-query-coordinate scaling, retention of unaffected RPM/display domains and ignition-family objects, object-count preservation, the neutralized `0x0A0E2` title, and strict RomRaider XML validation. The axis-only V7 revision passed in GitHub Actions run #477 (ID `47589452145`). The current revision adds `0x10BAE`, reclassifies `0x10BC8`, and adds raw `0x10BD8`, with corresponding regression coverage; its CI validation is pending. This is not a fresh real-ROM `xml-audit`; target-ROM audit remains a separate follow-up. RomRaider desktop GUI import remains unverified.
+The V7 regression asserts all six raw-axis corrections, the `0x0A552` ×4 raw-query-coordinate scaling, retention of unaffected RPM/display domains and ignition-family objects, object-count preservation, the neutralized `0x0A0E2` title, and strict RomRaider XML validation. The axis-only V7 revision passed in GitHub Actions run #477 (ID `47589452145`). The current revision adds `0x10BAE`, reclassifies `0x10BC8`, adds raw `0x10BD8`, and adds `0x0E848`/`0x0E858` as raw provisional curves with target-byte and query-grid regression checks; CI validation is pending. This is not a fresh real-ROM `xml-audit`; target-ROM audit remains a separate follow-up. RomRaider desktop GUI import remains unverified.
