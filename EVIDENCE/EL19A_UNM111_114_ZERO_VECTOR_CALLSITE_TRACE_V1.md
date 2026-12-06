@@ -86,3 +86,21 @@ On EL19A every reachable table (UNM_112 or UNM_113) is all zero, so
 
 - `EVIDENCE/EL19A_UNM111_114_ZERO_VECTOR_CALLSITE_TRACE_V1.md`
 - `EVIDENCE/EL19A_UNM111_114_ZERO_VECTOR_CALLSITE_TRACE_V1.tsv`
+
+## Audit correction — RAM selector, not ROM constant (2026-12-05)
+
+The original reachability statement above was incorrect and is superseded by this correction.
+
+At `0x5B4FC–0x5B508`, the code loads base pointer `FFFF99F4`, reads byte `FFFF99FE` at offset `+0x0A), masks bit 0, and moves that RAM bit into R6. It does **not** read ROM address `0x99FE`. The ROM byte value `0xFF` therefore cannot establish R6=1.
+
+The four conditional pointer choices are:
+- `R6=0`, raw `U8[FFFF84CB]>1` → `UNM_111` (`0x0E5D0)).
+- `R6=0`, raw `U8[FFFF84CB]<=1` → `UNM_114` (`0x0E5E8)).
+- `R6=1`, raw `U8[FFFF84CB]>1` → `UNM_112` (`0x0E5D8)).
+- `R6=1`, raw `U8[FFFF84CB]<=1` → `UNM_113` (`0x0E5E0)).
+
+The separate 1–4 clamp prepared earlier in the routine is not the selector used by these four branches; this branch compares raw R7 with 1. The actual common `sub_22DF8` call is at `0x5B57E`. The four pointer-load sites are `0x5B56A`, `0x5B56E`, `0x5B576` (delay-slot load), and `0x5B57A`.
+
+The helper's implicit query grid is `0,32,64,96,128,160,192,224`; q≥`0xE0` returns the final point. Since every target vector is all zero, every selected branch returns zero, and `FFFF115A` is zero. The first consumer at `0x5BA3A` subtracts that zero from `FFFF14E8` on its guarded path.
+
+**Unresolved:** producer/freshness and full operating-state domain of RAM `FFFF99FE.bit0`; do not claim which family is active in every operating mode. The ROM byte at `0x99FE` is irrelevant to this branch.
