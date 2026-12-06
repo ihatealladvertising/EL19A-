@@ -1,0 +1,7 @@
+WO90213	0x128FE	0x0006810A	sub_2319C lookup (table base 0x128FE)	callsite 1	result stored downstream	CONFIRMED
+WO90213	0x128FE	0x00068188	sub_2319C lookup (table base 0x128FE)	callsite 2	result stored downstream	CONFIRMED
+WO90213	0x128FE	0x000681D4	sub_2319C lookup (table base 0x128FE)	callsite 3	result stored downstream	CONFIRMED
+WO90213	0x128FE	0x00068D56	sub_2319C lookup (table base 0x128FE)	callsite 4	result stored downstream	CONFIRMED
+WO90213	0x128FE	0x000694E2	sub_2319C lookup (table base 0x128FE)	callsite 5	result stored downstream	CONFIRMED
+WO90213	0x128FE	0x00069718	sub_2319C lookup (table base 0x128FE)	callsite 6 (via r14)	result stored downstream	CONFIRMED
+WO90213	0x128FE	0x0006FE70	sub_2319C lookup (table base 0x128FE)	callsite 7	result stored downstream	CONFIRMED
