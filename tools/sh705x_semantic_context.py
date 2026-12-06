@@ -1140,7 +1140,7 @@ def merge_pinned_snapshot_alias_map(
         return out
 
     raw = path.read_bytes()
-    blob_sha1 = hashlib.sha1(f"blob {len(raw)}\\0".encode("ascii") + raw).hexdigest()
+    blob_sha1 = hashlib.sha1(f"blob {len(raw)}\0".encode("ascii") + raw).hexdigest()
     if expected_blob_sha1 and blob_sha1 != expected_blob_sha1:
         out["pinned_snapshot_map"] = {
             "status": "pinned_blob_mismatch",
