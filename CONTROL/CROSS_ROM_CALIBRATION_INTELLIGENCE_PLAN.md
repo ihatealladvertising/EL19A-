@@ -4,7 +4,7 @@
 **Date:** 2026-12-01  
 **Repository:** `ihatealladvertising/EL19A-` · authority branch `main`  
 **Parent programme:** SH705x ROM engineering toolkit + usable EL19A RomRaider definition  
-**Operational authority:** `CONTROL/active_work_orders.md`, `CONTROL/WORKER_PROTOCOL.md`, `CONTROL/INTEGRATION_STATUS.md`
+**Operational authority:** structured root-level `CONTROL/WO<ID>.md` metadata/checkpoints and `CONTROL/WORKER_PROTOCOL.md` govern live work-order lifecycle and ownership; `CONTROL/INTEGRATION_STATUS.md` governs publication only. `CONTROL/active_work_orders.md` is a protected legacy FIFO snapshot, not a live assignment authority.
 
 ## 1. Objective and finish line
 
@@ -191,9 +191,9 @@ Every WO must be executable in one sitting by a modest coding model:
 - explicit unavailable/conflicting handling;
 - no broad "analyse the repo" instruction, no hidden prerequisite and no dependency on chat history.
 
-Keep parent plan and current phase here. Keep task-specific findings and execution detail in each WO. Do not create a second queue, dashboard or coordinator ledger. Preserve current Worker 2 FIFO and the EL19A release track. WOs in this programme should reuse existing tools and indexes, not rewrite them.
+Keep parent plan and current phase here. Keep task-specific findings and execution detail in each WO. Do not create a second queue, dashboard or coordinator ledger. Preserve existing WO ownership and the EL19A release track; there is no Worker 2 FIFO dispatch restriction. WOs in this programme should reuse existing tools and indexes, not rewrite them.
 
-**Interruption checkpoint:** if work stops, resume from §14 after rereading this plan, `CONTROL/active_work_orders.md`, `CONTROL/WORKER_PROTOCOL.md`, `CONTROL/INTEGRATION_STATUS.md`, the current worker WOs named in the live register, and the one currently eligible ChatGPT-owned reserve-lane WO named in §14. Phase A contract/source-map work is complete; the current phase and exact next action are recorded in §14. Do not repeat completed catalogue scans, family-index builds or cohort inventories.
+**Interruption checkpoint:** if work stops, resume from §14 after refreshing `main` and rereading this plan, `CONTROL/CHATGPT_CONTEXT_RECOVERY.md`, `CONTROL/WORKER_PROTOCOL.md`, `CONTROL/INTEGRATION_STATUS.md`, and the relevant current parent/child WOs named by their own metadata. Do not infer assignments from the protected legacy FIFO snapshot or from former reserve-lane labels. Phase A contract/source-map work is complete; the current phase and exact next action are recorded in §14. Do not repeat completed catalogue scans, family-index builds or cohort inventories.
 
 ## 11. Explicit exclusions
 
@@ -232,11 +232,11 @@ The following ownership is explicit:
 
 ### Work-order boundary
 
-Worker work orders remain bounded, self-contained assignments for the worker slots in `active_work_orders.md`. Use them for discrete evidence gathering, source verification, fixture preparation, independent review or a narrowly separable adapter. ChatGPT's central implementation remains its own responsibility and must still be carried through to working code, tests and acceptance.
+Worker work orders remain bounded, self-contained assignments in the global root-level `CONTROL/WO*.md` pool. Use them for discrete evidence gathering, source verification, fixture preparation, independent review or a narrowly separable adapter. Creator, former worker slot and ID-allocation lane do not restrict pickup. ChatGPT's central implementation remains its own responsibility and must still be carried through to working code, tests and acceptance.
 
 **User-directed coordinator work-order exception (2026-12-02):** the user has explicitly asked ChatGPT to create durable work orders for its own long-running research and implementation, because large, unbroken chat investigations have repeatedly failed at the context/stream boundary. For this purpose, ChatGPT may create a *serial, coordinator-owned reserve-lane chain* using owner `chatgpt-coordinator`, following the existing `WO90007` precedent. These records are durable execution specifications and checkpoints, not a second worker queue:
 
-- Keep them outside `CONTROL/active_work_orders.md`; that file remains the sole assignment/FIFO authority for Worker 1, Worker 2 and Worker 3.
+- Keep each assignment in its own `CONTROL/WO<ID>.md` record. The protected `CONTROL/active_work_orders.md` file is a legacy FIFO snapshot, not an assignment authority for any worker.
 - Run no more than one ChatGPT-owned investigation at a time. Later coordinator WOs may be recorded as BLOCKED only on concrete outputs genuinely required to start.
 - Each coordinator WO must have a narrow objective, frozen input/version references, small numbered steps, exact authorized paths, deterministic checks, explicit failure/unknown dispositions, acceptance and a stop condition, plus the exact next WO.
 - Preserve raw lookup attempts and source claims append-only. A failed web lookup is an explicit unresolved disposition, never permission to remove the part number or infer a fitment.
@@ -252,7 +252,7 @@ This is a user-authorized continuity mechanism for ChatGPT's work only. It does 
 At the beginning of every continuation on this programme, ChatGPT must do the following before proposing or performing work:
 
 1. Fetch the current `main` HEAD. Do not assume the last remembered commit is still current.
-2. Read `CONTROL/CHATGPT_WORKPATH_CONTROL.md`, this plan, `CONTROL/active_work_orders.md`, `CONTROL/WORKER_PROTOCOL.md` and `CONTROL/INTEGRATION_STATUS.md`.
+2. Read `CONTROL/CHATGPT_CONTEXT_RECOVERY.md`, `CONTROL/CHATGPT_WORKPATH_CONTROL.md`, this plan, `CONTROL/WORKER_PROTOCOL.md` and `CONTROL/INTEGRATION_STATUS.md`. Use current per-WO metadata for assignments; do not use the protected legacy FIFO snapshot.
 3. Read the current Phase A/B/C/etc. worker work orders and their output artifacts, plus the current serial ChatGPT-owned reserve-lane WO from the WO90008–WO90012 chain. Confirm lifecycle and publication/readback from remote `main`; `RESERVED` means assigned and available, not necessarily completed.
 4. Compare the live repository with the latest checkpoint in §14. Treat a checkpoint as a navigation aid, not authority over newer repository state.
 5. Identify the current phase, its exit conditions, what has actually been delivered, the single highest-value next action, and any genuine blocker. Reuse existing outputs; do not repeat completed scans, inventories or corpus builds.
@@ -271,7 +271,7 @@ At the beginning of every continuation on this programme, ChatGPT must do the fo
 1. Wire `sub_20DCE` RAM snapshot bank mirrors (`0x021F3C`: `FFFF8534->84D4`, 96B; `0x021FFC`: `FFFF85C4->859C`, 40B; `FFFF84A4->849A`) + reader shift multipliers (`×1`, `×4`, `×16`) into `tools/sh705x_semantic_context.py` / axis resolvers to unlock RPM, Absolute Load, and Temperature axes across dependent tables in one pass.
 2. Add `[SH7058-CONSENSUS]` promotion and cross-arch M4R shape-only quarantine to `tools/romraider_xml_export.py` (using `STAGE3`, `23710-EE310`, `23710-8W83B`, `23710-EL13A`, `CF48D`, V6/Juke A2Ls) plus `[CONST/FLAT]` separation so the Comparison Kit outputs genuinely tunable EL19A XMLs.
 3. Run finite-space elimination (`EL19A` MT vs `8W83B` AT / `EL13A` CVT diff + sink-first Fuel, Ignition `0x470CE`/`FFFF85CB`, VTC, and ETC `QH0`/`TVO`/`sub_36A26` closeout) per `CONTROL/DEFINITION_PROGRESS_POLICY.md` §9.
-**Current gate:** `CONTROL/INTEGRATION_STATUS.md` remains **UNLOCKED**. Structured `RESERVED` WOs form one global pool under the flat-pickup protocol; `IN_PROGRESS` plus owner identifies the active executor.
+**Current gate:** `CONTROL/INTEGRATION_STATUS.md` is the publication gate. Structured `OPEN` WOs form the global available pool; legacy `RESERVED` WOs remain claimable equivalents. `IN_PROGRESS` plus owner identifies the active executor.
 
 ### Completed programme and coordinator work orders
 
@@ -305,7 +305,7 @@ Every G35 and MR18 candidate pair ID is preserved exactly compared with the pre-
 | WO90014 | CLOSED | Native repeated-byte endpoint flags and G35/MR18 reruns. |
 | WO90015 | CLOSED — BOUNDED COMPLETE | Exact source-row reconciliation and XML/reader evidence coverage completed; all detailed TSVs published/read back; no semantic promotion. |
 
-Work is selected from the global structured RESERVED pool; former owner/lane does not restrict pickup. WO90039 is now CLOSED as a bounded negative selector-source result. No integration gate change is required.
+Work is selected from the global structured OPEN pool, with legacy RESERVED accepted during migration; former owner/lane does not restrict pickup. WO90039 is now CLOSED as a bounded negative selector-source result. No integration gate change is required.
 
 ### Separate CI state
 

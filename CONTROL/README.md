@@ -3,8 +3,10 @@
 ## Current operating rules
 - The globally available work pool is the set of current `CONTROL/WO*.md` records.
 - Follow [WORKER_PROTOCOL.md](WORKER_PROTOCOL.md); user priorities determine work selection.
+- [WORKER_PROTOCOL.md](WORKER_PROTOCOL.md) defines the live `OPEN` / `IN_PROGRESS` / `BLOCKED` / `CLOSED` lifecycle and global work pool.
+- [CHATGPT_CONTEXT_RECOVERY.md](CHATGPT_CONTEXT_RECOVERY.md) defines fresh-context recovery.
 - [INTEGRATION_STATUS.md](INTEGRATION_STATUS.md) controls publication only, not technical investigation.
-- `active_work_orders.md` is a retained legacy register, not a dispatch gate under the current flat-pool protocol.
+- `active_work_orders.md` is a protected legacy FIFO snapshot (which may contain stale rows), not a live assignment register or dispatch gate. Per-WO metadata under the flat-pool protocol is authoritative.
 - Generated drafts are advisory only; do not promote without explicit review and assignment.
 
 ## Primary references
