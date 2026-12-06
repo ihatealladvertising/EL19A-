@@ -17,6 +17,11 @@
 - [EL19A finite-space roadmap](EL19A_15H_FINITE_SPACE_ROADMAP.md)
 - [Retired dashboard note](WO_LIVE_INDEX.md)
 - [Archived generated drafts](ARCHIVE/2026-12-05/generated-investigation-drafts/README.md)
+- [Archived legacy sidecars](ARCHIVE/2026-12-05/legacy-sidecars/README.md)
+
+## Work-order archive boundary
+
+The current registry scans root-level `CONTROL/WO*.md` files non-recursively, and work-order reports contain cross-links to one another and to evidence, Findings and plans. Therefore, root-level WOs are not bulk-moved by this cleanup. A separate status- and reference-aware migration is required; active or ambiguous reports must remain discoverable.
 
 ## Archive policy
 Historical/generated records are relocated only after their operational role and references are checked. Every archive batch preserves original Git blobs and records original path, archived path, blob SHA-1 and size. Live WOs and active controls remain at established paths unless discovery and references are deliberately migrated.
