@@ -441,14 +441,23 @@ def load_axis_query_register(
             row["_map_ea"] = int(row["map_address"], 16)
             row["_call_pc"] = int(call_match.group(1), 16)
             row["_dimension"] = (row.get("dimension") or "").strip().upper()
+            source_class = (row.get("map_source_class") or "").strip().upper()
+            row["_non_target_source_only"] = (
+                source_class.startswith("DEFINITION_XML_ONLY")
+                or (row.get("map_id") or "").strip().upper().startswith("SRC-")
+            )
+            row["_target_supplemental"] = source_class == "TARGET_SUPPLEMENTAL_FND"
             row["reader_multiplier"] = None
             row["reader_multiplier_evidence"] = None
+            row["helper_axis_crosswalk_disposition"] = "not_joined"
             row["evidence_class"] = "axis_query_register"
             row["is_target_proof"] = False
             accepted.append(row)
 
     crosswalk_status = "unavailable"
     crosswalk_rows = 0
+    crosswalk_key_matches = 0
+    crosswalk_excluded_non_target = 0
     crosswalk_mismatch = 0
     if helper_axis_crosswalk_path is not None and helper_axis_crosswalk_path.is_file():
         raw_crosswalk = helper_axis_crosswalk_path.read_bytes()
@@ -473,14 +482,22 @@ def load_axis_query_register(
                             continue
                         key = (int(cw["map_address"], 16), int(pc_match.group(1), 16), (cw.get("dimension") or "").strip().upper())
                         by_key[key] = cw
+                    has_profile_flag = "helper_profile_present" in set(crosswalk_reader.fieldnames or [])
                     for row in accepted:
                         key = (row["_map_ea"], row["_call_pc"], row["_dimension"])
                         cw = by_key.get(key)
                         if not cw:
                             crosswalk_mismatch += 1
                             continue
+                        crosswalk_key_matches += 1
+                        if row.get("_non_target_source_only"):
+                            crosswalk_excluded_non_target += 1
+                            row["helper_axis_crosswalk_disposition"] = "excluded_non_target_source_only"
+                            continue
                         mult_text = (cw.get("helper_axis_multiplier") or "").strip()
-                        multiplier = int(mult_text) if mult_text in {"1", "4", "16"} else None
+                        profile_text = (cw.get("helper_profile_present") or "").strip().lower()
+                        profile_present = profile_text not in {"false", "0", "no"} if has_profile_flag else True
+                        multiplier = int(mult_text) if profile_present and mult_text in {"1", "4", "16"} else None
                         row["reader_multiplier"] = multiplier
                         row["reader_multiplier_evidence"] = cw.get("helper_axis_expression")
                         row["helper_profile"] = cw.get("helper_mode")
@@ -490,28 +507,45 @@ def load_axis_query_register(
                         row["query_domain_formula"] = cw.get("query_domain_formula")
                         row["physical_display_formula"] = cw.get("physical_display_formula")
                         row["map_reader_conversion"] = cw.get("map_reader_conversion")
+                        row["helper_axis_crosswalk_disposition"] = (
+                            "matched_helper_profile" if profile_present else "no_exact_helper_profile"
+                        )
                         crosswalk_rows += 1
     else:
         crosswalk_status = "file_not_found"
 
     multiplier_counts = {"1": 0, "4": 0, "16": 0, "unresolved": 0}
     for row in accepted:
+        if row.get("_non_target_source_only"):
+            continue
         multiplier = row.get("reader_multiplier")
         key = str(multiplier) if multiplier in (1, 4, 16) else "unresolved"
         multiplier_counts[key] += 1
 
     by_call: Dict[Tuple[int, int], List[dict]] = defaultdict(list)
+    target_by_call: Dict[Tuple[int, int], List[dict]] = defaultdict(list)
     for row in accepted:
-        by_call[(row["_call_pc"], row["_map_ea"])].append(row)
+        key = (row["_call_pc"], row["_map_ea"])
+        by_call[key].append(row)
+        if not row.get("_non_target_source_only"):
+            target_by_call[key].append(row)
+    non_target_source_rows = sum(1 for row in accepted if row.get("_non_target_source_only"))
+    target_supplemental_rows = sum(1 for row in accepted if row.get("_target_supplemental"))
     return {
         "status": "available" if accepted else ("target_hash_mismatch" if target_mismatch_rows else "no_exact_callsite_rows"),
         "path": str(path),
         "row_count": len(accepted),
+        "target_exact_row_count": len(accepted) - non_target_source_rows,
+        "non_target_source_rows": non_target_source_rows,
+        "target_supplemental_rows": target_supplemental_rows,
         "target_mismatch_rows": target_mismatch_rows,
         "non_callsite_rows": non_callsite_rows,
         "call_map_pair_count": len(by_call),
+        "target_call_map_pair_count": len(target_by_call),
         "helper_axis_crosswalk_status": crosswalk_status,
+        "helper_axis_crosswalk_rows_key_matched": crosswalk_key_matches,
         "helper_axis_crosswalk_rows_matched": crosswalk_rows,
+        "helper_axis_crosswalk_rows_excluded_non_target": crosswalk_excluded_non_target,
         "helper_axis_crosswalk_unmatched_rows": crosswalk_mismatch,
         "helper_axis_multiplier_counts": multiplier_counts,
         "by_call_map": dict(by_call),
@@ -556,11 +590,19 @@ def attach_axis_query_register(
         "target_mismatch_rows": register.get("target_mismatch_rows", 0),
         "non_callsite_rows": register.get("non_callsite_rows", 0),
         "helper_axis_crosswalk_status": register.get("helper_axis_crosswalk_status", "unavailable"),
+        "target_exact_row_count": register.get("target_exact_row_count", register.get("row_count", 0)),
+        "non_target_source_rows": register.get("non_target_source_rows", 0),
+        "target_supplemental_rows": register.get("target_supplemental_rows", 0),
+        "target_call_map_pair_count": register.get("target_call_map_pair_count", register.get("call_map_pair_count", 0)),
+        "helper_axis_crosswalk_rows_key_matched": register.get("helper_axis_crosswalk_rows_key_matched", register.get("helper_axis_crosswalk_rows_matched", 0)),
         "helper_axis_crosswalk_rows_matched": register.get("helper_axis_crosswalk_rows_matched", 0),
+        "helper_axis_crosswalk_rows_excluded_non_target": register.get("helper_axis_crosswalk_rows_excluded_non_target", 0),
         "helper_axis_crosswalk_unmatched_rows": register.get("helper_axis_crosswalk_unmatched_rows", 0),
         "helper_axis_multiplier_counts": register.get("helper_axis_multiplier_counts", {"1": 0, "4": 0, "16": 0, "unresolved": 0}),
         "matched_call_count": matched_calls,
         "matched_row_count": matched_rows,
+        "target_rows_not_attached_to_lookup_calls": max(0, register.get("target_exact_row_count", register.get("row_count", 0)) - matched_rows),
+        "non_target_source_rows_not_attached": register.get("non_target_source_rows", 0),
         "is_target_proof": False,
     }
 
@@ -1072,6 +1114,162 @@ def detect_ram_snapshot_aliases(
     }
 
 
+def merge_pinned_snapshot_alias_map(
+    detected: Mapping[str, Any],
+    path: Optional[Path],
+    *,
+    expected_rom_sha256: str,
+    func_contexts: Mapping[int, dict],
+    expected_blob_sha1: Optional[str] = "f3ac3693459b9e0804df918298fed0f3ef023166",
+) -> dict:
+    """Merge target-hash- and Git-blob-pinned sub_20DCE copy evidence into RAM aliases.
+
+    The generic binary detector remains authoritative for independently decoded copies.
+    This additive evidence adapter fills known dispatcher/helper forms that the generic
+    memcpy signature recognizer intentionally does not classify. Every row is checked
+    against any independently detected callsite before being merged.
+    """
+    out = dict(detected)
+    if path is None:
+        out["pinned_snapshot_map"] = {"status": "disabled", "is_target_proof": False}
+        return out
+    if not path.is_file():
+        out["pinned_snapshot_map"] = {
+            "status": "file_not_found", "path": str(path), "is_target_proof": False
+        }
+        return out
+
+    raw = path.read_bytes()
+    blob_sha1 = hashlib.sha1(f"blob {len(raw)}\\0".encode("ascii") + raw).hexdigest()
+    if expected_blob_sha1 and blob_sha1 != expected_blob_sha1:
+        out["pinned_snapshot_map"] = {
+            "status": "pinned_blob_mismatch",
+            "path": str(path),
+            "observed_blob_sha1": blob_sha1,
+            "expected_blob_sha1": expected_blob_sha1,
+            "is_target_proof": False,
+        }
+        return out
+
+    evidence = json.loads(raw.decode("utf-8-sig"))
+    evidence_rom_sha256 = str(evidence.get("target_rom_sha256") or "").lower()
+    if evidence_rom_sha256 != expected_rom_sha256.lower():
+        out["pinned_snapshot_map"] = {
+            "status": "target_rom_mismatch",
+            "path": str(path),
+            "observed_target_rom_sha256": evidence_rom_sha256,
+            "expected_target_rom_sha256": expected_rom_sha256.lower(),
+            "blob_sha1": blob_sha1,
+            "is_target_proof": False,
+        }
+        return out
+
+    block_copies = [dict(row) for row in out.get("block_copies", [])]
+    by_pc = {int(row["call_pc"]): row for row in block_copies}
+    func_starts = sorted(func_contexts)
+    range_text = str(evidence.get("sub_20DCE_range") or "")
+    fallback_func_ea = int(range_text.split("..", 1)[0], 0) if ".." in range_text else None
+    merged_rows = 0
+    verified_rows = 0
+    for source_row in evidence.get("block_copies", []):
+        call_pc = int(str(source_row["call_pc"]), 0)
+        helper_pc = int(str(source_row["helper_pc"]), 0)
+        src_ea = int(str(source_row["src_ram"]), 0)
+        dst_ea = int(str(source_row["dst_ram"]), 0)
+        length_bytes = int(source_row["length_bytes"])
+        if not (_RAM_LO <= src_ea <= _RAM_HI and _RAM_LO <= dst_ea <= _RAM_HI):
+            raise ValueError(f"pinned snapshot map has non-RAM range at {_hex(call_pc)}")
+        if not (1 <= length_bytes <= 1024):
+            raise ValueError(f"pinned snapshot map has invalid length at {_hex(call_pc)}")
+        candidate = {
+            "call_pc": call_pc,
+            "call_pc_hex": _hex(call_pc),
+            "helper_pc": helper_pc,
+            "helper_hex": _hex(helper_pc),
+            "src_ea": src_ea,
+            "src_hex": _hex(src_ea, 8),
+            "dst_ea": dst_ea,
+            "dst_hex": _hex(dst_ea, 8),
+            "length_bytes": length_bytes,
+            "evidence_source": "pinned_target_snapshot_map",
+            "pinned_snapshot_map_verified": True,
+        }
+        existing = by_pc.get(call_pc)
+        if existing is not None:
+            for field in ("helper_pc", "src_ea", "dst_ea", "length_bytes"):
+                if int(existing[field]) != int(candidate[field]):
+                    raise ValueError(
+                        f"pinned snapshot map conflicts with binary detection at {_hex(call_pc)} ({field})"
+                    )
+            existing["pinned_snapshot_map_verified"] = True
+            existing["evidence_source"] = "binary_detection+ pinned_target_snapshot_map"
+            verified_rows += 1
+            continue
+        func_ea = next(
+            (start for start in func_starts if start <= call_pc < int(func_contexts[start]["end_pc"])),
+            fallback_func_ea,
+        )
+        candidate["func_ea"] = func_ea
+        block_copies.append(candidate)
+        by_pc[call_pc] = candidate
+        merged_rows += 1
+
+    block_copies.sort(key=lambda row: int(row["call_pc"]))
+    dst_to_src: Dict[int, dict] = {}
+    src_to_dsts: Dict[int, List[dict]] = defaultdict(list)
+    for bc in block_copies:
+        src_base = int(bc["src_ea"])
+        dst_base = int(bc["dst_ea"])
+        for off in range(int(bc["length_bytes"])):
+            src_ea = src_base + off
+            dst_ea = dst_base + off
+            link = {
+                "src_ea": src_ea,
+                "dst_ea": dst_ea,
+                "kind": "block_copy",
+                "call_pc": bc["call_pc"],
+                "func_ea": bc.get("func_ea"),
+                "length_bytes": bc["length_bytes"],
+            }
+            dst_to_src.setdefault(dst_ea, link)
+            src_to_dsts[src_ea].append(link)
+    for sc in out.get("scalar_copies", []):
+        src_base = int(sc["src_ea"])
+        dst_base = int(sc["dst_ea"])
+        for off in range(int(sc["width"])):
+            src_ea = src_base + off
+            dst_ea = dst_base + off
+            link = {
+                "src_ea": src_ea,
+                "dst_ea": dst_ea,
+                "kind": "scalar_copy",
+                "call_pc": sc["pc"],
+                "func_ea": sc["func_ea"],
+                "length_bytes": sc["width"],
+            }
+            dst_to_src.setdefault(dst_ea, link)
+            src_to_dsts[src_ea].append(link)
+
+    out.update({
+        "block_copies": block_copies,
+        "dst_to_src": dst_to_src,
+        "src_to_dsts": dict(src_to_dsts),
+        "aliased_dst_count": len(dst_to_src),
+        "aliased_src_count": len(src_to_dsts),
+        "pinned_snapshot_map": {
+            "status": "available",
+            "path": str(path),
+            "blob_sha1": blob_sha1,
+            "target_rom_sha256": evidence_rom_sha256,
+            "block_copy_rows": len(evidence.get("block_copies", [])),
+            "merged_block_copy_rows": merged_rows,
+            "independently_detected_rows_verified": verified_rows,
+            "is_target_proof": False,
+        },
+    })
+    return out
+
+
 def _find_enclosing_func(func_starts: Sequence[int], func_contexts: Mapping[int, dict], pc: int) -> Optional[dict]:
     if not func_starts:
         return None
@@ -1539,6 +1737,7 @@ def build_semantic_context_report(
     min_cal_addr: int = DEFAULT_MIN_CAL_ADDR,
     axis_query_register_path: Optional[Path] = Path("EVIDENCE/EL19A_AXIS_COMPLETION/map_reader_query_register_v3.tsv"),
     helper_axis_crosswalk_path: Optional[Path] = Path("EVIDENCE/EL19A_HELPER_AXIS_QUERY_MULTIPLIER_CROSSWALK_V3.tsv"),
+    snapshot_alias_map_path: Optional[Path] = Path("EVIDENCE/EL19A_SNAPSHOT_AND_QUERY_DOMAIN_MAP_V1.json"),
 ) -> dict:
     """Build deterministic sh705x-semantic-context-v1 report for any SH705x ROM."""
     decoded_sha = hashlib.sha256(rom).hexdigest().lower()
@@ -1562,6 +1761,12 @@ def build_semantic_context_report(
     )
     snapshot_aliases = detect_ram_snapshot_aliases(
         rom, func_contexts, pool_pcs=pool_pcs
+    )
+    snapshot_aliases = merge_pinned_snapshot_alias_map(
+        snapshot_aliases,
+        snapshot_alias_map_path,
+        expected_rom_sha256=decoded_sha,
+        func_contexts=func_contexts,
     )
     index_tables = load_index_semantic_tables(
         rom, index_dir=index_dir, expected_rom_sha256=expected_el19a_sha256
@@ -1662,8 +1867,16 @@ def build_semantic_context_report(
             "lookup_calls_with_snapshot_alias": calls_with_snapshot_pid,
             "lookup_calls_with_axis_query_register": axis_query_summary["matched_call_count"],
             "axis_query_register_rows_matched": axis_query_summary["matched_row_count"],
+            "axis_query_register_target_rows": axis_query_summary["target_exact_row_count"],
+            "axis_query_register_non_target_source_rows": axis_query_summary["non_target_source_rows"],
+            "axis_query_register_target_supplemental_rows": axis_query_summary["target_supplemental_rows"],
+            "axis_query_register_target_rows_not_attached_to_lookup_calls": axis_query_summary["target_rows_not_attached_to_lookup_calls"],
+            "helper_axis_crosswalk_rows_key_matched": axis_query_summary["helper_axis_crosswalk_rows_key_matched"],
             "helper_axis_crosswalk_rows_matched": axis_query_summary["helper_axis_crosswalk_rows_matched"],
+            "helper_axis_crosswalk_rows_excluded_non_target": axis_query_summary["helper_axis_crosswalk_rows_excluded_non_target"],
+            "helper_axis_crosswalk_unmatched_rows": axis_query_summary["helper_axis_crosswalk_unmatched_rows"],
             "helper_axis_multiplier_counts": axis_query_summary["helper_axis_multiplier_counts"],
+            "snapshot_alias_map_status": snapshot_aliases.get("pinned_snapshot_map", {}).get("status", "not_loaded"),
             "raw_scalar_candidates": scalar_bundle["raw_candidate_count"],
             "retained_scalar_candidates": scalar_bundle["retained_count"],
             "filtered_scalar_counts": scalar_bundle["filtered_counts"],
@@ -1675,6 +1888,7 @@ def build_semantic_context_report(
             "is_target_proof": False,
             "block_copies": snapshot_aliases["block_copies"],
             "scalar_copy_count": len(snapshot_aliases["scalar_copies"]),
+            "pinned_snapshot_map": snapshot_aliases.get("pinned_snapshot_map", {"status": "not_loaded", "is_target_proof": False}),
         },
         "functions": func_summaries,
         "axis_query_register": axis_query_summary,
@@ -1696,6 +1910,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("--axis-query-register", type=Path, default=Path("EVIDENCE/EL19A_AXIS_COMPLETION/map_reader_query_register_v3.tsv"), help="Optional hash-pinned V3 per-map/dimension/callsite axis-query register")
     p.add_argument("--no-axis-query-register", action="store_true", help="Disable V3 axis/query register joins")
     p.add_argument("--helper-axis-crosswalk", type=Path, default=Path("EVIDENCE/EL19A_HELPER_AXIS_QUERY_MULTIPLIER_CROSSWALK_V3.tsv"), help="Hash-pinned helper ×1/×4/×16 axis crosswalk")
+    p.add_argument("--snapshot-alias-map", type=Path, default=Path("EVIDENCE/EL19A_SNAPSHOT_AND_QUERY_DOMAIN_MAP_V1.json"), help="Target-hash- and Git-blob-pinned snapshot-copy evidence map")
     return p
 
 
@@ -1715,6 +1930,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         min_cal_addr=args.min_cal_addr,
         axis_query_register_path=None if args.no_axis_query_register else args.axis_query_register,
         helper_axis_crosswalk_path=None if args.no_axis_query_register else args.helper_axis_crosswalk,
+        snapshot_alias_map_path=args.snapshot_alias_map,
     )
     atomic_write_json(args.out, report)
     print(json.dumps({"out": str(args.out), "schema": report["schema"], **report["summary"]}, sort_keys=True))
