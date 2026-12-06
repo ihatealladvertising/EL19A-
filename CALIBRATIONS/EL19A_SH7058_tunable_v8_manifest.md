@@ -337,10 +337,10 @@ Cumulative closed Tier-A intake: **62 reports**. This increment adds 15 closed r
 **Current structural inventory:** 323 roots / 350 axes / 673 inline scalings / 304 raw / 19 non-raw. The new comment-only XML blob requires fresh validation; the prior PASS does not carry forward.
 
 
-### Tier-A intake report pin — 62 closed pairs
+### Tier-A intake report pin — 63 closed pairs
 
 - Intake report `EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md`, exact Git blob: `a9ca83ad5263f8ed0a2cae117c3ef800ac2d30f9`.
-- V8 JSON manifest, exact Git blob: `29bdd39bf26744477667e6e1d566813097362755`.
+- V8 JSON manifest, exact Git blob: `6a464c2205758f60dd500eb8d046559552b63f87`.
 - V8 XML remains `4595674ebfc1f18bc97fad28a60e6749ef4e56ec` for this comment-only Tier-A increment; 323 roots / 350 axes / 673 inline scalings / 304 raw / 19 non-raw.
 
 
@@ -349,3 +349,14 @@ Cumulative closed Tier-A intake: **62 reports**. This increment adds 15 closed r
 Cumulative CLOSED Tier-A reports: **63**. WO90196 adds a target trace for value row `0x1061C` and separate axis row `0x0F982`. The sole located call (sub_22F80 at 0x623AA) is supplied by a query path fixed from ROM[0x9270]=0x0C58; target transformations yield query zero, and the result written to U16[FFFF9072] is zero. Two internal readers are located but their invocation ordering is not established. Both rows remain raw. No RPM or other physical unit is assigned. Exact intake report blob: `a9ca83ad5263f8ed0a2cae117c3ef800ac2d30f9`.
 
 Current V8 XML blob: `e0f1c9fbdf5ccc34846363dceffa88ba9ac7ee06`; current manifest JSON blob: `29bdd39bf26744477667e6e1d566813097362755`; counts remain 323 roots / 350 axes / 673 inline scalings / 304 raw / 19 non-raw. Fresh validation is pending for this comment-only XML revision.
+
+
+## Validation closeout — exact WO90196 V8 XML blob
+
+- XML blob: `e0f1c9fbdf5ccc34846363dceffa88ba9ac7ee06`.
+- Validation commit: `a303be1dafc10781ee9c6e88a1ef8637c14f2f45`.
+- **EL19A Tunable V8 Validation:** run **47706686507 — SUCCESS**. Target ROM identity passed (1,048,576 bytes; SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`). XML audit: 323 tables / 350 axes / errors=0 / warnings=140 / unavailable=0 / swapped=0 / valid=True. Exporter tests: **22 PASS**. Work-order registry: **PASS**.
+- **Work-Order Metadata Validation:** run **47706686506 — SUCCESS**.
+- **Work-Order Inbound Reference Audit:** run **47706686465 — SUCCESS**.
+- XML audit artifact ID: `16011726034`.
+- This validation applies to the exact XML blob above. V8 inventory remains **323 roots / 350 axes / 673 inline scalings / 304 raw / 19 non-raw**; 80 provisional/consensus roots (70 raw / 10 non-raw). The 63-report Tier-A intake remains RECORD_ONLY/comment-only.
