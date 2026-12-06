@@ -8,7 +8,7 @@ on:
       - "tools/sh705x_semantic_context.py"
       - "lib/romtool/processors/sh705x.py"
       - "lib/romtool/profiles/nissan_sh705x.py"
-      - "EVIDENCE/VERSA f501.bin"
+      - "VERSA f501.bin"
       - "EVIDENCE/EL19A_AXIS_COMPLETION/map_reader_query_register_v3.tsv"
       - "EVIDENCE/EL19A_HELPER_AXIS_QUERY_MULTIPLIER_CROSSWALK_V3.tsv"
       - "CONTROL/WO90144.md"
@@ -29,7 +29,7 @@ jobs:
       - name: Execute V3 resolver against pinned EL19A ROM
         run: |
           python tools/sh705x_semantic_context.py \
-            --rom "EVIDENCE/VERSA f501.bin" \
+            --rom "VERSA f501.bin" \
             --out "EVIDENCE/EL19A_SEMANTIC_CONTEXT_V3_AXIS_JOIN_V1.json" \
             --index-dir INDEX \
             --axis-query-register "EVIDENCE/EL19A_AXIS_COMPLETION/map_reader_query_register_v3.tsv" \
