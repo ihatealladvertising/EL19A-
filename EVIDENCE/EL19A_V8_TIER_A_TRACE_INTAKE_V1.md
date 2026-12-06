@@ -108,3 +108,48 @@ All listed evidence blobs and closed WO statuses were read back from `main`. The
 | WO90219 | `EVIDENCE/EL19A_WO90219_TRACE_V1.md` | `d2e9560be651fa04f24b68829425f7d3bf9a3584` |
 
 **Lifecycle protection:** all 34 listed closed work orders were read back as CLOSED. WO90146/WO90148/WO90149 remain IN_PROGRESS despite their report files; WO90216 is included only from its final CLOSED report. No Tier-A work-order status, owner, assignment, or local RECORD_ONLY/no-XML instruction was edited.
+
+
+## Additional closed Tier-A trace intake — current-main reconciliation (2026-12-06)
+
+**Verified source main HEAD:** `faa7b5d3b0a67fbd80bbd21d8ac670181d21d173`  
+**New CLOSED work-order/report pairs:** 11 (WO90150 and WO90183–WO90192).  
+**Updated cumulative intake:** **45 CLOSED WO/report pairs** (the prior 34 plus these 11). Each WO metadata record and its matching final report was independently fetched from this exact main snapshot. No Tier-A status, owner, assignment, or local RECORD_ONLY/no-XML instruction was changed.
+
+| WO | Root(s) | Target-side reader / result | Remaining boundary |
+|---|---|---|---|
+| WO90150 | `0x0DE6E / 0x0E2ED` | Eight `sub_22F28` calls across four routines; reciprocal R4/R5 roles, reversing at `0x5B26A`; routine outputs FFFF10CE / FFFF1554 / FFFF154E | Query producers and `sub_5AACA` first result consumer; no physical table semantics |
+| WO90183 | `0x0F2A6 / 0x0F39E` | `sub_36A80` / `sub_22EFC`; results stored at FFFF2EDA / FFFF2EDB with guarded/branch-dependent state | 16-byte report excerpts versus current V8 8-point declarations; physical meaning |
+| WO90184 | `0x0F4C2` | `sub_464BE` / `sub_22EFC`, query UBYTE FFFF859C+8; result FFFF16F6 | 16-byte report excerpt versus current V8 8-point declaration; physical meaning |
+| WO90185 | `0x0F536` (alternate base `0x0F52E`) | `sub_973EC` selects base from RAM/ROM comparison; `sub_22DF8` result at FFFF2BF5 | Overlapping 16-byte windows / 8-byte row halves and alternate base; no separate 0x0F52E root inferred |
+| WO90186 | `0x0F6D2` | `sub_58F16` / `sub_22F80`; stack-derived query, reachable index 0..4; UWORD result FFFF8D94 | Physical meaning and units |
+| WO90187 | `0x0F8BE / 0x14FDC / 0x14FFC` | `sub_5FA7E` / `sub_22F54`; results FFFF1170, FFFF90F3 and FFFF9175, including the 0x63F4C delay-slot store | Query domains and physical functions; resolver post-write omissions corrected in the report |
+| WO90188 | `0x0FC90` | `sub_969C2` / `sub_22F54`; query UBYTE FFFF84BA shifted left eight; result FFFF27DC | 16-byte report excerpt versus current V8 8-point declaration; physical meaning |
+| WO90189 | `0x0FEE0` | 64-entry UWORD_BE vector via `sub_369D0` / `sub_22E98`; query index times 16 from FFFF184C; result FFFF84A6 | Physical meaning and units |
+| WO90190 | `0x1007E / 0x1008E` | Four selector-gated `sub_22F54` paths; query FFFF2294; result staging FFFF96BC/BE and FFFF96B8/BA, then clamp/difference path | Selector meaning; second-lane consumer and physical units |
+| WO90191 | `0x100DE` | `sub_4122C` / `sub_22E7C`; UBYTE FFFF85A9 shifted left eight; result FFFF109E contributes to capped sum/min ending FFFF10CC | Query and physical identity |
+| WO90192 | `0x10266 / 0x10D42` | `sub_66CDC` / `sub_22E7C`; saturated U16[FFFF1000]×0x51; bit1 gate; results FFFF10F6 and FFFF1486 | Physical function/units; trailing 0x10D42 bytes beyond reachable index 15 are not consumed |
+
+### New final report blob pins
+
+| WO | Report | Git blob SHA |
+|---|---|---|
+| WO90150 | `EVIDENCE/EL19A_WO90150_TRACE_V1.md` | `904377ea653efb25fc393a566dcf682909663b02` |
+| WO90183 | `EVIDENCE/EL19A_WO90183_TRACE_V1.md` | `8003cd0b1a10f3341e541e55b915cdf9551180c8` |
+| WO90184 | `EVIDENCE/EL19A_WO90184_TRACE_V1.md` | `e5659e6d75a47e12d46ea515f3849418031f838a` |
+| WO90185 | `EVIDENCE/EL19A_WO90185_TRACE_V1.md` | `77e608c6e774e494002fc9531e337389a4423381` |
+| WO90186 | `EVIDENCE/EL19A_WO90186_TRACE_V1.md` | `518046edf8cdfec29384839e85788712815ac264` |
+| WO90187 | `EVIDENCE/EL19A_WO90187_TRACE_V1.md` | `7abe6a9b2b654d4f0336b75c963e13ee3dcb9e33` |
+| WO90188 | `EVIDENCE/EL19A_WO90188_TRACE_V1.md` | `72033d33c3b82ecf04eb7a9d033e29e8eaba168a` |
+| WO90189 | `EVIDENCE/EL19A_WO90189_TRACE_V1.md` | `b8b46a8fa389b41822636f004528ecb87d21b8e8` |
+| WO90190 | `EVIDENCE/EL19A_WO90190_TRACE_V1.md` | `af3c8e2243bba6c6fae20907a18d2857018a8b0f` |
+| WO90191 | `EVIDENCE/EL19A_WO90191_TRACE_V1.md` | `bc44d48b18393e0b9ef16dd2a50ef5b7a905a4e9` |
+| WO90192 | `EVIDENCE/EL19A_WO90192_TRACE_V1.md` | `800685421a6c418e60ce24ebf8b96824ef6a39c8` |
+
+### Tier-A lifecycle cross-check
+
+The current-main closed census grows from 34 to 45 report/WO pairs. WO90146, WO90148 and WO90149 remain **IN_PROGRESS** in structured metadata despite inconsistent body status text; their reports are excluded. WO90193–WO90204 remain **IN_PROGRESS** and are not ingested. No local agent assignments or work-order lifecycle fields were changed.
+
+### XML ingestion disposition
+
+The 17 existing V8 roots listed above receive adjacent evidence comments only. Existing Raw_UBYTE / Raw_UWORD cell and axis scalings, root geometry, data bytes, axes, categories and table names are otherwise preserved. In particular, the payload-excerpt/size discrepancy at 0x0F2A6, 0x0F39E, 0x0F4C2 and 0x0FC90 is explicitly recorded; the alternate pointer base 0x0F52E is not promoted to a new XML object. No donor semantics, physical units or COMPU_METHOD conversions are inferred.

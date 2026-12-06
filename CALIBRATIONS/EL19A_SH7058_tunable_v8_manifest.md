@@ -204,3 +204,16 @@ The V8 release manifest is now pinned to the live calibration interpretation and
 The three ignition maps `0x09B2E/0x09C2E/0x09DAE` retain the full-byte reversible `x-64` / `x+64` provisional SH7058 consensus display. Their JSON provenance remains `is_target_proof=false`. This is not a claim that target execution produces final spark advance: WO90063 still establishes only an intermediate lookup result, and bit7 meaning, exact map subtype and final actuator endpoint remain unresolved. No V8 XML bytes or table geometry were changed by this documentation reconciliation.
 
 **Release status remains IN_PROGRESS.** This reconciliation fixes provenance and manifest consistency; it does not close WO90220 or imply that the outstanding WO90222/WO90223 integration and final acceptance are complete.
+
+
+## Current-main Tier-A intake extension — 2026-12-06
+
+- Verified source main HEAD before this increment: `faa7b5d3b0a67fbd80bbd21d8ac670181d21d173`.
+- Latest closed-report census: **45/45 CLOSED WO/report pairs** (previously 34; 11 new pairs: WO90150 and WO90183–WO90192).
+- Updated intake register: `EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md` now includes each new report and its exact report-blob SHA.
+- The 17 corresponding V8 object placements receive comments only. No Tier-A lifecycle state, owner or assignment was changed; local `RECORD_ONLY` / no-XML boundaries remain intact.
+- Structural representation remains **323 roots / 350 axes / 673 inline scalings / 309 Raw_* / 14 non-raw**. The intake adds no table, axis, dimension, data or scaling changes.
+- Extent/geometry caveats explicitly retained: WO90183 roots 0x0F2A6/0x0F39E, WO90184 root 0x0F4C2, and WO90188 root 0x0FC90 have 16-byte report excerpts while the current V8 entries are 8-point curves; WO90185 also reports an alternate lookup base 0x0F52E around the current 0x0F536 entry. These are not silently reconciled by shape or guessed geometry; current XML structure remains unchanged pending a discriminating review.
+- WO90146/WO90148/WO90149 remain IN_PROGRESS despite inconsistent prose body status; WO90193–WO90204 remain IN_PROGRESS. None were treated as closed or ingested.
+- WO90150 reciprocal lookup provenance remains structural only: retain provisional mADVPIAT title with Raw_UBYTE at 0x0DE6E and keep 0x0E2ED raw. WO90187 confirms result destinations but does not supply physical function/units. No new consensus conversion is justified by these RECORD_ONLY traces.
+- **Disposition:** Tier-A ingestion is current to the verified source census; Tier-B execution continues independently. WO90220 remains IN_PROGRESS; WO90221 remains CLOSED / BOUNDED COMPLETE; WO90222 remains independently IN_PROGRESS; WO90223 remains OPEN.
