@@ -44,10 +44,14 @@ The exact root names and root data scaling references are unchanged from V7. Thi
 
 No Tier-A WO status, owner, assignment or record-only guardrail was changed. Only the closed trace results above were consumed in this checkpoint. Continue to fold additional Tier-A results after their evidence files and closed WOs are read back from `main`.
 
+## Consensus promotion added in this checkpoint
+
+- **`0x0DE6E` — `[SH7058-CONSENSUS] mADVPIAT candidate`:** promoted from generic raw title/category using the exact non-constant 16-byte payload match to V6 `mADVPIAT` at `0xC882` and Juke `mADVPIAT` at `0x11569`. Both same-architecture donor declarations identify UBYTE AXIS_PTS, and EL19A target evidence independently shows `0x0DE6E` is part of a reciprocal data/axis pair with `0x0E2ED` (FND-000022 / REC-000025). Category is provisional ignition-advance / intake-air relationship; `is_target_proof=false`. **Cell scaling remains `Raw_UBYTE`**; donor `deg` conversion is not transferred. Do not rename `0x0E2ED` `mPIADVAT`: its target payload differs from the Juke donor curve.
+
 ## Consensus and unit boundaries preserved
 
 - **Ignition family `0x09B2E/0x09C2E/0x09DAE`:** V7 already contains the three working `[P]` candidate-family objects, target-derived load/RPM axes, and raw U8 cells. This V8 increment does not demote or rename them. It also does not reinstate a degrees conversion: FND-000030 supports family correspondence, while FND-000032 / WO90063 document target reader mechanics and raw intermediate outputs, not final ignition advance degrees. Donor-derived family/unit provenance remains `is_target_proof=false`.
-- **`0x0DE6E` / `mADVPIAT`:** the 16-byte exact donor vector match is useful axis-vector corroboration; WO65324 explicitly does not transfer the Juke donor's `deg` units. Donor semantic assignment remains `is_target_proof=false`.
+- **`0x0DE6E` / `mADVPIAT`:** promoted as a provisional same-SH7058 consensus label and functional category, with `is_target_proof=false`; raw UBYTE values retained and donor `deg` units not transferred.
 - **Fuel / K-mult / injector latency:** `EVIDENCE/EL19A_WO90041_RESIDUAL_SCOPE_AUDIT_V1.md` does not establish injector pulse width, fuel quantity, target AFR, K-value or injector dead-time. The transient lookup families remain candidates; do not use donor labels as target proof or repeat the completed negative scans. WO90221 owns the Tier-B review.
 - **M4R:** no EMS3110 `id_knks_thd_add` shape-only label, scaling or conversion is imported.
 
