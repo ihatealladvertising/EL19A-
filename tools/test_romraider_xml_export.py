@@ -1590,7 +1590,8 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
                         if node.attrib.get("type") == kind)
 
         old, new = roots(v6), roots(v7)
-        self.assertEqual(set(old), set(new))
+        self.assertEqual(len(old), 316)
+        self.assertTrue(set(old).issubset(set(new)))
         self.assertEqual(len(new), 320)
         self.assertEqual(set(new) - set(old), {"0x10BAE", "0x10BD8", "0x0E848", "0x0E858"})
         self.assertEqual(set(old) - set(new), set())
@@ -1637,6 +1638,12 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
         self.assertEqual(sum(1 for root in new.values()
                              if root.attrib.get("category") == "M4R Cross-Arch Quarantined Leads (Raw Only)"),
                          36)
+
+        rom_path = Path(__file__).resolve().parent.parent / "VERSA f501.bin"
+        rom_bytes = rom_path.read_bytes()
+        self.assertEqual(len(rom_bytes), 1048576)
+        self.assertEqual(hashlib.sha256(rom_bytes).hexdigest(),
+                         "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a")
 
         # Target-read 8-point curves use sub_22DF8's implicit 0..224/32 query grid.
         # Their query is U8[FFFF85A8]; retain raw coordinates and do not invent units.
