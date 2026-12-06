@@ -74,7 +74,7 @@ The rollup of WO90040/WO90041/WO90042 results into `CALIBRATIONS/EL19A_SH7058_tu
 
 ## 7. Unresolved boundaries
 
-1. 50 uncatalogued tables need callsite xref to promote to XML.
+1. 49 remaining uncatalogued tables still need callsite xref. `0x10146` has been dispositioned by FND-000042 and remains raw/non-tunable; the original 168-row TSV and its 50-row baseline count are retained unchanged.
 2. 97 scalar/flag runs need per-scalar semantic assignment (mostly in known helper families).
 3. V2 XML rollup blocked on WO90042 closure.
 4. VTC/rev-limit/speed-limit/sensor-curve checklist (WO acceptance item 3) not individually verified in this pass; these surfaces are among the uncatalogued tables and scalar runs above and require a dedicated pass.
@@ -94,6 +94,7 @@ This checkpoint reconciles the original 168-row unmapped-target export with curr
 | `0x09A66–0x09ADD` | 30×4-byte configuration/descriptor records. Earlier 11×4 description is superseded; readers classify records and set status bits. | `FND-000039` / `REC-000040`; exclude from calibration definitions. |
 | `0x0B002` | Existing 4×4 inline-indexed UBYTE fixture; do not repeat discovery. | `FND-000028` / WO70033. |
 | `0x0AFF2` | 4×4 UBYTE object is all zero in EL19A; keep quarantined as a constant surface despite all 16 EL13A bytes differing. Both axes are raw in V7 because their query is the FFFF85A4 fixed-255 candidate. | `FND-000028`, WO90089, V7. |
+| `0x10146` | 8×1 UWORD_BE, all `0xFFFF`; helper `sub_22E60` uses `q=min(U8[FFFF8531]×0x0800,0xFFFF)` and returns only `0xFFFF` (raw 0–27) or `0xE000` (raw 28–255); result stages at `FFFF169C` and gates `FFFF1E44.bit6` under `FFFF8617.bit3` | `FND-000042`; retain in V7 as raw/non-tunable constant surface; no physical query or state-bit identity promoted |
 | `0x0B422`, `0x0B4A2`, `0x0B522`, `0x0B5A2` | Four direct-indexed 8×8 signed-word surfaces with 16-byte row stride; first consumer and RAM staging are known, but caller-supplied axis pointer and query producers remain unresolved. | `FND-000039`; retain raw/provisional; do not assign units or function from shape. |
 
 ### Per-view query-domain corrections now present in V7
@@ -114,4 +115,4 @@ This checkpoint reconciles the original 168-row unmapped-target export with curr
 
 ### Remaining high-value work after these exclusions
 
-The original 168-target file still contains uncatalogued scalar/curve candidates and 50 uncatalogued table/axis structures. The next discriminator should prioritize candidate groups with a concrete target caller and a plausible physical sink, not the largest byte-difference count alone. In particular, continue the WO90041 unresolved fuel cluster (`0x0C0D6`, paired UWORD curves, injector latency/K multiplier and fuel-cut cluster) and the remaining VTC/limiter/sensor candidates only where the target reader/query chain is recoverable. Do not treat the 5×9 branch matrices, descriptor records, checksum words or option byte as tuneable calibration surfaces.
+The original 168-target file remains the immutable baseline; 49 uncatalogued table/axis structures remain unresolved after FND-000042 dispositioned `0x10146`. The next discriminator should prioritize candidate groups with a concrete target caller and a plausible physical sink, not the largest byte-difference count alone. In particular, continue the WO90041 unresolved fuel cluster (`0x0C0D6`, paired UWORD curves, injector latency/K multiplier and fuel-cut cluster) and the remaining VTC/limiter/sensor candidates only where the target reader/query chain is recoverable. Do not treat the 5×9 branch matrices, descriptor records, checksum words or option byte as tuneable calibration surfaces.
