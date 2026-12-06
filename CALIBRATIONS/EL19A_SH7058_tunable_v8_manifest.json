@@ -2305,10 +2305,10 @@
       "valid": true
     },
     "status": "PASS",
-    "metadata_validation_run_id": 47710032584,
+    "metadata_validation_run_id": 47710696925,
     "metadata_validation_status": "PASS",
-    "last_successful_run_id": 47710032632,
-    "last_successful_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47710032632",
+    "last_successful_run_id": 47710697058,
+    "last_successful_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47710697058",
     "last_successful_result": {
       "target_rom_bytes": 1048576,
       "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
@@ -2324,15 +2324,15 @@
       "romraider_xml_export_unittests": "PASS (22 tests)",
       "work_order_registry_validation": "PASS"
     },
-    "last_successful_commit": "0050e75a3f204e04bd096f332498efbd18145618",
+    "last_successful_commit": "1c56804c4a66c4c804ff66a7d1706c446576263a",
     "last_successful_xml_blob": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047",
     "notes": "Run 47672024072 validates the current V8 XML. The first M4R-source audit flagged 14 orientation mismatches; the V8-normalized reader source reconciles the 14 records, and the two true X/Y errors were corrected using WO90091 evidence.",
     "previous_successful_run_id": 47675287491,
     "previous_successful_xml_blob": "57c5057010b016c848c236ccd24cb1b21fbe9039",
     "current_xml_blob": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047",
-    "note": "PASS on exact V8 XML blob 1e9b9d5ba8b9d66c22bfcbbffd505921aa405047. Pinned ROM identity, 330-root XML audit, 22 exporter tests, work-order registry, metadata validation and inbound-reference audit passed on commit 0050e75a3f204e04bd096f332498efbd18145618.",
-    "last_successful_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47710032632",
-    "validated_commit": "0050e75a3f204e04bd096f332498efbd18145618",
+    "note": "Latest post-closeout validation on commit 1c56804c4a66c4c804ff66a7d1706c446576263a passed against the unchanged exact V8 XML blob 1e9b9d5ba8b9d66c22bfcbbffd505921aa405047. Pinned ROM identity, 330-root XML audit, 22 exporter tests, registry validation, metadata validation and inbound-reference audit all passed.",
+    "last_successful_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47710697058",
+    "validated_commit": "1c56804c4a66c4c804ff66a7d1706c446576263a",
     "validated_xml_blob": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047",
     "xml_audit": {
       "tables": 330,
@@ -2352,8 +2352,8 @@
       "command": "python3 tools/wo_registry.py validate",
       "result": "PASS"
     },
-    "audit_artifact_id": 16011889238,
-    "inbound_reference_audit_run_id": 47710032637,
+    "audit_artifact_id": 16011869999,
+    "inbound_reference_audit_run_id": 47710697115,
     "inbound_reference_audit_status": "PASS"
   },
   "reader_source": {
@@ -2887,13 +2887,13 @@
       "review_report_git_blob_sha": "2d2173b07760827ec9ec832156219574eebc9977",
       "closed_disposition": "All 97 scalar_or_flag_run candidates received explicit evidence-backed dispositions. One target-proven unitless Q16 representation was promoted. Six raw target structures were added; F426 donor-only mTTXNEL semantics were removed. No RPM or road-speed limiter was proven. Remaining physical functions and units remain unresolved.",
       "validation": {
-        "v8_validation_run_id": 47710032632,
+        "v8_validation_run_id": 47710697058,
         "v8_validation_status": "SUCCESS",
-        "metadata_validation_run_id": 47710032584,
+        "metadata_validation_run_id": 47710696925,
         "metadata_validation_status": "SUCCESS",
-        "inbound_reference_audit_run_id": 47710032637,
+        "inbound_reference_audit_run_id": 47710697115,
         "inbound_reference_audit_status": "SUCCESS",
-        "publication_commit": "0050e75a3f204e04bd096f332498efbd18145618",
+        "publication_commit": "1c56804c4a66c4c804ff66a7d1706c446576263a",
         "xml_blob": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047",
         "xml_audit": {
           "tables": 330,
@@ -2906,7 +2906,7 @@
         },
         "exporter_tests": "PASS (22 tests)",
         "work_order_registry": "PASS",
-        "audit_artifact_id": 16011889238,
+        "audit_artifact_id": 16011869999,
         "review_report_git_blob_sha": "2d2173b07760827ec9ec832156219574eebc9977"
       }
     },
@@ -2967,7 +2967,7 @@
       "is_target_proof": false,
       "report": "EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md",
       "report_git_blob_sha": "91fbffc6f529e30d3d8795c4f0db6e03909be24a",
-      "next": "WO90223 BOUNDED_COMPLETE review published/read back; integrate WO90222 only after its independent output is published and read back, then complete final V8/release acceptance.",
+      "next": "No remaining action within the bounded WO90220 V8 integration/release-acceptance scope; broader engineering unknowns and independent Tier-A RECORD_ONLY work continue without gating this closeout.",
       "closed_at": "2026-12-06",
       "closeout": "BOUNDED_COMPLETE",
       "priority": "P0",
@@ -2993,16 +2993,17 @@
           "WO90223": "CLOSED / BOUNDED_COMPLETE"
         },
         "validation_runs": {
-          "v8": 47710032632,
-          "metadata": 47710032584,
-          "inbound_reference": 47710032637
+          "v8": 47710697058,
+          "metadata": 47710696925,
+          "inbound_reference": 47710697115
         },
-        "unresolved_semantic_boundary": "No engine-RPM or road-speed limiter proven; physical functions, units and actuator endpoints not established remain explicitly unresolved; useful raw/provisional objects are retained."
+        "unresolved_semantic_boundary": "No engine-RPM or road-speed limiter proven; physical functions, units and actuator endpoints not established remain explicitly unresolved; useful raw/provisional objects are retained.",
+        "validation_commit": "1c56804c4a66c4c804ff66a7d1706c446576263a"
       }
     }
   },
   "release_reconciliation": {
-    "as_of_commit": "0050e75a3f204e04bd096f332498efbd18145618",
+    "as_of_commit": "1c56804c4a66c4c804ff66a7d1706c446576263a",
     "status": "RECONCILED_CURRENT_MAIN",
     "findings_index": {
       "path": "FINDINGS/INDEX.md",
@@ -3037,14 +3038,15 @@
       "work_order": "WO90220",
       "closed_at": "2026-12-06",
       "validated_xml_blob": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047",
-      "validation_commit": "0050e75a3f204e04bd096f332498efbd18145618",
-      "v8_validation_run_id": 47710032632,
-      "metadata_validation_run_id": 47710032584,
-      "inbound_reference_audit_run_id": 47710032637,
+      "validation_commit": "1c56804c4a66c4c804ff66a7d1706c446576263a",
+      "v8_validation_run_id": 47710697058,
+      "metadata_validation_run_id": 47710696925,
+      "inbound_reference_audit_run_id": 47710697115,
       "register_blob": "0822986ec74ee209efe0d73e1d1259d97cb16e02",
       "limiter_report_blob": "2d2173b07760827ec9ec832156219574eebc9977",
       "unresolved_semantics_preserved": true,
-      "tier_a_record_only_assignments_untouched": true
+      "tier_a_record_only_assignments_untouched": true,
+      "audit_artifact_id": 16011869999
     }
   }
 }
