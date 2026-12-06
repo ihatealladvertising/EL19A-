@@ -12,7 +12,7 @@
       <endian>Big</endian>
       <filesize>1024kb</filesize>
     </romid>
-    <!-- EL19A SH7058 Tunable Definition V8 | VERSA f501.bin (SHA256=bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a) | 321 calibration objects | 348 axes | 669 inline scaling elements | root data scalings: 311 Raw_* and 10 non-raw | V7 tables, axes and scalings preserved; closed Tier-A traces WO90147 and WO90154 folded in; Tier-B subsystem increments continue -->
+    <!-- EL19A SH7058 Tunable Definition V8 | VERSA f501.bin (SHA256=bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a) | 323 calibration roots | 350 axes | 673 inline scaling elements | root data scalings: 304 Raw_* and 19 non-raw | V7 baseline preserved; 47 closed Tier-A trace reports folded as comments/provenance; Tier-B subsystem integration active -->
         <!-- Tier-B [P] consensus display promotion: V6 SH7058 and X12C/Juke SH7058 donor ignition/advance map families converge on COMP_0245 = raw - 64 deg for 16x16 UBYTE maps (V6 mMADVTRM and X12C mMTRACEM* / MBT-trim family). EL19A geometry, target RPM/load axes, target sub_22CB8 reader family and CF48D broad-family correspondence align. This is a provisional display convention, not target proof or a claim of final spark advance/actuator output. Full-byte x-64 / x+64 is bijective and retains bit7; bit7 meaning and exact map subtype remain unresolved. Values with bit7 set are not independently certified as physical degrees. See EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md; is_target_proof=false. -->
     <table name="[P] Ignition Degrees Candidate Family (9B2E; bit7 unresolved)" category="Ignition Timing//Ignition Degrees Candidate (SH7058 Consensus; Provisional)" type="3D" scaling="P_Ign_Degrees_RawMinus64_Bit7Preserving" storageaddress="0x09B2E" storagetype="uint8" endian="big" sizex="16" sizey="16">
       <scaling name="P_Ign_Degrees_RawMinus64_Bit7Preserving" units="deg (P; bit7 retained)" expression="x-64" to_byte="x+64" format="0.0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -441,7 +441,8 @@
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
     </table>    <!-- [SH7058-CONSENSUS] mADVPIAT: exact 16-byte non-constant payload match in V6 and Juke; target FND-000022/REC-000025 independently proves this vector also participates in reciprocal data/axis use with 0x0E2ED. Donor deg units are not transferred; retain Raw_UBYTE. is_target_proof=false. -->
-    <table name="[SH7058-CONSENSUS] mADVPIAT candidate — reciprocal data/axis vector (0x0DE6E)" category="Ignition Timing//Advance &amp; Intake-Air Relationship (SH7058 Consensus; Provisional)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0DE6E" storagetype="uint8" endian="big" sizey="16" description="Consensus donor label only: V6 mADVPIAT at 0xC882 and Juke mADVPIAT at 0x11569 share exact target payload. EL19A independently uses 0x0DE6E and 0x0E2ED reciprocally as data and interpolation axis. Raw UBYTE retained; donor degree units not transferred; physical meaning remains provisional.">
+        <!-- WO90150 closed Tier-A RECORD_ONLY: eight target-side sub_22F28 calls across sub_5AACA, sub_5B1F4, sub_5BFC8 and sub_5C398. Seven calls use R4=0x0E2ED/R5=0x0DE6E; 0x5B26A reverses the pointer roles. Function-level outputs are FFFF10CE, FFFF1554 and FFFF154E, but the sub_5AACA first return consumer and query producers remain unresolved. Keep the existing provisional mADVPIAT candidate title and Raw_UBYTE; no donor degree scaling is transferred. See EVIDENCE/EL19A_WO90150_TRACE_V1.md. -->
+<table name="[SH7058-CONSENSUS] mADVPIAT candidate — reciprocal data/axis vector (0x0DE6E)" category="Ignition Timing//Advance &amp; Intake-Air Relationship (SH7058 Consensus; Provisional)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0DE6E" storagetype="uint8" endian="big" sizey="16" description="Consensus donor label only: V6 mADVPIAT at 0xC882 and Juke mADVPIAT at 0x11569 share exact target payload. EL19A independently uses 0x0DE6E and 0x0E2ED reciprocally as data and interpolation axis. Raw UBYTE retained; donor degree units not transferred; physical meaning remains provisional.">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="AXIS_0x0E2ED" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0E2ED" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -461,7 +462,8 @@
         <data>224</data>
       </table>
     </table>
-    <table name="RAW_0x0E2ED_2D_AXIS_uint8_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E2ED" storagetype="uint8" endian="big" sizey="16">
+        <!-- WO90150 closed Tier-A RECORD_ONLY: reciprocal pointer pairing with 0x0DE6E is call-specific; seven calls pass this address as R4/data and 0x0DE6E as R5/axis, while 0x5B26A reverses them. No permanent axis/data identity, physical query domain or table function is assigned. Keep Raw_UBYTE. See EVIDENCE/EL19A_WO90150_TRACE_V1.md. -->
+<table name="RAW_0x0E2ED_2D_AXIS_uint8_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E2ED" storagetype="uint8" endian="big" sizey="16">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="AXIS_0x0DE6E" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0DE6E" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -950,10 +952,11 @@
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
     </table>
     </table>
-    <table name="RAW_0x0E7D0_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_ajs_etc_coup_clos]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E7D0" storagetype="uint8" endian="big" sizey="8">
-          <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <!-- Provisional same-architecture SH7058 consensus from exact V6 and Juke mTFLTSP payload matches. Both donor A2Ls declare COMP_0149 coefficient 0.000488282, unitless output, and an 8-point fixed axis 0..0.875 step0.125. EL19A sub_3723C calls sub_22DF8 at 0x37F64 with FFFF857A-derived query and helper raw grid 0,32,...,224; static axis display raw*0.00390625 matches the donor fixed axis. Query physical meaning and first meaningful downstream result consumer remain unresolved. M4R shape-only coincidence is excluded. is_target_proof=false. -->
+    <table name="[P] [SH7058-CONSENSUS] mTFLTSP — TWF Change Time Constant Candidate Curve (8×1) (0x0E7D0)" category="Engine Control//Time Constant Candidate (SH7058 Consensus; Provisional)" type="2D" scaling="P_TWF_TimeConstant_RawTimes0p000488282" storageaddress="0x0E7D0" storagetype="uint8" endian="big" sizey="8">
+          <scaling name="P_TWF_TimeConstant_RawTimes0p000488282" units="1" expression="x*0.000488282" to_byte="x/0.000488282" format="0.000000" fineincrement="0.000488282" coarseincrement="0.00488282" storagetype="uint8" endian="big" />
+      <table name="Y Axis [P] mTFLTSP Normalized Input (0..0.875; raw/256)" type="Static Y Axis" scaling="P_TWF_NormalizedInput_RawTimes0p00390625" storagetype="uint16" endian="big" sizey="8">
+      <scaling name="P_TWF_NormalizedInput_RawTimes0p00390625" units="1" expression="x*0.00390625" to_byte="x/0.00390625" format="0.000" fineincrement="0.00390625" coarseincrement="0.0390625" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>32</data>
         <data>64</data>
@@ -1437,6 +1440,7 @@
         <data>224</data>
       </table>
     </table>
+    <!-- WO90168 RECORD_ONLY: 8-entry UBYTE lookup via sub_22DF8 at PC 0xAC73C. Caller gates on U8[FFFF8531] and compares U8[FFFF85A9] with ROM byte 0x89E4; lookup result is stored to U8[FFFF2759] at 0xAC746 and then read by sub_AC428. Payload is non-monotonic (peak 0x80 at index 3). Physical query domain and function remain unresolved. -->
     <table name="RAW_0x0EA54_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EA54" storagetype="uint8" endian="big" sizey="8">
           <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
@@ -1457,6 +1461,7 @@
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
     </table>
     </table>
+    <!-- WO90169 RECORD_ONLY: 8-entry UBYTE lookup via sub_22DF8 at PC 0x4DED2. Caller state gates include U8[FFFF1DF0/FFFF1DF1] and U8[FFFF860B]; query source U8[FFFF84B8]. Result is written to U8[FFFF12FD] at 0x4DEDE. No downstream consumer or physical query domain established. -->
     <table name="RAW_0x0EA90_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EA90" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
@@ -1549,6 +1554,7 @@
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
     </table>
     </table>
+    <!-- WO90170 RECORD_ONLY: 16-entry UBYTE lookup via sub_22E10 at PC 0x48120. Caller gates include U8[FFFF8600] and U8[FFFF860B], with U16[FFFF85B2] feeding the index. Result participates in a read-modify-write of U16[FFFF1382] at 0x48150. Payload is non-decreasing and saturates at 0xFF; physical units remain unresolved. -->
     <table name="RAW_0x0EB30_2D_IMPL_uint8_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EB30" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
@@ -1571,6 +1577,7 @@
         <data>240</data>
       </table>
     </table>
+    <!-- WO90171 RECORD_ONLY: 16-entry UBYTE axis vector consumed by sub_22F28 at PC 0x5FBB4; query is computed by the caller from U8[FFFF84B5] and other runtime values. Helper outputs are stored to U8[FFFF90F0] at 0x5FBBA and U8[FFFF90C0] at 0x5FBCA. Physical axis domain and downstream consumer remain unresolved; retain raw axis values. -->
     <table name="RAW_0x0EB78_2D_AXIS_uint8_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EB78" storagetype="uint8" endian="big" sizey="16">
        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="AXIS_0x1500C" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x1500C" storagetype="uint8" endian="big" sizey="16">
@@ -1611,12 +1618,14 @@
         <data>224</data>
       </table>
     </table>
+    <!-- WO90172 RECORD_ONLY: 8-entry UBYTE axis vector paired by caller sub_A95EC with value vector 0x1040C and consumed by sub_22EFC at PC 0xA960A. Helper result is adjusted by -56 and stored as U16[FFFF28CE] in the RTS delay slot at 0xA961E. Physical axis/query domain and downstream consumer remain unresolved. -->
     <table name="RAW_0x0EBC0_2D_AXIS_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EBC0" storagetype="uint8" endian="big" sizey="8">
           <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Y Axis Raw @ 0x0E11C" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0E11C" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
     </table>
     </table>
+    <!-- WO90173 RECORD_ONLY: 8-entry UBYTE lookup via sub_22DF8 at PC 0x4DACE using U8[FFFF84B8] as query. Result is saved to a stack local at 0x4DAD2 and used in caller-local clamp/index arithmetic; no persistent RAM post-write or downstream consumer is established. Physical query domain remains unresolved. -->
     <table name="RAW_0x0EBC8_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EBC8" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
@@ -1631,6 +1640,7 @@
         <data>224</data>
       </table>
     </table>
+    <!-- WO90174 RECORD_ONLY: 8-entry UBYTE axis vector used on a separate sub_22EFC path in caller sub_4DAB8 at PC 0x4DB0C, with U8[FFFF84B8] and U8[FFFF849A] in the caller input path. Result is consumed in register math, with no persistent RAM post-write. Physical query domain remains unresolved; a resolver pre-read attributed to PC 0x4DB00 is a code/data address mismatch. -->
     <table name="RAW_0x0EBD8_2D_AXIS_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EBD8" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Y Axis Raw @ 0x0E092" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0E092" storagetype="uint8" endian="big" sizey="8">
@@ -1773,6 +1783,7 @@
         <data>224</data>
       </table>
     </table>
+    <!-- WO90175 RECORD_ONLY: 16-entry UBYTE lookup via sub_22E10 at PC 0x3C776 using U8[FFFF84B8] as query. Result is written to U8[FFFF138C] at 0x3C780 and then enters local multiplication/correction arithmetic and additional state stores. Physical query domain and function remain unresolved. -->
     <table name="RAW_0x0EDF0_2D_IMPL_uint8_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EDF0" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
@@ -1883,6 +1894,7 @@
         <data>240</data>
       </table>
     </table>
+    <!-- WO90176 RECORD_ONLY: 8-entry UBYTE lookup via sub_22DF8 at PC 0x768B6 using U8[FFFF85A9] as query. Result is written to U8[FFFF13A2] at 0x768C0, then participates in multiply/shift/compare arithmetic and a later U8[FFFF12EC] store at 0x768EE. Physical query domain and function remain unresolved. -->
     <table name="RAW_0x0EE96_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EE96" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
@@ -1968,6 +1980,7 @@
         <data>224</data>
       </table>
     </table>
+    <!-- WO90177 RECORD_ONLY: 8-entry UBYTE lookup via sub_22DF8 at PC 0xA8CA0. Result is stored to U8[FFFF2ABD] at 0xA8CAA. Payload starts at 0xFF, descends and plateaus at 0x44; physical query domain and function remain unresolved. -->
     <table name="RAW_0x0EF9C_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EF9C" storagetype="uint8" endian="big" sizey="8">
           <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
@@ -2056,6 +2069,7 @@
         <data>224</data>
       </table>
     </table>
+    <!-- WO90178 RECORD_ONLY: 8-entry UBYTE lookup reached through multiple sub_22DF8 callsites. Caller query paths use U8[FFFF84B8] and U8[FFFF8600].bit6 state; returned values are consumed in register-level arithmetic, with no persistent RAM post-write established. Physical query domain and function remain unresolved. -->
     <table name="RAW_0x0EFFC_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EFFC" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
@@ -2140,6 +2154,7 @@
         <data>240</data>
       </table>
     </table>
+    <!-- WO90179 RECORD_ONLY: 16-entry UBYTE lookup via sub_22E10 at PC 0x4BE1C using U8[FFFF85A9] as query. Result is stored to U8[FFFF1469] at 0x4BE26 and enters clamp/compare arithmetic with a further U8[FFFF1468] store at 0x4BE2C. Physical function and query units remain unresolved. -->
     <table name="RAW_0x0F082_2D_IMPL_uint8_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F082" storagetype="uint8" endian="big" sizey="16">
      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
@@ -2202,6 +2217,7 @@
    <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
  </table>
     </table>
+    <!-- WO90180 RECORD_ONLY: 8-entry UBYTE lookup via sub_22DF8 at PC 0x96484 using U8[FFFF84B7] as query. Result is shifted left eight and stored as U16[FFFF29E4] in the RTS delay slot at 0x96494. Physical query domain and function remain unresolved. -->
     <table name="RAW_0x0F0DE_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F0DE" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
@@ -2216,6 +2232,7 @@
         <data>224</data>
       </table>
     </table>
+    <!-- WO90181 RECORD_ONLY: 8-entry UBYTE lookup via sub_22DF8 at PC 0xAC654 using U8[FFFF84B7] as query. Result is shifted left eight and stored as U16[FFFF29E6] in the RTS delay slot at 0xAC664. Physical query domain and function remain unresolved. -->
     <table name="RAW_0x0F0E6_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F0E6" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
@@ -2405,7 +2422,8 @@
         <data>240</data>
       </table>
     </table>
-    <table name="RAW_0x0F2A6_2D_AXIS_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F2A6" storagetype="uint8" endian="big" sizey="8">
+        <!-- WO90183 closed Tier-A RECORD_ONLY: sub_36A80 calls sub_22EFC on this root on a guarded path and stores a byte result at FFFF2EDA (0x36CEC). The report's 16-byte payload excerpt is larger than this V8 8-point declaration; extent/geometry reconciliation remains open, so this V8 geometry and Raw_UBYTE are unchanged. See EVIDENCE/EL19A_WO90183_TRACE_V1.md. -->
+<table name="RAW_0x0F2A6_2D_AXIS_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F2A6" storagetype="uint8" endian="big" sizey="8">
         <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Y Axis Raw @ 0x0E108" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0E108" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -2497,7 +2515,8 @@
         <data>240</data>
       </table>
     </table>
-    <table name="RAW_0x0F39E_2D_AXIS_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F39E" storagetype="uint8" endian="big" sizey="8">
+        <!-- WO90183 closed Tier-A RECORD_ONLY: sub_36A80 calls sub_22EFC and stores a byte result at FFFF2EDB (0x36C8A), with additional branch-dependent state. The report's 16-byte payload excerpt is larger than this V8 8-point declaration; extent/geometry reconciliation remains open. Keep Raw_UBYTE. See EVIDENCE/EL19A_WO90183_TRACE_V1.md. -->
+<table name="RAW_0x0F39E_2D_AXIS_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F39E" storagetype="uint8" endian="big" sizey="8">
           <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Y Axis Raw @ 0x0E124" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0E124" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -2598,7 +2617,8 @@
         <data>248</data>
       </table>
     </table>
-    <table name="Engine Speed Threshold Curve mTTXNEL [SH7058-CONSENSUS] (0x0F426)" category="Fuel Delivery//Fuel Cut//Main" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F426" storagetype="uint8" endian="big" sizey="16">
+    <!-- WO90222 FND-000081/REC-000083: target query U8[FFFF84B8] enters sub_22E10 at 0x6E3E8; bounded consumers use result in internal status/qualification records only. No RPM conversion/fuel-cut endpoint. Juke mTTXNEL match structural only; donor label/axis/x12.5 not transferred. Keep raw UBYTE and raw 0..240 grid. -->
+    <table name="16-Point Lookup on U8[FFFF84B8] (Physical Domain Unresolved) [SH7058-TARGET] (0x0F426)" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F426" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2688,7 +2708,8 @@
         <data>192</data>
       </table>
     </table>
-    <table name="RAW_0x0F4C2_2D_AXIS_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F4C2" storagetype="uint8" endian="big" sizey="8">
+        <!-- WO90184 closed Tier-A RECORD_ONLY: sub_464BE calls sub_22EFC at 0x46538 using UBYTE query FFFF859C+8; result stored at FFFF16F6. The report's 16-byte payload excerpt is larger than this V8 8-point declaration; do not alter geometry until extent is reconciled. Keep Raw_UBYTE. See EVIDENCE/EL19A_WO90184_TRACE_V1.md. -->
+<table name="RAW_0x0F4C2_2D_AXIS_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F4C2" storagetype="uint8" endian="big" sizey="8">
           <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Y Axis Raw @ 0x0F49E" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0F49E" storagetype="uint8" endian="big" sizey="8">
           <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -2708,7 +2729,8 @@
         <data>224</data>
       </table>
     </table>
-    <table name="RAW_0x0F536_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F536" storagetype="uint8" endian="big" sizey="8">
+        <!-- WO90185 closed Tier-A RECORD_ONLY: sub_973EC selects lookup base 0x0F52E or 0x0F536 by a runtime comparison, then calls sub_22DF8 and stores the result at FFFF2BF5. The report describes overlapping 16-byte windows / 8-byte row halves; this V8 entry remains the 8-point 0x0F536 placement, no separate 0x0F52E root is inferred. Keep Raw_UBYTE. See EVIDENCE/EL19A_WO90185_TRACE_V1.md. -->
+<table name="RAW_0x0F536_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F536" storagetype="uint8" endian="big" sizey="8">
           <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
   <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2756,7 +2778,8 @@
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
     </table>
     </table>
-    <table name="RAW_0x0F6D2_2D_AXIS_uint16_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x0F6D2" storagetype="uint16" endian="big" sizey="16">
+        <!-- WO90186 closed Tier-A RECORD_ONLY: sub_58F16 calls sub_22F80 at 0x59008 with a stack-derived query; the effective query index is bounded to 0..4 and result is stored as UWORD at FFFF8D94. The declared 16-entry storage extent is retained; physical role and units remain unresolved. Keep Raw_UWORD. See EVIDENCE/EL19A_WO90186_TRACE_V1.md. -->
+<table name="RAW_0x0F6D2_2D_AXIS_uint16_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x0F6D2" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x1128A" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x1128A" storagetype="uint16" endian="big" sizey="16">
           <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2768,7 +2791,8 @@
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
     </table>
-    <table name="RAW_0x0F8BE_2D_AXIS_uint16_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x0F8BE" storagetype="uint16" endian="big" sizey="8">
+        <!-- WO90187 closed Tier-A RECORD_ONLY: sub_5FA7E calls sub_22F54 at 0x63F3E; the result is written to FFFF1170 in the 0x63F4C branch delay slot. Resolver post-writes were empty; physical axis/function remain unresolved. Keep Raw_UWORD. See EVIDENCE/EL19A_WO90187_TRACE_V1.md. -->
+<table name="RAW_0x0F8BE_2D_AXIS_uint16_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x0F8BE" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x0F9C2" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0F9C2" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2780,7 +2804,8 @@
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
     </table>
     </table>
-    <table name="RAW_0x0FC90_2D_AXIS_uint16_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x0FC90" storagetype="uint16" endian="big" sizey="8">
+        <!-- WO90188 closed Tier-A RECORD_ONLY: sub_969C2 calls sub_22F54 at 0x969EE using UBYTE FFFF84BA shifted left eight; UWORD result is written to FFFF27DC. Physical role and query units remain unresolved. Keep Raw_UWORD. See EVIDENCE/EL19A_WO90188_TRACE_V1.md. -->
+<table name="RAW_0x0FC90_2D_AXIS_uint16_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x0FC90" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x111EA" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x111EA" storagetype="uint16" endian="big" sizey="8">
           <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2792,7 +2817,8 @@
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
     </table>
-    <table name="RAW_0x0FEE0_2D_IMPL_uint16_64x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x0FEE0" storagetype="uint16" endian="big" sizey="64">
+        <!-- WO90189 closed Tier-A RECORD_ONLY: 64-entry big-endian UWORD vector is read by sub_369D0 via sub_22E98; the query offset uses FFFF184C-derived index times 16 and the result is stored at FFFF84A6. Physical meaning remains unresolved. Keep Raw_UWORD. See EVIDENCE/EL19A_WO90189_TRACE_V1.md. -->
+<table name="RAW_0x0FEE0_2D_IMPL_uint16_64x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x0FEE0" storagetype="uint16" endian="big" sizey="64">
           <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Static presentation index [64 points; 0..63; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="64">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2882,13 +2908,15 @@
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
     </table>
     </table>
-    <table name="RAW_0x1007E_2D_AXIS_uint16_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x1007E" storagetype="uint16" endian="big" sizey="8">
+        <!-- WO90190 closed Tier-A RECORD_ONLY: sub_90384 has two selector-gated sub_22F54 lookup lanes for this root; UWORD query FFFF2294; outputs stage at FFFF96BC/FFFF96BE and feed the later sum/difference path through FFFF96A8/AC/B0. Selector meaning and physical units remain unresolved. Keep Raw_UWORD. See EVIDENCE/EL19A_WO90190_TRACE_V1.md. -->
+<table name="RAW_0x1007E_2D_AXIS_uint16_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x1007E" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x112AA" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x112AA" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
     </table>
     </table>
-    <table name="RAW_0x1008E_2D_AXIS_uint16_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x1008E" storagetype="uint16" endian="big" sizey="8">
+        <!-- WO90190 closed Tier-A RECORD_ONLY: sub_90384 has two selector-gated sub_22F54 lookup lanes for this root; UWORD query FFFF2294; outputs stage at FFFF96B8/FFFF96BA and feed the later sum/difference path through FFFF96A8/AC/B0. Selector meaning and physical units remain unresolved. Keep Raw_UWORD. See EVIDENCE/EL19A_WO90190_TRACE_V1.md. -->
+<table name="RAW_0x1008E_2D_AXIS_uint16_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x1008E" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x112BA" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x112BA" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2916,7 +2944,8 @@
         <data>61440</data>
       </table>
     </table>
-    <table name="RAW_0x100DE_2D_IMPL_uint16_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x100DE" storagetype="uint16" endian="big" sizey="16">
+        <!-- WO90191 closed Tier-A RECORD_ONLY: sub_4122C calls sub_22E7C at 0x41254 using UBYTE FFFF85A9 shifted left eight; result stored at FFFF109E and contributes to a capped sum/min chain ending at FFFF10CC. Physical query/function identity remains unresolved. Keep Raw_UWORD. See EVIDENCE/EL19A_WO90191_TRACE_V1.md. -->
+<table name="RAW_0x100DE_2D_IMPL_uint16_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x100DE" storagetype="uint16" endian="big" sizey="16">
           <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Static raw UWORD grid [16 points; 0x0000..0xF000 step 0x1000; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
          <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -2980,7 +3009,8 @@
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
     </table>
     </table>
-    <table name="RAW_0x10266_2D_IMPL_uint16_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x10266" storagetype="uint16" endian="big" sizey="16">
+        <!-- WO90192 closed Tier-A RECORD_ONLY: sub_66CDC calls sub_22E7C with saturated U16[FFFF1000]*0x51; flag 0x8CCA.bit1 gates both paired reads; this root's result stores at FFFF10F6. Physical meaning remains unresolved. Keep Raw_UWORD. See EVIDENCE/EL19A_WO90192_TRACE_V1.md. -->
+<table name="RAW_0x10266_2D_IMPL_uint16_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x10266" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Static raw UWORD grid [16 points; 0x0000..0xF000 step 0x1000; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -3022,7 +3052,8 @@
         <data>57344</data>
       </table>
     </table>
-    <table name="RAW_0x102FC_2D_AXIS_uint16_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x102FC" storagetype="uint16" endian="big" sizey="16">
+        <!-- WO90193 closed Tier-A RECORD_ONLY: 16-entry big-endian UWORD ramp 5000..30000 read by sub_39FB8 through sub_22F80 at 0x3A07E and 0x3A090 using query words FFFF86E8 and FFFF86EA; results stored as longs at FFFF86D4 and FFFF86D8 and accumulated/clamped into FFFF3456/FFFF3458. At index 15 the helper's adjacent pair partner at 0x1031C is outside this root, but fraction is forced to zero so that word does not affect the result. Query-2 writer and physical meaning/units remain unresolved. Keep Raw_UWORD. See EVIDENCE/EL19A_WO90193_TRACE_V1.md. -->
+<table name="RAW_0x102FC_2D_AXIS_uint16_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x102FC" storagetype="uint16" endian="big" sizey="16">
           <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="AXIS_0x112CA" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x112CA" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -3034,6 +3065,7 @@
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
     </table>
+        <!-- WO90194 closed Tier-A RECORD_ONLY: 16-entry non-monotone UWORD_BE vector 0x1033C–0x1035B is read by periodic handler sub_75BF8 through sub_22E7C. Query U8 FFFF85A9 (FFFF859C+0x0D); helper clamps q>=0xF000 and otherwise interpolates adjacent U16 cells with fraction (q&0x0FFF)/4096. Result is divided by U16 FFFF8494, optionally rescaled by U8 FFFF2998, clamped and stored at byte FFFF3478, copied with the periodic block to FFFF341C. First external consumer and physical meaning/units remain unresolved. Keep Raw_UWORD and 16-point geometry; 0x1035C is out of extent and unreachable. See EVIDENCE/EL19A_WO90194_TRACE_V1.md. -->
     <table name="RAW_0x1033C_2D_IMPL_uint16_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x1033C" storagetype="uint16" endian="big" sizey="16">
           <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Static raw UWORD grid [16 points; 0x0000..0xF000 step 0x1000; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
@@ -3080,6 +3112,7 @@
         <data>57344</data>
       </table>
     </table>
+    <!-- WO90195 RECORD_ONLY: 8-entry UWORD_BE value vector [500,500,700,800,930,1070,1200,1550], read as a piecewise-linear value table by sub_A3A88 through sub_22F54 at 0xA3AE0. It is paired with a separate strictly increasing 8-entry UWORD_BE axis at 0x1046C [0,2624,5235,7859,8730,9600,10483,12800]. Query U16[FFFF2486] is produced via sub_9D26C; branch paths store to U16[FFFF2C06] or U16[FFFF240A], with common result U16[FFFF3AAA]. A reset/overwrite path in sub_A4664 clears the state outputs. Physical quantity and units are unresolved; do not infer RPM or another domain. -->
     <table name="RAW_0x1040C_2D_AXIS_uint16_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x1040C" storagetype="uint16" endian="big" sizey="8">
           <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x1046C" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x1046C" storagetype="uint16" endian="big" sizey="8">
@@ -3098,6 +3131,7 @@
           <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         </table>
     </table>
+    <!-- WO90196 RECORD_ONLY: Target confirms two independent 16-entry UWORD_BE rows: value row 0x1061C and separate strictly increasing axis row 0x0F982, both passed to sub_22F80 at the sole callsite 0x623AA. U16[FFFF9076] is written at 0x5FFE0 from max(1, U16[ROM 0x9270]); ROM[0x9270]=0x0C58 (3160), and target transforms yield query 0. The exact-match lookup selects axis[0]=0 and value[0]=0, so U16[FFFF9072]=0 is stored at 0x623B0. Two internal readers are located at 0x62BA6 (feeds U8[FFFF2C4E] and U16[FFFF90B4]) and 0x64400 (writes doubled value to U16[FFFF8E28]); ordering relative to the result store is unproven. The apparent store at 0x623E4 to FFFF8F94 is unreachable because ROM[0x9278]=0x03 forces the guard branch. Physical function and units remain unresolved; retain Raw_UWORD. -->
     <table name="RAW_0x1061C_2D_AXIS_uint16_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x1061C" storagetype="uint16" endian="big" sizey="16">
           <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x0F982" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0F982" storagetype="uint16" endian="big" sizey="16">
@@ -3429,7 +3463,8 @@
         <data>49152</data>
       </table>
     </table>
-    <table name="RAW_0x10D42_2D_IMPL_uint16_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x10D42" storagetype="uint16" endian="big" sizey="16">
+        <!-- WO90192 closed Tier-A RECORD_ONLY: sub_66CDC calls sub_22E7C with the same saturated U16[FFFF1000]*0x51 query; result stores at FFFF1486. Only the first 16 UWORDs are reachable and match 0x10266; trailing structure is not consumed by this call. Keep Raw_UWORD. See EVIDENCE/EL19A_WO90192_TRACE_V1.md. -->
+<table name="RAW_0x10D42_2D_IMPL_uint16_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x10D42" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Static raw UWORD grid [16 points; 0x0000..0xF000 step 0x1000; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -3492,16 +3527,18 @@
     </table>
     </table>
     <!-- WO90209 RECORD_ONLY: target uses this table in four sub_22FAC callsites at 0x68F40, 0x69046, 0x6B19A and 0x6FBBE, with argument role varying between r4 and r5; direct UWORD reads also occur at offset +0x3E. The report documents an eight-UWORD / 16-byte payload excerpt while the current V8 object declares 32 points; no full-extent correction is authorized. Its WO title also names 0x10F2A, but the published trace report does not establish that root. Preserve raw scaling and do not infer units. -->
-    <table name="RAW_0x10EEA_2D_AXIS_uint16_32x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x10EEA" storagetype="uint16" endian="big" sizey="32">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Y Axis Raw @ 0x1100A" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x1100A" storagetype="uint16" endian="big" sizey="32">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <!-- SH7058 consensus promotion: V6 and Juke A2Ls identify this exact 32-point UWORD_BE payload as AXIS_PTS mTTGADNV, with matching raw payload SHA-256 and geometry in EL19A. Donor RAT_FUNC coefficients define physical-to-internal conversion; the displayed raw-to-physical expression is the inverse x*3.90625e-11 cm**2/rp. Target sub_22FAC also uses this vector in reciprocal data position (calls 0x68F46/0x6904A) as well as the breakpoint partner for mTTQH0ST. Preserve both roles and both linked table views. The physical query producer and downstream response consumer remain unproven; this is provisional SH7058 consensus only (is_target_proof=false). Evidence: EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md. -->
+    <table name="[P] [SH7058-CONSENSUS] mTTGADNV — Throttle Flow Potential Vector (reciprocal data/axis use; 32×1) (0x10EEA)" category="Airflow//Throttle Flow Potential (SH7058 Consensus; Provisional)" type="2D" scaling="P_ThrottleFlowPerRev_x3p90625e_11" storageaddress="0x10EEA" storagetype="uint16" endian="big" sizey="32" description="SH7058 consensus promotion: V6 and Juke A2Ls identify this exact 32-point UWORD_BE payload as AXIS_PTS mTTGADNV, with matching raw payload SHA-256 and geometry in EL19A. Donor RAT_FUNC coefficients define physical-to-internal conversion; the displayed raw-to-physical expression is the inverse x*3.90625e-11 cm**2/rp. Target sub_22FAC also uses this vector in reciprocal data position (calls 0x68F46/0x6904A) as well as the breakpoint partner for mTTQH0ST. Preserve both roles and both linked table views. The physical query producer and downstream response consumer remain unproven; this is provisional SH7058 consensus only (is_target_proof=false). Evidence: EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md.">
+        <scaling name="P_ThrottleFlowPerRev_x3p90625e_11" units="cm**2/rp" expression="x*3.90625e-11" to_byte="x/3.90625e-11" format="0.000000000000000" fineincrement="3.90625e-11" coarseincrement="3.90625e-10" storagetype="uint16" endian="big" />
+      <table name="Y Axis [P] mTTQH0ST — Throttle Flow Potential (%) @ 0x1100A" type="Y Axis" scaling="P_ThrottleFlowPotential_Percent_x0p001525879" storageaddress="0x1100A" storagetype="uint16" endian="big" sizey="32" category="Airflow//Throttle Flow Potential (SH7058 Consensus; Provisional)">
+      <scaling name="P_ThrottleFlowPotential_Percent_x0p001525879" units="%" expression="x*0.001525879" to_byte="x/0.001525879" format="0.000" fineincrement="0.001525879" coarseincrement="0.01525879" storagetype="uint16" endian="big" />
     </table>
     </table>
-    <table name="RAW_0x10F2A_2D_AXIS_uint16_32x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x10F2A" storagetype="uint16" endian="big" sizey="32">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Y Axis Raw @ 0x1104A" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x1104A" storagetype="uint16" endian="big" sizey="32">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <!-- SH7058 consensus promotion: V6 and Juke A2Ls identify this exact 32-point UWORD_BE payload as AXIS_PTS mTTGADNVH, with matching raw payload SHA-256 and geometry in EL19A. Donor RAT_FUNC coefficients define physical-to-internal conversion; the displayed raw-to-physical expression is the inverse x*6.25e-10 cm**2/rp. Target sub_22FAC also uses this vector in reciprocal data position (calls 0x68F54/0x69058) as well as the breakpoint partner for mTTQH0STH. Preserve both roles and both linked table views. The physical query producer and downstream response consumer remain unproven; this is provisional SH7058 consensus only (is_target_proof=false). Evidence: EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md. -->
+    <table name="[P] [SH7058-CONSENSUS] mTTGADNVH — High-Flow Throttle Flow Potential Vector (reciprocal data/axis use; 32×1) (0x10F2A)" category="Airflow//Throttle Flow Potential (SH7058 Consensus; Provisional)" type="2D" scaling="P_ThrottleFlowPerRevHigh_x6p25e_10" storageaddress="0x10F2A" storagetype="uint16" endian="big" sizey="32" description="SH7058 consensus promotion: V6 and Juke A2Ls identify this exact 32-point UWORD_BE payload as AXIS_PTS mTTGADNVH, with matching raw payload SHA-256 and geometry in EL19A. Donor RAT_FUNC coefficients define physical-to-internal conversion; the displayed raw-to-physical expression is the inverse x*6.25e-10 cm**2/rp. Target sub_22FAC also uses this vector in reciprocal data position (calls 0x68F54/0x69058) as well as the breakpoint partner for mTTQH0STH. Preserve both roles and both linked table views. The physical query producer and downstream response consumer remain unproven; this is provisional SH7058 consensus only (is_target_proof=false). Evidence: EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md.">
+        <scaling name="P_ThrottleFlowPerRevHigh_x6p25e_10" units="cm**2/rp" expression="x*6.25e-10" to_byte="x/6.25e-10" format="0.000000000000000" fineincrement="6.25e-10" coarseincrement="6.25e-9" storagetype="uint16" endian="big" />
+      <table name="Y Axis [P] mTTQH0STH — High-Flow Throttle Flow Potential (%) @ 0x1104A" type="Y Axis" scaling="P_ThrottleFlowPotential_Percent_x0p001525879" storageaddress="0x1104A" storagetype="uint16" endian="big" sizey="32" category="Airflow//Throttle Flow Potential (SH7058 Consensus; Provisional)">
+      <scaling name="P_ThrottleFlowPotential_Percent_x0p001525879" units="%" expression="x*0.001525879" to_byte="x/0.001525879" format="0.000" fineincrement="0.001525879" coarseincrement="0.01525879" storagetype="uint16" endian="big" />
     </table>
     </table>
     <!-- WO90210 RECORD_ONLY: caller passes 0x10F6A as r4 and breakpoint vector 0x112EA as r5 to sub_22F54 at 0x591E4; query is computed via multiply/shift arithmetic and result is stored at GBR+0x7A. Sibling 0x10F7A is read in the same function. Physical function and units remain unresolved; retain Raw_UWORD. -->
@@ -3547,16 +3584,18 @@
       </table>
     </table>
     <!-- WO90212 RECORD_ONLY: target uses this table as r4 (main-table argument) to sub_22FAC at 0x68AA8, 0x6B19E and 0x6FBBE; in two paths it is paired with 0x10EEA. Direct UWORD reads also occur at +0x3E. The report lists eight UWORD values / 16 bytes while the V8 object declares 32 points; treat this as a traced prefix, not a full-extent replacement. Preserve Raw_UWORD and current geometry. -->
-    <table name="RAW_0x1100A_2D_AXIS_uint16_32x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x1100A" storagetype="uint16" endian="big" sizey="32">
-          <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Y Axis Raw @ 0x10EEA" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x10EEA" storagetype="uint16" endian="big" sizey="32">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <!-- SH7058 consensus promotion: V6 and Juke A2Ls identify this exact 32-point UWORD_BE payload as curve mTTQH0ST, using axis mTTGADNV and COMP_0146. Both donors share COEFFS 0 1 0 0 0 0.001525879; as RAT_FUNC is PHYS-to-INT, the inverse display is raw*0.001525879 percent. Target sub_22FAC calls pass this table as the main vector and 0x10EEA as the breakpoint vector (0x68AA8/0x6B19E/0x6FBBE). Target also uses it as the reciprocal breakpoint vector. Query producers and downstream physical consumers remain unresolved; is_target_proof=false. -->
+    <table name="[P] [SH7058-CONSENSUS] mTTQH0ST — Throttle Flow Potential Curve (32×1) (0x1100A)" category="Airflow//Throttle Flow Potential (SH7058 Consensus; Provisional)" type="2D" scaling="P_ThrottleFlowPotential_Percent_x0p001525879" storageaddress="0x1100A" storagetype="uint16" endian="big" sizey="32" description="SH7058 consensus promotion: V6 and Juke A2Ls identify this exact 32-point UWORD_BE payload as curve mTTQH0ST, using axis mTTGADNV and COMP_0146. Both donors share COEFFS 0 1 0 0 0 0.001525879; as RAT_FUNC is PHYS-to-INT, the inverse display is raw*0.001525879 percent. Target sub_22FAC calls pass this table as the main vector and 0x10EEA as the breakpoint vector (0x68AA8/0x6B19E/0x6FBBE). Target also uses it as the reciprocal breakpoint vector. Query producers and downstream physical consumers remain unresolved; is_target_proof=false.">
+          <scaling name="P_ThrottleFlowPotential_Percent_x0p001525879" units="%" expression="x*0.001525879" to_byte="x/0.001525879" format="0.000" fineincrement="0.001525879" coarseincrement="0.01525879" storagetype="uint16" endian="big" />
+      <table name="Y Axis [P] mTTGADNV — Flow Potential (cm**2/rp) @ 0x10EEA" type="Y Axis" scaling="P_ThrottleFlowPerRev_x3p90625e_11" storageaddress="0x10EEA" storagetype="uint16" endian="big" sizey="32" category="Airflow//Throttle Flow Potential (SH7058 Consensus; Provisional)">
+      <scaling name="P_ThrottleFlowPerRev_x3p90625e_11" units="cm**2/rp" expression="x*3.90625e-11" to_byte="x/3.90625e-11" format="0.000000000000000" fineincrement="3.90625e-11" coarseincrement="3.90625e-10" storagetype="uint16" endian="big" />
     </table>
     </table>
-    <table name="RAW_0x1104A_2D_AXIS_uint16_32x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x1104A" storagetype="uint16" endian="big" sizey="32">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Y Axis Raw @ 0x10F2A" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x10F2A" storagetype="uint16" endian="big" sizey="32">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <!-- SH7058 consensus promotion: V6 and Juke A2Ls identify this exact 32-point UWORD_BE payload as curve mTTQH0STH, using axis mTTGADNVH and COMP_0146. Both donors share COEFFS 0 1 0 0 0 0.001525879; as RAT_FUNC is PHYS-to-INT, the inverse display is raw*0.001525879 percent. Target sub_22FAC uses 0x1104A as the main vector and 0x10F2A as the breakpoint vector (0x68ACA), and also uses it as the reciprocal breakpoint vector. Query producers and downstream physical consumers remain unresolved; is_target_proof=false. -->
+    <table name="[P] [SH7058-CONSENSUS] mTTQH0STH — High-Flow Throttle Flow Potential Curve (32×1) (0x1104A)" category="Airflow//Throttle Flow Potential (SH7058 Consensus; Provisional)" type="2D" scaling="P_ThrottleFlowPotential_Percent_x0p001525879" storageaddress="0x1104A" storagetype="uint16" endian="big" sizey="32" description="SH7058 consensus promotion: V6 and Juke A2Ls identify this exact 32-point UWORD_BE payload as curve mTTQH0STH, using axis mTTGADNVH and COMP_0146. Both donors share COEFFS 0 1 0 0 0 0.001525879; as RAT_FUNC is PHYS-to-INT, the inverse display is raw*0.001525879 percent. Target sub_22FAC uses 0x1104A as the main vector and 0x10F2A as the breakpoint vector (0x68ACA), and also uses it as the reciprocal breakpoint vector. Query producers and downstream physical consumers remain unresolved; is_target_proof=false.">
+        <scaling name="P_ThrottleFlowPotential_Percent_x0p001525879" units="%" expression="x*0.001525879" to_byte="x/0.001525879" format="0.000" fineincrement="0.001525879" coarseincrement="0.01525879" storagetype="uint16" endian="big" />
+      <table name="Y Axis [P] mTTGADNVH — High-Flow Flow Potential (cm**2/rp) @ 0x10F2A" type="Y Axis" scaling="P_ThrottleFlowPerRevHigh_x6p25e_10" storageaddress="0x10F2A" storagetype="uint16" endian="big" sizey="32" category="Airflow//Throttle Flow Potential (SH7058 Consensus; Provisional)">
+      <scaling name="P_ThrottleFlowPerRevHigh_x6p25e_10" units="cm**2/rp" expression="x*6.25e-10" to_byte="x/6.25e-10" format="0.000000000000000" fineincrement="6.25e-10" coarseincrement="6.25e-9" storagetype="uint16" endian="big" />
     </table>
     </table>
     <table name="RAW_0x1108A_2D_IMPL_uint16_8x1 [CONST]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UWORD" storageaddress="0x1108A" storagetype="uint16" endian="big" sizey="8">
@@ -3772,13 +3811,15 @@
         <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
     </table>
-    <table name="RAW_0x14FDC_2D_AXIS_uint16_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x14FDC" storagetype="uint16" endian="big" sizey="8">
+        <!-- WO90187 closed Tier-A RECORD_ONLY: sub_5FA7E calls sub_22F54 at 0x5FC0C; result is written to FFFF90F3 at 0x5FC22. Query domain and physical function remain unresolved. Keep Raw_UWORD. See EVIDENCE/EL19A_WO90187_TRACE_V1.md. -->
+<table name="RAW_0x14FDC_2D_AXIS_uint16_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x14FDC" storagetype="uint16" endian="big" sizey="8">
   <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x14FCC" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x14FCC" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
     </table>
     </table>
-    <table name="RAW_0x14FFC_2D_AXIS_uint16_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x14FFC" storagetype="uint16" endian="big" sizey="8">
+        <!-- WO90187 closed Tier-A RECORD_ONLY: sub_5FA7E calls sub_22F54 at 0x5FD18; result is written to FFFF9175 at 0x5FD28. Query domain and physical function remain unresolved. Keep Raw_UWORD. See EVIDENCE/EL19A_WO90187_TRACE_V1.md. -->
+<table name="RAW_0x14FFC_2D_AXIS_uint16_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x14FFC" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x14FEC" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x14FEC" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -3934,6 +3975,46 @@
       <table name="Raw UWORD Y Breakpoints [physical domain unresolved]" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x12E18" storagetype="uint16" endian="big" sizey="16">
           <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         </table>
+    </table>
+    <!-- UNM_074 correction: U16 vector 0x0258/0/0, three saturating counter readers. -->
+    <table name="Three Counter Threshold Values (3x1) [SH7058-TARGET] (0x0928A)" category="Diagnostics//Counter Thresholds (Raw; Units Unresolved)" type="2D" scaling="Raw_UWORD" storageaddress="0x0928A" storagetype="uint16" endian="big" sizey="3">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="Static sample index [0..2; physical domain unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="3">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+      </table>
+    </table>
+    <!-- UWORD 0x0140 read 0x46942, compared to U16[FFFF85AC]; unit unresolved. -->
+    <table name="U16[FFFF85AC] Gate Threshold [SH7058-TARGET] (0x09372)" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="1D" scaling="Raw_UWORD" storageaddress="0x09372" storagetype="uint16" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+    </table>
+    <!-- Target UWORD 0x2000 read sub_C1F78@0xC2210; right shift 16 proves unitless raw/65536=0.125. -->
+    <table name="Proportional Envelope Margin Coefficient (Q16) [SH7058-TARGET] (0x093EC)" category="Control Strategy//State Filtering" type="1D" scaling="Coeff_Q16_Unitless" storageaddress="0x093EC" storagetype="uint16" endian="big" sizex="1" sizey="1">
+      <scaling name="Coeff_Q16_Unitless" units="1" expression="x/65536" to_byte="x*65536" format="0.000" fineincrement="0.0000152587890625" coarseincrement="0.000152587890625" storagetype="uint16" endian="big" />
+    </table>
+    <!-- UWORD 0x4937, five readers/three functions; common unit unknown. -->
+    <table name="Shared Scaling Coefficient (Raw; Multiple Consumers) [SH7058-TARGET] (0x09534)" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="1D" scaling="Raw_UWORD" storageaddress="0x09534" storagetype="uint16" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+    </table>
+    <!-- UWORD 6700 cap on two input channels; unit unknown. -->
+    <table name="Two-Channel Saturation Ceiling (Raw UWORD) [SH7058-TARGET] (0x097AE)" category="Control Strategy//Saturation Limits (Units Unresolved)" type="1D" scaling="Raw_UWORD" storageaddress="0x097AE" storagetype="uint16" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+    </table>
+    <!-- UWORD 100 test on two internal counter words. -->
+    <table name="Internal Counter-Pair Gate Threshold (Raw UWORD) [SH7058-TARGET] (0x097B2)" category="Diagnostics//Counter Thresholds (Units Unresolved)" type="1D" scaling="Raw_UWORD" storageaddress="0x097B2" storagetype="uint16" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+    </table>
+    <!-- UWORD timer counts 10469/6250/5312; no RPM/time divisor. -->
+    <table name="Timer-Capture Interval Threshold Ladder (3x1, Raw Counts) [SH7058-TARGET] (0x097F6)" category="Control Strategy//Timer Interval Gates (Raw Counts)" type="2D" scaling="Raw_UWORD" storageaddress="0x097F6" storagetype="uint16" endian="big" sizey="3">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="Static sample index [0..2; physical domain unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="3">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+      </table>
     </table>
 </rom>
 </roms>

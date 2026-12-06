@@ -19,23 +19,23 @@
   },
   "output": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8.xml",
-    "git_blob_sha": "93157454000d2dad73558b7b63b6638d7aec9c18"
+    "git_blob_sha": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047"
   },
   "structural_counts": {
-    "calibration_roots": 323,
-    "axes": 350,
-    "inline_scaling_elements": 673,
-    "raw_scaled_roots": 309,
-    "non_raw_scaled_roots": 14,
-    "consensus_or_provisional_roots": 75,
-    "consensus_or_provisional_raw_scaled_roots": 70,
-    "consensus_or_provisional_non_raw_scaled_roots": 5
+    "calibration_roots": 330,
+    "axes": 352,
+    "inline_scaling_elements": 682,
+    "raw_scaled_roots": 310,
+    "non_raw_scaled_roots": 20,
+    "consensus_or_provisional_roots": 79,
+    "consensus_or_provisional_raw_scaled_roots": 69,
+    "consensus_or_provisional_non_raw_scaled_roots": 10
   },
   "change_set": {
     "xmlid_updated_from": "EL19A_8CMCKRN5_SH7058_TUNABLE_V7",
     "xmlid_updated_to": "EL19A_8CMCKRN5_SH7058_TUNABLE_V8",
     "root_names_and_scalings_unchanged": false,
-    "geometry_and_axis_data_changed": false,
+    "geometry_and_axis_data_changed": true,
     "table_cell_conversions_changed": true,
     "evidence_comments_added": [
       "0x083B8 / WO90147",
@@ -60,7 +60,55 @@
       "0x12D58",
       "0x14EE2",
       "0x154D0",
-      "0x154D8"
+      "0x154D8",
+      "0x102FC / WO90193",
+      "0x0DE6E / WO90150",
+      "0x0E2ED / WO90150",
+      "0x0F2A6 / WO90183",
+      "0x0F39E / WO90183",
+      "0x0F4C2 / WO90184",
+      "0x0F536 (alternate 0x0F52E) / WO90185",
+      "0x0F6D2 / WO90186",
+      "0x0F8BE / WO90187",
+      "0x14FDC / WO90187",
+      "0x14FFC / WO90187",
+      "0x0FC90 / WO90188",
+      "0x0FEE0 / WO90189",
+      "0x1007E / WO90190",
+      "0x1008E / WO90190",
+      "0x100DE / WO90191",
+      "0x10266 / WO90192",
+      "0x10D42 / WO90192",
+      "0x10EEA / mTT throttle-flow pair",
+      "0x10F2A / mTT throttle-flow pair",
+      "0x1100A / mTT throttle-flow pair",
+      "0x1104A / mTT throttle-flow pair",
+      "0x1033C / WO90194",
+      "0x0E7D0 / mTFLTSP V6+Juke SH7058 consensus",
+      "0x0EA54 / WO90168",
+      "0x0EA90 / WO90169",
+      "0x0EB30 / WO90170",
+      "0x0EB78 / WO90171",
+      "0x0EBC0 / WO90172",
+      "0x0EBC8 / WO90173",
+      "0x0EBD8 / WO90174",
+      "0x0EDF0 / WO90175",
+      "0x0EE96 / WO90176",
+      "0x0EF9C / WO90177",
+      "0x0EFFC / WO90178",
+      "0x0F082 / WO90179",
+      "0x0F0DE / WO90180",
+      "0x0F0E6 / WO90181",
+      "0x1040C + 0x1046C / WO90195",
+      "0x1061C + 0x0F982 / WO90196",
+      "0x0F426 / WO90222 FND-000081 REC-000083",
+      "0x0928A / FND-000083 REC-000084",
+      "0x09372 / FND-000082",
+      "0x093EC / FND-000080 REC-000082",
+      "0x09534 / FND-000084",
+      "0x097AE / FND-000082",
+      "0x097B2 / FND-000082",
+      "0x097F6 / FND-000082"
     ],
     "axis_assignment_changes": [
       {
@@ -76,12 +124,23 @@
         "basis": "WO90091 direct target trace"
       }
     ],
-    "axis_values_changed": false,
+    "axis_values_changed": true,
     "root_title_category_changes": [
       "0x0DE6E",
       "0x09B2E",
       "0x09C2E",
-      "0x09DAE"
+      "0x09DAE",
+      "0x10EEA",
+      "0x10F2A",
+      "0x1100A",
+      "0x1104A",
+      "0x0E7D0",
+      {
+        "address": "0x0F426",
+        "from": "Engine Speed Threshold Curve mTTXNEL [SH7058-CONSENSUS] / Fuel Delivery//Fuel Cut//Main",
+        "to": "16-Point Lookup on U8[FFFF84B8] (Physical Domain Unresolved) [SH7058-TARGET] / Unresolved Dynamic Surfaces (SH7058 Raw)",
+        "evidence": "FND-000081 / REC-000083; bounded target consumers show internal qualification/status only"
+      }
     ],
     "root_cell_scalings_unchanged": false,
     "new_cell_scaling_promotions": [
@@ -148,6 +207,97 @@
           "exact per-map subtype is unassigned",
           "donor COMPU_METHOD is consensus display provenance, not target proof"
         ]
+      },
+      {
+        "address": "0x10EEA",
+        "scaling": "P_ThrottleFlowPerRev_x3p90625e_11",
+        "display_expression": "x*3.90625e-11",
+        "inverse_expression": "x/3.90625e-11",
+        "units": "cm**2/rp",
+        "confidence": "SH7058_CONSENSUS",
+        "evidence_report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+        "is_target_proof": false,
+        "limitations": [
+          "query-domain producers unresolved",
+          "first meaningful downstream response consumer unresolved",
+          "no actuator or physical-response endpoint proven",
+          "reciprocal main/breakpoint use preserved rather than asserting one-way axis-only role"
+        ]
+      },
+      {
+        "address": "0x10F2A",
+        "scaling": "P_ThrottleFlowPerRevHigh_x6p25e_10",
+        "display_expression": "x*6.25e-10",
+        "inverse_expression": "x/6.25e-10",
+        "units": "cm**2/rp",
+        "confidence": "SH7058_CONSENSUS",
+        "evidence_report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+        "is_target_proof": false,
+        "limitations": [
+          "query-domain producers unresolved",
+          "first meaningful downstream response consumer unresolved",
+          "no actuator or physical-response endpoint proven",
+          "reciprocal main/breakpoint use preserved rather than asserting one-way axis-only role"
+        ]
+      },
+      {
+        "address": "0x1100A",
+        "scaling": "P_ThrottleFlowPotential_Percent_x0p001525879",
+        "display_expression": "x*0.001525879",
+        "inverse_expression": "x/0.001525879",
+        "units": "%",
+        "confidence": "SH7058_CONSENSUS",
+        "evidence_report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+        "is_target_proof": false,
+        "limitations": [
+          "query-domain producers unresolved",
+          "first meaningful downstream response consumer unresolved",
+          "no actuator or physical-response endpoint proven",
+          "reciprocal main/breakpoint use preserved rather than asserting one-way axis-only role"
+        ]
+      },
+      {
+        "address": "0x1104A",
+        "scaling": "P_ThrottleFlowPotential_Percent_x0p001525879",
+        "display_expression": "x*0.001525879",
+        "inverse_expression": "x/0.001525879",
+        "units": "%",
+        "confidence": "SH7058_CONSENSUS",
+        "evidence_report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+        "is_target_proof": false,
+        "limitations": [
+          "query-domain producers unresolved",
+          "first meaningful downstream response consumer unresolved",
+          "no actuator or physical-response endpoint proven",
+          "reciprocal main/breakpoint use preserved rather than asserting one-way axis-only role"
+        ]
+      },
+      {
+        "address": "0x0E7D0",
+        "scaling": "P_TWF_TimeConstant_RawTimes0p000488282",
+        "display_expression": "x*0.000488282",
+        "inverse_expression": "x/0.000488282",
+        "units": "1",
+        "confidence": "V6/Juke same-architecture SH7058 A2L convergence with exact EL19A payload and fixed-grid correspondence",
+        "evidence_report": "EVIDENCE/EL19A_V8_TWF_MTTFLTSP_PROMOTION_V1.md",
+        "evidence_git_blob_sha": "94d1cc0f97f2401a67d7dd027a70bff2ec172270",
+        "is_target_proof": false,
+        "limitations": [
+          "FFFF857A query physical meaning/producer unresolved",
+          "first meaningful downstream result consumer unresolved",
+          "M4R shape-only coincidence explicitly excluded"
+        ]
+      },
+      {
+        "address": "0x093EC",
+        "scaling": "Coeff_Q16_Unitless",
+        "expression": "x/65536",
+        "inverse": "x*65536",
+        "units": "1",
+        "target_raw": "0x2000",
+        "display_value": 0.125,
+        "is_target_proof": true,
+        "evidence": "FND-000080 / REC-000082"
       }
     ],
     "target_semantic_reclassifications": [
@@ -179,7 +329,14 @@
     ],
     "newly_added_target_roots": [
       "0x0EDA0",
-      "0x0F02C"
+      "0x0F02C",
+      "0x0928A",
+      "0x09372",
+      "0x093EC",
+      "0x09534",
+      "0x097AE",
+      "0x097B2",
+      "0x097F6"
     ],
     "title_changes": [
       {
@@ -189,7 +346,39 @@
         "basis": "WO90205 target UWORD payload 100..1600, strictly increasing"
       }
     ],
-    "trace_ingestion_only": false
+    "trace_ingestion_only": false,
+    "new_axis_scaling_promotions": [
+      {
+        "address": "0x0E7D0",
+        "axis_name": "P_TWF_NormalizedInput_RawTimes0p00390625",
+        "expression": "x*0.00390625",
+        "inverse_expression": "x/0.00390625",
+        "units": "1",
+        "raw_values": [
+          0,
+          32,
+          64,
+          96,
+          128,
+          160,
+          192,
+          224
+        ],
+        "display_values": [
+          0,
+          0.125,
+          0.25,
+          0.375,
+          0.5,
+          0.625,
+          0.75,
+          0.875
+        ],
+        "evidence_report": "EVIDENCE/EL19A_V8_TWF_MTTFLTSP_PROMOTION_V1.md",
+        "evidence_git_blob_sha": "94d1cc0f97f2401a67d7dd027a70bff2ec172270",
+        "is_target_proof": false
+      }
+    ]
   },
   "tier_model": {
     "tier_a": {
@@ -210,7 +399,7 @@
         "focus": "Fuel, K-multiplier and injector latency — bounded complete"
       },
       "WO90222": {
-        "status": "OPEN",
+        "status": "IN_PROGRESS",
         "focus": "Rev/speed limiters and 97 EL13A-diff scalars"
       },
       "WO90223": {
@@ -1002,6 +1191,870 @@
           "blob_sha": "d8cba5e5e167b8a2beabc39a4dbf8c603605f4cf"
         }
       ]
+    },
+    {
+      "work_order": "WO90193",
+      "address": "0x102FC",
+      "evidence_path": "EVIDENCE/EL19A_WO90193_TRACE_V1.md",
+      "evidence_git_blob_sha": "8d6203bde2659cb9b0d2eba5856adf7faa1873f8",
+      "established": "16-entry ascending UWORD_BE ramp 5000..30000 read by sub_39FB8 through sub_22F80 at 0x3A07E/0x3A090 using query words FFFF86E8/FFFF86EA; results stored as longs at FFFF86D4/FFFF86D8 and accumulated/clamped to FFFF3456/FFFF3458. The top-index pair partner 0x1031C is out of extent but fraction is forced to zero.",
+      "unresolved": [
+        "query-2 writer at FFFF86EA",
+        "high byte of query 1 at FFFF86E9",
+        "gate byte FFFF86EE producer",
+        "physical role, units and downstream meaning"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY; adjacent comment/provenance only; no geometry, unit or scaling change"
+    },
+    {
+      "work_order": "WO90150",
+      "addresses": [
+        "0x0DE6E",
+        "0x0E2ED"
+      ],
+      "established": "Eight target-side sub_22F28 calls in four routines; seven use R4=0x0E2ED/R5=0x0DE6E and 0x5B26A reverses roles; routine-level result destinations FFFF10CE/FFFF1554/FFFF154E.",
+      "unresolved": [
+        "query producers and physical query domain",
+        "first result consumer for the sub_5AACA pair",
+        "physical function and engineering units"
+      ],
+      "xml_scaling": "Raw_UBYTE (both roots; 0x0DE6E keeps its provisional consensus title/category only)",
+      "evidence_path": "EVIDENCE/EL19A_WO90150_TRACE_V1.md",
+      "evidence_git_blob_sha": "904377ea653efb25fc393a566dcf682909663b02",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "work_order": "WO90183",
+      "addresses": [
+        "0x0F2A6",
+        "0x0F39E"
+      ],
+      "established": "sub_36A80/sub_22EFC calls; result bytes staged at FFFF2EDA and FFFF2EDB on guarded paths.",
+      "unresolved": [
+        "16-byte report excerpts versus V8 8-point curves; extent reconciliation",
+        "physical function, query domain and units"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "evidence_path": "EVIDENCE/EL19A_WO90183_TRACE_V1.md",
+      "evidence_git_blob_sha": "8003cd0b1a10f3341e541e55b915cdf9551180c8",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "work_order": "WO90184",
+      "address": "0x0F4C2",
+      "established": "sub_464BE calls sub_22EFC at 0x46538 with UBYTE FFFF859C+8; result stored at FFFF16F6.",
+      "unresolved": [
+        "16-byte report excerpt versus V8 8-point curve; extent reconciliation",
+        "physical function and units"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "evidence_path": "EVIDENCE/EL19A_WO90184_TRACE_V1.md",
+      "evidence_git_blob_sha": "e5659e6d75a47e12d46ea515f3849418031f838a",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "work_order": "WO90185",
+      "address": "0x0F536",
+      "alternate_base": "0x0F52E",
+      "established": "sub_973EC selects 0x0F52E or 0x0F536 by a runtime comparison; lookup result is stored at FFFF2BF5.",
+      "unresolved": [
+        "alternate-base and overlapping-window extent",
+        "physical function and query units"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "evidence_path": "EVIDENCE/EL19A_WO90185_TRACE_V1.md",
+      "evidence_git_blob_sha": "77e608c6e774e494002fc9531e337389a4423381",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "work_order": "WO90186",
+      "address": "0x0F6D2",
+      "established": "sub_58F16/sub_22F80 stack-derived query; effective index bounded to 0..4; UWORD output stored at FFFF8D94.",
+      "unresolved": [
+        "physical function and units"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "evidence_path": "EVIDENCE/EL19A_WO90186_TRACE_V1.md",
+      "evidence_git_blob_sha": "518046edf8cdfec29384839e85788712815ac264",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "work_order": "WO90187",
+      "addresses": [
+        "0x0F8BE",
+        "0x14FDC",
+        "0x14FFC"
+      ],
+      "established": "sub_5FA7E/sub_22F54; result stores FFFF1170 at 0x63F4C delay slot, FFFF90F3 at 0x5FC22, FFFF9175 at 0x5FD28; resolver post-write omissions corrected.",
+      "unresolved": [
+        "query domains and physical meanings"
+      ],
+      "xml_scaling": "Raw_UWORD (all three roots)",
+      "evidence_path": "EVIDENCE/EL19A_WO90187_TRACE_V1.md",
+      "evidence_git_blob_sha": "7abe6a9b2b654d4f0336b75c963e13ee3dcb9e33",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "work_order": "WO90188",
+      "address": "0x0FC90",
+      "established": "sub_969C2/sub_22F54; UBYTE FFFF84BA shifted left eight; UWORD result stored at FFFF27DC.",
+      "unresolved": [
+        "16-byte report excerpt versus V8 8-point curve; extent reconciliation",
+        "physical function and units"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "evidence_path": "EVIDENCE/EL19A_WO90188_TRACE_V1.md",
+      "evidence_git_blob_sha": "72033d33c3b82ecf04eb7a9d033e29e8eaba168a",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "work_order": "WO90189",
+      "address": "0x0FEE0",
+      "established": "64-entry UWORD_BE vector via sub_369D0/sub_22E98; query index from FFFF184C times 16; result FFFF84A6.",
+      "unresolved": [
+        "physical function and units"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "evidence_path": "EVIDENCE/EL19A_WO90189_TRACE_V1.md",
+      "evidence_git_blob_sha": "b8b46a8fa389b41822636f004528ecb87d21b8e8",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "work_order": "WO90190",
+      "addresses": [
+        "0x1007E",
+        "0x1008E"
+      ],
+      "established": "Four selector-gated sub_22F54 paths use query FFFF2294; results stage at FFFF96BC/BE and FFFF96B8/BA and feed a clamp/difference path ending at FFFF96B0.",
+      "unresolved": [
+        "selector meaning",
+        "second-lane consumers",
+        "physical functions and units"
+      ],
+      "xml_scaling": "Raw_UWORD (both roots)",
+      "evidence_path": "EVIDENCE/EL19A_WO90190_TRACE_V1.md",
+      "evidence_git_blob_sha": "af3c8e2243bba6c6fae20907a18d2857018a8b0f",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "work_order": "WO90191",
+      "address": "0x100DE",
+      "established": "sub_4122C/sub_22E7C with UBYTE FFFF85A9 shifted left eight; result FFFF109E participates in capped sum/min chain ending FFFF10CC.",
+      "unresolved": [
+        "physical query domain and table meaning",
+        "other result consumers"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "evidence_path": "EVIDENCE/EL19A_WO90191_TRACE_V1.md",
+      "evidence_git_blob_sha": "bc44d48b18393e0b9ef16dd2a50ef5b7a905a4e9",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "work_order": "WO90192",
+      "addresses": [
+        "0x10266",
+        "0x10D42"
+      ],
+      "established": "sub_66CDC/sub_22E7C uses saturated U16[FFFF1000]*0x51; 0x8CCA.bit1 gates paired lookups; results store at FFFF10F6/FFFF1486; reachable 16-entry windows identical.",
+      "unresolved": [
+        "physical function and units",
+        "bytes beyond reachable index 15 at 0x10D42 are outside this callsite"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "evidence_path": "EVIDENCE/EL19A_WO90192_TRACE_V1.md",
+      "evidence_git_blob_sha": "800685421a6c418e60ce24ebf8b96824ef6a39c8",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "address": "0x10EEA",
+      "candidate": "[P] mTTGADNV — Throttle Flow Potential Vector (reciprocal data/axis use)",
+      "functional_category": "Airflow//Throttle Flow Potential (SH7058 Consensus; Provisional)",
+      "xml_scaling": "P_ThrottleFlowPerRev_x3p90625e_11",
+      "display_expression": "x*3.90625e-11",
+      "inverse_expression": "x/3.90625e-11",
+      "units": "cm**2/rp",
+      "confidence": "SH7058_CONSENSUS",
+      "is_target_proof": false,
+      "evidence_path": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+      "evidence_sources": [
+        "V6 SH7058 mTTGADNV AXIS_PTS",
+        "Juke/X12C SH7058 mTTGADNV AXIS_PTS",
+        "EL19A exact non-constant payload and geometry",
+        "EL19A sub_22FAC reciprocal lookup roles at 0x68F46/0x6904A and paired curve calls"
+      ],
+      "donors": [
+        {
+          "family": "V6 SH7058",
+          "path": "EVIDENCE/64811000p2_m.a2l",
+          "sha256": "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88",
+          "symbol": "mTTGADNV",
+          "kind": "AXIS_PTS",
+          "address": "0x0000F2BE",
+          "element": "UWORD",
+          "count": 32,
+          "compu_method": "COMP_0303_S",
+          "coeffs": "0 1 0 0 0 3.90625E-11",
+          "unit": "cm**2/rp"
+        },
+        {
+          "family": "Juke/X12C SH7058",
+          "path": "EVIDENCE/RFCC_2XHK19BDF1.a2l",
+          "sha256": "0ad173da11676ef6504bfde507f4c172c45ca3adda1d466a6b13dd61ee5a5d9d",
+          "symbol": "mTTGADNV",
+          "kind": "AXIS_PTS",
+          "address": "0x00015130",
+          "element": "UWORD",
+          "count": 32,
+          "compu_method": "COMP_0028_S",
+          "coeffs": "0 1 0 0 0 3.90625E-11",
+          "unit": "cm**2/rp"
+        }
+      ],
+      "target": {
+        "address": "0x10EEA",
+        "geometry": "32x1 UWORD_BE",
+        "byte_length": 64,
+        "payload_sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
+        "paired_address": "0x1100A",
+        "target_callpcs": [
+          "0x68F46",
+          "0x6904A"
+        ],
+        "helper": "sub_22FAC",
+        "target_role": "reciprocal main-vector role and breakpoint vector"
+      },
+      "unresolved": [
+        "physical query producer",
+        "first meaningful downstream consumer",
+        "physical response/actuator endpoint"
+      ],
+      "integration_disposition": "Tier-B [P] same-architecture SH7058 consensus display scaling; retain reciprocal role; not target proof",
+      "evidence_git_blob_sha": "547de1d451e222b2f2d0111ba3e1074264e80e07"
+    },
+    {
+      "address": "0x1100A",
+      "candidate": "[P] mTTQH0ST — Throttle Flow Potential Curve",
+      "functional_category": "Airflow//Throttle Flow Potential (SH7058 Consensus; Provisional)",
+      "xml_scaling": "P_ThrottleFlowPotential_Percent_x0p001525879",
+      "display_expression": "x*0.001525879",
+      "inverse_expression": "x/0.001525879",
+      "units": "%",
+      "confidence": "SH7058_CONSENSUS",
+      "is_target_proof": false,
+      "evidence_path": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+      "donors": [
+        {
+          "family": "V6 SH7058",
+          "path": "EVIDENCE/64811000p2_m.a2l",
+          "sha256": "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88",
+          "symbol": "mTTQH0ST",
+          "kind": "CURVE",
+          "address": "0x0000F3CE",
+          "element": "UWORD",
+          "geometry": "32x1",
+          "axis": "mTTGADNV",
+          "compu_method": "COMP_0146",
+          "coeffs": "0 1 0 0 0 0.001525879",
+          "unit": "%"
+        },
+        {
+          "family": "Juke/X12C SH7058",
+          "path": "EVIDENCE/RFCC_2XHK19BDF1.a2l",
+          "sha256": "0ad173da11676ef6504bfde507f4c172c45ca3adda1d466a6b13dd61ee5a5d9d",
+          "symbol": "mTTQH0ST",
+          "kind": "CURVE",
+          "address": "0x00015330",
+          "element": "UWORD",
+          "geometry": "32x1",
+          "axis": "mTTGADNV",
+          "compu_method": "COMP_0146",
+          "coeffs": "0 1 0 0 0 0.001525879",
+          "unit": "%"
+        }
+      ],
+      "target": {
+        "address": "0x1100A",
+        "geometry": "32x1 UWORD_BE",
+        "byte_length": 64,
+        "payload_sha256": "52a1842db29a8c540df754c3a793c3a714ba343c762c95dac1aa0118c8c1595e",
+        "paired_address": "0x10EEA",
+        "target_callpcs": [
+          "0x68AA8",
+          "0x6B19E",
+          "0x6FBBE"
+        ],
+        "helper": "sub_22FAC",
+        "target_role": "main vector with 0x10EEA breakpoints; reciprocal breakpoint role also observed"
+      },
+      "unresolved": [
+        "physical query producer",
+        "first meaningful downstream consumer",
+        "physical response/actuator endpoint"
+      ],
+      "integration_disposition": "Tier-B [P] same-architecture SH7058 consensus display scaling; preserve raw geometry and reciprocal link; not target proof",
+      "evidence_git_blob_sha": "547de1d451e222b2f2d0111ba3e1074264e80e07"
+    },
+    {
+      "address": "0x10F2A",
+      "candidate": "[P] mTTGADNVH — High-Flow Throttle Flow Potential Vector (reciprocal data/axis use)",
+      "functional_category": "Airflow//Throttle Flow Potential (SH7058 Consensus; Provisional)",
+      "xml_scaling": "P_ThrottleFlowPerRevHigh_x6p25e_10",
+      "display_expression": "x*6.25e-10",
+      "inverse_expression": "x/6.25e-10",
+      "units": "cm**2/rp",
+      "confidence": "SH7058_CONSENSUS",
+      "is_target_proof": false,
+      "evidence_path": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+      "donors": [
+        {
+          "family": "V6 SH7058",
+          "path": "EVIDENCE/64811000p2_m.a2l",
+          "sha256": "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88",
+          "symbol": "mTTGADNVH",
+          "kind": "AXIS_PTS",
+          "address": "0x0000F2FE",
+          "element": "UWORD",
+          "count": 32,
+          "compu_method": "COMP_0304_S",
+          "coeffs": "0 1 0 0 0 6.25E-10",
+          "unit": "cm**2/rp"
+        },
+        {
+          "family": "Juke/X12C SH7058",
+          "path": "EVIDENCE/RFCC_2XHK19BDF1.a2l",
+          "sha256": "0ad173da11676ef6504bfde507f4c172c45ca3adda1d466a6b13dd61ee5a5d9d",
+          "symbol": "mTTGADNVH",
+          "kind": "AXIS_PTS",
+          "address": "0x00015170",
+          "element": "UWORD",
+          "count": 32,
+          "compu_method": "COMP_0382_S",
+          "coeffs": "0 1 0 0 0 6.25E-10",
+          "unit": "cm**2/rp"
+        }
+      ],
+      "target": {
+        "address": "0x10F2A",
+        "geometry": "32x1 UWORD_BE",
+        "byte_length": 64,
+        "payload_sha256": "f13ca487bdc730b9ffc52b792f59d32b56441f8608cd7074562d70c7b6c7cbe2",
+        "paired_address": "0x1104A",
+        "target_callpcs": [
+          "0x68F54",
+          "0x69058"
+        ],
+        "helper": "sub_22FAC",
+        "target_role": "reciprocal main-vector role and breakpoint vector"
+      },
+      "unresolved": [
+        "physical query producer",
+        "first meaningful downstream consumer",
+        "physical response/actuator endpoint"
+      ],
+      "integration_disposition": "Tier-B [P] same-architecture SH7058 consensus display scaling; retain reciprocal role; not target proof",
+      "evidence_git_blob_sha": "547de1d451e222b2f2d0111ba3e1074264e80e07"
+    },
+    {
+      "address": "0x1104A",
+      "candidate": "[P] mTTQH0STH — High-Flow Throttle Flow Potential Curve",
+      "functional_category": "Airflow//Throttle Flow Potential (SH7058 Consensus; Provisional)",
+      "xml_scaling": "P_ThrottleFlowPotential_Percent_x0p001525879",
+      "display_expression": "x*0.001525879",
+      "inverse_expression": "x/0.001525879",
+      "units": "%",
+      "confidence": "SH7058_CONSENSUS",
+      "is_target_proof": false,
+      "evidence_path": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+      "donors": [
+        {
+          "family": "V6 SH7058",
+          "path": "EVIDENCE/64811000p2_m.a2l",
+          "sha256": "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88",
+          "symbol": "mTTQH0STH",
+          "kind": "CURVE",
+          "address": "0x0000F40E",
+          "element": "UWORD",
+          "geometry": "32x1",
+          "axis": "mTTGADNVH",
+          "compu_method": "COMP_0146",
+          "coeffs": "0 1 0 0 0 0.001525879",
+          "unit": "%"
+        },
+        {
+          "family": "Juke/X12C SH7058",
+          "path": "EVIDENCE/RFCC_2XHK19BDF1.a2l",
+          "sha256": "0ad173da11676ef6504bfde507f4c172c45ca3adda1d466a6b13dd61ee5a5d9d",
+          "symbol": "mTTQH0STH",
+          "kind": "CURVE",
+          "address": "0x00015370",
+          "element": "UWORD",
+          "geometry": "32x1",
+          "axis": "mTTGADNVH",
+          "compu_method": "COMP_0146",
+          "coeffs": "0 1 0 0 0 0.001525879",
+          "unit": "%"
+        }
+      ],
+      "target": {
+        "address": "0x1104A",
+        "geometry": "32x1 UWORD_BE",
+        "byte_length": 64,
+        "payload_sha256": "0d27489a9b3e7c3a1f809778d2b1ac914751dbbe2005e9d09a2a7dc818e15563",
+        "paired_address": "0x10F2A",
+        "target_callpcs": [
+          "0x68ACA"
+        ],
+        "helper": "sub_22FAC",
+        "target_role": "main vector with 0x10F2A breakpoints; reciprocal breakpoint role also observed"
+      },
+      "unresolved": [
+        "physical query producer",
+        "first meaningful downstream consumer",
+        "physical response/actuator endpoint"
+      ],
+      "integration_disposition": "Tier-B [P] same-architecture SH7058 consensus display scaling; preserve raw geometry and reciprocal link; not target proof",
+      "evidence_git_blob_sha": "547de1d451e222b2f2d0111ba3e1074264e80e07"
+    },
+    {
+      "work_order": "WO90194",
+      "address": "0x1033C",
+      "evidence_path": "EVIDENCE/EL19A_WO90194_TRACE_V1.md",
+      "evidence_git_blob_sha": "317b644e2ba23e7e510743b03b088689a9f771b5",
+      "established": "16-entry non-monotone UWORD_BE vector is read by periodic handler sub_75BF8 via sub_22E7C; U8 FFFF85A9 query; adjacent-pair interpolation, division by U16 FFFF8494, optional U8 FFFF2998 rescale, byte store FFFF3478 and periodic block shadow FFFF341C.",
+      "unresolved": [
+        "input and divisor/rescale producer semantics",
+        "first external consumer of FFFF3478 / FFFF341C",
+        "physical function and units"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; comment/provenance only; retain 16-point geometry and Raw_UWORD"
+    },
+    {
+      "address": "0x0E7D0",
+      "candidate": "[P] [SH7058-CONSENSUS] mTFLTSP — TWF change-time-constant candidate curve",
+      "functional_category": "Engine Control//Time Constant Candidate (SH7058 Consensus; Provisional)",
+      "xml_scaling": "P_TWF_TimeConstant_RawTimes0p000488282",
+      "display_expression": "x*0.000488282",
+      "inverse_expression": "x/0.000488282",
+      "units": "1",
+      "confidence": "SH7058_CONSENSUS",
+      "is_target_proof": false,
+      "evidence_path": "EVIDENCE/EL19A_V8_TWF_MTTFLTSP_PROMOTION_V1.md",
+      "evidence_git_blob_sha": "94d1cc0f97f2401a67d7dd027a70bff2ec172270",
+      "evidence_sources": [
+        "V6 SH7058 mTFLTSP CURVE",
+        "Juke/X12C SH7058 mTFLTSP CURVE",
+        "EL19A exact 8-byte target payload match",
+        "EL19A sub_22DF8 fixed raw grid with FFFF857A query"
+      ],
+      "donors": [
+        {
+          "family": "V6 SH7058",
+          "path": "EVIDENCE/side project/64811000p2_m.a2l",
+          "sha256": "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88",
+          "symbol": "mTFLTSP",
+          "address": "0x0000D0C6",
+          "kind": "CURVE",
+          "storage": "UBYTE/MSB_FIRST",
+          "geometry": "8x1",
+          "value_method": "COMP_0149",
+          "value_coeff": 0.000488282,
+          "axis_method": "COMP_0324_S",
+          "axis_coeff": 0.125
+        },
+        {
+          "family": "Juke/X12C SH7058",
+          "path": "EVIDENCE/RFCC_2XHK19BDF1.a2l",
+          "sha256": "0ad173da11676ef6504bfde507f4c172c45ca3adda1d466a6b13dd61ee5a5d9d",
+          "symbol": "mTFLTSP",
+          "address": "0x00011E3C",
+          "kind": "CURVE",
+          "storage": "UBYTE/MSB_FIRST",
+          "geometry": "8x1",
+          "value_method": "COMP_0149",
+          "value_coeff": 0.000488282,
+          "axis_method": "COMP_0424_S",
+          "axis_coeff": 0.125
+        }
+      ],
+      "target": {
+        "address": "0x0E7D0",
+        "geometry": "8x1 UBYTE_BE",
+        "byte_length": 8,
+        "payload_sha256": "a6f12f405cc3dab754664147cb8562b1ca2c6e3ede35c3f0ca81d7a583287725",
+        "payload_hex": "05060708090A0B0C",
+        "reader": "sub_22DF8",
+        "caller": "sub_3723C",
+        "call_pc": "0x37F64",
+        "query_ram": "0xFFFF857A",
+        "fixed_raw_grid": [
+          0,
+          32,
+          64,
+          96,
+          128,
+          160,
+          192,
+          224
+        ]
+      },
+      "axis_display": {
+        "scaling": "P_TWF_NormalizedInput_RawTimes0p00390625",
+        "expression": "x*0.00390625",
+        "inverse": "x/0.00390625",
+        "units": "1"
+      },
+      "unresolved": [
+        "physical meaning and producer of FFFF857A",
+        "first meaningful lookup result consumer",
+        "more specific target function and final endpoint"
+      ],
+      "integration_disposition": "Tier-B provisional same-architecture SH7058 consensus; M4R shape-only match not used; not target proof"
+    },
+    {
+      "work_order": "WO90168",
+      "address": "0x0EA54",
+      "evidence_path": "EVIDENCE/EL19A_WO90168_TRACE_V1.md",
+      "evidence_git_blob_sha": "fa852858b64f1edfd1436dc1c014c888183e37b9",
+      "established": "8-entry UBYTE lookup via sub_22DF8 at PC 0xAC73C. Caller gates on U8[FFFF8531] and compares U8[FFFF85A9] with ROM byte 0x89E4; lookup result is stored to U8[FFFF2759] at 0xAC746 and then read by sub_AC428. Payload is non-monotonic (peak 0x80 at index 3). Physical query domain and function remain unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90169",
+      "address": "0x0EA90",
+      "evidence_path": "EVIDENCE/EL19A_WO90169_TRACE_V1.md",
+      "evidence_git_blob_sha": "e6cd47f09b981fa80fa1ad217ca73599057fad9b",
+      "established": "8-entry UBYTE lookup via sub_22DF8 at PC 0x4DED2. Caller state gates include U8[FFFF1DF0/FFFF1DF1] and U8[FFFF860B]; query source U8[FFFF84B8]. Result is written to U8[FFFF12FD] at 0x4DEDE. No downstream consumer or physical query domain established.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90170",
+      "address": "0x0EB30",
+      "evidence_path": "EVIDENCE/EL19A_WO90170_TRACE_V1.md",
+      "evidence_git_blob_sha": "1b527ed16e9d0f5a60b76cecf922bd3fe4b8f95f",
+      "established": "16-entry UBYTE lookup via sub_22E10 at PC 0x48120. Caller gates include U8[FFFF8600] and U8[FFFF860B], with U16[FFFF85B2] feeding the index. Result participates in a read-modify-write of U16[FFFF1382] at 0x48150. Payload is non-decreasing and saturates at 0xFF; physical units remain unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90171",
+      "address": "0x0EB78",
+      "evidence_path": "EVIDENCE/EL19A_WO90171_TRACE_V1.md",
+      "evidence_git_blob_sha": "19b537232de8b9b91cc1d28ee8eb9948d63fb1f8",
+      "established": "16-entry UBYTE axis vector consumed by sub_22F28 at PC 0x5FBB4; query is computed by the caller from U8[FFFF84B5] and other runtime values. Helper outputs are stored to U8[FFFF90F0] at 0x5FBBA and U8[FFFF90C0] at 0x5FBCA. Physical axis domain and downstream consumer remain unresolved; retain raw axis values.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90172",
+      "address": "0x0EBC0",
+      "evidence_path": "EVIDENCE/EL19A_WO90172_TRACE_V1.md",
+      "evidence_git_blob_sha": "6a02229e5f096be73aa0e364601ab223ff7c1c2b",
+      "established": "8-entry UBYTE axis vector paired by caller sub_A95EC with value vector 0x1040C and consumed by sub_22EFC at PC 0xA960A. Helper result is adjusted by -56 and stored as U16[FFFF28CE] in the RTS delay slot at 0xA961E. Physical axis/query domain and downstream consumer remain unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90173",
+      "address": "0x0EBC8",
+      "evidence_path": "EVIDENCE/EL19A_WO90173_TRACE_V1.md",
+      "evidence_git_blob_sha": "1005956d226d78ffde324fa523377c3f2979a0a5",
+      "established": "8-entry UBYTE lookup via sub_22DF8 at PC 0x4DACE using U8[FFFF84B8] as query. Result is saved to a stack local at 0x4DAD2 and used in caller-local clamp/index arithmetic; no persistent RAM post-write or downstream consumer is established. Physical query domain remains unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90174",
+      "address": "0x0EBD8",
+      "evidence_path": "EVIDENCE/EL19A_WO90174_TRACE_V1.md",
+      "evidence_git_blob_sha": "95df9a49271b32362f612ddba88cb2edbb4ad060",
+      "established": "8-entry UBYTE axis vector used on a separate sub_22EFC path in caller sub_4DAB8 at PC 0x4DB0C, with U8[FFFF84B8] and U8[FFFF849A] in the caller input path. Result is consumed in register math, with no persistent RAM post-write. Physical query domain remains unresolved; a resolver pre-read attributed to PC 0x4DB00 is a code/data address mismatch.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90175",
+      "address": "0x0EDF0",
+      "evidence_path": "EVIDENCE/EL19A_WO90175_TRACE_V1.md",
+      "evidence_git_blob_sha": "c015a96e024f209d60ab1a934678474e39513eef",
+      "established": "16-entry UBYTE lookup via sub_22E10 at PC 0x3C776 using U8[FFFF84B8] as query. Result is written to U8[FFFF138C] at 0x3C780 and then enters local multiplication/correction arithmetic and additional state stores. Physical query domain and function remain unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90176",
+      "address": "0x0EE96",
+      "evidence_path": "EVIDENCE/EL19A_WO90176_TRACE_V1.md",
+      "evidence_git_blob_sha": "71a9a32881a6058c2ff0976a4a4ac5c8a037bfe5",
+      "established": "8-entry UBYTE lookup via sub_22DF8 at PC 0x768B6 using U8[FFFF85A9] as query. Result is written to U8[FFFF13A2] at 0x768C0, then participates in multiply/shift/compare arithmetic and a later U8[FFFF12EC] store at 0x768EE. Physical query domain and function remain unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90177",
+      "address": "0x0EF9C",
+      "evidence_path": "EVIDENCE/EL19A_WO90177_TRACE_V1.md",
+      "evidence_git_blob_sha": "83b466a15bfb49f19e21fd712a76637c8abbbdcd",
+      "established": "8-entry UBYTE lookup via sub_22DF8 at PC 0xA8CA0. Result is stored to U8[FFFF2ABD] at 0xA8CAA. Payload starts at 0xFF, descends and plateaus at 0x44; physical query domain and function remain unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90178",
+      "address": "0x0EFFC",
+      "evidence_path": "EVIDENCE/EL19A_WO90178_TRACE_V1.md",
+      "evidence_git_blob_sha": "6278bea349f7532d11e22afd82e1fb3257b8fd19",
+      "established": "8-entry UBYTE lookup reached through multiple sub_22DF8 callsites. Caller query paths use U8[FFFF84B8] and U8[FFFF8600].bit6 state; returned values are consumed in register-level arithmetic, with no persistent RAM post-write established. Physical query domain and function remain unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90179",
+      "address": "0x0F082",
+      "evidence_path": "EVIDENCE/EL19A_WO90179_TRACE_V1.md",
+      "evidence_git_blob_sha": "7eb497e04e6f71a4a9c01fd5bf5234c6516a0d4c",
+      "established": "16-entry UBYTE lookup via sub_22E10 at PC 0x4BE1C using U8[FFFF85A9] as query. Result is stored to U8[FFFF1469] at 0x4BE26 and enters clamp/compare arithmetic with a further U8[FFFF1468] store at 0x4BE2C. Physical function and query units remain unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90180",
+      "address": "0x0F0DE",
+      "evidence_path": "EVIDENCE/EL19A_WO90180_TRACE_V1.md",
+      "evidence_git_blob_sha": "a5eb17ae8e2e454746017f7549d8cb8c054b8a74",
+      "established": "8-entry UBYTE lookup via sub_22DF8 at PC 0x96484 using U8[FFFF84B7] as query. Result is shifted left eight and stored as U16[FFFF29E4] in the RTS delay slot at 0x96494. Physical query domain and function remain unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90181",
+      "address": "0x0F0E6",
+      "evidence_path": "EVIDENCE/EL19A_WO90181_TRACE_V1.md",
+      "evidence_git_blob_sha": "cc00697e16c628701b0d0393270a982f644dcbf7",
+      "established": "8-entry UBYTE lookup via sub_22DF8 at PC 0xAC654 using U8[FFFF84B7] as query. Result is shifted left eight and stored as U16[FFFF29E6] in the RTS delay slot at 0xAC664. Physical query domain and function remain unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90195",
+      "address": "0x1040C",
+      "evidence_path": "EVIDENCE/EL19A_WO90195_TRACE_V1.md",
+      "evidence_git_blob_sha": "e20d8cee5645651de375d7278cc9264f0fdb1a7c",
+      "established": "8-entry UWORD_BE value vector [500,500,700,800,930,1070,1200,1550], read as a piecewise-linear value table by sub_A3A88 through sub_22F54 at 0xA3AE0. It is paired with a separate strictly increasing 8-entry UWORD_BE axis at 0x1046C [0,2624,5235,7859,8730,9600,10483,12800]. Query U16[FFFF2486] is produced via sub_9D26C; branch paths store to U16[FFFF2C06] or U16[FFFF240A], with common result U16[FFFF3AAA]. A reset/overwrite path in sub_A4664 clears the state outputs. Physical quantity and units are unresolved; do not infer RPM or another domain.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90196",
+      "address": "0x1061C",
+      "paired_axis": "0x0F982",
+      "evidence_path": "EVIDENCE/EL19A_WO90196_TRACE_V1.md",
+      "evidence_git_blob_sha": "6a5c7d384b325bdc18d54a835c87fa97dfb82f03",
+      "established": "Two independent 16-entry UWORD_BE rows: value 0x1061C and strictly increasing axis 0x0F982. Sole sub_22F80 call at 0x623AA. U16[FFFF9076] is produced at 0x5FFE0 from max(1,U16[ROM 0x9270]); ROM 0x9270=0x0C58 (3160) gives query 0 after target transformations. Exact-match selects axis[0]=0 and value[0]=0; U16[FFFF9072]=0 is written at 0x623B0. Internal readers at 0x62BA6 and 0x64400 are located; ordering is unresolved. The apparent secondary store to FFFF8F94 is unreachable because ROM[0x9278]=0x03.",
+      "unresolved": [
+        "physical function and engineering units",
+        "ordering between result store and two internal readers",
+        "external consumer beyond the two located internal readers"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw value/axis rows and current geometry unchanged"
+    },
+    {
+      "work_order": "WO90222",
+      "address": "0x093EC",
+      "evidence_path": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
+      "evidence_git_blob_sha": "2d2173b07760827ec9ec832156219574eebc9977",
+      "findings": [
+        "FND-000080",
+        "REC-000082"
+      ],
+      "established": "Target UWORD_BE 0x2000 is read at sub_C1F78@0xC2210; multiply/right-shift-16 proves exact Q16 fraction raw/65536=0.125, used by a one-sided proportional envelope.",
+      "unresolved": [
+        "physical identity and units of source/state",
+        "external actuator endpoint"
+      ],
+      "xml_scaling": "Coeff_Q16_Unitless",
+      "is_target_proof": true,
+      "integration_disposition": "Tier-B target-proven mathematical conversion; unitless display; no physical sensor or actuator semantics inferred"
+    },
+    {
+      "work_order": "WO90222",
+      "address": "0x0F426",
+      "evidence_path": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
+      "evidence_git_blob_sha": "2d2173b07760827ec9ec832156219574eebc9977",
+      "findings": [
+        "FND-000081",
+        "REC-000083"
+      ],
+      "established": "16-entry UBYTE lookup queried by U8[FFFF84B8] at sub_22E10@0x6E3E8; bounded consumers write internal qualification/status records only.",
+      "unresolved": [
+        "physical query domain",
+        "first meaningful external consumer",
+        "RPM/fuel-cut semantics"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Remove donor-only mTTXNEL title/category; preserve raw lookup and raw 0..240 helper grid"
+    },
+    {
+      "work_order": "WO90222",
+      "address": "0x0928A",
+      "evidence_path": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
+      "evidence_git_blob_sha": "2d2173b07760827ec9ec832156219574eebc9977",
+      "findings": [
+        "FND-000083",
+        "REC-000084",
+        "REC-000085"
+      ],
+      "established": "Three UWORD_BE values 0x0258/0/0 at 0x0928A/0x0928C/0x0928E; 0x0928B is low byte of the first word; target sub_A8DDC readers update saturating counter/state paths.",
+      "unresolved": [
+        "physical counter identities and units"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": true,
+      "integration_disposition": "Correct parent 3x1 raw UWORD vector with sample-index axis"
+    },
+    {
+      "work_order": "WO90222",
+      "address": "0x09372",
+      "evidence_path": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
+      "evidence_git_blob_sha": "2d2173b07760827ec9ec832156219574eebc9977",
+      "findings": [
+        "FND-000082"
+      ],
+      "established": "UWORD_BE threshold 0x0140 read by sub_46744@0x46942 and compared strictly with U16[FFFF85AC].",
+      "unresolved": [
+        "physical query domain and engineering units; no RPM mapping"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": true,
+      "integration_disposition": "Expose direct raw target threshold scalar; no physical unit inferred"
+    },
+    {
+      "work_order": "WO90222",
+      "address": "0x09534",
+      "evidence_path": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
+      "evidence_git_blob_sha": "2d2173b07760827ec9ec832156219574eebc9977",
+      "findings": [
+        "FND-000084"
+      ],
+      "established": "UWORD_BE coefficient 0x4937 has five reads across sub_36012/sub_69B24/sub_831DC and feeds multiple state sinks.",
+      "unresolved": [
+        "common physical unit and single shared output interpretation"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": true,
+      "integration_disposition": "Expose generic shared scalar with raw scaling"
+    },
+    {
+      "work_order": "WO90222",
+      "address": "0x097AE / 0x097B2 / 0x097F6",
+      "evidence_path": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
+      "evidence_git_blob_sha": "2d2173b07760827ec9ec832156219574eebc9977",
+      "findings": [
+        "FND-000082"
+      ],
+      "established": "0x097AE=6700 caps two UWORD input channels; 0x097B2=100 gates two internal counter words; 0x097F6/0x097F8/0x097FA=10469/6250/5312 timer-capture interval thresholds.",
+      "unresolved": [
+        "physical units for cap/counters",
+        "timer divisor and conversion to elapsed time or RPM",
+        "no road-speed or engine-speed actuator endpoint"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": true,
+      "integration_disposition": "Expose three separate raw scalar/group structures; no RPM/km/h conversion"
     }
   ],
   "promotion_record": {
@@ -1049,6 +2102,72 @@
         "is_target_proof": false,
         "report": "EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md",
         "report_git_blob_sha": "91fbffc6f529e30d3d8795c4f0db6e03909be24a"
+      },
+      {
+        "address": "0x10EEA",
+        "scaling": "P_ThrottleFlowPerRev_x3p90625e_11",
+        "expression": "x*3.90625e-11",
+        "inverse": "x/3.90625e-11",
+        "units": "cm**2/rp",
+        "confidence": "same-architecture V6/Juke SH7058 A2L consensus with EL19A exact target payload and sub_22FAC role correspondence",
+        "is_target_proof": false,
+        "report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+        "report_git_blob_sha": "547de1d451e222b2f2d0111ba3e1074264e80e07"
+      },
+      {
+        "address": "0x10F2A",
+        "scaling": "P_ThrottleFlowPerRevHigh_x6p25e_10",
+        "expression": "x*6.25e-10",
+        "inverse": "x/6.25e-10",
+        "units": "cm**2/rp",
+        "confidence": "same-architecture V6/Juke SH7058 A2L consensus with EL19A exact target payload and sub_22FAC role correspondence",
+        "is_target_proof": false,
+        "report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+        "report_git_blob_sha": "547de1d451e222b2f2d0111ba3e1074264e80e07"
+      },
+      {
+        "address": "0x1100A",
+        "scaling": "P_ThrottleFlowPotential_Percent_x0p001525879",
+        "expression": "x*0.001525879",
+        "inverse": "x/0.001525879",
+        "units": "%",
+        "confidence": "same-architecture V6/Juke SH7058 A2L consensus with EL19A exact target payload and sub_22FAC role correspondence",
+        "is_target_proof": false,
+        "report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+        "report_git_blob_sha": "547de1d451e222b2f2d0111ba3e1074264e80e07"
+      },
+      {
+        "address": "0x1104A",
+        "scaling": "P_ThrottleFlowPotential_Percent_x0p001525879",
+        "expression": "x*0.001525879",
+        "inverse": "x/0.001525879",
+        "units": "%",
+        "confidence": "same-architecture V6/Juke SH7058 A2L consensus with EL19A exact target payload and sub_22FAC role correspondence",
+        "is_target_proof": false,
+        "report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+        "report_git_blob_sha": "547de1d451e222b2f2d0111ba3e1074264e80e07"
+      },
+      {
+        "address": "0x0E7D0",
+        "scaling": "P_TWF_TimeConstant_RawTimes0p000488282",
+        "expression": "x*0.000488282",
+        "inverse": "x/0.000488282",
+        "units": "1",
+        "confidence": "V6/Juke SH7058 exact named UBYTE payload and COMP_0149 convergence",
+        "is_target_proof": false,
+        "report": "EVIDENCE/EL19A_V8_TWF_MTTFLTSP_PROMOTION_V1.md",
+        "report_git_blob_sha": "94d1cc0f97f2401a67d7dd027a70bff2ec172270"
+      },
+      {
+        "address": "0x093EC",
+        "scaling": "Coeff_Q16_Unitless",
+        "expression": "x/65536",
+        "inverse": "x*65536",
+        "units": "1",
+        "confidence": "target-code multiply/right-shift-16 proves Q16 unitless fraction",
+        "is_target_proof": true,
+        "report": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
+        "report_git_blob_sha": "2d2173b07760827ec9ec832156219574eebc9977"
       }
     ],
     "reason": "The active Dec 5 Shift Tier-B rule promotes convergent same-architecture SH7058 consensus scalings in the working XML while retaining is_target_proof=false. This checkpoint promotes the V6/X12C COMP_0245 raw-minus-64 degree convention to the structurally corresponding EL19A 16x16 ignition-family maps as a provisional display only; target actuator semantics and bit7 meaning remain unresolved.",
@@ -1102,6 +2221,74 @@
         ],
         "is_target_proof": false,
         "report_git_blob_sha": "666499c3e09300b9b8cc0545300214b6fa7501b0"
+      },
+      {
+        "family": "Throttle Flow Potential low/high reciprocal lookup family",
+        "addresses": [
+          "0x10EEA",
+          "0x10F2A",
+          "0x1100A",
+          "0x1104A"
+        ],
+        "symbols": [
+          "mTTGADNV",
+          "mTTQH0ST",
+          "mTTGADNVH",
+          "mTTQH0STH"
+        ],
+        "category": "Airflow//Throttle Flow Potential (SH7058 Consensus; Provisional)",
+        "sources": [
+          "V6 SH7058 A2L",
+          "Juke/X12C SH7058 A2L",
+          "CF48D family-name corroboration",
+          "EL19A exact full-payload/geometry crosswalk",
+          "EL19A sub_22FAC main/breakpoint register-role records"
+        ],
+        "exact_payload_match": true,
+        "donor_COMPU_METHODs": [
+          "COMP_0146",
+          "COMP_0303_S",
+          "COMP_0304_S",
+          "COMP_0028_S",
+          "COMP_0382_S"
+        ],
+        "is_target_proof": false,
+        "unresolved": [
+          "query producers",
+          "downstream response consumer",
+          "actuator/physical endpoint"
+        ],
+        "evidence_report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md"
+      },
+      {
+        "family": "TWF change-time-constant candidate curve",
+        "addresses": [
+          "0x0E7D0"
+        ],
+        "symbols": [
+          "mTFLTSP"
+        ],
+        "category": "Engine Control//Time Constant Candidate (SH7058 Consensus; Provisional)",
+        "sources": [
+          "V6 SH7058 A2L/HEX",
+          "Juke SH7058 A2L/S19",
+          "EL19A exact payload crosswalk",
+          "EL19A sub_22DF8 fixed raw grid"
+        ],
+        "exact_payload_match": true,
+        "donor_COMPU_METHODs": [
+          "COMP_0149",
+          "COMP_0324_S",
+          "COMP_0424_S"
+        ],
+        "is_target_proof": false,
+        "unresolved": [
+          "FFFF857A physical meaning/producer",
+          "first meaningful return consumer",
+          "final control endpoint"
+        ],
+        "evidence_report": "EVIDENCE/EL19A_V8_TWF_MTTFLTSP_PROMOTION_V1.md",
+        "evidence_git_blob_sha": "94d1cc0f97f2401a67d7dd027a70bff2ec172270"
       }
     ]
   },
@@ -1118,38 +2305,40 @@
       "valid": true
     },
     "status": "PASS",
-    "metadata_validation_run_id": 47670118229,
+    "metadata_validation_run_id": 47710696925,
     "metadata_validation_status": "PASS",
-    "last_successful_run_id": 47676481700,
-    "last_successful_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47672024072",
+    "last_successful_run_id": 47710697058,
+    "last_successful_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47710697058",
     "last_successful_result": {
       "target_rom_bytes": 1048576,
       "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
       "xml_audit": {
-        "tables": 323,
-        "axes": 350,
+        "tables": 330,
+        "axes": 352,
         "errors": 0,
+        "warnings": 145,
+        "unavailable": 0,
         "swapped": 0,
         "valid": true
       },
       "romraider_xml_export_unittests": "PASS (22 tests)",
       "work_order_registry_validation": "PASS"
     },
-    "last_successful_commit": "66244ebb4efe0da05e968def32467c1f9e4f97b1",
-    "last_successful_xml_blob": "93157454000d2dad73558b7b63b6638d7aec9c18",
+    "last_successful_commit": "1c56804c4a66c4c804ff66a7d1706c446576263a",
+    "last_successful_xml_blob": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047",
     "notes": "Run 47672024072 validates the current V8 XML. The first M4R-source audit flagged 14 orientation mismatches; the V8-normalized reader source reconciles the 14 records, and the two true X/Y errors were corrected using WO90091 evidence.",
     "previous_successful_run_id": 47675287491,
     "previous_successful_xml_blob": "57c5057010b016c848c236ccd24cb1b21fbe9039",
-    "current_xml_blob": "93157454000d2dad73558b7b63b6638d7aec9c18",
-    "note": "PASS applies to the exact V8 XML blob 93157454000d2dad73558b7b63b6638d7aec9c18. Run 47676481700 validates the Tier-B ignition consensus display increment, including XML audit, zero swaps, 22 exporter tests and work-order registry validation.",
-    "last_successful_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47676481700",
-    "validated_commit": "66244ebb4efe0da05e968def32467c1f9e4f97b1",
-    "validated_xml_blob": "93157454000d2dad73558b7b63b6638d7aec9c18",
+    "current_xml_blob": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047",
+    "note": "Latest post-closeout validation on commit 1c56804c4a66c4c804ff66a7d1706c446576263a passed against the unchanged exact V8 XML blob 1e9b9d5ba8b9d66c22bfcbbffd505921aa405047. Pinned ROM identity, 330-root XML audit, 22 exporter tests, registry validation, metadata validation and inbound-reference audit all passed.",
+    "last_successful_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47710697058",
+    "validated_commit": "1c56804c4a66c4c804ff66a7d1706c446576263a",
+    "validated_xml_blob": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047",
     "xml_audit": {
-      "tables": 323,
-      "axes": 350,
+      "tables": 330,
+      "axes": 352,
       "errors": 0,
-      "warnings": 140,
+      "warnings": 145,
       "unavailable": 0,
       "swapped": 0,
       "valid": true
@@ -1163,7 +2352,9 @@
       "command": "python3 tools/wo_registry.py validate",
       "result": "PASS"
     },
-    "audit_artifact_id": 15999355986
+    "audit_artifact_id": 16011869999,
+    "inbound_reference_audit_run_id": 47710697115,
+    "inbound_reference_audit_status": "PASS"
   },
   "reader_source": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json",
@@ -1173,7 +2364,7 @@
   },
   "tier_a_trace_intake": {
     "report_path": "EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md",
-    "report_git_blob_sha": "6d082d9dc0108f7b2b9a438e04e5141957a7c7ce",
+    "report_git_blob_sha": "a9ca83ad5263f8ed0a2cae117c3ef800ac2d30f9",
     "newly_ingested": [
       {
         "wo": "WO90155",
@@ -1366,24 +2557,199 @@
         "root": "0x154D8",
         "evidence": "EVIDENCE/EL19A_WO90219_TRACE_V1.md",
         "sha": "d2e9560be651fa04f24b68829425f7d3bf9a3584"
+      },
+      {
+        "wo": "WO90193",
+        "root": "0x102FC",
+        "evidence": "EVIDENCE/EL19A_WO90193_TRACE_V1.md",
+        "sha": "8d6203bde2659cb9b0d2eba5856adf7faa1873f8"
+      },
+      {
+        "wo": "WO90150",
+        "root": "0x0DE6E / 0x0E2ED",
+        "evidence": "EVIDENCE/EL19A_WO90150_TRACE_V1.md",
+        "sha": "904377ea653efb25fc393a566dcf682909663b02"
+      },
+      {
+        "wo": "WO90183",
+        "root": "0x0F2A6 / 0x0F39E",
+        "evidence": "EVIDENCE/EL19A_WO90183_TRACE_V1.md",
+        "sha": "8003cd0b1a10f3341e541e55b915cdf9551180c8"
+      },
+      {
+        "wo": "WO90184",
+        "root": "0x0F4C2",
+        "evidence": "EVIDENCE/EL19A_WO90184_TRACE_V1.md",
+        "sha": "e5659e6d75a47e12d46ea515f3849418031f838a"
+      },
+      {
+        "wo": "WO90185",
+        "root": "0x0F536 (alternate base 0x0F52E)",
+        "evidence": "EVIDENCE/EL19A_WO90185_TRACE_V1.md",
+        "sha": "77e608c6e774e494002fc9531e337389a4423381"
+      },
+      {
+        "wo": "WO90186",
+        "root": "0x0F6D2",
+        "evidence": "EVIDENCE/EL19A_WO90186_TRACE_V1.md",
+        "sha": "518046edf8cdfec29384839e85788712815ac264"
+      },
+      {
+        "wo": "WO90187",
+        "root": "0x0F8BE / 0x14FDC / 0x14FFC",
+        "evidence": "EVIDENCE/EL19A_WO90187_TRACE_V1.md",
+        "sha": "7abe6a9b2b654d4f0336b75c963e13ee3dcb9e33"
+      },
+      {
+        "wo": "WO90188",
+        "root": "0x0FC90",
+        "evidence": "EVIDENCE/EL19A_WO90188_TRACE_V1.md",
+        "sha": "72033d33c3b82ecf04eb7a9d033e29e8eaba168a"
+      },
+      {
+        "wo": "WO90189",
+        "root": "0x0FEE0",
+        "evidence": "EVIDENCE/EL19A_WO90189_TRACE_V1.md",
+        "sha": "b8b46a8fa389b41822636f004528ecb87d21b8e8"
+      },
+      {
+        "wo": "WO90190",
+        "root": "0x1007E / 0x1008E",
+        "evidence": "EVIDENCE/EL19A_WO90190_TRACE_V1.md",
+        "sha": "af3c8e2243bba6c6fae20907a18d2857018a8b0f"
+      },
+      {
+        "wo": "WO90191",
+        "root": "0x100DE",
+        "evidence": "EVIDENCE/EL19A_WO90191_TRACE_V1.md",
+        "sha": "bc44d48b18393e0b9ef16dd2a50ef5b7a905a4e9"
+      },
+      {
+        "wo": "WO90192",
+        "root": "0x10266 / 0x10D42",
+        "evidence": "EVIDENCE/EL19A_WO90192_TRACE_V1.md",
+        "sha": "800685421a6c418e60ce24ebf8b96824ef6a39c8"
+      },
+      {
+        "wo": "WO90194",
+        "root": "0x1033C",
+        "evidence": "EVIDENCE/EL19A_WO90194_TRACE_V1.md",
+        "sha": "317b644e2ba23e7e510743b03b088689a9f771b5"
+      },
+      {
+        "wo": "WO90168",
+        "root": "0x0EA54",
+        "evidence": "EVIDENCE/EL19A_WO90168_TRACE_V1.md",
+        "sha": "fa852858b64f1edfd1436dc1c014c888183e37b9"
+      },
+      {
+        "wo": "WO90169",
+        "root": "0x0EA90",
+        "evidence": "EVIDENCE/EL19A_WO90169_TRACE_V1.md",
+        "sha": "e6cd47f09b981fa80fa1ad217ca73599057fad9b"
+      },
+      {
+        "wo": "WO90170",
+        "root": "0x0EB30",
+        "evidence": "EVIDENCE/EL19A_WO90170_TRACE_V1.md",
+        "sha": "1b527ed16e9d0f5a60b76cecf922bd3fe4b8f95f"
+      },
+      {
+        "wo": "WO90171",
+        "root": "0x0EB78",
+        "evidence": "EVIDENCE/EL19A_WO90171_TRACE_V1.md",
+        "sha": "19b537232de8b9b91cc1d28ee8eb9948d63fb1f8"
+      },
+      {
+        "wo": "WO90172",
+        "root": "0x0EBC0",
+        "evidence": "EVIDENCE/EL19A_WO90172_TRACE_V1.md",
+        "sha": "6a02229e5f096be73aa0e364601ab223ff7c1c2b"
+      },
+      {
+        "wo": "WO90173",
+        "root": "0x0EBC8",
+        "evidence": "EVIDENCE/EL19A_WO90173_TRACE_V1.md",
+        "sha": "1005956d226d78ffde324fa523377c3f2979a0a5"
+      },
+      {
+        "wo": "WO90174",
+        "root": "0x0EBD8",
+        "evidence": "EVIDENCE/EL19A_WO90174_TRACE_V1.md",
+        "sha": "95df9a49271b32362f612ddba88cb2edbb4ad060"
+      },
+      {
+        "wo": "WO90175",
+        "root": "0x0EDF0",
+        "evidence": "EVIDENCE/EL19A_WO90175_TRACE_V1.md",
+        "sha": "c015a96e024f209d60ab1a934678474e39513eef"
+      },
+      {
+        "wo": "WO90176",
+        "root": "0x0EE96",
+        "evidence": "EVIDENCE/EL19A_WO90176_TRACE_V1.md",
+        "sha": "71a9a32881a6058c2ff0976a4a4ac5c8a037bfe5"
+      },
+      {
+        "wo": "WO90177",
+        "root": "0x0EF9C",
+        "evidence": "EVIDENCE/EL19A_WO90177_TRACE_V1.md",
+        "sha": "83b466a15bfb49f19e21fd712a76637c8abbbdcd"
+      },
+      {
+        "wo": "WO90178",
+        "root": "0x0EFFC",
+        "evidence": "EVIDENCE/EL19A_WO90178_TRACE_V1.md",
+        "sha": "6278bea349f7532d11e22afd82e1fb3257b8fd19"
+      },
+      {
+        "wo": "WO90179",
+        "root": "0x0F082",
+        "evidence": "EVIDENCE/EL19A_WO90179_TRACE_V1.md",
+        "sha": "7eb497e04e6f71a4a9c01fd5bf5234c6516a0d4c"
+      },
+      {
+        "wo": "WO90180",
+        "root": "0x0F0DE",
+        "evidence": "EVIDENCE/EL19A_WO90180_TRACE_V1.md",
+        "sha": "a5eb17ae8e2e454746017f7549d8cb8c054b8a74"
+      },
+      {
+        "wo": "WO90181",
+        "root": "0x0F0E6",
+        "evidence": "EVIDENCE/EL19A_WO90181_TRACE_V1.md",
+        "sha": "cc00697e16c628701b0d0393270a982f644dcbf7"
+      },
+      {
+        "wo": "WO90195",
+        "root": "0x1040C / axis 0x1046C",
+        "evidence": "EVIDENCE/EL19A_WO90195_TRACE_V1.md",
+        "sha": "e20d8cee5645651de375d7278cc9264f0fdb1a7c"
+      },
+      {
+        "wo": "WO90196",
+        "root": "0x1061C / axis 0x0F982",
+        "evidence": "EVIDENCE/EL19A_WO90196_TRACE_V1.md",
+        "sha": "6a5c7d384b325bdc18d54a835c87fa97dfb82f03"
       }
     ],
-    "disposition": "34 closed Tier-A reports folded by comment/provenance only; raw cell scaling, current geometry and unresolved units are preserved. WO90146/90148/90149 report files are excluded because their WOs remain IN_PROGRESS. WO90216 is represented only by its final CLOSED report.",
-    "total_closed_at_scan": 34,
+    "disposition": "47 closed Tier-A reports folded by comment/provenance only; raw geometry, unresolved semantics and physical units are preserved. WO90146/90148/90149 remain excluded because their structured WOs are IN_PROGRESS; WO90216 is represented only by its final CLOSED report.",
+    "total_closed_at_scan": 63,
     "previously_folded": [
       "WO90147",
       "WO90154"
     ],
-    "newly_ingested_count": 32,
+    "newly_ingested_count": 61,
     "initial_lifecycle_counts_at_first_bridge": {
       "closed": 16,
       "in_progress": 27,
       "open": 31,
       "total": 74
     },
-    "latest_scan_main_head": "fa7817c2bd99e961bd49a177fe3952d94cb83bce",
+    "latest_scan_main_head": "975ab7b74fe8247ef3f14f233af821493cde16cc",
     "latest_closed_work_order_ids": [
       "WO90147",
+      "WO90150",
       "WO90151",
       "WO90152",
       "WO90153",
@@ -1401,7 +2767,35 @@
       "WO90165",
       "WO90166",
       "WO90167",
+      "WO90168",
+      "WO90169",
+      "WO90170",
+      "WO90171",
+      "WO90172",
+      "WO90173",
+      "WO90174",
+      "WO90175",
+      "WO90176",
+      "WO90177",
+      "WO90178",
+      "WO90179",
+      "WO90180",
+      "WO90181",
       "WO90182",
+      "WO90183",
+      "WO90184",
+      "WO90185",
+      "WO90186",
+      "WO90187",
+      "WO90188",
+      "WO90189",
+      "WO90190",
+      "WO90191",
+      "WO90192",
+      "WO90193",
+      "WO90194",
+      "WO90195",
+      "WO90196",
       "WO90205",
       "WO90206",
       "WO90207",
@@ -1448,32 +2842,173 @@
       "closed_disposition": "All enumerated Tier-B fuel candidates reviewed; no further same-architecture SH7058 consensus scaling or functional category transfer is supported without a fuel/injector endpoint. Preserve unresolved candidates as raw/provisional."
     },
     "WO90222": {
-      "status": "IN_PROGRESS",
+      "status": "CLOSED",
       "owner": "chatgpt-integrator-wo90222-20261206",
-      "disposition": "Review actively owned; integrate only after reviewed outputs are published and read back from main."
+      "priority": "P1",
+      "source_main": "8f1c456cd462c259ad9e6ed6359baeaa4c4f3895",
+      "input_tsv": "INDEX/el19a_vs_el13a_unmapped_targets.tsv",
+      "input_blob": "347a9fd5645607e976743811513100f3496cfbb7",
+      "scalar_candidate_rows": 97,
+      "disposition_register": "EVIDENCE/EL19A_WO90222_97_SCALAR_DISPOSITION_V1.tsv",
+      "disposition_register_blob_sha": "0822986ec74ee209efe0d73e1d1259d97cb16e02",
+      "review_report": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
+      "review_report_blob_sha": "60393f7b5e0dc36da8cfc3a94a2832119bf85555",
+      "findings_index": "FINDINGS/INDEX.md",
+      "findings_index_blob_sha": "b0e38b7de860cb734bff71ef993a5a972d373930",
+      "reviewed_xml": "CALIBRATIONS/EL19A_SH7058_tunable_v8.xml",
+      "reviewed_xml_blob_sha": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047",
+      "rec85": "FINDINGS/reconciliations/REC-000085.md",
+      "rec85_blob_sha": "a3fd23ccf1c0d86cab59c37d5c77a8d0f450557d",
+      "disposition_summary": {
+        "exact_address_donor_start_matches": 0,
+        "disposition_rows": 97,
+        "unique_target_ids": 97,
+        "unique_start_addresses": 97,
+        "all_source_columns_preserved": true,
+        "xml_roots_added": 7,
+        "raw_roots_added": 6,
+        "unitless_q16_scaling_promotions": 1,
+        "f426_donor_semantic_label_removed": true,
+        "engine_rpm_limiter_proven": false,
+        "vehicle_speed_limiter_proven": false
+      },
+      "key_dispositions": {
+        "0x0928A": "Add full three-UWORD raw parent vector; 0x0928B is low byte of first word; indices only",
+        "0x09372": "Add raw UWORD gate threshold against U16[FFFF85AC]; physical units unresolved",
+        "0x093EC": "Promote target-proven unitless Q16 raw/65536 display 0.125",
+        "0x09534": "Add raw UWORD shared coefficient with five target reads",
+        "0x097AE": "Add raw two-channel saturation ceiling 6700; units unresolved",
+        "0x097B2": "Add raw threshold 100 against two internal counter words",
+        "0x097F6": "Add raw three-word timer-capture interval ladder 10469/6250/5312; no RPM conversion",
+        "0x0F426": "Replace donor-only mTTXNEL/Fuel Cut title/category with generic raw query lookup"
+      },
+      "closed_at": "2026-12-06",
+      "closeout": "BOUNDED_COMPLETE",
+      "review_report_git_blob_sha": "2d2173b07760827ec9ec832156219574eebc9977",
+      "closed_disposition": "All 97 scalar_or_flag_run candidates received explicit evidence-backed dispositions. One target-proven unitless Q16 representation was promoted. Six raw target structures were added; F426 donor-only mTTXNEL semantics were removed. No RPM or road-speed limiter was proven. Remaining physical functions and units remain unresolved.",
+      "validation": {
+        "v8_validation_run_id": 47710697058,
+        "v8_validation_status": "SUCCESS",
+        "metadata_validation_run_id": 47710696925,
+        "metadata_validation_status": "SUCCESS",
+        "inbound_reference_audit_run_id": 47710697115,
+        "inbound_reference_audit_status": "SUCCESS",
+        "publication_commit": "1c56804c4a66c4c804ff66a7d1706c446576263a",
+        "xml_blob": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047",
+        "xml_audit": {
+          "tables": 330,
+          "axes": 352,
+          "errors": 0,
+          "warnings": 145,
+          "unavailable": 0,
+          "swapped": 0,
+          "valid": true
+        },
+        "exporter_tests": "PASS (22 tests)",
+        "work_order_registry": "PASS",
+        "audit_artifact_id": 16011869999,
+        "review_report_git_blob_sha": "2d2173b07760827ec9ec832156219574eebc9977"
+      }
     },
     "WO90223": {
-      "status": "OPEN",
+      "status": "CLOSED",
       "owner": "",
-      "disposition": "Globally claimable; VTC/MAF and CVT applicability review outstanding."
+      "review_report": "EVIDENCE/EL19A_WO90223_VTC_MAF_CVT_REVIEW_V1.md",
+      "review_report_git_blob_sha": "6cebb1d2e3e7f774bd4714800aaf4bb93788900b",
+      "review_register": "EVIDENCE/EL19A_WO90223_VTC_MAF_CVT_REVIEW_V1.tsv",
+      "review_register_git_blob_sha": "238e1afe85106c0e02192dbd3549179fcf942464",
+      "reviewed_xml": "CALIBRATIONS/EL19A_SH7058_tunable_v8.xml",
+      "reviewed_xml_blob_sha": "0c528b8ed3f3702217e5c9f52193b9e64a1f7209",
+      "xml_changed": false,
+      "dispositions": {
+        "0x0EEDE": "keep Raw_UBYTE; target lookup live but query producer/domain and first meaningful consumer unresolved; donor V6/Juke leads conflict; no cam-angle conversion",
+        "0x12AFA_0x12B02_0x12C76_0x12C7E": "Tiida/Juke SH705828N fixture is not an EL19A match; target 0x12C7E is UWORD 32x1 rather than donor UBYTE 8-point axis",
+        "0x1037C": "constant/non-tunable; Stage3 mTVTCNK donor bracket has incompatible storage/geometry",
+        "0x10D12": "retain raw high-branch operating-gain lookup; no target VTCNK meaning",
+        "0x1074C_0x1075C_0x0F952": "retain constant/non-tunable raw objects; no target VTC reader/domain",
+        "0x10AC4": "reject VTC label; mTVSTHH is VSS diagnostic injection-quantity limit and target storage differs",
+        "DB20_DC10": "remain disputed/not validated; extent/helper incompatibility unresolved; no repeat scan",
+        "A342_A382": "retain fresh-air transient-response candidate; not confirmed steady-state MAF or ISC",
+        "CF065": "erased same-address donor offsets are bounded negative only; relocated equivalents not excluded",
+        "0x0B6A2_0x0B6FC_0x099F0_0x09A1D": "retain raw/configuration structures; branch/column mechanics proved but no gear/CVT domain",
+        "0x09392": "retain raw seven-word selector/parameter block; no axis-backed calibration function",
+        "0x09A66": "30x4 descriptor/configuration bank; not a tuneable calibration or CVT-prune signal",
+        "0x0D456_0x0D656_0x121C4_0x123C4": "keep all; sequential calls and weighted blends disprove exclusivity at traced dispatcher",
+        "0x0C756_0x119C4_0x0C956_0x11BC4_0x0CD56_0x11FC4": "preserve corrected pairings and separate placements; no CVT-exclusive consumer",
+        "0x10146_0x0AFF2": "retain existing non-tunable constant dispositions; no transmission-specific deletion"
+      },
+      "closed_at": "2026-12-06",
+      "closeout": "BOUNDED_COMPLETE",
+      "closed_disposition": "No VTC/MAF promotion passed target evidence requirements and no V8 root was proven CVT-exclusive or unused in MT. Preserve the existing raw/provisional and constant dispositions. V8 XML was reviewed and intentionally left byte-for-byte unchanged.",
+      "validation": {
+        "v8_validation_run_id": 47701156235,
+        "v8_validation_status": "SUCCESS",
+        "metadata_validation_run_id": 47701156283,
+        "metadata_validation_status": "SUCCESS",
+        "inbound_reference_audit_run_id": 47701156273,
+        "inbound_reference_audit_status": "SUCCESS",
+        "publication_commit": "3af012089bbc128370e6ba8c3ff2553d04b85729",
+        "xml_blob": "0c528b8ed3f3702217e5c9f52193b9e64a1f7209",
+        "xml_audit": {
+          "tables": 323,
+          "axes": 350,
+          "errors": 0,
+          "swapped": 0,
+          "valid": true
+        },
+        "exporter_tests": "PASS (22 tests)",
+        "work_order_registry": "PASS"
+      }
     },
     "WO90220": {
-      "status": "IN_PROGRESS",
+      "status": "CLOSED",
       "owner": "chatgpt-integrator-wo90220-20261206",
       "current_increment": "three [P] ignition-degree display scalings at 0x09B2E/0x09C2E/0x09DAE from same-architecture SH7058 COMP_0245 raw-64 convergence",
       "is_target_proof": false,
       "report": "EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md",
       "report_git_blob_sha": "91fbffc6f529e30d3d8795c4f0db6e03909be24a",
-      "next": "continue V8 integration, then integrate WO90222/WO90223 only after their outputs are published and read back"
+      "next": "No remaining action within the bounded WO90220 V8 integration/release-acceptance scope; broader engineering unknowns and independent Tier-A RECORD_ONLY work continue without gating this closeout.",
+      "closed_at": "2026-12-06",
+      "closeout": "BOUNDED_COMPLETE",
+      "priority": "P0",
+      "final_release_acceptance": {
+        "status": "ACCEPTED",
+        "closed_at": "2026-12-06",
+        "source_v7_blob": "88ef1f4490a7ca061d822a341d8183556df34e52",
+        "v8_xml_blob": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047",
+        "structural_counts": {
+          "calibration_roots": 330,
+          "axes": 352,
+          "inline_scaling_elements": 682,
+          "raw_scaled_roots": 310,
+          "non_raw_scaled_roots": 20,
+          "consensus_or_provisional_roots": 79,
+          "consensus_or_provisional_raw_scaled_roots": 69,
+          "consensus_or_provisional_non_raw_scaled_roots": 10
+        },
+        "tier_a_closed_report_pairs": 63,
+        "tier_b_statuses": {
+          "WO90221": "CLOSED / BOUNDED_COMPLETE",
+          "WO90222": "CLOSED / BOUNDED_COMPLETE",
+          "WO90223": "CLOSED / BOUNDED_COMPLETE"
+        },
+        "validation_runs": {
+          "v8": 47710697058,
+          "metadata": 47710696925,
+          "inbound_reference": 47710697115
+        },
+        "unresolved_semantic_boundary": "No engine-RPM or road-speed limiter proven; physical functions, units and actuator endpoints not established remain explicitly unresolved; useful raw/provisional objects are retained.",
+        "validation_commit": "1c56804c4a66c4c804ff66a7d1706c446576263a"
+      }
     }
   },
   "release_reconciliation": {
-    "as_of_commit": "d2775c8da9be254bdd11e06bf6ca89f5e7e2548d",
+    "as_of_commit": "1c56804c4a66c4c804ff66a7d1706c446576263a",
     "status": "RECONCILED_CURRENT_MAIN",
     "findings_index": {
       "path": "FINDINGS/INDEX.md",
-      "revision": "FND-000079 / REC-000081",
-      "git_blob_sha": "0bbcff5562e8a86c4fd21a14bf457d0b037e9bb8",
+      "revision": "FND-000084 / REC-000085",
+      "git_blob_sha": "b0e38b7de860cb734bff71ef993a5a972d373930",
       "authority": "Current calibration interpretation index; linked FND/REC records remain controlling for object-level claims."
     },
     "calibration_inventory": {
@@ -1495,7 +3030,23 @@
     "interpretation_boundary": {
       "ignition_raw_minus_64": "Provisional same-architecture SH7058 consensus display only; not target proof of final spark advance or actuator endpoint. WO90063 remains the target-side intermediate-output boundary.",
       "ignition_provenance": "is_target_proof=false for 0x09B2E, 0x09C2E and 0x09DAE.",
-      "no_change_to_xml": true
+      "no_change_to_xml": false,
+      "WO90222": "Closed after the 97-row disposition register, target-role reconciliation and exact 330-root V8 validation. One target-proven unitless Q16 display at 0x093EC; remaining raw candidates have no inferred physical units; no RPM/km/h or F426 mTTXNEL/fuel-cut transfer."
+    },
+    "release_acceptance": {
+      "status": "ACCEPTED",
+      "work_order": "WO90220",
+      "closed_at": "2026-12-06",
+      "validated_xml_blob": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047",
+      "validation_commit": "1c56804c4a66c4c804ff66a7d1706c446576263a",
+      "v8_validation_run_id": 47710697058,
+      "metadata_validation_run_id": 47710696925,
+      "inbound_reference_audit_run_id": 47710697115,
+      "register_blob": "0822986ec74ee209efe0d73e1d1259d97cb16e02",
+      "limiter_report_blob": "2d2173b07760827ec9ec832156219574eebc9977",
+      "unresolved_semantics_preserved": true,
+      "tier_a_record_only_assignments_untouched": true,
+      "audit_artifact_id": 16011869999
     }
   }
 }

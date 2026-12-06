@@ -1648,6 +1648,18 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
         zero_index = axis(zero_vector, "Static Y Axis")
         self.assertEqual([int(d.text) for d in zero_index.findall("./data")],
                          list(range(8)))
+
+        # The constant-surface disposition must survive into the active V8 release.
+        v8_text = (base / "EL19A_SH7058_tunable_v8.xml").read_text(encoding="utf-8")
+        v8 = ET.fromstring(v8_text).find("./rom")
+        self.assertIsNotNone(v8)
+        v8_zero = roots(v8)["0x10C28"]
+        self.assertEqual(v8_zero.attrib.get("category"),
+                         "System & Non-Tunable // Constant Surfaces")
+        self.assertIn("ALL-ZERO", v8_zero.attrib.get("name", ""))
+        self.assertEqual(v8_zero.attrib.get("scaling"), "Raw_UWORD")
+        self.assertEqual(v8_zero.attrib.get("sizey"), "8")
+
         # Historical V7 constants retain both bracketed and unbracketed category
         # spellings; count both representations without changing the expected inventory.
         constant_categories = {
