@@ -437,7 +437,8 @@
       <table name="AXIS_0x104AC" type="X Axis" scaling="Raw_UWORD" storageaddress="0x104AC" storagetype="uint16" endian="big" sizex="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
-    </table>    <table name="RAW_0x0DE6E_2D_AXIS_uint8_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0DE6E" storagetype="uint8" endian="big" sizey="16">
+    </table>    <!-- [SH7058-CONSENSUS] mADVPIAT: exact 16-byte non-constant payload match in V6 and Juke; target FND-000022/REC-000025 independently proves this vector also participates in reciprocal data/axis use with 0x0E2ED. Donor deg units are not transferred; retain Raw_UBYTE. is_target_proof=false. -->
+    <table name="[SH7058-CONSENSUS] mADVPIAT candidate — reciprocal data/axis vector (0x0DE6E)" category="Ignition Timing//Advance &amp; Intake-Air Relationship (SH7058 Consensus; Provisional)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0DE6E" storagetype="uint8" endian="big" sizey="16" description="Consensus donor label only: V6 mADVPIAT at 0xC882 and Juke mADVPIAT at 0x11569 share exact target payload. EL19A independently uses 0x0DE6E and 0x0E2ED reciprocally as data and interpolation axis. Raw UBYTE retained; donor degree units not transferred; physical meaning remains provisional.">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="AXIS_0x0E2ED" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0E2ED" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
