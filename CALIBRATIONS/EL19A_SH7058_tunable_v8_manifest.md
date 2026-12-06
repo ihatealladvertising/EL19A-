@@ -228,3 +228,6 @@ The three ignition maps `0x09B2E/0x09C2E/0x09DAE` retain the full-byte reversibl
 
 
 **Latest V8 / Tier-A pins after WO90193:** V8 XML blob `33f995d41f6b94c2b0a39ce4da43b4d2b1159696`; Tier-A intake markdown blob `17d706a8ed2dfe5e738b1a5fa023ab7c2c69467a`; cumulative closed intake **46/46**. XML structural counts remain 323 roots / 350 axes / 673 inline scalings / 309 raw / 14 non-raw. Validation of the current XML blob is pending.
+
+
+**Machine-readable intake reconciliation:** the V8 JSON manifest carries all 46 closed WOs, 44 newly ingested report records plus the two previously folded roots, and the matching 46-entry closed-ID/report census.

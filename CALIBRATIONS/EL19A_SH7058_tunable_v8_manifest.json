@@ -61,7 +61,24 @@
       "0x14EE2",
       "0x154D0",
       "0x154D8",
-      "0x102FC / WO90193"
+      "0x102FC / WO90193",
+      "0x0DE6E / WO90150",
+      "0x0E2ED / WO90150",
+      "0x0F2A6 / WO90183",
+      "0x0F39E / WO90183",
+      "0x0F4C2 / WO90184",
+      "0x0F536 (alternate 0x0F52E) / WO90185",
+      "0x0F6D2 / WO90186",
+      "0x0F8BE / WO90187",
+      "0x14FDC / WO90187",
+      "0x14FFC / WO90187",
+      "0x0FC90 / WO90188",
+      "0x0FEE0 / WO90189",
+      "0x1007E / WO90190",
+      "0x1008E / WO90190",
+      "0x100DE / WO90191",
+      "0x10266 / WO90192",
+      "0x10D42 / WO90192"
     ],
     "axis_assignment_changes": [
       {
@@ -1019,6 +1036,176 @@
       "xml_scaling": "Raw_UWORD",
       "is_target_proof": false,
       "integration_disposition": "RECORD_ONLY; adjacent comment/provenance only; no geometry, unit or scaling change"
+    },
+    {
+      "work_order": "WO90150",
+      "addresses": [
+        "0x0DE6E",
+        "0x0E2ED"
+      ],
+      "established": "Eight target-side sub_22F28 calls in four routines; seven use R4=0x0E2ED/R5=0x0DE6E and 0x5B26A reverses roles; routine-level result destinations FFFF10CE/FFFF1554/FFFF154E.",
+      "unresolved": [
+        "query producers and physical query domain",
+        "first result consumer for the sub_5AACA pair",
+        "physical function and engineering units"
+      ],
+      "xml_scaling": "Raw_UBYTE (both roots; 0x0DE6E keeps its provisional consensus title/category only)",
+      "evidence_path": "EVIDENCE/EL19A_WO90150_TRACE_V1.md",
+      "evidence_git_blob_sha": "904377ea653efb25fc393a566dcf682909663b02",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "work_order": "WO90183",
+      "addresses": [
+        "0x0F2A6",
+        "0x0F39E"
+      ],
+      "established": "sub_36A80/sub_22EFC calls; result bytes staged at FFFF2EDA and FFFF2EDB on guarded paths.",
+      "unresolved": [
+        "16-byte report excerpts versus V8 8-point curves; extent reconciliation",
+        "physical function, query domain and units"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "evidence_path": "EVIDENCE/EL19A_WO90183_TRACE_V1.md",
+      "evidence_git_blob_sha": "8003cd0b1a10f3341e541e55b915cdf9551180c8",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "work_order": "WO90184",
+      "address": "0x0F4C2",
+      "established": "sub_464BE calls sub_22EFC at 0x46538 with UBYTE FFFF859C+8; result stored at FFFF16F6.",
+      "unresolved": [
+        "16-byte report excerpt versus V8 8-point curve; extent reconciliation",
+        "physical function and units"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "evidence_path": "EVIDENCE/EL19A_WO90184_TRACE_V1.md",
+      "evidence_git_blob_sha": "e5659e6d75a47e12d46ea515f3849418031f838a",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "work_order": "WO90185",
+      "address": "0x0F536",
+      "alternate_base": "0x0F52E",
+      "established": "sub_973EC selects 0x0F52E or 0x0F536 by a runtime comparison; lookup result is stored at FFFF2BF5.",
+      "unresolved": [
+        "alternate-base and overlapping-window extent",
+        "physical function and query units"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "evidence_path": "EVIDENCE/EL19A_WO90185_TRACE_V1.md",
+      "evidence_git_blob_sha": "77e608c6e774e494002fc9531e337389a4423381",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "work_order": "WO90186",
+      "address": "0x0F6D2",
+      "established": "sub_58F16/sub_22F80 stack-derived query; effective index bounded to 0..4; UWORD output stored at FFFF8D94.",
+      "unresolved": [
+        "physical function and units"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "evidence_path": "EVIDENCE/EL19A_WO90186_TRACE_V1.md",
+      "evidence_git_blob_sha": "518046edf8cdfec29384839e85788712815ac264",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "work_order": "WO90187",
+      "addresses": [
+        "0x0F8BE",
+        "0x14FDC",
+        "0x14FFC"
+      ],
+      "established": "sub_5FA7E/sub_22F54; result stores FFFF1170 at 0x63F4C delay slot, FFFF90F3 at 0x5FC22, FFFF9175 at 0x5FD28; resolver post-write omissions corrected.",
+      "unresolved": [
+        "query domains and physical meanings"
+      ],
+      "xml_scaling": "Raw_UWORD (all three roots)",
+      "evidence_path": "EVIDENCE/EL19A_WO90187_TRACE_V1.md",
+      "evidence_git_blob_sha": "7abe6a9b2b654d4f0336b75c963e13ee3dcb9e33",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "work_order": "WO90188",
+      "address": "0x0FC90",
+      "established": "sub_969C2/sub_22F54; UBYTE FFFF84BA shifted left eight; UWORD result stored at FFFF27DC.",
+      "unresolved": [
+        "16-byte report excerpt versus V8 8-point curve; extent reconciliation",
+        "physical function and units"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "evidence_path": "EVIDENCE/EL19A_WO90188_TRACE_V1.md",
+      "evidence_git_blob_sha": "72033d33c3b82ecf04eb7a9d033e29e8eaba168a",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "work_order": "WO90189",
+      "address": "0x0FEE0",
+      "established": "64-entry UWORD_BE vector via sub_369D0/sub_22E98; query index from FFFF184C times 16; result FFFF84A6.",
+      "unresolved": [
+        "physical function and units"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "evidence_path": "EVIDENCE/EL19A_WO90189_TRACE_V1.md",
+      "evidence_git_blob_sha": "b8b46a8fa389b41822636f004528ecb87d21b8e8",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "work_order": "WO90190",
+      "addresses": [
+        "0x1007E",
+        "0x1008E"
+      ],
+      "established": "Four selector-gated sub_22F54 paths use query FFFF2294; results stage at FFFF96BC/BE and FFFF96B8/BA and feed a clamp/difference path ending at FFFF96B0.",
+      "unresolved": [
+        "selector meaning",
+        "second-lane consumers",
+        "physical functions and units"
+      ],
+      "xml_scaling": "Raw_UWORD (both roots)",
+      "evidence_path": "EVIDENCE/EL19A_WO90190_TRACE_V1.md",
+      "evidence_git_blob_sha": "af3c8e2243bba6c6fae20907a18d2857018a8b0f",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "work_order": "WO90191",
+      "address": "0x100DE",
+      "established": "sub_4122C/sub_22E7C with UBYTE FFFF85A9 shifted left eight; result FFFF109E participates in capped sum/min chain ending FFFF10CC.",
+      "unresolved": [
+        "physical query domain and table meaning",
+        "other result consumers"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "evidence_path": "EVIDENCE/EL19A_WO90191_TRACE_V1.md",
+      "evidence_git_blob_sha": "bc44d48b18393e0b9ef16dd2a50ef5b7a905a4e9",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "work_order": "WO90192",
+      "addresses": [
+        "0x10266",
+        "0x10D42"
+      ],
+      "established": "sub_66CDC/sub_22E7C uses saturated U16[FFFF1000]*0x51; 0x8CCA.bit1 gates paired lookups; results store at FFFF10F6/FFFF1486; reachable 16-entry windows identical.",
+      "unresolved": [
+        "physical function and units",
+        "bytes beyond reachable index 15 at 0x10D42 are outside this callsite"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "evidence_path": "EVIDENCE/EL19A_WO90192_TRACE_V1.md",
+      "evidence_git_blob_sha": "800685421a6c418e60ce24ebf8b96824ef6a39c8",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
     }
   ],
   "promotion_record": {
@@ -1158,7 +1345,7 @@
     "previous_successful_run_id": 47675287491,
     "previous_successful_xml_blob": "57c5057010b016c848c236ccd24cb1b21fbe9039",
     "current_xml_blob": "33f995d41f6b94c2b0a39ce4da43b4d2b1159696",
-    "note": "Prior PASS applies to XML blob 93157454000d2dad73558b7b63b6638d7aec9c18. New comment-only V8 XML blob 33f995d41f6b94c2b0a39ce4da43b4d2b1159696 requires the three mandatory validation commands on the final main commit.",
+    "note": "Prior PASS applies to XML blob 93157454000d2dad73558b7b63b6638d7aec9c18 only. Current comment-updated V8 XML blob 33f995d41f6b94c2b0a39ce4da43b4d2b1159696 requires the mandatory audit, exporter unit tests and work-order registry validation.",
     "last_successful_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47676481700",
     "validated_commit": "66244ebb4efe0da05e968def32467c1f9e4f97b1",
     "validated_xml_blob": "93157454000d2dad73558b7b63b6638d7aec9c18",
@@ -1389,9 +1576,75 @@
         "root": "0x102FC",
         "evidence": "EVIDENCE/EL19A_WO90193_TRACE_V1.md",
         "sha": "8d6203bde2659cb9b0d2eba5856adf7faa1873f8"
+      },
+      {
+        "wo": "WO90150",
+        "root": "0x0DE6E / 0x0E2ED",
+        "evidence": "EVIDENCE/EL19A_WO90150_TRACE_V1.md",
+        "sha": "904377ea653efb25fc393a566dcf682909663b02"
+      },
+      {
+        "wo": "WO90183",
+        "root": "0x0F2A6 / 0x0F39E",
+        "evidence": "EVIDENCE/EL19A_WO90183_TRACE_V1.md",
+        "sha": "8003cd0b1a10f3341e541e55b915cdf9551180c8"
+      },
+      {
+        "wo": "WO90184",
+        "root": "0x0F4C2",
+        "evidence": "EVIDENCE/EL19A_WO90184_TRACE_V1.md",
+        "sha": "e5659e6d75a47e12d46ea515f3849418031f838a"
+      },
+      {
+        "wo": "WO90185",
+        "root": "0x0F536 (alternate base 0x0F52E)",
+        "evidence": "EVIDENCE/EL19A_WO90185_TRACE_V1.md",
+        "sha": "77e608c6e774e494002fc9531e337389a4423381"
+      },
+      {
+        "wo": "WO90186",
+        "root": "0x0F6D2",
+        "evidence": "EVIDENCE/EL19A_WO90186_TRACE_V1.md",
+        "sha": "518046edf8cdfec29384839e85788712815ac264"
+      },
+      {
+        "wo": "WO90187",
+        "root": "0x0F8BE / 0x14FDC / 0x14FFC",
+        "evidence": "EVIDENCE/EL19A_WO90187_TRACE_V1.md",
+        "sha": "7abe6a9b2b654d4f0336b75c963e13ee3dcb9e33"
+      },
+      {
+        "wo": "WO90188",
+        "root": "0x0FC90",
+        "evidence": "EVIDENCE/EL19A_WO90188_TRACE_V1.md",
+        "sha": "72033d33c3b82ecf04eb7a9d033e29e8eaba168a"
+      },
+      {
+        "wo": "WO90189",
+        "root": "0x0FEE0",
+        "evidence": "EVIDENCE/EL19A_WO90189_TRACE_V1.md",
+        "sha": "b8b46a8fa389b41822636f004528ecb87d21b8e8"
+      },
+      {
+        "wo": "WO90190",
+        "root": "0x1007E / 0x1008E",
+        "evidence": "EVIDENCE/EL19A_WO90190_TRACE_V1.md",
+        "sha": "af3c8e2243bba6c6fae20907a18d2857018a8b0f"
+      },
+      {
+        "wo": "WO90191",
+        "root": "0x100DE",
+        "evidence": "EVIDENCE/EL19A_WO90191_TRACE_V1.md",
+        "sha": "bc44d48b18393e0b9ef16dd2a50ef5b7a905a4e9"
+      },
+      {
+        "wo": "WO90192",
+        "root": "0x10266 / 0x10D42",
+        "evidence": "EVIDENCE/EL19A_WO90192_TRACE_V1.md",
+        "sha": "800685421a6c418e60ce24ebf8b96824ef6a39c8"
       }
     ],
-    "disposition": "46 closed Tier-A reports folded by comment/provenance only; raw cell scaling, verified geometry and unresolved physical units are preserved. WO90146/90148/90149 report files remain excluded because their structured WOs are IN_PROGRESS; WO90216 is represented only by its final CLOSED report.",
+    "disposition": "46 closed Tier-A reports folded by comment/provenance only; raw cell scaling, verified geometry and unresolved physical units are preserved. WO90146/90148/90149 remain excluded because their structured WOs are IN_PROGRESS; WO90216 is represented only by its final CLOSED report.",
     "total_closed_at_scan": 46,
     "previously_folded": [
       "WO90147",
