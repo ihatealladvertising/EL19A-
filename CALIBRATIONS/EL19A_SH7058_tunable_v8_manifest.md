@@ -14,7 +14,7 @@
 
 ## Structural and scaling inventory
 
-| Measure | V7 baseline | V8 initial checkpoint |
+| Measure | V7 baseline | V8 current checkpoint |
 |---|---:|---:|
 | Calibration roots | 321 | 323 |
 | Child axes | 348 | 350 |
@@ -69,7 +69,7 @@ Intake matrix and evidence pins: `EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md`.
 
 - **Ignition family `0x09B2E/0x09C2E/0x09DAE`:** V7 already contains the three working `[P]` candidate-family objects, target-derived load/RPM axes, and raw U8 cells. This V8 increment does not demote or rename them. It also does not reinstate a degrees conversion: FND-000030 supports family correspondence, while FND-000032 / WO90063 document target reader mechanics and raw intermediate outputs, not final ignition advance degrees. Donor-derived family/unit provenance remains `is_target_proof=false`.
 - **`0x0DE6E` / `mADVPIAT`:** promoted as a provisional same-SH7058 consensus label and functional category, with `is_target_proof=false`; raw UBYTE values retained and donor `deg` units not transferred.
-- **Fuel / K-mult / injector latency:** `EVIDENCE/EL19A_WO90041_RESIDUAL_SCOPE_AUDIT_V1.md` does not establish injector pulse width, fuel quantity, target AFR, K-value or injector dead-time. The transient lookup families remain candidates; do not use donor labels as target proof or repeat the completed negative scans. WO90221 owns the Tier-B review.
+- **Fuel / K-mult / injector latency:** `EVIDENCE/EL19A_WO90041_RESIDUAL_SCOPE_AUDIT_V1.md` does not establish injector pulse width, fuel quantity, target AFR, K-value or injector dead-time. The transient lookup families remain candidates; do not use donor labels as target proof or repeat the completed negative scans. WO90221's bounded Tier-B review is CLOSED; do not repeat its completed negative searches without new evidence.
 - **M4R:** no EMS3110 `id_knks_thd_add` shape-only label, scaling or conversion is imported.
 
 ## Tier-B WO90221 — fuel residual review and coolant plausibility correction
@@ -109,7 +109,7 @@ A dedicated workflow `.github/workflows/el19a-tunable-validation.yml` has been a
 2. `python3 -m unittest tools/test_romraider_xml_export.py`.
 3. `python3 tools/wo_registry.py validate`.
 
-**Validation status:** PENDING — the current XML blob `5887ca08b5886cf094f8a78165fe12b46a465f52` includes the separate `0x0F02C` floor lookup and has an earlier successful run on the same XML (see next entry in the JSON manifest); the WO90221 closeout and manifest updates require a fresh full run.
+**Validation status:** PASS — current V8 blob `5887ca08b5886cf094f8a78165fe12b46a465f52` validated in GitHub Actions run [47672024072](https://github.com/ihatealladvertising/EL19A-/actions/runs/47672024072) on `main` HEAD `cc082a92eab151896052d21a1b6944fe3cef9c2c`. Audit: 323 tables, 350 axes, `errors=0`, `swapped=0`, `valid=True`; XML-export tests PASS (22); work-order registry PASS. Revalidate after every later V8 or Tier-B change.
 
 ## WO90221 residual fuel subsystem increment — 2026-12-06
 
