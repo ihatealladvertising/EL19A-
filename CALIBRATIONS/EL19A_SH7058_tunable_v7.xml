@@ -12,7 +12,7 @@
       <endian>Big</endian>
       <filesize>1024kb</filesize>
     </romid>
-    <!-- EL19A SH7058 Tunable Definition V7 | VERSA f501.bin (SHA256=bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a) | 316 calibration objects | 343 axes | 659 inline scaling elements | ignition-family maps restored as three raw UBYTE placements; PID-derived axis display scales applied only to proven vectors; D8D6/DAB6 structural hold excluded -->
+    <!-- EL19A SH7058 Tunable Definition V7 | VERSA f501.bin (SHA256=bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a) | 321 calibration objects | 348 axes | 669 inline scaling elements | ignition-family maps restored as three raw UBYTE placements; PID-derived axis display scales applied only to proven vectors; D8D6/DAB6 structural hold excluded -->
     <table name="[P] Candidate Ignition Map Family (9B2E)" category="Ignition Timing//Candidate Family" type="3D" scaling="Raw_UBYTE" storageaddress="0x09B2E" storagetype="uint8" endian="big" sizex="16" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Absolute Load (%)" type="X Axis" scaling="Axis_Abs_Load_x200_255" storageaddress="0x0E4AC" storagetype="uint8" endian="big" sizex="16">
