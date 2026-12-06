@@ -11,6 +11,7 @@ Private repository for the Nissan EL19A / SH7058 ECU reverse-engineering project
 - ROM base: `0x00000000`
 
 ## Current project pointers
+- [Evidence library index](EVIDENCE/README.md)
 - [Project state](PROJECT_STATE.md)
 - [Operational work-order control — single source of truth](CONTROL/active_work_orders.md)
 - [Current worker protocol](CONTROL/WORKER_PROTOCOL.md)
