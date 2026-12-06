@@ -60,7 +60,7 @@ def _metadata(path: pathlib.Path) -> Dict[str, str]:
     }
 
 
-def _iter_text_files(root: pathlib.Path) -> Iterable[tuple[pathlib.Path, str]]:
+def _iter_text_files(root: pathlib.Path, counters: Optional[Dict[str, int]] = None) -> Iterable[tuple[pathlib.Path, str]]:
     for path in sorted(root.rglob("*")):
         if not path.is_file():
             continue
@@ -78,6 +78,8 @@ def _iter_text_files(root: pathlib.Path) -> Iterable[tuple[pathlib.Path, str]]:
         except OSError:
             continue
         if b"\x00" in data:
+            if counters is not None:
+                counters["skipped_binary_files"] = counters.get("skipped_binary_files", 0) + 1
             continue
         try:
             yield path, data.decode("utf-8")
@@ -118,9 +120,9 @@ def build_audit(repo_root: pathlib.Path) -> Dict[str, Any]:
             })
 
     scanned_files = 0
-    skipped_binary_files = 0
+    scan_counters: Dict[str, int] = {"skipped_binary_files": 0}
     unknown_mentions: Dict[str, List[Dict[str, Any]]] = {}
-    for path, content in _iter_text_files(root):
+    for path, content in _iter_text_files(root, scan_counters):
         scanned_files += 1
         relpath = path.relative_to(root).as_posix()
         for line_no, line in enumerate(content.splitlines(), start=1):
@@ -138,6 +140,9 @@ def build_audit(repo_root: pathlib.Path) -> Dict[str, Any]:
                 elif relpath != target["path"]:
                     target["mentions"].append(mention)
 
+    duplicates = {
+        wo_id: paths for wo_id, paths in duplicate_ids.items() if len(paths) > 1
+    }
     work_orders: List[Dict[str, Any]] = []
     root_migration_candidates: List[str] = []
     nonclosed_archived: List[str] = []
@@ -147,7 +152,9 @@ def build_audit(repo_root: pathlib.Path) -> Dict[str, Any]:
         target["inbound_reference_count"] = len(mentions)
         target["inbound_file_count"] = len(inbound_paths)
         target["inbound_paths"] = inbound_paths
-        if target["archived"] and target["status"] != "CLOSED":
+        if wo_id in duplicates:
+            target["migration_class"] = "DUPLICATE_ID"
+        elif target["archived"] and target["status"] != "CLOSED":
             target["migration_class"] = "ARCHIVED_NON_CLOSED"
             nonclosed_archived.append(wo_id)
         elif target["archived"]:
@@ -161,9 +168,6 @@ def build_audit(repo_root: pathlib.Path) -> Dict[str, Any]:
             root_migration_candidates.append(wo_id)
         work_orders.append(target)
 
-    duplicates = {
-        wo_id: paths for wo_id, paths in duplicate_ids.items() if len(paths) > 1
-    }
     summary = {
         "root_work_orders": sum(not item["archived"] for item in work_orders),
         "archived_work_orders": sum(item["archived"] for item in work_orders),
@@ -177,7 +181,7 @@ def build_audit(repo_root: pathlib.Path) -> Dict[str, Any]:
         ),
         "nonclosed_archived_work_orders": len(nonclosed_archived),
         "scanned_text_files": scanned_files,
-        "skipped_binary_files": skipped_binary_files,
+        "skipped_binary_files": scan_counters["skipped_binary_files"],
         "unknown_wo_ids_mentioned": len(unknown_mentions),
         "duplicate_wo_ids": len(duplicates),
     }
