@@ -7,8 +7,8 @@
 ## Lineage and structural result
 
 - Source: `EL19A_SH7058_tunable_v6.xml` (316 top-level calibration objects; v1–v6 preserved).
-- Output: `EL19A_SH7058_tunable_v7.xml` (317 top-level calibration objects, 344 axes, 661 inline scaling declarations; zero root-level scaling declarations).
-- This successor preserves all 316 v6 roots, changes seven axis views, neutralizes one stale root title, and adds one raw 8-entry direct-index vector at `0x10BAE`; all other existing calibration payloads and geometry are preserved.
+- Output: `EL19A_SH7058_tunable_v7.xml` (318 top-level calibration objects, 345 axes, 663 inline scaling declarations; zero root-level scaling declarations).
+- This successor preserves all 316 v6 roots, changes seven axis views, neutralizes one stale root title, adds raw 8-entry vectors at `0x10BAE` and `0x10BD8`, and reclassifies the target-read `0x10BC8` data vector from M4R-only quarantine to raw target evidence; all other existing calibration payloads and geometry are preserved.
 - v6 remains byte-for-byte unchanged.
 
 ## Mandatory query-domain corrections
@@ -30,4 +30,4 @@
 
 ## Regression
 
-The V7 regression asserts all six raw-axis corrections, the `0x0A552` ×4 raw-query-coordinate scaling, retention of unaffected RPM/display domains and ignition-family objects, object-count preservation, the neutralized `0x0A0E2` title, and strict RomRaider XML validation. The axis-only V7 revision passed in GitHub Actions run #477 (ID `47589452145`). The current revision adds `0x10BAE` and corresponding regression coverage; its CI validation is pending. This is not a fresh real-ROM `xml-audit`; target-ROM audit remains a separate follow-up. RomRaider desktop GUI import remains unverified.
+The V7 regression asserts all six raw-axis corrections, the `0x0A552` ×4 raw-query-coordinate scaling, retention of unaffected RPM/display domains and ignition-family objects, object-count preservation, the neutralized `0x0A0E2` title, and strict RomRaider XML validation. The axis-only V7 revision passed in GitHub Actions run #477 (ID `47589452145`). The current revision adds `0x10BAE`, reclassifies `0x10BC8`, and adds raw `0x10BD8`, with corresponding regression coverage; its CI validation is pending. This is not a fresh real-ROM `xml-audit`; target-ROM audit remains a separate follow-up. RomRaider desktop GUI import remains unverified.
