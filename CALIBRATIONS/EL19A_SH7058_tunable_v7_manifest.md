@@ -23,7 +23,7 @@
 
 - WO90088 / WO90089: dimension-specific axis-domain reconciliation and the FFFF85A4 constant-255 correction.
 - WO90090 / WO90091: helper multipliers are query-coordinate transforms; the CD56 / 11FC4 row/column assignments use V2 registers. Unresolved FFFF13D8 / FFFF196C producers remain unresolved and are not borrowed by analogy.
-- WO90043: mandatory V7 correction handoff.
+- WO90043: mandatory V7 correction handoff; FND-000042 additionally confirms `0x10146` as an all-FFFF threshold sentinel retained raw/non-tunable, with a two-value effective threshold and no physical units promoted.
 - The fixed-255 writer's global alternate-writer completeness, callback execution conditions and snapshot freshness/order remain open. This release does not claim every runtime read of FFFF85A4 is always 0xFF.
 - No M4R symbol, unit or conversion is promoted.
 - RomRaider desktop GUI import has not been performed.
