@@ -1,0 +1,2 @@
+item	address_or_pc	verified_value	interpretation	status
+UNM_079	0x09534–0x09535	UWORD_BE target=0x4937; donor=0x46A1	Actual reads sub_36012@0x36054/0x3606C; sub_69B24@0x69B3E/0x69C10; sub_831DC@0x833D6. Pointer literal off_361B8@0x361B8 is not a read; sub_36166 is not a reader. Sinks FFFF857C/FFFF8570/FFFF855E/FFFF1CB7	CONFIRMED
