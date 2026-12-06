@@ -1,0 +1,160 @@
+{
+  "schema": "el19a-tunable-v8-manifest-v1",
+  "version": "V8",
+  "status": "IN_PROGRESS",
+  "created_date": "2026-12-06",
+  "target": {
+    "ecu": "EL19A",
+    "engine": "MR18DE",
+    "processor": "SH7058",
+    "fid": "8CMCKRN5",
+    "rom_path": "VERSA f501.bin",
+    "rom_size_bytes": 1048576,
+    "endian": "big",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "source": {
+    "path": "CALIBRATIONS/EL19A_SH7058_tunable_v7.xml",
+    "git_blob_sha": "88ef1f4490a7ca061d822a341d8183556df34e52"
+  },
+  "output": {
+    "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8.xml",
+    "git_blob_sha": "0092ebeb0a556958741aed4456ff190d0434f056"
+  },
+  "structural_counts": {
+    "calibration_roots": 321,
+    "axes": 348,
+    "inline_scaling_elements": 669,
+    "raw_scaled_roots": 311,
+    "non_raw_scaled_roots": 10,
+    "consensus_or_provisional_roots": 72,
+    "consensus_or_provisional_raw_scaled_roots": 71,
+    "consensus_or_provisional_non_raw_scaled_roots": 1
+  },
+  "change_set": {
+    "xmlid_updated_from": "EL19A_8CMCKRN5_SH7058_TUNABLE_V7",
+    "xmlid_updated_to": "EL19A_8CMCKRN5_SH7058_TUNABLE_V8",
+    "root_names_and_scalings_unchanged": true,
+    "geometry_and_axis_data_changed": false,
+    "table_cell_conversions_changed": false,
+    "evidence_comments_added": [
+      "0x083B8 / WO90147",
+      "0x0E590 / WO90154"
+    ]
+  },
+  "tier_model": {
+    "tier_a": {
+      "range": "WO90146-WO90219",
+      "execution": "RECORD_ONLY",
+      "xml_policy": "no XML edits by local micro-trace agents",
+      "ingestion": "fold closed trace evidence into V8+",
+      "lifecycle_changed": false
+    },
+    "tier_b": {
+      "WO90220": {
+        "status": "IN_PROGRESS",
+        "owner": "chatgpt-integrator-wo90220-20261206",
+        "focus": "V8 integration and consensus promotion"
+      },
+      "WO90221": {
+        "status": "OPEN",
+        "focus": "Fuel, K-multiplier and injector latency"
+      },
+      "WO90222": {
+        "status": "OPEN",
+        "focus": "Rev/speed limiters and 97 EL13A-diff scalars"
+      },
+      "WO90223": {
+        "status": "OPEN",
+        "focus": "VTC/MAF and CVT pruning"
+      }
+    }
+  },
+  "evidence_provenance": [
+    {
+      "address": "0x083B8",
+      "work_order": "WO90147",
+      "evidence_path": "EVIDENCE/EL19A_WO90147_TRACE_V1.md",
+      "evidence_git_blob_sha": "863702f62b34445abda2b9aaa85cd63f55553a22",
+      "established": "Direct target U8 read at PC 0x09BF4C; byte 0x14",
+      "unresolved": [
+        "upstream gate semantics",
+        "first meaningful consumer",
+        "engineering unit"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": true
+    },
+    {
+      "address": "0x0E590",
+      "work_order": "WO90154",
+      "evidence_path": "EVIDENCE/EL19A_WO90154_TRACE_V1.md",
+      "evidence_git_blob_sha": "5125f4869b251af93d59363debab264316f9dd84",
+      "established": "Eight-entry U8 response vector read through sub_22DF8 using U8 query RAM FFFF84B8",
+      "retained_axis": "Static raw grid 0,32,64,96,128,160,192,224",
+      "unresolved": [
+        "physical query domain",
+        "result consumer",
+        "engineering unit"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": true
+    },
+    {
+      "addresses": [
+        "0x09B2E",
+        "0x09C2E",
+        "0x09DAE"
+      ],
+      "candidate": "Ignition map-family correspondence",
+      "sources": [
+        "FND-000030",
+        "FND-000032",
+        "WO90063",
+        "REC-000045"
+      ],
+      "target_cell_scaling": "Raw_UBYTE",
+      "donor_degrees_conversion_transferred": false,
+      "unresolved": [
+        "final map value semantic",
+        "actuator-level advance identity"
+      ],
+      "is_target_proof": false
+    },
+    {
+      "address": "0x0DE6E",
+      "candidate": "mADVPIAT exact 16-byte axis-vector donor match",
+      "sources": [
+        "FND-000022",
+        "REC-000025",
+        "WO65324",
+        "paired V6 A2L/HEX",
+        "Juke A2L/S19"
+      ],
+      "donor_units_transferred": false,
+      "unresolved": [
+        "donor physical label/unit applicability"
+      ],
+      "is_target_proof": false
+    }
+  ],
+  "promotion_record": {
+    "new_cell_scaling_promotions_in_this_checkpoint": [],
+    "reason": "The two closed Tier-A results establish target read mechanics but no new physical units. Existing non-raw scalings and provisional consensus objects are preserved. Tier-B reviews will add supported scaling/name/category promotions as evidence converges.",
+    "prohibited_cross_architecture_candidate": "M4R EMS3110 id_knks_thd_add shape-only match"
+  },
+  "validation": {
+    "workflow_path": ".github/workflows/el19a-tunable-validation.yml",
+    "required_commands": [
+      "python3 tools/nissan_sh705x_workbench.py xml-audit --xml CALIBRATIONS/EL19A_SH7058_tunable_v8.xml --rom \"VERSA f501.bin\" --reader-source CALIBRATIONS/EL19A_M4R_master_tree_reader_source.json",
+      "python3 -m unittest tools/test_romraider_xml_export.py",
+      "python3 tools/wo_registry.py validate"
+    ],
+    "required_xml_audit_result": {
+      "errors": 0,
+      "swapped": 0,
+      "valid": true
+    },
+    "status": "PENDING_GITHUB_ACTIONS"
+  }
+}

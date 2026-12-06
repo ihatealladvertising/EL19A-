@@ -1,0 +1,69 @@
+# EL19A SH7058 Tunable V8 — Two-Tier integration checkpoint
+
+**Status:** IN_PROGRESS — first additive V8 checkpoint, 2026-12-06  
+**Target:** Nissan Versa EL19A / MR18DE / SH7058 / FID `8CMCKRN5` / 1 MiB / big-endian  
+**Target ROM SHA-256:** `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`
+
+## Source and output identity
+
+- Source definition: `CALIBRATIONS/EL19A_SH7058_tunable_v7.xml`
+- Source V7 Git blob: `88ef1f4490a7ca061d822a341d8183556df34e52`
+- V8 definition: `CALIBRATIONS/EL19A_SH7058_tunable_v8.xml`
+- V8 Git blob at initial publication: `0092ebeb0a556958741aed4456ff190d0434f056`
+- Work order: `CONTROL/WO90220.md` (IN_PROGRESS; claimed by `chatgpt-integrator-wo90220-20261206`)
+
+## Structural and scaling inventory
+
+| Measure | V7 baseline | V8 initial checkpoint |
+|---|---:|---:|
+| Calibration roots | 321 | 321 |
+| Child axes | 348 | 348 |
+| Inline scalings | 669 | 669 |
+| Root data using `Raw_*` | 311 | 311 |
+| Root data using non-raw scaling | 10 | 10 |
+| `[P]` / `[SH7058-CONSENSUS]` roots | 72 | 72 |
+| Consensus/provisional roots still raw-scaled | 71 | 71 |
+
+The exact root names and root data scaling references are unchanged from V7. This first V8 increment changes the XML identity/banner and adds two trace-result annotations; it does not alter stored geometry, axes, table values, or cell conversions. All existing non-raw scalings and working provisional/consensus objects are retained. Subsequent Tier-B increments must promote cell scalings, units and functional categories when the same-architecture convergence rule is met.
+
+## Closed Tier-A evidence folded into V8
+
+### WO90147 — target threshold at 0x083B8
+
+- Evidence: `EVIDENCE/EL19A_WO90147_TRACE_V1.md`, Git blob `863702f62b34445abda2b9aaa85cd63f55553a22`.
+- Direct U8 read at PC `0x09BF4C`; the raw target byte is `0x14`.
+- The producer/gate context and first meaningful consumer semantics remain unresolved; no physical unit is assigned.
+- V8 keeps `Raw_UBYTE` and adds an adjacent XML comment linking the trace.
+
+### WO90154 — eight-entry response vector at 0x0E590
+
+- Evidence: `EVIDENCE/EL19A_WO90154_TRACE_V1.md`, Git blob `5125f4869b251af93d59363debab264316f9dd84`.
+- Target trace confirms an eight-entry U8 vector read through `sub_22DF8`, queried from U8 RAM `FFFF84B8`.
+- V8 retains the existing eight-point raw query grid `0, 32, ..., 224`; the physical query domain and result consumer remain unresolved.
+- V8 keeps `Raw_UBYTE` and adds an adjacent XML comment linking the trace.
+
+No Tier-A WO status, owner, assignment or record-only guardrail was changed. Only the closed trace results above were consumed in this checkpoint. Continue to fold additional Tier-A results after their evidence files and closed WOs are read back from `main`.
+
+## Consensus and unit boundaries preserved
+
+- **Ignition family `0x09B2E/0x09C2E/0x09DAE`:** V7 already contains the three working `[P]` candidate-family objects, target-derived load/RPM axes, and raw U8 cells. This V8 increment does not demote or rename them. It also does not reinstate a degrees conversion: FND-000030 supports family correspondence, while FND-000032 / WO90063 document target reader mechanics and raw intermediate outputs, not final ignition advance degrees. Donor-derived family/unit provenance remains `is_target_proof=false`.
+- **`0x0DE6E` / `mADVPIAT`:** the 16-byte exact donor vector match is useful axis-vector corroboration; WO65324 explicitly does not transfer the Juke donor's `deg` units. Donor semantic assignment remains `is_target_proof=false`.
+- **Fuel / K-mult / injector latency:** `EVIDENCE/EL19A_WO90041_RESIDUAL_SCOPE_AUDIT_V1.md` does not establish injector pulse width, fuel quantity, target AFR, K-value or injector dead-time. The transient lookup families remain candidates; do not use donor labels as target proof or repeat the completed negative scans. WO90221 owns the Tier-B review.
+- **M4R:** no EMS3110 `id_knks_thd_add` shape-only label, scaling or conversion is imported.
+
+## Two-Tier execution state
+
+- **Tier A:** `WO90146–WO90219` remain local `RECORD_ONLY` / no-XML micro-traces. Open and in-progress records are not cancelled, duplicated, edited or used as blockers.
+- **Tier B:** `WO90220` is IN_PROGRESS; `WO90221`, `WO90222` and `WO90223` are OPEN and independently claimable. No `depends_on` execution gates were introduced.
+- `WO90221`: Fuel / K-multiplier / injector latency.
+- `WO90222`: Rev/speed limiters and the 97 EL13A-diff scalars.
+- `WO90223`: VTC / MAF and CVT applicability pruning.
+
+## Required validation
+
+A dedicated workflow `.github/workflows/el19a-tunable-validation.yml` has been added to run:
+1. `python3 tools/nissan_sh705x_workbench.py xml-audit --xml CALIBRATIONS/EL19A_SH7058_tunable_v8.xml --rom "VERSA f501.bin" --reader-source CALIBRATIONS/EL19A_M4R_master_tree_reader_source.json` — assert `errors=0`, `swapped=0`, `valid=True`.
+2. `python3 -m unittest tools/test_romraider_xml_export.py`.
+3. `python3 tools/wo_registry.py validate`.
+
+**Validation status:** PENDING the new GitHub Actions run. Do not interpret publication or workflow creation as a passing test. The V8 work order remains IN_PROGRESS until actual run results, Tier-B reviews, subsequent XML increments and readbacks are complete.
