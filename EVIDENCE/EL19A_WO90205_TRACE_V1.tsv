@@ -1,0 +1,2 @@
+WO90205	0x10BD8	0x0006C050	sub_22F54 lookup (paired with 0x10BC8)	query UWORD FFFF855E	sink r8+0x402 (UWORD)	CONFIRMED
+WO90205	0x10BD8	0x000C07C4	sub_22F54 lookup (paired with 0x10BC8)	query computed UWORD (clamped)	sink FFFF2A76/FFFF2A78 (UWORD)	CONFIRMED
