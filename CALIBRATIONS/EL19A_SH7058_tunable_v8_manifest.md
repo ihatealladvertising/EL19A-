@@ -242,3 +242,23 @@ The three ignition maps `0x09B2E/0x09C2E/0x09DAE` retain the full-byte reversibl
 - **Work-Order Inbound Reference Audit:** run **47694233905 — SUCCESS**.
 - Structural audit: **323 tables / 350 axes**, zero XML errors, zero swapped objects, valid true. Exporter tests and work-order registry validation both passed.
 - The validation applies to the exact XML blob above. This manifest/WO checkpoint update does not alter XML bytes or the validated V8 XML blob.
+
+
+## Tier-B throttle-flow potential family promotion — 2026-12-06
+
+**Disposition:** four existing V8 objects promoted to provisional `[P]` / `[SH7058-CONSENSUS]` display names and units. `is_target_proof=false` remains in all four JSON provenance records.
+
+| EL19A address | Donor symbol | Target role retained | V8 display |
+|---|---|---|---|
+| `0x10EEA` | `mTTGADNV` | Reciprocal main-vector / breakpoint vector | `x*3.90625e-11` cm**2/rp |
+| `0x1100A` | `mTTQH0ST` | Main vector, reciprocal breakpoint use | `x*0.001525879` % |
+| `0x10F2A` | `mTTGADNVH` | Reciprocal main-vector / breakpoint vector | `x*6.25e-10` cm**2/rp |
+| `0x1104A` | `mTTQH0STH` | Main vector, reciprocal breakpoint use | `x*0.001525879` % |
+
+**Why this crosses the Tier-B consensus threshold:** V6 SH7058 and Juke/X12C SH7058 A2Ls independently declare matching 32-point UWORD curves and their AXIS_PTS partners, with the same raw payloads, widths, units and numerical conversion coefficients. The EL19A target payloads match each named donor payload byte-for-byte, and its `sub_22FAC` call records pair the exact addresses with the matching main/breakpoint register roles. CF48D contributes compatible family-name corroboration for the two curve vectors; it does not contribute their scaling definitions.
+
+**RAT_FUNC direction handled correctly:** ASAM specifies `COEFFS` as physical-to-internal, `INT=f(PHYS)`. The RomRaider display is the inverse: the curves use `x*0.001525879` %, the low-flow axis uses `x*3.90625e-11` cm**2/rp, and the high-flow axis uses `x*6.25e-10` cm**2/rp. Write-back expressions are the corresponding reciprocal divisors. See <https://www.asam.net/standards/detail/mcd-2-mc/wiki/>.
+
+**Limits preserved:** the EL19A target uses both vectors in reciprocal lookup directions; V8 retains both linked table views rather than describing either vector as axis-only. Query producers, first meaningful response consumers and actuator/physical endpoint remain unresolved. WO90209 reports only the 0x10EEA first call prefix; WO90212 reports only the 0x1100A first call prefix. The 32-point full extents and exact payload identities come from the independent WO65324 crosswalk and Stage-3 target inventory; neither Tier-A report is overclaimed for the other addresses. No M4R EMS3110 lead is used.
+
+Evidence dossier: `EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md`.

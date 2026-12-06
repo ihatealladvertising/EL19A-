@@ -19,7 +19,7 @@
   },
   "output": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8.xml",
-    "git_blob_sha": "33f995d41f6b94c2b0a39ce4da43b4d2b1159696"
+    "git_blob_sha": "PENDING_NEW_XML_BLOB"
   },
   "structural_counts": {
     "calibration_roots": 323,
@@ -78,7 +78,11 @@
       "0x1008E / WO90190",
       "0x100DE / WO90191",
       "0x10266 / WO90192",
-      "0x10D42 / WO90192"
+      "0x10D42 / WO90192",
+      "0x10EEA / mTT throttle-flow pair",
+      "0x10F2A / mTT throttle-flow pair",
+      "0x1100A / mTT throttle-flow pair",
+      "0x1104A / mTT throttle-flow pair"
     ],
     "axis_assignment_changes": [
       {
@@ -99,7 +103,11 @@
       "0x0DE6E",
       "0x09B2E",
       "0x09C2E",
-      "0x09DAE"
+      "0x09DAE",
+      "0x10EEA",
+      "0x10F2A",
+      "0x1100A",
+      "0x1104A"
     ],
     "root_cell_scalings_unchanged": false,
     "new_cell_scaling_promotions": [
@@ -165,6 +173,70 @@
           "bit7 meaning unresolved; full-byte affine transform is used to retain bit7",
           "exact per-map subtype is unassigned",
           "donor COMPU_METHOD is consensus display provenance, not target proof"
+        ]
+      },
+      {
+        "address": "0x10EEA",
+        "scaling": "P_ThrottleFlowPerRev_x3p90625e_11",
+        "display_expression": "x*3.90625e-11",
+        "inverse_expression": "x/3.90625e-11",
+        "units": "cm**2/rp",
+        "confidence": "SH7058_CONSENSUS",
+        "evidence_report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+        "is_target_proof": false,
+        "limitations": [
+          "query-domain producers unresolved",
+          "first meaningful downstream response consumer unresolved",
+          "no actuator or physical-response endpoint proven",
+          "reciprocal main/breakpoint use preserved rather than asserting one-way axis-only role"
+        ]
+      },
+      {
+        "address": "0x10F2A",
+        "scaling": "P_ThrottleFlowPerRevHigh_x6p25e_10",
+        "display_expression": "x*6.25e-10",
+        "inverse_expression": "x/6.25e-10",
+        "units": "cm**2/rp",
+        "confidence": "SH7058_CONSENSUS",
+        "evidence_report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+        "is_target_proof": false,
+        "limitations": [
+          "query-domain producers unresolved",
+          "first meaningful downstream response consumer unresolved",
+          "no actuator or physical-response endpoint proven",
+          "reciprocal main/breakpoint use preserved rather than asserting one-way axis-only role"
+        ]
+      },
+      {
+        "address": "0x1100A",
+        "scaling": "P_ThrottleFlowPotential_Percent_x0p001525879",
+        "display_expression": "x*0.001525879",
+        "inverse_expression": "x/0.001525879",
+        "units": "%",
+        "confidence": "SH7058_CONSENSUS",
+        "evidence_report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+        "is_target_proof": false,
+        "limitations": [
+          "query-domain producers unresolved",
+          "first meaningful downstream response consumer unresolved",
+          "no actuator or physical-response endpoint proven",
+          "reciprocal main/breakpoint use preserved rather than asserting one-way axis-only role"
+        ]
+      },
+      {
+        "address": "0x1104A",
+        "scaling": "P_ThrottleFlowPotential_Percent_x0p001525879",
+        "display_expression": "x*0.001525879",
+        "inverse_expression": "x/0.001525879",
+        "units": "%",
+        "confidence": "SH7058_CONSENSUS",
+        "evidence_report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+        "is_target_proof": false,
+        "limitations": [
+          "query-domain producers unresolved",
+          "first meaningful downstream response consumer unresolved",
+          "no actuator or physical-response endpoint proven",
+          "reciprocal main/breakpoint use preserved rather than asserting one-way axis-only role"
         ]
       }
     ],
@@ -1206,6 +1278,252 @@
       "evidence_git_blob_sha": "800685421a6c418e60ce24ebf8b96824ef6a39c8",
       "is_target_proof": false,
       "integration_disposition": "RECORD_ONLY trace facts; adjacent XML comment/provenance only; no semantic name, unit, axis or scaling promotion"
+    },
+    {
+      "address": "0x10EEA",
+      "candidate": "[P] mTTGADNV — Throttle Flow Potential Vector (reciprocal data/axis use)",
+      "functional_category": "Airflow//Throttle Flow Potential (SH7058 Consensus; Provisional)",
+      "xml_scaling": "P_ThrottleFlowPerRev_x3p90625e_11",
+      "display_expression": "x*3.90625e-11",
+      "inverse_expression": "x/3.90625e-11",
+      "units": "cm**2/rp",
+      "confidence": "SH7058_CONSENSUS",
+      "is_target_proof": false,
+      "evidence_path": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+      "evidence_sources": [
+        "V6 SH7058 mTTGADNV AXIS_PTS",
+        "Juke/X12C SH7058 mTTGADNV AXIS_PTS",
+        "EL19A exact non-constant payload and geometry",
+        "EL19A sub_22FAC reciprocal lookup roles at 0x68F46/0x6904A and paired curve calls"
+      ],
+      "donors": [
+        {
+          "family": "V6 SH7058",
+          "path": "EVIDENCE/64811000p2_m.a2l",
+          "sha256": "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88",
+          "symbol": "mTTGADNV",
+          "kind": "AXIS_PTS",
+          "address": "0x0000F2BE",
+          "element": "UWORD",
+          "count": 32,
+          "compu_method": "COMP_0303_S",
+          "coeffs": "0 1 0 0 0 3.90625E-11",
+          "unit": "cm**2/rp"
+        },
+        {
+          "family": "Juke/X12C SH7058",
+          "path": "EVIDENCE/RFCC_2XHK19BDF1.a2l",
+          "sha256": "0ad173da11676ef6504bfde507f4c172c45ca3adda1d466a6b13dd61ee5a5d9d",
+          "symbol": "mTTGADNV",
+          "kind": "AXIS_PTS",
+          "address": "0x00015130",
+          "element": "UWORD",
+          "count": 32,
+          "compu_method": "COMP_0028_S",
+          "coeffs": "0 1 0 0 0 3.90625E-11",
+          "unit": "cm**2/rp"
+        }
+      ],
+      "target": {
+        "address": "0x10EEA",
+        "geometry": "32x1 UWORD_BE",
+        "byte_length": 64,
+        "payload_sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
+        "paired_address": "0x1100A",
+        "target_callpcs": [
+          "0x68F46",
+          "0x6904A"
+        ],
+        "helper": "sub_22FAC",
+        "target_role": "reciprocal main-vector role and breakpoint vector"
+      },
+      "unresolved": [
+        "physical query producer",
+        "first meaningful downstream consumer",
+        "physical response/actuator endpoint"
+      ],
+      "integration_disposition": "Tier-B [P] same-architecture SH7058 consensus display scaling; retain reciprocal role; not target proof"
+    },
+    {
+      "address": "0x1100A",
+      "candidate": "[P] mTTQH0ST — Throttle Flow Potential Curve",
+      "functional_category": "Airflow//Throttle Flow Potential (SH7058 Consensus; Provisional)",
+      "xml_scaling": "P_ThrottleFlowPotential_Percent_x0p001525879",
+      "display_expression": "x*0.001525879",
+      "inverse_expression": "x/0.001525879",
+      "units": "%",
+      "confidence": "SH7058_CONSENSUS",
+      "is_target_proof": false,
+      "evidence_path": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+      "donors": [
+        {
+          "family": "V6 SH7058",
+          "path": "EVIDENCE/64811000p2_m.a2l",
+          "sha256": "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88",
+          "symbol": "mTTQH0ST",
+          "kind": "CURVE",
+          "address": "0x0000F3CE",
+          "element": "UWORD",
+          "geometry": "32x1",
+          "axis": "mTTGADNV",
+          "compu_method": "COMP_0146",
+          "coeffs": "0 1 0 0 0 0.001525879",
+          "unit": "%"
+        },
+        {
+          "family": "Juke/X12C SH7058",
+          "path": "EVIDENCE/RFCC_2XHK19BDF1.a2l",
+          "sha256": "0ad173da11676ef6504bfde507f4c172c45ca3adda1d466a6b13dd61ee5a5d9d",
+          "symbol": "mTTQH0ST",
+          "kind": "CURVE",
+          "address": "0x00015330",
+          "element": "UWORD",
+          "geometry": "32x1",
+          "axis": "mTTGADNV",
+          "compu_method": "COMP_0146",
+          "coeffs": "0 1 0 0 0 0.001525879",
+          "unit": "%"
+        }
+      ],
+      "target": {
+        "address": "0x1100A",
+        "geometry": "32x1 UWORD_BE",
+        "byte_length": 64,
+        "payload_sha256": "52a1842db29a8c540df754c3a793c3a714ba343c762c95dac1aa0118c8c1595e",
+        "paired_address": "0x10EEA",
+        "target_callpcs": [
+          "0x68AA8",
+          "0x6B19E",
+          "0x6FBBE"
+        ],
+        "helper": "sub_22FAC",
+        "target_role": "main vector with 0x10EEA breakpoints; reciprocal breakpoint role also observed"
+      },
+      "unresolved": [
+        "physical query producer",
+        "first meaningful downstream consumer",
+        "physical response/actuator endpoint"
+      ],
+      "integration_disposition": "Tier-B [P] same-architecture SH7058 consensus display scaling; preserve raw geometry and reciprocal link; not target proof"
+    },
+    {
+      "address": "0x10F2A",
+      "candidate": "[P] mTTGADNVH — High-Flow Throttle Flow Potential Vector (reciprocal data/axis use)",
+      "functional_category": "Airflow//Throttle Flow Potential (SH7058 Consensus; Provisional)",
+      "xml_scaling": "P_ThrottleFlowPerRevHigh_x6p25e_10",
+      "display_expression": "x*6.25e-10",
+      "inverse_expression": "x/6.25e-10",
+      "units": "cm**2/rp",
+      "confidence": "SH7058_CONSENSUS",
+      "is_target_proof": false,
+      "evidence_path": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+      "donors": [
+        {
+          "family": "V6 SH7058",
+          "path": "EVIDENCE/64811000p2_m.a2l",
+          "sha256": "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88",
+          "symbol": "mTTGADNVH",
+          "kind": "AXIS_PTS",
+          "address": "0x0000F2FE",
+          "element": "UWORD",
+          "count": 32,
+          "compu_method": "COMP_0304_S",
+          "coeffs": "0 1 0 0 0 6.25E-10",
+          "unit": "cm**2/rp"
+        },
+        {
+          "family": "Juke/X12C SH7058",
+          "path": "EVIDENCE/RFCC_2XHK19BDF1.a2l",
+          "sha256": "0ad173da11676ef6504bfde507f4c172c45ca3adda1d466a6b13dd61ee5a5d9d",
+          "symbol": "mTTGADNVH",
+          "kind": "AXIS_PTS",
+          "address": "0x00015170",
+          "element": "UWORD",
+          "count": 32,
+          "compu_method": "COMP_0382_S",
+          "coeffs": "0 1 0 0 0 6.25E-10",
+          "unit": "cm**2/rp"
+        }
+      ],
+      "target": {
+        "address": "0x10F2A",
+        "geometry": "32x1 UWORD_BE",
+        "byte_length": 64,
+        "payload_sha256": "f13ca487bdc730b9ffc52b792f59d32b56441f8608cd7074562d70c7b6c7cbe2",
+        "paired_address": "0x1104A",
+        "target_callpcs": [
+          "0x68F54",
+          "0x69058"
+        ],
+        "helper": "sub_22FAC",
+        "target_role": "reciprocal main-vector role and breakpoint vector"
+      },
+      "unresolved": [
+        "physical query producer",
+        "first meaningful downstream consumer",
+        "physical response/actuator endpoint"
+      ],
+      "integration_disposition": "Tier-B [P] same-architecture SH7058 consensus display scaling; retain reciprocal role; not target proof"
+    },
+    {
+      "address": "0x1104A",
+      "candidate": "[P] mTTQH0STH — High-Flow Throttle Flow Potential Curve",
+      "functional_category": "Airflow//Throttle Flow Potential (SH7058 Consensus; Provisional)",
+      "xml_scaling": "P_ThrottleFlowPotential_Percent_x0p001525879",
+      "display_expression": "x*0.001525879",
+      "inverse_expression": "x/0.001525879",
+      "units": "%",
+      "confidence": "SH7058_CONSENSUS",
+      "is_target_proof": false,
+      "evidence_path": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+      "donors": [
+        {
+          "family": "V6 SH7058",
+          "path": "EVIDENCE/64811000p2_m.a2l",
+          "sha256": "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88",
+          "symbol": "mTTQH0STH",
+          "kind": "CURVE",
+          "address": "0x0000F40E",
+          "element": "UWORD",
+          "geometry": "32x1",
+          "axis": "mTTGADNVH",
+          "compu_method": "COMP_0146",
+          "coeffs": "0 1 0 0 0 0.001525879",
+          "unit": "%"
+        },
+        {
+          "family": "Juke/X12C SH7058",
+          "path": "EVIDENCE/RFCC_2XHK19BDF1.a2l",
+          "sha256": "0ad173da11676ef6504bfde507f4c172c45ca3adda1d466a6b13dd61ee5a5d9d",
+          "symbol": "mTTQH0STH",
+          "kind": "CURVE",
+          "address": "0x00015370",
+          "element": "UWORD",
+          "geometry": "32x1",
+          "axis": "mTTGADNVH",
+          "compu_method": "COMP_0146",
+          "coeffs": "0 1 0 0 0 0.001525879",
+          "unit": "%"
+        }
+      ],
+      "target": {
+        "address": "0x1104A",
+        "geometry": "32x1 UWORD_BE",
+        "byte_length": 64,
+        "payload_sha256": "0d27489a9b3e7c3a1f809778d2b1ac914751dbbe2005e9d09a2a7dc818e15563",
+        "paired_address": "0x10F2A",
+        "target_callpcs": [
+          "0x68ACA"
+        ],
+        "helper": "sub_22FAC",
+        "target_role": "main vector with 0x10F2A breakpoints; reciprocal breakpoint role also observed"
+      },
+      "unresolved": [
+        "physical query producer",
+        "first meaningful downstream consumer",
+        "physical response/actuator endpoint"
+      ],
+      "integration_disposition": "Tier-B [P] same-architecture SH7058 consensus display scaling; preserve raw geometry and reciprocal link; not target proof"
     }
   ],
   "promotion_record": {
@@ -1253,6 +1571,50 @@
         "is_target_proof": false,
         "report": "EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md",
         "report_git_blob_sha": "91fbffc6f529e30d3d8795c4f0db6e03909be24a"
+      },
+      {
+        "address": "0x10EEA",
+        "scaling": "P_ThrottleFlowPerRev_x3p90625e_11",
+        "expression": "x*3.90625e-11",
+        "inverse": "x/3.90625e-11",
+        "units": "cm**2/rp",
+        "confidence": "same-architecture V6/Juke SH7058 A2L consensus with EL19A exact target payload and sub_22FAC role correspondence",
+        "is_target_proof": false,
+        "report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+        "report_git_blob_sha": "PENDING_REPORT_BLOB"
+      },
+      {
+        "address": "0x10F2A",
+        "scaling": "P_ThrottleFlowPerRevHigh_x6p25e_10",
+        "expression": "x*6.25e-10",
+        "inverse": "x/6.25e-10",
+        "units": "cm**2/rp",
+        "confidence": "same-architecture V6/Juke SH7058 A2L consensus with EL19A exact target payload and sub_22FAC role correspondence",
+        "is_target_proof": false,
+        "report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+        "report_git_blob_sha": "PENDING_REPORT_BLOB"
+      },
+      {
+        "address": "0x1100A",
+        "scaling": "P_ThrottleFlowPotential_Percent_x0p001525879",
+        "expression": "x*0.001525879",
+        "inverse": "x/0.001525879",
+        "units": "%",
+        "confidence": "same-architecture V6/Juke SH7058 A2L consensus with EL19A exact target payload and sub_22FAC role correspondence",
+        "is_target_proof": false,
+        "report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+        "report_git_blob_sha": "PENDING_REPORT_BLOB"
+      },
+      {
+        "address": "0x1104A",
+        "scaling": "P_ThrottleFlowPotential_Percent_x0p001525879",
+        "expression": "x*0.001525879",
+        "inverse": "x/0.001525879",
+        "units": "%",
+        "confidence": "same-architecture V6/Juke SH7058 A2L consensus with EL19A exact target payload and sub_22FAC role correspondence",
+        "is_target_proof": false,
+        "report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
+        "report_git_blob_sha": "PENDING_REPORT_BLOB"
       }
     ],
     "reason": "The active Dec 5 Shift Tier-B rule promotes convergent same-architecture SH7058 consensus scalings in the working XML while retaining is_target_proof=false. This checkpoint promotes the V6/X12C COMP_0245 raw-minus-64 degree convention to the structurally corresponding EL19A 16x16 ignition-family maps as a provisional display only; target actuator semantics and bit7 meaning remain unresolved.",
@@ -1306,6 +1668,44 @@
         ],
         "is_target_proof": false,
         "report_git_blob_sha": "666499c3e09300b9b8cc0545300214b6fa7501b0"
+      },
+      {
+        "family": "Throttle Flow Potential low/high reciprocal lookup family",
+        "addresses": [
+          "0x10EEA",
+          "0x10F2A",
+          "0x1100A",
+          "0x1104A"
+        ],
+        "symbols": [
+          "mTTGADNV",
+          "mTTQH0ST",
+          "mTTGADNVH",
+          "mTTQH0STH"
+        ],
+        "category": "Airflow//Throttle Flow Potential (SH7058 Consensus; Provisional)",
+        "sources": [
+          "V6 SH7058 A2L",
+          "Juke/X12C SH7058 A2L",
+          "CF48D family-name corroboration",
+          "EL19A exact full-payload/geometry crosswalk",
+          "EL19A sub_22FAC main/breakpoint register-role records"
+        ],
+        "exact_payload_match": true,
+        "donor_COMPU_METHODs": [
+          "COMP_0146",
+          "COMP_0303_S",
+          "COMP_0304_S",
+          "COMP_0028_S",
+          "COMP_0382_S"
+        ],
+        "is_target_proof": false,
+        "unresolved": [
+          "query producers",
+          "downstream response consumer",
+          "actuator/physical endpoint"
+        ],
+        "evidence_report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md"
       }
     ]
   },
@@ -1321,7 +1721,7 @@
       "swapped": 0,
       "valid": true
     },
-    "status": "PASS",
+    "status": "PENDING",
     "metadata_validation_run_id": 47694233970,
     "metadata_validation_status": "PASS",
     "last_successful_run_id": 47694233857,
@@ -1344,8 +1744,8 @@
     "notes": "Run 47672024072 validates the current V8 XML. The first M4R-source audit flagged 14 orientation mismatches; the V8-normalized reader source reconciles the 14 records, and the two true X/Y errors were corrected using WO90091 evidence.",
     "previous_successful_run_id": 47675287491,
     "previous_successful_xml_blob": "57c5057010b016c848c236ccd24cb1b21fbe9039",
-    "current_xml_blob": "33f995d41f6b94c2b0a39ce4da43b4d2b1159696",
-    "note": "PASS applies to exact V8 XML blob 33f995d41f6b94c2b0a39ce4da43b4d2b1159696 on main commit b8e6c19d1103fadbf71cb2aec058a25abe02fe08. Run 47694233857 completed all ROM identity, xml-audit, errors=0/swapped=0/valid=True enforcement, exporter test and registry steps; metadata validation run 47694233970 also passed.",
+    "current_xml_blob": "PENDING_NEW_XML_BLOB",
+    "note": "The prior PASS applies to XML blob 33f995d41f6b94c2b0a39ce4da43b4d2b1159696. The new four-object throttle-flow consensus increment requires the mandatory V8 audit, exporter regression and work-order registry validation.",
     "last_successful_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47676481700",
     "validated_commit": "b8e6c19d1103fadbf71cb2aec058a25abe02fe08",
     "validated_xml_blob": "33f995d41f6b94c2b0a39ce4da43b4d2b1159696",
