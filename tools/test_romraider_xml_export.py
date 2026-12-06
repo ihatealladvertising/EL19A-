@@ -1649,7 +1649,7 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
         self.assertEqual([int(d.text) for d in zero_index.findall("./data")],
                          list(range(8)))
         self.assertEqual(sum(1 for root in new.values()
-                             if root.attrib.get("category") == "System & Non-Tunable // Constant Surfaces"),
+                             if unescape(root.attrib.get("category", "")) == "System & Non-Tunable // Constant Surfaces"),
                          109)
 
         rom_path = Path(__file__).resolve().parent.parent / "VERSA f501.bin"
