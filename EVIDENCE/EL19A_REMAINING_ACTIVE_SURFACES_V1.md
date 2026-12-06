@@ -74,7 +74,7 @@ The rollup of WO90040/WO90041/WO90042 results into `CALIBRATIONS/EL19A_SH7058_tu
 
 ## 7. Unresolved boundaries
 
-1. 48 remaining uncatalogued tables still need callsite xref. `0x10146` is dispositioned by FND-000042; `0x10BAE` is dispositioned by FND-000043/REC-000046 as an 8-entry raw selector vector. The original 168-row TSV and its 50-row baseline count are retained unchanged.
+1. 47 remaining uncatalogued tables still need callsite xref. `0x10146` is dispositioned by FND-000042; `0x10BAE` by FND-000043/REC-000046; and `0x10BC8`/`0x10BD8` by FND-000044/REC-000047. The original 168-row TSV and its 50-row baseline count are retained unchanged.
 2. 97 scalar/flag runs need per-scalar semantic assignment (mostly in known helper families).
 3. V2 XML rollup blocked on WO90042 closure.
 4. VTC/rev-limit/speed-limit/sensor-curve checklist (WO acceptance item 3) not individually verified in this pass; these surfaces are among the uncatalogued tables and scalar runs above and require a dedicated pass.
@@ -95,6 +95,7 @@ This checkpoint reconciles the original 168-row unmapped-target export with curr
 | `0x0B002` | Existing 4×4 inline-indexed UBYTE fixture; do not repeat discovery. | `FND-000028` / WO70033. |
 | `0x0AFF2` | 4×4 UBYTE object is all zero in EL19A; keep quarantined as a constant surface despite all 16 EL13A bytes differing. Both axes are raw in V7 because their query is the FFFF85A4 fixed-255 candidate. | `FND-000028`, WO90089, V7. |
 | `0x10146` | 8×1 UWORD_BE, all `0xFFFF`; helper `sub_22E60` uses `q=min(U8[FFFF8531]×0x0800,0xFFFF)` and returns only `0xFFFF` (raw 0–27) or `0xE000` (raw 28–255); result stages at `FFFF169C` and gates `FFFF1E44.bit6` under `FFFF8617.bit3` | `FND-000042`; retain in V7 as raw/non-tunable constant surface; no physical query or state-bit identity promoted |
+| `0x10BC8–0x10BE7` | Two 8×1 UWORD_BE vectors: data `[0,300,0,0,0,0,0,0]` at `0x10BC8`; query-axis payload `[100,300,0,0,0,0,0,0]` at `0x10BD8`. `sub_22F54` searches from axis[7]=0 and always returns data[7]=0 for U16 queries; both consumers subtract `0x8000`. | `FND-000044` / `REC-000047`; target reader proof removes M4R-only quarantine; retain both as raw indexed vectors, not a physical curve; 36 M4R-only leads remain quarantined |
 | `0x10BAE–0x10BBD` | 8×1 UWORD_BE direct-index vector; selector `U8[FFFF84AE]` is a snapshot of `U8[FFFF84B0]`, whose known writer masks `U8[FFFF301D] & 7`; selected value multiplies `U16[FFFF8510]` then shifts right 15 and stages at `FFFF287E` | `FND-000043` / `REC-000046`; V7 now includes it as raw selector vector 0–7; no physical units or axis semantics promoted; UNM_151's 5×1 diff span is superseded |
 | `0x0B422`, `0x0B4A2`, `0x0B522`, `0x0B5A2` | Four direct-indexed 8×8 signed-word surfaces with 16-byte row stride; first consumer and RAM staging are known, but caller-supplied axis pointer and query producers remain unresolved. | `FND-000039`; retain raw/provisional; do not assign units or function from shape. |
 
@@ -108,7 +109,7 @@ This checkpoint reconciles the original 168-row unmapped-target export with curr
 
 ### V7 checkpoint
 
-- Published `CALIBRATIONS/EL19A_SH7058_tunable_v7.xml` as an additive successor of v6; all 316 v6 roots preserved plus one raw 8-entry vector (317 total roots, 344 axes, 661 inline scaling declarations).
+- Published `CALIBRATIONS/EL19A_SH7058_tunable_v7.xml` as an additive successor of v6; all 316 v6 roots preserved plus two raw 8-entry vectors (318 total roots, 345 axes, 663 inline scaling declarations); 0x10BC8 is reclassified from M4R-only quarantine to target raw-only evidence.
 - Published `CALIBRATIONS/EL19A_SH7058_tunable_v7_manifest.md`.
 - Added `test_tunable_v7_rejects_unproven_rpm_axes_and_preserves_query_coordinates` to `tools/test_romraider_xml_export.py`.
 - Remote readback verified all three files. The axis-only V7 revision passed in Actions run #477 (ID `47589452145`); the current 0x10BAE addition has its own updated regression and is awaiting the next CI run. A fresh target-ROM `xml-audit` and RomRaider desktop GUI import remain unverified.
