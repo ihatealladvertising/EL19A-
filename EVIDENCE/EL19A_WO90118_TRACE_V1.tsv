@@ -1,0 +1,3 @@
+wo	target	rom_bytes	read_pc	function	instruction	base_pointer	sink_or_use	classification	notes
+WO90118	0x09686-0x09687 (UWORD 0x0080, contains named byte 0x09687=0x80)	00 80	0x00059FA8	sub_59FA2 (case 3)	mov.w @r4,r6	off_5A018=0x00009686	additive term into U16[FFFF1D36] path (see WO97)	raw_uword_not_bitmask_confirmed_by_WO97	No direct UBYTE read of 0x09687 found; pointer literal at 0x5A018 not a read PC
+WO90118	0x09688-0x09689 (adjacent UWORD 0x0020)	00 20	0x00039B18	sub_39B10	mov.w @r5,r2	off_39BB0=0x00009688	threshold vs U16[FFFF8534+0x24]; below-threshold writes 0x7F to FFFF1EBD (see WO97)	raw_uword_threshold_confirmed_by_WO97	Included because WO target named paired-byte reader region; pointer literal at 0x39BB0 not a read PC
