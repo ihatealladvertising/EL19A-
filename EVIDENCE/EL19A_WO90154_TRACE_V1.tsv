@@ -1,0 +1,5 @@
+path_id	call_pc	caller_pc	helper_pc	kind	query_ram	query_width	axis_rom	axis_width	transforms	result_ram	result_width	branch_taken	bounded_negative	notes
+WO90154_path1	0x44FEE	0x44FDA	0x22DF8	2D_IMPL	0xFFFF84B8	b	0x0E590	b	index_bounds_check;table_byte_read;interpolation;clamp_7F	0xFFFF1054+0x29E	w	main_lookup	false	X=[0xFFFF84B8]; if X<224: table[0x0E590+X]→interp→clamp(127)→store; else return 1
+WO90154_path2	0x44FEE	0x44FDA	0x22DF8	2D_IMPL	0xFFFF84B8	b	0x0E590	b	index_bounds_check;early_return	0xFFFF1054+0x29E	w	early_return	true	X=[0xFFFF84B8]; if X>=224: return 1→clamp(127)→store
+WO90154_path3	0x4504A	0x44FDA	0x22E60	alt_helper	0xFFFF8413+4	b	—	—	shll8;helper_call;cmp/hi	0xFFFF1054+0x29E	w	alt_branch	false	GBR bit4 set; reads 0xFFFF8413+4→sub_22E60→sub_22E7C→mul/shift/clamp→store
+WO90154_path4	0x450EE	0x44FDA	0x22E7C	alt_helper	0xFFFF1054+0x29E	w	—	—	mul;shlr8;shlr2×3;shlr;cmp/hi	0xFFFF1054+0x29E	w	alt_branch	false	Reads 0xFFFF1054+0x29E→mul×2→shift>>11→clamp(127)→store
