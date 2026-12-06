@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Work-order metadata parser, validator and read-only discovery utility.
 
-Structured CONTROL/WO*.md records carry lifecycle and claim state. OPEN with an
-empty owner is available; IN_PROGRESS with a concrete owner is the claim record.
+Structured CONTROL/WO*.md records carry lifecycle and claim state. OPEN is
+available; IN_PROGRESS is claimed. Status alone controls availability. The
+legacy owner field is optional historical information, never a claim requirement.
 RESERVED and CLAIMED remain accepted only for legacy work-order compatibility.
 This module does not maintain a second queue or acquire a separate claim lock.
 """
