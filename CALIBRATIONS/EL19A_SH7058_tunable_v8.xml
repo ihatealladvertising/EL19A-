@@ -410,13 +410,14 @@
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
     </table>
+    <!-- WO90091 direct target trace: sub_22D68 R5 feeds row/Y (0x0E2C9, UBYTE); R6 feeds column/X (0x0FEC0, UWORD). Corrected the V7-derived X/Y placement; query physical units remain unresolved. -->
     <table name="[LINKED] Signed-Centered Correction Surface [SH7058-CONSENSUS] (0x0CD56)" category="Engine Control//Corrections" type="3D" scaling="Raw_UWORD" storageaddress="0x0CD56" storagetype="uint16" endian="big" sizex="16" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Raw UBYTE X Breakpoints [query domain unresolved]" type="X Axis" scaling="Axis_Raw" storageaddress="0x0E2C9" storagetype="uint8" endian="big" sizex="16">
-      <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-    </table>
-      <table name="Raw UWORD Y Breakpoints [signed-centred query; units unresolved]" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0FEC0" storagetype="uint16" endian="big" sizey="16">
+      <table name="Raw UWORD X Breakpoints [signed-centred query; units unresolved]" type="X Axis" scaling="Raw_UWORD" storageaddress="0x0FEC0" storagetype="uint16" endian="big" sizex="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      </table>
+      <table name="Raw UBYTE Y Breakpoints [query domain unresolved]" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0E2C9" storagetype="uint8" endian="big" sizey="16">
+        <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
     </table>
     <table name="Weighted Correction Surface A [SH7058-CONSENSUS] (0x0D456)" category="Engine Control//Corrections" type="3D" scaling="Raw_UWORD" storageaddress="0x0D456" storagetype="uint16" endian="big" sizex="16" sizey="16">
@@ -3576,13 +3577,14 @@
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
     </table>
     </table>
+    <!-- WO90091 direct target trace: sub_230E8 R5 feeds row/Y (0x128AE, UBYTE); R6 feeds column/X (0x129EE, UWORD). Corrected the V7-derived X/Y placement; query physical units remain unresolved. -->
     <table name="[LINKED] Signed-Centered Correction Mirror [SH7058-CONSENSUS] (0x11FC4)" category="Engine Control//Corrections" type="3D" scaling="Raw_UWORD" storageaddress="0x11FC4" storagetype="uint16" endian="big" sizex="16" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Raw UBYTE X Breakpoints [query domain unresolved]" type="X Axis" scaling="Axis_Raw" storageaddress="0x128AE" storagetype="uint8" endian="big" sizex="16">
-      <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-    </table>
-      <table name="Raw UWORD Y Breakpoints [units unresolved]" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x129EE" storagetype="uint16" endian="big" sizey="16">
+      <table name="Raw UWORD X Breakpoints [units unresolved]" type="X Axis" scaling="Raw_UWORD" storageaddress="0x129EE" storagetype="uint16" endian="big" sizex="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      </table>
+      <table name="Raw UBYTE Y Breakpoints [query domain unresolved]" type="Y Axis" scaling="Axis_Raw" storageaddress="0x128AE" storagetype="uint8" endian="big" sizey="16">
+        <scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
     </table>
     <table name="Weighted Correction Surface A Mirror [SH7058-CONSENSUS] (0x121C4)" category="Engine Control//Corrections" type="3D" scaling="Raw_UWORD" storageaddress="0x121C4" storagetype="uint16" endian="big" sizex="16" sizey="16">
