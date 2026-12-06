@@ -1538,6 +1538,7 @@ def build_semantic_context_report(
     expected_el19a_sha256: str = DEFAULT_EL19A_SHA256,
     min_cal_addr: int = DEFAULT_MIN_CAL_ADDR,
     axis_query_register_path: Optional[Path] = Path("EVIDENCE/EL19A_AXIS_COMPLETION/map_reader_query_register_v3.tsv"),
+    helper_axis_crosswalk_path: Optional[Path] = Path("EVIDENCE/EL19A_HELPER_AXIS_QUERY_MULTIPLIER_CROSSWALK_V3.tsv"),
 ) -> dict:
     """Build deterministic sh705x-semantic-context-v1 report for any SH705x ROM."""
     decoded_sha = hashlib.sha256(rom).hexdigest().lower()
@@ -1576,6 +1577,7 @@ def build_semantic_context_report(
     axis_query_register = load_axis_query_register(
         axis_query_register_path,
         expected_rom_sha256=decoded_sha,
+        helper_axis_crosswalk_path=helper_axis_crosswalk_path,
     )
     axis_query_summary = attach_axis_query_register(traced_calls, axis_query_register)
     scalar_bundle = classify_cal_scalar_candidates(
