@@ -1,0 +1,8 @@
+search_id	kind	query_or_target	location_or_pc	result	classification	notes
+S1	literal_register_addr_search	FFFFF4xx code/data refs excluding .res.b labels	0x0002822,0x000246DC	2 hits only (BSC FFFFF4FF writes)	negative_for_ATU_output	Both are sub_281E/sub_246D8 BSC BCR2 setup; not injector/ATU compare output
+S2	symbolic_code_ref	ATUII_TSR1B_W/TSR3_W code refs	0x260A,0x2042C,0x24354,0x2448C,0x27F80,0x27FF2,0x2819E,0x282DA,0x2A072,0x5F5FA,0x5F7A0,0x5F7B2,0x5F7D6	status-register reads/clears only	negative_for_output_register_write	No GR/OCR/OSBR/TGR output register symbol used in code
+S3	targeted_literal	GR1F/1G/1H/OCR1/OSBR1/GR3A-D/GR4A-D register addresses as operands	listing-wide	.	0 hits	negative_bounded	Literal-address search only; computed MMIO not covered
+S4	handler_inspection	INT_ATU31_IMI3A 0x2040C	0x2040C-0x20560 region	clears TSR3, updates counters/callback state	not_injector_endpoint	No GR/OCR/port output write evidenced
+S5	handler_inspection	INT_ATU31_IMI3B 0x5F766	0x5F766-0x5F810	clears TSR3; adjusts ATU3 block offsets +0x24/+0x2B; decrements FFFF1054+0x18E	candidate_control_path_unproven	Manipulates timer block fields/countdown; no proven injector output endpoint
+S6	handler_inspection	INT_ATU31_IMI3D 0x2A064	0x2A064-0x2A0EC+	clears TSR3; captures/stores timer value to RAM (FFFF2F00/FFFF3370/FFFF2150 areas)	not_injector_endpoint	Capture/state path, not drive output
+S7	vector_table	ATU21/22/23/41/42 vectors	0x201B4-0x20214	all -> alt_Poweron_Reset (0x21A9C)	negative	No dedicated handlers installed in vector table
