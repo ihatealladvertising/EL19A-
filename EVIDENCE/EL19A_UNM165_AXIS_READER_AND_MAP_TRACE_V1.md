@@ -13,7 +13,7 @@ UNM_165 spans `0x128DE–0x128FD`, 16 UWORD_BE entries:
 
 `0000, 0049, 005C, 0076, 00A8, 00D2, 010D, 013E, 0195, 01D9, 021B, 025A, 028C, 02FC, 02FC, 02FC`.
 
-The 16 words are byte-for-byte identical to the target array at `0x0F6F2`. This establishes an exact target-side duplicate, not shared physical semantics. The sequence is nondecreasing, with a three-entry plateau at the top value `0x02FC).
+The 16 words are byte-for-byte identical to the target array at `0x0F6F2`. This establishes an exact target-side duplicate, not shared physical semantics. The sequence is nondecreasing, with a three-entry plateau at the top value `0x02FC`.
 
 ## 2. Actual reader and axis-search contract
 
@@ -36,6 +36,6 @@ The map `0x121C4` result is stored at `U16[FFFF1732]` by `0x67DD6`. The map `0x1
 
 **Established:** exact 16-word target axis; exact duplicate at `0x0F6F2`; 16-entry geometry; actual dynamic read PCs; two map callsites and axis orientation; query RAM inputs; first map-result and blended RAM sinks; top-plateau lookup behavior.
 
-**Unresolved:** producer and physical units of `U16[FFFF1026]`; physical meaning of this axis; external consumers of `FFFF1732), `FFFF1734), and `FFFF1028).
+**Unresolved:** producer and physical units of `U16[FFFF1026]`; physical meaning of this axis; external consumers of `FFFF1732`, `FFFF1734`, and `FFFF1028`.
 
 Keep UNM_165 as a raw axis with high-confidence geometry and reader attribution. No XML change. Next action is to trace the producer of `FFFF1026`; do not assign an RPM/airflow/temperature label from shape alone.
