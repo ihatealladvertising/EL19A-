@@ -11,7 +11,7 @@ Source WO: WO99.
 - Function: sub_969C2 (GBR = FFFF9C10).
 - Target surface pointer: off_96E44 = 0x0B4A2, loaded at 0x96C60 into r12.
 - Actual data-read PC: 0x96C6E `mov.w @(r0,r12), r8` (UWORD read from 0x0B4A2 + index).
-- Sink: 0x96C76 `mov.w r8, @(r0,r3)` with r3=FFFF9C10, r0=0x74A → U16[FFFFA35A] (FFFF9C10+0x74A).
+- Sink: 0x96C76 `mov.w r8, @(r0,r3)` with r3=FFFF9C10, r0=0x74A → U16[FFFF289A] (FFFF2150+0x74A).
 
 The same routine also reads 0x0B422 (at 0x96C44) and 0x0B522 (at 0x96C58) in the same indexed pattern, staging into FFFF9C10+0x74E and +0x74C respectively.
 

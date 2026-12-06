@@ -32,14 +32,14 @@ RECORD_ONLY. No formal FND/REC. No XML changes.
 - Caller of sub_969C2 and exact query index producer.
 - Downstream consumer of FFFFA35C.
 EOF
-printf 'WO100\t0x0B522 (signed-word surface)\tsub_969C2\t0x96C4A (ptr load) / 0x96C58 (read)\tUWORD[0x0B522+index]\tindex from caller/sub_22F54 (unresolved)\tsink U16[FFFFA35C] (FFFF9C10+0x74C)\tCONFIRMED\n' > EVIDENCE/EL19A_WO100_TRACE_V1.tsv
+printf 'WO100\t0x0B522 (signed-word surface)\tsub_969C2\t0x96C4A (ptr load) / 0x96C58 (read)\tUWORD[0x0B522+index]\tindex from caller/sub_22F54 (unresolved)\tsink U16[FFFF289C] (FFFF2150+0x74C)\tCONFIRMED\n' > EVIDENCE/EL19A_WO100_TRACE_V1.tsv
 cat >> CONTROL/WO100.md <<'EOF'
 
 ## Checkpoint (buffy-local-wo100-20261206)
 
 - Status: COMPLETE; report and TSV published.
 - Outputs: EVIDENCE/EL19A_WO100_TRACE_V1.md, EVIDENCE/EL19A_WO100_TRACE_V1.tsv
-- Key finding: reader PC 0x96C58 in sub_969C2 (GBR FFFF9C10); pointer 0x0B522 loaded at 0x96C4A; sink U16[FFFFA35C].
+- Key finding: reader PC 0x96C58 in sub_969C2 (GBR FFFF9C10); pointer 0x0B522 loaded at 0x96C4A; sink U16[FFFF289C].
 - Disposition: RECORD_ONLY. No XML changes.
 - Unresolved: caller/query index producer, downstream consumer.
 EOF
