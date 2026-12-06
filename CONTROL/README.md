@@ -21,7 +21,7 @@
 
 ## Work-order archive boundary
 
-The current registry scans root-level `CONTROL/WO*.md` files non-recursively, and work-order reports contain cross-links to one another and to evidence, Findings and plans. Therefore, root-level WOs are not bulk-moved by this cleanup. A separate status- and reference-aware migration is required; active or ambiguous reports must remain discoverable.
+The registry treats root-level `CONTROL/WO*.md` files as the live global work pool and also reads `CONTROL/ARCHIVE/**/WO*.md` as historical records for dependency and ID validation. Archived WOs must be CLOSED; any non-closed report found in the archive remains visible in discovery and is flagged by validation. Root-level WOs are not bulk-moved by this cleanup: a separate inbound-reference-aware migration is still required, and active or ambiguous reports must remain discoverable.
 
 ## Archive policy
 Historical/generated records are relocated only after their operational role and references are checked. Every archive batch preserves original Git blobs and records original path, archived path, blob SHA-1 and size. Live WOs and active controls remain at established paths unless discovery and references are deliberately migrated.
