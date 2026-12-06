@@ -97,7 +97,7 @@ A V8-specific normalized reader source was added at `CALIBRATIONS/EL19A_SH7058_t
 ## Two-Tier execution state
 
 - **Tier A:** `WO90146–WO90219` remain local `RECORD_ONLY` / no-XML micro-traces. Open and in-progress records are not cancelled, duplicated, edited or used as blockers.
-- **Tier B:** `WO90220` is IN_PROGRESS; `WO90221` is CLOSED — BOUNDED COMPLETE; `WO90222` and `WO90223` are OPEN and independently claimable. No `depends_on` execution gates were introduced.
+- **Tier B:** `WO90220` is IN_PROGRESS; `WO90221` is CLOSED — BOUNDED COMPLETE; `WO90222` is IN_PROGRESS under `chatgpt-integrator-wo90222-20261206`; `WO90223` remains OPEN and globally claimable. No `depends_on` execution gates were introduced.
 - `WO90221`: Fuel / K-multiplier / injector latency.
 - `WO90222`: Rev/speed limiters and the 97 EL13A-diff scalars.
 - `WO90223`: VTC / MAF and CVT applicability pruning.
