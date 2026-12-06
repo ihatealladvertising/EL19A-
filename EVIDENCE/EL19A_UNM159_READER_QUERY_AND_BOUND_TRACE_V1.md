@@ -30,7 +30,7 @@ When `FFFF8CD3.bit7` is set, the `FFFF8570` recomputation is skipped.
 
 The `FFFF1E4D.bit7` gate then controls `FFFF8572`:
 - Bit 7 clear: copy `U16[FFFF8570]` directly to `U16[FFFF8572]`.
-- Bit 7 set: blend the new `FFFF8570) value with the previous `FFFF8572) value using ROM byte `U8[0x8E22]` as the 8-bit weight, with rounding and UWORD clamping.
+- Bit 7 set: blend the new `FFFF8570) value with the previous `FFFF8572` value using ROM byte `U8[0x8E22]` as the 8-bit weight, with rounding and UWORD clamping.
 
 Thus `U16[FFFF8572]` is a stateful, potentially smoothed UWORD input, not a ROM axis value. Its physical meaning remains unresolved.
 
@@ -40,15 +40,15 @@ Thus `U16[FFFF8572]` is a stateful, potentially smoothed UWORD input, not a ROM 
 
 - If zero, the first pair word `0x0FA7` is read at `0x69E2A` and copied to `U16[FFFF1740]` at `0x69E2E`.
 - On a nonzero path, `sub_21BE4` computes a scaled quotient using `U16[FFFF8572]` as divisor and a numerator derived from `U16[0x11744]`; the result is compared against both pair words. The first word is read at `0x69E4E), the second at `0x69E5A), and the branch result is stored to `U16[FFFF1744]` at `0x69E66`.
-- A second scaled-division path uses `U16[FFFF8570]` as the numerator source and the same `U16[FFFF8572]` divisor. It reads the pair at `0x69F4A) / `0x69F56` and stores the bounded result to `U16[FFFF1744]` at `0x69F62`.
+- A second scaled-division path uses `U16[FFFF8570]` as the numerator source and the same `U16[FFFF8572]` divisor. It reads the pair at `0x69F4A` / `0x69F56` and stores the bounded result to `U16[FFFF1744]` at `0x69F62`.
 - A later fallback reads the first pair word at `0x69F9A` and stores `0x0FA7` to `U16[FFFF1742]` at `0x69F9C`.
 
 The first word is therefore both a fallback constant and one comparison bound. The second word participates in the branch-specific comparison/bound sequence; it is not directly copied to RAM. Do not assign a physical label to either value.
 
 ## 4. Disposition
 
-**Established:** exact target values; duplicate words at `0x095A6) / `0x095B4); correct reader block and six actual UWORD read PCs; dispatch-table reference; dynamic `FFFF8572) producer; zero fallback; quotient/bound use; first RAM stores.
+**Established:** exact target values; duplicate words at `0x095A6` / `0x095B4`; correct reader block and six actual UWORD read PCs; dispatch-table reference; dynamic `FFFF8572` producer; zero fallback; quotient/bound use; first RAM stores.
 
 **Corrected:** replace `sub_69D1C@0x69FFC` with `loc_69DA4` and the six actual read PCs. The literal pool address is not a reader PC.
 
-**Unresolved:** physical meaning/units; full external consumers of `FFFF1740`, `FFFF1742), and `FFFF1744`; exact producer semantics of the underlying U32/U16 inputs beyond the traced arithmetic. Keep UNM_159 raw and separate from UNM_160. No XML change.
+**Unresolved:** physical meaning/units; full external consumers of `FFFF1740`, `FFFF1742`, and `FFFF1744`; exact producer semantics of the underlying U32/U16 inputs beyond the traced arithmetic. Keep UNM_159 raw and separate from UNM_160. No XML change.
