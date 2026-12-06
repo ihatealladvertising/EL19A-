@@ -457,7 +457,7 @@ class SemanticContextTests(unittest.TestCase):
             "axis_signedness": "unsigned_raw_decode", "axis_count": "16",
             "axis_raw_values": "8,16,24", "query_source_class": "TRANSFORMED_RAM",
             "query_operand": "U8[FFFF849A]", "query_width": "UBYTE",
-            "query_transform": "raw; no caller transform",
+            "query_transform": "stored breakpoint * 1",
             "producer_lineage_status": "producer unresolved",
             "lookup_contract": "sub_2344C(u8*4)", "physical_domain_status": "RPM",
             "supported_physical_conversion": "axis * 4 * 12.5 RPM",
@@ -478,6 +478,7 @@ class SemanticContextTests(unittest.TestCase):
                 "dimension": dimension,
                 "axis_vector_id": vector,
                 "lookup_contract": multiplier,
+                "query_transform": "raw quarter-breakpoint count; helper multiplies stored values by 4" if dimension == "Y" else "stored breakpoint * 1",
                 "call_pc_or_range": pc,
             })
             rows.append(row)
