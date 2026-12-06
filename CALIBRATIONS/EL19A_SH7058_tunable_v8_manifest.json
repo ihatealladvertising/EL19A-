@@ -19,16 +19,16 @@
   },
   "output": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8.xml",
-    "git_blob_sha": "79010aa16e67b4f1208141d09339614041da0cc4"
+    "git_blob_sha": "57e900943c7e515c6b8f78d9d95bae9d575017ab"
   },
   "structural_counts": {
-    "calibration_roots": 321,
-    "axes": 348,
-    "inline_scaling_elements": 669,
-    "raw_scaled_roots": 310,
+    "calibration_roots": 322,
+    "axes": 349,
+    "inline_scaling_elements": 671,
+    "raw_scaled_roots": 311,
     "non_raw_scaled_roots": 11,
-    "consensus_or_provisional_roots": 73,
-    "consensus_or_provisional_raw_scaled_roots": 71,
+    "consensus_or_provisional_roots": 74,
+    "consensus_or_provisional_raw_scaled_roots": 72,
     "consensus_or_provisional_non_raw_scaled_roots": 2
   },
   "change_set": {
@@ -36,7 +36,7 @@
     "xmlid_updated_to": "EL19A_8CMCKRN5_SH7058_TUNABLE_V8",
     "root_names_and_scalings_unchanged": false,
     "geometry_and_axis_data_changed": false,
-    "table_cell_conversions_changed": true,
+    "table_cell_conversions_changed": false,
     "evidence_comments_added": [
       "0x083B8 / WO90147",
       "0x0E590 / WO90154"
@@ -77,6 +77,27 @@
           "donor payload byte identity not available"
         ]
       }
+    ],
+    "target_semantic_reclassifications": [
+      {
+        "address": "0x0ED64",
+        "from": "Fuel Cut Bosch [SH7058-CONSENSUS]",
+        "to": "Coolant-Temperature Strict Plausibility Threshold Curve [P]",
+        "reason": "FND-000018 / REC-000022 positively contradict fuel-cut label"
+      },
+      {
+        "address": "0x0EDA0",
+        "from": "absent from V8",
+        "to": "Coolant-Temperature Soft Plausibility Threshold Curve [P]",
+        "reason": "direct target reader pointer and output path verified in FND-000018 / REC-000022"
+      }
+    ],
+    "newly_added_target_root": "0x0EDA0",
+    "affected_coolant_axes": [
+      "0x0ED64",
+      "0x0EDA0",
+      "0x0EE68",
+      "0x0F01C"
     ]
   },
   "tier_model": {
@@ -276,6 +297,143 @@
         "AN27 vs AN31 coolant or IAT wiring"
       ],
       "is_target_proof": false
+    },
+    {
+      "address": "0x0ED64",
+      "candidate": "Coolant-temperature strict plausibility threshold curve (former Fuel Cut Bosch candidate)",
+      "evidence": [
+        "FINDINGS/records/FND-000018.md",
+        "FINDINGS/reconciliations/REC-000022.md",
+        "CONTROL/WO65822.md",
+        "CONTROL/WO65831.md"
+      ],
+      "target_geometry": "16x1 UBYTE",
+      "reader": "sub_488BA -> sub_22E10",
+      "reader_call_pc": "0x04893A",
+      "query": "U8[FFFF84B8] = rescaled AN27 NTC coolant-temperature image",
+      "helper_grid": "q=0..239 interpolated over 0,16,...,224; q>=240 returns terminal cell",
+      "comparison": "U8[FFFF85A9] > strict threshold",
+      "result": "FFFF34D2.bit6 plus 0/1 verdict; contributes to FFFF11F3 enum-state path",
+      "xml_scaling": "Raw_UBYTE",
+      "functional_disposition": "plausibility threshold, not fuel cut; no injector/fuel/spark actuator endpoint",
+      "unresolved": [
+        "physical Celsius conversion",
+        "FFFF85A9 physical identity",
+        "downstream enum/verdict meaning"
+      ],
+      "is_target_proof": true
+    },
+    {
+      "address": "0x0EDA0",
+      "candidate": "Coolant-temperature soft plausibility threshold curve; companion to 0x0ED64",
+      "evidence": [
+        "FINDINGS/records/FND-000018.md",
+        "FINDINGS/reconciliations/REC-000022.md",
+        "CONTROL/WO65822.md",
+        "CONTROL/WO65831.md"
+      ],
+      "target_geometry": "16x1 UBYTE",
+      "raw_values": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        112,
+        88,
+        84,
+        80,
+        76,
+        72,
+        56,
+        56,
+        56,
+        56,
+        56
+      ],
+      "storage_caveat": "0x0EDA0..0x0EDAF is embedded within an .sdata string body; the pinned target reader explicitly loads this pointer as UBYTE table data; 0x0EDB0 is terminator",
+      "reader": "sub_488BA -> sub_22E10",
+      "reader_call_pc": "0x048948",
+      "query": "U8[FFFF84B8] = rescaled AN27 NTC coolant-temperature image",
+      "helper_grid": "q=0..239 interpolated over 0,16,...,224; q>=240 returns terminal cell",
+      "comparison": "U8[FFFF85A9] > soft threshold on alternate verdict paths",
+      "result": "FFFF34D2.bit6 plus 0/1 verdict; contributes to FFFF11F3 enum-state path",
+      "xml_scaling": "Raw_UBYTE",
+      "functional_disposition": "plausibility threshold, not fuel cut; no injector/fuel/spark actuator endpoint",
+      "unresolved": [
+        "physical Celsius conversion",
+        "FFFF85A9 physical identity",
+        "downstream enum/verdict meaning"
+      ],
+      "is_target_proof": true
+    },
+    {
+      "address": "0x0EE68",
+      "candidate": "Coolant-temperature-indexed curve with staged result",
+      "evidence": [
+        "FINDINGS/records/FND-000019.md",
+        "FINDINGS/reconciliations/REC-000023.md"
+      ],
+      "target_geometry": "16x1 UBYTE",
+      "reader": "sub_48D2E -> sub_22E10",
+      "query": "U8[FFFF84B8] = rescaled AN27 NTC coolant-temperature image",
+      "result": "clamped/conditioned UBYTE publication at FFFF1384",
+      "xml_scaling": "Raw_UBYTE",
+      "unresolved": [
+        "physical Celsius conversion",
+        "consumer and output-cell meaning"
+      ],
+      "is_target_proof": true
+    },
+    {
+      "address": "0x0F01C",
+      "candidate": "Coolant-temperature-indexed curve with staged result",
+      "evidence": [
+        "FINDINGS/records/FND-000019.md",
+        "FINDINGS/reconciliations/REC-000023.md"
+      ],
+      "target_geometry": "16x1 UBYTE",
+      "reader": "sub_48D2E -> sub_22E10",
+      "query": "U8[FFFF84B8] = rescaled AN27 NTC coolant-temperature image",
+      "result": "combined with 0x0EE68 and 4-entry bin floor 0x0F02C; clamped/conditioned UBYTE publication at FFFF1441",
+      "xml_scaling": "Raw_UBYTE",
+      "unresolved": [
+        "physical Celsius conversion",
+        "bin input FFFF84E4 physical domain",
+        "consumer and output-cell meaning"
+      ],
+      "is_target_proof": true
+    },
+    {
+      "address": "0x0A552",
+      "candidate": "Fuel-compensation multiplier map candidate (existing V8 working representation)",
+      "evidence": [
+        "EVIDENCE/EL19A_FUEL_SINK_FIRST_TRACE_V1.md",
+        "EVIDENCE/EL19A_WO90041_RESIDUAL_SCOPE_AUDIT_V1.md",
+        "CONTROL/WO90041.md"
+      ],
+      "target_geometry": "16x16 UBYTE",
+      "axes": {
+        "X": "0x0E339 raw",
+        "Y": "0x0E291 reader-internal breakpoint multiplier x4"
+      },
+      "callers": [
+        "0x29188",
+        "0x37CC6"
+      ],
+      "known_query_contexts": [
+        "U8[FFFF857A]",
+        "(r10)+0x46"
+      ],
+      "data_candidate_scaling": "x*0.78125 percent; raw 128 displays as 100%",
+      "existing_v8_name": "Target Fuel Enrichment / Compensation Map (16x16)",
+      "existing_v8_category": "Fuel Delivery // Main",
+      "unresolved": [
+        "exact fuel/injector endpoint",
+        "target AFR/fuel quantity identity",
+        "full second caller chain"
+      ],
+      "is_target_proof": false
     }
   ],
   "promotion_record": {
@@ -358,7 +516,7 @@
       "swapped": 0,
       "valid": true
     },
-    "status": "PASSED",
+    "status": "PENDING_WO90221_V8_CHANGE_CI",
     "github_actions_run_id": 47670148924,
     "github_actions_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47670148924",
     "result": {
@@ -484,6 +642,30 @@
       "in_progress": 27,
       "open": 31,
       "total": 74
+    }
+  },
+  "tier_b_review": {
+    "WO90221": {
+      "status": "IN_PROGRESS",
+      "owner": "chatgpt-integrator-wo90221-20261206",
+      "review_report": "EVIDENCE/EL19A_WO90221_FUEL_RESIDUAL_RECONCILIATION_V1.md",
+      "report_git_blob_sha": "397b1a493054490d533ac1c55259a3586334c1b3",
+      "dispositions": {
+        "0x0A552": "preserve existing SH7058 consensus multiplier presentation; no injector/fuel-quantity/target-AFR endpoint proven",
+        "0x0ED64": "reclassify from fuel-cut to strict coolant-temperature plausibility threshold",
+        "0x0EDA0": "add soft coolant-temperature plausibility threshold companion",
+        "0x0EE68": "preserve raw coolant-temperature-indexed curve",
+        "0x0F01C": "preserve raw coolant-temperature-indexed curve",
+        "0x0C0D6": "raw/provisional; no indexed downstream sink from FFFF2936",
+        "0x10206_0x10CC2": "selector/blend family; no fuel-specific identity",
+        "0x10286": "blend-weight lookup, not injector latency",
+        "0x10BC8": "effective-zero curve under current bytes",
+        "0x12A4E_0x12D18": "selector alternatives; semantics unresolved",
+        "0x0AC62_0x0ACA2_0x0ACE2_0x0AD22": "transient response candidates, no verified fuel endpoint",
+        "0x0AB62_0x0AB72": "generic raw candidates, no actuator endpoint",
+        "K_multiplier_injector_latency": "not located/proven; no units promoted",
+        "OBD_0x44": "arithmetic recorded; operands/divisor not fully resolved to physical fuel semantics"
+      }
     }
   }
 }
