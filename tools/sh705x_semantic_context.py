@@ -548,6 +548,9 @@ def attach_axis_query_register(
         "row_count": register.get("row_count", 0),
         "target_mismatch_rows": register.get("target_mismatch_rows", 0),
         "non_callsite_rows": register.get("non_callsite_rows", 0),
+        "helper_axis_crosswalk_status": register.get("helper_axis_crosswalk_status", "unavailable"),
+        "helper_axis_crosswalk_rows_matched": register.get("helper_axis_crosswalk_rows_matched", 0),
+        "helper_axis_crosswalk_unmatched_rows": register.get("helper_axis_crosswalk_unmatched_rows", 0),
         "matched_call_count": matched_calls,
         "matched_row_count": matched_rows,
         "is_target_proof": False,
@@ -1649,6 +1652,7 @@ def build_semantic_context_report(
             "lookup_calls_with_snapshot_alias": calls_with_snapshot_pid,
             "lookup_calls_with_axis_query_register": axis_query_summary["matched_call_count"],
             "axis_query_register_rows_matched": axis_query_summary["matched_row_count"],
+            "helper_axis_crosswalk_rows_matched": axis_query_summary["helper_axis_crosswalk_rows_matched"],
             "raw_scalar_candidates": scalar_bundle["raw_candidate_count"],
             "retained_scalar_candidates": scalar_bundle["retained_count"],
             "filtered_scalar_counts": scalar_bundle["filtered_counts"],
@@ -1680,6 +1684,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("--min-cal-addr", type=lambda v: int(v, 0), default=DEFAULT_MIN_CAL_ADDR, help="Minimum un-dereferenced calibration EA")
     p.add_argument("--axis-query-register", type=Path, default=Path("EVIDENCE/EL19A_AXIS_COMPLETION/map_reader_query_register_v3.tsv"), help="Optional hash-pinned V3 per-map/dimension/callsite axis-query register")
     p.add_argument("--no-axis-query-register", action="store_true", help="Disable V3 axis/query register joins")
+    p.add_argument("--helper-axis-crosswalk", type=Path, default=Path("EVIDENCE/EL19A_HELPER_AXIS_QUERY_MULTIPLIER_CROSSWALK_V3.tsv"), help="Hash-pinned helper ×1/×4/×16 axis crosswalk")
     return p
 
 
@@ -1698,6 +1703,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         index_dir=idx_dir,
         min_cal_addr=args.min_cal_addr,
         axis_query_register_path=None if args.no_axis_query_register else args.axis_query_register,
+        helper_axis_crosswalk_path=None if args.no_axis_query_register else args.helper_axis_crosswalk,
     )
     atomic_write_json(args.out, report)
     print(json.dumps({"out": str(args.out), "schema": report["schema"], **report["summary"]}, sort_keys=True))
