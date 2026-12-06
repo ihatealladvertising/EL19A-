@@ -1,0 +1,2 @@
+wo	root	rom_addr	read_pc	caller	helper	args_r4_r5_r6_r7	query_sources	post_process_sinks	classification	notes
+WO90149	0X0AB22	0x0000AB22	0x0004E2B8	sub_4E24C(0x4E24C)	sub_22C38(3D_AXIS)	r4=0xAB22 r5=0xE24D r6=0xE022 r7=U16[FFFF85B2]	FFFF85A9 (sub_22E10 input), FFFF1D81 bit5 selector, FFFF849A alt byte, FFFF85B2 axis/query word	r14+=0x80; sub_22DF8(0xEBB0,FFFF85A9); mul+sub_223FC; +0x80 clamp; gated adjust by 0x8D38/0x8D3C; store path FFFF1054+0x2AE	raw_3d_u8_table_unproven_meaning	Resolver row consistent (proof=false). Pointer literals not read PCs. Bounded local trace.

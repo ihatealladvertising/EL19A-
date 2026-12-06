@@ -1,0 +1,2 @@
+wo	root	rom_addr	rom_byte	read_pc	instruction	pointer_literal	gbr_base	compare_target	sinks	classification	notes
+WO90148	0X08620	0x00008620	0x32	0x00095EDC	mov.b @r5,r2; cmp/hs r2,r0	off_96088@0x00096088=0x00008620	0xFFFF84B4 (word_95F5A nearby)	U8[FFFF84B5] (gbr+1)	FFFFB5F2+0x0C bit6 set when below-threshold and FFFF363C+0x26==0; else FFFF363C+0x26 updated from 0x8705 on >=/alt path	raw_u8_threshold_unproven_meaning	Resolver row consistent (proof=false). Pointer literal not a read PC. Bounded local path only.
