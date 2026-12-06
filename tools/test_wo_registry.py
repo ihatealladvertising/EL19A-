@@ -40,7 +40,6 @@ def write_sample_pins(control_dir: pathlib.Path) -> pathlib.Path:
             "aistudio": {"min_id": 70000, "max_id": 79999, "description": "AI Studio"},
             "git-2": {"min_id": 80000, "max_id": 89999, "description": "Git 2"},
         },
-        "banned_owner_tokens": ["current session", "this session", "tbd", "unknown"],
     }
     p = control_dir / "registry_pins.json"
     p.write_text(json.dumps(pins, indent=2), encoding="utf-8")
