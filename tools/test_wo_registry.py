@@ -40,7 +40,6 @@ def write_sample_pins(control_dir: pathlib.Path) -> pathlib.Path:
             "aistudio": {"min_id": 70000, "max_id": 79999, "description": "AI Studio"},
             "git-2": {"min_id": 80000, "max_id": 89999, "description": "Git 2"},
         },
-        "banned_owner_tokens": ["current session", "this session", "tbd", "unknown"],
     }
     p = control_dir / "registry_pins.json"
     p.write_text(json.dumps(pins, indent=2), encoding="utf-8")
@@ -62,7 +61,7 @@ class TestWoRegistry(unittest.TestCase):
             wr.scopes_overlap(wr.normalize_scope_token("docs-only"), wr.normalize_scope_token("docs-only"))
         )
 
-    def test_rejects_ambiguous_owner_and_unknown_lane(self) -> None:
+    def test_owner_is_optional_and_does_not_replace_lane_validation(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             cdir = pathlib.Path(tmp) / "CONTROL"
             cdir.mkdir()
@@ -71,7 +70,7 @@ class TestWoRegistry(unittest.TestCase):
             (cdir / "WO70001.md").write_text(
                 wr.render_init_wo(
                     wo_id="WO70001",
-                    title="Bad owner and lane",
+                    title="Optional owner and invalid lane",
                     lane="unknown-lane",
                     owner="current session",
                     priority="P1",
@@ -86,7 +85,7 @@ class TestWoRegistry(unittest.TestCase):
             errs = wr.validate_repo(cdir, pins)
             joined = "\n".join(errs)
             self.assertIn("unknown `lane`", joined)
-            self.assertIn("banned placeholder `owner`", joined)
+            self.assertNotIn("owner", joined.lower())
 
     def test_overlapping_target_scopes_do_not_create_execution_locks(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -466,7 +465,6 @@ class TestWoRegistry(unittest.TestCase):
             wo_id="WO70001",
             title="Simple open task",
             lane="aistudio",
-            owner="",
             priority="P1",
             depends_on=["WO70000"],
             branch="feature/ignored",
@@ -476,7 +474,8 @@ class TestWoRegistry(unittest.TestCase):
         meta_text = rendered.split("<!-- WO_META_START -->", 1)[1].split("<!-- WO_META_END -->", 1)[0]
         meta = json.loads(meta_text)
         self.assertEqual(meta["status"], "OPEN")
-        self.assertEqual(meta["owner"], "")
+        self.assertNotIn("owner", meta)
+        self.assertNotIn("**Owner:**", rendered)
         self.assertNotIn("RESERVED", wr.NEW_WO_STATUSES)
         self.assertNotIn("CLAIMED", wr.NEW_WO_STATUSES)
         self.assertEqual(meta["depends_on"], ["WO70000"])
@@ -493,7 +492,7 @@ class TestWoRegistry(unittest.TestCase):
             pins = wr.load_pins(write_sample_pins(cdir))
             (cdir / "WO90048.md").write_text(wr.render_init_wo(
                 wo_id="WO90048", title="Open claimable task", lane="aistudio",
-                owner="", priority="P1", depends_on=[], branch="main",
+                priority="P1", depends_on=[], branch="main",
             ), encoding="utf-8")
             self.assertEqual(wr.validate_repo(cdir, pins), [])
             found = wr.discover_nonclosed_work_orders(cdir, pins)
@@ -503,55 +502,32 @@ class TestWoRegistry(unittest.TestCase):
             self.assertIn("OPEN and legacy RESERVED records are claimable", report)
             self.assertIn("WO90048", report)
 
-    def test_open_work_order_rejects_a_preassigned_owner(self) -> None:
+    def test_optional_owner_does_not_affect_open_availability(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             cdir = pathlib.Path(tmp) / "CONTROL"
             cdir.mkdir()
             pins = wr.load_pins(write_sample_pins(cdir))
             (cdir / "WO90048.md").write_text(wr.render_init_wo(
-                wo_id="WO90048", title="Incorrectly preclaimed task", lane="aistudio",
-                owner="worker-a", priority="P1", depends_on=[], branch="main",
-            ), encoding="utf-8")
-            errors = wr.validate_repo(cdir, pins)
-            self.assertTrue(any("OPEN work orders must have an empty owner" in e for e in errors),
-                            msg=errors)
-
-    def test_tier_a_record_only_open_work_order_may_keep_local_executor_owner(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            cdir = pathlib.Path(tmp) / "CONTROL"
-            cdir.mkdir()
-            pins = wr.load_pins(write_sample_pins(cdir))
-            (cdir / "WO90150.md").write_text(wr.render_init_wo(
-                wo_id="WO90150", title="Tier-A trace", lane="aistudio",
-                owner="worker-a-record-only", priority="P2", depends_on=[], status="OPEN",
+                wo_id="WO90048", title="Open task with optional note", lane="aistudio",
+                priority="P1", owner="historical-note", depends_on=[], status="OPEN",
             ), encoding="utf-8")
             self.assertEqual(wr.validate_repo(cdir, pins), [])
+            found = wr.discover_nonclosed_work_orders(cdir, pins)
+            self.assertEqual([(r.wo_id, r.status) for r in found], [("WO90048", "OPEN")])
 
-    def test_tier_b_open_work_order_still_requires_empty_owner(self) -> None:
+    def test_lifecycle_statuses_do_not_require_owner(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             cdir = pathlib.Path(tmp) / "CONTROL"
             cdir.mkdir()
             pins = wr.load_pins(write_sample_pins(cdir))
-            (cdir / "WO90221.md").write_text(wr.render_init_wo(
-                wo_id="WO90221", title="Tier-B task", lane="standalone",
-                owner="worker-a", priority="P0", depends_on=[], status="OPEN",
-            ), encoding="utf-8")
-            errors = wr.validate_repo(cdir, pins)
-            self.assertTrue(any("OPEN work orders must have an empty owner" in e for e in errors),
-                            msg=errors)
-
-    def test_in_progress_claim_requires_a_concrete_owner(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            cdir = pathlib.Path(tmp) / "CONTROL"
-            cdir.mkdir()
-            pins = wr.load_pins(write_sample_pins(cdir))
-            (cdir / "WO90048.md").write_text(wr.render_init_wo(
-                wo_id="WO90048", title="Claim must identify executor", lane="aistudio",
-                owner="", priority="P1", depends_on=[], branch="main", status="IN_PROGRESS",
-            ), encoding="utf-8")
-            errors = wr.validate_repo(cdir, pins)
-            self.assertTrue(any("ambiguous or missing" in e and "owner" in e for e in errors), msg=errors)
-
+            statuses = ["OPEN", "IN_PROGRESS", "BLOCKED", "CLOSED", "RESERVED", "CLAIMED"]
+            for index, status in enumerate(statuses, start=70001):
+                path = cdir / f"WO{index}.md"
+                path.write_text(wr.render_init_wo(
+                    wo_id=f"WO{index}", title=f"{status} without owner",
+                    lane="aistudio", priority="P1", depends_on=[], status=status,
+                ), encoding="utf-8")
+            self.assertEqual(wr.validate_repo(cdir, pins), [])
 
     def test_stale_legacy_fifo_does_not_gate_open_claims(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

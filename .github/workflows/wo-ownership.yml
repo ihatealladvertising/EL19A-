@@ -38,7 +38,7 @@ jobs:
         run: |
           python3 -m unittest -v \
             tools.test_wo_registry.TestWoRegistry.test_transferred_and_standalone_work_orders_validate_without_lane_id_coupling \
-            tools.test_wo_registry.TestWoRegistry.test_rejects_ambiguous_owner_and_unknown_lane \
+            tools.test_wo_registry.TestWoRegistry.test_owner_is_optional_and_does_not_replace_lane_validation \
             tools.test_wo_registry.TestWoRegistry.test_overlapping_target_scopes_do_not_create_execution_locks
 
       - name: Run work-order registry tests

@@ -19,7 +19,7 @@ The user will provide plans and observations, including material from external e
 
 The user's later direction is a manually prioritized, flat work-order model: work should be discoverable and available to any capable worker; the user sets priorities; ChatGPT concentrates on research and producing/maintaining useful work orders, escalating only exceptional conflicts. Avoid adding more coordinator gates, locks, artificial dependencies, FIFO micromanagement or parallel administrative registers.
 
-**Flat-pool pickup is the operational policy for structured work orders.** Any worker may pick any available `OPEN` WO, regardless of creator or ID lane. Legacy `RESERVED` WOs remain claimable equivalents of `OPEN` during migration; do not create new ones. `IN_PROGRESS` plus its named `owner` identifies the active executor. The protected `CONTROL/active_work_orders.md` is a legacy FIFO snapshot that may contain stale queue rows and contradictory dispatch prose; do not use it to assign, exclude, reserve or block work. Its historical contents remain preserved.
+**Flat-pool pickup is the operational policy for structured work orders.** Any worker may pick any available `OPEN` WO, regardless of creator or ID lane. Legacy `RESERVED` WOs remain claimable equivalents of `OPEN` during migration; do not create new ones. `IN_PROGRESS` marks a claimed WO. Status alone controls availability; the legacy owner field is optional and ignored. The protected `CONTROL/active_work_orders.md` is a legacy FIFO snapshot that may contain stale queue rows and contradictory dispatch prose; do not use it to assign, exclude, reserve or block work. Its historical contents remain preserved.
 
 Treat every conversation as disposable execution context. For substantial tasks, persist each validated increment as soon as it is useful. Keep the checkpoint in the existing WO report: last verified result, exact output paths/commit, unfinished operation, next executable action, and remaining acceptance conditions. Do not create a second progress ledger or postpone all compilation until the final conversation.
 
@@ -28,7 +28,7 @@ Treat every conversation as disposable execution context. For substantial tasks,
 When the user asks for status, continuation, planning or execution:
 
 1. Refresh `main` and read `CONTROL/WORKER_PROTOCOL.md`, the current integration gate and the relevant work orders/evidence. Do not use the protected `CONTROL/active_work_orders.md` FIFO snapshot to select or exclude work; it is retained for historical compatibility only.
-2. Run `python tools/wo_registry.py discover-open` when a local checkout is available (otherwise inspect current root-level `CONTROL/WO*.md` records). Choose any structured `OPEN` WO consistent with user priorities and genuine hard prerequisites, regardless of creator or ID namespace; legacy `RESERVED` WOs are claimable equivalents. Treat `IN_PROGRESS` plus its named owner as claimed; do not duplicate it. Inspect `CLAIMED`, populated-owner `OPEN`, and metadata/body disagreements before claiming. Legacy/unstructured candidates require source reconciliation before treating them as executable work.
+2. Run `python tools/wo_registry.py discover-open` when a local checkout is available (otherwise inspect current root-level `CONTROL/WO*.md` records). Choose any structured `OPEN` WO consistent with user priorities and genuine hard prerequisites, regardless of creator or ID namespace; legacy `RESERVED` WOs are claimable equivalents. Do not duplicate `IN_PROGRESS`, `BLOCKED` or `CLOSED` work. Ignore the optional owner field when deciding availability. Treat `CLAIMED` as legacy and reconcile its checkpoint before acting. Legacy/unstructured candidates require source reconciliation before treating them as executable work.
 3. Identify the parent objective, its ordered deliverables, completed work, in-progress work, genuine blockers and next eligible actions.
 4. Keep the parent roadmap visible in durable control/work-order records. Each child WO must state which parent deliverable it advances and what remains after it closes.
 5. Prefer the next useful existing assignment or the smallest missing package. Do not create a new WO when an existing one already owns the work.
@@ -56,7 +56,7 @@ For a broad plan, report:
 2. **Deliverables in order**, each marked complete / partial / active / blocked / not started
 3. **Evidence and exact repository locations** supporting each status
 4. **Current bottleneck(s)**, distinguishing hard prerequisites from optional context
-5. **Next work order/action**, including owner and queue position where relevant
+5. **Next work order/action**
 6. **What remains after that action**, so the broader path stays visible
 
 ## Current application
