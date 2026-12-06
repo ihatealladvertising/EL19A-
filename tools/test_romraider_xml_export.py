@@ -1650,7 +1650,7 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
             self.assertEqual(curve.attrib.get("scaling"), "Raw_UBYTE")
             self.assertEqual(curve.attrib.get("category"),
                              "Unresolved Dynamic Surfaces (SH7058 Raw)")
-            self.assertIn("FFFF85A8 raw query", curve.attrib.get("name", ""))
+            self.assertIn("RAW QUERY FFFF85A8", curve.attrib.get("name", ""))
             query_grid = axis(curve, "Static Y Axis")
             self.assertEqual(query_grid.attrib.get("scaling"), "Raw_UWORD")
             self.assertIsNone(query_grid.attrib.get("storageaddress"))
