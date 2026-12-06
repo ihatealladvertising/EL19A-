@@ -34,4 +34,4 @@ The 25 id_knks_thd_add M4R shape/name collisions have been removed from active E
 - Strict archive EL19A_release1_conservative_v10.xml was not modified.
 
 
-**Post-build overlay pin:** `CALIBRATIONS/EL19A_M4R_master_tree_v1_quarantine_overlay_v1.json` (blob `25620110a0e996e72041d0c15eb550ff534ec7ad`). It records the pre/post XML and coverage blob pins, the unchanged strict v10 archive pin, all 25 quarantined addresses and the 416-active/25-quarantined disposition.
+**Post-build overlay pin:** `CALIBRATIONS/EL19A_M4R_master_tree_v1_quarantine_overlay_v1.json` (blob `82d34703b6f8e537dea63e629d4ede24381801ea`). It records the pre/post XML and coverage blob pins, the unchanged strict v10 archive pin, all 25 quarantined addresses and the 416-active/25-quarantined disposition.
