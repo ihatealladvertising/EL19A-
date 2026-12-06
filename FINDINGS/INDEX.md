@@ -2,7 +2,7 @@
 
 **Status:** SEEDED — TWO A2L SYNTHESIS BATCHES MIGRATED; ONGOING  
 **Authority:** This index is the entry point for calibration interpretation. See [README](README.md) for the full schemas and the mandatory XML build gate.  
-**Index revision:** FND-000061 / REC-000062 — records UNM_157/158 as an adjacent UWORD run with no identified target reader; prior UNM_155/156/161 state-gate evidence and earlier corrections remain retained.
+**Index revision:** FND-000062 / REC-000063 — corrects UNM_159 to its actual loc_69DA4 reads, traces the FFFF8572 producer and maps the paired bounds to RAM outputs; earlier UNM_157/158 no-reader and state-gate evidence remain retained.
 
 ## Record schema
 
@@ -77,6 +77,8 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 
 | `0x1145E` and `0x11462` (within adjacent UWORD_BE run `0x1145E/0x11460/0x11462`) | `FND-000061` | `REC-000062` | Both target words are `0x0020`; middle word also `0x0020` but is not a current diff candidate. No direct/pointer-literal reader or RAM consumer found in pinned LST; preserve raw, no XML. |
 
+| `0x11714–0x11717` (UNM_159 pair) | `FND-000062` | `REC-000063` | `U16_BE[0x0FA7,0x0315]`; actual reads in `loc_69DA4` at `0x69E2A/0x69E4E/0x69E5A/0x69F4A/0x69F56/0x69F9A`; query `FFFF8572` produced by `sub_69B24`; fallback/bound values reach `FFFF1740/FFFF1742/FFFF1744`. No physical units/XML. |
+
 ## Current priority migrations
 
 - [x] User-finalized Rev Hang screenshot interpretation for E678/E688, preserving the screenshot-finalized RPM presentation while retaining timer-derived ROM query mechanics as a separate runtime fact.
@@ -105,8 +107,8 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 
 ## Record locations
 
-- Findings: `FINDINGS/records/FND-000001.md` … `FND-000061.md` (all IDs in this range are present).
-- Reconciliations: `FINDINGS/reconciliations/REC-000001.md` … `REC-000013.md`, plus `REC-000016.md` … `REC-000040.md` and `REC-000045.md` … `REC-000062.md`; `REC-000041.md` … `REC-000044.md` remain in `FINDINGS/records/` (`REC-000014/015` remain absent from the canonical tree).
+- Findings: `FINDINGS/records/FND-000001.md` … `FND-000062.md` (all IDs in this range are present).
+- Reconciliations: `FINDINGS/reconciliations/REC-000001.md` … `REC-000013.md`, plus `REC-000016.md` … `REC-000040.md` and `REC-000045.md` … `REC-000063.md`; `REC-000041.md` … `REC-000044.md` remain in `FINDINGS/records/` (`REC-000014/015` remain absent from the canonical tree).
 - Evidence references: `FINDINGS/evidence/EVD-xxxxxx.md` (schema reserved; no EVD records created in this revision)
 
 ## Migration coverage and cross-links
@@ -141,8 +143,9 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 | `FND-000059` | WO90043; UNM_147/154 reader-window trace; pinned Stage-16 LST; FND-000041 correction | Corrects normal X-axis pointer view at `0x0F6F2`, shows query always clamps to final row, corrects reader to `loc_66DF6` and helper PCs `0x66E26`/`0x66E3C`; Y axis/twin retained; no XML change |
 | `FND-000060` | WO90043; UNM_155/156/161 state-gate trace; pinned Stage-16 LST | Corrects actual data-read PCs and UNM_161 width; establishes qY-zero gate, zero numerator/adjustment, UNM_156 second-threshold bypass, and RAM state sinks; no XML change |
 | `FND-000061` | WO90043; UNM_157/158 bounded no-reader audit; pinned Stage-16 LST | Confirms two differing UWORDs are first/third members of an adjacent three-word 0x0020 run; no direct/pointer-literal reader or RAM sink identified; raw only, no XML |
+| `FND-000062` | WO90043; UNM_159 reader/query/bound trace; pinned Stage-16 LST | Corrects reader to loc_69DA4 and six actual UWORD read PCs; traces FFFF8572 producer and fallback/bound stores at FFFF1740/1742/1744; no XML |
 
-**Inventory pointer status:** current calibration CSVs have no stable finding-ID column. The UNM inventory TSV was updated for UNM_147/154 reader attribution and pointer-aligned bytes, plus UNM_155/156 actual read PCs, the UNM_161 UWORD extent, and the UNM_157/158 no-reader neighborhood notes; legacy donor diff counts remain flagged where the full pointer-aligned donor word/window is not verified. No calibration CSV, XML, workbook, catalogue, ROM, LST, A2L, protected evidence or script was edited in this revision; this index provides the address-to-inventory/XML crosswalk. Additive CSV pointers may be introduced only under a later explicitly authorized format change.
+**Inventory pointer status:** current calibration CSVs have no stable finding-ID column. The UNM inventory TSV was updated for UNM_147/154 reader attribution and pointer-aligned bytes, plus UNM_155/156 actual read PCs, the UNM_161 UWORD extent, UNM_157/158 no-reader neighborhood notes, and UNM_159 actual read PCs/query producer; legacy donor diff counts remain flagged where the full pointer-aligned donor word/window is not verified. No calibration CSV, XML, workbook, catalogue, ROM, LST, A2L, protected evidence or script was edited in this revision; this index provides the address-to-inventory/XML crosswalk. Additive CSV pointers may be introduced only under a later explicitly authorized format change.
 
 ## Conflicts resolved without erasing history
 - The deferred source-only classification (not in the strict 291-object export) could be mistaken for no target bytes or no reader. Target ROM readbacks and literal call/index evidence now distinguish export omission from actual use in FND-000035 / REC-000037; the two bounded negative cases remain unresolved and the canonical export/address-register status is not rewritten.
