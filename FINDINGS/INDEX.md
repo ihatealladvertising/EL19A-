@@ -69,7 +69,7 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 | `0x0E5E8`; siblings `0x0E5D0`, `0x0E5D8`, `0x0E5E0`; sink `FFFF115A` | `FND-000028` | — | Four 8×1 UBYTE curves (`0x0E5D0`/`0x0E5D8`/`0x0E5E0`/`0x0E5E8`), all 8 B of `0x00`, selected by two flags at `0x5B560`/`0x5B568`/`0x5B574` and read by `sub_22DF8` @ `0x5B57E`; query `clamp(((U32 product)>>15)−0x20, 0, 0xFF)`; the per-call export records only `0x0E5E8`, and the three siblings have no catalogue entry. |
 | `0x0B002`; row/column bytes `FFFF84C9` / `FFFF84CA`; output `FFFF14E4` | `FND-000028` | — | Uncatalogued 4×4 UBYTE inline table (`0x0B002`–`0x0B011`, 16 B all `0x00`) read at `0x5B3B0` via base `0x0B002−4` with one-based row index; distinct from the helper argument `0x0AFF2`; element also stored to `U8[FFFF14E4]` (`FFFF1054+0x490`). |
 | `0x12E44–0x1377F` (197×12 DTC-like), `0x14664–0x148A3` (144×4 CID-like), `0x13780–0x13A97` (198-entry code-pointer table), `0x08200`, `0x083A4`, `0x08620`, `0x148A4` (9-byte buffer), 74 off-window scalars | `FND-000037` | — | Domain separation, not tuning: the DTC run ends exactly at `0x1377F` and is followed by a 198-entry 32-bit handler table dispatched via `shll2` indexing (`0x31EB6`, `0x326AA`, `0x326F6`); 198 entries vs 197 records is unreconciled. Neither `0x12E44` nor `0x14664` has a literal reader; `0x148A4` is copied as a 9-byte buffer (`0x319F6`). `0x08200` is pointer/header only. `0x083A4`/`0x08620` have single monitor-style readers and stay excluded. Of 74 off-window scalars, 66 have literal readers (48 arithmetic/parameter consumers, 7 equality/range selectors and `0xFFFF` sentinels, 19 unresolved); the 7 selectors are removed from the tuneable count. No physical units, donor names or XML edits promoted. |
-## Current priority migrations
+| `0x0F276–0x0F27D` and `0x0F326–0x0F32D` (separate 8×1 UBYTE zero vectors); shared axis `0x0E2C1–0x0E2C8`; query `U8[FFFF85A8]` | `FND-000058` | `REC-000059` | `sub_40790` calls `sub_22EFC` at `0x40B60` / `0x40B88`; both return zero. UNM_143 persists `FFFF2056` for a conditional bit4-clear state path; UNM_146 stores zero at `FFFF1626`, consumed in the signed difference to `FFFF147A`. Adjacent-byte edge read is bounded; keep objects separate, raw axis/no units, no XML. |\n## Current priority migrations
 
 - [x] User-finalized Rev Hang screenshot interpretation for E678/E688, preserving the screenshot-finalized RPM presentation while retaining timer-derived ROM query mechanics as a separate runtime fact.
 - [x] F3D6/F3DE query, axes and clamp findings.
@@ -97,8 +97,8 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 
 ## Record locations
 
-- Findings: `FINDINGS/records/FND-000001.md` … `FND-000040.md` (all IDs in this range are present).
-- Reconciliations: `FINDINGS/reconciliations/REC-000001.md` … `REC-000013.md`, plus `REC-000016.md` … `REC-000040.md`; latest `REC-000041.md` and `REC-000042.md` are in `FINDINGS/records/` (`REC-000014/015` remain absent from the canonical tree).
+- Findings: `FINDINGS/records/FND-000001.md` … `FND-000058.md` (all IDs in this range are present).
+- Reconciliations: `FINDINGS/reconciliations/REC-000001.md` … `REC-000013.md`, plus `REC-000016.md` … `REC-000040.md` and `REC-000045.md` … `REC-000059.md`; `REC-000041.md` … `REC-000044.md` remain in `FINDINGS/records/` (`REC-000014/015` remain absent from the canonical tree).
 - Evidence references: `FINDINGS/evidence/EVD-xxxxxx.md` (schema reserved; no EVD records created in this revision)
 
 ## Migration coverage and cross-links
@@ -128,7 +128,7 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 | `FND-000032` | WO70084–WO70086; RP-004 reader trace | Ignition-family interpolation, clamp, bit-7 and raw query-domain contract; no physical scale promoted |
 | `FND-000033` | WO70086; downstream result and consumer traces | Two result routes, invariant paired differential and bounded first consumers; final actuation semantics remain open |
 | `FND-000034` | WO70079 §§8–8.6; pinned target LST and ROM; WO70078 axis roster | A412, ADF2/AF72, C3D6 and BB56 runtime axes/query operands; AF72 remains source-only; no physical units or donor semantics promoted |
-| `FND-000035` | WO70080; WO70081; pinned Stage-16 LST and target ROM; FND-000016; WO65323/FND-000017 | 46 source-only deferred declarations: 40 literal helper-reader addresses, three threshold-indexed arrays, one shared mode-family placement and two bounded no-direct-reference cases; all 46 target byte spans hash-pinned; no physical semantics or XML changes |
+| `FND-000035` | WO70080; WO70081; pinned Stage-16 LST and target ROM; FND-000016; WO65323/FND-000017 | 46 source-only deferred declarations: 40 literal helper-reader addresses, three threshold-indexed arrays, one shared mode-family placement and two bounded no-direct-reference cases; all 46 target byte spans hash-pinned; no physical semantics or XML changes |\n| `FND-000058` | WO90043; UNM_143/146 trace and edge-read supplement; pinned Stage-16 LST | Two separate 8×1 UBYTE zero lookups share explicit raw axis `0x0E2C1` and query `U8[FFFF85A8]`; call PCs corrected to `0x40B60`/`0x40B88`; state/signed-difference sinks established; ninth-byte edge reads do not alter zero outputs; no XML change |
 
 **Inventory pointer status:** current calibration CSVs have no stable finding-ID column. No CSV, XML, workbook, catalogue, ROM, LST, A2L, protected evidence or script was edited in this revision; this index provides the address-to-inventory/XML crosswalk. Additive CSV pointers may be introduced only under a later explicitly authorized format change.
 
