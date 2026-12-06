@@ -16,16 +16,16 @@
 
 | Measure | V7 baseline | V8 initial checkpoint |
 |---|---:|---:|
-| Calibration roots | 321 | 321 |
-| Child axes | 348 | 348 |
-| Inline scalings | 669 | 669 |
-| Root data using `Raw_*` | 311 | 310 |
+| Calibration roots | 321 | 322 |
+| Child axes | 348 | 349 |
+| Inline scalings | 669 | 671 |
+| Root data using `Raw_*` | 311 | 311 |
 | Root data using non-raw scaling | 10 | 11 |
-| `[P]` / `[SH7058-CONSENSUS]` roots | 72 | 73 |
-| Consensus/provisional roots still raw-scaled | 71 | 71 |
+| `[P]` / `[SH7058-CONSENSUS]` roots | 72 | 74 |
+| Consensus/provisional roots still raw-scaled | 71 | 72 |
 | Consensus/provisional non-raw roots | 1 | 2 |
 
-The 321-root structure is V7-derived. V8 contains the consensus title/category promotion at 0x0DE6E, target-proven X/Y pointer corrections at 0x0CD56 and 0x11FC4, the NTC output-scaling promotion at 0x0F406, and comments for 16 closed Tier-A trace results. Axis numeric values and calibration payload bytes remain unchanged. V8 now has 310 raw-scaled roots and 11 non-raw roots. The 0x0DE6E donor degree conversion remains excluded.
+The V7 root inventory is preserved and V8 adds the reader-confirmed soft-threshold companion `0x0EDA0`, bringing the root count to 322. V8 contains the consensus title/category promotion at `0x0DE6E`, target-proven X/Y pointer corrections at `0x0CD56` and `0x11FC4`, the NTC output-scaling promotion at `0x0F406`, a strict/soft coolant plausibility reclassification at `0x0ED64/0x0EDA0`, and comments for 16 closed Tier-A trace results. Axis numeric values and the 16-byte coolant threshold payloads remain raw. The new companion uses a raw query-coordinate grid; no Celsius conversion is applied. V8 now has 311 raw-scaled roots and 11 non-raw roots. The `0x0DE6E` donor-degree conversion remains excluded.
 
 ## Closed Tier-A evidence folded into V8
 
@@ -72,6 +72,16 @@ Intake matrix and evidence pins: `EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md`.
 - **Fuel / K-mult / injector latency:** `EVIDENCE/EL19A_WO90041_RESIDUAL_SCOPE_AUDIT_V1.md` does not establish injector pulse width, fuel quantity, target AFR, K-value or injector dead-time. The transient lookup families remain candidates; do not use donor labels as target proof or repeat the completed negative scans. WO90221 owns the Tier-B review.
 - **M4R:** no EMS3110 `id_knks_thd_add` shape-only label, scaling or conversion is imported.
 
+## Tier-B WO90221 — fuel residual review and coolant plausibility correction
+
+The target reader findings FND-000018 / REC-000022 positively contradict the previous `0x0ED64` fuel-cut label. V8 now represents `0x0ED64` as a `[P]` strict coolant-temperature plausibility threshold and adds the directly read `0x0EDA0` soft-threshold companion. Both are 16×1 UBYTE raw curves read by `sub_22E10` on U8 `FFFF84B8` (rescaled AN27 NTC coolant-temperature image), with the `sub_22E10` coordinate sequence `0,16,...,240`. The strict/soft results feed `FFFF34D2.bit6` and a 0/1/enum-state verdict path; no fuel, injector or spark actuator endpoint is reached (FND-000018; REC-000022; WO65822; WO65831).
+
+`0x0EE68` and `0x0F01C` are the companion coolant-temperature-indexed curves read by `sub_48D2E` on the same `FFFF84B8` query; their current raw scalings remain. Their V8 axis captions now record the actual raw query cell while leaving the physical Celsius mapping unresolved. The separate 4-entry bin-floor object `0x0F02C` is documented in FND-000019 but is not added in this increment.
+
+`0x0A552` remains the existing SH7058-consensus fuel-compensation multiplier candidate with its working `Data_Pct_x0p78125` presentation; it is not stripped back to raw. The neutral 128=100% display remains a candidate scaling, not proof of injector PW, fuel mass or target-AFR output. The other selector/blend/transient families, 0x0C0D6 sink, K-multiplier, and injector-latency candidates remain raw/provisional where the evidence does not converge on a fuel-specific endpoint.
+
+Detailed address-by-address reconciliation: `EVIDENCE/EL19A_WO90221_FUEL_RESIDUAL_RECONCILIATION_V1.md`.
+
 ## Reader orientation reconciliation and direct axis corrections
 
 The first pinned audit reported 14 reader-orientation mismatches. Reconciliation showed that 12 were representational differences between the prior reader export's helper argument order and the target-side X/Y dimension crosswalk. Their XML axis addresses already matched the V2 map × dimension × reader register; those tables were not transposed.
@@ -99,4 +109,4 @@ A dedicated workflow `.github/workflows/el19a-tunable-validation.yml` has been a
 2. `python3 -m unittest tools/test_romraider_xml_export.py`.
 3. `python3 tools/wo_registry.py validate`.
 
-**Validation status:** PASS — latest validation run [47670148924](https://github.com/ihatealladvertising/EL19A-/actions/runs/47670148924) ran against the current V8 XML blob `79010aa16e67b4f1208141d09339614041da0cc4` after the 14 trace comments were folded. The pinned target ROM hash check passed; XML audit reported 321 tables, 348 axes, `errors=0`, `swapped=0`, `valid=True`; `python3 -m unittest tools/test_romraider_xml_export.py` passed 22 tests; `python3 tools/wo_registry.py validate` returned `VALIDATION PASS`. WO90220 remains IN_PROGRESS while WO90221–WO90223 subsystem reviews and final V8 acceptance remain open.
+**Validation status:** PENDING — WO90221 changed the V8 XML after run [47670385193](https://github.com/ihatealladvertising/EL19A-/actions/runs/47670385193), which validated the previous V8 blob. The current blob `57e900943c7e515c6b8f78d9d95bae9d575017ab` requires a fresh full run after the updated XML and manifests. WO90220 and WO90221 remain IN_PROGRESS; WO90222 and WO90223 remain OPEN.
