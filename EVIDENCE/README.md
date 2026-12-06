@@ -30,10 +30,12 @@ Current reader-trace working material remains in the following locations:
 - [V0.2 call-state alternatives](READER_TRACE_V0_2/)
 - [V32 baseline](READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V32/)
 - [V34 baseline](READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V34/)
-- [V35A, V35B and V35C helper-effect stages](.)
+- [V35A helper-effect stage](READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V35A/)
+- [V35B helper-effect stage](READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V35B/)
+- [V35C helper-effect stage](READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V35C/)
 - [V36 current helper proof](READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V36/)
 
-Older caller-entry diagnostic snapshots V2–V21 were relocated byte-for-byte to [the dated archive](ARCHIVE/2026-12-05/reader-trace-diagnostics/README.md). V1 remains at its original output location; V22–V36 remain at their original locations because later records or comparison tools still use them.
+Older caller-entry diagnostic snapshots V2–V21 were relocated byte-for-byte to [the dated archive](ARCHIVE/2026-12-05/reader-trace-diagnostics/README.md). V1 remains at its original location as the configured output path of the legacy generator; V22–V36 remain at their original locations because later records or comparison tools still use them.
 
 ## Cross-ROM, XML and toolchain evidence
 
