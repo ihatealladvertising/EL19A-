@@ -32,3 +32,7 @@
 ## Regression
 
 The V7 regression asserts all six raw-axis corrections, the `0x0A552` ×4 raw-query-coordinate scaling, retention of unaffected RPM/display domains and ignition-family objects, object-count preservation, the neutralized `0x0A0E2` title, and strict RomRaider XML validation. The axis-only V7 revision passed in GitHub Actions run #477 (ID `47589452145`). The current revision adds `0x10BAE`, reclassifies `0x10BC8`, adds raw `0x10BD8`, and adds `0x0E848`/`0x0E858` as raw provisional curves with target-byte and query-grid regression checks. Full regression run #47592200538 on an intermediate commit had one failure: the preserved-object assertion compared XML sibling whitespace tails after insertion near `0x0E840`. The XML sibling indentation has been normalized and the test now compares table nodes without their sibling tails; a rerun against the corrected commit is pending. This is not a fresh real-ROM `xml-audit`; target-ROM audit remains a separate follow-up. RomRaider desktop GUI import remains unverified.
+
+
+- `0x10C28` reviewed under FND-000045/REC-000048; both the fixed-query helper and direct-selector reader reach only eight zero UWORD entries. The helper contributes zero and the direct-index subtraction is a no-op. Added under `System & Non-Tunable // Constant Surfaces` with static index 0–7.
+- Current V7 category counts: 109 `System & Non-Tunable // Constant Surfaces`, 84 `Unresolved Dynamic Surfaces (SH7058 Raw)`, and 36 `M4R Cross-Arch Quarantined Leads (Raw Only)`.
