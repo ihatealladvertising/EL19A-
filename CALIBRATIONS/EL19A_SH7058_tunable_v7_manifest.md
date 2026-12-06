@@ -30,4 +30,4 @@
 
 ## Regression
 
-The V7 regression asserts all six raw-axis corrections, the `0x0A552` ×4 raw-query-coordinate scaling, retention of unaffected RPM/display domains and ignition-family objects, object-count preservation, and strict RomRaider XML validation. The automated test has been added to `tools/test_romraider_xml_export.py`; execution/CI result must be recorded separately and is not claimed by this manifest.
+The V7 regression asserts all six raw-axis corrections, the `0x0A552` ×4 raw-query-coordinate scaling, retention of unaffected RPM/display domains and ignition-family objects, object-count preservation, the neutralized `0x0A0E2` title, and strict RomRaider XML validation. The regression passed in GitHub Actions run #477 (ID `47589452145`), including the full synthetic regression step. This is not a fresh real-ROM `xml-audit`; target-ROM audit remains a separate follow-up. RomRaider desktop GUI import remains unverified.
