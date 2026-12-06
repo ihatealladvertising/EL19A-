@@ -7,8 +7,8 @@
 ## Lineage and structural result
 
 - Source: `EL19A_SH7058_tunable_v6.xml` (316 top-level calibration objects; v1–v6 preserved).
-- Output: `EL19A_SH7058_tunable_v7.xml` (316 top-level calibration objects).
-- This successor changes seven axis views and neutralizes one stale root title across six map roots; all calibration payloads, dimensions, axis vectors, unrelated objects and the v6 ignition family are preserved.
+- Output: `EL19A_SH7058_tunable_v7.xml` (317 top-level calibration objects, 344 axes, 661 inline scaling declarations; zero root-level scaling declarations).
+- This successor preserves all 316 v6 roots, changes seven axis views, neutralizes one stale root title, and adds one raw 8-entry direct-index vector at `0x10BAE`; all other existing calibration payloads and geometry are preserved.
 - v6 remains byte-for-byte unchanged.
 
 ## Mandatory query-domain corrections
@@ -23,7 +23,7 @@
 
 - WO90088 / WO90089: dimension-specific axis-domain reconciliation and the FFFF85A4 constant-255 correction.
 - WO90090 / WO90091: helper multipliers are query-coordinate transforms; the CD56 / 11FC4 row/column assignments use V2 registers. Unresolved FFFF13D8 / FFFF196C producers remain unresolved and are not borrowed by analogy.
-- WO90043: mandatory V7 correction handoff; FND-000042 additionally confirms `0x10146` as an all-FFFF threshold sentinel retained raw/non-tunable, with a two-value effective threshold and no physical units promoted.
+- WO90043: FND-000042 confirms `0x10146` as an all-FFFF threshold sentinel retained raw/non-tunable; FND-000043/REC-000046 establish `0x10BAE` as an 8-entry direct-index Q15-style coefficient vector, now included raw with selector axis 0–7 and no physical units promoted.
 - The fixed-255 writer's global alternate-writer completeness, callback execution conditions and snapshot freshness/order remain open. This release does not claim every runtime read of FFFF85A4 is always 0xFF.
 - No M4R symbol, unit or conversion is promoted.
 - RomRaider desktop GUI import has not been performed.
