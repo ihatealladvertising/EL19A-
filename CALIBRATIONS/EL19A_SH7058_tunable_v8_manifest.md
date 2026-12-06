@@ -1,6 +1,6 @@
 # EL19A SH7058 Tunable V8 — Two-Tier integration checkpoint
 
-**Status:** IN_PROGRESS — active V8 integration checkpoint; release provenance reconciled against current main, 2026-12-06  
+**Status:** CURRENT — WO90220 bounded release-acceptance scope closed; V8 remains the working tunable definition with unresolved raw/provisional semantics retained, 2026-12-06  
 **Target:** Nissan Versa EL19A / MR18DE / SH7058 / FID `8CMCKRN5` / 1 MiB / big-endian  
 **Target ROM SHA-256:** `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`
 
@@ -10,7 +10,7 @@
 - Source V7 Git blob: `88ef1f4490a7ca061d822a341d8183556df34e52`
 - V8 definition: `CALIBRATIONS/EL19A_SH7058_tunable_v8.xml`
 - V8 Git blob after axis corrections, consensus promotions, WO90221 coolant plausibility and WO90222 Tier-B increment: `1e9b9d5ba8b9d66c22bfcbbffd505921aa405047`
-- Work order: `CONTROL/WO90220.md` (IN_PROGRESS; claimed by `chatgpt-integrator-wo90220-20261206`)
+- Work order: `CONTROL/WO90220.md` (CLOSED / BOUNDED COMPLETE; owner `chatgpt-integrator-wo90220-20261206` retained)
 
 ## Structural and scaling inventory
 
@@ -25,7 +25,7 @@
 | Consensus/provisional roots still raw-scaled | 71 | 69 |
 | Consensus/provisional non-raw roots | 1 | 10 |
 
-The V7 root inventory is preserved. V8 first added the reader-confirmed soft-threshold companion `0x0EDA0` and separate four-entry floor table `0x0F02C`; the latest WO90222 Tier-B increment adds seven more target objects, bringing the working root count to 330. V8 contains the consensus title/category promotion at `0x0DE6E`, target-proven X/Y pointer corrections at `0x0CD56` and `0x11FC4`, the NTC output-scaling promotion at `0x0F406`, the provisional raw−64 degree display at `0x09B2E/0x09C2E/0x09DAE`, the coolant plausibility reclassification at `0x0ED64/0x0EDA0`, the `0x0F02C` lower-floor lookup, and comments/provenance for 34 closed Tier-A trace reports. Coolant threshold and floor cells remain raw. The `0x0ED64/0x0EDA0` query coordinates stay raw; the floor table has only a static 0..3 index. No Celsius or physical bin conversion is applied. V8 has 310 raw-scaled roots and 20 non-raw roots; 79 roots are provisional/consensus (69 raw, 10 non-raw). The separate `0x0DE6E` donor-degree conversion remains excluded because it is an AXIS_PTS used reciprocally as data/axis in the target.
+The V7 root inventory is preserved. V8 first added the reader-confirmed soft-threshold companion `0x0EDA0` and separate four-entry floor table `0x0F02C`; the latest WO90222 Tier-B increment adds seven more target objects, bringing the working root count to 330. V8 contains the consensus title/category promotion at `0x0DE6E`, target-proven X/Y pointer corrections at `0x0CD56` and `0x11FC4`, the NTC output-scaling promotion at `0x0F406`, the provisional raw−64 degree display at `0x09B2E/0x09C2E/0x09DAE`, the coolant plausibility reclassification at `0x0ED64/0x0EDA0`, the `0x0F02C` lower-floor lookup, and comments/provenance for **63 closed Tier-A trace reports**. Coolant threshold and floor cells remain raw. The `0x0ED64/0x0EDA0` query coordinates stay raw; the floor table has only a static 0..3 index. No Celsius or physical bin conversion is applied. V8 has 310 raw-scaled roots and 20 non-raw roots; 79 roots are provisional/consensus (69 raw, 10 non-raw). The separate `0x0DE6E` donor-degree conversion remains excluded because it is an AXIS_PTS used reciprocally as data/axis in the target.
 
 ## Closed Tier-A evidence folded into V8
 
@@ -374,3 +374,17 @@ Current V8 XML blob: `e0f1c9fbdf5ccc34846363dceffa88ba9ac7ee06`; current manifes
 - Findings index revision FND-000084 / REC-000085, blob `b0e38b7de860cb734bff71ef993a5a972d373930`.
 - V8 JSON manifest blob: `414ad67d3536edd8ed855e1dbae1ab0e8eec1862`.
 - **Validation is pending** on the exact XML blob above. The prior PASS on e0f1c9… does not carry forward. WO90222 remains IN_PROGRESS / P1 until current XML audit and required checks pass.
+
+
+## Final validation closeout and release acceptance — 2026-12-06
+
+- **Current V8 XML:** `CALIBRATIONS/EL19A_SH7058_tunable_v8.xml`, exact blob `1e9b9d5ba8b9d66c22bfcbbffd505921aa405047`.
+- **V8 inventory:** 330 calibration roots / 352 axes / 682 inline scalings / 310 raw / 20 non-raw; 79 provisional/consensus roots (69 raw / 10 non-raw).
+- **V7 baseline:** unchanged at blob `88ef1f4490a7ca061d822a341d8183556df34e52`, 321 roots / 348 axes / 669 inline scalings / 311 raw / 10 non-raw.
+- **Target ROM:** 1 MiB; SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`.
+- **V8 validation run 47710032632 — SUCCESS:** XML audit 330 tables / 352 axes / errors=0 / warnings=145 / unavailable=0 / swapped=0 / valid=True; exporter regression tests 22 PASS; `tools/wo_registry.py validate` PASS. Audit artifact ID `16011889238`.
+- **Metadata validation run 47710032584 — SUCCESS.** **Inbound-reference audit run 47710032637 — SUCCESS.** All three runs were triggered by and passed for commit `0050e75a3f204e04bd096f332498efbd18145618`, validating the exact current XML blob.
+- **Tier-A:** 63 CLOSED WO/report pairs folded into V8 comments/provenance. Tier-A assignments remain RECORD_ONLY/no-XML; no owner/status was changed; open Tier-A reports remain excluded.
+- **Tier-B:** WO90221, WO90222 and WO90223 are CLOSED / BOUNDED COMPLETE. WO90222 register has 97 rows / 97 unique IDs / 97 unique addresses; all 15 canonical input columns were retained plus nine review columns.
+- **Semantic boundary:** the new target-proven conversion is the unitless Q16 fraction at 0x093EC (raw/65536 = 0.125). Six other new scalar objects stay raw. F426 donor-only mTTXNEL/RPM/fuel-cut semantics are removed. No engine-RPM or road-speed limiter was proven; no RPM/km/h conversion is assigned. Unknown physical units and actuator endpoints remain explicit.
+- **Final status:** WO90220 **CLOSED / BOUNDED COMPLETE**. This closes the finite V8 integration/release-acceptance scope, not the broader engineering unknowns or the remaining Tier-A trace pool.

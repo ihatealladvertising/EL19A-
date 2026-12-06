@@ -1955,7 +1955,7 @@
       "work_order": "WO90222",
       "address": "0x093EC",
       "evidence_path": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
-      "evidence_git_blob_sha": "60393f7b5e0dc36da8cfc3a94a2832119bf85555",
+      "evidence_git_blob_sha": "2d2173b07760827ec9ec832156219574eebc9977",
       "findings": [
         "FND-000080",
         "REC-000082"
@@ -1973,7 +1973,7 @@
       "work_order": "WO90222",
       "address": "0x0F426",
       "evidence_path": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
-      "evidence_git_blob_sha": "60393f7b5e0dc36da8cfc3a94a2832119bf85555",
+      "evidence_git_blob_sha": "2d2173b07760827ec9ec832156219574eebc9977",
       "findings": [
         "FND-000081",
         "REC-000083"
@@ -1992,7 +1992,7 @@
       "work_order": "WO90222",
       "address": "0x0928A",
       "evidence_path": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
-      "evidence_git_blob_sha": "60393f7b5e0dc36da8cfc3a94a2832119bf85555",
+      "evidence_git_blob_sha": "2d2173b07760827ec9ec832156219574eebc9977",
       "findings": [
         "FND-000083",
         "REC-000084",
@@ -2010,7 +2010,7 @@
       "work_order": "WO90222",
       "address": "0x09372",
       "evidence_path": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
-      "evidence_git_blob_sha": "60393f7b5e0dc36da8cfc3a94a2832119bf85555",
+      "evidence_git_blob_sha": "2d2173b07760827ec9ec832156219574eebc9977",
       "findings": [
         "FND-000082"
       ],
@@ -2026,7 +2026,7 @@
       "work_order": "WO90222",
       "address": "0x09534",
       "evidence_path": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
-      "evidence_git_blob_sha": "60393f7b5e0dc36da8cfc3a94a2832119bf85555",
+      "evidence_git_blob_sha": "2d2173b07760827ec9ec832156219574eebc9977",
       "findings": [
         "FND-000084"
       ],
@@ -2042,7 +2042,7 @@
       "work_order": "WO90222",
       "address": "0x097AE / 0x097B2 / 0x097F6",
       "evidence_path": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
-      "evidence_git_blob_sha": "60393f7b5e0dc36da8cfc3a94a2832119bf85555",
+      "evidence_git_blob_sha": "2d2173b07760827ec9ec832156219574eebc9977",
       "findings": [
         "FND-000082"
       ],
@@ -2167,7 +2167,7 @@
         "confidence": "target-code multiply/right-shift-16 proves Q16 unitless fraction",
         "is_target_proof": true,
         "report": "EVIDENCE/EL19A_WO90222_LIMITER_RECONCILIATION_V1.md",
-        "report_git_blob_sha": "60393f7b5e0dc36da8cfc3a94a2832119bf85555"
+        "report_git_blob_sha": "2d2173b07760827ec9ec832156219574eebc9977"
       }
     ],
     "reason": "The active Dec 5 Shift Tier-B rule promotes convergent same-architecture SH7058 consensus scalings in the working XML while retaining is_target_proof=false. This checkpoint promotes the V6/X12C COMP_0245 raw-minus-64 degree convention to the structurally corresponding EL19A 16x16 ignition-family maps as a provisional display only; target actuator semantics and bit7 meaning remain unresolved.",
@@ -2304,19 +2304,19 @@
       "swapped": 0,
       "valid": true
     },
-    "status": "PENDING",
-    "metadata_validation_run_id": 47706686506,
+    "status": "PASS",
+    "metadata_validation_run_id": 47710032584,
     "metadata_validation_status": "PASS",
-    "last_successful_run_id": 47706686507,
-    "last_successful_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47706686507",
+    "last_successful_run_id": 47710032632,
+    "last_successful_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47710032632",
     "last_successful_result": {
       "target_rom_bytes": 1048576,
       "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
       "xml_audit": {
-        "tables": 323,
-        "axes": 350,
+        "tables": 330,
+        "axes": 352,
         "errors": 0,
-        "warnings": 140,
+        "warnings": 145,
         "unavailable": 0,
         "swapped": 0,
         "valid": true
@@ -2324,21 +2324,21 @@
       "romraider_xml_export_unittests": "PASS (22 tests)",
       "work_order_registry_validation": "PASS"
     },
-    "last_successful_commit": "a303be1dafc10781ee9c6e88a1ef8637c14f2f45",
-    "last_successful_xml_blob": "e0f1c9fbdf5ccc34846363dceffa88ba9ac7ee06",
+    "last_successful_commit": "0050e75a3f204e04bd096f332498efbd18145618",
+    "last_successful_xml_blob": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047",
     "notes": "Run 47672024072 validates the current V8 XML. The first M4R-source audit flagged 14 orientation mismatches; the V8-normalized reader source reconciles the 14 records, and the two true X/Y errors were corrected using WO90091 evidence.",
     "previous_successful_run_id": 47675287491,
     "previous_successful_xml_blob": "57c5057010b016c848c236ccd24cb1b21fbe9039",
     "current_xml_blob": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047",
-    "note": "WO90222 V8 increment changed XML from the previously validated e0f1c9fbdf5ccc34846363dceffa88ba9ac7ee06. Fresh exact-XML audit, exporter tests, registry, metadata and inbound-reference validation are required for the 330-root XML.",
-    "last_successful_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47706686507",
-    "validated_commit": "a303be1dafc10781ee9c6e88a1ef8637c14f2f45",
-    "validated_xml_blob": "e0f1c9fbdf5ccc34846363dceffa88ba9ac7ee06",
+    "note": "PASS on exact V8 XML blob 1e9b9d5ba8b9d66c22bfcbbffd505921aa405047. Pinned ROM identity, 330-root XML audit, 22 exporter tests, work-order registry, metadata validation and inbound-reference audit passed on commit 0050e75a3f204e04bd096f332498efbd18145618.",
+    "last_successful_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47710032632",
+    "validated_commit": "0050e75a3f204e04bd096f332498efbd18145618",
+    "validated_xml_blob": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047",
     "xml_audit": {
-      "tables": 323,
-      "axes": 350,
+      "tables": 330,
+      "axes": 352,
       "errors": 0,
-      "warnings": 140,
+      "warnings": 145,
       "unavailable": 0,
       "swapped": 0,
       "valid": true
@@ -2352,8 +2352,8 @@
       "command": "python3 tools/wo_registry.py validate",
       "result": "PASS"
     },
-    "audit_artifact_id": 16011726034,
-    "inbound_reference_audit_run_id": 47706686465,
+    "audit_artifact_id": 16011889238,
+    "inbound_reference_audit_run_id": 47710032637,
     "inbound_reference_audit_status": "PASS"
   },
   "reader_source": {
@@ -2842,7 +2842,7 @@
       "closed_disposition": "All enumerated Tier-B fuel candidates reviewed; no further same-architecture SH7058 consensus scaling or functional category transfer is supported without a fuel/injector endpoint. Preserve unresolved candidates as raw/provisional."
     },
     "WO90222": {
-      "status": "REVIEW_COMPLETE_VALIDATION_PENDING",
+      "status": "CLOSED",
       "owner": "chatgpt-integrator-wo90222-20261206",
       "priority": "P1",
       "source_main": "8f1c456cd462c259ad9e6ed6359baeaa4c4f3895",
@@ -2881,6 +2881,33 @@
         "0x097B2": "Add raw threshold 100 against two internal counter words",
         "0x097F6": "Add raw three-word timer-capture interval ladder 10469/6250/5312; no RPM conversion",
         "0x0F426": "Replace donor-only mTTXNEL/Fuel Cut title/category with generic raw query lookup"
+      },
+      "closed_at": "2026-12-06",
+      "closeout": "BOUNDED_COMPLETE",
+      "review_report_git_blob_sha": "2d2173b07760827ec9ec832156219574eebc9977",
+      "closed_disposition": "All 97 scalar_or_flag_run candidates received explicit evidence-backed dispositions. One target-proven unitless Q16 representation was promoted. Six raw target structures were added; F426 donor-only mTTXNEL semantics were removed. No RPM or road-speed limiter was proven. Remaining physical functions and units remain unresolved.",
+      "validation": {
+        "v8_validation_run_id": 47710032632,
+        "v8_validation_status": "SUCCESS",
+        "metadata_validation_run_id": 47710032584,
+        "metadata_validation_status": "SUCCESS",
+        "inbound_reference_audit_run_id": 47710032637,
+        "inbound_reference_audit_status": "SUCCESS",
+        "publication_commit": "0050e75a3f204e04bd096f332498efbd18145618",
+        "xml_blob": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047",
+        "xml_audit": {
+          "tables": 330,
+          "axes": 352,
+          "errors": 0,
+          "warnings": 145,
+          "unavailable": 0,
+          "swapped": 0,
+          "valid": true
+        },
+        "exporter_tests": "PASS (22 tests)",
+        "work_order_registry": "PASS",
+        "audit_artifact_id": 16011889238,
+        "review_report_git_blob_sha": "2d2173b07760827ec9ec832156219574eebc9977"
       }
     },
     "WO90223": {
@@ -2934,17 +2961,48 @@
       }
     },
     "WO90220": {
-      "status": "IN_PROGRESS",
+      "status": "CLOSED",
       "owner": "chatgpt-integrator-wo90220-20261206",
       "current_increment": "three [P] ignition-degree display scalings at 0x09B2E/0x09C2E/0x09DAE from same-architecture SH7058 COMP_0245 raw-64 convergence",
       "is_target_proof": false,
       "report": "EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md",
       "report_git_blob_sha": "91fbffc6f529e30d3d8795c4f0db6e03909be24a",
-      "next": "WO90223 BOUNDED_COMPLETE review published/read back; integrate WO90222 only after its independent output is published and read back, then complete final V8/release acceptance."
+      "next": "WO90223 BOUNDED_COMPLETE review published/read back; integrate WO90222 only after its independent output is published and read back, then complete final V8/release acceptance.",
+      "closed_at": "2026-12-06",
+      "closeout": "BOUNDED_COMPLETE",
+      "priority": "P0",
+      "final_release_acceptance": {
+        "status": "ACCEPTED",
+        "closed_at": "2026-12-06",
+        "source_v7_blob": "88ef1f4490a7ca061d822a341d8183556df34e52",
+        "v8_xml_blob": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047",
+        "structural_counts": {
+          "calibration_roots": 330,
+          "axes": 352,
+          "inline_scaling_elements": 682,
+          "raw_scaled_roots": 310,
+          "non_raw_scaled_roots": 20,
+          "consensus_or_provisional_roots": 79,
+          "consensus_or_provisional_raw_scaled_roots": 69,
+          "consensus_or_provisional_non_raw_scaled_roots": 10
+        },
+        "tier_a_closed_report_pairs": 63,
+        "tier_b_statuses": {
+          "WO90221": "CLOSED / BOUNDED_COMPLETE",
+          "WO90222": "CLOSED / BOUNDED_COMPLETE",
+          "WO90223": "CLOSED / BOUNDED_COMPLETE"
+        },
+        "validation_runs": {
+          "v8": 47710032632,
+          "metadata": 47710032584,
+          "inbound_reference": 47710032637
+        },
+        "unresolved_semantic_boundary": "No engine-RPM or road-speed limiter proven; physical functions, units and actuator endpoints not established remain explicitly unresolved; useful raw/provisional objects are retained."
+      }
     }
   },
   "release_reconciliation": {
-    "as_of_commit": "8f1c456cd462c259ad9e6ed6359baeaa4c4f3895",
+    "as_of_commit": "0050e75a3f204e04bd096f332498efbd18145618",
     "status": "RECONCILED_CURRENT_MAIN",
     "findings_index": {
       "path": "FINDINGS/INDEX.md",
@@ -2972,7 +3030,21 @@
       "ignition_raw_minus_64": "Provisional same-architecture SH7058 consensus display only; not target proof of final spark advance or actuator endpoint. WO90063 remains the target-side intermediate-output boundary.",
       "ignition_provenance": "is_target_proof=false for 0x09B2E, 0x09C2E and 0x09DAE.",
       "no_change_to_xml": false,
-      "WO90222": "Tier-B adds target-proven Q16 unitless scaling and raw threshold/counter/saturation/timer structures; no RPM/km/h/fuel-cut semantics are inferred; F426 donor-only mTTXNEL label removed."
+      "WO90222": "Closed after the 97-row disposition register, target-role reconciliation and exact 330-root V8 validation. One target-proven unitless Q16 display at 0x093EC; remaining raw candidates have no inferred physical units; no RPM/km/h or F426 mTTXNEL/fuel-cut transfer."
+    },
+    "release_acceptance": {
+      "status": "ACCEPTED",
+      "work_order": "WO90220",
+      "closed_at": "2026-12-06",
+      "validated_xml_blob": "1e9b9d5ba8b9d66c22bfcbbffd505921aa405047",
+      "validation_commit": "0050e75a3f204e04bd096f332498efbd18145618",
+      "v8_validation_run_id": 47710032632,
+      "metadata_validation_run_id": 47710032584,
+      "inbound_reference_audit_run_id": 47710032637,
+      "register_blob": "0822986ec74ee209efe0d73e1d1259d97cb16e02",
+      "limiter_report_blob": "2d2173b07760827ec9ec832156219574eebc9977",
+      "unresolved_semantics_preserved": true,
+      "tier_a_record_only_assignments_untouched": true
     }
   }
 }
