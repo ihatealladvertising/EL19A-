@@ -1572,6 +1572,63 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
         )
         self.assertTrue(strict["valid"], strict["errors"])
 
+    def test_tunable_v7_rejects_unproven_rpm_axes_and_preserves_query_coordinates(self):
+        base = Path(__file__).resolve().parent.parent / "CALIBRATIONS"
+        v6_text = (base / "EL19A_SH7058_tunable_v6.xml").read_text(encoding="utf-8")
+        v7_text = (base / "EL19A_SH7058_tunable_v7.xml").read_text(encoding="utf-8")
+        v6 = ET.fromstring(v6_text).find("./rom")
+        v7 = ET.fromstring(v7_text).find("./rom")
+        self.assertIsNotNone(v6)
+        self.assertIsNotNone(v7)
+
+        def roots(rom):
+            return {node.attrib.get("storageaddress"): node
+                    for node in rom.findall(".//table[@type='3D']")}
+
+        def axis(root, kind):
+            return next(node for node in root.findall("./table")
+                        if node.attrib.get("type") == kind)
+
+        old, new = roots(v6), roots(v7)
+        self.assertEqual(set(old), set(new))
+        self.assertEqual(len(new), 316)
+
+        raw_axes = [
+            ("0x0A0E2", "Y Axis", "0x0E006"),
+            ("0x0AFF2", "X Axis", "0x0E5C8"),
+            ("0x0AFF2", "Y Axis", "0x0E5CC"),
+            ("0x0B012", "Y Axis", "0x0E0BE"),
+            ("0x0B112", "Y Axis", "0x0E0BE"),
+            ("0x0B212", "Y Axis", "0x0E0BE"),
+        ]
+        for address, kind, axis_address in raw_axes:
+            a = axis(new[address], kind)
+            self.assertEqual(a.attrib.get("storageaddress"), axis_address)
+            self.assertEqual(a.attrib.get("scaling"), "Axis_Raw")
+            self.assertEqual(a.find("./scaling").attrib.get("expression"), "x")
+            self.assertEqual(a.find("./scaling").attrib.get("to_byte"), "x")
+            self.assertIn("FFFF85A4 fixed-255 candidate", a.attrib.get("name", ""))
+
+        fuel_y = axis(new["0x0A552"], "Y Axis")
+        self.assertEqual(fuel_y.attrib.get("storageaddress"), "0x0E291")
+        self.assertEqual(fuel_y.attrib.get("scaling"), "Axis_Raw_Query_x4")
+        self.assertEqual(fuel_y.find("./scaling").attrib.get("units"), "raw query units")
+        self.assertEqual(fuel_y.find("./scaling").attrib.get("expression"), "x*4")
+        self.assertEqual(fuel_y.find("./scaling").attrib.get("to_byte"), "x/4")
+        self.assertEqual(axis(new["0x0A552"], "X Axis").attrib.get("scaling"), "Axis_Raw")
+
+        # Retain independently supported display domains on unaffected dimensions.
+        self.assertEqual(axis(new["0x0A0E2"], "X Axis").attrib.get("scaling"),
+                         axis(old["0x0A0E2"], "X Axis").attrib.get("scaling"))
+        for address in ("0x09B2E", "0x09C2E", "0x09DAE"):
+            self.assertEqual(ET.tostring(new[address]), ET.tostring(old[address]))
+
+        strict = rxml.validate_romraider_xml(
+            v7_text, rom_size=1048576, require_complete_axes=True,
+            require_inline_scaling=True,
+        )
+        self.assertTrue(strict["valid"], strict["errors"])
+
 
 if __name__ == "__main__":
     unittest.main()
