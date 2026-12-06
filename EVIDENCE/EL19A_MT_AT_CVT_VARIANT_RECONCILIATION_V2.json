@@ -1,0 +1,177 @@
+{
+  "schema": "el19a-wo90145-reconciliation-v2",
+  "status": "verified_bounded_complete",
+  "raw_input_rehash_method": "Fetched each repository ROM through GitHub contents API in base64 form, decoded the full byte stream, and independently calculated SHA-256 in-memory. Length and digest compared with run-30 manifest.",
+  "raw_inputs": [
+    {
+      "rom": "EL19A MT",
+      "path": "VERSA f501.bin",
+      "fid": "8CMCKRN5",
+      "mcu": "SH705822N",
+      "bytes": 1048576,
+      "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "github_blob_sha": "3c0b1a261a13801ecd703ba05f8f4e88d8bb4267",
+      "fresh_rehash": "PASS"
+    },
+    {
+      "rom": "EL13A CVT",
+      "path": "EVIDENCE/23710-EL13A-08-C11-MR18DE-CVT.bin",
+      "fid": "8CMCKRN5",
+      "mcu": "SH705822N",
+      "bytes": 1048576,
+      "sha256": "50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a",
+      "github_blob_sha": "279766b72a73dfdc6623f50de7da584aede6ff7c",
+      "fresh_rehash": "PASS"
+    },
+    {
+      "rom": "8W83B AT",
+      "path": "EVIDENCE/23710-8W83B-08-C11-MR18DE-AT.bin",
+      "fid": "8CMCDVN3",
+      "mcu": "SH705822N",
+      "bytes": 1048576,
+      "sha256": "b515a81f80bb32993b3ccf7376792f612fc19fec2421ac462a3eceb89ef23606",
+      "github_blob_sha": "0390faa5996d1f598ade0a0155c3f8809e5acdd7",
+      "fresh_rehash": "PASS"
+    },
+    {
+      "rom": "EE310 MT",
+      "path": "EVIDENCE/23710-EE310-07-C11-MR18DE-MT.bin",
+      "fid": "4CMC2LPDA",
+      "mcu": "SH705520N",
+      "bytes": 524288,
+      "sha256": "680be19d3483c0d6b338ee7c2f7f9ee176f75469a1393721c74142ab4daa110f",
+      "github_blob_sha": "07b4b22db12339fe392cf3fb3d5f0480ab9df303",
+      "fresh_rehash": "PASS"
+    }
+  ],
+  "scanner_run": {
+    "workflow": "SH7055/SH7058 Cross-ROM Machine Exports",
+    "run_id": 46814085758,
+    "artifact_id": 15573005881,
+    "artifact_name": "sh7058-cross-rom-machine-exports",
+    "artifact_zip_sha256": "393427570d48484681a1cf1a69301fdb7757919235af6b1fe3a1b838a5be035f",
+    "pinned_code_commit": "7155a4ca9baf9389b0d153625a64fcb75f1c9daa",
+    "scanner_sha256": "9cafbc13a4390c8c41b6c0faecfdb0f3bf45c56f81fd0bcfc34bbf6dbbc62bc7",
+    "artifact_export_manifest_sha256": "c62efda829765492571cea11e916785ff84f67fdbe7d2873114023988718f7ca",
+    "artifact_comparison_json_sha256": "9da598a6c687e4fdd63a5775bf1a4cd0061c66fe2d0289f61f253f2df4bf4e0a",
+    "artifact_cross_rom_scan_json_sha256": "0fa92b5218c669bfae86adb0ce8dbb27f7b64655276f2d13653556b8f2c831a9",
+    "artifact_files": 32,
+    "artifact_expanded_bytes": 52876600,
+    "manifest_outputs": 25,
+    "manifest_outputs_verified": 25,
+    "verification": "Downloaded the exact Actions artifact; ZIP SHA-256 matched the run-30 audit; all 25 manifest output entries independently matched both size and SHA-256."
+  },
+  "scanner_per_rom": [
+    {
+      "rom": "EL19A",
+      "calls": 377,
+      "resolved": 362,
+      "unresolved": 15,
+      "helpers": 34,
+      "table_bases": 291,
+      "table_tsv": "tsv/VERSA f501_bfe037e8.tables.tsv",
+      "table_tsv_sha256": "2bd29d8a4d0897495d74c8da1be3d361c964755a7056e0d7eb957c933cce1ff6",
+      "table_tsv_bytes": 147455
+    },
+    {
+      "rom": "EL13A",
+      "calls": 377,
+      "resolved": 362,
+      "unresolved": 15,
+      "helpers": 34,
+      "table_bases": 291,
+      "table_tsv": "tsv/23710-EL13A-08-C11-MR18DE-CVT_50acb08f.tables.tsv",
+      "table_tsv_sha256": "ba03acb4d0984068c678e581fac58de12feee7d3e3557cd775c872ea75987df0",
+      "table_tsv_bytes": 147451
+    },
+    {
+      "rom": "8W83B",
+      "calls": 376,
+      "resolved": 360,
+      "unresolved": 16,
+      "helpers": 34,
+      "table_bases": 290,
+      "table_tsv": "tsv/23710-8W83B-08-C11-MR18DE-AT_b515a81f.tables.tsv",
+      "table_tsv_sha256": "df5e2a7d555bf72fef370e5fef28cbf5bbc9c544a3d2c32951af983b4ecaa555",
+      "table_tsv_bytes": 146868
+    },
+    {
+      "rom": "EE310",
+      "calls": 325,
+      "resolved": 308,
+      "unresolved": 17,
+      "helpers": 37,
+      "table_bases": 248,
+      "table_tsv": "tsv/23710-EE310-07-C11-MR18DE-MT_680be19d.tables.tsv",
+      "table_tsv_sha256": "b8d31d1b59da22d1de41d837295910ba32f69423cb24b8825ff7967d17d547f2",
+      "table_tsv_bytes": 120886
+    }
+  ],
+  "eightw83b_reconciliation": {
+    "target_unique_table_bases": 291,
+    "donor_unique_table_bases": 290,
+    "exact_payload_unique_donor_bases": 250,
+    "nontrivial_exact_unique_donor_bases": 155,
+    "relocated_exact_unique_donor_bases": 249,
+    "same_address_exact_unique_bases": 1,
+    "same_address_shared_helper_kind_bases": 14,
+    "same_address_differing_payload_bases": 13,
+    "exact_relation_pairs": 1050,
+    "unique_target_bases_with_exact_payload_match": 260,
+    "unique_target_bases_without_exact_payload_match": 31,
+    "primary_per_target_classes": {
+      "same_address_identical": 1,
+      "same_address_differing": 13,
+      "relocated_exact_payload": 247,
+      "same_geometry_differing_payload": 30,
+      "no_match": 0
+    },
+    "note": "Primary classes use priority same-address relation before relocated exact match; 12 of the 13 same-address-differing target rows also have an exact payload elsewhere in the donor. The 30 same-geometry-differing primary rows are the remaining unmatched-by-exact subset; 31 target bases lack an exact payload match overall."
+  },
+  "workbench_source": {
+    "path": "CONTROL/WO70019_PAYLOAD_RECONCILIATION_CORRECTED_2026-11-30.tsv",
+    "git_blob_sha": "1158ee13e075b09785a96d0817628afd1abbdd72",
+    "eightw83b_rows": 281,
+    "exact_match_rows": 250,
+    "no_match_rows": 31,
+    "unique_target_addresses": 210,
+    "unique_donor_addresses": 251,
+    "same_address_exact_rows": 1,
+    "relocated_exact_rows": 249,
+    "original_pre_correction_class_counts": {
+      "exact_match": 95,
+      "same_geometry_differing_payload": 155,
+      "no_match": 31
+    },
+    "equal_hashes_in_misclassified_155": 155,
+    "non_equal_hashes_marked_exact": 0
+  },
+  "historical_reconciliation": [
+    {
+      "source": "CONTROL/WO70019.md historical summary",
+      "reported": "250 exact / 155 same-geometry differing / 101 no-match",
+      "disposition": "Not a valid disjoint partition. The 155 equals the run-30 non-trivial exact-payload subset and, in the original workbench TSV, 155 rows labelled same-geometry-differing despite equal target/donor SHA-256. The corrected derivative reclassifies all 155 as exact. The 101 no-match figure has no supporting 8W83B row-level export and is superseded; corrected workbench rows and run-30 scanner target bases both show 31 unmatched."
+    },
+    {
+      "source": "tools/sh7058_cross_rom_scanner.md older summary",
+      "reported": "253 exact / 158 non-trivial",
+      "disposition": "Superseded by the pinned run-30 artifact: 250 exact / 155 non-trivial. The older summary has no preserved per-row output, so its three-count delta cannot be mapped address-by-address."
+    },
+    {
+      "source": "tools/nissan_sh705x_workbench.md",
+      "reported": "1 same-address identical / 4 same-address differing / 258 relocated exact / 30 unmatched",
+      "disposition": "Different workbench scan/revision and object-classification population (293 objects). No matching per-row diff export is preserved. It cannot be mapped one-to-one to run-30 scanner relations or corrected WO70019 rows. Current run-30 scanner records 14 same-address+helper-kind bases (1 identical + 13 differing), 249 relocated exact donor bases and 31 target bases without exact-payload match."
+    },
+    {
+      "source": "Current main-branch EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/wo70006_cross_rom_comparisons.json",
+      "reported": "252 exact / 157 non-trivial",
+      "disposition": "Not the run-30 artifact version. Its current main file differs in content size/hash from the downloaded run-30 artifact and does not match the run-30 manifest; excluded from canonical run-30 totals and V1 matrix count claims."
+    }
+  ],
+  "limits": [
+    "Four ROM raw byte streams were freshly re-hashed and sizes checked; CPU/FID strings are carried from existing identity records, not re-derived by this hash procedure.",
+    "The scanner itself was not freshly re-executed in this chat. Instead, the exact historical Actions run #30 artifact was downloaded and independently integrity-checked (25/25 output files); this supplies the source-pinned per-call/per-table outputs.",
+    "The 8W83B historical 101 no-match claim and old workbench 4 same-address-differing / 258 relocated breakdown have no preserved historical per-row export; they are dispositioned as unreproducible legacy summaries, not silently forced to match.",
+    "No transmission semantic meaning follows from these payload or geometry relations."
+  ]
+}
