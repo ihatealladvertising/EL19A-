@@ -1914,11 +1914,11 @@
       "swapped": 0,
       "valid": true
     },
-    "status": "PENDING",
-    "metadata_validation_run_id": 47696061779,
+    "status": "PASS",
+    "metadata_validation_run_id": 47698236763,
     "metadata_validation_status": "PASS",
-    "last_successful_run_id": 47696061832,
-    "last_successful_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47696061832",
+    "last_successful_run_id": 47698236819,
+    "last_successful_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47698236819",
     "last_successful_result": {
       "target_rom_bytes": 1048576,
       "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
@@ -1929,19 +1929,19 @@
         "swapped": 0,
         "valid": true
       },
-      "romraider_xml_export_unittests": "PASS",
+      "romraider_xml_export_unittests": "PASS (22 tests)",
       "work_order_registry_validation": "PASS"
     },
-    "last_successful_commit": "4bc15221d3f7e40b40c00265b2a57c63bbecea61",
-    "last_successful_xml_blob": "6f8d15630a7362ff465d9256b2bf40cd55d35de9",
+    "last_successful_commit": "4f0adef01b29fb95f57bfeacceb4b8a8752d1fd3",
+    "last_successful_xml_blob": "0c528b8ed3f3702217e5c9f52193b9e64a1f7209",
     "notes": "Run 47672024072 validates the current V8 XML. The first M4R-source audit flagged 14 orientation mismatches; the V8-normalized reader source reconciles the 14 records, and the two true X/Y errors were corrected using WO90091 evidence.",
     "previous_successful_run_id": 47675287491,
     "previous_successful_xml_blob": "57c5057010b016c848c236ccd24cb1b21fbe9039",
     "current_xml_blob": "0c528b8ed3f3702217e5c9f52193b9e64a1f7209",
-    "note": "Combined V8 increment includes the RECORD_ONLY WO90194 trace and provisional mTFLTSP SH7058 consensus data/axis conversions at 0x0E7D0. Required XML audit, exporter tests and work-order registry validation are pending for this exact XML blob.",
+    "note": "PASS applies to exact XML blob 0c528b8ed3f3702217e5c9f52193b9e64a1f7209 on commit 4f0adef01b29fb95f57bfeacceb4b8a8752d1fd3. V8 run 47698236819 completed pinned ROM verification, xml-audit, errors=0/swapped=0/valid=True enforcement, exporter regression tests and registry validation. Metadata run 47698236763 and inbound-reference audit run 47698236730 also succeeded.",
     "last_successful_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47676481700",
-    "validated_commit": "4bc15221d3f7e40b40c00265b2a57c63bbecea61",
-    "validated_xml_blob": "6f8d15630a7362ff465d9256b2bf40cd55d35de9",
+    "validated_commit": "4f0adef01b29fb95f57bfeacceb4b8a8752d1fd3",
+    "validated_xml_blob": "0c528b8ed3f3702217e5c9f52193b9e64a1f7209",
     "xml_audit": {
       "tables": 323,
       "axes": 350,
@@ -1951,14 +1951,15 @@
     },
     "exporter_unit_tests": {
       "command": "python3 -m unittest tools/test_romraider_xml_export.py",
-      "result": "PASS"
+      "result": "PASS",
+      "tests": 22
     },
     "work_order_registry": {
       "command": "python3 tools/wo_registry.py validate",
       "result": "PASS"
     },
     "audit_artifact_id": 15999355986,
-    "inbound_reference_audit_run_id": 47696061792,
+    "inbound_reference_audit_run_id": 47698236730,
     "inbound_reference_audit_status": "PASS"
   },
   "reader_source": {

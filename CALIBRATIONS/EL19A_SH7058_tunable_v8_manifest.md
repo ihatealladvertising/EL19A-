@@ -294,3 +294,15 @@ The four additional non-raw roots are the reciprocal throttle-flow potential fam
 - Current V8 structural inventory: **323 roots / 350 axes / 673 inline scalings / 304 raw / 19 non-raw**; **80** provisional/consensus roots (70 raw / 10 non-raw).
 - V8 XML blob: `0c528b8ed3f3702217e5c9f52193b9e64a1f7209`; WO90194 report blob: `317b644e2ba23e7e510743b03b088689a9f771b5`; mTFLTSP dossier blob: `94d1cc0f97f2401a67d7dd027a70bff2ec172270`; Tier-A intake blob: `dd53dab95a514f75f86eca8c54e94cf8e6de2997`; JSON manifest blob: `77516c177e219f4f12a0f0e79deeddf626306fe0`.
 - Validation is pending on this combined XML increment.
+
+
+## Validation closeout — WO90194 intake and mTFLTSP consensus increment
+
+- Exact V8 XML blob: `0c528b8ed3f3702217e5c9f52193b9e64a1f7209`.
+- Validation commit: `4f0adef01b29fb95f57bfeacceb4b8a8752d1fd3`.
+- EL19A Tunable V8 Validation run **47698236819 — SUCCESS**: pinned ROM identity; XML audit; enforced `errors=0`, `swapped=0`, `valid=True`; exporter tests and work-order registry validation passed.
+- Work-Order Metadata Validation run **47698236763 — SUCCESS**.
+- Work-Order Inbound Reference Audit run **47698236730 — SUCCESS**.
+- Audit result: **323 calibration roots / 350 axes / errors=0 / swapped=0 / valid=True**.
+- Exporter tests: **22 PASS**. Work-order registry: **PASS**.
+- The JSON manifest records the validation against the exact XML blob above. This documentation/checkpoint update does not alter the validated XML.
