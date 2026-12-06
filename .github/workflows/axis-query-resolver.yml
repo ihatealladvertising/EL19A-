@@ -11,6 +11,7 @@ on:
       - "VERSA f501.bin"
       - "EVIDENCE/EL19A_AXIS_COMPLETION/map_reader_query_register_v3.tsv"
       - "EVIDENCE/EL19A_HELPER_AXIS_QUERY_MULTIPLIER_CROSSWALK_V3.tsv"
+      - "EVIDENCE/EL19A_SNAPSHOT_AND_QUERY_DOMAIN_MAP_V1.json"
       - "CONTROL/WO90144.md"
 
 permissions:
@@ -49,13 +50,34 @@ jobs:
           assert axis["status"] == "available", axis
           assert axis["helper_axis_crosswalk_status"] == "available", axis
           assert axis["is_target_proof"] is False
-          assert report["ram_snapshot_aliases"]["is_target_proof"] is False
+          aliases = report["ram_snapshot_aliases"]
+          assert aliases["is_target_proof"] is False
+          snapshot_map = aliases["pinned_snapshot_map"]
+          assert snapshot_map["status"] == "available", snapshot_map
+          block_copies = {
+              (row["call_pc_hex"].upper(), row["src_hex"].upper(), row["dst_hex"].upper(), row["length_bytes"])
+              for row in aliases["block_copies"]
+          }
+          required_copies = {
+              ("0X20EF0", "0XFFFF8534", "0XFFFF84D4", 96),
+              ("0X20F08", "0XFFFF85C4", "0XFFFF859C", 40),
+              ("0X20E36", "0XFFFF84A4", "0XFFFF849A", 10),
+          }
+          assert required_copies.issubset(block_copies), required_copies - block_copies
           print(json.dumps({
               "decoded_sha256": report["target"]["decoded_sha256"],
               "rom_size_bytes": report["target"]["rom_size_bytes"],
               "snapshot_block_copies": report["summary"]["snapshot_block_copies"],
+              "snapshot_alias_map_status": snapshot_map["status"],
+              "snapshot_alias_map_rows": snapshot_map["block_copy_rows"],
               "axis_query_register_rows_matched": report["summary"]["axis_query_register_rows_matched"],
+              "axis_query_register_target_rows": report["summary"]["axis_query_register_target_rows"],
+              "axis_query_register_non_target_source_rows": report["summary"]["axis_query_register_non_target_source_rows"],
+              "axis_query_register_target_rows_not_attached_to_lookup_calls": report["summary"]["axis_query_register_target_rows_not_attached_to_lookup_calls"],
+              "helper_axis_crosswalk_rows_key_matched": report["summary"]["helper_axis_crosswalk_rows_key_matched"],
               "helper_axis_crosswalk_rows_matched": report["summary"]["helper_axis_crosswalk_rows_matched"],
+              "helper_axis_crosswalk_rows_excluded_non_target": report["summary"]["helper_axis_crosswalk_rows_excluded_non_target"],
+              "helper_axis_crosswalk_unmatched_rows": report["summary"]["helper_axis_crosswalk_unmatched_rows"],
               "helper_axis_multiplier_counts": report["summary"]["helper_axis_multiplier_counts"],
               "axis_query_is_target_proof": axis["is_target_proof"],
           }, indent=2, sort_keys=True))
@@ -72,13 +94,21 @@ jobs:
               "",
               f"- Target SHA-256: `{r['target']['decoded_sha256']}`",
               f"- ROM size: {r['target']['rom_size_bytes']} bytes",
-              f"- Snapshot block copies: {s['snapshot_block_copies']}",
-              f"- Exact reader rows attached: {s['axis_query_register_rows_matched']}",
-              f"- Helper crosswalk rows matched: {s['helper_axis_crosswalk_rows_matched']}",
-              f"- Multiplier counts: `{json.dumps(s['helper_axis_multiplier_counts'], sort_keys=True)}`",
+              f"- Snapshot block copies (binary detector + pinned map): {s['snapshot_block_copies']}",
+              f"- Pinned snapshot map status: {r['ram_snapshot_aliases']['pinned_snapshot_map']['status']}",
+              f"- Pinned snapshot map source rows: {r['ram_snapshot_aliases']['pinned_snapshot_map'].get('block_copy_rows', 0)}",
+              f"- Exact reader rows attached to extracted lookup calls: {s['axis_query_register_rows_matched']}",
+              f"- Target exact register rows: {s['axis_query_register_target_rows']}",
+              f"- Target supplemental rows not represented as helper calls: {s['axis_query_register_target_supplemental_rows']}",
+              f"- Non-target XML-only source rows excluded: {s['axis_query_register_non_target_source_rows']}",
+              f"- Target rows not attached to lookup calls: {s['axis_query_register_target_rows_not_attached_to_lookup_calls']}",
+              f"- Helper crosswalk exact-key rows matched (target only): {s['helper_axis_crosswalk_rows_matched']}",
+              f"- Helper crosswalk source-only rows excluded: {s['helper_axis_crosswalk_rows_excluded_non_target']}",
+              f"- Helper crosswalk exact-key rows unmatched: {s['helper_axis_crosswalk_unmatched_rows']}",
+              f"- Multiplier counts (target rows only): `{json.dumps(s['helper_axis_multiplier_counts'], sort_keys=True)}`",
               f"- Axis register status: {r['axis_query_register']['status']}",
               f"- Helper crosswalk status: {r['axis_query_register']['helper_axis_crosswalk_status']}",
-              "- Evidence boundary: binary/static reader and query context only; no physical-unit promotion.",
+              "- Evidence boundary: target-hash-pinned static reader/query context; no physical-unit promotion.",
               "",
           ]
           Path("EVIDENCE/EL19A_SEMANTIC_CONTEXT_V3_AXIS_JOIN_V1.md").write_text("\n".join(lines))
