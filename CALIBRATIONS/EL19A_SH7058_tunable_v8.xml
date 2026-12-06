@@ -3130,6 +3130,7 @@
           <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         </table>
     </table>
+    <!-- WO90196 RECORD_ONLY: Target confirms two independent 16-entry UWORD_BE rows: value row 0x1061C and separate strictly increasing axis row 0x0F982, both passed to sub_22F80 at the sole callsite 0x623AA. U16[FFFF9076] is written at 0x5FFE0 from max(1, U16[ROM 0x9270]); ROM[0x9270]=0x0C58 (3160), and target transforms yield query 0. The exact-match lookup selects axis[0]=0 and value[0]=0, so U16[FFFF9072]=0 is stored at 0x623B0. Two internal readers are located at 0x62BA6 (feeds U8[FFFF2C4E] and U16[FFFF90B4]) and 0x64400 (writes doubled value to U16[FFFF8E28]); ordering relative to the result store is unproven. The apparent store at 0x623E4 to FFFF8F94 is unreachable because ROM[0x9278]=0x03 forces the guard branch. Physical function and units remain unresolved; retain Raw_UWORD. -->
     <table name="RAW_0x1061C_2D_AXIS_uint16_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x1061C" storagetype="uint16" endian="big" sizey="16">
           <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x0F982" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x0F982" storagetype="uint16" endian="big" sizey="16">

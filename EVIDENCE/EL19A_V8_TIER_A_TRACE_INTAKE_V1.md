@@ -234,3 +234,22 @@ Report pin: `EVIDENCE/EL19A_WO90194_TRACE_V1.md`, blob `317b644e2ba23e7e510743b0
 | WO90195 | `e20d8cee5645651de375d7278cc9264f0fdb1a7c` |
 
 **Disposition:** Tier-A RECORD_ONLY intake. V8 comments capture target reader/query/output facts only; all 15 objects retain their raw scaling and current geometry. No physical units, calibration names, or axis conversions are inferred.
+
+
+## Additional closed Tier-A trace intake — WO90196 live-main refresh (2026-12-06)
+
+**Verified source main HEAD:** `975ab7b74fe8247ef3f14f233af821493cde16cc`  
+**New CLOSED pair:** WO90196, final report blob `6a5c7d384b325bdc18d54a835c87fa97dfb82f03`.  
+**Updated cumulative closed census:** **63 CLOSED WO/report pairs** (62 prior + WO90196). The structured WO90196 metadata and final trace report were read from this main snapshot. No Tier-A status, owner or assignment was changed.
+
+| WO | Root(s) | Target-side reader / result | Remaining boundary |
+|---|---|---|---|
+| WO90196 | `0x1061C` value row + `0x0F982` axis row | Two separate 16-entry UWORD_BE rows; sub_22F80 call at 0x623AA. U16[FFFF9076] is set by 0x5FFE0 from max(1, U16[ROM 0x9270]); ROM value 0x0C58 (3160) yields query 0 after target transformations. axis[0]=0 and value[0]=0, so U16[FFFF9072] receives 0 at 0x623B0. Two internal readers at 0x62BA6 and 0x64400 are located. | Physical function/units and invocation ordering between the store and readers; upper table entries are not reached through located writers |
+
+### Report pin
+
+| WO | Report | Git blob SHA |
+|---|---|---|
+| WO90196 | `EVIDENCE/EL19A_WO90196_TRACE_V1.md` | `6a5c7d384b325bdc18d54a835c87fa97dfb82f03` |
+
+**Disposition:** RECORD_ONLY, comment/provenance only. The `0x1061C` value row and `0x0F982` child axis remain Raw_UWORD. The executed path is query-locked to zero at the pinned ROM; do not label the rows RPM or assign another physical unit. The resolver's secondary post-write to `FFFF8F94` is dead at the pinned ROM and is excluded from the target result path.

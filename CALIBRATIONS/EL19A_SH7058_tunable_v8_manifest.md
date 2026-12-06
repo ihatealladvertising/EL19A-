@@ -9,7 +9,7 @@
 - Source definition: `CALIBRATIONS/EL19A_SH7058_tunable_v7.xml`
 - Source V7 Git blob: `88ef1f4490a7ca061d822a341d8183556df34e52`
 - V8 definition: `CALIBRATIONS/EL19A_SH7058_tunable_v8.xml`
-- V8 Git blob after axis corrections, consensus promotions, and WO90221 coolant plausibility correction: `4595674ebfc1f18bc97fad28a60e6749ef4e56ec`
+- V8 Git blob after axis corrections, consensus promotions, and WO90221 coolant plausibility correction: `e0f1c9fbdf5ccc34846363dceffa88ba9ac7ee06`
 - Work order: `CONTROL/WO90220.md` (IN_PROGRESS; claimed by `chatgpt-integrator-wo90220-20261206`)
 
 ## Structural and scaling inventory
@@ -339,6 +339,13 @@ Cumulative closed Tier-A intake: **62 reports**. This increment adds 15 closed r
 
 ### Tier-A intake report pin — 62 closed pairs
 
-- Intake report `EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md`, exact Git blob: `2db26b97f4fa8be4f193a49cc2a45448645c4bf3`.
-- V8 JSON manifest, exact Git blob: `6fbd24177b86ca40d61d4bced2f98be8f5582b75`.
+- Intake report `EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md`, exact Git blob: `a9ca83ad5263f8ed0a2cae117c3ef800ac2d30f9`.
+- V8 JSON manifest, exact Git blob: `29bdd39bf26744477667e6e1d566813097362755`.
 - V8 XML remains `4595674ebfc1f18bc97fad28a60e6749ef4e56ec` for this comment-only Tier-A increment; 323 roots / 350 axes / 673 inline scalings / 304 raw / 19 non-raw.
+
+
+## Tier-A intake extension — WO90196 (2026-12-06)
+
+Cumulative CLOSED Tier-A reports: **63**. WO90196 adds a target trace for value row `0x1061C` and separate axis row `0x0F982`. The sole located call (sub_22F80 at 0x623AA) is supplied by a query path fixed from ROM[0x9270]=0x0C58; target transformations yield query zero, and the result written to U16[FFFF9072] is zero. Two internal readers are located but their invocation ordering is not established. Both rows remain raw. No RPM or other physical unit is assigned. Exact intake report blob: `a9ca83ad5263f8ed0a2cae117c3ef800ac2d30f9`.
+
+Current V8 XML blob: `e0f1c9fbdf5ccc34846363dceffa88ba9ac7ee06`; current manifest JSON blob: `29bdd39bf26744477667e6e1d566813097362755`; counts remain 323 roots / 350 axes / 673 inline scalings / 304 raw / 19 non-raw. Fresh validation is pending for this comment-only XML revision.

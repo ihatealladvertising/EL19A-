@@ -19,7 +19,7 @@
   },
   "output": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8.xml",
-    "git_blob_sha": "4595674ebfc1f18bc97fad28a60e6749ef4e56ec"
+    "git_blob_sha": "e0f1c9fbdf5ccc34846363dceffa88ba9ac7ee06"
   },
   "structural_counts": {
     "calibration_roots": 323,
@@ -99,7 +99,8 @@
       "0x0F082 / WO90179",
       "0x0F0DE / WO90180",
       "0x0F0E6 / WO90181",
-      "0x1040C + 0x1046C / WO90195"
+      "0x1040C + 0x1046C / WO90195",
+      "0x1061C + 0x0F982 / WO90196"
     ],
     "axis_assignment_changes": [
       {
@@ -1901,6 +1902,22 @@
       "xml_scaling": "Raw_UWORD",
       "is_target_proof": false,
       "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90196",
+      "address": "0x1061C",
+      "paired_axis": "0x0F982",
+      "evidence_path": "EVIDENCE/EL19A_WO90196_TRACE_V1.md",
+      "evidence_git_blob_sha": "6a5c7d384b325bdc18d54a835c87fa97dfb82f03",
+      "established": "Two independent 16-entry UWORD_BE rows: value 0x1061C and strictly increasing axis 0x0F982. Sole sub_22F80 call at 0x623AA. U16[FFFF9076] is produced at 0x5FFE0 from max(1,U16[ROM 0x9270]); ROM 0x9270=0x0C58 (3160) gives query 0 after target transformations. Exact-match selects axis[0]=0 and value[0]=0; U16[FFFF9072]=0 is written at 0x623B0. Internal readers at 0x62BA6 and 0x64400 are located; ordering is unresolved. The apparent secondary store to FFFF8F94 is unreachable because ROM[0x9278]=0x03.",
+      "unresolved": [
+        "physical function and engineering units",
+        "ordering between result store and two internal readers",
+        "external consumer beyond the two located internal readers"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw value/axis rows and current geometry unchanged"
     }
   ],
   "promotion_record": {
@@ -2162,8 +2179,8 @@
     "notes": "Run 47672024072 validates the current V8 XML. The first M4R-source audit flagged 14 orientation mismatches; the V8-normalized reader source reconciles the 14 records, and the two true X/Y errors were corrected using WO90091 evidence.",
     "previous_successful_run_id": 47675287491,
     "previous_successful_xml_blob": "57c5057010b016c848c236ccd24cb1b21fbe9039",
-    "current_xml_blob": "4595674ebfc1f18bc97fad28a60e6749ef4e56ec",
-    "note": "Prior PASS is tied to the previous V8 XML blob 0c528b8ed3f3702217e5c9f52193b9e64a1f7209. This checkpoint adds comment-only Tier-A intake and requires fresh V8 validation for the new exact XML blob.",
+    "current_xml_blob": "e0f1c9fbdf5ccc34846363dceffa88ba9ac7ee06",
+    "note": "WO90196 Tier-A RECORD_ONLY comment added after the WO90168–WO90181/WO90195 intake. Fresh V8 validation is required for this exact XML blob.",
     "last_successful_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47701156235",
     "validated_commit": "4f0adef01b29fb95f57bfeacceb4b8a8752d1fd3",
     "validated_xml_blob": "0c528b8ed3f3702217e5c9f52193b9e64a1f7209",
@@ -2195,7 +2212,7 @@
   },
   "tier_a_trace_intake": {
     "report_path": "EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md",
-    "report_git_blob_sha": "2db26b97f4fa8be4f193a49cc2a45448645c4bf3",
+    "report_git_blob_sha": "a9ca83ad5263f8ed0a2cae117c3ef800ac2d30f9",
     "newly_ingested": [
       {
         "wo": "WO90155",
@@ -2556,22 +2573,28 @@
         "root": "0x1040C / axis 0x1046C",
         "evidence": "EVIDENCE/EL19A_WO90195_TRACE_V1.md",
         "sha": "e20d8cee5645651de375d7278cc9264f0fdb1a7c"
+      },
+      {
+        "wo": "WO90196",
+        "root": "0x1061C / axis 0x0F982",
+        "evidence": "EVIDENCE/EL19A_WO90196_TRACE_V1.md",
+        "sha": "6a5c7d384b325bdc18d54a835c87fa97dfb82f03"
       }
     ],
     "disposition": "47 closed Tier-A reports folded by comment/provenance only; raw geometry, unresolved semantics and physical units are preserved. WO90146/90148/90149 remain excluded because their structured WOs are IN_PROGRESS; WO90216 is represented only by its final CLOSED report.",
-    "total_closed_at_scan": 62,
+    "total_closed_at_scan": 63,
     "previously_folded": [
       "WO90147",
       "WO90154"
     ],
-    "newly_ingested_count": 60,
+    "newly_ingested_count": 61,
     "initial_lifecycle_counts_at_first_bridge": {
       "closed": 16,
       "in_progress": 27,
       "open": 31,
       "total": 74
     },
-    "latest_scan_main_head": "c436bffe5a62467dace4fa3e92c0563f3ec57eac",
+    "latest_scan_main_head": "975ab7b74fe8247ef3f14f233af821493cde16cc",
     "latest_closed_work_order_ids": [
       "WO90147",
       "WO90150",
@@ -2620,6 +2643,7 @@
       "WO90193",
       "WO90194",
       "WO90195",
+      "WO90196",
       "WO90205",
       "WO90206",
       "WO90207",
