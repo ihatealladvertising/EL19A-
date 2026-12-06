@@ -1,5 +1,0 @@
-table_id	address	width	storage	target_value	reader_routine	pointer_load_pc	data_read_pc	operand_or_query	operation	first_sink_or_state
-UNM_155	0x11370	1	UBYTE	FF	loc_67D94	0x67E5A	0x67E60	U8[11370]=FF; U8[11384]=00; U16[FFFF84E2]	product is zero; sub_21AC0(100,0)=0; subtract 255 -> -255; clamp nonnegative -> 0	FFFF1700=0; FFFF1702=R13 (capped)
-UNM_156A	0x113C4	2	UWORD_BE	015E	loc_67D94	0x67ED2	0x67ED8	U16[FFFF84FE]	if query < 0x015E set bit5 in state byte	FFFF34AC.bit5
-UNM_156B	0x113C6	2	UWORD_BE	02FC	loc_67D94	0x67F20	0x67F22	U16[FFFF1052]	if query > 0x02FC bypass clear; otherwise clear bit5 in state byte	FFFF34AC.bit5
-UNM_161	0x11738	2	UWORD_BE	0000	loc_67D94	0x67E28	0x67E2E	U16[FFFF84FE]	if query > 0 branch loc_67E8E and set R6=0; only query==0 proceeds	R6 and subsequent FFFF1700/1702 path
