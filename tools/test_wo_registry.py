@@ -516,6 +516,30 @@ class TestWoRegistry(unittest.TestCase):
             self.assertTrue(any("OPEN work orders must have an empty owner" in e for e in errors),
                             msg=errors)
 
+    def test_tier_a_record_only_open_work_order_may_keep_local_executor_owner(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = pathlib.Path(tmp) / "CONTROL"
+            cdir.mkdir()
+            pins = wr.load_pins(write_sample_pins(cdir))
+            (cdir / "WO90150.md").write_text(wr.render_init_wo(
+                wo_id="WO90150", title="Tier-A trace", lane="aistudio",
+                owner="worker-a-record-only", priority="P2", depends_on=[], status="OPEN",
+            ), encoding="utf-8")
+            self.assertEqual(wr.validate_repo(cdir, pins), [])
+
+    def test_tier_b_open_work_order_still_requires_empty_owner(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = pathlib.Path(tmp) / "CONTROL"
+            cdir.mkdir()
+            pins = wr.load_pins(write_sample_pins(cdir))
+            (cdir / "WO90221.md").write_text(wr.render_init_wo(
+                wo_id="WO90221", title="Tier-B task", lane="standalone",
+                owner="worker-a", priority="P0", depends_on=[], status="OPEN",
+            ), encoding="utf-8")
+            errors = wr.validate_repo(cdir, pins)
+            self.assertTrue(any("OPEN work orders must have an empty owner" in e for e in errors),
+                            msg=errors)
+
     def test_in_progress_claim_requires_a_concrete_owner(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             cdir = pathlib.Path(tmp) / "CONTROL"
