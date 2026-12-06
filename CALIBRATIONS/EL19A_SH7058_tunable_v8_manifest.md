@@ -9,7 +9,7 @@
 - Source definition: `CALIBRATIONS/EL19A_SH7058_tunable_v7.xml`
 - Source V7 Git blob: `88ef1f4490a7ca061d822a341d8183556df34e52`
 - V8 definition: `CALIBRATIONS/EL19A_SH7058_tunable_v8.xml`
-- V8 Git blob after axis correction and consensus promotion: `f925d39c419af071d49604c6262a654e3e5ce838`
+- V8 Git blob after axis correction, NTC consensus scaling promotion and closed Tier-A trace intake: `79010aa16e67b4f1208141d09339614041da0cc4`
 - Work order: `CONTROL/WO90220.md` (IN_PROGRESS; claimed by `chatgpt-integrator-wo90220-20261206`)
 
 ## Structural and scaling inventory
@@ -19,12 +19,13 @@
 | Calibration roots | 321 | 321 |
 | Child axes | 348 | 348 |
 | Inline scalings | 669 | 669 |
-| Root data using `Raw_*` | 311 | 311 |
-| Root data using non-raw scaling | 10 | 10 |
-| `[P]` / `[SH7058-CONSENSUS]` roots | 72 | 72 |
+| Root data using `Raw_*` | 311 | 310 |
+| Root data using non-raw scaling | 10 | 11 |
+| `[P]` / `[SH7058-CONSENSUS]` roots | 72 | 73 |
 | Consensus/provisional roots still raw-scaled | 71 | 71 |
+| Consensus/provisional non-raw roots | 1 | 2 |
 
-The 321-root structure and root data scaling references remain V7-derived, with a consensus title/category promotion at 0x0DE6E. Two target-proven X/Y pointer assignments were corrected at 0x0CD56 and 0x11FC4; axis numeric values and table payloads were not changed. The two closed Tier-A trace results are retained as comments. No cell conversion was introduced in this checkpoint; the 0x0DE6E donor degree conversion remains excluded. All existing non-raw scalings and working provisional/consensus objects are retained.
+The 321-root structure is V7-derived. V8 contains the consensus title/category promotion at 0x0DE6E, target-proven X/Y pointer corrections at 0x0CD56 and 0x11FC4, the NTC output-scaling promotion at 0x0F406, and comments for 16 closed Tier-A trace results. Axis numeric values and calibration payload bytes remain unchanged. V8 now has 310 raw-scaled roots and 11 non-raw roots. The 0x0DE6E donor degree conversion remains excluded.
 
 ## Closed Tier-A evidence folded into V8
 
@@ -47,6 +48,22 @@ No Tier-A WO status, owner, assignment or record-only guardrail was changed. Onl
 ## Consensus promotion added in this checkpoint
 
 - **`0x0DE6E` — `[SH7058-CONSENSUS] mADVPIAT candidate`:** promoted from generic raw title/category using the exact non-constant 16-byte payload match to V6 `mADVPIAT` at `0xC882` and Juke `mADVPIAT` at `0x11569`. Both same-architecture donor declarations identify UBYTE AXIS_PTS, and EL19A target evidence independently shows `0x0DE6E` is part of a reciprocal data/axis pair with `0x0E2ED` (FND-000022 / REC-000025). Category is provisional ignition-advance / intake-air relationship; `is_target_proof=false`. **Cell scaling remains `Raw_UBYTE`**; donor `deg` conversion is not transferred. Do not rename `0x0E2ED` `mPIADVAT`: its target payload differs from the Juke donor curve.
+
+
+
+## NTC output conversion consensus promotion — 0x0F406
+
+V8 now displays the target 32×1 UBYTE curve at `0x0F406` using `NTC_Temperature_C_RawMinus50` (`x-50` Celsius, inverse `x+50`). The promotion is supported by the EL19A target NTC normalization path (WO65056/WO65057; FND-000006) and convergent same-architecture V6/X12C SH7058 `mTTWN` declarations with the same raw-minus-50°C COMPU_METHOD (WO65134/WO65175). It is a working consensus conversion, not target proof: provenance retains `is_target_proof=false`.
+
+The target grid remains the fixed raw query coordinates `0,8,...,248`. The V6 donor mV grid is not transferred; actual board AVref is unresolved and WO65182 shows the nominal-5V arithmetic is 156.25mV per eight-count interval, not exactly 160mV. AN27/AN31 coolant-vs-IAT channel identity remains unresolved; donor payload identity was not verified. The table title therefore says “mTTWN-compatible; sensor role unresolved” and does not claim coolant or intake-air identity.
+
+Evidence dossier: `EVIDENCE/EL19A_V8_CONSENSUS_PROMOTION_NTC_0F406_V1.md`.
+
+## Newly closed Tier-A trace intake — 2026-12-06
+
+A live reread of `WO90146–WO90219` found 14 additional closures after the first V8 bridge: `WO90155–WO90167` and `WO90182`. Their reports were read back and their target lookup/query/store facts were added as adjacent comments to existing V8 raw roots. WO90147 and WO90154 remain folded from the initial bridge. These comments do not change table labels, data scalings, axis values or units; all traces remain bounded with unresolved physical semantics. The Tier-A status/owner fields were not edited.
+
+Intake matrix and evidence pins: `EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md`.
 
 ## Consensus and unit boundaries preserved
 
@@ -82,4 +99,4 @@ A dedicated workflow `.github/workflows/el19a-tunable-validation.yml` has been a
 2. `python3 -m unittest tools/test_romraider_xml_export.py`.
 3. `python3 tools/wo_registry.py validate`.
 
-**Validation status:** PASS — GitHub Actions run [47669180258](https://github.com/ihatealladvertising/EL19A-/actions/runs/47669180258) completed successfully. The pinned target hash check passed; XML audit reported `errors=0`, `swapped=0`, `valid=True` (321 tables, 348 axes); `python3 -m unittest tools/test_romraider_xml_export.py` passed; `python3 tools/wo_registry.py validate` passed. The separate work-order metadata validation also passed in run [47669180280](https://github.com/ihatealladvertising/EL19A-/actions/runs/47669180280). WO90220 remains IN_PROGRESS while WO90221–WO90223 subsystem reviews and subsequent V8 increments remain open.
+**Validation status:** Pending a fresh run for the NTC promotion plus the newly folded Tier-A comments. The preceding V8 validation run [47669436323](https://github.com/ihatealladvertising/EL19A-/actions/runs/47669436323) passed against the pre-comment-ingestion XML: 321 tables, 348 axes, `errors=0`, `swapped=0`, `valid=True`; 22 exporter tests and the work-order registry validator passed. Do not treat that earlier run as validating the current latest XML blob. WO90220 remains IN_PROGRESS while WO90221–WO90223 subsystem reviews and subsequent V8 increments remain open.

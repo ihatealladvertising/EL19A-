@@ -288,7 +288,8 @@
         "units": "Celsius",
         "confidence": "same-architecture SH7058 consensus",
         "is_target_proof": false,
-        "report": "EVIDENCE/EL19A_V8_CONSENSUS_PROMOTION_NTC_0F406_V1.md"
+        "report": "EVIDENCE/EL19A_V8_CONSENSUS_PROMOTION_NTC_0F406_V1.md",
+        "report_git_blob_sha": "666499c3e09300b9b8cc0545300214b6fa7501b0"
       }
     ],
     "reason": "The first V8 checkpoint folded WO90147/90154 without new physical units. Subsequent Tier-B consensus review promotes one defensible cell scaling at 0x0F406: target NTC output arithmetic plus two same-architecture SH7058 donor COMPU_METHOD declarations converge on raw-minus-50 C. AVref, mV axis, donor payload identity and coolant/IAT channel assignment remain unresolved; provenance is_target_proof=false.",
@@ -340,7 +341,8 @@
           "coolant vs intake-air role",
           "donor payload identity"
         ],
-        "is_target_proof": false
+        "is_target_proof": false,
+        "report_git_blob_sha": "666499c3e09300b9b8cc0545300214b6fa7501b0"
       }
     ]
   },
@@ -383,7 +385,7 @@
   },
   "tier_a_trace_intake": {
     "report_path": "EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md",
-    "report_git_blob_sha": "PENDING_READBACK",
+    "report_git_blob_sha": "bdb94054b5f89e47570df9f8d075eb53d1b99883",
     "newly_ingested": [
       {
         "wo": "WO90155",
