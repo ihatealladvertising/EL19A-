@@ -1,0 +1,2 @@
+WO90189	0x0FEE0	0x000369EA	sub_22E98 lookup	sink FFFF84A6 (query FFFF184C, index*16 byte stride)	CONFIRMED
+WO90189	0x0FEE0	0x000369EA	sub_22E98 lookup	downstream sub_36A08 / sub_388B4	CATALOG_ONLY
