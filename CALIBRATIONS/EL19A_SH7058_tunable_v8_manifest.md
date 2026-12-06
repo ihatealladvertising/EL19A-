@@ -129,3 +129,16 @@ The added traces establish additional target reader callsites, helper pairs, que
 - Grouped WO titles are not treated as proof for unreported companion roots: WO90209's report covers `0x10EEA`, not `0x10F2A`; WO90213's report covers `0x128FE`, not `0x12C7E/0x12CBE`.
 
 No Tier-A WO status, owner, assignment or RECORD_ONLY/no-XML instruction was edited. No Tier-A trace caused a scaling or functional category promotion. The only non-comment XML metadata correction is the directly contradicted `0x10BD8` monotonicity tag; no table geometry, axes, cell payload or scaling changed.
+
+
+## Post-intake validation — 2026-12-06
+
+<https://github.com/ihatealladvertising/EL19A-/actions/runs/47675287491> completed **SUCCESS** on commit `66f8d97b7c277ea67fe26de67bbf1e05031aad8f`, validating exact V8 XML blob `57c5057010b016c848c236ccd24cb1b21fbe9039`.
+
+- Target ROM identity check: PASS; 1,048,576-byte pinned image with SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`.
+- `tools/nissan_sh705x_workbench.py xml-audit`: **323 tables, 350 axes, errors=0, warnings=140, unavailable=0, valid=True**; enforced orientation result **swapped=0**.
+- `python3 -m unittest tools/test_romraider_xml_export.py`: **PASS — 22 tests**.
+- `python3 tools/wo_registry.py validate`: **PASS**.
+- The audit JSON artifact was uploaded by Actions as artifact ID `15998507151`.
+
+This run supersedes the earlier V8-only validation checkpoint for the 34-closure intake XML blob. The exact XML hash above is the validated output; no geometry or cell-scaling change was made in the intake increment.

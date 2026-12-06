@@ -910,10 +910,10 @@
       "swapped": 0,
       "valid": true
     },
-    "status": "PENDING_POST_INTAKE_CI",
+    "status": "PASS",
     "metadata_validation_run_id": 47670118229,
     "metadata_validation_status": "PASS",
-    "last_successful_run_id": 47672024072,
+    "last_successful_run_id": 47675287491,
     "last_successful_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47672024072",
     "last_successful_result": {
       "target_rom_bytes": 1048576,
@@ -934,7 +934,28 @@
     "previous_successful_run_id": 47672024072,
     "previous_successful_xml_blob": "5887ca08b5886cf094f8a78165fe12b46a465f52",
     "current_xml_blob": "57c5057010b016c848c236ccd24cb1b21fbe9039",
-    "note": "The prior PASS validates the previous V8 blob only. The current XML/WO intake increment requires its own main-push workflow run; no post-increment PASS is claimed yet."
+    "note": "PASS applies to the exact V8 XML blob listed above. The metadata/WO documentation update is being committed without changing XML; the same required workflow is triggered again for the documentation update.",
+    "last_successful_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47675287491",
+    "validated_commit": "66f8d97b7c277ea67fe26de67bbf1e05031aad8f",
+    "validated_xml_blob": "57c5057010b016c848c236ccd24cb1b21fbe9039",
+    "xml_audit": {
+      "tables": 323,
+      "axes": 350,
+      "errors": 0,
+      "warnings": 140,
+      "unavailable": 0,
+      "swapped": 0,
+      "valid": true
+    },
+    "exporter_unit_tests": {
+      "command": "python3 -m unittest tools/test_romraider_xml_export.py",
+      "result": "PASS",
+      "tests": 22
+    },
+    "work_order_registry": {
+      "command": "python3 tools/wo_registry.py validate",
+      "result": "PASS"
+    }
   },
   "reader_source": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json",
