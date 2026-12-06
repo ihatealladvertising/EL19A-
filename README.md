@@ -13,8 +13,9 @@ Private repository for the Nissan EL19A / SH7058 ECU reverse-engineering project
 ## Current project pointers
 - [Evidence library index](EVIDENCE/README.md)
 - [Project state](PROJECT_STATE.md)
-- [Operational work-order control — single source of truth](CONTROL/active_work_orders.md)
-- [Current worker protocol](CONTROL/WORKER_PROTOCOL.md)
+- [Work-order execution protocol and lifecycle authority](CONTROL/WORKER_PROTOCOL.md)
+- [Fresh-context recovery procedure](CONTROL/CHATGPT_CONTEXT_RECOVERY.md)
+- [ChatGPT workpath and continuity control](CONTROL/CHATGPT_WORKPATH_CONTROL.md)
 - [Current project direction](CONTROL/PROJECT_DIRECTION_2026-11-26.md)
 - [SH705x ROM tool plan](CONTROL/SH705X_ROM_TOOL_PLAN.md)
 - [Dedicated EL19A Axis Completion plan](CONTROL/EL19A_AXIS_COMPLETION_PLAN.md)
@@ -36,7 +37,9 @@ A structurally verified raw/provisional calibration object may be included with 
 The dedicated [EL19A Axis Completion workstream](CONTROL/EL19A_AXIS_COMPLETION_PLAN.md) is coordinator-owned and independent of generic tool development. It completes all map X/Y axis structures and reader/query domains, then the exact deferred 185 one-axis curve cohort, using target ROM/code as authority and Nissan donor definitions only for targeted cross-checks.
 
 ## Authority and evidence policy
-- `CONTROL/active_work_orders.md` on GitHub: sole operational authority for work-order lifecycle, assignments and FIFO order.
+- `CONTROL/WO<ID>.md` structured metadata and checkpoints: authoritative live lifecycle and owner for each work order; the current root-level WO set is the global work pool.
+- `CONTROL/WORKER_PROTOCOL.md`: canonical `OPEN` / `IN_PROGRESS` / `BLOCKED` / `CLOSED` lifecycle and flat-pool execution rules.
+- `CONTROL/active_work_orders.md`: protected legacy FIFO snapshot retained for compatibility/history only; its queue rows and dispatch prose are not operational.
 - `CONTROL/PROJECT_DIRECTION_2026-11-26.md`: current strategic direction and priority standard.
 - `CONTROL/WORKER_PROTOCOL.md`: current worker execution rules.
 - Former OneDrive Control Notebook: superseded historical archive; leave unchanged.
@@ -55,7 +58,7 @@ The dedicated [EL19A Axis Completion workstream](CONTROL/EL19A_AXIS_COMPLETION_P
 - `WORKBOOK/` — workbook releases and migration manifests.
 
 ## Migration status
-GitHub operational control is maintained in `CONTROL/active_work_orders.md`; re-read it for current lifecycle and FIFO state. The current Master Workbook pointer is V58 in that register. The former OneDrive Control Notebook is retained unchanged as a historical archive. Earlier V53–V57 workbook releases remain historical; use V58 for the current engineering archive. Original ROM/LST/A2L files and other protected evidence must retain their own provenance and must not be modified as part of definition generation.
+GitHub operational control is maintained in the individual structured `CONTROL/WO<ID>.md` records under `CONTROL/WORKER_PROTOCOL.md`; refresh `main` and inspect current WO metadata for lifecycle and ownership. `CONTROL/active_work_orders.md` is a protected legacy FIFO snapshot, not a live queue. The current Master Workbook pointer is the V58 workbook linked above. The former OneDrive Control Notebook is retained unchanged as a historical archive. Earlier V53–V57 workbook releases remain historical; use V58 for the current engineering archive. Original ROM/LST/A2L files and other protected evidence must retain their own provenance and must not be modified as part of definition generation.
 
 ## Safeguards
 - Repository is private.
