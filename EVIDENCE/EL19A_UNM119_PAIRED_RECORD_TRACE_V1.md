@@ -1,4 +1,4 @@
-# EL19A UNM_119 — paired three-byte direct-index records V1
+# EL19A UNM_119 — paired three-byte direct-index byte blocks V1
 
 **Target:** EL19A / FID 8CMCKRN5 / SH7058 big-endian  
 **Pinned disassembly:** `EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst`  
