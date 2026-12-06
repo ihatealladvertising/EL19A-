@@ -1,0 +1,5 @@
+result_member	originating_map_use	later_read_PCs	observed_use	frame_copy_PC	secondary_frame_member	disposition
+FFFF2150+0x5BA	0x10AF4 @ 0x8E24E	0x8F2FC	direct UWORD read; added to an indexed UWORD then written as a 32-bit array value	0x9002C	GBR+0xEC	live structure member; physical role unresolved
+FFFF2150+0x5BC	0x10B14 @ 0x8E2B4	0x8F338	direct UWORD read in the parallel indexed-array path	0x90032	GBR+0xEE	live structure member; physical role unresolved
+FFFF2150+0x5CA	0x10AF4 @ 0x8E112	0x8F956; 0x8FB06	direct UWORD read; squared/used in later indexed-array calculations; stack-staged	0x8FFCA	GBR+0x100	live structure member; physical role unresolved
+FFFF2150+0x5CC	0x10B14 @ 0x8E17C	0x8FA46; 0x8FABE; 0x8FAFC	direct UWORD reads in parallel indexed-array path; stack-staged	0x8FFCE	GBR+0x102	live structure member; physical role unresolved
