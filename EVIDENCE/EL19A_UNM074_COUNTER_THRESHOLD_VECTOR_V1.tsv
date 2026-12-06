@@ -1,0 +1,2 @@
+item	address_or_pc	verified_value	interpretation	status
+UNM_074	0x0928B	changed byte 0x58 (donor 0xBC); containing U16[0x0928A]=0x0258 (donor 0x02BC)	Actual UWORD read at sub_A8DDC@0xA8E10; companion vector words U16[0x0928C]=0 and U16[0x0928E]=0 read at 0xA8EA4/0xA8E68; three saturating counters at FFFF9F1C/9F24/9F20; caller 0xA92DA, return stored caller-GBR+0xC7	CONFIRMED
