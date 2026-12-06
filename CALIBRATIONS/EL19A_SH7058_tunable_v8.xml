@@ -2519,8 +2519,9 @@
         <data>240</data>
       </table>
     </table>
-    <table name="NTC Sensor Voltage-to-Temperature Linearization [SH7058-CONSENSUS] (0x0F406)" category="Sensors//Temperature" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F406" storagetype="uint8" endian="big" sizey="32">
-  <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+    <!-- Consensus promotion: target NTC path uses the Nissan raw-minus-50 C output convention (WO65056 / FND-000006); V6 and X12C SH7058 mTTWN declarations independently share this output COMPU_METHOD (WO65134 / WO65175). Donor mV axis, exact donor payload identity, ADC AVref, and coolant-vs-IAT channel assignment are NOT transferred. See EVIDENCE/EL19A_V8_CONSENSUS_PROMOTION_NTC_0F406_V1.md; provenance is_target_proof=false. -->
+    <table name="NTC Temperature Normalization Curve (mTTWN-compatible; sensor role unresolved) [SH7058-CONSENSUS] (0x0F406)" category="Sensors//NTC Temperature Normalization" type="2D" scaling="NTC_Temperature_C_RawMinus50" storageaddress="0x0F406" storagetype="uint8" endian="big" sizey="32">
+      <scaling name="NTC_Temperature_C_RawMinus50" units="Celsius" expression="x-50" to_byte="x+50" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [32 points; 0..248 step 8; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="32">
           <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
