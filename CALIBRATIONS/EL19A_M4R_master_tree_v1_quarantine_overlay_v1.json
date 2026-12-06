@@ -13,7 +13,8 @@
   },
   "source_xml": {
     "path": "CALIBRATIONS/EL19A_M4R_master_tree_v1.xml",
-    "blob_sha1": "e109d5cb304145e63f9c45fd6efd06cca144762f"
+    "sha256": "06cb4347ba03fdb7c73f1e2aae95608a475049f884a5805a616fcb221a828de2",
+    "pin_source": "original deterministic build manifest (pre-quarantine)"
   },
   "output_xml": {
     "path": "CALIBRATIONS/EL19A_M4R_master_tree_v1.xml",
@@ -21,7 +22,8 @@
   },
   "source_coverage": {
     "path": "CALIBRATIONS/EL19A_M4R_master_tree_coverage.tsv",
-    "blob_sha1": "ce4de930cf5959250adc84facd151d052a19dd1a"
+    "sha256": "569a82bae5437974a63e2204fdbf753939fe3af4ab8e3521fa6f92d112e71c3c",
+    "pin_source": "original deterministic build manifest (pre-quarantine)"
   },
   "output_coverage": {
     "path": "CALIBRATIONS/EL19A_M4R_master_tree_coverage.tsv",
