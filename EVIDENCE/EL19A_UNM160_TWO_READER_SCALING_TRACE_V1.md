@@ -32,7 +32,7 @@ The resulting value is bounded, scaled, and divided again using `U16[FFFF173C]`;
 
 ## 4. Disposition
 
-**Established:** target value `0x2D42`; exact duplicate at `0x0971A); two actual reader functions and read PCs; first use as divisor; second use as multiplicand; signed RAM outputs `FFFF1764` and `FFFF178E`.
+**Established:** target value `0x2D42`; exact duplicate at `0x0971A`; two actual reader functions and read PCs; first use as divisor; second use as multiplicand; signed RAM outputs `FFFF1764` and `FFFF178E`.
 
 **Corrected:** the earlier draft's zero-value and divide-by-zero claims are withdrawn. With the actual nonzero value `0x2D42`, neither reader triggers the helper's zero-divisor error on account of UNM_160.
 
