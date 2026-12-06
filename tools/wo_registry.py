@@ -42,6 +42,9 @@ NEW_WO_STATUSES = {"OPEN", "IN_PROGRESS", "BLOCKED", "CLOSED"}
 ALLOWED_PRIORITIES = {"P0", "P1", "P2", "P3", "HIGH"}
 # Preserve explicit legacy execution-slot labels only on completed historical WOs.
 LEGACY_CLOSED_LANES = {"legacy", "worker1", "worker2", "worker3"}
+# Dec 5 two-tier model: Tier-A local micro-traces remain OPEN/RECORD_ONLY while
+# carrying the live local-agent identity; this exception must not leak into Tier B.
+TIER_A_RECORD_ONLY_WO_RANGE = (90146, 90219)
 NON_LOCKING_KEYS = {"docs-only", "non-locking", "meta-only"}
 
 HEX_SINGLE_RE = re.compile(r"^(?:0x)?([0-9a-fA-F]{4,8})$")
@@ -599,9 +602,21 @@ def validate_repo(
         # The WO record itself carries the only live owner state.
 
         owner_clean = rec.owner.strip().lower()
+        try:
+            numeric_wo_id = int(rec.wo_id.removeprefix("WO"))
+        except (TypeError, ValueError):
+            numeric_wo_id = -1
+        tier_a_record_only = TIER_A_RECORD_ONLY_WO_RANGE[0] <= numeric_wo_id <= TIER_A_RECORD_ONLY_WO_RANGE[1]
         if rec.status == "OPEN":
-            if owner_clean:
+            if owner_clean and not tier_a_record_only:
                 errors.append(f"{rec.path.name}: OPEN work orders must have an empty owner; claim by publishing IN_PROGRESS plus the executor ID")
+            elif owner_clean and (
+                owner_clean in banned_owners
+                or "current session" in owner_clean
+                or "this session" in owner_clean
+                or owner_clean == "unclaimed"
+            ):
+                errors.append(f"{rec.path.name}: Tier-A RECORD_ONLY OPEN owner must be a concrete local executor ID")
         elif rec.status in {"CLAIMED", "IN_PROGRESS", "CLOSED"}:
             if not owner_clean or owner_clean in banned_owners or "current session" in owner_clean or "this session" in owner_clean or owner_clean == "unclaimed":
                 errors.append(
