@@ -43,7 +43,7 @@ semantic inference beyond code/data flow.
    is fixed by ROM byte `0x99FE`.
 6. The selected table base (r4) and query (r5) are passed to `sub_22DF8` at
    `0x5B57E`; the four table-pointer loads occur at `0x5B56A`, `0x5B56E`,
-   `0x5B576` (delay-slot load), and `0x5B57A`.
+   `0x5B576` (table pointer load), and `0x5B57A`.
 
 ## sub_22DF8 contract
 
@@ -103,7 +103,7 @@ The four conditional pointer choices are:
 - `R6=1`, raw `U8[FFFF84CB]>1` → `UNM_112` (`0x0E5D8)).
 - `R6=1`, raw `U8[FFFF84CB]<=1` → `UNM_113` (`0x0E5E0)).
 
-The separate 1–4 clamp prepared earlier in the routine is not the selector used by these four branches; this branch compares raw R7 with 1. The actual common `sub_22DF8` call is at `0x5B57E`. The four pointer-load sites are `0x5B56A`, `0x5B56E`, `0x5B576` (delay-slot load), and `0x5B57A`.
+The separate 1–4 clamp prepared earlier in the routine is not the selector used by these four branches; this branch compares raw R7 with 1. The actual common `sub_22DF8` call is at `0x5B57E`. The four pointer-load sites are `0x5B56A`, `0x5B56E`, `0x5B576` (table pointer load), and `0x5B57A`.
 
 The helper's implicit query grid is `0,32,64,96,128,160,192,224`; q≥`0xE0` returns the final point. Since every target vector is all zero, every selected branch returns zero, and `FFFF115A` is zero. The first consumer at `0x5BA3A` subtracts that zero from `FFFF14E8` on its guarded path.
 
