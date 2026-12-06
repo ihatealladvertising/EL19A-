@@ -2,7 +2,7 @@
 
 **Status:** SEEDED — TWO A2L SYNTHESIS BATCHES MIGRATED; ONGOING  
 **Authority:** This index is the entry point for calibration interpretation. See [README](README.md) for the full schemas and the mandatory XML build gate.  
-**Index revision:** FND-000069 / REC-000071 — adds the UNM_166/167 table-role correction, completes UNM_115 window C at 0x0E5FB, and records a traced producer path for FFFF1026.
+**Index revision:** FND-000070 / REC-000072 — adds the UNM_166/167 table-role correction, completes UNM_115 window C at 0x0E5FB, records a traced producer path for FFFF1026, and resolves the paired immediate producers of FFFF2CAC/FFFF2CAE.
 
 ## Record schema
 
@@ -258,3 +258,6 @@ Every material change to calibration interpretation must create or update a find
 - **UNM_115 window C:** `FND-000069` / `REC-000070` verify `0x0E5F8–0x0E5FB = 00 00 00 00` from the hash-verified target ROM extracted from `EVIDENCE/mr18bin.zip`; specifically `U8[0x0E5FB]=0x00`. The old frozen 11-byte span remains unchanged.
 - **UNM_165 query producer:** `REC-000071` adds the producer path from WO65085: `sub_6F8EC` stores a UWORD result at `FFFF1026` at `0x6FA6C`. This is a traced path, not a global unique-writer census. The UNM_165 axis/map interpretation remains raw; no physical units or XML change.
 - **UNM_168:** existing `FND-000060` / `REC-000060` cover `0x12E18` as the second explicit axis of `0x121C4` / `0x123C4`, byte-identical to `0x1133A`; do not repeat this axis trace.
+
+
+- **Paired source words for the FFFF9878 query chain:** `FND-000070` / `REC-000072` establish `FFFF2CAC = U16(sub_2AA64(7)) >> 6` and `FFFF2CAE = U16(sub_2AA64(0x16)) >> 6`, stored at `0x25388` and `0x25398` respectively. Physical signal identities and cadence remain unresolved.
