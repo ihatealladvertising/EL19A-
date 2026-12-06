@@ -93,5 +93,17 @@ class TestWoReferenceAudit(unittest.TestCase):
             self.assertGreaterEqual(result["summary"]["skipped_binary_files"], 1)
 
 
+    def test_status_sidecar_filename_is_not_treated_as_a_work_order(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            control = root / "CONTROL"
+            write_wo(control / "WO90007.md", "WO90007", "CLOSED", "Real work order")
+            write_wo(control / "WO90007_STATUS.md", "WO90007_STATUS", "CLOSED",
+                     "Status sidecar, not a WO")
+            result = audit.build_audit(root)
+            ids = [item["wo_id"] for item in result["work_orders"]]
+            self.assertEqual(ids, ["WO90007"])
+
+
 if __name__ == "__main__":
     unittest.main()
