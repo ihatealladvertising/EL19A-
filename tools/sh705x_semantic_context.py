@@ -398,6 +398,8 @@ def load_axis_query_register(
     path: Optional[Path],
     *,
     expected_rom_sha256: str,
+    helper_axis_crosswalk_path: Optional[Path] = Path("EVIDENCE/EL19A_HELPER_AXIS_QUERY_MULTIPLIER_CROSSWALK_V3.tsv"),
+    expected_helper_axis_crosswalk_blob_sha1: Optional[str] = "39b39c3479a7c0cfac2449f687081e95ffa3332b",
 ) -> dict:
     """Load the pinned, dimension-specific V3 axis/query register for one exact target ROM.
 
@@ -439,17 +441,58 @@ def load_axis_query_register(
             row["_map_ea"] = int(row["map_address"], 16)
             row["_call_pc"] = int(call_match.group(1), 16)
             row["_dimension"] = (row.get("dimension") or "").strip().upper()
-            contract = row.get("lookup_contract") or ""
-            query_transform = row.get("query_transform") or ""
-            multiplier_evidence = contract + " " + query_transform
-            mult_match = re.search(r"(?:\*|×)\s*(1|4|16)\b", multiplier_evidence)
-            if not mult_match:
-                mult_match = re.search(r"(?:multiplies?|multiplied)\s+(?:stored values\s+)?by\s+(1|4|16)\b", multiplier_evidence, flags=re.IGNORECASE)
-            row["reader_multiplier"] = int(mult_match.group(1)) if mult_match else None
-            row["reader_multiplier_evidence"] = multiplier_evidence if mult_match else None
+            row["reader_multiplier"] = None
+            row["reader_multiplier_evidence"] = None
             row["evidence_class"] = "axis_query_register"
             row["is_target_proof"] = False
             accepted.append(row)
+
+    crosswalk_status = "unavailable"
+    crosswalk_rows = 0
+    crosswalk_mismatch = 0
+    if helper_axis_crosswalk_path is not None and helper_axis_crosswalk_path.is_file():
+        raw_crosswalk = helper_axis_crosswalk_path.read_bytes()
+        git_blob_sha1 = hashlib.sha1(
+            f"blob {len(raw_crosswalk)}\0".encode("ascii") + raw_crosswalk
+        ).hexdigest()
+        if expected_helper_axis_crosswalk_blob_sha1 and git_blob_sha1 != expected_helper_axis_crosswalk_blob_sha1:
+            crosswalk_status = "pinned_blob_mismatch"
+        else:
+            crosswalk_status = "available"
+            with helper_axis_crosswalk_path.open("r", encoding="utf-8-sig", newline="") as handle:
+                crosswalk_reader = csv.DictReader(handle, delimiter="\t")
+                crosswalk_required = {"map_address", "dimension", "call_pc", "helper_axis_multiplier", "helper_axis_expression"}
+                if not crosswalk_required.issubset(set(crosswalk_reader.fieldnames or [])):
+                    crosswalk_status = "invalid_schema"
+                else:
+                    by_key: Dict[Tuple[int, int, str], dict] = {}
+                    for cw in crosswalk_reader:
+                        pc_text = (cw.get("call_pc") or "").strip()
+                        pc_match = re.fullmatch(r"(?:0x)?([0-9a-fA-F]{4,8})", pc_text, flags=re.IGNORECASE)
+                        if not pc_match:
+                            continue
+                        key = (int(cw["map_address"], 16), int(pc_match.group(1), 16), (cw.get("dimension") or "").strip().upper())
+                        by_key[key] = cw
+                    for row in accepted:
+                        key = (row["_map_ea"], row["_call_pc"], row["_dimension"])
+                        cw = by_key.get(key)
+                        if not cw:
+                            crosswalk_mismatch += 1
+                            continue
+                        mult_text = (cw.get("helper_axis_multiplier") or "").strip()
+                        multiplier = int(mult_text) if mult_text in {"1", "4", "16"} else None
+                        row["reader_multiplier"] = multiplier
+                        row["reader_multiplier_evidence"] = cw.get("helper_axis_expression")
+                        row["helper_profile"] = cw.get("helper_mode")
+                        row["helper_axis_expression"] = cw.get("helper_axis_expression")
+                        row["query_domain_status"] = cw.get("query_domain_status")
+                        row["query_domain_unit"] = cw.get("query_domain_unit")
+                        row["query_domain_formula"] = cw.get("query_domain_formula")
+                        row["physical_display_formula"] = cw.get("physical_display_formula")
+                        row["map_reader_conversion"] = cw.get("map_reader_conversion")
+                        crosswalk_rows += 1
+    else:
+        crosswalk_status = "file_not_found"
 
     by_call: Dict[Tuple[int, int], List[dict]] = defaultdict(list)
     for row in accepted:
@@ -461,6 +504,9 @@ def load_axis_query_register(
         "target_mismatch_rows": target_mismatch_rows,
         "non_callsite_rows": non_callsite_rows,
         "call_map_pair_count": len(by_call),
+        "helper_axis_crosswalk_status": crosswalk_status,
+        "helper_axis_crosswalk_rows_matched": crosswalk_rows,
+        "helper_axis_crosswalk_unmatched_rows": crosswalk_mismatch,
         "by_call_map": dict(by_call),
         "rows": accepted,
         "evidence_class": "axis_query_register",
