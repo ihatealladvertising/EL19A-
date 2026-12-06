@@ -22,6 +22,8 @@ from tools.sh705x_semantic_context import (  # noqa: E402
     detect_ram_snapshot_aliases,
     extract_binary_function_contexts,
     join_index_semantics,
+    load_axis_query_register,
+    attach_axis_query_register,
     load_index_semantic_tables,
     main as cli_main,
     trace_lookup_call_contexts,
@@ -429,6 +431,92 @@ class SemanticContextTests(unittest.TestCase):
             self.assertEqual(joined["query_obd_pids"][0]["pid_hex"], "0x0C")
             self.assertEqual(joined["query_obd_pids"][0]["via_snapshot_alias"], "0xFFFF1020<-0xFFFF1008")
             self.assertTrue(joined["snapshot_alias_links"])
+
+
+    def test_v3_axis_query_register_joins_exact_map_call_and_keeps_multiplier_provenance(self) -> None:
+        target_sha = "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+        header = [
+            "register_row", "map_id", "map_address", "map_source_class", "dimension",
+            "call_pc_or_range", "reader_variant", "helper", "axis_vector_id",
+            "axis_source_kind", "axis_address_space", "axis_address_or_grid",
+            "axis_storage_type", "axis_width_bytes", "axis_signedness", "axis_count",
+            "axis_raw_values", "query_source_class", "query_operand", "query_width",
+            "query_transform", "producer_lineage_status", "lookup_contract",
+            "physical_domain_status", "supported_physical_conversion",
+            "result_or_consumer_boundary", "target_rom_sha256", "listing_sha256",
+            "axis_register_blob", "axis_vectors_blob", "evidence_anchors", "confidence",
+            "unresolved_boundary",
+        ]
+        base = {
+            "register_row": "1", "map_id": "MAP-9B2E", "map_address": "0X9B2E",
+            "map_source_class": "TARGET_CANDIDATE", "call_pc_or_range": "0X473C0",
+            "reader_variant": "sub_22CB8@0X473C0", "helper": "sub_22CB8",
+            "axis_vector_id": "V-ROM-0E4AC-1-16", "axis_source_kind": "ROM",
+            "axis_address_space": "rom_ea", "axis_address_or_grid": "0x0E4AC",
+            "axis_storage_type": "uint8", "axis_width_bytes": "1",
+            "axis_signedness": "unsigned_raw_decode", "axis_count": "16",
+            "axis_raw_values": "8,16,24", "query_source_class": "TRANSFORMED_RAM",
+            "query_operand": "U8[FFFF849A]", "query_width": "UBYTE",
+            "query_transform": "raw; no caller transform",
+            "producer_lineage_status": "producer unresolved",
+            "lookup_contract": "sub_2344C(u8*4)", "physical_domain_status": "RPM",
+            "supported_physical_conversion": "axis * 4 * 12.5 RPM",
+            "result_or_consumer_boundary": "first sink unresolved",
+            "target_rom_sha256": target_sha, "listing_sha256": "0" * 64,
+            "axis_register_blob": "a" * 40, "axis_vectors_blob": "b" * 40,
+            "evidence_anchors": "WO70085", "confidence": "HIGH",
+            "unresolved_boundary": "producer unresolved",
+        }
+        rows = []
+        for dimension, vector, multiplier, pc in (
+            ("X", "V-ROM-0E4AC-1-16", "sub_233CC(u8*1)", "0X473C0"),
+            ("Y", "V-ROM-0E4BC-1-16", "sub_2344C(u8*4)", "0X473C0"),
+            ("X", "V-ROM-0E4AC-1-16", "sub_233CC(u8*1)", "0X47430"),
+        ):
+            row = dict(base)
+            row.update({
+                "dimension": dimension,
+                "axis_vector_id": vector,
+                "lookup_contract": multiplier,
+                "call_pc_or_range": pc,
+            })
+            rows.append(row)
+        rows[1]["map_address"] = "0X9B2E"
+        rows[2]["target_rom_sha256"] = "f" * 64
+
+        with tempfile.TemporaryDirectory() as tmp:
+            register_path = Path(tmp) / "map_reader_query_register_v3.tsv"
+            with register_path.open("w", encoding="utf-8", newline="") as handle:
+                import csv
+                writer = csv.DictWriter(handle, fieldnames=header, delimiter="\\t")
+                writer.writeheader()
+                writer.writerows(rows)
+
+            register = load_axis_query_register(
+                register_path,
+                expected_rom_sha256=target_sha,
+            )
+            self.assertEqual(register["status"], "available")
+            self.assertEqual(register["row_count"], 2)
+            self.assertEqual(register["target_mismatch_rows"], 1)
+
+            calls = [
+                {"call_pc": 0x473C0, "table": 0x09B2E},
+                {"call_pc": 0x47430, "table": 0x09B2E},
+                {"call_pc": 0x473C0, "table": 0x09C2E},
+            ]
+            summary = attach_axis_query_register(calls, register)
+            self.assertEqual(summary["matched_call_count"], 1)
+            self.assertEqual(summary["matched_row_count"], 2)
+            joined = calls[0]["axis_query_register"]
+            self.assertEqual(joined["status"], "matched_exact_map_and_callsite")
+            by_dim = {row["_dimension"]: row for row in joined["rows"]}
+            self.assertEqual(by_dim["X"]["reader_multiplier"], 1)
+            self.assertEqual(by_dim["Y"]["reader_multiplier"], 4)
+            self.assertEqual(by_dim["Y"]["supported_physical_conversion"], "axis * 4 * 12.5 RPM")
+            self.assertFalse(joined["is_target_proof"])
+            self.assertEqual(calls[1]["axis_query_register"]["status"], "no_exact_map_and_callsite_row")
+            self.assertEqual(calls[2]["axis_query_register"]["status"], "no_exact_map_and_callsite_row")
 
 
 if __name__ == "__main__":
