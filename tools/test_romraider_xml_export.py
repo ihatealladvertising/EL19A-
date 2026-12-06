@@ -1591,11 +1591,11 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
 
         old, new = roots(v6), roots(v7)
         self.assertEqual(set(old), set(new))
-        self.assertEqual(len(new), 318)
-        self.assertEqual(set(new) - set(old), {"0x10BAE", "0x10BD8"})
+        self.assertEqual(len(new), 320)
+        self.assertEqual(set(new) - set(old), {"0x10BAE", "0x10BD8", "0x0E848", "0x0E858"})
         self.assertEqual(set(old) - set(new), set())
-        self.assertEqual(sum(len(root.findall("./table")) for root in new.values()), 345)
-        self.assertEqual(len(v7.findall(".//scaling")), 663)
+        self.assertEqual(sum(len(root.findall("./table")) for root in new.values()), 347)
+        self.assertEqual(len(v7.findall(".//scaling")), 667)
         self.assertIn("Raw Query Index", new["0x0A0E2"].attrib.get("name", ""))
         self.assertNotIn("Coarse RPM", new["0x0A0E2"].attrib.get("name", ""))
         self.assertEqual(new["0x0A0E2"].attrib.get("scaling"),
@@ -1637,6 +1637,27 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
         self.assertEqual(sum(1 for root in new.values()
                              if root.attrib.get("category") == "M4R Cross-Arch Quarantined Leads (Raw Only)"),
                          36)
+
+        # Target-read 8-point curves use sub_22DF8's implicit 0..224/32 query grid.
+        # Their query is U8[FFFF85A8]; retain raw coordinates and do not invent units.
+        for address, expected in (
+            ("0x0E848", bytes.fromhex("7b 81 81 88 98 9e a1 a6")),
+            ("0x0E858", bytes.fromhex("80 85 85 86 8c 90 94 97")),
+        ):
+            curve = new[address]
+            self.assertEqual(curve.attrib.get("type"), "2D")
+            self.assertEqual(curve.attrib.get("sizey"), "8")
+            self.assertEqual(curve.attrib.get("scaling"), "Raw_UBYTE")
+            self.assertEqual(curve.attrib.get("category"),
+                             "Unresolved Dynamic Surfaces (SH7058 Raw)")
+            self.assertIn("FFFF85A8 raw query", curve.attrib.get("name", ""))
+            query_grid = axis(curve, "Static Y Axis")
+            self.assertEqual(query_grid.attrib.get("scaling"), "Raw_UWORD")
+            self.assertIsNone(query_grid.attrib.get("storageaddress"))
+            self.assertEqual([int(d.text) for d in query_grid.findall("./data")],
+                             list(range(0, 225, 32)))
+            self.assertEqual(rom_bytes[int(address, 16):int(address, 16) + 8],
+                             expected)
 
         raw_axes = [
             ("0x0A0E2", "Y Axis", "0x0E006"),
