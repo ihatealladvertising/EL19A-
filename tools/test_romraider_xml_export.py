@@ -1639,6 +1639,18 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
                              if root.attrib.get("category") == "M4R Cross-Arch Quarantined Leads (Raw Only)"),
                          36)
 
+        zero_vector = new["0x10C28"]
+        self.assertEqual(zero_vector.attrib.get("category"),
+                         "System & Non-Tunable // Constant Surfaces")
+        self.assertIn("ALL-ZERO", zero_vector.attrib.get("name", ""))
+        self.assertEqual(zero_vector.attrib.get("sizey"), "8")
+        zero_index = axis(zero_vector, "Static Y Axis")
+        self.assertEqual([int(d.text) for d in zero_index.findall("./data")],
+                         list(range(8)))
+        self.assertEqual(sum(1 for root in new.values()
+                             if root.attrib.get("category") == "System & Non-Tunable // Constant Surfaces"),
+                         109)
+
         rom_path = Path(__file__).resolve().parent.parent / "VERSA f501.bin"
         rom_bytes = rom_path.read_bytes()
         self.assertEqual(len(rom_bytes), 1048576)
