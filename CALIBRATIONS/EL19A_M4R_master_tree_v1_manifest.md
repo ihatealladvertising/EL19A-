@@ -20,7 +20,7 @@
 
 - The Output XML pin above previously recorded `e9c311ce897db2e4a10024640ac599aefdb671c180d6d4ccea208b0e48685d5d` (339860 bytes), which is the first revision of the file added in commit `907b881e`. Commit `7110bc73` rewrote 373 lines, leaving the committed XML at `06cb4347ba03fdb7c73f1e2aae95608a475049f884a5805a616fcb221a828de2` (330676 bytes).
 - The current pin was re-verified from the committed file bytes and agrees with `CALIBRATIONS/EL19A_M4R_master_tree_v1_build_manifest.json` (441 objects, 434 axis declarations, 28 applied overlay patches, base `50422084c0e107ab8cd3daa18caa00199cf59ac0b95c1f2776b8a733052826c6`) and with `EVIDENCE/EL19A_M4R_MASTER_TREE_REPRODUCIBILITY_2026-12-04.md` (WO90049).
-- This is a metadata-only correction: XML bytes, object tiers, axis declarations, scalings and names are unchanged, and the XML SHA-256 after the edit is still `06cb4347…28de2`.
+- That 2026-12-04 entry records the pre-quarantine metadata reconciliation only. The 2026-12-06 post-build quarantine is a separate additive transformation, pinned in `CALIBRATIONS/EL19A_M4R_master_tree_v1_quarantine_overlay_v1.json`; the original build manifest remains unchanged and continues to describe the deterministic pre-quarantine generator output.
 
 
 ## Cross-architecture quarantine — 2026-12-06
@@ -32,3 +32,6 @@ The 25 id_knks_thd_add M4R shape/name collisions have been removed from active E
 - XML retains all 441 objects for auditability, but only 416 remain in active candidate categories.
 - This is a quarantine disposition, not target proof that these objects are knock-control tables.
 - Strict archive EL19A_release1_conservative_v10.xml was not modified.
+
+
+**Post-build overlay pin:** `CALIBRATIONS/EL19A_M4R_master_tree_v1_quarantine_overlay_v1.json` (blob `25620110a0e996e72041d0c15eb550ff534ec7ad`). It records the pre/post XML and coverage blob pins, the unchanged strict v10 archive pin, all 25 quarantined addresses and the 416-active/25-quarantined disposition.
