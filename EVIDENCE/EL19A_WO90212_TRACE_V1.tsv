@@ -1,0 +1,3 @@
+WO90212	0x1100A	0x00068AA8	sub_22FAC lookup (r4=0x1100A)	main table callsite 1	result stored downstream	CONFIRMED
+WO90212	0x1100A	0x0006B19E	sub_22FAC lookup (r4=0x1100A)	main table callsite 2 (paired 0x10EEA)	result stored downstream	CONFIRMED
+WO90212	0x1100A	0x0006FBBE	sub_22FAC lookup (r4=0x1100A)	main table callsite 3 (paired 0x10EEA)	result stored downstream	CONFIRMED
