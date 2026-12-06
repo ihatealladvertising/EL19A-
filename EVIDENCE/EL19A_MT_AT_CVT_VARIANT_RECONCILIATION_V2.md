@@ -4,14 +4,14 @@
 
 ## 1. Fresh raw-input verification
 
-Each repository file was fetched in base64 form, decoded to its complete byte stream, and SHA-256 calculated independently. All four lengths and full hashes match the scanner run-30 input manifest.
+Each repository file was fetched in base64 form and decoded to its complete byte stream. Full-byte SHA-256 and length were independently checked; the FID ASCII strings were also located in the raw bytes at the offsets shown. All four hashes and lengths match the scanner run-30 input manifest.
 
-| ROM | FID | MCU | Bytes | Fresh SHA-256 |
+| ROM | FID (verified offset) | MCU | Bytes | Fresh SHA-256 |
 |---|---|---|---:|---|
-| EL19A MT | 8CMCKRN5 | SH705822N | 1,048,576 | bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a |
-| EL13A CVT | 8CMCKRN5 | SH705822N | 1,048,576 | 50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a |
-| 8W83B AT | 8CMCDVN3 | SH705822N | 1,048,576 | b515a81f80bb32993b3ccf7376792f612fc19fec2421ac462a3eceb89ef23606 |
-| EE310 MT | 4CMC2LPDA | SH705520N | 524,288 | 680be19d3483c0d6b338ee7c2f7f9ee176f75469a1393721c74142ab4daa110f |
+| EL19A MT | 8CMCKRN5 (`0x13A98`) | SH705822N | 1,048,576 | bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a |
+| EL13A CVT | 8CMCKRN5 (`0x13A98`) | SH705822N | 1,048,576 | 50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a |
+| 8W83B AT | 8CMCDVN3 (`0x13A60`) | SH705822N | 1,048,576 | b515a81f80bb32993b3ccf7376792f612fc19fec2421ac462a3eceb89ef23606 |
+| EE310 MT | 4CMC2LPDA (`0x03A50`) | SH705520N | 524,288 | 680be19d3483c0d6b338ee7c2f7f9ee176f75469a1393721c74142ab4daa110f |
 
 ## 2. Source-pinned raw scanner run
 
