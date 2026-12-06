@@ -11,7 +11,9 @@
       "bytes": 1048576,
       "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
       "github_blob_sha": "3c0b1a261a13801ecd703ba05f8f4e88d8bb4267",
-      "fresh_rehash": "PASS"
+      "fresh_rehash": "PASS",
+      "fid_offset": "0x13A98",
+      "fid_raw_byte_check": "PASS"
     },
     {
       "rom": "EL13A CVT",
@@ -21,7 +23,9 @@
       "bytes": 1048576,
       "sha256": "50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a",
       "github_blob_sha": "279766b72a73dfdc6623f50de7da584aede6ff7c",
-      "fresh_rehash": "PASS"
+      "fresh_rehash": "PASS",
+      "fid_offset": "0x13A98",
+      "fid_raw_byte_check": "PASS"
     },
     {
       "rom": "8W83B AT",
@@ -31,7 +35,9 @@
       "bytes": 1048576,
       "sha256": "b515a81f80bb32993b3ccf7376792f612fc19fec2421ac462a3eceb89ef23606",
       "github_blob_sha": "0390faa5996d1f598ade0a0155c3f8809e5acdd7",
-      "fresh_rehash": "PASS"
+      "fresh_rehash": "PASS",
+      "fid_offset": "0x13A60",
+      "fid_raw_byte_check": "PASS"
     },
     {
       "rom": "EE310 MT",
@@ -41,7 +47,9 @@
       "bytes": 524288,
       "sha256": "680be19d3483c0d6b338ee7c2f7f9ee176f75469a1393721c74142ab4daa110f",
       "github_blob_sha": "07b4b22db12339fe392cf3fb3d5f0480ab9df303",
-      "fresh_rehash": "PASS"
+      "fresh_rehash": "PASS",
+      "fid_offset": "0x3A50",
+      "fid_raw_byte_check": "PASS"
     }
   ],
   "scanner_run": {
