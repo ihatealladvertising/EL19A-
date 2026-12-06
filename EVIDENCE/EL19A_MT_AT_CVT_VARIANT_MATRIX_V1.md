@@ -32,6 +32,16 @@ Separate corrected workbench TSV: 2697 rows across a broader multi-ROM populatio
 
 Historical WO70019 prose reports 8W83B 250 exact / 155 same-geometry differing / 101 no-match; scanner documentation retained another historical run (253 exact, 158 non-trivial). The current committed scanner comparison JSON reports 252 exact (157 non-trivial), including 251 relocated exact. The corrected workbench relation TSV is another distinct population. These counts cannot be merged: scanner revision, table-base population, helper/geometry variants, duplicate handling and relation-vs-object counting differ. The older 258 relocated / 30 unmatched workbench headline is not treated as current canonical evidence.
 
+## Per-target primary classification
+
+| Donor | Same-address identical | Same-address differing | Relocated exact | Same geometry differing | No match |
+|---|---:|---:|---:|---:|---:|
+| EL13A | 256 | 37 | 0 primary (3 additional exact-relocation relations) | 0 | 0 |
+| 8W83B | 1 | 13 | 249 | 30 | 0 |
+| EE310 | 0 | 0 | 192 | 101 | 0 |
+
+This is the matrix's exclusive primary class assignment for each of 293 EL19A geometry records per donor. Additional donor-candidate rows preserve multiple exact-payload and same-geometry matches; they are not counted again in the primary-class columns. The scanner crosswalk JSON's exact-payload totals (259 / 252 / 191) are separate donor-table relation totals, so they need not equal the sum of primary classes.
+
 ## Variant interpretation
 
 - EL13A has the same FID and MCU as EL19A. Same-address differing payloads are the strongest MT-versus-CVT comparison population, but do not prove CVT causation.
