@@ -109,7 +109,7 @@ A dedicated workflow `.github/workflows/el19a-tunable-validation.yml` has been a
 2. `python3 -m unittest tools/test_romraider_xml_export.py`.
 3. `python3 tools/wo_registry.py validate`.
 
-**Validation status:** PASS — V8 XML blob `57e900943c7e515c6b8f78d9d95bae9d575017ab` was validated in GitHub Actions run [47671075238](https://github.com/ihatealladvertising/EL19A-/actions/runs/47671075238). The pinned 1 MiB target ROM hash check passed; XML audit reported 322 tables, 349 axes, `errors=0`, `swapped=0`, `valid=True`; the 22-test RomRaider exporter suite passed; `python3 tools/wo_registry.py validate` passed. This run validates the current XML before final manifest synchronization commits; those commits trigger another run.
+**Validation status:** PASS — V8 XML blob `57e900943c7e515c6b8f78d9d95bae9d575017ab` was validated in GitHub Actions run [47671075238](https://github.com/ihatealladvertising/EL19A-/actions/runs/47671075238). The pinned 1 MiB target ROM hash check passed; XML audit reported 322 tables, 349 axes, `errors=0`, `swapped=0`, `valid=True`; the 22-test RomRaider exporter suite passed; `python3 tools/wo_registry.py validate` passed.
 
 ## WO90221 residual fuel subsystem increment — 2026-12-06
 
