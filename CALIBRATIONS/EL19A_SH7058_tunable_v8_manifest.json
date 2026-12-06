@@ -553,11 +553,11 @@
       "swapped": 0,
       "valid": true
     },
-    "status": "PENDING_WO90221_0F02C_CI",
+    "status": "PENDING_WO90221_CLOSEOUT_CI",
     "metadata_validation_run_id": 47670118229,
     "metadata_validation_status": "PASS",
-    "last_successful_run_id": 47671075238,
-    "last_successful_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47671075238",
+    "last_successful_run_id": 47671277271,
+    "last_successful_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47671277271",
     "last_successful_result": {
       "target_rom_bytes": 1048576,
       "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
@@ -683,7 +683,7 @@
   },
   "tier_b_review": {
     "WO90221": {
-      "status": "IN_PROGRESS",
+      "status": "CLOSED",
       "owner": "chatgpt-integrator-wo90221-20261206",
       "review_report": "EVIDENCE/EL19A_WO90221_FUEL_RESIDUAL_RECONCILIATION_V1.md",
       "report_git_blob_sha": "397b1a493054490d533ac1c55259a3586334c1b3",
@@ -704,7 +704,10 @@
         "OBD_0x44": "arithmetic recorded; operands/divisor not fully resolved to physical fuel semantics",
         "0x0F02C": "add separate raw four-entry bin-floor lookup, 38/48/54/62; static 0..3 index; selector physical domain unresolved"
       },
-      "review_report_git_blob_sha": "c4801f512df77debe079c8309c8dee9b9657fff9"
+      "review_report_git_blob_sha": "7d04c1e636b58cff7486ad7357c0acea89eef126",
+      "closed_at": "2026-12-06",
+      "closeout": "BOUNDED_COMPLETE",
+      "closed_disposition": "All enumerated Tier-B fuel candidates reviewed; no further same-architecture SH7058 consensus scaling or functional category transfer is supported without a fuel/injector endpoint. Preserve unresolved candidates as raw/provisional."
     }
   }
 }
