@@ -206,8 +206,8 @@
         "focus": "V8 integration and consensus promotion"
       },
       "WO90221": {
-        "status": "OPEN",
-        "focus": "Fuel, K-multiplier and injector latency"
+        "status": "CLOSED",
+        "focus": "Fuel, K-multiplier and injector latency — bounded complete"
       },
       "WO90222": {
         "status": "OPEN",
@@ -1465,6 +1465,37 @@
       "report": "EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md",
       "report_git_blob_sha": "91fbffc6f529e30d3d8795c4f0db6e03909be24a",
       "next": "continue V8 integration, then integrate WO90222/WO90223 only after their outputs are published and read back"
+    }
+  },
+  "release_reconciliation": {
+    "as_of_commit": "d2775c8da9be254bdd11e06bf6ca89f5e7e2548d",
+    "status": "RECONCILED_CURRENT_MAIN",
+    "findings_index": {
+      "path": "FINDINGS/INDEX.md",
+      "revision": "FND-000079 / REC-000081",
+      "git_blob_sha": "0bbcff5562e8a86c4fd21a14bf457d0b037e9bb8",
+      "authority": "Current calibration interpretation index; linked FND/REC records remain controlling for object-level claims."
+    },
+    "calibration_inventory": {
+      "path": "WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V58_WO65114_ThinReferenceCloseout_2026-11-21.xlsx",
+      "git_blob_sha": "58f0599c45fc7ee032d55110d186d7a846a02234",
+      "sha256": "a1cf31ef7c08613df0b63dec6d14683a438ceb57502f283e028d9d789c37c763",
+      "bytes": 1355957,
+      "sheets": 149,
+      "authority_note": "Current engineering workbook per CALIBRATIONS/README.md; V53–V57 are historical and candidate_register.csv/discovered_tables_catalog.csv are not complete release inventories."
+    },
+    "build_gate": {
+      "policy_path": "FINDINGS/README.md",
+      "policy_git_blob_sha": "7f731af1dd8525a8e6b543d79cf24f920202d875",
+      "inventory_guide_path": "CALIBRATIONS/README.md",
+      "inventory_guide_git_blob_sha": "e6798bbdc25ce1ac668b65c86ba7aa6d7c262523",
+      "required": "Reconcile affected FND/REC records; verify address/extent/type/geometry/orientation/axes and conversions; link each XML object to supporting findings; record established/raw-provisional/excluded dispositions and unresolved boundaries.",
+      "ci_workflow": ".github/workflows/el19a-tunable-validation.yml"
+    },
+    "interpretation_boundary": {
+      "ignition_raw_minus_64": "Provisional same-architecture SH7058 consensus display only; not target proof of final spark advance or actuator endpoint. WO90063 remains the target-side intermediate-output boundary.",
+      "ignition_provenance": "is_target_proof=false for 0x09B2E, 0x09C2E and 0x09DAE.",
+      "no_change_to_xml": true
     }
   }
 }
