@@ -19,7 +19,7 @@
   },
   "output": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8.xml",
-    "git_blob_sha": "0092ebeb0a556958741aed4456ff190d0434f056"
+    "git_blob_sha": "be8b1e9a715296329771c575950ae4606ea5a866"
   },
   "structural_counts": {
     "calibration_roots": 321,
@@ -40,7 +40,22 @@
     "evidence_comments_added": [
       "0x083B8 / WO90147",
       "0x0E590 / WO90154"
-    ]
+    ],
+    "axis_assignment_changes": [
+      {
+        "address": "0x0CD56",
+        "X": "0x0FEC0",
+        "Y": "0x0E2C9",
+        "basis": "WO90091 direct target trace"
+      },
+      {
+        "address": "0x11FC4",
+        "X": "0x129EE",
+        "Y": "0x128AE",
+        "basis": "WO90091 direct target trace"
+      }
+    ],
+    "axis_values_changed": false
   },
   "tier_model": {
     "tier_a": {
@@ -136,6 +151,32 @@
         "donor physical label/unit applicability"
       ],
       "is_target_proof": false
+    },
+    {
+      "address": "0x0CD56",
+      "role": "X/Y axis assignment",
+      "X": "0x0FEC0",
+      "Y": "0x0E2C9",
+      "evidence": [
+        "CONTROL/WO90091.md",
+        "EVIDENCE/EL19A_CD56_AXIS_QUERY_RECONCILIATION_V2.md",
+        "EVIDENCE/EL19A_HELPER_AXIS_QUERY_MULTIPLIER_CROSSWALK_V2.tsv"
+      ],
+      "is_target_proof": true,
+      "note": "R6 provides X/column UWORD; R5 provides Y/row UBYTE. Query physical domain remains unresolved."
+    },
+    {
+      "address": "0x11FC4",
+      "role": "X/Y axis assignment",
+      "X": "0x129EE",
+      "Y": "0x128AE",
+      "evidence": [
+        "CONTROL/WO90091.md",
+        "EVIDENCE/EL19A_CD56_AXIS_QUERY_RECONCILIATION_V2.md",
+        "EVIDENCE/EL19A_HELPER_AXIS_QUERY_MULTIPLIER_CROSSWALK_V2.tsv"
+      ],
+      "is_target_proof": true,
+      "note": "R6 provides X/column UWORD; R5 provides Y/row UBYTE. Query physical domain remains unresolved."
     }
   ],
   "promotion_record": {
@@ -156,5 +197,11 @@
       "valid": true
     },
     "status": "PENDING_GITHUB_ACTIONS"
+  },
+  "reader_source": {
+    "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json",
+    "git_blob_sha": "3915ec189866db35479f6d4a31cd2bd8bcc829f2",
+    "normalized_observation_count": 14,
+    "normalization_basis": "EL19A_HELPER_AXIS_QUERY_MULTIPLIER_CROSSWALK_V2.tsv and direct WO90091 target traces"
   }
 }

@@ -9,7 +9,7 @@
 - Source definition: `CALIBRATIONS/EL19A_SH7058_tunable_v7.xml`
 - Source V7 Git blob: `88ef1f4490a7ca061d822a341d8183556df34e52`
 - V8 definition: `CALIBRATIONS/EL19A_SH7058_tunable_v8.xml`
-- V8 Git blob at initial publication: `0092ebeb0a556958741aed4456ff190d0434f056`
+- V8 Git blob after direct target-axis correction: `be8b1e9a715296329771c575950ae4606ea5a866`
 - Work order: `CONTROL/WO90220.md` (IN_PROGRESS; claimed by `chatgpt-integrator-wo90220-20261206`)
 
 ## Structural and scaling inventory
@@ -51,6 +51,18 @@ No Tier-A WO status, owner, assignment or record-only guardrail was changed. Onl
 - **Fuel / K-mult / injector latency:** `EVIDENCE/EL19A_WO90041_RESIDUAL_SCOPE_AUDIT_V1.md` does not establish injector pulse width, fuel quantity, target AFR, K-value or injector dead-time. The transient lookup families remain candidates; do not use donor labels as target proof or repeat the completed negative scans. WO90221 owns the Tier-B review.
 - **M4R:** no EMS3110 `id_knks_thd_add` shape-only label, scaling or conversion is imported.
 
+## Reader orientation reconciliation and direct axis corrections
+
+The first pinned audit reported 14 reader-orientation mismatches. Reconciliation showed that 12 were representational differences between the prior reader export's helper argument order and the target-side X/Y dimension crosswalk. Their XML axis addresses already matched the V2 map × dimension × reader register; those tables were not transposed.
+
+Two were genuine X/Y placement errors in the V7-derived XML and were corrected in V8:
+- `0x0CD56`: X=`0x0FEC0` UWORD / R6 column; Y=`0x0E2C9` UBYTE / R5 row.
+- `0x11FC4`: X=`0x129EE` UWORD / R6 column; Y=`0x128AE` UBYTE / R5 row.
+
+Both assignments are directly established by WO90091 and its V2 LST reconciliation. No cell payload, cell scaling, numeric axis values or table geometry was altered. The physical query-domain units remain unresolved.
+
+A V8-specific normalized reader source was added at `CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json` (blob `3915ec189866db35479f6d4a31cd2bd8bcc829f2`). It contains 14 X/Y-normalized reader records; the two direct WO90091 records are explicitly distinguished from the 12 V2 crosswalk-normalized records. The original M4R reader source and its overlay are unchanged.
+
 ## Two-Tier execution state
 
 - **Tier A:** `WO90146–WO90219` remain local `RECORD_ONLY` / no-XML micro-traces. Open and in-progress records are not cancelled, duplicated, edited or used as blockers.
@@ -66,4 +78,4 @@ A dedicated workflow `.github/workflows/el19a-tunable-validation.yml` has been a
 2. `python3 -m unittest tools/test_romraider_xml_export.py`.
 3. `python3 tools/wo_registry.py validate`.
 
-**Validation status:** PENDING the new GitHub Actions run. Do not interpret publication or workflow creation as a passing test. The V8 work order remains IN_PROGRESS until actual run results, Tier-B reviews, subsequent XML increments and readbacks are complete.
+**Validation status:** PENDING the new GitHub Actions run against the V8-specific normalized reader source. Do not interpret publication or workflow creation as a passing test. The V8 work order remains IN_PROGRESS until actual run results, Tier-B reviews, subsequent XML increments and readbacks are complete.
