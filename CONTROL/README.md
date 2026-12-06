@@ -25,3 +25,8 @@ The registry treats root-level `CONTROL/WO*.md` files as the live global work po
 
 ## Archive policy
 Historical/generated records are relocated only after their operational role and references are checked. Every archive batch preserves original Git blobs and records original path, archived path, blob SHA-1 and size. Live WOs and active controls remain at established paths unless discovery and references are deliberately migrated.
+
+
+## Closed work-order archive — batch 001
+
+On 2026-12-06, 51 CLOSED work-order reports were relocated byte-for-byte to `CONTROL/ARCHIVE/2026-12-06/closed-work-orders/`. Their original Git blob IDs and sizes are recorded in that directory's `archive_manifest.tsv`; exact inbound path changes are recorded in `reference_rewrite_log.tsv`. The migration removes 51 root entries: the CONTROL root moves from 1,050 to 999 direct entries, and canonical root-level WOs from 986 to 935. The registry still loads archived reports for dependency and ID validation; only non-CLOSED reports belong in live discovery. Open, active, blocked, malformed and ambiguous reports were not moved.

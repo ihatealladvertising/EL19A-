@@ -111,7 +111,7 @@ Three repository archives appear to be the intended next comparison set:
 - `EVIDENCE/NissanDefs-master.zip` (blob `f4b006b0b6169a4caf92257e47f2ebc6e9a1c20b`, 36,737 bytes)
 - `EVIDENCE/NissanDefs-master(1).zip` (blob `4b2340cdc4070ef7e7532e673c8d0f431e5dce87`, 90,292 bytes)
 
-Their archive contents have **not yet been inspected or compared**. See `CONTROL/WO90086.md`. The three archive names are recorded as the intended set; verify this interpretation before treating it as definitive if the user meant a different group.
+Their archive contents have **not yet been inspected or compared**. See `CONTROL/ARCHIVE/2026-12-06/closed-work-orders/WO90086.md`. The three archive names are recorded as the intended set; verify this interpretation before treating it as definitive if the user meant a different group.
 
 
 

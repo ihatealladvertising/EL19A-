@@ -6,6 +6,8 @@ on:
     paths:
       - "tools/wo_reference_audit.py"
       - "tools/test_wo_reference_audit.py"
+      - "CONTROL/WO*.md"
+      - "CONTROL/ARCHIVE/**/WO*.md"
   workflow_dispatch:
 
 permissions:
