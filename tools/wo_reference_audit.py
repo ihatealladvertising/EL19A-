@@ -16,6 +16,7 @@ from typing import Any, Dict, Iterable, List, Optional
 
 
 WO_RE = re.compile(r"(?<![A-Za-z0-9_])WO\d+(?!\d)", re.IGNORECASE)
+WO_FILENAME_RE = re.compile(r"^WO\d+\.md$", re.IGNORECASE)
 META_RE = re.compile(
     r"<!--\s*WO_META_START\s*-->\s*(.*?)\s*<!--\s*WO_META_END\s*-->",
     re.DOTALL,
