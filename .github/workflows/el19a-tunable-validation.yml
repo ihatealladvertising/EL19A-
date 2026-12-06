@@ -13,6 +13,7 @@ on:
       - "tools/romraider_xml_export.py"
       - "tools/test_romraider_xml_export.py"
       - "tools/wo_registry.py"
+      - "tools/test_wo_registry.py"
       - ".github/workflows/el19a-tunable-validation.yml"
   pull_request:
     branches: [main]
@@ -26,6 +27,7 @@ on:
       - "tools/romraider_xml_export.py"
       - "tools/test_romraider_xml_export.py"
       - "tools/wo_registry.py"
+      - "tools/test_wo_registry.py"
       - ".github/workflows/el19a-tunable-validation.yml"
 
 permissions:
