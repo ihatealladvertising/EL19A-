@@ -5,7 +5,7 @@
 ## Mandatory recovery sequence
 
 1. Read current root-level `CONTROL/WO*.md` discovery from remote `main`. `CONTROL/active_work_orders.md` is a protected legacy FIFO snapshot; it may contain stale rows and conflicting historical dispatch prose. It is not a work-selection gate or live assignment authority.
-2. Run `python tools/wo_registry.py discover-open` when a local checkout is available; otherwise inspect current root-level `CONTROL/WO*.md` files on remote `main`. Choose a structured `OPEN` WO according to user priority and genuine hard prerequisites. Legacy `RESERVED` records remain claimable equivalents of `OPEN`, but do not create new ones. Treat `IN_PROGRESS` plus its named owner as actively claimed and do not duplicate it. Inspect old `CLAIMED` records and any `OPEN` record with a populated owner or contradictory body/checkpoint before acting; reconcile ambiguity rather than assuming it is free. Legacy/unstructured discovery rows are historical candidates requiring source reconciliation, not confirmed live assignments. The protected FIFO snapshot does not determine availability. Recent sequence `WO90037`–`WO90039` is CLOSED; verify the published evidence before starting any related follow-on work.
+2. Run `python tools/wo_registry.py discover-open` when a local checkout is available; otherwise inspect current root-level `CONTROL/WO*.md` files on remote `main`. Choose a structured `OPEN` WO according to user priority and genuine hard prerequisites. Legacy `RESERVED` records remain claimable equivalents of `OPEN`, but do not create new ones. `IN_PROGRESS`, `BLOCKED` and `CLOSED` are not available; do not duplicate them. The optional legacy owner field does not affect availability. Treat old `CLAIMED` records as legacy and inspect their checkpoint before deciding whether they can return to `OPEN`. Legacy/unstructured discovery rows require source reconciliation before being treated as executable work. The protected FIFO snapshot does not determine availability.
 3. Read this file and `CONTROL/WORKER_PROTOCOL.md` for operating rules.
 4. Read `FINDINGS/INDEX.md` and `FINDINGS/README.md` for the current technical-knowledge authority and migration state.
 5. Read the relevant current WO report(s) and cited dependencies only as needed. Distinguish hard prerequisites from optional context.
@@ -24,8 +24,8 @@ Unless explicitly instructed by the user to re-implement **`pre-dec5-conservativ
 
 ## Source-of-truth hierarchy
 
-- Work-order lifecycle and active owner: structured metadata and the checkpoint in each `CONTROL/WO<ID>.md`.
-- Work selection: structured `OPEN` WOs form one global pool; legacy `RESERVED` WOs are claimable equivalents during migration. `IN_PROGRESS` plus owner identifies the active executor. `active_work_orders.md` is a protected legacy FIFO snapshot, not a second authority or dispatch gate.
+- Work-order lifecycle: the `status` in each `CONTROL/WO<ID>.md`; its checkpoint records progress. The legacy owner field is optional and non-operative.
+- Work selection: structured `OPEN` WOs form one global pool; legacy `RESERVED` WOs are claimable equivalents during migration. `IN_PROGRESS` marks a claimed WO. `active_work_orders.md` is a protected legacy FIFO snapshot, not a second authority or dispatch gate.
 - Execution rules: `CONTROL/WORKER_PROTOCOL.md`.
 - Calibration interpretation: `FINDINGS/INDEX.md` and linked finding/reconciliation records.
 - Raw evidence: exact linked ROM/LST, screenshot, A2L, donor, diagnostic or literature artifact.
