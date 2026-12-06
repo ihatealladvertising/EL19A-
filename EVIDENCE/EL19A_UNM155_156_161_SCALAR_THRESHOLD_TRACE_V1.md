@@ -38,12 +38,11 @@ Thus the target's changed low byte makes the full UWORD threshold zero; the code
 
 ## UNM_155 — unsigned subtractive offset in a capped calculation
 
-The routine reads UBYTE `0x11370 = 0xFF` at `0x67E60`. In the same path it reads UWORD `FFFF84E2`, UBYTE `0x11384`, multiplies those values, and calls `sub_21AC0` with denominator R0=`100` and the product in R1. For this positive input path the helper returns the integer quotient:
-`qdiv = floor(U16[FFFF84E2] × U8[0x11384] / 100)`.
+The routine reads UBYTE `0x11370 = 0xFF` at `0x67E60`. In the same path it reads UWORD `FFFF84E2` and UBYTE `0x11384`. The pinned LST data block shows `U8[0x11384]=0x00`. Their product is therefore zero, and `sub_21AC0` is called with denominator R0=`100` and numerator R1=`0`, returning quotient zero.
 
-The caller subtracts the zero-extended UBYTE `0xFF` from that quotient. It then compares the result with the difference `U16[FFFF1026] − R13`, selects the smaller candidate, and clamps negative results to zero. The resulting UWORD is stored at `FFFF1028+0x6D8 = FFFF1700`; the routine adds it to R13, caps at `0xFFFF`, and stores at `FFFF1702`.
+The caller subtracts the zero-extended UBYTE `0xFF` from that quotient, producing `−255`. It then compares this negative candidate with `U16[FFFF1026] − R13`, selects the smaller candidate, and clamps negative results to zero. Thus this target path stores `FFFF1700=0`; it then adds that zero to R13, caps at `0xFFFF`, and stores the unchanged/capped R13 value at `FFFF1702`.
 
-Therefore UNM_155 is used as an unsigned subtractive offset of 255, not as a signed `−1` and not as a UWORD physical scalar.
+Therefore UNM_155 is read as an unsigned subtractive offset of 255, not as signed `−1`; together with the adjacent zero factor at `0x11384`, it forces the adjustment term to zero on this path.
 
 ## UNM_156 — two independent threshold comparisons feeding a state bit
 
