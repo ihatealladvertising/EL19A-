@@ -25,7 +25,7 @@
 | Consensus/provisional roots still raw-scaled | 71 | 70 |
 | Consensus/provisional non-raw roots | 1 | 5 |
 
-The V7 root inventory is preserved and V8 adds the reader-confirmed soft-threshold companion `0x0EDA0` and separate four-entry floor table `0x0F02C`, bringing the root count to 323. V8 contains the consensus title/category promotion at `0x0DE6E`, target-proven X/Y pointer corrections at `0x0CD56` and `0x11FC4`, the NTC output-scaling promotion at `0x0F406`, a strict/soft coolant plausibility reclassification at `0x0ED64/0x0EDA0`, the `0x0F02C` lower-floor lookup, and comments for 16 closed Tier-A trace results. Coolant threshold and floor cells remain raw. The `0x0ED64/0x0EDA0` query coordinates stay raw; the floor table has only a static 0..3 index. No Celsius or other physical bin conversion is applied. V8 now has 312 raw-scaled roots and 11 non-raw roots. The `0x0DE6E` donor-degree conversion remains excluded.
+The V7 root inventory is preserved and V8 adds the reader-confirmed soft-threshold companion `0x0EDA0` and separate four-entry floor table `0x0F02C`, bringing the root count to 323. V8 contains the consensus title/category promotion at `0x0DE6E`, target-proven X/Y pointer corrections at `0x0CD56` and `0x11FC4`, the NTC output-scaling promotion at `0x0F406`, the provisional raw−64 degree display at `0x09B2E/0x09C2E/0x09DAE`, the coolant plausibility reclassification at `0x0ED64/0x0EDA0`, the `0x0F02C` lower-floor lookup, and comments/provenance for 34 closed Tier-A trace reports. Coolant threshold and floor cells remain raw. The `0x0ED64/0x0EDA0` query coordinates stay raw; the floor table has only a static 0..3 index. No Celsius or physical bin conversion is applied. V8 has 309 raw-scaled roots and 14 non-raw roots; 75 roots are provisional/consensus (70 raw, 5 non-raw). The separate `0x0DE6E` donor-degree conversion remains excluded because it is an AXIS_PTS used reciprocally as data/axis in the target.
 
 ## Closed Tier-A evidence folded into V8
 
@@ -61,7 +61,7 @@ Evidence dossier: `EVIDENCE/EL19A_V8_CONSENSUS_PROMOTION_NTC_0F406_V1.md`.
 
 ## Newly closed Tier-A trace intake — 2026-12-06
 
-A live reread of `WO90146–WO90219` found 14 additional closures after the first V8 bridge: `WO90155–WO90167` and `WO90182`. Their reports were read back and their target lookup/query/store facts were added as adjacent comments to existing V8 raw roots. WO90147 and WO90154 remain folded from the initial bridge. These comments do not change table labels, data scalings, axis values or units; all traces remain bounded with unresolved physical semantics. The Tier-A status/owner fields were not edited.
+The first V8 bridge captured 16 closed reports. A later live read through main expanded the closed set to 34 matching CLOSED WO/report pairs; 18 additional reports (WO90151–WO90153 and WO90205–WO90219) were read back and folded as comments/provenance to the relevant existing V8 roots. WO90216 is represented only by its final CLOSED report; report files for WO90146/148/149 remain excluded because those WOs are IN_PROGRESS. All Tier-A assignments remain RECORD_ONLY and their lifecycle fields were not edited.
 
 Intake matrix and evidence pins: `EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md`.
 
@@ -180,3 +180,11 @@ GitHub Actions run [47676481700](https://github.com/ihatealladvertising/EL19A-/a
 - Target ROM identity check: PASS for the pinned 1 MiB EL19A image and expected SHA-256.
 
 The new ignition scalings and their inverse have a 256/256 full-byte round-trip by construction. The three target axes, dimensions and placements were unchanged. Consensus provenance remains `is_target_proof=false`.
+
+## Current-main WO90220 snapshot — 2026-12-06
+
+V7 baseline remains **321 roots / 348 axes / 669 inline scalings / 311 raw / 10 non-raw**. Current V8 is **323 roots / 350 axes / 673 inline scalings / 309 raw / 14 non-raw**, with 75 `[P]` / `[SH7058-CONSENSUS]` roots (70 raw, 5 non-raw). Current XML blob: `93157454000d2dad73558b7b63b6638d7aec9c18`.
+
+The latest completed Tier-A closed-report intake is 34/34 readbacks; open/in-progress Tier-A items remain unmodified. Current Tier-B state: WO90220 IN_PROGRESS (V8 integration), WO90221 CLOSED / BOUNDED COMPLETE, WO90222 IN_PROGRESS under its existing separate owner, and WO90223 OPEN. WO90223 was not claimed because WO90220 remains the P0 V8 integration priority.
+
+Validation: run 47676481700 passed against the exact V8 XML blob above; run 47676634299 also passed on the synchronized documentation commit. The successful XML audit returned 323 tables, 350 axes, errors=0, warnings=140, unavailable=0, swapped=0, valid=True; exporter tests 22/22 PASS; work-order registry PASS.
