@@ -34,7 +34,7 @@
   "change_set": {
     "xmlid_updated_from": "EL19A_8CMCKRN5_SH7058_TUNABLE_V7",
     "xmlid_updated_to": "EL19A_8CMCKRN5_SH7058_TUNABLE_V8",
-    "root_names_and_scalings_unchanged": true,
+    "root_names_and_scalings_unchanged": false,
     "geometry_and_axis_data_changed": false,
     "table_cell_conversions_changed": false,
     "evidence_comments_added": [
@@ -55,7 +55,11 @@
         "basis": "WO90091 direct target trace"
       }
     ],
-    "axis_values_changed": false
+    "axis_values_changed": false,
+    "root_title_category_changes": [
+      "0x0DE6E"
+    ],
+    "root_cell_scalings_unchanged": true
   },
   "tier_model": {
     "tier_a": {
@@ -237,7 +241,7 @@
   "validation": {
     "workflow_path": ".github/workflows/el19a-tunable-validation.yml",
     "required_commands": [
-      "python3 tools/nissan_sh705x_workbench.py xml-audit --xml CALIBRATIONS/EL19A_SH7058_tunable_v8.xml --rom \"VERSA f501.bin\" --reader-source CALIBRATIONS/EL19A_M4R_master_tree_reader_source.json",
+      "python3 tools/nissan_sh705x_workbench.py xml-audit --xml CALIBRATIONS/EL19A_SH7058_tunable_v8.xml --rom \"$RUNNER_TEMP/VERSA_f501_pinned.bin\" --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json --json-out \"$RUNNER_TEMP/el19a-v8-xml-audit.json\"",
       "python3 -m unittest tools/test_romraider_xml_export.py",
       "python3 tools/wo_registry.py validate"
     ],
@@ -246,7 +250,24 @@
       "swapped": 0,
       "valid": true
     },
-    "status": "PENDING_GITHUB_ACTIONS"
+    "status": "PASSED",
+    "github_actions_run_id": 47669180258,
+    "github_actions_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47669180258",
+    "result": {
+      "target_rom_bytes": 1048576,
+      "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "xml_audit": {
+        "tables": 321,
+        "axes": 348,
+        "errors": 0,
+        "swapped": 0,
+        "valid": true
+      },
+      "romraider_xml_export_unittests": "PASS",
+      "work_order_registry_validation": "PASS"
+    },
+    "metadata_validation_run_id": 47669180280,
+    "metadata_validation_status": "PASS"
   },
   "reader_source": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json",
