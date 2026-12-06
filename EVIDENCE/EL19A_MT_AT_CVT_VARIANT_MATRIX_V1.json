@@ -1309,5 +1309,11 @@
     "The corrected workbench reconciliation is a separate 11-ROM relation population and is not interchangeable with the four-ROM scanner census.",
     "Payload bytes are represented by source image pin, address, extent and SHA-256, not duplicated in this matrix.",
     "No transmission semantics are inferred from donor differences alone."
-  ]
+  ],
+  "status": "SUPERSEDED_FOR_RUN30_CANONICAL_COUNTS",
+  "superseded_by": [
+    "EVIDENCE/EL19A_MT_AT_CVT_VARIANT_RECONCILIATION_V2.md",
+    "EVIDENCE/EL19A_MT_AT_CVT_VARIANT_RECONCILIATION_V2.json"
+  ],
+  "supersession_reason": "V1 was assembled from a later main-branch scanner-export generation that does not match the source-pinned run-30 Actions artifact. V2 uses the downloaded and integrity-verified run-30 artifact and fresh raw ROM re-hashes."
 }
