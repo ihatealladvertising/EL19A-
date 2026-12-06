@@ -38,8 +38,8 @@ The selected output is stored as UBYTE at `FFFF2150+0x908 = FFFF2A58` at `0x5AFE
 
 ## Branch selection
 
-The four pointers are alternatives selected only on the path reaching `loc_5AF94). That path is gated by the preceding table/state flags; within it:
-1. R6.bit3 must be clear and R2 must be zero, otherwise the routine exits through `loc_5AFE6` without performing this lookup.
+The four pointers are alternatives selected only on the path reaching `loc_5AF94`. That path is gated by the preceding table/state flags; within it:
+1. R6.bit3 must be clear and R2 must be nonzero, otherwise the routine exits through `loc_5AFE6` without performing this lookup.
 2. `FFFF99F4+0x0A = FFFF99FE` bit 0 selects one of two duplicate-payload families.
 3. UBYTE `FFFF84CA` is already constrained to 1–3 by the preceding checks. Its value chooses the flat level:
    - `FFFF99FE.bit0=1` and `FFFF84CA=1` → UNM_133 at `0x0F1AA` → output 0.
