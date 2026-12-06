@@ -1,0 +1,4 @@
+WO90209	0x10EEA	0x00068F40	sub_22FAC lookup (r4=0x10EEA)	table base for sub_22FAC callsite 1	result stored downstream	CONFIRMED
+WO90209	0x10EEA	0x00069046	sub_22FAC lookup (r4=0x10EEA)	table base for sub_22FAC callsite 2	result stored downstream	CONFIRMED
+WO90209	0x10EEA	0x0006B19A	sub_22FAC lookup (r5=0x10EEA)	table base for sub_22FAC callsite 3	result stored downstream	CONFIRMED
+WO90209	0x10EEA	0x0006FBBE	sub_22FAC lookup (r5=0x10EEA)	table base for sub_22FAC callsite 4	result stored downstream	CONFIRMED
