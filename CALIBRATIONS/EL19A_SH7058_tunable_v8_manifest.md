@@ -306,3 +306,16 @@ The four additional non-raw roots are the reciprocal throttle-flow potential fam
 - Audit result: **323 calibration roots / 350 axes / errors=0 / swapped=0 / valid=True**.
 - Exporter tests: **22 PASS**. Work-order registry: **PASS**.
 - The JSON manifest records the validation against the exact XML blob above. This documentation/checkpoint update does not alter the validated XML.
+
+
+## Tier-B WO90223 VTC / MAF / CVT applicability review — 2026-12-06
+
+**Disposition:** CLOSED / BOUNDED COMPLETE. Review report: EVIDENCE/EL19A_WO90223_VTC_MAF_CVT_REVIEW_V1.md (blob fadccbe0c74e96a05d0b65e7c7be345af46d0f56); machine-readable register: EVIDENCE/EL19A_WO90223_VTC_MAF_CVT_REVIEW_V1.tsv (blob 238e1afe85106c0e02192dbd3549179fcf942464).
+
+- VTC: 0x0EEDE remains a target-read 8-point raw UBYTE vector; the query producer/domain and first meaningful consumer remain unresolved, and V6/Juke donor leads conflict. No cam-angle name, degree unit or conversion was added.
+- MAF/ISC: no new candidate with a compatible target extent and reader/query path was found. Existing DB20/DC10 disputed and A342/A382 transient-response dispositions remain intact.
+- CVT: the paired 5x9 structures and selector/configuration records do not prove CVT-exclusive ownership. WO65347 proves sequential invocation and weighted blending for the D456/D656 and 121C4/123C4 pairs, not an exclusive transmission selector. No CVT-specific XML roots were deleted.
+- The V8 XML is unchanged at exact blob 0c528b8ed3f3702217e5c9f52193b9e64a1f7209; current inventory remains 323 roots / 350 axes / 673 inline scalings / 304 raw / 19 non-raw, with 80 provisional/consensus roots (70 raw / 10 non-raw).
+- No Tier-A artifacts or WO90222 were changed. WO90220 remains IN_PROGRESS / P0 pending WO90222 integration and final release acceptance.
+
+The validation record remains tied to exact V8 XML blob 0c528b8ed3f3702217e5c9f52193b9e64a1f7209: run 47698236819 passed the pinned-ROM check, xml-audit (323 tables / 350 axes / errors=0 / swapped=0 / valid=True), 22 exporter tests, and work-order registry validation. The current Tier-B documentation/WO publication triggers the same V8 validation workflow; its result is checked against the new commit separately.

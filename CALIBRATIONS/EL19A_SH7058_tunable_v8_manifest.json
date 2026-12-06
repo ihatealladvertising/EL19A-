@@ -2341,9 +2341,35 @@
       "disposition": "Review actively owned; integrate only after reviewed outputs are published and read back from main."
     },
     "WO90223": {
-      "status": "OPEN",
+      "status": "CLOSED",
       "owner": "",
-      "disposition": "Globally claimable; VTC/MAF and CVT applicability review outstanding."
+      "review_report": "EVIDENCE/EL19A_WO90223_VTC_MAF_CVT_REVIEW_V1.md",
+      "review_report_git_blob_sha": "fadccbe0c74e96a05d0b65e7c7be345af46d0f56",
+      "review_register": "EVIDENCE/EL19A_WO90223_VTC_MAF_CVT_REVIEW_V1.tsv",
+      "review_register_git_blob_sha": "238e1afe85106c0e02192dbd3549179fcf942464",
+      "reviewed_xml": "CALIBRATIONS/EL19A_SH7058_tunable_v8.xml",
+      "reviewed_xml_blob_sha": "0c528b8ed3f3702217e5c9f52193b9e64a1f7209",
+      "xml_changed": false,
+      "dispositions": {
+        "0x0EEDE": "keep Raw_UBYTE; target lookup live but query producer/domain and first meaningful consumer unresolved; donor V6/Juke leads conflict; no cam-angle conversion",
+        "0x12AFA_0x12B02_0x12C76_0x12C7E": "Tiida/Juke SH705828N fixture is not an EL19A match; target 0x12C7E is UWORD 32x1 rather than donor UBYTE 8-point axis",
+        "0x1037C": "constant/non-tunable; Stage3 mTVTCNK donor bracket has incompatible storage/geometry",
+        "0x10D12": "retain raw high-branch operating-gain lookup; no target VTCNK meaning",
+        "0x1074C_0x1075C_0x0F952": "retain constant/non-tunable raw objects; no target VTC reader/domain",
+        "0x10AC4": "reject VTC label; mTVSTHH is VSS diagnostic injection-quantity limit and target storage differs",
+        "DB20_DC10": "remain disputed/not validated; extent/helper incompatibility unresolved; no repeat scan",
+        "A342_A382": "retain fresh-air transient-response candidate; not confirmed steady-state MAF or ISC",
+        "CF065": "erased same-address donor offsets are bounded negative only; relocated equivalents not excluded",
+        "0x0B6A2_0x0B6FC_0x099F0_0x09A1D": "retain raw/configuration structures; branch/column mechanics proved but no gear/CVT domain",
+        "0x09392": "retain raw seven-word selector/parameter block; no axis-backed calibration function",
+        "0x09A66": "30x4 descriptor/configuration bank; not a tuneable calibration or CVT-prune signal",
+        "0x0D456_0x0D656_0x121C4_0x123C4": "keep all; sequential calls and weighted blends disprove exclusivity at traced dispatcher",
+        "0x0C756_0x119C4_0x0C956_0x11BC4_0x0CD56_0x11FC4": "preserve corrected pairings and separate placements; no CVT-exclusive consumer",
+        "0x10146_0x0AFF2": "retain existing non-tunable constant dispositions; no transmission-specific deletion"
+      },
+      "closed_at": "2026-12-06",
+      "closeout": "BOUNDED_COMPLETE",
+      "closed_disposition": "No VTC/MAF promotion passed target evidence requirements and no V8 root was proven CVT-exclusive or unused in MT. Preserve the existing raw/provisional and constant dispositions. V8 XML was reviewed and intentionally left byte-for-byte unchanged."
     },
     "WO90220": {
       "status": "IN_PROGRESS",
@@ -2352,7 +2378,7 @@
       "is_target_proof": false,
       "report": "EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md",
       "report_git_blob_sha": "91fbffc6f529e30d3d8795c4f0db6e03909be24a",
-      "next": "continue V8 integration, then integrate WO90222/WO90223 only after their outputs are published and read back"
+      "next": "WO90223 BOUNDED_COMPLETE review published/read back; integrate WO90222 only after its independent output is published and read back, then complete final V8/release acceptance."
     }
   },
   "release_reconciliation": {
