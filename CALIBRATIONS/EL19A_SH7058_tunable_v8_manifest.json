@@ -358,9 +358,9 @@
       "swapped": 0,
       "valid": true
     },
-    "status": "PENDING_POST_TRACE_INGESTION_CI",
-    "github_actions_run_id": 47669436323,
-    "github_actions_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47669436323",
+    "status": "PASSED",
+    "github_actions_run_id": 47670148924,
+    "github_actions_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47670148924",
     "result": {
       "target_rom_bytes": 1048576,
       "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
@@ -374,7 +374,7 @@
       "romraider_xml_export_unittests": "PASS (22 tests)",
       "work_order_registry_validation": "PASS"
     },
-    "metadata_validation_run_id": 47669180280,
+    "metadata_validation_run_id": 47670118229,
     "metadata_validation_status": "PASS"
   },
   "reader_source": {
@@ -472,6 +472,18 @@
         "sha": "b22963ea123aab52bd81c385d84b4ed43919f2ab"
       }
     ],
-    "disposition": "All target facts are recorded in adjacent V8 comments. Raw cell scaling and unresolved physical semantics are preserved. No Tier-A work order status or owner was changed."
+    "disposition": "All target facts are recorded in adjacent V8 comments. Raw cell scaling and unresolved physical semantics are preserved. No Tier-A work order status or owner was changed.",
+    "total_closed_at_scan": 16,
+    "previously_folded": [
+      "WO90147",
+      "WO90154"
+    ],
+    "newly_ingested_count": 14,
+    "lifecycle_counts_at_scan": {
+      "closed": 16,
+      "in_progress": 27,
+      "open": 31,
+      "total": 74
+    }
   }
 }
