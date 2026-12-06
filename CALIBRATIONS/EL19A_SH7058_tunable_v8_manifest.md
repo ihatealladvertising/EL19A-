@@ -1,6 +1,6 @@
 # EL19A SH7058 Tunable V8 — Two-Tier integration checkpoint
 
-**Status:** IN_PROGRESS — first additive V8 checkpoint, 2026-12-06  
+**Status:** IN_PROGRESS — active V8 integration checkpoint; release provenance reconciled against current main, 2026-12-06  
 **Target:** Nissan Versa EL19A / MR18DE / SH7058 / FID `8CMCKRN5` / 1 MiB / big-endian  
 **Target ROM SHA-256:** `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`
 
@@ -188,3 +188,19 @@ V7 baseline remains **321 roots / 348 axes / 669 inline scalings / 311 raw / 10 
 The latest completed Tier-A closed-report intake is 34/34 readbacks; open/in-progress Tier-A items remain unmodified. Current Tier-B state: WO90220 IN_PROGRESS (V8 integration), WO90221 CLOSED / BOUNDED COMPLETE, WO90222 IN_PROGRESS under its existing separate owner, and WO90223 OPEN. WO90223 was not claimed because WO90220 remains the P0 V8 integration priority.
 
 Validation: run 47676481700 passed against the exact V8 XML blob above; run 47676634299 also passed on the synchronized documentation commit. The successful XML audit returned 323 tables, 350 axes, errors=0, warnings=140, unavailable=0, swapped=0, valid=True; exporter tests 22/22 PASS; work-order registry PASS.
+
+
+## Current-main release provenance reconciliation — 2026-12-06
+
+The V8 release manifest is now pinned to the live calibration interpretation and inventory authorities read back from `main`:
+
+- **Findings index:** `FINDINGS/INDEX.md`, revision **FND-000079 / REC-000081**, Git blob `0bbcff5562e8a86c4fd21a14bf457d0b037e9bb8`. This is the current index revision; object-level interpretation remains governed by its linked current FND/REC records.
+- **Calibration inventory:** `WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V58_WO65114_ThinReferenceCloseout_2026-11-21.xlsx`, Git blob `58f0599c45fc7ee032d55110d186d7a846a02234`, 1,355,957 bytes, 149 sheets, SHA-256 `a1cf31ef7c08613df0b63dec6d14683a438ceb57502f283e028d9d789c37c763`. `CALIBRATIONS/README.md` identifies V58 as current; V53–V57 are historical, while `candidate_register.csv` and `discovered_tables_catalog.csv` are not complete release inventories.
+- **Build-gate authority:** `FINDINGS/README.md`, Git blob `7f731af1dd8525a8e6b543d79cf24f920202d875`, together with `CALIBRATIONS/README.md`, Git blob `e6798bbdc25ce1ac668b65c86ba7aa6d7c262523`. The manifest records the required reconciliation of affected findings, representation-critical fields, conversions, object-level finding links, and established/raw-provisional/excluded dispositions. CI remains `.github/workflows/el19a-tunable-validation.yml`.
+- **Lifecycle metadata correction:** the nested Tier-B snapshot now records WO90221 as CLOSED / BOUNDED COMPLETE, consistent with the current WO90221 record and the detailed `tier_b_review` section. WO90220 remains IN_PROGRESS; WO90222 remains independently IN_PROGRESS; WO90223 remains OPEN.
+
+### Interpretation boundary retained
+
+The three ignition maps `0x09B2E/0x09C2E/0x09DAE` retain the full-byte reversible `x-64` / `x+64` provisional SH7058 consensus display. Their JSON provenance remains `is_target_proof=false`. This is not a claim that target execution produces final spark advance: WO90063 still establishes only an intermediate lookup result, and bit7 meaning, exact map subtype and final actuator endpoint remain unresolved. No V8 XML bytes or table geometry were changed by this documentation reconciliation.
+
+**Release status remains IN_PROGRESS.** This reconciliation fixes provenance and manifest consistency; it does not close WO90220 or imply that the outstanding WO90222/WO90223 integration and final acceptance are complete.
