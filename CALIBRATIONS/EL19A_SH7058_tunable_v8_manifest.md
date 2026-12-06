@@ -217,3 +217,11 @@ The three ignition maps `0x09B2E/0x09C2E/0x09DAE` retain the full-byte reversibl
 - WO90146/WO90148/WO90149 remain IN_PROGRESS despite inconsistent prose body status; WO90193–WO90204 remain IN_PROGRESS. None were treated as closed or ingested.
 - WO90150 reciprocal lookup provenance remains structural only: retain provisional mADVPIAT title with Raw_UBYTE at 0x0DE6E and keep 0x0E2ED raw. WO90187 confirms result destinations but does not supply physical function/units. No new consensus conversion is justified by these RECORD_ONLY traces.
 - **Disposition:** Tier-A ingestion is current to the verified source census; Tier-B execution continues independently. WO90220 remains IN_PROGRESS; WO90221 remains CLOSED / BOUNDED COMPLETE; WO90222 remains independently IN_PROGRESS; WO90223 remains OPEN.
+
+
+## Live-main Tier-A extension — WO90193 (2026-12-06)
+
+- Source main HEAD: `d37bb0df55869a7b9628b5392c7cb9a6332ec5b9`; WO90193 and its report are CLOSED and read back.
+- Closed Tier-A census now **46 report/WO pairs**; report blob `8d6203bde2659cb9b0d2eba5856adf7faa1873f8`.
+- V8 root `0x102FC` receives a target-side reader/result comment only. Its 16-entry UWORD_BE geometry and Raw_UWORD scaling are unchanged. The adjacent word at `0x1031C` is outside extent and the helper's top-end zero fraction prevents it contributing.
+- Query producers / physical meaning remain unresolved; no units, donor semantics or cell conversion promoted. All Tier-A lifecycle and owner fields remain untouched.

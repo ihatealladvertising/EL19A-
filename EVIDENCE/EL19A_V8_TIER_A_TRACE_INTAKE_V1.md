@@ -153,3 +153,22 @@ The current-main closed census grows from 34 to 45 report/WO pairs. WO90146, WO9
 ### XML ingestion disposition
 
 The 17 existing V8 roots listed above receive adjacent evidence comments only. Existing Raw_UBYTE / Raw_UWORD cell and axis scalings, root geometry, data bytes, axes, categories and table names are otherwise preserved. In particular, the payload-excerpt/size discrepancy at 0x0F2A6, 0x0F39E, 0x0F4C2 and 0x0FC90 is explicitly recorded; the alternate pointer base 0x0F52E is not promoted to a new XML object. No donor semantics, physical units or COMPU_METHOD conversions are inferred.
+
+
+## Additional closed Tier-A trace intake — WO90193 live-main refresh (2026-12-06)
+
+**Verified source main HEAD:** `d37bb0df55869a7b9628b5392c7cb9a6332ec5b9`  
+**New CLOSED work-order/report pair:** WO90193, report blob `8d6203bde2659cb9b0d2eba5856adf7faa1873f8`.  
+**Updated cumulative closed census:** **46 CLOSED WO/report pairs** (45 prior + WO90193). The structured work order and its final report were both read back from this source head. No other Tier-A assignment or lifecycle field was changed.
+
+| WO | Root | Target-side reader / result | Remaining boundary |
+|---|---|---|---|
+| WO90193 | `0x102FC` | 16-entry ascending UWORD_BE ramp 5000..30000; `sub_39FB8` invokes `sub_22F80` at `0x3A07E` and `0x3A090`, querying words FFFF86E8 / FFFF86EA; results stored as longs at FFFF86D4 / FFFF86D8 and folded into clamped outputs FFFF3456 / FFFF3458 | Query-2 writer, high byte of query 1, gate-byte producer, physical role/units and downstream meaning remain unresolved; word 0x1031C is beyond the 16-entry extent and cannot influence the result because top-index fraction is zero |
+
+### Report pin
+
+| WO | Report | Git blob SHA |
+|---|---|---|
+| WO90193 | `EVIDENCE/EL19A_WO90193_TRACE_V1.md` | `8d6203bde2659cb9b0d2eba5856adf7faa1873f8` |
+
+**Disposition:** RECORD_ONLY, comment/provenance only. The 16-entry target geometry is retained; no extension to include 0x1031C, no axis/scaling/category change, and no physical semantic inference.
