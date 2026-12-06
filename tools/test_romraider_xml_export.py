@@ -1592,6 +1592,10 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
         old, new = roots(v6), roots(v7)
         self.assertEqual(set(old), set(new))
         self.assertEqual(len(new), 316)
+        self.assertIn("Raw Query Index", new["0x0A0E2"].attrib.get("name", ""))
+        self.assertNotIn("Coarse RPM", new["0x0A0E2"].attrib.get("name", ""))
+        self.assertEqual(new["0x0A0E2"].attrib.get("scaling"),
+                         old["0x0A0E2"].attrib.get("scaling"))
 
         raw_axes = [
             ("0x0A0E2", "Y Axis", "0x0E006"),
