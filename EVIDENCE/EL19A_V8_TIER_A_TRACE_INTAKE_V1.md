@@ -172,3 +172,18 @@ The 17 existing V8 roots listed above receive adjacent evidence comments only. E
 | WO90193 | `EVIDENCE/EL19A_WO90193_TRACE_V1.md` | `8d6203bde2659cb9b0d2eba5856adf7faa1873f8` |
 
 **Disposition:** RECORD_ONLY, comment/provenance only. The 16-entry target geometry is retained; no extension to include 0x1031C, no axis/scaling/category change, and no physical semantic inference.
+
+
+## Additional closed Tier-A trace intake — WO90194 live-main refresh (2026-12-06)
+
+**Verified source main HEAD:** `12901bfd01c88a3ff809859667f51c656fb22bd2`  
+**New CLOSED pair:** WO90194, report blob `317b644e2ba23e7e510743b03b088689a9f771b5`.  
+**Cumulative closed census:** **47 CLOSED WO/report pairs** (46 prior + WO90194). Structured WO and final report were read back; no Tier-A status, owner or assignment was changed.
+
+| WO | Root | Target-side reader / result | Remaining boundary |
+|---|---|---|---|
+| WO90194 | `0x1033C` | 16-entry non-monotone UWORD_BE vector via `sub_75BF8/sub_22E7C`; U8 FFFF85A9 query; adjacent-pair interpolation, division by U16 FFFF8494, optional U8 FFFF2998 rescale, clamp/store FFFF3478 and periodic-block shadow FFFF341C | Query/divisor/rescale producers, first external consumer and physical units unresolved |
+
+Report pin: `EVIDENCE/EL19A_WO90194_TRACE_V1.md`, blob `317b644e2ba23e7e510743b03b088689a9f771b5`.
+
+**Disposition:** RECORD_ONLY; comment/provenance only. Keep the existing 16-point Raw_UWORD object; 0x1035C is outside its extent and unreachable.

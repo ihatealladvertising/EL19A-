@@ -19,17 +19,17 @@
   },
   "output": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8.xml",
-    "git_blob_sha": "6f8d15630a7362ff465d9256b2bf40cd55d35de9"
+    "git_blob_sha": "0c528b8ed3f3702217e5c9f52193b9e64a1f7209"
   },
   "structural_counts": {
     "calibration_roots": 323,
     "axes": 350,
     "inline_scaling_elements": 673,
-    "raw_scaled_roots": 305,
-    "non_raw_scaled_roots": 18,
-    "consensus_or_provisional_roots": 79,
+    "raw_scaled_roots": 304,
+    "non_raw_scaled_roots": 19,
+    "consensus_or_provisional_roots": 80,
     "consensus_or_provisional_raw_scaled_roots": 70,
-    "consensus_or_provisional_non_raw_scaled_roots": 9
+    "consensus_or_provisional_non_raw_scaled_roots": 10
   },
   "change_set": {
     "xmlid_updated_from": "EL19A_8CMCKRN5_SH7058_TUNABLE_V7",
@@ -82,7 +82,9 @@
       "0x10EEA / mTT throttle-flow pair",
       "0x10F2A / mTT throttle-flow pair",
       "0x1100A / mTT throttle-flow pair",
-      "0x1104A / mTT throttle-flow pair"
+      "0x1104A / mTT throttle-flow pair",
+      "0x1033C / WO90194",
+      "0x0E7D0 / mTFLTSP V6+Juke SH7058 consensus"
     ],
     "axis_assignment_changes": [
       {
@@ -107,7 +109,8 @@
       "0x10EEA",
       "0x10F2A",
       "0x1100A",
-      "0x1104A"
+      "0x1104A",
+      "0x0E7D0"
     ],
     "root_cell_scalings_unchanged": false,
     "new_cell_scaling_promotions": [
@@ -238,6 +241,22 @@
           "no actuator or physical-response endpoint proven",
           "reciprocal main/breakpoint use preserved rather than asserting one-way axis-only role"
         ]
+      },
+      {
+        "address": "0x0E7D0",
+        "scaling": "P_TWF_TimeConstant_RawTimes0p000488282",
+        "display_expression": "x*0.000488282",
+        "inverse_expression": "x/0.000488282",
+        "units": "1",
+        "confidence": "V6/Juke same-architecture SH7058 A2L convergence with exact EL19A payload and fixed-grid correspondence",
+        "evidence_report": "EVIDENCE/EL19A_V8_TWF_MTTFLTSP_PROMOTION_V1.md",
+        "evidence_git_blob_sha": "94d1cc0f97f2401a67d7dd027a70bff2ec172270",
+        "is_target_proof": false,
+        "limitations": [
+          "FFFF857A query physical meaning/producer unresolved",
+          "first meaningful downstream result consumer unresolved",
+          "M4R shape-only coincidence explicitly excluded"
+        ]
       }
     ],
     "target_semantic_reclassifications": [
@@ -279,7 +298,39 @@
         "basis": "WO90205 target UWORD payload 100..1600, strictly increasing"
       }
     ],
-    "trace_ingestion_only": false
+    "trace_ingestion_only": false,
+    "new_axis_scaling_promotions": [
+      {
+        "address": "0x0E7D0",
+        "axis_name": "P_TWF_NormalizedInput_RawTimes0p00390625",
+        "expression": "x*0.00390625",
+        "inverse_expression": "x/0.00390625",
+        "units": "1",
+        "raw_values": [
+          0,
+          32,
+          64,
+          96,
+          128,
+          160,
+          192,
+          224
+        ],
+        "display_values": [
+          0,
+          0.125,
+          0.25,
+          0.375,
+          0.5,
+          0.625,
+          0.75,
+          0.875
+        ],
+        "evidence_report": "EVIDENCE/EL19A_V8_TWF_MTTFLTSP_PROMOTION_V1.md",
+        "evidence_git_blob_sha": "94d1cc0f97f2401a67d7dd027a70bff2ec172270",
+        "is_target_proof": false
+      }
+    ]
   },
   "tier_model": {
     "tier_a": {
@@ -1528,6 +1579,103 @@
       ],
       "integration_disposition": "Tier-B [P] same-architecture SH7058 consensus display scaling; preserve raw geometry and reciprocal link; not target proof",
       "evidence_git_blob_sha": "547de1d451e222b2f2d0111ba3e1074264e80e07"
+    },
+    {
+      "work_order": "WO90194",
+      "address": "0x1033C",
+      "evidence_path": "EVIDENCE/EL19A_WO90194_TRACE_V1.md",
+      "evidence_git_blob_sha": "317b644e2ba23e7e510743b03b088689a9f771b5",
+      "established": "16-entry non-monotone UWORD_BE vector is read by periodic handler sub_75BF8 via sub_22E7C; U8 FFFF85A9 query; adjacent-pair interpolation, division by U16 FFFF8494, optional U8 FFFF2998 rescale, byte store FFFF3478 and periodic block shadow FFFF341C.",
+      "unresolved": [
+        "input and divisor/rescale producer semantics",
+        "first external consumer of FFFF3478 / FFFF341C",
+        "physical function and units"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; comment/provenance only; retain 16-point geometry and Raw_UWORD"
+    },
+    {
+      "address": "0x0E7D0",
+      "candidate": "[P] [SH7058-CONSENSUS] mTFLTSP — TWF change-time-constant candidate curve",
+      "functional_category": "Engine Control//Time Constant Candidate (SH7058 Consensus; Provisional)",
+      "xml_scaling": "P_TWF_TimeConstant_RawTimes0p000488282",
+      "display_expression": "x*0.000488282",
+      "inverse_expression": "x/0.000488282",
+      "units": "1",
+      "confidence": "SH7058_CONSENSUS",
+      "is_target_proof": false,
+      "evidence_path": "EVIDENCE/EL19A_V8_TWF_MTTFLTSP_PROMOTION_V1.md",
+      "evidence_git_blob_sha": "94d1cc0f97f2401a67d7dd027a70bff2ec172270",
+      "evidence_sources": [
+        "V6 SH7058 mTFLTSP CURVE",
+        "Juke/X12C SH7058 mTFLTSP CURVE",
+        "EL19A exact 8-byte target payload match",
+        "EL19A sub_22DF8 fixed raw grid with FFFF857A query"
+      ],
+      "donors": [
+        {
+          "family": "V6 SH7058",
+          "path": "EVIDENCE/side project/64811000p2_m.a2l",
+          "sha256": "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88",
+          "symbol": "mTFLTSP",
+          "address": "0x0000D0C6",
+          "kind": "CURVE",
+          "storage": "UBYTE/MSB_FIRST",
+          "geometry": "8x1",
+          "value_method": "COMP_0149",
+          "value_coeff": 0.000488282,
+          "axis_method": "COMP_0324_S",
+          "axis_coeff": 0.125
+        },
+        {
+          "family": "Juke/X12C SH7058",
+          "path": "EVIDENCE/RFCC_2XHK19BDF1.a2l",
+          "sha256": "0ad173da11676ef6504bfde507f4c172c45ca3adda1d466a6b13dd61ee5a5d9d",
+          "symbol": "mTFLTSP",
+          "address": "0x00011E3C",
+          "kind": "CURVE",
+          "storage": "UBYTE/MSB_FIRST",
+          "geometry": "8x1",
+          "value_method": "COMP_0149",
+          "value_coeff": 0.000488282,
+          "axis_method": "COMP_0424_S",
+          "axis_coeff": 0.125
+        }
+      ],
+      "target": {
+        "address": "0x0E7D0",
+        "geometry": "8x1 UBYTE_BE",
+        "byte_length": 8,
+        "payload_sha256": "a6f12f405cc3dab754664147cb8562b1ca2c6e3ede35c3f0ca81d7a583287725",
+        "payload_hex": "05060708090A0B0C",
+        "reader": "sub_22DF8",
+        "caller": "sub_3723C",
+        "call_pc": "0x37F64",
+        "query_ram": "0xFFFF857A",
+        "fixed_raw_grid": [
+          0,
+          32,
+          64,
+          96,
+          128,
+          160,
+          192,
+          224
+        ]
+      },
+      "axis_display": {
+        "scaling": "P_TWF_NormalizedInput_RawTimes0p00390625",
+        "expression": "x*0.00390625",
+        "inverse": "x/0.00390625",
+        "units": "1"
+      },
+      "unresolved": [
+        "physical meaning and producer of FFFF857A",
+        "first meaningful lookup result consumer",
+        "more specific target function and final endpoint"
+      ],
+      "integration_disposition": "Tier-B provisional same-architecture SH7058 consensus; M4R shape-only match not used; not target proof"
     }
   ],
   "promotion_record": {
@@ -1619,6 +1767,17 @@
         "is_target_proof": false,
         "report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
         "report_git_blob_sha": "547de1d451e222b2f2d0111ba3e1074264e80e07"
+      },
+      {
+        "address": "0x0E7D0",
+        "scaling": "P_TWF_TimeConstant_RawTimes0p000488282",
+        "expression": "x*0.000488282",
+        "inverse": "x/0.000488282",
+        "units": "1",
+        "confidence": "V6/Juke SH7058 exact named UBYTE payload and COMP_0149 convergence",
+        "is_target_proof": false,
+        "report": "EVIDENCE/EL19A_V8_TWF_MTTFLTSP_PROMOTION_V1.md",
+        "report_git_blob_sha": "94d1cc0f97f2401a67d7dd027a70bff2ec172270"
       }
     ],
     "reason": "The active Dec 5 Shift Tier-B rule promotes convergent same-architecture SH7058 consensus scalings in the working XML while retaining is_target_proof=false. This checkpoint promotes the V6/X12C COMP_0245 raw-minus-64 degree convention to the structurally corresponding EL19A 16x16 ignition-family maps as a provisional display only; target actuator semantics and bit7 meaning remain unresolved.",
@@ -1710,6 +1869,36 @@
           "actuator/physical endpoint"
         ],
         "evidence_report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md"
+      },
+      {
+        "family": "TWF change-time-constant candidate curve",
+        "addresses": [
+          "0x0E7D0"
+        ],
+        "symbols": [
+          "mTFLTSP"
+        ],
+        "category": "Engine Control//Time Constant Candidate (SH7058 Consensus; Provisional)",
+        "sources": [
+          "V6 SH7058 A2L/HEX",
+          "Juke SH7058 A2L/S19",
+          "EL19A exact payload crosswalk",
+          "EL19A sub_22DF8 fixed raw grid"
+        ],
+        "exact_payload_match": true,
+        "donor_COMPU_METHODs": [
+          "COMP_0149",
+          "COMP_0324_S",
+          "COMP_0424_S"
+        ],
+        "is_target_proof": false,
+        "unresolved": [
+          "FFFF857A physical meaning/producer",
+          "first meaningful return consumer",
+          "final control endpoint"
+        ],
+        "evidence_report": "EVIDENCE/EL19A_V8_TWF_MTTFLTSP_PROMOTION_V1.md",
+        "evidence_git_blob_sha": "94d1cc0f97f2401a67d7dd027a70bff2ec172270"
       }
     ]
   },
@@ -1725,7 +1914,7 @@
       "swapped": 0,
       "valid": true
     },
-    "status": "PASS",
+    "status": "PENDING",
     "metadata_validation_run_id": 47696061779,
     "metadata_validation_status": "PASS",
     "last_successful_run_id": 47696061832,
@@ -1748,8 +1937,8 @@
     "notes": "Run 47672024072 validates the current V8 XML. The first M4R-source audit flagged 14 orientation mismatches; the V8-normalized reader source reconciles the 14 records, and the two true X/Y errors were corrected using WO90091 evidence.",
     "previous_successful_run_id": 47675287491,
     "previous_successful_xml_blob": "57c5057010b016c848c236ccd24cb1b21fbe9039",
-    "current_xml_blob": "6f8d15630a7362ff465d9256b2bf40cd55d35de9",
-    "note": "PASS applies to exact V8 XML blob 6f8d15630a7362ff465d9256b2bf40cd55d35de9 on commit 4bc15221d3f7e40b40c00265b2a57c63bbecea61. V8 run 47696061832 passed ROM identity, xml-audit, errors=0/swapped=0/valid=True enforcement, exporter tests and registry; metadata run 47696061779 and inbound-reference audit 47696061792 also succeeded.",
+    "current_xml_blob": "0c528b8ed3f3702217e5c9f52193b9e64a1f7209",
+    "note": "Combined V8 increment includes the RECORD_ONLY WO90194 trace and provisional mTFLTSP SH7058 consensus data/axis conversions at 0x0E7D0. Required XML audit, exporter tests and work-order registry validation are pending for this exact XML blob.",
     "last_successful_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47676481700",
     "validated_commit": "4bc15221d3f7e40b40c00265b2a57c63bbecea61",
     "validated_xml_blob": "6f8d15630a7362ff465d9256b2bf40cd55d35de9",
@@ -1780,7 +1969,7 @@
   },
   "tier_a_trace_intake": {
     "report_path": "EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md",
-    "report_git_blob_sha": "17d706a8ed2dfe5e738b1a5fa023ab7c2c69467a",
+    "report_git_blob_sha": "dd53dab95a514f75f86eca8c54e94cf8e6de2997",
     "newly_ingested": [
       {
         "wo": "WO90155",
@@ -2045,22 +2234,28 @@
         "root": "0x10266 / 0x10D42",
         "evidence": "EVIDENCE/EL19A_WO90192_TRACE_V1.md",
         "sha": "800685421a6c418e60ce24ebf8b96824ef6a39c8"
+      },
+      {
+        "wo": "WO90194",
+        "root": "0x1033C",
+        "evidence": "EVIDENCE/EL19A_WO90194_TRACE_V1.md",
+        "sha": "317b644e2ba23e7e510743b03b088689a9f771b5"
       }
     ],
-    "disposition": "46 closed Tier-A reports folded by comment/provenance only; raw cell scaling, verified geometry and unresolved physical units are preserved. WO90146/90148/90149 remain excluded because their structured WOs are IN_PROGRESS; WO90216 is represented only by its final CLOSED report.",
-    "total_closed_at_scan": 46,
+    "disposition": "47 closed Tier-A reports folded by comment/provenance only; raw geometry, unresolved semantics and physical units are preserved. WO90146/90148/90149 remain excluded because their structured WOs are IN_PROGRESS; WO90216 is represented only by its final CLOSED report.",
+    "total_closed_at_scan": 47,
     "previously_folded": [
       "WO90147",
       "WO90154"
     ],
-    "newly_ingested_count": 44,
+    "newly_ingested_count": 45,
     "initial_lifecycle_counts_at_first_bridge": {
       "closed": 16,
       "in_progress": 27,
       "open": 31,
       "total": 74
     },
-    "latest_scan_main_head": "d37bb0df55869a7b9628b5392c7cb9a6332ec5b9",
+    "latest_scan_main_head": "12901bfd01c88a3ff809859667f51c656fb22bd2",
     "latest_closed_work_order_ids": [
       "WO90147",
       "WO90150",
@@ -2093,6 +2288,7 @@
       "WO90191",
       "WO90192",
       "WO90193",
+      "WO90194",
       "WO90205",
       "WO90206",
       "WO90207",

@@ -284,3 +284,13 @@ Evidence dossier: `EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md`.
 The four additional non-raw roots are the reciprocal throttle-flow potential family: `0x10EEA`, `0x10F2A`, `0x1100A`, and `0x1104A`. Their target geometry and payload bytes were unchanged. All four JSON provenance records keep `is_target_proof=false`.
 
 **Validation:** EL19A Tunable V8 run **47696061832 — SUCCESS**; Work-Order Metadata Validation run **47696061779 — SUCCESS**; Inbound Reference Audit run **47696061792 — SUCCESS**. The exact XML audit returned **323 roots / 350 axes / errors=0 / swapped=0 / valid=True**. The exporter regression test and work-order registry validation passed.
+
+
+## WO90194 Tier-A intake and mTFLTSP Tier-B consensus — 2026-12-06
+
+- WO90194 is the **47th CLOSED Tier-A report/WO pair**. Existing root `0x1033C` receives a RECORD_ONLY comment only; Raw_UWORD and its non-monotone 16-point geometry are unchanged.
+- Existing root `0x0E7D0` is promoted provisionally to same-architecture SH7058 `mTFLTSP`: data display `x*0.000488282`, unit `1`; fixed input grid `0,32,...,224` displays as `x*0.00390625`, unit `1`.
+- The mTFLTSP promotion is based on exact 8-byte V6/Juke SH7058 payload identity, matching UBYTE 8×1 declarations, same COMP_0149 coefficient and matching fixed-axis convention. FFFF857A physical meaning and first meaningful result consumer remain unresolved. M4R shape-only similarity is expressly excluded; provenance has `is_target_proof=false`.
+- Current V8 structural inventory: **323 roots / 350 axes / 673 inline scalings / 304 raw / 19 non-raw**; **80** provisional/consensus roots (70 raw / 10 non-raw).
+- V8 XML blob: `0c528b8ed3f3702217e5c9f52193b9e64a1f7209`; WO90194 report blob: `317b644e2ba23e7e510743b03b088689a9f771b5`; mTFLTSP dossier blob: `94d1cc0f97f2401a67d7dd027a70bff2ec172270`; Tier-A intake blob: `dd53dab95a514f75f86eca8c54e94cf8e6de2997`; JSON manifest blob: `77516c177e219f4f12a0f0e79deeddf626306fe0`.
+- Validation is pending on this combined XML increment.

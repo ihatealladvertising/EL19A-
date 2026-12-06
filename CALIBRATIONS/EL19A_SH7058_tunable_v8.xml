@@ -12,7 +12,7 @@
       <endian>Big</endian>
       <filesize>1024kb</filesize>
     </romid>
-    <!-- EL19A SH7058 Tunable Definition V8 | VERSA f501.bin (SHA256=bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a) | 323 calibration roots | 350 axes | 673 inline scaling elements | root data scalings: 309 Raw_* and 14 non-raw | V7 baseline preserved; 46 closed Tier-A trace reports folded as comments/provenance; Tier-B subsystem integration active -->
+    <!-- EL19A SH7058 Tunable Definition V8 | VERSA f501.bin (SHA256=bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a) | 323 calibration roots | 350 axes | 673 inline scaling elements | root data scalings: 304 Raw_* and 19 non-raw | V7 baseline preserved; 47 closed Tier-A trace reports folded as comments/provenance; Tier-B subsystem integration active -->
         <!-- Tier-B [P] consensus display promotion: V6 SH7058 and X12C/Juke SH7058 donor ignition/advance map families converge on COMP_0245 = raw - 64 deg for 16x16 UBYTE maps (V6 mMADVTRM and X12C mMTRACEM* / MBT-trim family). EL19A geometry, target RPM/load axes, target sub_22CB8 reader family and CF48D broad-family correspondence align. This is a provisional display convention, not target proof or a claim of final spark advance/actuator output. Full-byte x-64 / x+64 is bijective and retains bit7; bit7 meaning and exact map subtype remain unresolved. Values with bit7 set are not independently certified as physical degrees. See EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md; is_target_proof=false. -->
     <table name="[P] Ignition Degrees Candidate Family (9B2E; bit7 unresolved)" category="Ignition Timing//Ignition Degrees Candidate (SH7058 Consensus; Provisional)" type="3D" scaling="P_Ign_Degrees_RawMinus64_Bit7Preserving" storageaddress="0x09B2E" storagetype="uint8" endian="big" sizex="16" sizey="16">
       <scaling name="P_Ign_Degrees_RawMinus64_Bit7Preserving" units="deg (P; bit7 retained)" expression="x-64" to_byte="x+64" format="0.0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -952,10 +952,11 @@
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
     </table>
     </table>
-    <table name="RAW_0x0E7D0_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_ajs_etc_coup_clos]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E7D0" storagetype="uint8" endian="big" sizey="8">
-          <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <!-- Provisional same-architecture SH7058 consensus from exact V6 and Juke mTFLTSP payload matches. Both donor A2Ls declare COMP_0149 coefficient 0.000488282, unitless output, and an 8-point fixed axis 0..0.875 step0.125. EL19A sub_3723C calls sub_22DF8 at 0x37F64 with FFFF857A-derived query and helper raw grid 0,32,...,224; static axis display raw*0.00390625 matches the donor fixed axis. Query physical meaning and first meaningful downstream result consumer remain unresolved. M4R shape-only coincidence is excluded. is_target_proof=false. -->
+    <table name="[P] [SH7058-CONSENSUS] mTFLTSP — TWF Change Time Constant Candidate Curve (8×1) (0x0E7D0)" category="Engine Control//Time Constant Candidate (SH7058 Consensus; Provisional)" type="2D" scaling="P_TWF_TimeConstant_RawTimes0p000488282" storageaddress="0x0E7D0" storagetype="uint8" endian="big" sizey="8">
+          <scaling name="P_TWF_TimeConstant_RawTimes0p000488282" units="1" expression="x*0.000488282" to_byte="x/0.000488282" format="0.000000" fineincrement="0.000488282" coarseincrement="0.00488282" storagetype="uint8" endian="big" />
+      <table name="Y Axis [P] mTFLTSP Normalized Input (0..0.875; raw/256)" type="Static Y Axis" scaling="P_TWF_NormalizedInput_RawTimes0p00390625" storagetype="uint16" endian="big" sizey="8">
+      <scaling name="P_TWF_NormalizedInput_RawTimes0p00390625" units="1" expression="x*0.00390625" to_byte="x/0.00390625" format="0.000" fineincrement="0.00390625" coarseincrement="0.0390625" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>32</data>
         <data>64</data>
@@ -3049,6 +3050,7 @@
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
     </table>
+        <!-- WO90194 closed Tier-A RECORD_ONLY: 16-entry non-monotone UWORD_BE vector 0x1033C–0x1035B is read by periodic handler sub_75BF8 through sub_22E7C. Query U8 FFFF85A9 (FFFF859C+0x0D); helper clamps q>=0xF000 and otherwise interpolates adjacent U16 cells with fraction (q&0x0FFF)/4096. Result is divided by U16 FFFF8494, optionally rescaled by U8 FFFF2998, clamped and stored at byte FFFF3478, copied with the periodic block to FFFF341C. First external consumer and physical meaning/units remain unresolved. Keep Raw_UWORD and 16-point geometry; 0x1035C is out of extent and unreachable. See EVIDENCE/EL19A_WO90194_TRACE_V1.md. -->
     <table name="RAW_0x1033C_2D_IMPL_uint16_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x1033C" storagetype="uint16" endian="big" sizey="16">
           <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Static raw UWORD grid [16 points; 0x0000..0xF000 step 0x1000; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
