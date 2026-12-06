@@ -13,8 +13,9 @@
       <filesize>1024kb</filesize>
     </romid>
     <!-- EL19A SH7058 Tunable Definition V8 | VERSA f501.bin (SHA256=bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a) | 321 calibration objects | 348 axes | 669 inline scaling elements | root data scalings: 311 Raw_* and 10 non-raw | V7 tables, axes and scalings preserved; closed Tier-A traces WO90147 and WO90154 folded in; Tier-B subsystem increments continue -->
-    <table name="[P] Candidate Ignition Map Family (9B2E)" category="Ignition Timing//Candidate Family" type="3D" scaling="Raw_UBYTE" storageaddress="0x09B2E" storagetype="uint8" endian="big" sizex="16" sizey="16">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+        <!-- Tier-B [P] consensus display promotion: V6 SH7058 and X12C/Juke SH7058 donor ignition/advance map families converge on COMP_0245 = raw - 64 deg for 16x16 UBYTE maps (V6 mMADVTRM and X12C mMTRACEM* / MBT-trim family). EL19A geometry, target RPM/load axes, target sub_22CB8 reader family and CF48D broad-family correspondence align. This is a provisional display convention, not target proof or a claim of final spark advance/actuator output. Full-byte x-64 / x+64 is bijective and retains bit7; bit7 meaning and exact map subtype remain unresolved. Values with bit7 set are not independently certified as physical degrees. See EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md; is_target_proof=false. -->
+    <table name="[P] Ignition Degrees Candidate Family (9B2E; bit7 unresolved)" category="Ignition Timing//Ignition Degrees Candidate (SH7058 Consensus; Provisional)" type="3D" scaling="P_Ign_Degrees_RawMinus64_Bit7Preserving" storageaddress="0x09B2E" storagetype="uint8" endian="big" sizex="16" sizey="16">
+      <scaling name="P_Ign_Degrees_RawMinus64_Bit7Preserving" units="deg (P; bit7 retained)" expression="x-64" to_byte="x+64" format="0.0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Absolute Load (%)" type="X Axis" scaling="Axis_Abs_Load_x200_255" storageaddress="0x0E4AC" storagetype="uint8" endian="big" sizex="16">
       <scaling name="Axis_Abs_Load_x200_255" units="% (PID 0x43)" expression="x*200/255" to_byte="x*255/200" format="0.00" fineincrement="0.7843137254901961" coarseincrement="7.843137254901961" storagetype="uint8" endian="big" />
     </table>
@@ -22,8 +23,9 @@
       <scaling name="Axis_RPM_x50" units="RPM (PID 0x0C)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
     </table>
     </table>
-    <table name="[P] Candidate Ignition Map Family (9C2E)" category="Ignition Timing//Candidate Family" type="3D" scaling="Raw_UBYTE" storageaddress="0x09C2E" storagetype="uint8" endian="big" sizex="16" sizey="16">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+        <!-- Tier-B [P] consensus display promotion: V6 SH7058 and X12C/Juke SH7058 donor ignition/advance map families converge on COMP_0245 = raw - 64 deg for 16x16 UBYTE maps (V6 mMADVTRM and X12C mMTRACEM* / MBT-trim family). EL19A geometry, target RPM/load axes, target sub_22CB8 reader family and CF48D broad-family correspondence align. This is a provisional display convention, not target proof or a claim of final spark advance/actuator output. Full-byte x-64 / x+64 is bijective and retains bit7; bit7 meaning and exact map subtype remain unresolved. Values with bit7 set are not independently certified as physical degrees. See EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md; is_target_proof=false. -->
+    <table name="[P] Ignition Degrees Candidate Family (9C2E; bit7 unresolved)" category="Ignition Timing//Ignition Degrees Candidate (SH7058 Consensus; Provisional)" type="3D" scaling="P_Ign_Degrees_RawMinus64_Bit7Preserving" storageaddress="0x09C2E" storagetype="uint8" endian="big" sizex="16" sizey="16">
+      <scaling name="P_Ign_Degrees_RawMinus64_Bit7Preserving" units="deg (P; bit7 retained)" expression="x-64" to_byte="x+64" format="0.0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Absolute Load (%)" type="X Axis" scaling="Axis_Abs_Load_x200_255" storageaddress="0x0E4AC" storagetype="uint8" endian="big" sizex="16">
       <scaling name="Axis_Abs_Load_x200_255" units="% (PID 0x43)" expression="x*200/255" to_byte="x*255/200" format="0.00" fineincrement="0.7843137254901961" coarseincrement="7.843137254901961" storagetype="uint8" endian="big" />
     </table>
@@ -31,8 +33,9 @@
       <scaling name="Axis_RPM_x50" units="RPM (PID 0x0C)" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
     </table>
     </table>
-    <table name="[P] Candidate Ignition Map Family (9DAE)" category="Ignition Timing//Candidate Family" type="3D" scaling="Raw_UBYTE" storageaddress="0x09DAE" storagetype="uint8" endian="big" sizex="16" sizey="16">
-      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+        <!-- Tier-B [P] consensus display promotion: V6 SH7058 and X12C/Juke SH7058 donor ignition/advance map families converge on COMP_0245 = raw - 64 deg for 16x16 UBYTE maps (V6 mMADVTRM and X12C mMTRACEM* / MBT-trim family). EL19A geometry, target RPM/load axes, target sub_22CB8 reader family and CF48D broad-family correspondence align. This is a provisional display convention, not target proof or a claim of final spark advance/actuator output. Full-byte x-64 / x+64 is bijective and retains bit7; bit7 meaning and exact map subtype remain unresolved. Values with bit7 set are not independently certified as physical degrees. See EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md; is_target_proof=false. -->
+    <table name="[P] Ignition Degrees Candidate Family (9DAE; bit7 unresolved)" category="Ignition Timing//Ignition Degrees Candidate (SH7058 Consensus; Provisional)" type="3D" scaling="P_Ign_Degrees_RawMinus64_Bit7Preserving" storageaddress="0x09DAE" storagetype="uint8" endian="big" sizex="16" sizey="16">
+      <scaling name="P_Ign_Degrees_RawMinus64_Bit7Preserving" units="deg (P; bit7 retained)" expression="x-64" to_byte="x+64" format="0.0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Absolute Load (%)" type="X Axis" scaling="Axis_Abs_Load_x200_255" storageaddress="0x0E4AC" storagetype="uint8" endian="big" sizex="16">
       <scaling name="Axis_Abs_Load_x200_255" units="% (PID 0x43)" expression="x*200/255" to_byte="x*255/200" format="0.00" fineincrement="0.7843137254901961" coarseincrement="7.843137254901961" storagetype="uint8" endian="big" />
     </table>

@@ -19,24 +19,24 @@
   },
   "output": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8.xml",
-    "git_blob_sha": "57c5057010b016c848c236ccd24cb1b21fbe9039"
+    "git_blob_sha": "93157454000d2dad73558b7b63b6638d7aec9c18"
   },
   "structural_counts": {
     "calibration_roots": 323,
     "axes": 350,
     "inline_scaling_elements": 673,
-    "raw_scaled_roots": 312,
-    "non_raw_scaled_roots": 11,
+    "raw_scaled_roots": 309,
+    "non_raw_scaled_roots": 14,
     "consensus_or_provisional_roots": 75,
-    "consensus_or_provisional_raw_scaled_roots": 73,
-    "consensus_or_provisional_non_raw_scaled_roots": 2
+    "consensus_or_provisional_raw_scaled_roots": 70,
+    "consensus_or_provisional_non_raw_scaled_roots": 5
   },
   "change_set": {
     "xmlid_updated_from": "EL19A_8CMCKRN5_SH7058_TUNABLE_V7",
     "xmlid_updated_to": "EL19A_8CMCKRN5_SH7058_TUNABLE_V8",
     "root_names_and_scalings_unchanged": false,
     "geometry_and_axis_data_changed": false,
-    "table_cell_conversions_changed": false,
+    "table_cell_conversions_changed": true,
     "evidence_comments_added": [
       "0x083B8 / WO90147",
       "0x0E590 / WO90154",
@@ -78,9 +78,12 @@
     ],
     "axis_values_changed": false,
     "root_title_category_changes": [
-      "0x0DE6E"
+      "0x0DE6E",
+      "0x09B2E",
+      "0x09C2E",
+      "0x09DAE"
     ],
-    "root_cell_scalings_unchanged": true,
+    "root_cell_scalings_unchanged": false,
     "new_cell_scaling_promotions": [
       {
         "address": "0x0F406",
@@ -96,6 +99,54 @@
           "mV axis conversion not promoted",
           "coolant versus intake-air channel identity is unresolved",
           "donor payload byte identity not available"
+        ]
+      },
+      {
+        "address": "0x09B2E",
+        "scaling": "P_Ign_Degrees_RawMinus64_Bit7Preserving",
+        "display_expression": "x-64",
+        "inverse_expression": "x+64",
+        "units": "deg (P; bit7 retained)",
+        "confidence": "SH7058_CONSENSUS",
+        "evidence_report": "EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md",
+        "is_target_proof": false,
+        "limitations": [
+          "no final spark-advance/actuator endpoint proven",
+          "bit7 meaning unresolved; full-byte affine transform is used to retain bit7",
+          "exact per-map subtype is unassigned",
+          "donor COMPU_METHOD is consensus display provenance, not target proof"
+        ]
+      },
+      {
+        "address": "0x09C2E",
+        "scaling": "P_Ign_Degrees_RawMinus64_Bit7Preserving",
+        "display_expression": "x-64",
+        "inverse_expression": "x+64",
+        "units": "deg (P; bit7 retained)",
+        "confidence": "SH7058_CONSENSUS",
+        "evidence_report": "EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md",
+        "is_target_proof": false,
+        "limitations": [
+          "no final spark-advance/actuator endpoint proven",
+          "bit7 meaning unresolved; full-byte affine transform is used to retain bit7",
+          "exact per-map subtype is unassigned",
+          "donor COMPU_METHOD is consensus display provenance, not target proof"
+        ]
+      },
+      {
+        "address": "0x09DAE",
+        "scaling": "P_Ign_Degrees_RawMinus64_Bit7Preserving",
+        "display_expression": "x-64",
+        "inverse_expression": "x+64",
+        "units": "deg (P; bit7 retained)",
+        "confidence": "SH7058_CONSENSUS",
+        "evidence_report": "EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md",
+        "is_target_proof": false,
+        "limitations": [
+          "no final spark-advance/actuator endpoint proven",
+          "bit7 meaning unresolved; full-byte affine transform is used to retain bit7",
+          "exact per-map subtype is unassigned",
+          "donor COMPU_METHOD is consensus display provenance, not target proof"
         ]
       }
     ],
@@ -138,7 +189,7 @@
         "basis": "WO90205 target UWORD payload 100..1600, strictly increasing"
       }
     ],
-    "trace_ingestion_only": true
+    "trace_ingestion_only": false
   },
   "tier_model": {
     "tier_a": {
@@ -828,6 +879,129 @@
       "xml_scaling": "Raw_UBYTE",
       "is_target_proof": false,
       "integration_disposition": "RECORD_ONLY trace facts; XML comment only; no functional name/unit/axis conversion promotion"
+    },
+    {
+      "candidate": "[P] Ignition Degrees Candidate Family",
+      "functional_category": "Ignition Timing//Ignition Degrees Candidate (SH7058 Consensus; Provisional)",
+      "xml_scaling": "P_Ign_Degrees_RawMinus64_Bit7Preserving",
+      "donor_COMPU_METHOD": "COMP_0245",
+      "display_expression": "x-64",
+      "inverse_expression": "x+64",
+      "units": "deg (P; bit7 retained)",
+      "is_target_proof": false,
+      "established": [
+        "V6 SH7058 COMP_0245 raw-64 deg on 16x16 UBYTE ignition-trim family",
+        "X12C/Juke SH7058 COMP_0245 raw-64 deg on 16x16 UBYTE ignition/advance family",
+        "EL19A 16x16 UBYTE target structure, sub_22CB8 reader family, target RPM/load axis placement",
+        "CF48D broad family correspondence (not unit proof)"
+      ],
+      "unresolved": [
+        "no target final spark-advance or actuator endpoint",
+        "bit7 meaning",
+        "per-address subtype and operating-mode semantics"
+      ],
+      "evidence_path": "EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md",
+      "evidence_git_blob_sha": "91fbffc6f529e30d3d8795c4f0db6e03909be24a",
+      "integration_disposition": "Tier-B [P] SH7058 consensus display scaling; retain bit7 with bijective x-64/x+64; not target proof",
+      "address": "0x09B2E",
+      "donors": [
+        {
+          "family": "V6 SH7058",
+          "path": "EVIDENCE/64811000p2_m.a2l",
+          "sha256": "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88",
+          "work_order": "WO65306",
+          "blob_sha": "e87d4fd0954cba983353ce03f65a70a675cb5f25"
+        },
+        {
+          "family": "X12C/Juke SH7058",
+          "path": "EVIDENCE/RFCC_2XHK19BDF1.a2l",
+          "sha256": "0ad173da11676ef6504bfde507f4c172c45ca3adda1d466b6a13dd61ee5a5d9d",
+          "work_order": "WO65319",
+          "blob_sha": "d8cba5e5e167b8a2beabc39a4dbf8c603605f4cf"
+        }
+      ]
+    },
+    {
+      "candidate": "[P] Ignition Degrees Candidate Family",
+      "functional_category": "Ignition Timing//Ignition Degrees Candidate (SH7058 Consensus; Provisional)",
+      "xml_scaling": "P_Ign_Degrees_RawMinus64_Bit7Preserving",
+      "donor_COMPU_METHOD": "COMP_0245",
+      "display_expression": "x-64",
+      "inverse_expression": "x+64",
+      "units": "deg (P; bit7 retained)",
+      "is_target_proof": false,
+      "established": [
+        "V6 SH7058 COMP_0245 raw-64 deg on 16x16 UBYTE ignition-trim family",
+        "X12C/Juke SH7058 COMP_0245 raw-64 deg on 16x16 UBYTE ignition/advance family",
+        "EL19A 16x16 UBYTE target structure, sub_22CB8 reader family, target RPM/load axis placement",
+        "CF48D broad family correspondence (not unit proof)"
+      ],
+      "unresolved": [
+        "no target final spark-advance or actuator endpoint",
+        "bit7 meaning",
+        "per-address subtype and operating-mode semantics"
+      ],
+      "evidence_path": "EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md",
+      "evidence_git_blob_sha": "91fbffc6f529e30d3d8795c4f0db6e03909be24a",
+      "integration_disposition": "Tier-B [P] SH7058 consensus display scaling; retain bit7 with bijective x-64/x+64; not target proof",
+      "address": "0x09C2E",
+      "donors": [
+        {
+          "family": "V6 SH7058",
+          "path": "EVIDENCE/64811000p2_m.a2l",
+          "sha256": "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88",
+          "work_order": "WO65306",
+          "blob_sha": "e87d4fd0954cba983353ce03f65a70a675cb5f25"
+        },
+        {
+          "family": "X12C/Juke SH7058",
+          "path": "EVIDENCE/RFCC_2XHK19BDF1.a2l",
+          "sha256": "0ad173da11676ef6504bfde507f4c172c45ca3adda1d466b6a13dd61ee5a5d9d",
+          "work_order": "WO65319",
+          "blob_sha": "d8cba5e5e167b8a2beabc39a4dbf8c603605f4cf"
+        }
+      ]
+    },
+    {
+      "candidate": "[P] Ignition Degrees Candidate Family",
+      "functional_category": "Ignition Timing//Ignition Degrees Candidate (SH7058 Consensus; Provisional)",
+      "xml_scaling": "P_Ign_Degrees_RawMinus64_Bit7Preserving",
+      "donor_COMPU_METHOD": "COMP_0245",
+      "display_expression": "x-64",
+      "inverse_expression": "x+64",
+      "units": "deg (P; bit7 retained)",
+      "is_target_proof": false,
+      "established": [
+        "V6 SH7058 COMP_0245 raw-64 deg on 16x16 UBYTE ignition-trim family",
+        "X12C/Juke SH7058 COMP_0245 raw-64 deg on 16x16 UBYTE ignition/advance family",
+        "EL19A 16x16 UBYTE target structure, sub_22CB8 reader family, target RPM/load axis placement",
+        "CF48D broad family correspondence (not unit proof)"
+      ],
+      "unresolved": [
+        "no target final spark-advance or actuator endpoint",
+        "bit7 meaning",
+        "per-address subtype and operating-mode semantics"
+      ],
+      "evidence_path": "EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md",
+      "evidence_git_blob_sha": "91fbffc6f529e30d3d8795c4f0db6e03909be24a",
+      "integration_disposition": "Tier-B [P] SH7058 consensus display scaling; retain bit7 with bijective x-64/x+64; not target proof",
+      "address": "0x09DAE",
+      "donors": [
+        {
+          "family": "V6 SH7058",
+          "path": "EVIDENCE/64811000p2_m.a2l",
+          "sha256": "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88",
+          "work_order": "WO65306",
+          "blob_sha": "e87d4fd0954cba983353ce03f65a70a675cb5f25"
+        },
+        {
+          "family": "X12C/Juke SH7058",
+          "path": "EVIDENCE/RFCC_2XHK19BDF1.a2l",
+          "sha256": "0ad173da11676ef6504bfde507f4c172c45ca3adda1d466b6a13dd61ee5a5d9d",
+          "work_order": "WO65319",
+          "blob_sha": "d8cba5e5e167b8a2beabc39a4dbf8c603605f4cf"
+        }
+      ]
     }
   ],
   "promotion_record": {
@@ -842,9 +1016,42 @@
         "is_target_proof": false,
         "report": "EVIDENCE/EL19A_V8_CONSENSUS_PROMOTION_NTC_0F406_V1.md",
         "report_git_blob_sha": "666499c3e09300b9b8cc0545300214b6fa7501b0"
+      },
+      {
+        "address": "0x09B2E",
+        "scaling": "P_Ign_Degrees_RawMinus64_Bit7Preserving",
+        "expression": "x-64",
+        "inverse": "x+64",
+        "units": "deg (P; bit7 retained)",
+        "confidence": "same-architecture SH7058 consensus",
+        "is_target_proof": false,
+        "report": "EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md",
+        "report_git_blob_sha": "91fbffc6f529e30d3d8795c4f0db6e03909be24a"
+      },
+      {
+        "address": "0x09C2E",
+        "scaling": "P_Ign_Degrees_RawMinus64_Bit7Preserving",
+        "expression": "x-64",
+        "inverse": "x+64",
+        "units": "deg (P; bit7 retained)",
+        "confidence": "same-architecture SH7058 consensus",
+        "is_target_proof": false,
+        "report": "EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md",
+        "report_git_blob_sha": "91fbffc6f529e30d3d8795c4f0db6e03909be24a"
+      },
+      {
+        "address": "0x09DAE",
+        "scaling": "P_Ign_Degrees_RawMinus64_Bit7Preserving",
+        "expression": "x-64",
+        "inverse": "x+64",
+        "units": "deg (P; bit7 retained)",
+        "confidence": "same-architecture SH7058 consensus",
+        "is_target_proof": false,
+        "report": "EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md",
+        "report_git_blob_sha": "91fbffc6f529e30d3d8795c4f0db6e03909be24a"
       }
     ],
-    "reason": "The first V8 checkpoint folded WO90147/90154 without new physical units. Subsequent Tier-B consensus review promotes one defensible cell scaling at 0x0F406: target NTC output arithmetic plus two same-architecture SH7058 donor COMPU_METHOD declarations converge on raw-minus-50 C. AVref, mV axis, donor payload identity and coolant/IAT channel assignment remain unresolved; provenance is_target_proof=false.",
+    "reason": "The active Dec 5 Shift Tier-B rule promotes convergent same-architecture SH7058 consensus scalings in the working XML while retaining is_target_proof=false. This checkpoint promotes the V6/X12C COMP_0245 raw-minus-64 degree convention to the structurally corresponding EL19A 16x16 ignition-family maps as a provisional display only; target actuator semantics and bit7 meaning remain unresolved.",
     "prohibited_cross_architecture_candidate": "M4R EMS3110 id_knks_thd_add shape-only match",
     "new_consensus_promotions": [
       {
@@ -910,7 +1117,7 @@
       "swapped": 0,
       "valid": true
     },
-    "status": "PASS",
+    "status": "PENDING_POST_IGNITION_PROMOTION_CI",
     "metadata_validation_run_id": 47670118229,
     "metadata_validation_status": "PASS",
     "last_successful_run_id": 47675287491,
@@ -931,10 +1138,10 @@
     "last_successful_commit": "cc082a92eab151896052d21a1b6944fe3cef9c2c",
     "last_successful_xml_blob": "5887ca08b5886cf094f8a78165fe12b46a465f52",
     "notes": "Run 47672024072 validates the current V8 XML. The first M4R-source audit flagged 14 orientation mismatches; the V8-normalized reader source reconciles the 14 records, and the two true X/Y errors were corrected using WO90091 evidence.",
-    "previous_successful_run_id": 47672024072,
-    "previous_successful_xml_blob": "5887ca08b5886cf094f8a78165fe12b46a465f52",
-    "current_xml_blob": "57c5057010b016c848c236ccd24cb1b21fbe9039",
-    "note": "PASS applies to the exact V8 XML blob listed above. The metadata/WO documentation update is being committed without changing XML; the same required workflow is triggered again for the documentation update.",
+    "previous_successful_run_id": 47675287491,
+    "previous_successful_xml_blob": "57c5057010b016c848c236ccd24cb1b21fbe9039",
+    "current_xml_blob": "93157454000d2dad73558b7b63b6638d7aec9c18",
+    "note": "The previous successful validation applies to the prior V8 XML blob only. This Tier-B ignition consensus increment changes three root cell scalings and requires a fresh run of all mandated validation commands before it is accepted.",
     "last_successful_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47675287491",
     "validated_commit": "66f8d97b7c277ea67fe26de67bbf1e05031aad8f",
     "validated_xml_blob": "57c5057010b016c848c236ccd24cb1b21fbe9039",
@@ -1248,6 +1455,15 @@
       "status": "OPEN",
       "owner": "",
       "disposition": "Globally claimable; VTC/MAF and CVT applicability review outstanding."
+    },
+    "WO90220": {
+      "status": "IN_PROGRESS",
+      "owner": "chatgpt-integrator-wo90220-20261206",
+      "current_increment": "three [P] ignition-degree display scalings at 0x09B2E/0x09C2E/0x09DAE from same-architecture SH7058 COMP_0245 raw-64 convergence",
+      "is_target_proof": false,
+      "report": "EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md",
+      "report_git_blob_sha": "91fbffc6f529e30d3d8795c4f0db6e03909be24a",
+      "next": "continue V8 integration, then integrate WO90222/WO90223 only after their outputs are published and read back"
     }
   }
 }

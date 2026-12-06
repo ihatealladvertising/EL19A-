@@ -9,7 +9,7 @@
 - Source definition: `CALIBRATIONS/EL19A_SH7058_tunable_v7.xml`
 - Source V7 Git blob: `88ef1f4490a7ca061d822a341d8183556df34e52`
 - V8 definition: `CALIBRATIONS/EL19A_SH7058_tunable_v8.xml`
-- V8 Git blob after axis corrections, NTC consensus scaling promotion, Tier-A intake and WO90221 coolant plausibility correction: `57c5057010b016c848c236ccd24cb1b21fbe9039`
+- V8 Git blob after axis corrections, NTC consensus scaling promotion, Tier-A intake and WO90221 coolant plausibility correction: `93157454000d2dad73558b7b63b6638d7aec9c18`
 - Work order: `CONTROL/WO90220.md` (IN_PROGRESS; claimed by `chatgpt-integrator-wo90220-20261206`)
 
 ## Structural and scaling inventory
@@ -19,11 +19,11 @@
 | Calibration roots | 321 | 323 |
 | Child axes | 348 | 350 |
 | Inline scalings | 669 | 673 |
-| Root data using `Raw_*` | 311 | 312 |
-| Root data using non-raw scaling | 10 | 11 |
+| Root data using `Raw_*` | 311 | 309 |
+| Root data using non-raw scaling | 10 | 14 |
 | `[P]` / `[SH7058-CONSENSUS]` roots | 72 | 75 |
-| Consensus/provisional roots still raw-scaled | 71 | 73 |
-| Consensus/provisional non-raw roots | 1 | 2 |
+| Consensus/provisional roots still raw-scaled | 71 | 70 |
+| Consensus/provisional non-raw roots | 1 | 5 |
 
 The V7 root inventory is preserved and V8 adds the reader-confirmed soft-threshold companion `0x0EDA0` and separate four-entry floor table `0x0F02C`, bringing the root count to 323. V8 contains the consensus title/category promotion at `0x0DE6E`, target-proven X/Y pointer corrections at `0x0CD56` and `0x11FC4`, the NTC output-scaling promotion at `0x0F406`, a strict/soft coolant plausibility reclassification at `0x0ED64/0x0EDA0`, the `0x0F02C` lower-floor lookup, and comments for 16 closed Tier-A trace results. Coolant threshold and floor cells remain raw. The `0x0ED64/0x0EDA0` query coordinates stay raw; the floor table has only a static 0..3 index. No Celsius or other physical bin conversion is applied. V8 now has 312 raw-scaled roots and 11 non-raw roots. The `0x0DE6E` donor-degree conversion remains excluded.
 
@@ -67,7 +67,7 @@ Intake matrix and evidence pins: `EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md`.
 
 ## Consensus and unit boundaries preserved
 
-- **Ignition family `0x09B2E/0x09C2E/0x09DAE`:** V7 already contains the three working `[P]` candidate-family objects, target-derived load/RPM axes, and raw U8 cells. This V8 increment does not demote or rename them. It also does not reinstate a degrees conversion: FND-000030 supports family correspondence, while FND-000032 / WO90063 document target reader mechanics and raw intermediate outputs, not final ignition advance degrees. Donor-derived family/unit provenance remains `is_target_proof=false`.
+- **Ignition family `0x09B2E/0x09C2E/0x09DAE`:** V8 now applies a `[P]` `COMP_0245` raw−64 degree display convention from convergent V6 and X12C/Juke SH7058 16×16 UBYTE ignition/advance map families. The transformation is full-byte reversible (`x-64` / `x+64`) to preserve bit7 on write-back. The target RPM/load axes and all three separate map placements remain intact. This is a provisional consensus display, not target proof: WO90063 still shows intermediate target values and does not prove a final spark-advance/actuator endpoint; bit7 meaning and exact map subtypes remain unresolved. Provenance is `is_target_proof=false`.
 - **`0x0DE6E` / `mADVPIAT`:** promoted as a provisional same-SH7058 consensus label and functional category, with `is_target_proof=false`; raw UBYTE values retained and donor `deg` units not transferred.
 - **Fuel / K-mult / injector latency:** `EVIDENCE/EL19A_WO90041_RESIDUAL_SCOPE_AUDIT_V1.md` does not establish injector pulse width, fuel quantity, target AFR, K-value or injector dead-time. The transient lookup families remain candidates; do not use donor labels as target proof or repeat the completed negative scans. WO90221's bounded Tier-B review is CLOSED; do not repeat its completed negative searches without new evidence.
 - **M4R:** no EMS3110 `id_knks_thd_add` shape-only label, scaling or conversion is imported.
@@ -142,3 +142,27 @@ No Tier-A WO status, owner, assignment or RECORD_ONLY/no-XML instruction was edi
 - The audit JSON artifact was uploaded by Actions as artifact ID `15998507151`.
 
 This run supersedes the earlier V8-only validation checkpoint for the 34-closure intake XML blob. The exact XML hash above is the validated output; no geometry or cell-scaling change was made in the intake increment.
+
+
+## Tier-B WO90220 increment — provisional ignition degree scaling
+
+The current V8 XML now uses `P_Ign_Degrees_RawMinus64_Bit7Preserving` for `0x09B2E`, `0x09C2E` and `0x09DAE`. V6 SH7058 `mMADVTRMC/H/R` and X12C/Juke SH7058 `mMTRACEMH/MR` / MBT-trim families converge on `COMP_0245 = raw - 64 deg` for 16×16 UBYTE ignition/advance tables; target structure, reader family and axes correspond. The category/name remains a candidate-family label; no Cold/High-Octane/High-Detonation subtype is assigned.
+
+The display and inverse are the full-byte pair `x-64` / `x+64`, preserving bit7 instead of masking it during a write. Bit7 meaning is unresolved; high-bit values are not independently certified physical degree quantities. Target-side WO90063 still limits the conclusion: the map result is an intermediate term, and final spark advance / actuator endpoint is not proven. This is a working consensus display only (`is_target_proof=false`), following the active Dec 5 Shift Tier-B rule. The prior raw-only recommendation in the first WO90220 checkpoint and REC-000045 remains preserved as historical evidence, but is superseded for the current V8 display policy by this Tier-B increment.
+
+Evidence dossier: `EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md` (blob `91fbffc6f529e30d3d8795c4f0db6e03909be24a`).
+
+### Updated structural inventory
+
+| Measure | V7 baseline | V8 after ignition consensus |
+|---|---:|---:|
+| Calibration roots | 321 | 323 |
+| Child axes | 348 | 350 |
+| Inline scalings | 669 | 673 |
+| Raw-scaled roots | 311 | 309 |
+| Non-raw-scaled roots | 10 | 14 |
+| [P]/consensus roots | 72 | 75 |
+| [P]/consensus roots raw-scaled | 71 | 70 |
+| [P]/consensus roots non-raw | 1 | 5 |
+
+The three cell-scaling changes do not alter ROM bytes, table geometry, axes, or bit7. Prior successful V8 validation run 47675287491 applies only to XML blob `57c5057010b016c848c236ccd24cb1b21fbe9039`; the new XML blob `93157454000d2dad73558b7b63b6638d7aec9c18` is **pending** its own mandatory validation. Do not treat this increment as accepted until the dedicated validation workflow passes all three required commands.
