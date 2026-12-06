@@ -2,7 +2,7 @@
 
 **Status:** SEEDED — TWO A2L SYNTHESIS BATCHES MIGRATED; ONGOING  
 **Authority:** This index is the entry point for calibration interpretation. See [README](README.md) for the full schemas and the mandatory XML build gate.  
-**Index revision:** FND-000079 / REC-000081 — corrects UNM_082 to two adjacent UWORD thresholds and identifies four actual data-read PCs, removing pointer-literal misattributions.
+**Index revision:** FND-000084 / REC-000084 — adds target-proven Q16 representation, corrects UNM_074 to its UWORD parent, and rejects donor-only F426 RPM/fuel-cut semantics.
 
 ## Record schema
 
@@ -97,7 +97,7 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 
 | `0x09392–0x0939F` (UNM_077) | `FND-000076` | `REC-000078` | Seven UWORD_BE values: five mode targets (EL19A 0x64AB each), rise step 0x014A, fall step 0x0062; actual reads in sub_BF34C; ramp sink FFFF26F8, scaled output FFFF3492. |
 
-| `0x093EC–0x093ED` (UNM_078) | `FND-000077` | `REC-000079` | UWORD_BE target `0x2000` (Q16 0.125), donor `0x9999` (~0.6); actual read `sub_C1F78@0xC2210`; one-sided proportional envelope updates `FFFF35E2`. |
+| 0x093EC–0x093ED (UNM_078) | FND-000080 | REC-000082 | Target UWORD 0x2000 is unitless Q16 0.125 (raw/65536), actual read sub_C1F78@0xC2210; physical source identity unresolved. |
 
 | `0x09534–0x09535` (UNM_079) | `FND-000078` | `REC-000080` | UWORD_BE target `0x4937`, donor `0x46A1`; five reads in sub_36012/sub_69B24/sub_831DC; sinks FFFF857C/FFFF8570/FFFF855E/FFFF1CB7. |
 
@@ -280,3 +280,14 @@ Every material change to calibration interpretation must create or update a find
 
 
 - **FFFFB2E4 state update:** `FND-000071` / `REC-000073` establish the conditional +2 / +24 neighbor-state update in `sub_65604` and the guarded ROM `0x9190=0x00C8` fallback in `sub_64B5C`. The serial/pointer-mediated `sub_5D2AC` destination path remains open; no physical semantics or XML change.
+
+
+## Tier-B WO90222 current findings — 2026-12-06
+
+| Object | Finding | Reconciliation |
+|---|---|---|
+| 0x093EC–0x093ED | FND-000080 — target-proven unitless Q16 coefficient | REC-000082 — additive display promotion |
+| 0x0F426–0x0F435 | FND-000081 — raw internal qualification lookup, not proven mTTXNEL RPM/fuel-cut | REC-000083 — remove donor-only semantic label/category |
+| 0x09372, 0x097AE, 0x097B2, 0x097F6–0x097FB | FND-000082 — raw threshold/cap/counter/timer roles | — |
+| 0x0928A–0x0928F | FND-000083 — corrected three-UWORD vector | REC-000084 — correct UNM_074 one-byte row |
+| 0x09534–0x09535 | FND-000084 — shared UWORD coefficient, no common unit | — |
