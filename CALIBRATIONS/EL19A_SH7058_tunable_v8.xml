@@ -1698,9 +1698,10 @@
         <data>224</data>
       </table>
     </table>
-    <table name="Fuel Cut Bosch [SH7058-CONSENSUS] (0x0ED64)" category="Fuel Delivery//Fuel Cut//Main" type="2D" scaling="Raw_UBYTE" storageaddress="0x0ED64" storagetype="uint8" endian="big" sizey="16">
+        <!-- FND-000018 / REC-000022 (WO66048; WO65822/WO65831) positively contradict the former fuel-cut label: sub_488BA reads this 16x1 UBYTE curve on U8[FFFF84B8] (rescaled AN27 NTC coolant-temperature image) as a STRICT plausibility threshold against U8[FFFF85A9]. Its result contributes to FFFF34D2.bit6 / 0-1 verdict state; no injector, fuel or spark actuator endpoint. Grid is the sub_22E10 q=0,16,...,240 raw query coordinate; physical °C mapping and verdict semantics remain unresolved. Keep cells Raw_UBYTE. is_target_proof=true for this target-side role/query path; no physical unit promotion. -->
+<table name="Coolant-Temperature Strict Plausibility Threshold Curve [P] (0x0ED64)" category="Diagnostics//Coolant Temperature Plausibility" type="2D" scaling="Raw_UBYTE" storageaddress="0x0ED64" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
+      <table name="Static raw UWORD query coordinate [U8 FFFF84B8; 0..240 step 16; °C map unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
           <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>16</data>
@@ -1718,6 +1719,15 @@
         <data>208</data>
         <data>224</data>
         <data>240</data>
+      </table>
+    </table>
+    <!-- FND-000018 / REC-000022: companion SOFT plausibility threshold, read by sub_22E10 in sub_488BA on the same U8[FFFF84B8] query as 0x0ED64. The 16-point value vector is embedded at 0x0EDA0..0x0EDAF within the .sdata string body; the reader treats it as UBYTE data. It is compared against U8[FFFF85A9] on alternate verdict paths; output is status/enum gating, not fuel cut or an actuator command. Grid is raw sub_22E10 q=0,16,...,240; physical °C mapping and verdict semantics unresolved. Keep cells Raw_UBYTE. is_target_proof=true for target reader/query/output path; no physical unit conversion. -->
+    <table name="Coolant-Temperature Soft Plausibility Threshold Curve [P] (0x0EDA0)" category="Diagnostics//Coolant Temperature Plausibility" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EDA0" storagetype="uint8" endian="big" sizey="16">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Static raw UWORD query coordinate [U8 FFFF84B8; 0..240 step 16; °C map unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
+        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data><data>16</data><data>32</data><data>48</data><data>64</data><data>80</data><data>96</data><data>112</data>
+        <data>128</data><data>144</data><data>160</data><data>176</data><data>192</data><data>208</data><data>224</data><data>240</data>
       </table>
     </table>
     <table name="RAW_0x0ED8C_2D_IMPL_uint8_16x1 [EL13A-DIFF]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0ED8C" storagetype="uint8" endian="big" sizey="16">
@@ -1846,7 +1856,7 @@
     </table>
     <table name="Companion Coolant-Temperature-Indexed Curve [SH7058-CONSENSUS] (0x0EE68)" category="Engine Control//Coolant Temperature//Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EE68" storagetype="uint8" endian="big" sizey="16">
           <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
+      <table name="Static raw UWORD query coordinate [U8 FFFF84B8; 0..240 step 16; °C map unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>16</data>
@@ -2066,7 +2076,7 @@
     </table>
     <table name="Coolant-Temperature-Indexed Curve [SH7058-CONSENSUS] (0x0F01C)" category="Engine Control//Coolant Temperature//Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F01C" storagetype="uint8" endian="big" sizey="16">
           <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
+      <table name="Static raw UWORD query coordinate [U8 FFFF84B8; 0..240 step 16; °C map unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
           <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>16</data>
