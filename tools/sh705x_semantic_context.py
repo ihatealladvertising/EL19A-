@@ -440,8 +440,13 @@ def load_axis_query_register(
             row["_call_pc"] = int(call_match.group(1), 16)
             row["_dimension"] = (row.get("dimension") or "").strip().upper()
             contract = row.get("lookup_contract") or ""
-            mult_match = re.search(r"\*\s*(1|4|16)\b", contract)
+            query_transform = row.get("query_transform") or ""
+            multiplier_evidence = contract + " " + query_transform
+            mult_match = re.search(r"(?:\*|×)\s*(1|4|16)\b", multiplier_evidence)
+            if not mult_match:
+                mult_match = re.search(r"(?:multiplies?|multiplied)\s+(?:stored values\s+)?by\s+(1|4|16)\b", multiplier_evidence, flags=re.IGNORECASE)
             row["reader_multiplier"] = int(mult_match.group(1)) if mult_match else None
+            row["reader_multiplier_evidence"] = multiplier_evidence if mult_match else None
             row["evidence_class"] = "axis_query_register"
             row["is_target_proof"] = False
             accepted.append(row)
