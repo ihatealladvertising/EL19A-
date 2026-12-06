@@ -6,6 +6,7 @@ on:
     paths:
       - "CALIBRATIONS/EL19A_SH7058_tunable_v*.xml"
       - "CALIBRATIONS/EL19A_SH7058_tunable_v*_manifest.*"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json"
       - "CONTROL/WO902*.md"
       - "EVIDENCE/EL19A_WO90*_TRACE_V1.md"
       - "tools/nissan_sh705x_workbench.py"
@@ -18,6 +19,7 @@ on:
     paths:
       - "CALIBRATIONS/EL19A_SH7058_tunable_v*.xml"
       - "CALIBRATIONS/EL19A_SH7058_tunable_v*_manifest.*"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json"
       - "CONTROL/WO902*.md"
       - "EVIDENCE/EL19A_WO90*_TRACE_V1.md"
       - "tools/nissan_sh705x_workbench.py"
@@ -66,7 +68,7 @@ jobs:
           python3 tools/nissan_sh705x_workbench.py xml-audit
           --xml CALIBRATIONS/EL19A_SH7058_tunable_v8.xml
           --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin"
-          --reader-source CALIBRATIONS/EL19A_M4R_master_tree_reader_source.json
+          --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json
           --json-out "$RUNNER_TEMP/el19a-v8-xml-audit.json"
       - name: Enforce errors=0, swapped=0, valid=True
         run: |
