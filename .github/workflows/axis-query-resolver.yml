@@ -1,0 +1,93 @@
+name: EL19A V3 Axis Query Resolver
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/axis-query-resolver.yml"
+      - "tools/sh705x_semantic_context.py"
+      - "lib/romtool/processors/sh705x.py"
+      - "lib/romtool/profiles/nissan_sh705x.py"
+      - "EVIDENCE/VERSA f501.bin"
+      - "EVIDENCE/EL19A_AXIS_COMPLETION/map_reader_query_register_v3.tsv"
+      - "EVIDENCE/EL19A_HELPER_AXIS_QUERY_MULTIPLIER_CROSSWALK_V3.tsv"
+      - "CONTROL/WO90144.md"
+
+permissions:
+  contents: read
+
+jobs:
+  resolve-axis-queries:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pinned repository state
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Execute V3 resolver against pinned EL19A ROM
+        run: |
+          python tools/sh705x_semantic_context.py \
+            --rom "EVIDENCE/VERSA f501.bin" \
+            --out "EVIDENCE/EL19A_SEMANTIC_CONTEXT_V3_AXIS_JOIN_V1.json" \
+            --index-dir INDEX \
+            --axis-query-register "EVIDENCE/EL19A_AXIS_COMPLETION/map_reader_query_register_v3.tsv" \
+            --helper-axis-crosswalk "EVIDENCE/EL19A_HELPER_AXIS_QUERY_MULTIPLIER_CROSSWALK_V3.tsv"
+      - name: Verify target identity and non-proof boundaries
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          p = Path("EVIDENCE/EL19A_SEMANTIC_CONTEXT_V3_AXIS_JOIN_V1.json")
+          report = json.loads(p.read_text())
+          expected = "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+          assert report["target"]["decoded_sha256"] == expected, report["target"]
+          assert report["target"]["rom_size_bytes"] == 0x100000
+          axis = report["axis_query_register"]
+          assert axis["status"] == "available", axis
+          assert axis["helper_axis_crosswalk_status"] == "available", axis
+          assert axis["is_target_proof"] is False
+          assert report["ram_snapshot_aliases"]["is_target_proof"] is False
+          print(json.dumps({
+              "decoded_sha256": report["target"]["decoded_sha256"],
+              "rom_size_bytes": report["target"]["rom_size_bytes"],
+              "snapshot_block_copies": report["summary"]["snapshot_block_copies"],
+              "axis_query_register_rows_matched": report["summary"]["axis_query_register_rows_matched"],
+              "helper_axis_crosswalk_rows_matched": report["summary"]["helper_axis_crosswalk_rows_matched"],
+              "helper_axis_multiplier_counts": report["summary"]["helper_axis_multiplier_counts"],
+              "axis_query_is_target_proof": axis["is_target_proof"],
+          }, indent=2, sort_keys=True))
+          PY
+      - name: Publish actual-ROM audit
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r = json.loads(Path("EVIDENCE/EL19A_SEMANTIC_CONTEXT_V3_AXIS_JOIN_V1.json").read_text())
+          s = r["summary"]
+          lines = [
+              "# EL19A V3 axis-query resolver — actual-ROM audit",
+              "",
+              f"- Target SHA-256: `{r['target']['decoded_sha256']}`",
+              f"- ROM size: {r['target']['rom_size_bytes']} bytes",
+              f"- Snapshot block copies: {s['snapshot_block_copies']}",
+              f"- Exact reader rows attached: {s['axis_query_register_rows_matched']}",
+              f"- Helper crosswalk rows matched: {s['helper_axis_crosswalk_rows_matched']}",
+              f"- Multiplier counts: `{json.dumps(s['helper_axis_multiplier_counts'], sort_keys=True)}`",
+              f"- Axis register status: {r['axis_query_register']['status']}",
+              f"- Helper crosswalk status: {r['axis_query_register']['helper_axis_crosswalk_status']}",
+              "- Evidence boundary: binary/static reader and query context only; no physical-unit promotion.",
+              "",
+          ]
+          Path("EVIDENCE/EL19A_SEMANTIC_CONTEXT_V3_AXIS_JOIN_V1.md").write_text("\n".join(lines))
+          PY
+      - name: Upload actual-ROM resolver outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v3-axis-query-actual-rom-audit
+          path: |
+            EVIDENCE/EL19A_SEMANTIC_CONTEXT_V3_AXIS_JOIN_V1.json
+            EVIDENCE/EL19A_SEMANTIC_CONTEXT_V3_AXIS_JOIN_V1.md
+          if-no-files-found: error
