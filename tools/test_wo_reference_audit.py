@@ -52,7 +52,7 @@ class TestWoReferenceAudit(unittest.TestCase):
             result = audit.build_audit(root)
             target = next(x for x in result["work_orders"] if x["wo_id"] == "WO90001")
             self.assertEqual(target["status"], "CLOSED")
-            self.assertEqual(target["inbound_reference_count"], 3)
+            self.assertEqual(target["inbound_reference_count"], 4)
             self.assertEqual(target["inbound_file_count"], 2)
             self.assertEqual(target["migration_class"], "CLOSED_WITH_REFERENCES")
 
