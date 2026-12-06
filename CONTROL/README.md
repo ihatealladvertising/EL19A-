@@ -1,0 +1,22 @@
+# CONTROL directory guide
+
+## Current operating rules
+- The globally available work pool is the set of current `CONTROL/WO*.md` records.
+- Follow [WORKER_PROTOCOL.md](WORKER_PROTOCOL.md); user priorities determine work selection.
+- [INTEGRATION_STATUS.md](INTEGRATION_STATUS.md) controls publication only, not technical investigation.
+- `active_work_orders.md` is a retained legacy register, not a dispatch gate under the current flat-pool protocol.
+- Generated drafts are advisory only; do not promote without explicit review and assignment.
+
+## Primary references
+- [Worker protocol](WORKER_PROTOCOL.md)
+- [Integration procedure](INTEGRATION_PROCEDURE.md)
+- [Integration status](INTEGRATION_STATUS.md)
+- [Definition progress policy](DEFINITION_PROGRESS_POLICY.md)
+- [SH705x ROM tool plan](SH705X_ROM_TOOL_PLAN.md)
+- [Cross-ROM calibration intelligence plan](CROSS_ROM_CALIBRATION_INTELLIGENCE_PLAN.md)
+- [EL19A finite-space roadmap](EL19A_15H_FINITE_SPACE_ROADMAP.md)
+- [Retired dashboard note](WO_LIVE_INDEX.md)
+- [Archived generated drafts](ARCHIVE/2026-12-05/generated-investigation-drafts/README.md)
+
+## Archive policy
+Historical/generated records are relocated only after their operational role and references are checked. Every archive batch preserves original Git blobs and records original path, archived path, blob SHA-1 and size. Live WOs and active controls remain at established paths unless discovery and references are deliberately migrated.
