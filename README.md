@@ -37,7 +37,7 @@ A structurally verified raw/provisional calibration object may be included with 
 The dedicated [EL19A Axis Completion workstream](CONTROL/EL19A_AXIS_COMPLETION_PLAN.md) is coordinator-owned and independent of generic tool development. It completes all map X/Y axis structures and reader/query domains, then the exact deferred 185 one-axis curve cohort, using target ROM/code as authority and Nissan donor definitions only for targeted cross-checks.
 
 ## Authority and evidence policy
-- `CONTROL/WO<ID>.md` structured metadata and checkpoints: authoritative live lifecycle and owner for each work order; the current root-level WO set is the global work pool.
+- `CONTROL/WO<ID>.md` status and checkpoints: authoritative live lifecycle for each work order; the current root-level WO set is the global work pool. The legacy `owner` field is optional and does not control claims.
 - `CONTROL/WORKER_PROTOCOL.md`: canonical `OPEN` / `IN_PROGRESS` / `BLOCKED` / `CLOSED` lifecycle and flat-pool execution rules.
 - `CONTROL/active_work_orders.md`: protected legacy FIFO snapshot retained for compatibility/history only; its queue rows and dispatch prose are not operational.
 - `CONTROL/PROJECT_DIRECTION_2026-11-26.md`: current strategic direction and priority standard.
