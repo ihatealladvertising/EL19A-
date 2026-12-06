@@ -24,6 +24,7 @@ from tools.sh705x_semantic_context import (  # noqa: E402
     join_index_semantics,
     load_axis_query_register,
     attach_axis_query_register,
+    merge_pinned_snapshot_alias_map,
     load_index_semantic_tables,
     main as cli_main,
     trace_lookup_call_contexts,
@@ -432,6 +433,140 @@ class SemanticContextTests(unittest.TestCase):
             self.assertEqual(joined["query_obd_pids"][0]["via_snapshot_alias"], "0xFFFF1020<-0xFFFF1008")
             self.assertTrue(joined["snapshot_alias_links"])
 
+
+    def test_pinned_snapshot_alias_map_merges_only_hash_pinned_target_rows(self) -> None:
+        target_sha = "a" * 64
+        evidence = {
+            "schema": "el19a-snapshot-and-query-domain-map-v1",
+            "target_rom_sha256": target_sha,
+            "sub_20DCE_range": "0x20000..0x21000",
+            "block_copies": [{
+                "call_pc": "0x20020",
+                "helper_pc": "0x02100",
+                "src_ram": "0xFFFF1000",
+                "dst_ram": "0xFFFF2000",
+                "length_bytes": 4,
+            }],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "snapshot-map.json"
+            raw = json.dumps(evidence, sort_keys=True).encode("utf-8")
+            path.write_bytes(raw)
+            blob_sha1 = hashlib.sha1(f"blob {len(raw)}\\0".encode("ascii") + raw).hexdigest()
+            detected = {
+                "block_copies": [],
+                "scalar_copies": [],
+                "dst_to_src": {},
+                "src_to_dsts": {},
+                "aliased_dst_count": 0,
+                "aliased_src_count": 0,
+            }
+            merged = merge_pinned_snapshot_alias_map(
+                detected,
+                path,
+                expected_rom_sha256=target_sha,
+                func_contexts={0x20000: {"end_pc": 0x21000}},
+                expected_blob_sha1=blob_sha1,
+            )
+            self.assertEqual(merged["pinned_snapshot_map"]["status"], "available")
+            self.assertEqual(merged["pinned_snapshot_map"]["merged_block_copy_rows"], 1)
+            self.assertEqual(len(merged["block_copies"]), 1)
+            self.assertEqual(merged["dst_to_src"][0xFFFF2000]["src_ea"], 0xFFFF1000)
+            self.assertFalse(merged["pinned_snapshot_map"]["is_target_proof"])
+
+            mismatch = merge_pinned_snapshot_alias_map(
+                detected,
+                path,
+                expected_rom_sha256="b" * 64,
+                func_contexts={0x20000: {"end_pc": 0x21000}},
+                expected_blob_sha1=blob_sha1,
+            )
+            self.assertEqual(mismatch["pinned_snapshot_map"]["status"], "target_rom_mismatch")
+            self.assertEqual(mismatch["block_copies"], [])
+
+    def test_v3_axis_register_separates_target_supplemental_and_source_only_rows(self) -> None:
+        target_sha = "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+        header = [
+            "register_row", "map_id", "map_address", "map_source_class", "dimension",
+            "call_pc_or_range", "reader_variant", "axis_address_or_grid",
+            "axis_source_kind", "query_operand", "query_transform", "lookup_contract",
+            "physical_domain_status", "supported_physical_conversion", "target_rom_sha256",
+            "producer_lineage_status", "confidence", "unresolved_boundary",
+        ]
+        base = {
+            "reader_variant": "reader", "axis_address_or_grid": "0,1,2,3",
+            "axis_source_kind": "INLINE", "query_operand": "U8[FFFF84CA]",
+            "query_transform": "raw index", "lookup_contract": "bounded sample",
+            "physical_domain_status": "RAW_INDEX_ONLY", "supported_physical_conversion": "NONE",
+            "target_rom_sha256": target_sha, "producer_lineage_status": "unresolved",
+            "confidence": "HIGH", "unresolved_boundary": "physical meaning unresolved",
+        }
+        rows = []
+        for row_num, map_id, map_addr, source_class, pc in (
+            ("1", "MAP-9B2E", "0X9B2E", "TARGET_CANDIDATE", "0X473C0"),
+            ("2", "MAP-0B002", "0X0B002", "TARGET_SUPPLEMENTAL_FND", "0x5B3B0"),
+            ("3", "SRC-119C4", "0X119C4", "DEFINITION_XML_ONLY_NOT_IN_TARGET_EXPORT", "0X69CC4"),
+        ):
+            row = dict(base)
+            row.update({
+                "register_row": row_num, "map_id": map_id, "map_address": map_addr,
+                "map_source_class": source_class, "dimension": "X",
+                "call_pc_or_range": pc,
+            })
+            rows.append(row)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            register_path = root / "register.tsv"
+            import csv
+            with register_path.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=header, delimiter="\\t")
+                writer.writeheader()
+                writer.writerows(rows)
+            crosswalk_path = root / "crosswalk.tsv"
+            crosswalk_header = [
+                "map_address", "dimension", "call_pc", "helper_axis_multiplier",
+                "helper_axis_expression", "helper_profile_present", "helper_mode",
+            ]
+            crosswalk_rows = [
+                {"map_address": "0x9B2E", "dimension": "X", "call_pc": "0X473C0",
+                 "helper_axis_multiplier": "1", "helper_axis_expression": "stored * 1",
+                 "helper_profile_present": "true", "helper_mode": "sub_233CC(u8*1)"},
+                {"map_address": "0x0B002", "dimension": "X", "call_pc": "0x5B3B0",
+                 "helper_axis_multiplier": "", "helper_axis_expression": "UNRESOLVED",
+                 "helper_profile_present": "false", "helper_mode": ""},
+                {"map_address": "0x119C4", "dimension": "X", "call_pc": "0X69CC4",
+                 "helper_axis_multiplier": "", "helper_axis_expression": "UNRESOLVED",
+                 "helper_profile_present": "false", "helper_mode": ""},
+            ]
+            with crosswalk_path.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=crosswalk_header, delimiter="\\t")
+                writer.writeheader()
+                writer.writerows(crosswalk_rows)
+            raw_crosswalk = crosswalk_path.read_bytes()
+            blob_sha1 = hashlib.sha1(f"blob {len(raw_crosswalk)}\\0".encode("ascii") + raw_crosswalk).hexdigest()
+            register = load_axis_query_register(
+                register_path,
+                expected_rom_sha256=target_sha,
+                helper_axis_crosswalk_path=crosswalk_path,
+                expected_helper_axis_crosswalk_blob_sha1=blob_sha1,
+            )
+            self.assertEqual(register["row_count"], 3)
+            self.assertEqual(register["target_exact_row_count"], 2)
+            self.assertEqual(register["non_target_source_rows"], 1)
+            self.assertEqual(register["target_supplemental_rows"], 1)
+            self.assertEqual(register["helper_axis_crosswalk_rows_key_matched"], 3)
+            self.assertEqual(register["helper_axis_crosswalk_rows_matched"], 2)
+            self.assertEqual(register["helper_axis_crosswalk_rows_excluded_non_target"], 1)
+            self.assertEqual(register["helper_axis_crosswalk_unmatched_rows"], 0)
+            self.assertEqual(register["helper_axis_multiplier_counts"], {
+                "1": 1, "4": 0, "16": 0, "unresolved": 1,
+            })
+            calls = [{"call_pc": 0x473C0, "table": 0x09B2E}]
+            summary = attach_axis_query_register(calls, register)
+            self.assertEqual(summary["matched_row_count"], 1)
+            self.assertEqual(summary["target_rows_not_attached_to_lookup_calls"], 1)
+            self.assertEqual(summary["non_target_source_rows_not_attached"], 1)
 
     def test_v3_axis_query_register_joins_exact_map_call_and_keeps_multiplier_provenance(self) -> None:
         target_sha = "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
