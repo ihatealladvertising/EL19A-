@@ -1,0 +1,7 @@
+pc	routine	effective_register	operation/value	condition/call path	impact on ATU02/ATU12	confidence
+0x0283E-0x02888	sub_283E	FFFFED00..FFFFED16	clear all IPR words to 0	Poweron_Reset -> sub_2AA4 -> sub_283E	IPRC/IPRD both zero	 high
+0x0246FC	sub_259C4	FFFFED04 / IPRC	write 0xF7F8	INT_TRAPA62 -> sub_24D98 -> sub_246EC	ATU02 priority 8	 high
+0x0246FC	sub_259C4	FFFFED06 / IPRD	write 0xFF8A	same setup path	ATU12 priority 10	 high
+0x030BFA	sub_31070	FFFFED00..FFFFED16	clear all IPR words; then IPRK=0x0F00, IPRL=0x00E0	caller path tests GBR+0x33C < 3; sets it to 3 first	IPRC/IPRD cleared	 high
+0x030CCE	sub_31070	FFFFED00..FFFFED16	same full IPR clear and IPRK/IPRL writes	caller path invokes when GBR+0x33C < 3	IPRC/IPRD cleared	 high
+0x000DE8	sub_DD0	FFFFED06 / IPRD	OR 0xF0 into IPRD high byte	ATU03 priority field only; low nibble unchanged	ATU12 priority unaffected	 high
