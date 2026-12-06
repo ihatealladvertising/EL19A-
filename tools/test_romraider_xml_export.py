@@ -1591,11 +1591,11 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
 
         old, new = roots(v6), roots(v7)
         self.assertEqual(set(old), set(new))
-        self.assertEqual(len(new), 317)
-        self.assertEqual(set(new) - set(old), {"0x10BAE"})
+        self.assertEqual(len(new), 318)
+        self.assertEqual(set(new) - set(old), {"0x10BAE", "0x10BD8"})
         self.assertEqual(set(old) - set(new), set())
-        self.assertEqual(sum(len(root.findall("./table")) for root in new.values()), 344)
-        self.assertEqual(len(v7.findall(".//scaling")), 661)
+        self.assertEqual(sum(len(root.findall("./table")) for root in new.values()), 345)
+        self.assertEqual(len(v7.findall(".//scaling")), 663)
         self.assertIn("Raw Query Index", new["0x0A0E2"].attrib.get("name", ""))
         self.assertNotIn("Coarse RPM", new["0x0A0E2"].attrib.get("name", ""))
         self.assertEqual(new["0x0A0E2"].attrib.get("scaling"),
@@ -1614,6 +1614,29 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
         self.assertEqual(selector_axis.attrib.get("scaling"), "Raw_UWORD")
         self.assertEqual([int(d.text) for d in selector_axis.findall("./data")],
                          list(range(8)))
+
+        # The 10BC8/10BD8 target reader is live, but its malformed raw query axis
+        # collapses the helper output to zero; retain both payloads as indexed raw vectors.
+        effective_zero = new["0x10BC8"]
+        self.assertEqual(effective_zero.attrib.get("category"),
+                         "Unresolved Dynamic Surfaces (SH7058 Raw)")
+        self.assertIn("EFFECTIVE-ZERO", effective_zero.attrib.get("name", ""))
+        self.assertEqual(effective_zero.attrib.get("sizey"), "8")
+        effective_zero_axis = axis(effective_zero, "Static Y Axis")
+        self.assertEqual([int(d.text) for d in effective_zero_axis.findall("./data")],
+                         list(range(8)))
+
+        raw_query_axis = new["0x10BD8"]
+        self.assertEqual(raw_query_axis.attrib.get("category"),
+                         "Unresolved Dynamic Surfaces (SH7058 Raw)")
+        self.assertIn("NON-MONOTONIC", raw_query_axis.attrib.get("name", ""))
+        self.assertEqual(raw_query_axis.attrib.get("sizey"), "8")
+        raw_query_axis_index = axis(raw_query_axis, "Static Y Axis")
+        self.assertEqual([int(d.text) for d in raw_query_axis_index.findall("./data")],
+                         list(range(8)))
+        self.assertEqual(sum(1 for root in new.values()
+                             if root.attrib.get("category") == "M4R Cross-Arch Quarantined Leads (Raw Only)"),
+                         36)
 
         raw_axes = [
             ("0x0A0E2", "Y Axis", "0x0E006"),
