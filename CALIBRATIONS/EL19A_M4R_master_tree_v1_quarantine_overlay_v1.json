@@ -1,0 +1,80 @@
+{
+  "schema": "el19a-m4r-shape-quarantine-overlay-v1",
+  "date": "2026-12-06",
+  "target_rom": {
+    "path": "VERSA f501.bin",
+    "fid": "8CMCKRN5",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "source_build_manifest": {
+    "path": "CALIBRATIONS/EL19A_M4R_master_tree_v1_build_manifest.json",
+    "blob_sha1": "b13603bdce777e5b523ffed37f436809a75a9b09",
+    "disposition": "preserved; describes deterministic pre-quarantine build"
+  },
+  "source_xml": {
+    "path": "CALIBRATIONS/EL19A_M4R_master_tree_v1.xml",
+    "blob_sha1": "e109d5cb304145e63f9c45fd6efd06cca144762f"
+  },
+  "output_xml": {
+    "path": "CALIBRATIONS/EL19A_M4R_master_tree_v1.xml",
+    "blob_sha1": "46fefc0b4c6d6eaf5b1556cff55b0eb46b67d769"
+  },
+  "source_coverage": {
+    "path": "CALIBRATIONS/EL19A_M4R_master_tree_coverage.tsv",
+    "blob_sha1": "ce4de930cf5959250adc84facd151d052a19dd1a"
+  },
+  "output_coverage": {
+    "path": "CALIBRATIONS/EL19A_M4R_master_tree_coverage.tsv",
+    "blob_sha1": "b68507e8d0349518309bc74eae94cc527fc87495"
+  },
+  "strict_archive": {
+    "path": "CALIBRATIONS/EL19A_release1_conservative_v10.xml",
+    "blob_sha1": "07316cc44ba0a7b78f60223562663017a37d6ff7",
+    "unchanged": true
+  },
+  "disposition": {
+    "donor_hypothesis": "id_knks_thd_add",
+    "architecture": "M4R EMS3110 TriCore cross-architecture shape/Pearson-only",
+    "target_proof": false,
+    "operation": "quarantine_only_no_payload_or_scaling_changes",
+    "name_prefix": "[QUARANTINED M4R SHAPE-ONLY]",
+    "category": "System & Non-Tunable//Cross-Arch Quarantine (M4R Shape-Only)",
+    "description_note": "M4R-only id_knks_thd_add shape/name collision; no SH7058 target proof; excluded from active EL19A tuning set.",
+    "scaling_policy": "retain existing Raw_* identity scaling",
+    "payload_policy": "retain bytes and storage geometry unchanged"
+  },
+  "counts": {
+    "total_objects": 441,
+    "active_candidates": 416,
+    "cross_arch_quarantined": 25,
+    "coverage_rows_quarantined": 25,
+    "unmodified_objects": 416
+  },
+  "addresses": [
+    "0x09F7E",
+    "0x0A3C2",
+    "0x0AFC2",
+    "0x0AFF2",
+    "0x0E44C",
+    "0x0E45C",
+    "0x0E46C",
+    "0x0E47C",
+    "0x0E548",
+    "0x0E624",
+    "0x0E730",
+    "0x0E810",
+    "0x0EAB8",
+    "0x0EAC8",
+    "0x0EC38",
+    "0x0ED8C",
+    "0x0EE48",
+    "0x0EE9E",
+    "0x0EF74",
+    "0x0EF84",
+    "0x0F296",
+    "0x0F3A6",
+    "0x0F3EE",
+    "0x0F44E",
+    "0x0F45E"
+  ]
+}
