@@ -19,16 +19,16 @@
   },
   "output": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8.xml",
-    "git_blob_sha": "57e900943c7e515c6b8f78d9d95bae9d575017ab"
+    "git_blob_sha": "5887ca08b5886cf094f8a78165fe12b46a465f52"
   },
   "structural_counts": {
-    "calibration_roots": 322,
-    "axes": 349,
-    "inline_scaling_elements": 671,
-    "raw_scaled_roots": 311,
+    "calibration_roots": 323,
+    "axes": 350,
+    "inline_scaling_elements": 673,
+    "raw_scaled_roots": 312,
     "non_raw_scaled_roots": 11,
-    "consensus_or_provisional_roots": 74,
-    "consensus_or_provisional_raw_scaled_roots": 72,
+    "consensus_or_provisional_roots": 75,
+    "consensus_or_provisional_raw_scaled_roots": 73,
     "consensus_or_provisional_non_raw_scaled_roots": 2
   },
   "change_set": {
@@ -90,6 +90,12 @@
         "from": "absent from V8",
         "to": "Coolant-Temperature Soft Plausibility Threshold Curve [P]",
         "reason": "direct target reader pointer and output path verified by FND-000018 / REC-000022"
+      },
+      {
+        "address": "0x0F02C",
+        "from": "absent from V8",
+        "to": "Coolant Plausibility Curve Lower-Floor by Bin [P]",
+        "reason": "FND-000019 / REC-000023 prove separate 4-entry UBYTE array, selector 0..3 and floor use on the two coolant-temperature curves; physical bin domain unresolved"
       }
     ],
     "newly_added_target_root": "0x0EDA0",
@@ -98,6 +104,10 @@
       "0x0EDA0",
       "0x0EE68",
       "0x0F01C"
+    ],
+    "newly_added_target_roots": [
+      "0x0EDA0",
+      "0x0F02C"
     ]
   },
   "tier_model": {
@@ -434,6 +444,33 @@
         "full second caller chain"
       ],
       "is_target_proof": false
+    },
+    {
+      "address": "0x0F02C",
+      "candidate": "Coolant plausibility curve lower-floor by bin",
+      "evidence": [
+        "FINDINGS/records/FND-000019.md",
+        "FINDINGS/reconciliations/REC-000023.md"
+      ],
+      "target_extent": "0x0F02C..0x0F02F",
+      "target_geometry": "4-entry UBYTE lookup, distinct from 0x0F01C curve",
+      "raw_values": [
+        38,
+        48,
+        54,
+        62
+      ],
+      "reader": "sub_48D2E",
+      "consumer": "selected byte floors the 0x0F01C and 0x0EE68 curve results before UBYTE publication to FFFF1441 and FFFF1384",
+      "selector": "0..3 bin derived by comparing U8[FFFF84E4] with UBYTE thresholds 0x0E21A..0x0E21C",
+      "xml_scaling": "Raw_UBYTE",
+      "axis": "static index 0,1,2,3",
+      "unresolved": [
+        "physical meaning of FFFF84E4 bin domain",
+        "coolant temperature conversion",
+        "downstream meaning of published values"
+      ],
+      "is_target_proof": true
     }
   ],
   "promotion_record": {
@@ -516,10 +553,12 @@
       "swapped": 0,
       "valid": true
     },
-    "status": "PASSED",
-    "github_actions_run_id": 47671075238,
-    "github_actions_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47671075238",
-    "result": {
+    "status": "PENDING_WO90221_0F02C_CI",
+    "metadata_validation_run_id": 47670118229,
+    "metadata_validation_status": "PASS",
+    "last_successful_run_id": 47671075238,
+    "last_successful_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47671075238",
+    "last_successful_result": {
       "target_rom_bytes": 1048576,
       "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
       "xml_audit": {
@@ -531,9 +570,7 @@
       },
       "romraider_xml_export_unittests": "PASS (22 tests)",
       "work_order_registry_validation": "PASS"
-    },
-    "metadata_validation_run_id": 47670118229,
-    "metadata_validation_status": "PASS"
+    }
   },
   "reader_source": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json",
@@ -664,8 +701,10 @@
         "0x0AC62_0x0ACA2_0x0ACE2_0x0AD22": "transient response candidates, no verified fuel endpoint",
         "0x0AB62_0x0AB72": "generic raw candidates, no actuator endpoint",
         "K_multiplier_injector_latency": "not located/proven; no units promoted",
-        "OBD_0x44": "arithmetic recorded; operands/divisor not fully resolved to physical fuel semantics"
-      }
+        "OBD_0x44": "arithmetic recorded; operands/divisor not fully resolved to physical fuel semantics",
+        "0x0F02C": "add separate raw four-entry bin-floor lookup, 38/48/54/62; static 0..3 index; selector physical domain unresolved"
+      },
+      "review_report_git_blob_sha": "c4801f512df77debe079c8309c8dee9b9657fff9"
     }
   }
 }

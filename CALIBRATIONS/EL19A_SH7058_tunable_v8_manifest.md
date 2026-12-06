@@ -9,23 +9,23 @@
 - Source definition: `CALIBRATIONS/EL19A_SH7058_tunable_v7.xml`
 - Source V7 Git blob: `88ef1f4490a7ca061d822a341d8183556df34e52`
 - V8 definition: `CALIBRATIONS/EL19A_SH7058_tunable_v8.xml`
-- V8 Git blob after axis corrections, NTC consensus scaling promotion, Tier-A intake and WO90221 coolant plausibility correction: `57e900943c7e515c6b8f78d9d95bae9d575017ab`
+- V8 Git blob after axis corrections, NTC consensus scaling promotion, Tier-A intake and WO90221 coolant plausibility correction: `5887ca08b5886cf094f8a78165fe12b46a465f52`
 - Work order: `CONTROL/WO90220.md` (IN_PROGRESS; claimed by `chatgpt-integrator-wo90220-20261206`)
 
 ## Structural and scaling inventory
 
 | Measure | V7 baseline | V8 initial checkpoint |
 |---|---:|---:|
-| Calibration roots | 321 | 322 |
-| Child axes | 348 | 349 |
-| Inline scalings | 669 | 671 |
-| Root data using `Raw_*` | 311 | 311 |
+| Calibration roots | 321 | 323 |
+| Child axes | 348 | 350 |
+| Inline scalings | 669 | 673 |
+| Root data using `Raw_*` | 311 | 312 |
 | Root data using non-raw scaling | 10 | 11 |
-| `[P]` / `[SH7058-CONSENSUS]` roots | 72 | 74 |
-| Consensus/provisional roots still raw-scaled | 71 | 72 |
+| `[P]` / `[SH7058-CONSENSUS]` roots | 72 | 75 |
+| Consensus/provisional roots still raw-scaled | 71 | 73 |
 | Consensus/provisional non-raw roots | 1 | 2 |
 
-The V7 root inventory is preserved and V8 adds the reader-confirmed soft-threshold companion `0x0EDA0`, bringing the root count to 322. V8 contains the consensus title/category promotion at `0x0DE6E`, target-proven X/Y pointer corrections at `0x0CD56` and `0x11FC4`, the NTC output-scaling promotion at `0x0F406`, a strict/soft coolant plausibility reclassification at `0x0ED64/0x0EDA0`, and comments for 16 closed Tier-A trace results. Axis numeric values and the 16-byte coolant threshold payloads remain raw. The new companion uses a raw query-coordinate grid; no Celsius conversion is applied. V8 now has 311 raw-scaled roots and 11 non-raw roots. The `0x0DE6E` donor-degree conversion remains excluded.
+The V7 root inventory is preserved and V8 adds the reader-confirmed soft-threshold companion `0x0EDA0` and separate four-entry floor table `0x0F02C`, bringing the root count to 323. V8 contains the consensus title/category promotion at `0x0DE6E`, target-proven X/Y pointer corrections at `0x0CD56` and `0x11FC4`, the NTC output-scaling promotion at `0x0F406`, a strict/soft coolant plausibility reclassification at `0x0ED64/0x0EDA0`, the `0x0F02C` lower-floor lookup, and comments for 16 closed Tier-A trace results. Coolant threshold and floor cells remain raw. The `0x0ED64/0x0EDA0` query coordinates stay raw; the floor table has only a static 0..3 index. No Celsius or other physical bin conversion is applied. V8 now has 312 raw-scaled roots and 11 non-raw roots. The `0x0DE6E` donor-degree conversion remains excluded.
 
 ## Closed Tier-A evidence folded into V8
 
@@ -109,7 +109,7 @@ A dedicated workflow `.github/workflows/el19a-tunable-validation.yml` has been a
 2. `python3 -m unittest tools/test_romraider_xml_export.py`.
 3. `python3 tools/wo_registry.py validate`.
 
-**Validation status:** PASS — V8 XML blob `57e900943c7e515c6b8f78d9d95bae9d575017ab` was validated in GitHub Actions run [47671075238](https://github.com/ihatealladvertising/EL19A-/actions/runs/47671075238). The pinned 1 MiB target ROM hash check passed; XML audit reported 322 tables, 349 axes, `errors=0`, `swapped=0`, `valid=True`; the 22-test RomRaider exporter suite passed; `python3 tools/wo_registry.py validate` passed.
+**Validation status:** PENDING — the latest successful run [47671075238](https://github.com/ihatealladvertising/EL19A-/actions/runs/47671075238) validated the immediately previous V8 XML (322 tables / 349 axes). WO90221 subsequently added the directly read `0x0F02C` floor lookup; current XML blob `5887ca08b5886cf094f8a78165fe12b46a465f52` requires a new full run.
 
 ## WO90221 residual fuel subsystem increment — 2026-12-06
 
