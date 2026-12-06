@@ -522,6 +522,7 @@ class SemanticContextTests(unittest.TestCase):
             self.assertEqual(register["target_mismatch_rows"], 1)
             self.assertEqual(register["helper_axis_crosswalk_status"], "available")
             self.assertEqual(register["helper_axis_crosswalk_rows_matched"], 3)
+            self.assertEqual(register["helper_axis_multiplier_counts"], {"1": 1, "4": 1, "16": 1, "unresolved": 0})
 
             calls = [
                 {"call_pc": 0x473C0, "table": 0x09B2E},
@@ -532,6 +533,7 @@ class SemanticContextTests(unittest.TestCase):
             self.assertEqual(summary["matched_call_count"], 2)
             self.assertEqual(summary["matched_row_count"], 3)
             self.assertEqual(summary["helper_axis_crosswalk_status"], "available")
+            self.assertEqual(summary["helper_axis_multiplier_counts"], {"1": 1, "4": 1, "16": 1, "unresolved": 0})
             joined = calls[0]["axis_query_register"]
             self.assertEqual(joined["status"], "matched_exact_map_and_callsite")
             by_dim = {row["_dimension"]: row for row in joined["rows"]}
