@@ -78,7 +78,7 @@ A V8-specific normalized reader source was added at `CALIBRATIONS/EL19A_SH7058_t
 ## Required validation
 
 A dedicated workflow `.github/workflows/el19a-tunable-validation.yml` has been added to run:
-1. `python3 tools/nissan_sh705x_workbench.py xml-audit --xml CALIBRATIONS/EL19A_SH7058_tunable_v8.xml --rom "VERSA f501.bin" --reader-source CALIBRATIONS/EL19A_M4R_master_tree_reader_source.json` — assert `errors=0`, `swapped=0`, `valid=True`.
+1. `python3 tools/nissan_sh705x_workbench.py xml-audit --xml CALIBRATIONS/EL19A_SH7058_tunable_v8.xml --rom "VERSA f501.bin" --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json` — assert `errors=0`, `swapped=0`, `valid=True`.
 2. `python3 -m unittest tools/test_romraider_xml_export.py`.
 3. `python3 tools/wo_registry.py validate`.
 
