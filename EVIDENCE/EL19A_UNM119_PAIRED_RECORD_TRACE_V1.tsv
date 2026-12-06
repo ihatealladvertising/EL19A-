@@ -1,0 +1,3 @@
+record_id	base	end_inclusive	bytes	reader_pc	pointer_literal	pointer_value	selector_source	selector_range	selected_addresses	selected_target_values	selected_donor_values	ram_destination	first_consumer	confidence
+A	0x0ED2E	0x0ED30	3	0x4933C	0x49424	0x0ED2E	FFFF123B compared with ROM[0x8DC8], ROM[0x8DC9]	1-2	0x0ED2F / 0x0ED30	00 / 00	01 / 00	FFFF15B2 at 0x49344	sub_491BC@0x49380 gate via FFFF15B4	HIGH
+B	0x0ED31	0x0ED33	3	0x49332	0x49420	0x0ED31	FFFF123B compared with ROM[0x8DC8], ROM[0x8DC9]	1-2	0x0ED32 / 0x0ED33	FF / FF	04 / 00	FFFF15B4 at 0x49338	sub_491BC@0x49380 compares with 0xFF	HIGH
