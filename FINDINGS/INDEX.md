@@ -2,7 +2,7 @@
 
 **Status:** SEEDED — TWO A2L SYNTHESIS BATCHES MIGRATED; ONGOING  
 **Authority:** This index is the entry point for calibration interpretation. See [README](README.md) for the full schemas and the mandatory XML build gate.  
-**Index revision:** FND-000067 / REC-000068 — verifies UNM_165 as a 16-point axis, exact target duplicate and actual sub_2360C read path into the 0x121C4/0x123C4 maps; FFFF1026 producer remains open.
+**Index revision:** FND-000069 / REC-000071 — adds the UNM_166/167 table-role correction, completes UNM_115 window C at 0x0E5FB, and records a traced producer path for FFFF1026.
 
 ## Record schema
 
@@ -250,3 +250,11 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 ## Promotion rule
 
 Every material change to calibration interpretation must create or update a finding record and, when it changes a prior interpretation, a reconciliation record. WO reports must link to these IDs. The calibration inventory must link back to the findings supporting its current values. Structural evidence grade is never semantic confidence, and donor names/units/conversions are never promoted without target-side evidence. A missing inventory link means the claim is not yet promoted by this system.
+
+
+## Additive continuation checkpoint — 2026-12-05
+
+- **UNM_166 / UNM_167:** `FND-000068` / `REC-000069` correct the frozen inventory's `uncatalogued_axis` classification. `0x12A4E` and `0x12D18` are 16×1 UWORD_BE data curves passed as R4 table pointers to `sub_23170`; their shared explicit axis is `0x12C3E`, and the query is `UWORD[FFFF9878]`. Physical semantics remain unresolved.
+- **UNM_115 window C:** `FND-000069` / `REC-000070` verify `0x0E5F8–0x0E5FB = 00 00 00 00` from the hash-verified target ROM extracted from `EVIDENCE/mr18bin.zip`; specifically `U8[0x0E5FB]=0x00`. The old frozen 11-byte span remains unchanged.
+- **UNM_165 query producer:** `REC-000071` adds the producer path from WO65085: `sub_6F8EC` stores a UWORD result at `FFFF1026` at `0x6FA6C`. This is a traced path, not a global unique-writer census. The UNM_165 axis/map interpretation remains raw; no physical units or XML change.
+- **UNM_168:** existing `FND-000060` / `REC-000060` cover `0x12E18` as the second explicit axis of `0x121C4` / `0x123C4`, byte-identical to `0x1133A`; do not repeat this axis trace.
