@@ -1,0 +1,61 @@
+path_id	pc	unit	operand_or_target	condition	observed_action	status
+P00	0xA3A8C	sub_A3A88	mov.l off_A3B5C,r7 ; h'FFFF34C1	entry	base register for gate bytes; absolute literal, no gbr dependence	VERIFIED
+P01	0xA3A90	sub_A3A88	mov.b @(0x27,r7),r0 -> 0xFFFF34E8	gate 1	loads flag byte	VERIFIED
+P02	0xA3A92	sub_A3A88	tst #h'10,r0 ; bf 0xA3B3A	bit 0x10 set	exit without reading table or writing any output	VERIFIED
+P03	0xA3A98	sub_A3A88	mov.b @(0x11,r7),r0 -> 0xFFFF34D2	gate 2	loads flag byte	VERIFIED
+P04	0xA3A9C	sub_A3A88	tst #h'10,r0 ; bt 0xA3B3A	bit 0x10 clear	exit without any write	VERIFIED
+P05	0xA3AA0	sub_A3A88	mov.b @(0x47,r7),r4 -> 0xFFFF3508	latch	kept in r4 for the final or #0x10	VERIFIED
+P06	0xA3AA6	sub_A3A88	tst #h'10,r0 ; bf 0xA3B3A	latch bit set	exit (already updated this pass)	VERIFIED
+P07	0xA3AA8	sub_A3A88	mov.l off_A3B74,r2 ; h'86E7 (word_86E6+1)	threshold	ROM byte pointer, not RAM	VERIFIED
+P08	0xA3AAC	sub_A3A88	mov.b @r2,r5 ; extu.b ; shll8	byte 0x86E7 = 0x04	r5 = 0x0400 = 1024	VERIFIED
+P09	0xA3AB2	sub_A3A88	mov.w @(0x330,0xFFFF2150),r6	-	r6 = word 0xFFFF2480	VERIFIED
+P10	0xA3AB8	sub_A3A88	cmp/gt r6,r5 ; bf 0xA3AD4	1024 > word 0xFFFF2480 ?	no -> interpolate path at loc_A3AD4	VERIFIED
+P11	0xA3ABC	sub_A3A88	mov #0x8A,r0 ; extu.b ; mov.b @(r0,r7),r0 -> 0xFFFF354B	1024 > word	escape flag byte	VERIFIED
+P12	0xA3AC2	sub_A3A88	tst #h'80,r0 ; bf 0xA3AD4	bit 0x80 clear	still interpolate path	VERIFIED
+P13	0xA3AC6	sub_A3A88	mov.w @0x9264,r2 ; mov.w r2,@(0x2BA,0xFFFF2150)	1024 > word and bit 0x80 set	0xFFFF240A := 400 (ROM 0x0190); 0xFFFF2C06 untouched	VERIFIED
+P14	0xA3AD0	sub_A3A88	bra loc_A3B2C	substitute path	skips blend and interp; 0xFFFF2771 untouched	VERIFIED
+P15	0xA3AD4	sub_A3A88	mov.l off_A3B58,r3 ; h'FFFF2150	interp path	base for query and stores	VERIFIED
+P16	0xA3AD6	sub_A3A88	mov.w word_A3B46(0x336),r0 ; mov.w @(r0,r3),r7	-	r7 = query word 0xFFFF2486	VERIFIED
+P17	0xA3AD8	sub_A3A88	mov.l off_A3B7C,r4 ; h'1040C	-	value table base (ROM)	VERIFIED
+P18	0xA3ADC	sub_A3A88	mov.l off_A3B80,r5 ; h'1046C	-	axis table base (ROM)	VERIFIED
+P19	0xA3AE0	sub_A3A88	jsr @r2 (0x22F54) ; delay 0xA3AE2 extu.w r7,r6	-	query zero-extended in r6, tables in r4/r5	VERIFIED
+P20	0x22F58	sub_22F54	mov r5,r0 ; extu.w r6,r5 ; mov #h'E,r4 at 0x22F60	-	r0 = axis base, r5 = query, r4 = last-entry byte offset 14 (8 x u16)	VERIFIED
+P21	0x22F5E	sub_22F54	jsr @r7 (0x2340C)	-	descending u16 axis search	VERIFIED
+P22	0x23412	sub_2340C	cmp/eq r1,r5 ; bt 0x23444	query == axis[i]	return index with r5 = 0 (0x23446 delay) -> value A	VERIFIED
+P23	0x23418	sub_2340C	cmp/hi r1,r5 ; bf 0x2343C	query <= axis[i]	step down by 2 (0x2343C add #-2,r4)	VERIFIED
+P24	0x2341A	sub_2340C	cmp/eq r4,r3 ; bt 0x23444	query > last axis entry	clamp: top entry returned with r5 = 0, no extrapolation	VERIFIED
+P25	0x2343E	sub_2340C	cmp/pz r4 ; bt loc_2340E	scan falls below index 0	exit at 0x23442 with r4 = 0, r5 = 0 -> value[0] (bottom clamp)	VERIFIED
+P26	0x2341E	sub_2340C	sub r1,r5 ; shll16 r5 ; add r4,r0 ; delta = axis[i+1]-axis[i]	interior segment	dividend (q-axis[i])<<16, divisor delta	VERIFIED
+P27	0x23432	sub_2340C	jsr @r2 (0x23700) ; delay mov r5,r1	-	16-bit fixed-point fraction returned in r5 at 0x2343A	VERIFIED
+P28	0x23702	sub_23700	tst r0,r0 ; bt locret_23792	divisor == 0	return r0 = 0, no divide	VERIFIED
+P29	0x23790	sub_23700	rts ; delay mov r1,r0	-	quotient leaves in r0	VERIFIED
+P30	0x22F62	sub_22F54	mov.l @r15+,r6 ; add r4,r6	-	r6 = 0x1040C + returned byte offset (aligned u16 entry)	VERIFIED
+P31	0x22F66	sub_22F54	mov.w @(2,r6),r0 ; mov.w @r6,r1	-	B = table[i+1], A = table[i] from 0x1040C	VERIFIED
+P32	0x22F72	sub_22F54	jmp @r6 (0x231C8) ; delay extu.w r1,r0	-	tail call into endpoint interpolation	VERIFIED
+P33	0x231E4	sub_231C8	cmp/hs r0,r2 ; bt loc_231E4	B >= A (always for 0x1040C)	r0 = A + ((B-A)*f >> 16)	VERIFIED
+P34	0x231CE	sub_231C8	sub r2,r0 ; mul.l r3,r0 ; r2 -= high word	B < A	descending branch present, not taken for this table	VERIFIED
+P35	0xA3AEC	sub_A3A88	mov.w r2,@(0xAB6,0xFFFF2150)	interp path	word 0xFFFF2C06 = interpolated value	VERIFIED
+P36	0xA3AEA	sub_A3A88	mov.w word_A3B4A(0x84D4),r6 ; 0xA3AF0 mov.b @(0x4C,r6),r7	-	blend query = byte 0xFFFF8520	VERIFIED
+P37	0xA3AF8	sub_A3A88	jsr @r2 (0x22EFC) ; r4 = 0xF21E, r5 = 0xEBB8	-	u8 8-point interpolation, tables in ROM	VERIFIED
+P38	0x22F02	sub_22EFC	extu.b r6,r5 ; jsr 0x233CC ; delay mov #7,r4	-	8-entry byte axis at 0xEBB8	VERIFIED
+P39	0x233CE	sub_233CC	mov.b @(r0,r4),r1 ; cmp/eq then cmp/hi	-	same descending scan and both-end clamping as sub_2340C	VERIFIED
+P40	0x22F0E	sub_22EFC	mov.b @(1,r6),r0 ; mov.b @r6,r1	-	B/A from 0xF21E = 64,64,64,77,86,88,88,88	VERIFIED
+P41	0xA3B04	sub_A3A88	mov.b r2,@(0x621,0xFFFF2150)	-	byte 0xFFFF2771 = blend	VERIFIED
+P42	0xA3B10	sub_A3A88	mov.w @(0xAB6,0xFFFF2150),r6 ; mul.l r5,r2	-	product = 0xFFFF2C06 * blend	VERIFIED
+P43	0xA3B18	sub_A3A88	shlr2 x3 ; cmp/hi 0xFFFF ; bt 0xA3B26	(product >> 6) > 0xFFFF ?	yes -> saturate to 0xFFFF, no -> keep r6	VERIFIED
+P44	0xA3B28	sub_A3A88	mov.w r2,@(0x2BA,0xFFFF2150)	blend path	word 0xFFFF240A = min((A*blend)>>6, 0xFFFF)	VERIFIED
+P45	0xA3B30	sub_A3A88	mov.w r0,@(h'12,0xFFFF3A98)	both branches	word 0xFFFF3AAA = result (400 on substitute path)	VERIFIED
+P46	0xA3B38	sub_A3A88	or #0x10,r4 ; mov.b r4,@(0x47,r7)	both branches	byte 0xFFFF3508 |= 0x10 (latch)	VERIFIED
+P47	0xA3B3E	sub_A3A88	rts (restores macl, pr)	-	no return value (r0 = 0x47)	VERIFIED
+P48	0xA6CE8	callers	off_A6E08 .data.l sub_A3A88 ; jsr at 0xA6CE8 inside loc_A6CA0	-	single callsite, no arguments, no table reference	VERIFIED
+P49	0x9D598	sub_A6B30	jsr sub_A6B30 from sub_9D390 (prologue gbr = 0xFFFF3454)	-	sub_A6B30 sets gbr = 0xFFFF34B0	VERIFIED
+P50	0x70838	sub_9D390	jsr sub_9D390 inside loc_70788	-	entry 100 of the 122-entry handler table at 0x2187C, dispatch loop 0x21210	VERIFIED
+P51	0xA6B44	sub_A6B30	mov.b @(0x39,0x12844),r0 ; tst #0x80 ; bf 0xA6B4E	byte 0x1287D bit 0x80	clear -> bra 0xA6D28, chain skipped, sub_A3A88 not reached	VERIFIED
+P52	0xA6C56	sub_A6B30	mov.b @(0xB3,gbr),r0 ; bt/s loc_A6CA0	byte 0xFFFF3563 bit 0	selects sub_A14F0 vs direct loc_A6CA0; root reached either way	VERIFIED
+P53	0xA3A1E	sub_A3942	mov.w r6,@(0x336,0xFFFF2150) after jsr sub_9D26C at 0xA3A08	order-adjacent precursor	writes query 0xFFFF2486 and 0xFFFF2482 from (word gbr+0x16C - word 0xFFFF84F4) scaled by ROM byte 0x8AD0	BOUNDED
+P54	0xA3844	sub_A3802	mov.w r6,@(0x336,r7) after jsr sub_9D26C at 0xA3830	second writer	same field pair 0xFFFF2482/0xFFFF2486; exclusivity not proved	BOUNDED
+P55	0xA15BC	gate writers	mov.w rN,@(0x330,rM) at 0xA15BC / 0xA16C0 / 0xA1BB8 / 0xA1C64 / 0xA2022	-	0xFFFF2480 is multi-writer; per-cycle writer unresolved	BOUNDED
+P56	0xA4F6E	sub_A4664	mov.w r2,@(0xAB6,r14) / @(0x621,r14) / @(0x2BA,r14) with r2 = 0	reset block	0xFFFF2C06, 0xFFFF2771, 0xFFFF240A zeroed after the root runs; 0xFFFF3AAA := 400 at 0xA4F82	VERIFIED
+P57	0xFFFF2C06..0xFFFF8520	bounded negative	whole-image literal-pointer scan for 0xFFFF2C06 / 0xFFFF240A / 0xFFFF2480 / 0xFFFF2486 / 0xFFFF8520	-	zero direct pointer literals; access only via the 0xFFFF2150 base or gbr -> consumers unresolved	BOUNDED
+P58	0xFFFF3508	bounded negative	latch clear of bit 0x10	-	clearing writer not located; without it the root self-inhibits after one pass	BOUNDED
+P59	0xFFFF3AAA	bounded negative	offset 0x12 of the shared 0xFFFF3A98 struct	-	dozens of unrelated @(h'12,rN) sites; no consumer attributable from the image	BOUNDED
