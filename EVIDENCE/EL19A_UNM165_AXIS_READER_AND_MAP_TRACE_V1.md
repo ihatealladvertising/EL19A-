@@ -28,7 +28,7 @@ The helper walks backward in two-byte steps until it finds the query bracket. An
 
 ## 3. Query and first RAM consumers
 
-For both map lookups, the first-axis query is `U16[FFFF1026]`; the second-axis query is `U16[FFFF84FE]`. The producer of `FFFF1026` is not yet pinned and remains an explicit open item.
+For both map lookups, the first-axis query is `U16[FFFF1026]`; the second-axis query is `U16[FFFF84FE]`. WO65085 / REC-000071 adds one target-side producer path: `sub_6F8EC` stores a UWORD at `FFFF1000+0x26 = FFFF1026` at `0x6FA6C`, after the bounded lookup/weight calculation. This is one traced producer path, not a unique-writer census; physical units remain unresolved.
 
 The map `0x121C4` result is stored at `U16[FFFF1732]` by `0x67DD6`. The map `0x123C4` result is stored at `U16[FFFF1734]` by `0x67DF0`. The routine then blends these two results using `U16[FFFF158C]` and stores the blended output at `U16[FFFF1028]` by `0x67E16`.
 
@@ -36,6 +36,6 @@ The map `0x121C4` result is stored at `U16[FFFF1732]` by `0x67DD6`. The map `0x1
 
 **Established:** exact 16-word target axis; exact duplicate at `0x0F6F2`; 16-entry geometry; actual dynamic read PCs; two map callsites and axis orientation; query RAM inputs; first map-result and blended RAM sinks; top-plateau lookup behavior.
 
-**Unresolved:** producer and physical units of `U16[FFFF1026]`; physical meaning of this axis; external consumers of `FFFF1732`, `FFFF1734`, and `FFFF1028`.
+**Established producer path:** `sub_6F8EC@0x6FA6C` writes a UWORD to `FFFF1026` (WO65085 / REC-000071). This does not establish a unique writer. **Unresolved:** physical units/meaning of the query and axis; external consumers of `FFFF1732`, `FFFF1734`, and `FFFF1028`.
 
-Keep UNM_165 as a raw axis with high-confidence geometry and reader attribution. No XML change. Next action is to trace the producer of `FFFF1026`; do not assign an RPM/airflow/temperature label from shape alone.
+Keep UNM_165 as a raw axis with high-confidence geometry and reader attribution. No XML change. The FFFF1026 producer path is recorded in REC-000071; continue with remaining caller-backed candidates and do not assign an RPM/airflow/temperature label from shape alone.
