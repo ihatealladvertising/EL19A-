@@ -261,3 +261,6 @@ Every material change to calibration interpretation must create or update a find
 
 
 - **Paired source words for the FFFF9878 query chain:** `FND-000070` / `REC-000072` establish `FFFF2CAC = U16(sub_2AA64(7)) >> 6` and `FFFF2CAE = U16(sub_2AA64(0x16)) >> 6`, stored at `0x25388` and `0x25398` respectively. Physical signal identities and cadence remain unresolved.
+
+
+- **FFFFB2E4 state update:** `FND-000071` / `REC-000073` establish the conditional +2 / +24 neighbor-state update in `sub_65604` and the guarded ROM `0x9190=0x00C8` fallback in `sub_64B5C`. The serial/pointer-mediated `sub_5D2AC` destination path remains open; no physical semantics or XML change.
