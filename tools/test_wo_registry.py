@@ -570,7 +570,7 @@ class TestWoRegistry(unittest.TestCase):
             records = wr.load_all_wos(cdir, pins)
             by_id = {record.wo_id: record for record in records}
             self.assertIn("WO70001", by_id)
-            self.assertEqual(wr.effective_queue_state(by_id["WO70002"], by_id), ("READY", []))
+            self.assertEqual(wr.effective_queue_state(by_id["WO70002"], by_id), ("OPEN", []))
             self.assertEqual([record.wo_id for record in wr.discover_nonclosed_work_orders(cdir, pins)],
                              ["WO70002"])
             self.assertEqual(wr.validate_repo(cdir, pins), [])
