@@ -1,0 +1,2 @@
+item	address_or_pc	verified_value	interpretation	status
+UNM_082	0x09661–0x09663 (full object 0x09660–0x09663)	U16_BE[0x09660]=0x0038; U16_BE[0x09662]=0x0038; donor 0x0046/0x0046	Actual reads sub_A0946@0xA0B7C/@0xA0BAA/@0xA0C1A and sub_A1090@0xA1180; pointer literals A0D48/A0D4C/A1260 are not reads; thresholds <<16 compare to U32[FFFFA6DC]	CONFIRMED
