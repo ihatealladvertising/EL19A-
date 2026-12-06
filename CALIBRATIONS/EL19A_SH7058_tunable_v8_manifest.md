@@ -262,3 +262,25 @@ The three ignition maps `0x09B2E/0x09C2E/0x09DAE` retain the full-byte reversibl
 **Limits preserved:** the EL19A target uses both vectors in reciprocal lookup directions; V8 retains both linked table views rather than describing either vector as axis-only. Query producers, first meaningful response consumers and actuator/physical endpoint remain unresolved. WO90209 reports only the 0x10EEA first call prefix; WO90212 reports only the 0x1100A first call prefix. The 32-point full extents and exact payload identities come from the independent WO65324 crosswalk and Stage-3 target inventory; neither Tier-A report is overclaimed for the other addresses. No M4R EMS3110 lead is used.
 
 Evidence dossier: `EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md`.
+
+
+## Current-main inventory and validation — throttle-flow family promotion
+
+**V8 XML blob:** `6f8d15630a7362ff465d9256b2bf40cd55d35de9`  
+**Promotion dossier blob:** `547de1d451e222b2f2d0111ba3e1074264e80e07`  
+**Validation commit:** `4bc15221d3f7e40b40c00265b2a57c63bbecea61`
+
+| Measure | V7 baseline | V8 current |
+|---|---:|---:|
+| Calibration roots | 321 | 323 |
+| Child axes | 348 | 350 |
+| Inline scaling elements | 669 | 673 |
+| Raw-scaled roots | 311 | 305 |
+| Non-raw-scaled roots | 10 | 18 |
+| [P]/consensus roots | — | 79 |
+| [P]/consensus raw-scaled | — | 70 |
+| [P]/consensus non-raw-scaled | — | 9 |
+
+The four additional non-raw roots are the reciprocal throttle-flow potential family: `0x10EEA`, `0x10F2A`, `0x1100A`, and `0x1104A`. Their target geometry and payload bytes were unchanged. All four JSON provenance records keep `is_target_proof=false`.
+
+**Validation:** EL19A Tunable V8 run **47696061832 — SUCCESS**; Work-Order Metadata Validation run **47696061779 — SUCCESS**; Inbound Reference Audit run **47696061792 — SUCCESS**. The exact XML audit returned **323 roots / 350 axes / errors=0 / swapped=0 / valid=True**. The exporter regression test and work-order registry validation passed.

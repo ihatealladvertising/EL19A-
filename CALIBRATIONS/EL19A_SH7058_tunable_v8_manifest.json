@@ -19,17 +19,17 @@
   },
   "output": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8.xml",
-    "git_blob_sha": "PENDING_NEW_XML_BLOB"
+    "git_blob_sha": "6f8d15630a7362ff465d9256b2bf40cd55d35de9"
   },
   "structural_counts": {
     "calibration_roots": 323,
     "axes": 350,
     "inline_scaling_elements": 673,
-    "raw_scaled_roots": 309,
-    "non_raw_scaled_roots": 14,
-    "consensus_or_provisional_roots": 75,
+    "raw_scaled_roots": 305,
+    "non_raw_scaled_roots": 18,
+    "consensus_or_provisional_roots": 79,
     "consensus_or_provisional_raw_scaled_roots": 70,
-    "consensus_or_provisional_non_raw_scaled_roots": 5
+    "consensus_or_provisional_non_raw_scaled_roots": 9
   },
   "change_set": {
     "xmlid_updated_from": "EL19A_8CMCKRN5_SH7058_TUNABLE_V7",
@@ -1342,7 +1342,8 @@
         "first meaningful downstream consumer",
         "physical response/actuator endpoint"
       ],
-      "integration_disposition": "Tier-B [P] same-architecture SH7058 consensus display scaling; retain reciprocal role; not target proof"
+      "integration_disposition": "Tier-B [P] same-architecture SH7058 consensus display scaling; retain reciprocal role; not target proof",
+      "evidence_git_blob_sha": "547de1d451e222b2f2d0111ba3e1074264e80e07"
     },
     {
       "address": "0x1100A",
@@ -1404,7 +1405,8 @@
         "first meaningful downstream consumer",
         "physical response/actuator endpoint"
       ],
-      "integration_disposition": "Tier-B [P] same-architecture SH7058 consensus display scaling; preserve raw geometry and reciprocal link; not target proof"
+      "integration_disposition": "Tier-B [P] same-architecture SH7058 consensus display scaling; preserve raw geometry and reciprocal link; not target proof",
+      "evidence_git_blob_sha": "547de1d451e222b2f2d0111ba3e1074264e80e07"
     },
     {
       "address": "0x10F2A",
@@ -1463,7 +1465,8 @@
         "first meaningful downstream consumer",
         "physical response/actuator endpoint"
       ],
-      "integration_disposition": "Tier-B [P] same-architecture SH7058 consensus display scaling; retain reciprocal role; not target proof"
+      "integration_disposition": "Tier-B [P] same-architecture SH7058 consensus display scaling; retain reciprocal role; not target proof",
+      "evidence_git_blob_sha": "547de1d451e222b2f2d0111ba3e1074264e80e07"
     },
     {
       "address": "0x1104A",
@@ -1523,7 +1526,8 @@
         "first meaningful downstream consumer",
         "physical response/actuator endpoint"
       ],
-      "integration_disposition": "Tier-B [P] same-architecture SH7058 consensus display scaling; preserve raw geometry and reciprocal link; not target proof"
+      "integration_disposition": "Tier-B [P] same-architecture SH7058 consensus display scaling; preserve raw geometry and reciprocal link; not target proof",
+      "evidence_git_blob_sha": "547de1d451e222b2f2d0111ba3e1074264e80e07"
     }
   ],
   "promotion_record": {
@@ -1581,7 +1585,7 @@
         "confidence": "same-architecture V6/Juke SH7058 A2L consensus with EL19A exact target payload and sub_22FAC role correspondence",
         "is_target_proof": false,
         "report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
-        "report_git_blob_sha": "PENDING_REPORT_BLOB"
+        "report_git_blob_sha": "547de1d451e222b2f2d0111ba3e1074264e80e07"
       },
       {
         "address": "0x10F2A",
@@ -1592,7 +1596,7 @@
         "confidence": "same-architecture V6/Juke SH7058 A2L consensus with EL19A exact target payload and sub_22FAC role correspondence",
         "is_target_proof": false,
         "report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
-        "report_git_blob_sha": "PENDING_REPORT_BLOB"
+        "report_git_blob_sha": "547de1d451e222b2f2d0111ba3e1074264e80e07"
       },
       {
         "address": "0x1100A",
@@ -1603,7 +1607,7 @@
         "confidence": "same-architecture V6/Juke SH7058 A2L consensus with EL19A exact target payload and sub_22FAC role correspondence",
         "is_target_proof": false,
         "report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
-        "report_git_blob_sha": "PENDING_REPORT_BLOB"
+        "report_git_blob_sha": "547de1d451e222b2f2d0111ba3e1074264e80e07"
       },
       {
         "address": "0x1104A",
@@ -1614,7 +1618,7 @@
         "confidence": "same-architecture V6/Juke SH7058 A2L consensus with EL19A exact target payload and sub_22FAC role correspondence",
         "is_target_proof": false,
         "report": "EVIDENCE/EL19A_V8_THROTTLE_FLOW_POTENTIAL_PROMOTION_V1.md",
-        "report_git_blob_sha": "PENDING_REPORT_BLOB"
+        "report_git_blob_sha": "547de1d451e222b2f2d0111ba3e1074264e80e07"
       }
     ],
     "reason": "The active Dec 5 Shift Tier-B rule promotes convergent same-architecture SH7058 consensus scalings in the working XML while retaining is_target_proof=false. This checkpoint promotes the V6/X12C COMP_0245 raw-minus-64 degree convention to the structurally corresponding EL19A 16x16 ignition-family maps as a provisional display only; target actuator semantics and bit7 meaning remain unresolved.",
@@ -1721,11 +1725,11 @@
       "swapped": 0,
       "valid": true
     },
-    "status": "PENDING",
-    "metadata_validation_run_id": 47694233970,
+    "status": "PASS",
+    "metadata_validation_run_id": 47696061779,
     "metadata_validation_status": "PASS",
-    "last_successful_run_id": 47694233857,
-    "last_successful_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47694233857",
+    "last_successful_run_id": 47696061832,
+    "last_successful_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47696061832",
     "last_successful_result": {
       "target_rom_bytes": 1048576,
       "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
@@ -1739,16 +1743,16 @@
       "romraider_xml_export_unittests": "PASS",
       "work_order_registry_validation": "PASS"
     },
-    "last_successful_commit": "b8e6c19d1103fadbf71cb2aec058a25abe02fe08",
-    "last_successful_xml_blob": "33f995d41f6b94c2b0a39ce4da43b4d2b1159696",
+    "last_successful_commit": "4bc15221d3f7e40b40c00265b2a57c63bbecea61",
+    "last_successful_xml_blob": "6f8d15630a7362ff465d9256b2bf40cd55d35de9",
     "notes": "Run 47672024072 validates the current V8 XML. The first M4R-source audit flagged 14 orientation mismatches; the V8-normalized reader source reconciles the 14 records, and the two true X/Y errors were corrected using WO90091 evidence.",
     "previous_successful_run_id": 47675287491,
     "previous_successful_xml_blob": "57c5057010b016c848c236ccd24cb1b21fbe9039",
-    "current_xml_blob": "PENDING_NEW_XML_BLOB",
-    "note": "The prior PASS applies to XML blob 33f995d41f6b94c2b0a39ce4da43b4d2b1159696. The new four-object throttle-flow consensus increment requires the mandatory V8 audit, exporter regression and work-order registry validation.",
+    "current_xml_blob": "6f8d15630a7362ff465d9256b2bf40cd55d35de9",
+    "note": "PASS applies to exact V8 XML blob 6f8d15630a7362ff465d9256b2bf40cd55d35de9 on commit 4bc15221d3f7e40b40c00265b2a57c63bbecea61. V8 run 47696061832 passed ROM identity, xml-audit, errors=0/swapped=0/valid=True enforcement, exporter tests and registry; metadata run 47696061779 and inbound-reference audit 47696061792 also succeeded.",
     "last_successful_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47676481700",
-    "validated_commit": "b8e6c19d1103fadbf71cb2aec058a25abe02fe08",
-    "validated_xml_blob": "33f995d41f6b94c2b0a39ce4da43b4d2b1159696",
+    "validated_commit": "4bc15221d3f7e40b40c00265b2a57c63bbecea61",
+    "validated_xml_blob": "6f8d15630a7362ff465d9256b2bf40cd55d35de9",
     "xml_audit": {
       "tables": 323,
       "axes": 350,
@@ -1764,7 +1768,9 @@
       "command": "python3 tools/wo_registry.py validate",
       "result": "PASS"
     },
-    "audit_artifact_id": 15999355986
+    "audit_artifact_id": 15999355986,
+    "inbound_reference_audit_run_id": 47696061792,
+    "inbound_reference_audit_status": "PASS"
   },
   "reader_source": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json",
