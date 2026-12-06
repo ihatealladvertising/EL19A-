@@ -7,7 +7,7 @@
 
 ## Scope
 
-A fresh read of `CONTROL/WO90146.md` through `CONTROL/WO90219.md` identified 16 closed Tier-A traces at intake time: WO90147, WO90154, WO90155–WO90167, and WO90182. Their trace reports were read back from `main`. Fourteen reports newly closed after the initial V8 bridge (WO90155–WO90167 and WO90182) were added as comments at their corresponding existing V8 raw roots. WO90147 and WO90154 were already represented by V8 comments. Open and in-progress records remain unchanged and were not used as blockers.
+The initial V8 bridge contained 16 closed Tier-A traces: WO90147, WO90154, WO90155–WO90167, and WO90182. A later live read through the latest verified main snapshot before this increment, `fa7817c2bd99e961bd49a177fe3952d94cb83bce`, found 18 additional CLOSED Tier-A WOs with final trace reports: WO90151–WO90153 and WO90205–WO90219. All 34 closed report/WO pairs were read back from `main`. WO90216 is included only from its final CLOSED report blob; its earlier IN_PROGRESS draft was superseded. Reports attached to still-IN_PROGRESS WOs are not ingested. No Tier-A lifecycle or owner fields were changed.
 
 ## Intake matrix
 
@@ -56,3 +56,55 @@ No cell scaling, axis value, geometry, category or functional label was changed 
 | WO90182 | `EVIDENCE/EL19A_WO90182_TRACE_V1.md` | `b22963ea123aab52bd81c385d84b4ed43919f2ab` |
 
 All listed evidence blobs and closed WO statuses were read back from `main`. The work-order files, evidence reports and local-worker lifecycle fields were not modified by this intake.
+
+## Additional closed Tier-A trace intake — latest main snapshot
+
+**Verified source head before integration:** `fa7817c2bd99e961bd49a177fe3952d94cb83bce`  
+**Closed report count:** 34 total (16 previously ingested + 18 additional reports below).  
+**Disposition:** RECORD_ONLY. These notes add reader/caller/paired-table facts only. No local Tier-A agent edited XML, and no engineering units or physical semantics are assigned by this intake.
+
+| WO | Root(s) covered by the published report | Target-side result / reader relationship | Remaining boundary |
+|---|---|---|---|
+| WO90151 | `0x0E434`, `0x0E43C` | `sub_449C2`: `0x0E434` through `sub_22DF8`, query from `FFFF8494 >> 7` with saturation; companion `0x0E43C` through `sub_22E10`, query `FFFF859C+0x0D`. Results stored at `FFFF105E/FFFF105F`, feed product and `FFFF1C78/FFFF1D99.bit6` logic | Physical function and units unresolved; `0x0E43C` remains CONST quarantined |
+| WO90152 | `0x0E4CC` | `sub_4F6DE` reads via `sub_22DF8` using `FFFF859C+0x0D`; result at `FFFF1090` participates in `FFFF1D99+0x07.bit7` gate path | Physical meaning and units unresolved |
+| WO90153 | `0x0E520`, `0x0EEDE` | Both passed to `sub_22EFC`; query/base pointers `0x0E032` and `0x0E04A`; results flow to later lookup or `FFFF2150+0x798` compare/branch | Physical meaning and query units unresolved |
+| WO90205 | `0x10BC8`, `0x10BD8` | `sub_22F54` uses `0x10BC8` as r4 and `0x10BD8` as r5 breakpoint vector at `0x6C050`; alternate call at `0xC07C4`; reported breakpoints are 100..1600 ascending | Output semantics / physical unit unresolved; `0x10BD8` title corrected from NON-MONOTONIC to MONOTONIC BREAKPOINT VECTOR |
+| WO90206 | `0x10BE8` | Passed with `0x0FB68` to `sub_22F80` at `0xA3E6C` and `0xA4944`; query includes `FFFF247E` and a computed/clamped alternate | Report lists eight UWORDs / 16 bytes while V8 declares 16 points; full extent and physical domain unresolved |
+| WO90207 | `0x10D6A` (paired `0x10BB8`) | `sub_22F54` at `0x6C24E`, `r4=0x10D6A`, `r5=0x10BB8`, query UWORD `FFFF1444`; result stored to `FFFF14C0` | Physical units unresolved |
+| WO90208 | `0x10ECA` (paired `0x105DC`) | `sub_22F80` at `0x7006C`; query UWORD `FFFF854A`; result temp is blended with sibling `0x10EAA` into `FFFF2922/24` | Report lists 8 UWORD / 16-byte excerpt while V8 declares 16 points; full extent unresolved |
+| WO90209 | `0x10EEA` | Four `sub_22FAC` callsites (`0x68F40`, `0x69046`, `0x6B19A`, `0x6FBBE`) with r4/r5 role varying; direct UWORD reads at +`0x3E` | Report title also names `0x10F2A`, but its final trace report establishes `0x10EEA` only; 8-value payload excerpt vs 32-point V8 object, full extent unresolved |
+| WO90210 | `0x10F6A` (paired `0x112EA`) | `sub_22F54` at `0x591E4`, `r4=0x10F6A`, `r5=0x112EA`; query computed via multiply/shift; result at GBR+`0x7A` | Physical function and units unresolved |
+| WO90211 | `0x10FFA` | `sub_22E60` at `0xA8A36`; byte query shifted left eight; result stored at `FFFF2B4C` and compared with `FFFF149C` | Physical function and units unresolved |
+| WO90212 | `0x1100A` | Main-table argument r4 to `sub_22FAC` at `0x68AA8`, `0x6B19E`, `0x6FBBE`; paired with `0x10EEA` in two paths; direct reads at +`0x3E` | Eight UWORD / 16-byte excerpt vs 32-point V8 object; extent and semantics unresolved |
+| WO90213 | `0x128FE` | Seven callsites to `sub_2319C`, plus direct indexed read; final WO90216 confirms paired use with `0x12D58` in the same seven-call family | Eight UWORD / 16-byte excerpt vs 32-point V8 object; no axis orientation or physical units assigned; grouped WO title's `0x12C7E/0x12CBE` not established by this report |
+| WO90214 | `0x12A2E` | All-zero first 8 UWORDs (16 bytes) passed as r4 to `sub_23128` at `0x680A2`; byte query shifted left eight; result at `FFFF1728` | Current V8 object declares 16 points; report covers first 8 only; physical role / full extent unresolved |
+| WO90215 | `0x12B5E` (paired `0x12B7E`) | `sub_23170` at `0x701AC`, `r4=0x12B5E`, `r5=0x12B7E`, query UWORD `FFFF84D4+0x16`; 12B5E bytes match 10ECA and 12B7E bytes match 105DC | Alias vs separate copy unresolved; report lists 8 UWORD / 16-byte excerpt vs 16-point V8 object |
+| WO90216 | `0x12D58` (paired `0x128FE`) | Final CLOSED report confirms seven `sub_2319C` callsites; r4/r5 roles swap across paths | Report describes eight UWORDs / 16-byte prefix while V8 declares 32 points; main/breakpoint role, query producers, downstream meaning and units unresolved |
+| WO90217 | `0x14EE2` | `sub_22EFC` at `0x55546`; input query UWORD `FFFF85B2` shifted right one; output stored at `FFFF8ACA`, consumed by `sub_55518` | Physical function and query domain unresolved |
+| WO90218 | `0x154D0` | UBYTE vector [34,47,60,120,160,160,160,160] read through `sub_22DF8` at `0x98586`; output drives branch comparison, no post-call RAM write | Axis/function unresolved; resolver OBD joins not target proof |
+| WO90219 | `0x154D8` | UBYTE vector [22,28,35,60,80,80,80,80] read through `sub_22DF8` at `0x98948`; output feeds compare/bit tests, no post-call RAM write | Axis/function unresolved; OBD PID 0x11/0x47 joins are resolver-only, not target proof |
+
+### Evidence blob pins for the additional 18 reports
+
+| WO | Report | Git blob SHA |
+|---|---|---|
+| WO90151 | `EVIDENCE/EL19A_WO90151_TRACE_V1.md` | `dc73d098c83903da51353543abf4c1f616ae4bdc` |
+| WO90152 | `EVIDENCE/EL19A_WO90152_TRACE_V1.md` | `6b663415d6058282b43396c1173112bd745c3d7f` |
+| WO90153 | `EVIDENCE/EL19A_WO90153_TRACE_V1.md` | `56533d101fa0a8548b01af8c4e6904d80bd761c3` |
+| WO90205 | `EVIDENCE/EL19A_WO90205_TRACE_V1.md` | `b10fca1a854130103fa189a17e77612602452591` |
+| WO90206 | `EVIDENCE/EL19A_WO90206_TRACE_V1.md` | `269949cf748ddee7fb0430671a9333caa9d7f87e` |
+| WO90207 | `EVIDENCE/EL19A_WO90207_TRACE_V1.md` | `89285e86698f6b54478e15d79aa8d3cf3c216bdd` |
+| WO90208 | `EVIDENCE/EL19A_WO90208_TRACE_V1.md` | `254b6a0cb87cdb6fe19b56f19a31c0adb2e57892` |
+| WO90209 | `EVIDENCE/EL19A_WO90209_TRACE_V1.md` | `c8f1e26a7ed69b9c6be0fb4f536088390d165240` |
+| WO90210 | `EVIDENCE/EL19A_WO90210_TRACE_V1.md` | `2b8f92c0581aa78213ec480704ff35f732836001` |
+| WO90211 | `EVIDENCE/EL19A_WO90211_TRACE_V1.md` | `52a2eb9443e01a01aaa1b8c505cf46562033d85b` |
+| WO90212 | `EVIDENCE/EL19A_WO90212_TRACE_V1.md` | `54798743fd0c13d50d8a3337079bfd1541f5712d` |
+| WO90213 | `EVIDENCE/EL19A_WO90213_TRACE_V1.md` | `5533cc80b2fba2fa718a35539f34af54a46c02a0` |
+| WO90214 | `EVIDENCE/EL19A_WO90214_TRACE_V1.md` | `1d93cd150a1f5264c8ca464fc2427d2a213e2928` |
+| WO90215 | `EVIDENCE/EL19A_WO90215_TRACE_V1.md` | `1c2ddacdb734530f30f621a2755b342d0e9b0e86` |
+| WO90216 | `EVIDENCE/EL19A_WO90216_TRACE_V1.md` | `de53891883053fcbf35dbf53647d8df73aabbc82` |
+| WO90217 | `EVIDENCE/EL19A_WO90217_TRACE_V1.md` | `88370affb02d452422944d9b813ccdef23a1488b` |
+| WO90218 | `EVIDENCE/EL19A_WO90218_TRACE_V1.md` | `e30a834f380a990481086c01e1950972d2519847` |
+| WO90219 | `EVIDENCE/EL19A_WO90219_TRACE_V1.md` | `d2e9560be651fa04f24b68829425f7d3bf9a3584` |
+
+**Lifecycle protection:** all 34 listed closed work orders were read back as CLOSED. WO90146/WO90148/WO90149 remain IN_PROGRESS despite their report files; WO90216 is included only from its final CLOSED report. No Tier-A work-order status, owner, assignment, or local RECORD_ONLY/no-XML instruction was edited.

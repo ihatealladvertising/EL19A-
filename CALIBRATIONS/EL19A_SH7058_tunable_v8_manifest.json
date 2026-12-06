@@ -19,7 +19,7 @@
   },
   "output": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8.xml",
-    "git_blob_sha": "5887ca08b5886cf094f8a78165fe12b46a465f52"
+    "git_blob_sha": "57c5057010b016c848c236ccd24cb1b21fbe9039"
   },
   "structural_counts": {
     "calibration_roots": 323,
@@ -39,7 +39,28 @@
     "table_cell_conversions_changed": false,
     "evidence_comments_added": [
       "0x083B8 / WO90147",
-      "0x0E590 / WO90154"
+      "0x0E590 / WO90154",
+      "0x0E434",
+      "0x0E43C",
+      "0x0E4CC",
+      "0x0E520",
+      "0x0EEDE",
+      "0x10BC8",
+      "0x10BD8",
+      "0x10BE8",
+      "0x10D6A",
+      "0x10ECA",
+      "0x10EEA",
+      "0x10F6A",
+      "0x10FFA",
+      "0x1100A",
+      "0x128FE",
+      "0x12A2E",
+      "0x12B5E",
+      "0x12D58",
+      "0x14EE2",
+      "0x154D0",
+      "0x154D8"
     ],
     "axis_assignment_changes": [
       {
@@ -108,7 +129,16 @@
     "newly_added_target_roots": [
       "0x0EDA0",
       "0x0F02C"
-    ]
+    ],
+    "title_changes": [
+      {
+        "address": "0x10BD8",
+        "from": "[NON-MONOTONIC]",
+        "to": "[MONOTONIC BREAKPOINT VECTOR]",
+        "basis": "WO90205 target UWORD payload 100..1600, strictly increasing"
+      }
+    ],
+    "trace_ingestion_only": true
   },
   "tier_model": {
     "tier_a": {
@@ -136,6 +166,26 @@
         "status": "OPEN",
         "focus": "VTC/MAF and CVT pruning"
       }
+    },
+    "WO90220": {
+      "status": "IN_PROGRESS",
+      "owner": "chatgpt-integrator-wo90220-20261206",
+      "focus": "V8 integration and consensus promotion"
+    },
+    "WO90221": {
+      "status": "CLOSED",
+      "owner": "chatgpt-integrator-wo90221-20261206",
+      "focus": "Fuel, K-mult and injector latency — bounded complete"
+    },
+    "WO90222": {
+      "status": "IN_PROGRESS",
+      "owner": "chatgpt-integrator-wo90222-20261206",
+      "focus": "Rev/speed limiters and 97 EL13A-diff scalars"
+    },
+    "WO90223": {
+      "status": "OPEN",
+      "owner": "",
+      "focus": "VTC/MAF and CVT applicability pruning"
     }
   },
   "evidence_provenance": [
@@ -471,6 +521,313 @@
         "downstream meaning of published values"
       ],
       "is_target_proof": true
+    },
+    {
+      "work_order": "WO90151",
+      "addresses": [
+        "0x0E434",
+        "0x0E43C"
+      ],
+      "evidence_path": "EVIDENCE/EL19A_WO90151_TRACE_V1.md",
+      "evidence_git_blob_sha": "dc73d098c83903da51353543abf4c1f616ae4bdc",
+      "established": "sub_449C2: 0x0E434 via sub_22DF8 with saturated (FFFF8494 >> 7) query; 0x0E43C via sub_22E10 with FFFF859C+0x0D; results FFFF105E/FFFF105F feed product and FFFF1C78/FFFF1D99 bit path",
+      "unresolved": [
+        "physical function",
+        "query engineering units",
+        "full downstream semantics"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; XML comment only; no functional name/unit/axis conversion promotion"
+    },
+    {
+      "work_order": "WO90152",
+      "addresses": [
+        "0x0E4CC"
+      ],
+      "evidence_path": "EVIDENCE/EL19A_WO90152_TRACE_V1.md",
+      "evidence_git_blob_sha": "6b663415d6058282b43396c1173112bd745c3d7f",
+      "established": "sub_4F6DE calls sub_22DF8 with UBYTE FFFF859C+0x0D; result stored FFFF1090 and feeds FFFF1D99+0x07 bit path",
+      "unresolved": [
+        "physical function",
+        "query units",
+        "meaning of downstream gate"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; XML comment only; no functional name/unit/axis conversion promotion"
+    },
+    {
+      "work_order": "WO90153",
+      "addresses": [
+        "0x0E520",
+        "0x0EEDE"
+      ],
+      "evidence_path": "EVIDENCE/EL19A_WO90153_TRACE_V1.md",
+      "evidence_git_blob_sha": "56533d101fa0a8548b01af8c4e6904d80bd761c3",
+      "established": "sub_22EFC reads with query/base pointers 0x0E032 and 0x0E04A; results used in later lookup / FFFF2150+0x798 compare",
+      "unresolved": [
+        "physical meaning",
+        "query units",
+        "complete downstream sinks"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; XML comment only; no functional name/unit/axis conversion promotion"
+    },
+    {
+      "work_order": "WO90205",
+      "addresses": [
+        "0x10BC8",
+        "0x10BD8"
+      ],
+      "evidence_path": "EVIDENCE/EL19A_WO90205_TRACE_V1.md",
+      "evidence_git_blob_sha": "b10fca1a854130103fa189a17e77612602452591",
+      "established": "sub_22F54 call 0x6C050 pairs r4=0x10BC8 with r5=0x10BD8; second call 0xC07C4 uses computed query; 0x10BD8 target values 100..1600 increase",
+      "unresolved": [
+        "physical output meaning",
+        "breakpoint physical units",
+        "complete callpath semantics"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; XML comment only; no functional name/unit/axis conversion promotion"
+    },
+    {
+      "work_order": "WO90206",
+      "addresses": [
+        "0x10BE8"
+      ],
+      "evidence_path": "EVIDENCE/EL19A_WO90206_TRACE_V1.md",
+      "evidence_git_blob_sha": "269949cf748ddee7fb0430671a9333caa9d7f87e",
+      "established": "sub_22F80 calls at 0xA3E6C/0xA4944 pass 0x10BE8 and 0x0FB68 with direct/computed queries; report lists 8 UWORD prefix",
+      "unresolved": [
+        "full table extent (report lists 8, XML declares 16)",
+        "physical role",
+        "query units"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; XML comment only; no functional name/unit/axis conversion promotion"
+    },
+    {
+      "work_order": "WO90207",
+      "addresses": [
+        "0x10D6A"
+      ],
+      "evidence_path": "EVIDENCE/EL19A_WO90207_TRACE_V1.md",
+      "evidence_git_blob_sha": "89285e86698f6b54478e15d79aa8d3cf3c216bdd",
+      "established": "sub_22F54 at 0x6C24E with r4=0x10D6A, r5=0x10BB8, query FFFF1444; result FFFF14C0",
+      "unresolved": [
+        "physical function",
+        "query domain",
+        "units"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; XML comment only; no functional name/unit/axis conversion promotion"
+    },
+    {
+      "work_order": "WO90208",
+      "addresses": [
+        "0x10ECA"
+      ],
+      "evidence_path": "EVIDENCE/EL19A_WO90208_TRACE_V1.md",
+      "evidence_git_blob_sha": "254b6a0cb87cdb6fe19b56f19a31c0adb2e57892",
+      "established": "sub_22F80 at 0x7006C with r4=0x10ECA, r5=0x105DC, query FFFF854A; temporary result blended with 0x10EAA lookup",
+      "unresolved": [
+        "full extent (report lists 8, XML declares 16)",
+        "physical function",
+        "query domain and units"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; XML comment only; no functional name/unit/axis conversion promotion"
+    },
+    {
+      "work_order": "WO90209",
+      "addresses": [
+        "0x10EEA"
+      ],
+      "evidence_path": "EVIDENCE/EL19A_WO90209_TRACE_V1.md",
+      "evidence_git_blob_sha": "c8f1e26a7ed69b9c6be0fb4f536088390d165240",
+      "established": "four sub_22FAC callsites with r4/r5 argument role varying; direct UWORD reads at +0x3E; final report covers 0x10EEA only",
+      "unresolved": [
+        "full extent (report lists 8, XML declares 32)",
+        "physical function and units",
+        "WO title companion 0x10F2A not covered"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; XML comment only; no functional name/unit/axis conversion promotion"
+    },
+    {
+      "work_order": "WO90210",
+      "addresses": [
+        "0x10F6A"
+      ],
+      "evidence_path": "EVIDENCE/EL19A_WO90210_TRACE_V1.md",
+      "evidence_git_blob_sha": "2b8f92c0581aa78213ec480704ff35f732836001",
+      "established": "sub_22F54 at 0x591E4 with r4=0x10F6A, r5=0x112EA, computed multiply/shift query; result GBR+0x7A",
+      "unresolved": [
+        "physical function",
+        "query units",
+        "sibling relationship to 0x10F7A"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; XML comment only; no functional name/unit/axis conversion promotion"
+    },
+    {
+      "work_order": "WO90211",
+      "addresses": [
+        "0x10FFA"
+      ],
+      "evidence_path": "EVIDENCE/EL19A_WO90211_TRACE_V1.md",
+      "evidence_git_blob_sha": "52a2eb9443e01a01aaa1b8c505cf46562033d85b",
+      "established": "sub_22E60 at 0xA8A36 with byte query shifted left eight; result FFFF2B4C and comparison to FFFF149C",
+      "unresolved": [
+        "physical function",
+        "query units",
+        "downstream semantics"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; XML comment only; no functional name/unit/axis conversion promotion"
+    },
+    {
+      "work_order": "WO90212",
+      "addresses": [
+        "0x1100A"
+      ],
+      "evidence_path": "EVIDENCE/EL19A_WO90212_TRACE_V1.md",
+      "evidence_git_blob_sha": "54798743fd0c13d50d8a3337079bfd1541f5712d",
+      "established": "three sub_22FAC callsites, r4 main table; in two paths paired with 0x10EEA; direct UWORD reads at +0x3E",
+      "unresolved": [
+        "full extent (report lists 8, XML declares 32)",
+        "physical output semantics",
+        "query producers"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; XML comment only; no functional name/unit/axis conversion promotion"
+    },
+    {
+      "work_order": "WO90213",
+      "addresses": [
+        "0x128FE"
+      ],
+      "evidence_path": "EVIDENCE/EL19A_WO90213_TRACE_V1.md",
+      "evidence_git_blob_sha": "5533cc80b2fba2fa718a35539f34af54a46c02a0",
+      "established": "seven sub_2319C callsites and direct indexed read; paired with 0x12D58 by final WO90216 readback",
+      "unresolved": [
+        "full extent (report lists 8, XML declares 32)",
+        "axis direction and physical units",
+        "grouped WO roots 0x12C7E/0x12CBE not traced"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; XML comment only; no functional name/unit/axis conversion promotion"
+    },
+    {
+      "work_order": "WO90214",
+      "addresses": [
+        "0x12A2E"
+      ],
+      "evidence_path": "EVIDENCE/EL19A_WO90214_TRACE_V1.md",
+      "evidence_git_blob_sha": "1d93cd150a1f5264c8ca464fc2427d2a213e2928",
+      "established": "all-zero eight-UWORD prefix passed to sub_23128 at 0x680A2; byte query shifted left eight; result FFFF1728",
+      "unresolved": [
+        "full extent (report lists 8, XML declares 16)",
+        "physical role",
+        "sibling relation to 0x12A0E"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; XML comment only; no functional name/unit/axis conversion promotion"
+    },
+    {
+      "work_order": "WO90215",
+      "addresses": [
+        "0x12B5E"
+      ],
+      "evidence_path": "EVIDENCE/EL19A_WO90215_TRACE_V1.md",
+      "evidence_git_blob_sha": "1c2ddacdb734530f30f621a2755b342d0e9b0e86",
+      "established": "sub_23170 at 0x701AC with r4=0x12B5E, r5=0x12B7E, query FFFF84D4+0x16; payload match to 0x10ECA / paired grid 0x105DC",
+      "unresolved": [
+        "full extent (report lists 8, XML declares 16)",
+        "logical alias vs copy",
+        "physical meaning and units"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; XML comment only; no functional name/unit/axis conversion promotion"
+    },
+    {
+      "work_order": "WO90216",
+      "addresses": [
+        "0x12D58"
+      ],
+      "evidence_path": "EVIDENCE/EL19A_WO90216_TRACE_V1.md",
+      "evidence_git_blob_sha": "de53891883053fcbf35dbf53647d8df73aabbc82",
+      "established": "seven sub_2319C callsites with 0x128FE; r4/r5 roles swap across paths; final report supersedes earlier IN_PROGRESS draft",
+      "unresolved": [
+        "full extent (report lists 8, XML declares 32)",
+        "main/breakpoint role",
+        "query domain and units"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; XML comment only; no functional name/unit/axis conversion promotion"
+    },
+    {
+      "work_order": "WO90217",
+      "addresses": [
+        "0x14EE2"
+      ],
+      "evidence_path": "EVIDENCE/EL19A_WO90217_TRACE_V1.md",
+      "evidence_git_blob_sha": "88370affb02d452422944d9b813ccdef23a1488b",
+      "established": "sub_22EFC at 0x55546; UWORD FFFF85B2 shifted right one; result written FFFF8ACA and consumed by sub_55518",
+      "unresolved": [
+        "physical function",
+        "query physical domain and units"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; XML comment only; no functional name/unit/axis conversion promotion"
+    },
+    {
+      "work_order": "WO90218",
+      "addresses": [
+        "0x154D0"
+      ],
+      "evidence_path": "EVIDENCE/EL19A_WO90218_TRACE_V1.md",
+      "evidence_git_blob_sha": "e30a834f380a990481086c01e1950972d2519847",
+      "established": "sub_22DF8 at 0x98586 with throttle-related RAM prechecks; return feeds branch compare, no post-call RAM write",
+      "unresolved": [
+        "physical function",
+        "query axis and units"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; XML comment only; no functional name/unit/axis conversion promotion"
+    },
+    {
+      "work_order": "WO90219",
+      "addresses": [
+        "0x154D8"
+      ],
+      "evidence_path": "EVIDENCE/EL19A_WO90219_TRACE_V1.md",
+      "evidence_git_blob_sha": "d2e9560be651fa04f24b68829425f7d3bf9a3584",
+      "established": "sub_22DF8 at 0x98948 with throttle-related RAM prechecks; return feeds compare/bit tests, no post-call RAM write; OBD joins are resolver-only",
+      "unresolved": [
+        "physical function",
+        "query axis and units",
+        "resolver OBD correlations are not target proof"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY trace facts; XML comment only; no functional name/unit/axis conversion promotion"
     }
   ],
   "promotion_record": {
@@ -544,7 +901,7 @@
   "validation": {
     "workflow_path": ".github/workflows/el19a-tunable-validation.yml",
     "required_commands": [
-      "python3 tools/nissan_sh705x_workbench.py xml-audit --xml CALIBRATIONS/EL19A_SH7058_tunable_v8.xml --rom \"$RUNNER_TEMP/VERSA_f501_pinned.bin\" --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json --json-out \"$RUNNER_TEMP/el19a-v8-xml-audit.json\"",
+      "python3 tools/nissan_sh705x_workbench.py xml-audit --xml CALIBRATIONS/EL19A_SH7058_tunable_v8.xml --rom \"$RUNNER_TEMP/VERSA_f501_pinned.bin\" --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json",
       "python3 -m unittest tools/test_romraider_xml_export.py",
       "python3 tools/wo_registry.py validate"
     ],
@@ -553,7 +910,7 @@
       "swapped": 0,
       "valid": true
     },
-    "status": "PASS",
+    "status": "PENDING_POST_INTAKE_CI",
     "metadata_validation_run_id": 47670118229,
     "metadata_validation_status": "PASS",
     "last_successful_run_id": 47672024072,
@@ -573,7 +930,11 @@
     },
     "last_successful_commit": "cc082a92eab151896052d21a1b6944fe3cef9c2c",
     "last_successful_xml_blob": "5887ca08b5886cf094f8a78165fe12b46a465f52",
-    "notes": "Run 47672024072 validates the current V8 XML. The first M4R-source audit flagged 14 orientation mismatches; the V8-normalized reader source reconciles the 14 records, and the two true X/Y errors were corrected using WO90091 evidence."
+    "notes": "Run 47672024072 validates the current V8 XML. The first M4R-source audit flagged 14 orientation mismatches; the V8-normalized reader source reconciles the 14 records, and the two true X/Y errors were corrected using WO90091 evidence.",
+    "previous_successful_run_id": 47672024072,
+    "previous_successful_xml_blob": "5887ca08b5886cf094f8a78165fe12b46a465f52",
+    "current_xml_blob": "57c5057010b016c848c236ccd24cb1b21fbe9039",
+    "note": "The prior PASS validates the previous V8 blob only. The current XML/WO intake increment requires its own main-push workflow run; no post-increment PASS is claimed yet."
   },
   "reader_source": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json",
@@ -583,7 +944,7 @@
   },
   "tier_a_trace_intake": {
     "report_path": "EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md",
-    "report_git_blob_sha": "bdb94054b5f89e47570df9f8d075eb53d1b99883",
+    "report_git_blob_sha": "6d082d9dc0108f7b2b9a438e04e5141957a7c7ce",
     "newly_ingested": [
       {
         "wo": "WO90155",
@@ -668,21 +1029,166 @@
         "root": "0x0F256",
         "evidence": "EVIDENCE/EL19A_WO90182_TRACE_V1.md",
         "sha": "b22963ea123aab52bd81c385d84b4ed43919f2ab"
+      },
+      {
+        "wo": "WO90151",
+        "root": "0x0E434 / 0x0E43C",
+        "evidence": "EVIDENCE/EL19A_WO90151_TRACE_V1.md",
+        "sha": "dc73d098c83903da51353543abf4c1f616ae4bdc"
+      },
+      {
+        "wo": "WO90152",
+        "root": "0x0E4CC",
+        "evidence": "EVIDENCE/EL19A_WO90152_TRACE_V1.md",
+        "sha": "6b663415d6058282b43396c1173112bd745c3d7f"
+      },
+      {
+        "wo": "WO90153",
+        "root": "0x0E520 / 0x0EEDE",
+        "evidence": "EVIDENCE/EL19A_WO90153_TRACE_V1.md",
+        "sha": "56533d101fa0a8548b01af8c4e6904d80bd761c3"
+      },
+      {
+        "wo": "WO90205",
+        "root": "0x10BC8 / 0x10BD8",
+        "evidence": "EVIDENCE/EL19A_WO90205_TRACE_V1.md",
+        "sha": "b10fca1a854130103fa189a17e77612602452591"
+      },
+      {
+        "wo": "WO90206",
+        "root": "0x10BE8",
+        "evidence": "EVIDENCE/EL19A_WO90206_TRACE_V1.md",
+        "sha": "269949cf748ddee7fb0430671a9333caa9d7f87e"
+      },
+      {
+        "wo": "WO90207",
+        "root": "0x10D6A",
+        "evidence": "EVIDENCE/EL19A_WO90207_TRACE_V1.md",
+        "sha": "89285e86698f6b54478e15d79aa8d3cf3c216bdd"
+      },
+      {
+        "wo": "WO90208",
+        "root": "0x10ECA",
+        "evidence": "EVIDENCE/EL19A_WO90208_TRACE_V1.md",
+        "sha": "254b6a0cb87cdb6fe19b56f19a31c0adb2e57892"
+      },
+      {
+        "wo": "WO90209",
+        "root": "0x10EEA",
+        "evidence": "EVIDENCE/EL19A_WO90209_TRACE_V1.md",
+        "sha": "c8f1e26a7ed69b9c6be0fb4f536088390d165240"
+      },
+      {
+        "wo": "WO90210",
+        "root": "0x10F6A",
+        "evidence": "EVIDENCE/EL19A_WO90210_TRACE_V1.md",
+        "sha": "2b8f92c0581aa78213ec480704ff35f732836001"
+      },
+      {
+        "wo": "WO90211",
+        "root": "0x10FFA",
+        "evidence": "EVIDENCE/EL19A_WO90211_TRACE_V1.md",
+        "sha": "52a2eb9443e01a01aaa1b8c505cf46562033d85b"
+      },
+      {
+        "wo": "WO90212",
+        "root": "0x1100A",
+        "evidence": "EVIDENCE/EL19A_WO90212_TRACE_V1.md",
+        "sha": "54798743fd0c13d50d8a3337079bfd1541f5712d"
+      },
+      {
+        "wo": "WO90213",
+        "root": "0x128FE",
+        "evidence": "EVIDENCE/EL19A_WO90213_TRACE_V1.md",
+        "sha": "5533cc80b2fba2fa718a35539f34af54a46c02a0"
+      },
+      {
+        "wo": "WO90214",
+        "root": "0x12A2E",
+        "evidence": "EVIDENCE/EL19A_WO90214_TRACE_V1.md",
+        "sha": "1d93cd150a1f5264c8ca464fc2427d2a213e2928"
+      },
+      {
+        "wo": "WO90215",
+        "root": "0x12B5E",
+        "evidence": "EVIDENCE/EL19A_WO90215_TRACE_V1.md",
+        "sha": "1c2ddacdb734530f30f621a2755b342d0e9b0e86"
+      },
+      {
+        "wo": "WO90216",
+        "root": "0x12D58",
+        "evidence": "EVIDENCE/EL19A_WO90216_TRACE_V1.md",
+        "sha": "de53891883053fcbf35dbf53647d8df73aabbc82"
+      },
+      {
+        "wo": "WO90217",
+        "root": "0x14EE2",
+        "evidence": "EVIDENCE/EL19A_WO90217_TRACE_V1.md",
+        "sha": "88370affb02d452422944d9b813ccdef23a1488b"
+      },
+      {
+        "wo": "WO90218",
+        "root": "0x154D0",
+        "evidence": "EVIDENCE/EL19A_WO90218_TRACE_V1.md",
+        "sha": "e30a834f380a990481086c01e1950972d2519847"
+      },
+      {
+        "wo": "WO90219",
+        "root": "0x154D8",
+        "evidence": "EVIDENCE/EL19A_WO90219_TRACE_V1.md",
+        "sha": "d2e9560be651fa04f24b68829425f7d3bf9a3584"
       }
     ],
-    "disposition": "All target facts are recorded in adjacent V8 comments. Raw cell scaling and unresolved physical semantics are preserved. No Tier-A work order status or owner was changed.",
-    "total_closed_at_scan": 16,
+    "disposition": "34 closed Tier-A reports folded by comment/provenance only; raw cell scaling, current geometry and unresolved units are preserved. WO90146/90148/90149 report files are excluded because their WOs remain IN_PROGRESS. WO90216 is represented only by its final CLOSED report.",
+    "total_closed_at_scan": 34,
     "previously_folded": [
       "WO90147",
       "WO90154"
     ],
-    "newly_ingested_count": 14,
-    "lifecycle_counts_at_scan": {
+    "newly_ingested_count": 32,
+    "initial_lifecycle_counts_at_first_bridge": {
       "closed": 16,
       "in_progress": 27,
       "open": 31,
       "total": 74
-    }
+    },
+    "latest_scan_main_head": "fa7817c2bd99e961bd49a177fe3952d94cb83bce",
+    "latest_closed_work_order_ids": [
+      "WO90147",
+      "WO90151",
+      "WO90152",
+      "WO90153",
+      "WO90154",
+      "WO90155",
+      "WO90156",
+      "WO90157",
+      "WO90158",
+      "WO90159",
+      "WO90160",
+      "WO90161",
+      "WO90162",
+      "WO90163",
+      "WO90164",
+      "WO90165",
+      "WO90166",
+      "WO90167",
+      "WO90182",
+      "WO90205",
+      "WO90206",
+      "WO90207",
+      "WO90208",
+      "WO90209",
+      "WO90210",
+      "WO90211",
+      "WO90212",
+      "WO90213",
+      "WO90214",
+      "WO90215",
+      "WO90216",
+      "WO90217",
+      "WO90218",
+      "WO90219"
+    ]
   },
   "tier_b_review": {
     "WO90221": {

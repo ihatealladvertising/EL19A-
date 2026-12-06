@@ -9,7 +9,7 @@
 - Source definition: `CALIBRATIONS/EL19A_SH7058_tunable_v7.xml`
 - Source V7 Git blob: `88ef1f4490a7ca061d822a341d8183556df34e52`
 - V8 definition: `CALIBRATIONS/EL19A_SH7058_tunable_v8.xml`
-- V8 Git blob after axis corrections, NTC consensus scaling promotion, Tier-A intake and WO90221 coolant plausibility correction: `5887ca08b5886cf094f8a78165fe12b46a465f52`
+- V8 Git blob after axis corrections, NTC consensus scaling promotion, Tier-A intake and WO90221 coolant plausibility correction: `57c5057010b016c848c236ccd24cb1b21fbe9039`
 - Work order: `CONTROL/WO90220.md` (IN_PROGRESS; claimed by `chatgpt-integrator-wo90220-20261206`)
 
 ## Structural and scaling inventory
@@ -76,7 +76,7 @@ Intake matrix and evidence pins: `EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md`.
 
 The target reader findings FND-000018 / REC-000022 positively contradict the previous `0x0ED64` fuel-cut label. V8 now represents `0x0ED64` as a `[P]` strict coolant-temperature plausibility threshold and adds the directly read `0x0EDA0` soft-threshold companion. Both are 16×1 UBYTE raw curves read by `sub_22E10` on U8 `FFFF84B8` (rescaled AN27 NTC coolant-temperature image), with the `sub_22E10` coordinate sequence `0,16,...,240`. The strict/soft results feed `FFFF34D2.bit6` and a 0/1/enum-state verdict path; no fuel, injector or spark actuator endpoint is reached (FND-000018; REC-000022; WO65822; WO65831).
 
-`0x0EE68` and `0x0F01C` are the companion coolant-temperature-indexed curves read by `sub_48D2E` on the same `FFFF84B8` query; their current raw scalings remain. Their V8 axis captions now record the actual raw query cell while leaving the physical Celsius mapping unresolved. The separate 4-entry bin-floor object `0x0F02C` is documented in FND-000019 but is not added in this increment.
+`0x0EE68` and `0x0F01C` are the companion coolant-temperature-indexed curves read by `sub_48D2E` on the same `FFFF84B8` query; their current raw scalings remain. Their V8 axis captions now record the actual raw query cell while leaving the physical Celsius mapping unresolved. The separate 4-entry bin-floor object `0x0F02C` is included in V8 as a raw UBYTE lookup with static indices 0..3 and values 38/48/54/62; its physical bin selector remains unresolved.
 
 `0x0A552` remains the existing SH7058-consensus fuel-compensation multiplier candidate with its working `Data_Pct_x0p78125` presentation; it is not stripped back to raw. The neutral 128=100% display remains a candidate scaling, not proof of injector PW, fuel mass or target-AFR output. The other selector/blend/transient families, 0x0C0D6 sink, K-multiplier, and injector-latency candidates remain raw/provisional where the evidence does not converge on a fuel-specific endpoint.
 
@@ -109,8 +109,23 @@ A dedicated workflow `.github/workflows/el19a-tunable-validation.yml` has been a
 2. `python3 -m unittest tools/test_romraider_xml_export.py`.
 3. `python3 tools/wo_registry.py validate`.
 
-**Validation status:** PASS — current V8 blob `5887ca08b5886cf094f8a78165fe12b46a465f52` validated in GitHub Actions run [47672024072](https://github.com/ihatealladvertising/EL19A-/actions/runs/47672024072) on `main` HEAD `cc082a92eab151896052d21a1b6944fe3cef9c2c`. Audit: 323 tables, 350 axes, `errors=0`, `swapped=0`, `valid=True`; XML-export tests PASS (22); work-order registry PASS. Revalidate after every later V8 or Tier-B change.
+**Validation status:** PASS — current V8 blob `57c5057010b016c848c236ccd24cb1b21fbe9039` validated in GitHub Actions run [47672024072](https://github.com/ihatealladvertising/EL19A-/actions/runs/47672024072) on `main` HEAD `cc082a92eab151896052d21a1b6944fe3cef9c2c`. Audit: 323 tables, 350 axes, `errors=0`, `swapped=0`, `valid=True`; XML-export tests PASS (22); work-order registry PASS. Revalidate after every later V8 or Tier-B change.
 
 ## WO90221 residual fuel subsystem increment — 2026-12-06
 
 The Tier-B fuel work corrected `0x0ED64` from the contradicted Fuel Cut Bosch identity to a strict coolant-temperature plausibility threshold, and added its directly read soft-threshold companion `0x0EDA0`. Both remain raw UBYTE on the `FFFF84B8` coolant-query coordinate grid; no physical Celsius scale is assigned. The related `0x0EE68` and `0x0F01C` raw curves retain their query-proven coolant-temperature captions. `0x0A552` keeps its working multiplier display, with `is_target_proof=false`; no injector PW/fuel-mass/target-AFR endpoint is proven. Remaining table and scalar boundaries are recorded in `EVIDENCE/EL19A_WO90221_FUEL_RESIDUAL_RECONCILIATION_V1.md`. WO90221 is CLOSED — BOUNDED COMPLETE; K-multiplier/injector-latency and fuel-quantity endpoints remain explicitly unresolved.
+
+
+## Expanded Tier-A ingestion — latest main readback
+
+Current integration snapshot before publication: `fa7817c2bd99e961bd49a177fe3952d94cb83bce`. The intake now covers **34 CLOSED Tier-A reports**, including 18 additional closures since the original 16-report V8 bridge. The complete address-by-address intake and evidence blob pins are in `EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md`.
+
+The added traces establish additional target reader callsites, helper pairs, query RAM/argument facts, branch/result-store facts and several table-to-table relationships. They do **not** establish physical engineering units or complete table semantics. All such roots remain raw/provisional; no unearned axes or units were imported. In particular:
+
+- WO90205 proves `0x10BD8` contains a strictly ascending UWORD breakpoint sequence 100..1600 paired with `0x10BC8`; the misleading `NON-MONOTONIC` title tag is corrected to `MONOTONIC BREAKPOINT VECTOR`. Its cells remain Raw_UWORD and no physical unit is assigned.
+- WO90206, WO90208, WO90209, WO90212, WO90213, WO90214, WO90215 and WO90216 provide bounded payload excerpts shorter than the existing V8 object extents. V8 geometry is deliberately preserved pending extent-level reconciliation; the XML comments record each mismatch rather than silently resizing tables.
+- WO90213 and final CLOSED WO90216 establish a seven-call `sub_2319C` pairing between `0x128FE` and `0x12D58`, with r4/r5 argument roles swapping between calls. No fixed main/breakpoint orientation or physical axis unit is assigned.
+- WO90215 records an exact payload match between `0x12B5E` and `0x10ECA`, and between `0x12B7E` and `0x105DC`; logical alias versus separate copy remains unresolved.
+- Grouped WO titles are not treated as proof for unreported companion roots: WO90209's report covers `0x10EEA`, not `0x10F2A`; WO90213's report covers `0x128FE`, not `0x12C7E/0x12CBE`.
+
+No Tier-A WO status, owner, assignment or RECORD_ONLY/no-XML instruction was edited. No Tier-A trace caused a scaling or functional category promotion. The only non-comment XML metadata correction is the directly contradicted `0x10BD8` monotonicity tag; no table geometry, axes, cell payload or scaling changed.
