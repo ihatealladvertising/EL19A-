@@ -1,0 +1,2 @@
+table_id	address	count	storage	el19a_bytes	el13a_bytes	reader	call_pc	helper	query_source	query_path	result_ram	result_store_pc	first_consumer	final_sink	effect	confidence
+UNM_120	0x0ED8C	16	UBYTE	00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00	00 00 00 00 00 1B A4 A6 A6 A6 A6 A6 A6 A6 A6 A6	sub_3BC68	0x3BE84	sub_22E10	U8[FFFF1C71]	if zero q=0; else sub_21BE4 with mode-selected R0/R1; cap 255	FFFF1C26 UBYTE	0x3BE8E	0x3BF7E conditional read	FFFF85D8 UWORD at 0x3BFA6	zero vector => FFFF1B9C=0; FFFF85D8=U8[FFFF1C71]*64	HIGH mechanics; physical meaning unresolved
