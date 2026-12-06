@@ -179,6 +179,7 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 | `FND-000045` | WO90043; Stage-16 LST `sub_5CAE4`/`sub_5CB74`, `sub_22E60`, data block `0x10C18` | 0x10C28–0x10C37 is eight UWORD zeros read through both helper and direct-index paths; helper contributes zero, direct-index subtraction is a no-op; non-tunable constant vector. |
 | `REC-000048` | FND-000045; Stage-16 target LST; V7 XML | Adds 0x10C28 as an 8×1 raw UWORD vector under System & Non-Tunable // Constant Surfaces with static index 0–7; no physical semantics. |
 | `FND-000045` | WO90043; Stage-16 LST `sub_441B0` at `0x4421E–0x4427E`; `sub_20DCE` 40-byte snapshot copy; WO65060 `sub_22DF8` contract | `0x0E848` / `0x0E858` are separate branch-selected 8×1 UBYTE vectors queried by `U8[FFFF85A8]` on the implicit 0..224/32 grid; result is sign-extended, offset by −128 and staged at `FFFF1237`, then consumed in correction arithmetic producing `FFFF1239` and `FFFF1D38`; raw/provisional, physical identity unresolved. |
+| `FND-000046` | WO90043; Stage-16 LST `sub_5ADE8` at `0x5AE4C–0x5AE88`, `0x5AF18–0x5AF3A`; `sub_22EFC` / `sub_233CC` / `sub_231C8`; `UNM_126–UNM_132` | Six branch-selected 8×1 UBYTE vectors at `0x0F16E`, `0x0F176`, `0x0F17E`, `0x0F18E`, `0x0F196`, `0x0F19E` all contain eight `0x4D` bytes and share raw axis `0x0F186` (`14,24,…,84`); query `U8[FFFF85A4]`; output staged at `FFFF2858`; flat payloads, query range and physical/downstream semantics unresolved. |
 
 ## EL19A 1.0 owner-directed release scope
 
