@@ -19,24 +19,24 @@
   },
   "output": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8.xml",
-    "git_blob_sha": "f925d39c419af071d49604c6262a654e3e5ce838"
+    "git_blob_sha": "79010aa16e67b4f1208141d09339614041da0cc4"
   },
   "structural_counts": {
     "calibration_roots": 321,
     "axes": 348,
     "inline_scaling_elements": 669,
-    "raw_scaled_roots": 311,
-    "non_raw_scaled_roots": 10,
-    "consensus_or_provisional_roots": 72,
+    "raw_scaled_roots": 310,
+    "non_raw_scaled_roots": 11,
+    "consensus_or_provisional_roots": 73,
     "consensus_or_provisional_raw_scaled_roots": 71,
-    "consensus_or_provisional_non_raw_scaled_roots": 1
+    "consensus_or_provisional_non_raw_scaled_roots": 2
   },
   "change_set": {
     "xmlid_updated_from": "EL19A_8CMCKRN5_SH7058_TUNABLE_V7",
     "xmlid_updated_to": "EL19A_8CMCKRN5_SH7058_TUNABLE_V8",
     "root_names_and_scalings_unchanged": false,
     "geometry_and_axis_data_changed": false,
-    "table_cell_conversions_changed": false,
+    "table_cell_conversions_changed": true,
     "evidence_comments_added": [
       "0x083B8 / WO90147",
       "0x0E590 / WO90154"
@@ -59,7 +59,25 @@
     "root_title_category_changes": [
       "0x0DE6E"
     ],
-    "root_cell_scalings_unchanged": true
+    "root_cell_scalings_unchanged": true,
+    "new_cell_scaling_promotions": [
+      {
+        "address": "0x0F406",
+        "scaling": "NTC_Temperature_C_RawMinus50",
+        "display_expression": "x-50",
+        "inverse_expression": "x+50",
+        "units": "Celsius",
+        "confidence": "SH7058_CONSENSUS",
+        "evidence_report": "EVIDENCE/EL19A_V8_CONSENSUS_PROMOTION_NTC_0F406_V1.md",
+        "is_target_proof": false,
+        "limitations": [
+          "actual board AVref is unresolved",
+          "mV axis conversion not promoted",
+          "coolant versus intake-air channel identity is unresolved",
+          "donor payload byte identity not available"
+        ]
+      }
+    ]
   },
   "tier_model": {
     "tier_a": {
@@ -210,11 +228,70 @@
       ],
       "is_target_proof": true,
       "note": "R6 provides X/column UWORD; R5 provides Y/row UBYTE. Query physical domain remains unresolved."
+    },
+    {
+      "address": "0x0F406",
+      "candidate": "NTC temperature normalization curve; mTTWN-compatible",
+      "work_order_review": [
+        "WO65134",
+        "WO65175",
+        "WO65182"
+      ],
+      "findings": [
+        "FND-000006",
+        "REC-000006"
+      ],
+      "target_sources": [
+        "CONTROL/WO65056.md",
+        "CONTROL/WO65057.md"
+      ],
+      "donor_sources": [
+        {
+          "family": "V6 SH7058",
+          "path": "EVIDENCE/64811000p2_m.a2l",
+          "sha256": "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88",
+          "symbol": "mTTWN",
+          "conversion": "raw-50 degC"
+        },
+        {
+          "family": "X12C SH7058",
+          "path": "EVIDENCE/RFCC_2XHK19BDF1.a2l",
+          "sha256": "0ad173da11676ef6504bfde507f4c172c45ca3adda1d466a6b13dd61ee5a5d9d",
+          "symbol": "mTTWN",
+          "conversion": "raw-50 degC"
+        }
+      ],
+      "target_geometry": "32x1 UBYTE",
+      "target_query_grid": "0,8,...,248 raw",
+      "output_scaling": "NTC_Temperature_C_RawMinus50",
+      "output_expression": "x-50",
+      "inverse_expression": "x+50",
+      "not_transferred": [
+        "donor mV axis",
+        "exact donor payload identity",
+        "coolant/IAT physical identity"
+      ],
+      "unresolved": [
+        "board AVref",
+        "AN27 vs AN31 coolant or IAT wiring"
+      ],
+      "is_target_proof": false
     }
   ],
   "promotion_record": {
-    "new_cell_scaling_promotions_in_this_checkpoint": [],
-    "reason": "The two closed Tier-A results establish target read mechanics but no new physical units. Existing non-raw scalings and provisional consensus objects are preserved. Tier-B reviews will add supported scaling/name/category promotions as evidence converges.",
+    "new_cell_scaling_promotions_in_this_checkpoint": [
+      {
+        "address": "0x0F406",
+        "scaling": "NTC_Temperature_C_RawMinus50",
+        "expression": "x-50",
+        "inverse": "x+50",
+        "units": "Celsius",
+        "confidence": "same-architecture SH7058 consensus",
+        "is_target_proof": false,
+        "report": "EVIDENCE/EL19A_V8_CONSENSUS_PROMOTION_NTC_0F406_V1.md"
+      }
+    ],
+    "reason": "The first V8 checkpoint folded WO90147/90154 without new physical units. Subsequent Tier-B consensus review promotes one defensible cell scaling at 0x0F406: target NTC output arithmetic plus two same-architecture SH7058 donor COMPU_METHOD declarations converge on raw-minus-50 C. AVref, mV axis, donor payload identity and coolant/IAT channel assignment remain unresolved; provenance is_target_proof=false.",
     "prohibited_cross_architecture_candidate": "M4R EMS3110 id_knks_thd_add shape-only match",
     "new_consensus_promotions": [
       {
@@ -235,6 +312,35 @@
         "scaling": "Raw_UBYTE",
         "donor_degree_units_transferred": false,
         "is_target_proof": false
+      },
+      {
+        "address": "0x0F406",
+        "label": "NTC Temperature Normalization Curve (mTTWN-compatible; sensor role unresolved)",
+        "category": "Sensors//NTC Temperature Normalization",
+        "scaling": "NTC_Temperature_C_RawMinus50",
+        "expression": "x-50",
+        "inverse": "x+50",
+        "units": "Celsius",
+        "sources": [
+          "EL19A target NTC reader/consumer path",
+          "V6 SH7058 mTTWN A2L",
+          "X12C SH7058 mTTWN A2L"
+        ],
+        "evidence": [
+          "CONTROL/WO65056.md",
+          "CONTROL/WO65134.md",
+          "CONTROL/WO65175.md",
+          "CONTROL/WO65182.md",
+          "FINDINGS/records/FND-000006.md",
+          "FINDINGS/reconciliations/REC-000006.md"
+        ],
+        "unresolved": [
+          "board AVref",
+          "mV axis physical conversion",
+          "coolant vs intake-air role",
+          "donor payload identity"
+        ],
+        "is_target_proof": false
       }
     ]
   },
@@ -250,9 +356,9 @@
       "swapped": 0,
       "valid": true
     },
-    "status": "PASSED",
-    "github_actions_run_id": 47669180258,
-    "github_actions_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47669180258",
+    "status": "PENDING_POST_TRACE_INGESTION_CI",
+    "github_actions_run_id": 47669436323,
+    "github_actions_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47669436323",
     "result": {
       "target_rom_bytes": 1048576,
       "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
@@ -263,7 +369,7 @@
         "swapped": 0,
         "valid": true
       },
-      "romraider_xml_export_unittests": "PASS",
+      "romraider_xml_export_unittests": "PASS (22 tests)",
       "work_order_registry_validation": "PASS"
     },
     "metadata_validation_run_id": 47669180280,
@@ -274,5 +380,96 @@
     "git_blob_sha": "3915ec189866db35479f6d4a31cd2bd8bcc829f2",
     "normalized_observation_count": 14,
     "normalization_basis": "EL19A_HELPER_AXIS_QUERY_MULTIPLIER_CROSSWALK_V2.tsv and direct WO90091 target traces"
+  },
+  "tier_a_trace_intake": {
+    "report_path": "EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md",
+    "report_git_blob_sha": "PENDING_READBACK",
+    "newly_ingested": [
+      {
+        "wo": "WO90155",
+        "root": "0x0E700",
+        "evidence": "EVIDENCE/EL19A_WO90155_TRACE_V1.md",
+        "sha": "893fb40cb7188395e932eedb8a7f52b27c550d0f"
+      },
+      {
+        "wo": "WO90156",
+        "root": "0x0E748",
+        "evidence": "EVIDENCE/EL19A_WO90156_TRACE_V1.md",
+        "sha": "7efdf50b28b9f204cb96b4b7e92efa8a743c2982"
+      },
+      {
+        "wo": "WO90157",
+        "root": "0x0E7D8",
+        "evidence": "EVIDENCE/EL19A_WO90157_TRACE_V1.md",
+        "sha": "78143547144194acdb94abdbe1eea5feef3e2faf"
+      },
+      {
+        "wo": "WO90158",
+        "root": "0x0E7E0",
+        "evidence": "EVIDENCE/EL19A_WO90158_TRACE_V1.md",
+        "sha": "21c6084904d95c3ff943f68651c06e0bdb8d79fb"
+      },
+      {
+        "wo": "WO90159",
+        "root": "0x0E828",
+        "evidence": "EVIDENCE/EL19A_WO90159_TRACE_V1.md",
+        "sha": "a4e1752d951a4171ecc44c235ee16898fcd371c5"
+      },
+      {
+        "wo": "WO90160",
+        "root": "0x0E848",
+        "evidence": "EVIDENCE/EL19A_WO90160_TRACE_V1.md",
+        "sha": "56f17dfbf52f17ee2461ff4bd4e3fc145520009e"
+      },
+      {
+        "wo": "WO90161",
+        "root": "0x0E858",
+        "evidence": "EVIDENCE/EL19A_WO90161_TRACE_V1.md",
+        "sha": "287f598c133801d9d73916b58a0429f3b26c8149"
+      },
+      {
+        "wo": "WO90162",
+        "root": "0x0E984",
+        "evidence": "EVIDENCE/EL19A_WO90162_TRACE_V1.md",
+        "sha": "c549b8f72d6a1d74395e067371b6aff4f221c727"
+      },
+      {
+        "wo": "WO90163",
+        "root": "0x0E9C4",
+        "evidence": "EVIDENCE/EL19A_WO90163_TRACE_V1.md",
+        "sha": "fab0a93d86052159b1a97bd2a7dbafa760d06342"
+      },
+      {
+        "wo": "WO90164",
+        "root": "0x0E9DC",
+        "evidence": "EVIDENCE/EL19A_WO90164_TRACE_V1.md",
+        "sha": "a61d76e9b7e4dddb68dd0c73b0891033f2694622"
+      },
+      {
+        "wo": "WO90165",
+        "root": "0x0E9EC",
+        "evidence": "EVIDENCE/EL19A_WO90165_TRACE_V1.md",
+        "sha": "5ecaec0fe6ceedbae037cd76a7f7500eea19d07d"
+      },
+      {
+        "wo": "WO90166",
+        "root": "0x0E9FC",
+        "evidence": "EVIDENCE/EL19A_WO90166_TRACE_V1.md",
+        "sha": "4fc0674922f9f4afd06a35b52187dafe4f58b226"
+      },
+      {
+        "wo": "WO90167",
+        "root": "0x0EA4C",
+        "evidence": "EVIDENCE/EL19A_WO90167_TRACE_V1.md",
+        "sha": "3b7d9e81d90285e01bb7f74f185e48f949104c9c"
+      },
+      {
+        "wo": "WO90182",
+        "root": "0x0F256",
+        "evidence": "EVIDENCE/EL19A_WO90182_TRACE_V1.md",
+        "sha": "b22963ea123aab52bd81c385d84b4ed43919f2ab"
+      }
+    ],
+    "disposition": "All target facts are recorded in adjacent V8 comments. Raw cell scaling and unresolved physical semantics are preserved. No Tier-A work order status or owner was changed."
   }
 }
