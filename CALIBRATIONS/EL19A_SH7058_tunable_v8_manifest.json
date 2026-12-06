@@ -19,7 +19,7 @@
   },
   "output": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8.xml",
-    "git_blob_sha": "be8b1e9a715296329771c575950ae4606ea5a866"
+    "git_blob_sha": "f925d39c419af071d49604c6262a654e3e5ce838"
   },
   "structural_counts": {
     "calibration_roots": 321,
@@ -138,7 +138,7 @@
     },
     {
       "address": "0x0DE6E",
-      "candidate": "mADVPIAT exact 16-byte axis-vector donor match",
+      "candidate": "[SH7058-CONSENSUS] mADVPIAT candidate — reciprocal data/axis vector",
       "sources": [
         "FND-000022",
         "REC-000025",
@@ -150,7 +150,36 @@
       "unresolved": [
         "donor physical label/unit applicability"
       ],
-      "is_target_proof": false
+      "is_target_proof": false,
+      "functional_category": "Ignition Timing//Advance & Intake-Air Relationship (SH7058 Consensus; Provisional)",
+      "consensus_sources": [
+        {
+          "family": "V6 SH7058",
+          "symbol": "mADVPIAT",
+          "address": "0x0000C882",
+          "kind": "AXIS_PTS",
+          "element": "UBYTE",
+          "count": 16,
+          "payload": "exact 16-byte non-constant target match recorded in WO65324"
+        },
+        {
+          "family": "Juke SH7058",
+          "symbol": "mADVPIAT",
+          "address": "0x00011569",
+          "kind": "AXIS_PTS",
+          "element": "UBYTE",
+          "count": 16,
+          "payload": "exact 16-byte non-constant target match recorded in WO65324"
+        }
+      ],
+      "target_evidence": [
+        "FINDINGS/records/FND-000022.md",
+        "FINDINGS/reconciliations/REC-000025.md",
+        "CONTROL/WO65324.md"
+      ],
+      "target_reciprocal_data_axis_roles": true,
+      "data_scaling": "Raw_UBYTE",
+      "physical_semantics": "consensus candidate; unresolved"
     },
     {
       "address": "0x0CD56",
@@ -182,7 +211,28 @@
   "promotion_record": {
     "new_cell_scaling_promotions_in_this_checkpoint": [],
     "reason": "The two closed Tier-A results establish target read mechanics but no new physical units. Existing non-raw scalings and provisional consensus objects are preserved. Tier-B reviews will add supported scaling/name/category promotions as evidence converges.",
-    "prohibited_cross_architecture_candidate": "M4R EMS3110 id_knks_thd_add shape-only match"
+    "prohibited_cross_architecture_candidate": "M4R EMS3110 id_knks_thd_add shape-only match",
+    "new_consensus_promotions": [
+      {
+        "address": "0x0DE6E",
+        "label": "mADVPIAT",
+        "category": "Ignition Timing//Advance & Intake-Air Relationship (SH7058 Consensus; Provisional)",
+        "sources": [
+          "V6 SH7058 A2L",
+          "Juke SH7058 A2L"
+        ],
+        "evidence": [
+          "CONTROL/WO65324.md",
+          "FINDINGS/records/FND-000022.md",
+          "FINDINGS/reconciliations/REC-000025.md"
+        ],
+        "exact_payload_match": true,
+        "target_role": "reciprocal data and axis vector with 0x0E2ED",
+        "scaling": "Raw_UBYTE",
+        "donor_degree_units_transferred": false,
+        "is_target_proof": false
+      }
+    ]
   },
   "validation": {
     "workflow_path": ".github/workflows/el19a-tunable-validation.yml",
