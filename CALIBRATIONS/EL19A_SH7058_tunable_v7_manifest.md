@@ -1,0 +1,33 @@
+# EL19A SH7058 Tunable Definition V7 — query-domain correction successor
+
+**Status:** PUBLISHED — additive successor to v6 under the active `dec5-shift` profile. This is the first V7 integration checkpoint; remaining-surface closure in WO90043 continues.
+**Target ROM:** `VERSA f501.bin`, FID `8CMCKRN5`, SH705822N, 1 MiB.
+**Target ROM SHA-256:** `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`.
+
+## Lineage and structural result
+
+- Source: `EL19A_SH7058_tunable_v6.xml` (316 top-level calibration objects; v1–v6 preserved).
+- Output: `EL19A_SH7058_tunable_v7.xml` (316 top-level calibration objects).
+- This successor changes only seven axis views across six map roots; all calibration payloads, dimensions, axis vectors, unrelated objects and the v6 ignition family are preserved.
+- v6 remains byte-for-byte unchanged.
+
+## Mandatory query-domain corrections
+
+1. `0x0A0E2` Y axis `0x0E006`: RPM display removed; raw UBYTE breakpoints retained. The query is the `FFFF85A4` fixed-255 candidate, not a proven RPM signal.
+2. `0x0AFF2` X/Y axes `0x0E5C8` / `0x0E5CC`: both RPM labels removed; raw UBYTE breakpoints retained with the same fixed-query qualification. The map's flat payload remains quarantined as a constant surface.
+3. `0x0B012`, `0x0B112`, `0x0B212` Y axis `0x0E0BE`: RPM display removed; raw UBYTE breakpoints retained. The known writer/mirror evidence supports a fixed-query candidate, not RPM.
+4. `0x0A552` Y axis `0x0E291`: reader comparison is ×4. The XML now expresses only the raw query-coordinate transform `x*4` / `x/4`; no RPM, load, temperature or other physical unit is assigned. X remains raw.
+5. `0x0A272`, the three ignition maps, and the independently supported RPM vectors on `0x0B756` / `0x0B956` are not changed by this correction.
+
+## Evidence and limits
+
+- WO90088 / WO90089: dimension-specific axis-domain reconciliation and the FFFF85A4 constant-255 correction.
+- WO90090 / WO90091: helper multipliers are query-coordinate transforms; the CD56 / 11FC4 row/column assignments use V2 registers. Unresolved FFFF13D8 / FFFF196C producers remain unresolved and are not borrowed by analogy.
+- WO90043: mandatory V7 correction handoff.
+- The fixed-255 writer's global alternate-writer completeness, callback execution conditions and snapshot freshness/order remain open. This release does not claim every runtime read of FFFF85A4 is always 0xFF.
+- No M4R symbol, unit or conversion is promoted.
+- RomRaider desktop GUI import has not been performed.
+
+## Regression
+
+The V7 regression asserts all six raw-axis corrections, the `0x0A552` ×4 raw-query-coordinate scaling, retention of unaffected RPM/display domains and ignition-family objects, object-count preservation, and strict RomRaider XML validation. The automated test has been added to `tools/test_romraider_xml_export.py`; execution/CI result must be recorded separately and is not claimed by this manifest.
