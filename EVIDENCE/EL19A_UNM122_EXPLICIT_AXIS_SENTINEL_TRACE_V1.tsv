@@ -1,0 +1,2 @@
+table_id	address	count	storage	target_values	axis_address	axis_values_hex	query_source	query_transform	helper	result_ram	result_store_pc	first_consumer	observed_effect	confidence
+UNM_122	0x0F0C2	8	UBYTE	00 00 00 00 00 00 00 00	0x0E3B3	26 30 33 36 3A 3C 3D 40	U16[FFFF1478]	>>9 to UBYTE	sub_22EFC -> sub_233CC + sub_231C8	FFFF101E SBYTE	0x40AFE	cmp/pl at 0x40B3A	zero table output -> signed -128; positive predicate false; bt at 0x40B3C not taken	HIGH mechanics; physical meaning unresolved
