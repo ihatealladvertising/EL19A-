@@ -9,7 +9,7 @@
       "mcu": "SH705822N"
     },
     "EL13A": {
-      "path": "EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/tsv/23710-EL13A-08-C11-MR18DE-CVT_50acb08f.tables.tsv",
+      "path": "EVIDENCE/23710-EL13A-08-C11-MR18DE-CVT.bin",
       "sha256": "50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a",
       "bytes": 1048576,
       "fid": "8CMCKRN5",
@@ -23,7 +23,7 @@
       "mcu": "SH705822N"
     },
     "EE310": {
-      "path": "EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/tsv/23710-EE310-07-C11-MR18DE-MT_680be19d.tables.tsv",
+      "path": "EVIDENCE/23710-EE310-07-C11-MR18DE-MT.bin",
       "sha256": "680be19d3483c0d6b338ee7c2f7f9ee176f75469a1393721c74142ab4daa110f",
       "bytes": 524288,
       "fid": "4CMC2LPDA",
