@@ -10,19 +10,19 @@ Source WO: WO90043.
 
 ## 1. Target value and reader PCs
 
-UNM_160 is `U16_BE=0x2D42` at `0x11722–0x11723). It is an exact target-side duplicate of `U16[0x0971A]=0x2D42`; this is a duplicate fingerprint, not proof of shared physical meaning.
+UNM_160 is `U16_BE=0x2D42` at `0x11722–0x11723`. It is an exact target-side duplicate of `U16[0x0971A]=0x2D42`; this is a duplicate fingerprint, not proof of shared physical meaning.
 
 The two pointer literals are not reader PCs:
-- `0x6A1A0` resolves to `0x11722); actual UWORD read at `0x6A0FA` in `sub_6A0D4`.
+- `0x6A1A0` resolves to `0x11722`; actual UWORD read at `0x6A0FA` in `sub_6A0D4`.
 - `0x6A4A0` resolves to `0x11722`; actual UWORD read at `0x6A2C0` in `sub_6A2A4`.
 
 The previous `sub_69D1C@0x69FFC` attribution is unrelated. These are two separate reader routines.
 
 ## 2. Reader 1 — divisor in a signed scaling calculation
 
-In `sub_6A0D4`, the routine forms a numerator from values in the `FFFF1054` work area, then loads `U16[0x11722]=0x2D42`. The delay-slot instruction at `0x6A102` moves this UWORD into `R0), the divisor argument to `sub_21AC0`.
+In `sub_6A0D4`, the routine forms a numerator from values in the `FFFF1054` work area, then loads `U16[0x11722]=0x2D42`. The delay-slot instruction at `0x6A102` moves this UWORD into `R0`, the divisor argument to `sub_21AC0`.
 
-Because the divisor is nonzero, the normal division path runs; the helper's `FFFF983C=0x044E` zero-divisor error path is **not** taken. The quotient is clamped to signed 16-bit range `[-32768,32767]` and stored at `U16[FFFF1764]` by `0x6A11E).
+Because the divisor is nonzero, the normal division path runs; the helper's `FFFF983C=0x044E` zero-divisor error path is **not** taken. The quotient is clamped to signed 16-bit range `[-32768,32767]` and stored at `U16[FFFF1764]` by `0x6A11E`.
 
 ## 3. Reader 2 — multiplicand in a second signed scaling calculation
 
@@ -32,7 +32,7 @@ The resulting value is bounded, scaled, and divided again using `U16[FFFF173C]`;
 
 ## 4. Disposition
 
-**Established:** target value `0x2D42); exact duplicate at `0x0971A); two actual reader functions and read PCs; first use as divisor; second use as multiplicand; signed RAM outputs `FFFF1764` and `FFFF178E`.
+**Established:** target value `0x2D42`; exact duplicate at `0x0971A); two actual reader functions and read PCs; first use as divisor; second use as multiplicand; signed RAM outputs `FFFF1764` and `FFFF178E`.
 
 **Corrected:** the earlier draft's zero-value and divide-by-zero claims are withdrawn. With the actual nonzero value `0x2D42`, neither reader triggers the helper's zero-divisor error on account of UNM_160.
 
