@@ -225,3 +225,6 @@ The three ignition maps `0x09B2E/0x09C2E/0x09DAE` retain the full-byte reversibl
 - Closed Tier-A census now **46 report/WO pairs**; report blob `8d6203bde2659cb9b0d2eba5856adf7faa1873f8`.
 - V8 root `0x102FC` receives a target-side reader/result comment only. Its 16-entry UWORD_BE geometry and Raw_UWORD scaling are unchanged. The adjacent word at `0x1031C` is outside extent and the helper's top-end zero fraction prevents it contributing.
 - Query producers / physical meaning remain unresolved; no units, donor semantics or cell conversion promoted. All Tier-A lifecycle and owner fields remain untouched.
+
+
+**Latest V8 / Tier-A pins after WO90193:** V8 XML blob `33f995d41f6b94c2b0a39ce4da43b4d2b1159696`; Tier-A intake markdown blob `17d706a8ed2dfe5e738b1a5fa023ab7c2c69467a`; cumulative closed intake **46/46**. XML structural counts remain 323 roots / 350 axes / 673 inline scalings / 309 raw / 14 non-raw. Validation of the current XML blob is pending.

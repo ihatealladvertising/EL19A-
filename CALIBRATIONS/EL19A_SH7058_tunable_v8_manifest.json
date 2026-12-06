@@ -19,7 +19,7 @@
   },
   "output": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8.xml",
-    "git_blob_sha": "93157454000d2dad73558b7b63b6638d7aec9c18"
+    "git_blob_sha": "33f995d41f6b94c2b0a39ce4da43b4d2b1159696"
   },
   "structural_counts": {
     "calibration_roots": 323,
@@ -60,7 +60,8 @@
       "0x12D58",
       "0x14EE2",
       "0x154D0",
-      "0x154D8"
+      "0x154D8",
+      "0x102FC / WO90193"
     ],
     "axis_assignment_changes": [
       {
@@ -210,7 +211,7 @@
         "focus": "Fuel, K-multiplier and injector latency — bounded complete"
       },
       "WO90222": {
-        "status": "OPEN",
+        "status": "IN_PROGRESS",
         "focus": "Rev/speed limiters and 97 EL13A-diff scalars"
       },
       "WO90223": {
@@ -1002,6 +1003,22 @@
           "blob_sha": "d8cba5e5e167b8a2beabc39a4dbf8c603605f4cf"
         }
       ]
+    },
+    {
+      "work_order": "WO90193",
+      "address": "0x102FC",
+      "evidence_path": "EVIDENCE/EL19A_WO90193_TRACE_V1.md",
+      "evidence_git_blob_sha": "8d6203bde2659cb9b0d2eba5856adf7faa1873f8",
+      "established": "16-entry ascending UWORD_BE ramp 5000..30000 read by sub_39FB8 through sub_22F80 at 0x3A07E/0x3A090 using query words FFFF86E8/FFFF86EA; results stored as longs at FFFF86D4/FFFF86D8 and accumulated/clamped to FFFF3456/FFFF3458. The top-index pair partner 0x1031C is out of extent but fraction is forced to zero.",
+      "unresolved": [
+        "query-2 writer at FFFF86EA",
+        "high byte of query 1 at FFFF86E9",
+        "gate byte FFFF86EE producer",
+        "physical role, units and downstream meaning"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": false,
+      "integration_disposition": "RECORD_ONLY; adjacent comment/provenance only; no geometry, unit or scaling change"
     }
   ],
   "promotion_record": {
@@ -1117,7 +1134,7 @@
       "swapped": 0,
       "valid": true
     },
-    "status": "PASS",
+    "status": "PENDING",
     "metadata_validation_run_id": 47670118229,
     "metadata_validation_status": "PASS",
     "last_successful_run_id": 47676481700,
@@ -1140,8 +1157,8 @@
     "notes": "Run 47672024072 validates the current V8 XML. The first M4R-source audit flagged 14 orientation mismatches; the V8-normalized reader source reconciles the 14 records, and the two true X/Y errors were corrected using WO90091 evidence.",
     "previous_successful_run_id": 47675287491,
     "previous_successful_xml_blob": "57c5057010b016c848c236ccd24cb1b21fbe9039",
-    "current_xml_blob": "93157454000d2dad73558b7b63b6638d7aec9c18",
-    "note": "PASS applies to the exact V8 XML blob 93157454000d2dad73558b7b63b6638d7aec9c18. Run 47676481700 validates the Tier-B ignition consensus display increment, including XML audit, zero swaps, 22 exporter tests and work-order registry validation.",
+    "current_xml_blob": "33f995d41f6b94c2b0a39ce4da43b4d2b1159696",
+    "note": "Prior PASS applies to XML blob 93157454000d2dad73558b7b63b6638d7aec9c18. New comment-only V8 XML blob 33f995d41f6b94c2b0a39ce4da43b4d2b1159696 requires the three mandatory validation commands on the final main commit.",
     "last_successful_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47676481700",
     "validated_commit": "66244ebb4efe0da05e968def32467c1f9e4f97b1",
     "validated_xml_blob": "93157454000d2dad73558b7b63b6638d7aec9c18",
@@ -1173,7 +1190,7 @@
   },
   "tier_a_trace_intake": {
     "report_path": "EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md",
-    "report_git_blob_sha": "6d082d9dc0108f7b2b9a438e04e5141957a7c7ce",
+    "report_git_blob_sha": "17d706a8ed2dfe5e738b1a5fa023ab7c2c69467a",
     "newly_ingested": [
       {
         "wo": "WO90155",
@@ -1366,24 +1383,31 @@
         "root": "0x154D8",
         "evidence": "EVIDENCE/EL19A_WO90219_TRACE_V1.md",
         "sha": "d2e9560be651fa04f24b68829425f7d3bf9a3584"
+      },
+      {
+        "wo": "WO90193",
+        "root": "0x102FC",
+        "evidence": "EVIDENCE/EL19A_WO90193_TRACE_V1.md",
+        "sha": "8d6203bde2659cb9b0d2eba5856adf7faa1873f8"
       }
     ],
-    "disposition": "34 closed Tier-A reports folded by comment/provenance only; raw cell scaling, current geometry and unresolved units are preserved. WO90146/90148/90149 report files are excluded because their WOs remain IN_PROGRESS. WO90216 is represented only by its final CLOSED report.",
-    "total_closed_at_scan": 34,
+    "disposition": "46 closed Tier-A reports folded by comment/provenance only; raw cell scaling, verified geometry and unresolved physical units are preserved. WO90146/90148/90149 report files remain excluded because their structured WOs are IN_PROGRESS; WO90216 is represented only by its final CLOSED report.",
+    "total_closed_at_scan": 46,
     "previously_folded": [
       "WO90147",
       "WO90154"
     ],
-    "newly_ingested_count": 32,
+    "newly_ingested_count": 44,
     "initial_lifecycle_counts_at_first_bridge": {
       "closed": 16,
       "in_progress": 27,
       "open": 31,
       "total": 74
     },
-    "latest_scan_main_head": "fa7817c2bd99e961bd49a177fe3952d94cb83bce",
+    "latest_scan_main_head": "d37bb0df55869a7b9628b5392c7cb9a6332ec5b9",
     "latest_closed_work_order_ids": [
       "WO90147",
+      "WO90150",
       "WO90151",
       "WO90152",
       "WO90153",
@@ -1402,6 +1426,17 @@
       "WO90166",
       "WO90167",
       "WO90182",
+      "WO90183",
+      "WO90184",
+      "WO90185",
+      "WO90186",
+      "WO90187",
+      "WO90188",
+      "WO90189",
+      "WO90190",
+      "WO90191",
+      "WO90192",
+      "WO90193",
       "WO90205",
       "WO90206",
       "WO90207",
