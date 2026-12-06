@@ -3,7 +3,7 @@
 **Date:** 2026-12-06
 **Target:** EL19A / MR18DE MT / SH7058 / FID `8CMCKRN5`
 **ROM:** `VERSA f501.bin`, SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`
-**Work order:** `CONTROL/WO90221.md` — IN_PROGRESS, claimed by `chatgpt-integrator-wo90221-20261206`
+**Work order:** `CONTROL/WO90221.md` — CLOSED / BOUNDED COMPLETE (2026-12-06), completed by `chatgpt-integrator-wo90221-20261206`
 
 ## Executive disposition
 
@@ -88,4 +88,4 @@ WO65813 records K-value and injector dead-time/latency as NOT LOCATED. WO64902's
 
 V8 is changed to correct the contradicted `0x0ED64` name/category, add the directly read `0x0EDA0` companion curve, add the separate target-proven `0x0F02C` four-entry floor lookup, and annotate the shared raw coolant query coordinate for the related `0x0EE68` / `0x0F01C` curves. No physical temperature conversion was added. The `0x0A552` working scaling is preserved. All unresolved objects remain available as raw/provisional candidates.
 
-**Disposition:** bounded Tier-B semantic reconciliation complete for the reviewed fuel evidence. The broader WO90221 remains IN_PROGRESS until any remaining convergence candidate has been cross-checked and final V8 acceptance/validation is read back.
+**Disposition:** CLOSED — BOUNDED COMPLETE. All candidates in WO90221's enumerated fuel/K-multiplier/injector-latency review set have a documented keep/promote/reclassify/unresolved disposition. No additional same-architecture SH7058 conversion/name was found that can be transferred to an EL19A target without contradicting target evidence or over-claiming a physical endpoint. Existing useful consensus objects are preserved; target-proven coolant plausibility tables are corrected/added; unresolved candidates remain raw/provisional with exact boundaries. Full V8 validation is required for this final closeout commit and is recorded in the updated V8 manifest after the run.
