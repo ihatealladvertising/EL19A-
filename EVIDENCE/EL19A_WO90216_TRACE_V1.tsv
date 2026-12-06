@@ -1,0 +1,6 @@
+pc_hex	ram_ea_hex	width	mode	transform_kind	transform_op	pc_dest	note
+0x68154	0xFFFF3615	b	direct	load	byte	0x68154	call 2 pre-read
+0x6815C	0xFFFF860B	b	direct	load	byte	0x6815C	call 2 pre-read
+0x68192	0xFFFF9876	w	direct	load	word	0x68192	call 3 pre-read
+0x681BA	0xFFFF1E6F	b	direct	load	byte	0x681BA	call 3 pre-read
+0x681C0	0xFFFF1E77	b	direct	load	byte	0x681C0	call 3 pre-read
