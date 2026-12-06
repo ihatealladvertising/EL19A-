@@ -1,0 +1,2 @@
+item	address_or_pc	verified_value	interpretation	status
+UNM_160	0x11722–0x11723	U16_BE=0x0000	Actual reads: sub_6A0D4@0x6A0FA as sub_21AC0 divisor (sets FFFF983C=0x044E, returns0; stores FFFF1764=0); sub_6A2A4@0x6A2C0 as numerator multiplier (stores FFFF178E=0)	CONFIRMED
