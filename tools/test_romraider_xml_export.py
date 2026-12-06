@@ -10,6 +10,7 @@ pinning fixtures.
 """
 
 import contextlib
+from html import unescape
 import hashlib
 import io
 import json
