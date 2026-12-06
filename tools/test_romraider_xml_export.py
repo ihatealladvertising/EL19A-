@@ -1591,11 +1591,29 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
 
         old, new = roots(v6), roots(v7)
         self.assertEqual(set(old), set(new))
-        self.assertEqual(len(new), 316)
+        self.assertEqual(len(new), 317)
+        self.assertEqual(set(new) - set(old), {"0x10BAE"})
+        self.assertEqual(set(old) - set(new), set())
+        self.assertEqual(sum(len(root.findall("./table")) for root in new.values()), 344)
+        self.assertEqual(len(v7.findall(".//scaling")), 661)
         self.assertIn("Raw Query Index", new["0x0A0E2"].attrib.get("name", ""))
         self.assertNotIn("Coarse RPM", new["0x0A0E2"].attrib.get("name", ""))
         self.assertEqual(new["0x0A0E2"].attrib.get("scaling"),
                          old["0x0A0E2"].attrib.get("scaling"))
+
+        # The direct-index coefficient vector is a raw 8-entry object, not a physical-axis curve.
+        selector_vector = new["0x10BAE"]
+        self.assertEqual(selector_vector.attrib.get("type"), "2D")
+        self.assertEqual(selector_vector.attrib.get("sizey"), "8")
+        self.assertEqual(selector_vector.attrib.get("scaling"), "Raw_UWORD")
+        self.assertEqual(selector_vector.attrib.get("category"),
+                         "Unresolved Dynamic Surfaces (SH7058 Raw)")
+        self.assertIn("Q15-style coefficient vector",
+                      selector_vector.attrib.get("name", ""))
+        selector_axis = axis(selector_vector, "Static Y Axis")
+        self.assertEqual(selector_axis.attrib.get("scaling"), "Raw_UWORD")
+        self.assertEqual([int(d.text) for d in selector_axis.findall("./data")],
+                         list(range(8)))
 
         raw_axes = [
             ("0x0A0E2", "Y Axis", "0x0E006"),
