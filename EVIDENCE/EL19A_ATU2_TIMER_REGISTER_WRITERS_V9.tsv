@@ -1,0 +1,6 @@
+pc	routine	effective_address	register	width	value	gate_or_context	caller_or_path	confidence
+0x028E8	sub_2898	0xFFFFF404	PSCR1	byte	0x1F	unconditional within routine	sub_2AA4; called in early init at 0x026BE and 0x0270A	high
+0x02996	sub_2982	0xFFFFF401	TSTR1	byte	0x0B	unconditional within routine	sub_2AA4 after sub_2898	high
+0x0B8708	sub_B86C0	0xFFFFF404	PSCR1	byte	0x1F	FFFF3F3F+1 bit 0x20 clear	callers 0x0B7946 and 0x0B7A1C	high
+0x0B870C	sub_B86C0	0xFFFFF401	TSTR1	byte	0x0B	same gated block; follows PSCR1 write	callers 0x0B7946 and 0x0B7A1C	high
+0x0246CC	sub_246B4	0xFFFFF401	TSTR1	byte	0x73	unconditional within routine	sub_246EC -> sub_24D98 at 0x024D9A	high

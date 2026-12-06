@@ -950,6 +950,789 @@ class XmlAuditTests(unittest.TestCase):
             self.assertEqual(stdout_doc["summary"]["table_count"], 1)
             self.assertTrue(stdout_doc["valid"])
 
+    def test_complete_axes_validation_fallback_and_tunable_v1_xml(self):
+        # 1) require_complete_axes=True rejects axisless 2D/3D and mismatched Static <data> counts
+        broken_xml = (
+            rxml.AUDIT_XML_HEADER if hasattr(rxml, "AUDIT_XML_HEADER") else AUDIT_XML_HEADER
+        ) + (
+            '<table name="NoAxes3D" type="3D" scaling="Raw_UBYTE" storageaddress="0x08000" storagetype="uint8" endian="big" sizex="4" sizey="4"/>\n'
+            '<table name="NoAxes2D" type="2D" scaling="Raw_UBYTE" storageaddress="0x08010" storagetype="uint8" endian="big" sizey="4"/>\n'
+            '<table name="BadStatic" type="2D" scaling="Raw_UBYTE" storageaddress="0x08020" storagetype="uint8" endian="big" sizey="4">\n'
+            '  <table name="S" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="4"><data>0</data><data>1</data></table>\n'
+            '</table>\n'
+            '</rom></roms>\n'
+        )
+        v_broken = rxml.validate_romraider_xml(broken_xml, require_complete_axes=True)
+        self.assertFalse(v_broken["valid"])
+        err_codes = [e["code"] for e in v_broken["errors"]]
+        self.assertEqual(err_codes.count("missing_required_table_axes"), 2)
+        self.assertIn("static_axis_data_count_mismatch", err_codes)
+
+        # 2) generate_romraider_preview synthesizes fallback Static axes for axisless 3D_AXIS/2D_AXIS & deduplicates X/Y names
+        cat, _ = _synthetic_catalogue_and_xref()
+        cat["candidates"] = [
+            {
+                "candidate_id": "c_3d_no_axes",
+                "base": 0x09000,
+                "base_hex": "0x09000",
+                "address_space": "rom_ea",
+                "call_pcs": [0x21010],
+                "helper_addresses": [0x20000],
+                "geometry_conflict": False,
+                "axis1_conflict": False,
+                "axis2_conflict": False,
+                "axis_links": [],
+                "geometry_variants": [{
+                    "helper_kind": "3D_AXIS",
+                    "element_type": "uint8",
+                    "dim1": 4,
+                    "dim2": 4,
+                    "byte_length": 16,
+                    "end_exclusive": 0x09010,
+                    "in_bounds": True,
+                    "distinct_byte_values": 6,
+                }],
+            },
+            {
+                "candidate_id": "c_3d_dup_names",
+                "base": 0x09100,
+                "base_hex": "0x09100",
+                "address_space": "rom_ea",
+                "call_pcs": [0x21020],
+                "helper_addresses": [0x20000],
+                "geometry_conflict": False,
+                "axis1_conflict": False,
+                "axis2_conflict": False,
+                "axis_links": [
+                    {"role": "axis1", "axis_id": "ax1"},
+                    {"role": "axis2", "axis_id": "ax2"},
+                ],
+                "geometry_variants": [{
+                    "helper_kind": "3D_AXIS",
+                    "element_type": "uint8",
+                    "dim1": 4,
+                    "dim2": 4,
+                    "byte_length": 16,
+                    "end_exclusive": 0x09110,
+                    "in_bounds": True,
+                    "distinct_byte_values": 6,
+                }],
+            },
+        ]
+        cat["axes"] = [
+            {"axis_id": "ax1", "address": 0x0E000, "address_hex": "0x0E000", "axis_type": "uint8", "count": 4, "shared_count": 1},
+            {"axis_id": "ax2", "address": 0x0E004, "address_hex": "0x0E004", "axis_type": "uint8", "count": 4, "shared_count": 1},
+        ]
+        sh_cons = {
+            "0x09100": {
+                "name": "Same_Name_Axes_Map",
+                "category": "Fueling",
+                "axes": {
+                    "axis1": {"name": "Engine Speed (RPM)"},
+                    "axis2": {"name": "Engine Speed (RPM)"},
+                },
+            }
+        }
+        res = rxml.resolve_candidate_evidence(cat, sh7058_consensus=sh_cons)
+        xml_out, _, val_out, _ = rxml.generate_romraider_preview(
+            cat, res, allow_sh7058_consensus=True
+        )
+        self.assertTrue(val_out["valid"], val_out)
+        self.assertEqual([w["code"] for w in val_out["warnings"] if w["code"] == "duplicate_axis_name"], [])
+
+        # 3) Repo tunable XML validates cleanly with complete axes & zero duplicate axis names
+        tunable_xml = Path(__file__).resolve().parent.parent / "CALIBRATIONS" / "EL19A_SH7058_tunable_v1.xml"
+        if tunable_xml.exists():
+            v_tun = rxml.validate_romraider_xml(
+                tunable_xml.read_text(encoding="utf-8"),
+                rom_size=1048576,
+                require_complete_axes=True,
+            )
+            self.assertTrue(v_tun["valid"], v_tun)
+            self.assertEqual([w for w in v_tun["warnings"] if w["code"] == "duplicate_axis_name"], [])
+
+
+
+class InlineScalingCompatibilityTests(unittest.TestCase):
+    def test_strict_validator_rejects_root_scales_and_accepts_inline_scales(self):
+        xml_text = """<?xml version="1.0" encoding="UTF-8"?>
+<roms><rom><romid><ecuid>EL19A</ecuid></romid>
+<table name="Map" type="2D" scaling="Raw_UBYTE" storageaddress="0x08000" storagetype="uint8" sizey="2">
+  <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" storagetype="uint8" endian="big" />
+  <table name="Engine Speed (RPM)" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x08020" storagetype="uint8" sizey="2">
+    <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" storagetype="uint8" endian="big" />
+  </table>
+</table>
+</rom></roms>
+"""
+        good = rxml.validate_romraider_xml(
+            xml_text, rom_size=1048576, require_complete_axes=True,
+            require_inline_scaling=True,
+        )
+        self.assertTrue(good["valid"], good["errors"])
+
+        root_only = xml_text.replace(
+            '  <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" storagetype="uint8" endian="big" />\n',
+            '',
+        ).replace(
+            '    <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" storagetype="uint8" endian="big" />\n',
+            '',
+        ).replace(
+            '<rom><romid><ecuid>EL19A</ecuid></romid>\n',
+            '<rom><romid><ecuid>EL19A</ecuid></romid>\n'
+            '<scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" storagetype="uint8" endian="big" />\n'
+            '<scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" storagetype="uint8" endian="big" />\n',
+        )
+        bad = rxml.validate_romraider_xml(root_only, require_inline_scaling=True)
+        codes = [item["code"] for item in bad["errors"]]
+        self.assertIn("root_level_scalings_not_supported", codes)
+        self.assertEqual(codes.count("missing_inline_scaling"), 2)
+
+    def test_evidence_gated_1d_preview_emits_inline_table_and_axis_scalings(self):
+        count = 4
+        checks = {
+            "address": {"status": "PROVEN"},
+            "storage_type": {"status": "PROVEN"},
+            "count": {"status": "PROVEN"},
+            "extent": {"status": "PROVEN"},
+            "axis_lookup_convention": {
+                "status": "PROVEN",
+                "axis_model": {
+                    "kind": "explicit_axis",
+                    "point_count": count,
+                    "strictly_increasing": True,
+                    "reconciliation_status": "PROVEN",
+                    "points": [0, 1, 2, 3],
+                },
+            },
+            "reader_mechanics": {"status": "PROVEN"},
+            "consumer": {"status": "PROVEN"},
+        }
+        report = {
+            "target": {"decoded_rom_sha256": "a" * 64},
+            "records": [{
+                "address": 0x09000,
+                "address_hex": "0x09000",
+                "geometry": "4x1",
+                "helper_kinds": "2D_AXIS",
+                "evidence_dimensions": {
+                    "one_d_gate_input": {
+                        "is_one_dimensional": True,
+                        "is_scalar": False,
+                        "element_type": "uint8",
+                        "dim1": count,
+                        "dim2": 1,
+                        "count": count,
+                        "checks": checks,
+                    }
+                },
+                "integrated_confidence": {
+                    "hold_status": "PREVIEW_ELIGIBLE_1D",
+                    "preview_eligible_1d": True,
+                },
+            }],
+        }
+        result = rxml.generate_evidence_gated_1d_preview(report)
+        self.assertTrue(result["validation"]["valid"], result["validation"]["errors"])
+        root = ET.fromstring(result["xml_text"])
+        rom = root.find("./rom")
+        self.assertEqual(rom.findall("./scaling"), [])
+        table = rom.find("./table")
+        self.assertEqual(len(table.findall("./scaling")), 1)
+        axis = table.find("./table")
+        self.assertEqual(len(axis.findall("./scaling")), 1)
+        self.assertEqual(axis.find("./scaling").attrib.get("name"), "Raw_UWORD")
+
+    def test_tunable_v2_is_strictly_inline_and_preserves_all_rpm_factors(self):
+        xml_path = Path(__file__).resolve().parent.parent / "CALIBRATIONS" / "EL19A_SH7058_tunable_v2.xml"
+        self.assertTrue(xml_path.is_file(), "tunable v2 must be committed")
+        xml_text = xml_path.read_text(encoding="utf-8")
+        root = ET.fromstring(xml_text)
+        rom = root.find("./rom")
+        self.assertIsNotNone(rom)
+        self.assertEqual(rom.findall("./scaling"), [])
+        tables = rom.findall("./table")
+        axes = [axis for table in tables for axis in table.findall("./table")]
+        self.assertEqual(len(tables), 313)
+        self.assertEqual(len(axes), 336)
+
+        strict = rxml.validate_romraider_xml(
+            xml_text, rom_size=1048576, require_complete_axes=True,
+            require_inline_scaling=True,
+        )
+        self.assertTrue(strict["valid"], strict["errors"])
+        ordinary = rxml.validate_romraider_xml(
+            xml_text, rom_size=1048576, require_complete_axes=True,
+        )
+        self.assertTrue(ordinary["valid"], ordinary["errors"])
+
+        rpm_scales = {"Axis_RPM_x50", "Axis_RPM_x12p5", "Axis_RPM_x3p125"}
+        rpm_axes = [axis for axis in axes if axis.attrib.get("scaling") in rpm_scales]
+        self.assertEqual(len(rpm_axes), 13)
+        counts = {}
+        for axis in rpm_axes:
+            inline = axis.findall("./scaling")
+            self.assertEqual(len(inline), 1)
+            self.assertEqual(inline[0].attrib.get("name"), axis.attrib.get("scaling"))
+            self.assertEqual(inline[0].attrib.get("units"), "RPM")
+            counts[axis.attrib["scaling"]] = counts.get(axis.attrib["scaling"], 0) + 1
+        self.assertEqual(counts, {
+            "Axis_RPM_x50": 10,
+            "Axis_RPM_x12p5": 2,
+            "Axis_RPM_x3p125": 1,
+        })
+
+
+    def test_tunable_v3_expands_non_ignition_axes_and_preserves_ignition_axes(self):
+        base = Path(__file__).resolve().parent.parent / "CALIBRATIONS"
+        v2_path = base / "EL19A_SH7058_tunable_v2.xml"
+        v3_path = base / "EL19A_SH7058_tunable_v3.xml"
+        self.assertTrue(v3_path.is_file(), "tunable v3 must be committed")
+        v2_root = ET.fromstring(v2_path.read_text(encoding="utf-8"))
+        v3_text = v3_path.read_text(encoding="utf-8")
+        v3_root = ET.fromstring(v3_text)
+        rom = v3_root.find("./rom")
+        self.assertIsNotNone(rom)
+        self.assertEqual(rom.findall("./scaling"), [])
+        tables = rom.findall("./table")
+        axes = [axis for table in tables for axis in table.findall("./table")]
+        self.assertEqual(len(tables), 313)
+        self.assertEqual(len(axes), 336)
+
+        strict = rxml.validate_romraider_xml(
+            v3_text, rom_size=1048576, require_complete_axes=True,
+            require_inline_scaling=True,
+        )
+        self.assertTrue(strict["valid"], strict["errors"])
+
+        def table_at(root, address):
+            root_rom = root.find("./rom")
+            return next(
+                table for table in root_rom.findall("./table")
+                if table.attrib.get("storageaddress") == address
+            )
+
+        def axis_by_type(table, axis_type):
+            return next(
+                axis for axis in table.findall("./table")
+                if axis.attrib.get("type") == axis_type
+            )
+
+        def axis_by_address(table, address):
+            return next(
+                axis for axis in table.findall("./table")
+                if axis.attrib.get("storageaddress") == address
+            )
+
+        # The 0x0A8A2 Y query is the ADC/NTC-derived FFFF84B8 path.
+        a8a2_y = axis_by_type(table_at(v3_root, "0x0A8A2"), "Static Y Axis")
+        self.assertEqual(a8a2_y.attrib["scaling"], "Axis_Temp_C_from_NTC_x0p625_minus40_P")
+        temp = a8a2_y.find("./scaling")
+        self.assertEqual(temp.attrib["units"], "Celsius")
+        self.assertEqual(temp.attrib["expression"], "x*0.625-40")
+        self.assertEqual(temp.attrib["to_byte"], "x*1.6+64")
+        self.assertEqual(
+            [int(item.text) for item in a8a2_y.findall("./data")],
+            [0, 32, 64, 96, 128, 160, 192, 224],
+        )
+        self.assertEqual(
+            [round(v * 0.625 - 40, 3) for v in [0, 32, 64, 96, 128, 160, 192, 224]],
+            [-40, -20, 0, 20, 40, 60, 80, 100],
+        )
+
+        # The constant companion has the same sensor-derived Y query, but stays
+        # a constant/non-tunable object. The X query is explicitly left raw.
+        a412 = table_at(v3_root, "0x0A412")
+        a412_y = axis_by_type(a412, "Static Y Axis")
+        self.assertEqual(a412_y.attrib["scaling"], "Axis_Temp_C_from_NTC_x0p625_minus40_P")
+        self.assertIn("FFFF84B8", a412_y.attrib["name"])
+        self.assertIn("FFFF851A", axis_by_type(a412, "Static X Axis").attrib["name"])
+
+        # The helper doubles FFFF84A4 before lookup; Dec 5 Shift's provisional
+        # 0.78125%/LSB alias thus becomes 0.390625% per stored grid step.
+        a0f2 = table_at(v3_root, "0x0A0F2")
+        a0f2_x = axis_by_type(a0f2, "Static X Axis")
+        self.assertEqual(a0f2_x.attrib["scaling"], "Axis_Load_Pct_x0p390625_P")
+        load = a0f2_x.find("./scaling")
+        self.assertEqual(load.attrib["units"], "%")
+        self.assertEqual(load.attrib["expression"], "x*0.390625")
+        self.assertEqual(load.attrib["to_byte"], "x/0.390625")
+        self.assertEqual(load.attrib["name"], a0f2_x.attrib["scaling"])
+        self.assertIn("[P;", a0f2_x.attrib["name"])
+        self.assertIn("FFFF84A4", a0f2_x.attrib["name"])
+        self.assertIn("FFFF85D1", axis_by_type(a0f2, "Static Y Axis").attrib["name"])
+
+        # Target-side reader evidence corrects these X/Y roles; neither axis is
+        # assigned a physical unit by this patch.
+        a342 = table_at(v3_root, "0x0A342")
+        self.assertEqual(axis_by_address(a342, "0x0DFF2").attrib["type"], "X Axis")
+        self.assertEqual(axis_by_address(a342, "0x0DFFA").attrib["type"], "Y Axis")
+        self.assertEqual(axis_by_address(a342, "0x0DFF2").attrib["scaling"], "Axis_Raw")
+        self.assertEqual(axis_by_address(a342, "0x0DFFA").attrib["scaling"], "Axis_Raw")
+        c3d6 = table_at(v3_root, "0x0C3D6")
+        self.assertEqual(axis_by_address(c3d6, "0x0FE20").attrib["type"], "X Axis")
+        self.assertEqual(axis_by_address(c3d6, "0x0FE10").attrib["type"], "Y Axis")
+        self.assertEqual(axis_by_address(c3d6, "0x0FE20").attrib["scaling"], "Raw_UWORD")
+        self.assertEqual(axis_by_address(c3d6, "0x0FE10").attrib["scaling"], "Raw_UWORD")
+
+        # Preserve the current working ignition axes byte-for-byte at the node
+        # attribute and inline-scaling level.
+        ignition_maps = [
+            "0x09B2E", "0x09C2E", "0x0A0E2", "0x0A272",
+            "0x0AB22", "0x0AFF2", "0x0B012", "0x0B112", "0x0B212",
+        ]
+        for address in ignition_maps:
+            old_axes = table_at(v2_root, address).findall("./table")
+            new_axes = table_at(v3_root, address).findall("./table")
+            self.assertEqual(
+                [(a.attrib, [s.attrib for s in a.findall("./scaling")]) for a in old_axes],
+                [(a.attrib, [s.attrib for s in a.findall("./scaling")]) for a in new_axes],
+                f"ignition-family axes changed at {address}",
+            )
+
+
+    def test_tunable_v4_labels_all_static_grids_without_changing_axis_data(self):
+        base = Path(__file__).resolve().parent.parent / "CALIBRATIONS"
+        v3_path = base / "EL19A_SH7058_tunable_v3.xml"
+        v4_path = base / "EL19A_SH7058_tunable_v4.xml"
+        self.assertTrue(v4_path.is_file(), "tunable v4 must be committed")
+        v3_text = v3_path.read_text(encoding="utf-8")
+        v4_text = v4_path.read_text(encoding="utf-8")
+        v3_root = ET.fromstring(v3_text)
+        v4_root = ET.fromstring(v4_text)
+        v3_rom = v3_root.find("./rom")
+        v4_rom = v4_root.find("./rom")
+        self.assertIsNotNone(v3_rom)
+        self.assertIsNotNone(v4_rom)
+        self.assertEqual(v4_rom.findall("./scaling"), [])
+        v4_tables = v4_rom.findall("./table")
+        self.assertEqual(len(v4_tables), 313)
+        self.assertEqual(
+            sum(len(table.findall("./table")) for table in v4_tables), 336
+        )
+        all_v4_scales = v4_rom.findall(".//scaling")
+        self.assertEqual(len(all_v4_scales), 649)
+        strict = rxml.validate_romraider_xml(
+            v4_text, rom_size=1048576, require_complete_axes=True,
+            require_inline_scaling=True,
+        )
+        self.assertTrue(strict["valid"], strict["errors"])
+
+        old_generic_count = 0
+        renamed_count = 0
+        for old_table, new_table in zip(v3_rom.findall("./table"), v4_tables):
+            self.assertEqual(old_table.attrib, new_table.attrib)
+            old_axes = old_table.findall("./table")
+            new_axes = new_table.findall("./table")
+            self.assertEqual(len(old_axes), len(new_axes))
+            for old_axis, new_axis in zip(old_axes, new_axes):
+                old_attrs = dict(old_axis.attrib)
+                new_attrs = dict(new_axis.attrib)
+                old_name = old_attrs.pop("name", None)
+                new_name = new_attrs.pop("name", None)
+                self.assertEqual(old_attrs, new_attrs)
+                self.assertEqual(
+                    [x.attrib for x in old_axis.findall("./scaling")],
+                    [x.attrib for x in new_axis.findall("./scaling")],
+                )
+                old_values = [x.text for x in old_axis.findall("./data")]
+                new_values = [x.text for x in new_axis.findall("./data")]
+                self.assertEqual(old_values, new_values)
+
+                if old_name and old_name.startswith("Implicit Grid (computed stub)"):
+                    old_generic_count += 1
+                    renamed_count += 1
+                    values = [int(x) for x in old_values]
+                    self.assertTrue(values, "generic static axis must expose values")
+                    self.assertIn("unit unresolved", new_name)
+                    self.assertNotEqual(new_name, old_name)
+                    if old_table.attrib.get("storageaddress") == "0x0FEE0":
+                        self.assertEqual(
+                            new_name,
+                            "Static presentation index [64 points; 0..63; physical unit unresolved]",
+                        )
+                    else:
+                        self.assertTrue(
+                            new_name.startswith("Static raw UWORD grid ["),
+                            new_name,
+                        )
+                        self.assertIn(f"{len(values)} points;", new_name)
+                        if len(values) > 1 and all(
+                            values[i] - values[i - 1] == values[1] - values[0]
+                            for i in range(1, len(values))
+                        ) and values[1] > values[0]:
+                            step = values[1] - values[0]
+                            if values[-1] > 255:
+                                fmt = lambda value: f"0x{value:04X}"
+                                self.assertIn(
+                                    f"{fmt(values[0])}..{fmt(values[-1])} step {fmt(step)}",
+                                    new_name,
+                                )
+                            else:
+                                self.assertIn(
+                                    f"{values[0]}..{values[-1]} step {step}",
+                                    new_name,
+                                )
+                else:
+                    self.assertEqual(new_name, old_name)
+
+        self.assertEqual(old_generic_count, 152)
+        self.assertEqual(renamed_count, 152)
+        self.assertNotIn("Implicit Grid (computed stub)", v4_text)
+
+        # v4 is a label-only successor: every data/output axis and scaling is
+        # identical to v3, which already pins the current ignition and
+        # provisional physical-axis regression checks.
+
+
+
+    def test_tunable_v5_integrates_etc_reader_axes_and_weighted_correction_banks(self):
+        base = Path(__file__).resolve().parent.parent / "CALIBRATIONS"
+        v4_text = (base / "EL19A_SH7058_tunable_v4.xml").read_text(encoding="utf-8")
+        v5_text = (base / "EL19A_SH7058_tunable_v5.xml").read_text(encoding="utf-8")
+        v4_rom = ET.fromstring(v4_text).find("./rom")
+        v5_rom = ET.fromstring(v5_text).find("./rom")
+        self.assertIsNotNone(v4_rom)
+        self.assertIsNotNone(v5_rom)
+        v4_tables = {t.attrib.get("storageaddress"): t for t in v4_rom.findall("./table")}
+        v5_tables = {t.attrib.get("storageaddress"): t for t in v5_rom.findall("./table")}
+        self.assertEqual(len(v5_tables), 315)
+        self.assertEqual(sum(len(t.findall("./table")) for t in v5_tables.values()), 341)
+        self.assertEqual(len(v5_rom.findall(".//scaling")), 656)
+        self.assertEqual(v5_rom.findall("./scaling"), [])
+        self.assertNotIn("0x0D8D6", v5_tables)
+        self.assertNotIn("0x0DAB6", v5_tables)
+        self.assertIn("0x0D8D6", v4_tables)
+        self.assertIn("0x0DAB6", v4_tables)
+        required = {
+            "0x0B756", "0x0B956", "0x0C756", "0x0C956",
+            "0x119C4", "0x11BC4", "0x0CD56", "0x11FC4",
+            "0x0D456", "0x0D656", "0x121C4", "0x123C4",
+        }
+        self.assertTrue(required.issubset(v5_tables))
+
+        def assert_axis(map_address, axis_address, axis_type, scaling_name, size_attribute):
+            axis = next((a for a in v5_tables[map_address].findall("./table")
+                         if a.attrib.get("storageaddress") == axis_address), None)
+            self.assertIsNotNone(axis, f"{map_address} missing axis {axis_address}")
+            self.assertEqual(axis.attrib.get("type"), axis_type)
+            self.assertEqual(axis.attrib.get("scaling"), scaling_name)
+            self.assertIn(size_attribute, axis.attrib)
+            scaling = axis.find("./scaling")
+            self.assertIsNotNone(scaling)
+            self.assertEqual(scaling.attrib.get("name"), scaling_name)
+
+        assert_axis("0x0B756", "0x0FCFC", "X Axis", "Axis_RPM_x12p5", "sizex")
+        assert_axis("0x0B756", "0x0FD3C", "Y Axis", "Raw_UWORD", "sizey")
+        assert_axis("0x0B956", "0x10994", "X Axis", "Raw_UWORD", "sizex")
+        assert_axis("0x0B956", "0x0FDAC", "Y Axis", "Axis_RPM_x12p5", "sizey")
+        for addr in ("0x0C756", "0x0C956"):
+            assert_axis(addr, "0x0FCBC", "X Axis", "Raw_UWORD", "sizex")
+            assert_axis(addr, "0x0FCDC", "Y Axis", "Raw_UWORD", "sizey")
+        for addr in ("0x119C4", "0x11BC4"):
+            assert_axis(addr, "0x1298E", "X Axis", "Raw_UWORD", "sizex")
+            assert_axis(addr, "0x129AE", "Y Axis", "Raw_UWORD", "sizey")
+        for addr, xaddr, yaddr in [
+            ("0x0CD56", "0x0E2C9", "0x0FEC0"),
+            ("0x11FC4", "0x128AE", "0x129EE"),
+        ]:
+            assert_axis(addr, xaddr, "X Axis", "Axis_Raw", "sizex")
+            assert_axis(addr, yaddr, "Y Axis", "Raw_UWORD", "sizey")
+        for addr, xaddr, yaddr in [
+            ("0x0D456", "0x0F6F2", "0x1133A"),
+            ("0x0D656", "0x0F6F2", "0x1133A"),
+            ("0x121C4", "0x128DE", "0x12E18"),
+            ("0x123C4", "0x128DE", "0x12E18"),
+        ]:
+            assert_axis(addr, xaddr, "X Axis", "Raw_UWORD", "sizex")
+            assert_axis(addr, yaddr, "Y Axis", "Raw_UWORD", "sizey")
+
+        for address, old_table in v4_tables.items():
+            if address in {"0x0D8D6", "0x0DAB6"}:
+                continue
+            new_table = v5_tables.get(address)
+            self.assertIsNotNone(new_table, f"v5 dropped retained table {address}")
+            self.assertEqual(old_table.attrib.get("sizex"), new_table.attrib.get("sizex"))
+            self.assertEqual(old_table.attrib.get("sizey"), new_table.attrib.get("sizey"))
+            old_axes = {a.attrib.get("storageaddress"): a for a in old_table.findall("./table")}
+            new_axes = {a.attrib.get("storageaddress"): a for a in new_table.findall("./table")}
+            for axis_address, old_axis in old_axes.items():
+                new_axis = new_axes.get(axis_address)
+                self.assertIsNotNone(new_axis, f"{address} lost axis {axis_address}")
+                self.assertEqual(
+                    [d.text for d in old_axis.findall("./data")],
+                    [d.text for d in new_axis.findall("./data")],
+                    f"axis vector changed at {address}/{axis_address}",
+                )
+        strict = rxml.validate_romraider_xml(
+            v5_text, rom_size=1048576, require_complete_axes=True,
+            require_inline_scaling=True,
+        )
+        self.assertTrue(strict["valid"], strict["errors"])
+
+
+
+    def test_tunable_v6_restores_complete_ignition_family_without_semantic_overpromotion(self):
+        base = Path(__file__).resolve().parent.parent / "CALIBRATIONS"
+        v5_text = (base / "EL19A_SH7058_tunable_v5.xml").read_text(encoding="utf-8")
+        v6_text = (base / "EL19A_SH7058_tunable_v6.xml").read_text(encoding="utf-8")
+        v5_rom = ET.fromstring(v5_text).find("./rom")
+        v6_rom = ET.fromstring(v6_text).find("./rom")
+        self.assertIsNotNone(v5_rom)
+        self.assertIsNotNone(v6_rom)
+        v5_tables = {t.attrib.get("storageaddress"): t for t in v5_rom.findall("./table")}
+        v6_tables = {t.attrib.get("storageaddress"): t for t in v6_rom.findall("./table")}
+        self.assertEqual(len(v6_tables), 316)
+        self.assertEqual(sum(len(t.findall("./table")) for t in v6_tables.values()), 343)
+        self.assertEqual(len(v6_rom.findall(".//scaling")), 659)
+        self.assertEqual(v6_rom.findall("./scaling"), [])
+
+        # The three map placements must remain distinct XML objects.
+        family = ("0x09B2E", "0x09C2E", "0x09DAE")
+        self.assertTrue(set(family).issubset(v6_tables))
+        self.assertNotIn("0x09DAE", v5_tables)
+        for address in family:
+            table = v6_tables[address]
+            self.assertIn("Candidate Ignition Map Family", table.attrib.get("name", ""))
+            self.assertNotIn("Cold Ignition", table.attrib.get("name", ""))
+            self.assertNotIn("High Octane", table.attrib.get("name", ""))
+            self.assertNotIn("High Detonation", table.attrib.get("name", ""))
+            self.assertEqual(table.attrib.get("category"), "Ignition Timing//Candidate Family")
+            self.assertEqual(table.attrib.get("scaling"), "Raw_UBYTE")
+            data_scale = table.find("./scaling")
+            self.assertIsNotNone(data_scale)
+            self.assertEqual(data_scale.attrib.get("name"), "Raw_UBYTE")
+            self.assertEqual(data_scale.attrib.get("expression"), "x")
+            axes = {a.attrib.get("storageaddress"): a for a in table.findall("./table")}
+            self.assertEqual(set(axes), {"0x0E4AC", "0x0E4BC"})
+            x_axis = axes["0x0E4AC"]
+            y_axis = axes["0x0E4BC"]
+            self.assertEqual(x_axis.attrib.get("type"), "X Axis")
+            self.assertEqual(x_axis.attrib.get("name"), "Absolute Load (%)")
+            self.assertEqual(x_axis.attrib.get("scaling"), "Axis_Abs_Load_x200_255")
+            x_scale = x_axis.find("./scaling")
+            self.assertEqual(x_scale.attrib.get("expression"), "x*200/255")
+            self.assertEqual(x_scale.attrib.get("to_byte"), "x*255/200")
+            self.assertEqual(y_axis.attrib.get("type"), "Y Axis")
+            self.assertEqual(y_axis.attrib.get("name"), "Engine Speed (RPM)")
+            self.assertEqual(y_axis.attrib.get("scaling"), "Axis_RPM_x50")
+            y_scale = y_axis.find("./scaling")
+            self.assertEqual(y_scale.attrib.get("expression"), "x*50")
+            self.assertEqual(y_scale.attrib.get("to_byte"), "x/50")
+
+        # The two duplicate placements are intentionally retained because
+        # code calls them separately and selects different result paths.
+        map_9c = v6_tables["0x09C2E"]
+        map_9d = v6_tables["0x09DAE"]
+        self.assertEqual(
+            {k: v for k, v in map_9c.attrib.items() if k not in {"name", "storageaddress"}},
+            {k: v for k, v in map_9d.attrib.items() if k not in {"name", "storageaddress"}},
+        )
+        self.assertEqual(
+            [ET.tostring(child) for child in map_9c],
+            [ET.tostring(child) for child in map_9d],
+        )
+        self.assertEqual(v6_tables["0x09B2E"].attrib.get("scaling"), "Raw_UBYTE")
+
+        # ROM payload facts are checked against the exact pinned target image.
+        rom_path = Path(__file__).resolve().parent.parent / "VERSA f501.bin"
+        rom_bytes = rom_path.read_bytes()
+        self.assertEqual(len(rom_bytes), 1048576)
+        self.assertEqual(
+            hashlib.sha256(rom_bytes).hexdigest(),
+            "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+        )
+        map_9b = rom_bytes[0x09B2E:0x09B2E + 256]
+        map_9c = rom_bytes[0x09C2E:0x09C2E + 256]
+        map_9d = rom_bytes[0x09DAE:0x09DAE + 256]
+        self.assertEqual(map_9c, map_9d)
+        self.assertNotEqual(map_9b, map_9c)
+        self.assertEqual(sum(a != b for a, b in zip(map_9b, map_9c)), 47)
+        self.assertEqual(sum((a & 0x7F) != (b & 0x7F) for a, b in zip(map_9b, map_9c)), 25)
+        self.assertEqual(sum((a & 0x80) != (b & 0x80) for a, b in zip(map_9b, map_9c)), 22)
+
+        # Other ignition/knock maps and adjacent timing/ETC objects remain present.
+        for address in (
+            "0x0A452", "0x0B012", "0x0B112", "0x0B212",
+            "0x0A0E2", "0x0A272", "0x0AFF2",
+        ):
+            self.assertIn(address, v6_tables)
+
+        # Every non-ignition-family root object remains unchanged from v5.
+        for address, old_table in v5_tables.items():
+            if address in family:
+                continue
+            new_table = v6_tables.get(address)
+            self.assertIsNotNone(new_table, f"v6 dropped unrelated v5 object {address}")
+            self.assertEqual(ET.tostring(old_table), ET.tostring(new_table), address)
+
+        strict = rxml.validate_romraider_xml(
+            v6_text, rom_size=1048576, require_complete_axes=True,
+            require_inline_scaling=True,
+        )
+        self.assertTrue(strict["valid"], strict["errors"])
+
+    def test_tunable_v7_rejects_unproven_rpm_axes_and_preserves_query_coordinates(self):
+        base = Path(__file__).resolve().parent.parent / "CALIBRATIONS"
+        v6_text = (base / "EL19A_SH7058_tunable_v6.xml").read_text(encoding="utf-8")
+        v7_text = (base / "EL19A_SH7058_tunable_v7.xml").read_text(encoding="utf-8")
+        v6 = ET.fromstring(v6_text).find("./rom")
+        v7 = ET.fromstring(v7_text).find("./rom")
+        self.assertIsNotNone(v6)
+        self.assertIsNotNone(v7)
+
+        def roots(rom):
+            return {node.attrib.get("storageaddress"): node
+                    for node in rom.findall("./table")}
+
+        def axis(root, kind):
+            return next(node for node in root.findall("./table")
+                        if node.attrib.get("type") == kind)
+
+        old, new = roots(v6), roots(v7)
+        self.assertEqual(len(old), 316)
+        self.assertTrue(set(old).issubset(set(new)))
+        self.assertEqual(len(new), 320)
+        self.assertEqual(set(new) - set(old), {"0x10BAE", "0x10BD8", "0x0E848", "0x0E858"})
+        self.assertEqual(set(old) - set(new), set())
+        self.assertEqual(sum(len(root.findall("./table")) for root in new.values()), 347)
+        self.assertEqual(len(v7.findall(".//scaling")), 667)
+        self.assertIn("Raw Query Index", new["0x0A0E2"].attrib.get("name", ""))
+        self.assertNotIn("Coarse RPM", new["0x0A0E2"].attrib.get("name", ""))
+        self.assertEqual(new["0x0A0E2"].attrib.get("scaling"),
+                         old["0x0A0E2"].attrib.get("scaling"))
+
+        # The direct-index coefficient vector is a raw 8-entry object, not a physical-axis curve.
+        selector_vector = new["0x10BAE"]
+        self.assertEqual(selector_vector.attrib.get("type"), "2D")
+        self.assertEqual(selector_vector.attrib.get("sizey"), "8")
+        self.assertEqual(selector_vector.attrib.get("scaling"), "Raw_UWORD")
+        self.assertEqual(selector_vector.attrib.get("category"),
+                         "Unresolved Dynamic Surfaces (SH7058 Raw)")
+        self.assertIn("Q15-style coefficient vector",
+                      selector_vector.attrib.get("name", ""))
+        selector_axis = axis(selector_vector, "Static Y Axis")
+        self.assertEqual(selector_axis.attrib.get("scaling"), "Raw_UWORD")
+        self.assertEqual([int(d.text) for d in selector_axis.findall("./data")],
+                         list(range(8)))
+
+        # The 10BC8/10BD8 target reader is live, but its malformed raw query axis
+        # collapses the helper output to zero; retain both payloads as indexed raw vectors.
+        effective_zero = new["0x10BC8"]
+        self.assertEqual(effective_zero.attrib.get("category"),
+                         "Unresolved Dynamic Surfaces (SH7058 Raw)")
+        self.assertIn("EFFECTIVE-ZERO", effective_zero.attrib.get("name", ""))
+        self.assertEqual(effective_zero.attrib.get("sizey"), "8")
+        effective_zero_axis = axis(effective_zero, "Static Y Axis")
+        self.assertEqual([int(d.text) for d in effective_zero_axis.findall("./data")],
+                         list(range(8)))
+
+        raw_query_axis = new["0x10BD8"]
+        self.assertEqual(raw_query_axis.attrib.get("category"),
+                         "Unresolved Dynamic Surfaces (SH7058 Raw)")
+        self.assertIn("NON-MONOTONIC", raw_query_axis.attrib.get("name", ""))
+        self.assertEqual(raw_query_axis.attrib.get("sizey"), "8")
+        raw_query_axis_index = axis(raw_query_axis, "Static Y Axis")
+        self.assertEqual([int(d.text) for d in raw_query_axis_index.findall("./data")],
+                         list(range(8)))
+        self.assertEqual(sum(1 for root in new.values()
+                             if root.attrib.get("category") == "M4R Cross-Arch Quarantined Leads (Raw Only)"),
+                         36)
+
+        zero_vector = new["0x10C28"]
+        self.assertEqual(zero_vector.attrib.get("category"),
+                         "System & Non-Tunable // Constant Surfaces")
+        self.assertIn("ALL-ZERO", zero_vector.attrib.get("name", ""))
+        self.assertEqual(zero_vector.attrib.get("sizey"), "8")
+        zero_index = axis(zero_vector, "Static Y Axis")
+        self.assertEqual([int(d.text) for d in zero_index.findall("./data")],
+                         list(range(8)))
+        self.assertEqual(sum(1 for root in new.values()
+                             if root.attrib.get("category") == "System & Non-Tunable // Constant Surfaces"),
+                         109)
+
+        rom_path = Path(__file__).resolve().parent.parent / "VERSA f501.bin"
+        rom_bytes = rom_path.read_bytes()
+        self.assertEqual(len(rom_bytes), 1048576)
+        self.assertEqual(hashlib.sha256(rom_bytes).hexdigest(),
+                         "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a")
+
+        # Target-read 8-point curves use sub_22DF8's implicit 0..224/32 query grid.
+        # Their query is U8[FFFF85A8]; retain raw coordinates and do not invent units.
+        for address, expected in (
+            ("0x0E848", bytes.fromhex("7b 81 81 88 98 9e a1 a6")),
+            ("0x0E858", bytes.fromhex("80 85 85 86 8c 90 94 97")),
+        ):
+            curve = new[address]
+            self.assertEqual(curve.attrib.get("type"), "2D")
+            self.assertEqual(curve.attrib.get("sizey"), "8")
+            self.assertEqual(curve.attrib.get("scaling"), "Raw_UBYTE")
+            self.assertEqual(curve.attrib.get("category"),
+                             "Unresolved Dynamic Surfaces (SH7058 Raw)")
+            self.assertIn("RAW QUERY FFFF85A8", curve.attrib.get("name", ""))
+            query_grid = axis(curve, "Static Y Axis")
+            self.assertEqual(query_grid.attrib.get("scaling"), "Raw_UWORD")
+            self.assertIsNone(query_grid.attrib.get("storageaddress"))
+            self.assertEqual([int(d.text) for d in query_grid.findall("./data")],
+                             list(range(0, 225, 32)))
+            self.assertEqual(rom_bytes[int(address, 16):int(address, 16) + 8],
+                             expected)
+
+        raw_axes = [
+            ("0x0A0E2", "Y Axis", "0x0E006"),
+            ("0x0AFF2", "X Axis", "0x0E5C8"),
+            ("0x0AFF2", "Y Axis", "0x0E5CC"),
+            ("0x0B012", "Y Axis", "0x0E0BE"),
+            ("0x0B112", "Y Axis", "0x0E0BE"),
+            ("0x0B212", "Y Axis", "0x0E0BE"),
+        ]
+        for address, kind, axis_address in raw_axes:
+            a = axis(new[address], kind)
+            self.assertEqual(a.attrib.get("storageaddress"), axis_address)
+            self.assertEqual(a.attrib.get("scaling"), "Axis_Raw")
+            self.assertEqual(a.find("./scaling").attrib.get("expression"), "x")
+            self.assertEqual(a.find("./scaling").attrib.get("to_byte"), "x")
+            self.assertIn("FFFF85A4 fixed-255 candidate", a.attrib.get("name", ""))
+
+        fuel_y = axis(new["0x0A552"], "Y Axis")
+        self.assertEqual(fuel_y.attrib.get("storageaddress"), "0x0E291")
+        self.assertEqual(fuel_y.attrib.get("scaling"), "Axis_Raw_Query_x4")
+        self.assertEqual(fuel_y.find("./scaling").attrib.get("units"), "raw query units")
+        self.assertEqual(fuel_y.find("./scaling").attrib.get("expression"), "x*4")
+        self.assertEqual(fuel_y.find("./scaling").attrib.get("to_byte"), "x/4")
+        self.assertEqual(axis(new["0x0A552"], "X Axis").attrib.get("scaling"), "Axis_Raw")
+
+        # Retain independently supported per-view engineering display domains.
+        retained_rpm_axes = [
+            ("0x0A272", "Y Axis", "0x0E006", "Axis_RPM_x50"),
+            ("0x09B2E", "Y Axis", "0x0E4BC", "Axis_RPM_x50"),
+            ("0x09C2E", "Y Axis", "0x0E4BC", "Axis_RPM_x50"),
+            ("0x09DAE", "Y Axis", "0x0E4BC", "Axis_RPM_x50"),
+            ("0x0B756", "X Axis", "0x0FCFC", "Axis_RPM_x12p5"),
+            ("0x0B956", "Y Axis", "0x0FDAC", "Axis_RPM_x12p5"),
+        ]
+        for address, kind, axis_address, scaling in retained_rpm_axes:
+            a = axis(new[address], kind)
+            self.assertEqual(a.attrib.get("storageaddress"), axis_address)
+            self.assertEqual(a.attrib.get("scaling"), scaling)
+
+        # Every root object outside the six corrected map placements is unchanged.
+        changed = {"0x0A0E2", "0x0AFF2", "0x0B012", "0x0B112", "0x0B212", "0x0A552", "0x10BC8"}
+        for address in old:
+            if address not in changed:
+                new_tail, old_tail = new[address].tail, old[address].tail
+                new[address].tail = old[address].tail = None
+                try:
+                    self.assertEqual(ET.tostring(new[address]), ET.tostring(old[address]), address)
+                finally:
+                    new[address].tail, old[address].tail = new_tail, old_tail
+
+        strict = rxml.validate_romraider_xml(
+            v7_text, rom_size=1048576, require_complete_axes=True,
+            require_inline_scaling=True,
+        )
+        self.assertTrue(strict["valid"], strict["errors"])
+
 
 if __name__ == "__main__":
     unittest.main()

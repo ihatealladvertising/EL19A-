@@ -1,9 +1,9 @@
 # EL19A SH7058 Tunable Definition V1 Manifest
 
 - **Target ROM:** `VERSA f501.bin` (`8CMCKRN5`, `SH705822N`, `1,048,576` B, SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`)
-- **XML Output:** `CALIBRATIONS/EL19A_SH7058_tunable_v1.xml` (SHA-256 `444fcba2fd39a3594b56b273fb51188d2f869e20c5a987bc9e20277758bdab21`)
+- **XML Output:** `CALIBRATIONS/EL19A_SH7058_tunable_v1.xml` (SHA-256 `90df5527a9ab32a90b882f6f123b908b76808f203a4ce64f4294307761c4689a`)
 - **Coverage Register:** `CALIBRATIONS/EL19A_SH7058_tunable_coverage_v1.tsv` (`313` entries)
-- **xml-audit Validation:** `valid=True`, `errors=0`, `warnings=142`, `tables=313`, `axes=331`
+- **xml-audit Validation:** `valid=True`, `errors=0`, `warnings=138`, `tables=313`, `axes=336`
 
 ## Finite-Space Summary
 - **Total Emitted Definitions:** `313` (`291` helper-backed 2D/3D surfaces + `22` verified/consensus 1D scalars)
@@ -26,6 +26,7 @@
 - Reclassified `0x0841D` (`112`) from mislabeled `Actuator Command Base` to `OBD 0x0E Ignition Timing Baseline Constant (112 - FFFF85CB)` based on `0xB90F8` CAN/OBD disassembly.
 - Separated all `108` constant/flat helper-backed surfaces out of active tuning categories into `[System & Non-Tunable // Constant Surfaces]`.
 - Quarantined all M4R TriCore cross-arch shape/Pearson matches so zero M4R symbol names or scalings leak into tunable tables.
+- Added missing RomRaider-required child axes on `0x0AB62` (`Y=0x0F54E`, `X=0x0F552`), `0x0ADF2` (`Static X/Y 0..7`), and `0x0F6D2` (`Y=0x1128A`), and disambiguated duplicate X/Y axis names on `0x0A412`, `0x0A8A2`, `0x0AFF2`, and `0x0D8D6`.
 
 ## Categories
 - `[System & Non-Tunable // Constant Surfaces]`: 108

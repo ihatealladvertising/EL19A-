@@ -1,0 +1,2 @@
+table_id	address	count	storage	target_bytes	reader	pointer_load_pc	helper_call_pc	query_source	query_transform	result_ram	result_store_pc	first_consumer	state_effect	gate	confidence
+UNM_125	0x0F146	8	UBYTE	00 00 00 00 00 00 00 00	sub_3D9FC	0x3DA0E	0x3DA14	U8[FFFF84B8]	none; direct UBYTE query	FFFF1F4D UBYTE	0x3DA20	0x3DA2E reads persisted byte when FFFF861E.bit3 clear	zero result causes FFFF1D8A.bit7 clear; table-call path sets bit7	FFFF861E.bit3	HIGH mechanics; physical meaning unresolved

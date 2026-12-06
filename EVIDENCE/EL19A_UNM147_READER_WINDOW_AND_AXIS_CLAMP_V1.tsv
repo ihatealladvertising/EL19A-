@@ -1,0 +1,9 @@
+item	address_or_pc	verified_value	interpretation	status
+normal_reader	0x66DF6 / dispatch 0x6ECFC	loc_66DF6 calls sub_22D30 at 0x66E26 and 0x66E3C	Not sub_66CDC; 0x66E1A/0x66E1E are pointer loads	CONFIRMED
+UNM_147_reader_X	0x0F6F2	0049 005C 0076 00A8 00D2 010D 013E 0195 01D9 021B 025A 028C 02FC 02FC 02FC 0030	16 UWORD_BE entries; nonmonotonic final drop	CONFIRMED
+preceding_window	0x0F6F0	0000 0049 005C 0076 00A8 00D2 010D 013E 0195 01D9 021B 025A 028C 02FC 02FC 02FC	Byte-identical to Trustful 0x128DE; not used by normal reader	CONFIRMED
+Trustful_X	0x128DE	0000 0049 005C 0076 00A8 00D2 010D 013E 0195 01D9 021B 025A 028C 02FC 02FC 02FC	F6F2 reader window differs at 17/32 byte positions	CONFIRMED
+UNM_154_reader_Y	0x1133A	0000 0014 0028 003C 0050 0064 0096 00C8 012C 0190 01F4 0258 02BC 0320 0384 09F6	Byte-identical to Trustful 0x12E18	CONFIRMED
+X_query	FFFF1000	0x0049–0x02D7	Produced by sub_6F89A per WO65305/WO65484	CONFIRMED
+X_axis_endpoint	0x0F6F2+0x1E	0x0030	Every qX exceeds final point; sub_2340C returns offset 0x1E and fraction 0	CONFIRMED
+map_outputs	0x66E2A / 0x66E40	FFFF10C6 / FFFF10C8	D456/D656 UWORD results; weighted blend writes FFFF1002	CONFIRMED

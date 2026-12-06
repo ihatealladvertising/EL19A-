@@ -22,6 +22,8 @@ from tools.sh705x_semantic_context import (  # noqa: E402
     detect_ram_snapshot_aliases,
     extract_binary_function_contexts,
     join_index_semantics,
+    load_axis_query_register,
+    attach_axis_query_register,
     load_index_semantic_tables,
     main as cli_main,
     trace_lookup_call_contexts,
@@ -429,6 +431,120 @@ class SemanticContextTests(unittest.TestCase):
             self.assertEqual(joined["query_obd_pids"][0]["pid_hex"], "0x0C")
             self.assertEqual(joined["query_obd_pids"][0]["via_snapshot_alias"], "0xFFFF1020<-0xFFFF1008")
             self.assertTrue(joined["snapshot_alias_links"])
+
+
+    def test_v3_axis_query_register_joins_exact_map_call_and_keeps_multiplier_provenance(self) -> None:
+        target_sha = "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+        header = [
+            "register_row", "map_id", "map_address", "map_source_class", "dimension",
+            "call_pc_or_range", "reader_variant", "helper", "axis_vector_id",
+            "axis_source_kind", "axis_address_space", "axis_address_or_grid",
+            "axis_storage_type", "axis_width_bytes", "axis_signedness", "axis_count",
+            "axis_raw_values", "query_source_class", "query_operand", "query_width",
+            "query_transform", "producer_lineage_status", "lookup_contract",
+            "physical_domain_status", "supported_physical_conversion",
+            "result_or_consumer_boundary", "target_rom_sha256", "listing_sha256",
+            "axis_register_blob", "axis_vectors_blob", "evidence_anchors", "confidence",
+            "unresolved_boundary",
+        ]
+        base = {
+            "register_row": "1", "map_id": "MAP-9B2E", "map_address": "0X9B2E",
+            "map_source_class": "TARGET_CANDIDATE", "call_pc_or_range": "0X473C0",
+            "reader_variant": "sub_22CB8@0X473C0", "helper": "sub_22CB8",
+            "axis_vector_id": "V-ROM-0E4AC-1-16", "axis_source_kind": "ROM",
+            "axis_address_space": "rom_ea", "axis_address_or_grid": "0x0E4AC",
+            "axis_storage_type": "uint8", "axis_width_bytes": "1",
+            "axis_signedness": "unsigned_raw_decode", "axis_count": "16",
+            "axis_raw_values": "8,16,24", "query_source_class": "TRANSFORMED_RAM",
+            "query_operand": "U8[FFFF849A]", "query_width": "UBYTE",
+            "query_transform": "raw; no caller transform",
+            "producer_lineage_status": "producer unresolved",
+            "lookup_contract": "16x16 UBYTE reader",
+            "physical_domain_status": "RPM",
+            "supported_physical_conversion": "axis * 4 * 12.5 RPM",
+            "result_or_consumer_boundary": "first sink unresolved",
+            "target_rom_sha256": target_sha, "listing_sha256": "0" * 64,
+            "axis_register_blob": "a" * 40, "axis_vectors_blob": "b" * 40,
+            "evidence_anchors": "WO70085", "confidence": "HIGH",
+            "unresolved_boundary": "producer unresolved",
+        }
+        rows = []
+        for dimension, vector, pc in (
+            ("X", "V-ROM-0E4AC-1-16", "0X473C0"),
+            ("Y", "V-ROM-0E4BC-1-16", "0X473C0"),
+            ("X", "V-ROM-0E4AC-1-16", "0X47430"),
+            ("Y", "V-ROM-0E4BC-1-16", "0X473C0"),
+        ):
+            row = dict(base)
+            row.update({
+                "dimension": dimension,
+                "axis_vector_id": vector,
+                "call_pc_or_range": pc,
+            })
+            rows.append(row)
+        rows[3]["target_rom_sha256"] = "f" * 64
+
+        with tempfile.TemporaryDirectory() as tmp:
+            register_path = Path(tmp) / "map_reader_query_register_v3.tsv"
+            with register_path.open("w", encoding="utf-8", newline="") as handle:
+                import csv
+                writer = csv.DictWriter(handle, fieldnames=header, delimiter="\t")
+                writer.writeheader()
+                writer.writerows(rows)
+
+            crosswalk_path = Path(tmp) / "helper_axis_crosswalk_v3.tsv"
+            crosswalk_header = [
+                "map_address", "dimension", "call_pc",
+                "helper_axis_multiplier", "helper_axis_expression",
+            ]
+            crosswalk_rows = [
+                {"map_address": "0x9B2E", "dimension": "X", "call_pc": "0X473C0", "helper_axis_multiplier": "1", "helper_axis_expression": "stored_breakpoint * 1"},
+                {"map_address": "0x9B2E", "dimension": "Y", "call_pc": "0X473C0", "helper_axis_multiplier": "4", "helper_axis_expression": "stored_breakpoint * 4"},
+                {"map_address": "0x9B2E", "dimension": "X", "call_pc": "0X47430", "helper_axis_multiplier": "16", "helper_axis_expression": "stored_breakpoint * 16"},
+            ]
+            with crosswalk_path.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=crosswalk_header, delimiter="\t")
+                writer.writeheader()
+                writer.writerows(crosswalk_rows)
+            raw_crosswalk = crosswalk_path.read_bytes()
+            crosswalk_blob_sha1 = hashlib.sha1(
+                f"blob {len(raw_crosswalk)}\0".encode("ascii") + raw_crosswalk
+            ).hexdigest()
+
+            register = load_axis_query_register(
+                register_path,
+                expected_rom_sha256=target_sha,
+                helper_axis_crosswalk_path=crosswalk_path,
+                expected_helper_axis_crosswalk_blob_sha1=crosswalk_blob_sha1,
+            )
+            self.assertEqual(register["status"], "available")
+            self.assertEqual(register["row_count"], 3)
+            self.assertEqual(register["target_mismatch_rows"], 1)
+            self.assertEqual(register["helper_axis_crosswalk_status"], "available")
+            self.assertEqual(register["helper_axis_crosswalk_rows_matched"], 3)
+            self.assertEqual(register["helper_axis_multiplier_counts"], {"1": 1, "4": 1, "16": 1, "unresolved": 0})
+
+            calls = [
+                {"call_pc": 0x473C0, "table": 0x09B2E},
+                {"call_pc": 0x47430, "table": 0x09B2E},
+                {"call_pc": 0x473C0, "table": 0x09C2E},
+            ]
+            summary = attach_axis_query_register(calls, register)
+            self.assertEqual(summary["matched_call_count"], 2)
+            self.assertEqual(summary["matched_row_count"], 3)
+            self.assertEqual(summary["helper_axis_crosswalk_status"], "available")
+            self.assertEqual(summary["helper_axis_multiplier_counts"], {"1": 1, "4": 1, "16": 1, "unresolved": 0})
+            joined = calls[0]["axis_query_register"]
+            self.assertEqual(joined["status"], "matched_exact_map_and_callsite")
+            by_dim = {row["_dimension"]: row for row in joined["rows"]}
+            self.assertEqual(by_dim["X"]["reader_multiplier"], 1)
+            self.assertEqual(by_dim["Y"]["reader_multiplier"], 4)
+            self.assertEqual(by_dim["Y"]["helper_axis_expression"], "stored_breakpoint * 4")
+            self.assertEqual(by_dim["Y"]["supported_physical_conversion"], "axis * 4 * 12.5 RPM")
+            self.assertFalse(joined["is_target_proof"])
+            self.assertEqual(calls[1]["axis_query_register"]["rows"][0]["reader_multiplier"], 16)
+            self.assertEqual(calls[2]["axis_query_register"]["status"], "no_exact_map_and_callsite_row")
+
 
 
 if __name__ == "__main__":

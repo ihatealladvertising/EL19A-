@@ -553,5 +553,75 @@ class TestWoRegistry(unittest.TestCase):
             self.assertEqual(wr.validate_repo(cdir, pins), [])
 
 
+    def test_archived_closed_work_order_resolves_live_dependency_without_becoming_live_candidate(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = pathlib.Path(tmp) / "CONTROL"
+            archive = cdir / "ARCHIVE" / "2026-12-05" / "closed"
+            archive.mkdir(parents=True)
+            pins = wr.load_pins(write_sample_pins(cdir))
+            (archive / "WO70001.md").write_text(wr.render_init_wo(
+                wo_id="WO70001", title="Archived prerequisite", lane="aistudio",
+                owner="worker-archive", priority="P1", depends_on=[], status="CLOSED",
+            ), encoding="utf-8")
+            (cdir / "WO70002.md").write_text(wr.render_init_wo(
+                wo_id="WO70002", title="Live dependent", lane="aistudio",
+                owner="", priority="P1", depends_on=["WO70001"], status="OPEN",
+            ), encoding="utf-8")
+            records = wr.load_all_wos(cdir, pins)
+            by_id = {record.wo_id: record for record in records}
+            self.assertIn("WO70001", by_id)
+            self.assertEqual(wr.effective_queue_state(by_id["WO70002"], by_id), ("OPEN", []))
+            self.assertEqual([record.wo_id for record in wr.discover_nonclosed_work_orders(cdir, pins)],
+                             ["WO70002"])
+            self.assertEqual(wr.validate_repo(cdir, pins), [])
+
+    def test_nonclosed_archived_work_order_stays_discoverable_and_fails_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = pathlib.Path(tmp) / "CONTROL"
+            archive = cdir / "ARCHIVE" / "2026-12-05" / "closed"
+            archive.mkdir(parents=True)
+            pins = wr.load_pins(write_sample_pins(cdir))
+            (archive / "WO70003.md").write_text(wr.render_init_wo(
+                wo_id="WO70003", title="Incorrectly archived active report",
+                lane="aistudio", owner="worker-active", priority="P1",
+                depends_on=[], status="IN_PROGRESS",
+            ), encoding="utf-8")
+            candidates = wr.discover_nonclosed_work_orders(cdir, pins)
+            self.assertEqual([record.wo_id for record in candidates], ["WO70003"])
+            errors = wr.validate_repo(cdir, pins)
+            self.assertTrue(any("archived work-order reports must be CLOSED" in error
+                                for error in errors), msg=errors)
+
+    def test_archived_work_order_id_is_not_reused(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = pathlib.Path(tmp) / "CONTROL"
+            archive = cdir / "ARCHIVE" / "2026-12-05"
+            archive.mkdir(parents=True)
+            pins = wr.load_pins(write_sample_pins(cdir))
+            (archive / "WO80001.md").write_text(wr.render_init_wo(
+                wo_id="WO80001", title="Archived historical ID", lane="git-2",
+                owner="worker-archive", priority="P1", depends_on=[], status="CLOSED",
+            ), encoding="utf-8")
+            self.assertEqual(wr.compute_next_id(cdir, pins, "git-2"), 80002)
+
+    def test_duplicate_work_order_id_across_live_and_archive_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = pathlib.Path(tmp) / "CONTROL"
+            archive = cdir / "ARCHIVE" / "2026-12-05"
+            archive.mkdir(parents=True)
+            pins = wr.load_pins(write_sample_pins(cdir))
+            for path, status, owner in [
+                (cdir / "WO70004.md", "OPEN", ""),
+                (archive / "WO70004.md", "CLOSED", "worker-archive"),
+            ]:
+                path.write_text(wr.render_init_wo(
+                    wo_id="WO70004", title="Duplicate identity", lane="aistudio",
+                    owner=owner, priority="P1", depends_on=[], status=status,
+                ), encoding="utf-8")
+            errors = wr.validate_repo(cdir, pins)
+            self.assertTrue(any("Duplicate WO ID WO70004" in error for error in errors),
+                            msg=errors)
+
+
 if __name__ == "__main__":
     unittest.main()

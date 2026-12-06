@@ -87,3 +87,27 @@ No broad RAM census was repeated. No calibration XML, address register, donor A2
 1. Trace upstream producers and refresh conditions for UWORD FFFF9932, UWORD FFFF9936 and UWORD FFFF10FC using exact writer/transfer evidence; do not repeat WO65088's completed FFFF9858 direct/literal review.
 2. Determine callback/snapshot freshness only if required to establish when FFFF992E becomes visible at FFFF9878.
 3. Keep all physical-domain interpretations unresolved unless target-side producer arithmetic supports a conversion.
+
+
+## Additive continuation checkpoint — paired source words FFFF2CAC / FFFF2CAE (2026-12-05)
+
+The prior open boundary for the immediate producers of the FFFF9932/FFFF9936 source words is narrowed by FND-000070 / REC-000072 and `EL19A_FFFF2CAC_2CAE_PAIRED_PERIPHERAL_SAMPLE_TRACE_V1.md`.
+
+Within `loc_252E4`, two separate `sub_2AA64` calls feed adjacent UWORD fields:
+
+- `FFFF2CAC = U16(sub_2AA64(0x07)) >> 6`, stored at `0x25388`.
+- `FFFF2CAE = U16(sub_2AA64(0x16)) >> 6`, stored at `0x25398).
+
+The second effective address is `R5+2`, with `R5=FFFF2CAC`. The target ROM/listing interval `[0x252E4,0x253A0)` was checked (188 emitted bytes, zero mismatches). This closes the immediate producer for FFFF2CAE that FFFF9936 V1 had left open; it does not identify either peripheral signal or establish runtime cadence.
+
+The downstream equations remain distinct:
+
+- `FFFF9932 = U16(S16[FFFF2CAC] - S16[FFFFB2E2])`.
+- `FFFF9936 = U16((2 × U16[FFFF2CAE]) - S16[FFFFB2E4])).
+
+**Revised open boundary:** peripheral selector-to-signal mapping and refresh cadence; FFFFB2E2's serial/indirect writer alternative and FFFFB2E4's upstream writer/refresh path; initial/reset state and out-of-routine writers for FFFF10FC; and the timing of the snapshot `FFFF992E → FFFF9878). No physical-domain label is assigned.
+
+
+## FFFFB2E4 state update — additive continuation (2026-12-05)
+
+FND-000071 / REC-000073 and `EL19A_FFFFB2E4_STATE_UPDATE_TRACE_V1.md` establish a conditional state update in `sub_65604`: only when `U16[FFFFB2E2] < 0x0190), `U8[FFFFB600].bit4` selects `U16(B2E4+2)` or `min(0xFFFF,U16(B2E4)+24)`. A separate guarded `sub_64B5C` fallback writes ROM `U16[0x9190]=0x00C8` to B2E4. The pointer-mediated `sub_5D2AC` path to B2E4 remains unresolved and is explicitly outside WO90047's bounded scope. No physical meaning, units, cadence or XML promotion.

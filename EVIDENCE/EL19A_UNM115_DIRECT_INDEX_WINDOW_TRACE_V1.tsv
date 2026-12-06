@@ -1,0 +1,4 @@
+window_id	base	end_inclusive	count	storage	reader_pc	reader_function	selector_source	selector_min	selector_max	branch_condition	el19a_bytes	el13a_bytes	result_sink	first_consumer	confidence
+A	0x0E5F0	0x0E5F3	4	UBYTE	0x5B510	sub_5B336	FFFF84CB	1	4	FFFF99FE.bit0=0	00 00 00 00	09 0D 04 00	FFFF115C UWORD at 0x5B530	sub_5B772@0x5B8F4	HIGH
+B	0x0E5F4	0x0E5F7	4	UBYTE	0x5B4B6	sub_5B336	FFFF84CA	0	3	separate selector branch from 0x5B3FA	FF FF FF FF	1A 1A FF FF	FFFF115C UWORD at 0x5B4C4	sub_5B772@0x5B8F4	HIGH
+C	0x0E5F8	0x0E5FB	4	UBYTE	0x5B516	sub_5B336	FFFF84CB	1	4	FFFF99FE.bit0=1	00 00 00 ??	09 0D 04 ??	FFFF115C UWORD at 0x5B530	sub_5B772@0x5B8F4	PARTIAL: 0x0E5FB unverified

@@ -1,0 +1,2 @@
+Target_ID	ROM_Address	Storage	EL19A_Value	EL13A_Value	Actual_Read_PC	Pointer_Load_PC	Gate	Result_RAM	First_State_Sink	Confidence	Correction
+UNM_084	0x096B0–0x096B1	UWORD_BE	0x0000	0xFFFF	0x68DBC	0x68DB8	U8[FFFF1FFC]!=0; read executes in branch delay slot	UWORD FFFF1404 at 0x68E60	U8 FFFF1DD9 updated at 0x68E92; bit4 set on zero-word branch	target bytes and local control flow verified	0x68FCC is pointer literal declaration, not a second data-read PC

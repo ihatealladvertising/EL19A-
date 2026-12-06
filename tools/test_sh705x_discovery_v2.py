@@ -203,7 +203,7 @@ class ImplicitGridAndEnhancedDiscoveryTests(unittest.TestCase):
         self.assertEqual(g3["axis1_grid"]["axis_step"], 4096)
         self.assertFalse(g3["axis1_grid"]["orientation_proven"])
 
-    def test_opt_in_enhanced_call_window_vs_untouched_baseline(self):
+    def test_wo90081_function_fallback_resolves_register_setup_beyond_initial_window(self):
         rom = bytearray(0x28000)
         # Pattern B helper @ 0x20000
         for i, w in enumerate([0x4F22, 0x2F46, 0x6053, 0x656C, 0xD702, 0x470B, 0xE403, 0x8560, 0x000B, 0x0009]):
@@ -211,7 +211,7 @@ class ImplicitGridAndEnhancedDiscoveryTests(unittest.TestCase):
         struct.pack_into(">I", rom, 0x20014, 0x00020800)
         struct.pack_into(">2H", rom, 0x20800, 0x000C, 0x000B)
 
-        # Function @ 0x21000 loads r4/r5 at 0x21004/0x21006, 84 bytes before call @ 0x21058!
+        # Function @ 0x21000 loads r4/r5 at 0x21004/0x21006, 84 bytes before call @ 0x21058.
         struct.pack_into(">H", rom, 0x21000, 0x4F22)
         struct.pack_into(">H", rom, 0x21004, 0xD41A)  # @ 0x21070 = 0x09000
         struct.pack_into(">H", rom, 0x21006, 0xD51B)  # @ 0x21074 = 0x09100
@@ -226,13 +226,15 @@ class ImplicitGridAndEnhancedDiscoveryTests(unittest.TestCase):
         enh_calls = d2.extract_calls_enhanced(bytes(rom), helpers, window_bytes=128)
         cmp_rep = d2.compare_call_extractions(base_calls, enh_calls)
 
-        # Baseline MUST remain unresolved (>56B window) while opt-in enhanced resolves it
+        # WO90081 added a function-bounded 0x400-byte fallback when the initial
+        # 56-byte register window misses r4. Both baseline and opt-in extraction
+        # therefore resolve this 84-byte-old definition; enhanced adds no result.
         self.assertEqual(len(base_calls), 1)
-        self.assertIsNone(base_calls[0]["table"])
+        self.assertEqual(base_calls[0]["table"], 0x09000)
+        self.assertEqual(base_calls[0]["axis1"], 0x09100)
         self.assertEqual(enh_calls[0]["table"], 0x09000)
         self.assertEqual(enh_calls[0]["axis1"], 0x09100)
-        self.assertEqual(len(cmp_rep["newly_resolved"]), 1)
-        self.assertEqual(cmp_rep["newly_resolved"][0]["table"], 0x09000)
+        self.assertEqual(cmp_rep["newly_resolved"], [])
 
     def test_discover_cal_scalars_excludes_tables_and_tracks_derefs(self):
         rom = bytearray(0x28000)

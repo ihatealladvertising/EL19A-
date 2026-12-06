@@ -1,0 +1,81 @@
+{
+  "work_order": "WO90085",
+  "status": "CLOSED",
+  "target_rom": "VERSA f501.bin",
+  "target_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "source_definition": "CALIBRATIONS/EL19A_SH7058_tunable_v5.xml",
+  "active_definition": "CALIBRATIONS/EL19A_SH7058_tunable_v6.xml",
+  "structural_counts": {
+    "objects": 316,
+    "axes": 343,
+    "inline_scalings": 659,
+    "root_scalings": 0
+  },
+  "payload_comparisons": {
+    "0x09B2E_vs_0x09C2E": {
+      "raw_byte_differences": 47,
+      "low7_differences": 25,
+      "bit7_differences": 22
+    },
+    "0x09C2E_vs_0x09DAE": {
+      "raw_byte_differences": 0,
+      "identical": true
+    }
+  },
+  "family": [
+    {
+      "address": "0x09B2E",
+      "geometry": "16x16 UBYTE",
+      "map_scaling": "Raw_UBYTE",
+      "category": "Ignition Timing//Candidate Family"
+    },
+    {
+      "address": "0x09C2E",
+      "geometry": "16x16 UBYTE",
+      "map_scaling": "Raw_UBYTE",
+      "category": "Ignition Timing//Candidate Family"
+    },
+    {
+      "address": "0x09DAE",
+      "geometry": "16x16 UBYTE",
+      "map_scaling": "Raw_UBYTE",
+      "category": "Ignition Timing//Candidate Family"
+    }
+  ],
+  "axes": {
+    "x": {
+      "rom_address": "0x0E4AC",
+      "display_expression": "x*200/255",
+      "inverse": "x*255/200",
+      "units": "% (PID 0x43)",
+      "query": "UBYTE FFFF849A raw"
+    },
+    "y": {
+      "rom_address": "0x0E4BC",
+      "display_expression": "x*50",
+      "inverse": "x/50",
+      "units": "RPM (PID 0x0C)",
+      "query": "UWORD FFFF85B2 raw; reader multiplies stored breakpoints by four"
+    }
+  },
+  "raw_value_boundary": "WO90063 proves the map lookup output is an intermediate raw UBYTE offset/index modifier; no degrees conversion is supported.",
+  "preserved_objects": [
+    "0x0A452",
+    "0x0B012",
+    "0x0B112",
+    "0x0B212",
+    "0x0A0E2",
+    "0x0A272",
+    "0x0AFF2"
+  ],
+  "sources": [
+    "FND-000003",
+    "FND-000030",
+    "FND-000032",
+    "REC-000033",
+    "REC-000041",
+    "WO70085",
+    "WO90062",
+    "WO90063"
+  ]
+}

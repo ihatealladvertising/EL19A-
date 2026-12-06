@@ -1,0 +1,3 @@
+table_id	address	count	storage	target_values	axis_address	axis_values_hex	query_source	query_transform	pointer_load_pc	helper_call_pc	result_ram	first_consumer	observed_effect
+UNM_143	0x0F276	8	UBYTE	00×8	0x0E2C1	3C 44 4C 54 5C 64 6C 74	U8[FFFF85A8]	none; direct UBYTE	0x40B4A	0x40B60	FFFF15B7 and FFFF2056 UBYTE	FFFF2056 read at 0x40BE0; FFFF15B7 no direct read found	zero FFFF2056 clears FFFF1D99+0x47.bit4 and writes FFFF1626=0
+UNM_146	0x0F326	8	UBYTE	00×8	0x0E2C1	3C 44 4C 54 5C 64 6C 74	U8[FFFF85A8]	none; direct UBYTE	0x40B78	0x40B88	FFFF1626 UWORD	0x40BFA–0x40C02	zero result feeds signed difference FFFF147A=clamp_s16(FFFF147C−0); with FND51 FFFF147C=0 this path yields 0

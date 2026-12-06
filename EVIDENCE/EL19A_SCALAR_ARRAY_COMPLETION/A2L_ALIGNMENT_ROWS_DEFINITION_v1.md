@@ -1,7 +1,7 @@
 # `A2L_alignment_rows` column — definition and WO70106 re-check
 
 **Status:** documentation fix for the previously undocumented column flagged in
-`CONTROL/WO70106.md` ("Undocumented input column"). No data file was changed by
+`CONTROL/ARCHIVE/2026-12-06/closed-work-orders/WO70106.md` ("Undocumented input column"). No data file was changed by
 this note; it defines an existing column only.
 
 ## 1. What the column records
@@ -77,7 +77,7 @@ line, not folded into the four evidence classes.
 
 - Column introduced by WO70091 (scalar reconciliation), populated from the
   2,680-row A2L scalar-alignment reconciliation (WO70045/WO70061).
-- Flagged as undocumented in `CONTROL/WO70106.md` and
+- Flagged as undocumented in `CONTROL/ARCHIVE/2026-12-06/closed-work-orders/WO70106.md` and
   `semantic_evidence_summary_v1.json` (`a2l_alignment_rows_undocumented: 1350`).
 - Definition pinned by this note. No ROM, register, XML, workbook, catalogue or
   Findings artifact was modified.

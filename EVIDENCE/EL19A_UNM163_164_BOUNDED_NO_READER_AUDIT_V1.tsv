@@ -1,0 +1,3 @@
+item	address	verified_value	donor_value	interpretation	status
+UNM_163	0x12866	U8=0x20	0x22	No exact reader or relevant base+0x22 access identified in pinned LST; keep raw	NO_READER_FOUND
+UNM_164	0x1286C	U8=0x00	0xFA	Address appears only in data declaration; no base+0x28 reader identified	NO_READER_FOUND

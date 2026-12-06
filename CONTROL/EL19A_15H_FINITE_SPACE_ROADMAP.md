@@ -1,7 +1,7 @@
 # EL19A 15-Hour Finite-Space Reverse-Engineering Roadmap
 
 - **Target ROM:** `VERSA f501.bin` (`FID = 8CMCKRN5`, `SH705822N`, `1,048,576` bytes, SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`)
-- **Current Baseline Tunable Artifact:** `CALIBRATIONS/EL19A_SH7058_tunable_v1.xml` (`313` audited surfaces: `291` helper-backed tables + `22` verified/consensus scalars, `331` axes, `0` swapped X/Y orientations, `0` non-monotonic axes, `0` errors)
+- **Current Baseline Tunable Artifact:** `CALIBRATIONS/EL19A_SH7058_tunable_v6.xml` (`316` top-level calibration objects, `343` axes, `659` inline scaling declarations, `0` root-level scaling elements; v1–v5 remain unchanged predecessors)
 - **Foundational Domain Map:** `EVIDENCE/EL19A_SNAPSHOT_AND_QUERY_DOMAIN_MAP_V1.{md,json,tsv}` (`24` `sub_20DCE` block copies, `70` scalar mirrors, `35` OBD/Consult-anchored RAM cells, `58` resolved axis rows)
 - **Queued `RESERVED` `standalone` Work Orders:** `WO90040` -> `WO90041` -> `WO90042` -> `WO90043`
 
@@ -20,7 +20,7 @@ The EL19A calibration region is **bounded and small**, and we have an **exact st
 Even before any further disassembly, partitioning the `291` helper-backed surfaces eliminates clutter:
 - **`108` are constant (`distinct_bytes <= 2` or flat)** -> quarantined in `[System & Non-Tunable // Constant Surfaces]`.
 - Only **`183` helper-backed tables** are non-constant in `VERSA f501.bin`, and only **`37` tables + `2` QDSPT scalars (`39` total)** actually differ from `EL13A`!
-- Furthermore, **every M4R TriCore cross-arch lead (`37` tables)** stays strictly quarantined until independently verified in SH7058 code; `EL19A_SH7058_tunable_v1.xml` preserves zero M4R symbol/unit leakage.
+- Furthermore, **every M4R TriCore cross-arch lead (`37` tables)** stays strictly quarantined until independently verified in SH7058 code; `EL19A_SH7058_tunable_v2.xml` preserves zero M4R symbol/unit leakage.
 
 ---
 
@@ -43,8 +43,8 @@ Even before any further disassembly, partitioning the `291` helper-backed surfac
 |---:|---|---|---|---|
 | **0.0 – 3.5h** | **WO90040** (`P0`) | Ignition Timing & Knock Window | `0x0841D` (`OBD 0x0E`), `FFFF85CB`, `0x09B2E`, `0x09C2E`, `0x09DAE` (bit7 knock flag), `0x0B012/0B112/0B212` (`EL13A` diffs 204–254), `0x0A0E2/0A272`, `0x0A452`, `0x0AFF2` | `EVIDENCE/EL19A_IGNITION_SINK_FIRST_TRACE_V1.md/.json` |
 | **3.5 – 7.5h** | **WO90041** (`P0`) | Fuel Delivery, Target AFR & Injectors | `OBD 0x44` (`0xB9B18` `U16[FFFF33DE]`), `0x0A552` (`16x16`), `0x0C0D6` (`16x16 u16`, `diff13=150`), `0x10206/10CC2`, `0x10286`, `0x10BC8`, `0x12A4E/12D18`, `0x0AC62..0AD22`, `0x0ED64`, `K-mult` & injector latency | `EVIDENCE/EL19A_FUEL_SINK_FIRST_TRACE_V1.md/.json` |
-| **7.5 – 11.0h** | **WO90042** (`P1`) | ETC, Torque Model, Dashpot & MT/AT Diff | `0x0D456 == 0x121C4` (`16x16 u16`, `diff13=403`), `0x0C756 == 0x11BC4`, `0x0CD56 == 0x11FC4`, `0x0D8D6 / 0x0DAB6`, `0x0B756`, `0x0B956`, `0x0E678/0E688`, `0x0EE08`, `EL19A` vs `8W83B`/`EE310` | `EVIDENCE/EL19A_ETC_TORQUE_TRACE_V1.md/.json` |
-| **11.0 – 15.0h** | **WO90043** (`P1`) | Exhaustive Closure & Tunable V2 XML | All remaining `98` `EL13A` diff regions (`3,708` B), VTC, Rev/Speed limiters, MAF/ECT/IAT curves, triage of remaining `86` raw + `37` M4R leads, V2 XML export & `xml-audit` | `EVIDENCE/EL19A_REMAINING_ACTIVE_SURFACES_V1.md/.json`, `CALIBRATIONS/EL19A_SH7058_tunable_v2.xml` |
+| **7.5 – 11.0h** | **WO90042** (`P1`, CLOSED) | ETC, Torque Model, Dashpot & MT/AT Diff | Snapshot RPM axes for `0x0B756/0x0B956`; mirror pairs `0x0C756/0x119C4`, `0x0C956/0x11BC4`, `0x0CD56/0x11FC4`, `0x0D456/0x121C4`, `0x0D656/0x123C4`; weighted blends; `0x0D8D6/0x0DAB6` held | `EVIDENCE/EL19A_ETC_TORQUE_TRACE_V1.md/.json`, `CALIBRATIONS/EL19A_SH7058_tunable_v5.xml` |
+| **11.0 – 15.0h** | **WO90043** (`P1`, RESERVED) | Remaining Surface Closure & Tunable V7 | All remaining `EL13A` diff regions, VTC, Rev/Speed limiters, MAF/ECT/IAT curves, and triage of remaining raw + M4R quarantined leads; integrate from v6 only | `EVIDENCE/EL19A_REMAINING_ACTIVE_SURFACES_V1.md/.json`, `CALIBRATIONS/EL19A_SH7058_tunable_v7.xml` + manifest |
 
 ---
 
@@ -56,7 +56,7 @@ python3 tools/sh705x_semantic_context.py --rom "VERSA f501.bin" --out /tmp/el19a
 
 # 2. Audit any updated tunable XML with target reader orientation and bounds checks
 python3 tools/nissan_sh705x_workbench.py xml-audit \
-  --xml CALIBRATIONS/EL19A_SH7058_tunable_v1.xml \
+  --xml CALIBRATIONS/EL19A_SH7058_tunable_v2.xml \
   --rom "VERSA f501.bin" \
   --reader-source CALIBRATIONS/EL19A_M4R_master_tree_reader_source.json
 

@@ -1,0 +1,2 @@
+item	address_or_pc	verified_value	interpretation	status
+UNM_075	0x092DC–0x092DD	U16_BE target=0xFFFF; donor=0x00FF	Actual ROM read sub_5AACA@0x5ACA8; pointer literal off_5AD54@0x5AD54 loaded at 0x5ACA4. Called at 0x5BF40/0x5BF60. Result stored FFFF1D18; zero clears FFFF1DCA.bit4; sub_5AD0E is downstream RAM consumer updating FFFF1DB6.bit3	CONFIRMED

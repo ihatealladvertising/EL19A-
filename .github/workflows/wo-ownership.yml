@@ -42,9 +42,11 @@ jobs:
             tools.test_wo_registry.TestWoRegistry.test_overlapping_target_scopes_do_not_create_execution_locks
 
       - name: Run work-order registry tests
+        if: always()
         run: python3 -m unittest -v tools/test_wo_registry.py
 
       - name: Run legacy metadata sidecar tests
+        if: always()
         run: python3 -m unittest -v tools/test_wo_legacy_metadata_backfill.py
 
       - name: Discover non-closed work-order candidates (read-only)

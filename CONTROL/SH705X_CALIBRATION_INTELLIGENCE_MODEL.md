@@ -650,7 +650,7 @@ required when status is `unresolved` or `rejected`.
 Only the following paths are authorized for this specification:
 
 - `CONTROL/SH705X_CALIBRATION_INTELLIGENCE_MODEL.md` — this file
-- `CONTROL/WO70108.md` — WO execution report
+- `CONTROL/ARCHIVE/2026-12-06/closed-work-orders/WO70108.md` — WO execution report
 
 No Python code, tests, JSON Schema implementation, source tools, evidence/indexes, XML, A2L,
 Findings, queue, other WOs or architecture charter edits. No database, network service,

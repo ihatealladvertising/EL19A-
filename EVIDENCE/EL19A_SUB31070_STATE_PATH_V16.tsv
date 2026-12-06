@@ -1,0 +1,5 @@
+pc	path	condition	callee/effect	certainty
+0x02C548	command/state dispatcher -> sub_30B2C	selected substate r6=4 and command/type r4=0x34	enters sub_30B2C	instruction path high; external meaning unknown
+0x030B54	within sub_30B2C	status-bit branch	branches to alternate entry 0x030C08	 high
+0x030BFA	main sub_30B2C path	GBR=FFFF8104; [GBR+0x33C] < 3; sets it to 3 first	calls sub_31070; clears IPRC/IPRD	 high
+0x030CCE	alternate entry 0x030C08	[GBR+0x33C] < 3	calls sub_31070; clears IPRC/IPRD	 high

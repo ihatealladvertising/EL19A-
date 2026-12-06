@@ -1,0 +1,33 @@
+{
+  "wo_id": "WO90043",
+  "owner": "buffy-20261205-wo90043",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "donor_rom": "23710-EL13A-08-C11-MR18DE-CVT.bin",
+  "total_diff_bytes": 3708,
+  "partition_blocks": 203,
+  "partition_categories": {
+    "cat179_table": {"blocks": 19, "bytes": 1955},
+    "xml_table": {"blocks": 16, "bytes": 860},
+    "uncatalogued_table": {"blocks": 50, "bytes": 336},
+    "variant_struct": {"blocks": 5, "bytes": 246},
+    "scalar_or_flag_run": {"blocks": 97, "bytes": 149},
+    "cat179_axis": {"blocks": 6, "bytes": 108},
+    "uncatalogued_axis": {"blocks": 3, "bytes": 39},
+    "checksum_32bit": {"blocks": 2, "bytes": 8},
+    "calid_header": {"blocks": 4, "bytes": 6},
+    "option_byte": {"blocks": 1, "bytes": 1}
+  },
+  "unmapped_targets": 168,
+  "unmapped_classification": {
+    "scalar_or_flag_run": 97,
+    "uncatalogued_table": 50,
+    "cat179_axis": 6,
+    "variant_struct": 5,
+    "calid_header": 4,
+    "uncatalogued_axis": 3,
+    "checksum_32bit": 2,
+    "option_byte": 1
+  },
+  "v2_xml_rollup": "BLOCKED (depends on WO90042 IN_PROGRESS)",
+  "disposition": "RECORD_ONLY (triage); BLOCKED on rollup"
+}

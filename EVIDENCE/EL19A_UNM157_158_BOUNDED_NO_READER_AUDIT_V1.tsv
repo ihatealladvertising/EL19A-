@@ -1,0 +1,4 @@
+item	address	verified_value	interpretation	status
+UNM_157	0x1145E	U16_BE=0x0020	First word in adjacent 3×UWORD run at 0x1145E/0x11460/0x11462; no reader or pointer literal found in pinned LST	NO_READER_FOUND
+UNM_158	0x11462	U16_BE=0x0020	Third word in same adjacent 3×UWORD run; no reader or pointer literal found in pinned LST	NO_READER_FOUND
+middle_word	0x11460	U16_BE=0x0020	Middle word is unchanged in current donor diff and not separately catalogued	CONTEXT_ONLY

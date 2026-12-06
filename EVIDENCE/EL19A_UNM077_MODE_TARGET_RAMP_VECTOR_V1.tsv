@@ -1,0 +1,2 @@
+item	address_or_pc	verified_value	interpretation	status
+UNM_077	0x09392–0x0939F	UWORD_BE[7]=64AB,64AB,64AB,64AB,64AB,014A,0062	Actual reads sub_BF34C@0xBF3C8/0xBF3D2/0xBF3DC/0xBF3E6/0xBF3F0/0xBF44E/0xBF40C/0xBF428; first five mode targets, 939C rise step, 939E fall step; FFFF26F8 ramp sink and FFFF3492 scaled output	CONFIRMED

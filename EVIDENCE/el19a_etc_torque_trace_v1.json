@@ -1,0 +1,131 @@
+{
+  "work_order": "WO90042",
+  "status": "BOUNDED_COMPLETE",
+  "target_rom": "VERSA f501.bin",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "active_definition": "CALIBRATIONS/EL19A_SH7058_tunable_v5.xml",
+  "counts": {
+    "objects": 315,
+    "axes": 341,
+    "inline_scalings": 656,
+    "root_scalings": 0
+  },
+  "rpm": {
+    "source": "U16 FFFF85DA",
+    "snapshot_mirror": "U16 FFFF85B2",
+    "diagnostic": "Mode 01 PID 0x0C",
+    "rpm_per_count": 12.5,
+    "axes": [
+      {
+        "map": "0x0B756",
+        "axis": "X",
+        "rom_axis": "0x0FCFC"
+      },
+      {
+        "map": "0x0B956",
+        "axis": "Y",
+        "rom_axis": "0x0FDAC"
+      }
+    ],
+    "other_query": "U16 FFFF8494 remains raw"
+  },
+  "pairs": [
+    {
+      "primary": "0x0C756",
+      "mirror": "0x119C4",
+      "calls": [
+        "0x6BB24",
+        "0x69CC4"
+      ],
+      "results": [
+        "FFFF1570",
+        "FFFF1768"
+      ]
+    },
+    {
+      "primary": "0x0C956",
+      "mirror": "0x11BC4",
+      "calls": [
+        "0x6BB40",
+        "0x69CA8"
+      ],
+      "results": [
+        "FFFF1572",
+        "FFFF176A"
+      ]
+    },
+    {
+      "primary": "0x0CD56",
+      "mirror": "0x11FC4",
+      "self_reentry": "U16 FFFF1D72 + 0x8000 against axis 0x0FEC0",
+      "results": [
+        "FFFF1614",
+        "FFFF161A"
+      ]
+    },
+    {
+      "primary": "0x0D456",
+      "mirror": "0x121C4",
+      "results": [
+        "FFFF10C6",
+        "FFFF1732"
+      ]
+    },
+    {
+      "primary": "0x0D656",
+      "mirror": "0x123C4",
+      "results": [
+        "FFFF10C8",
+        "FFFF1734"
+      ]
+    }
+  ],
+  "weighted_blends": {
+    "normal": "((65536-w)*FFFF10C6+w*FFFF10C8)>>16 -> FFFF1002",
+    "mirror": "((65536-w)*FFFF1732+w*FFFF1734)>>16 -> FFFF1028",
+    "weight": "U16 FFFF158C",
+    "selection": "Both maps of each pair called sequentially; weighted blends, not exclusive transmission-mode selection."
+  },
+  "structural_hold": [
+    {
+      "map": "0x0D8D6",
+      "extent": "0x0D8D6..0x0DAD5",
+      "shape": "16x16 UWORD"
+    },
+    {
+      "map": "0x0DAB6",
+      "extent": "0x0DAB6..0x0DAD5",
+      "shape": "16x1 UWORD",
+      "disposition": "Both omitted from v5 due a nested 32-byte extent overlap."
+    }
+  ],
+  "boundaries": {
+    "E678_E688": "Preserve user-finalized screenshot RPM display; runtime timer-grid query remains separate and its conversion is unproven.",
+    "EE08": "Implicit UBYTE grid 0,16,...,240; query producer/units unresolved.",
+    "EFA4": "Sequential QDSPT-family contribution, FFFF13EA staging and x4 arithmetic to FFFF1014; physical endpoint unresolved.",
+    "raw_ROM_scalars": "0x0848A/0x0848B/0x08550 raw; distinct from similarly numbered FFFF RAM.",
+    "diff_pattern": "0x0F136/13E/146/326 remain raw/constant."
+  },
+  "sources": [
+    "WO65180",
+    "WO65191",
+    "WO65293",
+    "WO65296",
+    "WO65323",
+    "WO65347",
+    "WO70097",
+    "REC-000041",
+    "FND-000001",
+    "FND-000038",
+    "map_axis_register_v1.tsv",
+    "map_reader_query_register_v1.tsv"
+  ],
+  "unresolved": [
+    "physical domain U16 FFFF8494",
+    "physical function/units of C756/C956, CD56/11FC4, D456/D656 correction families",
+    "terminal physical roles of FFFF3456/3458, FFFF1002/1028 and FFFF1570/1572",
+    "E678/E688 timer-to-RPM runtime conversion",
+    "0x0EE08 query producer and physical domain",
+    "RomRaider desktop GUI import"
+  ]
+}

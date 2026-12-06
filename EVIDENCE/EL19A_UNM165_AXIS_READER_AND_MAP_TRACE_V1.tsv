@@ -1,0 +1,2 @@
+item	address_or_pc	verified_value	interpretation	status
+UNM_165	0x128DE–0x128FD	16×UWORD_BE: 0000 0049 005C 0076 00A8 00D2 010D 013E 0195 01D9 021B 025A 028C 02FC 02FC 02FC	Exact target duplicate at 0x0F6F2; read dynamically by sub_2360C@0x2360E/0x23624/0x23626 through sub_230B0 for maps 0x121C4/0x123C4; query FFFF1026 (one producer path: sub_6F8EC@0x6FA6C, REC-000071; not a unique-writer claim); sinks FFFF1732/1734 then FFFF1028	CONFIRMED

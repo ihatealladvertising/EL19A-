@@ -90,7 +90,7 @@
       <table name="AXIS_0x0DF29" type="X Axis" scaling="Raw_UBYTE" storageaddress="0x0DF29" storagetype="uint8" endian="big" sizex="4" />
     </table>
     <table name="RAW_0x0A412_3D_IMPL_uint8_8x8 [CONST]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A412" storagetype="uint8" endian="big" sizex="8" sizey="8">
-      <table name="Throttle Position Index (%) [Snapshot-Domain Grid]" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8">
+      <table name="Throttle Position Index (%) [Snapshot-Domain Grid] (X)" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8">
         <data>0</data>
         <data>32</data>
         <data>64</data>
@@ -100,7 +100,7 @@
         <data>192</data>
         <data>224</data>
       </table>
-      <table name="Throttle Position Index (%) [Snapshot-Domain Grid]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="Throttle Position Index (%) [Snapshot-Domain Grid] (Y)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <data>0</data>
         <data>32</data>
         <data>64</data>
@@ -124,7 +124,7 @@
       <table name="X Axis Raw @ 0x0E0A2" type="X Axis" scaling="Axis_Raw" storageaddress="0x0E0A2" storagetype="uint8" endian="big" sizex="4" />
     </table>
     <table name="Intake-Air Temperature Compensation Map [SH7058-CONSENSUS] (0x0A8A2)" category="Airflow//Corrections" type="3D" scaling="Raw_UBYTE" storageaddress="0x0A8A2" storagetype="uint8" endian="big" sizex="8" sizey="8">
-      <table name="Throttle Position Index (%) [Snapshot-Domain Grid]" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8">
+      <table name="Throttle Position Index (%) [Snapshot-Domain Grid] (X)" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8">
         <data>0</data>
         <data>32</data>
         <data>64</data>
@@ -134,7 +134,7 @@
         <data>192</data>
         <data>224</data>
       </table>
-      <table name="Throttle Position Index (%) [Snapshot-Domain Grid]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+      <table name="Throttle Position Index (%) [Snapshot-Domain Grid] (Y)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <data>0</data>
         <data>32</data>
         <data>64</data>
@@ -149,7 +149,10 @@
       <table name="Engine Speed (RPM)" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0E24D" storagetype="uint8" endian="big" sizey="8" />
       <table name="X Axis Raw @ 0x0E022" type="X Axis" scaling="Axis_Raw" storageaddress="0x0E022" storagetype="uint8" endian="big" sizex="8" />
     </table>
-    <table name="Fuel Cut Timing Map 2 [SH7058-CONSENSUS] (0x0AB62)" category="Fuel Delivery//Fuel Cut//Main" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AB62" storagetype="uint8" endian="big" sizex="4" sizey="4" />
+    <table name="Fuel Cut Timing Map 2 [SH7058-CONSENSUS] (0x0AB62)" category="Fuel Delivery//Fuel Cut//Main" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AB62" storagetype="uint8" endian="big" sizex="4" sizey="4">
+      <table name="Y Axis Raw @ 0x0F54E" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0F54E" storagetype="uint8" endian="big" sizey="4" />
+      <table name="X Axis Raw @ 0x0F552" type="X Axis" scaling="Axis_Raw" storageaddress="0x0F552" storagetype="uint8" endian="big" sizex="4" />
+    </table>
     <table name="Fuel Cut Timing Map 1 [SH7058-CONSENSUS] (0x0AB72)" category="Fuel Delivery//Fuel Cut//Main" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AB72" storagetype="uint8" endian="big" sizex="4" sizey="4">
       <table name="Y Axis Raw @ 0x0F54E" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0F54E" storagetype="uint8" endian="big" sizey="4" />
       <table name="X Axis Raw @ 0x0F552" type="X Axis" scaling="Axis_Raw" storageaddress="0x0F552" storagetype="uint8" endian="big" sizex="4" />
@@ -174,14 +177,35 @@
       <table name="Y Axis Raw @ 0x0F226" type="Y Axis" scaling="Axis_Raw" storageaddress="0x0F226" storagetype="uint8" endian="big" sizey="8" />
       <table name="X Axis Raw @ 0x0F22E" type="X Axis" scaling="Axis_Raw" storageaddress="0x0F22E" storagetype="uint8" endian="big" sizex="8" />
     </table>
-    <table name="RAW_0x0ADF2_3D_AXIS_uint8_8x8 [CONST]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="3D" scaling="Raw_UBYTE" storageaddress="0x0ADF2" storagetype="uint8" endian="big" sizex="8" sizey="8" />
+    <table name="RAW_0x0ADF2_3D_AXIS_uint8_8x8 [CONST]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="3D" scaling="Raw_UBYTE" storageaddress="0x0ADF2" storagetype="uint8" endian="big" sizex="8" sizey="8">
+      <table name="X Sample Index 0..7" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="8">
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        <data>4</data>
+        <data>5</data>
+        <data>6</data>
+        <data>7</data>
+      </table>
+      <table name="Y Sample Index 0..7" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8">
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        <data>4</data>
+        <data>5</data>
+        <data>6</data>
+        <data>7</data>
+      </table>
+    </table>
     <table name="RAW_0x0AFC2_3D_AXIS_uint8_4x4 [CONST]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AFC2" storagetype="uint8" endian="big" sizex="4" sizey="4">
       <table name="AXIS_0x0E3F3" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0E3F3" storagetype="uint8" endian="big" sizey="4" />
       <table name="AXIS_0x0E3EF" type="X Axis" scaling="Raw_UBYTE" storageaddress="0x0E3EF" storagetype="uint8" endian="big" sizex="4" />
     </table>
     <table name="RAW_0x0AFF2_3D_AXIS_uint8_4x4 [EL13A-DIFF]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="3D" scaling="Raw_UBYTE" storageaddress="0x0AFF2" storagetype="uint8" endian="big" sizex="4" sizey="4">
-      <table name="Engine Speed (RPM)" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0E5CC" storagetype="uint8" endian="big" sizey="4" />
-      <table name="Engine Speed (RPM)" type="X Axis" scaling="Axis_RPM_x50" storageaddress="0x0E5C8" storagetype="uint8" endian="big" sizex="4" />
+      <table name="Engine Speed (RPM) (Y)" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0E5CC" storagetype="uint8" endian="big" sizey="4" />
+      <table name="Engine Speed (RPM) (X)" type="X Axis" scaling="Axis_RPM_x50" storageaddress="0x0E5C8" storagetype="uint8" endian="big" sizex="4" />
     </table>
     <table name="Knock Slice Map 1 (16x16) [SH7058-TARGET] (0B012)" category="Ignition Timing // Knock Control" type="3D" scaling="Raw_UBYTE" storageaddress="0x0B012" storagetype="uint8" endian="big" sizex="16" sizey="16">
       <table name="Engine Load / Raw Index (0E0E2)" type="X Axis" scaling="Axis_Raw" storageaddress="0x0E0E2" storagetype="uint8" endian="big" sizex="16" />
@@ -240,7 +264,7 @@
       <table name="AXIS_0x104AC" type="X Axis" scaling="Raw_UWORD" storageaddress="0x104AC" storagetype="uint16" endian="big" sizex="8" />
     </table>
     <table name="RAW_0x0D8D6_3D_IMPL_uint16_16x16 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="3D" scaling="Raw_UWORD" storageaddress="0x0D8D6" storagetype="uint16" endian="big" sizex="16" sizey="16">
-      <table name="Implicit Grid (computed stub)" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16">
+      <table name="Implicit Grid (computed stub) (X)" type="Static X Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16">
         <data>0</data>
         <data>4096</data>
         <data>8192</data>
@@ -258,7 +282,7 @@
         <data>57344</data>
         <data>61440</data>
       </table>
-      <table name="Implicit Grid (computed stub)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
+      <table name="Implicit Grid (computed stub) (Y)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
         <data>0</data>
         <data>4096</data>
         <data>8192</data>
@@ -2206,7 +2230,9 @@
     <table name="RAW_0x0F692_2D_AXIS_uint16_16x1 [CONST]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UWORD" storageaddress="0x0F692" storagetype="uint16" endian="big" sizey="16">
       <table name="AXIS_0x1128A" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x1128A" storagetype="uint16" endian="big" sizey="16" />
     </table>
-    <table name="RAW_0x0F6D2_2D_AXIS_uint16_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x0F6D2" storagetype="uint16" endian="big" sizey="16" />
+    <table name="RAW_0x0F6D2_2D_AXIS_uint16_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x0F6D2" storagetype="uint16" endian="big" sizey="16">
+      <table name="Y Axis Raw @ 0x1128A" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x1128A" storagetype="uint16" endian="big" sizey="16" />
+    </table>
     <table name="Temperature Compensation Table [SH7058-CONSENSUS] (0x0F712)" category="Engine Temperature//Corrections" type="2D" scaling="Raw_UWORD" storageaddress="0x0F712" storagetype="uint16" endian="big" sizey="32">
       <table name="Y Axis Raw @ 0x10F8A" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x10F8A" storagetype="uint16" endian="big" sizey="32" />
     </table>

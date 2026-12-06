@@ -1,0 +1,2 @@
+Target_ID	ROM_Address	Raw_Width	Target_Value	EL13A_Value	Actual_Read_PC	Read_Function_Block	Selector_Gate	Calculation	RAM_Sink	Confidence	Notes
+UNM_083	0x09687	UWORD_BE at 0x09686–0x09687	0x0080	0x0036	0x59FA8	loc_59FA2 (dispatch at 0x59F1A)	U8[FFFF1104]==3	min(U16[FFFF1D36]+U16[ROM 0x09686], U8[FFFF869A]<<8)	U16[FFFF1D36] at 0x59FF2	target-byte and reader high	0x09687 is the low byte of UWORD_BE 0x0080; sub_6F5E8 reads adjacent UWORD 0x09684, and sub_599AE@0x599AE is unrelated

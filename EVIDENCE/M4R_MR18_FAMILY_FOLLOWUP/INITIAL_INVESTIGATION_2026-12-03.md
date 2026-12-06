@@ -110,9 +110,9 @@ The scalar probe found numeric same-width coincidences, not byte identity or tar
 ## 2026-12-04 continuation — independent work orders and first target traces
 
 New coordinator work orders (all with `depends_on: []`; no worker FIFO or integration lock added):
-- `CONTROL/WO90034.md`: resolve the `FFFF84BE` writer and copied descriptor-pointer path (P1).
-- `CONTROL/WO90035.md`: trace target consumers of `0x14ED4` and `0x14EF4` (P1).
-- `CONTROL/WO90036.md`: implement evidence-weighted M4R relational ranking (P2).
+- `CONTROL/ARCHIVE/2026-12-06/closed-work-orders/WO90034.md`: resolve the `FFFF84BE` writer and copied descriptor-pointer path (P1).
+- `CONTROL/ARCHIVE/2026-12-06/closed-work-orders/WO90035.md`: trace target consumers of `0x14ED4` and `0x14EF4` (P1).
+- `CONTROL/ARCHIVE/2026-12-06/closed-work-orders/WO90036.md`: implement evidence-weighted M4R relational ranking (P2).
 
 First-pass evidence packages:
 - `EL19A_FFFF84BE_WRITER_TRACE_V1.md` with JSON/TSV: confirms the `0x110DA / 0x0FC40` query path, resolves outward mirror-copy direction and the copied pointer slot `FFFFB6F0`; direct writer of byte offset +3 remains unresolved.
@@ -125,9 +125,9 @@ No EL19A XML, calibration semantics, conversion or units were changed. M4R remai
 ## 2026-12-04 verified continuation update
 
 ### Independent work orders
-- `CONTROL/WO90034.md` — P1, FFFF84BE writer provenance; currently IN_PROGRESS, no dependency/FIFO added.
-- `CONTROL/WO90035.md` — P1, scalar consumer traces; currently IN_PROGRESS, no dependency/FIFO added.
-- `CONTROL/WO90036.md` — P2, relational ranking implementation; pipeline completed and CI verified.
+- `CONTROL/ARCHIVE/2026-12-06/closed-work-orders/WO90034.md` — P1, FFFF84BE writer provenance; currently IN_PROGRESS, no dependency/FIFO added.
+- `CONTROL/ARCHIVE/2026-12-06/closed-work-orders/WO90035.md` — P1, scalar consumer traces; currently IN_PROGRESS, no dependency/FIFO added.
+- `CONTROL/ARCHIVE/2026-12-06/closed-work-orders/WO90036.md` — P2, relational ranking implementation; pipeline completed and CI verified.
 
 ### FFFF84BE writer status
 - `EL19A_FFFF84BE_WRITER_TRACE_V1.md` and JSON/TSV record direct writes to record offsets +1, +2 and +6 but no direct +3 writer.

@@ -254,13 +254,42 @@ def parse_wo_file(path: pathlib.Path, pins: Dict[str, Any]) -> Optional[WorkOrde
     )
 
 
-def load_all_wos(control_dir: pathlib.Path, pins: Dict[str, Any]) -> List[WorkOrderRecord]:
+def is_archived_wo(path: pathlib.Path, control_dir: pathlib.Path) -> bool:
+    """Return whether a WO path is below CONTROL/ARCHIVE/."""
+    try:
+        relative = path.relative_to(control_dir)
+    except ValueError:
+        return False
+    return bool(relative.parts and relative.parts[0] == "ARCHIVE")
+
+
+def load_live_wos(control_dir: pathlib.Path, pins: Dict[str, Any]) -> List[WorkOrderRecord]:
+    """Load only root-level WOs that belong to the live global work pool."""
     records: List[WorkOrderRecord] = []
-    for p in sorted(control_dir.glob("WO*.md")):
-        rec = parse_wo_file(p, pins)
-        if rec is not None:
-            records.append(rec)
-    records.sort(key=lambda r: r.num_id)
+    for path in sorted(control_dir.glob("WO*.md")):
+        record = parse_wo_file(path, pins)
+        if record is not None:
+            records.append(record)
+    records.sort(key=lambda record: record.num_id)
+    return records
+
+
+def load_all_wos(control_dir: pathlib.Path, pins: Dict[str, Any]) -> List[WorkOrderRecord]:
+    """Load live WOs plus archived WO reports for IDs and dependency resolution.
+
+    Only files named WO<digits>.md under CONTROL/ARCHIVE/ are treated as archived
+    work orders. Generated drafts and other archive documents are not parsed as WOs.
+    """
+    paths = list(control_dir.glob("WO*.md"))
+    archive_dir = control_dir / "ARCHIVE"
+    if archive_dir.is_dir():
+        paths.extend(archive_dir.rglob("WO*.md"))
+    records: List[WorkOrderRecord] = []
+    for path in sorted(set(paths)):
+        record = parse_wo_file(path, pins)
+        if record is not None:
+            records.append(record)
+    records.sort(key=lambda record: (record.num_id, record.path.as_posix()))
     return records
 
 
@@ -509,8 +538,17 @@ def validate_repo(
 
     for rec in records:
         if rec.wo_id in seen_ids:
-            errors.append(f"Duplicate WO ID {rec.wo_id} in {rec.path.name} and {seen_ids[rec.wo_id].name}")
+            errors.append(
+                f"Duplicate WO ID {rec.wo_id} in {rec.path.as_posix()} and "
+                f"{seen_ids[rec.wo_id].as_posix()}"
+            )
         seen_ids[rec.wo_id] = rec.path
+
+        if is_archived_wo(rec.path, control_dir) and rec.status != "CLOSED":
+            errors.append(
+                f"{rec.path.as_posix()}: archived work-order reports must be CLOSED "
+                f"(found {rec.status or 'UNKNOWN'})"
+            )
 
         strict = strict_all or is_strict_record(rec, pins, changed)
         if not strict:

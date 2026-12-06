@@ -393,6 +393,178 @@ def join_index_semantics(
     return out
 
 
+
+def load_axis_query_register(
+    path: Optional[Path],
+    *,
+    expected_rom_sha256: str,
+    helper_axis_crosswalk_path: Optional[Path] = Path("EVIDENCE/EL19A_HELPER_AXIS_QUERY_MULTIPLIER_CROSSWALK_V3.tsv"),
+    expected_helper_axis_crosswalk_blob_sha1: Optional[str] = "39b39c3479a7c0cfac2449f687081e95ffa3332b",
+) -> dict:
+    """Load the pinned, dimension-specific V3 axis/query register for one exact target ROM.
+
+    The register is descriptive evidence, not target proof. Rows are accepted only when
+    their target ROM SHA-256 matches the decoded input. Exact call PCs are indexed;
+    prose/range placeholders remain in the register but are not guessed into a call.
+    """
+    if path is None:
+        return {"status": "disabled", "rows": [], "row_count": 0, "target_mismatch_rows": 0}
+    if not path.is_file():
+        return {"status": "unavailable", "reason": "register_file_not_found", "path": str(path), "rows": [], "row_count": 0, "target_mismatch_rows": 0}
+
+    required = {
+        "map_address", "dimension", "call_pc_or_range", "reader_variant",
+        "axis_address_or_grid", "axis_source_kind", "query_operand",
+        "query_transform", "lookup_contract", "physical_domain_status",
+        "supported_physical_conversion", "target_rom_sha256",
+        "producer_lineage_status", "confidence", "unresolved_boundary",
+    }
+    accepted: List[dict] = []
+    target_mismatch_rows = 0
+    non_callsite_rows = 0
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle, delimiter="\t")
+        missing = sorted(required - set(reader.fieldnames or []))
+        if missing:
+            return {"status": "invalid_schema", "reason": "missing_columns", "missing_columns": missing, "path": str(path), "rows": [], "row_count": 0, "target_mismatch_rows": 0}
+        for source_row in reader:
+            row = dict(source_row)
+            row_hash = (row.get("target_rom_sha256") or "").strip().lower()
+            if row_hash != expected_rom_sha256.lower():
+                target_mismatch_rows += 1
+                continue
+            call_text = (row.get("call_pc_or_range") or "").strip()
+            call_match = re.fullmatch(r"(?:0x)?([0-9a-fA-F]{4,8})", call_text, flags=re.IGNORECASE)
+            if not call_match:
+                non_callsite_rows += 1
+                continue
+            row["_map_ea"] = int(row["map_address"], 16)
+            row["_call_pc"] = int(call_match.group(1), 16)
+            row["_dimension"] = (row.get("dimension") or "").strip().upper()
+            row["reader_multiplier"] = None
+            row["reader_multiplier_evidence"] = None
+            row["evidence_class"] = "axis_query_register"
+            row["is_target_proof"] = False
+            accepted.append(row)
+
+    crosswalk_status = "unavailable"
+    crosswalk_rows = 0
+    crosswalk_mismatch = 0
+    if helper_axis_crosswalk_path is not None and helper_axis_crosswalk_path.is_file():
+        raw_crosswalk = helper_axis_crosswalk_path.read_bytes()
+        git_blob_sha1 = hashlib.sha1(
+            f"blob {len(raw_crosswalk)}\0".encode("ascii") + raw_crosswalk
+        ).hexdigest()
+        if expected_helper_axis_crosswalk_blob_sha1 and git_blob_sha1 != expected_helper_axis_crosswalk_blob_sha1:
+            crosswalk_status = "pinned_blob_mismatch"
+        else:
+            crosswalk_status = "available"
+            with helper_axis_crosswalk_path.open("r", encoding="utf-8-sig", newline="") as handle:
+                crosswalk_reader = csv.DictReader(handle, delimiter="\t")
+                crosswalk_required = {"map_address", "dimension", "call_pc", "helper_axis_multiplier", "helper_axis_expression"}
+                if not crosswalk_required.issubset(set(crosswalk_reader.fieldnames or [])):
+                    crosswalk_status = "invalid_schema"
+                else:
+                    by_key: Dict[Tuple[int, int, str], dict] = {}
+                    for cw in crosswalk_reader:
+                        pc_text = (cw.get("call_pc") or "").strip()
+                        pc_match = re.fullmatch(r"(?:0x)?([0-9a-fA-F]{4,8})", pc_text, flags=re.IGNORECASE)
+                        if not pc_match:
+                            continue
+                        key = (int(cw["map_address"], 16), int(pc_match.group(1), 16), (cw.get("dimension") or "").strip().upper())
+                        by_key[key] = cw
+                    for row in accepted:
+                        key = (row["_map_ea"], row["_call_pc"], row["_dimension"])
+                        cw = by_key.get(key)
+                        if not cw:
+                            crosswalk_mismatch += 1
+                            continue
+                        mult_text = (cw.get("helper_axis_multiplier") or "").strip()
+                        multiplier = int(mult_text) if mult_text in {"1", "4", "16"} else None
+                        row["reader_multiplier"] = multiplier
+                        row["reader_multiplier_evidence"] = cw.get("helper_axis_expression")
+                        row["helper_profile"] = cw.get("helper_mode")
+                        row["helper_axis_expression"] = cw.get("helper_axis_expression")
+                        row["query_domain_status"] = cw.get("query_domain_status")
+                        row["query_domain_unit"] = cw.get("query_domain_unit")
+                        row["query_domain_formula"] = cw.get("query_domain_formula")
+                        row["physical_display_formula"] = cw.get("physical_display_formula")
+                        row["map_reader_conversion"] = cw.get("map_reader_conversion")
+                        crosswalk_rows += 1
+    else:
+        crosswalk_status = "file_not_found"
+
+    multiplier_counts = {"1": 0, "4": 0, "16": 0, "unresolved": 0}
+    for row in accepted:
+        multiplier = row.get("reader_multiplier")
+        key = str(multiplier) if multiplier in (1, 4, 16) else "unresolved"
+        multiplier_counts[key] += 1
+
+    by_call: Dict[Tuple[int, int], List[dict]] = defaultdict(list)
+    for row in accepted:
+        by_call[(row["_call_pc"], row["_map_ea"])].append(row)
+    return {
+        "status": "available" if accepted else ("target_hash_mismatch" if target_mismatch_rows else "no_exact_callsite_rows"),
+        "path": str(path),
+        "row_count": len(accepted),
+        "target_mismatch_rows": target_mismatch_rows,
+        "non_callsite_rows": non_callsite_rows,
+        "call_map_pair_count": len(by_call),
+        "helper_axis_crosswalk_status": crosswalk_status,
+        "helper_axis_crosswalk_rows_matched": crosswalk_rows,
+        "helper_axis_crosswalk_unmatched_rows": crosswalk_mismatch,
+        "helper_axis_multiplier_counts": multiplier_counts,
+        "by_call_map": dict(by_call),
+        "rows": accepted,
+        "evidence_class": "axis_query_register",
+        "is_target_proof": False,
+    }
+
+
+def attach_axis_query_register(
+    calls: Sequence[dict],
+    register: Mapping[str, Any],
+) -> dict:
+    """Attach exact map+callsite X/Y register rows without promoting physical units."""
+    matched_rows = 0
+    matched_calls = 0
+    for call in calls:
+        map_ea = call.get("table")
+        call_pc = call.get("call_pc")
+        rows = []
+        if isinstance(map_ea, int) and isinstance(call_pc, int):
+            rows = list(register.get("by_call_map", {}).get((call_pc, map_ea), ()))
+        if rows:
+            matched_calls += 1
+            matched_rows += len(rows)
+            call["axis_query_register"] = {
+                "status": "matched_exact_map_and_callsite",
+                "rows": rows,
+                "evidence_class": "axis_query_register",
+                "is_target_proof": False,
+            }
+        else:
+            call["axis_query_register"] = {
+                "status": "no_exact_map_and_callsite_row",
+                "rows": [],
+                "evidence_class": "axis_query_register",
+                "is_target_proof": False,
+            }
+    return {
+        "status": register.get("status", "unavailable"),
+        "row_count": register.get("row_count", 0),
+        "target_mismatch_rows": register.get("target_mismatch_rows", 0),
+        "non_callsite_rows": register.get("non_callsite_rows", 0),
+        "helper_axis_crosswalk_status": register.get("helper_axis_crosswalk_status", "unavailable"),
+        "helper_axis_crosswalk_rows_matched": register.get("helper_axis_crosswalk_rows_matched", 0),
+        "helper_axis_crosswalk_unmatched_rows": register.get("helper_axis_crosswalk_unmatched_rows", 0),
+        "helper_axis_multiplier_counts": register.get("helper_axis_multiplier_counts", {"1": 0, "4": 0, "16": 0, "unresolved": 0}),
+        "matched_call_count": matched_calls,
+        "matched_row_count": matched_rows,
+        "is_target_proof": False,
+    }
+
+
 # ---------------------------------------------------------------------------
 # 2. Pure-Binary SH-2 Function, Literal-Pool, and GBR/RAM Flow Extractor
 # ---------------------------------------------------------------------------
@@ -1365,8 +1537,9 @@ def build_semantic_context_report(
     index_dir: Optional[Path] = Path("INDEX"),
     expected_el19a_sha256: str = DEFAULT_EL19A_SHA256,
     min_cal_addr: int = DEFAULT_MIN_CAL_ADDR,
+    axis_query_register_path: Optional[Path] = Path("EVIDENCE/EL19A_AXIS_COMPLETION/map_reader_query_register_v3.tsv"),
 ) -> dict:
-    """Build deterministic `sh705x-semantic-context-v1` context report for any SH705x ROM."""
+    """Build deterministic sh705x-semantic-context-v1 report for any SH705x ROM."""
     decoded_sha = hashlib.sha256(rom).hexdigest().lower()
     helpers = discover_helpers(rom)
     scan_start, cal_lo, cal_hi = infer_layout(rom, helpers)
@@ -1400,6 +1573,11 @@ def build_semantic_context_report(
         index_tables=index_tables,
         ram_snapshot_aliases=snapshot_aliases,
     )
+    axis_query_register = load_axis_query_register(
+        axis_query_register_path,
+        expected_rom_sha256=decoded_sha,
+    )
+    axis_query_summary = attach_axis_query_register(traced_calls, axis_query_register)
     scalar_bundle = classify_cal_scalar_candidates(
         rom,
         helpers,
@@ -1480,6 +1658,10 @@ def build_semantic_context_report(
             "lookup_calls_with_dest_ram": calls_with_dest_ram,
             "lookup_calls_with_index_pid": calls_with_pid,
             "lookup_calls_with_snapshot_alias": calls_with_snapshot_pid,
+            "lookup_calls_with_axis_query_register": axis_query_summary["matched_call_count"],
+            "axis_query_register_rows_matched": axis_query_summary["matched_row_count"],
+            "helper_axis_crosswalk_rows_matched": axis_query_summary["helper_axis_crosswalk_rows_matched"],
+            "helper_axis_multiplier_counts": axis_query_summary["helper_axis_multiplier_counts"],
             "raw_scalar_candidates": scalar_bundle["raw_candidate_count"],
             "retained_scalar_candidates": scalar_bundle["retained_count"],
             "filtered_scalar_counts": scalar_bundle["filtered_counts"],
@@ -1493,6 +1675,7 @@ def build_semantic_context_report(
             "scalar_copy_count": len(snapshot_aliases["scalar_copies"]),
         },
         "functions": func_summaries,
+        "axis_query_register": axis_query_summary,
         "lookup_calls": traced_calls,
         "scalar_candidates": scalar_bundle["scalars"],
     }
@@ -1508,6 +1691,9 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-index", action="store_true", help="Disable optional INDEX joins")
     p.add_argument("--enhanced-window", type=int, default=128, help="Register window bytes for lookup extraction")
     p.add_argument("--min-cal-addr", type=lambda v: int(v, 0), default=DEFAULT_MIN_CAL_ADDR, help="Minimum un-dereferenced calibration EA")
+    p.add_argument("--axis-query-register", type=Path, default=Path("EVIDENCE/EL19A_AXIS_COMPLETION/map_reader_query_register_v3.tsv"), help="Optional hash-pinned V3 per-map/dimension/callsite axis-query register")
+    p.add_argument("--no-axis-query-register", action="store_true", help="Disable V3 axis/query register joins")
+    p.add_argument("--helper-axis-crosswalk", type=Path, default=Path("EVIDENCE/EL19A_HELPER_AXIS_QUERY_MULTIPLIER_CROSSWALK_V3.tsv"), help="Hash-pinned helper ×1/×4/×16 axis crosswalk")
     return p
 
 
@@ -1525,6 +1711,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         enhanced_window=args.enhanced_window,
         index_dir=idx_dir,
         min_cal_addr=args.min_cal_addr,
+        axis_query_register_path=None if args.no_axis_query_register else args.axis_query_register,
+        helper_axis_crosswalk_path=None if args.no_axis_query_register else args.helper_axis_crosswalk,
     )
     atomic_write_json(args.out, report)
     print(json.dumps({"out": str(args.out), "schema": report["schema"], **report["summary"]}, sort_keys=True))
