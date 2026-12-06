@@ -9,7 +9,7 @@
 - Source definition: `CALIBRATIONS/EL19A_SH7058_tunable_v7.xml`
 - Source V7 Git blob: `88ef1f4490a7ca061d822a341d8183556df34e52`
 - V8 definition: `CALIBRATIONS/EL19A_SH7058_tunable_v8.xml`
-- V8 Git blob after axis correction, NTC consensus scaling promotion and closed Tier-A trace intake: `79010aa16e67b4f1208141d09339614041da0cc4`
+- V8 Git blob after axis corrections, NTC consensus scaling promotion, Tier-A intake and WO90221 coolant plausibility correction: `57e900943c7e515c6b8f78d9d95bae9d575017ab`
 - Work order: `CONTROL/WO90220.md` (IN_PROGRESS; claimed by `chatgpt-integrator-wo90220-20261206`)
 
 ## Structural and scaling inventory
@@ -97,7 +97,7 @@ A V8-specific normalized reader source was added at `CALIBRATIONS/EL19A_SH7058_t
 ## Two-Tier execution state
 
 - **Tier A:** `WO90146–WO90219` remain local `RECORD_ONLY` / no-XML micro-traces. Open and in-progress records are not cancelled, duplicated, edited or used as blockers.
-- **Tier B:** `WO90220` is IN_PROGRESS; `WO90221`, `WO90222` and `WO90223` are OPEN and independently claimable. No `depends_on` execution gates were introduced.
+- **Tier B:** `WO90220` and `WO90221` are IN_PROGRESS; `WO90222` and `WO90223` are OPEN and independently claimable. No `depends_on` execution gates were introduced.
 - `WO90221`: Fuel / K-multiplier / injector latency.
 - `WO90222`: Rev/speed limiters and the 97 EL13A-diff scalars.
 - `WO90223`: VTC / MAF and CVT applicability pruning.
@@ -105,8 +105,12 @@ A V8-specific normalized reader source was added at `CALIBRATIONS/EL19A_SH7058_t
 ## Required validation
 
 A dedicated workflow `.github/workflows/el19a-tunable-validation.yml` has been added to run:
-1. `python3 tools/nissan_sh705x_workbench.py xml-audit --xml CALIBRATIONS/EL19A_SH7058_tunable_v8.xml --rom "VERSA f501.bin" --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json` — assert `errors=0`, `swapped=0`, `valid=True`.
+1. `python3 tools/nissan_sh705x_workbench.py xml-audit --xml CALIBRATIONS/EL19A_SH7058_tunable_v8.xml --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin" --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json --json-out "$RUNNER_TEMP/el19a-v8-xml-audit.json"` — assert `errors=0`, `swapped=0`, `valid=True`.
 2. `python3 -m unittest tools/test_romraider_xml_export.py`.
 3. `python3 tools/wo_registry.py validate`.
 
-**Validation status:** PENDING — WO90221 changed the V8 XML after run [47670385193](https://github.com/ihatealladvertising/EL19A-/actions/runs/47670385193), which validated the previous V8 blob. The current blob `57e900943c7e515c6b8f78d9d95bae9d575017ab` requires a fresh full run after the updated XML and manifests. WO90220 and WO90221 remain IN_PROGRESS; WO90222 and WO90223 remain OPEN.
+**Validation status:** PASS — V8 XML blob `57e900943c7e515c6b8f78d9d95bae9d575017ab` was validated in GitHub Actions run [47671075238](https://github.com/ihatealladvertising/EL19A-/actions/runs/47671075238). The pinned 1 MiB target ROM hash check passed; XML audit reported 322 tables, 349 axes, `errors=0`, `swapped=0`, `valid=True`; the 22-test RomRaider exporter suite passed; `python3 tools/wo_registry.py validate` passed. This run validates the current XML before final manifest synchronization commits; those commits trigger another run.
+
+## WO90221 residual fuel subsystem increment — 2026-12-06
+
+The first Tier-B fuel increment corrected `0x0ED64` from the contradicted Fuel Cut Bosch identity to a strict coolant-temperature plausibility threshold, and added its directly read soft-threshold companion `0x0EDA0`. Both remain raw UBYTE on the `FFFF84B8` coolant-query coordinate grid; no physical Celsius scale is assigned. The related `0x0EE68` and `0x0F01C` raw curves retain their query-proven coolant-temperature captions. `0x0A552` keeps its working multiplier display, with `is_target_proof=false`; no injector PW/fuel-mass/target-AFR endpoint is proven. Remaining table and scalar boundaries are recorded in `EVIDENCE/EL19A_WO90221_FUEL_RESIDUAL_RECONCILIATION_V1.md`.
