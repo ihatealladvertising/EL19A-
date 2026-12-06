@@ -8,7 +8,7 @@
 
 - Source: `EL19A_SH7058_tunable_v6.xml` (316 top-level calibration objects; v1–v6 preserved).
 - Output: `EL19A_SH7058_tunable_v7.xml` (316 top-level calibration objects).
-- This successor changes only seven axis views across six map roots; all calibration payloads, dimensions, axis vectors, unrelated objects and the v6 ignition family are preserved.
+- This successor changes seven axis views and neutralizes one stale root title across six map roots; all calibration payloads, dimensions, axis vectors, unrelated objects and the v6 ignition family are preserved.
 - v6 remains byte-for-byte unchanged.
 
 ## Mandatory query-domain corrections
