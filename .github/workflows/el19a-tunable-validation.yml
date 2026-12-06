@@ -1,0 +1,70 @@
+name: EL19A Tunable V8 Validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v*.xml"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v*_manifest.*"
+      - "CONTROL/WO902*.md"
+      - "EVIDENCE/EL19A_WO90*_TRACE_V1.md"
+      - "tools/nissan_sh705x_workbench.py"
+      - "tools/romraider_xml_export.py"
+      - "tools/test_romraider_xml_export.py"
+      - "tools/wo_registry.py"
+      - ".github/workflows/el19a-tunable-validation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v*.xml"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v*_manifest.*"
+      - "CONTROL/WO902*.md"
+      - "EVIDENCE/EL19A_WO90*_TRACE_V1.md"
+      - "tools/nissan_sh705x_workbench.py"
+      - "tools/romraider_xml_export.py"
+      - "tools/test_romraider_xml_export.py"
+      - "tools/wo_registry.py"
+      - ".github/workflows/el19a-tunable-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  tunable-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Audit V8 XML against pinned EL19A target and reader map
+        run: >
+          python3 tools/nissan_sh705x_workbench.py xml-audit
+          --xml CALIBRATIONS/EL19A_SH7058_tunable_v8.xml
+          --rom "VERSA f501.bin"
+          --reader-source CALIBRATIONS/EL19A_M4R_master_tree_reader_source.json
+          --json-out "$RUNNER_TEMP/el19a-v8-xml-audit.json"
+      - name: Enforce errors=0, swapped=0, valid=True
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          audit_path = Path(os.environ["RUNNER_TEMP"]) / "el19a-v8-xml-audit.json"
+          doc = json.loads(audit_path.read_text(encoding="utf-8"))
+          summary = doc["summary"]
+          swapped = summary.get("orientation_counts", {}).get("swapped", 0)
+          errors = summary["error_count"]
+          valid = doc["valid"]
+          print(f"errors={errors} swapped={swapped} valid={valid}")
+          assert errors == 0, f"XML audit reported {errors} errors"
+          assert swapped == 0, f"XML audit reported {swapped} swapped objects"
+          assert valid is True, "XML audit did not report valid=True"
+          PY
+      - name: Run RomRaider XML exporter regression tests
+        run: python3 -m unittest tools/test_romraider_xml_export.py
+      - name: Validate work-order registry
+        run: python3 tools/wo_registry.py validate
