@@ -2,7 +2,7 @@
 
 **Historical snapshot:** 2026-11-16 (V55; superseded by V58 on 2026-11-21). See the current-state synchronization block below.  
 **Repository:** private `ihatealladvertising/EL19A-`  
-**Operational control:** GitHub `CONTROL/active_work_orders.md` is the sole current authority (cutover commit `83a9d6c36e65103f0749a26b31a13e8c4389dfc5`). Former OneDrive Control Notebook is a historical archive and remains unchanged.
+**Operational control:** current live assignment and lifecycle authority is each structured root-level `CONTROL/WO<ID>.md` record, interpreted under `CONTROL/WORKER_PROTOCOL.md`. The protected `CONTROL/active_work_orders.md` is a legacy FIFO snapshot, not a live authority. This project-state file contains historical snapshots; refresh `main` and the individual WOs before making current status claims. Former OneDrive Control Notebook is a historical archive and remains unchanged.
 **Migration:** V55 XLSX is present on GitHub `main` at `WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V55_WO64830_BFamilyClosure_2026-11-15.xlsx`; Git blob SHA `83a065db94c0945d352aac86f2d55353c547cebd`, upload commit `b9793eee8d09f25c8315175a1ce4af1bc01900f6` (2026-11-16T02:19:47Z). V54 is its predecessor; V53 remains retained with an `OLD_` prefix.
 
 ## Current programme directive — 2026-11-29
@@ -14,7 +14,7 @@ This strategic directive supersedes the 2026-11-26 tool-first/byproduct hierarch
 - **Structural inclusion vs semantic proof:** target-backed address, storage, byte order, exact extent and geometry can justify an honestly labelled raw/provisional entry. Unknown physical axes/conversions use raw scaling and explicit sample-index/raw-query axes; no invented RPM/load/temperature labels or donor semantics.
 - **Practical tuneability:** requires defensible operating-region/cell selection and a measurable relationship to an observable response, established by target-side query evidence or repeatable empirical correlation. Complete knowledge of the entire ECU strategy or MBT calculation is not a universal prerequisite.
 - **Selective investigation:** prioritize axis/scalar/reader/consumer tracing when it unlocks a high-value object, resolves a release blocker or establishes a practical tuning relationship. Full physical-axis completion for every object is not a prerequisite for a useful definition.
-- **Scope discipline:** preserve current registered WOs/FIFOs; keep explicitly deferred future-version families (including 1D tables, DTC/CID and immobilizer isolation) outside the current release unless the user changes scope. The tool and definition tracks support each other but neither blocks the other.
+- **Scope discipline:** preserve current WO ownership and lifecycle; do not use historical FIFO snapshots as assignments. Keep explicitly deferred future-version families (including 1D tables, DTC/CID and immobilizer isolation) outside the current release unless the user changes scope. The tool and definition tracks support each other but neither blocks the other.
 
 ### 2026-12-05 Finite-Space & SH7058-Consensus Override (`CONTROL/DEFINITION_PROGRESS_POLICY.md` §9)
 
@@ -32,18 +32,18 @@ The user has directed a dedicated Axis Completion workstream, independent of gen
 
 Two Library copies of `VERSA f501.bin` were read and compared on 2026-11-29. Both are 1,048,576 bytes, byte-identical, MD5 `46991697c502052752a2cabcb84c9e27`, SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`. This enables fresh axis-payload verification. The four WOs are independent of SH705x implementation and leave every worker FIFO unchanged. Donor Nissan definitions are targeted cross-checks only; unresolved physical axes remain raw rather than guessed.
 
-## Current synchronization — 2026-11-22
+## Historical synchronization snapshot — 2026-11-22 (not live lifecycle authority)
 
 This section supersedes the older V55 operational-status statements below. The historical V55 checkpoint is retained; it is not the current workbook or lifecycle state.
 
-- **Sole operational authority:** `CONTROL/active_work_orders.md` on `main`.
+- **Authority at that historical snapshot:** `CONTROL/active_work_orders.md` was then treated as the operational register; that model has since been superseded by the flat-pool protocol and per-WO lifecycle metadata.
 - **Current Master Workbook:** `WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V58_WO65114_ThinReferenceCloseout_2026-11-21.xlsx`; 1,355,957 bytes; 149 sheets; Git blob SHA `58f0599c45fc7ee032d55110d186d7a846a02234`.
-- **Current lifecycle at synchronization:** WO65151 is ACTIVE — CLAIMED; 27 work orders are reserved/unclaimed; no open pull requests at the time of this readback. Consult the live register for subsequent allocations and changes.
+- **Lifecycle snapshot at that time:** WO65151 was ACTIVE — CLAIMED; 27 work orders were reserved/unclaimed; no open pull requests were reported. These counts and statuses are historical only; consult current per-WO metadata, not this snapshot.
 - **Latest technical integration:** WO65180, WO65181 and WO65182 are CLOSED — BOUNDED COMPLETE, merged through PRs #40, #41 and #42 respectively.
   - WO65180: both `0x0B756/0x0B7D6` query producers and first accumulator consumers are resolved; physical units remain unresolved.
   - WO65181: F3D6/F3DE shared query lineage resolves to `min(UWORD[FFFF8596] >> 7, 255)`; first downstream 32-point UWORD calculation paths are identified; timer timebase/physical units and actuator endpoint remain unresolved.
   - WO65182: ADC2 channel arguments `0x1B/0x1F` resolve to MCU inputs AN27/AN31; actual board AVref and physical coolant/IAT channel assignments remain unresolved. The nominal-5-V scale comparison is corrected: 19.53125 mV per staged `>>2` count and 156.25 mV per 8-count step; exact 160 mV requires AVref 5.12 V, not established on the ECU.
-- **New reservations:** WO65183–WO65185 cover the QDSPT threshold/mode gate, the 0x0A342/0x0A382 query-selector/output path, and the separate 52.34% screenshot scalar feasibility frontier. WO65186–WO65188 cover the F3D6 dynamic clamp bounds, the shared F3D6/F3DE table-path gate FFFF99E7.bit3, and the selected difference-event 0x4E handler continuation. All six remain RESERVED — NOT STARTED; unclaimed. The other current reservations are listed in CONTROL/active_work_orders.md. No technical results are claimed for these specifications.
+- **New reservations:** WO65183–WO65185 cover the QDSPT threshold/mode gate, the 0x0A342/0x0A382 query-selector/output path, and the separate 52.34% screenshot scalar feasibility frontier. WO65186–WO65188 cover the F3D6 dynamic clamp bounds, the shared F3D6/F3DE table-path gate FFFF99E7.bit3, and the selected difference-event 0x4E handler continuation. All six were RESERVED — NOT STARTED and unclaimed at that historical snapshot. The other reservations listed at that time are preserved in the archived register history. No technical results are claimed for those specifications.
 
 - **Artifact boundary:** these integrations changed only the assigned CONTROL reports and coordinator evidence notes. No new workbook, XML/A2L, ROM/LST, calibration catalogue, indexes, scripts or tools were edited.
 - The old OneDrive Control Notebook remains historical only. Do not use this document's legacy snapshots to infer live WO lifecycle; reread the live register.
