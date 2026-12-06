@@ -2617,7 +2617,8 @@
         <data>248</data>
       </table>
     </table>
-    <table name="Engine Speed Threshold Curve mTTXNEL [SH7058-CONSENSUS] (0x0F426)" category="Fuel Delivery//Fuel Cut//Main" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F426" storagetype="uint8" endian="big" sizey="16">
+    <!-- WO90222 FND-000081/REC-000083: target query U8[FFFF84B8] enters sub_22E10 at 0x6E3E8; bounded consumers use result in internal status/qualification records only. No RPM conversion/fuel-cut endpoint. Juke mTTXNEL match structural only; donor label/axis/x12.5 not transferred. Keep raw UBYTE and raw 0..240 grid. -->
+    <table name="16-Point Lookup on U8[FFFF84B8] (Physical Domain Unresolved) [SH7058-TARGET] (0x0F426)" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F426" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -3974,6 +3975,46 @@
       <table name="Raw UWORD Y Breakpoints [physical domain unresolved]" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x12E18" storagetype="uint16" endian="big" sizey="16">
           <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
         </table>
+    </table>
+    <!-- UNM_074 correction: U16 vector 0x0258/0/0, three saturating counter readers. -->
+    <table name="Three Counter Threshold Values (3x1) [SH7058-TARGET] (0x0928A)" category="Diagnostics//Counter Thresholds (Raw; Units Unresolved)" type="2D" scaling="Raw_UWORD" storageaddress="0x0928A" storagetype="uint16" endian="big" sizey="3">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="Static sample index [0..2; physical domain unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="3">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+      </table>
+    </table>
+    <!-- UWORD 0x0140 read 0x46942, compared to U16[FFFF85AC]; unit unresolved. -->
+    <table name="U16[FFFF85AC] Gate Threshold [SH7058-TARGET] (0x09372)" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="1D" scaling="Raw_UWORD" storageaddress="0x09372" storagetype="uint16" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+    </table>
+    <!-- Target UWORD 0x2000 read sub_C1F78@0xC2210; right shift 16 proves unitless raw/65536=0.125. -->
+    <table name="Proportional Envelope Margin Coefficient (Q16) [SH7058-TARGET] (0x093EC)" category="Control Strategy//State Filtering" type="1D" scaling="Coeff_Q16_Unitless" storageaddress="0x093EC" storagetype="uint16" endian="big" sizex="1" sizey="1">
+      <scaling name="Coeff_Q16_Unitless" units="1" expression="x/65536" to_byte="x*65536" format="0.000" fineincrement="0.0000152587890625" coarseincrement="0.000152587890625" storagetype="uint16" endian="big" />
+    </table>
+    <!-- UWORD 0x4937, five readers/three functions; common unit unknown. -->
+    <table name="Shared Scaling Coefficient (Raw; Multiple Consumers) [SH7058-TARGET] (0x09534)" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="1D" scaling="Raw_UWORD" storageaddress="0x09534" storagetype="uint16" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+    </table>
+    <!-- UWORD 6700 cap on two input channels; unit unknown. -->
+    <table name="Two-Channel Saturation Ceiling (Raw UWORD) [SH7058-TARGET] (0x097AE)" category="Control Strategy//Saturation Limits (Units Unresolved)" type="1D" scaling="Raw_UWORD" storageaddress="0x097AE" storagetype="uint16" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+    </table>
+    <!-- UWORD 100 test on two internal counter words. -->
+    <table name="Internal Counter-Pair Gate Threshold (Raw UWORD) [SH7058-TARGET] (0x097B2)" category="Diagnostics//Counter Thresholds (Units Unresolved)" type="1D" scaling="Raw_UWORD" storageaddress="0x097B2" storagetype="uint16" endian="big" sizex="1" sizey="1">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+    </table>
+    <!-- UWORD timer counts 10469/6250/5312; no RPM/time divisor. -->
+    <table name="Timer-Capture Interval Threshold Ladder (3x1, Raw Counts) [SH7058-TARGET] (0x097F6)" category="Control Strategy//Timer Interval Gates (Raw Counts)" type="2D" scaling="Raw_UWORD" storageaddress="0x097F6" storagetype="uint16" endian="big" sizey="3">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="Static sample index [0..2; physical domain unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="3">
+      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+        <data>0</data>
+        <data>1</data>
+        <data>2</data>
+      </table>
     </table>
 </rom>
 </roms>
