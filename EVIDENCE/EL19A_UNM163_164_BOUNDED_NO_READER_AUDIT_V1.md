@@ -13,11 +13,11 @@ Source WO: WO90043.
 - UNM_163: `U8[0x12866]=0x20`; donor comparison `0x22`.
 - UNM_164: `U8[0x1286C]=0x00`; donor comparison `0xFA`.
 
-They are separate one-byte candidates at offsets `+0x22` and `+0x28) from the broadly referenced `0x12844` base region.
+They are separate one-byte candidates at offsets `+0x22` and `+0x28` from the broadly referenced `0x12844` base region.
 
 ## Bounded reader search
 
-The pinned LST search finds no exact code reference to `0x12866); `0x1286C` appears only in its data declaration. The containing base `0x12844` is referenced by multiple routines, so base-pointer presence alone is not evidence that these offsets are read.
+The pinned LST search finds no exact code reference to `0x12866`; `0x1286C` appears only in its data declaration. The containing base `0x12844` is referenced by multiple routines, so base-pointer presence alone is not evidence that these offsets are read.
 
 The inspected base-relative accesses use other offsets. The generic indexed consumer at `0x33214` computes a `12 × index` displacement from `0x12844`; this stride cannot land on offsets `0x22` or `0x28` corresponding to UNM_163/164. No actual data-read PC, helper contract, query source or RAM consumer can be assigned to either candidate from the current listing.
 
