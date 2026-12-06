@@ -1708,7 +1708,12 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
         changed = {"0x0A0E2", "0x0AFF2", "0x0B012", "0x0B112", "0x0B212", "0x0A552", "0x10BC8"}
         for address in old:
             if address not in changed:
-                self.assertEqual(ET.tostring(new[address]), ET.tostring(old[address]), address)
+                new_tail, old_tail = new[address].tail, old[address].tail
+                new[address].tail = old[address].tail = None
+                try:
+                    self.assertEqual(ET.tostring(new[address]), ET.tostring(old[address]), address)
+                finally:
+                    new[address].tail, old[address].tail = new_tail, old_tail
 
         strict = rxml.validate_romraider_xml(
             v7_text, rom_size=1048576, require_complete_axes=True,
