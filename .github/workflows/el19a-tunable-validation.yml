@@ -39,11 +39,33 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Extract and verify exact pinned EL19A ROM image
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import os
+          from pathlib import Path
+
+          source = Path("VERSA f501.bin").read_bytes()
+          if len(source) == 1_048_578:
+              candidate = source[:1_048_576]
+          elif len(source) == 1_048_576:
+              candidate = source
+          else:
+              raise SystemExit(f"Unexpected EL19A source length: {len(source)} bytes")
+          digest = hashlib.sha256(candidate).hexdigest()
+          expected = "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+          if digest != expected:
+              raise SystemExit(f"EL19A target hash mismatch: {digest}")
+          target = Path(os.environ["RUNNER_TEMP"]) / "VERSA_f501_pinned.bin"
+          target.write_bytes(candidate)
+          print(f"target_bytes={len(candidate)} sha256={digest}")
+          PY
       - name: Audit V8 XML against pinned EL19A target and reader map
         run: >
           python3 tools/nissan_sh705x_workbench.py xml-audit
           --xml CALIBRATIONS/EL19A_SH7058_tunable_v8.xml
-          --rom "VERSA f501.bin"
+          --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin"
           --reader-source CALIBRATIONS/EL19A_M4R_master_tree_reader_source.json
           --json-out "$RUNNER_TEMP/el19a-v8-xml-audit.json"
       - name: Enforce errors=0, swapped=0, valid=True
