@@ -102,10 +102,16 @@ def build_audit(repo_root: pathlib.Path) -> Dict[str, Any]:
     targets: Dict[str, Dict[str, Any]] = {}
     duplicate_ids: Dict[str, List[str]] = {}
     if control.is_dir():
-        wo_paths = list(control.glob("WO*.md"))
+        wo_paths = [
+            path for path in control.glob("WO*.md")
+            if WO_FILENAME_RE.fullmatch(path.name)
+        ]
         archive = control / "ARCHIVE"
         if archive.is_dir():
-            wo_paths.extend(archive.rglob("WO*.md"))
+            wo_paths.extend(
+                path for path in archive.rglob("WO*.md")
+                if WO_FILENAME_RE.fullmatch(path.name)
+            )
         for path in sorted(set(wo_paths)):
             meta = _metadata(path)
             wo_id = meta["wo_id"]
