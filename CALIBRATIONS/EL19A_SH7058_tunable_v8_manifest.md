@@ -9,7 +9,7 @@
 - Source definition: `CALIBRATIONS/EL19A_SH7058_tunable_v7.xml`
 - Source V7 Git blob: `88ef1f4490a7ca061d822a341d8183556df34e52`
 - V8 definition: `CALIBRATIONS/EL19A_SH7058_tunable_v8.xml`
-- V8 Git blob after direct target-axis correction: `be8b1e9a715296329771c575950ae4606ea5a866`
+- V8 Git blob after axis correction and consensus promotion: `f925d39c419af071d49604c6262a654e3e5ce838`
 - Work order: `CONTROL/WO90220.md` (IN_PROGRESS; claimed by `chatgpt-integrator-wo90220-20261206`)
 
 ## Structural and scaling inventory
@@ -24,7 +24,7 @@
 | `[P]` / `[SH7058-CONSENSUS]` roots | 72 | 72 |
 | Consensus/provisional roots still raw-scaled | 71 | 71 |
 
-The exact root names and root data scaling references are unchanged from V7. This first V8 increment changes the XML identity/banner and adds two trace-result annotations; it does not alter stored geometry, axes, table values, or cell conversions. All existing non-raw scalings and working provisional/consensus objects are retained. Subsequent Tier-B increments must promote cell scalings, units and functional categories when the same-architecture convergence rule is met.
+The 321-root structure and root data scaling references remain V7-derived, with a consensus title/category promotion at 0x0DE6E. Two target-proven X/Y pointer assignments were corrected at 0x0CD56 and 0x11FC4; axis numeric values and table payloads were not changed. The two closed Tier-A trace results are retained as comments. No cell conversion was introduced in this checkpoint; the 0x0DE6E donor degree conversion remains excluded. All existing non-raw scalings and working provisional/consensus objects are retained.
 
 ## Closed Tier-A evidence folded into V8
 
@@ -82,4 +82,4 @@ A dedicated workflow `.github/workflows/el19a-tunable-validation.yml` has been a
 2. `python3 -m unittest tools/test_romraider_xml_export.py`.
 3. `python3 tools/wo_registry.py validate`.
 
-**Validation status:** PENDING the new GitHub Actions run against the V8-specific normalized reader source. Do not interpret publication or workflow creation as a passing test. The V8 work order remains IN_PROGRESS until actual run results, Tier-B reviews, subsequent XML increments and readbacks are complete.
+**Validation status:** PASS — GitHub Actions run [47669180258](https://github.com/ihatealladvertising/EL19A-/actions/runs/47669180258) completed successfully. The pinned target hash check passed; XML audit reported `errors=0`, `swapped=0`, `valid=True` (321 tables, 348 axes); `python3 -m unittest tools/test_romraider_xml_export.py` passed; `python3 tools/wo_registry.py validate` passed. The separate work-order metadata validation also passed in run [47669180280](https://github.com/ihatealladvertising/EL19A-/actions/runs/47669180280). WO90220 remains IN_PROGRESS while WO90221–WO90223 subsystem reviews and subsequent V8 increments remain open.
