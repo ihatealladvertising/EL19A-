@@ -393,6 +393,116 @@ def join_index_semantics(
     return out
 
 
+
+def load_axis_query_register(
+    path: Optional[Path],
+    *,
+    expected_rom_sha256: str,
+) -> dict:
+    """Load the pinned, dimension-specific V3 axis/query register for one exact target ROM.
+
+    The register is descriptive evidence, not target proof. Rows are accepted only when
+    their target ROM SHA-256 matches the decoded input. Exact call PCs are indexed;
+    prose/range placeholders remain in the register but are not guessed into a call.
+    """
+    if path is None:
+        return {"status": "disabled", "rows": [], "row_count": 0, "target_mismatch_rows": 0}
+    if not path.is_file():
+        return {"status": "unavailable", "reason": "register_file_not_found", "path": str(path), "rows": [], "row_count": 0, "target_mismatch_rows": 0}
+
+    required = {
+        "map_address", "dimension", "call_pc_or_range", "reader_variant",
+        "axis_address_or_grid", "axis_source_kind", "query_operand",
+        "query_transform", "lookup_contract", "physical_domain_status",
+        "supported_physical_conversion", "target_rom_sha256",
+        "producer_lineage_status", "confidence", "unresolved_boundary",
+    }
+    accepted: List[dict] = []
+    target_mismatch_rows = 0
+    non_callsite_rows = 0
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle, delimiter="\t")
+        missing = sorted(required - set(reader.fieldnames or []))
+        if missing:
+            return {"status": "invalid_schema", "reason": "missing_columns", "missing_columns": missing, "path": str(path), "rows": [], "row_count": 0, "target_mismatch_rows": 0}
+        for source_row in reader:
+            row = dict(source_row)
+            row_hash = (row.get("target_rom_sha256") or "").strip().lower()
+            if row_hash != expected_rom_sha256.lower():
+                target_mismatch_rows += 1
+                continue
+            call_text = (row.get("call_pc_or_range") or "").strip()
+            call_match = re.fullmatch(r"(?:0x)?([0-9a-fA-F]{4,8})", call_text)
+            if not call_match:
+                non_callsite_rows += 1
+                continue
+            row["_map_ea"] = int(row["map_address"], 16)
+            row["_call_pc"] = int(call_match.group(1), 16)
+            row["_dimension"] = (row.get("dimension") or "").strip().upper()
+            contract = row.get("lookup_contract") or ""
+            mult_match = re.search(r"\*\s*(1|4|16)\b", contract)
+            row["reader_multiplier"] = int(mult_match.group(1)) if mult_match else None
+            row["evidence_class"] = "axis_query_register"
+            row["is_target_proof"] = False
+            accepted.append(row)
+
+    by_call: Dict[Tuple[int, int], List[dict]] = defaultdict(list)
+    for row in accepted:
+        by_call[(row["_call_pc"], row["_map_ea"])].append(row)
+    return {
+        "status": "available" if accepted else ("target_hash_mismatch" if target_mismatch_rows else "no_exact_callsite_rows"),
+        "path": str(path),
+        "row_count": len(accepted),
+        "target_mismatch_rows": target_mismatch_rows,
+        "non_callsite_rows": non_callsite_rows,
+        "call_map_pair_count": len(by_call),
+        "by_call_map": dict(by_call),
+        "rows": accepted,
+        "evidence_class": "axis_query_register",
+        "is_target_proof": False,
+    }
+
+
+def attach_axis_query_register(
+    calls: Sequence[dict],
+    register: Mapping[str, Any],
+) -> dict:
+    """Attach exact map+callsite X/Y register rows without promoting physical units."""
+    matched_rows = 0
+    matched_calls = 0
+    for call in calls:
+        map_ea = call.get("table")
+        call_pc = call.get("call_pc")
+        rows = []
+        if isinstance(map_ea, int) and isinstance(call_pc, int):
+            rows = list(register.get("by_call_map", {}).get((call_pc, map_ea), ()))
+        if rows:
+            matched_calls += 1
+            matched_rows += len(rows)
+            call["axis_query_register"] = {
+                "status": "matched_exact_map_and_callsite",
+                "rows": rows,
+                "evidence_class": "axis_query_register",
+                "is_target_proof": False,
+            }
+        else:
+            call["axis_query_register"] = {
+                "status": "no_exact_map_and_callsite_row",
+                "rows": [],
+                "evidence_class": "axis_query_register",
+                "is_target_proof": False,
+            }
+    return {
+        "status": register.get("status", "unavailable"),
+        "row_count": register.get("row_count", 0),
+        "target_mismatch_rows": register.get("target_mismatch_rows", 0),
+        "non_callsite_rows": register.get("non_callsite_rows", 0),
+        "matched_call_count": matched_calls,
+        "matched_row_count": matched_rows,
+        "is_target_proof": False,
+    }
+
+
 # ---------------------------------------------------------------------------
 # 2. Pure-Binary SH-2 Function, Literal-Pool, and GBR/RAM Flow Extractor
 # ---------------------------------------------------------------------------
@@ -1365,8 +1475,9 @@ def build_semantic_context_report(
     index_dir: Optional[Path] = Path("INDEX"),
     expected_el19a_sha256: str = DEFAULT_EL19A_SHA256,
     min_cal_addr: int = DEFAULT_MIN_CAL_ADDR,
+    axis_query_register_path: Optional[Path] = Path("EVIDENCE/EL19A_AXIS_COMPLETION/map_reader_query_register_v3.tsv"),
 ) -> dict:
-    """Build deterministic `sh705x-semantic-context-v1` context report for any SH705x ROM."""
+    """Build deterministic sh705x-semantic-context-v1 report for any SH705x ROM."""
     decoded_sha = hashlib.sha256(rom).hexdigest().lower()
     helpers = discover_helpers(rom)
     scan_start, cal_lo, cal_hi = infer_layout(rom, helpers)
@@ -1400,6 +1511,11 @@ def build_semantic_context_report(
         index_tables=index_tables,
         ram_snapshot_aliases=snapshot_aliases,
     )
+    axis_query_register = load_axis_query_register(
+        axis_query_register_path,
+        expected_rom_sha256=decoded_sha,
+    )
+    axis_query_summary = attach_axis_query_register(traced_calls, axis_query_register)
     scalar_bundle = classify_cal_scalar_candidates(
         rom,
         helpers,
@@ -1480,6 +1596,8 @@ def build_semantic_context_report(
             "lookup_calls_with_dest_ram": calls_with_dest_ram,
             "lookup_calls_with_index_pid": calls_with_pid,
             "lookup_calls_with_snapshot_alias": calls_with_snapshot_pid,
+            "lookup_calls_with_axis_query_register": axis_query_summary["matched_call_count"],
+            "axis_query_register_rows_matched": axis_query_summary["matched_row_count"],
             "raw_scalar_candidates": scalar_bundle["raw_candidate_count"],
             "retained_scalar_candidates": scalar_bundle["retained_count"],
             "filtered_scalar_counts": scalar_bundle["filtered_counts"],
@@ -1493,6 +1611,7 @@ def build_semantic_context_report(
             "scalar_copy_count": len(snapshot_aliases["scalar_copies"]),
         },
         "functions": func_summaries,
+        "axis_query_register": axis_query_summary,
         "lookup_calls": traced_calls,
         "scalar_candidates": scalar_bundle["scalars"],
     }
@@ -1508,6 +1627,8 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-index", action="store_true", help="Disable optional INDEX joins")
     p.add_argument("--enhanced-window", type=int, default=128, help="Register window bytes for lookup extraction")
     p.add_argument("--min-cal-addr", type=lambda v: int(v, 0), default=DEFAULT_MIN_CAL_ADDR, help="Minimum un-dereferenced calibration EA")
+    p.add_argument("--axis-query-register", type=Path, default=Path("EVIDENCE/EL19A_AXIS_COMPLETION/map_reader_query_register_v3.tsv"), help="Optional hash-pinned V3 per-map/dimension/callsite axis-query register")
+    p.add_argument("--no-axis-query-register", action="store_true", help="Disable V3 axis/query register joins")
     return p
 
 
@@ -1525,6 +1646,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         enhanced_window=args.enhanced_window,
         index_dir=idx_dir,
         min_cal_addr=args.min_cal_addr,
+        axis_query_register_path=None if args.no_axis_query_register else args.axis_query_register,
     )
     atomic_write_json(args.out, report)
     print(json.dumps({"out": str(args.out), "schema": report["schema"], **report["summary"]}, sort_keys=True))
