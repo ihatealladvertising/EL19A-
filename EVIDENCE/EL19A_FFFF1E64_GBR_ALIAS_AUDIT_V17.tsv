@@ -1,0 +1,6 @@
+routine	GBR_base	relevant_offset	absolute_address	write_finding	boundary
+sub_28C6E	0xFFFF1E54	0x10	0xFFFF1E64	no store in inspected routine	other offsets written
+sub_3BA88	0xFFFF1E54	0x10	0xFFFF1E64	no store in inspected routine	writes include offsets +3/+4 and other unrelated fields
+sub_3BFC8	0xFFFF1E54	0x10	0xFFFF1E64	no store in inspected routine	writes include offsets +4 and other unrelated fields
+sub_51E48	0xFFFF1E58	0x0C	0xFFFF1E64	no store in inspected routine	writes to other fields; +0x0C not observed
+other routine at 0x0513AC	0xFFFF897C	0x10	0xFFFF898C	write at 0x051B8A is not an alias	do not misclassify as FFFF1E64
