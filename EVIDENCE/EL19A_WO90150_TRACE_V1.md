@@ -44,6 +44,7 @@ The pinned V3 resolver JSON contains 377 lookup-call rows and six rows for this 
 
 - Literal pool: 0x5C200=0x0000E2ED, 0x5C204=0x0000DE6E, 0x5C208=0x00022F28.
 - 0x5C04C (0x64B3) moves R11 to R4; 0x5C04E (0x4C0B) calls through R12; delay-slot instruction 0x5C050 (0x65D3) moves R13 to R5.
+- The preceding sub_22F28 invocation does not invalidate these pointer registers: the ROM-pinned helper-effect record HE-22F28 proves R8–R15 are preserved while R0–R7 are clobbered, and its regression test asserts preserved_registers=[8..15]. Therefore R11, R12 and R13 retain the literal-loaded helper/vector pointers for this second call.
 - Thus the effective helper is sub_22F28, with R4=0x0E2ED and R5=0x0DE6E. R6 is not reconstructed at this second call and is left unresolved.
 
 **sub_5C398, call 0x5C420:**
