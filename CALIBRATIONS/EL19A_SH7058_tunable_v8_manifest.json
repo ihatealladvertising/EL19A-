@@ -19,7 +19,7 @@
   },
   "output": {
     "path": "CALIBRATIONS/EL19A_SH7058_tunable_v8.xml",
-    "git_blob_sha": "0c528b8ed3f3702217e5c9f52193b9e64a1f7209"
+    "git_blob_sha": "4595674ebfc1f18bc97fad28a60e6749ef4e56ec"
   },
   "structural_counts": {
     "calibration_roots": 323,
@@ -84,7 +84,22 @@
       "0x1100A / mTT throttle-flow pair",
       "0x1104A / mTT throttle-flow pair",
       "0x1033C / WO90194",
-      "0x0E7D0 / mTFLTSP V6+Juke SH7058 consensus"
+      "0x0E7D0 / mTFLTSP V6+Juke SH7058 consensus",
+      "0x0EA54 / WO90168",
+      "0x0EA90 / WO90169",
+      "0x0EB30 / WO90170",
+      "0x0EB78 / WO90171",
+      "0x0EBC0 / WO90172",
+      "0x0EBC8 / WO90173",
+      "0x0EBD8 / WO90174",
+      "0x0EDF0 / WO90175",
+      "0x0EE96 / WO90176",
+      "0x0EF9C / WO90177",
+      "0x0EFFC / WO90178",
+      "0x0F082 / WO90179",
+      "0x0F0DE / WO90180",
+      "0x0F0E6 / WO90181",
+      "0x1040C + 0x1046C / WO90195"
     ],
     "axis_assignment_changes": [
       {
@@ -1676,6 +1691,216 @@
         "more specific target function and final endpoint"
       ],
       "integration_disposition": "Tier-B provisional same-architecture SH7058 consensus; M4R shape-only match not used; not target proof"
+    },
+    {
+      "work_order": "WO90168",
+      "address": "0x0EA54",
+      "evidence_path": "EVIDENCE/EL19A_WO90168_TRACE_V1.md",
+      "evidence_git_blob_sha": "fa852858b64f1edfd1436dc1c014c888183e37b9",
+      "established": "8-entry UBYTE lookup via sub_22DF8 at PC 0xAC73C. Caller gates on U8[FFFF8531] and compares U8[FFFF85A9] with ROM byte 0x89E4; lookup result is stored to U8[FFFF2759] at 0xAC746 and then read by sub_AC428. Payload is non-monotonic (peak 0x80 at index 3). Physical query domain and function remain unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90169",
+      "address": "0x0EA90",
+      "evidence_path": "EVIDENCE/EL19A_WO90169_TRACE_V1.md",
+      "evidence_git_blob_sha": "e6cd47f09b981fa80fa1ad217ca73599057fad9b",
+      "established": "8-entry UBYTE lookup via sub_22DF8 at PC 0x4DED2. Caller state gates include U8[FFFF1DF0/FFFF1DF1] and U8[FFFF860B]; query source U8[FFFF84B8]. Result is written to U8[FFFF12FD] at 0x4DEDE. No downstream consumer or physical query domain established.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90170",
+      "address": "0x0EB30",
+      "evidence_path": "EVIDENCE/EL19A_WO90170_TRACE_V1.md",
+      "evidence_git_blob_sha": "1b527ed16e9d0f5a60b76cecf922bd3fe4b8f95f",
+      "established": "16-entry UBYTE lookup via sub_22E10 at PC 0x48120. Caller gates include U8[FFFF8600] and U8[FFFF860B], with U16[FFFF85B2] feeding the index. Result participates in a read-modify-write of U16[FFFF1382] at 0x48150. Payload is non-decreasing and saturates at 0xFF; physical units remain unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90171",
+      "address": "0x0EB78",
+      "evidence_path": "EVIDENCE/EL19A_WO90171_TRACE_V1.md",
+      "evidence_git_blob_sha": "19b537232de8b9b91cc1d28ee8eb9948d63fb1f8",
+      "established": "16-entry UBYTE axis vector consumed by sub_22F28 at PC 0x5FBB4; query is computed by the caller from U8[FFFF84B5] and other runtime values. Helper outputs are stored to U8[FFFF90F0] at 0x5FBBA and U8[FFFF90C0] at 0x5FBCA. Physical axis domain and downstream consumer remain unresolved; retain raw axis values.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90172",
+      "address": "0x0EBC0",
+      "evidence_path": "EVIDENCE/EL19A_WO90172_TRACE_V1.md",
+      "evidence_git_blob_sha": "6a02229e5f096be73aa0e364601ab223ff7c1c2b",
+      "established": "8-entry UBYTE axis vector paired by caller sub_A95EC with value vector 0x1040C and consumed by sub_22EFC at PC 0xA960A. Helper result is adjusted by -56 and stored as U16[FFFF28CE] in the RTS delay slot at 0xA961E. Physical axis/query domain and downstream consumer remain unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90173",
+      "address": "0x0EBC8",
+      "evidence_path": "EVIDENCE/EL19A_WO90173_TRACE_V1.md",
+      "evidence_git_blob_sha": "1005956d226d78ffde324fa523377c3f2979a0a5",
+      "established": "8-entry UBYTE lookup via sub_22DF8 at PC 0x4DACE using U8[FFFF84B8] as query. Result is saved to a stack local at 0x4DAD2 and used in caller-local clamp/index arithmetic; no persistent RAM post-write or downstream consumer is established. Physical query domain remains unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90174",
+      "address": "0x0EBD8",
+      "evidence_path": "EVIDENCE/EL19A_WO90174_TRACE_V1.md",
+      "evidence_git_blob_sha": "95df9a49271b32362f612ddba88cb2edbb4ad060",
+      "established": "8-entry UBYTE axis vector used on a separate sub_22EFC path in caller sub_4DAB8 at PC 0x4DB0C, with U8[FFFF84B8] and U8[FFFF849A] in the caller input path. Result is consumed in register math, with no persistent RAM post-write. Physical query domain remains unresolved; a resolver pre-read attributed to PC 0x4DB00 is a code/data address mismatch.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90175",
+      "address": "0x0EDF0",
+      "evidence_path": "EVIDENCE/EL19A_WO90175_TRACE_V1.md",
+      "evidence_git_blob_sha": "c015a96e024f209d60ab1a934678474e39513eef",
+      "established": "16-entry UBYTE lookup via sub_22E10 at PC 0x3C776 using U8[FFFF84B8] as query. Result is written to U8[FFFF138C] at 0x3C780 and then enters local multiplication/correction arithmetic and additional state stores. Physical query domain and function remain unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90176",
+      "address": "0x0EE96",
+      "evidence_path": "EVIDENCE/EL19A_WO90176_TRACE_V1.md",
+      "evidence_git_blob_sha": "71a9a32881a6058c2ff0976a4a4ac5c8a037bfe5",
+      "established": "8-entry UBYTE lookup via sub_22DF8 at PC 0x768B6 using U8[FFFF85A9] as query. Result is written to U8[FFFF13A2] at 0x768C0, then participates in multiply/shift/compare arithmetic and a later U8[FFFF12EC] store at 0x768EE. Physical query domain and function remain unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90177",
+      "address": "0x0EF9C",
+      "evidence_path": "EVIDENCE/EL19A_WO90177_TRACE_V1.md",
+      "evidence_git_blob_sha": "83b466a15bfb49f19e21fd712a76637c8abbbdcd",
+      "established": "8-entry UBYTE lookup via sub_22DF8 at PC 0xA8CA0. Result is stored to U8[FFFF2ABD] at 0xA8CAA. Payload starts at 0xFF, descends and plateaus at 0x44; physical query domain and function remain unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90178",
+      "address": "0x0EFFC",
+      "evidence_path": "EVIDENCE/EL19A_WO90178_TRACE_V1.md",
+      "evidence_git_blob_sha": "6278bea349f7532d11e22afd82e1fb3257b8fd19",
+      "established": "8-entry UBYTE lookup reached through multiple sub_22DF8 callsites. Caller query paths use U8[FFFF84B8] and U8[FFFF8600].bit6 state; returned values are consumed in register-level arithmetic, with no persistent RAM post-write established. Physical query domain and function remain unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90179",
+      "address": "0x0F082",
+      "evidence_path": "EVIDENCE/EL19A_WO90179_TRACE_V1.md",
+      "evidence_git_blob_sha": "7eb497e04e6f71a4a9c01fd5bf5234c6516a0d4c",
+      "established": "16-entry UBYTE lookup via sub_22E10 at PC 0x4BE1C using U8[FFFF85A9] as query. Result is stored to U8[FFFF1469] at 0x4BE26 and enters clamp/compare arithmetic with a further U8[FFFF1468] store at 0x4BE2C. Physical function and query units remain unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90180",
+      "address": "0x0F0DE",
+      "evidence_path": "EVIDENCE/EL19A_WO90180_TRACE_V1.md",
+      "evidence_git_blob_sha": "a5eb17ae8e2e454746017f7549d8cb8c054b8a74",
+      "established": "8-entry UBYTE lookup via sub_22DF8 at PC 0x96484 using U8[FFFF84B7] as query. Result is shifted left eight and stored as U16[FFFF29E4] in the RTS delay slot at 0x96494. Physical query domain and function remain unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90181",
+      "address": "0x0F0E6",
+      "evidence_path": "EVIDENCE/EL19A_WO90181_TRACE_V1.md",
+      "evidence_git_blob_sha": "cc00697e16c628701b0d0393270a982f644dcbf7",
+      "established": "8-entry UBYTE lookup via sub_22DF8 at PC 0xAC654 using U8[FFFF84B7] as query. Result is shifted left eight and stored as U16[FFFF29E6] in the RTS delay slot at 0xAC664. Physical query domain and function remain unresolved.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UBYTE",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
+    },
+    {
+      "work_order": "WO90195",
+      "address": "0x1040C",
+      "evidence_path": "EVIDENCE/EL19A_WO90195_TRACE_V1.md",
+      "evidence_git_blob_sha": "e20d8cee5645651de375d7278cc9264f0fdb1a7c",
+      "established": "8-entry UWORD_BE value vector [500,500,700,800,930,1070,1200,1550], read as a piecewise-linear value table by sub_A3A88 through sub_22F54 at 0xA3AE0. It is paired with a separate strictly increasing 8-entry UWORD_BE axis at 0x1046C [0,2624,5235,7859,8730,9600,10483,12800]. Query U16[FFFF2486] is produced via sub_9D26C; branch paths store to U16[FFFF2C06] or U16[FFFF240A], with common result U16[FFFF3AAA]. A reset/overwrite path in sub_A4664 clears the state outputs. Physical quantity and units are unresolved; do not infer RPM or another domain.",
+      "unresolved": [
+        "physical function or query/axis domain",
+        "engineering unit and external consumer semantics where not established"
+      ],
+      "xml_scaling": "Raw_UWORD",
+      "is_target_proof": false,
+      "integration_disposition": "Tier-A RECORD_ONLY; adjacent V8 comment/provenance only; raw scaling, root geometry and target bytes unchanged"
     }
   ],
   "promotion_record": {
@@ -1914,7 +2139,7 @@
       "swapped": 0,
       "valid": true
     },
-    "status": "PASS",
+    "status": "PENDING",
     "metadata_validation_run_id": 47701156283,
     "metadata_validation_status": "PASS",
     "last_successful_run_id": 47701156235,
@@ -1937,8 +2162,8 @@
     "notes": "Run 47672024072 validates the current V8 XML. The first M4R-source audit flagged 14 orientation mismatches; the V8-normalized reader source reconciles the 14 records, and the two true X/Y errors were corrected using WO90091 evidence.",
     "previous_successful_run_id": 47675287491,
     "previous_successful_xml_blob": "57c5057010b016c848c236ccd24cb1b21fbe9039",
-    "current_xml_blob": "0c528b8ed3f3702217e5c9f52193b9e64a1f7209",
-    "note": "Latest V8 and WO90223 validation on publication commit 3af012089bbc128370e6ba8c3ff2553d04b85729 succeeded. Exact XML blob remains 0c528b8ed3f3702217e5c9f52193b9e64a1f7209; audit 323 tables/350 axes/errors=0/swapped=0/valid=True; exporter tests 22 PASS; registry PASS; metadata validation PASS; inbound-reference audit PASS.",
+    "current_xml_blob": "4595674ebfc1f18bc97fad28a60e6749ef4e56ec",
+    "note": "Prior PASS is tied to the previous V8 XML blob 0c528b8ed3f3702217e5c9f52193b9e64a1f7209. This checkpoint adds comment-only Tier-A intake and requires fresh V8 validation for the new exact XML blob.",
     "last_successful_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47701156235",
     "validated_commit": "4f0adef01b29fb95f57bfeacceb4b8a8752d1fd3",
     "validated_xml_blob": "0c528b8ed3f3702217e5c9f52193b9e64a1f7209",
@@ -2241,22 +2466,112 @@
         "root": "0x1033C",
         "evidence": "EVIDENCE/EL19A_WO90194_TRACE_V1.md",
         "sha": "317b644e2ba23e7e510743b03b088689a9f771b5"
+      },
+      {
+        "wo": "WO90168",
+        "root": "0x0EA54",
+        "evidence": "EVIDENCE/EL19A_WO90168_TRACE_V1.md",
+        "sha": "fa852858b64f1edfd1436dc1c014c888183e37b9"
+      },
+      {
+        "wo": "WO90169",
+        "root": "0x0EA90",
+        "evidence": "EVIDENCE/EL19A_WO90169_TRACE_V1.md",
+        "sha": "e6cd47f09b981fa80fa1ad217ca73599057fad9b"
+      },
+      {
+        "wo": "WO90170",
+        "root": "0x0EB30",
+        "evidence": "EVIDENCE/EL19A_WO90170_TRACE_V1.md",
+        "sha": "1b527ed16e9d0f5a60b76cecf922bd3fe4b8f95f"
+      },
+      {
+        "wo": "WO90171",
+        "root": "0x0EB78",
+        "evidence": "EVIDENCE/EL19A_WO90171_TRACE_V1.md",
+        "sha": "19b537232de8b9b91cc1d28ee8eb9948d63fb1f8"
+      },
+      {
+        "wo": "WO90172",
+        "root": "0x0EBC0",
+        "evidence": "EVIDENCE/EL19A_WO90172_TRACE_V1.md",
+        "sha": "6a02229e5f096be73aa0e364601ab223ff7c1c2b"
+      },
+      {
+        "wo": "WO90173",
+        "root": "0x0EBC8",
+        "evidence": "EVIDENCE/EL19A_WO90173_TRACE_V1.md",
+        "sha": "1005956d226d78ffde324fa523377c3f2979a0a5"
+      },
+      {
+        "wo": "WO90174",
+        "root": "0x0EBD8",
+        "evidence": "EVIDENCE/EL19A_WO90174_TRACE_V1.md",
+        "sha": "95df9a49271b32362f612ddba88cb2edbb4ad060"
+      },
+      {
+        "wo": "WO90175",
+        "root": "0x0EDF0",
+        "evidence": "EVIDENCE/EL19A_WO90175_TRACE_V1.md",
+        "sha": "c015a96e024f209d60ab1a934678474e39513eef"
+      },
+      {
+        "wo": "WO90176",
+        "root": "0x0EE96",
+        "evidence": "EVIDENCE/EL19A_WO90176_TRACE_V1.md",
+        "sha": "71a9a32881a6058c2ff0976a4a4ac5c8a037bfe5"
+      },
+      {
+        "wo": "WO90177",
+        "root": "0x0EF9C",
+        "evidence": "EVIDENCE/EL19A_WO90177_TRACE_V1.md",
+        "sha": "83b466a15bfb49f19e21fd712a76637c8abbbdcd"
+      },
+      {
+        "wo": "WO90178",
+        "root": "0x0EFFC",
+        "evidence": "EVIDENCE/EL19A_WO90178_TRACE_V1.md",
+        "sha": "6278bea349f7532d11e22afd82e1fb3257b8fd19"
+      },
+      {
+        "wo": "WO90179",
+        "root": "0x0F082",
+        "evidence": "EVIDENCE/EL19A_WO90179_TRACE_V1.md",
+        "sha": "7eb497e04e6f71a4a9c01fd5bf5234c6516a0d4c"
+      },
+      {
+        "wo": "WO90180",
+        "root": "0x0F0DE",
+        "evidence": "EVIDENCE/EL19A_WO90180_TRACE_V1.md",
+        "sha": "a5eb17ae8e2e454746017f7549d8cb8c054b8a74"
+      },
+      {
+        "wo": "WO90181",
+        "root": "0x0F0E6",
+        "evidence": "EVIDENCE/EL19A_WO90181_TRACE_V1.md",
+        "sha": "cc00697e16c628701b0d0393270a982f644dcbf7"
+      },
+      {
+        "wo": "WO90195",
+        "root": "0x1040C / axis 0x1046C",
+        "evidence": "EVIDENCE/EL19A_WO90195_TRACE_V1.md",
+        "sha": "e20d8cee5645651de375d7278cc9264f0fdb1a7c"
       }
     ],
     "disposition": "47 closed Tier-A reports folded by comment/provenance only; raw geometry, unresolved semantics and physical units are preserved. WO90146/90148/90149 remain excluded because their structured WOs are IN_PROGRESS; WO90216 is represented only by its final CLOSED report.",
-    "total_closed_at_scan": 47,
+    "total_closed_at_scan": 62,
     "previously_folded": [
       "WO90147",
       "WO90154"
     ],
-    "newly_ingested_count": 45,
+    "newly_ingested_count": 60,
     "initial_lifecycle_counts_at_first_bridge": {
       "closed": 16,
       "in_progress": 27,
       "open": 31,
       "total": 74
     },
-    "latest_scan_main_head": "12901bfd01c88a3ff809859667f51c656fb22bd2",
+    "latest_scan_main_head": "c436bffe5a62467dace4fa3e92c0563f3ec57eac",
     "latest_closed_work_order_ids": [
       "WO90147",
       "WO90150",
@@ -2277,6 +2592,20 @@
       "WO90165",
       "WO90166",
       "WO90167",
+      "WO90168",
+      "WO90169",
+      "WO90170",
+      "WO90171",
+      "WO90172",
+      "WO90173",
+      "WO90174",
+      "WO90175",
+      "WO90176",
+      "WO90177",
+      "WO90178",
+      "WO90179",
+      "WO90180",
+      "WO90181",
       "WO90182",
       "WO90183",
       "WO90184",
@@ -2290,6 +2619,7 @@
       "WO90192",
       "WO90193",
       "WO90194",
+      "WO90195",
       "WO90205",
       "WO90206",
       "WO90207",

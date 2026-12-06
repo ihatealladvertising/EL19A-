@@ -9,7 +9,7 @@
 - Source definition: `CALIBRATIONS/EL19A_SH7058_tunable_v7.xml`
 - Source V7 Git blob: `88ef1f4490a7ca061d822a341d8183556df34e52`
 - V8 definition: `CALIBRATIONS/EL19A_SH7058_tunable_v8.xml`
-- V8 Git blob after axis corrections, NTC consensus scaling promotion, Tier-A intake and WO90221 coolant plausibility correction: `93157454000d2dad73558b7b63b6638d7aec9c18`
+- V8 Git blob after axis corrections, consensus promotions, and WO90221 coolant plausibility correction: `4595674ebfc1f18bc97fad28a60e6749ef4e56ec`
 - Work order: `CONTROL/WO90220.md` (IN_PROGRESS; claimed by `chatgpt-integrator-wo90220-20261206`)
 
 ## Structural and scaling inventory
@@ -19,13 +19,13 @@
 | Calibration roots | 321 | 323 |
 | Child axes | 348 | 350 |
 | Inline scalings | 669 | 673 |
-| Root data using `Raw_*` | 311 | 309 |
-| Root data using non-raw scaling | 10 | 14 |
-| `[P]` / `[SH7058-CONSENSUS]` roots | 72 | 75 |
+| Root data using `Raw_*` | 311 | 304 |
+| Root data using non-raw scaling | 10 | 19 |
+| `[P]` / `[SH7058-CONSENSUS]` roots | 72 | 80 |
 | Consensus/provisional roots still raw-scaled | 71 | 70 |
-| Consensus/provisional non-raw roots | 1 | 5 |
+| Consensus/provisional non-raw roots | 1 | 10 |
 
-The V7 root inventory is preserved and V8 adds the reader-confirmed soft-threshold companion `0x0EDA0` and separate four-entry floor table `0x0F02C`, bringing the root count to 323. V8 contains the consensus title/category promotion at `0x0DE6E`, target-proven X/Y pointer corrections at `0x0CD56` and `0x11FC4`, the NTC output-scaling promotion at `0x0F406`, the provisional raw−64 degree display at `0x09B2E/0x09C2E/0x09DAE`, the coolant plausibility reclassification at `0x0ED64/0x0EDA0`, the `0x0F02C` lower-floor lookup, and comments/provenance for 34 closed Tier-A trace reports. Coolant threshold and floor cells remain raw. The `0x0ED64/0x0EDA0` query coordinates stay raw; the floor table has only a static 0..3 index. No Celsius or physical bin conversion is applied. V8 has 309 raw-scaled roots and 14 non-raw roots; 75 roots are provisional/consensus (70 raw, 5 non-raw). The separate `0x0DE6E` donor-degree conversion remains excluded because it is an AXIS_PTS used reciprocally as data/axis in the target.
+The V7 root inventory is preserved and V8 adds the reader-confirmed soft-threshold companion `0x0EDA0` and separate four-entry floor table `0x0F02C`, bringing the root count to 323. V8 contains the consensus title/category promotion at `0x0DE6E`, target-proven X/Y pointer corrections at `0x0CD56` and `0x11FC4`, the NTC output-scaling promotion at `0x0F406`, the provisional raw−64 degree display at `0x09B2E/0x09C2E/0x09DAE`, the coolant plausibility reclassification at `0x0ED64/0x0EDA0`, the `0x0F02C` lower-floor lookup, and comments/provenance for 34 closed Tier-A trace reports. Coolant threshold and floor cells remain raw. The `0x0ED64/0x0EDA0` query coordinates stay raw; the floor table has only a static 0..3 index. No Celsius or physical bin conversion is applied. V8 has 304 raw-scaled roots and 19 non-raw roots; 80 roots are provisional/consensus (70 raw, 10 non-raw). The separate `0x0DE6E` donor-degree conversion remains excluded because it is an AXIS_PTS used reciprocally as data/axis in the target.
 
 ## Closed Tier-A evidence folded into V8
 
@@ -183,7 +183,7 @@ The new ignition scalings and their inverse have a 256/256 full-byte round-trip 
 
 ## Current-main WO90220 snapshot — 2026-12-06
 
-V7 baseline remains **321 roots / 348 axes / 669 inline scalings / 311 raw / 10 non-raw**. Current V8 is **323 roots / 350 axes / 673 inline scalings / 309 raw / 14 non-raw**, with 75 `[P]` / `[SH7058-CONSENSUS]` roots (70 raw, 5 non-raw). Current XML blob: `93157454000d2dad73558b7b63b6638d7aec9c18`.
+V7 baseline remains **321 roots / 348 axes / 669 inline scalings / 311 raw / 10 non-raw**. Current V8 is **323 roots / 350 axes / 673 inline scalings / 304 raw / 19 non-raw**, with 80 `[P]` / `[SH7058-CONSENSUS]` roots (70 raw, 10 non-raw). Current XML blob: `93157454000d2dad73558b7b63b6638d7aec9c18`.
 
 The latest completed Tier-A closed-report intake is 34/34 readbacks; open/in-progress Tier-A items remain unmodified. Current Tier-B state: WO90220 IN_PROGRESS (V8 integration), WO90221 CLOSED / BOUNDED COMPLETE, WO90222 IN_PROGRESS under its existing separate owner, and WO90223 OPEN. WO90223 was not claimed because WO90220 remains the P0 V8 integration priority.
 
@@ -315,7 +315,7 @@ The four additional non-raw roots are the reciprocal throttle-flow potential fam
 - VTC: 0x0EEDE remains a target-read 8-point raw UBYTE vector; the query producer/domain and first meaningful consumer remain unresolved, and V6/Juke donor leads conflict. No cam-angle name, degree unit or conversion was added.
 - MAF/ISC: no new candidate with a compatible target extent and reader/query path was found. Existing DB20/DC10 disputed and A342/A382 transient-response dispositions remain intact.
 - CVT: the paired 5x9 structures and selector/configuration records do not prove CVT-exclusive ownership. WO65347 proves sequential invocation and weighted blending for the D456/D656 and 121C4/123C4 pairs, not an exclusive transmission selector. No CVT-specific XML roots were deleted.
-- The V8 XML is unchanged at exact blob 0c528b8ed3f3702217e5c9f52193b9e64a1f7209; current inventory remains 323 roots / 350 axes / 673 inline scalings / 304 raw / 19 non-raw, with 80 provisional/consensus roots (70 raw / 10 non-raw).
+- The V8 XML at this historical WO90223 checkpoint is blob 0c528b8ed3f3702217e5c9f52193b9e64a1f7209; current inventory remains 323 roots / 350 axes / 673 inline scalings / 304 raw / 19 non-raw, with 80 provisional/consensus roots (70 raw / 10 non-raw).
 - No Tier-A artifacts or WO90222 were changed. WO90220 remains IN_PROGRESS / P0 pending WO90222 integration and final release acceptance.
 
 The validation record remains tied to exact V8 XML blob 0c528b8ed3f3702217e5c9f52193b9e64a1f7209: run 47698236819 passed the pinned-ROM check, xml-audit (323 tables / 350 axes / errors=0 / swapped=0 / valid=True), 22 exporter tests, and work-order registry validation. The current Tier-B documentation/WO publication triggers the same V8 validation workflow; its result is checked against the new commit separately.
@@ -328,3 +328,10 @@ The validation record remains tied to exact V8 XML blob 0c528b8ed3f3702217e5c9f5
 - Work-Order Metadata Validation run 47701156283 — SUCCESS.
 - Work-Order Inbound Reference Audit run 47701156273 — SUCCESS.
 - No XML bytes changed in WO90223. The current-main validation confirms both the existing V8 definition and this WO90223 bounded-complete handoff.
+
+
+## Tier-A trace intake extension — WO90168–WO90181 and WO90195 (2026-12-06)
+
+Cumulative closed Tier-A intake: **62 reports**. This increment adds 15 closed reports at existing V8 raw roots, plus the companion axis reference from WO90195: `0x0EA54`, `0x0EA90`, `0x0EB30`, `0x0EB78`, `0x0EBC0`, `0x0EBC8`, `0x0EBD8`, `0x0EDF0`, `0x0EE96`, `0x0EF9C`, `0x0EFFC`, `0x0F082`, `0x0F0DE`, `0x0F0E6`, and `0x1040C` paired with `0x1046C`. All remain raw; comments record target reader/query/output observations only. WO90146, WO90148 and WO90149 remain IN_PROGRESS and are excluded. No Tier-A assignment or lifecycle field was changed. See `EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md` for report pins and boundaries.
+
+**Current structural inventory:** 323 roots / 350 axes / 673 inline scalings / 304 raw / 19 non-raw. The new comment-only XML blob requires fresh validation; the prior PASS does not carry forward.
