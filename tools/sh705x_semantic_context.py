@@ -494,6 +494,12 @@ def load_axis_query_register(
     else:
         crosswalk_status = "file_not_found"
 
+    multiplier_counts = {"1": 0, "4": 0, "16": 0, "unresolved": 0}
+    for row in accepted:
+        multiplier = row.get("reader_multiplier")
+        key = str(multiplier) if multiplier in (1, 4, 16) else "unresolved"
+        multiplier_counts[key] += 1
+
     by_call: Dict[Tuple[int, int], List[dict]] = defaultdict(list)
     for row in accepted:
         by_call[(row["_call_pc"], row["_map_ea"])].append(row)
@@ -507,6 +513,7 @@ def load_axis_query_register(
         "helper_axis_crosswalk_status": crosswalk_status,
         "helper_axis_crosswalk_rows_matched": crosswalk_rows,
         "helper_axis_crosswalk_unmatched_rows": crosswalk_mismatch,
+        "helper_axis_multiplier_counts": multiplier_counts,
         "by_call_map": dict(by_call),
         "rows": accepted,
         "evidence_class": "axis_query_register",
@@ -551,6 +558,7 @@ def attach_axis_query_register(
         "helper_axis_crosswalk_status": register.get("helper_axis_crosswalk_status", "unavailable"),
         "helper_axis_crosswalk_rows_matched": register.get("helper_axis_crosswalk_rows_matched", 0),
         "helper_axis_crosswalk_unmatched_rows": register.get("helper_axis_crosswalk_unmatched_rows", 0),
+        "helper_axis_multiplier_counts": register.get("helper_axis_multiplier_counts", {"1": 0, "4": 0, "16": 0, "unresolved": 0}),
         "matched_call_count": matched_calls,
         "matched_row_count": matched_rows,
         "is_target_proof": False,
@@ -1653,6 +1661,7 @@ def build_semantic_context_report(
             "lookup_calls_with_axis_query_register": axis_query_summary["matched_call_count"],
             "axis_query_register_rows_matched": axis_query_summary["matched_row_count"],
             "helper_axis_crosswalk_rows_matched": axis_query_summary["helper_axis_crosswalk_rows_matched"],
+            "helper_axis_multiplier_counts": axis_query_summary["helper_axis_multiplier_counts"],
             "raw_scalar_candidates": scalar_bundle["raw_candidate_count"],
             "retained_scalar_candidates": scalar_bundle["retained_count"],
             "filtered_scalar_counts": scalar_bundle["filtered_counts"],
