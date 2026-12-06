@@ -30,7 +30,7 @@ When `FFFF8CD3.bit7` is set, the `FFFF8570` recomputation is skipped.
 
 The `FFFF1E4D.bit7` gate then controls `FFFF8572`:
 - Bit 7 clear: copy `U16[FFFF8570]` directly to `U16[FFFF8572]`.
-- Bit 7 set: blend the new `FFFF8570) value with the previous `FFFF8572` value using ROM byte `U8[0x8E22]` as the 8-bit weight, with rounding and UWORD clamping.
+- Bit 7 set: blend the new `FFFF8570` value with the previous `FFFF8572` value using ROM byte `U8[0x8E22]` as the 8-bit weight, with rounding and UWORD clamping.
 
 Thus `U16[FFFF8572]` is a stateful, potentially smoothed UWORD input, not a ROM axis value. Its physical meaning remains unresolved.
 
