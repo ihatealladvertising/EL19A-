@@ -335,3 +335,10 @@ The validation record remains tied to exact V8 XML blob 0c528b8ed3f3702217e5c9f5
 Cumulative closed Tier-A intake: **62 reports**. This increment adds 15 closed reports at existing V8 raw roots, plus the companion axis reference from WO90195: `0x0EA54`, `0x0EA90`, `0x0EB30`, `0x0EB78`, `0x0EBC0`, `0x0EBC8`, `0x0EBD8`, `0x0EDF0`, `0x0EE96`, `0x0EF9C`, `0x0EFFC`, `0x0F082`, `0x0F0DE`, `0x0F0E6`, and `0x1040C` paired with `0x1046C`. All remain raw; comments record target reader/query/output observations only. WO90146, WO90148 and WO90149 remain IN_PROGRESS and are excluded. No Tier-A assignment or lifecycle field was changed. See `EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md` for report pins and boundaries.
 
 **Current structural inventory:** 323 roots / 350 axes / 673 inline scalings / 304 raw / 19 non-raw. The new comment-only XML blob requires fresh validation; the prior PASS does not carry forward.
+
+
+### Tier-A intake report pin — 62 closed pairs
+
+- Intake report `EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md`, exact Git blob: `2db26b97f4fa8be4f193a49cc2a45448645c4bf3`.
+- V8 JSON manifest, exact Git blob: `6fbd24177b86ca40d61d4bced2f98be8f5582b75`.
+- V8 XML remains `4595674ebfc1f18bc97fad28a60e6749ef4e56ec` for this comment-only Tier-A increment; 323 roots / 350 axes / 673 inline scalings / 304 raw / 19 non-raw.

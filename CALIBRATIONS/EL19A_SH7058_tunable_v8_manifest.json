@@ -2195,7 +2195,7 @@
   },
   "tier_a_trace_intake": {
     "report_path": "EVIDENCE/EL19A_V8_TIER_A_TRACE_INTAKE_V1.md",
-    "report_git_blob_sha": "dd53dab95a514f75f86eca8c54e94cf8e6de2997",
+    "report_git_blob_sha": "2db26b97f4fa8be4f193a49cc2a45448645c4bf3",
     "newly_ingested": [
       {
         "wo": "WO90155",
