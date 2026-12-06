@@ -1,8 +1,1 @@
-Path_ID	Caller_Function	Caller_PC	Callee_Function	Callee_Entry_PC	Read_PC	Table_Base	Index_Row	Index_Col	Index_Arithmetic	RAM_Sink	First_Consumer	Branch_Path
-P1	sub_70788	0x00070882	sub_969C2	0x000969D0	0x00096C44	0x000B422	r13 (0-7)	r4 (0-7)	row*8+col, byte_off=index*2	0xFFFF2150	mov.w @(r0,r3)	Row scan → Col scan → Read
-P1	sub_70788	0x00070882	sub_969C2	0x000969D0	0x00096C58	0x000B4A2	r13 (0-7)	r4 (0-7)	row*8+col, byte_off=index*2	0xFFFF2150	mov.w @(r0,r3)	Row scan → Col scan → Read
-P1	sub_70788	0x00070882	sub_969C2	0x000969D0	0x00096C62	0x000B522	r13 (0-7)	r4 (0-7)	row*8+col, byte_off=index*2	0xFFFF2150	mov.w @(r0,r3)	Row scan → Col scan → Read
-P1	sub_70788	0x00070882	sub_969C2	0x000969D0	0x00096C6E	0x000B422	r13 (0-7)	r4 (0-7)	row*8+col, byte_off=index*2	0xFFFF2150	mov.w @(r0,r3)	Row scan → Col scan → Read
-P1	sub_70788	0x00070882	sub_969C2	0x000969D0	0x00096C76	0x000B422	r13 (0-7)	r4 (0-7)	row*8+col, byte_off=index*2	0xFFFF2150	mov.w @(r0,r3)	Row scan → Col scan → Read
-P1	sub_70788	0x00070882	sub_969C2	0x000969D0	0x00096C82	0x000B5A2	r13 (0-7)	r4 (0-7)	row*8+col, byte_off=index*2	0xFFFF2150	mov.w @(r0,r3)	Row scan → Col scan → Read
-P2	loc_6ED00	0x0006ED14	sub_703A8	0x000703A0	0x000703D0	sub_22D30	N/A	N/A	N/A	N/A	N/A	Calls sub_22D30 but does not reach 0x0B422 reads
+WO90119	0x0B422	0x96C3E (ptr load) / 0x96C7A (read)	sub_969C2	UWORD[0x0B422+index]	index=(r13<<4)+(r4<<1)	sink U16[FFFF2898]	CONFIRMED
