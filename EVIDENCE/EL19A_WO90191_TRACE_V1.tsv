@@ -1,0 +1,7 @@
+WO90191	0x100DE	0x00041254	sub_22E7C table read	r4=0x100DE, r5=byte@FFFF85A9<<8, dest FFFF109E	CONFIRMED
+WO90191	0x100DE	0x00041254	helper branch	query>=0xF000 returns entry15 @r4+0x1E; else loc_234EC interpolation	CONFIRMED
+WO90191	0x100DE	0x00041270	consumer sum+capped	FFFF109C=FFFF1878+FFFF109E capped 0xFFFF	CONFIRMED
+WO90191	0x100DE	0x00041280	consumer min-limit	FFFF10CC=min(FFFF10CA,FFFF109C)	CONFIRMED
+WO90191	0xFFFF10CC	0x00068916	downstream reader	feeds FFFF1630/FFFF1632 at 0x68940/0x68972	EXISTING_AUDIT
+WO90191	0xFFFF109C	-	consumer search	no direct literal references found in LST	BOUNDED_NEGATIVE
+WO90191	0xFFFF109E	-	consumer search	no direct literal references found in LST	BOUNDED_NEGATIVE
