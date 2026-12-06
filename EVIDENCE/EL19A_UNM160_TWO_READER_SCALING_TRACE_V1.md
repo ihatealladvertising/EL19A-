@@ -26,7 +26,7 @@ Because the divisor is nonzero, the normal division path runs; the helper's `FFF
 
 ## 3. Reader 2 — multiplicand in a second signed scaling calculation
 
-In `sub_6A2A4`, the routine first requires `U16[FFFF1782]` and `U16[FFFF173C]` to be nonzero. It then reads `U16[0x11722]=0x2D42) at `0x6A2C0`, multiplies it by `U16[FFFF1770]`, and passes that product as numerator to `sub_21AC0`, with the already-checked `U16[FFFF1782]` as divisor.
+In `sub_6A2A4`, the routine first requires `U16[FFFF1782]` and `U16[FFFF173C]` to be nonzero. It then reads `U16[0x11722]=0x2D42` at `0x6A2C0`, multiplies it by `U16[FFFF1770]`, and passes that product as numerator to `sub_21AC0`, with the already-checked `U16[FFFF1782]` as divisor.
 
 The resulting value is bounded, scaled, and divided again using `U16[FFFF173C]`; the final signed 16-bit result is stored at `U16[FFFF178E]` by `0x6A324`. If either initial RAM precondition is zero, the routine takes its explicit zero fallback.
 
