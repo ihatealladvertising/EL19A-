@@ -1,0 +1,1 @@
+WO90119	0x0B422	0x96C3E (ptr load) / 0x96C7A (read)	sub_969C2	UWORD[0x0B422+index]	index=(r13<<4)+(r4<<1)	sink U16[FFFF2898]	CONFIRMED
