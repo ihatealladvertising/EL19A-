@@ -100,3 +100,14 @@ Primary repository evidence read and reused:
 - CALIBRATIONS/EL19A_SH7058_tunable_v8.xml — reviewed exact V8 object dispositions.
 
 Stop boundary: no broad ROM scan, donor-name transfer, new VTC/MAF unit assignment, transmission-mode selector trace beyond published target results, or Tier-A micro-trace duplication is claimed. The next meaningful VTC step requires a new target-side query producer/physical-domain chain and first consumer for 0x0EEDE, or a distinct EL19A cam-angle surface with direct callsite evidence.
+
+
+## Post-publication validation readback — 2026-12-06
+
+Publication commit: 3af012089bbc128370e6ba8c3ff2553d04b85729.
+
+- **EL19A Tunable V8 Validation:** run 47701156235 — SUCCESS. Exact V8 XML blob 0c528b8ed3f3702217e5c9f52193b9e64a1f7209; target ROM identity SHA-256 bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a; audit 323 tables / 350 axes / errors=0 / swapped=0 / valid=True; exporter tests 22 PASS; work-order registry validation PASS.
+- **Work-Order Metadata Validation:** run 47701156283 — SUCCESS.
+- **Work-Order Inbound Reference Audit:** run 47701156273 — SUCCESS.
+
+All three runs were triggered by, and completed successfully for, publication commit 3af012089bbc128370e6ba8c3ff2553d04b85729. The XML itself remained byte-for-byte unchanged; these results validate the reviewed XML blob and the closed WO90223 metadata/report on that commit.

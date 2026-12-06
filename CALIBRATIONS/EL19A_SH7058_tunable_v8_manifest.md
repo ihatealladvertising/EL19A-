@@ -319,3 +319,12 @@ The four additional non-raw roots are the reciprocal throttle-flow potential fam
 - No Tier-A artifacts or WO90222 were changed. WO90220 remains IN_PROGRESS / P0 pending WO90222 integration and final release acceptance.
 
 The validation record remains tied to exact V8 XML blob 0c528b8ed3f3702217e5c9f52193b9e64a1f7209: run 47698236819 passed the pinned-ROM check, xml-audit (323 tables / 350 axes / errors=0 / swapped=0 / valid=True), 22 exporter tests, and work-order registry validation. The current Tier-B documentation/WO publication triggers the same V8 validation workflow; its result is checked against the new commit separately.
+
+
+## Post-publication validation — WO90223 closeout — 2026-12-06
+
+- Publication commit: 3af012089bbc128370e6ba8c3ff2553d04b85729.
+- V8 Validation run 47701156235 — SUCCESS on exact XML blob 0c528b8ed3f3702217e5c9f52193b9e64a1f7209: 323 tables / 350 axes / errors=0 / swapped=0 / valid=True; 22 exporter tests PASS; work-order registry PASS.
+- Work-Order Metadata Validation run 47701156283 — SUCCESS.
+- Work-Order Inbound Reference Audit run 47701156273 — SUCCESS.
+- No XML bytes changed in WO90223. The current-main validation confirms both the existing V8 definition and this WO90223 bounded-complete handoff.

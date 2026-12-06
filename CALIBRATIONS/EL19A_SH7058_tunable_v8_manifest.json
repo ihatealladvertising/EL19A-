@@ -1915,10 +1915,10 @@
       "valid": true
     },
     "status": "PASS",
-    "metadata_validation_run_id": 47698236763,
+    "metadata_validation_run_id": 47701156283,
     "metadata_validation_status": "PASS",
-    "last_successful_run_id": 47698236819,
-    "last_successful_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47698236819",
+    "last_successful_run_id": 47701156235,
+    "last_successful_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47701156235",
     "last_successful_result": {
       "target_rom_bytes": 1048576,
       "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
@@ -1932,14 +1932,14 @@
       "romraider_xml_export_unittests": "PASS (22 tests)",
       "work_order_registry_validation": "PASS"
     },
-    "last_successful_commit": "4f0adef01b29fb95f57bfeacceb4b8a8752d1fd3",
+    "last_successful_commit": "3af012089bbc128370e6ba8c3ff2553d04b85729",
     "last_successful_xml_blob": "0c528b8ed3f3702217e5c9f52193b9e64a1f7209",
     "notes": "Run 47672024072 validates the current V8 XML. The first M4R-source audit flagged 14 orientation mismatches; the V8-normalized reader source reconciles the 14 records, and the two true X/Y errors were corrected using WO90091 evidence.",
     "previous_successful_run_id": 47675287491,
     "previous_successful_xml_blob": "57c5057010b016c848c236ccd24cb1b21fbe9039",
     "current_xml_blob": "0c528b8ed3f3702217e5c9f52193b9e64a1f7209",
-    "note": "PASS applies to exact XML blob 0c528b8ed3f3702217e5c9f52193b9e64a1f7209 on commit 4f0adef01b29fb95f57bfeacceb4b8a8752d1fd3. V8 run 47698236819 completed pinned ROM verification, xml-audit, errors=0/swapped=0/valid=True enforcement, exporter regression tests and registry validation. Metadata run 47698236763 and inbound-reference audit run 47698236730 also succeeded.",
-    "last_successful_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47676481700",
+    "note": "Latest V8 and WO90223 validation on publication commit 3af012089bbc128370e6ba8c3ff2553d04b85729 succeeded. Exact XML blob remains 0c528b8ed3f3702217e5c9f52193b9e64a1f7209; audit 323 tables/350 axes/errors=0/swapped=0/valid=True; exporter tests 22 PASS; registry PASS; metadata validation PASS; inbound-reference audit PASS.",
+    "last_successful_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/47701156235",
     "validated_commit": "4f0adef01b29fb95f57bfeacceb4b8a8752d1fd3",
     "validated_xml_blob": "0c528b8ed3f3702217e5c9f52193b9e64a1f7209",
     "xml_audit": {
@@ -1959,7 +1959,7 @@
       "result": "PASS"
     },
     "audit_artifact_id": 15999355986,
-    "inbound_reference_audit_run_id": 47698236730,
+    "inbound_reference_audit_run_id": 47701156273,
     "inbound_reference_audit_status": "PASS"
   },
   "reader_source": {
@@ -2369,7 +2369,26 @@
       },
       "closed_at": "2026-12-06",
       "closeout": "BOUNDED_COMPLETE",
-      "closed_disposition": "No VTC/MAF promotion passed target evidence requirements and no V8 root was proven CVT-exclusive or unused in MT. Preserve the existing raw/provisional and constant dispositions. V8 XML was reviewed and intentionally left byte-for-byte unchanged."
+      "closed_disposition": "No VTC/MAF promotion passed target evidence requirements and no V8 root was proven CVT-exclusive or unused in MT. Preserve the existing raw/provisional and constant dispositions. V8 XML was reviewed and intentionally left byte-for-byte unchanged.",
+      "validation": {
+        "v8_validation_run_id": 47701156235,
+        "v8_validation_status": "SUCCESS",
+        "metadata_validation_run_id": 47701156283,
+        "metadata_validation_status": "SUCCESS",
+        "inbound_reference_audit_run_id": 47701156273,
+        "inbound_reference_audit_status": "SUCCESS",
+        "publication_commit": "3af012089bbc128370e6ba8c3ff2553d04b85729",
+        "xml_blob": "0c528b8ed3f3702217e5c9f52193b9e64a1f7209",
+        "xml_audit": {
+          "tables": 323,
+          "axes": 350,
+          "errors": 0,
+          "swapped": 0,
+          "valid": true
+        },
+        "exporter_tests": "PASS (22 tests)",
+        "work_order_registry": "PASS"
+      }
     },
     "WO90220": {
       "status": "IN_PROGRESS",
