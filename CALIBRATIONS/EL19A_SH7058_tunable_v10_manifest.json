@@ -26,7 +26,7 @@
   },
   "output": {
     "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v10.xml",
-    "xml_git_blob_sha": "142b77bbe6556e63b418169eba35442c14c64547",
+    "xml_git_blob_sha": "72d1b8838ec381a273323006712c11415c92ae6b",
     "xmlid": "EL19A_8CMCKRN5_SH7058_TUNABLE_V10",
     "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v10_manifest.md",
     "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v10_manifest.json"
@@ -349,6 +349,12 @@
       "V10 pinned-ROM XML audit",
       "RomRaider XML exporter regression tests",
       "work-order registry validation"
-    ]
+    ],
+    "prior_attempt": {
+      "run_id": 47722727010,
+      "run_number": 187,
+      "conclusion": "failure",
+      "diagnosis": "V10 XML category contained an unescaped ampersand; parser reported zero tables. Corrected category wording to use 'and'."
+    }
   }
 }

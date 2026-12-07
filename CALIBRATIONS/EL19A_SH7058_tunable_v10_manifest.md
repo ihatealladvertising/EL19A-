@@ -1,6 +1,6 @@
 # EL19A SH7058 Tunable V10 — Target-Evidence Reconciliation
 
-**Build status:** VALIDATION PENDING  
+**Build status:** VALIDATION PENDING — initial run #187 caught an unescaped XML category ampersand; corrected in this revision.  
 **Work order:** WO90226 (IN_PROGRESS)  
 **Date:** 2026-12-06  
 **Target:** Nissan Versa EL19A / MR18DE / SH7058 / FID `8CMCKRN5` / 1 MiB / big-endian  
@@ -11,7 +11,7 @@
 - Source XML: `CALIBRATIONS/EL19A_SH7058_tunable_v9.xml`, blob `07dfb9d3eeea731c66dc6a1344b658c8bd2b349b`
 - Source JSON manifest: `CALIBRATIONS/EL19A_SH7058_tunable_v9_manifest.json`, blob `60add831f72f0d46dace234e8efe7beab5283c26`
 - Source Markdown manifest: `CALIBRATIONS/EL19A_SH7058_tunable_v9_manifest.md`, blob `a8f841823aa97eb08cb5396a61e37aa17122d462`
-- Output XML blob: `142b77bbe6556e63b418169eba35442c14c64547`
+- Output XML blob: `72d1b8838ec381a273323006712c11415c92ae6b`
 - Output XML: `CALIBRATIONS/EL19A_SH7058_tunable_v10.xml`
 - Output manifests: `CALIBRATIONS/EL19A_SH7058_tunable_v10_manifest.md/.json`
 - Formal reconciliation: `FINDINGS/reconciliations/REC-000086.md`

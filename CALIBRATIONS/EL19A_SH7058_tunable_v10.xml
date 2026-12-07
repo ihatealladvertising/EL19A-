@@ -14,7 +14,7 @@
     </romid>
     <!-- EL19A SH7058 Tunable Definition V10 | VERSA f501.bin (SHA256=bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a) | 346 calibration roots | 364 axes | 710 inline scaling elements | root data scalings: 329 Raw_* and 17 non-raw | additive V9 successor; two target-evidence reconciliations; all V9 roots and target bytes preserved. -->
         <!-- WO90226 / WO90063 target-side reconciliation: sub_22CB8 returns a low-seven-bit internal selector/correction quantity and preserves bit 7 as a separate flag; sub_4410E masks bit 7 and uses the values in offset/index arithmetic. No degree multiplier or physical spark-advance conversion exists in the traced target path. The donor raw-minus-64 degree convention is therefore not applied to these target cells; retain Raw_UBYTE. -->
-    <table name="[P] Ignition-Family Internal Lookup (0x09B2E; raw byte/bit7 flag)" category="Ignition Timing//Internal Selector & Correction Lookup (Raw)" type="3D" scaling="Raw_UBYTE" storageaddress="0x09B2E" storagetype="uint8" endian="big" sizex="16" sizey="16">
+    <table name="[P] Ignition-Family Internal Lookup (0x09B2E; raw byte/bit7 flag)" category="Ignition Timing//Internal Selector and Correction Lookup (Raw)" type="3D" scaling="Raw_UBYTE" storageaddress="0x09B2E" storagetype="uint8" endian="big" sizex="16" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Absolute Load (%)" type="X Axis" scaling="Axis_Abs_Load_x200_255" storageaddress="0x0E4AC" storagetype="uint8" endian="big" sizex="16">
       <scaling name="Axis_Abs_Load_x200_255" units="% (PID 0x43)" expression="x*200/255" to_byte="x*255/200" format="0.00" fineincrement="0.7843137254901961" coarseincrement="7.843137254901961" storagetype="uint8" endian="big" />
@@ -24,7 +24,7 @@
     </table>
     </table>
         <!-- WO90226 / WO90063 target-side reconciliation: sub_22CB8 returns a low-seven-bit internal selector/correction quantity and preserves bit 7 as a separate flag; sub_4410E masks bit 7 and uses the values in offset/index arithmetic. No degree multiplier or physical spark-advance conversion exists in the traced target path. The donor raw-minus-64 degree convention is therefore not applied to these target cells; retain Raw_UBYTE. -->
-    <table name="[P] Ignition-Family Internal Lookup (0x09C2E; raw byte/bit7 flag)" category="Ignition Timing//Internal Selector & Correction Lookup (Raw)" type="3D" scaling="Raw_UBYTE" storageaddress="0x09C2E" storagetype="uint8" endian="big" sizex="16" sizey="16">
+    <table name="[P] Ignition-Family Internal Lookup (0x09C2E; raw byte/bit7 flag)" category="Ignition Timing//Internal Selector and Correction Lookup (Raw)" type="3D" scaling="Raw_UBYTE" storageaddress="0x09C2E" storagetype="uint8" endian="big" sizex="16" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Absolute Load (%)" type="X Axis" scaling="Axis_Abs_Load_x200_255" storageaddress="0x0E4AC" storagetype="uint8" endian="big" sizex="16">
       <scaling name="Axis_Abs_Load_x200_255" units="% (PID 0x43)" expression="x*200/255" to_byte="x*255/200" format="0.00" fineincrement="0.7843137254901961" coarseincrement="7.843137254901961" storagetype="uint8" endian="big" />
@@ -34,7 +34,7 @@
     </table>
     </table>
         <!-- WO90226 / WO90063 target-side reconciliation: sub_22CB8 returns a low-seven-bit internal selector/correction quantity and preserves bit 7 as a separate flag; sub_4410E masks bit 7 and uses the values in offset/index arithmetic. No degree multiplier or physical spark-advance conversion exists in the traced target path. The donor raw-minus-64 degree convention is therefore not applied to these target cells; retain Raw_UBYTE. -->
-    <table name="[P] Ignition-Family Internal Lookup (0x09DAE; raw byte/bit7 flag)" category="Ignition Timing//Internal Selector & Correction Lookup (Raw)" type="3D" scaling="Raw_UBYTE" storageaddress="0x09DAE" storagetype="uint8" endian="big" sizex="16" sizey="16">
+    <table name="[P] Ignition-Family Internal Lookup (0x09DAE; raw byte/bit7 flag)" category="Ignition Timing//Internal Selector and Correction Lookup (Raw)" type="3D" scaling="Raw_UBYTE" storageaddress="0x09DAE" storagetype="uint8" endian="big" sizex="16" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Absolute Load (%)" type="X Axis" scaling="Axis_Abs_Load_x200_255" storageaddress="0x0E4AC" storagetype="uint8" endian="big" sizex="16">
       <scaling name="Axis_Abs_Load_x200_255" units="% (PID 0x43)" expression="x*200/255" to_byte="x*255/200" format="0.00" fineincrement="0.7843137254901961" coarseincrement="7.843137254901961" storagetype="uint8" endian="big" />
