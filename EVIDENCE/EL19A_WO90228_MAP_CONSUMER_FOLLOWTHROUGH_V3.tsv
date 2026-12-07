@@ -1,0 +1,6 @@
+source	pc	function	operation	destination_or_input	consumer_or_effect	status
+FFFF1C9C	0x4DFE4	sub_4DDEC	read UWORD; combine with ROM 0x950A and prior term	FFFF1C9C	derive bounded UWORD FFFF12FA at 0x4E01E	TARGET-TRACED
+FFFF12FA	0x504E8	sub_504DE	read UWORD; zero test	FFFF1E9C	writes marker 0x3C on zero / state-status return; caller sub_503E8 at 0x50492	TARGET-TRACED
+FFFF12FA	0x55564/0x5556C	sub_55518	read UBYTE and UWORD	passed to sub_55F20 with FFFF1C9C	multi-input state/record aggregation	TARGET-TRACED
+FFFF12FA	0x5580C	sub_55518	read UWORD	passed with FFFF1C9C into sub_562D4 at 0x55820	state/record aggregation; function publishes FFFF33CC/FFFF33CE	TARGET-TRACED
+FFFF1C9C	0x4E084/0x504BA/0x55570/0x55814	sub_4E076/sub_504B0/sub_55518	read UWORD under state gates	conversion/status/record paths	terminal physical effect unresolved
