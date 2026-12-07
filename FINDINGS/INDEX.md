@@ -2,7 +2,7 @@
 
 **Status:** SEEDED — TWO A2L SYNTHESIS BATCHES MIGRATED; ONGOING  
 **Authority:** This index is the entry point for calibration interpretation. See [README](README.md) for the full schemas and the mandatory XML build gate.  
-**Index revision:** FND-000084 / REC-000088 — includes REC-000086 V9 ignition/fuel-label correction, REC-000087 signed-offset display, and REC-000088 donor-only fuel/cranking label correction.
+**Index revision:** FND-000084 / REC-000089 — includes REC-000086 V9 ignition/fuel-label correction, REC-000087 signed-offset display, REC-000088 donor-only fuel/cranking label correction, and REC-000089 FFFF84BE NTC query-source correction.
 
 ## Record schema
 
@@ -322,3 +322,10 @@ Every material change to calibration interpretation must create or update a find
 - `0x0E424`: donor crosswalk TC-0032 labels `mTA5N` as `DONOR_HYPOTHESIS_ONLY`. The V11 post-start / SH7058-consensus label is removed in V12; cells remain Raw_UBYTE.
 - No K-multiplier, injector deadtime, latency, pulse-width or fuel-quantity calibration is promoted. `0x0FB32/0x10A74` and `0x0FC40/0x110DA` remain voltage-path candidates only. `0x10206/0x10CC2` and `0x12A4E/0x12D18` are selector-dependent correction curves on `FFFF9878`, not voltage vectors.
 - The transient lookup family, raw 4×4 placements, coolant plausibility threshold and internal qualification lookup retain their existing raw/provisional dispositions. See `EVIDENCE/EL19A_WO90227_FUEL_TRANSIENT_INJECTOR_RECONCILIATION_V1.md`, `FINDINGS/reconciliations/REC-000088.md`, and V12 manifest.
+
+
+## WO90037 / REC-000089 — FFFF84BE source lineage corrects lookup-pair classification
+
+- WO90037 and `EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/EL19A_FFFF84BE_WRITER_TRACE_V1.md` prove callback #22 writes `U8[FFFF84BE]` from an AN27 / ADC channel 0x1B source via NTC curve `0x0F406` on the active path. A previous-cycle hold path and an alternate `FFFF9B20+0` bank remain; the alternate's upstream domain is unresolved.
+- The `0x0FC40/0x110DA` and `0x0FB32/0x10A74` lookup pairs consume that same byte. The 0x110DA branch performs a ×64 threshold comparison that affects internal status bits; the 0x10A74 path is the alternate selector branch.
+- Withdraw the former “voltage-dependent candidate” classification. Battery voltage, a 14-V point, injector latency/deadtime and a fuel-quantity endpoint are not established. All lookup cells and axes remain raw.

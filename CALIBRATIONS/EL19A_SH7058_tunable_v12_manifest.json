@@ -1,7 +1,7 @@
 {
   "schema": "el19a-tunable-release-manifest-v1",
   "version": "V12",
-  "status": "VALIDATION_PENDING",
+  "status": "VALIDATED_XML_AND_EXPORTER_WITH_EXTERNAL_REGISTRY_BLOCKER",
   "created_date": "2026-12-06",
   "work_order": "WO90227",
   "parent_work_order": "WO90043",
@@ -42,7 +42,7 @@
   },
   "reconciliation": {
     "report": "EVIDENCE/EL19A_WO90227_FUEL_TRANSIENT_INJECTOR_RECONCILIATION_V1.md",
-    "record": "FINDINGS/reconciliations/REC-000088.md",
+    "record": "FINDINGS/reconciliations/REC-000089.md",
     "donor_only_labels_removed": [
       {
         "address": "0x0E424",
@@ -56,10 +56,6 @@
       }
     ],
     "fuel_system_decision": "No K-multiplier, injector latency/deadtime, injector pulse-width or fuel-quantity calibration is established.",
-    "voltage_candidate_pairs": [
-      "0x0FB32/0x10A74",
-      "0x0FC40/0x110DA"
-    ],
     "selector_correction_pairs": [
       "0x10206/0x10CC2",
       "0x12A4E/0x12D18"
@@ -75,7 +71,20 @@
       "0x0AB72",
       "0x0ED64",
       "0x0F426"
-    ]
+    ],
+    "ffff84be_query_pairs": [
+      "0x0FB32/0x10A74",
+      "0x0FC40/0x110DA"
+    ],
+    "ffff84be_provenance": {
+      "active_source": "AN27 / ADC channel 0x1B through NTC curve 0x0F406 and filtering/slew/failsafe path",
+      "hold_source": "previous callback-cycle snapshot U8[FFFF84C5]",
+      "alternate_source": "U8[FFFF9B20+0] when FFFF9BC0.bit0 selects the alternate input bank; upstream domain unresolved",
+      "writer": "callback #22 loc_353EC; store to U8[FFFF84BE] at 0x03544E",
+      "target_evidence": "WO90037 and EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/EL19A_FFFF84BE_WRITER_TRACE_V1.md",
+      "battery_voltage_proven": false
+    },
+    "ffff84be_interpretation": "Query-dependent internal threshold/selection inputs; do not label as battery voltage. Active branch is NTC-derived; previous-cycle and alternate-bank paths remain explicit."
   },
   "structural_counts": {
     "calibration_roots": 346,
@@ -366,11 +375,36 @@
     "The six step-grid values are raw helper query coordinates, not engineering units."
   ],
   "validation": {
-    "status": "PENDING",
-    "required": [
-      "V12 pinned-ROM XML audit",
-      "RomRaider XML exporter regression tests",
-      "work-order registry validation"
-    ]
+    "status": "XML_AND_EXPORTER_PASS; GLOBAL_REGISTRY_BLOCKED_BY_EXISTING_WO90199",
+    "commit": "332aa8942c14173ba85309e4034320922b059401",
+    "workflow_run": 47728788690,
+    "workflow_run_number": 197,
+    "v12": {
+      "tables": 346,
+      "axes": 364,
+      "errors": 0,
+      "swapped": 0,
+      "valid": true,
+      "warnings": 150,
+      "unavailable": 0,
+      "audit_artifact_id": 16020836833
+    },
+    "v8_v9_v10_v11": "PASS",
+    "exporter_tests": {
+      "passed": 22,
+      "failed": 0
+    },
+    "inbound_reference_audit": {
+      "run_id": 47728788625,
+      "run_number": 415,
+      "conclusion": "success"
+    },
+    "metadata_registry": {
+      "run_id": 47728788623,
+      "run_number": 1706,
+      "conclusion": "failure",
+      "error": "WO90199.md has unsupported status COMPLETE; accepted statuses are BLOCKED, CLAIMED, CLOSED, IN_PROGRESS, OPEN, RESERVED",
+      "owner_untouched": true
+    }
   }
 }
