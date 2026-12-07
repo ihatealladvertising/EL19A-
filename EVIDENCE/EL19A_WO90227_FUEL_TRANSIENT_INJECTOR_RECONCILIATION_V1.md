@@ -93,3 +93,13 @@ WO90037 and `EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/EL19A_FFFF84BE_WRITER_TRACE_V1.md
 WO90037 shows 0x110DA/0x0FC40 is called with U8[FFFF84BE]; when its caller gates are satisfied the UWORD lookup result is multiplied by 64 and compared against U32[FFFF976C], mapping the result to internal status bits. The alternate 0x10A74/0x0FB32 lookup uses the same query in the opposite selector branch. These are query-dependent internal threshold/selection lookups. Neither is established as battery voltage, a 14-V point, injector deadtime, or an injector-latency output.
 
 The data and axis scalings remain raw. The alternate FFFF9B20 source boundary and the physical meaning of the lookup results remain unresolved.
+
+
+## Final automated validation and bounded closeout
+
+- V12 XML blob: `93b1e47c31a45bd3ed16e3b57872abf0c3cd8129`.
+- GitHub Actions run #198 / `47729245768`: V8, V9, V10, V11 and V12 pinned-ROM audits all passed. V12: 346 tables / 364 axes, errors 0, swapped 0, `valid=True`, warnings 150, unavailable 0.
+- Exporter regression suite: 22 PASS.
+- Inbound-reference audit run #416 / `47729245702`: SUCCESS.
+- Metadata / registry run #1707 / `47729245699`: FAILED on one unrelated existing defect, `WO90199.md` with unsupported status `COMPLETE`; it remains assigned to `kilo-worker-wo90199-20261207` and was not edited or reassigned.
+- WO90227 is CLOSED / BOUNDED COMPLETE. The global registry remains externally blocked; no claim of overall registry success is made.
