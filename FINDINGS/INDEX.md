@@ -2,7 +2,7 @@
 
 **Status:** SEEDED — TWO A2L SYNTHESIS BATCHES MIGRATED; ONGOING  
 **Authority:** This index is the entry point for calibration interpretation. See [README](README.md) for the full schemas and the mandatory XML build gate.  
-**Index revision:** FND-000084 / REC-000086 — adds target-proven Q16 representation, corrects UNM_074 addresses, rejects donor-only F426 RPM/fuel-cut semantics, and reconciles V9 ignition/fuel-cut presentation against target evidence.
+**Index revision:** FND-000084 / REC-000088 — includes REC-000086 V9 ignition/fuel-label correction, REC-000087 signed-offset display, and REC-000088 donor-only fuel/cranking label correction.
 
 ## Record schema
 
@@ -314,3 +314,11 @@ Every material change to calibration interpretation must create or update a find
 - Target arithmetic proves `0x0CD56` is UWORD offset-binary around `0x8000`: `sub_6B236` subtracts the centre, sign-extends and clamps before writing `FFFF1D72`. V11 adds the reversible provisional signed-raw view `x−32768` for `0x0CD56` only.
 - The byte-identical mirror `0x11FC4` and all other listed maps remain Raw_UWORD pending matching target consumer proof. RPM×12.5 remains restricted to axes queried by `FFFF85B2`.
 - See `EVIDENCE/EL19A_WO90231_ETC_TORQUE_SCALING_REVIEW_V1.md`, `FINDINGS/reconciliations/REC-000087.md` and `CALIBRATIONS/EL19A_SH7058_tunable_v11_manifest.md`.
+
+
+## WO90227 / REC-000088 — Fuel, transient and injector-latency reconciliation
+
+- `0x0F10E`: target-side `U8[FFFF84B8]` reader and internal qualification staging are verified; no cranking/fuel/injector endpoint exists. The donor-only `mTSTNGTM` / cranking-fuel label is removed in V12; cells remain Raw_UBYTE.
+- `0x0E424`: donor crosswalk TC-0032 labels `mTA5N` as `DONOR_HYPOTHESIS_ONLY`. The V11 post-start / SH7058-consensus label is removed in V12; cells remain Raw_UBYTE.
+- No K-multiplier, injector deadtime, latency, pulse-width or fuel-quantity calibration is promoted. `0x0FB32/0x10A74` and `0x0FC40/0x110DA` remain voltage-path candidates only. `0x10206/0x10CC2` and `0x12A4E/0x12D18` are selector-dependent correction curves on `FFFF9878`, not voltage vectors.
+- The transient lookup family, raw 4×4 placements, coolant plausibility threshold and internal qualification lookup retain their existing raw/provisional dispositions. See `EVIDENCE/EL19A_WO90227_FUEL_TRANSIENT_INJECTOR_RECONCILIATION_V1.md`, `FINDINGS/reconciliations/REC-000088.md`, and V12 manifest.
