@@ -1,7 +1,7 @@
 # EL19A SH7058 Tunable V10 — Target-Evidence Reconciliation
 
 **Build status:** VALIDATED — V10 target audit, exporter tests and registry passed — initial run #187 caught an unescaped XML category ampersand; corrected in this revision.  
-**Work order:** WO90226 (IN_PROGRESS)  
+**Work order:** WO90226 (CLOSED — BOUNDED COMPLETE)  
 **Date:** 2026-12-06  
 **Target:** Nissan Versa EL19A / MR18DE / SH7058 / FID `8CMCKRN5` / 1 MiB / big-endian  
 **Target ROM SHA-256:** `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`
@@ -44,7 +44,7 @@ No addresses, data bytes, extents, root count, geometry or axes are changed.
 
 ## Validation
 
-V10 validation is pending the newly extended GitHub Actions workflow. The workflow retains the V8/V9 audits and now adds V10 pinned-ROM XML audit, followed by exporter tests and work-order registry validation.
+V10 automated validation completed successfully; see the final run details below.
 
 
 ## Final automated validation — 2026-12-06

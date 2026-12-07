@@ -60,3 +60,13 @@ The existing same-architecture crosswalk does not establish a multi-donor A2L/RO
 - No Q15 fraction, torque-ratio percent, or physical torque/pedal/throttle unit promoted.
 
 **Confidence:** HIGH for the 0x0CD56 offset-binary conversion; HIGH for the weighted-blend Q16 arithmetic and known B756/B956 accumulator paths at the cited boundaries; LOW / UNRESOLVED for all physical ETC/torque units and the precise B956 coefficient format.
+
+
+## Final validation and bounded closeout
+
+- V11 XML blob: `37689a82dd1c1baa6024888571534abcea223b13`.
+- GitHub Actions run #194 / `47724037188`: V8/V9/V10/V11 pinned-ROM XML audits passed; V11 has 346 tables / 364 axes, errors 0, swapped 0, valid true, warnings 150, unavailable 0.
+- RomRaider exporter tests: 22 PASS.
+- Inbound-reference audit run #412 / `47724037461`: SUCCESS.
+- Global registry validation and metadata validation run #1703 / `47724037244` fail on one pre-existing unrelated record: `WO90199.md` has unsupported status `COMPLETE`. It remains assigned to `kilo-worker-wo90199-20261207`, acceptance checks are unchecked, and no trace report exists in its current file. This WO did not alter its owner, status or content.
+- WO90231 is closed as BOUNDED COMPLETE for the Q15/representation investigation. The external registry error remains visible and unresolved; no blanket pass is claimed.

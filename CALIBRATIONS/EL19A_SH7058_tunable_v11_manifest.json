@@ -1,7 +1,7 @@
 {
   "schema": "el19a-tunable-release-manifest-v1",
   "version": "V11",
-  "status": "VALIDATION_PENDING",
+  "status": "VALIDATED_XML_AND_EXPORTER_WITH_EXTERNAL_REGISTRY_BLOCKER",
   "created_date": "2026-12-06",
   "work_order": "WO90231",
   "parent_work_order": "WO90043",
@@ -19,7 +19,7 @@
     "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v10.xml",
     "xml_git_blob_sha": "72d1b8838ec381a273323006712c11415c92ae6b",
     "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v10_manifest.md",
-    "manifest_markdown_git_blob_sha": "47926c8d9ace010ddf3ee12d40d8235de2d2dea4",
+    "manifest_markdown_git_blob_sha": "f14062b027e6a54addef5da0b69f9a5068d57faf",
     "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v10_manifest.json",
     "manifest_json_git_blob_sha": "1621f3d92f64bdbfe3b4cdce51e2b7b0ec6a7524",
     "xmlid": "EL19A_8CMCKRN5_SH7058_TUNABLE_V10"
@@ -359,11 +359,57 @@
     "The six step-grid values are raw helper query coordinates, not engineering units."
   ],
   "validation": {
-    "status": "PENDING",
-    "required": [
-      "V11 pinned-ROM XML audit",
-      "RomRaider XML exporter regression tests",
-      "work-order registry validation"
-    ]
+    "status": "XML_AND_EXPORTER_PASS; GLOBAL_REGISTRY_BLOCKED_BY_EXISTING_WO90199",
+    "commit": "6f495390a714297fb1436056db0d87a417375180",
+    "workflow_run": 47724037188,
+    "workflow_run_number": 194,
+    "v8": {
+      "tables": 330,
+      "axes": 352,
+      "errors": 0,
+      "swapped": 0,
+      "valid": true
+    },
+    "v9": {
+      "tables": 346,
+      "axes": 364,
+      "errors": 0,
+      "swapped": 0,
+      "valid": true
+    },
+    "v10": {
+      "tables": 346,
+      "axes": 364,
+      "errors": 0,
+      "swapped": 0,
+      "valid": true
+    },
+    "v11": {
+      "tables": 346,
+      "axes": 364,
+      "errors": 0,
+      "swapped": 0,
+      "valid": true,
+      "warnings": 150,
+      "unavailable": 0,
+      "audit_artifact_id": 16018374491
+    },
+    "exporter_tests": {
+      "passed": 22,
+      "failed": 0
+    },
+    "inbound_reference_audit": {
+      "run_id": 47724037461,
+      "run_number": 412,
+      "conclusion": "success"
+    },
+    "registry": {
+      "run_id": 47724037244,
+      "run_number": 1703,
+      "conclusion": "failure",
+      "error_count": 1,
+      "error": "WO90199.md: invalid status 'COMPLETE'; allowed states BLOCKED, CLAIMED, CLOSED, IN_PROGRESS, OPEN, RESERVED",
+      "owner_untouched": true
+    }
   }
 }
