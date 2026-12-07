@@ -1,0 +1,162 @@
+path_id	pc	unit	operand_or_target	condition	observed_action	status
+P00	0x010A84	ROM	0X10A84 extent 0x010A84-0x010AA3	always	16 x uint16 BE table data (FFCC FFCF FFD3 FFD6 FFD9 BEDA 7EDB 3FDC FFDC BFDD 7FDE 40DF 00E0 00E0 00E0 00E0)	CONFIRMED
+P01	0x3723C	CODE	sub_3723C entry	always	saves r13, r14, pr, macl, gbr	CONFIRMED
+P02	0x37240	CODE	sts.l pr, @-r15	always	resolver caller 0x37240	CONFIRMED
+P03	0x37246	CODE	mov.w word_372FE, r0 ; h'FFFF8534	always	r0 = FFFF8534 (GBR base)	CONFIRMED
+P04	0x37248	CODE	ldc r0, gbr	always	GBR = FFFF8534	CONFIRMED
+P05	0x3724A	CODE	add #unk_FFFFFFFC, r15	always	resolver transform delta=-4	CONFIRMED
+P06	0x3724C	CODE	mov.b @((dword_8574+6 - h'8534),gbr), r0	always	pre-read #1: byte[FFFF857A] -> r0	CONFIRMED
+P07	0x3724E	CODE	mov #h'FFFFFFFF, r7	always	r7 = 0xFFFFFFFF (clamp bound)	CONFIRMED
+P08	0x37250	CODE	mov.l off_373E4, r13 ; h'FFFF1860	always	r13 = FFFF1860	CONFIRMED
+P09	0x37252	CODE	extu.w r7, r7	always	r7 = 0xFFFFFFFF	CONFIRMED
+P10	0x37254	CODE	mov.b r0, @r15	always	store pre-read #1 byte on stack	CONFIRMED
+P11	0x37256	CODE	mov.w @r13, r2	r13=FFFF1860	pre-read #2: word[FFFF1860] -> r2	CONFIRMED
+P12	0x37258	CODE	mov.w @((dword_8548+h'12 - h'8534),gbr), r0	always	pre-read #3: word[FFFF855A] -> r0	CONFIRMED
+P13	0x3725A	CODE	extu.w r2, r14	always	r14 = zero-extend(word[FFFF1860])	CONFIRMED
+P14	0x3725C	CODE	extu.w r0, r5	always	r5 = zero-extend(word[FFFF855A])	CONFIRMED
+P15	0x3725E	CODE	mul.l r14, r5	always	r5 = word[FFFF1860] * word[FFFF855A]	CONFIRMED
+P16	0x37260	CODE	sts macl, r4	always	r4 = product low	CONFIRMED
+P17	0x37262	CODE	shlr8 r4	always	r4 >>= 8	CONFIRMED
+P18	0x37264	CODE	shlr r4	always	r4 >>= 1 (total >>= 9)	CONFIRMED
+P19	0x37266	CODE	cmp/hs r7, r4	always	0xFFFFFFFF >= r4 (always true, unsigned)	CONFIRMED
+P20	0x37268	CODE	bf loc_3726E	condition true	branch NOT taken	CONFIRMED
+P21	0x3726A	CODE	bra loc_37282	always	branch to next clamp	CONFIRMED
+P22	0x3726C	CODE	mov r7, r4	delay slot	DEAD (branch never taken)	DEAD_PATH	CONFIRMED
+P23	0x3726E	CODE	mov.l off_373FC, r2 ; h'FFFF1054	always	r2 = FFFF1054	CONFIRMED
+P24	0x37270	CODE	mov #h'68, r0	always	r0 = 0x68	CONFIRMED
+P25	0x37272	CODE	mov.w @(r0,r2), r6	r2=FFFF1054	r6 = word[FFFF10BC]	CONFIRMED
+P26	0x37274	CODE	extu.w r6, r2	always	r2 = zero-extend(word[FFFF10BC])	CONFIRMED
+P27	0x37276	CODE	mul.l r2, r5	always	r5 = word[FFFF10BC] * word[FFFF855A]	CONFIRMED
+P28	0x37278	CODE	sts macl, r5	always	r5 = product low	CONFIRMED
+P29	0x3727A	CODE	shlr8 r5	always	r5 >>= 8	CONFIRMED
+P30	0x3727C	CODE	shlr2 r5	always	r5 >>= 2	CONFIRMED
+P31	0x3727E	CODE	shlr r5	always	r5 >>= 1 (total >>= 11)	CONFIRMED
+P32	0x37280	CODE	add r5, r4	always	r4 = r4 + r5	CONFIRMED
+P33	0x37282	CODE	cmp/hi r7, r4	always	0xFFFFFFFF > r4 (unsigned)	CONFIRMED
+P34	0x37284	CODE	bf loc_37288	condition true	branch NOT taken	CONFIRMED
+P35	0x37286	CODE	mov r7, r4	delay slot	ALWAYS executes: r4 = 0xFFFFFFFF	CONFIRMED
+P36	0x37288	CODE	mov #h'3C, r6	always	r6 = 0x3C	CONFIRMED
+P37	0x3728A	CODE	extu.w r4, r0	always	r0 = zero-extend(0xFFFFFFFF)	CONFIRMED
+P38	0x3728C	CODE	shll8 r6	always	r6 = 0x3C00	CONFIRMED
+P39	0x3728E	CODE	cmp/ge r6, r0	always	0x3C00 >= 0xFFFFFFFF (signed)? No	CONFIRMED
+P40	0x37290	CODE	bt/s loc_3729C	condition false	branch NOT taken (main path)	CONFIRMED
+P41	0x37292	CODE	mov.w r0, @(2,r13)	r13=FFFF1860	store 0xFFFFFFFF to FFFF1862	CONFIRMED
+P42	0x37294	CODE	mov r0, r5	always	r5 = 0xFFFFFFFF	CONFIRMED
+P43	0x37296	CODE	mov.l off_37400, r4 ; h'10AA4	always	r4 = 0x10AA4 (NOT root 0x10A84)	CONFIRMED
+P44	0x37298	CODE	bra loc_372A6	always	branch to call setup	CONFIRMED
+P45	0x3729A	CODE	shll2 r5	delay slot	r5 = 0xFFFFFFFF << 2 = 0xFFFFFFFC	CONFIRMED
+P46	0x3729C	CODE	mov #h'3C, r2	alternate path	r2 = 0x3C	BRANCH_TARGET	CONFIRMED
+P47	0x3729E	CODE	mov r0, r5	alternate path	r5 = r0	CONFIRMED
+P48	0x372A0	CODE	shll8 r2	alternate path	r2 = 0x3C00	CONFIRMED
+P49	0x372A2	CODE	mov.l off_37404, r4 ; h'10A84	alternate path	r4 = 0x10A84 (ROOT)	CONFIRMED
+P50	0x372A4	CODE	sub r2, r5	alternate path	r5 = r0 - 0x3C00	CONFIRMED
+P51	0x372A6	CODE	mov.l off_37408, r2 ; h'22E7C	always	r2 = sub_22E7C	CONFIRMED
+P52	0x372A8	CODE	jsr @r2 ; sub_22E7C	always	resolver call #1	CONFIRMED
+P53	0x372AA	CODE	extu.w r5, r5	delay slot	r5 = zero-extend(argument)	CONFIRMED
+P54	0x372AC	CODE	extu.w r0, r0	always	r0 = zero-extend(sub_22E7C return)	CONFIRMED
+P55	0x372AE	CODE	mov.b @r15, r6	always	r6 = byte[stack] = pre-read #1 byte[FFFF857A]	CONFIRMED
+P56	0x372B0	CODE	shlr8 r0	always	r0 = return >> 8	CONFIRMED
+P57	0x372B2	CODE	mov.b r0, @(h'46,gbr)	always	STORE #1: byte[FFFF857A] = return >> 8	CONFIRMED
+P58	0x372B4	CODE	extu.b r0, r0	always	r0 = zero-extend(byte)	CONFIRMED
+P59	0x372B6	CODE	extu.b r6, r6	always	r6 = zero-extend(stack byte)	CONFIRMED
+P60	0x372B8	CODE	sub r6, r0	always	r0 = (return >> 8) - byte[FFFF857A]	CONFIRMED
+P61	0x372BA	CODE	mov.w r0, @(h'14,gbr)	always	STORE #2: word[FFFF8548] = r0	CONFIRMED
+P62	0x372BC	CODE	add #4, r15	always	deallocate stack	CONFIRMED
+P63	0x372BE	CODE	ldc.l @r15+, gbr	always	restore gbr	CONFIRMED
+P64	0x372C0	CODE	lds.l @r15+, macl	always	restore macl	CONFIRMED
+P65	0x372C2	CODE	lds.l @r15+, pr	always	restore pr	CONFIRMED
+P66	0x372C4	CODE	mov.l @r15+, r14	always	restore r14	CONFIRMED
+P67	0x372C6	CODE	rts	always	return	CONFIRMED
+P68	0x76736	CODE	sub_76736 entry	always	saves r8-r14, pr, macl, gbr	CONFIRMED
+P69	0x76744	CODE	sts.l pr, @-r15	always	resolver caller 0x76744	CONFIRMED
+P70	0x7674A	CODE	mov.l off_769A4, r0 ; h'FFFF1054	always	r0 = FFFF1054 (GBR base)	CONFIRMED
+P71	0x7674C	CODE	ldc r0, gbr	always	GBR = FFFF1054	CONFIRMED
+P72	0x7674E	CODE	add #unk_FFFFFFCC, r15	always	allocate stack	CONFIRMED
+P73	0x76750	CODE	mov.l off_769A8, r6 ; h'12844	always	r6 = 0x12844	CONFIRMED
+P74	0x76752	CODE	mov #h'34, r0	always	r0 = 0x34	CONFIRMED
+P75	0x76754	CODE	mov #IVECT1, r2	always	r2 = 0	CONFIRMED
+P76	0x76756	CODE	mov.b @(r0,r6), r0	r6=0x12844	r0 = byte[0x12878]	CONFIRMED
+P77	0x76758	CODE	tst #h'10, r0	always	test bit 4	CONFIRMED
+P78	0x7675A	CODE	bf/s loc_76762	bit 4 clear	branch to loc_76762	CONFIRMED
+P79	0x7675C	CODE	mov.l r2, @(h'5C+var_58,r15)	delay slot	store 0 on stack	CONFIRMED
+P80	0x7675E	CODE	bra loc_7718E	always	branch away (different path)	CONFIRMED
+P81	0x76760	CODE	nop	delay slot	nop	CONFIRMED
+P82	0x76762	CODE	mov.l off_769AC, r6 ; h'8F69	always	r6 = 0x8F69	CONFIRMED
+P83	0x76764	CODE	mov.b @r6, r0	r6=0x8F69	r0 = byte[0x8F69]	CONFIRMED
+P84	0x76766	CODE	and #h'20, r0	always	r0 &= 0x20	CONFIRMED
+P85	0x76768	CODE	tst r0, r0	always	test result	CONFIRMED
+P86	0x7676A	CODE	bt/s loc_76772	nonzero	branch to loc_76772	CONFIRMED
+P87	0x7676C	CODE	mov r0, r13	delay slot	r13 = r0	CONFIRMED
+P88	0x7676E	CODE	bra loc_76BCA	always	branch away (different path)	CONFIRMED
+P89	0x76770	CODE	nop	delay slot	nop	CONFIRMED
+P90	0x76772	CODE	mov.w word_7685A, r6 ; h'FFFF9860	always	r6 = FFFF9860	CONFIRMED
+P91	0x76774	CODE	mov #h'28, r0	always	r0 = 0x28	CONFIRMED
+P92	0x76776	CODE	mov.w word_7685C, r5 ; h'FFFF84D4	always	r5 = FFFF84D4	CONFIRMED
+P93	0x76778	CODE	mov #h'FFFFFFFF, r7	always	r7 = 0xFFFFFFFF	CONFIRMED
+P94	0x7677A	CODE	mov.w @(r0,r6), r2	r6=FFFF9860, r0=0x28	r2 = word[FFFF9888]	CONFIRMED
+P95	0x7677C	CODE	mov #h'26, r0	always	r0 = 0x26	CONFIRMED
+P96	0x7677E	CODE	extu.w r2, r6	always	r6 = zero-extend(word[FFFF9888])	CONFIRMED
+P97	0x76780	CODE	mov.w @(r0,r5), r2	r0=0x26, r5=FFFF84D4	r2 = word[FFFF84FA]	CONFIRMED
+P98	0x76782	CODE	mov.w @((word_FFFF10BC - h'FFFF1054),gbr), r0	GBR=FFFF1054	pre-read #1: word[FFFF10BC] -> r0	CONFIRMED
+P99	0x76784	CODE	extu.w r2, r2	always	r2 = zero-extend(word[FFFF84FA])	CONFIRMED
+P100	0x76786	CODE	mul.l r6, r2	always	r2 = word[FFFF9888] * word[FFFF84FA]	CONFIRMED
+P101	0x76788	CODE	extu.w r0, r6	always	r6 = zero-extend(word[FFFF10BC])	CONFIRMED
+P102	0x7678A	CODE	sts macl, r5	always	r5 = product low	CONFIRMED
+P103	0x7678C	CODE	mul.l r6, r2	always	r2 = word[FFFF10BC] * word[FFFF84FA]	CONFIRMED
+P104	0x7678E	CODE	shlr8 r5	always	r5 >>= 8	CONFIRMED
+P105	0x76790	CODE	extu.w r7, r6	always	r6 = zero-extend(0xFFFFFFFF) = 0xFFFFFFFF	CONFIRMED
+P106	0x76792	CODE	sts macl, r2	always	r2 = product low	CONFIRMED
+P107	0x76794	CODE	shlr8 r2	always	r2 >>= 8	CONFIRMED
+P108	0x76796	CODE	shlr2 r2	always	r2 >>= 2 (total >>= 10)	CONFIRMED
+P109	0x76798	CODE	add r2, r5	always	r5 = r5 + r2	CONFIRMED
+P110	0x7679A	CODE	shlr r5	always	r5 >>= 1 (total >>= 11)	CONFIRMED
+P111	0x7679C	CODE	cmp/hi r6, r5	always	0xFFFFFFFF > r5 (unsigned)	CONFIRMED
+P112	0x7679E	CODE	bt loc_767A2	condition true	branch taken	CONFIRMED
+P113	0x767A0	CODE	mov r5, r6	delay slot	r6 = r5	CONFIRMED
+P114	0x767A2	CODE	mov #h'3C, r5	always	r5 = 0x3C	CONFIRMED
+P115	0x767A4	CODE	extu.w r6, r0	always	r0 = zero-extend(r6)	CONFIRMED
+P116	0x767A6	CODE	shll8 r5	always	r5 = 0x3C00	CONFIRMED
+P117	0x767A8	CODE	cmp/ge r5, r0	always	0x3C00 >= r0 (signed)?	CONDITIONAL
+P118	0x767AA	CODE	bt/s loc_767BA	condition true	branch to alternate	CONFIRMED
+P119	0x767AC	CODE	mov.w r0, @((word_FFFF1060 - h'FFFF1054),gbr)	delay slot	store r0 to FFFF1060	CONFIRMED
+P120	0x767AE	CODE	mov.l off_769B0, r2 ; h'22E7C	always	r2 = sub_22E7C	CONFIRMED
+P121	0x767B0	CODE	shll2 r0	delay slot	r0 <<= 2	CONFIRMED
+P122	0x767B2	CODE	extu.w r0, r5	always	r5 = zero-extend(r0 << 2)	CONFIRMED
+P123	0x767B4	CODE	mov.l off_769B8, r4 ; h'10A84	always	r4 = 0x10A84 (ROOT)	CONFIRMED
+P124	0x767B6	CODE	bra loc_767C8	always	branch to call	CONFIRMED
+P125	0x767B8	CODE	mov.l r2, @(h'5C+var_54,r15)	delay slot	store sub_22E7C ptr on stack	CONFIRMED
+P126	0x767BA	CODE	mov #h'3C, r2	alternate path	r2 = 0x3C	BRANCH_TARGET	CONFIRMED
+P127	0x767BC	CODE	mov.l off_769B8, r4 ; h'10A84	alternate path	r4 = 0x10A84 (ROOT)	CONFIRMED
+P128	0x767BE	CODE	shll8 r2	alternate path	r2 = 0x3C00	CONFIRMED
+P129	0x767C0	CODE	sub r2, r0	alternate path	r0 = r0 - 0x3C00	CONFIRMED
+P130	0x767C2	CODE	mov.l off_769B0, r2 ; h'22E7C	alternate path	r2 = sub_22E7C	CONFIRMED
+P131	0x767C4	CODE	extu.w r0, r5	alternate path	r5 = zero-extend(r0 - 0x3C00)	CONFIRMED
+P132	0x767C6	CODE	mov.l r2, @(h'5C+var_54,r15)	delay slot	store ptr on stack	CONFIRMED
+P133	0x767C8	CODE	jsr @r2 ; sub_22E7C	always	resolver call #2	CONFIRMED
+P134	0x767CA	CODE	nop	delay slot	nop	CONFIRMED
+P135	0x767CC	CODE	extu.w r0, r2	always	r2 = zero-extend(sub_22E7C return)	CONFIRMED
+P136	0x767CE	CODE	mov.l off_769A4, r14 ; h'FFFF1054	always	r14 = FFFF1054	CONFIRMED
+P137	0x767D0	CODE	mov.w word_7685E, r0 ; h'3B2	always	r0 = 0x3B2	CONFIRMED
+P138	0x767D2	CODE	shlr8 r2	always	r2 = return >> 8	CONFIRMED
+P139	0x767D4	CODE	mov.l off_769BC, r4 ; h'F712	always	r4 = 0xF712	CONFIRMED
+P140	0x767D6	CODE	mov.b r2, @(r0,r14)	r14=FFFF1054, r0=0x3B2	STORE #3: byte[FFFF1406] = return >> 8	CONFIRMED
+P141	0x767D8	CODE	mov.l off_769C0, r5 ; h'10F8A	always	r5 = 0x10F8A	CONFIRMED
+P142	0x767DA	CODE	mov.l off_769C4, r2 ; h'22FAC	always	r2 = sub_22FAC	CONFIRMED
+P143	0x767DC	CODE	mov.w word_76860, r6 ; h'B5C	always	r6 = 0xB5C	CONFIRMED
+P144	0x767DE	CODE	jsr @r2 ; sub_22FAC	always	different helper call	CONFIRMED
+P145	0x022E7C	CODE	sub_22E7C entry	always	r0=0xF000, r5=input, cmp/hs vs 0xF000	CONFIRMED
+P146	0x22E7E	CODE	extu.w r5, r5	always	r5 = zero-extend(input)	CONFIRMED
+P147	0x22E80	CODE	cmp/hs r0, r5	always	0xF000 >= r5 (unsigned)?	CONFIRMED
+P148	0x22E82	CODE	bt locret_22E8A	condition true	return r0=0xF000	CONFIRMED
+P149	0x22E84	CODE	mov.l off_22E90, r6 ; h'234EC	condition false	r6 = loc_234EC	CONFIRMED
+P150	0x22E86	CODE	jmp @r6 ; loc_234EC	condition false	tail-jump to bit-shift loop	CONFIRMED
+P151	0x22E88	CODE	mov #IVECT1, r3	delay slot	NOT TAKEN (branch at 0x22E82)	CONFIRMED
+P152	0x0234EC	CODE	loc_234EC entry	always	8x shlr r5 + rotcr r3 loop	CONFIRMED
+P153	0xFFFF857A	RAM	pre-read #1 byte / post-write #1 byte	always	read at 0x3724C, written at 0x372B2	UNRESOLVED
+P154	0xFFFF1860	RAM	query word (pre-read #2)	always	read at 0x37256	UNRESOLVED
+P155	0xFFFF855A	RAM	query word (pre-read #3)	always	read at 0x37258	UNRESOLVED
+P156	0xFFFF10BC	RAM	query word (pre-read #1 callsite 2)	always	read at 0x76782	UNRESOLVED
+P157	0xFFFF857A	RAM	result byte (callsite 1)	always	written at 0x372B2; no reader found	BOUNDED_NEGATIVE
+P158	0xFFFF8548	RAM	result word (callsite 1)	always	written at 0x372BA; no reader found	BOUNDED_NEGATIVE
+P159	0xFFFF1406	RAM	result byte (callsite 2)	always	written at 0x767D6; no reader found	BOUNDED_NEGATIVE
+P160	0x22E7C	CODE	output depends on r3	r3 not initialized before call	UNRESOLVED_STATE	CONFIRMED
