@@ -1,0 +1,4 @@
+root	call_pc	caller	gbr_base	query_ram	query_expression	helper	result_store_pc	result_ram	first_consumer_pc	first_consumer_effect	domain_status
+0x0E974	0x3BB1A	sub_3BA88	FFFF1E54	FFFF85D6	min(U16>>1,0xFF)	sub_22E10	0x3BB32	FFFF1F0C	0x3BBE4	zero/nonzero result gates FFFF8626.bit2 through later state checks	physical domain unresolved
+0x0E974	0x3C042	sub_3BFC8	FFFF1E54	FFFF85D6	min(U16>>1,0xFF)	sub_22E10	0x3C052	FFFF1F0D	0x3C104	result participates in setting/clearing FFFF1E54.bit5 through additional state gates	physical domain unresolved
+0x0E974	0x4130E	sub_412B8	FFFF1D80	FFFF85AE	min(U16>>1,0xFF)	sub_22E10	0x41318	FFFF1F0E	0x41330	zero result clears FFFF1E14.bit4; flag is retested at 0x4135E	physical domain unresolved
