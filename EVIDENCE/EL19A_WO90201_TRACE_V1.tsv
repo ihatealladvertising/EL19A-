@@ -1,0 +1,122 @@
+path_id	pc	unit	operand_or_target	condition	observed_action	status
+P00	0x010A54	ROM	0X10A54 extent 0x010A54-0x010A63	always	8 x uint16 BE table data (10,10,17,25,27,25,24,22)	CONFIRMED
+P01	0x010A64	ROM	0X10A64 extent 0x010A64-0x010A73	always	8 x uint16 BE table data (10,10,17,25,27,25,24,22)	CONFIRMED
+P02	0x56AAA	CODE	sub_56AAA entry	always	stc.l gbr; GBR=FFFF8A38; zero-init RAM block	CONFIRMED
+P03	0x56B3C	CODE	loc_56B3C entry	always	saves r8-r14, pr, macl, gbr	CONFIRMED
+P04	0x56B4A	CODE	sts.l pr, @-r15	always	resolver caller 0x56B4A	CONFIRMED
+P05	0x56B50	CODE	mov.w word_56B80, r0 ; h'FFFF8B64	always	r0 = FFFF8B64 (GBR base)	CONFIRMED
+P06	0x56B52	CODE	ldc r0, gbr	always	GBR = FFFF8B64	CONFIRMED
+P07	0x56B56	CODE	mov.w word_56B82, r2 ; h'FFFF849A	always	r2 = FFFF849A	CONFIRMED
+P08	0x56B58	CODE	mov.l off_56DF0, r14 ; h'FFFF1054	always	r14 = FFFF1054 struct base	CONFIRMED
+P09	0x56B5A	CODE	mov.w @(6,r2), r0	always	r0 = word[FFFF84A0]	CONFIRMED
+P10	0x56B5C	CODE	mov.w word_56B84, r2 ; h'FFFF8494	always	r2 = FFFF8494 (pre-read #1 address)	CONFIRMED
+P11	0x56B5E	CODE	mov.w @r2, r5	always	r5 = word[FFFF8494]	CONFIRMED
+P12	0x56B62	CODE	mov.w word_56B86, r7 ; h'4E20	always	r7 = 0x4E20 (clamp upper)	CONFIRMED
+P13	0x56B64	CODE	sub r0, r5	always	r5 = word[FFFF8494] - word[FFFF84A0]	CONFIRMED
+P14	0x56B78	CODE	cmp/gt r7, r2	always	0x4E20 > word[FFFF3456]?	CONFIRMED
+P15	0x56B7A	CODE	bf loc_56B88	not greater	branch to clamp	CONFIRMED
+P16	0x56B7E	CODE	mov r7, r2	delay slot	r2 = 0x4E20	CONFIRMED
+P17	0x56CD0	CODE	bt/s loc_56D20	r5 != 0	branch to divide path	CONFIRMED
+P18	0x56CD4	CODE	mov.w r0, @(h'58,gbr)	always	store to FFFF8BBC	CONFIRMED
+P19	0x56CD6	CODE	mov.w word_56D1A, r3 ; h'FFFF8494	always	r3 = FFFF8494	CONFIRMED
+P20	0x56CD8	CODE	mov.l off_56E20, r14 ; h'21BE4	always	r14 = sub_21BE4	CONFIRMED
+P21	0x56CDA	CODE	mov.w @r3, r2	r3=FFFF8494	pre-read #1: word[FFFF8494] -> r2	CONFIRMED
+P22	0x56CDC	CODE	mov.l r14, @(8,r15)	always	save sub_21BE4 ptr on stack	CONFIRMED
+P23	0x56CDE	CODE	extu.w r2, r4	always	r4 = zero-extend(word[FFFF8494])	CONFIRMED
+P24	0x56CE0	CODE	mov.w word_56D1C, r2 ; h'FFFF859C	always	r2 = FFFF859C	CONFIRMED
+P25	0x56CE2	CODE	mov.w @(h'16,r2), r0	r2=FFFF859C	pre-read #2: word[FFFF85B2] -> r0	CONFIRMED
+P26	0x56CE4	CODE	extu.w r0, r2	always	r2 = zero-extend(word[FFFF85B2])	CONFIRMED
+P27	0x56CE6	CODE	mov r5, r0	always	r0 = r5 (loop/clamped value)	CONFIRMED
+P28	0x56CE8	CODE	mul.l r4, r2	always	r2 = word[FFFF8494] * word[FFFF85B2]	CONFIRMED
+P29	0x56CEC	CODE	sts macl, r2	always	r2 = product low	CONFIRMED
+P30	0x56CEE	CODE	shlr8 r2	always	r2 >>= 8	CONFIRMED
+P31	0x56CF0	CODE	shlr2 r2	always	r2 >>= 2 (total >>= 10)	CONFIRMED
+P32	0x56CF2	CODE	extu.w r2, r6	always	r6 = zero-extend(r2)	CONFIRMED
+P33	0x56CF4	CODE	mov.b @r4, r2	r4=0x8A0A	r2 = byte[0x8A0A] (ROM read)	CONFIRMED
+P34	0x56CF6	CODE	extu.b r2, r2	always	r2 = zero-extend(byte[0x8A0A])	CONFIRMED
+P35	0x56CF8	CODE	mul.l r6, r2	always	r2 = r6 * byte[0x8A0A]	CONFIRMED
+P36	0x56CFA	CODE	mov.w word_56D1E, r6 ; h'186A	always	r6 = 0x186A	CONFIRMED
+P37	0x56CFC	CODE	sts macl, r2	always	r2 = product low	CONFIRMED
+P38	0x56CFE	CODE	mul.l r2, r6	always	r6 = r2 * 0x186A	CONFIRMED
+P39	0x56D00	CODE	jsr @r14 ; sub_21BE4	always	unsigned divide call	CONFIRMED
+P40	0x56D02	CODE	sts macl, r1	delay slot	r1 = quotient	CONFIRMED
+P41	0x56D04	CODE	mov.l off_56E28, r14 ; h'FFFF1D12	always	r14 = FFFF1D12	CONFIRMED
+P42	0x56D06	CODE	mov r0, r6	always	r6 = r0 = r5	CONFIRMED
+P43	0x56D08	CODE	mov #h'30, r0	always	r0 = 0x30	CONFIRMED
+P44	0x56D0A	CODE	bra loc_56D2C	always	converge to callsite setup	CONFIRMED
+P45	0x56D0C	CODE	mov.w r6, @(r0,r14)	r14=FFFF1D12, r0=0x30	store r6 to FFFF1D42	CONFIRMED
+P46	0x56D2C	CODE	mov.l off_56E2C, r4 ; h'10A54	always	r4 = root ID 0x10A54 (callsite 1)	CONFIRMED
+P47	0x56D2E	CODE	extu.w r6, r6	delay slot	r6 = zero-extend(r6)	CONFIRMED
+P48	0x56D30	CODE	mov.l off_56E30, r14 ; h'FB22	always	r14 = table base 0xFB22	CONFIRMED
+P49	0x56D32	CODE	mov.l off_56E34, r7 ; h'22F54	always	r7 = sub_22F54	CONFIRMED
+P50	0x56D34	CODE	jsr @r7 ; sub_22F54	always	resolver call #1, root 0x10A54	CONFIRMED
+P51	0x56D36	CODE	mov r14, r5	delay slot	r5 = 0xFB22 (table base)	CONFIRMED
+P52	0x56D38	CODE	mov.l off_56E28, r3 ; h'FFFF1D12	always	r3 = FFFF1D12	CONFIRMED
+P53	0x56D3A	CODE	mov r14, r5	always	r5 = 0xFB22 (redundant)	CONFIRMED
+P54	0x56D3C	CODE	mov.w r0, @(h'78,gbr)	always	STORE #1: word[FFFF8BDC] = sub_22F54 result	CONFIRMED
+P55	0x56D40	CODE	mov #h'30, r0	always	r0 = 0x30	CONFIRMED
+P56	0x56D42	CODE	mov.l off_56E38, r4 ; h'10A64	always	r4 = root ID 0x10A64 (callsite 2)	CONFIRMED
+P57	0x56D44	CODE	mov.l off_56E34, r7 ; h'22F54	always	r7 = sub_22F54	CONFIRMED
+P58	0x56D46	CODE	mov.l off_56E3C, r14 ; h'14EFC	always	r14 = 0x14EFC	CONFIRMED
+P59	0x56D48	CODE	jsr @r7 ; sub_22F54	always	resolver call #2, root 0x10A64	CONFIRMED
+P60	0x56D4A	CODE	extu.w r2, r6	delay slot	r6 = zero-extend(r2)	CONFIRMED
+P61	0x56D4C	CODE	extu.w r0, r2	always	r2 = zero-extend(r0)	CONFIRMED
+P62	0x56D4E	CODE	mov.w @r14, r6	r14=0x14EFC	r6 = word[0x14EFC] (ROM read)	CONFIRMED
+P63	0x56D50	CODE	mov r2, r0	always	r0 = r2	CONFIRMED
+P64	0x56D52	CODE	mov.w r0, @(h'76,gbr)	always	STORE #2: word[FFFF8BDA] = sub_22F54 result	CONFIRMED
+P65	0x56D54	CODE	mov.w @(h'78,gbr), r0	always	r0 = word[FFFF8BDC] (call #1 result)	CONFIRMED
+P66	0x56D56	CODE	extu.w r6, r5	always	r5 = zero-extend(word[0x14EFC])	CONFIRMED
+P67	0x56D58	CODE	extu.w r0, r7	always	r7 = zero-extend(word[FFFF8BDC])	CONFIRMED
+P68	0x56D5A	CODE	cmp/gt r5, r7	always	word[0x14EFC] > word[FFFF8BDC]?	CONFIRMED
+P69	0x56D5C	CODE	bt loc_56D6A	greater	branch to clamp resolution	CONFIRMED
+P70	0x56D5E	CODE	mov.l off_56E40, r5 ; h'14F00	always	r5 = 0x14F00	CONFIRMED
+P71	0x56D60	CODE	mov.w @r5, r6	r5=0x14F00	r6 = word[0x14F00] (ROM read)	CONFIRMED
+P72	0x56D62	CODE	extu.w r6, r5	always	r5 = zero-extend(word[0x14F00])	CONFIRMED
+P73	0x56D64	CODE	cmp/ge r5, r7	always	word[0x14F00] >= word[FFFF8BDC]?	CONFIRMED
+P74	0x56D66	CODE	bf loc_56D6A	not greater-or-equal	skip clamp	CONFIRMED
+P75	0x56D68	CODE	mov r7, r5	delay slot	r5 = word[FFFF8BDC]	CONFIRMED
+P76	0x56D6A	CODE	mov.l off_56DF0, r8 ; h'FFFF1054	always	r8 = FFFF1054	CONFIRMED
+P77	0x56D6C	CODE	mov.w word_56DEA, r0 ; h'38F	always	r0 = 0x38F	CONFIRMED
+P78	0x56D6E	CODE	mov.b r5, @(r0,r8)	r8=FFFF1054, r0=0x38F	STORE #3: byte[FFFF13E3] = r5	CONFIRMED
+P79	0x56D70	CODE	mov.w @(2,r14), r0	r14=0x14EFC	r0 = word[0x14EFE] (ROM read)	CONFIRMED
+P80	0x56D72	CODE	extu.w r0, r6	always	r6 = zero-extend(word[0x14EFE])	CONFIRMED
+P81	0x56D74	CODE	cmp/gt r6, r2	always	word[0x14EFE] > r2?	CONFIRMED
+P82	0x56D76	CODE	bt loc_56D84	greater	branch to next check	CONFIRMED
+P83	0x56D78	CODE	mov.l off_56E40, r5 ; h'14F00	always	r5 = 0x14F00	CONFIRMED
+P84	0x56D7A	CODE	mov.w @(2,r5), r0	r5=0x14F00	r0 = word[0x14F02] (ROM read)	CONFIRMED
+P85	0x56D7C	CODE	extu.w r0, r6	always	r6 = zero-extend(word[0x14F02])	CONFIRMED
+P86	0x56D7E	CODE	cmp/ge r6, r2	always	word[0x14F02] >= r2?	CONFIRMED
+P87	0x56D80	CODE	bf loc_56D84	not greater-or-equal	skip	CONFIRMED
+P88	0x56D82	CODE	mov r2, r6	delay slot	r6 = r2	CONFIRMED
+P89	0x56D84	CODE	mov.w word_56DEC, r0 ; h'390	always	r0 = 0x390	CONFIRMED
+P90	0x56D86	CODE	mov #1, r10	always	r10 = 1	CONFIRMED
+P91	0x56D88	CODE	mov.l off_56E44, r4 ; h'96E4	always	r4 = 0x96E4	CONFIRMED
+P92	0x56D8A	CODE	mov.b r6, @(r0,r8)	r8=FFFF1054, r0=0x390	STORE #4: byte[FFFF13E4] = r6	CONFIRMED
+P93	0x022F54	CODE	sub_22F54 entry	always	saves pr, r4; r0=r5=0xFB22, r6=clamped_value	CONFIRMED
+P94	0x22F56	CODE	mov.l r4, @-r15	always	save r4 = root ID	CONFIRMED
+P95	0x22F58	CODE	mov r5, r0	always	r0 = r5 = 0xFB22 (table base)	CONFIRMED
+P96	0x22F5A	CODE	extu.w r6, r5	always	r5 = zero-extend(clamped_value) (search value)	CONFIRMED
+P97	0x22F5E	CODE	jsr @r7 ; sub_2340C	always	breakpoint search call	CONFIRMED
+P98	0x22F60	CODE	mov #h'E, r4	delay slot	r4 = 0xE [overwrites root ID]	CONFIRMED
+P99	0x22F62	CODE	mov.l @r15+, r6	always	restore r6 = clamped_value	CONFIRMED
+P100	0x22F64	CODE	add r4, r6	always	r6 = clamped_value + 0xE	CONFIRMED
+P101	0x22F66	CODE	mov.w @(2,r6), r0	always	r0 = word[clamped_value + 0x10] (endpoint B)	CONFIRMED
+P102	0x22F68	CODE	extu.w r0, r2	always	r2 = endpoint B	CONFIRMED
+P103	0x22F6A	CODE	mov r5, r3	always	r3 = fraction (from sub_2340C)	CONFIRMED
+P104	0x22F6C	CODE	mov.w @r6, r1	always	r1 = word[clamped_value + 0xE] (endpoint A)	CONFIRMED
+P105	0x22F6E	CODE	lds.l @r15+, pr	always	restore pr	CONFIRMED
+P106	0x22F70	CODE	mov.l off_22F78, r6 ; h'231C8	always	r6 = sub_231C8	CONFIRMED
+P107	0x22F72	CODE	jmp @r6 ; sub_231C8	always	tail-call interpolation	CONFIRMED
+P108	0x22F74	CODE	extu.w r1, r0	delay slot	r0 = endpoint A	CONFIRMED
+P109	0x02340C	CODE	sub_2340C entry	always	r0=0xFB22, r4=root ID, r5=search_value	CONFIRMED
+P110	0x0231C8	CODE	sub_231C8 entry	always	cmp/hs r0, r2 (endpoint A vs B)	CONFIRMED
+P111	0x023700	CODE	sub_23700 entry	always	32-step unsigned DIV1	CONFIRMED
+P112	0x021BE4	CODE	sub_21BE4 entry	always	unsigned 8-bit divide	CONFIRMED
+P113	0xFFFF8494	RAM	query word (pre-read #1)	always	read at 0x56B5E, 0x56CDA	UNRESOLVED
+P114	0xFFFF85B2	RAM	query word (pre-read #2)	always	read at 0x56CE2	UNRESOLVED
+P115	0xFFFF8BDC	RAM	result word (callsite 1)	always	written at 0x56D3C; no reader found	BOUNDED_NEGATIVE
+P116	0xFFFF8BDA	RAM	result word (callsite 2)	always	written at 0x56D52; no reader found	BOUNDED_NEGATIVE
+P117	0xFFFF13E3	RAM	OBD byte store	always	written at 0x56D6E; no reader found	BOUNDED_NEGATIVE
+P118	0xFFFF13E4	RAM	OBD byte store	always	written at 0x56D8A; no reader found	BOUNDED_NEGATIVE
+P119	0x22F54	CODE	breakpoint search return discarded	sub_22F54 overwrites r4 before use	DEAD_PATH	CONFIRMED
+P120	0x56D02	CODE	sub_21BE4 quotient flows to r6	r1 = quotient -> r6 via 0x56D06	USED	CONFIRMED
