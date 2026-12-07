@@ -306,3 +306,11 @@ Every material change to calibration interpretation must create or update a find
 | `0x0AB62`, `0x0AB72` | FND-000040 / REC-000042; WO90064; WO90221 | Remove stale Fuel Cut titles/category; retain separate raw 4×4 UBYTE lookup surfaces and distinct query-1 sources |
 
 - V10 is additive from V9. It changes no ROM bytes, storage extents, geometries or axes. See `EVIDENCE/EL19A_V10_TARGET_CONFLICT_RECONCILIATION_V1.md` and `CALIBRATIONS/EL19A_SH7058_tunable_v10_manifest.md`.
+
+
+## WO90231 / REC-000087 — ETC/torque Q15 scaling review and V11 signed-offset display
+
+- The proposed `x/32768`, `x×100/32768` and `x×0.00305` cell interpretations are not supported for the listed ETC/torque maps. D456/D656 use a Q16 weighted blend coefficient; this is not a Q15 map-cell unit.
+- Target arithmetic proves `0x0CD56` is UWORD offset-binary around `0x8000`: `sub_6B236` subtracts the centre, sign-extends and clamps before writing `FFFF1D72`. V11 adds the reversible provisional signed-raw view `x−32768` for `0x0CD56` only.
+- The byte-identical mirror `0x11FC4` and all other listed maps remain Raw_UWORD pending matching target consumer proof. RPM×12.5 remains restricted to axes queried by `FFFF85B2`.
+- See `EVIDENCE/EL19A_WO90231_ETC_TORQUE_SCALING_REVIEW_V1.md`, `FINDINGS/reconciliations/REC-000087.md` and `CALIBRATIONS/EL19A_SH7058_tunable_v11_manifest.md`.
