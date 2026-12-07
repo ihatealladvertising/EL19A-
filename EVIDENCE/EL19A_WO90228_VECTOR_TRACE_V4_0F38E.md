@@ -35,3 +35,16 @@
 The 0x0F38E reader, its two-byte-difference query producer, table call, result RAM, fixed-point scaling and first consequential state-flag updates are target-listing proven. The sources remain anonymous state bytes; this is not a demonstrated RPM- or VSS-indexed surface. The function name in the listing and the flag/state effects do not establish a physical actuator or limiter role.
 
 **Disposition:** target reader chain recorded; physical input domains and terminal function remain unresolved. No XML or scaling change.
+
+
+## Downstream state consumer
+
+The xref register shows `FFFF1E06` is read again by `sub_672C4` at `0x672D6`. This routine loads it into R12, then applies two threshold comparisons:
+
+- It compares UBYTE `FFFF84B4+6 = FFFF84BA` against ROM byte `0x8EEE`, using that result to set/clear bit 0 of `FFFF1D7C+0xA5 = FFFF1E21`.
+- It compares UBYTE `FFFF9860+0x8F = FFFF98EF` against ROM byte `0x8CF5`, with `FFFF1E16.bit1` affecting the comparison, and sets/clears bit 1 of `FFFF1D7C+0x9A = FFFF1E16`.
+- It then conditionally sets/clears bit 2 in the saved `FFFF1E06` state byte at `0x67332`. That bit is tested again at `0x67342` and participates in a gate for a bounded calculation based on U16 `FFFF859C+0x10 = FFFF85AC`, capped at `0x700`, through helper `sub_22E60` and ROM data at `0x1108A`. The result or fallback cap is stored at `FFFF2150+0xA5A = FFFF2BAA` at `0x6737C`.
+
+This is a proven downstream state/threshold consumer of the `0x0F38E`-derived bit in `FFFF1E06`. The additional query/source and threshold names are not assigned physical meaning here; the final `FFFF2BAA` value is not proven to be an actuator command.
+
+The other status byte `FFFF1D81` is read at many callsites (21 rows in the published static xref), with different routines testing or modifying different bits. The byte is therefore shared state; no single meaning for the full byte or the bit written by this function is inferred from the aggregate xref alone.
