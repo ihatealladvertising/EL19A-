@@ -2,7 +2,7 @@
 
 **Status:** SEEDED — TWO A2L SYNTHESIS BATCHES MIGRATED; ONGOING  
 **Authority:** This index is the entry point for calibration interpretation. See [README](README.md) for the full schemas and the mandatory XML build gate.  
-**Index revision:** FND-000084 / REC-000085 — adds target-proven Q16 representation, corrects UNM_074 to its UWORD parent and exact element addresses, and rejects donor-only F426 RPM/fuel-cut semantics.
+**Index revision:** FND-000084 / REC-000086 — adds target-proven Q16 representation, corrects UNM_074 addresses, rejects donor-only F426 RPM/fuel-cut semantics, and reconciles V9 ignition/fuel-cut presentation against target evidence.
 
 ## Record schema
 
@@ -296,3 +296,13 @@ Every material change to calibration interpretation must create or update a find
 ### WO90222 additive notation reconciliation
 
 - `REC-000085` corrects the non-semantic shorthand `0x092C` to `0x0928C` in the UNM_074 three-UWORD vector description. The actual element addresses are `0x0928A`, `0x0928C`, and `0x0928E`; target bytes, extent and raw V8 representation are unchanged.
+
+
+## V10 target-conflict reconciliation — WO90226 / REC-000086
+
+| Object | Supporting target evidence | V10 disposition |
+|---|---|---|
+| `0x09B2E`, `0x09C2E`, `0x09DAE` | WO90063; prior donor-based V9 presentation in WO90220 | Remove contradicted provisional degree conversion; Raw_UBYTE internal ignition-family selector/correction lookups, with bit 7 called out separately |
+| `0x0AB62`, `0x0AB72` | FND-000040 / REC-000042; WO90064; WO90221 | Remove stale Fuel Cut titles/category; retain separate raw 4×4 UBYTE lookup surfaces and distinct query-1 sources |
+
+- V10 is additive from V9. It changes no ROM bytes, storage extents, geometries or axes. See `EVIDENCE/EL19A_V10_TARGET_CONFLICT_RECONCILIATION_V1.md` and `CALIBRATIONS/EL19A_SH7058_tunable_v10_manifest.md`.
