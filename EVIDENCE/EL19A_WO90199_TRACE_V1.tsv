@@ -1,0 +1,68 @@
+path_id	pc	unit	operand_or_target	condition	observed_action	status
+P00	0x010954	ROM	0X10954 extent 0x010954-0x010973	always	16 x uint16 BE table data	CONFIRMED
+P01	0x06FBF6	CODE	loc_6FBF6 entry	always	saves r11-r14, pr, macl; allocates 4 stack bytes	CONFIRMED
+P02	0x6FC02	CODE	add #unk_FFFFFFFC, r15	always	resolver transform delta=-4 confirmed	CONFIRMED
+P03	0x6FC04	CODE	mov.l off_6FD24, r2 ; h'8405	always	r2 = 0x8405 flag byte address	CONFIRMED
+P04	0x6FC06	CODE	mov.b @r2, r0	always	read byte at 0x8405	CONFIRMED
+P05	0x6FC08	CODE	tst #1, r0	always	resolver transform bitmask mask=1 confirmed	CONFIRMED
+P06	0x6FC0A	CODE	bt loc_6FC2C	bit 0 set	branch to alternate path (sub_22D68)	CONFIRMED
+P07	0x6FC0C	CODE	mov.l off_6FD28, r12 ; h'FFFF1054	always	r12 = FFFF1054 struct base	CONFIRMED
+P08	0x6FC0E	CODE	mov.w word_6FC24, r0 ; h'384	always	r0 = word offset 0x384	CONFIRMED
+P09	0x6FC10	CODE	mov.l off_6FD68, r4 ; h'10954	always	r4 = root base 0x10954	CONFIRMED
+P10	0x6FC12	CODE	mov.w @(r0,r12), r2	r2 = word[FFFF1054+0x384] = word[FFFF13D8]	query read	CONFIRMED
+P11	0x6FC14	CODE	mov.l off_6FD6C, r5 ; h'F912	always	r5 = breakpoint table base 0xF912	CONFIRMED
+P12	0x6FC16	CODE	mov.l off_6FD70, r14 ; h'22F80	always	r14 = sub_22F80	CONFIRMED
+P13	0x6FC18	CODE	jsr @r14 ; sub_22F80	always	resolver call, helper sub_22F80	CONFIRMED
+P14	0x6FC1A	CODE	extu.w r2, r6	delay slot	r6 = sub_22F80 result	CONFIRMED
+P15	0x6FC1C	CODE	bra loc_6FC60	always	converge to result processing	CONFIRMED
+P16	0x6FC60	CODE	mov #unk_FFFFFF80, r13	always	r13 = 0xFFFFFF80 (-128)	CONFIRMED
+P17	0x6FC64	CODE	exts.w r6, r2	always	sign-extend sub_22F80 result	CONFIRMED
+P18	0x6FC66	CODE	mov.w word_6FD0C, r0 ; h'68A	always	r0 = offset 0x68A	CONFIRMED
+P19	0x6FC68	CODE	shll8 r13	always	r13 = 0xFFFF8000 (-32768)	CONFIRMED
+P20	0x6FC6C	CODE	add r13, r2	always	r2 = r2 - 32768 (offset correction)	CONFIRMED
+P21	0x6FC70	CODE	mov.w r2, @(r0,r11)	r11=FFFF2150, r0=0x68A	STORE #1: word[FFFF27DA] = r2	CONFIRMED
+P22	0x6FC72	CODE	mov.w word_6FD08, r0 ; h'384	always	re-read query offset	CONFIRMED
+P23	0x6FC74	CODE	mov r5, r6	always	r6 = 0xF912	CONFIRMED
+P24	0x6FC76	CODE	mov.l off_6FD78, r4 ; h'C2D6	always	r4 = 0xC2D6	CONFIRMED
+P25	0x6FC78	CODE	add #h'10, r6	always	r6 = 0xF922	CONFIRMED
+P26	0x6FC7A	CODE	mov.w @(r0,r12), r0	r0 = word[FFFF13D8]	query re-read	CONFIRMED
+P27	0x6FC7C	CODE	mov.l off_6FD7C, r2 ; h'22CF8	always	r2 = sub_22CF8	CONFIRMED
+P28	0x6FC82	CODE	jsr @r2 ; sub_22CF8	always	alternate helper call	CONFIRMED
+P29	0x6FC8C	CODE	mov.w r2, @(r0,r11)	r11=FFFF2150, r0=0x788	STORE #2: word[FFFF28DC]	CONFIRMED
+P30	0x6FC98	CODE	jsr @r14 ; sub_22F80	always	second sub_22F80 call	CONFIRMED
+P31	0x6FCA0	CODE	mov.w r2, @(r0,r11)	r11=FFFF2150, r0=0x8EC	STORE #3: word[FFFF2A3C]	CONFIRMED
+P32	0x6FCB6	CODE	mov.w r2, @(r0,r11)	r11=FFFF2150, r0=0x788	STORE #4: word[FFFF28DC] (clamped)	CONFIRMED
+P33	0x22F80	CODE	sub_22F80 entry	always	saves r4, pr; r0=0xF912, r5=query	CONFIRMED
+P34	0x22F82	CODE	mov.l r4, @-r15	always	save r4=0x10954 (root base)	CONFIRMED
+P35	0x22F84	CODE	mov r5, r0	always	r0 = r5 = 0xF912 (breakpoint base)	CONFIRMED
+P36	0x22F86	CODE	extu.w r6, r5	always	r5 = zero-extended query	CONFIRMED
+P37	0x22F8A	CODE	jsr @r7 ; sub_2340C	always	breakpoint search call	CONFIRMED
+P38	0x22F8C	CODE	mov #h'1E, r4	delay slot	r4 = 0x1E	CONFIRMED
+P39	0x22F8E	CODE	mov.l @r15+, r6	always	restore r6 = 0x10954	CONFIRMED
+P40	0x22F90	CODE	add r4, r6	always	r6 = 0x10972	CONFIRMED
+P41	0x22F92	CODE	mov.w @(2,r6), r0	always	r0 = word[0x10974] (endpoint B)	CONFIRMED
+P42	0x22F94	CODE	extu.w r0, r2	always	r2 = word[0x10974]	CONFIRMED
+P43	0x22F96	CODE	mov r5, r3	always	r3 = query (fraction)	CONFIRMED
+P44	0x22F98	CODE	mov.w @r6, r1	always	r1 = word[0x10972] (endpoint A)	CONFIRMED
+P45	0x22F9E	CODE	jmp @r6 ; sub_231C8	always	tail-call interpolation	CONFIRMED
+P46	0x22FA0	CODE	extu.w r1, r0	delay slot	r0 = word[0x10972]	CONFIRMED
+P47	0x2340C	CODE	sub_2340C entry	always	r0=0xF912, r4=0x10954, r5=query	CONFIRMED
+P48	0x2340E	CODE	mov.w @(r0,r4), r1	always	breakpoint read word[r0+r4]	CONFIRMED
+P49	0x23412	CODE	cmp/eq r1, r5	breakpoint == query	bt taken on exact match	CONFIRMED
+P50	0x23416	CODE	cmp/hi r1, r5	breakpoint > query	bf taken if not greater	CONFIRMED
+P51	0x23432	CODE	jsr @r2 ; sub_23700	always	unsigned DIV1 for fraction	CONFIRMED
+P52	0x23438	CODE	rts	always	return index r4, fraction r5	CONFIRMED
+P53	0x231C8	CODE	sub_231C8 entry	always	cmp/hs r0, r2 (B vs B, always equal)	CONFIRMED
+P54	0x231CA	CODE	bt loc_231E4	r0 == r2	branch taken (degenerate)	CONFIRMED
+P55	0x231E4	CODE	sub r0, r2	always	r2 = B - B = 0	CONFIRMED
+P56	0x231E8	CODE	mul.l r3, r2	fraction * 0	macl = 0	CONFIRMED
+P57	0x231F2	CODE	rts	always	return r0 via delay slot	CONFIRMED
+P58	0x231F4	CODE	add r2, r0	delay slot	r0 = B + 0 = B (endpoint value)	CONFIRMED
+P59	0x23700	CODE	sub_23700 entry	always	32-step unsigned DIV1	CONFIRMED
+P60	0x6ED04	CODE	bra loc_6FBF6	always	sub_6FCFE branches to caller	CONFIRMED
+P61	0x6FD00	CODE	bsr sub_6FADC	always	sub_6FCFE calls sub_6FADC first	CONFIRMED
+P62	0x6FB0E	CODE	mov.w @(r0,r7), r5	r7=FFFF1054, r0=0x384	word[FFFF13D8] read in sub_6FADC	CONFIRMED
+P63	0xFFFF13D8	RAM	query word (FFFF1054+0x384)	always	read at 0x6FC12, 0x6FC7A, 0x6FB0E	UNRESOLVED
+P64	0xFFFF27DA	RAM	result word (FFFF2150+0x68A)	always	written at 0x6FC70, no reader found	BOUNDED_NEGATIVE
+P65	0x22F80	CODE	breakpoint search return discarded	sub_22F80 overwrites r4/r5 before use	DEAD_PATH	CONFIRMED
+P66	0x231C8	CODE	interpolation degenerate	both endpoints identical (r0==r2)	DEGENERATE	CONFIRMED
