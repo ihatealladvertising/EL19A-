@@ -1,2 +1,3 @@
 root	call_pc	function	query_source	query_transform	helper	result_store	first_consequential_consumer	physical_domain
 0x0F38E	0x59A3A	calculate_and_update_1C01	FFFF1CD1 - FFFF1CE2	max(diff,0)*4; saturate to 0xFF; sub_22E10 rejects >=0xF0	sub_22E10	FFFF1C0D @0x59A44	multiply by FFFF19BF; sub_223FC >>6; clamp 0x80; store FFFF1C1D; second lookup 0x0F092 -> FFFF1C1E; update FFFF1E06.bit1 and FFFF1D81.bit0	unknown; not proven RPM/VSS
+0x0F38E	0x672D6	sub_672C4	FFFF1E06 from calculate_and_update_1C01	threshold comparisons vs ROM 0x8EEE and 0x8CF5; updates state flags FFFF1E21/FFFF1E16	state-bit feedback gates bounded sub_22E60 calculation using FFFF85AC	FFFF2BAA @0x6737C	DOWNSTREAM STATE CONSUMER; physical actuator unresolved
