@@ -1,7 +1,7 @@
 {
   "schema": "el19a-tunable-release-manifest-v1",
   "version": "V10",
-  "status": "VALIDATION_PENDING",
+  "status": "VALIDATED",
   "created_date": "2026-12-06",
   "work_order": "WO90226",
   "parent_work_order": "WO90043",
@@ -342,19 +342,48 @@
     "The six step-grid values are raw helper query coordinates, not engineering units."
   ],
   "validation": {
-    "status": "PENDING",
-    "required": [
-      "V8 pinned-ROM XML audit",
-      "V9 pinned-ROM XML audit",
-      "V10 pinned-ROM XML audit",
-      "RomRaider XML exporter regression tests",
-      "work-order registry validation"
-    ],
-    "prior_attempt": {
-      "run_id": 47722727010,
-      "run_number": 187,
-      "conclusion": "failure",
-      "diagnosis": "V10 XML category contained an unescaped ampersand; parser reported zero tables. Corrected category wording to use 'and'."
+    "status": "PASS",
+    "commit": "e7bf4b3bc69113f12e7a4396ed34c51684cf8bfd",
+    "workflow_run": 47722879762,
+    "workflow_run_number": 189,
+    "v8": {
+      "tables": 330,
+      "axes": 352,
+      "errors": 0,
+      "swapped": 0,
+      "valid": true
+    },
+    "v9": {
+      "tables": 346,
+      "axes": 364,
+      "errors": 0,
+      "swapped": 0,
+      "valid": true
+    },
+    "v10": {
+      "tables": 346,
+      "axes": 364,
+      "errors": 0,
+      "swapped": 0,
+      "valid": true,
+      "warnings": 150,
+      "unavailable": 0,
+      "audit_artifact_id": 16018465515
+    },
+    "exporter_tests": {
+      "passed": 22,
+      "failed": 0
+    },
+    "registry": "PASS",
+    "metadata_run": {
+      "id": 47722879721,
+      "run_number": 1698,
+      "conclusion": "success"
+    },
+    "inbound_reference_run": {
+      "id": 47722879792,
+      "run_number": 407,
+      "conclusion": "success"
     }
   }
 }

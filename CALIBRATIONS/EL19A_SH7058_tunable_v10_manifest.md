@@ -1,6 +1,6 @@
 # EL19A SH7058 Tunable V10 — Target-Evidence Reconciliation
 
-**Build status:** VALIDATION PENDING — initial run #187 caught an unescaped XML category ampersand; corrected in this revision.  
+**Build status:** VALIDATED — V10 target audit, exporter tests and registry passed — initial run #187 caught an unescaped XML category ampersand; corrected in this revision.  
 **Work order:** WO90226 (IN_PROGRESS)  
 **Date:** 2026-12-06  
 **Target:** Nissan Versa EL19A / MR18DE / SH7058 / FID `8CMCKRN5` / 1 MiB / big-endian  
@@ -45,3 +45,26 @@ No addresses, data bytes, extents, root count, geometry or axes are changed.
 ## Validation
 
 V10 validation is pending the newly extended GitHub Actions workflow. The workflow retains the V8/V9 audits and now adds V10 pinned-ROM XML audit, followed by exporter tests and work-order registry validation.
+
+
+## Final automated validation — 2026-12-06
+
+GitHub Actions **run #189** (`47722879762`) completed successfully on commit `e7bf4b3bc69113f12e7a4396ed34c51684cf8bfd`.
+
+| Check | Result |
+|---|---|
+| Pinned EL19A ROM identity | PASS |
+| V8 XML audit | PASS — 330 tables / 352 axes; errors 0 / swapped 0 / valid true |
+| V9 XML audit | PASS — 346 tables / 364 axes; errors 0 / swapped 0 / valid true |
+| V10 XML audit | PASS — 346 tables / 364 axes; errors 0 / swapped 0 / valid true |
+| V10 audit warnings / unavailable | 150 / 0 |
+| RomRaider exporter regression suite | PASS — 22 tests |
+| Work-order registry | PASS |
+
+V10 audit artifact ID: `16018465515`.
+
+Additional workflow results on the same commit:
+- Work-Order Metadata Validation run #1698 / `47722879721`: SUCCESS.
+- Work-Order Inbound Reference Audit run #407 / `47722879792`: SUCCESS.
+
+The first two V10 workflow attempts identified and corrected a YAML indentation defect and then an unescaped XML ampersand. The successful run above validates the corrected workflow and V10 artifact.

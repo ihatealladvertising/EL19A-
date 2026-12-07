@@ -50,3 +50,15 @@ The second query is caller-stack supplied. Fuel Cut/MBT/Fresh Air Rate identitie
 ## Required validation
 
 The workflow now runs the pinned-ROM XML audit for V8, V9 and V10, then runs exporter tests and the work-order registry validator. This report will be completed with the actual V10 blob and run identifiers after the Actions result is read back.
+
+
+## Final validation readback
+
+- Corrected V10 XML blob: `72d1b8838ec381a273323006712c11415c92ae6b`.
+- GitHub Actions run #189 / `47722879762`: SUCCESS.
+- V10 pinned-ROM XML audit: 346 tables / 364 axes; errors 0 / swapped 0 / valid true; warnings 150; unavailable 0.
+- V8 and V9 audits also passed in the same workflow.
+- Exporter regression tests: 22 PASS; registry validation PASS.
+- Metadata validation run #1698 / `47722879721`: SUCCESS; inbound-reference audit run #407 / `47722879792`: SUCCESS.
+- V10 audit artifact ID `16018465515`.
+- WO90226 is CLOSED / BOUNDED COMPLETE. No ROM bytes, existing V1–V9 artifacts, map axes or active work-order ownership changed.
