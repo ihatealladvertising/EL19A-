@@ -1,7 +1,7 @@
 {
   "schema": "el19a-tunable-release-manifest-v1",
   "version": "V9",
-  "status": "BUILT_PENDING_AUTOMATED_VALIDATION",
+  "status": "VALIDATED",
   "created_date": "2026-12-06",
   "work_order": "WO90225",
   "parent_work_order": "WO90043",
@@ -341,25 +341,65 @@
       "table_tags_balanced": true
     },
     "v9_target_xml_audit": {
-      "status": "PENDING",
-      "errors": null,
-      "swapped": null,
-      "valid": null,
-      "note": "Current tracked validation workflow audits V8 by explicit path; a V9-specific target reader-source audit is not implied by that workflow."
+      "status": "PASS",
+      "errors": 0,
+      "swapped": 0,
+      "valid": true,
+      "warnings": 150,
+      "unavailable": 0,
+      "tables": 346,
+      "axes": 364,
+      "orientation_counts": {
+        "consistent": 137,
+        "unresolved": 2,
+        "unverified": 207
+      },
+      "artifact_id": 16017330271,
+      "artifact_digest": "sha256:fd476aeb8ed639d5de70a17c6849507b1376df09f2836dedfbb238a70d28d412",
+      "workflow_run_id": 47719400796,
+      "workflow_run_number": 176,
+      "workflow_commit": "f18eeef8b8053b4e8375ee9a9cb808df57afb8fb",
+      "notes": "V9 audit used the pinned 1 MiB EL19A image and inherited V8 reader-source map. The 16 new raw objects have no hash-validated reader observation in that source map, so they are classified unverified rather than swapped; errors=0 and valid=True."
     },
     "exporter_unit_tests": {
-      "status": "PENDING",
-      "command": "python3 -m unittest tools/test_romraider_xml_export.py"
+      "status": "PASS",
+      "command": "python3 -m unittest tools/test_romraider_xml_export.py",
+      "tests": 22,
+      "workflow_run_id": 47719400796
     },
     "work_order_registry": {
-      "status": "PENDING",
-      "command": "python3 tools/wo_registry.py validate"
+      "status": "PASS",
+      "command": "python3 tools/wo_registry.py validate",
+      "workflow_run_id": 47719400796,
+      "note": "WO90094 metadata status was reconciled from invalid COMPLETE to IN_PROGRESS to agree with its active body status; existing owner note was retained."
     },
     "github_actions": {
-      "status": "PENDING",
+      "status": "PASS",
       "workflow": ".github/workflows/el19a-tunable-validation.yml",
-      "trigger": "push to main for V9 XML/manifest and WO90225 changes",
-      "note": "workflow audit step explicitly targets V8; tests/registry validation execute against pushed repository state"
+      "workflow_git_blob_sha": "1cac3407112effecee95102e5d37095a8b4054f3",
+      "workflow_run_id": 47719400796,
+      "run_number": 176,
+      "head_commit": "f18eeef8b8053b4e8375ee9a9cb808df57afb8fb",
+      "conclusion": "success",
+      "artifact_v9_audit_id": 16017330271,
+      "artifact_v8_audit_id": 16017330268
+    },
+    "v8_xml_audit": {
+      "status": "PASS",
+      "errors": 0,
+      "swapped": 0,
+      "valid": true,
+      "warnings": 145,
+      "unavailable": 0,
+      "tables": 330,
+      "axes": 352,
+      "orientation_counts": {
+        "consistent": 137,
+        "unresolved": 2,
+        "unverified": 191
+      },
+      "workflow_run_id": 47719400796,
+      "artifact_id": 16017330268
     }
   }
 }
