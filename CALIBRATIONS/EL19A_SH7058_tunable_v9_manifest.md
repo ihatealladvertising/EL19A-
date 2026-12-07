@@ -1,6 +1,6 @@
 # EL19A SH7058 Tunable V9 — Raw/Provisional Definition Increment
 
-**Build status:** XML created; repository validation pending  
+**Build status:** VALIDATED — V9 target XML audit, exporter tests, and work-order registry passed  
 **Work order:** WO90225 (IN_PROGRESS)  
 **Date:** 2026-12-06  
 **Target:** Nissan Versa EL19A / MR18DE / SH7058 / FID `8CMCKRN5` / 1 MiB / big-endian  
