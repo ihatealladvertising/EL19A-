@@ -1,4 +1,4 @@
-name: EL19A Tunable V8, V9, V10 and V11 Validation
+name: EL19A Tunable V8, V9, V10, V11 and V12 Validation
 
 on:
   push:
@@ -214,6 +214,39 @@ jobs:
         with:
           name: el19a-v11-xml-audit
           path: ${{ runner.temp }}/el19a-v11-xml-audit.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Audit V12 XML against pinned EL19A target and inherited reader map
+        run: >
+          python3 tools/nissan_sh705x_workbench.py xml-audit
+          --xml CALIBRATIONS/EL19A_SH7058_tunable_v12.xml
+          --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin"
+          --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json
+          --json-out "$RUNNER_TEMP/el19a-v12-xml-audit.json"
+      - name: Enforce V12 errors=0, swapped=0, valid=True
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          audit_path = Path(os.environ["RUNNER_TEMP"]) / "el19a-v12-xml-audit.json"
+          doc = json.loads(audit_path.read_text(encoding="utf-8"))
+          summary = doc["summary"]
+          swapped = summary.get("orientation_counts", {}).get("swapped", 0)
+          errors = summary["error_count"]
+          valid = doc["valid"]
+          print(f"v12_errors={errors} v12_swapped={swapped} v12_valid={valid}")
+          assert errors == 0, f"V12 XML audit reported {errors} errors"
+          assert swapped == 0, f"V12 XML audit reported {swapped} swapped objects"
+          assert valid is True, "V12 XML audit did not report valid=True"
+          PY
+      - name: Upload V12 XML audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v12-xml-audit
+          path: ${{ runner.temp }}/el19a-v12-xml-audit.json
           if-no-files-found: warn
           retention-days: 30
       - name: Run RomRaider XML exporter regression tests
