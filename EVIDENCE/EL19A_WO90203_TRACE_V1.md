@@ -58,11 +58,11 @@ The selector register is UBYTE `FFFF84B0`. The indexed RAM xref identifies four 
 | PC | Routine | Value written | Gate / target disposition |
 |---|---|---|---|
 | `0xB1B64` | `sub_B1A24` | `U8[FFFF301D] & 7` | Masked selector path; writes only 0–7 |
-| `0xB3B08` | `sub_B3AB2` | zero | Writes when `U8[FFFF3616+6].bit2` is clear |
-| `0xB0EE4` | `sub_B0E6C` | `(U8[FFFF2FD5] >> 3) & 7` | Requires `0x8CD3.bit7` and `0x87C8.bit7` set; target `0x87C8=0x00`, so this store path is disabled |
-| `0xB3888` | `sub_B3864` | zero | Requires `0x8CD3.bit7`, `0x87C8.bit7`, and the stated status gate; target `0x87C8=0x00`, so this store path is disabled |
+| `0xB3B08` | `sub_B3AB2` | zero | Writes when `FFFF3616+6.bit2` is set |
+| `0xB0EE4` | `sub_B0E6C` | `(U8[FFFF2FD5] >> 3) & 7` | Requires `0x8CD3.bit7=0` and `0x87C8.bit7=0`; target `0x8CD3=0x80` disables at the first gate |
+| `0xB3888` | `sub_B3864` | zero | Requires `0x8CD3.bit7=0`, `0x87C8.bit7=0`, and `FFFF3616+6.bit2=1`; target `0x8CD3=0x80` disables at the first gate |
 
-Target ROM byte `0x8CD3=0x80` (bit 7 set); `0x87C8=0x00` (bit 7 clear). Therefore the two code paths gated on `0x87C8.bit7=1` cannot supply the selector in this target image. On the paths not excluded by that ROM constant, the explicit selector writer masks to 0–7 and the alternate path writes zero. The finite selector range is therefore **0–7**; the source meaning of the selector remains unassigned.
+Target ROM bytes are `0x8CD3=0x80` (bit 7 set) and `0x87C8=0x00` (bit 7 clear). The `0xB0EE4` and `0xB3888` stores both require `0x8CD3.bit7=0`, so those paths are disabled in this target. The `0xB3B08` zero writer is conditional on `FFFF3616+6.bit2=1`. The masked `0xB1B64` writer and this conditional zero path constrain target-eligible selector values to **0–7**; selector identity remains unknown.
 
 The selector stores are not all equivalent: the two statically disabled paths remain in the source code and are retained in the evidence as gate-bounded alternatives, not counted as live target writers.
 
@@ -83,7 +83,7 @@ The selected table UWORD is multiplied by UWORD `FFFF8510` in `sub_5C91A`.
 
 ### Initialization and snapshot
 
-- The initialization routine `sub_275C` loads base `r7=FFFF8500`; after its fill loop, PC `0x27FE` executes `mov.l r2,@(4,r7)` with the SH7058 longword displacement, targeting `FFFF8510). At that point `r2=FFFF7FFC`, so the initialization store is `U32[FFFF8510]=0xFFFF7FFC`.
+- The initialization routine `sub_275C` loads base `r7=FFFF8500`; after its fill loop, PC `0x27FE` executes `mov.l r2,@(4,r7)` with the SH7058 longword displacement, targeting `FFFF8510`. At that point `r2=FFFF7FFC`, so the initialization store is `U32[FFFF8510]=0xFFFF7FFC`. The preceding fill loop writes `U32=0x0000264C` across `FFFF8500..FFFF889C`; at source `FFFF8570`, the first big-endian UWORD is `0x0000` and the following UWORD at `FFFF8572` is `0x264C`.
 - Later, `sub_20DCE` copies `0x60) bytes from `FFFF8534` to `FFFF84D4` at `0x20EF0`; the delay slot at `0x20EF2` supplies size `0x60`. Offset `+0x3C` maps source UWORD `FFFF8570` to destination UWORD `FFFF8510`.
 
 Thus `FFFF8510` has an initialization write and a later snapshot-refresh path. The static code does not establish that the snapshot always dominates every possible reader or identify a physical unit for the value.
@@ -94,14 +94,14 @@ The published RAM xref lists six direct UWORD writer PCs for `FFFF8570`:
 
 | PC | Routine | Source expression / value | Gate / disposition |
 |---|---|---|---|
-| `0xB0EBC` | `sub_B0E6C` | `U8[FFFF2FDA] << 8 | U8[FFFF2FD9]` | Same `0x87C8.bit7=1` gate; disabled on target |
-| `0xB0FA2` | `sub_B0F3E` | `U8[FFFF31A2] << 8 | U8[FFFF31A1]` | Requires `0x8CD3.bit7=1` and `0x87C8.bit7=0`; target constants satisfy these static gates |
-| `0xB19C4` | `sub_B199A` | `U8[FFFF30A7] << 8 | U8[FFFF30A8]` | Requires `0x8CD3.bit7=1`; target constant satisfies this gate |
-| `0xB38DE` | `sub_B38B2` | zero | Gated by ROM/status conditions, including `0x87C8.bit7=0` and `FFFF3616+6.bit2=0` |
-| `0xB3A40` | `sub_B3A0E` | zero | Requires `FFFF3616+6.bit2=0` |
-| `0xB3A86` | `sub_B3A74` | zero | Requires `FFFF3616+6.bit2=0` |
+| `0xB0EBC` | `sub_B0E6C` | `U8[FFFF2FDA] << 8 | U8[FFFF2FD9]` | Requires `0x8CD3.bit7=0` and `0x87C8.bit7=0`; target `0x8CD3=0x80` disables it |
+| `0xB0FA2` | `sub_B0F3E` | `U8[FFFF31A2] << 8 | U8[FFFF31A1]` | Requires `0x8CD3.bit7=0` before the `0x87C8` check; target `0x8CD3=0x80` disables it |
+| `0xB19C4` | `sub_B199A` | `U8[FFFF30A7] << 8 | U8[FFFF30A8]` | Store block is skipped when `0x8CD3.bit7=1`; target `0x8CD3=0x80` disables it |
+| `0xB38DE` | `sub_B38B2` | zero | Requires `0x8CD3.bit7=0`, `0x87C8.bit7=1`, and `FFFF3616+6.bit2=1`; target `0x8CD3=0x80` disables it |
+| `0xB3A40` | `sub_B3A0E` | zero | Requires `FFFF3616+6.bit2=1` |
+| `0xB3A86` | `sub_B3A74` | zero | Requires `FFFF3616+6.bit2=1` |
 
-The `0xB0EBC` writer is syntactically present but disabled for this target by the fixed `0x87C8=0x00` gate. The remaining list demonstrates multiple candidate source paths, including conditional zeroing. None of the byte-pair sources or the zeroing gates provides an engineering unit. `U16[FFFF8510]` must remain a raw/mixed query operand; do not assign RPM, speed, load, temperature, voltage or torque units.
+The `0xB0EBC`, `0xB0FA2`, `0xB19C4`, and `0xB38DE` code stores are present but are skipped on this target because their paths require `0x8CD3.bit7=0`, while ROM contains `0x80`. The two remaining indexed `FFFF8570` writers, `0xB3A40` and `0xB3A86`, conditionally write zero when `FFFF3616+6.bit2=1`. The initialization fill seeds the longword at `FFFF8570` as `0x0000264C`, so the UWORD at `FFFF8570` is initially `0x0000` (the following UWORD at `FFFF8572` is `0x264C`). Within this bounded indexed direct-writer set, no target-enabled nonzero computed UWORD update was identified; conditional zeroing remains. Other indirect, bulk-structure, or pointer-derived writes are not globally excluded. The copied multiplier `U16[FFFF8510]` therefore has raw initialization/snapshot provenance only; do not assign RPM, speed, load, temperature, voltage or torque units.
 
 ## 5. Arithmetic and first meaningful consumers
 
