@@ -67,3 +67,21 @@ Equal payloads at different addresses remain separate objects. No physical units
 ## Automated validation boundary
 
 The repository workflow `.github/workflows/el19a-tunable-validation.yml` is push-triggered by V9 XML/manifest and WO90225 changes. Its current audit command still targets V8 explicitly; it then runs the exporter regression tests and work-order registry validation. A successful workflow therefore does **not** itself prove a V9-specific target reader-source audit. The V9 XML was additionally checked for root/axis counts, unique addresses, extents and overlap in the build operation. Exact workflow results and any V9-specific audit result will be appended after they are available.
+
+
+## Final automated validation — 2026-12-06
+
+GitHub Actions **run #176** (`47719400796`) completed successfully on commit `f18eeef8b8053b4e8375ee9a9cb808df57afb8fb`.
+
+| Check | Result |
+|---|---|
+| V8 target XML audit | PASS — 330 tables, 352 axes, errors 0, swapped 0, valid true |
+| V9 target XML audit | PASS — 346 tables, 364 axes, errors 0, swapped 0, valid true |
+| V9 audit warnings | 150; no errors or unavailable objects |
+| V9 orientation classification | 137 consistent, 2 unresolved, 207 unverified, 0 swapped |
+| RomRaider exporter regression suite | PASS — 22 tests |
+| Work-order registry | PASS |
+
+V9 audit artifact: ID `16017330271`, SHA-256 `fd476aeb8ed639d5de70a17c6849507b1376df09f2836dedfbb238a70d28d412`. The 16 new entries are raw/provisional objects with static query/sample axes and no hash-validated reader observation in the inherited V8 reader-source map; they are therefore unverified for physical orientation, not swapped. This is consistent with their intentionally raw representation. Existing V8 and V9 audit artifacts are retained by workflow run #176.
+
+The registry initially caught WO90094's invalid metadata status `COMPLETE`; it was corrected to `IN_PROGRESS` to match its active body status, retaining the existing owner note. Registry validation then passed in run #176.
