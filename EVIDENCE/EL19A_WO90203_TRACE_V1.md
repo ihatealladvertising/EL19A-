@@ -84,7 +84,7 @@ The selected table UWORD is multiplied by UWORD `FFFF8510` in `sub_5C91A`.
 ### Initialization and snapshot
 
 - The initialization routine `sub_275C` loads base `r7=FFFF8500`; after its fill loop, PC `0x27FE` executes `mov.l r2,@(4,r7)` with the SH7058 longword displacement, targeting `FFFF8510`. At that point `r2=FFFF7FFC`, so the initialization store is `U32[FFFF8510]=0xFFFF7FFC`. The preceding fill loop writes `U32=0x0000264C` across `FFFF8500..FFFF889C`; at source `FFFF8570`, the first big-endian UWORD is `0x0000` and the following UWORD at `FFFF8572` is `0x264C`.
-- Later, `sub_20DCE` copies `0x60) bytes from `FFFF8534` to `FFFF84D4` at `0x20EF0`; the delay slot at `0x20EF2` supplies size `0x60`. Offset `+0x3C` maps source UWORD `FFFF8570` to destination UWORD `FFFF8510`.
+- Later, `sub_20DCE` copies `0x60` bytes from `FFFF8534` to `FFFF84D4` at `0x20EF0`; the delay slot at `0x20EF2` supplies size `0x60`. Offset `+0x3C` maps source UWORD `FFFF8570` to destination UWORD `FFFF8510`.
 
 Thus `FFFF8510` has an initialization write and a later snapshot-refresh path. The static code does not establish that the snapshot always dominates every possible reader or identify a physical unit for the value.
 
