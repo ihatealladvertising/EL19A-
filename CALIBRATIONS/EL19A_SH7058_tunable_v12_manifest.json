@@ -376,9 +376,37 @@
   ],
   "validation": {
     "status": "XML_AND_EXPORTER_PASS; GLOBAL_REGISTRY_BLOCKED_BY_EXISTING_WO90199",
-    "commit": "332aa8942c14173ba85309e4034320922b059401",
-    "workflow_run": 47728788690,
-    "workflow_run_number": 197,
+    "commit": "39850007f4947950fbcc0844589a6eeddc698adf",
+    "workflow_run": 47729245768,
+    "workflow_run_number": 198,
+    "v8": {
+      "tables": 330,
+      "axes": 352,
+      "errors": 0,
+      "swapped": 0,
+      "valid": true
+    },
+    "v9": {
+      "tables": 346,
+      "axes": 364,
+      "errors": 0,
+      "swapped": 0,
+      "valid": true
+    },
+    "v10": {
+      "tables": 346,
+      "axes": 364,
+      "errors": 0,
+      "swapped": 0,
+      "valid": true
+    },
+    "v11": {
+      "tables": 346,
+      "axes": 364,
+      "errors": 0,
+      "swapped": 0,
+      "valid": true
+    },
     "v12": {
       "tables": 346,
       "axes": 364,
@@ -387,23 +415,22 @@
       "valid": true,
       "warnings": 150,
       "unavailable": 0,
-      "audit_artifact_id": 16020836833
+      "audit_artifact_id": 16020129758
     },
-    "v8_v9_v10_v11": "PASS",
     "exporter_tests": {
       "passed": 22,
       "failed": 0
     },
     "inbound_reference_audit": {
-      "run_id": 47728788625,
-      "run_number": 415,
+      "run_id": 47729245702,
+      "run_number": 416,
       "conclusion": "success"
     },
     "metadata_registry": {
-      "run_id": 47728788623,
-      "run_number": 1706,
+      "run_id": 47729245699,
+      "run_number": 1707,
       "conclusion": "failure",
-      "error": "WO90199.md has unsupported status COMPLETE; accepted statuses are BLOCKED, CLAIMED, CLOSED, IN_PROGRESS, OPEN, RESERVED",
+      "error": "WO90199.md: invalid status COMPLETE; allowed states BLOCKED, CLAIMED, CLOSED, IN_PROGRESS, OPEN, RESERVED",
       "owner_untouched": true
     }
   }

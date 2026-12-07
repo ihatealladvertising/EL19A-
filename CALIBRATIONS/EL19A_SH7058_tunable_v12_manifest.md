@@ -1,7 +1,7 @@
 # EL19A SH7058 Tunable V12 — Fuel/Injector Semantic-Label Reconciliation
 
-**Build status:** VALIDATION PENDING  
-**Work order:** WO90227 (IN_PROGRESS)  
+**Build status:** XML AND EXPORTER VALIDATED — global registry blocked by unrelated WO90199  
+**Work order:** WO90227 (CLOSED — BOUNDED COMPLETE)  
 **Date:** 2026-12-06  
 **Target:** Nissan Versa EL19A / MR18DE / SH7058 / FID `8CMCKRN5` / 1 MiB / big-endian  
 **Target ROM SHA-256:** `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`
@@ -44,9 +44,20 @@ No table/axis bytes, data scalings, dimensions or ROM contents are altered.
 - `0x0E424` remains raw provisional; donor `mTA5N` is hypothesis only.
 - `0x0F10E` remains raw provisional; target evidence supports internal zero/nonzero qualification only, not cranking fuel.
 
-## Validation
+## Final automated validation — 2026-12-06
 
-V12 pinned-ROM XML audit, exporter regression tests and registry validation pending.
+GitHub Actions workflow run #198 / `47729245768`:
+- Pinned ROM identity: PASS.
+- V8 audit: 330 tables / 352 axes, 0 errors, 0 swapped.
+- V9/V10/V11/V12 audits: each 346 tables / 364 axes, 0 errors, 0 swapped, `valid=True`.
+- V12 warnings / unavailable: 150 / 0.
+- V12 audit artifact: `16020129758`.
+- RomRaider exporter tests: 22 PASS.
+- Inbound-reference audit run #416 / `47729245702`: SUCCESS.
+- Metadata / registry run #1707 / `47729245699`: FAILED on the single unrelated `WO90199.md` invalid status `COMPLETE`.
+
+WO90199 remains assigned to `kilo-worker-wo90199-20261207`; no edit, reassignment or false closure was made. V12 XML audit and exporter validation are successful; global registry status remains blocked until its existing owner resolves that record.
+
 
 
 ## Query-source correction — REC-000089
