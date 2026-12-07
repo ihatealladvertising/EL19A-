@@ -150,7 +150,7 @@ jobs:
           path: ${{ runner.temp }}/el19a-v9-xml-audit.json
           if-no-files-found: warn
           retention-days: 30
-            - name: Audit V10 XML against pinned EL19A target and inherited reader map
+      - name: Audit V10 XML against pinned EL19A target and inherited reader map
         run: >
           python3 tools/nissan_sh705x_workbench.py xml-audit
           --xml CALIBRATIONS/EL19A_SH7058_tunable_v10.xml
