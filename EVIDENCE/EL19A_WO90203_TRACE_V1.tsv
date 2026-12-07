@@ -1,0 +1,19 @@
+item	address_or_pc	width	verified_path_or_expression	first_consumer_or_sink	gate_or_snapshot	final_disposition	source
+table extent	0x10BAE-0x10BBD	8 x UWORD	Big-endian values 913E 5C7C 3C21 28F5 223E 0000 0092 0124	Direct indexed UWORD read at 0x5C93E	ROM pointer literal at 0x5CAA0 is unique	8-entry vector confirmed; semantic role unresolved	ROM bytes; LST
+reader	0x5C93E	UWORD	U8[FFFF84AE] zero-extended then x2; EA=0x10BAE+2*selector	sub_5C91A Q15 multiply	ROM 0x87C8=00 selects direct branch	One target direct-read callsite; not a no-reader case	LST
+selector producer	0xB1B64	UBYTE	U8[FFFF301D] & 7 -> FFFF84B0	Snapshot to FFFF84AE at 0x20EC4	No physical identity for selector source	Active masked selector path; 0..7	LST
+selector zero path	0xB3B08	UBYTE	zero -> FFFF84B0	Snapshot to FFFF84AE	FFFF3616+6.bit2 must be clear	Conditional zero writer; preserves range	LST
+selector alternative	0xB0EE4	UBYTE	(U8[FFFF2FD5] >> 3) & 7 -> FFFF84B0	Would feed snapshot FFFF84AE	Requires 0x87C8.bit7=1; target 0x87C8=0	Structurally present; target-gated off	LST; ROM
+selector reset alternative	0xB3888	UBYTE	zero -> FFFF84B0	Would feed snapshot FFFF84AE	Requires 0x87C8.bit7=1; target 0x87C8=0	Structurally present; target-gated off	LST; ROM
+selector snapshot	0x20EB0; 0x20EC4	UBYTE	Old FFFF84AE -> FFFF84B2; current FFFF84B0 -> FFFF84AE	Selector-change comparison and direct table reader	sub_20DCE state-bank update	Snapshot alias proven	LST
+shared selector reader	0x5CB70; 0x6B830	UBYTE	Read FFFF84AE in separate sub_5C91A/sub_6B484 paths	0x5CB70 indexes separate vector 0x10C28; 0x6B830 participates in other compare/update	Separate reader semantics	Do not propagate 0x10BAE meaning to these consumers	LST; RAM xref
+multiplier initialization	0x27FE	U32	sub_275C: r7=FFFF8500, r2=FFFF7FFC; MOV.L @(4,r7) targets FFFF8510	Later read as U16[FFFF8510]	Power/init path; not an engineering-unit conversion	Initialization value bounded	LST; RAM xref
+multiplier snapshot	0x20EF0; 0x20EF2	96-byte copy	FFFF8534 -> FFFF84D4, length 0x60; offset +0x3C maps FFFF8570 -> FFFF8510	sub_5C91A reads U16[FFFF8510]	Snapshot refresh under sub_20DCE	Refresh path proven; global precedence/freshness not assigned	LST
+FFFF8570 writer	0xB0EBC	UWORD	U8[FFFF2FDA]<<8 | U8[FFFF2FD9]	Snapshot source for FFFF8510	Requires 0x87C8.bit7=1; target bit clear	Writer present but target-gated off	LST; RAM xref
+FFFF8570 writer	0xB0FA2	UWORD	U8[FFFF31A2]<<8 | U8[FFFF31A1]	Snapshot source for FFFF8510	0x8CD3.bit7 set and 0x87C8.bit7 clear	Conditional computed source; units unknown	LST; ROM
+FFFF8570 writer	0xB19C4	UWORD	U8[FFFF30A7]<<8 | U8[FFFF30A8]	Snapshot source for FFFF8510	0x8CD3.bit7 set	Conditional computed source; units unknown	LST; ROM
+FFFF8570 zero writer	0xB38DE	UWORD	zero	Snapshot source for FFFF8510	ROM/status gates incl. FFFF3616+6.bit2 clear	Conditional zero path	LST
+FFFF8570 zero writer	0xB3A40	UWORD	zero	Snapshot source for FFFF8510	FFFF3616+6.bit2 clear	Conditional zero path	LST
+FFFF8570 zero writer	0xB3A86	UWORD	zero	Snapshot source for FFFF8510	FFFF3616+6.bit2 clear	Conditional zero path	LST
+Q15 output	0x5C944-0x5C96C	UWORD	(table[selector] * U16[FFFF8510]) >> 15, capped to 0xFFFF	Store FFFF2150+0x72E = FFFF287E at 0x5C96C	Direct table branch on target ROM byte 0x87C8=00	Q15-style coefficient arithmetic; units unresolved	LST; ROM
+first meaningful sink	0x5C984; 0x5C9A4; 0x5CA24; 0x5CA68	State bits	Result/threshold comparisons involving FFFF85AC and ROM/query bound 0x972A	FFFF3515.bit0 and FFFF34B6.bit7 set/clear	U8[FFFF3526].bit1 and branch alternatives	Internal threshold/status logic; no physical endpoint proved	LST
