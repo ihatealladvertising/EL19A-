@@ -79,7 +79,7 @@
       "raw_scaling": true,
       "physical_semantics_proven": false,
       "practically_tuneable": false,
-      "is_target_proof": false
+      "reader_trace_status": "target bytes/geometry and cited target reader or access mechanics established; physical semantics unresolved"
     },
     {
       "inventory_id": "UNM_077",
@@ -95,7 +95,7 @@
       "raw_scaling": true,
       "physical_semantics_proven": false,
       "practically_tuneable": false,
-      "is_target_proof": false
+      "reader_trace_status": "target bytes/geometry and cited target reader or access mechanics established; physical semantics unresolved"
     },
     {
       "inventory_id": "UNM_080",
@@ -111,7 +111,7 @@
       "raw_scaling": true,
       "physical_semantics_proven": false,
       "practically_tuneable": false,
-      "is_target_proof": false
+      "reader_trace_status": "target scalar placement established; source-local reader completion remains open under WO90224"
     },
     {
       "inventory_id": "UNM_081",
@@ -127,7 +127,7 @@
       "raw_scaling": true,
       "physical_semantics_proven": false,
       "practically_tuneable": false,
-      "is_target_proof": false
+      "reader_trace_status": "target scalar placement established; source-local reader completion remains open under WO90224"
     },
     {
       "inventory_id": "UNM_082",
@@ -143,7 +143,7 @@
       "raw_scaling": true,
       "physical_semantics_proven": false,
       "practically_tuneable": false,
-      "is_target_proof": false
+      "reader_trace_status": "target bytes/geometry and cited target reader or access mechanics established; physical semantics unresolved"
     },
     {
       "inventory_id": "UNM_086",
@@ -159,7 +159,7 @@
       "raw_scaling": true,
       "physical_semantics_proven": false,
       "practically_tuneable": false,
-      "is_target_proof": false
+      "reader_trace_status": "target scalar placement established; source-local reader completion remains open under WO90224"
     },
     {
       "inventory_id": "UNM_137",
@@ -175,7 +175,7 @@
       "raw_scaling": true,
       "physical_semantics_proven": false,
       "practically_tuneable": false,
-      "is_target_proof": false
+      "reader_trace_status": "target bytes/geometry and cited target reader or access mechanics established; physical semantics unresolved"
     },
     {
       "inventory_id": "UNM_138",
@@ -191,7 +191,7 @@
       "raw_scaling": true,
       "physical_semantics_proven": false,
       "practically_tuneable": false,
-      "is_target_proof": false
+      "reader_trace_status": "target bytes/geometry and cited target reader or access mechanics established; physical semantics unresolved"
     },
     {
       "inventory_id": "UNM_139",
@@ -207,7 +207,7 @@
       "raw_scaling": true,
       "physical_semantics_proven": false,
       "practically_tuneable": false,
-      "is_target_proof": false
+      "reader_trace_status": "target bytes/geometry and cited target reader or access mechanics established; physical semantics unresolved"
     },
     {
       "inventory_id": "UNM_140",
@@ -223,7 +223,7 @@
       "raw_scaling": true,
       "physical_semantics_proven": false,
       "practically_tuneable": false,
-      "is_target_proof": false
+      "reader_trace_status": "target bytes/geometry and cited target reader or access mechanics established; physical semantics unresolved"
     },
     {
       "inventory_id": "UNM_141",
@@ -239,7 +239,7 @@
       "raw_scaling": true,
       "physical_semantics_proven": false,
       "practically_tuneable": false,
-      "is_target_proof": false
+      "reader_trace_status": "target bytes/geometry and cited target reader or access mechanics established; physical semantics unresolved"
     },
     {
       "inventory_id": "UNM_142",
@@ -255,7 +255,7 @@
       "raw_scaling": true,
       "physical_semantics_proven": false,
       "practically_tuneable": false,
-      "is_target_proof": false
+      "reader_trace_status": "target bytes/geometry and cited target reader or access mechanics established; physical semantics unresolved"
     },
     {
       "inventory_id": "UNM_144",
@@ -271,7 +271,7 @@
       "raw_scaling": true,
       "physical_semantics_proven": false,
       "practically_tuneable": false,
-      "is_target_proof": false
+      "reader_trace_status": "target bytes/geometry and cited target reader or access mechanics established; physical semantics unresolved"
     },
     {
       "inventory_id": "UNM_145",
@@ -287,7 +287,7 @@
       "raw_scaling": true,
       "physical_semantics_proven": false,
       "practically_tuneable": false,
-      "is_target_proof": false
+      "reader_trace_status": "target bytes/geometry and cited target reader or access mechanics established; physical semantics unresolved"
     },
     {
       "inventory_id": "UNM_159",
@@ -303,7 +303,7 @@
       "raw_scaling": true,
       "physical_semantics_proven": false,
       "practically_tuneable": false,
-      "is_target_proof": false
+      "reader_trace_status": "target bytes/geometry and cited target reader or access mechanics established; physical semantics unresolved"
     },
     {
       "inventory_id": "UNM_160",
@@ -319,7 +319,7 @@
       "raw_scaling": true,
       "physical_semantics_proven": false,
       "practically_tuneable": false,
-      "is_target_proof": false
+      "reader_trace_status": "target bytes/geometry and cited target reader or access mechanics established; physical semantics unresolved"
     }
   ],
   "unresolved": [
