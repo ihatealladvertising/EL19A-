@@ -8,7 +8,7 @@
 
 ## Executive result
 
-No new K-multiplier, injector deadtime, injector latency, injector pulse-width or fuel-quantity calibration is established by the target evidence reviewed. The existing candidates resolve to other classes: transient/correction lookups with internal RAM staging, selector-dependent correction curves, voltage-dependent lookups whose results feed comparison/flag logic, or coolant/qualification lookups. The battery-voltage interpretation of the two candidate voltage pairs remains unproven.
+No new K-multiplier, injector deadtime, injector latency, injector pulse-width or fuel-quantity calibration is established by the target evidence reviewed. The existing candidates resolve to other classes: transient/correction lookups with internal RAM staging, selector-dependent correction curves, voltage-dependent lookups whose results feed comparison/flag logic, or coolant/qualification lookups. The earlier battery-voltage description for these two pairs is withdrawn. Both consume byte query FFFF84BE, whose active path is AN27/F406 NTC-derived, with a previous-cycle hold path and an alternate FFFF9B20+0 bank source still unresolved.
 
 Two stale donor-derived titles in V11 are corrected in V12 without changing data bytes, axes, dimensions or cell scaling:
 - `0x0E424`: the donor name `mTA5N` is only a Juke06/Juke08 hypothesis (crosswalk TC-0032), not SH7058 consensus or target-proven post-start semantics.
@@ -48,18 +48,18 @@ The donor Fuel Cut, MBT flame-speed and fresh-air-rate identities are not target
 
 The title/category corrections are not cell-scaling changes. V12 preserves the extents and all data cells.
 
-### Battery-voltage candidates and selector-dependent curves
+### FFFF84BE query-dependent lookups and selector-dependent curves
 
 The earlier work-order grouping conflated the battery-voltage candidate pairs with selector-dependent correction curves. The existing target records distinguish them:
 
 | Pair | Target evidence | Decision |
 |---|---|---|
-| `0x0FB32 / 0x10A74` | WO90130: callsites at `0x911C4` and `0x91720`, helper `sub_22F54`; result is extended/compared and branches set GBR bytes. WO64902 records `FFFF84BE` as a query candidate. | Battery voltage, 14-V identity, deadtime, latency and injector endpoint remain unproven; raw values retained. |
-| `0x0FC40 / 0x110DA` | WO90129: `sub_22F54` at `0x9154A`, R4=`0x110DA`, R5=`0x0FC40`; result is compared and selects internal flag bytes. WO64902 records `FFFF84BE` as a query candidate. | Same bounded negative: no battery-voltage identity, latency scale or injector/fuel-quantity sink established; raw values retained. |
+| `0x0FB32 / 0x10A74` | WO90130: callsites at `0x911C4` and `0x91720`, helper `sub_22F54`; WO90037 confirms the alternative lookup branch uses the same `U8[FFFF84BE]` query. | Not a proven battery-voltage or injector-latency map. FFFF84BE is NTC-derived on its active AN27/F406 path, but its alternate source is unresolved; raw values retained. |
+| `0x0FC40 / 0x110DA` | WO90129 / WO90037: `sub_22F54` at `0x9154A`, R4=`0x110DA`, R5=`0x0FC40`, query `U8[FFFF84BE]`; result is multiplied by 64 and compared with `U32[FFFF976C]`, then selects internal status bits `FFFF9A16.bit2/bit1`. | NTC-derived / alternate-source query-dependent status threshold, not proven battery voltage or injector latency; raw values retained. |
 | `0x10206 / 0x10CC2` | WO64921 / WO65305: Family A 16×1 UWORD curves, axis `0x109B4`, query `U16[FFFF9878]`, selected by `FFFF1E13.bit3`; results feed an internal weighted correction cascade. | Not a battery-voltage pair and not an injector endpoint. Raw UWORD retained. |
 | `0x12A4E / 0x12D18` | WO64921 / FND-000068 / REC-000069: Family A 16×1 UWORD curves, axis `0x12C3E`, query `U16[FFFF9878]`, selector `FFFF1E13.bit3`; same Family A payload. | Not battery-voltage vectors; no K multiplier/deadtime endpoint. Raw UWORD retained. |
 
-The proposed voltage-pair interpretations therefore remain candidates, not established physical meanings. The two selector-dependent curve pairs must not be grouped as battery-voltage axes.
+The two FFFF84BE pairs are query-dependent lookup/threshold paths, not battery-voltage axes. WO90037 proves FFFF84BE is sourced from current AN27/F406 NTC-derived data on its active path, can use the previous-cycle snapshot at FFFF84C5, and can receive alternate input FFFF9B20+0 when FFFF9BC0.bit0 selects that bank. The upstream meaning of that alternate bank remains unresolved. No physical temperature conversion is attached to the lookup cells. The two FFFF9878 selector-dependent curve pairs remain a separate family.
 
 ### Other no-repeat fuel-family outcomes
 
@@ -77,3 +77,19 @@ The proposed voltage-pair interpretations therefore remain candidates, not estab
 - All V8–V11 artifacts are preserved; V12 is additive.
 
 **Conclusion:** No new physical K-multiplier, injector latency/deadtime, fuel quantity or transient fuel-unit conversion is justified. The safe increment removes two donor-only semantic overclaims while preserving the raw/provisional calibration surfaces for later target-side work.
+
+
+## Addendum — FFFF84BE query-source correction (WO90037)
+
+The earlier sections called 0x0FB32/0x10A74 and 0x0FC40/0x110DA “voltage-dependent candidates” because WO64902/WO90041 had left the source byte's physical domain unresolved. That label is now withdrawn.
+
+WO90037 and `EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/EL19A_FFFF84BE_WRITER_TRACE_V1.md` provide the target writer and source-selection chain:
+- Callback #22 `loc_353EC` stores U8 R0 to `FFFF84BE` at PC `0x03544E`.
+- On the current-source path, `FFFF84C1` is derived from AN27 / ADC channel `0x1B`, through NTC curve `0x0F406` and its filtering/slew/failsafe processing.
+- A state-dependent zero-return path restores the previous callback-cycle value from `FFFF84C5`.
+- If `FFFF9BC0.bit0` selects the alternate source bank, `FFFF9B20+0` feeds the `FFFF84C1` source stage; its upstream physical meaning remains unresolved.
+- The completed callback pass copies `FFFF84BB..FFFF84C1` to `FFFF84C2..FFFF84C8`, so `FFFF84C5` is the prior-pass snapshot of `FFFF84BE`.
+
+WO90037 shows 0x110DA/0x0FC40 is called with U8[FFFF84BE]; when its caller gates are satisfied the UWORD lookup result is multiplied by 64 and compared against U32[FFFF976C], mapping the result to internal status bits. The alternate 0x10A74/0x0FB32 lookup uses the same query in the opposite selector branch. These are query-dependent internal threshold/selection lookups. Neither is established as battery voltage, a 14-V point, injector deadtime, or an injector-latency output.
+
+The data and axis scalings remain raw. The alternate FFFF9B20 source boundary and the physical meaning of the lookup results remain unresolved.

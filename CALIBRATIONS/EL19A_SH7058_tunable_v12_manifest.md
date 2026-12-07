@@ -35,8 +35,8 @@ No table/axis bytes, data scalings, dimensions or ROM contents are altered.
 ## Fuel / injector findings
 
 - No K-multiplier, injector deadtime, injector latency, injector pulse-width or fuel-quantity map is proven by the target evidence reviewed.
-- `0x0FB32/0x10A74` and `0x0FC40/0x110DA` are the two voltage-*candidate* pairs. Their target reads feed comparison/branch flag logic; battery voltage, 14-V identity and injector-latency output are not established.
-- `0x10206/0x10CC2` and `0x12A4E/0x12D18` are separate selector-dependent Family A UWORD correction curves using `FFFF9878`, not battery-voltage vectors; they feed internal correction staging, not injector pulse width.
+- `0x0FB32/0x10A74` and `0x0FC40/0x110DA` are the two `FFFF84BE`-query lookup pairs. WO90037 proves the active source path is AN27/`0x0F406` NTC-derived, with a previous-cycle hold path and an alternate `FFFF9B20+0` source whose upstream meaning remains unresolved. They are not proven battery-voltage or injector-latency lookups.
+- `0x10206/0x10CC2` and `0x12A4E/0x12D18` are separate selector-dependent Family A UWORD correction curves using `FFFF9878`; they are not `FFFF84BE` query lookups and feed internal correction staging, not injector pulse width.
 - `0x10286` is a blend-weight lookup, not a K multiplier.
 - `0x0AC62/0x0ACA2/0x0ACE2/0x0AD22` retain raw provisional transient-response roles and raw runtime axes; donor-only Celsius identity is not promoted.
 - `0x0AB62/0x0AB72` retain neutral raw lookup titles and distinct query-source provenance.
@@ -47,3 +47,8 @@ No table/axis bytes, data scalings, dimensions or ROM contents are altered.
 ## Validation
 
 V12 pinned-ROM XML audit, exporter regression tests and registry validation pending.
+
+
+## Query-source correction — REC-000089
+
+The earlier “voltage-candidate” wording for `0x0FB32/0x10A74` and `0x0FC40/0x110DA` is withdrawn. WO90037 and the FFFF84BE writer trace establish that the byte is sourced from AN27 / ADC channel 0x1B through NTC curve 0x0F406 on the active current-input branch, with a previous-cycle hold and an alternate FFFF9B20+0 input path whose upstream physical meaning is unknown. The two curve pairs use the same FFFF84BE query, but no battery voltage, 14-V point, injector deadtime or latency unit is established. See `FINDINGS/reconciliations/REC-000089.md`.
