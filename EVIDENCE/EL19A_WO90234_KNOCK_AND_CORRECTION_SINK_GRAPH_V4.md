@@ -139,3 +139,14 @@ Source instruction blocks were read from the pinned LST:
 - All 47 H'3CC literal occurrences were returned in the bounded listing search; only A9518 uses FFFF2150 as its base.
 
 No XML, ROM, LST or calibration scaling was changed. WO90234 remains IN_PROGRESS.
+
+
+## V5 addendum — FFFF9F3E exact and GBR-relative reader boundary (2026-12-08)
+
+After the FFFF2518 copy at A92C8, the status byte lands at FFFF9F3E. A follow-up search found:
+- Exact-string FFFF9F3E: only the LST memory-allocation record, no direct code reader.
+- Exact-string FFFF9F3C: the caller's R11 base at A91CC, an earlier byte update at A9106, and later record fields at A936A–A9376; no other direct base reference surfaced.
+- The only routine in this caller that explicitly loads GBR=FFFF9F33 is sub_A8EF4 at A8EF6–A8EF8. Its GBR-relative byte accesses are +0x08 (FFFF9F3B), +0x15 (FFFF9F48), +0x02 (FFFF9F35), +0x09 (FFFF9F3C) and +0x0A (FFFF9F3D); it does not access +0x0B (FFFF9F3E).
+- This does not prove the field is globally unread: other routines may use computed pointers, copied structures, callbacks or other GBR bases. It does establish a bounded negative for exact reference and the sole directly identified FFFF9F33 GBR-relative routine in this caller chain.
+
+**Stop:** FFFF9F3E is a copied internal status/output byte with no physical endpoint or semantic identity established. WO90234 remains IN_PROGRESS.
