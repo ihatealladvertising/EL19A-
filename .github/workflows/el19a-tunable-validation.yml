@@ -1,4 +1,4 @@
-name: EL19A Tunable V8-V16 Validation
+name: EL19A Tunable V8-V17 Validation
 
 on:
   push:
@@ -9,6 +9,7 @@ on:
       - "CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json"
       - "CALIBRATIONS/EL19A_SH7058_tunable_v15_reader_source.json"
       - "CALIBRATIONS/EL19A_SH7058_tunable_v16_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v17_reader_source.json"
       - "EVIDENCE/EL19A_WO90228_*.md"
       - "CONTROL/WO902*.md"
       - "EVIDENCE/EL19A_WO90*_TRACE_V1.md"
@@ -27,6 +28,7 @@ on:
       - "CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json"
       - "CALIBRATIONS/EL19A_SH7058_tunable_v15_reader_source.json"
       - "CALIBRATIONS/EL19A_SH7058_tunable_v16_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v17_reader_source.json"
       - "EVIDENCE/EL19A_WO90228_*.md"
       - "CONTROL/WO902*.md"
       - "EVIDENCE/EL19A_WO90*_TRACE_V1.md"
@@ -387,6 +389,39 @@ jobs:
         with:
           name: el19a-v16-xml-audit
           path: ${{ runner.temp }}/el19a-v16-xml-audit.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Audit V17 XML against pinned EL19A target and normalized V17 reader map
+        run: >
+          python3 tools/nissan_sh705x_workbench.py xml-audit
+          --xml CALIBRATIONS/EL19A_SH7058_tunable_v17.xml
+          --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin"
+          --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v17_reader_source.json
+          --json-out "$RUNNER_TEMP/el19a-v17-xml-audit.json"
+      - name: Enforce V17 errors=0, swapped=0, valid=True
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          audit_path = Path(os.environ["RUNNER_TEMP"]) / "el19a-v17-xml-audit.json"
+          doc = json.loads(audit_path.read_text(encoding="utf-8"))
+          summary = doc["summary"]
+          swapped = summary.get("orientation_counts", {}).get("swapped", 0)
+          errors = summary["error_count"]
+          valid = doc["valid"]
+          print(f"v17_errors={errors} v17_swapped={swapped} v17_valid={valid}")
+          assert errors == 0, f"V17 XML audit reported {errors} errors"
+          assert swapped == 0, f"V17 XML audit reported {swapped} swapped objects"
+          assert valid is True, "V17 XML audit did not report valid=True"
+          PY
+      - name: Upload V17 XML audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v17-xml-audit
+          path: ${{ runner.temp }}/el19a-v17-xml-audit.json
           if-no-files-found: warn
           retention-days: 30
       - name: Run RomRaider XML exporter regression tests
