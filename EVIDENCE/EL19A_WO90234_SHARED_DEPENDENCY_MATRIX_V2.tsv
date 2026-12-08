@@ -1,24 +1,24 @@
-shared_dependency\tproducer_or_source\tconsumer_maps\tconsumer_path\twhy_it_matters\tphysical_role_status\tevidence
-U8[FFFF85A4]\tFFFF859C+8 snapshot; fixed-0xFF candidate, alternate/freshness unresolved\t0x0B012/0x0B112/0x0B212\tY query to sub_22DA8\tshared query, not RPM\tRAW_QUERY_DOMAIN\tWO90232; LST 0x77C90-0x77CE2
-U16[FFFF8494]\tperiodic shadow of A552-derived FFFF8496\t0x0B012/0x0B112/0x0B212\tX highbyte query\tshared state, not generic Load\tRAW_STATE_QUERY\tWO90232; WO65261
-ROM 0x8880\tcoefficient\t0x0B212\tFFFF2870 arithmetic/sub_223FC\tB212 additional source\tCOEFFICIENT_ONLY\tWO65824; LST B212 path
-ROM 0x887C..0x887F\tcoefficient block\t0x0B012/0x0B112\tFFFF2871 arithmetic/sub_223FC\tselector alternatives share downstream coefficients\tCOEFFICIENT_ONLY\tWO65824
-ROM 0x0ECEE/0x0ECFE/0x0ED0E/0x0ED1E\tsub_22E10 16-point lookups\tB212 path\tthreshold/qualification state\tadditional sources beyond original map roster\tROLE_UNRESOLVED\tWO90234 V2
-ROM 0x0E598/0x0E5A8\tsub_22E10 conditional lookups\tB-family path\tquery U8 FFFF84B4+5, state-gated\tadditional sources\tROLE_UNRESOLVED\tWO90234 V2
-ROM 0x0E64C\tsub_22DF8 conditional curve\tB-family path\tquery U8 FFFF84B4+5\tadditional source\tROLE_UNRESOLVED\tWO90234 V2
-FFFF1D62\tselector/weight\tC756/C956\tselect/interpolate FFFF1570/FFFF1572 into FFFF156A\tnot blend output destination\tSELECTOR_ONLY\tWO65067; WO65071
-FFFF1D64\tsecondary selector\tC756/C956 downstream\tblend FFFF156A/FFFF156C into FFFF1578\tseparate handoff selector\tSELECTOR_ONLY\tWO65129; WO65148; WO65076
-ROM 0x971A; FFFF1624/FFFF1634\tproducer inputs for FFFF156C\tC756/C956 follow-on\t0x6A85C -> signed clamp -> FFFF156C\tsecond endpoint source\tDERIVED_INTERNAL_INPUT\tWO65148; WO65131
-ROM 0x8B51.bit2; 0x8CBE; FFFF99F4+3.bit2\tstatus gates\tC756/C956 follow-on\tsigned saturation and FFFF156E/FFFF1576 writes\tqualification only\tSTATUS_GATE_ONLY\tWO65076; WO65148
-ROM 0x10286 / 0x1072C\tweight lookup\tD456/D656 and 121C4/123C4\tgenerates FFFF158C\tshared weight does not merge normal and Trustful branches\tWEIGHT_LOOKUP_ONLY\tWO65296; WO65097
-FFFF16C2\tweight query refresh cell\tD456/D656\trefresh from FFFF84FE when FFFF99E7.bit0 clear\tlookup query state\tQUERY_STATE_ONLY\tWO65296
-FFFF1000 / FFFF84FE\tD456/D656 query words\tD456/D656\treader query and hold source\tphysical domain unresolved\tRAW_RUNTIME_QUERY\tWO65296
-FFFF1026 / FFFF84FE\t121C4/123C4 query words\tTrustful pair\treader arguments distinct from D456/D656 queries\tphysical domain unresolved\tRAW_RUNTIME_QUERY\tWO65296
-ROM 0x8832 / 0x8463; FFFF84E2\tslew-step inputs\tD456/D656\tbounded delta at FFFF10BA and adjusted FFFF10BE\tno voltage/time claim\tSLEW_INPUT_ONLY\tWO65296
-FFFF8B52.bit6; FFFF34C1+0xC8; FFFF34C5; FFFF85FF; FFFF9860\tsample/hold gates\tD456/D656\tchoose hold FFFF1000 or update FFFF10BE into FFFF10C0\tinternal qualification gates\tSTATE_GATE_ONLY\tWO65296; WO65097
-ROM 0x0F712/0x10F8A; 0x128FE/0x12D58\tfollow-on 16-point curve inputs\tD456/D656 downstream\t×4 bounded query from FFFF10C0 into further RAM correction stages\tphysical roles unresolved\tSHARED_CURVE_DEPENDENCY\tWO65296; WO65097; WO65131
-ROM 0x958A\tUWORD coefficient\tFFFF1028 consumer 0x41204\t× >>13 -> FFFF10CA and following RAM state\tTrustful branch only\tCOEFFICIENT_ONLY\tWO65097
-ROM 0x8CB2..ROM array\tcurve bytes\tFFFF1028 consumer 0x41196\tinterpolation -> FFFF2742, or bypass U8 FFFF9B25 under FFFF9BC0.bit5 clear\tTrustful branch only\tROLE_UNRESOLVED\tWO65097
-ROM 0x11722\tcoefficient\t11FC4/Knock/119C4 correction graph\tsub_6A0D4/sub_6A2A4 -> +0x710/+0x718/+0x73A/B4C/B4E\tphysical units unresolved\tCOEFFICIENT_ONLY\tLST sub_6A0D4; WO65131
-ROM 0x128FE / 0x12CBE / 0x12BDE\tcurves\t11FC4/Knock combined path\tsub_6A376 -> +0x5E4 and FFFF2C9C/B4E\tadditional non-roster inputs\tROLE_UNRESOLVED\tLST sub_6A376; WO65131
-FFFF2936\tC0D6 lookup result\tC0D6 consumer at 0xA9266\tpassed to sub_A9580 -> FFFF2938 and U32 FFFF2930\tfirst direct consumer; not final physical sink\tDERIVED_STATE_ONLY\tWO65071
+shared_dependency	producer_or_source	consumer_maps	consumer_path	why_it_matters	physical_role_status	evidence
+U8[FFFF85A4]	FFFF859C+8 snapshot; fixed-0xFF candidate, alternate/freshness unresolved	0x0B012/0x0B112/0x0B212	Y query to sub_22DA8	shared query, not RPM	RAW_QUERY_DOMAIN	WO90232; LST 0x77C90-0x77CE2
+U16[FFFF8494]	periodic shadow of A552-derived FFFF8496	0x0B012/0x0B112/0x0B212	X highbyte query	shared state, not generic Load	RAW_STATE_QUERY	WO90232; WO65261
+ROM 0x8880	coefficient	0x0B212	FFFF2870 arithmetic/sub_223FC	B212 additional source	COEFFICIENT_ONLY	WO65824; LST B212 path
+ROM 0x887C..0x887F	coefficient block	0x0B012/0x0B112	FFFF2871 arithmetic/sub_223FC	selector alternatives share downstream coefficients	COEFFICIENT_ONLY	WO65824
+ROM 0x0ECEE/0x0ECFE/0x0ED0E/0x0ED1E	sub_22E10 16-point lookups	B212 path	threshold/qualification state	additional sources beyond original map roster	ROLE_UNRESOLVED	WO90234 V2
+ROM 0x0E598/0x0E5A8	sub_22E10 conditional lookups	B-family path	query U8 FFFF84B4+5, state-gated	additional sources	ROLE_UNRESOLVED	WO90234 V2
+ROM 0x0E64C	sub_22DF8 conditional curve	B-family path	query U8 FFFF84B4+5	additional source	ROLE_UNRESOLVED	WO90234 V2
+FFFF1D62	selector/weight	C756/C956	select/interpolate FFFF1570/FFFF1572 into FFFF156A	not blend output destination	SELECTOR_ONLY	WO65067; WO65071
+FFFF1D64	secondary selector	C756/C956 downstream	blend FFFF156A/FFFF156C into FFFF1578	separate handoff selector	SELECTOR_ONLY	WO65129; WO65148; WO65076
+ROM 0x971A; FFFF1624/FFFF1634	producer inputs for FFFF156C	C756/C956 follow-on	0x6A85C -> signed clamp -> FFFF156C	second endpoint source	DERIVED_INTERNAL_INPUT	WO65148; WO65131
+ROM 0x8B51.bit2; 0x8CBE; FFFF99F4+3.bit2	status gates	C756/C956 follow-on	signed saturation and FFFF156E/FFFF1576 writes	qualification only	STATUS_GATE_ONLY	WO65076; WO65148
+ROM 0x10286 / 0x1072C	weight lookup	D456/D656 and 121C4/123C4	generates FFFF158C	shared weight does not merge normal and Trustful branches	WEIGHT_LOOKUP_ONLY	WO65296; WO65097
+FFFF16C2	weight query refresh cell	D456/D656	refresh from FFFF84FE when FFFF99E7.bit0 clear	lookup query state	QUERY_STATE_ONLY	WO65296
+FFFF1000 / FFFF84FE	D456/D656 query words	D456/D656	reader query and hold source	physical domain unresolved	RAW_RUNTIME_QUERY	WO65296
+FFFF1026 / FFFF84FE	121C4/123C4 query words	Trustful pair	reader arguments distinct from D456/D656 queries	physical domain unresolved	RAW_RUNTIME_QUERY	WO65296
+ROM 0x8832 / 0x8463; FFFF84E2	slew-step inputs	D456/D656	bounded delta at FFFF10BA and adjusted FFFF10BE	no voltage/time claim	SLEW_INPUT_ONLY	WO65296
+FFFF8B52.bit6; FFFF34C1+0xC8; FFFF34C5; FFFF85FF; FFFF9860	sample/hold gates	D456/D656	choose hold FFFF1000 or update FFFF10BE into FFFF10C0	internal qualification gates	STATE_GATE_ONLY	WO65296; WO65097
+ROM 0x0F712/0x10F8A; 0x128FE/0x12D58	follow-on 16-point curve inputs	D456/D656 downstream	×4 bounded query from FFFF10C0 into further RAM correction stages	physical roles unresolved	SHARED_CURVE_DEPENDENCY	WO65296; WO65097; WO65131
+ROM 0x958A	UWORD coefficient	FFFF1028 consumer 0x41204	× >>13 -> FFFF10CA and following RAM state	Trustful branch only	COEFFICIENT_ONLY	WO65097
+ROM 0x8CB2..ROM array	curve bytes	FFFF1028 consumer 0x41196	interpolation -> FFFF2742, or bypass U8 FFFF9B25 under FFFF9BC0.bit5 clear	Trustful branch only	ROLE_UNRESOLVED	WO65097
+ROM 0x11722	coefficient	11FC4/Knock/119C4 correction graph	sub_6A0D4/sub_6A2A4 -> +0x710/+0x718/+0x73A/B4C/B4E	physical units unresolved	COEFFICIENT_ONLY	LST sub_6A0D4; WO65131
+ROM 0x128FE / 0x12CBE / 0x12BDE	curves	11FC4/Knock combined path	sub_6A376 -> +0x5E4 and FFFF2C9C/B4E	additional non-roster inputs	ROLE_UNRESOLVED	LST sub_6A376; WO65131
+FFFF2936	C0D6 lookup result	C0D6 consumer at 0xA9266	passed to sub_A9580 -> FFFF2938 and U32 FFFF2930	first direct consumer; not final physical sink	DERIVED_STATE_ONLY	WO65071
