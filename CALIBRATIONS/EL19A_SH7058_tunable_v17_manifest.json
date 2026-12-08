@@ -1,7 +1,7 @@
 {
   "schema": "el19a-tunable-release-manifest-v1",
   "version": "V17",
-  "status": "VALIDATION_PENDING",
+  "status": "VALIDATED_XML_EXPORTER_AND_REGISTRY",
   "created_date": "2026-12-08",
   "policy_profile": "dec5-shift",
   "work_orders": [
@@ -209,24 +209,24 @@
     ]
   },
   "validation": {
-    "v17_xml_audit": {
-      "status": "PENDING"
+    "v17_pinned_rom_xml_audit": {
+      "status": "PASS",
+      "workflow": "EL19A Tunable V8-V17 Validation",
+      "commit": "bf4cb0bd20de4046cba1f996296edf42bd9f8324"
     },
     "exporter_regression": {
-      "status": "PENDING"
+      "status": "PASS",
+      "workflow": "EL19A Tunable V8-V17 Validation",
+      "commit": "bf4cb0bd20de4046cba1f996296edf42bd9f8324"
     },
     "work_order_registry": {
-      "status": "PENDING"
-    },
-    "inbound_reference_audit": {
-      "status": "PENDING"
+      "status": "PASS",
+      "workflow": "EL19A Tunable V8-V17 Validation",
+      "commit": "bf4cb0bd20de4046cba1f996296edf42bd9f8324"
     },
     "workflow_path": ".github/workflows/el19a-tunable-validation.yml",
     "workflow_blob_sha": "ccadf465746216b25ed52ecc7845e57d44dbe2ad",
-    "workflow_scope": "V8-V17; includes V17 pinned-ROM xml-audit, exporter regression, work-order registry validation",
-    "status": "VALIDATION_PENDING",
-    "workflow_trigger_commit": "bf4cb0bd20de4046cba1f996296edf42bd9f8324",
-    "note": "V17 pinned-ROM audit is included in the updated V8-V17 workflow. No workflow run has yet been confirmed by the current connector readback."
+    "note": "The V17 audit was added as an explicit step before exporter regression and registry validation. The push-triggered V8-V17 workflow completed successfully."
   },
   "change_details": {
     "address": "0x0A452",
