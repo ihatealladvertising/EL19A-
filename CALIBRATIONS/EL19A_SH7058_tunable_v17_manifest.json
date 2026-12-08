@@ -32,7 +32,7 @@
     "xml_sha256": "a81b091f8724b0bc5f005ad6ac1b3dc6c088d4a694d2665c1d94a060e488aaf7",
     "xmlid": "EL19A_8CMCKRN5_SH7058_TUNABLE_V17",
     "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v17_reader_source.json",
-    "reader_source_sha256": "2798f64d495813ee60974a8bbdf92bdadd4f6f81231c0294d51e7cd6988cc908",
+    "reader_source_sha256": "c3f7705c456fdbf7fff3148d32c3d5e403f3643902ffbdf5ae67d6f82699f32c",
     "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v17_manifest.md",
     "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v17_manifest.json"
   },
@@ -220,7 +220,10 @@
     },
     "inbound_reference_audit": {
       "status": "PENDING"
-    }
+    },
+    "workflow_path": ".github/workflows/el19a-tunable-validation.yml",
+    "workflow_blob_sha": "ccadf465746216b25ed52ecc7845e57d44dbe2ad",
+    "workflow_scope": "V8-V17; includes V17 pinned-ROM xml-audit, exporter regression, work-order registry validation"
   },
   "change_details": {
     "address": "0x0A452",
