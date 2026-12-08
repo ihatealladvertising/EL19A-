@@ -150639,7 +150639,7 @@
   },
   "omitted_lookup_counts": {
     "a2l_by_addr": 48747,
-    "payload_index": 3845,
+    "payload_index": 3922,
     "xml_by_addr": 3905,
     "xml_by_ecuid": 244,
     "xml_payload_by_ecuid": 125,
@@ -150782,7 +150782,7 @@
         },
         "path": "EVIDENCE/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols",
         "rom_id": "rom:Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols#18bb5b9aac94",
-        "table_count": 379
+        "table_count": 381
       },
       {
         "code_region_sha256": "3cbe07a881cb3b799f42c635fe995099fa5d2334ba594a871fefabe01ff4c927",
@@ -150798,7 +150798,7 @@
         },
         "path": "EVIDENCE/renault new/ren.zip!DKP_Nissan_Juke_Nissmo_RS_1.6_DIG-T__R4_1TV1B__Original.ols",
         "rom_id": "rom:DKP_Nissan_Juke_Nissmo_RS_1.6_DIG-T__R4_1TV1B__Original.ols#4bcde3a7cab6",
-        "table_count": 581
+        "table_count": 584
       },
       {
         "code_region_sha256": "cf0fcba3c131bbeec807d94ef20b917435b8abb5924c1fad4475d537c9bef76d",
@@ -150878,7 +150878,7 @@
         },
         "path": "EVIDENCE/rr roms/04_g35x_AC31C.bin.zip",
         "rom_id": "rom:04_g35x_AC31C.bin.zip#b20ea2be52bf",
-        "table_count": 234
+        "table_count": 237
       },
       {
         "code_region_sha256": "34fe057aac75e91fae9e02c1fe9c140afc7dd135f354bd52e2da75ce818169be",
@@ -150894,7 +150894,7 @@
         },
         "path": "EVIDENCE/rr roms/06maxima_zk01B.bin.zip",
         "rom_id": "rom:06maxima_zk01B.bin.zip#91d019dcb7d3",
-        "table_count": 275
+        "table_count": 278
       },
       {
         "code_region_sha256": "c0d4bdf91e28d4d32e7f55349fadc4700f6506e8d8a5e5bddb66cc5bfcc02821",
@@ -150910,7 +150910,7 @@
         },
         "path": "EVIDENCE/rr roms/07 murano sl fwd-1CC25B-20250807-195612.zip",
         "rom_id": "rom:07 murano sl fwd-1CC25B-20250807-195612.zip#c1208aa61840",
-        "table_count": 304
+        "table_count": 307
       },
       {
         "code_region_sha256": "27b6da503608e7b5d895334b6d229439f7de3c0ea1827c9ee7c81be1761347c8",
@@ -151102,7 +151102,7 @@
         },
         "path": "EVIDENCE/rr roms/197412.zip",
         "rom_id": "rom:197412.zip#e0912fc595fa",
-        "table_count": 201
+        "table_count": 203
       },
       {
         "code_region_sha256": "d2027ea7813523424b45a9650c061d13f906ba680e6aa6ec907e359ced78744c",
@@ -151118,7 +151118,7 @@
         },
         "path": "EVIDENCE/rr roms/19GC4B_stock.zip",
         "rom_id": "rom:19GC4B_stock.zip#f2afe9312f73",
-        "table_count": 432
+        "table_count": 433
       },
       {
         "code_region_sha256": "193ba4b43239410781f4ea187dd8da30b90cf842a1e79bcffcc152dbeea73adb",
@@ -151182,7 +151182,7 @@
         },
         "path": "EVIDENCE/rr roms/1CC02A-20180728-160303.bin(1).zip",
         "rom_id": "rom:1CC02A-20180728-160303.bin(1).zip#60783ceca44f",
-        "table_count": 270
+        "table_count": 273
       },
       {
         "code_region_sha256": "a05b57323292246b7f47bb95a1065773ca906be3b4153ef0844e092aaffa0153",
@@ -151198,7 +151198,7 @@
         },
         "path": "EVIDENCE/rr roms/1CD007.bin.zip",
         "rom_id": "rom:1CD007.bin.zip#c4337bcd3ffc",
-        "table_count": 221
+        "table_count": 224
       },
       {
         "code_region_sha256": "1d1bee42691936f34ba024663e41ac2c7bbbdb6f3b8dc40cd5a6b673dfb054c8",
@@ -151214,7 +151214,7 @@
         },
         "path": "EVIDENCE/rr roms/1CF40D.bin.zip",
         "rom_id": "rom:1CF40D.bin.zip#e229413c726e",
-        "table_count": 278
+        "table_count": 281
       },
       {
         "code_region_sha256": "b8678ad3e29cb0b72a2ef97c3608f809c9d37e4be77c7a973aa808ee009fe168",
@@ -151230,7 +151230,7 @@
         },
         "path": "EVIDENCE/rr roms/1CM31C-20160617-121232.bin.zip",
         "rom_id": "rom:1CM31C-20160617-121232.bin.zip#5d2f108d126e",
-        "table_count": 286
+        "table_count": 289
       },
       {
         "code_region_sha256": "a5135d53912b357b3b90f6d70df860641247c7550bbe0bb19909c5fd8fcc6b65",
@@ -151246,7 +151246,7 @@
         },
         "path": "EVIDENCE/rr roms/1EG03E_0-100000_8J5UrKo.bin.zip",
         "rom_id": "rom:1EG03E_0-100000_8J5UrKo.bin.zip#021e3714d89c",
-        "table_count": 269
+        "table_count": 272
       },
       {
         "code_region_sha256": "acff08b76066426706c5144de4b77d257d819a0ab6b16350824a788dce9525b4",
@@ -151278,7 +151278,7 @@
         },
         "path": "EVIDENCE/rr roms/1JL00C.zip",
         "rom_id": "rom:1JL00C.zip#8c43e7fdc9f7",
-        "table_count": 451
+        "table_count": 473
       },
       {
         "code_region_sha256": "a7e46ae00bac1bd4743247fe6b8acfc7b2ecee58ea1badbc0189ac742963e813",
@@ -151294,7 +151294,7 @@
         },
         "path": "EVIDENCE/rr roms/1JL04A.zip",
         "rom_id": "rom:1JL04A.zip#a660aaaca45b",
-        "table_count": 449
+        "table_count": 471
       },
       {
         "code_region_sha256": "acff08b76066426706c5144de4b77d257d819a0ab6b16350824a788dce9525b4",
@@ -151326,7 +151326,7 @@
         },
         "path": "EVIDENCE/rr roms/1cd700.bin.zip",
         "rom_id": "rom:1cd700.bin.zip#f77485d3ecc9",
-        "table_count": 230
+        "table_count": 232
       },
       {
         "code_region_sha256": "1fe2cc31b3a65e484ba25cecefce7a4ff779af937d1ad0d94a9c579d5f1b1b2c",
@@ -151374,7 +151374,7 @@
         },
         "path": "EVIDENCE/rr roms/2003 Nissan Sentra XE auto QG18DE.bin.zip",
         "rom_id": "rom:2003 Nissan Sentra XE auto QG18DE.bin.zip#9128a059cff6",
-        "table_count": 203
+        "table_count": 207
       },
       {
         "code_region_sha256": "bef3ab4fece574d59f30b933414bf129dff95d708a814fae99836951be6c54bf",
@@ -151390,7 +151390,7 @@
         },
         "path": "EVIDENCE/rr roms/2004_specv_8U906.bin.zip",
         "rom_id": "rom:2004_specv_8U906.bin.zip#67de8b372677",
-        "table_count": 210
+        "table_count": 214
       },
       {
         "code_region_sha256": "fe049e6922a70d85661381c4faf3dc29f1790a71defac14cc99417eb3206975b",
@@ -151406,7 +151406,7 @@
         },
         "path": "EVIDENCE/rr roms/2005_350Z_1CF000.bin.zip",
         "rom_id": "rom:2005_350Z_1CF000.bin.zip#ddd74f6bcb98",
-        "table_count": 269
+        "table_count": 272
       },
       {
         "code_region_sha256": "7860a78dc90b93ed3b5e704cf8283beb556c2e1050e658cfe8395c9ea3d3d357",
@@ -151438,7 +151438,7 @@
         },
         "path": "EVIDENCE/rr roms/2006 Nissan 350Z Base 6MT.zip",
         "rom_id": "rom:2006 Nissan 350Z Base 6MT.zip#57df8bf084f6",
-        "table_count": 286
+        "table_count": 289
       },
       {
         "code_region_sha256": "0655e16db1f73dae582fb32ac0cf9e0e328e2689a55e41fa9dbdefc47496c639",
@@ -151454,7 +151454,7 @@
         },
         "path": "EVIDENCE/rr roms/2006_350Z_1CF43D_1.bin.zip",
         "rom_id": "rom:2006_350Z_1CF43D_1.bin.zip#62b6c3f26b06",
-        "table_count": 286
+        "table_count": 289
       },
       {
         "code_region_sha256": "ba6d1db66613dea49be6411fc8025ef5a62012ce0455a34c270f15fd20b4b569",
@@ -151470,7 +151470,7 @@
         },
         "path": "EVIDENCE/rr roms/2010 GTR_JF33B_8SMF9TDE_SH705822N_Stock.zip",
         "rom_id": "rom:2010 GTR_JF33B_8SMF9TDE_SH705822N_Stock.zip#0f10a0877871",
-        "table_count": 379
+        "table_count": 381
       },
       {
         "code_region_sha256": "a9f850a6395d052936f8aec7d8d1e56e2a8d9bfde4d47b59acc032b003244003",
@@ -151486,7 +151486,7 @@
         },
         "path": "EVIDENCE/rr roms/2020651123.bin.zip",
         "rom_id": "rom:2020651123.bin.zip#da266476bdba",
-        "table_count": 423
+        "table_count": 427
       },
       {
         "code_region_sha256": "18a93030f8e9e7511a77351c0620094ddc732e00565da51fa1cd059bd705a980",
@@ -151502,7 +151502,7 @@
         },
         "path": "EVIDENCE/rr roms/23110-43730-07-B10-QG18DE-AT.zip",
         "rom_id": "rom:23110-43730-07-B10-QG18DE-AT.zip#8d3d157fed9a",
-        "table_count": 213
+        "table_count": 215
       },
       {
         "code_region_sha256": "ba699d9a40c2cdeb66e9cd249590d325c0c192435ee9f4817d6228d23c5ccbd0",
@@ -151518,7 +151518,7 @@
         },
         "path": "EVIDENCE/rr roms/23710-5W565-03-R50-VQ35DE-AT.zip",
         "rom_id": "rom:23710-5W565-03-R50-VQ35DE-AT.zip#3c279780d412",
-        "table_count": 207
+        "table_count": 209
       },
       {
         "code_region_sha256": "7a55a1ca51416003ac5496179e519f085dfb56ca0beade1d59a53ff9df1bab16",
@@ -151534,7 +151534,7 @@
         },
         "path": "EVIDENCE/rr roms/23710-6W560-03-R50-VQ35DE-AT.zip",
         "rom_id": "rom:23710-6W560-03-R50-VQ35DE-AT.zip#245dce9dc605",
-        "table_count": 207
+        "table_count": 209
       },
       {
         "code_region_sha256": "73b96184c8553c654e6cf0a3e7c35742439f0bea6ef693ee2da024d77b5a62cf",
@@ -151550,7 +151550,7 @@
         },
         "path": "EVIDENCE/rr roms/23710-7Y001.bin.zip",
         "rom_id": "rom:23710-7Y001.bin.zip#dc9818d27293",
-        "table_count": 229
+        "table_count": 231
       },
       {
         "code_region_sha256": "56ae1af9c21b84fbea117e249d77d416d11b08340225c354a1dc1e8c6d729197",
@@ -151566,7 +151566,7 @@
         },
         "path": "EVIDENCE/rr roms/23710-8W83B-08-C11-MR18DE-AT(2).zip",
         "rom_id": "rom:23710-8W83B-08-C11-MR18DE-AT(2).zip#b515a81f80bb",
-        "table_count": 290
+        "table_count": 292
       },
       {
         "code_region_sha256": "24d5a2ee8f30285914af5a2c02b639542c6faf24d09c370c2962067a91d1a3be",
@@ -151646,7 +151646,7 @@
         },
         "path": "EVIDENCE/rr roms/23710-AM905.bin.zip",
         "rom_id": "rom:23710-AM905.bin.zip#7d73a8d939ee",
-        "table_count": 186
+        "table_count": 188
       },
       {
         "code_region_sha256": "076ed7428820a501a76d1c0a1087bda6c98ab0cdf1fd5053032adc0fe3a63c30",
@@ -151662,7 +151662,7 @@
         },
         "path": "EVIDENCE/rr roms/23710-AM91A.bin.zip",
         "rom_id": "rom:23710-AM91A.bin.zip#d52a9d7d0c5e",
-        "table_count": 190
+        "table_count": 192
       },
       {
         "code_region_sha256": "fc506851c6ceb342ab2c20c68e154f6a65ec788f6cdb0bc407200e46cdb45a0c",
@@ -151678,7 +151678,7 @@
         },
         "path": "EVIDENCE/rr roms/23710-CD406.bin.zip",
         "rom_id": "rom:23710-CD406.bin.zip#260abb729789",
-        "table_count": 201
+        "table_count": 203
       },
       {
         "code_region_sha256": "c53ea1e5647ad5cfc0c5284a018e24c5a9cfed0314c15e9e5301948009c41ffa",
@@ -151694,7 +151694,7 @@
         },
         "path": "EVIDENCE/rr roms/23710-EL13A-08-C11-MR18DE-CVT(2).zip",
         "rom_id": "rom:23710-EL13A-08-C11-MR18DE-CVT(2).zip#50acb08f0e91",
-        "table_count": 291
+        "table_count": 293
       },
       {
         "code_region_sha256": "066908e9cfa8c7ef316eba36e33982efd9bd3369a9bda17078a13f0d44932b43",
@@ -151710,7 +151710,7 @@
         },
         "path": "EVIDENCE/rr roms/23710-WL60B.bin",
         "rom_id": "rom:23710-WL60B.bin#97dff2f85f7c",
-        "table_count": 212
+        "table_count": 214
       },
       {
         "code_region_sha256": "ddf3e25a4f2769b9963bd06aab580cbe779c751b5e9d2e1da9870604ce4caf79",
@@ -151726,7 +151726,7 @@
         },
         "path": "EVIDENCE/rr roms/23710-ZK03A.bin.zip",
         "rom_id": "rom:23710-ZK03A.bin.zip#f7b77565caad",
-        "table_count": 275
+        "table_count": 278
       },
       {
         "code_region_sha256": "0c1c906880a1ab87d473bb8ee9c51c6dc0ad9f1624a1dc7403e3b1c20371c95f",
@@ -151742,7 +151742,7 @@
         },
         "path": "EVIDENCE/rr roms/28.03.21 CD008 Stock.bin",
         "rom_id": "rom:28.03.21 CD008 Stock.bin#73a287867434",
-        "table_count": 221
+        "table_count": 224
       },
       {
         "code_region_sha256": "24d1f85f174a8762757db869a67ecde49d8a5bc1ee90f22e6cb1103124f8d0d1",
@@ -151758,7 +151758,7 @@
         },
         "path": "EVIDENCE/rr roms/350Z CD405.bin.zip",
         "rom_id": "rom:350Z CD405.bin.zip#5a3378fa3917",
-        "table_count": 186
+        "table_count": 188
       },
       {
         "code_region_sha256": "f658162832a52adb1c30ae339ca09edf1d8d2f32f31b6bcb0be646fd7a7fe98d",
@@ -151774,7 +151774,7 @@
         },
         "path": "EVIDENCE/rr roms/3ZVH2D1_19Y410_SH705513N_A56-U18.bin.zip",
         "rom_id": "rom:3ZVH2D1_19Y410_SH705513N_A56-U18.bin.zip#116a5fe2f058",
-        "table_count": 186
+        "table_count": 188
       },
       {
         "code_region_sha256": "f6481498696a7d8d346fce6cdc1cd8851ea99f76b0a73f245fe9d6272c17c86a",
@@ -151790,7 +151790,7 @@
         },
         "path": "EVIDENCE/rr roms/3ZVH2D1_9Y510_SH705513N_A56-U20.zip",
         "rom_id": "rom:3ZVH2D1_9Y510_SH705513N_A56-U20.zip#e1953f11a84c",
-        "table_count": 186
+        "table_count": 188
       },
       {
         "code_region_sha256": "1db7137aaa8dabbbcfa08d88ad2da2e40cb98e184672188e999e8ed6b9d993fe",
@@ -151806,7 +151806,7 @@
         },
         "path": "EVIDENCE/rr roms/3ZVNSD3_19W400_SH705513N_A56-X75.bin.zip",
         "rom_id": "rom:3ZVNSD3_19W400_SH705513N_A56-X75.bin.zip#0d500a68578e",
-        "table_count": 201
+        "table_count": 203
       },
       {
         "code_region_sha256": "1958af74676924319f215bc797232f4d636ee8cc7a24ffa406171e86a010ef21",
@@ -151822,7 +151822,7 @@
         },
         "path": "EVIDENCE/rr roms/4ZVA9D6_19W73B_SH705520N_A56-Z70.bin.zip",
         "rom_id": "rom:4ZVA9D6_19W73B_SH705520N_A56-Z70.bin.zip#95262c9b79d8",
-        "table_count": 214
+        "table_count": 213
       },
       {
         "code_region_sha256": "70b23213031aa6d7f9a1abbe4aebd39dc3f142f3aa67eb91f3082d62fa74fa68",
@@ -151838,7 +151838,7 @@
         },
         "path": "EVIDENCE/rr roms/5TT9WN9_1CC00B_SH705821N.bin.zip",
         "rom_id": "rom:5TT9WN9_1CC00B_SH705821N.bin.zip#81419d32ba86",
-        "table_count": 270
+        "table_count": 273
       },
       {
         "code_region_sha256": "cb3e003877288744fb8b8efe3a25be753a6dba38ef9be3b0d03db0beaf8a97d7",
@@ -151854,7 +151854,7 @@
         },
         "path": "EVIDENCE/rr roms/5TTJANA_1CC06A_SH705821N.bin.zip",
         "rom_id": "rom:5TTJANA_1CC06A_SH705821N.bin.zip#4e02bc4ce0ab",
-        "table_count": 270
+        "table_count": 273
       },
       {
         "code_region_sha256": "130c2c48c787f81beaba3f328ceb71faf7b676852364d4a5cf96e85852bdad7e",
@@ -151870,7 +151870,7 @@
         },
         "path": "EVIDENCE/rr roms/5TTVBN6_1CC00A_SH705821N.bin.zip",
         "rom_id": "rom:5TTVBN6_1CC00A_SH705821N.bin.zip#f30f437ec2f4",
-        "table_count": 270
+        "table_count": 273
       },
       {
         "code_region_sha256": "b150445086a2b7ca2d4b749d6eb5b55fe89cc76bd10a18d51ebff7be4aaf2589",
@@ -151886,7 +151886,7 @@
         },
         "path": "EVIDENCE/rr roms/5TTVBN6_1CC020_SH705821N.bin.zip",
         "rom_id": "rom:5TTVBN6_1CC020_SH705821N.bin.zip#b2c3588b4d03",
-        "table_count": 270
+        "table_count": 273
       },
       {
         "code_region_sha256": "17feac888ce5664b287536fe62d5b01a9b2b53f4444185057fdf240cabad1143",
@@ -151982,7 +151982,7 @@
         },
         "path": "EVIDENCE/rr roms/7y006.bin",
         "rom_id": "rom:7y006.bin#80ad3c7ba931",
-        "table_count": 232
+        "table_count": 234
       },
       {
         "code_region_sha256": "aa15a0da648246ec4f8af7caec634c12f455146a4e982b9485c544eb581bd85b",
@@ -152094,7 +152094,7 @@
         },
         "path": "EVIDENCE/rr roms/8y106.bin.zip",
         "rom_id": "rom:8y106.bin.zip#bc823d2954e6",
-        "table_count": 232
+        "table_count": 234
       },
       {
         "code_region_sha256": "d2027ea7813523424b45a9650c061d13f906ba680e6aa6ec907e359ced78744c",
@@ -152110,7 +152110,7 @@
         },
         "path": "EVIDENCE/rr roms/9GC4B.bin",
         "rom_id": "rom:9GC4B.bin#ea26189422ae",
-        "table_count": 432
+        "table_count": 433
       },
       {
         "code_region_sha256": "f6d1d08d96552a7df950735ca07638d32fb2250498ad9c29776a6364c8bfd44f",
@@ -152142,7 +152142,7 @@
         },
         "path": "EVIDENCE/rr roms/AC406 - 04' G35 MT.bin.zip",
         "rom_id": "rom:AC406 - 04' G35 MT.bin.zip#da8d1f39e2b1",
-        "table_count": 234
+        "table_count": 237
       },
       {
         "code_region_sha256": "c72dad444de79fc77f46ae372a7241c105c8d54ed6d1f6870d1ff2ac54443089",
@@ -152158,7 +152158,7 @@
         },
         "path": "EVIDENCE/rr roms/AC800.zip",
         "rom_id": "rom:AC800.zip#3960782cfeed",
-        "table_count": 269
+        "table_count": 272
       },
       {
         "code_region_sha256": "8ea6395ee6f30f77e087937da1f2482632c2c6601cd5df37284d81b02386ee62",
@@ -152174,7 +152174,7 @@
         },
         "path": "EVIDENCE/rr roms/AM605.zip",
         "rom_id": "rom:AM605.zip#6c1fd6d397e2",
-        "table_count": 221
+        "table_count": 224
       },
       {
         "code_region_sha256": "7e9c11456dd7095e3e6aaa5f3252de74805d5dac5bc7755982fe4565f6a81e30",
@@ -152222,7 +152222,7 @@
         },
         "path": "EVIDENCE/rr roms/CD000.bin.zip",
         "rom_id": "rom:CD000.bin.zip#1358453e47a1",
-        "table_count": 221
+        "table_count": 224
       },
       {
         "code_region_sha256": "2da3692e8df37da66022f259d4893b9627937b0a97fd4c8d0577667c4827c266",
@@ -152238,7 +152238,7 @@
         },
         "path": "EVIDENCE/rr roms/CD001.zip",
         "rom_id": "rom:CD001.zip#1667f59a28fa",
-        "table_count": 221
+        "table_count": 224
       },
       {
         "code_region_sha256": "7d787f976d97af675403662102b10460a2fec14032015037ecd283eee604e730",
@@ -152254,7 +152254,7 @@
         },
         "path": "EVIDENCE/rr roms/CE810.bin.zip",
         "rom_id": "rom:CE810.bin.zip#6fb9352aedd3",
-        "table_count": 234
+        "table_count": 237
       },
       {
         "code_region_sha256": "8762b6609b701fff3d26716392a4341cd806da6d3d4f563122dc5ff6235abec6",
@@ -152270,7 +152270,7 @@
         },
         "path": "EVIDENCE/rr roms/CE811 (Z350 2006 5ZVS8N02 SH7058).bin.zip",
         "rom_id": "rom:CE811 (Z350 2006 5ZVS8N02 SH7058).bin.zip#26865ee224e1",
-        "table_count": 234
+        "table_count": 237
       },
       {
         "code_region_sha256": "8fa60f18894a368911f9d9bb9d4492b340a4b6853aed6f1084b739925b1ced7a",
@@ -152286,7 +152286,7 @@
         },
         "path": "EVIDENCE/rr roms/CF020 Stock.bin",
         "rom_id": "rom:CF020 Stock.bin#c3bb35ee6bf1",
-        "table_count": 269
+        "table_count": 272
       },
       {
         "code_region_sha256": "a58b4f0226733c6e3a606dec78d862b01ee2037471f16569b2f1e2bb27fef0bf",
@@ -152302,7 +152302,7 @@
         },
         "path": "EVIDENCE/rr roms/CF100.zip",
         "rom_id": "rom:CF100.zip#e9d3382d4222",
-        "table_count": 269
+        "table_count": 272
       },
       {
         "code_region_sha256": "9603bcebb8f75206dd6524dd9af9ef41ec2413ef10412da00d516d14017a9f95",
@@ -152318,7 +152318,7 @@
         },
         "path": "EVIDENCE/rr roms/CF40E.bin.zip",
         "rom_id": "rom:CF40E.bin.zip#e3f08db9e634",
-        "table_count": 286
+        "table_count": 289
       },
       {
         "code_region_sha256": "c3dbde508c57d7893cd04f5ebb2f777475454d30a63cb19f9728ff6d899ae40c",
@@ -152334,7 +152334,7 @@
         },
         "path": "EVIDENCE/rr roms/CM30Bstock_rom.bin",
         "rom_id": "rom:CM30Bstock_rom.bin#9f3127dc0fbd",
-        "table_count": 278
+        "table_count": 281
       },
       {
         "code_region_sha256": "40c41e2b8438b084939b9507f487c8e4dc9f7ad8db0bc3e97061ce4640da7589",
@@ -152382,7 +152382,7 @@
         },
         "path": "EVIDENCE/rr roms/EQ870.bin.zip",
         "rom_id": "rom:EQ870.bin.zip#1649169b2eac",
-        "table_count": 213
+        "table_count": 215
       },
       {
         "code_region_sha256": "6f6cf0c234e5ee22ce328891d28110e9393f8bc887ccd02a464e39220f98f206",
@@ -152398,7 +152398,7 @@
         },
         "path": "EVIDENCE/rr roms/EQ87A.bin.zip",
         "rom_id": "rom:EQ87A.bin.zip#5f2a0c249092",
-        "table_count": 213
+        "table_count": 215
       },
       {
         "code_region_sha256": "ddc5da63c15b648535247cf9b15783ea4a0e0fa6017ecee922f1e552e9c25bb4",
@@ -152414,7 +152414,7 @@
         },
         "path": "EVIDENCE/rr roms/EV52D_8MFK36N15_ Stock.zip",
         "rom_id": "rom:EV52D_8MFK36N15_ Stock.zip#3fc6e8bb4350",
-        "table_count": 350
+        "table_count": 352
       },
       {
         "code_region_sha256": "9c4cc7d2ae126b40e956434df4dc67816fbcf360468429a6bb88581c728e1460",
@@ -152430,7 +152430,7 @@
         },
         "path": "EVIDENCE/rr roms/FIRST ALTIMA DUMP 1ZD89B-20240813-143342.bin",
         "rom_id": "rom:FIRST ALTIMA DUMP 1ZD89B-20240813-143342.bin#0dd17b8e37c7",
-        "table_count": 266
+        "table_count": 269
       },
       {
         "code_region_sha256": "9f5f4cd5024a3c5708e5bde83a4a3ad36397173ad13a21505134c469858dd514",
@@ -152446,7 +152446,7 @@
         },
         "path": "EVIDENCE/rr roms/G35-2005-Sedan-AT-23710-AC700.zip",
         "rom_id": "rom:G35-2005-Sedan-AT-23710-AC700.zip#5192f1440b64",
-        "table_count": 269
+        "table_count": 272
       },
       {
         "code_region_sha256": "b67aac21c41fcf8a4db9dba345734df5ccd5cc1477a165ba0a2ffff9b46e31ac",
@@ -152462,7 +152462,7 @@
         },
         "path": "EVIDENCE/rr roms/HR16DE_1EC80A_SH7055.bin.zip",
         "rom_id": "rom:HR16DE_1EC80A_SH7055.bin.zip#f91f9f5dd828",
-        "table_count": 258
+        "table_count": 259
       },
       {
         "code_region_sha256": "a8354e3f21b4e3e10747a07cdc344d09f49fd38d5213eb0d68ddcce3ddcf77cf",
@@ -152478,7 +152478,7 @@
         },
         "path": "EVIDENCE/rr roms/HR16DE_1EC82A_SH7055.bin.zip",
         "rom_id": "rom:HR16DE_1EC82A_SH7055.bin.zip#a07da3dac6dd",
-        "table_count": 258
+        "table_count": 259
       },
       {
         "code_region_sha256": "8f9938b6af63d466b7e1538b18f7fe0c52f61c80bdbf075f2915156876b373b0",
@@ -152494,7 +152494,7 @@
         },
         "path": "EVIDENCE/rr roms/JK78C.bin",
         "rom_id": "rom:JK78C.bin#86387d1de1da",
-        "table_count": 464
+        "table_count": 490
       },
       {
         "code_region_sha256": "a22b11bab8b6e301d3d885cbd3efc151cbee753b15a9f3c40da9b5e178fa8e93",
@@ -152542,7 +152542,7 @@
         },
         "path": "EVIDENCE/rr roms/Nissan GTR R351JF51A 8SMF9TDE Original.zip",
         "rom_id": "rom:Nissan GTR R351JF51A 8SMF9TDE Original.zip#18bb5b9aac94",
-        "table_count": 379
+        "table_count": 381
       },
       {
         "code_region_sha256": "18a8ce42785435a5201c9dc827d0d1f08dfdccc15aecf93640aea9a8bf255f9b",
@@ -152590,7 +152590,7 @@
         },
         "path": "EVIDENCE/rr roms/Nissan_Note_E11_2012Y_1.6L_HR16DE_AT_23710-BH32A_SH705520N_PCMFlash.zip",
         "rom_id": "rom:Nissan_Note_E11_2012Y_1.6L_HR16DE_AT_23710-BH32A_SH705520N_PCMFlash.zip#306fdd6a6621",
-        "table_count": 261
+        "table_count": 263
       },
       {
         "code_region_sha256": "73f3162ae5c7f7d2f23c1336a06c7f6581775bbfbe9158663e156c0df31e2800",
@@ -152606,7 +152606,7 @@
         },
         "path": "EVIDENCE/rr roms/Nissan_Primera_2005_QR20DE_103kW_CVT_1BA060_705513N.bin",
         "rom_id": "rom:Nissan_Primera_2005_QR20DE_103kW_CVT_1BA060_705513N.bin#73b7356bfc04",
-        "table_count": 211
+        "table_count": 213
       },
       {
         "code_region_sha256": "eb5dd272f1217be65e07393b4e2b144f320fa5bbbad727001ac85eb63f14078c",
@@ -152622,7 +152622,7 @@
         },
         "path": "EVIDENCE/rr roms/Primera_P12_MEC32_550_C1_3820.bin.zip",
         "rom_id": "rom:Primera_P12_MEC32_550_C1_3820.bin.zip#0aa9fccadafe",
-        "table_count": 189
+        "table_count": 191
       },
       {
         "code_region_sha256": "f59057a75e9cadaf1e6c3123b1d771e8e419ecc8d54416376fc7edec6de6b0a5",
@@ -152670,7 +152670,7 @@
         },
         "path": "EVIDENCE/rr roms/Sentra_QG18DE_16Z68A.bin.zip",
         "rom_id": "rom:Sentra_QG18DE_16Z68A.bin.zip#b9f225d30aa4",
-        "table_count": 253
+        "table_count": 259
       },
       {
         "code_region_sha256": "218ba3d8da62a1afa1f01ae28923823edb793b4a4949982653b8e4a5e60a084e",
@@ -152718,7 +152718,7 @@
         },
         "path": "EVIDENCE/rr roms/WE85C_Nissan03AD_AT_QG18DE.bin.zip",
         "rom_id": "rom:WE85C_Nissan03AD_AT_QG18DE.bin.zip#8b1485a93e44",
-        "table_count": 207
+        "table_count": 208
       },
       {
         "code_region_sha256": "59d27901e03918ec6856b6e718bf7cdf1b2bb45b86ceafb09256d0a82d444dfe",
@@ -152734,7 +152734,7 @@
         },
         "path": "EVIDENCE/rr roms/X-Trail Man 05.bin.zip",
         "rom_id": "rom:X-Trail Man 05.bin.zip#624c359ef095",
-        "table_count": 213
+        "table_count": 215
       },
       {
         "code_region_sha256": "800e0bcc478ab7db33a26cdec879b6157f07c768d4f0434f43efc6fd77ad7a1d",
@@ -152798,7 +152798,7 @@
         },
         "path": "EVIDENCE/rr roms/as7058.bin.zip",
         "rom_id": "rom:as7058.bin.zip#f78929547c08",
-        "table_count": 332
+        "table_count": 334
       },
       {
         "code_region_sha256": "ab2b9cdbd9e89141dd85c6fb7371f70c6d2067fe3c600c70c2f7faa85d415945",
@@ -152814,7 +152814,7 @@
         },
         "path": "EVIDENCE/rr roms/cd002.bin.zip",
         "rom_id": "rom:cd002.bin.zip#0061b850cf2a",
-        "table_count": 221
+        "table_count": 224
       },
       {
         "code_region_sha256": "d4821f64bb67949048dfa0c2d2fd9e85869c325166319a4d963669e029d28a81",
@@ -152830,7 +152830,7 @@
         },
         "path": "EVIDENCE/rr roms/cd006.bin.zip",
         "rom_id": "rom:cd006.bin.zip#345c01d9ef89",
-        "table_count": 221
+        "table_count": 224
       },
       {
         "code_region_sha256": "fa62e667ab30c971ba6f29d458fb92caec13c857b432d093d4ae2ebaf7cb980b",
@@ -152846,7 +152846,7 @@
         },
         "path": "EVIDENCE/rr roms/cf43a.zip",
         "rom_id": "rom:cf43a.zip#4a05815be4c0",
-        "table_count": 286
+        "table_count": 289
       },
       {
         "code_region_sha256": "632d957b8797411cdb2797b64bbe5ea3f04966f6450e9f9b3c2305e3b634c030",
@@ -152862,7 +152862,7 @@
         },
         "path": "EVIDENCE/rr roms/cm37a.bin.zip",
         "rom_id": "rom:cm37a.bin.zip#5de214416c9f",
-        "table_count": 275
+        "table_count": 278
       },
       {
         "code_region_sha256": "fc184e6091b1c042f807173c2e0fa918cae96577b4ab44143bcf8acb32779938",
@@ -152878,7 +152878,7 @@
         },
         "path": "EVIDENCE/rr roms/g35.bin.zip",
         "rom_id": "rom:g35.bin.zip#44f82c98525c",
-        "table_count": 221
+        "table_count": 224
       },
       {
         "code_region_sha256": "bcf57cb903e1385c03706561c1fdc4ad340e9f70a307c4eafe2ce33a8e4e9e0b",
@@ -152894,7 +152894,7 @@
         },
         "path": "EVIDENCE/rr roms/my_2004_v35_vq35de_6mt_2017318748.bin.zip",
         "rom_id": "rom:my_2004_v35_vq35de_6mt_2017318748.bin.zip#dbdacb40087a",
-        "table_count": 186
+        "table_count": 188
       },
       {
         "code_region_sha256": "91fc50d768f29fd9dbde25b7823e3b843392bb0a28112d698e275716c1235bda",
@@ -152910,7 +152910,7 @@
         },
         "path": "EVIDENCE/rr roms/my_rom 7055_35.bin",
         "rom_id": "rom:my_rom 7055_35.bin#7e856fddb33f",
-        "table_count": 187
+        "table_count": 189
       },
       {
         "code_region_sha256": "cbf562c34a4abb3fbe5f82762c828056fcc02aaa8ab69a02ddbbf08640085355",
@@ -152942,7 +152942,7 @@
         },
         "path": "EVIDENCE/rr roms/primera p12 1.8 23710-ba116.bin.zip",
         "rom_id": "rom:primera p12 1.8 23710-ba116.bin.zip#16d2e8980ad7",
-        "table_count": 205
+        "table_count": 207
       },
       {
         "code_region_sha256": "fc727a94cc95f0114a04582a0408347f2cc6af12f747d485bd4640dd389dc7f2",
@@ -152958,7 +152958,7 @@
         },
         "path": "EVIDENCE/rr roms/sentra_8U92A.bin(1).zip",
         "rom_id": "rom:sentra_8U92A.bin(1).zip#de15eb55dad0",
-        "table_count": 211
+        "table_count": 215
       },
       {
         "code_region_sha256": "6e19fe7fa9317a0fb53d8f06aada17c57ed453b563949b0d0e90d237d0bde3d1",
@@ -153006,7 +153006,7 @@
         },
         "path": "EVIDENCE/rr roms/unknown_1KA6A_SH7058.bin.zip",
         "rom_id": "rom:unknown_1KA6A_SH7058.bin.zip#5f0e027d20fa",
-        "table_count": 465
+        "table_count": 473
       },
       {
         "code_region_sha256": "a126a58a58aed1f5be8e2313ea7419cda898a694474cab75bc0f7add8cbfe131",
@@ -153038,7 +153038,7 @@
         },
         "path": "EVIDENCE/rr roms/unknown_1KN0B_SH7058.bin.zip",
         "rom_id": "rom:unknown_1KN0B_SH7058.bin.zip#f3853f157e37",
-        "table_count": 580
+        "table_count": 583
       },
       {
         "code_region_sha256": "d8d20f88f4e722ed92da914e5b71119f0629e539a4f9ea8a6e40f2b94aa4529a",
@@ -153054,7 +153054,7 @@
         },
         "path": "EVIDENCE/rr roms/unknown_BN915_SH7055_LOADER10.bin.zip",
         "rom_id": "rom:unknown_BN915_SH7055_LOADER10.bin.zip#26c2a4b2d271",
-        "table_count": 194
+        "table_count": 196
       },
       {
         "code_region_sha256": "4ba62d5c4dbaa4bdc87a21a7a0d5d5c601a670233a4099e717097d951ca006d8",
@@ -153134,7 +153134,7 @@
         },
         "path": "EVIDENCE/rr roms/zb010.zip",
         "rom_id": "rom:zb010.zip#929deb61fe4f",
-        "table_count": 240
+        "table_count": 244
       }
     ],
     "wo70017_tsv": {

@@ -6,12 +6,12 @@
 - **LST Byte Verification:** `291` SHA-256 verified (`0` mismatches)
 - **Stage-1 Expanded XML Corpus:** `319` XML docs (`11496` table payload rows)
 - **Stage-1 Exact Identity Bindings:** `234` exact-FID-linked docs / `428` decoded image candidates
-- **XML table-bearing subset:** `155` docs, `101` exact-linked docs, `431940` placement-crosswalk rows
+- **XML table-bearing subset:** `155` docs, `101` exact-linked docs, `433173` placement-crosswalk rows
 - **WO70046 Monotonic Anchor Chains:** V6 `13` anchored points (`4614` V6 A2L objects); Juke `13` anchored points (`7676` Juke A2L objects)
-- **Local Donor SH705x ROMs:** GTR_1JF51A (`8SMF9TDE`, 379 tables), Juke_1TV1B (`0KHDCFDZ7`, 581 tables)
+- **Local Donor SH705x ROMs:** GTR_1JF51A (`8SMF9TDE`, 381 tables), Juke_1TV1B (`0KHDCFDZ7`, 584 tables)
 - **EMS3110 / M4R Cross-Arch Vectors:** m4r746 (428 vectors), m4r712 (315 vectors), kangoo_rd89 (370 vectors)
-- **541-ROM Full-Corpus Base Objects Attached:** `True` (`541` images, `155276` rows, `49` components)
-- **Full-Corpus Target Link:** target image present=`True`, target rows=`291`, component=`NO_MULTI_IMAGE_COMPONENT`, source SHA-256=`3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623`
+- **541-ROM Full-Corpus Base Objects Attached:** `True` (`541` images, `155559` rows, `49` components)
+- **Full-Corpus Target Link:** target image present=`True`, target rows=`291`, component=`NO_MULTI_IMAGE_COMPONENT`, source SHA-256=`d1fa12f0fe05bcd25e5b8c316ad2fee464fd3b948282b8cd7633e4011ea3ceb1`
 
 ## Priority Tiers & Signal Coverage (Unresolved Non-Constant)
 
@@ -34,7 +34,7 @@ Signal hits across the unresolved non-constant cohort:
 - `WO70046` tight V6 monotonic bracket candidates: **112**
 - `WO70046` tight Juke monotonic bracket candidates: **67**
 - `M4R`/`Kangoo` EMS3110 normalized shape / `r >= 0.990` leads: **34**
-- 541-image exact payload donors: **166**
+- 541-image exact payload donors: **165**
 - 541-image structural-component support: **139** (multi-component: **65**)
 
 ## Top Missing-from-Release-1 Unresolved Leads (`is_target_proof=False`)
@@ -42,8 +42,8 @@ Signal hits across the unresolved non-constant cohort:
 | Addr | Dim | R1 Name | Score | Tier | Exact Donors / V6 / 1TV1B / 1JF51A | Top XML Lead | Top WO70046 Bracket | Top M4R Lead |
 |------|-----|---------|-------|------|------------------------------------|--------------|---------------------|--------------|
 | `0x0DE6E` | `16x1` (uint8) | - | **86.0** | `T1A` | 541=28 donors/7 comps, R=0, 1TV1B=1, 1JF51A=1, V6=mADVPIAT | - | DIRECT_ANCHOR_NODE | - |
-| `0x1074C` | `8x1` (uint16) | - | **79.0** | `T1A` | 541=57 donors/13 comps, R=57, 1TV1B=2, 1JF51A=2 | - | mTVTBASE (0x0DCCA) | - |
-| `0x1075C` | `8x1` (uint16) | - | **79.0** | `T1A` | 541=57 donors/13 comps, R=57, 1TV1B=2, 1JF51A=2 | - | mTVTBASE (0x0DCCA) | - |
+| `0x1074C` | `8x1` (uint16) | - | **79.0** | `T1A` | 541=60 donors/13 comps, R=57, 1TV1B=2, 1JF51A=2 | - | mTVTBASE (0x0DCCA) | - |
+| `0x1075C` | `8x1` (uint16) | - | **79.0** | `T1A` | 541=60 donors/13 comps, R=57, 1TV1B=2, 1JF51A=2 | - | mTVTBASE (0x0DCCA) | - |
 | `0x10AC4` | `16x1` (uint16) | - | **79.0** | `T1A` | 541=93 donors/20 comps, R=95, 1TV1B=1, 1JF51A=1 | - | mTVSTHH (0x0DCAA) | - |
 | `0x0F952` | `8x1` (uint16) | - | **67.0** | `T1A` | 541=92 donors/20 comps, R=95, 1TV1B=0, 1JF51A=1 | - | mTVTBASE (0x0DCCA) | - |
 | `0x1063C` | `8x1` (uint16) | - | **54.0** | `T1A` | 541=25 donors/6 comps, R=0, 1TV1B=1, 1JF51A=1 | - | mTVTBASE (0x0DCCA) | - |

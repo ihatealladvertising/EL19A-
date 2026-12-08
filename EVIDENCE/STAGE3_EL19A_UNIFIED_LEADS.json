@@ -348,8 +348,8 @@
       "available": true,
       "candidate_components": 49,
       "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz",
-      "rows_indexed": 155276,
-      "sha256": "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623",
+      "rows_indexed": 155559,
+      "sha256": "d1fa12f0fe05bcd25e5b8c316ad2fee464fd3b948282b8cd7633e4011ea3ceb1",
       "target_component_id": "",
       "target_image_present": true,
       "target_image_rows": 291,
@@ -365,7 +365,7 @@
         "label": "GTR_1JF51A",
         "rom_id": "rom:Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols#18bb5b9aac94",
         "source_path": "EVIDENCE/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols",
-        "table_count": 379
+        "table_count": 381
       },
       {
         "container_sha256": "e527c956a747856b6c483debe62fb7cc1ee475c50e324ac7313918e00dc948df",
@@ -375,7 +375,7 @@
         "label": "Juke_1TV1B",
         "rom_id": "rom:DKP_Nissan_Juke_Nissmo_RS_1.6_DIG-T__R4_1TV1B__Original.ols#4bcde3a7cab6",
         "source_path": "EVIDENCE/renault new/ren.zip!DKP_Nissan_Juke_Nissmo_RS_1.6_DIG-T__R4_1TV1B__Original.ols",
-        "table_count": 581
+        "table_count": 584
       }
     ],
     "lst_bytes_mismatch": 0,
@@ -390,25 +390,25 @@
       "all_rows_is_target_proof_false": true,
       "available": true,
       "classifications": {
-        "EXACT_PAYLOAD_AND_GEOMETRY_MATCH": 239924,
-        "EXACT_PAYLOAD_GEOMETRY_OR_REPRESENTATION_CONFLICT": 161115,
+        "EXACT_PAYLOAD_AND_GEOMETRY_MATCH": 240607,
+        "EXACT_PAYLOAD_GEOMETRY_OR_REPRESENTATION_CONFLICT": 161540,
         "NO_EXACT_SCAN_PAYLOAD_MATCH": 4417,
-        "SAME_ADDRESS_ONLY_WEAK": 22718,
+        "SAME_ADDRESS_ONLY_WEAK": 22843,
         "UNLINKED_XML_IDENTITY": 2976,
         "UNSUPPORTED_OR_INCOMPLETE_XML_TABLE": 790
       },
       "exact_identity_linked_documents": 0,
-      "extracted_rows": 428174,
+      "extracted_rows": 429407,
       "extraction_dispositions": {
-        "EXTRACTED": 428174,
+        "EXTRACTED": 429407,
         "MISSING_GEOMETRY_OR_ADDRESS": 22,
         "UNLINKED_XML_IDENTITY": 2976,
         "UNSUPPORTED_STORAGE_TYPE": 768
       },
-      "family_index_full_geometry_sha256": "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623",
-      "family_index_xml_crosswalk_sha256": "071161397ee70478dbfa8f0e89b0153f54c2a9371abadab7fc88f897c346cdbf",
+      "family_index_full_geometry_sha256": "d1fa12f0fe05bcd25e5b8c316ad2fee464fd3b948282b8cd7633e4011ea3ceb1",
+      "family_index_xml_crosswalk_sha256": "6390a5a415ff1eda54e6ee51de606cfcdb934c2fe685983c0eb2a1cae11d921e",
       "family_run_summary_path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/run_summary.json",
-      "family_run_summary_sha256": "d65be2caa5315cfe5c5bb56c1981d27b37afbe785520926e1e212945bd1c00e6",
+      "family_run_summary_sha256": "773e70066e80e5c7c2bf321fba457cacba3333babd8e7e1b69e3e73e5e3b0292",
       "linked_decoded_images": 0,
       "local_direct_extracted_rows": 0,
       "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz",
@@ -424,8 +424,8 @@
       "reference_index_unlinked_xml_documents": 85,
       "reference_index_xml_documents": 319,
       "reference_index_xml_payload_records": 11496,
-      "rows_total": 431940,
-      "sha256": "071161397ee70478dbfa8f0e89b0153f54c2a9371abadab7fc88f897c346cdbf",
+      "rows_total": 433173,
+      "sha256": "6390a5a415ff1eda54e6ee51de606cfcdb934c2fe685983c0eb2a1cae11d921e",
       "table_bearing_decoded_images": 56,
       "table_bearing_exact_identity_linked_documents": 101,
       "table_bearing_xml_documents": 155,
@@ -840,9 +840,9 @@
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:8e9cb8bdc062"
         ],
-        "base541_exact_fids": 42,
-        "base541_exact_images": 57,
-        "base541_standalone_images": 23,
+        "base541_exact_fids": 45,
+        "base541_exact_images": 60,
+        "base541_standalone_images": 26,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -1421,9 +1421,9 @@
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:8e9cb8bdc062"
         ],
-        "base541_exact_fids": 42,
-        "base541_exact_images": 57,
-        "base541_standalone_images": 23,
+        "base541_exact_fids": 45,
+        "base541_exact_images": 60,
+        "base541_standalone_images": 26,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -43423,6 +43423,592 @@
     {
       "active_axes": [
         "A1_CONSERVATION",
+        "A3_ORDER_BRACKET"
+      ],
+      "active_axes_count": 2,
+      "address": 59980,
+      "address_hex": "0x0EA4C",
+      "axis1_conservation": {
+        "base541_component_count": 1,
+        "base541_components_sample": [
+          "CANDIDATE_FAMILY:e9dfcc6f164a"
+        ],
+        "base541_exact_fids": 4,
+        "base541_exact_images": 5,
+        "base541_standalone_images": 3,
+        "base541_target_exact_present": true,
+        "component_siblings_conserved": 0,
+        "crosswalk_exact_families": [
+          "8W83B",
+          "8W94B",
+          "8W95B",
+          "EE310",
+          "EL13A",
+          "EL58B",
+          "EL59B"
+        ],
+        "gtr_1jf51a_addrs": [],
+        "gtr_1jf51a_exact_hits": 0,
+        "juke_1tv1b_addrs": [],
+        "juke_1tv1b_exact_hits": 0,
+        "register_exact_donor_roms": 0,
+        "register_exact_v6_addrs": 0,
+        "v6_a2l_exact_symbols": []
+      },
+      "axis2_expanded_xml": {
+        "leads": [],
+        "pinned_exact_crosswalk_hits": 0,
+        "pinned_exact_names": [],
+        "same_address_geometry_hits": 0
+      },
+      "axis3_wo70046_bracket": {
+        "anchors": {
+          "lower": {
+            "anchor_basis": "WO65324_EXACT_NONCONST",
+            "donor_addr": 53994,
+            "donor_addr_hex": "0x0D2EA",
+            "el19a_addr": 59884,
+            "el19a_addr_hex": "0x0E9EC",
+            "symbol": "mTISCTA"
+          },
+          "upper": {
+            "anchor_basis": "WO65324_EXACT_NONCONST",
+            "donor_addr": 55394,
+            "donor_addr_hex": "0x0D862",
+            "el19a_addr": 61538,
+            "el19a_addr_hex": "0x0F062",
+            "symbol": "mTRPAMB"
+          }
+        },
+        "candidate_count": 8,
+        "candidates": [
+          {
+            "alpha_bracket_consistent": true,
+            "dim_compat": "EXACT_DIM",
+            "dims": "8x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0D30A",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "CURVE",
+            "name": "mTKADVA",
+            "unit": "deg/50rp",
+            "v6_addr_hex": "0x0D30A",
+            "wo70046_run_id": ""
+          },
+          {
+            "alpha_bracket_consistent": true,
+            "dim_compat": "EXACT_DIM",
+            "dims": "8x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0D312",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "CURVE",
+            "name": "mTKADVR",
+            "unit": "deg/50rp",
+            "v6_addr_hex": "0x0D312",
+            "wo70046_run_id": ""
+          },
+          {
+            "alpha_bracket_consistent": true,
+            "dim_compat": "EXACT_DIM",
+            "dims": "8x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0D31A",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "CURVE",
+            "name": "mTKANBAKU",
+            "unit": "rpm",
+            "v6_addr_hex": "0x0D31A",
+            "wo70046_run_id": ""
+          },
+          {
+            "alpha_bracket_consistent": true,
+            "dim_compat": "EXACT_DIM",
+            "dims": "8x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0D372",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "CURVE",
+            "name": "mTKCVSP",
+            "unit": "%",
+            "v6_addr_hex": "0x0D372",
+            "wo70046_run_id": ""
+          },
+          {
+            "alpha_bracket_consistent": true,
+            "dim_compat": "EXACT_DIM",
+            "dims": "8x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0D37A",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "CURVE",
+            "name": "mTKDVTC",
+            "unit": "%",
+            "v6_addr_hex": "0x0D37A",
+            "wo70046_run_id": ""
+          },
+          {
+            "alpha_bracket_consistent": true,
+            "dim_compat": "EXACT_DIM",
+            "dims": "8x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0D3A2",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "CURVE",
+            "name": "mTKDVTCL",
+            "unit": "%",
+            "v6_addr_hex": "0x0D3A2",
+            "wo70046_run_id": ""
+          },
+          {
+            "alpha_bracket_consistent": true,
+            "dim_compat": "EXACT_DIM",
+            "dims": "8x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0D3B2",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "CURVE",
+            "name": "mTKHTTW1",
+            "unit": "-",
+            "v6_addr_hex": "0x0D3B2",
+            "wo70046_run_id": ""
+          },
+          {
+            "alpha_bracket_consistent": true,
+            "dim_compat": "EXACT_DIM",
+            "dims": "8x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0D3BA",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "CURVE",
+            "name": "mTKMFAS",
+            "unit": "\uff0d",
+            "v6_addr_hex": "0x0D3BA",
+            "wo70046_run_id": ""
+          }
+        ],
+        "juke": {
+          "anchors": {
+            "lower": {
+              "anchor_basis": "WO65324_EXACT_NONCONST",
+              "donor_addr": 73788,
+              "donor_addr_hex": "0x1203C",
+              "el19a_addr": 59884,
+              "el19a_addr_hex": "0x0E9EC",
+              "symbol": "mTISCTA"
+            },
+            "upper": {
+              "anchor_basis": "WO65324_EXACT_NONCONST",
+              "donor_addr": 75530,
+              "donor_addr_hex": "0x1270A",
+              "el19a_addr": 61538,
+              "el19a_addr_hex": "0x0F062",
+              "symbol": "mTRPAMB"
+            }
+          },
+          "candidate_count": 8,
+          "candidates": [
+            {
+              "alpha_bracket_consistent": true,
+              "dim_compat": "EXACT_DIM",
+              "dims": "8x1",
+              "donor": "Juke",
+              "donor_addr_hex": "0x12044",
+              "evidence_class": "donor",
+              "is_target_proof": false,
+              "juke_addr_hex": "0x12044",
+              "kind": "CURVE",
+              "name": "mTISRCS",
+              "unit": "s",
+              "wo70046_run_id": ""
+            },
+            {
+              "alpha_bracket_consistent": true,
+              "dim_compat": "EXACT_DIM",
+              "dims": "8x1",
+              "donor": "Juke",
+              "donor_addr_hex": "0x1204C",
+              "evidence_class": "donor",
+              "is_target_proof": false,
+              "juke_addr_hex": "0x1204C",
+              "kind": "CURVE",
+              "name": "mTISTGTM",
+              "unit": "sec",
+              "wo70046_run_id": ""
+            },
+            {
+              "alpha_bracket_consistent": true,
+              "dim_compat": "EXACT_DIM",
+              "dims": "8x1",
+              "donor": "Juke",
+              "donor_addr_hex": "0x12084",
+              "evidence_class": "donor",
+              "is_target_proof": false,
+              "juke_addr_hex": "0x12084",
+              "kind": "CURVE",
+              "name": "mTKADVA",
+              "unit": "deg/50rp",
+              "wo70046_run_id": ""
+            },
+            {
+              "alpha_bracket_consistent": true,
+              "dim_compat": "EXACT_DIM",
+              "dims": "8x1",
+              "donor": "Juke",
+              "donor_addr_hex": "0x1208C",
+              "evidence_class": "donor",
+              "is_target_proof": false,
+              "juke_addr_hex": "0x1208C",
+              "kind": "CURVE",
+              "name": "mTKADVR",
+              "unit": "deg/50rp",
+              "wo70046_run_id": ""
+            },
+            {
+              "alpha_bracket_consistent": true,
+              "dim_compat": "EXACT_DIM",
+              "dims": "8x1",
+              "donor": "Juke",
+              "donor_addr_hex": "0x12094",
+              "evidence_class": "donor",
+              "is_target_proof": false,
+              "juke_addr_hex": "0x12094",
+              "kind": "CURVE",
+              "name": "mTKANBAKU",
+              "unit": "rpm",
+              "wo70046_run_id": ""
+            },
+            {
+              "alpha_bracket_consistent": true,
+              "dim_compat": "EXACT_DIM",
+              "dims": "8x1",
+              "donor": "Juke",
+              "donor_addr_hex": "0x120DC",
+              "evidence_class": "donor",
+              "is_target_proof": false,
+              "juke_addr_hex": "0x120DC",
+              "kind": "CURVE",
+              "name": "mTKCVSP",
+              "unit": "%",
+              "wo70046_run_id": ""
+            },
+            {
+              "alpha_bracket_consistent": true,
+              "dim_compat": "EXACT_DIM",
+              "dims": "8x1",
+              "donor": "Juke",
+              "donor_addr_hex": "0x120F4",
+              "evidence_class": "donor",
+              "is_target_proof": false,
+              "juke_addr_hex": "0x120F4",
+              "kind": "CURVE",
+              "name": "mTKHTTW1",
+              "unit": "-",
+              "wo70046_run_id": ""
+            },
+            {
+              "alpha_bracket_consistent": true,
+              "dim_compat": "EXACT_DIM",
+              "dims": "8x1",
+              "donor": "Juke",
+              "donor_addr_hex": "0x120FC",
+              "evidence_class": "donor",
+              "is_target_proof": false,
+              "juke_addr_hex": "0x120FC",
+              "kind": "CURVE",
+              "name": "mTKMFAS",
+              "unit": "\uff0d",
+              "wo70046_run_id": ""
+            }
+          ],
+          "span_bytes": 1742,
+          "status": "TIGHT_MONOTONIC_BRACKET"
+        },
+        "status": "TIGHT_MONOTONIC_BRACKET",
+        "v6_span_bytes": 1400
+      },
+      "axis4_m4r_cross_arch": {
+        "leads": [],
+        "pearson_hit_count": 0,
+        "shape_hit_count": 0
+      },
+      "byte_length": 8,
+      "call_count": 1,
+      "composite_stage3_score": 35.0,
+      "constant": false,
+      "distinct_byte_values": 8,
+      "element_type": "uint8",
+      "evidence_class": "stage3_multi_axis_lead_index",
+      "evidence_dimensions": {
+        "call_site_state": {
+          "basis": "target_rom_static_flow",
+          "call_pcs": [
+            "0x96570"
+          ],
+          "call_row_count": 1,
+          "canonical_match_classifications": [
+            "EXPORT_PC_ABSENT_FROM_INVENTORY"
+          ],
+          "detail": "Call site resolved to a candidate calibration pointer; CFG path-specific state unavailable, so call-site state is partial.",
+          "evidence_refs": [
+            "RTB-000145"
+          ],
+          "evidence_scope": "target_rom",
+          "helper_kinds": [
+            "2D_IMPL"
+          ],
+          "helper_symbols": [
+            "sub_22DF8"
+          ],
+          "path_state_proven": false,
+          "path_state_statuses": [
+            "UNAVAILABLE_CFG_PATH_SPECIFIC_STATE"
+          ],
+          "resolution_statuses": [
+            "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds"
+          ],
+          "status": "PARTIAL",
+          "target_load_pcs": [
+            "0x9656E"
+          ],
+          "target_registers": [
+            "2"
+          ],
+          "unresolved_boundaries": [
+            "call PC absent from 84-PC inventory"
+          ]
+        },
+        "consumer_path": {
+          "basis": "no consumer trace for target address",
+          "detail": "No first-consumer path is recorded for this address.",
+          "evidence_refs": [],
+          "evidence_scope": "",
+          "status": "UNAVAILABLE"
+        },
+        "exact_donor_identity": {
+          "basis": "donor_cross_architecture_identity",
+          "detail": "No exact donor identity record joins this address.",
+          "donor_identities": [],
+          "donor_only_rows": 0,
+          "donor_rows": [],
+          "evidence_refs": [],
+          "evidence_scope": "donor_cross_architecture",
+          "is_target_proof": false,
+          "payload_only_rows": 0,
+          "status": "UNAVAILABLE"
+        },
+        "one_d_gate_input": {
+          "address": 59980,
+          "address_hex": "0x0EA4C",
+          "address_space": "rom_ea",
+          "checks": {
+            "address": {
+              "basis": "",
+              "detail": "address_space=rom_ea; address=0x0EA4C",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "PROVEN"
+            },
+            "axis_lookup_convention": {
+              "basis": "no reader-trace axis/lookup model",
+              "detail": "Axis and lookup convention are not reconstructed for this address.",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "UNAVAILABLE"
+            },
+            "consumer": {
+              "basis": "no consumer trace for target address",
+              "consumer_refs": [],
+              "detail": "No first-consumer path is recorded for this address.",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "UNAVAILABLE"
+            },
+            "count": {
+              "basis": "",
+              "count": 8,
+              "detail": "dim1=8; dim2=1; count=8; element_count=8",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "PROVEN"
+            },
+            "extent": {
+              "basis": "",
+              "byte_length": 8,
+              "detail": "byte_length=8; expected=8; end_exclusive=0x0EA54",
+              "end_exclusive": 59988,
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "PROVEN"
+            },
+            "reader_mechanics": {
+              "basis": "no reader-trace helper contract",
+              "detail": "Reader mechanics are not reconstructed for this address.",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "UNAVAILABLE"
+            },
+            "storage_type": {
+              "basis": "",
+              "detail": "element_type=uint8; width=1; structural_status=TARGET_EXTENT_GEOMETRY_PAYLOAD_VERIFIED",
+              "element_type": "uint8",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "PROVEN",
+              "structural_status": "TARGET_EXTENT_GEOMETRY_PAYLOAD_VERIFIED",
+              "width": 1
+            }
+          },
+          "count": 8,
+          "dim1": 8,
+          "dim2": 1,
+          "dimension_statuses": {
+            "call_site_state": "PARTIAL",
+            "consumer_path": "UNAVAILABLE",
+            "exact_donor_identity": "UNAVAILABLE",
+            "target_transform_agreement": "UNAVAILABLE",
+            "typed_ram_access": "PARTIAL"
+          },
+          "element_type": "uint8",
+          "end_exclusive": 59988,
+          "export_eligibility_status": "RAW_PROVISIONAL_ELIGIBLE",
+          "extent_bytes": 8,
+          "failed_checks": [
+            "axis_lookup_convention",
+            "reader_mechanics",
+            "consumer"
+          ],
+          "hold_status": "HOLD_MISSING_AXIS_LOOKUP_CONVENTION",
+          "is_one_dimensional": true,
+          "is_scalar": false,
+          "schema": "el19a-stage3-evidence-dimensions-v1",
+          "structural_status": "TARGET_EXTENT_GEOMETRY_PAYLOAD_VERIFIED",
+          "target_semantics": {
+            "axis_label": {
+              "detail": "No target-verified physical axis label.",
+              "status": "UNAVAILABLE"
+            },
+            "conversion": {
+              "detail": "Target conversion requires proven target arithmetic.",
+              "status": "UNAVAILABLE"
+            },
+            "donor_semantics_used": false,
+            "name": {
+              "detail": "No target-verified EL19A name.",
+              "status": "UNAVAILABLE"
+            },
+            "policy": "raw/generic naming and Raw_* scalings only unless each semantic field is target-verified",
+            "semantic_xml_allowed": false,
+            "units": {
+              "detail": "No target-verified units.",
+              "status": "UNAVAILABLE"
+            }
+          },
+          "width": 1
+        },
+        "target_transform_agreement": {
+          "basis": "donor_compu_method_vs_target_arithmetic",
+          "detail": "No target-transform agreement evidence joins this address.",
+          "evidence_refs": [],
+          "evidence_scope": "donor_plus_target_arithmetic",
+          "is_target_proof": false,
+          "parser_normal_form_discrepancy": [],
+          "rows": [],
+          "status": "UNAVAILABLE"
+        },
+        "typed_ram_access": {
+          "basis": "callsite_register_window",
+          "detail": "Typed pointer/query registers exist but at least one RAM read has unknown width or the query source is only partially reconstructed.",
+          "evidence_refs": [],
+          "evidence_scope": "target_rom",
+          "query_inputs_present": false,
+          "register_query_inputs": [],
+          "status": "PARTIAL",
+          "typed_call_argument_registers": {
+            "r4": {
+              "hex": "0x0EA4C",
+              "value": 59980
+            },
+            "r5": {
+              "hex": "0x000FF",
+              "value": 255
+            },
+            "r6": {
+              "hex": "0x000FF",
+              "value": 255
+            }
+          },
+          "typed_ram_read_count": 0,
+          "typed_ram_reads": []
+        }
+      },
+      "geometry": "8x1",
+      "helper_kinds": "2D_IMPL",
+      "integrated_confidence": {
+        "component_weights": {
+          "call_site_state": {
+            "partial": 7.0,
+            "proven": 18.0
+          },
+          "consumer_path": {
+            "partial": 8.0,
+            "proven": 22.0
+          },
+          "exact_donor_identity": {
+            "partial": 4.0,
+            "proven": 12.0
+          },
+          "target_transform_agreement": {
+            "partial": 6.0,
+            "proven": 18.0
+          },
+          "typed_ram_access": {
+            "partial": 6.0,
+            "proven": 16.0
+          }
+        },
+        "conflicts": [],
+        "donor_evidence_is_target_proof": false,
+        "failed_one_d_checks": [
+          "axis_lookup_convention",
+          "reader_mechanics",
+          "consumer"
+        ],
+        "hold_status": "HOLD_MISSING_AXIS_LOOKUP_CONVENTION",
+        "is_target_proof": false,
+        "note": "Additive evidence layer; composite_stage3_score is unchanged.",
+        "partial_dimension_count": 2,
+        "preview_eligible_1d": false,
+        "proven_dimension_count": 0,
+        "score": 13.0,
+        "score_is_additive": true
+      },
+      "is_target_proof": false,
+      "payload_match_key": "0e31e1500baf5bf6b8ee1ff4888f3538438b832d786e726f676937d5cbfcc02a:8",
+      "payload_sha256": "0e31e1500baf5bf6b8ee1ff4888f3538438b832d786e726f676937d5cbfcc02a",
+      "priority_tier": "T1B_R1_UNRESOLVED_MULTI_AXIS",
+      "score_breakdown": {
+        "axis1_conservation": 15.0,
+        "axis2_xml": 0.0,
+        "axis3_order_bracket": 20.0,
+        "axis4_m4r_shape": 0.0
+      },
+      "semantic_status": "SEMANTIC_UNRESOLVED",
+      "stage2_status": "IN_RELEASE1",
+      "xml_release1_name": "[P] Engine Operating Correction Curve (0EA4C)",
+      "xml_release1_presence": true
+    },
+    {
+      "active_axes": [
+        "A1_CONSERVATION",
         "A3_ORDER_BRACKET",
         "A4_M4R_SHAPE"
       ],
@@ -46861,592 +47447,6 @@
       "semantic_status": "SEMANTIC_UNRESOLVED",
       "stage2_status": "IN_RELEASE1",
       "xml_release1_name": "[P] Decay Curve A [S] (EA2C)",
-      "xml_release1_presence": true
-    },
-    {
-      "active_axes": [
-        "A1_CONSERVATION",
-        "A3_ORDER_BRACKET"
-      ],
-      "active_axes_count": 2,
-      "address": 59980,
-      "address_hex": "0x0EA4C",
-      "axis1_conservation": {
-        "base541_component_count": 1,
-        "base541_components_sample": [
-          "CANDIDATE_FAMILY:e9dfcc6f164a"
-        ],
-        "base541_exact_fids": 3,
-        "base541_exact_images": 4,
-        "base541_standalone_images": 2,
-        "base541_target_exact_present": true,
-        "component_siblings_conserved": 0,
-        "crosswalk_exact_families": [
-          "8W83B",
-          "8W94B",
-          "8W95B",
-          "EE310",
-          "EL13A",
-          "EL58B",
-          "EL59B"
-        ],
-        "gtr_1jf51a_addrs": [],
-        "gtr_1jf51a_exact_hits": 0,
-        "juke_1tv1b_addrs": [],
-        "juke_1tv1b_exact_hits": 0,
-        "register_exact_donor_roms": 0,
-        "register_exact_v6_addrs": 0,
-        "v6_a2l_exact_symbols": []
-      },
-      "axis2_expanded_xml": {
-        "leads": [],
-        "pinned_exact_crosswalk_hits": 0,
-        "pinned_exact_names": [],
-        "same_address_geometry_hits": 0
-      },
-      "axis3_wo70046_bracket": {
-        "anchors": {
-          "lower": {
-            "anchor_basis": "WO65324_EXACT_NONCONST",
-            "donor_addr": 53994,
-            "donor_addr_hex": "0x0D2EA",
-            "el19a_addr": 59884,
-            "el19a_addr_hex": "0x0E9EC",
-            "symbol": "mTISCTA"
-          },
-          "upper": {
-            "anchor_basis": "WO65324_EXACT_NONCONST",
-            "donor_addr": 55394,
-            "donor_addr_hex": "0x0D862",
-            "el19a_addr": 61538,
-            "el19a_addr_hex": "0x0F062",
-            "symbol": "mTRPAMB"
-          }
-        },
-        "candidate_count": 8,
-        "candidates": [
-          {
-            "alpha_bracket_consistent": true,
-            "dim_compat": "EXACT_DIM",
-            "dims": "8x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0D30A",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "CURVE",
-            "name": "mTKADVA",
-            "unit": "deg/50rp",
-            "v6_addr_hex": "0x0D30A",
-            "wo70046_run_id": ""
-          },
-          {
-            "alpha_bracket_consistent": true,
-            "dim_compat": "EXACT_DIM",
-            "dims": "8x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0D312",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "CURVE",
-            "name": "mTKADVR",
-            "unit": "deg/50rp",
-            "v6_addr_hex": "0x0D312",
-            "wo70046_run_id": ""
-          },
-          {
-            "alpha_bracket_consistent": true,
-            "dim_compat": "EXACT_DIM",
-            "dims": "8x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0D31A",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "CURVE",
-            "name": "mTKANBAKU",
-            "unit": "rpm",
-            "v6_addr_hex": "0x0D31A",
-            "wo70046_run_id": ""
-          },
-          {
-            "alpha_bracket_consistent": true,
-            "dim_compat": "EXACT_DIM",
-            "dims": "8x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0D372",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "CURVE",
-            "name": "mTKCVSP",
-            "unit": "%",
-            "v6_addr_hex": "0x0D372",
-            "wo70046_run_id": ""
-          },
-          {
-            "alpha_bracket_consistent": true,
-            "dim_compat": "EXACT_DIM",
-            "dims": "8x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0D37A",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "CURVE",
-            "name": "mTKDVTC",
-            "unit": "%",
-            "v6_addr_hex": "0x0D37A",
-            "wo70046_run_id": ""
-          },
-          {
-            "alpha_bracket_consistent": true,
-            "dim_compat": "EXACT_DIM",
-            "dims": "8x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0D3A2",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "CURVE",
-            "name": "mTKDVTCL",
-            "unit": "%",
-            "v6_addr_hex": "0x0D3A2",
-            "wo70046_run_id": ""
-          },
-          {
-            "alpha_bracket_consistent": true,
-            "dim_compat": "EXACT_DIM",
-            "dims": "8x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0D3B2",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "CURVE",
-            "name": "mTKHTTW1",
-            "unit": "-",
-            "v6_addr_hex": "0x0D3B2",
-            "wo70046_run_id": ""
-          },
-          {
-            "alpha_bracket_consistent": true,
-            "dim_compat": "EXACT_DIM",
-            "dims": "8x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0D3BA",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "CURVE",
-            "name": "mTKMFAS",
-            "unit": "\uff0d",
-            "v6_addr_hex": "0x0D3BA",
-            "wo70046_run_id": ""
-          }
-        ],
-        "juke": {
-          "anchors": {
-            "lower": {
-              "anchor_basis": "WO65324_EXACT_NONCONST",
-              "donor_addr": 73788,
-              "donor_addr_hex": "0x1203C",
-              "el19a_addr": 59884,
-              "el19a_addr_hex": "0x0E9EC",
-              "symbol": "mTISCTA"
-            },
-            "upper": {
-              "anchor_basis": "WO65324_EXACT_NONCONST",
-              "donor_addr": 75530,
-              "donor_addr_hex": "0x1270A",
-              "el19a_addr": 61538,
-              "el19a_addr_hex": "0x0F062",
-              "symbol": "mTRPAMB"
-            }
-          },
-          "candidate_count": 8,
-          "candidates": [
-            {
-              "alpha_bracket_consistent": true,
-              "dim_compat": "EXACT_DIM",
-              "dims": "8x1",
-              "donor": "Juke",
-              "donor_addr_hex": "0x12044",
-              "evidence_class": "donor",
-              "is_target_proof": false,
-              "juke_addr_hex": "0x12044",
-              "kind": "CURVE",
-              "name": "mTISRCS",
-              "unit": "s",
-              "wo70046_run_id": ""
-            },
-            {
-              "alpha_bracket_consistent": true,
-              "dim_compat": "EXACT_DIM",
-              "dims": "8x1",
-              "donor": "Juke",
-              "donor_addr_hex": "0x1204C",
-              "evidence_class": "donor",
-              "is_target_proof": false,
-              "juke_addr_hex": "0x1204C",
-              "kind": "CURVE",
-              "name": "mTISTGTM",
-              "unit": "sec",
-              "wo70046_run_id": ""
-            },
-            {
-              "alpha_bracket_consistent": true,
-              "dim_compat": "EXACT_DIM",
-              "dims": "8x1",
-              "donor": "Juke",
-              "donor_addr_hex": "0x12084",
-              "evidence_class": "donor",
-              "is_target_proof": false,
-              "juke_addr_hex": "0x12084",
-              "kind": "CURVE",
-              "name": "mTKADVA",
-              "unit": "deg/50rp",
-              "wo70046_run_id": ""
-            },
-            {
-              "alpha_bracket_consistent": true,
-              "dim_compat": "EXACT_DIM",
-              "dims": "8x1",
-              "donor": "Juke",
-              "donor_addr_hex": "0x1208C",
-              "evidence_class": "donor",
-              "is_target_proof": false,
-              "juke_addr_hex": "0x1208C",
-              "kind": "CURVE",
-              "name": "mTKADVR",
-              "unit": "deg/50rp",
-              "wo70046_run_id": ""
-            },
-            {
-              "alpha_bracket_consistent": true,
-              "dim_compat": "EXACT_DIM",
-              "dims": "8x1",
-              "donor": "Juke",
-              "donor_addr_hex": "0x12094",
-              "evidence_class": "donor",
-              "is_target_proof": false,
-              "juke_addr_hex": "0x12094",
-              "kind": "CURVE",
-              "name": "mTKANBAKU",
-              "unit": "rpm",
-              "wo70046_run_id": ""
-            },
-            {
-              "alpha_bracket_consistent": true,
-              "dim_compat": "EXACT_DIM",
-              "dims": "8x1",
-              "donor": "Juke",
-              "donor_addr_hex": "0x120DC",
-              "evidence_class": "donor",
-              "is_target_proof": false,
-              "juke_addr_hex": "0x120DC",
-              "kind": "CURVE",
-              "name": "mTKCVSP",
-              "unit": "%",
-              "wo70046_run_id": ""
-            },
-            {
-              "alpha_bracket_consistent": true,
-              "dim_compat": "EXACT_DIM",
-              "dims": "8x1",
-              "donor": "Juke",
-              "donor_addr_hex": "0x120F4",
-              "evidence_class": "donor",
-              "is_target_proof": false,
-              "juke_addr_hex": "0x120F4",
-              "kind": "CURVE",
-              "name": "mTKHTTW1",
-              "unit": "-",
-              "wo70046_run_id": ""
-            },
-            {
-              "alpha_bracket_consistent": true,
-              "dim_compat": "EXACT_DIM",
-              "dims": "8x1",
-              "donor": "Juke",
-              "donor_addr_hex": "0x120FC",
-              "evidence_class": "donor",
-              "is_target_proof": false,
-              "juke_addr_hex": "0x120FC",
-              "kind": "CURVE",
-              "name": "mTKMFAS",
-              "unit": "\uff0d",
-              "wo70046_run_id": ""
-            }
-          ],
-          "span_bytes": 1742,
-          "status": "TIGHT_MONOTONIC_BRACKET"
-        },
-        "status": "TIGHT_MONOTONIC_BRACKET",
-        "v6_span_bytes": 1400
-      },
-      "axis4_m4r_cross_arch": {
-        "leads": [],
-        "pearson_hit_count": 0,
-        "shape_hit_count": 0
-      },
-      "byte_length": 8,
-      "call_count": 1,
-      "composite_stage3_score": 32.0,
-      "constant": false,
-      "distinct_byte_values": 8,
-      "element_type": "uint8",
-      "evidence_class": "stage3_multi_axis_lead_index",
-      "evidence_dimensions": {
-        "call_site_state": {
-          "basis": "target_rom_static_flow",
-          "call_pcs": [
-            "0x96570"
-          ],
-          "call_row_count": 1,
-          "canonical_match_classifications": [
-            "EXPORT_PC_ABSENT_FROM_INVENTORY"
-          ],
-          "detail": "Call site resolved to a candidate calibration pointer; CFG path-specific state unavailable, so call-site state is partial.",
-          "evidence_refs": [
-            "RTB-000145"
-          ],
-          "evidence_scope": "target_rom",
-          "helper_kinds": [
-            "2D_IMPL"
-          ],
-          "helper_symbols": [
-            "sub_22DF8"
-          ],
-          "path_state_proven": false,
-          "path_state_statuses": [
-            "UNAVAILABLE_CFG_PATH_SPECIFIC_STATE"
-          ],
-          "resolution_statuses": [
-            "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds"
-          ],
-          "status": "PARTIAL",
-          "target_load_pcs": [
-            "0x9656E"
-          ],
-          "target_registers": [
-            "2"
-          ],
-          "unresolved_boundaries": [
-            "call PC absent from 84-PC inventory"
-          ]
-        },
-        "consumer_path": {
-          "basis": "no consumer trace for target address",
-          "detail": "No first-consumer path is recorded for this address.",
-          "evidence_refs": [],
-          "evidence_scope": "",
-          "status": "UNAVAILABLE"
-        },
-        "exact_donor_identity": {
-          "basis": "donor_cross_architecture_identity",
-          "detail": "No exact donor identity record joins this address.",
-          "donor_identities": [],
-          "donor_only_rows": 0,
-          "donor_rows": [],
-          "evidence_refs": [],
-          "evidence_scope": "donor_cross_architecture",
-          "is_target_proof": false,
-          "payload_only_rows": 0,
-          "status": "UNAVAILABLE"
-        },
-        "one_d_gate_input": {
-          "address": 59980,
-          "address_hex": "0x0EA4C",
-          "address_space": "rom_ea",
-          "checks": {
-            "address": {
-              "basis": "",
-              "detail": "address_space=rom_ea; address=0x0EA4C",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "PROVEN"
-            },
-            "axis_lookup_convention": {
-              "basis": "no reader-trace axis/lookup model",
-              "detail": "Axis and lookup convention are not reconstructed for this address.",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "UNAVAILABLE"
-            },
-            "consumer": {
-              "basis": "no consumer trace for target address",
-              "consumer_refs": [],
-              "detail": "No first-consumer path is recorded for this address.",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "UNAVAILABLE"
-            },
-            "count": {
-              "basis": "",
-              "count": 8,
-              "detail": "dim1=8; dim2=1; count=8; element_count=8",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "PROVEN"
-            },
-            "extent": {
-              "basis": "",
-              "byte_length": 8,
-              "detail": "byte_length=8; expected=8; end_exclusive=0x0EA54",
-              "end_exclusive": 59988,
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "PROVEN"
-            },
-            "reader_mechanics": {
-              "basis": "no reader-trace helper contract",
-              "detail": "Reader mechanics are not reconstructed for this address.",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "UNAVAILABLE"
-            },
-            "storage_type": {
-              "basis": "",
-              "detail": "element_type=uint8; width=1; structural_status=TARGET_EXTENT_GEOMETRY_PAYLOAD_VERIFIED",
-              "element_type": "uint8",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "PROVEN",
-              "structural_status": "TARGET_EXTENT_GEOMETRY_PAYLOAD_VERIFIED",
-              "width": 1
-            }
-          },
-          "count": 8,
-          "dim1": 8,
-          "dim2": 1,
-          "dimension_statuses": {
-            "call_site_state": "PARTIAL",
-            "consumer_path": "UNAVAILABLE",
-            "exact_donor_identity": "UNAVAILABLE",
-            "target_transform_agreement": "UNAVAILABLE",
-            "typed_ram_access": "PARTIAL"
-          },
-          "element_type": "uint8",
-          "end_exclusive": 59988,
-          "export_eligibility_status": "RAW_PROVISIONAL_ELIGIBLE",
-          "extent_bytes": 8,
-          "failed_checks": [
-            "axis_lookup_convention",
-            "reader_mechanics",
-            "consumer"
-          ],
-          "hold_status": "HOLD_MISSING_AXIS_LOOKUP_CONVENTION",
-          "is_one_dimensional": true,
-          "is_scalar": false,
-          "schema": "el19a-stage3-evidence-dimensions-v1",
-          "structural_status": "TARGET_EXTENT_GEOMETRY_PAYLOAD_VERIFIED",
-          "target_semantics": {
-            "axis_label": {
-              "detail": "No target-verified physical axis label.",
-              "status": "UNAVAILABLE"
-            },
-            "conversion": {
-              "detail": "Target conversion requires proven target arithmetic.",
-              "status": "UNAVAILABLE"
-            },
-            "donor_semantics_used": false,
-            "name": {
-              "detail": "No target-verified EL19A name.",
-              "status": "UNAVAILABLE"
-            },
-            "policy": "raw/generic naming and Raw_* scalings only unless each semantic field is target-verified",
-            "semantic_xml_allowed": false,
-            "units": {
-              "detail": "No target-verified units.",
-              "status": "UNAVAILABLE"
-            }
-          },
-          "width": 1
-        },
-        "target_transform_agreement": {
-          "basis": "donor_compu_method_vs_target_arithmetic",
-          "detail": "No target-transform agreement evidence joins this address.",
-          "evidence_refs": [],
-          "evidence_scope": "donor_plus_target_arithmetic",
-          "is_target_proof": false,
-          "parser_normal_form_discrepancy": [],
-          "rows": [],
-          "status": "UNAVAILABLE"
-        },
-        "typed_ram_access": {
-          "basis": "callsite_register_window",
-          "detail": "Typed pointer/query registers exist but at least one RAM read has unknown width or the query source is only partially reconstructed.",
-          "evidence_refs": [],
-          "evidence_scope": "target_rom",
-          "query_inputs_present": false,
-          "register_query_inputs": [],
-          "status": "PARTIAL",
-          "typed_call_argument_registers": {
-            "r4": {
-              "hex": "0x0EA4C",
-              "value": 59980
-            },
-            "r5": {
-              "hex": "0x000FF",
-              "value": 255
-            },
-            "r6": {
-              "hex": "0x000FF",
-              "value": 255
-            }
-          },
-          "typed_ram_read_count": 0,
-          "typed_ram_reads": []
-        }
-      },
-      "geometry": "8x1",
-      "helper_kinds": "2D_IMPL",
-      "integrated_confidence": {
-        "component_weights": {
-          "call_site_state": {
-            "partial": 7.0,
-            "proven": 18.0
-          },
-          "consumer_path": {
-            "partial": 8.0,
-            "proven": 22.0
-          },
-          "exact_donor_identity": {
-            "partial": 4.0,
-            "proven": 12.0
-          },
-          "target_transform_agreement": {
-            "partial": 6.0,
-            "proven": 18.0
-          },
-          "typed_ram_access": {
-            "partial": 6.0,
-            "proven": 16.0
-          }
-        },
-        "conflicts": [],
-        "donor_evidence_is_target_proof": false,
-        "failed_one_d_checks": [
-          "axis_lookup_convention",
-          "reader_mechanics",
-          "consumer"
-        ],
-        "hold_status": "HOLD_MISSING_AXIS_LOOKUP_CONVENTION",
-        "is_target_proof": false,
-        "note": "Additive evidence layer; composite_stage3_score is unchanged.",
-        "partial_dimension_count": 2,
-        "preview_eligible_1d": false,
-        "proven_dimension_count": 0,
-        "score": 13.0,
-        "score_is_additive": true
-      },
-      "is_target_proof": false,
-      "payload_match_key": "0e31e1500baf5bf6b8ee1ff4888f3538438b832d786e726f676937d5cbfcc02a:8",
-      "payload_sha256": "0e31e1500baf5bf6b8ee1ff4888f3538438b832d786e726f676937d5cbfcc02a",
-      "priority_tier": "T1B_R1_UNRESOLVED_MULTI_AXIS",
-      "score_breakdown": {
-        "axis1_conservation": 12.0,
-        "axis2_xml": 0.0,
-        "axis3_order_bracket": 20.0,
-        "axis4_m4r_shape": 0.0
-      },
-      "semantic_status": "SEMANTIC_UNRESOLVED",
-      "stage2_status": "IN_RELEASE1",
-      "xml_release1_name": "[P] Engine Operating Correction Curve (0EA4C)",
       "xml_release1_presence": true
     },
     {
@@ -98577,7 +98577,7 @@
           "0x0EBA8",
           "0x0EF12"
         ],
-        "gtr_1jf51a_exact_hits": 21,
+        "gtr_1jf51a_exact_hits": 22,
         "juke_1tv1b_addrs": [
           "0x09C5E",
           "0x0BDBE",
@@ -100761,322 +100761,6 @@
         "A1_CONSERVATION"
       ],
       "active_axes_count": 1,
-      "address": 55990,
-      "address_hex": "0x0DAB6",
-      "axis1_conservation": {
-        "base541_component_count": 0,
-        "base541_components_sample": [],
-        "base541_exact_fids": 2,
-        "base541_exact_images": 2,
-        "base541_standalone_images": 2,
-        "base541_target_exact_present": true,
-        "component_siblings_conserved": 0,
-        "crosswalk_exact_families": [
-          "8W83B",
-          "EE310",
-          "EL13A"
-        ],
-        "gtr_1jf51a_addrs": [],
-        "gtr_1jf51a_exact_hits": 0,
-        "juke_1tv1b_addrs": [],
-        "juke_1tv1b_exact_hits": 0,
-        "register_exact_donor_roms": 0,
-        "register_exact_v6_addrs": 0,
-        "v6_a2l_exact_symbols": []
-      },
-      "axis2_expanded_xml": {
-        "leads": [],
-        "pinned_exact_crosswalk_hits": 0,
-        "pinned_exact_names": [],
-        "same_address_geometry_hits": 0
-      },
-      "axis3_wo70046_bracket": {
-        "anchors": {},
-        "candidate_count": 0,
-        "candidates": [],
-        "juke": {
-          "anchors": {},
-          "candidate_count": 0,
-          "candidates": [],
-          "span_bytes": null,
-          "status": "UNBRACKETED"
-        },
-        "status": "UNBRACKETED",
-        "v6_span_bytes": null
-      },
-      "axis4_m4r_cross_arch": {
-        "leads": [],
-        "pearson_hit_count": 0,
-        "shape_hit_count": 0
-      },
-      "byte_length": 32,
-      "call_count": 1,
-      "composite_stage3_score": 6.0,
-      "constant": false,
-      "distinct_byte_values": 18,
-      "element_type": "uint16",
-      "evidence_class": "stage3_multi_axis_lead_index",
-      "evidence_dimensions": {
-        "call_site_state": {
-          "basis": "target_rom_static_flow",
-          "call_pcs": [
-            "0x434FE"
-          ],
-          "call_row_count": 1,
-          "canonical_match_classifications": [
-            "EXPORT_PC_ABSENT_FROM_INVENTORY"
-          ],
-          "detail": "Call site resolved to a candidate calibration pointer; CFG path-specific state unavailable, so call-site state is partial.",
-          "evidence_refs": [
-            "RTB-000066"
-          ],
-          "evidence_scope": "target_rom",
-          "helper_kinds": [
-            "2D_IMPL"
-          ],
-          "helper_symbols": [
-            "sub_22E7C"
-          ],
-          "path_state_proven": false,
-          "path_state_statuses": [
-            "UNAVAILABLE_CFG_PATH_SPECIFIC_STATE"
-          ],
-          "resolution_statuses": [
-            "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds"
-          ],
-          "status": "PARTIAL",
-          "target_load_pcs": [
-            "0x434FC"
-          ],
-          "target_registers": [
-            "2"
-          ],
-          "unresolved_boundaries": [
-            "call PC absent from 84-PC inventory",
-            "catalog summary missing for table address"
-          ]
-        },
-        "consumer_path": {
-          "basis": "no consumer trace for target address",
-          "detail": "No first-consumer path is recorded for this address.",
-          "evidence_refs": [],
-          "evidence_scope": "",
-          "status": "UNAVAILABLE"
-        },
-        "exact_donor_identity": {
-          "basis": "donor_cross_architecture_identity",
-          "detail": "No exact donor identity record joins this address.",
-          "donor_identities": [],
-          "donor_only_rows": 0,
-          "donor_rows": [],
-          "evidence_refs": [],
-          "evidence_scope": "donor_cross_architecture",
-          "is_target_proof": false,
-          "payload_only_rows": 0,
-          "status": "UNAVAILABLE"
-        },
-        "one_d_gate_input": {
-          "address": 55990,
-          "address_hex": "0x0DAB6",
-          "address_space": "rom_ea",
-          "checks": {
-            "address": {
-              "basis": "",
-              "detail": "address_space=rom_ea; address=0x0DAB6",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "PROVEN"
-            },
-            "axis_lookup_convention": {
-              "basis": "no reader-trace axis/lookup model",
-              "detail": "Axis and lookup convention are not reconstructed for this address.",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "UNAVAILABLE"
-            },
-            "consumer": {
-              "basis": "no consumer trace for target address",
-              "consumer_refs": [],
-              "detail": "No first-consumer path is recorded for this address.",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "UNAVAILABLE"
-            },
-            "count": {
-              "basis": "",
-              "count": 16,
-              "detail": "dim1=16; dim2=1; count=16; element_count=16",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "PROVEN"
-            },
-            "extent": {
-              "basis": "",
-              "byte_length": 32,
-              "detail": "byte_length=32; expected=32; end_exclusive=0x0DAD6",
-              "end_exclusive": 56022,
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "PARTIAL"
-            },
-            "reader_mechanics": {
-              "basis": "no reader-trace helper contract",
-              "detail": "Reader mechanics are not reconstructed for this address.",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "UNAVAILABLE"
-            },
-            "storage_type": {
-              "basis": "",
-              "detail": "element_type=uint16; width=2; structural_status=HOLD_STRUCTURAL_CONFLICT",
-              "element_type": "uint16",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "PARTIAL",
-              "structural_status": "HOLD_STRUCTURAL_CONFLICT",
-              "width": 2
-            }
-          },
-          "count": 16,
-          "dim1": 16,
-          "dim2": 1,
-          "dimension_statuses": {
-            "call_site_state": "PARTIAL",
-            "consumer_path": "UNAVAILABLE",
-            "exact_donor_identity": "UNAVAILABLE",
-            "target_transform_agreement": "UNAVAILABLE",
-            "typed_ram_access": "PARTIAL"
-          },
-          "element_type": "uint16",
-          "end_exclusive": 56022,
-          "export_eligibility_status": "HOLD",
-          "extent_bytes": 32,
-          "failed_checks": [
-            "storage_type",
-            "extent",
-            "axis_lookup_convention",
-            "reader_mechanics",
-            "consumer"
-          ],
-          "hold_status": "HOLD_MISSING_STORAGE_TYPE",
-          "is_one_dimensional": true,
-          "is_scalar": false,
-          "schema": "el19a-stage3-evidence-dimensions-v1",
-          "structural_status": "HOLD_STRUCTURAL_CONFLICT",
-          "target_semantics": {
-            "axis_label": {
-              "detail": "No target-verified physical axis label.",
-              "status": "UNAVAILABLE"
-            },
-            "conversion": {
-              "detail": "Target conversion requires proven target arithmetic.",
-              "status": "UNAVAILABLE"
-            },
-            "donor_semantics_used": false,
-            "name": {
-              "detail": "No target-verified EL19A name.",
-              "status": "UNAVAILABLE"
-            },
-            "policy": "raw/generic naming and Raw_* scalings only unless each semantic field is target-verified",
-            "semantic_xml_allowed": false,
-            "units": {
-              "detail": "No target-verified units.",
-              "status": "UNAVAILABLE"
-            }
-          },
-          "width": 2
-        },
-        "target_transform_agreement": {
-          "basis": "donor_compu_method_vs_target_arithmetic",
-          "detail": "No target-transform agreement evidence joins this address.",
-          "evidence_refs": [],
-          "evidence_scope": "donor_plus_target_arithmetic",
-          "is_target_proof": false,
-          "parser_normal_form_discrepancy": [],
-          "rows": [],
-          "status": "UNAVAILABLE"
-        },
-        "typed_ram_access": {
-          "basis": "callsite_register_window",
-          "detail": "Typed pointer/query registers exist but at least one RAM read has unknown width or the query source is only partially reconstructed.",
-          "evidence_refs": [],
-          "evidence_scope": "target_rom",
-          "query_inputs_present": false,
-          "register_query_inputs": [],
-          "status": "PARTIAL",
-          "typed_call_argument_registers": {
-            "r4": {
-              "hex": "0x0DAB6",
-              "value": 55990
-            }
-          },
-          "typed_ram_read_count": 0,
-          "typed_ram_reads": []
-        }
-      },
-      "geometry": "16x1",
-      "helper_kinds": "2D_IMPL",
-      "integrated_confidence": {
-        "component_weights": {
-          "call_site_state": {
-            "partial": 7.0,
-            "proven": 18.0
-          },
-          "consumer_path": {
-            "partial": 8.0,
-            "proven": 22.0
-          },
-          "exact_donor_identity": {
-            "partial": 4.0,
-            "proven": 12.0
-          },
-          "target_transform_agreement": {
-            "partial": 6.0,
-            "proven": 18.0
-          },
-          "typed_ram_access": {
-            "partial": 6.0,
-            "proven": 16.0
-          }
-        },
-        "conflicts": [],
-        "donor_evidence_is_target_proof": false,
-        "failed_one_d_checks": [
-          "storage_type",
-          "extent",
-          "axis_lookup_convention",
-          "reader_mechanics",
-          "consumer"
-        ],
-        "hold_status": "HOLD_MISSING_STORAGE_TYPE",
-        "is_target_proof": false,
-        "note": "Additive evidence layer; composite_stage3_score is unchanged.",
-        "partial_dimension_count": 2,
-        "preview_eligible_1d": false,
-        "proven_dimension_count": 0,
-        "score": 13.0,
-        "score_is_additive": true
-      },
-      "is_target_proof": false,
-      "payload_match_key": "7f8fa86afee605c58c0b9f28320044314d2cd14fffe107bc2b2c338d18f64ff6:32",
-      "payload_sha256": "7f8fa86afee605c58c0b9f28320044314d2cd14fffe107bc2b2c338d18f64ff6",
-      "priority_tier": "T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE",
-      "score_breakdown": {
-        "axis1_conservation": 6.0,
-        "axis2_xml": 0.0,
-        "axis3_order_bracket": 0.0,
-        "axis4_m4r_shape": 0.0
-      },
-      "semantic_status": "SEMANTIC_UNRESOLVED",
-      "stage2_status": "UNMAPPED_IN_R1_NONCONST",
-      "xml_release1_name": "",
-      "xml_release1_presence": false
-    },
-    {
-      "active_axes": [
-        "A1_CONSERVATION"
-      ],
-      "active_axes_count": 1,
       "address": 73668,
       "address_hex": "0x11FC4",
       "axis1_conservation": {
@@ -102324,7 +102008,7 @@
           "0x0EBA8",
           "0x0EF12"
         ],
-        "gtr_1jf51a_exact_hits": 21,
+        "gtr_1jf51a_exact_hits": 22,
         "juke_1tv1b_addrs": [
           "0x09C5E",
           "0x0BDBE",
@@ -103589,7 +103273,7 @@
           "0x0EBA8",
           "0x0EF12"
         ],
-        "gtr_1jf51a_exact_hits": 21,
+        "gtr_1jf51a_exact_hits": 22,
         "juke_1tv1b_addrs": [
           "0x09C5E",
           "0x0BDBE",
@@ -104304,6 +103988,320 @@
       "xml_release1_presence": true
     },
     {
+      "active_axes": [],
+      "active_axes_count": 0,
+      "address": 55990,
+      "address_hex": "0x0DAB6",
+      "axis1_conservation": {
+        "base541_component_count": 0,
+        "base541_components_sample": [],
+        "base541_exact_fids": 0,
+        "base541_exact_images": 0,
+        "base541_standalone_images": 0,
+        "base541_target_exact_present": true,
+        "component_siblings_conserved": 0,
+        "crosswalk_exact_families": [
+          "8W83B",
+          "EE310",
+          "EL13A"
+        ],
+        "gtr_1jf51a_addrs": [],
+        "gtr_1jf51a_exact_hits": 0,
+        "juke_1tv1b_addrs": [],
+        "juke_1tv1b_exact_hits": 0,
+        "register_exact_donor_roms": 0,
+        "register_exact_v6_addrs": 0,
+        "v6_a2l_exact_symbols": []
+      },
+      "axis2_expanded_xml": {
+        "leads": [],
+        "pinned_exact_crosswalk_hits": 0,
+        "pinned_exact_names": [],
+        "same_address_geometry_hits": 0
+      },
+      "axis3_wo70046_bracket": {
+        "anchors": {},
+        "candidate_count": 0,
+        "candidates": [],
+        "juke": {
+          "anchors": {},
+          "candidate_count": 0,
+          "candidates": [],
+          "span_bytes": null,
+          "status": "UNBRACKETED"
+        },
+        "status": "UNBRACKETED",
+        "v6_span_bytes": null
+      },
+      "axis4_m4r_cross_arch": {
+        "leads": [],
+        "pearson_hit_count": 0,
+        "shape_hit_count": 0
+      },
+      "byte_length": 32,
+      "call_count": 1,
+      "composite_stage3_score": 0.0,
+      "constant": false,
+      "distinct_byte_values": 18,
+      "element_type": "uint16",
+      "evidence_class": "stage3_multi_axis_lead_index",
+      "evidence_dimensions": {
+        "call_site_state": {
+          "basis": "target_rom_static_flow",
+          "call_pcs": [
+            "0x434FE"
+          ],
+          "call_row_count": 1,
+          "canonical_match_classifications": [
+            "EXPORT_PC_ABSENT_FROM_INVENTORY"
+          ],
+          "detail": "Call site resolved to a candidate calibration pointer; CFG path-specific state unavailable, so call-site state is partial.",
+          "evidence_refs": [
+            "RTB-000066"
+          ],
+          "evidence_scope": "target_rom",
+          "helper_kinds": [
+            "2D_IMPL"
+          ],
+          "helper_symbols": [
+            "sub_22E7C"
+          ],
+          "path_state_proven": false,
+          "path_state_statuses": [
+            "UNAVAILABLE_CFG_PATH_SPECIFIC_STATE"
+          ],
+          "resolution_statuses": [
+            "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds"
+          ],
+          "status": "PARTIAL",
+          "target_load_pcs": [
+            "0x434FC"
+          ],
+          "target_registers": [
+            "2"
+          ],
+          "unresolved_boundaries": [
+            "call PC absent from 84-PC inventory",
+            "catalog summary missing for table address"
+          ]
+        },
+        "consumer_path": {
+          "basis": "no consumer trace for target address",
+          "detail": "No first-consumer path is recorded for this address.",
+          "evidence_refs": [],
+          "evidence_scope": "",
+          "status": "UNAVAILABLE"
+        },
+        "exact_donor_identity": {
+          "basis": "donor_cross_architecture_identity",
+          "detail": "No exact donor identity record joins this address.",
+          "donor_identities": [],
+          "donor_only_rows": 0,
+          "donor_rows": [],
+          "evidence_refs": [],
+          "evidence_scope": "donor_cross_architecture",
+          "is_target_proof": false,
+          "payload_only_rows": 0,
+          "status": "UNAVAILABLE"
+        },
+        "one_d_gate_input": {
+          "address": 55990,
+          "address_hex": "0x0DAB6",
+          "address_space": "rom_ea",
+          "checks": {
+            "address": {
+              "basis": "",
+              "detail": "address_space=rom_ea; address=0x0DAB6",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "PROVEN"
+            },
+            "axis_lookup_convention": {
+              "basis": "no reader-trace axis/lookup model",
+              "detail": "Axis and lookup convention are not reconstructed for this address.",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "UNAVAILABLE"
+            },
+            "consumer": {
+              "basis": "no consumer trace for target address",
+              "consumer_refs": [],
+              "detail": "No first-consumer path is recorded for this address.",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "UNAVAILABLE"
+            },
+            "count": {
+              "basis": "",
+              "count": 16,
+              "detail": "dim1=16; dim2=1; count=16; element_count=16",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "PROVEN"
+            },
+            "extent": {
+              "basis": "",
+              "byte_length": 32,
+              "detail": "byte_length=32; expected=32; end_exclusive=0x0DAD6",
+              "end_exclusive": 56022,
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "PARTIAL"
+            },
+            "reader_mechanics": {
+              "basis": "no reader-trace helper contract",
+              "detail": "Reader mechanics are not reconstructed for this address.",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "UNAVAILABLE"
+            },
+            "storage_type": {
+              "basis": "",
+              "detail": "element_type=uint16; width=2; structural_status=HOLD_STRUCTURAL_CONFLICT",
+              "element_type": "uint16",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "PARTIAL",
+              "structural_status": "HOLD_STRUCTURAL_CONFLICT",
+              "width": 2
+            }
+          },
+          "count": 16,
+          "dim1": 16,
+          "dim2": 1,
+          "dimension_statuses": {
+            "call_site_state": "PARTIAL",
+            "consumer_path": "UNAVAILABLE",
+            "exact_donor_identity": "UNAVAILABLE",
+            "target_transform_agreement": "UNAVAILABLE",
+            "typed_ram_access": "PARTIAL"
+          },
+          "element_type": "uint16",
+          "end_exclusive": 56022,
+          "export_eligibility_status": "HOLD",
+          "extent_bytes": 32,
+          "failed_checks": [
+            "storage_type",
+            "extent",
+            "axis_lookup_convention",
+            "reader_mechanics",
+            "consumer"
+          ],
+          "hold_status": "HOLD_MISSING_STORAGE_TYPE",
+          "is_one_dimensional": true,
+          "is_scalar": false,
+          "schema": "el19a-stage3-evidence-dimensions-v1",
+          "structural_status": "HOLD_STRUCTURAL_CONFLICT",
+          "target_semantics": {
+            "axis_label": {
+              "detail": "No target-verified physical axis label.",
+              "status": "UNAVAILABLE"
+            },
+            "conversion": {
+              "detail": "Target conversion requires proven target arithmetic.",
+              "status": "UNAVAILABLE"
+            },
+            "donor_semantics_used": false,
+            "name": {
+              "detail": "No target-verified EL19A name.",
+              "status": "UNAVAILABLE"
+            },
+            "policy": "raw/generic naming and Raw_* scalings only unless each semantic field is target-verified",
+            "semantic_xml_allowed": false,
+            "units": {
+              "detail": "No target-verified units.",
+              "status": "UNAVAILABLE"
+            }
+          },
+          "width": 2
+        },
+        "target_transform_agreement": {
+          "basis": "donor_compu_method_vs_target_arithmetic",
+          "detail": "No target-transform agreement evidence joins this address.",
+          "evidence_refs": [],
+          "evidence_scope": "donor_plus_target_arithmetic",
+          "is_target_proof": false,
+          "parser_normal_form_discrepancy": [],
+          "rows": [],
+          "status": "UNAVAILABLE"
+        },
+        "typed_ram_access": {
+          "basis": "callsite_register_window",
+          "detail": "Typed pointer/query registers exist but at least one RAM read has unknown width or the query source is only partially reconstructed.",
+          "evidence_refs": [],
+          "evidence_scope": "target_rom",
+          "query_inputs_present": false,
+          "register_query_inputs": [],
+          "status": "PARTIAL",
+          "typed_call_argument_registers": {
+            "r4": {
+              "hex": "0x0DAB6",
+              "value": 55990
+            }
+          },
+          "typed_ram_read_count": 0,
+          "typed_ram_reads": []
+        }
+      },
+      "geometry": "16x1",
+      "helper_kinds": "2D_IMPL",
+      "integrated_confidence": {
+        "component_weights": {
+          "call_site_state": {
+            "partial": 7.0,
+            "proven": 18.0
+          },
+          "consumer_path": {
+            "partial": 8.0,
+            "proven": 22.0
+          },
+          "exact_donor_identity": {
+            "partial": 4.0,
+            "proven": 12.0
+          },
+          "target_transform_agreement": {
+            "partial": 6.0,
+            "proven": 18.0
+          },
+          "typed_ram_access": {
+            "partial": 6.0,
+            "proven": 16.0
+          }
+        },
+        "conflicts": [],
+        "donor_evidence_is_target_proof": false,
+        "failed_one_d_checks": [
+          "storage_type",
+          "extent",
+          "axis_lookup_convention",
+          "reader_mechanics",
+          "consumer"
+        ],
+        "hold_status": "HOLD_MISSING_STORAGE_TYPE",
+        "is_target_proof": false,
+        "note": "Additive evidence layer; composite_stage3_score is unchanged.",
+        "partial_dimension_count": 2,
+        "preview_eligible_1d": false,
+        "proven_dimension_count": 0,
+        "score": 13.0,
+        "score_is_additive": true
+      },
+      "is_target_proof": false,
+      "payload_match_key": "7f8fa86afee605c58c0b9f28320044314d2cd14fffe107bc2b2c338d18f64ff6:32",
+      "payload_sha256": "7f8fa86afee605c58c0b9f28320044314d2cd14fffe107bc2b2c338d18f64ff6",
+      "priority_tier": "T4_UNMATCHED_OR_CONSTANT_QUEUE_TRACE",
+      "score_breakdown": {
+        "axis1_conservation": 0.0,
+        "axis2_xml": 0.0,
+        "axis3_order_bracket": 0.0,
+        "axis4_m4r_shape": 0.0
+      },
+      "semantic_status": "SEMANTIC_UNRESOLVED",
+      "stage2_status": "UNMAPPED_IN_R1_NONCONST",
+      "xml_release1_name": "",
+      "xml_release1_presence": false
+    },
+    {
       "active_axes": [
         "A2_XML"
       ],
@@ -104799,7 +104797,7 @@
           "0x0EBA8",
           "0x0EF12"
         ],
-        "gtr_1jf51a_exact_hits": 21,
+        "gtr_1jf51a_exact_hits": 22,
         "juke_1tv1b_addrs": [
           "0x09C5E",
           "0x0BDBE",
@@ -105169,7 +105167,7 @@
           "0x0EBA8",
           "0x0EF12"
         ],
-        "gtr_1jf51a_exact_hits": 21,
+        "gtr_1jf51a_exact_hits": 22,
         "juke_1tv1b_addrs": [
           "0x09C5E",
           "0x0BDBE",
@@ -105505,7 +105503,7 @@
           "0x0EBA8",
           "0x0EF12"
         ],
-        "gtr_1jf51a_exact_hits": 21,
+        "gtr_1jf51a_exact_hits": 22,
         "juke_1tv1b_addrs": [
           "0x09C5E",
           "0x0BDBE",
@@ -105849,7 +105847,7 @@
           "0x0EBA8",
           "0x0EF12"
         ],
-        "gtr_1jf51a_exact_hits": 21,
+        "gtr_1jf51a_exact_hits": 22,
         "juke_1tv1b_addrs": [
           "0x09C5E",
           "0x0BDBE",
@@ -106189,7 +106187,7 @@
           "0x0EBA8",
           "0x0EF12"
         ],
-        "gtr_1jf51a_exact_hits": 21,
+        "gtr_1jf51a_exact_hits": 22,
         "juke_1tv1b_addrs": [
           "0x09C5E",
           "0x0BDBE",
@@ -107218,7 +107216,7 @@
           "0x0EBA8",
           "0x0EF12"
         ],
-        "gtr_1jf51a_exact_hits": 21,
+        "gtr_1jf51a_exact_hits": 22,
         "juke_1tv1b_addrs": [
           "0x09C5E",
           "0x0BDBE",
@@ -113335,7 +113333,7 @@
           "0x0EBA8",
           "0x0EF12"
         ],
-        "gtr_1jf51a_exact_hits": 21,
+        "gtr_1jf51a_exact_hits": 22,
         "juke_1tv1b_addrs": [
           "0x09C5E",
           "0x0BDBE",
@@ -113675,7 +113673,7 @@
           "0x0EBA8",
           "0x0EF12"
         ],
-        "gtr_1jf51a_exact_hits": 21,
+        "gtr_1jf51a_exact_hits": 22,
         "juke_1tv1b_addrs": [
           "0x09C5E",
           "0x0BDBE",
@@ -114336,22 +114334,22 @@
       "address": 60328,
       "address_hex": "0x0EBA8",
       "axis1_conservation": {
-        "base541_component_count": 11,
+        "base541_component_count": 12,
         "base541_components_sample": [
           "CANDIDATE_FAMILY:19e085789330",
           "CANDIDATE_FAMILY:1c10088bf930",
           "CANDIDATE_FAMILY:4068b1580d29",
           "CANDIDATE_FAMILY:40992e3c7869",
           "CANDIDATE_FAMILY:4260a5a7415f",
+          "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
           "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:6e2f01c3d811",
-          "CANDIDATE_FAMILY:8e9cb8bdc062",
-          "CANDIDATE_FAMILY:a5ac4ee929af"
+          "CANDIDATE_FAMILY:8e9cb8bdc062"
         ],
-        "base541_exact_fids": 39,
-        "base541_exact_images": 53,
-        "base541_standalone_images": 23,
+        "base541_exact_fids": 41,
+        "base541_exact_images": 56,
+        "base541_standalone_images": 24,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -114659,22 +114657,22 @@
       "address": 60332,
       "address_hex": "0x0EBAC",
       "axis1_conservation": {
-        "base541_component_count": 11,
+        "base541_component_count": 12,
         "base541_components_sample": [
           "CANDIDATE_FAMILY:19e085789330",
           "CANDIDATE_FAMILY:1c10088bf930",
           "CANDIDATE_FAMILY:4068b1580d29",
           "CANDIDATE_FAMILY:40992e3c7869",
           "CANDIDATE_FAMILY:4260a5a7415f",
+          "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c",
           "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:6e2f01c3d811",
-          "CANDIDATE_FAMILY:8e9cb8bdc062",
-          "CANDIDATE_FAMILY:a5ac4ee929af"
+          "CANDIDATE_FAMILY:8e9cb8bdc062"
         ],
-        "base541_exact_fids": 39,
-        "base541_exact_images": 53,
-        "base541_standalone_images": 23,
+        "base541_exact_fids": 41,
+        "base541_exact_images": 56,
+        "base541_standalone_images": 24,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -116347,7 +116345,7 @@
           "0x0EBA8",
           "0x0EF12"
         ],
-        "gtr_1jf51a_exact_hits": 21,
+        "gtr_1jf51a_exact_hits": 22,
         "juke_1tv1b_addrs": [
           "0x09C5E",
           "0x0BDBE",
@@ -116683,7 +116681,7 @@
           "0x0EBA8",
           "0x0EF12"
         ],
-        "gtr_1jf51a_exact_hits": 21,
+        "gtr_1jf51a_exact_hits": 22,
         "juke_1tv1b_addrs": [
           "0x09C5E",
           "0x0BDBE",
@@ -117027,7 +117025,7 @@
           "0x0EBA8",
           "0x0EF12"
         ],
-        "gtr_1jf51a_exact_hits": 21,
+        "gtr_1jf51a_exact_hits": 22,
         "juke_1tv1b_addrs": [
           "0x09C5E",
           "0x0BDBE",
@@ -117368,7 +117366,7 @@
           "0x0EBA8",
           "0x0EF12"
         ],
-        "gtr_1jf51a_exact_hits": 21,
+        "gtr_1jf51a_exact_hits": 22,
         "juke_1tv1b_addrs": [
           "0x09C5E",
           "0x0BDBE",
@@ -117712,7 +117710,7 @@
           "0x0EBA8",
           "0x0EF12"
         ],
-        "gtr_1jf51a_exact_hits": 21,
+        "gtr_1jf51a_exact_hits": 22,
         "juke_1tv1b_addrs": [
           "0x09C5E",
           "0x0BDBE",
@@ -126393,7 +126391,7 @@
           "0x0EBA8",
           "0x0EF12"
         ],
-        "gtr_1jf51a_exact_hits": 21,
+        "gtr_1jf51a_exact_hits": 22,
         "juke_1tv1b_addrs": [
           "0x09C5E",
           "0x0BDBE",
@@ -128392,7 +128390,7 @@
           "0x0EBA8",
           "0x0EF12"
         ],
-        "gtr_1jf51a_exact_hits": 21,
+        "gtr_1jf51a_exact_hits": 22,
         "juke_1tv1b_addrs": [
           "0x09C5E",
           "0x0BDBE",
@@ -128733,7 +128731,7 @@
           "0x0EBA8",
           "0x0EF12"
         ],
-        "gtr_1jf51a_exact_hits": 21,
+        "gtr_1jf51a_exact_hits": 22,
         "juke_1tv1b_addrs": [
           "0x09C5E",
           "0x0BDBE",
@@ -129078,7 +129076,7 @@
           "0x0EBA8",
           "0x0EF12"
         ],
-        "gtr_1jf51a_exact_hits": 21,
+        "gtr_1jf51a_exact_hits": 22,
         "juke_1tv1b_addrs": [
           "0x09C5E",
           "0x0BDBE",
@@ -129419,7 +129417,7 @@
           "0x0EBA8",
           "0x0EF12"
         ],
-        "gtr_1jf51a_exact_hits": 21,
+        "gtr_1jf51a_exact_hits": 22,
         "juke_1tv1b_addrs": [
           "0x09C5E",
           "0x0BDBE",
@@ -129744,7 +129742,7 @@
     "unresolved_nonconst_with_1jf51a_exact": 34,
     "unresolved_nonconst_with_1tv1b_exact": 38,
     "unresolved_nonconst_with_541_component_support": 139,
-    "unresolved_nonconst_with_541_exact_images": 166,
+    "unresolved_nonconst_with_541_exact_images": 165,
     "unresolved_nonconst_with_541_multi_component_support": 65,
     "unresolved_nonconst_with_541_target_exact_present": 167,
     "unresolved_nonconst_with_m4r_shape_or_pearson": 34,
