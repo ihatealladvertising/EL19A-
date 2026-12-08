@@ -1415,5 +1415,11 @@
       "state_register": "U8[0xFFFF1E12].bit3 (GBR=0xFFFF1D98)",
       "semantic_boundary": "VSS-indexed engine-speed threshold/state; terminal actuator not established"
     }
-  ]
+  ],
+  "validation": {
+    "workflow_path": ".github/workflows/el19a-tunable-validation.yml",
+    "workflow_scope": "V8-V17",
+    "required_target": "VERSA f501.bin",
+    "required_result": "xml-audit errors=0, swapped=0, valid=True; exporter regression and work-order registry validation"
+  }
 }
