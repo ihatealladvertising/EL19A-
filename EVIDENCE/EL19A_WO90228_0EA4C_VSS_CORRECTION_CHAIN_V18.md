@@ -8,7 +8,7 @@
 
 ## Executive result
 
-The paired `0x0EA4C` 8-entry UBYTE lookup also feeds an internal fixed-point correction path. Its result is consumed by a weighted accumulator helper, two separate accumulator states are combined, the combined value is further corrected and stored to an internal byte, and a gated tail copies that byte to `FFFF2875`. A separate routine later reads `FFFF2875` and copies it to `FFFFAD12`.
+The paired `0x0EA4C` 8-entry UBYTE lookup also feeds an internal fixed-point correction path. Its result is consumed by a weighted accumulator helper, two separate accumulator states are combined, the combined value is further corrected and stored to an internal byte, and a gated tail copies that byte to `FFFF2875`. A separate routine later reads `FFFF2875` and copies it to `FFFFB212`.
 
 This establishes a second VSS-conditioned internal correction/qualification path, parallel in broad shape to the `0x0EA54` chain from V17, but with distinct query/accumulator/output addresses. It does **not** establish a vehicle-speed limiter, engine cut, fuel cut, or physical actuator. Keep the `0x0EA4C` data cells raw-scaled; retain the V15 physical VSS axis.
 
@@ -55,15 +55,15 @@ The bounded target chain is therefore:
 
 The target listing shows `sub_9689E` is separately called by `sub_7432C` at `0x74336` (repository call-summary corroboration). Its actual source selection is:
 
-- At `0x9689E–0x968A2`, it reads `U8[FFFF84B4+6] = U8[FFFF84BA]` and stores this byte to `U8[FFFFA378+0xEE3] = U8[FFFFAD5B]` at `0x968AA`.
-- It then loads base `r6=FFFF2150` at `0x968A4` (the base remains available), reads `U8[FFFF2150+0x725] = U8[FFFF2875]` at `0x968AE`, and writes that byte to `U8[FFFFA378+0xE9A] = U8[FFFFAD12]` in the `rts` delay slot at `0x968B4`.
+- At `0x9689E–0x968A2`, it reads `U8[FFFF84B4+6] = U8[FFFF84BA]` and stores this byte to `U8[FFFFA378+0xEE3] = U8[FFFFB25B]` at `0x968AA`.
+- It then loads base `r6=FFFF2150` at `0x968A4` (the base remains available), reads `U8[FFFF2150+0x725] = U8[FFFF2875]` at `0x968AE`, and writes that byte to `U8[FFFFA378+0xE9A] = U8[FFFFB212]` in the `rts` delay slot at `0x968B4`.
 
-This corrects the older sentence in WO65052 that attributes both copy-out destinations to `FFFF84BA`. The first copy at `0x968AA` is from `FFFF84BA`; the second copy at `0x968B4` is from `FFFF2875`. WO65052 is a closed historical worker report and is not edited here. No downstream reader or actuator effect for `FFFFAD12` is established by this checkpoint.
+This corrects the older sentence in WO65052 that attributes both copy-out destinations to `FFFF84BA`. The first copy at `0x968AA` is from `FFFF84BA`; the second copy at `0x968B4` is from `FFFF2875`. WO65052 is a closed historical worker report and is not edited here. No downstream reader or actuator effect for `FFFFB212` is established by this checkpoint.
 
 ## 5. Functional boundary and definition disposition
 
 - **Established:** `0x0EA4C` is an 8-entry UBYTE lookup driven by a VSS-related caller/query path and its result feeds two separate fixed-point UWORD accumulators.
-- **Established:** the accumulators are combined, bounded and staged through `FFFF3494` to the internal state byte `FFFF2875`; a separate routine copies this state byte to `FFFFAD12`.
+- **Established:** the accumulators are combined, bounded and staged through `FFFF3494` to the internal state byte `FFFF2875`; a separate routine copies this state byte to `FFFFB212`.
 - **Not established:** road-speed threshold or limiter function, engine RPM cut, fuel cut, injector suppression, or any terminal physical actuator.
 - **Definition disposition:** keep `0x0EA4C` data cells raw; retain the physical VSS axis promoted in V15. No data-cell scaling, speed-limiter title or category promotion is justified.
 - **No false merge:** the `0x0EA4C` path (`FFFF2758`, accumulators `FFFF2A66/2A6A`, output `FFFF2875`) is distinct from the `0x0EA54` path (`FFFF2759`, accumulators `FFFF2A68/2A6C`, output `FFFF2876`) documented in V17. Their similar helper arithmetic is not enough to assume identical semantics or control purpose.
