@@ -1,7 +1,7 @@
 {
   "schema": "el19a-tunable-release-manifest-v1",
   "version": "V16",
-  "status": "BUILT_PENDING_AUTOMATED_VALIDATION",
+  "status": "VALIDATED_XML_EXPORTER_AND_REGISTRY",
   "created_date": "2026-12-08",
   "policy_profile": "dec5-shift",
   "work_orders": [
@@ -205,15 +205,27 @@
   },
   "validation": {
     "v16_xml_audit": {
-      "status": "PENDING_GITHUB_ACTIONS",
       "tables": 356,
-      "axes": 365
+      "axes": 365,
+      "errors": 0,
+      "swapped": 0,
+      "warnings": 159,
+      "unavailable": 0,
+      "valid": true,
+      "workflow_run_id": 48067218695
     },
     "exporter_regression": {
-      "status": "PENDING_GITHUB_ACTIONS"
+      "tests": 23,
+      "result": "PASS",
+      "workflow_run_id": 48067218695
     },
     "work_order_registry": {
-      "status": "PENDING_GITHUB_ACTIONS"
+      "result": "PASS",
+      "workflow_run_id": 48067218569
+    },
+    "inbound_reference_audit": {
+      "result": "PASS",
+      "workflow_run_id": 48067218472
     }
   },
   "change_details": {
