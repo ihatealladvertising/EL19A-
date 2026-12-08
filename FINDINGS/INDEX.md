@@ -2,7 +2,7 @@
 
 **Status:** SEEDED — TWO A2L SYNTHESIS BATCHES MIGRATED; ONGOING  
 **Authority:** This index is the entry point for calibration interpretation. See [README](README.md) for the full schemas and the mandatory XML build gate.  
-**Index revision:** FND-000084 / REC-000089 — includes REC-000086 V9 ignition/fuel-label correction, REC-000087 signed-offset display, REC-000088 donor-only fuel/cranking label correction, and REC-000089 FFFF84BE NTC query-source correction.
+**Index revision:** FND-000085 / REC-000090 — includes REC-000086 V9 ignition/fuel-label correction, REC-000087 signed-offset display, REC-000088 donor-only fuel/cranking label correction, and REC-000089 FFFF84BE NTC query-source correction.
 
 ## Record schema
 
@@ -103,6 +103,8 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 
 | `0x09661–0x09663` (UNM_082; full object `0x09660–0x09663`) | `FND-000079` | `REC-000081` | Two UWORD_BE thresholds `0x0038/0x0038` (donor `0x0046/0x0046`), shifted left 16 and compared with `U32[FFFFA6DC]`; four actual reads in sub_A0946/sub_A1090. |
 
+| `0x0F0B2` (8×1 UBYTE; VSS query `U8[FFFF8531]`; threshold `FFFF1472`; state `FFFF1E12.bit3`) | `FND-000085` | `REC-000090` | `sub_49558` converts cells to RPM×25 and updates a VSS-indexed threshold state; gated clear-state branch sets its boolean return, which caller `sub_47B54` ORs into R14 and `sub_48876` maps to `0x0F`; V14 proves the shared request reaches the injector-firing mask. Polarity is lower-side and feature identity remains unresolved; not a proven VSL/high-side limiter. |
+
 ## Current priority migrations
 
 - [x] User-finalized Rev Hang screenshot interpretation for E678/E688, preserving the screenshot-finalized RPM presentation while retaining timer-derived ROM query mechanics as a separate runtime fact.
@@ -131,8 +133,8 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 
 ## Record locations
 
-- Findings: `FINDINGS/records/FND-000001.md` … `FND-000067.md` (all IDs in this range are present), plus `FND-000070.md` … `FND-000079.md` (`FND-000068/069` absent from the canonical tree).
-- Reconciliations: `FINDINGS/reconciliations/REC-000001.md` … `REC-000013.md`, plus `REC-000016.md` … `REC-000040.md` and `REC-000045.md` … `REC-000068.md`, plus `REC-000070.md` … `REC-000074.md` (`REC-000069` absent from the canonical tree); `REC-000041.md` … `REC-000044.md` remain in `FINDINGS/records/` (`REC-000014/015` remain absent from the canonical tree).
+- Findings: `FINDINGS/records/FND-000001.md` … `FND-000067.md` (all IDs in this range are present), plus `FND-000070.md` … `FND-000085.md` (`FND-000068/069` absent from the canonical tree).
+- Reconciliations: `FINDINGS/reconciliations/REC-000001.md` … `REC-000013.md`, plus `REC-000016.md` … `REC-000040.md` and `REC-000045.md` … `REC-000068.md`, plus `REC-000070.md` … `REC-000074.md`, and `REC-000089.md` … `REC-000090.md` (`REC-000069` and `REC-000075` … `REC-000088` are absent from the reconciliation directory as applicable); `REC-000041.md` … `REC-000044.md` remain in `FINDINGS/records/` (`REC-000014/015` remain absent from the canonical tree).
 - Evidence references: `FINDINGS/evidence/EVD-xxxxxx.md` (schema reserved; no EVD records created in this revision)
 
 ## Migration coverage and cross-links
@@ -170,6 +172,8 @@ The frozen numeric target-address and structural-evidence companion is [EL19A Ca
 | `FND-000062` | WO90043; UNM_159 reader/query/bound trace; pinned Stage-16 LST | Corrects reader to loc_69DA4 and six actual UWORD read PCs; traces FFFF8572 producer and fallback/bound stores at FFFF1740/1742/1744; no XML |
 | `FND-000063` | WO90043; UNM_160 two-reader trace; pinned Stage-16 LST | Corrects reader PCs to sub_6A0D4/sub_6A2A4; verifies UWORD 0x2D42 as divisor and multiplicand; signed sinks FFFF1764/FFFF178E; no XML |
 | `FND-000064` | WO90043/WO90093; UNM_111–114 zero-vector trace; pinned Stage-16 LST | Corrects ROM-vs-RAM selector source, branch-family mapping and actual helper call; records all four conditional zero vectors and `FFFF115A` sink. |
+
+| `FND-000085` | WO90228 V19/V22; pinned target LST at `sub_49558`/`sub_47B54`; WO90228 V14 downstream cut path | `0x0F0B2` V16 candidate. The VSS-indexed RPM threshold state bit feeds a gated local return, OR-ed into the shared cut-request aggregate and potentially mapped to the all-cylinder `0x0F` request. Lower-side polarity and higher-level feature identity remain unresolved; do not call it a conventional VSL/high-side limiter. |
 
 **Inventory pointer status:** current calibration CSVs have no stable finding-ID column. The UNM inventory TSV was updated for UNM_147/154 reader attribution and pointer-aligned bytes, plus UNM_155/156 actual read PCs, the UNM_161 UWORD extent, UNM_157/158 no-reader neighborhood notes, UNM_159 actual read PCs/query producer, UNM_160's two actual readers/nonzero UWORD role, UNM_162's corrected UBYTE[2] mask/read PCs, UNM_163/164's bounded no-reader notes, and UNM_165's exact 16-point axis/reader/map sink trace and one bounded FFFF1026 producer path; UNM_073's distinct threshold-gate reads at 0x66FA4/0x66FDA and UNM_074's three-word counter-threshold vector and UNM_075's UWORD sentinel threshold/actual read path and UNM_076's strict threshold gate/effective GBR sinks and UNM_077's mode-target/ramp vector and UNM_078's Q16 envelope coefficient and UNM_079's shared scaling coefficient and UNM_082's paired UWORD thresholds are now indexed. No calibration CSV, XML, workbook, catalogue, ROM, LST, A2L, protected evidence or script was edited in this revision; this index provides the address-to-inventory/XML crosswalk. Additive CSV pointers may be introduced only under a later explicitly authorized format change.
 
@@ -329,3 +333,13 @@ Every material change to calibration interpretation must create or update a find
 - WO90037 and `EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/EL19A_FFFF84BE_WRITER_TRACE_V1.md` prove callback #22 writes `U8[FFFF84BE]` from an AN27 / ADC channel 0x1B source via NTC curve `0x0F406` on the active path. A previous-cycle hold path and an alternate `FFFF9B20+0` bank remain; the alternate's upstream domain is unresolved.
 - The `0x0FC40/0x110DA` and `0x0FB32/0x10A74` lookup pairs consume that same byte. The 0x110DA branch performs a ×64 threshold comparison that affects internal status bits; the 0x10A74 path is the alternate selector branch.
 - Withdraw the former “voltage-dependent candidate” classification. Battery voltage, a 14-V point, injector latency/deadtime and a fuel-quantity endpoint are not established. All lookup cells and axes remain raw.
+
+
+## WO90228 / FND-000085 / REC-000090 — 0x0F0B2 threshold-state contribution to cut-request aggregation
+
+- The target comparator for `0x0F0B2` sets `FFFF1E12.bit3` when measured RPM is at/above the VSS-indexed threshold, and clears it below threshold (with the existing 200 RPM entry-state offset while the bit is inactive).
+- When bit 3 is clear, and not both `FFFF1E6F.bit6` and `FFFF1E77.bit7` are set, `sub_49558` sets its local boolean return. The routine has other independent return setters; the returned boolean is not unique to this lookup.
+- The caller ORs the `sub_49558` return into `R14`; `sub_48876` maps any nonzero aggregate to `0x0F`. V14 independently proves the shared request path through `FFFF1C70`, `FFFF100E`, `sub_28794`, and ATUII `DCNT8A..D` hardware firing outputs.
+- This establishes a conditional contributor to injector-cut request aggregation, **not** a conventional VSL or high-side overspeed cut. The state-return branch has lower-side polarity, and mode/status gates plus the other return conditions remain relevant.
+- V16 XML/manifest/reader-source remain immutable. Their “no consequential consumer” wording is superseded by REC-000090; a future targeted definition increment should update only the explanatory description while retaining the verified VSS axis and RPM×25 conversion.
+- See `EVIDENCE/EL19A_WO90228_0F0B2_CUT_AGGREGATE_PATH_V22.md`, `FINDINGS/records/FND-000085.md`, and `FINDINGS/reconciliations/REC-000090.md`. No calibration inventory row was updated because the current canonical coverage inventory has no row for `0x0F0B2` and no stable finding-ID column in the relevant inventory schema.
