@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — publish consumer-first local-worker trace package WO90235–WO90244
+**Purpose:** LOCKED — atomically publish ten independent OPEN / RECORD_ONLY work orders and append their refreshed task map/protocol to parent WO90234. Allowed changes are CONTROL/WO90235.md through CONTROL/WO90244.md, CONTROL/WO90234.md and this integration-status gate. No ROM, LST, XML, A2L, calibration manifest, Findings, scanner/index/tooling, protected FIFO, or unrelated work-order changes.
+**Lock acquired:** 2026-12-08 — refreshed main; parent WO90234 verified IN_PROGRESS through V12; previous integration gate already LOCKED for this package.
+**State:** LOCKED
+
 **Integrator:** ChatGPT — publish consumer-first local-worker trace package WO90235–WO90242
 **Purpose:** LOCKED — atomically publish eight independent OPEN / RECORD_ONLY work orders and append their task map/protocol to parent WO90234. Allowed changes are CONTROL/WO90235.md through CONTROL/WO90242.md, CONTROL/WO90234.md and this integration-status gate. No ROM, LST, XML, A2L, calibration manifest, Findings, scanner/index/tooling, protected FIFO, or unrelated work-order changes.
 **Lock acquired:** 2026-12-08 — refreshed main at 6005e18401dfb7fd92805bbdda56e5ffa4be3f99; parent WO90234 verified IN_PROGRESS; prior integration gate explicitly UNLOCKED.
