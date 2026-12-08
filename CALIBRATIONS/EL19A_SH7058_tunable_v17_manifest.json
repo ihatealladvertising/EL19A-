@@ -1,0 +1,273 @@
+{
+  "schema": "el19a-tunable-release-manifest-v1",
+  "version": "V17",
+  "status": "VALIDATION_PENDING",
+  "created_date": "2026-12-08",
+  "policy_profile": "dec5-shift",
+  "work_orders": [
+    "WO90232"
+  ],
+  "parent_work_order": "WO90043",
+  "target": {
+    "ecu": "EL19A",
+    "engine": "MR18DE",
+    "processor": "SH7058",
+    "fid": "8CMCKRN5",
+    "rom_path": "VERSA f501.bin",
+    "rom_size_bytes": 1048576,
+    "endian": "big",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "source": {
+    "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v16.xml",
+    "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v16_manifest.md",
+    "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v16_manifest.json",
+    "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v16_reader_source.json",
+    "xmlid": "EL19A_8CMCKRN5_SH7058_TUNABLE_V16",
+    "xml_blob_sha": "5a6da00a23d96820f6fed34569925f075b8dcf15",
+    "reader_source_blob_sha": "e4f0c28933aedbc7805ee0f6f8cf060fcb9aa1cd"
+  },
+  "output": {
+    "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v17.xml",
+    "xml_sha256": "a81b091f8724b0bc5f005ad6ac1b3dc6c088d4a694d2665c1d94a060e488aaf7",
+    "xmlid": "EL19A_8CMCKRN5_SH7058_TUNABLE_V17",
+    "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v17_reader_source.json",
+    "reader_source_sha256": "2798f64d495813ee60974a8bbdf92bdadd4f6f81231c0294d51e7cd6988cc908",
+    "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v17_manifest.md",
+    "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v17_manifest.json"
+  },
+  "policy": {
+    "path": "CONTROL/DEFINITION_PROGRESS_POLICY.md",
+    "profile": "dec5-shift",
+    "rules": [
+      "Use target-backed query and producer evidence to refine an axis where its physical conversion is established, even when the table's functional role remains provisional.",
+      "0x0A452 Y axis uses U8[FFFF84BA], the direct output of AN27 channel 0x1B NTC linearization curve 0x0F406; display raw-50 degC and inverse degC+50.",
+      "0x0A452 X axis remains raw U8[FFFF85A4]; do not infer a physical domain from the fixed-255 writer candidate.",
+      "Remove the unsupported Idle Ignition Advance label; retain the table as [P] generic AN27 NTC-indexed 8x8 control surface, with Raw_UBYTE cells.",
+      "No physical spark/ignition actuator function is inferred from the axis conversion. Prior V16 and strict conservative baselines remain unchanged."
+    ]
+  },
+  "structural_counts": {
+    "calibration_roots": 356,
+    "axes": 365,
+    "inline_scaling_elements": 722,
+    "raw_scaled_roots": 329,
+    "non_raw_scaled_roots": 27,
+    "raw_axes": 310,
+    "non_raw_axes": 55
+  },
+  "change_set": {
+    "roots_added": 0,
+    "roots_removed": 0,
+    "roots_updated": 1,
+    "axes_added": 0,
+    "axes_removed": 0,
+    "axes_swapped_3d": 0,
+    "axis_names_uninverted_3d": 0,
+    "axes_promoted_raw_to_physical": 1,
+    "axes_refined_domain_tag": 1,
+    "raw_query_captions_updated": 1,
+    "root_cell_scalings_changed": 0,
+    "existing_v16_roots_preserved": true,
+    "target_calibration_bytes_changed": false,
+    "protected_baselines_changed": false
+  },
+  "swapped_3d_maps_fixed": [
+    {
+      "address": "0x0A342",
+      "x_axis": "0x0DFFA",
+      "y_axis": "0x0DFF2",
+      "note": "Fixed X/Y swap (r6=0x0DFFA U8[FFFF857A], r5=0x0DFF2 sub_2344C x4 U16[FFFF85DA]) and promoted Y=0x0DFF2 to Axis_RPM_x50 (400..6400 RPM)."
+    },
+    {
+      "address": "0x0B756",
+      "x_axis": "0x0FD3C",
+      "y_axis": "0x0FCFC",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0xA8C84: r5=0x0FCFC (Y=U16[FFFF85B2] RPM x12.5), r6=0x0FD3C (X=U16[FFFF8494])."
+    },
+    {
+      "address": "0x0B956",
+      "x_axis": "0x0FDAC",
+      "y_axis": "0x10994",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0xA923A: r5=0x10994 (Y=U16[FFFF8494]), r6=0x0FDAC (X=U16[FFFF85B2] RPM x12.5)."
+    },
+    {
+      "address": "0x0C3D6",
+      "x_axis": "0x0FE10",
+      "y_axis": "0x0FE20",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0x6F6DC (r6=0x0FE10, r5=r6+16=0x0FE20 U16[FFFF84EA])."
+    },
+    {
+      "address": "0x0C756",
+      "x_axis": "0x0FCDC",
+      "y_axis": "0x0FCBC",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0xA7DC0: r5=0x0FCBC, r6=0x0FCDC."
+    },
+    {
+      "address": "0x0C956",
+      "x_axis": "0x0FCDC",
+      "y_axis": "0x0FCBC",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0xA7C32: r5=0x0FCBC, r6=0x0FCDC."
+    },
+    {
+      "address": "0x0D456",
+      "x_axis": "0x1133A",
+      "y_axis": "0x0F6F2",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0x99DF8: r5=0x0F6F2, r6=0x1133A."
+    },
+    {
+      "address": "0x0D656",
+      "x_axis": "0x1133A",
+      "y_axis": "0x0F6F2",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0x99FA0: r5=0x0F6F2, r6=0x1133A."
+    },
+    {
+      "address": "0x119C4",
+      "x_axis": "0x129AE",
+      "y_axis": "0x1298E",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0x45DA8: r5=0x1298E, r6=0x129AE."
+    },
+    {
+      "address": "0x11BC4",
+      "x_axis": "0x129AE",
+      "y_axis": "0x1298E",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0x45DC0: r5=0x1298E, r6=0x129AE."
+    },
+    {
+      "address": "0x121C4",
+      "x_axis": "0x12E18",
+      "y_axis": "0x128DE",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0x434BE: r5=0x128DE, r6=0x12E18."
+    },
+    {
+      "address": "0x123C4",
+      "x_axis": "0x12E18",
+      "y_axis": "0x128DE",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0x43518: r5=0x128DE, r6=0x12E18."
+    }
+  ],
+  "axis_domain_promotions": {
+    "rpm": [
+      "0x0A342 (Y=0x0DFF2 x50)",
+      "0x10984 (Y=0x0FBC8 x12.5)",
+      "0x14EE2 (Y=0x14EDA x25)"
+    ],
+    "load": [
+      "0x0AB22 (X=0x0E022 x0.78125)",
+      "0x0A652 (X=0x0E0A2 x0.390625 U8)",
+      "0x0AC12 (X=0x0E0A2 x0.390625 U8)",
+      "0x0E634 (x0.78125)",
+      "0x0E828 (x0.390625)"
+    ],
+    "vss_kmh_x0p5": [
+      "0x0EA4C",
+      "0x0EA54",
+      "0x0F0B2",
+      "0x0F256"
+    ],
+    "an27_ect_degC_direct": [
+      "0x0E590",
+      "0x0E7D8",
+      "0x0E7E0",
+      "0x0E898",
+      "0x0E984",
+      "0x0EA2C",
+      "0x0ED64",
+      "0x0EDF0",
+      "0x0EE68",
+      "0x0EFFC",
+      "0x0F01C",
+      "0x0F0FE",
+      "0x0F33E",
+      "0x0F426",
+      "0x0F48E",
+      "0x0A412 (domain refine)",
+      "0x0A8A2 (domain refine)"
+    ],
+    "an27_ect_degC_zoomed_plus80": [
+      "0x0EA90"
+    ],
+    "an27_ect_degC_u16_shll8": [
+      "0x100BE",
+      "0x10FEA",
+      "0x12A0E"
+    ],
+    "an31_ntc2_degC_provisional": [
+      "0x0E924",
+      "0x0E954"
+    ],
+    "raw_query_captions_only": [
+      "0x0C0D6 (name uninvert)",
+      "0x0E9C4",
+      "0x0E9EC",
+      "0x0E9FC",
+      "0x100DE",
+      "0x12A2E"
+    ],
+    "an27_ntc_degC_direct": [
+      "0x0A452 (Y=0x0F576; U8[FFFF84BA] direct 0x0F406 AN27 NTC curve output; display raw-50 degC)"
+    ]
+  },
+  "validation": {
+    "v17_xml_audit": {
+      "status": "PENDING"
+    },
+    "exporter_regression": {
+      "status": "PENDING"
+    },
+    "work_order_registry": {
+      "status": "PENDING"
+    },
+    "inbound_reference_audit": {
+      "status": "PENDING"
+    }
+  },
+  "change_details": {
+    "address": "0x0A452",
+    "previous_name": "Idle Ignition Advance Map [SH7058-CONSENSUS] (0x0A452)",
+    "new_name": "[P] AN27 NTC-Indexed 8x8 Control Surface (0x0A452)",
+    "previous_category": "Ignition Timing//Main",
+    "new_category": "Engine Control//Unresolved AN27 NTC-Indexed Control Surfaces",
+    "storage": "8x8 UBYTE",
+    "reader": "sub_22C00 @0xAEE4C",
+    "X_axis": {
+      "address": "0x0F57E",
+      "query": "U8[FFFF85A4]",
+      "domain": "raw/query; fixed-255 writer candidate; alternate writers/freshness unresolved"
+    },
+    "Y_axis": {
+      "address": "0x0F576",
+      "query": "U8[FFFF84BA]",
+      "producer": "AN27 channel 0x1B through 0x0F406 NTC curve; direct output",
+      "display": "raw - 50 degC",
+      "inverse": "degC + 50",
+      "raw_breakpoints": [
+        20,
+        24,
+        32,
+        40,
+        56,
+        72,
+        88,
+        112
+      ],
+      "display_breakpoints_degC": [
+        -30,
+        -26,
+        -18,
+        -10,
+        6,
+        22,
+        38,
+        62
+      ]
+    },
+    "cell_scaling": "Raw_UBYTE (unchanged)",
+    "functional_boundary": "generic multi-curve scheduler state; idle ignition / spark actuator role not established",
+    "evidence": [
+      "CONTROL/WO65056.md",
+      "CONTROL/WO65290.md",
+      "CONTROL/WO90232.md"
+    ]
+  }
+}
