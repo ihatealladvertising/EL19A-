@@ -1,6 +1,6 @@
 # EL19A SH7058 Tunable V16 — Target-Proven Speed-Indexed RPM Threshold Candidate
 
-**Build status:** XML and reader-source derivative built; automated validation pending  
+**Build status:** XML, reader source, exporter, registry, and inbound-reference audit validated  
 **Policy profile:** `dec5-shift` (`CONTROL/DEFINITION_PROGRESS_POLICY.md` §§9–9.5)  
 **Date:** 2026-12-08  
 **Target:** Nissan Versa EL19A / MR18DE / SH7058 / FID `8CMCKRN5` / 1 MiB / big-endian  
@@ -56,14 +56,14 @@ At `sub_49558` (call PC `0x47BB4` from `sub_47B54`):
 
 **Not established:** terminal road-speed-limiter action, injector cut, ignition cut, throttle intervention, or another physical actuator relationship. A consequential consumer of `FFFF1E12.bit3` beyond the state logic in `sub_49558` has not been established in this bounded trace. Accordingly this is a provisional threshold candidate, not a proven VSL map.
 
-## Validation
+## Validation (GitHub Actions, 2026-12-08)
 
-Automated checks are pending for this V16 commit:
-- XML audit against the pinned target ROM and V16 reader source
-- Exporter regression tests
-- Work-order registry validation
+- V16 `xml-audit` against the pinned target ROM and V16 reader source: **356 tables, 365 axes, errors=0, swapped=0, warnings=159, unavailable=0, valid=True** (run `48067218695`).
+- RomRaider XML exporter regression suite: **23 tests PASS** (run `48067218695`).
+- Work-order metadata/registry validation: **PASS** (run `48067218569`).
+- Repository-wide inbound-reference audit: **PASS** (run `48067218472`).
 
-No validation success is claimed until those checks complete.
+The V16 XML and reader-source SHA-256 values above were independently recomputed from the remote readback and match the manifest.
 
 ## Preservation
 
