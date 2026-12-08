@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — publish consumer-first local-worker trace package WO90235–WO90242
+**Purpose:** LOCKED — atomically publish eight independent OPEN / RECORD_ONLY work orders and append their task map/protocol to parent WO90234. Allowed changes are CONTROL/WO90235.md through CONTROL/WO90242.md, CONTROL/WO90234.md and this integration-status gate. No ROM, LST, XML, A2L, calibration manifest, Findings, scanner/index/tooling, protected FIFO, or unrelated work-order changes.
+**Lock acquired:** 2026-12-08 — refreshed main at 6005e18401dfb7fd92805bbdda56e5ffa4be3f99; parent WO90234 verified IN_PROGRESS; prior integration gate explicitly UNLOCKED.
+**State:** LOCKED
+
 **Integrator:** ChatGPT — publish WO90234 C756/C956 +0x606 direct-reference and caller-followthrough V9
 **Purpose:** UNLOCKED — V9 report and WO90234 checkpoint were committed to main and fetched back in full. Evidence report blob 9bed75e2e81e43d9a5b1e4100caed6252bbcdc9c; parent WO blob b850bc9cee2f1b6190e38bb73a5ded0eceb1cd86. Report commit 7ff66829df9b24dc3374d132b6d715c7eede98d8; WO checkpoint commit 32702b6b56a9bb3c80b84fc8ce88c18b3412c726. Readback content matched both authored artifacts. Only the report, parent WO and integration-status gate changed.
 **Evidence report:** EVIDENCE/EL19A_WO90234_PLUS606_DIRECT_XREF_AND_CALLER_FOLLOWTHROUGH_V9.md
