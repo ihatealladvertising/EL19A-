@@ -23,7 +23,7 @@ V2 explicitly supersedes these V1 statements/rows; the old V1 blobs remain in Gi
 This is a sink-side continuation, not a repeat of map geometry, table payload or helper census.
 
 Reused:
-- WO90232 correction V2: Knock Slice X query is highbyte(U16 FFFF8494); Y query is U8 FFFF859A+8 = FFFF85A4. Neither is a Load/RPM alias. EVIDENCE/EL19A_WO90232_AXIS_QUERY_DEPENDENCY_V1.md blob 31747eeb5dc1c6f659973359025a6bec7facb411.
+- WO90232 correction V2: Knock Slice X query is highbyte(U16 FFFF8494); Y query is U8 FFFF859C+8 = FFFF85A4. Neither is a Load/RPM alias. EVIDENCE/EL19A_WO90232_AXIS_QUERY_DEPENDENCY_V1.md blob 31747eeb5dc1c6f659973359025a6bec7facb411.
 - WO90231: no general Q15 or percent scaling; only 0x0CD56 has target-proven raw minus 0x8000 / inverse plus 0x8000 display. 0x11FC4 remains raw. D456/D656 are sequential weighted contributions, not exclusive variants. CONTROL/WO90231.md blob 3678f9b648a53301b5797549ea24f47e9a18bf97.
 - WO65824: exact Knock Slice threshold/sentinel consumers, status and counter effects. CONTROL/WO65824.md blob bd4c50572817d0bd031ecdaec7a54853d51ab065.
 - WO65071: C0D6 direct consumer and FFFF2930 output path. Its full control record was fetched from main and the PCs were re-read in the pinned target LST.
