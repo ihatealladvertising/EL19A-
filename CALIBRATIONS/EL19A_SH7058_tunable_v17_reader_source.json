@@ -1420,6 +1420,24 @@
     "workflow_path": ".github/workflows/el19a-tunable-validation.yml",
     "workflow_scope": "V8-V17",
     "required_target": "VERSA f501.bin",
-    "required_result": "xml-audit errors=0, swapped=0, valid=True; exporter regression and work-order registry validation"
+    "required_result": "xml-audit errors=0, swapped=0, valid=True; exporter regression and work-order registry validation",
+    "retained_progress_checkpoint": {
+      "authority": "main",
+      "work_orders": {
+        "WO90232": "CONTROL/WO90232.md",
+        "WO90233": "CONTROL/WO90233.md",
+        "WO90234": "CONTROL/WO90234.md"
+      },
+      "evidence": [
+        "EVIDENCE/EL19A_WO90232_AXIS_QUERY_DEPENDENCY_V1.md",
+        "EVIDENCE/EL19A_WO90232_FFFF857A_PRODUCER_CLOSURE_V3.md",
+        "EVIDENCE/EL19A_WO90232_0A452_AN27_AXIS_PROMOTION_V1.md",
+        "EVIDENCE/EL19A_WO90233_FUEL_MAF_INJECTOR_DEPENDENCY_V1.md",
+        "EVIDENCE/EL19A_WO90234_KNOCK_AND_CORRECTION_SINK_GRAPH_V1.md",
+        "EVIDENCE/EL19A_WO90234_DOWNSTREAM_STATE_FOLLOWTHROUGH_V2.md",
+        "EVIDENCE/EL19A_WO90234_TRANSITION_DISPATCH_FOLLOWTHROUGH_V3.md"
+      ],
+      "note": "Durable main-branch checkpoints are the source of truth across chat/context resets; incomplete WOs remain IN_PROGRESS."
+    }
   }
 }
