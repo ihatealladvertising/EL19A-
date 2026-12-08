@@ -49,13 +49,13 @@ Workers may claim any `OPEN` (or legacy `RESERVED`) WO regardless of creator or 
 
 All workers have the same execution and publication rights. No worker is confined to its historic slot or ID-allocation lane.
 
-## Active EL19A definition-progress override — Dec 5 Shift (user-directed, 2026-12-05)
+## Active EL19A definition-progress override — Dec 5 Shift (user-directed, 2026-12-05; Two-Tier sync 2026-12-06)
 
-For all definition decisions under the active `dec5-shift` profile, apply [`CONTROL/DEFINITION_PROGRESS_POLICY.md`](DEFINITION_PROGRESS_POLICY.md) **§9 (Dec 5 Shift — Finite-Space & SH7058-Consensus Override)**. To re-implement or execute the prior strict target-proof `pre-dec5-conservative` protocol (§§1–8, `EL19A_release1_conservative_v17.xml`), follow [`CONTROL/DEC5_SHIFT_AND_PROTOCOL_PROFILES.md`](DEC5_SHIFT_AND_PROTOCOL_PROFILES.md). Do not unilaterally strip working `[SH7058-CONSENSUS]` names, scalings, or axes back to `Raw_UBYTE`/`Axis_Raw` while `dec5-shift` is active.
+For all definition decisions under the active `dec5-shift` profile, apply [`CONTROL/DEFINITION_PROGRESS_POLICY.md`](DEFINITION_PROGRESS_POLICY.md) **§9 (Dec 5 Shift — Finite-Space & SH7058-Consensus Override)** and **§9.5 (Two-Tier Execution & Anti-Drift Rules)**. To re-implement or execute the prior strict target-proof `pre-dec5-conservative` protocol (§§1–8, `EL19A_release1_conservative_v17.xml`), follow [`CONTROL/DEC5_SHIFT_AND_PROTOCOL_PROFILES.md`](DEC5_SHIFT_AND_PROTOCOL_PROFILES.md). Do not unilaterally strip working `[SH7058-CONSENSUS]` names, scalings, or axes back to `Raw_UBYTE`/`Axis_Raw` while `dec5-shift` is active.
 
-Keep structural status, semantic confidence and practical tuneability separate as metadata—never as a gate blocking useful display. Where target firmware proves structure and convergent **same-architecture SH7058** signals (`23710-EE310`, `23710-8W83B`, `23710-EL13A`, `CF48D`, `64811000p2_m.a2l`, `RFCC_2XHK19BDF1.a2l`, `STAGE3_EL19A_UNIFIED_LEADS`) align with compatible arithmetic, emit usable names, `COMPU_METHOD` scalings, and axes under explicit `[SH7058-CONSENSUS]` / `[P]` tags. Prohibit cross-architecture M4R EMS3110 shape-only transfers (`id_knks_thd_add`).
+Keep structural status, semantic confidence and practical tuneability separate as metadata—never as a gate blocking useful display. Where target firmware proves structure and convergent **same-architecture SH7058** signals (`23710-EE310`, `23710-8W83B`, `23710-EL13A`, `CF48D`, `64811000p2_m.a2l`, `RFCC_2XHK19BDF1.a2l`, `STAGE3_EL19A_UNIFIED_LEADS`) align with compatible arithmetic, emit usable names, `COMPU_METHOD` scalings, and axes under explicit `[SH7058-CONSENSUS]` / `[P]` tags inside Tier-B XML WOs (`WO90220`–`WO90223` → `EL19A_SH7058_tunable_v8.xml`), while leaving Tier-A local-agent micro-WOs (`WO90146`–`WO90219`) `OPEN`/`RECORD_ONLY` with no XML changes. Prohibit cross-architecture M4R EMS3110 shape-only transfers (`id_knks_thd_add`).
 
-A work order can stop at its own unresolved evidence boundary; that does not stop definition production or finite-space elimination. Record the boundary, propagate verified 1-hop `sub_20DCE` snapshot bank mirrors (`FFFF85C4->859C`, `FFFF8534->84D4`, `FFFF84A4->849A`), and move immediately to high-payoff Fuel/Ignition/VTC/ETC sinks or `EL19A` vs `8W83B`/`EL13A` diffs.
+A work order can stop at its own unresolved evidence boundary; that does not stop definition production or finite-space elimination. Record the boundary, propagate verified 1-hop `sub_20DCE` snapshot bank mirrors (`FFFF85C4->859C`, `FFFF8534->84D4`, `FFFF84A4->849A`), and move immediately to high-payoff Fuel/Ignition/VTC/ETC/Limiter sinks or `EL19A` vs `8W83B`/`EL13A` diffs. Halt `WO90092`-style cold-start reset, ATU interrupt-priority, or SCI diagnostic-parser deep dives unless a tuning table's axis is directly blocked by them.
 
 ## Dual-deliverable ROM engineering objective
 
@@ -118,12 +118,12 @@ A table should be described as **practically tuneable** only when the intended o
 
 ### Efficient work-order rules
 
-- Keep WOs bounded and reusable; batch related structures when one method answers them, and avoid one WO per address by default.
+- Keep **Tier-A local-agent micro-WOs** (`WO90146`–`WO90219`, per-surface `RECORD_ONLY` traces processed continuously by local agents) intact and `OPEN`/claimable; do not close, cancel, or duplicate them in ChatGPT. At the same time, ChatGPT/integrator runs **Tier-B subsystem & XML integration batches** (`WO90220`–`WO90223` → `EL19A_SH7058_tunable_v8.xml`) without copying Tier-A `"No XML changes"` into Tier-B XML work orders.
 - Do not create filler or maintain a fixed queue depth. Create work only where there is a distinct payoff and a real dependency or available worker.
 - Route routine extraction/caller/reader tasks to whichever worker is available and capable; do not reserve such work to one slot.
 - Do not use FIFO or one-task-per-lane limits. A WO can have only one active claim because its status changes to `IN_PROGRESS`; independent WOs may be executed in parallel by available workers.
 
-The 1D scalar/limiter sweep over `0x7800–0x9B00` remains complete under WO65090. Do not repeat it. Likewise, do not open repetitive micro-WOs on documented dead ends (`EVIDENCE/outside_investigation_blocker_hints.md`): double-scaled `w`/`l` displacements in `EVIDENCE/WO65118_ram_byte_bit_xref.tsv` (`4,822/22,308` rows), `off_808B4` out-of-bounds slots (`> 0xC5`), `0xFFFF1800` Flash-buffer vs struct-base confusion, or `EM43A` Q4 `0xFF` padding (`0xC8000..0xFFFFF`). Reuse existing reader indexes, helper crosswalks, `sub_20DCE` snapshot mirrors, `EL19A` vs `8W83B`/`EL13A` diffs, Findings records, and prior bounded negatives.
+The 1D scalar/limiter sweep over `0x7800–0x9B00` remains complete under WO65090. Do not repeat it. Likewise, do not open repetitive micro-WOs or deep dives on cold-start reset/ATU-interrupt/SCI-protocol paths (`WO90092`-style) or documented dead ends (`EVIDENCE/outside_investigation_blocker_hints.md`): double-scaled `w`/`l` displacements in `EVIDENCE/WO65118_ram_byte_bit_xref.tsv` (`4,822/22,308` rows), `off_808B4` out-of-bounds slots (`> 0xC5`), `0xFFFF1800` Flash-buffer vs struct-base confusion, or `EM43A` Q4 `0xFF` padding (`0xC8000..0xFFFFF`). Reuse existing reader indexes, helper crosswalks, `sub_20DCE` snapshot mirrors, `EL19A` vs `8W83B`/`EL13A` diffs, Findings records, and prior bounded negatives.
 
 ## Findings and reconciliation — proportionate, not ceremonial
 

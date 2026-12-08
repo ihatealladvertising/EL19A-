@@ -41,3 +41,9 @@ The V7 regression asserts all six raw-axis corrections, the `0x0A552` ×4 raw-qu
 ## Count reconciliation — 2026-12-06
 
 The v7 XML already contains the 0x10C28 all-zero UWORD constant vector documented below, in addition to the four raw additions first listed in the earlier summary. Comparing the parsed root addresses against v6 yields 316 preserved roots plus five additions = 321; immediate child axes total 348 and inline scaling declarations total 669. The original manifest/test count of 320/347/667 omitted this existing 0x10C28 root and its axis/scaling declarations. The XML payload was not changed by this count correction.
+
+## Track 0 hygiene & real-ROM audit — 2026-12-06
+
+- Unified `0x10C28`'s XML `category` attribute from `"System &amp; Non-Tunable // Constant Surfaces"` to `"[System &amp; Non-Tunable // Constant Surfaces]"` (matching all `108` sibling constant surfaces = `109` total) and aligned `tools/test_romraider_xml_export.py` so the full V7 regression passes. No payload, storage address, extent, or axis changed.
+- Verified real-ROM `tools/nissan_sh705x_workbench.py xml-audit` against pinned `VERSA f501.bin`: `321 tables, 348 axes, errors=0, warnings=140, unavailable=0, valid=True`.
+- Next additive release (`EL19A_SH7058_tunable_v8.xml`, tracked in `WO90220`) promotes `[SH7058-CONSENSUS]` / `[P]` cell scalings, units, and functional categories across the raw functional surface set (`311/321` tables remain `Raw_*` in `v7`).

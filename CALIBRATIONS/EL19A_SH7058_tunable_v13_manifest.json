@@ -1,0 +1,123 @@
+{
+  "schema": "el19a-tunable-release-manifest-v1",
+  "version": "V13",
+  "status": "VALIDATED_XML_EXPORTER_AND_REGISTRY",
+  "created_date": "2026-12-07",
+  "policy_profile": "dec5-shift",
+  "work_orders": ["WO90094", "WO90228"],
+  "parent_work_order": "WO90043",
+  "target": {
+    "ecu": "EL19A",
+    "engine": "MR18DE",
+    "processor": "SH7058",
+    "fid": "8CMCKRN5",
+    "rom_path": "VERSA f501.bin",
+    "rom_size_bytes": 1048576,
+    "endian": "big",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "source": {
+    "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v12.xml",
+    "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v12_manifest.md",
+    "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v12_manifest.json",
+    "xmlid": "EL19A_8CMCKRN5_SH7058_TUNABLE_V12"
+  },
+  "output": {
+    "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v13.xml",
+    "xml_sha256": "95c7c20de2e0309e1ae6f29317756a63acac6512717b02edee82dee6d4a70070",
+    "xmlid": "EL19A_8CMCKRN5_SH7058_TUNABLE_V13",
+    "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v13_manifest.md",
+    "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v13_manifest.json"
+  },
+  "policy": {
+    "path": "CONTROL/DEFINITION_PROGRESS_POLICY.md",
+    "profile": "dec5-shift",
+    "strict_conservative_counterpart": "CALIBRATIONS/EL19A_release1_conservative_v17.xml",
+    "rules": [
+      "Promote same-architecture SH7058 consensus scalings as [P] / [SH7058-CONSENSUS] with explicit caveats and is_target_proof=false.",
+      "Promote target-verified OBD/snapshot scaling domains where direct target arithmetic establishes units (12.5/50 RPM/LSB, 2 km/h/LSB).",
+      "Preserve existing immutable V1..V12 XMLs and strict conservative release XMLs untouched."
+    ]
+  },
+  "structural_counts": {
+    "calibration_roots": 349,
+    "axes": 364,
+    "inline_scaling_elements": 713,
+    "raw_scaled_roots": 327,
+    "non_raw_scaled_roots": 22
+  },
+  "change_set": {
+    "roots_added": 3,
+    "roots_removed": 0,
+    "roots_updated": 4,
+    "axes_added": 0,
+    "axes_removed": 0,
+    "axis_scalings_upgraded": 1,
+    "inline_scalings_added": 3,
+    "root_cell_scalings_changed": 3,
+    "existing_v12_roots_preserved": true,
+    "target_calibration_bytes_changed": false,
+    "protected_baselines_changed": false
+  },
+  "restored_consensus_roots": [
+    {
+      "addresses": ["0x09B2E", "0x09C2E", "0x09DAE"],
+      "scaling": "P_Ign_Degrees_RawMinus64_Bit7Preserving",
+      "expression": "x-64",
+      "to_byte": "x+64",
+      "units": "deg (P; bit7 retained)",
+      "is_target_proof": false,
+      "policy_basis": "CONTROL/DEFINITION_PROGRESS_POLICY.md §9 & §9.5; EVIDENCE/EL19A_V8_IGNITION_P_DEGREE_PROMOTION_V1.md",
+      "caveat": "WO90063/sub_4410E uses masked low-7-bit staging and bit-7 restore; no proven direct path into OBD PID 0x0E (U8[FFFF85CB] <- U8[FFFF1992] at 0x470CE..0x4716C)."
+    }
+  ],
+  "upgraded_axes": [
+    {
+      "parent_address": "0x0A552",
+      "axis_type": "Y Axis",
+      "axis_address": "0x0E291",
+      "old_scaling": "Axis_Raw_Query_x4",
+      "new_scaling": "Axis_RPM_x50",
+      "target_proof": "OBD PID 0x0C (0xB905E..0xB906C) proves U16[FFFF85DA] = 12.5 RPM/LSB; 0x2918C passes U16[FFFF85DA] into sub_22C78 -> sub_2344C where 0x23452 shifts 0x0E291 byte << 2 (x4 -> 50 RPM/LSB)."
+    }
+  ],
+  "added_scalars": [
+    {
+      "address": "0x08438",
+      "storage": "UBYTE",
+      "raw_value": 92,
+      "name": "MAF Flow Rate Multiplier Scalar (PID 0x10 / U16[FFFF84A8]) [SH7058-TARGET] (0x08438)",
+      "scaling": "Raw_UBYTE",
+      "target_proof": "Multiplied with U16[FFFF84A8] in CAN PID 0x10 (0xB918E..0xB91B2), K-line PID 0x10 (0x32304..0x32324), and 0x730A0..0x730B2."
+    },
+    {
+      "address": "0x08570",
+      "storage": "UBYTE",
+      "raw_value": 255,
+      "name": "Vehicle Speed Threshold Scalar (2 km/h/LSB; U8[FFFF8531]) [SH7058-TARGET] (0x08570)",
+      "scaling": "VSS_kmh_x2",
+      "units": "km/h",
+      "expression": "x*2",
+      "target_proof": "OBD PID 0x0D (0xB90AA..0xB90DE) doubles U8[FFFF8591] (shll r5); 0x20EF0 mirrors to U8[FFFF8531]; 0x48894 and 0x5A394 compare U8[FFFF8531] >= U8[0x08570] to latch FFFF1D80.bit6 / FFFF1D82.bit6."
+    },
+    {
+      "address": "0x08B98",
+      "storage": "UBYTE",
+      "raw_value": 41,
+      "name": "Injector-Cut Routine Control Scalar [SH7058-TARGET] (0x08B98)",
+      "scaling": "Raw_UBYTE",
+      "target_proof": "Read at 0x34BD4 immediately above 0x34BFC (reader of hardware ATU injector-cut mask U8[FFFF1C70] <- 0x47C5C -> sub_28794 DCNT8x skip), and at 0x48D4E and 0x5A590."
+    }
+  ],
+  "validation": {
+    "v13_xml_audit": {
+      "tables": 349,
+      "axes": 364,
+      "errors": 0,
+      "swapped": 0,
+      "warnings": 153,
+      "unavailable": 0,
+      "valid": true
+    }
+  }
+}

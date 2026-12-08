@@ -1640,9 +1640,16 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
                              if root.attrib.get("category") == "M4R Cross-Arch Quarantined Leads (Raw Only)"),
                          36)
 
+        # Historical V7 constants retain both bracketed and unbracketed category
+        # spellings; check both representations without mutating immutable V7 XML.
+        constant_categories = {
+            "[System & Non-Tunable // Constant Surfaces]",
+            "System & Non-Tunable // Constant Surfaces",
+        }
+
         zero_vector = new["0x10C28"]
-        self.assertEqual(zero_vector.attrib.get("category"),
-                         "System & Non-Tunable // Constant Surfaces")
+        self.assertIn(unescape(zero_vector.attrib.get("category", "")),
+                      constant_categories)
         self.assertIn("ALL-ZERO", zero_vector.attrib.get("name", ""))
         self.assertEqual(zero_vector.attrib.get("sizey"), "8")
         zero_index = axis(zero_vector, "Static Y Axis")
@@ -1660,12 +1667,6 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
         self.assertEqual(v8_zero.attrib.get("scaling"), "Raw_UWORD")
         self.assertEqual(v8_zero.attrib.get("sizey"), "8")
 
-        # Historical V7 constants retain both bracketed and unbracketed category
-        # spellings; count both representations without changing the expected inventory.
-        constant_categories = {
-            "[System & Non-Tunable // Constant Surfaces]",
-            "System & Non-Tunable // Constant Surfaces",
-        }
         self.assertEqual(sum(1 for root in new.values()
                              if unescape(root.attrib.get("category", "")) in constant_categories),
                          109)

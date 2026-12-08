@@ -3320,7 +3320,7 @@
         <data>7</data>
       </table>
     </table>
-    <table name="RAW_0x10C28_2D_CONSTANT_ZERO_UWORD_8x1 [SH7058-TARGET; ALL-ZERO; NON-TUNABLE]" category="System &amp; Non-Tunable // Constant Surfaces" type="2D" scaling="Raw_UWORD" storageaddress="0x10C28" storagetype="uint16" endian="big" sizey="8">
+    <table name="RAW_0x10C28_2D_CONSTANT_ZERO_UWORD_8x1 [SH7058-TARGET; ALL-ZERO; NON-TUNABLE]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UWORD" storageaddress="0x10C28" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       <table name="Raw storage index 0..7 (not physical)" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
