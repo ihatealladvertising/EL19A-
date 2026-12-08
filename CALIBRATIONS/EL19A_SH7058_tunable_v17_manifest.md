@@ -51,7 +51,7 @@ WO65290 traces the 0x0A452 result into generic multi-curve scheduler staging, in
 
 ## Validation
 
-Automated validation for V17 is pending. V16's previously recorded validation remains historical and is not a V17 pass. V17 must pass:
+Automated validation for V17 is pending. The V8–V17 workflow now includes the V17 pinned-ROM audit; its run result has not yet been confirmed by this session. V16's previously recorded validation remains historical and is not a V17 pass. V17 must pass:
 - pinned-ROM `xml-audit` with errors=0, swapped=0, valid=True;
 - `python3 -m unittest tools/test_romraider_xml_export.py`;
 - `python3 tools/wo_registry.py validate`;
