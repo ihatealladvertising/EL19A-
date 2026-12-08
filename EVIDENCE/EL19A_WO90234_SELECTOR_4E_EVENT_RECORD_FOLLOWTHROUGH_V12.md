@@ -35,14 +35,14 @@ The routine also:
 - checks FFFFA160 bits 0x20, 0x02 and 0x40 under the event path gates;
 - on the qualified branch, sets bit 0x02 in FFFFA160 and calls sub_8085E with R4=0x4E;
 - later sets bit 0x20 in FFFFA160, invokes sub_80884, sets bit 0x02 and clears bit 0x40 in the record byte;
-- writes the I V E C T 1 token to the record's first byte at FFFFA074+0xEA = FFFA15E (PC 0x72B56).
+- writes the I V E C T 1 token to the record's first byte at FFFFA074+0xEA = FFFFA15E (PC 0x72B56).
 
 ### 3.1 sub_8085E branch
 
 When the record gates permit the call, sub_8085E:
 - ORs bit 0x08 into FFFFA160;
 - ORs bit 0x40 into FFFFA160;
-- writes byte 1 to FFFFA378+0xB18 = FFFFAF90.
+- writes byte 1 to FFFFA378+0xB18 = FFFFAD90.
 
 The later sub_72A2A path clears bit 0x40 from FFFFA160 at PC 0x72B4E. Preserve the intermediate set and later clear as separate operations; do not infer a persistent final bit from the first store alone.
 
@@ -79,7 +79,7 @@ FFFF2150+0xB42
 -> descriptor pointer dword_13780[0x4E] = 0x11678
 -> descriptor UWORD 0x43E3
 -> sub_72A2A
--> FFFFA160 event-record byte, FFFF351C status byte, conditional FFFFAF90 / FFFFADCE writes, and conditional sub_72E44 stores.
+-> FFFFA160 event-record byte, FFFF351C status byte, conditional FFFFAD90 / FFFFADCE writes, and conditional sub_72E44 stores.
 
 The separate sub_68CD0 and sub_98F7E readers of +0xB42 remain as recorded in V11.
 
@@ -89,6 +89,6 @@ The separate sub_68CD0 and sub_98F7E readers of +0xB42 remain as recorded in V11
 
 **Not proved:** DTC number/name, sensor identity, physical event class, knock/cam/torque interpretation, external output, diagnostic protocol semantics, or whether the event-record bits persist beyond later managers.
 
-**Remaining:** sub_72E44's later state/record stores and any concrete later consumers of FFFFA160, FFFFAF90, FFFFADCE, FFFF3514/351C, FFFF2150+0x2A0 and the FFFFB4A8 fields. These are separate bounded tasks; do not infer physical semantics from selector 0x4E or descriptor 0x43E3.
+**Remaining:** sub_72E44's later state/record stores and any concrete later consumers of FFFFA160, FFFFAD90, FFFFADCE, FFFF3514/351C, FFFF2150+0x2A0 and the FFFFB4A8 fields. These are separate bounded tasks; do not infer physical semantics from selector 0x4E or descriptor 0x43E3.
 
 No XML, ROM, LST, A2L or calibration scaling was changed. WO90234 remains IN_PROGRESS.
