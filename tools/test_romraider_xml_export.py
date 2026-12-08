@@ -1753,6 +1753,102 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
         )
         self.assertTrue(strict["valid"], strict["errors"])
 
+    def test_tunable_v15_axis_orientation_and_physical_domains(self) -> None:
+        root_dir = Path(__file__).resolve().parent.parent
+        v14_path = root_dir / "CALIBRATIONS" / "EL19A_SH7058_tunable_v14.xml"
+        v15_path = root_dir / "CALIBRATIONS" / "EL19A_SH7058_tunable_v15.xml"
+        v15_rs_path = root_dir / "CALIBRATIONS" / "EL19A_SH7058_tunable_v15_reader_source.json"
+        rom_path = root_dir / "VERSA f501.bin"
+
+        v14_text = v14_path.read_text(encoding="utf-8")
+        v15_text = v15_path.read_text(encoding="utf-8")
+
+        strict = rxml.validate_romraider_xml(
+            v15_text, rom_size=1048576, require_complete_axes=True,
+            require_inline_scaling=True,
+        )
+        self.assertTrue(strict["valid"], strict["errors"])
+
+        v15_rs_bytes = v15_rs_path.read_bytes()
+        audit = rxml.audit_romraider_xml(
+            v15_text,
+            rom_bytes=rom_path.read_bytes(),
+            reader_source=json.loads(v15_rs_bytes.decode("utf-8")),
+            reader_source_sha256=hashlib.sha256(v15_rs_bytes).hexdigest(),
+        )
+        self.assertTrue(audit["valid"], audit["errors"])
+        self.assertEqual(audit["summary"]["unavailable_count"], 0)
+        self.assertEqual(audit["summary"]["error_count"], 0)
+        self.assertEqual(audit["summary"]["table_count"], 356)
+        self.assertEqual(audit["summary"]["axis_count"], 365)
+        self.assertEqual(audit["summary"]["axis_non_monotonic_count"], 0)
+        self.assertEqual(audit["summary"]["orientation_counts"].get("swapped", 0), 0)
+        self.assertEqual(audit["summary"]["orientation_counts"].get("consistent", 0), 137)
+
+        v14_rom = ET.fromstring(v14_text).find("./rom")
+        v15_rom = ET.fromstring(v15_text).find("./rom")
+        self.assertIsNotNone(v14_rom)
+        self.assertIsNotNone(v15_rom)
+        self.assertEqual(v15_rom.findtext("./romid/xmlid"), "EL19A_8CMCKRN5_SH7058_TUNABLE_V15")
+
+        r14 = {t.attrib["storageaddress"]: t for t in v14_rom.findall("./table")}
+        r15 = {t.attrib["storageaddress"]: t for t in v15_rom.findall("./table")}
+        self.assertEqual(set(r14), set(r15))
+
+        def axis_map(node):
+            return {a.attrib.get("type"): a for a in node.findall("./table")}
+
+        expected_swaps = {
+            "0x0A342": ("0x0DFFA", "0x0DFF2"),
+            "0x0B756": ("0x0FD3C", "0x0FCFC"),
+            "0x0B956": ("0x0FDAC", "0x10994"),
+            "0x0C3D6": ("0x0FE10", "0x0FE20"),
+            "0x0C756": ("0x0FCDC", "0x0FCBC"),
+            "0x0C956": ("0x0FCDC", "0x0FCBC"),
+            "0x0D456": ("0x1133A", "0x0F6F2"),
+            "0x0D656": ("0x1133A", "0x0F6F2"),
+            "0x119C4": ("0x129AE", "0x1298E"),
+            "0x11BC4": ("0x129AE", "0x1298E"),
+            "0x121C4": ("0x12E18", "0x128DE"),
+            "0x123C4": ("0x12E18", "0x128DE"),
+        }
+        for addr, (x_addr, y_addr) in expected_swaps.items():
+            am = axis_map(r15[addr])
+            self.assertEqual(am["X Axis"].attrib.get("storageaddress"), x_addr, addr)
+            self.assertEqual(am["Y Axis"].attrib.get("storageaddress"), y_addr, addr)
+
+        # Un-inverted 0x0C0D6 axis names
+        c0d6 = axis_map(r15["0x0C0D6"])
+        self.assertEqual(c0d6["X Axis"].attrib.get("storageaddress"), "0x0FBF0")
+        self.assertIn("X Axis Raw @ 0x0FBF0", c0d6["X Axis"].attrib.get("name", ""))
+        self.assertEqual(c0d6["Y Axis"].attrib.get("storageaddress"), "0x0FB02")
+        self.assertIn("Y Axis Raw @ 0x0FB02", c0d6["Y Axis"].attrib.get("name", ""))
+
+        # Promoted RPM / Load / VSS / AN27 ECT scalings
+        self.assertEqual(axis_map(r15["0x0A342"])["Y Axis"].attrib.get("scaling"), "Axis_RPM_x50")
+        self.assertEqual(axis_map(r15["0x10984"])["Y Axis"].attrib.get("scaling"), "Axis_RPM_x12p5")
+        self.assertEqual(axis_map(r15["0x14EE2"])["Y Axis"].attrib.get("scaling"), "Axis_RPM_x25")
+        self.assertEqual(axis_map(r15["0x0AB22"])["X Axis"].attrib.get("scaling"), "Axis_Load_Pct_0p78125")
+        self.assertEqual(axis_map(r15["0x0A652"])["X Axis"].attrib.get("scaling"), "Axis_Load_Pct_x0p390625_U8_P")
+        self.assertEqual(axis_map(r15["0x0AC12"])["X Axis"].attrib.get("scaling"), "Axis_Load_Pct_x0p390625_U8_P")
+        self.assertEqual(axis_map(r15["0x0E828"])["Static Y Axis"].attrib.get("scaling"), "Axis_Load_Pct_x0p390625_P")
+        self.assertEqual(axis_map(r15["0x0EA4C"])["Static Y Axis"].attrib.get("scaling"), "Axis_VSS_Kmh_x0p5")
+        self.assertEqual(axis_map(r15["0x0EA90"])["Static Y Axis"].attrib.get("scaling"), "Axis_Temp_C_from_AN27_ECT_x0p15625_plus80")
+        self.assertEqual(axis_map(r15["0x0ED64"])["Static Y Axis"].attrib.get("scaling"), "Axis_Temp_C_from_AN27_ECT_x0p625_minus40")
+        self.assertEqual(axis_map(r15["0x100BE"])["Static Y Axis"].attrib.get("scaling"), "Axis_Temp_C_from_AN27_ECT_u16_shll8")
+        self.assertEqual(axis_map(r15["0x0E924"])["Static Y Axis"].attrib.get("scaling"), "Axis_Temp_C_from_AN31_NTC2_x0p625_minus40_P")
+        # 0x10FFA computed clamped query must remain raw
+        self.assertEqual(axis_map(r15["0x10FFA"])["Static Y Axis"].attrib.get("scaling"), "Raw_UWORD")
+
+        # No inline scaling name may disagree on storagetype across the XML
+        seen_types = {}
+        for sc in v15_rom.findall(".//table/scaling"):
+            name = sc.attrib["name"]
+            st = (sc.attrib["storagetype"], sc.attrib["expression"])
+            if name in seen_types:
+                self.assertEqual(seen_types[name], st, name)
+            seen_types[name] = st
+
 
 if __name__ == "__main__":
     unittest.main()

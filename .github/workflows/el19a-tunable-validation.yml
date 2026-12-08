@@ -1,4 +1,4 @@
-name: EL19A Tunable V8-V14 Validation
+name: EL19A Tunable V8-V15 Validation
 
 on:
   push:
@@ -7,8 +7,10 @@ on:
       - "CALIBRATIONS/EL19A_SH7058_tunable_v*.xml"
       - "CALIBRATIONS/EL19A_SH7058_tunable_v*_manifest.*"
       - "CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v15_reader_source.json"
       - "CONTROL/WO902*.md"
       - "EVIDENCE/EL19A_WO90*_TRACE_V1.md"
+      - "EVIDENCE/EL19A_V15_*.md"
       - "tools/nissan_sh705x_workbench.py"
       - "tools/romraider_xml_export.py"
       - "tools/test_romraider_xml_export.py"
@@ -21,8 +23,10 @@ on:
       - "CALIBRATIONS/EL19A_SH7058_tunable_v*.xml"
       - "CALIBRATIONS/EL19A_SH7058_tunable_v*_manifest.*"
       - "CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v15_reader_source.json"
       - "CONTROL/WO902*.md"
       - "EVIDENCE/EL19A_WO90*_TRACE_V1.md"
+      - "EVIDENCE/EL19A_V15_*.md"
       - "tools/nissan_sh705x_workbench.py"
       - "tools/romraider_xml_export.py"
       - "tools/test_romraider_xml_export.py"
@@ -313,6 +317,39 @@ jobs:
         with:
           name: el19a-v14-xml-audit
           path: ${{ runner.temp }}/el19a-v14-xml-audit.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Audit V15 XML against pinned EL19A target and normalized V15 reader map
+        run: >
+          python3 tools/nissan_sh705x_workbench.py xml-audit
+          --xml CALIBRATIONS/EL19A_SH7058_tunable_v15.xml
+          --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin"
+          --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v15_reader_source.json
+          --json-out "$RUNNER_TEMP/el19a-v15-xml-audit.json"
+      - name: Enforce V15 errors=0, swapped=0, valid=True
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          audit_path = Path(os.environ["RUNNER_TEMP"]) / "el19a-v15-xml-audit.json"
+          doc = json.loads(audit_path.read_text(encoding="utf-8"))
+          summary = doc["summary"]
+          swapped = summary.get("orientation_counts", {}).get("swapped", 0)
+          errors = summary["error_count"]
+          valid = doc["valid"]
+          print(f"v15_errors={errors} v15_swapped={swapped} v15_valid={valid}")
+          assert errors == 0, f"V15 XML audit reported {errors} errors"
+          assert swapped == 0, f"V15 XML audit reported {swapped} swapped objects"
+          assert valid is True, "V15 XML audit did not report valid=True"
+          PY
+      - name: Upload V15 XML audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v15-xml-audit
+          path: ${{ runner.temp }}/el19a-v15-xml-audit.json
           if-no-files-found: warn
           retention-days: 30
       - name: Run RomRaider XML exporter regression tests
