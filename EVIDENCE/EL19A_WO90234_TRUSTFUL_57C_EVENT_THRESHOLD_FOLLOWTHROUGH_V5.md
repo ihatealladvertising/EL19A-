@@ -121,7 +121,7 @@ The dispatcher therefore updates event-record and FFFFA378 status state. The 0x1
 ## 5. Conditional sub_72E44 record construction for these four events
 
 sub_722FE has two conditional call sites for sub_72E44, at 0x72368 and 0x723C2. Their call arguments are:
-- R4 = 0 (delay slot loads IVE​​CT1/zero);
+- R4 = 0 (delay slot loads IVECT1/zero);
 - R5 = event ID in R14.
 
 The calls are gated by FFFFB5E6+9 and FFFFB605 flags; do not assume that sub_72E44 runs on every invocation.
@@ -138,7 +138,7 @@ If one of these calls is reached, sub_72E44 uses the event descriptor row to:
   - 0xAE -> 0x0123
   - 0xAF -> 0x0122.
 
-FF​​FFB4A8 is a fixed working structure; it is not an event-indexed FFFFA074+3×event record.
+FFFFB4A8 is a fixed working structure; it is not an event-indexed FFFFA074+3×event record.
 
 The sub_722FE special descriptor check at 0x723DA–0x723E4 compares row+4 with 0x300. None of these four row+4 values equals 0x300, so that specific 0x300 override path is not selected.
 
