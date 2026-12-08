@@ -48,7 +48,7 @@ The reader block around 0x77C90 uses sub_22DA8 with the V16 / WO90232 axis contr
 - Both query dimensions remain raw. FFFF8494 is a periodic shadow of A552-derived FFFF8496; it is not a generic Load alias. FFFF85A4 has evidence of a fixed-0xFF writer, but alternate writers and runtime precedence remain unresolved.
 
 The three data lookups are not a three-way common output:
-- 0x0B212 is always read at 0x77CAA. Its UBYTE result is stored at FFFF2150+0x720 (numeric FFFF2870).
+- 0x0B212 has a separate lookup callsite at 0x77CAA. Its UBYTE result is stored at FFFF2150+0x720 (numeric FFFF2870). This checkpoint establishes the callsite and destination, not that every runtime execution reaches it.
 - A selector at GBR+0xFC.bit1 chooses 0x0B012 at 0x77CC8 or 0x0B112 at 0x77CE2. These alternative UBYTE results share FFFF2150+0x721 (numeric FFFF2871).
 - Thus B012 and B112 are selector alternatives; B212 has its own result slot and path.
 
