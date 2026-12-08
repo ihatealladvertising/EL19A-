@@ -29,7 +29,7 @@ The FFFF857A byte is used as a raw second query in:
 - 0x0A552: its two call contexts use the same X-query byte, while the Y query is U16 FFFF85DA with helper-specific ×4 breakpoint comparison.
 - Additional consumers are documented in WO90228 V7 / EVIDENCE/EL19A_WO90228_RESIDUAL_ENDPOINTS_V7.md; reuse those exact first-consumer boundaries rather than repeating a new xref census.
 
-For the 0x0A342 caller, the first query U16 FFFF85DA is itself timer-capture-derived (min(U16[FFFF8596] >> 6, 255)) and must not be relabelled RPM without a target physical conversion. The Y display in older releases is a same-architecture working convention only where another independent RPM PID path proves it; the 0x37BF8 FFFF85DA path has its own timer-capture lineage and WO64841 cautions it is not proven RPM.
+For the 0x0A342 caller, the first query U16 FFFF85DA is timer-capture-derived (min(U16[FFFF8596] >> 6, 255)). The older WO64841 report correctly recorded that its RPM meaning was not yet established at that time. WO90228 Checkpoint V8 subsequently supplied the independent target OBD Mode 01 PID 0x0C proof: the handler at 0xB905E..0xB906C computes FFFF85DA × 50 in SAE 0.25 RPM/LSB encoding, proving FFFF85DA = 12.5 RPM/LSB. Thus the producer is timer-capture-based and the physical RPM scale is now target-proven; retain the existing RPM axis treatment on A342/A552.
 
 ## 3. Definition disposition
 
@@ -47,3 +47,7 @@ For the 0x0A342 caller, the first query U16 FFFF85DA is itself timer-capture-der
 5. Audit the forward/inverse ECT axis formula before a successor XML write.
 
 **Disposition:** FFFF857A's producer is now CLOSED as a raw timer/state-derived lookup output. WO90232 remains IN_PROGRESS; no global axis or consumer completeness claim is made.
+
+## Correction V3.1 — later PID 0x0C proof supersedes older RPM caveat
+
+WO64841's 2026-11-16 statement that FFFF85DA lacked a target RPM conversion was superseded by WO90228 Checkpoint V8 (2026-12-07). The target OBD Mode 01 PID 0x0C handler at 0xB905E..0xB906C encodes FFFF85DA × 50 in SAE 0.25 RPM/LSB, proving FFFF85DA = 12.5 RPM/LSB. Its timer-capture ancestry remains true; the later PID proof resolves its physical domain. This correction preserves, rather than discards, the exact producer lineage.
