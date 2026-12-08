@@ -1,0 +1,232 @@
+{
+  "schema": "el19a-tunable-release-manifest-v1",
+  "version": "V16",
+  "status": "BUILT_PENDING_AUTOMATED_VALIDATION",
+  "created_date": "2026-12-08",
+  "policy_profile": "dec5-shift",
+  "work_orders": [
+    "WO90228"
+  ],
+  "parent_work_order": "WO90043",
+  "target": {
+    "ecu": "EL19A",
+    "engine": "MR18DE",
+    "processor": "SH7058",
+    "fid": "8CMCKRN5",
+    "rom_path": "VERSA f501.bin",
+    "rom_size_bytes": 1048576,
+    "endian": "big",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "source": {
+    "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v15.xml",
+    "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v15_manifest.md",
+    "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v15_manifest.json",
+    "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v15_reader_source.json",
+    "xmlid": "EL19A_8CMCKRN5_SH7058_TUNABLE_V15"
+  },
+  "output": {
+    "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v16.xml",
+    "xml_sha256": "6dea6ead268b281227dbc1d0bf41b69f1745f08c6e29b607e7418c6ec876a5ad",
+    "xmlid": "EL19A_8CMCKRN5_SH7058_TUNABLE_V16",
+    "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v16_reader_source.json",
+    "reader_source_sha256": "c89b7c2f977fa608e86e98dd55844ab62d3795ce8eeefa0ede87f79f625126c9",
+    "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v16_manifest.md",
+    "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v16_manifest.json"
+  },
+  "policy": {
+    "path": "CONTROL/DEFINITION_PROGRESS_POLICY.md",
+    "profile": "dec5-shift",
+    "strict_conservative_counterpart": "CALIBRATIONS/EL19A_release1_conservative_v17.xml",
+    "rules": [
+      "Promote 0x0F0B2 from M4R cross-architecture quarantine to a target-backed provisional vehicle-speed-indexed engine-speed threshold using direct target callsite arithmetic.",
+      "Cell conversion is UBYTE x2 into U16 engine-speed counts at 12.5 RPM/LSB; display is 25 RPM per stored UBYTE count.",
+      "Retain the physical VSS axis from V15; do not claim a terminal road-speed limiter, injector cut, or actuator relationship from the internal FFFF1E12.bit3 state alone.",
+      "No M4R semantics or units transferred."
+    ]
+  },
+  "structural_counts": {
+    "calibration_roots": 356,
+    "axes": 365,
+    "inline_scaling_elements": 722,
+    "raw_scaled_roots": 329,
+    "non_raw_scaled_roots": 27,
+    "raw_axes": 311,
+    "non_raw_axes": 54
+  },
+  "change_set": {
+    "roots_added": 0,
+    "roots_removed": 0,
+    "roots_updated": 1,
+    "axes_added": 0,
+    "axes_removed": 0,
+    "axes_swapped_3d": 0,
+    "axis_names_uninverted_3d": 0,
+    "axes_promoted_raw_to_physical": 0,
+    "axes_refined_domain_tag": 0,
+    "raw_query_captions_updated": 0,
+    "root_cell_scalings_changed": 1,
+    "existing_v15_roots_preserved": true,
+    "target_calibration_bytes_changed": false,
+    "protected_baselines_changed": false
+  },
+  "swapped_3d_maps_fixed": [
+    {
+      "address": "0x0A342",
+      "x_axis": "0x0DFFA",
+      "y_axis": "0x0DFF2",
+      "note": "Fixed X/Y swap (r6=0x0DFFA U8[FFFF857A], r5=0x0DFF2 sub_2344C x4 U16[FFFF85DA]) and promoted Y=0x0DFF2 to Axis_RPM_x50 (400..6400 RPM)."
+    },
+    {
+      "address": "0x0B756",
+      "x_axis": "0x0FD3C",
+      "y_axis": "0x0FCFC",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0xA8C84: r5=0x0FCFC (Y=U16[FFFF85B2] RPM x12.5), r6=0x0FD3C (X=U16[FFFF8494])."
+    },
+    {
+      "address": "0x0B956",
+      "x_axis": "0x0FDAC",
+      "y_axis": "0x10994",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0xA923A: r5=0x10994 (Y=U16[FFFF8494]), r6=0x0FDAC (X=U16[FFFF85B2] RPM x12.5)."
+    },
+    {
+      "address": "0x0C3D6",
+      "x_axis": "0x0FE10",
+      "y_axis": "0x0FE20",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0x6F6DC (r6=0x0FE10, r5=r6+16=0x0FE20 U16[FFFF84EA])."
+    },
+    {
+      "address": "0x0C756",
+      "x_axis": "0x0FCDC",
+      "y_axis": "0x0FCBC",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0xA7DC0: r5=0x0FCBC, r6=0x0FCDC."
+    },
+    {
+      "address": "0x0C956",
+      "x_axis": "0x0FCDC",
+      "y_axis": "0x0FCBC",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0xA7C32: r5=0x0FCBC, r6=0x0FCDC."
+    },
+    {
+      "address": "0x0D456",
+      "x_axis": "0x1133A",
+      "y_axis": "0x0F6F2",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0x99DF8: r5=0x0F6F2, r6=0x1133A."
+    },
+    {
+      "address": "0x0D656",
+      "x_axis": "0x1133A",
+      "y_axis": "0x0F6F2",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0x99FA0: r5=0x0F6F2, r6=0x1133A."
+    },
+    {
+      "address": "0x119C4",
+      "x_axis": "0x129AE",
+      "y_axis": "0x1298E",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0x45DA8: r5=0x1298E, r6=0x129AE."
+    },
+    {
+      "address": "0x11BC4",
+      "x_axis": "0x129AE",
+      "y_axis": "0x1298E",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0x45DC0: r5=0x1298E, r6=0x129AE."
+    },
+    {
+      "address": "0x121C4",
+      "x_axis": "0x12E18",
+      "y_axis": "0x128DE",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0x434BE: r5=0x128DE, r6=0x12E18."
+    },
+    {
+      "address": "0x123C4",
+      "x_axis": "0x12E18",
+      "y_axis": "0x128DE",
+      "note": "Fixed X/Y swap via sub_22C38 @ 0x43518: r5=0x128DE, r6=0x12E18."
+    }
+  ],
+  "axis_domain_promotions": {
+    "rpm": [
+      "0x0A342 (Y=0x0DFF2 x50)",
+      "0x10984 (Y=0x0FBC8 x12.5)",
+      "0x14EE2 (Y=0x14EDA x25)"
+    ],
+    "load": [
+      "0x0AB22 (X=0x0E022 x0.78125)",
+      "0x0A652 (X=0x0E0A2 x0.390625 U8)",
+      "0x0AC12 (X=0x0E0A2 x0.390625 U8)",
+      "0x0E634 (x0.78125)",
+      "0x0E828 (x0.390625)"
+    ],
+    "vss_kmh_x0p5": [
+      "0x0EA4C",
+      "0x0EA54",
+      "0x0F0B2",
+      "0x0F256"
+    ],
+    "an27_ect_degC_direct": [
+      "0x0E590",
+      "0x0E7D8",
+      "0x0E7E0",
+      "0x0E898",
+      "0x0E984",
+      "0x0EA2C",
+      "0x0ED64",
+      "0x0EDF0",
+      "0x0EE68",
+      "0x0EFFC",
+      "0x0F01C",
+      "0x0F0FE",
+      "0x0F33E",
+      "0x0F426",
+      "0x0F48E",
+      "0x0A412 (domain refine)",
+      "0x0A8A2 (domain refine)"
+    ],
+    "an27_ect_degC_zoomed_plus80": [
+      "0x0EA90"
+    ],
+    "an27_ect_degC_u16_shll8": [
+      "0x100BE",
+      "0x10FEA",
+      "0x12A0E"
+    ],
+    "an31_ntc2_degC_provisional": [
+      "0x0E924",
+      "0x0E954"
+    ],
+    "raw_query_captions_only": [
+      "0x0C0D6 (name uninvert)",
+      "0x0E9C4",
+      "0x0E9EC",
+      "0x0E9FC",
+      "0x100DE",
+      "0x12A2E"
+    ]
+  },
+  "validation": {
+    "v16_xml_audit": {
+      "status": "PENDING_GITHUB_ACTIONS",
+      "tables": 356,
+      "axes": 365
+    },
+    "exporter_regression": {
+      "status": "PENDING_GITHUB_ACTIONS"
+    },
+    "work_order_registry": {
+      "status": "PENDING_GITHUB_ACTIONS"
+    }
+  },
+  "change_details": {
+    "address": "0x0F0B2",
+    "previous_name": "RAW_0x0F0B2_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_raw_p_d_fac]",
+    "new_name": "[P] Vehicle-Speed-Indexed Engine-Speed Threshold Candidate (0x0F0B2)",
+    "previous_category": "M4R Cross-Arch Quarantined Leads (Raw Only)",
+    "new_category": "Engine Control//Speed-Indexed RPM Thresholds (Provisional)",
+    "storage": "8 x UBYTE",
+    "query": "U8[FFFF8531], clamped to 0..63 and multiplied by four before sub_22DF8",
+    "cell_arithmetic": "lookup UBYTE <<1 -> U16 threshold; compare to U16[FFFF85B2] at 12.5 RPM/LSB",
+    "display_conversion": "raw * 25 RPM",
+    "state": "FFFF1E12.bit3 under GBR FFFF1D98; entry-side ROM offset word 0x973E when inactive",
+    "limitation": "No terminal VSL or injector-actuator sink proven"
+  }
+}
