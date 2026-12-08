@@ -27,7 +27,7 @@ This is a second proven use of the C0D6-derived value. It is beyond WO65071's su
 
 ### 2. FFFF2434 is consumed by sub_A938E
 
-The caller loads offset 0x2E4 at 0xA927C and reads U32[FFFF2434] into R4 at 0xA927E. It obtains U8[FFFF9F2C+7] at 0xA9280 and calls sub_A938E at 0xA9282 (delay slot 0xA9284 transfers the byte to R5).
+The caller loads offset 0x2E4 at 0xA927C and reads U32[FFFF2434] into R4 at 0xA927E. It obtains U8[FFFF9F2C+7] at 0xA9280 and passes it as R5 to sub_A938E via delay slot 0xA9284.
 
 sub_A938E:
 - Sets GBR=FFFF34C1 at 0xA93A0–0xA93A2.
@@ -41,7 +41,7 @@ The arithmetic/selection is target-proven; the intended physical meaning of the 
 
 ### 3. FFFF243C is consumed by sub_A94B8
 
-After sub_A938E, the caller reloads offset 0x2EC at 0xA9286, reads U32[FFFF243C] into R4 at 0xA928A, reads U8[FFFF84B4+6] at 0xA928C and calls sub_A94B8 at 0xA92BA (delay slot 0xA92BC moves the byte to R5).
+After sub_A938E, the caller reloads offset 0x2EC at 0xA9286, reads U32[FFFF243C] into R4 at 0xA928A, reads U8[FFFF84B4+6] at 0xA928C and copies it to R6 in the delay slot at 0xA9290. At 0xA92B8 it reloads U8[FFFF9F2C+7] and passes that byte as R5 to sub_A94B8 via delay slot 0xA92BC.
 
 sub_A94B8:
 - Selects a previous-state or derived branch based on whether R5 is zero.
@@ -57,7 +57,8 @@ After that call the caller continues to update several internal flag fields unde
 
 Consumer-discovered operands beyond the original 14-map roster:
 - U32[FFFF2150+0x7EC], subtracted from the C0D6-derived U32.
-- U8[FFFF9F2C+7], branch/input to sub_A938E.
+- U8[FFFF9F2C+7], branch/status input to sub_A938E and R5 selector input to sub_A94B8.
+- U8[FFFF84B4+6], R6 input to sub_A94B8.
 - ROM dword constants 0x4C4B40 / 0xFFB3B4C0, UWORD ROM[0x9300], ROM dword 0x7FFFFFFF.
 - U8 ROM[0x85C3], U32[FFFF9F40], UWORD parameter 0x03E8.
 - U8[FFFF84B4+6], U32[FFFF9F44], ROM dword bounds 0x1F47D0 / 0xFFF85EE0, parameter 0x2710.
