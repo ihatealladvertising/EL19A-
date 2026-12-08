@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — publish WO90234 C756/C956 +0x606 direct-reference and caller-followthrough V9
+**Purpose:** LOCKED — publish one additive read-only evidence report and append its checkpoint to CONTROL/WO90234.md. Only EVIDENCE/EL19A_WO90234_PLUS606_DIRECT_XREF_AND_CALLER_FOLLOWTHROUGH_V9.md and CONTROL/WO90234.md may change. V17 remains untouched. No ROM, LST, XML, A2L, workbook, calibration catalog, Findings/index, tooling, or work-order queue changes.
+**Lock acquired:** 2026-12-08 — refreshed main at 0b4ba971e877e4eece81819d444185f9d16e9e9e; prior integration gate explicitly UNLOCKED.
+**State:** LOCKED
+
 **Integrator:** ChatGPT — release standalone UpRev EM43A resident-patch review package
 **Purpose:** UNLOCKED — remote readback verified the isolated 374-row disassembly (blob 3d8e3e165eaed5ef931508365adf494e7c598075), extraction manifest (blob 85a281a1e786d4916ec083231fe8c4ef5f3e52d2), and reproducible Base64 mirror (blob 0d02dde157c990a612ba83f293c8e3206bc61400). The 748-byte standalone binary was generated locally and SHA-256 verified as 4b70be66c33fb1e0f9a75811a736892d0fc0f486570ce6976661b85e534ef33d; raw .bin is attached to this conversation, while main retains the exact Base64 mirror. Address interval [0x0BE424, 0x0BE710), 374 contiguous big-endian SH-2 words. Corrected the prior 752-byte arithmetic discrepancy in the manifest. Original ROM/image, tools, XML, Findings and worker queues remain unchanged.
 **Lock released:** 2026-12-01 — remote companions read back and validated; local binary and review ZIP were created and checksum-verified.
