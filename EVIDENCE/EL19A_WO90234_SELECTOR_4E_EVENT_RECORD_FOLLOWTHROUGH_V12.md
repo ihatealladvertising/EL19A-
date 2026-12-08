@@ -62,7 +62,7 @@ The first verified sub_72E44 stores include:
 - bit 0x10 into FFFF34C1+0x53 = FFFF3514;
 - a UWORD derived from the selector record bytes into FFFF2150+0x2A0 at PC 0x72EAA;
 - a U32 pointer/record field at FFFFB4A8+0x58 at PC 0x72EC0;
-- additional byte/word fields at FFFFB4A8+0x4A, +0x3E, +0x73, +0x34, +0x54, +0x32 and +0x5E during the continuation.
+- additional byte/word fields at FFFFB4A8+0x4A, +0x3E, +0x73, +0x34, +0x54, +0x32 and +0x5E/+0x38 during the continuation.
 
 The routine uses sub_21AC0 and additional ROM/RAM values while preparing these stores. This report records the next state writes but does not assign physical meaning to the FFFFB4A8 structure or to the selector's table payload.
 
