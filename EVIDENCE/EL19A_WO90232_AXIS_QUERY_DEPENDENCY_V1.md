@@ -178,3 +178,30 @@ This correction supersedes the V1 section 3.5 and its four transient-map rows in
 The corrected callsite matrix also records the actual operand preparation in each caller: AC62/ACE2 start from UWORD FFFF84A0 and ACA2/AD22 start from UWORD FFFF8494, then perform signed/byte extraction. The physical unit of either second query remains unresolved. This does not establish target temperature, fuel quantity, AFR or injector pulsewidth semantics. The Juke mMTEX1 Celsius correspondence remains donor-hypothesis-only.
 
 This is an explicit correction, not a silent replacement. The V1 evidence blobs remain in Git history. No XML was changed by this correction.
+
+
+## Correction V3 — target writer for the FFFF857A query (2026-12-08)
+
+This addendum supersedes the V1 “producer/physical domain not established” wording for the source lineage only. It does not assign an engineering unit.
+
+The earlier 0x60-byte block-copy direction is now confirmed as FFFF8534 (R2 source) -> FFFF84D4 (R1 destination). FFFF851A (= FFFF84D4+0x46) is therefore a mirrored destination byte, not the writer of FFFF857A. This is explicit correction of the earlier tentative interpretation.
+
+The actual target writer is sub_3723C@0x3723C:
+- GBR=FFFF8534 at 0x37246–0x37248.
+- previous U8[GBR+0x46] = FFFF857A is read at 0x3724C and saved at 0x37254.
+- query intermediate uses U16 FFFF1860 and U16[GBR+0x12] = FFFF8546; the first product is shifted right 9. A conditional second product uses U16 FFFF1054+0x68 and the same U16 FFFF8546; the sum is U16-bounded.
+- if the combined value is >=0x3C00, R4=ROM 0x10A84 and R5=value−0x3C00; otherwise R4=ROM 0x10AA4 (=0x10A84+0x20) and R5=value<<2.
+- sub_22E7C@0x22E7C guards queries >=0xF000 with the fallback U16 at table+0x1E; valid queries enter the table interpolation path through sub_231C8.
+- the returned UWORD's high byte is stored to FFFF857A at 0x372B2; new byte minus saved prior byte is stored at U16 FFFF8548 (GBR+0x14) at 0x372BA.
+
+The producer sequence at loc_3719C calls sub_371B2, sub_371DC, sub_3720E and sub_3723C in that order:
+- sub_371B2 seeds U16 FFFF1860 from U8 ROM[0x8F67] × U16 FFFF85DA (the established RPM snapshot), capped to U16.
+- sub_371DC transforms a nonzero FFFF1860 through sub_21BE4 with fixed dword 0x00DC1D00 into U16 FFFF855A; zero takes the invalid path.
+- sub_3720E then conditionally overwrites FFFF1860 with either U16 FFFF993E (FFFF9916+0x28) or U16 ROM[0x9362], selected by U8[FFFF3616+6].bit1 and ROM[0x8CC4].bit6.
+Therefore RPM is an upstream seed for one branch/intermediate, not enough to call FFFF857A “RPM”. The value consumed by sub_3723C is post-selector and also depends on FFFF8546 and optional FFFF1054+0x68, followed by a branch-selected lookup curve. The query's physical domain remains unresolved.
+
+The static table at ROM 0x217E8 contains pointer loc_3719C. This supports registration through a routine-pointer table; scheduler cadence/conditions were not traced.
+
+Durable detail: EVIDENCE/EL19A_WO90232_FFFF857A_PRODUCER_TRACE_V3.md (blob 0873d9c863e3303612eb49defe6252cecdd6e0d9) and EVIDENCE/EL19A_WO90232_FFFF857A_QUERY_MATRIX_V3.tsv (blob 786aeaa6ad4540948d353a3fb8327d009e79dfb0).
+
+Disposition remains RAW_QUERY for the X axes of 0x0A342 and 0x0A552. Do not relabel them RPM, Load, airflow, pressure, temperature or throttle based on the RPM seed or curve shape.
