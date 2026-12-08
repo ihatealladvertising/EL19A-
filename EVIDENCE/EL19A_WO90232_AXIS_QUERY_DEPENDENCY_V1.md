@@ -76,20 +76,37 @@ Both tables use sub_22B44 with:
 
 The axes are shared and the current V16 orientation is correct. Neither table has a defensible physical Y domain from this evidence.
 
-### 3.5 Transient lookup family 0x0AC62 / 0x0ACA2 / 0x0ACE2 / 0x0AD22
+### 3.5 Transient lookup family 0x0AC62 / 0x0ACA2 / 0x0ACE2 / 0x0AD22 — corrected runtime-axis interpretation
 
-The target listing shows four real 8x8 calls, not just a generic address-range candidate:
-- 0x0AC62 at 0x96300
-- 0x0ACE2 at 0x9632E
-- 0x0ACA2 at 0xAC4CE
-- 0x0AD22 at 0xAC4FC
+The initial V1 wording incorrectly treated the literal helper offsets 0x0F226 and 0x0F22E as ROM-resident breakpoint vectors and over-specified some caller-stack query provenance. That interpretation is superseded by the target-side WO90065 evidence and the completed WO90227 closeout. The four maps are dynamic-axis lookups.
 
-All four use sub_22C00 and share the same ROM axes: Y / R5 = 0x0F226 (14,24,32,42,53,63,74,84) and X / R6 = 0x0F22E (24,36,46,56,70,88,104,120). The first/Y query is U8[FFFF85A4] in each path and is a fixed-0xFF candidate, not a physical axis. The second/X query is a separate computed stack argument:
-- 0x0AC62 / 0x0ACE2 are reached from sub_962B8 and build the second query from UWORD[FFFF84A0] (GBR base FFFF8494 plus 0x0C), with distinct branch transforms before the two calls.
-- 0x0ACA2 / 0x0AD22 are reached from sub_AC488 and derive the second query from UWORD[FFFF8494] itself through caller-specific extension / byte extraction. The path is conditional on FFFF1C70 and related state gates; an alternate branch uses sub_22EFC on FFFF84BA instead of these map calls.
+Authoritative prior trace:
+- EVIDENCE/EL19A_FUELING_AXES/EL19A_fueling_transient_axes_evidence_v1.md (WO90065; blob 4cf02d063d932a8b73e4efeafd621cd2e36a2f4d).
+- EVIDENCE/EL19A_WO90227_FUEL_TRANSIENT_INJECTOR_RECONCILIATION_V1.md (WO90227; blob 8f461fff759fc4decc0255e3f8ad37ef9edadbba).
 
-This is important additional consumer-side evidence: the four 8x8 surfaces share axis vectors and one fixed-query candidate, but do not share an interchangeable second query. Keep their X domains raw and keep the table placements separate. Do not collapse all four into one calibration or apply one query multiplier to the whole family.
+Target calls and common path:
+- 0x0AC62 at 0x96300 and 0x0ACE2 at 0x9632E in sub_962B8.
+- 0x0ACA2 at 0xAC4CE and 0x0AD22 at 0xAC4FC in sub_AC488.
+- All four invoke sub_22C00, whose X/R6 and Y/R5 axes are both searched by raw sub_233CC. Do not assign a physical temperature or other unit from the Juke mMTEX1 shape correspondence; that remains donor-only.
 
+Axes:
+- Y breakpoint vector is dynamically supplied from RAM base FFFF83FA, associated with the reader label/offset 0x0F226.
+- X breakpoint vector is dynamically supplied from RAM base FFFFA074, associated with the reader label/offset 0x0F22E.
+- These are runtime RAM axis vectors, not ROM-resident arrays at 0x0F226/0x0F22E. The literal code references/labels are not themselves evidence of ROM calibration breakpoints. Their producer/value-population chains remain a separate dependency to resolve.
+- No physical units or raw breakpoint sequences are claimed in this checkpoint because the values are runtime RAM vectors.
+
+First query and result staging:
+- All four callsites load the first query byte from FFFF859C+8 (numerically FFFF85A4) before the call. This is a shared query across all four surfaces. The fixed-0xFF writer evidence for FFFF85A4 remains a candidate, but alternate writers, freshness and runtime precedence are not completely resolved; do not treat it as globally constant.
+- AC62/ACE2 results are staged at FFFF2150+0x920.
+- ACA2/AD22 results are staged at FFFF2150+0x921.
+- These are internal result staging cells. The completed WO90227 review did not establish a fuel-quantity, target-AFR, injector-pulsewidth or physical actuator endpoint.
+
+Caller-specific second query:
+- sub_962B8 (AC62/ACE2) constructs a second byte query on the stack from UWORD FFFF84A0 at PC 0x962D8, followed by sign/byte extraction operations (0x962DA–0x962F6). The exact physical domain of that derived query is unresolved.
+- sub_AC488 (ACA2/AD22) reads UWORD FFFF8494 at 0xAC4A6 and performs separate sign/byte extraction operations (0xAC4A8–0xAC4C4 / 0xAC4D6–0xAC4F2) to prepare the caller-stack query. FFFF8494 is a periodic shadow of the A552-derived FFFF8496 state; it has no established physical unit. Preserve this query as caller-specific and raw.
+- A separate alternate branch in sub_AC488 (when the FFFF1C70 gate diverts execution) bypasses the map lookups and calls sub_22EFC using a FFFF84BA-derived input. Do not conflate that branch with the four map lookups.
+
+Thus the four maps share the same runtime breakpoint vectors and first query input, but they have two distinct caller contexts for the second query and separate output staging slots. Do not substitute ROM axis values, transfer one second-query source to the other caller, or assign donor temperature units. Keep all four raw/provisional and retain separate addresses.
 ### 3.6 Knock Slice maps 0x0B012 / 0x0B112 / 0x0B212
 
 The actual target selection path is at 0x77C90–0x77CE2:
@@ -147,3 +164,17 @@ These additional shared consumers are not automatically fully resolved by this c
 6. Audit the 8-bit ECT axis forward/inverse conversion and make an additive V17 XML/manifest update only after the formula contract and tests are verified.
 
 **Coverage statement:** This checkpoint resolves the named callsite families and the shared dependencies described above. It is not a full enumeration of every sub_22xxx / sub_23xxx call, all 35 originally estimated non-constant maps, or the entire deferred 1D cohort. No global consumer-completeness claim is made. WO90232 remains IN_PROGRESS.
+
+
+## Correction V2 — transient map runtime axes and caller query lineage (2026-12-08)
+
+This correction supersedes the V1 section 3.5 and its four transient-map rows in the original domain/callsite matrices. V1 incorrectly described 0x0F226 / 0x0F22E as ROM-resident axes and overgeneralized the second-query source. The authoritative WO90065 evidence EVIDENCE/EL19A_FUELING_AXES/EL19A_fueling_transient_axes_evidence_v1.md and WO90227 final report establish:
+- runtime Y axis at FFFF83FA (reader label/offset 0x0F226);
+- runtime X axis at FFFFA074 (reader label/offset 0x0F22E);
+- common first query U8[FFFF859C+8] (numeric FFFF85A4);
+- caller-specific second-query byte prepared on the stack;
+- AC62/ACE2 result staging FFFF2150+0x920; ACA2/AD22 staging FFFF2150+0x921.
+
+The corrected callsite matrix also records the actual operand preparation in each caller: AC62/ACE2 start from UWORD FFFF84A0 and ACA2/AD22 start from UWORD FFFF8494, then perform signed/byte extraction. The physical unit of either second query remains unresolved. This does not establish target temperature, fuel quantity, AFR or injector pulsewidth semantics. The Juke mMTEX1 Celsius correspondence remains donor-hypothesis-only.
+
+This is an explicit correction, not a silent replacement. The V1 evidence blobs remain in Git history. No XML was changed by this correction.
