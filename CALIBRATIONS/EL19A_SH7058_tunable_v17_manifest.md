@@ -11,7 +11,7 @@
 - Source XML: `CALIBRATIONS/EL19A_SH7058_tunable_v16.xml` (blob `5a6da00a23d96820f6fed34569925f075b8dcf15`)
 - Source reader source: `CALIBRATIONS/EL19A_SH7058_tunable_v16_reader_source.json` (blob `e4f0c28933aedbc7805ee0f6f8cf060fcb9aa1cd`)
 - Output XML: `CALIBRATIONS/EL19A_SH7058_tunable_v17.xml` (SHA-256 `a81b091f8724b0bc5f005ad6ac1b3dc6c088d4a694d2665c1d94a060e488aaf7`)
-- Output reader source: `CALIBRATIONS/EL19A_SH7058_tunable_v17_reader_source.json` (SHA-256 `2798f64d495813ee60974a8bbdf92bdadd4f6f81231c0294d51e7cd6988cc908`)
+- Output reader source: `CALIBRATIONS/EL19A_SH7058_tunable_v17_reader_source.json` (SHA-256 `cdf907b9a54ed6f290c2bdcaea7e4d785cc4f8e780375977133ec66bbdf77921`)
 - Output manifest: `CALIBRATIONS/EL19A_SH7058_tunable_v17_manifest.md/.json`
 
 ## V17 delta
@@ -51,7 +51,7 @@ WO65290 traces the 0x0A452 result into generic multi-curve scheduler staging, in
 
 ## Validation
 
-Automated validation for V17 is pending. The V8–V17 workflow now includes the V17 pinned-ROM audit; its run result has not yet been confirmed by this session. V16's previously recorded validation remains historical and is not a V17 pass. V17 must pass:
+Automated validation for V17 is pending. The V8–V17 workflow includes the V17 pinned-ROM audit; its run has not yet completed. The V8–V17 workflow now includes the V17 pinned-ROM audit; its run result has not yet been confirmed by this session. V16's previously recorded validation remains historical and is not a V17 pass. V17 must pass:
 - pinned-ROM `xml-audit` with errors=0, swapped=0, valid=True;
 - `python3 -m unittest tools/test_romraider_xml_export.py`;
 - `python3 tools/wo_registry.py validate`;
