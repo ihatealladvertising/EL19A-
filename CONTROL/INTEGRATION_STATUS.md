@@ -1,4 +1,11 @@
 **Integrator:** ChatGPT — publish WO90234 C756/C956 +0x606 direct-reference and caller-followthrough V9
+**Purpose:** UNLOCKED — V9 report and WO90234 checkpoint were committed to main and fetched back in full. Evidence report blob 9bed75e2e81e43d9a5b1e4100caed6252bbcdc9c; parent WO blob b850bc9cee2f1b6190e38bb73a5ded0eceb1cd86. Report commit 7ff66829df9b24dc3374d132b6d715c7eede98d8; WO checkpoint commit 32702b6b56a9bb3c80b84fc8ce88c18b3412c726. Readback content matched both authored artifacts. Only the report, parent WO and integration-status gate changed.
+**Evidence report:** EVIDENCE/EL19A_WO90234_PLUS606_DIRECT_XREF_AND_CALLER_FOLLOWTHROUGH_V9.md
+**Work order:** CONTROL/WO90234.md — remains IN_PROGRESS.
+**Lock released:** 2026-12-08 — report and parent work-order readbacks passed.
+**State:** UNLOCKED
+
+**Integrator:** ChatGPT — publish WO90234 C756/C956 +0x606 direct-reference and caller-followthrough V9
 **Purpose:** LOCKED — publish one additive read-only evidence report and append its checkpoint to CONTROL/WO90234.md. Only EVIDENCE/EL19A_WO90234_PLUS606_DIRECT_XREF_AND_CALLER_FOLLOWTHROUGH_V9.md and CONTROL/WO90234.md may change. V17 remains untouched. No ROM, LST, XML, A2L, workbook, calibration catalog, Findings/index, tooling, or work-order queue changes.
 **Lock acquired:** 2026-12-08 — refreshed main at 0b4ba971e877e4eece81819d444185f9d16e9e9e; prior integration gate explicitly UNLOCKED.
 **State:** LOCKED
