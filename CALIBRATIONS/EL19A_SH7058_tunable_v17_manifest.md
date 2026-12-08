@@ -1,6 +1,6 @@
 # EL19A SH7058 Tunable V17 — AN27 NTC axis refinement on 0x0A452
 
-**Build status:** XML / manifest / reader-source published; automated validation pending  
+**Build status:** XML, reader source, exporter regression and work-order registry validated  
 **Policy profile:** `dec5-shift` (`CONTROL/DEFINITION_PROGRESS_POLICY.md` §§9–9.5)  
 **Date:** 2026-12-08  
 **Target:** Nissan Versa EL19A / MR18DE / SH7058 / FID `8CMCKRN5` / 1 MiB / big-endian  
@@ -51,7 +51,7 @@ WO65290 traces the 0x0A452 result into generic multi-curve scheduler staging, in
 
 ## Validation
 
-Automated validation for V17 is pending. The V8–V17 workflow includes the V17 pinned-ROM audit; its run has not yet completed. The V8–V17 workflow now includes the V17 pinned-ROM audit; its run result has not yet been confirmed by this session. V16's previously recorded validation remains historical and is not a V17 pass. V17 must pass:
+V17 pinned-ROM XML audit, exporter regression tests and work-order registry validation passed in push workflow commit bf4cb0bd20de4046cba1f996296edf42bd9f8324. The V8–V17 workflow now includes the V17 pinned-ROM audit; its run result has not yet been confirmed by this session. V16's previously recorded validation remains historical and is not a V17 pass. V17 must pass:
 - pinned-ROM `xml-audit` with errors=0, swapped=0, valid=True;
 - `python3 -m unittest tools/test_romraider_xml_export.py`;
 - `python3 tools/wo_registry.py validate`;
