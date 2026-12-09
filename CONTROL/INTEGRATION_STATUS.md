@@ -1,4 +1,12 @@
 **Integrator:** ChatGPT — publish WO90233 FFFF1D3E indexed-writer audit V15
+**Purpose:** UNLOCKED — V15 evidence report and WO90233 checkpoint were committed to main and fetched back. The report records the five direct UWORD reads, the corrected 19-root FFFF1D12 GBR census, all 36 resolved indexed writes and 19 symbolic GBR references, the helper-mediated 1D12→1CA8 snapshot, and the remaining callback/computed-pointer uncertainty. WO90233 remains IN_PROGRESS; WO90251 remains CLOSED and unchanged. No ROM, LST, XML, A2L, tool, index, Findings or protected FIFO changes.
+**Evidence report:** EVIDENCE/EL19A_WO90233_FFFF1D3E_INDEXED_WRITER_AUDIT_V15.md — blob b7dedfd5ac5eea304886060b5a876d273f55bc4a.
+**Parent work order:** CONTROL/WO90233.md — blob dcd15960e92dc0b5f6a481a5eb667c5e251b1b49; status IN_PROGRESS.
+**Publication commits:** report 86228f7852a897bb6e836344ceae4c5a73ca2c37; parent checkpoint 6b4b10abb40e91ac123b765c6c9d4f87255c0b11.
+**Readback:** Both artifacts fetched from main; report content matched byte-for-byte; parent V15 checkpoint and IN_PROGRESS metadata verified. Only this gate, the parent work order and the new V15 report changed.
+**Lock released:** 2026-12-09 — V15 readbacks passed.
+**State:** UNLOCKED
+**Integrator:** ChatGPT — publish WO90233 FFFF1D3E indexed-writer audit V15
 **Purpose:** LOCKED — publish one additive, read-only evidence report and append its checkpoint to the existing WO90233 parent. Allowed changed paths: CONTROL/INTEGRATION_STATUS.md; CONTROL/WO90233.md; EVIDENCE/EL19A_WO90233_FFFF1D3E_INDEXED_WRITER_AUDIT_V15.md. No edits to closed WO90251, ROM, LST, XML, A2L, tooling, indexes, calibration manifests, Findings, or the protected legacy FIFO.
 **Lock acquired:** 2026-12-09 — refreshed main; verified this gate UNLOCKED and WO90233 IN_PROGRESS. Parent remains open because no source writer or physical signal identity has been proven.
 **State:** LOCKED
