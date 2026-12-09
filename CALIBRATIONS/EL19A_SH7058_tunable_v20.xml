@@ -2378,11 +2378,47 @@
         <data>224</data>
       </table>
     </table>
+    <table name="[CONST] Branch-Selected Flat Vector (0x0F16E)" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F16E" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; shared axis 0x0F186]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      </table>
+      <description>[SH7058-TARGET / CONST FLAT FAMILY] sub_5ADE8 selects six conditional vectors using U8[FFFF84CB] and FFFF1D7C.bit7, then calls sub_22EFC@0x5AE88 on shared axis 0x0F186 with U8[FFFF85A4] (50 RPM/LSB; stored breakpoints 0x14..0x84 = 1000..6600 RPM). This vector's verified payload is 0x4D x8. Equal endpoints remain flat in-range; out-of-range and actuator behavior are not claimed. Root Z remains Raw_UBYTE.</description>
+    </table>
     <table name="RAW_0x0F176_2D_AXIS_uint8_8x1 [EL13A-DIFF]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F176" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="AXIS_0x0F186" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; shared axis 0x0F186]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
       </table>
+          <description>[SH7058-TARGET / CONST FLAT FAMILY] sub_5ADE8 selects one of six 8-byte vectors using U8[FFFF84CB] and FFFF1D7C.bit7, then calls sub_22EFC@0x5AE88 on shared axis 0x0F186 with U8[FFFF85A4] (50 RPM/LSB). F176 payload is 0x4D x8; equal payload endpoints remain flat in-range. Preserve raw Z; out-of-range and actuator behavior are not claimed.</description>
+    </table>
+    <table name="[CONST] Branch-Selected Flat Vector (0x0F17E)" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F17E" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; shared axis 0x0F186]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      </table>
+      <description>[SH7058-TARGET / CONST FLAT FAMILY] sub_5ADE8 selects six conditional vectors using U8[FFFF84CB] and FFFF1D7C.bit7, then calls sub_22EFC@0x5AE88 on shared axis 0x0F186 with U8[FFFF85A4] (50 RPM/LSB; stored breakpoints 0x14..0x84 = 1000..6600 RPM). This vector's verified payload is 0x4D x8. Equal endpoints remain flat in-range; out-of-range and actuator behavior are not claimed. Root Z remains Raw_UBYTE.</description>
+    </table>
+    <table name="[CONST] Branch-Selected Flat Vector (0x0F18E)" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F18E" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; shared axis 0x0F186]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      </table>
+      <description>[SH7058-TARGET / CONST FLAT FAMILY] sub_5ADE8 selects six conditional vectors using U8[FFFF84CB] and FFFF1D7C.bit7, then calls sub_22EFC@0x5AE88 on shared axis 0x0F186 with U8[FFFF85A4] (50 RPM/LSB; stored breakpoints 0x14..0x84 = 1000..6600 RPM). This vector's verified payload is 0x4D x8. Equal endpoints remain flat in-range; out-of-range and actuator behavior are not claimed. Root Z remains Raw_UBYTE.</description>
+    </table>
+    <table name="[CONST] Branch-Selected Flat Vector (0x0F196)" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F196" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; shared axis 0x0F186]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      </table>
+      <description>[SH7058-TARGET / CONST FLAT FAMILY] sub_5ADE8 selects six conditional vectors using U8[FFFF84CB] and FFFF1D7C.bit7, then calls sub_22EFC@0x5AE88 on shared axis 0x0F186 with U8[FFFF85A4] (50 RPM/LSB; stored breakpoints 0x14..0x84 = 1000..6600 RPM). This vector's verified payload is 0x4D x8. Equal endpoints remain flat in-range; out-of-range and actuator behavior are not claimed. Root Z remains Raw_UBYTE.</description>
+    </table>
+    <table name="[CONST] Branch-Selected Flat Vector (0x0F19E)" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F19E" storagetype="uint8" endian="big" sizey="8">
+      <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+      <table name="Engine Speed (RPM) [U8 FFFF85A4; shared axis 0x0F186]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      </table>
+      <description>[SH7058-TARGET / CONST FLAT FAMILY] sub_5ADE8 selects six conditional vectors using U8[FFFF84CB] and FFFF1D7C.bit7, then calls sub_22EFC@0x5AE88 on shared axis 0x0F186 with U8[FFFF85A4] (50 RPM/LSB; stored breakpoints 0x14..0x84 = 1000..6600 RPM). This vector's verified payload is 0x4D x8. Equal endpoints remain flat in-range; out-of-range and actuator behavior are not claimed. Root Z remains Raw_UBYTE.</description>
     </table>
     <table name="RAW_0x0F21E_2D_AXIS_uint8_8x1 [M4R-QUARANTINED:Ctp_raw_p_d_fac]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F21E" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -3042,11 +3078,12 @@
         <data>61440</data>
       </table>
     </table>
-    <table name="RAW_0x10286_2D_AXIS_uint16_16x1 [M4R-QUARANTINED:Ctp_eal_l_ti_i_cor]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UWORD" storageaddress="0x10286" storagetype="uint16" endian="big" sizey="16">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+    <table name="[SH7058-TARGET] Q0.16 Blend-Weight Curve (0x10286)" category="Control Strategy//Blend Weights" type="2D" scaling="Coeff_Q16_Unitless" storageaddress="0x10286" storagetype="uint16" endian="big" sizey="16">
+      <scaling name="Coeff_Q16_Unitless" units="1" expression="x/65536" to_byte="x*65536" format="0.000" fineincrement="0.0000152587890625" coarseincrement="0.000152587890625" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x1072C" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x1072C" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
+          <description>[SH7058-TARGET] sub_22F80@0x66E60 returns blend weight w from data curve 0x10286 on raw axis 0x1072C using query U16[FFFF16C2]. Consumer arithmetic ((A*(65536-w))+(B*w))>>16 proves the dimensionless Q0.16 Z value w/65536. Axis remains raw. This is not physical percent or a throttle/load/torque/fuel identity; Z displays a unitless fraction.</description>
     </table>
     <table name="RAW_0x102E6_2D_IMPL_uint16_8x1 [CONST]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UWORD" storageaddress="0x102E6" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -3193,8 +3230,8 @@
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
     </table>
-    <table name="RAW_0x108B4_2D_IMPL_uint16_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x108B4" storagetype="uint16" endian="big" sizey="16">
-      <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+    <table name="[SH7058-TARGET] RPM-Indexed Q0.16 IIR Coefficient Curve (0x108B4)" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Coeff_Q16_Unitless" storageaddress="0x108B4" storagetype="uint16" endian="big" sizey="16">
+      <scaling name="Coeff_Q16_Unitless" units="1" expression="x/65536" to_byte="x*65536" format="0.000" fineincrement="0.0000152587890625" coarseincrement="0.000152587890625" storagetype="uint16" endian="big" />
       <table name="Engine Speed (RPM) [U8 FFFF85A9 &lt;&lt; 8; 0..6000 step 400]" type="Static Y Axis" scaling="Axis_RPM_u16_shll8" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Axis_RPM_u16_shll8" units="RPM" expression="x*25/256" to_byte="x*256/25" format="0" fineincrement="25" coarseincrement="100" storagetype="uint16" endian="big" />
         <data>0</data>
@@ -3214,7 +3251,7 @@
         <data>57344</data>
         <data>61440</data>
       </table>
-      <description>[SH7058-TARGET AXIS] sub_22E7C@0x5B5BE: Static Y grid 0x0000..0xF000 step 0x1000 queried by U8[FFFF85A9]&lt;&lt;8 = 25 RPM/LSB (0..6000 RPM step 400).</description>
+      <description>[SH7058-TARGET] sub_22E7C@0x5B5CE returns coefficient a from 0x108B4, used in y_new=(a*x+(65536-a)*y_prev)>>16; the dimensionless Q0.16 Z value is a/65536. Existing U8[FFFF85A9]<<8 static RPM query grid (0..6000 RPM step400) is unchanged; filtered-signal physical unit remains unresolved.</description>
     </table>
     <table name="RAW_0x10954_2D_AXIS_uint16_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x10954" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
