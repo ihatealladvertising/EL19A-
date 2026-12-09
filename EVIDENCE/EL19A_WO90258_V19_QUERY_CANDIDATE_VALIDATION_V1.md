@@ -23,7 +23,7 @@ For each listed PC, the callsite was reconstructed from the actual target instru
 
 The row-by-row matrix is in `EVIDENCE/EL19A_WO90258_V19_QUERY_CANDIDATE_VALIDATION_V1.tsv`.
 
-**FFFF85B8 (AN27 NTC):** The supplied `0x0EBD8 @ 0x4DB0C` association is not direct. `FFFF84B8` is copied to R5 in the delay slot of the earlier `sub_22DF8` call at `0x4DACE` on ROM base `0x0EBC8`. The later `0x0EBD8` call at `0x4DB0C` receives `U8[FFFF849A]` in R6. Therefore preserve `0x0EBC8` as a separate reachable lookup; do not call `0x0EBD8` a direct FFFF84B8 query axis.
+**FFFF84B8 (AN27 NTC):** The supplied `0x0EBD8 @ 0x4DB0C` association is not direct. `FFFF84B8` is copied to R5 in the delay slot of the earlier `sub_22DF8` call at `0x4DACE` on ROM base `0x0EBC8`. The later `0x0EBD8` call at `0x4DB0C` receives `U8[FFFF849A]` in R6. Therefore preserve `0x0EBC8` as a separate reachable lookup; do not call `0x0EBD8` a direct FFFF84B8 query axis.
 
 **FFFF85A9 (25 RPM/LSB):** The direct calls to `0x0E7B8` and `0x0F014` are confirmed: `sub_22EFC` receives FFFF85A9 in R6 against axes `0x0E27D` and `0x0E285`. The `0x0B212 @ 0x77CAA` entry is false for FFFF85A9; that call receives FFFF85A4 in R7.
 
