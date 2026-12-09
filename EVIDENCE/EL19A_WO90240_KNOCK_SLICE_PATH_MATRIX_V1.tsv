@@ -1,0 +1,41 @@
+Sink_Value	Consumer_PC	Consumer_Function	Branch_Gate	Intermediate_RAM	Producer_PC	Producer_Function	Arithmetic_Compare	ROM_Source_Address	ROM_Source_Type	ROM_Source_Extent	Indirect_Shared_Access	Classification	Evidence_Stop_Boundary
+FFFF2870	0x77CEC	coeff_K0_path	—	—	0x77CB2	B212_lookup	×0x8880 → sub_223FC → clamp(0x7F) → +0x80	0xB212	UBYTE table	16×16	PC-relative (off_77D50)	Variant-specific	sub_22DA8 internals
+FFFF2870	0x77E26	coeff_K5_path	—	—	0x77CB2	B212_lookup	×0x8885/0x8886 → sub_223FC → clamp(0x7F) → +0x80	0xB212	UBYTE table	16×16	PC-relative (off_77D50)	Variant-specific	sub_22DA8 internals
+FFFF2870	0x77EF4	coeff_K7_path	—	—	0x77CB2	B212_lookup	×0x887A → sub_223FC → clamp(0x7F) → 0x80-res	0xB212	UBYTE table	16×16	PC-relative (off_77D50)	Variant-specific	sub_22DA8 internals
+FFFF2870	0x77F16	coeff_K11_path	—	—	0x77CB2	B212_lookup	×0x887F → sub_223FC → clamp(0x7F) → +0x80	0xB212	UBYTE table	16×16	PC-relative (off_77D50)	Variant-specific	sub_22DA8 internals
+FFFF2870	0x77F36	coeff_K12_path	—	—	0x77CB2	B212_lookup	×0x88AE → sub_223FC + FFFF859C+8	0xB212	UBYTE table	16×16	PC-relative (off_77D50)	Variant-specific	sub_22DA8 internals
+FFFF2871	0x77E90	coeff_K8_path	selector=B012	—	0x77CD2	B012_lookup	×0x887C → sub_223FC → clamp(0x7F) → r14-res	0xB012	UBYTE table	16×16	PC-relative (off_77D60)	Variant-specific	sub_22DA8 internals
+FFFF2871	0x77EB6	coeff_K9_path	selector=B012	—	0x77CD2	B012_lookup	×0x887D → sub_223FC → clamp(0x7F) → +0x80	0xB012	UBYTE table	16×16	PC-relative (off_77D60)	Variant-specific	sub_22DA8 internals
+FFFF2871	0x77ED4	coeff_K10_path	selector=B012	—	0x77CD2	B012_lookup	×0x887E → sub_223FC → clamp(0x7F) → +0x80	0xB012	UBYTE table	16×16	PC-relative (off_77D60)	Variant-specific	sub_22DA8 internals
+FFFF2871	0x77E90	coeff_K8_path	selector=B112	—	0x77CEA	B112_lookup	×0x887C → sub_223FC → clamp(0x7F) → r14-res	0xB112	UBYTE table	16×16	PC-relative (off_77D64)	Variant-specific	sub_22DA8 internals
+FFFF2871	0x77EB6	coeff_K9_path	selector=B112	—	0x77CEA	B112_lookup	×0x887D → sub_223FC → clamp(0x7F) → +0x80	0xB112	UBYTE table	16×16	PC-relative (off_77D64)	Variant-specific	sub_22DA8 internals
+FFFF2871	0x77ED4	coeff_K10_path	selector=B112	—	0x77CEA	B112_lookup	×0x887E → sub_223FC → clamp(0x7F) → +0x80	0xB112	UBYTE table	16×16	PC-relative (off_77D64)	Variant-specific	sub_22DA8 internals
+FFFF2834	0x77D10	clamp_store	—	FFFF2834	0x77CEC	coeff_K0_path	clamp(0x7F) → +0x80	0x8880, 0x8881	U8 coeffs	2 bytes	PC-relative (off_77D68/70)	Variant-specific	sub_223FC internals
+FFFF2839	0x77E4C	clamp_store	—	FFFF2839	0x77E26	coeff_K5_path	clamp(0x7F) → +0x80	0x8885, 0x8886	U8 coeffs	2 bytes	PC-relative (off_77FE4/FE8)	Variant-specific	sub_223FC internals
+FFFF27CB	0x77DE6	clamp_store	—	FFFF27CB	0x77EF4	coeff_K7_path	clamp(0x7F) → 0x80-res	0x887A	U8 coeff	1 byte	PC-relative (off_77FF0)	Variant-specific	sub_223FC internals
+FFFF27CA	0x77F0E	clamp_store	—	FFFF27CA	0x77F16	coeff_K11_path	clamp(0x7F) → +0x80	0x887F	U8 coeff	1 byte	PC-relative (off_78000)	Variant-specific	sub_223FC internals
+FFFF2876	0x77F5A	store	—	FFFF2876	0x77F36	coeff_K12_path	×0x88AE → sub_223FC + FFFF859C+8	0x88AE	U8 coeff	1 byte	PC-relative (off_78004)	Variant-specific	sub_223FC internals
+FFFF27CC	0x77EAE	clamp_store	—	FFFF27CC	0x77E90	coeff_K8_path	clamp(0x7F) → r14-res	0x887C	U8 coeff	1 byte	PC-relative (off_77FF4)	Variant-specific	sub_223FC internals
+FFFF27CD	0x77ECE	clamp_store	—	FFFF27CD	0x77EB6	coeff_K9_path	clamp(0x7F) → +0x80	0x887D	U8 coeff	1 byte	PC-relative (off_77FF8)	Variant-specific	sub_223FC internals
+FFFF27CE	0x77ED4	clamp_store	—	FFFF27CE	0x77ED4	coeff_K10_path	clamp(0x7F) → +0x80	0x887E	U8 coeff	1 byte	PC-relative (off_77FFC)	Variant-specific	sub_223FC internals
+0xB212	0x77CAA	sub_22DA8	—	—	—	ROM	0xB212	UBYTE table	16×16	PC-relative (off_77D50)	Variant-specific	Map data
+0xB012	0x77CC8	sub_22DA8	selector bit1=1	—	—	ROM	0xB012	UBYTE table	16×16	PC-relative (off_77D60)	Variant-specific	Map data
+0xB112	0x77CE2	sub_22DA8	selector bit1=0	—	—	ROM	0xB112	UBYTE table	16×16	PC-relative (off_77D64)	Variant-specific	Map data
+0xE0BE	0x77CA4	sub_22DA8	—	axis_X	—	ROM	0xE0BE	U16 vector	16 words	PC-relative (off_77D54)	Shared	Axis data (WO90232)
+0xE0E2	0x77CA8	sub_22DA8	—	axis_Y	—	ROM	0xE0E2	U16 vector	16 words	PC-relative (off_77D58)	Shared	Axis data (WO90232)
+FFFF859C+8	0x77CAC	sub_22DA8	—	query1	—	RAM	FFFF85A4	U8	1 byte	Stack/indirect	Shared	Runtime sensor
+FFFF8494_hi	0x77CAE	sub_22DA8	—	query2	—	RAM	FFFF8495	U8	1 byte	Stack/indirect	Shared	Runtime reference
+0x8880	0x77CF0	coeff_mul	—	coeff_K0	—	ROM	0x8880	U8	1 byte	PC-relative (off_77D68)	Variant-specific	Coefficient
+0x8881	0x77D0C	clamp_ref	—	coeff_K1	—	ROM	0x8881	U8	1 byte	PC-relative (off_77D70)	Variant-specific	Coefficient
+0x8885	0x77E2C	coeff_mul	—	coeff_K5	—	ROM	0x8885	U8	1 byte	PC-relative (off_77FE4)	Variant-specific	Coefficient
+0x8886	0x77E4A	coeff_mul	—	coeff_K6	—	ROM	0x8886	U8	1 byte	PC-relative (off_77FE8)	Variant-specific	Coefficient
+0x887A	0x77EFC	coeff_mul	—	coeff_K7	—	ROM	0x887A	U8	1 byte	PC-relative (off_77FF0)	Variant-specific	Coefficient
+0x887F	0x77E72	coeff_mul	—	coeff_K11	—	ROM	0x887F	U8	1 byte	PC-relative (off_78000)	Variant-specific	Coefficient
+0x88AE	0x77F1E	coeff_mul	—	coeff_K12	—	ROM	0x88AE	U8	1 byte	PC-relative (off_78004)	Variant-specific	Coefficient
+0x887C	0x77E96	coeff_mul	—	coeff_K8	—	ROM	0x887C	U8	1 byte	PC-relative (off_77FF4)	Variant-specific	Coefficient
+0x887D	0x77EBA	coeff_mul	—	coeff_K9	—	ROM	0x887D	U8	1 byte	PC-relative (off_77FF8)	Variant-specific	Coefficient
+0x887E	0x77ED8	coeff_mul	—	coeff_K10	—	ROM	0x887E	U8	1 byte	PC-relative (off_77FFC)	Variant-specific	Coefficient
+GBR+0xFC_bit1	0x77CB6	selector	B012/B112	—	—	RAM	GBR+0xFC	U8	1 byte	GBR-relative	Shared	System state flag
+sub_22DA8	0x77CAA	2D_lookup	—	—	0x22DA8	Code	—	Absolute call	Shared	Helper (WO90232)
+sub_223FC	0x77CF4	coeff_helper	—	—	0x223FC	Code	—	Absolute call	Shared	Helper (multi-WO)
+sub_22DF8	0x77C40	arith_helper	—	—	0x22DF8	Code	—	Absolute call	Shared	Helper
