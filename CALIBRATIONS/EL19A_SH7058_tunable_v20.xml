@@ -889,7 +889,7 @@
         <data>192</data>
         <data>224</data>
       </table>
-          <description>[SH7058-TARGET / RAW] sub_22DF8 call at 0x452EE; U8[FFFF11BC] is staged from U8[FFFF852A]. Preserve fixed UWORD grid 0..224 step32 as raw query coordinates. Result FFFF11BD is a dead/unread store in the bounded trace; do not transfer donor dwell/power semantics. Root Z remains raw.</description>
+          <description>[SH7058-TARGET / RAW / DEAD PATH] sub_22DF8 call at 0x452EE reads query byte U8[FFFF11BC], but WO65203 finds no writer for this UNDEFINED RAM cell anywhere in the target listing. The lookup result is stored at U8[FFFF11BD] and never read in the bounded trace. Keep fixed UWORD grid 0..224 step32 raw; query is uninitialized/unresolved and the result is a dead store. Root Z remains raw.</description>
     </table>
     <table name="RAW_0x0E730_2D_IMPL_uint8_16x1 [CONST]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E730" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -2380,45 +2380,45 @@
     </table>
     <table name="[CONST] Branch-Selected Flat Vector (0x0F16E)" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F16E" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; shared axis 0x0F186]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      <table name="Raw Query UBYTE [U8 FFFF85A4; RPMx50 hypothesis held pending source/freshness closure]" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <description>[SH7058-TARGET / CONST FLAT FAMILY] sub_5ADE8 selects six conditional vectors using U8[FFFF84CB] and FFFF1D7C.bit7, then calls sub_22EFC@0x5AE88 on shared axis 0x0F186 with U8[FFFF85A4] (50 RPM/LSB; stored breakpoints 0x14..0x84 = 1000..6600 RPM). This vector's verified payload is 0x4D x8. Equal endpoints remain flat in-range; out-of-range and actuator behavior are not claimed. Root Z remains Raw_UBYTE.</description>
+      <description>[SH7058-TARGET / CONST FLAT FAMILY] FND-000046: sub_5ADE8 selects six conditional vectors using U8[FFFF84CB] and FFFF1D7C.bit7, then calls sub_22EFC@0x5AE88 on shared axis 0x0F186 with U8[FFFF85A4]. This vector payload is 0x4D x8. The exact query source/freshness/physical domain remains unresolved; WO90228 V5 cautions against applying RPMx50 from other callsites. Keep shared axis and root Z raw.</description>
     </table>
-    <table name="RAW_0x0F176_2D_AXIS_uint8_8x1 [EL13A-DIFF]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F176" storagetype="uint8" endian="big" sizey="8">
+    <table name="[CONST] Branch-Selected Flat Raw Vector (0x0F176)" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F176" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; shared axis 0x0F186]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      <table name="Raw Query UBYTE [U8 FFFF85A4; RPMx50 hypothesis held pending source/freshness closure]" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-          <description>[SH7058-TARGET / CONST FLAT FAMILY] sub_5ADE8 selects one of six 8-byte vectors using U8[FFFF84CB] and FFFF1D7C.bit7, then calls sub_22EFC@0x5AE88 on shared axis 0x0F186 with U8[FFFF85A4] (50 RPM/LSB). F176 payload is 0x4D x8; equal payload endpoints remain flat in-range. Preserve raw Z; out-of-range and actuator behavior are not claimed.</description>
+          <description>[SH7058-TARGET / CONST FLAT FAMILY] FND-000046: sub_5ADE8 selects six 8-byte vectors using U8[FFFF84CB] and FFFF1D7C.bit7, then calls sub_22EFC@0x5AE88 on shared axis 0x0F186 with U8[FFFF85A4]. F176 payload is 0x4D x8. This exact reader query source/freshness/physical domain is unresolved; WO90228 V5 cautions against applying RPMx50 from other callsites. Keep shared axis and root Z raw.</description>
     </table>
     <table name="[CONST] Branch-Selected Flat Vector (0x0F17E)" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F17E" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; shared axis 0x0F186]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      <table name="Raw Query UBYTE [U8 FFFF85A4; RPMx50 hypothesis held pending source/freshness closure]" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <description>[SH7058-TARGET / CONST FLAT FAMILY] sub_5ADE8 selects six conditional vectors using U8[FFFF84CB] and FFFF1D7C.bit7, then calls sub_22EFC@0x5AE88 on shared axis 0x0F186 with U8[FFFF85A4] (50 RPM/LSB; stored breakpoints 0x14..0x84 = 1000..6600 RPM). This vector's verified payload is 0x4D x8. Equal endpoints remain flat in-range; out-of-range and actuator behavior are not claimed. Root Z remains Raw_UBYTE.</description>
+      <description>[SH7058-TARGET / CONST FLAT FAMILY] FND-000046: sub_5ADE8 selects six conditional vectors using U8[FFFF84CB] and FFFF1D7C.bit7, then calls sub_22EFC@0x5AE88 on shared axis 0x0F186 with U8[FFFF85A4]. This vector payload is 0x4D x8. The exact query source/freshness/physical domain remains unresolved; WO90228 V5 cautions against applying RPMx50 from other callsites. Keep shared axis and root Z raw.</description>
     </table>
     <table name="[CONST] Branch-Selected Flat Vector (0x0F18E)" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F18E" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; shared axis 0x0F186]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      <table name="Raw Query UBYTE [U8 FFFF85A4; RPMx50 hypothesis held pending source/freshness closure]" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <description>[SH7058-TARGET / CONST FLAT FAMILY] sub_5ADE8 selects six conditional vectors using U8[FFFF84CB] and FFFF1D7C.bit7, then calls sub_22EFC@0x5AE88 on shared axis 0x0F186 with U8[FFFF85A4] (50 RPM/LSB; stored breakpoints 0x14..0x84 = 1000..6600 RPM). This vector's verified payload is 0x4D x8. Equal endpoints remain flat in-range; out-of-range and actuator behavior are not claimed. Root Z remains Raw_UBYTE.</description>
+      <description>[SH7058-TARGET / CONST FLAT FAMILY] FND-000046: sub_5ADE8 selects six conditional vectors using U8[FFFF84CB] and FFFF1D7C.bit7, then calls sub_22EFC@0x5AE88 on shared axis 0x0F186 with U8[FFFF85A4]. This vector payload is 0x4D x8. The exact query source/freshness/physical domain remains unresolved; WO90228 V5 cautions against applying RPMx50 from other callsites. Keep shared axis and root Z raw.</description>
     </table>
     <table name="[CONST] Branch-Selected Flat Vector (0x0F196)" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F196" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; shared axis 0x0F186]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      <table name="Raw Query UBYTE [U8 FFFF85A4; RPMx50 hypothesis held pending source/freshness closure]" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <description>[SH7058-TARGET / CONST FLAT FAMILY] sub_5ADE8 selects six conditional vectors using U8[FFFF84CB] and FFFF1D7C.bit7, then calls sub_22EFC@0x5AE88 on shared axis 0x0F186 with U8[FFFF85A4] (50 RPM/LSB; stored breakpoints 0x14..0x84 = 1000..6600 RPM). This vector's verified payload is 0x4D x8. Equal endpoints remain flat in-range; out-of-range and actuator behavior are not claimed. Root Z remains Raw_UBYTE.</description>
+      <description>[SH7058-TARGET / CONST FLAT FAMILY] FND-000046: sub_5ADE8 selects six conditional vectors using U8[FFFF84CB] and FFFF1D7C.bit7, then calls sub_22EFC@0x5AE88 on shared axis 0x0F186 with U8[FFFF85A4]. This vector payload is 0x4D x8. The exact query source/freshness/physical domain remains unresolved; WO90228 V5 cautions against applying RPMx50 from other callsites. Keep shared axis and root Z raw.</description>
     </table>
     <table name="[CONST] Branch-Selected Flat Vector (0x0F19E)" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F19E" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [U8 FFFF85A4; shared axis 0x0F186]" type="Y Axis" scaling="Axis_RPM_x50" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
-        <scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+      <table name="Raw Query UBYTE [U8 FFFF85A4; RPMx50 hypothesis held pending source/freshness closure]" type="Y Axis" scaling="Raw_UBYTE" storageaddress="0x0F186" storagetype="uint8" endian="big" sizey="8">
+        <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       </table>
-      <description>[SH7058-TARGET / CONST FLAT FAMILY] sub_5ADE8 selects six conditional vectors using U8[FFFF84CB] and FFFF1D7C.bit7, then calls sub_22EFC@0x5AE88 on shared axis 0x0F186 with U8[FFFF85A4] (50 RPM/LSB; stored breakpoints 0x14..0x84 = 1000..6600 RPM). This vector's verified payload is 0x4D x8. Equal endpoints remain flat in-range; out-of-range and actuator behavior are not claimed. Root Z remains Raw_UBYTE.</description>
+      <description>[SH7058-TARGET / CONST FLAT FAMILY] FND-000046: sub_5ADE8 selects six conditional vectors using U8[FFFF84CB] and FFFF1D7C.bit7, then calls sub_22EFC@0x5AE88 on shared axis 0x0F186 with U8[FFFF85A4]. This vector payload is 0x4D x8. The exact query source/freshness/physical domain remains unresolved; WO90228 V5 cautions against applying RPMx50 from other callsites. Keep shared axis and root Z raw.</description>
     </table>
     <table name="RAW_0x0F21E_2D_AXIS_uint8_8x1 [M4R-QUARANTINED:Ctp_raw_p_d_fac]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0F21E" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
