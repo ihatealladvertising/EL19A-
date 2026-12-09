@@ -1,0 +1,14 @@
+stage	pc	base / effective source	operation / condition	result	consumer / next stage	disposition
+0x0E9FC lookup	0x76878-0x7688C	U8[FFFF859C+0x0D]=U8[FFFF85A9]	q=max(U8[FFFF85A9]-16,0); sub_22E10(table 0x0E9FC)	R0 lookup output	stored U8[FFFF12C0] at 0x76894	RPM-axis coordinate reuse only
+composite	0x768C8-0x768EE	FFFF12C0 × FFFF14C4 × FFFF13A2	fixed-point product, >>24 and clamp UBYTE	U8[FFFF12EC]	joins 0x10A84 quotient	internal composite
+derived byte	0x768F4-0x76908	FFFF12EC × U8[FFFF1402]	fixed-point extraction and signed-byte storage	U8[FFFF12D5]	read again at 0x7695C	lookup contribution retained
+derived compare 1	0x7690C-0x7691E	FFFF12D5 × ROM byte 0x8307	fixed-point extraction	U8[FFFF1094] (GBR=FFFF1054,+0x40)	read at 0x76C7E; compared with U8[FFFF849A]	can set var_40
+derived compare 2	0x7695C-0x769F0	FFFF12D5 × sub_22DE0 result; gated by 0x8F69.bit5	shift/extract, UBYTE cap	U8[FFFF1093] (GBR=FFFF1054,+0x3F)	read at 0x76D24; compared with U8[FFFF849A]	can set var_3C
+flag initialization	0x76BD6-0x76BD8	stack locals	var_40=0; var_3C=0	both clear	threshold checks later in sub_76736	local predicate flags
+flag set A	0x76C0A / 0x76C8A	ROM/query gates; UWORD FFFF8484; U8[FFFF1094] vs U8[FFFF849A]	conditional store 1	var_40=1	0x76FAA checks it	no physical label
+flag set B	0x76C46 / 0x76D2E	threshold gates; U8[FFFF1093] vs U8[FFFF849A]	conditional store 1	var_3C=1	0x76FB0 checks it	no physical label
+return slot init	0x7675C	stack @(0x5C+var_58,R15)	write zero	return slot=0	0x7718E returns it	initial/default
+return slot set	0x76FAA-0x76FC8	var_40 OR var_3C; U16[FFFF3ABE+0x60]=FFFF3B1E	if either flag nonzero AND FFFF3B1E==0, write 1	return slot=1	0x7718E returns it	exact return predicate
+caller	0x7625E-0x76268	sub_761C8 calls sub_76736; return copied to R13 and R7	pass result into sub_762C6	R13=R7=return	conditional status dispatch	one direct caller in pinned listing
+status code	0x762EC-0x762F6	R13 (return copy)	if nonzero call sub_71F74(code 0x87)	status ID 0x87	shared FFFA074 status/descriptor handler	stop at reporting boundary
+status code	0x762F8-0x76302	R7 copied to R12	if nonzero call sub_71F74(code 0x84)	status ID 0x84	shared FFFA074 status/descriptor handler	same return triggers both codes
