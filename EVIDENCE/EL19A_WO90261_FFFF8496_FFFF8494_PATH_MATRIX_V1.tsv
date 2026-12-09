@@ -1,0 +1,6 @@
+address	width	signedness	role	path_formula_or_guard	effective_address	sink_or_disposition	source_evidence
+FFFF8496	U16	unsigned	load/airflow working state	writer sub_28C36 store at 0x29302 (clamped 0..0xFFFF)	0x29302 -> FFFF8496	feeds rolling update to FFFF8494 + B-family readers	WO90257 / pinned LST 0x292F2-0x29302
+FFFF8496	U16	unsigned	B-family reader	read at 0x37CFE/0x37D1A: r4=U16[FFFF8496], full UWORD, compared to r5 (U16 from FFFF2F00+0x3EA)	0x37CFE/0x37D1A -> FFFF2F00+0x3EA	consumer (comparison)	pinned LST 0x37CFE-0x37D2A
+FFFF8494	U16	unsigned	rolling snapshot	prior saved to FFFF8498; then FFFF8496->FFFF8494 at 0x20E34	FFFF8494 (prior FFFF8498)	PID-04 denominator (WO90257)	pinned LST 0x20E24-0x20E34
+FFFF8498	U16	unsigned	prior saved	written 0x20E2C: U16[FFFF8498]=old U16[FFFF8494]	FFFF8498	history shift	pinned LST 0x20E2C
+FFFF84A4	U16	unsigned	companion (10-byte copy source)	copied 0x20E2E-0x20E38: 10 bytes FFFF84A4->FFFF849A	FFFF84A4->FFFF849A	PID-10 numerator base (WO90257)	pinned LST 0x20E2E-0x20E38
