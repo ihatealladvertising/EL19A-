@@ -140,3 +140,8 @@ The graph is a calculated diagnostic MAF output. It is not a proven sensor trans
 This is a bounded additive checkpoint, not a closure of WO90233 or a system-wide negative result. The timer-command path and known PID 0x10 reporting path are better connected, but the physical source domains and the core MAF/fuel/K/dead-time semantics remain open.
 
 No XML, ROM, LST, A2L, tool source, Findings/index, or unrelated work-order file was modified. V17 remains the current definition baseline. **WO90233 remains `IN_PROGRESS`.**
+
+
+## Correction V3.1 — FFFF1C8C query effective address
+
+The first committed V3 draft misattributed the `0x0EBE8` query to `FFFF849A`. Rechecking the pinned instruction at `0x4DB16` shows the actual query is `U8[FFFF859C+0x0D] = FFFF85A9`; the UWORD axis remains `0x0E09A`. The report body above and V3 input matrix now reflect `FFFF85A9`. The earlier blob is retained in Git history; use the current V3.1 readback.
