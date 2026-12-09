@@ -1487,84 +1487,6 @@
       "call_pc": "0x584B8",
       "helper_hex": "0x22F54",
       "axis1_address": "0x1130A"
-    },
-    {
-      "address": "0x0EBC8",
-      "reader_id": "sh7058_2d_sub_22DF8",
-      "call_pc": "0x4DACE",
-      "helper_hex": "0x22DF8",
-      "axis_direction": "static Y query grid",
-      "query_register": "U8[FFFF84B8]",
-      "query_domain": "AN27 ECT rescaled byte; Celsius=raw*0.625-40",
-      "output_boundary": "stack-local result only; keep Z raw",
-      "is_target_proof": false
-    },
-    {
-      "address": "0x0E8B0",
-      "reader_id": "sh7058_2d_sub_22DF8",
-      "call_pc": "0x4A5A0",
-      "helper_hex": "0x22DF8",
-      "axis_direction": "static Y query grid",
-      "query_register": "U8[FFFF84B8]",
-      "query_domain": "AN27 ECT rescaled byte; Celsius=raw*0.625-40",
-      "output_boundary": "physical Z meaning unresolved; keep Z raw",
-      "is_target_proof": false
-    },
-    {
-      "address": "0x0E9BC",
-      "reader_id": "sh7058_2d_sub_22DF8",
-      "call_pc": "0x28BBC",
-      "helper_hex": "0x22DF8",
-      "axis_direction": "static Y query grid",
-      "query_register": "U8[FFFF84BF]",
-      "query_domain": "AN31/IAT NTC rescaled byte; Celsius=raw*0.625-40",
-      "output_boundary": "bounded result stores dead; keep Z raw",
-      "is_target_proof": false
-    },
-    {
-      "address": "0x0E700",
-      "reader_id": "sh7058_2d_sub_22DF8",
-      "call_pc": "0x452DA",
-      "helper_hex": "0x22DF8",
-      "axis_direction": "static Y query grid",
-      "query_register": "U8[FFFF11B8]",
-      "query_domain": "caller-computed; physical domain unresolved",
-      "output_boundary": "result consumed by multiply/sub_21AC0; Z raw",
-      "is_target_proof": false
-    },
-    {
-      "address": "0x0E708",
-      "reader_id": "sh7058_2d_sub_22DF8",
-      "call_pc": "0x452EE",
-      "helper_hex": "0x22DF8",
-      "axis_direction": "static Y query grid",
-      "query_register": "U8[FFFF11BC]",
-      "query_domain": "not initialized by bounded caller",
-      "output_boundary": "result at FFFF11BD never read; Z raw",
-      "is_target_proof": false
-    },
-    {
-      "address": "0x0EB30",
-      "reader_id": "sh7058_1d_sub_22E10",
-      "call_pc": "0x48120",
-      "helper_hex": "0x22E10",
-      "axis_direction": "implicit 16-point raw query grid",
-      "query_inputs": [
-        "U16[FFFF85B2]",
-        "U8[FFFF8600]",
-        "U8[FFFF860B]"
-      ],
-      "query_domain": "conditional timer-derived feedback; physical RPM units unestablished",
-      "output_boundary": "feedback state; no cut actuator endpoint; keep raw",
-      "is_target_proof": false
-    },
-    {
-      "address": "0x0E800",
-      "reader_id": "no_code_reference_found",
-      "axis_direction": "static sample grid only",
-      "axis_domain": "raw 0..240 step16",
-      "output_boundary": "WO90139 bounded reader search found no code reference; keep raw",
-      "is_target_proof": false
     }
   ],
   "validation": {
@@ -1615,6 +1537,31 @@
       "axis_domain": "Static grid (U8[FFFF85A9], Axis_RPM_x25_Static 0..5600 RPM)"
     },
     {
+      "address": "0x0E700",
+      "reader_id": "sh7058_2d_sub_22DF8",
+      "call_pc": "0x452DA",
+      "axis_domain": "Static raw UBYTE grid (0..224 step32)",
+      "query_register": "U8[FFFF11B8]",
+      "query_domain": "caller-computed; physical units unresolved",
+      "result_boundary": "lookup result consumed by multiply/sub_21AC0; Z raw"
+    },
+    {
+      "address": "0x0E708",
+      "reader_id": "sh7058_2d_sub_22DF8",
+      "call_pc": "0x452EE",
+      "axis_domain": "Static raw UBYTE grid (0..224 step32)",
+      "query_register": "U8[FFFF11BC]",
+      "query_domain": "not initialized in bounded caller",
+      "result_boundary": "lookup result FFFF11BD never read; Z raw"
+    },
+    {
+      "address": "0x0E800",
+      "reader_id": "no_code_reference_found",
+      "axis_domain": "Static raw 16-point sample grid (0..240 step16)",
+      "query_domain": "no target runtime reader found in bounded WO90139 search",
+      "result_boundary": "keep raw; no physical query relationship"
+    },
+    {
       "address": "0x0E840",
       "reader_id": "sh7058_2d_sub_22DF8",
       "call_pc": "0x44268",
@@ -1631,16 +1578,53 @@
       "axis_domain": "Static grid (U8[FFFF85A8], Axis_RPM_x12p5 0..2800 RPM)"
     },
     {
+      "address": "0x0E8B0",
+      "reader_id": "sh7058_2d_sub_22DF8",
+      "call_pc": "0x4A5A0",
+      "axis_domain": "Static grid (U8[FFFF84B8], Axis_Temp_C_from_AN27_ECT_x0p625_minus40 -40..+110 degC)",
+      "query_register": "U8[FFFF84B8]",
+      "result_boundary": "AN27 ECT axis; physical Z semantics unresolved; Z raw"
+    },
+    {
       "address": "0x0E974",
       "reader_id": "sh7058_2d_sub_22E10",
       "call_pc": "0x4130E",
       "axis_domain": "Static grid (min(U16[FFFF85D6/85AE]>>1,255), Axis_RPM_x25_Static 0..6000 RPM)"
     },
     {
+      "address": "0x0E9BC",
+      "reader_id": "sh7058_2d_sub_22DF8",
+      "call_pc": "0x28BBC",
+      "axis_domain": "Static grid (U8[FFFF84BF], Axis_Temp_C_from_AN31_IAT_x0p625_minus40 -40..+110 degC)",
+      "query_register": "U8[FFFF84BF]",
+      "result_boundary": "bounded result stores are dead; Z raw"
+    },
+    {
       "address": "0x0E9FC",
       "reader_id": "sh7058_2d_sub_22E10",
       "call_pc": "0x7688A",
       "axis_domain": "Static grid (max(0, U8[FFFF85A9]-16), Axis_RPM_x25_plus400_Static 400..6400 RPM)"
+    },
+    {
+      "address": "0x0EB30",
+      "reader_id": "sh7058_1d_sub_22E10",
+      "call_pc": "0x48120",
+      "axis_domain": "Implicit raw 16-point grid (0..240 step16)",
+      "query_inputs": [
+        "U16[FFFF85B2]",
+        "U8[FFFF8600]",
+        "U8[FFFF860B]"
+      ],
+      "query_domain": "conditional timer-derived feedback; physical RPM not established",
+      "result_boundary": "feedback state only; no actuator cut endpoint; Z raw"
+    },
+    {
+      "address": "0x0EBC8",
+      "reader_id": "sh7058_2d_sub_22DF8",
+      "call_pc": "0x4DACE",
+      "axis_domain": "Static grid (U8[FFFF84B8], Axis_Temp_C_from_AN27_ECT_x0p625_minus40 -40..+110 degC)",
+      "query_register": "U8[FFFF84B8]",
+      "result_boundary": "stack-local return; Z raw; 0x0EBD8 is separate FFFF849A query"
     },
     {
       "address": "0x0ECEE",
@@ -1865,6 +1849,13 @@
         "reason": "timer-derived query with physical timebase unresolved"
       }
     ],
-    "is_target_proof": false
+    "is_target_proof": false,
+    "validation": {
+      "xml_tag_stack_balanced": true,
+      "root_addresses_unique": true,
+      "remote_readback_exact": true,
+      "xml_audit": "corrected: static-grid inputs are recorded in static_grid_observations; observations are reserved for ROM-backed axis addresses",
+      "exporter_regression": "27/27 passed on prior workflow; rerun after V20 reader-source correction"
+    }
   }
 }
