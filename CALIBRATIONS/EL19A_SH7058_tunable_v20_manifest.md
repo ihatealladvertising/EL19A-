@@ -5,7 +5,7 @@
 - Target ROM SHA-256: `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`
 - Source V19 XML blob: `298ae400e65e28c5b93fc052a8fae1bfcb9b3835`
 - Source V19 reader-source blob: `0a043ea1c5f2a1646b8c95aff1e7c46f709fa51b`
-- V20 XML blob: `caab91bbb26a32051ac2c46a01163bfc6d5812e3`
+- V20 XML blob: `f6b1921aabe2aa1dd1e5459e9d226f7782ecf748`
 - V20 reader-source blob: `e21968e173b858157d170f1c6bf4f8f272649fa8`
 
 | Measure | V19 | V20 |
