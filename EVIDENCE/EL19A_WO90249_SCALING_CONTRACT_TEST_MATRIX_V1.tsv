@@ -1,0 +1,10 @@
+case_id	raw_input	forward_expression	displayed_value	reverse_expression	reverse_raw	integer_raw	status
+AN27-00	0	x*0.625-40	-40	x*1.6+64	0	0	PASS
+AN27-01	32	x*0.625-40	-20	x*1.6+64	32	32	PASS
+AN27-02	64	x*0.625-40	0	x*1.6+64	64	64	PASS
+AN27-03	96	x*0.625-40	20	x*1.6+64	96	96	PASS
+AN27-04	128	x*0.625-40	40	x*1.6+64	128	128	PASS
+AN27-05	160	x*0.625-40	60	x*1.6+64	160	160	PASS
+AN27-06	192	x*0.625-40	80	x*1.6+64	192	192	PASS
+AN27-07	224	x*0.625-40	100	x*1.6+64	224	224	PASS
+AN27-EDGE-255	255	x*0.625-40	119.375	x*1.6+64	255	255	PASS
