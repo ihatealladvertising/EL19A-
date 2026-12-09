@@ -874,6 +874,7 @@
         <data>192</data>
         <data>224</data>
       </table>
+          <description>[SH7058-TARGET / RAW] sub_22DF8 call at 0x452DA; caller query staged in U8[FFFF11B8] from a bounded clamp/constant path (observed constant 0x08 in the traced case). Preserve the fixed UWORD grid 0..224 step32 as raw query coordinates. Result FFFF11B9 enters a bounded multiply/divide consumer; physical output and actuator meaning remain unresolved. Root Z remains raw.</description>
     </table>
     <table name="RAW_0x0E708_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:ip_cur_ad_sp]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E708" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -888,6 +889,7 @@
         <data>192</data>
         <data>224</data>
       </table>
+          <description>[SH7058-TARGET / RAW] sub_22DF8 call at 0x452EE; U8[FFFF11BC] is staged from U8[FFFF852A]. Preserve fixed UWORD grid 0..224 step32 as raw query coordinates. Result FFFF11BD is a dead/unread store in the bounded trace; do not transfer donor dwell/power semantics. Root Z remains raw.</description>
     </table>
     <table name="RAW_0x0E730_2D_IMPL_uint8_16x1 [CONST]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E730" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -995,7 +997,7 @@
         <data>224</data>
       </table>
     </table>
-    <table name="Warm-Up Decay Curve [SH7058-CONSENSUS] (0x0E800)" category="Idle Speed Control//PID Control//Main" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E800" storagetype="uint8" endian="big" sizey="16">
+    <table name="[P] Load-Conditioned Raw Lookup Curve (0x0E800)" category="Engine Control//Unresolved Target Curves" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E800" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
       <table name="Static raw UWORD grid [16 points; 0..240 step 16; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -1016,6 +1018,7 @@
         <data>224</data>
         <data>240</data>
       </table>
+          <description>[SH7058-TARGET / P] sub_22E10 call at 0x46ABA uses U8[FFFF860B], identified by WO90228 V5/V6 as the PID 0x43 absolute-load query image; caller load/status gates also participate. Keep the fixed 16-point UWORD grid 0..240 step16 raw because no target coordinate conversion is established for this call. The old warm-up/idle-PID label is unsupported by the target trace; result terminal effect remains unresolved. Root Z remains raw.</description>
     </table>
     <table name="RAW_0x0E810_2D_IMPL_uint8_16x1 [CONST]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E810" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1156,8 +1159,8 @@
     </table>
     <table name="RAW_0x0E8B0_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_tco_pinj_fim]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E8B0" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="NTC-Derived Temperature Coordinate [U8[FFFF84B8]; values 0..224 step32; display degC]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Axis_Temp_C_from_AN27_NTC_Normalized_x0p625_minus40" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>32</data>
         <data>64</data>
@@ -1167,6 +1170,7 @@
         <data>192</data>
         <data>224</data>
       </table>
+          <description>[SH7058-TARGET AXIS] sub_22DF8@0x4A5A0: query U8[FFFF84B8] indexes a normalized NTC-derived temperature coordinate; fixed UWORD values 0,32,...,224 display -40..+100 degC using 0.625*x-40. Direct R5 query; no M4R donor identity or scaling is transferred. Root Z remains raw.</description>
     </table>
     <table name="RAW_0x0E8C0_2D_AXIS_uint8_8x1 [CONST]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E8C0" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1301,8 +1305,8 @@
     </table>
     <table name="RAW_0x0E9BC_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_owe_toil]" category="M4R Cross-Arch Quarantined Leads (Raw Only)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E9BC" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="NTC-Derived Temperature Coordinate [U8[FFFF84BF]; values 0..224 step32; display degC]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Axis_Temp_C_from_AN27_NTC_Normalized_x0p625_minus40" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>32</data>
         <data>64</data>
@@ -1312,6 +1316,7 @@
         <data>192</data>
         <data>224</data>
       </table>
+          <description>[SH7058-TARGET AXIS] target reader calls 0x28BBC / 0x37F2E / 0x37F74: query U8[FFFF84BF] indexes a normalized NTC-derived temperature coordinate; fixed UWORD values 0,32,...,224 display -40..+100 degC using 0.625*x-40. WO65056 traces an AN27 channel-0x1B-derived normalized writer; older WO65724 labels FFFF84BF AN31/IAT, so the physical sensor installation remains unresolved. Root Z remains raw.</description>
     </table>
     <table name="RAW_0x0E9C4_2D_AXIS_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0E9C4" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1581,6 +1586,7 @@
         <data>224</data>
         <data>240</data>
       </table>
+          <description>[SH7058-TARGET / RAW] sub_22E10@0x48120 queries this 16-point UBYTE vector using U16[FFFF85B2] (Mode 01 PID 0x0C engine-speed word), caller-transformed by subtract 0x60, arithmetic shift right one, then bounded. U8[FFFF860B] is an additional load/status gate, not the RPM coordinate. Output contributes to accumulator/feedback state including FFFF1DC0.bit4 and FFFF105C; no rev-cut actuator is established. Fixed 0..240 step16 grid remains raw; root Z remains raw.</description>
     </table>
     <table name="RAW_0x0EB78_2D_AXIS_uint8_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EB78" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -1630,8 +1636,8 @@
     </table>
     <table name="RAW_0x0EBC8_2D_IMPL_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EBC8" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Static raw UWORD grid [8 points; 0..224 step 32; physical unit unresolved]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="NTC-Derived Temperature Coordinate [U8[FFFF84B8]; values 0..224 step32; display degC]" type="Static Y Axis" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Axis_Temp_C_from_AN27_NTC_Normalized_x0p625_minus40" units="Celsius" expression="x*0.625-40" to_byte="x*1.6+64" format="0.0" fineincrement="0.625" coarseincrement="6.25" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>32</data>
         <data>64</data>
@@ -1641,6 +1647,7 @@
         <data>192</data>
         <data>224</data>
       </table>
+          <description>[SH7058-TARGET AXIS] sub_22DF8@0x4DACE: query U8[FFFF84B8] indexes a normalized NTC-derived temperature coordinate; fixed UWORD values 0,32,...,224 display -40..+100 degC using 0.625*x-40. The adjacent 0x0EBD8 call is a distinct FFFF849A query. Root Z remains raw.</description>
     </table>
     <table name="RAW_0x0EBD8_2D_AXIS_uint8_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0EBD8" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
@@ -2813,9 +2820,10 @@
     </table>
     <table name="RAW_0x0FC90_2D_AXIS_uint16_8x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x0FC90" storagetype="uint16" endian="big" sizey="8">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
-      <table name="Y Axis Raw @ 0x111EA" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x111EA" storagetype="uint16" endian="big" sizey="8">
-        <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+      <table name="AN27 NTC Temperature (degC) [U8 FFFF84BA &lt;&lt; 8] @ 0x111EA" type="Y Axis" scaling="Axis_Temp_C_from_AN27_NTC_U8shl8_RawMinus50" storageaddress="0x111EA" storagetype="uint16" endian="big" sizey="8">
+        <scaling name="Axis_Temp_C_from_AN27_NTC_U8shl8_RawMinus50" units="Celsius" expression="x/256-50" to_byte="(x+50)*256" format="0.0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
+          <description>[SH7058-TARGET AXIS] sub_969C2@0x969EE: R4=0xFC90, R5=0x111EA, R6=U8[FFFF84BA]<<8. WO65049 confirms axis words 0x3200,0x4600,0x5000,0x6E00,0x7300,0x7800,0x7D00,0x8200, i.e. Q8.8 breakpoints 50,70,80,110,115,120,125,130. Display is x/256-50 degC; root Z remains Raw_UWORD.</description>
     </table>
     <table name="[LINKED] Engine Operating Correction Curve [SH7058-CONSENSUS] (0x0FEC0)" category="Engine Control//Curves" type="2D" scaling="Raw_UWORD" storageaddress="0x0FEC0" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
