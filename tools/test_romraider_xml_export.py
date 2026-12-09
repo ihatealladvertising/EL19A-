@@ -1849,6 +1849,293 @@ class InlineScalingCompatibilityTests(unittest.TestCase):
                 self.assertEqual(seen_types[name], st, name)
             seen_types[name] = st
 
+    def test_tunable_v16_vss_rpm_threshold_candidate(self) -> None:
+        root_dir = Path(__file__).resolve().parent.parent
+        v15_path = root_dir / "CALIBRATIONS" / "EL19A_SH7058_tunable_v15.xml"
+        v16_path = root_dir / "CALIBRATIONS" / "EL19A_SH7058_tunable_v16.xml"
+        v16_rs_path = root_dir / "CALIBRATIONS" / "EL19A_SH7058_tunable_v16_reader_source.json"
+        rom_bytes = (root_dir / "VERSA f501.bin").read_bytes()
+
+        v15_text = v15_path.read_text(encoding="utf-8")
+        v16_text = v16_path.read_text(encoding="utf-8")
+        strict = rxml.validate_romraider_xml(
+            v16_text, rom_size=1048576, require_complete_axes=True,
+            require_inline_scaling=True,
+        )
+        self.assertTrue(strict["valid"], strict["errors"])
+
+        rs_bytes = v16_rs_path.read_bytes()
+        audit = rxml.audit_romraider_xml(
+            v16_text,
+            rom_bytes=rom_bytes,
+            reader_source=json.loads(rs_bytes.decode("utf-8")),
+            reader_source_sha256=hashlib.sha256(rs_bytes).hexdigest(),
+        )
+        self.assertTrue(audit["valid"], audit["errors"])
+        self.assertEqual(audit["summary"]["error_count"], 0)
+        self.assertEqual(audit["summary"]["orientation_counts"].get("swapped", 0), 0)
+
+        v15_rom = ET.fromstring(v15_text).find("./rom")
+        v16_rom = ET.fromstring(v16_text).find("./rom")
+        self.assertEqual(v16_rom.findtext("./romid/xmlid"), "EL19A_8CMCKRN5_SH7058_TUNABLE_V16")
+        r15 = {t.attrib["storageaddress"]: t for t in v15_rom.findall("./table")}
+        r16 = {t.attrib["storageaddress"]: t for t in v16_rom.findall("./table")}
+        self.assertEqual(set(r15), set(r16))
+
+        f0b2 = r16["0x0F0B2"]
+        self.assertEqual(f0b2.attrib.get("scaling"), "P_Engine_RPM_Threshold_x25")
+        self.assertEqual(f0b2.find("./table").attrib.get("scaling"), "Axis_VSS_Kmh_x0p5")
+        for addr in r15:
+            if addr != "0x0F0B2":
+                t1, t2 = r15[addr].tail, r16[addr].tail
+                r15[addr].tail = r16[addr].tail = None
+                try:
+                    self.assertEqual(ET.tostring(r15[addr]), ET.tostring(r16[addr]), addr)
+                finally:
+                    r15[addr].tail, r16[addr].tail = t1, t2
+
+    def test_tunable_v17_an27_ntc_axis_refinement(self) -> None:
+        root_dir = Path(__file__).resolve().parent.parent
+        v16_path = root_dir / "CALIBRATIONS" / "EL19A_SH7058_tunable_v16.xml"
+        v17_path = root_dir / "CALIBRATIONS" / "EL19A_SH7058_tunable_v17.xml"
+        v17_rs_path = root_dir / "CALIBRATIONS" / "EL19A_SH7058_tunable_v17_reader_source.json"
+        rom_bytes = (root_dir / "VERSA f501.bin").read_bytes()
+
+        v16_text = v16_path.read_text(encoding="utf-8")
+        v17_text = v17_path.read_text(encoding="utf-8")
+        strict = rxml.validate_romraider_xml(
+            v17_text, rom_size=1048576, require_complete_axes=True,
+            require_inline_scaling=True,
+        )
+        self.assertTrue(strict["valid"], strict["errors"])
+
+        rs_bytes = v17_rs_path.read_bytes()
+        audit = rxml.audit_romraider_xml(
+            v17_text,
+            rom_bytes=rom_bytes,
+            reader_source=json.loads(rs_bytes.decode("utf-8")),
+            reader_source_sha256=hashlib.sha256(rs_bytes).hexdigest(),
+        )
+        self.assertTrue(audit["valid"], audit["errors"])
+        self.assertEqual(audit["summary"]["error_count"], 0)
+        self.assertEqual(audit["summary"]["orientation_counts"].get("swapped", 0), 0)
+
+        v16_rom = ET.fromstring(v16_text).find("./rom")
+        v17_rom = ET.fromstring(v17_text).find("./rom")
+        self.assertEqual(v17_rom.findtext("./romid/xmlid"), "EL19A_8CMCKRN5_SH7058_TUNABLE_V17")
+        r16 = {t.attrib["storageaddress"]: t for t in v16_rom.findall("./table")}
+        r17 = {t.attrib["storageaddress"]: t for t in v17_rom.findall("./table")}
+        self.assertEqual(set(r16), set(r17))
+
+        a452 = r17["0x0A452"]
+        self.assertEqual(a452.attrib.get("name"), "[P] AN27 NTC-Indexed 8x8 Control Surface (0x0A452)")
+        self.assertEqual(a452.attrib.get("scaling"), "Raw_UBYTE")
+        axes_452 = {a.attrib.get("type"): a for a in a452.findall("./table")}
+        self.assertEqual(axes_452["Y Axis"].attrib.get("storageaddress"), "0x0F576")
+        self.assertEqual(axes_452["Y Axis"].attrib.get("scaling"), "NTC_Temperature_C_RawMinus50")
+        for addr in r16:
+            if addr != "0x0A452":
+                t1, t2 = r16[addr].tail, r17[addr].tail
+                r16[addr].tail = r17[addr].tail = None
+                try:
+                    self.assertEqual(ET.tostring(r16[addr]), ET.tostring(r17[addr]), addr)
+                finally:
+                    r16[addr].tail, r17[addr].tail = t1, t2
+
+    def test_tunable_v18_action_a_to_c_and_axis_consolidation(self) -> None:
+        root_dir = Path(__file__).resolve().parent.parent
+        v17_path = root_dir / "CALIBRATIONS" / "EL19A_SH7058_tunable_v17.xml"
+        v18_path = root_dir / "CALIBRATIONS" / "EL19A_SH7058_tunable_v18.xml"
+        v18_rs_path = root_dir / "CALIBRATIONS" / "EL19A_SH7058_tunable_v18_reader_source.json"
+        rom_bytes = (root_dir / "VERSA f501.bin").read_bytes()
+
+        v17_text = v17_path.read_text(encoding="utf-8")
+        v18_text = v18_path.read_text(encoding="utf-8")
+        strict = rxml.validate_romraider_xml(
+            v18_text, rom_size=1048576, require_complete_axes=True,
+            require_inline_scaling=True,
+        )
+        self.assertTrue(strict["valid"], strict["errors"])
+
+        rs_bytes = v18_rs_path.read_bytes()
+        audit = rxml.audit_romraider_xml(
+            v18_text,
+            rom_bytes=rom_bytes,
+            reader_source=json.loads(rs_bytes.decode("utf-8")),
+            reader_source_sha256=hashlib.sha256(rs_bytes).hexdigest(),
+        )
+        self.assertTrue(audit["valid"], audit["errors"])
+        self.assertEqual(audit["summary"]["unavailable_count"], 0)
+        self.assertEqual(audit["summary"]["error_count"], 0)
+        self.assertEqual(audit["summary"]["table_count"], 356)
+        self.assertEqual(audit["summary"]["axis_count"], 365)
+        self.assertEqual(audit["summary"]["axis_non_monotonic_count"], 0)
+        self.assertEqual(audit["summary"]["orientation_counts"].get("swapped", 0), 0)
+        self.assertEqual(audit["summary"]["orientation_counts"].get("unresolved", 0), 0)
+        self.assertEqual(audit["summary"]["orientation_counts"].get("consistent", 0), 139)
+        warn_codes = [w["code"] for w in audit["warnings"]]
+        self.assertNotIn("duplicate_axis_name", warn_codes)
+
+        v17_rom = ET.fromstring(v17_text).find("./rom")
+        v18_rom = ET.fromstring(v18_text).find("./rom")
+        self.assertEqual(v18_rom.findtext("./romid/xmlid"), "EL19A_8CMCKRN5_SH7058_TUNABLE_V18")
+        r17 = {t.attrib["storageaddress"]: t for t in v17_rom.findall("./table")}
+        r18 = {t.attrib["storageaddress"]: t for t in v18_rom.findall("./table")}
+        self.assertEqual(set(r17), set(r18))
+
+        def axis_map(node):
+            return {a.attrib.get("type"): a for a in node.findall("./table")}
+
+        # 11 U8[FFFF85A4] -> Axis_RPM_x50 promotions
+        rpm_x50_expected = [
+            ("0x0A0E2", "Y Axis", "0x0E006"),
+            ("0x0A452", "X Axis", "0x0F57E"),
+            ("0x0AC62", "X Axis", "0x0F22E"),
+            ("0x0ACA2", "X Axis", "0x0F22E"),
+            ("0x0ACE2", "X Axis", "0x0F22E"),
+            ("0x0AD22", "X Axis", "0x0F22E"),
+            ("0x0ADF2", "X Axis", "0x0F4CA"),
+            ("0x0AFF2", "Y Axis", "0x0E5CC"),
+            ("0x0B012", "Y Axis", "0x0E0BE"),
+            ("0x0B112", "Y Axis", "0x0E0BE"),
+            ("0x0B212", "Y Axis", "0x0E0BE"),
+        ]
+        for addr, kind, ax_addr in rpm_x50_expected:
+            ax = axis_map(r18[addr])[kind]
+            self.assertEqual(ax.attrib.get("storageaddress"), ax_addr, addr)
+            self.assertEqual(ax.attrib.get("scaling"), "Axis_RPM_x50", addr)
+
+        # Static RPM & AN27 ECT promotions
+        self.assertEqual(axis_map(r18["0x0A0F2"])["Static Y Axis"].attrib.get("scaling"), "Axis_RPM_x25_Static")
+        self.assertEqual(axis_map(r18["0x0E424"])["Static Y Axis"].attrib.get("scaling"), "Axis_RPM_x25_Static")
+        self.assertEqual(axis_map(r18["0x0E848"])["Static Y Axis"].attrib.get("scaling"), "Axis_RPM_x12p5")
+        self.assertEqual(axis_map(r18["0x0E858"])["Static Y Axis"].attrib.get("scaling"), "Axis_RPM_x12p5")
+        self.assertEqual(axis_map(r18["0x0E9FC"])["Static Y Axis"].attrib.get("scaling"), "Axis_RPM_x25_plus400_Static")
+        self.assertEqual(axis_map(r18["0x0ECEE"])["Static Y Axis"].attrib.get("scaling"), "Axis_RPM_x25_plus400_Static")
+        self.assertIn("Zone Threshold Curve", r18["0x0ECEE"].attrib.get("name", ""))
+        self.assertEqual(axis_map(r18["0x0EDA0"])["Static Y Axis"].attrib.get("scaling"), "Axis_Temp_C_from_AN27_ECT_x0p625_minus40")
+        self.assertEqual(axis_map(r18["0x0F10E"])["Static Y Axis"].attrib.get("scaling"), "Axis_Temp_C_from_AN27_ECT_x0p625_minus40")
+        self.assertEqual(axis_map(r18["0x100DE"])["Static Y Axis"].attrib.get("scaling"), "Axis_RPM_u16_shll8")
+        self.assertEqual(axis_map(r18["0x1033C"])["Static Y Axis"].attrib.get("scaling"), "Axis_RPM_u16_shll8")
+        self.assertEqual(axis_map(r18["0x12A2E"])["Static Y Axis"].attrib.get("scaling"), "Axis_RPM_u16_shll8")
+
+        # 0x0ADF2 & 0x10BC8 ROM axis linking + 0x0F0B2 lower-side polarity note
+        self.assertEqual(axis_map(r18["0x0ADF2"])["Y Axis"].attrib.get("storageaddress"), "0x0F4AE")
+        self.assertEqual(axis_map(r18["0x10BC8"])["Y Axis"].attrib.get("storageaddress"), "0x10BD8")
+        self.assertIn("lower-side polarity", r18["0x0F0B2"].findtext("./description", ""))
+
+        # Every root outside the 24 V18 updates is unchanged vs V17
+        changed_v18 = {
+            "0x0A0E2", "0x0A0F2", "0x0A452", "0x0AC62", "0x0ACA2", "0x0ACE2", "0x0AD22",
+            "0x0ADF2", "0x0AFF2", "0x0B012", "0x0B112", "0x0B212", "0x0E424", "0x0E848",
+            "0x0E858", "0x0E9FC", "0x0ECEE", "0x0EDA0", "0x0F0B2", "0x0F10E", "0x100DE",
+            "0x1033C", "0x10BC8", "0x12A2E",
+        }
+        for addr in r17:
+            if addr not in changed_v18:
+                t1, t2 = r17[addr].tail, r18[addr].tail
+                r17[addr].tail = r18[addr].tail = None
+                try:
+                    self.assertEqual(ET.tostring(r17[addr]), ET.tostring(r18[addr]), addr)
+                finally:
+                    r17[addr].tail, r18[addr].tail = t1, t2
+
+        # No inline scaling name may disagree on (storagetype, expression) across the XML
+        seen_types = {}
+        for sc in v18_rom.findall(".//table/scaling"):
+            name = sc.attrib["name"]
+            st = (sc.attrib["storagetype"], sc.attrib["expression"])
+            if name in seen_types:
+                self.assertEqual(seen_types[name], st, name)
+            seen_types[name] = st
+
+    def test_tunable_v19_rpm_axis_batch(self) -> None:
+        root_dir = Path(__file__).resolve().parent.parent
+        v18_path = root_dir / "CALIBRATIONS" / "EL19A_SH7058_tunable_v18.xml"
+        v19_path = root_dir / "CALIBRATIONS" / "EL19A_SH7058_tunable_v19.xml"
+        v19_rs_path = root_dir / "CALIBRATIONS" / "EL19A_SH7058_tunable_v19_reader_source.json"
+        rom_bytes = (root_dir / "VERSA f501.bin").read_bytes()
+
+        v18_text = v18_path.read_text(encoding="utf-8")
+        v19_text = v19_path.read_text(encoding="utf-8")
+        strict = rxml.validate_romraider_xml(
+            v19_text, rom_size=1048576, require_complete_axes=True,
+            require_inline_scaling=True,
+        )
+        self.assertTrue(strict["valid"], strict["errors"])
+
+        rs_bytes = v19_rs_path.read_bytes()
+        audit = rxml.audit_romraider_xml(
+            v19_text,
+            rom_bytes=rom_bytes,
+            reader_source=json.loads(rs_bytes.decode("utf-8")),
+            reader_source_sha256=hashlib.sha256(rs_bytes).hexdigest(),
+        )
+        self.assertTrue(audit["valid"], audit["errors"])
+        self.assertEqual(audit["summary"]["unavailable_count"], 0)
+        self.assertEqual(audit["summary"]["error_count"], 0)
+        self.assertEqual(audit["summary"]["table_count"], 356)
+        self.assertEqual(audit["summary"]["axis_count"], 365)
+        self.assertEqual(audit["summary"]["axis_non_monotonic_count"], 0)
+        self.assertEqual(audit["summary"]["orientation_counts"].get("swapped", 0), 0)
+        self.assertEqual(audit["summary"]["orientation_counts"].get("unresolved", 0), 0)
+        self.assertEqual(audit["summary"]["orientation_counts"].get("consistent", 0), 139)
+        warn_codes = [w["code"] for w in audit["warnings"]]
+        self.assertNotIn("duplicate_axis_name", warn_codes)
+
+        v18_rom = ET.fromstring(v18_text).find("./rom")
+        v19_rom = ET.fromstring(v19_text).find("./rom")
+        self.assertEqual(v19_rom.findtext("./romid/xmlid"), "EL19A_8CMCKRN5_SH7058_TUNABLE_V19")
+        r18 = {t.attrib["storageaddress"]: t for t in v18_rom.findall("./table")}
+        r19 = {t.attrib["storageaddress"]: t for t in v19_rom.findall("./table")}
+        self.assertEqual(set(r18), set(r19))
+
+        def axis_map(node):
+            return {a.attrib.get("type"): a for a in node.findall("./table")}
+
+        for addr, ax_addr in [
+            ("0x0A652", "0x0E2A1"),
+            ("0x0AC12", "0x0E2A1"),
+            ("0x0AB62", "0x0F54E"),
+            ("0x0AB72", "0x0F54E"),
+            ("0x0F4C2", "0x0F49E"),
+        ]:
+            ax = axis_map(r19[addr])["Y Axis"]
+            self.assertEqual(ax.attrib.get("storageaddress"), ax_addr, addr)
+            self.assertEqual(ax.attrib.get("scaling"), "Axis_RPM_x50", addr)
+
+        for addr, ax_addr in [("0x0F3D6", "0x0F3C6"), ("0x0F3DE", "0x0F3CE")]:
+            ax = axis_map(r19[addr])["Y Axis"]
+            self.assertEqual(ax.attrib.get("storageaddress"), ax_addr, addr)
+            self.assertEqual(ax.attrib.get("scaling"), "Axis_RPM_x25", addr)
+
+        self.assertEqual(axis_map(r19["0x0E840"])["Static Y Axis"].attrib.get("scaling"), "Axis_RPM_x12p5")
+        self.assertEqual(axis_map(r19["0x0E4CC"])["Static Y Axis"].attrib.get("scaling"), "Axis_RPM_x25_Static")
+        self.assertEqual(axis_map(r19["0x0E974"])["Static Y Axis"].attrib.get("scaling"), "Axis_RPM_x25_Static")
+        self.assertEqual(axis_map(r19["0x0F082"])["Static Y Axis"].attrib.get("scaling"), "Axis_RPM_x25_Static")
+        self.assertEqual(axis_map(r19["0x108B4"])["Static Y Axis"].attrib.get("scaling"), "Axis_RPM_u16_shll8")
+
+        changed_v19 = {
+            "0x0A652", "0x0AB62", "0x0AB72", "0x0AC12", "0x0E4CC", "0x0E840",
+            "0x0E974", "0x0F082", "0x0F3D6", "0x0F3DE", "0x0F4C2", "0x108B4",
+        }
+        for addr in r18:
+            if addr not in changed_v19:
+                t1, t2 = r18[addr].tail, r19[addr].tail
+                r18[addr].tail = r19[addr].tail = None
+                try:
+                    self.assertEqual(ET.tostring(r18[addr]), ET.tostring(r19[addr]), addr)
+                finally:
+                    r18[addr].tail, r19[addr].tail = t1, t2
+
+        seen_types = {}
+        for sc in v19_rom.findall(".//table/scaling"):
+            name = sc.attrib["name"]
+            st = (sc.attrib["storagetype"], sc.attrib["expression"])
+            if name in seen_types:
+                self.assertEqual(seen_types[name], st, name)
+            seen_types[name] = st
+
 
 if __name__ == "__main__":
     unittest.main()
