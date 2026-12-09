@@ -1,3 +1,7 @@
+**Integrator:** ChatGPT — publish WO90233 FFFF1D3E indexed-writer audit V15
+**Purpose:** LOCKED — publish one additive, read-only evidence report and append its checkpoint to the existing WO90233 parent. Allowed changed paths: CONTROL/INTEGRATION_STATUS.md; CONTROL/WO90233.md; EVIDENCE/EL19A_WO90233_FFFF1D3E_INDEXED_WRITER_AUDIT_V15.md. No edits to closed WO90251, ROM, LST, XML, A2L, tooling, indexes, calibration manifests, Findings, or the protected legacy FIFO.
+**Lock acquired:** 2026-12-09 — refreshed main; verified this gate UNLOCKED and WO90233 IN_PROGRESS. Parent remains open because no source writer or physical signal identity has been proven.
+**State:** LOCKED
 **Integrator:** ChatGPT — publish bounded follow-up local-worker package WO90245–WO90255 and reconcile active parent work orders
 **Purpose:** UNLOCKED — all eleven new work orders and all four parent-record updates were fetched back from main. Every new child has matching structured/body status OPEN, priority P1, empty dependencies, no owner field, named report/matrix outputs, and RECORD_ONLY/no-XML boundaries. Parent WO90228, WO90232, WO90233 and WO90234 remain IN_PROGRESS. WO90234 V4 explicitly reconciles the former V3 child package: WO90235–WO90244 are all CLOSED. No ROM, LST, XML, A2L, tooling, calibration manifest, Findings/index or protected FIFO changes.
 **Published work orders:** CONTROL/WO90245.md through CONTROL/WO90255.md (11 OPEN assignments; parents: WO90245–WO90249 → WO90232; WO90250–WO90253 → WO90233; WO90254–WO90255 → WO90228).
