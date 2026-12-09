@@ -3253,7 +3253,7 @@
         <data>57344</data>
         <data>61440</data>
       </table>
-      <description>[SH7058-TARGET Z SCALING] WO90198 proves cell is Q0.16 IIR coefficient a in (a*x+(65536-a)*y_prev)>>16. Display raw/65536 as a dimensionless fraction. Existing U8[FFFF85A9]<<8 RPM query axis is unchanged; filtered-signal physical role is not assigned.</description>
+      <description>[SH7058-TARGET Z SCALING] WO90198 proves cell is Q0.16 IIR coefficient a in (a*x+(65536-a)*y_prev)>>16. Display raw/65536 as a dimensionless fraction. Existing U8[FFFF85A9]&lt;&lt;8 RPM query axis is unchanged; filtered-signal physical role is not assigned.</description>
     </table>
     <table name="RAW_0x10954_2D_AXIS_uint16_16x1 [RAW]" category="Unresolved Dynamic Surfaces (SH7058 Raw)" type="2D" scaling="Raw_UWORD" storageaddress="0x10954" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
