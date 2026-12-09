@@ -1,0 +1,9 @@
+address	width	signedness	role	path_formula_or_guard	effective_address	sink_or_disposition	source_evidence
+FFFF8494	U16	unsigned	rolling snapshot base	r14=FFFF8494 at 0x20E1E; prior saved to FFFF8498; then FFFF8496->FFFF8494	FFFF8494 (prior FFFF8498)	rolling query for PID-04 at 0x75C3A	pinned LST 0x20E24-0x20E34
+FFFF8496	U16	unsigned	load/airflow working state	store at 0x29302 in sub_28C36: r2 clamped (0..0xFFFF), derived from U16[FFFF182C+0x1C] x extu.b(r6) fixed-point	0x29302 -> FFFF8496	feeds rolling update to FFFF8494	pinned LST 0x29286-0x29302
+FFFF84A4	U16	unsigned	derived companion	written 0x292BC: mov.w r0, @(8,r6) with r6=FFFF84A4 (same computation)	FFFF84A4	consumed by PID-10 at 0xB9194 (U16[FFFF84A8] not A4? see note)	pinned LST 0x292B0-0x292BC
+FFFF84A8	U16	unsigned	PID-10 numerator	read at 0xB9194: mov.w @(4,r3),r0 with r3=FFFF84A4 -> U16[FFFF84A8]	FFFF84A4+4=FFFF84A8	scaled by U8[0x8438] >> 16 at 0xB918E-0xB91B0	pinned LST 0xB918E-0xB91B0
+0x8438	U8	unsigned	ROM constant	mul factor for PID-10	0x8438	U8[0x8438] (ROM)	pinned LST 0xB9196
+FFFF8494	U16	unsigned	PID-04 denominator	0x75C3A: r5=FFFF8494; r2=U16[FFFF8494]; r1=r2<<8; divide by r0 (0x0F406 lookup result)	FFFF8494 -> PID-04 output	PID-04 = (U16[FFFF8494]<<8)/lookup	pinned LST 0x75C3A-0x75C44
+FFFF84A0	U8	unsigned	unresolved	no code references (only .res.b); no proven consumer	none	unresolved (0x0AC62/0x0ACE2 not verified as consumers)	pinned LST search
+0x292B2	code	U16	false function premise	0x292B2 is an address inside sub_28C36, not a function; actual writer function sub_28C36	rejected	pinned LST (sub_28C36 spans 0x28C36...)	pinned LST
