@@ -7,7 +7,7 @@
 - Target: VERSA f501.bin / FID 8CMCKRN5 / SH7058 / 1 MiB / big-endian; SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`.
 - V19 XML: `CALIBRATIONS/EL19A_SH7058_tunable_v19.xml`, blob `298ae400e65e28c5b93fc052a8fae1bfcb9b3835` (immutable).
 - V19 reader-source: `CALIBRATIONS/EL19A_SH7058_tunable_v19_reader_source.json`, blob `0a043ea1c5f2a1646b8c95aff1e7c46f709fa51b` (immutable).
-- V20 XML: `CALIBRATIONS/EL19A_SH7058_tunable_v20.xml`, blob `b568a2aae0ee91348d15a0a6f54bd238d4a9b780`.
+- V20 XML: `CALIBRATIONS/EL19A_SH7058_tunable_v20.xml`, blob `caab91bbb26a32051ac2c46a01163bfc6d5812e3`.
 - V20 reader-source: `CALIBRATIONS/EL19A_SH7058_tunable_v20_reader_source.json`, blob `e21968e173b858157d170f1c6bf4f8f272649fa8`.
 
 ## Argument-validated query-to-axis corrections
