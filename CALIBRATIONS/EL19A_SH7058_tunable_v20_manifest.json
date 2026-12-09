@@ -30,7 +30,7 @@
     "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20.xml",
     "git_blob_sha1": "f6b1921aabe2aa1dd1e5459e9d226f7782ecf748",
     "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20_reader_source.json",
-    "reader_source_git_blob_sha1": "e21968e173b858157d170f1c6bf4f8f272649fa8",
+    "reader_source_git_blob_sha1": "f0643847cbf8b636df7463189019484ccbb7dd13",
     "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20_manifest.md",
     "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20_manifest.json"
   },
@@ -77,7 +77,7 @@
     "xml_tag_stack_balanced": true,
     "root_addresses_unique": true,
     "remote_readback_exact": true,
-    "exporter_regression": "27/27 pass on preceding validation run; rerun after XML correction",
-    "xml_audit": "rerun pending after XML description escape"
+    "exporter_regression": "27/27 pass on prior run; rerun pending after reader-source update",
+    "xml_audit": "V20 static-grid reader metadata normalized; rerun pending"
   }
 }
