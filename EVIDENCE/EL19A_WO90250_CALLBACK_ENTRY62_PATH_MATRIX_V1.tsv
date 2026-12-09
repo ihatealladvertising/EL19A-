@@ -1,0 +1,5 @@
+callback_slot	callback_pointer	callback_function	pc	operation	base_or_source	index_or_offset	effective_destination	width	channel_overlap	disposition
+62	0x21974->0x0004A340	loc_4A340	0x4A370	stack-local byte store	R15	0x00	stack frame	U8	NO	local scratch only
+62	0x21974->0x0004A340	loc_4A340	0x4A380	byte store	FFFF371E	0xFA	FFFF3818	U8	NO	fixed destination outside channel array
+62	0x21974->0x0004A340	loc_4A340	0x4A3AE	byte store	FFFF1E6E	0x04	FFFF1E72	U8	NO	status/qualification update
+62	0x21974->0x0004A340	loc_4A340	bounded body sweep	R11/R14/GBR/stack	all effective stores resolved	FFFF119C..FFFF11A3	U16x4 target slots	NO WRITER FOUND	entry 62 bounded exclusion only
