@@ -1,0 +1,142 @@
+{
+  "schema": "el19a-tunable-release-manifest-v1",
+  "version": "V20",
+  "status": "PENDING_VALIDATION",
+  "created_date": "2026-12-09",
+  "policy_profile": "dec5-shift",
+  "work_orders": [
+    "WO90262",
+    "WO90263"
+  ],
+  "parent_work_order": "WO90043",
+  "target": {
+    "ecu": "EL19A",
+    "engine": "MR18DE",
+    "processor": "SH7058",
+    "fid": "8CMCKRN5",
+    "rom_path": "VERSA f501.bin",
+    "rom_size_bytes": 1048576,
+    "endian": "big",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "source": {
+    "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v19.xml",
+    "xml_sha256": "166e68c12a70e247a2641f30f54dd470e8d406c5dd43282a63222db76e9b1d24",
+    "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v19_manifest.md",
+    "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v19_manifest.json",
+    "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v19_reader_source.json",
+    "reader_source_sha256": "c8b2ab0f80680c88c6cbab8536781bf376ff9217fc1436b442a3b5349a304c82",
+    "xmlid": "EL19A_8CMCKRN5_SH7058_TUNABLE_V19"
+  },
+  "output": {
+    "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20.xml",
+    "xml_sha256": "3e39174829c3ee30788fb501609ec681d8f6a21b29202f9d107c3afd25e8f454",
+    "xmlid": "EL19A_8CMCKRN5_SH7058_TUNABLE_V20",
+    "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20_reader_source.json",
+    "reader_source_sha256": "c8b2ab0f80680c88c6cbab8536781bf376ff9217fc1436b442a3b5349a304c82",
+    "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20_manifest.md",
+    "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20_manifest.json"
+  },
+  "policy": {
+    "path": "CONTROL/DEFINITION_PROGRESS_POLICY.md",
+    "profile": "dec5-shift",
+    "rules": [
+      "Promote axes where direct SH-2 disassembly proves exact Action C RPM bank queries (U8[FFFF85A4]=50 RPM/LSB, U8[FFFF85A9]=25 RPM/LSB, U8[FFFF85A8]=12.5 RPM/LSB, U16[FFFF85D6/85AE]>>1=25 RPM/LSB).",
+      "Keep computed-sum queries (0x10E6A), FFFF84BA (WO90248), and non-RPM secondary axes raw until target arithmetic closes them.",
+      "Preserve V1-V18 XMLs, prior reader sources, conservative releases, closed work orders, and active WO90247 untouched."
+    ]
+  },
+  "structural_counts": {
+    "calibration_roots": 356,
+    "axes": 365,
+    "inline_scaling_elements": 721,
+    "raw_scaled_roots": 327,
+    "non_raw_scaled_roots": 29,
+    "raw_axes": 275,
+    "non_raw_axes": 90,
+    "active_non_const_raw_axes": 158,
+    "orientation_consistent": 139,
+    "orientation_swapped": 0,
+    "orientation_unresolved": 0,
+    "audit_warnings": 158,
+    "duplicate_axis_name_warnings": 0
+  },
+  "change_set": {
+    "roots_added": 0,
+    "roots_removed": 0,
+    "roots_updated": 2,
+    "axes_added": 0,
+    "axes_removed": 0,
+    "axes_promoted_raw_to_physical": 0,
+    "descriptions_updated": 2,
+    "root_cell_scalings_changed": 2,
+    "existing_v19_untouched_roots_preserved": 354,
+    "target_calibration_bytes_changed": false,
+    "protected_baselines_changed": false
+  },
+  "axis_domain_promotions_v19": {
+    "rpm_x50_u8_ffff85a4": [
+      "0x0A652 (Y=0x0E2A1)",
+      "0x0AB62 (Y=0x0F54E)",
+      "0x0AB72 (Y=0x0F54E)",
+      "0x0AC12 (Y=0x0E2A1)",
+      "0x0F4C2 (Y=0x0F49E)"
+    ],
+    "rpm_x25_u8_ffff85a9": [
+      "0x0F3D6 (Y=0x0F3C6)",
+      "0x0F3DE (Y=0x0F3CE)"
+    ],
+    "rpm_x12p5_static_u16": [
+      "0x0E840 (Static Y; U8[FFFF85A8])"
+    ],
+    "rpm_x25_static_u16": [
+      "0x0E4CC (Static Y; U8[FFFF85A9])",
+      "0x0E974 (Static Y; min(U16[FFFF85D6/85AE]>>1,255))",
+      "0x0F082 (Static Y; U8[FFFF85A9])"
+    ],
+    "rpm_u16_shll8": [
+      "0x108B4 (Static Y; U8[FFFF85A9]<<8)"
+    ]
+  },
+  "evidence": [
+    "CONTROL/WO90262.md",
+    "CONTROL/WO65278.md",
+    "EVIDENCE/EL19A_WO90198_TRACE_V1.md",
+    "EVIDENCE/EL19A_V20_COMPU_AUDIT/v20_candidate_callsite_dispositions_remaining73_v1.tsv",
+    "EVIDENCE/EL19A_V20_Q016_SCALING_PROMOTION_V1.md"
+  ],
+  "q016_root_scaling_promotions": {
+    "0x10286": {
+      "role": "interpolation/blend weight",
+      "raw_to_display": "raw/65536",
+      "display_to_raw": "display*65536",
+      "units": "1",
+      "target_evidence": "CONTROL/WO65278.md",
+      "axis": "0x1072C (unchanged; raw)",
+      "note": "Not a physical percent or assigned throttle/load/torque/fuel quantity."
+    },
+    "0x108B4": {
+      "role": "IIR blend coefficient a",
+      "raw_to_display": "raw/65536",
+      "display_to_raw": "display*65536",
+      "units": "1",
+      "target_evidence": "EVIDENCE/EL19A_WO90198_TRACE_V1.md",
+      "axis": "U8[FFFF85A9]<<8 static RPM grid (unchanged)",
+      "note": "Filtered signal physical unit unresolved."
+    }
+  },
+  "exclusions": {
+    "physical_unit_promotions": 0,
+    "signed_centering_promotion_0x10954": false,
+    "donor_physical_symbol_transfer": false,
+    "not_rechecked_rows_kept_raw": 8,
+    "other_roots_or_axes_changed": false
+  },
+  "validation": {
+    "xml_structural_checks": "PASS",
+    "real_rom_xml_audit": "PENDING",
+    "exporter_regression": "PENDING",
+    "work_order_registry": "PENDING",
+    "repository_readback": "PENDING"
+  }
+}
