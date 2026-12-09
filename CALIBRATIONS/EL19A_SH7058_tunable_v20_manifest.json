@@ -1,7 +1,7 @@
 {
   "schema": "el19a-tunable-release-manifest-v1",
   "version": "V20",
-  "status": "STRUCTURALLY_VALIDATED_REMOTE_READBACK",
+  "status": "CI_VALIDATED",
   "created_date": "2026-12-09",
   "policy_profile": "dec5-shift",
   "work_orders": [
@@ -30,7 +30,7 @@
     "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20.xml",
     "git_blob_sha1": "f6b1921aabe2aa1dd1e5459e9d226f7782ecf748",
     "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20_reader_source.json",
-    "reader_source_git_blob_sha1": "f0643847cbf8b636df7463189019484ccbb7dd13",
+    "reader_source_git_blob_sha1": "daf5945cc2e39a4d7f4b56615b4858adeaf05dac",
     "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20_manifest.md",
     "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20_manifest.json"
   },
@@ -77,7 +77,25 @@
     "xml_tag_stack_balanced": true,
     "root_addresses_unique": true,
     "remote_readback_exact": true,
-    "exporter_regression": "27/27 pass on prior run; rerun pending after reader-source update",
-    "xml_audit": "V20 static-grid reader metadata normalized; rerun pending"
+    "xml_audit": {
+      "valid": true,
+      "error_count": 0,
+      "swapped": 0,
+      "unresolved": 0,
+      "duplicate_axis_name": 0,
+      "table_count": 362,
+      "axis_count": 372,
+      "orientation_consistent": 140,
+      "orientation_unverified": 222,
+      "warning_count": 163,
+      "flat_table_count": 144,
+      "pointer_like_table_count": 18
+    },
+    "exporter_regression": "PASS — 27/27 tests",
+    "work_order_registry": "PASS",
+    "workflow_run_id": 48433917174,
+    "workflow_head_sha": "c54feeeb6a1dccdf4c1772d44bf4066afbe98c93",
+    "workflow_conclusion": "success",
+    "v20_audit_artifact": "el19a-v20-xml-audit"
   }
 }
