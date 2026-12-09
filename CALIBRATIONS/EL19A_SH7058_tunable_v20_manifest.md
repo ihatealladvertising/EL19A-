@@ -13,8 +13,8 @@
 | Calibration roots | 356 | 362 |
 | Child axes | 365 | 372 |
 | Inline scaling elements | 721 | 734 |
-| Raw-scaled roots | 329 | 335 |
-| Non-raw-scaled roots | 27 | 27 |
+| Raw-scaled roots | 329 | 333 |
+| Non-raw-scaled roots | 27 | 29 |
 | Raw-scaled axes | 275 | 271 |
 | Non-raw axes | 90 | 101 |
 
