@@ -6,7 +6,7 @@
 - Source V19 XML blob: `298ae400e65e28c5b93fc052a8fae1bfcb9b3835`
 - Source V19 reader-source blob: `0a043ea1c5f2a1646b8c95aff1e7c46f709fa51b`
 - V20 XML blob: `f6b1921aabe2aa1dd1e5459e9d226f7782ecf748`
-- V20 reader-source blob: `e21968e173b858157d170f1c6bf4f8f272649fa8`
+- V20 reader-source blob: `f0643847cbf8b636df7463189019484ccbb7dd13`
 
 | Measure | V19 | V20 |
 |---|---:|---:|
