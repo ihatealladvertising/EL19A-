@@ -1,0 +1,15 @@
+address	width	signedness	role	path_formula_or_guard	effective_address	sink_or_disposition	source_evidence
+FFFF8534	96 bytes	-	snapshot bank source base	0x20EF0 copy (r2=FFFF8534, r1=FFFF84D4, r0=0x60, helper sub_21F3C generic path)	FFFF8534..FFFF8593 -> FFFF84D4..FFFF8533	96-byte snapshot copy (WO65739)	pinned LST 0x20EEA-0x20EF2
+FFFF84D4	96 bytes	-	snapshot bank dest base	same copy; dest = source - 0x60	FFFF84D4..FFFF8533	mirror bank (read by consumers)	pinned LST 0x20EEA-0x20EF2
+FFFF854A	U16	unsigned	member +0x16 source	one-hop copy: dest U16[FFFF84EA] <- source U16[FFFF854A]	FFFF854A (src) / FFFF84EA (dst)	consumer reads of FFFF84EA at 0x703EA, 0x701A6, 0x701B2 (tables 0x104EC,0x12B0E,0x12B3E,0x12B5E)	WO65739; pinned LST
+FFFF854A	U16	unsigned	writer search	literal/GBR (base FFFF8534/FFFF84D4)/displacement/indexed/block-copy	none found	no direct writer located; remains unnamed/unmatched	pinned LST scan
+FFFF84EA	U16	unsigned	member +0x16 mirror	read in sub_703A8 (r6=FFFF84D4 @0x703E8) and sub_70168 (r11=FFFF84D4 @0x7019E)	FFFF84D4+0x16	query to tables 0x104EC/0x12B0E/0x12B3E/0x12B5E	WO65724/WO65739
+FFFF857E	U8	unsigned	member +0x4A source	one-hop copy: dest U8[FFFF851E] <- source U8[FFFF857E]	FFFF857E (src) / FFFF851E (dst)	consumer read at 0x40FCC (r5=FFFF84D4, r0=0x4A)	pinned LST 0x40FC6-0x40FD2
+FFFF857E	U8	unsigned	writer search	literal/GBR (base FFFF8534/FFFF84D4)/displacement/indexed/block-copy	none found	no direct writer located; unnamed	pinned LST scan
+FFFF851E	U8	unsigned	member +0x4A mirror	read at 0x40FCC: mov.b @(r0,r5),r6 with r5=FFFF84D4,r0=0x4A	r5+r0=FFFF851E	query to 16-pt UBYTE table 0x0000E9EC via sub_22DF8	pinned LST 0x40FC6-0x40FD2
+0x4125A	code	U8	false base match	mov.w r0, @(h'4A,gbr) in sub_411FC	gbr=FFFF1054 -> FFFF109E (not FFFF857E)	rejected (false base match)	pinned LST 0x41230-0x41232
+FFFF858A	U8	unsigned	member +0x56 source	ADC0 chain: FFFF800 -> FFFF17BA -> FFFF858A -> snapshot FFFF852A -> loc_50088 -> FFFF1D6E -> (0x6A-byte copy) FFFF1D04	FFFF858A (src) / FFFF852A (dst)	producer = ADC0-derived chain (WO90228 V11, WO90252)	WO90228 V11, WO90252
+FFFF858A	U8	unsigned	writer search	literal/GBR (base FFFF8534/FFFF84D4)/displacement/indexed/block-copy	none found	no direct store; reached only via ADC0/FFFF17BA chain	pinned LST scan
+FFFF852A	U8	unsigned	member +0x56 mirror	read at loc_50088: mov.b @(r0,r2),r6 with r2=FFFF84D4,r0=0x56	r2+r0=FFFF852A	input to computation with ROM const 0x00008578, output FFFF1D6E	pinned LST 0x50088-0x50094
+FFFF852A	U8	unsigned	consumer context	loc_50088 uses r6=U8[FFFF852A], r5=0x00008578; computes FFFF1D6E	FFFF852A -> FFFF1D6E -> (copy) FFFF1D04	ATUII timer-compare term (WO90252)	WO90252
+FFFF852A	U8	unsigned	GBR false candidate	or.b #0x10/#1, @(h'56,gbr) at 0x40FB4/0x40FEA	gbr=FFFF2150 region -> status byte, not member +0x56	rejected (distinct base)	pinned LST 0x40FB4,0x40FEA
