@@ -1,0 +1,11 @@
+step_id	pc	function	input_or_query	operation	effective_field	width	consumer_or_next_stage	disposition
+QRY-01	0xA8AB0-0xA8AB6	sub_A8736	U8 FFFF8531; x4; saturate	query to 0x0F256 via sub_22E10	NA	16-point UBYTE lookup	VSS-derived query only
+SHADOW-01	0xA8ACE	sub_A8736	R4 = lookup return	byte store R11+0x970	FFFF2AC0	U8	no fixed-offset read found	stored shadow; no separate consumer proven
+DEFAULT-01	0xA88AC	sub_A8736	R2 immediate I VECT1	byte store R11+0x970	FFFF2AC0	U8	initialization/default branch	second writer; exact I VECT1 numeric identity not assigned
+LIVE-01	0xA8AEC-0xA8B28	sub_A8736	R4 live lookup return; U8 FFFF13E6; state/ROM input	fixed-point arithmetic and sub_223FC	FFFF292C	U8	local intermediate	live-register consumer confirmed
+ACC-01	0xA8B2E-0xA8B3C	sub_A8736	prior FFFF2A2C; bounded byte	add and UWORD saturation	FFFF2A2C	U16	persistent local accumulator	local state update confirmed
+GATE-01	0xA8B40-0xA8B60	sub_A8736	U8 FFFF2AC4; accumulator; runtime inputs	conditional sub_21AC0 and bounded result	FFFF22B2	U8	later local read at 0xA8C28	qualifying branch confirmed
+SENTINEL-01	0xA8BCC	sub_A8736	branch state	write 0xFF sentinel	FFFF22B2	U8	later local read at 0xA8C28	alternate path confirmed
+MIRROR-01	0xA8C28-0xA8C2C	sub_A8736	U8 FFFF22B2	byte read and copy	FFFF22A2	U8	later whole-program consumer not established	local mirror confirmed
+RESIDUAL-01	WO65118 xref	399 functions	FFFF2150 dynamic base accesses	2,714 index_not_provable rows	unknown +index	mixed	could include offsets other than 0x970	remain unresolved; not a global no-reader claim
+TERM-01	0xA8CF2 / 0xA8D68	sub_A8736	DTC slot 150 / P0128 crosswalk	trip/clear calls through sub_71F74	DTC/event state	NA	diagnostic path	no physical VSL/actuator endpoint proven
