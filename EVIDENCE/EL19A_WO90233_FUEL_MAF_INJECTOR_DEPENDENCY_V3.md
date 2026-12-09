@@ -48,7 +48,7 @@ The selected word is stored to `FFFF1C9C` by the delay-slot store at `0x4E142). 
 
 ### 3.2 FFFF1C8C and FFFF12FA
 
-`FFFF1C8C` is produced by `sub_4DAB0): it reads the periodic `U8[FFFF849A]` snapshot and queries ROM table `0x0EBE8` using UWORD axis `0x0E09A), then combines the lookup with other terms and stores UWORD `FFFF1C8C` at `0x4DC1E`. `FFFF849A` is populated by the `sub_20DCE` copy from `FFFF84A4`. The upstream physical domain of `FFFF84A4` remains unresolved. This is a target-proven producer chain with unknown units, not proof of a fuel or airflow variable.
+`FFFF1C8C` is produced by `sub_4DAB0): it reads `U8[FFFF859C+0x0D] = U8[FFFF85A9]` at `0x4DB16` and queries ROM table `0x0EBE8` using UWORD axis `0x0E09A`, then combines the lookup with other terms and stores UWORD `FFFF1C8C` at `0x4DC1E`. The physical source/domain of `FFFF85A9` remains unresolved; do not substitute the distinct `FFFF849A` snapshot field. This is a target-proven producer chain with unknown units, not proof of a fuel or airflow variable.
 
 `FFFF1054+0x2A6 = FFFF12FA` is written by `sub_4DDEC` from `FFFF1C9C` and ROM word `0x950A`. Its known consumers are state/record paths (`sub_504DE` and `sub_55518`, including aggregation to `FFFF33CC/FFFF33CE)); no injector-duration or fuel-mass endpoint is established.
 
