@@ -35,10 +35,10 @@ Given the proven `FFFF85A4` factor of 50 RPM/count, the unsaturated query coordi
 ## 2. Sibling curves and first consequential use
 
 The same routine evaluates four additional 16-point UBYTE curves with the same R14 query:
-- `0x0ECFE` at `0x77F78`, captured as R13 in that call's delay slot `0x77F7A`;
-- `0x0ED0E` at `0x77F80`, captured as R12 in delay slot `0x77F82`;
-- `0x0ED1E` at `0x77F8A`, captured as R11 in delay slot `0x77F8C`;
-- `0x0ECEE` at `0x77F70`, retained in R13 through the subsequent call sequence and used as one of the four comparison boundaries.
+- `0x0ECEE` at `0x77F70`, captured into R13 in the following call's delay slot `0x77F7A`;
+- `0x0ECFE` at `0x77F78`, captured into R12 in the following call's delay slot `0x77F82`;
+- `0x0ED0E` at `0x77F80`, captured into R11 in the following call's delay slot `0x77F8C`;
+- `0x0ED1E` at `0x77F8A`, captured into R6 in the delay slot `0x77F98` after the next comparison. This ordering follows from SH-2 JSR delay-slot execution: each capture records the result of the preceding lookup.
 
 The target then reads UWORD `FFFF8494`:
 - `0x77F88` loads R14=`FFFF8494`;
