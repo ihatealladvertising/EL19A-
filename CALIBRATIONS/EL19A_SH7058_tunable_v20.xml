@@ -3080,7 +3080,7 @@
         <data>61440</data>
       </table>
     </table>
-    <table name="Q0.16 Blend Weight (Unitless; SH7058 Target) (0x10286)" category="Engine Control//Unitless Coefficients" type="2D" scaling="Raw_UWORD" storageaddress="0x10286" storagetype="uint16" endian="big" sizey="16">
+    <table name="Q0.16 Blend Weight (Unitless; SH7058 Target) (0x10286)" category="Engine Control//Unitless Coefficients" type="2D" scaling="Coeff_Q16_Unitless" storageaddress="0x10286" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Coeff_Q16_Unitless" units="fraction" expression="x/65536" to_byte="x*65536" format="0.00000" fineincrement="0.0000152587890625" coarseincrement="0.00152587890625" storagetype="uint16" endian="big" />
       <table name="Y Axis Raw @ 0x1072C" type="Y Axis" scaling="Raw_UWORD" storageaddress="0x1072C" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
@@ -3232,7 +3232,7 @@
         <scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
       </table>
     </table>
-    <table name="Q0.16 IIR Coefficient (Unitless; SH7058 Target) (0x108B4)" category="Engine Control//Unitless Coefficients" type="2D" scaling="Raw_UWORD" storageaddress="0x108B4" storagetype="uint16" endian="big" sizey="16">
+    <table name="Q0.16 IIR Coefficient (Unitless; SH7058 Target) (0x108B4)" category="Engine Control//Unitless Coefficients" type="2D" scaling="Coeff_Q16_Unitless" storageaddress="0x108B4" storagetype="uint16" endian="big" sizey="16">
       <scaling name="Coeff_Q16_Unitless" units="fraction" expression="x/65536" to_byte="x*65536" format="0.00000" fineincrement="0.0000152587890625" coarseincrement="0.00152587890625" storagetype="uint16" endian="big" />
       <table name="Engine Speed (RPM) [U8 FFFF85A9 &lt;&lt; 8; 0..6000 step 400]" type="Static Y Axis" scaling="Axis_RPM_u16_shll8" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Axis_RPM_u16_shll8" units="RPM" expression="x*25/256" to_byte="x*256/25" format="0" fineincrement="25" coarseincrement="100" storagetype="uint16" endian="big" />
