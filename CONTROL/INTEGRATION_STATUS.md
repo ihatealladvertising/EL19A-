@@ -1,3 +1,8 @@
+**Integrator:** ChatGPT — publish bounded follow-up local-worker package WO90245–WO90255 and reconcile active parent work orders
+**Purpose:** LOCKED — publish eleven independent OPEN / RECORD_ONLY work orders across WO90228, WO90232 and WO90233; append task maps/checkpoints to those three parents; add a closure reconciliation note to WO90234 for its completed WO90235–WO90244 V3 child package. Allowed changed paths: this gate; CONTROL/WO90228.md; CONTROL/WO90232.md; CONTROL/WO90233.md; CONTROL/WO90234.md; CONTROL/WO90245.md through CONTROL/WO90255.md. No XML, ROM, LST, A2L, tooling, calibration manifest, Findings/index, or protected legacy FIFO changes.
+**Lock acquired:** 2026-12-09 — refreshed main; verified WO90228, WO90232, WO90233 and WO90234 remain IN_PROGRESS; verified WO90235–WO90244 all have structured status CLOSED; previous package gate showed UNLOCKED. New tasks are non-overlapping follow-ups; prior completed traces will not be reopened.
+**State:** LOCKED
+
 **Integrator:** ChatGPT — publish consumer-first bounded-trace local-worker package WO90235–WO90244
 **Purpose:** UNLOCKED — ten independent OPEN / RECORD_ONLY local-worker work orders and the WO90234 V3 package map were committed to main and fetched back. The package applies the required sink-first / backward-to-ROM protocol; source-forward is validation only; cross-ROM diffs, exact payload, same-address and geometry comparisons are final correlation aids only. WO90234 remains IN_PROGRESS.
 **Published work orders:** CONTROL/WO90235.md through CONTROL/WO90244.md (all OPEN; no owner fields; no dependencies; parent WO90234).
