@@ -1,0 +1,83 @@
+{
+  "schema": "el19a-tunable-release-manifest-v1",
+  "version": "V20",
+  "status": "STRUCTURALLY_VALIDATED_REMOTE_READBACK",
+  "created_date": "2026-12-09",
+  "policy_profile": "dec5-shift",
+  "work_orders": [
+    "WO90263",
+    "WO90258",
+    "WO90262"
+  ],
+  "parent_work_order": "WO90258",
+  "target": {
+    "ecu": "EL19A",
+    "engine": "MR18DE",
+    "processor": "SH7058",
+    "fid": "8CMCKRN5",
+    "rom_path": "VERSA f501.bin",
+    "rom_size_bytes": 1048576,
+    "endian": "big",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "source": {
+    "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v19.xml",
+    "git_blob_sha1": "298ae400e65e28c5b93fc052a8fae1bfcb9b3835",
+    "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v19_reader_source.json",
+    "reader_source_git_blob_sha1": "0a043ea1c5f2a1646b8c95aff1e7c46f709fa51b"
+  },
+  "output": {
+    "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20.xml",
+    "git_blob_sha1": "b568a2aae0ee91348d15a0a6f54bd238d4a9b780",
+    "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20_reader_source.json",
+    "reader_source_git_blob_sha1": "e21968e173b858157d170f1c6bf4f8f272649fa8",
+    "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20_manifest.md",
+    "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20_manifest.json"
+  },
+  "structural_counts": {
+    "calibration_roots": 362,
+    "axes": 372,
+    "inline_scaling_elements": 734,
+    "raw_scaled_roots": 335,
+    "non_raw_scaled_roots": 27,
+    "raw_scaled_axes": 271,
+    "non_raw_axes": 101,
+    "duplicate_root_addresses": 0
+  },
+  "change_set": {
+    "roots_added": 6,
+    "roots_updated": 13,
+    "axes_added": 7,
+    "axis_displays_promoted": 11,
+    "root_cell_scalings_changed": 2,
+    "target_calibration_bytes_changed": false,
+    "v19_baseline_changed": false
+  },
+  "q016_z_promotions": {
+    "0x10286": {
+      "expression": "raw/65536",
+      "inverse": "physical*65536",
+      "units": "fraction",
+      "semantics": "blend weight"
+    },
+    "0x108B4": {
+      "expression": "raw/65536",
+      "inverse": "physical*65536",
+      "units": "fraction",
+      "semantics": "IIR coefficient"
+    }
+  },
+  "explicit_exclusions": {
+    "0x10954": "keep raw; raw-32768 centered result noted, but Nm conversion not target-proven; NOT_RECHECKED",
+    "0x0E708": "raw; query uninitialized and result dead",
+    "0x0EB30": "raw; conditional timer-derived input, physical timebase unresolved",
+    "0x0E800": "raw; no code reference found"
+  },
+  "validation": {
+    "xml_tag_stack_balanced": true,
+    "root_addresses_unique": true,
+    "remote_readback_exact": true,
+    "exporter_regression": "not yet run",
+    "xml_audit": "not yet run"
+  }
+}
