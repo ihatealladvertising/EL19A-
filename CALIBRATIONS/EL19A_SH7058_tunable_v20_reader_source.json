@@ -1491,9 +1491,9 @@
   ],
   "validation": {
     "workflow_path": ".github/workflows/el19a-tunable-validation.yml",
-    "workflow_scope": "V8-V18",
+    "workflow_scope": "V8-V20",
     "required_target": "VERSA f501.bin",
-    "required_result": "xml-audit errors=0, swapped=0, unresolved=0, valid=True; exporter regression and work-order registry validation",
+    "required_result": "xml-audit errors=0, swapped=0, unresolved=0, duplicate_axis_name=0, valid=True; RomRaider exporter regression 27/27; work-order registry validation pass",
     "retained_progress_checkpoint": {
       "authority": "main",
       "work_orders": {
@@ -1513,7 +1513,29 @@
       ],
       "note": "Durable main-branch checkpoints are the source of truth across chat/context resets; incomplete WOs remain IN_PROGRESS."
     },
-    "v20_integration": "prepared; XML well-formedness and structure checks passed"
+    "v20_integration": "PASS — V20 audited against exact pinned ROM on workflow run 48433917174; static-grid inputs are separated from ROM-address axis observations.",
+    "v20_validation": {
+      "workflow_run_id": 48433917174,
+      "workflow_head_sha": "c54feeeb6a1dccdf4c1772d44bf4066afbe98c93",
+      "conclusion": "success",
+      "xml_audit": {
+        "valid": true,
+        "error_count": 0,
+        "swapped": 0,
+        "unresolved": 0,
+        "duplicate_axis_name": 0,
+        "table_count": 362,
+        "axis_count": 372,
+        "orientation_consistent": 140,
+        "orientation_unverified": 222,
+        "warning_count": 163,
+        "flat_table_count": 144,
+        "pointer_like_table_count": 18
+      },
+      "exporter_regression": "27 tests passed",
+      "work_order_registry": "VALIDATION PASS",
+      "artifact_name": "el19a-v20-xml-audit"
+    }
   },
   "static_grid_observations": [
     {
@@ -1856,6 +1878,28 @@
       "remote_readback_exact": true,
       "xml_audit": "corrected: static-grid inputs are recorded in static_grid_observations; observations are reserved for ROM-backed axis addresses",
       "exporter_regression": "27/27 passed on prior workflow; rerun after V20 reader-source correction"
+    },
+    "ci_validation": {
+      "workflow_run_id": 48433917174,
+      "workflow_head_sha": "c54feeeb6a1dccdf4c1772d44bf4066afbe98c93",
+      "conclusion": "success",
+      "xml_audit": {
+        "valid": true,
+        "error_count": 0,
+        "swapped": 0,
+        "unresolved": 0,
+        "duplicate_axis_name": 0,
+        "table_count": 362,
+        "axis_count": 372,
+        "orientation_consistent": 140,
+        "orientation_unverified": 222,
+        "warning_count": 163,
+        "flat_table_count": 144,
+        "pointer_like_table_count": 18
+      },
+      "exporter_regression": "27 tests passed",
+      "work_order_registry": "VALIDATION PASS",
+      "artifact_name": "el19a-v20-xml-audit"
     }
   }
 }
