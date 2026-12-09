@@ -1,0 +1,6 @@
+address	width	signedness	role	path_formula_or_guard	effective_address	sink_or_disposition	source_evidence
+FFFF857A	U8	unsigned	derived state byte (input+output)	gbr=FFFF8534 in sub_3723C; read at 0x3724C (input, saved to stack); written at 0x372B2 (high byte of 0x10A84/0x10AA4 lookup result)	FFFF8534+0x46=FFFF857A	derived state, not raw sensor; physical identity unresolved	pinned LST 0x37246-0x372B2
+FFFF8548	U16	unsigned	companion output	written at 0x372BA: mov.w r0, @(h'14,gbr) = (lookup_high_byte - input_byte) clamped	FFFF8534+0x14=FFFF8548	derived difference	pinned LST 0x372B8-0x372BA
+FFFF1860	U16	unsigned	input term	read at 0x37256: mov.w @r13, r2, r13=FFFF1860	multiplied into intermediate U16	FFFF1860	pinned LST 0x37250-0x37256
+0x10A84	table	8-pt UBYTE	lookup (query >= 0x3C00 branch)	sub_22E7C, query = intermediate U16 (clamped)	0x10A84	result high byte -> FFFF857A	pinned LST 0x3729C-0x372AA
+0x10AA4	table	8-pt UBYTE	lookup (query < 0x3C00 branch)	sub_22E7C	0x10AA4	result high byte -> FFFF857A	pinned LST 0x37294-0x372AA
