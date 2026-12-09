@@ -1,0 +1,2284 @@
+{
+  "schema": "sh705x-tunable-v21-reader-source-v1",
+  "target_rom_artifact": "VERSA f501.bin",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "source_reader_source": {
+    "path": "CALIBRATIONS/EL19A_SH7058_tunable_v20_reader_source.json",
+    "git_blob_sha1": "daf5945cc2e39a4d7f4b56615b4858adeaf05dac",
+    "note": "V21 additively supersedes the V20 metadata only where WO90260 closes the FFFF85CC→FFFF85A4 source/mirror path; V20 remains immutable."
+  },
+  "axis_order_semantics": "Normalized consistently to RomRaider XML order: axis1_address and axis_order[0] mean RomRaider X (column step, SH-2 R6); axis2_address and axis_order[1] mean RomRaider Y (row stride, SH-2 R5).",
+  "inherited_helper_convention": "All Nissan SH7058 3D_AXIS helpers (0x22B44..0x230E8) index table[R5_row * dimX + R6_col], so X(col)=R6 and Y(row)=R5.",
+  "normalized_observations": [
+    {
+      "address": "0x0C756",
+      "X": "0x0FCDC",
+      "Y": "0x0FCBC",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x0CD56",
+      "X": "0x0FEC0",
+      "Y": "0x0E2C9",
+      "basis": "WO90091 direct target helper/indexing trace: R5=Y 0x0E2C9; R6=X 0x0FEC0"
+    },
+    {
+      "address": "0x0D456",
+      "X": "0x1133A",
+      "Y": "0x0F6F2",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x0B756",
+      "X": "0x0FD3C",
+      "Y": "0x0FCFC",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x0B956",
+      "X": "0x0FDAC",
+      "Y": "0x10994",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x0C3D6",
+      "X": "0x0FE10",
+      "Y": "0x0FE20",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x0C956",
+      "X": "0x0FCDC",
+      "Y": "0x0FCBC",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x0D656",
+      "X": "0x1133A",
+      "Y": "0x0F6F2",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x119C4",
+      "X": "0x129AE",
+      "Y": "0x1298E",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x11BC4",
+      "X": "0x129AE",
+      "Y": "0x1298E",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x11FC4",
+      "X": "0x129EE",
+      "Y": "0x128AE",
+      "basis": "WO90091 direct target helper/indexing trace: R5=Y 0x128AE; R6=X 0x129EE"
+    },
+    {
+      "address": "0x121C4",
+      "X": "0x12E18",
+      "Y": "0x128DE",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x123C4",
+      "X": "0x12E18",
+      "Y": "0x128DE",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x0A342",
+      "X": "0x0DFFA",
+      "Y": "0x0DFF2",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x0A452",
+      "X": "0x0F57E",
+      "Y": "0x0F576",
+      "basis": "Target caller 0xAEE4C / sub_22C00, helper contract R5=Y and R6=X: X query U8[FFFF84BA] (AN27 NTC raw-minus-50 °C); Y query U8[FFFF85A4] (50 RPM/count).",
+      "query_X_register": "U8[FFFF84BA]",
+      "query_X_domain": "AN27 channel 0x1B NTC output; Celsius=raw-50",
+      "query_Y_register": "U8[FFFF85A4]",
+      "query_Y_domain": "RPM x50"
+    },
+    {
+      "address": "0x0ADF2",
+      "X": "0x0F4CA",
+      "Y": "0x0F4AE",
+      "basis": "Target call 0xAE910 / sub_22C00: X/R6 query is stack-supplied U16[FFFF8494]>>8 against 0x0F4CA (raw); Y/R5 query is U8[FFFF85A4] against 0x0F4AE (RPM x50). V19 query-to-axis labels were reversed.",
+      "query_X_register": "U16[FFFF8494]>>8",
+      "query_X_domain": "raw",
+      "query_Y_register": "U8[FFFF85A4]",
+      "query_Y_domain": "RPM x50"
+    },
+    {
+      "address": "0x0AF72",
+      "X": "0x0F50A",
+      "Y": "0x0F4AE",
+      "basis": "Target call 0xAE928 / sub_22C00: X/R6 query is stack-supplied U16[FFFF8494]>>8 against 0x0F50A (raw); Y/R5 query is U8[FFFF85A4] against 0x0F4AE (RPM x50).",
+      "query_X_register": "U16[FFFF8494]>>8",
+      "query_X_domain": "raw",
+      "query_Y_register": "U8[FFFF85A4]",
+      "query_Y_domain": "RPM x50"
+    }
+  ],
+  "observations": [
+    {
+      "address": "0x10F8A",
+      "reader_id": "sh7058_2d_sub_22FAC",
+      "call_pc": "0x648D8",
+      "helper_hex": "0x22FAC",
+      "axis1_address": "0x0F712"
+    },
+    {
+      "address": "0x0F062",
+      "reader_id": "sh7058_2d_sub_22F28",
+      "call_pc": "0xAAAF0",
+      "helper_hex": "0x22F28",
+      "axis1_address": "0x0E0CE"
+    },
+    {
+      "address": "0x0AB22",
+      "reader_id": "sh7058_3d_sub_22C38",
+      "call_pc": "0x4E2B8",
+      "helper_hex": "0x22C38",
+      "axis1_address": "0x0E022",
+      "axis2_address": "0x0E24D",
+      "axis_order": [
+        "0x0E022",
+        "0x0E24D"
+      ]
+    },
+    {
+      "address": "0x0D856",
+      "reader_id": "sh7058_3d_sub_22CF8",
+      "call_pc": "0x6B1DE",
+      "helper_hex": "0x22CF8",
+      "axis1_address": "0x104AC",
+      "axis2_address": "0x104BC",
+      "axis_order": [
+        "0x104AC",
+        "0x104BC"
+      ]
+    },
+    {
+      "address": "0x0E904",
+      "reader_id": "sh7058_2d_sub_22FD8",
+      "call_pc": "0x87C4E",
+      "helper_hex": "0x22FD8",
+      "axis1_address": "0x0FA62"
+    },
+    {
+      "address": "0x0E914",
+      "reader_id": "sh7058_2d_sub_22FD8",
+      "call_pc": "0x8822C",
+      "helper_hex": "0x22FD8",
+      "axis1_address": "0x0FA82"
+    },
+    {
+      "address": "0x0E9AC",
+      "reader_id": "sh7058_2d_sub_22F28",
+      "call_pc": "0x56006",
+      "helper_hex": "0x22F28",
+      "axis1_address": "0x0F51E"
+    },
+    {
+      "address": "0x0F692",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x58F4E",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x1128A"
+    },
+    {
+      "address": "0x102FC",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x3A07E",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x112CA"
+    },
+    {
+      "address": "0x10A34",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x6F674",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x109B4"
+    },
+    {
+      "address": "0x10CC2",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x6F6FE",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x109B4"
+    },
+    {
+      "address": "0x12A4E",
+      "reader_id": "sh7058_2d_sub_23170",
+      "call_pc": "0x6F92A",
+      "helper_hex": "0x23170",
+      "axis1_address": "0x12C3E"
+    },
+    {
+      "address": "0x12D18",
+      "reader_id": "sh7058_2d_sub_23170",
+      "call_pc": "0x6F914",
+      "helper_hex": "0x23170",
+      "axis1_address": "0x12C3E"
+    },
+    {
+      "address": "0x0A092",
+      "reader_id": "sh7058_3d_sub_22C00",
+      "call_pc": "0x6F46A",
+      "helper_hex": "0x22C00",
+      "axis1_address": "0x0DF21",
+      "axis2_address": "0x0DF2D",
+      "axis_order": [
+        "0x0DF21",
+        "0x0DF2D"
+      ]
+    },
+    {
+      "address": "0x0ADF2",
+      "reader_id": "sh7058_3d_sub_22C00",
+      "call_pc": "0xAE910",
+      "helper_hex": "0x22C00",
+      "axis1_address": "0x0F4CA",
+      "axis2_address": "0x0F4AE",
+      "axis_order": [
+        "0x0F4CA",
+        "0x0F4AE"
+      ],
+      "query_X_register": "U16[FFFF8494]>>8",
+      "query_X_domain": "raw",
+      "query_Y_register": "U8[FFFF85A4]",
+      "query_Y_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "is_target_proof": false,
+      "query_y_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "axes_y_display": "Axis_Raw",
+      "axis_y_address": "0x0F4AE",
+      "axis_y_display": "Axis_Raw",
+      "query_y_register": "U8[FFFF85A4]",
+      "v21_correction": "WO90264/WO90260: U8[FFFF85A4] mirrored from U8[FFFF85CC]; physical domain unresolved."
+    },
+    {
+      "address": "0x0BB56",
+      "reader_id": "sh7058_3d_sub_22D30",
+      "call_pc": "0x703D0",
+      "helper_hex": "0x22D30",
+      "axis1_address": "0x0F912",
+      "axis2_address": "0x0F8F2",
+      "axis_order": [
+        "0x0F912",
+        "0x0F8F2"
+      ]
+    },
+    {
+      "address": "0x0C2D6",
+      "reader_id": "sh7058_3d_sub_22CF8",
+      "call_pc": "0x6FC82",
+      "helper_hex": "0x22CF8",
+      "axis1_address": "0x0FE00",
+      "axis2_address": "0x0FDF0",
+      "axis_order": [
+        "0x0FE00",
+        "0x0FDF0"
+      ]
+    },
+    {
+      "address": "0x11744",
+      "reader_id": "sh7058_3d_sub_230B0",
+      "call_pc": "0x70522",
+      "helper_hex": "0x230B0",
+      "axis1_address": "0x1295E",
+      "axis2_address": "0x1293E",
+      "axis_order": [
+        "0x1295E",
+        "0x1293E"
+      ]
+    },
+    {
+      "address": "0x11944",
+      "reader_id": "sh7058_3d_sub_23078",
+      "call_pc": "0x6F966",
+      "helper_hex": "0x23078",
+      "axis1_address": "0x129CE",
+      "axis2_address": "0x129DE",
+      "axis_order": [
+        "0x129CE",
+        "0x129DE"
+      ]
+    },
+    {
+      "address": "0x0C756",
+      "reader_id": "sh7058_3d_sub_22D30",
+      "call_pc": "0x6BB24",
+      "helper_hex": "0x22D30",
+      "axis1_address": "0x0FCDC",
+      "axis2_address": "0x0FCBC",
+      "axis_order": [
+        "0x0FCDC",
+        "0x0FCBC"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x0CD56",
+      "reader_id": "sh7058_3d_sub_22D68",
+      "call_pc": "0x66150",
+      "helper_hex": "0x22D68",
+      "axis1_address": "0x0FEC0",
+      "axis2_address": "0x0E2C9",
+      "axis_order": [
+        "0x0FEC0",
+        "0x0E2C9"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "WO90091 direct target helper/indexing trace: R5=Y 0x0E2C9; R6=X 0x0FEC0"
+    },
+    {
+      "address": "0x0D456",
+      "reader_id": "sh7058_3d_sub_22D30",
+      "call_pc": "0x66E26",
+      "helper_hex": "0x22D30",
+      "axis1_address": "0x1133A",
+      "axis2_address": "0x0F6F2",
+      "axis_order": [
+        "0x1133A",
+        "0x0F6F2"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x0F3D6",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x65848",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F3C6"
+    },
+    {
+      "address": "0x0F3DE",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x68238",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F3CE"
+    },
+    {
+      "address": "0x0B7D6",
+      "reader_id": "sh7058_3d_sub_22CF8",
+      "call_pc": "0x39FF4",
+      "helper_hex": "0x22CF8",
+      "axis1_address": "0x0FD3C",
+      "axis2_address": "0x0FCFC",
+      "axis_order": [
+        "0x0FD3C",
+        "0x0FCFC"
+      ]
+    },
+    {
+      "address": "0x0E934",
+      "reader_id": "sh7058_2d_sub_22F28",
+      "call_pc": "0x3A1AA",
+      "helper_hex": "0x22F28",
+      "axis1_address": "0x0E082"
+    },
+    {
+      "address": "0x0E520",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x6137A",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E032"
+    },
+    {
+      "address": "0x0E9C4",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x40F96",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E8DC"
+    },
+    {
+      "address": "0x0EBC0",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0xA960A",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E11C"
+    },
+    {
+      "address": "0x0EBD8",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x4DB0C",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E092"
+    },
+    {
+      "address": "0x0EC08",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0xA3D82",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F0CE"
+    },
+    {
+      "address": "0x0EC30",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0xA3E56",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F0D6"
+    },
+    {
+      "address": "0x0EEDE",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x626A2",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E04A"
+    },
+    {
+      "address": "0x0F21E",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0xA3AF8",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0EBB8"
+    },
+    {
+      "address": "0x0F2A6",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x36CE8",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E108"
+    },
+    {
+      "address": "0x0F39E",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x36C84",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E124"
+    },
+    {
+      "address": "0x0F4C2",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x46538",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F49E",
+      "axis_y_address": "0x0F49E",
+      "axis_y_display": "Axis_Raw",
+      "query_y_register": "U8[FFFF85A4]",
+      "query_y_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "v21_correction": "WO90264/WO90260: U8[FFFF85A4] mirrored from U8[FFFF85CC]; physical domain unresolved."
+    },
+    {
+      "address": "0x0F8BE",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x63F3E",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0F9C2"
+    },
+    {
+      "address": "0x0FC90",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x969EE",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x111EA",
+      "axis_direction": "Y",
+      "query_register": "U8[FFFF84BA]<<8",
+      "query_domain": "AN27 NTC raw-minus-50 degC; scaled U16 coordinate",
+      "axis_display_formula": "x/256-50",
+      "result_boundary": "curve result at FFFF2150+0x68C; Z raw",
+      "is_target_proof": false
+    },
+    {
+      "address": "0x0FEC0",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x69166",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x0CD56"
+    },
+    {
+      "address": "0x1003E",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x91618",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0FBA8"
+    },
+    {
+      "address": "0x1007E",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x90A70",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x112AA"
+    },
+    {
+      "address": "0x1008E",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x90CCA",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x112BA"
+    },
+    {
+      "address": "0x10206",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x6F778",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x109B4"
+    },
+    {
+      "address": "0x10286",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x66E60",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x1072C"
+    },
+    {
+      "address": "0x1031C",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x60C7C",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x0F962"
+    },
+    {
+      "address": "0x1040C",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0xA3AE0",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x1046C"
+    },
+    {
+      "address": "0x104EC",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x703EE",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0F932"
+    },
+    {
+      "address": "0x105FC",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x393E4",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x0FA42"
+    },
+    {
+      "address": "0x1061C",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x623AA",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x0F982"
+    },
+    {
+      "address": "0x10954",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x6FC18",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x0F912"
+    },
+    {
+      "address": "0x10984",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x90F4C",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0FBC8"
+    },
+    {
+      "address": "0x10A54",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x56D34",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0FB22"
+    },
+    {
+      "address": "0x10A64",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x56D48",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0FB22"
+    },
+    {
+      "address": "0x10AF4",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x8E112",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x0FC10"
+    },
+    {
+      "address": "0x10B14",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x8E17C",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x0FC10"
+    },
+    {
+      "address": "0x10B34",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x8CC28",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0FC30"
+    },
+    {
+      "address": "0x10B44",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x8CC5C",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0FC30"
+    },
+    {
+      "address": "0x10BC8",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x6C05A",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x10BD8"
+    },
+    {
+      "address": "0x10BE8",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0xA3E6C",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x0FB68"
+    },
+    {
+      "address": "0x10D6A",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x6C24E",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x10BB8"
+    },
+    {
+      "address": "0x10EAA",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x7007C",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x105DC"
+    },
+    {
+      "address": "0x10ECA",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x7006C",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x105DC"
+    },
+    {
+      "address": "0x10EEA",
+      "reader_id": "sh7058_2d_sub_22FAC",
+      "call_pc": "0x68F46",
+      "helper_hex": "0x22FAC",
+      "axis1_address": "0x1100A"
+    },
+    {
+      "address": "0x10F2A",
+      "reader_id": "sh7058_2d_sub_22FAC",
+      "call_pc": "0x68F54",
+      "helper_hex": "0x22FAC",
+      "axis1_address": "0x1104A"
+    },
+    {
+      "address": "0x10F6A",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x591E4",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x112EA"
+    },
+    {
+      "address": "0x1100A",
+      "reader_id": "sh7058_2d_sub_22FAC",
+      "call_pc": "0x68AA8",
+      "helper_hex": "0x22FAC",
+      "axis1_address": "0x10EEA"
+    },
+    {
+      "address": "0x1104A",
+      "reader_id": "sh7058_2d_sub_22FAC",
+      "call_pc": "0x68ACA",
+      "helper_hex": "0x22FAC",
+      "axis1_address": "0x10F2A"
+    },
+    {
+      "address": "0x110DA",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x9154A",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0FC40"
+    },
+    {
+      "address": "0x128FE",
+      "reader_id": "sh7058_2d_sub_2319C",
+      "call_pc": "0x68D58",
+      "helper_hex": "0x2319C",
+      "axis1_address": "0x12D58"
+    },
+    {
+      "address": "0x12B0E",
+      "reader_id": "sh7058_2d_sub_23144",
+      "call_pc": "0x70540",
+      "helper_hex": "0x23144",
+      "axis1_address": "0x1297E"
+    },
+    {
+      "address": "0x12B5E",
+      "reader_id": "sh7058_2d_sub_23170",
+      "call_pc": "0x701AC",
+      "helper_hex": "0x23170",
+      "axis1_address": "0x12B7E"
+    },
+    {
+      "address": "0x12C7E",
+      "reader_id": "sh7058_2d_sub_2319C",
+      "call_pc": "0x68BF6",
+      "helper_hex": "0x2319C",
+      "axis1_address": "0x12B9E"
+    },
+    {
+      "address": "0x12CBE",
+      "reader_id": "sh7058_2d_sub_2319C",
+      "call_pc": "0x68BD4",
+      "helper_hex": "0x2319C",
+      "axis1_address": "0x12BDE"
+    },
+    {
+      "address": "0x12D58",
+      "reader_id": "sh7058_2d_sub_2319C",
+      "call_pc": "0x6810A",
+      "helper_hex": "0x2319C",
+      "axis1_address": "0x128FE"
+    },
+    {
+      "address": "0x14EE2",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x55546",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x14EDA"
+    },
+    {
+      "address": "0x14FDC",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x5FC0C",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x14FCC"
+    },
+    {
+      "address": "0x14FFC",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x5FD18",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x14FEC"
+    },
+    {
+      "address": "0x0B422",
+      "reader_id": "sh7058_direct_idx_0x96C0E",
+      "call_pc": "0x96C44",
+      "axis1_address": "0x0FD9C",
+      "axis2_address": "0x0FEA0",
+      "axis_order": [
+        "0x0FD9C",
+        "0x0FEA0"
+      ],
+      "axis_order_basis": "Action B / sub_96C0E (0x96C10..0x96C7E): 8x8 UWORDs with X=0x0FD9C and Y=0x0FEA0."
+    },
+    {
+      "address": "0x0B4A2",
+      "reader_id": "sh7058_direct_idx_0x96C0E",
+      "call_pc": "0x96C44",
+      "axis1_address": "0x0FD9C",
+      "axis2_address": "0x0FEA0",
+      "axis_order": [
+        "0x0FD9C",
+        "0x0FEA0"
+      ],
+      "axis_order_basis": "Action B / sub_96C0E (0x96C10..0x96C7E): 8x8 UWORDs with X=0x0FD9C and Y=0x0FEA0."
+    },
+    {
+      "address": "0x0B522",
+      "reader_id": "sh7058_direct_idx_0x96C0E",
+      "call_pc": "0x96C44",
+      "axis1_address": "0x0FD9C",
+      "axis2_address": "0x0FEA0",
+      "axis_order": [
+        "0x0FD9C",
+        "0x0FEA0"
+      ],
+      "axis_order_basis": "Action B / sub_96C0E (0x96C10..0x96C7E): 8x8 UWORDs with X=0x0FD9C and Y=0x0FEA0."
+    },
+    {
+      "address": "0x0B5A2",
+      "reader_id": "sh7058_direct_idx_0x96C0E",
+      "call_pc": "0x96C44",
+      "axis1_address": "0x0FD9C",
+      "axis2_address": "0x0FEA0",
+      "axis_order": [
+        "0x0FD9C",
+        "0x0FEA0"
+      ],
+      "axis_order_basis": "Action B / sub_96C0E (0x96C10..0x96C7E): 8x8 UWORDs with X=0x0FD9C and Y=0x0FEA0."
+    },
+    {
+      "address": "0x0AF72",
+      "reader_id": "sh7058_3d_sub_22C00",
+      "call_pc": "0xAE928",
+      "helper_hex": "0x22C00",
+      "axis1_address": "0x0F50A",
+      "axis2_address": "0x0F4AE",
+      "axis_order": [
+        "0x0F50A",
+        "0x0F4AE"
+      ],
+      "query_X_register": "U16[FFFF8494]>>8",
+      "query_X_domain": "raw",
+      "query_Y_register": "U8[FFFF85A4]",
+      "query_Y_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "is_target_proof": false,
+      "query_y_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "axes_y_display": "Axis_Raw",
+      "axis_y_address": "0x0F4AE",
+      "axis_y_display": "Axis_Raw",
+      "query_y_register": "U8[FFFF85A4]",
+      "v21_correction": "WO90264/WO90260: U8[FFFF85A4] mirrored from U8[FFFF85CC]; physical domain unresolved."
+    },
+    {
+      "address": "0x0B622",
+      "reader_id": "sh7058_3d_sub_22CF8",
+      "call_pc": "0x6992C",
+      "helper_hex": "0x22CF8",
+      "axis1_address": "0x0F7E2",
+      "axis2_address": "0x0F7D2",
+      "axis_order": [
+        "0x0F7E2",
+        "0x0F7D2"
+      ]
+    },
+    {
+      "address": "0x0B756",
+      "reader_id": "sh7058_3d_sub_22CF8",
+      "call_pc": "0x39FE2",
+      "helper_hex": "0x22CF8",
+      "axis1_address": "0x0FD3C",
+      "axis2_address": "0x0FCFC",
+      "axis_order": [
+        "0x0FD3C",
+        "0x0FCFC"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x0B956",
+      "reader_id": "sh7058_3d_sub_22D30",
+      "call_pc": "0x96A08",
+      "helper_hex": "0x22D30",
+      "axis1_address": "0x0FDAC",
+      "axis2_address": "0x10994",
+      "axis_order": [
+        "0x0FDAC",
+        "0x10994"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x0C0D6",
+      "reader_id": "sh7058_3d_sub_22D30",
+      "call_pc": "0xA95D2",
+      "helper_hex": "0x22D30",
+      "axis1_address": "0x0FBF0",
+      "axis2_address": "0x0FB02",
+      "axis_order": [
+        "0x0FBF0",
+        "0x0FB02"
+      ]
+    },
+    {
+      "address": "0x0C3D6",
+      "reader_id": "sh7058_3d_sub_22CF8",
+      "call_pc": "0x6F6DC",
+      "helper_hex": "0x22CF8",
+      "axis1_address": "0x0FE10",
+      "axis2_address": "0x0FE20",
+      "axis_order": [
+        "0x0FE10",
+        "0x0FE20"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x0C956",
+      "reader_id": "sh7058_3d_sub_22D30",
+      "call_pc": "0x6BB40",
+      "helper_hex": "0x22D30",
+      "axis1_address": "0x0FCDC",
+      "axis2_address": "0x0FCBC",
+      "axis_order": [
+        "0x0FCDC",
+        "0x0FCBC"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x0D656",
+      "reader_id": "sh7058_3d_sub_22D30",
+      "call_pc": "0x66E3C",
+      "helper_hex": "0x22D30",
+      "axis1_address": "0x1133A",
+      "axis2_address": "0x0F6F2",
+      "axis_order": [
+        "0x1133A",
+        "0x0F6F2"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x119C4",
+      "reader_id": "sh7058_3d_sub_230B0",
+      "call_pc": "0x69CC4",
+      "helper_hex": "0x230B0",
+      "axis1_address": "0x129AE",
+      "axis2_address": "0x1298E",
+      "axis_order": [
+        "0x129AE",
+        "0x1298E"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x11BC4",
+      "reader_id": "sh7058_3d_sub_230B0",
+      "call_pc": "0x69CA8",
+      "helper_hex": "0x230B0",
+      "axis1_address": "0x129AE",
+      "axis2_address": "0x1298E",
+      "axis_order": [
+        "0x129AE",
+        "0x1298E"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x11FC4",
+      "reader_id": "sh7058_3d_sub_230E8",
+      "call_pc": "0x6978E",
+      "helper_hex": "0x230E8",
+      "axis1_address": "0x129EE",
+      "axis2_address": "0x128AE",
+      "axis_order": [
+        "0x129EE",
+        "0x128AE"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "WO90091 direct target helper/indexing trace: R5=Y 0x128AE; R6=X 0x129EE"
+    },
+    {
+      "address": "0x121C4",
+      "reader_id": "sh7058_3d_sub_230B0",
+      "call_pc": "0x67DCA",
+      "helper_hex": "0x230B0",
+      "axis1_address": "0x12E18",
+      "axis2_address": "0x128DE",
+      "axis_order": [
+        "0x12E18",
+        "0x128DE"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x123C4",
+      "reader_id": "sh7058_3d_sub_230B0",
+      "call_pc": "0x67DE8",
+      "helper_hex": "0x230B0",
+      "axis1_address": "0x12E18",
+      "axis2_address": "0x128DE",
+      "axis_order": [
+        "0x12E18",
+        "0x128DE"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x0A342",
+      "reader_id": "sh7058_3d_sub_22C38",
+      "call_pc": "0x37BF8",
+      "helper_hex": "0x22C38",
+      "axis1_address": "0x0DFFA",
+      "axis2_address": "0x0DFF2",
+      "axis_order": [
+        "0x0DFFA",
+        "0x0DFF2"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x0A382",
+      "reader_id": "sh7058_3d_sub_22C38",
+      "call_pc": "0x37BF8",
+      "helper_hex": "0x22C38",
+      "axis1_address": "0x0DFFA",
+      "axis2_address": "0x0DFF2",
+      "axis_order": [
+        "0x0DFFA",
+        "0x0DFF2"
+      ]
+    },
+    {
+      "address": "0x0F712",
+      "reader_id": "sh7058_2d_sub_22FAC",
+      "call_pc": "0x68964",
+      "helper_hex": "0x22FAC",
+      "axis1_address": "0x10F8A"
+    },
+    {
+      "address": "0x0AB62",
+      "reader_id": "sh7058_3d_sub_22B7C",
+      "call_pc": "0x6E6FE",
+      "helper_hex": "0x22B7C",
+      "axis1_address": "0x0F552",
+      "axis2_address": "0x0F54E",
+      "axis_order": [
+        "0x0F552",
+        "0x0F54E"
+      ],
+      "axis_y_address": "0x0F54E",
+      "axis_y_display": "Axis_Raw",
+      "query_y_register": "U8[FFFF85A4]",
+      "query_y_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "v21_correction": "WO90264/WO90260: U8[FFFF85A4] mirrored from U8[FFFF85CC]; physical domain unresolved."
+    },
+    {
+      "address": "0x0AB72",
+      "reader_id": "sh7058_3d_sub_22B7C",
+      "call_pc": "0x6E6B8",
+      "helper_hex": "0x22B7C",
+      "axis1_address": "0x0F552",
+      "axis2_address": "0x0F54E",
+      "axis_order": [
+        "0x0F552",
+        "0x0F54E"
+      ],
+      "axis_y_address": "0x0F54E",
+      "axis_y_display": "Axis_Raw",
+      "query_y_register": "U8[FFFF85A4]",
+      "query_y_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "v21_correction": "WO90264/WO90260: U8[FFFF85A4] mirrored from U8[FFFF85CC]; physical domain unresolved."
+    },
+    {
+      "address": "0x0A552",
+      "reader_id": "sh7058_3d_sub_22C78",
+      "call_pc": "0x29194",
+      "helper_hex": "0x22C78",
+      "axis1_address": "0x0E339",
+      "axis2_address": "0x0E291",
+      "axis_order": [
+        "0x0E339",
+        "0x0E291"
+      ]
+    },
+    {
+      "address": "0x10C08",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x58910",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x1131A"
+    },
+    {
+      "address": "0x10D02",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x58946",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x1132A"
+    },
+    {
+      "address": "0x10E8A",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x4E0C4",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0FAA2"
+    },
+    {
+      "address": "0x0AC62",
+      "reader_id": "sh7058_3d_sub_22C00",
+      "call_pc": "0x96300",
+      "helper_hex": "0x22C00",
+      "axis1_address": "0x0F22E",
+      "axis2_address": "0x0F226",
+      "axis_order": [
+        "0x0F22E",
+        "0x0F226"
+      ],
+      "axis_x_address": "0x0F22E",
+      "axis_x_display": "Axis_Raw",
+      "query_x_register": "U8[FFFF85A4]",
+      "query_x_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "v21_correction": "WO90264/WO90260: U8[FFFF85A4] mirrored from U8[FFFF85CC]; physical domain unresolved."
+    },
+    {
+      "address": "0x0ACA2",
+      "reader_id": "sh7058_3d_sub_22C00",
+      "call_pc": "0xAC4CE",
+      "helper_hex": "0x22C00",
+      "axis1_address": "0x0F22E",
+      "axis2_address": "0x0F226",
+      "axis_order": [
+        "0x0F22E",
+        "0x0F226"
+      ],
+      "axis_x_address": "0x0F22E",
+      "axis_x_display": "Axis_Raw",
+      "query_x_register": "U8[FFFF85A4]",
+      "query_x_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "v21_correction": "WO90264/WO90260: U8[FFFF85A4] mirrored from U8[FFFF85CC]; physical domain unresolved."
+    },
+    {
+      "address": "0x0ACE2",
+      "reader_id": "sh7058_3d_sub_22C00",
+      "call_pc": "0x9632E",
+      "helper_hex": "0x22C00",
+      "axis1_address": "0x0F22E",
+      "axis2_address": "0x0F226",
+      "axis_order": [
+        "0x0F22E",
+        "0x0F226"
+      ],
+      "axis_x_address": "0x0F22E",
+      "axis_x_display": "Axis_Raw",
+      "query_x_register": "U8[FFFF85A4]",
+      "query_x_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "v21_correction": "WO90264/WO90260: U8[FFFF85A4] mirrored from U8[FFFF85CC]; physical domain unresolved."
+    },
+    {
+      "address": "0x0AD22",
+      "reader_id": "sh7058_3d_sub_22C00",
+      "call_pc": "0xAC4FC",
+      "helper_hex": "0x22C00",
+      "axis1_address": "0x0F22E",
+      "axis2_address": "0x0F226",
+      "axis_order": [
+        "0x0F22E",
+        "0x0F226"
+      ],
+      "axis_x_address": "0x0F22E",
+      "axis_x_display": "Axis_Raw",
+      "query_x_register": "U8[FFFF85A4]",
+      "query_x_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "v21_correction": "WO90264/WO90260: U8[FFFF85A4] mirrored from U8[FFFF85CC]; physical domain unresolved."
+    },
+    {
+      "address": "0x0A652",
+      "reader_id": "sh7058_3d_sub_22B44",
+      "call_pc": "0x4DB7C",
+      "helper_hex": "0x22B44",
+      "axis1_address": "0x0E0A2",
+      "axis2_address": "0x0E2A1",
+      "axis_order": [
+        "0x0E0A2",
+        "0x0E2A1"
+      ],
+      "axis_y_address": "0x0E2A1",
+      "axis_y_display": "Axis_Raw",
+      "query_y_register": "U8[FFFF85A4]",
+      "query_y_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "v21_correction": "WO90264/WO90260: U8[FFFF85A4] mirrored from U8[FFFF85CC]; physical domain unresolved."
+    },
+    {
+      "address": "0x0AC12",
+      "reader_id": "sh7058_3d_sub_22B44",
+      "call_pc": "0x4B60E",
+      "helper_hex": "0x22B44",
+      "axis1_address": "0x0E0A2",
+      "axis2_address": "0x0E2A1",
+      "axis_order": [
+        "0x0E0A2",
+        "0x0E2A1"
+      ],
+      "axis_y_address": "0x0E2A1",
+      "axis_y_display": "Axis_Raw",
+      "query_y_register": "U8[FFFF85A4]",
+      "query_y_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "v21_correction": "WO90264/WO90260: U8[FFFF85A4] mirrored from U8[FFFF85CC]; physical domain unresolved."
+    },
+    {
+      "address": "0x09F7E",
+      "reader_id": "sh7058_3d_sub_22B44",
+      "call_pc": "0x6F59A",
+      "helper_hex": "0x22B44",
+      "axis1_address": "0x0DE82",
+      "axis2_address": "0x0DE7E",
+      "axis_order": [
+        "0x0DE82",
+        "0x0DE7E"
+      ]
+    },
+    {
+      "address": "0x0A0E2",
+      "reader_id": "sh7058_3d_sub_22B44",
+      "call_pc": "0x43F02",
+      "helper_hex": "0x22B44",
+      "axis1_address": "0x0E002",
+      "axis2_address": "0x0E006",
+      "axis_order": [
+        "0x0E002",
+        "0x0E006"
+      ],
+      "axis_y_address": "0x0E006",
+      "axis_y_display": "Axis_Raw",
+      "query_y_register": "U8[FFFF85A4]",
+      "query_y_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "v21_correction": "WO90264/WO90260: U8[FFFF85A4] mirrored from U8[FFFF85CC]; physical domain unresolved."
+    },
+    {
+      "address": "0x0A272",
+      "reader_id": "sh7058_3d_sub_22BC0",
+      "call_pc": "0x37CEA",
+      "helper_hex": "0x22BC0",
+      "axis1_address": "0x0E002",
+      "axis2_address": "0x0E006",
+      "axis_order": [
+        "0x0E002",
+        "0x0E006"
+      ]
+    },
+    {
+      "address": "0x0A3C2",
+      "reader_id": "sh7058_3d_sub_22B44",
+      "call_pc": "0x6F37C",
+      "helper_hex": "0x22B44",
+      "axis1_address": "0x0DF29",
+      "axis2_address": "0x0DF35",
+      "axis_order": [
+        "0x0DF29",
+        "0x0DF35"
+      ]
+    },
+    {
+      "address": "0x0AFC2",
+      "reader_id": "sh7058_3d_sub_22B44",
+      "call_pc": "0x6D7DE",
+      "helper_hex": "0x22B44",
+      "axis1_address": "0x0E3EF",
+      "axis2_address": "0x0E3F3",
+      "axis_order": [
+        "0x0E3EF",
+        "0x0E3F3"
+      ]
+    },
+    {
+      "address": "0x0AFF2",
+      "reader_id": "sh7058_3d_sub_22B44",
+      "call_pc": "0x5B3C0",
+      "helper_hex": "0x22B44",
+      "axis1_address": "0x0E5C8",
+      "axis2_address": "0x0E5CC",
+      "axis_order": [
+        "0x0E5C8",
+        "0x0E5CC"
+      ],
+      "axis_y_address": "0x0E5CC",
+      "axis_y_display": "Axis_Raw",
+      "query_y_register": "U8[FFFF85A4]",
+      "query_y_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "v21_correction": "WO90264/WO90260: U8[FFFF85A4] mirrored from U8[FFFF85CC]; physical domain unresolved."
+    },
+    {
+      "address": "0x0DE6E",
+      "reader_id": "sh7058_2d_sub_22F28",
+      "call_pc": "0x5B26A",
+      "helper_hex": "0x22F28",
+      "axis1_address": "0x0E2ED"
+    },
+    {
+      "address": "0x0E2ED",
+      "reader_id": "sh7058_2d_sub_22F28",
+      "call_pc": "0x5AB5A",
+      "helper_hex": "0x22F28",
+      "axis1_address": "0x0DE6E"
+    },
+    {
+      "address": "0x0E5C0",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x6F318",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0DFB0"
+    },
+    {
+      "address": "0x0E668",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x5FB80",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E03A"
+    },
+    {
+      "address": "0x0E7B8",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x4845C",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E27D"
+    },
+    {
+      "address": "0x0E8C0",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x58414",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F53E"
+    },
+    {
+      "address": "0x0E94C",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x58422",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F546"
+    },
+    {
+      "address": "0x0EA5C",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0xAEE94",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E12C"
+    },
+    {
+      "address": "0x0EAD8",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x5C33E",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0DF39"
+    },
+    {
+      "address": "0x0EB78",
+      "reader_id": "sh7058_2d_sub_22F28",
+      "call_pc": "0x5FBB4",
+      "helper_hex": "0x22F28",
+      "axis1_address": "0x1500C"
+    },
+    {
+      "address": "0x0EC38",
+      "reader_id": "sh7058_2d_sub_22F28",
+      "call_pc": "0xA4982",
+      "helper_hex": "0x22F28",
+      "axis1_address": "0x0E0A6"
+    },
+    {
+      "address": "0x0EE9E",
+      "reader_id": "sh7058_2d_sub_22F28",
+      "call_pc": "0x9CBC6",
+      "helper_hex": "0x22F28",
+      "axis1_address": "0x0EEAE"
+    },
+    {
+      "address": "0x0F004",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x41526",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F00C"
+    },
+    {
+      "address": "0x0F014",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x4846A",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E285"
+    },
+    {
+      "address": "0x0F0AA",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x588DE",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F556"
+    },
+    {
+      "address": "0x0F0C2",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x40AE4",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E3B3"
+    },
+    {
+      "address": "0x0F0F6",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x588EC",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F55E"
+    },
+    {
+      "address": "0x0F176",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x5AE88",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F186",
+      "axis_direction": "Y",
+      "query_register": "U8[FFFF85A4]",
+      "query_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "conditional_family": [
+        "0x0F16E",
+        "0x0F176",
+        "0x0F17E",
+        "0x0F18E",
+        "0x0F196",
+        "0x0F19E"
+      ],
+      "selector_inputs": [
+        "U8[FFFF84CB]",
+        "FFFF1D7C.bit7"
+      ],
+      "payload_disposition": "all six vectors are eight bytes of 0x4D (flat); keep Z raw",
+      "is_target_proof": false,
+      "axis1_display": "Axis_Raw",
+      "axis_y_address": "0x0F186",
+      "axis_y_display": "Axis_Raw",
+      "query_y_register": "U8[FFFF85A4]",
+      "query_y_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "v21_correction": "WO90264/WO90260: U8[FFFF85A4] mirrored from U8[FFFF85CC]; physical domain unresolved."
+    },
+    {
+      "address": "0x0F276",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x40B60",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E2C1"
+    },
+    {
+      "address": "0x0F326",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x40B88",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E2C1"
+    },
+    {
+      "address": "0x0B012",
+      "reader_id": "sh7058_3d_sub_22DA8",
+      "call_pc": "0x77CC8",
+      "helper_hex": "0x22DA8",
+      "axis1_address": "0x0E0E2",
+      "axis2_address": "0x0E0BE",
+      "axis_order": [
+        "0x0E0E2",
+        "0x0E0BE"
+      ],
+      "axis_y_address": "0x0E0BE",
+      "axis_y_display": "Axis_Raw",
+      "query_y_register": "U8[FFFF85A4]",
+      "query_y_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "v21_correction": "WO90264/WO90260: U8[FFFF85A4] mirrored from U8[FFFF85CC]; physical domain unresolved."
+    },
+    {
+      "address": "0x0B112",
+      "reader_id": "sh7058_3d_sub_22DA8",
+      "call_pc": "0x77CE2",
+      "helper_hex": "0x22DA8",
+      "axis1_address": "0x0E0E2",
+      "axis2_address": "0x0E0BE",
+      "axis_order": [
+        "0x0E0E2",
+        "0x0E0BE"
+      ],
+      "axis_y_address": "0x0E0BE",
+      "axis_y_display": "Axis_Raw",
+      "query_y_register": "U8[FFFF85A4]",
+      "query_y_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "v21_correction": "WO90264/WO90260: U8[FFFF85A4] mirrored from U8[FFFF85CC]; physical domain unresolved."
+    },
+    {
+      "address": "0x0B212",
+      "reader_id": "sh7058_3d_sub_22DA8",
+      "call_pc": "0x77CAA",
+      "helper_hex": "0x22DA8",
+      "axis1_address": "0x0E0E2",
+      "axis2_address": "0x0E0BE",
+      "axis_order": [
+        "0x0E0E2",
+        "0x0E0BE"
+      ],
+      "axis_y_address": "0x0E0BE",
+      "axis_y_display": "Axis_Raw",
+      "query_y_register": "U8[FFFF85A4]",
+      "query_y_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "v21_correction": "WO90264/WO90260: U8[FFFF85A4] mirrored from U8[FFFF85CC]; physical domain unresolved."
+    },
+    {
+      "address": "0x09B2E",
+      "reader_id": "sh7058_3d_sub_22CB8",
+      "call_pc": "0x473C0",
+      "helper_hex": "0x22CB8",
+      "axis1_address": "0x0E4AC",
+      "axis2_address": "0x0E4BC",
+      "axis_order": [
+        "0x0E4AC",
+        "0x0E4BC"
+      ]
+    },
+    {
+      "address": "0x09C2E",
+      "reader_id": "sh7058_3d_sub_22CB8",
+      "call_pc": "0x42BB2",
+      "helper_hex": "0x22CB8",
+      "axis1_address": "0x0E4AC",
+      "axis2_address": "0x0E4BC",
+      "axis_order": [
+        "0x0E4AC",
+        "0x0E4BC"
+      ]
+    },
+    {
+      "address": "0x09DAE",
+      "reader_id": "sh7058_3d_sub_22CB8",
+      "call_pc": "0x42BC8",
+      "helper_hex": "0x22CB8",
+      "axis1_address": "0x0E4AC",
+      "axis2_address": "0x0E4BC",
+      "axis_order": [
+        "0x0E4AC",
+        "0x0E4BC"
+      ]
+    },
+    {
+      "address": "0x0A452",
+      "reader_id": "sh7058_3d_sub_22C00",
+      "call_pc": "0xAEE4C",
+      "helper_hex": "0x22C00",
+      "axis1_address": "0x0F57E",
+      "axis2_address": "0x0F576",
+      "axis_order": [
+        "0x0F57E",
+        "0x0F576"
+      ],
+      "query_x_register": "U8[FFFF84BA]",
+      "query_x_domain": "AN27 channel 0x1B NTC linearization output; Celsius=raw-50",
+      "query_y_register": "U8[FFFF85A4]",
+      "query_y_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "query_y_producer": "ADC2_B channel 0x1B -> U16[FFFF1798+0x1C] -> U8[FFFF8588] -> sub_22E28(0x0F406) -> U8[FFFF84C1] -> seven-byte mirror to U8[FFFF84BA]",
+      "consumer_boundary": "sub_22C00 result is staged into generic multi-curve scheduler (WO65290); idle-ignition / spark-actuator function not established",
+      "axes_y_display": "Axis_Raw",
+      "axes_x_display": "NTC_Temperature_C_RawMinus50",
+      "query_X_register": "U8[FFFF84BA]",
+      "query_X_domain": "AN27 channel 0x1B NTC linearization output; Celsius=raw-50",
+      "query_Y_register": "U8[FFFF85A4]",
+      "query_Y_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "axis_direction_contract": "X=R6, Y=R5; R7/first query searches Y and stack arg searches X",
+      "is_target_proof": false,
+      "axis_y_address": "0x0F576",
+      "axis_y_display": "Axis_Raw",
+      "v21_correction": "WO90264/WO90260: U8[FFFF85A4] mirrored from U8[FFFF85CC]; physical domain unresolved."
+    },
+    {
+      "address": "0x0F952",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x6BD24",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0F942"
+    },
+    {
+      "address": "0x1074C",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x58470",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x112FA"
+    },
+    {
+      "address": "0x1075C",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x584B8",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x1130A"
+    },
+    {
+      "address": "0x0F16E",
+      "reader_id": "v21_85a4_domain_correction",
+      "call_pc": "sub_22EFC@0x5AE88",
+      "axis_address": "0x0F186",
+      "axis_direction": "Y",
+      "query_register": "U8[FFFF85A4]",
+      "query_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "axis_display": "Axis_Raw",
+      "v21_correction": "WO90264/WO90260 source-and-mirror path; no physical unit assigned."
+    },
+    {
+      "address": "0x0F17E",
+      "reader_id": "v21_85a4_domain_correction",
+      "call_pc": "sub_22EFC@0x5AE88",
+      "axis_address": "0x0F186",
+      "axis_direction": "Y",
+      "query_register": "U8[FFFF85A4]",
+      "query_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "axis_display": "Axis_Raw",
+      "v21_correction": "WO90264/WO90260 source-and-mirror path; no physical unit assigned."
+    },
+    {
+      "address": "0x0F18E",
+      "reader_id": "v21_85a4_domain_correction",
+      "call_pc": "sub_22EFC@0x5AE88",
+      "axis_address": "0x0F186",
+      "axis_direction": "Y",
+      "query_register": "U8[FFFF85A4]",
+      "query_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "axis_display": "Axis_Raw",
+      "v21_correction": "WO90264/WO90260 source-and-mirror path; no physical unit assigned."
+    },
+    {
+      "address": "0x0F196",
+      "reader_id": "v21_85a4_domain_correction",
+      "call_pc": "sub_22EFC@0x5AE88",
+      "axis_address": "0x0F186",
+      "axis_direction": "Y",
+      "query_register": "U8[FFFF85A4]",
+      "query_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "axis_display": "Axis_Raw",
+      "v21_correction": "WO90264/WO90260 source-and-mirror path; no physical unit assigned."
+    },
+    {
+      "address": "0x0F19E",
+      "reader_id": "v21_85a4_domain_correction",
+      "call_pc": "sub_22EFC@0x5AE88",
+      "axis_address": "0x0F186",
+      "axis_direction": "Y",
+      "query_register": "U8[FFFF85A4]",
+      "query_domain": "raw UBYTE query; physical domain unresolved per WO90260",
+      "axis_display": "Axis_Raw",
+      "v21_correction": "WO90264/WO90260 source-and-mirror path; no physical unit assigned."
+    }
+  ],
+  "validation": {
+    "workflow_path": ".github/workflows/el19a-tunable-validation.yml",
+    "workflow_scope": "V8-V20",
+    "required_target": "VERSA f501.bin",
+    "required_result": "V21 xml-audit errors=0, swapped=0, unresolved=0, duplicate_axis_name=0, valid=True; exporter regression and work-order registry pass.",
+    "retained_progress_checkpoint": {
+      "authority": "main",
+      "work_orders": {
+        "WO90232": "CONTROL/WO90232.md",
+        "WO90233": "CONTROL/WO90233.md",
+        "WO90234": "CONTROL/WO90234.md"
+      },
+      "evidence": [
+        "EVIDENCE/EL19A_WO90232_AXIS_QUERY_DEPENDENCY_V1.md",
+        "EVIDENCE/EL19A_WO90232_FFFF857A_PRODUCER_CLOSURE_V3.md",
+        "EVIDENCE/EL19A_WO90232_0A452_AN27_AXIS_PROMOTION_V1.md",
+        "EVIDENCE/EL19A_WO90233_FUEL_MAF_INJECTOR_DEPENDENCY_V1.md",
+        "EVIDENCE/EL19A_WO90234_KNOCK_AND_CORRECTION_SINK_GRAPH_V1.md",
+        "EVIDENCE/EL19A_WO90234_DOWNSTREAM_STATE_FOLLOWTHROUGH_V2.md",
+        "EVIDENCE/EL19A_WO90234_TRANSITION_DISPATCH_FOLLOWTHROUGH_V3.md",
+        "EVIDENCE/EL19A_V18_ACTION_A_TO_C_AND_AXIS_CONSOLIDATION_V1.md"
+      ],
+      "note": "Durable main-branch checkpoints are the source of truth across chat/context resets; incomplete WOs remain IN_PROGRESS."
+    },
+    "v20_integration": "PASS — V20 audited against exact pinned ROM on workflow run 48433917174; static-grid inputs are separated from ROM-address axis observations.",
+    "v20_validation": {
+      "workflow_run_id": 48433917174,
+      "workflow_head_sha": "c54feeeb6a1dccdf4c1772d44bf4066afbe98c93",
+      "conclusion": "success",
+      "xml_audit": {
+        "valid": true,
+        "error_count": 0,
+        "swapped": 0,
+        "unresolved": 0,
+        "duplicate_axis_name": 0,
+        "table_count": 362,
+        "axis_count": 372,
+        "orientation_consistent": 140,
+        "orientation_unverified": 222,
+        "warning_count": 163,
+        "flat_table_count": 144,
+        "pointer_like_table_count": 18
+      },
+      "exporter_regression": "27 tests passed",
+      "work_order_registry": "VALIDATION PASS",
+      "artifact_name": "el19a-v20-xml-audit"
+    },
+    "v21_status": "PENDING real-ROM V21 XML audit, exporter regression, registry validation and main-branch readback."
+  },
+  "static_grid_observations": [
+    {
+      "address": "0x0A0F2",
+      "reader_id": "sh7058_3d_sub_22CE0",
+      "axes": {
+        "X": "Static grid (U8[FFFF84A4]<<1, Axis_Load_Pct_x0p390625_P)",
+        "Y": "Static grid (U8[FFFF85D1], Axis_RPM_x25_Static 0..5600 RPM)"
+      }
+    },
+    {
+      "address": "0x0E424",
+      "reader_id": "sh7058_2d_sub_22E10",
+      "call_pc": "0x44A00",
+      "axis_domain": "Static grid (U8[FFFF85A9], Axis_RPM_x25_Static 0..6000 RPM)"
+    },
+    {
+      "address": "0x0E4CC",
+      "reader_id": "sh7058_2d_sub_22DF8",
+      "call_pc": "0x4F6F4",
+      "axis_domain": "Static grid (U8[FFFF85A9], Axis_RPM_x25_Static 0..5600 RPM)"
+    },
+    {
+      "address": "0x0E700",
+      "reader_id": "sh7058_2d_sub_22DF8",
+      "call_pc": "0x452DA",
+      "axis_domain": "Static raw UBYTE grid (0..224 step32)",
+      "query_register": "U8[FFFF11B8]",
+      "query_domain": "caller-computed; physical units unresolved",
+      "result_boundary": "lookup result consumed by multiply/sub_21AC0; Z raw"
+    },
+    {
+      "address": "0x0E708",
+      "reader_id": "sh7058_2d_sub_22DF8",
+      "call_pc": "0x452EE",
+      "axis_domain": "Static raw UBYTE grid (0..224 step32)",
+      "query_register": "U8[FFFF11BC]",
+      "query_domain": "not initialized in bounded caller",
+      "result_boundary": "lookup result FFFF11BD never read; Z raw"
+    },
+    {
+      "address": "0x0E800",
+      "reader_id": "no_code_reference_found",
+      "axis_domain": "Static raw 16-point sample grid (0..240 step16)",
+      "query_domain": "no target runtime reader found in bounded WO90139 search",
+      "result_boundary": "keep raw; no physical query relationship"
+    },
+    {
+      "address": "0x0E840",
+      "reader_id": "sh7058_2d_sub_22DF8",
+      "call_pc": "0x44268",
+      "axis_domain": "Static grid (U8[FFFF85A8], Axis_RPM_x12p5 0..2800 RPM)"
+    },
+    {
+      "address": "0x0E848",
+      "reader_id": "sh7058_2d_sub_22DF8",
+      "axis_domain": "Static grid (U8[FFFF85A8], Axis_RPM_x12p5 0..2800 RPM)"
+    },
+    {
+      "address": "0x0E858",
+      "reader_id": "sh7058_2d_sub_22DF8",
+      "axis_domain": "Static grid (U8[FFFF85A8], Axis_RPM_x12p5 0..2800 RPM)"
+    },
+    {
+      "address": "0x0E8B0",
+      "reader_id": "sh7058_2d_sub_22DF8",
+      "call_pc": "0x4A5A0",
+      "axis_domain": "Static grid (U8[FFFF84B8], Axis_Temp_C_from_AN27_ECT_x0p625_minus40 -40..+110 degC)",
+      "query_register": "U8[FFFF84B8]",
+      "result_boundary": "AN27 ECT axis; physical Z semantics unresolved; Z raw"
+    },
+    {
+      "address": "0x0E974",
+      "reader_id": "sh7058_2d_sub_22E10",
+      "call_pc": "0x4130E",
+      "axis_domain": "Static grid (min(U16[FFFF85D6/85AE]>>1,255), Axis_RPM_x25_Static 0..6000 RPM)"
+    },
+    {
+      "address": "0x0E9BC",
+      "reader_id": "sh7058_2d_sub_22DF8",
+      "call_pc": "0x28BBC",
+      "axis_domain": "Static grid (U8[FFFF84BF], Axis_Temp_C_from_AN31_IAT_x0p625_minus40 -40..+110 degC)",
+      "query_register": "U8[FFFF84BF]",
+      "result_boundary": "bounded result stores are dead; Z raw"
+    },
+    {
+      "address": "0x0E9FC",
+      "reader_id": "sh7058_2d_sub_22E10",
+      "call_pc": "0x7688A",
+      "axis_domain": "Static grid (max(0, U8[FFFF85A9]-16), Axis_RPM_x25_plus400_Static 400..6400 RPM)"
+    },
+    {
+      "address": "0x0EB30",
+      "reader_id": "sh7058_1d_sub_22E10",
+      "call_pc": "0x48120",
+      "axis_domain": "Implicit raw 16-point grid (0..240 step16)",
+      "query_inputs": [
+        "U16[FFFF85B2]",
+        "U8[FFFF8600]",
+        "U8[FFFF860B]"
+      ],
+      "query_domain": "conditional timer-derived feedback; physical RPM not established",
+      "result_boundary": "feedback state only; no actuator cut endpoint; Z raw"
+    },
+    {
+      "address": "0x0EBC8",
+      "reader_id": "sh7058_2d_sub_22DF8",
+      "call_pc": "0x4DACE",
+      "axis_domain": "Static grid (U8[FFFF84B8], Axis_Temp_C_from_AN27_ECT_x0p625_minus40 -40..+110 degC)",
+      "query_register": "U8[FFFF84B8]",
+      "result_boundary": "stack-local return; Z raw; 0x0EBD8 is separate FFFF849A query"
+    },
+    {
+      "address": "0x0ECEE",
+      "reader_id": "sh7058_2d_sub_22E10",
+      "call_pc": "0x77F70",
+      "axis_domain": "Static UWORD grid 0,16,...,240; raw transformed query",
+      "query_register": "U8[FFFF85A4]",
+      "query_transform": "min(max(U8[FFFF85A4]-8,0)<<1,255)",
+      "display": "Axis_Raw",
+      "physical_domain": "unresolved per WO90260",
+      "v21_correction": "WO90264: previous 400..6400 RPM display withdrawn; retain transform/grid without physical units."
+    },
+    {
+      "address": "0x0EDA0",
+      "reader_id": "sh7058_2d_sub_22E10",
+      "call_pc": "0x48948",
+      "axis_domain": "Static grid (U8[FFFF84B8], Axis_Temp_C_from_AN27_ECT_x0p625_minus40 -40..+110 degC)"
+    },
+    {
+      "address": "0x0F082",
+      "reader_id": "sh7058_2d_sub_22E10",
+      "call_pc": "0x4BE1C",
+      "axis_domain": "Static grid (U8[FFFF85A9], Axis_RPM_x25_Static 0..6000 RPM)"
+    },
+    {
+      "address": "0x0F0B2",
+      "reader_id": "sh7058_2d_sub_22DF8",
+      "call_pc": "0x4960E",
+      "helper_hex": "0x22DF8",
+      "query_register": "U8[0xFFFF8531]",
+      "query_transform": "clamp(query, 0..63) << 2",
+      "result_register": "UBYTE result shifted left one before U16 threshold store",
+      "threshold_register": "U16[0xFFFF1054+0x41E] = U16[0xFFFF1472]",
+      "engine_speed_register": "U16[0xFFFF85B2] (12.5 RPM/LSB)",
+      "caller_function": "sub_49558",
+      "state_register": "U8[0xFFFF1E12].bit3 (GBR=0xFFFF1D98)",
+      "semantic_boundary": "VSS-indexed engine-speed threshold/state; terminal actuator not established",
+      "static_axis_domain": "Axis_VSS_Kmh_x0p5 (U8[FFFF8531] clamped 0..63 << 2)",
+      "polarity_note": "WO90228 V22 lower-side polarity (0x4969C..0x4969E -> 0x47BB4/0x47BBC R14 -> sub_48876 -> FFFF1C70/FFFF100E -> ATUII DCNT8A..D)."
+    },
+    {
+      "address": "0x0F10E",
+      "reader_id": "sh7058_2d_sub_22E10",
+      "call_pc": "0x85B2E",
+      "axis_domain": "Static grid (U8[FFFF84B8], Axis_Temp_C_from_AN27_ECT_x0p625_minus40 -40..+110 degC)"
+    },
+    {
+      "address": "0x100DE",
+      "reader_id": "sh7058_2d_u16_shll8",
+      "call_pc": "0x41254",
+      "axis_domain": "Static grid (U8[FFFF85A9]<<8, Axis_RPM_u16_shll8 0..6000 RPM)"
+    },
+    {
+      "address": "0x1033C",
+      "reader_id": "sh7058_2d_u16_shll8",
+      "call_pc": "0x75C36",
+      "axis_domain": "Static grid (U8[FFFF85A9]<<8, Axis_RPM_u16_shll8 0..6000 RPM)"
+    },
+    {
+      "address": "0x108B4",
+      "reader_id": "sh7058_2d_sub_22E7C",
+      "call_pc": "0x5B5CE",
+      "axis_domain": "Static grid (U8[FFFF85A9]<<8, Axis_RPM_u16_shll8 0..6000 RPM)"
+    },
+    {
+      "address": "0x12A2E",
+      "reader_id": "sh7058_2d_u16_shll8",
+      "call_pc": "0x680A2",
+      "axis_domain": "Static grid (U8[FFFF85A9]<<8, Axis_RPM_u16_shll8 0..6000 RPM)"
+    }
+  ],
+  "v20_integration": {
+    "version": "V20",
+    "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "source_v19_xml_blob_sha1": "298ae400e65e28c5b93fc052a8fae1bfcb9b3835",
+    "source_v19_reader_source_blob_sha1": "0a043ea1c5f2a1646b8c95aff1e7c46f709fa51b",
+    "evidence": {
+      "wo90258_validation": "EVIDENCE/EL19A_WO90258_V19_QUERY_CANDIDATE_VALIDATION_V1.md; blob dadd8dd10d88227ff9ed5addc55323a4fd2cb4fc",
+      "wo90258_matrix": "EVIDENCE/EL19A_WO90258_V19_QUERY_CANDIDATE_VALIDATION_V1.tsv; blob 52cfcee1eed77400dc6003aa62003dd334f840f3",
+      "wo90262_dispositions": "EVIDENCE/EL19A_V20_COMPU_AUDIT/v20_candidate_callsite_dispositions_remaining73_v1.tsv; blob bdf22ab9e669101a6b59ff5582fcbfb0ca77b819",
+      "wo65056_ntc": "CONTROL/WO65056.md; blob db0d792dfd27d198491c20c2b6de83c0e317983e",
+      "wo65724_queries": "CONTROL/WO65724.md; blob 8e711cf649e02021dc66a762812573960ded8654",
+      "wo65200_curve": "CONTROL/WO65200.md; blob 61c128e8f2116b483cee3074de34d5db79a504d5",
+      "wo65203_pair": "CONTROL/WO65203.md; blob 41f3bc01a337fd7b614156535284f679245c1152",
+      "wo90170_eb30": "CONTROL/WO90170.md; blob 27e32996667a594a840daf33c43f3af3ec8f4446",
+      "wo90173_ebc8": "CONTROL/WO90173.md; blob a1e859c96a80a7f89497a776aaa211f1cad5696b",
+      "wo90139_e800": "CONTROL/WO90139.md; blob fcc8355a1e045b56afe054e27190d0b810b404cc"
+    },
+    "query_axis_corrections": [
+      {
+        "table": "0x0A452",
+        "X": "0x0F57E",
+        "X_query": "U8[FFFF84BA]",
+        "X_display": "raw-50 Celsius",
+        "Y": "0x0F576",
+        "Y_query": "U8[FFFF85A4]",
+        "Y_display": "RPM x50"
+      },
+      {
+        "table": "0x0ADF2",
+        "X": "0x0F4CA",
+        "X_query": "U16[FFFF8494]>>8",
+        "X_display": "raw",
+        "Y": "0x0F4AE",
+        "Y_query": "U8[FFFF85A4]",
+        "Y_display": "RPM x50"
+      },
+      {
+        "table": "0x0AF72",
+        "X": "0x0F50A",
+        "X_query": "U16[FFFF8494]>>8",
+        "X_display": "raw",
+        "Y": "0x0F4AE",
+        "Y_query": "U8[FFFF85A4]",
+        "Y_display": "RPM x50"
+      }
+    ],
+    "added_roots": [
+      "0x0AF72",
+      "0x0F16E",
+      "0x0F17E",
+      "0x0F18E",
+      "0x0F196",
+      "0x0F19E"
+    ],
+    "input_axis_dispositions": [
+      {
+        "table": "0x0F176",
+        "axis": "0x0F186",
+        "query": "U8[FFFF85A4]",
+        "display": "RPM x50",
+        "z": "Raw_UBYTE",
+        "note": "conditional six-vector family; flat 0x4D"
+      },
+      {
+        "table": "0x0EBC8",
+        "query": "U8[FFFF84B8]",
+        "display": "AN27 ECT 0.625*x-40 Celsius",
+        "z": "Raw_UBYTE",
+        "note": "stack-local result"
+      },
+      {
+        "table": "0x0E8B0",
+        "query": "U8[FFFF84B8]",
+        "display": "AN27 ECT 0.625*x-40 Celsius",
+        "z": "Raw_UBYTE",
+        "note": "Z unresolved"
+      },
+      {
+        "table": "0x0E9BC",
+        "query": "U8[FFFF84BF]",
+        "display": "AN31 IAT 0.625*x-40 Celsius",
+        "z": "Raw_UBYTE",
+        "note": "dead result stores"
+      },
+      {
+        "table": "0x0E700",
+        "query": "U8[FFFF11B8]",
+        "display": "raw",
+        "z": "Raw_UBYTE",
+        "note": "caller-computed; domain unresolved"
+      },
+      {
+        "table": "0x0E708",
+        "query": "U8[FFFF11BC]",
+        "display": "raw",
+        "z": "Raw_UBYTE",
+        "note": "query uninitialized and result dead"
+      },
+      {
+        "table": "0x0EB30",
+        "query": "conditional path, U16[FFFF85B2]",
+        "display": "raw",
+        "z": "Raw_UBYTE",
+        "note": "physical RPM/timebase unproven"
+      },
+      {
+        "table": "0x0E800",
+        "query": "no code reference",
+        "display": "raw",
+        "z": "Raw_UBYTE",
+        "note": "bounded no-reader result"
+      },
+      {
+        "table": "0x0FC90",
+        "axis": "0x111EA",
+        "query": "U8[FFFF84BA]<<8",
+        "display": "x/256-50 Celsius",
+        "z": "Raw_UWORD"
+      }
+    ],
+    "q016_z_promotions": [
+      {
+        "table": "0x10286",
+        "expression": "x/65536",
+        "to_byte": "x*65536",
+        "units": "fraction",
+        "basis": "Q0.16 blend weight"
+      },
+      {
+        "table": "0x108B4",
+        "expression": "x/65536",
+        "to_byte": "x*65536",
+        "units": "fraction",
+        "basis": "Q0.16 IIR coefficient"
+      }
+    ],
+    "exclusions": [
+      {
+        "table": "0x10954",
+        "disposition": "keep raw",
+        "reason": "signed-centering note only; physical Nm unproven; NOT_RECHECKED"
+      },
+      {
+        "table": "0x0E708",
+        "disposition": "keep raw",
+        "reason": "dead/uninitialized query path"
+      },
+      {
+        "table": "0x0E800",
+        "disposition": "keep raw",
+        "reason": "no code reference"
+      },
+      {
+        "table": "0x0EB30",
+        "disposition": "keep raw",
+        "reason": "timer-derived query with physical timebase unresolved"
+      }
+    ],
+    "is_target_proof": false,
+    "validation": {
+      "xml_tag_stack_balanced": true,
+      "root_addresses_unique": true,
+      "remote_readback_exact": true,
+      "xml_audit": "corrected: static-grid inputs are recorded in static_grid_observations; observations are reserved for ROM-backed axis addresses",
+      "exporter_regression": "27/27 passed on prior workflow; rerun after V20 reader-source correction"
+    },
+    "ci_validation": {
+      "workflow_run_id": 48433917174,
+      "workflow_head_sha": "c54feeeb6a1dccdf4c1772d44bf4066afbe98c93",
+      "conclusion": "success",
+      "xml_audit": {
+        "valid": true,
+        "error_count": 0,
+        "swapped": 0,
+        "unresolved": 0,
+        "duplicate_axis_name": 0,
+        "table_count": 362,
+        "axis_count": 372,
+        "orientation_consistent": 140,
+        "orientation_unverified": 222,
+        "warning_count": 163,
+        "flat_table_count": 144,
+        "pointer_like_table_count": 18
+      },
+      "exporter_regression": "27 tests passed",
+      "work_order_registry": "VALIDATION PASS",
+      "artifact_name": "el19a-v20-xml-audit"
+    }
+  },
+  "v21_ffff85a4_domain_correction": {
+    "work_order": "WO90264",
+    "controlling_evidence": "CONTROL/WO90260.md",
+    "source_report": "EVIDENCE/EL19A_WO90260_FFFF85CC_SOURCE_VALUE_RECONCILIATION_V1.md",
+    "writer_mirror_matrix": "EVIDENCE/EL19A_WO90260_FFFF85CC_WRITER_MIRROR_MATRIX_V1.tsv",
+    "derived_source_formula": "min(U16[FFFF8596] >> 8, 255)",
+    "intermediate": "U16[FFFF85CE] = U16[FFFF8596] >> 3",
+    "final_byte": "U8[FFFF85CC] = min(U16[FFFF85CE] >> 5, 0xFF), written in BSR delay slot at 0x34798 before sub_3459C executes",
+    "mirror": "sub_20DCE / sub_21FFC copies 0x28 bytes FFFF85C4 -> FFFF859C; source +0x08 FFFF85CC maps to destination +0x08 FFFF85A4",
+    "physical_domain": "UNRESOLVED — no RPM, load, temperature, or other physical-unit assignment",
+    "explicit_nonclaim": "Do not call FFFF85A4 constant 0xFF; do not call it RPM x50 based on the intermediate U16 source arithmetic.",
+    "affected_dynamic_axis_instances": 23,
+    "affected_static_query_axis_instances": [
+      "0x0ECEE"
+    ],
+    "v20_to_v21_change": "Only axis display names/scalings and linked explanatory metadata/descriptions change. No root Z scaling, root geometry, query transform, axis address, axis stored values, orientation, storage width, or V20 artifact changes.",
+    "old_rpmx50_assumption_superseded": true,
+    "affected_axis_map": [
+      {
+        "root": "0x0A0E2",
+        "axis": "0x0E006",
+        "direction": "Y",
+        "call": "sub_22B44@0x43F02",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0A452",
+        "axis": "0x0F576",
+        "direction": "Y",
+        "call": "sub_22C00@0xAEE4C",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0A652",
+        "axis": "0x0E2A1",
+        "direction": "Y",
+        "call": "sub_22B44@0x4DB74",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0AB62",
+        "axis": "0x0F54E",
+        "direction": "Y",
+        "call": "sub_22B7C@0x6E6F4",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0AB72",
+        "axis": "0x0F54E",
+        "direction": "Y",
+        "call": "sub_22B7C@0x6E6AE",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0AC12",
+        "axis": "0x0E2A1",
+        "direction": "Y",
+        "call": "sub_22B44@0x4B606",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0AC62",
+        "axis": "0x0F22E",
+        "direction": "X",
+        "call": "sub_22C00@0x96300",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0ACA2",
+        "axis": "0x0F22E",
+        "direction": "X",
+        "call": "sub_22C00@0xAC4CE",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0ACE2",
+        "axis": "0x0F22E",
+        "direction": "X",
+        "call": "sub_22C00@0x9632E",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0AD22",
+        "axis": "0x0F22E",
+        "direction": "X",
+        "call": "sub_22C00@0xAC4FC",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0ADF2",
+        "axis": "0x0F4AE",
+        "direction": "Y",
+        "call": "sub_22C00@0xAE910",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0AF72",
+        "axis": "0x0F4AE",
+        "direction": "Y",
+        "call": "sub_22C00@0xAE928",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0AFF2",
+        "axis": "0x0E5CC",
+        "direction": "Y",
+        "call": "sub_22B44@0x5B3C0",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0B012",
+        "axis": "0x0E0BE",
+        "direction": "Y",
+        "call": "sub_22DA8@0x77CC8",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0B112",
+        "axis": "0x0E0BE",
+        "direction": "Y",
+        "call": "sub_22DA8@0x77CE2",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0B212",
+        "axis": "0x0E0BE",
+        "direction": "Y",
+        "call": "sub_22DA8@0x77CAA",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0F16E",
+        "axis": "0x0F186",
+        "direction": "Y",
+        "call": "sub_22EFC@0x5AE88",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0F176",
+        "axis": "0x0F186",
+        "direction": "Y",
+        "call": "sub_22EFC@0x5AE88",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0F17E",
+        "axis": "0x0F186",
+        "direction": "Y",
+        "call": "sub_22EFC@0x5AE88",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0F18E",
+        "axis": "0x0F186",
+        "direction": "Y",
+        "call": "sub_22EFC@0x5AE88",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0F196",
+        "axis": "0x0F186",
+        "direction": "Y",
+        "call": "sub_22EFC@0x5AE88",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0F19E",
+        "axis": "0x0F186",
+        "direction": "Y",
+        "call": "sub_22EFC@0x5AE88",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      },
+      {
+        "root": "0x0F4C2",
+        "axis": "0x0F49E",
+        "direction": "Y",
+        "call": "sub_22EFC@0x4652A",
+        "display": "Raw_UBYTE",
+        "query": "U8[FFFF85A4]",
+        "physical_domain": "unresolved"
+      }
+    ]
+  }
+}
