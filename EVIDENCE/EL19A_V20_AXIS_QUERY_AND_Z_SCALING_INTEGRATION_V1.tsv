@@ -1,0 +1,21 @@
+table_address	change_class	geometry	query_argument	axis_or_cell_mapping	display_conversion	z_scaling	disposition	evidence_and_boundary
+0x0A452	axis_correction	8x8 UBYTE	X=U8[FFFF84BA]; Y=U8[FFFF85A4]	X=0x0F57E; Y=0x0F576	X=AN27 raw-50 C; Y=RPM x50	Raw_UBYTE	CONFIRMED_AXIS_SWAP_CORRECTED	WO90258 call 0xAEE4C; sub_22C00 R5=Y/R6=X; map role remains [P]
+0x0ADF2	axis_correction	8x8 UBYTE	X=U16[FFFF8494]>>8; Y=U8[FFFF85A4]	X=0x0F4CA; Y=0x0F4AE	X=raw; Y=RPM x50	Raw_UBYTE	CONFIRMED_AXIS_SWAP_CORRECTED	WO90258 call 0xAE910; sub_22C00 R5=Y/R6=X; flat/CONST payload
+0x0AF72	new_root	8x8 UBYTE	X=U16[FFFF8494]>>8; Y=U8[FFFF85A4]	X=0x0F50A; Y=0x0F4AE	X=raw; Y=RPM x50	Raw_UBYTE	ADDITIONAL_REACHABLE_MAP	WO65133 catalog; target call 0xAE928; Z raw
+0x0F16E	new_conditional_family_member	8-point UBYTE	U8[FFFF85A4]	Y=0x0F186	RPM x50	Raw_UBYTE	CONDITIONAL_FLAT_CONST	FND-000046; sub_5ADE8 selector U8[FFFF84CB] and FFFF1D7C.bit7; each vector 8x0x4D
+0x0F17E	new_conditional_family_member	8-point UBYTE	U8[FFFF85A4]	Y=0x0F186	RPM x50	Raw_UBYTE	CONDITIONAL_FLAT_CONST	FND-000046; sub_5ADE8 selector U8[FFFF84CB] and FFFF1D7C.bit7; each vector 8x0x4D
+0x0F18E	new_conditional_family_member	8-point UBYTE	U8[FFFF85A4]	Y=0x0F186	RPM x50	Raw_UBYTE	CONDITIONAL_FLAT_CONST	FND-000046; sub_5ADE8 selector U8[FFFF84CB] and FFFF1D7C.bit7; each vector 8x0x4D
+0x0F196	new_conditional_family_member	8-point UBYTE	U8[FFFF85A4]	Y=0x0F186	RPM x50	Raw_UBYTE	CONDITIONAL_FLAT_CONST	FND-000046; sub_5ADE8 selector U8[FFFF84CB] and FFFF1D7C.bit7; each vector 8x0x4D
+0x0F19E	new_conditional_family_member	8-point UBYTE	U8[FFFF85A4]	Y=0x0F186	RPM x50	Raw_UBYTE	CONDITIONAL_FLAT_CONST	FND-000046; sub_5ADE8 selector U8[FFFF84CB] and FFFF1D7C.bit7; each vector 8x0x4D
+0x0F176	axis_promotion	8-point UBYTE	U8[FFFF85A4]	Y=0x0F186	RPM x50	Raw_UBYTE	EXISTING_MEMBER_AXIS_CORRECTED	WO90043/FND-000046; flat conditional member
+0x0EBC8	input_axis_promotion	8-point UBYTE	U8[FFFF84B8]	Static Y grid 0..224 step32	AN27 ECT 0.625*x-40 C	Raw_UBYTE	QUERY_AXIS_PROMOTED	WO90173 call 0x4DACE; stack-local result; 0x0EBD8 false proximity association excluded
+0x0E8B0	input_axis_promotion	8-point UBYTE	U8[FFFF84B8]	Static Y grid 0..224 step32	AN27 ECT 0.625*x-40 C	Raw_UBYTE	QUERY_AXIS_PROMOTED	WO90258 call 0x4A5A0 / sub_22DF8; Z meaning unresolved
+0x0E9BC	input_axis_promotion	8-point UBYTE	U8[FFFF84BF]	Static Y grid 0..224 step32	AN31 IAT 0.625*x-40 C	Raw_UBYTE	QUERY_AXIS_PROMOTED	WO65200 call family; output dead stores; donor Z formula rejected
+0x0E700	retained_raw_query_axis	8-point UBYTE	U8[FFFF11B8]	Static Y grid 0..224 step32	raw / physical domain unresolved	Raw_UBYTE	RETAIN_RAW	WO65203/WO65290; caller computes query; result consumed downstream
+0x0E708	retained_raw_query_axis	8-point UBYTE	U8[FFFF11BC]	Static Y grid 0..224 step32	raw / unresolved	Raw_UBYTE	RETAIN_RAW	WO65203/WO65290; query cell not written; result never read
+0x0EB30	retained_raw_query_axis	16-point UBYTE	conditional timer-derived input; U16[FFFF85B2] plus status gates	Static 0..240 step16 grid	raw / physical RPM unproven	Raw_UBYTE	RETAIN_RAW	WO90170; flags and timer-derived feedback; no physical cut endpoint
+0x0E800	retained_raw_no_reader	16-point UBYTE	no code reference found	Static 0..240 step16 grid	raw / sample index only	Raw_UBYTE	RETAIN_RAW	WO90139 bounded no-reader result
+0x0FC90	input_axis_promotion	8-point UWORD BE	U8[FFFF84BA]<<8	Y=0x111EA	x/256-50 C	Raw_UWORD	QUERY_AXIS_PROMOTED	WO65133; call 0x969EE; target axis bytes verified; Z raw
+0x10286	z_scaling_promotion	16-point UWORD	lookup result is Q0.16 blend weight	Y axis 0x1072C unchanged	Z raw/65536 unitless fraction	Coeff_Q16_Unitless	TARGET_PROVEN_Q0_16	WO65278; ((A*(65536-w))+(B*w))>>16; no donor %/physical semantics
+0x108B4	z_scaling_promotion	16-point UWORD	lookup result is Q0.16 IIR coefficient	Static Y RPM axis U8[FFFF85A9]<<8 unchanged	Z raw/65536 unitless fraction	Coeff_Q16_Unitless	TARGET_PROVEN_Q0_16	WO90198; (a*x+(65536-a)*y_prev)>>16; filter's physical role unknown
+0x10954	z_scaling_exclusion	16-point UWORD	UWORD[FFFF13D8]	Y axis 0x0F912 unchanged	raw-32768 note only; Nm not proven	Raw_UWORD	NOT_RECHECKED_KEEP_RAW	WO90262 remaining-73 TSV; explicit NOT_RECHECKED row; no 0.1/Nm promotion
