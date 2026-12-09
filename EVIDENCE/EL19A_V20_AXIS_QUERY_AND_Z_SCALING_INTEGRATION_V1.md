@@ -1,6 +1,6 @@
 # EL19A V20 — WO90258 Axis/Table and WO90262 Z-Scale Integration
 
-**Status:** V20 XML and reader-source published; structural/read-back checks passed. External exporter regression and full `xml-audit` status are reported separately below.
+**Status:** CI-validated on main. V20 target XML audit passed, the RomRaider exporter regression passed 27/27, and work-order registry validation passed.
 
 ## Pinned inputs and outputs
 
@@ -8,7 +8,7 @@
 - V19 XML: `CALIBRATIONS/EL19A_SH7058_tunable_v19.xml`, blob `298ae400e65e28c5b93fc052a8fae1bfcb9b3835` (immutable).
 - V19 reader-source: `CALIBRATIONS/EL19A_SH7058_tunable_v19_reader_source.json`, blob `0a043ea1c5f2a1646b8c95aff1e7c46f709fa51b` (immutable).
 - V20 XML: `CALIBRATIONS/EL19A_SH7058_tunable_v20.xml`, blob `f6b1921aabe2aa1dd1e5459e9d226f7782ecf748`.
-- V20 reader-source: `CALIBRATIONS/EL19A_SH7058_tunable_v20_reader_source.json`, blob `e21968e173b858157d170f1c6bf4f8f272649fa8`.
+- V20 reader-source: `CALIBRATIONS/EL19A_SH7058_tunable_v20_reader_source.json`, blob `daf5945cc2e39a4d7f4b56615b4858adeaf05dac`.
 
 ## Argument-validated query-to-axis corrections
 
@@ -61,8 +61,8 @@ Only 0x10286 and 0x108B4 changed root Z scaling. Query transforms were not reuse
 | Calibration roots | 356 | 362 |
 | Child axes | 365 | 372 |
 | Inline scaling elements | 721 | 734 |
-| Raw-scaled roots | 329 | 335 |
-| Non-raw-scaled roots | 27 | 27 |
+| Raw-scaled roots | 329 | 333 |
+| Non-raw-scaled roots | 27 | 29 |
 | Raw-scaled axes (Raw_UBYTE/Raw_UWORD/Axis_Raw) | 275 | 271 |
 | Non-raw axes | 90 | 101 |
 
@@ -72,7 +72,9 @@ Delta: six roots added (0x0AF72 plus five conditional family members); seven chi
 
 - V20 XML parsed with a balanced tag-stack check; no duplicate root storage addresses.
 - Counts and root presence checked against the requested inventory; V20 XML and reader-source were fetched back from `main` and matched their generated content.
-- The repository XML exporter regression suite and standalone `xml-audit` tool were not executed in this integration pass; therefore this is not a claim of full RomRaider/exporter validation. Work order remains open pending those external checks.
+- V20 target `xml-audit` workflow run `48433917174`: `valid=True`, `errors=0`, `swapped=0`, `unresolved=0`, `duplicate_axis_name=0`; 362 tables, 372 axes; 140 axis orientations consistent and 222 unverified because they are static/no-storage or otherwise lack a direct ROM-address observation. Warnings are diagnostics: 144 flat table payloads, 18 pointer-like payloads, and one overlapping extent; none are audit errors.
+- RomRaider exporter regression suite: **27/27 PASS**. Work-order registry: **VALIDATION PASS**.
+- Workflow head commit: `c54feeeb6a1dccdf4c1772d44bf4066afbe98c93`. V20 audit artifact: `el19a-v20-xml-audit`.
 - Physical meanings not promoted: 0x0E700/0x0E708/0x0EB30/0x0E800 raw domains, all flat family Z values, and all uncleared WO90262 candidate Z values.
 - No change was made to the target ROM, LST, A2L, V19 XML or V19 reader-source.
 
