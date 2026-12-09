@@ -28,7 +28,7 @@
   },
   "output": {
     "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20.xml",
-    "git_blob_sha1": "b568a2aae0ee91348d15a0a6f54bd238d4a9b780",
+    "git_blob_sha1": "caab91bbb26a32051ac2c46a01163bfc6d5812e3",
     "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20_reader_source.json",
     "reader_source_git_blob_sha1": "e21968e173b858157d170f1c6bf4f8f272649fa8",
     "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20_manifest.md",
@@ -38,8 +38,8 @@
     "calibration_roots": 362,
     "axes": 372,
     "inline_scaling_elements": 734,
-    "raw_scaled_roots": 335,
-    "non_raw_scaled_roots": 27,
+    "raw_scaled_roots": 333,
+    "non_raw_scaled_roots": 29,
     "raw_scaled_axes": 271,
     "non_raw_axes": 101,
     "duplicate_root_addresses": 0
