@@ -671,3 +671,9 @@ No work-order lifecycle, lane ownership/FIFO, Findings, XML, scope matrix, calib
 **Readback:** Current-main fetch confirms V5 section and work-order checkpoint; the TSV has one header plus 101 store rows. WO90265 status remains IN_PROGRESS. The callback slot-57 disposition is limited to the recovered sub_56AAA path; no global computed-store exclusion or Population B closure is claimed.
 **Lock released:** 2026-12-10 — V5 report, trace and checkpoint readbacks passed.
 **State:** UNLOCKED
+
+
+**Integrator:** ChatGPT — WO90265 slot-57 arithmetic-helper side-effect addendum V6
+**Purpose:** LOCKED — add the two conditional fixed-address stores in callback-reachable helpers sub_21AC0/sub_21BE4 to the V5 trace ledger, report and WO checkpoint, then read back and release. Authorized paths: CONTROL/INTEGRATION_STATUS.md; CONTROL/WO90265.md; EVIDENCE/EL19A_WO90265_STRUCTURAL_UNBLOCK_V1.md; EVIDENCE/EL19A_WO90265_CALLBACK_SLOT57_COMPUTED_STORE_TRACE_V1.tsv only.
+**Lock acquired:** 2026-12-10 — refreshed main and confirmed UNLOCKED. No concurrent V5 artifact changes omitted.
+**State:** LOCKED
