@@ -841,3 +841,16 @@ At 0x411DE, the FFFF2742–FFFF2743 UWORD store occurs before RTS at 0x411E0. Th
 - Pinned listing SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549. Population B remains 158 with one exact A/B witness and 157/158 residual. No XML/ROM/LST/A2L/tools/Findings or protected project inputs changed.
 
 **Next discriminator:** build a single exact slot-36 store-PC union across the V8/V9 fixed-store ledgers and V11–V17 callback-root ledgers, deduplicate by instruction PC but preserve alternate-PC writes, compare against the corrected global xref, and surface any remaining reachable store PCs. Do not turn helper-local 0-hit results into a slot-wide negative.
+
+
+## Continuation V17 supplemental — expanded slot-36 final-helper ledger schema (2026-12-10)
+
+The root-uploaded 54-row TSV has been published as an additive, raw TSV companion at `EVIDENCE/EL19A_WO90265_CALLBACK_SLOT36_SUB4110C_SUB4128A_TAIL_STORE_CENSUS_V1.tsv`, with a companion detail report at `EVIDENCE/EL19A_WO90265_CALLBACK_SLOT36_SUB4110C_SUB4128A_TAIL_STORE_CENSUS_V1.md`.
+
+**Reconciliation disposition:** this expanded-schema ledger represents the same 54 unique store PCs, instruction widths and effective destination spans as the previously published compact V17 ledger. It adds explicit callback callsite and callee/block context, instruction text, base register/value, literal or derived offset, path-condition/delay-slot note, provenance note and blocker result. It is a provenance/readability enrichment, not additional store-PC coverage; no new store destination is claimed. The original compact compressed mirror remains unchanged.
+
+The 54 counted PCs comprise 53 direct stores and the one conditional helper-side store PC 0x21B78 → FFFF983C–FFFF983F, reached at sub_40790 callsite 0x40AAA and taken only when U16[FFFF85AC] is zero. The other two examined marker-helper invocations pass nonzero fixed arguments (0x19 to sub_21AC0 at 0x40A86, and 0x0C80 to sub_21BE4 at 0x40A6A); they do not add further conditional marker PCs. The exact blocker-window result remains **0/54** for FFFF84EA, FFFF8494, FFFF119C–FFFF11A3 and FFFF1D3E–FFFF1D3F.
+
+The expanded record preserves the V17 corrections: 0x41196 and 0x41204 read UWORD FFFF1014, not FFFF1028; the sub_4128A path returns from loc_4122C and does not reach separate sub_412B8; 0x411DE is an ordinary pre-RTS store, not a delay-slot store. Stack-relative writes remain unassigned to absolute RAM because the absolute SP high-water/alias boundary remains unproven.
+
+WO90265 remains **IN_PROGRESS**. This supplemental publication does not close slot 36 globally or alter the global computed-destination census, Population A/B extent reconciliation or Population B denominator (158; one exact witness, 157/158 residual). No ROM/LST/A2L/XML, tool, Findings, unrelated WO or protected registry changes are included.
