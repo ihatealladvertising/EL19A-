@@ -28,7 +28,7 @@
     "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v21.xml",
     "git_blob_sha1": "a1ca96459a5a917c4e37c00214011d9ffdba3e0f",
     "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v21_reader_source.json",
-    "reader_source_git_blob_sha1": "c063763fe42686e3bddb961dea631aefb19bf64c",
+    "reader_source_git_blob_sha1": "d4d9000122e3f09b993952b9402d10a98ecb76af",
     "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v21_manifest.md",
     "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v21_manifest.json"
   },
@@ -80,8 +80,8 @@
   "validation": {
     "status": "CI_VALIDATED",
     "workflow": "EL19A Tunable V8-V21 Validation",
-    "workflow_run_id": 48651610957,
-    "workflow_head_sha": "a086645c8f7475af80196bc43ba0a23c004b8543",
+    "workflow_run_id": 48655611091,
+    "workflow_head_sha": "f9ca8b5ce44b538df0053d59ef640c8cd564e605",
     "workflow_conclusion": "success",
     "xml_audit": {
       "valid": true,
@@ -100,10 +100,10 @@
       "flat_table_count": 144,
       "pointer_like_table_count": 18,
       "xml_sha256": "53758f390e29444efced5058fc6d00f506350d3433424d809e21aa3882100e47",
-      "reader_source_sha256": "3bef7b774436fb15f8e97b3092b5043946bafe0ce31b9fb9a85ea4e13e2e83e2"
+      "reader_source_sha256": "5bd5b589141e7ce8ed09df8c96338eba6c7a43c4f537ac485736770b6336acd1"
     },
     "exporter_regression": "PASS — 27/27 tests",
     "work_order_registry": "PASS",
-    "v21_audit_artifact_id": 16457818871
+    "v21_audit_artifact_id": 16460716170
   }
 }

@@ -6,7 +6,8 @@
 - Source V20 XML blob: f6b1921aabe2aa1dd1e5459e9d226f7782ecf748
 - Source V20 reader-source blob: daf5945cc2e39a4d7f4b56615b4858adeaf05dac
 - V21 XML blob: a1ca96459a5a917c4e37c00214011d9ffdba3e0f
-- V21 reader-source blob: c063763fe42686e3bddb961dea631aefb19bf64c
+- V21 reader-source blob: d4d9000122e3f09b993952b9402d10a98ecb76af
+- V21 reader-source SHA-256: 5bd5b589141e7ce8ed09df8c96338eba6c7a43c4f537ac485736770b6336acd1
 - Parent work order: CONTROL/WO90232.md
 
 ## V21 changes
@@ -43,4 +44,4 @@ V20 and all earlier XML/reader-source builds remain immutable. No cell scaling, 
 
 ## Validation
 
-V21 validation run: 48651610957 (head a086645c8f7475af80196bc43ba0a23c004b8543). Pinned-ROM audit: valid=True; errors=0; swapped=0; unresolved=0; duplicate_axis_name=0; 362 tables; 372 axes; 140 orientations consistent and 222 unverified (static/no-storage). Warnings: 163 diagnostics; unavailable=0. RomRaider exporter regression: 27/27 PASS. Work-order registry: PASS.
+V21 validation run: 48655611091 (head f9ca8b5ce44b538df0053d59ef640c8cd564e605). Pinned-ROM audit: valid=True; errors=0; swapped=0; unresolved=0; duplicate_axis_name=0; 362 tables; 372 axes; 140 orientations consistent and 222 unverified (static/no-storage). Warnings: 163 diagnostics; unavailable=0. RomRaider exporter regression: 27/27 PASS. Work-order registry: PASS. Audit artifact: el19a-v21-xml-audit (ID 16460716170).
