@@ -662,3 +662,12 @@ No work-order lifecycle, lane ownership/FIFO, Findings, XML, scope matrix, calib
 **Purpose:** LOCKED — publish one bounded callback-local computed-store trace TSV, append the additive V5 technical checkpoint to the WO90265 report and work order, read back all outputs, then release the gate. Authorized paths: `CONTROL/INTEGRATION_STATUS.md`, `CONTROL/WO90265.md`, `EVIDENCE/EL19A_WO90265_STRUCTURAL_UNBLOCK_V1.md`, and new `EVIDENCE/EL19A_WO90265_CALLBACK_SLOT57_COMPUTED_STORE_TRACE_V1.tsv` only. No other callback/parent WO, ROM, LST, A2L, XML, tools, Findings, Population B denominator, or protected FIFO changes.
 **Lock acquired:** 2026-12-10 — refreshed main and confirmed the publication gate UNLOCKED. WO90265 remains IN_PROGRESS; this pass is limited to one-based callback slot 57 (entry 0x2195C → 0x56B38 / sub_56AAA) plus classification of the four bounded ROM switch sites already included in the V4 CFG record.
 **State:** LOCKED
+
+
+**Integrator:** ChatGPT — WO90265 callback slot 57 computed-store trace V5
+**Purpose:** UNLOCKED — V5 callback slot-57 computed-store trace TSV, structural report continuation and WO90265 checkpoint published and read back. Slot 57's recovered store path is bounded-complete; WO90265 remains IN_PROGRESS for computed-store coverage across the remaining callback roots and the absolute stack-alias boundary.
+**Updated artifacts:** `EVIDENCE/EL19A_WO90265_CALLBACK_SLOT57_COMPUTED_STORE_TRACE_V1.tsv` (101 data rows; blob `4d6cbc70c86b15d59be2ca656c3b9c1612b548f1`); `EVIDENCE/EL19A_WO90265_STRUCTURAL_UNBLOCK_V1.md` (V5 continuation; blob `1e0281526845e541e2124d12bee07d3b776b4b5d`); `CONTROL/WO90265.md` (V5 checkpoint; blob `bcaef9c3d8894fa3b1dedbe2a379359b4bab257e`).
+**Publication commits:** trace TSV `d04adc1c8975a78e9ecb03dd3da9b11427a24013`; report `eba254df5dd51bed81262a42c820525667a588fd`; work order `9c3420d5f19f912bd3ea7cec4e1a4a81233a13f2`.
+**Readback:** Current-main fetch confirms V5 section and work-order checkpoint; the TSV has one header plus 101 store rows. WO90265 status remains IN_PROGRESS. The callback slot-57 disposition is limited to the recovered sub_56AAA path; no global computed-store exclusion or Population B closure is claimed.
+**Lock released:** 2026-12-10 — V5 report, trace and checkpoint readbacks passed.
+**State:** UNLOCKED
