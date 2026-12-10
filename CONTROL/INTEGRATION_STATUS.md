@@ -677,3 +677,12 @@ No work-order lifecycle, lane ownership/FIFO, Findings, XML, scope matrix, calib
 **Purpose:** LOCKED — add the two conditional fixed-address stores in callback-reachable helpers sub_21AC0/sub_21BE4 to the V5 trace ledger, report and WO checkpoint, then read back and release. Authorized paths: CONTROL/INTEGRATION_STATUS.md; CONTROL/WO90265.md; EVIDENCE/EL19A_WO90265_STRUCTURAL_UNBLOCK_V1.md; EVIDENCE/EL19A_WO90265_CALLBACK_SLOT57_COMPUTED_STORE_TRACE_V1.tsv only.
 **Lock acquired:** 2026-12-10 — refreshed main and confirmed UNLOCKED. No concurrent V5 artifact changes omitted.
 **State:** LOCKED
+
+
+**Integrator:** ChatGPT — WO90265 slot-57 arithmetic-helper side-effect addendum V6
+**Purpose:** UNLOCKED — V6 readback confirms both callback-reachable helper error stores are included in the 103-row slot-57 trace, report and WO checkpoint. WO90265 remains IN_PROGRESS for remaining callback roots and global computed-store coverage.
+**Updated artifacts:** `EVIDENCE/EL19A_WO90265_CALLBACK_SLOT57_COMPUTED_STORE_TRACE_V1.tsv` (103 rows; blob `37ee2d1c390e79b2753b03a90fc556e10cfaf411`); `EVIDENCE/EL19A_WO90265_STRUCTURAL_UNBLOCK_V1.md` (V6 addendum; blob `b1542198d4370c399ddd3186c5b90a13ed5557b9`); `CONTROL/WO90265.md` (V6 checkpoint; blob `9c2a992530e34a8a7d966520e1ab6fc230f966ef`).
+**Publication commits:** TSV `944b31a65bf2048be0a2bc862dfc63a9c2ce7731`; report `fed59a4af59a0e2765b8bf8b6be208dfce01fe24`; WO `798276f2bdedd04645487e6a1546946169867941`.
+**Readback:** Both helper store PCs (0x21B78 and 0x21C72), report addendum and WO checkpoint fetched from main. TSV row count is 103. No unrelated files or denominator changes.
+**Lock released:** 2026-12-10 — V6 artifacts read back successfully.
+**State:** UNLOCKED
