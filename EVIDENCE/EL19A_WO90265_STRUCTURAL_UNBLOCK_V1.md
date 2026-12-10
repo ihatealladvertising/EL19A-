@@ -571,3 +571,42 @@ The sub_3F500 subtree therefore has a bounded zero-hit result for the four curre
 - Population B remains **158**, with one exact A/B extent witness and **157/158 residual**. No XML, ROM, LST, A2L, tool, Findings, WO90258/WO90233 or denominator changes.
 
 **Next discriminator:** trace sub_3F390 and sub_3F3FC plus their callee closures, then reconcile sub_401F4/sub_401E2/sub_4035C and the 0x4110C/0x4128A tail paths. Do not issue a slot-wide negative until every callback-reachable write path is accounted for.
+
+
+## Continuation V11 — 2026-12-10: slot-36 sub_3F390/sub_3F3FC helper-store trace
+
+**Disposition:** two callback-local direct helper paths bounded for external stores; callback slot 36 overall remains **IN_PROGRESS / CANDIDATE_ONLY**.
+
+### Entry and helper identity
+
+- Slot 36 pointer-table entry is at 0x21908 and enters 0x3C478 / loc_3C478.
+- Direct helper calls: 0x3C4A0 → sub_3F390 and 0x3C4A6 → sub_3F3FC. The callees are explicitly loaded from literal pointer cells 0x3C4F0 and 0x3C4F4.
+- sub_3F390 calls sub_22E10 at 0x3F3C8; its lookup dispatch continues through loc_2350C to sub_231C8. This is a ROM-table read/interpolation path. It also reads the selected byte source at ROM 0x856F on the conditional store arm.
+- sub_3F3FC calls sub_22DF8 at 0x3F408; its dispatch continues through loc_23508 to sub_231C8. It may also call sub_21AC0 at 0x3F436 after the local arithmetic and gating checks.
+- sub_231C8 is arithmetic-only in this inspected path, with one stack spill/restore and no external destination. sub_22DF8/sub_22E10/loc_23508/loc_2350C have no external RAM store in their inspected lookup path.
+
+### Exact external stores
+
+The ledger contains four external store PCs, preserving width and exact span:
+
+| Store PC | Path | Effective destination | Width | Condition / derivation |
+|---|---|---:|---:|---|
+| 0x3F3BA | sub_3F390 | FFFF1FD8 | 1 byte | R4=FFFF1F9A; R0=0x3E; store arm when T=0 after the 0x3F3AC test |
+| 0x3F3D8 | sub_3F390 | FFFF1420–FFFF1421 | UWORD | R2=FFFF1054; R0=0x3CC; store is in RTS delay slot |
+| 0x3F44E | sub_3F3FC | FFFF1432 | 1 byte | R2=FFFF1054; R0=0x3DE |
+| 0x21B78 | sub_21AC0 | FFFF983C–FFFF983F | U32 | Reached on the helper's R0==0 branch; stores literal 0x0000044E |
+
+**Blocker-window join:** 0/4 spans intersect any of FFFF84EA, FFFF8494, FFFF119C–FFFF11A3 or FFFF1D3E–FFFF1D3F.
+
+The 0x3F44E store is FFFF1054+0x3DE=FFFF1432. The 0x3F3D8 RTS-delay-slot store is FFFF1054+0x3CC=FFFF1420–FFFF1421. The 0x3F3BA status-byte destination is FFFF1F9A+0x3E=FFFF1FD8. The helper marker at 0x21B78 is a fixed write at FFFF983C–FFFF983F, conditional on R0 being zero. None of these spans crosses or approaches the tracked FFFF119C–FFFF11A3 interval; none enters the other three windows.
+
+### Limits and next work
+
+- This is a bounded static helper-path result. It includes both conditional CFG limbs and the SH-2 delay-slot effects; it does not prove runtime guard feasibility.
+- The 0x21B78 helper marker is an already known conditional sub_21AC0 effect, not a newly inferred physical meaning.
+- No callback-slot-wide or global writer exclusion is made. Slot 36 still has other direct callees and its tail continuation to account for.
+- Readable TSV: 4 rows, 1,219 bytes; SHA-256 e9588e31c95ec3547b03ec9dc5b1b0bf1706a96cfb064a4bab4f5b19bb5b3c4b.
+- Compressed TSV SHA-256 ac27705b9a2410da92db5a7fc099df11d24f00e1bda5c4caf362460af818e1f7; repository stores the Base64 mirror at EVIDENCE/EL19A_WO90265_CALLBACK_SLOT36_SUB3F390_SUB3F3FC_STORE_TRACE_V1.tsv.gz.b64.
+- Source listing SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549. No XML/ROM/LST/A2L/tool/Findings or Population B denominator changes; the 158-row population and 157/158 residual remain unchanged.
+
+**Next discriminator:** proceed in slot-36 call order through sub_3E2D2/sub_3D9FC/sub_3E30C/sub_3E390, then sub_401E2/sub_4035C and the sub_4110C/sub_4128A tail. Their caller and descendant stores must be enumerated before assigning a slot-wide disposition.
