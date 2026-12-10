@@ -18,7 +18,7 @@ consumer_map	call_pc	routine_or_caller	helper	geometry	axis1_pointer_R5_Y	axis2_
 0x0EE68	0x48E70	conditional curve routine	sub_22E10	16-point UBYTE	STATIC 0..240 step16	N/A	U8[FFFF84B8]	N/A	prior gates and state branch	internal state calculation	Same AN27 query; retain raw cells
 0x0F10E	0x85B2E	sub_85AF4	sub_22E10	16-point UBYTE	STATIC 0..240 step16	N/A	U8[FFFF84B8]	N/A	FFFF3614.bit7 / FFFF3615.bit7 / FFFF99F0.bit6 gates	FFFF2150+0x8A6 and FFFF371E+0x90	Same AN27 query; internal qualification only
 
-# Correction V2 supersedes V1 ROM-axis wording; runtime RAM axes and shared/caller-specific queries documented in report Correction V2.
+# SUPERSEDED: the V2 transient RAM-axis interpretation is withdrawn. V21 / report Correction V4 confirms ROM R5/Y=0x0F226 and R6/X=0x0F22E; first query is U8[FFFF85A4] (RPM x400), second query is caller-specific raw byte from U16[FFFF8494].
 
 # Correction V3: FFFF857A producer chain is loc_3719C -> sub_371B2/sub_371DC/sub_3720E/sub_3723C. See report and FFFF857A Producer V3 evidence.
 0x0A0E2	0x43F02	caller of 0x0A0E2	sub_22B44	4x4 UBYTE	0x0E006	0x0E002	U8[FFFF85A4] (RPM x400 floor-bin)	X/load query source per existing target trace	normal lookup call	spark-path input/state FFFF1D3B	V21 changes only Y scale; X/load and Z definitions retained.
