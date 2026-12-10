@@ -1,0 +1,88 @@
+{
+  "schema": "el19a-tunable-release-manifest-v1",
+  "version": "V21",
+  "status": "PENDING_CI",
+  "created_date": "2026-12-10",
+  "policy_profile": "dec5-shift",
+  "work_orders": [
+    "WO90232"
+  ],
+  "parent_work_order": "WO90043",
+  "target": {
+    "ecu": "EL19A",
+    "engine": "MR18DE",
+    "processor": "SH7058",
+    "fid": "8CMCKRN5",
+    "rom_path": "VERSA f501.bin",
+    "rom_size_bytes": 1048576,
+    "endian": "big",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "source": {
+    "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20.xml",
+    "git_blob_sha1": "f6b1921aabe2aa1dd1e5459e9d226f7782ecf748",
+    "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20_reader_source.json",
+    "reader_source_git_blob_sha1": "daf5945cc2e39a4d7f4b56615b4858adeaf05dac"
+  },
+  "output": {
+    "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v21.xml",
+    "git_blob_sha1": "a61a24f938412156526e8e6127fb4d871497a0b5",
+    "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v21_reader_source.json",
+    "reader_source_git_blob_sha1": "c063763fe42686e3bddb961dea631aefb19bf64c",
+    "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v21_manifest.md",
+    "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v21_manifest.json"
+  },
+  "structural_counts": {
+    "calibration_roots": 362,
+    "axes": 372,
+    "inline_scaling_elements": 734,
+    "raw_scaled_roots": 333,
+    "non_raw_scaled_roots": 29,
+    "raw_scaled_axes": 271,
+    "non_raw_axes": 101,
+    "duplicate_root_addresses": 0
+  },
+  "change_set": {
+    "roots_added": 0,
+    "roots_removed": 0,
+    "roots_updated": 24,
+    "axes_added": 0,
+    "axes_removed": 0,
+    "axis_displays_corrected": 24,
+    "direct_axis_displays_rpm_x400": 23,
+    "static_query_grid_displays_corrected": 1,
+    "root_cell_scalings_changed": 0,
+    "target_calibration_bytes_changed": false,
+    "v20_baseline_changed": false,
+    "map_geometry_changed": false,
+    "axis_storage_extents_changed": false
+  },
+  "rpm_query_domain": {
+    "register": "U8[FFFF85A4]",
+    "expression": "min(U16[FFFF85DA]>>5,255)",
+    "physical_display": "floor(RPM/400) bucket; display=raw*400 RPM",
+    "pid01_pid0c_relation": "PID 0x0C emits 50*U16[FFFF85DA]; SAE RPM=(A*256+B)/4",
+    "known_path": "loc_3470C -> U16[FFFF85DA]; U8[FFFF85CC]=min(U16[FFFF85CE]>>5,255); sub_20DCE snapshot mirror FFFF85CC->FFFF85A4",
+    "limits": [
+      "periodic snapshot; not necessarily simultaneous with current source",
+      "bounded writer census; alternate computed-pointer/callback writers not globally excluded",
+      "PID response saturates at 0xFFFF for extreme values"
+    ]
+  },
+  "explicit_preservations": {
+    "raw_z_scalings": true,
+    "raw_query_axes_retained": true,
+    "0x0A452_function_role": "[P] generic surface; no actuator identity",
+    "0x0A452_sensor_assignment": "AN27 NTC; ECT vs IAT unresolved",
+    "transient_map_z_semantics": "raw/internal staging; no fuel quantity/AFR/injector pulsewidth endpoint",
+    "conditional_flat_family": "six 0x4D vectors remain [CONST]/flat and quarantined"
+  },
+  "validation": {
+    "status": "PENDING_CI",
+    "required": {
+      "xml_audit": "valid=True; errors=0; swapped=0; unresolved=0; duplicate_axis_name=0",
+      "exporter_regression": "pass",
+      "work_order_registry": "pass"
+    }
+  }
+}
