@@ -730,3 +730,8 @@ No work-order lifecycle, lane ownership/FIFO, Findings, XML, scope matrix, calib
 **Readback:** Evidence audit and WO90232 addendum fetched from current main and verified. No CLOSED WO90257/WO90261, WO90258-owned file, Mode22 index, ROM/LST/A2L/XML/tool, Findings or Population B denominator changed.
 **Lock released:** 2026-12-10 — both readbacks passed.
 **State:** UNLOCKED
+
+**Integrator:** ChatGPT — WO90232 V21 query-domain correction (FFFF85A4 RPM bucket; transient/A452 orientation)
+**Purpose:** LOCKED — reconcile WO90232 matrices/report and publish additive V21 from validated V20. Authorized paths: `CONTROL/INTEGRATION_STATUS.md`, `CONTROL/WO90232.md`, `EVIDENCE/EL19A_WO90232_AXIS_QUERY_DEPENDENCY_V1.md`, `EVIDENCE/EL19A_WO90232_LOOKUP_CALLSITE_MATRIX_V1.tsv`, `EVIDENCE/EL19A_WO90232_AXIS_DOMAIN_MATRIX_V1.tsv`, `CALIBRATIONS/EL19A_SH7058_tunable_v21.xml`, `CALIBRATIONS/EL19A_SH7058_tunable_v21_reader_source.json`, `CALIBRATIONS/EL19A_SH7058_tunable_v21_manifest.md`, `CALIBRATIONS/EL19A_SH7058_tunable_v21_manifest.json`, `CALIBRATIONS/README.md`, and `.github/workflows/el19a-tunable-validation.yml`. V20/V19 and all earlier baselines remain immutable. Do not edit CLOSED/other-worker WOs, WO90247, WO90248, WO90258, WO90260, WO90263, ROM/LST/A2L, findings, or Population B denominator.
+**Lock acquired:** 2026-12-10 — fetched current main; gate was UNLOCKED. WO90232 remains ChatGPT-owned IN_PROGRESS. Target/LST hashes pinned. Applying exact target instruction arithmetic plus PID 0x0C encoding to the V20 FFFF85A4 axis displays; no map-cell, geometry, storage-byte, or function-identity changes.
+**State:** LOCKED
