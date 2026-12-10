@@ -1,0 +1,25 @@
+root_address	axis_address	direction	callsite	v20_scaling	v21_scaling	preserved_contract
+0x0A0E2	0x0E006	Y	sub_22B44@0x43F02	Axis_RPM_x50	Raw_UBYTE	X axis 0x0E002 remains Engine Load; Y raw U8[FFFF85A4] query
+0x0A452	0x0F576	Y	sub_22C00@0xAEE4C	Axis_RPM_x50	Raw_UBYTE	X 0x0F57E remains AN27 NTC via U8[FFFF84BA]; Y U8[FFFF85A4] raw
+0x0A652	0x0E2A1	Y	sub_22B44@0x4DB74	Axis_RPM_x50	Raw_UBYTE	X 0x0E0A2 remains load via U8[FFFF849A]
+0x0AB62	0x0F54E	Y	sub_22B7C@0x6E6F4	Axis_RPM_x50	Raw_UBYTE	X 0x0F552 raw
+0x0AB72	0x0F54E	Y	sub_22B7C@0x6E6AE	Axis_RPM_x50	Raw_UBYTE	X 0x0F552 raw
+0x0AC12	0x0E2A1	Y	sub_22B44@0x4B606	Axis_RPM_x50	Raw_UBYTE	X 0x0E0A2 remains load via U8[FFFF849A]
+0x0AC62	0x0F22E	X	sub_22C00@0x96300	Axis_RPM_x50	Raw_UBYTE	Y 0x0F226 raw; secondary U16[FFFF84A0] raw
+0x0ACA2	0x0F22E	X	sub_22C00@0xAC4CE	Axis_RPM_x50	Raw_UBYTE	Y 0x0F226 raw; secondary U16[FFFF8494] raw
+0x0ACE2	0x0F22E	X	sub_22C00@0x9632E	Axis_RPM_x50	Raw_UBYTE	Y 0x0F226 raw; secondary U16[FFFF84A0] raw
+0x0AD22	0x0F22E	X	sub_22C00@0xAC4FC	Axis_RPM_x50	Raw_UBYTE	Y 0x0F226 raw; secondary U16[FFFF8494] raw
+0x0ADF2	0x0F4AE	Y	sub_22C00@0xAE910	Axis_RPM_x50	Raw_UBYTE	X 0x0F4CA remains raw U16[FFFF8494]>>8
+0x0AF72	0x0F4AE	Y	sub_22C00@0xAE928	Axis_RPM_x50	Raw_UBYTE	X 0x0F50A remains raw U16[FFFF8494]>>8
+0x0AFF2	0x0E5CC	Y	sub_22B44@0x5B3C0	Axis_RPM_x50	Raw_UBYTE	X 0x0E5C8 raw selector
+0x0B012	0x0E0BE	Y	sub_22DA8@0x77CC8	Axis_RPM_x50	Raw_UBYTE	X 0x0E0E2 raw U16[FFFF8494]>>8
+0x0B112	0x0E0BE	Y	sub_22DA8@0x77CE2	Axis_RPM_x50	Raw_UBYTE	X 0x0E0E2 raw U16[FFFF8494]>>8
+0x0B212	0x0E0BE	Y	sub_22DA8@0x77CAA	Axis_RPM_x50	Raw_UBYTE	X 0x0E0E2 raw U16[FFFF8494]>>8
+0x0F16E	0x0F186	Y	sub_22EFC@0x5AE88	Axis_RPM_x50	Raw_UBYTE	conditional flat 0x4D×8; exact query physical domain unresolved
+0x0F176	0x0F186	Y	sub_22EFC@0x5AE88	Axis_RPM_x50	Raw_UBYTE	conditional flat 0x4D×8; exact query physical domain unresolved
+0x0F17E	0x0F186	Y	sub_22EFC@0x5AE88	Axis_RPM_x50	Raw_UBYTE	conditional flat 0x4D×8; exact query physical domain unresolved
+0x0F18E	0x0F186	Y	sub_22EFC@0x5AE88	Axis_RPM_x50	Raw_UBYTE	conditional flat 0x4D×8; exact query physical domain unresolved
+0x0F196	0x0F186	Y	sub_22EFC@0x5AE88	Axis_RPM_x50	Raw_UBYTE	conditional flat 0x4D×8; exact query physical domain unresolved
+0x0F19E	0x0F186	Y	sub_22EFC@0x5AE88	Axis_RPM_x50	Raw_UBYTE	conditional flat 0x4D×8; exact query physical domain unresolved
+0x0F4C2	0x0F49E	Y	sub_22EFC@0x4652A	Axis_RPM_x50	Raw_UBYTE	stored vector [24,40,56,64,72,80,88,104] raw
+0x0ECEE	static Y	Y	sub_22E10 callers 0x77F36..0x77FC4	Axis_RPM_x25_plus400_Static	Raw_UWORD	query min(max(U8[FFFF85A4]-8,0)<<1,255); stored UWORD grid 0..240 step16 retained raw
