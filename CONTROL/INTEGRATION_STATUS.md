@@ -656,3 +656,9 @@ No work-order lifecycle, lane ownership/FIFO, Findings, XML, scope matrix, calib
 **Purpose:** LOCKED — create/claim and update one bounded RECORD_ONLY/RECONCILE work order. Authorized changed path: `CONTROL/INTEGRATION_STATUS.md`; subsequent report path: `CONTROL/WO90266.md` only. No ROM, LST, A2L, XML, calibration, workbook, index, generator, Findings, other work-order, or protected FIFO changes.
 **Lock acquired:** 2026-12-10 — refreshed `main`; confirmed the prior gate state UNLOCKED and no `CONTROL/WO90266.md` exists. Existing closed FFFF8603 writer reports will be cited, not edited; active WO90265 remains untouched.
 **State:** UNLOCKED
+
+
+**Integrator:** ChatGPT — WO90265 callback slot 57 computed-store destination trace V5
+**Purpose:** LOCKED — publish one bounded callback-local computed-store trace TSV, append the additive V5 technical checkpoint to the WO90265 report and work order, read back all outputs, then release the gate. Authorized paths: `CONTROL/INTEGRATION_STATUS.md`, `CONTROL/WO90265.md`, `EVIDENCE/EL19A_WO90265_STRUCTURAL_UNBLOCK_V1.md`, and new `EVIDENCE/EL19A_WO90265_CALLBACK_SLOT57_COMPUTED_STORE_TRACE_V1.tsv` only. No other callback/parent WO, ROM, LST, A2L, XML, tools, Findings, Population B denominator, or protected FIFO changes.
+**Lock acquired:** 2026-12-10 — refreshed main and confirmed the publication gate UNLOCKED. WO90265 remains IN_PROGRESS; this pass is limited to one-based callback slot 57 (entry 0x2195C → 0x56B38 / sub_56AAA) plus classification of the four bounded ROM switch sites already included in the V4 CFG record.
+**State:** LOCKED
