@@ -643,3 +643,8 @@ No work-order lifecycle, lane ownership/FIFO, Findings, XML, scope matrix, calib
 **Readback:** All four updated artifacts were fetched from main and matched their committed content byte-for-byte. No XML, ROM, LST, A2L, reader-source, tooling, manifest, Findings, Population B, or closed source WO was modified.
 **Lock released:** 2026-12-09 — V2 artifacts and parent checkpoint readbacks passed; remaining work is explicitly carried forward in WO90265.
 **State:** UNLOCKED
+
+**Integrator:** ChatGPT — targeted FFFF8603.bit6 producer/alias investigation (WO90266)
+**Purpose:** LOCKED — create/claim and update one bounded RECORD_ONLY/RECONCILE work order. Authorized changed path: `CONTROL/INTEGRATION_STATUS.md`; subsequent report path: `CONTROL/WO90266.md` only. No ROM, LST, A2L, XML, calibration, workbook, index, generator, Findings, other work-order, or protected FIFO changes.
+**Lock acquired:** 2026-12-10 — refreshed `main`; confirmed the prior gate state UNLOCKED and no `CONTROL/WO90266.md` exists. Existing closed FFFF8603 writer reports will be cited, not edited; active WO90265 remains untouched.
+**State:** LOCKED
