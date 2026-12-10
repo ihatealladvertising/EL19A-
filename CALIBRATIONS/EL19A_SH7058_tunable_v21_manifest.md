@@ -1,11 +1,11 @@
 # EL19A SH7058 Tunable V21 — FFFF85A4 query-domain and axis reconciliation
 
-**Status:** Pending V21 CI validation. V20 remains the last CI-validated baseline; V21 is an additive correction built from V20.
+**Status:** CI-VALIDATED on main. V21 passed the pinned-ROM XML audit, exporter regression (27/27), and work-order registry validation. V20 and earlier baselines remain immutable.
 
 - Target ROM SHA-256: bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a
 - Source V20 XML blob: f6b1921aabe2aa1dd1e5459e9d226f7782ecf748
 - Source V20 reader-source blob: daf5945cc2e39a4d7f4b56615b4858adeaf05dac
-- V21 XML blob: a61a24f938412156526e8e6127fb4d871497a0b5
+- V21 XML blob: a1ca96459a5a917c4e37c00214011d9ffdba3e0f
 - V21 reader-source blob: c063763fe42686e3bddb961dea631aefb19bf64c
 - Parent work order: CONTROL/WO90232.md
 
@@ -43,4 +43,4 @@ V20 and all earlier XML/reader-source builds remain immutable. No cell scaling, 
 
 ## Validation
 
-V21 pinned-ROM XML audit, RomRaider exporter regression and work-order registry validation are pending the workflow triggered by the V21 publication. V20's prior validation remains separately recorded in its manifest and is not substituted for V21 validation.
+V21 validation run: 48651610957 (head a086645c8f7475af80196bc43ba0a23c004b8543). Pinned-ROM audit: valid=True; errors=0; swapped=0; unresolved=0; duplicate_axis_name=0; 362 tables; 372 axes; 140 orientations consistent and 222 unverified (static/no-storage). Warnings: 163 diagnostics; unavailable=0. RomRaider exporter regression: 27/27 PASS. Work-order registry: PASS.
