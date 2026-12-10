@@ -625,3 +625,48 @@ The 0x3F44E store is FFFF1054+0x3DE=FFFF1432. The 0x3F3D8 RTS-delay-slot store i
 - No ROM/LST/XML/A2L/tools/Findings or protected project inputs changed. Population B remains 158 with one exact witness and 157/158 residual.
 
 **Next discriminator:** analyze sub_3E2D2 → sub_3DB16 and the loc_3DD50 continuation through loc_3E292, followed by the sub_3D9FC → sub_3C590/sub_3D4DA descendants. Preserve all fixed and indexed stores by exact span and width; do not issue a slot-wide exclusion yet.
+
+
+## Continuation V13 — 2026-12-10: slot-36 sub_3E2D2/sub_3DB16 + loc_3DD50 computed-store census
+
+**Disposition:** the sub_3E2D2 call path and its continuation are bounded for external store destinations; callback slot 36 overall remains **IN_PROGRESS / CANDIDATE_ONLY**.
+
+### Entry, calls and control-flow boundary
+
+- Callback slot 36 is pointer-table cell 0x21908 → 0x3C478. Its direct call at 0x3C47C enters sub_3E2D2.
+- sub_3E2D2 calls sub_3DB16 at 0x3E2D4. After return, it branches to loc_3DD50 at 0x3E2D8; the PR restore at 0x3E2DA is the branch delay slot. The continuation proceeds through loc_3E292 and returns at 0x3E2CE.
+- The continuation has two indirect calls: 0x3DFB4 → sub_220C0 and 0x3DFD0 → sub_22260. Their code dispatches have finite integer-index bounds; all reachable case bodies are shifts/bit transforms. Neither helper contains an external RAM store in its selected closure. Stack save/restore effects are stack-relative, not external destinations.
+
+### External store census
+
+The ledger contains **62 distinct external store instruction PCs**:
+- **11** in sub_3DB16.
+- **51** in loc_3DD50 through the continuation's return at 0x3E2CE.
+- Width distribution: **36 byte**, **10 word**, **16 long**.
+
+For each row, the ledger records exact instruction PC/opcode text, write width/operation, destination base register and literal value, fixed offset, effective byte span, reaching-definition provenance, and blocker-window result. It retains duplicate destinations at distinct PCs, branch-exclusive writes and SH-2 delay-slot stores.
+
+Important fixed address families include:
+- GBR=FFFF1D83 in sub_3DB16, with fixed byte updates at FFFF1DED and FFFF1DEE.
+- GBR=FFFF1054 in the continuation, with fixed long stores at FFFF12BC, FFFF13F4 and FFFF13F8; R11=FFFF1054 also supplies indexed byte/word writes at FFFF12A2, FFFF13AE–FFFF13B1 and FFFF15BD.
+- R13/R6=FFFF1D99 supplies fixed status-byte updates at FFFF1DEE, FFFF1DF6, FFFF1DF7 and FFFF1E03.
+- R12=FFFFA378 supplies fixed long/word stores at FFFFA72C and FFFFA738–FFFFA73F.
+- The other literal bases resolve to FFFF1F17, FFFF1F36, FFFF351E, FFFF3557, FFFF362A, FFFF363C, FFFF37BB and FFFF1E8B.
+
+**Blocker-window join:** 0/62 external store spans intersect any of:
+- FFFF84EA
+- FFFF8494
+- FFFF119C–FFFF11A3
+- FFFF1D3E–FFFF1D3F
+
+All effective destination offsets in this path are fixed literals or literal-derived constants. The register-indexed encodings therefore do not leave a run-time destination interval unresolved.
+
+### Stack and path limits
+
+- Stack pushes, stack-local fields and helper spill slots are not included in the 62 external store rows. Their offsets remain relative to R15; the absolute SP high-water location is not proven. This ledger does not make a negative claim about any absolute RAM alias of those stack slots.
+- Conditional CFG branches are explored statically; run-time guard feasibility is not proven.
+- The result closes only the sub_3E2D2 call path and loc_3DD50 continuation. sub_3D9FC and the remaining direct slot-36 callees still require their own descendant/store reconciliation.
+- Readable TSV SHA-256 32d1e57e4abd82c4d8cbd53eef0ed6dc18f8e13b0b0762257a60a328486c7f48; compressed TSV SHA-256 c73f1eef82f339232127d55ca1544742349b2dee9f049d1886973f324948339f; repository Base64 text mirror SHA-256 13555d156df015435f8cef7217ae7c52c8552b5d94b0c92d3072a8e6174733a3.
+- Pinned listing SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549. Population B remains 158; the existing one exact A/B witness and 157/158 residual remain unchanged. No XML/ROM/LST/A2L/tool/Findings or protected project inputs changed.
+
+**Next discriminator:** trace the next slot-36 direct callee sub_3D9FC and its sub_3C590 / sub_3D4DA descendants; preserve each direct and delay-slot store with exact base/index widths. Keep other slot-36 direct callee closures open.
