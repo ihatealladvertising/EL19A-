@@ -1,10 +1,7 @@
-**Integrator:** ChatGPT — publish WO90265 December 10 callback target, computed-store and Population A/B witness continuation V3
-**Purpose:** UNLOCKED — additive V3 evidence package committed to main and fetched back. WO90265 remains IN_PROGRESS. The exact 0x87EB6 → sub_A6E1C(r4=0xB8) path, nine computed-store destinations, callback slot-101 annotation, and one exact 0x0FA62 axis extent witness are recorded. Population B remains 158 with 1 exact A/B extent match and 157 residual. No XML/ROM/LST/A2L/tool/Findings/WO90258/WO90233/denominator changes.
-**Lock acquired:** 2026-12-10 — refreshed main; confirmed WO90265 IN_PROGRESS and authorized only the five paths listed in this entry.
-**Publication commits:** WO90265 checkpoint 832872438aad132ad705eba7c3a0b1bbebf4cc61; structural report d7ea66e8e9a0c961d54a0561ffed9cbc9eb681bc plus spelling correction ec519fa016313e9ef203449ad3faba9319b048c1; callback matrix a91f01dfa932086e1c213e954639e112c475c296 plus spelling correction bf557ac2d5af79c9ab41f4da7a80f59f1e2a11ae; computed-writer ledger 55bdf672f5bc43a2ff66468c04b263631bb4cd41.
-**Readback:** WO90265 V3 checkpoint and report markers verified; callback matrix remains 122 rows and slot 101 contains the manual computed-target/IVECT1 note; writer matrix contains 224 unique-PC rows (215 original base-rooted + 9 derived computed-path stores). Report/readback confirms axis [0x0FA62,0x0FA81], one exact Population B match, and 157/158 residual. All five authorized paths fetched from main.
-**Lock released:** 2026-12-10 — all four V3 artifacts passed remote readback and structural checks. WO90265 remains IN_PROGRESS; remaining CFG regeneration, global computed-destination census, and Population A expansion stay open.
-**State:** UNLOCKED
+**Integrator:** ChatGPT — regenerate and publish complete WO90265 122-root callback CFG with recovered target identities V4
+**Purpose:** LOCKED — publish the reproducible 122-root callback-local static CFG and reconcile its existing callback ledger. Allowed changed paths only: CONTROL/INTEGRATION_STATUS.md; CONTROL/WO90265.md; EVIDENCE/EL19A_WO90265_STRUCTURAL_UNBLOCK_V1.md; EVIDENCE/EL19A_WO90265_CALLBACK_122_POPULATION_V1.tsv; EVIDENCE/EL19A_WO90265_CALLBACK_INDIRECT_TARGET_RESOLUTION_V1.tsv.gz; EVIDENCE/EL19A_WO90265_CALLBACK_122_CFG_PER_ROOT_V1.tsv.gz; EVIDENCE/EL19A_WO90265_CALLBACK_122_CONTROL_EDGES_V1.bin.gz; EVIDENCE/EL19A_WO90265_CALLBACK_122_EDGE_KINDS_V1.json.gz; EVIDENCE/EL19A_WO90265_CALLBACK_122_CFG_SUMMARY_V1.json.gz. Do not edit WO90258, WO90233, closed source WOs, ROM/LST/XML/A2L, tools, manifests, Findings, indexes, or protected FIFO.
+**Lock acquired:** 2026-12-10 — refreshed main at a2e218615bf8904ce90c2592090d9c1b6b7c5809; confirmed WO90265 IN_PROGRESS and prior V3 gate UNLOCKED. Target source remains the SHA-pinned NEXT6_16 LST. This pass changes evidence/checkpoint files only.
+**State:** LOCKED
 
 
 **Integrator:** ChatGPT — publish unified WO90265 structural unblock package
