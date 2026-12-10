@@ -762,3 +762,35 @@ The 13 distinct store PCs resolve to these effective spans (8 byte stores, 5 UWO
 - Source listing SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549. Population B remains 158 with one exact A/B witness and 157/158 residual. No XML/ROM/LST/A2L/tools/Findings or protected project inputs changed.
 
 **Next discriminator:** trace sub_401E2 via loc_401B0, then sub_4035C and its descendants. Continue with sub_4110C, sub_4128A and loc_411E4 afterward; don't mark slot 36 clear until all of these are accounted for.
+
+
+## Continuation V16 — 2026-12-10: callback slot-36 sub_401E2 + sub_4035C helper-store reconciliation
+
+**Disposition:** the direct sub_401E2 and sub_4035C helper paths are bounded; callback slot 36 overall remains **IN_PROGRESS / CANDIDATE_ONLY**.
+
+| Slot callsite | Helper path | Store PC | Effective span | Width | Exact derivation |
+|---|---|---|---|---|---|
+| 0x3C4B2 | sub_401E2 → loc_401B0 | 0x401DC | FFFF12B0 | byte | R2=FFFF1054; R0=0x25C |
+| 0x3C4B8 | sub_4035C | 0x403B6 | FFFF1408–FFFF1409 | UWORD | R1=FFFF1054; R0=0x3B4 |
+
+**Blocker-window join:** 0/2 spans intersect FFFF84EA, FFFF8494, FFFF119C–FFFF11A3 or FFFF1D3E–FFFF1D3F.
+
+### Exact control-flow correction
+
+The V8 additions ledger previously described the 0x401DC store as a delay-slot store. The pinned listing shows it is not:
+- sub_401E2 at 0x401E2 branches to loc_401B0; 0x401E4 is the BRA delay-slot NOP.
+- loc_401B0 executes the store at 0x401DC as a normal instruction.
+- RTS at 0x401DE uses 0x401E0 (lds.l @r15+,macl) as its delay-slot instruction.
+
+This changes no destination or width; it corrects the control-flow annotation only.
+
+The sub_4035C body computes a result in registers from fixed input fields and has one external write, the UWORD at FFFF1408–FFFF1409. No nested calls occur in the inspected function body.
+
+### Reconciliation and boundary
+
+- Both rows were already represented in V8's fixed-additions artifact. The V16 ledger is an explicit slot-rooted reconciliation, not two new destination discoveries.
+- Readable TSV SHA-256 8d0383290e0cdf6469790f5c263d0c89f2418abf2217cb1347b8c03d2368ee91; gzip SHA-256 366dc5bd38df3f393848378a3ea7027eba7e2d6d029c8ad9b19fc160005b5980; Base64 mirror SHA-256 064143c0459b341b9b2bdd9634946f64d556dc03d819c4b254fe23bd08b5e344.
+- Pinned listing SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549. No XML/ROM/LST/A2L/tools/Findings or protected project inputs changed. Population B remains 158 with one exact A/B witness and 157/158 residual.
+- Slot36's sub_4110C, sub_4128A and loc_411E4 tail remain untraced as whole paths. No slot-wide or global writer exclusion is made.
+
+**Next discriminator:** trace sub_4110C, sub_4128A and loc_411E4, preserving call-site context, helper descendants, widths, delay slots and computed destination ranges. Keep WO90265 open.
