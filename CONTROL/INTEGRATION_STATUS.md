@@ -1,4 +1,12 @@
 **Integrator:** ChatGPT — publish WO90232 P1715 callback DTC sink reconciliation V1
+**Purpose:** UNLOCKED — published supplemental callback-rooted P1715/slot-90 DTC sink evidence and 22-row gate/write matrix; appended checkpoint and publication/readback reference to WO90232. Corrected the matrix's ambiguous P1720 prerequisite wording to `bit7=0`. The two P1715 callsites are `0x86572` and `0x86662`; slot base `FFFFA182) is distinguished from member byte `FFFFA183); actual P1715 branch selects `sub_72884`, not `sub_722FE`, and skips `sub_8081C` while calling `sub_80884`. This remains a bounded static sink path with upstream dynamic-gate producers open. WO90232 remains IN_PROGRESS; WO90258's 4-root/80-input/24-source checkpoint and Population B denominator 158 remain unchanged. No ROM/LST/XML/A2L/tools/Findings/indexes/other WOs changed.
+**Evidence publication commit:** 15765bf944ac2457f89e41a498ea286b810085a0.
+**Evidence blobs:** report 7ac2cc2039096ec2da350c49b63d8d171156623d; gate matrix 6a6062e9e94f9ac95fc7a5381ee3fe55b8754aec (corrected matrix blob is recorded by the release commit).
+**Readback:** all three original changed paths were fetched from main; report contents, 22-row matrix, and WO90232 IN_PROGRESS status verified. The matrix correction and publication note are included in this release commit.
+**Lock released:** 2026-12-10 — publication package read back and the bounded gate/write reconciliation retained.
+**State:** UNLOCKED
+
+**Integrator:** ChatGPT — publish WO90232 P1715 callback DTC sink reconciliation V1
 **Purpose:** LOCKED — publish one additive target-side DTC sink report, branch-gate matrix, and WO90232 checkpoint. Allowed changed paths: CONTROL/INTEGRATION_STATUS.md; CONTROL/WO90232.md; EVIDENCE/EL19A_WO90232_P1715_CALLBACK_DTC_SINK_V1.md; EVIDENCE/EL19A_WO90232_P1715_CALLBACK_DTC_GATE_MATRIX_V1.tsv. No WO90258/WO90265 files, DTC indexes, ROM/LST, XML/reader-source/manifests, A/B denominator, or protected work-order registry changes.
 **Lock acquired:** 2026-12-10 — refreshed main at 9926533dcf6fe8623c081776fb54680f0ca9cb98; verified WO90232 remains IN_PROGRESS and claimed by ChatGPT, with the integration gate UNLOCKED. Scope is supplemental sink evidence only; no calibration definition change.
 **State:** LOCKED

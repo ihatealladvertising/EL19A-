@@ -4,7 +4,7 @@ both	0x86572;0x86662	0x8650C;0x865FA	DTC enable/config byte	U8 ROM[0x12866].bit1
 both	0x86572;0x86662	0x86518;0x86602	Threshold input	U8[FFFF852A]	>= 0x64		dynamic producer open	No physical unit assigned
 both	0x86572;0x86662	0x86522;0x8660E	Shared state flags	U8[FFFF99F0].bit6	1		dynamic producer open	Pointer base for later FFFF99FF test
 both	0x86572;0x86662	0x86528;0x86614	Shared state flags	U8[FFFF99F0].bit7	0		dynamic producer open	Second gate on same state byte
-both	0x86572;0x86662	0x8652E;0x8661A	Prior DTC state	 sub_228F0(0x59) == 0; reads FFFFA180.bit7	1? no: bit7 must be 0		direct helper semantics proven	Helper return equals bit7; caller skips when return is nonzero
+both	0x86572;0x86662	0x8652E;0x8661A	Prior DTC state	 sub_228F0(0x59) == 0; reads FFFFA180.bit7	bit7=0		direct helper semantics proven	Helper return equals bit7; caller skips when return is nonzero
 both	0x86572;0x86662	0x8655A;0x8664A	Shared status gate	U8[FFFF1E48].bit1	0		dynamic producer open	
 both	0x86572;0x86662	0x86562;0x86652	Shared pointer status	U8[FFFF99FF].bit7	0		dynamic producer open	FFFF99FF = FFFF99F0 + 0x0F
 both	0x86572;0x86662	0x8656A;0x8665A	Shared busy/guard word	U16[FFFF20E2]	0		dynamic producer open	
