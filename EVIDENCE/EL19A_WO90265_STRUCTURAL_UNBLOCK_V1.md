@@ -511,3 +511,63 @@ The potentially sensitive FFFF119C–FFFF11A3 window is offset 0x148–0x14F fro
 - Population B remains **158** with one exact A/B extent witness and **157/158 residual**. No XML, ROM, LST, A2L, tooling, Findings, WO90258/WO90233 or denominator changes.
 
 **Next discriminator:** enumerate and bound the remaining slot-36 stores in sub_3F500 and its lookup helpers, then reconcile sub_401F4/sub_401E2/sub_4035C and the remaining direct callees against this same exact-width window join. Do not issue a slot-wide negative until every callback-reachable writer path is accounted for.
+
+
+## Continuation V10 — 2026-12-10: callback slot-36 sub_3F500 subtree store census
+
+**Disposition:** the sub_3F500 direct-call subtree is bounded for external store destinations; callback slot 36 overall remains **IN_PROGRESS / CANDIDATE_ONLY** pending its other direct callees.
+
+### Entry and call graph
+
+- Callback slot 36 enters at 0x3C478 and calls sub_3F500 at 0x3C4AC.
+- sub_3F500 (0x3F500) calls, in order: sub_3F52E, sub_3F700, sub_3FF2E, sub_3FF8E, sub_3F998, sub_3FAE8, sub_3FE2A, sub_3FFB2, sub_40074 and sub_400E0. It then branches to loc_4015E; this tail continuation is part of the same callback-reachable path.
+- sub_400E0 calls sub_3F478 at 0x40120. The caller derives two pointer arguments before the call: R7=FFFF1054+0x3DC=FFFF13E0, and R5=FFFF1000+0x1C=FFFF101C. sub_3F478 copies them into R14 and R1 and writes exactly one byte at each pointer (PCs 0x3F4C4 and 0x3F4F2).
+- Other nested helpers on the direct paths are bounded arithmetic/table readers: sub_223FC, sub_223FE, sub_228F0 and sub_22DF8's path through loc_23508/sub_231C8. The inspected helper instructions perform arithmetic or ROM/table reads and introduce no additional external RAM-store site.
+
+### Complete external store inventory
+
+The new standalone ledger contains **67 distinct external store instruction PCs** across this call tree:
+
+| Helper/block | Store PCs |
+|---|---:|
+| sub_3F52E | 8 |
+| sub_3F700 | 20 |
+| sub_3F998 | 7 |
+| sub_3FAE8 | 15 |
+| sub_3FE2A | 1 |
+| sub_3FF2E | 1 |
+| sub_3FF8E | 1 |
+| sub_3FFB2 | 4 |
+| sub_40074 | 3 |
+| sub_400E0 | 4 |
+| nested sub_3F478 | 2 |
+| loc_4015E tail continuation | 1 |
+| **Total** | **67** |
+
+The ledger retains each alternate-branch PC separately, exact write width, base-register provenance, literal displacement and effective byte span. It includes writes through R-register bases, GBR and caller-passed pointers. Twelve PCs already appeared in the V8 selected fixed-store addendum; they are intentionally repeated here so the sub_3F500 subtree inventory is standalone. This V10 ledger adds 55 PCs not present in that selected V8 ledger.
+
+### Computed-looking destinations resolved
+
+- sub_3FAE8 uses R10=FFFF1054; its 15 stores use explicit word-literal offsets 0x242, 0x258, 0x25A, 0x25E, 0x24A, 0x24C, 0x246, 0x248 and 0x3BA. These are not unbounded runtime offsets.
+- sub_3F700 loads GBR=FFFF1054 and writes nine fixed bytes at offsets 0x88–0x8D (the effective fields are FFFF10DC–FFFF10E1). Its R12-rooted stores use explicit offsets 0x3C6, 0x3D4, 0x3D0, 0x1D8, 0x3D2 and 0x3C6.
+- sub_3F998's R14-rooted stores use fixed offsets 0x3C4, 0x3C0, 0x3BF, 0x3BD, 0x3C9, 0x3BE and 0x3BC.
+- sub_3FFB2, sub_40074, sub_400E0 and the loc_4015E tail path similarly load literal displacement values before their stores. The nested sub_3F478 writes use the two exact caller-supplied pointer values stated above.
+
+### Exact blocker-window join
+
+**Result: 0/67 effective store spans intersect any tracked window.**
+- FFFF84EA — no intersection.
+- FFFF8494 — no intersection.
+- FFFF119C–FFFF11A3 — no intersection. The FFFF1054-relative target window is offset 0x148–0x14F; none of the 1054-rooted writes uses an offset in that range. The closest lower FFFF1054-relative fixed fields are in the 0x88–0x8D block; subsequent stores begin at offsets 0x1D8 and above.
+- FFFF1D3E–FFFF1D3F — no intersection. Other literal RAM bases in this tree resolve to FFFF1F61, FFFF1F76, FFFF1F9A+0x53=FFFF1FED, FFFF1D99+0x55=FFFF1DEE, and FFFF1D99+0x2A=FFFF1DC3; none overlaps the two-byte blocker.
+
+The sub_3F500 subtree therefore has a bounded zero-hit result for the four current blocker windows under the regenerated static CFG. Conditional paths are conservatively included; runtime guard feasibility is not proven.
+
+### Evidence and remaining scope
+
+- Source listing SHA-256: 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549.
+- New ledger: EVIDENCE/EL19A_WO90265_CALLBACK_SLOT36_SUB3F500_STORE_CENSUS_V1.tsv.gz.b64; 67 data rows, 9,144 decoded TSV bytes, TSV SHA-256 74e6dc768d1e86b75661bdc0ae5a569c194ea936222cf8f252d22371f5af704c; gzip SHA-256 216508b7da824344048fb60e58c68154e819d996cc71ea5a3f7917836519f69e.
+- The ledger is a direct sub_3F500 subtree store inventory, not a full slot-36 inventory. Other direct callees from slot 36—particularly sub_3F390, sub_3F3FC, sub_401F4, sub_401E2, sub_4035C, sub_4110C and sub_4128A—still require reconciliation against the same destination windows. The separate V8/V9 findings for the already traced slot-36 paths remain as previously recorded.
+- Population B remains **158**, with one exact A/B extent witness and **157/158 residual**. No XML, ROM, LST, A2L, tool, Findings, WO90258/WO90233 or denominator changes.
+
+**Next discriminator:** trace sub_3F390 and sub_3F3FC plus their callee closures, then reconcile sub_401F4/sub_401E2/sub_4035C and the 0x4110C/0x4128A tail paths. Do not issue a slot-wide negative until every callback-reachable write path is accounted for.
