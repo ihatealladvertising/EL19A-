@@ -670,3 +670,47 @@ All effective destination offsets in this path are fixed literals or literal-der
 - Pinned listing SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549. Population B remains 158; the existing one exact A/B witness and 157/158 residual remain unchanged. No XML/ROM/LST/A2L/tool/Findings or protected project inputs changed.
 
 **Next discriminator:** trace the next slot-36 direct callee sub_3D9FC and its sub_3C590 / sub_3D4DA descendants; preserve each direct and delay-slot store with exact base/index widths. Keep other slot-36 direct callee closures open.
+
+
+## Continuation V14 — 2026-12-10: slot-36 sub_3D9FC + sub_3C590/sub_3D4DA descendant store census
+
+**Disposition:** the direct sub_3D9FC body, its sub_3C590 and sub_3D4DA descendants, and the identified sub_3C554 side effect are bounded for external stores; callback slot 36 overall remains **IN_PROGRESS / CANDIDATE_ONLY**.
+
+### Entry and call tree
+
+- Callback slot 36 pointer-table entry is 0x21908 → 0x3C478. The direct call at 0x3C482 enters sub_3D9FC.
+- sub_3D9FC calls sub_3C590 at 0x3DA3A and sub_3D4DA at 0x3DA3E, in addition to the ROM lookup helper sub_22DF8.
+- sub_3C590's inspected call descendants include sub_3C554, sub_3C514, sub_21AC0, sub_22DF8, sub_22E10, sub_223FC and sub_228F0. The latter lookup/arithmetic helpers and sub_3C514 do not add external stores in the reviewed call paths. sub_3C554 has one fixed external byte store. The sub_21AC0 effect is guard-excluded for this particular call as described below.
+- sub_3D4DA has no further calls in its bounded body.
+
+### Exact external-store census
+
+The ledger contains **115 distinct external store instruction PCs**, all byte-width:
+- **68** direct store PCs in sub_3C590.
+- **43** direct store PCs in sub_3D4DA.
+- **3** direct store PCs in sub_3D9FC.
+- **1** store PC in sub_3C554, invoked from four possible call sites in sub_3C590 (0x3C7BA, 0x3C804, 0x3C8C6 and 0x3C8DE). The ledger preserves this as one unique instruction PC and records all four invocation sites.
+
+Representative effective destination families are:
+- sub_3C590: FFFF1054-relative fixed offsets (0x2E7–0x629); FFFF1EBD+0xA0/+0xA1 and +0x6E/+0x6F; FFFF1D99-relative status bytes; FFFF34C1+0x72; FFFF2150+0x745; FFFF1F9A+0x3D; FFFF371E+0x1F; FFFF1C78+0x1A; and the fixed helper destination FFFF138D.
+- sub_3D4DA: FFFF1DFE; FFFF1FC1/FC2/FC3/FC4/FC5/FC8; FFFF1EEF; FFFF13CE; and FFFF1C71.
+- sub_3D9FC: 0x3DA20 → FFFF1F4D; 0x3DA26 → FFFF1D8A in the BRA delay slot; alternate-arm 0x3DA36 → FFFF1D8A.
+
+**Blocker-window join:** 0/115 external store spans intersect any of:
+- FFFF84EA
+- FFFF8494
+- FFFF119C–FFFF11A3
+- FFFF1D3E–FFFF1D3F
+
+All destinations are resolved to fixed RAM bases and literal or literal-derived offsets. The indexed SH-2 encodings in sub_3C590 do not leave an unresolved runtime destination interval in this path.
+
+### Helper guard and stack limits
+
+- sub_3C590 calls sub_21AC0 at 0x3CCC8 with R0=0x14. The delay slot only shifts R1; it does not alter R0. sub_21AC0 tests R0 at entry, so its R0==0 error-marker store at 0x21B78 → FFFF983C–FFFF983F is not reached by this invocation and is not counted in the 115 store rows.
+- sub_3C590 calls sub_3C554 at four call sites. In each invocation the helper's fixed store at 0x3C56A uses R5=FFFF1054 and R0=0x33D, giving FFFF138D.
+- sub_3C514 is a stack-saving GBR/read-only helper in this invocation. sub_22DF8/sub_22E10 perform bounded ROM lookup dispatch, sub_223FC performs arithmetic, and sub_228F0 reads through its FFFFA074 base; none adds an external RAM store in the inspected descendants.
+- Stack-relative prologues, spills and local fields are not included in the 115 external-store rows. Their absolute addresses remain unresolved because no absolute SP high-water bound is proven. Conditional CFG limbs remain static possibilities; runtime guard feasibility is not asserted.
+- Readable TSV SHA-256 47e4cd20f5a1216aece63723dcb99a05b2d66770ffb5b632bf43c6b8c4612654; compressed TSV SHA-256 008055973c554caf43dda9db455a922946215573c7ffe6202a39596129f33b88; repository Base64 text mirror SHA-256 b903e8fa36eeb2e0c0f2fcff12070f33d49292ac4abb0e97378072db381b3540.
+- Source listing SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549. No XML/ROM/LST/A2L/tools/Findings or protected project inputs changed. Population B remains 158 with one exact witness and 157/158 residual.
+
+**Next discriminator:** continue with slot-36 direct callee sub_401F4 at 0x3C492, trace its full helper/descendant store path and reconcile the existing FFFF1054 writer rows. Follow with sub_401E2, sub_4035C, sub_4110C and sub_4128A / loc_411E4; no slot-wide exclusion is made yet.
