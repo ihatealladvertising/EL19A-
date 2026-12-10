@@ -1676,7 +1676,7 @@
     </table>
     <table name="[P] Engine-Speed-Indexed Zone Threshold Curve (0x0ECEE)" category="Engine Control//Threshold &amp; Zone Comparison Curves (Provisional)" type="2D" scaling="Raw_UBYTE" storageaddress="0x0ECEE" storagetype="uint8" endian="big" sizey="16">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
-      <table name="Engine Speed (RPM) [q=min(max(U8 FFFF85A4-8,0)<<1,255); 3200..51200]" type="Static Y Axis" scaling="Axis_RPM_x200_plus3200_Static" storagetype="uint16" endian="big" sizey="16">
+      <table name="Engine Speed (RPM) [q=min(max(U8 FFFF85A4-8,0)&lt;&lt;1,255); 3200..51200]" type="Static Y Axis" scaling="Axis_RPM_x200_plus3200_Static" storagetype="uint16" endian="big" sizey="16">
         <scaling name="Axis_RPM_x200_plus3200_Static" units="RPM" expression="x*200+3200" to_byte="(x-3200)/200" format="0" fineincrement="200" coarseincrement="1600" storagetype="uint16" endian="big" />
         <data>0</data>
         <data>16</data>
@@ -1695,7 +1695,7 @@
         <data>224</data>
         <data>240</data>
       </table>
-      <description>[SH7058-TARGET / P] sub_22E10@0x77F70: q=min(max(U8[FFFF85A4]-8,0)<<1,255) is evaluated against the fixed 16-point grid 0,16,...,240. On the known FFFF85A4 RPM-bucket path (400 RPM/bin), the inverse axis is RPM=3200+200*q, so the stored grid displays 3200..51200 RPM. q saturates at 255; compare input U16[FFFF8494]>>8 remains a separate raw query in the surrounding routine. Table output and provisional threshold role are unchanged.</description>
+      <description>[SH7058-TARGET / P] sub_22E10@0x77F70: q=min(max(U8[FFFF85A4]-8,0)&lt;&lt;1,255) is evaluated against the fixed 16-point grid 0,16,...,240. On the known FFFF85A4 RPM-bucket path (400 RPM/bin), the inverse axis is RPM=3200+200*q, so the stored grid displays 3200..51200 RPM. q saturates at 255; compare input U16[FFFF8494]>>8 remains a separate raw query in the surrounding routine. Table output and provisional threshold role are unchanged.</description>
     </table>
     <table name="RAW_0x0ED34_2D_IMPL_uint8_8x1 [CONST]" category="[System &amp; Non-Tunable // Constant Surfaces]" type="2D" scaling="Raw_UBYTE" storageaddress="0x0ED34" storagetype="uint8" endian="big" sizey="8">
       <scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
