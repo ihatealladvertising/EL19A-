@@ -1,7 +1,14 @@
+**Integrator:** ChatGPT — publish WO90265 December 10 callback target, computed-store and Population A/B witness continuation V3
+**Purpose:** LOCKED — additive, read-only update to the existing WO90265 evidence package. Allowed changed paths only: CONTROL/INTEGRATION_STATUS.md; CONTROL/WO90265.md; EVIDENCE/EL19A_WO90265_STRUCTURAL_UNBLOCK_V1.md; EVIDENCE/EL19A_WO90265_CALLBACK_122_POPULATION_V1.tsv; EVIDENCE/EL19A_WO90265_INDEXED_WRITER_AUDIT_V1.tsv. No edits to WO90258, WO90233, closed source WOs, ROM/LST/XML/A2L, tools, manifests, Findings, indexes, or protected FIFO.
+**Lock acquired:** 2026-12-10 — refreshed `main`; confirmed WO90265 is IN_PROGRESS, verified the five authorized paths and current blobs, and released the stale 2026-12-09 V1 lock before this bounded publication.
+**State:** LOCKED
+
 **Integrator:** ChatGPT — publish unified WO90265 structural unblock package
 **Purpose:** UNLOCKED — WO90265 checkpoint V1 published and read back. WO90265 remains IN_PROGRESS; next callback CFG/computed-pointer and 158-axis A/B reconciliation pass is not yet complete. Allowed changed paths: CONTROL/INTEGRATION_STATUS.md; CONTROL/WO90265.md; EVIDENCE/EL19A_WO90265_STRUCTURAL_UNBLOCK_V1.md; EVIDENCE/EL19A_WO90265_CALLBACK_122_POPULATION_V1.tsv; EVIDENCE/EL19A_WO90265_INDEXED_WRITER_AUDIT_V1.tsv. Do not edit worker-owned IN_PROGRESS WO90258, WO90233, or any closed source WOs. No ROM/LST/XML/A2L/tool/manifest/Findings/protected FIFO changes.
 **Lock acquired:** 2026-12-09 — refreshed main head 336c4b900f18046cec1bc223b00f31c7214d2af4; verified this gate UNLOCKED and WO90265 absent on main. Unified task avoids per-address producer WOs for FFFF84EA/FFFF8494/FFFF1000.
-**State:** LOCKED
+**Lock released:** 2026-12-10 — user-directed release of the stale V1 integration lock; V1 remains published, and WO90265 remains IN_PROGRESS.
+**State:** UNLOCKED
+
 
 **Integrator:** ChatGPT — publish WO90233 FFFF1D3E indexed-writer audit V15
 **Purpose:** UNLOCKED — V15 evidence report and WO90233 checkpoint were committed to main and fetched back. The report records the five direct UWORD reads, the corrected 19-root FFFF1D12 GBR census, all 36 resolved indexed writes and 19 symbolic GBR references, the helper-mediated 1D12→1CA8 snapshot, and the remaining callback/computed-pointer uncertainty. WO90233 remains IN_PROGRESS; WO90251 remains CLOSED and unchanged. No ROM, LST, XML, A2L, tool, index, Findings or protected FIFO changes.
