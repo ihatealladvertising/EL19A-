@@ -253,3 +253,18 @@ The 400-RPM calculation is proven for the traced loc_3470C -> FFFF85CC -> period
 V21 is an additive derivative of validated V20: 362 roots, 372 child axes and 734 inline scalings remain unchanged. It updates 24 existing root/axis definitions: 23 direct 85A4 axis displays to RPM x400 and the 0x0ECEE transformed static grid to RPM=3200+200*q. The four transient X axes are restored to raw caller-stack query labels; their Y axes carry the 85A4 RPM display. 0x0A452's X label no longer asserts ECT wiring. No Z scaling, calibration payload byte, map geometry, storage extent or functional map identity changes. V20 and all earlier baselines remain immutable.
 
 The V21 XML, reader source and manifests are pending the pinned-ROM CI audit, exporter regression and registry validation. This correction is limited to the current V20 definition inventory and the parent-listed query dependencies; it does not close the broader consumer census or the Population A/B dependency join.
+
+## Correction V5 — V21 CI validation result (2026-12-10)
+
+The pending-validation statement in Correction V4 is superseded. V21 passed the repository's pinned-ROM workflow run 48651610957 (head a086645c8f7475af80196bc43ba0a23c004b8543):
+
+- V21 XML SHA-256: 53758f390e29444efced5058fc6d00f506350d3433424d809e21aa3882100e47; Git blob a1ca96459a5a917c4e37c00214011d9ffdba3e0f.
+- XML audit: valid=True; error_count=0; swapped=0; unresolved=0; duplicate_axis_name=0; 362 tables; 372 axes; unavailable=0.
+- Orientation: 140 consistent and 222 unverified (static-grid/no-storage cases); 193 decoded monotonic axes; 163 diagnostics/warnings.
+- RomRaider XML exporter regression: 27/27 PASS.
+- Work-order registry: PASS.
+- Audit artifact: el19a-v21-xml-audit, artifact ID 16457818871.
+
+The first V21 attempt exposed an XML syntax issue: the left-shift operator in the 0x0ECEE child label/description had been emitted literally. V21's XML text now escapes that operator as &lt;&lt;; the corrected XML was fetched back, re-audited, and passed. The 0 errors and valid=True above refer only to the corrected V21 blob a1ca96459a5a917c4e37c00214011d9ffdba3e0f.
+
+V21 is now CI-validated. This does not close WO90232's wider consumer census, unresolved query inputs, remaining Population A sinks, or the 158-axis Population B/bidirectional A/B acceptance boundary.
