@@ -162,7 +162,7 @@ Thus the indirect target is **0x000A6E1C = sub_A6E1C**. This supplies the final 
 
 ### Correct invocation state: I VECT1 is zero, not a sentinel
 
-The parent at 0x86BC0 calls sub_86D9C with r4 = IVEСT1; IVEСT1 is the label at ROM address 0x00000000. It is **not** 0xFFFFFFFF. The callee stages r4 at [SP] (0x86DC0), then loads it into r13 at 0x87ADA. No intervening instruction changes r13 before the tst r13,r13 at 0x87E54, so r13=0. The bf/s at 0x87E90 is consequently not taken (T=1); its delay slot still executes. The path sets r4=0xB8 at 0x87E94 and calls sub_A6E1C at 0x87EB6 with **r4=0xB8**. The earlier 0xFFFFFFFF / immediate-return interpretation is withdrawn.
+The parent at 0x86BC0 calls sub_86D9C with r4 = IVECT1; IVECT1 is the label at ROM address 0x00000000. It is **not** 0xFFFFFFFF. The callee stages r4 at [SP] (0x86DC0), then loads it into r13 at 0x87ADA. No intervening instruction changes r13 before the tst r13,r13 at 0x87E54, so r13=0. The bf/s at 0x87E90 is consequently not taken (T=1); its delay slot still executes. The path sets r4=0xB8 at 0x87E94 and calls sub_A6E1C at 0x87EB6 with **r4=0xB8**. The earlier 0xFFFFFFFF / immediate-return interpretation is withdrawn.
 
 For r4=0xB8, sub_A6E1C avoids its special 0xFFFFFFFF/0xA3/0xA4/0xA1/0xA2 cases and follows its generic record path. Its record base is:
 
