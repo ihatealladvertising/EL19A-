@@ -854,3 +854,21 @@ The 54 counted PCs comprise 53 direct stores and the one conditional helper-side
 The expanded record preserves the V17 corrections: 0x41196 and 0x41204 read UWORD FFFF1014, not FFFF1028; the sub_4128A path returns from loc_4122C and does not reach separate sub_412B8; 0x411DE is an ordinary pre-RTS store, not a delay-slot store. Stack-relative writes remain unassigned to absolute RAM because the absolute SP high-water/alias boundary remains unproven.
 
 WO90265 remains **IN_PROGRESS**. This supplemental publication does not close slot 36 globally or alter the global computed-destination census, Population A/B extent reconciliation or Population B denominator (158; one exact witness, 157/158 residual). No ROM/LST/A2L/XML, tool, Findings, unrelated WO or protected registry changes are included.
+
+
+## Checkpoint — 2026-12-10: callback slot-36 V8–V17 store-PC union and corrected-xref reconciliation V18
+
+Published the deduplicated slot-36 union and the companion reconciliation report:
+
+- Union ledger: `EVIDENCE/EL19A_WO90265_SLOT36_V8_V17_STORE_PC_UNION_V18.tsv` — 374 rows, one per store instruction PC.
+- Detail report: `EVIDENCE/EL19A_WO90265_SLOT36_V8_V17_STORE_PC_UNION_V18.md`.
+- Source arithmetic: V8/V9 + V11–V17 = 326 rows / 311 unique PCs; V10 adds 55 unique PCs to give 366 unique V8–V17 ledger PCs. The callback-slot-36 indexed-writer audit has 29 candidates: 21 already represented and eight additional candidates. Consolidated total = 374 unique PCs from 422 source references.
+- Deduplication is by instruction PC. 48 repeated references are reconciled; 192 unique destination spans remain across the 374 PCs. Alternate writes at different instruction PCs are preserved. Zero conflicting destination-width definitions.
+- Corrected global xref join: 104/374 exact write rows; 270/374 have no row in that xref and remain supported by their independent path-ledger provenance. Zero span/width mismatches.
+- All 29 callback audit candidates have exact corrected-xref write rows with `PASS_ROM_OPCODE`. Eight were absent from the V8–V17 path ledgers and are now included as static CFG candidates:
+  - `0x3E8A0`, `0x3E944`, `0x3E954`, `0x3E96C`, `0x3E97C` → UWORD `FFFF100C–FFFF100D`.
+  - `0x4057C` → UWORD `FFFF1018–FFFF1019`.
+  - `0x28C4A` and `0x3F336` → UWORD `FFFF101A–FFFF101B`.
+- All eight remain `ENTRY_ROOTED_CFG_PATH_CANDIDATE`, not runtime proof. Function-name matching alone is not used to infer callback reachability.
+- Four blocker-window join: `0/374` spans intersect FFFF84EA, FFFF8494, FFFF119C–FFFF11A3 or FFFF1D3E–FFFF1D3F.
+- WO90265 remains `IN_PROGRESS`. This pass does not close the global computed-destination census, unresolved indirect callback targets, stack-to-absolute-RAM alias bounds, hardware/state sink coverage or Population A/B extent reconciliation. Population B remains 158 (one exact witness, 157/158 residual). No XML/ROM/LST/A2L/tool/Findings/other-WO/denominator changes.
