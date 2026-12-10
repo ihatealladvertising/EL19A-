@@ -647,4 +647,4 @@ No work-order lifecycle, lane ownership/FIFO, Findings, XML, scope matrix, calib
 **Integrator:** ChatGPT — targeted FFFF8603.bit6 producer/alias investigation (WO90266)
 **Purpose:** LOCKED — create/claim and update one bounded RECORD_ONLY/RECONCILE work order. Authorized changed path: `CONTROL/INTEGRATION_STATUS.md`; subsequent report path: `CONTROL/WO90266.md` only. No ROM, LST, A2L, XML, calibration, workbook, index, generator, Findings, other work-order, or protected FIFO changes.
 **Lock acquired:** 2026-12-10 — refreshed `main`; confirmed the prior gate state UNLOCKED and no `CONTROL/WO90266.md` exists. Existing closed FFFF8603 writer reports will be cited, not edited; active WO90265 remains untouched.
-**State:** LOCKED
+**State:** UNLOCKED
