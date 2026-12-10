@@ -714,3 +714,51 @@ All destinations are resolved to fixed RAM bases and literal or literal-derived 
 - Source listing SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549. No XML/ROM/LST/A2L/tools/Findings or protected project inputs changed. Population B remains 158 with one exact witness and 157/158 residual.
 
 **Next discriminator:** continue with slot-36 direct callee sub_401F4 at 0x3C492, trace its full helper/descendant store path and reconcile the existing FFFF1054 writer rows. Follow with sub_401E2, sub_4035C, sub_4110C and sub_4128A / loc_411E4; no slot-wide exclusion is made yet.
+
+
+## Continuation V15 — 2026-12-10: callback slot-36 sub_401F4 direct-helper store trace
+
+**Disposition:** the sub_401F4 direct helper path is bounded for external stores; callback slot 36 overall remains **IN_PROGRESS / CANDIDATE_ONLY**.
+
+### Entry and helper closure
+
+- Callback slot 36 pointer-table cell 0x21908 resolves to entry 0x3C478. The direct call sequence loads the literal pointer at 0x3C4E8 and invokes sub_401F4 at 0x3C494.
+- sub_401F4 initializes GBR=FFFF1054, R4=FFFF1E6E and uses literal word offsets for its FFFF1054-rooted table bytes/words. It calls sub_22DF8 at 0x402D8 and 0x402F2. Both calls route to loc_23508 and then sub_231C8; that arithmetic/interpolation helper uses register/MACL arithmetic and a stack spill/restore, with no external RAM store in the selected closure.
+- The two sub_22DF8 invocations therefore do not expand the external-store population. No other nested store-producing descendant is reached by sub_401F4 in this call path.
+
+### Exact external destinations
+
+The 13 distinct store PCs resolve to these effective spans (8 byte stores, 5 UWORD stores):
+
+| PC | Effective span | Width | Exact base/offset provenance |
+|---|---|---|---|
+| 0x4021C | FFFF2057 | byte | R7=FFFF1F9A; R0=0xBD after mov #0xFFFFFFBD / extu.b |
+| 0x40234 | FFFF1E76 | byte | R4=FFFF1E6E; displacement +8 |
+| 0x40268 | FFFF12B8 | byte | R13=FFFF1054; literal R0=0x264 |
+| 0x4026E | FFFF12B5 | byte | R13=FFFF1054; literal R0=0x261 |
+| 0x40272 | FFFF12B6–FFFF12B7 | UWORD | R13=FFFF1054; literal R0=0x262 |
+| 0x40278 | FFFF117A–FFFF117B | UWORD | GBR=FFFF1054; symbol displacement to absolute FFFF117A; BRA delay slot |
+| 0x40282 | FFFF12B8 | byte | R13=FFFF1054; literal R0=0x264 |
+| 0x402B2 | FFFF12B6–FFFF12B7 | UWORD | R13=FFFF1054; literal R0=0x262 |
+| 0x402E4 | FFFF12B9 | byte | R13=FFFF1054; literal R0=0x265 |
+| 0x402EC | FFFF12B6–FFFF12B7 | UWORD | R13=FFFF1054; literal R0=0x262 |
+| 0x402FA | FFFF12B4 | byte | R13=FFFF1054; literal R0=0x260 |
+| 0x40300 | FFFF117A–FFFF117B | UWORD | GBR=FFFF1054; literal displacement +0x126 |
+| 0x4031C | FFFF12B5 | byte | R13=FFFF1054; literal R0=0x261 |
+
+**Blocker-window join:** 0/13 spans intersect FFFF84EA, FFFF8494, FFFF119C–FFFF11A3 or FFFF1D3E–FFFF1D3F.
+
+### Reconciliation with earlier selected ledgers
+
+- The nine writes into FFFF12B4–FFFF12B9 (0x40268, 0x4026E, 0x40272, 0x40282, 0x402B2, 0x402E4, 0x402EC, 0x402FA, 0x4031C) were already represented in the V8 fixed-store additions artifact.
+- The two writes into FFFF117A–FFFF117B (0x40278 and 0x40300) appeared in the initial indexed-writer screening ledger as FFFF1054/GBR-rooted candidates and are retained with their resolved GBR base.
+- This full function trace adds two explicit stores that the earlier selected ledgers omitted: 0x4021C → FFFF2057 and 0x40234 → FFFF1E76. They are fixed literal-base/index stores, not dynamic pointers.
+
+### Limits and next scope
+
+- R15-relative save/restore/prologue operations are stack-local and are not assigned absolute RAM destinations; absolute SP high-water remains unproven.
+- The result is limited to sub_401F4 and the two sub_22DF8/sub_231C8 lookup/arithmetic descendants. It does not exclude other slot-36 direct helpers or global computed-store writers.
+- Readable TSV SHA-256 75d3c61ac051c16321c68b20ebe2f5905b90424d05b5139f227e14f09bd264e3; gzip SHA-256 d23c2852f9a12ed6d880520c84dff6967b6c36b9c756498823787f79f476dc39; Base64 mirror SHA-256 4867e1479c3af161e870a6371a91cfb1aca1a770deb2bfa6b39360da45ffe7f7.
+- Source listing SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549. Population B remains 158 with one exact A/B witness and 157/158 residual. No XML/ROM/LST/A2L/tools/Findings or protected project inputs changed.
+
+**Next discriminator:** trace sub_401E2 via loc_401B0, then sub_4035C and its descendants. Continue with sub_4110C, sub_4128A and loc_411E4 afterward; don't mark slot 36 clear until all of these are accounted for.
