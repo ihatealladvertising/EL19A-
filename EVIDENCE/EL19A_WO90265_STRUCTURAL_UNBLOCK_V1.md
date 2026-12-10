@@ -419,3 +419,95 @@ The slot-24 trace therefore removes this callback path as a demonstrated writer 
 - No XML/ROM/LST/A2L/tool/Findings changes. Population B remains **158**; the prior one exact A/B extent witness and **157/158** residual remain unchanged.
 
 **Next discriminator:** take the next high-yield, manageable callback-root writer cluster (slot **36**), resolve its 29 existing base-rooted writer candidates against the V4 entry-rooted closure, and retain the same exact-width/blocker-window join. Slot **101** remains the larger high-fanout root cluster and is deferred until that smaller set is recorded.
+
+
+## Continuation V8 — 2026-12-10: callback slot 36 fixed-store coverage correction
+
+**Disposition:** partial coverage correction only; WO90265 remains **IN_PROGRESS**. Slot 36 is not cleared as a writer to the tracked windows because the large sub_3E67C and sub_403D8 computed-index store closures still require full reaching-definition/range analysis.
+
+### Root identity and direct call envelope
+
+- Callback table slot **36** (zero-based 35), pointer cell 0x21908, enters at 0x3C478 (loc_3C478), with nearest parent label sub_3C344.
+- The entry makes the following direct calls in order: sub_3E2D2 (0x3C47C), sub_3D9FC (0x3C482), sub_3E30C (0x3C488), sub_3E390 (0x3C48E), sub_401F4 (0x3C494), sub_3E67C (0x3C49A), sub_3F390 (0x3C4A0), sub_3F3FC (0x3C4A6), sub_3F500 (0x3C4AC), sub_401E2 (0x3C4B2), sub_4035C (0x3C4B8), sub_403D8 (0x3C4BE), sub_4110C (0x3C4C4) and sub_4128A (0x3C4CA), then tail-jumps to loc_411E4 at 0x3C4D0.
+- V4's regenerated 122-root graph is the control-flow identity source; this V8 continuation is a writer-ledger coverage correction, not a new CFG.
+
+### Why the old 29-row subset was not exhaustive
+
+- The earlier EL19A_WO90265_INDEXED_WRITER_AUDIT_V1.tsv contributed 29 slot-36 candidate rows. A corrected WO65803 xref rejoin by the slot-36 helper labels returns 31 matching FFFF1000/FFFF1054 base-rooted writes, including two additional sub_28C36 stores omitted from that 29-row subset:
+  - 0x29150 → FFFF1082–FFFF1083 (UWORD)
+  - 0x29368 → FFFF1080–FFFF1081 (UWORD)
+- The xref is not a complete computed-store census. Direct LST review adds further fixed-base stores absent from that xref, so the older 29 rows must be treated as a selected screening ledger, not an exhaustive slot-36 store count.
+
+### Newly recovered fixed destinations
+
+The additive V1 ledger records **28 additional store PCs** with exact fixed destinations, distinct from the 29 older rows:
+
+- sub_401F4: nine stores at 0x40268, 0x4026E, 0x40272, 0x40282, 0x402B2, 0x402E4, 0x402EC, 0x402FA and 0x4031C. R13 is reloaded as FFFF1054; literal offsets 0x260–0x265 yield destinations FFFF12B4–FFFF12B9.
+- loc_401B0 reached through sub_401E2: delay-slot store 0x401DC writes a byte to FFFF12B0 (R2=FFFF1054, offset 0x25C).
+- sub_4035C: 0x403B6 writes a UWORD to FFFF1408–FFFF1409 (R1=FFFF1054, offset 0x3B4).
+- sub_3F52E: 0x3F60C → FFFF13DF; 0x3F64C and 0x3F652 are alternate stores to FFFF13E1; 0x3F664 → FFFF13DE; 0x3F6F4 → FFFF13E0.
+- sub_3F700: 0x3F796 → FFFF141A–FFFF141B; 0x3F7DE → FFFF1428; 0x3F816 → FFFF1424; 0x3F8F0 → FFFF122C (0x76 shifted left by 2); 0x3F966 → FFFF1426–FFFF1427; 0x3F978 and 0x3F988 each → FFFF141A–FFFF141B.
+- sub_403D8: 0x40460 and 0x40484 are alternate byte stores to FFFF1676; 0x404DA writes a UWORD to FFFF13F0–FFFF13F1.
+- The two additional sub_28C36 stores are listed above. The ledger preserves alternate branch PCs separately.
+
+**Result for this newly recovered fixed subset:** 0/28 intersect FFFF84EA, FFFF8494, FFFF119C–FFFF11A3 or FFFF1D3E–FFFF1D3F. This is not a slot-wide zero-hit result and must not be used to exclude slot 36.
+
+### Open computed-store boundary and annotation correction
+
+- sub_3E67C, called directly at 0x3C49A, sets R9 to FFFF1054 and performs a long series of indexed stores. Some use literal offsets (for example offsets 0x1E8, 0x3AA/0x3AB, 0x397–0x399, and 0x492); other index provenance and complete ranges across its control-flow branches have not yet been reconciled. This helper is the immediate next trace target because the potential FFFF1054 + 0x148..0x14F window cannot be excluded solely from the fixed-store subset.
+- sub_403D8, called at 0x3C4BE, uses R11=FFFF1054 across further indexed writes. The three exact destinations above are confirmed, but other stores in its R11-rooted body need the same per-PC index-range review.
+- Other called helpers also contain indexed/GBR/stack-based stores. Their complete slot-rooted writer set has not been enumerated in this continuation.
+- LST annotation correction (do not edit the LST): PC 0x4057C is mov.w r0,@(0x18,r2). The preceding instruction at 0x40574/0x40576 has established r2=FFFF1000; thus effective destination is FFFF1018–FFFF1019. A historical inline comment elsewhere suggesting FFFF1030 is inconsistent with the current instruction and register setup; retain the derived address, not that comment.
+
+### Evidence and unchanged reconciliation
+
+- Source listing SHA-256: 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549.
+- Corrected xref: EVIDENCE/WO65803_ram_byte_bit_xref_corrected.tsv, blob 2e7771338842e6700874ca00bfafea5fe8f1ceee.
+- New ledger: EVIDENCE/EL19A_WO90265_CALLBACK_SLOT36_FIXED_STORE_ADDITIONS_V1.tsv.gz.b64; decoded TSV 28 data rows, 5,165 bytes, SHA-256 222b62ac9bdc1fa4babb5a4b85ebd771ec8498292482e6c35d75e930d528f42d; gzip SHA-256 84f7e5d2ce3b0bfeedd683e0b3fa5f03fb3d4b878bb2649a5b9cd08a48f28795.
+- The new 28-row fixed subset plus the older 29-row selected ledger gives 57 known distinct store PCs, **not** the full callback store count; the unbounded computed-index and other helper paths are intentionally still open.
+- Population B remains **158**; the existing one exact A/B witness and **157/158** residual are unchanged. No physical-unit assignment, XML, ROM, LST, A2L, tools, Findings, WO90258/WO90233 or denominator changes.
+
+**Next discriminator:** complete the R9/R13/GBR indexed-store reachability and offset ranges in sub_3E67C, then the R11-rooted stores in sub_403D8; only after those paths are bounded should slot 36 receive a callback-local blocker-window disposition.
+
+
+## Continuation V9 — 2026-12-10: slot-36 FFFF1054-rooted helper-store closure
+
+**Disposition:** two helper paths are now bounded against the tracked blocker windows; callback slot 36 as a whole remains **IN_PROGRESS / CANDIDATE_ONLY** pending its other helper paths.
+
+### sub_3E67C: 25 explicit FFFF1054-rooted stores
+
+- Root: callback slot 36 enters at 0x3C478 and calls sub_3E67C at 0x3C49A.
+- R9 is loaded with FFFF1054 at 0x3E774 and later overwritten with FFFF1D99 at 0x3EE7E. While R9 carries FFFF1054, its 11 stores are at PCs 0x3E77C, 0x3E790, 0x3E7A0, 0x3E802, 0x3E994, 0x3EABC, 0x3EAC0, 0x3EAC8, 0x3EACC, 0x3EC5A and 0x3ECC8.
+- The other literal FFFF1054 bases in this helper are R14 and R3. Their 14 store PCs are 0x3ED0C, 0x3ED62, 0x3EDBC, 0x3EE06, 0x3EE58, 0x3EE72, 0x3F270, 0x3F294, 0x3F2A4, 0x3F2A8, 0x3F2D2, 0x3F2FE, 0x3F302 and 0x3F342.
+- All 25 effective displacements are literal or directly literal-derived: R9 uses 0x1E8, 0x3AB, 0x3AA, 0x399, 0x492, 0x398, 0x397 and 0x39A; R3/R14 use 0x492, 0x11E, 0x39E, 0x11F and 0x250. Branch-delay-slot stores are retained as distinct PCs.
+
+### sub_403D8: 18 explicit FFFF1054-rooted stores
+
+- Callback slot 36 calls sub_403D8 at 0x3C4BE. R11 is loaded with FFFF1054 on the two entry branches at 0x40458 and 0x40480 and remains the base register through the R11-rooted store sequence.
+- All 18 R11 stores use literal UWORD displacements: PCs 0x40460, 0x40484, 0x404DA, 0x4052A, 0x405C4, 0x405CC, 0x405D8, 0x4064E, 0x40658, 0x4065E, 0x406B4, 0x406D0, 0x406F0, 0x406F8, 0x406FE, 0x40702, 0x40720 and 0x4074E. The offsets are respectively 0x622, 0x622, 0x39C, 0x39C, 0x32D, 0x567, 0x244, 0x567, 0x244, 0x31C, 0x394, 0x394, 0x568, 0x568, 0x568, 0x394, 0x3D6 and 0x396.
+- Three of these rows (0x40460, 0x40484 and 0x404DA) were already present in the V8 fixed-additions ledger. The V9 file intentionally repeats them so the two-helper 43-PC destination ledger is independently complete; it adds 40 new store PCs beyond the V8 ledger.
+
+### Exact blocker-window result
+
+The 43 distinct store PCs resolve to fixed effective spans. No store intersects:
+- FFFF84EA
+- FFFF8494
+- FFFF119C–FFFF11A3
+- FFFF1D3E–FFFF1D3F
+
+The potentially sensitive FFFF119C–FFFF11A3 window is offset 0x148–0x14F from base FFFF1054. The nearest writes in these helper paths are offsets 0x11E/0x11F (FFFF1172–FFFF1173); none spans the blocker interval. The FFFF1D3E–FFFF1D3F window is at offsets 0x8EA–0x8EB, above the maximum offset 0x622 in this 43-row set.
+
+### Recovered helper boundaries
+
+- sub_22DF8 and sub_22E10 route through bounded byte/word table-reading code and sub_231C8 arithmetic. The inspected sub_231C8 body uses registers and stack temporaries; it contains no external RAM store.
+- sub_21AC0 retains its previously recorded conditional fixed marker side effect: when R0==0, PC 0x21B78 writes U32 0x0000044E to FFFF983C. This is outside all four blocker windows.
+- The sub_3E67C path also calls sub_28C36 at 0x3F30C; its two known fixed stores at FFFF1080–FFFF1083 remain separately recorded in the V8 additions ledger, not folded into the FFFF1054-base count.
+
+### Evidence and remaining boundary
+
+- Source listing SHA-256: 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549.
+- New standalone helper-destination ledger: EVIDENCE/EL19A_WO90265_CALLBACK_SLOT36_BASE1054_HELPER_DESTINATIONS_V1.tsv.gz.b64; 43 data rows, 5,845 decoded bytes, TSV SHA-256 b926c1581d498b6bfa8c5e7a863cc63f31504771a6952003256c131e38deb5dd; gzip SHA-256 75dc40fd8fa21edd12b5ede2b8b791d9be17f6452662c73cd252e3677c62706a.
+- This closes only explicit FFFF1054-base roots in sub_3E67C and sub_403D8. It does not close other slot-36 helper paths, dynamic aliases established through different bases, interrupt/service paths outside the callback closure or the global computed-destination census.
+- Population B remains **158** with one exact A/B extent witness and **157/158 residual**. No XML, ROM, LST, A2L, tooling, Findings, WO90258/WO90233 or denominator changes.
+
+**Next discriminator:** enumerate and bound the remaining slot-36 stores in sub_3F500 and its lookup helpers, then reconcile sub_401F4/sub_401E2/sub_4035C and the remaining direct callees against this same exact-width window join. Do not issue a slot-wide negative until every callback-reachable writer path is accounted for.
