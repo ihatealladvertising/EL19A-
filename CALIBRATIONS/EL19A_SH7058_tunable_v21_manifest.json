@@ -1,7 +1,7 @@
 {
   "schema": "el19a-tunable-release-manifest-v1",
   "version": "V21",
-  "status": "PENDING_CI",
+  "status": "CI_VALIDATED",
   "created_date": "2026-12-10",
   "policy_profile": "dec5-shift",
   "work_orders": [
@@ -78,13 +78,32 @@
     "conditional_flat_family": "six 0x4D vectors remain [CONST]/flat and quarantined"
   },
   "validation": {
-    "status": "PENDING_CI_AFTER_XML_ESCAPE_FIX",
-    "required": {
-      "xml_audit": "valid=True; errors=0; swapped=0; unresolved=0; duplicate_axis_name=0",
-      "exporter_regression": "pass",
-      "work_order_registry": "pass"
+    "status": "CI_VALIDATED",
+    "workflow": "EL19A Tunable V8-V21 Validation",
+    "workflow_run_id": 48651610957,
+    "workflow_head_sha": "a086645c8f7475af80196bc43ba0a23c004b8543",
+    "workflow_conclusion": "success",
+    "xml_audit": {
+      "valid": true,
+      "error_count": 0,
+      "swapped": 0,
+      "unresolved": 0,
+      "duplicate_axis_name": 0,
+      "table_count": 362,
+      "axis_count": 372,
+      "orientation_consistent": 140,
+      "orientation_unverified": 222,
+      "axis_monotonic_count": 193,
+      "axis_non_monotonic_count": 0,
+      "warning_count": 163,
+      "unavailable_count": 0,
+      "flat_table_count": 144,
+      "pointer_like_table_count": 18,
+      "xml_sha256": "53758f390e29444efced5058fc6d00f506350d3433424d809e21aa3882100e47",
+      "reader_source_sha256": "3bef7b774436fb15f8e97b3092b5043946bafe0ce31b9fb9a85ea4e13e2e83e2"
     },
-    "workflow_run_id": null,
-    "workflow_head_sha": null
+    "exporter_regression": "PASS — 27/27 tests",
+    "work_order_registry": "PASS",
+    "v21_audit_artifact_id": 16457818871
   }
 }
