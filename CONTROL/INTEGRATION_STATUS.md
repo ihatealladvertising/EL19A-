@@ -686,3 +686,9 @@ No work-order lifecycle, lane ownership/FIFO, Findings, XML, scope matrix, calib
 **Readback:** Both helper store PCs (0x21B78 and 0x21C72), report addendum and WO checkpoint fetched from main. TSV row count is 103. No unrelated files or denominator changes.
 **Lock released:** 2026-12-10 — V6 artifacts read back successfully.
 **State:** UNLOCKED
+
+
+**Integrator:** ChatGPT — CID 0x1208 / FFFF8496 Mode 22 and shared-axis dependency reconciliation
+**Purpose:** LOCKED — publish a bounded RECORD_ONLY source audit and append an additive correction to ChatGPT-owned IN_PROGRESS WO90232. Authorized paths: `CONTROL/INTEGRATION_STATUS.md`, `CONTROL/WO90232.md`, and new `EVIDENCE/EL19A_CID1208_FFFF8496_MODE22_AXIS_DEPENDENCY_AUDIT_V1.md` only. Do not edit CLOSED WO90257/WO90261, WO90258-owned files, Mode22 index, ROM/LST/A2L/XML, tools, Findings, or Population B denominator.
+**Lock acquired:** 2026-12-10 — refreshed main and confirmed the publication gate UNLOCKED; WO90232 remains IN_PROGRESS and claimed by ChatGPT. Audit corrects the transient-map FFFF84A0 alias reading and the FFFF8496 writer function identity using the pinned listing.
+**State:** LOCKED
