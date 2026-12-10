@@ -69,3 +69,76 @@ The first unified pass adds concrete Population A sink candidates and a complete
 - DTC writer index: `INDEX/dtc_198_and_writers.tsv`; DTC slot crosswalk: `INDEX/dtc_198_crosswalk.tsv`.
 - WO90258 population reports and WO65018/WO65094/WO65103/WO65104/WO65106/WO65107/WO65174/WO90228/WO90233/WO90250 are reused by citation/reference only.
 - No ROM/LST/XML/A2L/tool/index/Findings files were modified.
+
+
+---
+
+## Continuation V2 — callback-local CFG, indirect callee reachability, and 158-axis extent join
+
+**Status remains IN_PROGRESS.** This is an additive continuation of the V1 checkpoint; no Population B entries were removed, and no physical-domain or XML promotion was made.
+
+### Listing and CFG method
+
+The repository archive `EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip` contains the embedded entry `EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS(1).lst`, decompressed length **27,045,080 bytes** (509,428 text lines). The embedded name and length match the V1-pinned NEXT6_16 listing name/size; the embedded listing hash was not independently recomputed in this pass, so archive-entry provenance is recorded as a name/size match rather than a fresh SHA proof.
+
+The callback-local graph is now rooted independently at each of the **122 pointer-table entries**. SH-2 delayed control transfers are modeled explicitly: branch delay slots are traversed; unconditional branches and returns do not acquire a false linear fall-through; direct BSR calls include the callee and post-return continuation; conditional branches include both possible outcomes. For indirect JSR/JMP sites, a destination is traversed only when the LST carries a named code target or the immediately preceding literal load supplies a code address present in the listing. Unknown register targets are retained as unresolved. Conditional guard feasibility is not solved.
+
+| Measure | Result |
+|---|---:|
+| Callback entries | 122 |
+| Callback entries with at least one indirect transfer | 95 |
+| Aggregate per-entry instruction visits (overlap between entries retained) | 337,620 |
+| Unique indirect instruction PCs reached across the callback set | 3,271 |
+| Indirect-transfer encounters across callback closures | 7,065 |
+| Encounters resolved to a named LST target or immediate literal callee | 6,550 |
+| Encounters still unresolved | 515 |
+| Unique unresolved indirect PCs | 173 |
+| Callback entries reaching at least one of the 215 indexed/base-rooted write PCs | 18 |
+| Unique indexed/base-rooted write PCs on an entry-rooted CFG candidate path | 137 / 215 |
+| Direct branch operands without a resolved label target | 2 |
+
+The callback and writer TSVs have been extended with per-entry closure counts, resolved/unresolved indirect PCs, writer-PC intersections and sink-PC intersections. The writer ledger now records exact callback-slot candidates rather than nearest-parent-function overlap. A CFG path is still a *candidate path*: branch predicates, call side effects and run-time state are not proven by this static closure.
+
+### Expanded sink reachability from callback roots
+
+- **DTC_P1715:** PCs 0x86662, 0x86572; callback slots 12.
+- **SCI2_TX:** PCs 0x5D314, 0x5D35A, 0x5D38E, 0x5D3C2; callback slots 30, 79, 101, 114.
+- **SCI2_RX:** PCs 0x5D3EA, 0x5D402; callback slots 30, 79, 101, 114.
+
+The P1715 route remains the two separately gated calls at `0x86572` and `0x86662` from one-based callback slot 12 (`0x218A8 → 0x862F0`), passing `r4=0x5A` to `sub_71F74`. The new SCI2 route is a callback-reachable bidirectional serial endpoint through `sub_5D2AC`; it does not make SCI2 a physical actuator or a calibration source. The enumerated SCI1, port/PFC, ATU-I, ATU-III, ATU8-O and Mode01 sink PCs do not appear in this callback-rooted sink set. Their separately identified parent/runtime paths remain separate and are not excluded by this result.
+
+### Computed-pointer boundary
+
+The closure traverses **6,550** callback-context indirect transfers with named or literal-resolved code targets. **515** callback-context indirect transfers remain unresolved. The four-window check over all 215 statically enumerated base-rooted writes found **0** extent intersections with `FFFF84EA`, `FFFF8494`, `FFFF119C–FFFF11A3` or `FFFF1D3E–FFFF1D3F`; none of the 137 callback-reached writer candidates changes that result.
+
+This does **not** exclude register-derived data-pointer stores. The current pass resolves indirect *control-flow* targets where the listing provides a concrete callee, but does not yet prove the effective address for every computed data store, stack-relative store, or unresolved register target. Therefore all three blocker families remain **UNRESOLVED**; no computed-pointer negative is claimed.
+
+### Extent-aware Population A/B join
+
+Rejoined the unchanged Population B census (`EVIDENCE/EL19A_WO90258_V19_AXIS_CALLSITE_CENSUS_V1.tsv`, **158 rows**) against explicit axis storage extents in `CALIBRATIONS/EL19A_SH7058_tunable_v19.xml` and the current 24-row Population A ROM-source inventory.
+
+| Extent class | Count | Result |
+|---|---:|---|
+| Population B axis rows | 158 | Denominator preserved |
+| B axis rows with an address-backed XML extent | 95 | All 95 mapped to an XML length × element-width interval |
+| B rows without an explicit axis storage address in V19 XML | 63 | Not address-joinable on current metadata; retained as unresolved |
+| Distinct address-backed axis storage addresses | 75 | Shared/reused axis references retained as separate B rows |
+| Population A source rows | 24 | Existing source inventory only |
+| Bounded, address-bearing A source extents | 17 | Used for strict interval overlap |
+| Open/indexed/stream/address-only A references | 4 | Start-point check only; full extent unresolved |
+| Inline literal-pool values | 3 | Excluded as data-address intervals |
+| Strict A-source/B-axis extent intersections | 0 | None |
+| Open-source start points inside a B-axis extent | 0 | None |
+
+The previous apparent `0x093DA` collision is not a valid axis match: the B row is table `0x093DA` with `axis_address=None` (a static parameter index), while A source `PA-ROM-0002` is an 8-byte coefficient block read by `sub_543CC`. It is a table-address coincidence, not an A-source-to-B-axis extent overlap.
+
+**Disposition:** no A-source extent in the current 24-row source inventory matches any address-backed B axis extent. This is not a finding that all 158 axes lack consumers: 63 B rows have no explicit storage address in the V19 XML, and the expanded SCI/timer/port sink families do not yet have a complete upstream ROM-source inventory. All 158 B rows stay in the denominator and remain unresolved until exact consumer/source paths or defensible exclusions are supplied.
+
+### Remaining discriminator
+
+1. Resolve the 173 unique indirect instruction sites still lacking a concrete code target, prioritizing sites on paths that could form data pointers or invoke indexed writers.
+2. Add register-state provenance for computed effective addresses across callback-reachable stores, including stack-relative and base-plus-index forms; test exact byte/word spans against `FFFF84EA`, `FFFF8494`, `FFFF119C–FFFF11A3` and `FFFF1D3E–FFFF1D3F`.
+3. Trace the remaining upstream inputs for the newly enumerated SCI2 and hardware sink families before claiming the A-side source inventory is exhaustive.
+4. Retain the 158-axis denominator and leave WO90265 / WO90258 **IN_PROGRESS**.
+
+No XML, ROM, LST, A2L, reader-source, calibration manifest, tooling, Findings or Population B source files were changed.
