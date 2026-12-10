@@ -369,3 +369,14 @@ The four ROM switch dispatches at 0x220D6, 0x22196, 0x2227A and 0x42112 are like
 - The fixed Population B denominator remains 158 and the partial Population A/B result remains one exact axis-extent match (0x0FA62..0x0FA81), with 157/158 rows residual. No XML, ROM, LST, A2L, tools, Findings, WO90258 or WO90233 changes.
 
 **WO90265 remains IN_PROGRESS.** Next global discriminator: run the same register/stack-state effective-address procedure over the remaining callback-root store candidates, prioritizing stores whose address operand is a live register value or table-loaded pointer rather than a fixed literal displacement.
+
+## V6 addendum — callback-reachable arithmetic helper store effects
+
+The slot-57 backward call-target recovery identifies two arithmetic helpers, but their store side effects must be included in the callback-local destination ledger:
+
+- `sub_21AC0`: on the `R0==0` branch at 0x21AC2–0x21AC4, loads R1=FFFF983C and R2=0x0000044E, then writes the longword at 0x21B78. Nonzero R0 follows the arithmetic paths and does not take this store.
+- `sub_21BE4`: on the `R0==0` branch at 0x21BE6–0x21BE8, loads R1=FFFF983C and R2=0x0000044E, then writes the longword at 0x21C72. Nonzero R0 follows the arithmetic paths and does not take this store.
+
+These add **two distinct callback-reachable helper write PCs** to the slot-57 ledger (103 rows total). Both target the same fixed four-byte error-marker cell `FFFF983C..FFFF983F`; neither is a dynamic pointer destination, and neither intersects FFFF84EA, FFFF8494, FFFF119C..FFFF11A3 or FFFF1D3E..FFFF1D3F. The correct statement is therefore that the helper calls are fixed arithmetic routines with a bounded conditional error-marker side effect, not that they are store-free.
+
+The V5 slot-57 disposition is unchanged: all callback-body non-stack writes resolve to fixed addresses; the 23 stack-indexed writes resolve to offsets within the 0x78-byte frame (absolute stack alias remains bounded only by the SP limitation); the helper side effects are fixed and guarded. This does not complete the computed-store census for all 122 callback roots.
