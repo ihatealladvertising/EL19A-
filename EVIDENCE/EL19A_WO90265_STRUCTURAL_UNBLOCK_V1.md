@@ -380,3 +380,42 @@ The slot-57 backward call-target recovery identifies two arithmetic helpers, but
 These add **two distinct callback-reachable helper write PCs** to the slot-57 ledger (103 rows total). Both target the same fixed four-byte error-marker cell `FFFF983C..FFFF983F`; neither is a dynamic pointer destination, and neither intersects FFFF84EA, FFFF8494, FFFF119C..FFFF11A3 or FFFF1D3E..FFFF1D3F. The correct statement is therefore that the helper calls are fixed arithmetic routines with a bounded conditional error-marker side effect, not that they are store-free.
 
 The V5 slot-57 disposition is unchanged: all callback-body non-stack writes resolve to fixed addresses; the 23 stack-indexed writes resolve to offsets within the 0x78-byte frame (absolute stack alias remains bounded only by the SP limitation); the helper side effects are fixed and guarded. This does not complete the computed-store census for all 122 callback roots.
+
+
+## Continuation V7 — 2026-12-10: callback slot 24 computed-store destination trace
+
+**Disposition:** callback-local bounded result; WO90265 remains **IN_PROGRESS**. This is not a global computed-destination exclusion and does not alter the Population B denominator.
+
+### Root and execution envelope
+
+- Callback table slot **24** (zero-based 23), pointer-table cell 0x218D8, resolves to root 0x660CC (loc_660CC); its nearest enclosing function label is sub_65EBA. The entry's direct calls are sub_660F2, sub_661B0, sub_661D6, sub_66376, sub_664B2, sub_6664A, sub_66B0E, and sub_66B58, followed by the bounded tail at loc_66BB8.
+- The V4 all-root CFG identity recovery supersedes the older V1 slot matrix's nine unresolved indirect sites for this root. The recovered identities include the two bounded ROM switch/shift dispatches at 0x220D6 and 0x22196, indirect calculation helpers such as sub_231C8, and stack-staged calls to sub_220C0. Those dispatches are internal code control flow, not external data-pointer stores.
+- The indirect helper path through sub_21BE4 has one additional side effect: on its R0==0 error branch, it writes the fixed marker 0x0000044E to FFFF983C (PC 0x21C72). The other recovered indirect helpers on this root path are bounded calculation/lookup helpers with no external data store in the inspected closure.
+- Conditional CFG limbs are included as static possibilities. This does not prove runtime guard feasibility. Stack-relative staging writes remain local frame writes; without a proven absolute SP value they are not assigned absolute RAM destinations.
+
+### Store census and exact destination results
+
+The new ledger contains **102 distinct external store instruction PCs** on the slot-24 root/helper closure. It preserves separate PCs for alternate branch stores even when they reach the same field:
+
+- **64** fixed literal-indexed store PCs in sub_6664A: R11 is established as literal base FFFF1054; R0 is loaded from fixed word constants before each store. Arithmetic in these blocks changes payload values, not the effective destination offset. The 26 distinct literal offsets in that helper are all outside the tracked target windows.
+- **20** fixed-offset stores in sub_664B2: the two mutually exclusive branches write the same bounded field set through R1/GBR rooted at FFFF1054; all offsets are literal/data-word constants.
+- The remaining **18** PCs cover the direct caller/helper stores, three fixed GBR read-modify-write sites, the fixed conditional marker store from sub_21BE4, two alternate sub_66B58 stores, and the final RTS-delay-slot store. Their base/offset provenance is recorded row-by-row in the TSV.
+
+**Target-window join:** 0/102 store instruction PCs intersect any of:
+- FFFF84EA
+- FFFF8494
+- FFFF119C–FFFF11A3
+- FFFF1D3E–FFFF1D3F
+
+The closest direct address lead is PC 0x6613E: mov.w r0,@(0x144,GBR) with GBR=FFFF1054, giving the exact two-byte write FFFF1198–FFFF1199. This does **not** overlap FFFF119C–FFFF11A3; there are two intervening bytes, FFFF119A–FFFF119B. The later read at 0x664C8 reads the FFFF1198 word and is not a store to the blocker window. No computed/indexed store in the remaining slot-24 closure expands this write into the blocker range.
+
+The slot-24 trace therefore removes this callback path as a demonstrated writer to the four blocker windows **within the recovered, listing-bounded closure only**. It does not exclude unmodelled runtime behavior, other callback roots, interrupt/service paths outside this CFG, or global dynamic-pointer writers.
+
+### Reproducibility and limits
+
+- Source listing: EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst, SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549.
+- Readable TSV: 102 rows, 41,914 bytes; decoded TSV SHA-256 58cb378c59e3d156be8c512d89faeb68fa5040304bdf359226d4ee8a30fcc115.
+- Compressed TSV SHA-256 38f5d8d8bb69bfe9e55edd5fa66e2576da1333fa3e9ed7ad71b599ef3e4f6bd3; repository stores its Base64 text mirror at EVIDENCE/EL19A_WO90265_CALLBACK_SLOT24_COMPUTED_STORE_TRACE_V1.tsv.gz.b64 (4,460 characters; mirror SHA-256 d6ae6538e89c5732f40fe7002fcbf5bf69257c1710f46739db9ea3a216b0a216).
+- No XML/ROM/LST/A2L/tool/Findings changes. Population B remains **158**; the prior one exact A/B extent witness and **157/158** residual remain unchanged.
+
+**Next discriminator:** take the next high-yield, manageable callback-root writer cluster (slot **36**), resolve its 29 existing base-rooted writer candidates against the V4 entry-rooted closure, and retain the same exact-width/blocker-window join. Slot **101** remains the larger high-fanout root cluster and is deferred until that smaller set is recorded.
