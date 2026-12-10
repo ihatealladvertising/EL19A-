@@ -1,0 +1,117 @@
+{
+  "schema": "el19a-tunable-release-manifest-v1",
+  "version": "V21",
+  "status": "PENDING_VALIDATION",
+  "created_date": "2026-12-09",
+  "policy_profile": "dec5-shift",
+  "work_orders": [
+    "WO90264",
+    "WO90260",
+    "WO90263",
+    "WO90258"
+  ],
+  "parent_work_order": "WO90264",
+  "target": {
+    "ecu": "EL19A",
+    "engine": "MR18DE",
+    "processor": "SH7058",
+    "fid": "8CMCKRN5",
+    "rom_path": "VERSA f501.bin",
+    "rom_size_bytes": 1048576,
+    "endian": "big",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "source": {
+    "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20.xml",
+    "git_blob_sha1": "f6b1921aabe2aa1dd1e5459e9d226f7782ecf748",
+    "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v20_reader_source.json",
+    "reader_source_git_blob_sha1": "daf5945cc2e39a4d7f4b56615b4858adeaf05dac"
+  },
+  "output": {
+    "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v21.xml",
+    "git_blob_sha1": "e05ca6d8ce40360df47e40c2c6058caa56515c6d",
+    "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v21_reader_source.json",
+    "reader_source_git_blob_sha1": "07f6cceb87b669025c5a75cda80502974e6eebd1",
+    "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v21_manifest.md",
+    "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v21_manifest.json"
+  },
+  "structural_counts": {
+    "calibration_roots": 362,
+    "axes": 372,
+    "inline_scaling_elements": 734,
+    "raw_scaled_roots": 333,
+    "non_raw_scaled_roots": 29,
+    "raw_scaled_axes": 295,
+    "non_raw_axes": 77,
+    "duplicate_root_addresses": 0
+  },
+  "change_set": {
+    "roots_added": 0,
+    "roots_removed": 0,
+    "roots_updated": 24,
+    "axes_added": 0,
+    "axes_removed": 0,
+    "dynamic_axis_instances_demoted_from_RPM_to_raw": 23,
+    "static_axis_instances_demoted_from_RPM_to_raw": 1,
+    "total_axis_display_demotions": 24,
+    "axis_addresses_changed": 0,
+    "axis_stored_values_changed": 0,
+    "axis_geometry_or_order_changed": 0,
+    "root_cell_scalings_changed": 0,
+    "target_calibration_bytes_changed": false,
+    "v20_baseline_changed": false
+  },
+  "q016_z_promotions": {
+    "0x10286": {
+      "expression": "raw/65536",
+      "inverse": "physical*65536",
+      "units": "fraction",
+      "semantics": "blend weight"
+    },
+    "0x108B4": {
+      "expression": "raw/65536",
+      "inverse": "physical*65536",
+      "units": "fraction",
+      "semantics": "IIR coefficient"
+    }
+  },
+  "explicit_exclusions": {
+    "0x10954": "keep raw; raw-32768 centered result noted, but Nm conversion not target-proven; NOT_RECHECKED",
+    "0x0E708": "raw; query uninitialized and result dead",
+    "0x0EB30": "raw; conditional timer-derived input, physical timebase unresolved",
+    "0x0E800": "raw; no code reference found",
+    "FFFF85A4": "raw UBYTE query coordinate; producer and mirror are now proven, physical domain remains unresolved. Do not display as RPM x50.",
+    "FFFF85A8_or_85A9": "independent query signals; not demoted by this WO.",
+    "FFFF84BA": "independent AN27 channel 0x1B NTC path; existing temperature display preserved.",
+    "FFFF84B8_or_84BF": "normalized NTC-derived query paths; physical sensor installation unresolved; not changed by this WO.",
+    "NOT_RECHECKED": "Eight candidates from WO90262 remain unpromoted and unresolved."
+  },
+  "validation": {
+    "xml_well_formed": "PENDING",
+    "v21_xml_audit": "PENDING",
+    "exact_V20_to_V21_diff": "PENDING",
+    "exporter_regression": "PENDING",
+    "work_order_registry": "PENDING",
+    "remote_readback": "PENDING"
+  },
+  "ffff85a4_raw_domain_correction": {
+    "source_formula": "min(U16[FFFF8596] >> 8, 255)",
+    "intermediate": "U16[FFFF85CE] = U16[FFFF8596] >> 3",
+    "output_byte": "U8[FFFF85CC] = min(U16[FFFF85CE] >> 5, 0xFF)",
+    "mirror": "sub_20DCE/sub_21FFC: source FFFF85CC at +0x08 is copied to destination FFFF85A4 at +0x08",
+    "physical_domain": "UNRESOLVED",
+    "affected_dynamic_axis_instances": 23,
+    "affected_static_axis_instances": [
+      "0x0ECEE"
+    ],
+    "no_Z_change": true,
+    "evidence": "CONTROL/WO90260.md"
+  },
+  "evidence": [
+    "CONTROL/WO90264.md",
+    "CONTROL/WO90260.md",
+    "EVIDENCE/EL19A_WO90260_FFFF85CC_SOURCE_VALUE_RECONCILIATION_V1.md",
+    "EVIDENCE/EL19A_WO90260_FFFF85CC_WRITER_MIRROR_MATRIX_V1.tsv",
+    "CALIBRATIONS/EL19A_SH7058_tunable_v20_manifest.json"
+  ]
+}
