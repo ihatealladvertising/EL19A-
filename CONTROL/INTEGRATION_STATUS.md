@@ -692,3 +692,12 @@ No work-order lifecycle, lane ownership/FIFO, Findings, XML, scope matrix, calib
 **Purpose:** LOCKED — publish a bounded RECORD_ONLY source audit and append an additive correction to ChatGPT-owned IN_PROGRESS WO90232. Authorized paths: `CONTROL/INTEGRATION_STATUS.md`, `CONTROL/WO90232.md`, and new `EVIDENCE/EL19A_CID1208_FFFF8496_MODE22_AXIS_DEPENDENCY_AUDIT_V1.md` only. Do not edit CLOSED WO90257/WO90261, WO90258-owned files, Mode22 index, ROM/LST/A2L/XML, tools, Findings, or Population B denominator.
 **Lock acquired:** 2026-12-10 — refreshed main and confirmed the publication gate UNLOCKED; WO90232 remains IN_PROGRESS and claimed by ChatGPT. Audit corrects the transient-map FFFF84A0 alias reading and the FFFF8496 writer function identity using the pinned listing.
 **State:** LOCKED
+
+
+**Integrator:** ChatGPT — CID 0x1208 / FFFF8496 Mode 22 and shared-axis dependency reconciliation
+**Purpose:** UNLOCKED — new target-side audit and additive WO90232 correction published and read back. CID 0x1208 is confirmed as a two-byte pointer-backed response to U16[FFFF8496]; 10/11 listed objects use transformed U16[FFFF8494] queries; 0x10E6A remains independent. WO90232 remains IN_PROGRESS; no physical units/XML promoted.
+**Updated artifacts:** `EVIDENCE/EL19A_CID1208_FFFF8496_MODE22_AXIS_DEPENDENCY_AUDIT_V1.md` (blob `9525bbacb4eecbbef87e320f3aa4c9a5d193255c`); `CONTROL/WO90232.md` (blob `c45f3db56057f5f43b1190175f05bf18b7f867c9`).
+**Publication commits:** evidence `60c84fd631c407af7e1f6a8b74eeb42571164014`; WO90232 `08335039e166e653e95420f5c5d9e6c158b54946`.
+**Readback:** Evidence audit and WO90232 addendum fetched from current main and verified. No CLOSED WO90257/WO90261, WO90258-owned file, Mode22 index, ROM/LST/A2L/XML/tool, Findings or Population B denominator changed.
+**Lock released:** 2026-12-10 — both readbacks passed.
+**State:** UNLOCKED
