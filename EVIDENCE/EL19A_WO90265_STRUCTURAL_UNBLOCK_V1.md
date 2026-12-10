@@ -794,3 +794,50 @@ The sub_4035C body computes a result in registers from fixed input fields and ha
 - Slot36's sub_4110C, sub_4128A and loc_411E4 tail remain untraced as whole paths. No slot-wide or global writer exclusion is made.
 
 **Next discriminator:** trace sub_4110C, sub_4128A and loc_411E4, preserving call-site context, helper descendants, widths, delay slots and computed destination ranges. Keep WO90265 open.
+
+
+## Continuation V17 — 2026-12-10: slot-36 sub_4110C/sub_4128A/loc_411E4 final-helper store census
+
+**Disposition:** the three final direct call paths from slot 36 are bounded for the external stores enumerated here; callback slot 36 as a whole and WO90265 remain **IN_PROGRESS / CANDIDATE_ONLY** pending cross-ledger reconciliation and remaining global bounds.
+
+### Callback call structure
+
+The callback root at 0x3C478 reaches these three final helper paths in sequence:
+- 0x3C4C4 → sub_4110C, which calls sub_40F18, sub_40C84 and sub_40790 before BRA to loc_41016.
+- 0x3C4CA → sub_4128A, which calls sub_411FC then branches to loc_4122C.
+- 0x3C4D0 → loc_411E4, which branches to loc_41180.
+
+The sub_4128A path returns from loc_4122C at 0x41286. The separate sub_412B8 function is not a callee in this path and is not included in the V17 census.
+
+### Exact external store inventory
+
+The ledger contains **53 direct external store PCs**:
+- **sub_4110C path: 47 stores** — 29 byte and 18 UWORD. sub_40790 contributes 29; sub_40C84 contributes 8; sub_40F18 contributes 7; loc_41016 contributes 3.
+- **sub_4128A path: 5 stores** — all UWORD, one in sub_411FC and four in loc_4122C.
+- **loc_411E4 path: 1 store** — UWORD at 0x411DE, effective destination FFFF2742–FFFF2743.
+
+The ledger additionally includes one unique conditional helper-store candidate:
+- 0x21B78, U32 at FFFF983C–FFFF983F, from sub_21AC0 reached by sub_40790 call 0x40AAA. The caller obtains R0 from U16[FFFF859C+0x10] = U16[FFFF85AC] and zero-extends it. The helper's marker-store branch is entered only when R0==0. The destination itself is a fixed literal address; the candidate status is solely about whether the runtime guard is satisfied.
+
+**Total counted source PCs:** 54 (53 direct stores + 1 conditional helper-store candidate). **0/54** effective spans intersect FFFF84EA, FFFF8494, FFFF119C–FFFF11A3 or FFFF1D3E–FFFF1D3F.
+
+### Material address/flow correction
+
+Two inherited FFFF1028 references are incorrect for the exact opcodes:
+- 0x41196 (85 2A) is mov.w @(disp,R2),R0, with R2=FFFF1000. Encoded displacement 0x0A is word-scaled to byte offset 0x14, so the read is UWORD FFFF1014.
+- 0x41204 (85 5A) is the corresponding read with R5=FFFF1000; it also resolves to UWORD FFFF1014.
+
+The LST's displayed immediate displacement is already byte-scaled. Adding 0x14 once gives FFFF1014; multiplying the displayed value by two again creates the incorrect FFFF1028 address. Retain the exact opcode-byte and register-base derivation, not the stale double-scaled annotation.
+
+At 0x411DE, the FFFF2742–FFFF2743 UWORD store occurs before RTS at 0x411E0. The RTS delay-slot instruction is 0x411E2 (lds.l @r15+,macl); the store is not itself a delay-slot operation.
+
+### Bounded exclusions and limitations
+
+- sub_412B8 is not reached from sub_4128A: it is a separate function reached via another caller; no sub_412B8 store is attributed to this callback path.
+- The sub_21AC0 marker store is not assumed to occur unconditionally; it is one guarded candidate tied to U16[FFFF85AC].
+- Stack-relative prologues, spills, and local stores are omitted from the absolute external-store inventory. No absolute SP high-water mark is available to prove whether any stack slot aliases a tracked RAM window.
+- Static conditional branch limbs are included; general runtime guard feasibility is not solved. This V17 result is limited to these three helper paths and does not close slot 36 as a whole.
+- Readable TSV SHA-256 90f29adcee09c2439ba17df0ceb43f69124327a925e37874c4b5dab9d97367eb; gzip SHA-256 fea02ec4560e4e139daaf21baf4e14e5276bffbde8f9631759cb8926a2fdd9e2; Base64 mirror SHA-256 c12ba18557a48af50ced7a7b6621c50bd4c9e4bfe2f2c15a1ec5ee27d12bea51.
+- Pinned listing SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549. Population B remains 158 with one exact A/B witness and 157/158 residual. No XML/ROM/LST/A2L/tools/Findings or protected project inputs changed.
+
+**Next discriminator:** build a single exact slot-36 store-PC union across the V8/V9 fixed-store ledgers and V11–V17 callback-root ledgers, deduplicate by instruction PC but preserve alternate-PC writes, compare against the corrected global xref, and surface any remaining reachable store PCs. Do not turn helper-local 0-hit results into a slot-wide negative.
