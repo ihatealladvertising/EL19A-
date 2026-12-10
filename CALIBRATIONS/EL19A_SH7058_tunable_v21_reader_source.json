@@ -1638,9 +1638,9 @@
   ],
   "validation": {
     "workflow_path": ".github/workflows/el19a-tunable-validation.yml",
-    "workflow_scope": "V8-V20",
+    "workflow_scope": "V8-V21",
     "required_target": "VERSA f501.bin",
-    "required_result": "xml-audit errors=0, swapped=0, unresolved=0, duplicate_axis_name=0, valid=True; RomRaider exporter regression 27/27; work-order registry validation pass",
+    "required_result": "V8-V21 target XML audits against pinned VERSA f501.bin must report errors=0, swapped=0, unresolved=0, duplicate_axis_name=0, valid=True; V21 exporter regression 27/27 and work-order registry validation pass.",
     "retained_progress_checkpoint": {
       "authority": "main",
       "work_orders": {
@@ -1684,10 +1684,39 @@
       "artifact_name": "el19a-v20-xml-audit"
     },
     "v21_validation": {
-      "status": "PENDING_CI",
+      "status": "CI_VALIDATED",
+      "workflow_path": ".github/workflows/el19a-tunable-validation.yml",
+      "workflow_run_id": 48651610957,
+      "workflow_head_sha": "a086645c8f7475af80196bc43ba0a23c004b8543",
+      "workflow_conclusion": "success",
       "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v21.xml",
-      "xml_sha256_blob_pending": true,
-      "required": "Pinned-ROM xml-audit errors=0, swapped=0, unresolved=0, duplicate_axis_name=0, valid=True; exporter regression and registry validation pass"
+      "xml_blob_sha1": "a1ca96459a5a917c4e37c00214011d9ffdba3e0f",
+      "xml_sha256": "53758f390e29444efced5058fc6d00f506350d3433424d809e21aa3882100e47",
+      "reader_source_blob_sha1": "c063763fe42686e3bddb961dea631aefb19bf64c",
+      "xml_audit": {
+        "valid": true,
+        "error_count": 0,
+        "swapped": 0,
+        "unresolved": 0,
+        "duplicate_axis_name": 0,
+        "table_count": 362,
+        "axis_count": 372,
+        "orientation_consistent": 140,
+        "orientation_unverified": 222,
+        "warning_count": 163,
+        "unavailable_count": 0,
+        "axis_monotonic_count": 193,
+        "axis_non_monotonic_count": 0,
+        "flat_table_count": 144,
+        "pointer_like_table_count": 18
+      },
+      "exporter_regression": "PASS — 27/27 tests",
+      "work_order_registry": "PASS",
+      "audit_artifact_id": 16457818871,
+      "caveats": [
+        "The 222 unverified orientations are static-grid/no-storage observations; the audit reports zero unresolved and zero swapped observations.",
+        "Warnings are diagnostics (163) and not audit errors."
+      ]
     }
   },
   "static_grid_observations": [
