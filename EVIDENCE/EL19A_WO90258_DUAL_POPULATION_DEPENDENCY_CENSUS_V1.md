@@ -1,49 +1,36 @@
-# WO90258 — Dual-population dependency census V1 (Population A primary, Population B reconciliation)
+# WO90258 — Dual-population dependency census (Population A primary, Population B reconciliation)
 
-**Status:** IN_PROGRESS — Population B complete; Population A partial (4-sink envelope). This document does not close WO90258 or parent WO90232 and makes no whole-ECU completeness claim.
+**Status:** IN_PROGRESS — Population B complete within its fixed 158-axis denominator; Population A partial (6-sink envelope, 143 input/dependency rows, 35 reachable ROM/literal sources). No whole-ECU completeness claim.
 
-## Pins
+## Population A — sink-first discovery
 
-- Target: `VERSA f501.bin` / FID `8CMCKRN5` / SH7058 / big-endian / 1 MiB; ROM SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`.
-- Pinned LST SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549` (306,688 CODE instructions parsed).
-- Population B baseline (read-only): `CALIBRATIONS/EL19A_SH7058_tunable_v19.xml` + V19 reader-source JSON.
+Six roots cover ATU-II per-channel compare scheduling; ignition-driven channel-11 scheduling; Mode 01 PID 0x44 response; full Mode 01 PID dispatch; callback slot12 P1715/DTC slot90 update at FFFFA182..FFFFA184; and callback slot101 lookup-gated record-flag update at FFFFA29C. All six remain marked `PARTIAL_ROOT_CONFIRMED_INPUT_SET_INCOMPLETE`.
 
-## Population B — V19 158-axis reconciliation (complete within its denominator)
+### FFFF361C.bit2 provenance
 
-Denominator: 365 total axes = 275 raw (117 `[CONST]` + **158 active**) + 90 physical.
+The P1715-compatible `sub_B38B2` path reads FFFF361C.bit2; it must be clear for the event-0x4A60 sentinel writes. After the 122-entry callback loop, `sub_2245C` copies 18 bytes from FFFF3628..FFFF3639 to FFFF3616..FFFF3627; source+6 (FFFF362E) maps to FFFF361C.
 
-Artifacts: `EL19A_WO90258_V19_RAW_AXIS_QUERY_REGISTER_CENSUS_V1.md` (§6 extension) + `EL19A_WO90258_V19_QUERY_REGISTER_GROUPS_V1.tsv` + `EL19A_WO90258_V19_AXIS_CALLSITE_CENSUS_V1.tsv` (158 rows).
+Callback slot66 (0x21980 -> loc_5BE56) calls `sub_5A0BE` when RAM FFFF8CD3.bit7 is set. The helper sets FFFF362E.bit2 if FFFF99F0.bit7 is clear and any of seven state bytes (FFFF9884, FFFF9885, FFFF98B2, FFFF98B3, FFFF98B4, FFFF988C, FFFF988D) is >=0x0B; otherwise it clears bit2. Producers of those seven bytes, FFFF99F0.bit7 and RAM FFFF8CD3.bit7 remain unresolved. If the helper is skipped, the previous bit may persist. No freshness or physical-signal claim is made; RAM FFFF8CD3 differs from ROM 0x8CD3.
 
-Coverage (separate metric): 94 axes via reader-source observations, 40 via pinned-LST helper-family sweep only (434 callsites), 24 with no helper-family reader (static grids / sample-index / direct-index vectors). All 37 tracker zero-query observation callsites plus 10 sweep-only zero-query axes were resolved by manual LST reads (arg-derived, computed/clamped, stack-slot, indexed, chained) — zero unresolved. 79 distinct query RAM EAs traced; largest groups FFFF85A4 (×21), FFFF1000 (×12), FFFF84EA (×11), FFFF85A9 (×11), FFFF8494 (×8).
+Evidence: `EVIDENCE/EL19A_WO90232_FFFF361C_BIT2_PROVENANCE_V1.md`. Bounded path only; no global writer exclusion.
 
-Delegated groups now closed upstream and integrated: FFFF85A4 producer (WO90260), FFFF8494/8496 rolling pair (WO90261), FFFF857A producer (WO90259), PID-10 numerator (WO90257).
+## Population B — independent V19 inventory
 
-## Population A — consumer-derived sink inventory (primary, partial)
+The fixed denominator is 158 active non-[CONST] raw axes; 117 [CONST] and 90 physical axes are excluded under the baseline. The census classes are 94 OBS_READER_SOURCE, 40 SWEEP_ONLY and 24 NO_READER_FOUND. This is complete only within Population B and does not define Population A.
 
-Artifacts: `EL19A_WO90258_CONSUMER_SINK_INVENTORY_V1.tsv` (4 sink roots), `EL19A_WO90258_CONSUMER_INPUT_DEPENDENCY_MATRIX_V1.tsv` (73 input rows), `EL19A_WO90258_POPULATION_A_ROM_SOURCE_INVENTORY_V1.tsv` (24 ROM/literal sources), checkpoints V2/V3.
+## A/B reconciliation
 
-Envelope: (1) ATU-II per-channel compare scheduling (`sub_28794`/`sub_4A784`/`sub_4A912`), (2) ignition-timing ATU-II channel-11 compare (`sub_27720`/`sub_470CC`), (3) Mode 01 PID 0x44 response, (4) full Mode 01 PID dispatch in `sub_B89FE` (43 PID blocks incl. staging blocks). Inputs include non-axis state, selectors, status bytes, indexed/computed RAM reads, hardware timer state, ROM scalars/thresholds, literal divisors and helper scaling — not only lookup queries.
+193 rows: 35 A sources and 158 B axes.
+- One exact match: table/data 0x0E904, axis 0x0FA62..0x0FA81 (16 UWORD BE), consumer 0x87C4E. Result passes through U16[FFFF23DA]/sub_223FC to compare 0x87CA4, gating the record update at FFFFA29C.
+- 34 A sources absent from B; one B axis has a discovered A consumer; 157 B axes remain residual in the six-sink envelope.
+- The old 0x093DA match was a table-start coincidence. Its coefficient block remains reachable from PA-SINK-0001, but the B row has no axis storage address and is not an axis match.
+- Cross-ROM identity for the 11 new sources is NOT_TESTED; variant differences did not drive discovery.
 
-Method limits: sink discovery so far targets peripheral-compare and diagnostic-buffer store idioms found by LST scan. Port writes, SCI output, ADC sampling triggers, interrupt/callback command sinks and DTC storage sinks are not yet enumerated; function-pointer/callback resolution beyond the traced snapshot/copy paths (WO90235–WO90244 lineage) remains a stated blind spot. Cross-ROM identity of the 24 ROM sources is NOT_TESTED (reachability established target-side only).
+## Four separate completion measures
 
-## A/B join — preliminary, current envelope
+1. **Consumer coverage:** incomplete; six roots identified, full target sink denominator unknown.
+2. **Input coverage:** partial; 143 dependencies recorded, all six sink roots still marked incomplete.
+3. **Provenance coverage:** partial; selected producers and copy aliases confirmed; upstream state/gate producers unresolved.
+4. **Inventory reconciliation:** partial; one exact extent/consumer match; broader A sink/source populations incomplete.
 
-`EL19A_WO90258_POPULATION_A_B_RECONCILIATION_V1.tsv` (182 rows, exact axis/table-start address join):
-
-- A→B matched: 1 (`0x093DA` parameter vector). A sources absent from B: 23 (scalar/threshold/literal objects, retained by reachability).
-- B axes with an A-envelope consumer: 0/158 yet — B maps/curves mostly feed software-state sinks outside the current A envelope. This is the principal join residual driving further sink discovery, not evidence B axes are dead.
-- Classification (a)–(g) per WO90258 §C.11–12 is represented row-wise; indirect/conditional sources are flagged in matrix guard/provenance fields.
-
-## Completion claims (kept separate)
-
-1. **Within enumerated A envelope:** 4 sinks, 73 inputs, 24 ROM sources inventoried with per-input dispositions; named residuals are the unresolved producers and GBR-frame inputs listed in the matrix.
-2. **For the 158-object B cohort:** complete per-axis/per-callsite census with zero unresolved zero-query callsites.
-3. **Broader ECU/system coverage:** not claimed. Sink denominator is not established; A/B join is preliminary.
-
-## Next actions
-
-1. Expand A sink discovery (SCI, ports, remaining ATU-II channels, callback/interrupt command state, DTC/freeze storage).
-2. Resolve `sub_B89FE` caller GBR frame; trace staging-block downstream handlers.
-3. Re-run join per tranche with extent-aware matching; only then consider source-specific follow-up WOs for concrete unresolved dependencies.
-
-No XML/ROM/LST/reader-source/manifest changes. WO90247 untouched. WO90258 and WO90232 remain IN_PROGRESS.
+Continue sink-first expansion across SCI, ports/PFC, remaining ATU-II/ADC paths, interrupt/callback command state and DTC/freeze-frame storage. Do not close WO90258 or claim whole-ECU coverage. Population B remains 158. No XML, reader-source, ROM, LST, A2L, scanner, manifest, Findings or denominator changes.
