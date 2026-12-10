@@ -610,3 +610,18 @@ The 0x3F44E store is FFFF1054+0x3DE=FFFF1432. The 0x3F3D8 RTS-delay-slot store i
 - Source listing SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549. No XML/ROM/LST/A2L/tool/Findings or Population B denominator changes; the 158-row population and 157/158 residual remain unchanged.
 
 **Next discriminator:** proceed in slot-36 call order through sub_3E2D2/sub_3D9FC/sub_3E30C/sub_3E390, then sub_401E2/sub_4035C and the sub_4110C/sub_4128A tail. Their caller and descendant stores must be enumerated before assigning a slot-wide disposition.
+
+
+## Continuation V12 — 2026-12-10: slot-36 sub_3E30C/sub_3E390 fixed-store trace
+
+**Disposition:** two leaf helper paths bounded for their own external stores; slot 36 remains **IN_PROGRESS / CANDIDATE_ONLY**.
+
+- Callback slot 36 (pointer cell 0x21908, entry 0x3C478) calls sub_3E30C at 0x3C486 and sub_3E390 at 0x3C48E.
+- sub_3E30C loads GBR=FFFF1E6E. Store PCs 0x3E364, 0x3E36A and 0x3E370 all update byte FFFF1E73. PC 0x3E36A is the delay-slot RMW of BRA at 0x3E368. The other two are conditional alternate arms.
+- sub_3E390 loads GBR=FFFF1D7C. PC 0x3E3AE performs OR.B #0x10 at FFFF1D7C in the delay slot of BRA at 0x3E3AC; PC 0x3E3B2 performs AND.B #0xEF at that same byte on the alternate arm.
+- All five sites are byte-width updates; none intersects FFFF84EA, FFFF8494, FFFF119C–FFFF11A3 or FFFF1D3E–FFFF1D3F. The FFFF1D7C destination is 0x3D bytes above the end of the FFFF1D3E–FFFF1D3F window and does not overlap it.
+- Both reviewed helper bodies are leaf routines for the relevant paths; there are no deeper calls from these two function bodies. This does not resolve the separate sub_3E2D2/sub_3DB16/loc_3DD50 continuation or sub_3D9FC descendants.
+- Evidence: EVIDENCE/EL19A_WO90265_CALLBACK_SLOT36_SUB3E30C_SUB3E390_STORE_TRACE_V1.tsv.gz.b64; 5 rows, decoded TSV SHA-256 4da9a7834451a1b8da2e90e117411139cd0ea5c420b95109ebd857bec91e3d63; gzip SHA-256 7eb5e271cb85deb283535fdc852ec5db45d2abbcdcb01bb8d981454413bdf36f.
+- No ROM/LST/XML/A2L/tools/Findings or protected project inputs changed. Population B remains 158 with one exact witness and 157/158 residual.
+
+**Next discriminator:** analyze sub_3E2D2 → sub_3DB16 and the loc_3DD50 continuation through loc_3E292, followed by the sub_3D9FC → sub_3C590/sub_3D4DA descendants. Preserve all fixed and indexed stores by exact span and width; do not issue a slot-wide exclusion yet.
