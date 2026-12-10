@@ -26,7 +26,7 @@
   },
   "output": {
     "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v21.xml",
-    "git_blob_sha1": "a61a24f938412156526e8e6127fb4d871497a0b5",
+    "git_blob_sha1": "a1ca96459a5a917c4e37c00214011d9ffdba3e0f",
     "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v21_reader_source.json",
     "reader_source_git_blob_sha1": "c063763fe42686e3bddb961dea631aefb19bf64c",
     "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v21_manifest.md",
@@ -78,11 +78,13 @@
     "conditional_flat_family": "six 0x4D vectors remain [CONST]/flat and quarantined"
   },
   "validation": {
-    "status": "PENDING_CI",
+    "status": "PENDING_CI_AFTER_XML_ESCAPE_FIX",
     "required": {
       "xml_audit": "valid=True; errors=0; swapped=0; unresolved=0; duplicate_axis_name=0",
       "exporter_regression": "pass",
       "work_order_registry": "pass"
-    }
+    },
+    "workflow_run_id": null,
+    "workflow_head_sha": null
   }
 }
