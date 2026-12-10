@@ -1,0 +1,14 @@
+## Checkpoint — 2026-12-10: slot-36 sub_4110C / sub_4128A / tail-store census V17
+
+Technical trace complete for the three remaining slot-36 direct paths; WO90265 remains IN_PROGRESS.
+
+- 0x3C4C4 enters sub_4110C: it calls sub_40F18, sub_40C84 and sub_40790, then reaches loc_41016.
+- 0x3C4CA enters sub_4128A: it calls sub_411FC and then loc_4122C.
+- 0x3C4D0 tail-jumps through loc_411E4 to loc_41180.
+- The added ledger contains 54 unique external store PCs: 29 in sub_40790, one conditional sub_21AC0 marker write, eight in sub_40C84, seven in sub_40F18, three in loc_41016, one in loc_41180, one in sub_411FC and four in loc_4122C.
+- Exact effective spans produce 0/54 intersections with FFFF84EA, FFFF8494, FFFF119C–FFFF11A3 and FFFF1D3E–FFFF1D3F.
+- The only conditional nested helper write is 0x21B78 → FFFF983C–FFFF983F when R0==0 at the sub_21AC0 call at 0x40AAA; its R0 source is U16[FFFF85AC]. The earlier 0x40A86 sub_21AC0 call receives R0=0x19 and does not take the marker branch; the 0x40A6A sub_21BE4 call receives R0=0xC80.
+- Stack-local stores remain outside the external-RAM ledger because no absolute SP/high-water bound was established. Conditional branch feasibility is not proven.
+- TSV SHA-256 a2e747fd094583619acdd4ada630de80b625b0e43454099862453062b9f062ca; gzip SHA-256 eadde339a0c3954e51a06ec8ac2576ab69ae4c29dff27daf389a486b636e810f; Base64 mirror SHA-256 e240f69ad6941756fe307eb5a1445fc96fcc7481de0b8f1a7efd4f98e8ea33e8.
+- Population B remains 158; one exact A/B witness and 157/158 residual remain unchanged. No XML/ROM/LST/A2L/tools/Findings/WO90258/WO90233/denominator changes.
+- Main was refreshed at 15765bf944ac2457f89e41a498ea286b810085a0 but the integration gate was actively LOCKED for WO90232 with an incompatible allowlist; V17 has therefore not been committed or read back from main.
