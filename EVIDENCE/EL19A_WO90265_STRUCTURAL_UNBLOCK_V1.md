@@ -302,3 +302,70 @@ The existing EL19A_WO90265_CALLBACK_122_POPULATION_V1.tsv remains the V3 callbac
 - No XML, ROM, LST, A2L, tool, Findings, WO90258, WO90233, physical-signal interpretation, or Population B denominator changes.
 
 **WO90265 remains IN_PROGRESS.** Next work remains register/stack-state effective-address propagation for computed stores, expansion of the Population A source/sink envelope, and fixed-denominator 158-row A/B reconciliation.
+
+
+## Continuation V5 — 2026-12-10: callback slot 57 computed-store destination closure
+
+**Status remains IN_PROGRESS.** This is the callback-local data-store follow-through after the V4 regeneration of all 122 control-flow roots. Scope here is one-based callback slot 57: table entry 0x2195C → 0x56B38 (`loc_56B38` / `sub_56AAA`). It closes the address interpretation of the local `@(r0,r15)` population and the register-based writes in this callback; it does not claim a global data-store fixpoint for all 122 callbacks.
+
+### Stack-frame indexed stores
+
+The callback prologue at 0x56B3C pushes r8–r14, PR, MACL and GBR, then sets GBR=FFFF8B64 and allocates exactly 0x78 bytes at 0x56B54. Its epilogue releases the same 0x78 bytes. All **23** `mov.* reg,@(r0,r15)` stores in this callback load R0 with a fixed frame offset; the destinations are:
+
+| PC | Frame offset | Width | PC | Frame offset | Width |
+|---|---:|---|---|---:|---|
+| 0x571A2 | +0x40 | long | 0x572FA | +0x24 | word |
+| 0x57316 | +0x28 | word | 0x5736A | +0x2C | word |
+| 0x574C6 | +0x30 | word | 0x57578 | +0x34 | byte |
+| 0x575AC | +0x38 | byte | 0x5770C | +0x44 | long |
+| 0x57872 | +0x3C | word | 0x578E6 | +0x50 | long |
+| 0x578EE | +0x54 | word | 0x57952 | +0x50 | long |
+| 0x5795E | +0x54 | word | 0x57964 | +0x58 | long |
+| 0x5796A | +0x5C | long | 0x57970 | +0x4C | long |
+| 0x57984 | +0x60 | word | 0x579AA | +0x64 | word |
+| 0x57BAC | +0x68 | long | 0x57BC0 | +0x6C | long |
+| 0x57BF2 | +0x70 | word | 0x57C06 | +0x74 | word |
+| 0x57D86 | +0x48 | long |  |  |  |
+
+All 23 fall within the allocated local frame [SP+0x00, SP+0x77]. They are stack-local field/temporary writes, not unbounded data-pointer stores. Their *absolute* addresses still depend on the run-time SP; absent an independently bounded stack high-water interval, this result does not claim an absolute stack-vs-global-RAM interval exclusion.
+
+### Non-stack computed-address writes
+
+The remaining indexed/direct register-base write sites resolve to fixed base-plus-offset or fixed pointer addresses. The complete per-PC trace is published in `EVIDENCE/EL19A_WO90265_CALLBACK_SLOT57_COMPUTED_STORE_TRACE_V1.tsv` (one row per store PC; stack-local rows retained separately).
+
+| Base | Resolved write offsets | Blocker-window result |
+|---|---|---|
+| FFFF1054 | +000, +002, +004, +006, +050, +090, +092, +094, +096, +0EC, +0EE, +110, +111, +196, +198, +1C4, +2E8, +302, +304, +376, +378, +38F, +390, +3EF, +420, +422, +534, +536, +62E, +630, +634, +638, +63E, +640, +642, +644, +6BA, +6BC, +6BE, +6C0, +6C2, +6C4, +6C6, +6C8 | **No** store uses +0x148..+0x14F (the FFFF119C..FFFF11A3 window). |
+| FFFF1D12 | +0x30 (PCs 0x56D0C, 0x56D28) | No hit at +0x2C/+0x2D (FFFF1D3E/FFFF1D3F). |
+| FFFF1D99 | +0x09 (0x57D36), +0x12 (0x56C64), +0x76 (0x56C10) | No blocker-window hit. |
+| FFFF34C1 | +0x25 (0x56C34), +0x82 (0x57D64/0x57D7A) | No blocker-window hit. |
+| FFFF2150 | +0x286 (0x56BDA), +0x288 (0x56BE8) | No blocker-window hit. |
+| FFFF1D80 / FFFF1D7C | Direct byte stores at 0x56C54 / 0x57DB4 respectively | No blocker-window hit. |
+| GBR=FFFF8B64 | +0xED + index 0; 0x56E80 and 0x56E82 are mutually exclusive alternatives | Both alternatives address FFFF8C51. |
+
+**R10 correction:** no store instruction in `sub_56AAA` uses R10 as a memory base. The `@(r0,r10)` instructions at 0x56BF8/0x56C1C are reads. Later R10 values are arithmetic payloads; in particular, the GBR-derived sum at 0x57BBC is stored to the fixed FFFF1054+0x638 = FFFF168C destination (and copied to local SP+0x6C), not used as a write address. The 0x57BB4/0x57BC4/0x57BD4/0x57BE4 stores use R11=FFFF1054 and fixed offsets +0x634/+0x638/+0x642/+0x644.
+
+**Pointer-base corrections:** 0x57D64 and 0x57D7A both target FFFF34C1+0x82 = FFFF3543 on alternative paths. The distinct direct store at 0x57DB4 targets FFFF1D7C. At 0x56E80/0x56E82, R6 starts at zero and R9 is set to one before the loop; only index zero executes, so the alternative stores both target FFFF8B64+0xED = FFFF8C51 (not a second byte at +0xEE).
+
+### Indirect calls and dynamic-table distinction
+
+The 33 slot-57 indirect call PCs left unresolved in the V2 callback row are not dynamic code-table dispatches. Backward reaching definitions show that the relevant stack slots are literal-seeded: [SP+0x08] receives sub_21BE4 at 0x56CDC or 0x56D2A (the two assignment branches), and [SP+0x20] receives sub_21AC0 at 0x571EA. The 33 sites divide into four calls through the [SP+0x08] helper pointer (0x56EEE, 0x56F18, 0x56F86, 0x56FAE) and 29 calls through the [SP+0x20] / literal-seeded sub_21AC0 pointer. V4 subsequently regenerated all 122 callback roots with zero unresolved indirect-transfer encounters; this V5 note supplies the local store-address consequence, not a new CFG count.
+
+The four ROM switch dispatches at 0x220D6, 0x22196, 0x2227A and 0x42112 are likewise bounded control-flow dispatches, not stores through data pointers. Their selector domains and relative ROM table spans are recorded in V4: 32 byte-offset entries for the first two, 32 word-offset entries for 0x2227A, and 12 word-offset entries for 0x42112.
+
+### Four target-window checks
+
+| Target window | Slot-57 result |
+|---|---|
+| FFFF84EA | No computed/direct write found in this callback trace. |
+| FFFF8494 | Read sites are present (including 0x56B60 and 0x572A8); no write destination resolves here. |
+| FFFF119C–FFFF11A3 | No FFFF1054-relative store at +0x148..+0x14F. |
+| FFFF1D3E–FFFF1D3F | FFFF1D12 stores resolve to +0x30 (FFFF1D42), not +0x2C/+0x2D. |
+
+### Disposition and residual boundary
+
+- **Callback slot 57 computed-store review: BOUNDED COMPLETE** for the recovered `sub_56AAA` path and its resolved helper calls. The 23 `@(r0,r15)` candidates are local-frame writes; every non-stack indexed/direct store in this trace resolves to a fixed target above; the 33 former unresolved call sites resolve to two fixed arithmetic helpers.
+- This is **not** a global computed-data-pointer exclusion for all 122 callbacks. Stack absolute aliasing is not interval-joinable without a proven SP high-water bound; other callback roots may have distinct computed-store patterns. V4's zero unresolved control transfers does not by itself prove all register-derived data-store destinations.
+- The fixed Population B denominator remains 158 and the partial Population A/B result remains one exact axis-extent match (0x0FA62..0x0FA81), with 157/158 rows residual. No XML, ROM, LST, A2L, tools, Findings, WO90258 or WO90233 changes.
+
+**WO90265 remains IN_PROGRESS.** Next global discriminator: run the same register/stack-state effective-address procedure over the remaining callback-root store candidates, prioritizing stores whose address operand is a live register value or table-loaded pointer rather than a fixed literal displacement.
