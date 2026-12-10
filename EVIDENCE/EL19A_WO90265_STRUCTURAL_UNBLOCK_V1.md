@@ -142,3 +142,80 @@ The previous apparent `0x093DA` collision is not a valid axis match: the B row i
 4. Retain the 158-axis denominator and leave WO90265 / WO90258 **IN_PROGRESS**.
 
 No XML, ROM, LST, A2L, reader-source, calibration manifest, tooling, Findings or Population B source files were changed.
+
+
+---
+
+## Continuation V3 — 2026-12-10: stack-derived indirect callee, computed destinations, and exact axis witness
+
+**Status remains IN_PROGRESS.** This continuation resolves the final manually reviewed indirect target identity on the sub_86D9C path, propagates the associated invocation state into its callee, records the bounded computed-store destinations, and adds one exact Population A source/Population B axis witness. The callback CFG aggregates have **not** been regenerated across all 122 roots, and the computed-destination census is still not globally complete.
+
+### Exact origin of the stack-local indirect pointer
+
+The call at 0x87EB6 in sub_86D9C loads its callee from [SP+0x80]. That slot is explicitly initialized on this path:
+
+- 0x87E28: r2 = U32[0x8808C] = 0x000A6E1C.
+- 0x87E3A–0x87E42: r0=0x80; the mov.l r2,@(r0,r15) at 0x87E42 is the delay-slot instruction of bt/s and executes on both outcomes. Therefore U32[SP+0x80] = 0x000A6E1C.
+- 0x87EB0–0x87EB6: the function reloads that slot into r2 and executes jsr @r2.
+
+Thus the indirect target is **0x000A6E1C = sub_A6E1C**. This supplies the final manual target-identity overlay: the former 173 unique unresolved indirect PCs / 515 callback-context encounters now have identities recorded for **173/173 PCs and 515/515 encounters**. These are manually recovered identities; the V2 aggregate CFG figures remain historical and have not been machine-regenerated. This does not claim all 122 callback CFGs or run-time branch feasibility are complete.
+
+### Correct invocation state: I VECT1 is zero, not a sentinel
+
+The parent at 0x86BC0 calls sub_86D9C with r4 = IVEСT1; IVEСT1 is the label at ROM address 0x00000000. It is **not** 0xFFFFFFFF. The callee stages r4 at [SP] (0x86DC0), then loads it into r13 at 0x87ADA. No intervening instruction changes r13 before the tst r13,r13 at 0x87E54, so r13=0. The bf/s at 0x87E90 is consequently not taken (T=1); its delay slot still executes. The path sets r4=0xB8 at 0x87E94 and calls sub_A6E1C at 0x87EB6 with **r4=0xB8**. The earlier 0xFFFFFFFF / immediate-return interpretation is withdrawn.
+
+For r4=0xB8, sub_A6E1C avoids its special 0xFFFFFFFF/0xA3/0xA4/0xA1/0xA2 cases and follows its generic record path. Its record base is:
+
+FFFFA074 + 3 × 0xB8 = FFFFA29C.
+
+The only nested callee on this invocation is sub_227E4 at 0xA6E6A. It reads bit 1 of FFFFA29E, returns a predicate, has no nested calls, and performs no stores. The sub_A6E1C writes are bounded below.
+
+### Computed effective-address stores recovered on this callback path
+
+| PC | Effective address | Width | Derivation / condition |
+|---|---:|---:|---|
+| 0x87C68 | FFFF2715 | byte | r13=0; address is FFFF2150 + (0x5D4 - 0x0F); stores the sub_22FD8 result. This occurs before the later 0x87CA8 branch gate. |
+| 0x87E30 | FFFFB5EC | byte | r6=FFFFB5E6, store at offset +6; ORs bit 0x20. On the branch through 0x87E28. |
+| 0x87E34 | FFFF34C6 | byte | GBR=FFFF3454, displacement +0x72; ORs bit 7. |
+| 0x87E5C | FFFFA702 | word | [SP+0xAC]=0; FFFFA378 + 0x38A. |
+| 0x87E70 | FFFFAF5A | word | [SP+0xAC]=0; FFFFA378 + 0xBE2. |
+| 0x87E92 (delay slot) | FFFFAF5E | word | [SP+0xAC]=0; FFFFA378 + 0xBE6; delay-slot store executes even though the 0x87E90 branch is not taken. |
+
+The later stores are on the conditionally entered 0x87CA8 → 0x87E28 path (the comparison uses computed r5 against U16[0x922E]). The addresses above are exact for the traced state; this is not a proof that the branch is taken at run time.
+
+The generic sub_A6E1C(r4=0xB8) continuation adds three record-byte stores:
+
+| PC | Effective address | Width | Bounded effect |
+|---|---:|---:|---|
+| 0xA6E6C | FFFFA29E | byte | Clears bit 0; delay slot of the sub_227E4 call. |
+| 0xA6E82 | FFFFA29D | byte | Conditionally sets bit 2 when the helper predicate reports bit 1 clear in FFFFA29E. |
+| 0xA6EA2 (delay slot) | FFFFA29E | byte | Conditionally clears bit 6 when it was set. |
+
+The longword store at 0x87E42 writes the local stack slot SP+0x80; it is recorded as the indirect-target origin, **not** as an external RAM sink. The six callback stores plus three callee stores above are the newly resolved path-specific destinations added to the writer ledger. They do not intersect the four checked blocker windows; this bounded result does not exclude other computed or indirect writers elsewhere in the 122 callbacks.
+
+### Exact Population A / Population B witness from the same callback
+
+At lookup callsite 0x87C4E, the callback supplies:
+
+- r4 = 0x0E904: curve/data base.
+- r5 = 0x0FA62: axis base.
+- r6 = U16[FFFF2724]: query value (reached from FFFF2150 + 0x5D4, with the staged [SP+0xAC]=0).
+
+sub_22FD8 calls sub_2340C using axis start offset 0x1E. The helper scans UWORD entries at offsets 0x1E, 0x1C, …, 0x00, proving a 16-element axis extent **[0x0FA62, 0x0FA81]**. The data interpolation reads are bounded to **0x0E904..0x0E914**; sub_231C8 performs endpoint interpolation.
+
+This is an exact target-side witness corresponding to the fixed Population B row:
+- table 0x0E904, existing label Barometric Pressure Correction Curve [SH7058-CONSENSUS];
+- Y axis 0x0FA62, Raw_UWORD;
+- reader/callsite 0x87C4E;
+- census disposition OBS_READER_SOURCE+MANUAL_RESOLVED.
+
+The Population A extent envelope therefore gains one demonstrated axis source, 0x0FA62..0x0FA81. Against the unchanged 158 B rows, the refreshed extent reconciliation is **1 exact match**: 94/95 address-backed B rows remain without a demonstrated A extent match, and 63 rows still lack explicit storage addresses and cannot be extent-joined. **157/158 rows remain residual** in this partial envelope. The earlier zero-overlap result is superseded by this one exact witness; the unrelated 0x093DA table-address coincidence remains excluded.
+
+### Disposition and limits
+
+- WO90265 remains **IN_PROGRESS**. This is a targeted path closure, not completion of the full computed-destination census or all callback CFGs.
+- Callback slot **101** (zero-based 100; entry 0x21A0C → 0x70788) now carries the exact stack-derived 0x87EB6 → sub_A6E1C target and r4=0xB8 invocation annotation. Existing per-root CFG counts were not altered.
+- The writer ledger retains its 215 original base-rooted rows and adds 9 separately labelled computed-path stores (224 rows total; 215 base-rooted + 9 derived).
+- The source inventory's prior 24 rows are preserved as-is; this report adds the new axis witness as a continuation finding rather than editing WO90258-owned inventory.
+- No XML, ROM, LST, A2L, tool, Findings, Population B denominator, or WO90258/WO90233 record was changed.
+- Remaining discriminator: regenerate all 122 callback closures reproducibly with the recovered target overlay; continue register/stack-state destination propagation beyond this branch and its callee; expand Population A sink/source inventory and rerun the unchanged 158-row extent join.
