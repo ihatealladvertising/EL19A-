@@ -1,4 +1,12 @@
 **Integrator:** ChatGPT — publish WO90232 P1715 snapshot-source writer reconciliation V1
+**Purpose:** UNLOCKED — published supplemental snapshot-source and writer/gate reconciliation for the P1715 callback sink. It distinguishes two pinned-ROM-suppressed formula writers from the one target-compatible event-0x4A60 sentinel path; FFFF858A has identified consumers but no direct literal writer in the bounded scan. The report/matrix and WO90232 checkpoint were fetched/read back from main. WO90232 remains IN_PROGRESS. WO90258 and WO90265 files, DTC indexes, Population B denominator 158, calibration XML/reader-source, ROM and LST were not modified.
+**Evidence commit:** 8afbde7f051cb5c82dee2df8ba283b4ba5ecfdaa.
+**Evidence blobs:** report 2abf38d5fcd991f953ae1e4d4855615bccddb47d; 15-row matrix 126a7144e2e1019c4a9358b1273f73702934196f; WO90232 checkpoint cf082eb856ac73915bd9451248b719ca842690fe.
+**Readback:** report, matrix and WO90232 parent checkpoint fetched from main; gate pre-release was LOCKED under this exact WO90232 publication.
+**Lock released:** 2026-12-10 — bounded source-lineage package passed remote readback.
+**State:** UNLOCKED
+
+**Integrator:** ChatGPT — publish WO90232 P1715 snapshot-source writer reconciliation V1
 **Purpose:** LOCKED — publish one additive target-side query-source report, a compact producer/gate matrix, and a WO90232 checkpoint. Allowed changed paths: CONTROL/INTEGRATION_STATUS.md; CONTROL/WO90232.md; EVIDENCE/EL19A_WO90232_P1715_QUERY_SOURCE_LINEAGE_V1.md; EVIDENCE/EL19A_WO90232_P1715_QUERY_SOURCE_MATRIX_V1.tsv. No WO90258/WO90265 files, DTC indexes, ROM/LST, XML/reader-source/manifests, Population B denominator, protected work-order registry or other work-order files may change.
 **Lock acquired:** 2026-12-10 — refreshed main at 96b536f76cfa8bfe349a1d9012ff35d6768c7b9f; confirmed WO90232 remains IN_PROGRESS and claimed by ChatGPT, with the shared integration gate UNLOCKED. Scope is supplemental static-source lineage only; no calibration definition change.
 **State:** LOCKED
