@@ -1,0 +1,102 @@
+pc	instruction	base	resolved_offset	effective_destination	width	classification	evidence_note	blocker_window_result
+0x571A2	mov.l r2,@(r0,r15)	SP	+0x40	SP+0x40	long	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x572FA	mov.w r4,@(r0,r15)	SP	+0x24	SP+0x24	word	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x57316	mov.w r7,@(r0,r15)	SP	+0x28	SP+0x28	word	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x5736A	mov.w r13,@(r0,r15)	SP	+0x2C	SP+0x2C	word	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x574C6	mov.w r14,@(r0,r15)	SP	+0x30	SP+0x30	word	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x57578	mov.b r6,@(r0,r15)	SP	+0x34	SP+0x34	byte	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x575AC	mov.b r5,@(r0,r15)	SP	+0x38	SP+0x38	byte	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x5770C	mov.l r2,@(r0,r15)	SP	+0x44	SP+0x44	long	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x57872	mov.w r6,@(r0,r15)	SP	+0x3C	SP+0x3C	word	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x578E6	mov.l r11,@(r0,r15)	SP	+0x50	SP+0x50	long	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x578EE	mov.w r14,@(r0,r15)	SP	+0x54	SP+0x54	word	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x57952	mov.l r14,@(r0,r15)	SP	+0x50	SP+0x50	long	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x5795E	mov.w r2,@(r0,r15)	SP	+0x54	SP+0x54	word	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x57964	mov.l r2,@(r0,r15)	SP	+0x58	SP+0x58	long	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x5796A	mov.l r2,@(r0,r15)	SP	+0x5C	SP+0x5C	long	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x57970	mov.l r2,@(r0,r15)	SP	+0x4C	SP+0x4C	long	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x57984	mov.w r5,@(r0,r15)	SP	+0x60	SP+0x60	word	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x579AA	mov.w r6,@(r0,r15)	SP	+0x64	SP+0x64	word	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x57BAC	mov.l r1,@(r0,r15)	SP	+0x68	SP+0x68	long	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x57BC0	mov.l r10,@(r0,r15)	SP	+0x6C	SP+0x6C	long	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x57BF2	mov.w r2,@(r0,r15)	SP	+0x70	SP+0x70	word	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x57C06	mov.w r5,@(r0,r15)	SP	+0x74	SP+0x74	word	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x57D86	mov.l r13,@(r0,r15)	SP	+0x48	SP+0x48	long	STACK_FRAME_LOCAL	R0 is a fixed frame offset; local frame is [SP+0x00, SP+0x77].	ABSOLUTE_SP_NOT_STATICALLY_JOINABLE
+0x56B70	store base+R0	FFFF1054	+0x1C4	FFFF0x1218	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x56C9C	store base+R0	FFFF1054	+0x2E8	FFFF0x133C	byte	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x56D6E	store base+R0	FFFF1054	+0x38F	FFFF0x13E3	byte	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x56D8A	store base+R0	FFFF1054	+0x390	FFFF0x13E4	byte	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x56EFE	store base+R0	FFFF1054	+0x196	FFFF0x11EA	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x56F28	store base+R0	FFFF1054	+0x198	FFFF0x11EC	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x56F9A	store base+R0	FFFF1054	+0x0EC	FFFF0x1140	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x56FC4	store base+R0	FFFF1054	+0x0EE	FFFF0x1142	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x5711C	store base+R0	FFFF1054	+0x094	FFFF0x10E8	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57152	store base+R0	FFFF1054	+0x094	FFFF0x10E8	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57126	store base+R0	FFFF1054	+0x090	FFFF0x10E4	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x5715C	store base+R0	FFFF1054	+0x090	FFFF0x10E4	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x5712C	store base+R0	FFFF1054	+0x004	FFFF0x1058	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57160	store base+R0	FFFF1054	+0x004	FFFF0x1058	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57138	store base+R0	FFFF1054	+0x000	FFFF0x1054	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57164	store base+R0	FFFF1054	+0x000	FFFF0x1054	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x5713C	store base+R0	FFFF1054	+0x3EF	FFFF0x1443	byte	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x5716C	store base+R0	FFFF1054	+0x3EF	FFFF0x1443	byte	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57146	store base+R0	FFFF1054	+0x110	FFFF0x1164	byte	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57182	store base+R0	FFFF1054	+0x110	FFFF0x1164	byte	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x5728C	store base+R0	FFFF1054	+0x096	FFFF0x10EA	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x572C2	store base+R0	FFFF1054	+0x096	FFFF0x10EA	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57296	store base+R0	FFFF1054	+0x092	FFFF0x10E6	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x572CC	store base+R0	FFFF1054	+0x092	FFFF0x10E6	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x5729C	store base+R0	FFFF1054	+0x006	FFFF0x105A	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x572D0	store base+R0	FFFF1054	+0x006	FFFF0x105A	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x572A2	store base+R0	FFFF1054	+0x002	FFFF0x1056	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x572D4	store base+R0	FFFF1054	+0x002	FFFF0x1056	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x572AE	store base+R0	FFFF1054	+0x111	FFFF0x1165	byte	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x572EC	store base+R0	FFFF1054	+0x111	FFFF0x1165	byte	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57330	store base+R0	FFFF1054	+0x534	FFFF0x1588	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57344	store base+R0	FFFF1054	+0x534	FFFF0x1588	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57418	store base+R0	FFFF1054	+0x536	FFFF0x158A	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57422	store base+R0	FFFF1054	+0x536	FFFF0x158A	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57462	store base+R0	FFFF1054	+0x6BA	FFFF0x170E	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x5746C	store base+R0	FFFF1054	+0x6BA	FFFF0x170E	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x574AA	store base+R0	FFFF1054	+0x6BC	FFFF0x1710	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x574B4	store base+R0	FFFF1054	+0x6BC	FFFF0x1710	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x574CE	store base+R0	FFFF1054	+0x6BE	FFFF0x1712	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x574DE	store base+R0	FFFF1054	+0x6C0	FFFF0x1714	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x5750E	store base+R0	FFFF1054	+0x302	FFFF0x1356	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x5753A	store base+R0	FFFF1054	+0x304	FFFF0x1358	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x5755A	store base+R0	FFFF1054	+0x376	FFFF0x13CA	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57570	store base+R0	FFFF1054	+0x378	FFFF0x13CC	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x575C8	store base+R0	FFFF1054	+0x6C2	FFFF0x1716	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x575D0	store base+R0	FFFF1054	+0x6C4	FFFF0x1718	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x575D4	store base+R0	FFFF1054	+0x6C6	FFFF0x171A	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x575D8	store base+R0	FFFF1054	+0x6C8	FFFF0x171C	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57688	store base+R0	FFFF1054	+0x420	FFFF0x1474	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57692	store base+R0	FFFF1054	+0x420	FFFF0x1474	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x5774E	store base+R0	FFFF1054	+0x422	FFFF0x1476	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57758	store base+R0	FFFF1054	+0x422	FFFF0x1476	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57826	store base+R0	FFFF1054	+0x63E	FFFF0x1692	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x5783A	store base+R0	FFFF1054	+0x640	FFFF0x1694	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57936	store base+R0	FFFF1054	+0x62E	FFFF0x1682	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57956	store base+R0	FFFF1054	+0x62E	FFFF0x1682	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57A96	store base+R0	FFFF1054	+0x630	FFFF0x1684	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57AA2	store base+R0	FFFF1054	+0x630	FFFF0x1684	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57BB4	store base+R0	FFFF1054	+0x634	FFFF0x1688	long	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57BC4	store base+R0	FFFF1054	+0x638	FFFF0x168C	long	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57BD4	store base+R0	FFFF1054	+0x642	FFFF0x1696	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57BE4	store base+R0	FFFF1054	+0x644	FFFF0x1698	word	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x57DE8	store base+R0	FFFF1054	+0x050	FFFF0x10A4	byte	FIXED_BASE_PLUS_CONSTANT	Base pointer and R0 offset are established as fixed values on this callback path.	NO_OVERLAP_WITH_FFFF119C_11A3
+0x56BDA	mov.w r2,@(r0,r5)	FFFF2150	+0x286	FFFF23D6	word	BASE_PLUS_CONSTANT	R5 is literal-loaded FFFF2150; R0=0x286.	NO_OVERLAP_WITH_FFFF84EA_FFFF8494_FFFF119C_11A3_FFFF1D3E_3F
+0x56BE8	mov.w r6,@(r0,r5)	FFFF2150	+0x288	FFFF23D8	word	BASE_PLUS_CONSTANT	R5 is literal-loaded FFFF2150; R0=0x288.	NO_OVERLAP_WITH_FFFF84EA_FFFF8494_FFFF119C_11A3_FFFF1D3E_3F
+0x56C10	mov.b r6,@(r0,r12)	FFFF1D99	+0x76	FFFF1E0F	byte	BASE_PLUS_CONSTANT	R12 is literal-loaded FFFF1D99.	NO_OVERLAP_WITH_FFFF84EA_FFFF8494_FFFF119C_11A3_FFFF1D3E_3F
+0x56C34	mov.b r6,@(r0,r13)	FFFF34C1	+0x25	FFFF34E6	byte	BASE_PLUS_CONSTANT	R13 is literal-loaded FFFF34C1.	NO_OVERLAP_WITH_FFFF84EA_FFFF8494_FFFF119C_11A3_FFFF1D3E_3F
+0x56C54	mov.b r0,@r11	FFFF1D80	direct	FFFF1D80	byte	FIXED_POINTER_DIRECT	R11 is literal-loaded FFFF1D80.	NO_OVERLAP_WITH_FFFF84EA_FFFF8494_FFFF119C_11A3_FFFF1D3E_3F
+0x56C64	mov.b r2,@(r0,r12)	FFFF1D99	+0x12	FFFF1DAB	byte	BASE_PLUS_CONSTANT	R12 is literal-loaded FFFF1D99.	NO_OVERLAP_WITH_FFFF84EA_FFFF8494_FFFF119C_11A3_FFFF1D3E_3F
+0x56D0C	mov.w r6,@(r0,r14)	FFFF1D12	+0x30	FFFF1D42	word	BASE_PLUS_CONSTANT	R14 is literal-loaded FFFF1D12.	NO_OVERLAP_WITH_FFFF84EA_FFFF8494_FFFF119C_11A3_FFFF1D3E_3F
+0x56D28	mov.w r6,@(r0,r14)	FFFF1D12	+0x30	FFFF1D42	word	BASE_PLUS_CONSTANT	R14 is literal-loaded FFFF1D12; alternate branch writes same field.	NO_OVERLAP_WITH_FFFF84EA_FFFF8494_FFFF119C_11A3_FFFF1D3E_3F
+0x56E80	mov.b r14,@(r0,r2)	GBR=FFFF8B64	+0xED + 0	FFFF8C51	byte	GBR_RECORD_INDEX_BOUNDED	R0=R6=0; R9=1 bounds one loop iteration; mutually exclusive with 0x56E82.	NO_OVERLAP_WITH_FFFF84EA_FFFF8494_FFFF119C_11A3_FFFF1D3E_3F
+0x56E82	mov.b r12,@(r0,r2)	GBR=FFFF8B64	+0xED + 0	FFFF8C51	byte	GBR_RECORD_INDEX_BOUNDED	R0=R6=0; R9=1 bounds one loop iteration; mutually exclusive with 0x56E80.	NO_OVERLAP_WITH_FFFF84EA_FFFF8494_FFFF119C_11A3_FFFF1D3E_3F
+0x57D36	mov.b r0,@(9,r14)	FFFF1D99	+0x09	FFFF1DA2	byte	FIXED_BASE_PLUS_CONSTANT	R14 is loaded from stack slot SP+0x58, previously seeded with FFFF1D99.	NO_OVERLAP_WITH_FFFF84EA_FFFF8494_FFFF119C_11A3_FFFF1D3E_3F
+0x57D64	mov.b r2,@(r0,r14)	FFFF34C1	+0x82	FFFF3543	byte	FIXED_BASE_PLUS_CONSTANT	R14 is loaded from stack slot SP+0x5C, previously seeded with FFFF34C1.	NO_OVERLAP_WITH_FFFF84EA_FFFF8494_FFFF119C_11A3_FFFF1D3E_3F
+0x57D7A	mov.b r2,@(r0,r6)	FFFF34C1	+0x82	FFFF3543	byte	FIXED_BASE_PLUS_CONSTANT	R6 is loaded from stack slot SP+0x5C, previously seeded with FFFF34C1; alternate branch to 0x57D64.	NO_OVERLAP_WITH_FFFF84EA_FFFF8494_FFFF119C_11A3_FFFF1D3E_3F
+0x57DB4	mov.b r0,@r13	FFFF1D7C	direct	FFFF1D7C	byte	FIXED_POINTER_DIRECT	R13 is loaded from stack slot SP+0x4C, previously seeded with FFFF1D7C.	NO_OVERLAP_WITH_FFFF84EA_FFFF8494_FFFF119C_11A3_FFFF1D3E_3F
+0x57DE8	mov.b r6,@(r0,r2)	FFFF1054	+0x50	FFFF10A4	byte	FIXED_BASE_PLUS_CONSTANT	R2 is loaded from stack slot SP+0x50, previously seeded with FFFF1054; R0=0x50.	NO_OVERLAP_WITH_FFFF84EA_FFFF8494_FFFF119C_11A3_FFFF1D3E_3F
