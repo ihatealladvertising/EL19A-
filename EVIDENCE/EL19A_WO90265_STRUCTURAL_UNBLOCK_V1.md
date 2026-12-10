@@ -219,3 +219,86 @@ The Population A extent envelope therefore gains one demonstrated axis source, 0
 - The source inventory's prior 24 rows are preserved as-is; this report adds the new axis witness as a continuation finding rather than editing WO90258-owned inventory.
 - No XML, ROM, LST, A2L, tool, Findings, Population B denominator, or WO90258/WO90233 record was changed.
 - Remaining discriminator: regenerate all 122 callback closures reproducibly with the recovered target overlay; continue register/stack-state destination propagation beyond this branch and its callee; expand Population A sink/source inventory and rerun the unchanged 158-row extent join.
+
+
+---
+
+## Continuation V4 — 2026-12-10: regenerated 122-root callback-local CFG
+
+**Status remains IN_PROGRESS.** The callback-local static control-flow graph was regenerated from the pinned NEXT6_16 listing with recovered target identities applied before interprocedural traversal. V4 supersedes the V2 callback CFG counts and the V3 “identity overlay only” boundary. It does not complete the independent register-derived data-store destination census or Population A source/sink reconciliation.
+
+### Inputs and graph semantics
+
+- Target: VERSA f501.bin / FID 8CMCKRN5 / SH7058 / big-endian / 1 MiB.
+- Listing: EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst; SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549.
+- Roots: all 122 big-endian pointers from 0x2187C..0x21A60, rooted independently.
+- CFG rules: SH-2 delay slots explicit; both conditional outcomes represented; direct BSR target and post-return continuation represented; returns and unconditional branches terminate the relevant fallthrough; named, literal and recovered computed/stack indirect targets are traversed where the listing provides executable code. Ordinary sequential fallthrough is reconstructed from the listing's next-CODE-instruction relation and is omitted from the compact transfer-edge stream. The full per-root edge expansion retains fallthrough edges.
+- This is static reachability, not runtime path proof. Conditional predicates and hardware state are not solved.
+
+### Regenerated result
+
+| Measure | V2 baseline | V4 regenerated | Delta |
+|---|---:|---:|---:|
+| Callback roots | 122 | 122 | 0 |
+| Per-root instruction visits, overlaps retained | 337,620 | **338,635** | +1,015 |
+| Union of reachable instruction PCs | — | **198,040** | — |
+| Roots with indirect transfers | 95 | **95** | 0 |
+| Indirect-transfer encounters | 7,065 | **7,093** | +28 |
+| Unique indirect instruction PCs | 3,271 | **3,299** | +28 |
+| Resolved indirect encounters | 6,550 | **7,093** | +543 |
+| Unresolved indirect encounters | 515 | **0** | −515 |
+| Unique unresolved indirect PCs | 173 | **0** | −173 |
+| Direct branch operands without resolved targets | 2 | **0** | −2 |
+
+All **173/173** previously unmapped indirect instruction sites now have exact target identities. Their prior **515/515** root/site occurrences are covered; four bounded switch tables introduce 28 additional indirect encounters, also resolved. The regenerated per-root ledger reports zero unresolved indirect encounters for every one of the 122 roots.
+
+### Target-identity recovery
+
+The 173-site target set is resolved as follows:
+
+| Recovery class | Sites | Evidence |
+|---|---:|---|
+| Backward register/stack reaching definitions | 161 | Latest reaching register value or same-frame stack-slot producer |
+| Bounded local ROM switch tables | 4 | Four indexed dispatch instructions with finite table bounds |
+| Exact literal target with no CODE/DATA row in pinned listing | 6 | Target EA 0x224A0; explicit terminal leaves |
+| Exact literal target labelled DATA/.sdata | 1 | Target EA 0x497D8; explicit terminal leaf |
+| Stack-local pointer written in a branch delay slot | 1 | 0x87EB6 → sub_A6E1C, via [SP+0x80] written at 0x87E42 |
+| **Total** | **173** | **173 exact target identities; 0 unknown target EAs** |
+
+The four bounded switch cases are:
+
+- 0x220D6: 32 byte-offset entries at 0x220A0, target base 0x220EA, index domain 0..31.
+- 0x22196: 32 byte-offset entries at 0x22160, target base 0x221AA, index domain 0..31.
+- 0x2227A: 32 word-offset entries at 0x22220, target base 0x2238E, index domain 0..31.
+- 0x42112: 12 word-offset entries at 0x42118, PC-relative target base 0x42116, index domain 0..11.
+
+The stack-local final target is the corrected V3 finding: 0x87E42 always stores literal 0x000A6E1C into [SP+0x80] in the bt/s delay slot, and 0x87EB6 reloads it and calls sub_A6E1C with r4=0xB8. IVECT1 is ROM address zero. The prior 0xFFFFFFFF interpretation remains withdrawn.
+
+**Terminal target-body boundary:** six call sites (0x44610, 0x4B64E, 0x5A73A, 0x5A876, 0x953BA, 0x953EE) resolve to 0x224A0, for which the pinned listing has no CODE/DATA instruction row. One call (0x47C50) resolves to 0x497D8, which the pinned listing labels DATA/.sdata. These seven target EAs are known and retained as terminal graph leaves; they are not traversed as function bodies. Thus zero unresolved targets means no unknown indirect destination remains; it does not claim that these seven target bodies were recovered.
+
+### Published graph data
+
+The compressed repository artifacts are the authoritative machine-readable V4 products:
+
+| Artifact | Purpose | Bytes | SHA-256 |
+|---|---|---:|---|
+| EL19A_WO90265_CALLBACK_INDIRECT_TARGET_RESOLUTION_V1.tsv.gz | 173 unique target identities and root memberships | 5,403 | 515516fffd2fa4adc871b3b42d798d138cb6f5b03a9fbd3528d5f29da1436f3e |
+| EL19A_WO90265_CALLBACK_122_CFG_PER_ROOT_V1.tsv.gz | One regenerated CFG summary row per root | 5,119 | 26a358b8a51d059591972a96da8f342fe237b43ebcf3913d9040b647196d581e |
+| EL19A_WO90265_CALLBACK_122_EDGE_KINDS_V1.json.gz | 18 control-edge kind IDs | 265 | f86263873e7f0ef6296e0e77c852c2a8412100794d24db181ef08f5a71a49e95 |
+| EL19A_WO90265_CALLBACK_122_CFG_SUMMARY_V1.json.gz | Aggregate counts, V2 comparison, recovery breakdown, boundaries and binary format | 3,300 | e2339096e06e2c783ce4ae3def4ba3c167723ddd87344663ddaf7aa5a3c675d2 |
+
+The compact binary graph EL19A_WO90265_CALLBACK_122_CONTROL_EDGES_V1.bin.gz is supplied as a local attachment (94,231 bytes; SHA-256 a8a0ab68337c764d11220f4ebeacfcadbdecf131dae0555d7c457808fcb2db8e). Its gzip payload contains an EL19CFG4 stream with **65,879 unique control-transfer edges**, root-membership lists for slots 1..122, and the 18-kind mapping above. The full root-specific edge expansion is also supplied locally as EL19A_WO90265_CALLBACK_122_FULL_EDGE_EXPANSION_V1.tsv.gz (2,134,564 bytes; SHA-256 96079840bb511b2ac3a0903232fb66f02d5f25778ca3e8d00afaa8c55ca3bbd5). The full per-root JSONL expansion is EL19A_WO90265_CALLBACK_122_PER_ROOT_FULL_V1.jsonl.gz (3,056,453 bytes; SHA-256 0fda82d63908e3202c04c96c3bfe2fa00673d7b5609236fd66a2d5ef909d7229).
+
+The existing EL19A_WO90265_CALLBACK_122_POPULATION_V1.tsv remains the V3 callback/sink ledger; its prior CFG count columns are historical. V4's per-root CFG and target-resolution artifacts supersede those count fields. The 215-row base-rooted writer census plus nine V3 path-derived rows remains a distinct data-store ledger; zero unresolved control-flow targets must not be conflated with a complete computed data-store destination census.
+
+### Disposition
+
+- **All 122 roots regenerated.** No callback root omitted or duplicated.
+- **All 173 prior target-identity gaps closed**, including all 515 prior root/site occurrences; zero unknown indirect target EAs and zero missing direct-branch operands remain in this generated CFG.
+- Seven exact target EAs remain terminal leaves because the pinned LST does not provide executable target bodies for them, as detailed above.
+- Static conditional paths remain over-approximated; this is not runtime branch feasibility.
+- Computed data-store destination propagation remains incomplete across the callback population. The V3 nine computed stores remain path-specific, not a global destination census.
+- Population A/B remains at the V3 partial result: one exact match for axis 0x0FA62..0x0FA81, fixed Population B denominator 158, and 157 residual. This CFG regeneration does not improve that source inventory.
+- No XML, ROM, LST, A2L, tool, Findings, WO90258, WO90233, physical-signal interpretation, or Population B denominator changes.
+
+**WO90265 remains IN_PROGRESS.** Next work remains register/stack-state effective-address propagation for computed stores, expansion of the Population A source/sink envelope, and fixed-denominator 158-row A/B reconciliation.
