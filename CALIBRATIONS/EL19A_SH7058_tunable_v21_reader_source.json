@@ -98,31 +98,34 @@
       "address": "0x0A452",
       "X": "0x0F57E",
       "Y": "0x0F576",
-      "basis": "Target caller 0xAEE4C / sub_22C00, helper contract R5=Y and R6=X: X query U8[FFFF84BA] (AN27 NTC raw-minus-50 °C); Y query U8[FFFF85A4] (50 RPM/count).",
+      "basis": "WO90258 BVAL-016 plus WO90260: X/R6=0x0F57E is queried by U8[FFFF84BA] (AN27 NTC raw-minus-50); Y/R5=0x0F576 is queried by U8[FFFF85A4], which is a mirrored raw byte with physical domain unresolved.",
       "query_X_register": "U8[FFFF84BA]",
       "query_X_domain": "AN27 channel 0x1B NTC output; Celsius=raw-50",
       "query_Y_register": "U8[FFFF85A4]",
-      "query_Y_domain": "RPM x50"
+      "query_Y_domain": "raw UBYTE; physical domain unresolved per WO90260",
+      "axes_y_display": "Axis_Raw"
     },
     {
       "address": "0x0ADF2",
       "X": "0x0F4CA",
       "Y": "0x0F4AE",
-      "basis": "Target call 0xAE910 / sub_22C00: X/R6 query is stack-supplied U16[FFFF8494]>>8 against 0x0F4CA (raw); Y/R5 query is U8[FFFF85A4] against 0x0F4AE (RPM x50). V19 query-to-axis labels were reversed.",
+      "basis": "Target call 0xAE910 / sub_22C00: X/R6 query is stack-supplied U16[FFFF8494]>>8 against 0x0F4CA (raw); Y/R5 query is U8[FFFF85A4], retained as raw UBYTE because WO90260 resolves its producer/mirror but not its physical domain. V19 query-to-axis labels were reversed.",
       "query_X_register": "U16[FFFF8494]>>8",
       "query_X_domain": "raw",
       "query_Y_register": "U8[FFFF85A4]",
-      "query_Y_domain": "RPM x50"
+      "query_Y_domain": "raw UBYTE; physical domain unresolved per WO90260",
+      "axes_y_display": "Axis_Raw"
     },
     {
       "address": "0x0AF72",
       "X": "0x0F50A",
       "Y": "0x0F4AE",
-      "basis": "Target call 0xAE928 / sub_22C00: X/R6 query is stack-supplied U16[FFFF8494]>>8 against 0x0F50A (raw); Y/R5 query is U8[FFFF85A4] against 0x0F4AE (RPM x50).",
+      "basis": "Target call 0xAE928 / sub_22C00: X/R6 query is stack-supplied U16[FFFF8494]>>8 against 0x0F50A (raw); Y/R5 query is U8[FFFF85A4], retained as raw UBYTE because WO90260 resolves its producer/mirror but not its physical domain.",
       "query_X_register": "U16[FFFF8494]>>8",
       "query_X_domain": "raw",
       "query_Y_register": "U8[FFFF85A4]",
-      "query_Y_domain": "RPM x50"
+      "query_Y_domain": "raw UBYTE; physical domain unresolved per WO90260",
+      "axes_y_display": "Axis_Raw"
     }
   ],
   "observations": [
@@ -2279,6 +2282,17 @@
         "query": "U8[FFFF85A4]",
         "physical_domain": "unresolved"
       }
-    ]
+    ],
+    "v20_v21_counts": {
+      "calibration_roots": "362 -> 362",
+      "axes": "372 -> 372",
+      "inline_scaling_elements": "734 -> 734",
+      "raw_scaled_roots": "333 -> 333",
+      "non_raw_scaled_roots": "29 -> 29",
+      "raw_scaled_axes": "271 -> 295",
+      "non_raw_axes": "101 -> 77",
+      "dynamic_axis_instances_demoted": 23,
+      "static_axis_instances_demoted": 1
+    }
   }
 }
