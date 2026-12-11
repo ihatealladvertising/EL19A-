@@ -1,0 +1,88 @@
+name: MR20 / EL19A cross-generation firmware comparison
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/nissan_mr20_crosswalk.py"
+      - "tools/test_nissan_mr20_crosswalk.py"
+      - ".github/workflows/mr20-firmware-comparison.yml"
+      - "tools/sh705x_rom_loader.py"
+      - "tools/sh7058_cross_rom_scanner.py"
+      - "tools/nissan_sh705x_workbench.py"
+      - "lib/romtool/profiles/nissan_sh705x.py"
+      - "EVIDENCE/side project/dat.zip"
+      - "EVIDENCE/VERSA f501.bin"
+      - "EVIDENCE/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_identifier_links.tsv"
+      - "EVIDENCE/NissanDefinitions-master.zip"
+      - "EVIDENCE/side project/NissanDefinitions-master.zip"
+  push:
+    branches: [main]
+    paths:
+      - "tools/nissan_mr20_crosswalk.py"
+      - "tools/test_nissan_mr20_crosswalk.py"
+      - ".github/workflows/mr20-firmware-comparison.yml"
+      - "tools/sh705x_rom_loader.py"
+      - "tools/sh7058_cross_rom_scanner.py"
+      - "tools/nissan_sh705x_workbench.py"
+      - "lib/romtool/profiles/nissan_sh705x.py"
+      - "EVIDENCE/side project/dat.zip"
+      - "EVIDENCE/VERSA f501.bin"
+      - "EVIDENCE/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Decode, fingerprint, diff and build function crosswalk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run crosswalk regression tests
+        env:
+          PYTHONPATH: tools
+        run: python3 -m unittest -v tools/test_nissan_mr20_crosswalk.py
+
+      - name: Decode and compare the five DATs, EL19A and 1TRKH1HN6
+        run: |
+          python3 tools/nissan_mr20_crosswalk.py \
+            --repo-root . \
+            --out-dir "${RUNNER_TEMP}/mr20-firmware-comparison"
+
+      - name: Validate complete five-DAT input population
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          p = pathlib.Path(os.environ["RUNNER_TEMP"]) / "mr20-firmware-comparison" / "rom_inventory.json"
+          doc = json.loads(p.read_text(encoding="utf-8"))
+          assert doc["complete"] is True, (
+              "Five-DAT population incomplete: "
+              f"missing={doc['missing_dat_codes']}, "
+              f"ambiguous={doc['ambiguous_dat_codes']}, "
+              f"decode_errors={doc['decode_errors']}"
+          )
+          assert len(doc["six_function_crosswalk"]) == 6
+          assert any(x["label"] == "EL19A" for x in doc["images"])
+          assert any(x["label"] == "1TRKH1HN6" for x in doc["images"])
+          print("Five DAT identities decoded; target/donor scan and six-function crosswalk present.")
+          PY
+
+      - name: Upload comparison evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mr20-firmware-comparison-${{ github.sha }}
+          path: ${{ runner.temp }}/mr20-firmware-comparison/
+          if-no-files-found: warn
+          retention-days: 90
