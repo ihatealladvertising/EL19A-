@@ -511,13 +511,13 @@ def backend_cfg_probe(label: str, rom: bytes, max_candidates: int = 32) -> dict:
 
 def extract_dat_ciphertext_image(raw: bytes) -> tuple[bytes, dict]:
     """Reconstruct addressed 0x8015/0x3482 payload before Feistel inversion."""
-    pos = raw.find(b"\\x80\\x15\\xfc", 0, min(len(raw), 0x200))
+    pos = raw.find(b"\x80\x15\xfc", 0, min(len(raw), 0x200))
     if pos < 0:
         raise ValueError("No standard 0x8015/0x3482 Consult marker found")
     records: list[tuple[int, bytes]] = []
     max_end = 0x80000
     frame_count = 0
-    while pos + 11 <= len(raw) and raw[pos:pos+2] == b"\\x80\\x15":
+    while pos + 11 <= len(raw) and raw[pos:pos+2] == b"\x80\x15":
         kwp_len = raw[pos+3]
         frame_len = 4 + kwp_len + 1
         if pos + frame_len > len(raw):
@@ -525,7 +525,7 @@ def extract_dat_ciphertext_image(raw: bytes) -> tuple[bytes, dict]:
         frame = raw[pos:pos+frame_len]
         if (sum(frame[:-1]) & 0xFF) != frame[-1]:
             raise ValueError(f"Consult checksum mismatch at 0x{pos:X}")
-        if frame[4:6] != b"\\x34\\x82":
+        if frame[4:6] != b"\x34\x82":
             raise ValueError(f"Unexpected Consult command {frame[4:6].hex()} at 0x{pos:X}")
         addr = int.from_bytes(frame[6:9], "big")
         plen = frame[9]
@@ -538,7 +538,7 @@ def extract_dat_ciphertext_image(raw: bytes) -> tuple[bytes, dict]:
         pos += frame_len
     if not records:
         raise ValueError("No Consult application payload records")
-    image = bytearray(b"\\xff" * max_end)
+    image = bytearray(b"\xff" * max_end)
     written = bytearray(max_end)
     overlaps = 0
     for address, payload in records:
@@ -546,7 +546,7 @@ def extract_dat_ciphertext_image(raw: bytes) -> tuple[bytes, dict]:
         if any(written[address:end]):
             overlaps += 1
         image[address:end] = payload
-        written[address:end] = b"\\x01" * len(payload)
+        written[address:end] = b"\x01" * len(payload)
     active = [i for i,v in enumerate(written) if v]
     result = bytes(image)
     return result, {
