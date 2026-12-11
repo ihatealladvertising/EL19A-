@@ -12,7 +12,7 @@ on:
       - "tools/nissan_sh705x_workbench.py"
       - "lib/romtool/profiles/nissan_sh705x.py"
       - "EVIDENCE/side project/dat.zip"
-      - "EVIDENCE/VERSA f501.bin"
+      - "VERSA f501.bin"
       - "EVIDENCE/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip"
       - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_identifier_links.tsv"
       - "EVIDENCE/NissanDefinitions-master.zip"
