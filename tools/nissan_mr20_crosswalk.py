@@ -337,8 +337,11 @@ def identify_dat_members(archive_path: Path) -> tuple[list[dict], list[str]]:
     """Select every unique DAT payload matching the five requested ROM-code tokens."""
     selected: list[dict] = []
     missing: list[str] = []
+    ambiguous: list[str] = []
+    archive_dat_members: list[str] = []
     with zipfile.ZipFile(archive_path) as zf:
         names = [n for n in zf.namelist() if not n.endswith("/")]
+        archive_dat_members = sorted(n for n in names if Path(n).suffix.lower() == ".dat")
         for code in EXPECTED_CODES:
             candidates = [
                 n for n in names
@@ -352,6 +355,8 @@ def identify_dat_members(archive_path: Path) -> tuple[list[dict], list[str]]:
             for member in candidates:
                 raw = zf.read(member)
                 unique.setdefault(sha256(raw), member)
+            if len(unique) > 1:
+                ambiguous.append(code)
             for digest, member in sorted(unique.items()):
                 selected.append({
                     "code": code,
@@ -359,7 +364,7 @@ def identify_dat_members(archive_path: Path) -> tuple[list[dict], list[str]]:
                     "raw_sha256": digest,
                     "raw_bytes": len(zf.read(member)),
                 })
-    return selected, missing
+    return selected, missing, archive_dat_members, ambiguous
 
 
 def load_catalogue_claims(path: Path) -> dict[str, dict]:
@@ -831,9 +836,7 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
     dat_archive = repo_root / DAT_ARCHIVE
     if not dat_archive.exists():
         raise FileNotFoundError(f"Required archive is missing: {DAT_ARCHIVE}")
-    selected, missing = identify_dat_members(dat_archive)
-    if require_five and missing:
-        raise RuntimeError("Missing requested DAT code member(s): " + ", ".join(missing))
+    selected, missing, archive_dat_members, ambiguous = identify_dat_members(dat_archive)
     claims = load_catalogue_claims(repo_root / IDENTIFIER_TSV)
 
     images: list[dict] = []
@@ -918,7 +921,11 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
         "dat_archive_sha256": sha256(dat_archive.read_bytes()),
         "expected_dat_codes": list(EXPECTED_CODES),
         "missing_dat_codes": missing,
+        "ambiguous_dat_codes": ambiguous,
+        "archive_dat_members": archive_dat_members,
         "decoded_dat_count": sum(1 for x in public_images if x.get("dat_container")),
+        "complete": (not missing and not ambiguous and not decode_errors and
+                     {x.get("label").split("#")[0] for x in public_images if x.get("dat_container")} >= set(EXPECTED_CODES)),
         "decode_errors": decode_errors,
         "images": public_images,
         "six_function_crosswalk": crosswalk,
@@ -978,11 +985,16 @@ def main() -> int:
             f"helpers={item['scanner']['helper_count']} calls={item['scanner']['call_count']} "
             f"tables={item['scanner']['unique_table_count']}"
         )
+    if inv["missing_dat_codes"]:
+        print("Missing DAT codes: " + ", ".join(inv["missing_dat_codes"]))
+    if inv["ambiguous_dat_codes"]:
+        print("Ambiguous DAT codes (multiple distinct raw members): " + ", ".join(inv["ambiguous_dat_codes"]))
     if inv["decode_errors"]:
         print("DAT decode errors:")
         for error in inv["decode_errors"]:
             print(f"  {error['member']}: {error['error']}")
-    return 0
+    print(f"Complete five-DAT set: {inv['complete']}")
+    return 0 if inv["complete"] else 2
 
 
 if __name__ == "__main__":
