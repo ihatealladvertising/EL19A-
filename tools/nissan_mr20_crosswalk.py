@@ -36,6 +36,13 @@ from nissan_sh705x_workbench import (
     score_func_pair,
     summarize_tables,
 )
+from lib.romtool.processors.sh705x import (
+    branch_target,
+    build_bounded_cfg,
+    instruction_support,
+    is_bsr,
+    resolve_pc_relative_pool,
+)
 
 SCHEMA = "nissan-mr20-el19a-crosswalk-v1"
 DAT_ARCHIVE = "EVIDENCE/side project/dat.zip"
@@ -345,6 +352,159 @@ def sh2_opcode_probe(rom: bytes, block_size: int = 0x10000) -> dict:
     }
 
 
+def repeated_word_fill_runs(rom: bytes, minimum_words: int = 16) -> list[dict]:
+    """Find long aligned runs of the decoded Consult fill word 0x40799E25.
+
+    The output is an observed repeated-word run, not a claim that it means erased
+    flash. The DAT's own encoding/decryption format is not identified from this
+    pattern alone.
+    """
+    marker = bytes.fromhex("40799E25")
+    runs = []
+    p = 0
+    while p + 4 <= len(rom):
+        if rom[p:p+4] != marker:
+            p += 4
+            continue
+        start = p
+        while p + 4 <= len(rom) and rom[p:p+4] == marker:
+            p += 4
+        words = (p - start) // 4
+        if words >= minimum_words:
+            runs.append({"start": start, "end_exclusive": p, "length_bytes": p-start,
+                         "word_count": words, "word_hex": "0x40799E25",
+                         "interpretation": "REPEATED_DECODED_WORD; ERASED_FLASH_SEMANTICS_UNPROVEN"})
+    return runs
+
+
+def _inside_ranges(address: int, ranges: list[dict]) -> bool:
+    return any(row["start"] <= address < row["end_exclusive"] for row in ranges)
+
+
+def backend_cfg_probe(label: str, rom: bytes, max_candidates: int = 32) -> dict:
+    """Run the canonical bounded SH-2 decoder/CFG on high-priority call-target candidates.
+
+    Candidates are selected by in-image direct-BSR target recurrence after masking
+    long 0x40799E25 runs. They are candidate entries only: without vectors/boot/FID,
+    CFG reachability does not establish the firmware's true reset path or function role.
+    """
+    fill_runs = repeated_word_fill_runs(rom)
+    first = next((i for i, value in enumerate(rom) if value != 0xFF), len(rom))
+    bsr_targets: dict[int, list[int]] = defaultdict(list)
+    opcode_counts = Counter()
+    support_by_block: dict[int, Counter] = defaultdict(Counter)
+    scanned = 0
+    for pc in range(first + (first & 1), len(rom) - 1, 2):
+        if _inside_ranges(pc, fill_runs):
+            continue
+        word = int.from_bytes(rom[pc:pc+2], "big")
+        support = instruction_support(word)
+        opcode_counts[support["status"]] += 1
+        support_by_block[pc // 0x10000][support["status"]] += 1
+        scanned += 1
+        if is_bsr(word):
+            target = branch_target(pc, word)
+            if target is not None and 0 <= target + 2 <= len(rom) and target % 2 == 0 and not _inside_ranges(target, fill_runs):
+                bsr_targets[target].append(pc)
+
+    ranked = sorted(bsr_targets.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    selected = ranked[:max_candidates]
+    # Explicit anchors are included as separate experiments, not as asserted entries.
+    explicit = [
+        (first if first % 2 == 0 else first + 1, "first_non_ff_application_offset"),
+        (0x14694, "BB13D_9AH3E_common_suffix_start_candidate"),
+        (0x20000, "post_repeated_fill_transition_candidate"),
+    ]
+    seeds: list[tuple[int, str, list[int]]] = []
+    seen = set()
+    for address, callers in selected:
+        if address not in seen:
+            seeds.append((address, "recurrent_direct_BSR_target", callers[:8]))
+            seen.add(address)
+    for address, reason in explicit:
+        if 0 <= address + 2 <= len(rom) and address % 2 == 0 and not _inside_ranges(address, fill_runs) and address not in seen:
+            seeds.append((address, reason, []))
+            seen.add(address)
+
+    candidate_results = []
+    for address, reason, callers in seeds:
+        try:
+            cfg = build_bounded_cfg(
+                rom, address, max_blocks=12, max_instructions_per_block=32,
+                default_evidence_ref=f"ev:{label}:candidate-{address:05X}",
+                continue_after_unknown_callee=True,
+            )
+            blocks = cfg.get("blocks", [])
+            insns = [insn for block in blocks for insn in block.get("instructions", [])]
+            edges = cfg.get("edges", [])
+            calls = cfg.get("call_site_states", [])
+            mem_events = [
+                event for call in calls for event in call.get("memory_events", [])
+            ]
+            effective = sorted({
+                event.get("effective_data_ea") for event in mem_events
+                if isinstance(event.get("effective_data_ea"), int)
+            })
+            literal_values = [
+                row.get("value") for row in cfg.get("pool_events", [])
+                if row.get("status") == "resolved" and isinstance(row.get("value"), int)
+            ]
+            candidate_results.append({
+                "entry_pc": address,
+                "entry_pc_hex": hex_addr(address),
+                "entry_candidate_basis": reason,
+                "direct_BSR_callers_count": len(bsr_targets.get(address, [])),
+                "direct_BSR_callers_sample": [hex_addr(x) for x in callers],
+                "first_16_words": [rom[p:p+2].hex() for p in range(address, min(address+32, len(rom)), 2)],
+                "cfg_block_count": len(blocks),
+                "cfg_instruction_count": len(insns),
+                "cfg_supported_instruction_count": sum(1 for x in insns if x.get("decode_status") == "supported"),
+                "cfg_unsupported_instruction_count": sum(1 for x in insns if x.get("decode_status") != "supported"),
+                "cfg_call_edge_count": sum(1 for x in edges if x.get("kind") == "call"),
+                "cfg_return_edge_count": sum(1 for x in edges if x.get("kind") == "return"),
+                "cfg_unresolved_transition_count": len(cfg.get("unknown_transitions", [])),
+                "cfg_unsupported_transition_count": len(cfg.get("unsupported_transitions", [])),
+                "cfg_boundary_count": len(cfg.get("boundaries", [])),
+                "call_site_state_count": len(calls),
+                "memory_event_count_on_call_paths": len(mem_events),
+                "computed_data_EA_count_on_call_paths": len(effective),
+                "computed_data_EA_sample": [hex_addr(x) for x in effective[:24]],
+                "resolved_PC_literal_pool_value_count": len(literal_values),
+                "PC_literal_values_sample": [hex_addr(x) for x in literal_values[:24]],
+                "cfg_exit_kinds": dict(Counter(x.get("exit_kind") for x in blocks)),
+                "evidence_class": "CANONICAL_SH2_BOUNDED_CFG_CANDIDATE_ONLY",
+                "true_function_entry_proven": False,
+                "physical_engine_role_proven": False,
+            })
+        except Exception as exc:
+            candidate_results.append({
+                "entry_pc": address, "entry_pc_hex": hex_addr(address),
+                "entry_candidate_basis": reason,
+                "direct_BSR_callers_count": len(bsr_targets.get(address, [])),
+                "error": f"{type(exc).__name__}: {exc}",
+                "evidence_class": "CANONICAL_SH2_BOUNDED_CFG_ERROR",
+                "true_function_entry_proven": False,
+            })
+
+    return {
+        "backend": "lib.romtool.processors.sh705x.build_bounded_cfg / instruction_support",
+        "analysis_basis": "Direct-BSR recurrence plus explicit exploratory seeds; no reset vector/boot/FID exists in DAT; not a complete disassembly or semantic function map.",
+        "decoded_length": len(rom),
+        "active_start": first,
+        "fill_runs_0x40799E25": fill_runs,
+        "nonfill_aligned_halfwords_scanned": scanned,
+        "instruction_support_counts": dict(opcode_counts),
+        "instruction_support_by_64k_block": [
+            {"start": block * 0x10000, "end_exclusive": min(len(rom), (block+1)*0x10000), "counts": dict(c)}
+            for block, c in sorted(support_by_block.items())
+        ],
+        "direct_BSR_target_count": sum(len(x) for x in bsr_targets.values()),
+        "unique_in_image_direct_BSR_targets": len(bsr_targets),
+        "candidate_cfg_count": len(candidate_results),
+        "candidate_cfgs": candidate_results,
+    }
+
+
 def inspect_kwp_dat(raw: bytes) -> dict:
     """Independently census standard 0x80 0x15 0xFC / 0x34 0x82 DAT frames."""
     pos = raw.find(b"\x80\x15\xfc", 0, min(len(raw), 0x200))
@@ -533,6 +693,7 @@ def scan_rom(label: str, origin: str, rom: bytes, user_identity: dict | None = N
     bootblock_ff = bool(meta.get("bootblock_ff"))
     non_ff = [i for i, b in enumerate(rom) if b != 0xFF]
     opcode_probe = sh2_opcode_probe(rom)
+    backend_probe = backend_cfg_probe(label, rom)
     block_size = 0x1000
     occupied_blocks = []
     for start in range(0, len(rom), block_size):
@@ -552,6 +713,7 @@ def scan_rom(label: str, origin: str, rom: bytes, user_identity: dict | None = N
         "ramf_pointer_count": meta.get("ramf_ptrs"),
         "extraction_interpretation": ("The decoded DAT is a padded 1 MiB image: 0x00000-0x081FF are all 0xFF and Consult payload begins at 0x08200; not a verified CPU address map." if bootblock_ff else "Boot prefix contains non-FF bytes; inspect embedded metadata and reset/vector evidence."),
         "sh2_opcode_probe": opcode_probe,
+        "canonical_backend_cfg_probe": backend_probe,
     }
     return {
         "label": label,
