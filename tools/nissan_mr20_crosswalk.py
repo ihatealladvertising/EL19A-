@@ -1016,6 +1016,42 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
         "Where embedded `DATABASE ... SH70...` CPU metadata is absent, the processor "
         "identity remains unresolved even if the helper scanner finds SH-2-like patterns.",
         "",
+        "## Canonical SH-2 decoder / bounded CFG candidate scan",
+        "",
+        "In addition to the legacy Nissan lookup-helper recognizer, this run uses the repository's "
+        "`lib.romtool.processors.sh705x` instruction-support decoder and bounded CFG builder. "
+        "Candidate entries are the most recurrent in-image direct-BSR targets after excluding long "
+        "runs of the repeated decoded 32-bit word `0x40799E25`, plus explicit exploratory offsets "
+        "for the application start, common suffix and post-fill transition. The repeated word is "
+        "an observed fill pattern only; its erased-flash meaning is unproven. No DAT has reset/vector/FID "
+        "metadata, so none of these candidates is asserted as the true reset path or a confirmed function entry.",
+        "",
+        "| Image | Long 0x40799E25 runs | Non-fill halfwords scanned | Direct BSR targets | CFG candidates | Max candidate instructions | Candidates with memory events |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for item in inventory["images"]:
+        bp = item["memory_layout"].get("canonical_backend_cfg_probe", {})
+        candidates = bp.get("candidate_cfgs", [])
+        max_insns = max((x.get("cfg_instruction_count", 0) for x in candidates), default=0)
+        with_mem = sum(1 for x in candidates if x.get("memory_event_count_on_call_paths", 0) > 0)
+        runs = bp.get("fill_runs_0x40799E25", [])
+        lines.append(
+            f"| {item['label']} | {len(runs)} | {bp.get('nonfill_aligned_halfwords_scanned', 0):,} | "
+            f"{bp.get('direct_BSR_target_count', 0):,} / {bp.get('unique_in_image_direct_BSR_targets', 0):,} | "
+            f"{len(candidates)} | {max_insns} | {with_mem} |"
+        )
+    lines += [
+        "",
+        "Every CFG row is labelled `CANONICAL_SH2_BOUNDED_CFG_CANDIDATE_ONLY`. The CFG builder models "
+        "supported instruction families, delay slots, direct calls, PC-relative literal pools and "
+        "bounded register/data-memory effects. Unsupported opcodes, unresolved indirect transfers, "
+        "and back-edge fixpoints remain explicit boundaries. A candidate that decodes several instructions "
+        "is still not a named engine function; semantic identity requires a validated code region, "
+        "caller/callee context, state/dataflow and peripheral/actuator sinks.",
+        "",
+        "The repeated `0x40799E25` runs and their boundaries are independently recorded per image. "
+        "They are useful extraction/layout markers but are not treated as erased flash or a CPU signature.",
+        "",
         "## BB13D ↔ 9AH3E byte comparison",
         "",
     ]
@@ -1085,6 +1121,7 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
         "- `bb13d_9ah3e_diff_runs.tsv`: contiguous same-offset difference spans for the 2012 pair.",
         "- `exact_table_payload_matches.tsv`: cross-image exact payload plus geometry joins.",
         "- `function_profile_matches.tsv`: top-three structural helper-call profile candidates for every EL19A profile against each donor.",
+        "- `canonical_backend_cfg_candidates.tsv`: per-image bounded SH-2 CFG candidate addresses, instruction support, call/return counts, literal-pool data and memory events.",
         "- `donor_xml_leads.json`: any matching BB13D/9AH3E RomRaider XML members found in the checked definition archives.",
         "",
         "## Reproducibility and stop conditions",
@@ -1221,6 +1258,12 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
     write_tsv(out_dir / "exact_table_payload_matches.tsv", payload_matches)
     write_tsv(out_dir / "function_profile_matches.tsv", function_matches)
     (out_dir / "donor_xml_leads.json").write_text(json.dumps(xml_leads, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    backend_candidate_rows = []
+    for item in public_images:
+        probe = item["memory_layout"].get("canonical_backend_cfg_probe", {})
+        for candidate in probe.get("candidate_cfgs", []):
+            backend_candidate_rows.append({"rom": item["label"], **candidate})
+    write_tsv(out_dir / "canonical_backend_cfg_candidates.tsv", backend_candidate_rows)
     (out_dir / "README.md").write_text(build_report(inventory, summaries, payload_matches, function_matches), encoding="utf-8")
     return {
         "inventory": inventory,
