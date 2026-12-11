@@ -17,6 +17,7 @@ The index is relational. It deliberately keeps these identities separate:
 The default build consumes:
 
 - EVIDENCE/NISSAN_ROM_ID_CROSSWALK_2026-11-27.tsv — 3,691 individual ROM-code rows; the master code is marked YES on its own row and each variant refers to MasterROM_ID.
+- EVIDENCE/uprev ecus.txt — the edited C11 firmware listing; its 213 line-level records are preserved separately in `nissan_ecu_firmware_identifier_register.tsv`. This source is not an UpRev MasterROM catalogue.
 - EVIDENCE/NISSAN_ROM_VEHICLE_CATALOG_2026-11-27.tsv — 2,161 source vehicle/master-ROM groups.
 - EVIDENCE/NISSAN_ECU_FID_CATALOG_2026-11-27.tsv — separate 43-row ECU/FID inventory.
 - EVIDENCE/NISSAN_DAT_DETAILED_SCAN_INDEX_2026-11-27.tsv — 431 direct-DAT detailed-positive scan records.
@@ -35,6 +36,7 @@ Generated under EVIDENCE/NISSAN_ROM_FAMILY_INDEX/:
 | File | Grain | Contents |
 |---|---|---|
 | nissan_master_rom_code_index.tsv | One row per ROM code | Full 3,691-code crosswalk, master flag, model, make, year, engine, transmission, source line |
+| nissan_ecu_firmware_identifier_register.tsv | One row per C11 source listing record | 213 source rows across ECM part numbers (23710), a ROM-data ID (23701) and TCM part numbers (31036); raw line, year/engine/transmission fields, page-level vehicle aliases and exact candidate UpRev-code cross-links |
 | nissan_master_rom_groups.tsv | One row per catalogue group | Master code, member count, member codes |
 | nissan_rom_image_index.tsv | One row per decoded image SHA | Source paths, ROM size, CPU, FIDs, linked catalogue codes/groups, scan coverage and candidate component |
 | nissan_rom_scan_sources.tsv | One row per source scan record | Refreshed ROM-folder, detailed DAT and historical mass-scan records linked to canonical decoded-image IDs |
@@ -55,6 +57,12 @@ Generated under EVIDENCE/NISSAN_ROM_FAMILY_INDEX/:
 TSV files are tab-delimited and open in Excel. JSON is the canonical structured output. Both published JSON files are size-bounded projections: the reference index keeps all provenance, XML documents, WO70017 rows, XML payload records, M4R cross-architecture references and the small downstream lookup maps while omitting the large build-time A2L object tree and address lookup maps (their entry counts are recorded explicitly); the family index keeps query-level relationship fields and points to the relationship TSV for full per-edge evidence. This keeps every required artifact below the repository file-size limit without dropping published evidence.
 
 The current XML payload crosswalk is published as deterministic `nissan_xml_table_payload_crosswalk.tsv.gz`. Its hash, compressed size, row count and schema are recorded in the index summary and manifest. `nissan_rom_family_index.json` stores a hash-pinned pointer and summary rather than duplicating the full crosswalk rows inline. Consumers must read the compressed companion for current full-corpus results. The uncompressed `nissan_xml_table_payload_crosswalk.tsv` path is a preserved historical 7,926-row crosswalk created before exact CASEID/HWID identity binding; its identity links were unlinked and it is not the current 431,940-row crosswalk.
+
+## Supplemental C11 firmware identifier register
+
+`EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_ecu_firmware_identifier_register.tsv` preserves the 213 firmware-listing rows appended to `EVIDENCE/uprev ecus.txt`. It is a separate source-observation register, not an extension of the authoritative UpRev MasterROM membership table. It retains duplicate part-number rows, source line numbers, section headers, page-level vehicle aliases, raw descriptors and the three separate namespaces: `NISSAN_ECM_PART_NUMBER` (23710), `NISSAN_ROM_DATA_ID` (23701) and `NISSAN_TCM_PART_NUMBER` (31036).
+
+Only exact five-character suffix matches from the 23710 namespace are cross-referenced to the UpRev ROM-code crosswalk, and those links are recorded as candidate evidence with any year/engine/transmission conflicts. The page-level Tiida/Versa/Dodge Trazo/Venucia aliases are not assigned to every row as independent fitment claims. No unmatched suffix is added to `nissan_master_rom_code_index.tsv`, and no source row creates a MasterROM_ID, FID, ECUID or decoded-image identity.
 
 ## Relationship interpretation
 
