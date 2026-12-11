@@ -9,7 +9,7 @@ on:
       - "tools/test_nissan_mr20_crosswalk.py"
       - "CONTROL/WO90270.md"
       - "EVIDENCE/side project/dat.zip"
-      - "EVIDENCE/VERSA f501.bin"
+      - "VERSA f501.bin"
       - "EVIDENCE/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip"
       - ".github/workflows/mr20-firmware-comparison.yml"
       - "tools/context_aware_scantool.py"
