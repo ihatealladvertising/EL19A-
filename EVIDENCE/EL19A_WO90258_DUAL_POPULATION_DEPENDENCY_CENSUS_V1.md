@@ -34,3 +34,15 @@ The fixed denominator is 158 active non-[CONST] raw axes; 117 [CONST] and 90 phy
 4. **Inventory reconciliation:** partial; one exact extent/consumer match; broader A sink/source populations incomplete.
 
 Continue sink-first expansion across SCI, ports/PFC, remaining ATU-II/ADC paths, interrupt/callback command state and DTC/freeze-frame storage. Do not close WO90258 or claim whole-ECU coverage. Population B remains 158. No XML, reader-source, ROM, LST, A2L, scanner, manifest, Findings or denominator changes.
+
+## Population A sink expansion checkpoint V7 — 2026-12-10
+
+Population A expands from six to **14 identified sink roots**. The updated inventory has **169 input/dependency rows**, **37 reachable ROM/literal sources**, and a **195-row bidirectional A/B reconciliation**. These figures are a partial consumer-derived envelope; they do not constitute a complete ECU sink census.
+
+New roots are SCI1 TDR1 (FFFFF00B), SCI2 TDR2 (FFFFF013), PCDR bit4 (FFFFF73E), PLDR bit5 (FFFFF75E), Timer1 GR1A/B/C/E, Timer5 GR5A/B, conditional Timer8 channel-O setup (DCNT8O FFFFF65C / DSTR bit15), and indexed software event-status storage at FFFFA074+3*event_id. Existing Timer11 PA-SINK-0002 is extended with four additional GR11A/B writer PCs. All roots remain PARTIAL_ROOT_CONFIRMED_INPUT_SET_INCOMPLETE.
+
+The SCI/port trace is target-structural: SCI1/SCI2 TDR writes are confirmed; PCDR bit4 is cleared/set around SCI2 transfer; PLDR bit5 is conditionally toggled after an ATU-II counter/state check. Port direction/PFC and external pin/device function remain unresolved. Timer1/5 compare writers are confirmed, but channel-to-load identities and upstream RAM producers are not. Timer8 channel-O is only a conditional configuration candidate, not a proven recurring event. The event dispatcher writes indexed software event/status records and reaches dynamic ROM descriptor and handler pointer tables at 0x12E38 and 0x13780; neither table's upper bound is established.
+
+Additional PFDR/PADR/PBDR/PLDR writes remain candidates where direction/PFC and downstream consequence were not established. ADC0->FFFF1D04 and ADC18/19/20 remain input/producer paths, not additional output roots; sensor identities are not assigned.
+
+Reconciliation remains fixed to Population B's original 158 axes: one exact A/B match at 0x0FA62, 36 A sources absent from B, one B axis with an A consumer, and 157 B-axis residuals in the current partial envelope. The 0x093DA table-start coincidence remains withdrawn. Population B is complete only within its fixed 158-axis cohort; Population A remains partial and no broader ECU completeness claim is made. No XML/calibration baseline was modified.
