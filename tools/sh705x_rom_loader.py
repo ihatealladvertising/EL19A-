@@ -3,7 +3,7 @@
 Shared Read-Only SH705x ROM Container Loader & Nissan Metadata Parser (`tools/sh705x_rom_loader.py`)
 
 Supports `.bin`, `.zip`, `.s19`, Intel `.hex`, Nissan Consult `.dat`
-(`0x8015` Feistel ECB and `%6` 32-byte blocks), and Nissan SH705x WinOLS `.ols`
+(legacy `0x8015`/`%6` plus modern Hitachi ECM-CAN `A1 15` per-file-key Feistel), and Nissan SH705x WinOLS `.ols`
 project wrappers with trailing flat ECU images, while keeping explicit rejection
 diagnostics for UpRev Osiris, non-SH705x WinOLS containers, TCM `0x8019`,
 KWP2000 `0xB8 0x15 0xF1`, and media files.
@@ -481,8 +481,8 @@ def load_hitachi_ecm_can_dat(raw: bytes) -> tuple[bytes, dict]:
     )
     application_header = image_bytes[start_address:min(start_address + 32, len(image_bytes))]
     header_ascii = "".join(chr(v) if 32 <= v < 127 else "." for v in application_header)
-    if b"DATABASE" not in image_bytes and b"SH7058" not in image_bytes and b"SH7059" not in image_bytes:
-        raise ValueError("Decrypted Hitachi ECM-CAN image lacks DATABASE/SH705x metadata sanity markers")
+    if b"DATABASE" not in image_bytes or (b"SH7058" not in image_bytes and b"SH7059" not in image_bytes):
+        raise ValueError("Decrypted Hitachi ECM-CAN image lacks both DATABASE and SH705x CPU metadata sanity markers")
     return image_bytes, {
         "container_format": "HITACHI_ECM_CAN_A1_15",
         "software_id": software_id,
@@ -503,6 +503,7 @@ def load_hitachi_ecm_can_dat(raw: bytes) -> tuple[bytes, dict]:
         "payload_bytes": sum(row["payload_len"] for row in frames),
         "payload_gaps": gaps,
         "payload_overlaps": overlaps,
+        "decrypted_erased_words_in_last_32_frames": decrypted_tail_words,
         "bootloader_transported": False,
         "bootloader_interpretation": "not present in this application reprogramming transfer; 0x00000..start_address is padded with FF for analysis only",
         **key_meta,
