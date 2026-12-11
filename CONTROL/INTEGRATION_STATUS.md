@@ -1,3 +1,11 @@
+**Integrator:** ChatGPT — WO90258 static query producer map V7 (alternate U16[FFFF85D8] writer)
+**Purpose:** UNLOCKED — published a bounded instruction-level expansion of V6's second D8 writer. V7 distinguishes the initial 0x3BD12 write from the later conditional 0x3BFA6 overwrite/zero/bypass paths, verifies target ROM gates (ROM[0x8CD3]=0x80, ROM[0x899D]=0x00), and records the UWORD byte-view/copy relationships without assigning engineering units. WO90258 remains IN_PROGRESS.
+**Updated artifacts:** EVIDENCE/EL19A_STATIC_QUERY_REGISTER_PRODUCER_MAP_V7.md; EVIDENCE/EL19A_STATIC_QUERY_REGISTER_PRODUCER_MAP_V7_WRITER_LEDGER.tsv; CONTROL/WO90258.md; CONTROL/INTEGRATION_STATUS.md.
+**Readback basis:** VERSA f501.bin SHA-256 bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a; pinned LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549. Exact PCs, widths, effective addresses, branch polarity, and target ROM constants were checked against the target listing and bytes.
+**Publication boundary:** RECORD_ONLY. No calibration XML/reader-source, ROM, LST, A2L, scanner/tool, Findings, or Population-B denominator changes. The integration gate remains UNLOCKED; WO90258 remains IN_PROGRESS because Population A is partial.
+**Prior index workflow:** Nissan ROM Master Index & Structural Families run 48891055558, attempt 2 — SUCCESS for the earlier V4/V5 index integration. This V7 evidence-only commit will be checked against its own resulting repository CI runs.
+**State:** UNLOCKED
+
 **Integrator:** ChatGPT — WO90258 static query producer map V6 (FFFF85D8/D9 and FFFF85DA/DB)
 **Purpose:** UNLOCKED — reclassified V4's apparent byte-level residuals into two UWORD fields. sub_3BC68 writes U16[FFFF85D8] at 0x3BD12 and 0x3BFA6; loc_3470C writes U16[FFFF85DA] from U16[FFFF8596]>>3 in the 0x3477A BSR delay slot. The 40-byte copy maps those words to U16[FFFF85B0] and U16[FFFF85B2], explaining the exact V4 byte reads. Alternate D8 formula path and full writer exclusion remain open. WO90258 remains IN_PROGRESS; no XML/calibration change.
 **Updated artifacts:** EVIDENCE/EL19A_STATIC_QUERY_REGISTER_PRODUCER_MAP_V6.md; CONTROL/WO90258.md; CONTROL/INTEGRATION_STATUS.md.
