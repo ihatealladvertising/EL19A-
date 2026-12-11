@@ -48,6 +48,10 @@ SCHEMA = "nissan-mr20-el19a-crosswalk-v1"
 DAT_ARCHIVE = "EVIDENCE/side project/dat.zip"
 EL19A_PATH = "VERSA f501.bin"
 QASHQAI_PATH = "EVIDENCE/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip"
+REFERENCE_ROM_ZIPS = (
+    ("14ME6B_20180703", "EVIDENCE/rr roms/14ME6B_2XHK19BDF1-20180703-184814.bin.zip", "059508601a8c259535446df0e3cc6a0e76676576099ff72e898bab91d5e26354"),
+    ("14ME6B_20180802", "EVIDENCE/rr roms/14ME6B_2XHK19BDF1-20180802-181458.bin.zip", "707fe48d52e1cceef2163b6c2050a4f21bfaa9b3bbe33411b663371ec00478a4"),
+)
 EXPECTED_CODES = ("BB13D", "9AH3E", "4ME6B", "9SA1A", "3HN8A")
 IDENTIFIER_TSV = "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_identifier_links.tsv"
 
@@ -903,7 +907,7 @@ def extract_rr_xml_leads(repo_root: Path) -> list[dict]:
                     n for n in zf.namelist()
                     if not n.endswith("/")
                     and Path(n).suffix.lower() == ".xml"
-                    and any(code.lower() in Path(n).stem.lower() for code in ("BB13D", "9AH3E"))
+                    and any(code.lower() in Path(n).stem.lower() for code in EXPECTED_CODES)
                 ]
                 for member in candidates:
                     raw = zf.read(member)
@@ -911,7 +915,8 @@ def extract_rr_xml_leads(repo_root: Path) -> list[dict]:
                         root = ET.fromstring(raw)
                     except ET.ParseError:
                         continue
-                    code = "BB13D" if "bb13d" in Path(member).stem.lower() else "9AH3E"
+                    stem = Path(member).stem.lower()
+                    code = next((code for code in EXPECTED_CODES if code.lower() in stem), "UNKNOWN")
                     tables = []
                     for node in root.findall(".//table"):
                         address = node.attrib.get("storageaddress")
@@ -1215,11 +1220,27 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
         {"year": "2006", "model": "Qashqai J10", "engine": "MR20DE", "identity_basis": "embedded FID/CPU metadata"},
     ))
 
+    for label, relative_path, expected_sha in REFERENCE_ROM_ZIPS:
+        reference_path = repo_root / relative_path
+        if not reference_path.exists():
+            raise FileNotFoundError(f"Required SH705828N reference ROM is missing: {relative_path}")
+        reference_rom = load_any_rom(reference_path)
+        if sha256(reference_rom) != expected_sha:
+            raise RuntimeError(f"Reference ROM hash mismatch for {relative_path}; stop rather than compare a changed input.")
+        images.append(scan_rom(
+            label, relative_path, reference_rom,
+            {"model": "14ME6B-labelled Nissan ROM reference", "identity_basis": "archive inventory filename + embedded FID/CPU; vehicle mapping intentionally not inferred"},
+        ))
+
     decoded_dir = out_dir / "decoded_dat_roms"
     decoded_dir.mkdir(parents=True, exist_ok=True)
     for item in images:
         if item.get("dat_container"):
             (decoded_dir / f"{item['label']}.bin").write_bytes(item["_rom"])
+        elif item["label"].startswith("14ME6B_"):
+            reference_dir = out_dir / "reference_roms"
+            reference_dir.mkdir(parents=True, exist_ok=True)
+            (reference_dir / f"{item['label']}.bin").write_bytes(item["_rom"])
 
     summaries, bb_runs = pairwise_rows(images)
     payload_matches = table_payload_matches(images)
