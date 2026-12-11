@@ -920,3 +920,11 @@ No work-order lifecycle, lane ownership/FIFO, Findings, XML, scope matrix, calib
 **Source readback before publication:** main head 70838c7501dfb5cd50475a46aa3b114282616f81; target and sibling ROMs, V21 XML, pinned listing, V19 Population-B census, A2L and integration gate fetched/read. Population-B denominator preserved at 158; V22 remains untouched.
 **Lock:** Not required for this record-only documentation checkpoint; prior integration state UNLOCKED.
 **State:** UNLOCKED
+
+
+**Integrator:** ChatGPT — WO90258 V21 targeted SWEEP_ONLY query-register evidence
+**Purpose:** UNLOCKED — additive RECORD_ONLY publication of a targeted query-origin extension for seven SWEEP_ONLY Pop-B tables / nine callsites, with static callsite/stack/GBR/query lineage. WO90258 stays IN_PROGRESS; Pop-B remains fixed at 158; Population A remains partial; no XML/reader-source/ROM/LST/A2L/tool/Findings changes.
+**Updated artifacts:** CONTROL/WO90258.md; EVIDENCE/EL19A_WO90258_V21_SWEEP_QUERY_REGISTER_RESOLUTION_V1.tsv; EVIDENCE/EL19A_WO90258_V21_SWEEP_QUERY_REGISTER_RESOLUTION_V1.md; EVIDENCE/EL19A_STATIC_QUERY_REGISTER_PRODUCER_MAP_V2.md.
+**Source readback before publication:** refreshed main at aec0112ec6aab5fc19fbf5c2a4207afd618bc772; verified integration gate UNLOCKED. Exact pinned target/LST and V19 Pop-B census retained.
+**Lock:** Not required for this record-only documentation checkpoint.
+**State:** UNLOCKED
