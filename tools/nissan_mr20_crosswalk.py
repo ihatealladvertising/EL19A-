@@ -1,0 +1,989 @@
+#!/usr/bin/env python3
+"""Reproducible Nissan MR20DE / EL19A cross-generation firmware comparison.
+
+This is an evidence generator, not a tuning-definition builder. It decodes the
+Consult DAT members, fingerprints each image independently, scans supported
+SH705x helper/call structures, compares exact bytes and table payloads, ranks
+structural function-profile candidates, and writes a six-subsystem evidence
+crosswalk. Structural matches never promote a physical function or calibration
+meaning by themselves.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import re
+import struct
+import sys
+import zipfile
+from collections import Counter, defaultdict
+from pathlib import Path
+from typing import Any, Iterable
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
+
+from sh705x_rom_loader import load_any_rom, load_dat_bytes, parse_nissan_metadata
+from sh7058_cross_rom_scanner import discover_helpers, extract_calls
+from lib.romtool.profiles.nissan_sh705x import infer_layout
+from nissan_sh705x_workbench import (
+    build_func_profiles,
+    elem_width,
+    rom_fingerprint,
+    score_func_pair,
+    summarize_tables,
+)
+
+SCHEMA = "nissan-mr20-el19a-crosswalk-v1"
+DAT_ARCHIVE = "EVIDENCE/side project/dat.zip"
+EL19A_PATH = "EVIDENCE/VERSA f501.bin"
+QASHQAI_PATH = "EVIDENCE/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip"
+EXPECTED_CODES = ("BB13D", "9AH3E", "4ME6B", "9SA1A", "3HN8A")
+IDENTIFIER_TSV = "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_identifier_links.tsv"
+DEFINITION_ARCHIVES = (
+    "EVIDENCE/NissanDefinitions-master.zip",
+    "EVIDENCE/side project/NissanDefinitions-master.zip",
+    "EVIDENCE/side project/NissanDefs-master.zip",
+    "EVIDENCE/side project/NissanDefs-master(1).zip",
+)
+
+# These are EL19A-side anchors recovered from the repository's target-side
+# disassembly/work orders. They are not assumed to be same-address in donors.
+SUBSYSTEMS = [
+    {
+        "id": "crank_cam_engine_state",
+        "name": "Crank/cam synchronization and engine-state calculation",
+        "el19a_anchors": "sub_257AC; sub_2088C; INT_ATU02_ICI0A; INT_ATU12_IMI1AE; sub_34476",
+        "el19a_established": (
+            "sub_257AC reads UDWORD FFFF14E0 and previous sample FFFF8650, "
+            "forms an unsigned interval, shifts by 5 and stores FFFF85E4; "
+            "sub_34476 derives a reciprocal speed-related value. WO65104 "
+            "records a conditional ATU-II ICR0A read/store to FFFF14E0."
+        ),
+        "el19a_gaps": (
+            "The complete CKP/CMP phase relationship, active capture event/edge, "
+            "timer timebase and full synchronization-loss state machine are not "
+            "closed. The two interrupt paths share sub_2088C; that alone does "
+            "not identify every physical source."
+        ),
+        "2012_search": (
+            "Find input-capture vector setup, timer register reads, edge/pulse "
+            "validation, period history, missing-tooth/pulse state and the "
+            "shared engine-speed/position state consumed by fuel and spark."
+        ),
+        "proof_status": "PARTIAL_TARGET_PATH; DONOR_FUNCTION_ID_UNRESOLVED",
+        "sources": "CONTROL/WO65104.md; CONTROL/WO64851.md; FINDINGS/records/FND-000014.md",
+    },
+    {
+        "id": "maf_temperature",
+        "name": "MAF and temperature sensor conditioning",
+        "el19a_anchors": "ADC2 AN27; sub_22E28; 0x0F406; 0x0F712/0x10F8A; FFFF8588/FFFF8589",
+        "el19a_established": (
+            "ECT AN27 acquisition reaches FFFF8588 and the 0x0F406 lookup; "
+            "the same 32-point NTC-like transfer is also used by an IAT path. "
+            "OBD temperature conversion is separately traced."
+        ),
+        "el19a_gaps": (
+            "A physical MAF-voltage/frequency-to-air-mass transfer and its "
+            "downstream air-mass consumer are not established. The 0x0F712/"
+            "0x10F8A UWORD pair remains physically unidentified."
+        ),
+        "2012_search": (
+            "Trace ADC channel configuration and scan order, filter/state "
+            "buffers, NTC conversion callers, MAF frequency/voltage input, "
+            "air-mass state and all consumers. Keep ECT, IAT and MAF separated."
+        ),
+        "proof_status": "ECT_IAT_PATH_PARTIAL; PHYSICAL_MAF_UNRESOLVED",
+        "sources": "EVIDENCE/EL19A_WO90228_REV_LIMIT_IGNITION_FUEL_V14.md; FINDINGS/records/FND-000014.md; FINDINGS/records/FND-000006.md",
+    },
+    {
+        "id": "fuel_injector",
+        "name": "Fuel calculations and injector scheduling",
+        "el19a_anchors": "sub_4A784; sub_543CC; sub_4A876; sub_28794; FFFF1276; ATUII FFFFF640..FFFFF646",
+        "el19a_established": (
+            "The four-channel loop builds/shapes UWORD values in FFFF1276+2*ch; "
+            "sub_4A876 passes that buffer to sub_28794, which programs the "
+            "four ATU-II DCNT8 compare channels at FFFFF640+2*ch."
+        ),
+        "el19a_gaps": (
+            "The upstream producer of FFFF119C+2*ch, physical fuel-mass/AFR "
+            "meaning, injector K, battery dead-time, timer timebase and "
+            "external pin/load mapping are not fully established."
+        ),
+        "2012_search": (
+            "Trace airflow/load and temperature inputs through base-fuel "
+            "arithmetic, transient/enrichment corrections, per-cylinder "
+            "allocation, injector offset and the final compare-register writes."
+        ),
+        "proof_status": "FOUR_CHANNEL_TIMER_SINK_PROVEN; PHYSICAL_QUANTITY_PARTIAL",
+        "sources": "EVIDENCE/EL19A_WO90233_FUEL_TIMER_SINK_TRACE_V1.md; CONTROL/WO90233.md; CONTROL/WO90228.md",
+    },
+    {
+        "id": "ignition_coil",
+        "name": "Ignition calculations and coil scheduling",
+        "el19a_anchors": "sub_470CC; sub_27720; 0x09B2E/0x09C2E/0x09DAE; ATUII FFFFF5C2/FFFFF5C4",
+        "el19a_established": (
+            "The timing path computes FFFF85CB for OBD PID 0x0E and calls "
+            "sub_27720, which programs ATU-II channel-11 compare words "
+            "FFFFF5C2/FFFFF5C4. Target timing-map/correction paths feed this chain."
+        ),
+        "el19a_gaps": (
+            "The external coil pin/load assignment and full dwell/charge "
+            "strategy are not independently established by the timer write "
+            "alone. Preserve the distinction between advance calculation "
+            "and physical coil output."
+        ),
+        "2012_search": (
+            "Trace base advance, load/speed interpolation, temperature and "
+            "knock corrections, dwell/charge scheduling, final timer compare "
+            "writes and the external output routing."
+        ),
+        "proof_status": "TIMING_TO_TIMER_PATH_PROVEN; EXTERNAL_COIL_MAPPING_OPEN",
+        "sources": "EVIDENCE/EL19A_WO90228_REV_LIMIT_IGNITION_FUEL_V14.md; EVIDENCE/EL19A_V18_ACTION_A_TO_C_AND_AXIS_CONSOLIDATION_V1.md",
+    },
+    {
+        "id": "throttle_idle_vtc",
+        "name": "Throttle, idle and VTC control",
+        "el19a_anchors": "sub_36D80; sub_369D0; 0x0FEE0; sub_36A26; sub_36E02; 0x0EEDE",
+        "el19a_established": (
+            "The ETC target path includes the 64-point 0x0FEE0 lookup, "
+            "FFFF84A6/FFFF1840 target staging and the sub_36A26 first-order "
+            "lag to FFFF1810, followed by feedback processing."
+        ),
+        "el19a_gaps": (
+            "The complete idle-speed/actuator loop is not closed. No "
+            "convergent target-side cam-angle query/consumer proves a VTC "
+            "target map; 0x0EEDE and related donor labels remain hypotheses."
+        ),
+        "2012_search": (
+            "Separate electronic throttle target/feedback from idle-speed "
+            "control and cam-phaser control. Trace throttle actuator registers, "
+            "idle target/state, cam sensor phase, VTC target/error and solenoid PWM."
+        ),
+        "proof_status": "ETC_TARGET_LAG_PATH_PROVEN; IDLE_AND_VTC_IDENTITY_OPEN",
+        "sources": "EVIDENCE/EL19A_0x65XXX_0x6FXXX_ETC_BATCH_SOLVE_V1.md; EVIDENCE/EL19A_WO90223_VTC_MAF_CVT_REVIEW_V1.tsv; CONTROL/WO90223.md",
+    },
+    {
+        "id": "diagnostics_protection",
+        "name": "Diagnostics and protection paths",
+        "el19a_anchors": "sub_48024; sub_47B54; sub_4A912; sub_4A876; sub_28794; FFFF100E; FFFF1C70",
+        "el19a_established": (
+            "The hard rev-limit path uses target RPM thresholds 0x095D6 "
+            "(6,550 RPM entry) and 0x095DE (6,250 RPM recovery), creates a "
+            "per-cylinder fire/skip mask and reaches the four-channel "
+            "DCNT8 injector scheduling routine."
+        ),
+        "el19a_gaps": (
+            "This establishes a protection-to-injector-skip path, not the "
+            "entire DTC system. Diagnostic producers, fail-safe substitutions, "
+            "limp modes and all ignition/throttle protection endpoints need "
+            "separate tracing."
+        ),
+        "2012_search": (
+            "Trace fault detection and DTC state producers, substitution/"
+            "fallback values, rev/overspeed protection, cylinder cut masks, "
+            "throttle protection and their final actuator/diagnostic sinks."
+        ),
+        "proof_status": "REV_LIMIT_TO_INJECTOR_CUT_PROVEN; FULL_DTC_GRAPH_OPEN",
+        "sources": "CONTROL/WO90228.md; EVIDENCE/EL19A_WO90228_REV_LIMIT_IGNITION_FUEL_V14.md",
+    },
+]
+
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def hex_addr(value: int | None) -> str:
+    return "" if value is None else f"0x{value:05X}"
+
+
+def contiguous_runs(a: bytes, b: bytes) -> list[dict[str, int]]:
+    """Return half-open same-offset differing runs across the common image extent."""
+    limit = min(len(a), len(b))
+    runs: list[dict[str, int]] = []
+    start = None
+    for i in range(limit):
+        if a[i] != b[i]:
+            if start is None:
+                start = i
+        elif start is not None:
+            runs.append({"start": start, "end_exclusive": i, "length": i - start})
+            start = None
+    if start is not None:
+        runs.append({"start": start, "end_exclusive": limit, "length": limit - start})
+    if len(a) != len(b):
+        runs.append({
+            "start": limit,
+            "end_exclusive": max(len(a), len(b)),
+            "length": abs(len(a) - len(b)),
+        })
+    return runs
+
+
+def same_offset_diff_summary(a: bytes, b: bytes, window_size: int = 0x10000) -> dict:
+    common = min(len(a), len(b))
+    changed = sum(x != y for x, y in zip(a[:common], b[:common]))
+    length_delta = abs(len(a) - len(b))
+    runs = contiguous_runs(a, b)
+    common_suffix = 0
+    if len(a) == len(b):
+        i = len(a) - 1
+        while i >= 0 and a[i] == b[i]:
+            common_suffix += 1
+            i -= 1
+    windows = []
+    for start in range(0, common, window_size):
+        end = min(common, start + window_size)
+        n = sum(x != y for x, y in zip(a[start:end], b[start:end]))
+        if n:
+            windows.append({
+                "start": start,
+                "end_exclusive": end,
+                "different_bytes": n,
+                "compared_bytes": end - start,
+            })
+    return {
+        "len_a": len(a),
+        "len_b": len(b),
+        "common_length": common,
+        "length_delta": length_delta,
+        "different_bytes_same_offset": changed,
+        "identical_bytes_same_offset": common - changed,
+        "agreement_percent_common_range": round((common - changed) * 100.0 / common, 6) if common else None,
+        "diff_run_count": len(runs),
+        "first_difference": runs[0]["start"] if runs else None,
+        "last_difference_end_exclusive": runs[-1]["end_exclusive"] if runs else None,
+        "same_offset_common_suffix_bytes": common_suffix,
+        "same_offset_common_suffix_start": (len(a) - common_suffix) if len(a) == len(b) else None,
+        "windows": windows,
+        "runs": runs,
+    }
+
+
+def inspect_kwp_dat(raw: bytes) -> dict:
+    """Independently census standard 0x80 0x15 0xFC / 0x34 0x82 DAT frames."""
+    pos = raw.find(b"\x80\x15\xfc", 0, min(len(raw), 0x200))
+    if pos < 0:
+        return {"format": "not_standard_8015", "frame_count": 0, "checksum_failures": None}
+    count = 0
+    failures = 0
+    command_failures = 0
+    addresses: list[int] = []
+    ends: list[int] = []
+    payload_bytes = 0
+    last_end = None
+    gaps = 0
+    overlaps = 0
+    while pos + 11 <= len(raw) and raw[pos:pos + 2] == b"\x80\x15":
+        kwp_len = raw[pos + 3]
+        frame_len = 4 + kwp_len + 1
+        if frame_len < 11 or pos + frame_len > len(raw):
+            return {
+                "format": "standard_8015",
+                "frame_count": count,
+                "truncated_at": pos,
+                "checksum_failures": failures,
+                "command_failures": command_failures,
+            }
+        frame = raw[pos:pos + frame_len]
+        if (sum(frame[:-1]) & 0xFF) != frame[-1]:
+            failures += 1
+        if frame[4:6] != b"\x34\x82":
+            command_failures += 1
+            plen = frame[9] if len(frame) > 9 else 0
+            addr = int.from_bytes(frame[6:9], "big") if len(frame) >= 9 else 0
+        else:
+            addr = int.from_bytes(frame[6:9], "big")
+            plen = frame[9]
+            if 10 + plen > frame_len - 1:
+                return {
+                    "format": "standard_8015",
+                    "frame_count": count,
+                    "invalid_payload_at": pos,
+                    "checksum_failures": failures,
+                    "command_failures": command_failures,
+                }
+            payload_bytes += plen
+            addresses.append(addr)
+            ends.append(addr + plen)
+            if last_end is not None:
+                if addr > last_end:
+                    gaps += 1
+                elif addr < last_end:
+                    overlaps += 1
+            last_end = addr + plen
+        count += 1
+        pos += frame_len
+    return {
+        "format": "standard_8015",
+        "frame_count": count,
+        "checksum_failures": failures,
+        "command_failures": command_failures,
+        "payload_bytes": payload_bytes,
+        "min_address": min(addresses) if addresses else None,
+        "max_end_exclusive": max(ends) if ends else None,
+        "address_span_bytes": max(ends) - min(addresses) if addresses else 0,
+        "sequential_gaps": gaps,
+        "sequential_overlaps": overlaps,
+        "trailing_bytes": len(raw) - pos,
+    }
+
+
+def identify_dat_members(archive_path: Path) -> tuple[list[dict], list[str]]:
+    """Select every unique DAT payload matching the five requested ROM-code tokens."""
+    selected: list[dict] = []
+    missing: list[str] = []
+    with zipfile.ZipFile(archive_path) as zf:
+        names = [n for n in zf.namelist() if not n.endswith("/")]
+        for code in EXPECTED_CODES:
+            candidates = [
+                n for n in names
+                if code.lower() in Path(n).name.lower()
+                and Path(n).suffix.lower() == ".dat"
+            ]
+            if not candidates:
+                missing.append(code)
+                continue
+            unique: dict[str, str] = {}
+            for member in candidates:
+                raw = zf.read(member)
+                unique.setdefault(sha256(raw), member)
+            for digest, member in sorted(unique.items()):
+                selected.append({
+                    "code": code,
+                    "member": member,
+                    "raw_sha256": digest,
+                    "raw_bytes": len(zf.read(member)),
+                })
+    return selected, missing
+
+
+def load_catalogue_claims(path: Path) -> dict[str, dict]:
+    claims: dict[str, dict] = {}
+    if not path.exists():
+        return claims
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            if row.get("identifier_namespace") != "UPREV_ROM_CODE":
+                continue
+            code = (row.get("normalized_identifier") or "").upper()
+            if code in EXPECTED_CODES:
+                claims[code] = {
+                    "model": row.get("model"),
+                    "make": row.get("make"),
+                    "year": row.get("vehicle_year"),
+                    "engine": row.get("engine_code"),
+                    "transmission": row.get("transmission"),
+                    "catalogue_link_status": row.get("link_status"),
+                    "catalogue_confidence": row.get("match_confidence"),
+                    "source_path": row.get("source_paths"),
+                }
+    return claims
+
+
+def scan_rom(label: str, origin: str, rom: bytes, user_identity: dict | None = None) -> dict:
+    fp = rom_fingerprint(rom)
+    meta = fp.get("nissan_meta") or parse_nissan_metadata(rom)
+    helpers = discover_helpers(rom)
+    calls = extract_calls(rom, helpers) if helpers else []
+    tables = summarize_tables(rom, calls)
+    layout = None
+    if helpers:
+        try:
+            code_start, cal_lo, cal_hi = infer_layout(rom, helpers)
+            layout = {
+                "code_start": code_start,
+                "calibration_low": cal_lo,
+                "calibration_high": cal_hi,
+                "basis": "SH-2 helper-profile layout inference; heuristic, not MCU proof",
+            }
+        except Exception as exc:
+            layout = {"error": f"{type(exc).__name__}: {exc}", "basis": "helper-profile inference failed"}
+    profiles = build_func_profiles(rom, calls) if calls else {}
+    table_rows = []
+    for address, table in sorted(tables.items()):
+        payload = table.get("payload", b"")
+        table_rows.append({
+            "address": address,
+            "end_exclusive": table.get("end_exclusive"),
+            "extent_bytes": table.get("bytes"),
+            "helper_kind": table.get("kind"),
+            "element_type": table.get("elem_type"),
+            "dim1": table.get("dim1"),
+            "dim2": table.get("dim2"),
+            "payload_sha256": sha256(payload) if payload else None,
+            "nontrivial": bool(table.get("nontrivial")),
+            "call_pcs": table.get("call_pcs", []),
+            "axis1_addresses": table.get("axis1s", []),
+            "axis2_addresses": table.get("axis2s", []),
+        })
+    profile_rows = []
+    for start, profile in sorted(profiles.items()):
+        profile_rows.append({
+            "start": start,
+            "end": profile.get("end"),
+            "length": profile.get("len"),
+            "call_count": len(profile.get("calls", [])),
+            "signature": [list(x) for x in profile.get("sig", ())],
+            "nontrivial_payload_count": sum(1 for p in profile.get("payloads", []) if p is not None),
+            "ram_literal_refs": profile.get("ram_names", []),
+        })
+    cpu_evidence = {
+        "embedded_database_cpu": meta.get("fid_cpu"),
+        "embedded_fid": meta.get("fid"),
+        "embedded_loader": meta.get("loader"),
+        "weak_cpu_string_candidates": fp.get("cpu_tags", []),
+        "processor_verdict": (
+            "EMBEDDED_DATABASE_CPU" if meta.get("fid_cpu")
+            else "UNRESOLVED_NO_EMBEDDED_DATABASE_CPU"
+        ),
+    }
+    bootblock_ff = bool(meta.get("bootblock_ff"))
+    non_ff = [i for i, b in enumerate(rom) if b != 0xFF]
+    block_size = 0x1000
+    occupied_blocks = []
+    for start in range(0, len(rom), block_size):
+        chunk = rom[start:start + block_size]
+        if chunk and any(b != 0xFF for b in chunk):
+            occupied_blocks.append(start)
+    memory_layout = {
+        "rom_bytes": len(rom),
+        "boot_prefix_0x00000_0x081FF_all_ff": bootblock_ff,
+        "first_non_ff_offset": non_ff[0] if non_ff else None,
+        "last_non_ff_offset": non_ff[-1] if non_ff else None,
+        "occupied_4k_block_starts": occupied_blocks,
+        "scanner_layout": layout,
+        "reset_pc": fp.get("reset_pc"),
+        "reset_sp": fp.get("reset_sp"),
+        "ivt_unique_handlers": meta.get("ivt_unique"),
+        "ramf_pointer_count": meta.get("ramf_ptrs"),
+    }
+    return {
+        "label": label,
+        "origin": origin,
+        "input_sha256": sha256(rom),
+        "user_identity": user_identity or {},
+        "fingerprint": fp,
+        "processor_evidence": cpu_evidence,
+        "memory_layout": memory_layout,
+        "scanner": {
+            "helper_count": len(helpers),
+            "helper_kinds": dict(Counter(getattr(h, "kind", "unknown") for h in helpers.values())),
+            "call_count": len(calls),
+            "resolved_call_count": sum(1 for c in calls if c.get("table") is not None),
+            "unique_table_count": len(tables),
+            "function_profile_count": len(profiles),
+        },
+        "tables": table_rows,
+        "function_profiles": profile_rows,
+        "_rom": rom,
+        "_tables_raw": tables,
+        "_profiles_raw": profiles,
+    }
+
+
+def table_payload_matches(scans: list[dict]) -> list[dict]:
+    rows: list[dict] = []
+    for i, left in enumerate(scans):
+        by_hash: dict[tuple, list[dict]] = defaultdict(list)
+        for t in left["_tables_raw"].values():
+            p = t.get("payload", b"")
+            if p:
+                key = (t.get("kind"), t.get("dim1"), t.get("dim2"), t.get("elem_type"), sha256(p))
+                by_hash[key].append(t)
+        for right in scans[i + 1:]:
+            right_by_key: dict[tuple, list[dict]] = defaultdict(list)
+            for t in right["_tables_raw"].values():
+                p = t.get("payload", b"")
+                if p:
+                    key = (t.get("kind"), t.get("dim1"), t.get("dim2"), t.get("elem_type"), sha256(p))
+                    right_by_key[key].append(t)
+            for key in sorted(set(by_hash) & set(right_by_key), key=str):
+                for a in by_hash[key]:
+                    for b in right_by_key[key]:
+                        rows.append({
+                            "rom_a": left["label"],
+                            "table_a": a["table"],
+                            "rom_b": right["label"],
+                            "table_b": b["table"],
+                            "helper_kind": key[0],
+                            "dim1": key[1],
+                            "dim2": key[2],
+                            "element_type": key[3],
+                            "extent_bytes": a["bytes"],
+                            "payload_sha256": key[4],
+                            "identity_class": "EXACT_PAYLOAD_AND_GEOMETRY_ONLY",
+                            "semantic_identity_proven": False,
+                        })
+    return rows
+
+
+def function_profile_match_rows(scans: list[dict], target_label: str = "EL19A") -> list[dict]:
+    by_label = {s["label"]: s for s in scans}
+    target = by_label.get(target_label)
+    if not target:
+        return []
+    rows: list[dict] = []
+    for candidate in scans:
+        if candidate["label"] == target_label:
+            continue
+        c_profiles = candidate["_profiles_raw"]
+        if not c_profiles:
+            continue
+        for t_start, t_profile in target["_profiles_raw"].items():
+            ranked = []
+            for c_start, c_profile in c_profiles.items():
+                score, detail = score_func_pair(t_profile, c_profile)
+                ranked.append((score, c_start, c_profile, detail))
+            ranked.sort(key=lambda x: (x[0], x[3]["n_pay"], x[3]["exact_order"]), reverse=True)
+            for rank, (score, c_start, c_profile, detail) in enumerate(ranked[:3], start=1):
+                rows.append({
+                    "target_rom": target_label,
+                    "target_profile_start": t_start,
+                    "target_profile_end": t_profile.get("end"),
+                    "candidate_rom": candidate["label"],
+                    "candidate_rank": rank,
+                    "candidate_profile_start": c_start,
+                    "candidate_profile_end": c_profile.get("end"),
+                    "score": score,
+                    "exact_call_signature_order": detail["exact_order"],
+                    "exact_nontrivial_payload_matches": detail["n_pay"],
+                    "shared_calibration_literal_count": detail["cal_ov"],
+                    "shared_immediate_count": detail["imm_ov"],
+                    "target_call_count": len(t_profile.get("calls", [])),
+                    "candidate_call_count": len(c_profile.get("calls", [])),
+                    "evidence_class": "STRUCTURAL_PROFILE_CANDIDATE_ONLY",
+                    "semantic_function_identity_proven": False,
+                })
+    return rows
+
+
+def pairwise_rows(scans: list[dict]) -> tuple[list[dict], list[dict]]:
+    summaries: list[dict] = []
+    bb_runs: list[dict] = []
+    for i, a in enumerate(scans):
+        for b in scans[i + 1:]:
+            d = same_offset_diff_summary(a["_rom"], b["_rom"])
+            la = a["memory_layout"].get("scanner_layout") or {}
+            lb = b["memory_layout"].get("scanner_layout") or {}
+            code_a, code_b = la.get("code_start"), lb.get("code_start")
+            code_comp = None
+            if isinstance(code_a, int) and isinstance(code_b, int):
+                start = max(code_a, code_b)
+                end = min(len(a["_rom"]), len(b["_rom"]))
+                if start < end:
+                    x, y = a["_rom"][start:end], b["_rom"][start:end]
+                    n_diff = sum(v1 != v2 for v1, v2 in zip(x, y))
+                    code_comp = {
+                        "start": start,
+                        "end_exclusive": end,
+                        "compared_bytes": len(x),
+                        "different_bytes": n_diff,
+                        "agreement_percent": round((len(x) - n_diff) * 100.0 / len(x), 6),
+                        "basis": "max of two inferred code starts; heuristic extent",
+                    }
+            summaries.append({
+                "rom_a": a["label"],
+                "rom_b": b["label"],
+                "len_a": d["len_a"],
+                "len_b": d["len_b"],
+                "common_length": d["common_length"],
+                "length_delta": d["length_delta"],
+                "different_bytes_same_offset": d["different_bytes_same_offset"],
+                "identical_bytes_same_offset": d["identical_bytes_same_offset"],
+                "agreement_percent_common_range": d["agreement_percent_common_range"],
+                "diff_run_count": d["diff_run_count"],
+                "first_difference": d["first_difference"],
+                "last_difference_end_exclusive": d["last_difference_end_exclusive"],
+                "same_offset_common_suffix_start": d["same_offset_common_suffix_start"],
+                "same_offset_common_suffix_bytes": d["same_offset_common_suffix_bytes"],
+                "inferred_code_region_comparison": code_comp,
+            })
+            if {a["label"].split("#")[0], b["label"].split("#")[0]} == {"BB13D", "9AH3E"}:
+                for run_index, run in enumerate(d["runs"], start=1):
+                    bb_runs.append({
+                        "rom_a": a["label"],
+                        "rom_b": b["label"],
+                        "run_index": run_index,
+                        "start": run["start"],
+                        "start_hex": hex_addr(run["start"]),
+                        "end_exclusive": run["end_exclusive"],
+                        "end_exclusive_hex": hex_addr(run["end_exclusive"]),
+                        "length": run["length"],
+                    })
+    return summaries, bb_runs
+
+
+def extract_rr_xml_leads(repo_root: Path) -> list[dict]:
+    """Extract available BB13D/9AH3E RomRaider XML metadata from definition archives."""
+    import xml.etree.ElementTree as ET
+
+    out: list[dict] = []
+    for archive_rel in DEFINITION_ARCHIVES:
+        path = repo_root / archive_rel
+        if not path.exists():
+            continue
+        try:
+            with zipfile.ZipFile(path) as zf:
+                candidates = [
+                    n for n in zf.namelist()
+                    if not n.endswith("/")
+                    and Path(n).suffix.lower() == ".xml"
+                    and any(code.lower() in Path(n).stem.lower() for code in ("BB13D", "9AH3E"))
+                ]
+                for member in candidates:
+                    raw = zf.read(member)
+                    try:
+                        root = ET.fromstring(raw)
+                    except ET.ParseError:
+                        continue
+                    code = "BB13D" if "bb13d" in Path(member).stem.lower() else "9AH3E"
+                    tables = []
+                    for node in root.findall(".//table"):
+                        address = node.attrib.get("storageaddress")
+                        if not address:
+                            continue
+                        tables.append({
+                            "address": address,
+                            "name": node.attrib.get("name", ""),
+                            "category": node.attrib.get("category", ""),
+                            "type": node.attrib.get("type", ""),
+                            "storage_type": node.attrib.get("storagetype", ""),
+                            "size_x": node.attrib.get("sizex", ""),
+                            "size_y": node.attrib.get("sizey", ""),
+                            "scaling": node.attrib.get("scaling", ""),
+                            "unit": node.attrib.get("units", ""),
+                            "axis_children": [
+                                {
+                                    "type": child.attrib.get("type", ""),
+                                    "address": child.attrib.get("storageaddress", ""),
+                                    "name": child.attrib.get("name", ""),
+                                }
+                                for child in node.findall("./table")
+                            ],
+                        })
+                    out.append({
+                        "rom_code": code,
+                        "archive": archive_rel,
+                        "member": member,
+                        "member_sha256": sha256(raw),
+                        "root_attributes": dict(root.attrib),
+                        "table_count": len(tables),
+                        "tables": tables,
+                        "evidence_class": "DONOR_XML_METADATA_LEAD_ONLY",
+                    })
+        except (OSError, zipfile.BadZipFile):
+            continue
+    return out
+
+
+def write_tsv(path: Path, rows: list[dict], fields: list[str] | None = None) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if fields is None:
+        fields = list(rows[0].keys()) if rows else []
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields, delimiter="\t", lineterminator="\n", extrasaction="ignore")
+        writer.writeheader()
+        for row in rows:
+            cooked = {}
+            for k, v in row.items():
+                if isinstance(v, (dict, list, tuple)):
+                    cooked[k] = json.dumps(v, ensure_ascii=False, sort_keys=True)
+                else:
+                    cooked[k] = v
+            writer.writerow(cooked)
+
+
+def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict], function_matches: list[dict]) -> str:
+    lines = [
+        "# 2012 MR20DE / EL19A cross-generation comparison",
+        "",
+        f"**Schema:** `{SCHEMA}`  ",
+        f"**Generated:** {inventory['generated_utc']}  ",
+        f"**DAT archive SHA-256:** `{inventory['dat_archive_sha256']}`",
+        "",
+        "## Scope and evidence rules",
+        "",
+        "This report compares BB13D, 9AH3E, the three additional MR20DE DATs, "
+        "the pinned EL19A Versa MR18DE target, and the 2006 Qashqai 1TRKH1HN6 donor. "
+        "Every image is fingerprinted independently before byte/function comparison.",
+        "",
+        "Exact byte identity, scanner-discovered lookup-table identity, helper-call "
+        "profile similarity, and physical engine-control semantics are separate evidence "
+        "layers. No function or calibration meaning is transferred from an exact payload "
+        "or structural score alone. Missing bootblock/FID/CPU data is recorded as unresolved, "
+        "not filled from vehicle model assumptions.",
+        "",
+        "The project owner supplied a first-hand forum operating report that a Versa MR18 "
+        "ECU starts and runs an MR20 engine and reportedly adapts the modest displacement/"
+        "compression difference during roughly one or two days of driving. This is retained "
+        "as user-supplied field context; it is not a binary-derived or OEM-documentation claim.",
+        "",
+        "## Per-image identity and memory layout",
+        "",
+        "| Image | Vehicle / engine catalogue lead | Decoded bytes | CPU/FID evidence | Helpers / calls / tables |",
+        "|---|---|---:|---|---:|",
+    ]
+    for item in inventory["images"]:
+        ident = item.get("user_identity") or {}
+        vehicle = " ".join(str(ident.get(k) or "") for k in ("year", "model", "engine", "transmission")).strip() or "not catalogued"
+        p = item["processor_evidence"]
+        cpu = p.get("embedded_database_cpu") or "UNRESOLVED"
+        fid = p.get("embedded_fid") or "no embedded FID"
+        s = item["scanner"]
+        lines.append(
+            f"| {item['label']} | {vehicle} | {item['fingerprint']['size']:,} | "
+            f"{cpu} / {fid} | {s['helper_count']} / {s['call_count']} / {s['unique_table_count']} |"
+        )
+    lines += [
+        "",
+        "A helper-derived code/calibration split is explicitly heuristic. An erased/padded "
+        "0x00000–0x081FF prefix is an extraction property, not evidence of a particular MCU. "
+        "Where embedded `DATABASE ... SH70...` CPU metadata is absent, the processor "
+        "identity remains unresolved even if the helper scanner finds SH-2-like patterns.",
+        "",
+        "## BB13D ↔ 9AH3E byte comparison",
+        "",
+    ]
+    pair = next((p for p in pairwise if {p["rom_a"].split("#")[0], p["rom_b"].split("#")[0]} == {"BB13D", "9AH3E"}), None)
+    if pair:
+        lines += [
+            f"- Same-offset agreement: **{pair['agreement_percent_common_range']}%** over {pair['common_length']:,} common bytes.",
+            f"- Different same-offset bytes: **{pair['different_bytes_same_offset']:,}** in {pair['diff_run_count']:,} contiguous runs.",
+            f"- First differing byte: `{hex_addr(pair['first_difference'])}`; last differing run ends at `{hex_addr(pair['last_difference_end_exclusive'])}`.",
+            f"- Identical same-offset suffix begins at `{hex_addr(pair['same_offset_common_suffix_start'])}` and spans {pair['same_offset_common_suffix_bytes']:,} bytes.",
+        ]
+        if pair["inferred_code_region_comparison"]:
+            c = pair["inferred_code_region_comparison"]
+            lines.append(
+                f"- Inferred-code-zone comparison (heuristic start): `{hex_addr(c['start'])}–{hex_addr(c['end_exclusive'])}`; "
+                f"{c['agreement_percent']}% byte agreement. This is not a verified executable boundary."
+            )
+    else:
+        lines.append("- BB13D and 9AH3E could not both be decoded; see the machine-readable inventory and decoder errors.")
+    lines += [
+        "",
+        "The first/last differing offsets and suffix agreement are byte observations only. "
+        "They do not by themselves prove a calibration/code boundary, a common entry point, "
+        "or that every identical byte belongs to executable code.",
+        "",
+        "## Structural table and function-profile comparisons",
+        "",
+        f"- Exact payload **and geometry** correspondences across scanned images: {len(table_matches)}. "
+        "All are labelled structural-only; their table semantics are not inherited.",
+        f"- EL19A-to-donor top-ranked helper-call profile comparisons: {len(function_matches)} rows "
+        "across the top three ranked candidates per target profile and donor image.",
+        "- Function scores use lookup-call geometry/order, exact payload matches, literal calibration "
+        "values and immediates. They are candidate rankings, not semantic function identifications "
+        "or a substitute for CFG/interrupt/vector/peripheral tracing.",
+        "",
+        "## Six-subsystem EL19A ↔ 2012 MR20 crosswalk",
+        "",
+        "| Subsystem | EL19A evidence status | What to trace in 2012 pair | 2012 result status |",
+        "|---|---|---|---|",
+    ]
+    for row in inventory["six_function_crosswalk"]:
+        lines.append(
+            f"| {row['name']} | {row['proof_status']} | {row['2012_search']} | "
+            "STRUCTURAL_CANDIDATES_EXPORTED; LOGICAL_MATCH_NOT_YET_PROVEN |"
+        )
+    lines += [
+        "",
+        "The six rows are the trace contract. The generated function-profile and table-payload "
+        "ledgers provide candidate addresses for follow-up disassembly, but no 2012 function is "
+        "named crank/cam, MAF, fuel, spark, throttle/VTC or DTC unless its own control-flow, "
+        "state and hardware-sink evidence demonstrates that role.",
+        "",
+        "## Donor role",
+        "",
+        "The 2006 Qashqai 1TRKH1HN6 is treated as an independently fingerprinted SH705828N "
+        "structural donor. Its previously recorded exact calibration payload overlaps with "
+        "EL19A are corroborative conservation evidence only; geometry, query mechanics and "
+        "consumer roles must still be checked before semantic use.",
+        "",
+        "## Generated artifacts",
+        "",
+        "- `rom_inventory.json`: source identity, decoded hashes, CPU/FID evidence, memory-layout observations, scanner outputs and six-subsystem crosswalk.",
+        "- `pairwise_diff_summary.tsv`: byte agreement, diff runs and heuristic code-zone comparisons for every image pair.",
+        "- `bb13d_9ah3e_diff_runs.tsv`: contiguous same-offset difference spans for the 2012 pair.",
+        "- `exact_table_payload_matches.tsv`: cross-image exact payload plus geometry joins.",
+        "- `function_profile_matches.tsv`: top-three structural helper-call profile candidates for every EL19A profile against each donor.",
+        "- `donor_xml_leads.json`: any matching BB13D/9AH3E RomRaider XML members found in the checked definition archives.",
+        "",
+        "## Reproducibility and stop conditions",
+        "",
+        "The run validates each DAT using the existing Consult decoder, records frame checksum "
+        "statistics, pins the EL19A target by its decoded SHA-256 and scans all inputs with the "
+        "same checked-in helper recognizer. A missing/ambiguous DAT or a target hash mismatch "
+        "is an error. CPU/FID absence is a result, not a run failure. Physical semantic closure "
+        "requires the separate 2012 disassembly/CFG and peripheral-state tracing described above.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> dict:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    dat_archive = repo_root / DAT_ARCHIVE
+    if not dat_archive.exists():
+        raise FileNotFoundError(f"Required archive is missing: {DAT_ARCHIVE}")
+    selected, missing = identify_dat_members(dat_archive)
+    if require_five and missing:
+        raise RuntimeError("Missing requested DAT code member(s): " + ", ".join(missing))
+    claims = load_catalogue_claims(repo_root / IDENTIFIER_TSV)
+
+    images: list[dict] = []
+    decode_errors: list[dict] = []
+    with zipfile.ZipFile(dat_archive) as zf:
+        for item in selected:
+            raw = zf.read(item["member"])
+            frame_stats = inspect_kwp_dat(raw)
+            try:
+                decoded = load_dat_bytes(raw)
+            except Exception as exc:
+                decode_errors.append({
+                    "code": item["code"],
+                    "member": item["member"],
+                    "error": f"{type(exc).__name__}: {exc}",
+                    "frame_stats": frame_stats,
+                })
+                continue
+            label = item["code"] if sum(1 for x in selected if x["code"] == item["code"]) == 1 else f"{item['code']}#{item['raw_sha256'][:8]}"
+            scan = scan_rom(
+                label,
+                item["member"],
+                decoded,
+                claims.get(item["code"], {}),
+            )
+            scan["dat_container"] = {
+                "archive": DAT_ARCHIVE,
+                "member": item["member"],
+                "raw_bytes": len(raw),
+                "raw_sha256": sha256(raw),
+                "frame_stats": frame_stats,
+                "decoded_bytes": len(decoded),
+                "decoded_sha256": sha256(decoded),
+            }
+            images.append(scan)
+
+    el_rom = load_any_rom(repo_root / EL19A_PATH)
+    if sha256(el_rom) != "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a":
+        raise RuntimeError("Pinned EL19A SHA-256 mismatch; stop rather than compare a different target.")
+    images.append(scan_rom(
+        "EL19A",
+        EL19A_PATH,
+        el_rom,
+        {"year": "2008", "model": "Versa", "engine": "MR18DE", "transmission": "MT", "identity_basis": "pinned FID/hash"},
+    ))
+
+    qashqai_path = repo_root / QASHQAI_PATH
+    if not qashqai_path.exists():
+        raise FileNotFoundError(f"Required 1TRKH1HN6 donor is missing: {QASHQAI_PATH}")
+    qashqai_rom = load_any_rom(qashqai_path)
+    images.append(scan_rom(
+        "1TRKH1HN6",
+        QASHQAI_PATH,
+        qashqai_rom,
+        {"year": "2006", "model": "Qashqai J10", "engine": "MR20DE", "identity_basis": "embedded FID/CPU metadata"},
+    ))
+
+    summaries, bb_runs = pairwise_rows(images)
+    payload_matches = table_payload_matches(images)
+    function_matches = function_profile_match_rows(images)
+    xml_leads = extract_rr_xml_leads(repo_root)
+    crosswalk = []
+    for row in SUBSYSTEMS:
+        crosswalk.append({
+            **row,
+            "2012_pair": "BB13D + 9AH3E",
+            "2012_search": row["2012_search"],
+            "2012_result": "STRUCTURAL_CANDIDATES_EXPORTED; LOGICAL_MATCH_NOT_YET_PROVEN",
+            "one_trkh1hn6_role": "SH705828N structural donor; not a semantic substitute for the 2012 pair",
+            "is_target_proof": False,
+        })
+
+    # Strip binary payloads and transient internal maps before serializing.
+    public_images = []
+    for item in images:
+        public_images.append({k: v for k, v in item.items() if not k.startswith("_")})
+    inventory = {
+        "schema": SCHEMA,
+        "generated_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+        "repository": "ihatealladvertising/EL19A-",
+        "dat_archive": DAT_ARCHIVE,
+        "dat_archive_sha256": sha256(dat_archive.read_bytes()),
+        "expected_dat_codes": list(EXPECTED_CODES),
+        "missing_dat_codes": missing,
+        "decoded_dat_count": sum(1 for x in public_images if x.get("dat_container")),
+        "decode_errors": decode_errors,
+        "images": public_images,
+        "six_function_crosswalk": crosswalk,
+        "donor_xml_leads": xml_leads,
+        "evidence_rules": {
+            "processor_identity": "embedded DATABASE/FID CPU metadata only; weak byte-string tags are never proof",
+            "memory_layout": "observed byte ranges plus explicitly heuristic helper-derived layout",
+            "table_identity": "exact payload plus geometry only; no automatic semantic transfer",
+            "function_identity": "helper-call profile score is candidate ranking only; no semantic transfer",
+            "physical_function": "requires function-local CFG, state/dataflow and peripheral/sink evidence",
+        },
+    }
+
+    (out_dir / "rom_inventory.json").write_text(json.dumps(inventory, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    write_tsv(out_dir / "pairwise_diff_summary.tsv", summaries)
+    write_tsv(out_dir / "bb13d_9ah3e_diff_runs.tsv", bb_runs, [
+        "rom_a", "rom_b", "run_index", "start", "start_hex", "end_exclusive", "end_exclusive_hex", "length"
+    ])
+    write_tsv(out_dir / "exact_table_payload_matches.tsv", payload_matches)
+    write_tsv(out_dir / "function_profile_matches.tsv", function_matches)
+    (out_dir / "donor_xml_leads.json").write_text(json.dumps(xml_leads, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (out_dir / "README.md").write_text(build_report(inventory, summaries, payload_matches, function_matches), encoding="utf-8")
+    return {
+        "inventory": inventory,
+        "pairwise_summary_count": len(summaries),
+        "bb13d_9ah3e_diff_run_count": len(bb_runs),
+        "exact_table_payload_match_count": len(payload_matches),
+        "function_profile_match_count": len(function_matches),
+        "donor_xml_lead_count": len(xml_leads),
+        "out_dir": str(out_dir),
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo-root", type=Path, default=ROOT)
+    parser.add_argument("--out-dir", type=Path, required=True)
+    parser.add_argument("--allow-missing-dat", action="store_true", help="Generate partial output if one or more named DAT files are absent.")
+    args = parser.parse_args()
+    result = run_analysis(args.repo_root.resolve(), args.out_dir.resolve(), require_five=not args.allow_missing_dat)
+    inv = result["inventory"]
+    print("MR20 / EL19A comparison complete")
+    print(f"Decoded DAT images: {result['inventory']['decoded_dat_count']} / {len(EXPECTED_CODES)} expected")
+    print(f"Total images scanned: {len(inv['images'])}")
+    print(f"Pairwise comparisons: {result['pairwise_summary_count']}")
+    print(f"BB13D/9AH3E difference runs: {result['bb13d_9ah3e_diff_run_count']}")
+    print(f"Exact table-payload+geometry matches: {result['exact_table_payload_match_count']}")
+    print(f"Structural function-profile candidates: {result['function_profile_match_count']}")
+    print(f"Donor definition XML leads: {result['donor_xml_lead_count']}")
+    print(f"Output: {result['out_dir']}")
+    for item in inv["images"]:
+        p = item["processor_evidence"]
+        print(
+            f"{item['label']}: size={item['fingerprint']['size']} "
+            f"CPU={p.get('embedded_database_cpu') or 'UNRESOLVED'} "
+            f"FID={p.get('embedded_fid') or 'NONE'} "
+            f"helpers={item['scanner']['helper_count']} calls={item['scanner']['call_count']} "
+            f"tables={item['scanner']['unique_table_count']}"
+        )
+    if inv["decode_errors"]:
+        print("DAT decode errors:")
+        for error in inv["decode_errors"]:
+            print(f"  {error['member']}: {error['error']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
