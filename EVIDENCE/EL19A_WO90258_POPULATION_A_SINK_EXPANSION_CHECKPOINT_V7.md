@@ -21,7 +21,7 @@ SCI2 TDR2 is FFFFF013. Multiple helpers write command/control and caller-buffer 
 
 ### Port data register paths
 
-PCDR bit4 at FFFFF73E is accessed via PCIOR base FFFFF73A plus offset +4. In sub_5F070, bit4 is cleared at 0x5F090 and set at 0x5F0F4 around SCI2 transfer/polling; sub_5F116 repeats a clear/set pair at 0x5F136/0x5F198. Port direction/PFC mode, pin identity and external function are not proven.
+PCDR bit4 at FFFFF73E is accessed via PCIOR base FFFFF73A plus offset +4. In sub_5F070, bit4 is cleared at 0x5F090 and set at 0x5F0F4 around SCI2 transfer/polling; sub_5F116 repeats a clear/set pair at 0x5F136/0x5F19A. Port direction/PFC mode, pin identity and external function are not proven.
 
 PLDR bit5 at FFFFF75E is accessed via PLIOR base FFFFF756 plus offset +8. sub_24960 clears bit5; sub_2496E toggles it by read/modify/write. In sub_2C74E, an ATU-II counter delta is compared against 0x4E20 and gated branches invoke the toggle. External line/device identity remains unknown.
 
