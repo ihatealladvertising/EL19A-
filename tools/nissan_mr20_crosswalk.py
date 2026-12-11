@@ -1298,7 +1298,7 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
             raw = zf.read(item["member"])
             frame_stats = inspect_kwp_dat(raw)
             try:
-                if raw.startswith(b"\\xA1\\x15"):
+                if raw.startswith(b"\xA1\x15"):
                     decoded, decoder_metadata = load_hitachi_ecm_can_dat(raw)
                 else:
                     decoded = load_dat_bytes(raw)
