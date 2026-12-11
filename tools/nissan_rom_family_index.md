@@ -18,6 +18,7 @@ The default build consumes:
 
 - EVIDENCE/NISSAN_ROM_ID_CROSSWALK_2026-11-27.tsv — 3,691 individual ROM-code rows; the master code is marked YES on its own row and each variant refers to MasterROM_ID.
 - EVIDENCE/uprev ecus.txt — the edited C11 firmware listing; its 213 line-level records are preserved separately in `nissan_ecu_firmware_identifier_register.tsv`. This source is not an UpRev MasterROM catalogue.
+- EVIDENCE/NISSAN_ROM_FAMILY_INDEX/NTB09-116_VERSA_C11_MR18DE_ECM_APPLICATION_CROSSWALK.tsv — 74 ECM part-number/configuration rows transcribed from Nissan EC09-024 / NTB09-116 Table A; a conditional service-bulletin crosswalk, not a complete parts catalogue.
 - EVIDENCE/NISSAN_ROM_VEHICLE_CATALOG_2026-11-27.tsv — 2,161 source vehicle/master-ROM groups.
 - EVIDENCE/NISSAN_ECU_FID_CATALOG_2026-11-27.tsv — separate 43-row ECU/FID inventory.
 - EVIDENCE/NISSAN_DAT_DETAILED_SCAN_INDEX_2026-11-27.tsv — 431 direct-DAT detailed-positive scan records.
@@ -36,7 +37,8 @@ Generated under EVIDENCE/NISSAN_ROM_FAMILY_INDEX/:
 | File | Grain | Contents |
 |---|---|---|
 | nissan_master_rom_code_index.tsv | One row per ROM code | Full 3,691-code crosswalk, master flag, model, make, year, engine, transmission, source line |
-| nissan_ecu_firmware_identifier_register.tsv | One row per C11 source listing record | 213 source rows across ECM part numbers (23710), a ROM-data ID (23701) and TCM part numbers (31036); raw line, year/engine/transmission fields, page-level vehicle aliases and exact candidate UpRev-code cross-links |
+| nissan_ecu_firmware_identifier_register.tsv | One row per C11 source listing record | 213 source rows across ECM part numbers (23710), a ROM-data ID (23701) and TCM part numbers (31036); raw source fields plus exact-match Nissan NTB09-116 application overlays where a 23710 suffix appears in Table A |
+| NTB09-116_VERSA_C11_MR18DE_ECM_APPLICATION_CROSSWALK.tsv | One row per Table A ECM part number | 74 current 23710 ECM part-number/configuration rows for 2007 and 2008/2009 Versa C11 MR18DE applications, attributed to Nissan EC09-024 / NTB09-116 |
 | nissan_master_rom_groups.tsv | One row per catalogue group | Master code, member count, member codes |
 | nissan_rom_image_index.tsv | One row per decoded image SHA | Source paths, ROM size, CPU, FIDs, linked catalogue codes/groups, scan coverage and candidate component |
 | nissan_rom_scan_sources.tsv | One row per source scan record | Refreshed ROM-folder, detailed DAT and historical mass-scan records linked to canonical decoded-image IDs |
@@ -136,3 +138,8 @@ The GitHub Actions workflow nissan-rom-family-index.yml runs this deterministic 
 - A geometry profile can be incomplete if the scan did not emit detailed candidates. Original scan status and coverage denominator remain visible.
 - XML payload crosswalk rows are donor evidence only. Raw-byte equality, compatible geometry and candidate-family membership do not validate live-vehicle behavior or authorize donor calibration semantics, names, units, axes or XML promotion.
 - The index is a corpus-navigation and analysis aid. It does not validate live-vehicle behavior or authorize donor calibration semantics or XML promotion.
+
+
+## Nissan NTB09-116 service-bulletin application evidence
+
+The separately published `NTB09-116_VERSA_C11_MR18DE_ECM_APPLICATION_CROSSWALK.tsv` preserves Table A's current ECM part-number set and transmission/equipment configurations. The 213-row firmware identifier register carries exact-suffix overlays in columns prefixed `nissan_tsb_`. Treat this evidence as specific to the bulletin's 2007–2009 Versa (C11), MR18DE-only P1421 procedure and its Table A current-part-number filter. It does not automatically resolve UpRev ROM-code identity, MasterROM membership, binary-image identity, or page-level Tiida/Latio aliases. Absence from Table A is not a non-fitment finding.
