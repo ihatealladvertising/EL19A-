@@ -6,7 +6,7 @@
     "--out-dir",
     "EVIDENCE/NISSAN_ROM_FAMILY_INDEX"
   ],
-  "base_commit": "b1406c1d739a20b345e2df99f34c748efb0c1899",
+  "base_commit": "13374ff9b1724b46865c5ddaeaafc584163182e0",
   "ems3110_decoded_images": {
     "EVIDENCE/renault new/m4r.zip!m4r712/D96C002553_B_ED_BMS.ULP": {
       "a2l_source_path": "EVIDENCE/renault new/m4r.zip!m4r712/RD96C000_INV.A2L",
