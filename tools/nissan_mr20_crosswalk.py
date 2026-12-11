@@ -952,11 +952,11 @@ def extract_rr_xml_leads(repo_root: Path) -> list[dict]:
     def parse_table_nodes(root: Any) -> list[dict]:
         tables = []
         for node in root.findall(".//table"):
-            address = node.attrib.get("storageaddress")
-            if not address:
-                continue
+            address = node.attrib.get("storageaddress", "")
             tables.append({
                 "address": address,
+                "has_storageaddress": bool(address),
+                "raw_attributes": dict(node.attrib),
                 "name": node.attrib.get("name", ""),
                 "category": node.attrib.get("category", ""),
                 "type": node.attrib.get("type", ""),
@@ -1029,6 +1029,7 @@ def extract_rr_xml_leads(repo_root: Path) -> list[dict]:
                             "root_child_tags": [child.tag for child in list(base_root)],
                             "element_tag_counts": dict(Counter(node.tag for node in base_root.iter())),
                             "table_count": len(base_tables),
+                            "storageaddress_table_count": sum(1 for table in base_tables if table.get("has_storageaddress")),
                             "tables": base_tables,
                             "evidence_class": "INHERITED_BASE_XML_METADATA_LEAD_ONLY",
                         })
