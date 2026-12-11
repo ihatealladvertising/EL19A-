@@ -1127,14 +1127,15 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
             "",
             "### Matching definition XML metadata (donor leads only)",
             "",
-            "| DAT code | Child XML | Base reference | Child tables | Inherited base tables |",
-            "|---|---|---|---:|---:|",
+            "| DAT code | Child XML | Base reference | Child tables | Inherited base tables | Inherited storage-addressed |",
+            "|---|---|---|---:|---:|---:|",
         ]
         for lead in inventory["donor_xml_leads"]:
             inherited = sum((base.get("table_count") or 0) for base in lead.get("base_reference_metadata", []))
+            addressed = sum((base.get("storageaddress_table_count") or 0) for base in lead.get("base_reference_metadata", []))
             lines.append(
                 f"| {lead['rom_code']} | {lead['archive']}::{lead['member']} | "
-                f"{lead.get('base_reference', '')} | {lead['table_count']} | {inherited} |"
+                f"{lead.get('base_reference', '')} | {lead['table_count']} | {inherited} | {addressed} |"
             )
         lines += [
             "",
