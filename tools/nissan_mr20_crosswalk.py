@@ -39,7 +39,7 @@ from nissan_sh705x_workbench import (
 
 SCHEMA = "nissan-mr20-el19a-crosswalk-v1"
 DAT_ARCHIVE = "EVIDENCE/side project/dat.zip"
-EL19A_PATH = "EVIDENCE/VERSA f501.bin"
+EL19A_PATH = "VERSA f501.bin"
 QASHQAI_PATH = "EVIDENCE/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip"
 EXPECTED_CODES = ("BB13D", "9AH3E", "4ME6B", "9SA1A", "3HN8A")
 IDENTIFIER_TSV = "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_identifier_links.tsv"
