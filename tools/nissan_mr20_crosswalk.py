@@ -1011,6 +1011,22 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
         )
     lines += [
         "",
+        "### External processor-family leads (not per-DAT CPU proof)",
+        "",
+        "| DAT | External catalogue / file lead | Evidence boundary |",
+        "|---|---|---|",
+    ]
+    for item in inventory["images"]:
+        for lead in item["processor_evidence"].get("external_family_leads", []):
+            lines.append(
+                f"| {item['label']} | [{lead['source_title']}]({lead['url']}) | "
+                f"{lead['claim']}; {lead['scope']} |"
+            )
+    lines += [
+        "",
+        "These external records inform which processor-family hypotheses to test. They do not "
+        "replace a CPU tag, boot/vector table, or instruction/control-flow proof from the exact DAT.",
+        "",
         "A helper-derived code/calibration split is explicitly heuristic. An erased/padded "
         "0x00000–0x081FF prefix is an extraction property, not evidence of a particular MCU. "
         "Where embedded `DATABASE ... SH70...` CPU metadata is absent, the processor "
