@@ -12,6 +12,8 @@ TOOLS = ROOT / "tools"
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
+from sh705x_rom_loader import _crc16_x25, _hitachi_ecm_encrypt_word, load_hitachi_ecm_can_dat
+
 from nissan_mr20_crosswalk import (
     EXPECTED_CODES,
     backend_cfg_probe,
@@ -137,6 +139,74 @@ class DatTests(unittest.TestCase):
             self.assertEqual(len(archive_members), 5)
             self.assertEqual({row["code"] for row in selected}, set(EXPECTED_CODES))
             self.assertEqual(len(selected), 5)
+
+
+
+def make_modern_ecm_can_dat(key: int = 0xC2C0823F) -> bytes:
+    """Build a small A1/15 ECM-CAN DAT with a per-file key and valid integrity fields."""
+    header = bytearray(37)
+    header[:2] = b"\xA1\x15"
+    header[12:24] = b"BB13D" + b"\x00" * 7
+    header[-1] = sum(header[:-1]) & 0xFF
+
+    part = bytearray(15)
+    part[:2] = b"\x8B\x15"
+    part[3:14] = b"1BB13D" + b"\x00" * 5
+    part[-1] = sum(part[:-1]) & 0xFF
+
+    first = bytearray(b"\x41" * 128)
+    identity = b"\x5A\x19\xFF\xFF1BB13D000001BB13D00000"
+    first[:32] = identity.ljust(32, b"0")
+    cpu_marker = b"DATABASE\x00\x00\x00N\x00SH705828N"
+    first[64:64 + len(cpu_marker)] = cpu_marker
+    plaintext_blocks = [bytes(first), b"\xFF" * 128, b"\xFF" * 128, b"\xFF" * 128]
+
+    records = bytearray()
+    for index, plain in enumerate(plaintext_blocks):
+        encrypted = bytearray()
+        for offset in range(0, len(plain), 4):
+            word = int.from_bytes(plain[offset:offset + 4], "big")
+            encrypted.extend(_hitachi_ecm_encrypt_word(word, key).to_bytes(4, "big"))
+        frame = bytearray(b"\x80\x15\xFC\x88\x34\x82")
+        frame.extend((0x8200 + index * 0x80).to_bytes(3, "big"))
+        frame.append(0x80)
+        frame.extend(encrypted)
+        frame.extend(_crc16_x25(bytes(frame[4:])).to_bytes(2, "little"))
+        frame.append(sum(frame) & 0xFF)
+        records.extend(frame)
+
+    body = bytes(header) + bytes(part) + bytes(records) + b"\x00\x00"
+    return body + __import__("binascii").crc_hqx(body, 0).to_bytes(2, "big")
+
+
+class ModernHitachiEcmCanTests(unittest.TestCase):
+    def test_a1_15_container_integrity_key_recovery_and_plaintext_metadata(self):
+        raw = make_modern_ecm_can_dat()
+        image, metadata = load_hitachi_ecm_can_dat(raw)
+        self.assertEqual(metadata["container_format"], "HITACHI_ECM_CAN_A1_15")
+        self.assertEqual(metadata["selected_key"], "0xC2C0823F")
+        self.assertTrue(metadata["header_sum8_valid"])
+        self.assertTrue(metadata["frame_crc16_x25_all_valid"])
+        self.assertTrue(metadata["frame_sum8_all_valid"])
+        self.assertTrue(metadata["file_crc16_xmodem_valid"])
+        self.assertEqual(metadata["frame_count"], 4)
+        self.assertEqual(metadata["payload_gaps"], 0)
+        self.assertEqual(metadata["payload_overlaps"], 0)
+        self.assertEqual(image[0x8200:0x8204], b"\x5A\x19\xFF\xFF")
+        self.assertIn(b"1BB13D", image[0x8200:0x8220])
+        self.assertIn(b"DATABASE", image)
+        self.assertIn(b"SH705828N", image)
+
+    def test_a1_15_dispatch_from_shared_dat_loader(self):
+        image = load_hitachi_ecm_can_dat(make_modern_ecm_can_dat())[0]
+        from sh705x_rom_loader import load_dat_bytes
+        self.assertEqual(load_dat_bytes(make_modern_ecm_can_dat()), image)
+
+    def test_a1_15_corrupt_file_trailer_is_rejected(self):
+        raw = bytearray(make_modern_ecm_can_dat())
+        raw[-1] ^= 0x01
+        with self.assertRaisesRegex(ValueError, "CRC-16/XMODEM"):
+            load_hitachi_ecm_can_dat(bytes(raw))
 
 
 if __name__ == "__main__":
