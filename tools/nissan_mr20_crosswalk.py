@@ -1164,8 +1164,8 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
         "",
         f"- Exact nontrivial payload **and geometry** address-pair correspondences: {len(table_matches)}. "
         "These are limited to recognized helper tables and retain X/Y axis address lists; their semantics are not inherited.",
-        f"- EL19A-to-1TRKH1HN6 top-ranked helper-call profile comparisons: {len(function_matches)} rows. "
-        "All five 2012 DATs produced zero recognized SH705x helpers, calls, tables and function profiles; there are zero direct 2012 function-profile candidates in this run.",
+        f"- EL19A-to-1TRKH1HN6 and the two 14ME6B controls: {len(function_matches)} ranked helper-call profile rows (three candidates per target profile per donor). "
+        "All five 2012 DATs produced zero recognized SH705x helpers, calls, tables and function profiles; there are zero direct 2012 helper-profile candidates in this run.",
         "- Function scores use lookup-call geometry/order, exact payload matches, literal calibration "
         "values and immediates. They are candidate rankings, not semantic function identifications "
         "or a substitute for CFG/interrupt/vector/peripheral tracing.",
@@ -1181,6 +1181,10 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
             "NOT_SCANNABLE_BY_SH705X_HELPER_PROFILE; zero 2012 helper/call/table candidates |"
         )
     lines += [
+        "",
+        "The five DAT containers were extracted, outer KWP frame checksums validated, addressed transfer payloads preserved, and the repository's existing two-round Feistel inverse applied. This is successful container/payload extraction, not an independent known-plaintext proof that every resulting byte is executable SH705x code. The prior decoder control in the repository was an EM62B/SH705519N case, not an exact same-firmware MR20 binary. Both pre-Feistel and post-Feistel images are exported so the remaining processor/layout and plaintext validation can be pursued without re-parsing the DATs.",
+        "",
+        "The two 14ME6B controls carry SH705828N / FID 2XHK1Q4DP and agree with each other at 99.999332% (seven differing bytes). Their active-range same-offset agreement with the 4ME6B DAT is only 0.181622%, so they do not validate the DAT payload transform or prove 4ME6B equivalence.",
         "",
         "The six rows are the trace contract. The SH705x helper recognizer found zero helper "
         "signatures and zero helper-call/table objects in all five DAT images. Thus the function-profile "
@@ -1205,6 +1209,7 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
         "- `rom_inventory.json`: source identity, decoded hashes, embedded/external processor leads, memory-layout observations, heuristic SH-2 opcode census, scanner outputs and six-subsystem crosswalk.",
         "- `decoded_dat_roms/`: five decoded 1 MiB DAT application images in the workflow artifact only, for independent disassembly; these are not committed to the repository as replacement source ROMs.",
         "- `dat_ciphertext_images/`: addressed DAT transfer payloads before Feistel inversion, retained for independent decoder validation; not plaintext ROMs.",
+        "- `six_subsystem_crosswalk.tsv`: the six requested engine-control function groups, EL19A-side evidence, unresolved boundaries and 2012 trace objectives.",
         "- `reference_roms/`: the two hash-pinned 14ME6B SH705828N / FID 2XHK1Q4DP comparison controls.",
         "- `pairwise_diff_summary.tsv`: byte agreement, diff runs and heuristic code-zone comparisons for every image pair.",
         "- `bb13d_9ah3e_diff_runs.tsv`: contiguous same-offset difference spans for the 2012 pair.",
@@ -1374,6 +1379,7 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
         "rom_a", "rom_b", "run_index", "start", "start_hex", "end_exclusive", "end_exclusive_hex", "length"
     ])
     write_tsv(out_dir / "exact_table_payload_matches.tsv", payload_matches)
+    write_tsv(out_dir / "six_subsystem_crosswalk.tsv", crosswalk)
     write_tsv(out_dir / "function_profile_matches.tsv", function_matches)
     (out_dir / "donor_xml_leads.json").write_text(json.dumps(xml_leads, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     backend_candidate_rows = []
