@@ -93,8 +93,10 @@ class DatTests(unittest.TestCase):
             with zipfile.ZipFile(archive, "w") as zf:
                 for code in EXPECTED_CODES:
                     zf.writestr(f"roms/23710{code}.dat", make_kwp_frame())
-            selected, missing = identify_dat_members(archive)
+            selected, missing, archive_members, ambiguous = identify_dat_members(archive)
             self.assertEqual(missing, [])
+            self.assertEqual(ambiguous, [])
+            self.assertEqual(len(archive_members), 5)
             self.assertEqual({row["code"] for row in selected}, set(EXPECTED_CODES))
             self.assertEqual(len(selected), 5)
 
