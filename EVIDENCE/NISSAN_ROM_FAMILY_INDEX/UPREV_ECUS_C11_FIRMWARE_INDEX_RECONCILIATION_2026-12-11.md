@@ -35,7 +35,7 @@ The 205 distinct ECM suffixes were joined to `ROM_ID_Normalized` by exact whole-
 | 23710 part number | Existing code → MasterROM_ID | UpRev master flag | C11 listing metadata | Existing UpRev row | Reconciliation |
 |---|---|---|---|---|---|
 | `23710-EE910` | `EE910 → EE910` | YES | 2005 HR16DE AT | 2007 Tiida MR18DE AT | Conflict: year and engine |
-| `23710-EL19A` | `EL19A → EL19A` | YES | 2008 MR18DE 5MT | 2008 Sentra MR20DE MT | Conflict: engine |
+| `23710-EL19A` | `EL19A → EL19A` | YES | 2008 MR18DE 5MT | 2008 Sentra MR20DE MT | Manufacturer TSB confirms part number is 2008/2009 Versa C11 MR18DE MT; exact part-number-to-UpRev-code identity remains unresolved |
 | `23710-EL52D` | `EL52D → EL52D` | YES | 2007 MR18DE 5MT | 2007 Versa MR18DE MT | Consistent on year/engine/transmission |
 | `23710-EL54E` | `EL54E → EM43A` | NO | 2007 MR18DE 5MT | 2007 Versa MR18DE MT | Consistent; exact variant membership in EM43A group |
 | `23710-EL72D` | `EL72D → EM49A` | NO | 2007 MR18DE CVT | 2007 Versa MR18DE CVT | Consistent; exact variant membership in EM49A group |
@@ -49,9 +49,35 @@ Two consequences are worth retaining:
 1. An exact five-character 23710 suffix is a useful cross-reference key, but it is not sufficient by itself to assert that the part number, firmware identifier, UpRev ROM code and binary image all denote the same application. `EE910`, `EL19A` and `ZW81C` are direct examples where exact token equality coexists with conflicting source metadata.
 2. `EL54E` provides a clean exact link to the **EM43A MasterROM group as a variant** (`IsMasterROM=NO`, `MasterROM_ID=EM43A`). `EL72D` similarly resolves to `EM49A`; it must not be folded into EM43A.
 
-## EL13A discrepancy requiring separate resolution
+## Manufacturer service-bulletin reconciliation — EC09-024 / NTB09-116
 
-Source line 2702 records `23710-EL13A` as `C11_08MY_MR18DE_NAM_4AT`. The repository's same-FID sibling image is named `EVIDENCE/23710-EL13A-08-C11-MR18DE-CVT.bin` (decoded SHA-256 `50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a`). This is a direct 4AT-versus-CVT description conflict. The 23710 suffix `EL13A` has no exact UpRev ROM-code row in the current crosswalk. Neither descriptor is promoted into a corrected transmission identity by this register update.
+The user-supplied Nissan bulletin PDF was opened and parsed directly from `https://www.autocodes.com/uploads/nissan/NTB09-116.pdf`. It identifies **Classification EC09-024, Reference NTB09-116, dated 2009-10-23**. Page 1 states the applied vehicle is **2007–2009 Versa (C11), MR18DE engine ONLY**. The procedure is conditional: the ECM part number shown on the C-III reprogramming screen must match a current part number in Table A. The bulletin condition is DTC P1421 stored with no drivability symptoms. It is therefore a manufacturer service-procedure application crosswalk, not a complete production fitment catalogue.
+
+Table A on printed page 3 contains 74 distinct 23710-series ECM part-number entries:
+- 34 for 2007 Versa MR18DE (ten transmission/equipment configurations).
+- 40 for 2008/2009 Versa MR18DE (ten transmission/equipment configurations).
+
+The structured 74-row extraction is published at `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/NTB09-116_VERSA_C11_MR18DE_ECM_APPLICATION_CROSSWALK.tsv`. The 213-row C11 source register now adds 13 separate Nissan-bulletin overlay columns; only exact `23710-` suffixes present in Table A are populated. A blank overlay means only that a source-row suffix was not found in this bulletin's Table A. It is **not** evidence that the part number was not fitted to the vehicle.
+
+### Resolved part-number applications
+
+| Part number | C11 listing source row | NTB09-116 Table A result | Disposition |
+|---|---:|---|---|
+| `23710-EL19A` | 2715 | 2008/2009 Versa C11, MR18DE, MT | Confirms the C11 listing's 2008/MR18DE/5MT application. The exact-token-matched UpRev catalogue row still says 2008 Sentra/MR20DE/MT; preserve this as an unresolved **part-number-to-UpRev-code relationship conflict**, not a reason to rewrite MasterROM membership. |
+| `23710-EL13A` | 2702 | 2008/2009 Versa C11, MR18DE, AT_ASCD | Confirms the C11 listing's 2008/MR18DE/automatic/ASCD application. The source descriptor's `4AT` is consistent with the bulletin's `AT` category, though the bulletin does not specify gear count. The repository filename `...MR18DE-CVT.bin` conflicts with both the source descriptor and Table A; treat `CVT` as an unresolved **filename label**, not as the proven transmission for this part number. |
+| `23710-EL13B` | 2703 | 2008/2009 Versa C11, MR18DE, AT_ASCD | Same Table A configuration as EL13A; does not establish that both part numbers identify the same binary image. |
+| `23710-EL52D` | 2720 | 2007 Versa C11, MR18DE, MT_ASCD | Confirms the 2007/MT/ASCD C11 listing fields. |
+| `23710-EL54D` | 2724 | 2007 Versa C11, MR18DE, MT | Confirms the 2007/MT C11 listing fields. |
+
+### Boundaries that remain
+
+- The bulletin's model wording is **Versa (C11)**. It supports those Versa applications; it does not assign the separate page-level Tiida/Latio/Dodge Trazo/Venucia aliases to these individual rows.
+- Table A uses `AT`, `MT` and `CVT` configuration classes plus ABS/ASCD options. Do not manufacture a gearbox-speed claim unless another source says so.
+- The table lists `EL72A/B/C`, not the C11 listing's `EL72D`; likewise, it does not list `EL54E`, `ZW81C`, `ZW84B` or `EE910`. Their absence from this **P1421 service bulletin** does not disprove their application.
+- The exact `EL19A` token join remains a candidate cross-reference. The Nissan bulletin identifies the ECM part number `23710-EL19A`; it does not certify that an UpRev ROM-code token `EL19A`, MasterROM membership or a decoded binary image is the same identity.
+- No binary was renamed, rewritten or relabelled. No canonical UpRev ROM-code row, MasterROM group, FID, ECUID or decoded-image identity was changed.
+
+Source: [Nissan NTB09-116 PDF](`https://www.autocodes.com/uploads/nissan/NTB09-116.pdf`), especially printed pages 1 and 3.
 
 ## Integration boundary
 
