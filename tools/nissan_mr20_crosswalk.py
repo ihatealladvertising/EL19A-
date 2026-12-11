@@ -998,6 +998,12 @@ def extract_rr_xml_leads(repo_root: Path) -> list[dict]:
                         "member": member,
                         "member_sha256": sha256(raw),
                         "root_attributes": dict(root.attrib),
+                        "base_reference": root.attrib.get("base", ""),
+                        "base_reference_candidates": sorted(
+                            n for n in zf.namelist()
+                            if not n.endswith("/") and Path(n).stem.lower() == str(root.attrib.get("base", "")).lower()
+                            and Path(n).suffix.lower() in (".xml", ".a2l", ".xdf")
+                        ) if root.attrib.get("base") else [],
                         "table_count": len(tables),
                         "tables": tables,
                         "evidence_class": "DONOR_XML_METADATA_LEAD_ONLY",
