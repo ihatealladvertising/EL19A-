@@ -77,11 +77,12 @@ The structured 74-row extraction is published at `EVIDENCE/NISSAN_ROM_FAMILY_IND
 - The exact `EL19A` token join remains a candidate cross-reference. The Nissan bulletin identifies the ECM part number `23710-EL19A`; it does not certify that an UpRev ROM-code token `EL19A`, MasterROM membership or a decoded binary image is the same identity.
 - No binary was renamed, rewritten or relabelled. No canonical UpRev ROM-code row, MasterROM group, FID, ECUID or decoded-image identity was changed.
 
-Source: [Nissan NTB09-116 PDF](`https://www.autocodes.com/uploads/nissan/NTB09-116.pdf`), especially printed pages 1 and 3.
+Source: [Nissan NTB09-116 PDF](https://www.autocodes.com/uploads/nissan/NTB09-116.pdf), especially printed pages 1 and 3.
 
 ## Integration boundary
 
-- The new 213-row table is supplemental to the MasterROM/year/model index and is now listed in the index and application-context documentation.
+- The 213-observation, 56-column C11 firmware identifier register remains supplemental to the MasterROM/year/model index. Exact Nissan bulletin overlays are populated on 24 observations covering 24 distinct part-number suffixes.
+- The separate NTB09-116 Table A crosswalk contains all 74 listed 23710 ECM part numbers (34 for 2007 and 40 for 2008/2009) and is indexed in the tool and application-context documentation.
 - `nissan_master_rom_code_index.tsv`, `nissan_master_rom_groups.tsv` and `NISSAN_ROM_ID_CROSSWALK_2026-11-27.tsv` were not rewritten.
 - No new MasterROM_ID was invented for the 198 unmatched ECM suffixes.
 - 23701 ROM-data IDs and 31036 TCM part numbers remain separate namespaces.
