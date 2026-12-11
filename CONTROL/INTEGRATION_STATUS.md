@@ -1,10 +1,10 @@
 **Integrator:** ChatGPT — WO90269 Nissan NTB09-116 C11 application reconciliation
 **Purpose:** UNLOCKED — parsed Nissan EC09-024 / NTB09-116 (2009-10-23), extracted all 74 Table A ECM part-number/configuration rows for 2007 and 2008/2009 Versa C11 MR18DE, and attached exact-suffix bulletin overlays to the 213-row C11 firmware identifier register. EL19A and EL13A part-number applications are now directly corroborated; the separate UpRev-code and binary filename conflicts remain explicitly bounded.
 **Updated artifacts:** EVIDENCE/NISSAN_ROM_FAMILY_INDEX/NTB09-116_VERSA_C11_MR18DE_ECM_APPLICATION_CROSSWALK.tsv; EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_ecu_firmware_identifier_register.tsv; EVIDENCE/NISSAN_ROM_FAMILY_INDEX/UPREV_ECUS_C11_FIRMWARE_INDEX_RECONCILIATION_2026-12-11.md; tools/nissan_rom_family_index.md; CONTROL/MASTERROM_APPLICATION_CONTEXT_MODEL.md; CONTROL/WO90269.md.
-**Readback:** Pending final remote readback and validation in WO90269.
+**Readback:** Remote verification passed: 74 unique bulletin rows (34 for 2007, 40 for 2008/2009); 213 source records retained with 56 columns and 213 unique source IDs; 24 exact Table A overlays on 24 distinct suffixes. Target mappings EL19A, EL13A/B, EL52D and EL54D were checked. Crosswalk blob 5c57ae1ae3345e18dedf4ccd97b52c76b346f88d; updated register blob e6babebb17f1c7aed2ff403996815fdbfde49c95; report blob 3a0973c77165656d083d398eb3c3d5fcd408c635.
 **Publication boundary:** Service-bulletin evidence only. No changes to canonical UpRev ROM-code or MasterROM group data, ROMs, LST, A2L/XML, binary filenames, generated application-context snapshot, tools or workflows. The bulletin's P1421 Table A is not treated as a complete fitment catalogue; absent codes are not treated as non-fitment.
 **Lock:** Not required — additive evidence and documentation only.
-**State:** OPEN
+**State:** CLOSED
 
 **Integrator:** ChatGPT — WO90268 C11 firmware register and EL19A/EL13A/EM43A slot crosswalk
 **Purpose:** UNLOCKED — published a source-attributed supplemental register for all 213 C11 firmware-listing rows from the edited `EVIDENCE/uprev ecus.txt`. The register preserves 210 23710 ECM part numbers, one 23701 ROM-data ID and two 31036 TCM part numbers; 7 exact 23710 suffixes join to existing UpRev ROM-code rows, with 4 metadata-conflicting records left explicit. The authoritative UpRev code crosswalk and MasterROM group assignments remain unchanged.
