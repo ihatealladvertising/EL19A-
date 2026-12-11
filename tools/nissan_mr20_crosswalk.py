@@ -944,18 +944,47 @@ def pairwise_rows(scans: list[dict]) -> tuple[list[dict], list[dict]]:
 
 
 def extract_rr_xml_leads(repo_root: Path) -> list[dict]:
-    """Extract available BB13D/9AH3E RomRaider XML metadata from definition archives."""
+    """Extract code-specific RomRaider XML plus any explicitly inherited base XML."""
     import xml.etree.ElementTree as ET
 
     out: list[dict] = []
+
+    def parse_table_nodes(root: Any) -> list[dict]:
+        tables = []
+        for node in root.findall(".//table"):
+            address = node.attrib.get("storageaddress")
+            if not address:
+                continue
+            tables.append({
+                "address": address,
+                "name": node.attrib.get("name", ""),
+                "category": node.attrib.get("category", ""),
+                "type": node.attrib.get("type", ""),
+                "storage_type": node.attrib.get("storagetype", ""),
+                "size_x": node.attrib.get("sizex", ""),
+                "size_y": node.attrib.get("sizey", ""),
+                "scaling": node.attrib.get("scaling", ""),
+                "unit": node.attrib.get("units", ""),
+                "axis_children": [
+                    {
+                        "type": child.attrib.get("type", ""),
+                        "address": child.attrib.get("storageaddress", ""),
+                        "name": child.attrib.get("name", ""),
+                    }
+                    for child in node.findall("./table")
+                ],
+            })
+        return tables
+
     for archive_rel in DEFINITION_ARCHIVES:
-        path = repo_root / archive_rel
-        if not path.exists():
+        archive_path = repo_root / archive_rel
+        if not archive_path.exists():
             continue
         try:
-            with zipfile.ZipFile(path) as zf:
+            with zipfile.ZipFile(archive_path) as zf:
+                members = zf.namelist()
                 candidates = [
-                    n for n in zf.namelist()
+                    n for n in members
                     if not n.endswith("/")
                     and Path(n).suffix.lower() == ".xml"
                     and any(code.lower() in Path(n).stem.lower() for code in EXPECTED_CODES)
@@ -968,29 +997,36 @@ def extract_rr_xml_leads(repo_root: Path) -> list[dict]:
                         continue
                     stem = Path(member).stem.lower()
                     code = next((code for code in EXPECTED_CODES if code.lower() in stem), "UNKNOWN")
-                    tables = []
-                    for node in root.findall(".//table"):
-                        address = node.attrib.get("storageaddress")
-                        if not address:
+                    tables = parse_table_nodes(root)
+                    base_reference = root.attrib.get("base", "")
+                    base_candidates = sorted(
+                        n for n in members
+                        if not n.endswith("/")
+                        and Path(n).stem.lower() == str(base_reference).lower()
+                        and Path(n).suffix.lower() in (".xml", ".a2l", ".xdf")
+                    ) if base_reference else []
+                    base_metadata = []
+                    for base_member in base_candidates:
+                        base_raw = zf.read(base_member)
+                        try:
+                            base_root = ET.fromstring(base_raw)
+                        except ET.ParseError:
+                            base_metadata.append({
+                                "member": base_member,
+                                "sha256": sha256(base_raw),
+                                "parse_error": "XML parse failed",
+                                "table_count": None,
+                                "tables": [],
+                            })
                             continue
-                        tables.append({
-                            "address": address,
-                            "name": node.attrib.get("name", ""),
-                            "category": node.attrib.get("category", ""),
-                            "type": node.attrib.get("type", ""),
-                            "storage_type": node.attrib.get("storagetype", ""),
-                            "size_x": node.attrib.get("sizex", ""),
-                            "size_y": node.attrib.get("sizey", ""),
-                            "scaling": node.attrib.get("scaling", ""),
-                            "unit": node.attrib.get("units", ""),
-                            "axis_children": [
-                                {
-                                    "type": child.attrib.get("type", ""),
-                                    "address": child.attrib.get("storageaddress", ""),
-                                    "name": child.attrib.get("name", ""),
-                                }
-                                for child in node.findall("./table")
-                            ],
+                        base_tables = parse_table_nodes(base_root)
+                        base_metadata.append({
+                            "member": base_member,
+                            "sha256": sha256(base_raw),
+                            "root_attributes": dict(base_root.attrib),
+                            "table_count": len(base_tables),
+                            "tables": base_tables,
+                            "evidence_class": "INHERITED_BASE_XML_METADATA_LEAD_ONLY",
                         })
                     out.append({
                         "rom_code": code,
@@ -998,12 +1034,9 @@ def extract_rr_xml_leads(repo_root: Path) -> list[dict]:
                         "member": member,
                         "member_sha256": sha256(raw),
                         "root_attributes": dict(root.attrib),
-                        "base_reference": root.attrib.get("base", ""),
-                        "base_reference_candidates": sorted(
-                            n for n in zf.namelist()
-                            if not n.endswith("/") and Path(n).stem.lower() == str(root.attrib.get("base", "")).lower()
-                            and Path(n).suffix.lower() in (".xml", ".a2l", ".xdf")
-                        ) if root.attrib.get("base") else [],
+                        "base_reference": base_reference,
+                        "base_reference_candidates": base_candidates,
+                        "base_reference_metadata": base_metadata,
                         "table_count": len(tables),
                         "tables": tables,
                         "evidence_class": "DONOR_XML_METADATA_LEAD_ONLY",
