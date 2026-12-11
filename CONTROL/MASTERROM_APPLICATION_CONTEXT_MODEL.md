@@ -129,6 +129,12 @@ New repository or public OEM/parts records can extend the provider's claim input
 
 Supersessions, alternatives, market variants and multiple fitments remain many-to-many claims. A public part-number listing does not automatically prove an ECM-to-FID or part-number-to-ROM-code equivalence.
 
+### Repository C11 firmware listing — separate source register
+
+The edited `EVIDENCE/uprev ecus.txt` contains a separate C11 firmware identifier listing. Its 213 line-level observations are preserved in `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_ecu_firmware_identifier_register.tsv`. This table records 23710 ECM part numbers, a 23701 ROM-data identifier and 31036 TCM part numbers in distinct namespaces, together with source lines, raw firmware descriptors, candidate year/engine/transmission fields and page-level vehicle aliases.
+
+This firmware-listing source is **not** the UpRev ROM-code catalogue or an EPC application claim. An exact 23710 suffix match to an existing UpRev code is shown only as a candidate cross-reference; it does not create or change `MasterROM_ID` membership, and conflicts remain explicit. The page's vehicle aliases are page-level claims, not per-part-number fitment assignments. The current supplemental table is not silently injected into the external EPC claims ledger or used to attach applications to decoded images; that requires a separately justified source relation and exact image path/identity evidence.
+
 ## 8. Current limitations
 
 The additive provider, typed-provider adapter, per-application image memberships, exact existing-ROM-code links, image-pair relationship enrichment, MasterROM relationship matrix, graph projection, exact-image observation attachment API and JSONL CLI are implemented. The canonical full-corpus snapshot covers 11,294 images and all 62,653 existing technical relationship rows. It contains 814 uniquely assigned images, 10 with multiple candidates, 10,470 unresolved; 306 MasterROM-pair cells; and 125,394 graph nodes / 329,438 edges with zero unmatched references. The current parser reports 8,791 distinct 23710 tokens, 780 exact code matches (624 master / 156 variant), versus the user-provided baseline of 8,684 / 774 / 620 / 154. That 107-token / six-match difference remains open for independent reconciliation by WO70120. Public catalogue expansion and broad adoption in every existing tool remain subsequent work.
