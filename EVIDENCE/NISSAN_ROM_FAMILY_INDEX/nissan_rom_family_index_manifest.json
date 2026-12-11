@@ -1,5 +1,5 @@
 {
-  "base_commit": "119806b6ec563bcc3c094ef18dbe0bd9fb4b0576",
+  "base_commit": "600986198fc188b4ab731d1a09ce502fc40027e8",
   "ems3110_decoded_images": {
     "EVIDENCE/renault new/m4r.zip!m4r712/D96C002553_B_ED_BMS.ULP": {
       "a2l_source_path": "EVIDENCE/renault new/m4r.zip!m4r712/RD96C000_INV.A2L",
@@ -2424,6 +2424,10 @@
       "bytes": 4821,
       "sha256": "5ef386b05d3acf346f81cd389666ce40b8d808b22b70448ecc6382ee5e2d9de1"
     },
+    "NTB09-116_VERSA_C11_MR18DE_ECM_APPLICATION_CROSSWALK.tsv": {
+      "bytes": 27433,
+      "sha256": "9f6102ec7e8ef652dc6f2ddf8b59db217aa88a6f6efbde80ecd3434d7763bae8"
+    },
     "POST_2000_NISSAN_ECM_CATALOGUE_SEED_2026-12-02.md": {
       "bytes": 13136,
       "sha256": "7df4c0fec8d8e237f61c0feff51e847f7707e16db143e3d7af549ffd879b107a"
@@ -2485,8 +2489,8 @@
       "sha256": "a6105445e2cd9df6bddf308783da8f7273a75b42a23484b76f450c4fe3394230"
     },
     "UPREV_ECUS_C11_FIRMWARE_INDEX_RECONCILIATION_2026-12-11.md": {
-      "bytes": 5864,
-      "sha256": "03d2b1261081401c5a2da6835ac34ecf38212a70951d08892cb7cc877eeac215"
+      "bytes": 9554,
+      "sha256": "c5c55863fc3f07d9acbd7827a9705929bd2f7c8303f8f5e373a8a19a25e842e6"
     },
     "WHOLE_ROM_EVIDENCE_ACQUISITION_SHORTLIST_2026-12-04.tsv": {
       "bytes": 93813,
@@ -2569,8 +2573,8 @@
       "sha256": "bb3f2325eb26f9a41c1d482bad3b6a5ac416088b1caf72e586859b91ecacb7bb"
     },
     "nissan_ecu_firmware_identifier_register.tsv": {
-      "bytes": 264528,
-      "sha256": "6c53de6e16a1fbda0f11f944e62fc2caec0a8b2a392c211a42cfcd9078af0084"
+      "bytes": 270288,
+      "sha256": "3b03af4d3669d1216aa67f4f1a811e713c0604b890de6300b315fa53853f5ffe"
     },
     "nissan_external_catalogue_claims.tsv": {
       "bytes": 716125,
@@ -2661,8 +2665,8 @@
       "sha256": "6390a5a415ff1eda54e6ee51de606cfcdb934c2fe685983c0eb2a1cae11d921e"
     },
     "run_summary.json": {
-      "bytes": 210530,
-      "sha256": "d11973de8e75a7c6fdf6f86b89119b47a84183d37c493739a7a9b9d95f5aaa88"
+      "bytes": 210662,
+      "sha256": "85076b800baf5722dba0783c33dac2e3aac579ede211e4eedd1112f539626646"
     },
     "xml_document_source_independence_2026-12-02.json": {
       "bytes": 419521,
