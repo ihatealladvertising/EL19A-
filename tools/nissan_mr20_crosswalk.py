@@ -57,13 +57,29 @@ IDENTIFIER_TSV = "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_identifier_links.t
 
 # External family-level platform leads. These do NOT identify the processor embedded in the extracted DATs.
 EXTERNAL_PROCESSOR_LEADS = {
-    "BB13D": [{
-        "claim": "SH705828N family lead for a Qashqai 2.0 ECU carrying hardware prefix 2371-BB13D",
-        "scope": "Separate ECU production/software identifier 2TRKH9RN5 / 1BB13D_2TRKH9RN5; not this exact BB13D DAT and not proof of its memory map",
-        "source_title": "Hitachi SH705828N 2TRKH9RN5 2371-bb13d",
-        "url": "https://www.chiptuning-files-service.com/nissan/qashqai/2-0-r4/278879-2trkh9rn5-2371-bb13d-1bb13d_2trkh9rn5",
-        "evidence_grade": "RELATED_HARDWARE_PREFIX_LEAD",
-    }],
+    "BB13D": [
+        {
+            "claim": "2012 Qashqai J10 2.0 MR20DE listed with Hitachi MEC951; ECU micro field is blank",
+            "scope": "Exact model/year/engine platform lead, but does not identify MCU or the exact 23710-BB13D DAT",
+            "source_title": "Alientech Powergate3 vehicle compatibility list",
+            "url": "https://www.alientech-tools.com/docs/powergate3_list.pdf#page=267",
+            "evidence_grade": "MODEL_PLATFORM_ECU_FAMILY_ONLY",
+        },
+        {
+            "claim": "Older KESS vehicle list maps 2011-2013 Qashqai J10 2.0 MR20DE to Hitachi A56-876 (K-Line) / SH7055",
+            "scope": "Conflicting older platform listing; market/ECU part/version is not tied to this DAT",
+            "source_title": "Alientech KESSv2 vehicle list",
+            "url": "https://www.turmax.com/alientech/files/img_news/ksuite-list_3.32.pdf#page=654",
+            "evidence_grade": "OLDER_PLATFORM_PROCESSOR_CONFLICT",
+        },
+        {
+            "claim": "SH705828N family lead for a Qashqai 2.0 ECU carrying hardware prefix 2371-BB13D",
+            "scope": "Separate ECU production/software identifier 2TRKH9RN5 / 1BB13D_2TRKH9RN5; not this exact BB13D DAT and not proof of its memory map",
+            "source_title": "Hitachi SH705828N 2TRKH9RN5 2371-bb13d",
+            "url": "https://www.chiptuning-files-service.com/nissan/qashqai/2-0-r4/278879-2trkh9rn5-2371-bb13d-1bb13d_2trkh9rn5",
+            "evidence_grade": "RELATED_HARDWARE_PREFIX_LEAD",
+        },
+    ],
     "9AH3E": [{
         "claim": "MEC90-xxx / SH7058 is catalogued for 2007-2012 Sentra B16 2.0 MR20DE",
         "scope": "Model/platform compatibility evidence; exact ECM part 23710-9AH3E is separately listed for 2012 Sentra MR20DE, but this decoded DAT has no embedded CPU/FID",
