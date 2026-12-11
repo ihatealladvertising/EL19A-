@@ -509,6 +509,57 @@ def backend_cfg_probe(label: str, rom: bytes, max_candidates: int = 32) -> dict:
     }
 
 
+def extract_dat_ciphertext_image(raw: bytes) -> tuple[bytes, dict]:
+    """Reconstruct addressed 0x8015/0x3482 payload before Feistel inversion."""
+    pos = raw.find(b"\\x80\\x15\\xfc", 0, min(len(raw), 0x200))
+    if pos < 0:
+        raise ValueError("No standard 0x8015/0x3482 Consult marker found")
+    records: list[tuple[int, bytes]] = []
+    max_end = 0x80000
+    frame_count = 0
+    while pos + 11 <= len(raw) and raw[pos:pos+2] == b"\\x80\\x15":
+        kwp_len = raw[pos+3]
+        frame_len = 4 + kwp_len + 1
+        if pos + frame_len > len(raw):
+            raise ValueError(f"Truncated Consult frame at 0x{pos:X}")
+        frame = raw[pos:pos+frame_len]
+        if (sum(frame[:-1]) & 0xFF) != frame[-1]:
+            raise ValueError(f"Consult checksum mismatch at 0x{pos:X}")
+        if frame[4:6] != b"\\x34\\x82":
+            raise ValueError(f"Unexpected Consult command {frame[4:6].hex()} at 0x{pos:X}")
+        addr = int.from_bytes(frame[6:9], "big")
+        plen = frame[9]
+        if plen % 4 or 10 + plen > frame_len - 1:
+            raise ValueError(f"Invalid encrypted payload length {plen} at 0x{pos:X}")
+        payload = frame[10:10+plen]
+        records.append((addr, payload))
+        max_end = max(max_end, addr + plen)
+        frame_count += 1
+        pos += frame_len
+    if not records:
+        raise ValueError("No Consult application payload records")
+    image = bytearray(b"\\xff" * max_end)
+    written = bytearray(max_end)
+    overlaps = 0
+    for address, payload in records:
+        end = address + len(payload)
+        if any(written[address:end]):
+            overlaps += 1
+        image[address:end] = payload
+        written[address:end] = b"\\x01" * len(payload)
+    active = [i for i,v in enumerate(written) if v]
+    result = bytes(image)
+    return result, {
+        "frame_count": frame_count,
+        "ciphertext_image_bytes": len(result),
+        "ciphertext_sha256": sha256(result),
+        "first_payload_address": min(active) if active else None,
+        "last_payload_end_exclusive": max(active)+1 if active else None,
+        "overlapping_payload_writes": overlaps,
+        "interpretation": "ADDRESSED_RAW_TRANSFER_PAYLOAD_BEFORE_32BIT_FEISTEL_INVERSE; NOT_A_PLAINTEXT_ROM",
+    }
+
+
 def inspect_kwp_dat(raw: bytes) -> dict:
     """Independently census standard 0x80 0x15 0xFC / 0x34 0x82 DAT frames."""
     pos = raw.find(b"\x80\x15\xfc", 0, min(len(raw), 0x200))
@@ -1153,6 +1204,7 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
         "",
         "- `rom_inventory.json`: source identity, decoded hashes, embedded/external processor leads, memory-layout observations, heuristic SH-2 opcode census, scanner outputs and six-subsystem crosswalk.",
         "- `decoded_dat_roms/`: five decoded 1 MiB DAT application images in the workflow artifact only, for independent disassembly; these are not committed to the repository as replacement source ROMs.",
+        "- `dat_ciphertext_images/`: addressed DAT transfer payloads before Feistel inversion, retained for independent decoder validation; not plaintext ROMs.",
         "- `reference_roms/`: the two hash-pinned 14ME6B SH705828N / FID 2XHK1Q4DP comparison controls.",
         "- `pairwise_diff_summary.tsv`: byte agreement, diff runs and heuristic code-zone comparisons for every image pair.",
         "- `bb13d_9ah3e_diff_runs.tsv`: contiguous same-offset difference spans for the 2012 pair.",
@@ -1204,8 +1256,17 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
                 decoded,
                 claims.get(item["code"], {}),
             )
+            ciphertext_image, ciphertext_stats = extract_dat_ciphertext_image(raw)
             scan["dat_container"] = {
                 "archive": DAT_ARCHIVE,
+                "decode_method": "0x8015/0x3482 addressed records; 32-bit big-endian words; existing two-round 16-bit Feistel inverse",
+                "decode_validation": "FRAME_VALIDATED_ONLY; exact MR20 flat-ROM / same-firmware plaintext cross-check is not available in this run",
+                "prior_decoder_validation_scope": "Repository prior 0x8015 decoder check was against the 23710EM62B / SH705519N control, not these MR20 DAT families",
+                "ciphertext_image_sha256": ciphertext_stats["ciphertext_sha256"],
+                "ciphertext_image_bytes": ciphertext_stats["ciphertext_image_bytes"],
+                "ciphertext_first_payload_address": ciphertext_stats["first_payload_address"],
+                "ciphertext_last_payload_end_exclusive": ciphertext_stats["last_payload_end_exclusive"],
+                "ciphertext_overlapping_payload_writes": ciphertext_stats["overlapping_payload_writes"],
                 "member": item["member"],
                 "raw_bytes": len(raw),
                 "raw_sha256": sha256(raw),
@@ -1213,6 +1274,7 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
                 "decoded_bytes": len(decoded),
                 "decoded_sha256": sha256(decoded),
             }
+            scan["_ciphertext_image"] = ciphertext_image
             images.append(scan)
 
     el_rom = load_any_rom(repo_root / EL19A_PATH)
@@ -1250,9 +1312,12 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
 
     decoded_dir = out_dir / "decoded_dat_roms"
     decoded_dir.mkdir(parents=True, exist_ok=True)
+    ciphertext_dir = out_dir / "dat_ciphertext_images"
+    ciphertext_dir.mkdir(parents=True, exist_ok=True)
     for item in images:
         if item.get("dat_container"):
             (decoded_dir / f"{item['label']}.bin").write_bytes(item["_rom"])
+            (ciphertext_dir / f"{item['label']}.cipher.bin").write_bytes(item["_ciphertext_image"])
         elif item["label"].startswith("14ME6B_"):
             reference_dir = out_dir / "reference_roms"
             reference_dir.mkdir(parents=True, exist_ok=True)
