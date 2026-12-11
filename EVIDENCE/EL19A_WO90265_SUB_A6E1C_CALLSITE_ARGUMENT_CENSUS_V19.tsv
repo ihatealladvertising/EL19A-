@@ -5,7 +5,7 @@ call_pc	transfer	resolved_target	target_basis	r4_after_control_and_delay_slot	ar
 0007DED6	JSR @R2	000A6E1C	LST literal pointer at 0x7E0EC	0xFFFFFFFF	SENTINEL_NO_EXTERNAL_WRITE				delay slot 0x7DED8: mov #-1,r4
 0007DFD6	JSR @R2	000A6E1C	LST literal pointer at 0x7E0EC	0x7A	GENERIC	FFFFA1E2	FFFFA1E3	FFFFA1E4	delay slot 0x7DFD8: mov #0x7A,r4
 0007DFE6	JSR @R2	000A6E1C	LST literal pointer at 0x7E0EC	0xFFFFFFFF	SENTINEL_NO_EXTERNAL_WRITE				delay slot 0x7DFE8: mov #-1,r4
-000878E6	JSR @R2	000A6E1C	LST literal pointer at 0x87AB4	0xFFFFFFFF | 0x75	PATH_SPLIT_SENTINEL_OR_GENERIC				0x878E0 bf/s: taken path keeps delay-slot #-1; fall-through executes 0x878E4 mov #0x75,r4
+000878E6	JSR @R2	000A6E1C	LST literal pointer at 0x87AB4	0xFFFFFFFF | 0x75	PATH_SPLIT_SENTINEL_OR_GENERIC	FFFFA1D3 (only when R4=0x75)	FFFFA1D4 (only when R4=0x75)	FFFFA1D5 (only when R4=0x75)	0x878E0 bf/s: taken path keeps delay-slot #-1; fall-through executes 0x878E4 mov #0x75,r4
 00087EB6	JSR @R2	000A6E1C	V4 recovered indirect target; pointer in callback-101 stack slot FFFF7F24	0xFFFFFFFF | 0xB8	PATH_SPLIT_SENTINEL_OR_GENERIC	FFFFA29C	FFFFA29D	FFFFA29E	0x87EAE sets #-1 on BF/S path; fall-through sets #0xB8 at 0x87E94 then extu.b in 0x87E98 delay slot
 00088416	JSR @R2	000A6E1C	LST literal pointer at 0x88514	0xB9	GENERIC	FFFFA29F	FFFFA2A0	FFFFA2A1	delay slot 0x88418: extu.b r4,r4; preceding mov #-71 gives byte 0xB9
 0008841E	JSR @R2	000A6E1C	LST literal pointer at 0x88514	0xFFFFFFFF	SENTINEL_NO_EXTERNAL_WRITE				delay slot 0x88420: mov #-1,r4
