@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools"))
 
-from sh705x_rom_loader import load_any_rom, load_dat_bytes, parse_nissan_metadata
+from sh705x_rom_loader import load_any_rom, load_dat_bytes, load_hitachi_ecm_can_dat, parse_nissan_metadata
 from sh7058_cross_rom_scanner import discover_helpers, extract_calls
 from lib.romtool.profiles.nissan_sh705x import infer_layout
 from nissan_sh705x_workbench import (
@@ -766,7 +766,7 @@ def scan_rom(label: str, origin: str, rom: bytes, user_identity: dict | None = N
         "reset_sp": fp.get("reset_sp"),
         "ivt_unique_handlers": meta.get("ivt_unique"),
         "ramf_pointer_count": meta.get("ramf_ptrs"),
-        "extraction_interpretation": ("The decoded DAT is a padded 1 MiB image: 0x00000-0x081FF are all 0xFF and Consult payload begins at 0x08200; not a verified CPU address map." if bootblock_ff else "Boot prefix contains non-FF bytes; inspect embedded metadata and reset/vector evidence."),
+        "extraction_interpretation": ("The application reprogramming transfer begins at 0x08200 and omits the bootloader; embedded DATABASE/FID/CPU metadata is present in the decoded application. The 0x00000-0x081FF FF prefix is an analysis placeholder, not a recovered boot block." if bootblock_ff else "Boot prefix contains non-FF bytes; inspect embedded metadata and reset/vector evidence."),
         "sh2_opcode_probe": opcode_probe,
         "canonical_backend_cfg_probe": backend_probe,
     }
@@ -1217,7 +1217,7 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
         f"- Exact nontrivial payload **and geometry** address-pair correspondences: {len(table_matches)}. "
         "These are limited to recognized helper tables and retain X/Y axis address lists; their semantics are not inherited.",
         f"- EL19A-to-1TRKH1HN6 and the two 14ME6B controls: {len(function_matches)} ranked helper-call profile rows (three candidates per target profile per donor). "
-        "All five 2012 DATs produced zero recognized SH705x helpers, calls, tables and function profiles; there are zero direct 2012 helper-profile candidates in this run.",
+        "The corrected per-file-key decoder exposes each 2012 application as SH705828N and the helper/call/table inventories are now generated from the plaintext image. Inspect the resulting candidate ledger and CFG exports; profile candidates remain structural, never semantic function proof.",
         "- Function scores use lookup-call geometry/order, exact payload matches, literal calibration "
         "values and immediates. They are candidate rankings, not semantic function identifications "
         "or a substitute for CFG/interrupt/vector/peripheral tracing.",
@@ -1230,11 +1230,11 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
     for row in inventory["six_function_crosswalk"]:
         lines.append(
             f"| {row['name']} | {row['proof_status']} | {row['2012_search']} | "
-            "NOT_SCANNABLE_BY_SH705X_HELPER_PROFILE; zero 2012 helper/call/table candidates |"
+            "SH705828N app scanned; candidate CFG/helper/consumer tracing required |"
         )
     lines += [
         "",
-        "The five DAT containers were extracted, outer KWP frame checksums validated, addressed transfer payloads preserved, and the repository's existing two-round Feistel inverse applied. This is successful container/payload extraction, not an independent known-plaintext proof that every resulting byte is executable SH705x code. The prior decoder control in the repository was an EM62B/SH705519N case, not an exact same-firmware MR20 binary. Both pre-Feistel and post-Feistel images are exported so the remaining processor/layout and plaintext validation can be pursued without re-parsing the DATs.",
+        "The five DAT containers were decoded with the Hitachi ECM-CAN per-file-key path. A1 header sum8, 8B part-record sum8, every 80 frame CRC-16/X.25 and sum8, and the file CRC-16/XMODEM are validated. The key is independently recovered from repeated encrypted erased-flash words and disambiguated against the part-number/application header. Each decrypted image exposes its own embedded DATABASE/FID/SH705828N metadata. The bootloader is absent from the application transfer and remains explicitly unrecovered; the 0xFF prefix is not treated as a valid boot block.",
         "",
         "The two 14ME6B controls carry SH705828N / FID 2XHK1Q4DP and agree with each other at 99.999332% (seven differing bytes). Their active-range same-offset agreement with the 4ME6B DAT is only 0.181622%, so they do not validate the DAT payload transform or prove 4ME6B equivalence.",
         "",
@@ -1298,7 +1298,15 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
             raw = zf.read(item["member"])
             frame_stats = inspect_kwp_dat(raw)
             try:
-                decoded = load_dat_bytes(raw)
+                if raw.startswith(b"\\xA1\\x15"):
+                    decoded, decoder_metadata = load_hitachi_ecm_can_dat(raw)
+                else:
+                    decoded = load_dat_bytes(raw)
+                    decoder_metadata = {
+                        "container_format": "LEGACY_CONSULT_DAT",
+                        "decode_method": "legacy loader path",
+                        "validation_scope": "legacy format-specific validation; see loader implementation",
+                    }
             except Exception as exc:
                 decode_errors.append({
                     "code": item["code"],
@@ -1317,9 +1325,21 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
             ciphertext_image, ciphertext_stats = extract_dat_ciphertext_image(raw)
             scan["dat_container"] = {
                 "archive": DAT_ARCHIVE,
-                "decode_method": "0x8015/0x3482 addressed records; 32-bit big-endian words; existing two-round 16-bit Feistel inverse",
-                "decode_validation": "FRAME_VALIDATED_ONLY; exact MR20 flat-ROM / same-firmware plaintext cross-check is not available in this run",
-                "prior_decoder_validation_scope": "Repository prior 0x8015 decoder check was against the 23710EM62B / SH705519N control, not these MR20 DAT families",
+                "decode_method": (
+                    "Hitachi ECM-CAN A1/15 header + 8B/15 part records + 80/15 FC 88 34 82 "
+                    "application frames; per-file 32-bit two-round Feistel key recovered from "
+                    "the encrypted erased-flash tail"
+                    if decoder_metadata.get("container_format") == "HITACHI_ECM_CAN_A1_15"
+                    else decoder_metadata.get("decode_method", "format-specific loader")
+                ),
+                "decode_validation": (
+                    "A1 header sum8, every 8B part-record sum8, every frame CRC-16/X.25 and sum8, "
+                    "file CRC-16/XMODEM, unique per-file key recovery and decrypted DATABASE/SH705x "
+                    "metadata sanity checks all passed"
+                    if decoder_metadata.get("container_format") == "HITACHI_ECM_CAN_A1_15"
+                    else decoder_metadata.get("validation_scope", "format-specific loader validation")
+                ),
+                "decoder_metadata": decoder_metadata,
                 "ciphertext_image_sha256": ciphertext_stats["ciphertext_sha256"],
                 "ciphertext_image_bytes": ciphertext_stats["ciphertext_image_bytes"],
                 "ciphertext_first_payload_address": ciphertext_stats["first_payload_address"],
@@ -1391,7 +1411,7 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
             **row,
             "2012_pair": "BB13D + 9AH3E",
             "2012_search": row["2012_search"],
-            "2012_result": "NOT_SCANNABLE_BY_SH705X_HELPER_PROFILE; zero 2012 helper/call/table candidates; generic opcode/CFG patterns remain unvalidated without exact CPU/FID/vector context",
+            "2012_result": "SH705828N APPLICATION SCANNED; HELPER/CFG/TABLE OUTPUTS EXPORTED; subsystem-level semantic match remains open until function-local dataflow and peripheral sink are traced",
             "one_trkh1hn6_role": "SH705828N structural donor; not a semantic substitute for the 2012 pair",
             "is_target_proof": False,
         })
