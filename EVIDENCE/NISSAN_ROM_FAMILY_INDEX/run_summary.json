@@ -6,7 +6,7 @@
     "--out-dir",
     "EVIDENCE/NISSAN_ROM_FAMILY_INDEX"
   ],
-  "base_commit": "4b185deb2b2e7aa2ae44fa7607565730ec9c75e5",
+  "base_commit": "119806b6ec563bcc3c094ef18dbe0bd9fb4b0576",
   "ems3110_decoded_images": {
     "EVIDENCE/renault new/m4r.zip!m4r712/D96C002553_B_ED_BMS.ULP": {
       "a2l_source_path": "EVIDENCE/renault new/m4r.zip!m4r712/RD96C000_INV.A2L",
@@ -2539,6 +2539,7 @@
     "UNMATCHED_23710_PRIORITY_MANIFEST_2026-12-02.json": "174ce5f55e628abc6cbeb9299de72cbb0751c6503090dac20d62c7f99b55dcbd",
     "UNMATCHED_23710_PRIORITY_MANIFEST_2026-12-02.md": "762df7f5cce44ad07471ab207c09f32943ad2ca4b9f82477c4a003649dee926b",
     "UNMATCHED_23710_PRIORITY_MANIFEST_2026-12-02.tsv": "a6105445e2cd9df6bddf308783da8f7273a75b42a23484b76f450c4fe3394230",
+    "UPREV_ECUS_C11_FIRMWARE_INDEX_RECONCILIATION_2026-12-11.md": "03d2b1261081401c5a2da6835ac34ecf38212a70951d08892cb7cc877eeac215",
     "WHOLE_ROM_EVIDENCE_ACQUISITION_SHORTLIST_2026-12-04.tsv": "952394b7ccf3a6bff7774f682c0dcc5eeb486a0773154c85fc3c579fcf2a1450",
     "WHOLE_ROM_HOLDOUT_BENCHMARK_2026-12-04.json": "fc6aca751c88c9f7e3a1bd842d6acf07fe1ffd9cf45a5c6aa0d072975fe6fa24",
     "WHOLE_ROM_HOLDOUT_METRICS_2026-12-04.json": "a2c472ed0a7b4f237eaec7f90e48aa9257b8c7c5f525d6c485b80d4033b433c7",
@@ -2559,6 +2560,7 @@
     "WO70136_SOURCE_INVENTORY_2026-12-03.tsv": "ed2bb4b6481b894ba0bced4f7e951ca445b646a240784e544b09ac1a3f7fdd01",
     "XML_DOCUMENT_SOURCE_INDEPENDENCE_2026-12-02.md": "6710dc779d88bf336ef2a04aca4f40ca0a44412d0ab4fbe998b5f132f64c5907",
     "mr18_function_lineage_inputs.json": "bb3f2325eb26f9a41c1d482bad3b6a5ac416088b1caf72e586859b91ecacb7bb",
+    "nissan_ecu_firmware_identifier_register.tsv": "6c53de6e16a1fbda0f11f944e62fc2caec0a8b2a392c211a42cfcd9078af0084",
     "nissan_external_catalogue_claims.tsv": "801deeec5e88859f180cb31390faf9fd16025810b27b76f8011a026c80c46f47",
     "nissan_historical_mass_scan_results.tsv": "63b100726e6d4f410f7c46a1a41a9f752b90c33cb07a5c0653c1a41b9fed96b8",
     "nissan_mass_scan_input_hash_links.tsv": "d4b8f44867028b2bc42a72724ad8428b2abf2a3853882640a3c8902805248340",

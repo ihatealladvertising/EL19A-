@@ -1,5 +1,5 @@
 {
-  "base_commit": "4b185deb2b2e7aa2ae44fa7607565730ec9c75e5",
+  "base_commit": "119806b6ec563bcc3c094ef18dbe0bd9fb4b0576",
   "ems3110_decoded_images": {
     "EVIDENCE/renault new/m4r.zip!m4r712/D96C002553_B_ED_BMS.ULP": {
       "a2l_source_path": "EVIDENCE/renault new/m4r.zip!m4r712/RD96C000_INV.A2L",
@@ -2484,6 +2484,10 @@
       "bytes": 1367973,
       "sha256": "a6105445e2cd9df6bddf308783da8f7273a75b42a23484b76f450c4fe3394230"
     },
+    "UPREV_ECUS_C11_FIRMWARE_INDEX_RECONCILIATION_2026-12-11.md": {
+      "bytes": 5864,
+      "sha256": "03d2b1261081401c5a2da6835ac34ecf38212a70951d08892cb7cc877eeac215"
+    },
     "WHOLE_ROM_EVIDENCE_ACQUISITION_SHORTLIST_2026-12-04.tsv": {
       "bytes": 93813,
       "sha256": "952394b7ccf3a6bff7774f682c0dcc5eeb486a0773154c85fc3c579fcf2a1450"
@@ -2563,6 +2567,10 @@
     "mr18_function_lineage_inputs.json": {
       "bytes": 1995,
       "sha256": "bb3f2325eb26f9a41c1d482bad3b6a5ac416088b1caf72e586859b91ecacb7bb"
+    },
+    "nissan_ecu_firmware_identifier_register.tsv": {
+      "bytes": 264528,
+      "sha256": "6c53de6e16a1fbda0f11f944e62fc2caec0a8b2a392c211a42cfcd9078af0084"
     },
     "nissan_external_catalogue_claims.tsv": {
       "bytes": 716125,
@@ -2653,8 +2661,8 @@
       "sha256": "6390a5a415ff1eda54e6ee51de606cfcdb934c2fe685983c0eb2a1cae11d921e"
     },
     "run_summary.json": {
-      "bytes": 210277,
-      "sha256": "0b946ace372e0465abb9d3d23334f19d244fd756a2f7d2d44f34ad1bd16f73d9"
+      "bytes": 210530,
+      "sha256": "d11973de8e75a7c6fdf6f86b89119b47a84183d37c493739a7a9b9d95f5aaa88"
     },
     "xml_document_source_independence_2026-12-02.json": {
       "bytes": 419521,
