@@ -5,6 +5,13 @@ on:
     branches: [main]
     paths:
       - "tools/sh7058_cross_rom_scanner.py"
+      - "tools/nissan_mr20_crosswalk.py"
+      - "tools/test_nissan_mr20_crosswalk.py"
+      - "CONTROL/WO90270.md"
+      - "EVIDENCE/side project/dat.zip"
+      - "EVIDENCE/VERSA f501.bin"
+      - "EVIDENCE/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip"
+      - ".github/workflows/mr20-firmware-comparison.yml"
       - "tools/context_aware_scantool.py"
       - "tools/test_sh7058_cross_rom_scanner.py"
       - "tools/sh705x_rom_loader.py"
@@ -100,6 +107,13 @@ on:
     branches: [main]
     paths:
       - "tools/sh7058_cross_rom_scanner.py"
+      - "tools/nissan_mr20_crosswalk.py"
+      - "tools/test_nissan_mr20_crosswalk.py"
+      - "CONTROL/WO90270.md"
+      - "EVIDENCE/side project/dat.zip"
+      - "EVIDENCE/VERSA f501.bin"
+      - "EVIDENCE/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip"
+      - ".github/workflows/mr20-firmware-comparison.yml"
       - "tools/context_aware_scantool.py"
       - "tools/test_sh7058_cross_rom_scanner.py"
       - "tools/sh705x_rom_loader.py"
@@ -408,3 +422,23 @@ jobs:
           name: masterrom-application-context
           path: ${{ runner.temp }}/masterrom-application-context/
           retention-days: 30
+
+      - name: Run MR20 crosswalk regression tests
+        if: always()
+        env:
+          PYTHONPATH: tools
+        run: python3 -m unittest -v tools/test_nissan_mr20_crosswalk.py
+      - name: Build MR20 five-DAT / EL19A comparison
+        if: always()
+        run: |
+          python3 tools/nissan_mr20_crosswalk.py \
+            --repo-root . \
+            --out-dir "${{ runner.temp }}/mr20-firmware-comparison"
+      - name: Upload MR20 comparison evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mr20-firmware-comparison-${{ github.sha }}
+          path: ${{ runner.temp }}/mr20-firmware-comparison/
+          if-no-files-found: warn
+          retention-days: 90
