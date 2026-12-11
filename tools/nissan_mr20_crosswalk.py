@@ -1023,7 +1023,11 @@ def extract_rr_xml_leads(repo_root: Path) -> list[dict]:
                         base_metadata.append({
                             "member": base_member,
                             "sha256": sha256(base_raw),
+                            "byte_length": len(base_raw),
+                            "root_tag": base_root.tag,
                             "root_attributes": dict(base_root.attrib),
+                            "root_child_tags": [child.tag for child in list(base_root)],
+                            "element_tag_counts": dict(Counter(node.tag for node in base_root.iter())),
                             "table_count": len(base_tables),
                             "tables": base_tables,
                             "evidence_class": "INHERITED_BASE_XML_METADATA_LEAD_ONLY",
@@ -1387,7 +1391,7 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
             **row,
             "2012_pair": "BB13D + 9AH3E",
             "2012_search": row["2012_search"],
-            "2012_result": "STRUCTURAL_CANDIDATES_EXPORTED; LOGICAL_MATCH_NOT_YET_PROVEN",
+            "2012_result": "NOT_SCANNABLE_BY_SH705X_HELPER_PROFILE; zero 2012 helper/call/table candidates; generic opcode/CFG patterns remain unvalidated without exact CPU/FID/vector context",
             "one_trkh1hn6_role": "SH705828N structural donor; not a semantic substitute for the 2012 pair",
             "is_target_proof": False,
         })
