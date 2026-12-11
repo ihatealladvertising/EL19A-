@@ -1,0 +1,15 @@
+record_type	pc	opcode_bytes	instruction	width	effective_address_or_slot	derivation_and_state	context	disposition
+EXTERNAL_STORE	00087C68	05 64	mov.b r6,@(r0,r5)	B	FFFF2715	R15=FFFF7EA4; R13=0 so r0=0; r5=FFFF2150+(0x5D4-0x0F)	CALLBACK101; sub_86D9C body	conditional upstream path; instruction destination exact
+EXTERNAL_STORE	00087E30	80 66	mov.b r0,@(6,r6)	B	FFFFB5EC	R6=FFFFB5E6; fixed displacement +6	CALLBACK101; sub_86D9C body	conditional upstream path; read-modify-write
+EXTERNAL_STORE	00087E34	CF 80	or.b #0x80,@(0x72,gbr)	B	FFFF34C6	GBR=FFFF3454; +0x72	CALLBACK101; sub_86D9C body	conditional upstream path; direct GBR bit update
+EXTERNAL_STORE	00087E5C	02 65	mov.w r6,@(r0,r2)	W	FFFFA702	R2=FFFFA378+0x38A; [SP+0xAC]=0 so r0=0	CALLBACK101; sub_86D9C body	conditional upstream path; computed index now concrete
+EXTERNAL_STORE	00087E70	02 45	mov.w r4,@(r0,r2)	W	FFFFAF5A	R2=FFFFA378+0xBE2; [SP+0xAC]=0 so r0=0	CALLBACK101; sub_86D9C body	conditional upstream path; computed index now concrete
+EXTERNAL_STORE	00087E92	05 65	mov.w r6,@(r0,r5)	W	FFFFAF5E	R5=FFFFA378+0xBE6; [SP+0xAC]=0 so r0=0	CALLBACK101; delay slot of 0x87E90 BF/S	delay slot executes on either branch outcome once path reaches it
+FRAME_WRITE_VALUE	00087B90	0F 26	mov.l r2,@(r0,r15)	L	FFFF7F50	R15=FFFF7EA4; r0=0xAC; r2=R13<<1=0	CALLBACK101; sub_86D9C body	proves [SP+0xAC]=0 for later indexed stores
+FRAME_WRITE_VALUE	00087B98	0F 76	mov.l r7,@(r0,r15)	L	FFFF7F54	R15=FFFF7EA4; r0=0xB0; r7=FFFF2150	CALLBACK101; sub_86D9C body	proves stack-held base pointer FFFF2150
+FRAME_WRITE_VALUE	00087C3E	0F 66	mov.l r6,@(r0,r15)	L	FFFF7F04	R15=FFFF7EA4; r0=0x60; r6=0x5D4	CALLBACK101; sub_86D9C body	proves stack-held offset 0x5D4
+FRAME_WRITE_VALUE	00087E42	0F 26	mov.l r2,@(r0,r15)	L	FFFF7F24	R15=FFFF7EA4; r0=0x80; r2=0x000A6E1C	CALLBACK101; BT/S delay slot	proves computed indirect target pointer stored in frame
+FRAME_READ_TARGET	00087EB4	02 FE	mov.l @(r0,r15),r2	L	FFFF7F24	R15=FFFF7EA4; r0=0x80; reads value 0x000A6E1C	CALLBACK101; immediately before indirect JSR 0x87EB6	resolves call target to sub_A6E1C
+EXTERNAL_STORE	000A6E6C	80 62	mov.b r0,@(2,r6)	B	FFFFA29E	sub_A6E1C receives R4=0xB8; GBR=FFFFA074; +3*0xB8+2	CALLBACK101; indirect call 0x87EB6 path	generic-path store in JSR sub_227E4 delay slot
+EXTERNAL_STORE	000A6E82	80 61	mov.b r0,@(1,r6)	B	FFFFA29D	sub_A6E1C receives R4=0xB8; GBR=FFFFA074; +3*0xB8+1	CALLBACK101; indirect call 0x87EB6 path	conditional generic-path update
+EXTERNAL_STORE	000A6EA2	80 62	mov.b r0,@(2,r6)	B	FFFFA29E	sub_A6E1C receives R4=0xB8; GBR=FFFFA074; +3*0xB8+2	CALLBACK101; indirect call 0x87EB6 path	conditional generic-path update in BRA delay slot

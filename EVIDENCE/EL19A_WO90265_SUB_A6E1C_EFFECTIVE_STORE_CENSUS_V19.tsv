@@ -1,0 +1,30 @@
+store_pc	opcode_bytes	instruction	width	address_class	r4_selector	gbr_base	offset_or_formula	effective_address_or_formula	control_condition	operation_effect	verification
+000A6E6C	80 62	mov.b r0,@(2,r6)	B	INDEXED_GBR_RECORD	R4 not FFFFFFFF/A1/A2/A3/A4	FFFFA074	3*R4+2	FFFFA074+3*R4+2	generic path; JSR sub_227E4 delay slot; executes before predicate result is tested	clear bit0 in record byte +2	PASS_LISTING_BYTES
+000A6E82	80 61	mov.b r0,@(1,r6)	B	INDEXED_GBR_RECORD	R4 not FFFFFFFF/A1/A2/A3/A4	FFFFA074	3*R4+1	FFFFA074+3*R4+1	generic path; conditional branch after sub_227E4	set bit2 in record byte +1	PASS_LISTING_BYTES
+000A6EA2	80 62	mov.b r0,@(2,r6)	B	INDEXED_GBR_RECORD	R4 not FFFFFFFF/A1/A2/A3/A4	FFFFA074	3*R4+2	FFFFA074+3*R4+2	generic path; second conditional predicate/branch path; BRA delay slot	clear bit6 in record byte +2	PASS_LISTING_BYTES
+000A6EB8	02 64	mov.b r6,@(r0,r2)	B	GBR_FIXED_OFFSET	R4=A1/A2	FFFFA074	0x1EB	FFFFA25F	special A1/A2 branch; read/modify/write	clear bit0	PASS_LISTING_BYTES
+000A6EC8	02 64	mov.b r6,@(r0,r2)	B	GBR_FIXED_OFFSET	R4=A1/A2	FFFFA074	0x1EE	FFFFA262	special A1/A2 branch; read/modify/write	clear bit0	PASS_LISTING_BYTES
+000A6ED8	02 64	mov.b r6,@(r0,r2)	B	GBR_FIXED_OFFSET	R4=A1/A2	FFFFA074	0x1E5	FFFFA259	special A1/A2 branch; read/modify/write	clear bit0	PASS_LISTING_BYTES
+000A6EEC	06 24	mov.b r2,@(r0,r6)	B	GBR_FIXED_OFFSET	R4=A1/A2	FFFFA074	0x7A<<2 = 0x1E8	FFFFA25C	special A1/A2 branch; read/modify/write	clear bit0	PASS_LISTING_BYTES
+000A6EF0	CD FE	and.b #0xFE,@(r0,gbr)	B	GBR_DIRECT_DISP	R4=A1/A2	FFFFA074	0x7A	FFFFA0EE	special A1/A2 branch; direct bit update	clear bit0	PASS_LISTING_BYTES
+000A6F1E	02 64	mov.b r6,@(r0,r2)	B	GBR_FIXED_OFFSET	R4=A1/A2	FFFFA074	0x1EA	FFFFA25E	special A1/A2 branch; read/modify/write	set bit2	PASS_LISTING_BYTES
+000A6F2E	02 64	mov.b r6,@(r0,r2)	B	GBR_FIXED_OFFSET	R4=A1/A2	FFFFA074	0x1ED	FFFFA261	special A1/A2 branch; read/modify/write	set bit2	PASS_LISTING_BYTES
+000A6F42	02 64	mov.b r6,@(r0,r2)	B	GBR_FIXED_OFFSET	R4=A1/A2	FFFFA074	0x79<<2 = 0x1E4	FFFFA258	special A1/A2 branch; read/modify/write	set bit2	PASS_LISTING_BYTES
+000A6F52	02 64	mov.b r6,@(r0,r2)	B	GBR_FIXED_OFFSET	R4=A1/A2	FFFFA074	0x79<<2 + 3 = 0x1E7	FFFFA25B	special A1/A2 branch; read/modify/write	set bit2	PASS_LISTING_BYTES
+000A6F56	CF 04	or.b #4,@(r0,gbr)	B	GBR_DIRECT_DISP	R4=A1/A2	FFFFA074	0x79	FFFFA0ED	special A1/A2 branch; direct bit update	set bit2	PASS_LISTING_BYTES
+000A6FBE	06 24	mov.b r2,@(r0,r6)	B	GBR_FIXED_OFFSET	R4=A1/A2	FFFFA074	0x1EB	FFFFA25F	special A1/A2 branch; read/modify/write	clear bit6	PASS_LISTING_BYTES
+000A6FCE	02 64	mov.b r6,@(r0,r2)	B	GBR_FIXED_OFFSET	R4=A1/A2	FFFFA074	0x1EE	FFFFA262	special A1/A2 branch; read/modify/write	clear bit6	PASS_LISTING_BYTES
+000A6FDE	06 24	mov.b r2,@(r0,r6)	B	GBR_FIXED_OFFSET	R4=A1/A2	FFFFA074	0x1E5	FFFFA259	special A1/A2 branch; read/modify/write	clear bit6	PASS_LISTING_BYTES
+000A6FF2	06 24	mov.b r2,@(r0,r6)	B	GBR_FIXED_OFFSET	R4=A1/A2	FFFFA074	0x1E8	FFFFA25C	special A1/A2 branch; read/modify/write	clear bit6	PASS_LISTING_BYTES
+000A6FF6	CD BF	and.b #0xBF,@(r0,gbr)	B	GBR_DIRECT_DISP	R4=A1/A2	FFFFA074	0x7A	FFFFA0EE	special A1/A2 branch; direct bit update	clear bit6	PASS_LISTING_BYTES
+000A7024	02 64	mov.b r6,@(r0,r2)	B	GBR_FIXED_OFFSET	R4=A3/A4	FFFFA074	0x1EB	FFFFA25F	special A3/A4 branch; read/modify/write	clear bit0	PASS_LISTING_BYTES
+000A7034	02 64	mov.b r6,@(r0,r2)	B	GBR_FIXED_OFFSET	R4=A3/A4	FFFFA074	0x1EE	FFFFA262	special A3/A4 branch; read/modify/write	clear bit0	PASS_LISTING_BYTES
+000A7038	CD FE	and.b #0xFE,@(r0,gbr)	B	GBR_DIRECT_DISP	R4=A3/A4	FFFFA074	0x7A	FFFFA0EE	special A3/A4 branch; direct bit update	clear bit0	PASS_LISTING_BYTES
+000A7068	06 24	mov.b r2,@(r0,r6)	B	GBR_FIXED_OFFSET	R4=A3/A4	FFFFA074	0x1EA	FFFFA25E	special A3/A4 branch; read/modify/write	set bit2	PASS_LISTING_BYTES
+000A7078	02 64	mov.b r6,@(r0,r2)	B	GBR_FIXED_OFFSET	R4=A3/A4	FFFFA074	0x1ED	FFFFA261	special A3/A4 branch; read/modify/write	set bit2	PASS_LISTING_BYTES
+000A707C	CF 04	or.b #4,@(r0,gbr)	B	GBR_DIRECT_DISP	R4=A3/A4	FFFFA074	0x79	FFFFA0ED	special A3/A4 branch; direct bit update	set bit2	PASS_LISTING_BYTES
+000A70BE	06 24	mov.b r2,@(r0,r6)	B	GBR_FIXED_OFFSET	R4=A3/A4	FFFFA074	0x1EB	FFFFA25F	special A3/A4 branch; read/modify/write	clear bit6	PASS_LISTING_BYTES
+000A70CE	06 24	mov.b r2,@(r0,r6)	B	GBR_FIXED_OFFSET	R4=A3/A4	FFFFA074	0x1EE	FFFFA262	special A3/A4 branch; read/modify/write	clear bit6	PASS_LISTING_BYTES
+000A70D2	CD BF	and.b #0xBF,@(r0,gbr)	B	GBR_DIRECT_DISP	R4=A3/A4	FFFFA074	0x7A	FFFFA0EE	special A3/A4 branch; direct bit update	clear bit6	PASS_LISTING_BYTES
+000A70E0	CD DF	and.b #0xDF,@(r0,gbr)	B	GBR_DIRECT_DISP	R4=A3/A4	FFFFA074	0x7A	FFFFA0EE	conditional special A3/A4 tail; direct bit update	clear bit5	PASS_LISTING_BYTES
+000A70E4	CD DF	and.b #0xDF,@(r0,gbr)	B	GBR_DIRECT_DISP	R4=A3/A4	FFFFA074	0x79	FFFFA0ED	conditional special A3/A4 tail; direct bit update	clear bit5	PASS_LISTING_BYTES
