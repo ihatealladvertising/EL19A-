@@ -15,6 +15,7 @@ if str(TOOLS) not in sys.path:
 from nissan_mr20_crosswalk import (
     EXPECTED_CODES,
     backend_cfg_probe,
+    extract_dat_ciphertext_image,
     contiguous_runs,
     identify_dat_members,
     inspect_kwp_dat,
@@ -106,6 +107,16 @@ class DatTests(unittest.TestCase):
         self.assertEqual(stats["max_end_exclusive"], 0x08208)
         self.assertEqual(stats["sequential_gaps"], 0)
         self.assertEqual(stats["sequential_overlaps"], 0)
+
+    def test_raw_ciphertext_reconstruction_preserves_addressed_payload(self):
+        frame1 = make_kwp_frame(0x08200, b"\\x11\\x22\\x33\\x44")
+        frame2 = make_kwp_frame(0x08204, b"\\xaa\\xbb\\xcc\\xdd")
+        image, stats = extract_dat_ciphertext_image(frame1 + frame2)
+        self.assertEqual(image[0x08200:0x08208], b"\\x11\\x22\\x33\\x44\\xaa\\xbb\\xcc\\xdd")
+        self.assertEqual(stats["frame_count"], 2)
+        self.assertEqual(stats["first_payload_address"], 0x08200)
+        self.assertEqual(stats["last_payload_end_exclusive"], 0x08208)
+        self.assertIn("NOT_A_PLAINTEXT_ROM", stats["interpretation"])
 
     def test_checksum_failure_is_counted(self):
         frame = bytearray(make_kwp_frame())
