@@ -43,6 +43,25 @@ EL19A_PATH = "VERSA f501.bin"
 QASHQAI_PATH = "EVIDENCE/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip"
 EXPECTED_CODES = ("BB13D", "9AH3E", "4ME6B", "9SA1A", "3HN8A")
 IDENTIFIER_TSV = "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_identifier_links.tsv"
+
+# External family-level platform leads. These do NOT identify the processor embedded in the extracted DATs.
+EXTERNAL_PROCESSOR_LEADS = {
+    "BB13D": [{
+        "claim": "SH705828N family lead for a Qashqai 2.0 ECU carrying hardware prefix 2371-BB13D",
+        "scope": "Separate ECU production/software identifier 2TRKH9RN5 / 1BB13D_2TRKH9RN5; not this exact BB13D DAT and not proof of its memory map",
+        "source_title": "Hitachi SH705828N 2TRKH9RN5 2371-bb13d",
+        "url": "https://www.chiptuning-files-service.com/nissan/qashqai/2-0-r4/278879-2trkh9rn5-2371-bb13d-1bb13d_2trkh9rn5",
+        "evidence_grade": "RELATED_HARDWARE_PREFIX_LEAD",
+    }],
+    "9AH3E": [{
+        "claim": "MEC90-xxx / SH7058 is catalogued for 2007-2012 Sentra B16 2.0 MR20DE",
+        "scope": "Model/platform compatibility evidence; exact ECM part 23710-9AH3E is separately listed for 2012 Sentra MR20DE, but this decoded DAT has no embedded CPU/FID",
+        "source_title": "Dimsport Powergate3 vehicle list and Nissan OE ECM parts listing",
+        "url": "https://www.alientech-tools.com/docs/powergate3_list.pdf#page=267",
+        "companion_url": "https://www.nissanpartsdeal.com/parts-list/2012-nissan-sentra/engine_electrical/engine_control_module.html",
+        "evidence_grade": "MODEL_PLATFORM_PROCESSOR_LEAD",
+    }],
+}
 DEFINITION_ARCHIVES = (
     "EVIDENCE/NissanDefinitions-master.zip",
     "EVIDENCE/side project/NissanDefinitions-master.zip",
@@ -264,6 +283,68 @@ def same_offset_diff_summary(a: bytes, b: bytes, window_size: int = 0x10000) -> 
     }
 
 
+def sh2_opcode_probe(rom: bytes, block_size: int = 0x10000) -> dict:
+    """Heuristic SH-2-like opcode census; scans both code and data, never proves CPU."""
+    first = next((i for i, value in enumerate(rom) if value != 0xFF), len(rom))
+    start = first + (first & 1)
+    counts = Counter()
+    per_block: dict[int, Counter] = defaultdict(Counter)
+    branch_targets = Counter()
+    literal_classes = Counter()
+    for pc in range(start, len(rom) - 1, 2):
+        op = (rom[pc] << 8) | rom[pc + 1]
+        kind = None
+        target = None
+        if (op & 0xF000) in (0xA000, 0xB000):
+            kind = "BRA" if (op & 0xF000) == 0xA000 else "BSR"
+            disp = op & 0x0FFF
+            if disp & 0x800: disp -= 0x1000
+            target = pc + 4 + disp * 2
+        elif (op & 0xFF00) in (0x8900, 0x8B00, 0x8D00, 0x8F00):
+            kind = {0x8900:"BT", 0x8B00:"BF", 0x8D00:"BT_S", 0x8F00:"BF_S"}[op & 0xFF00]
+            disp = op & 0xFF
+            if disp & 0x80: disp -= 0x100
+            target = pc + 4 + disp * 2
+        elif (op & 0xF0FF) == 0x0023: kind = "BRAF"
+        elif (op & 0xF0FF) == 0x0003: kind = "BSRF"
+        elif (op & 0xF0FF) == 0x402B: kind = "JMP"
+        elif (op & 0xF0FF) == 0x400B: kind = "JSR"
+        elif op == 0x000B: kind = "RTS"
+        elif op == 0x002B: kind = "RTE"
+        elif (op & 0xF000) == 0xD000:
+            kind = "MOVL_PC"
+            pool = ((pc + 4) & ~3) + (op & 0xFF) * 4
+            if 0 <= pool <= len(rom) - 4:
+                value = int.from_bytes(rom[pool:pool+4], "big")
+                literal_classes["mmio_ram" if value >= 0xFFFF0000 else "rom_like" if value < len(rom) else "other"] += 1
+        elif (op & 0xF000) == 0x9000:
+            kind = "MOVW_PC"
+            pool = pc + 4 + (op & 0xFF) * 2
+            if 0 <= pool <= len(rom) - 2:
+                value = int.from_bytes(rom[pool:pool+2], "big")
+                literal_classes["u16_ffxx" if value >= 0xFF00 else "u16_other"] += 1
+        elif (op & 0xFF00) == 0xC700: kind = "MOVA_PC"
+        if kind:
+            counts[kind] += 1
+            per_block[pc // block_size][kind] += 1
+            if target is not None and 0 <= target < len(rom): branch_targets[target] += 1
+    return {
+        "basis": "HEURISTIC_SH2_OPCODE_PATTERN_CENSUS_ONLY; aligned halfwords across code and data; not CPU proof",
+        "active_scan_start": start,
+        "active_scan_end_exclusive": len(rom),
+        "scanned_halfwords": max(0, (len(rom) - start) // 2),
+        "counts": dict(counts),
+        "valid_branch_target_references": sum(branch_targets.values()),
+        "unique_in_image_branch_targets": len(branch_targets),
+        "literal_pool_reference_classes": dict(literal_classes),
+        "per_64k_block": [
+            {"start": block * block_size, "end_exclusive": min(len(rom), (block + 1) * block_size),
+             "pattern_count": sum(c.values()), "counts": dict(c)}
+            for block, c in sorted(per_block.items())
+        ],
+    }
+
+
 def inspect_kwp_dat(raw: bytes) -> dict:
     """Independently census standard 0x80 0x15 0xFC / 0x34 0x82 DAT frames."""
     pos = raw.find(b"\x80\x15\xfc", 0, min(len(raw), 0x200))
@@ -442,6 +523,8 @@ def scan_rom(label: str, origin: str, rom: bytes, user_identity: dict | None = N
         "embedded_fid": meta.get("fid"),
         "embedded_loader": meta.get("loader"),
         "weak_cpu_string_candidates": fp.get("cpu_tags", []),
+        "external_family_leads": EXTERNAL_PROCESSOR_LEADS.get(label.split("#")[0], []),
+        "exact_image_processor_identified": bool(meta.get("fid_cpu")),
         "processor_verdict": (
             "EMBEDDED_DATABASE_CPU" if meta.get("fid_cpu")
             else "UNRESOLVED_NO_EMBEDDED_DATABASE_CPU"
@@ -449,6 +532,7 @@ def scan_rom(label: str, origin: str, rom: bytes, user_identity: dict | None = N
     }
     bootblock_ff = bool(meta.get("bootblock_ff"))
     non_ff = [i for i, b in enumerate(rom) if b != 0xFF]
+    opcode_probe = sh2_opcode_probe(rom)
     block_size = 0x1000
     occupied_blocks = []
     for start in range(0, len(rom), block_size):
@@ -466,6 +550,8 @@ def scan_rom(label: str, origin: str, rom: bytes, user_identity: dict | None = N
         "reset_sp": fp.get("reset_sp"),
         "ivt_unique_handlers": meta.get("ivt_unique"),
         "ramf_pointer_count": meta.get("ramf_ptrs"),
+        "extraction_interpretation": ("The decoded DAT is a padded 1 MiB image: 0x00000-0x081FF are all 0xFF and Consult payload begins at 0x08200; not a verified CPU address map." if bootblock_ff else "Boot prefix contains non-FF bytes; inspect embedded metadata and reset/vector evidence."),
+        "sh2_opcode_probe": opcode_probe,
     }
     return {
         "label": label,
@@ -497,14 +583,14 @@ def table_payload_matches(scans: list[dict]) -> list[dict]:
         by_hash: dict[tuple, list[dict]] = defaultdict(list)
         for t in left["_tables_raw"].values():
             p = t.get("payload", b"")
-            if p:
+            if p and t.get("nontrivial"):
                 key = (t.get("kind"), t.get("dim1"), t.get("dim2"), t.get("elem_type"), sha256(p))
                 by_hash[key].append(t)
         for right in scans[i + 1:]:
             right_by_key: dict[tuple, list[dict]] = defaultdict(list)
             for t in right["_tables_raw"].values():
                 p = t.get("payload", b"")
-                if p:
+                if p and t.get("nontrivial"):
                     key = (t.get("kind"), t.get("dim1"), t.get("dim2"), t.get("elem_type"), sha256(p))
                     right_by_key[key].append(t)
             for key in sorted(set(by_hash) & set(right_by_key), key=str):
@@ -520,6 +606,10 @@ def table_payload_matches(scans: list[dict]) -> list[dict]:
                             "dim2": key[2],
                             "element_type": key[3],
                             "extent_bytes": a["bytes"],
+                            "table_a_axis1": a.get("axis1s", []),
+                            "table_a_axis2": a.get("axis2s", []),
+                            "table_b_axis1": b.get("axis1s", []),
+                            "table_b_axis2": b.get("axis2s", []),
                             "payload_sha256": key[4],
                             "identity_class": "EXACT_PAYLOAD_AND_GEOMETRY_ONLY",
                             "semantic_identity_proven": False,
