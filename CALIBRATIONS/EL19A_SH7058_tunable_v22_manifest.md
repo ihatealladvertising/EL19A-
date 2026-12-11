@@ -1,6 +1,6 @@
 # EL19A SH7058 Tunable V22 — ETC/pedal axis and table promotion
 
-**Status:** Structurally validated; pinned-target CI audit pending.
+**Status:** CI_VALIDATED — pinned-target V22 XML audit, exporter regression tests, work-order registry and inbound-reference audit all passed.
 **Target:** VERSA f501.bin / FID 8CMCKRN5 / SH7058 / big-endian / 1 MiB.
 **Target SHA-256:** bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a
 

@@ -1,7 +1,7 @@
 {
   "schema": "el19a-tunable-release-manifest-v1",
   "version": "V22",
-  "status": "STRUCTURALLY_VALIDATED_PENDING_CI",
+  "status": "CI_VALIDATED",
   "created_date": "2026-12-11",
   "policy_profile": "dec5-shift",
   "work_orders": [
@@ -74,7 +74,23 @@
     "all_12_new_table_geometries_reconciled": true,
     "untouched_v21_root_blocks_byte_identical": true,
     "original_root_headers_and_Z_scalings_byte_identical": true,
-    "pinned_target_xml_audit": "pending",
-    "registry_validation": "pending"
+    "pinned_target_xml_audit": "PASS",
+    "registry_validation": "pending",
+    "xml_audit": {
+      "valid": true,
+      "errors": 0,
+      "swapped": 0,
+      "unresolved": 0,
+      "duplicate_axis_name": 0,
+      "table_count": 374,
+      "axis_count": 384,
+      "workflow_run_id": 48784345404,
+      "workflow_head_sha": "dcf8e129af8282497d9fa3d804bf1204c00ad9a0",
+      "artifact_id": 16521054092
+    },
+    "exporter_regression": "PASS — workflow regression test step succeeded",
+    "work_order_registry": "PASS — workflow validation succeeded",
+    "inbound_reference_audit": "PASS — workflow validation succeeded",
+    "package_readback": "PASS — all eight release and control files matched expected blob IDs"
   }
 }
