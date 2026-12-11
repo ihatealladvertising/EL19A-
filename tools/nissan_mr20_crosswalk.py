@@ -56,6 +56,18 @@ EXPECTED_CODES = ("BB13D", "9AH3E", "4ME6B", "9SA1A", "3HN8A")
 IDENTIFIER_TSV = "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_identifier_links.tsv"
 
 # External family-level platform leads. These do NOT identify the processor embedded in the extracted DATs.
+EXTERNAL_IDENTITY_QUALIFICATIONS = {
+    "3HN8A": [{
+        "warning": "The repository catalogue row labels this ECU code as 2016 Micra_K12 / MR20DE / MT, but independent 2016 Micra technical data specifies HR16DE and Micra K12 is an earlier generation; treat the vehicle/engine association as disputed.",
+        "scope": "The internal index confidence is HIGH_FOR_ECU_PART_NUMBER, not independent proof of the model/year/engine mapping.",
+        "sources": [
+            "https://fr.nissan.ca/content/dam/Nissan/Canada/manuals-and-guides/micra-fr/2016/2016F-Nissan-Micra.pdf#page=321",
+            "https://sct-catalogue.de/imgbank/Image/public/download/Filter_PKW_2016.pdf#page=160",
+        ],
+        "evidence_grade": "CATALOGUE_MODEL_ENGINE_CONFLICT",
+    }]
+}
+
 EXTERNAL_PROCESSOR_LEADS = {
     "BB13D": [
         {
@@ -755,6 +767,7 @@ def scan_rom(label: str, origin: str, rom: bytes, user_identity: dict | None = N
         "embedded_loader": meta.get("loader"),
         "weak_cpu_string_candidates": fp.get("cpu_tags", []),
         "external_family_leads": EXTERNAL_PROCESSOR_LEADS.get(label.split("#")[0], []),
+        "external_identity_qualifications": EXTERNAL_IDENTITY_QUALIFICATIONS.get(label.split("#")[0], []),
         "exact_image_processor_identified": bool(meta.get("fid_cpu")),
         "processor_verdict": (
             "EMBEDDED_DATABASE_CPU" if meta.get("fid_cpu")
@@ -1167,6 +1180,13 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
         "0x00000–0x081FF prefix is an extraction property, not evidence of a particular MCU. "
         "Where embedded `DATABASE ... SH70...` CPU metadata is absent, the processor "
         "identity remains unresolved even if the helper scanner finds SH-2-like patterns.",
+        "",
+        "### Catalogue identity conflict",
+        "",
+        "The 3HN8A internal index row maps the part-prefix to 2016 Micra_K12 / MR20DE / MT. "
+        "Independent 2016 Micra documentation identifies HR16DE, while the K12 generation is "
+        "earlier. The ECU code remains a valid archive identifier, but the claimed vehicle/engine "
+        "association is explicitly disputed and is not used to classify it as an MR20 donor.",
         "",
         "## Canonical SH-2 decoder / bounded CFG candidate scan",
         "",
