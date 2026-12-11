@@ -1,0 +1,29 @@
+call_pc	transfer	resolved_target	target_basis	r4_after_control_and_delay_slot	argument_class	generic_record_base	field_plus1_ea	field_plus2_ea	r4_derivation
+0007DD78	JSR @R2	000A6E1C	LST literal pointer at 0x7DDF0	0x79	GENERIC	FFFFA1DF	FFFFA1E0	FFFFA1E1	delay slot 0x7DD7A: mov #0x79,r4
+0007DD88	JSR @R2	000A6E1C	LST literal pointer at 0x7DDF0	0xFFFFFFFF	SENTINEL_NO_EXTERNAL_WRITE				delay slot 0x7DD8A: mov #-1,r4
+0007DEC6	JSR @R2	000A6E1C	LST literal pointer at 0x7E0EC	0x7B	GENERIC	FFFFA1E5	FFFFA1E6	FFFFA1E7	delay slot 0x7DEC8: mov #0x7B,r4
+0007DED6	JSR @R2	000A6E1C	LST literal pointer at 0x7E0EC	0xFFFFFFFF	SENTINEL_NO_EXTERNAL_WRITE				delay slot 0x7DED8: mov #-1,r4
+0007DFD6	JSR @R2	000A6E1C	LST literal pointer at 0x7E0EC	0x7A	GENERIC	FFFFA1E2	FFFFA1E3	FFFFA1E4	delay slot 0x7DFD8: mov #0x7A,r4
+0007DFE6	JSR @R2	000A6E1C	LST literal pointer at 0x7E0EC	0xFFFFFFFF	SENTINEL_NO_EXTERNAL_WRITE				delay slot 0x7DFE8: mov #-1,r4
+000878E6	JSR @R2	000A6E1C	LST literal pointer at 0x87AB4	0xFFFFFFFF | 0x75	PATH_SPLIT_SENTINEL_OR_GENERIC				0x878E0 bf/s: taken path keeps delay-slot #-1; fall-through executes 0x878E4 mov #0x75,r4
+00087EB6	JSR @R2	000A6E1C	V4 recovered indirect target; pointer in callback-101 stack slot FFFF7F24	0xFFFFFFFF | 0xB8	PATH_SPLIT_SENTINEL_OR_GENERIC	FFFFA29C	FFFFA29D	FFFFA29E	0x87EAE sets #-1 on BF/S path; fall-through sets #0xB8 at 0x87E94 then extu.b in 0x87E98 delay slot
+00088416	JSR @R2	000A6E1C	LST literal pointer at 0x88514	0xB9	GENERIC	FFFFA29F	FFFFA2A0	FFFFA2A1	delay slot 0x88418: extu.b r4,r4; preceding mov #-71 gives byte 0xB9
+0008841E	JSR @R2	000A6E1C	LST literal pointer at 0x88514	0xFFFFFFFF	SENTINEL_NO_EXTERNAL_WRITE				delay slot 0x88420: mov #-1,r4
+00088B9A	JSR @R6	000A6E1C	LST literal pointer at 0x88D38	0xBC	GENERIC	FFFFA2A8	FFFFA2A9	FFFFA2AA	0x88B92 mov #-68,r3; 0x88B96 extu.b r3,r4
+00088C12	JSR @R6	000A6E1C	LST literal pointer at 0x88D38	0xBD	GENERIC	FFFFA2AB	FFFFA2AC	FFFFA2AD	0x88C0A mov #-67,r3; 0x88C0E extu.b r3,r4
+00091CF6	JSR @R2	000A6E1C	LST literal pointer at 0x91E08	0xC3	GENERIC	FFFFA2BD	FFFFA2BE	FFFFA2BF	delay slot 0x91CF8 extu.b r4,r4; preceding mov #-61,r4
+00091D20	JSR @R2	000A6E1C	LST literal pointer at 0x91E08	0xC2	GENERIC	FFFFA2BA	FFFFA2BB	FFFFA2BC	delay slot 0x91D22 extu.b r4,r4; preceding mov #-62,r4
+00092968	JSR @R2	000A6E1C	LST literal pointer at 0x929DC	0x0B	GENERIC	FFFFA095	FFFFA096	FFFFA097	delay slot 0x9296A: mov #0x0B,r4
+000929E0	JSR @R2	000A6E1C	LST literal pointer at 0x929DC	0xFFFFFFFF	SENTINEL_NO_EXTERNAL_WRITE				delay slot 0x929E2: mov #-1,r4
+00094064	JSR @R2	000A6E1C	LST literal pointer at 0x94240	0x0B	GENERIC	FFFFA095	FFFFA096	FFFFA097	delay slot 0x94066: mov #0x0B,r4
+000940F2	JSR @R2	000A6E1C	LST literal pointer at 0x94240	0xFFFFFFFF	SENTINEL_NO_EXTERNAL_WRITE				delay slot 0x940F4: mov #-1,r4
+0009CC42	JSR @R2	000A6E1C	LST literal pointer at 0x9CD5C	0x27	GENERIC	FFFFA0E9	FFFFA0EA	FFFFA0EB	delay slot 0x9CC44: mov #0x27,r4
+0009DBD6	JSR @R2	000A6E1C	LST literal pointer at 0x9DC50	0x36	GENERIC	FFFFA116	FFFFA117	FFFFA118	0x9DBD4 sets R4=#0x36; delay slot 0x9DBD8 changes R14, not R4
+0009FD70	JSR @R2	000A6E1C	LST literal pointer at 0x9FE5C	0x8E	GENERIC	FFFFA21E	FFFFA21F	FFFFA220	delay slot 0x9FD72: extu.b r4,r4; preceding mov #-114 gives 0x8E
+000A44FC	JSR @R2	000A6E1C	LST literal pointer at 0xA4640	0xA3	SPECIAL_A3_A4	fixed branch stores in store census			R4 built from #-93 then extu.b via R14
+000A4A5C	JSR @R2	000A6E1C	LST literal pointer at 0xA4BDC	0xA1	SPECIAL_A1_A2	fixed branch stores in store census			R4 built from #-95 then extu.b via R6
+000A4CE4	JSR @R2	000A6E1C	LST literal pointer at 0xA4E58	0xA3	SPECIAL_A3_A4	fixed branch stores in store census			R4 built from #-93 then extu.b via R6
+000A4D46	JSR @R5	000A6E1C	LST literal pointer at 0xA4E58	0xA3	SPECIAL_A3_A4	fixed branch stores in store census			R4 built from #-93 then extu.b via R2
+000A4D80	JSR @R5	000A6E1C	LST literal pointer at 0xA4E58	0xA1	SPECIAL_A1_A2	fixed branch stores in store census			R4 built from #-95 then extu.b via R2
+000A829C	JSR @R2	000A6E1C	LST literal pointer at 0xA83E4	0x96	GENERIC	FFFFA236	FFFFA237	FFFFA238	0xA8298 mov #-106,r6; 0xA829A extu.b r6,r4; delay slot spills R4
+000A8D68	JSR @R2	000A6E1C	LST literal pointer at 0xA8DD8	0x96	GENERIC	FFFFA236	FFFFA237	FFFFA238	preceding mov #-106,r4; delay slot 0xA8D6A extu.b r4,r4
