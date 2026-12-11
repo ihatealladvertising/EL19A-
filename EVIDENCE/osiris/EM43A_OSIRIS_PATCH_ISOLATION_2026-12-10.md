@@ -17,7 +17,7 @@
 |---|---|---|---|---|
 | A — low region | 58 (ranges 000–057) | 1,788 | `0xFF` (erased/unprogrammed) | Tuned-only fill: run table, duplicate lookup object, U16 ramps, pointer tables, code-like dead blocks |
 | B — stock-code edits | 45 (ranges 058–102) | 167 | Programmed stock code/data | Checksum pair (8 B), 3 payload retargets, 35 RAM-address retargets, 5 selector/stub bytes (+ stub word) |
-| C — tail | 63 (ranges 103–165) | 10,386 | `0xFF` except where noted | Patch banner+code `BE3F0–BE70F` (756 B incl. banner), tail records `BFF90–BFFFF` (65 B diffs), appended pages `C0000–C27FF` (9,565 B) |
+| C — tail | 63 (ranges 103–165) | 10,386 | `0xFF` except where noted | Patch banner+code `BE3F0–BE70F` (800 B span, 756 diff bytes), tail records `BFF90–BFFFF` (65 B diffs), appended pages `C0000–C27FF` (9,565 B) |
 
 No other byte differs. In particular the SH-2 vector table, all ROM calibration tables consumed by unmodified stock code, and every code byte outside the 45 B-cluster ranges are byte-identical.
 
@@ -64,7 +64,7 @@ All A-cluster references are internal to `6500–7973`. No stock-code pointer en
 | `009964` | `3EBF08F7` | `DE29D499` |
 | `00996C` | `C5AC899F` | `A8E2CBBD` |
 
-The 12-record × 8-byte range/length table at `009954` is unmodified. Tuned records cover `00C0B022` (len `0x2D82D8`) and `002D82D8` (len `0xDBFFF`) — the second record starts where the first ends, so the appended pages and the patch are inside the checksummed span. Both tuned words verify as CRC-32 (IEEE, init `FFFFFFFF`, final XOR, big-endian stored) — inherited from `OSIRIS_RESIDENT_EXTENSION` §6, spot-consistent with the unchanged table.
+The 12-record × 8-byte table at `009954` is unmodified. Tuned dump (records 2–3 carry the changed words): rec2 = `DE29D499 00C0B022`, rec3 = `A8E2CBBD 002D82D8`, rec4 = `0012BFFF 00000000`. An earlier version of this note attributed `(len …)` values to these records (`00C0B022` len `0x2D82D8` / `002D82D8` len `0xDBFFF`); that attribution is **withdrawn** — it does not parse as (start,len) within the 1 MiB ROM (`0x00C0B022` exceeds the image; `0x2D82D8+0xDBFFF` overruns it), and the 2026-12-11 audit did not reproduce the CRC ranges from it. Both tuned words verify as CRC-32 (IEEE, init `FFFFFFFF`, final XOR, big-endian stored) — inherited from `OSIRIS_RESIDENT_EXTENSION` §6, spot-consistent with the unchanged table; covered-range attribution remains unverified.
 
 ### B2. Payload retargets (3 slots; diff byte ranges start at slot+1)
 
@@ -90,9 +90,9 @@ Mirror-segment fidelity measured this session (tuned mirror page `C0000` vs stoc
 | `FFFF6260` (+0x220) | `00AA6A` | 1 (`051620`) | prefix 64 B; eq71 |
 | `FFFF62A0` (+0x260) | `00CA9E` (7 slots) and `011BC4` (6 slots) | 13 | **512/512 exact** for both sources (sources identical over 512 B) |
 | `FFFF64A0` (+0x460) | `00D61E` | 1 (`05F614`) | **512/512 exact** |
-| `FFFF66A0` (+0x660) | `00A49A` | 1 (`02CE80`) | prefix 256 B; eq327 |
-| `FFFF67A0/A2/A4/A6/A8/B0` (+0x760) | `009784/009486/009692/009724/00ECF0/00EAA0` | 6 | head U16/first bytes only (prefix 2–16 B); page bytes at `+0x760`: `78C2 6CF3 2000 00AC 8080 8080 FFFF 74FF` |
-| `FFFF67C0` (+0x780) | `00D59E` | (via `FFFF6040` page window) | prefix 128 B to page end |
+| `FFFF66A0` (+0x660) | `00A49A` | 2 (`02CE80`, `03B7E8`) | prefix 256 B; eq327 |
+| `FFFF67A0/A2/A4/A6/A8/B0` (+0x760) | `009784/009486/009692/009724/00ECF0/00EAA0` | 14 (`67A0`×4, `67A2`×2, `67A4`×2, `67A6`×4, `67A8`×1, `67B0`×1) | head U16/first bytes only (prefix 2–16 B); page bytes at `+0x760`: `78C2 6CF3 2000 00AC 8080 8080 FFFF 74FF` |
+| `FFFF67C0` (+0x780) | `00D59E` | 1 (`06DB7C`) | prefix 128 B to page end |
 
 Page tiling (offset within 0x800 page): `+000` 32 B header/descriptor, `+020` 256 B object (= A2/`7100` duplicate), `+120` `FB0C` 128 B, `+1A0–21F` `FF` gap 128 B, `+220` `AA6A` 64 B, `+260` `CA9E` 512 B, `+460` `D61E` 512 B, `+660` `A49A` 256 B, `+760` 16 B scalar/head table, `+770` `EAA0` 16 B, `+780` `D59E` 128 B. Segment semantics beyond the measured prefixes are **not** proven; only the head words at `+0,+6,+8,+0xE` are known-consumed (via `sub_4B3E8`).
 
@@ -112,7 +112,7 @@ Page tiling (offset within 0x800 page): `+000` 32 B header/descriptor, `+020` 25
 
 ### C1. Patch `BE3F0–BE70F`
 
-- Banner `BE3F0–BE423`: `MK-Ultra ROM Patch v 1.03 Copyright UpRev, LLC 2007\0` (51 B).
+- Banner `BE3F0–BE423`: `MK-Ultra ROM Patch v 1.03 Copyright UpRev, LLC 2007\0` (52 B incl. NUL; 51 B text).
 - Code `BE424–BE70F`: **748 bytes / 374 words** (correction of an earlier 752-byte figure; see `UPREV_EM43A_PATCH_0BE424_0BE710.manifest.json`).
 
 | Entry | Role |
@@ -165,3 +165,5 @@ Five identical `0x800`-byte pages at `C0000, C0800, C1000, C1800, C2000` (pairwi
 Enumeration/classification scripts are not committed; regenerate with any two-pass byte diff of the pinned ROMs (`osiris_full_enumeration.py`, `osiris_classify2.py`, `osiris_targets.py`, `osiris_tsv.py` logic reproduced in the TSV). Listing line references are to the pinned `.lst` files above. No ROM, XML, LST, or pre-existing evidence file was modified by this isolation; outstanding discrepancies vs prior reports are limited to the 35-vs-34 RAM-retarget count (B3 note) and the 748-byte patch length (C1).
 
 **Erratum (2026-12-10, same day):** the C1 rows for `sub_BE424`/`sub_BE48E`/`sub_BE5DC`/`sub_BE674`, the C3 page-reachability sentence, the `FFFF2199` consumer bullet, and the classification summary were corrected against tuned listing L410636–L411069 and `OSIRIS_UPREV_RESIDENT_PROTOCOL_2026-12-01.md` §2. The first version of this file misstated the BE48E writers (32-byte staging to `FFFF810B+slot` via OEM `2F01E`, not byte writes to `FFFF8F87–8A`), the BE674 selector/copy (computed page offset from `U8[FFFF6003]&0xF`, no `FFFF2199` write), and the BE424 init (zeroes `FFFF6000/6008/600C`). Follow-up detail: `EM43A_6500_SCI_CAN_DIAG_TRACE_2026-12-10.md`.
+
+**Erratum 2 (2026-12-11, audit `EM43A_CONSOLIDATED_AUDIT_2026-12-11.md` M6, M7, M9):** B3 per-row slot-fed counts corrected (`FFFF66A0` 1→2 slots `02CE80`+`03B7E8`; `+760` row 6→14; `FFFF67C0` slot @`06DB7C` named — totals 35/14/15 unchanged); banner/patch counts clarified (52 B incl. NUL, 800 B span, 756 diff bytes); B1 checksum-record `(len …)` attribution withdrawn as garbled/unverified (stored words unchanged, CRC claim inherited).

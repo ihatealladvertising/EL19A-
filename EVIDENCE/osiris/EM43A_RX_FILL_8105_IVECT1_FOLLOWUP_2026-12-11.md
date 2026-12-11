@@ -37,13 +37,16 @@ the same dispatcher state machine traced previously, whose states 5/6/7 call
 `INT_SCI1_RXI1` flow:
 
 1. `bsr sub_2F16E` (L50445–L50505): reads SSR (`SCI+4`), tests error bits
-   (`0x38` orbit/frame/parity), sets shadow flags in the `FFFF82E0` block,
-   clears SSR bits (`& 0xC7` store at L50495), and if `U8[FFFF8212] != 6`
-   masks SCR (`& 0xFFFFFF5B` at L50479–L50483) and zeroes `U8[FFFF8212]`.
+   (mask `0x38`), sets shadow flags in the `FFFF82E0` block,
+   clears SSR bits (`& 0xC7` store at L50495); on the error arm
+   (`loc_2F1AA`, reached when `*U8[FFFF8212]==6` via `bt` at L50472 or via
+   the bit3-set fallthrough at L50474–L50476, gates passed) masks SCR
+   (`& 0xFFFFFF5B` at L50479–L50483) and zeroes `U8[FFFF8212]`.
 2. If `U32[FFFF8220] == 2`: `jsr sub_3797C` (alternate-mode RX path,
    L72239) and return — the `FFFF8000` fill below is bypassed in mode 2.
-3. Else, if `U8[FFFF8212] == 6` or `U8[FFFF82E3]` bit3 set with bit0 clear:
-   skip the fill. Otherwise `bsr sub_2F288` (the fill, §1.1).
+3. Else, if `U8[FFFF8212] == 6` or `U8[FFFF82E3]` bit3 set or bit0 set:
+   skip the fill (fill runs iff `(U8[FFFF82E3]&0x09)==0`; `bf/s` at L50415,
+   `bf` at L50420). Otherwise `bsr sub_2F288` (the fill, §1.1).
 4. `bsr sub_2F1D0` (L50511–L50520): saves SSR, clears SSR bit6 (`& 0xBF`),
    restores. Registers restored, `rte`.
 
@@ -261,3 +264,6 @@ Bounded stops (remaining):
   immaterial since all encode 0.
 - `sub_2F16E`'s exact ERI-vs-RXI demux conditions (same handler serves
   `0x20334` ERI1 and `0x20338` RXI1) described functionally, not bit-proven.
+  (Bit-proven subsequently in `EM43A_VBRINSTALL_MODE2RX_BE6F0_TAIL_2F16E_FINAL_2026-12-11.md` §5.)
+
+**Erratum (2026-12-11, audit `EM43A_CONSOLIDATED_AUDIT_2026-12-11.md` M5):** §1 originally inverted the `*FFFF8212` SCR-mask condition (`!=6` → actually `==6`/bit3-set error arm) and misstated the `FFFF82E3` fill-skip qualifier (fill iff `(FFFF82E3&0x09)==0`); both corrected above to the listing (L50414–50483), consistent with VBRINSTALL §5.

@@ -20,7 +20,7 @@ pre-existing evidence file is modified by this note.
 Binary diff (authoritative enumeration) is in
 `EM43A_OSIRIS_PATCH_ISOLATION_2026-12-10.tsv`: 166 contiguous ranges,
 12,341 diff bytes, all ≥ `0x6500`. Patch envelope: banner
-`BE3F0–BE423` (`MK-Ultra ROM Patch v 1.03 Copyright UpRev, LLC 2007\0`, 51 B),
+`BE3F0–BE423` (`MK-Ultra ROM Patch v 1.03 Copyright UpRev, LLC 2007\0`, 52 B incl. NUL — 51 B text),
 code `BE424–BE70F` (748 B / 374 words). All listing citations below are tuned
 unless marked stock. Byte-equality claims were verified directly against both
 ROM images in this pass.
@@ -379,3 +379,5 @@ Bounded stops (not established here):
   by static census).
 - `sub_2F042` invocation context beyond the `sub_2ED8C` poll site (interrupt
   vs polled delivery not distinguished here).
+
+**Erratum (2026-12-11, audit `EM43A_CONSOLIDATED_AUDIT_2026-12-11.md` M7):** banner count in §0 corrected to 52 B incl. NUL (51 B text); patch span `BE3F0–BE70F` is 800 B with 756 diff bytes.
