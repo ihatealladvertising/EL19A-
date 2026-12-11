@@ -1,0 +1,103 @@
+"""Regression tests for the MR20 cross-generation evidence generator."""
+from __future__ import annotations
+
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TOOLS = ROOT / "tools"
+if str(TOOLS) not in sys.path:
+    sys.path.insert(0, str(TOOLS))
+
+from nissan_mr20_crosswalk import (
+    EXPECTED_CODES,
+    contiguous_runs,
+    identify_dat_members,
+    inspect_kwp_dat,
+    same_offset_diff_summary,
+)
+
+
+def make_kwp_frame(address: int = 0x08200, payload: bytes = b"\x01\x02\x03\x04") -> bytes:
+    if len(payload) % 4:
+        raise ValueError("test DAT payload must be a multiple of four")
+    kwp_len = 6 + len(payload)
+    frame = bytearray(b"\x80\x15\xfc" + bytes([kwp_len]))
+    frame.extend(b"\x34\x82")
+    frame.extend(address.to_bytes(3, "big"))
+    frame.append(len(payload))
+    frame.extend(payload)
+    frame.append(sum(frame) & 0xFF)
+    return bytes(frame)
+
+
+class DiffTests(unittest.TestCase):
+    def test_contiguous_runs_and_same_offset_stats(self):
+        a = b"abcdefg"
+        b = b"abXYefZ"
+        runs = contiguous_runs(a, b)
+        self.assertEqual(
+            runs,
+            [
+                {"start": 2, "end_exclusive": 4, "length": 2},
+                {"start": 6, "end_exclusive": 7, "length": 1},
+            ],
+        )
+        summary = same_offset_diff_summary(a, b)
+        self.assertEqual(summary["different_bytes_same_offset"], 3)
+        self.assertEqual(summary["diff_run_count"], 2)
+        self.assertEqual(summary["same_offset_common_suffix_bytes"], 0)
+        self.assertEqual(summary["first_difference"], 2)
+
+    def test_identical_images(self):
+        summary = same_offset_diff_summary(b"same", b"same")
+        self.assertEqual(summary["different_bytes_same_offset"], 0)
+        self.assertEqual(summary["agreement_percent_common_range"], 100.0)
+        self.assertEqual(summary["same_offset_common_suffix_start"], 0)
+
+    def test_unequal_image_lengths_are_not_silently_truncated(self):
+        runs = contiguous_runs(b"abcd", b"ab")
+        self.assertEqual(runs[-1], {"start": 2, "end_exclusive": 4, "length": 2})
+        summary = same_offset_diff_summary(b"abcd", b"ab")
+        self.assertEqual(summary["length_delta"], 2)
+        self.assertIsNone(summary["same_offset_common_suffix_start"])
+
+
+class DatTests(unittest.TestCase):
+    def test_standard_kwp_dat_frame_census(self):
+        raw = make_kwp_frame() + make_kwp_frame(0x08204, b"\x05\x06\x07\x08")
+        stats = inspect_kwp_dat(raw)
+        self.assertEqual(stats["format"], "standard_8015")
+        self.assertEqual(stats["frame_count"], 2)
+        self.assertEqual(stats["checksum_failures"], 0)
+        self.assertEqual(stats["command_failures"], 0)
+        self.assertEqual(stats["payload_bytes"], 8)
+        self.assertEqual(stats["min_address"], 0x08200)
+        self.assertEqual(stats["max_end_exclusive"], 0x08208)
+        self.assertEqual(stats["sequential_gaps"], 0)
+        self.assertEqual(stats["sequential_overlaps"], 0)
+
+    def test_checksum_failure_is_counted(self):
+        frame = bytearray(make_kwp_frame())
+        frame[-1] ^= 0x01
+        stats = inspect_kwp_dat(bytes(frame))
+        self.assertEqual(stats["frame_count"], 1)
+        self.assertEqual(stats["checksum_failures"], 1)
+
+    def test_five_named_dat_codes_are_matched_from_archive(self):
+        with tempfile.TemporaryDirectory() as temp:
+            archive = Path(temp) / "dat.zip"
+            with zipfile.ZipFile(archive, "w") as zf:
+                for code in EXPECTED_CODES:
+                    zf.writestr(f"roms/23710{code}.dat", make_kwp_frame())
+            selected, missing = identify_dat_members(archive)
+            self.assertEqual(missing, [])
+            self.assertEqual({row["code"] for row in selected}, set(EXPECTED_CODES))
+            self.assertEqual(len(selected), 5)
+
+
+if __name__ == "__main__":
+    unittest.main()
