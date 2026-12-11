@@ -1027,6 +1027,16 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
                 f"| {item['label']} | [{lead['source_title']}]({lead['url']}) | "
                 f"{lead['claim']}; {lead['scope']} |"
             )
+    if inventory.get("donor_xml_leads"):
+        lines += [
+            "",
+            "### Matching definition XML metadata (donor leads only)",
+            "",
+            "| DAT code | Archive member | Declared table count | SHA-256 |",
+            "|---|---|---:|---|",
+        ]
+        for lead in inventory["donor_xml_leads"]:
+            lines.append(f"| {lead['rom_code']} | `{lead['archive']}::{lead['member']}` | {lead['table_count']} | `{lead['member_sha256']}` |")
     lines += [
         "",
         "These external records inform which processor-family hypotheses to test. They do not "
@@ -1134,16 +1144,22 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
         "EL19A are corroborative conservation evidence only; geometry, query mechanics and "
         "consumer roles must still be checked before semantic use.",
         "",
+        "Two additional 1 MiB 14ME6B-labelled Nissan ROM controls are included. Both carry "
+        "embedded SH705828N / FID 2XHK1Q4DP metadata and have pinned decoded-image hashes. "
+        "They are not assumed byte-identical to the 4ME6B DAT; their same-offset comparisons "
+        "are a close MR20-family plaintext/layout cross-check, not proof of exact model or ECU-part equivalence.",
+        "",
         "## Generated artifacts",
         "",
         "- `rom_inventory.json`: source identity, decoded hashes, embedded/external processor leads, memory-layout observations, heuristic SH-2 opcode census, scanner outputs and six-subsystem crosswalk.",
         "- `decoded_dat_roms/`: five decoded 1 MiB DAT application images in the workflow artifact only, for independent disassembly; these are not committed to the repository as replacement source ROMs.",
+        "- `reference_roms/`: the two hash-pinned 14ME6B SH705828N / FID 2XHK1Q4DP comparison controls.",
         "- `pairwise_diff_summary.tsv`: byte agreement, diff runs and heuristic code-zone comparisons for every image pair.",
         "- `bb13d_9ah3e_diff_runs.tsv`: contiguous same-offset difference spans for the 2012 pair.",
         "- `exact_table_payload_matches.tsv`: cross-image exact payload plus geometry joins.",
         "- `function_profile_matches.tsv`: top-three structural helper-call profile candidates for every EL19A profile against each donor.",
         "- `canonical_backend_cfg_candidates.tsv`: per-image bounded SH-2 CFG candidate addresses, instruction support, call/return counts, literal-pool data and memory events.",
-        "- `donor_xml_leads.json`: any matching BB13D/9AH3E RomRaider XML members found in the checked definition archives.",
+        "- `donor_xml_leads.json`: matching RomRaider XML metadata for any of the five DAT identifiers found in the checked definition archives.",
         "",
         "## Reproducibility and stop conditions",
         "",
