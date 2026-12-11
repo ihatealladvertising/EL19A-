@@ -29,6 +29,17 @@ Two ROMs in one MasterROM group may contain different firmware or calibration pa
 
 The 23710 prefix and its five-character suffix remain one ECM part-number identity. The suffix is only used as an exact lookup key into the UpRev ROM-code namespace. It is never retyped as a FID, ECUID or image hash.
 
+## 2A. Manufacturer service-bulletin application evidence
+
+A manufacturer service-bulletin table may provide a separate, part-number-level application edge without changing ROM identity. Nissan EC09-024 / NTB09-116 (2009-10-23) Table A is represented by `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/NTB09-116_VERSA_C11_MR18DE_ECM_APPLICATION_CROSSWALK.tsv` and exact-suffix overlays in `nissan_ecu_firmware_identifier_register.tsv`.
+
+The bulletin applies to 2007–2009 Versa (C11), MR18DE only, for its stated P1421/no-drivability-symptom procedure. Table A is a current-ECM-part-number filter for that procedure, not a complete production parts catalogue. Therefore:
+1. An exact match to a Table A part number supports only the application fields stated in that row.
+2. A missing part number in Table A is not evidence of non-fitment.
+3. The manufacturer part-number application does not prove an UpRev ROM-code token, MasterROM_ID, FID, ECUID or decoded ROM image is the same object.
+4. Page-level C11 aliases such as Tiida, Latio, Dodge Trazo and Venucia names must not be copied onto Versa Table A rows; the bulletin's own model wording is Versa (C11).
+5. Preserve conflicts with other source records as explicit evidence edges; do not overwrite the canonical UpRev code/group registers without an independent identity proof.
+
 ## 3. Resolution paths
 
 Part-number path:
