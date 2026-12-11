@@ -14,6 +14,7 @@ if str(TOOLS) not in sys.path:
 
 from nissan_mr20_crosswalk import (
     EXPECTED_CODES,
+    backend_cfg_probe,
     contiguous_runs,
     identify_dat_members,
     inspect_kwp_dat,
@@ -77,6 +78,19 @@ class OpcodeProbeTests(unittest.TestCase):
         self.assertEqual(result["counts"].get("BT"), 1)
         self.assertEqual(result["counts"].get("RTS"), 1)
         self.assertIn("not CPU proof", result["basis"])
+
+
+class BackendCFGProbeTests(unittest.TestCase):
+    def test_bounded_cfg_probe_traverses_synthetic_bsr_and_return(self):
+        # BSR +1, NOP delay slot, RTS at target, NOP return delay slot.
+        rom = bytes.fromhex("B001 0009 000B 0009 0009")
+        result = backend_cfg_probe("synthetic", rom, max_candidates=4)
+        self.assertEqual(result["direct_BSR_target_count"], 1)
+        self.assertEqual(result["unique_in_image_direct_BSR_targets"], 1)
+        entry = next(row for row in result["candidate_cfgs"] if row["entry_pc"] == 0)
+        self.assertGreaterEqual(entry["cfg_instruction_count"], 3)
+        self.assertGreaterEqual(entry["cfg_call_edge_count"], 1)
+        self.assertFalse(entry["true_function_entry_proven"])
 
 
 class DatTests(unittest.TestCase):
