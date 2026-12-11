@@ -517,6 +517,8 @@ def load_hitachi_ecm_can_dat(raw: bytes) -> tuple[bytes, dict]:
 
 def load_dat_bytes(raw: bytes) -> bytes:
     """Unpack and decrypt a Nissan Consult .dat reprogramming container into a raw SH705x image."""
+    if raw.startswith(b"\xA1\x15"):
+        return load_hitachi_ecm_can_dat(raw)[0]
     pos_ecu = raw.find(b"\x80\x15\xfc", 0, 0x200)
     if pos_ecu != -1:
         pos = pos_ecu
