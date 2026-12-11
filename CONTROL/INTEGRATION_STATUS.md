@@ -1,3 +1,13 @@
+**Integrator:** ChatGPT — WO90258 static producer-map V3 (FFFF85D1 / FFFF85A9)
+**Purpose:** UNLOCKED — added a bounded static producer-chain addendum. The callback path from sub_209A6 table entry 0x2185C to sub_3470C and sub_346E0 now resolves U8[FFFF85D1] = min(U16[FFFF8596] >> 7, 0xFF); the 40-byte snapshot maps it to U8[FFFF85A9]. The separate U16[FFFF85D6] -> U16[FFFF85AE] shift-six path is preserved. WO90258 remains IN_PROGRESS; no physical-unit claim or global writer exclusion.
+**Updated artifacts:** EVIDENCE/EL19A_STATIC_QUERY_REGISTER_PRODUCER_MAP_V3.md; CONTROL/WO90258.md; CONTROL/INTEGRATION_STATUS.md.
+**Readback basis:** Target ROM SHA-256 bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a; pinned LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549. Exact PCs and effective addresses are listed in V3.
+**Index workflow:** Nissan ROM Master Index & Structural Families run 48837425818, attempt 2 — SUCCESS. All tests, 541-image index build, Stage 3 crossmatch, validation and artifact upload passed. Final publication step passed with generated outputs already current; artifact 16577435918 retained. The prior attempt failed only because main advanced during the scan.
+**Publication boundary:** RECORD_ONLY. No ROM/LST/A2L/XML, calibration baseline, scanner/tool, Findings, Pop-B denominator, or index payload changes.
+**Lock:** Not required for this additive evidence update.
+**State:** UNLOCKED
+
+
 **Integrator:** ChatGPT — WO90269 Nissan NTB09-116 C11 application reconciliation
 **Purpose:** UNLOCKED — parsed Nissan EC09-024 / NTB09-116 (2009-10-23), extracted all 74 Table A ECM part-number/configuration rows for 2007 and 2008/2009 Versa C11 MR18DE, and attached exact-suffix bulletin overlays to the 213-row C11 firmware identifier register. EL19A and EL13A part-number applications are now directly corroborated; the separate UpRev-code and binary filename conflicts remain explicitly bounded.
 **Updated artifacts:** EVIDENCE/NISSAN_ROM_FAMILY_INDEX/NTB09-116_VERSA_C11_MR18DE_ECM_APPLICATION_CROSSWALK.tsv; EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_ecu_firmware_identifier_register.tsv; EVIDENCE/NISSAN_ROM_FAMILY_INDEX/UPREV_ECUS_C11_FIRMWARE_INDEX_RECONCILIATION_2026-12-11.md; tools/nissan_rom_family_index.md; CONTROL/MASTERROM_APPLICATION_CONTEXT_MODEL.md; CONTROL/WO90269.md.
