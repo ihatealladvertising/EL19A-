@@ -1122,11 +1122,20 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
             "",
             "### Matching definition XML metadata (donor leads only)",
             "",
-            "| DAT code | Archive member | Declared table count | SHA-256 |",
-            "|---|---|---:|---|",
+            "| DAT code | Child XML | Base reference | Child tables | Inherited base tables |",
+            "|---|---|---|---:|---:|",
         ]
         for lead in inventory["donor_xml_leads"]:
-            lines.append(f"| {lead['rom_code']} | `{lead['archive']}::{lead['member']}` | {lead['table_count']} | `{lead['member_sha256']}` |")
+            inherited = sum((base.get("table_count") or 0) for base in lead.get("base_reference_metadata", []))
+            lines.append(
+                f"| {lead['rom_code']} | {lead['archive']}::{lead['member']} | "
+                f"{lead.get('base_reference', '')} | {lead['table_count']} | {inherited} |"
+            )
+        lines += [
+            "",
+            "The matching child XML's tables are distinguished from those inherited through its base reference. "
+            "The XML remains a donor-definition lead until its addresses, types and consumers are checked against the binary.",
+        ]
     lines += [
         "",
         "These external records inform which processor-family hypotheses to test. They do not "
