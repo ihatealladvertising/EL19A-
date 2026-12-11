@@ -116,7 +116,7 @@ This dossier batch-solves the `0x65000–0x70600` Electronic Throttle Control (E
 - **`sub_6FADC`:** Pairs `0x0C2D6` (`8×8` Q12 const `4096` = `1.0`, `mMPAMBFAC`, queried by baro/evap `FFFFA338`) and `0x10D7A` (`16×1` Q12 const `4096`) with `sub_22434` (`>> 12`), bounded by `0x10954` (`mTMAXPTQ`), writing `FFFF3470` (`FFFF3454+0x1C`).
 - **`sub_7004E` & `sub_70168` (`0x10EAA`/`0x10ECA`, Mirror `0x12B3E`/`0x12B5E`):** Normalize `FFFF2A72/2A74/2A7C` between `0x10ECA` (`32108..33208`) and `0x10EAA` (`34858..49188`) into `0..800` -> `FFFF2B66/2B68/2B6A`, clamped in `sub_6FF48` to `U16[FFFF345E]`.
 - **`sub_703A8` & `sub_704D0` (`0x0BB56`/`0x11744` & `0x104EC`/`0x12B0E`):** `0x0BB56` (`16×16` flat `32768`, `S16=0`) and `0x104EC` (`8×1` `0..320`, `sub_22F54`) scale `FFFF3472` via `(255 - clamp(FFFF345E*255 / FFFF24E8, 255))`.
-- **`sub_6D4BC`, `sub_6D976`, `sub_6E3CC`:** Reserve/diagnostic state machines using zeroed `0x0AFC2`/`0x0AFD2`/`0x0AFE2` (`4×4` UBYTE), zeroed `0x0E1D2` (`16×1` UBYTE), `0x0F426` (`16×1` UBYTE on AN27 ECT `FFFF84B8`), and `0x0AB62`/`0x0AB72` (`4×4` UBYTE `20..60` on VSS `FFFF85A4` × TVO `FFFF33EC`).
+- **`sub_6D4BC`, `sub_6D976`, `sub_6E3CC`:** Reserve/diagnostic state machines using zeroed `0x0AFC2`/`0x0AFD2`/`0x0AFE2` (`4×4` UBYTE), zeroed `0x0E1D2` (`16×1` UBYTE), `0x0F426` (`16×1` UBYTE on AN27 ECT `FFFF84B8`), and `0x0AB62`/`0x0AB72` (`4×4` UBYTE `20..60` on RPM/400 `FFFF85A4` [`WO90260`] × TVO `FFFF33EC`).
 - **`sub_65B3A` (`0x1501C`):** `8×1` UWORD (`34..160`, `sub_22E60`) queried by `min(FFFF33EC<<7, 0xFFFF)` -> added to `FFFF2442` -> clamped `FFFF279A`.
 
 ---
@@ -137,5 +137,5 @@ This dossier batch-solves the `0x65000–0x70600` Electronic Throttle Control (E
 | `FFFF9858` | `FFFF9854` -> `FFFF9878` (`sub_65174`: `0..727 -> 0..800`) | Dual-channel APS ADC (`sub_6502C -> sub_65174`) | **`[PROVEN]`** `0..800` normalized pedal input into `0x10206`/`0x10CC2`/`0x10A34` |
 | `FFFFA360` | `FFFFA338` (`0x20F70`) | Mode 01 `0x32` (`s16/4 Pa`) / Mode 22 `0x1129` | **`[PROVEN]`** Barometric/vapor pressure queried on `0x0C2D6` |
 | `FFFF84B8` | — | NTC AN27 Coolant Temp (`ECT`) | **`[PROVEN]`** Queries `0x0F426` (`16×1`) |
-| `FFFF85CC` | `FFFF85A4` | Mode 01 `0x0D` VSS | **`[PROVEN]`** Queries `0x0AB62`/`0x0AB72` Y-axis |
+| `FFFF85CC` | `FFFF85A4` | `sub_3470C@0x34798`: `min(U16[FFFF85CE]>>5, 255)` | **`[PROVEN — WO90260 / v21]`** `400 RPM/bin` saturating RPM (queries `0x0AB62`/`0x0AB72` Y-axis) |
 | `FFFF14C8` | — | `sub_6707E`: `0x10F8A(FFFF14C8)>>2` -> `FFFF33EC` | **`[PROVEN]`** TVO target/state into `0x1501C` & `0x0AB62`/`0x0AB72` |

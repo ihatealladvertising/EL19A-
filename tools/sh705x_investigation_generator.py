@@ -171,7 +171,10 @@ def load_active_wos(path):
         try:
             jq = json.loads(m.group(1))
             for slot in jq.get("queues", []):
-                result["queues"][slot["slot"]] = slot["work_orders"]
+                result["queues"][slot["slot"]] = [
+                    w["wo_id"] if isinstance(w, dict) else w
+                    for w in slot["work_orders"]
+                ]
         except json.JSONDecodeError:
             pass
     # Extract Recent Closed WOs
@@ -299,7 +302,8 @@ def analyze_gaps(pins, findings_index, active_wos):
     closed_wos = set(active_wos["closed"])
     queue_wos = set()
     for slot_wos in active_wos["queues"].values():
-        queue_wos.update(slot_wos)
+        for item in slot_wos:
+            queue_wos.add(item["wo_id"] if isinstance(item, dict) else item)
 
     # Build lookup indexes
     reg_by_addr = {}
