@@ -18,6 +18,7 @@ from nissan_mr20_crosswalk import (
     identify_dat_members,
     inspect_kwp_dat,
     same_offset_diff_summary,
+    sh2_opcode_probe,
 )
 
 
@@ -64,6 +65,18 @@ class DiffTests(unittest.TestCase):
         summary = same_offset_diff_summary(b"abcd", b"ab")
         self.assertEqual(summary["length_delta"], 2)
         self.assertIsNone(summary["same_offset_common_suffix_start"])
+
+
+class OpcodeProbeTests(unittest.TestCase):
+    def test_sh2_opcode_census_counts_known_patterns_without_cpu_verdict(self):
+        # BRA, BSR -1, BT +1, RTS, then literal/data words.
+        rom = bytes.fromhex("A000 BFFF 8901 000B 1234 5678")
+        result = sh2_opcode_probe(rom)
+        self.assertEqual(result["counts"].get("BRA"), 1)
+        self.assertEqual(result["counts"].get("BSR"), 1)
+        self.assertEqual(result["counts"].get("BT"), 1)
+        self.assertEqual(result["counts"].get("RTS"), 1)
+        self.assertIn("not CPU proof", result["basis"])
 
 
 class DatTests(unittest.TestCase):
