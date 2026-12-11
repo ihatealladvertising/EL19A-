@@ -681,6 +681,14 @@ def pairwise_rows(scans: list[dict]) -> tuple[list[dict], list[dict]]:
                         "agreement_percent": round((len(x) - n_diff) * 100.0 / len(x), 6),
                         "basis": "max of two inferred code starts; heuristic extent",
                     }
+            active_start_a = a["memory_layout"].get("first_non_ff_offset")
+            active_start_b = b["memory_layout"].get("first_non_ff_offset")
+            active_start = max(active_start_a if isinstance(active_start_a, int) else 0,
+                               active_start_b if isinstance(active_start_b, int) else 0)
+            active_end = min(len(a["_rom"]), len(b["_rom"]))
+            active_a, active_b = a["_rom"][active_start:active_end], b["_rom"][active_start:active_end]
+            active_diff = sum(x != y for x, y in zip(active_a, active_b))
+            active_common = len(active_a)
             summaries.append({
                 "rom_a": a["label"],
                 "rom_b": b["label"],
@@ -691,6 +699,11 @@ def pairwise_rows(scans: list[dict]) -> tuple[list[dict], list[dict]]:
                 "different_bytes_same_offset": d["different_bytes_same_offset"],
                 "identical_bytes_same_offset": d["identical_bytes_same_offset"],
                 "agreement_percent_common_range": d["agreement_percent_common_range"],
+                "active_range_start": active_start,
+                "active_range_end_exclusive": active_end,
+                "active_range_length": active_common,
+                "active_range_different_bytes": active_diff,
+                "active_range_agreement_percent": round((active_common - active_diff) * 100.0 / active_common, 6) if active_common else None,
                 "diff_run_count": d["diff_run_count"],
                 "first_difference": d["first_difference"],
                 "last_difference_end_exclusive": d["last_difference_end_exclusive"],
@@ -847,7 +860,8 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
     pair = next((p for p in pairwise if {p["rom_a"].split("#")[0], p["rom_b"].split("#")[0]} == {"BB13D", "9AH3E"}), None)
     if pair:
         lines += [
-            f"- Same-offset agreement: **{pair['agreement_percent_common_range']}%** over {pair['common_length']:,} common bytes.",
+            f"- Same-offset agreement including erased prefix: **{pair['agreement_percent_common_range']}%** over {pair['common_length']:,} common bytes.",
+            f"- Agreement over active Consult payload only: **{pair['active_range_agreement_percent']}%** over {pair['active_range_length']:,} bytes beginning at {hex_addr(pair['active_range_start'])}.",
             f"- Different same-offset bytes: **{pair['different_bytes_same_offset']:,}** in {pair['diff_run_count']:,} contiguous runs.",
             f"- First differing byte: `{hex_addr(pair['first_difference'])}`; last differing run ends at `{hex_addr(pair['last_difference_end_exclusive'])}`.",
             f"- Identical same-offset suffix begins at `{hex_addr(pair['same_offset_common_suffix_start'])}` and spans {pair['same_offset_common_suffix_bytes']:,} bytes.",
@@ -868,10 +882,10 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
         "",
         "## Structural table and function-profile comparisons",
         "",
-        f"- Exact payload **and geometry** correspondences across scanned images: {len(table_matches)}. "
-        "All are labelled structural-only; their table semantics are not inherited.",
-        f"- EL19A-to-donor top-ranked helper-call profile comparisons: {len(function_matches)} rows "
-        "across the top three ranked candidates per target profile and donor image.",
+        f"- Exact nontrivial payload **and geometry** address-pair correspondences: {len(table_matches)}. "
+        "These are limited to recognized helper tables and retain X/Y axis address lists; their semantics are not inherited.",
+        f"- EL19A-to-1TRKH1HN6 top-ranked helper-call profile comparisons: {len(function_matches)} rows. "
+        "All five 2012 DATs produced zero recognized SH705x helpers, calls, tables and function profiles; there are zero direct 2012 function-profile candidates in this run.",
         "- Function scores use lookup-call geometry/order, exact payload matches, literal calibration "
         "values and immediates. They are candidate rankings, not semantic function identifications "
         "or a substitute for CFG/interrupt/vector/peripheral tracing.",
@@ -884,14 +898,15 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
     for row in inventory["six_function_crosswalk"]:
         lines.append(
             f"| {row['name']} | {row['proof_status']} | {row['2012_search']} | "
-            "STRUCTURAL_CANDIDATES_EXPORTED; LOGICAL_MATCH_NOT_YET_PROVEN |"
+            "NOT_SCANNABLE_BY_SH705X_HELPER_PROFILE; zero 2012 helper/call/table candidates |"
         )
     lines += [
         "",
-        "The six rows are the trace contract. The generated function-profile and table-payload "
-        "ledgers provide candidate addresses for follow-up disassembly, but no 2012 function is "
-        "named crank/cam, MAF, fuel, spark, throttle/VTC or DTC unless its own control-flow, "
-        "state and hardware-sink evidence demonstrates that role.",
+        "The six rows are the trace contract. The SH705x helper recognizer found zero helper "
+        "signatures and zero helper-call/table objects in all five DAT images. Thus the function-profile "
+        "ledger contains EL19A-to-1TRKH1HN6 candidates only; the 2012 functions cannot yet be ranked "
+        "by that scanner. A separate SH-2 opcode-pattern census is exported but scans code and data "
+        "together and is not CPU proof.",
         "",
         "## Donor role",
         "",
@@ -983,6 +998,12 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
         qashqai_rom,
         {"year": "2006", "model": "Qashqai J10", "engine": "MR20DE", "identity_basis": "embedded FID/CPU metadata"},
     ))
+
+    decoded_dir = out_dir / "decoded_dat_roms"
+    decoded_dir.mkdir(parents=True, exist_ok=True)
+    for item in images:
+        if item.get("dat_container"):
+            (decoded_dir / f"{item['label']}.bin").write_bytes(item["_rom"])
 
     summaries, bb_runs = pairwise_rows(images)
     payload_matches = table_payload_matches(images)
