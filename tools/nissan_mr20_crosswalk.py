@@ -67,7 +67,7 @@ EXTERNAL_PROCESSOR_LEADS = {
     "9AH3E": [{
         "claim": "MEC90-xxx / SH7058 is catalogued for 2007-2012 Sentra B16 2.0 MR20DE",
         "scope": "Model/platform compatibility evidence; exact ECM part 23710-9AH3E is separately listed for 2012 Sentra MR20DE, but this decoded DAT has no embedded CPU/FID",
-        "source_title": "Dimsport Powergate3 vehicle list and Nissan OE ECM parts listing",
+        "source_title": "Alientech Powergate3 vehicle compatibility list and Nissan OE ECM parts listing",
         "url": "https://www.alientech-tools.com/docs/powergate3_list.pdf#page=267",
         "companion_url": "https://www.nissanpartsdeal.com/parts-list/2012-nissan-sentra/engine_electrical/engine_control_module.html",
         "evidence_grade": "MODEL_PLATFORM_PROCESSOR_LEAD",
