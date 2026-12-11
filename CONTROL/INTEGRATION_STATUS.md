@@ -1,3 +1,14 @@
+**Integrator:** ChatGPT — WO90258 static query producer maps V4/V5 (FFFF11B8 / FFFF11BC / FFFF858A / FFFF8558)
+**Purpose:** UNLOCKED — published V4 immediate query-register producer paths and V5 upstream source writers. V4 resolves U8[FFFF11B8] at 0x451FA and U8[FFFF11BC] at 0x4521A for the 0x0E700/0x0E708 sub_22DF8 consumers. V5 resolves U8[FFFF858A] at 0x35A2C and U16[FFFF8558] at 0x396C0, including branch gates and copy destinations. Residual writers FFFF85D8/D9/DB and FFFF99F0.bit6 semantics remain open. WO90258 remains IN_PROGRESS; no calibration XML or reader-source changes.
+**Updated artifacts:** EVIDENCE/EL19A_STATIC_QUERY_REGISTER_PRODUCER_MAP_V4.md; EVIDENCE/EL19A_STATIC_QUERY_REGISTER_PRODUCER_MAP_V5.md; CONTROL/WO90258.md; CONTROL/INTEGRATION_STATUS.md.
+**Readback basis:** Target ROM SHA-256 bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a; pinned LST SHA-256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549. V4/V5 reports retain exact PCs, effective addresses, width, gate and formula boundaries.
+**Index validation:** Nissan ROM Master Index & Structural Families run 48891055558, attempt 2 — SUCCESS; all nine steps passed, including regression suites, the 541-image structural build, Stage 3 crossmatch, validation and final publication guard. The earlier attempts failed only because main advanced during the scan.
+**Other triggered validation:** V3's cross-ROM exports, work-order metadata, V8-V22 calibration validation and inbound reference audit had passed before this extension. The current V4/V5 commit will be checked against fresh runs.
+**Publication boundary:** RECORD_ONLY; no ROM/LST/A2L/XML, calibration baseline, scanner, tool, Findings or Pop-B denominator changes. Gate remained UNLOCKED.
+**Lock:** Not required for additive evidence.
+**State:** UNLOCKED
+
+
 **Integrator:** ChatGPT — WO90258 static producer-map V3 (FFFF85D1 / FFFF85A9)
 **Purpose:** UNLOCKED — added a bounded static producer-chain addendum. The callback path from sub_209A6 table entry 0x2185C to sub_3470C and sub_346E0 now resolves U8[FFFF85D1] = min(U16[FFFF8596] >> 7, 0xFF); the 40-byte snapshot maps it to U8[FFFF85A9]. The separate U16[FFFF85D6] -> U16[FFFF85AE] shift-six path is preserved. WO90258 remains IN_PROGRESS; no physical-unit claim or global writer exclusion.
 **Updated artifacts:** EVIDENCE/EL19A_STATIC_QUERY_REGISTER_PRODUCER_MAP_V3.md; CONTROL/WO90258.md; CONTROL/INTEGRATION_STATUS.md.
