@@ -1,4 +1,4 @@
-name: EL19A Tunable V8-V21 Validation
+name: EL19A Tunable V8-V22 Validation
 
 on:
   push:
@@ -14,6 +14,7 @@ on:
       - "CALIBRATIONS/EL19A_SH7058_tunable_v19_reader_source.json"
       - "CALIBRATIONS/EL19A_SH7058_tunable_v20_reader_source.json"
       - "CALIBRATIONS/EL19A_SH7058_tunable_v21_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v22_reader_source.json"
       - "EVIDENCE/EL19A_WO90228_*.md"
       - "CONTROL/WO902*.md"
       - "EVIDENCE/EL19A_WO90*_TRACE_V1.md"
@@ -39,6 +40,7 @@ on:
       - "CALIBRATIONS/EL19A_SH7058_tunable_v19_reader_source.json"
       - "CALIBRATIONS/EL19A_SH7058_tunable_v20_reader_source.json"
       - "CALIBRATIONS/EL19A_SH7058_tunable_v21_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v22_reader_source.json"
       - "EVIDENCE/EL19A_WO90228_*.md"
       - "CONTROL/WO902*.md"
       - "EVIDENCE/EL19A_WO90*_TRACE_V1.md"
@@ -587,6 +589,49 @@ jobs:
         with:
           name: el19a-v21-xml-audit
           path: ${{ runner.temp }}/el19a-v21-xml-audit.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Audit V22 XML against pinned EL19A target and normalized V22 reader map
+        run: >
+          python3 tools/nissan_sh705x_workbench.py xml-audit
+          --xml CALIBRATIONS/EL19A_SH7058_tunable_v22.xml
+          --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin"
+          --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v22_reader_source.json
+          --json-out "$RUNNER_TEMP/el19a-v22-xml-audit.json"
+      - name: Enforce V22 errors=0, swapped=0, unresolved=0, duplicate_axis_name=0, valid=True
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          audit_path = Path(os.environ["RUNNER_TEMP"]) / "el19a-v22-xml-audit.json"
+          doc = json.loads(audit_path.read_text(encoding="utf-8"))
+          summary = doc["summary"]
+          orient = summary.get("orientation_counts", {})
+          swapped = orient.get("swapped", 0)
+          unresolved = orient.get("unresolved", 0)
+          errors = summary["error_count"]
+          dup_axis = sum(1 for warning in doc.get("warnings", []) if warning.get("code") == "duplicate_axis_name")
+          valid = doc["valid"]
+          count = summary["table_count"]
+          axes = summary["axis_count"]
+          print(f"v22_tables={count} v22_axes={axes} v22_errors={errors} v22_swapped={swapped} v22_unresolved={unresolved} v22_dup_axis={dup_axis} v22_valid={valid}")
+          assert count == 374, f"V22 XML has {count} tables; expected 374"
+          assert axes == 384, f"V22 XML has {axes} axes; expected 384"
+          assert errors == 0, f"V22 XML audit reported {errors} errors"
+          assert swapped == 0, f"V22 XML audit reported {swapped} swapped objects"
+          assert unresolved == 0, f"V22 XML audit reported {unresolved} unresolved objects"
+          assert dup_axis == 0, f"V22 XML audit reported {dup_axis} duplicate_axis_name warnings"
+          assert valid is True, "V22 XML audit did not report valid=True"
+          PY
+      - name: Upload V22 XML audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v22-xml-audit
+          path: ${{ runner.temp }}/el19a-v22-xml-audit.json
           if-no-files-found: warn
           retention-days: 30
 

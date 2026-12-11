@@ -1,0 +1,80 @@
+{
+  "schema": "el19a-tunable-release-manifest-v1",
+  "version": "V22",
+  "status": "STRUCTURALLY_VALIDATED_PENDING_CI",
+  "created_date": "2026-12-11",
+  "policy_profile": "dec5-shift",
+  "work_orders": [
+    "WO90267"
+  ],
+  "parent_work_order": "WO90232",
+  "target": {
+    "ecu": "EL19A",
+    "engine": "MR18DE",
+    "processor": "SH7058",
+    "fid": "8CMCKRN5",
+    "rom_path": "VERSA f501.bin",
+    "rom_size_bytes": 1048576,
+    "endian": "big",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "source": {
+    "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v21.xml",
+    "git_blob_sha1": "a1ca96459a5a917c4e37c00214011d9ffdba3e0f",
+    "batch_solve_path": "EVIDENCE/EL19A_0x65XXX_0x6FXXX_ETC_BATCH_SOLVE_V1.tsv",
+    "batch_solve_git_blob_sha1": "38199a7cfa18bc5150c5fd255366b48524ae374f",
+    "population_b_census_path": "EVIDENCE/EL19A_WO90258_V19_AXIS_CALLSITE_CENSUS_V1.tsv",
+    "population_b_census_git_blob_sha1": "616ee5a80b7dfd826decac275b33e394b2b58ef4",
+    "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v21_reader_source.json",
+    "reader_source_git_blob_sha1": "d4d9000122e3f09b993952b9402d10a98ecb76af"
+  },
+  "output": {
+    "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v22.xml",
+    "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v22_reader_source.json",
+    "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v22_manifest.md",
+    "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v22_manifest.json",
+    "axis_reconciliation_path": "EVIDENCE/EL19A_V22_POPB_42_AXIS_SLOT_RECONCILIATION_V1.tsv",
+    "new_table_register_path": "EVIDENCE/EL19A_V22_ADDED_ACTIVE_ETC_PEDAL_TABLES_V1.tsv",
+    "xml_git_blob_sha1": "d7c58fb9d93cca479a307d8d269cdb73afec94c0",
+    "reader_source_git_blob_sha1": "ecfc9b7087fa32e960e316689b440b63a6b3a075"
+  },
+  "change_set": {
+    "roots_added": 12,
+    "existing_roots_axis_children_updated": 32,
+    "explicit_population_b_axis_slots_promoted": 42,
+    "distinct_existing_table_roots_in_join": 32,
+    "static_grid_matches_separate": 6,
+    "v21_roots_removed": 0,
+    "v21_root_addresses_preserved": 362,
+    "existing_root_headers_unchanged": true,
+    "existing_root_Z_scalings_unchanged": true,
+    "existing_root_geometry_unchanged": true,
+    "M4R_quarantines_preserved": true
+  },
+  "structural_counts": {
+    "calibration_roots": 374,
+    "axes": 384,
+    "inline_scaling_elements": 758,
+    "raw_explicit_population_b_axis_slots_in_v21": 91,
+    "explicit_population_b_axis_slots_promoted": 42,
+    "explicit_population_b_axis_slots_remaining": 49
+  },
+  "axis_scale_disposition": {
+    "aps_internal_count_slots": 4,
+    "curved_pedal_demand_internal_count_slots": 8,
+    "signed_offset_binary_slots": 3,
+    "flow_potential_percent_slots": 4,
+    "provisional_tvo_degree_slots": 2,
+    "query_only_raw_slots": 21
+  },
+  "validation": {
+    "xml_local_wellformed_preflight": true,
+    "unique_root_addresses": true,
+    "all_42_axis_slots_reconciled": true,
+    "all_12_new_table_geometries_reconciled": true,
+    "untouched_v21_root_blocks_byte_identical": true,
+    "original_root_headers_and_Z_scalings_byte_identical": true,
+    "pinned_target_xml_audit": "pending",
+    "registry_validation": "pending"
+  }
+}
