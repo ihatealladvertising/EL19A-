@@ -912,3 +912,11 @@ No work-order lifecycle, lane ownership/FIFO, Findings, XML, scope matrix, calib
 **Readback:** All named outputs fetched from current main and compared with their published content. V20 and earlier calibration baselines unchanged. WO90232 remains IN_PROGRESS; no closure or global consumer/Population A/B completeness claim is made. Other-worker/CLOSED work orders, ROM/LST/A2L and Findings were untouched.
 **Lock released:** 2026-12-10 — publication and readback complete; V21 CI validation passed.
 **State:** UNLOCKED
+
+
+**Integrator:** ChatGPT — WO90258 V20 bounded evidence checkpoint
+**Purpose:** UNLOCKED — additive RECORD_ONLY publication of a 24-row Population-B direct-reader reclassification, static SH-2 producer/query map, and independently recomputed EL19A/EL13A/EM43A binary-diff audit. No ROM/LST/A2L/XML/reader-source/tool/manifest/Findings changes. WO90258 remains IN_PROGRESS; Population A remains partial; no calibration promotion.
+**Updated artifacts:** CONTROL/WO90258.md; EVIDENCE/EL19A_WO90258_V20_DIRECT_READER_RECLASSIFICATION_V1.tsv; EVIDENCE/EL19A_WO90258_V20_DIRECT_READER_RECLASSIFICATION_V1.md; EVIDENCE/EL19A_STATIC_QUERY_REGISTER_PRODUCER_MAP_V1.md; EVIDENCE/EL19A_EL13A_EM43A_THREE_ROM_BINARY_DIFF_AUDIT_V1.md.
+**Source readback before publication:** main head 70838c7501dfb5cd50475a46aa3b114282616f81; target and sibling ROMs, V21 XML, pinned listing, V19 Population-B census, A2L and integration gate fetched/read. Population-B denominator preserved at 158; V22 remains untouched.
+**Lock:** Not required for this record-only documentation checkpoint; prior integration state UNLOCKED.
+**State:** UNLOCKED
