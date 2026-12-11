@@ -75,7 +75,7 @@
     "untouched_v21_root_blocks_byte_identical": true,
     "original_root_headers_and_Z_scalings_byte_identical": true,
     "pinned_target_xml_audit": "PASS",
-    "registry_validation": "pending",
+    "registry_validation": "PASS — workflow run 48784583029",
     "xml_audit": {
       "valid": true,
       "errors": 0,
@@ -84,13 +84,15 @@
       "duplicate_axis_name": 0,
       "table_count": 374,
       "axis_count": 384,
-      "workflow_run_id": 48784345404,
-      "workflow_head_sha": "dcf8e129af8282497d9fa3d804bf1204c00ad9a0",
-      "artifact_id": 16521054092
+      "workflow_run_id": 48784582965,
+      "workflow_head_sha": "457c318692928c6ec103ee1f0c0fdee1979c1e56",
+      "workflow_conclusion": "success",
+      "artifact_id": 16522418490
     },
     "exporter_regression": "PASS — workflow regression test step succeeded",
-    "work_order_registry": "PASS — workflow validation succeeded",
-    "inbound_reference_audit": "PASS — workflow validation succeeded",
-    "package_readback": "PASS — all eight release and control files matched expected blob IDs"
+    "work_order_registry": "PASS — workflow run 48784583029",
+    "inbound_reference_audit": "PASS — workflow run 48784582956",
+    "package_readback": "PASS — release artifacts and final control files fetched back from main.",
+    "workflow_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/48784582965"
   }
 }
