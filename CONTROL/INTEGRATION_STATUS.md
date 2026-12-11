@@ -1,3 +1,10 @@
+**Integrator:** ChatGPT — WO90258 Population-A sink expansion V7.1 (PCDR store-PC correction)
+**Purpose:** UNLOCKED — corrected the PCDR bit4 store-PC in the V7 sink inventory, dependency matrix, sink-expansion checkpoint, dual-population census and WO90258. The actual write is 0x5F19A; 0x5F198 is the preceding OR-immediate instruction. V7 remains 14 partial Population-A roots, 169 dependencies, 37 A sources and a 195-row join (37 A + 158 B); Population B remains fixed at 158, WO90258 remains IN_PROGRESS and no XML/calibration baseline changed.
+**Readback:** corrected writer-PC fields and the V7.1 erratum were fetched from main. Verified 14 sink rows, 169 dependency rows with consistent 12-column schema, 37 A sources, 195 join rows partitioned 37+158, and WO90258 IN_PROGRESS.
+**Updated artifacts:** CONTROL/WO90258.md; EVIDENCE/EL19A_WO90258_CONSUMER_SINK_INVENTORY_V1.tsv; EVIDENCE/EL19A_WO90258_CONSUMER_INPUT_DEPENDENCY_MATRIX_V1.tsv; EVIDENCE/EL19A_WO90258_DUAL_POPULATION_DEPENDENCY_CENSUS_V1.md; EVIDENCE/EL19A_WO90258_POPULATION_A_SINK_EXPANSION_CHECKPOINT_V7.md.
+**Publication commits:** 0f14e4bf428f6a80e716299fad8171f68612eec9; 488fa17f7028fac1959d24805896b469528bbd2f; f709c30915bcf6f43f82fd55ec1a6843046b3325; a937fdf80bdc504938cf95863dbcfa7200fbabd0; 0e1a55f35e56094808e056747ed8faa8c612284f.
+**Lock released:** 2026-12-10 — corrected artifacts read back successfully.
+**State:** UNLOCKED
 **Integrator:** ChatGPT — WO90258 Population-A sink expansion V7.1 (PCDR store-PC erratum)
 **Purpose:** LOCKED — correct the PCDR bit4 writer PC in the V7 sink inventory, dependency matrix, checkpoint and census after instruction-level readback. Authorized paths: CONTROL/INTEGRATION_STATUS.md; CONTROL/WO90258.md; EVIDENCE/EL19A_WO90258_CONSUMER_SINK_INVENTORY_V1.tsv; EVIDENCE/EL19A_WO90258_CONSUMER_INPUT_DEPENDENCY_MATRIX_V1.tsv; EVIDENCE/EL19A_WO90258_DUAL_POPULATION_DEPENDENCY_CENSUS_V1.md; EVIDENCE/EL19A_WO90258_POPULATION_A_SINK_EXPANSION_CHECKPOINT_V7.md. No other scope changes.
 **Lock acquired:** 2026-12-10 — V7 publication/readback exposed that 0x5F198 is OR #0x10; the following instruction 0x5F19A is the PCDR store.
