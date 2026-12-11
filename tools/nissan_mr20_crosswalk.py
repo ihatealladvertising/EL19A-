@@ -1265,6 +1265,7 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
         "- `function_profile_matches.tsv`: top-three structural helper-call profile candidates for every EL19A profile against each donor.",
         "- `canonical_backend_cfg_candidates.tsv`: per-image bounded SH-2 CFG candidate addresses, instruction support, call/return counts, literal-pool data and memory events.",
         "- `donor_xml_leads.json`: matching RomRaider XML metadata for any of the five DAT identifiers found in the checked definition archives.",
+        "- `inherited_base_a2l_tables.tsv`: storage-addressed table metadata parsed from any A2L/base XML referenced by a matching ROM-specific XML stub.",
         "",
         "## Reproducibility and stop conditions",
         "",
@@ -1430,6 +1431,20 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
     write_tsv(out_dir / "six_subsystem_crosswalk.tsv", crosswalk)
     write_tsv(out_dir / "function_profile_matches.tsv", function_matches)
     (out_dir / "donor_xml_leads.json").write_text(json.dumps(xml_leads, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    inherited_base_rows = []
+    for lead in xml_leads:
+        for base in lead.get("base_reference_metadata", []):
+            for table in base.get("tables", []):
+                inherited_base_rows.append({
+                    "rom_code": lead["rom_code"],
+                    "child_archive": lead["archive"],
+                    "child_member": lead["member"],
+                    "base_member": base["member"],
+                    "base_sha256": base["sha256"],
+                    **table,
+                    "evidence_class": "INHERITED_BASE_XML_METADATA_LEAD_ONLY",
+                })
+    write_tsv(out_dir / "inherited_base_a2l_tables.tsv", inherited_base_rows)
     backend_candidate_rows = []
     for item in public_images:
         probe = item["memory_layout"].get("canonical_backend_cfg_probe", {})
