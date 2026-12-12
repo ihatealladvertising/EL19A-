@@ -79,6 +79,7 @@ on:
       - "tests/test_evidence_graph.py"
       - "tests/test_context_scan.py"
       - "tests/test_context_aware_scantool.py"
+      - "tests/test_sh705x_cfg_call_enumeration.py"
       - "lib/romtool/application_context.py"
       - "lib/romtool/external_nissan_catalogue.py"
       - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_external_catalogue_claims.tsv"
@@ -184,6 +185,7 @@ on:
       - "tests/test_evidence_graph.py"
       - "tests/test_context_scan.py"
       - "tests/test_context_aware_scantool.py"
+      - "tests/test_sh705x_cfg_call_enumeration.py"
       - "lib/romtool/application_context.py"
       - "lib/romtool/evidence/provider.py"
       - "lib/romtool/evidence/masterrom_provider.py"
@@ -348,6 +350,8 @@ jobs:
         run: |
           python3 -m unittest -v tests/test_evidence_providers.py tests/test_context_scan.py tests/test_context_aware_scantool.py
           python3 -m unittest -v tools/test_sweep_nissan_renault_corpus.py
+      - name: Run opt-in SH-2 CFG helper-call regression tests
+        run: python3 -m unittest -v tests/test_sh705x_cfg_call_enumeration.py
       - name: Run pinned EL19A sweep-to-scanner corpus integration
         env:
           PYTHONPATH: tools
