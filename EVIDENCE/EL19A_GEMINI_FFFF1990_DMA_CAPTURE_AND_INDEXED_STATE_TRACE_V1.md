@@ -57,7 +57,7 @@ At 0x43964, sub_43964:
 1. Saves PR/GBR and sets GBR to FFFF896C.
 2. Reads ROM byte 0x8CD1; tst #0x80 at 0x43970 gates setup. With bit 7 clear it returns early; with bit 7 set it calls sub_43C66.
 3. Reads UBYTE[FFFF85C4+0x0D] = UBYTE[FFFF85D1], compares it unsigned against 0x50, and stores the resulting boolean at FFFF896C+5 = FFFF8971.
-4. Initializes shared state under GBR FFFF1990: UWORD FFFF1ADA to zero at 0x43998, UBYTE FFFF1ADC to zero at 0x4399E, and UBYTE FFFF1A6C to zero at 0x439A4.
+4. Writes initialization values through the FFFF1990 structure pointer: UWORD FFFF1ADA to zero at 0x43998, UBYTE FFFF1ADC to zero at 0x4399E, and UBYTE FFFF1A6C to zero at 0x439A4. This function has GBR=FFFF896C at these sites; do not attribute these stores to GBR-relative FFFF1990 accesses.
 5. Constructs a descriptor/control block containing a pointer based on FFFF885C and FFFF1A6C. The fallback construction at 0x43B30–0x43B4A makes the pointer formula explicit.
 
 The byte at FFFF1A6C is the software bank selector in this path; setup initializes it to zero.
