@@ -364,6 +364,7 @@ jobs:
           python3 tools/sweep_nissan_renault_corpus.py --out-dir "$SWEEP_DIR" --json-out "${RUNNER_TEMP}/el19a-corpus-sweep-summary.json"
           LEADS="$SWEEP_DIR/EL19A_V22_541ROM_319XML_TRANSITIVE_LEADS_V1.tsv"
           MANIFEST="$SWEEP_DIR/NISSAN_RENAULT_CORPUS_AUTO_DEF_SWEEP_V1.manifest.json"
+          BASELINE_CROSSWALK="EVIDENCE/EL19A_CORPUS_LEADS_SCANNER_JOIN_V2.tsv"
           LEADS_SHA="$(sha256sum "$LEADS" | cut -d ' ' -f 1)"
           MANIFEST_SHA="$(sha256sum "$MANIFEST" | cut -d ' ' -f 1)"
           python3 tools/context_aware_scantool.py \
@@ -432,12 +433,14 @@ jobs:
             --variant-source "$MANIFEST" \
             --expected-variant-hash "EL19A_V22_541ROM_319XML_TRANSITIVE_LEADS_V1.tsv=$LEADS_SHA" \
             --expected-variant-hash "NISSAN_RENAULT_CORPUS_AUTO_DEF_SWEEP_V1.manifest.json=$MANIFEST_SHA"
-          python3 - "$CFG_SCAN_DIR/scan_export.json" "$CFG_SCAN_DIR/evidence_dossier.json" <<'PY'
-          import json, sys
+          python3 - "$CFG_SCAN_DIR/scan_export.json" "$CFG_SCAN_DIR/evidence_dossier.json" "$BASELINE_CROSSWALK" <<'PY'
+          import csv, json, sys
           with open(sys.argv[1], "r", encoding="utf-8") as stream:
               scan = json.load(stream)
           with open(sys.argv[2], "r", encoding="utf-8") as stream:
               dossier = json.load(stream)
+          with open(sys.argv[3], "r", encoding="utf-8", newline="") as stream:
+              baseline_rows = list(csv.DictReader(stream, delimiter="\\t"))
           corpus = dossier.get("corpus_lead_reconciliation") or {}
           assert corpus.get("status") == "available", corpus
           assert corpus.get("row_count") == 292, corpus.get("row_count")
@@ -446,7 +449,22 @@ jobs:
           assert summary.get("exact_axis_matches", 0) >= 90, summary
           assert summary.get("address_only", 999) <= 3, summary
           assert summary.get("extent_or_payload_conflict") == 0, summary
-          assert summary.get("no_scanner_counterpart", 999) <= 21, summary
+          assert summary.get("no_scanner_counterpart", 999) <= 4, summary
+          current_rows = {
+              (row.get("role"), row.get("addr")): row
+              for row in corpus.get("rows") or []
+          }
+          baseline_exact = [
+              row for row in baseline_rows
+              if row.get("join_status") == "EXACT_TARGET_EXTENT_AND_PAYLOAD_MATCH"
+          ]
+          regressions = [
+              (row["role"], row["addr"], current_rows.get((row["role"], row["addr"]), {}).get("join_status"))
+              for row in baseline_exact
+              if current_rows.get((row["role"], row["addr"]), {}).get("join_status")
+                 != "EXACT_TARGET_EXTENT_AND_PAYLOAD_MATCH"
+          ]
+          assert not regressions, {"baseline_exact_rows_lost": regressions}
           assert all(row.get("is_target_proof") is False for row in corpus.get("rows") or [])
           assert all(row.get("semantic_equivalence_asserted") is False for row in corpus.get("rows") or [])
           assert all(row.get("physical_units_or_conversions_promoted") is False for row in corpus.get("rows") or [])
