@@ -1,8 +1,97 @@
 import unittest
+from unittest import mock
 
 from lib.romtool.processors.sh705x import HelperCallPolicy, HelperSpec
 from lib.romtool.processors.sh705x_cfg import extract_helper_calls_cfg
+from tools import sh7058_cross_rom_scanner as scanner
 
+
+
+class SH705xCfgAdditiveMergeTests(unittest.TestCase):
+    def setUp(self):
+        self.helper = HelperSpec(
+            addr=0x18000,
+            kind="2D_AXIS",
+            elem_type="uint16",
+            dim1=4,
+            dim2=1,
+            axis1_type="uint16",
+            axis2_type="",
+        )
+        self.policy = HelperCallPolicy(
+            helper_addresses=frozenset({self.helper.addr}),
+            calibration_low=0x10000,
+            calibration_high=0x14000,
+            helper_band_low=0x18000,
+            helper_band_high=0x18000,
+        )
+
+    def _call(self, pc, r4, r5=0x10200, r6=None, source="bounded"):
+        return {
+            "call_pc": pc, "call_form": "indirect_jsr",
+            "call_instruction": 0x4D0B, "target_load_pc": pc - 4,
+            "target_register": 13, "target_register_moves": [],
+            "delay_slot": 0x0009, "helper": self.helper.addr,
+            "kind": self.helper.kind, "elem_type": self.helper.elem_type,
+            "dim1": 4, "dim2": 1, "axis1_type": "uint16", "axis2_type": "",
+            "table": r4, "axis1": r5, "axis2": None,
+            "raw_r4": r4, "raw_r5": r5, "raw_r6": r6,
+            "argument_evidence_method": "synthetic",
+        }
+
+    def test_cfg_mode_preserves_baseline_only_events_and_prefers_cfg_duplicates(self):
+        baseline_only = self._call(0x22010, 0x10100)
+        duplicated = self._call(0x22020, 0x10200)
+        cfg_duplicate = self._call(0x22020, 0x10200, source="cfg")
+        cfg_only_path = self._call(0x22020, 0x10300, source="cfg")
+        cfg_duplicate.update({
+            "call_event_id": "cfg:22000:22020:18000:66048:66048:na:path-a",
+            "cfg_function_start": 0x22000,
+            "cfg_branch_path": ["22008:T"],
+            "cfg_argument_state": {"r4": 0x10200, "r5": 0x10200, "r6": None},
+            "cfg_truncation_status": "BOUNDED_COMPLETE",
+            "cfg_states_explored": 12,
+        })
+        cfg_only_path.update({
+            "call_event_id": "cfg:22000:22020:18000:66304:66048:na:path-b",
+            "cfg_function_start": 0x22000,
+            "cfg_branch_path": ["22008:F"],
+            "cfg_argument_state": {"r4": 0x10300, "r5": 0x10200, "r6": None},
+            "cfg_truncation_status": "BOUNDED_COMPLETE",
+            "cfg_states_explored": 12,
+        })
+        with (
+            mock.patch.object(scanner, "infer_layout", return_value=(0x20000, 0x10000, 0x14000)),
+            mock.patch.object(scanner, "make_helper_call_policy", return_value=self.policy),
+            mock.patch.object(scanner, "extract_helper_calls", return_value=[baseline_only, duplicated]),
+            mock.patch.object(scanner, "extract_helper_calls_cfg", return_value=[cfg_duplicate, cfg_only_path]),
+        ):
+            calls = scanner.extract_calls(
+                b"\x00" * 0x40000, {self.helper.addr: self.helper},
+                code_start=0x20000, flow_mode="cfg"
+            )
+        by_key = {
+            (c["call_pc"], c["raw_r4"], c["raw_r5"], c["raw_r6"]): c
+            for c in calls
+        }
+        self.assertEqual(len(calls), 3)
+        self.assertIn((0x22010, 0x10100, 0x10200, None), by_key)
+        self.assertEqual(
+            by_key[(0x22010, 0x10100, 0x10200, None)]["call_event_source"],
+            "bounded_baseline_preserved",
+        )
+        self.assertEqual(
+            by_key[(0x22020, 0x10200, 0x10200, None)]["call_event_source"],
+            "cfg_path",
+        )
+        self.assertEqual(
+            by_key[(0x22020, 0x10200, 0x10200, None)]["call_event_id"],
+            cfg_duplicate["call_event_id"],
+        )
+        self.assertEqual(
+            by_key[(0x22020, 0x10300, 0x10200, None)]["call_event_source"],
+            "cfg_path",
+        )
 
 class SH705xCfgCallEnumerationTests(unittest.TestCase):
     def setUp(self):
