@@ -1063,3 +1063,21 @@ No work-order lifecycle, lane ownership/FIFO, Findings, XML, scope matrix, calib
 **Source readback before publication:** refreshed main at aec0112ec6aab5fc19fbf5c2a4207afd618bc772; verified integration gate UNLOCKED. Exact pinned target/LST and V19 Pop-B census retained.
 **Lock:** Not required for this record-only documentation checkpoint.
 **State:** UNLOCKED
+
+
+## 2026-12-12 checkpoint — corpus residual disposition and scanner CFG work
+
+**Integrator:** ChatGPT — WO90280 / WO90281  
+**Gate:** UNLOCKED. This is an additive checkpoint; no other active work order has been modified.
+
+**WO90280 — CLOSED, BOUNDED COMPLETE.** Reconciled all 21 `NO_SCANNER_COUNTERPART` rows from V2 (19 roots, 2 axes) against the pinned Stage-16 LST and target ROM. The immutable V2 TSV remains at blob `3d34f4e7824066d277b1fda89709eaad53bf3eea`; all 21 rows in the new residual disposition TSV retain `NO_SCANNER_COUNTERPART`. Report blob `e4dcc602c93e7677863ded5ca84bfad918698f23`; row-level TSV blob `db14333109e880f175edb9291eb5e77eb648e560`; WO blob `f35e0d9f8023568fdc55dece27f0e543548d0047`.
+
+**Target-side findings:** The unmatched rows are not a homogeneous set of missing tables. Evidence separates repeated same-helper calls, branch alternatives at common call PCs, long-distance helper-pointer reuse, delay-slot/branch interaction, explicit-axis calls, direct-indexed parameters, packed byte-array subranges, and existing subsystem-owned traces. The six-byte overlap between direct-indexed vector `0x10BAE` and axis `0x10BB8` is recorded explicitly. `0x09392` is a branch-selected threshold/adjustment parameter block, and `0x0F316` is an eight-byte parent span comprising two four-byte indexed arrays.
+
+**Scanner root causes:** `extract_helper_calls` follows a PC-relative helper pointer only to its first matching call; the configured target-follow limit is 20 instructions. `track_register_window` is linear and cannot preserve distinct path-local R4/R5/R6 states at a shared call PC. `sub_23170` is already in the 34-helper target profile, so its missed calls are event/path omissions rather than missing helper discovery. The existing 128-byte opt-in scan remains linear and does not solve CFG state alternatives.
+
+**WO90281 — IN_PROGRESS.** New bounded engineering scope: opt-in SH-2 helper-call event enumeration with repeated-call support, bounded CFG traversal, path-specific argument alternatives, and correct JSR delay-slot state. Baseline extractor stays unchanged; no default switch until target acceptance and regression pass. The first regression cohort is the concrete callsite set listed in `CONTROL/WO90281.md`, especially AE928, 44268, 6F784, 6F936, 701BA, 6FC98 and 6AA5A.
+
+**Preservation:** No ROM, LST, A2L, V22 or other calibration XML, Findings, workbook, or tune-value changes. WO90271–WO90278, WO90232, WO90258 and WO90265 remain untouched and retain subsystem/query ownership. The V2 corpus matches, donor evidence boundary and physical-unit policy remain unchanged. The focused manifest-backed scanner acceptance from workflow run `49000104956` passed; the known unrelated full-geometry SHA mismatch in the broader calibration-recognition step remains unwaived.
+
+**Current state:** UNLOCKED.
