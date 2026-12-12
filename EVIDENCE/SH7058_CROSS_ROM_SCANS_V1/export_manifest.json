@@ -1,6 +1,6 @@
 {
   "cross_rom_comparison_count": 7,
-  "git_commit": "8ae3aa8fc39ab3a2562f30c73f86bfa25653f2ae",
+  "git_commit": "2e008192133881260e99179d0ee979dc202dc2d5",
   "input_files": [
     {
       "path": "VERSA f501.bin",
@@ -44,8 +44,8 @@
     },
     {
       "path": "tools/sh7058_cross_rom_scanner.py",
-      "sha256": "188c9b94fff759b9d2b4e6318af777d176a006cb33e82150984ecdb921dd8566",
-      "size_bytes": 30423
+      "sha256": "dad0335e19c27978816f62449c4382b6bbda0063ed2c79224f7ed7de1b2af4e4",
+      "size_bytes": 33977
     },
     {
       "path": "lib/romtool/processors/sh705x.py",
@@ -61,7 +61,7 @@
   "outputs": [
     {
       "path": "cross_rom_scan.json",
-      "sha256": "886210573eeb5bd6e2b85ba4011d89626d98ee49c1dca8299e49893c1b8bfd2f",
+      "sha256": "6953d8dc33f12b3df13cf3255aceba63bfe0a8f94dc0ec800c20dd0907a352dd",
       "size_bytes": 35076596
     },
     {
@@ -243,6 +243,6 @@
       "table_count": 483
     }
   ],
-  "scanner_input_sha256": "188c9b94fff759b9d2b4e6318af777d176a006cb33e82150984ecdb921dd8566",
+  "scanner_input_sha256": "dad0335e19c27978816f62449c4382b6bbda0063ed2c79224f7ed7de1b2af4e4",
   "schema": "sh7058-cross-rom-export-manifest-v1"
 }
