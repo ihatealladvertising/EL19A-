@@ -124,7 +124,7 @@ def _call_event(rom: bytes, pc: int, helper_addr: int, helper: HelperSpec,
     )
     return {
         "call_pc": pc,
-        "call_form": "indirect_jsr",
+        "call_form": call_form,
         "target_load_pc": None,
         "target_register": target_reg,
         "target_register_moves": [],
@@ -149,6 +149,13 @@ def _call_event(rom: bytes, pc: int, helper_addr: int, helper: HelperSpec,
         "cfg_branch_path": list(branch_path),
         "cfg_argument_state": {"r4": r4, "r5": r5, "r6": r6},
         "argument_evidence_method": "bounded_sh2_cfg_path_with_call_delay_slot",
+        "argument_evidence_limits": [
+            "routine start is a bounded nearest-return heuristic, not a proved function boundary",
+            "unknown memory-derived register values remain unresolved in this abstract state",
+            "conditional branches are forked; unresolved computed jumps terminate the affected path",
+            "instruction and state budgets are bounded; truncation is marked on emitted events",
+            "query source, signedness and downstream semantic role are not inferred by this export",
+        ],
     }
 
 
@@ -192,7 +199,6 @@ def extract_helper_calls_cfg(
         return []
 
     events: Dict[Tuple[int, int, Optional[int], Optional[int], Optional[int]], dict] = {}
-    event_index = 0
     for function_start in sorted(starts):
         initial = tuple([None] * 16)
         queue = deque([(function_start, initial, tuple(), 0)])
@@ -244,8 +250,7 @@ def extract_helper_calls_cfg(
                 if target in helper_set:
                     helper = helpers[target]
                     ev = _call_event(rom, pc, target, helper, None, slot, state,
-                                     policy, function_start, branch_path, event_index)
-                    event_index += 1
+                                     policy, function_start, branch_path, "bsr")
                     key_event = (pc, target, ev["raw_r4"], ev["raw_r5"], ev["raw_r6"])
                     events.setdefault(key_event, ev)
                 # BSR returns to the fall-through after the delay slot.
@@ -263,8 +268,7 @@ def extract_helper_calls_cfg(
                 if target in helper_set:
                     helper = helpers[target]
                     ev = _call_event(rom, pc, target, helper, target_reg, slot, state,
-                                     policy, function_start, branch_path, event_index)
-                    event_index += 1
+                                     policy, function_start, branch_path, "indirect_jsr")
                     key_event = (pc, target, ev["raw_r4"], ev["raw_r5"], ev["raw_r6"])
                     events.setdefault(key_event, ev)
                 after_slot = _apply_register_instruction(rom, pc + 2, slot, state)
