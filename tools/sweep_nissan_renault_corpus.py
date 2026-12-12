@@ -820,7 +820,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     manifest_path = args.out_dir / "NISSAN_RENAULT_CORPUS_AUTO_DEF_SWEEP_V1.manifest.json"
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
-    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     written["manifest"] = manifest_path.name
 
     summary = {
