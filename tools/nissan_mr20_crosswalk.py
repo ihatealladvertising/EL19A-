@@ -95,7 +95,7 @@ EXTERNAL_PROCESSOR_LEADS = {
     ],
     "9AH3E": [{
         "claim": "MEC90-xxx / SH7058 is catalogued for 2007-2012 Sentra B16 2.0 MR20DE",
-        "scope": "Model/platform compatibility evidence; exact ECM part 23710-9AH3E is separately listed for 2012 Sentra MR20DE, but this decoded DAT has no embedded CPU/FID",
+        "scope": "Model/platform compatibility evidence; exact 23710-9AH3E application is a catalogue lead. Independently, the correctly decrypted DAT carries FID 2TRKHB4N6 and embedded SH705828N metadata.",
         "source_title": "Alientech Powergate3 vehicle compatibility list and Nissan OE ECM parts listing",
         "url": "https://www.alientech-tools.com/docs/powergate3_list.pdf#page=267",
         "companion_url": "https://www.nissanpartsdeal.com/parts-list/2012-nissan-sentra/engine_electrical/engine_control_module.html",
@@ -1234,8 +1234,10 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
         "",
         "A helper-derived code/calibration split is explicitly heuristic. An erased/padded "
         "0x00000–0x081FF prefix is an extraction property, not evidence of a particular MCU. "
-        "Where embedded `DATABASE ... SH70...` CPU metadata is absent, the processor "
-        "identity remains unresolved even if the helper scanner finds SH-2-like patterns.",
+        "The five MR20 application DATs contain embedded `DATABASE ... SH705828N` CPU metadata "
+        "and FIDs after format-correct decryption. Their application transfers begin at 0x08200 "
+        "and omit the bootloader; the 0xFF prefix is an analysis placeholder. Reset-vector/boot "
+        "entry identification therefore remains open.",
         "",
         "### Catalogue identity conflict",
         "",
@@ -1251,8 +1253,9 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
         "Candidate entries are the most recurrent in-image direct-BSR targets after excluding long "
         "runs of the repeated decoded 32-bit word `0x40799E25`, plus explicit exploratory offsets "
         "for the application start, common suffix and post-fill transition. The repeated word is "
-        "an observed fill pattern only; its erased-flash meaning is unproven. No DAT has reset/vector/FID "
-        "metadata, so none of these candidates is asserted as the true reset path or a confirmed function entry.",
+        "an observed fill pattern only; its erased-flash meaning is unproven. The DATs carry "
+        "application FID/CPU metadata, but not the bootloader/reset-vector region. None of these "
+        "exploratory candidates is asserted as the true reset path or a confirmed function entry.",
         "",
         "| Image | Long 0x40799E25 runs | Non-fill halfwords scanned | Direct BSR targets | CFG candidates | Max candidate instructions | Candidates with memory events |",
         "|---|---:|---:|---:|---:|---:|---:|",
@@ -1332,11 +1335,11 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
         "",
         "The two 14ME6B controls carry SH705828N / FID 2XHK1Q4DP and agree with each other at 99.999332% (seven differing bytes). Their active-range same-offset agreement with the 4ME6B DAT is only 0.181622%, so they do not validate the DAT payload transform or prove 4ME6B equivalence.",
         "",
-        "The six rows are the trace contract. The SH705x helper recognizer found zero helper "
-        "signatures and zero helper-call/table objects in all five DAT images. Thus the function-profile "
-        "ledger contains EL19A-to-1TRKH1HN6 candidates only; the 2012 functions cannot yet be ranked "
-        "by that scanner. A separate SH-2 opcode-pattern census is exported but scans code and data "
-        "together and is not CPU proof.",
+        "The six rows are the trace contract. The SH705x helper recognizer found 37–38 helper "
+        "signatures in each of the five corrected MR20 images, with 599–651 helper calls and "
+        "480–521 table objects. BB13D and 9AH3E each yield 37 helpers, 611 calls and 484 tables. "
+        "Function-profile and bounded-CFG exports now include the corrected plaintext 2012 apps; "
+        "all profile matches remain structural candidates, not semantic proof.",
         "",
         "## Donor role",
         "",
@@ -1368,11 +1371,10 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
         "",
         "## Reproducibility and stop conditions",
         "",
-        "The run validates each DAT using the existing Consult decoder, records frame checksum "
-        "statistics, pins the EL19A target by its decoded SHA-256 and scans all inputs with the "
-        "same checked-in helper recognizer. A missing/ambiguous DAT or a target hash mismatch "
-        "is an error. CPU/FID absence is a result, not a run failure. Physical semantic closure "
-        "requires the separate 2012 disassembly/CFG and peripheral-state tracing described above.",
+        "The run validates the modern Hitachi ECM-CAN header, part records, frame CRC-16/X.25 "
+        "and sum8 values, file CRC-16/XMODEM, and recovered per-file Feistel key, then fingerprints "
+        "and scans all five decrypted applications. The bootloader is not transported by these "
+        "application DATs; semantic closure requires function-local CFG/dataflow and peripheral-state tracing.",
         "",
     ]
     return "\n".join(lines)
