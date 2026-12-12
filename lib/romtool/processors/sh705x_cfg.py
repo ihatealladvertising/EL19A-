@@ -187,21 +187,24 @@ def extract_helper_calls_cfg(
         return []
 
     events: Dict[Tuple[int, int, Optional[int], Optional[int], Optional[int]], dict] = {}
-    state_count = 0
     event_index = 0
     for function_start in sorted(starts):
         initial = tuple([None] * 16)
         queue = deque([(function_start, initial, tuple(), 0)])
         visited = set()
-        while queue and state_count < max_states:
+        function_state_count = 0
+        function_truncated = False
+        while queue and function_state_count < max_states:
             pc, state, branch_path, depth = queue.popleft()
             if depth >= max_instructions_per_path or pc < scan_start or pc + 4 > code_end:
+                if depth >= max_instructions_per_path:
+                    function_truncated = True
                 continue
             key = (pc, state)
             if key in visited:
                 continue
             visited.add(key)
-            state_count += 1
+            function_state_count += 1
             word = u16(rom, pc)
             top = word >> 12
 
@@ -214,8 +217,7 @@ def extract_helper_calls_cfg(
             branch_hi = word & 0xFF00
             if branch_hi in (0x8900, 0x8B00):
                 target_pc = _branch_target(pc, word)
-                taken = _apply_register_instruction(rom, pc + 2, u16(rom, pc + 2), state) if False else state
-                queue.append((target_pc, taken, branch_path + (f"{pc:05X}:T",), depth + 2))
+                queue.append((target_pc, state, branch_path + (f"{pc:05X}:T",), depth + 2))
                 queue.append((pc + 2, state, branch_path + (f"{pc:05X}:F",), depth + 1))
                 continue
             if branch_hi in (0x8D00, 0x8F00):
@@ -274,6 +276,12 @@ def extract_helper_calls_cfg(
             # Non-control instruction: execute it and advance.
             next_state = _apply_register_instruction(rom, pc, word, state)
             queue.append((pc + 2, next_state, branch_path, depth + 1))
+        if queue:
+            function_truncated = True
+        for event in events.values():
+            if event["cfg_function_start"] == function_start:
+                event["cfg_truncation_status"] = "TRUNCATED" if function_truncated else "BOUNDED_COMPLETE"
+                event["cfg_states_explored"] = function_state_count
 
     return sorted(events.values(), key=lambda row: (
         row["call_pc"], row["helper"], row["raw_r4"] if row["raw_r4"] is not None else -1,
