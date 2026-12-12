@@ -61,3 +61,15 @@ WO90228 V14 SHA 60a105d3f9607301b4f68f6f9f2c0272e4c7db5a; WO90233 injector sink 
 WO90270 artifact ID 16584113064; ZIP SHA adc0393dd80717d7e149204bd39d9a96a2bc066d8967e7ea806bddd5f370787c; dat.zip SHA b7e9804fe1663486fde61167c6803014c8fbb0116ffe78f05fc65b5115a23c9e.
 
 **Disposition:** parent and children remain IN_PROGRESS. This is a bounded shared-RAM correction checkpoint, not full acceptance or an engine compatibility claim.
+
+## Service-record and distance indexed-address resolution — 2026-12-12
+
+The pinned target listing is now available and verified at SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`. Instruction-level pointer recovery resolves the 30-entry service-record walk at `FFFF9A66 + 4*i`; byte 0 is the valid marker and bytes +2/+3 form the selector. The selector routes `0x5080`, `0x5000`, and `0x6A80` call `sub_B133A`, `sub_B13BC`, and `sub_B1CA4`, which independently read source pairs `FFFF2FE3/2FE4`, `FFFF3029/302A`, and `FFFF30BB/30BC` before writing the filtered/service value to `FFFF854A`.
+
+The five indexed stores in `sub_B0850` resolve to `FFFF331F`, `FFFF320D`, `FFFF3127`, `FFFF317D`, and `FFFF331E`; none intersects those six service source bytes. This is a bounded negative for those five stores only and does not constitute a complete upstream writer census.
+
+In `sub_35F38`, both reads (`0x35F6C`, `0x35F8A`) and the later writeback (`0x35FC8`) use `R13=FFFF2F00` and `R0=0x448`, yielding `FFFF3348`. The byte at `FFFF3348` is therefore a local previous-sample/state value compared against current `U8[FFFF8591]` and then refreshed from it. Its initialization, other writers, physical source identity, units and update cadence remain unresolved.
+
+Keep the two OBD distance accumulator writers separate: `sub_3661A` writes `FFFFA34C` (PID 0x31); `sub_361D0` writes `FFFFA36C` (+0x20, PID 0x21). No physical VSS/odometer label is promoted.
+
+Full derivation: `EVIDENCE/EL19A_WO90271_SERVICE_RECORD_DISTANCE_INDEXED_TRACE_V1.md`. RECORD_ONLY; no calibration/ROM changes.
