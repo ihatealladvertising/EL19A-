@@ -19,7 +19,7 @@ TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-from romraider_ref_index import parse_a2l_bytes_relational  # noqa: E402
+from romraider_ref_index import _iter_a2l_blocks, parse_a2l_bytes_relational  # noqa: E402
 
 
 SCHEMA = "sh7058-a2l-source-local-v1"
@@ -100,6 +100,13 @@ def build_source_local_graph(
     parsed = parse_a2l_bytes_relational(a2l_raw, source_path=a2l_source_path)
     if parsed.get("source_sha256") != a2l_sha:
         raise ValueError("Canonical parser source hash does not match the raw A2L bytes")
+
+    # The canonical parser's normalized RECORD_LAYOUT registry is keyed by name.
+    # Retain each raw declaration occurrence separately so duplicate declarations
+    # are not silently collapsed in this graph adapter.
+    raw_layout_blocks = list(_iter_a2l_blocks(a2l_raw.decode("cp932", errors="replace"), "RECORD_LAYOUT"))
+    raw_layout_names = [block.split()[0] for block in raw_layout_blocks if block.split()]
+    raw_layout_counts = collections.Counter(raw_layout_names)
 
     nodes: dict[str, dict[str, Any]] = {}
     edges: dict[str, dict[str, Any]] = {}
@@ -220,8 +227,65 @@ def build_source_local_graph(
     for name, record in sorted(parsed.get("compu_tabs", {}).items()):
         add_declared("COMPU_TAB", name, {"record": record})
 
+    canonical_layout_node_ids: dict[str, str] = {}
     for name, record in sorted(parsed.get("record_layouts", {}).items()):
-        add_declared("RECORD_LAYOUT", name, {"record": record})
+        canonical_layout_node_ids[name] = add_declared("RECORD_LAYOUT", name, {"record": record})
+
+    for declaration_index, block in enumerate(raw_layout_blocks):
+        tokens = block.split()
+        if not tokens:
+            continue
+        layout_name = tokens[0]
+        declaration_id = stable_id(
+            "record_layout_declaration",
+            parsed["source_id"] + "|" + str(declaration_index) + "|" + block,
+        )
+        put_node(
+            declaration_id,
+            "RECORD_LAYOUT_DECLARATION",
+            declaration_index=declaration_index,
+            name=layout_name,
+            raw_block=block,
+            parser_index_status=(
+                "NAME_KEYED_INDEX_COLLAPSES_DUPLICATE_DECLARATIONS"
+                if raw_layout_counts[layout_name] > 1 and layout_name in canonical_layout_node_ids
+                else "INDEXED"
+                if layout_name in canonical_layout_node_ids
+                else "NOT_INDEXED"
+            ),
+        )
+        put_edge("DECLARES", source_node_id, declaration_id, declaration_kind="RECORD_LAYOUT_DECLARATION")
+        canonical_id = canonical_layout_node_ids.get(layout_name)
+        if canonical_id is not None:
+            put_edge(
+                "CANONICAL_PARSE_INDEX",
+                declaration_id,
+                canonical_id,
+                raw_reference=layout_name,
+                resolution_status=(
+                    "NAME_KEYED_INDEX_COLLAPSES_DUPLICATE_DECLARATIONS"
+                    if raw_layout_counts[layout_name] > 1
+                    else "RESOLVED"
+                ),
+                declaration_occurrences=raw_layout_counts[layout_name],
+            )
+        else:
+            unresolved_id = stable_id("unresolved_record_layout", parsed["source_id"] + "|" + layout_name)
+            if unresolved_id not in nodes:
+                put_node(
+                    unresolved_id,
+                    "UNRESOLVED_REFERENCE",
+                    expected_kind="RECORD_LAYOUT",
+                    reference_name=layout_name,
+                    resolution_status="UNRESOLVED",
+                )
+            put_edge(
+                "CANONICAL_PARSE_INDEX",
+                declaration_id,
+                unresolved_id,
+                raw_reference=layout_name,
+                resolution_status="UNRESOLVED",
+            )
 
     for name, record in sorted(parsed.get("functions", {}).items()):
         add_declared("FUNCTION", name, {"record": record})
@@ -356,6 +420,12 @@ def build_source_local_graph(
             "compu_methods": len(parsed.get("compu_methods", {})),
             "compu_tabs": len(parsed.get("compu_tabs", {})),
             "record_layouts": len(parsed.get("record_layouts", {})),
+            "record_layout_declarations": len(raw_layout_blocks),
+            "record_layout_unique_declaration_names": len(set(raw_layout_names)),
+            "record_layout_declaration_names": raw_layout_names,
+            "record_layout_duplicate_declarations": {
+                name: count for name, count in sorted(raw_layout_counts.items()) if count > 1
+            },
             "functions": len(parsed.get("functions", {})),
             "groups": len(parsed.get("groups", {})),
             "unresolved_reference_nodes": unresolved_count,
