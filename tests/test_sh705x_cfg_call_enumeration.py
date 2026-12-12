@@ -141,6 +141,52 @@ class SH705xCfgCallEnumerationTests(unittest.TestCase):
         self.assertEqual(calls[0]["call_pc"], 0x20002)
         self.assertEqual(calls[0]["helper"], 0x23170)
 
+
+    def test_gbr_register_flows_into_axis_arguments(self):
+        rom = self._rom()
+        # Load GBR=FFFFF49E, then derive the two target reader base pointers.
+        self._put16(rom, 0x0100, 0xD00F)  # MOV.L literal, R0 -> 0x0140
+        self._put16(rom, 0x0102, 0xDD10)  # MOV.L helper literal, R13 -> 0x0144
+        self._put16(rom, 0x0104, 0x401E)  # LDC R0,GBR
+        self._put16(rom, 0x0106, 0x0512)  # STC GBR,R5
+        self._put16(rom, 0x0108, 0x7510)  # ADD #16,R5 => FFFFF4AE
+        self._put16(rom, 0x010A, 0x0612)  # STC GBR,R6
+        self._put16(rom, 0x010C, 0x766C)  # ADD #108,R6 => FFFFF50A
+        self._put16(rom, 0x010E, 0x4D0B)  # JSR @R13
+        self._put16(rom, 0x0110, 0x0009)  # delay-slot NOP
+        self._put16(rom, 0x0112, 0x000B)  # RTS
+        self._put16(rom, 0x0114, 0x0009)
+        self._put32(rom, 0x0140, 0xFFFFF49E)
+        self._put32(rom, 0x0144, self.helper.addr)
+
+        calls = extract_helper_calls_cfg(
+            bytes(rom), {self.helper.addr: self.helper}, 0x0100, self.policy
+        )
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0]["raw_r5"], 0xFFFFF4AE)
+        self.assertEqual(calls[0]["raw_r6"], 0xFFFFF50A)
+
+    def test_prologue_is_preferred_over_previous_function_return(self):
+        rom = self._rom()
+        # A literal pool after the prior RTS separates it from the next routine.
+        self._put16(rom, 0x0100, 0x2F86)  # save r8
+        self._put16(rom, 0x0102, 0x2F96)  # save r9
+        self._put16(rom, 0x0104, 0x4F22)  # STS.L PR,@-R15
+        self._put16(rom, 0x0106, 0xD40D)  # R4 literal at 0x0140
+        self._put16(rom, 0x0108, 0xDD0F)  # helper literal at 0x0144
+        self._put16(rom, 0x010A, 0x4D0B)
+        self._put16(rom, 0x010C, 0x0009)
+        self._put16(rom, 0x010E, 0x000B)
+        self._put16(rom, 0x0110, 0x0009)
+        self._put32(rom, 0x0140, 0x00010100)
+        self._put32(rom, 0x0144, self.helper.addr)
+        calls = extract_helper_calls_cfg(
+            bytes(rom), {self.helper.addr: self.helper}, 0x0100, self.policy
+        )
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0]["cfg_function_start"], 0x0100)
+        self.assertEqual(calls[0]["raw_r4"], 0x10100)
+
     def test_known_sub23170_profile_is_accepted_without_discovery_fallback(self):
         helper = HelperSpec(
             addr=0x23170,
