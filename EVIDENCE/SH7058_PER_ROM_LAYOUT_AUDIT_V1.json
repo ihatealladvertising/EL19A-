@@ -1,0 +1,342 @@
+{
+  "schema": "sh705x-per-rom-layout-audit-summary-v1",
+  "work_order": "WO90283",
+  "workflow": {
+    "id": 49015286288,
+    "url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/49015286288",
+    "conclusion": "success",
+    "head_sha": "3d15555681c03bdc3a2140a38dcc1b8441444a13"
+  },
+  "artifact": {
+    "id": 16634381563,
+    "name": "sh705x-per-rom-layout-audit-3d15555681c03bdc3a2140a38dcc1b8444a13",
+    "zip_sha256": "63afb94324e1f1db0e591d7669fbe76ac509be1e28adbe6c5d333daf3bdce5d3",
+    "expires_at": "2027-03-12T19:18:28Z"
+  },
+  "audit_sources": {
+    "EL19A_WO70090_object_register_git_blob_sha1": "1b14867232f4479c3318b7f923ed117eed1513de",
+    "EL19A_WO70090_access_paths_git_blob_sha1": "b1ccf6e2cb6b2f2fe0ac746bae00678474777cd8",
+    "EL19A_decoded_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "EL19A_stage16_lst_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549"
+  },
+  "images": [
+    {
+      "label": "EL19A",
+      "container_type": "RAW_FILE",
+      "container_size_bytes": 1048576,
+      "container_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "decoded_size_bytes": 1048576,
+      "decoded_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "fid": "8CMCKRN5",
+      "fid_offset": 80536,
+      "cpu": "SH705822N",
+      "loader": "LOADER80",
+      "loader_offset": 20404,
+      "reset_pc": 9804,
+      "reset_sp": 4294934524,
+      "ramf_count": 16,
+      "ivt_unique_handlers": 7,
+      "helper_count": 34,
+      "helper_calls": 377,
+      "fill_run_count": 6,
+      "active_region_count": 7,
+      "fill_runs": [
+        [
+          "0x05C94",
+          "0x05FE0",
+          844
+        ],
+        [
+          "0x06000",
+          "0x06EFE",
+          3838
+        ],
+        [
+          "0x06F2E",
+          "0x08080",
+          4434
+        ],
+        [
+          "0x08100",
+          "0x08200",
+          256
+        ],
+        [
+          "0x17118",
+          "0x20000",
+          36584
+        ],
+        [
+          "0xC2CC8",
+          "0xFFF80",
+          250552
+        ]
+      ],
+      "checksum_coverage": {
+        "cal16": {
+          "start": "0x08202",
+          "end_exclusive": "0x20000",
+          "status": "OK"
+        },
+        "main16": {
+          "start": "0x20002",
+          "end_exclusive": "0x100000",
+          "status": "OK"
+        }
+      },
+      "address_mappings": [
+        {
+          "from": "raw_input_file_offset",
+          "to": "decoded_rom_offset",
+          "status": "IDENTITY_PROVEN",
+          "global": true
+        },
+        {
+          "from": "rom_ea_candidate",
+          "to": "decoded_rom_offset",
+          "status": "OBSERVED_REFERENCE_POINTS_ONLY",
+          "global": false
+        }
+      ],
+      "audited_direct_objects": 12,
+      "audited_reader_paths": 11,
+      "live_direct_scan": false
+    },
+    {
+      "label": "Qashqai_1TRKH1HN6",
+      "container_type": "ZIP",
+      "container_size_bytes": 643447,
+      "container_sha256": "26199e277156bbc7a4834d32c3125db6f0748a974e71e760c7c8d78341b6bace",
+      "member": "Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.bin",
+      "member_compressed_bytes": 643221,
+      "member_size_bytes": 2097152,
+      "member_compression_type": 8,
+      "member_sha256": "6c8073482993f55cb9821b94be08b95cd8d2a53243db79c018ced6b61f8448d2",
+      "decoded_size_bytes": 2097152,
+      "decoded_sha256": "6c8073482993f55cb9821b94be08b95cd8d2a53243db79c018ced6b61f8448d2",
+      "fid": "1TRKH1HN6",
+      "fid_offset": 86688,
+      "cpu": "SH705828N",
+      "loader": "LOADER80",
+      "loader_offset": 20668,
+      "reset_pc": 9756,
+      "reset_sp": 4294934524,
+      "ramf_count": 16,
+      "ivt_unique_handlers": 7,
+      "helper_count": 37,
+      "helper_calls": 603,
+      "direct_reader_candidates": 1740,
+      "direct_reader_observations": 8221,
+      "direct_reader_budget_omissions": 0,
+      "fill_run_count": 7,
+      "active_region_count": 7,
+      "fill_runs": [
+        [
+          "0x05D9C",
+          "0x05FE0",
+          580
+        ],
+        [
+          "0x06000",
+          "0x06EFE",
+          3838
+        ],
+        [
+          "0x06F2E",
+          "0x08080",
+          4434
+        ],
+        [
+          "0x08100",
+          "0x08200",
+          256
+        ],
+        [
+          "0x19260",
+          "0x20000",
+          28064
+        ],
+        [
+          "0xEF964",
+          "0xFFF80",
+          67100
+        ],
+        [
+          "0xFFF88",
+          "0x200000",
+          1048696
+        ]
+      ],
+      "user_supplied_boundary": {
+        "start": "0x08200",
+        "end_exclusive": "0x19260",
+        "last_referenced_byte": "0x1925F",
+        "independently_rederived": false
+      },
+      "checksum_coverage": {
+        "cal16": {
+          "start": "0x08202",
+          "end_exclusive": "0x20000",
+          "status": "OK"
+        },
+        "main16": {
+          "start": "0x20002",
+          "end_exclusive": "0x200000",
+          "status": "OK"
+        }
+      },
+      "address_mappings": [
+        {
+          "from": "archive_container_offset",
+          "to": "archive_member_offset",
+          "status": "UNRESOLVED",
+          "global": false
+        },
+        {
+          "from": "archive_member_offset",
+          "to": "decoded_rom_offset",
+          "status": "IDENTITY_PROVEN_BY_MEMBER_SHA_AND_SIZE",
+          "global": true
+        },
+        {
+          "from": "rom_ea_candidate",
+          "to": "decoded_rom_offset",
+          "status": "OBSERVED_REFERENCE_POINTS_ONLY",
+          "global": false
+        }
+      ],
+      "legacy_helper_layout_heuristic": {
+        "code_start": "0x20000",
+        "calibration_low": "0x04000",
+        "calibration_high": "0x20000",
+        "authoritative": false
+      }
+    },
+    {
+      "label": "14ME6B_20180703",
+      "container_type": "ZIP",
+      "container_size_bytes": 642620,
+      "container_sha256": "391fafb2b5a0a82e550519c8684695d1f550258c4b4e755f8f9dbae713ad93cd",
+      "member": "14ME6B_2XHK19BDF1-20180703-184814.bin",
+      "member_compressed_bytes": 642448,
+      "member_size_bytes": 1048576,
+      "member_compression_type": 8,
+      "member_sha256": "059508601a8c259535446df0e3cc6a0e76676576099ff72e898bab91d5e26354",
+      "decoded_size_bytes": 1048576,
+      "decoded_sha256": "059508601a8c259535446df0e3cc6a0e76676576099ff72e898bab91d5e26354",
+      "fid": "2XHK1Q4DP",
+      "fid_offset": 97580,
+      "cpu": "SH705828N",
+      "loader": "LOADER80",
+      "loader_offset": 20028,
+      "reset_pc": 9328,
+      "reset_sp": 4294934524,
+      "ramf_count": 16,
+      "ivt_unique_handlers": 10,
+      "helper_count": 38,
+      "helper_calls": 649,
+      "direct_scan": false,
+      "fill_run_count": 7,
+      "active_region_count": 8,
+      "fill_runs": [
+        [
+          "0x05AAC",
+          "0x05FE0",
+          1332
+        ],
+        [
+          "0x06000",
+          "0x06400",
+          1024
+        ],
+        [
+          "0x06480",
+          "0x06EFE",
+          2686
+        ],
+        [
+          "0x07030",
+          "0x08080",
+          4176
+        ],
+        [
+          "0x08100",
+          "0x08200",
+          256
+        ],
+        [
+          "0x1BFD4",
+          "0x20000",
+          16428
+        ],
+        [
+          "0xF11B4",
+          "0xFFF80",
+          60876
+        ]
+      ],
+      "checksum_coverage": {
+        "cal16": {
+          "start": "0x08202",
+          "end_exclusive": "0x20000",
+          "status": "OK"
+        },
+        "main16": {
+          "start": "0x20002",
+          "end_exclusive": "0x100000",
+          "status": "OK"
+        }
+      },
+      "address_mappings": [
+        {
+          "from": "archive_container_offset",
+          "to": "archive_member_offset",
+          "status": "UNRESOLVED",
+          "global": false
+        },
+        {
+          "from": "archive_member_offset",
+          "to": "decoded_rom_offset",
+          "status": "IDENTITY_PROVEN_BY_MEMBER_SHA_AND_SIZE",
+          "global": true
+        },
+        {
+          "from": "rom_ea_candidate",
+          "to": "decoded_rom_offset",
+          "status": "OBSERVED_REFERENCE_POINTS_ONLY",
+          "global": false
+        }
+      ],
+      "legacy_helper_layout_heuristic": {
+        "code_start": "0x20000",
+        "calibration_low": "0x04000",
+        "calibration_high": "0x20000",
+        "authoritative": false
+      }
+    }
+  ],
+  "outputs": {
+    "evidence_json": {
+      "filename": "sh705x_layout_evidence.json",
+      "sha256": "bf68ef4f0f0b1dac93ee3d76e204b94f3bb32b6907294110cd6fedd78cc42657",
+      "size_bytes": 2467626
+    },
+    "regions_tsv": {
+      "filename": "sh705x_layout_regions.tsv",
+      "sha256": "4ae8697ab310fcde95a34ae5d76389846c751c6ddf23cfb459c5b66edf9c426d",
+      "size_bytes": 742010
+    },
+    "address_maps_tsv": {
+      "filename": "sh705x_address_maps.tsv",
+      "sha256": "efc469763ed60784354de12606c6eec4634417c14ef88b91ee6c9f83061fa083",
+      "size_bytes": 613766
+    }
+  },
+  "policy": {
+    "global_calibration_boundary_selected": false,
+    "checksum_coverage_is_object_boundary": false,
+    "global_rom_ea_mapping_assumed": false,
+    "semantics_promoted": false,
+    "calibration_content_changed": false
+  }
+}
