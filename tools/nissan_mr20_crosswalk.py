@@ -47,6 +47,7 @@ from lib.romtool.processors.sh705x import (
 SCHEMA = "nissan-mr20-el19a-crosswalk-v1"
 DAT_ARCHIVE = "EVIDENCE/side project/dat.zip"
 EL19A_PATH = "VERSA f501.bin"
+EL19A_LST_ZIP = "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip"
 QASHQAI_PATH = "EVIDENCE/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip"
 REFERENCE_ROM_ZIPS = (
     ("14ME6B_20180703", "EVIDENCE/rr roms/14ME6B_2XHK19BDF1-20180703-184814.bin.zip", "059508601a8c259535446df0e3cc6a0e76676576099ff72e898bab91d5e26354"),
@@ -863,7 +864,44 @@ def table_payload_matches(scans: list[dict]) -> list[dict]:
     return rows
 
 
-def function_profile_match_rows(scans: list[dict], target_label: str = "EL19A") -> list[dict]:
+def extract_listing_function_symbols(repo_root: Path) -> dict:
+    """Read IDA-style sub_<address> labels from the pinned annotated EL19A listing."""
+    path = repo_root / EL19A_LST_ZIP
+    if not path.exists():
+        return {"available": False, "reason": "listing_archive_missing", "symbols": {}, "members": []}
+    symbols: dict[int, dict] = {}
+    members = []
+    with zipfile.ZipFile(path) as zf:
+        candidates = [n for n in zf.namelist() if not n.endswith("/") and Path(n).suffix.lower() == ".lst"]
+        for member in candidates:
+            raw = zf.read(member)
+            text_data = raw.decode("utf-8", errors="replace")
+            members.append({"member": member, "bytes": len(raw), "sha256": sha256(raw)})
+            for line_no, line in enumerate(text_data.splitlines(), start=1):
+                for match in re.finditer(r"\bsub_([0-9A-Fa-f]{5,8})\b", line):
+                    address = int(match.group(1), 16)
+                    symbols.setdefault(address, {
+                        "address": address,
+                        "symbol": f"sub_{address:X}",
+                        "listing_member": member,
+                        "line_number": line_no,
+                        "line_context": line.strip()[:600],
+                    })
+    return {
+        "available": bool(members),
+        "archive": EL19A_LST_ZIP,
+        "members": members,
+        "symbol_count": len(symbols),
+        "symbols": {hex_addr(k): v for k, v in sorted(symbols.items())},
+        "evidence_class": "IDA_LISTING_SYMBOL_LABEL_ONLY; DOES_NOT_PROVE_FUNCTION_BOUNDARY_OR_SEMANTICS",
+    }
+
+
+def function_profile_match_rows(
+    scans: list[dict],
+    target_label: str = "EL19A",
+    listing_symbols: dict | None = None,
+) -> list[dict]:
     by_label = {s["label"]: s for s in scans}
     target = by_label.get(target_label)
     if not target:
@@ -882,9 +920,15 @@ def function_profile_match_rows(scans: list[dict], target_label: str = "EL19A") 
                 ranked.append((score, c_start, c_profile, detail))
             ranked.sort(key=lambda x: (x[0], x[3]["n_pay"], x[3]["exact_order"]), reverse=True)
             for rank, (score, c_start, c_profile, detail) in enumerate(ranked[:3], start=1):
+                target_symbol = (listing_symbols or {}).get("symbols", {}).get(hex_addr(t_start), {})
+                target_calls = t_profile.get("calls", [])
+                candidate_calls = c_profile.get("calls", [])
                 rows.append({
                     "target_rom": target_label,
                     "target_profile_start": t_start,
+                    "target_symbol": target_symbol.get("symbol", ""),
+                    "target_listing_line": target_symbol.get("line_number", ""),
+                    "target_listing_context": target_symbol.get("line_context", ""),
                     "target_profile_end": t_profile.get("end"),
                     "candidate_rom": candidate["label"],
                     "candidate_rank": rank,
@@ -897,6 +941,18 @@ def function_profile_match_rows(scans: list[dict], target_label: str = "EL19A") 
                     "shared_immediate_count": detail["imm_ov"],
                     "target_call_count": len(t_profile.get("calls", [])),
                     "candidate_call_count": len(c_profile.get("calls", [])),
+                    "target_call_signature": [
+                        {"kind": c.get("kind"), "dim1": c.get("dim1"), "dim2": c.get("dim2"), "elem_type": c.get("elem_type"),
+                         "call_pc": c.get("call_pc"), "table": c.get("table"), "axis1": c.get("axis1"), "axis2": c.get("axis2")}
+                        for c in target_calls
+                    ],
+                    "candidate_call_signature": [
+                        {"kind": c.get("kind"), "dim1": c.get("dim1"), "dim2": c.get("dim2"), "elem_type": c.get("elem_type"),
+                         "call_pc": c.get("call_pc"), "table": c.get("table"), "axis1": c.get("axis1"), "axis2": c.get("axis2")}
+                        for c in candidate_calls
+                    ],
+                    "target_nontrivial_payload_sha256": [sha256(x) for x in t_profile.get("payloads", []) if x is not None],
+                    "candidate_nontrivial_payload_sha256": [sha256(x) for x in c_profile.get("payloads", []) if x is not None],
                     "evidence_class": "STRUCTURAL_PROFILE_CANDIDATE_ONLY",
                     "semantic_function_identity_proven": False,
                 })
@@ -1304,7 +1360,8 @@ def build_report(inventory: dict, pairwise: list[dict], table_matches: list[dict
         "- `pairwise_diff_summary.tsv`: byte agreement, diff runs and heuristic code-zone comparisons for every image pair.",
         "- `bb13d_9ah3e_diff_runs.tsv`: contiguous same-offset difference spans for the 2012 pair.",
         "- `exact_table_payload_matches.tsv`: cross-image exact payload plus geometry joins.",
-        "- `function_profile_matches.tsv`: top-three structural helper-call profile candidates for every EL19A profile against each donor.",
+        "- `function_profile_matches.tsv`: top-three structural helper-call profile candidates for every EL19A profile against each donor, with exact target sub_<address> labels and detailed call signatures where present.",
+        "- `el19a_listing_symbols.json`: listing archive/member hashes and symbol-to-line mapping used by the profile join.",
         "- `canonical_backend_cfg_candidates.tsv`: per-image bounded SH-2 CFG candidate addresses, instruction support, call/return counts, literal-pool data and memory events.",
         "- `donor_xml_leads.json`: matching RomRaider XML metadata for any of the five DAT identifiers found in the checked definition archives.",
         "- `inherited_base_a2l_tables.tsv`: storage-addressed table metadata parsed from any A2L/base XML referenced by a matching ROM-specific XML stub.",
@@ -1441,7 +1498,8 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
 
     summaries, bb_runs = pairwise_rows(images)
     payload_matches = table_payload_matches(images)
-    function_matches = function_profile_match_rows(images)
+    listing_symbols = extract_listing_function_symbols(repo_root)
+    function_matches = function_profile_match_rows(images, listing_symbols=listing_symbols)
     xml_leads = extract_rr_xml_leads(repo_root)
     crosswalk = []
     for row in SUBSYSTEMS:
@@ -1475,6 +1533,7 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
         "images": public_images,
         "six_function_crosswalk": crosswalk,
         "donor_xml_leads": xml_leads,
+        "el19a_listing_symbols": {k: v for k, v in listing_symbols.items() if k != "symbols"},
         "evidence_rules": {
             "processor_identity": "embedded DATABASE/FID CPU metadata only; weak byte-string tags are never proof",
             "memory_layout": "observed byte ranges plus explicitly heuristic helper-derived layout",
@@ -1493,6 +1552,7 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
     write_tsv(out_dir / "six_subsystem_crosswalk.tsv", crosswalk)
     write_tsv(out_dir / "function_profile_matches.tsv", function_matches)
     (out_dir / "donor_xml_leads.json").write_text(json.dumps(xml_leads, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (out_dir / "el19a_listing_symbols.json").write_text(json.dumps(listing_symbols, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     inherited_base_rows = []
     for lead in xml_leads:
         for base in lead.get("base_reference_metadata", []):
