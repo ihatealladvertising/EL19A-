@@ -263,7 +263,8 @@ def discover_direct_rom_reads(
                 "dimensions": None,
                 "extent_status": "NOT_PROVEN_BY_SINGLE_OR_BOUNDED_READ_EVENT",
                 "physical_semantics": "UNRESOLVED",
-                "is_target_proof": True,
+                "target_read_instruction_observed": True,
+                "is_target_proof": False,
                 "evidence_ref": evidence_ref,
                 "source_memory_event": dict(event),
             }
@@ -289,7 +290,8 @@ def discover_direct_rom_reads(
                 "dimensions": None,
                 "extent_status": "NOT_PROVEN",
                 "physical_semantics": "UNRESOLVED",
-                "is_target_proof": True,
+                "target_read_instruction_observed": True,
+                "is_target_proof": False,
             })
             candidate["reader_sites"].append(event.get("instruction_pc"))
             candidate["observations"].append(obs["observation_id"])
