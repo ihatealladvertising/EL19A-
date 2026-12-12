@@ -91,6 +91,109 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _manifest_path_record(path: Path, *, required: bool = False) -> dict:
+    """Return a deterministic, repository-relative identity record for an input/output."""
+    try:
+        label = path.resolve().relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
+        label = path.name
+    exists = path.is_file()
+    row = {
+        "path": label,
+        "required": bool(required),
+        "exists": exists,
+        "size_bytes": path.stat().st_size if exists else None,
+        "sha256": _sha256(path.read_bytes()) if exists else None,
+    }
+    return row
+
+
+def build_sweep_manifest(
+    *,
+    out_dir: Path,
+    written: Dict[str, str],
+    meta_541: dict,
+    v22_summary: dict,
+    rd89_stats: dict,
+    sh7058_count: int,
+    sh7058_ntc_count: int,
+) -> dict:
+    """Pin the target, V22 definition, corpus inputs, tool and generated outputs."""
+    target_path = ROOT / "VERSA f501.bin"
+    v22_path = ROOT / DEFAULT_V22_XML
+    source_paths = [
+        target_path, v22_path, FULL_GEOM_GZ, *XML_ZIPS, REN_ZIP, M4R_A2L,
+        JUKE_LEADS_TSV, ATLAS_TSV, ROOT / "EVIDENCE/mr18bin.zip",
+    ]
+    for _rom_id, _role, _cohort, raw_path in EXTENDED_SH705X_SPECS:
+        member = raw_path.split("!", 1)[0]
+        candidate = ROOT / member
+        if candidate not in source_paths:
+            source_paths.append(candidate)
+    # The 2012 MR20 application inputs are declared in the imported cohort
+    # specification and remain separately identified by their actual path.
+    for _rom_id, _role, _cohort, raw_path in COHORT_SPECS:
+        member = str(raw_path).split("!", 1)[0]
+        candidate = ROOT / member
+        if candidate not in source_paths:
+            source_paths.append(candidate)
+
+    unique_sources = []
+    seen = set()
+    for source in source_paths:
+        key = str(source.resolve())
+        if key not in seen:
+            seen.add(key)
+            unique_sources.append(source)
+
+    required_paths = {str(target_path.resolve()), str(v22_path.resolve()), str(FULL_GEOM_GZ.resolve())}
+    source_records = [
+        _manifest_path_record(p, required=str(p.resolve()) in required_paths)
+        for p in unique_sources
+    ]
+    output_records = [
+        _manifest_path_record(out_dir / filename, required=True)
+        for filename in written.values()
+    ]
+    return {
+        "schema": "nissan-corpus-auto-def-sweep-manifest-v1",
+        "tool": _manifest_path_record(Path(__file__), required=True),
+        "target": {
+            **_manifest_path_record(target_path, required=True),
+            "decoded_rom_sha256": _sha256(target_path.read_bytes()),
+            "cpu_profile": "SH7058",
+            "fid": "8CMCKRN5",
+        },
+        "definition": {
+            **_manifest_path_record(v22_path, required=True),
+            "target_rom_sha256_expected": _sha256(target_path.read_bytes()),
+        },
+        "inputs": source_records,
+        "outputs": output_records,
+        "summary": {
+            "nissan_full_geometry_rows": meta_541.get("total_541_rows"),
+            "nissan_external_fids": meta_541.get("external_fids_541"),
+            "nissan_sh7058_fids": meta_541.get("external_sh7058_fids_541"),
+            "romraider_xml_documents": meta_541.get("total_xml_docs_scanned"),
+            "linked_external_xml_documents": meta_541.get("linked_external_xml_docs"),
+            "v22_nontrivial_items": v22_summary.get("nontrivial_items_tested"),
+            "v22_raw_items": v22_summary.get("nontrivial_raw_items"),
+            "v22_raw_items_with_nissan_hits": v22_summary.get("nontrivial_raw_with_541_hits"),
+            "v22_raw_items_with_external_xml_names": v22_summary.get("nontrivial_raw_with_ext_xml_names"),
+            "v22_raw_items_with_juke_damos_hits": v22_summary.get("nontrivial_raw_with_1tv1b_exact"),
+            "sh7058_rom_count": sh7058_count,
+            "sh7058_ntc_curve_count": sh7058_ntc_count,
+            "renault_rd89_stats": dict(rd89_stats),
+        },
+        "evidence_policy": {
+            "external_rom_xml_damos_a2l_matches": "DONOR_HYPOTHESIS_ONLY",
+            "target_proof": False,
+            "semantic_equivalence_asserted": False,
+            "m4r_ems3110": "cross-architecture hypothesis only; never direct SH7058 promotion",
+        },
+    }
+
+
 def _elem_meta(node: ET.Element) -> Tuple[int, str, int]:
     st = (node.attrib.get("storagetype") or "uint8").lower()
     bpe = 4 if ("32" in st or "float" in st) else (2 if "16" in st else 1)
@@ -704,14 +807,31 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     hw_rows = sweep_extended_sh7058_contracts()
     rd89_leads, rd89_stats = sweep_renault_rd89c000_kangoo()
     written = write_sweep_outputs(args.out_dir, meta_541, v22_items, v22_sum, hw_rows, rd89_leads, rd89_stats)
+    sh7058_count = sum(1 for r in hw_rows if r["cpu_tag"].startswith("SH7058"))
+    sh7058_ntc_count = sum(1 for r in hw_rows if r["cpu_tag"].startswith("SH7058") and r["ntc_0f406_32b_addr"])
+    manifest = build_sweep_manifest(
+        out_dir=args.out_dir,
+        written=written,
+        meta_541=meta_541,
+        v22_summary=v22_sum,
+        rd89_stats=rd89_stats,
+        sh7058_count=sh7058_count,
+        sh7058_ntc_count=sh7058_ntc_count,
+    )
+    manifest_path = args.out_dir / "NISSAN_RENAULT_CORPUS_AUTO_DEF_SWEEP_V1.manifest.json"
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    written["manifest"] = manifest_path.name
 
     summary = {
         "schema": SCHEMA,
         "written": written,
+        "manifest_schema": manifest["schema"],
+        "target_rom_sha256": manifest["target"]["decoded_rom_sha256"],
         "meta_541": meta_541,
         "v22_summary": v22_sum,
-        "sh7058_count": sum(1 for r in hw_rows if r["cpu_tag"].startswith("SH7058")),
-        "sh7058_ntc_count": sum(1 for r in hw_rows if r["cpu_tag"].startswith("SH7058") and r["ntc_0f406_32b_addr"]),
+        "sh7058_count": sh7058_count,
+        "sh7058_ntc_count": sh7058_ntc_count,
         "rd89_stats": rd89_stats,
     }
     if args.json_out is not None:
