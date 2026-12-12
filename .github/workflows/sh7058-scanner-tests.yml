@@ -358,8 +358,8 @@ jobs:
           python3 -m unittest -v tools/test_sweep_nissan_renault_corpus.py
       - name: Compile and run SH-2 helper, memory-access and direct-reader regressions
         run: |
-          python3 -m py_compile lib/romtool/processors/sh705x.py lib/romtool/processors/sh705x_cfg.py lib/romtool/processors/sh705x_direct.py tests/test_sh705x_cfg_call_enumeration.py tests/test_sh705x_memory_access_events.py tests/test_sh705x_direct_rom_reads.py
-          python3 -m unittest -v tests/test_sh705x_cfg_call_enumeration.py tests/test_sh705x_memory_access_events.py tests/test_sh705x_direct_rom_reads.py
+          python3 -m py_compile lib/romtool/processors/sh705x.py lib/romtool/processors/sh705x_cfg.py lib/romtool/processors/sh705x_direct.py lib/romtool/evidence/direct_reader_audit_provider.py tests/test_sh705x_cfg_call_enumeration.py tests/test_sh705x_memory_access_events.py tests/test_sh705x_direct_rom_reads.py tests/test_direct_reader_audit_provider.py
+          python3 -m unittest -v tests/test_sh705x_cfg_call_enumeration.py tests/test_sh705x_memory_access_events.py tests/test_sh705x_direct_rom_reads.py tests/test_direct_reader_audit_provider.py
       - name: Run pinned EL19A sweep-to-scanner corpus integration
         env:
           PYTHONPATH: tools
