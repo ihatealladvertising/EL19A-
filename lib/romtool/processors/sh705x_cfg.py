@@ -183,82 +183,141 @@ def extract_helper_calls_cfg(
     max_function_lookback: int = 0x1000,
     max_instructions_per_path: int = 2048,
     max_states: int = 50000,
+    coverage_out: Optional[list] = None,
 ) -> list:
-    """Enumerate path-specific helper call events under a bounded CFG worklist.
+    """Enumerate helper calls and optionally return a per-routine path ledger.
 
-    The worklist starts at local routine boundaries associated with PC-relative
-    helper-pointer loads. Conditional branches are explored both ways, delayed
-    branches execute their slot on each path, and ordinary calls return to the
-    fall-through site with caller-saved registers invalidated. Distinct effective
-    R4/R5/R6 tuples at the same call PC are retained.
-
-    This remains a conservative static candidate analysis, not a full SH-2
-    emulator. Unsupported control-transfer forms terminate the affected path.
+    The call list remains the compatibility return value. When coverage_out is
+    supplied, it is cleared and populated with one deterministic summary per
+    discovered routine. Unsupported exits and budget exhaustion are separate:
+    a bounded return is not confused with a computed-jump stop.
     """
+    if coverage_out is not None:
+        coverage_out.clear()
     if not helpers:
         return []
-    # scan_start is the inferred code-region start; calibration_low/high bound
-    # candidate table pointers, not the upper end of executable code.
+    if max_instructions_per_path <= 0 or max_states <= 0:
+        raise ValueError("CFG budgets must be positive")
+
     code_end = len(rom) - 2
     helper_set = set(helpers)
-    starts = set()
+    start_seeds: Dict[int, set] = {}
     for pc in range(max(0, scan_start), code_end, 2):
         word = u16(rom, pc)
+        helper_target = None
         if (word >> 12) in (0xD, 0x9):
-            target = resolve_pc_relative_pool(rom, pc, word)
-            if target in helper_set:
-                starts.add(_function_start(rom, pc, scan_start, max_function_lookback))
-        elif is_bsr(word) and (pc + 4 + s12(word & 0x0FFF) * 2) in helper_set:
-            starts.add(_function_start(rom, pc, scan_start, max_function_lookback))
-    if not starts:
+            helper_target = resolve_pc_relative_pool(rom, pc, word)
+        elif is_bsr(word):
+            direct_target = pc + 4 + s12(word & 0x0FFF) * 2
+            if direct_target in helper_set:
+                helper_target = direct_target
+        if helper_target in helper_set:
+            function_start = _function_start(rom, pc, scan_start, max_function_lookback)
+            start_seeds.setdefault(function_start, set()).add(pc)
+
+    if not start_seeds:
         return []
 
     events: Dict[Tuple[int, int, Optional[int], Optional[int], Optional[int]], dict] = {}
-    for function_start in sorted(starts):
+    coverage_rows = []
+    truncation_reasons = {"instruction_budget_exhausted", "state_budget_exhausted"}
+    unsupported_reasons = {
+        "computed_jump_unsupported",
+        "unresolved_indirect_callee_assumed_return",
+        "untraced_indirect_callee_assumed_return",
+        "untraced_direct_callee_assumed_return",
+        "outside_scan_region",
+        "outside_decoded_rom",
+        "trap_instruction",
+    }
+
+    for function_start in sorted(start_seeds):
         initial = tuple([None] * 17)
         queue = deque([(function_start, initial, tuple(), 0)])
         visited = set()
         function_state_count = 0
-        function_truncated = False
-        while queue and function_state_count < max_states:
+        termination_counts: Dict[str, int] = {}
+        termination_samples: Dict[str, list] = {}
+        merged_state_count = 0
+        branch_fork_count = 0
+
+        def record_exit(reason: str, pc: int, branch_path: Tuple[str, ...],
+                        details: Optional[dict] = None) -> None:
+            termination_counts[reason] = termination_counts.get(reason, 0) + 1
+            samples = termination_samples.setdefault(reason, [])
+            if len(samples) < 16:
+                row = {
+                    "pc": pc,
+                    "pc_hex": f"0x{pc:05X}",
+                    "branch_path": list(branch_path),
+                }
+                if details:
+                    row.update(details)
+                samples.append(row)
+
+        while queue:
+            if function_state_count >= max_states:
+                pending_pc = queue[0][0]
+                record_exit(
+                    "state_budget_exhausted",
+                    pending_pc,
+                    queue[0][2],
+                    {"pending_state_count": len(queue), "max_states": max_states},
+                )
+                break
+
             pc, state, branch_path, depth = queue.popleft()
-            if depth >= max_instructions_per_path or pc < scan_start or pc + 4 > code_end:
-                if depth >= max_instructions_per_path:
-                    function_truncated = True
+            if depth >= max_instructions_per_path:
+                record_exit(
+                    "instruction_budget_exhausted", pc, branch_path,
+                    {"path_instruction_count": depth,
+                     "max_instructions_per_path": max_instructions_per_path},
+                )
                 continue
+            if pc < scan_start:
+                record_exit("outside_scan_region", pc, branch_path,
+                            {"scan_start": scan_start})
+                continue
+            if pc < 0 or pc + 4 > code_end:
+                record_exit("outside_decoded_rom", pc, branch_path,
+                            {"decoded_rom_size": len(rom)})
+                continue
+
             key = (pc, state)
             if key in visited:
+                merged_state_count += 1
                 continue
             visited.add(key)
             function_state_count += 1
             word = u16(rom, pc)
             top = word >> 12
 
-            # Returns end the routine after their delay slot.
-            if word in (0x000B, 0x002B):
+            if word in (0x000B, 0x002B):  # RTS/RTE
+                record_exit("normal_return", pc, branch_path,
+                            {"return_instruction": word})
                 continue
 
-            # Conditional branches: fork both outcomes; delayed variants execute
-            # the slot before either successor.
             branch_hi = word & 0xFF00
-            if branch_hi in (0x8900, 0x8B00):
+            if branch_hi in (0x8900, 0x8B00):  # BT/BF
                 target_pc = _branch_target(pc, word)
+                branch_fork_count += 1
                 queue.append((target_pc, state, branch_path + (f"{pc:05X}:T",), depth + 2))
                 queue.append((pc + 2, state, branch_path + (f"{pc:05X}:F",), depth + 1))
                 continue
-            if branch_hi in (0x8D00, 0x8F00):
+            if branch_hi in (0x8D00, 0x8F00):  # BT/S, BF/S
                 target_pc = _branch_target(pc, word)
                 slot = u16(rom, pc + 2)
                 after_slot = _apply_register_instruction(rom, pc + 2, slot, state)
+                branch_fork_count += 1
                 queue.append((target_pc, after_slot, branch_path + (f"{pc:05X}:T",), depth + 2))
                 queue.append((pc + 4, after_slot, branch_path + (f"{pc:05X}:F",), depth + 2))
                 continue
-            if top == 0xA:  # BRA; delayed unconditional branch
+            if top == 0xA:  # BRA
                 slot = u16(rom, pc + 2)
                 after_slot = _apply_register_instruction(rom, pc + 2, slot, state)
                 queue.append((_branch_target(pc, word), after_slot, branch_path, depth + 2))
                 continue
-            if top == 0xB:  # BSR; helper or ordinary subroutine call
+            if top == 0xB:  # BSR
                 target = pc + 4 + s12(word & 0x0FFF) * 2
                 slot = u16(rom, pc + 2)
                 after_slot = _apply_register_instruction(rom, pc + 2, slot, state)
@@ -268,14 +327,17 @@ def extract_helper_calls_cfg(
                                      policy, function_start, branch_path, "bsr")
                     key_event = (pc, target, ev["raw_r4"], ev["raw_r5"], ev["raw_r6"])
                     events.setdefault(key_event, ev)
-                # BSR returns to the fall-through after the delay slot.
+                else:
+                    record_exit(
+                        "untraced_direct_callee_assumed_return", pc, branch_path,
+                        {"callee_target": target, "callee_target_hex": f"0x{target:05X}"},
+                    )
                 regs = list(after_slot)
                 for r in range(8):
                     regs[r] = None
                 queue.append((pc + 4, tuple(regs), branch_path, depth + 2))
                 continue
 
-            # Indirect JSR/JMP. The helper target is held in the target register.
             if is_indirect_jsr(word, (word >> 8) & 0x0F):
                 target_reg = (word >> 8) & 0x0F
                 target = state[target_reg]
@@ -286,29 +348,86 @@ def extract_helper_calls_cfg(
                                      policy, function_start, branch_path, "indirect_jsr")
                     key_event = (pc, target, ev["raw_r4"], ev["raw_r5"], ev["raw_r6"])
                     events.setdefault(key_event, ev)
+                elif target is None:
+                    record_exit(
+                        "unresolved_indirect_callee_assumed_return", pc, branch_path,
+                        {"target_register": target_reg},
+                    )
+                else:
+                    record_exit(
+                        "untraced_indirect_callee_assumed_return", pc, branch_path,
+                        {"target_register": target_reg, "callee_target": target,
+                         "callee_target_hex": f"0x{target:05X}"},
+                    )
                 after_slot = _apply_register_instruction(rom, pc + 2, slot, state)
                 regs = list(after_slot)
                 for r in range(8):
                     regs[r] = None
                 queue.append((pc + 4, tuple(regs), branch_path, depth + 2))
                 continue
+
             if is_indirect_jmp(word, (word >> 8) & 0x0F):
-                # Computed jumps leave the local bounded routine unless they are
-                # an identified helper call (JSR), so do not guess a successor.
+                target_reg = (word >> 8) & 0x0F
+                target = state[target_reg]
+                details = {"target_register": target_reg}
+                if target is not None:
+                    details.update({"computed_target": target,
+                                    "computed_target_hex": f"0x{target:05X}"})
+                record_exit("computed_jump_unsupported", pc, branch_path, details)
                 continue
 
-            # Non-control instruction: execute it and advance.
+            if (word & 0xFF00) == 0xC300:  # TRAPA
+                record_exit("trap_instruction", pc, branch_path,
+                            {"trap_vector": word & 0xFF})
+                continue
+
             next_state = _apply_register_instruction(rom, pc, word, state)
             queue.append((pc + 2, next_state, branch_path, depth + 1))
-        if queue:
-            function_truncated = True
+
+        is_truncated = any(reason in termination_counts for reason in truncation_reasons)
+        has_unsupported_exit = any(reason in termination_counts for reason in unsupported_reasons)
+        if is_truncated and has_unsupported_exit:
+            coverage_status = "PARTIAL_TRUNCATED_AND_UNSUPPORTED"
+        elif is_truncated:
+            coverage_status = "TRUNCATED"
+        elif has_unsupported_exit:
+            coverage_status = "PARTIAL_UNSUPPORTED"
+        else:
+            coverage_status = "BOUNDED_COMPLETE"
+
+        summary = {
+            "function_start": function_start,
+            "function_start_hex": f"0x{function_start:05X}",
+            "seed_pcs": sorted(start_seeds[function_start]),
+            "seed_pc_hexes": [f"0x{pc:05X}" for pc in sorted(start_seeds[function_start])],
+            "states_explored": function_state_count,
+            "max_states": max_states,
+            "max_instructions_per_path": max_instructions_per_path,
+            "branch_fork_count": branch_fork_count,
+            "visited_state_merge_count": merged_state_count,
+            "termination_counts": dict(sorted(termination_counts.items())),
+            "termination_samples": {key: termination_samples[key]
+                                    for key in sorted(termination_samples)},
+            "normal_return_count": termination_counts.get("normal_return", 0),
+            "unsupported_exit_count": sum(termination_counts.get(reason, 0)
+                                          for reason in unsupported_reasons),
+            "truncated_exit_count": sum(termination_counts.get(reason, 0)
+                                        for reason in truncation_reasons),
+            "coverage_status": coverage_status,
+        }
+        coverage_rows.append(summary)
         for event in events.values():
             if event["cfg_function_start"] == function_start:
-                event["cfg_truncation_status"] = "TRUNCATED" if function_truncated else "BOUNDED_COMPLETE"
+                event["cfg_truncation_status"] = "TRUNCATED" if is_truncated else "BOUNDED_COMPLETE"
+                event["cfg_coverage_status"] = coverage_status
                 event["cfg_states_explored"] = function_state_count
 
+    if coverage_out is not None:
+        coverage_out.extend(coverage_rows)
+
     return sorted(events.values(), key=lambda row: (
-        row["call_pc"], row["helper"], row["raw_r4"] if row["raw_r4"] is not None else -1,
+        row["call_pc"], row["helper"],
+        row["raw_r4"] if row["raw_r4"] is not None else -1,
         row["raw_r5"] if row["raw_r5"] is not None else -1,
         row["raw_r6"] if row["raw_r6"] is not None else -1,
         row["cfg_function_start"], row["call_event_id"],
