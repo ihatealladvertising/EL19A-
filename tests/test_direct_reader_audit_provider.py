@@ -21,9 +21,11 @@ class DirectReaderAuditProviderTests(unittest.TestCase):
             root / "EVIDENCE/EL19A_DIRECT_INDEX_STRUCTURES/direct_index_access_paths_v1.tsv",
             expected_object_blob_sha1="1b14867232f4479c3318b7f923ed117eed1513de",
             expected_paths_blob_sha1="b1ccf6e2cb6b2f2fe0ac746bae00678474777cd8",
+            expected_target_decoded_rom_sha256="bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
         )
         self.assertEqual(result["object_count"], 12)
         self.assertEqual(result["reader_path_count"], 11)
+        self.assertEqual(result["target_identity"]["decoded_rom_sha256"], "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a")
         self.assertTrue(all(row["is_target_proof"] is False for row in result["objects"]))
         self.assertTrue(all(
             row["raw_rom_bytes_independently_redecoded"] is False
