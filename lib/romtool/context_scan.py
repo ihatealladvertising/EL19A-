@@ -474,6 +474,11 @@ def build_run_dossier(
         ref_candidates = dict(reference_matches.get("candidates") or {})
 
     target_sha = str(target.get("decoded_rom_sha256") or "").lower()
+    providers = [_provider_dict(value) for value in provider_results]
+    providers.sort(key=lambda row: str(row.get("provider_id") or ""))
+    corpus_leads = _corpus_lead_join_bundle(providers, target_sha, candidates, axes)
+    corpus_candidate_attachments = (corpus_leads or {}).get("candidate_attachments") or {}
+    corpus_axis_attachments = (corpus_leads or {}).get("axis_attachments") or {}
     candidate_records: list[dict[str, Any]] = []
     unresolved_observations: list[dict[str, Any]] = []
     conflicts: list[dict[str, Any]] = []
@@ -494,10 +499,15 @@ def build_run_dossier(
         for link in candidate.get("axis_links") or []:
             axis_id = str(link.get("axis_id") or "")
             if axis_id and axis_id in axes_by_id and axis_id not in seen_axis_ids:
-                linked_axes.append({
+                axis_row = dict(axes_by_id[axis_id])
+                axis_wrapper = {
                     "role": link.get("role", ""),
-                    "axis": dict(axes_by_id[axis_id]),
-                })
+                    "axis": axis_row,
+                }
+                axis_address = _int_or_none(axis_row.get("address"))
+                if axis_address is not None and str(axis_address) in corpus_axis_attachments:
+                    axis_wrapper["corpus_lead_evidence"] = corpus_axis_attachments[str(axis_address)]
+                linked_axes.append(axis_wrapper)
                 seen_axis_ids.add(axis_id)
 
         reference = dict(ref_candidates.get(base_hex) or {})
@@ -541,6 +551,10 @@ def build_run_dossier(
                 "physical_units_or_conversions_promoted": False,
             },
         }
+        if corpus_candidate_attachments.get(str(candidate.get("candidate_id") or "")):
+            record["corpus_lead_evidence"] = corpus_candidate_attachments[
+                str(candidate.get("candidate_id") or "")
+            ]
         candidate_records.append(record)
 
         for field in ("geometry_conflict", "axis1_conflict", "axis2_conflict"):
@@ -563,8 +577,6 @@ def build_run_dossier(
                 "variants": list(reference["conflicts"]),
             })
 
-    providers = [_provider_dict(value) for value in provider_results]
-    providers.sort(key=lambda row: str(row.get("provider_id") or ""))
     source_rows = [dict(row) for row in sources]
     source_rows.sort(key=lambda row: str(row.get("source_id") or ""))
     stage_rows = {str(k): dict(v) if isinstance(v, Mapping) else {"status": str(v)}
@@ -596,6 +608,9 @@ def build_run_dossier(
         "stage_count": len(stage_rows),
         "stage_failed_count": sum(1 for row in stage_rows.values() if row.get("status") == "failed"),
     }
+    if corpus_leads is not None:
+        summary["corpus_lead_row_count"] = corpus_leads.get("row_count", 0)
+        summary["corpus_lead_join_counts"] = dict(corpus_leads.get("summary") or {})
 
     dossier = {
         "schema": RUN_DOSSIER_SCHEMA,
@@ -645,6 +660,13 @@ def build_run_dossier(
             "aggregate_confidence_score": "not produced",
         },
     }
+    if corpus_leads is not None:
+        # Attachment maps are already applied to candidate/axis entries; retain
+        # every source row here as the complete denominator and audit trail.
+        dossier["corpus_lead_reconciliation"] = {
+            key: value for key, value in corpus_leads.items()
+            if key not in {"candidate_attachments", "axis_attachments"}
+        }
     dossier["deterministic_id"] = sha256_json(dossier)
     return dossier
 
