@@ -40,7 +40,7 @@ The next scanner change must enumerate all reachable call events for a loaded he
 | Address | V2 role / size | Target-side disposition | Scanner gap / current owner |
 |---|---:|---|---|
 | `0x09DAE` | root / 256 B | Ignition-family candidate; detailed ignition interpretation remains under WO90274, including the unresolved bit-7 condition. | Existing subsystem-owned lead. Keep WO90274 as sole semantic owner; do not duplicate ignition tracing here. |
-| `0x0AF72` | root / 64 B | Target call `sub_22C00` at `0xAE928`; R4 points to AF72, R5 to `0x0F4AE`, R6 to `0x0F50A`. The same routine has an earlier `0x0ADF2` call at `0xAE910`. | Second helper call in same function; baseline misses the later call event. Target semantics remain owned by WO65293 / WO90232. |
+| `0x0AF72` | root / 64 B | Target call `sub_22C00` at `0xAE928`; R4 points to AF72, R5 to `0x0F49E`, R6 to `0x0F50A`. The earlier sibling call at `0xAE910` reads `0x0ADF2` with R5=`0x0F4AE`. | Second helper call in same function; baseline misses the later call event. Target semantics remain owned by WO65293 / WO90232. |
 | `0x0F50A` | raw axis / 8 B | X-axis argument to AF72 at `0xAE928`; its query lineage is the existing `U16[FFFF8494] >> 8` path. | Axis attachment lost with the second helper call. WO90232 owns query-domain interpretation. |
 | `0x0E848` | root / 8 B | Branch path loads R4=`0x0E848` at `0x44244`, then reaches shared `sub_22DF8` call at `0x44268`; query input is `U8[FFFF85A8]`. | Branch-specific R4 state is collapsed at the common call. FND-000045 / WO90043 and WO90228 / WO90232 own semantics. |
 | `0x0E858` | root / 8 B | Alternate branch loads R4=`0x0E858` at `0x4421E` and reaches the same call at `0x44268`; same raw query family. | Same branch-merge miss as 0E848. Preserve these as separate target objects despite nearby/equal-shaped vectors. |
@@ -84,3 +84,8 @@ Recommended follow-on work order: WO90281 — scanner CFG/path alternatives, rep
 - The V2 join is retained as the immutable scanner reconciliation; no row is silently reclassified as an exact match.
 - All physical units and calibration meanings remain at their pre-existing confidence tier.
 - Focused integration acceptance for the manifest-backed V2 pipeline passed in GitHub Actions run `49000104956`. The broader workflow still has the previously recorded unrelated calibration-recognition full-geometry SHA mismatch; this report does not claim the entire workflow is green.
+
+
+## Additive erratum — AF72 second-call argument correction (2026-12-12)
+
+A re-read of the exact AE8CE target instruction stream corrected the axis register attribution in the original residual audit. At `0xAE904`, the first call (`0xAE910`, table `0x0ADF2`) uses R5=`0x0F4AE`. After that helper returns, the second call re-establishes R6 from GBR and adds `0x6C`, then reloads R5 directly from GBR at `0xAE926`; therefore the `0x0AF72` call at `0xAE928` uses R5=`0x0F49E` and R6=`0x0F50A`. The CFG scan independently reproduced these values after GBR tracking was added. The earlier axis attribution is superseded; no XML or query semantics are promoted.
