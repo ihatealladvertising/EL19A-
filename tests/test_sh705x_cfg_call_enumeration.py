@@ -73,16 +73,16 @@ class SH705xCfgCallEnumerationTests(unittest.TestCase):
     def test_branch_alternatives_are_retained_at_shared_call_pc(self):
         rom = self._rom()
         # R13 helper load; BT forks to two R4 literals that join at one JSR.
-        self._put16(rom, 0x0100, 0xDD07)  # helper pool at 0x012C
+        self._put16(rom, 0x0100, 0xDD0A)  # helper pool at 0x012C
         self._put16(rom, 0x0102, 0x8906)  # BT target 0x0112
-        self._put16(rom, 0x0104, 0xD407)  # fallthrough: R4=0x10100, pool 0x0130
+        self._put16(rom, 0x0104, 0xD40A)  # fallthrough: R4=0x10100, pool 0x0130
         self._put16(rom, 0x0106, 0xA006)  # BRA join 0x011C
         self._put16(rom, 0x0108, 0x0009)  # BRA delay slot
         self._put16(rom, 0x010A, 0x0009)
         self._put16(rom, 0x010C, 0x0009)
         self._put16(rom, 0x010E, 0x0009)
         self._put16(rom, 0x0110, 0x0009)
-        self._put16(rom, 0x0112, 0xD405)  # taken: R4=0x10200, pool 0x0134
+        self._put16(rom, 0x0112, 0xD408)  # taken: R4=0x10200, pool 0x0134
         self._put16(rom, 0x0114, 0xA002)  # BRA join 0x011C
         self._put16(rom, 0x0116, 0x0009)  # BRA delay slot
         self._put16(rom, 0x0118, 0x0009)
@@ -127,7 +127,7 @@ class SH705xCfgCallEnumerationTests(unittest.TestCase):
             helper_band_high=0x23200,
         )
         rom = self._rom()
-        self._put16(rom, 0x0100, 0xDD07)
+        self._put16(rom, 0x0100, 0xDD0A)
         self._put16(rom, 0x0102, 0x4D0B)
         self._put16(rom, 0x0104, 0x0009)
         self._put16(rom, 0x0106, 0x000B)
