@@ -1149,3 +1149,16 @@ Evidence: `EVIDENCE/SH7058_CONTEXT_GRAPH_STAGE4_V6_A2L_SOURCE_LOCAL_V1.md`. Arti
 The adapter reuses the canonical relational A2L parser, with source-local whitespace-tolerant handling for the A2L's `/end  RECORD_LAYOUT` variants. It emits **23,435 nodes / 55,062 edges**, preserving 21,635 symbols, 564 AXIS_DESCR, 849 COMPU_METHOD, all eight RECORD_LAYOUTs and 366 FUNCTION records. The V6 A2L/HEX pair is the user-confirmed WO65212 donor pair, with prior 4,614/4,614 extent validation recorded there. The V6 source remains explicitly **UNPAIRED** to EL19A, Qashqai and 14ME6B; every adapter node/edge is donor evidence with `is_target_proof=false`. Manifest explicitly states `stage4_graph_imported=false`.
 
 This is a bounded partial integration only. The original Stage 4 graph builder/source/tests/matrices/output bundle is still not available in the current conversation or Library and is not in the repository tree. The 102,560-node / 95,744-edge Stage 4 graph therefore remains the prior supplied local checkpoint; it has not been re-integrated or validated by this workflow. MCT-02 and the stated Qashqai/14ME6B context limits remain unchanged. No calibration, ROM, LST, Findings or workbook content was changed.
+
+
+## 2026-12-12 ADDENDUM — WO90284 corrected Stage 4 review archive recovered
+
+The earlier addendum saying the original Stage 4 bundle was unavailable in the repository is superseded. The user supplied the repository-root archive link; the exact file is now confirmed on `main`:
+
+- `SH7058_Context_Graph_Stage4_Checkpoint_V1.zip`
+- Upload commit `aef7e08c4aa1e11641e5d18cb40353ab18537e8e` (2026-12-12 22:41:59 UTC).
+- Git blob SHA-1 `c958270cc26dcf335cb8cb9801d5d3da0a6368ba`; 20,371,897 bytes.
+- Independently verified SHA-256 `73b7e14c6608097fb2080240b0d90a2ba38aabf524b7a6ed67923b69c3aea84c`, exactly matching the corrected ZIP hash pinned in WO90284.
+- ZIP central directory valid with 17 members under `stage4_rebuild_context_v2/`, including graph/matrix builders, tests, matrices and generated graph outputs.
+
+This is durable archive storage, not yet independent-file extraction, repository source integration, or a new end-to-end main-branch workflow run. The 102,560-node / 95,744-edge Stage 4 checkpoint and MCT-02 unresolved boundary remain as previously reported. WO90284 remains IN_PROGRESS; V6 A2L source-local partial integration is unchanged. No ROM/LST/A2L/calibration XML/Findings/workbook/tune values changed.
