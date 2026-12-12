@@ -27,7 +27,10 @@ if str(ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools"))
 
 from sh705x_rom_loader import load_any_rom, load_dat_bytes, load_hitachi_ecm_can_dat, parse_nissan_metadata
-from sh7058_cross_rom_scanner import discover_helpers, extract_calls
+from sh7058_cross_rom_scanner import build_scan_export, discover_helpers, extract_calls
+from sh705x_discovery_v2 import to_per_address_catalogue
+from lib.romtool.processors.sh705x_direct import discover_direct_rom_reads
+from lib.romtool.evidence.direct_reader_audit_provider import load_direct_reader_audit
 from lib.romtool.profiles.nissan_sh705x import infer_layout
 from nissan_sh705x_workbench import (
     build_func_profiles,
@@ -715,7 +718,19 @@ def load_catalogue_claims(path: Path) -> dict[str, dict]:
     return claims
 
 
-def scan_rom(label: str, origin: str, rom: bytes, user_identity: dict | None = None) -> dict:
+def scan_rom(
+    label: str,
+    origin: str,
+    rom: bytes,
+    user_identity: dict | None = None,
+    *,
+    enable_direct_readers: bool = False,
+    direct_data_window: tuple[int, int] | None = None,
+    direct_data_window_basis: str = "not supplied",
+    source_container_sha256: str | None = None,
+    source_container_size_bytes: int | None = None,
+    selected_archive_member: str | None = None,
+) -> dict:
     fp = rom_fingerprint(rom)
     meta = fp.get("nissan_meta") or parse_nissan_metadata(rom)
     helpers = discover_helpers(rom)
@@ -733,6 +748,27 @@ def scan_rom(label: str, origin: str, rom: bytes, user_identity: dict | None = N
             }
         except Exception as exc:
             layout = {"error": f"{type(exc).__name__}: {exc}", "basis": "helper-profile inference failed"}
+    direct_reader_discovery = None
+    if enable_direct_readers:
+        if not layout or "code_start" not in layout:
+            raise RuntimeError(f"{label}: direct-reader scan requires an explicit per-image code start")
+        data_low, data_high = direct_data_window or (
+            layout["calibration_low"], layout["calibration_high"]
+        )
+        direct_reader_discovery = discover_direct_rom_reads(
+            rom,
+            code_start=layout["code_start"],
+            data_low=data_low,
+            data_high=data_high,
+            helper_addresses=helpers.keys(),
+            max_function_lookback=0x1000,
+            max_routines=512,
+            max_blocks_per_routine=48,
+            max_instructions_per_block=48,
+            continue_after_unknown_callee=True,
+            evidence_ref=f"ev:direct-rom-read:{label}:{sha256(rom)}",
+            data_window_basis=direct_data_window_basis,
+        )
     profiles = build_func_profiles(rom, calls) if calls else {}
     table_rows = []
     for address, table in sorted(tables.items()):
@@ -815,12 +851,32 @@ def scan_rom(label: str, origin: str, rom: bytes, user_identity: dict | None = N
             "resolved_call_count": sum(1 for c in calls if c.get("table") is not None),
             "unique_table_count": len(tables),
             "function_profile_count": len(profiles),
+            "direct_reader_scan_status": "available" if direct_reader_discovery is not None else "not_requested",
+            "direct_reader_candidate_count": (
+                (direct_reader_discovery or {}).get("coverage", {}).get("direct_rom_read_candidate_count", 0)
+            ),
+            "direct_reader_observation_count": (
+                (direct_reader_discovery or {}).get("coverage", {}).get("direct_rom_read_observation_count", 0)
+            ),
+            "direct_reader_unresolved_count": (
+                (direct_reader_discovery or {}).get("coverage", {}).get("unresolved_base_or_provenance_count", 0)
+            ),
+        },
+        "direct_reader_source": None if direct_reader_discovery is None else {
+            "container_sha256": source_container_sha256,
+            "container_size_bytes": source_container_size_bytes,
+            "selected_archive_member": selected_archive_member,
+            "decoded_rom_sha256": sha256(rom),
+            "candidate_data_window_basis": direct_data_window_basis,
         },
         "tables": table_rows,
         "function_profiles": profile_rows,
         "_rom": rom,
+        "_helpers_raw": helpers,
+        "_calls_raw": calls,
         "_tables_raw": tables,
         "_profiles_raw": profiles,
+        "_direct_reader_discovery": direct_reader_discovery,
     }
 
 
@@ -1465,13 +1521,34 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
     qashqai_path = repo_root / QASHQAI_PATH
     if not qashqai_path.exists():
         raise FileNotFoundError(f"Required 1TRKH1HN6 donor is missing: {QASHQAI_PATH}")
+    qashqai_container = qashqai_path.read_bytes()
+    qashqai_container_sha256 = sha256(qashqai_container)
+    qashqai_selected_member = None
+    with zipfile.ZipFile(qashqai_path) as qzf:
+        q_members = [info for info in qzf.infolist() if not info.is_dir()]
+        q_bins = [info for info in q_members if info.filename.lower().endswith(".bin")]
+        q_selected = max(q_bins or q_members, key=lambda info: info.file_size) if q_members else None
+        qashqai_selected_member = q_selected.filename if q_selected else None
     qashqai_rom = load_any_rom(qashqai_path)
-    images.append(scan_rom(
+    # Qashqai-specific conservative window: 0x08200 is the observed calibration
+    # header start; 0x20000 is the helper-profile code split used only as an upper
+    # candidate bound. Stage 3 will replace this broad bound with a per-ROM map.
+    qashqai_scan = scan_rom(
         "1TRKH1HN6",
         QASHQAI_PATH,
         qashqai_rom,
         {"year": "2006", "model": "Qashqai J10", "engine": "MR20DE", "identity_basis": "embedded FID/CPU metadata"},
-    ))
+        enable_direct_readers=True,
+        direct_data_window=(0x08200, 0x20000),
+        direct_data_window_basis=(
+            "Qashqai-specific observed calibration header at 0x08200; 0x20000 is a "
+            "conservative helper-profile code-split upper bound, not a proven calibration end"
+        ),
+        source_container_sha256=qashqai_container_sha256,
+        source_container_size_bytes=len(qashqai_container),
+        selected_archive_member=qashqai_selected_member,
+    )
+    images.append(qashqai_scan)
 
     for label, relative_path, expected_sha in REFERENCE_ROM_ZIPS:
         reference_path = repo_root / relative_path
@@ -1497,6 +1574,99 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
             reference_dir = out_dir / "reference_roms"
             reference_dir.mkdir(parents=True, exist_ok=True)
             (reference_dir / f"{item['label']}.bin").write_bytes(item["_rom"])
+
+    # Import only the closed WO70090 EL19A audit; never run a fresh direct-read
+    # census on EL19A while WO90258 owns the active Population-A discovery.
+    audit_root = repo_root / "EVIDENCE/EL19A_DIRECT_INDEX_STRUCTURES"
+    el19a_audited_direct = load_direct_reader_audit(
+        audit_root / "direct_index_object_register_v1.tsv",
+        audit_root / "direct_index_access_paths_v1.tsv",
+        expected_object_blob_sha1="1b14867232f4479c3318b7f923ed117eed1513de",
+        expected_paths_blob_sha1="b1ccf6e2cb6b2f2fe0ac746bae00678474777cd8",
+        expected_target_decoded_rom_sha256="bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    )
+
+    unified_catalogues = {}
+    for image_label in ("EL19A", "1TRKH1HN6"):
+        image = next(row for row in images if row["label"] == image_label)
+        source_path = Path(image["origin"])
+        if not source_path.is_absolute():
+            source_path = repo_root / source_path
+        helper_scan_document = build_scan_export(
+            str(source_path),
+            image["_rom"],
+            image["_helpers_raw"],
+            image["_calls_raw"],
+        )
+        catalogue = to_per_address_catalogue(
+            helper_scan_document,
+            processor_profile=(
+                image["processor_evidence"].get("embedded_database_cpu") or "SH705x_UNRESOLVED"
+            ),
+            direct_reader_discovery=image.get("_direct_reader_discovery"),
+            audited_direct_reader_evidence=(
+                el19a_audited_direct if image_label == "EL19A" else None
+            ),
+        )
+        unified_catalogues[image_label] = catalogue
+        catalogue_name = (
+            "EL19A_unified_address_catalogue.json"
+            if image_label == "EL19A"
+            else "Qashqai_1TRKH1HN6_unified_address_catalogue.json"
+        )
+        (out_dir / catalogue_name).write_text(
+            json.dumps(catalogue, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+
+    qashqai_direct = qashqai_scan.get("_direct_reader_discovery") or {}
+    (out_dir / "Qashqai_1TRKH1HN6_direct_reader_discovery.json").write_text(
+        json.dumps(qashqai_direct, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    direct_observations = []
+    for observation in qashqai_direct.get("observations", []):
+        event = observation.get("event") or observation.get("source_memory_event") or {}
+        direct_observations.append({
+            "observation_id": observation.get("observation_id"),
+            "discovery_class": observation.get("discovery_class"),
+            "reader_pc": observation.get("reader_pc", event.get("instruction_pc")),
+            "function_entry_pc": observation.get("function_entry_pc", event.get("function_entry_pc")),
+            "object_base": observation.get("object_base"),
+            "effective_ea": observation.get("effective_ea", event.get("effective_data_ea")),
+            "width_bytes": observation.get("element_width_bytes", event.get("width_bytes")),
+            "addressing_mode": observation.get("addressing_mode", event.get("addressing_mode")),
+            "address_expression": observation.get("address_expression", event.get("address_expression")),
+            "index_register": observation.get("index_register", event.get("index_register")),
+            "index_value": observation.get("index_value", event.get("index_register_value_before_access")),
+            "base_register_origin": observation.get("base_register_origin", event.get("base_register_origin_before_access")),
+            "path_state_id": observation.get("path_state_id", event.get("path_state_id")),
+            "delay_slot_of_pc": observation.get("delay_slot_of_pc", event.get("delay_slot_of_pc")),
+            "resolution_status": observation.get("resolution_status"),
+            "is_target_proof": False,
+        })
+    write_tsv(
+        out_dir / "Qashqai_1TRKH1HN6_direct_reader_observations.tsv",
+        direct_observations,
+        [
+            "observation_id", "discovery_class", "reader_pc", "function_entry_pc",
+            "object_base", "effective_ea", "width_bytes", "addressing_mode",
+            "address_expression", "index_register", "index_value",
+            "base_register_origin", "path_state_id", "delay_slot_of_pc",
+            "resolution_status", "is_target_proof",
+        ],
+    )
+    write_tsv(
+        out_dir / "Qashqai_1TRKH1HN6_direct_reader_candidates.tsv",
+        qashqai_direct.get("candidates") or [],
+        [
+            "candidate_id", "discovery_class", "object_base", "element_width_bytes",
+            "candidate_window", "reader_sites", "observations", "observed_offsets",
+            "minimum_observed_span_bytes", "extent_bytes", "dimensions", "extent_status",
+            "physical_semantics", "is_target_proof",
+        ],
+    )
+    (out_dir / "EL19A_WO70090_audited_direct_reader_evidence.json").write_text(
+        json.dumps(el19a_audited_direct, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
 
     summaries, bb_runs = pairwise_rows(images)
     payload_matches = table_payload_matches(images)
@@ -1535,6 +1705,16 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
         "images": public_images,
         "six_function_crosswalk": crosswalk,
         "donor_xml_leads": xml_leads,
+        "direct_reader_programme": {
+            "el19a_audited_objects": el19a_audited_direct.get("object_count"),
+            "el19a_audited_reader_paths": el19a_audited_direct.get("reader_path_count"),
+            "qashqai_live_direct_reader_coverage": (qashqai_direct.get("coverage") or {}),
+            "separate_unified_catalogues": {
+                "EL19A": "EL19A_unified_address_catalogue.json",
+                "1TRKH1HN6": "Qashqai_1TRKH1HN6_unified_address_catalogue.json",
+            },
+            "cross_rom_direct_semantics_promoted": False,
+        },
         "el19a_listing_symbols": {k: v for k, v in listing_symbols.items() if k != "symbols"},
         "evidence_rules": {
             "processor_identity": "embedded DATABASE/FID CPU metadata only; weak byte-string tags are never proof",
