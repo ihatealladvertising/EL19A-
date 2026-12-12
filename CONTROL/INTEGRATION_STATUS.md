@@ -1138,3 +1138,14 @@ The exact matrix inputs reuse the closed WO70079 map-consumer/query registers pl
 Checkpoint report: `EVIDENCE/SH7058_CONTEXT_GRAPH_STAGE4_CHECKPOINT_V1.md`. Implementation/matrices/output bundle are available as a local review package but have not yet been integrated as repository files or main-workflow validated. V6 raw A2L parsing into this graph remains outstanding; the V6 A2L/HEX pairing is external to all three Stage-4 image targets. No calibration definitions, ROM/LST/A2L/XML, Findings or workbook were edited.
 
 **Package correction:** the updated local review package SHA-256 is `73b7e14c6608097fb2080240b0d90a2ba38aabf524b7a6ed67923b69c3aea84c`. Focused graph tests pass 13/13 and the two matrix TSVs regenerate byte-for-byte. The graph source/outputs remain a local review bundle; no claim of main-branch workflow execution is made.
+
+
+## 2026-12-12 ADDENDUM — WO90284 V6 A2L source-local subgraph CI
+
+**WO90284 remains IN_PROGRESS.** The source-local V6 A2L adapter, focused tests and dedicated workflow are now committed to main. Workflow [49029726834](https://github.com/ihatealladvertising/EL19A-/actions/runs/49029726834) completed SUCCESS: Python compilation passed, focused tests passed **7/7**, pinned V6 A2L/HEX parsing passed, and the donor graph artifact uploaded/read back.
+
+Evidence: `EVIDENCE/SH7058_CONTEXT_GRAPH_STAGE4_V6_A2L_SOURCE_LOCAL_V1.md`. Artifact ID `16639873848`; ZIP SHA-256 `84cd64d1509b6e6b211b05dc3fce2163ff722b9e2dfaefb0281e3db8f97f2133`.
+
+The adapter reuses the canonical relational A2L parser, with source-local whitespace-tolerant handling for the A2L's `/end  RECORD_LAYOUT` variants. It emits **23,435 nodes / 55,062 edges**, preserving 21,635 symbols, 564 AXIS_DESCR, 849 COMPU_METHOD, all eight RECORD_LAYOUTs and 366 FUNCTION records. The V6 A2L/HEX pair is the user-confirmed WO65212 donor pair, with prior 4,614/4,614 extent validation recorded there. The V6 source remains explicitly **UNPAIRED** to EL19A, Qashqai and 14ME6B; every adapter node/edge is donor evidence with `is_target_proof=false`. Manifest explicitly states `stage4_graph_imported=false`.
+
+This is a bounded partial integration only. The original Stage 4 graph builder/source/tests/matrices/output bundle is still not available in the current conversation or Library and is not in the repository tree. The 102,560-node / 95,744-edge Stage 4 graph therefore remains the prior supplied local checkpoint; it has not been re-integrated or validated by this workflow. MCT-02 and the stated Qashqai/14ME6B context limits remain unchanged. No calibration, ROM, LST, Findings or workbook content was changed.
