@@ -109,6 +109,38 @@ class SH705xCfgCallEnumerationTests(unittest.TestCase):
             ),
         )
 
+
+    def test_code_region_can_start_above_calibration_window(self):
+        rom = bytearray(0x40000)
+        helper = HelperSpec(
+            addr=0x23170,
+            kind="2D_AXIS",
+            elem_type="uint16",
+            dim1=16,
+            dim2=1,
+            axis1_type="uint16",
+            axis2_type="",
+        )
+        policy = HelperCallPolicy(
+            helper_addresses=frozenset({helper.addr}),
+            calibration_low=0x04000,
+            calibration_high=0x20000,
+            helper_band_low=0x23170,
+            helper_band_high=0x23170,
+        )
+        # Code starts at 0x20000 while the calibration window ends there.
+        self._put16(rom, 0x20000, 0xDD0F)  # helper pointer literal at 0x20040
+        self._put16(rom, 0x20002, 0x4D0B)  # JSR @R13
+        self._put16(rom, 0x20004, 0x0009)
+        self._put16(rom, 0x20006, 0x000B)
+        self._put16(rom, 0x20008, 0x0009)
+        self._put32(rom, 0x20040, helper.addr)
+
+        calls = extract_helper_calls_cfg(bytes(rom), {helper.addr: helper}, 0x20000, policy)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0]["call_pc"], 0x20002)
+        self.assertEqual(calls[0]["helper"], 0x23170)
+
     def test_known_sub23170_profile_is_accepted_without_discovery_fallback(self):
         helper = HelperSpec(
             addr=0x23170,
