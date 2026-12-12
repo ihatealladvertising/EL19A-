@@ -11,6 +11,7 @@ import argparse
 import collections
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -19,7 +20,7 @@ TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-from romraider_ref_index import _iter_a2l_blocks, parse_a2l_bytes_relational  # noqa: E402
+from romraider_ref_index import parse_a2l_bytes_relational  # noqa: E402
 
 
 SCHEMA = "sh7058-a2l-source-local-v1"
@@ -70,6 +71,54 @@ def _parser_blob_sha1() -> str:
     return git_blob_sha1(parser_path.read_bytes())
 
 
+
+def _extract_record_layout_blocks(raw: bytes) -> list[str]:
+    """Extract every RECORD_LAYOUT block with whitespace-tolerant ASAP2 end tags.
+
+    Some source A2Ls spell the close marker as '/end  RECORD_LAYOUT'. The
+    canonical parser's generic iterator requires one literal space and can
+    consequently absorb a following block. This local extractor retains each
+    occurrence while leaving the shared parser unchanged.
+    """
+    text = raw.decode("cp932", errors="replace")
+    begin_re = re.compile(r"(?m)^[ \\t]*/begin[ \\t]+RECORD_LAYOUT\\b[ \\t]*")
+    end_re = re.compile(r"(?m)^[ \\t]*/end[ \\t]+RECORD_LAYOUT[ \\t\\r]*$")
+    blocks: list[str] = []
+    cursor = 0
+    while True:
+        begin = begin_re.search(text, cursor)
+        if begin is None:
+            break
+        end = end_re.search(text, begin.end())
+        if end is None:
+            blocks.append(text[begin.end():].strip())
+            break
+        blocks.append(text[begin.end():end.start()].strip())
+        cursor = end.end()
+    return blocks
+
+
+def _normalize_record_layouts(blocks: list[str]) -> dict[str, dict[str, Any]]:
+    """Normalize unique layout names while raw declaration nodes retain duplicates."""
+    layouts: dict[str, dict[str, Any]] = {}
+    for block in blocks:
+        tokens = block.split()
+        if not tokens:
+            continue
+        name = tokens[0]
+        fnc_m = re.search(r"\\bFNC_VALUES\\s+\\d+\\s+(\\S+)\\s+(\\S+)", block)
+        ax_x_m = re.search(r"\\bAXIS_PTS_X\\s+\\d+\\s+(\\S+)\\s+(\\S+)", block)
+        ax_y_m = re.search(r"\\bAXIS_PTS_Y\\s+\\d+\\s+(\\S+)\\s+(\\S+)", block)
+        layouts[name] = {
+            "name": name,
+            "fnc_datatype": fnc_m.group(1) if fnc_m else None,
+            "fnc_index_mode": fnc_m.group(2) if fnc_m else None,
+            "axis_x_datatype": ax_x_m.group(1) if ax_x_m else None,
+            "axis_y_datatype": ax_y_m.group(1) if ax_y_m else None,
+            "raw_block": block,
+        }
+    return layouts
+
 def build_source_local_graph(
     a2l_raw: bytes,
     a2l_source_path: str,
@@ -104,9 +153,12 @@ def build_source_local_graph(
     # The canonical parser's normalized RECORD_LAYOUT registry is keyed by name.
     # Retain each raw declaration occurrence separately so duplicate declarations
     # are not silently collapsed in this graph adapter.
-    raw_layout_blocks = list(_iter_a2l_blocks(a2l_raw.decode("cp932", errors="replace"), "RECORD_LAYOUT"))
+    raw_layout_blocks = _extract_record_layout_blocks(a2l_raw)
     raw_layout_names = [block.split()[0] for block in raw_layout_blocks if block.split()]
     raw_layout_counts = collections.Counter(raw_layout_names)
+    # Correct the canonical parser's name-keyed index for this known ASAP2
+    # whitespace variant; raw declaration occurrences remain separate below.
+    parsed["record_layouts"] = _normalize_record_layouts(raw_layout_blocks)
 
     nodes: dict[str, dict[str, Any]] = {}
     edges: dict[str, dict[str, Any]] = {}
