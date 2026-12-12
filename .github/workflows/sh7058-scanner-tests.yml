@@ -502,12 +502,34 @@ jobs:
               and arg(call, "r6") == 0x0F50A
               for call in calls
           ), "missing AF72 second-call GBR-derived axes R5=0x0F49E/R6=0x0F50A at 0xAE928"
+          assert any(
+              call.get("call_pc") == 0x6AA4A and arg(call, "r4") == 0x10D12
+              for call in calls
+          ), "missing 0x6AA4A / 0x10D12 sub_22E44 branch"
+          assert any(
+              call.get("call_pc") == 0x6AA5A and arg(call, "r4") == 0x10D1A
+              for call in calls
+          ), "missing 0x6AA5A / 0x10D1A post-delay-slot sub_22E44 branch"
           assert all(call.get("call_event_id") for call in calls), "CFG event identity missing"
+          coverage = scan.get("cfg_coverage") or {}
+          assert coverage.get("function_count", 0) > 0, "CFG function coverage report missing"
+          termination_counts = coverage.get("termination_counts") or {}
+          assert "normal_return" in termination_counts, "normal-return exits not counted"
+          assert any(name in termination_counts for name in (
+              "computed_jump_unsupported", "unresolved_indirect_callee_assumed_return",
+              "untraced_indirect_callee_assumed_return", "trap_instruction",
+          )), "unsupported CFG exits not surfaced"
+          assert any(name in termination_counts for name in (
+              "instruction_budget_exhausted", "state_budget_exhausted",
+          )), "CFG budget exhaustion is not surfaced"
           print(json.dumps({
               "mode": "cfg",
               "call_event_count": len(calls),
               "unique_call_pcs": len({call.get("call_pc") for call in calls}),
               "required_events": len(required),
+              "cfg_function_count": coverage.get("function_count"),
+              "cfg_function_counts_by_status": coverage.get("function_counts_by_status"),
+              "cfg_termination_counts": termination_counts,
               "corpus_reconciliation": corpus.get("summary"),
               "corpus_target_proof_promotions": 0,
               "sub23170_profile_present": any(
