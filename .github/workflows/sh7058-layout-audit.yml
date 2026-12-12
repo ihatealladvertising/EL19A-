@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - ".github/workflows/sh7058-layout-audit.yml"
       - "lib/romtool/profiles/sh705x_layout.py"
       - "lib/romtool/profiles/nissan_sh705x.py"
       - "lib/romtool/processors/sh705x_direct.py"
