@@ -24,9 +24,9 @@ The direct selector routes are:
 
 | Selector | Dispatch PC / target | Handler |
 |---|---|---|
-| `0x5080` | compare `0xB02E2–0xB02E6`; branch to `0xB03F6) | `sub_B133A` |
-| `0x5000` | compare `0xB02EC–0xB02F2`; branch to `0xB03EC) | `sub_B13BC` |
-| `0x6A80` | compare `0xB032A–0xB032E`; branch to `0xB038A) | `sub_B1CA4` |
+| `0x5080` | compare `0xB02E2–0xB02E6`; branch to `0xB03F6` | `sub_B133A` |
+| `0x5000` | compare `0xB02EC–0xB02F2`; branch to `0xB03EC` | `sub_B13BC` |
+| `0x6A80` | compare `0xB032A–0xB032E`; branch to `0xB038A` | `sub_B1CA4` |
 
 The selector determines which handler executes. These handlers do not consume the current `FFFF9A66 + 4*i` record pointer as their source-pair pointer; each reconstructs a separate fixed source address locally.
 
