@@ -19,7 +19,7 @@
     "Caller-start candidates are heuristic.",
     "Payload equality does not establish semantic identity or donor portability."
   ],
-  "pinned_commit": "fa6f4984177e332026e3ff2153fe1ddeb2c3f743",
+  "pinned_commit": "d67d1002320d2d0064287a975834bafc0e0b8f25",
   "schema": "wo70006-machine-reconciliation-summary-v1",
   "target_rom": {
     "md5": "46991697c502052752a2cabcb84c9e27",
