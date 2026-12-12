@@ -78,7 +78,52 @@ def extract_calls(rom: bytes, helpers: Dict[int, HelperSpec], code_start: Option
     effective_start = code_start if code_start is not None else scanner_layout[0]
     policy = make_helper_call_policy(helpers, scanner_layout)
     if flow_mode == "cfg":
-        return extract_helper_calls_cfg(rom, helpers, effective_start, policy)
+        # CFG mode is additive: retain every baseline observation so the opt-in
+        # path-sensitive backend cannot regress previously discovered extents.
+        baseline_calls = extract_helper_calls(rom, helpers, effective_start, policy)
+        cfg_calls = extract_helper_calls_cfg(rom, helpers, effective_start, policy)
+
+        def _event_key(call: dict) -> tuple:
+            return (
+                call.get("call_pc"),
+                call.get("helper"),
+                call.get("raw_r4"),
+                call.get("raw_r5"),
+                call.get("raw_r6"),
+            )
+
+        merged = {}
+        for call in baseline_calls:
+            row = dict(call)
+            key = _event_key(row)
+            row.setdefault(
+                "call_event_id",
+                "bounded:{:05X}:{:05X}:{}:{}:{}".format(
+                    row.get("call_pc") or 0,
+                    row.get("helper") or 0,
+                    row.get("raw_r4") if row.get("raw_r4") is not None else "na",
+                    row.get("raw_r5") if row.get("raw_r5") is not None else "na",
+                    row.get("raw_r6") if row.get("raw_r6") is not None else "na",
+                ),
+            )
+            row["call_event_source"] = "bounded_baseline_preserved"
+            merged[key] = row
+        for call in cfg_calls:
+            row = dict(call)
+            row["call_event_source"] = "cfg_path"
+            merged[_event_key(row)] = row
+
+        return sorted(
+            merged.values(),
+            key=lambda row: (
+                row.get("call_pc") if row.get("call_pc") is not None else -1,
+                row.get("helper") if row.get("helper") is not None else -1,
+                row.get("raw_r4") if row.get("raw_r4") is not None else -1,
+                row.get("raw_r5") if row.get("raw_r5") is not None else -1,
+                row.get("raw_r6") if row.get("raw_r6") is not None else -1,
+                row.get("call_event_id") or "",
+            ),
+        )
     return extract_helper_calls(rom, helpers, effective_start, policy)
 
 
@@ -231,7 +276,7 @@ def build_scan_export(input_path: str, rom: bytes, helpers: Dict[int, HelperSpec
         if resolution == "non_rom_base":
             row["non_rom_base_address_space"] = ("ram" if (isinstance(call.get("raw_r4"), int) and 0xFFFF0000 <= call["raw_r4"] <= 0xFFFFFFFF) else "stack")
             row["non_rom_base_reason"] = "resolved base is not in ROM address space"
-        for extra in ("call_event_id", "cfg_function_start", "cfg_branch_path", "cfg_argument_state", "cfg_truncation_status", "cfg_states_explored"):
+        for extra in ("call_event_id", "call_event_source", "cfg_function_start", "cfg_branch_path", "cfg_argument_state", "cfg_truncation_status", "cfg_states_explored"):
             if extra in call:
                 row[extra] = call[extra]
         aliases = call.get("address_aliases")
