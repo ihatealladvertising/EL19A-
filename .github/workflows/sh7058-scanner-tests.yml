@@ -420,6 +420,7 @@ jobs:
           set -euo pipefail
           CFG_SCAN_DIR="${RUNNER_TEMP}/el19a-helper-cfg-scan"
           SWEEP_DIR="${RUNNER_TEMP}/el19a-corpus-sweep"
+          BASELINE_CROSSWALK="EVIDENCE/EL19A_CORPUS_LEADS_SCANNER_JOIN_V2.tsv"
           LEADS="$SWEEP_DIR/EL19A_V22_541ROM_319XML_TRANSITIVE_LEADS_V1.tsv"
           MANIFEST="$SWEEP_DIR/NISSAN_RENAULT_CORPUS_AUTO_DEF_SWEEP_V1.manifest.json"
           LEADS_SHA="$(sha256sum "$LEADS" | cut -d ' ' -f 1)"
@@ -517,7 +518,8 @@ jobs:
           assert "normal_return" in termination_counts, "normal-return exits not counted"
           assert any(name in termination_counts for name in (
               "computed_jump_unsupported", "unresolved_indirect_callee_assumed_return",
-              "untraced_indirect_callee_assumed_return", "trap_instruction",
+              "untraced_indirect_callee_assumed_return", "untraced_direct_callee_assumed_return",
+              "trap_instruction",
           )), "unsupported CFG exits not surfaced"
           assert any(name in termination_counts for name in (
               "instruction_budget_exhausted", "state_budget_exhausted",
