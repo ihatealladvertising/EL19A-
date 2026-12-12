@@ -1103,3 +1103,27 @@ No work-order lifecycle, lane ownership/FIFO, Findings, XML, scope matrix, calib
 **Protection:** no ROM, LST, A2L, calibration XML/V22, Findings, workbook or tune values changed. WO90258, WO90270, WO90232, WO90262 and other active target-reader/consumer scopes were not modified. No physical semantics, scaling, axes or donor claims were promoted.
 
 **Next:** Stage 3 is `CONTROL/WO90283.md` (OPEN) — per-ROM boundary evidence and normalized address maps. Stage 4 query/branch/consumer correlation remains the later successor.
+
+
+## 2026-12-12 checkpoint — WO90283 per-ROM layout evidence accepted
+
+**Integrator:** ChatGPT — WO90283.  
+**Gate:** UNLOCKED. Additive RECORD_ONLY layout evidence; no calibration-definition edits.
+
+**WO90283 — CLOSED, BOUNDED COMPLETE.** The standalone per-ROM layout provider and three-image audit passed tests and live acceptance in workflow `49015286288` (SUCCESS). Audited decoded images:
+- EL19A: 1 MiB, SH705822N / 8CMCKRN5, SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`.
+- Qashqai: 2 MiB, SH705828N / 1TRKH1HN6, SHA-256 `6c8073482993f55cb9821b94be08b95cd8d2a53243db79c018ced6b61f8448d2`.
+- 14ME6B reference: 1 MiB, SH705828N / 2XHK1Q4DP, SHA-256 `059508601a8c259535446df0e3cc6a0e76676576099ff72e898bab91d5e26354`.
+
+All images report valid cal16 coverage `[0x08202,0x20000)` and main16 coverage from `0x20002` to the decoded end. The Qashqai supplied reference envelope `[0x08200,0x19260)` remains user-supplied/not independently re-derived; a byte-observed 0xFF run starts at `0x19260`; checksum coverage continues to `0x20000` and is not equated with calibration-object coverage. The legacy helper window `[0x04000,0x20000)` is recorded as heuristic only.
+
+**Address mapping:** ZIP container-to-member offsets remain unresolved; selected member-to-decoded identity is hash/size proven; EL19A raw-file-to-decoded identity is hash/size proven; ROM-EA to decoded-offset relations are point references only. No single calibration boundary or global ROM-EA mapping was selected.
+
+**Published/read back:**
+- `EVIDENCE/SH7058_PER_ROM_LAYOUT_AUDIT_V1.md` — blob `f288b9f345221933a08c5d5fb089c1fc162a6209`.
+- `EVIDENCE/SH7058_PER_ROM_LAYOUT_AUDIT_V1.json` — blob `a14ac44aaf715543209195ca7f53ce15a612aa00`.
+- Artifact `16634381563`, SHA-256 `63afb94324e1f1db0e591d7669fbe76ac509be1e28adbe6c5d333daf3bdce5d3`; all five artifacts fetched and inspected. Evidence JSON SHA-256 `bf68ef4f0f0b1dac93ee3d76e204b94f3bb32b6907294110cd6fedd78cc42657`; regions TSV SHA-256 `4ae8697ab310fcde95a34ae5d76389846c751c6ddf23cfb459c5b66edf9c426d`; address maps TSV SHA-256 `efc469763ed60784354de12606c6eec4634417c14ef88b91ee6c9f83061fa083`.
+
+**Protection:** no ROM, LST, A2L, calibration XML/V22, Findings, workbook or tune values changed. WO90232, WO90258, WO90262 and WO90270 were not edited. No physical semantics, scaling, axes or donor claims were promoted.
+
+**Next:** Stage 4 is OPEN as `CONTROL/WO90284.md` — contextual query, selector/branch and downstream-consumer correlation, followed by A2L/cross-ROM corroboration. It must consume existing active-WO outputs read-only and not duplicate EL19A Population-A discovery.
