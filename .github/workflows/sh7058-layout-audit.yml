@@ -90,6 +90,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: sh705x-per-rom-layout-audit-${{ github.sha }}
-          path: ${RUNNER_TEMP}/sh705x-layout-audit/
+          path: ${{ runner.temp }}/sh705x-layout-audit/
           if-no-files-found: ignore
           retention-days: 90
