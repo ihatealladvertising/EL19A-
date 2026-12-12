@@ -350,8 +350,10 @@ jobs:
         run: |
           python3 -m unittest -v tests/test_evidence_providers.py tests/test_context_scan.py tests/test_context_aware_scantool.py
           python3 -m unittest -v tools/test_sweep_nissan_renault_corpus.py
-      - name: Run opt-in SH-2 CFG helper-call regression tests
-        run: python3 -m unittest -v tests/test_sh705x_cfg_call_enumeration.py
+      - name: Compile and run opt-in SH-2 CFG helper-call regression tests
+        run: |
+          python3 -m py_compile lib/romtool/processors/sh705x_cfg.py tests/test_sh705x_cfg_call_enumeration.py
+          python3 -m unittest -v tests/test_sh705x_cfg_call_enumeration.py
       - name: Run pinned EL19A sweep-to-scanner corpus integration
         env:
           PYTHONPATH: tools
