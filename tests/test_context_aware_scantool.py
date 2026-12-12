@@ -56,6 +56,9 @@ class ContextAwareScanCliTests(unittest.TestCase):
         args = cli._parser().parse_args(["--rom", "target.bin", "--out-dir", "out"])
         self.assertEqual(args.profile, "UNKNOWN")
         self.assertEqual(args.address_space, "file_offset")
+        self.assertEqual(args.helper_call_flow_mode, "bounded")
+        cfg_args = cli._parser().parse_args(["--rom", "target.bin", "--out-dir", "out", "--helper-call-flow-mode", "cfg"])
+        self.assertEqual(cfg_args.helper_call_flow_mode, "cfg")
         with self.assertRaises(SystemExit):
             cli._parser().parse_args(["--rom", "target.bin", "--out-dir", "out", "--address-space", "rom_ea"])
 
