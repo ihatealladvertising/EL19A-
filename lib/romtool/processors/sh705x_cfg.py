@@ -178,10 +178,11 @@ def extract_helper_calls_cfg(
     starts = set()
     for pc in range(max(0, scan_start), code_end, 2):
         word = u16(rom, pc)
-        if (word >> 12) not in (0xD, 0x9):
-            continue
-        target = resolve_pc_relative_pool(rom, pc, word)
-        if target in helper_set:
+        if (word >> 12) in (0xD, 0x9):
+            target = resolve_pc_relative_pool(rom, pc, word)
+            if target in helper_set:
+                starts.add(_function_start(rom, pc, scan_start, max_function_lookback))
+        elif is_bsr(word) and (pc + 4 + s12(word & 0x0FFF) * 2) in helper_set:
             starts.add(_function_start(rom, pc, scan_start, max_function_lookback))
     if not starts:
         return []
