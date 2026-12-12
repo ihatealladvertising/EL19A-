@@ -440,7 +440,7 @@ jobs:
           with open(sys.argv[2], "r", encoding="utf-8") as stream:
               dossier = json.load(stream)
           with open(sys.argv[3], "r", encoding="utf-8", newline="") as stream:
-              baseline_rows = list(csv.DictReader(stream, delimiter="\\t"))
+              baseline_rows = list(csv.DictReader(stream, delimiter="\t"))
           corpus = dossier.get("corpus_lead_reconciliation") or {}
           assert corpus.get("status") == "available", corpus
           assert corpus.get("row_count") == 292, corpus.get("row_count")
