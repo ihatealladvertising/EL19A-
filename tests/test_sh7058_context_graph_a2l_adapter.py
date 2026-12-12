@@ -22,6 +22,9 @@ SYNTHETIC_A2L = "\n".join([
     '/begin RECORD_LAYOUT REC_U16',
     '  FNC_VALUES 1 UWORD INDEX_INCR',
     '/end RECORD_LAYOUT',
+    '/begin RECORD_LAYOUT REC_U16',
+    '  FNC_VALUES 1 UWORD INDEX_INCR',
+    '/end RECORD_LAYOUT',
     '/begin CHARACTERISTIC mT_IGN_MAIN "Main ignition" CURVE 0x09000 REC_U16 0 COMP_HALF -20 60',
     '  /begin AXIS_DESCR STD_AXIS r_RPM COMP_HALF 4 0 8000',
     '    AXIS_PTS_REF aX_RPM',
@@ -101,6 +104,28 @@ class V6A2LSourceLocalAdapterTests(unittest.TestCase):
         second = self.build()
         self.assertEqual([n["node_id"] for n in first["nodes"]], [n["node_id"] for n in second["nodes"]])
         self.assertEqual([e["edge_id"] for e in first["edges"]], [e["edge_id"] for e in second["edges"]])
+
+
+    def test_duplicate_record_layout_declarations_are_preserved(self):
+        graph = self.build()
+        declarations = [
+            n for n in graph["nodes"]
+            if n["node_type"] == "RECORD_LAYOUT_DECLARATION"
+        ]
+        self.assertEqual(len(declarations), 2)
+        self.assertEqual(
+            graph["manifest"]["counts"]["record_layout_duplicate_declarations"],
+            {"REC_U16": 2},
+        )
+        index_edges = [
+            e for e in graph["edges"]
+            if e["relation"] == "CANONICAL_PARSE_INDEX"
+        ]
+        self.assertEqual(len(index_edges), 2)
+        self.assertTrue(all(
+            e["resolution_status"] == "NAME_KEYED_INDEX_COLLAPSES_DUPLICATE_DECLARATIONS"
+            for e in index_edges
+        ))
 
     def test_source_pair_is_separate_from_target_associations(self):
         graph = self.build()
