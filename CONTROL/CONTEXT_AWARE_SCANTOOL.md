@@ -63,6 +63,21 @@ The expected SHA-256 pin is mandatory whenever `--masterrom-context` is supplied
 
 Use `--reader-source` and `--variant-source` for existing JSON/TSV artifacts. Repeat each flag for multiple sources. Optional `--expected-reader-hash NAME=SHA256` and `--expected-variant-hash NAME=SHA256` pins validate the named source file. The provider's returned availability and evidence class remain explicit; absent providers are marked `not_requested`, and stale/missing/hash-mismatched providers remain `unavailable`.
 
+#### Nissan corpus auto-definition leads
+
+The Nissan/Renault sweep emits `EL19A_V22_541ROM_319XML_TRANSITIVE_LEADS_V1.tsv` plus `NISSAN_RENAULT_CORPUS_AUTO_DEF_SWEEP_V1.manifest.json`. Supply **both** files as explicit variant sources and pin both file hashes:
+
+```bash
+python tools/context_aware_scantool.py \
+  --rom "VERSA f501.bin" --out-dir out/el19a-corpus --profile SH7058 \
+  --variant-source EVIDENCE/EL19A_V22_541ROM_319XML_TRANSITIVE_LEADS_V1.tsv \
+  --variant-source EVIDENCE/NISSAN_RENAULT_CORPUS_AUTO_DEF_SWEEP_V1.manifest.json \
+  --expected-variant-hash EL19A_V22_541ROM_319XML_TRANSITIVE_LEADS_V1.tsv=<64-hex-sha256> \
+  --expected-variant-hash NISSAN_RENAULT_CORPUS_AUTO_DEF_SWEEP_V1.manifest.json=<64-hex-sha256>
+```
+
+For this corpus schema, both pins and a manifest whose `target.decoded_rom_sha256` equals the scanned ROM are mandatory. The manifest must also carry the exact lead-TSV output hash. The dossier joins `V22_ROOT` rows only to scanner table candidates and `V22_RAW_AXIS` rows only to scanner axes. An exact join requires the same `file_offset`, byte extent and payload SHA-256. Cross-type address coincidences are retained as `ADDRESS_ONLY`; extent/hash disagreements and missing scanner counterparts remain explicit. Every external name, symbol and payload lead remains donor evidence (`is_target_proof=false`, `semantic_equivalence_asserted=false`); no units or XML labels are promoted by this provider.
+
 ### EL19A access and diagnostic index context
 
 The static access/index and diagnostic providers are EL19A-specific opt-ins. They require:
