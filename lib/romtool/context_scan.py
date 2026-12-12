@@ -195,6 +195,250 @@ def _cross_rom_rows(
     return result
 
 
+
+def _corpus_lead_join_bundle(
+    providers: Sequence[Mapping[str, Any]],
+    target_sha256: str,
+    candidates: Sequence[Mapping[str, Any]],
+    axes: Sequence[Mapping[str, Any]],
+) -> Optional[dict[str, Any]]:
+    """Join the pinned Nissan corpus lead rows to same-role target objects only.
+
+    Address coincidence across a table root and an axis is never treated as an
+    exact match. Exact joins require file_offset identity, matching extent and
+    matching payload SHA-256. All donor semantics remain hypotheses.
+    """
+    provider = next(
+        (row for row in providers if row.get("provider_id") == "sh705x.variant_metadata"),
+        None,
+    )
+    if provider is None:
+        return None
+    source_paths = [str(p) for p in (provider.get("source_paths") or [])]
+    corpus_requested = any(
+        Path(p).name in {
+            "EL19A_V22_541ROM_319XML_TRANSITIVE_LEADS_V1.tsv",
+            "NISSAN_RENAULT_CORPUS_AUTO_DEF_SWEEP_V1.manifest.json",
+        }
+        for p in source_paths
+    )
+    if provider.get("availability_state") != "available":
+        if not corpus_requested:
+            return None
+        return {
+            "schema": "nissan-v22-corpus-lead-reconciliation-v1",
+            "status": "SOURCE_UNAVAILABLE",
+            "reason": str(provider.get("reason") or "corpus lead provider unavailable"),
+            "target_rom_sha256": str(target_sha256 or "").lower(),
+            "row_count": 0,
+            "summary": {"source_unavailable": 1},
+            "rows": [],
+            "evidence_policy": {
+                "evidence_class": "donor",
+                "is_target_proof": False,
+                "semantic_equivalence_asserted": False,
+            },
+        }
+
+    bundle = ((provider.get("payload") or {}).get("corpus_leads"))
+    if not isinstance(bundle, Mapping):
+        return None
+    bundle_sha = str(bundle.get("target_rom_sha256") or "").lower()
+    if not target_sha256 or bundle_sha != str(target_sha256).lower():
+        return {
+            "schema": "nissan-v22-corpus-lead-reconciliation-v1",
+            "status": "SOURCE_UNAVAILABLE",
+            "reason": "corpus manifest target-ROM SHA-256 does not match the scanned image",
+            "target_rom_sha256": str(target_sha256 or "").lower(),
+            "manifest_target_sha256": bundle_sha or None,
+            "row_count": 0,
+            "summary": {"source_unavailable": 1},
+            "rows": [],
+            "evidence_policy": {
+                "evidence_class": "donor",
+                "is_target_proof": False,
+                "semantic_equivalence_asserted": False,
+            },
+        }
+
+    candidates_by_address: dict[int, list[Mapping[str, Any]]] = {}
+    for candidate in candidates:
+        if str(candidate.get("address_space") or "") != "file_offset":
+            continue
+        address = _int_or_none(candidate.get("base"))
+        if address is not None:
+            candidates_by_address.setdefault(address, []).append(candidate)
+
+    axes_by_address: dict[int, list[Mapping[str, Any]]] = {}
+    for axis in axes:
+        if str(axis.get("address_space") or "") != "file_offset":
+            continue
+        address = _int_or_none(axis.get("address"))
+        if address is not None:
+            axes_by_address.setdefault(address, []).append(axis)
+
+    rows_out: list[dict[str, Any]] = []
+    candidate_attachments: dict[str, list[dict[str, Any]]] = {}
+    axis_attachments: dict[int, list[dict[str, Any]]] = {}
+    counts = {
+        "exact_table_matches": 0,
+        "exact_axis_matches": 0,
+        "address_only": 0,
+        "extent_or_payload_conflict": 0,
+        "no_scanner_counterpart": 0,
+    }
+
+    for row_index, original in enumerate(bundle.get("rows") or []):
+        lead = dict(original)
+        address_text = str(lead.get("addr") or "").strip()
+        try:
+            address = int(address_text, 0)
+        except ValueError:
+            address = None
+        extent = _int_or_none(lead.get("bytes"))
+        payload_sha = str(lead.get("payload_sha256") or "").strip().lower()
+        role = str(lead.get("role") or "")
+        join_targets: list[dict[str, Any]] = []
+        attachment_candidate_ids: list[str] = []
+        status = "NO_SCANNER_COUNTERPART"
+
+        if address is not None and extent is not None and payload_sha and role == "V22_ROOT":
+            same_role = candidates_by_address.get(address, [])
+            other_role = axes_by_address.get(address, [])
+            exact_candidates = []
+            for candidate in same_role:
+                variants = candidate.get("geometry_variants") or []
+                if any(
+                    _int_or_none(variant.get("byte_length")) == extent
+                    and str(variant.get("payload_sha256") or "").lower() == payload_sha
+                    for variant in variants
+                ):
+                    exact_candidates.append(candidate)
+            if exact_candidates:
+                status = "EXACT_TARGET_EXTENT_AND_PAYLOAD_MATCH"
+                counts["exact_table_matches"] += 1
+                for candidate in exact_candidates:
+                    cid = str(candidate.get("candidate_id") or "")
+                    join_targets.append({
+                        "object_type": "table_candidate",
+                        "candidate_id": cid,
+                        "address_hex": str(candidate.get("base_hex") or ""),
+                    })
+                    if cid:
+                        attachment_candidate_ids.append(cid)
+            elif same_role:
+                status = "EXTENT_OR_PAYLOAD_CONFLICT"
+                counts["extent_or_payload_conflict"] += 1
+                for candidate in same_role:
+                    join_targets.append({
+                        "object_type": "table_candidate",
+                        "candidate_id": candidate.get("candidate_id"),
+                        "address_hex": candidate.get("base_hex"),
+                    })
+                    if candidate.get("candidate_id"):
+                        attachment_candidate_ids.append(str(candidate["candidate_id"]))
+            elif other_role:
+                status = "ADDRESS_ONLY"
+                counts["address_only"] += 1
+                join_targets.extend({
+                    "object_type": "axis",
+                    "axis_id": axis.get("axis_id"),
+                    "address_hex": axis.get("address_hex"),
+                } for axis in other_role)
+            else:
+                counts["no_scanner_counterpart"] += 1
+
+        elif address is not None and extent is not None and payload_sha and role == "V22_RAW_AXIS":
+            same_role = axes_by_address.get(address, [])
+            other_role = candidates_by_address.get(address, [])
+            exact_axes = []
+            for axis in same_role:
+                axis_extent = None
+                axis_address = _int_or_none(axis.get("address"))
+                axis_end = _int_or_none(axis.get("end_exclusive"))
+                if axis_address is not None and axis_end is not None:
+                    axis_extent = axis_end - axis_address
+                axis_sha = str(axis.get("sha256") or axis.get("payload_sha256") or "").lower()
+                if axis_extent == extent and axis_sha == payload_sha:
+                    exact_axes.append(axis)
+            if exact_axes:
+                status = "EXACT_TARGET_EXTENT_AND_PAYLOAD_MATCH"
+                counts["exact_axis_matches"] += 1
+                join_targets.extend({
+                    "object_type": "axis",
+                    "axis_id": axis.get("axis_id"),
+                    "address_hex": axis.get("address_hex"),
+                } for axis in exact_axes)
+            elif same_role:
+                status = "EXTENT_OR_PAYLOAD_CONFLICT"
+                counts["extent_or_payload_conflict"] += 1
+                join_targets.extend({
+                    "object_type": "axis",
+                    "axis_id": axis.get("axis_id"),
+                    "address_hex": axis.get("address_hex"),
+                } for axis in same_role)
+            elif other_role:
+                status = "ADDRESS_ONLY"
+                counts["address_only"] += 1
+                for candidate in other_role:
+                    join_targets.append({
+                        "object_type": "table_candidate",
+                        "candidate_id": candidate.get("candidate_id"),
+                        "address_hex": candidate.get("base_hex"),
+                    })
+                    if candidate.get("candidate_id"):
+                        attachment_candidate_ids.append(str(candidate["candidate_id"]))
+            else:
+                counts["no_scanner_counterpart"] += 1
+        else:
+            counts["no_scanner_counterpart"] += 1
+
+        enriched = {
+            **lead,
+            "lead_row_index": row_index,
+            "address_space": "file_offset",
+            "join_status": status,
+            "join_targets": join_targets,
+            "evidence_class": "donor",
+            "is_target_proof": False,
+            "semantic_equivalence_asserted": False,
+            "physical_units_or_conversions_promoted": False,
+        }
+        rows_out.append(enriched)
+        for candidate_id in attachment_candidate_ids:
+            candidate_attachments.setdefault(candidate_id, []).append(enriched)
+        if address is not None and role == "V22_RAW_AXIS" and status in {
+            "EXACT_TARGET_EXTENT_AND_PAYLOAD_MATCH",
+            "EXTENT_OR_PAYLOAD_CONFLICT",
+        }:
+            axis_attachments.setdefault(address, []).append(enriched)
+
+    for values in candidate_attachments.values():
+        values.sort(key=lambda row: (str(row.get("addr") or ""), int(row.get("lead_row_index") or 0)))
+    for values in axis_attachments.values():
+        values.sort(key=lambda row: (str(row.get("addr") or ""), int(row.get("lead_row_index") or 0)))
+
+    return {
+        "schema": "nissan-v22-corpus-lead-reconciliation-v1",
+        "status": "available",
+        "reason": "",
+        "target_rom_sha256": bundle_sha,
+        "manifest_sha256": bundle.get("manifest_sha256"),
+        "lead_tsv_sha256": bundle.get("lead_tsv_sha256"),
+        "row_count": len(rows_out),
+        "summary": counts,
+        "rows": rows_out,
+        "candidate_attachments": candidate_attachments,
+        "axis_attachments": {str(k): v for k, v in sorted(axis_attachments.items())},
+        "evidence_policy": {
+            "evidence_class": "donor",
+            "is_target_proof": False,
+            "semantic_equivalence_asserted": False,
+            "physical_units_or_conversions_promoted": False,
+        },
+    }
+
+
 def build_run_dossier(
     *,
     target: Mapping[str, Any],
