@@ -1127,3 +1127,12 @@ All images report valid cal16 coverage `[0x08202,0x20000)` and main16 coverage f
 **Protection:** no ROM, LST, A2L, calibration XML/V22, Findings, workbook or tune values changed. WO90232, WO90258, WO90262 and WO90270 were not edited. No physical semantics, scaling, axes or donor claims were promoted.
 
 **Next:** Stage 4 is OPEN as `CONTROL/WO90284.md` — contextual query, selector/branch and downstream-consumer correlation, followed by A2L/cross-ROM corroboration. It must consume existing active-WO outputs read-only and not duplicate EL19A Population-A discovery.
+
+
+## 2026-12-12 CHECKPOINT — WO90284 Stage 4 contextual graph (bounded local rebuild)
+
+**WO90284 remains IN_PROGRESS.** A deterministic Stage-4 graph rebuild was validated locally: 102,560 nodes / 95,744 edges / zero validation errors; focused graph tests passed 13/13. EL19A now has seven exact helper-call context rows matched to its 1,074 CFG observations, fourteen query-source links, three branch/gate links and six first-consumer links. The remaining 1,067 EL19A helper events have no exact row in this supplied matrix only; no global absence is claimed.
+
+The exact matrix inputs reuse the closed WO70079 map-consumer/query registers plus the existing WO90232 AEE4C target context. MCT-02 remains an unresolved downstream-consumer boundary, not a fabricated consumer edge. EL19A direct-reader population remains a reuse of the 12-object/11-path audit and four supplemental records; no new direct-reader census was run. Qashqai direct-reader observations retain 8,221 resolved / 25,326 unresolved; no Qashqai query/consumer context was supplied. 14ME6B direct-reader coverage remains NOT_REQUESTED.
+
+Checkpoint report: `EVIDENCE/SH7058_CONTEXT_GRAPH_STAGE4_CHECKPOINT_V1.md`. Implementation/matrices/output bundle are available as a local review package but have not yet been integrated as repository files or main-workflow validated. V6 raw A2L parsing into this graph remains outstanding; the V6 A2L/HEX pairing is external to all three Stage-4 image targets. No calibration definitions, ROM/LST/A2L/XML, Findings or workbook were edited.
