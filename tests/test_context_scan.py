@@ -227,5 +227,144 @@ class ContextScanCompositionTests(unittest.TestCase):
             self.assertEqual(first["uncompressed_sha256"], hashlib.sha256(plain).hexdigest())
 
 
+    def test_corpus_leads_join_by_role_extent_and_hash_and_remain_donor_only(self):
+        catalogue = self._catalogue()
+        rows = [
+            {
+                "role": "V22_ROOT", "addr": "0x09000", "bytes": "8",
+                "payload_sha256": "b" * 64, "lock_tier": "LOCKED_MULTI_KEY_HIGH_CONFIDENCE",
+                "is_raw_v22": "True", "v22_name": "Raw table", "external_xml_names": "donor name",
+            },
+            {
+                "role": "V22_RAW_AXIS", "addr": "0x09500", "bytes": "4",
+                "payload_sha256": "c" * 64, "lock_tier": "SH7058_CONSERVED_UNLABELED",
+                "is_raw_v22": "True", "v22_name": "Raw axis", "external_xml_names": "",
+            },
+            {
+                "role": "V22_ROOT", "addr": "0x09000", "bytes": "16",
+                "payload_sha256": "d" * 64, "lock_tier": "EL19A_OR_MR20_SPECIFIC_RAW",
+                "is_raw_v22": "True", "v22_name": "Conflicting root", "external_xml_names": "",
+            },
+            {
+                "role": "V22_ROOT", "addr": "0x09500", "bytes": "4",
+                "payload_sha256": "c" * 64, "lock_tier": "DONOR_HYPOTHESIS_ONLY",
+                "is_raw_v22": "True", "v22_name": "Cross-type address", "external_xml_names": "",
+            },
+            {
+                "role": "V22_ROOT", "addr": "0x0A000", "bytes": "8",
+                "payload_sha256": "e" * 64, "lock_tier": "EL19A_OR_MR20_SPECIFIC_RAW",
+                "is_raw_v22": "True", "v22_name": "No counterpart", "external_xml_names": "",
+            },
+            {
+                "role": "V22_ROOT", "addr": "0x09000", "bytes": "8",
+                "payload_sha256": "b" * 64, "lock_tier": "LOCKED_MULTI_KEY_HIGH_CONFIDENCE",
+                "is_raw_v22": "True", "v22_name": "Duplicate donor row", "external_xml_names": "another donor name",
+            },
+        ]
+        provider = {
+            "provider_id": "sh705x.variant_metadata",
+            "availability_state": "available",
+            "reason": "payload loaded from hash-validated sources",
+            "evidence_class": "cross_arch",
+            "source_paths": [
+                "EL19A_V22_541ROM_319XML_TRANSITIVE_LEADS_V1.tsv",
+                "NISSAN_RENAULT_CORPUS_AUTO_DEF_SWEEP_V1.manifest.json",
+            ],
+            "source_hashes": {"lead.tsv": "f" * 64, "manifest.json": "1" * 64},
+            "payload": {
+                "corpus_leads": {
+                    "schema": "nissan-v22-corpus-leads-v1",
+                    "row_count": len(rows),
+                    "rows": rows,
+                    "target_rom_sha256": "a" * 64,
+                    "manifest_sha256": "1" * 64,
+                    "lead_tsv_sha256": "f" * 64,
+                    "evidence_class": "donor",
+                    "is_target_proof": False,
+                    "semantic_equivalence_asserted": False,
+                }
+            },
+        }
+        kwargs = dict(
+            target={"decoded_rom_sha256": "a" * 64},
+            catalogue=catalogue,
+            stages={"scan": {"status": "completed"}},
+            provider_results=[provider],
+        )
+        first = build_run_dossier(**kwargs)
+        second = build_run_dossier(**kwargs)
+        self.assertEqual(first, second)
+
+        reconciliation = first["corpus_lead_reconciliation"]
+        self.assertEqual(reconciliation["row_count"], 6)
+        self.assertEqual(reconciliation["summary"], {
+            "exact_table_matches": 2,
+            "exact_axis_matches": 1,
+            "address_only": 1,
+            "extent_or_payload_conflict": 1,
+            "no_scanner_counterpart": 1,
+        })
+        statuses = [row["join_status"] for row in reconciliation["rows"]]
+        self.assertEqual(statuses, [
+            "EXACT_TARGET_EXTENT_AND_PAYLOAD_MATCH",
+            "EXACT_TARGET_EXTENT_AND_PAYLOAD_MATCH",
+            "EXTENT_OR_PAYLOAD_CONFLICT",
+            "ADDRESS_ONLY",
+            "NO_SCANNER_COUNTERPART",
+            "EXACT_TARGET_EXTENT_AND_PAYLOAD_MATCH",
+        ])
+        for row in reconciliation["rows"]:
+            self.assertEqual(row["evidence_class"], "donor")
+            self.assertFalse(row["is_target_proof"])
+            self.assertFalse(row["semantic_equivalence_asserted"])
+
+        candidate = first["candidate_evidence"][0]
+        self.assertEqual(len(candidate["corpus_lead_evidence"]), 3)
+        self.assertEqual(
+            len(candidate["axis_evidence"][0]["corpus_lead_evidence"]),
+            1,
+        )
+        self.assertEqual(first["summary"]["corpus_lead_row_count"], 6)
+        self.assertEqual(first["summary"]["corpus_lead_join_counts"]["no_scanner_counterpart"], 1)
+
+    def test_corpus_lead_provider_unavailable_is_not_zero_matches(self):
+        provider = {
+            "provider_id": "sh705x.variant_metadata",
+            "availability_state": "unavailable",
+            "reason": "manifest target-ROM SHA-256 does not match scanned target",
+            "evidence_class": "cross_arch",
+            "source_paths": ["EL19A_V22_541ROM_319XML_TRANSITIVE_LEADS_V1.tsv"],
+            "source_hashes": {},
+            "payload": {},
+        }
+        result = build_run_dossier(
+            target={"decoded_rom_sha256": "a" * 64},
+            catalogue=self._catalogue(),
+            stages={"variant_metadata": {"status": "unavailable"}},
+            provider_results=[provider],
+        )
+        self.assertEqual(result["corpus_lead_reconciliation"]["status"], "SOURCE_UNAVAILABLE")
+        self.assertEqual(result["corpus_lead_reconciliation"]["row_count"], 0)
+        self.assertIn("does not match", result["corpus_lead_reconciliation"]["reason"])
+
+    def test_corpus_lead_provider_not_requested_preserves_minimal_dossier_shape(self):
+        result = build_run_dossier(
+            target={"decoded_rom_sha256": "a" * 64},
+            catalogue=self._catalogue(),
+            stages={},
+            provider_results=[{
+                "provider_id": "sh705x.variant_metadata",
+                "availability_state": "not_requested",
+                "reason": "No optional source paths supplied",
+                "evidence_class": "cross_arch",
+                "source_paths": [],
+                "source_hashes": {},
+                "payload": {},
+            }],
+        )
+        self.assertNotIn("corpus_lead_reconciliation", result)
+        self.assertNotIn("corpus_lead_row_count", result["summary"])
+
+
 if __name__ == "__main__":
     unittest.main()
