@@ -118,6 +118,10 @@ def discover_direct_rom_reads(
     unresolved_base_events = 0
     unresolved_index_events = 0
     nonread_events = 0
+    non_rom_memory_events = 0
+    outside_candidate_window_pointer_events = 0
+    non_rom_memory_samples = []
+    outside_window_pointer_samples = []
 
     for seed in selected_seeds:
         entry_pc = seed["function_entry_pc"]
@@ -186,6 +190,42 @@ def discover_direct_rom_reads(
                 or base_origin.startswith("sub@")
                 or base_origin.startswith("mov")
             )
+
+            # Known SH705x high-memory accesses (RAM/MMIO address space)
+            # are not unresolved ROM-reader candidates. Retain bounded samples
+            # and a separate denominator rather than polluting the ROM inventory.
+            if isinstance(base_value, int) and 0xFFFF0000 <= base_value <= 0xFFFFFFFF:
+                non_rom_memory_events += 1
+                if len(non_rom_memory_samples) < 64:
+                    non_rom_memory_samples.append({
+                        "reader_pc": event.get("instruction_pc"),
+                        "base_value": base_value,
+                        "addressing_mode": mode,
+                        "effective_ea": effective_ea,
+                        "width_bytes": event.get("width_bytes"),
+                        "path_state_id": event.get("path_state_id"),
+                    })
+                continue
+
+            # A ROM-derived pointer outside this run's candidate window is a
+            # known out-of-window reference, not an unresolved candidate.
+            if (
+                isinstance(base_value, int)
+                and 0 <= base_value < len(rom)
+                and not base_is_rom
+                and pointer_origin
+            ):
+                outside_candidate_window_pointer_events += 1
+                if len(outside_window_pointer_samples) < 64:
+                    outside_window_pointer_samples.append({
+                        "reader_pc": event.get("instruction_pc"),
+                        "base_value": base_value,
+                        "addressing_mode": mode,
+                        "effective_ea": effective_ea,
+                        "width_bytes": event.get("width_bytes"),
+                        "path_state_id": event.get("path_state_id"),
+                    })
+                continue
 
             if not base_is_rom or not pointer_origin:
                 unresolved_base_events += 1
@@ -342,12 +382,19 @@ def discover_direct_rom_reads(
             "routine_candidate_count": len(ordered_seeds),
             "routine_scanned_count": len(routine_rows),
             "routine_omitted_by_budget": omitted_routines,
+            "max_routines": max_routines,
+            "max_blocks_per_routine": max_blocks_per_routine,
+            "max_instructions_per_block": max_instructions_per_block,
             "routine_failure_count": len(routine_failures),
             "cfg_block_count": total_cfg_blocks,
             "memory_access_event_count": total_memory_events,
             "direct_rom_read_observation_count": direct_count,
             "direct_rom_read_candidate_count": len(normalized_candidates),
             "unresolved_base_or_provenance_count": unresolved_base_events,
+            "non_rom_memory_event_count": non_rom_memory_events,
+            "outside_candidate_window_pointer_event_count": outside_candidate_window_pointer_events,
+            "non_rom_memory_samples": non_rom_memory_samples,
+            "outside_candidate_window_pointer_samples": outside_window_pointer_samples,
             "unresolved_index_count": unresolved_index_events,
             "nonread_access_event_count": nonread_events,
             "unsupported_transition_count": unsupported_total,
