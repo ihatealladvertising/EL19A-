@@ -1,0 +1,36 @@
+{
+  "schema": "mr20-firmware-comparison-artifact-manifest-v1",
+  "repository": "ihatealladvertising/EL19A-",
+  "work_order": "WO90270",
+  "workflow_run_id": 48901711524,
+  "workflow_run_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/48901711524",
+  "artifact_id": 16584113064,
+  "artifact_name": "mr20-firmware-comparison-580f6a48f39133381b115a1aee8d2abc01daa22e",
+  "artifact_sha256": "adc0393dd80717d7e149204bd39d9a96a2bc066d8967e7ea806bddd5f370787c",
+  "artifact_bytes": 9127784,
+  "artifact_source_commit": "325f53bf2f132cc37ec69b7a14d4fbcc8a91ff1a",
+  "branch_head_at_publication": "dd07fb6e765555806069cf6a10a0f2dc25e2e064",
+  "dat_archive_sha256": "b7e9804fe1663486fde61167c6803014c8fbb0116ffe78f05fc65b5115a23c9e",
+  "outputs": {
+    "README.md": {"bytes": 14477, "sha256": "883ed710d290f42580e5e7174a9c01e681f331f12b18791bba39f5c0f3859346"},
+    "rom_inventory.json": {"bytes": 4312470, "sha256": "14f7d49c1a95df23b60596ccf23d78939863a4610abdc3d668d7bb8d68c0bcf4"},
+    "bb13d_9ah3e_diff_runs.tsv": {"bytes": 190558, "sha256": "2852db79293ded9413a6ba3f8dfb59a507b038764b3a7d5edd3782fe8b9268f3"},
+    "canonical_backend_cfg_candidates.tsv": {"bytes": 154532, "sha256": "70ad992a08df71bfb031d2221d1a7d12efd09c2b0977462524f707d802f304d9"},
+    "donor_xml_leads.json": {"bytes": 9738, "sha256": "44f979c11b1742bf906267506ea42e09bcfed52d81918e1158e6610dfc90403c"},
+    "exact_table_payload_matches.tsv": {"bytes": 763173, "sha256": "e0348dbc18ba027ffea62d782e4fd8251ffee23761e7d579a49afc1a40911952"},
+    "function_profile_matches.tsv": {"bytes": 539021, "sha256": "3faac233f711e06ea3266326908bb1081783a4500e91a666becf86578ab48c9e"},
+    "inherited_base_a2l_tables.tsv": {"bytes": 1, "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"},
+    "pairwise_diff_summary.tsv": {"bytes": 12572, "sha256": "cfc4c51f036c9d61ebbb574ba87a288fb1a8d1ac09aa40d79e2729ef67bdc16b"},
+    "six_subsystem_crosswalk.tsv": {"bytes": 6877, "sha256": "747329280d604f2052188ebd6e6ca707fddd5c2f97b93e0fda513298e1d34774"}
+  },
+  "validation": {
+    "mr20_workflow": "success",
+    "mr20_regression_tests": "12 passed",
+    "five_dat_population": "complete: 5/5",
+    "full_scan_images": 9,
+    "pairwise_comparisons": 36,
+    "scanner_regression_workflow": "failed two existing calibration-recognition tests: expected full-geometry source SHA 3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623, observed d1fa12f0fe05bcd25e5b8c316ad2fee464fd3b948282b8cd7633e4011ea3ceb1",
+    "post_artifact_delta": "The EL19A listing-symbol enrichment and report wording corrections were added after the successful artifact run. A fresh artifact from the exact current branch head is required before WO90270 can be closed."
+  },
+  "artifact_retention": "The ZIP includes plaintext application images, ciphertext payload images and two reference ROMs. These remain in the retained workflow artifact and are not committed as new source ROM files."
+}

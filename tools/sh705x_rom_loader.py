@@ -3,14 +3,16 @@
 Shared Read-Only SH705x ROM Container Loader & Nissan Metadata Parser (`tools/sh705x_rom_loader.py`)
 
 Supports `.bin`, `.zip`, `.s19`, Intel `.hex`, Nissan Consult `.dat`
-(`0x8015` Feistel ECB and `%6` 32-byte blocks), and Nissan SH705x WinOLS `.ols`
+(legacy `0x8015`/`%6` plus modern Hitachi ECM-CAN `A1 15` per-file-key Feistel), and Nissan SH705x WinOLS `.ols`
 project wrappers with trailing flat ECU images, while keeping explicit rejection
 diagnostics for UpRev Osiris, non-SH705x WinOLS containers, TCM `0x8019`,
 KWP2000 `0xB8 0x15 0xF1`, and media files.
 """
+import binascii
 import re
 import struct
 import zipfile
+from collections import Counter
 from pathlib import Path
 from typing import List, Optional, Tuple
 
@@ -253,8 +255,270 @@ def _load_dat_percent6(raw: bytes, pos: int) -> bytes:
     return bytes(buf)
 
 
+def _hitachi_ecm_f1(r_word: int, k_hi: int) -> int:
+    a2 = (r_word + k_hi) & 0xFFFF
+    a1 = a2 << 2
+    return ((a1 >> 16) + a1 + a2 - 1) & 0xFFFF
+
+
+def _hitachi_ecm_f2(r_word: int, k_lo: int) -> int:
+    r5 = (r_word + k_lo) & 0xFFFF
+    r6 = r5 << 1
+    r1 = ((r6 >> 16) + r6 + r5 - 1) & 0xFFFF
+    r2 = r1 << 4
+    r5b = ((r2 >> 16) + r2) & 0xFFFF
+    return (r1 ^ r5b) & 0xFFFF
+
+
+def _hitachi_ecm_decrypt_word(word: int, key: int) -> int:
+    k_hi, k_lo = (key >> 16) & 0xFFFF, key & 0xFFFF
+    left, right = (word >> 16) & 0xFFFF, word & 0xFFFF
+    left ^= _hitachi_ecm_f2(right, k_lo)
+    left, right = right, left
+    left ^= _hitachi_ecm_f1(right, k_hi)
+    return (left << 16) | right
+
+
+def _hitachi_ecm_encrypt_word(word: int, key: int) -> int:
+    k_hi, k_lo = (key >> 16) & 0xFFFF, key & 0xFFFF
+    left, right = (word >> 16) & 0xFFFF, word & 0xFFFF
+    left ^= _hitachi_ecm_f1(right, k_hi)
+    left, right = right, left
+    left ^= _hitachi_ecm_f2(right, k_lo)
+    return (left << 16) | right
+
+
+def _hitachi_ecm_decrypt_bytes(payload: bytes, key: int) -> bytes:
+    if len(payload) % 4:
+        raise ValueError("Hitachi ECM-CAN encrypted payload is not 32-bit aligned")
+    out = bytearray(len(payload))
+    for offset in range(0, len(payload), 4):
+        word = int.from_bytes(payload[offset:offset + 4], "big")
+        out[offset:offset + 4] = _hitachi_ecm_decrypt_word(word, key).to_bytes(4, "big")
+    return bytes(out)
+
+
+def _crc16_x25(data: bytes) -> int:
+    crc = 0xFFFF
+    for value in data:
+        crc ^= value
+        for _ in range(8):
+            crc = ((crc >> 1) ^ 0x8408) if (crc & 1) else (crc >> 1)
+    return (crc ^ 0xFFFF) & 0xFFFF
+
+
+def _recover_hitachi_ecm_can_key(frames: list[dict], part_numbers: list[str]) -> tuple[int, dict]:
+    ordered = sorted(frames, key=lambda row: row["address"])
+    tail = ordered[-32:]
+    encrypted_words: Counter[int] = Counter()
+    for frame in tail:
+        payload = frame["payload"]
+        for offset in range(0, len(payload), 4):
+            encrypted_words[int.from_bytes(payload[offset:offset + 4], "big")] += 1
+    if not encrypted_words:
+        raise ValueError("Hitachi ECM-CAN DAT has no encrypted tail words")
+    erased_cipher, erased_count = encrypted_words.most_common(1)[0]
+    if erased_count < 4:
+        raise ValueError(
+            f"Cannot recover Hitachi ECM-CAN Feistel key: most common tail word occurs only {erased_count} times"
+        )
+
+    enc_left, enc_right = (erased_cipher >> 16) & 0xFFFF, erased_cipher & 0xFFFF
+    low_candidates = [
+        key_lo for key_lo in range(0x10000)
+        if (enc_left ^ _hitachi_ecm_f2(enc_right, key_lo)) == 0xFFFF
+    ]
+    target_f1 = enc_right ^ 0xFFFF
+    high_candidates = [
+        key_hi for key_hi in range(0x10000)
+        if _hitachi_ecm_f1(0xFFFF, key_hi) == target_f1
+    ]
+    candidates = [(key_hi << 16) | key_lo for key_hi in high_candidates for key_lo in low_candidates]
+    if not candidates:
+        raise ValueError("No Feistel key candidates map the repeated encrypted tail word to erased 0xFFFFFFFF")
+
+    first_payload = min(frames, key=lambda row: row["address"])["payload"]
+    first_plain_candidates = []
+    for key in candidates:
+        sample = _hitachi_ecm_decrypt_bytes(first_payload[:min(32, len(first_payload))], key)
+        score = 0
+        for part in part_numbers:
+            part_bytes = part.encode("ascii", errors="ignore")
+            if len(part_bytes) >= 6 and part_bytes[:6] in sample:
+                score += 100
+        if len(sample) >= 4 and sample[2:4] == b"\xFF\xFF":
+            score += 20
+        if len(sample) >= 26:
+            score += sum(1 for value in sample[4:26] if 0x30 <= value <= 0x5A)
+        first_plain_candidates.append((score, key, sample))
+    first_plain_candidates.sort(key=lambda row: (row[0], row[1]), reverse=True)
+    best_score = first_plain_candidates[0][0]
+    winners = [row for row in first_plain_candidates if row[0] == best_score]
+    if len(winners) != 1 or best_score <= 0:
+        raise ValueError(
+            f"Ambiguous Hitachi ECM-CAN key recovery: {len(candidates)} candidates, "
+            f"{len(winners)} best-scoring keys with score {best_score}"
+        )
+    _score, selected_key, decoded_header = winners[0]
+    return selected_key, {
+        "encrypted_erased_word": f"0x{erased_cipher:08X}",
+        "encrypted_erased_word_occurrences_in_last_32_frames": erased_count,
+        "key_candidate_count": len(candidates),
+        "selected_key": f"0x{selected_key:08X}",
+        "selected_header_score": best_score,
+        "decrypted_application_header_hex": decoded_header.hex(" "),
+        "decrypted_application_header_ascii": "".join(chr(v) if 32 <= v < 127 else "." for v in decoded_header),
+        "key_selection_basis": "repeated encrypted erased-flash word plus part-number/application-header discriminator",
+    }
+
+
+def load_hitachi_ecm_can_dat(raw: bytes) -> tuple[bytes, dict]:
+    """Decode a modern Hitachi CONSULT-III Plus ECM-CAN DAT (A1 15 / 8B 15 / 80 15).
+
+    The bootloader is not transported in this application reprogramming container.
+    All integrity checks are performed before decrypting application blocks.
+    """
+    header_len, part_len, trailer_len = 37, 15, 4
+    if len(raw) < header_len + trailer_len or raw[:2] != b"\xA1\x15":
+        raise ValueError("Not a modern Hitachi ECM-CAN DAT (expected A1 15 header)")
+    header = raw[:header_len]
+    if (sum(header[:-1]) & 0xFF) != header[-1]:
+        raise ValueError("Hitachi ECM-CAN A1 header sum8 mismatch")
+    software_id = header[12:24].split(b"\x00", 1)[0].decode("ascii", errors="replace").strip()
+    limit = len(raw) - trailer_len
+    frames: list[dict] = []
+    part_numbers: list[str] = []
+    pos = header_len
+    while pos < limit:
+        tag = raw[pos]
+        if tag == 0x8B:
+            if pos + part_len > limit or raw[pos + 1] != 0x15:
+                raise ValueError(f"Invalid Hitachi ECM-CAN part record at 0x{pos:X}")
+            record = raw[pos:pos + part_len]
+            if (sum(record[:-1]) & 0xFF) != record[-1]:
+                raise ValueError(f"Hitachi ECM-CAN part-record sum8 mismatch at 0x{pos:X}")
+            part_number = record[3:14].split(b"\x00", 1)[0].decode("ascii", errors="replace").strip()
+            if part_number:
+                part_numbers.append(part_number)
+            pos += part_len
+            continue
+        if tag == 0x80:
+            if pos + 13 > limit or raw[pos + 1:pos + 6] != b"\x15\xFC\x88\x34\x82":
+                raise ValueError(
+                    f"Unsupported Hitachi ECM-CAN frame prefix at 0x{pos:X}: {raw[pos:pos + 10].hex()}"
+                )
+            address = int.from_bytes(raw[pos + 6:pos + 9], "big")
+            payload_len = raw[pos + 9]
+            frame_len = 10 + payload_len + 3
+            if payload_len == 0 or payload_len % 4 or pos + frame_len > limit:
+                raise ValueError(f"Invalid Hitachi ECM-CAN frame length {payload_len} at 0x{pos:X}")
+            frame = raw[pos:pos + frame_len]
+            stored_crc = frame[-3] | (frame[-2] << 8)
+            calculated_crc = _crc16_x25(frame[4:-3])
+            if stored_crc != calculated_crc:
+                raise ValueError(
+                    f"Hitachi ECM-CAN CRC-16/X.25 mismatch at 0x{pos:X}: "
+                    f"stored 0x{stored_crc:04X}, calculated 0x{calculated_crc:04X}"
+                )
+            if (sum(frame[:-1]) & 0xFF) != frame[-1]:
+                raise ValueError(f"Hitachi ECM-CAN frame sum8 mismatch at 0x{pos:X}")
+            frames.append({
+                "address": address,
+                "payload": frame[10:10 + payload_len],
+                "payload_len": payload_len,
+                "crc16_x25": stored_crc,
+                "sum8": frame[-1],
+                "file_offset": pos,
+            })
+            pos += frame_len
+            continue
+        raise ValueError(f"Unexpected Hitachi ECM-CAN record tag 0x{tag:02X} at 0x{pos:X}")
+
+    if pos != limit:
+        raise ValueError(f"Hitachi ECM-CAN parser stopped at 0x{pos:X}, expected trailer at 0x{limit:X}")
+    if raw[limit:limit + 2] != b"\x00\x00":
+        raise ValueError(f"Unexpected Hitachi ECM-CAN trailer prefix {raw[limit:limit + 2].hex()}")
+    stored_file_crc = int.from_bytes(raw[-2:], "big")
+    calculated_file_crc = binascii.crc_hqx(raw[:-2], 0)
+    if stored_file_crc != calculated_file_crc:
+        raise ValueError(
+            f"Hitachi ECM-CAN file CRC-16/XMODEM mismatch: stored 0x{stored_file_crc:04X}, "
+            f"calculated 0x{calculated_file_crc:04X}"
+        )
+    if not frames:
+        raise ValueError("Hitachi ECM-CAN DAT contains no application data frames")
+
+    ordered = sorted(frames, key=lambda row: row["address"])
+    start_address = min(row["address"] for row in ordered)
+    end_address = max(row["address"] + row["payload_len"] for row in ordered)
+    gaps, overlaps, conflicting_overlaps = 0, 0, 0
+    cursor = start_address
+    for frame in ordered:
+        address, end = frame["address"], frame["address"] + frame["payload_len"]
+        if address > cursor:
+            gaps += 1
+        elif address < cursor:
+            overlaps += 1
+        cursor = max(cursor, end)
+    if gaps or overlaps:
+        raise ValueError(
+            f"Hitachi ECM-CAN application records are not a contiguous non-overlapping image: "
+            f"gaps={gaps}, overlaps={overlaps}"
+        )
+
+    key, key_meta = _recover_hitachi_ecm_can_key(frames, part_numbers)
+    image = bytearray(b"\xFF" * end_address)
+    for frame in ordered:
+        plain = _hitachi_ecm_decrypt_bytes(frame["payload"], key)
+        address = frame["address"]
+        image[address:address + len(plain)] = plain
+    image_bytes = bytes(image)
+    decrypted_tail_words = sum(
+        1
+        for frame in ordered[-32:]
+        for offset in range(0, len(frame["payload"]), 4)
+        if int.from_bytes(_hitachi_ecm_decrypt_bytes(frame["payload"][offset:offset + 4], key), "big") == 0xFFFFFFFF
+    )
+    application_header = image_bytes[start_address:min(start_address + 32, len(image_bytes))]
+    header_ascii = "".join(chr(v) if 32 <= v < 127 else "." for v in application_header)
+    if b"DATABASE" not in image_bytes or (b"SH7058" not in image_bytes and b"SH7059" not in image_bytes):
+        raise ValueError("Decrypted Hitachi ECM-CAN image lacks both DATABASE and SH705x CPU metadata sanity markers")
+    return image_bytes, {
+        "container_format": "HITACHI_ECM_CAN_A1_15",
+        "software_id": software_id,
+        "part_numbers": part_numbers,
+        "header_sha256": __import__("hashlib").sha256(header).hexdigest(),
+        "header_sum8_valid": True,
+        "part_record_count": len(part_numbers),
+        "frame_count": len(frames),
+        "frame_payload_lengths": dict(Counter(row["payload_len"] for row in frames)),
+        "frame_crc16_x25_all_valid": True,
+        "frame_sum8_all_valid": True,
+        "file_trailer_prefix": "0000",
+        "file_crc16_xmodem_stored": f"0x{stored_file_crc:04X}",
+        "file_crc16_xmodem_calculated": f"0x{calculated_file_crc:04X}",
+        "file_crc16_xmodem_valid": True,
+        "first_payload_address": start_address,
+        "last_payload_end_exclusive": end_address,
+        "payload_bytes": sum(row["payload_len"] for row in frames),
+        "payload_gaps": gaps,
+        "payload_overlaps": overlaps,
+        "decrypted_erased_words_in_last_32_frames": decrypted_tail_words,
+        "bootloader_transported": False,
+        "bootloader_interpretation": "not present in this application reprogramming transfer; 0x00000..start_address is padded with FF for analysis only",
+        **key_meta,
+        "application_header_hex": application_header.hex(" "),
+        "application_header_ascii": header_ascii,
+        "plaintext_image_sha256": __import__("hashlib").sha256(image_bytes).hexdigest(),
+        "plaintext_image_bytes": len(image_bytes),
+        "plaintext_database_cpu_marker_present": b"SH7058" in image_bytes or b"SH7059" in image_bytes,
+    }
+
+
 def load_dat_bytes(raw: bytes) -> bytes:
     """Unpack and decrypt a Nissan Consult .dat reprogramming container into a raw SH705x image."""
+    if raw.startswith(b"\xA1\x15"):
+        return load_hitachi_ecm_can_dat(raw)[0]
     pos_ecu = raw.find(b"\x80\x15\xfc", 0, 0x200)
     if pos_ecu != -1:
         pos = pos_ecu
