@@ -412,6 +412,76 @@ jobs:
           path: ${{ runner.temp }}/el19a-corpus-enabled-scan/
           if-no-files-found: ignore
           retention-days: 30
+      - name: Run pinned EL19A opt-in helper CFG scan
+        run: |
+          set -euo pipefail
+          CFG_SCAN_DIR="${RUNNER_TEMP}/el19a-helper-cfg-scan"
+          python3 tools/context_aware_scantool.py \
+            --rom "VERSA f501.bin" \
+            --out-dir "$CFG_SCAN_DIR" \
+            --profile SH7058 \
+            --helper-call-flow-mode cfg
+          python3 - "$CFG_SCAN_DIR/scan_export.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1], "r", encoding="utf-8") as stream:
+              scan = json.load(stream)
+          calls = scan.get("calls") or []
+          def arg(call, reg):
+              return ((call.get("raw_registers") or {}).get(reg) or {}).get("value")
+          index = {}
+          for call in calls:
+              index.setdefault((call.get("call_pc"), arg(call, "r4")), []).append(call)
+          required = {
+              (0xAE928, 0x0AF72),
+              (0x44268, 0x0E848),
+              (0x44268, 0x0E858),
+              (0x6F784, 0x10226),
+              (0x6F784, 0x10CE2),
+              (0x6F936, 0x12A6E),
+              (0x6F936, 0x12D38),
+              (0x701BA, 0x12B3E),
+              (0x6BB40, 0x0C956),
+              (0x66E3C, 0x0D656),
+              (0x69CC4, 0x119C4),
+              (0x67DE8, 0x123C4),
+              (0x6AA5A, 0x10D1A),
+              (0x6FC98, 0x10D7A),
+          }
+          missing = sorted(required - set(index))
+          assert not missing, {"missing_call_events": [(hex(pc), hex(r4)) for pc, r4 in missing]}
+          assert any(
+              call.get("call_pc") == 0x6FC98 and call.get("axis1") == 0x1005E
+              for call in calls
+          ), "missing explicit axis 0x1005E at call 0x6FC98"
+          assert any(
+              call.get("call_pc") == 0xAE928
+              and arg(call, "r5") == 0x0F4AE
+              and arg(call, "r6") == 0x0F50A
+              for call in calls
+          ), "missing AF72 axis arguments at 0xAE928"
+          assert all(call.get("call_event_id") for call in calls), "CFG event identity missing"
+          print(json.dumps({
+              "mode": "cfg",
+              "call_event_count": len(calls),
+              "unique_call_pcs": len({call.get("call_pc") for call in calls}),
+              "required_events": len(required),
+              "sub23170_profile_present": any(
+                  helper.get("address") == 0x23170 for helper in scan.get("helpers", [])
+              ),
+              "cfg_truncation_counts": {
+                  state: sum(1 for call in calls if call.get("cfg_truncation_status") == state)
+                  for state in ("BOUNDED_COMPLETE", "TRUNCATED")
+              },
+          }, indent=2, sort_keys=True))
+          PY
+      - name: Upload EL19A opt-in helper CFG scan
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-opt-in-helper-cfg-scan-${{ github.sha }}
+          path: ${{ runner.temp }}/el19a-helper-cfg-scan/
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Run calibration recognition and evolution focused tests
         run: python3 -m unittest -v tests/test_calibration_recognition.py
       - name: Run context-aware scanner focused tests
