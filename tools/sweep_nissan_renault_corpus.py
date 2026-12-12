@@ -58,6 +58,7 @@ from romraider_ref_index import parse_a2l_bytes_relational  # noqa: E402
 from export_m4r_relational_a2l import extract_symbol_raw  # noqa: E402
 
 SCHEMA = "nissan-renault-corpus-sweep-v1"
+TOOL_VERSION = "1.0.0"
 
 FULL_GEOM_GZ = ROOT / "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz"
 XML_ZIPS = (
@@ -124,7 +125,13 @@ def build_sweep_manifest(
     source_paths = [
         target_path, v22_path, FULL_GEOM_GZ, *XML_ZIPS, REN_ZIP, M4R_A2L,
         JUKE_LEADS_TSV, ATLAS_TSV, ROOT / "EVIDENCE/mr18bin.zip",
+        ROOT / "tools/analyze_el19a_loop_closures.py",
+        ROOT / "tools/romraider_ref_index.py",
+        ROOT / "tools/export_m4r_relational_a2l.py",
+        ROOT / "tools/sh705x_rom_loader.py",
     ]
+    # The XML index also consumes loose top-level EVIDENCE/*.xml documents.
+    source_paths.extend(sorted((ROOT / "EVIDENCE").glob("*.xml")))
     for _rom_id, _role, _cohort, raw_path in EXTENDED_SH705X_SPECS:
         member = raw_path.split("!", 1)[0]
         candidate = ROOT / member
@@ -157,7 +164,17 @@ def build_sweep_manifest(
     ]
     return {
         "schema": "nissan-corpus-auto-def-sweep-manifest-v1",
+        "tool_version": TOOL_VERSION,
         "tool": _manifest_path_record(Path(__file__), required=True),
+        "tool_dependencies": [
+            _manifest_path_record(ROOT / relative, required=True)
+            for relative in (
+                "tools/analyze_el19a_loop_closures.py",
+                "tools/romraider_ref_index.py",
+                "tools/export_m4r_relational_a2l.py",
+                "tools/sh705x_rom_loader.py",
+            )
+        ],
         "target": {
             **_manifest_path_record(target_path, required=True),
             "decoded_rom_sha256": _sha256(target_path.read_bytes()),
