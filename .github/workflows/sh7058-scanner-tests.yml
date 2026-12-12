@@ -346,7 +346,7 @@ jobs:
         run: python3 -m unittest -v tests/test_el19a_release_v16.py
       - name: Run corpus-lead scanner integration focused tests
         run: |
-          python3 -m unittest -v tests/test_evidence_providers.py tests/test_context_scan.py
+          python3 -m unittest -v tests/test_evidence_providers.py tests/test_context_scan.py tests/test_context_aware_scantool.py
           python3 -m unittest -v tools/test_sweep_nissan_renault_corpus.py
       - name: Run pinned EL19A sweep-to-scanner corpus integration
         env:
