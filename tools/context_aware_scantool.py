@@ -481,8 +481,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
         def _scan():
             helpers = discover_helpers(target_rom)
-            calls = extract_calls(target_rom, helpers, flow_mode=args.helper_call_flow_mode)
-            scan_doc = build_scan_export(str(target_path), target_rom, helpers, calls)
+            cfg_coverage = [] if args.helper_call_flow_mode == "cfg" else None
+            calls = extract_calls(
+                target_rom, helpers, flow_mode=args.helper_call_flow_mode,
+                cfg_coverage_out=cfg_coverage,
+            )
+            scan_doc = build_scan_export(
+                str(target_path), target_rom, helpers, calls,
+                cfg_coverage=cfg_coverage,
+            )
             scan_path = out_dir / "scan_export.json"
             artifacts.append(atomic_write_json(scan_path, scan_doc))
             stages["scan"] = {
@@ -492,6 +499,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "call_count": len(scan_doc.get("calls") or []),
                 "resolved_call_count": (scan_doc.get("summary") or {}).get("resolved_call_count", 0),
                 "unresolved_call_count": (scan_doc.get("summary") or {}).get("unresolved_call_count", 0),
+                "cfg_function_count": (scan_doc.get("cfg_coverage") or {}).get("function_count"),
+                "cfg_function_counts_by_status": (scan_doc.get("cfg_coverage") or {}).get("function_counts_by_status"),
+                "cfg_termination_counts": (scan_doc.get("cfg_coverage") or {}).get("termination_counts"),
             }
             cat = to_per_address_catalogue(
                 scan_doc,
