@@ -73,3 +73,14 @@ In `sub_35F38`, both reads (`0x35F6C`, `0x35F8A`) and the later writeback (`0x35
 Keep the two OBD distance accumulator writers separate: `sub_3661A` writes `FFFFA34C` (PID 0x31); `sub_361D0` writes `FFFFA36C` (+0x20, PID 0x21). No physical VSS/odometer label is promoted.
 
 Full derivation: `EVIDENCE/EL19A_WO90271_SERVICE_RECORD_DISTANCE_INDEXED_TRACE_V1.md`. RECORD_ONLY; no calibration/ROM changes.
+
+
+## Service-source writer residual and FFFF3348 state audit — 2026-12-12
+
+The corrected resolved-address indexes show no actual resolved EA overlap with service-pair bytes `FFFF2FE3/2FE4`, `FFFF3029/302A`, or `FFFF30BB/30BC`. The apparent `sub_64D3A` pair-B overlap at `FFFF3028` in the older EADICT is invalidated by the opcode-checked WO65803 correction: both accesses resolve to `FFFF2F94`.
+
+Literal offset lookalikes were checked against their actual bases: `+0xE3` uses GBR `FFFF3614` or `FFFF34C1`; `+0x129/+0x12A` examples use `FFFFB4A8`; and `sub_B1CA4` reads the `+0x1BB/+0x1BC` service pair. These do not supply upstream writes to the target pairs.
+
+The writer census is still open: the separate unresolved snapshots preserve 252 EADICT indexed-store candidates and 397 WO65118 indexed store sites labelled with base `FFFF2F00`; these populations are not additive. The B-family sites examined in the report resolve to other offsets. Do not claim global writer exclusion.
+
+For `FFFF3348`, the explicit `FFFF2F00+0x448` accesses remain the two reads and one write in `sub_35F38`; the other `0x448` references use `FFFF1054`. Its initialization and unmodeled dynamic/copy writers remain unresolved. Full bounded audit: `EVIDENCE/EL19A_WO90271_SERVICE_SOURCE_WRITER_AUDIT_V1.md`. RECORD_ONLY; no physical VSS/odometer label or cadence is asserted.
