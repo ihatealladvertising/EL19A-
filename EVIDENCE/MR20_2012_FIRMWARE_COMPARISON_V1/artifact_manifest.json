@@ -12,7 +12,7 @@
   "branch_head_at_publication": "dd07fb6e765555806069cf6a10a0f2dc25e2e064",
   "dat_archive_sha256": "b7e9804fe1663486fde61167c6803014c8fbb0116ffe78f05fc65b5115a23c9e",
   "outputs": {
-    "README.md": {"bytes": 14477, "sha256": "adc0393dd80717d7e149204bd39d9a96a2bc066d8967e7ea806bddd5f370787c"},
+    "README.md": {"bytes": 14477, "sha256": "883ed710d290f42580e5e7174a9c01e681f331f12b18791bba39f5c0f3859346"},
     "rom_inventory.json": {"bytes": 4312470, "sha256": "14f7d49c1a95df23b60596ccf23d78939863a4610abdc3d668d7bb8d68c0bcf4"},
     "bb13d_9ah3e_diff_runs.tsv": {"bytes": 190558, "sha256": "2852db79293ded9413a6ba3f8dfb59a507b038764b3a7d5edd3782fe8b9268f3"},
     "canonical_backend_cfg_candidates.tsv": {"bytes": 154532, "sha256": "70ad992a08df71bfb031d2221d1a7d12efd09c2b0977462524f707d802f304d9"},
