@@ -13,11 +13,11 @@ def put32(buf, pc, value):
 
 
 class SH705xDirectROMReadTests(unittest.TestCase):
-    def _synthetic_rom(self, *, known_index=False):
+    def _synthetic_rom(self, *, index_value=None):
         rom = bytearray(b"\x00\x09" * (0x200 // 2))
         put16(rom, 0x00, 0x4F22)  # common prologue seed
-        if known_index:
-            put16(rom, 0x02, 0xE003)  # mov #3,r0
+        if index_value is not None:
+            put16(rom, 0x02, 0xE000 | (int(index_value) & 0xFF))  # mov #imm,r0
         # mov.l @(14,pc),r4; the aligned literal at 0x40 contains the data base.
         put16(rom, 0x04, 0xD40E)
         # mov.b @(r0,r4),r5; direct indexed read through the pool-derived pointer.
@@ -28,7 +28,7 @@ class SH705xDirectROMReadTests(unittest.TestCase):
         return bytes(rom)
 
     def test_pool_derived_indexed_read_is_a_separate_direct_candidate(self):
-        rom = self._synthetic_rom(known_index=True)
+        rom = self._synthetic_rom(index_value=3)
         result = discover_direct_rom_reads(
             rom,
             code_start=0,
