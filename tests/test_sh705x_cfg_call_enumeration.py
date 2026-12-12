@@ -306,5 +306,60 @@ class SH705xCfgCallEnumerationTests(unittest.TestCase):
         self.assertEqual(calls[0]["kind"], "2D_AXIS")
 
 
+    def test_cfg_coverage_records_unsupported_computed_jump(self):
+        rom = self._rom()
+        # R13 receives an out-of-routine computed destination; R12 holds the
+        # helper pointer so this literal also seeds the local function.
+        self._put16(rom, 0x0100, 0xDD0F)  # MOV.L literal, R13 -> 0x0140
+        self._put16(rom, 0x0102, 0xDC10)  # MOV.L literal, R12 -> 0x0144
+        self._put16(rom, 0x0104, 0x4D2B)  # JMP @R13 (unsupported computed jump)
+        self._put16(rom, 0x0106, 0x0009)
+        self._put32(rom, 0x0140, 0x00010200)
+        self._put32(rom, 0x0144, self.helper.addr)
+
+        coverage = []
+        calls = extract_helper_calls_cfg(
+            bytes(rom), {self.helper.addr: self.helper}, 0x0100, self.policy,
+            coverage_out=coverage,
+        )
+        self.assertEqual(calls, [])
+        self.assertEqual(len(coverage), 1)
+        row = coverage[0]
+        self.assertEqual(row["coverage_status"], "PARTIAL_UNSUPPORTED")
+        self.assertEqual(row["termination_counts"]["computed_jump_unsupported"], 1)
+        sample = row["termination_samples"]["computed_jump_unsupported"][0]
+        self.assertEqual(sample["pc"], 0x0104)
+        self.assertEqual(sample["computed_target"], 0x00010200)
+
+    def test_cfg_coverage_separates_instruction_and_state_budget_exits(self):
+        rom = self._rom()
+        self._put16(rom, 0x0100, 0xDD0F)  # helper pointer from literal pool
+        self._put16(rom, 0x0102, 0x4D0B)  # JSR @R13
+        self._put16(rom, 0x0104, 0x0009)
+        for pc in range(0x0106, 0x0120, 2):
+            self._put16(rom, pc, 0x0009)
+        self._put16(rom, 0x0120, 0x000B)
+        self._put16(rom, 0x0122, 0x0009)
+        self._put32(rom, 0x0140, self.helper.addr)
+
+        instruction_coverage = []
+        calls = extract_helper_calls_cfg(
+            bytes(rom), {self.helper.addr: self.helper}, 0x0100, self.policy,
+            max_instructions_per_path=4, coverage_out=instruction_coverage,
+        )
+        self.assertTrue(any(call["call_pc"] == 0x0102 for call in calls))
+        self.assertEqual(
+            instruction_coverage[0]["termination_counts"]["instruction_budget_exhausted"], 1
+        )
+        self.assertEqual(instruction_coverage[0]["coverage_status"], "TRUNCATED")
+
+        state_coverage = []
+        extract_helper_calls_cfg(
+            bytes(rom), {self.helper.addr: self.helper}, 0x0100, self.policy,
+            max_states=1, coverage_out=state_coverage,
+        )
+        self.assertEqual(state_coverage[0]["termination_counts"]["state_budget_exhausted"], 1)
+        self.assertEqual(state_coverage[0]["coverage_status"], "TRUNCATED")
+
 if __name__ == "__main__":
     unittest.main()
