@@ -344,6 +344,10 @@ jobs:
         run: python3 tools/validate_el19a_release.py
       - name: Run EL19A v16 release validator tests
         run: python3 -m unittest -v tests/test_el19a_release_v16.py
+      - name: Run corpus-lead scanner integration focused tests
+        run: |
+          python3 -m unittest -v tests/test_evidence_providers.py tests/test_context_scan.py
+          python3 -m unittest -v tools/test_sweep_nissan_renault_corpus.py
       - name: Run calibration recognition and evolution focused tests
         run: python3 -m unittest -v tests/test_calibration_recognition.py
       - name: Run context-aware scanner focused tests
