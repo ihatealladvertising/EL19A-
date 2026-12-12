@@ -26,7 +26,7 @@ PATH_COLUMNS = {
 
 def git_blob_sha1(data: bytes) -> str:
     """Return the exact Git blob SHA-1 (header plus content), not a file SHA-1."""
-    header = f"blob {len(data)}\\0".encode("ascii")
+    header = f"blob {len(data)}\0".encode("ascii")
     return hashlib.sha1(header + data).hexdigest()
 
 
@@ -40,7 +40,7 @@ def _read_pinned_tsv(path: str | Path, expected_blob_sha1: str, required_columns
             f"Git blob SHA-1 mismatch for {source.name}: expected {expected!r}, observed {observed}"
         )
     text = raw.decode("utf-8-sig")
-    rows = list(csv.DictReader(text.splitlines(), delimiter="\\t"))
+    rows = list(csv.DictReader(text.splitlines(), delimiter="\t"))
     if not rows:
         raise ValueError(f"{source.name} has no data rows")
     missing = required_columns - set(rows[0])
