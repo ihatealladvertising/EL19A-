@@ -408,7 +408,7 @@
       "family_index_full_geometry_sha256": "d1fa12f0fe05bcd25e5b8c316ad2fee464fd3b948282b8cd7633e4011ea3ceb1",
       "family_index_xml_crosswalk_sha256": "6390a5a415ff1eda54e6ee51de606cfcdb934c2fe685983c0eb2a1cae11d921e",
       "family_run_summary_path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/run_summary.json",
-      "family_run_summary_sha256": "85076b800baf5722dba0783c33dac2e3aac579ede211e4eedd1112f539626646",
+      "family_run_summary_sha256": "6fd0a3413829999f0607edec0e1cbee64aa9524145ff9d1a968ae925c87429c1",
       "linked_decoded_images": 0,
       "local_direct_extracted_rows": 0,
       "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz",
