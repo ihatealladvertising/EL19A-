@@ -1081,3 +1081,25 @@ No work-order lifecycle, lane ownership/FIFO, Findings, XML, scope matrix, calib
 **Preservation:** No ROM, LST, A2L, V22 or other calibration XML, Findings, workbook, or tune-value changes. WO90271–WO90278, WO90232, WO90258 and WO90265 remain untouched and retain subsystem/query ownership. The V2 corpus matches, donor evidence boundary and physical-unit policy remain unchanged. The focused manifest-backed scanner acceptance from workflow run `49000104956` passed; the known unrelated full-geometry SHA mismatch in the broader calibration-recognition step remains unwaived.
 
 **Current state:** UNLOCKED.
+
+
+## 2026-12-12 checkpoint — WO90282 direct-reader discovery acceptance
+
+**Integrator:** ChatGPT — WO90282.  
+**Gate:** UNLOCKED. Additive RECORD_ONLY scanner evidence; no calibration-definition edits.
+
+**WO90282 — CLOSED, BOUNDED COMPLETE.** Implemented the separate path-aware direct-ROM-read discovery layer, pinned EL19A audit import, and unified address/evidence catalogue. Existing helper `candidates`, `observations` and `axes` outputs are preserved; direct candidates/observations remain a distinct class. Same-start links and overlaps are explicit and do not merge objects.
+
+**Focused scanner acceptance:** workflow `49013526254`, step “Compile and run SH-2 helper, memory-access and direct-reader regressions” PASSED. The overall scanner workflow remains red at the separate calibration-recognition/evolution test step; the later MR20 comparison and artifact upload steps succeeded. This external failure is not treated as a WO90282 failure.
+
+**Qashqai live pilot:** standalone MR20 comparison workflow `49013526204` SUCCESS. Decoded SHA-256 `6c8073482993f55cb9821b94be08b95cd8d2a53243db79c018ced6b61f8448d2`; FID `1TRKH1HN6`; CPU `SH705828N`. User-supplied calibration-object candidate window `[0x08200,0x19260)` was recorded separately from valid checksum `cal16` coverage `[0x08200,0x20000)`. All 1,776 seeded routines were scanned within budget; output includes 1,740 grouped direct-reader candidates, 8,221 resolved direct-read observations (722 indexed), 25,326 unresolved base/provenance events, 353 unresolved indices, 17,609 known non-ROM high-memory reads excluded from ROM candidates, 12 out-of-window ROM pointers, 245 unsupported CFG transitions and 4,578 unknown transitions. These counts are bounded evidence, not a whole-image completeness claim.
+
+**Published and read back:**
+- `EVIDENCE/SH7058_DIRECT_READER_QASHQAI_PILOT_V1.md` — blob `d13d56486a692f3810707dbac3f4aa535f5fd761`.
+- `EVIDENCE/SH7058_DIRECT_READER_QASHQAI_PILOT_V1.json` — blob `631a79110d8de50e899324a0d8fce28ce666c38e`.
+- Actions artifact `16633553377`, SHA-256 `27a0fd1577091d250a477d42b1bd771401783740c372bcd510d6e1e01c221074`; full direct-reader discovery and both unified catalogues fetched from the artifact and inspected.
+- EL19A WO70090 audit pins: object TSV Git blob SHA-1 `1b14867232f4479c3318b7f923ed117eed1513de`; paths TSV Git blob SHA-1 `b1ccf6e2cb6b2f2fe0ac746bae00678474777cd8`; target and Stage-16 LST SHA-256s remain pinned. Twelve audited objects and eleven reader paths were imported; no fresh EL19A reader census was performed.
+
+**Protection:** no ROM, LST, A2L, calibration XML/V22, Findings, workbook or tune values changed. WO90258, WO90270, WO90232, WO90262 and other active target-reader/consumer scopes were not modified. No physical semantics, scaling, axes or donor claims were promoted.
+
+**Next:** Stage 3 is `CONTROL/WO90283.md` (OPEN) — per-ROM boundary evidence and normalized address maps. Stage 4 query/branch/consumer correlation remains the later successor.
