@@ -63,13 +63,13 @@ jobs:
           for kind, count in expected.items():
               assert counts["symbols_by_record_kind"].get(kind, 0) == count, (kind, counts["symbols_by_record_kind"])
           assert counts["compu_methods"] == 849
-          # Eight raw declarations are preserved; the canonical parser's unique-name
-          # dictionary contains seven entries because one declaration name is repeated.
+          # All eight raw layout declarations are retained, including the two
+          # whitespace-variant AXIS_PTS layouts that the shared generic iterator misses.
           assert counts["record_layout_declarations"] == 8, counts
-          assert counts["record_layout_unique_declaration_names"] == 7, counts
-          assert len(counts["record_layout_duplicate_declarations"]) == 1, counts
-          assert sum(counts["record_layout_duplicate_declarations"].values()) == 2, counts
-          assert counts["record_layouts"] == 7, counts
+          assert counts["record_layout_unique_declaration_names"] == 8, counts
+          assert counts["record_layout_duplicate_declarations"] == {}, counts
+          assert counts["record_layouts"] == 8, counts
+          assert "REC_AXIS_UWORD" in counts["record_layout_declaration_names"], counts
           assert counts["functions"] == 366
           assert counts["axis_descr"] == 564
           print(json.dumps({
