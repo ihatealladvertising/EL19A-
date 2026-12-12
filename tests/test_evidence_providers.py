@@ -211,6 +211,88 @@ class Wo70076EvidenceProviderTests(unittest.TestCase):
         self.assertIn("sh705x.variant_metadata", json_text)
         self.assertIn("available", json_text)
 
+    def _write_corpus_provider_inputs(self, directory: Path) -> tuple[Path, Path, dict[str, str], str]:
+        target_sha = "a" * 64
+        lead_path = directory / "EL19A_V22_541ROM_319XML_TRANSITIVE_LEADS_V1.tsv"
+        lead_path.write_text(
+            "role\taddr\tbytes\tpayload_sha256\tlock_tier\tis_raw_v22\tv22_name\texternal_xml_names\n"
+            "V22_ROOT\t0x09000\t8\t" + "b" * 64 + "\tLOCKED_MULTI_KEY_HIGH_CONFIDENCE\tTrue\tRaw table\tExternal name\n",
+            encoding="utf-8",
+        )
+        manifest_path = directory / "NISSAN_RENAULT_CORPUS_AUTO_DEF_SWEEP_V1.manifest.json"
+        manifest = {
+            "schema": "nissan-corpus-auto-def-sweep-manifest-v1",
+            "target": {"decoded_rom_sha256": target_sha},
+            "outputs": [{
+                "path": lead_path.name,
+                "sha256": hashlib.sha256(lead_path.read_bytes()).hexdigest(),
+            }],
+            "evidence_policy": {
+                "target_proof": False,
+                "semantic_equivalence_asserted": False,
+            },
+        }
+        manifest_path.write_text(json.dumps(manifest, sort_keys=True), encoding="utf-8")
+        pins = {
+            lead_path.name: file_sha256(str(lead_path)),
+            manifest_path.name: file_sha256(str(manifest_path)),
+        }
+        return lead_path, manifest_path, pins, target_sha
+
+    def test_variant_provider_loads_all_hash_pinned_corpus_rows(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as directory:
+            lead, manifest, pins, target_sha = self._write_corpus_provider_inputs(Path(directory))
+            provider = VariantProvider(
+                source_paths=[lead, manifest],
+                expected_hashes=pins,
+                target_sha256=target_sha,
+            )
+            result = provider.fetch()
+            self.assertEqual(result.availability_state, AVAILABLE, result.reason)
+            bundle = result.payload["corpus_leads"]
+            self.assertEqual(bundle["row_count"], 1)
+            self.assertEqual(bundle["rows"][0]["addr"], "0x09000")
+            self.assertEqual(bundle["target_rom_sha256"], target_sha)
+            self.assertFalse(bundle["is_target_proof"])
+            self.assertFalse(bundle["semantic_equivalence_asserted"])
+
+    def test_variant_provider_rejects_corpus_manifest_for_other_target(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as directory:
+            lead, manifest, pins, target_sha = self._write_corpus_provider_inputs(Path(directory))
+            provider = VariantProvider(
+                source_paths=[lead, manifest],
+                expected_hashes=pins,
+                target_sha256="c" * 64,
+            )
+            result = provider.fetch()
+            self.assertEqual(result.availability_state, UNAVAILABLE)
+            self.assertIn("does not match scanned target", result.reason)
+
+    def test_variant_provider_requires_corpus_manifest_and_source_pins(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as directory:
+            lead, manifest, pins, target_sha = self._write_corpus_provider_inputs(Path(directory))
+            no_manifest = VariantProvider(
+                source_paths=[lead],
+                expected_hashes={lead.name: pins[lead.name]},
+                target_sha256=target_sha,
+            ).fetch()
+            self.assertEqual(no_manifest.availability_state, UNAVAILABLE)
+            self.assertIn("requires its sweep provenance manifest", no_manifest.reason)
+
+            no_manifest_pin = VariantProvider(
+                source_paths=[lead, manifest],
+                expected_hashes={lead.name: pins[lead.name]},
+                target_sha256=target_sha,
+            ).fetch()
+            self.assertEqual(no_manifest_pin.availability_state, UNAVAILABLE)
+            self.assertIn("both require --expected-variant-hash pins", no_manifest_pin.reason)
+
     # --- ReaderTraceProvider ---
 
     def test_reader_trace_available_with_valid_sources(self):
