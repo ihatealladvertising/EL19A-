@@ -17,6 +17,10 @@ OBJECT_COLUMNS = {
     "reader_paths", "index_or_axis_contract", "observed_target_payload",
     "software_disposition", "confidence", "unresolved_boundary",
 }
+TARGET_DECODED_ROM_SHA256 = "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+TARGET_STAGE16_LST_SHA256 = "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549"
+
+
 PATH_COLUMNS = {
     "path_id", "object_id", "reader_pc_or_block", "routine_or_block",
     "pointer_or_base", "instruction_and_offset", "index_or_query",
@@ -86,8 +90,11 @@ def load_direct_reader_audit(
     *,
     expected_object_blob_sha1: str,
     expected_paths_blob_sha1: str,
+    expected_target_decoded_rom_sha256: str,
 ) -> dict:
-    """Validate the two immutable WO70090 TSVs and return attributed audit objects."""
+    """Validate WO70090 TSVs and bind them to their original EL19A target identity."""
+    if str(expected_target_decoded_rom_sha256 or "").lower() != TARGET_DECODED_ROM_SHA256:
+        raise ValueError("WO70090 direct-reader audit target ROM SHA-256 does not match its pinned EL19A identity")
     object_source = _read_pinned_tsv(
         object_register_path, expected_object_blob_sha1, OBJECT_COLUMNS
     )
@@ -197,5 +204,9 @@ def load_direct_reader_audit(
         "objects": object_rows,
         "reader_paths": path_rows,
         "regression_examples": regression_examples,
+        "target_identity": {
+            "decoded_rom_sha256": TARGET_DECODED_ROM_SHA256,
+            "stage16_lst_sha256": TARGET_STAGE16_LST_SHA256,
+        },
         "promotion_performed": False,
     }
