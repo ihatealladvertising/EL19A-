@@ -48,8 +48,10 @@ class ContextScanCompositionTests(unittest.TestCase):
             ],
             "axes": [{
                 "axis_id": "axis:09500:uint8:4", "address": 0x09500,
-                "address_hex": "0x09500", "type": "uint8", "count": 4,
-                "payload_sha256": "c" * 64, "consumer_tables": [0x09000],
+                "address_hex": "0x09500", "address_space": "file_offset",
+                "end_exclusive": 0x09504, "type": "uint8", "axis_type": "uint8", "count": 4,
+                "payload_sha256": "c" * 64, "sha256": "c" * 64,
+                "consumer_tables": [0x09000],
             }],
         }
 
