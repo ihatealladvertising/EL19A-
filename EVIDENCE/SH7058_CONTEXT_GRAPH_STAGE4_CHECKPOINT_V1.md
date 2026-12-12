@@ -53,3 +53,7 @@ The seven-row callsite matrix and fourteen-row axis/query matrix were regenerate
 The deterministic local rebuild produced 102,560 graph nodes and 95,744 edges, with zero validator errors. The 13 focused graph tests pass. The seven graph output files and build sources have been bundled for review; the local bundle SHA-256 is `1dd227b534bf35c37a6dc8b76571e4d41595e63119e118816e9b66f45c06fa75`.
 
 This checkpoint report is committed to `main`. The generated graph bundle and Stage-4 implementation/matrix-builder source have **not yet been integrated as repository files or rerun through a new main-branch workflow**. The A2L relational parser is available in the repository, but the V6 raw A2L has not yet been parsed into this local graph run; its independently paired HEX remains external to all three Stage-4 images. Therefore this is a bounded Stage-4 validation checkpoint, not WO90284 completion.
+
+## Package hash correction — 2026-12-12
+
+The review ZIP was rebuilt after correcting the optional A2L reporting branch. The prior bundle hash in the initial checkpoint paragraph is superseded by **SHA-256 `73b7e14c6608097fb2080240b0d90a2ba38aabf524b7a6ed67923b69c3aea84c`**. The rebuilt bundle includes the latest graph source, 13-test suite, matrix generator, exact matrices and the previously validated graph outputs. Focused tests pass 13/13; both generated matrices compare byte-for-byte with the pinned copies. The graph output itself remains the no-raw-A2L run described above.
