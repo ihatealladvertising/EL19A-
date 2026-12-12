@@ -25,10 +25,23 @@ from .sh705x import (
 
 
 def _function_start(rom: bytes, seed_pc: int, scan_start: int, lookback: int) -> int:
-    """Return a bounded local function start, using the nearest return boundary."""
+    """Find a nearby SH-2 prologue before falling back to the previous return.
+
+    Code and literal pools can be separated by a return plus data, so the first
+    instruction after the nearest RTS is not necessarily the next routine. Prefer
+    an STS.L PR,@-R15 prologue and include its contiguous register-save prelude.
+    """
     lower = max(scan_start, seed_pc - lookback)
     for pc in range(seed_pc - 2, lower - 2, -2):
-        if u16(rom, pc) in (0x000B, 0x002B):  # RTS/RTE; include its delay slot
+        word = u16(rom, pc)
+        if word == 0x4F22:  # STS.L PR,@-R15
+            start = pc
+            probe = pc - 2
+            while probe >= lower and (u16(rom, probe) & 0xF00F) == 0x2006:
+                start = probe
+                probe -= 2
+            return start
+        if word in (0x000B, 0x002B):  # RTS/RTE; include its delay slot
             return pc + 4
     return max(scan_start, seed_pc - min(0x100, lookback))
 
@@ -44,6 +57,8 @@ def _apply_register_instruction(rom: bytes, pc: int, word: int,
                                 state: Tuple[Optional[int], ...]) -> Tuple[Optional[int], ...]:
     """Apply the supported SH-2 register transfer; unknown loads invalidate dst."""
     regs = list(state)
+    if len(regs) < 17:
+        regs.extend([None] * (17 - len(regs)))
     n = (word >> 8) & 0x0F
     m = (word >> 4) & 0x0F
     top = word >> 12
@@ -88,10 +103,10 @@ def _apply_register_instruction(rom: bytes, pc: int, word: int,
         pass
     elif top == 0xA or top == 0xB or (word & 0xFF00) in (0x8900, 0x8B00, 0x8D00, 0x8F00):
         pass  # control flow is handled by the worklist
-    elif (word & 0xF0FF) == 0x0012:  # STC GBR,Rn; exact GBR contents are outside this abstraction
-        regs[n] = None
-    elif (word & 0xF0FF) == 0x401E:  # LDC Rn,GBR; no general register write
-        pass
+    elif (word & 0xF0FF) == 0x0012:  # STC GBR,Rn
+        regs[n] = regs[16]
+    elif (word & 0xF0FF) == 0x401E:  # LDC Rn,GBR
+        regs[16] = regs[n]
     return tuple(regs)
 
 
@@ -200,7 +215,7 @@ def extract_helper_calls_cfg(
 
     events: Dict[Tuple[int, int, Optional[int], Optional[int], Optional[int]], dict] = {}
     for function_start in sorted(starts):
-        initial = tuple([None] * 16)
+        initial = tuple([None] * 17)
         queue = deque([(function_start, initial, tuple(), 0)])
         visited = set()
         function_state_count = 0
