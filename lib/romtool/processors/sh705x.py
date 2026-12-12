@@ -2146,6 +2146,63 @@ def build_bounded_cfg(
         block_entry_paths.setdefault(at_pc, []).extend(alternatives)
 
     edges_by_id = {edge.get("edge_id"): edge for edge in edges}
+    memory_access_events: list = []
+
+    def _record_memory_access(
+        memory_event: Mapping[str, object],
+        *,
+        block_start: int,
+        block: Mapping[str, object],
+        path: Mapping[str, object],
+        regs_before: Mapping[int, Optional[int]],
+        origins_before: Mapping[int, str],
+        instruction_pc: int,
+        delay_slot_of_pc: Optional[int] = None,
+    ) -> None:
+        incoming_id = path.get("incoming_edge_id")
+        incoming_edge = edges_by_id.get(incoming_id)
+        state_id = str(path.get("state_id", "state-unknown"))
+        row = dict(memory_event)
+        row.update({
+            "memory_event_id": (
+                f"memcfg:{entry_pc:05X}:{block_start:05X}:{instruction_pc:05X}:{state_id}"
+            ),
+            "function_entry_pc": entry_pc,
+            "block_start_pc": block_start,
+            "block_id": block.get("block_id"),
+            "block_resolution_status": block.get("resolution_status", "resolved"),
+            "path_state_id": state_id,
+            "incoming_edge_id": incoming_id,
+            "incoming_edge_kind": incoming_edge.get("kind") if incoming_edge else "entry",
+            "incoming_edge_relation": incoming_edge.get("relation") if incoming_edge else "entry",
+            "branch_condition_node": (
+                incoming_edge.get("branch_condition_node") if incoming_edge else None
+            ),
+            "path_basis": incoming_edge.get("basis", "derived") if incoming_edge else "derived",
+            "path_confidence": incoming_edge.get("confidence", "high") if incoming_edge else "high",
+            "is_back_edge": bool(path.get("is_back_edge")),
+            "path_unresolved": bool(path.get("path_unresolved", False)),
+            "instruction_pc": instruction_pc,
+            "delay_slot_of_pc": delay_slot_of_pc,
+        })
+        base_name = str(row.get("base_register") or "")
+        index_name = str(row.get("index_register") or "")
+        base_num = int(base_name[1:]) if base_name.startswith("R") and base_name[1:].isdigit() else None
+        index_num = int(index_name[1:]) if index_name.startswith("R") and index_name[1:].isdigit() else None
+        row["base_register_value_before_access"] = (
+            regs_before.get(base_num) if base_num is not None else None
+        )
+        row["base_register_origin_before_access"] = (
+            origins_before.get(base_num, "unknown") if base_num is not None else "GBR_unmodeled"
+        )
+        row["index_register_value_before_access"] = (
+            regs_before.get(index_num) if index_num is not None else None
+        )
+        row["index_register_origin_before_access"] = (
+            origins_before.get(index_num, "unknown") if index_num is not None else None
+        )
+        memory_access_events.append(row)
+
     call_site_states: list = []
     for block_start in sorted(block_entry_paths):
         block = blocks_by_id.get(f"blk-{block_start:05X}")
@@ -2172,17 +2229,50 @@ def build_bounded_cfg(
                 word = int(str(insn["word_hex"]), 16)
                 role = classify_control_flow(word)
                 if role == "linear":
+                    regs_before = dict(regs)
+                    origins_before = dict(origins)
                     memory_step = _memory_access_step(insn_pc, word, regs, origins)
                     if memory_step is not None:
                         regs, origins, memory_event = memory_step
                         path_memory_events.append(memory_event)
+                        _record_memory_access(
+                            memory_event,
+                            block_start=block_start,
+                            block=block,
+                            path=path,
+                            regs_before=regs_before,
+                            origins_before=origins_before,
+                            instruction_pc=insn_pc,
+                        )
                     else:
                         regs, origins = _step_simple_state(
                             rom, insn_pc, word, regs, origins, [], []
                         )
                     continue
                 if role not in ("bsr", "indirect_jsr"):
-                    # This is a control-flow boundary, not a linear path.
+                    # Capture a supported delayed-control-flow memory operand
+                    # before ending this basic-block path.
+                    slot = classify_delay_slot(rom, insn_pc, role)
+                    if slot.get("status") == "present" and slot.get("instruction_status") == "supported":
+                        slot_pc = int(slot["pc"])
+                        slot_word = int(slot["word"])
+                        regs_before = dict(regs)
+                        origins_before = dict(origins)
+                        slot_memory_step = _memory_access_step(
+                            slot_pc, slot_word, regs, origins
+                        )
+                        if slot_memory_step is not None:
+                            _, _, memory_event = slot_memory_step
+                            _record_memory_access(
+                                memory_event,
+                                block_start=block_start,
+                                block=block,
+                                path=path,
+                                regs_before=regs_before,
+                                origins_before=origins_before,
+                                instruction_pc=slot_pc,
+                                delay_slot_of_pc=insn_pc,
+                            )
                     break
 
                 pre_slot_regs = dict(regs)
@@ -2208,6 +2298,16 @@ def build_bounded_cfg(
                         post_slot_regs, post_slot_origins, slot_memory_event = slot_memory_step
                         slot_memory_events.append(dict(slot_memory_event))
                         path_memory_events.append(slot_memory_event)
+                        _record_memory_access(
+                            slot_memory_event,
+                            block_start=block_start,
+                            block=block,
+                            path=path,
+                            regs_before=pre_slot_regs,
+                            origins_before=pre_slot_origins,
+                            instruction_pc=slot_pc,
+                            delay_slot_of_pc=insn_pc,
+                        )
                     else:
                         post_slot_regs, post_slot_origins = _step_simple_state(
                             rom, slot_pc, slot_word, pre_slot_regs, pre_slot_origins, [], []
@@ -2353,11 +2453,21 @@ def build_bounded_cfg(
     call_site_states.sort(
         key=lambda row: (row["call_pc"], row["path_variant_id"])
     )
+    memory_access_events.sort(
+        key=lambda row: (
+            row["instruction_pc"],
+            row["function_entry_pc"],
+            row["block_start_pc"],
+            row["path_state_id"],
+            row["memory_event_id"],
+        )
+    )
 
     return {
         "blocks": sorted(blocks_by_id.values(), key=lambda b: b["start_pc"]),
         "edges": edges,
         "call_site_states": call_site_states,
+        "memory_access_events": memory_access_events,
         "merges": merges,
         "unknown_transitions": unknown_transitions,
         "unsupported_transitions": unsupported_transitions,
