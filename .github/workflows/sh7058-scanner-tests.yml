@@ -455,10 +455,10 @@ jobs:
           ), "missing explicit axis 0x1005E at call 0x6FC98"
           assert any(
               call.get("call_pc") == 0xAE928
-              and arg(call, "r5") == 0x0F4AE
+              and arg(call, "r5") == 0x0F49E
               and arg(call, "r6") == 0x0F50A
               for call in calls
-          ), "missing AF72 axis arguments at 0xAE928"
+          ), "missing AF72 second-call GBR-derived axes R5=0x0F49E/R6=0x0F50A at 0xAE928"
           assert all(call.get("call_event_id") for call in calls), "CFG event identity missing"
           print(json.dumps({
               "mode": "cfg",
