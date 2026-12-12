@@ -762,7 +762,7 @@ def scan_rom(
             data_high=data_high,
             helper_addresses=helpers.keys(),
             max_function_lookback=0x1000,
-            max_routines=512,
+            max_routines=2048,
             max_blocks_per_routine=48,
             max_instructions_per_block=48,
             continue_after_unknown_callee=True,
@@ -1539,10 +1539,11 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
         qashqai_rom,
         {"year": "2006", "model": "Qashqai J10", "engine": "MR20DE", "identity_basis": "embedded FID/CPU metadata"},
         enable_direct_readers=True,
-        direct_data_window=(0x08200, 0x20000),
+        direct_data_window=(0x08200, 0x19260),
         direct_data_window_basis=(
-            "Qashqai-specific observed calibration header at 0x08200; 0x20000 is a "
-            "conservative helper-profile code-split upper bound, not a proven calibration end"
+            "User-supplied independently inspected Qashqai calibration span 0x08200..0x1925F "
+            "(end-exclusive 0x19260); consumed as a pilot bound, not independently re-derived "
+            "by this scanner run"
         ),
         source_container_sha256=qashqai_container_sha256,
         source_container_size_bytes=len(qashqai_container),
@@ -1574,6 +1575,32 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
             reference_dir = out_dir / "reference_roms"
             reference_dir.mkdir(parents=True, exist_ok=True)
             (reference_dir / f"{item['label']}.bin").write_bytes(item["_rom"])
+
+    # Stage-2 Qashqai pilot acceptance: this is a bounded discovery run, not
+    # a whole-image coverage claim. Every denominator and omitted budget stays visible.
+    q_direct_coverage = qashqai_scan.get("_direct_reader_discovery", {}).get("coverage") or {}
+    q_direct_observations = qashqai_scan.get("_direct_reader_discovery", {}).get("observations") or []
+    qashqai_decoded_sha256 = qashqai_scan.get("input_sha256")
+    if qashqai_scan.get("processor_evidence", {}).get("embedded_fid") != "1TRKH1HN6":
+        raise RuntimeError("Qashqai direct-reader pilot stopped: embedded FID is not 1TRKH1HN6")
+    if qashqai_scan.get("processor_evidence", {}).get("embedded_database_cpu") != "SH705828N":
+        raise RuntimeError("Qashqai direct-reader pilot stopped: embedded processor is not SH705828N")
+    if q_direct_coverage.get("direct_rom_read_observation_count", 0) <= 0:
+        raise RuntimeError("Qashqai direct-reader pilot produced no resolved direct-ROM observations")
+    if q_direct_coverage.get("direct_rom_read_candidate_count", 0) <= 0:
+        raise RuntimeError("Qashqai direct-reader pilot produced no grouped direct-ROM candidates")
+    if not any(
+        row.get("discovery_class") == "DIRECT_INDEXED_READ"
+        and isinstance(row.get("object_base"), int)
+        for row in q_direct_observations
+    ):
+        raise RuntimeError("Qashqai direct-reader pilot lacks a resolved indexed ROM-pointer read")
+    if q_direct_coverage.get("routine_omitted_by_budget", 0) != 0:
+        raise RuntimeError("Qashqai direct-reader routine budget omitted candidates; increase budget before acceptance")
+    if q_direct_coverage.get("non_rom_memory_event_count") is None:
+        raise RuntimeError("Qashqai direct-reader coverage lacks separate non-ROM memory accounting")
+    if qashqai_decoded_sha256 != qashqai_scan.get("_direct_reader_discovery", {}).get("decoded_rom_sha256"):
+        raise RuntimeError("Qashqai direct-reader decoded ROM identity mismatch")
 
     # Import only the closed WO70090 EL19A audit; never run a fresh direct-read
     # census on EL19A while WO90258 owns the active Population-A discovery.
