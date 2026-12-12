@@ -1,3 +1,14 @@
+**Integrator:** ChatGPT — WO90271 service-source writer residual audit (2026-12-12)
+**Purpose:** UNLOCKED — added a bounded provenance audit for the three service source pairs and FFFF3348. Corrected the stale sub_64D3A address interpretation (FFFF2F94, not FFFF3028), ruled out literal offset lookalikes with different pointer bases, and preserved the unresolved indexed-writer residuals and initialization boundary. RECORD_ONLY; no calibration or ROM changes.
+**Updated artifacts:** `EVIDENCE/EL19A_WO90271_SERVICE_SOURCE_WRITER_AUDIT_V1.md` (blob 79cccf51a34cf883318b7a9f4e99c3248c72e154); `CONTROL/WO90271.md` (blob 7544fce01986358fcf5ae6836660570e173fddf3); `EVIDENCE/EL19A_MR18_MR20_SIGNAL_PATH_ATLAS_V1.md` (blob fc82a2abe78b58a5dc7470135f25840896a5d42c).
+**Readback:** all three outputs fetched from current main. Parent structured metadata and visible status both remain IN_PROGRESS. Gate remains UNLOCKED.
+**Key residual accounting:** WO65117 EADICT: 129 resolved rows based at FFFF2F00, of which 67 are writes; 252 unresolved indexed-store candidates in the unresolved EADICT subset. WO65118 unresolved RAM xref separately contains 397 indexed store sites annotated with base FFFF2F00 across 101 functions. These are different populations and are not additive. WO65803 corrected direct-address index reports zero resolved hits overlapping the six source bytes or FFFF3348. A previous EADICT apparent FFFF3028 UWORD overlap is opcode-corrected to FFFF2F94.
+**Remaining:** upstream writer/initialization paths for FFFF2FE3/2FE4, FFFF3029/302A and FFFF30BB/30BC; startup/other dynamic or copy writers for FFFF3348. No physical VSS/odometer meaning, unit, cadence or complete writer exclusion is claimed.
+**Lifecycle:** WO90271 remains IN_PROGRESS / RECORD_ONLY. Four child WOs remain untouched and IN_PROGRESS in metadata; their visible body status lines still show OPEN.
+**State:** UNLOCKED
+
+---
+
 **Integrator:** ChatGPT — WO90271 service-record dispatch and distance indexed-access resolution (2026-12-12)
 **Purpose:** UNLOCKED — recovered the pinned EL19A LST from Library and verified its exact SHA-256; resolved dispatcher pointer/selector construction, three service-handler source-pair effective addresses, five `sub_B0850` indexed-store EAs and the `sub_35F38` indexed reads/writeback. All changes are RECORD_ONLY. No ROM/LST/A2L/XML/calibration/tool/Findings/family-index changes.
 **Updated artifacts:** `EVIDENCE/EL19A_WO90271_SERVICE_RECORD_DISTANCE_INDEXED_TRACE_V1.md` (blob 312fe2e5837cb548e08f43415ae46c011e2ac926); `CONTROL/WO90271.md` (blob b32c222d26cf9a576b2ea291faea11b7ba166c8e); `EVIDENCE/EL19A_MR18_MR20_SIGNAL_PATH_ATLAS_V1.md` (blob 8e44fc97bd3d9a95277e35500e7614233ac65d7f).
