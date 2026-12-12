@@ -207,6 +207,7 @@ def detect_sh705x_layout_evidence(
     fingerprint: Optional[Mapping[str, Any]] = None,
     helper_scan: Optional[Mapping[str, Any]] = None,
     direct_reader: Optional[Mapping[str, Any]] = None,
+    profile_layout_heuristic: Optional[Mapping[str, Any]] = None,
     user_supplied_boundaries: Optional[Sequence[Mapping[str, Any]]] = None,
     fill_byte: int = 0xFF,
     min_fill_run_bytes: int = 0x100,
@@ -322,6 +323,11 @@ def detect_sh705x_layout_evidence(
         "checksum_intervals": checksum_intervals,
         "helper_reference_evidence": helper_refs,
         "direct_reader_reference_evidence": direct_refs,
+        "legacy_profile_layout_heuristic": {
+            **dict(profile_layout_heuristic or {}),
+            "status": "HEURISTIC_COMPARISON_ONLY" if profile_layout_heuristic else "NOT_SUPPLIED",
+            "authoritative_boundary": False,
+        },
         "user_supplied_boundaries": [
             {**dict(row), "basis": row.get("basis") or "user_supplied_not_independently_rederived",
              "status": "USER_SUPPLIED_REFERENCE_ONLY", "is_target_proof": False}
