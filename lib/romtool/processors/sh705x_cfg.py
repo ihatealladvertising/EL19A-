@@ -7,6 +7,7 @@ at indirect helper calls. It emits structural candidate events only.
 from __future__ import annotations
 
 from collections import deque
+import hashlib
 from typing import Any, Dict, Iterable, Mapping, Optional, Sequence, Tuple
 
 from .sh705x import (
@@ -98,7 +99,7 @@ def _call_event(rom: bytes, pc: int, helper_addr: int, helper: HelperSpec,
                 target_reg: Optional[int], delay_word: int,
                 state: Tuple[Optional[int], ...], policy: HelperCallPolicy,
                 function_start: int, branch_path: Tuple[str, ...],
-                event_index: int) -> dict:
+                call_form: str) -> dict:
     """Build an event from the post-delay-slot, caller-side argument state."""
     post = _apply_register_instruction(rom, pc + 2, delay_word, state)
     r4, r5, r6 = post[4], post[5], post[6]
@@ -114,11 +115,12 @@ def _call_event(rom: bytes, pc: int, helper_addr: int, helper: HelperSpec,
     table = r4 if is_calibration_pointer(r4) else None
     axis1 = r5 if helper.kind in ("2D_AXIS", "3D_AXIS") and is_calibration_pointer(r5) else None
     axis2 = r6 if helper.kind == "3D_AXIS" and is_calibration_pointer(r6) else None
-    branch_text = "|".join(branch_path)
+    branch_text = "|".join(branch_path) or "root"
+    path_digest = hashlib.sha256(branch_text.encode("ascii")).hexdigest()[:12]
     event_id = (
         f"cfg:{function_start:05X}:{pc:05X}:{helper_addr:05X}:"
         f"{r4 if r4 is not None else 'na'}:{r5 if r5 is not None else 'na'}:"
-        f"{r6 if r6 is not None else 'na'}:{event_index}"
+        f"{r6 if r6 is not None else 'na'}:{path_digest}"
     )
     return {
         "call_pc": pc,
