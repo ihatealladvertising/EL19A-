@@ -38,7 +38,7 @@ The listing's only explicit `memory_copy_bytes` helper is at `0x53C`. It copies 
 - `0x42EA` in `sub_42DA`: destination is the local stack buffer (R4 = R15).
 - `0x433E` in the following CAN receive path: destination is the local stack buffer (R4 = R15).
 
-The normal reset vector reaches `Poweron_Reset` at `0x264C`, which calls `sub_2AA4` and then `sub_3A0`. The examined `sub_2AA4` initialization chain includes `sub_275C`, whose explicit fill loops initialize separate ranges `FFFF7000–FFFF7234`, `FFFF7238–FFFF7240`, `FFFF7244–FFFF7247`, `FFFF8000–FFFF825D`, `FFFF8260–FFFF83CC`, `FFFF83D0–FFFF83E0`, and `FFFF83E4–FFFF840C`. These ranges do not include `FFFF3348` or the `FFFF2F00) work area. The remaining early reset helpers examined in this chain configure peripheral registers; no write to `FFFF3348` is established there.
+The normal reset vector reaches `Poweron_Reset` at `0x264C`, which calls `sub_2AA4` and then `sub_3A0`. The examined `sub_2AA4` initialization chain includes `sub_275C`, whose explicit fill loops initialize separate ranges `FFFF7000–FFFF7234`, `FFFF7238–FFFF7240`, `FFFF7244–FFFF7247`, `FFFF8000–FFFF825D`, `FFFF8260–FFFF83CC`, `FFFF83D0–FFFF83E0`, and `FFFF83E4–FFFF840C`. These ranges do not include `FFFF3348` or the `FFFF2F00` work area. The remaining early reset helpers examined in this chain configure peripheral registers; no write to `FFFF3348` is established there.
 
 This narrows the known startup fill and named bulk-copy paths, but does not exclude an alternate startup path, an unlabelled copy/clear loop, a dynamic pointer write, retained-RAM behavior, or a later runtime writer. The first-read value of `FFFF3348` therefore remains unresolved.
 
