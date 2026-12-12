@@ -245,11 +245,15 @@ def extract_helper_calls_cfg(
                         details: Optional[dict] = None) -> None:
             termination_counts[reason] = termination_counts.get(reason, 0) + 1
             samples = termination_samples.setdefault(reason, [])
-            if len(samples) < 16:
+            if len(samples) < 8:
+                path_text = "|".join(branch_path)
                 row = {
                     "pc": pc,
                     "pc_hex": f"0x{pc:05X}",
-                    "branch_path": list(branch_path),
+                    "branch_path": list(branch_path[-16:]),
+                    "branch_path_length": len(branch_path),
+                    "branch_path_truncated": len(branch_path) > 16,
+                    "branch_path_sha256": hashlib.sha256(path_text.encode("ascii")).hexdigest(),
                 }
                 if details:
                     row.update(details)
