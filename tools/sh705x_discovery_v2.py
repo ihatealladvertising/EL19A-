@@ -171,7 +171,13 @@ def to_per_address_catalogue(
     for call in sorted_raw_calls:
         tbl = call.get("table")
         obs = {
-            "call_id": f"call:{artifact_id}#0x{call['call_pc']:05X}",
+            "call_id": f"call:{artifact_id}#{call.get('call_event_id') or f'0x{call[\"call_pc\"]:05X}'}",
+            "call_event_id": call.get("call_event_id"),
+            "cfg_function_start": call.get("cfg_function_start"),
+            "cfg_branch_path": list(call.get("cfg_branch_path", [])),
+            "cfg_argument_state": dict(call.get("cfg_argument_state", {})),
+            "cfg_truncation_status": call.get("cfg_truncation_status"),
+            "cfg_states_explored": call.get("cfg_states_explored"),
             "call_pc": call["call_pc"],
             "call_pc_hex": call.get("call_pc_hex") or _address_hex(call["call_pc"]),
             "call_form": call.get("call_form"),
