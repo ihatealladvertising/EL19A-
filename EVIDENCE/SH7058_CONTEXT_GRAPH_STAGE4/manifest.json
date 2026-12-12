@@ -1,0 +1,1205 @@
+{
+  "a2l": {
+    "attached_candidate_count": 0,
+    "source_count": 0,
+    "status": "NOT_PROVIDED",
+    "symbol_count": 0
+  },
+  "coverage": {
+    "audited_direct_reader_path_nodes": 11,
+    "consumer_nodes": 18,
+    "direct_reader_observation_nodes": 33550,
+    "helper_call_reader_nodes": 1677,
+    "helper_reader_site_summary_nodes": 642,
+    "object_candidate_nodes": 3419,
+    "query_source_nodes": 2112,
+    "unresolved_boundary_nodes": 26421
+  },
+  "cross_rom_exact_payload_geometry_match_count": 10372,
+  "external_a2l_reference": {
+    "is_target_proof": false,
+    "paired_external_hex": "EVIDENCE/side project/64810223F121200000.hex",
+    "paired_external_hex_sha256": "8cf39f78efc67f6ae162386454c121fcc6be4771fd624150ca7c2b4102679c0a",
+    "pairing_basis": "WO65212 user-confirmed external V6 A2L/HEX pairing, with 4614/4614 declaration extents validated against that HEX",
+    "path": "EVIDENCE/64811000p2_m.a2l",
+    "raw_a2l_parsed_in_stage4": false,
+    "semantic_transfer_allowed": false,
+    "source_id": "wo65212_v6_a2l_external_pairing",
+    "source_sha256": "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88",
+    "source_size_bytes": 5513192,
+    "source_wo_git_blob_sha1": "cd0bada45e1279343afe4fbd8e0f4bd6d1ce3d70",
+    "source_wo_path": "CONTROL/WO65212.md",
+    "status": "REFERENCE_ONLY_NOT_PARSED_IN_THIS_RUN",
+    "target_address_join_eligible": false,
+    "target_stage4_image_pairing": "NONE"
+  },
+  "identity_rules": {
+    "checksum_coverage_not_calibration_boundary": true,
+    "donor_a2l_or_xml_not_target_proof": true,
+    "numeric_address_alone_never_cross_rom_joins": true,
+    "rom_ea_to_decoded_offset_only_on_stage3_point_records": true,
+    "same_start_or_payload_never_merges_objects": true,
+    "selected_archive_member_to_decoded_offset_only_when_member_hash_and_size_match": true,
+    "user_supplied_qashqai_0x19260_envelope_not_target_proof": true
+  },
+  "image_count": 3,
+  "images": [
+    {
+      "audited_direct_object_count": "NOT_PROVIDED",
+      "audited_direct_path_count": "NOT_PROVIDED",
+      "branch_link_count": null,
+      "callsite_context_matched_reader_count": null,
+      "callsite_context_source_row_count": null,
+      "callsite_context_status": "NOT_PROVIDED",
+      "callsite_context_unmatched_helper_reader_count": null,
+      "cfg_call_truncation_counts": null,
+      "cfg_function_count": null,
+      "cfg_function_status_counts": null,
+      "cfg_resolved_call_count": null,
+      "cfg_termination_counts": null,
+      "cfg_unresolved_call_count": null,
+      "consumer_link_count": null,
+      "cpu": "SH705828N",
+      "decoded_rom_sha256": "059508601a8c259535446df0e3cc6a0e76676576099ff72e898bab91d5e26354",
+      "decoded_size_bytes": 1048576,
+      "direct_reader_boundary_count": "NOT_REQUESTED",
+      "direct_reader_candidate_count": "NOT_REQUESTED",
+      "direct_reader_cfg_block_count": "NOT_REQUESTED",
+      "direct_reader_memory_access_event_count": "NOT_REQUESTED",
+      "direct_reader_merge_count": "NOT_REQUESTED",
+      "direct_reader_non_rom_memory_event_count": "NOT_REQUESTED",
+      "direct_reader_nonread_access_event_count": "NOT_REQUESTED",
+      "direct_reader_observation_count": "NOT_REQUESTED",
+      "direct_reader_outside_candidate_window_pointer_event_count": "NOT_REQUESTED",
+      "direct_reader_resolved_observation_count": "NOT_REQUESTED",
+      "direct_reader_routine_candidate_count": "NOT_REQUESTED",
+      "direct_reader_routine_failure_count": "NOT_REQUESTED",
+      "direct_reader_routine_omitted_by_budget": "NOT_REQUESTED",
+      "direct_reader_routine_scanned_count": "NOT_REQUESTED",
+      "direct_reader_unknown_transition_count": "NOT_REQUESTED",
+      "direct_reader_unresolved_index_count": "NOT_REQUESTED",
+      "direct_reader_unresolved_observation_count": "NOT_REQUESTED",
+      "direct_reader_unsupported_transition_count": "NOT_REQUESTED",
+      "direct_scan_status": "NOT_REQUESTED",
+      "fid": "2XHK1Q4DP",
+      "helper_baseline_candidate_count": "NOT_PROVIDED",
+      "helper_baseline_reader_count": "NOT_PROVIDED",
+      "helper_candidate_count": 511,
+      "helper_reader_count": 642,
+      "label": "14ME6B_20180703",
+      "layout_metrics": {
+        "checksum_intervals": 2,
+        "direct_reader_stage3_candidate_count": 0,
+        "direct_reader_stage3_status": "NOT_SUPPLIED",
+        "fill_runs": 7,
+        "helper_axis_reference_count": 423,
+        "helper_table_reference_count": 512,
+        "identifier_anchors": 2,
+        "single_calibration_boundary_selected": false
+      },
+      "loader": "LOADER80",
+      "node_id": "decoded_rom_image:27842da2d4f85e5d47d08fc2",
+      "query_link_count": null,
+      "query_source_count": null,
+      "source_catalogue_same_start_relations": 0,
+      "status": "BOUNDED_EVIDENCE_CORRELATED",
+      "supplemental_direct_object_count": "NOT_PROVIDED",
+      "supplemental_direct_reader_count": "NOT_PROVIDED"
+    },
+    {
+      "audited_direct_object_count": 12,
+      "audited_direct_path_count": 11,
+      "branch_link_count": 3,
+      "callsite_context_matched_reader_count": 7,
+      "callsite_context_source_row_count": 7,
+      "callsite_context_status": "REUSED_TARGET_TRACE_MATRIX",
+      "callsite_context_unmatched_helper_reader_count": 1067,
+      "cfg_call_truncation_counts": {
+        "BOUNDED_COMPLETE": 619,
+        "NOT_REPORTED": 129,
+        "TRUNCATED": 326
+      },
+      "cfg_function_count": 217,
+      "cfg_function_status_counts": {
+        "BOUNDED_COMPLETE": 84,
+        "PARTIAL_TRUNCATED_AND_UNSUPPORTED": 32,
+        "PARTIAL_UNSUPPORTED": 99,
+        "TRUNCATED": 2
+      },
+      "cfg_resolved_call_count": 1046,
+      "cfg_termination_counts": {
+        "computed_jump_unsupported": 47,
+        "instruction_budget_exhausted": 123,
+        "normal_return": 7524,
+        "state_budget_exhausted": 21,
+        "unresolved_indirect_callee_assumed_return": 423,
+        "untraced_direct_callee_assumed_return": 1831,
+        "untraced_indirect_callee_assumed_return": 9620
+      },
+      "cfg_unresolved_call_count": 28,
+      "consumer_link_count": 6,
+      "cpu": "SH705822N",
+      "decoded_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "decoded_size_bytes": 1048576,
+      "direct_reader_boundary_count": "NOT_CENSUSED",
+      "direct_reader_candidate_count": "NOT_CENSUSED",
+      "direct_reader_cfg_block_count": "NOT_CENSUSED",
+      "direct_reader_memory_access_event_count": "NOT_CENSUSED",
+      "direct_reader_merge_count": "NOT_CENSUSED",
+      "direct_reader_non_rom_memory_event_count": "NOT_CENSUSED",
+      "direct_reader_nonread_access_event_count": "NOT_CENSUSED",
+      "direct_reader_observation_count": "NOT_CENSUSED",
+      "direct_reader_outside_candidate_window_pointer_event_count": "NOT_CENSUSED",
+      "direct_reader_resolved_observation_count": "NOT_CENSUSED",
+      "direct_reader_routine_candidate_count": "NOT_CENSUSED",
+      "direct_reader_routine_failure_count": "NOT_CENSUSED",
+      "direct_reader_routine_omitted_by_budget": "NOT_CENSUSED",
+      "direct_reader_routine_scanned_count": "NOT_CENSUSED",
+      "direct_reader_unknown_transition_count": "NOT_CENSUSED",
+      "direct_reader_unresolved_index_count": "NOT_CENSUSED",
+      "direct_reader_unresolved_observation_count": "NOT_CENSUSED",
+      "direct_reader_unsupported_transition_count": "NOT_CENSUSED",
+      "direct_scan_status": "NOT_CENSUSED_REUSED_AUDITED_TRACES",
+      "fid": "8CMCKRN5",
+      "helper_baseline_candidate_count": 293,
+      "helper_baseline_reader_count": 377,
+      "helper_candidate_count": 376,
+      "helper_reader_count": 1074,
+      "label": "EL19A",
+      "layout_metrics": {
+        "checksum_intervals": 2,
+        "direct_reader_stage3_candidate_count": 0,
+        "direct_reader_stage3_status": "NOT_SUPPLIED",
+        "fill_runs": 6,
+        "helper_axis_reference_count": 170,
+        "helper_table_reference_count": 293,
+        "identifier_anchors": 2,
+        "single_calibration_boundary_selected": false
+      },
+      "loader": "LOADER80",
+      "node_id": "decoded_rom_image:1daa1e34da41cbc68ff84aa4",
+      "query_link_count": 14,
+      "query_source_count": 14,
+      "source_catalogue_same_start_relations": 0,
+      "status": "BOUNDED_EVIDENCE_CORRELATED",
+      "supplemental_direct_object_count": 4,
+      "supplemental_direct_reader_count": 3
+    },
+    {
+      "audited_direct_object_count": "NOT_PROVIDED",
+      "audited_direct_path_count": "NOT_PROVIDED",
+      "branch_link_count": null,
+      "callsite_context_matched_reader_count": null,
+      "callsite_context_source_row_count": null,
+      "callsite_context_status": "NOT_PROVIDED",
+      "callsite_context_unmatched_helper_reader_count": null,
+      "cfg_call_truncation_counts": null,
+      "cfg_function_count": null,
+      "cfg_function_status_counts": null,
+      "cfg_resolved_call_count": null,
+      "cfg_termination_counts": null,
+      "cfg_unresolved_call_count": null,
+      "consumer_link_count": null,
+      "cpu": "SH705828N",
+      "decoded_rom_sha256": "6c8073482993f55cb9821b94be08b95cd8d2a53243db79c018ced6b61f8448d2",
+      "decoded_size_bytes": 2097152,
+      "direct_reader_boundary_count": 29344,
+      "direct_reader_candidate_count": 1740,
+      "direct_reader_cfg_block_count": 47026,
+      "direct_reader_memory_access_event_count": 76688,
+      "direct_reader_merge_count": 10837,
+      "direct_reader_non_rom_memory_event_count": 17609,
+      "direct_reader_nonread_access_event_count": 25520,
+      "direct_reader_observation_count": 33547,
+      "direct_reader_outside_candidate_window_pointer_event_count": 12,
+      "direct_reader_resolved_observation_count": 8221,
+      "direct_reader_routine_candidate_count": 1776,
+      "direct_reader_routine_failure_count": 0,
+      "direct_reader_routine_omitted_by_budget": 0,
+      "direct_reader_routine_scanned_count": 1776,
+      "direct_reader_unknown_transition_count": 4578,
+      "direct_reader_unresolved_index_count": 353,
+      "direct_reader_unresolved_observation_count": 25326,
+      "direct_reader_unsupported_transition_count": 245,
+      "direct_scan_status": "AVAILABLE",
+      "fid": "1TRKH1HN6",
+      "helper_baseline_candidate_count": "NOT_PROVIDED",
+      "helper_baseline_reader_count": "NOT_PROVIDED",
+      "helper_candidate_count": 483,
+      "helper_reader_count": 603,
+      "label": "Qashqai_1TRKH1HN6",
+      "layout_metrics": {
+        "checksum_intervals": 2,
+        "direct_reader_stage3_candidate_count": 1740,
+        "direct_reader_stage3_status": "AVAILABLE",
+        "fill_runs": 7,
+        "helper_axis_reference_count": 378,
+        "helper_table_reference_count": 484,
+        "identifier_anchors": 2,
+        "single_calibration_boundary_selected": false
+      },
+      "loader": "LOADER80",
+      "node_id": "decoded_rom_image:80da2084d5a9a37727dce822",
+      "query_link_count": null,
+      "query_source_count": null,
+      "source_catalogue_same_start_relations": 9,
+      "status": "BOUNDED_EVIDENCE_CORRELATED",
+      "supplemental_direct_object_count": "NOT_PROVIDED",
+      "supplemental_direct_reader_count": "NOT_PROVIDED"
+    }
+  ],
+  "inherited_xml_metadata_leads": {
+    "base_scaling_tag_count_metadata_only": 219,
+    "compu_method_bodies_ingested": false,
+    "distinct_base_member_count": 1,
+    "inherited_axis_metadata_count": 143,
+    "inherited_table_metadata_count": 331,
+    "is_target_proof": false,
+    "lead_index_path": "/mnt/data/stage4_inputs/q/donor_xml_leads.json",
+    "lead_index_sha256": "d0f2c4d2389d7fea5301b4600bbfe6c13675d2525dd7c2f09bbf382cf6c39591",
+    "lead_record_count": 2,
+    "raw_xml_member_bytes_ingested": false,
+    "status": "DONOR_XML_METADATA_LEAD_ONLY",
+    "storageaddress_table_count": 0,
+    "target_address_joins": 0,
+    "target_symbol_joins": 0
+  },
+  "input_files": [
+    {
+      "bytes": 9265692,
+      "path": "/mnt/data/stage4_inputs/el/catalogue.json",
+      "sha256": "1e4bbb236b397a1257ca98a09f4faaf90c8da73470cf51f602cddc0f7d5ab307"
+    },
+    {
+      "bytes": 10115472,
+      "path": "/mnt/data/stage4_inputs/el/scan_export.json",
+      "sha256": "2cebbcc94123740557bd144f9757321530152c12def8f773871f34b8f98cd87c"
+    },
+    {
+      "bytes": 2467626,
+      "path": "/mnt/data/stage4_inputs/layout/sh705x_layout_evidence.json",
+      "sha256": "bf68ef4f0f0b1dac93ee3d76e204b94f3bb32b6907294110cd6fedd78cc42657"
+    },
+    {
+      "bytes": 33893,
+      "path": "/mnt/data/stage4_inputs/q/EL19A_WO70090_audited_direct_reader_evidence.json",
+      "sha256": "2932a43732b5fc3d6675f89a5a86787b2d7c22112c7bf63803bc55e84458480b"
+    },
+    {
+      "bytes": 3682472,
+      "path": "/mnt/data/stage4_inputs/q/EL19A_unified_address_catalogue.json",
+      "sha256": "516c9b891e7e33ee69b7fc147c302cac36f2024b083f0574785fa48ae5d52abb"
+    },
+    {
+      "bytes": 100311442,
+      "path": "/mnt/data/stage4_inputs/q/Qashqai_1TRKH1HN6_direct_reader_discovery.json",
+      "sha256": "6e9a845424fc0ae97ebb760521e42d6bea96072af291ab4b5cb472259838bb5a"
+    },
+    {
+      "bytes": 103512079,
+      "path": "/mnt/data/stage4_inputs/q/Qashqai_1TRKH1HN6_unified_address_catalogue.json",
+      "sha256": "ba02caa952975147be3bb6661dc8c60fdf6e57f04a444af5ef50af5158c6d669"
+    },
+    {
+      "bytes": 462206,
+      "path": "/mnt/data/stage4_inputs/q/donor_xml_leads.json",
+      "sha256": "d0f2c4d2389d7fea5301b4600bbfe6c13675d2525dd7c2f09bbf382cf6c39591"
+    },
+    {
+      "bytes": 4818808,
+      "path": "/mnt/data/stage4_inputs/q/rom_inventory.json",
+      "sha256": "9eaf79d3a30b83d0c336a91319839587a5f179b0800453c88318deb9b86283d4"
+    },
+    {
+      "bytes": 13781,
+      "path": "/mnt/data/stage4_matrices/axis_domain_matrix_v2.tsv",
+      "sha256": "058f9547eabcb919480f3397d2a4592ff9231bd7f8d28f92e950b7094bee2b47"
+    },
+    {
+      "bytes": 5494,
+      "path": "/mnt/data/stage4_matrices/lookup_callsite_matrix_v2.tsv",
+      "sha256": "ccf1d42203b5b54b330ee1d495bc2f3739c30ab4636788ad9c9f61d2f98c22bd"
+    }
+  ],
+  "outputs": {
+    "context_edges.jsonl": {
+      "bytes": 35035612,
+      "path": "/mnt/data/stage4_rebuild_context_v2/context_edges.jsonl",
+      "records": 95744,
+      "sha256": "30e582fa835d4c91a3d845e025e503aaf2ee22b326accd3bc34d24d98de110df"
+    },
+    "context_links.tsv": {
+      "bytes": 24957849,
+      "path": "/mnt/data/stage4_rebuild_context_v2/context_links.tsv",
+      "records": null,
+      "sha256": "89a9508975d4e0dc46e46be3036ff5d59122478759705df4da6ad28606e51c1f"
+    },
+    "context_manifest.json": {
+      "bytes": 41425,
+      "path": "/mnt/data/stage4_rebuild_context_v2/context_manifest.json",
+      "records": null,
+      "sha256": "249fc233d29285547c89f72327170d6c3365eadc1fadfd13c3e48570862872e9"
+    },
+    "context_nodes.jsonl": {
+      "bytes": 78180177,
+      "path": "/mnt/data/stage4_rebuild_context_v2/context_nodes.jsonl",
+      "records": 102560,
+      "sha256": "f5faa10d145cb3cf137262e7a8194161223f738320e610c20146246418b9988f"
+    },
+    "context_objects.tsv": {
+      "bytes": 1199209,
+      "path": "/mnt/data/stage4_rebuild_context_v2/context_objects.tsv",
+      "records": null,
+      "sha256": "0fb3d07ef76406a95b832ffd0e16d3fe512ded169c3842fbc581ca223c2ccc76"
+    },
+    "context_report.md": {
+      "bytes": 6035,
+      "path": "/mnt/data/stage4_rebuild_context_v2/context_report.md",
+      "records": null,
+      "sha256": "ab3f17b8115ece724ebf9ec8c699f92d18459a7f5f76ac2f95b964c2b11aa357"
+    },
+    "per_image_summary.tsv": {
+      "bytes": 3347,
+      "path": "/mnt/data/stage4_rebuild_context_v2/per_image_summary.tsv",
+      "records": null,
+      "sha256": "ad979152da173f31b5b4f78d94bff0779217d52701e7fc53ff814ba4b07f3901"
+    }
+  },
+  "overlapping_extent_relation_count": 9,
+  "qashqai_direct_reader_coverage_detail": {
+    "boundary_count": 29344,
+    "candidate_base_width_groups": 1740,
+    "candidate_objects_linked": 1740,
+    "cfg_block_count": 47026,
+    "direct_rom_read_candidate_count": 1740,
+    "direct_rom_read_observation_count": 8221,
+    "literal_pointer_seed_count": 7757,
+    "max_blocks_per_routine": 48,
+    "max_instructions_per_block": 48,
+    "max_routines": 2048,
+    "memory_access_event_count": 76688,
+    "merge_count": 10837,
+    "non_rom_memory_event_count": 17609,
+    "non_rom_memory_samples": [
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294936253,
+        "effective_ea": 4294936253,
+        "path_state_id": "entry-20D34",
+        "reader_pc": 134476,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294964256,
+        "effective_ea": 4294964272,
+        "path_state_id": "entry-20D34",
+        "reader_pc": 134486,
+        "width_bytes": 4
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294936253,
+        "effective_ea": 4294936255,
+        "path_state_id": "entry-20D34",
+        "reader_pc": 134500,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294936069,
+        "effective_ea": 4294936069,
+        "path_state_id": "state-007",
+        "reader_pc": 134650,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294936074,
+        "effective_ea": 4294936074,
+        "path_state_id": "state-007",
+        "reader_pc": 134662,
+        "width_bytes": 2
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294939060,
+        "effective_ea": 4294939064,
+        "path_state_id": "state-010",
+        "reader_pc": 134716,
+        "width_bytes": 4
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294939120,
+        "effective_ea": 4294939120,
+        "path_state_id": "state-011",
+        "reader_pc": 134732,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294939120,
+        "effective_ea": 4294939121,
+        "path_state_id": "state-011",
+        "reader_pc": 134738,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294939120,
+        "effective_ea": 4294939122,
+        "path_state_id": "state-011",
+        "reader_pc": 134744,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294939120,
+        "effective_ea": 4294939123,
+        "path_state_id": "state-011",
+        "reader_pc": 134750,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294939120,
+        "effective_ea": 4294939130,
+        "path_state_id": "state-011",
+        "reader_pc": 134756,
+        "width_bytes": 2
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294939120,
+        "effective_ea": 4294939132,
+        "path_state_id": "state-011",
+        "reader_pc": 134762,
+        "width_bytes": 2
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294939576,
+        "effective_ea": 4294939578,
+        "path_state_id": "state-012",
+        "reader_pc": 134776,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294939576,
+        "effective_ea": 4294939579,
+        "path_state_id": "state-012",
+        "reader_pc": 134782,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294939576,
+        "effective_ea": 4294939582,
+        "path_state_id": "state-012",
+        "reader_pc": 134788,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294936177,
+        "effective_ea": 4294936177,
+        "path_state_id": "state-016",
+        "reader_pc": 135036,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294936183,
+        "effective_ea": 4294936183,
+        "path_state_id": "state-016",
+        "reader_pc": 135042,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294936186,
+        "effective_ea": 4294936186,
+        "path_state_id": "state-016",
+        "reader_pc": 135054,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294936181,
+        "effective_ea": 4294936181,
+        "path_state_id": "state-016",
+        "reader_pc": 135056,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294936201,
+        "effective_ea": 4294936201,
+        "path_state_id": "state-018",
+        "reader_pc": 135092,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294936199,
+        "effective_ea": 4294936200,
+        "path_state_id": "state-018",
+        "reader_pc": 135098,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294936199,
+        "effective_ea": 4294936199,
+        "path_state_id": "state-018",
+        "reader_pc": 135100,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294936201,
+        "effective_ea": 4294936202,
+        "path_state_id": "state-018",
+        "reader_pc": 135108,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294939616,
+        "effective_ea": 4294939616,
+        "path_state_id": "state-020",
+        "reader_pc": 135170,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294939616,
+        "effective_ea": 4294939617,
+        "path_state_id": "state-020",
+        "reader_pc": 135176,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294939616,
+        "effective_ea": 4294939620,
+        "path_state_id": "state-020",
+        "reader_pc": 135182,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294939616,
+        "effective_ea": 4294939621,
+        "path_state_id": "state-020",
+        "reader_pc": 135188,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294939616,
+        "effective_ea": 4294939622,
+        "path_state_id": "state-020",
+        "reader_pc": 135194,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294939633,
+        "effective_ea": 4294939633,
+        "path_state_id": "state-020",
+        "reader_pc": 135196,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294939616,
+        "effective_ea": 4294939625,
+        "path_state_id": "state-020",
+        "reader_pc": 135200,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294939616,
+        "effective_ea": 4294939629,
+        "path_state_id": "state-020",
+        "reader_pc": 135206,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294939616,
+        "effective_ea": 4294939630,
+        "path_state_id": "state-020",
+        "reader_pc": 135212,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294939632,
+        "effective_ea": 4294939632,
+        "path_state_id": "state-020",
+        "reader_pc": 135218,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294939633,
+        "effective_ea": 4294939634,
+        "path_state_id": "state-020",
+        "reader_pc": 135224,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294939635,
+        "effective_ea": 4294939636,
+        "path_state_id": "state-020",
+        "reader_pc": 135234,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294939635,
+        "effective_ea": 4294939635,
+        "path_state_id": "state-020",
+        "reader_pc": 135236,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294939632,
+        "effective_ea": 4294939640,
+        "path_state_id": "state-020",
+        "reader_pc": 135240,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294939632,
+        "effective_ea": 4294939642,
+        "path_state_id": "state-020",
+        "reader_pc": 135246,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294939632,
+        "effective_ea": 4294939643,
+        "path_state_id": "state-020",
+        "reader_pc": 135252,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294939642,
+        "effective_ea": 4294939642,
+        "path_state_id": "state-001",
+        "reader_pc": 136162,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294939642,
+        "effective_ea": 4294939642,
+        "path_state_id": "state-005",
+        "reader_pc": 136162,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294939642,
+        "effective_ea": 4294939642,
+        "path_state_id": "state-010",
+        "reader_pc": 136162,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "indexed",
+        "base_value": 4294917929,
+        "effective_ea": 4294918157,
+        "path_state_id": "state-004",
+        "reader_pc": 136174,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294912512,
+        "effective_ea": 4294912512,
+        "path_state_id": "entry-2141A",
+        "reader_pc": 136224,
+        "width_bytes": 4
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294914676,
+        "effective_ea": 4294914676,
+        "path_state_id": "state-002",
+        "reader_pc": 136248,
+        "width_bytes": 4
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294914676,
+        "effective_ea": 4294914676,
+        "path_state_id": "state-001",
+        "reader_pc": 136248,
+        "width_bytes": 4
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294914236,
+        "effective_ea": 4294914236,
+        "path_state_id": "state-002",
+        "reader_pc": 136252,
+        "width_bytes": 4
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294914236,
+        "effective_ea": 4294914236,
+        "path_state_id": "state-001",
+        "reader_pc": 136252,
+        "width_bytes": 4
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294912512,
+        "effective_ea": 4294912512,
+        "path_state_id": "entry-2149A",
+        "reader_pc": 136354,
+        "width_bytes": 4
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294914236,
+        "effective_ea": 4294914236,
+        "path_state_id": "state-013",
+        "reader_pc": 136422,
+        "width_bytes": 4
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294914676,
+        "effective_ea": 4294914676,
+        "path_state_id": "state-013",
+        "reader_pc": 136432,
+        "width_bytes": 4
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294914236,
+        "effective_ea": 4294914236,
+        "path_state_id": "entry-21516",
+        "reader_pc": 136474,
+        "width_bytes": 4
+      },
+      {
+        "addressing_mode": "indexed",
+        "base_value": 4294917929,
+        "effective_ea": 4294918174,
+        "path_state_id": "entry-21516",
+        "reader_pc": 136488,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294914676,
+        "effective_ea": 4294914676,
+        "path_state_id": "state-002",
+        "reader_pc": 136494,
+        "width_bytes": 4
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294939642,
+        "effective_ea": 4294939642,
+        "path_state_id": "state-001",
+        "reader_pc": 136764,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294939642,
+        "effective_ea": 4294939642,
+        "path_state_id": "state-006",
+        "reader_pc": 136764,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294913684,
+        "effective_ea": 4294913684,
+        "path_state_id": "state-007",
+        "reader_pc": 136788,
+        "width_bytes": 4
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294913684,
+        "effective_ea": 4294913700,
+        "path_state_id": "state-007",
+        "reader_pc": 136790,
+        "width_bytes": 4
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294913684,
+        "effective_ea": 4294913704,
+        "path_state_id": "state-009",
+        "reader_pc": 136810,
+        "width_bytes": 4
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294913684,
+        "effective_ea": 4294913704,
+        "path_state_id": "state-008",
+        "reader_pc": 136810,
+        "width_bytes": 4
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294913684,
+        "effective_ea": 4294913696,
+        "path_state_id": "state-009",
+        "reader_pc": 136814,
+        "width_bytes": 4
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294913684,
+        "effective_ea": 4294913696,
+        "path_state_id": "state-008",
+        "reader_pc": 136814,
+        "width_bytes": 4
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 4294913684,
+        "effective_ea": 4294913684,
+        "path_state_id": "entry-2164E",
+        "reader_pc": 136788,
+        "width_bytes": 4
+      },
+      {
+        "addressing_mode": "displaced",
+        "base_value": 4294913684,
+        "effective_ea": 4294913700,
+        "path_state_id": "entry-2164E",
+        "reader_pc": 136790,
+        "width_bytes": 4
+      }
+    ],
+    "nonread_access_event_count": 25520,
+    "observation_total_including_unresolved": 33547,
+    "outside_candidate_window_pointer_event_count": 12,
+    "outside_candidate_window_pointer_samples": [
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 33024,
+        "effective_ea": 33024,
+        "path_state_id": "state-025",
+        "reader_pc": 151522,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 33024,
+        "effective_ea": 33024,
+        "path_state_id": "state-026",
+        "reader_pc": 151522,
+        "width_bytes": 1
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 25216,
+        "effective_ea": 25216,
+        "path_state_id": "state-028",
+        "reader_pc": 151540,
+        "width_bytes": 2
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 25216,
+        "effective_ea": 25216,
+        "path_state_id": "state-027",
+        "reader_pc": 151540,
+        "width_bytes": 2
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 25344,
+        "effective_ea": 25344,
+        "path_state_id": "state-030",
+        "reader_pc": 151554,
+        "width_bytes": 2
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 25344,
+        "effective_ea": 25344,
+        "path_state_id": "state-032",
+        "reader_pc": 151554,
+        "width_bytes": 2
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 25472,
+        "effective_ea": 25472,
+        "path_state_id": "state-035",
+        "reader_pc": 151564,
+        "width_bytes": 2
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 24704,
+        "effective_ea": 24704,
+        "path_state_id": "state-034",
+        "reader_pc": 151580,
+        "width_bytes": 2
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 24704,
+        "effective_ea": 24704,
+        "path_state_id": "state-039",
+        "reader_pc": 151580,
+        "width_bytes": 2
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 24704,
+        "effective_ea": 24704,
+        "path_state_id": "state-029",
+        "reader_pc": 151580,
+        "width_bytes": 2
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 24704,
+        "effective_ea": 24704,
+        "path_state_id": "state-031",
+        "reader_pc": 151580,
+        "width_bytes": 2
+      },
+      {
+        "addressing_mode": "register_indirect",
+        "base_value": 24704,
+        "effective_ea": 24704,
+        "path_state_id": "state-038",
+        "reader_pc": 151580,
+        "width_bytes": 2
+      }
+    ],
+    "routine_candidate_count": 1776,
+    "routine_failure_count": 0,
+    "routine_omitted_by_budget": 0,
+    "routine_scanned_count": 1776,
+    "skipped_helper_literal_seed_count": 0,
+    "unknown_transition_count": 4578,
+    "unresolved_base_or_provenance_count": 25326,
+    "unresolved_index_count": 353,
+    "unsupported_transition_count": 245
+  },
+  "romraider_xml": {
+    "duplicate_address_group_count": 0,
+    "is_target_proof": false,
+    "pairing_status": "UNPAIRED",
+    "scaling_count": 0,
+    "source_count": 0,
+    "status": "NOT_PROVIDED",
+    "table_count": 0
+  },
+  "same_start_unmerged_relation_count": 12,
+  "same_start_unmerged_relation_count_inferred": 3,
+  "same_start_unmerged_relation_count_source_catalogue": 9,
+  "schema": "sh705x-context-evidence-graph-v1",
+  "source_artifacts": {
+    "donor_xml_inherited_base_metadata:da3c802a95139e4a": {
+      "archive_bytes_available": false,
+      "byte_length": 138148,
+      "class": "inherited_base_xml_metadata_only",
+      "evidence_class": "INHERITED_BASE_XML_METADATA_LEAD_ONLY",
+      "is_target_proof": false,
+      "member_bytes_available": false,
+      "path": "EVIDENCE/NissanDefinitions-master.zip::NissanDefinitions-master/Nissan Definitions/A2L.xml",
+      "sha256": "da3c802a95139e4a66987fad19823afce7c3b03182268a968ed73b58e9141311",
+      "target_address_join_eligible": false
+    },
+    "donor_xml_metadata_lead_index:d0f2c4d2389d7fea": {
+      "bytes": 462206,
+      "class": "donor_xml_metadata_lead_index",
+      "evidence_class": "DONOR_XML_METADATA_LEAD_ONLY",
+      "is_target_proof": false,
+      "path": "/mnt/data/stage4_inputs/q/donor_xml_leads.json",
+      "sha256": "d0f2c4d2389d7fea5301b4600bbfe6c13675d2525dd7c2f09bbf382cf6c39591",
+      "target_address_join_eligible": false
+    },
+    "stage1_el19a_cfg": {
+      "artifact_id": "16631787039",
+      "artifact_run_id": "49009608465",
+      "artifact_sha256": "cd5a1d6e85b2c2832c96626dc859fd6bc63ad714a632776db92df18c70c3cba7",
+      "class": "target_helper_cfg",
+      "path": "/mnt/data/stage4_inputs/el/catalogue.json"
+    },
+    "stage2_mr20_crosswalk": {
+      "artifact_id": "16633553377",
+      "artifact_run_id": "49013526204",
+      "artifact_sha256": "27a0fd1577091d250a477d42b1bd771401783740c372bcd510d6e1e01c221074",
+      "class": "target_direct_reader_and_helper_scan",
+      "path": "/mnt/data/stage4_inputs/q/Qashqai_1TRKH1HN6_unified_address_catalogue.json"
+    },
+    "stage3_per_rom_layout": {
+      "artifact_id": "16634381563",
+      "artifact_run_id": "49015286288",
+      "artifact_sha256": "63afb94324e1f1db0e591d7669fbe76ac509be1e28adbe6c5d333daf3bdce5d3",
+      "class": "per_image_layout_and_address_map",
+      "path": "/mnt/data/stage4_inputs/layout/sh705x_layout_evidence.json"
+    },
+    "stage4_derived_axis_domain_matrix": {
+      "class": "derived_exact_target_axis_query_context",
+      "derived_from": [
+        "wo70079_map_reader_query_register",
+        "wo70079_map_consumer_trace",
+        "wo90232_existing_exact_axis_domain_row"
+      ],
+      "path": "/mnt/data/stage4_matrices/axis_domain_matrix_v2.tsv",
+      "sha256": "058f9547eabcb919480f3397d2a4592ff9231bd7f8d28f92e950b7094bee2b47"
+    },
+    "stage4_derived_callsite_matrix": {
+      "class": "derived_exact_target_callsite_context",
+      "derived_from": [
+        "wo70079_map_consumer_trace",
+        "wo70079_map_reader_query_register",
+        "wo90232_existing_exact_callsite_row"
+      ],
+      "path": "/mnt/data/stage4_matrices/lookup_callsite_matrix_v2.tsv",
+      "sha256": "ccf1d42203b5b54b330ee1d495bc2f3739c30ab4636788ad9c9f61d2f98c22bd"
+    },
+    "wo65212_v6_a2l_external_pairing": {
+      "a2l_path": "EVIDENCE/64811000p2_m.a2l",
+      "a2l_sha256": "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88",
+      "class": "external_donor_a2l_pairing_reference",
+      "git_blob_sha1": "cd0bada45e1279343afe4fbd8e0f4bd6d1ce3d70",
+      "is_target_proof": false,
+      "paired_hex_path": "EVIDENCE/side project/64810223F121200000.hex",
+      "paired_hex_sha256": "8cf39f78efc67f6ae162386454c121fcc6be4771fd624150ca7c2b4102679c0a",
+      "pairing_status": "USER_CONFIRMED_EXTERNAL_V6_PAIR_ONLY",
+      "path": "CONTROL/WO65212.md",
+      "raw_a2l_parsed_in_stage4": false,
+      "stage4_target_pairing": "NONE",
+      "target_address_join_eligible": false
+    },
+    "wo70079_map_consumer_trace": {
+      "class": "reused_closed_target_map_consumer_trace",
+      "git_blob_sha1": "41e5a68e2391f990c5ac6ca6323b9c227121d58c",
+      "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "path": "EVIDENCE/EL19A_TARGETED_MAP_CONSUMERS/map_consumer_trace_v1.tsv",
+      "row_ids": [
+        "MCT-01",
+        "MCT-02",
+        "MCT-03",
+        "MCT-04",
+        "MCT-05",
+        "MCT-06"
+      ],
+      "status": "CLOSED_REUSED_EXACT_OBJECT_AND_CALLSITE_ROWS",
+      "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+    },
+    "wo70079_map_reader_query_register": {
+      "class": "reused_closed_target_map_axis_query_register",
+      "git_blob_sha1": "1830cf391e0757a5686b7fe1185c7827dccfed57",
+      "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "path": "EVIDENCE/EL19A_AXIS_COMPLETION/map_reader_query_register_v1.tsv",
+      "status": "CLOSED_REUSED_180_ROW_REGISTER; PHYSICAL_DOMAINS_REMAIN_ROW_SPECIFIC",
+      "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+    },
+    "wo90203_direct_index_10bae": {
+      "class": "reused_closed_target_direct_reader_trace",
+      "git_blob_sha1": "a6e7a0cacf140fcaa429ef8263e7a9a0dca4c069",
+      "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "path": "EVIDENCE/EL19A_WO90203_TRACE_V1.md",
+      "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+    },
+    "wo90232_callsite_context": {
+      "documents": [
+        {
+          "git_blob_sha1": "d61b8a650eb589f8952306bc52f1d2688c3a0502",
+          "path": "CONTROL/WO90232.md",
+          "role": "active target caller/query/axis context; no edit or closure",
+          "status_at_read": "IN_PROGRESS"
+        },
+        {
+          "git_blob_sha1": "ecfc9b7087fa32e960e316689b440b63a6b3a075",
+          "path": "CALIBRATIONS/EL19A_SH7058_tunable_v22_reader_source.json",
+          "role": "published reader-source cross-check"
+        },
+        {
+          "git_blob_sha1": "cb4f5e82e5f13dea0c17be014377c0b1251646003",
+          "path": "CONTROL/WO90248.md",
+          "role": "closed FFFF84BA source/filter/mirror trace"
+        },
+        {
+          "git_blob_sha1": "a6ce874b023d1e2217f970c6e27fb32fbebf7535",
+          "path": "CONTROL/WO90260.md",
+          "role": "closed FFFF85CC/FFFF85A4 source/mirror reconciliation"
+        }
+      ],
+      "evidence_class": "REUSED_TARGET_TRACE_SUMMARY",
+      "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "raw_instruction_redecode_in_stage4": false,
+      "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+    },
+    "wo90248_fff84ba_query_trace": {
+      "class": "reused_closed_target_query_source_trace",
+      "git_blob_sha1": "cb4f5e82e5f13dea0c17be014377c0b1251646003",
+      "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "path": "CONTROL/WO90248.md",
+      "status": "CLOSED_REUSED_WITHIN_EXACT_TARGET_IDENTITY",
+      "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+    },
+    "wo90259_fff857a_query_trace": {
+      "class": "reused_closed_target_query_source_trace",
+      "git_blob_sha1": "6c1db98355b2f0594a4719c0b2171dc6c53ed1c1",
+      "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "path": "EVIDENCE/EL19A_WO90259_FFFF857A_SOURCE_SCALE_V1.md",
+      "status": "CLOSED_REUSED_DERIVED_STATE_QUERY; PHYSICAL_DOMAIN_UNRESOLVED",
+      "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+    },
+    "wo90260_fff85a4_query_trace": {
+      "class": "reused_closed_target_query_source_trace",
+      "git_blob_sha1": "a6ce874b023d1e2217f970c6e27fb32fbebf7535",
+      "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "path": "CONTROL/WO90260.md",
+      "status": "CLOSED_REUSED_WITHIN_EXACT_TARGET_IDENTITY",
+      "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+    },
+    "wo90261_fff8494_query_trace": {
+      "class": "reused_closed_target_query_source_trace",
+      "git_blob_sha1": "e3c5fb923c6e8d17465a8a27bd168e701b5ba13b",
+      "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "path": "EVIDENCE/EL19A_WO90261_FFFF8496_FFFF8494_SOURCE_AUDIT_V1.md",
+      "status": "CLOSED_REUSED_ROLLING_QUERY_SOURCE; PHYSICAL_UNITS_UNRESOLVED",
+      "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+    },
+    "wo90280_direct_packed_subranges_f316": {
+      "class": "reused_closed_target_direct_reader_audit",
+      "git_blob_sha1": "fa76559c624d651317e19f60ed6fe6ae4d4317a6",
+      "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "path": "EVIDENCE/EL19A_CORPUS_RESIDUAL_21_DISPOSITION_V1.md",
+      "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+    }
+  },
+  "target_scope": "Three-image SH7058 contextual evidence pilot; not global architecture completeness.",
+  "tool_version": "0.1.1",
+  "validation": {
+    "edge_count": 95744,
+    "errors": 0,
+    "node_count": 102560,
+    "valid": true
+  }
+}
