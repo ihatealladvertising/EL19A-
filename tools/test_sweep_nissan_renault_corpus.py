@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import sys
 import tempfile
@@ -40,12 +41,14 @@ class SweepNissanRenaultCorpusTest(unittest.TestCase):
 
     def test_outputs_written_and_schema(self) -> None:
         self.assertEqual(self.summary["schema"], SCHEMA)
-        for fname in (
+        expected_outputs = (
             "NISSAN_RENAULT_CORPUS_AUTO_DEF_SWEEP_V1.md",
             "EL19A_V22_541ROM_319XML_TRANSITIVE_LEADS_V1.tsv",
             "SH7058_EXTENDED_MODE01_HW_CONTRACT_V1.tsv",
             "RENAULT_RD89C000_KANGOO_EMS3110_EL19A_LEADS_V1.tsv",
-        ):
+            "NISSAN_RENAULT_CORPUS_AUTO_DEF_SWEEP_V1.manifest.json",
+        )
+        for fname in expected_outputs:
             p = self.tmp_dir / fname
             self.assertTrue(p.exists(), fname)
             self.assertGreater(p.stat().st_size, 0, fname)
@@ -55,6 +58,18 @@ class SweepNissanRenaultCorpusTest(unittest.TestCase):
         self.assertIn("12/12", md_text)
         self.assertIn("320 XMLs", md_text)
 
+        manifest = json.loads((self.tmp_dir / expected_outputs[-1]).read_text(encoding="utf-8"))
+        self.assertEqual(manifest["schema"], "nissan-corpus-auto-def-sweep-manifest-v1")
+        self.assertEqual(manifest["target"]["decoded_rom_sha256"], self.summary["target_rom_sha256"])
+        self.assertEqual(manifest["evidence_policy"]["target_proof"], False)
+        self.assertEqual(manifest["evidence_policy"]["semantic_equivalence_asserted"], False)
+        output_by_name = {Path(row["path"]).name: row for row in manifest["outputs"]}
+        lead_name = "EL19A_V22_541ROM_319XML_TRANSITIVE_LEADS_V1.tsv"
+        lead_path = self.tmp_dir / lead_name
+        self.assertEqual(
+            output_by_name[lead_name]["sha256"],
+            hashlib.sha256(lead_path.read_bytes()).hexdigest(),
+        )
     def test_541rom_320xml_and_1tv1b_transitive_joins(self) -> None:
         m = self.summary["meta_541"]
         self.assertEqual(m["total_541_rows"], 155559)
