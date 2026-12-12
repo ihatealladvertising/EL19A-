@@ -348,6 +348,64 @@ jobs:
         run: |
           python3 -m unittest -v tests/test_evidence_providers.py tests/test_context_scan.py
           python3 -m unittest -v tools/test_sweep_nissan_renault_corpus.py
+      - name: Run pinned EL19A sweep-to-scanner corpus integration
+        env:
+          PYTHONPATH: tools
+        run: |
+          set -euo pipefail
+          SWEEP_DIR="${RUNNER_TEMP}/el19a-corpus-sweep"
+          SCAN_DIR="${RUNNER_TEMP}/el19a-corpus-enabled-scan"
+          python3 tools/sweep_nissan_renault_corpus.py --out-dir "$SWEEP_DIR" --json-out "${RUNNER_TEMP}/el19a-corpus-sweep-summary.json"
+          LEADS="$SWEEP_DIR/EL19A_V22_541ROM_319XML_TRANSITIVE_LEADS_V1.tsv"
+          MANIFEST="$SWEEP_DIR/NISSAN_RENAULT_CORPUS_AUTO_DEF_SWEEP_V1.manifest.json"
+          LEADS_SHA="$(sha256sum "$LEADS" | cut -d ' ' -f 1)"
+          MANIFEST_SHA="$(sha256sum "$MANIFEST" | cut -d ' ' -f 1)"
+          python3 tools/context_aware_scantool.py \
+            --rom "VERSA f501.bin" \
+            --out-dir "$SCAN_DIR" \
+            --profile SH7058 \
+            --variant-source "$LEADS" \
+            --variant-source "$MANIFEST" \
+            --expected-variant-hash "EL19A_V22_541ROM_319XML_TRANSITIVE_LEADS_V1.tsv=$LEADS_SHA" \
+            --expected-variant-hash "NISSAN_RENAULT_CORPUS_AUTO_DEF_SWEEP_V1.manifest.json=$MANIFEST_SHA"
+          python3 - "$SCAN_DIR/evidence_dossier.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1], "r", encoding="utf-8") as stream:
+              dossier = json.load(stream)
+          corpus = dossier.get("corpus_lead_reconciliation") or {}
+          expected = {
+              "exact_table_matches": 178,
+              "exact_axis_matches": 89,
+              "address_only": 3,
+              "extent_or_payload_conflict": 0,
+              "no_scanner_counterpart": 22,
+          }
+          assert corpus.get("status") == "available", corpus
+          assert corpus.get("row_count") == 292, corpus.get("row_count")
+          assert corpus.get("summary") == expected, corpus.get("summary")
+          assert len(corpus.get("rows") or []) == 292
+          assert all(row.get("is_target_proof") is False for row in corpus["rows"])
+          assert all(row.get("semantic_equivalence_asserted") is False for row in corpus["rows"])
+          assert all(row.get("physical_units_or_conversions_promoted") is False for row in corpus["rows"])
+          print(json.dumps({
+              "status": corpus["status"],
+              "row_count": corpus["row_count"],
+              "summary": corpus["summary"],
+              "target_rom_sha256": corpus["target_rom_sha256"],
+              "manifest_sha256": corpus["manifest_sha256"],
+              "lead_tsv_sha256": corpus["lead_tsv_sha256"],
+              "candidate_count": dossier["summary"]["candidate_count"],
+              "axis_count": dossier["summary"]["axis_count"],
+          }, indent=2, sort_keys=True))
+          PY
+      - name: Upload EL19A corpus-enabled scanner dossier
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-corpus-enabled-scan-${{ github.sha }}
+          path: ${{ runner.temp }}/el19a-corpus-enabled-scan/
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Run calibration recognition and evolution focused tests
         run: python3 -m unittest -v tests/test_calibration_recognition.py
       - name: Run context-aware scanner focused tests
