@@ -1,3 +1,23 @@
+# 2026-12-12 CHECKPOINT — WO90278 DMAC2 / A-D2 hardware boundary
+
+**Execution state:** WO90278 OPEN / IN_PROGRESS · P1 · RECORD_ONLY. Integration gate remains UNLOCKED. No ROM, LST, A2L, calibration XML, workbook, or tuning-value changes.
+
+**New evidence:** [EVIDENCE/EL19A_WO90278_DMAC2_AD2_CAPTURE_HARDWARE_TRACE_V1.md](../EVIDENCE/EL19A_WO90278_DMAC2_AD2_CAPTURE_HARDWARE_TRACE_V1.md)
+
+**Reconciliation:** The latest pre-publication `main` head was `1ba2dbb3b83a3c199f793b23bd89c9b332c79ae0`. The additive loop-closure/hardware-map push (`0822c8e2...`) and subsequent Nissan/Renault corpus sweep (`1ba2dbb3...`) were retained unchanged; neither changed WO90278. The earlier `ddec491` pointer-initialization correction is preserved.
+
+**Resolved hardware configuration:** Target `sub_43964` and rearm `0x43B30–0x43B4A` configure DMAC2 with SAR2=`FFFFF840`, DAR2=`FFFF885C + 0x80 × U8[FFFF1A6C]`, DMATCR2=`0x80`, and CHCR2=`0x010D110D`; the channel is disabled during handoff with `0x010D1108`. CHCR2 decodes to A/D2 on-chip request, byte transfers, source/destination increment, burst mode, source reload after four transfer units, completion interrupt and channel enable. The separate initialization path `sub_246EC → sub_25898` writes `1` to DMAOR (`FFFFECB0`), setting global DME.
+
+**A/D2 and bank geometry:** ADCSR2=`0x59` selects ADM=`01` and CH=`001`; the SH7058 channel table identifies AN24 and AN25 for this selection. ADCR2_B is set to `0x3F` to start continuous scanning. Each A/D2 request burst reads the four bytes `FFFFF840–FFFFF843` (the two 16-bit ADDR24/ADDR25 result words) and reloads SAR2; `0x80) byte transfers comprise 32 four-byte groups in a 0x80-byte bank. `FFFF8971` selects which 16-bit word lane is extracted by `sub_425B0`. The selector `FFFF1A6C` implements the ping-pong destination choice between `FFFF885C` and `FFFF88DC`.
+
+**Counter correction:** `FFFFECE8` is DMATCR2 (remaining transfer count), not a timer register. `sub_43B6C` computes `(0x80 - DMATCR2_remaining) >> 2`, adds that progress delta to `FFFF1ADA), and clamps at `0x100`. Elapsed-time semantics are not assigned.
+
+**Limits:** The eight outputs at `FFFF895C..FFFF896B` remain structurally identified only. The comprehensive corrected-EA state/buffer inventory, `sub_436F6` branch equations, DAD6 selector maximum/extent and physical meaning of output values remain open. `0x0DAB6` remains `HOLD_STRUCTURAL_CONFLICT_BANK0`. The prior checkpoint's statement that the DMA source/geometry were unresolved is superseded by this additive hardware trace; its other boundaries (including WO65803 historical parity NOT RUN) remain. WO90271 / `FFFF3348` and its child work orders remain separate and untouched.
+
+**Lifecycle:** WO90278 remains IN_PROGRESS / RECORD_ONLY. No protected calibration or ROM payload was changed.
+
+---
+
 # 2026-12-12 CHECKPOINT — WO90278 Gemini-led FFFF1990 / DMAC2 path
 
 **Execution state:** WO90278 OPEN / IN_PROGRESS · P1 · RECORD_ONLY. Integration gate remains governed by the existing status below; no ROM or calibration changes.
