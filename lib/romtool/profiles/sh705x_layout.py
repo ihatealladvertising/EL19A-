@@ -207,6 +207,7 @@ def detect_sh705x_layout_evidence(
     fingerprint: Optional[Mapping[str, Any]] = None,
     helper_scan: Optional[Mapping[str, Any]] = None,
     direct_reader: Optional[Mapping[str, Any]] = None,
+    audited_direct_reader: Optional[Mapping[str, Any]] = None,
     profile_layout_heuristic: Optional[Mapping[str, Any]] = None,
     user_supplied_boundaries: Optional[Sequence[Mapping[str, Any]]] = None,
     fill_byte: int = 0xFF,
@@ -250,13 +251,32 @@ def detect_sh705x_layout_evidence(
     checksum_rows = _checksum_coverage(checksums, len(rom))
     helper_refs = _helper_reference_summary(helper_scan)
     direct_refs = _direct_reference_summary(direct_reader)
+    audited_direct_reader = dict(audited_direct_reader or {})
+    audited_objects = list(audited_direct_reader.get("objects") or [])
+    audited_reader_refs = []
+    for item in audited_objects:
+        start = item.get("address_value")
+        end = item.get("end_exclusive_value")
+        if not isinstance(start, int):
+            continue
+        audited_reader_refs.append({
+            "object_id": item.get("object_id"),
+            "start": start,
+            "end_exclusive": end if isinstance(end, int) and end > start else None,
+            "byte_extent": item.get("byte_extent"),
+            "storage": item.get("storage"),
+            "dimensions": item.get("dimensions"),
+            "software_disposition": item.get("software_disposition"),
+            "basis": "pinned prior EL19A audit; listing-derived evidence, not re-decoded in this run",
+        })
 
     address_maps = []
     member_sha = source_identity.get("selected_member_sha256")
     member_size = source_identity.get("selected_member_size_bytes")
     if isinstance(member_sha, str) and member_sha == decoded_sha and member_size == len(rom):
         address_maps.append({
-            "from_space": "archive_member_offset", "to_space": "decoded_rom_offset",
+            "from_space": source_identity.get("selected_member_offset_space", "archive_member_offset"),
+            "to_space": "decoded_rom_offset",
             "start": 0, "end_exclusive": len(rom),
             "status": "IDENTITY_PROVEN_MEMBER_BYTES_EQUAL_DECODED_IMAGE",
             "basis": "selected member SHA-256 and size exactly equal decoded-image SHA-256 and size",
@@ -276,7 +296,7 @@ def detect_sh705x_layout_evidence(
         if isinstance(start, int) and 0 <= start < len(rom):
             rom_ea_points.append({"rom_ea_candidate": start, "decoded_rom_offset": start,
                                   "basis": span.get("basis"), "global_mapping": False})
-    for ref in direct_refs["candidate_references"]:
+    for ref in direct_refs["candidate_references"] + audited_reader_refs:
         start = ref.get("start")
         if isinstance(start, int) and 0 <= start < len(rom):
             rom_ea_points.append({"rom_ea_candidate": start, "decoded_rom_offset": start,
@@ -323,6 +343,14 @@ def detect_sh705x_layout_evidence(
         "checksum_intervals": checksum_intervals,
         "helper_reference_evidence": helper_refs,
         "direct_reader_reference_evidence": direct_refs,
+        "audited_direct_reader_reference_evidence": {
+            "status": audited_direct_reader.get("status") or "NOT_SUPPLIED",
+            "target_identity": dict(audited_direct_reader.get("target_identity") or {}),
+            "source_pins": dict(audited_direct_reader.get("sources") or {}),
+            "object_count": len(audited_objects),
+            "objects": audited_reader_refs,
+            "promotion_performed": False,
+        },
         "legacy_profile_layout_heuristic": {
             **dict(profile_layout_heuristic or {}),
             "status": "HEURISTIC_COMPARISON_ONLY" if profile_layout_heuristic else "NOT_SUPPLIED",
