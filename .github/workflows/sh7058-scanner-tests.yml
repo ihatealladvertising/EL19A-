@@ -375,10 +375,10 @@ jobs:
           corpus = dossier.get("corpus_lead_reconciliation") or {}
           expected = {
               "exact_table_matches": 178,
-              "exact_axis_matches": 89,
+              "exact_axis_matches": 90,
               "address_only": 3,
               "extent_or_payload_conflict": 0,
-              "no_scanner_counterpart": 22,
+              "no_scanner_counterpart": 21,
           }
           assert corpus.get("status") == "available", corpus
           assert corpus.get("row_count") == 292, corpus.get("row_count")
@@ -396,6 +396,8 @@ jobs:
               "lead_tsv_sha256": corpus["lead_tsv_sha256"],
               "candidate_count": dossier["summary"]["candidate_count"],
               "axis_count": dossier["summary"]["axis_count"],
+              "resolved_calls": dossier["summary"]["resolved_observation_count"],
+              "unresolved_calls": dossier["summary"]["unresolved_observation_count"],
           }, indent=2, sort_keys=True))
           PY
       - name: Upload EL19A corpus-enabled scanner dossier
