@@ -87,6 +87,38 @@ class SH705xDirectROMReadTests(unittest.TestCase):
         second = discover_direct_rom_reads(rom, **kwargs)
         self.assertEqual(first, second)
 
+    def test_known_high_memory_read_is_not_misreported_as_unresolved_rom(self):
+        rom = bytearray(b"\\x00\\x09" * (0x200 // 2))
+        put16(rom, 0x00, 0xD40F)  # seed from a ROM pointer at 0x40
+        put16(rom, 0x02, 0xD410)  # replace R4 from a second literal at 0x44
+        put16(rom, 0x04, 0x6540)  # mov.b @r4,r5 (known FFFFxxxx base)
+        put16(rom, 0x06, 0x000B)
+        put16(rom, 0x08, 0x0009)
+        put32(rom, 0x40, 0x00000120)
+        put32(rom, 0x44, 0xFFFF9000)
+        result = discover_direct_rom_reads(
+            bytes(rom), code_start=0, data_low=0x100, data_high=0x180
+        )
+        self.assertEqual(result["coverage"]["non_rom_memory_event_count"], 1)
+        self.assertEqual(result["coverage"]["unresolved_base_or_provenance_count"], 0)
+        self.assertEqual(result["observations"], [])
+
+    def test_rom_pointer_outside_candidate_window_has_separate_disposition(self):
+        rom = bytearray(b"\\x00\\x09" * (0x200 // 2))
+        put16(rom, 0x00, 0xD40F)  # seed from a ROM pointer at 0x40
+        put16(rom, 0x02, 0xD410)  # replace R4 from a second literal at 0x44
+        put16(rom, 0x04, 0x6540)  # mov.b @r4,r5
+        put16(rom, 0x06, 0x000B)
+        put16(rom, 0x08, 0x0009)
+        put32(rom, 0x40, 0x00000120)
+        put32(rom, 0x44, 0x00000190)
+        result = discover_direct_rom_reads(
+            bytes(rom), code_start=0, data_low=0x100, data_high=0x180
+        )
+        self.assertEqual(result["coverage"]["outside_candidate_window_pointer_event_count"], 1)
+        self.assertEqual(result["coverage"]["unresolved_base_or_provenance_count"], 0)
+        self.assertEqual(result["observations"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
