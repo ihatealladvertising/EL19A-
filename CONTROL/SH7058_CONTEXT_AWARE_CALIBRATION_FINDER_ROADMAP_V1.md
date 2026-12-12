@@ -30,17 +30,20 @@
 
 ## Stage 3 — Per-ROM boundary detection and normalized address maps
 
-**Status:** OPEN — `CONTROL/WO90283.md` (Stage 2 accepted).
+**Status:** CLOSED — BOUNDED COMPLETE (`CONTROL/WO90283.md`).
 
 - Replace the generic broad calibration window as the source of truth with per-image boundary evidence.
 - Reconcile container size, decoded flash image size, padding/fill runs, FID/calibration ID/header, checksum coverage, helper/code references and actual ROM read targets.
 - Emit explicit address-space mappings between container offsets, decoded-ROM offsets and SH705x ROM EAs where independently supported.
 - Represent multiple active regions, mirrored banks, erased tails, unknown gaps and conflicting boundary signals without forcing one contiguous calibration span.
 - Keep layout claims per-ROM; family patterns are priors, not address-boundary proof.
+- **Accepted result:** [Three-image per-ROM layout audit](../EVIDENCE/SH7058_PER_ROM_LAYOUT_AUDIT_V1.md) and [machine-readable summary](../EVIDENCE/SH7058_PER_ROM_LAYOUT_AUDIT_V1.json). Workflow `49015286288` SUCCESS; artifact `16634381563` (SHA-256 `63afb94324e1f1db0e591d7669fbe76ac509be1e28adbe6c5d333daf3bdce5d3`). All decoded ROM pins matched; 6/7/7 long 0xFF fill runs and 7/7/8 complement regions were reported for EL19A/Qashqai/14ME6B. No single calibration boundary was selected.
+- Qashqai's user-supplied `[0x08200,0x19260)` reference envelope, the observed FF run beginning at `0x19260`, and valid cal16 checksum coverage through `0x20000` remain separate signals.
+- Container-to-member mapping for ZIP images remains unresolved; selected-member-to-decoded identity is proven by exact member hash and size; ROM-EA-to-decoded mappings remain local reference points only.
 
 ## Stage 4 — Query, branch and consumer-context correlation
 
-**Status:** QUEUED — successor work order after Stage 3 acceptance.
+**Status:** OPEN — `CONTROL/WO90284.md` (Stage 3 accepted).
 
 - Join each discovered object to caller/callsite, branch alternatives, query producer, relevant selector/gate and downstream result consumer where target-side evidence exists.
 - Reuse the existing reader-trace graph, RAM/access indexes, closed WO reports and active query/consumer WOs. Do not duplicate WO90232, WO90258, WO90262 or other active traces.
