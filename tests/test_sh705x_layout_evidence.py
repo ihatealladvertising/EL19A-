@@ -161,6 +161,8 @@ class SH705xLayoutEvidenceTests(unittest.TestCase):
             result["address_maps"][1]["status"],
             "IDENTITY_PROVEN_MEMBER_BYTES_EQUAL_DECODED_IMAGE",
         )
+        self.assertFalse(result["address_maps"][0]["global_mapping"])
+        self.assertTrue(result["address_maps"][1]["global_mapping"])
 
 
 if __name__ == "__main__":
