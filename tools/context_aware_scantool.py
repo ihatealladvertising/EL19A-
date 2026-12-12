@@ -312,6 +312,8 @@ def _parser() -> argparse.ArgumentParser:
                         help="Optional variant source pin NAME=SHA256 (repeatable)")
     parser.add_argument("--compare-rom", action="append", default=[],
                         help="Explicit ROM to profile and compare to the target (repeatable)")
+    parser.add_argument("--helper-call-flow-mode", choices=("bounded", "cfg"), default="bounded",
+                        help="Helper-call argument analysis: unchanged bounded baseline or opt-in path-sensitive CFG")
     parser.add_argument("--crossrom-window", type=_positive_int, default=128,
                         help="Enhanced helper-call register window for explicitly requested ROM profiles")
     parser.add_argument("--crossrom-cfg", action="store_true",
@@ -478,13 +480,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
         def _scan():
             helpers = discover_helpers(target_rom)
-            calls = extract_calls(target_rom, helpers)
+            calls = extract_calls(target_rom, helpers, flow_mode=args.helper_call_flow_mode)
             scan_doc = build_scan_export(str(target_path), target_rom, helpers, calls)
             scan_path = out_dir / "scan_export.json"
             artifacts.append(atomic_write_json(scan_path, scan_doc))
             stages["scan"] = {
                 "status": "completed",
                 "helper_count": len(helpers),
+                "helper_call_flow_mode": args.helper_call_flow_mode,
                 "call_count": len(scan_doc.get("calls") or []),
                 "resolved_call_count": (scan_doc.get("summary") or {}).get("resolved_call_count", 0),
                 "unresolved_call_count": (scan_doc.get("summary") or {}).get("unresolved_call_count", 0),
