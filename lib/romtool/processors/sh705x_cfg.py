@@ -173,7 +173,9 @@ def extract_helper_calls_cfg(
     """
     if not helpers:
         return []
-    code_end = min(len(rom) - 2, policy.calibration_low)
+    # scan_start is the inferred code-region start; calibration_low/high bound
+    # candidate table pointers, not the upper end of executable code.
+    code_end = len(rom) - 2
     helper_set = set(helpers)
     starts = set()
     for pc in range(max(0, scan_start), code_end, 2):
