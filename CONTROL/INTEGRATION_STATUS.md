@@ -1,3 +1,19 @@
+# 2026-12-12 CHECKPOINT — WO90279 corpus-lead scanner integration
+
+**Execution state:** WO90279 CLOSED / BOUNDED COMPLETE. V22 calibration XML remains unchanged.
+
+**New release evidence:** [EL19A_CORPUS_LEADS_SCANNER_JOIN_V2.md](../EVIDENCE/EL19A_CORPUS_LEADS_SCANNER_JOIN_V2.md) and [EL19A_CORPUS_LEADS_SCANNER_JOIN_V2.tsv](../EVIDENCE/EL19A_CORPUS_LEADS_SCANNER_JOIN_V2.tsv).
+
+**Integration:** The Nissan corpus sweep now writes a deterministic hash-pinned sidecar manifest. `VariantProvider` loads the complete corpus-lead TSV only when the lead TSV and manifest pins validate and the manifest target SHA-256 matches the scanned target. The context-aware scanner passes its decoded target SHA into the provider and attaches role-aware joins to candidate/axis dossier entries. Exact joins require same `file_offset`, extent and payload SHA-256; cross-type overlaps, conflicts, absent counterparts and unavailable sources stay explicit.
+
+**Pinned target result:** `VERSA f501.bin` / `8CMCKRN5` / SH705822N / SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`. Live scan: 293 table candidates, 147 axes, 11 implicit grids, 34 helpers, 377 call observations (369 resolved / 8 unresolved), zero failed required stages, zero unavailable providers. Corpus join: 292 rows; 178 exact table matches, 90 exact axis matches, 3 cross-type address-only overlaps (`0x10BD8`, `0x12B9E`, `0x12BDE`), 21 with no scanner counterpart, zero same-role extent/hash conflicts. `0x0F4CA` is now an exact 8-byte raw-axis match.
+
+**Validation:** GitHub Actions run `49000104956`: focused provider/dossier/sweep/CLI tests PASSED; manifest-backed sweep-to-scanner acceptance PASSED; dossier artifact uploaded as `el19a-corpus-enabled-scan-cb3b6404de0c1a82b9c09ad131ed5a6136ecba20` (artifact ID `16628030787`). The overall broader workflow remains red later at the pre-existing calibration-recognition full-geometry pin mismatch (expected `3ae7d3c...`, observed `d1fa12f...`); this is outside WO90279 and remains visible, not suppressed.
+
+**Safety boundary:** RECORD_ONLY tooling/evidence; no ROM, LST, A2L, calibration XML, tuning values, Findings or workbook changes. Every corpus lead remains donor-only (`is_target_proof=false`, `semantic_equivalence_asserted=false`); no physical units or semantics were promoted.
+
+---
+
 # 2026-12-12 CHECKPOINT — WO90278 DMAC2 / A-D2 hardware boundary
 
 **Execution state:** WO90278 OPEN / IN_PROGRESS · P1 · RECORD_ONLY. Integration gate remains UNLOCKED. No ROM, LST, A2L, calibration XML, workbook, or tuning-value changes.
