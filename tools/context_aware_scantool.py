@@ -362,6 +362,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         ROOT / "lib/romtool/profiles/nissan_sh705x.py",
         ROOT / "lib/romtool/application_context.py",
         ROOT / "lib/romtool/cross_rom_axis_reader.py",
+        ROOT / "lib/romtool/processors/sh705x_cfg.py",
         ROOT / "lib/romtool/evidence/provider.py",
         ROOT / "lib/romtool/evidence/reader_trace_provider.py",
         ROOT / "lib/romtool/evidence/variant_provider.py",
