@@ -107,7 +107,7 @@ def load_direct_reader_audit(
             )
         if row["object_id"] in objects_by_id:
             raise ValueError(f"duplicate audited object ID: {row['object_id']}")
-        raw_bytes_redecoded = "raw ROM not independently re-read" not in row["byte_source"].lower()
+        raw_bytes_redecoded = False
         item = {
             **row,
             "address_value": start,
