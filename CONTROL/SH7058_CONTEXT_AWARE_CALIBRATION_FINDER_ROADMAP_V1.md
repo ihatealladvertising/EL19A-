@@ -17,13 +17,14 @@
 
 ## Stage 2 — Direct-reader discovery and unified address catalogue
 
-**Status:** IN_PROGRESS — `CONTROL/WO90282.md`.
+**Status:** CLOSED — BOUNDED COMPLETE (`CONTROL/WO90282.md`).
 
 - Build a separate path-aware direct-ROM-reader discovery class using the canonical SH-2 memory-access/CFG backend.
 - Cover indexed, displaced, register-indirect and GBR-relative reads. Preserve effective-address expressions, access width, signedness/extension, register origins, path alternatives, delay slots and explicit unresolved boundaries.
 - Do not force direct readers into interpolation-helper table/axis records. Keep both classes distinct and merge their object references, spans, overlap relations and evidence into one address catalogue.
 - Use the closed EL19A direct-index registers (WO70090, WO90203 and WO90280) as hash-pinned regression and catalogue evidence. Their listing-derived extents remain labelled as such; they are not silently converted into raw-byte verification.
 - Apply the live direct-reader scan to Qashqai `1TRKH1HN6` / `BB23C` (SH705828N) as the first new-image pilot.
+- **Accepted result:** [Qashqai direct-reader pilot report](../EVIDENCE/SH7058_DIRECT_READER_QASHQAI_PILOT_V1.md) and [machine-readable summary](../EVIDENCE/SH7058_DIRECT_READER_QASHQAI_PILOT_V1.json). Workflow `49013526204` succeeded; artifact `16633553377` (SHA-256 `27a0fd1577091d250a477d42b1bd771401783740c372bcd510d6e1e01c221074`). All 1,776 seeded routines scanned; 1,740 grouped direct-reader candidates and 8,221 resolved observations, including 722 indexed reads. Unresolved/unsupported counts remain explicit.
 - Do not perform a new EL19A sink/reader census while WO90258 owns the target-side Population-A discovery scope. Reuse closed EL19A audits only, and leave WO90258 and its denominator/evidence untouched.
 - No physical table labels, engineering units or dimensions are inferred from access shape alone.
 
