@@ -29,7 +29,7 @@
 
 ## Stage 3 — Per-ROM boundary detection and normalized address maps
 
-**Status:** QUEUED — successor work order after Stage 2 acceptance.
+**Status:** OPEN — `CONTROL/WO90283.md` (Stage 2 accepted).
 
 - Replace the generic broad calibration window as the source of truth with per-image boundary evidence.
 - Reconcile container size, decoded flash image size, padding/fill runs, FID/calibration ID/header, checksum coverage, helper/code references and actual ROM read targets.
