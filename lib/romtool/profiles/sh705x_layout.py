@@ -271,6 +271,16 @@ def detect_sh705x_layout_evidence(
         })
 
     address_maps = []
+    if source_identity.get("container_format") == "ZIP":
+        address_maps.append({
+            "from_space": "archive_container_offset",
+            "to_space": "archive_member_offset",
+            "start": None,
+            "end_exclusive": None,
+            "status": "UNRESOLVED_CONTAINER_TO_MEMBER_MAPPING",
+            "basis": "ZIP central-directory/member extraction recorded; compressed container offsets are not decoded-member offsets",
+            "global_mapping": False,
+        })
     member_sha = source_identity.get("selected_member_sha256")
     member_size = source_identity.get("selected_member_size_bytes")
     if isinstance(member_sha, str) and member_sha == decoded_sha and member_size == len(rom):
