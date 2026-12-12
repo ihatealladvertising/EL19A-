@@ -282,7 +282,9 @@ def build_scan_export(input_path: str, rom: bytes, helpers: Dict[int, HelperSpec
         if resolution == "non_rom_base":
             row["non_rom_base_address_space"] = ("ram" if (isinstance(call.get("raw_r4"), int) and 0xFFFF0000 <= call["raw_r4"] <= 0xFFFFFFFF) else "stack")
             row["non_rom_base_reason"] = "resolved base is not in ROM address space"
-        for extra in ("call_event_id", "call_event_source", "cfg_function_start", "cfg_branch_path", "cfg_argument_state", "cfg_truncation_status", "cfg_states_explored"):
+        for extra in ("call_event_id", "call_event_source", "cfg_function_start", "cfg_branch_path",
+                      "cfg_argument_state", "cfg_truncation_status", "cfg_coverage_status",
+                      "cfg_states_explored"):
             if extra in call:
                 row[extra] = call[extra]
         aliases = call.get("address_aliases")
