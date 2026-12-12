@@ -174,6 +174,7 @@ def to_per_address_catalogue(
         obs = {
             "call_id": f"call:{artifact_id}#{call_id_suffix}",
             "call_event_id": call.get("call_event_id"),
+            "call_event_source": call.get("call_event_source"),
             "cfg_function_start": call.get("cfg_function_start"),
             "cfg_branch_path": list(call.get("cfg_branch_path", [])),
             "cfg_argument_state": dict(call.get("cfg_argument_state", {})),
