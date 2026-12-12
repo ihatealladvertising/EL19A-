@@ -418,15 +418,38 @@ jobs:
         run: |
           set -euo pipefail
           CFG_SCAN_DIR="${RUNNER_TEMP}/el19a-helper-cfg-scan"
+          SWEEP_DIR="${RUNNER_TEMP}/el19a-corpus-sweep"
+          LEADS="$SWEEP_DIR/EL19A_V22_541ROM_319XML_TRANSITIVE_LEADS_V1.tsv"
+          MANIFEST="$SWEEP_DIR/NISSAN_RENAULT_CORPUS_AUTO_DEF_SWEEP_V1.manifest.json"
+          LEADS_SHA="$(sha256sum "$LEADS" | cut -d ' ' -f 1)"
+          MANIFEST_SHA="$(sha256sum "$MANIFEST" | cut -d ' ' -f 1)"
           python3 tools/context_aware_scantool.py \
             --rom "VERSA f501.bin" \
             --out-dir "$CFG_SCAN_DIR" \
             --profile SH7058 \
-            --helper-call-flow-mode cfg
-          python3 - "$CFG_SCAN_DIR/scan_export.json" <<'PY'
+            --helper-call-flow-mode cfg \
+            --variant-source "$LEADS" \
+            --variant-source "$MANIFEST" \
+            --expected-variant-hash "EL19A_V22_541ROM_319XML_TRANSITIVE_LEADS_V1.tsv=$LEADS_SHA" \
+            --expected-variant-hash "NISSAN_RENAULT_CORPUS_AUTO_DEF_SWEEP_V1.manifest.json=$MANIFEST_SHA"
+          python3 - "$CFG_SCAN_DIR/scan_export.json" "$CFG_SCAN_DIR/evidence_dossier.json" <<'PY'
           import json, sys
           with open(sys.argv[1], "r", encoding="utf-8") as stream:
               scan = json.load(stream)
+          with open(sys.argv[2], "r", encoding="utf-8") as stream:
+              dossier = json.load(stream)
+          corpus = dossier.get("corpus_lead_reconciliation") or {}
+          assert corpus.get("status") == "available", corpus
+          assert corpus.get("row_count") == 292, corpus.get("row_count")
+          summary = corpus.get("summary") or {}
+          assert summary.get("exact_table_matches", 0) >= 178, summary
+          assert summary.get("exact_axis_matches", 0) >= 90, summary
+          assert summary.get("address_only") == 3, summary
+          assert summary.get("extent_or_payload_conflict") == 0, summary
+          assert summary.get("no_scanner_counterpart", 999) <= 21, summary
+          assert all(row.get("is_target_proof") is False for row in corpus.get("rows") or [])
+          assert all(row.get("semantic_equivalence_asserted") is False for row in corpus.get("rows") or [])
+          assert all(row.get("physical_units_or_conversions_promoted") is False for row in corpus.get("rows") or [])
           calls = scan.get("calls") or []
           def arg(call, reg):
               return ((call.get("raw_registers") or {}).get(reg) or {}).get("value")
@@ -467,6 +490,8 @@ jobs:
               "call_event_count": len(calls),
               "unique_call_pcs": len({call.get("call_pc") for call in calls}),
               "required_events": len(required),
+              "corpus_reconciliation": corpus.get("summary"),
+              "corpus_target_proof_promotions": 0,
               "sub23170_profile_present": any(
                   helper.get("address") == 0x23170 for helper in scan.get("helpers", [])
               ),
