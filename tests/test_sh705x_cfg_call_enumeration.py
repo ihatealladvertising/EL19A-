@@ -1,0 +1,143 @@
+import unittest
+
+from lib.romtool.processors.sh705x import HelperCallPolicy, HelperSpec
+from lib.romtool.processors.sh705x_cfg import extract_helper_calls_cfg
+
+
+class SH705xCfgCallEnumerationTests(unittest.TestCase):
+    def setUp(self):
+        self.helper = HelperSpec(
+            addr=0x18000,
+            kind="2D_AXIS",
+            elem_type="uint16",
+            dim1=4,
+            dim2=1,
+            axis1_type="uint16",
+            axis2_type="",
+        )
+        self.policy = HelperCallPolicy(
+            helper_addresses=frozenset({self.helper.addr}),
+            calibration_low=0x10000,
+            calibration_high=0x14000,
+            helper_band_low=0x18000,
+            helper_band_high=0x18000,
+            register_window_bytes=56,
+            target_follow_limit=20,
+        )
+
+    @staticmethod
+    def _put16(rom, offset, value):
+        rom[offset] = (value >> 8) & 0xFF
+        rom[offset + 1] = value & 0xFF
+
+    @staticmethod
+    def _put32(rom, offset, value):
+        rom[offset] = (value >> 24) & 0xFF
+        rom[offset + 1] = (value >> 16) & 0xFF
+        rom[offset + 2] = (value >> 8) & 0xFF
+        rom[offset + 3] = value & 0xFF
+
+    def _rom(self):
+        rom = bytearray(0x20000)
+        # Stop the preceding function and begin a new routine at 0x0100.
+        self._put16(rom, 0x00FC, 0x000B)  # RTS
+        self._put16(rom, 0x00FE, 0x0009)  # delay-slot NOP
+        return rom
+
+    def test_repeated_helper_calls_and_jsr_delay_slot_argument(self):
+        rom = self._rom()
+        # R4=0x10100; R13=helper; first JSR's delay slot increments R4 by 8.
+        self._put16(rom, 0x0100, 0xD40F)  # MOV.L @(15,PC),R4 -> pool 0x0140
+        self._put16(rom, 0x0102, 0xDD10)  # MOV.L @(16,PC),R13 -> pool 0x0144
+        self._put16(rom, 0x0104, 0x4D0B)  # JSR @R13
+        self._put16(rom, 0x0106, 0x7408)  # delay: ADD #8,R4
+        self._put16(rom, 0x0108, 0xD40F)  # MOV.L @(15,PC),R4 -> pool 0x0148
+        self._put16(rom, 0x010A, 0x4D0B)  # second JSR @R13
+        self._put16(rom, 0x010C, 0x0009)  # NOP
+        self._put16(rom, 0x010E, 0x000B)  # RTS
+        self._put16(rom, 0x0110, 0x0009)  # NOP
+        self._put32(rom, 0x0140, 0x00010100)
+        self._put32(rom, 0x0144, self.helper.addr)
+        self._put32(rom, 0x0148, 0x00010200)
+
+        calls = extract_helper_calls_cfg(
+            bytes(rom), {self.helper.addr: self.helper}, 0x0100, self.policy
+        )
+        self.assertEqual(
+            [(c["call_pc"], c["raw_r4"]) for c in calls],
+            [(0x0104, 0x10108), (0x010A, 0x10200)],
+        )
+        self.assertTrue(all(c["call_event_id"].startswith("cfg:") for c in calls))
+        self.assertTrue(all(c["cfg_truncation_status"] == "BOUNDED_COMPLETE" for c in calls))
+
+    def test_branch_alternatives_are_retained_at_shared_call_pc(self):
+        rom = self._rom()
+        # R13 helper load; BT forks to two R4 literals that join at one JSR.
+        self._put16(rom, 0x0100, 0xDD07)  # helper pool at 0x012C
+        self._put16(rom, 0x0102, 0x8906)  # BT target 0x0112
+        self._put16(rom, 0x0104, 0xD407)  # fallthrough: R4=0x10100, pool 0x0130
+        self._put16(rom, 0x0106, 0xA006)  # BRA join 0x011C
+        self._put16(rom, 0x0108, 0x0009)  # BRA delay slot
+        self._put16(rom, 0x010A, 0x0009)
+        self._put16(rom, 0x010C, 0x0009)
+        self._put16(rom, 0x010E, 0x0009)
+        self._put16(rom, 0x0110, 0x0009)
+        self._put16(rom, 0x0112, 0xD405)  # taken: R4=0x10200, pool 0x0134
+        self._put16(rom, 0x0114, 0xA002)  # BRA join 0x011C
+        self._put16(rom, 0x0116, 0x0009)  # BRA delay slot
+        self._put16(rom, 0x0118, 0x0009)
+        self._put16(rom, 0x011A, 0x0009)
+        self._put16(rom, 0x011C, 0x4D0B)  # shared JSR @R13
+        self._put16(rom, 0x011E, 0x0009)
+        self._put16(rom, 0x0120, 0x000B)
+        self._put16(rom, 0x0122, 0x0009)
+        self._put32(rom, 0x012C, self.helper.addr)
+        self._put32(rom, 0x0130, 0x00010100)
+        self._put32(rom, 0x0134, 0x00010200)
+
+        calls = extract_helper_calls_cfg(
+            bytes(rom), {self.helper.addr: self.helper}, 0x0100, self.policy
+        )
+        shared = [c for c in calls if c["call_pc"] == 0x011C]
+        self.assertEqual([c["raw_r4"] for c in shared], [0x10100, 0x10200])
+        self.assertEqual(len({c["call_event_id"] for c in shared}), 2)
+        self.assertTrue(all(c["cfg_branch_path"] for c in shared))
+        self.assertEqual(
+            calls,
+            extract_helper_calls_cfg(
+                bytes(rom), {self.helper.addr: self.helper}, 0x0100, self.policy
+            ),
+        )
+
+    def test_known_sub23170_profile_is_accepted_without_discovery_fallback(self):
+        helper = HelperSpec(
+            addr=0x23170,
+            kind="2D_AXIS",
+            elem_type="uint16",
+            dim1=16,
+            dim2=1,
+            axis1_type="uint16",
+            axis2_type="",
+        )
+        policy = HelperCallPolicy(
+            helper_addresses=frozenset({helper.addr}),
+            calibration_low=0x10000,
+            calibration_high=0x14000,
+            helper_band_low=0x23000,
+            helper_band_high=0x23200,
+        )
+        rom = self._rom()
+        self._put16(rom, 0x0100, 0xDD07)
+        self._put16(rom, 0x0102, 0x4D0B)
+        self._put16(rom, 0x0104, 0x0009)
+        self._put16(rom, 0x0106, 0x000B)
+        self._put16(rom, 0x0108, 0x0009)
+        self._put32(rom, 0x012C, helper.addr)
+        calls = extract_helper_calls_cfg(bytes(rom), {helper.addr: helper}, 0x0100, policy)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0]["helper"], 0x23170)
+        self.assertEqual(calls[0]["kind"], "2D_AXIS")
+
+
+if __name__ == "__main__":
+    unittest.main()
