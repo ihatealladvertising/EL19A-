@@ -172,8 +172,8 @@ class SH705xCfgCallEnumerationTests(unittest.TestCase):
         self._put16(rom, 0x0100, 0x2F86)  # save r8
         self._put16(rom, 0x0102, 0x2F96)  # save r9
         self._put16(rom, 0x0104, 0x4F22)  # STS.L PR,@-R15
-        self._put16(rom, 0x0106, 0xD40D)  # R4 literal at 0x0140
-        self._put16(rom, 0x0108, 0xDD0F)  # helper literal at 0x0144
+        self._put16(rom, 0x0106, 0xD40E)  # R4 literal at 0x0140
+        self._put16(rom, 0x0108, 0xDD0E)  # helper literal at 0x0144
         self._put16(rom, 0x010A, 0x4D0B)
         self._put16(rom, 0x010C, 0x0009)
         self._put16(rom, 0x010E, 0x000B)
