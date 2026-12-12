@@ -68,8 +68,11 @@ resolve_pc_pool = resolve_pc_relative_pool
 
 
 def extract_calls(rom: bytes, helpers: Dict[int, HelperSpec], code_start: Optional[int] = None,
-                  flow_mode: str = "bounded") -> List[dict]:
-    """Extract helper calls through the unchanged baseline or opt-in CFG backend."""
+                  flow_mode: str = "bounded",
+                  cfg_coverage_out: Optional[List[dict]] = None) -> List[dict]:
+    """Extract helper calls; optionally collect CFG path-exit coverage summaries."""
+    if cfg_coverage_out is not None:
+        cfg_coverage_out.clear()
     if not helpers:
         return []
     if flow_mode not in ("bounded", "cfg"):
@@ -81,7 +84,9 @@ def extract_calls(rom: bytes, helpers: Dict[int, HelperSpec], code_start: Option
         # CFG mode is additive: retain every baseline observation so the opt-in
         # path-sensitive backend cannot regress previously discovered extents.
         baseline_calls = extract_helper_calls(rom, helpers, effective_start, policy)
-        cfg_calls = extract_helper_calls_cfg(rom, helpers, effective_start, policy)
+        cfg_calls = extract_helper_calls_cfg(
+            rom, helpers, effective_start, policy, coverage_out=cfg_coverage_out
+        )
 
         def _event_key(call: dict) -> tuple:
             return (
@@ -196,7 +201,8 @@ _call_context = build_call_context
 
 
 def build_scan_export(input_path: str, rom: bytes, helpers: Dict[int, HelperSpec], calls: List[dict],
-                      xml_path: Optional[str] = None, xml_tables: Optional[Dict[int, dict]] = None) -> dict:
+                      xml_path: Optional[str] = None, xml_tables: Optional[Dict[int, dict]] = None,
+                      cfg_coverage: Optional[List[dict]] = None) -> dict:
     """Build a complete, JSON-safe per-helper, per-call and per-table audit record."""
     code_start, cal_lo, cal_hi = infer_layout(rom, helpers)
     call_rows = []
@@ -355,7 +361,7 @@ def build_scan_export(input_path: str, rom: bytes, helpers: Dict[int, HelperSpec
 
     xml_addrs = set((xml_tables or {}).keys())
     resolved_addrs = set(table_groups.keys())
-    return {
+    scan_doc = {
         "schema": "sh7058-cross-rom-scan-v1",
         "input": {
             "path": input_path, "container_size_bytes": input_file_size, "container_sha256": input_file_hash,
@@ -391,6 +397,19 @@ def build_scan_export(input_path: str, rom: bytes, helpers: Dict[int, HelperSpec
         },
         "helpers": helper_rows, "calls": call_rows, "tables": tables,
     }
+    if cfg_coverage is not None:
+        coverage_counts = Counter(row.get("coverage_status", "UNKNOWN") for row in cfg_coverage)
+        termination_totals = Counter()
+        for row in cfg_coverage:
+            termination_totals.update(row.get("termination_counts") or {})
+        scan_doc["cfg_coverage"] = {
+            "schema": "sh705x-helper-call-cfg-coverage-v1",
+            "function_count": len(cfg_coverage),
+            "function_counts_by_status": dict(sorted(coverage_counts.items())),
+            "termination_counts": dict(sorted(termination_totals.items())),
+            "functions": cfg_coverage,
+        }
+    return scan_doc
 
 
 
