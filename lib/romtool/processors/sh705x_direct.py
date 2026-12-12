@@ -54,6 +54,7 @@ def discover_direct_rom_reads(
     max_instructions_per_block: int = 64,
     continue_after_unknown_callee: bool = True,
     evidence_ref: str = "ev:sh705x-direct-reader-scan",
+    data_window_basis: str = "explicit per-run candidate window; provenance not supplied",
 ) -> dict:
     """Discover direct ROM read candidates using path-specific CFG memory events.
 
@@ -330,7 +331,7 @@ def discover_direct_rom_reads(
         "candidate_data_window": {
             "start": data_low,
             "end_exclusive": data_high,
-            "basis": "explicit_per_run_input; heuristic if sourced from helper-profile layout; not a universal SH7058 boundary",
+            "basis": data_window_basis,
         },
         "tool": {
             "name": "lib.romtool.processors.sh705x_direct.discover_direct_rom_reads",
