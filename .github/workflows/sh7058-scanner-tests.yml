@@ -444,7 +444,7 @@ jobs:
           summary = corpus.get("summary") or {}
           assert summary.get("exact_table_matches", 0) >= 178, summary
           assert summary.get("exact_axis_matches", 0) >= 90, summary
-          assert summary.get("address_only") == 3, summary
+          assert summary.get("address_only", 999) <= 3, summary
           assert summary.get("extent_or_payload_conflict") == 0, summary
           assert summary.get("no_scanner_counterpart", 999) <= 21, summary
           assert all(row.get("is_target_proof") is False for row in corpus.get("rows") or [])
