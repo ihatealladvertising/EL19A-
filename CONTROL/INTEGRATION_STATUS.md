@@ -1,3 +1,17 @@
+# 2026-12-12 CHECKPOINT — WO90278 Gemini-led FFFF1990 / DMAC2 path
+
+**Execution state:** WO90278 OPEN / IN_PROGRESS · P1 · RECORD_ONLY. Integration gate remains governed by the existing status below; no ROM or calibration changes.
+
+**New evidence:** [EVIDENCE/EL19A_GEMINI_FFFF1990_DMA_CAPTURE_AND_INDEXED_STATE_TRACE_V1.md](../EVIDENCE/EL19A_GEMINI_FFFF1990_DMA_CAPTURE_AND_INDEXED_STATE_TRACE_V1.md)
+
+**Summary:** Followed Gemini's corrected WO65803 RAM-xref lead into sub_434C4, sub_43964, INT_DMAC2_DEI2, the 0x42838 buffer-conversion entry, and the separate INT_ATU02_ICI0A → sub_43B6C → sub_436F6 selector pipeline. The observed bank pointer alternates between FFFF885C and FFFF88DC; the selected pointer is passed to sub_42838/sub_425B0 and consumed into working arrays FFFF19E0 and FFFF1A20, then eight UWORD values are staged at FFFF895C..FFFF896B. The separate DAD6 lookup uses FFFF85C4 / FFFF85DA and remains structurally bounded to a 0x20-byte, 16-UWORD row; selector-0 row 0x0DAB6 remains HOLD_STRUCTURAL_CONFLICT_BANK0.
+
+**Important limits:** Gemini's WO65803 run recorded 306,688/306,688 raw-opcode PC concordance and 12/12 anchor checks, but historical parity against WO65118 was not run. The DMA hardware source/transfer geometry and physical identities of buffers/results remain unresolved. The LST's broad IDA extent around sub_42838 contains a separate dispatcher entry at loc_42994 for the paired 0x9C2E/0x9DAE lookup path; these are not conflated.
+
+**Next work:** WO90278 continues with descriptor/peripheral transfer-register provenance, corrected read/write inventories for the bank and FFFF1990 structures, selector/counter equations, and DAD6 extent discrimination. Existing WO90271 / FFFF3348 residuals remain separate.
+
+---
+
 **Integrator:** ChatGPT — WO90271 service-source writer residual audit (2026-12-12)
 **Purpose:** UNLOCKED — added a bounded provenance audit for the three service source pairs and FFFF3348. Corrected the stale sub_64D3A address interpretation (FFFF2F94, not FFFF3028), ruled out literal offset lookalikes with different pointer bases, and preserved the unresolved indexed-writer residuals and initialization boundary. RECORD_ONLY; no calibration or ROM changes.
 **Updated artifacts:** `EVIDENCE/EL19A_WO90271_SERVICE_SOURCE_WRITER_AUDIT_V1.md` (blob 79cccf51a34cf883318b7a9f4e99c3248c72e154); `CONTROL/WO90271.md` (blob 7544fce01986358fcf5ae6836660570e173fddf3); `EVIDENCE/EL19A_MR18_MR20_SIGNAL_PATH_ATLAS_V1.md` (blob fc82a2abe78b58a5dc7470135f25840896a5d42c).
