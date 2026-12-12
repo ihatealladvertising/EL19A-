@@ -35,6 +35,7 @@ from lib.romtool.processors.sh705x import (  # noqa: E402
     u16,
     u32,
 )
+from lib.romtool.processors.sh705x_cfg import extract_helper_calls_cfg  # noqa: E402
 from lib.romtool.profiles.nissan_sh705x import (  # noqa: E402
     build_call_context,
     classify_search_sub,
@@ -66,13 +67,18 @@ def read_rom_bytes(path: Path) -> bytes:
 resolve_pc_pool = resolve_pc_relative_pool
 
 
-def extract_calls(rom: bytes, helpers: Dict[int, HelperSpec], code_start: Optional[int] = None) -> List[dict]:
-    """Extract helper calls through the neutral bounded register-window backend."""
+def extract_calls(rom: bytes, helpers: Dict[int, HelperSpec], code_start: Optional[int] = None,
+                  flow_mode: str = "bounded") -> List[dict]:
+    """Extract helper calls through the unchanged baseline or opt-in CFG backend."""
     if not helpers:
         return []
+    if flow_mode not in ("bounded", "cfg"):
+        raise ValueError(f"Unknown helper call flow mode: {flow_mode}")
     scanner_layout = infer_layout(rom, helpers)
     effective_start = code_start if code_start is not None else scanner_layout[0]
     policy = make_helper_call_policy(helpers, scanner_layout)
+    if flow_mode == "cfg":
+        return extract_helper_calls_cfg(rom, helpers, effective_start, policy)
     return extract_helper_calls(rom, helpers, effective_start, policy)
 
 
@@ -213,18 +219,21 @@ def build_scan_export(input_path: str, rom: bytes, helpers: Dict[int, HelperSpec
             "caller_start_candidate_hex": context["caller_start_candidate_hex"],
             "resolution_status": resolution,
             "table_span": data_span, "axis1_span": axis1_span, "axis2_span": axis2_span,
-            "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
-            "argument_evidence_limits": [
+            "argument_evidence_method": call.get("argument_evidence_method", "bounded_linear_register_window_56_bytes_plus_call_delay_slot"),
+            "argument_evidence_limits": (call.get("argument_evidence_limits") or [
                 "register values are static-window candidates, not full control-flow/data-flow proofs",
                 "instruction words are supplied for independent caller-side review",
                 "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
                 "query register/source, signedness and downstream consumer are not inferred by this export",
-            ],
+            ]),
             "instruction_context": context,
         }
         if resolution == "non_rom_base":
             row["non_rom_base_address_space"] = ("ram" if (isinstance(call.get("raw_r4"), int) and 0xFFFF0000 <= call["raw_r4"] <= 0xFFFFFFFF) else "stack")
             row["non_rom_base_reason"] = "resolved base is not in ROM address space"
+        for extra in ("call_event_id", "cfg_function_start", "cfg_branch_path", "cfg_argument_state", "cfg_truncation_status", "cfg_states_explored"):
+            if extra in call:
+                row[extra] = call[extra]
         aliases = call.get("address_aliases")
         if aliases is not None:
             row["address_aliases"] = aliases
