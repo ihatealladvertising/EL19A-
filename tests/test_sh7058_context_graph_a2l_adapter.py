@@ -24,7 +24,7 @@ SYNTHETIC_A2L = "\n".join([
     '/end RECORD_LAYOUT',
     '/begin RECORD_LAYOUT REC_U16',
     '  FNC_VALUES 1 UWORD INDEX_INCR',
-    '/end RECORD_LAYOUT',
+    '/end  RECORD_LAYOUT',
     '/begin CHARACTERISTIC mT_IGN_MAIN "Main ignition" CURVE 0x09000 REC_U16 0 COMP_HALF -20 60',
     '  /begin AXIS_DESCR STD_AXIS r_RPM COMP_HALF 4 0 8000',
     '    AXIS_PTS_REF aX_RPM',
