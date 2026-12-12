@@ -1,0 +1,89 @@
+import struct
+import unittest
+
+from lib.romtool.processors.sh705x_direct import discover_direct_rom_reads
+
+
+def put16(buf, pc, word):
+    struct.pack_into(">H", buf, pc, word)
+
+
+def put32(buf, pc, value):
+    struct.pack_into(">I", buf, pc, value)
+
+
+class SH705xDirectROMReadTests(unittest.TestCase):
+    def _synthetic_rom(self, *, index_value=None):
+        rom = bytearray(b"\x00\x09" * (0x200 // 2))
+        # mov.l @(15,pc),r4; the aligned literal at 0x40 contains the data base.
+        put16(rom, 0x00, 0xD40F)
+        # mov.b @(r0,r4),r5; direct indexed read through the pool-derived pointer.
+        put16(rom, 0x02, 0x054C)
+        put16(rom, 0x04, 0x000B)  # rts
+        put16(rom, 0x06, 0x0009)  # delay-slot nop
+        put32(rom, 0x40, 0x00000120)
+        return bytes(rom)
+
+    def test_pool_derived_indexed_read_is_a_separate_direct_candidate(self):
+        rom = self._synthetic_rom(index_value=3)
+        result = discover_direct_rom_reads(
+            rom,
+            code_start=0,
+            data_low=0x100,
+            data_high=0x180,
+            max_blocks_per_routine=16,
+        )
+        self.assertEqual(result["schema"], "sh705x-direct-rom-read-discovery-v1")
+        self.assertEqual(result["coverage"]["routine_candidate_count"], 1)
+        self.assertEqual(result["coverage"]["direct_rom_read_candidate_count"], 1)
+        candidate = result["candidates"][0]
+        self.assertEqual(candidate["object_base"], 0x120)
+        self.assertEqual(candidate["element_width_bytes"], 1)
+        self.assertIsNone(candidate["extent_bytes"])
+        self.assertIsNone(candidate["dimensions"])
+        observation = result["observations"][0]
+        self.assertEqual(observation["discovery_class"], "DIRECT_INDEXED_READ")
+        self.assertEqual(observation["reader_pc"], 0x02)
+        self.assertEqual(observation["effective_ea"], 0x120)
+        self.assertFalse(observation["is_target_proof"])
+        self.assertTrue(observation["target_read_instruction_observed"])
+        self.assertFalse(result["physical_semantics_promoted"])
+
+    def test_unknown_index_keeps_base_candidate_and_unknown_extent(self):
+        rom = self._synthetic_rom(index_value=None)
+        result = discover_direct_rom_reads(
+            rom,
+            code_start=0,
+            data_low=0x100,
+            data_high=0x180,
+        )
+        self.assertEqual(result["coverage"]["direct_rom_read_candidate_count"], 1)
+        self.assertEqual(result["coverage"]["unresolved_index_count"], 1)
+        observation = result["observations"][0]
+        self.assertEqual(observation["object_base"], 0x120)
+        self.assertIsNone(observation["index_value"])
+        self.assertIsNone(observation["effective_ea"])
+        self.assertEqual(observation["extent_status"], "NOT_PROVEN_BY_SINGLE_OR_BOUNDED_READ_EVENT")
+
+    def test_out_of_window_pointer_is_not_promoted(self):
+        rom = bytearray(self._synthetic_rom())
+        put32(rom, 0x40, 0x00000190)
+        result = discover_direct_rom_reads(
+            bytes(rom),
+            code_start=0,
+            data_low=0x100,
+            data_high=0x180,
+        )
+        self.assertEqual(result["coverage"]["routine_candidate_count"], 0)
+        self.assertEqual(result["candidates"], [])
+
+    def test_result_identity_and_order_are_deterministic(self):
+        rom = self._synthetic_rom()
+        kwargs = dict(code_start=0, data_low=0x100, data_high=0x180)
+        first = discover_direct_rom_reads(rom, **kwargs)
+        second = discover_direct_rom_reads(rom, **kwargs)
+        self.assertEqual(first, second)
+
+
+if __name__ == "__main__":
+    unittest.main()
