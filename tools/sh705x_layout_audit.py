@@ -75,6 +75,7 @@ def _load_source(path: Path) -> tuple[bytes, dict]:
         "selected_member_sha256": None,
         "selected_member_offset_space": None,
         "decoder": "sh705x_rom_loader.load_any_rom",
+        "container_format": "ZIP" if path.suffix.lower() == ".zip" else "RAW_FILE",
     }
     if path.suffix.lower() == ".zip":
         with zipfile.ZipFile(path) as archive:
@@ -87,6 +88,9 @@ def _load_source(path: Path) -> tuple[bytes, dict]:
                 "selected_member_size_bytes": len(member_bytes),
                 "selected_member_sha256": _sha256(member_bytes),
                 "selected_member_offset_space": "archive_member_offset",
+                "selected_member_compression_type": selected.compress_type,
+                "selected_member_compressed_size_bytes": selected.compress_size,
+                "selected_member_local_header_offset": selected.header_offset,
             })
     else:
         member_bytes = container
@@ -107,8 +111,13 @@ def _load_source(path: Path) -> tuple[bytes, dict]:
 
 def _write_tsv(path: Path, rows: list[dict], fields: list[str]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+    dynamic_fields = list(fields)
+    for row in rows:
+        for key in row:
+            if key not in dynamic_fields:
+                dynamic_fields.append(key)
     with path.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields, delimiter="\t", lineterminator="\n")
+        writer = csv.DictWriter(stream, fieldnames=dynamic_fields, delimiter="\t", lineterminator="\n")
         writer.writeheader()
         for row in rows:
             writer.writerow({
