@@ -143,6 +143,25 @@ class SH705xLayoutEvidenceTests(unittest.TestCase):
             result["processor_and_metadata"]["processor"], "SH705822N"
         )
 
+    def test_zip_container_and_member_spaces_are_not_conflated(self):
+        rom = b"\\x00" * 0x200
+        digest = hashlib.sha256(rom).hexdigest()
+        result = detect_sh705x_layout_evidence(
+            rom,
+            source_identity={
+                "container_format": "ZIP",
+                "selected_member_sha256": digest,
+                "selected_member_size_bytes": len(rom),
+            },
+        )
+        self.assertEqual(result["address_maps"][0]["from_space"], "archive_container_offset")
+        self.assertEqual(result["address_maps"][0]["status"], "UNRESOLVED_CONTAINER_TO_MEMBER_MAPPING")
+        self.assertEqual(result["address_maps"][1]["from_space"], "archive_member_offset")
+        self.assertEqual(
+            result["address_maps"][1]["status"],
+            "IDENTITY_PROVEN_MEMBER_BYTES_EQUAL_DECODED_IMAGE",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
