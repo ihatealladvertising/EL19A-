@@ -92,7 +92,7 @@ The programmed DMATCR2 value is `0x80` (128 byte transfers). With byte-sized sou
 1. Each request burst transfers four byte units from `FFFFF840`, `FFFFF841`, `FFFFF842`, and `FFFFF843`.
 2. Those four bytes are the high/low byte aliases of the two 16-bit result words ADDR24 and ADDR25.
 3. SAR2 reloads to `FFFFF840` after the fourth transfer. Renesas documents that, for on-chip peripheral requests in burst mode with source reload, the next request is accepted after the fourth transfer.
-4. `0x80 / 4 = 32` four-byte request groups are written sequentially into the selected `0x80)-byte RAM bank.
+4. `0x80 / 4 = 32` four-byte request groups are written sequentially into the selected `0x80`-byte RAM bank.
 
 This is not a 128-byte linear sweep through a long sequence of A/D result registers. It is 32 repeated four-byte groups from the same two adjacent result registers, with the RAM destination advancing through the selected bank.
 
@@ -140,7 +140,7 @@ Separately, the `INT_DMAC2_DEI2` path advances `FFFF1ADA` by `0x20` on its bank-
 
 ## 7. Eight output words: structure resolved, physical meaning remains open
 
-The selected `0x80)-byte bank is passed to `0x42838) and consumed by `sub_425B0`. The routine stages two 16-entry U32 work arrays at:
+The selected `0x80`-byte bank is passed to `0x42838` and consumed by `sub_425B0`. The routine stages two 16-entry U32 work arrays at:
 
 - `FFFF1990 + 0x50 = FFFF19E0`
 - `FFFF1990 + 0x90 = FFFF1A20`
