@@ -81,8 +81,8 @@ def _extract_record_layout_blocks(raw: bytes) -> list[str]:
     occurrence while leaving the shared parser unchanged.
     """
     text = raw.decode("cp932", errors="replace")
-    begin_re = re.compile(r"(?m)^[ \\t]*/begin[ \\t]+RECORD_LAYOUT\\b[ \\t]*")
-    end_re = re.compile(r"(?m)^[ \\t]*/end[ \\t]+RECORD_LAYOUT[ \\t\\r]*$")
+    begin_re = re.compile(r"(?m)^[ \t]*/begin[ \t]+RECORD_LAYOUT\b[ \t]*")
+    end_re = re.compile(r"(?m)^[ \t]*/end[ \t]+RECORD_LAYOUT[ \t\r]*$")
     blocks: list[str] = []
     cursor = 0
     while True:
@@ -106,9 +106,9 @@ def _normalize_record_layouts(blocks: list[str]) -> dict[str, dict[str, Any]]:
         if not tokens:
             continue
         name = tokens[0]
-        fnc_m = re.search(r"\\bFNC_VALUES\\s+\\d+\\s+(\\S+)\\s+(\\S+)", block)
-        ax_x_m = re.search(r"\\bAXIS_PTS_X\\s+\\d+\\s+(\\S+)\\s+(\\S+)", block)
-        ax_y_m = re.search(r"\\bAXIS_PTS_Y\\s+\\d+\\s+(\\S+)\\s+(\\S+)", block)
+        fnc_m = re.search(r"\bFNC_VALUES\s+\d+\s+(\S+)\s+(\S+)", block)
+        ax_x_m = re.search(r"\bAXIS_PTS_X\s+\d+\s+(\S+)\s+(\S+)", block)
+        ax_y_m = re.search(r"\bAXIS_PTS_Y\s+\d+\s+(\S+)\s+(\S+)", block)
         layouts[name] = {
             "name": name,
             "fnc_datatype": fnc_m.group(1) if fnc_m else None,
