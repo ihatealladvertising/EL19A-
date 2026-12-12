@@ -705,7 +705,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 _add_source(sources, source_keys, provider_id + ":" + str(index), p,
                             "heuristic" if provider_id == "reader_trace" else "cross_arch",
                             expected_sha256=pins.get(p.name, ""))
-            provider = cls(paths, expected_hashes=pins)
+            if provider_id == "variant_metadata":
+                provider = cls(
+                    paths,
+                    expected_hashes=pins,
+                    target_sha256=str(target.get("decoded_rom_sha256") or ""),
+                )
+            else:
+                provider = cls(paths, expected_hashes=pins)
             result = provider.fetch().to_dict()
             provider_results.append(result)
             stages[provider_id] = {
