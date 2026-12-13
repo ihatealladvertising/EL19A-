@@ -104,6 +104,8 @@ on:
       - "tools/nissan_calibration_lineage.py"
       - "tools/build_mr18_table_cohort.py"
       - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/APPLICATION_AWARE_EVOLUTION_INPUTS_2026-12-02.json"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.tsv.gz"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.manifest.json"
       - "tests/fixtures/romtool/**"
       - "tests/fixtures/wo70069/**"
       - "tools/cross_rom_axis_reader.py"

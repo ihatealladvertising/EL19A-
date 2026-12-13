@@ -18,6 +18,10 @@ from typing import Any, Iterable, Mapping, Sequence
 
 SCHEMA = "nissan-calibration-table-candidate-pairs-v1"
 DEFAULT_OBJECTS_SHA256 = "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623"
+DEFAULT_OBJECTS_PATH = Path(
+    "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/"
+    "nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.tsv.gz"
+)
 GEOMETRY_FIELDS = (
     "table_kind", "element_type", "element_width_bytes", "byte_order",
     "dim1", "dim2", "extent_bytes",
@@ -471,7 +475,10 @@ def build_from_files(
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--objects", required=True, help="Existing full-geometry TSV or TSV.GZ")
+    parser.add_argument(
+        "--objects", default=str(DEFAULT_OBJECTS_PATH),
+        help="Full-geometry TSV or TSV.GZ (defaults to the immutable 2026-12-02 calibration snapshot)",
+    )
     parser.add_argument("--out-dir", required=True)
     parser.add_argument("--cohort-json", required=True, help="JSON object with an explicit image_ids array")
     parser.add_argument("--expected-sha256", default=DEFAULT_OBJECTS_SHA256)
