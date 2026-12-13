@@ -196,6 +196,234 @@ def _cross_rom_rows(
 
 
 
+def _reader_trace_int(value: Any) -> Optional[int]:
+    """Parse an explicit integer/hex address without guessing an address domain."""
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    text = str(value).strip()
+    if not text:
+        return None
+    try:
+        return int(text, 16 if text.lower().startswith("0x") else 10)
+    except ValueError:
+        return None
+
+
+def _reader_trace_records(document: Any) -> list[dict[str, Any]]:
+    """Normalize supported reader-trace document containers into individual records."""
+    if isinstance(document, Mapping):
+        if isinstance(document.get("target_object"), Mapping) and isinstance(document.get("call_ref"), Mapping):
+            return [dict(document)]
+        for key in ("reader_records", "records", "traces", "rows"):
+            rows = document.get(key)
+            if isinstance(rows, list):
+                return [dict(row) for row in rows if isinstance(row, Mapping)]
+        return []
+    if isinstance(document, list):
+        return [dict(row) for row in document if isinstance(row, Mapping)]
+    return []
+
+
+def _reader_trace_reconciliation(
+    providers: Sequence[Mapping[str, Any]],
+    target_sha256: str,
+    candidates: Sequence[Mapping[str, Any]],
+) -> Optional[dict[str, Any]]:
+    """Attach hash-bound reader records only at the same explicit address space and address.
+
+    Reader-trace ROM EAs are never equated with decoded-file offsets. Missing or
+    mismatched target hashes and incomplete address identity remain unmatched.
+    This is an evidence link, not a claim of equal extent, geometry or semantics.
+    """
+    provider = next(
+        (row for row in providers if row.get("provider_id") == "sh705x.reader_trace"),
+        None,
+    )
+    if provider is None or provider.get("availability_state") == "not_requested":
+        return None
+    source_paths = [str(value) for value in (provider.get("source_paths") or [])]
+    if provider.get("availability_state") != "available":
+        return {
+            "schema": "sh705x-reader-trace-candidate-reconciliation-v1",
+            "status": "SOURCE_UNAVAILABLE",
+            "reason": str(provider.get("reason") or "reader-trace provider unavailable"),
+            "target_rom_sha256": str(target_sha256 or "").lower() or None,
+            "row_count": None,
+            "matched_record_count": 0,
+            "unmatched_record_count": None,
+            "available_but_unattached_count": None,
+            "summary": {"source_unavailable": 1},
+            "records": [],
+            "candidate_attachments": {},
+            "evidence_policy": {
+                "is_target_proof": False,
+                "physical_units_or_conversions_promoted": False,
+            },
+        }
+
+    payload = provider.get("payload") or {}
+    raw_records: list[tuple[str, dict[str, Any]]] = []
+    if isinstance(payload, Mapping):
+        for source_name, document in sorted(payload.items(), key=lambda item: str(item[0])):
+            for record in _reader_trace_records(document):
+                raw_records.append((str(source_name), record))
+
+    target_sha = str(target_sha256 or "").lower()
+    candidate_index: dict[tuple[str, int], list[Mapping[str, Any]]] = {}
+    candidate_numeric_index: dict[int, list[tuple[str, Mapping[str, Any]]]] = {}
+    for candidate in candidates:
+        space = str(candidate.get("address_space") or (candidate.get("identity_key") or {}).get("address_space") or "").strip().lower()
+        if not space:
+            continue
+        if space == "rom_ea":
+            address_value = candidate.get("ea")
+            if address_value is None:
+                address_value = candidate.get("base")
+        elif space == "file_offset":
+            address_value = candidate.get("file_offset")
+            if address_value is None:
+                address_value = candidate.get("base")
+        else:
+            address_value = candidate.get(space)
+            if address_value is None:
+                address_value = candidate.get("base")
+        address = _reader_trace_int(address_value)
+        if address is None:
+            continue
+        candidate_index.setdefault((space, address), []).append(candidate)
+        candidate_numeric_index.setdefault(address, []).append((space, candidate))
+
+    attachments: dict[str, list[dict[str, Any]]] = {}
+    rows: list[dict[str, Any]] = []
+    counts: dict[str, int] = {}
+    for source_name, record in raw_records:
+        target_object = record.get("target_object")
+        target_object = target_object if isinstance(target_object, Mapping) else record
+        call_ref = record.get("call_ref")
+        call_ref = call_ref if isinstance(call_ref, Mapping) else record
+        artifact = record.get("artifact")
+        artifact = artifact if isinstance(artifact, Mapping) else {}
+        record_sha = str(
+            artifact.get("decoded_sha256")
+            or record.get("target_rom_sha256")
+            or record.get("decoded_rom_sha256")
+            or record.get("rom_sha256")
+            or ""
+        ).lower()
+        space = str(
+            target_object.get("address_space")
+            or record.get("address_space")
+            or record.get("address_domain")
+            or ""
+        ).strip().lower()
+        if space == "rom_ea":
+            address_value = target_object.get("ea")
+            if address_value is None:
+                address_value = target_object.get("target_ea")
+            if address_value is None:
+                address_value = target_object.get("address")
+        elif space == "file_offset":
+            address_value = target_object.get("file_offset")
+            if address_value is None:
+                address_value = target_object.get("offset")
+            if address_value is None:
+                address_value = target_object.get("address")
+        else:
+            address_value = target_object.get("address")
+        address = _reader_trace_int(address_value)
+        candidate_ids: list[str] = []
+        if not target_sha or not record_sha:
+            status = "TARGET_ROM_IDENTITY_MISSING"
+        elif record_sha != target_sha:
+            status = "TARGET_ROM_HASH_MISMATCH"
+        elif not space or address is None:
+            status = "ADDRESS_IDENTITY_INCOMPLETE"
+        else:
+            matched = candidate_index.get((space, address), [])
+            if matched:
+                status = "MATCHED_SAME_SPACE_ADDRESS"
+                for candidate in matched:
+                    candidate_id = str(candidate.get("candidate_id") or "")
+                    if candidate_id:
+                        candidate_ids.append(candidate_id)
+                attachment = {
+                    "source_name": source_name,
+                    "trace_id": record.get("trace_id"),
+                    "address_space": space,
+                    "target_address": address,
+                    "target_address_hex": "0x{:X}".format(address),
+                    "call_pc": _reader_trace_int(call_ref.get("call_pc")),
+                    "helper_ea": _reader_trace_int(call_ref.get("helper_ea")),
+                    "byte_extent": _reader_trace_int(target_object.get("byte_extent")),
+                    "payload_sha256": target_object.get("payload_sha256"),
+                    "join_status": status,
+                    "is_target_proof": False,
+                    "physical_units_or_conversions_promoted": False,
+                }
+                for candidate_id in candidate_ids:
+                    attachments.setdefault(candidate_id, []).append(attachment)
+            elif candidate_numeric_index.get(address):
+                status = "ADDRESS_SPACE_MISMATCH"
+            else:
+                status = "NO_SCANNER_COUNTERPART"
+
+        rows.append({
+            "source_name": source_name,
+            "trace_id": record.get("trace_id"),
+            "target_rom_sha256": record_sha or None,
+            "address_space": space or None,
+            "target_address": address,
+            "target_address_hex": "0x{:X}".format(address) if address is not None else None,
+            "byte_extent": _reader_trace_int(target_object.get("byte_extent")),
+            "payload_sha256": target_object.get("payload_sha256"),
+            "call_pc": _reader_trace_int(call_ref.get("call_pc")),
+            "helper_ea": _reader_trace_int(call_ref.get("helper_ea")),
+            "join_status": status,
+            "candidate_ids": sorted(set(candidate_ids)),
+            "evidence_class": str(provider.get("evidence_class") or "heuristic"),
+            "is_target_proof": False,
+            "physical_units_or_conversions_promoted": False,
+        })
+        counts[status] = counts.get(status, 0) + 1
+
+    rows.sort(key=lambda row: (
+        str(row.get("source_name") or ""),
+        str(row.get("trace_id") or ""),
+        str(row.get("call_pc") or ""),
+    ))
+    for values in attachments.values():
+        values.sort(key=lambda row: (
+            str(row.get("source_name") or ""),
+            str(row.get("trace_id") or ""),
+            int(row.get("call_pc") or -1),
+        ))
+    matched_count = sum(count for status, count in counts.items() if status == "MATCHED_SAME_SPACE_ADDRESS")
+    unmatched_count = len(rows) - matched_count
+    return {
+        "schema": "sh705x-reader-trace-candidate-reconciliation-v1",
+        "status": "AVAILABLE",
+        "reason": "",
+        "target_rom_sha256": target_sha or None,
+        "row_count": len(rows),
+        "matched_record_count": matched_count,
+        "unmatched_record_count": unmatched_count,
+        "available_but_unattached_count": unmatched_count,
+        "summary": dict(sorted(counts.items())),
+        "records": rows,
+        "candidate_attachments": attachments,
+        "evidence_policy": {
+            "evidence_class": "reader_trace",
+            "join_basis": "exact decoded-ROM SHA-256 plus same explicit address-space/address",
+            "address_space_coercion": False,
+            "byte_extent_or_payload_equivalence_asserted": False,
+            "is_target_proof": False,
+            "physical_units_or_conversions_promoted": False,
+        },
+    }
+
+
 def _corpus_lead_join_bundle(
     providers: Sequence[Mapping[str, Any]],
     target_sha256: str,
@@ -449,6 +677,7 @@ def build_run_dossier(
     masterrom_resolution: Optional[Mapping[str, Any]] = None,
     cross_rom_comparison: Optional[Mapping[str, Any]] = None,
     provider_results: Iterable[Any] = (),
+    direct_reader_audit: Optional[Mapping[str, Any]] = None,
     artifacts: Iterable[Mapping[str, Any]] = (),
     warnings: Iterable[str] = (),
     errors: Iterable[str] = (),
@@ -479,6 +708,8 @@ def build_run_dossier(
     corpus_leads = _corpus_lead_join_bundle(providers, target_sha, candidates, axes)
     corpus_candidate_attachments = (corpus_leads or {}).get("candidate_attachments") or {}
     corpus_axis_attachments = (corpus_leads or {}).get("axis_attachments") or {}
+    reader_trace = _reader_trace_reconciliation(providers, target_sha, candidates)
+    reader_trace_candidate_attachments = (reader_trace or {}).get("candidate_attachments") or {}
     candidate_records: list[dict[str, Any]] = []
     unresolved_observations: list[dict[str, Any]] = []
     conflicts: list[dict[str, Any]] = []
@@ -532,6 +763,9 @@ def build_run_dossier(
                     str(row.get("call_form") or ""),
                 ),
             ) if base is not None else [],
+            "reader_trace_evidence": reader_trace_candidate_attachments.get(
+                str(candidate.get("candidate_id") or ""), []
+            ),
             "axis_evidence": linked_axes,
             "reference_evidence": reference,
             "masterrom_context_ref": {
@@ -611,6 +845,19 @@ def build_run_dossier(
     if corpus_leads is not None:
         summary["corpus_lead_row_count"] = corpus_leads.get("row_count", 0)
         summary["corpus_lead_join_counts"] = dict(corpus_leads.get("summary") or {})
+    if reader_trace is not None:
+        summary["reader_trace_status"] = reader_trace.get("status")
+        summary["reader_trace_row_count"] = reader_trace.get("row_count")
+        summary["reader_trace_matched_record_count"] = reader_trace.get("matched_record_count", 0)
+        summary["reader_trace_unmatched_record_count"] = reader_trace.get("unmatched_record_count")
+        summary["reader_trace_available_but_unattached_count"] = reader_trace.get("available_but_unattached_count")
+
+    audit = dict(direct_reader_audit) if direct_reader_audit is not None else None
+    if audit is not None:
+        summary["direct_reader_audit_status"] = audit.get("status", "unknown")
+        summary["direct_reader_audit_object_count"] = len(audit.get("objects") or [])
+        summary["direct_reader_audit_path_count"] = len(audit.get("reader_paths") or [])
+        summary["direct_reader_audit_regression_example_count"] = len(audit.get("regression_examples") or [])
 
     dossier = {
         "schema": RUN_DOSSIER_SCHEMA,
@@ -667,6 +914,14 @@ def build_run_dossier(
             key: value for key, value in corpus_leads.items()
             if key not in {"candidate_attachments", "axis_attachments"}
         }
+    if reader_trace is not None:
+        dossier["reader_trace_reconciliation"] = {
+            key: value for key, value in reader_trace.items()
+            if key != "candidate_attachments"
+        }
+    if audit is not None:
+        # Archived listing-derived observations stay separate from live scan candidates.
+        dossier["direct_reader_audit"] = audit
     dossier["deterministic_id"] = sha256_json(dossier)
     return dossier
 
