@@ -1333,3 +1333,13 @@ This is durable archive storage, not yet independent-file extraction, repository
 **Lock released:** 2026-12-13 — both technical artifacts fetched from current main and checked before release. No ROM/LST/A2L/XML/workbook/Findings/tool path changed.
 
 **State:** UNLOCKED
+
+## 2026-12-13 — WO90278 reset-vector / dual-path startup correction (V7)
+
+**Purpose:** LOCKED — bounded RECORD_ONLY correction to the alternate-reset address and the V6 assumption about TRAPA return versus the normal initialization branch. Scope is limited to IVT2/vector dispatch, `Poweron_Reset` branch conditions, `alt_Poweron_Reset`, and the existing timer/counter startup path.
+
+**Authorized paths:** CONTROL/INTEGRATION_STATUS.md (lock/release only), CONTROL/WO90278.md, and new EVIDENCE/EL19A_WO90278_RESET_VECTOR_AND_DUAL_PATH_STARTUP_CORRECTION_V7.md.
+
+**Lock acquired:** refreshed main at `0aad87366e299458743683b694bb73fddfdf96b5`; prior gate was UNLOCKED. WO90278 remains IN_PROGRESS / RECORD_ONLY. No ROM/LST/A2L/XML/workbook/Findings/tool changes.
+
+**State:** LOCKED
