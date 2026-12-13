@@ -197,7 +197,8 @@ def match_candidate(c,g,raw,vals,target_axes,chars,axis_index,source_key):
             "donor_dimensions":sdims,"donor_storage_type":s.get("datatype_hint"),
             "donor_record_layout":s.get("record_layout"),"donor_compu_method":s.get("compu_method"),
             "donor_compu_method_details":s.get("compu_method_details"),
-            "donor_unit":s.get("unit"),"donor_raw_values":dvals,
+            "donor_unit":s.get("unit"),"donor_compu_table_details":s.get("compu_table_details"),
+            "donor_conversion":rd.get("conversion"),"donor_raw_values":dvals,
             "donor_physical_values":rd.get("physical_values"),
             "donor_raw_payload_sha256":sha(draw) if draw else None,
             "data_match_class":data_mode,"donor_axis_evidence":axev,
@@ -216,7 +217,18 @@ def trace_candidate(c,obs_by_base):
                         "extent_validation":a.get("extent_validation"),
                         "origin_crosswalk_status":a.get("origin_crosswalk_status"),
                         "origin_crosswalk_matches":a.get("origin_crosswalk_matches")})
+    base=int(c["base"])
+    mirror_note=None
+    if 0x0C0000 <= base < 0x0C0800:
+        mirror_note={"mirror_range_start": "0x0C0000", "mirror_range_end_exclusive": "0x0C0800",
+          "page_index_zero_based": (base-0x0C0000)//0x800,
+          "page_offset": f"0x{(base-0x0C0000)%0x800:03X}",
+          "initial_copy": "sub_0BE424 copies 0x800 bytes from ROM 0x0C0000 to RAM FFFF6040",
+          "page_selector": "sub_BE674 uses U8[FFFF6003]&0x0F and copies ROM 0x0C0000+(idx-1)*0x800 to RAM FFFF6040",
+          "state_path": "sub_BE5DC updates selection state from U8[FFFF2199]&0x0A",
+          "meaning_limit": "Backing and page-selection evidence do not identify physical table semantics or prove every helper consumer."}
     return {"candidate_id":c["candidate_id"],"file_offset":c["base"],"address_hex":c["base_hex"],
+            "mirror_page_code_evidence":mirror_note,
             "helper_kinds":c.get("helper_kinds"),"helper_addresses":c.get("helper_addresses"),
             "call_pcs":c.get("call_pcs"),"alias_call_evidence":aliases,
             "observations":[{"call_pc":o.get("call_pc"),"helper":o.get("helper_hex"),
@@ -317,7 +329,8 @@ def main():
           "address_alias":x.get("address_alias")})
 
     candidate_evidence={}; axes_by_id={}; obs_by_base=defaultdict(list); geo_ok=uniform=0
-    for o in cat.get("observations",[]): obs_by_base[int(o.get("base",-1))].append(o)
+    for o in cat.get("observations",[]):
+        if o.get("base") is not None: obs_by_base[int(o["base"])].append(o)
     for c in cs:
         geos=[]
         for g in c.get("geometry_variants",[]):
@@ -437,7 +450,7 @@ def main():
 
     fields=["target_address","target_dimensions","target_storage","target_payload_sha256","donor_symbol",
       "donor_description","donor_address","donor_dimensions","donor_storage_type","donor_record_layout",
-      "donor_compu_method","donor_compu_method_details","donor_unit","data_match_class","axis_strong_match",
+      "donor_compu_method","donor_compu_method_details","donor_compu_table_details","donor_conversion","donor_unit","data_match_class","axis_strong_match",
       "donor_axis_evidence","donor_conversion","strong_donor_correlation","evidence_class","is_target_proof"]
     for key,filename in [("M4R-712","EM43A_M4R712_MATCHES.tsv"),("M4R-746","EM43A_M4R746_MATCHES.tsv")]:
         write_tsv(out/filename,all_matches[key],fields)
