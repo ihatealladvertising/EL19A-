@@ -7,6 +7,7 @@ on:
       - ".github/workflows/em43a-m4r-first-definition-pass.yml"
       - "tools/em43a_m4r_first_definition_pass.py"
       - "tools/em43a_cross_rom_consensus_enrichment.py"
+      - "tests/test_em43a_cross_rom_consensus_enrichment.py"
       - "tools/context_aware_scantool.py"
       - "tools/nissan_sh705x_address_aliases.py"
       - "tools/romraider_ref_index.py"
@@ -35,6 +36,8 @@ jobs:
           python-version: "3.11"
       - name: Compile evidence pass
         run: python -m py_compile tools/em43a_m4r_first_definition_pass.py tools/em43a_cross_rom_consensus_enrichment.py tools/context_aware_scantool.py
+      - name: Run consensus promotion unit tests
+        run: python -m unittest discover -s tests -p "test_em43a_cross_rom_consensus_enrichment.py"
       - name: Run alias resolver and scanner regressions
         run: |
           python -m unittest discover -s tests -p "test_nissan_sh705x_workbench_aliases.py"
