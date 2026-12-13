@@ -43,6 +43,14 @@ def extract_juke_symbol_raw(symbol, record_layouts, image, byte_order, compu_met
     return extract_symbol_raw(decoder_symbol,layouts,image,byte_order,compu_methods)
 
 
+def normalize_juke_axis_datatype(symbol):
+    if symbol.get("record_kind")=="AXIS_PTS" and not symbol.get("datatype_hint"):
+        layout_name=symbol.get("record_layout") or ""
+        if layout_name.startswith("REC_AXIS_"):
+            symbol["datatype_hint"]=layout_name[len("REC_AXIS_"):]
+    return symbol
+
+
 def load_juke():
     ar=(ROOT/JUKE_A2L).read_bytes(); sr=(ROOT/JUKE_S19).read_bytes()
     if sha(ar)!=JUKE_A2L_SHA: raise RuntimeError("Juke A2L SHA mismatch")
@@ -53,7 +61,7 @@ def load_juke():
     p=parse_a2l_bytes_relational(ar,source_path=JUKE_A2L)
     symbols=[]; relational=[]
     for s0 in p["symbols"]:
-        s=dict(s0)
+        s=normalize_juke_axis_datatype(dict(s0))
         s["raw_data"]=extract_juke_symbol_raw(s,p["record_layouts"],image,p["byte_order"],p["compu_methods"])
         s["compu_method_details"]=p["compu_methods"].get(s.get("compu_method") or "")
         s["compu_table_details"]=p["compu_tabs"].get(s.get("compu_tab_ref") or "")
