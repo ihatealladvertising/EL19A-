@@ -129,16 +129,27 @@ def build_consensus(m712,m746,juke):
                 if (x.get("donor_description") or "").strip()!=(y.get("donor_description") or "").strip(): continue
                 sx,sy=convsig(x),convsig(y)
                 if sx!=sy: continue
-                jx=[z for z in jj if z["data_match_class"]=="EXACT_RAW_PAYLOAD" and
+                # Juke is a secondary same-architecture check, not an L4 vote.
+                # Only a same-symbol exact match may corroborate this particular
+                # L4 identity; a different symbol at the same candidate address
+                # is recorded separately and never attributed as support.
+                juke_candidate_exact=[z for z in jj if z["data_match_class"]=="EXACT_RAW_PAYLOAD" and
                     z["donor_dimensions"]==x["donor_dimensions"] and z["donor_storage_type"]==x["donor_storage_type"]]
-                jconv=[z for z in jx if z["data_match_class"]=="EXACT_RAW_PAYLOAD" and convsig(z)==sx]
+                jx=[z for z in juke_candidate_exact if z["donor_symbol"]==name]
+                jconv=[z for z in jx if convsig(z)==sx]
                 claims.append({"symbol":name,"description":x.get("donor_description"),"dimensions":x["donor_dimensions"],
                   "storage":x["donor_storage_type"],"m4r712_match":"EXACT_RAW_PAYLOAD","m4r746_match":"EXACT_RAW_PAYLOAD",
-                  "juke_exact_symbols":sorted({z["donor_symbol"] for z in jx}),"m4r_conversion_signature":sx,
-                  "juke_conversion_agreement":bool(jconv),"juke_corroboration":"EXACT_PAYLOAD_AND_CONVERSION" if jconv else "NO_STRONG_JUKE_MATCH; NOT_A_CONTRADICTION","conversion_promotion":bool(sx),
+                  "juke_exact_symbols":sorted({z["donor_symbol"] for z in jx}),
+                  "juke_candidate_exact_other_symbols":sorted({z["donor_symbol"] for z in juke_candidate_exact if z["donor_symbol"]!=name}),
+                  "m4r_conversion_signature":sx,
+                  "juke_conversion_agreement":bool(jconv),
+                  "juke_corroboration":"SAME_SYMBOL_EXACT_PAYLOAD_AND_CONVERSION" if jconv else
+                    "SAME_SYMBOL_EXACT_PAYLOAD_CONVERSION_DIFFERS" if jx else
+                    "OTHER_SYMBOL_EXACT_MATCH_NOT_IDENTITY" if juke_candidate_exact else
+                    "NO_STRONG_JUKE_MATCH; NOT_A_CONTRADICTION","conversion_promotion":bool(sx),
                   "axis_exact_m4r712":sorted(exact_axis_indices(x)),"axis_exact_m4r746":sorted(exact_axis_indices(y)),
                   "juke_axis_exact":sorted({i for z in jx for i in exact_axis_indices(z)}),
-                  "is_target_proof":False,"sources":["M4R-712","M4R-746","JUKE-SH7058-06"]})
+                  "is_target_proof":False,"sources":["M4R-712","M4R-746"]})
         status="L4_CROSS_ROM_CONSENSUS" if claims else ("L3_MULTI_SOURCE_CORRELATION" if aa and bb and jj else
           "L3_PARTIAL_MULTI_SOURCE" if (aa or bb) and jj else "DONOR_CORRELATED" if aa or bb or jj else "NO_STRONG_CORRELATION")
         out.append({"target_address":addr,"m4r712_strong_symbols":sorted(na),"m4r746_strong_symbols":sorted(nb),
