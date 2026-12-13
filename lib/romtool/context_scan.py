@@ -852,6 +852,31 @@ def build_run_dossier(
         summary["reader_trace_unmatched_record_count"] = reader_trace.get("unmatched_record_count")
         summary["reader_trace_available_but_unattached_count"] = reader_trace.get("available_but_unattached_count")
 
+    direct_candidates = list(catalogue.get("direct_reader_candidates") or [])
+    direct_observations = list(catalogue.get("direct_reader_observations") or [])
+    direct_coverage = catalogue.get("direct_reader_coverage")
+    direct_reader_inventory = None
+    if direct_coverage is not None or direct_candidates or direct_observations:
+        summary["direct_reader_candidate_count"] = len(direct_candidates)
+        summary["direct_reader_observation_count"] = len(direct_observations)
+        direct_reader_inventory = {
+            "schema": "sh705x-direct-reader-inventory-v1",
+            "status": "AVAILABLE",
+            "candidate_count": len(direct_candidates),
+            "observation_count": len(direct_observations),
+            "coverage": dict(direct_coverage or {}),
+            "candidates": direct_candidates,
+            "observations": direct_observations,
+            "evidence_policy": {
+                "candidate_class": "DIRECT_ROM_READ",
+                "separate_from_helper_lookup_candidates": True,
+                "added_to_calibration_candidate_evidence": False,
+                "added_to_axes": False,
+                "is_target_proof": False,
+                "physical_semantics_promoted": False,
+            },
+        }
+
     audit = dict(direct_reader_audit) if direct_reader_audit is not None else None
     if audit is not None:
         summary["direct_reader_audit_status"] = audit.get("status", "unknown")
@@ -919,6 +944,8 @@ def build_run_dossier(
             key: value for key, value in reader_trace.items()
             if key != "candidate_attachments"
         }
+    if direct_reader_inventory is not None:
+        dossier["direct_reader_inventory"] = direct_reader_inventory
     if audit is not None:
         # Archived listing-derived observations stay separate from live scan candidates.
         dossier["direct_reader_audit"] = audit
