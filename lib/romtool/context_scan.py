@@ -231,11 +231,12 @@ def _reader_trace_reconciliation(
     target_sha256: str,
     candidates: Sequence[Mapping[str, Any]],
 ) -> Optional[dict[str, Any]]:
-    """Attach hash-bound reader records only at the same explicit address space and address.
+    """Reconcile reader records using same-space identity or a bounded object-local crosswalk.
 
-    Reader-trace ROM EAs are never equated with decoded-file offsets. Missing or
-    mismatched target hashes and incomplete address identity remain unmatched.
-    This is an evidence link, not a claim of equal extent, geometry or semantics.
+    For rom_ea -> file_offset, a join requires exact target-ROM identity, the same
+    caller PC and helper EA observed by the scanner, and an exact object extent +
+    payload hash match against one unique target candidate span. This does not
+    assert a global EA/file-offset map or physical semantics.
     """
     provider = next(
         (row for row in providers if row.get("provider_id") == "sh705x.reader_trace"),
@@ -342,32 +343,135 @@ def _reader_trace_reconciliation(
             status = "ADDRESS_IDENTITY_INCOMPLETE"
         else:
             matched = candidate_index.get((space, address), [])
+            call_pc = _reader_trace_int(call_ref.get("call_pc"))
+            helper_ea = _reader_trace_int(call_ref.get("helper_ea"))
+            byte_extent = _reader_trace_int(target_object.get("byte_extent"))
+            payload_sha = str(target_object.get("payload_sha256") or "").lower()
+            address_translation = None
+
             if matched:
                 status = "MATCHED_SAME_SPACE_ADDRESS"
                 for candidate in matched:
                     candidate_id = str(candidate.get("candidate_id") or "")
                     if candidate_id:
                         candidate_ids.append(candidate_id)
+            elif space == "rom_ea":
+                # Resolve this object only. Do not assume a global identity map
+                # between disassembler EAs and decoded-file offsets.
+                crosswalk_matches: list[tuple[Mapping[str, Any], int]] = []
+                if call_pc is not None and helper_ea is not None and byte_extent and len(payload_sha) == 64:
+                    for candidate in candidates:
+                        candidate_space = str(
+                            candidate.get("address_space")
+                            or (candidate.get("identity_key") or {}).get("address_space")
+                            or ""
+                        ).strip().lower()
+                        identity = candidate.get("identity_key") or {}
+                        if (
+                            candidate_space != "file_offset"
+                            or str(identity.get("decoded_rom_sha256") or "").lower() != target_sha
+                            or str(candidate.get("evidence_class") or "") != "target"
+                        ):
+                            continue
+
+                        candidate_calls = {
+                            value for value in (
+                                _reader_trace_int(item) for item in (candidate.get("call_pcs") or [])
+                            ) if value is not None
+                        }
+                        candidate_helpers = {
+                            value for value in (
+                                _reader_trace_int(item) for item in (candidate.get("helper_addresses") or [])
+                            ) if value is not None
+                        }
+                        if call_pc not in candidate_calls or helper_ea not in candidate_helpers:
+                            continue
+
+                        file_offset = _reader_trace_int(
+                            candidate.get("file_offset")
+                            if candidate.get("file_offset") is not None
+                            else candidate.get("base")
+                        )
+                        if file_offset is None:
+                            continue
+                        for span in candidate.get("spans") or []:
+                            if not isinstance(span, Mapping):
+                                continue
+                            span_start = _reader_trace_int(span.get("start"))
+                            span_end = _reader_trace_int(span.get("end_exclusive"))
+                            span_extent = _reader_trace_int(span.get("byte_length"))
+                            if span_extent is None and span_start is not None and span_end is not None:
+                                span_extent = span_end - span_start
+                            span_sha = str(span.get("sha256") or span.get("payload_sha256") or "").lower()
+                            if (
+                                span_start == file_offset
+                                and span_extent == byte_extent
+                                and span_sha == payload_sha
+                                and span_end == file_offset + byte_extent
+                            ):
+                                crosswalk_matches.append((candidate, file_offset))
+                                break
+
+                unique_matches = {
+                    (str(candidate.get("candidate_id") or ""), file_offset): (candidate, file_offset)
+                    for candidate, file_offset in crosswalk_matches
+                }
+                if len(unique_matches) == 1:
+                    (candidate_id, file_offset), (candidate, _offset) = next(iter(unique_matches.items()))
+                    status = "MATCHED_CALLSITE_ANCHORED_CONTENT_CROSSWALK"
+                    if candidate_id:
+                        candidate_ids.append(candidate_id)
+                    address_translation = {
+                        "status": "OBJECT_LOCAL_VERIFIED",
+                        "source_address_space": "rom_ea",
+                        "source_address": address,
+                        "target_address_space": "file_offset",
+                        "target_address": file_offset,
+                        "target_address_hex": "0x{:X}".format(file_offset),
+                        "offset_delta": file_offset - address,
+                        "basis": [
+                            "exact decoded-ROM SHA-256 identity",
+                            "exact caller-PC match to target scanner observation",
+                            "exact helper-EA match to target scanner helper",
+                            "exact object byte extent",
+                            "exact object payload SHA-256",
+                            "unique matching target candidate span after all anchors",
+                        ],
+                        "scope": "single reader object span only",
+                        "global_rom_ea_to_file_offset_map_asserted": False,
+                        "physical_semantics_promoted": False,
+                    }
+                elif len(unique_matches) > 1:
+                    status = "AMBIGUOUS_CALLSITE_ANCHORED_CONTENT_CROSSWALK"
+                elif candidate_numeric_index.get(address):
+                    status = "ADDRESS_SPACE_MISMATCH"
+                else:
+                    status = "NO_SCANNER_COUNTERPART"
+            elif candidate_numeric_index.get(address):
+                status = "ADDRESS_SPACE_MISMATCH"
+            else:
+                status = "NO_SCANNER_COUNTERPART"
+
+            if candidate_ids:
                 attachment = {
                     "source_name": source_name,
                     "trace_id": record.get("trace_id"),
                     "address_space": space,
                     "target_address": address,
                     "target_address_hex": "0x{:X}".format(address),
-                    "call_pc": _reader_trace_int(call_ref.get("call_pc")),
-                    "helper_ea": _reader_trace_int(call_ref.get("helper_ea")),
-                    "byte_extent": _reader_trace_int(target_object.get("byte_extent")),
-                    "payload_sha256": target_object.get("payload_sha256"),
+                    "mapped_address_space": address_translation.get("target_address_space") if address_translation else space,
+                    "mapped_address": address_translation.get("target_address") if address_translation else address,
+                    "address_translation": address_translation,
+                    "call_pc": call_pc,
+                    "helper_ea": helper_ea,
+                    "byte_extent": byte_extent,
+                    "payload_sha256": payload_sha or None,
                     "join_status": status,
                     "is_target_proof": False,
                     "physical_units_or_conversions_promoted": False,
                 }
                 for candidate_id in candidate_ids:
                     attachments.setdefault(candidate_id, []).append(attachment)
-            elif candidate_numeric_index.get(address):
-                status = "ADDRESS_SPACE_MISMATCH"
-            else:
-                status = "NO_SCANNER_COUNTERPART"
 
         rows.append({
             "source_name": source_name,
@@ -382,6 +486,7 @@ def _reader_trace_reconciliation(
             "helper_ea": _reader_trace_int(call_ref.get("helper_ea")),
             "join_status": status,
             "candidate_ids": sorted(set(candidate_ids)),
+            "address_translation": address_translation,
             "evidence_class": str(provider.get("evidence_class") or "heuristic"),
             "is_target_proof": False,
             "physical_units_or_conversions_promoted": False,
@@ -399,7 +504,11 @@ def _reader_trace_reconciliation(
             str(row.get("trace_id") or ""),
             int(row.get("call_pc") or -1),
         ))
-    matched_count = sum(count for status, count in counts.items() if status == "MATCHED_SAME_SPACE_ADDRESS")
+    matched_statuses = {
+        "MATCHED_SAME_SPACE_ADDRESS",
+        "MATCHED_CALLSITE_ANCHORED_CONTENT_CROSSWALK",
+    }
+    matched_count = sum(count for status, count in counts.items() if status in matched_statuses)
     unmatched_count = len(rows) - matched_count
     return {
         "schema": "sh705x-reader-trace-candidate-reconciliation-v1",
@@ -415,9 +524,14 @@ def _reader_trace_reconciliation(
         "candidate_attachments": attachments,
         "evidence_policy": {
             "evidence_class": "reader_trace",
-            "join_basis": "exact decoded-ROM SHA-256 plus same explicit address-space/address",
+            "join_basis": (
+                "same-space exact target address, or object-local rom_ea-to-file_offset crosswalk "
+                "anchored by target hash, exact call PC/helper, byte extent and payload SHA-256"
+            ),
             "address_space_coercion": False,
-            "byte_extent_or_payload_equivalence_asserted": False,
+            "object_local_crosswalk_allowed": True,
+            "global_rom_ea_to_file_offset_map_asserted": False,
+            "byte_extent_and_payload_hash_required_for_crosswalk": True,
             "is_target_proof": False,
             "physical_units_or_conversions_promoted": False,
         },
