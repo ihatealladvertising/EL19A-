@@ -35,7 +35,7 @@ jobs:
           python tools/context_aware_scantool.py
           --rom "EVIDENCE/EM43A.bin"
           --out-dir "out/em43a/stock"
-          --profile UNKNOWN
+          --profile SH7058
           --address-space file_offset
           --compare-rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
       - name: Scan Osiris-tuned EM43A payload and compare stock payload
@@ -43,14 +43,14 @@ jobs:
           python tools/context_aware_scantool.py
           --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
           --out-dir "out/em43a/tuned"
-          --profile UNKNOWN
+          --profile SH7058
           --address-space file_offset
           --compare-rom "EVIDENCE/EM43A.bin"
       - name: Upload complete context-scan dossiers
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: em43a-context-aware-scan
+          name: em43a-context-aware-scan-sh7058
           path: out/em43a/
           if-no-files-found: error
           retention-days: 30
