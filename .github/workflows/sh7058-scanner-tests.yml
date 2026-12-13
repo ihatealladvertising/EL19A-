@@ -369,6 +369,7 @@ jobs:
             --root . \
             --out-dir "$OUT" \
             --profile SH7058 \
+            --include-pinned-direct-reader-audit \
             --reader-source "EVIDENCE/READER_TRACE_V0_2/EL19A_F501_0F10E.reader_trace.v0_2.json" \
             --reader-source "EVIDENCE/READER_TRACE_V0_2/EL19A_F501_10F8A.reader_trace.v0_2.json"
           python3 - <<'PY'
@@ -392,6 +393,17 @@ jobs:
           }, reconciliation["records"]
           assert all(row["address_space"] == "rom_ea" for row in reconciliation["records"]), reconciliation["records"]
           assert all(row["is_target_proof"] is False for row in reconciliation["records"]), reconciliation["records"]
+          direct_audit = dossier["direct_reader_audit"]
+          assert direct_audit["status"] == "available", direct_audit
+          assert direct_audit["object_count"] == 12, direct_audit
+          assert direct_audit["reader_path_count"] == 11, direct_audit
+          examples = {row["start"]: row for row in direct_audit["regression_examples"]}
+          assert examples[0x10BAE]["byte_extent"] == 16, examples
+          assert examples[0x0F316]["byte_extent"] == 8, examples
+          assert all(row["is_target_proof"] is False for row in direct_audit["objects"]), direct_audit["objects"]
+          assert all(row["is_target_proof"] is False for row in direct_audit["reader_paths"]), direct_audit["reader_paths"]
+          assert dossier["summary"]["direct_reader_audit_object_count"] == 12
+          assert dossier["summary"]["direct_reader_audit_path_count"] == 11
           summary = {
               "target_rom_sha256": expected_sha,
               "candidate_count": dossier["summary"]["candidate_count"],
@@ -399,6 +411,9 @@ jobs:
               "matched_records": reconciliation["matched_record_count"],
               "unmatched_records": reconciliation["unmatched_record_count"],
               "available_but_unattached": reconciliation["available_but_unattached_count"],
+              "pinned_direct_reader_objects": direct_audit["object_count"],
+              "pinned_direct_reader_paths": direct_audit["reader_path_count"],
+              "canary_regression_addresses": ["0x10BAE", "0x0F316"],
               "join_reasons": reconciliation["summary"],
               "address_space_policy": reconciliation["evidence_policy"],
           }
