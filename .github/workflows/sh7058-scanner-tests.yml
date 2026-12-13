@@ -383,8 +383,9 @@ jobs:
           reconciliation = dossier["reader_trace_reconciliation"]
           assert reconciliation["status"] == "AVAILABLE", reconciliation
           assert reconciliation["row_count"] == 2, reconciliation
-          assert reconciliation["matched_record_count"] + reconciliation["unmatched_record_count"] == 2, reconciliation
-          assert reconciliation["available_but_unattached_count"] == reconciliation["unmatched_record_count"], reconciliation
+          assert reconciliation["matched_record_count"] == 0, reconciliation
+          assert reconciliation["unmatched_record_count"] == 2, reconciliation
+          assert reconciliation["available_but_unattached_count"] == 2, reconciliation
           assert {row["trace_id"] for row in reconciliation["records"]} == {
               "trace:EL19A:f501:0x0F10E:call-0x85B2E:v0.1",
               "trace:EL19A:f501:0x10F8A:call-0x648D8:v0.1",
