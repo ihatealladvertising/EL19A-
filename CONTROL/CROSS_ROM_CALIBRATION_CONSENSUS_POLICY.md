@@ -152,3 +152,16 @@ Do not confuse “not fully traced” with “not definable.” Do not confuse �
 Uniform/flat target payloads are not automatically excluded from the working definition. If the target extent, geometry, storage and axes are verified and L4 source-paired consensus establishes the object identity and compatible conversion, include the object as a visibly provisional flat/constant calibration entry. Preserve its current flat values and clearly state that flatness does not establish runtime activity or non-tunability. Keep ambiguous duplicate-symbol cases and structurally incomplete multidimensional cases out of the editor XML, but retain them in the consensus inventory with exact reasons.
 
 This supersedes raw-only baseline exclusions for L4-supported objects in the EM43A enrichment pass. It does not require every uniform-byte scanner candidate to be included: L4 identity and structural/axis validity remain necessary.
+
+
+## L3 same-architecture exact-match inclusion addendum — 2026-12-13
+
+A source-paired same-architecture donor can support an L3 provisional XML entry when the full target payload is an exact, high-diversity match and the donor symbol/description/conversion hypothesis is unique and storage/geometry-compatible. This is not L4 cross-ROM consensus and must remain visibly [P] with donor provenance and is_target_proof=false.
+
+- For a 2D map, require exact candidate-linked target axis vectors for both dimensions before transferring the donor's physical axis domains/scalings.
+- For a 1D vector, an exact target axis link is useful but not mandatory for object inclusion. If absent, retain the data table as a provisional 1D object with a raw/index axis; do not transfer a donor physical axis domain.
+- Keep duplicate symbol hypotheses unresolved rather than choosing a name by rank or convenience.
+- Honor explicit user-directed semantic-transfer exclusions even when a donor payload matches exactly.
+- Keep cross-engine application equivalence unasserted unless independently supported.
+
+This supports incremental definition progress without conflating L3 donor correlation with L4 multi-source consensus or L5 target runtime proof.
