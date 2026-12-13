@@ -165,3 +165,12 @@ A source-paired same-architecture donor can support an L3 provisional XML entry 
 - Keep cross-engine application equivalence unasserted unless independently supported.
 
 This supports incremental definition progress without conflating L3 donor correlation with L4 multi-source consensus or L5 target runtime proof.
+
+
+### L4 provenance rule — secondary donors
+
+An L4 claim's required source list contains only the independent source pairs that actually satisfy the L4 gate (for this pass: M4R-712 and M4R-746). A secondary donor such as Juke must not be listed as an L4 supporting source merely because it was searched at the same target candidate. Record its result separately:
+- same-symbol exact payload and compatible conversion: secondary corroboration;
+- exact payload under a different symbol: candidate-level coincidence/alternative evidence, not identity support;
+- no strong match: non-match, not a contradiction.
+Secondary-donor absence or disagreement does not veto an otherwise valid L4 result. This rule prevents source attribution from overstating the evidence.
