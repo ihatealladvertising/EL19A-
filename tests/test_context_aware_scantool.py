@@ -57,6 +57,15 @@ class ContextAwareScanCliTests(unittest.TestCase):
         self.assertEqual(args.profile, "UNKNOWN")
         self.assertEqual(args.address_space, "file_offset")
         self.assertEqual(args.helper_call_flow_mode, "bounded")
+        self.assertIsNone(args.address_map)
+        self.assertEqual(args.compare_address_map, [])
+        alias_args = cli._parser().parse_args([
+            "--rom", "target.bin", "--out-dir", "out",
+            "--address-map", "aliases.json", "--compare-rom", "sibling.bin",
+            "--compare-address-map", "sibling-aliases.json",
+        ])
+        self.assertEqual(alias_args.address_map, "aliases.json")
+        self.assertEqual(alias_args.compare_address_map, ["sibling-aliases.json"])
         self.assertFalse(args.include_pinned_direct_reader_audit)
         self.assertFalse(args.direct_reader_scan)
         self.assertIsNone(args.direct_reader_code_start)

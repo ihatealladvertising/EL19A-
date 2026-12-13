@@ -174,6 +174,59 @@ class ApplyAliasesTests(unittest.TestCase):
             "axis2_type": None,
         }
 
+    def test_duplicate_alias_id_rejected(self):
+        rom = _make_rom()
+        mapping = _alias_map(rom)
+        duplicate = dict(mapping["aliases"][0])
+        duplicate["source_start"] = "0xFFFF7000"
+        duplicate["source_end_exclusive"] = "0xFFFF7800"
+        duplicate["backing_start"] = "0x0C0800"
+        mapping["aliases"].append(duplicate)
+        ok, errors, _ = wb.validate_address_alias_map(mapping, hashlib.sha256(bytes(rom)).hexdigest(), len(rom))
+        self.assertFalse(ok)
+        self.assertTrue(any("duplicates an alias id" in error for error in errors))
+
+    def test_r5_and_r6_axis_pointers_resolve_without_mutating_raw_registers(self):
+        rom = _make_rom()
+        mapping = _alias_map(rom)
+        _, _, normalized = wb.validate_address_alias_map(mapping, hashlib.sha256(bytes(rom)).hexdigest(), len(rom))
+        call = {
+            "kind": "3D_AXIS", "table": None, "axis1": None, "axis2": None,
+            "raw_r4": None, "raw_r5": 0xFFFF6100, "raw_r6": 0xFFFF6200,
+            "elem_type": "uint8", "dim1": 16, "dim2": 16,
+            "axis1_type": "uint8", "axis2_type": "uint16",
+        }
+        stats = wb.apply_address_aliases([call], normalized, rom)
+        self.assertEqual(stats["resolved_by_register"], {"r4": 0, "r5": 1, "r6": 1})
+        self.assertEqual(call["axis1"], 0x0C00C0)
+        self.assertEqual(call["axis2"], 0x0C01C0)
+        self.assertEqual(call["raw_r5"], 0xFFFF6100)
+        self.assertEqual(call["raw_r6"], 0xFFFF6200)
+        self.assertEqual(call["address_aliases"]["r5"]["source_address_space"], "RAM_EA")
+        self.assertEqual(call["address_aliases"]["r6"]["resolved_rom_ea"], 0x0C01C0)
+
+    def test_crosswalk_keeps_multiple_origin_candidates(self):
+        rom = _make_rom()
+        mapping = _alias_map(rom)
+        mapping["object_crosswalk"] = [{
+            "origin_oem_rom_ea": ["0x0CA9E", "0x11BC4"],
+            "ram_ea": "0xFFFF62A0",
+            "mirror_rom_ea": "0x0C0260",
+            "extent_bytes": 512,
+            "supplied_status": "Identical; dual candidate origins preserved",
+        }]
+        ok, errors, normalized = wb.validate_address_alias_map(mapping, hashlib.sha256(bytes(rom)).hexdigest(), len(rom))
+        self.assertTrue(ok, errors)
+        call = self._build_call()
+        call["raw_r4"] = 0xFFFF62A0
+        call["dim1"] = 16
+        call["dim2"] = 16
+        call["elem_type"] = "uint16"
+        wb.apply_address_aliases([call], normalized, rom)
+        matches = call["address_aliases"]["r4"]["origin_crosswalk_matches"]
+        self.assertEqual(matches[0]["origin_oem_rom_ea"], [0x0CA9E, 0x11BC4])
+        self.assertTrue(matches[0]["extent_match"])
+
     def test_apply_resolves_table(self):
         rom = _make_rom()
         m = _alias_map(rom)
