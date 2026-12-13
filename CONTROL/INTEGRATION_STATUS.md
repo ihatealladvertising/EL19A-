@@ -1343,3 +1343,15 @@ This is durable archive storage, not yet independent-file extraction, repository
 **Lock acquired:** refreshed main at `0aad87366e299458743683b694bb73fddfdf96b5`; prior gate was UNLOCKED. WO90278 remains IN_PROGRESS / RECORD_ONLY. No ROM/LST/A2L/XML/workbook/Findings/tool changes.
 
 **State:** LOCKED
+
+## 2026-12-13 — WO90278 reset-vector / dual-path startup V7 released
+
+**Purpose:** UNLOCKED — V7 additive RECORD_ONLY correction and matching WO checkpoint committed and remotely read back. Technical commit `87630eff39e34bfabae3e77ae4c799f5c5a2937d` changed exactly two authorized paths: `CONTROL/WO90278.md` and `EVIDENCE/EL19A_WO90278_RESET_VECTOR_AND_DUAL_PATH_STARTUP_CORRECTION_V7.md`.
+
+**Readback:** WO blob `41c20864a60fe46859e5955cf8b60f6953c93ce1`; V7 report blob `4b9dff8ce95ce3942e83323f8ac8a7bfdd701f88`. Verified the corrected `0x21A9C` vector target, TRAPA #0x3E vector at `0x201FC`, alternate handler jump to `0x25004`, Poweron_Reset's conditional branch to `sub_2AA4`, and the distinction between Path A fill and Path B no-fill. V6's post-TRAPA-return assumption is explicitly withdrawn. WO90278 remains IN_PROGRESS / RECORD_ONLY.
+
+**Concurrent main update preserved:** commit `e18b38519cd8d91ace1b75d2b157595691ac8fa6` updated the SH7058 cross-ROM scan export manifest and reconciliation summaries after lock acquisition. It was preserved as the parent of the V7 technical commit; no overlapping WO90278 paths were changed.
+
+**Lock released:** 2026-12-13 — both technical artifacts fetched from current main and checked before release. No ROM/LST/A2L/XML/workbook/Findings/tool path changed.
+
+**State:** UNLOCKED
