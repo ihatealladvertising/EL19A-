@@ -1300,3 +1300,14 @@ This is durable archive storage, not yet independent-file extraction, repository
 **Lock acquired:** refreshed main at cff038b2fbfdde682c1b11e82dabed300fd21bc2; preceding gate was UNLOCKED. Read back all technical artifacts before release.
 
 **State:** LOCKED
+
+
+## 2026-12-13 — WO90278 ATU31 wait-bit address correction released
+
+**Purpose:** UNLOCKED — V5 additive correction committed and remotely read back. Technical changes were limited to CONTROL/WO90278.md and EVIDENCE/EL19A_WO90278_ATU31_HANDSHAKE_FLAG_ADDRESS_CORRECTION_V5.md. WO90278 remains IN_PROGRESS / RECORD_ONLY.
+
+**Readback:** The report and WO were fetched from current main; verified the FFFF8634+0x0D = FFFF8641 address equation, the INT_ATU31 counter==10 conditional bit-0 set at 0x2048E, the INT_TRAPA62 bit-0 poll at 0x25098–0x2509C, and the retained first-event uncertainty. No ROM/LST/A2L/XML/workbook/Findings/tool path changed.
+
+**Lock released:** 2026-12-13 — both authorized technical artifacts fetched from current main; no unrelated path changed.
+
+**State:** UNLOCKED
