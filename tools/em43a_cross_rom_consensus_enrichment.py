@@ -301,7 +301,7 @@ def promote_juke_l3_objects(xml_path, selected):
         promoted.append({"address":claim["address"],"symbol":claim["symbol"],"description":claim["description"],
             "conversion_promoted":claim["conversion_promoted"],"flat_target_payload":False,
             "dimensions":claim["dimensions"],"axis_promotions":axis_promotions,
-            "evidence_tier":claim["evidence_tier"],"is_target_proof":False})
+            "evidence_tier":claim.get("evidence_tier","L3_JUKE_EXACT_PAYLOAD_AND_TARGET_AXES"),"is_target_proof":False})
     ET.indent(root,space="  "); tree.write(xml_path,encoding="utf-8",xml_declaration=True); ET.parse(xml_path)
     return promoted,skipped
 
