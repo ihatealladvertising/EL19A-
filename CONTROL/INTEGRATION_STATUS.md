@@ -1287,3 +1287,16 @@ This is durable archive storage, not yet independent-file extraction, repository
 **Lock released:** 2026-12-13 — both authorized technical artifacts fetched back from current main; no unrelated path was changed.
 
 **State:** UNLOCKED
+
+
+## 2026-12-13 — WO90278 ATU31 wait-bit address correction (V5)
+
+**Integrator:** ChatGPT — WO90278, following Gemini's first-use selector/handshake discriminator.
+
+**Purpose:** LOCKED — bounded RECORD_ONLY correction of the V3 wait-bit address using the pinned LST effective-address arithmetic and target-ROM opcode bytes. No expanded startup/SCI investigation is included.
+
+**Authorized paths:** CONTROL/INTEGRATION_STATUS.md (lock/release only), CONTROL/WO90278.md, and new EVIDENCE/EL19A_WO90278_ATU31_HANDSHAKE_FLAG_ADDRESS_CORRECTION_V5.md. No other paths are authorized.
+
+**Lock acquired:** refreshed main at cff038b2fbfdde682c1b11e82dabed300fd21bc2; preceding gate was UNLOCKED. Read back all technical artifacts before release.
+
+**State:** LOCKED
