@@ -4,14 +4,14 @@
 **Target SHA-256:** a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca  
 **Policy:** CONTROL/CROSS_ROM_CALIBRATION_CONSENSUS_POLICY.md  
 **Work order:** CONTROL/WO90293.md  
-**Workflow:** https://github.com/ihatealladvertising/EL19A-/actions/runs/49067765634  
-**Artifact ID:** 16656916380  
-**Artifact ZIP SHA-256:** 92d1e549d1f31fce4eef76b7b382cbbddb86d52261dc5b0493db7306cecf098e  
-**Workflow source commit:** cab7b7152643100cc79f142685c42ee7923dafe1
+**Workflow:** https://github.com/ihatealladvertising/EL19A-/actions/runs/49068036231  
+**Artifact ID:** 16656946956  
+**Artifact ZIP SHA-256:** 3fd45e3e14b64f3d4fa2b8690846ae3565ee3c7afc5bf926e5f6d05f1ec1a76a  
+**Workflow source commit:** 98f7fccde9029fd1df1c0f7c1791e8bd626e0193
 
 ## Result
 
-The full workflow passed. The enriched review XML contains **219 data objects**: 199 raw structural objects plus 20 L4 cross-ROM consensus additions. XML parsing, unique data storage addresses and target-ROM data extents were validated. This is a review artifact, not yet a RomRaider GUI-load or vehicle-test result.
+The final full workflow passed, including the dedicated consensus unit tests. The enriched review XML contains **219 data objects**: 199 raw structural objects plus 20 L4 cross-ROM consensus additions. XML parsing, unique data storage addresses and target-ROM data extents were validated. This is a review artifact, not yet a RomRaider GUI-load or vehicle-test result.
 
 ## Evidence coverage
 
