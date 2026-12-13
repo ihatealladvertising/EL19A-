@@ -10,6 +10,8 @@ from tools.em43a_cross_rom_consensus_enrichment import (
     add_consensus_flat_objects,
     extract_juke_symbol_raw,
     normalize_juke_axis_datatype,
+    select_juke_l3_candidates,
+    promote_juke_l3_objects,
 )
 from tools.em43a_m4r_first_definition_pass import sha
 
@@ -150,6 +152,91 @@ class ConsensusTests(unittest.TestCase):
         self.assertEqual(result["status"], "OK")
         self.assertEqual(result["raw_bytes_hex"], "11223344")
         self.assertEqual(result["raw_values"], [17, 34, 51, 68])
+
+
+    def test_juke_l3_requires_exact_payload_and_every_target_axis(self):
+        row = donor_row("mMTEX1")
+        row["target_distinct_byte_values"] = 8
+        row["target_dimensions"] = [2, 2]
+        row["donor_dimensions"] = [2, 2]
+        row["donor_conversion"] = {"raw_to_physical_formula": "x*4", "unit": "degC", "scale": 4, "offset": 0}
+        row["donor_axis_evidence"] = [
+            {"axis_index": 0, "axis_pts_ref": "axis_x", "comparisons": [{
+                "match_class": "EXACT_RAW_PAYLOAD", "target_axis_address": "0x40",
+                "donor_axis_address": "0x140", "donor_axis_name": "axis_x",
+                "donor_axis_desc": "rpm", "donor_axis_conversion": {"scale": 50, "offset": 0, "unit": "rpm"}
+            }]},
+            {"axis_index": 1, "axis_pts_ref": "axis_y", "comparisons": [{
+                "match_class": "EXACT_RAW_PAYLOAD", "target_axis_address": "0x50",
+                "donor_axis_address": "0x150", "donor_axis_name": "axis_y",
+                "donor_axis_desc": "ms", "donor_axis_conversion": {"scale": 0.125, "offset": 0, "unit": "ms"}
+            }]},
+        ]
+        selected, skipped = select_juke_l3_candidates([row], [])
+        self.assertEqual(len(selected), 1)
+        self.assertEqual(skipped, [])
+        self.assertEqual(selected[0]["symbol"], "mMTEX1")
+        self.assertEqual(len(selected[0]["axis_info"]), 2)
+
+    def test_juke_l3_rejects_user_directed_semantic_exclusions(self):
+        row = donor_row("mTTWN")
+        row["target_distinct_byte_values"] = 8
+        row["target_dimensions"] = [4]
+        row["donor_dimensions"] = [4]
+        row["donor_axis_evidence"] = [{
+            "axis_index": 0, "axis_pts_ref": "axis_x", "comparisons": [{
+                "match_class": "EXACT_RAW_PAYLOAD", "target_axis_address": "0x40",
+                "donor_axis_address": "0x140", "donor_axis_name": "axis_x"
+            }]
+        }]
+        selected, skipped = select_juke_l3_candidates([row], [])
+        self.assertEqual(selected, [])
+        self.assertEqual(skipped[0]["reason"], "USER_DIRECTED_SEMANTIC_TRANSFER_EXCLUSION")
+
+    def test_juke_l3_keeps_multiple_symbol_hypotheses_unresolved(self):
+        a = donor_row("mTAPTR1")
+        b = donor_row("mTAPTR1_S")
+        for row in (a, b):
+            row["target_distinct_byte_values"] = 8
+            row["target_dimensions"] = [2, 2]
+            row["donor_axis_evidence"] = [
+                {"axis_index": 0, "axis_pts_ref": "x", "comparisons": [{"match_class": "EXACT_RAW_PAYLOAD", "target_axis_address": "0x40", "donor_axis_address": "0x140", "donor_axis_name": "x"}]},
+                {"axis_index": 1, "axis_pts_ref": "y", "comparisons": [{"match_class": "EXACT_RAW_PAYLOAD", "target_axis_address": "0x50", "donor_axis_address": "0x150", "donor_axis_name": "y"}]},
+            ]
+        selected, skipped = select_juke_l3_candidates([a, b], [])
+        self.assertEqual(selected, [])
+        self.assertEqual(skipped[0]["reason"], "MULTIPLE_JUKE_SYMBOL_HYPOTHESES")
+
+    def test_juke_l3_xml_promotion_applies_exact_axis_conversions(self):
+        with tempfile.TemporaryDirectory() as td:
+            xml_path = Path(td) / "base.xml"
+            xml_path.write_text(
+                '<roms><rom><romid><xmlid>RAW</xmlid></romid>'
+                '<table name="RAW_0x10" type="1D" storageaddress="0x10" storagetype="uint8" sizex="2">'
+                '<scaling name="raw" units="raw" expression="x" to_byte="x" storagetype="uint8"/>'
+                '<table name="Axis X (raw)" type="X Axis" storageaddress="0x40" storagetype="uint8" sizex="2">'
+                '<scaling name="raw" units="raw" expression="x" to_byte="x" storagetype="uint8"/>'
+                '</table></table></rom></roms>',
+                encoding="utf-8",
+            )
+            selected = [{
+                "address": "0x10", "symbol": "mTMAXPTQ", "description": "Maximum torque base",
+                "conversion_signature": ["x*2", "Nm", 2.0, 0.0], "conversion_promoted": True,
+                "dimensions": [2], "axis_info": [{
+                    "axis_index": 0, "target_axis_address": "0x40", "donor_axis_name": "mTN",
+                    "donor_axis_desc": "rpm", "donor_axis_conversion": {"scale": 50, "offset": 0, "unit": "rpm"}
+                }],
+            }]
+            promoted, skipped = promote_juke_l3_objects(xml_path, selected)
+            self.assertEqual(len(promoted), 1)
+            self.assertEqual(skipped, [])
+            root = ET.parse(xml_path).getroot()
+            table = root.find("rom/table")
+            self.assertTrue(table.attrib["name"].startswith("[P] mTMAXPTQ"))
+            self.assertEqual(table.find("scaling").attrib["units"], "Nm")
+            axis = table.find("table")
+            self.assertEqual(axis.attrib["name"], "mTN - rpm")
+            self.assertEqual(axis.find("scaling").attrib["units"], "rpm")
 
     def test_unique_flat_l4_object_is_added_with_verified_raw_axes(self):
         rom = bytearray([0xFF] * 256)
