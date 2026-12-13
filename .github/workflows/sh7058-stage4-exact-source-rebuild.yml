@@ -37,6 +37,7 @@ jobs:
       - name: Download original Stage 1 EL19A CFG artifact
         uses: actions/download-artifact@v4
         with:
+          merge-multiple: true
           artifact-ids: "16631787039"
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
@@ -46,6 +47,7 @@ jobs:
       - name: Download original Stage 2 cross-ROM/direct-reader artifact
         uses: actions/download-artifact@v4
         with:
+          merge-multiple: true
           artifact-ids: "16633553377"
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
@@ -55,6 +57,7 @@ jobs:
       - name: Download original Stage 3 per-ROM layout artifact
         uses: actions/download-artifact@v4
         with:
+          merge-multiple: true
           artifact-ids: "16634381563"
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
