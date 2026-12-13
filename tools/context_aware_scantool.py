@@ -333,7 +333,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--direct-reader-scan",
         action="store_true",
-        help="Opt in to a bounded direct-ROM-read scan on a non-EL19A target; requires explicit code start and decoded-image data window.",
+        help="Opt in to a bounded direct-ROM-read scan on a non-EL19A target; requires explicit code start and decoded-image data window. Results stay in a separate inventory, not calibration candidates or axes.",
     )
     parser.add_argument("--direct-reader-code-start", type=_address_arg,
                         help="Explicit decoded-image code start for --direct-reader-scan")
