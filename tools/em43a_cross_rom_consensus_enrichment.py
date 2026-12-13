@@ -431,9 +431,12 @@ def main():
     consensus=build_consensus(m712,m746,jrows)
     rawxml=a.m4r_dir/"EM43A_RAW_PROVISIONAL_M4R_FIRST_V1.xml"
     enriched=out/"EM43A_CROSS_ROM_CONSENSUS_V1.xml"
-    promoted,seen=promote_xml(rawxml,consensus,enriched)
+    l4_existing_promoted,seen=promote_xml(rawxml,consensus,enriched)
+    juke_selected,juke_selection_skipped=select_juke_l3_candidates(jrows,consensus)
+    juke_l3_promoted,juke_xml_skipped=promote_juke_l3_objects(enriched,juke_selected)
     flat_added,flat_skipped=add_consensus_flat_objects(enriched,consensus,cat,a.m4r_dir/"EM43A_CANDIDATE_EVIDENCE.jsonl.gz",rom)
-    promoted.extend(flat_added)
+    l4_promoted=l4_existing_promoted+flat_added
+    all_promoted=l4_promoted+juke_l3_promoted
     check=ET.parse(enriched).getroot()
     data_tables=[x for x in check.findall("./rom/table") if x.attrib.get("type") in ("1D","2D","3D")]
     data_addrs=[x.attrib.get("storageaddress") for x in data_tables]
@@ -455,33 +458,59 @@ def main():
     status=Counter(x["status"] for x in consensus)
     juke_exact=[x for x in jrows if x.get("data_match_class")=="EXACT_RAW_PAYLOAD" and int(x.get("target_distinct_byte_values") or 0)>=4]
     juke_exact_candidates={x["target_address"] for x in juke_exact}
-    juke_axis_candidates={x["target_address"] for x in juke_exact if x.get("axis_strong_match")}
+    juke_exact_axis_candidates=set()
+    juke_both_axis_candidates=set()
+    for row in juke_exact:
+        ev=row.get("donor_axis_evidence") or []
+        if isinstance(ev,str): ev=json.loads(ev)
+        exact_indexes={int(ax.get("axis_index",-1)) for ax in ev if any(c.get("match_class")=="EXACT_RAW_PAYLOAD" for c in ax.get("comparisons",[]))}
+        if exact_indexes: juke_exact_axis_candidates.add(row["target_address"])
+        dims=row.get("target_dimensions")
+        if isinstance(dims,str): dims=json.loads(dims)
+        if len(dims)>1 and dims[1]>1 and {0,1}.issubset(exact_indexes): juke_both_axis_candidates.add(row["target_address"])
     report=["# EM43A cross-ROM consensus enrichment","",
-      "M4R-712 and M4R-746 were independently evaluated first. The source-paired Juke SH7058 A2L/S19 image is added as a secondary same-architecture corroboration source.","",
+      "M4R-712 and M4R-746 were independently evaluated first. The source-paired Juke SH7058 A2L/S19 image is a secondary same-architecture corroborator.","",
       f"- Target SHA-256: {TARGET_SHA}.",
       f"- Juke A2L SHA-256: {JUKE_A2L_SHA}; S19 SHA-256: {JUKE_S19_SHA}; decoded SHA-256: {JUKE_DECODED_SHA}.",
       f"- Juke declarations: {json.dumps(meta['counts'],sort_keys=True)}.",
-      f"- Juke compatible pairs: {len(jrows)}; high-diversity exact payload pairs: {len(juke_exact)} across {len(juke_exact_candidates)} candidates; {len(juke_axis_candidates)} of those candidates have a candidate-linked axis match.",
+      f"- Juke compatible pairs: {len(jrows)}; high-diversity exact payload pairs: {len(juke_exact)} across {len(juke_exact_candidates)} candidates; exact candidate-linked axis matches: {len(juke_exact_axis_candidates)} candidates; 2D bases with both exact axes: {len(juke_both_axis_candidates)}.",
       f"- Consensus statuses: {json.dumps(dict(status),sort_keys=True)}.",
-      f"- Unique L4 XML promotions: {len(promoted)}; newly included flat L4 objects: {len(flat_added)}; ambiguous/unsafe L4 objects retained outside XML: {len(flat_skipped)}; raw XML entries reviewed: {seen}.","",
+      f"- Juke L3 provisional promotions: {len(juke_l3_promoted)}; Juke exact-match candidates held/excluded: {len(juke_selection_skipped)+len(juke_xml_skipped)}.",
+      f"- M4R L4 promotions: {len(l4_promoted)}; newly included flat L4 objects: {len(flat_added)}; ambiguous/unsafe L4 placements retained outside XML: {len(flat_skipped)}; raw XML entries reviewed: {seen}.",
+      f"- Final XML data objects: {len(data_tables)}; Juke L3 renamed existing objects; M4R L4 flat objects were newly added.","",
       "## L4 gate","",
-      "Exact target payload in both independent source-paired M4R images; shared M4R symbol and description; compatible dimensions/storage; and identical M4R conversion signatures. These two independent source-paired ROM/A2L identities are sufficient for L4. Juke SH7058 is an additional secondary check, not a gate; absence of an exact Juke hit is reported as a non-match, not a contradiction. Conversion is promoted only when both M4R sources declare the same formula and unit. Shape-only matches are never promoted.","",
-      "Donor evidence remains is_target_proof=false. Runtime query/branch/consumer/endpoint proof is reported separately and is not inferred.","","## Promotions",""]
-    for x in promoted: report.append(f"- {x['address']}: {x['symbol']}; conversion={x['conversion_promoted']}; flat={x.get('flat_target_payload',False)}; axes={x.get('axis1',x.get('m4r_axis_exact_indices_712'))}/{x.get('axis2',x.get('m4r_axis_exact_indices_746'))}.")
+      "Exact target payload in both independent source-paired M4R images; shared M4R symbol and description; compatible dimensions/storage; and identical M4R conversion signatures. These two independent source-paired ROM/A2L identities are sufficient for L4. Conversion is promoted only when both M4R sources declare the same formula and unit. Shape-only matches are never promoted.","",
+      "## L3 Juke gate","",
+      "A Juke L3 provisional promotion requires a high-diversity exact full-payload match to the source-paired Juke SH7058 A2L/S19 image and exact candidate-linked target axis vectors for every declared dimension, plus a unique symbol/description/conversion hypothesis. The following user-directed semantic transfer exclusions remain held: mTRPAMB, mTINWFT, mTISCTA, mTTMHOS, mTTWN and mTISCPAMB. Juke is MR16DDT; no engine-family equivalence to EM43A is asserted.","",
+      "## Provenance boundary","",
+      "Donor-derived facts remain is_target_proof=false. Runtime query/branch/consumer/endpoint proof is reported separately and is not inferred.","",
+      "## Juke L3 promotions",""]
+    for x in juke_l3_promoted: report.append(f"- {x['address']}: {x['symbol']} — {x['description']}; conversion={x['conversion_promoted']}; axes={x['axis_promotions']}.")
+    report.extend(["","## M4R L4 flat additions",""])
+    for x in flat_added: report.append(f"- {x['address']}: {x['symbol']}; conversion={x['conversion_promoted']}; dimensions={x['dimensions']}; axes={x['axis1']}/{x['axis2']}.")
     (out/"EM43A_CROSS_ROM_CONSENSUS.md").write_text("\n".join(report)+"\n",encoding="utf-8")
+    write_tsv(out/"EM43A_JUKE_L3_PROMOTIONS.tsv",juke_l3_promoted,[
+      "address","symbol","description","conversion_promoted","dimensions","axis_promotions","evidence_tier","is_target_proof"])
     manifest={"schema":"em43a-cross-rom-consensus-v1","target_sha256":TARGET_SHA,
       "donors":[{"key":"M4R-712","role":"first_line_cross_arch_source_paired"},{"key":"M4R-746","role":"first_line_cross_arch_source_paired"},
        {"key":"JUKE-SH7058-06","role":"secondary_same_arch_source_paired","a2l_sha256":JUKE_A2L_SHA,
         "s19_sha256":JUKE_S19_SHA,"decoded_sha256":JUKE_DECODED_SHA,"counts":meta["counts"]}],
       "coverage":{"juke_match_pairs":len(jrows),"juke_exact_payload_pairs_high_diversity":len(juke_exact),
         "juke_exact_payload_candidates_high_diversity":len(juke_exact_candidates),
-        "juke_exact_payload_candidates_with_axis_link":len(juke_axis_candidates),
-        "consensus_status_counts":dict(status),"l4_unique_promotions":len(promoted),"flat_l4_objects_added":len(flat_added),"l4_objects_skipped_from_xml":len(flat_skipped),"xml_raw_objects_reviewed":seen},
+        "juke_exact_payload_candidates_with_exact_axis_link":len(juke_exact_axis_candidates),
+        "juke_2d_candidates_with_both_exact_axes":len(juke_both_axis_candidates),
+        "juke_l3_candidates_selected":len(juke_selected),"juke_l3_xml_promotions":len(juke_l3_promoted),
+        "juke_l3_candidates_skipped":len(juke_selection_skipped)+len(juke_xml_skipped),
+        "consensus_status_counts":dict(status),"l4_unique_promotions":len(l4_promoted),
+        "flat_l4_objects_added":len(flat_added),"l4_objects_skipped_from_xml":len(flat_skipped),
+        "xml_data_objects":len(data_tables),"xml_raw_objects_reviewed":seen},
       "policy":"CONTROL/CROSS_ROM_CALIBRATION_CONSENSUS_POLICY.md",
       "provenance":{"donor_semantics_are_target_proof":False,"runtime_proof_asserted":False,
-        "shape_only_promotion":False,"m4r_sources_kept_separate":True},"promoted":promoted,"flat_objects_skipped":flat_skipped,"outputs":{}}
+        "shape_only_promotion":False,"m4r_sources_kept_separate":True},
+      "promoted":all_promoted,"juke_l3_selection_skipped":juke_selection_skipped,
+      "juke_l3_xml_skipped":juke_xml_skipped,"flat_objects_skipped":flat_skipped,"outputs":{}}
     for f in sorted(out.iterdir()):
         if f.is_file() and f.name!="manifest.json": manifest["outputs"][f.name]={"bytes":f.stat().st_size,"sha256":sha(f.read_bytes())}
     (out/"manifest.json").write_text(json.dumps(manifest,indent=2,sort_keys=True)+"\n",encoding="utf-8")
-    print(json.dumps({"coverage":manifest["coverage"],"promoted":promoted,"out_dir":str(out)},indent=2,sort_keys=True))
+    print(json.dumps({"coverage":manifest["coverage"],"promoted":all_promoted,"out_dir":str(out)},indent=2,sort_keys=True))
 if __name__=="__main__": main()
