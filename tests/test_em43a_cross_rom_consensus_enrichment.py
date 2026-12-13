@@ -9,6 +9,7 @@ from tools.em43a_cross_rom_consensus_enrichment import (
     build_consensus,
     add_consensus_flat_objects,
     extract_juke_symbol_raw,
+    normalize_juke_axis_datatype,
 )
 from tools.em43a_m4r_first_definition_pass import sha
 
@@ -93,6 +94,18 @@ class ConsensusTests(unittest.TestCase):
         )
 
 
+
+
+    def test_juke_axis_datatype_hint_is_normalized_for_matching(self):
+        symbol = {
+            "record_kind": "AXIS_PTS",
+            "record_layout": "REC_AXIS_UWORD",
+            "datatype_hint": None,
+        }
+        self.assertEqual(
+            normalize_juke_axis_datatype(symbol)["datatype_hint"],
+            "UWORD",
+        )
 
     def test_juke_axis_pts_datatype_is_recovered_from_axis_layout_name(self):
         image = bytearray([0xFF] * 256)
