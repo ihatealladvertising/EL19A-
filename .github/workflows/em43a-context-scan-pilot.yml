@@ -1,0 +1,56 @@
+name: EM43A Context-Aware Scan Pilot
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/em43a-context-scan-pilot.yml"
+      - "tools/context_aware_scantool.py"
+      - "tools/sh7058_cross_rom_scanner.py"
+      - "tools/osiris_rom_inspector.py"
+      - "tools/sh705x_discovery_v2.py"
+      - "tools/sh705x_rom_loader.py"
+      - "tools/romraider_ref_index.py"
+      - "lib/romtool/**"
+      - "EVIDENCE/EM43A.bin"
+      - "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+      - "EVIDENCE/osiris/EM43A Back To Stock.OsirisROM.romdata.bin"
+
+permissions:
+  contents: read
+
+jobs:
+  em43a-context-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Scan stock EM43A payload and compare tuned payload
+        run: >
+          python tools/context_aware_scantool.py
+          --rom "EVIDENCE/EM43A.bin"
+          --out-dir "out/em43a/stock"
+          --profile UNKNOWN
+          --address-space file_offset
+          --compare-rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+      - name: Scan Osiris-tuned EM43A payload and compare stock payload
+        run: >
+          python tools/context_aware_scantool.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --out-dir "out/em43a/tuned"
+          --profile UNKNOWN
+          --address-space file_offset
+          --compare-rom "EVIDENCE/EM43A.bin"
+      - name: Upload complete context-scan dossiers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: em43a-context-aware-scan
+          path: out/em43a/
+          if-no-files-found: error
+          retention-days: 30
