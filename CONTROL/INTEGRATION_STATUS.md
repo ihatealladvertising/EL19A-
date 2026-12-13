@@ -1174,3 +1174,15 @@ This is durable archive storage, not yet independent-file extraction, repository
 **Lock acquired:** refreshed `main` at `92971371e0f133370be7f8ab99cbccfcd9617274`; prior publication state is UNLOCKED and no later LOCKED entry is present. Only the three paths above may be changed; both technical artifacts will be read back before release.
 
 **State:** LOCKED
+
+## 2026-12-13 — WO90271 bounded 2×2 payload-matrix reconciliation released
+
+**Integrator:** ChatGPT — WO90271 / existing four-image Twin Matrix evidence reconciliation.
+
+**Purpose:** UNLOCKED — the RECORD_ONLY payload-level matrix checkpoint is published and remotely read back. `CONTROL/WO90271.md` blob `44b3df01c7cf03515085b9be02e7c379630f0e0d` and `EVIDENCE/EL19A_MR18_MR20_SIGNAL_PATH_ATLAS_V1.md` blob `be2c2ad3c12c2ee57cba1d6fde498b7a4f297f21` both include the new checkpoint; WO90271 metadata/body remain IN_PROGRESS. The commit changed only those two technical paths. Child WOs and their signal-path ledgers were not modified.
+
+**Readback:** main commit `6c57e23ee0f98d94b0fc297013cf8aaa07706013`; the new sections, the 84/99 and 45/99 counts, all 15 differing records and the 292-row class total were verified from the remote files. The gate is released; semantic matrix and per-image CFG/query/consumer joins remain open.
+
+**Lock released:** 2026-12-13 — both authorized technical artifacts fetched back after publication; no unrelated path was changed by this increment.
+
+**State:** UNLOCKED
