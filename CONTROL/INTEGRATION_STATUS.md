@@ -1186,3 +1186,16 @@ This is durable archive storage, not yet independent-file extraction, repository
 **Lock released:** 2026-12-13 — both authorized technical artifacts fetched back after publication; no unrelated path was changed by this increment.
 
 **State:** UNLOCKED
+
+
+## 2026-12-13 — WO90278 bounded DAD6 / selector-indexed ranking follow-up
+
+**Integrator:** ChatGPT — WO90278, following Gemini's lead.
+
+**Purpose:** LOCKED — one additive RECORD_ONLY increment reconciling the computed `FFFF1BD8` writer at `0x43376`, the `sub_4329A → sub_433B4 → sub_434C4` transform chain, selector/state branches in `sub_436F6`, and the DAD6 byte-selector extent boundary. Target ROM and pinned LST are read-only.
+
+**Authorized paths:** `CONTROL/INTEGRATION_STATUS.md` (lock/release only), `CONTROL/WO90278.md`, and new `EVIDENCE/EL19A_WO90278_DAD6_SELECTOR_AND_1BD8_RANKING_FOLLOWUP_V1.md`. No ROM/LST/A2L/XML/workbook/Findings/tool/index/archive or other WO files are authorized.
+
+**Lock acquired:** refreshed `main` at `28efbb6e165f2f7eaf7d729ddb18505e0c5b7fd9`; prior gate is UNLOCKED and no later LOCKED entry is present. Technical scope is one additive evidence note and a matching WO90278 checkpoint. Both technical artifacts must be fetched back before release.
+
+**State:** LOCKED
