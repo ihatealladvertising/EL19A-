@@ -61,6 +61,7 @@ try:
     )
     from lib.romtool.evidence.access_index_provider import AccessIndexProvider  # noqa: E402
     from lib.romtool.evidence.diagnostic_provider import DiagnosticProvider  # noqa: E402
+    from lib.romtool.processors.sh705x_direct import discover_direct_rom_reads  # noqa: E402
 except Exception as exc:
     # Keep the CLI importable so main() can write a failure manifest if a
     # required module or one of its transitive imports is missing.
@@ -276,6 +277,16 @@ def _positive_int(raw: str) -> int:
     return value
 
 
+def _address_arg(raw: str) -> int:
+    try:
+        value = int(raw, 0)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("address must be an integer or 0x-prefixed hexadecimal value") from exc
+    if value < 0:
+        raise argparse.ArgumentTypeError("address must be nonnegative")
+    return value
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog=TOOL_NAME,
@@ -319,6 +330,17 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--expected-index-listing-sha256", help="Required 64-hex listing SHA-256 for EL19A access/diagnostic providers")
     parser.add_argument("--expected-variant-hash", action="append", default=[],
                         help="Optional variant source pin NAME=SHA256 (repeatable)")
+    parser.add_argument(
+        "--direct-reader-scan",
+        action="store_true",
+        help="Opt in to a bounded direct-ROM-read scan on a non-EL19A target; requires explicit code start and decoded-image data window.",
+    )
+    parser.add_argument("--direct-reader-code-start", type=_address_arg,
+                        help="Explicit decoded-image code start for --direct-reader-scan")
+    parser.add_argument("--direct-reader-data-low", type=_address_arg,
+                        help="Inclusive decoded-image data-window start for --direct-reader-scan")
+    parser.add_argument("--direct-reader-data-high", type=_address_arg,
+                        help="Exclusive decoded-image data-window end for --direct-reader-scan")
     parser.add_argument("--compare-rom", action="append", default=[],
                         help="Explicit ROM to profile and compare to the target (repeatable)")
     parser.add_argument("--helper-call-flow-mode", choices=("bounded", "cfg"), default="bounded",
@@ -372,6 +394,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         ROOT / "lib/romtool/application_context.py",
         ROOT / "lib/romtool/cross_rom_axis_reader.py",
         ROOT / "lib/romtool/processors/sh705x_cfg.py",
+        ROOT / "lib/romtool/processors/sh705x_direct.py",
         ROOT / "lib/romtool/evidence/provider.py",
         ROOT / "lib/romtool/evidence/reader_trace_provider.py",
         ROOT / "lib/romtool/evidence/variant_provider.py",
@@ -454,6 +477,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     cross_comparison = None
     provider_results: list[dict[str, Any]] = []
     direct_reader_audit: Optional[dict[str, Any]] = None
+    direct_reader_discovery: Optional[dict[str, Any]] = None
 
     if target_rom is not None:
         decoded_sha = hashlib.sha256(target_rom).hexdigest()
@@ -491,6 +515,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         })
 
         def _scan():
+            nonlocal direct_reader_discovery
             helpers = discover_helpers(target_rom)
             cfg_coverage = [] if args.helper_call_flow_mode == "cfg" else None
             calls = extract_calls(
@@ -501,6 +526,56 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 str(target_path), target_rom, helpers, calls,
                 cfg_coverage=cfg_coverage,
             )
+
+            if args.direct_reader_scan:
+                bounds = (
+                    args.direct_reader_code_start,
+                    args.direct_reader_data_low,
+                    args.direct_reader_data_high,
+                )
+                if any(value is None for value in bounds):
+                    reason = "--direct-reader-scan requires --direct-reader-code-start, --direct-reader-data-low, and --direct-reader-data-high"
+                    stages["direct_reader_scan"] = {"status": "unavailable", "reason": reason}
+                    warnings.append("direct_reader_scan: " + reason)
+                elif decoded_sha.lower() == DIRECT_READER_TARGET_ROM_SHA256:
+                    reason = "live direct-reader scan is blocked for the pinned EL19A target while WO90258 owns the active sink-first target-reader discovery; use the existing pinned audit import instead"
+                    stages["direct_reader_scan"] = {"status": "unavailable", "reason": reason}
+                    warnings.append("direct_reader_scan: " + reason)
+                else:
+                    direct_reader_discovery = _stage(
+                        "direct_reader_scan",
+                        lambda: discover_direct_rom_reads(
+                            target_rom,
+                            code_start=args.direct_reader_code_start,
+                            data_low=args.direct_reader_data_low,
+                            data_high=args.direct_reader_data_high,
+                            helper_addresses=helpers.keys(),
+                            evidence_ref="ev:context-aware-scantool:direct-reader:" + decoded_sha,
+                            data_window_basis=(
+                                "explicit user-supplied decoded-image interval "
+                                "[0x{:X},0x{:X}); no physical semantics inferred"
+                            ).format(args.direct_reader_data_low, args.direct_reader_data_high),
+                        ),
+                        stages,
+                        logs,
+                        required=False,
+                        errors=errors,
+                        warnings=warnings,
+                    )
+                    if direct_reader_discovery is not None:
+                        direct_path = out_dir / "direct_reader_discovery.json"
+                        artifacts.append(atomic_write_json(direct_path, direct_reader_discovery))
+                        stages["direct_reader_scan"].update({
+                            "candidate_count": len(direct_reader_discovery.get("candidates") or []),
+                            "observation_count": len(direct_reader_discovery.get("observations") or []),
+                            "coverage": dict(direct_reader_discovery.get("coverage") or {}),
+                        })
+            else:
+                stages["direct_reader_scan"] = {
+                    "status": "not_requested",
+                    "reason": "No explicit direct-reader scan window supplied",
+                }
+
             scan_path = out_dir / "scan_export.json"
             artifacts.append(atomic_write_json(scan_path, scan_doc))
             stages["scan"] = {
@@ -518,6 +593,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 scan_doc,
                 address_space=args.address_space,
                 processor_profile=args.profile,
+                direct_reader_discovery=direct_reader_discovery,
             )
             cat["implicit_grids"] = extract_implicit_grids(target_rom, helpers)
             cat["target_identity"] = dict(target)
@@ -529,6 +605,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "observation_count": len(cat.get("observations") or []),
                 "axis_count": len(cat.get("axes") or []),
                 "implicit_grid_count": len(cat.get("implicit_grids") or {}),
+                "direct_reader_candidate_count": len(cat.get("direct_reader_candidates") or []),
+                "direct_reader_observation_count": len(cat.get("direct_reader_observations") or []),
             }
             return cat
 
@@ -546,6 +624,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     else:
         stages["scan"] = {"status": "skipped", "required": True, "reason": "target_decode_failed"}
         stages["catalogue"] = {"status": "skipped", "reason": "target_decode_failed"}
+        stages["direct_reader_scan"] = {"status": "skipped", "reason": "target_decode_failed"}
 
     # Optional relational reference index: load a pinned index or build only from
     # explicitly supplied reference inputs. Missing sources never become empty success.
