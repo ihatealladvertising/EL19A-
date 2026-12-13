@@ -430,7 +430,7 @@ class ContextScanCompositionTests(unittest.TestCase):
         catalogue["candidates"] = [candidate, duplicate_payload_decoy]
 
         provider = {
-            "provider_id": "sh7058.reader_trace",
+            "provider_id": "sh705x.reader_trace",
             "availability_state": "available",
             "evidence_class": "heuristic",
             "source_paths": ["trace.json"],
@@ -483,7 +483,7 @@ class ContextScanCompositionTests(unittest.TestCase):
             "spans": [{"start": 0x09000, "end_exclusive": 0x09008, "byte_length": 8, "sha256": "b" * 64}],
         })
         provider = {
-            "provider_id": "sh7058.reader_trace",
+            "provider_id": "sh705x.reader_trace",
             "availability_state": "available",
             "evidence_class": "heuristic",
             "source_paths": ["trace.json"],
@@ -529,7 +529,7 @@ class ContextScanCompositionTests(unittest.TestCase):
         })
         catalogue["candidates"] = [first, second]
         provider = {
-            "provider_id": "sh7058.reader_trace",
+            "provider_id": "sh705x.reader_trace",
             "availability_state": "available",
             "evidence_class": "heuristic",
             "source_paths": ["trace.json"],
