@@ -82,14 +82,18 @@ def exact_axis_indices(r):
     return {int(x.get("axis_index",-1)):[z for z in x.get("comparisons",[]) if z.get("match_class")=="EXACT_RAW_PAYLOAD"]
       for x in ev if any(z.get("match_class")=="EXACT_RAW_PAYLOAD" for z in x.get("comparisons",[]))}
 
-def strong_by_address(rows):
+def strong_by_address(rows, juke_exact_only=False):
     d=defaultdict(list)
     for r in rows:
-        if r.get("strong_donor_correlation")=="True": d[r["target_address"]].append(r)
+        strong = r.get("strong_donor_correlation") is True or r.get("strong_donor_correlation")=="True"
+        if juke_exact_only:
+            strong = (r.get("data_match_class")=="EXACT_RAW_PAYLOAD"
+                      and int(r.get("target_distinct_byte_values") or 0)>=4)
+        if strong: d[r["target_address"]].append(r)
     return d
 
 def build_consensus(m712,m746,juke):
-    a,b,c=strong_by_address(m712),strong_by_address(m746),strong_by_address(juke)
+    a,b,c=strong_by_address(m712),strong_by_address(m746),strong_by_address(juke,juke_exact_only=True)
     out=[]
     for addr in sorted(set(a)|set(b)|set(c),key=lambda x:int(x,16)):
         aa,bb,jj=a.get(addr,[]),b.get(addr,[]),c.get(addr,[])
@@ -259,7 +263,9 @@ def main():
         raw=rom[base:end]
         if len(raw)!=int(g["byte_length"]) or sha(raw)!=g.get("payload_sha256"): continue
         vals=decode(raw,g["element_type"]); ta=axis_rows_for_candidate(c,rom)
-        jrows.extend(match_candidate(c,g,raw,vals,ta,chars,axis_index,"JUKE-SH7058-06"))
+        matched=match_candidate(c,g,raw,vals,ta,chars,axis_index,"JUKE-SH7058-06")
+        for mr in matched: mr["target_distinct_byte_values"]=int(g.get("distinct_byte_values") or len(set(raw)))
+        jrows.extend(matched)
     for r in jrows:
         r["evidence_class"]="same_arch_sh7058_donor"; r["sh705x_compatible"]=True
         r["is_target_proof"]=False; r["semantic_equivalence_asserted"]=False
@@ -279,7 +285,7 @@ def main():
         ea=int(x.attrib["storageaddress"],16)
         if ea<0 or ea+n*FMT[typ][1]>len(rom): raise RuntimeError("Enriched XML data extent outside target ROM")
     write_tsv(out/"EM43A_JUKE_SH7058_MATCHES.tsv",jrows,[
-      "target_address","target_dimensions","target_storage","target_payload_sha256","donor_symbol","donor_description",
+      "target_address","target_dimensions","target_storage","target_payload_sha256","target_distinct_byte_values","donor_symbol","donor_description",
       "donor_address","donor_dimensions","donor_storage_type","donor_record_layout","donor_compu_method",
       "donor_compu_method_details","donor_compu_table_details","donor_conversion","donor_unit","donor_raw_values",
       "donor_physical_values","donor_raw_payload_sha256","data_match_class","axis_strong_match","donor_axis_evidence",
@@ -289,12 +295,15 @@ def main():
       "status","l4_claims","m4r712_strong_pairs","m4r746_strong_pairs","juke_strong_pairs"])
     write_jsonl_gz(out/"EM43A_JUKE_DONOR_RELATIONAL.jsonl.gz",rel)
     status=Counter(x["status"] for x in consensus)
+    juke_exact=[x for x in jrows if x.get("data_match_class")=="EXACT_RAW_PAYLOAD" and int(x.get("target_distinct_byte_values") or 0)>=4]
+    juke_exact_candidates={x["target_address"] for x in juke_exact}
+    juke_axis_candidates={x["target_address"] for x in juke_exact if x.get("axis_strong_match")}
     report=["# EM43A cross-ROM consensus enrichment","",
       "M4R-712 and M4R-746 were independently evaluated first. The source-paired Juke SH7058 A2L/S19 image is added as a secondary same-architecture corroboration source.","",
       f"- Target SHA-256: {TARGET_SHA}.",
       f"- Juke A2L SHA-256: {JUKE_A2L_SHA}; S19 SHA-256: {JUKE_S19_SHA}; decoded SHA-256: {JUKE_DECODED_SHA}.",
       f"- Juke declarations: {json.dumps(meta['counts'],sort_keys=True)}.",
-      f"- Juke compatible pairs: {len(jrows)}; strong pairs: {sum(bool(x['strong_donor_correlation']) for x in jrows)}; strong candidates: {len({x['target_address'] for x in jrows if x['strong_donor_correlation']})}.",
+      f"- Juke compatible pairs: {len(jrows)}; high-diversity exact payload pairs: {len(juke_exact)} across {len(juke_exact_candidates)} candidates; {len(juke_axis_candidates)} of those candidates have a candidate-linked axis match.",
       f"- Consensus statuses: {json.dumps(dict(status),sort_keys=True)}.",
       f"- Unique L4 XML promotions: {len(promoted)}; newly included flat L4 objects: {len(flat_added)}; ambiguous/unsafe L4 objects retained outside XML: {len(flat_skipped)}; raw XML entries reviewed: {seen}.","",
       "## L4 gate","",
@@ -306,8 +315,9 @@ def main():
       "donors":[{"key":"M4R-712","role":"first_line_cross_arch_source_paired"},{"key":"M4R-746","role":"first_line_cross_arch_source_paired"},
        {"key":"JUKE-SH7058-06","role":"secondary_same_arch_source_paired","a2l_sha256":JUKE_A2L_SHA,
         "s19_sha256":JUKE_S19_SHA,"decoded_sha256":JUKE_DECODED_SHA,"counts":meta["counts"]}],
-      "coverage":{"juke_match_pairs":len(jrows),"juke_strong_pairs":sum(bool(x["strong_donor_correlation"]) for x in jrows),
-        "juke_strong_candidates":len({x["target_address"] for x in jrows if x["strong_donor_correlation"]}),
+      "coverage":{"juke_match_pairs":len(jrows),"juke_exact_payload_pairs_high_diversity":len(juke_exact),
+        "juke_exact_payload_candidates_high_diversity":len(juke_exact_candidates),
+        "juke_exact_payload_candidates_with_axis_link":len(juke_axis_candidates),
         "consensus_status_counts":dict(status),"l4_unique_promotions":len(promoted),"flat_l4_objects_added":len(flat_added),"l4_objects_skipped_from_xml":len(flat_skipped),"xml_raw_objects_reviewed":seen},
       "policy":"CONTROL/CROSS_ROM_CALIBRATION_CONSENSUS_POLICY.md",
       "provenance":{"donor_semantics_are_target_proof":False,"runtime_proof_asserted":False,
