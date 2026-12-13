@@ -1264,3 +1264,16 @@ This is durable archive storage, not yet independent-file extraction, repository
 **Lock released:** 2026-12-13 — both technical artifacts fetched back from current main; no ROM/LST/A2L/XML/workbook/Findings/tool files changed.
 
 **State:** UNLOCKED
+
+
+## 2026-12-13 — WO90278 conditional F2 zero-fill / ROM-index boundary (V4)
+
+**Integrator:** ChatGPT — WO90278, following Gemini's selector-state lead.
+
+**Purpose:** LOCKED — one bounded RECORD_ONLY addition recording the conditional sub_2C634 RAM-clear path, correcting its branch polarity, and testing the unchecked 0x268CA ROM index against the pinned target bytes. No general startup/SCI diagnostic expansion is included.
+
+**Authorized paths:** CONTROL/INTEGRATION_STATUS.md (lock/release only), CONTROL/WO90278.md, and new EVIDENCE/EL19A_WO90278_CONDITIONAL_F2_ZERO_FILL_AND_ROM_INDEX_BOUNDARY_V4.md. No ROM, LST, A2L, calibration XML, workbook, Findings, tool, archive, or other WO paths are authorized.
+
+**Lock acquired:** refreshed main at 204010f53513e938eed4859077da6fcb31be5622; preceding gate was UNLOCKED. The technical result will be read back before release.
+
+**State:** LOCKED
