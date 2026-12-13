@@ -1224,3 +1224,17 @@ This is durable archive storage, not yet independent-file extraction, repository
 **Lock acquired:** refreshed `main` at `8c8f7ddab6b0ec942c0cce57d2f6fb9c3fd33054`; prior gate was UNLOCKED. Technical scope is one additive evidence note and a matching WO90278 checkpoint. The selector's first-use seed remains explicitly unresolved; no maximum-selector claim will be promoted without that join.
 
 **State:** LOCKED
+
+## 2026-12-13 — WO90278 selector-writer / DAD6 bank continuation released
+
+**Integrator:** ChatGPT — WO90278, following Gemini's selector-producer lead.
+
+**Purpose:** UNLOCKED — the additive RECORD_ONLY selector-writer and DAD6 consumer reconciliation is committed and remotely read back. Technical commit `11033ac98a352ceb7b2d5f058e200363def30755` changed exactly two authorized paths: `CONTROL/WO90278.md` and `EVIDENCE/EL19A_WO90278_SELECTOR_WRITER_AND_DAD6_BANK_RECONCILIATION_V2.md`.
+
+**Readback:** WO90278 blob `87abf7cbd9cdc1024b46751ac5c04f3917c57a60`; V2 evidence blob `ffc214b0a1b476b16400322b755d949d49621e7e`. Verified the three exact-base FFFF85C4 writers, the `GBR=FFFF1054 → FFFF1146` staging-byte mapping, the bounded/feedback producer split, selector-zero row consumption at `0x0DAB6`, and the unresolved first-use seed. WO90278 remains IN_PROGRESS / RECORD_ONLY; no maximum selector or physical semantics were promoted.
+
+**Concurrent main update preserved:** commit `ee50980d3eb8145652e99ed3a3a55d41fabb229d` (hash-pinned SH705x cross-ROM machine exports) arrived after lock acquisition. It did not overlap the two WO90278 technical paths and was preserved as the parent of the technical commit.
+
+**Lock released:** 2026-12-13 — both technical artifacts fetched back from current main; no ROM/LST/A2L/XML/workbook/Findings/tool files were changed.
+
+**State:** UNLOCKED
