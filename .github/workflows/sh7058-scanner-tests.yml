@@ -373,9 +373,11 @@ jobs:
             --reader-source "EVIDENCE/READER_TRACE_V0_2/EL19A_F501_10F8A.reader_trace.v0_2.json"
           python3 - <<'PY'
           import json
+          import os
           from pathlib import Path
 
-          dossier = json.loads(Path("${RUNNER_TEMP}/el19a-frontdoor-reader-trace/evidence_dossier.json").read_text(encoding="utf-8"))
+          dossier_path = Path(os.environ["RUNNER_TEMP"]) / "el19a-frontdoor-reader-trace" / "evidence_dossier.json"
+          dossier = json.loads(dossier_path.read_text(encoding="utf-8"))
           expected_sha = "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
           assert dossier["target"]["decoded_rom_sha256"] == expected_sha, dossier["target"]
           reconciliation = dossier["reader_trace_reconciliation"]
