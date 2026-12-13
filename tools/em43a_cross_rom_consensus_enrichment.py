@@ -286,7 +286,7 @@ def main():
       "## L4 gate","",
       "Exact target payload in both independent source-paired M4R images; shared M4R symbol and description; compatible dimensions/storage; and identical M4R conversion signatures. These two independent source-paired ROM/A2L identities are sufficient for L4. Juke SH7058 is an additional secondary check, not a gate; absence of an exact Juke hit is reported as a non-match, not a contradiction. Conversion is promoted only when both M4R sources declare the same formula and unit. Shape-only matches are never promoted.","",
       "Donor evidence remains is_target_proof=false. Runtime query/branch/consumer/endpoint proof is reported separately and is not inferred.","","## Promotions",""]
-    for x in promoted: report.append(f"- {x['address']}: {x['symbol']}; conversion={x['conversion_promoted']}; exact target axis indexes M4R712={x['m4r_axis_exact_indices_712']}, M4R746={x['m4r_axis_exact_indices_746']}, Juke={x['juke_axis_exact_indices']}.")
+    for x in promoted: report.append(f"- {x['address']}: {x['symbol']}; conversion={x['conversion_promoted']}; flat={x.get('flat_target_payload',False)}; axes={x.get('axis1',x.get('m4r_axis_exact_indices_712'))}/{x.get('axis2',x.get('m4r_axis_exact_indices_746'))}.")
     (out/"EM43A_CROSS_ROM_CONSENSUS.md").write_text("\n".join(report)+"\n",encoding="utf-8")
     manifest={"schema":"em43a-cross-rom-consensus-v1","target_sha256":TARGET_SHA,
       "donors":[{"key":"M4R-712","role":"first_line_cross_arch_source_paired"},{"key":"M4R-746","role":"first_line_cross_arch_source_paired"},
