@@ -241,19 +241,62 @@ class ConsensusTests(unittest.TestCase):
         self.assertEqual(selected, [])
         self.assertEqual(skipped[0]["reason"], "USER_DIRECTED_SEMANTIC_TRANSFER_EXCLUSION")
 
-    def test_juke_l3_keeps_multiple_symbol_hypotheses_unresolved(self):
-        a = donor_row("mTAPTR1")
-        b = donor_row("mTAPTR1_S")
+    def test_juke_known_duplicate_symbols_promote_common_claim_without_variant_choice(self):
+        names = ["mTBASP1_S", "mTBASPDL1", "mTSNWP1_S", "mTSNWPDL1"]
+        rows = []
+        for i, name in enumerate(names):
+            row = donor_row(name, formula="(raw*0.125-0)/1", unit="%", scale=0.125)
+            row["target_address"] = "0x0000FE32"
+            row["target_distinct_byte_values"] = 8
+            row["target_dimensions"] = [16, 1]
+            row["donor_dimensions"] = [16, 1]
+            row["donor_axis_evidence"] = [{
+                "axis_index": 0, "axis_pts_ref": "axis_" + str(i), "comparisons": [{
+                    "match_class": "EXACT_RAW_PAYLOAD", "target_axis_address": "0x105B0",
+                    "donor_axis_address": "0x140", "donor_axis_name": ["mTPDLAP_S", "mTPDLAPBP"][i % 2],
+                    "donor_axis_conversion": {"raw_to_physical_formula": "(raw*0.125-0)/1",
+                                              "scale": 0.125, "offset": 0, "unit": "%"},
+                }]
+            }]
+            rows.append(row)
+        selected, skipped = select_juke_l3_candidates(rows, [])
+        self.assertEqual(skipped, [])
+        self.assertEqual(len(selected), 1)
+        claim = selected[0]
+        self.assertEqual(claim["claim_kind"], "COMMON_FAMILY_CLAIM")
+        self.assertEqual(claim["display_name"], "Pedal characteristic table 1")
+        self.assertEqual(set(claim["donor_symbols"]), set(names))
+        self.assertIn("base/snow mode", claim["description"])
+        self.assertEqual(claim["axis_info"][0]["target_axis_address"], "0x105B0")
+        self.assertEqual(claim["axis_info"][0]["donor_axis_name"], "Pedal position axis")
+        self.assertFalse(claim["is_target_proof"])
+
+    def test_juke_unknown_multiple_symbol_hypotheses_remain_unresolved(self):
+        a = donor_row("unknown_symbol_a")
+        b = donor_row("unknown_symbol_b")
         for row in (a, b):
             row["target_distinct_byte_values"] = 8
             row["target_dimensions"] = [2, 2]
             row["donor_axis_evidence"] = [
-                {"axis_index": 0, "axis_pts_ref": "x", "comparisons": [{"match_class": "EXACT_RAW_PAYLOAD", "target_axis_address": "0x40", "donor_axis_address": "0x140", "donor_axis_name": "x"}]},
-                {"axis_index": 1, "axis_pts_ref": "y", "comparisons": [{"match_class": "EXACT_RAW_PAYLOAD", "target_axis_address": "0x50", "donor_axis_address": "0x150", "donor_axis_name": "y"}]},
+                {"axis_index": 0, "axis_pts_ref": "x", "comparisons": [{"match_class": "EXACT_RAW_PAYLOAD", "target_axis_address": "0x40", "donor_axis_address": "0x140", "donor_axis_name": "x", "donor_axis_conversion": {"scale": 1, "offset": 0, "unit": "raw"}}]},
+                {"axis_index": 1, "axis_pts_ref": "y", "comparisons": [{"match_class": "EXACT_RAW_PAYLOAD", "target_axis_address": "0x50", "donor_axis_address": "0x150", "donor_axis_name": "y", "donor_axis_conversion": {"scale": 1, "offset": 0, "unit": "raw"}}]},
             ]
         selected, skipped = select_juke_l3_candidates([a, b], [])
         self.assertEqual(selected, [])
-        self.assertEqual(skipped[0]["reason"], "MULTIPLE_JUKE_SYMBOL_HYPOTHESES")
+        self.assertEqual(skipped[0]["reason"], "MULTIPLE_JUKE_SYMBOL_HYPOTHESES_UNRESOLVED")
+
+    def test_juke_partial_claim_requires_conversion_agreement(self):
+        a = donor_row("mTFDMAX_S", formula="(raw*1-32768)/1", unit="N", scale=1, offset=-32768)
+        b = donor_row("mTTFDMAX", formula="(raw*1-32768)/1", unit="N", scale=1, offset=-32768)
+        for row in (a, b):
+            row["target_distinct_byte_values"] = 8
+            row["target_dimensions"] = [16, 1]
+            row["donor_dimensions"] = [16, 1]
+            row["donor_axis_evidence"] = []
+        b["donor_conversion"] = {"raw_to_physical_formula": "x", "unit": "raw", "scale": 1, "offset": 0}
+        selected, skipped = select_juke_l3_candidates([a, b], [])
+        self.assertEqual(selected, [])
+        self.assertEqual(skipped[0]["reason"], "JUKE_COMMON_CLAIM_STRUCTURE_OR_CONVERSION_CONFLICT")
 
     def test_juke_l3_xml_promotion_applies_exact_axis_conversions(self):
         with tempfile.TemporaryDirectory() as td:
@@ -285,6 +328,74 @@ class ConsensusTests(unittest.TestCase):
             axis = table.find("table")
             self.assertEqual(axis.attrib["name"], "mTN - rpm")
             self.assertEqual(axis.find("scaling").attrib["units"], "rpm")
+
+    def test_m4r_common_delay_conversion_promotes_without_transition_subtype(self):
+        rom = bytearray([0xFF] * 256)
+        rom[0x10:0x30] = bytes([0x80]) * 32
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            xml_path = td / "base.xml"
+            xml_path.write_text('<roms><rom><romid><xmlid>RAW</xmlid></romid></rom></roms>', encoding="utf-8")
+            evidence_path = td / "evidence.jsonl.gz"
+            evidence = {"candidate": {"base_hex": "0x000010"}, "verified_axis1": [], "verified_axis2": []}
+            with gzip.open(evidence_path, "wt", encoding="utf-8") as f:
+                f.write(json.dumps(evidence) + "\\n")
+            cat = {"candidates": [{
+                "base_hex": "0x000010",
+                "geometry_variants": [{
+                    "dim1": 16, "dim2": 1, "element_type": "uint16",
+                    "element_width_bytes": 2, "byte_length": 32,
+                    "payload_sha256": sha(bytes(rom[0x10:0x30])),
+                }],
+            }]}
+            symbols = [
+                "Ctp_agb_csm_drag_red_dly_cor",
+                "Ctp_egb_dri_drag_red_dly_temp",
+                "Ctp_egb_dri_neut_dly_temp",
+            ]
+            consensus = [{
+                "target_address": "0x000010", "status": "L4_CROSS_ROM_CONSENSUS",
+                "l4_claims": [{
+                    "symbol": name, "description": name, "conversion_promotion": True,
+                    "m4r_conversion_signature": ["(raw*1-0)/100", "s", 0.01, -0.0],
+                } for name in symbols],
+            }]
+            added, skipped = add_consensus_flat_objects(xml_path, consensus, cat, evidence_path, bytes(rom))
+            self.assertEqual(skipped, [])
+            self.assertEqual(len(added), 1)
+            self.assertEqual(added[0]["claim_kind"], "COMMON_CONVERSION_CLAIM")
+            self.assertEqual(set(added[0]["donor_symbols"]), set(symbols))
+            root = ET.parse(xml_path).getroot()
+            table = root.find("rom/table")
+            self.assertIn("transition subtype unresolved", table.attrib["name"])
+            self.assertEqual(table.find("scaling").attrib["units"], "s")
+            self.assertEqual(table.find("scaling").attrib["expression"], "(x*0.01)+(0)")
+            self.assertFalse(added[0]["is_target_proof"])
+            self.assertTrue(all(name in table.find("description").text for name in symbols))
+
+    def test_m4r_common_delay_rejects_conversion_disagreement(self):
+        rom = bytearray([0xFF] * 256)
+        rom[0x10:0x30] = bytes([0x80]) * 32
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            xml_path = td / "base.xml"
+            xml_path.write_text('<roms><rom><romid><xmlid>RAW</xmlid></romid></rom></roms>', encoding="utf-8")
+            evidence_path = td / "evidence.jsonl.gz"
+            with gzip.open(evidence_path, "wt", encoding="utf-8") as f:
+                f.write(json.dumps({"candidate": {"base_hex": "0x000010"}, "verified_axis1": [], "verified_axis2": []}) + "\\n")
+            cat = {"candidates": [{"base_hex": "0x000010", "geometry_variants": [{
+                "dim1": 16, "dim2": 1, "element_type": "uint16", "element_width_bytes": 2,
+                "byte_length": 32, "payload_sha256": sha(bytes(rom[0x10:0x30])),
+            }]}]}
+            symbols = ["Ctp_agb_csm_drag_red_dly_cor", "Ctp_egb_dri_drag_red_dly_temp", "Ctp_egb_dri_neut_dly_temp"]
+            claims = [{"symbol": name, "conversion_promotion": True,
+                       "m4r_conversion_signature": ["(raw*1-0)/100", "s", 0.01, 0.0]} for name in symbols]
+            claims[-1]["m4r_conversion_signature"] = ["(raw*1-0)/10", "s", 0.1, 0.0]
+            added, skipped = add_consensus_flat_objects(
+                xml_path, [{"target_address": "0x000010", "status": "L4_CROSS_ROM_CONSENSUS", "l4_claims": claims}],
+                cat, evidence_path, bytes(rom))
+            self.assertEqual(added, [])
+            self.assertEqual(skipped[0]["reason"], "MULTIPLE_SHARED_SYMBOL_HYPOTHESES")
 
     def test_unique_flat_l4_object_is_added_with_verified_raw_axes(self):
         rom = bytearray([0xFF] * 256)
