@@ -29,6 +29,7 @@ for candidate in (str(ROOT), str(TOOLS)):
 
 _DEPENDENCY_IMPORT_ERROR: Optional[dict[str, str]] = None
 try:
+    from nissan_sh705x_address_aliases import apply_address_aliases, validate_address_alias_map  # noqa: E402
     from sh7058_cross_rom_scanner import (  # noqa: E402
         build_scan_export,
         discover_helpers,
@@ -343,6 +344,9 @@ def _parser() -> argparse.ArgumentParser:
                         help="Exclusive decoded-image data-window end for --direct-reader-scan")
     parser.add_argument("--compare-rom", action="append", default=[],
                         help="Explicit ROM to profile and compare to the target (repeatable)")
+    parser.add_argument("--address-map", help="Optional explicit, decoded-ROM-hash-pinned target address alias map")
+    parser.add_argument("--compare-address-map", action="append", default=[],
+                        help="Optional hash-pinned address alias map for the corresponding --compare-rom (one entry per comparison image)")
     parser.add_argument("--helper-call-flow-mode", choices=("bounded", "cfg"), default="bounded",
                         help="Helper-call argument analysis: unchanged bounded baseline or opt-in path-sensitive CFG")
     parser.add_argument("--crossrom-window", type=_positive_int, default=128,
@@ -361,7 +365,12 @@ def _resolve(root: Path, raw: str) -> Path:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    args = _parser().parse_args(list(argv) if argv is not None else None)
+    parser = _parser()
+    args = parser.parse_args(list(argv) if argv is not None else None)
+    if args.compare_address_map and len(args.compare_address_map) != len(args.compare_rom):
+        parser.error("supply exactly one --compare-address-map for each --compare-rom")
+    if args.compare_address_map and not args.compare_rom:
+        parser.error("--compare-address-map requires --compare-rom")
     command_line = list(argv if argv is not None else sys.argv[1:])
     root = Path(args.root).resolve()
     out_dir = _resolve(root, args.out_dir)
@@ -402,6 +411,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         ROOT / "lib/romtool/evidence/access_index_provider.py",
         ROOT / "lib/romtool/evidence/diagnostic_provider.py",
     ]
+    # Pin this shared resolver only for opt-in alias-aware runs so no-map source
+    # manifests retain their existing tool list and identities.
+    if args.address_map or args.compare_address_map:
+        tool_paths.append(TOOLS / "nissan_sh705x_address_aliases.py")
     for tool_path in tool_paths:
         tool_row = _source_record_local(
             "tool:" + tool_path.name,
@@ -478,6 +491,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     provider_results: list[dict[str, Any]] = []
     direct_reader_audit: Optional[dict[str, Any]] = None
     direct_reader_discovery: Optional[dict[str, Any]] = None
+    target_alias_map: Optional[dict[str, Any]] = None
+    target_alias_details: Optional[dict[str, Any]] = None
 
     if target_rom is not None:
         decoded_sha = hashlib.sha256(target_rom).hexdigest()
@@ -515,17 +530,71 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         })
 
         def _scan():
-            nonlocal direct_reader_discovery
+            nonlocal direct_reader_discovery, target_alias_map, target_alias_details
             helpers = discover_helpers(target_rom)
             cfg_coverage = [] if args.helper_call_flow_mode == "cfg" else None
             calls = extract_calls(
                 target_rom, helpers, flow_mode=args.helper_call_flow_mode,
                 cfg_coverage_out=cfg_coverage,
             )
+            alias_stats = None
+            if args.address_map:
+                map_path = _resolve(root, args.address_map)
+                map_source = _add_source(
+                    sources, source_keys, "target-address-alias-map", map_path,
+                    "catalogue", required=True,
+                )
+                if map_source.get("availability_state") != "available":
+                    stages["address_aliases"] = {
+                        "status": "failed",
+                        "reason": map_source.get("reason") or "map source unavailable",
+                        "path": str(map_path),
+                    }
+                    raise ValueError("target address alias map unavailable: {}".format(map_source.get("reason")))
+                raw_map = _json_load(map_path)
+                ok, alias_errors, normalized = validate_address_alias_map(
+                    raw_map, decoded_sha, len(target_rom)
+                )
+                if not ok:
+                    stages["address_aliases"] = {
+                        "status": "failed",
+                        "reason": "; ".join(alias_errors),
+                        "map_path": str(map_path),
+                        "observed_sha256": map_source.get("observed_sha256"),
+                    }
+                    raise ValueError("target address alias map validation failed: " + "; ".join(alias_errors))
+                target_alias_map = normalized
+                target_alias_details = {
+                    "path": str(map_path),
+                    "file_sha256": map_source.get("observed_sha256"),
+                    "file_size_bytes": map_source.get("size_bytes"),
+                    "schema": normalized["schema"],
+                    "alias_map_id": normalized["alias_id"],
+                    "target_rom_sha256": normalized["target_rom_sha256"],
+                    "alias_count": len(normalized["aliases"]),
+                }
+                alias_stats = apply_address_aliases(calls, target_alias_map, target_rom)
+                target["address_alias_map"] = dict(target_alias_details)
+                stages["address_aliases"] = {
+                    "status": "completed",
+                    **target_alias_details,
+                    **alias_stats,
+                }
             scan_doc = build_scan_export(
                 str(target_path), target_rom, helpers, calls,
                 cfg_coverage=cfg_coverage,
             )
+            if target_alias_map is not None and target_alias_details is not None:
+                scan_doc["address_alias_resolution"] = {
+                    "map": dict(target_alias_details),
+                    "stats": dict(alias_stats or {}),
+                    "semantic_equivalence_asserted": False,
+                    "is_target_proof": False,
+                }
+                artifacts.append(atomic_write_json(
+                    out_dir / "address_alias_resolution.json",
+                    scan_doc["address_alias_resolution"],
+                ))
 
             if args.direct_reader_scan:
                 bounds = (
@@ -1058,6 +1127,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 enhanced_window=args.crossrom_window,
                 index_dir=None,
                 enable_cfg=bool(args.crossrom_cfg),
+                address_alias_map=target_alias_map,
             )]
             compare_sources = []
             for index, raw in enumerate(args.compare_rom):
@@ -1068,6 +1138,38 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     raise ValueError("comparison ROM unavailable: {}: {}".format(compare_path, row["reason"]))
                 compare_container_sha = row["observed_sha256"]
                 compare_rom = load_any_rom(compare_path)
+                compare_alias_map = None
+                compare_alias_details = None
+                if index < len(args.compare_address_map):
+                    compare_map_path = _resolve(root, args.compare_address_map[index])
+                    compare_map_source = _add_source(
+                        sources, source_keys,
+                        "comparison-address-alias-map:{}".format(index),
+                        compare_map_path, "catalogue", required=True,
+                    )
+                    if compare_map_source.get("availability_state") != "available":
+                        raise ValueError("comparison address alias map unavailable: {}".format(compare_map_source.get("reason")))
+                    raw_compare_map = _json_load(compare_map_path)
+                    compare_decoded_sha = hashlib.sha256(compare_rom).hexdigest()
+                    ok, compare_alias_errors, normalized_compare_map = validate_address_alias_map(
+                        raw_compare_map, compare_decoded_sha, len(compare_rom)
+                    )
+                    if not ok:
+                        raise ValueError(
+                            "comparison address alias map validation failed for {}: {}".format(
+                                compare_map_path, "; ".join(compare_alias_errors)
+                            )
+                        )
+                    compare_alias_map = normalized_compare_map
+                    compare_alias_details = {
+                        "path": str(compare_map_path),
+                        "file_sha256": compare_map_source.get("observed_sha256"),
+                        "file_size_bytes": compare_map_source.get("size_bytes"),
+                        "schema": compare_alias_map["schema"],
+                        "alias_map_id": compare_alias_map["alias_id"],
+                        "target_rom_sha256": compare_alias_map["target_rom_sha256"],
+                        "alias_count": len(compare_alias_map["aliases"]),
+                    }
                 profiles.append(profile_rom_tables_and_readers(
                     compare_rom,
                     rom_label=str(compare_path),
@@ -1075,13 +1177,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     enhanced_window=args.crossrom_window,
                     index_dir=None,
                     enable_cfg=bool(args.crossrom_cfg),
+                    address_alias_map=compare_alias_map,
                 ))
-                compare_sources.append({
+                compare_source_details = {
                     "path": str(compare_path),
                     "container_sha256": compare_container_sha,
                     "decoded_sha256": hashlib.sha256(compare_rom).hexdigest(),
                     "decoded_size_bytes": len(compare_rom),
-                })
+                }
+                if compare_alias_details is not None:
+                    compare_source_details["address_alias_map"] = compare_alias_details
+                compare_sources.append(compare_source_details)
             comparison = compare_rom_profiles(
                 profiles,
                 include_uniform=bool(args.include_uniform_crossrom),
@@ -1095,10 +1201,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             _cross_compare,
             stages,
             logs,
-            required=False,
+            required=bool(args.address_map or args.compare_address_map),
             errors=errors,
             warnings=warnings,
         )
+        if comparison_bundle is None and (args.address_map or args.compare_address_map):
+            exit_status = 1
         if comparison_bundle is not None:
             cross_comparison = comparison_bundle["comparison"]
             stages["cross_rom"]["comparison_pair_count"] = len(cross_comparison.get("pairwise_comparisons") or [])
