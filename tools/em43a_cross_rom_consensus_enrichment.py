@@ -488,7 +488,7 @@ def main():
       "## L4 gate","",
       "Exact target payload in both independent source-paired M4R images; shared M4R symbol and description; compatible dimensions/storage; and identical M4R conversion signatures. These two independent source-paired ROM/A2L identities are sufficient for L4. Conversion is promoted only when both M4R sources declare the same formula and unit. Shape-only matches are never promoted.","",
       "## L3 Juke gate","",
-      "A Juke L3 provisional promotion requires a high-diversity exact full-payload match to the source-paired Juke SH7058 A2L/S19 image and exact candidate-linked target axis vectors for every declared dimension, plus a unique symbol/description/conversion hypothesis. The following user-directed semantic transfer exclusions remain held: mTRPAMB, mTINWFT, mTISCTA, mTTMHOS, mTTWN and mTISCPAMB. Juke is MR16DDT; no engine-family equivalence to EM43A is asserted.","",
+      "A Juke L3 provisional promotion requires a high-diversity exact full-payload match to the source-paired Juke SH7058 A2L/S19 image and a unique symbol/description/conversion hypothesis. For 2D maps, all candidate-linked target axes must match exactly. For 1D vectors, the object may be included with a raw/index axis when no exact target axis link exists; no donor physical axis domain is transferred in that case. The following user-directed semantic transfer exclusions remain held: mTRPAMB, mTINWFT, mTISCTA, mTTMHOS, mTTWN and mTISCPAMB. Juke is MR16DDT; no engine-family equivalence to EM43A is asserted.","",
       "## Provenance boundary","",
       "Donor-derived facts remain is_target_proof=false. Runtime query/branch/consumer/endpoint proof is reported separately and is not inferred.","",
       "## Juke L3 promotions",""]
