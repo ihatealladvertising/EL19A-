@@ -53,6 +53,7 @@ def main():
     parser.add_argument("--alias-map", required=True, type=Path)
     parser.add_argument("--stock-out", required=True, type=Path)
     parser.add_argument("--tuned-out", required=True, type=Path)
+    parser.add_argument("--tuned-no-alias-out", required=True, type=Path)
     args = parser.parse_args()
 
     stock, tuned = args.stock_rom.read_bytes(), args.tuned_rom.read_bytes()
@@ -77,6 +78,28 @@ def main():
 
     stock_scan = read_json(args.stock_out / "scan_export.json")
     tuned_scan = read_json(args.tuned_out / "scan_export.json")
+    tuned_no_alias_scan = read_json(args.tuned_no_alias_out / "scan_export.json")
+
+    # The two no-map target scans must retain the pre-alias structural baseline.
+    stock_summary = stock_scan.get("summary") or {}
+    no_alias_summary = tuned_no_alias_scan.get("summary") or {}
+    if (stock_summary.get("call_count"), stock_summary.get("resolved_call_count"),
+        stock_summary.get("unique_resolved_table_bases")) != (374, 359, 290):
+        fail("stock no-map baseline changed")
+    if (no_alias_summary.get("call_count"), no_alias_summary.get("resolved_call_count"),
+        no_alias_summary.get("unique_resolved_table_bases")) != (374, 339, 282):
+        fail("tuned no-map baseline changed")
+    if "address_alias_resolution" in stock_scan or "address_alias_resolution" in tuned_no_alias_scan:
+        fail("a no-map target scan unexpectedly emitted alias-resolution metadata")
+    if any("address_aliases" in row for row in stock_scan.get("calls", [])):
+        fail("stock no-map calls were modified by alias processing")
+    if any("address_aliases" in row for row in tuned_no_alias_scan.get("calls", [])):
+        fail("tuned no-map calls were modified by alias processing")
+
+    tuned_summary = tuned_scan.get("summary") or {}
+    if (tuned_summary.get("call_count"), tuned_summary.get("resolved_call_count"),
+        tuned_summary.get("unique_resolved_table_bases")) != (374, 359, 289):
+        fail("alias-aware tuned catalogue did not add exactly seven mirror-backed table bases")
     if len(tuned_scan.get("calls") or []) != 374:
         fail("tuned helper call denominator changed")
     tuned_calls = {int(row["call_pc"]): row for row in tuned_scan.get("calls", [])}
@@ -107,6 +130,46 @@ def main():
     stats = (tuned_scan.get("address_alias_resolution") or {}).get("stats") or {}
     if (stats.get("resolved_by_register") or {}).get("r4") != 20:
         fail("alias-stage R4 count does not equal 20")
+
+    # Every eligible R4/R5/R6 pointer inside the declared page must be resolved
+    # with a complete extent or explicitly rejected; no implicit page extension.
+    page_start = int(alias["source_start"], 16)
+    page_end = int(alias["source_end_exclusive"], 16)
+    backing_start = int(alias["backing_start"], 16)
+    file_delta = int(alias.get("rom_ea_to_file_offset_delta", 0))
+    checked_page_arguments = 0
+    for row in tuned_scan.get("calls", []):
+        helper_kind = row.get("helper_kind")
+        regs, aliases = row.get("raw_registers") or {}, row.get("address_aliases") or {}
+        for register in ("r4", "r5", "r6"):
+            eligible = (
+                register == "r4"
+                or (register == "r5" and helper_kind in ("2D_AXIS", "3D_AXIS"))
+                or (register == "r6" and helper_kind == "3D_AXIS")
+            )
+            if not eligible:
+                continue
+            raw_value = (regs.get(register) or {}).get("value")
+            if not isinstance(raw_value, int) or not (page_start <= raw_value < page_end):
+                continue
+            evidence = aliases.get(register) or {}
+            if evidence.get("status") == "extent_crosses_alias_end_or_oob":
+                if (evidence.get("extent_validation") or {}).get("status") != "failed":
+                    fail("page-boundary extent rejection is not explained")
+            elif evidence.get("status") == "alias_resolved":
+                offset = raw_value - page_start
+                expected_rom_ea = backing_start + offset
+                if evidence.get("resolved_rom_ea") != expected_rom_ea:
+                    fail("wrong backing EA for in-page {} at {}".format(register, row.get("call_pc_hex")))
+                if evidence.get("resolved_file_offset") != expected_rom_ea + file_delta:
+                    fail("wrong decoded file offset for in-page {} at {}".format(register, row.get("call_pc_hex")))
+                if (evidence.get("extent_validation") or {}).get("status") != "passed":
+                    fail("in-page {} extent did not pass full-range validation".format(register))
+            else:
+                fail("eligible in-page {} argument was not resolved or extent-rejected".format(register))
+            checked_page_arguments += 1
+    if checked_page_arguments < 20:
+        fail("too few explicit in-page R4/R5/R6 arguments checked")
 
     # Shared mirror destination must retain both OEM origins, never choose one.
     dual = (tuned_calls[0x68940].get("address_aliases") or {}).get("r4", {})

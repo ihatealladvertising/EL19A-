@@ -47,6 +47,13 @@ jobs:
           --address-space file_offset
           --compare-rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
           --compare-address-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+      - name: Control scan of tuned EM43A without aliases
+        run: >
+          python tools/context_aware_scantool.py
+          --rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --out-dir "out/em43a/tuned-no-alias"
+          --profile SH7058
+          --address-space file_offset
       - name: Scan Osiris-tuned EM43A payload and compare stock payload
         run: >
           python tools/context_aware_scantool.py
@@ -64,6 +71,7 @@ jobs:
           --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
           --stock-out "out/em43a/stock"
           --tuned-out "out/em43a/tuned"
+          --tuned-no-alias-out "out/em43a/tuned-no-alias"
       - name: Upload complete context-scan dossiers
         if: always()
         uses: actions/upload-artifact@v4
