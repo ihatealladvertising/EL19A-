@@ -17,6 +17,7 @@ JUKE_S19="EVIDENCE/side project/9APCTDEM06.s19"
 JUKE_A2L_SHA="0ad173da11676ef6504bfde507f4c172c45ca3adda1d466a6b13dd61ee5a5d9d"
 JUKE_S19_SHA="a3bac2abaffd71fee628419903e9422116047d87663f41148c928668a6613352"
 JUKE_DECODED_SHA="4bcde3a7cab646917509beea312aa15eedfb23a59e1e5c43526eae9b0fa3fba0"
+JUKE_SEMANTIC_TRANSFER_EXCLUSIONS={"mTRPAMB","mTINWFT","mTISCTA","mTTMHOS","mTTWN","mTISCPAMB"}
 
 def read_tsv(p):
     with p.open(encoding="utf-8",newline="") as f: return list(csv.DictReader(f,delimiter="\t"))
@@ -173,6 +174,131 @@ def promote_xml(raw_xml,consensus,out_path):
     return promoted,seen
 
 
+
+def select_juke_l3_candidates(juke_rows, consensus):
+    """Select exact-payload Juke L3 objects with exact candidate-linked target axes."""
+    groups=defaultdict(list)
+    for row in juke_rows:
+        if row.get("data_match_class")=="EXACT_RAW_PAYLOAD" and int(row.get("target_distinct_byte_values") or 0)>=4:
+            groups[row["target_address"]].append(row)
+    consensus_ix={x["target_address"]:x for x in consensus}
+    selected=[]; skipped=[]
+    for address, rows in sorted(groups.items(),key=lambda x:int(x[0],16)):
+        names={x["donor_symbol"] for x in rows}
+        if len(names)!=1:
+            skipped.append({"address":address,"reason":"MULTIPLE_JUKE_SYMBOL_HYPOTHESES","symbols":sorted(names)}); continue
+        symbol=next(iter(names))
+        if symbol in JUKE_SEMANTIC_TRANSFER_EXCLUSIONS:
+            skipped.append({"address":address,"reason":"USER_DIRECTED_SEMANTIC_TRANSFER_EXCLUSION","symbol":symbol}); continue
+        descriptions={x.get("donor_description") or "" for x in rows}
+        conversions={convsig(x) for x in rows}
+        dims={x.get("donor_dimensions") for x in rows}
+        storage={x.get("donor_storage_type") for x in rows}
+        if len(descriptions)!=1 or len(conversions)!=1 or len(dims)!=1 or len(storage)!=1:
+            skipped.append({"address":address,"reason":"JUKE_DUPLICATE_DECLARATION_CONFLICT","symbols":[symbol]}); continue
+        dimension=json.loads(next(iter(dims)))
+        required={0,1} if len(dimension)>1 and dimension[1]>1 else {0}
+        axis_by_index={}
+        conflict=False
+        for row in rows:
+            ev=row.get("donor_axis_evidence") or []
+            if isinstance(ev,str): ev=json.loads(ev)
+            for axis_ev in ev:
+                idx=int(axis_ev.get("axis_index",-1))
+                exact=[x for x in axis_ev.get("comparisons",[]) if x.get("match_class")=="EXACT_RAW_PAYLOAD"]
+                for comp in exact:
+                    old=axis_by_index.get(idx)
+                    if old and (old.get("target_axis_address")!=comp.get("target_axis_address") or
+                                old.get("donor_axis_name")!=comp.get("donor_axis_name")):
+                        conflict=True
+                    else:
+                        axis_by_index[idx]=comp
+        if conflict:
+            skipped.append({"address":address,"reason":"JUKE_AXIS_LINK_CONFLICT","symbol":symbol}); continue
+        if not required.issubset(axis_by_index):
+            skipped.append({"address":address,"reason":"EXACT_TARGET_AXIS_LINKS_INCOMPLETE","symbol":symbol,
+                            "required_axis_indexes":sorted(required),"found_axis_indexes":sorted(axis_by_index)}); continue
+        row=rows[0]
+        m4r=consensus_ix.get(address,{})
+        selected.append({
+            "address":address,"symbol":symbol,"description":next(iter(descriptions)),
+            "dimensions":dimension,"storage":next(iter(storage)),
+            "conversion_signature":next(iter(conversions)),
+            "conversion_promoted":next(iter(conversions)) is not None,
+            "axis_info":[{"axis_index":idx,**axis_by_index[idx]} for idx in sorted(required)],
+            "target_payload_sha256":row.get("target_payload_sha256"),
+            "donor_payload_sha256":row.get("donor_raw_payload_sha256"),
+            "m4r712_alternatives":m4r.get("m4r712_strong_symbols",[]),
+            "m4r746_alternatives":m4r.get("m4r746_strong_symbols",[]),
+            "is_target_proof":False,"evidence_tier":"L3_JUKE_EXACT_PAYLOAD_AND_TARGET_AXES",
+            "source_key":"JUKE-SH7058-06"
+        })
+    return selected,skipped
+
+
+def scaling_element(name, conversion, storage_type):
+    if not conversion or conversion.get("scale") in (None,0):
+        return name,{"name":name,"units":"raw","expression":"x","to_byte":"x","format":"0",
+            "fineincrement":"1","coarseincrement":"5","storagetype":storage_type,"endian":"big"}
+    scale=float(conversion["scale"]); offset=float(conversion.get("offset") or 0.0)
+    unit=conversion.get("unit") or "raw"
+    return name,{"name":name,"units":unit,"expression":f"(x*{scale:.15g})+({offset:.15g})",
+        "to_byte":f"(x-({offset:.15g}))/{scale:.15g}","format":"0.000","fineincrement":"0.1",
+        "coarseincrement":"1","storagetype":storage_type,"endian":"big"}
+
+
+def promote_juke_l3_objects(xml_path, selected):
+    tree=ET.parse(xml_path); root=tree.getroot(); rom=root.find("rom")
+    if rom is None: raise RuntimeError("RomRaider XML missing rom element")
+    by_addr={t.attrib.get("storageaddress"):t for t in rom.findall("table")
+             if t.attrib.get("type") in ("1D","2D","3D")}
+    promoted=[]; skipped=[]
+    for claim in selected:
+        t=by_addr.get(claim["address"])
+        if t is None or not t.attrib.get("name","").startswith("RAW_"):
+            skipped.append({"address":claim["address"],"reason":"TARGET_OBJECT_NOT_IN_RAW_XML"}); continue
+        t.set("name",f"[P] {claim['symbol']} - {claim['description']} ({claim['address']})")
+        t.set("category","[SH7058-DONOR-CORRELATED] / Provisional")
+        conv={}
+        if claim["conversion_signature"]:
+            sig=claim["conversion_signature"]
+            conv={"scale":sig[2],"offset":sig[3],"unit":sig[1]}
+        data_scale=f"EM43A_Juke_{claim['symbol']}"
+        data_scale, data_attrs=scaling_element(data_scale,conv,t.attrib["storagetype"])
+        t.set("scaling",data_scale)
+        for old in t.findall("scaling"): t.remove(old)
+        ET.SubElement(t,"scaling",data_attrs)
+        axis_promotions=[]
+        for axis in claim["axis_info"]:
+            target_addr=axis.get("target_axis_address")
+            at=next((x for x in t.findall("table") if x.attrib.get("storageaddress")==target_addr),None)
+            if at is None:
+                skipped.append({"address":claim["address"],"reason":"EXACT_AXIS_NOT_PRESENT_IN_XML","axis_address":target_addr}); continue
+            axis_name=axis.get("donor_axis_name") or f"Axis {axis['axis_index']}"
+            axis_desc=axis.get("donor_axis_desc") or axis.get("donor_axis_unit") or ""
+            at.set("name",f"{axis_name} - {axis_desc}".strip(" -"))
+            axis_conv=axis.get("donor_axis_conversion") or {}
+            axis_scale=f"EM43A_Juke_Axis_{axis_name}"
+            axis_scale,axis_attrs=scaling_element(axis_scale,axis_conv,at.attrib["storagetype"])
+            at.set("scaling",axis_scale)
+            for old in at.findall("scaling"): at.remove(old)
+            ET.SubElement(at,"scaling",axis_attrs)
+            axis_promotions.append({"axis_index":axis["axis_index"],"target_axis_address":target_addr,
+                "symbol":axis_name,"unit":axis_conv.get("unit"),"conversion":axis_conv})
+        note=(" L3 same-architecture donor correlation: exact full target payload and exact candidate-linked "
+          "target axis vector(s) match the source-paired Juke SH7058 A2L/S19. This is a provisional "
+          "definition transfer, not target-code proof; Juke is MR16DDT and engine-family equivalence "
+          "to EM43A is not asserted. M4R alternatives, if any, were not used to choose this label.")
+        d=t.find("description")
+        if d is None: d=ET.SubElement(t,"description")
+        d.text=(d.text or "")+note
+        promoted.append({"address":claim["address"],"symbol":claim["symbol"],"description":claim["description"],
+            "conversion_promoted":claim["conversion_promoted"],"flat_target_payload":False,
+            "dimensions":claim["dimensions"],"axis_promotions":axis_promotions,
+            "evidence_tier":claim["evidence_tier"],"is_target_proof":False})
+    ET.indent(root,space="  "); tree.write(xml_path,encoding="utf-8",xml_declaration=True); ET.parse(xml_path)
+    return promoted,skipped
+
 def add_consensus_flat_objects(xml_path, consensus, cat, evidence_path, rom):
     """Add uniquely identified L4 flat objects omitted by the raw-only baseline."""
     tree=ET.parse(xml_path); root=tree.getroot(); r=root.find("rom")
@@ -282,7 +408,18 @@ def main():
         if len(raw)!=int(g["byte_length"]) or sha(raw)!=g.get("payload_sha256"): continue
         vals=decode(raw,g["element_type"]); ta=axis_rows_for_candidate(c,rom)
         matched=match_candidate(c,g,raw,vals,ta,chars,axis_index,"JUKE-SH7058-06")
-        for mr in matched: mr["target_distinct_byte_values"]=int(g.get("distinct_byte_values") or len(set(raw)))
+        for mr in matched:
+            mr["target_distinct_byte_values"]=int(g.get("distinct_byte_values") or len(set(raw)))
+            ev=mr.get("donor_axis_evidence") or []
+            if isinstance(ev,str): ev=json.loads(ev)
+            for axis_ev in ev:
+                for comparison in axis_ev.get("comparisons",[]):
+                    ref=axis_ev.get("axis_pts_ref")
+                    matches=[ax for ax in axis_index.get(ref,[]) if ax.get("address_hex")==comparison.get("donor_axis_address")]
+                    if len(matches)==1:
+                        comparison["donor_axis_conversion"]=(matches[0].get("raw_data") or {}).get("conversion")
+                        comparison["donor_axis_desc"]=matches[0].get("desc") or matches[0].get("unit")
+            mr["donor_axis_evidence"]=ev
         jrows.extend(matched)
     for r in jrows:
         r["evidence_class"]="same_arch_sh7058_donor"; r["sh705x_compatible"]=True
