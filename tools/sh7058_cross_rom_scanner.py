@@ -222,7 +222,15 @@ def build_scan_export(input_path: str, rom: bytes, helpers: Dict[int, HelperSpec
             raw_regs[f"r{reg}"] = {"value": value, "hex": _address_hex(value)}
 
         context = _call_context(rom, call["call_pc"], code_start)
-        if call["table"] is not None:
+        alias_regs = call.get("address_aliases") or {}
+        r4_alias = alias_regs.get("r4")
+        if call["table"] is not None and r4_alias and r4_alias.get("status") == "alias_resolved":
+            resolution = "candidate_r4_pointer_resolved_by_explicit_alias_and_extent_validated"
+        elif call["table"] is None and r4_alias and r4_alias.get("status") == "extent_crosses_alias_end_or_oob":
+            resolution = "explicit_alias_extent_rejected"
+        elif call["table"] is None and r4_alias and r4_alias.get("status") == "unresolved_unmapped_pointer":
+            resolution = "r4_pointer_unmapped_by_explicit_alias"
+        elif call["table"] is not None:
             resolution = ("candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds"
                           if data_span["status"] == "in_bounds"
                           else "candidate_r4_pointer_inside_inferred_calibration_window_but_extent_unverified")
@@ -288,7 +296,7 @@ def build_scan_export(input_path: str, rom: bytes, helpers: Dict[int, HelperSpec
             if extra in call:
                 row[extra] = call[extra]
         aliases = call.get("address_aliases")
-        if aliases is not None:
+        if aliases:
             row["address_aliases"] = aliases
         call_rows.append(row)
 
@@ -299,6 +307,15 @@ def build_scan_export(input_path: str, rom: bytes, helpers: Dict[int, HelperSpec
                 "geometry_variants": [], "axis1_variants": [], "axis2_variants": [],
             })
             group["call_pcs"].append(call["call_pc"])
+            if call.get("address_aliases"):
+                alias_observation = {
+                    "call_pc": call["call_pc"],
+                    "raw_registers": {key: value for key, value in raw_regs.items()},
+                    "address_aliases": call["address_aliases"],
+                }
+                group.setdefault("address_aliases", [])
+                if alias_observation not in group["address_aliases"]:
+                    group["address_aliases"].append(alias_observation)
             group["helper_addresses"].append(call["helper"])
             group["helper_kinds"].append(call["kind"])
             variant = {
@@ -314,11 +331,15 @@ def build_scan_export(input_path: str, rom: bytes, helpers: Dict[int, HelperSpec
             if axis1_span is not None:
                 av = {"address": call["axis1"], "type": call["axis1_type"], "count": call["dim1"],
                       "end_exclusive": axis1_span["end_exclusive"], "sha256": axis1_span["sha256"]}
+                if call.get("address_aliases", {}).get("r5"):
+                    av["address_alias"] = call["address_aliases"]["r5"]
                 if av not in group["axis1_variants"]:
                     group["axis1_variants"].append(av)
             if axis2_span is not None:
                 av = {"address": call["axis2"], "type": call["axis2_type"], "count": call["dim2"],
                       "end_exclusive": axis2_span["end_exclusive"], "sha256": axis2_span["sha256"]}
+                if call.get("address_aliases", {}).get("r6"):
+                    av["address_alias"] = call["address_aliases"]["r6"]
                 if av not in group["axis2_variants"]:
                     group["axis2_variants"].append(av)
 

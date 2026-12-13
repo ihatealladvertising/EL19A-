@@ -171,6 +171,8 @@ def to_per_address_catalogue(
                 "sha256": asha,
                 "consumer_tables": [],
             }
+        if variant.get("address_alias"):
+            axis_registry[key]["address_alias"] = dict(variant["address_alias"])
         return axis_registry[key]["axis_id"]
 
     for call in sorted_raw_calls:
@@ -217,6 +219,8 @@ def to_per_address_catalogue(
             "argument_evidence_limits": list(call.get("argument_evidence_limits", [])),
             "instruction_context": call.get("instruction_context"),
         }
+        if call.get("address_aliases"):
+            obs["address_aliases"] = dict(call["address_aliases"])
         observations.append(obs)
         if tbl is not None:
             calls_by_table[tbl].append(obs)
@@ -270,7 +274,7 @@ def to_per_address_catalogue(
                     spans.append(ts)
 
         cand_id = f"cand:{artifact_id}#{processor_profile}:{address_space}:0x{base:05X}"
-        candidates.append({
+        candidate_row = {
             "candidate_id": cand_id,
             "identity_key": {
                 "decoded_rom_sha256": decoded_sha,
@@ -298,7 +302,10 @@ def to_per_address_catalogue(
             "resolution_statuses": sorted({o["resolution_status"] for o in obs_for_base if o.get("resolution_status")}),
             "evidence_class": "target",
             "donor_hypotheses_count": 0,  # kept separate in `leads[]`
-        })
+        }
+        if tbl_row.get("address_aliases"):
+            candidate_row["address_aliases"] = list(tbl_row["address_aliases"])
+        candidates.append(candidate_row)
 
     # Normalize shared axes list deterministically
     axes_list: List[dict] = []
