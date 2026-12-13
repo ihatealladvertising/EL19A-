@@ -2056,6 +2056,37 @@ def build_bounded_cfg(
             "resolution_status": block_resolution_status,
         }
 
+    # A block cap must not masquerade as a complete traversal. Preserve an
+    # explicit unresolved boundary whenever successor states remain queued.
+    unexplored_queue = [
+        item for item in queue
+        if (
+            isinstance(item, (tuple, list))
+            and item
+            and isinstance(item[0], int)
+            and item[0] not in visited_states
+        )
+    ]
+    if unexplored_queue:
+        pending_start_pcs = sorted({int(item[0]) for item in unexplored_queue})
+        boundaries.append({
+            "boundary_id": f"cfg-block-budget-exhausted-0x{entry_pc:05X}",
+            "boundary_type": "cfg_block_budget_exhausted",
+            "at_node": None,
+            "reason": (
+                "CFG block budget exhausted after decoding {} blocks; "
+                "{} unexplored successor states remain."
+            ).format(len(blocks_by_id), len(unexplored_queue)),
+            "required_evidence": (
+                "Re-run with a larger max_blocks budget until the CFG worklist is empty "
+                "or every remaining boundary is explicitly classified."
+            ),
+            "status": "unresolved",
+            "max_blocks": int(max_blocks),
+            "pending_state_count": len(unexplored_queue),
+            "pending_start_pcs": pending_start_pcs[:32],
+        })
+
     for tgt_pc in back_edge_targets:
         blk = blocks_by_id.get(f"blk-{tgt_pc:05X}")
         if blk is not None:

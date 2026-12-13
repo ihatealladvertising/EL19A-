@@ -105,6 +105,8 @@ class DiagnosticProvider(Provider):
                 reader = csv.DictReader(stream, delimiter="\t")
                 for row in reader:
                     rows.append(row)
+            if not rows:
+                raise ProviderError("index TSV contains a header but no data rows: {}".format(p))
             payload[name] = {
                 "row_count": len(rows),
                 "columns": list(rows[0].keys()) if rows else [],

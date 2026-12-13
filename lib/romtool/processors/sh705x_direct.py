@@ -13,6 +13,11 @@ from typing import Iterable, Optional, Tuple
 from .sh705x import build_bounded_cfg, resolve_pc_relative_pool, u16
 
 
+DEFAULT_MAX_BLOCKS_PER_ROUTINE = 96
+MAX_BLOCKS_PER_ROUTINE_CAP = 384
+DEFAULT_MAX_INSTRUCTIONS_PER_BLOCK = 64
+
+
 def _inside(value: Optional[int], low: int, high: int) -> bool:
     return isinstance(value, int) and low <= value < high
 
@@ -50,8 +55,9 @@ def discover_direct_rom_reads(
     helper_addresses: Optional[Iterable[int]] = None,
     max_function_lookback: int = 0x1000,
     max_routines: int = 4096,
-    max_blocks_per_routine: int = 96,
-    max_instructions_per_block: int = 64,
+    max_blocks_per_routine: int = DEFAULT_MAX_BLOCKS_PER_ROUTINE,
+    max_blocks_per_routine_cap: int = MAX_BLOCKS_PER_ROUTINE_CAP,
+    max_instructions_per_block: int = DEFAULT_MAX_INSTRUCTIONS_PER_BLOCK,
     continue_after_unknown_callee: bool = True,
     evidence_ref: str = "ev:sh705x-direct-reader-scan",
     data_window_basis: str = "explicit per-run candidate window; provenance not supplied",
@@ -70,6 +76,8 @@ def discover_direct_rom_reads(
         raise ValueError("data candidate window must be a nonempty in-image range")
     if max_function_lookback < 0 or max_routines <= 0:
         raise ValueError("function lookback and routine budget are invalid")
+    if max_blocks_per_routine <= 0 or max_blocks_per_routine_cap < max_blocks_per_routine:
+        raise ValueError("per-routine block budget cap must be >= a positive initial block budget")
     if max_blocks_per_routine <= 0 or max_instructions_per_block <= 0:
         raise ValueError("CFG budgets must be positive")
 
@@ -114,6 +122,8 @@ def discover_direct_rom_reads(
     unsupported_total = 0
     unknown_total = 0
     boundary_total = 0
+    routine_block_budget_exhausted_total = 0
+    routine_block_budget_retry_total = 0
     merge_total = 0
     unresolved_base_events = 0
     unresolved_index_events = 0
@@ -125,15 +135,37 @@ def discover_direct_rom_reads(
 
     for seed in selected_seeds:
         entry_pc = seed["function_entry_pc"]
+        current_block_budget = max_blocks_per_routine
+        block_budget_retry_count = 0
         try:
             cfg = build_bounded_cfg(
                 rom,
                 entry_pc,
-                max_blocks=max_blocks_per_routine,
+                max_blocks=current_block_budget,
                 max_instructions_per_block=max_instructions_per_block,
                 default_evidence_ref=evidence_ref,
                 continue_after_unknown_callee=continue_after_unknown_callee,
             )
+            while (
+                any(
+                    row.get("boundary_type") == "cfg_block_budget_exhausted"
+                    for row in cfg.get("boundaries", [])
+                )
+                and current_block_budget < max_blocks_per_routine_cap
+            ):
+                current_block_budget = min(
+                    max_blocks_per_routine_cap,
+                    current_block_budget * 2,
+                )
+                block_budget_retry_count += 1
+                cfg = build_bounded_cfg(
+                    rom,
+                    entry_pc,
+                    max_blocks=current_block_budget,
+                    max_instructions_per_block=max_instructions_per_block,
+                    default_evidence_ref=evidence_ref,
+                    continue_after_unknown_callee=continue_after_unknown_callee,
+                )
         except Exception as exc:
             routine_failures.append({
                 "function_entry_pc": entry_pc,
@@ -153,7 +185,24 @@ def discover_direct_rom_reads(
         unsupported_total += len(unsupported)
         unknown_total += len(unknown)
         boundary_total += len(boundaries)
+        routine_block_budget_retry_total += block_budget_retry_count
         merge_total += len(merges)
+        block_budget_exhausted = any(
+            row.get("boundary_type") == "cfg_block_budget_exhausted"
+            for row in boundaries
+        )
+        if block_budget_exhausted:
+            routine_block_budget_exhausted_total += 1
+        budget_boundaries = [
+            row for row in boundaries
+            if row.get("boundary_type") == "cfg_block_budget_exhausted"
+        ]
+        retained_boundaries = list(boundaries[:24])
+        retained_ids = {row.get("boundary_id") for row in retained_boundaries}
+        retained_boundaries.extend(
+            row for row in budget_boundaries
+            if row.get("boundary_id") not in retained_ids
+        )
 
         routine_rows.append({
             **seed,
@@ -163,14 +212,18 @@ def discover_direct_rom_reads(
             "unsupported_transition_count": len(unsupported),
             "unknown_transition_count": len(unknown),
             "boundary_count": len(boundaries),
+            "block_budget_exhausted": block_budget_exhausted,
+            "block_budget_retry_count": block_budget_retry_count,
+            "max_blocks_used": current_block_budget,
             "exit_kinds": dict(sorted(Counter(
                 str(row.get("exit_kind") or "unknown") for row in blocks
             ).items())),
             "coverage_status": (
-                "PARTIAL_UNSUPPORTED" if (unsupported or unknown or boundaries)
+                "PARTIAL_BLOCK_BUDGET_EXHAUSTED" if block_budget_exhausted
+                else "PARTIAL_UNSUPPORTED" if (unsupported or unknown or boundaries)
                 else "BOUNDED_OBSERVED"
             ),
-            "boundaries": boundaries[:24],
+            "boundaries": retained_boundaries,
         })
 
         for event in events:
@@ -384,6 +437,7 @@ def discover_direct_rom_reads(
             "routine_omitted_by_budget": omitted_routines,
             "max_routines": max_routines,
             "max_blocks_per_routine": max_blocks_per_routine,
+            "max_blocks_per_routine_cap": max_blocks_per_routine_cap,
             "max_instructions_per_block": max_instructions_per_block,
             "routine_failure_count": len(routine_failures),
             "cfg_block_count": total_cfg_blocks,
@@ -400,6 +454,8 @@ def discover_direct_rom_reads(
             "unsupported_transition_count": unsupported_total,
             "unknown_transition_count": unknown_total,
             "boundary_count": boundary_total,
+            "routine_block_budget_exhausted_count": routine_block_budget_exhausted_total,
+            "routine_block_budget_retry_count": routine_block_budget_retry_total,
             "merge_count": merge_total,
             "skipped_helper_literal_seed_count": skipped_helper_literals,
         },

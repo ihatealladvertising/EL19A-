@@ -19,7 +19,12 @@ from nissan_sh705x_workbench import rom_fingerprint  # noqa: E402
 from sh7058_cross_rom_scanner import build_scan_export, extract_calls  # noqa: E402
 from lib.romtool.profiles.nissan_sh705x import discover_helpers, infer_layout  # noqa: E402
 from lib.romtool.profiles.sh705x_layout import detect_sh705x_layout_evidence  # noqa: E402
-from lib.romtool.processors.sh705x_direct import discover_direct_rom_reads  # noqa: E402
+from lib.romtool.processors.sh705x_direct import (  # noqa: E402
+    DEFAULT_MAX_BLOCKS_PER_ROUTINE,
+    DEFAULT_MAX_INSTRUCTIONS_PER_BLOCK,
+    MAX_BLOCKS_PER_ROUTINE_CAP,
+    discover_direct_rom_reads,
+)
 from lib.romtool.evidence.direct_reader_audit_provider import load_direct_reader_audit  # noqa: E402
 
 
@@ -224,8 +229,9 @@ def run_audit(repo_root: Path, out_dir: Path) -> dict:
                 helper_addresses=helpers.keys(),
                 max_function_lookback=0x1000,
                 max_routines=2048,
-                max_blocks_per_routine=48,
-                max_instructions_per_block=48,
+                max_blocks_per_routine=DEFAULT_MAX_BLOCKS_PER_ROUTINE,
+                max_blocks_per_routine_cap=MAX_BLOCKS_PER_ROUTINE_CAP,
+                max_instructions_per_block=DEFAULT_MAX_INSTRUCTIONS_PER_BLOCK,
                 continue_after_unknown_callee=True,
                 evidence_ref=f"ev:layout-audit:Qashqai:{decoded_sha}",
                 data_window_basis=QASHQAI_REFERENCE_BOUNDARY["basis"],

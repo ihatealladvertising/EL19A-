@@ -29,7 +29,12 @@ if str(ROOT / "tools") not in sys.path:
 from sh705x_rom_loader import load_any_rom, load_dat_bytes, load_hitachi_ecm_can_dat, parse_nissan_metadata
 from sh7058_cross_rom_scanner import build_scan_export, discover_helpers, extract_calls
 from sh705x_discovery_v2 import to_per_address_catalogue
-from lib.romtool.processors.sh705x_direct import discover_direct_rom_reads
+from lib.romtool.processors.sh705x_direct import (
+    DEFAULT_MAX_BLOCKS_PER_ROUTINE,
+    DEFAULT_MAX_INSTRUCTIONS_PER_BLOCK,
+    MAX_BLOCKS_PER_ROUTINE_CAP,
+    discover_direct_rom_reads,
+)
 from lib.romtool.evidence.direct_reader_audit_provider import load_direct_reader_audit
 from lib.romtool.profiles.nissan_sh705x import infer_layout
 from nissan_sh705x_workbench import (
@@ -763,8 +768,9 @@ def scan_rom(
             helper_addresses=helpers.keys(),
             max_function_lookback=0x1000,
             max_routines=2048,
-            max_blocks_per_routine=48,
-            max_instructions_per_block=48,
+            max_blocks_per_routine=DEFAULT_MAX_BLOCKS_PER_ROUTINE,
+            max_blocks_per_routine_cap=MAX_BLOCKS_PER_ROUTINE_CAP,
+            max_instructions_per_block=DEFAULT_MAX_INSTRUCTIONS_PER_BLOCK,
             continue_after_unknown_callee=True,
             evidence_ref=f"ev:direct-rom-read:{label}:{sha256(rom)}",
             data_window_basis=direct_data_window_basis,

@@ -169,6 +169,8 @@ class Provider:
             return probe_result
         try:
             payload, reference = self._load_payload()
+            if not isinstance(payload, Mapping) or not payload:
+                raise ProviderError("provider returned an empty payload")
         except ProviderError as exc:
             return ProviderResult(
                 provider_id=self.provider_id,
