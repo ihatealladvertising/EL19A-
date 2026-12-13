@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path: sys.path.insert(0,str(ROOT))
 from tools.em43a_m4r_first_definition_pass import FMT,sha,decode,donor_dims,dsign,axis_rows_for_candidate,match_candidate,write_tsv,write_jsonl_gz
 from tools.romraider_ref_index import parse_a2l_bytes_relational
-from tools.export_m4r_relational_a2l import extract_symbol_raw
+from tools.export_m4r_relational_a2l import extract_symbol_raw, BASE_ADDR
 from tools.sh705x_rom_loader import load_s19_bytes
 TARGET_SHA="a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
 JUKE_A2L="EVIDENCE/RFCC_2XHK19BDF1.a2l"
@@ -20,6 +20,18 @@ JUKE_DECODED_SHA="4bcde3a7cab646917509beea312aa15eedfb23a59e1e5c43526eae9b0fa3fb
 
 def read_tsv(p):
     with p.open(encoding="utf-8",newline="") as f: return list(csv.DictReader(f,delimiter="\t"))
+
+def extract_juke_symbol_raw(symbol, record_layouts, image, byte_order, compu_methods):
+    # Juke A2L ROM EAs are zero-based (e.g. 0x127A2), while the shared M4R
+    # decoder expects the EMS3110 0xA0000000 base. Rebase only the decoder copy;
+    # preserve the original A2L address/address_hex in the source record.
+    decoder_symbol=dict(symbol)
+    address=decoder_symbol.get("address")
+    if address is None: return None
+    if isinstance(address,str): address=int(address,16)
+    decoder_symbol["address"]=BASE_ADDR+int(address)
+    return extract_symbol_raw(decoder_symbol,record_layouts,image,byte_order,compu_methods)
+
 
 def load_juke():
     ar=(ROOT/JUKE_A2L).read_bytes(); sr=(ROOT/JUKE_S19).read_bytes()
@@ -32,7 +44,7 @@ def load_juke():
     symbols=[]; relational=[]
     for s0 in p["symbols"]:
         s=dict(s0)
-        s["raw_data"]=extract_symbol_raw(s,p["record_layouts"],image,p["byte_order"],p["compu_methods"])
+        s["raw_data"]=extract_juke_symbol_raw(s,p["record_layouts"],image,p["byte_order"],p["compu_methods"])
         s["compu_method_details"]=p["compu_methods"].get(s.get("compu_method") or "")
         s["compu_table_details"]=p["compu_tabs"].get(s.get("compu_tab_ref") or "")
         s["source_key"]="JUKE-SH7058-06"; s["evidence_class"]="same_arch_sh7058_donor"
