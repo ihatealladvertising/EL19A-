@@ -226,6 +226,11 @@ M4R_COMMON_DELAY_SYMBOLS = {
     "Ctp_egb_dri_drag_red_dly_temp",
     "Ctp_egb_dri_neut_dly_temp",
 }
+JUKE_PARTIAL_CANDIDATE_ADDRESSES = {
+    "0x0D19E", "0x0FE32", "0x10108", "0x108BE", "0x10AA6", "0x10AC6",
+    "0x11DC4", "0x12644", "0x12704", "0x12754", "0x1290E", "0x1298E", "0x10CA6",
+}
+M4R_COMMON_DELAY_ADDRESSES = {"0x0FDB2", "0x10780"}
 
 
 def _axis_conversion_signature(conversion):
@@ -555,6 +560,17 @@ def main():
     juke_selected,juke_selection_skipped=select_juke_l3_candidates(jrows,consensus)
     juke_l3_promoted,juke_xml_skipped=promote_juke_l3_objects(enriched,juke_selected)
     flat_added,flat_skipped=add_consensus_flat_objects(enriched,consensus,cat,a.m4r_dir/"EM43A_CANDIDATE_EVIDENCE.jsonl.gz",rom)
+    partial_selected={x["address"] for x in juke_selected if x.get("claim_kind")=="COMMON_FAMILY_CLAIM"}
+    if partial_selected != JUKE_PARTIAL_CANDIDATE_ADDRESSES:
+        raise RuntimeError("Juke common-claim promotion set mismatch: expected "+
+                           repr(sorted(JUKE_PARTIAL_CANDIDATE_ADDRESSES))+" observed "+repr(sorted(partial_selected)))
+    common_delay_added={x["address"] for x in flat_added if x.get("claim_kind")=="COMMON_CONVERSION_CLAIM"}
+    if common_delay_added != M4R_COMMON_DELAY_ADDRESSES:
+        raise RuntimeError("M4R common-delay promotion set mismatch: expected "+
+                           repr(sorted(M4R_COMMON_DELAY_ADDRESSES))+" observed "+repr(sorted(common_delay_added)))
+    excluded_symbols={s for x in juke_selection_skipped for s in x.get("symbols",[]) if s in JUKE_SEMANTIC_TRANSFER_EXCLUSIONS}
+    if excluded_symbols != JUKE_SEMANTIC_TRANSFER_EXCLUSIONS:
+        raise RuntimeError("Juke semantic-transfer exclusions changed: "+repr(sorted(excluded_symbols)))
     l4_promoted=l4_existing_promoted+flat_added
     all_promoted=l4_promoted+juke_l3_promoted
     check=ET.parse(enriched).getroot()
@@ -595,7 +611,9 @@ def main():
       f"- Juke declarations: {json.dumps(meta['counts'],sort_keys=True)}.",
       f"- Juke compatible pairs: {len(jrows)}; high-diversity exact payload pairs: {len(juke_exact)} across {len(juke_exact_candidates)} candidates; exact candidate-linked axis matches: {len(juke_exact_axis_candidates)} candidates; 2D bases with both exact axes: {len(juke_both_axis_candidates)}.",
       f"- Consensus statuses: {json.dumps(dict(status),sort_keys=True)}.",
-      f"- Juke L3 provisional promotions: {len(juke_l3_promoted)}; Juke exact-match candidates held/excluded: {len(juke_selection_skipped)+len(juke_xml_skipped)}.",
+      f"- Juke L3 provisional promotions: {len(juke_l3_promoted)} (including {len(partial_selected)} common-claim promotions); Juke exact-match candidates held/excluded: {len(juke_selection_skipped)+len(juke_xml_skipped)}.",
+      f"- Juke common-claim addresses: {json.dumps(sorted(partial_selected),sort_keys=True)}; six explicit semantic-transfer exclusions remain held.",
+      f"- M4R common-delay conversions promoted: {json.dumps(sorted(common_delay_added),sort_keys=True)}; /100 seconds only, transition subtype unresolved.",
       f"- M4R L4 promotions: {len(l4_promoted)}; newly included flat L4 objects: {len(flat_added)}; ambiguous/unsafe L4 placements retained outside XML: {len(flat_skipped)}; raw XML entries reviewed: {seen}.",
       f"- Final XML data objects: {len(data_tables)}; Juke L3 renamed existing objects; M4R L4 flat objects were newly added.","",
       "## L4 gate","",
@@ -610,7 +628,7 @@ def main():
     for x in flat_added: report.append(f"- {x['address']}: {x['symbol']}; conversion={x['conversion_promoted']}; dimensions={x['dimensions']}; axes={x['axis1']}/{x['axis2']}.")
     (out/"EM43A_CROSS_ROM_CONSENSUS.md").write_text("\n".join(report)+"\n",encoding="utf-8")
     write_tsv(out/"EM43A_JUKE_L3_PROMOTIONS.tsv",juke_l3_promoted,[
-      "address","symbol","description","conversion_promoted","dimensions","axis_promotions","evidence_tier","is_target_proof"])
+      "address","symbol","donor_symbols","claim_kind","description","conversion_promoted","dimensions","axis_promotions","evidence_tier","is_target_proof"])
     manifest={"schema":"em43a-cross-rom-consensus-v1","target_sha256":TARGET_SHA,
       "donors":[{"key":"M4R-712","role":"first_line_cross_arch_source_paired"},{"key":"M4R-746","role":"first_line_cross_arch_source_paired"},
        {"key":"JUKE-SH7058-06","role":"secondary_same_arch_source_paired","a2l_sha256":JUKE_A2L_SHA,
