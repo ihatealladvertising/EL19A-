@@ -4,14 +4,14 @@
 **Target SHA-256:** a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca  
 **Policy:** CONTROL/CROSS_ROM_CALIBRATION_CONSENSUS_POLICY.md  
 **Work order:** CONTROL/WO90293.md  
-**Workflow:** https://github.com/ihatealladvertising/EL19A-/actions/runs/49069955033  
-**Tested source commit:** 7c383d3007e3db1fe1331a6c811f4c076622545b  
-**Artifact ID:** 16656839033  
-**Artifact ZIP SHA-256:** b99fed39b7eaca1b57bc7aa9de8503fccc8e4f8e93bc7b5a69b84de5d11e7f29
+**Workflow:** https://github.com/ihatealladvertising/EL19A-/actions/runs/49070278799  
+**Tested source commit:** e0d4d8291956c6136de73efce36b386846a17b6e  
+**Artifact ID:** 16657632409  
+**Artifact ZIP SHA-256:** 8d06a820177435b49758843a1bf7a9ca266a058a330dd4afbe669aa029cc7cc0
 
 ## Result
 
-The full workflow passed, including compilation, 16 consensus unit tests, alias/scanner regressions, the pinned EM43A scan, both independent M4R passes and the Juke SH7058 source-paired enrichment.
+The final branch workflow passed, including compilation, 16 consensus unit tests, alias/scanner regressions, the pinned EM43A scan, both independent M4R passes and the Juke SH7058 source-paired enrichment. The EL19A V8-V22 validation and work-order registry also passed in run 49070278802; the V22 audit reported 374 tables, 384 axes, zero errors/swaps/unresolved/duplicate-axis warnings, valid=True.
 
 The enriched review XML contains **219 data objects**: 199 raw structural objects, 22 L3 Juke donor-correlated provisional entries (renamed existing objects), and 20 newly added L4 M4R consensus entries. XML parsing, unique data storage addresses and target-ROM data extents passed. This is not yet a RomRaider GUI-load or vehicle-test result.
 
