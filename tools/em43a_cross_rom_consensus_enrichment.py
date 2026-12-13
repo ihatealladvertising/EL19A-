@@ -189,8 +189,83 @@ def promote_xml(raw_xml,consensus,out_path):
 
 
 
+JUKE_COMMON_CLAIM_FAMILIES = {
+    frozenset({"mTAPTR1", "mTAPTR1_S"}): {
+        "display_name": "APOST/APOTR1 conversion map",
+        "description": "APOST/APOTR1 conversion map; primary/secondary calculation variant unresolved",
+        "axis_labels": {0: "APOST/APOTR1 angle axis", 1: "Vehicle speed axis"},
+    },
+    frozenset({"mTBASP1_S", "mTBASPDL1", "mTSNWP1_S", "mTSNWPDL1"}): {
+        "display_name": "Pedal characteristic table 1",
+        "description": "Pedal characteristic table 1; base/snow mode and primary/secondary calculation variant unresolved",
+        "axis_labels": {0: "Pedal position axis"},
+    },
+    frozenset({"mTEBRTH_S", "mTENBRTH"}): {
+        "display_name": "Engine-brake-region accelerator-ratio threshold",
+        "description": "Engine-brake-region accelerator-ratio threshold; primary/secondary calculation variant unresolved",
+        "axis_labels": {0: "Vehicle speed axis"},
+    },
+    frozenset({"mTFDMAX_S", "mTTFDMAX"}): {
+        "display_name": "Maximum driving-force table",
+        "description": "Maximum driving-force table; primary/secondary calculation variant unresolved",
+        "axis_labels": {0: "Vehicle speed axis"},
+    },
+    frozenset({"mTFDMIN_S", "mTTFDMIN"}): {
+        "display_name": "Minimum driving-force table",
+        "description": "Minimum driving-force table; primary/secondary calculation variant unresolved",
+        "axis_labels": {0: "Vehicle speed axis"},
+    },
+    frozenset({"mTTRQRTO", "mTTRQRT_S"}): {
+        "display_name": "Torque-converter torque-ratio table",
+        "description": "Torque-converter torque-ratio table; primary/secondary calculation variant unresolved",
+        "axis_labels": {},
+    },
+}
+M4R_COMMON_DELAY_SYMBOLS = {
+    "Ctp_agb_csm_drag_red_dly_cor",
+    "Ctp_egb_dri_drag_red_dly_temp",
+    "Ctp_egb_dri_neut_dly_temp",
+}
+
+
+def _axis_conversion_signature(conversion):
+    if not isinstance(conversion, dict):
+        return None
+    return (str(conversion.get("raw_to_physical_formula")), str(conversion.get("unit")),
+            round(float(conversion["scale"]), 15) if conversion.get("scale") is not None else None,
+            round(float(conversion.get("offset") or 0.0), 15))
+
+
+def _common_juke_axis(rows, axis_index, neutral_name):
+    """Keep an axis only if every competing declaration links identical target bytes and conversion."""
+    matches = []
+    for row in rows:
+        ev = row.get("donor_axis_evidence") or []
+        if isinstance(ev, str):
+            ev = json.loads(ev)
+        axis_rows = [x for x in ev if int(x.get("axis_index", -1)) == axis_index]
+        exact = [c for x in axis_rows for c in x.get("comparisons", [])
+                 if c.get("match_class") == "EXACT_RAW_PAYLOAD"]
+        if len(exact) != 1:
+            return None
+        matches.append(exact[0])
+    addresses = {x.get("target_axis_address") for x in matches}
+    conversions = {_axis_conversion_signature(x.get("donor_axis_conversion")) for x in matches}
+    if len(addresses) != 1 or None in addresses or len(conversions) != 1 or None in conversions:
+        return None
+    first = matches[0]
+    conv = first.get("donor_axis_conversion") or {}
+    return {
+        "axis_index": axis_index, "target_axis_address": first["target_axis_address"],
+        "donor_axis_name": neutral_name, "donor_axis_desc": conv.get("unit") or "raw",
+        "donor_axis_conversion": conv,
+        "donor_axis_alternatives": sorted({x.get("donor_axis_name") or "" for x in matches}),
+        "is_target_proof": False,
+    }
+
+
 def select_juke_l3_candidates(juke_rows, consensus):
-    """Select exact-payload Juke L3 objects with exact candidate-linked target axes."""
+    """Select exact-payload Juke L3 objects, including common claims across known duplicate-symbol families."""
     groups=defaultdict(list)
     for row in juke_rows:
         if row.get("data_match_class")=="EXACT_RAW_PAYLOAD" and int(row.get("target_distinct_byte_values") or 0)>=4:
@@ -199,61 +274,65 @@ def select_juke_l3_candidates(juke_rows, consensus):
     selected=[]; skipped=[]
     for address, rows in sorted(groups.items(),key=lambda x:int(x[0],16)):
         names={x["donor_symbol"] for x in rows}
-        if len(names)!=1:
-            skipped.append({"address":address,"reason":"MULTIPLE_JUKE_SYMBOL_HYPOTHESES","symbols":sorted(names)}); continue
-        symbol=next(iter(names))
-        if symbol in JUKE_SEMANTIC_TRANSFER_EXCLUSIONS:
-            skipped.append({"address":address,"reason":"USER_DIRECTED_SEMANTIC_TRANSFER_EXCLUSION","symbol":symbol}); continue
-        descriptions={x.get("donor_description") or "" for x in rows}
+        if names & JUKE_SEMANTIC_TRANSFER_EXCLUSIONS:
+            skipped.append({"address":address,"reason":"USER_DIRECTED_SEMANTIC_TRANSFER_EXCLUSION","symbols":sorted(names)})
+            continue
         conversions={convsig(x) for x in rows}
         def norm_dims(value):
             if isinstance(value,str): value=json.loads(value)
             return tuple(value or [])
         dims={norm_dims(x.get("donor_dimensions")) for x in rows}
         storage={x.get("donor_storage_type") for x in rows}
-        if len(descriptions)!=1 or len(conversions)!=1 or len(dims)!=1 or len(storage)!=1:
-            skipped.append({"address":address,"reason":"JUKE_DUPLICATE_DECLARATION_CONFLICT","symbols":[symbol]}); continue
+        if len(conversions)!=1 or len(dims)!=1 or len(storage)!=1:
+            skipped.append({"address":address,"reason":"JUKE_COMMON_CLAIM_STRUCTURE_OR_CONVERSION_CONFLICT","symbols":sorted(names)})
+            continue
         dimension=list(next(iter(dims)))
+        if len(names)==1:
+            descriptions={x.get("donor_description") or "" for x in rows}
+            if len(descriptions)!=1:
+                skipped.append({"address":address,"reason":"JUKE_DUPLICATE_DECLARATION_CONFLICT","symbols":sorted(names)})
+                continue
+            display_name=next(iter(names))
+            description=next(iter(descriptions))
+            axis_labels={}
+            claim_kind="UNIQUE_SYMBOL"
+        else:
+            family=JUKE_COMMON_CLAIM_FAMILIES.get(frozenset(names))
+            if family is None:
+                skipped.append({"address":address,"reason":"MULTIPLE_JUKE_SYMBOL_HYPOTHESES_UNRESOLVED","symbols":sorted(names)})
+                continue
+            display_name=family["display_name"]
+            description=family["description"]
+            axis_labels=family["axis_labels"]
+            claim_kind="COMMON_FAMILY_CLAIM"
         required={0,1} if len(dimension)>1 and dimension[1]>1 else set()
-        axis_by_index={}
-        conflict=False
-        for row in rows:
-            ev=row.get("donor_axis_evidence") or []
-            if isinstance(ev,str): ev=json.loads(ev)
-            for axis_ev in ev:
-                idx=int(axis_ev.get("axis_index",-1))
-                exact=[x for x in axis_ev.get("comparisons",[]) if x.get("match_class")=="EXACT_RAW_PAYLOAD"]
-                for comp in exact:
-                    old=axis_by_index.get(idx)
-                    if old and (old.get("target_axis_address")!=comp.get("target_axis_address") or
-                                old.get("donor_axis_name")!=comp.get("donor_axis_name")):
-                        conflict=True
-                    else:
-                        axis_by_index[idx]=comp
-        if conflict:
-            skipped.append({"address":address,"reason":"JUKE_AXIS_LINK_CONFLICT","symbol":symbol}); continue
-        if required and not required.issubset(axis_by_index):
-            skipped.append({"address":address,"reason":"EXACT_TARGET_AXIS_LINKS_INCOMPLETE","symbol":symbol,
-                            "required_axis_indexes":sorted(required),"found_axis_indexes":sorted(axis_by_index)}); continue
-        included_axis_indexes=sorted(axis_by_index) if not required else sorted(required)
-        row=rows[0]
+        axis_info=[]
+        max_axes=2 if required else (1 if dimension else 0)
+        for idx in range(max_axes):
+            axis=_common_juke_axis(rows,idx,axis_labels.get(idx) or ("X axis" if idx==0 else "Y axis"))
+            if axis is not None:
+                axis_info.append(axis)
+        if required and {x["axis_index"] for x in axis_info} != required:
+            skipped.append({"address":address,"reason":"EXACT_TARGET_AXIS_LINKS_INCOMPLETE_OR_CONFLICTING",
+                            "symbols":sorted(names),"required_axis_indexes":sorted(required),
+                            "verified_axis_indexes":[x["axis_index"] for x in axis_info]})
+            continue
+        conv=next(iter(conversions))
         m4r=consensus_ix.get(address,{})
         selected.append({
-            "address":address,"symbol":symbol,"description":next(iter(descriptions)),
-            "dimensions":dimension,"storage":next(iter(storage)),
-            "conversion_signature":next(iter(conversions)),
-            "conversion_promoted":next(iter(conversions)) is not None,
-            "axis_info":[{"axis_index":idx,**axis_by_index[idx]} for idx in included_axis_indexes],
-            "axis_basis":"EXACT_TARGET_AXIS_LINK" if included_axis_indexes else "NO_EXACT_AXIS_LINK_RAW_INDEX",
-            "target_payload_sha256":row.get("target_payload_sha256"),
-            "donor_payload_sha256":row.get("donor_raw_payload_sha256"),
+            "address":address,"symbol":display_name,"display_name":display_name,"description":description,
+            "donor_symbols":sorted(names),"claim_kind":claim_kind,"dimensions":dimension,
+            "storage":next(iter(storage)),"conversion_signature":conv,"conversion_promoted":conv is not None,
+            "axis_info":axis_info,"axis_basis":"EXACT_TARGET_AXIS_LINK" if axis_info else "NO_EXACT_AXIS_LINK_RAW_INDEX",
+            "target_payload_sha256":rows[0].get("target_payload_sha256"),
+            "donor_payload_sha256":rows[0].get("donor_raw_payload_sha256"),
             "m4r712_alternatives":m4r.get("m4r712_strong_symbols",[]),
             "m4r746_alternatives":m4r.get("m4r746_strong_symbols",[]),
-            "is_target_proof":False,"evidence_tier":"L3_JUKE_EXACT_PAYLOAD_AND_TARGET_AXES",
+            "is_target_proof":False,
+            "evidence_tier":"L3_JUKE_COMMON_CLAIM" if claim_kind=="COMMON_FAMILY_CLAIM" else "L3_JUKE_EXACT_PAYLOAD_AND_TARGET_AXES",
             "source_key":"JUKE-SH7058-06"
         })
     return selected,skipped
-
 
 def scaling_element(name, conversion, storage_type):
     if not conversion or conversion.get("scale") in (None,0):
@@ -276,13 +355,13 @@ def promote_juke_l3_objects(xml_path, selected):
         t=by_addr.get(claim["address"])
         if t is None or not t.attrib.get("name","").startswith("RAW_"):
             skipped.append({"address":claim["address"],"reason":"TARGET_OBJECT_NOT_IN_RAW_XML"}); continue
-        t.set("name",f"[P] {claim['symbol']} - {claim['description']} ({claim['address']})")
+        t.set("name",f"[P] {claim.get('display_name', claim['symbol'])} ({claim['address']})")
         t.set("category","[SH7058-DONOR-CORRELATED] / Provisional")
         conv={}
         if claim["conversion_signature"]:
             sig=claim["conversion_signature"]
             conv={"scale":sig[2],"offset":sig[3],"unit":sig[1]}
-        data_scale=f"EM43A_Juke_{claim['symbol']}"
+        data_scale=f"EM43A_Juke_{claim.get('claim_kind', 'UNIQUE_SYMBOL')}_{claim.get('display_name', claim['symbol']).replace(' ', '_')}"
         data_scale, data_attrs=scaling_element(data_scale,conv,t.attrib["storagetype"])
         t.set("scaling",data_scale)
         for old in t.findall("scaling"): t.remove(old)
@@ -306,16 +385,19 @@ def promote_juke_l3_objects(xml_path, selected):
                 "symbol":axis_name,"unit":axis_conv.get("unit"),"conversion":axis_conv})
         axis_note=("Exact candidate-linked target axis vector(s) also match the Juke A2L." if claim["axis_info"] else
           "No exact candidate-linked target axis vector was established; the 1D axis remains raw/index and no donor physical axis domain is transferred.")
+        alternatives=", ".join(claim.get("donor_symbols") or [claim["symbol"]])
         note=(" L3 same-architecture donor correlation: exact full target payload matches the source-paired "
-          "Juke SH7058 A2L/S19. "+axis_note+" This is a provisional definition transfer, not target-code proof; "
-          "Juke is MR16DDT and engine-family equivalence to EM43A is not asserted. M4R alternatives, if any, "
-          "were not used to choose this label.")
+          "Juke SH7058 A2L/S19. "+axis_note+" Common claim type: "+claim.get("claim_kind","UNIQUE_SYMBOL")+
+          ". Competing donor declarations retained: "+alternatives+". This is a provisional definition transfer, "
+          "not target-code proof; Juke is MR16DDT and engine-family equivalence to EM43A is not asserted. "
+          "No unresolved symbol suffix, base/snow mode or primary/secondary variant was selected.")
         d=t.find("description")
         if d is None: d=ET.SubElement(t,"description")
         d.text=(d.text or "")+note
-        promoted.append({"address":claim["address"],"symbol":claim["symbol"],"description":claim["description"],
-            "conversion_promoted":claim["conversion_promoted"],"flat_target_payload":False,
-            "dimensions":claim["dimensions"],"axis_promotions":axis_promotions,
+        promoted.append({"address":claim["address"],"symbol":claim.get("display_name",claim["symbol"]),
+            "donor_symbols":claim.get("donor_symbols",[claim["symbol"]]),"claim_kind":claim.get("claim_kind","UNIQUE_SYMBOL"),
+            "description":claim["description"],"conversion_promoted":claim["conversion_promoted"],
+            "flat_target_payload":False,"dimensions":claim["dimensions"],"axis_promotions":axis_promotions,
             "evidence_tier":claim.get("evidence_tier","L3_JUKE_EXACT_PAYLOAD_AND_TARGET_AXES"),"is_target_proof":False})
     ET.indent(root,space="  "); tree.write(xml_path,encoding="utf-8",xml_declaration=True); ET.parse(xml_path)
     return promoted,skipped
@@ -346,7 +428,10 @@ def add_consensus_flat_objects(xml_path, consensus, cat, evidence_path, rom):
         addr=row["target_address"]
         claims=row.get("l4_claims") or []
         names=sorted({x["symbol"] for x in claims})
-        if len(names)!=1:
+        common_delay=(set(names)==M4R_COMMON_DELAY_SYMBOLS and
+            len({tuple(x.get("m4r_conversion_signature") or []) for x in claims})==1 and
+            bool(claims) and claims[0].get("m4r_conversion_signature")==["(raw*1-0)/100","s",0.01,-0.0])
+        if len(names)!=1 and not common_delay:
             skipped.append({"address":addr,"reason":"MULTIPLE_SHARED_SYMBOL_HYPOTHESES","symbols":names}); continue
         if any(x[0]==int(addr,16) for x in occupied):
             skipped.append({"address":addr,"reason":"ALREADY_PRESENT_IN_XML"}); continue
@@ -374,10 +459,19 @@ def add_consensus_flat_objects(xml_path, consensus, cat, evidence_path, rom):
             skipped.append({"address":addr,"reason":"AXIS1_COUNT_MISMATCH"}); continue
         if a2 and int(a2[0]["count"])!=dim2:
             skipped.append({"address":addr,"reason":"AXIS2_COUNT_MISMATCH"}); continue
-        claim=next(x for x in claims if x["symbol"]==names[0])
-        sn=f"EM43A_Consensus_{claim['symbol']}" if claim.get("conversion_promotion") else "EM43A_Raw_Identity"
-        t=ET.SubElement(r,"table",{"name":f"[P] {claim['symbol']} - {claim.get('description') or ''} ({addr})",
-          "category":"[CROSS-ROM-CONSENSUS] / Flat Initial Calibration","type":"3D" if dim2>1 else "1D",
+        claim=next(x for x in claims if x["symbol"]==names[0]) if len(names)==1 else None
+        if common_delay:
+            sig=claims[0]["m4r_conversion_signature"]
+            claim={"symbol":"Gearbox transition delay","description":"Gearbox transition/drag-reduction delay; transition subtype unresolved",
+                   "conversion_promotion":True,"m4r_conversion_signature":sig}
+            object_name=f"[P] {claim['symbol']} — transition subtype unresolved ({addr})"
+            category="[CROSS-ROM-CONSENSUS] / Provisional — subtype unresolved"
+        else:
+            object_name=f"[P] {claim['symbol']} - {claim.get('description') or ''} ({addr})"
+            category="[CROSS-ROM-CONSENSUS] / Flat Initial Calibration"
+        sn=f"EM43A_Consensus_{claim['symbol'].replace(' ','_')}" if claim.get("conversion_promotion") else "EM43A_Raw_Identity"
+        t=ET.SubElement(r,"table",{"name":object_name,
+          "category":category,"type":"3D" if dim2>1 else "1D",
           "scaling":sn,"storageaddress":addr,"storagetype":dtype,"endian":"big","sizex":str(dim1),
           **({"sizey":str(dim2)} if dim2>1 else {})})
         if claim.get("conversion_promotion"):
@@ -397,16 +491,24 @@ def add_consensus_flat_objects(xml_path, consensus, cat, evidence_path, rom):
               "endian":"big",("sizex" if axis_type=="X Axis" else "sizey"):str(ax["count"])})
             ET.SubElement(at,"scaling",{"name":"EM43A_Raw_Identity","units":"raw","expression":"x","to_byte":"x",
               "format":"0","fineincrement":"1","coarseincrement":"5","storagetype":ax["dtype"],"endian":"big"})
-        note=("Target payload is currently flat (one distinct byte value). Included because two independent "
-          "source-paired M4R A2L/calibration pairs converge on the same symbol, description, geometry, storage "
-          "and conversion. Flatness does not prove non-tunability or runtime activity. Juke SH7058 had no "
-          "strong candidate match. Donor semantics are not target-code proof.")
+        if common_delay:
+            note=("Target payload is flat (one distinct byte value). Both independent source-paired M4R "
+              "A2L/calibration pairs provide exact target-payload matches and agree on the /100 seconds "
+              "conversion across the retained alternatives: "+", ".join(names)+". Only the common time "
+              "conversion is promoted; drag-reduction versus Drive-to-neutral transition subtype remains "
+              "unresolved. Target axes, if present, remain raw. Donor evidence is not target-code proof.")
+        else:
+            note=("Target payload is currently flat (one distinct byte value). Included because two independent "
+              "source-paired M4R A2L/calibration pairs converge on the same symbol, description, geometry, storage "
+              "and conversion. Flatness does not prove non-tunability or runtime activity. Juke SH7058 had no "
+              "strong candidate match. Donor semantics are not target-code proof.")
         ET.SubElement(t,"description").text=note
         occupied.append((base,end))
         added.append({"address":addr,"symbol":claim["symbol"],"description":claim.get("description"),
+          "donor_symbols":names,"claim_kind":"COMMON_CONVERSION_CLAIM" if common_delay else "L4_UNIQUE_SYMBOL",
           "conversion_promoted":bool(claim.get("conversion_promotion")),"flat_target_payload":True,
           "dimensions":[dim1,dim2],"storage":dtype,"axis1":a1[0]["address_hex"] if a1 else None,
-          "axis2":a2[0]["address_hex"] if a2 else None})
+          "axis2":a2[0]["address_hex"] if a2 else None,"is_target_proof":False})
     ET.indent(root,space="  "); tree.write(xml_path,encoding="utf-8",xml_declaration=True); ET.parse(xml_path)
     return added,skipped
 
