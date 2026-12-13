@@ -1,6 +1,13 @@
 name: SH7058 Stage 4 exact source-to-graph rebuild
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sh7058-stage4-exact-source-rebuild.yml"
+      - "tools/sh705x_context_graph.py"
+      - "tools/build_stage4_context_matrices.py"
+      - "EVIDENCE/SH7058_CONTEXT_GRAPH_STAGE4/**"
   pull_request:
     branches: [main]
     paths:
