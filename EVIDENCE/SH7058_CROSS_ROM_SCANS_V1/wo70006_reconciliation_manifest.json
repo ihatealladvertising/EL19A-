@@ -2,7 +2,7 @@
   "files": [
     {
       "path": "cross_rom_scan.json",
-      "sha256": "6953d8dc33f12b3df13cf3255aceba63bfe0a8f94dc0ec800c20dd0907a352dd",
+      "sha256": "df90a727f08acf2ecc0e7fbc1934a28180819bdd20e0d5e86f71bb773d3a6ea9",
       "size_bytes": 35076596
     },
     {
@@ -12,7 +12,7 @@
     },
     {
       "path": "export_manifest.json",
-      "sha256": "76e54002bf51022783ea5699326952b5f38aa2629948a0184304839ad050aad8",
+      "sha256": "cad3630703ec97f93996c19b7c12c348f31b25dab5428b741281c18406501249",
       "size_bytes": 9006
     },
     {
@@ -147,7 +147,7 @@
     },
     {
       "path": "wo70006_machine_reconciliation_summary.json",
-      "sha256": "7e7ef875154137351599b368e3620002318333c0a66271cbf59a5f363227a007",
+      "sha256": "d56a356783be3505056a5ffde66c6e74ae1b188629142b92dbfa81adb11364f3",
       "size_bytes": 1082
     },
     {
@@ -156,7 +156,7 @@
       "size_bytes": 4920
     }
   ],
-  "pinned_commit": "ca858198e16f2eef9de3916aac817ab9e2010b64",
+  "pinned_commit": "42c5dc14e0ea94eb61c80631096fae624df499f6",
   "schema": "wo70006-reconciliation-manifest-v1",
   "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
 }
