@@ -61,6 +61,8 @@ on:
       - "tools/test_reader_trace_helper_chain_evidence.py"
       - "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip"
       - "lib/**"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.tsv.gz"
+      - "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.manifest.json"
       - "tools/validate_address_registry.py"
       - "tools/test_address_registry.py"
       - "EVIDENCE/EL19A_CALIBRATION_ADDRESS_REGISTER/**"
