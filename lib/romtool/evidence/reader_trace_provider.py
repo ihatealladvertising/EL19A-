@@ -85,6 +85,7 @@ class ReaderTraceProvider(Provider):
                     "row_count": len(rows),
                     "columns": list(rows[0].keys()) if rows else [],
                     "first_row": rows[0] if rows else {},
+                    "rows": rows,
                 }
             else:
                 payload[p.name] = {"bytes": p.stat().st_size}

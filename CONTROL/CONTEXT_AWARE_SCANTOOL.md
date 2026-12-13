@@ -152,3 +152,21 @@ A required-stage, required-tool-source or dependency-import failure produces a n
 Dossier summary conflict counts keep target geometry/axis conflicts separate from reference-index conflicts: geometry_or_axis_conflict_count counts only geometry_conflict, axis1_conflict and axis2_conflict records; reference_conflict_count counts reference_index_conflicts. The full conflicts array retains both classes and their details.
 
 This command does not rewrite the input ROM, A2L files, XML definitions, Findings or source catalogues. It does not scan an implicit sibling list or the whole ROM corpus.
+
+
+## Front-door reader evidence fidelity and reconciliation
+
+The optional `--reader-source` and `--variant-source` providers preserve every TSV data row in `payload[filename].rows`; `row_count`, `columns`, and `first_row` remain compatibility summaries, not substitutes for the row set.
+
+Reader-trace JSON documents with `target_object` and `call_ref` are retained as per-call records. The run dossier reports the complete reader-record denominator, records matched to candidates, records left unmatched, and unmatched reasons. Attachment requires an exact decoded-ROM SHA-256 match and the same explicit address space plus address. In particular, a `rom_ea` is never joined to a numerically equal `file_offset`. A same-space address link does not assert equal extents, payloads, geometry, physical meanings, axes, units, or scaling.
+
+The live direct-reader engine is available only through the explicit `--direct-reader-scan` option, which additionally requires `--direct-reader-code-start`, `--direct-reader-data-low`, and `--direct-reader-data-high`. These are decoded-image coordinates supplied for that run; the selected data window is not a universal SH7058 calibration layout. Live direct-reader results are emitted as `direct_reader_candidates` and `direct_reader_observations` in the catalogue, and as a separate `direct_reader_inventory` in the dossier. They do not enter `candidate_evidence` or `axes`. The pinned EL19A target SHA is deliberately blocked from this live scan while WO90258 owns its sink-first target-reader discovery.
+
+The optional `--include-pinned-direct-reader-audit` flag imports the existing WO70090 EL19A Stage-16 listing-derived object register and access paths using their fixed Git blob SHA-1 pins and target ROM identity. The objects, paths, 0x10BAE and 0x0F316 regression records, and their unresolved boundaries remain a separate dossier collection with `is_target_proof=false`; they are not used to populate live scan candidates or axes.
+
+These separate paths respect WO90282 and do not replace the active WO90258 target-reader/sink investigation. Donor index equality and cross-ROM axis matches that carry only a hexadecimal address remain separate unresolved work.
+
+
+### Pinned TSV handling on CRLF worktrees
+
+The existing WO70090 direct-reader audit importer supports `core.autocrlf=true` worktrees without weakening its pins. It accepts CRLF line endings only if CRLF-to-LF normalization reproduces the exact expected Git blob SHA-1. The dossier records the worktree hash, verified Git blob hash, and normalization flag. Mixed/lone-CR endings or any content change still fail the pin.

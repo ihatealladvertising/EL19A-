@@ -88,6 +88,7 @@ class VariantProvider(Provider):
                     "row_count": len(rows),
                     "columns": list(rows[0].keys()) if rows else [],
                     "first_row": rows[0] if rows else {},
+                    "rows": rows,
                 }
             elif p.suffix.lower() == ".json":
                 with open(p, "r", encoding="utf-8") as stream:

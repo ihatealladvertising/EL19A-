@@ -329,6 +329,100 @@ class ContextScanCompositionTests(unittest.TestCase):
         self.assertEqual(first["summary"]["corpus_lead_row_count"], 6)
         self.assertEqual(first["summary"]["corpus_lead_join_counts"]["no_scanner_counterpart"], 1)
 
+    def test_reader_trace_records_reconcile_with_explicit_address_space_and_target_hash(self):
+        catalogue = self._catalogue()
+        file_candidate = catalogue["candidates"][0]
+        rom_candidate = dict(file_candidate)
+        rom_candidate.update({
+            "candidate_id": "cand:test#SH7058:rom_ea:0x09000",
+            "identity_key": {"decoded_rom_sha256": "a" * 64, "address_space": "rom_ea"},
+            "address_space": "rom_ea",
+            "ea": 0x09000,
+            "file_offset": None,
+        })
+        catalogue["candidates"].append(rom_candidate)
+
+        def graph(trace_id, address_space="rom_ea", address=0x09000, digest="a" * 64):
+            target_object = {"address_space": address_space, "byte_extent": 8, "payload_sha256": "b" * 64}
+            target_object["ea" if address_space == "rom_ea" else "file_offset"] = address
+            return {
+                "schema_version": "sh705x-reader-trace-graph-v0.2",
+                "trace_id": trace_id,
+                "artifact": {"decoded_sha256": digest},
+                "target_object": target_object,
+                "call_ref": {"call_pc": 0x22010, "helper_ea": 0x22E10},
+            }
+
+        provider = {
+            "provider_id": "sh705x.reader_trace",
+            "availability_state": "available",
+            "reason": "",
+            "evidence_class": "heuristic",
+            "source_paths": ["one.json", "two.json", "three.json", "four.json", "five.json", "six.json", "seven.json"],
+            "source_hashes": {},
+            "payload": {
+                "01.json": graph("match-rom-ea"),
+                "02.json": graph("wrong-target-hash", digest="c" * 64),
+                "03.json": graph("no-counterpart", address=0x09999),
+                "04.json": graph("match-file-offset", address_space="file_offset"),
+                "05.json": graph("second-rom-ea-match"),
+                "06.json": graph("incomplete-address", address=None),
+                "07.json": {"trace_id": "missing-target-hash", "target_object": {"address_space": "rom_ea", "ea": 0x9000}, "call_ref": {}},
+            },
+        }
+        result = build_run_dossier(
+            target={"decoded_rom_sha256": "a" * 64},
+            catalogue=catalogue,
+            stages={"reader_trace": {"status": "available"}},
+            provider_results=[provider],
+        )
+
+        reconciliation = result["reader_trace_reconciliation"]
+        self.assertEqual(reconciliation["status"], "AVAILABLE")
+        self.assertEqual(reconciliation["row_count"], 7)
+        self.assertEqual(reconciliation["matched_record_count"], 3)
+        self.assertEqual(reconciliation["unmatched_record_count"], 4)
+        self.assertEqual(reconciliation["available_but_unattached_count"], 4)
+        self.assertEqual(reconciliation["summary"]["TARGET_ROM_HASH_MISMATCH"], 1)
+        self.assertEqual(reconciliation["summary"]["NO_SCANNER_COUNTERPART"], 1)
+        self.assertEqual(reconciliation["summary"]["ADDRESS_IDENTITY_INCOMPLETE"], 1)
+        self.assertEqual(reconciliation["summary"]["TARGET_ROM_IDENTITY_MISSING"], 1)
+
+        candidates = {row["candidate_id"]: row for row in result["candidate_evidence"]}
+        self.assertEqual(len(candidates[file_candidate["candidate_id"]]["reader_trace_evidence"]), 1)
+        self.assertEqual(len(candidates[rom_candidate["candidate_id"]]["reader_trace_evidence"]), 2)
+        self.assertFalse(candidates[rom_candidate["candidate_id"]]["reader_trace_evidence"][0]["is_target_proof"])
+        self.assertEqual(result["summary"]["reader_trace_row_count"], 7)
+        self.assertEqual(result["summary"]["reader_trace_available_but_unattached_count"], 4)
+
+    def test_reader_trace_never_joins_rom_ea_to_same_numeric_file_offset(self):
+        provider = {
+            "provider_id": "sh705x.reader_trace",
+            "availability_state": "available",
+            "evidence_class": "heuristic",
+            "source_paths": ["trace.json"],
+            "payload": {
+                "trace.json": {
+                    "schema_version": "sh705x-reader-trace-graph-v0.1",
+                    "trace_id": "rom-ea-only",
+                    "artifact": {"decoded_sha256": "a" * 64},
+                    "target_object": {"address_space": "rom_ea", "ea": 0x09000, "byte_extent": 8},
+                    "call_ref": {"call_pc": 0x22010},
+                }
+            },
+        }
+        result = build_run_dossier(
+            target={"decoded_rom_sha256": "a" * 64},
+            catalogue=self._catalogue(),
+            stages={},
+            provider_results=[provider],
+        )
+        record = result["reader_trace_reconciliation"]["records"][0]
+        self.assertEqual(record["join_status"], "ADDRESS_SPACE_MISMATCH")
+        self.assertEqual(record["candidate_ids"], [])
+        self.assertEqual(result["summary"]["reader_trace_matched_record_count"], 0)
+        self.assertEqual(result["candidate_evidence"][0]["reader_trace_evidence"], [])
+
     def test_corpus_lead_provider_unavailable_is_not_zero_matches(self):
         provider = {
             "provider_id": "sh705x.variant_metadata",
@@ -348,6 +442,76 @@ class ContextScanCompositionTests(unittest.TestCase):
         self.assertEqual(result["corpus_lead_reconciliation"]["status"], "SOURCE_UNAVAILABLE")
         self.assertEqual(result["corpus_lead_reconciliation"]["row_count"], 0)
         self.assertIn("does not match", result["corpus_lead_reconciliation"]["reason"])
+
+    def test_direct_reader_inventory_is_separate_from_calibration_candidates_and_axes(self):
+        catalogue = self._catalogue()
+        catalogue["direct_reader_candidates"] = [{
+            "candidate_id": "direct-read:test:0x09000",
+            "object_base": 0x09000,
+            "extent_bytes": 4,
+            "candidate_kind": "DIRECT_ROM_READ",
+            "is_target_proof": False,
+        }]
+        catalogue["direct_reader_observations"] = [{
+            "observation_id": "direct-observation:test",
+            "reader_pc": 0x22010,
+            "is_target_proof": False,
+        }]
+        catalogue["direct_reader_coverage"] = {
+            "direct_rom_read_candidate_count": 1,
+            "direct_rom_read_observation_count": 1,
+            "routine_omitted_by_budget": 0,
+        }
+        result = build_run_dossier(
+            target={"decoded_rom_sha256": "a" * 64},
+            catalogue=catalogue,
+            stages={"direct_reader_scan": {"status": "completed"}},
+        )
+        inventory = result["direct_reader_inventory"]
+        self.assertEqual(inventory["candidate_count"], 1)
+        self.assertEqual(inventory["observation_count"], 1)
+        self.assertTrue(inventory["evidence_policy"]["separate_from_helper_lookup_candidates"])
+        self.assertFalse(inventory["evidence_policy"]["added_to_calibration_candidate_evidence"])
+        self.assertFalse(inventory["evidence_policy"]["added_to_axes"])
+        self.assertEqual(result["summary"]["direct_reader_candidate_count"], 1)
+        self.assertEqual(result["summary"]["candidate_count"], 1)
+        self.assertEqual(len(result["candidate_evidence"]), 1)
+        self.assertNotEqual(result["candidate_evidence"][0]["candidate_id"], "direct-read:test:0x09000")
+
+    def test_direct_reader_audit_remains_a_separate_dossier_collection(self):
+        audit = {
+            "schema": "sh705x-audited-direct-reader-evidence-v1",
+            "status": "available",
+            "object_count": 1,
+            "reader_path_count": 1,
+            "objects": [{
+                "object_id": "WO90280-0x0F316",
+                "address_value": 0x0F316,
+                "end_exclusive_value": 0x0F31E,
+                "byte_extent": 8,
+                "is_target_proof": False,
+                "raw_rom_bytes_independently_redecoded": False,
+            }],
+            "reader_paths": [{"path_id": "AP-test", "is_target_proof": False}],
+            "regression_examples": [
+                {"object_id": "WO90203-0x10BAE", "start": 0x10BAE, "end_exclusive": 0x10BBE},
+                {"object_id": "WO90280-0x0F316", "start": 0x0F316, "end_exclusive": 0x0F31E},
+            ],
+            "promotion_performed": False,
+        }
+        result = build_run_dossier(
+            target={"decoded_rom_sha256": "a" * 64},
+            catalogue=self._catalogue(),
+            stages={},
+            direct_reader_audit=audit,
+        )
+        self.assertEqual(result["direct_reader_audit"], audit)
+        self.assertEqual(result["summary"]["direct_reader_audit_object_count"], 1)
+        self.assertEqual(result["summary"]["direct_reader_audit_path_count"], 1)
+        self.assertEqual(result["summary"]["direct_reader_audit_regression_example_count"], 2)
+        self.assertEqual(result["summary"]["candidate_count"], 1)
+        self.assertEqual(result["candidate_evidence"][0]["address"]["base"], 0x09000)
+        self.assertFalse(result["direct_reader_audit"]["promotion_performed"])
 
     def test_corpus_lead_provider_not_requested_preserves_minimal_dossier_shape(self):
         result = build_run_dossier(
