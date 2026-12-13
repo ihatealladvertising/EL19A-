@@ -1375,3 +1375,13 @@ This is durable archive storage, not yet independent-file extraction, repository
 **Lock released:** 2026-12-13 — both technical artifacts fetched from current main and checked before release. No ROM/LST/A2L/XML/workbook/Findings/tool path changed.
 
 **State:** UNLOCKED
+
+## 2026-12-13 — WO90278 extended selector-map / populated-bank reconciliation (V9)
+
+**Purpose:** LOCKED — bounded RECORD_ONLY continuation. Reconcile the full contiguous 13C1E/13C23 map span, every F2 writer/consumer, the selector-8 output, and the actual populated versus erased DAD6 row slots. No physical semantics or XML promotion.
+
+**Authorized paths:** CONTROL/INTEGRATION_STATUS.md (lock/release only), CONTROL/WO90278.md, and new EVIDENCE/EL19A_WO90278_EXTENDED_SELECTOR_MAP_AND_DAD6_POPULATED_BANK_V9.md.
+
+**Lock acquired:** refreshed main at `3a46086c18a2afcc944a8a59cea21053d6c18027`; prior gate was UNLOCKED. WO90278 remains IN_PROGRESS / RECORD_ONLY. No ROM/LST/A2L/XML/workbook/Findings/tool changes.
+
+**State:** LOCKED
