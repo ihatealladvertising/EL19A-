@@ -168,6 +168,30 @@ class Wo70076EvidenceProviderTests(unittest.TestCase):
         self.assertTrue(result.is_available())
         self.assertIn("valid_index.tsv", result.payload)
 
+    def test_variant_provider_preserves_every_generic_tsv_row(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "variant_rows.tsv"
+            path.write_text(
+                "address\\trole\\n"
+                "0x9000\\troot\\n"
+                "0x9010\\taxis\\n",
+                encoding="utf-8",
+            )
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            result = VariantProvider(
+                source_paths=[path],
+                expected_hashes={path.name: digest},
+            ).fetch()
+            self.assertEqual(result.availability_state, AVAILABLE)
+            payload = result.payload[path.name]
+            self.assertEqual(payload["row_count"], 2)
+            self.assertEqual(payload["rows"], [
+                {"address": "0x9000", "role": "root"},
+                {"address": "0x9010", "role": "axis"},
+            ])
+
     def test_variant_unavailable_missing_source(self):
         provider = VariantProvider(
             source_paths=[str(FIX / "does_not_exist.tsv")],
@@ -305,6 +329,30 @@ class Wo70076EvidenceProviderTests(unittest.TestCase):
         self.assertEqual(result.provider_id, "sh705x.reader_trace")
         self.assertEqual(result.evidence_class, EVIDENCE_CLASS_HEURISTIC)
         self.assertTrue(result.is_available())
+
+    def test_reader_trace_preserves_every_tsv_row(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "reader_rows.tsv"
+            path.write_text(
+                "call_pc\\ttarget\\n"
+                "0x1000\\t0x9000\\n"
+                "0x1002\\t0x9004\\n"
+                "0x1004\\t0x9008\\n"
+                "0x1006\\t0x900C\\n",
+                encoding="utf-8",
+            )
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            result = ReaderTraceProvider(
+                source_paths=[path],
+                expected_hashes={path.name: digest},
+            ).fetch()
+            self.assertEqual(result.availability_state, AVAILABLE)
+            payload = result.payload[path.name]
+            self.assertEqual(payload["row_count"], 4)
+            self.assertEqual(len(payload["rows"]), 4)
+            self.assertEqual(payload["rows"][3]["target"], "0x900C")
 
     def test_reader_trace_unavailable_hash_mismatch(self):
         provider = ReaderTraceProvider(
