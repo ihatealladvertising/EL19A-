@@ -78,7 +78,7 @@ def load_source(spec):
     for s0 in p["symbols"]:
         s=dict(s0)
         s["raw_data"]=extract_symbol_raw(s,p["record_layouts"],image,p["byte_order"],p["compu_methods"])
-        s["compu_method_details"]=p["compu_methods"].get(s.get("compu_method") or {})
+        s["compu_method_details"]=p["compu_methods"].get(s.get("compu_method") or "")
         s["compu_table_details"]=p["compu_tabs"].get(s.get("compu_tab_ref") or "")
         s["source_key"]=spec["key"]; s["evidence_class"]="cross_arch_donor"
         s["sh705x_compatible"]=False; s["is_target_proof"]=False
