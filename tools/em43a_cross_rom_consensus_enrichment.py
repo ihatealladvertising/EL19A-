@@ -19,7 +19,7 @@ JUKE_S19_SHA="a3bac2abaffd71fee628419903e9422116047d87663f41148c928668a6613352"
 JUKE_DECODED_SHA="4bcde3a7cab646917509beea312aa15eedfb23a59e1e5c43526eae9b0fa3fba0"
 
 def read_tsv(p):
-    with p.open(encoding="utf-8",newline="") as f: return list(csv.DictReader(f,delimiter="\\t"))
+    with p.open(encoding="utf-8",newline="") as f: return list(csv.DictReader(f,delimiter="\t"))
 
 def load_juke():
     ar=(ROOT/JUKE_A2L).read_bytes(); sr=(ROOT/JUKE_S19).read_bytes()
@@ -189,7 +189,7 @@ def main():
       "Exact target payload in both independent source-paired M4R images; shared M4R symbol and description; compatible dimensions/storage; identical M4R conversion signature; and a third exact target-payload match in the independent Juke SH7058 A2L/S19 pair. Conversion is promoted only if Juke independently declares the same formula and unit. Shape-only matches are never promoted.","",
       "Donor evidence remains is_target_proof=false. Runtime query/branch/consumer/endpoint proof is reported separately and is not inferred.","","## Promotions",""]
     for x in promoted: report.append(f"- {x['address']}: {x['symbol']}; conversion={x['conversion_promoted']}; exact target axis indexes M4R712={x['m4r_axis_exact_indices_712']}, M4R746={x['m4r_axis_exact_indices_746']}, Juke={x['juke_axis_exact_indices']}.")
-    (out/"EM43A_CROSS_ROM_CONSENSUS.md").write_text("\\n".join(report)+"\\n",encoding="utf-8")
+    (out/"EM43A_CROSS_ROM_CONSENSUS.md").write_text("\n".join(report)+"\n",encoding="utf-8")
     manifest={"schema":"em43a-cross-rom-consensus-v1","target_sha256":TARGET_SHA,
       "donors":[{"key":"M4R-712","role":"first_line_cross_arch_source_paired"},{"key":"M4R-746","role":"first_line_cross_arch_source_paired"},
        {"key":"JUKE-SH7058-06","role":"secondary_same_arch_source_paired","a2l_sha256":JUKE_A2L_SHA,
@@ -202,6 +202,6 @@ def main():
         "shape_only_promotion":False,"m4r_sources_kept_separate":True},"promoted":promoted,"outputs":{}}
     for f in sorted(out.iterdir()):
         if f.is_file() and f.name!="manifest.json": manifest["outputs"][f.name]={"bytes":f.stat().st_size,"sha256":sha(f.read_bytes())}
-    (out/"manifest.json").write_text(json.dumps(manifest,indent=2,sort_keys=True)+"\\n",encoding="utf-8")
+    (out/"manifest.json").write_text(json.dumps(manifest,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     print(json.dumps({"coverage":manifest["coverage"],"promoted":promoted,"out_dir":str(out)},indent=2,sort_keys=True))
 if __name__=="__main__": main()
