@@ -88,8 +88,11 @@ def load_juke():
     return meta,image,chars,axes,relational
 
 def convsig(r):
-    try: c=json.loads(r.get("donor_conversion") or "{}")
-    except Exception: c={}
+    c=r.get("donor_conversion") or {}
+    if isinstance(c,str):
+        try: c=json.loads(c)
+        except Exception: c={}
+    if not isinstance(c,dict): c={}
     if not c: return None
     return (str(c.get("raw_to_physical_formula")),str(c.get("unit")),
       round(float(c["scale"]),15) if c.get("scale") is not None else None,
@@ -196,7 +199,7 @@ def select_juke_l3_candidates(juke_rows, consensus):
         storage={x.get("donor_storage_type") for x in rows}
         if len(descriptions)!=1 or len(conversions)!=1 or len(dims)!=1 or len(storage)!=1:
             skipped.append({"address":address,"reason":"JUKE_DUPLICATE_DECLARATION_CONFLICT","symbols":[symbol]}); continue
-        dimension=json.loads(next(iter(dims)))
+        dval=next(iter(dims)); dimension=json.loads(dval) if isinstance(dval,str) else dval
         required={0,1} if len(dimension)>1 and dimension[1]>1 else {0}
         axis_by_index={}
         conflict=False
