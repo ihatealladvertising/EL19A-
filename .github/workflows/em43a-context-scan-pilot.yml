@@ -6,12 +6,15 @@ on:
     paths:
       - ".github/workflows/em43a-context-scan-pilot.yml"
       - "tools/context_aware_scantool.py"
+      - "tools/nissan_sh705x_address_aliases.py"
       - "tools/sh7058_cross_rom_scanner.py"
       - "tools/osiris_rom_inspector.py"
       - "tools/sh705x_discovery_v2.py"
       - "tools/sh705x_rom_loader.py"
       - "tools/romraider_ref_index.py"
       - "lib/romtool/**"
+      - "tests/**"
+      - "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
       - "EVIDENCE/EM43A.bin"
       - "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
       - "EVIDENCE/osiris/EM43A Back To Stock.OsirisROM.romdata.bin"
@@ -30,6 +33,11 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Run alias resolver regressions
+        run: |
+          python -m unittest discover -s tests -p "test_nissan_sh705x_workbench_aliases.py"
+          python -m unittest discover -s tests -p "test_context_aware_scantool.py"
+          python -m unittest discover -s tests -p "test_cross_rom_axis_reader.py"
       - name: Scan stock EM43A payload and compare tuned payload
         run: >
           python tools/context_aware_scantool.py
@@ -38,6 +46,7 @@ jobs:
           --profile SH7058
           --address-space file_offset
           --compare-rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --compare-address-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
       - name: Scan Osiris-tuned EM43A payload and compare stock payload
         run: >
           python tools/context_aware_scantool.py
@@ -45,7 +54,16 @@ jobs:
           --out-dir "out/em43a/tuned"
           --profile SH7058
           --address-space file_offset
+          --address-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
           --compare-rom "EVIDENCE/EM43A.bin"
+      - name: Verify alias-aware EM43A findings
+        run: >
+          python tests/verify_em43a_context_alias_scan.py
+          --stock-rom "EVIDENCE/EM43A.bin"
+          --tuned-rom "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin"
+          --alias-map "EVIDENCE/osiris/EM43A_RAM_ROM_ALIAS_MAP_2026-12-01.json"
+          --stock-out "out/em43a/stock"
+          --tuned-out "out/em43a/tuned"
       - name: Upload complete context-scan dossiers
         if: always()
         uses: actions/upload-artifact@v4
