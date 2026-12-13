@@ -443,6 +443,41 @@ class ContextScanCompositionTests(unittest.TestCase):
         self.assertEqual(result["corpus_lead_reconciliation"]["row_count"], 0)
         self.assertIn("does not match", result["corpus_lead_reconciliation"]["reason"])
 
+    def test_direct_reader_inventory_is_separate_from_calibration_candidates_and_axes(self):
+        catalogue = self._catalogue()
+        catalogue["direct_reader_candidates"] = [{
+            "candidate_id": "direct-read:test:0x09000",
+            "object_base": 0x09000,
+            "extent_bytes": 4,
+            "candidate_kind": "DIRECT_ROM_READ",
+            "is_target_proof": False,
+        }]
+        catalogue["direct_reader_observations"] = [{
+            "observation_id": "direct-observation:test",
+            "reader_pc": 0x22010,
+            "is_target_proof": False,
+        }]
+        catalogue["direct_reader_coverage"] = {
+            "direct_rom_read_candidate_count": 1,
+            "direct_rom_read_observation_count": 1,
+            "routine_omitted_by_budget": 0,
+        }
+        result = build_run_dossier(
+            target={"decoded_rom_sha256": "a" * 64},
+            catalogue=catalogue,
+            stages={"direct_reader_scan": {"status": "completed"}},
+        )
+        inventory = result["direct_reader_inventory"]
+        self.assertEqual(inventory["candidate_count"], 1)
+        self.assertEqual(inventory["observation_count"], 1)
+        self.assertTrue(inventory["evidence_policy"]["separate_from_helper_lookup_candidates"])
+        self.assertFalse(inventory["evidence_policy"]["added_to_calibration_candidate_evidence"])
+        self.assertFalse(inventory["evidence_policy"]["added_to_axes"])
+        self.assertEqual(result["summary"]["direct_reader_candidate_count"], 1)
+        self.assertEqual(result["summary"]["candidate_count"], 1)
+        self.assertEqual(len(result["candidate_evidence"]), 1)
+        self.assertNotEqual(result["candidate_evidence"][0]["candidate_id"], "direct-read:test:0x09000")
+
     def test_direct_reader_audit_remains_a_separate_dossier_collection(self):
         audit = {
             "schema": "sh705x-audited-direct-reader-evidence-v1",
