@@ -1385,3 +1385,15 @@ This is durable archive storage, not yet independent-file extraction, repository
 **Lock acquired:** refreshed main at `3a46086c18a2afcc944a8a59cea21053d6c18027`; prior gate was UNLOCKED. WO90278 remains IN_PROGRESS / RECORD_ONLY. No ROM/LST/A2L/XML/workbook/Findings/tool changes.
 
 **State:** LOCKED
+
+## 2026-12-13 — WO90278 extended selector map / 256-slot bank V9 released
+
+**Purpose:** UNLOCKED — V9 additive RECORD_ONLY report and WO checkpoint committed and remotely read back. Technical commit `31044e39b946ddb6c951e231ee35c2ecc5659070` changed exactly two authorized paths: `CONTROL/WO90278.md` and `EVIDENCE/EL19A_WO90278_EXTENDED_SELECTOR_MAP_AND_DAD6_256_SLOT_BANK_V9.md`.
+
+**Readback:** WO blob `faabd97893b2db165244c84ea606c5a9eba12009`; V9 report blob `0a12b3c4bb742c358b0dd54329401cd7bbf4c03a`. Verified the 256-slot / 8 KiB row bank, four 256-byte map windows and their 25-value output set (max 255), ROM row occupancy counts, and the Path A first-status-7 seed closure. Path B first-use state remains unresolved; no physical semantics promoted.
+
+**Concurrent main updates preserved:** the SH7058 cross-ROM scan export updates present on current main were retained as the parent; no overlapping WO90278 technical paths were changed.
+
+**Lock released:** 2026-12-13 — both technical artifacts fetched from current main and checked before release. No ROM/LST/A2L/XML/workbook/Findings/tool path changed.
+
+**State:** UNLOCKED
