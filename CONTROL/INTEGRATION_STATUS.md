@@ -1250,3 +1250,17 @@ This is durable archive storage, not yet independent-file extraction, repository
 **Lock acquired:** refreshed `main` at `db65061d7e308ecbcf072b9c7855ff1b5a94d42e`; prior gate was UNLOCKED. V3 will explicitly supersede the V2 claim that selector-zero row DAB6 is consumed by the DAD6 reader. First-use RAM state remains unresolved.
 
 **State:** LOCKED
+
+## 2026-12-13 — WO90278 selector-zero / startup-order correction released
+
+**Integrator:** ChatGPT — WO90278, following Gemini's selector-state lead.
+
+**Purpose:** UNLOCKED — V3 correction committed and remotely read back. Technical commit `380cf27729a4e942ea3cc768527603f72d488a23` changed exactly two authorized paths: `CONTROL/WO90278.md` and `EVIDENCE/EL19A_WO90278_SELECTOR_ZERO_GATE_AND_STARTUP_ORDER_V3.md`.
+
+**Readback:** WO90278 blob `e5d3ae1490798616a31d2b79a316cc6e4ef152d9`; V3 evidence blob `7be96e68ee13795ec0ae3e3c07395dce014e571b`. V3 withdraws the V2 selector-zero-consumption claim, records the caller guard and four active DAD6 rows (selectors 1–4), traces the status-10/status-11 distinction, and records the early ATU0 setup before the later RAM fill. First-use RAM and selector maximum remain unresolved; no physical semantics promoted.
+
+**Concurrent main update preserved:** commit `afeacc52e348bec685163350e41322b53b52e07e` added SH7058 cross-ROM scan exports after lock acquisition. It did not overlap WO90278 paths and was preserved as the technical commit's parent.
+
+**Lock released:** 2026-12-13 — both technical artifacts fetched back from current main; no ROM/LST/A2L/XML/workbook/Findings/tool files changed.
+
+**State:** UNLOCKED
