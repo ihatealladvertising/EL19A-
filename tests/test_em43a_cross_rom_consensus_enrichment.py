@@ -339,7 +339,7 @@ class ConsensusTests(unittest.TestCase):
             evidence_path = td / "evidence.jsonl.gz"
             evidence = {"candidate": {"base_hex": "0x000010"}, "verified_axis1": [], "verified_axis2": []}
             with gzip.open(evidence_path, "wt", encoding="utf-8") as f:
-                f.write(json.dumps(evidence) + "\\n")
+                f.write(json.dumps(evidence) + "\n")
             cat = {"candidates": [{
                 "base_hex": "0x000010",
                 "geometry_variants": [{
@@ -382,7 +382,7 @@ class ConsensusTests(unittest.TestCase):
             xml_path.write_text('<roms><rom><romid><xmlid>RAW</xmlid></romid></rom></roms>', encoding="utf-8")
             evidence_path = td / "evidence.jsonl.gz"
             with gzip.open(evidence_path, "wt", encoding="utf-8") as f:
-                f.write(json.dumps({"candidate": {"base_hex": "0x000010"}, "verified_axis1": [], "verified_axis2": []}) + "\\n")
+                f.write(json.dumps({"candidate": {"base_hex": "0x000010"}, "verified_axis1": [], "verified_axis2": []}) + "\n")
             cat = {"candidates": [{"base_hex": "0x000010", "geometry_variants": [{
                 "dim1": 16, "dim2": 1, "element_type": "uint16", "element_width_bytes": 2,
                 "byte_length": 32, "payload_sha256": sha(bytes(rom[0x10:0x30])),
