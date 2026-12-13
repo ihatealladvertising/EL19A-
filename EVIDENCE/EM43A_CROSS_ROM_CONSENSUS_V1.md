@@ -96,3 +96,10 @@ All donor-derived facts remain is_target_proof=false. No target query producer, 
 - Juke L3 promotion TSV: SHA-256 65073c92dcbb94ca3b8dfa88906762a234b97d40fe5dae1d240d7aef7b6ff3a1.
 
 **Disposition:** review the 42 provisional entries (22 L3 + 20 L4), keep the 34 ambiguous/overlap M4R placements and 19 held Juke exact matches visible, and expand donors only where source-paired independent evidence exists. Do not require exhaustive endpoint traces for every definition object.
+
+
+## Provenance audit correction — 2026-12-13
+
+The L4 source attribution was tightened after review: only M4R-712 and M4R-746 appear in an L4 claim's establishing sources array. Juke is recorded separately and only counts as same-symbol corroboration when the symbol identity also matches. An exact Juke payload under a different symbol is retained as a candidate-level alternative, not support for the L4 claim. This does not change the L4 gate or make Juke a third vote.
+
+Verified by EM43A workflow run 49070547589 (SUCCESS), tested commit ebc778b6895f2d695409796187eb34c42f3df323. Artifact ID 16657507433; ZIP SHA-256 ccf8cb4cf3ad20def2040b774b064ce34d56884907356005aef7c97820982908. Consensus TSV SHA-256 b584304bd2320b178f36148662c23e1ab2f123bcf636637f426fcb69f138454b. Consensus XML SHA-256 e21b1b620371c217d6a4845cf25df011d4285079d001de2d662d02fd301342b0.
