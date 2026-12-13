@@ -360,6 +360,55 @@ jobs:
         run: |
           python3 -m py_compile lib/romtool/processors/sh705x.py lib/romtool/processors/sh705x_cfg.py lib/romtool/processors/sh705x_direct.py lib/romtool/evidence/direct_reader_audit_provider.py tests/test_sh705x_cfg_call_enumeration.py tests/test_sh705x_memory_access_events.py tests/test_sh705x_direct_rom_reads.py tests/test_direct_reader_audit_provider.py tests/test_sh705x_direct_reader_catalogue.py
           python3 -m unittest -v tests/test_sh705x_cfg_call_enumeration.py tests/test_sh705x_memory_access_events.py tests/test_sh705x_direct_rom_reads.py tests/test_direct_reader_audit_provider.py tests/test_sh705x_direct_reader_catalogue.py
+      - name: Run pinned EL19A front-door reader-trace reconciliation
+        run: |
+          set -euo pipefail
+          OUT="${RUNNER_TEMP}/el19a-frontdoor-reader-trace"
+          python3 tools/context_aware_scantool.py \
+            --rom "VERSA f501.bin" \
+            --root . \
+            --out-dir "$OUT" \
+            --profile SH7058 \
+            --reader-source "EVIDENCE/READER_TRACE_V0_2/EL19A_F501_0F10E.reader_trace.v0_2.json" \
+            --reader-source "EVIDENCE/READER_TRACE_V0_2/EL19A_F501_10F8A.reader_trace.v0_2.json"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          dossier = json.loads(Path("${RUNNER_TEMP}/el19a-frontdoor-reader-trace/evidence_dossier.json").read_text(encoding="utf-8"))
+          expected_sha = "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+          assert dossier["target"]["decoded_rom_sha256"] == expected_sha, dossier["target"]
+          reconciliation = dossier["reader_trace_reconciliation"]
+          assert reconciliation["status"] == "AVAILABLE", reconciliation
+          assert reconciliation["row_count"] == 2, reconciliation
+          assert reconciliation["matched_record_count"] + reconciliation["unmatched_record_count"] == 2, reconciliation
+          assert reconciliation["available_but_unattached_count"] == reconciliation["unmatched_record_count"], reconciliation
+          assert {row["trace_id"] for row in reconciliation["records"]} == {
+              "trace:EL19A:f501:0x0F10E:call-0x85B2E:v0.1",
+              "trace:EL19A:f501:0x10F8A:call-0x648D8:v0.1",
+          }, reconciliation["records"]
+          assert all(row["address_space"] == "rom_ea" for row in reconciliation["records"]), reconciliation["records"]
+          assert all(row["is_target_proof"] is False for row in reconciliation["records"]), reconciliation["records"]
+          summary = {
+              "target_rom_sha256": expected_sha,
+              "candidate_count": dossier["summary"]["candidate_count"],
+              "reader_trace_rows": reconciliation["row_count"],
+              "matched_records": reconciliation["matched_record_count"],
+              "unmatched_records": reconciliation["unmatched_record_count"],
+              "available_but_unattached": reconciliation["available_but_unattached_count"],
+              "join_reasons": reconciliation["summary"],
+              "address_space_policy": reconciliation["evidence_policy"],
+          }
+          print(json.dumps(summary, indent=2, sort_keys=True))
+          PY
+      - name: Upload pinned EL19A front-door reader-trace dossier
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-frontdoor-reader-trace-dossier-${{ github.sha }}
+          path: ${{ runner.temp }}/el19a-frontdoor-reader-trace/
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Run pinned EL19A sweep-to-scanner corpus integration
         env:
           PYTHONPATH: tools
