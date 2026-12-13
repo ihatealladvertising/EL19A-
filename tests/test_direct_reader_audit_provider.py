@@ -18,8 +18,8 @@ class DirectReaderAuditProviderTests(unittest.TestCase):
     def test_crlf_worktree_is_accepted_only_when_lf_normalization_matches_exact_git_blob(self):
         import tempfile
 
-        original = b"address\\trole\\n0x9000\\troot\\n0x9010\\taxis\\n"
-        crlf = original.replace(b"\\n", b"\\r\\n")
+        original = b"address\trole\n0x9000\troot\n0x9010\taxis\n"
+        crlf = original.replace(b"\n", b"\r\n")
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "pinned.tsv"
             path.write_bytes(crlf)
