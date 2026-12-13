@@ -253,6 +253,10 @@ def build_xml(path,candidates,rom,axes_by_id):
             excluded.append({"address":c["base_hex"],"reason":"2D_OBJECT_WITHOUT_TWO_UNIQUE_VERIFIED_AXIS_VECTORS"}); continue
         if len(v1)>1 or len(v2)>1:
             excluded.append({"address":c["base_hex"],"reason":"MULTIPLE_AXIS_VARIANTS_NO_UNIQUE_XML_AXIS"}); continue
+        if v1 and int(v1[0]["count"])!=int(g["dim1"]):
+            excluded.append({"address":c["base_hex"],"reason":"AXIS1_POINT_COUNT_DIFFERS_FROM_TABLE_GEOMETRY"}); continue
+        if v2 and int(v2[0]["count"])!=int(g["dim2"]):
+            excluded.append({"address":c["base_hex"],"reason":"AXIS2_POINT_COUNT_DIFFERS_FROM_TABLE_GEOMETRY"}); continue
         dtype=g["element_type"]; name=f"RAW_{c['base_hex'][2:]}_{dims[0]}x{dims[1]}_{dtype.upper()}"
         attrs={"name":name,"category":"[Provisional / Structural Only]","type":"3D" if two else "1D",
                "scaling":"EM43A_Raw_Identity","storageaddress":c["base_hex"],
@@ -391,7 +395,7 @@ def main():
         m={k:strong[k].get(int(c["base"]),[]) for k in ("M4R-712","M4R-746")}
         evidence_rows.append({"target":{"rom_sha256":TARGET_SHA,"fid":"6CMCAZNP2","cpu":"SH705822N",
           "address_space":"file_offset_equals_ROM_EA_for_flat_pinned_image"},
-          "candidate":c,"verified_geometry":candidate_evidence[c["candidate_id"]]["geometry"],
+          "candidate":c,"verified_geometry":{k:v for k,v in candidate_evidence[c["candidate_id"]]["geometry"].items() if k!="raw"},
           "verified_axis1":candidate_evidence[c["candidate_id"]]["axis1"],
           "verified_axis2":candidate_evidence[c["candidate_id"]]["axis2"],
           "target_code_trace":candidate_evidence[c["candidate_id"]]["trace"],
