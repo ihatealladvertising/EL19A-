@@ -1162,3 +1162,15 @@ The earlier addendum saying the original Stage 4 bundle was unavailable in the r
 - ZIP central directory valid with 17 members under `stage4_rebuild_context_v2/`, including graph/matrix builders, tests, matrices and generated graph outputs.
 
 This is durable archive storage, not yet independent-file extraction, repository source integration, or a new end-to-end main-branch workflow run. The 102,560-node / 95,744-edge Stage 4 checkpoint and MCT-02 unresolved boundary remain as previously reported. WO90284 remains IN_PROGRESS; V6 A2L source-local partial integration is unchanged. No ROM/LST/A2L/calibration XML/Findings/workbook/tune values changed.
+
+## 2026-12-13 — WO90271 bounded 2×2 payload-matrix reconciliation
+
+**Integrator:** ChatGPT — WO90271 / existing four-image Twin Matrix evidence reconciliation.
+
+**Purpose:** LOCKED — one bounded RECORD_ONLY increment using the already checked-in V22 raw-axis/Twin Matrix register and cross-ROM payload-contract table. The new CFG/direct-reader/query-sink exports named in the current task are not present at their specified paths on `main` or in the available Library, so this increment is limited to facts reproducible from existing checked-in evidence. No raw ROM disassembly.
+
+**Authorized paths:** `CONTROL/INTEGRATION_STATUS.md` (lock/release record only), `CONTROL/WO90271.md`, and `EVIDENCE/EL19A_MR18_MR20_SIGNAL_PATH_ATLAS_V1.md`. No child-WO, register-TSV, ROM, LST, A2L, XML/V22, Findings, scanner/tool or calibration path is authorized in this increment.
+
+**Lock acquired:** refreshed `main` at `92971371e0f133370be7f8ab99cbccfcd9617274`; prior publication state is UNLOCKED and no later LOCKED entry is present. Only the three paths above may be changed; both technical artifacts will be read back before release.
+
+**State:** LOCKED
