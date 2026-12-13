@@ -165,3 +165,8 @@ The live direct-reader engine is available only through the explicit `--direct-r
 The optional `--include-pinned-direct-reader-audit` flag imports the existing WO70090 EL19A Stage-16 listing-derived object register and access paths using their fixed Git blob SHA-1 pins and target ROM identity. The objects, paths, 0x10BAE and 0x0F316 regression records, and their unresolved boundaries remain a separate dossier collection with `is_target_proof=false`; they are not used to populate live scan candidates or axes.
 
 These separate paths respect WO90282 and do not replace the active WO90258 target-reader/sink investigation. Donor index equality and cross-ROM axis matches that carry only a hexadecimal address remain separate unresolved work.
+
+
+### Pinned TSV handling on CRLF worktrees
+
+The existing WO70090 direct-reader audit importer supports `core.autocrlf=true` worktrees without weakening its pins. It accepts CRLF line endings only if CRLF-to-LF normalization reproduces the exact expected Git blob SHA-1. The dossier records the worktree hash, verified Git blob hash, and normalization flag. Mixed/lone-CR endings or any content change still fail the pin.
