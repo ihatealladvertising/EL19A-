@@ -45,7 +45,7 @@ All 1TV1B, V6, DAMOS, MR20 and M4R names/scales/units/axes remain DONOR_HYPOTHES
 
 ## Unmet parent acceptance
 1. EL19A/EL13A × BB13D/9AH3E 2×2 semantic twin matrix is not complete.
-2. The 114 table-root / 99 active-axis census, 84/99 overlap, 45/99 all-six check and proposed shared-query groups have not been independently reproduced in this checkpoint.
+2. The 114-record raw-axis/differing-root census, 84/99 at-least-one-MR20 and 45/99 all-six exact-payload checks are now reproduced in the 2026-12-13 payload-only checkpoint. The per-image producer/reader/query/consumer evidence and proposed shared-query groups remain unresolved.
 3. Per-image MR20 SH-2 reader/query/sink traces remain outstanding; exact payload matches do not prove code semantics.
 4. Hardware boundaries remain open: ADC mux/reference/trigger/pin; CKP/CMP capture/decoder; injector/coil timer channel/clock/polarity/PFC/pin; ETC motor driver/PWM/pin; IVT command and measured cam feedback.
 5. Qashqai source archive identity and both 14ME6B source ZIP hashes remain unresolved.
@@ -84,3 +84,55 @@ Literal offset lookalikes were checked against their actual bases: `+0xE3` uses 
 The writer census is still open: the separate unresolved snapshots preserve 252 EADICT indexed-store candidates and 397 WO65118 indexed store sites labelled with base `FFFF2F00`; these populations are not additive. The B-family sites examined in the report resolve to other offsets. Do not claim global writer exclusion.
 
 For `FFFF3348`, the explicit `FFFF2F00+0x448` accesses remain the two reads and one write in `sub_35F38`; the other `0x448` references use `FFFF1054`. Its initialization and unmodeled dynamic/copy writers remain unresolved. Full bounded audit: `EVIDENCE/EL19A_WO90271_SERVICE_SOURCE_WRITER_AUDIT_V1.md`. RECORD_ONLY; no physical VSS/odometer label or cadence is asserted.
+
+## 2×2 Twin Matrix — payload-only reconciliation (2026-12-13)
+
+**Disposition:** RECORD_ONLY; parent and child WOs remain IN_PROGRESS. This additive checkpoint verifies the existing four-image byte comparisons, the 292-row payload-pattern table and the V22 114/99 raw-axis census. It is not a semantic Twin Matrix closure.
+
+### Four primary images and byte-level pair results
+
+The four matrix identities are kept separate by application and decoded SHA:
+
+| Role | Application / image | Decoded SHA-256 | Raw FID | CPU |
+|---|---|---|---|---|
+| MR18 MT | EL19A / VERSA f501.bin | `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a` | `8CMCKRN5` @ `0x13A98` | SH705822N |
+| MR18 CVT | EL13A / 23710-EL13A-08-C11-MR18DE-CVT.bin | `50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a` | not recorded in current identity register | SH705822N |
+| MR20 MT | BB13D / dat.zip member 23710BB13D.dat | `bdddc14bc93bd411279b8dc3372a16acd7d2645786b56c6245d9bedc8a1f1c16` | `2TRKHB4N6` @ `0x15534` | SH705828N |
+| MR20 CVT | 9AH3E / dat.zip member 237109AH3E.dat | `c10df3d208a163d063b963937adf296f10647cd3754042abe91aa59800296aa7` | `2TRKHB4N6` @ `0x15534` | SH705828N |
+
+BB13D and 9AH3E retain separate member SHA-256 values despite sharing a container and raw FID. The parent work-order checkpoint records their distinct member and container hashes.
+
+- EL19A vs EL13A: 3,708 differing bytes / 952 runs in `0x08200–0x12E37`; identical suffix from `0x12E38`.
+- BB13D vs 9AH3E: 19,028 differing bytes / 4,069 runs in `0x08200–0x14691`; identical suffix from `0x14692`.
+
+The 292-row cross-ROM comparison records five payload classes: 65 `4WAY_CONSERVED`, 63 `ASYMMETRIC_CVT_OR_MT_OVERLAP`, 42 `MR20_CONSERVED_MR20_SPECIFIC`, 101 `MR20_PAIR_ONLY_DIFF`, and 21 `MT_CVT_DRIVEABILITY_EL13A_9AH3E`. These are table labels for byte/payload comparison patterns only; they do not prove functional or drivetrain-specific behavior.
+
+### V22 raw-axis census and the 15 EL13A-differing records
+
+The checked-in matrix TSV has 99 active raw-axis rows (all at least 8 bytes) and 15 additional EL19A-vs-EL13A differing records. Recounting the 99 axis rows yields 84 with an exact payload hit in at least one of six MR20 images, 45 with hits in all six, and 15 with no hit. The six-image offsets remain serialized in the source TSV.
+
+| EL19A address | Extent | Parent-root/axis reference in source TSV | MR20 hit count | 8W83B same |
+|---|---:|---|---:|---|
+| `0x0AFF2` | 16 B | `0x0E5C8 (4 B)` | 6 | no |
+| `0x0B012` | 256 B | `0x0E0E2 (16 B)` | 0 | no |
+| `0x0B112` | 256 B | `0x0E0E2 (16 B)` | 0 | no |
+| `0x0B212` | 256 B | `0x0E0E2 (16 B)` | 0 | no |
+| `0x0B756` | 128 B | `0x0FD3C (16 B)` | 0 | no |
+| `0x0C0D6` | 512 B | `0x0FB02 (32 B); 0x0FBF0 (32 B)` | 0 | no |
+| `0x0D456` | 512 B | `0x1133A (32 B)` | 0 | no |
+| `0x0F0C2` | 8 B | `0x0E3B3 (8 B)` | 6 | no |
+| `0x0F276` | 8 B | `0x0E2C1 (8 B)` | 6 | no |
+| `0x0F326` | 8 B | `0x0E2C1 (8 B)` | 6 | yes |
+| `0x10286` | 32 B | `0x1072C (32 B)` | 0 | no |
+| `0x10BC8` | 16 B | `0x10BD8 (16 B)` | 0 | no |
+| `0x121C4` | 512 B | `0x12E18 (32 B)` | 0 | no |
+| `0x0D656` | 512 B | `0x1133A (32 B)` | 0 | no |
+| `0x123C4` | 512 B | `0x12E18 (32 B)` | 0 | no |
+
+The source field is `parent_roots_or_axes`; the report preserves it without assigning a new relationship meaning. Only `0x0F326` has `8W83B_same=True` among these 15 records.
+
+### Semantic boundary
+
+Payload equivalence, difference ranges and pattern classes are not sufficient to identify functional contracts. Exact query-RAM producers, reader callsites/arguments, transforms, branch gates and consumers are still required per image. The specific CFG/query-sink/direct-reader exports named for this task were not found on the current main tree or in the available Library; they remain missing inputs rather than assumed facts. Donor associations remain `is_target_proof=false` unless separately proven against the particular image's own SH-2 path.
+
+No raw ROM disassembly was performed and no calibration, ROM, LST, A2L, XML/V22, Findings, scanner/tool or child-WO artifact was modified.
