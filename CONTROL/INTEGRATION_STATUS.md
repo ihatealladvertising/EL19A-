@@ -1365,3 +1365,13 @@ This is durable archive storage, not yet independent-file extraction, repository
 **Lock acquired:** refreshed main at `c6088fd15e46d1ec998c7f9f06a31b7be4515df7`; prior gate was UNLOCKED. WO90278 remains IN_PROGRESS / RECORD_ONLY. No ROM/LST/A2L/XML/workbook/Findings/tool changes.
 
 **State:** LOCKED
+
+## 2026-12-13 — WO90278 normal-path mask / F2 seed V8 released
+
+**Purpose:** UNLOCKED — V8 additive RECORD_ONLY report and WO checkpoint committed and remotely read back. Technical commit `dda165dafe6acb89df27c033572fdd00ceec6326` changed exactly two authorized paths: `CONTROL/WO90278.md` and `EVIDENCE/EL19A_WO90278_NORMAL_PATH_MASK_AND_F2_SEED_CHAIN_V8.md`.
+
+**Readback:** WO blob `a7021d34de2a6f38f328add9735af993bdf7209a`; V8 report blob `e39a63d028fb4856f237ea3179a411c76149112c`. Verified Path A reset-mask ordering and post-fill RAM values; the first ATU02 reset of FFFF1132; FFFF1101's ten handler-only xref accesses; ATU12's bounded F2/C4 seed from `0x13C1E`; and the still-unresolved order between that seed and the ATU02 status-0B F2 consumer. No maximum selector or physical semantics promoted.
+
+**Lock released:** 2026-12-13 — both technical artifacts fetched from current main and checked before release. No ROM/LST/A2L/XML/workbook/Findings/tool path changed.
+
+**State:** UNLOCKED
