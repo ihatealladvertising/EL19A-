@@ -1321,3 +1321,15 @@ This is durable archive storage, not yet independent-file extraction, repository
 **Lock acquired:** refreshed main at `891d6eab62b9edcd47a23b28d8b67d4f0cf80945`; prior gate was UNLOCKED. WO90278 remains IN_PROGRESS / RECORD_ONLY. No ROM/LST/A2L/XML/workbook/Findings/tool modifications.
 
 **State:** LOCKED
+
+## 2026-12-13 — WO90278 ATU31 counter first-use / startup-arm V6 released
+
+**Purpose:** UNLOCKED — additive V6 RECORD_ONLY report and WO checkpoint committed and remotely read back. Technical commit `7648da35dc366abd1cd50704ef2c80911f54ab94` changed exactly two authorized paths: `CONTROL/WO90278.md` and `EVIDENCE/EL19A_WO90278_ATU31_COUNTER_FIRST_USE_AND_STARTUP_ARM_V6.md`.
+
+**Readback:** WO blob `da396c6076758f32da9cdfc0aa1729eb16c47e3a`; V6 report blob `e78aa192115702421c89c612fa405115a6819f50`. Verified the ATU-II/ATU0 setup-before-wait chain, raw opcode checks, FFFFB62A equation, three corrected-xref accesses (one read/two handler writes), the distinct FFFFB618 adjacent-field writes, and the retained first-use uncertainty. WO90278 remains IN_PROGRESS / RECORD_ONLY; no selector maximum or physical semantics promoted.
+
+**Concurrent main update preserved:** commit `ebf3934818faa5cb0fd7938a7b7948ce74878482` updated the SH7058 cross-ROM scan export manifest and reconciliation summaries after lock acquisition. It was preserved as the parent of the V6 technical commit; no overlapping WO90278 paths were changed.
+
+**Lock released:** 2026-12-13 — both technical artifacts fetched from current main and checked before release. No ROM/LST/A2L/XML/workbook/Findings/tool path changed.
+
+**State:** UNLOCKED
