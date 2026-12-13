@@ -49,6 +49,41 @@ class ConsensusTests(unittest.TestCase):
         )
 
 
+
+    def test_juke_different_symbol_is_not_attributed_as_l4_identity_support(self):
+        m712 = donor_row("m4r_symbol")
+        m746 = donor_row("m4r_symbol")
+        juke = donor_row("unrelated_juke_symbol")
+        juke["target_distinct_byte_values"] = 8
+        rows = build_consensus([m712], [m746], [juke])
+        claim = rows[0]["l4_claims"][0]
+        self.assertEqual(claim["sources"], ["M4R-712", "M4R-746"])
+        self.assertEqual(claim["juke_exact_symbols"], [])
+        self.assertEqual(
+            claim["juke_candidate_exact_other_symbols"],
+            ["unrelated_juke_symbol"],
+        )
+        self.assertEqual(
+            claim["juke_corroboration"],
+            "OTHER_SYMBOL_EXACT_MATCH_NOT_IDENTITY",
+        )
+        self.assertFalse(claim["juke_conversion_agreement"])
+
+    def test_juke_same_symbol_exact_match_is_recorded_as_secondary_corroboration(self):
+        m712 = donor_row("shared_symbol")
+        m746 = donor_row("shared_symbol")
+        juke = donor_row("shared_symbol")
+        juke["target_distinct_byte_values"] = 8
+        rows = build_consensus([m712], [m746], [juke])
+        claim = rows[0]["l4_claims"][0]
+        self.assertEqual(claim["sources"], ["M4R-712", "M4R-746"])
+        self.assertEqual(claim["juke_exact_symbols"], ["shared_symbol"])
+        self.assertTrue(claim["juke_conversion_agreement"])
+        self.assertEqual(
+            claim["juke_corroboration"],
+            "SAME_SYMBOL_EXACT_PAYLOAD_AND_CONVERSION",
+        )
+
     def test_juke_exact_high_diversity_match_is_included_as_secondary_evidence(self):
         row = donor_row("juke_symbol")
         row["target_distinct_byte_values"] = 4
