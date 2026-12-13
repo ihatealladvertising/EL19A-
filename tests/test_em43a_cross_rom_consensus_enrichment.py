@@ -45,6 +45,23 @@ class ConsensusTests(unittest.TestCase):
             "NO_STRONG_JUKE_MATCH; NOT_A_CONTRADICTION",
         )
 
+
+    def test_juke_exact_high_diversity_match_is_included_as_secondary_evidence(self):
+        row = donor_row("juke_symbol")
+        row["target_distinct_byte_values"] = 4
+        row["strong_donor_correlation"] = True
+        rows = build_consensus([], [], [row])
+        self.assertEqual(rows[0]["juke_strong_symbols"], ["juke_symbol"])
+        self.assertEqual(rows[0]["status"], "DONOR_CORRELATED")
+
+    def test_juke_low_entropy_exact_match_is_not_strong_semantic_evidence(self):
+        row = donor_row("flat_juke_symbol")
+        row["target_distinct_byte_values"] = 1
+        row["strong_donor_correlation"] = True
+        rows = build_consensus([], [], [row])
+        self.assertEqual(rows[0]["juke_strong_symbols"], [])
+        self.assertEqual(rows[0]["status"], "NO_STRONG_CORRELATION")
+
     def test_one_m4r_source_is_not_l4(self):
         rows = build_consensus([donor_row()], [], [])
         self.assertEqual(rows[0]["status"], "DONOR_CORRELATED")
