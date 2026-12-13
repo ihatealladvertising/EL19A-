@@ -30,7 +30,17 @@ def extract_juke_symbol_raw(symbol, record_layouts, image, byte_order, compu_met
     if address is None: return None
     if isinstance(address,str): address=int(address,16)
     decoder_symbol["address"]=BASE_ADDR+int(address)
-    return extract_symbol_raw(decoder_symbol,record_layouts,image,byte_order,compu_methods)
+    # The Juke A2L has a malformed/combined RECORD_LAYOUT parse for
+    # REC_AXIS_UBYTE and REC_AXIS_UWORD. Restore the explicit datatype from
+    # the AXIS_PTS layout identifier rather than leaving AXIS_PTS values null.
+    layouts=dict(record_layouts)
+    layout_name=decoder_symbol.get("record_layout") or ""
+    if decoder_symbol.get("record_kind")=="AXIS_PTS" and layout_name not in layouts:
+        if layout_name.startswith("REC_AXIS_"):
+            dtype=layout_name[len("REC_AXIS_"):]
+            layouts[layout_name]={"name":layout_name,"axis_x_datatype":dtype,"axis_y_datatype":None,
+                "fnc_datatype":None,"fallback_reason":"datatype recovered from explicit AXIS_PTS RECORD_LAYOUT name"}
+    return extract_symbol_raw(decoder_symbol,layouts,image,byte_order,compu_methods)
 
 
 def load_juke():
