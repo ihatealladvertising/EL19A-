@@ -203,7 +203,7 @@ def select_juke_l3_candidates(juke_rows, consensus):
         if len(descriptions)!=1 or len(conversions)!=1 or len(dims)!=1 or len(storage)!=1:
             skipped.append({"address":address,"reason":"JUKE_DUPLICATE_DECLARATION_CONFLICT","symbols":[symbol]}); continue
         dimension=list(next(iter(dims)))
-        required={0,1} if len(dimension)>1 and dimension[1]>1 else {0}
+        required={0,1} if len(dimension)>1 and dimension[1]>1 else set()
         axis_by_index={}
         conflict=False
         for row in rows:
@@ -221,9 +221,10 @@ def select_juke_l3_candidates(juke_rows, consensus):
                         axis_by_index[idx]=comp
         if conflict:
             skipped.append({"address":address,"reason":"JUKE_AXIS_LINK_CONFLICT","symbol":symbol}); continue
-        if not required.issubset(axis_by_index):
+        if required and not required.issubset(axis_by_index):
             skipped.append({"address":address,"reason":"EXACT_TARGET_AXIS_LINKS_INCOMPLETE","symbol":symbol,
                             "required_axis_indexes":sorted(required),"found_axis_indexes":sorted(axis_by_index)}); continue
+        included_axis_indexes=sorted(axis_by_index) if not required else sorted(required)
         row=rows[0]
         m4r=consensus_ix.get(address,{})
         selected.append({
@@ -231,7 +232,8 @@ def select_juke_l3_candidates(juke_rows, consensus):
             "dimensions":dimension,"storage":next(iter(storage)),
             "conversion_signature":next(iter(conversions)),
             "conversion_promoted":next(iter(conversions)) is not None,
-            "axis_info":[{"axis_index":idx,**axis_by_index[idx]} for idx in sorted(required)],
+            "axis_info":[{"axis_index":idx,**axis_by_index[idx]} for idx in included_axis_indexes],
+            "axis_basis":"EXACT_TARGET_AXIS_LINK" if included_axis_indexes else "NO_EXACT_AXIS_LINK_RAW_INDEX",
             "target_payload_sha256":row.get("target_payload_sha256"),
             "donor_payload_sha256":row.get("donor_raw_payload_sha256"),
             "m4r712_alternatives":m4r.get("m4r712_strong_symbols",[]),
@@ -291,10 +293,12 @@ def promote_juke_l3_objects(xml_path, selected):
             ET.SubElement(at,"scaling",axis_attrs)
             axis_promotions.append({"axis_index":axis["axis_index"],"target_axis_address":target_addr,
                 "symbol":axis_name,"unit":axis_conv.get("unit"),"conversion":axis_conv})
-        note=(" L3 same-architecture donor correlation: exact full target payload and exact candidate-linked "
-          "target axis vector(s) match the source-paired Juke SH7058 A2L/S19. This is a provisional "
-          "definition transfer, not target-code proof; Juke is MR16DDT and engine-family equivalence "
-          "to EM43A is not asserted. M4R alternatives, if any, were not used to choose this label.")
+        axis_note=("Exact candidate-linked target axis vector(s) also match the Juke A2L." if claim["axis_info"] else
+          "No exact candidate-linked target axis vector was established; the 1D axis remains raw/index and no donor physical axis domain is transferred.")
+        note=(" L3 same-architecture donor correlation: exact full target payload matches the source-paired "
+          "Juke SH7058 A2L/S19. "+axis_note+" This is a provisional definition transfer, not target-code proof; "
+          "Juke is MR16DDT and engine-family equivalence to EM43A is not asserted. M4R alternatives, if any, "
+          "were not used to choose this label.")
         d=t.find("description")
         if d is None: d=ET.SubElement(t,"description")
         d.text=(d.text or "")+note
