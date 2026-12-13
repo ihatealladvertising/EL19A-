@@ -527,9 +527,9 @@ def main():
     output=[x for x in sorted(out.iterdir()) if x.is_file() and x.name!="manifest.json"]
     manifest={"schema":"em43a-m4r-first-definition-pass-v1",
       "source_revision":subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip(),
-      "target":{"path":str(a.rom.relative_to(ROOT)),"sha256":sha(rom),"bytes":len(rom),"fid":"6CMCAZNP2","cpu":"SH705822N"},
-      "alias_map":{"path":str(a.alias_map.relative_to(ROOT)),"sha256":sha(amap),"map_id":"EM43A_RAM_MIRROR_2026-12-01"},
-      "catalogue":{"path":str(a.catalogue.relative_to(ROOT)),"sha256":sha(catraw),"candidates":len(cs),"axes":len(axes)},
+      "target":{"path":str(a.rom),"sha256":sha(rom),"bytes":len(rom),"fid":"6CMCAZNP2","cpu":"SH705822N"},
+      "alias_map":{"path":str(a.alias_map),"sha256":sha(amap),"map_id":"EM43A_RAM_MIRROR_2026-12-01"},
+      "catalogue":{"path":str(a.catalogue),"sha256":sha(catraw),"candidates":len(cs),"axes":len(axes)},
       "donor_sources":donor_meta,"coverage":coverage,
       "xml_validation":{"well_formed":True,"table_count":len(xml_in),"excluded_count":len(xml_ex),
         "unique_table_addresses":True,"extents_within_rom":True,"identity_scaling_only":True},
