@@ -57,6 +57,7 @@ class ContextAwareScanCliTests(unittest.TestCase):
         self.assertEqual(args.profile, "UNKNOWN")
         self.assertEqual(args.address_space, "file_offset")
         self.assertEqual(args.helper_call_flow_mode, "bounded")
+        self.assertFalse(args.include_pinned_direct_reader_audit)
         cfg_args = cli._parser().parse_args(["--rom", "target.bin", "--out-dir", "out", "--helper-call-flow-mode", "cfg"])
         self.assertEqual(cfg_args.helper_call_flow_mode, "cfg")
         with self.assertRaises(SystemExit):
@@ -147,6 +148,68 @@ class ContextAwareScanCliTests(unittest.TestCase):
             self.assertEqual(source["availability_state"], "unavailable")
             self.assertEqual(source["reason"], "expected_masterrom_sha256_required")
             self.assertTrue(any("expected_masterrom_sha256_required" in w for w in dossier["warnings"]))
+
+    def test_pinned_direct_reader_audit_is_explicit_and_not_injected_as_candidates(self):
+        decoded = b"synthetic target for explicit archived direct-reader import"
+        decoded_sha = hashlib.sha256(decoded).hexdigest()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rom_path = root / "target.bin"
+            rom_path.write_bytes(b"container bytes")
+            audit_root = root / "EVIDENCE" / "EL19A_DIRECT_INDEX_STRUCTURES"
+            audit_root.mkdir(parents=True)
+            object_register = audit_root / "direct_index_object_register_v1.tsv"
+            access_paths = audit_root / "direct_index_access_paths_v1.tsv"
+            object_register.write_text("synthetic object register", encoding="utf-8")
+            access_paths.write_text("synthetic access paths", encoding="utf-8")
+            out_dir = root / "direct-reader-run"
+            scan_doc, catalogue = self._mock_pipeline(decoded)
+            audit = {
+                "schema": "sh705x-audited-direct-reader-evidence-v1",
+                "status": "available",
+                "object_count": 1,
+                "reader_path_count": 1,
+                "objects": [{"object_id": "WO90280-0x0F316", "address_value": 0x0F316,
+                             "end_exclusive_value": 0x0F31E, "byte_extent": 8,
+                             "is_target_proof": False}],
+                "reader_paths": [{"path_id": "AP-test", "is_target_proof": False}],
+                "regression_examples": [
+                    {"object_id": "WO90203-0x10BAE", "start": 0x10BAE, "end_exclusive": 0x10BBE},
+                    {"object_id": "WO90280-0x0F316", "start": 0x0F316, "end_exclusive": 0x0F31E},
+                ],
+                "promotion_performed": False,
+            }
+            output = io.StringIO()
+            with (
+                mock.patch.object(cli, "load_any_rom", return_value=decoded),
+                mock.patch.object(cli, "parse_nissan_metadata", return_value={"fid": None, "fid_cpu": None}),
+                mock.patch.object(cli, "discover_helpers", return_value={}),
+                mock.patch.object(cli, "extract_calls", return_value=[]),
+                mock.patch.object(cli, "build_scan_export", return_value=scan_doc),
+                mock.patch.object(cli, "to_per_address_catalogue", return_value=catalogue),
+                mock.patch.object(cli, "extract_implicit_grids", return_value={}),
+                mock.patch.object(cli, "load_direct_reader_audit", return_value=audit) as load_audit,
+                redirect_stdout(output),
+            ):
+                rc = cli.main([
+                    "--rom", str(rom_path), "--out-dir", str(out_dir), "--root", str(root),
+                    "--include-pinned-direct-reader-audit",
+                ])
+            self.assertEqual(rc, 0, output.getvalue())
+            load_audit.assert_called_once()
+            kwargs = load_audit.call_args.kwargs
+            self.assertEqual(kwargs["expected_object_blob_sha1"], "1b14867232f4479c3318b7f923ed117eed1513de")
+            self.assertEqual(kwargs["expected_paths_blob_sha1"], "b1ccf6e2cb6b2f2fe0ac746bae00678474777cd8")
+            self.assertEqual(kwargs["expected_target_decoded_rom_sha256"], decoded_sha)
+            dossier = json.loads((out_dir / "evidence_dossier.json").read_text(encoding="utf-8"))
+            self.assertEqual(dossier["stages"]["direct_reader_audit"]["status"], "available")
+            self.assertEqual(dossier["direct_reader_audit"]["object_count"], 1)
+            self.assertEqual(dossier["summary"]["direct_reader_audit_object_count"], 1)
+            self.assertEqual(dossier["candidate_evidence"][0]["candidate_id"], catalogue["candidates"][0]["candidate_id"])
+            self.assertEqual(dossier["candidate_evidence"][0]["address"]["base"], 0x9000)
+            self.assertEqual(len(dossier["candidate_evidence"]), 1)
+            self.assertEqual(len(dossier["candidate_evidence"][0]["axis_evidence"]), 0)
+            self.assertIn("direct-reader-audit:object-register", [row["source_id"] for row in dossier["sources"]])
 
     def test_access_index_provider_is_explicit_and_hash_validated(self):
         import csv
