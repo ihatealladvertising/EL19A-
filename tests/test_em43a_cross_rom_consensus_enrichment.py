@@ -93,6 +93,27 @@ class ConsensusTests(unittest.TestCase):
         )
 
 
+
+    def test_juke_axis_pts_datatype_is_recovered_from_axis_layout_name(self):
+        image = bytearray([0xFF] * 256)
+        image[0x20:0x24] = b"\x12\x34\x56\x78"
+        symbol = {
+            "address": 0x20,
+            "address_hex": "0x00000020",
+            "address_space": "rom_ea",
+            "record_kind": "AXIS_PTS",
+            "char_type": "AXIS_PTS",
+            "record_layout": "REC_AXIS_UWORD",
+            "max_points": 2,
+            "compu_method": None,
+        }
+        result = extract_juke_symbol_raw(
+            symbol, {}, bytes(image), "MSB_FIRST", {}
+        )
+        self.assertEqual(result["status"], "OK")
+        self.assertEqual(result["raw_bytes_hex"], "12345678")
+        self.assertEqual(result["raw_values"], [0x1234, 0x5678])
+
     def test_juke_zero_based_rom_address_is_rebased_for_shared_decoder(self):
         image = bytearray([0xFF] * 256)
         image[0x10:0x14] = b"\x11\x22\x33\x44"
