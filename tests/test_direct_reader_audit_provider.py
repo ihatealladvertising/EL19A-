@@ -3,6 +3,7 @@ from pathlib import Path
 import unittest
 
 from lib.romtool.evidence.direct_reader_audit_provider import (
+    _read_pinned_tsv,
     git_blob_sha1,
     load_direct_reader_audit,
 )
@@ -13,6 +14,31 @@ class DirectReaderAuditProviderTests(unittest.TestCase):
         data = b"hello\n"
         expected = hashlib.sha1(b"blob 6\0" + data).hexdigest()
         self.assertEqual(git_blob_sha1(data), expected)
+
+    def test_crlf_worktree_is_accepted_only_when_lf_normalization_matches_exact_git_blob(self):
+        import tempfile
+
+        original = b"address\\trole\\n0x9000\\troot\\n0x9010\\taxis\\n"
+        crlf = original.replace(b"\\n", b"\\r\\n")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "pinned.tsv"
+            path.write_bytes(crlf)
+            expected = git_blob_sha1(original)
+            self.assertNotEqual(git_blob_sha1(crlf), expected)
+
+            loaded = _read_pinned_tsv(path, expected, {"address", "role"})
+            self.assertEqual(loaded["git_blob_sha1"], expected)
+            self.assertEqual(loaded["working_tree_git_blob_sha1"], git_blob_sha1(crlf))
+            self.assertTrue(loaded["line_ending_normalization_applied"])
+            self.assertEqual(loaded["git_blob_payload_size_bytes"], len(original))
+            self.assertEqual(loaded["rows"], [
+                {"address": "0x9000", "role": "root"},
+                {"address": "0x9010", "role": "axis"},
+            ])
+
+            path.write_bytes(crlf.replace(b"0x9010", b"0x9020"))
+            with self.assertRaisesRegex(ValueError, "Git blob SHA-1 mismatch"):
+                _read_pinned_tsv(path, expected, {"address", "role"})
 
     def test_wo70090_registers_validate_against_exact_blob_pins(self):
         root = Path(__file__).resolve().parents[1]
