@@ -9,7 +9,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from lib.romtool.context_scan import atomic_write_gzip_json, sha256_file
+from lib.romtool.context_scan import atomic_write_gzip_json, build_run_manifest, sha256_file
 from tools import context_aware_scantool as cli
 
 
@@ -51,6 +51,44 @@ class ContextAwareScanCliTests(unittest.TestCase):
             "axes": [],
         }
         return scan_doc, catalogue
+
+    def test_run_manifest_identity_ignores_output_and_working_directory_locations(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            out_a = root / "run-a"
+            out_b = root / "run-b"
+            out_a.mkdir()
+            out_b.mkdir()
+            artifact = {"sha256": "a" * 64, "size_bytes": 123}
+            rows_a = cli._portable_artifact_rows(
+                [{**artifact, "path": str(out_a / "scan_export.json")}], out_a
+            )
+            rows_b = cli._portable_artifact_rows(
+                [{**artifact, "path": str(out_b / "scan_export.json")}], out_b
+            )
+            common = {
+                "target": {"decoded_rom_sha256": "b" * 64},
+                "tool_sources": [{"path": "tools/scanner.py", "sha256": "c" * 64}],
+                "sources": [{"source_id": "target", "sha256": "b" * 64}],
+                "stages": {"scan": {"status": "completed"}},
+                "exit_status": 0,
+            }
+            first = build_run_manifest(
+                **common,
+                artifacts=rows_a,
+                command_line=["context_aware_scantool.py", "--rom", "target.bin", "--out-dir", str(out_a)],
+                working_directory=str(root / "cwd-a"),
+            )
+            second = build_run_manifest(
+                **common,
+                artifacts=rows_b,
+                command_line=["context_aware_scantool.py", "--rom", "target.bin", "--out-dir", str(out_b)],
+                working_directory=str(root / "cwd-b"),
+            )
+            self.assertEqual(rows_a, rows_b)
+            self.assertEqual(first["deterministic_id"], second["deterministic_id"])
+            self.assertNotEqual(first["command_line"], second["command_line"])
+            self.assertNotEqual(first["working_directory"], second["working_directory"])
 
     def test_parser_uses_unknown_profile_and_file_offset_defaults(self):
         args = cli._parser().parse_args(["--rom", "target.bin", "--out-dir", "out"])

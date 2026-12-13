@@ -1,7 +1,12 @@
 import struct
 import unittest
 
-from lib.romtool.processors.sh705x_direct import discover_direct_rom_reads
+from lib.romtool.processors.sh705x_direct import (
+    DEFAULT_MAX_BLOCKS_PER_ROUTINE,
+    DEFAULT_MAX_INSTRUCTIONS_PER_BLOCK,
+    MAX_BLOCKS_PER_ROUTINE_CAP,
+    discover_direct_rom_reads,
+)
 
 
 def put16(buf, pc, word):
@@ -13,6 +18,53 @@ def put32(buf, pc, value):
 
 
 class SH705xDirectROMReadTests(unittest.TestCase):
+    def test_shared_default_reader_budgets_are_coverage_aware_96_by_64(self):
+        self.assertEqual(DEFAULT_MAX_BLOCKS_PER_ROUTINE, 96)
+        self.assertEqual(MAX_BLOCKS_PER_ROUTINE_CAP, 384)
+        self.assertEqual(DEFAULT_MAX_INSTRUCTIONS_PER_BLOCK, 64)
+
+    def test_routine_block_budget_retries_until_reader_paths_are_explored(self):
+        rom = bytearray(self._synthetic_rom(index_value=3))
+        put16(rom, 0x02, 0x8903)  # branch keeps fallthrough and taken paths
+        put16(rom, 0x0A, 0x000B)  # taken path returns
+        put16(rom, 0x0C, 0x0009)  # return delay slot
+        result = discover_direct_rom_reads(
+            bytes(rom),
+            code_start=0,
+            data_low=0x100,
+            data_high=0x180,
+            max_blocks_per_routine=1,
+            max_blocks_per_routine_cap=8,
+        )
+        routine = result["routines"][0]
+        self.assertGreater(routine["block_budget_retry_count"], 0)
+        self.assertGreater(routine["max_blocks_used"], 1)
+        self.assertFalse(routine["block_budget_exhausted"])
+        self.assertEqual(result["coverage"]["routine_block_budget_exhausted_count"], 0)
+        self.assertGreater(result["coverage"]["routine_block_budget_retry_count"], 0)
+
+    def test_routine_summary_marks_block_budget_exhaustion_as_partial(self):
+        rom = bytearray(self._synthetic_rom(index_value=3))
+        put16(rom, 0x02, 0x8903)  # unknown T flag creates successor states
+        result = discover_direct_rom_reads(
+            bytes(rom),
+            code_start=0,
+            data_low=0x100,
+            data_high=0x180,
+            max_blocks_per_routine=1,
+            max_blocks_per_routine_cap=1,
+        )
+        self.assertEqual(result["coverage"]["routine_block_budget_exhausted_count"], 1)
+        self.assertTrue(result["routines"][0]["block_budget_exhausted"])
+        self.assertEqual(
+            result["routines"][0]["coverage_status"],
+            "PARTIAL_BLOCK_BUDGET_EXHAUSTED",
+        )
+        self.assertTrue(any(
+            row.get("boundary_type") == "cfg_block_budget_exhausted"
+            for row in result["routines"][0]["boundaries"]
+        ))
+
     def _synthetic_rom(self, *, index_value=None):
         rom = bytearray(b"\x00\x09" * (0x200 // 2))
         put16(rom, 0x00, 0x4F22)  # common prologue seed

@@ -72,7 +72,10 @@ class ReaderTraceProvider(Provider):
             p = Path(path)
             if p.suffix.lower() == ".json":
                 with open(p, "r", encoding="utf-8") as stream:
-                    payload[p.name] = json.load(stream)
+                    document = json.load(stream)
+                if document is None or document == {} or document == []:
+                    raise ProviderError("reader trace JSON contains no records: {}".format(p))
+                payload[p.name] = document
             elif p.suffix.lower() == ".tsv":
                 import csv
 
@@ -81,11 +84,15 @@ class ReaderTraceProvider(Provider):
                     reader = csv.DictReader(stream, delimiter="\t")
                     for row in reader:
                         rows.append(row)
+                    columns = list(reader.fieldnames or [])
+                if not rows:
+                    raise ProviderError("reader trace TSV contains a header but no data rows: {}".format(p))
                 payload[p.name] = {
                     "row_count": len(rows),
-                    "columns": list(rows[0].keys()) if rows else [],
-                    "first_row": rows[0] if rows else {},
+                    "columns": columns,
+                    "first_row": rows[0],
                     "rows": rows,
+                    "truncated": False,
                 }
             else:
                 payload[p.name] = {"bytes": p.stat().st_size}

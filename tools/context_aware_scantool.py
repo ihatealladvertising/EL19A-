@@ -49,6 +49,7 @@ try:
         build_run_manifest,
         sha256_file,
         source_record,
+        stable_identity_sha256,
     )
     from lib.romtool.cross_rom_axis_reader import (  # noqa: E402
         compare_rom_profiles,
@@ -144,6 +145,26 @@ def _atomic_write_json_local(path: str | Path, value: Any) -> dict[str, Any]:
     return {"path": str(target), "sha256": hashlib.sha256(payload).hexdigest(), "size_bytes": len(payload)}
 
 
+def _portable_artifact_rows(
+    artifacts: Sequence[Mapping[str, Any]],
+    out_dir: str | Path,
+) -> list[dict[str, Any]]:
+    """Store run-output artifact paths relative to the run directory."""
+    root = Path(out_dir).resolve()
+    portable: list[dict[str, Any]] = []
+    for source in artifacts:
+        row = dict(source)
+        raw_path = row.get("path")
+        if raw_path:
+            try:
+                row["path"] = Path(str(raw_path)).resolve().relative_to(root).as_posix()
+            except (OSError, ValueError, RuntimeError):
+                # External input paths remain as recorded.
+                pass
+        portable.append(row)
+    return portable
+
+
 def _write_preflight_failure(
     out_dir: Path,
     command_line: Sequence[str],
@@ -180,7 +201,7 @@ def _write_preflight_failure(
         "tool_sources": sorted([dict(row) for row in tool_sources], key=lambda row: str(row.get("path") or "")),
         "sources": [],
         "stages": {str(k): dict(v) for k, v in sorted(stages.items())},
-        "artifacts": [log_artifact],
+        "artifacts": _portable_artifact_rows([log_artifact], out_dir),
         "logs": {"run_logs.json": log_artifact["sha256"]},
         "warnings": [],
         "errors": sorted({str(value) for value in errors}),
@@ -191,8 +212,7 @@ def _write_preflight_failure(
             "all_artifacts_except_this_manifest_are_hash_pinned": True,
         },
     }
-    canonical = json.dumps(manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    manifest["deterministic_id"] = hashlib.sha256(canonical).hexdigest()
+    manifest["deterministic_id"] = stable_identity_sha256(manifest)
     manifest_result = _atomic_write_json_local(out_dir / "run_manifest.json", manifest)
     print(json.dumps({
         "run_status": "failure",
@@ -1250,7 +1270,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         cross_rom_comparison=cross_comparison,
         provider_results=provider_results,
         direct_reader_audit=direct_reader_audit,
-        artifacts=artifacts,
+        artifacts=_portable_artifact_rows(artifacts, out_dir),
         warnings=warnings,
         errors=errors,
     )
@@ -1264,7 +1284,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         tool_sources=tool_sources,
         sources=sources,
         stages=stages,
-        artifacts=artifacts,
+        artifacts=_portable_artifact_rows(artifacts, out_dir),
         command_line=[TOOL_NAME] + command_line,
         working_directory=os.getcwd(),
         exit_status=exit_status,

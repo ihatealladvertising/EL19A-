@@ -45,6 +45,34 @@ class SH705xMemoryAccessEventTests(unittest.TestCase):
         self.assertTrue(all(event["memory_event_id"] for event in events))
         self.assertTrue(all(event["function_entry_pc"] == 0 for event in events))
 
+    def test_cfg_block_budget_exhaustion_is_an_explicit_unresolved_boundary(self):
+        rom = pack_words(
+            0x100,
+            {
+                0x00: 0x8903,  # bt 0x0A; unknown T keeps both paths
+                0x02: 0xE201,
+                0x04: 0xA004,
+                0x06: 0x0009,
+                0x08: 0x0009,
+                0x0A: 0xE202,
+                0x0C: 0xA000,
+                0x0E: 0x0009,
+                0x10: 0x6320,
+                0x12: 0x000B,
+                0x14: 0x0009,
+            },
+        )
+        cfg = build_bounded_cfg(rom, 0, max_blocks=1)
+        budget_boundaries = [
+            row for row in cfg["boundaries"]
+            if row.get("boundary_type") == "cfg_block_budget_exhausted"
+        ]
+        self.assertEqual(len(cfg["blocks"]), 1)
+        self.assertEqual(len(budget_boundaries), 1)
+        self.assertEqual(budget_boundaries[0]["status"], "unresolved")
+        self.assertGreater(budget_boundaries[0]["pending_state_count"], 0)
+        self.assertIn("budget exhausted", budget_boundaries[0]["reason"].lower())
+
     def test_branch_merge_keeps_direct_reader_alternatives_separate(self):
         rom = pack_words(
             0x100,

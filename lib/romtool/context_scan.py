@@ -33,6 +33,48 @@ def sha256_json(value: Any) -> str:
     return sha256_bytes(canonical_json(value).encode("utf-8"))
 
 
+def _stable_command_line(values: Sequence[Any]) -> list[str]:
+    """Normalize only the output-directory argument in a recorded invocation."""
+    source = [str(value) for value in values]
+    result: list[str] = []
+    index = 0
+    while index < len(source):
+        value = source[index]
+        if value == "--out-dir":
+            result.append(value)
+            if index + 1 < len(source):
+                result.append("<OUTPUT_DIR>")
+                index += 2
+                continue
+        elif value.startswith("--out-dir="):
+            result.append("--out-dir=<OUTPUT_DIR>")
+            index += 1
+            continue
+        result.append(value)
+        index += 1
+    return result
+
+
+def stable_identity_sha256(value: Any) -> str:
+    """Hash semantic run content, excluding execution-location metadata."""
+    def identity_view(item: Any) -> Any:
+        if isinstance(item, Mapping):
+            result = {}
+            for key, child in item.items():
+                key_text = str(key)
+                if key_text in {"deterministic_id", "working_directory"}:
+                    continue
+                if key_text == "command_line" and isinstance(child, (list, tuple)):
+                    child = _stable_command_line(child)
+                result[key_text] = identity_view(child)
+            return result
+        if isinstance(item, (list, tuple)):
+            return [identity_view(child) for child in item]
+        return item
+
+    return sha256_json(identity_view(value))
+
+
 def sha256_file(path: str | Path) -> str:
     digest = hashlib.sha256()
     with Path(path).open("rb") as stream:
@@ -1065,7 +1107,7 @@ def build_run_dossier(
     if audit is not None:
         # Archived listing-derived observations stay separate from live scan candidates.
         dossier["direct_reader_audit"] = audit
-    dossier["deterministic_id"] = sha256_json(dossier)
+    dossier["deterministic_id"] = stable_identity_sha256(dossier)
     return dossier
 
 
@@ -1118,7 +1160,7 @@ def build_run_manifest(
             "all_artifacts_except_this_manifest_are_hash_pinned": True,
         },
     }
-    manifest["deterministic_id"] = sha256_json(manifest)
+    manifest["deterministic_id"] = stable_identity_sha256(manifest)
     return manifest
 
 
@@ -1128,6 +1170,7 @@ __all__ = [
     "canonical_json",
     "sha256_bytes",
     "sha256_json",
+    "stable_identity_sha256",
     "sha256_file",
     "atomic_write_json",
     "atomic_write_gzip_json",

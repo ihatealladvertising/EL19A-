@@ -30,6 +30,7 @@ from lib.romtool.evidence import (  # noqa: E402
     sha256_file,
 )
 from lib.romtool.evidence.provider import (  # noqa: E402
+    Provider,
     AVAILABLE,
     UNAVAILABLE,
     EVIDENCE_CLASS_CROSS_ARCH,
@@ -362,6 +363,93 @@ class Wo70076EvidenceProviderTests(unittest.TestCase):
         result = provider.fetch()
         self.assertEqual(result.availability_state, UNAVAILABLE)
         self.assertFalse(result.is_available())
+
+    def test_reader_trace_tsv_preserves_all_rows_and_matches_json(self):
+        import tempfile
+
+        records = [
+            {"reader_pc": "0x1000", "object_base": "0x9000", "path": "A"},
+            {"reader_pc": "0x1010", "object_base": "0x9010", "path": "B"},
+            {"reader_pc": "0x1020", "object_base": "0x9020", "path": "C"},
+            {"reader_pc": "0x1030", "object_base": "0x9030", "path": "D"},
+            {"reader_pc": "0x1040", "object_base": "0x9040", "path": "E"},
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tsv_path = root / "trace.tsv"
+            json_path = root / "trace.json"
+            tsv_path.write_text(
+                "reader_pc\tobject_base\tpath\n" +
+                "".join(
+                    "{}\t{}\t{}\n".format(
+                        row["reader_pc"], row["object_base"], row["path"]
+                    ) for row in records
+                ),
+                encoding="utf-8",
+            )
+            json_path.write_text(json.dumps({"rows": records}), encoding="utf-8")
+            tsv_result = ReaderTraceProvider([tsv_path]).fetch()
+            json_result = ReaderTraceProvider([json_path]).fetch()
+
+            self.assertEqual(tsv_result.availability_state, AVAILABLE, tsv_result.reason)
+            self.assertEqual(json_result.availability_state, AVAILABLE, json_result.reason)
+            tsv_payload = tsv_result.payload["trace.tsv"]
+            self.assertEqual(tsv_payload["row_count"], 5)
+            self.assertEqual(tsv_payload["rows"], json_result.payload["trace.json"]["rows"])
+            self.assertFalse(tsv_payload["truncated"])
+
+    def test_reader_trace_header_only_tsv_is_unavailable(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "empty_trace.tsv"
+            path.write_text("reader_pc\tobject_base\n", encoding="utf-8")
+            result = ReaderTraceProvider([path]).fetch()
+            self.assertEqual(result.availability_state, UNAVAILABLE)
+            self.assertIn("no data rows", result.reason)
+
+    def test_provider_rejects_an_empty_success_payload(self):
+        class EmptyProvider(Provider):
+            provider_id = "test.empty"
+
+            def _load_payload(self):
+                return {}, None
+
+        result = EmptyProvider().fetch()
+        self.assertEqual(result.availability_state, UNAVAILABLE)
+        self.assertIn("empty payload", result.reason)
+
+    def test_header_only_access_and_diagnostic_indexes_are_unavailable(self):
+        import tempfile
+
+        access_names = [
+            "wo65115_validation.tsv",
+            "function_gbr_map.tsv",
+            "catalog_179_consumer_summary.tsv",
+        ]
+        diagnostic_names = [
+            "obd_mode01_pid_map.tsv",
+            "consult_mode22_pid_map.tsv",
+            "dtc_198_and_writers.tsv",
+            "sh7058_mmio_census.tsv",
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            index_dir = Path(directory)
+            for name in access_names + diagnostic_names:
+                (index_dir / name).write_text("field_a\tfield_b\n", encoding="utf-8")
+            common = {
+                "rom_path": self.rom,
+                "listing_path": self.listing,
+                "index_dir": str(index_dir),
+                "expected_rom_md5": self.rom_md5,
+                "expected_listing_sha256": self.listing_sha256,
+            }
+            access_result = AccessIndexProvider(**common).fetch()
+            diagnostic_result = DiagnosticProvider(**common).fetch()
+            self.assertEqual(access_result.availability_state, UNAVAILABLE)
+            self.assertIn("no data rows", access_result.reason)
+            self.assertEqual(diagnostic_result.availability_state, UNAVAILABLE)
+            self.assertIn("no data rows", diagnostic_result.reason)
 
     # --- ProviderResult validation ---
 
