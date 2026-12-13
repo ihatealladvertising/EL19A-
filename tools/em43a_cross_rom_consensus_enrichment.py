@@ -7,7 +7,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path: sys.path.insert(0,str(ROOT))
-from tools.em43a_m4r_first_definition_pass import FMT,sha,decode,donor_dims,axis_rows_for_candidate,match_candidate,write_tsv,write_jsonl_gz
+from tools.em43a_m4r_first_definition_pass import FMT,sha,decode,donor_dims,dsign,axis_rows_for_candidate,match_candidate,write_tsv,write_jsonl_gz
 from tools.romraider_ref_index import parse_a2l_bytes_relational
 from tools.export_m4r_relational_a2l import extract_symbol_raw
 from tools.sh705x_rom_loader import load_s19_bytes
@@ -45,7 +45,7 @@ def load_juke():
     for s in symbols:
         if s.get("record_kind")=="CHARACTERISTIC":
             dims,count=donor_dims(s); s["_dims"]=dims; s["_count"]=count
-            s["_storage"]=(s.get("datatype_hint"),s.get("signed")); chars.append(s)
+            s["_storage"]=dsign(s.get("datatype_hint") or ""); chars.append(s)
         elif s.get("record_kind")=="AXIS_PTS": axes[s["name"]].append(s)
     meta={"source_key":"JUKE-SH7058-06","architecture":"SH7058RFCC","a2l_path":JUKE_A2L,"a2l_sha256":JUKE_A2L_SHA,
       "calibration_path":JUKE_S19,"calibration_container_sha256":JUKE_S19_SHA,"decoded_calibration_sha256":JUKE_DECODED_SHA,
