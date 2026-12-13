@@ -37,13 +37,32 @@ def git_blob_sha1(data: bytes) -> str:
 def _read_pinned_tsv(path: str | Path, expected_blob_sha1: str, required_columns: set[str]):
     source = Path(path)
     raw = source.read_bytes()
-    observed = git_blob_sha1(raw)
+    working_tree_blob_sha1 = git_blob_sha1(raw)
     expected = str(expected_blob_sha1 or "").lower()
+    payload = raw
+    normalized_line_endings = False
+    observed = working_tree_blob_sha1
     if len(expected) != 40 or observed != expected:
-        raise ValueError(
-            f"Git blob SHA-1 mismatch for {source.name}: expected {expected!r}, observed {observed}"
-        )
-    text = raw.decode("utf-8-sig")
+        # core.autocrlf=true expands pinned LF blobs into CRLF worktree files.
+        # Accept that conversion only when CRLF->LF reproduces the exact pinned
+        # Git object. Do not normalize lone CR bytes, mixed endings, or content.
+        normalized = raw.replace(b"\\r\\n", b"\\n")
+        if (
+            len(expected) == 40
+            and b"\\r\\n" in raw
+            and b"\\r" not in normalized
+            and git_blob_sha1(normalized) == expected
+        ):
+            payload = normalized
+            observed = expected
+            normalized_line_endings = True
+        else:
+            raise ValueError(
+                f"Git blob SHA-1 mismatch for {source.name}: expected {expected!r}, "
+                f"observed worktree {working_tree_blob_sha1}, "
+                f"observed CRLF-normalized {git_blob_sha1(normalized)}"
+            )
+    text = payload.decode("utf-8-sig")
     rows = list(csv.DictReader(text.splitlines(), delimiter="\t"))
     if not rows:
         raise ValueError(f"{source.name} has no data rows")
@@ -54,7 +73,10 @@ def _read_pinned_tsv(path: str | Path, expected_blob_sha1: str, required_columns
         "path": str(source),
         "name": source.name,
         "git_blob_sha1": observed,
+        "working_tree_git_blob_sha1": working_tree_blob_sha1,
         "size_bytes": len(raw),
+        "git_blob_payload_size_bytes": len(payload),
+        "line_ending_normalization_applied": normalized_line_endings,
         "rows": rows,
     }
 
