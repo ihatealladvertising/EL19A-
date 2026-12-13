@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Source-paired Juke SH7058 corroboration and L4 consensus enrichment for EM43A."""
+from __future__ import annotations
+import argparse,csv,hashlib,json,sys
+from collections import defaultdict,Counter
+from pathlib import Path
+import xml.etree.ElementTree as ET
+ROOT=Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path: sys.path.insert(0,str(ROOT))
+from tools.em43a_m4r_first_definition_pass import FMT,sha,decode,donor_dims,axis_rows_for_candidate,match_candidate,write_tsv,write_jsonl_gz
+from tools.romraider_ref_index import parse_a2l_bytes_relational
+from tools.export_m4r_relational_a2l import extract_symbol_raw
+from tools.sh705x_rom_loader import load_s19_bytes
+TARGET_SHA="a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca"
+JUKE_A2L="EVIDENCE/RFCC_2XHK19BDF1.a2l"
+JUKE_S19="EVIDENCE/side project/9APCTDEM06.s19"
+JUKE_A2L_SHA="0ad173da11676ef6504bfde507f4c172c45ca3adda1d466a6b13dd61ee5a5d9d"
+JUKE_S19_SHA="a3bac2abaffd71fee628419903e9422116047d87663f41148c928668a6613352"
+JUKE_DECODED_SHA="4bcde3a7cab646917509beea312aa15eedfb23a59e1e5c43526eae9b0fa3fba0"
+
+def read_tsv(p):
+    with p.open(encoding="utf-8",newline="") as f: return list(csv.DictReader(f,delimiter="\\t"))
+
+def load_juke():
+    ar=(ROOT/JUKE_A2L).read_bytes(); sr=(ROOT/JUKE_S19).read_bytes()
+    if sha(ar)!=JUKE_A2L_SHA: raise RuntimeError("Juke A2L SHA mismatch")
+    if sha(sr)!=JUKE_S19_SHA: raise RuntimeError("Juke S19 SHA mismatch")
+    image=load_s19_bytes(sr)
+    if len(image)!=0x100000 or sha(image)!=JUKE_DECODED_SHA:
+        raise RuntimeError(f"Juke decoded image pin mismatch: {len(image)} {sha(image)}")
+    p=parse_a2l_bytes_relational(ar,source_path=JUKE_A2L)
+    symbols=[]; relational=[]
+    for s0 in p["symbols"]:
+        s=dict(s0)
+        s["raw_data"]=extract_symbol_raw(s,p["record_layouts"],image,p["byte_order"],p["compu_methods"])
+        s["compu_method_details"]=p["compu_methods"].get(s.get("compu_method") or "")
+        s["compu_table_details"]=p["compu_tabs"].get(s.get("compu_tab_ref") or "")
+        s["source_key"]="JUKE-SH7058-06"; s["evidence_class"]="same_arch_sh7058_donor"
+        s["sh705x_compatible"]=True; s["is_target_proof"]=False
+        symbols.append(s); relational.append({"record_type":"symbol","source_key":"JUKE-SH7058-06","record":s})
+    for kind,coll in [("compu_method",p["compu_methods"]),("compu_table",p["compu_tabs"]),("record_layout",p["record_layouts"]),("function",p["functions"]),("group",p["groups"])]:
+        for name,definition in coll.items():
+            relational.append({"record_type":kind,"source_key":"JUKE-SH7058-06","name":name,"definition":definition,"a2l_sha256":JUKE_A2L_SHA,"is_target_proof":False})
+    chars=[]; axes=defaultdict(list)
+    for s in symbols:
+        if s.get("record_kind")=="CHARACTERISTIC":
+            dims,count=donor_dims(s); s["_dims"]=dims; s["_count"]=count
+            s["_storage"]=(s.get("datatype_hint"),s.get("signed")); chars.append(s)
+        elif s.get("record_kind")=="AXIS_PTS": axes[s["name"]].append(s)
+    meta={"source_key":"JUKE-SH7058-06","architecture":"SH7058RFCC","a2l_path":JUKE_A2L,"a2l_sha256":JUKE_A2L_SHA,
+      "calibration_path":JUKE_S19,"calibration_container_sha256":JUKE_S19_SHA,"decoded_calibration_sha256":JUKE_DECODED_SHA,
+      "decoded_calibration_bytes":len(image),"byte_order":p.get("byte_order"),"processor_identity":p.get("processor_identity"),
+      "counts":{"symbols":len(symbols),"CHARACTERISTIC":sum(s.get("record_kind")=="CHARACTERISTIC" for s in symbols),
+      "AXIS_PTS":sum(s.get("record_kind")=="AXIS_PTS" for s in symbols),"COMPU_METHOD":len(p["compu_methods"]),
+      "COMPU_TABLE":len(p["compu_tabs"]),"RECORD_LAYOUT":len(p["record_layouts"]),"FUNCTION":len(p["functions"]),
+      "GROUP":len(p["groups"]),"duplicate_address_groups":len(p.get("duplicate_addresses",{}))}}
+    return meta,image,chars,axes,relational
+
+def convsig(r):
+    try: c=json.loads(r.get("donor_conversion") or "{}")
+    except Exception: c={}
+    if not c: return None
+    return (str(c.get("raw_to_physical_formula")),str(c.get("unit")),
+      round(float(c["scale"]),15) if c.get("scale") is not None else None,
+      round(float(c["offset"]),15) if c.get("offset") is not None else None)
+
+def exact_axis_indices(r):
+    try: ev=json.loads(r.get("donor_axis_evidence") or "[]")
+    except Exception: return {}
+    return {int(x.get("axis_index",-1)):[z for z in x.get("comparisons",[]) if z.get("match_class")=="EXACT_RAW_PAYLOAD"]
+      for x in ev if any(z.get("match_class")=="EXACT_RAW_PAYLOAD" for z in x.get("comparisons",[]))}
+
+def strong_by_address(rows):
+    d=defaultdict(list)
+    for r in rows:
+        if r.get("strong_donor_correlation")=="True": d[r["target_address"]].append(r)
+    return d
+
+def build_consensus(m712,m746,juke):
+    a,b,c=strong_by_address(m712),strong_by_address(m746),strong_by_address(juke)
+    out=[]
+    for addr in sorted(set(a)|set(b)|set(c),key=lambda x:int(x,16)):
+        aa,bb,jj=a.get(addr,[]),b.get(addr,[]),c.get(addr,[])
+        na={x["donor_symbol"] for x in aa}; nb={x["donor_symbol"] for x in bb}; shared=sorted(na&nb)
+        claims=[]
+        for name in shared:
+            for x in [z for z in aa if z["donor_symbol"]==name]:
+              for y in [z for z in bb if z["donor_symbol"]==name]:
+                if x["data_match_class"]!="EXACT_RAW_PAYLOAD" or y["data_match_class"]!="EXACT_RAW_PAYLOAD": continue
+                if x["donor_dimensions"]!=y["donor_dimensions"] or x["donor_storage_type"]!=y["donor_storage_type"]: continue
+                if (x.get("donor_description") or "").strip()!=(y.get("donor_description") or "").strip(): continue
+                sx,sy=convsig(x),convsig(y)
+                if sx!=sy: continue
+                jx=[z for z in jj if z["data_match_class"]=="EXACT_RAW_PAYLOAD" and
+                    z["donor_dimensions"]==x["donor_dimensions"] and z["donor_storage_type"]==x["donor_storage_type"]]
+                if not jx: continue
+                jconv=[z for z in jx if convsig(z)==sx]
+                claims.append({"symbol":name,"description":x.get("donor_description"),"dimensions":x["donor_dimensions"],
+                  "storage":x["donor_storage_type"],"m4r712_match":"EXACT_RAW_PAYLOAD","m4r746_match":"EXACT_RAW_PAYLOAD",
+                  "juke_exact_symbols":sorted({z["donor_symbol"] for z in jx}),"m4r_conversion_signature":sx,
+                  "juke_conversion_agreement":bool(jconv),"conversion_promotion":bool(sx and jconv),
+                  "axis_exact_m4r712":sorted(exact_axis_indices(x)),"axis_exact_m4r746":sorted(exact_axis_indices(y)),
+                  "juke_axis_exact":sorted({i for z in jx for i in exact_axis_indices(z)}),
+                  "is_target_proof":False,"sources":["M4R-712","M4R-746","JUKE-SH7058-06"]})
+        status="L4_CROSS_ROM_CONSENSUS" if claims else ("L3_MULTI_SOURCE_CORRELATION" if aa and bb and jj else
+          "L3_PARTIAL_MULTI_SOURCE" if (aa or bb) and jj else "DONOR_CORRELATED" if aa or bb or jj else "NO_STRONG_CORRELATION")
+        out.append({"target_address":addr,"m4r712_strong_symbols":sorted(na),"m4r746_strong_symbols":sorted(nb),
+          "m4r_shared_symbols":shared,"juke_strong_symbols":sorted({z["donor_symbol"] for z in jj}),
+          "status":status,"l4_claims":claims,"m4r712_strong_pairs":len(aa),"m4r746_strong_pairs":len(bb),"juke_strong_pairs":len(jj)})
+    return out
+
+def promote_xml(raw_xml,consensus,out_path):
+    tree=ET.parse(raw_xml); root=tree.getroot(); ix={x["target_address"]:x for x in consensus}
+    promoted=[]; seen=0
+    for t in root.findall(".//table"):
+        addr=t.attrib.get("storageaddress")
+        if not addr or not t.attrib.get("name","").startswith("RAW_"): continue
+        seen+=1; row=ix.get(addr)
+        if not row or row["status"]!="L4_CROSS_ROM_CONSENSUS": continue
+        names={x["symbol"] for x in row["l4_claims"]}
+        if len(names)!=1: continue
+        claim=next(x for x in row["l4_claims"] if x["symbol"] in names)
+        t.set("name",f"[P] {claim['symbol']} - {claim.get('description') or ''} ({addr})")
+        t.set("category","[CROSS-ROM-CONSENSUS] / Provisional")
+        if claim["conversion_promotion"]:
+            sig=claim["m4r_conversion_signature"]; scale,offset=sig[2],sig[3]; unit=sig[1] or "raw"
+            if scale not in (None,0):
+                sn=f"EM43A_Consensus_{claim['symbol']}"; t.set("scaling",sn)
+                for sc in t.findall("scaling"): t.remove(sc)
+                ET.SubElement(t,"scaling",{"name":sn,"units":unit,"expression":f"(x*{scale:.15g})+({offset or 0:.15g})",
+                  "to_byte":f"(x-({offset or 0:.15g}))/{scale:.15g}","format":"0.000","fineincrement":"0.1",
+                  "coarseincrement":"1","storagetype":t.attrib["storagetype"],"endian":"big"})
+        d=t.find("description")
+        note=" L4 consensus: exact target payload in source-paired M4R-712, M4R-746 and Juke SH7058; shared M4R symbol/description/geometry/storage. Conversion promoted only when Juke formula/unit agrees. Donor evidence is not target-code proof."
+        if d is not None: d.text=(d.text or "")+note
+        promoted.append({"address":addr,"symbol":claim["symbol"],"conversion_promoted":claim["conversion_promotion"],
+          "m4r_axis_exact_indices_712":claim["axis_exact_m4r712"],"m4r_axis_exact_indices_746":claim["axis_exact_m4r746"],
+          "juke_axis_exact_indices":claim["juke_axis_exact"]})
+    ET.indent(root,space="  "); tree.write(out_path,encoding="utf-8",xml_declaration=True); ET.parse(out_path)
+    return promoted,seen
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--rom",type=Path,required=True); p.add_argument("--catalogue",type=Path,required=True)
+    p.add_argument("--m4r-dir",type=Path,required=True); p.add_argument("--out-dir",type=Path,required=True)
+    a=p.parse_args(); out=a.out_dir; out.mkdir(parents=True,exist_ok=True)
+    rom=a.rom.read_bytes()
+    if len(rom)!=0x100000 or sha(rom)!=TARGET_SHA: raise RuntimeError("EM43A ROM pin mismatch")
+    cat=json.loads(a.catalogue.read_text(encoding="utf-8"))
+    if cat.get("target_identity",{}).get("decoded_rom_sha256")!=TARGET_SHA: raise RuntimeError("Catalogue pin mismatch")
+    meta,jrom,chars,axis_index,rel=load_juke(); jrows=[]
+    for c in cat.get("candidates",[]):
+        gs=c.get("geometry_variants") or []
+        if len(gs)!=1: continue
+        g=gs[0]; base=int(c["base"]); n=int(g["dim1"])*int(g["dim2"]); end=base+n*int(g["element_width_bytes"])
+        if not g.get("in_bounds") or base<0 or end>len(rom): continue
+        raw=rom[base:end]
+        if len(raw)!=int(g["byte_length"]) or sha(raw)!=g.get("payload_sha256"): continue
+        vals=decode(raw,g["element_type"]); ta=axis_rows_for_candidate(c,rom)
+        jrows.extend(match_candidate(c,g,raw,vals,ta,chars,axis_index,"JUKE-SH7058-06"))
+    for r in jrows:
+        r["evidence_class"]="same_arch_sh7058_donor"; r["sh705x_compatible"]=True
+        r["is_target_proof"]=False; r["semantic_equivalence_asserted"]=False
+    m712=read_tsv(a.m4r_dir/"EM43A_M4R712_MATCHES.tsv"); m746=read_tsv(a.m4r_dir/"EM43A_M4R746_MATCHES.tsv")
+    consensus=build_consensus(m712,m746,jrows)
+    rawxml=a.m4r_dir/"EM43A_RAW_PROVISIONAL_M4R_FIRST_V1.xml"
+    enriched=out/"EM43A_CROSS_ROM_CONSENSUS_V1.xml"
+    promoted,seen=promote_xml(rawxml,consensus,enriched)
+    write_tsv(out/"EM43A_JUKE_SH7058_MATCHES.tsv",jrows,[
+      "target_address","target_dimensions","target_storage","target_payload_sha256","donor_symbol","donor_description",
+      "donor_address","donor_dimensions","donor_storage_type","donor_record_layout","donor_compu_method",
+      "donor_compu_method_details","donor_compu_table_details","donor_conversion","donor_unit","donor_raw_values",
+      "donor_physical_values","donor_raw_payload_sha256","data_match_class","axis_strong_match","donor_axis_evidence",
+      "strong_donor_correlation","evidence_class","sh705x_compatible","is_target_proof","semantic_equivalence_asserted"])
+    write_tsv(out/"EM43A_CROSS_ROM_CONSENSUS.tsv",consensus,[
+      "target_address","m4r712_strong_symbols","m4r746_strong_symbols","m4r_shared_symbols","juke_strong_symbols",
+      "status","l4_claims","m4r712_strong_pairs","m4r746_strong_pairs","juke_strong_pairs"])
+    write_jsonl_gz(out/"EM43A_JUKE_DONOR_RELATIONAL.jsonl.gz",rel)
+    status=Counter(x["status"] for x in consensus)
+    report=["# EM43A cross-ROM consensus enrichment","",
+      "M4R-712 and M4R-746 were independently evaluated first. The source-paired Juke SH7058 A2L/S19 image is added as a secondary same-architecture corroboration source.","",
+      f"- Target SHA-256: {TARGET_SHA}.",
+      f"- Juke A2L SHA-256: {JUKE_A2L_SHA}; S19 SHA-256: {JUKE_S19_SHA}; decoded SHA-256: {JUKE_DECODED_SHA}.",
+      f"- Juke declarations: {json.dumps(meta['counts'],sort_keys=True)}.",
+      f"- Juke compatible pairs: {len(jrows)}; strong pairs: {sum(bool(x['strong_donor_correlation']) for x in jrows)}; strong candidates: {len({x['target_address'] for x in jrows if x['strong_donor_correlation']})}.",
+      f"- Consensus statuses: {json.dumps(dict(status),sort_keys=True)}.",
+      f"- Unique L4 XML promotions: {len(promoted)}; raw XML entries reviewed: {seen}.","",
+      "## L4 gate","",
+      "Exact target payload in both independent source-paired M4R images; shared M4R symbol and description; compatible dimensions/storage; identical M4R conversion signature; and a third exact target-payload match in the independent Juke SH7058 A2L/S19 pair. Conversion is promoted only if Juke independently declares the same formula and unit. Shape-only matches are never promoted.","",
+      "Donor evidence remains is_target_proof=false. Runtime query/branch/consumer/endpoint proof is reported separately and is not inferred.","","## Promotions",""]
+    for x in promoted: report.append(f"- {x['address']}: {x['symbol']}; conversion={x['conversion_promoted']}; exact target axis indexes M4R712={x['m4r_axis_exact_indices_712']}, M4R746={x['m4r_axis_exact_indices_746']}, Juke={x['juke_axis_exact_indices']}.")
+    (out/"EM43A_CROSS_ROM_CONSENSUS.md").write_text("\\n".join(report)+"\\n",encoding="utf-8")
+    manifest={"schema":"em43a-cross-rom-consensus-v1","target_sha256":TARGET_SHA,
+      "donors":[{"key":"M4R-712","role":"first_line_cross_arch_source_paired"},{"key":"M4R-746","role":"first_line_cross_arch_source_paired"},
+       {"key":"JUKE-SH7058-06","role":"secondary_same_arch_source_paired","a2l_sha256":JUKE_A2L_SHA,
+        "s19_sha256":JUKE_S19_SHA,"decoded_sha256":JUKE_DECODED_SHA,"counts":meta["counts"]}],
+      "coverage":{"juke_match_pairs":len(jrows),"juke_strong_pairs":sum(bool(x["strong_donor_correlation"]) for x in jrows),
+        "juke_strong_candidates":len({x["target_address"] for x in jrows if x["strong_donor_correlation"]}),
+        "consensus_status_counts":dict(status),"l4_unique_promotions":len(promoted),"xml_raw_objects_reviewed":seen},
+      "policy":"CONTROL/CROSS_ROM_CALIBRATION_CONSENSUS_POLICY.md",
+      "provenance":{"donor_semantics_are_target_proof":False,"runtime_proof_asserted":False,
+        "shape_only_promotion":False,"m4r_sources_kept_separate":True},"promoted":promoted,"outputs":{}}
+    for f in sorted(out.iterdir()):
+        if f.is_file() and f.name!="manifest.json": manifest["outputs"][f.name]={"bytes":f.stat().st_size,"sha256":sha(f.read_bytes())}
+    (out/"manifest.json").write_text(json.dumps(manifest,indent=2,sort_keys=True)+"\\n",encoding="utf-8")
+    print(json.dumps({"coverage":manifest["coverage"],"promoted":promoted,"out_dir":str(out)},indent=2,sort_keys=True))
+if __name__=="__main__": main()
