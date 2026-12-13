@@ -58,6 +58,8 @@ class ContextAwareScanCliTests(unittest.TestCase):
         self.assertEqual(args.address_space, "file_offset")
         self.assertEqual(args.helper_call_flow_mode, "bounded")
         self.assertFalse(args.include_pinned_direct_reader_audit)
+        self.assertFalse(args.direct_reader_scan)
+        self.assertIsNone(args.direct_reader_code_start)
         cfg_args = cli._parser().parse_args(["--rom", "target.bin", "--out-dir", "out", "--helper-call-flow-mode", "cfg"])
         self.assertEqual(cfg_args.helper_call_flow_mode, "cfg")
         with self.assertRaises(SystemExit):
@@ -148,6 +150,110 @@ class ContextAwareScanCliTests(unittest.TestCase):
             self.assertEqual(source["availability_state"], "unavailable")
             self.assertEqual(source["reason"], "expected_masterrom_sha256_required")
             self.assertTrue(any("expected_masterrom_sha256_required" in w for w in dossier["warnings"]))
+
+    def test_direct_reader_scan_is_opt_in_bounded_and_separate(self):
+        decoded = b"synthetic target for optional direct-reader scan"
+        decoded_sha = hashlib.sha256(decoded).hexdigest()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rom_path = root / "target.bin"
+            rom_path.write_bytes(b"container bytes")
+            out_dir = root / "direct-reader-scan-run"
+            scan_doc, catalogue = self._mock_pipeline(decoded)
+            discovery = {
+                "schema": "sh705x-direct-rom-read-discovery-v1",
+                "decoded_rom_sha256": decoded_sha,
+                "candidate_data_window": {"start": 0x8000, "end_exclusive": 0x9000},
+                "coverage": {"direct_rom_read_candidate_count": 1, "direct_rom_read_observation_count": 1},
+                "candidates": [{
+                    "candidate_id": "direct-read:synthetic:0x08000",
+                    "object_base": 0x8000,
+                    "extent_bytes": 4,
+                    "is_target_proof": False,
+                }],
+                "observations": [{"observation_id": "direct-observation:synthetic", "reader_pc": 0x22010}],
+            }
+
+            def catalogue_with_direct(scan_document, **kwargs):
+                output_catalogue = json.loads(json.dumps(catalogue))
+                direct = kwargs.get("direct_reader_discovery")
+                if direct is not None:
+                    output_catalogue["direct_reader_candidates"] = direct["candidates"]
+                    output_catalogue["direct_reader_observations"] = direct["observations"]
+                    output_catalogue["direct_reader_coverage"] = direct["coverage"]
+                return output_catalogue
+
+            output = io.StringIO()
+            with (
+                mock.patch.object(cli, "load_any_rom", return_value=decoded),
+                mock.patch.object(cli, "parse_nissan_metadata", return_value={"fid": None, "fid_cpu": None}),
+                mock.patch.object(cli, "discover_helpers", return_value={0x20000: object()}),
+                mock.patch.object(cli, "extract_calls", return_value=[]),
+                mock.patch.object(cli, "build_scan_export", return_value=scan_doc),
+                mock.patch.object(cli, "to_per_address_catalogue", side_effect=catalogue_with_direct),
+                mock.patch.object(cli, "extract_implicit_grids", return_value={}),
+                mock.patch.object(cli, "discover_direct_rom_reads", return_value=discovery) as direct_scan,
+                redirect_stdout(output),
+            ):
+                rc = cli.main([
+                    "--rom", str(rom_path), "--out-dir", str(out_dir), "--root", str(root),
+                    "--direct-reader-scan",
+                    "--direct-reader-code-start", "0x100",
+                    "--direct-reader-data-low", "0x8000",
+                    "--direct-reader-data-high", "0x9000",
+                ])
+            self.assertEqual(rc, 0, output.getvalue())
+            self.assertTrue((out_dir / "direct_reader_discovery.json").is_file())
+            kwargs = direct_scan.call_args.kwargs
+            self.assertEqual(kwargs["code_start"], 0x100)
+            self.assertEqual(kwargs["data_low"], 0x8000)
+            self.assertEqual(kwargs["data_high"], 0x9000)
+            self.assertEqual(set(kwargs["helper_addresses"]), {0x20000})
+            built_catalogue = json.loads((out_dir / "catalogue.json").read_text(encoding="utf-8"))
+            dossier = json.loads((out_dir / "evidence_dossier.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(built_catalogue["direct_reader_candidates"]), 1)
+            self.assertEqual(dossier["direct_reader_inventory"]["candidate_count"], 1)
+            self.assertEqual(len(dossier["candidate_evidence"]), 1)
+            self.assertEqual(dossier["candidate_evidence"][0]["candidate_id"], catalogue["candidates"][0]["candidate_id"])
+            self.assertEqual(dossier["summary"]["direct_reader_candidate_count"], 1)
+            self.assertEqual(dossier["stages"]["direct_reader_scan"]["status"], "completed")
+
+    def test_direct_reader_live_scan_is_blocked_for_pinned_el19a_target(self):
+        decoded = b"synthetic stand-in for the pinned EL19A decoded image"
+        decoded_sha = hashlib.sha256(decoded).hexdigest()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rom_path = root / "target.bin"
+            rom_path.write_bytes(b"container bytes")
+            out_dir = root / "blocked-direct-reader-scan"
+            scan_doc, catalogue = self._mock_pipeline(decoded)
+            output = io.StringIO()
+            with (
+                mock.patch.object(cli, "DIRECT_READER_TARGET_ROM_SHA256", decoded_sha),
+                mock.patch.object(cli, "load_any_rom", return_value=decoded),
+                mock.patch.object(cli, "parse_nissan_metadata", return_value={"fid": None, "fid_cpu": None}),
+                mock.patch.object(cli, "discover_helpers", return_value={}),
+                mock.patch.object(cli, "extract_calls", return_value=[]),
+                mock.patch.object(cli, "build_scan_export", return_value=scan_doc),
+                mock.patch.object(cli, "to_per_address_catalogue", return_value=catalogue),
+                mock.patch.object(cli, "extract_implicit_grids", return_value={}),
+                mock.patch.object(cli, "discover_direct_rom_reads") as direct_scan,
+                redirect_stdout(output),
+            ):
+                rc = cli.main([
+                    "--rom", str(rom_path), "--out-dir", str(out_dir), "--root", str(root),
+                    "--direct-reader-scan",
+                    "--direct-reader-code-start", "0x100",
+                    "--direct-reader-data-low", "0x8000",
+                    "--direct-reader-data-high", "0x9000",
+                ])
+            self.assertEqual(rc, 0, output.getvalue())
+            direct_scan.assert_not_called()
+            dossier = json.loads((out_dir / "evidence_dossier.json").read_text(encoding="utf-8"))
+            self.assertEqual(dossier["stages"]["direct_reader_scan"]["status"], "unavailable")
+            self.assertIn("WO90258", dossier["stages"]["direct_reader_scan"]["reason"])
+            self.assertNotIn("direct_reader_inventory", dossier)
+            self.assertEqual(len(dossier["candidate_evidence"]), 1)
 
     def test_pinned_direct_reader_audit_is_explicit_and_not_injected_as_candidates(self):
         decoded = b"synthetic target for explicit archived direct-reader import"
