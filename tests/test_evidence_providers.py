@@ -174,9 +174,9 @@ class Wo70076EvidenceProviderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "variant_rows.tsv"
             path.write_text(
-                "address\\trole\\n"
-                "0x9000\\troot\\n"
-                "0x9010\\taxis\\n",
+                "address\trole\n"
+                "0x9000\troot\n"
+                "0x9010\taxis\n",
                 encoding="utf-8",
             )
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -336,11 +336,11 @@ class Wo70076EvidenceProviderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "reader_rows.tsv"
             path.write_text(
-                "call_pc\\ttarget\\n"
-                "0x1000\\t0x9000\\n"
-                "0x1002\\t0x9004\\n"
-                "0x1004\\t0x9008\\n"
-                "0x1006\\t0x900C\\n",
+                "call_pc\ttarget\n"
+                "0x1000\t0x9000\n"
+                "0x1002\t0x9004\n"
+                "0x1004\t0x9008\n"
+                "0x1006\t0x900C\n",
                 encoding="utf-8",
             )
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
