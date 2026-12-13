@@ -170,3 +170,17 @@ These separate paths respect WO90282 and do not replace the active WO90258 targe
 ### Pinned TSV handling on CRLF worktrees
 
 The existing WO70090 direct-reader audit importer supports `core.autocrlf=true` worktrees without weakening its pins. It accepts CRLF line endings only if CRLF-to-LF normalization reproduces the exact expected Git blob SHA-1. The dossier records the worktree hash, verified Git blob hash, and normalization flag. Mixed/lone-CR endings or any content change still fail the pin.
+
+
+### Object-local ROM-EA to decoded-file-offset crosswalk
+
+Reader traces normally identify a ROM object by disassembler effective address (`rom_ea`), while the scanner catalogues candidates in decoded-file offsets (`file_offset`). The scanner may attach a trace across those domains only when all of the following agree for the same target image:
+
+- exact decoded-ROM SHA-256;
+- exact caller PC in the scanner candidate's observed call-PC set;
+- exact helper EA in the scanner candidate's observed helper-address set;
+- exact object byte extent;
+- exact object payload SHA-256 in one scanner candidate span; and
+- exactly one candidate span survives all anchors.
+
+The result is recorded as `MATCHED_CALLSITE_ANCHORED_CONTENT_CROSSWALK`, with both source and mapped addresses, offset delta, anchor basis and `scope=single reader object span only`. This is not a universal or global ROM address map. Duplicate byte payloads elsewhere in the ROM do not create a false join unless their call PC and helper EA anchors also match. Missing anchors or multiple surviving candidates remain unattached/ambiguous. No physical semantics, units, geometry, or axis conversion are inferred.

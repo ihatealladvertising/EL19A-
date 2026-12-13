@@ -384,15 +384,26 @@ jobs:
           reconciliation = dossier["reader_trace_reconciliation"]
           assert reconciliation["status"] == "AVAILABLE", reconciliation
           assert reconciliation["row_count"] == 2, reconciliation
-          assert reconciliation["matched_record_count"] == 0, reconciliation
-          assert reconciliation["unmatched_record_count"] == 2, reconciliation
-          assert reconciliation["available_but_unattached_count"] == 2, reconciliation
+          assert reconciliation["matched_record_count"] == 2, reconciliation
+          assert reconciliation["unmatched_record_count"] == 0, reconciliation
+          assert reconciliation["available_but_unattached_count"] == 0, reconciliation
           assert {row["trace_id"] for row in reconciliation["records"]} == {
               "trace:EL19A:f501:0x0F10E:call-0x85B2E:v0.1",
               "trace:EL19A:f501:0x10F8A:call-0x648D8:v0.1",
           }, reconciliation["records"]
           assert all(row["address_space"] == "rom_ea" for row in reconciliation["records"]), reconciliation["records"]
           assert all(row["is_target_proof"] is False for row in reconciliation["records"]), reconciliation["records"]
+          assert all(row["join_status"] == "MATCHED_CALLSITE_ANCHORED_CONTENT_CROSSWALK" for row in reconciliation["records"]), reconciliation["records"]
+          assert {row["address_translation"]["target_address"] for row in reconciliation["records"]} == {0x0F10E, 0x10F8A}
+          assert all(row["address_translation"]["scope"] == "single reader object span only" for row in reconciliation["records"])
+          assert all(row["address_translation"]["global_rom_ea_to_file_offset_map_asserted"] is False for row in reconciliation["records"])
+          assert all(row["address_translation"]["numeric_address_equality_used_as_join_basis"] is False for row in reconciliation["records"])
+          candidates_by_offset = {
+              row["address"]["base"]: row for row in dossier["candidate_evidence"]
+          }
+          assert len(candidates_by_offset[0x0F10E]["reader_trace_evidence"]) == 1
+          assert len(candidates_by_offset[0x10F8A]["reader_trace_evidence"]) == 1
+          assert candidates_by_offset[0x12D58]["reader_trace_evidence"] == []
           direct_audit = dossier["direct_reader_audit"]
           assert direct_audit["status"] == "available", direct_audit
           assert direct_audit["object_count"] == 12, direct_audit
@@ -411,6 +422,7 @@ jobs:
               "matched_records": reconciliation["matched_record_count"],
               "unmatched_records": reconciliation["unmatched_record_count"],
               "available_but_unattached": reconciliation["available_but_unattached_count"],
+              "object_local_crosswalks": reconciliation["summary"].get("MATCHED_CALLSITE_ANCHORED_CONTENT_CROSSWALK", 0),
               "pinned_direct_reader_objects": direct_audit["object_count"],
               "pinned_direct_reader_paths": direct_audit["reader_path_count"],
               "canary_regression_addresses": ["0x10BAE", "0x0F316"],
