@@ -1311,3 +1311,13 @@ This is durable archive storage, not yet independent-file extraction, repository
 **Lock released:** 2026-12-13 — both authorized technical artifacts fetched from current main; no unrelated path changed.
 
 **State:** UNLOCKED
+
+## 2026-12-13 — WO90278 ATU31 counter first-use / startup-arm reconciliation (V6)
+
+**Purpose:** LOCKED — bounded RECORD_ONLY continuation from V5. Trace only the exact INT_TRAPA62 → ATU-II setup → FFFF8641.bit0 wait and the FFFFB61C+0x0E counter's initialization coverage. This is directly blocking the outstanding first-use selector/handshake conclusion; no broad SCI/parser or unrelated reset sweep.
+
+**Authorized paths:** CONTROL/INTEGRATION_STATUS.md (lock/release only), CONTROL/WO90278.md, and new EVIDENCE/EL19A_WO90278_ATU31_COUNTER_FIRST_USE_AND_STARTUP_ARM_V6.md.
+
+**Lock acquired:** refreshed main at `891d6eab62b9edcd47a23b28d8b67d4f0cf80945`; prior gate was UNLOCKED. WO90278 remains IN_PROGRESS / RECORD_ONLY. No ROM/LST/A2L/XML/workbook/Findings/tool modifications.
+
+**State:** LOCKED
