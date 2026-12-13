@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from tools.em43a_cross_rom_consensus_enrichment import (
     build_consensus,
     add_consensus_flat_objects,
+    extract_juke_symbol_raw,
 )
 from tools.em43a_m4r_first_definition_pass import sha
 
@@ -74,6 +75,31 @@ class ConsensusTests(unittest.TestCase):
             {x["symbol"] for x in rows[0]["l4_claims"]},
             {"sym_a", "sym_b"},
         )
+
+
+    def test_juke_zero_based_rom_address_is_rebased_for_shared_decoder(self):
+        image = bytearray([0xFF] * 256)
+        image[0x10:0x14] = b"\x11\x22\x33\x44"
+        symbol = {
+            "address": 0x10,
+            "address_hex": "0x00000010",
+            "address_space": "rom_ea",
+            "record_kind": "CHARACTERISTIC",
+            "char_type": "CURVE",
+            "record_layout": "REC_UBYTE_C",
+            "compu_method": None,
+            "axes": [{"max_points": 4}],
+        }
+        result = extract_juke_symbol_raw(
+            symbol,
+            {"REC_UBYTE_C": {"fnc_datatype": "UBYTE"}},
+            bytes(image),
+            "MSB_FIRST",
+            {},
+        )
+        self.assertEqual(result["status"], "OK")
+        self.assertEqual(result["raw_bytes_hex"], "11223344")
+        self.assertEqual(result["raw_values"], [17, 34, 51, 68])
 
     def test_unique_flat_l4_object_is_added_with_verified_raw_axes(self):
         rom = bytearray([0xFF] * 256)
