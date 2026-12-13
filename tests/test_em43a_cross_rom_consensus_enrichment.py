@@ -178,6 +178,19 @@ class ConsensusTests(unittest.TestCase):
         self.assertEqual(selected[0]["symbol"], "mMTEX1")
         self.assertEqual(len(selected[0]["axis_info"]), 2)
 
+
+    def test_juke_l3_1d_exact_payload_can_remain_on_raw_index_axis(self):
+        row = donor_row("mTSTNGTM")
+        row["target_distinct_byte_values"] = 8
+        row["target_dimensions"] = [16, 1]
+        row["donor_dimensions"] = [16, 1]
+        row["donor_axis_evidence"] = []
+        selected, skipped = select_juke_l3_candidates([row], [])
+        self.assertEqual(len(selected), 1)
+        self.assertEqual(selected[0]["axis_info"], [])
+        self.assertEqual(selected[0]["axis_basis"], "NO_EXACT_AXIS_LINK_RAW_INDEX")
+        self.assertEqual(skipped, [])
+
     def test_juke_l3_rejects_user_directed_semantic_exclusions(self):
         row = donor_row("mTTWN")
         row["target_distinct_byte_values"] = 8
