@@ -132,9 +132,11 @@ Three exact-base selector writes are identified in this pass:
 |---|---|---|
 | `0x268CA` | `mov.b r2,@r7`, `r7=FFFF85C4` | ROM lookup at `0x13C23 + U8[GBR+0xF2]` |
 | `0x26D00` | `mov.b r4,@r7`, `r7=FFFF85C4` | ROM lookup at `0x13C14 + U8[GBR+0xF2]` |
-| `0x27562` | `mov.b r2,@r5`, `r5=FFFF85C4` | If `U8[GBR+0xAD] < 5`, value 0; otherwise ROM lookup at `0x13C1E + U8[GBR+0xAD]` |
+| `0x27562` | `mov.b r2,@r5`, `r5=FFFF85C4` | If `U8[GBR+0xAD] >= 5`, the branch delay slot sets value 0; only values 0–4 reach the ROM lookup at `0x13C1E + index` |
 
-The `0x13C1E` table contains an `0x08` byte at offset `0x1C` (table index 28). This shows that the table's value domain is not intrinsically restricted to 0–4; it does **not** establish that runtime index 28 is reached. In particular, the code at `0x27546–0x27562` checks only the lower boundary `index >= 5` before table lookup; no upper comparison is visible in that block. The other selector source paths' runtime domains remain to be established.
+At the `0x27562` writer, the only values allowed through the table lookup are indexes 0–4; the first five bytes at `0x13C1E` are `00 03 01 04 02`. Although the inspected higher-index portion of the ROM data contains `0x08` bytes (indexes 18 and 26 relative to `0x13C1E`), this branch bypasses those entries because indexes >=5 take the zero-valued delay slot. Thus this writer's output is structurally limited to 0–4. The runtime domains feeding the other two exact-base writer paths are not yet globally closed, so no overall selector maximum is asserted.
+
+**Branch-polarity correction:** the `0x27546–0x27562` comparison selects the ROM table only for indexes below 5; indexes >=5 write selector zero. Do not use the later `0x08` bytes in that table as evidence for a reachable selector 8 from this path.
 
 **Correction to the prior interim note:** `0x21102` is **not** a write to selector byte `FFFF85C4`. `r0` is `0x1A` at that instruction, so `mov.b r2,@(r0,r6)` with `r6=FFFF85C4` writes `FFFF85DE`. Do not count it as a selector writer. This report does not claim the global selector-writer census is complete; alias, indexed and pointer-mediated writers still require closure.
 
