@@ -138,6 +138,93 @@ def promote_xml(raw_xml,consensus,out_path):
     ET.indent(root,space="  "); tree.write(out_path,encoding="utf-8",xml_declaration=True); ET.parse(out_path)
     return promoted,seen
 
+
+def add_consensus_flat_objects(xml_path, consensus, cat, evidence_path, rom):
+    """Add uniquely identified L4 flat objects omitted by the raw-only baseline."""
+    tree=ET.parse(xml_path); root=tree.getroot(); r=root.find("rom")
+    if r is None: raise RuntimeError("RomRaider XML missing rom element")
+    evidence={}
+    import gzip
+    with gzip.open(evidence_path,"rt",encoding="utf-8") as f:
+        for line in f:
+            x=json.loads(line); evidence[x["candidate"]["base_hex"]]=x
+    candidates={x["base_hex"]:x for x in cat.get("candidates",[])}
+    occupied=[]
+    for t in r.findall("table"):
+        if t.attrib.get("type") not in ("1D","2D","3D"): continue
+        addr=t.attrib.get("storageaddress")
+        if not addr: continue
+        typ=t.attrib.get("storagetype","uint8"); width=FMT[typ][1]
+        n=int(t.attrib.get("sizex","1"))*int(t.attrib.get("sizey","1"))
+        occupied.append((int(addr,16),int(addr,16)+n*width))
+    added=[]; skipped=[]
+    for row in consensus:
+        if row["status"]!="L4_CROSS_ROM_CONSENSUS": continue
+        addr=row["target_address"]
+        claims=row.get("l4_claims") or []
+        names=sorted({x["symbol"] for x in claims})
+        if len(names)!=1:
+            skipped.append({"address":addr,"reason":"MULTIPLE_SHARED_SYMBOL_HYPOTHESES","symbols":names}); continue
+        if any(x[0]==int(addr,16) for x in occupied):
+            skipped.append({"address":addr,"reason":"ALREADY_PRESENT_IN_XML"}); continue
+        c=candidates.get(addr); ev=evidence.get(addr)
+        if not c or not ev:
+            skipped.append({"address":addr,"reason":"CANDIDATE_EVIDENCE_NOT_FOUND"}); continue
+        geos=c.get("geometry_variants") or []
+        if len(geos)!=1:
+            skipped.append({"address":addr,"reason":"GEOMETRY_NOT_UNIQUE"}); continue
+        g=geos[0]; base=int(addr,16); dim1=int(g["dim1"]); dim2=int(g["dim2"])
+        dtype=g["element_type"]; width=FMT[dtype][1]; end=base+dim1*dim2*width
+        if end>len(rom) or sha(rom[base:end])!=g.get("payload_sha256"):
+            skipped.append({"address":addr,"reason":"TARGET_PAYLOAD_RECHECK_FAILED"}); continue
+        if any(not (end<=s or base>=e) for s,e in occupied):
+            skipped.append({"address":addr,"reason":"DATA_EXTENT_OVERLAPS_EXISTING_XML_OBJECT"}); continue
+        a1=[x for x in (ev.get("verified_axis1") or []) if x.get("status")=="OK"]
+        a2=[x for x in (ev.get("verified_axis2") or []) if x.get("status")=="OK"]
+        if dim2>1 and (len(a1)!=1 or len(a2)!=1):
+            skipped.append({"address":addr,"reason":"MULTIDIMENSIONAL_AXES_NOT_UNIQUE"}); continue
+        if dim2==1 and len(a1)>1:
+            skipped.append({"address":addr,"reason":"AXIS1_VARIANTS_NOT_UNIQUE"}); continue
+        if a1 and int(a1[0]["count"])!=dim1:
+            skipped.append({"address":addr,"reason":"AXIS1_COUNT_MISMATCH"}); continue
+        if a2 and int(a2[0]["count"])!=dim2:
+            skipped.append({"address":addr,"reason":"AXIS2_COUNT_MISMATCH"}); continue
+        claim=next(x for x in claims if x["symbol"]==names[0])
+        sn=f"EM43A_Consensus_{claim['symbol']}" if claim.get("conversion_promotion") else "EM43A_Raw_Identity"
+        t=ET.SubElement(r,"table",{"name":f"[P] {claim['symbol']} - {claim.get('description') or ''} ({addr})",
+          "category":"[CROSS-ROM-CONSENSUS] / Flat Initial Calibration","type":"3D" if dim2>1 else "1D",
+          "scaling":sn,"storageaddress":addr,"storagetype":dtype,"endian":"big","sizex":str(dim1),
+          **({"sizey":str(dim2)} if dim2>1 else {})})
+        if claim.get("conversion_promotion"):
+            sig=claim["m4r_conversion_signature"]; scale,offset=sig[2],sig[3]; unit=sig[1] or "raw"
+            if scale in (None,0): raise RuntimeError("L4 conversion has invalid scale")
+            expr=f"(x*{scale:.15g})+({offset or 0:.15g})"
+            inv=f"(x-({offset or 0:.15g}))/{scale:.15g}"
+            ET.SubElement(t,"scaling",{"name":sn,"units":unit,"expression":expr,"to_byte":inv,
+              "format":"0.000","fineincrement":"0.1","coarseincrement":"1","storagetype":dtype,"endian":"big"})
+        else:
+            ET.SubElement(t,"scaling",{"name":sn,"units":"raw","expression":"x","to_byte":"x",
+              "format":"0","fineincrement":"1","coarseincrement":"5","storagetype":dtype,"endian":"big"})
+        for ax,axis_type in [(a1[0] if a1 else None,"X Axis"),(a2[0] if a2 else None,"Y Axis")]:
+            if ax is None: continue
+            at=ET.SubElement(t,"table",{"name":f"Axis {axis_type[0]} (raw)","type":axis_type,
+              "scaling":"EM43A_Raw_Identity","storageaddress":ax["address_hex"],"storagetype":ax["dtype"],
+              "endian":"big",("sizex" if axis_type=="X Axis" else "sizey"):str(ax["count"])})
+            ET.SubElement(at,"scaling",{"name":"EM43A_Raw_Identity","units":"raw","expression":"x","to_byte":"x",
+              "format":"0","fineincrement":"1","coarseincrement":"5","storagetype":ax["dtype"],"endian":"big"})
+        note=("Target payload is currently flat (one distinct byte value). Included because two independent "
+          "source-paired M4R A2L/calibration pairs converge on the same symbol, description, geometry, storage "
+          "and conversion. Flatness does not prove non-tunability or runtime activity. Juke SH7058 had no "
+          "strong candidate match. Donor semantics are not target-code proof.")
+        ET.SubElement(t,"description").text=note
+        occupied.append((base,end))
+        added.append({"address":addr,"symbol":claim["symbol"],"description":claim.get("description"),
+          "conversion_promoted":bool(claim.get("conversion_promotion")),"flat_target_payload":True,
+          "dimensions":[dim1,dim2],"storage":dtype,"axis1":a1[0]["address_hex"] if a1 else None,
+          "axis2":a2[0]["address_hex"] if a2 else None})
+    ET.indent(root,space="  "); tree.write(xml_path,encoding="utf-8",xml_declaration=True); ET.parse(xml_path)
+    return added,skipped
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--rom",type=Path,required=True); p.add_argument("--catalogue",type=Path,required=True)
@@ -165,6 +252,8 @@ def main():
     rawxml=a.m4r_dir/"EM43A_RAW_PROVISIONAL_M4R_FIRST_V1.xml"
     enriched=out/"EM43A_CROSS_ROM_CONSENSUS_V1.xml"
     promoted,seen=promote_xml(rawxml,consensus,enriched)
+    flat_added,flat_skipped=add_consensus_flat_objects(enriched,consensus,cat,a.m4r_dir/"EM43A_CANDIDATE_EVIDENCE.jsonl.gz",rom)
+    promoted.extend(flat_added)
     write_tsv(out/"EM43A_JUKE_SH7058_MATCHES.tsv",jrows,[
       "target_address","target_dimensions","target_storage","target_payload_sha256","donor_symbol","donor_description",
       "donor_address","donor_dimensions","donor_storage_type","donor_record_layout","donor_compu_method",
@@ -183,7 +272,7 @@ def main():
       f"- Juke declarations: {json.dumps(meta['counts'],sort_keys=True)}.",
       f"- Juke compatible pairs: {len(jrows)}; strong pairs: {sum(bool(x['strong_donor_correlation']) for x in jrows)}; strong candidates: {len({x['target_address'] for x in jrows if x['strong_donor_correlation']})}.",
       f"- Consensus statuses: {json.dumps(dict(status),sort_keys=True)}.",
-      f"- Unique L4 XML promotions: {len(promoted)}; raw XML entries reviewed: {seen}.","",
+      f"- Unique L4 XML promotions: {len(promoted)}; newly included flat L4 objects: {len(flat_added)}; ambiguous/unsafe L4 objects retained outside XML: {len(flat_skipped)}; raw XML entries reviewed: {seen}.","",
       "## L4 gate","",
       "Exact target payload in both independent source-paired M4R images; shared M4R symbol and description; compatible dimensions/storage; and identical M4R conversion signatures. These two independent source-paired ROM/A2L identities are sufficient for L4. Juke SH7058 is an additional secondary check, not a gate; absence of an exact Juke hit is reported as a non-match, not a contradiction. Conversion is promoted only when both M4R sources declare the same formula and unit. Shape-only matches are never promoted.","",
       "Donor evidence remains is_target_proof=false. Runtime query/branch/consumer/endpoint proof is reported separately and is not inferred.","","## Promotions",""]
@@ -195,10 +284,10 @@ def main():
         "s19_sha256":JUKE_S19_SHA,"decoded_sha256":JUKE_DECODED_SHA,"counts":meta["counts"]}],
       "coverage":{"juke_match_pairs":len(jrows),"juke_strong_pairs":sum(bool(x["strong_donor_correlation"]) for x in jrows),
         "juke_strong_candidates":len({x["target_address"] for x in jrows if x["strong_donor_correlation"]}),
-        "consensus_status_counts":dict(status),"l4_unique_promotions":len(promoted),"xml_raw_objects_reviewed":seen},
+        "consensus_status_counts":dict(status),"l4_unique_promotions":len(promoted),"flat_l4_objects_added":len(flat_added),"l4_objects_skipped_from_xml":len(flat_skipped),"xml_raw_objects_reviewed":seen},
       "policy":"CONTROL/CROSS_ROM_CALIBRATION_CONSENSUS_POLICY.md",
       "provenance":{"donor_semantics_are_target_proof":False,"runtime_proof_asserted":False,
-        "shape_only_promotion":False,"m4r_sources_kept_separate":True},"promoted":promoted,"outputs":{}}
+        "shape_only_promotion":False,"m4r_sources_kept_separate":True},"promoted":promoted,"flat_objects_skipped":flat_skipped,"outputs":{}}
     for f in sorted(out.iterdir()):
         if f.is_file() and f.name!="manifest.json": manifest["outputs"][f.name]={"bytes":f.stat().st_size,"sha256":sha(f.read_bytes())}
     (out/"manifest.json").write_text(json.dumps(manifest,indent=2,sort_keys=True)+"\n",encoding="utf-8")
