@@ -143,6 +143,8 @@ def add_consensus_flat_objects(xml_path, consensus, cat, evidence_path, rom):
     """Add uniquely identified L4 flat objects omitted by the raw-only baseline."""
     tree=ET.parse(xml_path); root=tree.getroot(); r=root.find("rom")
     if r is None: raise RuntimeError("RomRaider XML missing rom element")
+    rid=r.find("romid")
+    if rid is not None and rid.find("xmlid") is not None: rid.find("xmlid").text="EM43A_SH7058_CROSS_ROM_CONSENSUS_V1"
     evidence={}
     import gzip
     with gzip.open(evidence_path,"rt",encoding="utf-8") as f:
@@ -254,6 +256,14 @@ def main():
     promoted,seen=promote_xml(rawxml,consensus,enriched)
     flat_added,flat_skipped=add_consensus_flat_objects(enriched,consensus,cat,a.m4r_dir/"EM43A_CANDIDATE_EVIDENCE.jsonl.gz",rom)
     promoted.extend(flat_added)
+    check=ET.parse(enriched).getroot()
+    data_tables=[x for x in check.findall("./rom/table") if x.attrib.get("type") in ("1D","2D","3D")]
+    data_addrs=[x.attrib.get("storageaddress") for x in data_tables]
+    if len(data_addrs)!=len(set(data_addrs)): raise RuntimeError("Enriched XML has duplicate data storage addresses")
+    for x in data_tables:
+        typ=x.attrib["storagetype"]; n=int(x.attrib.get("sizex","1"))*int(x.attrib.get("sizey","1"))
+        ea=int(x.attrib["storageaddress"],16)
+        if ea<0 or ea+n*FMT[typ][1]>len(rom): raise RuntimeError("Enriched XML data extent outside target ROM")
     write_tsv(out/"EM43A_JUKE_SH7058_MATCHES.tsv",jrows,[
       "target_address","target_dimensions","target_storage","target_payload_sha256","donor_symbol","donor_description",
       "donor_address","donor_dimensions","donor_storage_type","donor_record_layout","donor_compu_method",
