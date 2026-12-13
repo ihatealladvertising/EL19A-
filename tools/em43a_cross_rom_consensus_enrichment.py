@@ -433,9 +433,9 @@ def add_consensus_flat_objects(xml_path, consensus, cat, evidence_path, rom):
         addr=row["target_address"]
         claims=row.get("l4_claims") or []
         names=sorted({x["symbol"] for x in claims})
-        common_delay=(set(names)==M4R_COMMON_DELAY_SYMBOLS and
-            len({tuple(x.get("m4r_conversion_signature") or []) for x in claims})==1 and
-            bool(claims) and claims[0].get("m4r_conversion_signature")==["(raw*1-0)/100","s",0.01,-0.0])
+        expected_delay_signature=("(raw*1-0)/100","s",0.01,-0.0)
+        common_delay=(set(names)==M4R_COMMON_DELAY_SYMBOLS and bool(claims) and
+            all(tuple(x.get("m4r_conversion_signature") or ())==expected_delay_signature for x in claims))
         if len(names)!=1 and not common_delay:
             skipped.append({"address":addr,"reason":"MULTIPLE_SHARED_SYMBOL_HYPOTHESES","symbols":names}); continue
         if any(x[0]==int(addr,16) for x in occupied):
