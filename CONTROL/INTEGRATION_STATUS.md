@@ -1277,3 +1277,13 @@ This is durable archive storage, not yet independent-file extraction, repository
 **Lock acquired:** refreshed main at 204010f53513e938eed4859077da6fcb31be5622; preceding gate was UNLOCKED. The technical result will be read back before release.
 
 **State:** LOCKED
+
+## 2026-12-13 — WO90278 conditional F2 zero-fill / ROM-index boundary released
+
+**Purpose:** UNLOCKED — the additive V4 RECORD_ONLY note and matching WO90278 checkpoint are committed and remotely read back. Technical changes were limited to CONTROL/WO90278.md and EVIDENCE/EL19A_WO90278_CONDITIONAL_F2_ZERO_FILL_AND_ROM_INDEX_BOUNDARY_V4.md. WO90278 remains IN_PROGRESS / RECORD_ONLY; no global selector maximum is promoted.
+
+**Readback:** Report and WO blobs were fetched from current main and checked for the command-gate polarity, exact zero-fill ranges, ROM index examples, and the retained V3 status-10/status-11 and selector-1–4 conclusions. No ROM/LST/A2L/XML/workbook/Findings/tool file changed.
+
+**Lock released:** 2026-12-13 — both authorized technical artifacts fetched back from current main; no unrelated path was changed.
+
+**State:** UNLOCKED
