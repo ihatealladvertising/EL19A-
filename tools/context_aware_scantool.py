@@ -55,6 +55,10 @@ try:
     )
     from lib.romtool.evidence.reader_trace_provider import ReaderTraceProvider  # noqa: E402
     from lib.romtool.evidence.variant_provider import VariantProvider  # noqa: E402
+    from lib.romtool.evidence.direct_reader_audit_provider import (  # noqa: E402
+        TARGET_DECODED_ROM_SHA256 as DIRECT_READER_TARGET_ROM_SHA256,
+        load_direct_reader_audit,
+    )
     from lib.romtool.evidence.access_index_provider import AccessIndexProvider  # noqa: E402
     from lib.romtool.evidence.diagnostic_provider import DiagnosticProvider  # noqa: E402
 except Exception as exc:
@@ -299,6 +303,11 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--expected-masterrom-sha256", help="Required SHA-256 pin when --masterrom-context is supplied")
     parser.add_argument("--reader-source", action="append", default=[],
                         help="Optional reader trace JSON/TSV source (repeatable)")
+    parser.add_argument(
+        "--include-pinned-direct-reader-audit",
+        action="store_true",
+        help="Import the existing hash-pinned WO70090 EL19A listing audit as separate evidence; does not run a new reader scan or inject candidates.",
+    )
     parser.add_argument("--expected-reader-hash", action="append", default=[],
                         help="Optional reader source pin NAME=SHA256 (repeatable)")
     parser.add_argument("--variant-source", action="append", default=[],
@@ -366,6 +375,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         ROOT / "lib/romtool/evidence/provider.py",
         ROOT / "lib/romtool/evidence/reader_trace_provider.py",
         ROOT / "lib/romtool/evidence/variant_provider.py",
+        ROOT / "lib/romtool/evidence/direct_reader_audit_provider.py",
         ROOT / "lib/romtool/evidence/access_index_provider.py",
         ROOT / "lib/romtool/evidence/diagnostic_provider.py",
     ]
@@ -443,6 +453,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     masterrom_resolution = None
     cross_comparison = None
     provider_results: list[dict[str, Any]] = []
+    direct_reader_audit: Optional[dict[str, Any]] = None
 
     if target_rom is not None:
         decoded_sha = hashlib.sha256(target_rom).hexdigest()
@@ -751,6 +762,55 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             stages[provider_id] = {"status": "unavailable", "reason": message}
             warnings.append(provider_id + ": " + message)
 
+    # The archived WO70090 register is imported only by explicit request.
+    # It is listing-derived evidence (not a new direct-reader census) and stays
+    # separate from live helper candidates and axes.
+    if args.include_pinned_direct_reader_audit:
+        audit_root = _resolve(root, "EVIDENCE/EL19A_DIRECT_INDEX_STRUCTURES")
+        object_register = audit_root / "direct_index_object_register_v1.tsv"
+        access_paths = audit_root / "direct_index_access_paths_v1.tsv"
+        _add_source(
+            sources, source_keys, "direct-reader-audit:object-register",
+            object_register, "heuristic", required=False,
+        )
+        _add_source(
+            sources, source_keys, "direct-reader-audit:access-paths",
+            access_paths, "heuristic", required=False,
+        )
+        try:
+            direct_reader_audit = load_direct_reader_audit(
+                object_register,
+                access_paths,
+                expected_object_blob_sha1="1b14867232f4479c3318b7f923ed117eed1513de",
+                expected_paths_blob_sha1="b1ccf6e2cb6b2f2fe0ac746bae00678474777cd8",
+                expected_target_decoded_rom_sha256=str(target.get("decoded_rom_sha256") or ""),
+            )
+            stages["direct_reader_audit"] = {
+                "status": direct_reader_audit.get("status", "available"),
+                "object_count": direct_reader_audit.get("object_count", len(direct_reader_audit.get("objects") or [])),
+                "reader_path_count": direct_reader_audit.get("reader_path_count", len(direct_reader_audit.get("reader_paths") or [])),
+                "promotion_performed": False,
+            }
+        except Exception as exc:
+            reason = "{}: {}".format(type(exc).__name__, exc)
+            direct_reader_audit = {
+                "schema": "sh705x-audited-direct-reader-evidence-v1",
+                "status": "unavailable",
+                "reason": reason,
+                "objects": [],
+                "reader_paths": [],
+                "regression_examples": [],
+                "promotion_performed": False,
+                "is_target_proof": False,
+            }
+            stages["direct_reader_audit"] = {"status": "unavailable", "reason": reason}
+            warnings.append("direct_reader_audit: " + reason)
+    else:
+        stages["direct_reader_audit"] = {
+            "status": "not_requested",
+            "reason": "Use --include-pinned-direct-reader-audit to import the closed WO70090 Stage-16 listing fixture; no live direct-reader scan is run by this option.",
+        }
+
     # EL19A-specific access/diagnostic indexes are only attached by explicit
     # request and only after validating both raw-ROM and annotated-listing pins.
     for provider_id, raw_index_dir, provider_cls in (
@@ -1002,6 +1062,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         masterrom_resolution=masterrom_resolution,
         cross_rom_comparison=cross_comparison,
         provider_results=provider_results,
+        direct_reader_audit=direct_reader_audit,
         artifacts=artifacts,
         warnings=warnings,
         errors=errors,
