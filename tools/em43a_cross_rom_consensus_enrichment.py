@@ -93,12 +93,11 @@ def build_consensus(m712,m746,juke):
                 if sx!=sy: continue
                 jx=[z for z in jj if z["data_match_class"]=="EXACT_RAW_PAYLOAD" and
                     z["donor_dimensions"]==x["donor_dimensions"] and z["donor_storage_type"]==x["donor_storage_type"]]
-                if not jx: continue
-                jconv=[z for z in jx if convsig(z)==sx]
+                jconv=[z for z in jx if z["data_match_class"]=="EXACT_RAW_PAYLOAD" and convsig(z)==sx]
                 claims.append({"symbol":name,"description":x.get("donor_description"),"dimensions":x["donor_dimensions"],
                   "storage":x["donor_storage_type"],"m4r712_match":"EXACT_RAW_PAYLOAD","m4r746_match":"EXACT_RAW_PAYLOAD",
                   "juke_exact_symbols":sorted({z["donor_symbol"] for z in jx}),"m4r_conversion_signature":sx,
-                  "juke_conversion_agreement":bool(jconv),"conversion_promotion":bool(sx and jconv),
+                  "juke_conversion_agreement":bool(jconv),"juke_corroboration":"EXACT_PAYLOAD_AND_CONVERSION" if jconv else "NO_STRONG_JUKE_MATCH; NOT_A_CONTRADICTION","conversion_promotion":bool(sx),
                   "axis_exact_m4r712":sorted(exact_axis_indices(x)),"axis_exact_m4r746":sorted(exact_axis_indices(y)),
                   "juke_axis_exact":sorted({i for z in jx for i in exact_axis_indices(z)}),
                   "is_target_proof":False,"sources":["M4R-712","M4R-746","JUKE-SH7058-06"]})
@@ -131,7 +130,7 @@ def promote_xml(raw_xml,consensus,out_path):
                   "to_byte":f"(x-({offset or 0:.15g}))/{scale:.15g}","format":"0.000","fineincrement":"0.1",
                   "coarseincrement":"1","storagetype":t.attrib["storagetype"],"endian":"big"})
         d=t.find("description")
-        note=" L4 consensus: exact target payload in source-paired M4R-712, M4R-746 and Juke SH7058; shared M4R symbol/description/geometry/storage. Conversion promoted only when Juke formula/unit agrees. Donor evidence is not target-code proof."
+        note=" L4 consensus: exact target payload in independent source-paired M4R-712 and M4R-746; shared M4R symbol/description/geometry/storage and matching conversion signatures. Juke SH7058 was checked as a secondary source; its non-match is not a contradiction. Donor evidence is not target-code proof."
         if d is not None: d.text=(d.text or "")+note
         promoted.append({"address":addr,"symbol":claim["symbol"],"conversion_promoted":claim["conversion_promotion"],
           "m4r_axis_exact_indices_712":claim["axis_exact_m4r712"],"m4r_axis_exact_indices_746":claim["axis_exact_m4r746"],
@@ -186,7 +185,7 @@ def main():
       f"- Consensus statuses: {json.dumps(dict(status),sort_keys=True)}.",
       f"- Unique L4 XML promotions: {len(promoted)}; raw XML entries reviewed: {seen}.","",
       "## L4 gate","",
-      "Exact target payload in both independent source-paired M4R images; shared M4R symbol and description; compatible dimensions/storage; identical M4R conversion signature; and a third exact target-payload match in the independent Juke SH7058 A2L/S19 pair. Conversion is promoted only if Juke independently declares the same formula and unit. Shape-only matches are never promoted.","",
+      "Exact target payload in both independent source-paired M4R images; shared M4R symbol and description; compatible dimensions/storage; and identical M4R conversion signatures. These two independent source-paired ROM/A2L identities are sufficient for L4. Juke SH7058 is an additional secondary check, not a gate; absence of an exact Juke hit is reported as a non-match, not a contradiction. Conversion is promoted only when both M4R sources declare the same formula and unit. Shape-only matches are never promoted.","",
       "Donor evidence remains is_target_proof=false. Runtime query/branch/consumer/endpoint proof is reported separately and is not inferred.","","## Promotions",""]
     for x in promoted: report.append(f"- {x['address']}: {x['symbol']}; conversion={x['conversion_promoted']}; exact target axis indexes M4R712={x['m4r_axis_exact_indices_712']}, M4R746={x['m4r_axis_exact_indices_746']}, Juke={x['juke_axis_exact_indices']}.")
     (out/"EM43A_CROSS_ROM_CONSENSUS.md").write_text("\n".join(report)+"\n",encoding="utf-8")
