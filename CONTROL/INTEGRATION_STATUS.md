@@ -1238,3 +1238,15 @@ This is durable archive storage, not yet independent-file extraction, repository
 **Lock released:** 2026-12-13 — both technical artifacts fetched back from current main; no ROM/LST/A2L/XML/workbook/Findings/tool files were changed.
 
 **State:** UNLOCKED
+
+## 2026-12-13 — WO90278 selector-zero caller-gate / startup-order correction
+
+**Integrator:** ChatGPT — WO90278, following Gemini's selector-state lead.
+
+**Purpose:** LOCKED — additive RECORD_ONLY correction to V2's selector-zero consumer conclusion, plus bounded tracing of the ATU02 status counter and early ATU0 startup order. No ROM/LST/A2L/XML/workbook/Findings/tool source changes are authorized.
+
+**Authorized paths:** `CONTROL/INTEGRATION_STATUS.md` (lock/release only), `CONTROL/WO90278.md`, and new `EVIDENCE/EL19A_WO90278_SELECTOR_ZERO_GATE_AND_STARTUP_ORDER_V3.md`.
+
+**Lock acquired:** refreshed `main` at `db65061d7e308ecbcf072b9c7855ff1b5a94d42e`; prior gate was UNLOCKED. V3 will explicitly supersede the V2 claim that selector-zero row DAB6 is consumed by the DAD6 reader. First-use RAM state remains unresolved.
+
+**State:** LOCKED
