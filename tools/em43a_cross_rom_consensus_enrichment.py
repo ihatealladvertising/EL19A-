@@ -195,11 +195,14 @@ def select_juke_l3_candidates(juke_rows, consensus):
             skipped.append({"address":address,"reason":"USER_DIRECTED_SEMANTIC_TRANSFER_EXCLUSION","symbol":symbol}); continue
         descriptions={x.get("donor_description") or "" for x in rows}
         conversions={convsig(x) for x in rows}
-        dims={x.get("donor_dimensions") for x in rows}
+        def norm_dims(value):
+            if isinstance(value,str): value=json.loads(value)
+            return tuple(value or [])
+        dims={norm_dims(x.get("donor_dimensions")) for x in rows}
         storage={x.get("donor_storage_type") for x in rows}
         if len(descriptions)!=1 or len(conversions)!=1 or len(dims)!=1 or len(storage)!=1:
             skipped.append({"address":address,"reason":"JUKE_DUPLICATE_DECLARATION_CONFLICT","symbols":[symbol]}); continue
-        dval=next(iter(dims)); dimension=json.loads(dval) if isinstance(dval,str) else dval
+        dimension=list(next(iter(dims)))
         required={0,1} if len(dimension)>1 and dimension[1]>1 else {0}
         axis_by_index={}
         conflict=False
