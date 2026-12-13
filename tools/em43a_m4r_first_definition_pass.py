@@ -450,8 +450,9 @@ def main():
 
     fields=["target_address","target_dimensions","target_storage","target_payload_sha256","donor_symbol",
       "donor_description","donor_address","donor_dimensions","donor_storage_type","donor_record_layout",
-      "donor_compu_method","donor_compu_method_details","donor_compu_table_details","donor_conversion","donor_unit","data_match_class","axis_strong_match",
-      "donor_axis_evidence","donor_conversion","strong_donor_correlation","evidence_class","is_target_proof"]
+      "donor_compu_method","donor_compu_method_details","donor_compu_table_details","donor_conversion","donor_unit",
+      "donor_raw_values","donor_physical_values","donor_raw_payload_sha256","data_match_class","axis_strong_match",
+      "donor_axis_evidence","strong_donor_correlation","evidence_class","is_target_proof"]
     for key,filename in [("M4R-712","EM43A_M4R712_MATCHES.tsv"),("M4R-746","EM43A_M4R746_MATCHES.tsv")]:
         write_tsv(out/filename,all_matches[key],fields)
     fields2=["target_candidate_id","target_address","m4r712_strong_symbol_names","m4r746_strong_symbol_names",
