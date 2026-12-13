@@ -1355,3 +1355,13 @@ This is durable archive storage, not yet independent-file extraction, repository
 **Lock released:** 2026-12-13 — both technical artifacts fetched from current main and checked before release. No ROM/LST/A2L/XML/workbook/Findings/tool path changed.
 
 **State:** UNLOCKED
+
+## 2026-12-13 — WO90278 normal-path interrupt mask / F2 seed reconciliation (V8)
+
+**Purpose:** LOCKED — bounded RECORD_ONLY continuation. Resolve Path A pre-fill interrupt delivery and the FFFF1101 → 13C1E → F2/C4 seed dependency, plus exact F2/selector consumer bounds. No broad startup, SCI, or parser expansion.
+
+**Authorized paths:** CONTROL/INTEGRATION_STATUS.md (lock/release only), CONTROL/WO90278.md, and new EVIDENCE/EL19A_WO90278_NORMAL_PATH_MASK_AND_F2_SEED_CHAIN_V8.md.
+
+**Lock acquired:** refreshed main at `c6088fd15e46d1ec998c7f9f06a31b7be4515df7`; prior gate was UNLOCKED. WO90278 remains IN_PROGRESS / RECORD_ONLY. No ROM/LST/A2L/XML/workbook/Findings/tool changes.
+
+**State:** LOCKED
