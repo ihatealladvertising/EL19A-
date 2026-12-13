@@ -395,6 +395,169 @@ class ContextScanCompositionTests(unittest.TestCase):
         self.assertEqual(result["summary"]["reader_trace_row_count"], 7)
         self.assertEqual(result["summary"]["reader_trace_available_but_unattached_count"], 4)
 
+    def test_reader_trace_rom_ea_crosswalk_uses_callsite_helper_and_exact_span_identity(self):
+        catalogue = self._catalogue()
+        candidate = catalogue["candidates"][0]
+        candidate.update({
+            "call_pcs": [0x648D8],
+            "helper_addresses": [0x22FAC],
+            "spans": [{
+                "start": 0x10F8A,
+                "end_exclusive": 0x10FCA,
+                "byte_length": 64,
+                "sha256": "b" * 64,
+            }],
+            "base": 0x10F8A,
+            "file_offset": 0x10F8A,
+            "base_hex": "0x10F8A",
+            "candidate_id": "cand:target:file_offset:0x10F8A",
+        })
+        duplicate_payload_decoy = dict(candidate)
+        duplicate_payload_decoy.update({
+            "candidate_id": "cand:target:file_offset:0x12D58",
+            "base": 0x12D58,
+            "file_offset": 0x12D58,
+            "base_hex": "0x12D58",
+            "call_pcs": [0x6810A, 0x68188],
+            "helper_addresses": [0x2319C],
+            "spans": [{
+                "start": 0x12D58,
+                "end_exclusive": 0x12D98,
+                "byte_length": 64,
+                "sha256": "b" * 64,
+            }],
+        })
+        catalogue["candidates"] = [candidate, duplicate_payload_decoy]
+
+        provider = {
+            "provider_id": "sh7058.reader_trace",
+            "availability_state": "available",
+            "evidence_class": "heuristic",
+            "source_paths": ["trace.json"],
+            "payload": {
+                "trace.json": {
+                    "schema_version": "sh705x-reader-trace-graph-v0.2",
+                    "trace_id": "reader-ea-0x10f8a",
+                    "artifact": {"decoded_sha256": "a" * 64},
+                    "target_object": {
+                        "address_space": "rom_ea",
+                        "ea": 0x10F8A,
+                        "byte_extent": 64,
+                        "payload_sha256": "b" * 64,
+                    },
+                    "call_ref": {"call_pc": 0x648D8, "helper_ea": 0x22FAC},
+                }
+            },
+        }
+        result = build_run_dossier(
+            target={"decoded_rom_sha256": "a" * 64},
+            catalogue=catalogue,
+            stages={},
+            provider_results=[provider],
+        )
+        reconciliation = result["reader_trace_reconciliation"]
+        record = reconciliation["records"][0]
+        self.assertEqual(record["join_status"], "MATCHED_CALLSITE_ANCHORED_CONTENT_CROSSWALK")
+        self.assertEqual(record["candidate_ids"], [candidate["candidate_id"]])
+        self.assertEqual(record["address_translation"]["source_address_space"], "rom_ea")
+        self.assertEqual(record["address_translation"]["target_address_space"], "file_offset")
+        self.assertEqual(record["address_translation"]["target_address"], 0x10F8A)
+        self.assertEqual(record["address_translation"]["scope"], "single reader object span only")
+        self.assertFalse(record["address_translation"]["global_rom_ea_to_file_offset_map_asserted"])
+        self.assertEqual(reconciliation["matched_record_count"], 1)
+        self.assertEqual(reconciliation["unmatched_record_count"], 0)
+
+        candidate_rows = {row["candidate_id"]: row for row in result["candidate_evidence"]}
+        attached = candidate_rows[candidate["candidate_id"]]["reader_trace_evidence"]
+        self.assertEqual(len(attached), 1)
+        self.assertEqual(attached[0]["mapped_address_space"], "file_offset")
+        self.assertEqual(attached[0]["mapped_address"], 0x10F8A)
+        self.assertEqual(candidate_rows[duplicate_payload_decoy["candidate_id"]]["reader_trace_evidence"], [])
+
+    def test_reader_trace_crosswalk_rejects_missing_or_mismatched_code_anchors(self):
+        catalogue = self._catalogue()
+        candidate = catalogue["candidates"][0]
+        candidate.update({
+            "call_pcs": [0x648D8],
+            "helper_addresses": [0x22FAC],
+            "spans": [{"start": 0x09000, "end_exclusive": 0x09008, "byte_length": 8, "sha256": "b" * 64}],
+        })
+        provider = {
+            "provider_id": "sh7058.reader_trace",
+            "availability_state": "available",
+            "evidence_class": "heuristic",
+            "source_paths": ["trace.json"],
+            "payload": {
+                "trace.json": {
+                    "schema_version": "sh705x-reader-trace-graph-v0.2",
+                    "trace_id": "missing-helper-anchor",
+                    "artifact": {"decoded_sha256": "a" * 64},
+                    "target_object": {
+                        "address_space": "rom_ea", "ea": 0x09000,
+                        "byte_extent": 8, "payload_sha256": "b" * 64,
+                    },
+                    "call_ref": {"call_pc": 0x648D8},
+                }
+            },
+        }
+        result = build_run_dossier(
+            target={"decoded_rom_sha256": "a" * 64},
+            catalogue=catalogue,
+            stages={},
+            provider_results=[provider],
+        )
+        record = result["reader_trace_reconciliation"]["records"][0]
+        self.assertEqual(record["join_status"], "ADDRESS_SPACE_MISMATCH")
+        self.assertEqual(record["candidate_ids"], [])
+        self.assertIsNone(record["address_translation"])
+
+    def test_reader_trace_crosswalk_rejects_ambiguous_anchored_span_matches(self):
+        catalogue = self._catalogue()
+        first = catalogue["candidates"][0]
+        first.update({
+            "call_pcs": [0x648D8],
+            "helper_addresses": [0x22FAC],
+            "spans": [{"start": 0x09000, "end_exclusive": 0x09008, "byte_length": 8, "sha256": "b" * 64}],
+        })
+        second = dict(first)
+        second.update({
+            "candidate_id": "cand:test#SH7058:file_offset:0x09100",
+            "base": 0x09100,
+            "file_offset": 0x09100,
+            "base_hex": "0x09100",
+            "spans": [{"start": 0x09100, "end_exclusive": 0x09108, "byte_length": 8, "sha256": "b" * 64}],
+        })
+        catalogue["candidates"] = [first, second]
+        provider = {
+            "provider_id": "sh7058.reader_trace",
+            "availability_state": "available",
+            "evidence_class": "heuristic",
+            "source_paths": ["trace.json"],
+            "payload": {
+                "trace.json": {
+                    "schema_version": "sh705x-reader-trace-graph-v0.2",
+                    "trace_id": "ambiguous-reader-span",
+                    "artifact": {"decoded_sha256": "a" * 64},
+                    "target_object": {
+                        "address_space": "rom_ea", "ea": 0x09000,
+                        "byte_extent": 8, "payload_sha256": "b" * 64,
+                    },
+                    "call_ref": {"call_pc": 0x648D8, "helper_ea": 0x22FAC},
+                }
+            },
+        }
+        result = build_run_dossier(
+            target={"decoded_rom_sha256": "a" * 64},
+            catalogue=catalogue,
+            stages={},
+            provider_results=[provider],
+        )
+        record = result["reader_trace_reconciliation"]["records"][0]
+        self.assertEqual(record["join_status"], "AMBIGUOUS_CALLSITE_ANCHORED_CONTENT_CROSSWALK")
+        self.assertEqual(record["candidate_ids"], [])
+        self.assertEqual(result["reader_trace_reconciliation"]["matched_record_count"], 0)
+        self.assertEqual(result["reader_trace_reconciliation"]["unmatched_record_count"], 1)
+
     def test_reader_trace_never_joins_rom_ea_to_same_numeric_file_offset(self):
         provider = {
             "provider_id": "sh705x.reader_trace",
