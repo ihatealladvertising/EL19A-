@@ -429,6 +429,8 @@ def _reader_trace_reconciliation(
                         "target_address": file_offset,
                         "target_address_hex": "0x{:X}".format(file_offset),
                         "offset_delta": file_offset - address,
+                        "numeric_address_equality_observed": file_offset == address,
+                        "numeric_address_equality_used_as_join_basis": False,
                         "basis": [
                             "exact decoded-ROM SHA-256 identity",
                             "exact caller-PC match to target scanner observation",
