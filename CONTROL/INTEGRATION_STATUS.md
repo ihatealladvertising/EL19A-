@@ -1199,3 +1199,16 @@ This is durable archive storage, not yet independent-file extraction, repository
 **Lock acquired:** refreshed `main` at `28efbb6e165f2f7eaf7d729ddb18505e0c5b7fd9`; prior gate is UNLOCKED and no later LOCKED entry is present. Technical scope is one additive evidence note and a matching WO90278 checkpoint. Both technical artifacts must be fetched back before release.
 
 **State:** LOCKED
+
+
+## 2026-12-13 — WO90278 DAD6 selector / ranking follow-up released
+
+**Integrator:** ChatGPT — WO90278, following Gemini's lead.
+
+**Purpose:** UNLOCKED — the bounded RECORD_ONLY follow-up is committed and remotely read back. The technical integration commit `932fe588846bf045153a5d50a3f3e1532649c7f5` changed exactly two authorized paths: `CONTROL/WO90278.md` and `EVIDENCE/EL19A_WO90278_DAD6_SELECTOR_AND_1BD8_RANKING_FOLLOWUP_V1.md`. The report's selector branch-polarity correction was published in companion commit `6c49f72469c3348b3fbecaba3d43b6c19d43e85e`, which changed only the evidence report. WO90278 YAML/body remain **IN_PROGRESS**.
+
+**Readback:** main `6c49f72469c3348b3fbecaba3d43b6c19d43e85e`; WO90278 blob `ed2171c6ea1428d76a2c8aa85b5ccb87523657d0`; follow-up report blob `18bc9e7be09114740d28ffe4bcc231e4ab20409b`. Verified the computed `0x43376` store, top-three ranking description, corrected `0x27562` selector gating, `0x21102 → FFFF85DE` correction, DAD6 hold and IN_PROGRESS lifecycle. No other technical paths changed.
+
+**Lock released:** 2026-12-13 — both technical artifacts fetched back from current main; no ROM/LST/A2L/XML/workbook/Findings/tool files were changed.
+
+**State:** UNLOCKED
