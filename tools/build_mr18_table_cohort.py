@@ -20,10 +20,15 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from lib.romtool.calibration_lineage import build_table_candidate_pairs, write_tsv  # noqa: E402
+from lib.romtool.calibration_lineage import (  # noqa: E402
+    DEFAULT_OBJECTS_PATH,
+    DEFAULT_OBJECTS_SHA256,
+    build_table_candidate_pairs,
+    write_tsv,
+)
 
 SCHEMA = "nissan-mr18-table-cohort-v1"
-EXPECTED_OBJECTS_SHA256 = "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623"
+EXPECTED_OBJECTS_SHA256 = DEFAULT_OBJECTS_SHA256
 
 COHORT_INPUTS = {
     "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/mr18_function_lineage_inputs.json": "bb3f2325eb26f9a41c1d482bad3b6a5ac416088b1caf72e586859b91ecacb7bb",
@@ -120,7 +125,7 @@ def main() -> int:
         "master_groups": root / "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_master_rom_groups.tsv",
         "vehicle_catalog": root / "EVIDENCE/NISSAN_ROM_VEHICLE_CATALOG_2026-11-27.tsv",
         "ecu_fid_catalog": root / "EVIDENCE/NISSAN_ECU_FID_CATALOG_2026-11-27.tsv",
-        "full_geometry": root / "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz",
+        "full_geometry": root / DEFAULT_OBJECTS_PATH,
         "cohort_inputs": root / "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/mr18_function_lineage_inputs.json",
     }
     for key, path in paths.items():
