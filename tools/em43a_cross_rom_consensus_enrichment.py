@@ -179,6 +179,8 @@ def add_consensus_flat_objects(xml_path, consensus, cat, evidence_path, rom):
         dtype=g["element_type"]; width=FMT[dtype][1]; end=base+dim1*dim2*width
         if end>len(rom) or sha(rom[base:end])!=g.get("payload_sha256"):
             skipped.append({"address":addr,"reason":"TARGET_PAYLOAD_RECHECK_FAILED"}); continue
+        if len(set(rom[base:end]))!=1:
+            skipped.append({"address":addr,"reason":"NOT_UNIFORM_PAYLOAD_FOR_FLAT_INCLUSION"}); continue
         if any(not (end<=s or base>=e) for s,e in occupied):
             skipped.append({"address":addr,"reason":"DATA_EXTENT_OVERLAPS_EXISTING_XML_OBJECT"}); continue
         a1=[x for x in (ev.get("verified_axis1") or []) if x.get("status")=="OK"]
