@@ -1212,3 +1212,15 @@ This is durable archive storage, not yet independent-file extraction, repository
 **Lock released:** 2026-12-13 — both technical artifacts fetched back from current main; no ROM/LST/A2L/XML/workbook/Findings/tool files were changed.
 
 **State:** UNLOCKED
+
+## 2026-12-13 — WO90278 selector-writer / DAD6 bank continuation
+
+**Integrator:** ChatGPT — WO90278, following Gemini's selector-producer lead.
+
+**Purpose:** LOCKED — one additive RECORD_ONLY increment reconciling the exact-base FFFF85C4 writer set, the GBR-relative selector staging byte, and the target-side DAD6 row consumer. No ROM/LST/A2L/XML/workbook/Findings/tool changes are authorized or planned.
+
+**Authorized paths:** `CONTROL/INTEGRATION_STATUS.md` (lock/release only), `CONTROL/WO90278.md`, and new `EVIDENCE/EL19A_WO90278_SELECTOR_WRITER_AND_DAD6_BANK_RECONCILIATION_V2.md`.
+
+**Lock acquired:** refreshed `main` at `8c8f7ddab6b0ec942c0cce57d2f6fb9c3fd33054`; prior gate was UNLOCKED. Technical scope is one additive evidence note and a matching WO90278 checkpoint. The selector's first-use seed remains explicitly unresolved; no maximum-selector claim will be promoted without that join.
+
+**State:** LOCKED
