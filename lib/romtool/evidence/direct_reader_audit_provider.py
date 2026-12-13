@@ -46,11 +46,11 @@ def _read_pinned_tsv(path: str | Path, expected_blob_sha1: str, required_columns
         # core.autocrlf=true expands pinned LF blobs into CRLF worktree files.
         # Accept that conversion only when CRLF->LF reproduces the exact pinned
         # Git object. Do not normalize lone CR bytes, mixed endings, or content.
-        normalized = raw.replace(b"\\r\\n", b"\\n")
+        normalized = raw.replace(b"\r\n", b"\n")
         if (
             len(expected) == 40
-            and b"\\r\\n" in raw
-            and b"\\r" not in normalized
+            and b"\r\n" in raw
+            and b"\r" not in normalized
             and git_blob_sha1(normalized) == expected
         ):
             payload = normalized
