@@ -152,3 +152,14 @@ A required-stage, required-tool-source or dependency-import failure produces a n
 Dossier summary conflict counts keep target geometry/axis conflicts separate from reference-index conflicts: geometry_or_axis_conflict_count counts only geometry_conflict, axis1_conflict and axis2_conflict records; reference_conflict_count counts reference_index_conflicts. The full conflicts array retains both classes and their details.
 
 This command does not rewrite the input ROM, A2L files, XML definitions, Findings or source catalogues. It does not scan an implicit sibling list or the whole ROM corpus.
+
+
+## Front-door reader evidence fidelity and reconciliation
+
+The optional `--reader-source` and `--variant-source` providers preserve every TSV data row in `payload[filename].rows`; `row_count`, `columns`, and `first_row` remain compatibility summaries, not substitutes for the row set.
+
+Reader-trace JSON documents with `target_object` and `call_ref` are retained as per-call records. The run dossier reports the complete reader-record denominator, records matched to candidates, records left unmatched, and unmatched reasons. Attachment requires an exact decoded-ROM SHA-256 match and the same explicit address space plus address. In particular, a `rom_ea` is never joined to a numerically equal `file_offset`. A same-space address link does not assert equal extents, payloads, geometry, physical meanings, axes, units, or scaling.
+
+The optional `--include-pinned-direct-reader-audit` flag imports the existing WO70090 EL19A Stage-16 listing-derived object register and access paths using their fixed Git blob SHA-1 pins and target ROM identity. It does not execute `discover_direct_rom_reads`, perform a new EL19A reader census, or add audited objects to the scanner's live candidate/axis lists. The objects, paths, 0x10BAE and 0x0F316 regression records, and their unresolved boundaries remain a separate dossier collection with `is_target_proof=false`.
+
+This opt-in import remains bounded by WO90282 and does not replace the active WO90258 target-reader/sink investigation. Donor index equality and cross-ROM axis matches that carry only a hexadecimal address remain separate unresolved work.
