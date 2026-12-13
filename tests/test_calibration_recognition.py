@@ -26,7 +26,11 @@ from lib.romtool.calibration_recognition import (
     run_bounded_comparison,
     ConstantBytePayloadClassifier,
 )
-from lib.romtool.calibration_lineage import load_full_geometry_objects
+from lib.romtool.calibration_lineage import (
+    DEFAULT_OBJECTS_PATH,
+    DEFAULT_OBJECTS_SHA256,
+    load_full_geometry_objects,
+)
 
 
 def make_row(**kwargs) -> dict:
@@ -177,16 +181,44 @@ class MaterializationTests(unittest.TestCase):
 
 
 class SourcePinTests(unittest.TestCase):
-    objects_path = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz")
+    objects_path = DEFAULT_OBJECTS_PATH
 
     def test_source_pin_match_and_mismatch(self):
         if not self.objects_path.is_file():
             self.skipTest("pinned full-geometry source is not present in this checkout")
         rows, observed = load_full_geometry_objects(self.objects_path)
         self.assertTrue(rows)
+        self.assertEqual(observed, DEFAULT_OBJECTS_SHA256)
+        self.assertEqual(len(rows), 155276)
+        self.assertEqual(len({row["image_id"] for row in rows}), 541)
         with self.assertRaises(ValueError):
             load_full_geometry_objects(self.objects_path, "0" * 64)
         self.assertEqual(load_full_geometry_objects(self.objects_path, observed)[1], observed)
+
+    def test_calibration_snapshot_is_separate_from_live_family_index(self):
+        live_path = self.objects_path.with_name("nissan_rom_full_geometry_table_objects.tsv.gz")
+        snapshot_manifest_path = self.objects_path.with_name(
+            "nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.manifest.json"
+        )
+        live_manifest_path = self.objects_path.with_name("nissan_rom_family_index_manifest.json")
+        self.assertNotEqual(self.objects_path, live_path)
+        self.assertTrue(live_path.is_file())
+        snapshot_manifest = json.loads(snapshot_manifest_path.read_text(encoding="utf-8"))
+        live_manifest = json.loads(live_manifest_path.read_text(encoding="utf-8"))
+        snapshot = snapshot_manifest["snapshot"]
+        live_sha256 = hashlib.sha256(live_path.read_bytes()).hexdigest()
+        self.assertEqual(snapshot["path"], self.objects_path.as_posix())
+        self.assertEqual(snapshot["sha256"], DEFAULT_OBJECTS_SHA256)
+        self.assertEqual(snapshot["rows"], 155276)
+        self.assertEqual(snapshot["unique_images"], 541)
+        self.assertEqual(
+            live_manifest["outputs"]["nissan_rom_full_geometry_table_objects.tsv.gz"]["sha256"],
+            live_sha256,
+        )
+        self.assertEqual(
+            live_manifest["summary"]["full_geometry_table_objects"]["sha256"],
+            live_sha256,
+        )
 
     def test_caller_pin_is_enforced_and_recorded_by_the_bounded_run(self):
         cohort = Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/MR18_LINEAGE_COHORT_NORMALIZED_2026-12-04.json")

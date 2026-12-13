@@ -33,6 +33,7 @@ from typing import Any, Mapping, Optional, Sequence
 
 from lib.romtool.calibration_lineage import (
     DEFAULT_OBJECTS_SHA256,
+    DEFAULT_OBJECTS_PATH,
     build_from_files,
     build_table_candidate_pairs,
     load_full_geometry_objects,
@@ -581,10 +582,13 @@ def write_outputs(result: Mapping[str, Any], out_dir: Path) -> None:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     import argparse
     parser = argparse.ArgumentParser(description="Generalized calibration concept recognition and evolution")
-    parser.add_argument("--objects", required=True, help="Full-geometry TSV or TSV.GZ")
+    parser.add_argument(
+        "--objects", default=str(DEFAULT_OBJECTS_PATH),
+        help="Full-geometry TSV or TSV.GZ (defaults to the immutable 2026-12-02 calibration snapshot)",
+    )
     parser.add_argument("--cohort-json", required=True, help="JSON with image_ids array")
     parser.add_argument("--out-dir", required=True, help="Output directory")
-    parser.add_argument("--expected-sha256", default="3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623")
+    parser.add_argument("--expected-sha256", default=DEFAULT_OBJECTS_SHA256)
     args = parser.parse_args(argv)
 
     cohort = json.loads(Path(args.cohort_json).read_text(encoding="utf-8"))
