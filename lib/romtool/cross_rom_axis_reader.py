@@ -57,6 +57,7 @@ from sh705x_discovery_v2 import (  # noqa: E402
     extract_calls_enhanced,
     extract_implicit_grids,
 )
+from nissan_sh705x_address_aliases import apply_address_aliases  # noqa: E402
 from sh705x_semantic_context import (  # noqa: E402
     classify_cal_scalar_candidates,
     extract_binary_function_contexts,
@@ -511,6 +512,7 @@ def profile_rom_tables_and_readers(
     enable_cfg: bool = True,
     cfg_max_blocks: int = 256,
     cfg_max_instructions: int = 256,
+    address_alias_map: Optional[Mapping[str, Any]] = None,
 ) -> dict:
     """Build a unified pure-binary table + axis payload + reader/scalar profile."""
     decoded_sha = _sha256_bytes(rom)
@@ -530,6 +532,10 @@ def profile_rom_tables_and_readers(
     else:
         calls = []
         call_mode = "no_helpers"
+
+    alias_resolution = None
+    if address_alias_map is not None:
+        alias_resolution = apply_address_aliases(calls, address_alias_map, rom)
 
     implicit_grids = extract_implicit_grids(rom, helpers) if helpers else {}
     func_contexts, pool_pcs = extract_binary_function_contexts(
@@ -626,6 +632,11 @@ def profile_rom_tables_and_readers(
             str(call.get("axis2_type") or ""),
             uniform_classifier=classifier,
         )
+        if address_alias_map is not None:
+            if ax1_vec is not None and call.get("address_aliases", {}).get("r5"):
+                ax1_vec["address_alias"] = dict(call["address_aliases"]["r5"])
+            if ax2_vec is not None and call.get("address_aliases", {}).get("r6"):
+                ax2_vec["address_alias"] = dict(call["address_aliases"]["r6"])
         ax1_id = _register_explicit_axis(ax1_vec, tbl_hex)
         ax2_id = _register_explicit_axis(ax2_vec, tbl_hex)
 
@@ -734,6 +745,19 @@ def profile_rom_tables_and_readers(
             grp["axis2_variants"].append(ax2_vec)
 
         cpc = int(call["call_pc"])
+        if address_alias_map is not None:
+            alias_record = {
+                "call_pc": cpc,
+                "raw_registers": {
+                    "r4": call.get("raw_r4"),
+                    "r5": call.get("raw_r5"),
+                    "r6": call.get("raw_r6"),
+                },
+                "address_aliases": dict(call.get("address_aliases") or {}),
+            }
+            grp.setdefault("address_aliases", [])
+            if alias_record not in grp["address_aliases"]:
+                grp["address_aliases"].append(alias_record)
         if cpc not in grp["call_pcs"]:
             grp["call_pcs"].append(cpc)
             grp["call_pcs_hex"].append(_hex(cpc))
@@ -874,7 +898,7 @@ def profile_rom_tables_and_readers(
         if rc["cfg_tracking"].get("linear_vs_cfg_concordance") == "linear_gbr_not_cfg_proven"
     )
 
-    return {
+    profile = {
         "schema": SCHEMA_PROFILE,
         "target": {
             "rom_label": rom_label,
@@ -917,6 +941,15 @@ def profile_rom_tables_and_readers(
         "semantic_equivalence_asserted": False,
         "is_target_proof": False,
     }
+    if address_alias_map is not None:
+        profile["target"]["address_alias_map"] = {
+            "schema": address_alias_map.get("schema"),
+            "alias_map_id": address_alias_map.get("alias_id"),
+            "target_rom_sha256": address_alias_map.get("target_rom_sha256"),
+            "alias_count": len(address_alias_map.get("aliases") or []),
+        }
+        profile["address_alias_resolution"] = dict(alias_resolution or {})
+    return profile
 
 
 def _geometry_sig(tbl: Mapping[str, Any]) -> Tuple[Any, ...]:
