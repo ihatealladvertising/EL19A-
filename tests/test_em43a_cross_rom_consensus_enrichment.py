@@ -59,8 +59,7 @@ class ConsensusTests(unittest.TestCase):
         row["target_distinct_byte_values"] = 1
         row["strong_donor_correlation"] = True
         rows = build_consensus([], [], [row])
-        self.assertEqual(rows[0]["juke_strong_symbols"], [])
-        self.assertEqual(rows[0]["status"], "NO_STRONG_CORRELATION")
+        self.assertEqual(rows, [])
 
     def test_one_m4r_source_is_not_l4(self):
         rows = build_consensus([donor_row()], [], [])
