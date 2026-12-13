@@ -145,3 +145,10 @@ At each candidate decision, publish the strongest honest representation supporte
 **L5-confirmed runtime meaning → L4 cross-ROM consensus definition → L3 donor-correlated provisional family → L2 axis-confirmed raw object → L1 raw structural object → HOLD only for a concrete structural/integrity defect.**
 
 Do not confuse “not fully traced” with “not definable.” Do not confuse “high-confidence definition” with “fully proven runtime strategy.”
+
+
+## Flat-object inclusion addendum — 2026-12-13
+
+Uniform/flat target payloads are not automatically excluded from the working definition. If the target extent, geometry, storage and axes are verified and L4 source-paired consensus establishes the object identity and compatible conversion, include the object as a visibly provisional flat/constant calibration entry. Preserve its current flat values and clearly state that flatness does not establish runtime activity or non-tunability. Keep ambiguous duplicate-symbol cases and structurally incomplete multidimensional cases out of the editor XML, but retain them in the consensus inventory with exact reasons.
+
+This supersedes raw-only baseline exclusions for L4-supported objects in the EM43A enrichment pass. It does not require every uniform-byte scanner candidate to be included: L4 identity and structural/axis validity remain necessary.
