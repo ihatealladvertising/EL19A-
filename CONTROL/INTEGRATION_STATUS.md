@@ -1,3 +1,16 @@
+# 2026-12-14 CHECKPOINT — MAP-AB62 / MAP-AB72 structural pair
+
+The axis graph now contains a target-side relationship node for two distinct adjacent 4×4 UBYTE maps:
+
+- `0x0AB62` and `0x0AB72` have identical verified payload SHA-256 `fc748890f384f6580d98ec165be97c1035444ca3cb4f3c6b68f2fc404d98b9c2`, contiguous extents, and the same registered raw X/Y vectors `[0,23,40,45]` / `[0,44,70,80]`.
+- WO90271 packet 1 reports shared query RAM `FFFF85A4`, but target reader-query evidence still leaves the immediate caller query source unresolved. Their post-call stores differ: `FFFF2B4B@0x6E708` and `FFFF2BF7@0x6E6C2`.
+- The packet's counterpart rows reuse 16 donor CFG callsite nodes across the two target records. Donor rows remain `is_target_proof=false`; no semantic merge or physical-unit claim.
+- Current graph readback: **1,108 nodes / 1,759 edges / 0 dangling edges**.
+
+See `EVIDENCE/NISSAN_CALIBRATION_AXIS_KNOWLEDGE_GRAPH_V1/README.md` and `CONTROL/WO90284.md`.
+
+---
+
 # 2026-12-14 CORRECTION — map identity normalization in axis graph
 
 The initial axis graph keyed maps by formatted address and overstated reader-only candidates. The map-axis and map-reader registers use different zero-padding, so the join is now keyed by source `map_id` with address retained as an attribute. Exact result: **64 structural map IDs / 64 reader map IDs / all 180 reader rows linked / 0 reader-only candidates**; 64 map IDs occupy 58 unique start addresses. The packet's six target rows join to existing map IDs. Current graph readback: **1,107 nodes / 1,738 edges / 0 dangling edges**. This supersedes the earlier 58+50 map count. WO90284 remains IN_PROGRESS; no XML/ROM/LST/A2L/Findings changes.
