@@ -1430,3 +1430,14 @@ No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGR
 **Readback:** V12 report and WO checkpoint have been fetched from current main and checked. No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGRESS / RECORD_ONLY.
 
 **State:** UNLOCKED
+
+
+## 2026-12-13 — WO90278 V13 ATU31 IPRF priority correction
+
+**Purpose:** additive RECORD_ONLY V13 report and WO checkpoint published. Full LST readback of `sub_259C4` shows IPRF at `FFFFED0A` is written with `0x6FFF` from ROM word `0x259FE`; ATU31/IMI3A priority is therefore 6. The setup runs before the Path B wait loop lowers SR IMASK, so ATU31 is eligible in the initial wait window. V10/V12's claim that initial IPRF setup was missing is withdrawn. Remaining first-use blocker is `FFFFB62A` (unknown initial UWORD; handshake at incremented value 10). `sub_31070` remains a separate later full-IPR clear path whose reachability/timing is open.
+
+**Technical commit:** `549c9f2b6de87c53833698e0ddd7f650666af564`; WO checkpoint commit: `5cf20e0640f0d22032a1410331cd83f734a2dea7`.
+
+No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGRESS / RECORD_ONLY.
+
+**State:** UNLOCKED
