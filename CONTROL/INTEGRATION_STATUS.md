@@ -1463,3 +1463,14 @@ No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGR
 No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGRESS / RECORD_ONLY.
 
 **State:** UNLOCKED
+
+
+## 2026-12-13 — WO90278 V16 FFFFB62A literal-pointer census
+
+**Purpose:** additive RECORD_ONLY V16 report and WO checkpoint published. Raw big-endian ROM scan found no `0xFFFFB62A` literal; the only `0xFFFFB61C` base literal is at `0x13B20`, consistent with the ISR's base+0x0E access. No literal `0xFFFF8641`, `0xFFFFED0A`, or `0xFFFFED00` occurrences. This supports but does not exceed V6's corrected-xref boundary; computed aliases, DMA/peripheral writes, loader setup and retained RAM remain unresolved. `FFFFB62A) first-use remains unknown.
+
+**Technical commit:** `aea3e72943c1c90a71509a7be13c9ce4b00151af`; WO checkpoint commit: `ad97007f0c26af28a7276d3752bd0a65d1b17671`.
+
+No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGRESS / RECORD_ONLY.
+
+**State:** UNLOCKED
