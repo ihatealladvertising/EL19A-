@@ -1,0 +1,84 @@
+name: WO90276 DAT bundle structural reprocessing
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/wo90276-dat-copy-scan.yml"
+      - "tools/run_wo90276_dat_copy_reprocess.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wo90276-dat-copy-scan-main
+  cancel-in-progress: false
+
+jobs:
+  reprocess:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout current main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile the read-only runner
+        run: python -m py_compile tools/run_wo90276_dat_copy_reprocess.py
+
+      - name: Verify archive and run the 18 missing detailed scans
+        id: scan
+        continue-on-error: true
+        run: python tools/run_wo90276_dat_copy_reprocess.py
+
+      - name: Retain the scan outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wo90276-dat-copy-scans-2026-12-14
+          path: |
+            EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/
+            EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.md
+            EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.tsv
+            EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.json
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Publish generated evidence if main has not advanced
+        if: always()
+        shell: bash
+        run: |
+          git fetch origin main
+          if [[ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]]; then
+            echo "main advanced during the scan; preserving the workflow artifact and refusing a stale evidence commit."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for path in \
+            EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.md \
+            EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.tsv \
+            EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.json \
+            EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14; do
+            if [[ -e "$path" ]]; then git add "$path"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "No generated evidence files to publish."
+          else
+            git commit -m "Publish WO90276 DAT bundle structural scans"
+            git push origin HEAD:main
+          fi
+
+      - name: Report an incomplete scan run
+        if: steps.scan.outcome == 'failure'
+        run: |
+          echo "One or more scans failed or did not complete; partial evidence was retained."
+          exit 1
