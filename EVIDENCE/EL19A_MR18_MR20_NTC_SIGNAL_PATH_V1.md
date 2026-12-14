@@ -35,3 +35,19 @@ EL19A reads 0x0FEE0 at 0x369EA through sub_22E98 using U16[FFFF184C]<<4. The res
 Sources: pinned EL19A listing SHA 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; target ROM SHA bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a; WO65056 closed AN27/84B8/84BA pipeline; WO90232 axis/query report SHA e5c23d359b57ce4aaa12108e787f064b3c5e6826 (including V21 corrections); WO90245 85A4 writer precedence SHA baa89ddbeff270488e1e03583b610c247c6abac1; WO90228 V14 SHA 60a105d3f9607301b4f68f6f9f2c0272e4c7db5a; ETC batch report SHA 2d8658d80f75ae593d82a2616873e5c9cdafe28b; MR anchor SHA ef0650a9d6e095724553d66b24d041f6713abf29; WO90270 artifact SHA adc0393dd80717d7e149204bd39d9a96a2bc066d8967e7ea806bddd5f370787c.
 
 WO90272 remains IN_PROGRESS; the shared RAM producer/query facts are now recorded, but the complete sensor inventory and hardware interface are not closed.
+## MR20 code-side 32-point curve candidate census — 2026-12-14
+
+The existing WO90272 payload statement says the 32-byte `0x0F406` curve payload occurs in all eight MR20 comparison images. A read of `EVIDENCE/MR18_MR20_V22_LINKED_CFG_CONTEXT_V1.tsv` finds six SH705828N images with a represented `32x1 uint8` candidate curve and callsite records:
+
+| Image | Decoded SHA-256 | Candidate table | Reader PCs in linked context | Query RAMs recorded |
+|---|---|---:|---|---|
+| Qashqai `1TRKH1HN6` | `6c807348…f8448d2` | `0x1024F` | `0x295C6`, `0x2960C`, `0x35316`, `0x355A8`, `0x35840`, `0x39436`, `0x39594`, `0x864E8` | `FFFF1B0C`, `FFFF1C28`, `FFFF9386`, `FFFF1B04`, `FFFF85F9` |
+| BB13D `2TRKHB4N6` | `bdddc14b…a1f1c16` | `0x1047B` | `0x296F8`, `0x2973E`, `0x331B8`, `0x33448`, `0x336E0`, `0x3730E`, `0x37472`, `0x84B2C` | `FFFF1B10`, `FFFF1C2C`, `FFFF93BC`, `FFFF1B08`, `FFFF860F` |
+| 9AH3E `2TRKHB4N6` | `c10df3d2…00296aa7` | `0x1047B` | same listed reader PCs as BB13D | same listed RAMs as BB13D |
+| 4ME6B `2XHK1Q4DP` | `866c401f…b2dac09fa` | `0x12BEF` | `0x2B300`, `0x35948`, `0x3A36A`, `0x3A498`, `0x97492` | `FFFF3370`, `FFFF8FE8`, `FFFF1B58`, `FFFF9014` |
+| 9SA1A `5X11MUNN0` | `e17fe464…ac138d7` | `0x11333` | `0x29650`, `0x29684`, `0x32F7C`, `0x3320E`, `0x334A8`, `0x3726A`, `0x373FE`, `0x8BDE0` | `FFFF1A92`, `FFFF1BB2`, `FFFF90FA`, `FFFF1A8A`, `FFFF85F5` |
+| 3HN8A `4XH5EYFT3` | `4bdc3fbd…129eace57` | `0x10F21` | `0x2B8D6`, `0x3601C`, `0x3A1FA`, `0x3A2F8`, `0x9539A` | `FFFF36EE`, `FFFF91E6`, `FFFF1B1A`, `FFFF9214` |
+
+These are **candidate 32x1 UBYTE table callsets**, not yet proven to be the exact `0x0F406` payload instance: the linked CFG register does not carry a payload-hash join from these donor addresses to the target curve. It records several ADC-return expressions, RAM query inputs, branches and staging stores, but does not by itself establish NTC identity, physical sensor, units, connector/pin or hardware parity. The two 14ME6B revision images are present in the image-identity ledger and have the reported payload match, but neither has a code-side row in this linked CFG source.
+
+Six candidate rows and two explicit 14ME6B code-path gaps were appended to the TSV. All donor rows remain donor-only; no target semantics or physical labels were transferred.
