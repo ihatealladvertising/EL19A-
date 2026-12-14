@@ -1566,3 +1566,16 @@ No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGR
 **Lock acquired:** refreshed main after V19 readback at d442783e7f6734cd87cddefc78e6842de7392995; preceding gate was UNLOCKED. WO90278 remains IN_PROGRESS / RECORD_ONLY during this final bounded closure. No protected payload changes.
 
 **State:** LOCKED
+
+
+## 2026-12-13 — WO90278 V20 bounded selector-domain closure released
+
+**Purpose:** UNLOCKED — V20 final bounded closure report and TSV ledger committed; WO90278 metadata/body updated to CLOSED / BOUNDED COMPLETE. The exact chronological first FFFF1146 writer and interrupt cadence remain explicitly unresolved, but Path-B zero initialization and all three writer equations close the observed selector domain at 0–4 without asserting a specific event order.
+
+**Technical commits:** V20 report 903b6ff5dec1f0744733ffb64c548bc36569fe1c; V20 TSV 0f963b2e289229cfa24227cabf90fdb5f5e218a7; WO90278 closure 8485a77d269158a87b19f1e9ce29513fbdc45375.
+
+**Readback:** fetched current-main copies of CONTROL/WO90278.md, V20 Markdown, V20 TSV and this integration record. Readback blobs: WO90278 e0f61867448cbe525b4f78aae45ee551011bd230; V20 report 295e9ce06fce7afd7f64b550660c2e5e8425c61c; V20 TSV 8dc63f4ae89e458a4c645235ace280b33668aa13. WO metadata status and visible lifecycle both read CLOSED / BOUNDED COMPLETE. No ROM/LST/A2L/XML/workbook/Findings/tool-source path changed.
+
+**Lock released:** 2026-12-13 — all authorized technical artifacts remotely read back and checked. No unrelated path changed.
+
+**State:** UNLOCKED
