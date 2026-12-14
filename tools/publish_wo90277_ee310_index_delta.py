@@ -92,7 +92,7 @@ def verify_scan(delta: dict) -> None:
     if len(matches) != 1:
         raise RuntimeError(f"expected one EE310 scan record, found {len(matches)}")
     item = matches[0]
-    expected = delta["scan_summary"]
+    expected = evidence["scan_summary"]
     actual = item["summary"]
     for key in ("helper_count", "call_count", "resolved_call_count",
                 "unique_resolved_table_bases", "unresolved_call_count"):
