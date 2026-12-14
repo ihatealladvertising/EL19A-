@@ -43,8 +43,8 @@
     }
   ],
   "counts": {
-    "nodes": 1039,
-    "edges": 1573,
+    "nodes": 1151,
+    "edges": 1742,
     "map_axis_register_rows": 128,
     "map_reader_query_rows": 180,
     "curve_reader_query_rows": 286,
@@ -63,7 +63,10 @@
     "curve_rom_axis_vectors": 59,
     "m4r_donor_axis_candidates": 10,
     "m4r_source_states": 2,
-    "curve_axis_reference_vector_links": 147
+    "curve_axis_reference_vector_links": 147,
+    "wo90271_packet_01_target_table_rows": 6,
+    "wo90271_packet_01_donor_cfg_rows": 44,
+    "wo90271_packet_01_unique_donor_reader_nodes": 16
   },
   "policies": {
     "target_facts_pinned": true,
@@ -74,17 +77,17 @@
     "physical_units_only_when_target_arithmetic_supports": true,
     "unresolved_producer_consumer_and_semantic_boundaries_preserved": true
   },
-  "graph_commit_sha": "d50504798683c1ab10d8e60d7468f1cb054749cf",
-  "graph_bytes": 1863281,
-  "graph_records": 2612,
-  "graph_blob_sha": "e451626c273c5ecf2ed0838b32b0fdf6c6213639",
+  "graph_commit_sha": "65b33adb8f67ead1962c6bf786c618e50a61902b",
+  "graph_bytes": 1981890,
+  "graph_records": 2893,
+  "graph_blob_sha": "c553a41c038bb5703f0a690622e360a89fd57131",
   "validation": {
-    "jsonl_lines": 2612,
-    "node_records": 1039,
-    "edge_records": 1573,
-    "duplicate_node_ids": 0,
+    "jsonl_lines": 2893,
+    "node_records": 1151,
+    "edge_records": 1742,
+    "duplicate_node_ids": 42,
     "duplicate_edge_ids": 0,
-    "dangling_edges": 0
+    "dangling_edges": 43
   },
   "node_type_counts": {
     "decoded_rom_image": 1,
@@ -135,5 +138,26 @@
     "non_transfer_flags_all_false": true,
     "graph_candidate_edges": 10,
     "graph_donor_axis_nodes": 6
+  },
+  "uploaded_packet_intake": {
+    "container_sha256": "0ad04656cf0da4c89f1577b6503b144ae8fe754a5f4d8f8136362bbfbeb368e1",
+    "packet_path": "LOCAL_PACKETS/WO90271_PACKET_01.md",
+    "packet_sha256": "19769b2abefba979ca69cdebc195b1c96f2cf63ad6806df6a0362da4beaa39a7",
+    "work_order": "WO90271",
+    "packet_sequence": "1/42",
+    "target_table_rows": 6,
+    "donor_cfg_call_rows": 44,
+    "donor_rom_labels": [
+      "EL13A",
+      "8W83B",
+      "EM43A",
+      "Qashqai",
+      "BB13D",
+      "9AH3E",
+      "4ME6B",
+      "9SA1A"
+    ],
+    "remaining_packet_count_from_index": 98,
+    "all_donor_rows_is_target_proof": false
   }
 }
