@@ -6,8 +6,8 @@
     "path": "dat - Copy.zip",
     "sha256": "11499e5e823f77bca2c5b92dc71c627197fe753868f7ebdb112bc6d5d6d075f0"
   },
-  "base_commit": "3d17d1b8c7f55a3746c140b0c826703b347ceb7a",
-  "generated_utc": "2026-12-14T14:18:47.221927+00:00",
+  "base_commit": "b138458bd23ab0e6382e6a5bef8996bc56aaab54",
+  "generated_utc": "2026-12-14T14:21:16.303910+00:00",
   "inputs": {
     "identifier_links_sha256": "6b0178967a30d52be1bf409628156e00543e03708c825a13c4ac9b75c09157a7",
     "identity_tsv_sha256": "93639fdec5cfa06ad7b48194291896d2d47fcbd69f6872103130952c2e7090ff",
@@ -62,7 +62,7 @@
         "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
         "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
         "scan",
-        "/tmp/wo90276_92_e4wyf/237101FK7C.dat",
+        "/tmp/wo90276_b2gyb192/237101FK7C.dat",
         "--tsv",
         "/home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237101FK7C.tables.tsv",
         "--json",
@@ -190,17 +190,17 @@
         "catalogue_json": {
           "bytes": 6027795,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237101FK7C.catalogue.json",
-          "sha256": "61a2f3f9d2a5cfa79eb97ef868fc18d887600cb58a06aef57112da1bedf1c829"
+          "sha256": "b2b7dc134c2e34ad6b138f485b0856be34a1bcceaa161b16e52afb9c512d8c45"
         },
         "run_manifest": {
           "bytes": 1737,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237101FK7C.manifest.json",
-          "sha256": "d4fc804a426e2cf9f24bce5d6f6ab25baa6255b9cece32092da2aa4938951dfe"
+          "sha256": "7a788bdf29d551542c27e5d2683db790c34e55037c60b0b9c30a12f576fe8a1f"
         },
         "scan_json": {
           "bytes": 249526,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237101FK7C.scan.json",
-          "sha256": "28ebbf53b3d49693a455ba1211aaaa71ddaf2ec6649cecf46af70a5866b02acd"
+          "sha256": "a6ba2ad658af2bb23f4b59a4ff4ab56c9b99e7555d2a28e89fc167ba5f2306ad"
         },
         "tables_tsv": {
           "bytes": 34347,
@@ -230,7 +230,7 @@
       "source_paths": [
         "237101FK7C.dat"
       ],
-      "stdout_sha256": "99cd1849ca899566d11ba764bbb9e4ea11a2fe6dcd4cdb3964b55bc14c1558ec",
+      "stdout_sha256": "6c13cae22ae1343037b8a5f4b6b6fcdd2c955b95763f8f8a353b1ba7e8e3d2f9",
       "tables": 485,
       "zip_crc32": "bbf49704"
     },
@@ -240,7 +240,7 @@
         "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
         "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
         "scan",
-        "/tmp/wo90276_92_e4wyf/237109AH0E.dat",
+        "/tmp/wo90276_b2gyb192/237109AH0E.dat",
         "--tsv",
         "/home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109AH0E.tables.tsv",
         "--json",
@@ -366,17 +366,17 @@
         "catalogue_json": {
           "bytes": 6033653,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109AH0E.catalogue.json",
-          "sha256": "488bc14bf8d2f581a56b63e5a5f036a7c8d8c9b6074c8eed0889b87c22b59d43"
+          "sha256": "387d760afca5efeb7ec1d7f773c6b2d256a858986f66cf29881a8c4656ed304f"
         },
         "run_manifest": {
           "bytes": 1737,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109AH0E.manifest.json",
-          "sha256": "e295dc370b0c7a610dfdce14729ce0619beb9ccd81f968ebcd2cdce8630df8d4"
+          "sha256": "90bfac6f6da86c19051646b15b873bbc91f754d104474ee10bae4b6f6fb57f1c"
         },
         "scan_json": {
           "bytes": 249097,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109AH0E.scan.json",
-          "sha256": "a8320fe67eb20fbc9d160bf3134d9774a63f23d235a6f9b3b5e0c40765482e26"
+          "sha256": "0f34bd505a15e361ab3cc75b529195011c7f1ca72e399d5d6cfdc8922185d0e7"
         },
         "tables_tsv": {
           "bytes": 34307,
@@ -406,7 +406,7 @@
       "source_paths": [
         "237109AH0E.dat"
       ],
-      "stdout_sha256": "141cc09a47dcbca7cec28fd5254b38c86749106362728b4e12224e5a73e7b9ae",
+      "stdout_sha256": "c7f0488e5534c2749411a97681433b3e3fa51ae8ff62586b28f460195d1d2617",
       "tables": 484,
       "zip_crc32": "d3cb3427"
     },
@@ -416,7 +416,7 @@
         "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
         "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
         "scan",
-        "/tmp/wo90276_92_e4wyf/237109AH1E.dat",
+        "/tmp/wo90276_b2gyb192/237109AH1E.dat",
         "--tsv",
         "/home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109AH1E.tables.tsv",
         "--json",
@@ -546,17 +546,17 @@
         "catalogue_json": {
           "bytes": 6033687,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109AH1E.catalogue.json",
-          "sha256": "89563780840b298cbceb90948f353e1c3bf466b6ce1a1952e3314f4b4bd233e1"
+          "sha256": "49686cc1bff312cea21767f871f74337aa940bba9ba1fbdd15524b0a68b0f7d0"
         },
         "run_manifest": {
           "bytes": 1737,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109AH1E.manifest.json",
-          "sha256": "616129d151271500a7c233e15cf400be11d2605250289c2756193ba3fe40fb42"
+          "sha256": "0afc89d73a9bb951708cf2004d3ce47933a57efef31789587db3706382cf769a"
         },
         "scan_json": {
           "bytes": 249118,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109AH1E.scan.json",
-          "sha256": "ea3aa9281717dd6eda841b303a478f6a539c59c2da82ecaf1643da03cf8ec1fa"
+          "sha256": "2ea3d0b439e9f94e7338f03a900bfa8e657a0c5df33600e525fe4ae8935846e9"
         },
         "tables_tsv": {
           "bytes": 34307,
@@ -586,7 +586,7 @@
       "source_paths": [
         "237109AH1E.dat"
       ],
-      "stdout_sha256": "456742ec48fc08d6b4dca36b3aec4b98a3394134afe0c7742dbf6e48d6c32644",
+      "stdout_sha256": "2c9db7a3232024842a4fab573dcc787af3164e295b26d4e98bbb79b6f22784c0",
       "tables": 484,
       "zip_crc32": "64c9c475"
     },
@@ -596,7 +596,7 @@
         "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
         "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
         "scan",
-        "/tmp/wo90276_92_e4wyf/237109AH2E.dat",
+        "/tmp/wo90276_b2gyb192/237109AH2E.dat",
         "--tsv",
         "/home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109AH2E.tables.tsv",
         "--json",
@@ -726,17 +726,17 @@
         "catalogue_json": {
           "bytes": 6033687,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109AH2E.catalogue.json",
-          "sha256": "d96e0f566cd40ab5e5652d9711262da8158e6f6cecc5cac81b6230f2efe6a3d0"
+          "sha256": "edb61b7a3a7e11fe048f03135d8eea84106f8c7a33943fa19b1ae5f7cd90c104"
         },
         "run_manifest": {
           "bytes": 1737,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109AH2E.manifest.json",
-          "sha256": "e7c1570d4dd0f3689db1080eba34e9462e0b6b37c5d84fa4143f13d6f3310653"
+          "sha256": "de138bad8353387003c85ae9caef9cf65bdcafbd576133f4c1b1beda066ea676"
         },
         "scan_json": {
           "bytes": 249118,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109AH2E.scan.json",
-          "sha256": "de912cc8e77d6137c4a501cbe13128d52ba35e8a6c21b5ffff7a77d93bb40ce4"
+          "sha256": "438b686eabae247ab3c2beeda3f7506b68e962ef18ad8cf16684cf672fe333d5"
         },
         "tables_tsv": {
           "bytes": 34307,
@@ -766,7 +766,7 @@
       "source_paths": [
         "237109AH2E.dat"
       ],
-      "stdout_sha256": "e218a7b2e3b26e7a0180eaf19047ad8a2d3baa5c47296eee69b1aeae3f86f7b5",
+      "stdout_sha256": "6ca327886c420f1cfafcb0b6a88b84b7264c9ac5dea72e644942d42bcf94e40b",
       "tables": 484,
       "zip_crc32": "11dae2f5"
     },
@@ -776,7 +776,7 @@
         "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
         "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
         "scan",
-        "/tmp/wo90276_92_e4wyf/237109AH3E.dat",
+        "/tmp/wo90276_b2gyb192/237109AH3E.dat",
         "--tsv",
         "/home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109AH3E.tables.tsv",
         "--json",
@@ -906,17 +906,17 @@
         "catalogue_json": {
           "bytes": 6033687,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109AH3E.catalogue.json",
-          "sha256": "78c96612f9501ea92ce4f7a89f85c735124badb2ce5aa88b164333d07efdfcb5"
+          "sha256": "dcc5575ff3b40501b009be203b84cb7f1eac8e9129fba4eae22d0ef8d91617cf"
         },
         "run_manifest": {
           "bytes": 1737,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109AH3E.manifest.json",
-          "sha256": "e9e652be5d7d67b47a5fb31d92986ecdf2e2d19d541a40a41bd2dd90b9fbeeb8"
+          "sha256": "4a1105c43564070450e665400c51a514da75985e4cbdbeb1688ae7e289d243da"
         },
         "scan_json": {
           "bytes": 249118,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109AH3E.scan.json",
-          "sha256": "f653d6594d9e080183aa97a8c9634c9ed6eadb79e0b5f2f2777abd7d882c816e"
+          "sha256": "42f0d849994080939f4ae6232382a4023e5d919a9f06648dd0cca990d22514fe"
         },
         "tables_tsv": {
           "bytes": 34307,
@@ -946,7 +946,7 @@
       "source_paths": [
         "237109AH3E.dat"
       ],
-      "stdout_sha256": "01a335b0ba24bd1385e9cd0cb46ad0e7778cdde29daae4b639ff713ea231ceba",
+      "stdout_sha256": "22c51a06e30145e8f55bde7f90464c38e252a370e8e3f4dfe7a997817594cf89",
       "tables": 484,
       "zip_crc32": "25c2964f"
     },
@@ -1009,7 +1009,7 @@
         "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
         "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
         "scan",
-        "/tmp/wo90276_92_e4wyf/23710BB93D.dat",
+        "/tmp/wo90276_b2gyb192/23710BB93D.dat",
         "--tsv",
         "/home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB93D.tables.tsv",
         "--json",
@@ -1137,17 +1137,17 @@
         "catalogue_json": {
           "bytes": 6321971,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB93D.catalogue.json",
-          "sha256": "0138c2de44d339a25cde0e590405b96257828b5193abb7d4834e01cf1488cbde"
+          "sha256": "a764ba01ab1da93e77866758565c65649415536e3a5ad291d8dae7114b658b4a"
         },
         "run_manifest": {
           "bytes": 1737,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB93D.manifest.json",
-          "sha256": "7e53125bd8b929aa8455f403e6fabee0b428e984f1c3f6517f7af8953d099397"
+          "sha256": "3da3f0f1d661f88f1a9ed9c3c390ae221be27b490e265a18c5dcdef893a92b9c"
         },
         "scan_json": {
           "bytes": 259284,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB93D.scan.json",
-          "sha256": "60d54cded843e5047424b5b48dcd8f331467b03c87cbd03afc6419c70c59d476"
+          "sha256": "e3d0fe61563223edc9e9d69e01ee5d483e4a5e0ea4a574716e2fbe2bcf5c2c57"
         },
         "tables_tsv": {
           "bytes": 35796,
@@ -1177,7 +1177,7 @@
       "source_paths": [
         "23710BB93D.dat"
       ],
-      "stdout_sha256": "c1bca128651322e6252be1114796c1545ffbe0be83ee63012d45868151184ab7",
+      "stdout_sha256": "7a492fb21dbcdba935dff759d6208779610c466b805cb7076512977e997e4a52",
       "tables": 503,
       "zip_crc32": "abe2d274"
     },
@@ -1187,7 +1187,7 @@
         "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
         "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
         "scan",
-        "/tmp/wo90276_92_e4wyf/23710BB01E.dat",
+        "/tmp/wo90276_b2gyb192/23710BB01E.dat",
         "--tsv",
         "/home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB01E.tables.tsv",
         "--json",
@@ -1319,17 +1319,17 @@
         "catalogue_json": {
           "bytes": 6363297,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB01E.catalogue.json",
-          "sha256": "0c060f3daa878c99056e8b7f532e7724ded9113cf2fc6d2a85bab07e4d9573c1"
+          "sha256": "2adfea01688c25a623857a17e35aa8202c388f93cdd06b48f74659bba826ad98"
         },
         "run_manifest": {
           "bytes": 1737,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB01E.manifest.json",
-          "sha256": "c463f3acc8bc32fa30fa93579f3d2e9e2f542b7efebffd7a91f007f8c5ef7cc5"
+          "sha256": "fa86401408c40a84c93c696298fcde9d6b84f7ced5404be70b4a56fbddad7d3d"
         },
         "scan_json": {
           "bytes": 260808,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB01E.scan.json",
-          "sha256": "78a09b22ca92b0ebc0eeeb49b62e06fb9a1144df6b4685f1b29c08f0e9d3d7ae"
+          "sha256": "eea2dbd2848dd6b26c0aafa1281d94e05004acfc5cc57cabcb0249d76bac028f"
         },
         "tables_tsv": {
           "bytes": 36004,
@@ -1359,7 +1359,7 @@
       "source_paths": [
         "23710BB01E.dat"
       ],
-      "stdout_sha256": "8580a470856664667cb41cbf956f1f4c2624a1b5ddaa556d0deb8b02b01b14f9",
+      "stdout_sha256": "7e991f6f9751e6bbc5ccb86b5e0e47159fdd795d37d3282b0ebafe8bef7f167d",
       "tables": 506,
       "zip_crc32": "c8e263f2"
     },
@@ -1369,7 +1369,7 @@
         "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
         "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
         "scan",
-        "/tmp/wo90276_92_e4wyf/23710BB14E.dat",
+        "/tmp/wo90276_b2gyb192/23710BB14E.dat",
         "--tsv",
         "/home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB14E.tables.tsv",
         "--json",
@@ -1495,17 +1495,17 @@
         "catalogue_json": {
           "bytes": 6033566,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB14E.catalogue.json",
-          "sha256": "9c9143e74c3d39f40308ec610f931fd0eebcc223770bce9f19c6baa021c8950c"
+          "sha256": "a0dc8944eea401c67bc5769dd156f9176ad2b234cd7ffe0b7e604762fcef472e"
         },
         "run_manifest": {
           "bytes": 1737,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB14E.manifest.json",
-          "sha256": "4c5d2ae1b7bef8d2eed4bf042ab9444e885b2783f583f08b92486316ceee2af4"
+          "sha256": "1cfba0f9481ac2578338246fe2d415b291ff8280f740e5be7b3179f77838f0d8"
         },
         "scan_json": {
           "bytes": 249130,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB14E.scan.json",
-          "sha256": "1aedb0f41e88b26a013e69df43dd7e40dcc583e56e6ee55ab7221ac8e6b8c83c"
+          "sha256": "33116b836174217beb7230b93df6c22dcfa3eba7efc19e65a417f628a56f08f0"
         },
         "tables_tsv": {
           "bytes": 34307,
@@ -1535,7 +1535,7 @@
       "source_paths": [
         "23710BB14E.dat"
       ],
-      "stdout_sha256": "233eb06d591ab1f94ffc982f116b664485bc12059c54fcceafac60c0a423f915",
+      "stdout_sha256": "a9b070eaf93da79a6935946a3aae87db89e004bd7e4e0e81d249fb99f2c12f6a",
       "tables": 484,
       "zip_crc32": "02a60397"
     },
@@ -1545,7 +1545,7 @@
         "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
         "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
         "scan",
-        "/tmp/wo90276_92_e4wyf/23710BB88A.dat",
+        "/tmp/wo90276_b2gyb192/23710BB88A.dat",
         "--tsv",
         "/home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB88A.tables.tsv",
         "--json",
@@ -1673,17 +1673,17 @@
         "catalogue_json": {
           "bytes": 6321965,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB88A.catalogue.json",
-          "sha256": "5a4abb6cf1072c6f551710b4b7c58b2fbe8518b7bb97042d21501451bd5ee60b"
+          "sha256": "905fca6545962fb9607a1fe7a861afc308ddfbd5339a50625ec6e434649d81f2"
         },
         "run_manifest": {
           "bytes": 1737,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB88A.manifest.json",
-          "sha256": "9c293f1cad7e33b1a6748a70179d69a984e493858331c952dc45570a8687795c"
+          "sha256": "61e173b17b6310b5ee429f50221f428e8a5cd603eef6379f6d644696abdab432"
         },
         "scan_json": {
           "bytes": 259290,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB88A.scan.json",
-          "sha256": "8ffcdbadb2a42d547a0a7c337650460cc934e778c344ab9722ddbf5739124842"
+          "sha256": "7a8b417504c0abc495ceecfcd648c17fcbb865501100705b86a5ee587196f83f"
         },
         "tables_tsv": {
           "bytes": 35796,
@@ -1713,7 +1713,7 @@
       "source_paths": [
         "23710BB88A.dat"
       ],
-      "stdout_sha256": "7c742101463a5c2affd8fa3b3de54a6e8a915b8ac4ba110f5f8e31be3b6f4ee3",
+      "stdout_sha256": "9a6f7ffd357f0d35073b9bd89e378d127463235921a7089d767f305912701e2c",
       "tables": 503,
       "zip_crc32": "6ac027f4"
     },
@@ -1723,7 +1723,7 @@
         "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
         "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
         "scan",
-        "/tmp/wo90276_92_e4wyf/23710BB27E.dat",
+        "/tmp/wo90276_b2gyb192/23710BB27E.dat",
         "--tsv",
         "/home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB27E.tables.tsv",
         "--json",
@@ -1849,17 +1849,17 @@
         "catalogue_json": {
           "bytes": 6024947,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB27E.catalogue.json",
-          "sha256": "1b89e1206045de63f07630e6c082e0a3514774beb77d8876b50286c940e89d1e"
+          "sha256": "6906937dce2aea7f595f22726c0852c50e62e2251d9c40fb4ba1b18fe0a502f7"
         },
         "run_manifest": {
           "bytes": 1737,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB27E.manifest.json",
-          "sha256": "271d69e41150f4d34f96504a1a019e55a7c87bbe728a30b0749db6a8dae0af8b"
+          "sha256": "61e5d15fe90535b73d882a1823486b3c0d326d8866c65695e21e00d71b247145"
         },
         "scan_json": {
           "bytes": 248627,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB27E.scan.json",
-          "sha256": "87484af68239b1cc729d9abc69e5e67a2046ccfd3a445e6b1283c4985e1beae3"
+          "sha256": "39395fb63950be2eb2cf70ab37e5ce0365b2f58cb8f66557dac52c4b48d549e4"
         },
         "tables_tsv": {
           "bytes": 34236,
@@ -1889,7 +1889,7 @@
       "source_paths": [
         "23710BB27E.dat"
       ],
-      "stdout_sha256": "9ae23d1df9736d2dc3b76f71d0da8c6cc2e53a88e311579016a72f80c69bd553",
+      "stdout_sha256": "a093144fce748184e36f2329db075b191467460727f0fe91faeb2378d00f64ea",
       "tables": 483,
       "zip_crc32": "330f7c8d"
     },
@@ -1916,7 +1916,13 @@
           "0xFC": 27228,
           "0xFF": 27928
         },
-        "format_disposition": "UNSUPPORTED_HITACHI_ECM_CAN_FRAME_VARIANT; RAW_GEOMETRY_RECORDED; DECODED_IMAGE_UNRESOLVED",
+        "first_frame_samples_hex": [
+          "80 15 fc 48 34 82 04 00 00 40 00 00 00 58 00 82 41 30 00 0c 00 00 00 40 40 00 31 30 33 37 35 34 37 38 33 33 50 39 39 31 4a 44 41 63 00 01 00 01 01 08 bb 24 5d 83 30 00 01 01 00 00 00 04 00 04 00 00 00 0f ff ff fa de ca fe 78 ac ad",
+          "80 15 fc 48 34 82 04 00 40 40 ca fe af fe 00 03 f8 b8 00 0f ff 74 00 00 01 08 00 01 01 08 09 f9 89 c4 ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff 4f 10 56",
+          "80 15 fc 48 34 82 04 01 00 40 48 40 cb b0 48 43 89 b0 48 43 84 fc ff ff ff ff 00 04 01 18 00 06 00 00 00 00 00 00 00 00 00 06 00 00 00 00 00 04 00 00 00 00 00 06 00 00 00 06 00 20 00 00 00 00 00 00 00 00 00 00 00 7f 80 00 1a d4 e8"
+        ],
+        "fixed_frame_stride_bytes": 77,
+        "format_disposition": "UNSUPPORTED_HITACHI_ECM_CAN_FRAME_VARIANT; FIXED_STRIDE_RECORD_STREAM; DECODED_IMAGE_UNRESOLVED",
         "hitachi_8015fc_marker_count": 23630,
         "hitachi_8015fc_marker_offsets": [
           37,
@@ -2420,10 +2426,57 @@
           38383,
           38460
         ],
+        "hitachi_8015fc_marker_offsets_first_20": [
+          37,
+          114,
+          191,
+          268,
+          345,
+          422,
+          499,
+          576,
+          653,
+          730,
+          807,
+          884,
+          961,
+          1038,
+          1115,
+          1192,
+          1269,
+          1346,
+          1423,
+          1500
+        ],
+        "hitachi_8015fc_marker_offsets_last_20": [
+          1818007,
+          1818084,
+          1818161,
+          1818238,
+          1818315,
+          1818392,
+          1818469,
+          1818546,
+          1818623,
+          1818700,
+          1818777,
+          1818854,
+          1818931,
+          1819008,
+          1819085,
+          1819162,
+          1819239,
+          1819316,
+          1819393,
+          1819470
+        ],
         "interpretation": "The 4.5 MiB archive member contains a frame prefix rejected by the current loader. Raw marker and erased/zero-run geometry are recorded; this does not establish one image versus concatenated images.",
         "loader_error": "ValueError: Unsupported Hitachi ECM-CAN frame prefix at 0x25: 8015fc48348204000040",
         "long_ff_runs": [],
         "long_zero_runs": [],
+        "marker_stride_distribution": {
+          "77": 23629
+        },
         "non_ff_segments_separated_by_ff_runs_ge_0x1000": [
           {
             "end_exclusive": 1819547,
@@ -2434,8 +2487,10 @@
             "start_hex": "0x0"
           }
         ],
+        "preamble_bytes_before_first_marker": 37,
         "raw_bytes": 1819547,
         "raw_header_hex": "a1 15 00 42 42 34 35 44 26 30 33 37 82 00 00 00 01 da c0 85 5b b5 7a 40 71 01 10 42 42 35 37 41 82 00 00 01 49 80 15 fc 48 34 82 04 00 00 40 00 00 00 58 00 82 41 30 00 0c 00 00 00 40 40 00 31",
+        "trailing_bytes_after_last_fixed_frame": 0,
         "unsupported_frame_prefix_at_0x25_hex": "80 15 fc 48 34 82 04 00 00 40"
       },
       "container_sha256": "0573cc3ccfdc1113112d17d6621fe8eba7dc673303bf019893ac6155c6923576",
@@ -2486,7 +2541,7 @@
         "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
         "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
         "scan",
-        "/tmp/wo90276_92_e4wyf/23710BB97D.dat",
+        "/tmp/wo90276_b2gyb192/23710BB97D.dat",
         "--tsv",
         "/home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB97D.tables.tsv",
         "--json",
@@ -2614,17 +2669,17 @@
         "catalogue_json": {
           "bytes": 6321971,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB97D.catalogue.json",
-          "sha256": "4764aeeebab37c88ac67110304c2d22dd12b63f19e7cdfb2a774e4ba75b03906"
+          "sha256": "9368f560aa93648ba2b8f323628dc2d4fc30c2299b51f4fccb2e684a1091d8a7"
         },
         "run_manifest": {
           "bytes": 1737,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB97D.manifest.json",
-          "sha256": "70b06b376f22c0db1bbfb0635a03547b1ae261b8cc38d8b11e2ca37c19763b38"
+          "sha256": "3d6a43b5765d2f65875a3bb0ceee51bfe342d56afec1a918b10b0e342a0ac658"
         },
         "scan_json": {
           "bytes": 259282,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/23710BB97D.scan.json",
-          "sha256": "708e72401b1ce29c3b243a7f946c40d1a39f0eec3d30ac4bedc5be8d7d1abd40"
+          "sha256": "63b4db52573ed0debc51e913c9e7d5a7fdd1ec1813d8105bab5c2e3665e15daf"
         },
         "tables_tsv": {
           "bytes": 35796,
@@ -2654,7 +2709,7 @@
       "source_paths": [
         "23710BB97D.dat"
       ],
-      "stdout_sha256": "6bee93d01b30555c2edeca3fb1f52304a1a6943fb72c0545db00b00c25f131e1",
+      "stdout_sha256": "18bf0ee464600cc935a83408e064aea0de8001a43c2aa8e502ff3fb1b423696a",
       "tables": 503,
       "zip_crc32": "5c0b155c"
     },
@@ -2664,7 +2719,7 @@
         "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
         "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
         "scan",
-        "/tmp/wo90276_92_e4wyf/237109SA0A.dat",
+        "/tmp/wo90276_b2gyb192/237109SA0A.dat",
         "--tsv",
         "/home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109SA0A.tables.tsv",
         "--json",
@@ -2790,17 +2845,17 @@
         "catalogue_json": {
           "bytes": 6438422,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109SA0A.catalogue.json",
-          "sha256": "a600000b28bbf6a1eeb2483d3c863eea41c6c5a945bc28d3f7275ba276428909"
+          "sha256": "af4ae4fe150bc819894299790b9f02020573e294ed634e5de56225f5288810fa"
         },
         "run_manifest": {
           "bytes": 1737,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109SA0A.manifest.json",
-          "sha256": "d5856345f5a15d472bf5d1ef7fdf9ddefbe521fd67a29d2b5b22bb6d09012bd5"
+          "sha256": "b3eb73f6870e6a1f6a34c11d39409e00ac92a3ea4bd94b9997caf013b0d2dcef"
         },
         "scan_json": {
           "bytes": 267754,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109SA0A.scan.json",
-          "sha256": "e9eb1b40f2bea4f5b2e231d400c0c3b1441ca07696bc8089fb33d8c98119f139"
+          "sha256": "8863a725cb5c68273b76e128d80fe528a864599dfc4920e0f75b1d51ce47be20"
         },
         "tables_tsv": {
           "bytes": 36986,
@@ -2830,7 +2885,7 @@
       "source_paths": [
         "237109SA0A.dat"
       ],
-      "stdout_sha256": "0b2e2aa6bd95b4293a88ae1505fcae24c218c1ec9fe0dd25e5188a187fbf2a83",
+      "stdout_sha256": "6b5dfe54b0c3e405fd5de80a33d77efb84545c549862aab62f90878c583d2449",
       "tables": 521,
       "zip_crc32": "6ccebb36"
     },
@@ -2840,7 +2895,7 @@
         "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
         "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
         "scan",
-        "/tmp/wo90276_92_e4wyf/237109SA0B.dat",
+        "/tmp/wo90276_b2gyb192/237109SA0B.dat",
         "--tsv",
         "/home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109SA0B.tables.tsv",
         "--json",
@@ -2966,17 +3021,17 @@
         "catalogue_json": {
           "bytes": 6610389,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109SA0B.catalogue.json",
-          "sha256": "fb0fcf15fa0fd53a6a5eae4f1c879a6787e209466dbd4835268186ae3a1e8135"
+          "sha256": "d338100317c03527ff8e08dca323a9ec78974b3e973220a436d3bf4fe3111145"
         },
         "run_manifest": {
           "bytes": 1737,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109SA0B.manifest.json",
-          "sha256": "11e88974cce40e273d4cc5c61d7c663b8f407c350344d5bbd5c9adba8f4049ce"
+          "sha256": "7ac679da9062f7229be123e1d7bdb35f974588cb64dfbb27a69db84e104d5093"
         },
         "scan_json": {
           "bytes": 273809,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109SA0B.scan.json",
-          "sha256": "df35665ac7582ce2d461c434756f20004f0753acc9c06d2bb61e927e2adab3af"
+          "sha256": "cffff274f29c088c06831834ebf1fe6def0e35d5fdf18c78db0f92593e16ef80"
         },
         "tables_tsv": {
           "bytes": 37896,
@@ -3006,7 +3061,7 @@
       "source_paths": [
         "237109SA0B.dat"
       ],
-      "stdout_sha256": "11abba20d2549693ad712e714d5858a2b58b8686955db73dfe95bb60506e8e20",
+      "stdout_sha256": "8498c7cbf0a4148a274c1561541eeee35e731ffdd5558949e358169e82e4f111",
       "tables": 533,
       "zip_crc32": "4a63d0e1"
     },
@@ -3016,7 +3071,7 @@
         "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
         "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
         "scan",
-        "/tmp/wo90276_92_e4wyf/237109SA1A.dat",
+        "/tmp/wo90276_b2gyb192/237109SA1A.dat",
         "--tsv",
         "/home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109SA1A.tables.tsv",
         "--json",
@@ -3142,17 +3197,17 @@
         "catalogue_json": {
           "bytes": 6438422,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109SA1A.catalogue.json",
-          "sha256": "3e70768a30f2908c1d8dc9143a17d494e8a1085c1cda96a78f324328ca83993b"
+          "sha256": "bb6d28865622de891d344ef50d623af99533daa996a2442bcc0a1cb8f862b17f"
         },
         "run_manifest": {
           "bytes": 1737,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109SA1A.manifest.json",
-          "sha256": "c024d2fd03ce3e6dbbc2bc2f8116e46f2c0975e46f042df80ef04fce96580edf"
+          "sha256": "33c59931f3b8c425386b299dd69c0de254f39546beb7ba6e79a807ae63f97a41"
         },
         "scan_json": {
           "bytes": 267756,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109SA1A.scan.json",
-          "sha256": "36c22827009c8b3e37055d2c467182680538ad924fd71bfcee5f9b41e9e2f368"
+          "sha256": "65cfba99f01d7e03601ec4be15fb2e1a226896e9e5f5cd6cf1e6edc69e931a64"
         },
         "tables_tsv": {
           "bytes": 36986,
@@ -3182,7 +3237,7 @@
       "source_paths": [
         "237109SA1A.dat"
       ],
-      "stdout_sha256": "010d3aa46af822b256b954666bff26be04d0b075921d0138d0862f9426719d00",
+      "stdout_sha256": "2a066a8aea720fe7cbd23dff14cb6cd5e995a88a652c61ec1b19d58ace06a6a7",
       "tables": 521,
       "zip_crc32": "f6c94925"
     },
@@ -3192,7 +3247,7 @@
         "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
         "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
         "scan",
-        "/tmp/wo90276_92_e4wyf/237109SA1B.dat",
+        "/tmp/wo90276_b2gyb192/237109SA1B.dat",
         "--tsv",
         "/home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109SA1B.tables.tsv",
         "--json",
@@ -3318,17 +3373,17 @@
         "catalogue_json": {
           "bytes": 6610389,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109SA1B.catalogue.json",
-          "sha256": "185129195b2d9278130b25037104b6d2310985e23f615340035b6d241949ca4d"
+          "sha256": "4826e444f33f6f145a6b4a702d3f9149608ee70018734e31aea1540bd5ef1c45"
         },
         "run_manifest": {
           "bytes": 1737,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109SA1B.manifest.json",
-          "sha256": "f0691f64130c32038e16ec17db1a8d65abcd196cccec9e5af9902d18a4d3d6e4"
+          "sha256": "295aab0a3c4d4c7c542a85e1c24d2dfda898492b53d2f709ff878b0a9f6d63eb"
         },
         "scan_json": {
           "bytes": 273809,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109SA1B.scan.json",
-          "sha256": "37078c4b25656ae4642796c45653fd4f82a37aae9b858cf148c4f9e80dc3ecd1"
+          "sha256": "20d5ab6acfe2417704d234899796d9c0bc2a31d72f9e6182ff54734acf3363e4"
         },
         "tables_tsv": {
           "bytes": 37896,
@@ -3358,7 +3413,7 @@
       "source_paths": [
         "237109SA1B.dat"
       ],
-      "stdout_sha256": "11b85d2116abddfce4e571ce8cb08737a5dd67e77b219de247a9e50958f21e7b",
+      "stdout_sha256": "5f460aed31884478797aef0faa75c904ff28b865ccd3385e24423487e752d29d",
       "tables": 533,
       "zip_crc32": "df2ebff3"
     },
@@ -3368,7 +3423,7 @@
         "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
         "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
         "scan",
-        "/tmp/wo90276_92_e4wyf/237104ME7C.dat",
+        "/tmp/wo90276_b2gyb192/237104ME7C.dat",
         "--tsv",
         "/home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237104ME7C.tables.tsv",
         "--json",
@@ -3504,17 +3559,17 @@
         "catalogue_json": {
           "bytes": 6431071,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237104ME7C.catalogue.json",
-          "sha256": "35cc17e39157afc812458f47417b41b340eb057e5afce9b8dd19b07cefe1ee0c"
+          "sha256": "a03cb977ea94626b9f570c90f88cc5f861e58dea2f1d6e8a7c199eeeae2303fa"
         },
         "run_manifest": {
           "bytes": 1737,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237104ME7C.manifest.json",
-          "sha256": "4d25df9e44cc637444b075a4f1ae55fff0a5922b02f001e06b1cedf8060dcdfa"
+          "sha256": "0e641a64473b09cc97c542ac37e00a0da10175df91beebf432b32c8ad46705e3"
         },
         "scan_json": {
           "bytes": 263338,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237104ME7C.scan.json",
-          "sha256": "e9297ca32946e4b468a06481beb3cc6fda93b45e9d4d77a07cba8ad248e60623"
+          "sha256": "ba67c27d3987de77ba4c4355e58988c4a4bf365e98b08585710bda4f23a6c1b4"
         },
         "tables_tsv": {
           "bytes": 36361,
@@ -3544,7 +3599,7 @@
       "source_paths": [
         "237104ME7C.dat"
       ],
-      "stdout_sha256": "171f5886c29ff5d066ed280e1e67ace2eb4e7b85bbbae119bdd80102a3015335",
+      "stdout_sha256": "e9736a592c07d9d478856bb7c79135b14af171aefccfab7ddf097439449556d9",
       "tables": 511,
       "zip_crc32": "20bbe347"
     },
@@ -3554,7 +3609,7 @@
         "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
         "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
         "scan",
-        "/tmp/wo90276_92_e4wyf/237104ME3E.dat",
+        "/tmp/wo90276_b2gyb192/237104ME3E.dat",
         "--tsv",
         "/home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237104ME3E.tables.tsv",
         "--json",
@@ -3682,17 +3737,17 @@
         "catalogue_json": {
           "bytes": 6431045,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237104ME3E.catalogue.json",
-          "sha256": "b88a18968c316ceb7ae455fdd6c2814d0b2d9a08f1a59705d0005f3a94e7b6d8"
+          "sha256": "94cf99e6d85d5dab9fdff3829d625d2c0fe9d658eb694c6303bdd21a819593f9"
         },
         "run_manifest": {
           "bytes": 1737,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237104ME3E.manifest.json",
-          "sha256": "af3e4e132cd28065211c0f3d986114f19d178ea75107ad3def2be6796d4d6b9d"
+          "sha256": "313dae592faa8d5e32b2595cd0e7565fe1f4ac61f15733759f6fc8c77ee543a6"
         },
         "scan_json": {
           "bytes": 263282,
           "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237104ME3E.scan.json",
-          "sha256": "6e666a43d2d93738be051b8d6691aed9695284e8b88231cc09739cf0f29b6f20"
+          "sha256": "20325ecde2a9ebefa051de074ea4c5171d99ea57c46398b1fa248379934d307a"
         },
         "tables_tsv": {
           "bytes": 36361,
@@ -3722,15 +3777,15 @@
       "source_paths": [
         "237104ME3E.dat"
       ],
-      "stdout_sha256": "eec9f730d34f892e00572ffb0ea553986bdbd475a17db4a2a39d9872d5750257",
+      "stdout_sha256": "28f7520a24b7d70ee0f5ca96bf235c829459741d11b18387bd6cf371052a0014",
       "tables": 511,
       "zip_crc32": "cffdac7c"
     }
   ],
   "outputs": {
     "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.tsv": {
-      "bytes": 38653,
-      "sha256": "e5d9a0f1cc56fe857c36db815effb4982a25dbb31bf72f411cd9dbecfbab84f5"
+      "bytes": 38658,
+      "sha256": "0bce23961e6c01b169cbf1b8d280365e67c5adb608c4dde433a0bbc507f8f354"
     }
   },
   "python_version": "3.11.18 (main, Oct 26 2026, 02:48:29) [GCC 15.2.0]",
@@ -3750,7 +3805,7 @@
   },
   "tools": {
     "command_template": "python tools/nissan_sh705x_workbench.py scan <extracted-member.dat> --tsv <member.tables.tsv> --json <member.json> --catalogue <member.catalogue.json> --manifest <member.manifest.json>",
-    "runner_sha256": "50f0fb681e03d9c47d20480faa824cb2d50264aa74f19f932d8b8d5769c44398",
+    "runner_sha256": "52b2f3bda7cef6f5f8b4ae9740f27486e7ca6138319e212879d7b2ec001d9051",
     "scanner": {
       "tools/nissan_sh705x_workbench.py": "c1369f6f1a3ad3ac87fd17f6d3764270f11fa055167fafb2f732e283e2cd9d84",
       "tools/sh7058_cross_rom_scanner.py": "40d4c8ecae964a794eda958a63d7a85dddda4a0e24096c1c1f95bafb299f5b39",

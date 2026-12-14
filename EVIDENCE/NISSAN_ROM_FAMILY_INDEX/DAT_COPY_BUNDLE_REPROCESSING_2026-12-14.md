@@ -2,7 +2,7 @@
 
 - Archive: dat - Copy.zip; bytes 15876909; SHA-256 11499e5e823f77bca2c5b92dc71c627197fe753868f7ebdb112bc6d5d6d075f0; Git blob 2fbeb2935a7b0fc82fa4ce887fb8ddd623dd4b75.
 - Members: 19; raw ZIP integrity: testzip() passed; all raw-member CRC32/SHA-256 checks passed. Current decoded outputs were compared against the existing index; mismatches: 17.
-- Scanner revision: base commit 3d17d1b8c7f55a3746c140b0c826703b347ceb7a; source pins {"tools/nissan_sh705x_workbench.py": "c1369f6f1a3ad3ac87fd17f6d3764270f11fa055167fafb2f732e283e2cd9d84", "tools/sh7058_cross_rom_scanner.py": "40d4c8ecae964a794eda958a63d7a85dddda4a0e24096c1c1f95bafb299f5b39", "tools/sh705x_rom_loader.py": "70497b9607e476e3b3d7978bc0a56468311e6336cee2607393d2ea9b34a64d4c"}.
+- Scanner revision: base commit b138458bd23ab0e6382e6a5bef8996bc56aaab54; source pins {"tools/nissan_sh705x_workbench.py": "c1369f6f1a3ad3ac87fd17f6d3764270f11fa055167fafb2f732e283e2cd9d84", "tools/sh7058_cross_rom_scanner.py": "40d4c8ecae964a794eda958a63d7a85dddda4a0e24096c1c1f95bafb299f5b39", "tools/sh705x_rom_loader.py": "70497b9607e476e3b3d7978bc0a56468311e6336cee2607393d2ea9b34a64d4c"}.
 - New scans: 17/18; exact BB69B reuse: 1; unsupported format members 1; scanner/decode failures 0.
 
 ## Member results
@@ -43,16 +43,17 @@ The archive member decoded SHA-256 exactly matches the existing detailed-positiv
 
 ## BB45D geometry
 
-- Raw member size: 1819547 bytes; loader status: UNSUPPORTED_FRAME_FORMAT.
-- Format disposition: UNSUPPORTED_HITACHI_ECM_CAN_FRAME_VARIANT; RAW_GEOMETRY_RECORDED; DECODED_IMAGE_UNRESOLVED.
+- Raw member size: 1819547 bytes; existing index expected decoded size: 4718592 bytes; current loader status: UNSUPPORTED_FRAME_FORMAT.
+- Format disposition: UNSUPPORTED_HITACHI_ECM_CAN_FRAME_VARIANT; FIXED_STRIDE_RECORD_STREAM; DECODED_IMAGE_UNRESOLVED.
 - Unsupported frame prefix at 0x25: 80 15 fc 48 34 82 04 00 00 40; 0x8015FC marker count: 23630.
+- Frame geometry: preamble 37 bytes; stride 77 bytes; stride counts {"77": 23629}; trailing bytes 0.
 - Non-FF segments separated by FF runs of at least 0x1000 bytes: [{"end_exclusive": 1819547, "end_exclusive_hex": "0x1BC39B", "length": 1819547, "sha256": "0573cc3ccfdc1113112d17d6621fe8eba7dc673303bf019893ac6155c6923576", "start": 0, "start_hex": "0x0"}].
 - Long FF runs: 0; long zero runs: 0.
-- The 4.5 MiB member is classified as an unsupported Hitachi ECM-CAN frame variant under the current loader. No single-image, multi-image, partial-programming or conventional SH705x geometry claim is made; raw framing and segment evidence are preserved.
+- This is a 1,819,547-byte raw framed stream, not a 4.5 MiB raw ROM. The old index’s 4,718,592-byte decoded-size claim is not reproduced by the current decoder and is retained only as historical index metadata. No decoded image identity is assigned; no single-image or multi-image conclusion is made.
 
 ## Outputs and residuals
 
-- TSV: EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.tsv SHA-256 e5d9a0f1cc56fe857c36db815effb4982a25dbb31bf72f411cd9dbecfbab84f5.
-- JSON: EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.json SHA-256 08bbe068559521c6def9b76f47e1f5696c926fa6aaf6b4f74cacf59e36236346.
+- TSV: EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.tsv SHA-256 0bce23961e6c01b169cbf1b8d280365e67c5adb608c4dde433a0bbc507f8f354.
+- JSON: EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.json SHA-256 615487209e40c61557386cef286a86ebe385a04c3870ede2a961750483dd17b3.
 - Per-image JSON, TSV, catalogue, manifest and stdout files are retained under WO90276_RAW_SCANS_2026-12-14/.
 - No global source/image index rows were rewritten. The new decoder hashes remain sidecar candidates until the targeted 19-member reindex is authorized and reconciled; the 4.5 MiB BB45D member remains an explicitly documented unsupported-format exception.
