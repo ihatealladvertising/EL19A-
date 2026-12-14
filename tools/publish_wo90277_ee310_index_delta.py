@@ -45,12 +45,12 @@ def sha256(path: Path) -> str:
 
 def git_blob_sha1(path: Path) -> str:
     data = path.read_bytes()
-    return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\\0" + data).hexdigest()
+    return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
 
 
 def append_row(path: Path, row: dict, key_fields: tuple[str, ...]) -> bool:
     with path.open("r", encoding="utf-8", newline="") as stream:
-        reader = csv.DictReader(stream, delimiter="\\t")
+        reader = csv.DictReader(stream, delimiter="\t")
         header = reader.fieldnames
         if not header:
             raise RuntimeError(f"missing TSV header: {path}")
@@ -63,7 +63,7 @@ def append_row(path: Path, row: dict, key_fields: tuple[str, ...]) -> bool:
             return False
     clean = {field: str(row.get(field, "")) for field in header}
     with path.open("a", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=header, delimiter="\\t", lineterminator="\\n")
+        writer = csv.DictWriter(stream, fieldnames=header, delimiter="\t", lineterminator="\n")
         writer.writerow(clean)
     return True
 
@@ -150,7 +150,7 @@ def main() -> None:
             "full_geometry_table_objects_export_rebuilt": False,
             "note": "One structural-only cross-ROM scan identity. CPU/FID/application fields remain unassigned; no identifier link is added."
         }
-        MANIFEST.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+        MANIFEST.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     else:
         if not prior.get("applied") or prior.get("image_id") != image_id:
             raise RuntimeError("conflicting pre-existing WO90277 delta record")
@@ -196,7 +196,7 @@ def main() -> None:
     ]
     for path in (IMAGE_INDEX, SCAN_SOURCES, STRUCTURAL_PROFILES, MANIFEST):
         report_lines.append(f"- `{path.relative_to(ROOT).as_posix()}`: `{sha256(path)}`")
-    REPORT.write_text("\\n".join(report_lines) + "\\n", encoding="utf-8")
+    REPORT.write_text("\n".join(report_lines) + "\n", encoding="utf-8")
 
     wo_text = WORK_ORDER.read_text(encoding="utf-8")
     marker = "### 2026-12-14 EE310 additive index integration"
@@ -220,7 +220,7 @@ def main() -> None:
             "WO90277 remains **IN_PROGRESS**. The loader population is reconciled; remaining scope is the bounded 23701 shortlist / JD60B disposition, targeted MR18/MR20 source/application provenance and explicit acquisition outcomes.",
             ""
         ]
-        WORK_ORDER.write_text(wo_text.rstrip() + "\\n".join(checkpoint), encoding="utf-8")
+        WORK_ORDER.write_text(wo_text.rstrip() + "\n".join(checkpoint), encoding="utf-8")
 
     print(json.dumps({
         "status": "APPLIED",
