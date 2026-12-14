@@ -1,50 +1,49 @@
-# Nissan Calibration-Axis Knowledge Graph v1
+# Nissan Calibration-Axis Knowledge Graph v1.1
 
 **Status:** additive, target-pinned evidence graph overlay. Built from existing repository registers; no new ROM/LST census and no calibration XML changes.
 
-## Scope and inputs
+## Scope and pinned inputs
 
 - Target: `VERSA f501.bin`, FID `8CMCKRN5`, SH705822N, SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`.
-- Map structure and exact ROM-backed axis vectors: `EVIDENCE/EL19A_AXIS_COMPLETION/map_axis_register_v2.tsv` (blob ef0485aa211bb3949ee72bca8c1cc43cfd529a45).
-- Map reader/query/helper relationships: `EVIDENCE/EL19A_AXIS_COMPLETION/map_reader_query_register_v7.tsv` (blob 1802bbc3586c3e67501a94f5326e6e625bbcdcfb).
-- Curve reader/query/implicit-grid relationships: `EVIDENCE/EL19A_AXIS_COMPLETION/curve_reader_query_register_v1.tsv` (blob 6a2ea2032718702eaec1923271edb092f62d5a46).
-- Supplemental raw-grid reconciliation: `EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_grid_reconciliation_2026-12-03.tsv` (blob 77961483df86744b7c7ff916c58da18da0c608ea).
+- Map axes: `EVIDENCE/EL19A_AXIS_COMPLETION/map_axis_register_v2.tsv` (ef0485aa211bb3949ee72bca8c1cc43cfd529a45).
+- Map reader/query contracts: `EVIDENCE/EL19A_AXIS_COMPLETION/map_reader_query_register_v7.tsv` (1802bbc3586c3e67501a94f5326e6e625bbcdcfb).
+- Curve reader/query contracts: `EVIDENCE/EL19A_AXIS_COMPLETION/curve_reader_query_register_v1.tsv` (6a2ea2032718702eaec1923271edb092f62d5a46).
+- Corrected raw query-grid reconciliation: `EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_grid_reconciliation_2026-12-03.tsv` (77961483df86744b7c7ff916c58da18da0c608ea).
 
-## Build result
+## Build counts
 
-| Source / graph component | Count |
+| Component | Count |
 |---|---:|
-| Map axis register rows | 128 |
+| Map axis rows | 128 |
 | Map reader/query rows | 180 |
 | Curve reader/query rows | 286 |
-| Supplemental curve-grid reconciliation rows | 61 |
-| Graph nodes | 843 |
-| Graph edges | 1045 |
-| Unique ROM-backed axis vectors | 59 |
+| Corrected curve-grid rows | 61 |
+| Graph nodes | 916 |
+| Graph edges | 1295 |
+| Unique ROM-backed map-axis vectors | 59 |
 | Map reader-call nodes | 168 |
-| Curve object nodes | 185 |
+| Curve objects | 185 |
 | Curve reader-call nodes | 286 |
-| Unique query-cell nodes | 31 |
-| Unique implicit/index-grid nodes | 55 |
+| Unique query RAM cells | 31 |
+| Static-axis reference nodes (IDs only) | 8 |
+| Corrected raw query-grid nodes | 61 |
+| Exact reader-to-grid links | 72 |
 
-## Graph relationships
+## What the graph joins
 
-- Map object → X/Y axis vector → exact target raw values, extent, storage, ordering, reader orientation, shared-use metadata and source references.
-- Map object → reader/callsite → query RAM cell(s), helper, query transform, lookup contract and result/consumer boundary.
-- Curve object → reader/callsite → runtime query cell and explicit implicit/index grid, including endpoint/clamp behavior.
-- Shared axis vectors and shared query RAM cells are represented once and linked from every evidenced consumer; no one-to-one assumption is imposed.
+- Map object → X/Y ROM axis vector, including exact raw values, width, signedness, byte order, extent, ordering, reader orientation, shared usage and evidence references.
+- Map object → target reader/callsite → query RAM cell(s), helper, query transform, lookup contract and bounded result/consumer information.
+- Curve object → reader/callsite → query RAM/register argument and explicit static-axis reference.
+- Curve object and matching reader rows → corrected raw query-grid nodes from the curve-grid reconciliation. **Static record IDs are kept as references, not mistaken for the raw breakpoint values.** Grid links require matching curve row ID or call PC.
 
-## Confidence and semantic policy
+## Evidence and promotion rules
 
-Structural identity, axis-vector identity, query-domain identity, physical conversion and functional role remain separate. A target-side raw query or axis is valid graph content even where the engineering unit is unresolved. Donor symbols, M4R shapes and MR20 exact-payload CFG counterparts are not converted into target proof by this graph. The graph preserves source-only/overlay/excluded rows and unresolved producer/consumer boundaries rather than silently dropping them.
+Structure, ROM axis identity, runtime query identity, physical conversion and semantic role remain separate. Raw query coordinates are valid graph facts even where engineering units are unknown. Shared query cells/vectors are represented once and connected to every source-supported consumer. Donor names, M4R curves and MR20 counterpart rows do not become target proof by virtue of this graph. Unresolved producers, consumers and physical roles remain explicit.
 
-## Known limits and next integration layer
+## Next layer
 
-1. This first graph is EL19A-target centric. The 2012 MR20 micro-packets (WO90271–WO90275) contain per-table query RAM, post-call stores and exact donor CFG counterpart rows. Those should be ingested as source-image-local nodes and explicitly typed cross-ROM relationship edges, not flattened into target facts.
-2. M4R-712 and M4R-746 A2L axis catalogues must be integrated as two distinct donor sources, with their own A2L/HEX pairing and source hashes; only explicit axis/payload/geometry joins may connect them to target candidates, and every donor fact remains `is_target_proof=false`.
-3. The Stage-4 graph already carries query/branch/consumer enrichment for a bounded subset; this overlay does not replace it. Reconcile exact target callsite rows to Stage-4 and preserve WO90232/WO90258 ownership of wider trace populations.
-4. No physical labels or unit conversions are inferred from matching shape, address, or donor declaration.
+1. Ingest WO90271–WO90275 micro-packet evidence as per-image MR18/MR20 CFG reader/call nodes and donor-only correspondence edges. Keep each donor ROM identity and address space separate; donor rows retain `is_target_proof=false`.
+2. Integrate M4R-712 and M4R-746 A2L axis catalogues as separate donor sources, then add only explicit source-paired payload/geometry/vector joins. The two M4R states must never be collapsed.
+3. Reconcile target callsite/query/consumer edges with Stage-4 and active WO90232/WO90258 evidence without duplicating their populations.
 
-## Reproducibility
-
-The manifest pins all input blob SHAs, target ROM and LST identities, source row denominators and graph counts. Rebuild by parsing the listed TSVs as tab-delimited records and applying stable node/edge IDs defined in the JSONL. The graph is additive and does not modify the V22 XML, target ROM, LST, A2Ls, Findings or existing work-order denominators.
+This graph is an axis/query overlay, not a replacement for the broader Stage-4 context graph or a calibration XML release.
