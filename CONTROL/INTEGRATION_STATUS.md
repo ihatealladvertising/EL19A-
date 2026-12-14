@@ -1419,3 +1419,14 @@ No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGR
 No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGRESS / RECORD_ONLY.
 
 **State:** UNLOCKED
+
+
+## 2026-12-13 — WO90278 V12 computed reset-state byte / Path B confirmed
+
+**Purpose:** additive RECORD_ONLY V12 report and WO checkpoint published. V12 evaluates the reset-state byte from the pinned target ROM rather than treating it as an unknown live value: `U8[0x8080]=0xEE`, `U8[0x8000]=0xFF`, giving `(0xEE | 0xF0) & 0xFF = 0xFE`. The `0xFF` equality branch is false, the `0xF0` lower-bound branch is not taken, and the matching `0xFFF84` signature takes the TRAPA route. **Path B is confirmed for the pinned target ROM.** This supersedes V11's unresolved path disposition and restores V10's result with a complete derivation.
+
+**Technical commit:** `29dfc9f4bd75944c4472f8c73e55a0a88002101d`; WO checkpoint commit: `0d00d8e7eefcadd5b9fc63fc476482344d3fd64f`.
+
+**Readback:** V12 report and WO checkpoint have been fetched from current main and checked. No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGRESS / RECORD_ONLY.
+
+**State:** UNLOCKED
