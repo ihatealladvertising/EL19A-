@@ -1397,3 +1397,14 @@ This is durable archive storage, not yet independent-file extraction, repository
 **Lock released:** 2026-12-13 — both technical artifacts fetched from current main and checked before release. No ROM/LST/A2L/XML/workbook/Findings/tool path changed.
 
 **State:** UNLOCKED
+
+
+## 2026-12-13 — WO90278 target reset-path / ATU31 IPRF dependency V10
+
+**Purpose:** UNLOCKED — additive RECORD_ONLY V10 report and WO checkpoint published and remotely read back. Technical commits: report `2347d43c9c11de994556043b117afdbd3c2fd385`; WO update `e3ee2fead2540f9be8892fba649a74cfd7a161e3`.
+
+**Readback:** V10 report blob `072f80c68a15c693f9f1c5e9a64350d9c3a387d0`; WO90278 blob `9e0ac16c9f4c73012d8fcb0c738de18036af6892`. The target signature bytes `01 FF FF FF 4E 48 55 F9` at `0xFFF80` select Path B under the V7 branch equations. V10 also records the ATU31/IMI3A IPRF[15:12] dependency: current target-side IPR setup evidence configures IPRC/IPRD but does not establish a nonzero IPRF assignment. Loader/boot-state handoff remains the next bounded discriminator.
+
+No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGRESS / RECORD_ONLY.
+
+**State:** UNLOCKED
