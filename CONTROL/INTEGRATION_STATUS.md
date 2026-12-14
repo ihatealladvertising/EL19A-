@@ -1498,3 +1498,16 @@ No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGR
 **Lock released:** 2026-12-13 — both authorized technical artifacts were fetched from current main; no unrelated path was changed.
 
 **State:** UNLOCKED
+
+
+## 2026-12-13 — WO90278 FFFFB62A computed startup-copy audit V18
+
+**Integrator:** ChatGPT — WO90278, following the bounded first-use writer discriminator.
+
+**Purpose:** LOCKED — additive RECORD_ONLY correction tracing the sub_24EA8 ROM-to-RAM descriptor copy at INT_TRAPA62 callsite 0x25066, deriving the exact FFFFB62A seed from the hash-pinned target bytes, and reconciling its ordering against ATU31 arming/unmask. Also records the known DMAC destination boundary. No ROM/LST/A2L/XML/workbook/Findings/tool source changes are authorized.
+
+**Authorized paths:** CONTROL/INTEGRATION_STATUS.md (lock/release only), CONTROL/WO90278.md, and new EVIDENCE/EL19A_WO90278_FFFFB62A_DESCRIPTOR_COPY_FIRST_USE_CORRECTION_V18.md plus its TSV ledger.
+
+**Lock acquired:** refreshed default branch at 284103d2092b2d2c2d5ad191f5164986ba7d182e; preceding gate was UNLOCKED. The technical update will preserve all historical evidence and explicitly supersede only the older first-use-unknown statements. No protected ROM/calibration payload changes.
+
+**State:** LOCKED
