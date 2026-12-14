@@ -76,5 +76,38 @@
     "duplicate_node_ids": 0,
     "duplicate_edge_ids": 0,
     "dangling_edges": 0
+  },
+  "node_type_counts": {
+    "decoded_rom_image": 1,
+    "rom_axis_vector": 59,
+    "calibration_map": 58,
+    "map_reader_call": 168,
+    "runtime_query_cell": 31,
+    "calibration_curve": 185,
+    "curve_reader_call": 286,
+    "axis_static_record_reference": 8,
+    "rom_axis_reference": 59,
+    "corrected_raw_query_grid": 61,
+    "calibration_map_candidate": 50,
+    "query_lineage_ram_reference": 6,
+    "curve_rom_axis_vector": 59,
+    "cross_arch_donor_calibration_source": 2,
+    "donor_axis_pts_declaration": 6
+  },
+  "edge_type_counts": {
+    "has_axis": 100,
+    "contains_calibration_object": 58,
+    "read_by": 454,
+    "uses_axis_vector": 162,
+    "consumes_query_cell": 105,
+    "references_axis_static_record": 136,
+    "references_rom_axis": 147,
+    "has_query_grid": 61,
+    "uses_corrected_query_grid": 72,
+    "contains_calibration_candidate": 50,
+    "query_lineage_ram_reference": 6,
+    "uses_rom_axis_vector": 147,
+    "declares_axis_pts": 6,
+    "cross_arch_axis_candidate": 10
   }
 }
