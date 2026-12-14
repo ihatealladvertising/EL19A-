@@ -25,3 +25,12 @@ The TSV keeps the five DAT images, Qashqai 1TRKH1HN6 and both distinct 14ME6B re
 Sources: WO90228 V14 SHA 60a105d3f9607301b4f68f6f9f2c0272e4c7db5a; pinned target LST SHA 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; WO90232 axis/query report SHA e5c23d359b57ce4aaa12108e787f064b3c5e6826; WO90245 writer precedence SHA baa89ddbeff270488e1e03583b610c247c6abac1; joint rail SHA d3779964d24619ab07508d51dfa142cd4bfbda30; Juke leads SHA 8b5db0067e1551eeb6d977523a4c7bfd5e591385.
 
 WO90274 remains IN_PROGRESS pending candidate-to-timing joins, exact E43C/E4CC reader proof, hardware boundary and donor-image code traces.
+## MR20 reader-path candidate checkpoint — 2026-12-14
+
+Two existing target candidates now have image-specific CFG rows in the linked context register:
+
+**`0x0E520` (8x1 UBYTE):** exact payload copies are recorded in Qashqai `0x0F443` (call `0x6FB52`, axis `0x0EEC4`), BB13D `0x0F64F` (call `0x6E0EE`, axis `0x0F0D0`) and 9SA1A `0x1066F` (call `0x76552`, axis `0x10162`). All three use the same visible stack-derived `0x80000 - ((U16[stack[8]] + 0x79C0) * 16)`-family guard/query form and flow to separate scheduler helper calls (`0x21B74`, `0x21BB8`, `0x21B50`). This is a strong structural donor comparison, not proof of a spark/dwell role; the target's own query uses U16[FFFF8E24] and local state.
+
+**`0x0E2ED` (16x1 UBYTE):** the exact-payload cohort already recorded in V1 has donor table addresses Qashqai `0x0F191`, BB13D/9AH3E `0x0F39D`, and 9SA1A `0x103BE`. The linked context shows their callsite families, one-byte axes (`0x0ED3A`, `0x0EF52`, `0x0FFB4`), signed/unsigned RAM-difference queries, branch gates and downstream helper consumers (`0x2309C`, `0x2314C`, `0x23100`). These are not the same raw query RAMs as EL19A's `FFFF1D3B - FFFF1D4C` path; donor units and functional role remain unresolved.
+
+Seven donor-only rows were added to the ignition TSV. The exact-payload links are retained as calibration correspondence only. None of these rows establishes a def-use join to EL19A's proven `FFFF85CB` timing byte or `FFFFF5C0` coil timer, nor does it identify a physical ignition sensor, temperature domain or timing correction.
