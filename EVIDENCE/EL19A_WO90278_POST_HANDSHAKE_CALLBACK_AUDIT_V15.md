@@ -48,7 +48,7 @@ The inspected Path B post-handshake callback table and the direct entries of the
 
 ## 5. First-use counter disposition unchanged
 
-`FFFFB62A) remains unresolved:
+`FFFFB62A remains unresolved:
 - V6's corrected-xref census contains only the ISR read at `0x20444), increment write at `0x2044C), and reset write at `0x20492).
 - The audited Path B startup chain does not initialize it.
 - The first ATU31 ISR increments the unknown UWORD and sets `FFFF8641.bit0` only if the incremented value equals ten.
