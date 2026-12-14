@@ -1,5 +1,5 @@
 record_id	pc_or_range	function	operation	width	source_or_base	destination_or_target	value_or_extent	ordering_or_limit	evidence_status
-R01	0x25066	INT_TRAPA62	call sub_24EA8	call	code	 sub_24EA8	-	Occurs before 0x2508A call to sub_24D98 and before 0x2508E IMASK lowering	VERIFIED
+R01	0x25066	INT_TRAPA62	call sub_24EA8	call	code	sub_24EA8	-	Occurs before 0x2508A call to sub_24D98 and before 0x2508E IMASK lowering	VERIFIED
 R02	0x13B20	ROM descriptor	load destination start	U32	ROM 0x13B20	copy destination start	FFFFB61C	WO65055 descriptor tuple	VERIFIED_REUSED
 R03	0x13B24	ROM descriptor	load destination end-exclusive	U32	ROM 0x13B24	copy destination end	FFFFBA64	Copy span 0x448 bytes / 274 longwords	VERIFIED_REUSED
 R04	0x13B28	ROM descriptor	load source start	U32	ROM 0x13B28	copy source start	0x00016CD0	WO65055 descriptor tuple	VERIFIED_REUSED
