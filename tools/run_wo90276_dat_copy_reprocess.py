@@ -464,11 +464,11 @@ def main() -> int:
         "",
         "## Application provenance — 237101FK7C",
         "",
-        "The application association is not inferred from binary bytes or the 23710 filename suffix. The identifier-link row maps the existing indexed image ROMIMG:4bc9906cbd02d4b0 to UPREV code 1FK7C by ecu_part_number_23710_prefix, with status EXACT_CATALOGUE_CODE_VIA_ECU_PART_NUMBER and confidence HIGH_FOR_ECU_PART_NUMBER. The master-code index maps 1FK7C to Cube / Nissan / 2009 / MR18DE / AT at source line 570 of EVIDENCE/master rom table/uprev ecus.txt. This is a catalogue application claim for the raw ECU-code source row; the current decoder candidate hash is recorded separately and is not silently substituted into the old image-index mapping.",
+        "The application association is not inferred from binary bytes or the 23710 filename suffix. The original link maps legacy image ROMIMG:4bc9906cbd02d4b0 to UPREV code 1FK7C by ecu_part_number_23710_prefix, with status EXACT_CATALOGUE_CODE_VIA_ECU_PART_NUMBER and confidence HIGH_FOR_ECU_PART_NUMBER. The master-code index maps 1FK7C to Cube / Nissan / 2009 / MR18DE / AT at source line 570 of EVIDENCE/master rom table/uprev ecus.txt. The additive index delta adds the same link basis and confidence for current image ROMIMG:0fe6450df899e27b; the legacy image and link remain intact.",
         "",
         "## Decoded identity mismatches",
         "",
-        "A mismatch means the raw archive member still matches its container SHA-256, but the current loader output differs from the decoded SHA/size inherited from the existing image index. This is explained by decoder chronology: the source index was last built on 2026-12-02 (commit ec94e59ae476), while the modern per-file-key Hitachi ECM-CAN decoder was added and validated on 2026-12-11 (commits 088c94eb0558, 9ceb6e97a9fc and 6c41021f4ad3). The 2026-12-11 decoder changes post-date the source-index hashes, which the 2026-12-12 identity ledger inherited rather than recomputing. Both hashes are preserved; no image-index row is overwritten and no new image ID is promoted by this run. Current hashes for 9AH3E and 9SA1A also match the decoded identities already used by the MR18/MR20 linked CFG context (c10df3d2… and e17fe464…).",
+        "A mismatch means the raw archive member still matches its container SHA-256, but the current loader output differs from the decoded SHA/size inherited from the existing image index. This is explained by decoder chronology: the source index was last built on 2026-12-02 (commit ec94e59ae476), while the modern per-file-key Hitachi ECM-CAN decoder was added and validated on 2026-12-11 (commits 088c94eb0558, 9ceb6e97a9fc and 6c41021f4ad3). The 2026-12-11 decoder changes post-date the source-index hashes, which the 2026-12-12 identity ledger inherited rather than recomputing. Both hashes are preserved. The separate additive index delta adds 17 current image IDs, 18 scan-source rows, 17 structural profiles and 3 identifier links; no legacy row is overwritten. Current hashes for 9AH3E and 9SA1A also match the decoded identities already used by the MR18/MR20 linked CFG context (c10df3d2… and e17fe464…).",
         "",
         "## BB69B disposition",
         "",
@@ -493,7 +493,7 @@ def main() -> int:
         f"- TSV: {TSV_OUT.relative_to(ROOT)} SHA-256 {file_sha(TSV_OUT)}.",
         f"- JSON: {JSON_OUT.relative_to(ROOT)} SHA-256 {file_sha(JSON_OUT)}.",
         "- Per-image JSON, TSV, catalogue, manifest and stdout files are retained under WO90276_RAW_SCANS_2026-12-14/.",
-        "- No global source/image index rows were rewritten. The new decoder hashes remain sidecar candidates until the targeted 19-member reindex is authorized and reconciled; the 4.5 MiB BB45D member remains an explicitly documented unsupported-format exception.",
+        "- The scanner runner does not overwrite legacy index rows. The separate additive index update is recorded in EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_INDEX_UPDATE_2026-12-14.md; BB45D remains an unsupported fixed-stride raw frame stream with no decoded image ID.",
         "",
     ]
     REPORT.write_text("\n".join(lines), encoding="utf-8")
