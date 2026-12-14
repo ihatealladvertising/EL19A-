@@ -257,7 +257,7 @@
       "EM43A": 291,
       "Qashqai": 294
     },
-    "all_donor_rows_is_target_proof": true,
+    "all_donor_rows_is_target_proof": false,
     "queue_summary": {
       "total_queued": 90,
       "tier1_diff_roots": 15,
