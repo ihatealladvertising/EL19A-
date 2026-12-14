@@ -4469,7 +4469,7 @@
     "historical_mass_scan_unmatched_file_sha_result_rows": 2922,
     "historical_mass_scan_unmatched_input_sha256_groups": 2026,
     "identifier_links": 942,
-    "image_profile_full_geometry": 558,
+    "image_profile_full_geometry": 559,
     "image_profile_summary_only": 10753,
     "inputs": {
       "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_TABLE_OBJECTS_2026-11-27.tsv.gz": {
@@ -4548,8 +4548,8 @@
     "scan_inventory_rows": 177,
     "scanner_catalogue_files": 146,
     "schema": "nissan-rom-family-index-v1",
-    "source_scan_records": 15292,
-    "unique_decoded_images": 11311,
+    "source_scan_records": 15293,
+    "unique_decoded_images": 11312,
     "vehicle_catalog_rows": 2161,
     "xml_crosswalk_schema": "nissan-xml-table-payload-crosswalk-v1",
     "xml_table_payload_crosswalk_export": {
@@ -4668,5 +4668,28 @@
       "path": "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
       "sha256": "92812a07bb69823593932b4b85888c0a83701de6d2f74f07d2e36cd688f6e02b"
     }
+  },
+  "wo90277_ee310_additive_index_delta": {
+    "applied": true,
+    "created_utc": "2026-12-14",
+    "image_id": "ROMIMG:680be19d3483c0d6",
+    "decoded_rom_sha256": "680be19d3483c0d6b338ee7c2f7f9ee176f75469a1393721c74142ab4daa110f",
+    "source_blob_sha1": "07b4b22db12339fe392cf3fb3d5f0480ab9df303",
+    "image_rows_added": 1,
+    "scan_source_rows_added": 1,
+    "structural_profile_rows_added": 1,
+    "identifier_links_added": 0,
+    "current_counts": {
+      "unique_decoded_images": 11312,
+      "image_profile_full_geometry": 559,
+      "source_scan_records": 15293,
+      "identifier_links": 942
+    },
+    "historical_rows_overwritten": 0,
+    "old_rows_retained": true,
+    "metadata_normalization_recomputed": false,
+    "family_json_rebuilt": false,
+    "full_geometry_table_objects_export_rebuilt": false,
+    "note": "One structural-only cross-ROM scan identity. CPU/FID/application fields remain unassigned; no identifier link is added."
   }
 }
