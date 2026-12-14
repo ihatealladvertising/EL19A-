@@ -903,7 +903,11 @@ def ingest_wo90284_packets(
         "donor_rom_labels": donor_rom_labels,
         "unique_donor_reader_nodes": donor_reader_nodes_total,
         "unique_donor_reader_nodes_by_rom": donor_reader_by_rom,
-        "all_donor_rows_is_target_proof": val["donor_proof_violations"] == 0,
+        "all_donor_rows_is_target_proof": bool(donor_reader_nodes_total) and all(
+            n.get("is_target_proof") is True
+            for n in ordered_nodes
+            if n.get("node_type") == "donor_cfg_reader_call"
+        ),
         "queue_summary": queue_summary,
     }
 
