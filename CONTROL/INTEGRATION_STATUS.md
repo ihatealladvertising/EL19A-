@@ -1408,3 +1408,14 @@ This is durable archive storage, not yet independent-file extraction, repository
 No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGRESS / RECORD_ONLY.
 
 **State:** UNLOCKED
+
+
+## 2026-12-13 — WO90278 V11 reset-path correction
+
+**Purpose:** additive correction published and readback pending. V11 explicitly withdraws V10's claim that the static `0xFFF84` signature match alone selects Path B. `Poweron_Reset` tests a computed reset-state byte first; two earlier conditions branch directly to Path A. The stored signature and `0xFFF80` values do not establish the live computed byte or runtime path. Path A/Path B selection remains unresolved pending runtime state or branch evidence. The V10 ATU31/IPRF dependency is conditional on Path B being entered.
+
+**Technical commit:** `0fa0489c1abe5dadf6176f2e5e2b9aa1def76d09`; WO checkpoint commit: `313c34a901f09cb91f65269c1431270a4568222a`.
+
+No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGRESS / RECORD_ONLY.
+
+**State:** UNLOCKED
