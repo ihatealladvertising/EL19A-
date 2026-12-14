@@ -11,7 +11,7 @@ import unittest
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 TOOLS_DIR = REPO_ROOT / "tools"
 if str(TOOLS_DIR) not in sys.path:
-    sys.path.insert(0, str(TOOLS_DIR))
+    sys.path.append(str(TOOLS_DIR))
 
 import a2l_address_order_audit as audit
 import a2l_structural_matcher as matcher

@@ -28,7 +28,7 @@ import unittest
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 TOOLS_DIR = REPO_ROOT / "tools"
 if str(TOOLS_DIR) not in sys.path:
-    sys.path.insert(0, str(TOOLS_DIR))
+    sys.path.append(str(TOOLS_DIR))
 
 import wo70136_donor_axis_qa as gen  # noqa: E402
 

@@ -12,10 +12,10 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
 if str(ROOT / "tools") not in sys.path:
-    sys.path.insert(0, str(ROOT / "tools"))
+    sys.path.append(str(ROOT / "tools"))
+if str(ROOT) not in sys.path:
+    sys.path.append(str(ROOT))
 
 from apply_el19a_master_tree_reader_overlay import apply_overlay  # noqa: E402
 

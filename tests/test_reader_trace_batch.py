@@ -14,9 +14,11 @@ import unittest
 TESTS_DIR = pathlib.Path(__file__).resolve().parent
 TOOLS_DIR = TESTS_DIR.parent / "tools"
 REPO_ROOT = TOOLS_DIR.parent
-for _d in (str(TESTS_DIR), str(TOOLS_DIR), str(REPO_ROOT), str(REPO_ROOT / "lib")):
+if str(TESTS_DIR) not in sys.path:
+    sys.path.insert(0, str(TESTS_DIR))
+for _d in (str(TOOLS_DIR), str(REPO_ROOT), str(REPO_ROOT / "lib")):
     if _d not in sys.path:
-        sys.path.insert(0, _d)
+        sys.path.append(_d)
 
 from export_reader_trace_static_flow import (
     ProductionExportError,

@@ -15,9 +15,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
-for candidate in (str(ROOT), str(TOOLS)):
+for candidate in (str(TOOLS), str(ROOT)):
     if candidate not in sys.path:
-        sys.path.insert(0, candidate)
+        sys.path.append(candidate)
 
 from lib.romtool import address_registry  # noqa: E402
 from sh7058_cross_rom_scanner import _element_width, _export_span  # noqa: E402

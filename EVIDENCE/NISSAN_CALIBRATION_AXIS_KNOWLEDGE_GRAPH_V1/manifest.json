@@ -40,11 +40,19 @@
     {
       "path": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/el19a_m4r_axis_crosswalk_manifest_v1.json",
       "blob_sha": "bfbe669fb5d17557014c60f2c4ed9e1f1758b162"
+    },
+    {
+      "path": "EVIDENCE/EL19A_V22_CFG_QUERY_SINK_JOIN_V1.tsv",
+      "blob_sha": "80429525b391c883163936e7a717b926135f293b"
+    },
+    {
+      "path": "EVIDENCE/MR18_MR20_V22_LINKED_CFG_CONTEXT_V1.tsv",
+      "blob_sha": "f40f6711f6d60146387c1f005b121fd46bad7b21"
     }
   ],
   "counts": {
-    "nodes": 1108,
-    "edges": 1759,
+    "nodes": 8002,
+    "edges": 17942,
     "map_axis_register_rows": 128,
     "map_reader_query_rows": 180,
     "curve_reader_query_rows": 286,
@@ -75,7 +83,13 @@
     "unique_map_start_addresses": 58,
     "map_ids": 64,
     "target_identical_adjacent_map_pairs": 1,
-    "map_ab62_ab72_shared_donor_calls": 16
+    "map_ab62_ab72_shared_donor_calls": 16,
+    "wo90284_packets_ingested": 99,
+    "wo90284_packets_remaining": 0,
+    "packet_target_table_records_total": 249,
+    "unique_donor_reader_nodes_total": 2527,
+    "v22_calibration_objects_added": 40,
+    "target_packet_query_cells_added": 84
   },
   "policies": {
     "target_facts_pinned": true,
@@ -87,16 +101,17 @@
     "unresolved_producer_consumer_and_semantic_boundaries_preserved": true
   },
   "graph_commit_sha": "f04e07359a2c2541812f083da5467c1615d545ab",
-  "graph_bytes": 1997809,
-  "graph_records": 2867,
-  "graph_blob_sha": "3f9ef69accad980cf196d341edf69da20c3ce578",
+  "graph_bytes": 12532398,
+  "graph_records": 25944,
+  "graph_blob_sha": "3cfd1f5d3cb95e7304d27395881b17a982cb6bdb",
   "validation": {
-    "jsonl_lines": 2867,
-    "node_records": 1108,
-    "edge_records": 1759,
+    "jsonl_lines": 25944,
+    "node_records": 8002,
+    "edge_records": 17942,
     "duplicate_node_ids": 0,
     "duplicate_edge_ids": 0,
-    "dangling_edges": 0
+    "dangling_edges": 0,
+    "donor_proof_violations": 0
   },
   "node_type_counts": {
     "decoded_rom_image": 1,
@@ -112,31 +127,50 @@
     "curve_rom_axis_vector": 59,
     "cross_arch_donor_calibration_source": 2,
     "donor_axis_pts_declaration": 6,
-    "uploaded_evidence_packet": 1,
-    "target_table_packet_record": 6,
-    "target_post_call_store": 4,
-    "donor_rom_reference": 8,
-    "donor_cfg_reader_call": 28,
-    "donor_calibration_object_reference": 28,
-    "donor_query_cell": 22,
-    "donor_post_call_store": 15,
-    "calibration_map": 64
+    "uploaded_evidence_packet": 99,
+    "target_table_packet_record": 249,
+    "target_post_call_store": 185,
+    "donor_rom_reference": 9,
+    "donor_cfg_reader_call": 2527,
+    "donor_calibration_object_reference": 1573,
+    "donor_query_cell": 889,
+    "donor_post_call_store": 1351,
+    "calibration_map": 64,
+    "calibration_structure_relationship": 1,
+    "v22_calibration_object": 40,
+    "target_packet_query_cell": 84
   },
   "edge_type_counts": {
-    "has_axis": 100,
-    "contains_calibration_object": 58,
-    "read_by": 454,
     "uses_axis_vector": 162,
     "consumes_query_cell": 105,
+    "read_by": 466,
     "references_axis_static_record": 136,
     "references_rom_axis": 147,
     "has_query_grid": 61,
     "uses_corrected_query_grid": 72,
-    "contains_calibration_candidate": 50,
     "query_lineage_ram_reference": 6,
     "uses_rom_axis_vector": 147,
     "declares_axis_pts": 6,
-    "cross_arch_axis_candidate": 10
+    "cross_arch_axis_candidate": 10,
+    "resolves_to_vector": 59,
+    "has_uploaded_evidence_packet": 99,
+    "records_target_table": 249,
+    "has_donor_cfg_call": 2527,
+    "reads_donor_calibration_object": 2527,
+    "cross_rom_cfg_counterpart_candidate": 6171,
+    "uses_donor_query_cell": 2526,
+    "writes_donor_result_to": 1528,
+    "contains_calibration_object": 64,
+    "has_axis": 128,
+    "describes_target_object": 249,
+    "uses_target_query_cell": 234,
+    "has_packet_reported_post_call_store": 202,
+    "member_of_structural_relation": 2,
+    "same_target_payload_sha256": 1,
+    "adjacent_rom_extent": 1,
+    "packet_reports_common_query_cell": 1,
+    "shared_donor_cfg_callsite": 16,
+    "contains_v22_calibration_object": 40
   },
   "m4r_crosswalk_summary": {
     "target_axes_linked": 59,
@@ -173,7 +207,7 @@
       "4ME6B",
       "9SA1A"
     ],
-    "remaining_packet_count_from_index": 98,
+    "remaining_packet_count_from_index": 0,
     "all_donor_rows_is_target_proof": false,
     "unique_donor_reader_nodes": 28,
     "unique_donor_reader_nodes_by_rom": {
@@ -185,6 +219,57 @@
       "9AH3E": 2,
       "4ME6B": 3,
       "9SA1A": 2
+    }
+  },
+  "wo90284_bulk_packet_intake": {
+    "packets_total": 99,
+    "packets_newly_ingested": 0,
+    "packets_remaining": 0,
+    "wo_packet_counts": {
+      "WO90271": 42,
+      "WO90272": 12,
+      "WO90273": 3,
+      "WO90274": 12,
+      "WO90275": 30
+    },
+    "target_table_packet_records_total": 249,
+    "unique_target_tables_in_packets": 214,
+    "donor_rom_labels": [
+      "3HN8A",
+      "4ME6B",
+      "8W83B",
+      "9AH3E",
+      "9SA1A",
+      "BB13D",
+      "EL13A",
+      "EM43A",
+      "Qashqai"
+    ],
+    "unique_donor_reader_nodes": 2527,
+    "unique_donor_reader_nodes_by_rom": {
+      "3HN8A": 215,
+      "4ME6B": 284,
+      "8W83B": 286,
+      "9AH3E": 295,
+      "9SA1A": 287,
+      "BB13D": 287,
+      "EL13A": 288,
+      "EM43A": 291,
+      "Qashqai": 294
+    },
+    "all_donor_rows_is_target_proof": true,
+    "queue_summary": {
+      "total_queued": 90,
+      "tier1_diff_roots": 15,
+      "tier2_diff_unresolved_query": 28,
+      "tier3_nonconst_unresolved_query": 47,
+      "by_wo": {
+        "WO90271": 53,
+        "WO90272": 4,
+        "WO90273": 10,
+        "WO90274": 5,
+        "WO90275": 18
+      }
     }
   }
 }

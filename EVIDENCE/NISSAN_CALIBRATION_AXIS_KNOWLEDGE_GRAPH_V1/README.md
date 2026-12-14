@@ -81,3 +81,12 @@ The first graph pass keyed map objects by formatted address strings and conseque
 - The two packet records share **16 donor CFG callsite nodes** across their counterpart lists. Those are source-local donor relationships; all remain non-target-proof.
 
 The graph adds a `byte_identical_adjacent_table_pair` relationship node and preserves both table objects, their separate reader PCs/stores, and the shared donor callsite family. This is structural evidence, not proof that the two tables have identical control roles.
+
+
+## Bulk packet intake (99/99 packets — WO90284)
+
+- Automated ingestion via `tools/ingest_wo90284_packets.py` across **99/99** micro-packets (`WO90271`-`WO90275`).
+- Preserved `packet:wo90271:01` verbatim; added **0** remaining micro-packet subgraphs (**249** packet-table placements across **214** unique EL19A V22 tables).
+- Consolidated **2527** unique donor SH-2 CFG reader-call nodes across **9** donor ROM labels (`3HN8A, 4ME6B, 8W83B, 9AH3E, 9SA1A, BB13D, EL13A, EM43A, Qashqai`). All donor nodes and edges enforce `is_target_proof=false` and `semantic_equivalence_asserted=false`.
+- Readback validation: **8002 nodes / 17942 edges / 0 duplicate IDs / 0 dangling edges / 0 donor-proof violations**.
+- Exported `UNRESOLVED_ADJUDICATION_QUEUE_V1.tsv` & `.md`: **90** queued surfaces (**15** `EL19A != EL13A` raw-axis roots, **28** differing unresolved-query tables, **47** non-constant unresolved-query tables).

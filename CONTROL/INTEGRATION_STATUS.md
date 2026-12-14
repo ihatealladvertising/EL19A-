@@ -1,3 +1,23 @@
+# 2026-12-14 CHECKPOINT — Phase C batch (WO90270 V2, WO90228 V30, WO90232 V7)
+
+**Execution:** additive SH-2 LST/CFG tracing and cross-ROM reconciliation (`RECORD_ONLY`; no ROM, LST, A2L, XML, `reader_source.json`, `Findings`, `WO90247`, `WO90276`–`WO90278`, or baseline tool edits). All three WOs remain **IN_PROGRESS**.
+
+- **WO90270 (`EVIDENCE/MR20_2012_FIRMWARE_COMPARISON_V1/SIX_SUBSYSTEM_CROSSWALK_RECONCILIATION_V2.{tsv,md}`):** Reconciled EL19A Loop 1–4 anchors, full SH7058 ATU-II/`ADCR2_B`/32B-NTC parity, `TCNT7A` MT-vs-CVT split (`0x08E76=33` vs `1`), donor linked-CFG counts (`BB13D: 131/861`, `9AH3E: 138/884`, `Qashqai: 132/865`, `4ME6B: 121/871`, `9SA1A: 138/913`, `3HN8A: 102/588`), and twin-pair counts (`101/63/21/65/42`). Every donor row preserves `is_target_proof=false`; `14ME6B` zips are absent locally and CI artifact regeneration remains open.
+- **WO90228 (`EVIDENCE/EL19A_WO90228_43_ROOT_RECONCILIATION_V30.{tsv,md}`):** Reconciled **44/44** rows (`43` V6 roots + `0x0EDA0`) with **43/44** first-consumer/inert closures (`11` newly resolved in V30: `0x0E800` VSS erratum, `0x0E904`/`0x0E914`, `0x0EDF0`, `0x0EFA4`, `0x0F062`+`0x1033C` PID `0x04` join, `0x0F426`, `0x100BE`, `0x10266`/`0x10D42`, `0x12A0E`); `0x0E974` (`WO90141 V2`), `0x0A272` (`WO90255`), `FFFF10CE`, `0x000001FA`, and active VSL search (`0x08570=0xFF`) remain open.
+- **WO90232 (`EVIDENCE/EL19A_WO90232_CFG_QUERY_EXPANSION_V7.{tsv,md}`):** Resolved **19** target tables via pinned LST tracing, including `EL19A != EL13A` root `0x0C0D6` (`sub_A95BA`: `0x0FBF0`=12.5 RPM `U16[FFFF85B2]`, `0x0FB02`=`U16[FFFF8494]` -> `U16[FFFF2936]` -> `U32[FFFF2930]` -> `U32[FFFF2434]`), `0x0E800` PID `0x0D` VSS erratum, the 11-table `U16[FFFF9878]` batch (`0x09F7E`, `0x10206/226/246`, `0x10CC2/CE2`, `0x12A4E/A6E/A8E`, `0x12D18/D38` via `0x065226 -> sub_20DCE -> sub_6F69E/sub_6F8EC -> U16[FFFF1000]`), `0x0E904/0E914`, `0x0F062/1033C`, and `0x100BE/12A0E`.
+
+---
+
+# 2026-12-14 CHECKPOINT — WO90284 99/99 micro-packet axis-graph ingestion & adjudication queue
+
+**Execution:** automated, idempotent bulk intake via `tools/ingest_wo90284_packets.py` (`tests/test_ingest_wo90284_packets.py` PASS) into `EVIDENCE/NISSAN_CALIBRATION_AXIS_KNOWLEDGE_GRAPH_V1/`. **WO90284 remains IN_PROGRESS** (`RECORD_ONLY`; no ROM/LST/A2L/XML/Findings/tuning changes).
+
+- **Graph readback:** **8,002 nodes / 17,942 edges / 25,944 records / 0 duplicate IDs / 0 dangling edges / 0 donor-proof violations** (`graph_blob_sha` `3cfd1f5d3cb95e7304d27395881b17a982cb6bdb`). Repeat run verified idempotent (`packets_newly_ingested=0`).
+- **Packet & counterpart coverage:** **99/99** `WO90271`–`WO90275` micro-packets ingested (**249** `target_table_packet_record` placements across **214** unique EL19A V22 tables, preserving `packet:wo90271:01` verbatim); **2,527** unique `donor_cfg_reader_call` nodes across 9 donor ROMs (`3HN8A`, `4ME6B`, `8W83B`, `9AH3E`, `9SA1A`, `BB13D`, `EL13A`, `EM43A`, `Qashqai`), all enforcing `is_target_proof=false` and `semantic_equivalence_asserted=false`.
+- **Adjudication queue:** `UNRESOLVED_ADJUDICATION_QUEUE_V1.{tsv,md}` prioritizes **90** surfaces (**15** `EL19A != EL13A` raw-axis roots, **28** differing unresolved-query tables, **47** non-constant unresolved-query tables) for `WO90271`–`WO90275`.
+
+---
+
 # 2026-12-14 CHECKPOINT — MAP-AB62 / MAP-AB72 structural pair
 
 The axis graph now contains a target-side relationship node for two distinct adjacent 4×4 UBYTE maps:

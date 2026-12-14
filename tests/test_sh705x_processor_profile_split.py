@@ -18,9 +18,9 @@ import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-for candidate in (str(ROOT), str(ROOT / "tools")):
+for candidate in (str(ROOT / "tools"), str(ROOT)):
     if candidate not in sys.path:
-        sys.path.insert(0, candidate)
+        sys.path.append(candidate)
 
 from lib.romtool.processors import sh705x as backend  # noqa: E402
 from lib.romtool.profiles import nissan_sh705x as profile  # noqa: E402
