@@ -1,3 +1,9 @@
+# 2026-12-14 CORRECTION — map identity normalization in axis graph
+
+The initial axis graph keyed maps by formatted address and overstated reader-only candidates. The map-axis and map-reader registers use different zero-padding, so the join is now keyed by source `map_id` with address retained as an attribute. Exact result: **64 structural map IDs / 64 reader map IDs / all 180 reader rows linked / 0 reader-only candidates**; 64 map IDs occupy 58 unique start addresses. The packet's six target rows join to existing map IDs. Current graph readback: **1,107 nodes / 1,738 edges / 0 dangling edges**. This supersedes the earlier 58+50 map count. WO90284 remains IN_PROGRESS; no XML/ROM/LST/A2L/Findings changes.
+
+---
+
 # 2026-12-14 CHECKPOINT — WO90271 packet 1/42 axis-graph intake
 
 **Execution:** one uploaded micro-packet ingested into `EVIDENCE/NISSAN_CALIBRATION_AXIS_KNOWLEDGE_GRAPH_V1/`. WO90284 remains IN_PROGRESS. No ROM/LST/A2L/V22/Findings/tuning-value changes.
