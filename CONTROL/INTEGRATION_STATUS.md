@@ -1511,3 +1511,18 @@ No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGR
 **Lock acquired:** refreshed default branch at 284103d2092b2d2c2d5ad191f5164986ba7d182e; preceding gate was UNLOCKED. The technical update will preserve all historical evidence and explicitly supersede only the older first-use-unknown statements. No protected ROM/calibration payload changes.
 
 **State:** LOCKED
+
+
+## 2026-12-13 — WO90278 V18 FFFFB62A startup-copy correction released
+
+**Purpose:** UNLOCKED — additive RECORD_ONLY correction published and remotely read back. V18 resolves the pinned Path B first-use seed through `sub_24EA8` at `0x25066`: the descriptor copy maps ROM `0x16CDE..0x16CDF = 00 00` to `FFFFB62A`, before the later ATU31 priority setup and SR IMASK lowering. The resulting first handshake threshold is the tenth ATU31 handler invocation, conditional on no untraced intervening writer.
+
+**Technical artifacts:** `EVIDENCE/EL19A_WO90278_FFFFB62A_DESCRIPTOR_COPY_FIRST_USE_CORRECTION_V18.md` (blob `803b0334bb8e6aa47b3539669d963639b0df5160`); matching TSV ledger (blob `1c856847674f3b4fabce29459b335d93ac4bf44a`); `CONTROL/WO90278.md` (blob `cf1c000101a719d1f66cbe9fc635b81492bc9d6f`).
+
+**Readback:** all three technical artifacts were fetched from current main and checked for the ROM source word, destination offset, Path B call order, tenth-invocation condition, and retained DMA/alias limits. The earlier V6/V7/V13–V16 first-use-unknown disposition is superseded only for this startup-copy result. WO90278 remains IN_PROGRESS / P1 / RECORD_ONLY.
+
+**Publication boundary:** the technical changes were limited to WO90278 and the new V18 Markdown/TSV evidence. No ROM, LST, A2L, calibration XML, workbook, Findings, or tool source was changed. The known DMAC2 destination remains outside the counter block; other computed/hardware aliases are not globally excluded.
+
+**Lock released:** 2026-12-13 — evidence report, ledger, and WO checkpoint remotely read back; no unrelated path was changed.
+
+**State:** UNLOCKED
