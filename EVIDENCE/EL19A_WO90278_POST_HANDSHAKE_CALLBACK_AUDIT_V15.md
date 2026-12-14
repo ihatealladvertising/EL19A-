@@ -60,7 +60,7 @@ No zero-start assumption or fixed event/time count is permitted.
 
 The target-side direct call paths no longer show a pre-first-event IPRF blocker. The remaining bounded work is:
 1. Keep `FFFFB62A` first-use unresolved unless a matching loader image, entry-state capture, or non-CPU writer is found.
-2. If continuing the indirect audit, inspect only the deeper `sub_24BD0` / `sub_24E50` helper paths for a call into `sub_2C220`, `sub_2C74E), or `sub_30B2C`; do not reopen broad SCI/parser work.
+2. If continuing the indirect audit, inspect only the deeper `sub_24BD0` / `sub_24E50` helper paths for a call into `sub_2C220`, `sub_2C74E`, or `sub_30B2C`; do not reopen broad SCI/parser work.
 3. Continue with the next Gemini-designated selector/state trace once the first-use counter evidence boundary is documented.
 
 WO90278 remains **IN_PROGRESS / RECORD_ONLY**. No physical semantics, selector maximum, or calibration promotion.
