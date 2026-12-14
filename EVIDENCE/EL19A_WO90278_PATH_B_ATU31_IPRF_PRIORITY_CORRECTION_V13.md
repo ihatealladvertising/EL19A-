@@ -87,7 +87,7 @@ This is a real later full-IPR clear path, but the inspected evidence does **not*
 - The prior claim that loader-side IPRF setup is needed for initial ATU31 eligibility is withdrawn.
 
 **Still unresolved:**
-1. First-use value and release event for `FFFFB62A).
+1. First-use value and release event for `FFFFB62A.
 2. Whether the `sub_31070` command/state path can execute during the continuing Path B service loop and clear IPRF after the handshake.
 3. Any computed/indirect IPRF aliases outside the direct setup/clear routines.
 4. First ATU31 versus ATU02/ATU12 event order after IPR setup.
