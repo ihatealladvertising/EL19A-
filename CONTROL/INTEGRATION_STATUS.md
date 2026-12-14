@@ -1555,3 +1555,14 @@ No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGR
 **Lock released:** 2026-12-13 — V19 report, TSV ledger, and WO checkpoint remotely read back.
 
 **State:** UNLOCKED
+
+
+## 2026-12-13 — WO90278 V20 bounded selector-domain closure
+
+**Purpose:** LOCKED — final RECORD_ONLY reconciliation of the Path-B zero-fill state, the two FFFF8684.bit7 producers, and all three FFFF1146 writer classes. Determine whether exact first-writer chronology is necessary to close the bounded selector-domain result. No ROM/LST/A2L/XML/workbook/Findings/tool-source changes are authorized.
+
+**Authorized paths:** CONTROL/INTEGRATION_STATUS.md (lock/release only), CONTROL/WO90278.md, and new EVIDENCE/EL19A_WO90278_PATH_B_SELECTOR_DOMAIN_CLOSURE_V20.md plus its TSV ledger.
+
+**Lock acquired:** refreshed main after V19 readback at d442783e7f6734cd87cddefc78e6842de7392995; preceding gate was UNLOCKED. WO90278 remains IN_PROGRESS / RECORD_ONLY during this final bounded closure. No protected payload changes.
+
+**State:** LOCKED
