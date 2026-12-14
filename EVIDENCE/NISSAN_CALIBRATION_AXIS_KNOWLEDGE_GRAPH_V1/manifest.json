@@ -1,0 +1,69 @@
+{
+  "schema": "nissan-calibration-axis-knowledge-graph-v1",
+  "generated_from_branch": "main",
+  "source_head": "f43afd97db4659b7d337499f4f89f4fafc81775c",
+  "target": {
+    "file": "VERSA f501.bin",
+    "fid": "8CMCKRN5",
+    "cpu": "SH705822N",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "sources": [
+    {
+      "path": "EVIDENCE/EL19A_AXIS_COMPLETION/map_axis_register_v2.tsv",
+      "blob_sha": "ef0485aa211bb3949ee72bca8c1cc43cfd529a45"
+    },
+    {
+      "path": "EVIDENCE/EL19A_AXIS_COMPLETION/map_reader_query_register_v7.tsv",
+      "blob_sha": "1802bbc3586c3e67501a94f5326e6e625bbcdcfb"
+    },
+    {
+      "path": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_reader_query_register_v1.tsv",
+      "blob_sha": "6a2ea2032718702eaec1923271edb092f62d5a46"
+    },
+    {
+      "path": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_axis_grid_reconciliation_2026-12-03.tsv",
+      "blob_sha": "77961483df86744b7c7ff916c58da18da0c608ea"
+    },
+    {
+      "path": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/M4R_AXIS_CATALOGUE_V1.md",
+      "blob_sha": "e9e474ead7f05cc8c86f67318b567a9ac92e695e"
+    },
+    {
+      "path": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/EL19A_M4R_AXIS_CROSSWALK_V1.md",
+      "blob_sha": "395668e4bbb15fa95fd0a45264701ac515af1b62"
+    }
+  ],
+  "source_counts": {
+    "map_axis_register_rows": 128,
+    "map_reader_query_rows": 180,
+    "curve_reader_query_rows": 286,
+    "curve_grid_reconciliation_rows": 61
+  },
+  "graph_counts": {
+    "nodes": 843,
+    "edges": 1045,
+    "map_reader_call_nodes": 168,
+    "curve_nodes": 185,
+    "curve_reader_call_nodes": 286,
+    "unique_rom_axis_vectors": 59,
+    "unique_query_cells": 31,
+    "unique_implicit_or_index_grids": 55
+  },
+  "policies": {
+    "target_rom_facts_only": true,
+    "donor_evidence_attached_as_target_proof": false,
+    "physical_units_promoted_only_when_target_arithmetic_supports": true,
+    "shared_axes_preserved_as_shared_nodes": true,
+    "conflicting_or_excluded_rows_preserved": true,
+    "unresolved_producer_and_consumer_boundaries_preserved": true
+  },
+  "notes": [
+    "This is an axis/query evidence overlay, not a replacement for the broader Stage-4 contextual graph.",
+    "The current overlay links map/curve reader contracts to target axis vectors, raw query cells and implicit/index grids.",
+    "Donor A2L and MR20 CFG links are deliberately not promoted in this initial graph build; they require separately source-pinned relational joins."
+  ],
+  "graph_blob_commit": "9e16789d6311124593332994af36233cc0fefd95",
+  "graph_bytes": 1655515,
+  "graph_record_count": 1888
+}
