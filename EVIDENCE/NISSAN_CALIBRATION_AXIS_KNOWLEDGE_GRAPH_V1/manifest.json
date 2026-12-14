@@ -66,7 +66,8 @@
     "curve_axis_reference_vector_links": 147,
     "wo90271_packet_01_target_table_rows": 6,
     "wo90271_packet_01_donor_cfg_rows": 44,
-    "wo90271_packet_01_unique_donor_reader_nodes": 28
+    "wo90271_packet_01_unique_donor_reader_nodes": 28,
+    "packet_duplicate_map_nodes_merged": 0
   },
   "policies": {
     "target_facts_pinned": true,
@@ -77,18 +78,17 @@
     "physical_units_only_when_target_arithmetic_supports": true,
     "unresolved_producer_consumer_and_semantic_boundaries_preserved": true
   },
-  "graph_commit_sha": "a4fe2f13019ffd182bf4fc18c020ea5a8e9cc747",
+  "graph_commit_sha": "b85794031a76f0e52958183f9bbec432b5311761",
   "graph_bytes": 1983615,
   "graph_records": 2893,
-  "graph_blob_sha": "4961894e5e47d2c4eed3644c9704e36c5f55eafe",
+  "graph_blob_sha": "58fc333c0f820d4a7ba072c774cc45f80c63c8e0",
   "validation": {
     "jsonl_lines": 2893,
     "node_records": 1151,
     "edge_records": 1742,
     "duplicate_node_ids": 0,
     "duplicate_edge_ids": 0,
-    "dangling_edges": 0,
-    "repaired_missing_node_ids": 43
+    "dangling_edges": 0
   },
   "node_type_counts": {
     "decoded_rom_image": 1,
