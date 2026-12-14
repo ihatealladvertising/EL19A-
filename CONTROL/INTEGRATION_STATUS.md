@@ -1452,3 +1452,14 @@ No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGR
 No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGRESS / RECORD_ONLY.
 
 **State:** UNLOCKED
+
+
+## 2026-12-13 — WO90278 V15 post-handshake callback audit
+
+**Purpose:** additive RECORD_ONLY V15 report and WO checkpoint published. Slot 71 `0x31864 → loc_314E0` is closed at direct-call level: its inspected body contains no calls. Slots 35, 78 and 114 were also checked; none directly calls `sub_31070` or its direct caller chain. The separate `0x13AD8` targets `0x24BCC`, `0x24E50`, and `0x24BD0` contain no direct call to the IPRF-clear chain in their inspected entry blocks; deeper helper paths remain an indirect-alias boundary. `FFFFB62A) first-use remains unresolved.
+
+**Technical commit:** `5affe22334f5424a4c69b00fc258bdb75bc7b993`; WO checkpoint commit: `1d5f9ee19ab8784f52c06119a45f3636e52584a0`.
+
+No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGRESS / RECORD_ONLY.
+
+**State:** UNLOCKED
