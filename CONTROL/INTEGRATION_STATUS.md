@@ -1590,3 +1590,14 @@ No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGR
 **Publication boundary:** only `CONTROL/WO90284.md` and this integration record are changed. WO90284 remains IN_PROGRESS. No ROM/LST/A2L/XML/tool/Findings/workbook/tune-value files or other work orders were changed. The gate was UNLOCKED at the pre-publication read.
 
 **State:** UNLOCKED
+
+
+## 2026-12-14 — WO90284 Qashqai source-local anchors reconciled
+
+**Purpose:** RECORD_ONLY reuse of existing Qashqai Stage-3 and cross-ROM evidence. The Qashqai image identity, direct-reader population, exact 32-byte NTC payload match, ADCR2_B reader PC, and OBD summary anchors are now recorded in WO90284 with source-specific hashes and explicit scope limits.
+
+**Boundary:** this does not supply Qashqai query producers, branch predicates, or downstream consumer paths. In particular, the detailed Loop 1–4 code paths in the cited closure report are EL19A traces and were not transferred to Qashqai. The Stage-4 Qashqai query/gate/consumer matrices remain OPEN. No new scan or code trace was performed.
+
+**Publication:** only `CONTROL/WO90284.md` and this integration record are changed. The gate was UNLOCKED at the pre-publication read (main head `1991aca92f33ea19c4ba253944729185d9021ff8`). WO90284 remains IN_PROGRESS. No ROM/LST/A2L/XML/tool/Findings/workbook/tune-value files or other work orders were changed.
+
+**State:** UNLOCKED
