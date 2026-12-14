@@ -19,7 +19,7 @@
 | Curve reader/query rows | 286 |
 | Corrected curve-grid rows | 61 |
 | Graph nodes | 916 |
-| Graph edges | 1573 |
+| Graph edges | 1742 |
 | Unique ROM-backed map-axis vectors | 59 |
 | Map reader-call nodes | 168 |
 | Curve objects | 185 |
@@ -53,3 +53,12 @@ Structure, ROM axis identity, runtime query identity, physical conversion and se
 3. Reconcile target callsite/query/consumer edges with Stage-4 and active WO90232/WO90258 evidence without duplicating their populations.
 
 This graph is an axis/query overlay, not a replacement for the broader Stage-4 context graph or a calibration XML release.
+
+
+## WO90271 packet 1/42 ingestion
+
+- Source: uploaded `el19a-reorg-and-packets.zip` SHA-256 `0ad04656cf0da4c89f1577b6503b144ae8fe754a5f4d8f8136362bbfbeb368e1`; packet SHA-256 `19769b2abefba979ca69cdebc195b1c96f2cf63ad6806df6a0362da4beaa39a7`.
+- Ingested 6 target table placements and 44 donor CFG call rows, consolidated to 16 unique donor reader-call nodes across eight donor ROM labels. Donor ROM hashes were not included in this packet and remain unjoined; all donor nodes and edges are explicitly non-target-proof.
+- Target query linkage confirms `0x0AB62` and `0x0AB72` both query `FFFF85A4`; their target post-call stores differ (`FFFF2B4B` vs `FFFF2BF7`). The same donor callsite families recur for both target objects. The graph preserves both target placements and shared donor call nodes without merging the tables.
+- `0x0C0D6` is recorded with query argument `extu.w(arg_R5)`; no RAM source or physical axis meaning is inferred from that expression alone.
+- Packet index denominator: 99 total packets. Packet-by-packet intake remains staged; 98 packets remain un-ingested in this graph layer.
