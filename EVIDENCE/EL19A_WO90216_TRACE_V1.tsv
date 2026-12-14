@@ -1,7 +1,0 @@
-WO90216	0x12D58	0x0006810A	sub_2319C lookup (paired with 0x128FE)	callsite 1 (r4=0x12D58)	result stored downstream	CONFIRMED
-WO90216	0x12D58	0x00068188	sub_2319C lookup (paired with 0x128FE)	callsite 2 (r4=0x12D58)	result stored downstream	CONFIRMED
-WO90216	0x12D58	0x000681D4	sub_2319C lookup (paired with 0x128FE)	callsite 3 (r4=0x12D58)	result stored downstream	CONFIRMED
-WO90216	0x12D58	0x00068D58	sub_2319C lookup (paired with 0x128FE)	callsite 4 (r5=0x12D58)	result stored downstream	CONFIRMED
-WO90216	0x12D58	0x000694E2	sub_2319C lookup (paired with 0x128FE)	callsite 5 (r5=0x12D58)	result stored downstream	CONFIRMED
-WO90216	0x12D58	0x00069718	sub_2319C lookup (paired with 0x128FE)	callsite 6 (r5=0x12D58, via r14)	result stored downstream	CONFIRMED
-WO90216	0x12D58	0x0006FE70	sub_2319C lookup (paired with 0x128FE)	callsite 7 (r5=0x12D58)	result stored downstream	CONFIRMED

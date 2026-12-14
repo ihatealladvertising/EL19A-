@@ -1,2 +1,0 @@
-mmio_addr	register_name	size_bytes
-0xFFFFD800	TEST_REG	4

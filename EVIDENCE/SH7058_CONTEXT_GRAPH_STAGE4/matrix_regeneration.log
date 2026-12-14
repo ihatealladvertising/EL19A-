@@ -1,6 +1,0 @@
-{
-  "callsite_rows": 7,
-  "axis_domain_rows": 14,
-  "callsite_path": "/mnt/data/stage4_matrices_regen/lookup_callsite_matrix_v2.tsv",
-  "axis_path": "/mnt/data/stage4_matrices_regen/axis_domain_matrix_v2.tsv"
-}
