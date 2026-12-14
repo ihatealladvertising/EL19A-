@@ -290,71 +290,69 @@ def main() -> int:
                 "observed_sha256": decoded_hash,
             } if not decoded_match else None
 
-            if False:
-                pass
             else:
 
-                stem = Path(name).stem
-                tsv_path = OUT / f"{stem}.tables.tsv"
-                json_path = OUT / f"{stem}.scan.json"
-                cat_path = OUT / f"{stem}.catalogue.json"
-                man_path = OUT / f"{stem}.manifest.json"
-                stdout_path = OUT / f"{stem}.stdout.txt"
-                cmd = [
-                    sys.executable, str(SCANNER), "scan", str(raw_path),
-                    "--tsv", str(tsv_path), "--json", str(json_path),
-                    "--catalogue", str(cat_path), "--manifest", str(man_path),
-                ]
-                proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
-                stdout_path.write_text(proc.stdout + ("\n--- STDERR ---\n" + proc.stderr if proc.stderr else ""), encoding="utf-8")
-                item["command"] = [str(x) for x in cmd]
-                item["exit_code"] = proc.returncode
-                item["stdout_sha256"] = file_sha(stdout_path)
-                item["scan_status"] = ("SCANNED_DECODED_HASH_MATCH" if decoded_match else "SCANNED_DECODED_HASH_MISMATCH") if proc.returncode == 0 else "SCAN_ERROR"
-                item["scan_summary_from_stdout"] = parse_scan_summary(proc.stdout)
-                if json_path.exists():
-                    scan_json = json.loads(json_path.read_text(encoding="utf-8"))
-                    fp = scan_json.get("fingerprint", {})
-                    item["fingerprint"] = fp
-                    if fp.get("sha256") and fp.get("sha256") != decoded_hash:
-                        item["scan_status"] = "SCAN_DECODE_MISMATCH"
-                        item["scan_error"] = f"scanner CLI decoded {fp.get('sha256')} but preflight loader decoded {decoded_hash}"
-                    item["processor"] = fp.get("cpu_tags")
-                    item["fid_or_identifier"] = fp.get("fid_tags")
-                    item["helpers"] = len(scan_json.get("helpers", {}))
-                    item["tables"] = len(scan_json.get("tables", {}))
-                    item["geometry_signatures"] = sorted({
-                        f'{t.get("kind")}:{t.get("elem_type")}:{t.get("dim1")}x{t.get("dim2")}'
-                        for t in scan_json.get("tables", {}).values()
-                    })
-                else:
-                    item["scan_status"] = "SCAN_ERROR_NO_JSON"
-                    item["scan_error"] = "scanner did not create JSON output"
-                if tsv_path.exists():
-                    with tsv_path.open("r", encoding="utf-8", newline="") as f:
-                        item["resolved_calls_from_table_tsv"] = sum(
-                            int(r.get("n_calls") or 0) for r in csv.DictReader(f, delimiter="\t")
-                        )
-                for key, path in [("scan_json", json_path), ("tables_tsv", tsv_path),
-                                  ("catalogue_json", cat_path), ("run_manifest", man_path)]:
-                    if path.exists():
-                        item.setdefault("output_hashes", {})[key] = {
-                            "path": str(path.relative_to(ROOT)), "bytes": path.stat().st_size,
-                            "sha256": file_sha(path),
-                        }
-                if name == "23710BB45D.dat":
-                    ff_runs = long_byte_runs(decoded, 0xFF)
-                    zero_runs = long_byte_runs(decoded, 0x00)
-                    segments = non_ff_segments(decoded)
-                    item["bb45d_geometry"] = {
-                        "decoded_bytes": len(decoded),
-                        "non_ff_segments_separated_by_ff_runs_ge_0x1000": segments,
-                        "long_ff_runs": ff_runs,
-                        "long_zero_runs": zero_runs,
-                        "byte_value_counts": {f"0x{k:02X}": v for k, v in Counter(decoded).most_common(12)},
-                        "format_disposition": "NONSTANDARD_4_5_MIB_CANDIDATE; SEGMENT_STRUCTURE_RECORDED; FINAL_FORMAT_UNRESOLVED",
-                        "interpretation": "4.5 MiB decoded candidate was scanned and its erased/zero-run geometry recorded; no single-ROM or multi-ROM conclusion is made from size alone.",
+            stem = Path(name).stem
+            tsv_path = OUT / f"{stem}.tables.tsv"
+            json_path = OUT / f"{stem}.scan.json"
+            cat_path = OUT / f"{stem}.catalogue.json"
+            man_path = OUT / f"{stem}.manifest.json"
+            stdout_path = OUT / f"{stem}.stdout.txt"
+            cmd = [
+                sys.executable, str(SCANNER), "scan", str(raw_path),
+                "--tsv", str(tsv_path), "--json", str(json_path),
+                "--catalogue", str(cat_path), "--manifest", str(man_path),
+            ]
+            proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+            stdout_path.write_text(proc.stdout + ("\n--- STDERR ---\n" + proc.stderr if proc.stderr else ""), encoding="utf-8")
+            item["command"] = [str(x) for x in cmd]
+            item["exit_code"] = proc.returncode
+            item["stdout_sha256"] = file_sha(stdout_path)
+            item["scan_status"] = ("SCANNED_DECODED_HASH_MATCH" if decoded_match else "SCANNED_DECODED_HASH_MISMATCH") if proc.returncode == 0 else "SCAN_ERROR"
+            item["scan_summary_from_stdout"] = parse_scan_summary(proc.stdout)
+            if json_path.exists():
+                scan_json = json.loads(json_path.read_text(encoding="utf-8"))
+                fp = scan_json.get("fingerprint", {})
+                item["fingerprint"] = fp
+                if fp.get("sha256") and fp.get("sha256") != decoded_hash:
+                    item["scan_status"] = "SCAN_DECODE_MISMATCH"
+                    item["scan_error"] = f"scanner CLI decoded {fp.get('sha256')} but preflight loader decoded {decoded_hash}"
+                item["processor"] = fp.get("cpu_tags")
+                item["fid_or_identifier"] = fp.get("fid_tags")
+                item["helpers"] = len(scan_json.get("helpers", {}))
+                item["tables"] = len(scan_json.get("tables", {}))
+                item["geometry_signatures"] = sorted({
+                    f'{t.get("kind")}:{t.get("elem_type")}:{t.get("dim1")}x{t.get("dim2")}'
+                    for t in scan_json.get("tables", {}).values()
+                })
+            else:
+                item["scan_status"] = "SCAN_ERROR_NO_JSON"
+                item["scan_error"] = "scanner did not create JSON output"
+            if tsv_path.exists():
+                with tsv_path.open("r", encoding="utf-8", newline="") as f:
+                    item["resolved_calls_from_table_tsv"] = sum(
+                        int(r.get("n_calls") or 0) for r in csv.DictReader(f, delimiter="\t")
+                    )
+            for key, path in [("scan_json", json_path), ("tables_tsv", tsv_path),
+                              ("catalogue_json", cat_path), ("run_manifest", man_path)]:
+                if path.exists():
+                    item.setdefault("output_hashes", {})[key] = {
+                        "path": str(path.relative_to(ROOT)), "bytes": path.stat().st_size,
+                        "sha256": file_sha(path),
                     }
+            if name == "23710BB45D.dat":
+                ff_runs = long_byte_runs(decoded, 0xFF)
+                zero_runs = long_byte_runs(decoded, 0x00)
+                segments = non_ff_segments(decoded)
+                item["bb45d_geometry"] = {
+                    "decoded_bytes": len(decoded),
+                    "non_ff_segments_separated_by_ff_runs_ge_0x1000": segments,
+                    "long_ff_runs": ff_runs,
+                    "long_zero_runs": zero_runs,
+                    "byte_value_counts": {f"0x{k:02X}": v for k, v in Counter(decoded).most_common(12)},
+                    "format_disposition": "NONSTANDARD_4_5_MIB_CANDIDATE; SEGMENT_STRUCTURE_RECORDED; FINAL_FORMAT_UNRESOLVED",
+                    "interpretation": "4.5 MiB decoded candidate was scanned and its erased/zero-run geometry recorded; no single-ROM or multi-ROM conclusion is made from size alone.",
+                }
 
             if name == "237101FK7C.dat":
                 links = [r for r in identifier_rows if r.get("image_id") == expected["image_id"] and r.get("identifier_namespace") == "UPREV_ROM_CODE"]
@@ -414,7 +412,7 @@ def main() -> int:
                 "source_paths": ";".join(r["source_paths"]), "scan_status": r["scan_status"],
                 "processor": json.dumps(r.get("processor")), "fid_or_identifier": json.dumps(r.get("fid_or_identifier")),
                 "reset_pc": fp.get("reset_pc", sm.get("reset_pc")), "reset_sp": fp.get("reset_sp", sm.get("reset_sp")),
-                "helpers": r.get("helpers", sm.get("helper_count")), "call_sites": sm.get("call_sites"),
+                "helpers": r.get("helpers", sm.get("helper_count")), "call_sites": r.get("call_sites", sm.get("call_sites")),
                 "resolved_calls": sm.get("resolved_calls", r.get("resolved_calls")),
                 "tables": r.get("tables", sm.get("unique_tables")), "active_end": fp.get("active_end", sm.get("active_end")),
                 "checksums_json": json.dumps(fp.get("checksums"), sort_keys=True),
@@ -452,7 +450,7 @@ def main() -> int:
         lines.append(
             f"| {r['archive_member']} | {r.get('decoded_bytes_observed', '')} | {r.get('decoded_sha256_expected', '')[:12]} | {r.get('decoded_sha256_observed', '')[:12]} | "
             f"{r.get('decoded_identity_status', '')} | {r['image_id']} | {r.get('current_image_id_candidate', '')} | {r['scan_status']} | {cpu} | {fid} | {r.get('helpers', sm.get('helper_count',''))} | "
-            f"{sm.get('call_sites','')} | {sm.get('resolved_calls','')} | {r.get('tables', sm.get('unique_tables',''))} |"
+            f"{r.get('call_sites', sm.get('call_sites',''))} | {sm.get('resolved_calls', r.get('resolved_calls',''))} | {r.get('tables', sm.get('unique_tables',''))} |"
         )
     lines += [
         "",
