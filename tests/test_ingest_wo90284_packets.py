@@ -203,6 +203,7 @@ class TestIngestWO90284Packets(unittest.TestCase):
             self.assertEqual(val["duplicate_edge_ids"], 0)
             self.assertEqual(val["dangling_edges"], 0)
             self.assertEqual(val["donor_proof_violations"], 0)
+            self.assertFalse(res1["intake_summary"]["all_donor_rows_is_target_proof"])
             self.assertEqual(res1["intake_summary"]["packets_total"], 2)
             self.assertEqual(res1["intake_summary"]["packets_newly_ingested"], 1)
             self.assertEqual(res1["queue_summary"]["tier1_diff_roots"], 1)
