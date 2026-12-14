@@ -1,3 +1,17 @@
+# 2026-12-14 CHECKPOINT — Nissan calibration-axis knowledge graph v1.1
+
+**Execution:** additive evidence graph published and readback-validated under `EVIDENCE/NISSAN_CALIBRATION_AXIS_KNOWLEDGE_GRAPH_V1/`. WO90284 remains IN_PROGRESS. No V22/XML, ROM, LST, A2L, Findings or tuning-value changes.
+
+- Graph schema: `nissan-calibration-axis-knowledge-graph-v1.1`; target `VERSA f501.bin` / FID `8CMCKRN5` / SH705822N; ROM SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`; LST SHA-256 `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`.
+- Readback: **1,039 nodes / 1,573 edges / 0 duplicate IDs / 0 dangling edges**. Graph JSONL blob SHA-1 `e451626c273c5ecf2ed0838b32b0fdf6c6213639`; manifest records the complete source pins and validation counts.
+- Inputs: map-axis register v2 (128 rows), map reader/query register v7 (180), curve reader/query register v1 (286), corrected curve query-grid reconciliation (61 rows). Graph contains 58 structurally registered map nodes plus 50 reader-only map candidates, 59 map-axis vectors, 59 curve-axis vectors, 147 exact reader-to-axis-vector links, 31 query RAM cells plus six curve producer-lineage RAM references, 61 raw query grids and 72 exact reader-to-grid links.
+- M4R-first donor context: 574 source-scoped M4R-712/M4R-746 AXIS_PTS declarations and 33,866 crosswalk pair rows remain source-pinned. Ten leading candidate edges across six donor-axis nodes are materialized; all donor facts remain `is_target_proof=false`, cross-architecture and non-transferable. The 0x0E09A / 0x0EBE8 exact-vector match to both `ldp_tco_ip_nr_mpl` donors is retained as a structural lead only; EL19A query provenance and physical units remain unresolved.
+- Uploaded micro-packet index identifies 99 packets / 249 target placements across WO90271–WO90275. Packet-by-packet ingestion remains staged; the index says to feed one packet per turn. The current graph does not claim those donor CFG callsites have been fully ingested.
+
+**Source record:** `CONTROL/WO90284.md` — “Axis-graph overlay checkpoint — 2026-12-14”.
+
+---
+
 # 2026-12-12 CHECKPOINT — WO90279 corpus-lead scanner integration
 
 **Execution state:** WO90279 CLOSED / BOUNDED COMPLETE. V22 calibration XML remains unchanged.
