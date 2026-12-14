@@ -59,7 +59,7 @@ The relevant Path B order is:
 5. Later, at `0x2508A`, it calls `sub_24D98` → `sub_246EC`. That setup includes `sub_259C4`, which writes IPRF=`0x6FFF`; ATU31/IMI3A priority is 6 (V13).
 6. At `0x2508E–0x25094`, `INT_TRAPA62` lowers SR IMASK before polling `FFFF8641.bit0`. The first eligible ATU31 invocation therefore occurs after the `0x25066` descriptor copy.
 
-The zero seed is consequently established before the first eligible `INT_ATU31_IMI3A) counter read at `0x20444`. The former need for an unidentified loader/retained-RAM value to explain this counter's first-use seed is removed for the pinned Path B sequence.
+The zero seed is consequently established before the first eligible `INT_ATU31_IMI3A` counter read at `0x20444`. The former need for an unidentified loader/retained-RAM value to explain this counter's first-use seed is removed for the pinned Path B sequence.
 
 ## 4. First handshake consequence
 
