@@ -1579,3 +1579,14 @@ No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGR
 **Lock released:** 2026-12-13 — all authorized technical artifacts remotely read back and checked. No unrelated path changed.
 
 **State:** UNLOCKED
+
+
+## 2026-12-14 — WO90284 MCT-02 consumer-chain evidence reuse correction
+
+**Purpose:** additive RECORD_ONLY Stage-4 checkpoint correction. The prior MCT-02 unresolved-consumer boundary is superseded using existing target-side evidence from WO90228 V12 and closed WO90255 V1; no new EL19A reader/sink census or trace was run.
+
+**Technical change:** `CONTROL/WO90284.md` now records the chain `0x0A272 → FFFF8567 → FFFF8507 → {FFFF1336, FFFF120A} → sub_44054 → FFFF1D3B`, including the distinct Branch A/Branch B producers, the additional `FFFF120A` writer at `0x625F6`, and the known downstream reads of `FFFF1D3B`. Its physical/control meaning remains unresolved. This is a graph-status correction only; no semantic or actuator claim is promoted.
+
+**Publication boundary:** only `CONTROL/WO90284.md` and this integration record are changed. WO90284 remains IN_PROGRESS. No ROM/LST/A2L/XML/tool/Findings/workbook/tune-value files or other work orders were changed. The gate was UNLOCKED at the pre-publication read.
+
+**State:** UNLOCKED
