@@ -71,7 +71,9 @@
     "structural_map_ids": 64,
     "reader_map_ids": 64,
     "map_reader_rows_linked_by_map_id": 180,
-    "packet_target_records_linked_to_canonical_map": 6
+    "packet_target_records_linked_to_canonical_map": 6,
+    "unique_map_start_addresses": 58,
+    "map_ids": 64
   },
   "policies": {
     "target_facts_pinned": true,
