@@ -35,8 +35,8 @@
     }
   ],
   "counts": {
-    "nodes": 972,
-    "edges": 1351,
+    "nodes": 1039,
+    "edges": 1514,
     "map_axis_register_rows": 128,
     "map_reader_query_rows": 180,
     "curve_reader_query_rows": 286,
@@ -51,7 +51,10 @@
     "exact_curve_grid_reader_edges": 72,
     "reader_only_map_candidates": 50,
     "curve_query_lineage_ram_nodes": 6,
-    "curve_query_lineage_ram_edges": 6
+    "curve_query_lineage_ram_edges": 6,
+    "curve_rom_axis_vectors": 59,
+    "m4r_donor_axis_candidates": 10,
+    "m4r_source_states": 2
   },
   "policies": {
     "target_facts_pinned": true,
@@ -62,14 +65,14 @@
     "physical_units_only_when_target_arithmetic_supports": true,
     "unresolved_producer_consumer_and_semantic_boundaries_preserved": true
   },
-  "graph_commit_sha": "ea279fd4f3f52e998756e8b1ea726389f65fa6d2",
-  "graph_bytes": 1710818,
-  "graph_records": 2323,
-  "graph_blob_sha": "9cfce4051d3795de74618d48626dfde6b80ca89e",
+  "graph_commit_sha": "29b79e0ed667fd7d61a05d44d8697725fabc31a2",
+  "graph_bytes": 1839061,
+  "graph_records": 2553,
+  "graph_blob_sha": "618fcee7e687b2522cd5be07fceceadc7c076cb2",
   "validation": {
-    "jsonl_lines": 2323,
-    "node_records": 972,
-    "edge_records": 1351,
+    "jsonl_lines": 2553,
+    "node_records": 1039,
+    "edge_records": 1514,
     "duplicate_node_ids": 0,
     "duplicate_edge_ids": 0,
     "dangling_edges": 0
