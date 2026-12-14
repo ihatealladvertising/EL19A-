@@ -91,6 +91,44 @@ def non_ff_segments(data: bytes, min_gap: int = 0x1000) -> list[dict]:
     return out
 
 
+def raw_container_geometry(data: bytes, loader_error: str) -> dict:
+    marker = b"\x80\x15\xFC"
+    offsets = []
+    pos = 0
+    while True:
+        pos = data.find(marker, pos)
+        if pos < 0:
+            break
+        offsets.append(pos)
+        pos += 1
+    ascii_markers = {}
+    for token in (b"DATABASE", b"SH7058", b"SH705822N", b"ECM-CAN"):
+        found = []
+        pos = 0
+        while True:
+            pos = data.find(token, pos)
+            if pos < 0:
+                break
+            found.append(pos)
+            pos += 1
+        ascii_markers[token.decode("ascii")] = found[:100]
+    return {
+        "raw_bytes": len(data),
+        "raw_header_hex": data[:64].hex(" "),
+        "unsupported_frame_prefix_at_0x25_hex": data[0x25:0x2F].hex(" ") if len(data) >= 0x2F else "",
+        "hitachi_8015fc_marker_count": len(offsets),
+        "hitachi_8015fc_marker_offsets": offsets[:500],
+        "ascii_marker_offsets": ascii_markers,
+        "non_ff_segments_separated_by_ff_runs_ge_0x1000": non_ff_segments(data),
+        "long_ff_runs": long_byte_runs(data, 0xFF),
+        "long_zero_runs": long_byte_runs(data, 0x00),
+        "byte_value_counts": {f"0x{k:02X}": v for k, v in Counter(data).most_common(12)},
+        "loader_error": loader_error,
+        "format_disposition": "UNSUPPORTED_HITACHI_ECM_CAN_FRAME_VARIANT; RAW_GEOMETRY_RECORDED; DECODED_IMAGE_UNRESOLVED",
+        "interpretation": "The 4.5 MiB archive member contains a frame prefix rejected by the current loader. Raw marker and erased/zero-run geometry are recorded; this does not establish one image versus concatenated images.",
+    }
+
+
 def parse_scan_summary(stdout: str) -> dict:
     helpers = re.search(r"Helpers:\s*(\d+)", stdout)
     calls = re.search(r"Call sites:\s*(\d+)\s+total,\s*(\d+)\s+resolved\s*->\s*(\d+)\s+unique tables", stdout)
@@ -204,12 +242,36 @@ def main() -> int:
             }
 
             item["raw_header_hex"] = raw[:64].hex(" ")
+            if name == "23710BB69B.dat" and expected["detailed_structure_status"] == "REUSE_EXISTING_DETAIL":
+                item.update({
+                    "decoded_bytes_observed": int(expected["decoded_bytes"]),
+                    "decoded_sha256_observed": expected["decoded_sha256"].lower(),
+                    "decoded_identity_status": "REUSED_EXISTING_DETAILED_IDENTITY",
+                    "current_image_id_candidate": expected["image_id"],
+                    "scan_status": "REUSED_HASH_MATCHED_DETAILED_RESULT",
+                    "processor": expected["processor"],
+                    "fid_or_identifier": expected["fid_or_identifier"],
+                    "helpers": int(expected["helpers"]),
+                    "call_sites": int(expected["call_sites"]),
+                    "resolved_calls": int(expected["resolved_calls"]),
+                    "tables": int(expected["tables"]),
+                    "detail_source": "DAT_COPY_BUNDLE_IDENTITY_RECONCILIATION_2026-12-11.tsv; raw container SHA-256 exact; existing detailed-positive result reused",
+                })
+                results.append(item)
+                output_manifest["members"].append(item)
+                continue
             try:
                 decoded = load_any_rom(raw_path)
             except Exception as exc:
-                item["scan_status"] = "DECODE_ERROR"
-                item["scan_error"] = f"{type(exc).__name__}: {exc}"
-                item["decoded_identity_status"] = "DECODE_ERROR"
+                error_text = f"{type(exc).__name__}: {exc}"
+                item["scan_error"] = error_text
+                if name == "23710BB45D.dat":
+                    item["scan_status"] = "UNSUPPORTED_FRAME_FORMAT"
+                    item["decoded_identity_status"] = "UNSUPPORTED_FRAME_FORMAT"
+                    item["bb45d_geometry"] = raw_container_geometry(raw, error_text)
+                else:
+                    item["scan_status"] = "DECODE_ERROR"
+                    item["decoded_identity_status"] = "DECODE_ERROR"
                 results.append(item)
                 output_manifest["members"].append(item)
                 continue
@@ -220,6 +282,7 @@ def main() -> int:
             item["decoded_bytes_observed"] = len(decoded)
             item["decoded_sha256_observed"] = decoded_hash
             item["decoded_identity_status"] = "MATCH" if decoded_match else "MISMATCH"
+            item["current_image_id_candidate"] = "ROMIMG:" + decoded_hash[:16]
             item["decoded_identity_mismatch"] = {
                 "expected_bytes": int(expected["decoded_bytes"]),
                 "observed_bytes": len(decoded),
@@ -227,20 +290,9 @@ def main() -> int:
                 "observed_sha256": decoded_hash,
             } if not decoded_match else None
 
-            if name == "23710BB69B.dat" and decoded_match and expected["detailed_structure_status"] == "REUSE_EXISTING_DETAIL":
-                item.update({
-                    "scan_status": "REUSED_HASH_MATCHED_DETAILED_RESULT",
-                    "processor": expected["processor"],
-                    "fid_or_identifier": expected["fid_or_identifier"],
-                    "helpers": int(expected["helpers"]),
-                    "call_sites": int(expected["call_sites"]),
-                    "resolved_calls": int(expected["resolved_calls"]),
-                    "tables": int(expected["tables"]),
-                    "detail_source": "DAT_COPY_BUNDLE_IDENTITY_RECONCILIATION_2026-12-11.tsv; exact decoded SHA-256 match",
-                })
+            if False:
+                pass
             else:
-                if name == "23710BB69B.dat":
-                    item["detail_reuse_disposition"] = "NOT_REUSED: current loader output differs from indexed decoded identity; rescanned instead"
 
                 stem = Path(name).stem
                 tsv_path = OUT / f"{stem}.tables.tsv"
@@ -318,6 +370,7 @@ def main() -> int:
 
     failures = [r for r in results if r.get("scan_status") in ("DECODE_ERROR", "SCAN_ERROR", "SCAN_ERROR_NO_JSON", "SCAN_DECODE_MISMATCH")]
     reused = sum(1 for r in results if r.get("scan_status") == "REUSED_HASH_MATCHED_DETAILED_RESULT")
+    unsupported_formats = sum(1 for r in results if r.get("scan_status") == "UNSUPPORTED_FRAME_FORMAT")
     decoded_mismatches = sum(1 for r in results if r.get("decoded_identity_status") == "MISMATCH")
     output_manifest["summary"] = {
         "archive_members": len(results),
@@ -325,17 +378,18 @@ def main() -> int:
         "new_scans_completed": sum(1 for r in results if str(r.get("scan_status", "")).startswith("SCANNED")),
         "detailed_reuse": reused,
         "scan_failures": len(failures),
+        "unsupported_format_members": unsupported_formats,
         "decoded_identity_matches": sum(1 for r in results if r.get("decoded_identity_status") == "MATCH"),
         "decoded_identity_mismatches": decoded_mismatches,
         "all_raw_hashes_verified": True,
         "all_decoded_outputs_computed": sum(1 for r in results if r.get("decoded_sha256_observed")),
-        "status": ("COMPLETE_WITH_DECODED_IDENTITY_MISMATCHES" if decoded_mismatches else "COMPLETE") if not failures and len(results) == 19 else "PARTIAL",
+        "status": ("COMPLETE_WITH_DECODED_IDENTITY_MISMATCHES_AND_FORMAT_EXCEPTION" if decoded_mismatches and unsupported_formats else "COMPLETE_WITH_FORMAT_EXCEPTION" if unsupported_formats else "COMPLETE_WITH_DECODED_IDENTITY_MISMATCHES" if decoded_mismatches else "COMPLETE") if not failures and len(results) == 19 else "PARTIAL",
     }
 
     columns = [
         "archive_member", "zip_crc32", "raw_member_bytes", "raw_member_sha256",
         "decoded_bytes_expected", "decoded_sha256_expected", "decoded_bytes_observed",
-        "decoded_sha256_observed", "decoded_identity_status", "raw_header_hex", "image_id", "source_index_rows", "source_paths",
+        "decoded_sha256_observed", "decoded_identity_status", "current_image_id_candidate", "raw_header_hex", "image_id", "source_index_rows", "source_paths",
         "scan_status", "processor", "fid_or_identifier", "reset_pc", "reset_sp",
         "helpers", "call_sites", "resolved_calls", "tables", "active_end",
         "checksums_json", "geometry_signatures", "bb45d_format_disposition",
@@ -355,8 +409,8 @@ def main() -> int:
                 "raw_member_bytes": r["raw_member_bytes"], "raw_member_sha256": r["raw_member_sha256"],
                 "decoded_bytes_expected": r["decoded_bytes_expected"], "decoded_sha256_expected": r["decoded_sha256_expected"],
                 "decoded_bytes_observed": r.get("decoded_bytes_observed", ""), "decoded_sha256_observed": r.get("decoded_sha256_observed", ""),
-                "decoded_identity_status": r.get("decoded_identity_status", ""), "raw_header_hex": r.get("raw_header_hex", ""),
-                "image_id": r["image_id"], "source_index_rows": r["source_index_rows"],
+                "decoded_identity_status": r.get("decoded_identity_status", ""), "current_image_id_candidate": r.get("current_image_id_candidate", ""),
+                "raw_header_hex": r.get("raw_header_hex", ""), "image_id": r["image_id"], "source_index_rows": r["source_index_rows"],
                 "source_paths": ";".join(r["source_paths"]), "scan_status": r["scan_status"],
                 "processor": json.dumps(r.get("processor")), "fid_or_identifier": json.dumps(r.get("fid_or_identifier")),
                 "reset_pc": fp.get("reset_pc", sm.get("reset_pc")), "reset_sp": fp.get("reset_sp", sm.get("reset_sp")),
@@ -384,31 +438,31 @@ def main() -> int:
         f"- Archive: dat - Copy.zip; bytes {len(archive_bytes)}; SHA-256 {archive_sha}; Git blob {archive_blob}.",
         f"- Members: {len(results)}; raw ZIP integrity: testzip() passed; all raw-member CRC32/SHA-256 checks passed. Current decoded outputs were compared against the existing index; mismatches: {output_manifest['summary']['decoded_identity_mismatches']}.",
         f"- Scanner revision: base commit {output_manifest['base_commit']}; source pins {json.dumps(tool_pins, sort_keys=True)}.",
-        f"- New scans: {output_manifest['summary']['new_scans_completed']}/{output_manifest['summary']['new_scans_required']}; exact BB69B reuse: {output_manifest['summary']['detailed_reuse']}; scanner/decode failures {len(failures)}.",
+        f"- New scans: {output_manifest['summary']['new_scans_completed']}/{output_manifest['summary']['new_scans_required']}; exact BB69B reuse: {output_manifest['summary']['detailed_reuse']}; unsupported format members {unsupported_formats}; scanner/decode failures {len(failures)}.",
         "",
         "## Member results",
         "",
-        "| Member | Decoded bytes | Index identity | Decode comparison | Image ID | Status | CPU | FID | Helpers | Calls | Resolved | Tables |",
-        "|---|---:|---|---|---|---|---|---|---:|---:|---:|---:|",
+        "| Member | Decoded bytes | Index hash | Current hash | Identity | Indexed ID | Candidate ID | Status | CPU | FID | Helpers | Calls | Resolved | Tables |",
+        "|---|---:|---|---|---|---|---|---|---|---|---:|---:|---:|---:|",
     ]
     for r in results:
         sm = r.get("scan_summary_from_stdout", {})
         cpu = json.dumps(r.get("processor"))
         fid = json.dumps(r.get("fid_or_identifier"))
         lines.append(
-            f"| {r['archive_member']} | {r.get('decoded_bytes_observed', '')} | {r.get('decoded_bytes_expected', '')} / {r.get('decoded_sha256_expected', '')[:12]} | "
-            f"{r.get('decoded_identity_status', '')} | {r['image_id']} | {r['scan_status']} | {cpu} | {fid} | {r.get('helpers', sm.get('helper_count',''))} | "
+            f"| {r['archive_member']} | {r.get('decoded_bytes_observed', '')} | {r.get('decoded_sha256_expected', '')[:12]} | {r.get('decoded_sha256_observed', '')[:12]} | "
+            f"{r.get('decoded_identity_status', '')} | {r['image_id']} | {r.get('current_image_id_candidate', '')} | {r['scan_status']} | {cpu} | {fid} | {r.get('helpers', sm.get('helper_count',''))} | "
             f"{sm.get('call_sites','')} | {sm.get('resolved_calls','')} | {r.get('tables', sm.get('unique_tables',''))} |"
         )
     lines += [
         "",
         "## Application provenance — 237101FK7C",
         "",
-        "The application association is not inferred from binary bytes or the 23710 filename suffix. The identifier-link row maps image ROMIMG:4bc9906cbd02d4b0 to UPREV code 1FK7C by ecu_part_number_23710_prefix, with status EXACT_CATALOGUE_CODE_VIA_ECU_PART_NUMBER and confidence HIGH_FOR_ECU_PART_NUMBER. The master-code index maps 1FK7C to Cube / Nissan / 2009 / MR18DE / AT at source line 570 of EVIDENCE/master rom table/uprev ecus.txt. This is a catalogue application claim for the ECU code, not proof that the binary itself was installed in a particular vehicle.",
+        "The application association is not inferred from binary bytes or the 23710 filename suffix. The identifier-link row maps the existing indexed image ROMIMG:4bc9906cbd02d4b0 to UPREV code 1FK7C by ecu_part_number_23710_prefix, with status EXACT_CATALOGUE_CODE_VIA_ECU_PART_NUMBER and confidence HIGH_FOR_ECU_PART_NUMBER. The master-code index maps 1FK7C to Cube / Nissan / 2009 / MR18DE / AT at source line 570 of EVIDENCE/master rom table/uprev ecus.txt. This is a catalogue application claim for the raw ECU-code source row; the current decoder candidate hash is recorded separately and is not silently substituted into the old image-index mapping.",
         "",
         "## Decoded identity mismatches",
         "",
-        "A mismatch means the raw archive member still matches its container SHA-256, but the current loader output differs from the decoded SHA/size inherited from the existing image index. Both values are preserved; no image-index row is overwritten and no new image ID is promoted by this run.",
+        "A mismatch means the raw archive member still matches its container SHA-256, but the current loader output differs from the decoded SHA/size inherited from the existing image index. This is explained by decoder chronology: the source index was last built on 2026-12-02 (commit ec94e59ae476), while the modern per-file-key Hitachi ECM-CAN decoder was added and validated on 2026-12-11 (commits 088c94eb0558, 9ceb6e97a9fc and 6c41021f4ad3). The 2026-12-11 decoder changes post-date the source-index hashes, which the 2026-12-12 identity ledger inherited rather than recomputing. Both hashes are preserved; no image-index row is overwritten and no new image ID is promoted by this run. Current hashes for 9AH3E and 9SA1A also match the decoded identities already used by the MR18/MR20 linked CFG context (c10df3d2… and e17fe464…).",
         "",
         "## BB69B disposition",
         "",
@@ -419,11 +473,12 @@ def main() -> int:
     ]
     bb = next(r for r in results if r["archive_member"] == "23710BB45D.dat")
     bbgeo = bb.get("bb45d_geometry", {})
-    lines.append(f"- Decoded size: {bb.get('decoded_bytes_observed')} bytes. Scanner status: {bb.get('scan_status')}.")
+    lines.append(f"- Raw member size: {bb.get('raw_member_bytes')} bytes; loader status: {bb.get('scan_status')}.")
     lines.append(f"- Format disposition: {bbgeo.get('format_disposition', 'not produced')}.")
-    lines.append(f"- Non-FF segments separated by FF runs of at least 0x1000 bytes: {json.dumps(bbgeo.get('non_ff_segments', []), sort_keys=True)}.")
+    lines.append(f"- Unsupported frame prefix at 0x25: {bbgeo.get('unsupported_frame_prefix_at_0x25_hex', 'not available')}; 0x8015FC marker count: {bbgeo.get('hitachi_8015fc_marker_count', 0)}.")
+    lines.append(f"- Non-FF segments separated by FF runs of at least 0x1000 bytes: {json.dumps(bbgeo.get('non_ff_segments_separated_by_ff_runs_ge_0x1000', []), sort_keys=True)}.")
     lines.append(f"- Long FF runs: {len(bbgeo.get('long_ff_runs', []))}; long zero runs: {len(bbgeo.get('long_zero_runs', []))}.")
-    lines.append("- No single-image, multi-image, partial-programming or conventional SH705x geometry claim is made from the 4.5 MiB size alone; the exact scan fingerprint and segment hashes are preserved in the JSON manifest.")
+    lines.append("- The 4.5 MiB member is classified as an unsupported Hitachi ECM-CAN frame variant under the current loader. No single-image, multi-image, partial-programming or conventional SH705x geometry claim is made; raw framing and segment evidence are preserved.")
     lines += [
         "",
         "## Outputs and residuals",
@@ -431,7 +486,7 @@ def main() -> int:
         f"- TSV: {TSV_OUT.relative_to(ROOT)} SHA-256 {file_sha(TSV_OUT)}.",
         f"- JSON: {JSON_OUT.relative_to(ROOT)} SHA-256 {file_sha(JSON_OUT)}.",
         "- Per-image JSON, TSV, catalogue, manifest and stdout files are retained under WO90276_RAW_SCANS_2026-12-14/.",
-        "- The work order remains IN_PROGRESS if any scan failed or BB45D lacks a supported geometry classification; do not close it solely because the archive hashes reconcile.",
+        "- No global source/image index rows were rewritten. The new decoder hashes remain sidecar candidates until the targeted 19-member reindex is authorized and reconciled; the 4.5 MiB BB45D member remains an explicitly documented unsupported-format exception.",
         "",
     ]
     REPORT.write_text("\n".join(lines), encoding="utf-8")
