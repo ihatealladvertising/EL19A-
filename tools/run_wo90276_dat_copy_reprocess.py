@@ -101,6 +101,9 @@ def raw_container_geometry(data: bytes, loader_error: str) -> dict:
             break
         offsets.append(pos)
         pos += 1
+    deltas = [b - a for a, b in zip(offsets, offsets[1:])]
+    stride_counts = Counter(deltas)
+    fixed_stride = stride_counts.most_common(1)[0][0] if stride_counts and len(stride_counts) == 1 else None
     ascii_markers = {}
     for token in (b"DATABASE", b"SH7058", b"SH705822N", b"ECM-CAN"):
         found = []
@@ -118,13 +121,20 @@ def raw_container_geometry(data: bytes, loader_error: str) -> dict:
         "unsupported_frame_prefix_at_0x25_hex": data[0x25:0x2F].hex(" ") if len(data) >= 0x2F else "",
         "hitachi_8015fc_marker_count": len(offsets),
         "hitachi_8015fc_marker_offsets": offsets[:500],
+        "hitachi_8015fc_marker_offsets_first_20": offsets[:20],
+        "hitachi_8015fc_marker_offsets_last_20": offsets[-20:],
+        "marker_stride_distribution": {str(k): v for k, v in sorted(stride_counts.items())},
+        "fixed_frame_stride_bytes": fixed_stride,
+        "preamble_bytes_before_first_marker": offsets[0] if offsets else None,
+        "trailing_bytes_after_last_fixed_frame": (len(data) - (offsets[-1] + fixed_stride)) if offsets and fixed_stride else None,
+        "first_frame_samples_hex": [data[o:o + fixed_stride].hex(" ") for o in offsets[:3]] if fixed_stride else [],
         "ascii_marker_offsets": ascii_markers,
         "non_ff_segments_separated_by_ff_runs_ge_0x1000": non_ff_segments(data),
         "long_ff_runs": long_byte_runs(data, 0xFF),
         "long_zero_runs": long_byte_runs(data, 0x00),
         "byte_value_counts": {f"0x{k:02X}": v for k, v in Counter(data).most_common(12)},
         "loader_error": loader_error,
-        "format_disposition": "UNSUPPORTED_HITACHI_ECM_CAN_FRAME_VARIANT; RAW_GEOMETRY_RECORDED; DECODED_IMAGE_UNRESOLVED",
+        "format_disposition": "UNSUPPORTED_HITACHI_ECM_CAN_FRAME_VARIANT; FIXED_STRIDE_RECORD_STREAM; DECODED_IMAGE_UNRESOLVED",
         "interpretation": "The 4.5 MiB archive member contains a frame prefix rejected by the current loader. Raw marker and erased/zero-run geometry are recorded; this does not establish one image versus concatenated images.",
     }
 
@@ -469,12 +479,13 @@ def main() -> int:
     ]
     bb = next(r for r in results if r["archive_member"] == "23710BB45D.dat")
     bbgeo = bb.get("bb45d_geometry", {})
-    lines.append(f"- Raw member size: {bb.get('raw_member_bytes')} bytes; loader status: {bb.get('scan_status')}.")
+    lines.append(f"- Raw member size: {bb.get('raw_member_bytes')} bytes; existing index expected decoded size: {bb.get('decoded_bytes_expected')} bytes; current loader status: {bb.get('scan_status')}.")
     lines.append(f"- Format disposition: {bbgeo.get('format_disposition', 'not produced')}.")
     lines.append(f"- Unsupported frame prefix at 0x25: {bbgeo.get('unsupported_frame_prefix_at_0x25_hex', 'not available')}; 0x8015FC marker count: {bbgeo.get('hitachi_8015fc_marker_count', 0)}.")
+    lines.append(f"- Frame geometry: preamble {bbgeo.get('preamble_bytes_before_first_marker')} bytes; stride {bbgeo.get('fixed_frame_stride_bytes')} bytes; stride counts {json.dumps(bbgeo.get('marker_stride_distribution', {}), sort_keys=True)}; trailing bytes {bbgeo.get('trailing_bytes_after_last_fixed_frame')}.")
     lines.append(f"- Non-FF segments separated by FF runs of at least 0x1000 bytes: {json.dumps(bbgeo.get('non_ff_segments_separated_by_ff_runs_ge_0x1000', []), sort_keys=True)}.")
     lines.append(f"- Long FF runs: {len(bbgeo.get('long_ff_runs', []))}; long zero runs: {len(bbgeo.get('long_zero_runs', []))}.")
-    lines.append("- The 4.5 MiB member is classified as an unsupported Hitachi ECM-CAN frame variant under the current loader. No single-image, multi-image, partial-programming or conventional SH705x geometry claim is made; raw framing and segment evidence are preserved.")
+    lines.append("- This is a 1,819,547-byte raw framed stream, not a 4.5 MiB raw ROM. The old index’s 4,718,592-byte decoded-size claim is not reproduced by the current decoder and is retained only as historical index metadata. No decoded image identity is assigned; no single-image or multi-image conclusion is made.")
     lines += [
         "",
         "## Outputs and residuals",
