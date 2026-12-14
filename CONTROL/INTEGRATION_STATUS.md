@@ -3,7 +3,7 @@
 **Execution:** one uploaded micro-packet ingested into `EVIDENCE/NISSAN_CALIBRATION_AXIS_KNOWLEDGE_GRAPH_V1/`. WO90284 remains IN_PROGRESS. No ROM/LST/A2L/V22/Findings/tuning-value changes.
 
 - Packet source ZIP SHA-256 `0ad04656cf0da4c89f1577b6503b144ae8fe754a5f4d8f8136362bbfbeb368e1`; packet SHA-256 `19769b2abefba979ca69cdebc195b1c96f2cf63ad6806df6a0362da4beaa39a7`.
-- 6 target table rows, 44 donor CFG call rows, 16 unique donor reader-call nodes across eight donor ROM labels. Donor ROM hashes are not in the packet and remain unpaired; every donor node/edge remains `is_target_proof=false`.
+- 6 target table rows, 44 donor CFG call rows, 28 unique donor reader-call nodes across eight donor ROM labels. Donor ROM hashes are not in the packet and remain unpaired; every donor node/edge remains `is_target_proof=false`.
 - The target pair `0x0AB62` / `0x0AB72` shares `FFFF85A4` but has separate post-call stores `FFFF2B4B` / `FFFF2BF7`. The same donor callsite families are linked to both target placements without merging them.
 - Packet denominator 99; one ingested, 98 remain. Intake is staged packet-by-packet.
 - Current graph readback: **1,151 nodes / 1,742 edges / 0 dangling edges**.
