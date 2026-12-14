@@ -12,7 +12,7 @@
     },
     {
       "path": "export_manifest.json",
-      "sha256": "bf85992a548b1653f85402a33fd604c7468337cd8be3ccfcf1cf58f83e3962f8",
+      "sha256": "c14228648b44a7bb3a63439a7ea5449209d9e773a66c237790a8055a46add844",
       "size_bytes": 9006
     },
     {
@@ -147,7 +147,7 @@
     },
     {
       "path": "wo70006_machine_reconciliation_summary.json",
-      "sha256": "953d279c9501f59af4a7fe1e74eaead26c2738ee6f8204f61d29e5cf424ae45b",
+      "sha256": "670c4e8110eafa9d0075d4940b430a9e1c2554c979f3278617081ed1dea3877f",
       "size_bytes": 1082
     },
     {
@@ -156,7 +156,7 @@
       "size_bytes": 4920
     }
   ],
-  "pinned_commit": "2f7c2a56b925dbb626030786628a22f5cc0d1425",
+  "pinned_commit": "3ce47b8a5b18bf583de345e1899d1222da35ba3e",
   "schema": "wo70006-reconciliation-manifest-v1",
   "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
 }
