@@ -6,6 +6,7 @@ import csv
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -108,7 +109,12 @@ def parse_scan_summary(stdout: str) -> dict:
 
 
 def main() -> int:
+    if OUT.exists():
+        shutil.rmtree(OUT)
     OUT.mkdir(parents=True, exist_ok=True)
+    for stale in (REPORT, TSV_OUT, JSON_OUT):
+        if stale.exists():
+            stale.unlink()
     identity_rows = read_tsv(IDENTITY)
     if len(identity_rows) != 19:
         raise RuntimeError(f"Expected 19 identity rows, got {len(identity_rows)}")
@@ -197,18 +203,31 @@ def main() -> int:
                 "scan_status": None,
             }
 
-            decoded = load_any_rom(raw_path)
+            item["raw_header_hex"] = raw[:64].hex(" ")
+            try:
+                decoded = load_any_rom(raw_path)
+            except Exception as exc:
+                item["scan_status"] = "DECODE_ERROR"
+                item["scan_error"] = f"{type(exc).__name__}: {exc}"
+                item["decoded_identity_status"] = "DECODE_ERROR"
+                results.append(item)
+                output_manifest["members"].append(item)
+                continue
             decoded_hash = sha256(decoded)
+            decoded_size_match = len(decoded) == int(expected["decoded_bytes"])
+            decoded_hash_match = decoded_hash == expected["decoded_sha256"].lower()
+            decoded_match = decoded_size_match and decoded_hash_match
             item["decoded_bytes_observed"] = len(decoded)
             item["decoded_sha256_observed"] = decoded_hash
-            if decoded_hash != expected["decoded_sha256"].lower():
-                raise RuntimeError(f"{name}: decoded SHA-256 mismatch")
-            if len(decoded) != int(expected["decoded_bytes"]):
-                raise RuntimeError(f"{name}: decoded size mismatch")
+            item["decoded_identity_status"] = "MATCH" if decoded_match else "MISMATCH"
+            item["decoded_identity_mismatch"] = {
+                "expected_bytes": int(expected["decoded_bytes"]),
+                "observed_bytes": len(decoded),
+                "expected_sha256": expected["decoded_sha256"].lower(),
+                "observed_sha256": decoded_hash,
+            } if not decoded_match else None
 
-            if name == "23710BB69B.dat":
-                if expected["detailed_structure_status"] != "REUSE_EXISTING_DETAIL":
-                    raise RuntimeError("BB69B no longer has the expected reusable detailed-positive record")
+            if name == "23710BB69B.dat" and decoded_match and expected["detailed_structure_status"] == "REUSE_EXISTING_DETAIL":
                 item.update({
                     "scan_status": "REUSED_HASH_MATCHED_DETAILED_RESULT",
                     "processor": expected["processor"],
@@ -217,9 +236,12 @@ def main() -> int:
                     "call_sites": int(expected["call_sites"]),
                     "resolved_calls": int(expected["resolved_calls"]),
                     "tables": int(expected["tables"]),
-                    "detail_source": "DAT_COPY_BUNDLE_IDENTITY_RECONCILIATION_2026-12-11.tsv; hash-matched detailed-positive record",
+                    "detail_source": "DAT_COPY_BUNDLE_IDENTITY_RECONCILIATION_2026-12-11.tsv; exact decoded SHA-256 match",
                 })
             else:
+                if name == "23710BB69B.dat":
+                    item["detail_reuse_disposition"] = "NOT_REUSED: current loader output differs from indexed decoded identity; rescanned instead"
+
                 stem = Path(name).stem
                 tsv_path = OUT / f"{stem}.tables.tsv"
                 json_path = OUT / f"{stem}.scan.json"
@@ -236,12 +258,15 @@ def main() -> int:
                 item["command"] = [str(x) for x in cmd]
                 item["exit_code"] = proc.returncode
                 item["stdout_sha256"] = file_sha(stdout_path)
-                item["scan_status"] = "SCANNED" if proc.returncode == 0 else "SCAN_ERROR"
+                item["scan_status"] = ("SCANNED_DECODED_HASH_MATCH" if decoded_match else "SCANNED_DECODED_HASH_MISMATCH") if proc.returncode == 0 else "SCAN_ERROR"
                 item["scan_summary_from_stdout"] = parse_scan_summary(proc.stdout)
                 if json_path.exists():
                     scan_json = json.loads(json_path.read_text(encoding="utf-8"))
                     fp = scan_json.get("fingerprint", {})
                     item["fingerprint"] = fp
+                    if fp.get("sha256") and fp.get("sha256") != decoded_hash:
+                        item["scan_status"] = "SCAN_DECODE_MISMATCH"
+                        item["scan_error"] = f"scanner CLI decoded {fp.get('sha256')} but preflight loader decoded {decoded_hash}"
                     item["processor"] = fp.get("cpu_tags")
                     item["fid_or_identifier"] = fp.get("fid_tags")
                     item["helpers"] = len(scan_json.get("helpers", {}))
@@ -291,22 +316,26 @@ def main() -> int:
             results.append(item)
             output_manifest["members"].append(item)
 
-    failures = [r for r in results if r.get("scan_status") in ("SCAN_ERROR", "SCAN_ERROR_NO_JSON")]
+    failures = [r for r in results if r.get("scan_status") in ("DECODE_ERROR", "SCAN_ERROR", "SCAN_ERROR_NO_JSON", "SCAN_DECODE_MISMATCH")]
+    reused = sum(1 for r in results if r.get("scan_status") == "REUSED_HASH_MATCHED_DETAILED_RESULT")
+    decoded_mismatches = sum(1 for r in results if r.get("decoded_identity_status") == "MISMATCH")
     output_manifest["summary"] = {
         "archive_members": len(results),
-        "new_scans_required": 18,
-        "new_scans_completed": sum(1 for r in results if r.get("scan_status") == "SCANNED"),
-        "detailed_reuse": sum(1 for r in results if r.get("scan_status") == "REUSED_HASH_MATCHED_DETAILED_RESULT"),
+        "new_scans_required": len(results) - reused,
+        "new_scans_completed": sum(1 for r in results if str(r.get("scan_status", "")).startswith("SCANNED")),
+        "detailed_reuse": reused,
         "scan_failures": len(failures),
+        "decoded_identity_matches": sum(1 for r in results if r.get("decoded_identity_status") == "MATCH"),
+        "decoded_identity_mismatches": decoded_mismatches,
         "all_raw_hashes_verified": True,
-        "all_decoded_hashes_verified": True,
-        "status": "COMPLETE" if not failures and len(results) == 19 else "PARTIAL",
+        "all_decoded_outputs_computed": sum(1 for r in results if r.get("decoded_sha256_observed")),
+        "status": ("COMPLETE_WITH_DECODED_IDENTITY_MISMATCHES" if decoded_mismatches else "COMPLETE") if not failures and len(results) == 19 else "PARTIAL",
     }
 
     columns = [
         "archive_member", "zip_crc32", "raw_member_bytes", "raw_member_sha256",
         "decoded_bytes_expected", "decoded_sha256_expected", "decoded_bytes_observed",
-        "decoded_sha256_observed", "image_id", "source_index_rows", "source_paths",
+        "decoded_sha256_observed", "decoded_identity_status", "raw_header_hex", "image_id", "source_index_rows", "source_paths",
         "scan_status", "processor", "fid_or_identifier", "reset_pc", "reset_sp",
         "helpers", "call_sites", "resolved_calls", "tables", "active_end",
         "checksums_json", "geometry_signatures", "bb45d_format_disposition",
@@ -325,7 +354,8 @@ def main() -> int:
                 "archive_member": r["archive_member"], "zip_crc32": r["zip_crc32"],
                 "raw_member_bytes": r["raw_member_bytes"], "raw_member_sha256": r["raw_member_sha256"],
                 "decoded_bytes_expected": r["decoded_bytes_expected"], "decoded_sha256_expected": r["decoded_sha256_expected"],
-                "decoded_bytes_observed": r["decoded_bytes_observed"], "decoded_sha256_observed": r["decoded_sha256_observed"],
+                "decoded_bytes_observed": r.get("decoded_bytes_observed", ""), "decoded_sha256_observed": r.get("decoded_sha256_observed", ""),
+                "decoded_identity_status": r.get("decoded_identity_status", ""), "raw_header_hex": r.get("raw_header_hex", ""),
                 "image_id": r["image_id"], "source_index_rows": r["source_index_rows"],
                 "source_paths": ";".join(r["source_paths"]), "scan_status": r["scan_status"],
                 "processor": json.dumps(r.get("processor")), "fid_or_identifier": json.dumps(r.get("fid_or_identifier")),
@@ -352,22 +382,22 @@ def main() -> int:
         "# WO90276 — DAT bundle structural reprocessing (2026-12-14)",
         "",
         f"- Archive: dat - Copy.zip; bytes {len(archive_bytes)}; SHA-256 {archive_sha}; Git blob {archive_blob}.",
-        f"- Members: {len(results)}; raw ZIP integrity: testzip() passed; all raw-member CRC32/SHA-256 and decoded SHA-256 checks passed.",
+        f"- Members: {len(results)}; raw ZIP integrity: testzip() passed; all raw-member CRC32/SHA-256 checks passed. Current decoded outputs were compared against the existing index; mismatches: {output_manifest['summary']['decoded_identity_mismatches']}.",
         f"- Scanner revision: base commit {output_manifest['base_commit']}; source pins {json.dumps(tool_pins, sort_keys=True)}.",
-        f"- New scans: {output_manifest['summary']['new_scans_completed']}/18; BB69B reused by exact decoded SHA-256; failures {len(failures)}.",
+        f"- New scans: {output_manifest['summary']['new_scans_completed']}/{output_manifest['summary']['new_scans_required']}; exact BB69B reuse: {output_manifest['summary']['detailed_reuse']}; scanner/decode failures {len(failures)}.",
         "",
         "## Member results",
         "",
-        "| Member | Decoded bytes | Image ID | Status | CPU | FID | Helpers | Calls | Resolved | Tables |",
-        "|---|---:|---|---|---|---|---:|---:|---:|---:|",
+        "| Member | Decoded bytes | Index identity | Decode comparison | Image ID | Status | CPU | FID | Helpers | Calls | Resolved | Tables |",
+        "|---|---:|---|---|---|---|---|---|---:|---:|---:|---:|",
     ]
     for r in results:
         sm = r.get("scan_summary_from_stdout", {})
         cpu = json.dumps(r.get("processor"))
         fid = json.dumps(r.get("fid_or_identifier"))
         lines.append(
-            f"| {r['archive_member']} | {r['decoded_bytes_observed']:,} | {r['image_id']} | "
-            f"{r['scan_status']} | {cpu} | {fid} | {r.get('helpers', sm.get('helper_count',''))} | "
+            f"| {r['archive_member']} | {r.get('decoded_bytes_observed', '')} | {r.get('decoded_bytes_expected', '')} / {r.get('decoded_sha256_expected', '')[:12]} | "
+            f"{r.get('decoded_identity_status', '')} | {r['image_id']} | {r['scan_status']} | {cpu} | {fid} | {r.get('helpers', sm.get('helper_count',''))} | "
             f"{sm.get('call_sites','')} | {sm.get('resolved_calls','')} | {r.get('tables', sm.get('unique_tables',''))} |"
         )
     lines += [
@@ -376,9 +406,13 @@ def main() -> int:
         "",
         "The application association is not inferred from binary bytes or the 23710 filename suffix. The identifier-link row maps image ROMIMG:4bc9906cbd02d4b0 to UPREV code 1FK7C by ecu_part_number_23710_prefix, with status EXACT_CATALOGUE_CODE_VIA_ECU_PART_NUMBER and confidence HIGH_FOR_ECU_PART_NUMBER. The master-code index maps 1FK7C to Cube / Nissan / 2009 / MR18DE / AT at source line 570 of EVIDENCE/master rom table/uprev ecus.txt. This is a catalogue application claim for the ECU code, not proof that the binary itself was installed in a particular vehicle.",
         "",
-        "## BB69B reuse",
+        "## Decoded identity mismatches",
         "",
-        "The archive member decoded SHA-256 exactly matches the existing detailed-positive image ROMIMG:360244b087c0b980 (524,288 bytes; SH705519N; FID 1CMC7QPD44; 34 helpers; 341 call sites; 337 resolved; 277 tables). It was not rescanned.",
+        "A mismatch means the raw archive member still matches its container SHA-256, but the current loader output differs from the decoded SHA/size inherited from the existing image index. Both values are preserved; no image-index row is overwritten and no new image ID is promoted by this run.",
+        "",
+        "## BB69B disposition",
+        "",
+        ("The archive member decoded SHA-256 exactly matches the existing detailed-positive image ROMIMG:360244b087c0b980 (524,288 bytes; SH705519N; FID 1CMC7QPD44; 34 helpers; 341 call sites; 337 resolved; 277 tables). It was reused without rescanning." if any(x.get("scan_status") == "REUSED_HASH_MATCHED_DETAILED_RESULT" for x in results) else "The existing BB69B detailed-positive result was not reused because the current loader output did not match its indexed decoded identity; a fresh scan was attempted and its two identities are preserved separately."),
         "",
         "## BB45D geometry",
         "",
@@ -402,7 +436,7 @@ def main() -> int:
     ]
     REPORT.write_text("\n".join(lines), encoding="utf-8")
     print(json.dumps(output_manifest["summary"], indent=2, sort_keys=True))
-    return 0 if output_manifest["summary"]["status"] == "COMPLETE" else 1
+    return 0 if not failures and len(results) == 19 else 1
 
 
 if __name__ == "__main__":
