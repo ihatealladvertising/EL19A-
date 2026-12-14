@@ -48,7 +48,7 @@ def append_rows(path: Path, new_rows: list[dict], key_fields: tuple[str, ...]) -
         existing_by_key[key] = row
     if additions:
         path.write_text(original.rstrip("\n") + "\n" + "\n".join(additions) + "\n", encoding="utf-8")
-    return len(additions)
+    return len(additions), len(new_rows)
 
 
 def sha256(path: Path) -> str:
@@ -77,11 +77,11 @@ def main() -> None:
         if actual is None or actual["decoded_rom_sha256"] != expected["decoded_rom_sha256"]:
             raise RuntimeError(f"image index missing or mismatched: {expected['image_id']}")
 
-    source_added = append_rows(SCAN_SOURCES, source_rows, ("dataset", "source_path"))
-    profile_added = append_rows(STRUCTURAL_PROFILES, profile_rows, ("image_id",))
-    link_added = append_rows(IDENTIFIER_LINKS, link_rows, ("image_id", "identifier_namespace", "normalized_identifier", "link_basis", "link_status"))
+    source_added, source_verified = append_rows(SCAN_SOURCES, source_rows, ("dataset", "source_path"))
+    profile_added, profile_verified = append_rows(STRUCTURAL_PROFILES, profile_rows, ("image_id",))
+    link_added, link_verified = append_rows(IDENTIFIER_LINKS, link_rows, ("image_id", "identifier_namespace", "normalized_identifier", "link_basis", "link_status"))
 
-    if (source_added, profile_added, link_added) != (18, 17, 3):
+    if (source_verified, profile_verified, link_verified) != (18, 17, 3):
         raise RuntimeError("WO90276 index additions were incomplete")
 
     bb45d = delta["bb45d_legacy"]
@@ -95,9 +95,9 @@ def main() -> None:
         "## Added records",
         "",
         f"- **Image identities:** 17 new rows were already added to `nissan_rom_image_index.tsv` and were hash-verified by this script.",
-        f"- **Scan-source records:** {source_added} appended to `nissan_rom_scan_sources.tsv` (17 decoded scans plus the BB45D unsupported-format disposition).",
-        f"- **Structural profiles:** {profile_added} appended to `nissan_rom_structural_profiles.tsv`.",
-        f"- **Identifier links:** {link_added} appended to `nissan_rom_identifier_links.tsv`; existing links remain intact.",
+        f"- **Scan-source records:** {source_added} appended; {source_verified} verified in `nissan_rom_scan_sources.tsv` (17 decoded scans plus the BB45D unsupported-format disposition).",
+        f"- **Structural profiles:** {profile_added} appended; {profile_verified} verified in `nissan_rom_structural_profiles.tsv`.",
+        f"- **Identifier links:** {link_added} appended; {link_verified} verified in `nissan_rom_identifier_links.tsv`; existing links remain intact.",
         f"- **BB69B:** reused the existing detailed-positive image identity `{reused.get('image_id', '')}`; no duplicate image or scan row was added.",
         f"- **BB45D:** retained as container-only unresolved; legacy summary identity `{bb45d.get('old_image_id', '')}` was not promoted as a decoded image.",
         "",
@@ -119,8 +119,11 @@ def main() -> None:
         "status": "APPLIED",
         "new_image_rows_verified": len(image_rows),
         "scan_source_rows_added": source_added,
+        "scan_source_rows_verified": source_verified,
         "structural_profile_rows_added": profile_added,
+        "structural_profile_rows_verified": profile_verified,
         "identifier_link_rows_added": link_added,
+        "identifier_link_rows_verified": link_verified,
         "report": REPORT.relative_to(ROOT).as_posix(),
     }, sort_keys=True))
 
