@@ -18,8 +18,8 @@
 | Map reader/query rows | 180 |
 | Curve reader/query rows | 286 |
 | Corrected curve-grid rows | 61 |
-| Graph nodes | 1107 |
-| Graph edges | 1738 |
+| Graph nodes | 1108 |
+| Graph edges | 1759 |
 | Unique ROM-backed map-axis vectors | 59 |
 | Map reader-call nodes | 168 |
 | Curve objects | 185 |
@@ -68,3 +68,16 @@ This graph is an axis/query overlay, not a replacement for the broader Stage-4 c
 ## Map identity normalization correction
 
 The first graph pass keyed map objects by formatted address strings and consequently split identical objects into apparent structural and reader-only nodes. This was a formatting mismatch: `map_axis_register_v2` and `map_reader_query_register_v7` use different zero-padding conventions. The graph is now keyed by source `map_id`, with addresses retained as attributes. Exact join result: **64 structural map IDs / 64 reader map IDs / all 180 reader rows linked / zero reader-only map candidates**. There are 58 unique map start addresses for those 64 map IDs, so the graph preserves multiple source map identities at shared addresses rather than collapsing them. This correction supersedes the initial 58+50 node count in the first checkpoint.
+
+
+## Structural pair discovered from WO90271 packet 1
+
+`MAP-AB62` (`0x0AB62`) and `MAP-AB72` (`0x0AB72`) are retained as **two distinct map objects**, but the target register shows:
+
+- Both are 4×4 UBYTE / 16-byte objects with the same verified target payload SHA-256: `fc748890f384f6580d98ec165be97c1035444ca3cb4f3c6b68f2fc404d98b9c2`.
+- Their ROM extents are adjacent: `[0x0AB62,0x0AB72)` and `[0x0AB72,0x0AB82)`.
+- Both link to the same registered raw axis vectors: `V-ROM-0F552-1-4 = [0,23,40,45]` and `V-ROM-0F54E-1-4 = [0,44,70,80]`. These are raw breakpoint values; the map-register orientation is not independently reasserted in the reader-query register, and no physical units are promoted.
+- Packet 1 reports `FFFF85A4` for both maps, with distinct target stores `FFFF2B4B@0x6E708` and `FFFF2BF7@0x6E6C2`. This RAM association is packet-level; the map reader-query register still describes the caller query source as unresolved. The graph does not assert that `FFFF85A4` is the immediate argument at the ROM-axis search boundary.
+- The two packet records share **16 donor CFG callsite nodes** across their counterpart lists. Those are source-local donor relationships; all remain non-target-proof.
+
+The graph adds a `byte_identical_adjacent_table_pair` relationship node and preserves both table objects, their separate reader PCs/stores, and the shared donor callsite family. This is structural evidence, not proof that the two tables have identical control roles.
