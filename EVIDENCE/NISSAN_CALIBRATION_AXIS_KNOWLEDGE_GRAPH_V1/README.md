@@ -19,15 +19,17 @@
 | Curve reader/query rows | 286 |
 | Corrected curve-grid rows | 61 |
 | Graph nodes | 916 |
-| Graph edges | 1295 |
+| Graph edges | 1345 |
 | Unique ROM-backed map-axis vectors | 59 |
 | Map reader-call nodes | 168 |
 | Curve objects | 185 |
 | Curve reader-call nodes | 286 |
 | Unique query RAM cells | 31 |
 | Static-axis reference nodes (IDs only) | 8 |
+| Reader-only map candidates without a map-axis-register row | 50 |
 | Corrected raw query-grid nodes | 61 |
 | Exact reader-to-grid links | 72 |
+| Dangling graph edges after readback validation | 0 |
 
 ## What the graph joins
 
