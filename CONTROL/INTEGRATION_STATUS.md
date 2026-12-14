@@ -1474,3 +1474,16 @@ No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGR
 No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGRESS / RECORD_ONLY.
 
 **State:** UNLOCKED
+
+
+## 2026-12-13 — WO90278 ATU02 status-0B phase / shared-latch provenance (V17)
+
+**Integrator:** ChatGPT — WO90278, following the user-supplied state-byte discriminator.
+
+**Purpose:** LOCKED — bounded RECORD_ONLY reconciliation of FFFF1132 phase progression, FFFF8684.bit7 direct writers, the ATU02 status-0B gate, and the independent F2 producer paths. This increment also corrects the older V3/V8 Path-A branch-polarity description using the pinned listing and SH-2 instruction semantics.
+
+**Authorized paths:** CONTROL/INTEGRATION_STATUS.md (lock/release only), CONTROL/WO90278.md, and new EVIDENCE/EL19A_WO90278_ATU02_STATUS0B_PHASE_AND_SHARED_LATCH_PROVENANCE_V17.md. No other paths are authorized.
+
+**Lock acquired:** refreshed main at 2fcea874cc3f89e06cdf08c975dffa035328599d; preceding gate was UNLOCKED. Technical artifacts will be read back before release.
+
+**State:** LOCKED
