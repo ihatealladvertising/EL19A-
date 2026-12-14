@@ -2,56 +2,57 @@
 
 - Archive: dat - Copy.zip; bytes 15876909; SHA-256 11499e5e823f77bca2c5b92dc71c627197fe753868f7ebdb112bc6d5d6d075f0; Git blob 2fbeb2935a7b0fc82fa4ce887fb8ddd623dd4b75.
 - Members: 19; raw ZIP integrity: testzip() passed; all raw-member CRC32/SHA-256 checks passed. Current decoded outputs were compared against the existing index; mismatches: 17.
-- Scanner revision: base commit f05fdc1d05ba8efca1aedb0e9e0a47f7f46a9e79; source pins {"tools/nissan_sh705x_workbench.py": "c1369f6f1a3ad3ac87fd17f6d3764270f11fa055167fafb2f732e283e2cd9d84", "tools/sh7058_cross_rom_scanner.py": "40d4c8ecae964a794eda958a63d7a85dddda4a0e24096c1c1f95bafb299f5b39", "tools/sh705x_rom_loader.py": "70497b9607e476e3b3d7978bc0a56468311e6336cee2607393d2ea9b34a64d4c"}.
-- New scans: 17/19; exact BB69B reuse: 0; scanner/decode failures 2.
+- Scanner revision: base commit 3d17d1b8c7f55a3746c140b0c826703b347ceb7a; source pins {"tools/nissan_sh705x_workbench.py": "c1369f6f1a3ad3ac87fd17f6d3764270f11fa055167fafb2f732e283e2cd9d84", "tools/sh7058_cross_rom_scanner.py": "40d4c8ecae964a794eda958a63d7a85dddda4a0e24096c1c1f95bafb299f5b39", "tools/sh705x_rom_loader.py": "70497b9607e476e3b3d7978bc0a56468311e6336cee2607393d2ea9b34a64d4c"}.
+- New scans: 17/18; exact BB69B reuse: 1; unsupported format members 1; scanner/decode failures 0.
 
 ## Member results
 
-| Member | Decoded bytes | Index identity | Decode comparison | Image ID | Status | CPU | FID | Helpers | Calls | Resolved | Tables |
-|---|---:|---|---|---|---|---|---|---:|---:|---:|---:|
-| 237101FK7C.dat | 1048576 | 1048576 / 4bc9906cbd02 | MISMATCH | ROMIMG:4bc9906cbd02d4b0 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["11FK7C00", "00011FK7", "01222UD9", "1TRKHLTN"] | 37 | 610 | 604 | 485 |
-| 237109AH0E.dat | 1048576 | 1048576 / 9b23e08c4dbb | MISMATCH | ROMIMG:9b23e08c4dbb4ef3 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["19AH0E00", "00019AH0", "2TRKHB4N"] | 37 | 611 | 605 | 484 |
-| 237109AH1E.dat | 1048576 | 1048576 / 46d50b2e1a05 | MISMATCH | ROMIMG:46d50b2e1a05c4be | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["19AH1E00", "00019AH1", "9L9L9L9L", "22222FFF", "2TRKHB4N"] | 37 | 611 | 605 | 484 |
-| 237109AH2E.dat | 1048576 | 1048576 / b468bec9936f | MISMATCH | ROMIMG:b468bec9936f0256 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["19AH2E00", "00019AH2", "9L9L9L9L", "22222FFF", "2TRKHB4N"] | 37 | 611 | 605 | 484 |
-| 237109AH3E.dat | 1048576 | 1048576 / 63f3ba084ee6 | MISMATCH | ROMIMG:63f3ba084ee6a67c | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["19AH3E00", "00019AH3", "9L9L9L9L", "22222FFF", "2TRKHB4N"] | 37 | 611 | 605 | 484 |
-| 23710BB69B.dat |  | 524288 / 360244b087c0 | DECODE_ERROR | ROMIMG:360244b087c0b980 | DECODE_ERROR | null | null |  |  |  |  |
-| 23710BB93D.dat | 1048576 | 1048576 / f9dde55688b9 | MISMATCH | ROMIMG:f9dde55688b90263 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["1BB93D00", "0001BB93", "5P5P5P5P", "2XHK19BD"] | 38 | 638 | 632 | 503 |
-| 23710BB01E.dat | 1048576 | 1048576 / 1638db6c6043 | MISMATCH | ROMIMG:1638db6c60435380 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["1BB01E00", "0001BB01", "4BDFGGGG", "6BFFHHGH", "5P5P5P5P", "2XHK1M3D"] | 38 | 643 | 637 | 506 |
-| 23710BB14E.dat | 1048576 | 1048576 / ad9fbe79c433 | MISMATCH | ROMIMG:ad9fbe79c433c801 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["1BB14E00", "0001BB14", "2TRKHB4N"] | 37 | 611 | 605 | 484 |
-| 23710BB88A.dat | 1048576 | 1048576 / 467d4d7a4b35 | MISMATCH | ROMIMG:467d4d7a4b355a91 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["1BB88A00", "0001BB88", "5P5P5P5P", "2XHK19BD"] | 38 | 638 | 632 | 503 |
-| 23710BB27E.dat | 1048576 | 1048576 / c6f32f132692 | MISMATCH | ROMIMG:c6f32f132692daca | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["1BB27E00", "0001BB27", "2TRKHB4N"] | 37 | 610 | 604 | 483 |
-| 23710BB45D.dat |  | 4718592 / a67b0d1bdf4e | DECODE_ERROR | ROMIMG:a67b0d1bdf4e5a0d | DECODE_ERROR | null | null |  |  |  |  |
-| 23710BB97D.dat | 1048576 | 1048576 / f1c747d81732 | MISMATCH | ROMIMG:f1c747d8173271b7 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["1BB97D00", "0001BB97", "5P5P5P5P", "2XHK19BD"] | 38 | 638 | 632 | 503 |
-| 237109SA0A.dat | 1048576 | 1048576 / ea3f7cbf2a7e | MISMATCH | ROMIMG:ea3f7cbf2a7e54c0 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["19SA0A00", "00019SA0", "5X11MUNN"] | 38 | 651 | 645 | 521 |
-| 237109SA0B.dat | 1048576 | 1048576 / 5776a1cc17c7 | MISMATCH | ROMIMG:5776a1cc17c7f30a | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["19SA0B00", "00019SA0", "5X11MUNN"] | 38 | 669 | 662 | 533 |
-| 237109SA1A.dat | 1048576 | 1048576 / 68d03f054d73 | MISMATCH | ROMIMG:68d03f054d73e8e5 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["19SA1A00", "00019SA1", "5X11MUNN"] | 38 | 651 | 645 | 521 |
-| 237109SA1B.dat | 1048576 | 1048576 / a5c9e25d16bb | MISMATCH | ROMIMG:a5c9e25d16bb877b | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["19SA1B00", "00019SA1", "5X11MUNN"] | 38 | 669 | 662 | 533 |
-| 237104ME7C.dat | 1048576 | 1048576 / 9a17a323da90 | MISMATCH | ROMIMG:9a17a323da9066bb | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["14ME7C00", "00014ME7", "1A444444", "4I756666", "6666666F", "6666666P", "5P5P5P5P", "2XHK1Q4D"] | 38 | 649 | 642 | 511 |
-| 237104ME3E.dat | 1048576 | 1048576 / 95110b8bbdac | MISMATCH | ROMIMG:95110b8bbdac63d5 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["14ME3E00", "00014ME3", "5P5P5P5P", "2XHK1Q4D"] | 38 | 649 | 642 | 511 |
+| Member | Decoded bytes | Index hash | Current hash | Identity | Indexed ID | Candidate ID | Status | CPU | FID | Helpers | Calls | Resolved | Tables |
+|---|---:|---|---|---|---|---|---|---|---|---:|---:|---:|---:|
+| 237101FK7C.dat | 1048576 | 4bc9906cbd02 | 0fe6450df899 | MISMATCH | ROMIMG:4bc9906cbd02d4b0 | ROMIMG:0fe6450df899e27b | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["11FK7C00", "00011FK7", "01222UD9", "1TRKHLTN"] | 37 | 610 | 604 | 485 |
+| 237109AH0E.dat | 1048576 | 9b23e08c4dbb | 3379326c7845 | MISMATCH | ROMIMG:9b23e08c4dbb4ef3 | ROMIMG:3379326c7845f7b7 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["19AH0E00", "00019AH0", "2TRKHB4N"] | 37 | 611 | 605 | 484 |
+| 237109AH1E.dat | 1048576 | 46d50b2e1a05 | 9ccbd0671562 | MISMATCH | ROMIMG:46d50b2e1a05c4be | ROMIMG:9ccbd0671562e709 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["19AH1E00", "00019AH1", "9L9L9L9L", "22222FFF", "2TRKHB4N"] | 37 | 611 | 605 | 484 |
+| 237109AH2E.dat | 1048576 | b468bec9936f | c91215dfa7aa | MISMATCH | ROMIMG:b468bec9936f0256 | ROMIMG:c91215dfa7aa1657 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["19AH2E00", "00019AH2", "9L9L9L9L", "22222FFF", "2TRKHB4N"] | 37 | 611 | 605 | 484 |
+| 237109AH3E.dat | 1048576 | 63f3ba084ee6 | c10df3d208a1 | MISMATCH | ROMIMG:63f3ba084ee6a67c | ROMIMG:c10df3d208a163d0 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["19AH3E00", "00019AH3", "9L9L9L9L", "22222FFF", "2TRKHB4N"] | 37 | 611 | 605 | 484 |
+| 23710BB69B.dat | 524288 | 360244b087c0 | 360244b087c0 | REUSED_EXISTING_DETAILED_IDENTITY | ROMIMG:360244b087c0b980 | ROMIMG:360244b087c0b980 | REUSED_HASH_MATCHED_DETAILED_RESULT | "SH705519N" | "1CMC7QPD44" | 34 | 341 | 337 | 277 |
+| 23710BB93D.dat | 1048576 | f9dde55688b9 | 84daedc5c24c | MISMATCH | ROMIMG:f9dde55688b90263 | ROMIMG:84daedc5c24cbd3f | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["1BB93D00", "0001BB93", "5P5P5P5P", "2XHK19BD"] | 38 | 638 | 632 | 503 |
+| 23710BB01E.dat | 1048576 | 1638db6c6043 | d06c032c15d2 | MISMATCH | ROMIMG:1638db6c60435380 | ROMIMG:d06c032c15d26496 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["1BB01E00", "0001BB01", "4BDFGGGG", "6BFFHHGH", "5P5P5P5P", "2XHK1M3D"] | 38 | 643 | 637 | 506 |
+| 23710BB14E.dat | 1048576 | ad9fbe79c433 | 1526e17fdf4a | MISMATCH | ROMIMG:ad9fbe79c433c801 | ROMIMG:1526e17fdf4a3424 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["1BB14E00", "0001BB14", "2TRKHB4N"] | 37 | 611 | 605 | 484 |
+| 23710BB88A.dat | 1048576 | 467d4d7a4b35 | 47b575a99ae9 | MISMATCH | ROMIMG:467d4d7a4b355a91 | ROMIMG:47b575a99ae921b6 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["1BB88A00", "0001BB88", "5P5P5P5P", "2XHK19BD"] | 38 | 638 | 632 | 503 |
+| 23710BB27E.dat | 1048576 | c6f32f132692 | 9b18cb727298 | MISMATCH | ROMIMG:c6f32f132692daca | ROMIMG:9b18cb7272983ccd | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["1BB27E00", "0001BB27", "2TRKHB4N"] | 37 | 610 | 604 | 483 |
+| 23710BB45D.dat |  | a67b0d1bdf4e |  | UNSUPPORTED_FRAME_FORMAT | ROMIMG:a67b0d1bdf4e5a0d |  | UNSUPPORTED_FRAME_FORMAT | null | null |  |  |  |  |
+| 23710BB97D.dat | 1048576 | f1c747d81732 | e95f06f1def9 | MISMATCH | ROMIMG:f1c747d8173271b7 | ROMIMG:e95f06f1def9cf72 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["1BB97D00", "0001BB97", "5P5P5P5P", "2XHK19BD"] | 38 | 638 | 632 | 503 |
+| 237109SA0A.dat | 1048576 | ea3f7cbf2a7e | 66078f0f38ae | MISMATCH | ROMIMG:ea3f7cbf2a7e54c0 | ROMIMG:66078f0f38ae8795 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["19SA0A00", "00019SA0", "5X11MUNN"] | 38 | 651 | 645 | 521 |
+| 237109SA0B.dat | 1048576 | 5776a1cc17c7 | bb5037d2720a | MISMATCH | ROMIMG:5776a1cc17c7f30a | ROMIMG:bb5037d2720a4b40 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["19SA0B00", "00019SA0", "5X11MUNN"] | 38 | 669 | 662 | 533 |
+| 237109SA1A.dat | 1048576 | 68d03f054d73 | e17fe4648635 | MISMATCH | ROMIMG:68d03f054d73e8e5 | ROMIMG:e17fe4648635a38a | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["19SA1A00", "00019SA1", "5X11MUNN"] | 38 | 651 | 645 | 521 |
+| 237109SA1B.dat | 1048576 | a5c9e25d16bb | 699e541ac5ee | MISMATCH | ROMIMG:a5c9e25d16bb877b | ROMIMG:699e541ac5ee219e | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["19SA1B00", "00019SA1", "5X11MUNN"] | 38 | 669 | 662 | 533 |
+| 237104ME7C.dat | 1048576 | 9a17a323da90 | 5b255ef74963 | MISMATCH | ROMIMG:9a17a323da9066bb | ROMIMG:5b255ef749638b4c | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["14ME7C00", "00014ME7", "1A444444", "4I756666", "6666666F", "6666666P", "5P5P5P5P", "2XHK1Q4D"] | 38 | 649 | 642 | 511 |
+| 237104ME3E.dat | 1048576 | 95110b8bbdac | 83307bfa95e4 | MISMATCH | ROMIMG:95110b8bbdac63d5 | ROMIMG:83307bfa95e467dd | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["14ME3E00", "00014ME3", "5P5P5P5P", "2XHK1Q4D"] | 38 | 649 | 642 | 511 |
 
 ## Application provenance — 237101FK7C
 
-The application association is not inferred from binary bytes or the 23710 filename suffix. The identifier-link row maps image ROMIMG:4bc9906cbd02d4b0 to UPREV code 1FK7C by ecu_part_number_23710_prefix, with status EXACT_CATALOGUE_CODE_VIA_ECU_PART_NUMBER and confidence HIGH_FOR_ECU_PART_NUMBER. The master-code index maps 1FK7C to Cube / Nissan / 2009 / MR18DE / AT at source line 570 of EVIDENCE/master rom table/uprev ecus.txt. This is a catalogue application claim for the ECU code, not proof that the binary itself was installed in a particular vehicle.
+The application association is not inferred from binary bytes or the 23710 filename suffix. The identifier-link row maps the existing indexed image ROMIMG:4bc9906cbd02d4b0 to UPREV code 1FK7C by ecu_part_number_23710_prefix, with status EXACT_CATALOGUE_CODE_VIA_ECU_PART_NUMBER and confidence HIGH_FOR_ECU_PART_NUMBER. The master-code index maps 1FK7C to Cube / Nissan / 2009 / MR18DE / AT at source line 570 of EVIDENCE/master rom table/uprev ecus.txt. This is a catalogue application claim for the raw ECU-code source row; the current decoder candidate hash is recorded separately and is not silently substituted into the old image-index mapping.
 
 ## Decoded identity mismatches
 
-A mismatch means the raw archive member still matches its container SHA-256, but the current loader output differs from the decoded SHA/size inherited from the existing image index. Both values are preserved; no image-index row is overwritten and no new image ID is promoted by this run.
+A mismatch means the raw archive member still matches its container SHA-256, but the current loader output differs from the decoded SHA/size inherited from the existing image index. This is explained by decoder chronology: the source index was last built on 2026-12-02 (commit ec94e59ae476), while the modern per-file-key Hitachi ECM-CAN decoder was added and validated on 2026-12-11 (commits 088c94eb0558, 9ceb6e97a9fc and 6c41021f4ad3). The 2026-12-11 decoder changes post-date the source-index hashes, which the 2026-12-12 identity ledger inherited rather than recomputing. Both hashes are preserved; no image-index row is overwritten and no new image ID is promoted by this run. Current hashes for 9AH3E and 9SA1A also match the decoded identities already used by the MR18/MR20 linked CFG context (c10df3d2… and e17fe464…).
 
 ## BB69B disposition
 
-The existing BB69B detailed-positive result was not reused because the current loader output did not match its indexed decoded identity; a fresh scan was attempted and its two identities are preserved separately.
+The archive member decoded SHA-256 exactly matches the existing detailed-positive image ROMIMG:360244b087c0b980 (524,288 bytes; SH705519N; FID 1CMC7QPD44; 34 helpers; 341 call sites; 337 resolved; 277 tables). It was reused without rescanning.
 
 ## BB45D geometry
 
-- Decoded size: None bytes. Scanner status: DECODE_ERROR.
-- Format disposition: not produced.
-- Non-FF segments separated by FF runs of at least 0x1000 bytes: [].
+- Raw member size: 1819547 bytes; loader status: UNSUPPORTED_FRAME_FORMAT.
+- Format disposition: UNSUPPORTED_HITACHI_ECM_CAN_FRAME_VARIANT; RAW_GEOMETRY_RECORDED; DECODED_IMAGE_UNRESOLVED.
+- Unsupported frame prefix at 0x25: 80 15 fc 48 34 82 04 00 00 40; 0x8015FC marker count: 23630.
+- Non-FF segments separated by FF runs of at least 0x1000 bytes: [{"end_exclusive": 1819547, "end_exclusive_hex": "0x1BC39B", "length": 1819547, "sha256": "0573cc3ccfdc1113112d17d6621fe8eba7dc673303bf019893ac6155c6923576", "start": 0, "start_hex": "0x0"}].
 - Long FF runs: 0; long zero runs: 0.
-- No single-image, multi-image, partial-programming or conventional SH705x geometry claim is made from the 4.5 MiB size alone; the exact scan fingerprint and segment hashes are preserved in the JSON manifest.
+- The 4.5 MiB member is classified as an unsupported Hitachi ECM-CAN frame variant under the current loader. No single-image, multi-image, partial-programming or conventional SH705x geometry claim is made; raw framing and segment evidence are preserved.
 
 ## Outputs and residuals
 
-- TSV: EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.tsv SHA-256 719e215f24e14212e2011a8d432ffd87c3dbd639d69a9899ea265d71682da749.
-- JSON: EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.json SHA-256 25eed85441c35efe5530cb4c9f7a8f245620650414b56e9c718cb8367ef35bdd.
+- TSV: EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.tsv SHA-256 e5d9a0f1cc56fe857c36db815effb4982a25dbb31bf72f411cd9dbecfbab84f5.
+- JSON: EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.json SHA-256 08bbe068559521c6def9b76f47e1f5696c926fa6aaf6b4f74cacf59e36236346.
 - Per-image JSON, TSV, catalogue, manifest and stdout files are retained under WO90276_RAW_SCANS_2026-12-14/.
-- The work order remains IN_PROGRESS if any scan failed or BB45D lacks a supported geometry classification; do not close it solely because the archive hashes reconcile.
+- No global source/image index rows were rewritten. The new decoder hashes remain sidecar candidates until the targeted 19-member reindex is authorized and reconciled; the 4.5 MiB BB45D member remains an explicitly documented unsupported-format exception.

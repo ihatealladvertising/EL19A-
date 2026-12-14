@@ -44297,7 +44297,7 @@
       ]
     }
   ],
-  "deterministic_id": "da38dafe16b66d1a30b3fb69558b858c9d524271117248544a17e1af391705ce",
+  "deterministic_id": "812fcd86dcde0fec1b048f52fe63beca660e63c5f425304711756f8b2230aabf",
   "direct_reader_candidates": [],
   "direct_reader_coverage": null,
   "direct_reader_observations": [],
@@ -48618,7 +48618,7 @@
       "container_size_bytes": 1118483,
       "decoded_rom_sha256": "5b255ef749638b4c4ed4f190b272827abae2432ae18b80db9f95a0a0c9618647",
       "decoded_rom_size_bytes": 1048576,
-      "path": "/tmp/wo90276_bhn5uc_o/237104ME7C.dat",
+      "path": "/tmp/wo90276_92_e4wyf/237104ME7C.dat",
       "selected_archive_member": null
     },
     "layout": {
@@ -48661,7 +48661,7 @@
       "command_line": [
         "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
         "scan",
-        "/tmp/wo90276_bhn5uc_o/237104ME7C.dat",
+        "/tmp/wo90276_92_e4wyf/237104ME7C.dat",
         "--tsv",
         "/home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237104ME7C.tables.tsv",
         "--json",
