@@ -66,7 +66,7 @@
     "curve_axis_reference_vector_links": 147,
     "wo90271_packet_01_target_table_rows": 6,
     "wo90271_packet_01_donor_cfg_rows": 44,
-    "wo90271_packet_01_unique_donor_reader_nodes": 16
+    "wo90271_packet_01_unique_donor_reader_nodes": 28
   },
   "policies": {
     "target_facts_pinned": true,
@@ -159,6 +159,17 @@
       "9SA1A"
     ],
     "remaining_packet_count_from_index": 98,
-    "all_donor_rows_is_target_proof": false
+    "all_donor_rows_is_target_proof": false,
+    "unique_donor_reader_nodes": 28,
+    "unique_donor_reader_nodes_by_rom": {
+      "EL13A": 5,
+      "8W83B": 5,
+      "EM43A": 3,
+      "Qashqai": 4,
+      "BB13D": 4,
+      "9AH3E": 2,
+      "4ME6B": 3,
+      "9SA1A": 2
+    }
   }
 }
