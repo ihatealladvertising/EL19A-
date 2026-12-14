@@ -1601,3 +1601,6 @@ No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGR
 **Publication:** only `CONTROL/WO90284.md` and this integration record are changed. The gate was UNLOCKED at the pre-publication read (main head `1991aca92f33ea19c4ba253944729185d9021ff8`). WO90284 remains IN_PROGRESS. No ROM/LST/A2L/XML/tool/Findings/workbook/tune-value files or other work orders were changed.
 
 **State:** UNLOCKED
+
+
+**Post-publication tree audit correction:** the first commit was constructed from an older base tree and unintentionally reverted three unrelated generated cross-ROM manifest/summary files to their prior pinned-commit values. This was detected in the commit diff immediately after publication. The follow-up correction restores those three files exactly to the state on parent `1991aca92f33ea19c4ba253944729185d9021ff8`, while retaining only the two intended WO90284/integration-log updates. No generated payload or evidence interpretation is being changed.
