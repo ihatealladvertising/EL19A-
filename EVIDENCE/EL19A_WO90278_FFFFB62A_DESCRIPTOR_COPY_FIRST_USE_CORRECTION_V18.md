@@ -52,7 +52,7 @@ The byte check was made against the repository ROM object whose Git blob is the 
 
 The relevant Path B order is:
 
-1. `Poweron_Reset` computes `0xFE` and takes the TRAPA #`0x3E` path (V12).
+1. `Poweron_Reset` computes `0xFE` and takes the TRAPA #0x3E path (V12).
 2. `alt_Poweron_Reset` jumps to `INT_TRAPA62` at `0x25004` (V7).
 3. `INT_TRAPA62` calls `sub_24EA8` at `0x25066`. The descriptor copy therefore writes `U16[FFFFB62A]=0`.
 4. The handler then calls `sub_24E42` at `0x2506A` and `sub_24F42` at `0x2506E`.
