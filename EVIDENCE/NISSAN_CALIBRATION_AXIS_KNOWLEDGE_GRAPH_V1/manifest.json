@@ -77,17 +77,18 @@
     "physical_units_only_when_target_arithmetic_supports": true,
     "unresolved_producer_consumer_and_semantic_boundaries_preserved": true
   },
-  "graph_commit_sha": "65b33adb8f67ead1962c6bf786c618e50a61902b",
-  "graph_bytes": 1981890,
+  "graph_commit_sha": "a4fe2f13019ffd182bf4fc18c020ea5a8e9cc747",
+  "graph_bytes": 1983615,
   "graph_records": 2893,
-  "graph_blob_sha": "c553a41c038bb5703f0a690622e360a89fd57131",
+  "graph_blob_sha": "4961894e5e47d2c4eed3644c9704e36c5f55eafe",
   "validation": {
     "jsonl_lines": 2893,
     "node_records": 1151,
     "edge_records": 1742,
-    "duplicate_node_ids": 42,
+    "duplicate_node_ids": 0,
     "duplicate_edge_ids": 0,
-    "dangling_edges": 43
+    "dangling_edges": 0,
+    "repaired_missing_node_ids": 43
   },
   "node_type_counts": {
     "decoded_rom_image": 1,
