@@ -290,8 +290,6 @@ def main() -> int:
                 "observed_sha256": decoded_hash,
             } if not decoded_match else None
 
-            else:
-
             stem = Path(name).stem
             tsv_path = OUT / f"{stem}.tables.tsv"
             json_path = OUT / f"{stem}.scan.json"
