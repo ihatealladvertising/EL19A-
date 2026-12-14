@@ -1,0 +1,28 @@
+record_id	pc_or_range	function_or_artifact	operation	width	source_or_base	destination_or_target	value_or_extent	ordering_or_limit	evidence_status
+D01	0x13B00/0x13B04	sub_24EA8 descriptor	load first fill start/end	U32	ROM descriptor	R2/R0	FFFF8478..FFFF9840	Start<end; length 0x11C8; loop stores U32 zero	VERIFIED
+D02	0x24EBA-0x24EC4	sub_24EA8	zero-fill longword loop	U32	R6=#IVECT1 (instruction E6 00)	[R2]	[FFFF8478,FFFF9840)	R2 advances by 4 until end-exclusive	VERIFIED
+D03	0x13B08/0x13B0C	sub_24EA8 descriptor	load second fill start/end	U32	ROM descriptor	R2/R0	FFFF1000..FFFF2118	Start<end; length 0x1118	VERIFIED
+D04	0x24ED0-0x24EDA	sub_24EA8	zero-fill longword loop	U32	R6=#IVECT1 (instruction E6 00)	[R2]	[FFFF1000,FFFF2118)	R2 advances by 4 until end-exclusive	VERIFIED
+D05	0x13B2C/0x13B30	sub_24EA8 descriptor	third fill span	U32	ROM descriptor	R2/R0	FFFFBA64..FFFFBA64	Empty loop; no bytes written	VERIFIED
+D06	0x13B34/0x13B38	sub_24EA8 descriptor	fourth fill span	U32	ROM descriptor	R2/R0	FFFFBA64..FFFFBA64	Empty loop; no bytes written	VERIFIED
+D07	0x13B20/0x13B24/0x13B28	sub_24EA8 descriptor	ROM-to-RAM copy	U32	ROM 0x16CD0	RAM FFFFB61C	[FFFFB61C,FFFFBA64); 0x448 bytes	V18's distinct FFFFB62A seed copy; preserved	VERIFIED_REUSED
+S01	0xFFFF866D	first fill range	post-fill byte value	U8	FFFF8478 + 0x1F5	FFFF866D	00	Within first zero-fill span	VERIFIED
+S02	0xFFFF866F	first fill range	post-fill byte value	U8	FFFF8478 + 0x1F7	FFFF866F	00	Within first zero-fill span	VERIFIED
+S03	0xFFFF8684	first fill range	post-fill byte value	U8	FFFF8478 + 0x20C	FFFF8684	00	Within first zero-fill span	VERIFIED
+S04	0xFFFF1101	second fill range	post-fill byte value	U8	FFFF1000 + 0x101	FFFF1101	00	Within second zero-fill span	VERIFIED
+S05	0xFFFF1132	second fill range	post-fill byte value	U8	FFFF1000 + 0x132	FFFF1132	00	Within second zero-fill span	VERIFIED
+S06	0xFFFF1146	second fill range	post-fill byte value	U8	FFFF1000 + 0x146	FFFF1146	00	Within second zero-fill span	VERIFIED
+S07	0xFFFF85C4	first fill range	post-fill selector byte	U8	FFFF8478 + 0x14C	FFFF85C4	00	Within first zero-fill span	VERIFIED
+O01	0x2503A	INT_TRAPA62	set outer SR IMASK	SR	SR	SR	I=15 via OR #0xF0	Before sub_24EA8 at 0x25066	VERIFIED
+O02	0x25066	INT_TRAPA62	call multi-span initializer	call	code	sub_24EA8	-	Before sub_24E42, sub_24F42 and sub_24D98 at 0x2508A	VERIFIED
+O03	0x2508E-0x25094	INT_TRAPA62	outer SR IMASK lowering	SR	SR	SR	Explicit lowering after sub_24D98 call	Nested helper temporary mask behavior not globally excluded	VERIFIED_BOUNDED
+A01	0x25E08-0x25E10	INT_ATU02_ICI0A	TST/BT/S first branch	bit 7	FFFF866D=00	loc_25EBA	T=1; increment route	Delay-slot reads initial FFFF1132=00	VERIFIED
+A02	0x25EBA-0x25EEE	INT_ATU02_ICI0A	increment status byte	U8	FFFF1132=00	FFFF1132	01	Alternate reset/latch writer 0x25EAE skipped	VERIFIED_CONDITIONAL
+A03	0x27212-0x27218	INT_ATU12_IMI1AE	test bit 6 first branch	bit 6	FFFF866F=00	loc_276AC	Bit-6-clear arm route	Bit-6-set route to loc_2721C not taken	VERIFIED
+A04	0x276AC-0x276D2	INT_ATU12_IMI1AE	arm phase byte	U8	FFFF1101 initial 00	FFFF1101	00 then 01	Sets FFFF866F.bit6; does not execute 0x27226 or 0x27560	VERIFIED
+X01	FFFF1132	WO65803 corrected xref	exact-byte access inventory	rows	xref blob 2e7771338842e6700874ca00bfafea5fe8f1ceee	FFFF1132	16 accesses / 2 writes	Write PCs 25EA6,25EEE	VERIFIED
+X02	FFFF866D	WO65803 corrected xref	exact-byte access inventory	rows	xref blob 2e7771338842e6700874ca00bfafea5fe8f1ceee	FFFF866D	5 accesses / 2 writes	Write PCs 25EB4,25FD6	VERIFIED
+X03	FFFF866F	WO65803 corrected xref	exact-byte access inventory	rows	xref blob 2e7771338842e6700874ca00bfafea5fe8f1ceee	FFFF866F	3 accesses / 1 write	Write PC 276B2	VERIFIED
+X04	FFFF8684	WO65803 corrected xref	exact-byte access inventory	rows	xref blob 2e7771338842e6700874ca00bfafea5fe8f1ceee	FFFF8684	8 accesses / 2 writes	Write PCs 25EAE,27226; adjacent bytes excluded	CORRECTED_V17
+X05	FFFF1101	WO65803 corrected xref	exact-byte access inventory	rows	xref blob 2e7771338842e6700874ca00bfafea5fe8f1ceee	FFFF1101	10 accesses / 5 writes	Write PCs 26AA2,26BD6,27022,276B6,276D2	CORRECTED_V17
+X06	FFFF1146	WO65803 corrected xref	exact-byte access inventory	rows	xref blob 2e7771338842e6700874ca00bfafea5fe8f1ceee	FFFF1146	10 accesses / 3 writes	Write PCs 26A9E,26C9E,27560	VERIFIED
