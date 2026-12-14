@@ -61,5 +61,15 @@
   },
   "graph_commit_sha": "724747c16c8853ec424b52e2f78308d68ffd730e",
   "graph_bytes": 1635765,
-  "graph_records": 2211
+  "graph_records": 2211,
+  "graph_blob_sha": "f938993126877737f49f95d9607a17bbaaf39666",
+  "validation": {
+    "jsonl_lines": 2211,
+    "node_records": 916,
+    "edge_records": 1295,
+    "duplicate_node_ids": 0,
+    "duplicate_edge_ids": 0,
+    "dangling_edges": 142,
+    "validated_at_main_head": "current main readback"
+  }
 }
