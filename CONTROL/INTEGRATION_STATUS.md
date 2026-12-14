@@ -1487,3 +1487,14 @@ No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGR
 **Lock acquired:** refreshed main at 2fcea874cc3f89e06cdf08c975dffa035328599d; preceding gate was UNLOCKED. Technical artifacts will be read back before release.
 
 **State:** LOCKED
+
+
+## 2026-12-13 — WO90278 ATU02 status-0B phase / shared-latch provenance released
+
+**Purpose:** UNLOCKED — the additive V17 RECORD_ONLY report and WO checkpoint are committed and remotely read back. Technical changes were limited to CONTROL/WO90278.md and EVIDENCE/EL19A_WO90278_ATU02_STATUS0B_PHASE_AND_SHARED_LATCH_PROVENANCE_V17.md. WO90278 remains IN_PROGRESS / RECORD_ONLY.
+
+**Readback:** Verified the 0x25E0E TST/BT-S polarity correction, FFFF1132 phase writes, both direct FFFF8684.bit7 writers, the inverse status-7/status-0B latch gates, the three FFFF1146 writers, and the retained Path-B first-use uncertainty. No ROM/LST/A2L/XML/workbook/Findings/tool path changed.
+
+**Lock released:** 2026-12-13 — both authorized technical artifacts were fetched from current main; no unrelated path was changed.
+
+**State:** UNLOCKED
