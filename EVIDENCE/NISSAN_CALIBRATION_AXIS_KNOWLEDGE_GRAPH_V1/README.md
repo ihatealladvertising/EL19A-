@@ -18,15 +18,16 @@
 | Map reader/query rows | 180 |
 | Curve reader/query rows | 286 |
 | Corrected curve-grid rows | 61 |
-| Graph nodes | 916 |
-| Graph edges | 1742 |
+| Graph nodes | 1107 |
+| Graph edges | 1738 |
 | Unique ROM-backed map-axis vectors | 59 |
 | Map reader-call nodes | 168 |
 | Curve objects | 185 |
 | Curve reader-call nodes | 286 |
 | Unique query RAM cells | 31 |
 | Static-axis reference nodes (IDs only) | 8 |
-| Reader-only map candidates without a map-axis-register row | 50 |
+| Map objects keyed by source map ID | 64 |
+| Reader-only map candidates without a map-axis-register row | 0 |
 | Corrected raw query-grid nodes | 61 |
 | Exact reader-to-grid links | 72 |
 | Curve ROM-axis vector nodes | 59 |
@@ -48,8 +49,8 @@ Structure, ROM axis identity, runtime query identity, physical conversion and se
 
 ## Next layer
 
-1. Ingest WO90271–WO90275 micro-packet evidence as per-image MR18/MR20 CFG reader/call nodes and donor-only correspondence edges. Keep each donor ROM identity and address space separate; donor rows retain `is_target_proof=false`.
-2. Integrate M4R-712 and M4R-746 A2L axis catalogues as separate donor sources, then add only explicit source-paired payload/geometry/vector joins. The two M4R states must never be collapsed.
+1. Continue packet-by-packet ingestion of the remaining 98 WO90271–WO90275 micro-packets as per-image MR18/MR20 CFG reader/call nodes and donor-only correspondence edges. Keep each donor ROM identity and address space separate; donor rows retain `is_target_proof=false`.
+2. Expand the source-pinned M4R-712 and M4R-746 catalogue only where a candidate adds value; keep both source states separate and all matches donor-only.
 3. Reconcile target callsite/query/consumer edges with Stage-4 and active WO90232/WO90258 evidence without duplicating their populations.
 
 This graph is an axis/query overlay, not a replacement for the broader Stage-4 context graph or a calibration XML release.
@@ -58,7 +59,12 @@ This graph is an axis/query overlay, not a replacement for the broader Stage-4 c
 ## WO90271 packet 1/42 ingestion
 
 - Source: uploaded `el19a-reorg-and-packets.zip` SHA-256 `0ad04656cf0da4c89f1577b6503b144ae8fe754a5f4d8f8136362bbfbeb368e1`; packet SHA-256 `19769b2abefba979ca69cdebc195b1c96f2cf63ad6806df6a0362da4beaa39a7`.
-- Ingested 6 target table placements and 44 donor CFG call rows, consolidated to 16 unique donor reader-call nodes across eight donor ROM labels. Donor ROM hashes were not included in this packet and remain unjoined; all donor nodes and edges are explicitly non-target-proof.
+- Ingested 6 target table placements and 44 donor CFG call rows, consolidated to 28 unique donor reader-call nodes across eight donor ROM labels. Donor ROM hashes were not included in this packet and remain unjoined; all donor nodes and edges are explicitly non-target-proof.
 - Target query linkage confirms `0x0AB62` and `0x0AB72` both query `FFFF85A4`; their target post-call stores differ (`FFFF2B4B` vs `FFFF2BF7`). The same donor callsite families recur for both target objects. The graph preserves both target placements and shared donor call nodes without merging the tables.
 - `0x0C0D6` is recorded with query argument `extu.w(arg_R5)`; no RAM source or physical axis meaning is inferred from that expression alone.
 - Packet index denominator: 99 total packets. Packet-by-packet intake remains staged; 98 packets remain un-ingested in this graph layer.
+
+
+## Map identity normalization correction
+
+The first graph pass keyed map objects by formatted address strings and consequently split identical objects into apparent structural and reader-only nodes. This was a formatting mismatch: `map_axis_register_v2` and `map_reader_query_register_v7` use different zero-padding conventions. The graph is now keyed by source `map_id`, with addresses retained as attributes. Exact join result: **64 structural map IDs / 64 reader map IDs / all 180 reader rows linked / zero reader-only map candidates**. There are 58 unique map start addresses for those 64 map IDs, so the graph preserves multiple source map identities at shared addresses rather than collapsing them. This correction supersedes the initial 58+50 node count in the first checkpoint.
