@@ -1538,3 +1538,20 @@ No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGR
 **Lock acquired:** refreshed default branch at fadece4bdc919e251765ff67d416750fb7f829d7; preceding gate was UNLOCKED. The update will record the ROM-descriptor fill ranges, startup order, initial ATU02/ATU12 phase transitions, and exact-address xref corrections. Historical V17/V18 reports will remain unchanged and be superseded only where stated.
 
 **State:** LOCKED
+
+---
+
+## WO90278 V19 — Path-B zero-fill / first-phase evidence integrated
+
+**Read-back:** default branch main at d442783e7f6734cd87cddefc78e6842de7392995. Remotely read back WO90278, V19 report, and V19 TSV ledger.
+
+**Read-back blobs:**
+- CONTROL/WO90278.md: 9ac3a9d88f6a08dc966e4afca11ec650e9a9732a
+- EVIDENCE/EL19A_WO90278_PATH_B_MULTI_SPAN_ZERO_FILL_AND_FIRST_ATU_PHASE_V19.md: d939b43fef51fdf31f55994658ffb6b28f1deabc
+- EVIDENCE/EL19A_WO90278_PATH_B_MULTI_SPAN_ZERO_FILL_AND_FIRST_ATU_PHASE_V19.tsv: 4d83e4f83f22b9325f001c30797841f43c0b4624
+
+**Publication boundary:** only the authorized V19 evidence, WO90278 checkpoint, and this integration log were changed. No ROM, LST, A2L, calibration XML, workbook, Findings, or tool source was changed.
+
+**Lock released:** 2026-12-13 — V19 report, TSV ledger, and WO checkpoint remotely read back.
+
+**State:** UNLOCKED
