@@ -1441,3 +1441,14 @@ No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGR
 No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGRESS / RECORD_ONLY.
 
 **State:** UNLOCKED
+
+
+## 2026-12-13 — WO90278 V14 Path B first-use / post-handshake IPRF-clear reachability
+
+**Purpose:** additive RECORD_ONLY V14 report and WO checkpoint published. V14 confirms the `TST #1` / `BT` wait loop branches while `FFFF8641.bit0` is clear and falls through when ATU31 sets it. The `FFFFB62A` first-use value remains unknown (only ISR read/increment/reset rows in corrected xref). The 122-entry `0x2187C` callback table has no direct pointer to `sub_31070` or its direct caller chain; a separate `0x13AD8` dispatch selects among `0x24BCC`, `0x24E50`, `0x24BD0`, with deeper indirect reachability still open.
+
+**Technical commit:** `7f87f6af8c29425e7808ab6e39b319311b0579d9`; WO checkpoint commit: `4beb25869b5dcc664c1af5bd1f035dfbeec81744`.
+
+No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGRESS / RECORD_ONLY.
+
+**State:** UNLOCKED
