@@ -30,3 +30,17 @@ The TSV retains independent hashes and identifiers for EL19A, EL13A, 8W83B, EE31
 Sources: pinned EL19A LST SHA 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549; target ROM SHA bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a; WO90232 axis/query report SHA e5c23d359b57ce4aaa12108e787f064b3c5e6826; WO90245 85A4 writer precedence SHA baa89ddbeff270488e1e03583b610c247c6abac1; WO90233 SHA effc6f006c1e4a52389a4fb3567aa313d6ea9d05; WO90228 V14 SHA 60a105d3f9607301b4f68f6f9f2c0272e4c7db5a; joint rail SHA d3779964d24619ab07508d51dfa142cd4bfbda30; Juke leads SHA 8b5db0067e1551eeb6d977523a4c7bfd5e591385; WO90270 artifact SHA adc0393dd80717d7e149204bd39d9a96a2bc066d8967e7ea806bddd5f370787c.
 
 WO90273 remains IN_PROGRESS; table-to-injector joins and per-image code closure remain open.
+## MR20 transient-map reader candidates — 2026-12-14
+
+The existing V1 target ledger records exact payload copies for target `0x0AC62` only in 9AH3E and 9SA1A. Their linked CFG rows provide code-side candidate readers:
+
+| Donor image | Table candidate | Call PC / function | Query inputs | Axes | Result staging |
+|---|---:|---|---|---|---|
+| 9AH3E | `0x0AF6E` | `0xB0EB4` / `0xB0E7E` | `U8[FFFF863C]`; `extu.b(arg_R7)` | `0x102D3`, `0x102DB` | `FFFF3326` |
+| 9AH3E | `0x0AFAE` | `0xCF854` / `0xCF81E` | `U8[FFFF863C]`; `extu.b(arg_R7)` | `0x102D3`, `0x102DB` | `FFFF3327` |
+| 9SA1A | `0x0B5EC` | `0xBDBCC` / `0xBDB96` | `U8[FFFF861F]`; `extu.b(arg_R7)` | `0x111AB`, `0x111B3` | `FFFF318A` |
+| 9SA1A | `0x0B62C` | `0xDCD54` / `0xDCD1E` | `U8[FFFF861F]`; `extu.b(arg_R7)` | `0x111AB`, `0x111B3` | `FFFF318B` |
+
+The CFG register groups these rows with the four EL19A transient maps (`0x0AC62`, `0x0ACA2`, `0x0ACE2`, `0x0AD22`) but does not unambiguously bind each donor table address to one target map. Therefore the rows are recorded as donor-only reader candidates; no query-unit equivalence is claimed. Notably, EL19A's Y query is `U8[FFFF85A4]` while these donors use `FFFF863C` or `FFFF861F`, and the donor second query is an argument-register byte. Those are different raw query sources until their producers and transforms are traced.
+
+Four donor-only rows were added to the TSV. The known injector sink `FFFF119C+2*channel` remains unjoined; these calls only stage at `FFFF3326/3327` or `FFFF318A/B` in the linked context. This does not establish a fuel or injector function.
