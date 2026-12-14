@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Apply the hash-pinned WO90277 EE310 structural-index delta.
 
+The workflow applies this once against the latest main tree and verifies all source pins.
+
 This is an additive index publication only. It does not infer CPU, Nissan FID,
 or OEM application from the filename and does not rebuild the family graph.
 """
