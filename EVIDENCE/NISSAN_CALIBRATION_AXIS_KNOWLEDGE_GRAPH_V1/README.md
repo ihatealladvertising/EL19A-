@@ -31,6 +31,8 @@
 | Exact reader-to-grid links | 72 |
 | Curve ROM-axis vector nodes | 59 |
 | M4R donor AXIS_PTS candidate nodes | 6 |
+| Resolved curve-axis reference-to-vector links | 0 |
+| M4R donor AXIS_PTS declarations represented in crosswalk source | 574 (6 lead nodes / 10 candidate edges explicitly materialized) |
 | Dangling graph edges after readback validation | 0 |
 
 ## What the graph joins
