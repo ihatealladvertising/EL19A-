@@ -44,7 +44,7 @@
   ],
   "counts": {
     "nodes": 1039,
-    "edges": 1514,
+    "edges": 1573,
     "map_axis_register_rows": 128,
     "map_reader_query_rows": 180,
     "curve_reader_query_rows": 286,
@@ -62,7 +62,8 @@
     "curve_query_lineage_ram_edges": 6,
     "curve_rom_axis_vectors": 59,
     "m4r_donor_axis_candidates": 10,
-    "m4r_source_states": 2
+    "m4r_source_states": 2,
+    "curve_axis_reference_vector_links": 147
   },
   "policies": {
     "target_facts_pinned": true,
@@ -73,14 +74,14 @@
     "physical_units_only_when_target_arithmetic_supports": true,
     "unresolved_producer_consumer_and_semantic_boundaries_preserved": true
   },
-  "graph_commit_sha": "8bc209e68e763467de436e24cc475503fe6f108c",
-  "graph_bytes": 1839061,
-  "graph_records": 2553,
-  "graph_blob_sha": "618fcee7e687b2522cd5be07fceceadc7c076cb2",
+  "graph_commit_sha": "d50504798683c1ab10d8e60d7468f1cb054749cf",
+  "graph_bytes": 1863281,
+  "graph_records": 2612,
+  "graph_blob_sha": "e451626c273c5ecf2ed0838b32b0fdf6c6213639",
   "validation": {
-    "jsonl_lines": 2553,
+    "jsonl_lines": 2612,
     "node_records": 1039,
-    "edge_records": 1514,
+    "edge_records": 1573,
     "duplicate_node_ids": 0,
     "duplicate_edge_ids": 0,
     "dangling_edges": 0
