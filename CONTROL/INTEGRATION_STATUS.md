@@ -1526,3 +1526,15 @@ No ROM/LST/A2L/XML/workbook/Findings/tool path changed. WO90278 remains IN_PROGR
 **Lock released:** 2026-12-13 — evidence report, ledger, and WO checkpoint remotely read back; no unrelated path was changed.
 
 **State:** UNLOCKED
+
+---
+
+## WO90278 V19 — Path-B descriptor-driven RAM zero-fill and initial ATU phases
+
+**Purpose:** LOCKED — additive RECORD_ONLY continuation. Resolve the four sub_24EA8 descriptor fill/copy entries and determine the post-fill initial state of the ATU02/ATU12 selector-phase bytes; reconcile exact-address xref counts corrected in V19. No ROM/LST/A2L/XML/workbook/Findings/tool source changes are authorized.
+
+**Authorized paths:** CONTROL/INTEGRATION_STATUS.md (lock/release only), CONTROL/WO90278.md, EVIDENCE/EL19A_WO90278_PATH_B_MULTI_SPAN_ZERO_FILL_AND_FIRST_ATU_PHASE_V19.md, and EVIDENCE/EL19A_WO90278_PATH_B_MULTI_SPAN_ZERO_FILL_AND_FIRST_ATU_PHASE_V19.tsv.
+
+**Lock acquired:** refreshed default branch at fadece4bdc919e251765ff67d416750fb7f829d7; preceding gate was UNLOCKED. The update will record the ROM-descriptor fill ranges, startup order, initial ATU02/ATU12 phase transitions, and exact-address xref corrections. Historical V17/V18 reports will remain unchanged and be superseded only where stated.
+
+**State:** LOCKED
