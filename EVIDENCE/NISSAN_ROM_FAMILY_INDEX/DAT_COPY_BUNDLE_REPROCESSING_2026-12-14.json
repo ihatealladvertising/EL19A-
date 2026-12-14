@@ -232,7 +232,10 @@
       ],
       "stdout_sha256": "6c13cae22ae1343037b8a5f4b6b6fcdd2c955b95763f8f8a353b1ba7e8e3d2f9",
       "tables": 485,
-      "zip_crc32": "bbf49704"
+      "zip_crc32": "bbf49704",
+      "legacy_image_id": "ROMIMG:4bc9906cbd02d4b0",
+      "current_image_id": "ROMIMG:0fe6450df899e27b",
+      "current_image_id_status": "ADDED_TO_IMAGE_INDEX"
     },
     {
       "archive_member": "237109AH0E.dat",
@@ -408,7 +411,10 @@
       ],
       "stdout_sha256": "c7f0488e5534c2749411a97681433b3e3fa51ae8ff62586b28f460195d1d2617",
       "tables": 484,
-      "zip_crc32": "d3cb3427"
+      "zip_crc32": "d3cb3427",
+      "legacy_image_id": "ROMIMG:9b23e08c4dbb4ef3",
+      "current_image_id": "ROMIMG:3379326c7845f7b7",
+      "current_image_id_status": "ADDED_TO_IMAGE_INDEX"
     },
     {
       "archive_member": "237109AH1E.dat",
@@ -588,7 +594,10 @@
       ],
       "stdout_sha256": "2c9db7a3232024842a4fab573dcc787af3164e295b26d4e98bbb79b6f22784c0",
       "tables": 484,
-      "zip_crc32": "64c9c475"
+      "zip_crc32": "64c9c475",
+      "legacy_image_id": "ROMIMG:46d50b2e1a05c4be",
+      "current_image_id": "ROMIMG:9ccbd0671562e709",
+      "current_image_id_status": "ADDED_TO_IMAGE_INDEX"
     },
     {
       "archive_member": "237109AH2E.dat",
@@ -768,7 +777,10 @@
       ],
       "stdout_sha256": "6ca327886c420f1cfafcb0b6a88b84b7264c9ac5dea72e644942d42bcf94e40b",
       "tables": 484,
-      "zip_crc32": "11dae2f5"
+      "zip_crc32": "11dae2f5",
+      "legacy_image_id": "ROMIMG:b468bec9936f0256",
+      "current_image_id": "ROMIMG:c91215dfa7aa1657",
+      "current_image_id_status": "ADDED_TO_IMAGE_INDEX"
     },
     {
       "archive_member": "237109AH3E.dat",
@@ -948,7 +960,10 @@
       ],
       "stdout_sha256": "22c51a06e30145e8f55bde7f90464c38e252a370e8e3f4dfe7a997817594cf89",
       "tables": 484,
-      "zip_crc32": "25c2964f"
+      "zip_crc32": "25c2964f",
+      "legacy_image_id": "ROMIMG:63f3ba084ee6a67c",
+      "current_image_id": "ROMIMG:c10df3d208a163d0",
+      "current_image_id_status": "ADDED_TO_IMAGE_INDEX"
     },
     {
       "archive_member": "23710BB69B.dat",
@@ -1001,7 +1016,10 @@
         "23710BB69B.dat"
       ],
       "tables": 277,
-      "zip_crc32": "2e834b3e"
+      "zip_crc32": "2e834b3e",
+      "legacy_image_id": "ROMIMG:360244b087c0b980",
+      "current_image_id": "ROMIMG:360244b087c0b980",
+      "current_image_id_status": "REUSED_EXISTING_DETAILED_IDENTITY"
     },
     {
       "archive_member": "23710BB93D.dat",
@@ -1179,7 +1197,10 @@
       ],
       "stdout_sha256": "7a492fb21dbcdba935dff759d6208779610c466b805cb7076512977e997e4a52",
       "tables": 503,
-      "zip_crc32": "abe2d274"
+      "zip_crc32": "abe2d274",
+      "legacy_image_id": "ROMIMG:f9dde55688b90263",
+      "current_image_id": "ROMIMG:84daedc5c24cbd3f",
+      "current_image_id_status": "ADDED_TO_IMAGE_INDEX"
     },
     {
       "archive_member": "23710BB01E.dat",
@@ -1361,7 +1382,10 @@
       ],
       "stdout_sha256": "7e991f6f9751e6bbc5ccb86b5e0e47159fdd795d37d3282b0ebafe8bef7f167d",
       "tables": 506,
-      "zip_crc32": "c8e263f2"
+      "zip_crc32": "c8e263f2",
+      "legacy_image_id": "ROMIMG:1638db6c60435380",
+      "current_image_id": "ROMIMG:d06c032c15d26496",
+      "current_image_id_status": "ADDED_TO_IMAGE_INDEX"
     },
     {
       "archive_member": "23710BB14E.dat",
@@ -1537,7 +1561,10 @@
       ],
       "stdout_sha256": "a9b070eaf93da79a6935946a3aae87db89e004bd7e4e0e81d249fb99f2c12f6a",
       "tables": 484,
-      "zip_crc32": "02a60397"
+      "zip_crc32": "02a60397",
+      "legacy_image_id": "ROMIMG:ad9fbe79c433c801",
+      "current_image_id": "ROMIMG:1526e17fdf4a3424",
+      "current_image_id_status": "ADDED_TO_IMAGE_INDEX"
     },
     {
       "archive_member": "23710BB88A.dat",
@@ -1715,7 +1742,10 @@
       ],
       "stdout_sha256": "9a6f7ffd357f0d35073b9bd89e378d127463235921a7089d767f305912701e2c",
       "tables": 503,
-      "zip_crc32": "6ac027f4"
+      "zip_crc32": "6ac027f4",
+      "legacy_image_id": "ROMIMG:467d4d7a4b355a91",
+      "current_image_id": "ROMIMG:47b575a99ae921b6",
+      "current_image_id_status": "ADDED_TO_IMAGE_INDEX"
     },
     {
       "archive_member": "23710BB27E.dat",
@@ -1891,7 +1921,10 @@
       ],
       "stdout_sha256": "a093144fce748184e36f2329db075b191467460727f0fe91faeb2378d00f64ea",
       "tables": 483,
-      "zip_crc32": "330f7c8d"
+      "zip_crc32": "330f7c8d",
+      "legacy_image_id": "ROMIMG:c6f32f132692daca",
+      "current_image_id": "ROMIMG:9b18cb7272983ccd",
+      "current_image_id_status": "ADDED_TO_IMAGE_INDEX"
     },
     {
       "archive_member": "23710BB45D.dat",
@@ -2470,7 +2503,7 @@
           1819393,
           1819470
         ],
-        "interpretation": "The 4.5 MiB archive member contains a frame prefix rejected by the current loader. Raw marker and erased/zero-run geometry are recorded; this does not establish one image versus concatenated images.",
+        "interpretation": "The raw member is a 1,819,547-byte fixed-stride Hitachi ECM-CAN record stream: 37-byte preamble followed by 23,630 records at 77-byte stride, with zero trailing bytes. The current loader rejects this frame variant. The prior index's 4,718,592-byte decoded-size value belongs to a summary-only legacy row; it is not reproduced and is not treated as a verified ROM size. No decoded image identity is assigned.",
         "loader_error": "ValueError: Unsupported Hitachi ECM-CAN frame prefix at 0x25: 8015fc48348204000040",
         "long_ff_runs": [],
         "long_zero_runs": [],
@@ -2533,7 +2566,10 @@
       "source_paths": [
         "23710BB45D.dat"
       ],
-      "zip_crc32": "7a118abb"
+      "zip_crc32": "7a118abb",
+      "legacy_image_id": "ROMIMG:a67b0d1bdf4e5a0d",
+      "current_image_id": "",
+      "current_image_id_status": "UNRESOLVED_UNSUPPORTED_FRAME_FORMAT"
     },
     {
       "archive_member": "23710BB97D.dat",
@@ -2711,7 +2747,10 @@
       ],
       "stdout_sha256": "18bf0ee464600cc935a83408e064aea0de8001a43c2aa8e502ff3fb1b423696a",
       "tables": 503,
-      "zip_crc32": "5c0b155c"
+      "zip_crc32": "5c0b155c",
+      "legacy_image_id": "ROMIMG:f1c747d8173271b7",
+      "current_image_id": "ROMIMG:e95f06f1def9cf72",
+      "current_image_id_status": "ADDED_TO_IMAGE_INDEX"
     },
     {
       "archive_member": "237109SA0A.dat",
@@ -2887,7 +2926,10 @@
       ],
       "stdout_sha256": "6b5dfe54b0c3e405fd5de80a33d77efb84545c549862aab62f90878c583d2449",
       "tables": 521,
-      "zip_crc32": "6ccebb36"
+      "zip_crc32": "6ccebb36",
+      "legacy_image_id": "ROMIMG:ea3f7cbf2a7e54c0",
+      "current_image_id": "ROMIMG:66078f0f38ae8795",
+      "current_image_id_status": "ADDED_TO_IMAGE_INDEX"
     },
     {
       "archive_member": "237109SA0B.dat",
@@ -3063,7 +3105,10 @@
       ],
       "stdout_sha256": "8498c7cbf0a4148a274c1561541eeee35e731ffdd5558949e358169e82e4f111",
       "tables": 533,
-      "zip_crc32": "4a63d0e1"
+      "zip_crc32": "4a63d0e1",
+      "legacy_image_id": "ROMIMG:5776a1cc17c7f30a",
+      "current_image_id": "ROMIMG:bb5037d2720a4b40",
+      "current_image_id_status": "ADDED_TO_IMAGE_INDEX"
     },
     {
       "archive_member": "237109SA1A.dat",
@@ -3239,7 +3284,10 @@
       ],
       "stdout_sha256": "2a066a8aea720fe7cbd23dff14cb6cd5e995a88a652c61ec1b19d58ace06a6a7",
       "tables": 521,
-      "zip_crc32": "f6c94925"
+      "zip_crc32": "f6c94925",
+      "legacy_image_id": "ROMIMG:68d03f054d73e8e5",
+      "current_image_id": "ROMIMG:e17fe4648635a38a",
+      "current_image_id_status": "ADDED_TO_IMAGE_INDEX"
     },
     {
       "archive_member": "237109SA1B.dat",
@@ -3415,7 +3463,10 @@
       ],
       "stdout_sha256": "5f460aed31884478797aef0faa75c904ff28b865ccd3385e24423487e752d29d",
       "tables": 533,
-      "zip_crc32": "df2ebff3"
+      "zip_crc32": "df2ebff3",
+      "legacy_image_id": "ROMIMG:a5c9e25d16bb877b",
+      "current_image_id": "ROMIMG:699e541ac5ee219e",
+      "current_image_id_status": "ADDED_TO_IMAGE_INDEX"
     },
     {
       "archive_member": "237104ME7C.dat",
@@ -3601,7 +3652,10 @@
       ],
       "stdout_sha256": "e9736a592c07d9d478856bb7c79135b14af171aefccfab7ddf097439449556d9",
       "tables": 511,
-      "zip_crc32": "20bbe347"
+      "zip_crc32": "20bbe347",
+      "legacy_image_id": "ROMIMG:9a17a323da9066bb",
+      "current_image_id": "ROMIMG:5b255ef749638b4c",
+      "current_image_id_status": "ADDED_TO_IMAGE_INDEX"
     },
     {
       "archive_member": "237104ME3E.dat",
@@ -3779,14 +3833,19 @@
       ],
       "stdout_sha256": "28f7520a24b7d70ee0f5ca96bf235c829459741d11b18387bd6cf371052a0014",
       "tables": 511,
-      "zip_crc32": "cffdac7c"
+      "zip_crc32": "cffdac7c",
+      "legacy_image_id": "ROMIMG:95110b8bbdac63d5",
+      "current_image_id": "ROMIMG:83307bfa95e467dd",
+      "current_image_id_status": "ADDED_TO_IMAGE_INDEX"
     }
   ],
   "outputs": {
     "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.tsv": {
       "bytes": 38658,
       "sha256": "0bce23961e6c01b169cbf1b8d280365e67c5adb608c4dde433a0bbc507f8f354"
-    }
+    },
+    "index_delta_path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_INDEX_DELTA_2026-12-14.json",
+    "index_update_report_path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_INDEX_UPDATE_2026-12-14.md"
   },
   "python_version": "3.11.18 (main, Oct 26 2026, 02:48:29) [GCC 15.2.0]",
   "schema": "wo90276-dat-copy-reprocessing-v1",
@@ -3801,7 +3860,12 @@
     "new_scans_required": 18,
     "scan_failures": 0,
     "status": "COMPLETE_WITH_DECODED_IDENTITY_MISMATCHES_AND_FORMAT_EXCEPTION",
-    "unsupported_format_members": 1
+    "unsupported_format_members": 1,
+    "new_image_ids_promoted": 17,
+    "scan_source_rows_added": 18,
+    "structural_profile_rows_added": 17,
+    "identifier_links_added": 3,
+    "index_delta_applied": true
   },
   "tools": {
     "command_template": "python tools/nissan_sh705x_workbench.py scan <extracted-member.dat> --tsv <member.tables.tsv> --json <member.json> --catalogue <member.catalogue.json> --manifest <member.manifest.json>",
@@ -3811,5 +3875,28 @@
       "tools/sh7058_cross_rom_scanner.py": "40d4c8ecae964a794eda958a63d7a85dddda4a0e24096c1c1f95bafb299f5b39",
       "tools/sh705x_rom_loader.py": "70497b9607e476e3b3d7978bc0a56468311e6336cee2607393d2ea9b34a64d4c"
     }
+  },
+  "index_update": {
+    "delta_path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_INDEX_DELTA_2026-12-14.json",
+    "delta_blob_sha1": "f3f50cc56c277734dae1dc32570801309fcb3952",
+    "update_report_path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_INDEX_UPDATE_2026-12-14.md",
+    "update_report_blob_sha1": "1be6e0591d37228c7f82441ba341060518f4e7b8",
+    "added": {
+      "image_rows": 17,
+      "scan_source_rows": 18,
+      "structural_profile_rows": 17,
+      "identifier_links": 3
+    },
+    "current_counts": {
+      "image_rows": 11311,
+      "scan_source_rows": 15292,
+      "structural_profiles": 11311,
+      "identifier_links": 942
+    },
+    "existing_rows_overwritten": 0,
+    "historical_rows_retained": true,
+    "family_json_rebuilt": false,
+    "consolidated_full_geometry_export_rebuilt": false,
+    "reset_probe_limitation": "The workbench fingerprint reads generic reset PC/SP from offsets 0 and 4, and its IVT diversity helper begins at offset 0. This is not the SH7058 IVT2 at 0x20004; FFFFFFFF/FFFFFFFF is not a bootability conclusion."
   }
 }
