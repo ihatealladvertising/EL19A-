@@ -32,6 +32,14 @@
     {
       "path": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/EL19A_M4R_AXIS_CROSSWALK_V1.md",
       "blob_sha": "395668e4bbb15fa95fd0a45264701ac515af1b62"
+    },
+    {
+      "path": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_axis_catalogue_manifest_v1.json",
+      "blob_sha": "756a172447d6f3f79cd0afb41610c0f653c7e334"
+    },
+    {
+      "path": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/el19a_m4r_axis_crosswalk_manifest_v1.json",
+      "blob_sha": "bfbe669fb5d17557014c60f2c4ed9e1f1758b162"
     }
   ],
   "counts": {
@@ -65,7 +73,7 @@
     "physical_units_only_when_target_arithmetic_supports": true,
     "unresolved_producer_consumer_and_semantic_boundaries_preserved": true
   },
-  "graph_commit_sha": "29b79e0ed667fd7d61a05d44d8697725fabc31a2",
+  "graph_commit_sha": "8bc209e68e763467de436e24cc475503fe6f108c",
   "graph_bytes": 1839061,
   "graph_records": 2553,
   "graph_blob_sha": "618fcee7e687b2522cd5be07fceceadc7c076cb2",
@@ -109,5 +117,22 @@
     "uses_rom_axis_vector": 147,
     "declares_axis_pts": 6,
     "cross_arch_axis_candidate": 10
+  },
+  "m4r_crosswalk_summary": {
+    "target_axes_linked": 59,
+    "target_axes_with_ranked_candidates": 26,
+    "pair_rows": 33866,
+    "classification_counts": {
+      "AFFINE_NORMALIZED_SHAPE_EXACT_NONLINEAR": 8,
+      "CORRELATION_ONLY_WEAK": 137,
+      "DONOR_RAW_VECTOR_UNAVAILABLE": 1003,
+      "EXACT_RAW_VECTOR_COMPATIBLE_REPRESENTATION": 2,
+      "GENERIC_LINEAR_OR_MONOTONIC_SHAPE_ONLY": 103,
+      "NO_MATCH": 2378,
+      "POINT_COUNT_MISMATCH": 30235
+    },
+    "non_transfer_flags_all_false": true,
+    "graph_candidate_edges": 10,
+    "graph_donor_axis_nodes": 6
   }
 }
