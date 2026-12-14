@@ -1,6 +1,6 @@
 {
   "cross_rom_comparison_count": 7,
-  "git_commit": "4c761eb5fdab7167c5b062378ca5c3e82c4482a9",
+  "git_commit": "b2d9cf89401f4081c30f2d8ebb7f7ca5eb5456f7",
   "input_files": [
     {
       "path": "VERSA f501.bin",
