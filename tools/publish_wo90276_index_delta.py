@@ -35,14 +35,17 @@ def append_rows(path: Path, new_rows: list[dict], key_fields: tuple[str, ...]) -
     original = path.read_text(encoding="utf-8")
     header = original.splitlines()[0].split("\t")
     _, existing = read_tsv(path)
-    existing_keys = {tuple(row.get(k, "") for k in key_fields) for row in existing}
+    existing_by_key = {tuple(row.get(k, "") for k in key_fields): row for row in existing}
     additions = []
     for row in new_rows:
         key = tuple(str(row.get(k, "")) for k in key_fields)
-        if key in existing_keys:
-            raise RuntimeError(f"duplicate row in {path.name}: {key}")
-        existing_keys.add(key)
+        if key in existing_by_key:
+            current = existing_by_key[key]
+            if any(str(current.get(col, "")) != str(row.get(col, "")) for col in header):
+                raise RuntimeError(f"conflicting existing row in {path.name}: {key}")
+            continue
         additions.append("\t".join(str(row.get(col, "")).replace("\t", " ").replace("\r", " ").replace("\n", " ") for col in header))
+        existing_by_key[key] = row
     if additions:
         path.write_text(original.rstrip("\n") + "\n" + "\n".join(additions) + "\n", encoding="utf-8")
     return len(additions)
