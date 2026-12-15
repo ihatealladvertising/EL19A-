@@ -50,10 +50,9 @@
     "parser_symbols": 21718,
     "record_layout_declarations_raw": 8,
     "record_layout_duplicate_names": {},
-    "record_layout_raw_names_not_indexed": [
-      "REC_AXIS_UWORD"
-    ],
-    "record_layout_unique_names": 7,
+    "record_layout_index_method": "LOCAL_WHITESPACE_TOLERANT_RAW_DECLARATION_NORMALIZATION",
+    "record_layout_raw_names_not_indexed": [],
+    "record_layout_unique_names": 8,
     "symbols_by_kind": {
       "AXIS_PTS": 151,
       "CHARACTERISTIC": 4995,
@@ -82,8 +81,8 @@
   },
   "outputs": {
     "v4y713_a2l_relational_v1.jsonl.gz": {
-      "bytes": 835125,
-      "sha256": "004ba012ce9fd99687a911edb1089bbf04fe36094ab8e5d9a5482f8a80294bd4"
+      "bytes": 835085,
+      "sha256": "8e2fb8ca619d5ae55acba67d4855df7781fd2f7ad7b8bbce43310eb76d37d61c"
     },
     "v4y713_axis_descriptor_catalogue_v1.tsv.gz": {
       "bytes": 10364,
