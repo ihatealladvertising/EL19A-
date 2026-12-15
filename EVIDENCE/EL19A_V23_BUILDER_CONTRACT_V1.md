@@ -1,55 +1,52 @@
-# EL19A V23 Definition Builder Contract — Draft V1 (promotion gates blocked)
+# EL19A V23 Definition Builder Contract — V1 (WO90311 Gate Satisfied)
 
 **Work order:** WO90306  
-**Status:** Draft specification; not acceptance-complete  
+**Status:** Specification complete (`WO90311` CLOSED 2026-12-15; authorizes `WO90307` normalizer/ledger implementation only)  
 **Target:** VERSA f501.bin / FID 8CMCKRN5 / SH705822N  
 **Target SHA-256:** `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`  
 **Output boundary:** staging only; never write to `CALIBRATIONS/`.
 
-## 1. Gate status — do not finalize promotion/rejection policy yet
+## 1. Gate status — WO90311 prerequisite satisfied
 
-The actual V22 XML, manifest and reader-source JSON exist on `main`. Direct inspection confirms the XML contains 374 top-level table roots. The manifest pins the target ROM hash. The V22 reader-source JSON declares schema `sh705x-tunable-v22-reader-source-v1`.
+All required `WO90311` corrected V22 baseline pins and reconciliations are now published and verified (`CONTROL/WO90311.md` CLOSED 2026-12-15):
+- `CALIBRATIONS/EL19A_SH7058_tunable_v22.xml`: SHA-256 `82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553` (`374` roots, `384` child axes).
+- `CALIBRATIONS/EL19A_SH7058_tunable_v22_manifest.json`: SHA-256 `d6655c8344ac820fc8859de0777b0f3164b135868cf9f350511ce50ecfb089f4`.
+- `CALIBRATIONS/EL19A_SH7058_tunable_v22_reader_source.json`: SHA-256 `e307fa1e9b1d9997243ce1d86255099ec4e01ce88baf497a7211eebe0a572728` (`sh705x-tunable-v22-reader-source-v1`).
+- `EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv`: SHA-256 `33c5cd1a27dace7e1013024801c396ca353b66c6e4e7c33725031fef7eb5852d` (`758` rows = `374` roots + `384` direct child-axis elements: `47` `X Axis`, `156` `Y Axis`, `3` `Static X Axis`, `178` `Static Y Axis`; `203` addressed dynamic child axes, `181` `static_inline`). The historical `152` loader figure is preserved as legacy metadata only and is not substituted for `156` or `384`.
+- Direct-reader baseline (`EVIDENCE/EL19A_WO90311_DIRECT_READER_REGENERATION_V1.md`): reproducible replacement population is `2,072` grouped candidates (`2,070` unique bases: `55` root numeric / `2` axis numeric / `17` alias overlap / `1,998` not represented). The historical `2,066`-row raw artifact remains `UNRECOVERABLE_MISSING_ARTIFACT` and must never be conflated with either the `2,072` direct-reader set or the separate `2,739` `scalar_candidates` set (`77` root / `1` axis / `14` alias / `2,647` not represented).
+- CFG baseline (`EVIDENCE/EL19A_CFG_V22_ROLE_AUDIT_V2.json` and `EVIDENCE/EL19A_CFG_CANDIDATE_SCREENING_V2.tsv`): `589` observations covering `425` unique addresses (`289` `ROOT_MATCH`, `134` `AXIS_MATCH`, `1` `ROOT_ABSENT` at `0x0DAB6`, `1` `HOLD` at `0x0D8D6`), with both absent addresses retaining `candidate_table_status=NOT_ESTABLISHED` and `semantic_disposition=UNRESOLVED`.
 
-However, the corrected V2 inventory/reconciliation outputs required by WO90311 are not all present under their required names:
-- `EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv` — NOT FOUND.
-- `EVIDENCE/EL19A_DIRECT_READ_V22_RECONCILIATION_V2.tsv` — NOT FOUND.
-- The available Phase B–E report/manifest refer to `EL19A_DIRECT_READ_V22_ACTUAL_RECONCILIATION_V1.tsv` and a 2,739-row input, not the required original 2,066-candidate reconciliation.
-- The V2 release-pin report still records Phase A as PARTIAL_BLOCKED / V22 not found, despite later closeout text saying the V22 baseline was found.
-- Axis counts are inconsistent across artifacts: 384 XML child-axis declarations in the V22 closeout, 152 axes in the direct-read summary / CFG loader path, and a 434-axis M4R master-tree inventory. These are not interchangeable counts.
-
-Therefore this document defines the producer map, normalized record shape, provenance contract and staging outputs, but **does not freeze final promotion thresholds, final rejection rules, or a production-ready V23 builder contract**. Do not let WO90307 implement the builder until WO90311's missing/corrected V2 artifacts and axis-count reconciliation are supplied.
+Accordingly, this contract now freezes the final structural normalization, safety invariants, and promotion/rejection gates below, authorizing **only** `WO90307` (minimal candidate normalizer + ledger writer) and `WO90308` (safety/determinism unit tests). RomRaider preview XML serialization remains reserved for `WO90309` and independent audit for `WO90310`.
 
 ## 2. Producer schema map
 
 | Producer | Current source shape | Useful fields | Limitations / treatment |
 |---|---|---|---|
 | Target ROM identity | V22 manifest JSON + target ROM | target SHA-256, size, FID, processor, endian | Mandatory identity pin; no fallback ROM |
-| V22 definition | RomRaider XML | top-level table roots, nested X/Y axes, storage address/type/endian/dimensions/scalings | Baseline membership must come from corrected V2 inventory, not ad-hoc Release 1/V7 joins |
-| V22 reader source | `sh705x-tunable-v22-reader-source-v1` JSON | normalized_observations, reader_id, call_pc, helper, axis addresses/order, basis | Inherited V21 observations and appended V22 observations must retain source provenance |
-| Context-aware scan catalogue | `catalogue.json` | candidates, axes, observations, helpers, implicit_grids, leads, target_identity, manifest | Static register windows are candidates; do not infer full CFG/dataflow from them |
-| Evidence dossier | `evidence_dossier.json` | candidate_evidence, conflicts, corpus_lead_reconciliation, sources, stages, warnings, unresolved_observations | Donor policy and per-row proof flags must be retained |
-| Scan export | `scan_export.json` | calls, helpers, tables, layout, xml_comparison | Per-call evidence; helper/call relationships may be partial |
-| Direct-read reconciliation | TSV, columns include address, classification, evidence_class, in_v22_root, in_v22_axis, v22_name/type, alias_overlap | Direct-read candidate membership and alias relationships | Current V1 output uses 2,739 rows; original 2,066-candidate reconciliation still needs separate reconciliation |
-| CFG address reconciliation | TSV: address, classification, root/axis flags, V22 membership, V22 object identity, helper, call PC, dimensions, element type | Per-address target CFG join | Do not conflate unique addresses with call events |
-| CFG query/context sweep | TSV: addr_type, address, call_pc, helper, helper_kind, dimensions, element type, axis addresses | Query/call candidate context | Query source, signedness, sink and semantic interpretation require separate target proof |
-| Corpus payload join | 292-row TSV: role, address, byte extent, source metadata, payload SHA-256, join status/targets, evidence flags | Exact target payload/extent corroboration and exception handling | Every donor row remains donor evidence; is_target_proof=false |
-| M4R absence quarantine | 109-row TSV | M4R root geometry, target raw diversity, evidence tier, Findings, weak donor leads | Relational leads only; M4R semantics cannot set target proof |
+| V22 definition & inventory | `EL19A_SH7058_tunable_v22.xml` + `EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv` | `758` rows (`374` roots, `384` child axes), `address_space`, dimensions, storage type, endian, scalings | Baseline membership must come from `EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv`, never ad-hoc Release 1/V7 joins |
+| V22 reader source | `sh705x-tunable-v22-reader-source-v1` JSON | `normalized_observations`, `reader_id`, `call_pc`, `helper`, axis addresses/order, `basis` | Inherited V21 observations and appended V22 observations must retain source provenance |
+| Context-aware scan catalogue | `catalogue.json` (`sh705x_discovery_v2.py` or `context_aware_scantool.py`) | `candidates` (`293`/`376`), `scalar_candidates` (`2,739`), `axes`, `observations`, `helpers`, `implicit_grids`, `target_identity`, `manifest` | Static register windows are candidates; do not infer full CFG/dataflow from them |
+| Evidence dossier | `evidence_dossier.json` (`context_aware_scantool.py`) | `candidate_evidence`, `conflicts`, `corpus_lead_reconciliation`, `reader_trace_reconciliation`, `direct_reader_audit`, `warnings` | Donor policy and per-row proof flags must be retained (`is_target_proof=false`) |
+| Scan export | `scan_export.json` (`context_aware_scantool.py`) | `calls`, `helpers`, `tables`, `layout`, `xml_comparison` | Per-call evidence; helper/call relationships may be partial |
+| Direct-reader discovery & reconciliation | `EL19A_DIRECT_ROM_READ_DISCOVERY_V1.json` + `direct_reader_v22_reconciliation.tsv` (`el19a-direct-reader-v22-numeric-reconciliation-v1`) | `2,072` candidate rows (`2,070` unique bases), `discovery_class`, `width`, `resolved_read_count`, `classification`, `coordinate_join_status` | `coordinate_join_status=NUMERIC_ONLY_UNVERIFIED`; `extent_status=NOT_PROVEN`; keep `0x12E38`/`0x12E44` multi-width rows distinct; do not conflate with `2,739` scalars |
+| Scalar reconciliation | `scalar_v22_reconciliation.tsv` / `EL19A_DIRECT_READ_V22_ACTUAL_RECONCILIATION_V1.tsv` | `2,739` rows, `classification` (`77` root / `1` axis / `14` alias / `2,647` absent), `ref_count` | Distinct population from direct-reader (`2,072`); `NOT_REPRESENTED` is not proof of code constant |
+| CFG address reconciliation | `EL19A_CFG_V22_ACTUAL_ADDRESS_RECONCILIATION_V1.tsv` + `EL19A_CFG_CANDIDATE_SCREENING_V2.tsv` | `425` unique addresses (`289` root, `134` axis, `1` `ROOT_ABSENT`, `1` `HOLD`), width-aware `distinct_element_values` | Do not conflate unique addresses with `589` call rows; `0x0D8D6`/`0x0DAB6` extents remain unverified |
+| CFG query/context sweep | `EL19A_CFG_1074_CONTEXT_SWEEP_V2_ACTUAL_V22.tsv` | `589` rows (`addr_type`, `address`, `call_pc`, `helper`, `helper_kind`, dimensions, element type, axis addresses) | Query source, signedness, sink and semantic interpretation require separate target proof |
+| Corpus payload join | `EL19A_CORPUS_LEADS_SCANNER_JOIN_V2.tsv` (`292` rows) | role, address, byte extent, source metadata, payload SHA-256, join status/targets, evidence flags | Exact target payload/extent corroboration; every donor row retains `is_target_proof=false` |
+| M4R absence quarantine | `EL19A_M4R_V22_ABSENT_QUARANTINE_V1.tsv` (`109` rows) | M4R root geometry, target raw diversity, evidence tier, `Findings`, weak donor leads | Relational leads only; M4R semantics cannot set target proof |
 
-### Minimum input set for any future builder run
+### Minimum input set for a V23 normalizer / builder run
 
 Required:
-1. Exact target ROM with the V22 manifest SHA-256.
-2. Actual V22 XML and its manifest.
-3. V22 reader-source JSON.
-4. Corrected V2 root/axis inventory and V2 direct-read reconciliation.
-5. Corrected V2 CFG address/query/sink reconciliation outputs.
-6. Scanner catalogue, dossier and scan export, each with a run manifest and source hashes.
+1. Exact target ROM (`VERSA f501.bin`, SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`).
+2. Actual V22 XML (`CALIBRATIONS/EL19A_SH7058_tunable_v22.xml`), manifest, reader-source JSON, and `EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv` (verified against expected SHA-256s).
+3. At least one supported candidate discovery/reconciliation input with matching schema and ROM identity (e.g., `catalogue.json` / `scan_export.json` / `evidence_dossier.json`, `scalar_v22_reconciliation.tsv`, `direct_reader_v22_reconciliation.tsv`, `EL19A_CFG_V22_ACTUAL_ADDRESS_RECONCILIATION_V1.tsv`, `EL19A_CFG_1074_CONTEXT_SWEEP_V2_ACTUAL_V22.tsv`, `EL19A_CFG_CANDIDATE_SCREENING_V2.tsv`). Missing or schema-mismatched explicit inputs must fail closed.
 
 Optional:
-- M4R A2L/master-tree records, V6/CF48D anchors, Juke/EL13A/8W83B and wider corpus payload joins.
-- Optional sources may add donor correlations, but cannot satisfy target-proof fields.
+- M4R A2L/master-tree quarantine (`EL19A_M4R_V22_ABSENT_QUARANTINE_V1.tsv`), PID audits (`WO90302`/`WO90303`), `EL19A_CORPUS_LEADS_SCANNER_JOIN_V2.tsv`, and reader-trace JSONs (`EVIDENCE/READER_TRACE_V0_2/`).
+- Optional sources may add donor correlations or target-trace attachments, but donor records can never satisfy `is_target_proof`.
 
-If a required source is missing, mismatched, stale, or unpinned, the run must stop before emitting an ordinary tunable object. Do not substitute Release 1, V7, V21, a prior scan, or the M4R master tree for the corrected V22 inventory.
+If a required baseline file is missing, hash-mismatched, or fails schema validation, the run must stop cleanly (fail closed) before writing staging ledgers or preview outputs. Do not substitute Release 1, V7, V21, stale V1 baseline comparisons, or the M4R master tree for the pinned V22 inventory.
 
 ## 3. Normalized candidate record
 
@@ -123,7 +120,26 @@ Hard invariants that may be implemented now:
 7. A target candidate with unresolved query, branch, axis or sink context remains raw/provisional.
 8. All sources, row IDs, call PCs and hashes are retained in provenance.
 
-**Final promotion/rejection thresholds remain BLOCKED** until the corrected V2 inventory and reconciliations are published and their counts/identity are reconciled. The above are safety invariants, not a substitute for the missing final gate.
+### Final promotion and rejection gates (`WO90311` closeout-enabled)
+
+1. **Gate 0 — Input & Schema Integrity (Hard Stop):** Target ROM, V22 XML, V22 manifest, V22 inventory TSV, and explicit producer files must match required hashes and schemas; unknown/unsupported schemas or missing baseline inputs terminate the run with non-zero status and emit no ledgers or preview outputs.
+2. **Gate 1 — V22 Immutability & Existing Coverage Preservation:** Candidates matching an existing V22 root (`374`) or addressed axis (`203` / `384`) carry explicit V22 membership provenance. Any audited V22 discrepancy (e.g., `0x0C0D6` swapped X/Y `0x0FBF0`/`0x0FB02` axis-scaling evidence vs `WO90301`) is recorded as an explicit review/conflict entry rather than silently mutating V22 or promoting unverified corrections.
+3. **Gate 2 — Promotion Gate (`PROMOTION_PENDING_GATE` vs quarantine/hold):**
+   A candidate may enter `PROMOTION_PENDING_GATE` (eligible for candidate table serialization in `WO90309` staging preview after `WO90307`/`WO90308`) **only** when **all** of the following hold:
+   - `evidence.class == "target_verified"` and `evidence.is_target_proof == true`;
+   - `object.extent.bounds_status == "IN_BOUNDS"` with proven `byte_length > 0` and non-`UNKNOWN` `geometry.object_type`;
+   - `quarantine.active == false` and no active geometry/overlap conflict at the same ROM extent;
+   - every linked axis has `status == "VERIFIED"` (or `source_class == "implicit_grid"` proven for that helper);
+   - at least one `query_context` entry has `query_status == "TARGET_TRACED"` and `sink_status == "TRACED"` (unless documented as a verified target structural constant-consumer case).
+   Promotion threshold for physical names/units (`physical_units_or_conversions_promoted == true`): additionally requires target-side scaling/conversion arithmetic and LST/trace provenance (`WO90302`/`WO90303`/`WO90232` style closure); never satisfied by donor strings or COMPU_METHODs.
+4. **Gate 3 — Mandatory Hold / Quarantine / Rejection Routing (No Silent Drops):**
+   - `QUARANTINED_DONOR_ONLY`: donor-only or M4R-only or cross-architecture lead (`is_target_proof == false`), including `EL19A_M4R_V22_ABSENT_QUARANTINE_V1.tsv` rows lacking target proof.
+   - `HOLD_EXTENT_UNVERIFIED`: `bounds_status in ("NOT_PROVEN", "OUT_OF_BOUNDS")` (covers all `2,072` raw direct-reader bases, `0x0D8D6`, `0x0DAB6`, and `2,647` unrepresented scalars until separately closed with proven extent).
+   - `HOLD_GEOMETRY_CONFLICT`: conflicting widths/extents at the same base address (e.g., `0x12E38`, `0x12E44` multi-width direct-reader candidates or `CONFLICT` bounds).
+   - `HOLD_QUERY_UNRESOLVED` / `STAGING_RAW`: extent/geometry structurally proven (`IN_BOUNDS`) from SH7058-native helper calls, but caller query/sink or physical units remain unresolved.
+   - `CONSTANT_PAYLOAD_REVIEW`: flat/constant payload over proven or bounded extent awaiting consumer verification; never auto-classified `NON_TUNABLE`/`UNUSED`.
+   - `REJECTED_WITH_TARGET_PROOF`: permitted **only** when target control-flow/dataflow explicitly proves non-calibration use (e.g., pointer/code-constant/dead-data rejection with cited caller PC).
+   - Every candidate processed must appear in **either** `promotion_ledger.tsv` (`PROMOTION_PENDING_GATE`) **or** `rejection_quarantine_ledger.tsv` (all other dispositions), so ledger totals equal normalized `candidate_records.jsonl` rows (`0` silent drops).
 
 ## 5. Deterministic staging outputs
 
@@ -147,31 +163,28 @@ Requirements:
 - Re-running with identical inputs and code must produce byte-identical outputs, excluding timestamps from deterministic payloads or storing timestamps outside the hashed deterministic manifest.
 - The preview XML must carry an unmistakable staging identifier and must not be described as tune-ready.
 
-## 6. Unresolved prerequisites before WO90307
+## 6. Resolution of prior WO90311 prerequisites
 
-1. Publish the actual corrected V2 root/axis inventory at the required path.
-2. Publish the corrected V2 direct-read reconciliation that explicitly reconciles the original 2,066-candidate dataset with the later 2,739-candidate dataset.
-3. Resolve the 152-vs-384 axis count discrepancy by defining the counting convention and reporting both only if they represent different populations.
-4. Resolve the conflict between the WO90311 Phase A PARTIAL_BLOCKED pin artifact and the later COMPLETE execution summary.
-5. Reconcile WO90311's hash labels and source identities before treating the V2 package as immutable.
-
-Until these are resolved, V23 can be specified structurally but must not be implemented as an auto-promoting builder.
+All five prerequisites previously listed here are now resolved (`CONTROL/WO90311.md` CLOSED 2026-12-15):
+1. Corrected V2 root/axis inventory is published and CI-verified at `EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv` (`758` rows).
+2. Direct-reader reconciliation is regenerated and hash-pinned (`2,072` replacement baseline in `out/el19a-repro/direct-reader/direct_reader_v22_reconciliation.tsv`; distinct `2,739` scalar reconciliation in `scalar_v22_reconciliation.tsv` / `EL19A_DIRECT_READ_V22_ACTUAL_RECONCILIATION_V1.tsv`; historical `2,066` figure formally documented as `UNRECOVERABLE_MISSING_ARTIFACT` without blocking V23 progress).
+3. The `152` vs `203` vs `384` axis-count discrepancy is reconciled (`152` historical loader figure vs `203` non-static addressed X/Y children vs `384` total direct child-axis elements including `181` static axes).
+4. V22 release-pin discrepancy is closed (`EL19A_V22_RELEASE_PIN_V2.md` & manifest aligned to actual V22 XML bytes).
+5. `WO90311` hash labels and source identities are audited (`EL19A_WO90311_DIRECT_READER_REGENERATION_V1.md`, `EL19A_CFG_V22_ROLE_AUDIT_V2.json`, `EL19A_CFG_CANDIDATE_SCREENING_V2.tsv`).
 
 ## 7. Source files reviewed
 
 - `CONTROL/WO90306.md`, `CONTROL/WO90311.md`, `CONTROL/WO90296.md`, `CONTROL/WO90298.md`, `CONTROL/WO90300.md`.
 - `CALIBRATIONS/EL19A_SH7058_tunable_v22.xml`, `EL19A_SH7058_tunable_v22_manifest.json`, `EL19A_SH7058_tunable_v22_reader_source.json`.
-- `EVIDENCE/EL19A_V22_RELEASE_PIN_V2.md` and companion manifest.
-- `EVIDENCE/EL19A_WO90311_PHASE_B_E_RECONCILIATION_V1.md` and companion manifest.
-- `EVIDENCE/EL19A_DIRECT_READ_V22_ACTUAL_RECONCILIATION_V1.tsv` and summary.
-- `EVIDENCE/EL19A_CFG_1074_CONTEXT_SWEEP_V2_ACTUAL_V22.tsv`.
-- `EVIDENCE/EL19A_CFG_V22_ACTUAL_ADDRESS_RECONCILIATION_V1.tsv`.
-- `EVIDENCE/EL19A_CFG_CANDIDATE_QUARANTINE_V2_ACTUAL_V22.tsv`.
-- `EVIDENCE/EL19A_V22_NAMED_AXIS_AUDIT_V1.tsv` and report.
-- `EVIDENCE/EL19A_CORPUS_LEADS_SCANNER_JOIN_V2.tsv`.
-- `EVIDENCE/EL19A_M4R_V22_ABSENT_QUARANTINE_V1.tsv`.
+- `EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv`, `EVIDENCE/EL19A_V22_RELEASE_PIN_V2.md` and companion manifest.
+- `EVIDENCE/EL19A_WO90311_DIRECT_READER_REGENERATION_V1.md`, `EVIDENCE/EL19A_WO90311_PHASE_B_E_RECONCILIATION_V1.md`.
+- `EVIDENCE/EL19A_DIRECT_READ_V22_ACTUAL_RECONCILIATION_V1.tsv` and summary, `EVIDENCE/EL19A_DIRECT_READ_TRIAGE_SLICE_01_V2.tsv`.
+- `EVIDENCE/EL19A_CFG_1074_CONTEXT_SWEEP_V2_ACTUAL_V22.tsv`, `EVIDENCE/EL19A_CFG_V22_ACTUAL_ADDRESS_RECONCILIATION_V1.tsv`.
+- `EVIDENCE/EL19A_CFG_V22_ROLE_AUDIT_V2.json`, `EVIDENCE/EL19A_CFG_CANDIDATE_SCREENING_V2.tsv`, `EVIDENCE/EL19A_CFG_CANDIDATE_QUARANTINE_V2_ACTUAL_V22.tsv`.
+- `EVIDENCE/EL19A_V22_NAMED_AXIS_AUDIT_V1.tsv` and report, `EVIDENCE/EL19A_CORPUS_LEADS_SCANNER_JOIN_V2.tsv`, `EVIDENCE/EL19A_M4R_V22_ABSENT_QUARANTINE_V1.tsv`.
+- `EVIDENCE/EL19A_V23_CANDIDATE_SCHEMA_V1.json`.
 
 ## 8. Status and stop boundary
 
-This is a draft producer/schema/staging contract. It does not authorize builder implementation, XML generation, promotion, rejection or release. WO90306 remains IN_PROGRESS pending the corrected V2 artifacts and axis-count reconciliation. WO90307 must remain blocked until WO90306 is acceptance-complete.
+This specification is **acceptance-complete** under `WO90306`. It authorizes **`WO90307`** (minimal candidate normalizer and deterministic ledger writer) and **`WO90308`** (safety and determinism tests). RomRaider XML generation (`WO90309`) and independent preview audit (`WO90310`) remain separately gated and require staging-only paths outside `CALIBRATIONS/`.
 
