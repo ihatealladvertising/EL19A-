@@ -428,7 +428,7 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, out_dir: Path) -> d
             "axis_descriptors_total": len(axis_catalogue),
             "fixed_axis_descriptors": sum(x.get("axis_attribute") == "FIX_AXIS" for x in axis_catalogue),
             "fixed_axis_vectors_decoded": sum(bool(x.get("fixed_axis_mode")) for x in axis_catalogue),
-            "fixed_axis_vectors_with_inverse_affine_conversion": sum(bool(x.get("raw_to_physical_formula")) for x in axis_catalogue),
+            "fixed_axis_vectors_with_inverse_affine_conversion": sum(x.get("axis_attribute") == "FIX_AXIS" and bool(x.get("raw_to_physical_formula")) for x in axis_catalogue),
             "fixed_axis_rpm_vectors": len(rpm_axes),
             "fixed_axis_coolant_temperature_vectors": len(coolant_axes),
             "fixed_axis_vectors_point_count_mismatch": sum(x.get("fixed_axis_count_matches_max_points") is False for x in axis_catalogue),
