@@ -100,6 +100,11 @@ jobs:
           run = json.loads(summary_path.read_text(encoding="utf-8"))
           idx = run["index_summary"]
           export = idx["full_geometry_table_objects"]
+          print(json.dumps({
+              "full_geometry_unique_images": export.get("unique_images"),
+              "profile_full_geometry_images": idx.get("image_profile_full_geometry"),
+              "full_geometry_rows": export.get("rows"),
+          }, sort_keys=True))
           digest = hashlib.sha256(full_path.read_bytes()).hexdigest()
           assert export["schema"] == "nissan-rom-full-geometry-table-objects-v1", export
           assert export["sha256"] == digest, (export.get("sha256"), digest)
@@ -157,6 +162,7 @@ jobs:
           }, indent=2, sort_keys=True))
           PY
       - name: Retain the complete Stage 1 + Stage 3 evidence batch
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: nissan-rom-family-index-stage3
