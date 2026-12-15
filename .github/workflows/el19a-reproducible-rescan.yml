@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/el19a-reproducible-rescan.yml"
+      - "tools/el19a_cfg_context_and_direct_sweep.py"
+      - "tests/test_el19a_cfg_context_and_direct_sweep.py"
 
 permissions:
   contents: read
@@ -54,6 +56,9 @@ jobs:
               print("PRESENT", name, hashlib.sha256(Path(name).read_bytes()).hexdigest())
           PY
           python -m py_compile tools/sh705x_discovery_v2.py tools/el19a_cfg_context_and_direct_sweep.py lib/romtool/processors/sh705x_direct.py
+
+      - name: Run direct-reader reconciliation regression tests
+        run: python -m unittest -v tests.test_el19a_cfg_context_and_direct_sweep
 
       - name: Rebuild target SH7058 catalogue and scalar population
         run: |
