@@ -1,85 +1,1090 @@
 {
-  "wo_id": "WO90288",
-  "title": "Reprogramming corpus DAT relationship discovery and CF48D donor search",
-  "status": "IN_PROGRESS",
-  "phase": "0",
-  "execution_mode": "LOCAL_READ_ONLY_CORPUS_DISCOVERY",
-  "root": "E:\\Nissan Consult\\ReproProgramming",
-  "deliverable_root": "E:\\Nissan Consult\\ReproProgramming\\EVIDENCE\\REPROGRAMMING_CORPUS_DISCOVERY",
-  "inputs": {
-    "list_txt": {
-      "path": "E:\\Nissan Consult\\ReproProgramming\\list.txt",
-      "note": "NO user-supplied list.txt was present in the local reproprogramming directory. list.txt was generated from a full recursive file enumeration of the local root (excluding .git) as the reproducible Phase 0 snapshot. It is treated as immutable and must not be edited.",
-      "bytes": 591175,
-      "sha256": "0c4f1f639bdeca0013a7b1b6dae91a991f345ea2f445fa029d3544099065a679",
-      "line_count": 22435,
-      "encoding": "UTF-8 (no BOM)",
-      "format": "one relative path per line",
-      "exclusions": [ ".git" ],
-      "generated_at_utc": "2026-12-15T13:22:00Z"
-    }
-  },
-  "repository_baselines_confirmed": {
-    "tools/nissan_rom_family_index.md": true,
-    "EVIDENCE/CF48D.xml": true,
-    "EVIDENCE/NISSAN_ROM_FAMILY_INDEX": true,
-    "CF48D_identity": {
-      "xmlid": "CF48D",
-      "caseid": "6GIZ7N4",
-      "ecuid": "1CF48D",
-      "memmodel": "SH7058",
-      "year": 2006,
-      "market": "USDM",
-      "make": "Nissan",
-      "model": "350Z",
-      "submodel": "Touring",
-      "transmission": "AT",
-      "filesize": "1024kb"
-    }
-  },
-  "staged_phase3_inputs": {
-    "cf48d_search_anchors": {
-      "note": "Beam CF48D_SEARCH_ANCHORS.md + CF48D_SEARCH_ANCHORS.tsv (43 source-grounded token rows, six columns) recorded as read-only search inputs for Phase 3. No ReproProgramming scan performed yet. Tokens preserved with exact classifications; CF48D and 1CF48D searched as separate exact identifiers. DAT decode and equivalence claims deferred until Phase 3+."
-    }
-  },
-  "guardrails": [
-    "read-only investigation of all original local files and repository source artifacts",
-    "no source file modification, rename, move, recompress or delete",
-    "no calibration semantic/physical-unit/axis/map-name/tune-value/XML promotion",
-    "no donor image called CF48D-equivalent on application metadata or structural similarity alone",
-    "new scripts isolated to deliverable area or scratch directory",
-    "no upload of the full local corpus to the repository"
-  ],
-  "phase_results": {
-    "phase1": {
-      "status": "COMPLETE",
-      "entries_in_list_txt": 22435,
-      "inventory_rows_written": 22435,
-      "directories": 168,
-      "files": 22267,
-      "inaccessible_or_missing": 0,
-      "duplicate_paths_in_listing": 0,
-      "duplicate_filenames_across_dirs": 184,
-      "in_list_not_on_filesystem": 0,
-      "on_filesystem_not_in_list": 4,
-      "inventory_tsv": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_file_inventory.tsv",
-      "checkpoint": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/scratch/phase1_checkpoint.json"
-    },
-    "phase2": {
-      "status": "COMPLETE",
-      "readable_source_register": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_readable_source_register.tsv",
-      "metadata_records": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_metadata_records.tsv.gz",
-      "entries_in_list_txt": 22435,
-      "readable_files": 5809,
-      "binary_files": 16458,
-      "unreadable_files": 0,
-      "duplicate_basename_groups": 184,
-      "record_extraction_files": 5805,
-      "total_metadata_records": 5201014,
-      "register_sha256": "65A6C3BDF9EDED2DA736B1F0BD88503F0A554AEC5C172D2BD672A680FC128414",
-      "register_bytes": 6095751,
-      "records_sha256": "41A72D02E0E676A3700E620D6F62564E94C1CD37E6603AE72343D073B92CA708",
-      "records_bytes": 156707037
-    }
+ "wo_id": "WO90288",
+ "title": "Reprogramming corpus DAT relationship discovery and CF48D donor search",
+ "status": "IN_PROGRESS",
+ "phase": "0",
+ "execution_mode": "LOCAL_READ_ONLY_CORPUS_DISCOVERY",
+ "root": "E:\\Nissan Consult\\ReproProgramming",
+ "deliverable_root": "E:\\Nissan Consult\\ReproProgramming\\EVIDENCE\\REPROGRAMMING_CORPUS_DISCOVERY",
+ "inputs": {
+  "list_txt": {
+   "path": "E:\\Nissan Consult\\ReproProgramming\\list.txt",
+   "note": "NO user-supplied list.txt was present in the local reproprogramming directory. list.txt was generated from a full recursive file enumeration of the local root (excluding .git) as the reproducible Phase 0 snapshot. It is treated as immutable and must not be edited.",
+   "bytes": 591175,
+   "sha256": "0c4f1f639bdeca0013a7b1b6dae91a991f345ea2f445fa029d3544099065a679",
+   "line_count": 22435,
+   "encoding": "UTF-8 (no BOM)",
+   "format": "one relative path per line",
+   "exclusions": [
+    ".git"
+   ],
+   "generated_at_utc": "2026-12-15T13:22:00Z"
   }
+ },
+ "repository_baselines_confirmed": {
+  "tools/nissan_rom_family_index.md": true,
+  "EVIDENCE/CF48D.xml": true,
+  "EVIDENCE/NISSAN_ROM_FAMILY_INDEX": true,
+  "CF48D_identity": {
+   "xmlid": "CF48D",
+   "caseid": "6GIZ7N4",
+   "ecuid": "1CF48D",
+   "memmodel": "SH7058",
+   "year": 2006,
+   "market": "USDM",
+   "make": "Nissan",
+   "model": "350Z",
+   "submodel": "Touring",
+   "transmission": "AT",
+   "filesize": "1024kb"
+  }
+ },
+ "staged_phase3_inputs": {
+  "cf48d_search_anchors": {
+   "note": "Beam CF48D_SEARCH_ANCHORS.md + CF48D_SEARCH_ANCHORS.tsv (43 source-grounded token rows, six columns) recorded as read-only search inputs for Phase 3. No ReproProgramming scan performed yet. Tokens preserved with exact classifications; CF48D and 1CF48D searched as separate exact identifiers. DAT decode and equivalence claims deferred until Phase 3+."
+  }
+ },
+ "guardrails": [
+  "read-only investigation of all original local files and repository source artifacts",
+  "no source file modification, rename, move, recompress or delete",
+  "no calibration semantic/physical-unit/axis/map-name/tune-value/XML promotion",
+  "no donor image called CF48D-equivalent on application metadata or structural similarity alone",
+  "new scripts isolated to deliverable area or scratch directory",
+  "no upload of the full local corpus to the repository"
+ ],
+ "phase_results": {
+  "phase1": {
+   "status": "COMPLETE",
+   "entries_in_list_txt": 22435,
+   "inventory_rows_written": 22435,
+   "directories": 168,
+   "files": 22267,
+   "inaccessible_or_missing": 0,
+   "duplicate_paths_in_listing": 0,
+   "duplicate_filenames_across_dirs": 184,
+   "in_list_not_on_filesystem": 0,
+   "on_filesystem_not_in_list": 4,
+   "inventory_tsv": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_file_inventory.tsv",
+   "checkpoint": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/scratch/phase1_checkpoint.json"
+  },
+  "phase2": {
+   "status": "COMPLETE",
+   "readable_source_register": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_readable_source_register.tsv",
+   "metadata_records": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_metadata_records.tsv.gz",
+   "entries_in_list_txt": 22435,
+   "readable_files": 5809,
+   "binary_files": 16458,
+   "unreadable_files": 0,
+   "duplicate_basename_groups": 184,
+   "record_extraction_files": 5805,
+   "total_metadata_records": 5201014,
+   "register_sha256": "65A6C3BDF9EDED2DA736B1F0BD88503F0A554AEC5C172D2BD672A680FC128414",
+   "register_bytes": 6095751,
+   "records_sha256": "41A72D02E0E676A3700E620D6F62564E94C1CD37E6603AE72343D073B92CA708",
+   "records_bytes": 156707037
+  }
+ },
+ "phase345": {
+  "wo_id": "WO90288",
+  "phase": "3-5",
+  "status": "OPEN",
+  "started_utc": "2026-12-15T17:22:42.804433+00:00",
+  "finished_utc": "2026-12-15T17:36:54.650355+00:00",
+  "base_commit_before_phase345_publication": "03abbdfb0503cee555c763f3d0979bfdd557d6b3",
+  "base_commit_short": "03abbdfb",
+  "phase1_phase2_repeated": false,
+  "corpus_verification": {
+   "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_metadata_records.tsv.gz",
+   "sha256_expected_from_phase2_manifest": "41A72D02E0E676A3700E620D6F62564E94C1CD37E6603AE72343D073B92CA708",
+   "sha256_actual": "41A72D02E0E676A3700E620D6F62564E94C1CD37E6603AE72343D073B92CA708",
+   "sha256_match": true,
+   "compressed_bytes": 156707037,
+   "uncompressed_bytes_including_header": 2380066043,
+   "records_searched": 5201014,
+   "records_expected": 5201014,
+   "records_match": true,
+   "header": "source_path\trel_path\tsource_sha256\trow_number\theaders\traw_values\tmalformed\ttruncated\textraction_error\tnote"
+  },
+  "inputs": [
+   {
+    "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_metadata_records.tsv.gz",
+    "exists": true,
+    "bytes": 156707037,
+    "sha256": "41A72D02E0E676A3700E620D6F62564E94C1CD37E6603AE72343D073B92CA708"
+   },
+   {
+    "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_readable_source_register.tsv",
+    "exists": true,
+    "bytes": 6095751,
+    "sha256": "65A6C3BDF9EDED2DA736B1F0BD88503F0A554AEC5C172D2BD672A680FC128414"
+   },
+   {
+    "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_file_inventory.tsv",
+    "exists": true,
+    "bytes": 5057821,
+    "sha256": "FA54A7B65D2CC4B453311068743EBCECCBBE57CC281D6A91368AA46918058E4A"
+   },
+   {
+    "path": "CF48D_SEARCH_ANCHORS.tsv",
+    "exists": true,
+    "bytes": 5308,
+    "sha256": "A5F75B75ED5FC62A0189BD662DDCE96FC520106639AFBE298C53A5AEC25827AB"
+   },
+   {
+    "path": "EVIDENCE/CF48D.bin",
+    "exists": true,
+    "bytes": 1048576,
+    "sha256": "FCEAE3E61F6517B1EB287C4938984498BFA5164688C3985D98BAEEAAF52B04F1"
+   },
+   {
+    "path": "EVIDENCE/CF48D.xml",
+    "exists": true,
+    "bytes": 17805,
+    "sha256": "7797437D5F86C0D45699E6EC51D802020E1E78BA96FC0C770E4413B7869994B2"
+   },
+   {
+    "path": "tools/sh705x_rom_loader.py",
+    "exists": true,
+    "bytes": 32027,
+    "sha256": "48854F7C949FF40E3739F6B66B7455C770A1C08AF8F3214AEE0223242B2A798A"
+   },
+   {
+    "path": "tools/nissan_sh705x_workbench.py",
+    "exists": true,
+    "bytes": 97572,
+    "sha256": "3FB4C03E6697C7F4C0CC2931BB423A8465AF9EF0A20194B97B7E062D2DB222E6"
+   },
+   {
+    "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_scan_sources.tsv",
+    "exists": true,
+    "bytes": 5621046,
+    "sha256": "1619F4244E46CDAD9E495CD49C6F8863D121DDDBBEF69336FEDB6C429081B9C2"
+   },
+   {
+    "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_image_index.tsv",
+    "exists": true,
+    "bytes": 2109177,
+    "sha256": "420825606C85EE110746F5FE6036839F91C56D3EEE78AF68DD1404FB83FAF2B4"
+   },
+   {
+    "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_master_rom_code_index.tsv",
+    "exists": true,
+    "bytes": 806500,
+    "sha256": "F3F433AE600E66CF4252585D16B9A53E7962DDC2AA7E6F7E87B62D6E1757531C"
+   },
+   {
+    "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/SH7058_BIN_ROM_INVENTORY_2026-12-02.tsv",
+    "exists": true,
+    "bytes": 24748,
+    "sha256": "401342AB31083780E446F234B41537A49BB72A2E3744529FEF7E6C3DA6D2AA02"
+   },
+   {
+    "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/SH7058_DAT_ARCHIVE_INVENTORY_2026-12-02.tsv",
+    "exists": true,
+    "bytes": 257036,
+    "sha256": "62E9A47200DB69769DF10279209DB9BD486C46FFDBD53128E5A44C21C925D915"
+   },
+   {
+    "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.tsv",
+    "exists": true,
+    "bytes": 39236,
+    "sha256": "6E7ABBA65B7999C06D185E11FEB7D27049E4E18282B72D697E114294C39E6CFE"
+   },
+   {
+    "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/SH7058_ECU_IDENTIFIER_CANDIDATES_2026-12-02.tsv",
+    "exists": true,
+    "bytes": 287424,
+    "sha256": "2FD0AE3806B85B45C5B8872027E706D410DF9EDB404D16DE7A5810157D71BB4A"
+   },
+   {
+    "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_identifier_links.tsv",
+    "exists": true,
+    "bytes": 193002,
+    "sha256": "928E33A89512AA77577407BBAC4209040D1E33BBE24B01DAC73B9493AF7EEC8C"
+   }
+  ],
+  "scripts": [
+   {
+    "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/scratch/phase345_fullcorpus_search.py",
+    "version": "1.0.2",
+    "sha256": "481F2B988D57AB827D3D8E619EA10F274BB7D6734181A89F3D2D484F66E72D79",
+    "invocation": "python scratch/phase345_fullcorpus_search.py",
+    "started_utc": "2026-12-15T17:22:42.804433+00:00",
+    "finished_utc": "2026-12-15T17:25:50.532091+00:00"
+   },
+   {
+    "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/scratch/phase345_resolve.py",
+    "version": "1.0.2",
+    "sha256": "E241F7DD6D2098C5848AFD3C6D7ABAEF7110BBD42325BD273806D8611E7834EB",
+    "invocation": "python scratch/phase345_resolve.py",
+    "started_utc": "2026-12-15T17:34:06.854161+00:00",
+    "finished_utc": "2026-12-15T17:34:31.757987+00:00"
+   },
+   {
+    "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/scratch/phase345_finalize.py",
+    "version": "1.0.0",
+    "sha256": "6F3D920E2EFE20D690AF0A3B519CB6E65BBD86A204DA36FB6841E312BE428534",
+    "invocation": "python EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/scratch/phase345_finalize.py",
+    "started_utc": "2026-12-15T17:36:54.650355+00:00",
+    "finished_utc": "2026-12-15T17:36:54.650355+00:00"
+   },
+   {
+    "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/scratch/phase345_verify.py",
+    "version": "1.0.1",
+    "sha256": "49B137118372885C310EC9FDBC684AE01C8E878B69649AFEB84AB6276DFEE153",
+    "invocation": "python EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/scratch/phase345_verify.py",
+    "started_utc": "2026-12-15T17:36:54.650355+00:00",
+    "finished_utc": "2026-12-15T17:36:54.650355+00:00"
+   }
+  ],
+  "reference_identity": {
+   "loader_tool": "tools/sh705x_rom_loader.py",
+   "loader_tool_sha256": "48854F7C949FF40E3739F6B66B7455C770A1C08AF8F3214AEE0223242B2A798A",
+   "meta": {
+    "fid": "6ZV5UN11",
+    "fid_addr": 16740,
+    "fid_cpu": "SH705823N",
+    "loader": "LOADER60",
+    "loader_addr": 7196
+   },
+   "path": "EVIDENCE/CF48D.bin",
+   "sha256": "fceae3e61f6517b1eb287c4938984498bfa5164688c3985d98baeeaaf52b04f1",
+   "size": 1048576,
+   "workbench_ck_std_imported": true,
+   "workbench_tool": "tools/nissan_sh705x_workbench.py",
+   "workbench_tool_sha256": "3FB4C03E6697C7F4C0CC2931BB423A8465AF9EF0A20194B97B7E062D2DB222E6",
+   "xml_alt_trials": {
+    "be16_range_2414_4162": false,
+    "be32_range_2400_4165_zeroed_locs": false,
+    "be32_range_2414_4162_floor": false,
+    "stored_sum_be32_at_240C": "BCA51E03",
+    "stored_xor_be32_at_2410": "DFE3A261"
+   },
+   "xml_alt_verified_variants": [],
+   "xml_std_checksum_verified_be32": true
+  },
+  "search_results": {
+   "total_records_searched": 5201014,
+   "total_hit_rows": 336754,
+   "records_with_any_specific_token": 133705,
+   "records_with_identity_or_derived_token": 10682,
+   "identity_sources": 367,
+   "records_with_generic_exact_token": 141922,
+   "parse_fallback_records": 182,
+   "primary_tokens": {
+    "CF48D": {
+     "hit_rows": 10797,
+     "records": 6851,
+     "sources": 338,
+     "exact_value_rows": 1707,
+     "token_boundary_rows": 7830,
+     "substring_rows": 1260
+    },
+    "1CF48D": {
+     "hit_rows": 1210,
+     "records": 1208,
+     "sources": 20,
+     "exact_value_rows": 395,
+     "token_boundary_rows": 804,
+     "substring_rows": 11
+    },
+    "6GIZ7N4": {
+     "hit_rows": 113,
+     "records": 110,
+     "sources": 23,
+     "exact_value_rows": 91,
+     "token_boundary_rows": 18,
+     "substring_rows": 4
+    },
+    "CF40A": {
+     "hit_rows": 71,
+     "records": 47,
+     "sources": 31,
+     "exact_value_rows": 5,
+     "token_boundary_rows": 17,
+     "substring_rows": 49
+    }
+   },
+   "derived_fid_token": {
+    "6ZV5UN11": {
+     "hit_rows": 16,
+     "records": 16,
+     "sources": 14,
+     "exact_value_rows": 0,
+     "token_boundary_rows": 16,
+     "substring_rows": 0
+    }
+   },
+   "all_tokens": {
+    "1024KB": {
+     "display": "1024kb",
+     "search_tier": "generic_anchor_exact_only",
+     "hit_rows": 1,
+     "records": 1,
+     "sources": 1,
+     "exact_value_rows": 0,
+     "token_boundary_rows": 0,
+     "substring_rows": 1
+    },
+    "1048576": {
+     "display": "1048576",
+     "search_tier": "generic_anchor_exact_only",
+     "hit_rows": 135269,
+     "records": 122776,
+     "sources": 42,
+     "exact_value_rows": 135269,
+     "token_boundary_rows": 0,
+     "substring_rows": 0
+    },
+    "1CF48D": {
+     "display": "1CF48D",
+     "search_tier": "identity_specific",
+     "hit_rows": 1210,
+     "records": 1208,
+     "sources": 20,
+     "exact_value_rows": 395,
+     "token_boundary_rows": 804,
+     "substring_rows": 11
+    },
+    "2006": {
+     "display": "2006",
+     "search_tier": "generic_anchor_exact_only",
+     "hit_rows": 1582,
+     "records": 1199,
+     "sources": 35,
+     "exact_value_rows": 1581,
+     "token_boundary_rows": 0,
+     "substring_rows": 1
+    },
+    "2401": {
+     "display": "2401",
+     "search_tier": "generic_anchor_exact_only",
+     "hit_rows": 27,
+     "records": 27,
+     "sources": 24,
+     "exact_value_rows": 26,
+     "token_boundary_rows": 0,
+     "substring_rows": 1
+    },
+    "350Z": {
+     "display": "350Z",
+     "search_tier": "context_specific",
+     "hit_rows": 16405,
+     "records": 15397,
+     "sources": 66,
+     "exact_value_rows": 1511,
+     "token_boundary_rows": 14886,
+     "substring_rows": 8
+    },
+    "6GIZ7N4": {
+     "display": "6GIZ7N4",
+     "search_tier": "identity_specific",
+     "hit_rows": 113,
+     "records": 110,
+     "sources": 23,
+     "exact_value_rows": 91,
+     "token_boundary_rows": 18,
+     "substring_rows": 4
+    },
+    "6ZV5UN11": {
+     "display": "6ZV5UN11",
+     "search_tier": "derived_fid_specific",
+     "hit_rows": 16,
+     "records": 16,
+     "sources": 14,
+     "exact_value_rows": 0,
+     "token_boundary_rows": 16,
+     "substring_rows": 0
+    },
+    "AT": {
+     "display": "AT",
+     "search_tier": "generic_anchor_exact_only",
+     "hit_rows": 11102,
+     "records": 10473,
+     "sources": 13,
+     "exact_value_rows": 11101,
+     "token_boundary_rows": 0,
+     "substring_rows": 1
+    },
+    "BIG": {
+     "display": "Big",
+     "search_tier": "generic_anchor_exact_only",
+     "hit_rows": 5767,
+     "records": 5699,
+     "sources": 15,
+     "exact_value_rows": 5766,
+     "token_boundary_rows": 0,
+     "substring_rows": 1
+    },
+    "CF40A": {
+     "display": "CF40A",
+     "search_tier": "identity_specific",
+     "hit_rows": 71,
+     "records": 47,
+     "sources": 31,
+     "exact_value_rows": 5,
+     "token_boundary_rows": 17,
+     "substring_rows": 49
+    },
+    "CF41A": {
+     "display": "CF41A",
+     "search_tier": "identity_specific",
+     "hit_rows": 589,
+     "records": 267,
+     "sources": 24,
+     "exact_value_rows": 5,
+     "token_boundary_rows": 342,
+     "substring_rows": 242
+    },
+    "CF41B": {
+     "display": "CF41B",
+     "search_tier": "identity_specific",
+     "hit_rows": 250,
+     "records": 231,
+     "sources": 37,
+     "exact_value_rows": 5,
+     "token_boundary_rows": 19,
+     "substring_rows": 226
+    },
+    "CF41D": {
+     "display": "CF41D",
+     "search_tier": "identity_specific",
+     "hit_rows": 104,
+     "records": 63,
+     "sources": 36,
+     "exact_value_rows": 5,
+     "token_boundary_rows": 19,
+     "substring_rows": 80
+    },
+    "CF41E": {
+     "display": "CF41E",
+     "search_tier": "identity_specific",
+     "hit_rows": 715,
+     "records": 315,
+     "sources": 45,
+     "exact_value_rows": 56,
+     "token_boundary_rows": 432,
+     "substring_rows": 227
+    },
+    "CF42A": {
+     "display": "CF42A",
+     "search_tier": "identity_specific",
+     "hit_rows": 564,
+     "records": 241,
+     "sources": 22,
+     "exact_value_rows": 14,
+     "token_boundary_rows": 335,
+     "substring_rows": 215
+    },
+    "CF44B": {
+     "display": "CF44B",
+     "search_tier": "identity_specific",
+     "hit_rows": 243,
+     "records": 226,
+     "sources": 33,
+     "exact_value_rows": 5,
+     "token_boundary_rows": 17,
+     "substring_rows": 221
+    },
+    "CF44C": {
+     "display": "CF44C",
+     "search_tier": "identity_specific",
+     "hit_rows": 92,
+     "records": 75,
+     "sources": 40,
+     "exact_value_rows": 5,
+     "token_boundary_rows": 17,
+     "substring_rows": 70
+    },
+    "CF44D": {
+     "display": "CF44D",
+     "search_tier": "identity_specific",
+     "hit_rows": 71,
+     "records": 49,
+     "sources": 40,
+     "exact_value_rows": 15,
+     "token_boundary_rows": 20,
+     "substring_rows": 36
+    },
+    "CF48D": {
+     "display": "CF48D",
+     "search_tier": "identity_specific",
+     "hit_rows": 10797,
+     "records": 6851,
+     "sources": 338,
+     "exact_value_rows": 1707,
+     "token_boundary_rows": 7830,
+     "substring_rows": 1260
+    },
+    "CF48D.BIN": {
+     "display": "CF48D.bin",
+     "search_tier": "identity_specific",
+     "hit_rows": 338,
+     "records": 269,
+     "sources": 84,
+     "exact_value_rows": 0,
+     "token_boundary_rows": 334,
+     "substring_rows": 4
+    },
+    "CF48D.BIN.LST": {
+     "display": "CF48D.bin.lst",
+     "search_tier": "identity_specific",
+     "hit_rows": 63,
+     "records": 63,
+     "sources": 30,
+     "exact_value_rows": 0,
+     "token_boundary_rows": 63,
+     "substring_rows": 0
+    },
+    "CF48D.XML": {
+     "display": "CF48D.xml",
+     "search_tier": "identity_specific",
+     "hit_rows": 3022,
+     "records": 1857,
+     "sources": 92,
+     "exact_value_rows": 29,
+     "token_boundary_rows": 2986,
+     "substring_rows": 7
+    },
+    "CF48D_7797437D.XML": {
+     "display": "CF48D_7797437d.xml",
+     "search_tier": "identity_specific",
+     "hit_rows": 14,
+     "records": 12,
+     "sources": 10,
+     "exact_value_rows": 0,
+     "token_boundary_rows": 14,
+     "substring_rows": 0
+    },
+    "CF48D_FCEAE3E6": {
+     "display": "CF48D_fceae3e6",
+     "search_tier": "identity_specific",
+     "hit_rows": 1389,
+     "records": 1389,
+     "sources": 10,
+     "exact_value_rows": 0,
+     "token_boundary_rows": 1389,
+     "substring_rows": 0
+    },
+    "CF49A": {
+     "display": "CF49A",
+     "search_tier": "identity_specific",
+     "hit_rows": 6111,
+     "records": 2320,
+     "sources": 61,
+     "exact_value_rows": 486,
+     "token_boundary_rows": 4209,
+     "substring_rows": 1416
+    },
+    "CF50A": {
+     "display": "CF50A",
+     "search_tier": "identity_specific",
+     "hit_rows": 46,
+     "records": 31,
+     "sources": 17,
+     "exact_value_rows": 13,
+     "token_boundary_rows": 12,
+     "substring_rows": 21
+    },
+    "CM30C": {
+     "display": "CM30C",
+     "search_tier": "identity_specific",
+     "hit_rows": 29,
+     "records": 14,
+     "sources": 11,
+     "exact_value_rows": 13,
+     "token_boundary_rows": 12,
+     "substring_rows": 4
+    },
+    "CM32C": {
+     "display": "CM32C",
+     "search_tier": "identity_specific",
+     "hit_rows": 32,
+     "records": 16,
+     "sources": 11,
+     "exact_value_rows": 13,
+     "token_boundary_rows": 15,
+     "substring_rows": 4
+    },
+    "CM40C": {
+     "display": "CM40C",
+     "search_tier": "identity_specific",
+     "hit_rows": 36,
+     "records": 17,
+     "sources": 11,
+     "exact_value_rows": 13,
+     "token_boundary_rows": 19,
+     "substring_rows": 4
+    },
+    "CM80A": {
+     "display": "CM80A",
+     "search_tier": "identity_specific",
+     "hit_rows": 20,
+     "records": 10,
+     "sources": 9,
+     "exact_value_rows": 13,
+     "token_boundary_rows": 3,
+     "substring_rows": 4
+    },
+    "FCEAE3E61F6517B1EB287C4938984498BFA5164688C3985D98BAEEAAF52B04F1": {
+     "display": "fceae3e61f6517b1eb287c4938984498bfa5164688c3985d98baeeaaf52b04f1",
+     "search_tier": "identity_specific",
+     "hit_rows": 2411,
+     "records": 2345,
+     "sources": 56,
+     "exact_value_rows": 362,
+     "token_boundary_rows": 2045,
+     "substring_rows": 4
+    },
+    "NISPROG": {
+     "display": "Nisprog",
+     "search_tier": "generic_anchor_exact_only",
+     "hit_rows": 1,
+     "records": 1,
+     "sources": 1,
+     "exact_value_rows": 0,
+     "token_boundary_rows": 0,
+     "substring_rows": 1
+    },
+    "NISSAN": {
+     "display": "Nissan",
+     "search_tier": "generic_anchor_exact_only",
+     "hit_rows": 7346,
+     "records": 7346,
+     "sources": 10,
+     "exact_value_rows": 7345,
+     "token_boundary_rows": 0,
+     "substring_rows": 1
+    },
+    "PYTREX": {
+     "display": "Pytrex",
+     "search_tier": "generic_anchor_exact_only",
+     "hit_rows": 1,
+     "records": 1,
+     "sources": 1,
+     "exact_value_rows": 0,
+     "token_boundary_rows": 0,
+     "substring_rows": 1
+    },
+    "SH7058": {
+     "display": "SH7058",
+     "search_tier": "context_specific",
+     "hit_rows": 119965,
+     "records": 106641,
+     "sources": 1660,
+     "exact_value_rows": 2327,
+     "token_boundary_rows": 31729,
+     "substring_rows": 85909
+    },
+    "TOURING": {
+     "display": "Touring",
+     "search_tier": "generic_anchor_exact_only",
+     "hit_rows": 1,
+     "records": 1,
+     "sources": 1,
+     "exact_value_rows": 0,
+     "token_boundary_rows": 0,
+     "substring_rows": 1
+    },
+    "USDM": {
+     "display": "USDM",
+     "search_tier": "generic_anchor_exact_only",
+     "hit_rows": 1,
+     "records": 1,
+     "sources": 1,
+     "exact_value_rows": 0,
+     "token_boundary_rows": 0,
+     "substring_rows": 1
+    },
+    "V1.0": {
+     "display": "v1.0",
+     "search_tier": "generic_anchor_exact_only",
+     "hit_rows": 1,
+     "records": 1,
+     "sources": 1,
+     "exact_value_rows": 0,
+     "token_boundary_rows": 0,
+     "substring_rows": 1
+    },
+    "VQ35DE": {
+     "display": "VQ35DE",
+     "search_tier": "context_specific",
+     "hit_rows": 10867,
+     "records": 8546,
+     "sources": 87,
+     "exact_value_rows": 5585,
+     "token_boundary_rows": 5275,
+     "substring_rows": 7
+    },
+    "ZC070": {
+     "display": "ZC070",
+     "search_tier": "identity_specific",
+     "hit_rows": 27,
+     "records": 12,
+     "sources": 10,
+     "exact_value_rows": 13,
+     "token_boundary_rows": 10,
+     "substring_rows": 4
+    },
+    "ZH96E": {
+     "display": "ZH96E",
+     "search_tier": "identity_specific",
+     "hit_rows": 15,
+     "records": 6,
+     "sources": 6,
+     "exact_value_rows": 12,
+     "token_boundary_rows": 3,
+     "substring_rows": 0
+    },
+    "ZH98E": {
+     "display": "ZH98E",
+     "search_tier": "identity_specific",
+     "hit_rows": 15,
+     "records": 6,
+     "sources": 6,
+     "exact_value_rows": 12,
+     "token_boundary_rows": 3,
+     "substring_rows": 0
+    },
+    "ZK03C": {
+     "display": "ZK03C",
+     "search_tier": "identity_specific",
+     "hit_rows": 15,
+     "records": 6,
+     "sources": 6,
+     "exact_value_rows": 12,
+     "token_boundary_rows": 3,
+     "substring_rows": 0
+    }
+   }
+  },
+  "dat_results": {
+   "dat_candidates_identified": 70,
+   "dat_candidates_resolved_on_filesystem": 70,
+   "dat_candidates_decode_justified": 0,
+   "dat_decoded": 0,
+   "exact_cf48d_binary_matches_via_dat": 0,
+   "dispositions": {
+    "not_justified_not_decoded": 49,
+    "rejected_namespace_collision_tcm_31020": 6,
+    "rejected_substring_only_link_in_hash": 13,
+    "rejected_test_fixture": 2
+   },
+   "justification_flags": {
+    "cooccurrence_mega_field": 51,
+    "explicit_same_record_other_field": 6,
+    "substring_only_link": 13,
+    "tcm_namespace_31020": 6,
+    "test_fixture": 2
+   },
+   "note": "Resolver v1.0.0 loose co-occurrence decodes (11 donor DATs, all non-CF48D) were superseded by v1.0.1/v1.0.2 strict justification; see report section 4."
+  },
+  "existing_evidence_results": {
+   "existing_rom_match_rows": 30,
+   "match_classes": {
+    "exact_decoded_hash_reference_self": 1,
+    "exact_source_or_decoded_hash": 1,
+    "identifier_relationship_in_index": 20,
+    "index_fid_token_boundary": 2,
+    "index_identifier_token_exact": 2,
+    "substring_rejected_hash_embedded": 4
+   },
+   "evidence_binary_inventory_rows": 273,
+   "evidence_binary_classes": {
+    "a2l_damos_definition": 10,
+    "archive_container": 155,
+    "container_other": 6,
+    "dat_container": 29,
+    "full_rom_image_or_binary": 40,
+    "full_rom_image_or_binary_1048576": 12,
+    "xml_definition": 21
+   },
+   "evidence_bin_files_scanned": 33,
+   "bin_scan_matches_non_reference": [],
+   "sh7058_donor_decoded_images_including_reference": 130,
+   "sh7058_donor_decoded_images_excluding_reference": 129,
+   "strong_firmware_relationships_non_reference": 0,
+   "application_only_or_structural_leads": "IDXIMG-001/002 (6GIZ7N4 case-id token collision) + 129 SH7058 donor images (cpu/size only)",
+   "m4r_ems3110_quarantine": "M4R/EMS3110 artifacts inventoried in repro_existing_evidence_binary_inventory.tsv and excluded from SH7058 donors; no equivalence claimed"
+  },
+  "candidate_results": {
+   "cf48d_candidate_rows": 92,
+   "xmldef_groups": 19,
+   "most_promising_candidate": "REF-001 EVIDENCE/CF48D.bin (pinned reference; no non-reference CF48D firmware candidate found)"
+  },
+  "unresolved_results": {
+   "unresolved_rows": 113,
+   "types": {
+    "ambiguous_basename_multiple_inventory_paths": 29,
+    "caseid_token_collision_6giz7n4": 1,
+    "cf48d_nissan_part_number_not_found": 1,
+    "child_code_no_rom_or_dat_found": 19,
+    "conflicting_container_sha_for_basename_in_historical_index": 36,
+    "corpus_unparsed_fallback_records": 1,
+    "generic_anchor_only_in_unparsed_fallback": 6,
+    "namespace_collision_tcm_31020_not_ecm_dat": 6,
+    "substring_only_link_rejected": 13,
+    "xml_alt_checksum_variant_unverified": 1
+   }
+  },
+  "outputs": [
+   {
+    "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_cf48d_full_corpus_hits.tsv.gz",
+    "bytes": 3475114,
+    "sha256": "339EC8FCF7201E4475519BB4CF8B8F14D714E34B1020168337D39F7209D7B04B",
+    "records_or_rows_excluding_header_or_lines_for_report": 336754,
+    "schema_fields": [
+     "hit_id",
+     "source_path",
+     "rel_path",
+     "source_sha256",
+     "corpus_record_index",
+     "source_row_number",
+     "header_name",
+     "field_index",
+     "raw_value",
+     "raw_value_truncated_in_output",
+     "matched_token",
+     "token_type",
+     "token_classification",
+     "primary_identity_token",
+     "search_tier",
+     "match_type",
+     "associated_filename",
+     "record_malformed"
+    ]
+   },
+   {
+    "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_cf48d_identifier_relationships.tsv",
+    "bytes": 6478350,
+    "sha256": "E7D09E318BE62F5AFC4762519FD75FF15867437C2BBEA1179C2F5C7246A42C43",
+    "records_or_rows_excluding_header_or_lines_for_report": 16769,
+    "schema_fields": [
+     "relationship_id",
+     "subject_tokens",
+     "relationship_type",
+     "related_value",
+     "header_name",
+     "source_rel_path",
+     "source_sha256",
+     "corpus_record_index",
+     "source_row_number",
+     "raw_value_excerpt",
+     "evidence_class"
+    ]
+   },
+   {
+    "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_dat_candidate_register.tsv",
+    "bytes": 25808,
+    "sha256": "E400CA6547E5AF79509417E0E9D56E227F455C40B95E0987D5A052225A0A2321",
+    "records_or_rows_excluding_header_or_lines_for_report": 70,
+    "schema_fields": [
+     "candidate_id",
+     "dat_basename",
+     "resolved_path",
+     "archive_member_path",
+     "container_path",
+     "container_sha256_fs",
+     "container_sha256_inventory",
+     "container_size_bytes",
+     "artifact_type",
+     "justification_flags",
+     "decode_justified",
+     "justified_by",
+     "historical_mass_scan_status",
+     "historical_decoded_sha256_prefix",
+     "decoded_sha256",
+     "decoded_size_bytes",
+     "evidence_record_count",
+     "ambiguous_inventory_paths",
+     "candidate_disposition"
+    ]
+   },
+   {
+    "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_dat_candidate_provenance.tsv",
+    "bytes": 191451,
+    "sha256": "188F2EE194FDBAF7967BE07569C050234F9A3E44BABEFCFDC38F112BC7B35999",
+    "records_or_rows_excluding_header_or_lines_for_report": 484,
+    "schema_fields": [
+     "candidate_id",
+     "dat_basename",
+     "evidence_source_kind",
+     "source_rel_path",
+     "source_sha256",
+     "corpus_record_index",
+     "source_row_number",
+     "header_name",
+     "matched_tokens",
+     "best_match_type",
+     "full_reference",
+     "raw_excerpt"
+    ]
+   },
+   {
+    "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_dat_candidate_decode_results.tsv",
+    "bytes": 16423,
+    "sha256": "C1071B6634144EE67ED08BD13D2443BB171ADE23AAF845B6213B88A8A355AD78",
+    "records_or_rows_excluding_header_or_lines_for_report": 70,
+    "schema_fields": [
+     "candidate_id",
+     "dat_basename",
+     "resolved_path",
+     "archive_member_path",
+     "container_sha256",
+     "container_size_bytes",
+     "member_sha256",
+     "extraction_method",
+     "decoded_sha256",
+     "decoded_size_bytes",
+     "decode_status",
+     "exact_cf48d_hash_match",
+     "size_match_1048576",
+     "fid_extracted",
+     "fid_cpu",
+     "loader_tag",
+     "ecuid_at_0x2400",
+     "internalid_at_0x2401",
+     "ascii_cf48d_offsets",
+     "ck_std_status",
+     "ck_std_sumt",
+     "ck_std_xort",
+     "xml_std_stored_sum_be32",
+     "xml_std_computed_sum_be32",
+     "xml_std_xor_match",
+     "xml_alt_stored_sum_be32",
+     "xml_alt_validation",
+     "identical_byte_fraction_vs_reference",
+     "block64k_identity_fractions",
+     "error"
+    ]
+   },
+   {
+    "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_existing_rom_matches.tsv",
+    "bytes": 8744,
+    "sha256": "464CBC6C289A58D999D8160C36E40105266CC6D83E8367AECF3F656FB8682160",
+    "records_or_rows_excluding_header_or_lines_for_report": 30,
+    "schema_fields": [
+     "match_id",
+     "match_source_dataset",
+     "source_path",
+     "member_path",
+     "matching_key",
+     "match_class",
+     "decoded_sha256",
+     "container_sha256",
+     "size_bytes",
+     "fid",
+     "cpu_tag",
+     "relationship_class",
+     "disposition"
+    ]
+   },
+   {
+    "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_existing_evidence_binary_inventory.tsv",
+    "bytes": 62566,
+    "sha256": "286E225DA483B5006DB9FDB6799D1D0416D2EE2A603138BBD6A52EB169DD0B40",
+    "records_or_rows_excluding_header_or_lines_for_report": 273,
+    "schema_fields": [
+     "rel_path",
+     "abs_path",
+     "extension",
+     "size_bytes",
+     "sha256",
+     "detected_type",
+     "artifact_class",
+     "family_keywords_in_path",
+     "cf48d_identity_token_in_basename",
+     "is_pinned_cf48d_file"
+    ]
+   },
+   {
+    "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_sh7058_donor_candidates.tsv",
+    "bytes": 42408,
+    "sha256": "1B645E4D7285BCE77CB7FAA2E20FA2417E7650E3FDBC9EA5A99AD4570CA19E28",
+    "records_or_rows_excluding_header_or_lines_for_report": 130,
+    "schema_fields": [
+     "decoded_sha256",
+     "decoded_size_bytes",
+     "cpu_tags",
+     "fid_tags",
+     "source_paths",
+     "source_count_in_index",
+     "container_sha256s",
+     "is_pinned_cf48d",
+     "relationship_class",
+     "firmware_equivalence_claim",
+     "quarantine_note"
+    ]
+   },
+   {
+    "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_cf48d_candidates.tsv",
+    "bytes": 37523,
+    "sha256": "1E06235EB2D2F08160FB8DCF7D34F2212E3F05444211A4D727D8494915B3CDF2",
+    "records_or_rows_excluding_header_or_lines_for_report": 92,
+    "schema_fields": [
+     "candidate_id",
+     "candidate_kind",
+     "original_path",
+     "container_sha256",
+     "archive_member_path",
+     "decoded_rom_sha256",
+     "decoded_size_bytes",
+     "fid",
+     "ecuid",
+     "nissan_part_number",
+     "rom_code",
+     "metadata_references",
+     "technical_comparisons",
+     "conflicts",
+     "candidate_disposition"
+    ]
+   },
+   {
+    "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_unresolved_references.tsv",
+    "bytes": 25103,
+    "sha256": "DC1341537BC37CDF6D386E04E58068BB8EED7F2B7E4E42881C3624B2F17FA3E7",
+    "records_or_rows_excluding_header_or_lines_for_report": 113,
+    "schema_fields": [
+     "unresolved_id",
+     "unresolved_type",
+     "candidate_id",
+     "subject",
+     "detail",
+     "source"
+    ]
+   },
+   {
+    "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_investigation_report.md",
+    "bytes": 25464,
+    "sha256": "C9807C7725767CBC012D137583971C76B7A30989C4F4AB11DCFF02C60111420E",
+    "records_or_rows_excluding_header_or_lines_for_report": 178,
+    "schema_fields": []
+   }
+  ],
+  "publication": {
+   "commit_message": "WO90288: add full-corpus CF48D metadata and DAT provenance results",
+   "commit_sha": "recorded in final response (manifest cannot contain its own commit SHA)",
+   "files_committed": [
+    "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_cf48d_full_corpus_hits.tsv.gz",
+    "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_cf48d_identifier_relationships.tsv",
+    "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_dat_candidate_register.tsv",
+    "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_dat_candidate_provenance.tsv",
+    "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_dat_candidate_decode_results.tsv",
+    "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_existing_rom_matches.tsv",
+    "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_existing_evidence_binary_inventory.tsv",
+    "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_sh7058_donor_candidates.tsv",
+    "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_cf48d_candidates.tsv",
+    "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_unresolved_references.tsv",
+    "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_investigation_report.md",
+    "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_manifest.json",
+    "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/scratch/phase345_fullcorpus_search.py",
+    "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/scratch/phase345_resolve.py",
+    "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/scratch/phase345_finalize.py",
+    "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/scratch/phase345_verify.py"
+   ],
+   "full_corpus_committed": false,
+   "dat_collection_committed": false,
+   "wo90288_status_after_publication": "OPEN"
+  }
+ }
 }
