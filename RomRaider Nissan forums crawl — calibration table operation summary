@@ -1,0 +1,55 @@
+Coverage: every topic in both forums crawled and full-text indexed — f=64 “Nissan Tuning” (325 topic links incl. announcements) and f=65 “Nissan ECU Analysis” (298), 623 threads / 814 topic pages, 0 fetch failures. Attachments and images were not retrieved (guest-permission denied). Local store (not committed): C:\Users\Vivian\AppData\Local\Temp\kilo\rr_crawl\ (texts/, inventory.json, analysis_stats.txt, title_inventory.txt, digest*.txt). Below, “f64 t=…” = viewtopic.php?f=64&t=…, likewise f65.
+
+1. Ignition timing — how the tables actually operate
+The forums’ consistent, repeatedly-stated model (f65 t15017 “Ignition Timing – how it really works”; f64 t18417 “Basic Guide to Ignition Timing Maps”; f64 t17335, t17707, t19628):
+
+Stock “ignition timing maps” are trimming maps, not absolute advance. Final timing ≈ calculated MBT + map trim value + knock-window compensation (+ further corrections). The A2L conversion for the trim maps is simply X−64 degrees (f65 t15017). MBT’s own compensations are mainly coolant temperature and target AFR; other corrections (e.g. intake-air temperature) are left to the trimming side (f64 t18417).
+Knock window is a separate stored region (sentinel value −128 in the maps); good definitions separate it visually from the main trim map (f64 t19628, CD007 definition thread). Apparent “no advance above 4800 rpm” in the raw map is an artefact — trims still apply over the MBT curve.
+UpRev maps are a different representation (rewritten to show exact timing), which is why RR-defined stock maps look “weird” to UpRev tuners; converting stock trims to true advance is stated to be impossible from the maps alone (f64 t17335).
+Decel/idle path bypasses the trim maps: with the idle switch ON the ECU uses the GOV/GOV3/GOVL tables (mTGOV family) plus drive/neutral/closed-loop compensations instead of MBT+trim; trim edits therefore don’t affect decel, but do affect the transition back to normal timing. Positive values in low-ITAC columns offset tip-in retard rather than advancing past MBT; the cold GOV variant is retarded for catalyst warm-up (f64 t18816 “DECEL TIMING MAPS (GOV,GOV3,GOVL)”).
+Idle timing is its own problem: suspected separate idle-ignition-vs-RPM table plus coolant adder (f64 t14734, incl. an unclaimed bounty for the VC264 idle tables); f65 t16513 “Idle Timing tables (eg. mTGOV)” argues from a cranking/ASD experiment that at least one more timing table applies immediately after cranking.
+Knock strategy: stock advance is designed to sit inside the anti-knock zone on recommended fuel; knock-sensor retard is emergency-only and inactive in normal driving (f65 t17389, quoting the FSM). Octane-adaptation logic is dissected in f65 t18537/t18538 (see symbols below): duplicated regular/high-octane map sets selected by a RAM bit.
+Applied topics: timing “drop-off” after 5600 rpm on VQ35DE (f64 t16312), −7° retard at WOT on AT (f64 t19681), pops-and-bangs by retarding decel cells (RPM×BFS) to minimum −7 and disabling fuel cut (f64 t15702), and whether a fuel-cut limiter can be switched to ignition-cut (f65 t18117, bounty thread).
+2. Fueling — how the tables operate
+Fuel Compensation maps are percentage trims on calculated fueling (100% = neutral), conceptually parallel to the ignition trims; tuning method threads convert logged AFR-vs-target error into % cell edits (f64 t17745). The Target AFR table sets the target (16×16 in the M5113 definition; an additional 8×8 “Target AFR” was reportedly removed after Ghidra analysis showed it unused — f65 t21227). The ECU interpolates table values for closed-loop decisions, so setting individual cells to 14.7 does not by itself force narrowband closed loop (f64 t14707).
+Injector changes are scaled through the K-value (fuel injector multiplier) by the old/new flow ratio — worked examples: (320/708)·27592 = 12471 on a supercharged CD415 build (f64 t20442) and 27592·305/660 = 12750 for 660 cc injectors (f64 t17702). K alone is repeatedly shown insufficient: injector latency and minimum pulse width also need changes (e.g. min PW 0.96→1.50 ms discussed with 660 cc units, f64 t17707); a 550 cc swap with only K changed ran rough at idle (f64 t19573).
+The central method thread is f64 t18503 “The ‘right’ way to make flow or fuelling changes?” (bradsm87): for injector-only or E85 changes, scale K (and associated parameters mMKINJM, mTP100, mQUNIT, mKCONST) so the load axis seen by every other table stays unchanged, instead of rescaling the MAF table and shifting the BFS load axis globally. Companion threads: “Load BFS” (f64 t15897 — BFS load feeds the basic pulse-width calculation), “BFS axis conversion is not same on all ROMs!” (f64 t14725), “k fuel calculator” (f64 t18596), “K-Value Testing Results” (f64 t18785).
+MAF scaling practice (f64 t16272): calibrate the MAF table in steady-state open loop at partial load, treat the AFR table as the target, adjust Fuel K if error is uniform across the range, and leave the closed-loop 14.7 region alone while trims are within ~±10%.
+Logging gaps drive many threads: logging current AFR Target and the Fuel Compensation load (X) axis is requested repeatedly (f64 t14693, t15965) — i.e. knowing which cell the ECU is interpolating is the missing capability. Wideband voltage→AFR conversion is a recurring confusion (f64 t19307, 0–5 V via NDS II on a 2006 350Z with Pytrex definitions).
+3. TTVO — special note
+TTVO appears in only 3 threads (1 occurrence each), always in electronic-throttle-control (ETC) context, and is never acronym-expanded in the forums:
+
+f64 t15799 (350Z throttle response): TTVO is treated as a tunable ETC parameter whose “2% multiplier” increase noticeably sharpens response (with a coupled change in BFS); it must be balanced against tip-in delay — too little delay makes timing/AFR changes skip cells, too much feels boggy.
+f64 t19070 (throttle not fully opening at WOT): oscillation in the “final tTVO parameter” is suspected, linked to opening-area conversions against the 79.97° limiter.
+f64 t22804 (MR18 “Econobox”): the poster concludes a specific rev-hang table between pedal and throttle plate is the culprit rather than TTVO.
+Related symbol token mTTGTVO occurs only in the A2L thread f65 t18467 (×2). Bottom line: in forum usage TTVO is an ETC target-throttle parameter the community tunes empirically; no definitional expansion exists in either forum.
+
+4. Calibration table operation in general (definitions, editor, logging, flashing)
+Definitions are the gating item. Most f64 traffic is definition requests/errors. The ecosystem centre is Pytrex’s NissanDefinitions repository (f65 t18342, v1.0 Apr 2021; GitHub move announced f64 t13325); a 2000+-map ROM definition + updated template thread (f65 t17365) discusses editor organisation pain — category folders (fuel delivery, ignition timing, limiters), MBT compensation inputs (AFR, coolant), and scaling accuracy.
+Automation is an active theme: f65 t19543 proposes IDA/Ghidra high-level analysis to auto-find parameters (“manual def creation is just NOT worth the time”), and f65 t21227 shows the correction workflow in practice (rename/remove maps based on Ghidra usage analysis).
+Logging is being built table-side: f65 t18098 “Nissan CAN Logging” reverse-engineers Nissan’s UDS 2C parameter format (test ROM ZN67A) and adopts the Subaru-style logparam="id" attribute on <table> definition elements (worked example: a “Base Timing” table string uint8, big-endian, scaling (x*.3515625)−20 degrees BTDC); mode 35 is identified as the security-access read-calibration-area method. K-Line logging is covered in f65 t18620; the logging-support announcement is f64 t15229.
+Flashing/reading infrastructure (prerequisite to any table work): the Nisprog reflash utility mega-thread (f64 t13259, 313 replies), the open-source flashing tutorial (f64 t14867), stock-ROM inventory (f65 t11098), QR25DE dumping tool (f65 t10897), and unbrick/hard-reflash procedure (f65 t12821).
+5. Your symbol list and prefixes — exact findings
+Present in the forums (word-boundary exact):
+
+Symbol	Threads	Where / meaning as used
+mMKLMRTH, mMKLMRTR	2 each (3 occ. each)	f65 t18537 + t18538 (knock/octane adaptation): duplicated map pairs (regular vs high-octane judging), selection by bit 0 at 0x63d; surrounding symbol cluster mREGJG/H/L, mNCHK, mNCHKC, mADVDLY, mADVN1/2, mADVTP1/2, mADVWA/B, mDADV, mDRET, mDBETA
+mECUHWNO (+ mECUHWNO2)	1 (3 occ.)	f65 t18467 “Another A2L…”: two consecutive 11-byte curves at ROM 0x8204/0x820F holding ECU part-number strings (e.g. 10031000000, 13DD9A00000); ECUID PID response strips the leading 1
+mGSTPID1 (+ mGSTPI1/2/9, mGSTPID2, mGSM8ID)	1 (1 occ.)	f64 t18663 (rear-O₂ delete, G35 AC810): Mode 1/2 PID-availability and vehicle-info masks, discussed alongside NissanDefs and DDL2 supmasks
+Absent entirely (0 threads, 0 occurrences in both forums): mTTXNEL, mTTNKAS, mTSTNGTM, mTRPAMB, mMGRTQLIM, mTBFILFAP, mTDGEAR, mTPAGBD, mTPAGBDR, mTPFOBISS. These are A2L/DAMOS-internal names that simply never appear in RomRaider’s public forums — forum discussion uses RR definition names instead. This is a firm negative result for the crawled corpus.
+
+Prefix families actually occurring:
+
+mTT — 3 threads: mTTPMAX (f64 t18503), mTTPINT (f64 t19248), mTTGTVO (f65 t18467).
+mTP — 9 threads: dominated by mTP100 (63 occurrences, 8 threads: f64 t18503 ×25, t15897 ×19, t17702 ×7, t14725, t18596…) — a fuel/load-axis parameter in the flow-change discussions; also mTPKBL, mTPPINT, mTPRVL (t18503) and mTPCHK (f65 t18538).
+mTD — 2 threads: only mTDENS (f64 t18503, t18417).
+mTG — 3 threads: mTGOV/mTGOV3/mTGOVL idle/decel timing tables (f65 t16513, f65 t14750 SH7058 A2L thread, f64 t14734).
+mMK — 6 threads: mMKINJM (29 occ.; f64 t18503 ×23, t18785 “K-Value Testing Results”, f65 t18507) plus the two mMKLMR* knock maps above.
+mECU — 3 threads: mECUHWNO/2 (above) and mECUNO (f65 t21479 “7059 Analysis”, f65 t21214 “DAT file unpack help”).
+mGS — 1 thread: the t18663 cluster listed above.
+Broader m* vocabulary concentrates in three thread clusters: the fuel-flow cluster around f64 t18503 (mQUNIT 65 occ., mKCONST 25, mQTBL, mCSTQA, mTCCLV, mKINJM), the knock/octane cluster f65 t18537/t18538/t18566 (mREGJ*, mNCHK*, mADV*), and the 2000-map definition thread f65 t17365 (mBRKFSVSP, mBRKFLSL, mCRSET).
+
+6. Directly relevant to the local CF48D work
+f65 t18507 “ROM disassembly questions” contains a user following the public Rom_an_cf48d WinOLS guide, aligning CD415 vs CF48D maps at a −2688 offset and identifying CF48D’s three post-fuel-compensation ignition maps against CD415’s defined cold-ignition map — independent forum corroboration that CF48D/CD415 map correspondence is studied via WinOLS/A2L alignment, not via the RR definition names.
+
+Caveats: keyword-presence counts are inflated by signatures/page furniture in some threads (symbol exact-match counts are not); no attachments were crawled, so definition files linked in-thread (e.g. the SH7058 A2L zip in f65 t14750) are referenced but not included.
