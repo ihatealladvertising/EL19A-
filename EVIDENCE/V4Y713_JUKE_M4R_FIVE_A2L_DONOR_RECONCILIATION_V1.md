@@ -214,9 +214,25 @@ M4R-746 and M4R-712 remain correlated variants. The duplicate M4R observations a
 
 ### EL19A transitive candidate bridge — low tier only
 
-The description-to-M4R-to-EL19A join emitted 478 candidate rows involving 6 V4Y713 characteristics and 74 EL19A addresses. Every underlying target-join classification is either `GEOMETRY_ONLY` or `GEOMETRY_AND_PAYLOAD_AVAILABLE`; none is a strong payload/shape match. The relevant target query call/caller/operand fields are not populated for these rows.
+The description-to-M4R-to-EL19A join emitted 478 candidate rows involving 6 V4Y713 characteristics and 74 EL19A addresses. The bridge carries existing target-side query and domain metadata where available; an earlier statement that these fields were unpopulated was incorrect.
 
-Accordingly, this bridge is a navigation shortlist only. It does not identify an EL19A table, prove an axis, or justify an XML semantic promotion. Target-side reader/writer, bounds, and physical-domain evidence remain mandatory.
+- 281 rows are `GEOMETRY_AND_PAYLOAD_AVAILABLE`; 197 are `GEOMETRY_ONLY`.
+- No row reaches the stronger `NORMALIZED_16_BIN_EXACT` or `PEARSON_GE_0_990` payload-match classes.
+- 43 distinct EL19A addresses have target query call/caller/operand provenance in the bridge.
+- 181 rows carry `RAW_ROM_AXIS_ESTABLISHED`; 100 carry `INDEX_OR_FIXED_GRID_ESTABLISHED`; 197 have no physical-domain status in this bridge.
+
+These rows are still a navigation shortlist, not a direct V4Y713-to-EL19A match. The 281 payload-available rows mean both sides have values available for comparison, not that their values agree. Donor description and dimensions do not prove table identity or function.
+
+One useful triage example is V4Y713 `mTPAGBD`: its A2L declares a 16-point fixed coolant-temperature axis from −40°C to 110°C and a description identifying an idle-speed setpoint dependent on coolant temperature in Drive. EL19A `0x100BE` is also 16×1 and is queried with `U8[FFFF84B8]`, which the existing diagnostic-query crosswalk identifies as the rescaled AN27 ECT input. However, the target trace shows its result is staged at `FFFF1878`, added to the separate `0x100DE` result, capped, and then selected against `FFFF10CA`; the ultimate table purpose/output unit is not established. The companion `0x100DE` query uses `U8[FFFF85A9]` (25 RPM/LSB), not the V4Y713 coolant axis. This is a promising domain-level comparison, not a semantic promotion.
+
+The other candidate families also need per-target discrimination:
+- `mTPAGBDR`: coolant-temperature fixed axis, but the current transitive bridge includes target rows whose query domains are not uniformly coolant temperature.
+- `mTPFOBISS`: 16-point RPM COM_AXIS; the matching target rows require query-source confirmation.
+- `mTDGEAR`: 8-point ordinal fixed axis −1 through 6; no target gear-selector identity is established by the bridge.
+- `mMGRTQLIM`: two axes (RPM COM_AXIS plus the −1 through 6 ordinal axis), while bridge targets are 8×1; this is a dimensional mismatch, not a direct map candidate.
+- `mTBFILFAP`: 16-point RPM COM_AXIS; bridge target arrays are 8×1, so dimensions do not align.
+
+The bridge cannot authorize XML semantics. Reuse existing target traces and query maps; only investigate a target further where its own reader, query producer, bounds, and consumer chain support the same physical domain/function.
 
 ### Committed generated outputs
 
@@ -321,3 +337,20 @@ The V6 adapter's successful local handling is a concrete implementation referenc
 - All comparison rows remain donor evidence with `is_target_proof=false`. No EL19A XML, symbol, unit, scaling, axis or semantic promotion occurred.
 
 **Disposition:** the five-source comparative-layer integration is complete. The `REC_AXIS_UWORD` parser gap and target-side validation of the 74-address V4Y713 transitive shortlist remain open.
+
+
+## 8. Five-source exact-axis expansion and parser-gap closure
+
+The extended workflow compares V4Y713 fixed physical vectors against the existing source-local V6 RFCC graph, Juke A2L, and M4R axis catalogue. Latest successful workflow run: `49635771584` at commit `1f2acb6c239756120c609d00f5feb9810d8a8ec9`.
+
+| Cross-check | Exact vector/unit/point-count pairs | V4Y713 characteristics represented |
+|---|---:|---:|
+| V6-RFCC | 5,266 | 315 |
+| Juke-RFCC | 5,651 | 277 |
+| M4R-746/-712 correlated corpus | 20 | 8 |
+
+The V6 graph artifact was reused and source-hash checked; the Juke A2L was parsed source-locally and its Git blob identity pinned. M4R rows/catalogue and the M4R/EL19A target join were reused rather than regenerated.
+
+The V4Y713 `REC_AXIS_UWORD` parser gap is now closed in the source-local adapter. It locally normalizes all eight raw RECORD_LAYOUT declarations without modifying the shared canonical parser. The latest manifest reports eight indexed layout names and an empty `record_layout_raw_names_not_indexed` list. The workflow also verifies the expected UWORD axis datatype. This correction is source-local and covered by the successful ingestion workflow.
+
+The generated five-source artifact includes separate V6 and Juke exact-axis crosswalks. All rows remain donor-only and `is_target_proof=false`; pair counts are not independent evidence votes and do not collapse the FCC/RFCC compatibility partition.
