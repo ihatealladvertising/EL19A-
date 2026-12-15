@@ -58,3 +58,15 @@ Thus the recovered artifact is valid scanner provenance for its own run, but it 
 - **WO90311:** remains `IN_PROGRESS`; this negative recovery result does not satisfy the original direct-read reconciliation acceptance item and does not authorize V23 generation.
 
 No ROM, calibration XML, V23 output, or WO90278 evidence was modified.
+
+
+## Provenance qualification — 2,066 versus 2,739
+
+A follow-up read of `CONTROL/WO90296.md` and `EVIDENCE/EL19A_V23_BASELINE_PIN_V1.md` found an important distinction that limits the missing-source claim:
+
+- WO90296's **objective** says the prior comparison classified 2,066 direct-read candidates as absent.
+- WO90296's **Work performed** section says the actual executed reconciliation used 2,739 scalar candidates, with 75 root matches, 1 child-axis match, 2 alias/overlaps, and 2,661 not represented against the then-used Release 1 baseline.
+- The V23 baseline pin independently records 2,739 scalar candidates as a measured population from `discover_cal_scalars`, alongside 291 main candidates, 377 observations, and 146 unique axes. It identifies planning-versus-measured discrepancies and does not identify a separate 2,066-row file or schema.
+- The 2,066 figure also appears in the WO90295 planning narrative and later WO90311 requirements, but the reviewed records do not establish its producer, exact source path, schema, or row identity.
+
+Accordingly, do not state as an established historical fact that a separate 2,066-row dataset existed and was lost. The defensible status is: **2,066-row source identity/provenance not established; no such source artifact located in the inspected workspace or recovered December 12 artifact.** The existing formal `UNRECOVERABLE_MISSING_ARTIFACT` label is retained as the current acceptance disposition for the required input, but it must be understood as an unavailable/unverified required input—not proof that a distinct 2,066-row file once existed. The 2,739 scalar population remains the only measured direct-read scalar population identified in the reviewed records and cannot be relabelled as 2,066.
