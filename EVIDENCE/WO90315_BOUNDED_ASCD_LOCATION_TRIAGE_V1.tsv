@@ -1,0 +1,5 @@
+offset_hex	JD60D_value	JD80D_value	local_context	crosswalk_status	current_interpretation	next_action
+0x06D6B	09	08	JD60D: 09 A2; JD80D: 08 A2; CVT: 49 E2 vs 48 E2	No table extent/axis/call hit	Bit0 covaries with ASCD; bit6 separately with CVT; semantics unproven	Trace one direct bit0 reader and branch only
+0x09AAC	60	00	Within 09AA0..09AAF; adjacent bytes BB FF F8 00 00 00 00 B5 AF 01 71 E0 [value] 00 00 00	No table extent/axis/call hit	Unclassified data/configuration byte	No broad trace until a concrete pointer/read is found
+0x09AB4	7C	70	Within 09AB0..09ABF; local sequence 00 00 00 7B [value] 00 00 36 C0 00 00 FF 38 05 01 20	No table extent/axis/call hit	Unclassified data/configuration byte; same local neighborhood as 09AAC, relationship unproven	No broad trace until a concrete pointer/read is found
+0x0BDCC	FA	00	At +0x28 from candidate base 0x0BDA4; surrounding bytes 0BDA0..0BDD0 captured in checkpoint report	No table extent/axis/call hit	Unclassified data/configuration byte; 0xBDA4 base references do not prove +0x28 access	Defer until a direct offset access is found
