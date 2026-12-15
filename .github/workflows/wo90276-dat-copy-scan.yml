@@ -1,4 +1,5 @@
 name: WO90276 DAT bundle structural reprocessing
+# 2026-12-15 rerun requested: repeat the full 19-member hash-pinned DAT decode and structural scan.
 
 on:
   workflow_dispatch:
