@@ -61,6 +61,33 @@ def record_layout_declarations(raw: bytes) -> list[dict]:
     return rows
 
 
+def normalize_record_layouts(rows: list[dict]) -> dict[str, dict]:
+    """Index every raw RECORD_LAYOUT declaration using whitespace-tolerant block extraction.
+
+    Mirrors the bounded V6 source-local adapter correction. The canonical parser
+    remains unchanged; raw declaration occurrences are retained separately.
+    """
+    layouts = {}
+    for row in rows:
+        block = row.get("raw_block") or ""
+        tokens = block.split()
+        if not tokens:
+            continue
+        name = tokens[0]
+        fnc_m = re.search(r"\\bFNC_VALUES\\s+\\d+\\s+(\\S+)\\s+(\\S+)", block)
+        ax_x_m = re.search(r"\\bAXIS_PTS_X\\s+\\d+\\s+(\\S+)\\s+(\\S+)", block)
+        ax_y_m = re.search(r"\\bAXIS_PTS_Y\\s+\\d+\\s+(\\S+)\\s+(\\S+)", block)
+        layouts[name] = {
+            "name": name,
+            "fnc_datatype": fnc_m.group(1) if fnc_m else None,
+            "fnc_index_mode": fnc_m.group(2) if fnc_m else None,
+            "axis_x_datatype": ax_x_m.group(1) if ax_x_m else None,
+            "axis_y_datatype": ax_y_m.group(1) if ax_y_m else None,
+            "raw_block": block,
+        }
+    return layouts
+
+
 def norm_desc(value: str | None) -> str:
     return re.sub(r"[^a-z0-9]+", " ", (value or "").lower()).strip()
 
@@ -280,6 +307,9 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, m4r_axis_path: Path
 
     layouts = record_layout_declarations(raw)
     layout_counts = Counter(row.get("name", "") for row in layouts if row.get("name"))
+    # Repair the canonical parser's known whitespace-sensitive layout index locally.
+    # Raw declaration rows remain separately emitted, so no source occurrence is lost.
+    parsed["record_layouts"] = normalize_record_layouts(layouts)
     symbols = parsed.get("symbols", [])
     axis_catalogue = enrich_fixed_axis_descriptors(raw, symbols, parsed.get("compu_methods", {}))
     symbol_counts = Counter(s.get("record_kind", "UNKNOWN") for s in symbols)
@@ -586,6 +616,7 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, m4r_axis_path: Path
             "compu_methods": len(parsed.get("compu_methods", {})), "compu_tables": len(parsed.get("compu_tabs", {})),
             "record_layout_unique_names": len(parsed.get("record_layouts", {})),
             "record_layout_raw_names_not_indexed": sorted({x.get("name") for x in layouts if x.get("name")} - set(parsed.get("record_layouts", {}))),
+            "record_layout_index_method": "LOCAL_WHITESPACE_TOLERANT_RAW_DECLARATION_NORMALIZATION",
             "record_layout_declarations_raw": len(layouts),
             "record_layout_duplicate_names": {k: v for k, v in sorted(layout_counts.items()) if v > 1},
             "functions": len(parsed.get("functions", {})), "groups": len(parsed.get("groups", {})),
