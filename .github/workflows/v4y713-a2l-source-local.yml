@@ -46,8 +46,8 @@ jobs:
           path: tmp/v6-a2l-source-local
       - name: Compile canonical parser and V4Y713 adapter; run parser regression tests
         run: |
-          python3 -m py_compile tools/romraider_ref_index.py tools/v4y713_a2l_source_local.py
-          python3 -m unittest -v tools.test_romraider_ref_index
+          python3 -m py_compile tools/romraider_ref_index.py tools/v4y713_a2l_source_local.py tools/test_v4y713_a2l_source_local.py
+          python3 -m unittest -v tools.test_v4y713_a2l_source_local tools.test_romraider_ref_index
       - name: Parse V4Y713 FCC A2L and compare against existing M4R relational export
         run: |
           python3 tools/v4y713_a2l_source_local.py
