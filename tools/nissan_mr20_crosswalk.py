@@ -1673,7 +1673,7 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
     if len(el19a_direct_catalogue.get("direct_reader_candidates", [])) != len(el19a_direct.get("candidates", [])):
         raise RuntimeError("EL19A unified catalogue dropped direct-reader candidate rows")
     (out_dir / "EL19A_direct_reader_discovery.json").write_text(
-        json.dumps(el19a_direct, indent=2, sort_keys=True) + "\\n", encoding="utf-8"
+        json.dumps(el19a_direct, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
     el19a_direct_observations = []
     for observation in el19a_direct.get("observations", []):
