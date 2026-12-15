@@ -40,6 +40,11 @@ on:
       - "tests/test_v22_direct_read_join.py"
       - "tests/test_v22_cfg_candidate_screen.py"
       - "tests/test_v22_cfg_role_audit.py"
+      - "tools/v22_triage_slice.py"
+      - "tests/test_v22_triage_slice.py"
+      - "EVIDENCE/EL19A_DIRECT_READ_TRIAGE_SLICE_01_V1.tsv"
+      - "EVIDENCE/EL19A_DIRECT_READ_TRIAGE_SLICE_02_ACTUAL_V22_V1.tsv"
+      - "EVIDENCE/EL19A_DIRECT_READ_TRIAGE_SLICE_01_V2.tsv"
       - "VERSA f501.bin"
       - ".github/workflows/v22-regression-tests.yml"
   workflow_dispatch:
@@ -92,5 +97,5 @@ jobs:
             tests/test_v22_xml_inventory.py \
             tests/test_v22_direct_read_join.py \
             tests/test_v22_cfg_candidate_screen.py \
-            tests/test_v22_cfg_role_audit.py \\
+            tests/test_v22_cfg_role_audit.py \
             tests/test_v22_triage_slice.py
