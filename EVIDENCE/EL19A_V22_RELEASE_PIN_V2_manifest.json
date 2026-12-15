@@ -35,6 +35,10 @@
       "path": "EVIDENCE/EL19A_CFG_CANDIDATE_SCREENING_V2.tsv",
       "size_bytes": 1007,
       "sha256": "8787c6afccafa748b9ea4f14c59bfa2d85de17eb61ed5401dd90649e71a74ceb"
+    },
+    "cfg_role_audit_v2": {
+      "path": "EVIDENCE/EL19A_CFG_V22_ROLE_AUDIT_V2.json",
+      "report_path": "EVIDENCE/EL19A_CFG_V22_ROLE_AUDIT_V2.md"
     }
   },
   "counts": {
@@ -77,9 +81,9 @@
     "fixture_cases": 5,
     "analysis_harness_result": "PASS",
     "repository_test_run": "PASS",
-    "workflow_run_id": 49469216968,
-    "workflow_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/49469216968",
-    "tests_passed": 10
+    "workflow_run_id": 49470063215,
+    "workflow_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/49470063215",
+    "tests_passed": 13
   },
   "phase_e_screening": {
     "status": "CORRECTED_WIDTH_AWARE_SCREEN_COMPLETE_CI_PASS",
@@ -111,5 +115,27 @@
       }
     ],
     "previous_byte_window_candidate_table_labels": "WITHDRAWN"
+  },
+  "cfg_role_audit": {
+    "observation_rows": 589,
+    "unique_table_addresses": 291,
+    "unique_axis1_addresses": 116,
+    "unique_axis2_addresses": 31,
+    "unique_axis_union_addresses": 146,
+    "unique_combined_addresses": 425,
+    "unique_axis_only_addresses": 134,
+    "multiple_observation_role_addresses": 13,
+    "disjoint_reconciliation": {
+      "ROOT_MATCH": 289,
+      "AXIS_MATCH": 134,
+      "ROOT_ABSENT": 1,
+      "HOLD": 1
+    },
+    "v22_membership": {
+      "root_matches": 292,
+      "axis_matches": 148,
+      "intersection": 17,
+      "represented_union": 423
+    }
   }
 }
