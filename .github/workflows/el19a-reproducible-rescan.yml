@@ -9,6 +9,8 @@ on:
       - "tools/el19a_cfg_context_and_direct_sweep.py"
       - "tests/test_el19a_cfg_context_and_direct_sweep.py"
       - "tests/test_reconcile_scalar_candidates_v22.py"
+      - "tests/test_reconcile_direct_reader_candidates_v22.py"
+      - "tools/reconcile_direct_reader_candidates_v22.py"
       - "tools/reconcile_scalar_candidates_v22.py"
       - "tests/test_sh705x_discovery_v2.py"
       - "tools/sh705x_discovery_v2.py"
@@ -56,16 +58,17 @@ jobs:
               "tools/sh705x_discovery_v2.py",
               "tools/el19a_cfg_context_and_direct_sweep.py",
               "tools/reconcile_scalar_candidates_v22.py",
+              "tools/reconcile_direct_reader_candidates_v22.py",
               "EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv",
               "lib/romtool/processors/sh705x_direct.py",
           ]:
               assert Path(name).is_file(), name
               print("PRESENT", name, hashlib.sha256(Path(name).read_bytes()).hexdigest())
           PY
-          python -m py_compile tools/sh705x_discovery_v2.py tools/el19a_cfg_context_and_direct_sweep.py tools/reconcile_scalar_candidates_v22.py lib/romtool/processors/sh705x_direct.py
+          python -m py_compile tools/sh705x_discovery_v2.py tools/el19a_cfg_context_and_direct_sweep.py tools/reconcile_scalar_candidates_v22.py tools/reconcile_direct_reader_candidates_v22.py lib/romtool/processors/sh705x_direct.py
 
       - name: Run direct-reader reconciliation regression tests
-        run: python -m unittest -v tests.test_el19a_cfg_context_and_direct_sweep tests.test_reconcile_scalar_candidates_v22 tools.test_sh705x_discovery_v2
+        run: python -m unittest -v tests.test_el19a_cfg_context_and_direct_sweep tests.test_reconcile_scalar_candidates_v22 tests.test_reconcile_direct_reader_candidates_v22 tools.test_sh705x_discovery_v2
 
       - name: Rebuild target SH7058 catalogue and scalar population
         run: |
@@ -98,6 +101,16 @@ jobs:
             --out-dir "out/el19a-repro/direct-reader" \
             --include-direct-reads
 
+      - name: Reconcile direct-reader candidates against the pinned V22 inventory
+        run: |
+          python tools/reconcile_direct_reader_candidates_v22.py \
+            --direct-reader-json out/el19a-repro/direct-reader/EL19A_DIRECT_ROM_READ_DISCOVERY_V1.json \
+            --inventory EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv \
+            --rom "VERSA f501.bin" \
+            --xml CALIBRATIONS/EL19A_SH7058_tunable_v22.xml \
+            --out-tsv out/el19a-repro/direct-reader/direct_reader_v22_reconciliation.tsv \
+            --out-json out/el19a-repro/direct-reader/direct_reader_v22_reconciliation.json
+
       - name: Build immutable input/output provenance manifest
         run: |
           python - <<'PY'
@@ -129,6 +142,7 @@ jobs:
                   outputs.append({"path":str(p),"size_bytes":p.stat().st_size,"sha256":digest(p)})
           cat=json.loads(Path("out/el19a-repro/target/catalogue.json").read_text())
           scalar_recon=json.loads(Path("out/el19a-repro/target/scalar_v22_reconciliation.json").read_text())
+          direct_recon=json.loads(Path("out/el19a-repro/direct-reader/direct_reader_v22_reconciliation.json").read_text())
           manifest={
               "schema":"el19a-reproducible-regeneration-v1",
               "git_commit":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
@@ -150,6 +164,15 @@ jobs:
                   "v22_axis_addressed_row_count":scalar_recon.get("v22_axis_addressed_row_count"),
                   "coordinate_label_mismatch_count":scalar_recon.get("coordinate_label_mismatch_count"),
                   "unresolved_root_extent_count":scalar_recon.get("unresolved_root_extent_count"),
+              },
+              "direct_reader_v22_reconciliation":{
+                  "candidate_rows":direct_recon.get("direct_reader_candidate_rows"),
+                  "unique_object_bases":direct_recon.get("unique_direct_reader_object_bases"),
+                  "duplicate_base_rows":direct_recon.get("duplicate_base_rows"),
+                  "classification_counts":direct_recon.get("classification_counts"),
+                  "coordinate_join_status":direct_recon.get("coordinate_join_status"),
+                  "historical_wo90296_objective_count":direct_recon.get("historical_wo90296_objective_count"),
+                  "historical_count_delta_rows":direct_recon.get("historical_count_delta_rows"),
               },
               "outputs":outputs,
           }
