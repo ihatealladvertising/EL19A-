@@ -159,7 +159,7 @@
     "overlay_report": "EVIDENCE/ENGINE_FAMILY_CONTEXT/ENGINE_FAMILY_CONTEXT_OVERLAY_V1.md",
     "register": "EVIDENCE/ENGINE_FAMILY_CONTEXT/engine_family_context_v1.tsv",
     "relationship_groups": [
-      "MR20DE_RENAULT_M4R",
+      "MR18DE_MR20DE_RENAULT_M4R",
       "NISSAN_VQ35_RENAULT_V4Y",
       "VQ35DE_350Z_G35_ECM_BRANCHES",
       "VK56DE_ARMADA_QX56_ECM_BRANCHES"
@@ -172,7 +172,7 @@
     "calibration_transfer_authorized": false,
     "el19a_target_proof": false,
     "notes": [
-      "M4R-746 and M4R-712 are correlated variants and remain one functional donor family.",
+      "M4R-746 and M4R-712 are correlated variants and remain one functional donor family; the overlay relates the M4R context to both MR18DE and MR20DE without asserting calibration equivalence.",
       "V6-RFCC 7V4YHZEB2 / SH7058RFCC and V4Y713-FCC 7V4Y9VE9 / SH7058FCC remain separate source identities.",
       "The S19/HEX/PT4/PT53 set remains associated with V6-RFCC, not V4Y713-FCC.",
       "350Z/G35 and Armada/QX56 ECM part-number branches remain distinct despite shared engine-family context."
