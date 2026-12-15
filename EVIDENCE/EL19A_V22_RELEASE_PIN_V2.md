@@ -87,3 +87,10 @@ The helper shapes are not independently verified object extents. Both rows remai
 `tools/v22_cfg_role_audit.py` reproduces the role and reconciliation counts in `EVIDENCE/EL19A_CFG_V22_ROLE_AUDIT_V2.json` and `EVIDENCE/EL19A_CFG_V22_ROLE_AUDIT_V2.md`. The preserved sweep has 589 observations, 291 unique table addresses, 116 axis1 addresses, 31 axis2 addresses, 146 unique axis addresses, and 425 combined unique addresses. Thirteen addresses appear in multiple observation roles. The disjoint reconciliation partition is 289 ROOT_MATCH + 134 AXIS_MATCH + 1 ROOT_ABSENT + 1 HOLD = 425. V22 root/axis membership overlaps at 17 addresses (292 roots + 148 axes - 17 = 423 represented).
 
 Isolated run [49470063215](https://github.com/ihatealladvertising/EL19A-/actions/runs/49470063215) passed all deterministic inventory, role-audit, and width-aware screening comparisons and all 13 focused tests.
+
+
+## Reproducible 100-row triage output
+
+`tools/v22_triage_slice.py` regenerates `EVIDENCE/EL19A_DIRECT_READ_TRIAGE_SLICE_01_V2.tsv` from the preserved original V1 candidate rows and the actual-V22 membership TSV. It checks address-set identity, rejects duplicate addresses, preserves source order/evidence, and updates only V22 status/note fields. The isolated workflow regenerated and byte-compared this TSV successfully in run [49470476820](https://github.com/ihatealladvertising/EL19A-/actions/runs/49470476820).
+
+The same run passed all 16 focused tests across inventory, address joining, width-aware screening, CFG role arithmetic, and triage reconciliation. The missing 2,066-candidate source/schema remains unrecoverable; the join test exercises only the available 2,739-candidate producer-shaped fields.
