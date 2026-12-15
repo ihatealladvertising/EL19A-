@@ -30,11 +30,15 @@
     "compu_methods": 853,
     "compu_tables": 0,
     "duplicate_addresses": 1416,
+    "fixed_axis_coolant_temperature_vectors": 98,
     "fixed_axis_descriptors": 327,
+    "fixed_axis_rpm_vectors": 56,
     "fixed_axis_vectors_decoded": 327,
     "fixed_axis_vectors_point_count_mismatch": 0,
+    "fixed_axis_vectors_with_inverse_affine_conversion": 327,
     "functions": 360,
     "groups": 0,
+    "m4r_axis_catalogue_rows_reused": 574,
     "m4r_description_candidates": 7026,
     "m4r_exact_kind_name_matches": 0,
     "m4r_symbols_compared": 32063,
@@ -54,23 +58,32 @@
     "transitive_bridge_el19a_addresses": 74,
     "transitive_bridge_similarity_floor": 0.85,
     "transitive_bridge_v4y713_symbols": 6,
-    "transitive_m4r_el19a_bridge_rows": 478
+    "transitive_m4r_el19a_bridge_rows": 478,
+    "v4y713_m4r_exact_physical_axis_m4r_axis_names": 3,
+    "v4y713_m4r_exact_physical_axis_matches": 20,
+    "v4y713_m4r_exact_physical_axis_v4y713_symbols": 8
   },
   "interpretation_boundary": {
     "description_matches_are_candidates_only": true,
+    "donor_axis_conversions_are_not_EL19A_target_proof": true,
     "evidence_class": "donor",
+    "fixed_axis_physical_values_use_inverse_affine_RAT_FUNC": true,
     "is_target_proof": false,
     "no_matching_V4Y713_calibration_image_supplied": true,
     "no_semantic_or_calibration_transfer_authorized": true
   },
   "outputs": {
     "v4y713_a2l_relational_v1.jsonl.gz": {
-      "bytes": 821653,
-      "sha256": "bca02dc887fb4401b0a3b419c2e4b5b0151fd9b481f3be45cba95de462d776f7"
+      "bytes": 835125,
+      "sha256": "004ba012ce9fd99687a911edb1089bbf04fe36094ab8e5d9a5482f8a80294bd4"
     },
     "v4y713_axis_descriptor_catalogue_v1.tsv.gz": {
-      "bytes": 6758,
-      "sha256": "b464e192ece332ad90e186212ff08b978a16a90f6932a941ba9b25ae54849bc3"
+      "bytes": 10364,
+      "sha256": "8f31fab1314c2ee2fab6300c33e7b662799f40ed2166807d2412e113ff7c218f"
+    },
+    "v4y713_coolant_fixed_axis_catalogue_v1.tsv.gz": {
+      "bytes": 1612,
+      "sha256": "7d6020c27b084eed802aae1561f6fabbf107d7e413aeeb5978a689f38c5a5759"
     },
     "v4y713_m4r_description_candidates_v1.tsv.gz": {
       "bytes": 181782,
@@ -83,6 +96,14 @@
     "v4y713_m4r_exact_name_crosswalk_v1.tsv.gz": {
       "bytes": 91,
       "sha256": "dd254380379b9c090bfd211656c15ab5000ff999d0ecfb01d9b1cb572ebcc800"
+    },
+    "v4y713_m4r_exact_physical_axis_crosswalk_v1.tsv.gz": {
+      "bytes": 8656,
+      "sha256": "de69964a1555f3b75ab9d4662bc4c65100114a0f5de292a2e1959f9a1cb12c18"
+    },
+    "v4y713_rpm_fixed_axis_catalogue_v1.tsv.gz": {
+      "bytes": 1347,
+      "sha256": "ceee296519ade68a6dbfffa879cc017f456a0983ddb8bc6c8a810d5a68415e04"
     }
   },
   "parser": {
