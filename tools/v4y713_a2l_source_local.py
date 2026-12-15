@@ -59,7 +59,21 @@ def record_layout_declarations(raw: bytes) -> list[dict]:
 def norm_desc(value: str | None) -> str:
     return re.sub(r"[^a-z0-9]+", " ", (value or "").lower()).strip()
 
-def enrich_fixed_axis_descriptors(raw: bytes, symbols: list[dict]) -> list[dict]:
+def inverse_rat_func(method: dict | None) -> dict | None:
+    if not method or method.get('conversion_type') != 'RAT_FUNC':
+        return None
+    coeffs = method.get('coeffs') or []
+    if len(coeffs) != 6:
+        return None
+    a, b, c, d, e, f = coeffs
+    if a == 0 and d == 0 and e == 0 and b != 0 and f != 0:
+        return {'raw_to_physical_formula': f'(raw*{f:g}-{c:g})/{b:g}',
+                'scale': f / b, 'offset': -c / b, 'unit': method.get('unit', '')}
+    return {'raw_to_physical_formula': None, 'scale': None, 'offset': None,
+            'unit': method.get('unit', ''), 'status': 'NON_AFFINE_OR_NON_INVERTIBLE'}
+
+
+def enrich_fixed_axis_descriptors(raw: bytes, symbols: list[dict], compu_methods: dict) -> list[dict]:
     """Decode inline FIX_AXIS_PAR_DIST/PAR/PAR_LIST vectors missed by the shared parser."""
     text = raw.decode("cp932", errors="replace")
     chars = list(_iter_a2l_blocks(text, "CHARACTERISTIC"))
@@ -110,7 +124,7 @@ def enrich_fixed_axis_descriptors(raw: bytes, symbols: list[dict]) -> list[dict]
                 axis["fixed_axis_count_matches_max_points"] = (
                     len(values) == axis.get("max_points") if axis.get("max_points") is not None else None
                 )
-                axis["fixed_axis_values_semantics"] = "A2L_FIXED_AXIS_INTERNAL_VALUES; COMPU_METHOD_NOT_APPLIED"
+                axis["fixed_axis_values_semantics"] = "A2L_FIXED_AXIS_INTERNAL_VALUES; INVERTED_RAT_FUNC_APPLIED_WHEN_AFFINE"\n                axis["fixed_axis_physical_values"] = physical_values\n                axis["fixed_axis_conversion"] = inverse
             catalogue.append({
                 "characteristic_name": symbol.get("name"),
                 "characteristic_address": symbol.get("address_hex"),
@@ -179,7 +193,7 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, out_dir: Path) -> d
     layouts = record_layout_declarations(raw)
     layout_counts = Counter(row.get("name", "") for row in layouts if row.get("name"))
     symbols = parsed.get("symbols", [])
-    axis_catalogue = enrich_fixed_axis_descriptors(raw, symbols)
+    axis_catalogue = enrich_fixed_axis_descriptors(raw, symbols, parsed.get("compu_methods", {}))
     symbol_counts = Counter(s.get("record_kind", "UNKNOWN") for s in symbols)
     rows = [{
         "record_type": "source",
@@ -321,8 +335,18 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, out_dir: Path) -> d
     axis_fields = ["characteristic_name", "characteristic_address", "axis_index", "axis_attribute",
                    "input_quantity", "compu_method", "unit", "max_points", "axis_pts_ref",
                    "fixed_axis_mode", "fixed_axis_parameters_raw", "fixed_axis_raw_values",
-                   "fixed_axis_value_count", "fixed_axis_count_matches_max_points", "is_target_proof"]
+                   "fixed_axis_physical_values", "raw_to_physical_formula", "raw_to_physical_scale",
+                   "raw_to_physical_offset", "conversion_unit", "fixed_axis_value_count",
+                   "fixed_axis_count_matches_max_points", "is_target_proof"]
     tsv_gzip(axis_path, axis_catalogue, axis_fields)
+    rpm_axes = [x for x in axis_catalogue if x.get("axis_attribute") == "FIX_AXIS" and
+                str(x.get("unit") or "").lower() in ("rpm", "r/min")]
+    coolant_axes = [x for x in axis_catalogue if x.get("axis_attribute") == "FIX_AXIS" and
+                    str(x.get("unit") or "").lower() in ("℃", "°c", "degc")]
+    rpm_path = out_dir / "v4y713_rpm_fixed_axis_catalogue_v1.tsv.gz"
+    coolant_path = out_dir / "v4y713_coolant_fixed_axis_catalogue_v1.tsv.gz"
+    tsv_gzip(rpm_path, rpm_axes, axis_fields)
+    tsv_gzip(coolant_path, coolant_axes, axis_fields)
 
     m4r_target_rows = []
     with gzip.open(m4r_join_path, "rt", encoding="utf-8", newline="") as stream:
@@ -389,7 +413,7 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, out_dir: Path) -> d
             "characteristic_axis_refs_resolved": sum(x.get("resolution_status") == "RESOLVED" for x in axis_edges),
             "axis_descriptors_total": len(axis_catalogue),
             "fixed_axis_descriptors": sum(x.get("axis_attribute") == "FIX_AXIS" for x in axis_catalogue),
-            "fixed_axis_vectors_decoded": sum(bool(x.get("fixed_axis_mode")) for x in axis_catalogue),
+            "fixed_axis_vectors_decoded": sum(bool(x.get("fixed_axis_mode")) for x in axis_catalogue),\n            "fixed_axis_vectors_with_inverse_affine_conversion": sum(bool(x.get("raw_to_physical_formula")) for x in axis_catalogue),\n            "fixed_axis_rpm_vectors": len(rpm_axes),\n            "fixed_axis_coolant_temperature_vectors": len(coolant_axes),
             "fixed_axis_vectors_point_count_mismatch": sum(x.get("fixed_axis_count_matches_max_points") is False for x in axis_catalogue),
             "m4r_target_join_rows_reused": len(m4r_target_rows),
             "transitive_m4r_el19a_bridge_rows": len(bridge_rows),
@@ -410,11 +434,11 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, out_dir: Path) -> d
             "evidence_class": "donor", "is_target_proof": False,
             "description_matches_are_candidates_only": True,
             "no_semantic_or_calibration_transfer_authorized": True,
-            "no_matching_V4Y713_calibration_image_supplied": True,
+            "no_matching_V4Y713_calibration_image_supplied": True,\n            "fixed_axis_physical_values_use_inverse_affine_RAT_FUNC": True,\n            "donor_axis_conversions_are_not_EL19A_target_proof": True,
         },
         "outputs": {}
     }
-    for p in (rel_path, exact_path, desc_path, axis_path, bridge_path):
+    for p in (rel_path, exact_path, desc_path, axis_path, rpm_path, coolant_path, bridge_path):
         b = p.read_bytes()
         manifest["outputs"][p.name] = {"bytes": len(b), "sha256": sha256(b)}
     manifest_path = out_dir / "v4y713_a2l_manifest_v1.json"
