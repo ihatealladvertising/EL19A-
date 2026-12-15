@@ -354,3 +354,33 @@ The V6 graph artifact was reused and source-hash checked; the Juke A2L was parse
 The V4Y713 `REC_AXIS_UWORD` parser gap is now closed in the source-local adapter. It locally normalizes all eight raw RECORD_LAYOUT declarations without modifying the shared canonical parser. The latest manifest reports eight indexed layout names and an empty `record_layout_raw_names_not_indexed` list. The workflow also verifies the expected UWORD axis datatype. This correction is source-local and covered by the successful ingestion workflow.
 
 The generated five-source artifact includes separate V6 and Juke exact-axis crosswalks. All rows remain donor-only and `is_target_proof=false`; pair counts are not independent evidence votes and do not collapse the FCC/RFCC compatibility partition.
+
+## 9. Target-side discriminator from the existing EL19A traces
+
+A focused reuse of the existing reader/query traces separates two of the most interesting 16-point candidates:
+
+| Donor candidate | Donor A2L evidence | EL19A target-side evidence | Current assessment |
+|---|---|---|---|
+| V4Y713 `mTPAGBD` | Exact description: idle-speed setpoint dependent on coolant temperature in Drive; 16-point FIX_AXIS `[-40, -30, …, 110] °C`. | `0x100BE` is 16×UWORD and its reader at `0x41240` queries `U8[FFFF84B8]`; WO65724 identifies that cell as the rescaled AN27 ECT input. | Strong coolant-domain correspondence; target output purpose and unit remain unresolved. |
+| V4Y713 `mTPFOBISS` | Exact description: idle-speed table used to avoid critical engine speed requested by A/C; 16-point COM_AXIS with unit RPM and conversion `raw×50`. External axis values are unavailable without its paired calibration image. | `0x100DE` is 16×UWORD; reader at `0x41254` queries `U8[FFFF85A9]`. The target's static grid was independently promoted in V18 to 0–6,000 RPM in 400-RPM steps; the same query cell has a proven 25-RPM/LSB producer on this path. | Strong RPM-domain correspondence; A/C gating and output function are not established by the available trace. |
+
+The pair is not a direct one-to-one proof. At `0x41270`, the two results are summed and capped into `FFFF109C`; the subsequent selection writes `FFFF10CC = min(FFFF10CA, FFFF109C)`. `FFFF10CC` later participates in the `FFFF1630` calculation. The trace does not identify a terminal actuator/output unit or prove that the donor idle-speed functions transfer to these target roots.
+
+This discriminator weakens the earlier apparent pairing of `mTPAGBDR` with `0x100DE`: the target query domain at that call is RPM, whereas `mTPAGBDR` declares a coolant-temperature FIX_AXIS. Do not map that pair without contrary target evidence.
+
+Relevant already-completed target evidence reused:
+- `EVIDENCE/EL19A_WO90191_TRACE_V1.md` and `CONTROL/WO90191.md`: exact `0x100BE/0x100DE` callsites, inputs, stores, and local sum/cap.
+- `CONTROL/WO65724.md`: `FFFF84B8` = NTC AN27 rescaled ECT; `0x100BE` is one of its 17 consumers.
+- `EVIDENCE/EL19A_V18_ACTION_A_TO_C_AND_AXIS_CONSOLIDATION_V1.md` and `CONTROL/WO90228.md`: `FFFF85A9` = 25 RPM/LSB on the established producer path; `0x100DE` static grid 0–6,000 RPM in 400-RPM steps.
+- `EVIDENCE/EL19A_WO90228_43_ROOT_RECONCILIATION_V30.md`: downstream role of `FFFF10CC` in the `FFFF1630` chain; no terminal actuator meaning established.
+
+No new reader/helper trace was performed in this discriminator pass. The purpose is to use existing target proof to reject weaker donor pairings and prioritize the remaining work.
+
+### Current priority for remaining target-side checks
+
+1. Keep `mTPAGBD ↔ 0x100BE` and `mTPFOBISS ↔ 0x100DE` as high-priority domain/function hypotheses, not promoted names.
+2. Resolve the downstream consumer and operational context of `FFFF10CC` / `FFFF1630` only if this would identify the table output's physical role.
+3. Do not spend time repeating the already closed reader/helper geometry for `0x100BE` and `0x100DE`.
+4. Keep the other four donor characteristics (`mMGRTQLIM`, `mTBFILFAP`, `mTDGEAR`, `mTPAGBDR`) quarantined until their query domains and dimensionality align with specific EL19A roots.
+
+The exact-axis comparison and source-local parser integration are complete. WO90316 remains open only for bounded target-side validation of the candidate shortlist; no donor semantics or XML changes are authorized.
