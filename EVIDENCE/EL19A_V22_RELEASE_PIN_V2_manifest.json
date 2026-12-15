@@ -30,6 +30,11 @@
       "path": "EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv",
       "size_bytes": 163505,
       "sha256": "33c5cd1a27dace7e1013024801c396ca353b66c6e4e7c33725031fef7eb5852d"
+    },
+    "cfg_candidate_screening_v2": {
+      "path": "EVIDENCE/EL19A_CFG_CANDIDATE_SCREENING_V2.tsv",
+      "size_bytes": 1007,
+      "sha256": "8787c6afccafa748b9ea4f14c59bfa2d85de17eb61ed5401dd90649e71a74ceb"
     }
   },
   "counts": {
@@ -72,8 +77,39 @@
     "fixture_cases": 5,
     "analysis_harness_result": "PASS",
     "repository_test_run": "PASS",
-    "workflow_run_id": 49467772496,
-    "workflow_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/49467772496",
-    "tests_passed": 7
+    "workflow_run_id": 49469216968,
+    "workflow_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/49469216968",
+    "tests_passed": 10
+  },
+  "phase_e_screening": {
+    "status": "CORRECTED_WIDTH_AWARE_SCREEN_COMPLETE_CI_PASS",
+    "generator": "tools/v22_cfg_candidate_screen.py",
+    "test_module": "tests/test_v22_cfg_candidate_screen.py",
+    "rom_path": "VERSA f501.bin",
+    "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "endian": "big",
+    "rows": [
+      {
+        "address": "0x0D8D6",
+        "cfg_status": "HOLD",
+        "helper_shape": "16x16 uint16",
+        "window_bytes": 512,
+        "distinct_byte_values": 125,
+        "distinct_u16_values": 149,
+        "extent_status": "CFG_HELPER_SHAPE_ONLY_NOT_INDEPENDENTLY_VERIFIED",
+        "semantic_disposition": "UNRESOLVED"
+      },
+      {
+        "address": "0x0DAB6",
+        "cfg_status": "ROOT_ABSENT",
+        "helper_shape": "16x1 uint16",
+        "window_bytes": 32,
+        "distinct_byte_values": 18,
+        "distinct_u16_values": 10,
+        "extent_status": "CFG_HELPER_SHAPE_ONLY_NOT_INDEPENDENTLY_VERIFIED",
+        "semantic_disposition": "UNRESOLVED"
+      }
+    ],
+    "previous_byte_window_candidate_table_labels": "WITHDRAWN"
   }
 }
