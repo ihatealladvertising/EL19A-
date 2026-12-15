@@ -18,7 +18,7 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from romraider_ref_index import parse_a2l_bytes_relational
+from romraider_ref_index import parse_a2l_bytes_relational, _iter_a2l_blocks, _strip_subblocks
 
 SOURCE_KEY = "V4Y713-FCC"
 SOURCE_PATH = "upload/4y713/64601000_m3.a2l"
@@ -58,6 +58,79 @@ def record_layout_declarations(raw: bytes) -> list[dict]:
 def norm_desc(value: str | None) -> str:
     return re.sub(r"[^a-z0-9]+", " ", (value or "").lower()).strip()
 
+def enrich_fixed_axis_descriptors(raw: bytes, symbols: list[dict]) -> list[dict]:
+    """Decode inline FIX_AXIS_PAR_DIST/PAR/PAR_LIST vectors missed by the shared parser."""
+    text = raw.decode("cp932", errors="replace")
+    chars = list(_iter_a2l_blocks(text, "CHARACTERISTIC"))
+    by_index = {}
+    for symbol in symbols:
+        if symbol.get("record_kind") != "CHARACTERISTIC":
+            continue
+        m = re.search(r":CHARACTERISTIC:(\\d+):", str(symbol.get("symbol_id", "")))
+        if m:
+            by_index[int(m.group(1))] = symbol
+    catalogue = []
+    number = r"[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?"
+    for char_index, block in enumerate(chars):
+        symbol = by_index.get(char_index)
+        if symbol is None:
+            continue
+        _head, axis_blocks = _strip_subblocks(block, "AXIS_DESCR")
+        for axis_index, axis_block in enumerate(axis_blocks):
+            axes = symbol.get("axes") or []
+            if axis_index >= len(axes):
+                continue
+            axis = axes[axis_index]
+            mode, params, values = None, [], []
+            m = re.search(r"\\bFIX_AXIS_PAR_DIST\\s+(" + number + r")\\s+(" + number + r")\\s+(\\d+)", axis_block)
+            if m:
+                mode = "FIX_AXIS_PAR_DIST"
+                params = [m.group(1), m.group(2), m.group(3)]
+                start, step, count = map(float, params)
+                values = [format(start + i * step, ".12g") for i in range(int(count))]
+            else:
+                m = re.search(r"\\bFIX_AXIS_PAR\\s+(" + number + r")\\s+(" + number + r")\\s+(\\d+)", axis_block)
+                if m:
+                    mode = "FIX_AXIS_PAR"
+                    params = [m.group(1), m.group(2), m.group(3)]
+                    start, step, count = map(float, params)
+                    values = [format(start + i * step, ".12g") for i in range(int(count))]
+                else:
+                    m = re.search(r"\\bFIX_AXIS_PAR_LIST\\s+((?:" + number + r"\\s*)+)", axis_block)
+                    if m:
+                        mode = "FIX_AXIS_PAR_LIST"
+                        values = re.findall(number, m.group(1))
+                        params = list(values)
+            if mode:
+                axis["fixed_axis_mode"] = mode
+                axis["fixed_axis_parameters_raw"] = params
+                axis["fixed_axis_raw_values"] = values
+                axis["fixed_axis_value_count"] = len(values)
+                axis["fixed_axis_count_matches_max_points"] = (
+                    len(values) == axis.get("max_points") if axis.get("max_points") is not None else None
+                )
+                axis["fixed_axis_values_semantics"] = "A2L_FIXED_AXIS_INTERNAL_VALUES; COMPU_METHOD_NOT_APPLIED"
+            catalogue.append({
+                "characteristic_name": symbol.get("name"),
+                "characteristic_address": symbol.get("address_hex"),
+                "axis_index": axis_index,
+                "axis_attribute": axis.get("attribute"),
+                "input_quantity": axis.get("input_quantity"),
+                "compu_method": axis.get("compu_method"),
+                "unit": axis.get("unit"),
+                "max_points": axis.get("max_points"),
+                "axis_pts_ref": axis.get("axis_pts_ref"),
+                "fixed_axis_mode": mode or "",
+                "fixed_axis_parameters_raw": json.dumps(params),
+                "fixed_axis_raw_values": json.dumps(values),
+                "fixed_axis_value_count": len(values),
+                "fixed_axis_count_matches_max_points": axis.get("fixed_axis_count_matches_max_points"),
+                "is_target_proof": False,
+            })
+    return catalogue
+
+
+
 
 def jsonl_gzip(path: Path, rows: list[dict]) -> None:
     buf = io.StringIO()
@@ -92,7 +165,7 @@ def load_m4r_symbols(path: Path) -> list[dict]:
     return rows
 
 
-def run(a2l_path: Path, m4r_path: Path, out_dir: Path) -> dict:
+def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, out_dir: Path) -> dict:
     raw = a2l_path.read_bytes()
     source_sha = sha256(raw)
     blob_sha = git_blob_sha1(raw)
@@ -140,7 +213,7 @@ def run(a2l_path: Path, m4r_path: Path, out_dir: Path) -> dict:
                      **decl, "source_sha256": source_sha, "evidence_class": "donor",
                      "is_target_proof": False})
 
-    axis_by_name = {s.get("name"): s for s in symbols if s.get("record_kind") == "AXIS_PTS"}
+    axis_by_name = {s.get("name"): s for s in symbols if s.get("record_kind") == "AXIS_PTS"}\n    for symbol in symbols:\n        if symbol.get("record_kind") == "CHARACTERISTIC":\n            for axis in symbol.get("axes") or []:\n                if axis.get("fixed_axis_mode"):\n                    rows.append({"record_type": "fixed_axis_vector", "source_key": SOURCE_KEY,\n                                 "characteristic_name": symbol.get("name"),\n                                 "characteristic_address": symbol.get("address_hex"),\n                                 "axis_descriptor": axis, "evidence_class": "donor",\n                                 "is_target_proof": False})
     for char in (s for s in symbols if s.get("record_kind") == "CHARACTERISTIC"):
         for axis_index, axis in enumerate(char.get("axes") or []):
             axis_name = axis.get("axis_pts_ref")
