@@ -1,0 +1,16 @@
+pc_hex	opcode	decoded_operation	evidence
+0x05EB2C	0x9E8C	MOV.W PC-relative literal 0x05EC48 -> R14 = 0x6D6B	Direct address load
+0x05EB2E	0x60E0	MOV.B @R14,R0	Direct read of [0x06D6B]
+0x05EB30	0xC901	AND #1,R0	Bit0 isolation
+0x05EB32	0x2008	TST R0,R0	T=1 when bit0 clear
+0x05EB34	0x8F02	BF/S 0x05EB3C	Branch taken when bit0 set; delay slot 0x05EB36
+0x05EB36	0x6603	MOV R0,R6	Delay slot
+0x05EB38	0xA12E	BRA 0x05ED98	Clear-bit path
+0x05EB3C	0x9785	MOV.W PC-relative literal 0x05EC4A = 0xBBAD -> R7	Signed extension yields 0xFFFFBBAD
+0x05EB3E	0x6070	MOV.B @R7,R0	Read runtime RAM byte
+0x05EB40	0xC840	TST #0x40,R0	Tests RAM bit6
+0x05EB42	0x8B01	BF 0x05EB48	Branch taken when bit6 set
+0x05EB44	0xA128	BRA 0x05ED98	Bit6-clear path
+0x05EB48	0xC820	TST #0x20,R0	Tests same RAM byte bit5
+0x05EB4A	0x8901	BT 0x05EB50	Branch taken when bit5 clear
+0x05EB4C	0xA124	BRA 0x05ED98	Bit5-set path
