@@ -146,3 +146,88 @@ The next bounded task should not reparse Juke, V6 or the two M4R sources from sc
 - [M4R-712 A2L](renault%20new/m4r/m4r_2/RD96C000_INV.A2L)
 - [M4R relational axis catalogue](M4R_MR18_FAMILY_FOLLOWUP/M4R_AXIS_CATALOGUE_V1.md)
 - [M4R / EL19A axis crosswalk](M4R_MR18_FAMILY_FOLLOWUP/EL19A_M4R_AXIS_CROSSWALK_V1.md)
+
+
+## 6. V4Y713 canonical relational ingestion — completed
+
+The canonical parser was run against the pinned V4Y713 source. The parser regression suite passed (15 tests). Generated outputs are committed under `EVIDENCE/V4Y713_DONOR_INGEST/`.
+
+### Source identity
+
+- SHA-256: `47adaa711dc1404bb868243f3367f78f82b2fc48e13e43d316294cdcabc3118b`
+- Git blob SHA-1: `10c31082eb13e9582fd80f4a34f3ea39c6b49efb`
+- Project/version: `TK_X91_EUR_VC / 7V4Y9VE9`
+- CPU: `SH7058FCC NO EXTERNAL ROM`
+- Byte order: `MSB_FIRST`
+- Calibration and EL19A target pairing: `UNPAIRED`
+
+### Parsed source-local graph
+
+| Record type | Count |
+|---|---:|
+| CHARACTERISTIC | 4,995 |
+| MEASUREMENT | 16,572 |
+| AXIS_PTS | 151 |
+| COMPU_METHOD | 853 |
+| FUNCTION | 360 |
+| Raw RECORD_LAYOUT declarations | 8 |
+| Canonical RECORD_LAYOUT names | 7 |
+
+The canonical parser retained 21,718 symbols and 1,416 duplicate-address keys. One layout, `REC_AXIS_UWORD`, was retained as a raw declaration but not indexed by the canonical layout parser. It is explicitly reported rather than silently dropped. The generated graph preserves source-scoped symbol IDs, duplicate addresses, conversion declarations, functions, and axis edges.
+
+### Axis recovery
+
+All 542 CHARACTERISTIC axis descriptors were classified:
+
+- 215 `COM_AXIS` descriptors resolve to declared `AXIS_PTS` symbols.
+- 327 `FIX_AXIS` descriptors use `FIX_AXIS_PAR_DIST`.
+- All 327 fixed vectors were decoded and their point counts agree with `AXIS_DESCR`.
+- All 327 fixed vectors have supported inverse affine `RAT_FUNC` conversions.
+- 56 fixed axes have RPM units.
+- 98 fixed axes have coolant-temperature units.
+
+The fixed-axis physical values use the same inverse affine `RAT_FUNC` convention as the established M4R exporter. For example:
+- `mTENGMAP`: 16 RPM breakpoints from 400 through 6,400 in 400-RPM steps.
+- `mTPAGBD`: 16 coolant-temperature breakpoints from −40°C through 110°C in 10°C steps.
+
+The 215 external `AXIS_PTS` declarations are resolved structurally, but their stored vectors are not extracted from a V4Y713 calibration image because no matching image is supplied. The S19 set is not paired with this FCC A2L.
+
+### M4R relational comparison
+
+The ingestion reused, without rebuilding, the existing:
+- 32,063-symbol M4R relational JSONL export;
+- 574-row M4R axis catalogue;
+- 11,207-row M4R/EL19A target join.
+
+Results:
+- 0 exact V4Y713/M4R symbol-name matches.
+- 7,026 description candidate rows.
+- 247 near-exact description matches across 245 distinct V4Y713 characteristics.
+- 20 exact physical axis-vector matches across 8 V4Y713 characteristics and 3 M4R axis names.
+
+The 20 physical-vector matches are:
+- `mTADLM21`, `mTADLM22`, `mTRELM21`, `mTRELM22` ↔ M4R `Ntb_cyl` (0–7).
+- `mMGRTQLIM`, `mTBALHNH`, `mTBALHNSP`, `mTDGEAR` ↔ M4R `Ntb_gear` (−1–6).
+- The same four V4Y characteristics ↔ M4R-746 `Ctb_dt_tq_rat` (−1–6).
+
+M4R-746 and M4R-712 remain correlated variants. The duplicate M4R observations are not independent votes. These are exact axis-vector/unit/point-count correspondences, not proof that the associated characteristics share identical functions or storage.
+
+### EL19A transitive candidate bridge — low tier only
+
+The description-to-M4R-to-EL19A join emitted 478 candidate rows involving 6 V4Y713 characteristics and 74 EL19A addresses. Every underlying target-join classification is either `GEOMETRY_ONLY` or `GEOMETRY_AND_PAYLOAD_AVAILABLE`; none is a strong payload/shape match. The relevant target query call/caller/operand fields are not populated for these rows.
+
+Accordingly, this bridge is a navigation shortlist only. It does not identify an EL19A table, prove an axis, or justify an XML semantic promotion. Target-side reader/writer, bounds, and physical-domain evidence remain mandatory.
+
+### Committed generated outputs
+
+- [V4Y713 source manifest](V4Y713_DONOR_INGEST/v4y713_a2l_manifest_v1.json)
+- [Source-scoped relational JSONL](V4Y713_DONOR_INGEST/v4y713_a2l_relational_v1.jsonl.gz)
+- [All 542 axis descriptors](V4Y713_DONOR_INGEST/v4y713_axis_descriptor_catalogue_v1.tsv.gz)
+- [RPM fixed-axis catalogue](V4Y713_DONOR_INGEST/v4y713_rpm_fixed_axis_catalogue_v1.tsv.gz)
+- [Coolant-temperature fixed-axis catalogue](V4Y713_DONOR_INGEST/v4y713_coolant_fixed_axis_catalogue_v1.tsv.gz)
+- [Exact M4R physical-axis crosswalk](V4Y713_DONOR_INGEST/v4y713_m4r_exact_physical_axis_crosswalk_v1.tsv.gz)
+- [M4R description candidates](V4Y713_DONOR_INGEST/v4y713_m4r_description_candidates_v1.tsv.gz)
+- [EL19A transitive geometry candidate bridge](V4Y713_DONOR_INGEST/v4y713_m4r_el19a_target_candidate_bridge_v1.tsv.gz)
+- [Exact symbol-name crosswalk](V4Y713_DONOR_INGEST/v4y713_m4r_exact_name_crosswalk_v1.tsv.gz)
+
+All generated V4Y713 rows remain `evidence_class=donor` and `is_target_proof=false`. No EL19A XML or target semantics were modified.
