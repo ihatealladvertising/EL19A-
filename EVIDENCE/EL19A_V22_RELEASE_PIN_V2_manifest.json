@@ -39,6 +39,11 @@
     "cfg_role_audit_v2": {
       "path": "EVIDENCE/EL19A_CFG_V22_ROLE_AUDIT_V2.json",
       "report_path": "EVIDENCE/EL19A_CFG_V22_ROLE_AUDIT_V2.md"
+    },
+    "v22_triage_slice_v2": {
+      "path": "EVIDENCE/EL19A_DIRECT_READ_TRIAGE_SLICE_01_V2.tsv",
+      "generator": "tools/v22_triage_slice.py",
+      "findings_path": "EVIDENCE/EL19A_DIRECT_READ_TRIAGE_SLICE_01_V2_FINDINGS.md"
     }
   },
   "counts": {
@@ -67,7 +72,8 @@
   "missing_inputs": {
     "original_2066_candidate_dataset": "UNRECOVERABLE_MISSING_ARTIFACT",
     "available_scalar_candidates": 2739,
-    "substitution_permitted": false
+    "substitution_permitted": false,
+    "original_2066_producer_schema": "UNRECOVERABLE_MISSING_ARTIFACT"
   },
   "inventory": {
     "generator": "tools/v22_xml_inventory.py",
@@ -81,9 +87,9 @@
     "fixture_cases": 5,
     "analysis_harness_result": "PASS",
     "repository_test_run": "PASS",
-    "workflow_run_id": 49470063215,
-    "workflow_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/49470063215",
-    "tests_passed": 13
+    "workflow_run_id": 49470476820,
+    "workflow_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/49470476820",
+    "tests_passed": 16
   },
   "phase_e_screening": {
     "status": "CORRECTED_WIDTH_AWARE_SCREEN_COMPLETE_CI_PASS",
@@ -137,5 +143,15 @@
       "intersection": 17,
       "represented_union": 423
     }
+  },
+  "legacy_generators": {
+    "status": "OPEN_NON_PORTABLE",
+    "paths": [
+      "gen_recon_v22_actual.py",
+      "gen_direct_read_recon_v22_actual.py",
+      "gen_triage_slice_v22_actual.py",
+      "gen_quarantine_v22_actual.py"
+    ],
+    "note": "Legacy root-level generators still contain hard-coded local paths; portable V22 inventory, role audit, width-aware screen, and triage utilities are separately implemented under tools/."
   }
 }
