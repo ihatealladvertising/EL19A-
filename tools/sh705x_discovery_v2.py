@@ -789,12 +789,15 @@ def discover_cal_scalars(
     code_start: Optional[int] = None,
     cal_lo: Optional[int] = None,
     cal_hi: Optional[int] = None,
+    address_space: str = "rom_ea",
 ) -> List[dict]:
     """
     Separate calibration scalar & non-helper pointer discovery provider.
     Scans executable code (`code_start..len(rom)`) for PC-relative `mov.l`/`mov.w`
     pool loads targeting `(cal_lo..cal_hi)` outside excluded lookup-table/axis spans.
     """
+    if address_space not in VALID_ADDRESS_SPACES:
+        raise ValueError(f"Unsupported address_space {address_space!r}; expected one of {VALID_ADDRESS_SPACES}")
     if helpers is None:
         helpers = discover_helpers(rom)
     inf_cs, inf_lo, inf_hi = infer_layout(rom, helpers)
@@ -848,7 +851,7 @@ def discover_cal_scalars(
         ent = by_target.setdefault(target, {
             "address": target,
             "address_hex": _address_hex(target),
-            "address_space": "rom_ea",
+            "address_space": address_space,
             "ref_pcs": [],
             "load_forms": set(),
             "deref_hints": set(),
@@ -927,7 +930,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         catalogue["enhanced_call_comparison"] = compare_call_extractions(calls, enh_calls)
 
     if args.include_scalars:
-        catalogue["scalar_candidates"] = discover_cal_scalars(rom, helpers, calls=calls)
+        catalogue["scalar_candidates"] = discover_cal_scalars(
+            rom, helpers, calls=calls, address_space=args.address_space
+        )
 
     out_path = Path(args.out)
     atomic_write_json(out_path, catalogue)
