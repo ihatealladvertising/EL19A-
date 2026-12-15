@@ -5,29 +5,37 @@ on:
     paths:
       - "CALIBRATIONS/EL19A_SH7058_tunable_v22.xml"
       - "EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv"
+      - "EVIDENCE/EL19A_CFG_1074_CONTEXT_SWEEP_V2_ACTUAL_V22.tsv"
+      - "EVIDENCE/EL19A_CFG_V22_ACTUAL_ADDRESS_RECONCILIATION_V1.tsv"
+      - "EVIDENCE/EL19A_CFG_V22_ROLE_AUDIT_V2.json"
+      - "EVIDENCE/EL19A_CFG_CANDIDATE_SCREENING_V2.tsv"
       - "tools/v22_xml_inventory.py"
       - "tools/v22_direct_read_join.py"
       - "tools/v22_cfg_candidate_screen.py"
+      - "tools/v22_cfg_role_audit.py"
       - "tests/test_v22_xml_inventory.py"
       - "tests/test_v22_direct_read_join.py"
       - "tests/test_v22_cfg_candidate_screen.py"
+      - "tests/test_v22_cfg_role_audit.py"
       - "VERSA f501.bin"
-      - "EVIDENCE/EL19A_CFG_V22_ACTUAL_ADDRESS_RECONCILIATION_V1.tsv"
-      - "EVIDENCE/EL19A_CFG_CANDIDATE_SCREENING_V2.tsv"
       - ".github/workflows/v22-regression-tests.yml"
   pull_request:
     paths:
       - "CALIBRATIONS/EL19A_SH7058_tunable_v22.xml"
       - "EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv"
+      - "EVIDENCE/EL19A_CFG_1074_CONTEXT_SWEEP_V2_ACTUAL_V22.tsv"
+      - "EVIDENCE/EL19A_CFG_V22_ACTUAL_ADDRESS_RECONCILIATION_V1.tsv"
+      - "EVIDENCE/EL19A_CFG_V22_ROLE_AUDIT_V2.json"
+      - "EVIDENCE/EL19A_CFG_CANDIDATE_SCREENING_V2.tsv"
       - "tools/v22_xml_inventory.py"
       - "tools/v22_direct_read_join.py"
       - "tools/v22_cfg_candidate_screen.py"
+      - "tools/v22_cfg_role_audit.py"
       - "tests/test_v22_xml_inventory.py"
       - "tests/test_v22_direct_read_join.py"
       - "tests/test_v22_cfg_candidate_screen.py"
+      - "tests/test_v22_cfg_role_audit.py"
       - "VERSA f501.bin"
-      - "EVIDENCE/EL19A_CFG_V22_ACTUAL_ADDRESS_RECONCILIATION_V1.tsv"
-      - "EVIDENCE/EL19A_CFG_CANDIDATE_SCREENING_V2.tsv"
       - ".github/workflows/v22-regression-tests.yml"
   workflow_dispatch:
 
@@ -50,6 +58,13 @@ jobs:
             --xml CALIBRATIONS/EL19A_SH7058_tunable_v22.xml \
             --out "${RUNNER_TEMP}/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv"
           cmp EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv "${RUNNER_TEMP}/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv"
+      - name: Audit CFG observation roles and V22 arithmetic
+        run: |
+          python3 tools/v22_cfg_role_audit.py \
+            --sweep EVIDENCE/EL19A_CFG_1074_CONTEXT_SWEEP_V2_ACTUAL_V22.tsv \
+            --reconciliation EVIDENCE/EL19A_CFG_V22_ACTUAL_ADDRESS_RECONCILIATION_V1.tsv \
+            --out "${RUNNER_TEMP}/EL19A_CFG_V22_ROLE_AUDIT_V2.json"
+          cmp EVIDENCE/EL19A_CFG_V22_ROLE_AUDIT_V2.json "${RUNNER_TEMP}/EL19A_CFG_V22_ROLE_AUDIT_V2.json"
       - name: Regenerate width-aware CFG candidate screening
         run: |
           python3 tools/v22_cfg_candidate_screen.py \
@@ -64,4 +79,5 @@ jobs:
           python3 -m unittest -v \
             tests/test_v22_xml_inventory.py \
             tests/test_v22_direct_read_join.py \
-            tests/test_v22_cfg_candidate_screen.py
+            tests/test_v22_cfg_candidate_screen.py \
+            tests/test_v22_cfg_role_audit.py
