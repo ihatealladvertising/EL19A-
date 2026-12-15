@@ -1,0 +1,137 @@
+name: EL19A reproducible target + direct-reader regeneration
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/el19a-reproducible-rescan.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: el19a-reproducible-rescan-main
+  cancel-in-progress: false
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout pinned main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Verify protected inputs and toolchain
+        run: |
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          expected = {
+              "VERSA f501.bin": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+              "CALIBRATIONS/EL19A_SH7058_tunable_v22.xml": "82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553",
+          }
+          for name, digest in expected.items():
+              got = hashlib.sha256(Path(name).read_bytes()).hexdigest()
+              assert got == digest, (name, got, digest)
+              print(name, len(Path(name).read_bytes()), got)
+          for name in [
+              "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip",
+              "EVIDENCE/SH7058_CONTEXT_GRAPH_STAGE4/lookup_callsite_matrix_v2.tsv",
+              "tools/sh705x_discovery_v2.py",
+              "tools/el19a_cfg_context_and_direct_sweep.py",
+              "lib/romtool/processors/sh705x_direct.py",
+          ]:
+              assert Path(name).is_file(), name
+              print("PRESENT", name, hashlib.sha256(Path(name).read_bytes()).hexdigest())
+          PY
+          python -m py_compile tools/sh705x_discovery_v2.py tools/el19a_cfg_context_and_direct_sweep.py lib/romtool/processors/sh705x_direct.py
+
+      - name: Rebuild target SH7058 catalogue and scalar population
+        run: |
+          mkdir -p out/el19a-repro/target
+          python tools/sh705x_discovery_v2.py "VERSA f501.bin" \
+            --out out/el19a-repro/target/catalogue.json \
+            --manifest out/el19a-repro/target/run_manifest.json \
+            --profile SH7058 \
+            --address-space file_offset \
+            --enhanced-window 128 \
+            --include-scalars
+
+      - name: Re-run complete target CFG and direct-ROM-reader sweep
+        run: |
+          python tools/el19a_cfg_context_and_direct_sweep.py \
+            --rom "VERSA f501.bin" \
+            --v22 "CALIBRATIONS/EL19A_SH7058_tunable_v22.xml" \
+            --lst-zip "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip" \
+            --stage4-matrix "EVIDENCE/SH7058_CONTEXT_GRAPH_STAGE4/lookup_callsite_matrix_v2.tsv" \
+            --out-dir "out/el19a-repro/direct-reader" \
+            --include-direct-reads
+
+      - name: Build immutable input/output provenance manifest
+        run: |
+          python - <<'PY'
+          import hashlib, json, subprocess, sys
+          from pathlib import Path
+          def digest(p):
+              h=hashlib.sha256()
+              with Path(p).open("rb") as f:
+                  for b in iter(lambda:f.read(1024*1024), b""): h.update(b)
+              return h.hexdigest()
+          inputs = [
+              "VERSA f501.bin",
+              "CALIBRATIONS/EL19A_SH7058_tunable_v22.xml",
+              "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip",
+              "EVIDENCE/SH7058_CONTEXT_GRAPH_STAGE4/lookup_callsite_matrix_v2.tsv",
+              "tools/sh705x_discovery_v2.py",
+              "tools/sh7058_cross_rom_scanner.py",
+              "tools/nissan_sh705x_workbench.py",
+              "tools/el19a_cfg_context_and_direct_sweep.py",
+              "lib/romtool/processors/sh705x.py",
+              "lib/romtool/processors/sh705x_cfg.py",
+              "lib/romtool/processors/sh705x_direct.py",
+              "lib/romtool/profiles/nissan_sh705x.py",
+              "tools/sh705x_rom_loader.py",
+          ]
+          outputs=[]
+          for p in sorted(Path("out/el19a-repro").rglob("*")):
+              if p.is_file() and p.name != "regeneration_manifest.json":
+                  outputs.append({"path":str(p),"size_bytes":p.stat().st_size,"sha256":digest(p)})
+          cat=json.loads(Path("out/el19a-repro/target/catalogue.json").read_text())
+          manifest={
+              "schema":"el19a-reproducible-regeneration-v1",
+              "git_commit":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
+              "python":sys.version,
+              "target_rom":{"path":"VERSA f501.bin","size_bytes":Path("VERSA f501.bin").stat().st_size,"sha256":digest("VERSA f501.bin")},
+              "inputs":[{"path":p,"size_bytes":Path(p).stat().st_size,"sha256":digest(p)} for p in inputs],
+              "target_catalogue_counts":{
+                  "candidates":len(cat.get("candidates",[])),
+                  "scalar_candidates":len(cat.get("scalar_candidates",[])),
+                  "axes":len(cat.get("axes",[])),
+                  "helpers":len(cat.get("helpers",[])),
+                  "observations":len(cat.get("observations",[])),
+                  "implicit_grids":len(cat.get("implicit_grids",{})),
+              },
+              "outputs":outputs,
+          }
+          Path("out/el19a-repro/regeneration_manifest.json").write_text(json.dumps(manifest,indent=2,sort_keys=True)+"\n")
+          print(json.dumps(manifest["target_catalogue_counts"],indent=2))
+          print("outputs",len(outputs))
+          PY
+
+      - name: Retain complete regenerated evidence package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-target-direct-reader-regeneration
+          path: out/el19a-repro/
+          if-no-files-found: warn
+          retention-days: 90
