@@ -66,6 +66,17 @@ jobs:
           assert m["source"]["calibration_pairing_status"] == "UNPAIRED"
           assert m["interpretation_boundary"]["is_target_proof"] is False
           assert m["counts"]["parser_symbols"] > 20000
+          assert m["counts"]["record_layout_unique_names"] == 8
+          assert m["counts"]["record_layout_raw_names_not_indexed"] == []
+          assert m["counts"]["record_layout_index_method"] == "LOCAL_WHITESPACE_TOLERANT_RAW_DECLARATION_NORMALIZATION"
+          with gzip.open(out / "v4y713_a2l_relational_v1.jsonl.gz", "rt", encoding="utf-8") as stream:
+              relational = [json.loads(line) for line in stream]
+          axis_uword_layouts = [
+              row for row in relational
+              if row.get("record_type") == "record_layout" and row.get("name") == "REC_AXIS_UWORD"
+          ]
+          assert len(axis_uword_layouts) == 1, axis_uword_layouts
+          assert axis_uword_layouts[0]["definition"]["axis_x_datatype"] == "UWORD", axis_uword_layouts
           assert m["counts"]["characteristic_axis_edges"] == 542
           assert m["counts"]["axis_descriptors_total"] == 542
           assert m["counts"]["fixed_axis_descriptors"] == 327
