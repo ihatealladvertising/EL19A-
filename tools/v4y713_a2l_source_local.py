@@ -326,7 +326,7 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, out_dir: Path) -> d
 
     m4r_target_rows = []
     with gzip.open(m4r_join_path, "rt", encoding="utf-8", newline="") as stream:
-        m4r_target_rows = list(csv.DictReader(stream, delimiter="\\t"))
+        m4r_target_rows = list(csv.DictReader(stream, delimiter="\t"))
     target_by_symbol = defaultdict(list)
     for row in m4r_target_rows:
         target_by_symbol[(row.get("donor_source"), row.get("donor_symbol"))].append(row)
