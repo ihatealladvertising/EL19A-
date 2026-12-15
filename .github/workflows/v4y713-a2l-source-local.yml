@@ -118,7 +118,7 @@ jobs:
             .github/workflows/v4y713-a2l-source-local.yml \
             upload/4y713/64601000_m3.a2l \
             EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_v1.jsonl.gz \
-            EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_target_join_v1.tsv.gz \\
+            EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_target_join_v1.tsv.gz \
             EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_axis_catalogue_v1.tsv.gz; do
             if ! git diff --quiet "$GITHUB_SHA" origin/main -- "$input"; then
               echo "Relevant ingestion input changed during run: $input; artifact retained, refusing publication."
