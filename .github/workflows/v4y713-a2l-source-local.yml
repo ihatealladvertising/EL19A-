@@ -1,0 +1,88 @@
+name: V4Y713 FCC A2L source-local ingestion
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/v4y713_a2l_source_local.py"
+      - ".github/workflows/v4y713-a2l-source-local.yml"
+      - "upload/4y713/64601000_m3.a2l"
+      - "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_v1.jsonl.gz"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: v4y713-a2l-source-local-main
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out triggering main revision
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile canonical parser and V4Y713 adapter; run parser regression tests
+        run: |
+          python3 -m py_compile tools/romraider_ref_index.py tools/v4y713_a2l_source_local.py
+          python3 -m unittest -v tools.test_romraider_ref_index
+      - name: Parse V4Y713 FCC A2L and compare against existing M4R relational export
+        run: |
+          python3 tools/v4y713_a2l_source_local.py
+      - name: Validate source identity, relation graph, donor-only boundary and output hashes
+        run: |
+          python3 - <<'PY'
+          import gzip, hashlib, json
+          from pathlib import Path
+          out = Path("EVIDENCE/V4Y713_DONOR_INGEST")
+          m = json.loads((out / "v4y713_a2l_manifest_v1.json").read_text())
+          assert m["schema"] == "v4y713-fcc-a2l-relational-ingest-v1"
+          assert m["source"]["git_blob_sha1"] == "10c31082eb13e9582fd80f4a34f3ea39c6b49efb"
+          assert m["source"]["version"] == "7V4Y9VE9"
+          assert "SH7058FCC" in m["source"]["processor_identity"]
+          assert m["source"]["target_pairing_status"] == "UNPAIRED"
+          assert m["source"]["calibration_pairing_status"] == "UNPAIRED"
+          assert m["interpretation_boundary"]["is_target_proof"] is False
+          assert m["counts"]["parser_symbols"] > 20000
+          assert m["counts"]["characteristic_axis_edges"] > 0
+          assert m["counts"]["m4r_symbols_compared"] > 30000
+          assert m["counts"]["m4r_description_candidates"] >= 0
+          for name, meta in m["outputs"].items():
+              raw = (out / name).read_bytes()
+              assert len(raw) == meta["bytes"] and hashlib.sha256(raw).hexdigest() == meta["sha256"]
+              with gzip.open(out / name, "rb") as stream:
+                  stream.read(1)
+          print(json.dumps(m["counts"], indent=2, sort_keys=True))
+          PY
+      - name: Upload complete V4Y713 source-local evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: v4y713-fcc-a2l-source-local
+          path: EVIDENCE/V4Y713_DONOR_INGEST/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Commit generated V4Y713 relational evidence if main is still at trigger revision
+        shell: bash
+        run: |
+          git fetch origin main
+          if [[ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]]; then
+            echo "main advanced during ingestion; artifact retained, refusing stale publication."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add EVIDENCE/V4Y713_DONOR_INGEST/
+          if git diff --cached --quiet; then
+            echo "V4Y713 donor ingestion is already current."
+          else
+            git commit -m "Persist V4Y713 FCC A2L source-local relational ingest"
+            git push origin HEAD:main
+          fi
