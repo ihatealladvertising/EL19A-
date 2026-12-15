@@ -1,0 +1,75 @@
+{
+  "baseline_id": "EL19A_V22_BASELINE_PIN_V1",
+  "timestamp": "2026-12-15T00:00:00Z",
+  "rom": {
+    "file": "VERSA f501.bin",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "size_bytes": 1048576,
+    "cpu": "SH705822N",
+    "fid": "8CMCKRN5"
+  },
+  "pipeline": {
+    "tool": "nissan_sh705x_workbench.py",
+    "tool_sha256": "1be4584e1334a104dd3072395a99c02efcdfcad4428b53dbab73b4be07ad9d01",
+    "command": "scan --enhanced-window 128 --include-scalars",
+    "data_model_version": "sh705x-datamodel-v1.0.0"
+  },
+  "catalogue": {
+    "path": "out/catalogue_v22_enhanced.json",
+    "sha256": "0152271c22bc679075415212d648d4e3a17be37a14e8d00bfd54c6aac772ad65",
+    "size_bytes": 5862020,
+    "main_candidates": 291,
+    "main_candidates_by_dimension": {
+      "3D": 45,
+      "2D": 246,
+      "1D": 0
+    },
+    "main_raw_candidates": 0,
+    "scalar_candidates": 2739,
+    "scalar_candidates_by_type": {
+      "unknown": 2739
+    },
+    "axes": 146,
+    "unique_axis_addresses": 146
+  },
+  "xml_export": {
+    "preview_xml": "out/v22_export/EL19A_SH7058_tunable_v22.preview.xml",
+    "xml_sha256": "add4dfdb9996c5d7c0eb1b3b5b942a828c067f3c633914b5d43147da53ff59f0",
+    "xml_size_bytes": 157124,
+    "provenance_json": "out/v22_export/EL19A_SH7058_tunable_v22.provenance.json",
+    "unresolved_json": "out/v22_export/EL19A_SH7058_tunable_v22.unresolved.json",
+    "validation_json": "out/v22_export/EL19A_SH7058_tunable_v22.validation.json",
+    "exported_table_count": 291,
+    "exported_by_dimension": {
+      "3D": 47,
+      "2D": 244,
+      "1D": 0
+    },
+    "target_verified_count": 0,
+    "unknown_raw_only_count": 291,
+    "provisional_donor_lead_count": 0,
+    "validation_status": "valid",
+    "overlap_warnings": 1
+  },
+  "planning_figures_comparison": {
+    "planned_roots": 374,
+    "planned_3d": 50,
+    "planned_2d": 284,
+    "planned_1d": 40,
+    "planned_child_axes": 384,
+    "planned_raw_roots": 232,
+    "planned_raw_axes": 226,
+    "actual_main_roots": 291,
+    "actual_3d": 45,
+    "actual_2d": 246,
+    "actual_1d": 0,
+    "actual_axes": 146,
+    "actual_raw_main": 0,
+    "note": "Planning figures do not match current pipeline output. Scalar candidates (2739) are separate from main candidates. RAW classification differs from pipeline's resolution_statuses."
+  },
+  "declaration": {
+    "v22_immutable": true,
+    "v23_staging_only": true,
+    "evidence_boundary": "Cross-ROM and donor leads are comparative only, never target-side proof on EL19A."
+  }
+}
