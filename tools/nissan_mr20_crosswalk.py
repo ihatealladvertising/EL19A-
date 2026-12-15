@@ -732,6 +732,7 @@ def scan_rom(
     enable_direct_readers: bool = False,
     direct_data_window: tuple[int, int] | None = None,
     direct_data_window_basis: str = "not supplied",
+    direct_max_routines: int = 2048,
     source_container_sha256: str | None = None,
     source_container_size_bytes: int | None = None,
     selected_archive_member: str | None = None,
@@ -767,7 +768,7 @@ def scan_rom(
             data_high=data_high,
             helper_addresses=helpers.keys(),
             max_function_lookback=0x1000,
-            max_routines=2048,
+            max_routines=direct_max_routines,
             max_blocks_per_routine=DEFAULT_MAX_BLOCKS_PER_ROUTINE,
             max_blocks_per_routine_cap=MAX_BLOCKS_PER_ROUTINE_CAP,
             max_instructions_per_block=DEFAULT_MAX_INSTRUCTIONS_PER_BLOCK,
@@ -1522,6 +1523,14 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
         EL19A_PATH,
         el_rom,
         {"year": "2008", "model": "Versa", "engine": "MR18DE", "transmission": "MT", "identity_basis": "pinned FID/hash"},
+        enable_direct_readers=True,
+        direct_data_window=(0x04000, 0x20000),
+        direct_data_window_basis=(
+            "Same explicit numeric candidate window used by the pinned EL19A direct-reader "
+            "regeneration (0x04000..0x1FFFF; end-exclusive 0x20000); candidate search bound "
+            "only, with no ROM-EA/file-offset translation claim"
+        ),
+        direct_max_routines=4096,
     ))
 
     qashqai_path = repo_root / QASHQAI_PATH
@@ -1608,8 +1617,8 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
     if qashqai_decoded_sha256 != qashqai_scan.get("_direct_reader_discovery", {}).get("decoded_rom_sha256"):
         raise RuntimeError("Qashqai direct-reader decoded ROM identity mismatch")
 
-    # Import only the closed WO70090 EL19A audit; never run a fresh direct-read
-    # census on EL19A while WO90258 owns the active Population-A discovery.
+    # The fresh EL19A direct-reader census is authorized by the current WO90311
+    # regeneration. Keep it separate from the closed WO70090 audited evidence below.
     audit_root = repo_root / "EVIDENCE/EL19A_DIRECT_INDEX_STRUCTURES"
     el19a_audited_direct = load_direct_reader_audit(
         audit_root / "direct_index_object_register_v1.tsv",
@@ -1618,6 +1627,15 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
         expected_paths_blob_sha1="b1ccf6e2cb6b2f2fe0ac746bae00678474777cd8",
         expected_target_decoded_rom_sha256="bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
     )
+
+    el19a_scan = next(row for row in images if row["label"] == "EL19A")
+    el19a_direct = el19a_scan.get("_direct_reader_discovery") or {}
+    if not el19a_direct.get("candidates"):
+        raise RuntimeError("EL19A direct-reader census produced no grouped candidates")
+    if el19a_direct.get("decoded_rom_sha256") != sha256(el_rom):
+        raise RuntimeError("EL19A direct-reader decoded ROM identity mismatch")
+    if el19a_direct.get("coverage", {}).get("routine_omitted_by_budget", 0) != 0:
+        raise RuntimeError("EL19A direct-reader routine budget omitted candidates")
 
     unified_catalogues = {}
     for image_label in ("EL19A", "1TRKH1HN6"):
@@ -1650,6 +1668,55 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
         (out_dir / catalogue_name).write_text(
             json.dumps(catalogue, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
+
+    el19a_direct_catalogue = unified_catalogues["EL19A"]
+    if len(el19a_direct_catalogue.get("direct_reader_candidates", [])) != len(el19a_direct.get("candidates", [])):
+        raise RuntimeError("EL19A unified catalogue dropped direct-reader candidate rows")
+    (out_dir / "EL19A_direct_reader_discovery.json").write_text(
+        json.dumps(el19a_direct, indent=2, sort_keys=True) + "\\n", encoding="utf-8"
+    )
+    el19a_direct_observations = []
+    for observation in el19a_direct.get("observations", []):
+        event = observation.get("event") or observation.get("source_memory_event") or {}
+        el19a_direct_observations.append({
+            "observation_id": observation.get("observation_id"),
+            "discovery_class": observation.get("discovery_class"),
+            "reader_pc": observation.get("reader_pc", event.get("instruction_pc")),
+            "function_entry_pc": observation.get("function_entry_pc", event.get("function_entry_pc")),
+            "object_base": observation.get("object_base"),
+            "effective_ea": observation.get("effective_ea", event.get("effective_data_ea")),
+            "width_bytes": observation.get("element_width_bytes", event.get("width_bytes")),
+            "addressing_mode": observation.get("addressing_mode", event.get("addressing_mode")),
+            "address_expression": observation.get("address_expression", event.get("address_expression")),
+            "index_register": observation.get("index_register", event.get("index_register")),
+            "index_value": observation.get("index_value", event.get("index_register_value_before_access")),
+            "base_register_origin": observation.get("base_register_origin", event.get("base_register_origin_before_access")),
+            "path_state_id": observation.get("path_state_id", event.get("path_state_id")),
+            "delay_slot_of_pc": observation.get("delay_slot_of_pc", event.get("delay_slot_of_pc")),
+            "resolution_status": observation.get("resolution_status"),
+            "is_target_proof": False,
+        })
+    write_tsv(
+        out_dir / "EL19A_direct_reader_observations.tsv",
+        el19a_direct_observations,
+        [
+            "observation_id", "discovery_class", "reader_pc", "function_entry_pc",
+            "object_base", "effective_ea", "width_bytes", "addressing_mode",
+            "address_expression", "index_register", "index_value",
+            "base_register_origin", "path_state_id", "delay_slot_of_pc",
+            "resolution_status", "is_target_proof",
+        ],
+    )
+    write_tsv(
+        out_dir / "EL19A_direct_reader_candidates.tsv",
+        el19a_direct.get("candidates") or [],
+        [
+            "candidate_id", "discovery_class", "object_base", "element_width_bytes",
+            "candidate_window", "reader_sites", "observations", "observed_offsets",
+            "minimum_observed_span_bytes", "extent_bytes", "dimensions", "extent_status",
+            "physical_semantics", "is_target_proof",
+        ],
+    )
 
     qashqai_direct = qashqai_scan.get("_direct_reader_discovery") or {}
     (out_dir / "Qashqai_1TRKH1HN6_direct_reader_discovery.json").write_text(
@@ -1741,6 +1808,9 @@ def run_analysis(repo_root: Path, out_dir: Path, require_five: bool = True) -> d
         "direct_reader_programme": {
             "el19a_audited_objects": el19a_audited_direct.get("object_count"),
             "el19a_audited_reader_paths": el19a_audited_direct.get("reader_path_count"),
+            "el19a_live_direct_reader_candidate_count": len(el19a_direct.get("candidates", [])),
+            "el19a_live_direct_reader_observation_count": len(el19a_direct.get("observations", [])),
+            "el19a_live_direct_reader_coverage": (el19a_direct.get("coverage") or {}),
             "qashqai_live_direct_reader_coverage": (qashqai_direct.get("coverage") or {}),
             "separate_unified_catalogues": {
                 "EL19A": "EL19A_unified_address_catalogue.json",
