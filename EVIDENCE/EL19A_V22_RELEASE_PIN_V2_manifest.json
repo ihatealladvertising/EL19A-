@@ -44,6 +44,9 @@
       "path": "EVIDENCE/EL19A_DIRECT_READ_TRIAGE_SLICE_01_V2.tsv",
       "generator": "tools/v22_triage_slice.py",
       "findings_path": "EVIDENCE/EL19A_DIRECT_READ_TRIAGE_SLICE_01_V2_FINDINGS.md"
+    },
+    "generator_input_audit": {
+      "path": "EVIDENCE/EL19A_WO90311_GENERATOR_INPUT_AUDIT_V1.md"
     }
   },
   "counts": {
@@ -73,7 +76,10 @@
     "original_2066_candidate_dataset": "UNRECOVERABLE_MISSING_ARTIFACT",
     "available_scalar_candidates": 2739,
     "substitution_permitted": false,
-    "original_2066_producer_schema": "UNRECOVERABLE_MISSING_ARTIFACT"
+    "original_2066_producer_schema": "UNRECOVERABLE_MISSING_ARTIFACT",
+    "available_2739_catalogue": "out/catalogue_v22_enhanced.json — NOT_IN_MAIN_REPOSITORY",
+    "cfg_scan_source": "out/scan_v22_enhanced.json — NOT_IN_MAIN_REPOSITORY",
+    "legacy_quarantine_rom_path": "EVIDENCE/VERSA f501.bin — NOT_IN_MAIN_REPOSITORY; replaced by pinned root ROM path"
   },
   "inventory": {
     "generator": "tools/v22_xml_inventory.py",
@@ -145,13 +151,24 @@
     }
   },
   "legacy_generators": {
-    "status": "OPEN_NON_PORTABLE",
+    "status": "PARTIALLY_SUPERSEDED_AND_PARTIALLY_BLOCKED",
     "paths": [
       "gen_recon_v22_actual.py",
       "gen_direct_read_recon_v22_actual.py",
       "gen_triage_slice_v22_actual.py",
       "gen_quarantine_v22_actual.py"
     ],
-    "note": "Legacy root-level generators still contain hard-coded local paths; portable V22 inventory, role audit, width-aware screen, and triage utilities are separately implemented under tools/."
+    "note": "Legacy root-level generators still contain hard-coded local paths; portable V22 inventory, role audit, width-aware screen, and triage utilities are separately implemented under tools/.",
+    "portable_replacements": [
+      "tools/v22_xml_inventory.py",
+      "tools/v22_cfg_role_audit.py",
+      "tools/v22_cfg_candidate_screen.py",
+      "tools/v22_triage_slice.py"
+    ],
+    "blocked_sources": [
+      "out/catalogue_v22_enhanced.json",
+      "out/scan_v22_enhanced.json",
+      "original 2,066-candidate dataset and producer schema"
+    ]
   }
 }
