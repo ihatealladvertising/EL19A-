@@ -11,6 +11,7 @@ on:
       - "tests/test_reconcile_scalar_candidates_v22.py"
       - "tests/test_reconcile_direct_reader_candidates_v22.py"
       - "tools/reconcile_direct_reader_candidates_v22.py"
+      - "tools/compare_historical_direct_reader_versions.py"
       - "tools/reconcile_scalar_candidates_v22.py"
       - "tests/test_sh705x_discovery_v2.py"
       - "tools/sh705x_discovery_v2.py"
@@ -59,13 +60,14 @@ jobs:
               "tools/el19a_cfg_context_and_direct_sweep.py",
               "tools/reconcile_scalar_candidates_v22.py",
               "tools/reconcile_direct_reader_candidates_v22.py",
+              "tools/compare_historical_direct_reader_versions.py",
               "EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv",
               "lib/romtool/processors/sh705x_direct.py",
           ]:
               assert Path(name).is_file(), name
               print("PRESENT", name, hashlib.sha256(Path(name).read_bytes()).hexdigest())
           PY
-          python -m py_compile tools/sh705x_discovery_v2.py tools/el19a_cfg_context_and_direct_sweep.py tools/reconcile_scalar_candidates_v22.py tools/reconcile_direct_reader_candidates_v22.py lib/romtool/processors/sh705x_direct.py
+          python -m py_compile tools/sh705x_discovery_v2.py tools/el19a_cfg_context_and_direct_sweep.py tools/reconcile_scalar_candidates_v22.py tools/reconcile_direct_reader_candidates_v22.py tools/compare_historical_direct_reader_versions.py lib/romtool/processors/sh705x_direct.py
 
       - name: Run direct-reader reconciliation regression tests
         run: python -m unittest -v tests.test_el19a_cfg_context_and_direct_sweep tests.test_reconcile_scalar_candidates_v22 tests.test_reconcile_direct_reader_candidates_v22 tools.test_sh705x_discovery_v2
@@ -100,6 +102,13 @@ jobs:
             --stage4-matrix "EVIDENCE/SH7058_CONTEXT_GRAPH_STAGE4/lookup_callsite_matrix_v2.tsv" \
             --out-dir "out/el19a-repro/direct-reader" \
             --include-direct-reads
+
+      - name: Re-run historical direct-reader provider versions to test the 2,066 count
+        run: |
+          python tools/compare_historical_direct_reader_versions.py \
+            --rom "VERSA f501.bin" \
+            --current-json out/el19a-repro/direct-reader/EL19A_DIRECT_ROM_READ_DISCOVERY_V1.json \
+            --out-json out/el19a-repro/direct-reader/historical_provider_count_comparison.json
 
       - name: Reconcile direct-reader candidates against the pinned V22 inventory
         run: |
@@ -143,6 +152,7 @@ jobs:
           cat=json.loads(Path("out/el19a-repro/target/catalogue.json").read_text())
           scalar_recon=json.loads(Path("out/el19a-repro/target/scalar_v22_reconciliation.json").read_text())
           direct_recon=json.loads(Path("out/el19a-repro/direct-reader/direct_reader_v22_reconciliation.json").read_text())
+          history=json.loads(Path("out/el19a-repro/direct-reader/historical_provider_count_comparison.json").read_text())
           manifest={
               "schema":"el19a-reproducible-regeneration-v1",
               "git_commit":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
@@ -173,6 +183,10 @@ jobs:
                   "coordinate_join_status":direct_recon.get("coordinate_join_status"),
                   "historical_wo90296_objective_count":direct_recon.get("historical_wo90296_objective_count"),
                   "historical_count_delta_rows":direct_recon.get("historical_count_delta_rows"),
+              },
+              "historical_direct_reader_versions":{
+                  "current_candidate_rows":history.get("current_provider",{}).get("candidate_rows"),
+                  "versions":[{"label":x.get("label"),"commit":x.get("commit"),"candidate_rows":x.get("candidate_rows"),"unique_object_bases":x.get("unique_object_bases"),"error":x.get("error")} for x in history.get("historical_versions",[])],
               },
               "outputs":outputs,
           }
