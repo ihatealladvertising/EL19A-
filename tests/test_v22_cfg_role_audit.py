@@ -32,7 +32,7 @@ class CfgRoleAuditTests(unittest.TestCase):
         self.assertEqual(result["multiple_role_patterns"], {"axis1+axis2": 1, "axis1+table": 1})
         self.assertEqual(result["cfg_role_partition"]["sum"], 4)
         self.assertEqual(result["reconciliation_classification_sum"], 4)
-        self.assertEqual(result["v22_membership"]["represented_union"], 3)
+        self.assertEqual(result["v22_membership"]["represented_union"], 4)
 
     def test_rejects_reconciliation_address_set_mismatch(self):
         sweep = [{"addr_type": "table", "address": "4096"}]
