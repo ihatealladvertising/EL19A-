@@ -1,0 +1,186 @@
+name: Finalize validated Nissan ROM family artifact
+
+on:
+  push:
+    paths:
+      - ".github/workflows/nissan-rom-family-index-finalize.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: nissan-rom-family-index-finalize
+  cancel-in-progress: false
+
+jobs:
+  finalize:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout current main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Download the completed 541-image plus target scan artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nissan-rom-family-index-stage3
+          run-id: 49478190655
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: recovered
+
+      - name: Validate full-geometry and Stage 3 evidence, compare image delta, and finalize
+        shell: bash
+        run: |
+          python - <<'PY'
+          import csv, gzip, hashlib, json, re, subprocess
+          from pathlib import Path
+
+          root = Path("recovered")
+          index_dir = root / "NISSAN_ROM_FAMILY_INDEX"
+          run = json.loads((index_dir / "run_summary.json").read_text())
+          stage3 = json.loads((root / "STAGE3_EL19A_UNIFIED_LEADS.json").read_text())
+          base_commit = run["base_commit"]
+          index_path = index_dir / "nissan_rom_image_index.tsv"
+
+          def rows_from_bytes(data):
+              import io
+              return list(csv.DictReader(io.StringIO(data.decode("utf-8-sig")), delimiter="\t"))
+
+          old_bytes = subprocess.check_output([
+              "git", "show",
+              f"{base_commit}:EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_image_index.tsv",
+          ])
+          old_rows = rows_from_bytes(old_bytes)
+          new_rows = rows_from_bytes(index_path.read_bytes())
+          old_full = {r["image_id"] for r in old_rows if r.get("profile_basis") == "FULL_GEOMETRY"}
+          new_full = {r["image_id"] for r in new_rows if r.get("profile_basis") == "FULL_GEOMETRY"}
+          added = sorted(new_full - old_full)
+          removed = sorted(old_full - new_full)
+          new_by_id = {r["image_id"]: r for r in new_rows}
+          pins = run.get("extracted_rom_pins", {})
+          added_details = []
+          for image_id in added:
+              row = new_by_id[image_id]
+              sha = row.get("decoded_rom_sha256", "")
+              pin = pins.get(sha, {})
+              added_details.append({
+                  "image_id": image_id,
+                  "decoded_rom_sha256": sha,
+                  "source_paths": row.get("source_paths", ""),
+                  "scan_datasets": row.get("scan_datasets", ""),
+                  "extracted_pin": pin or None,
+              })
+
+          idx = run["index_summary"]
+          export = idx["full_geometry_table_objects"]
+          base = stage3["provenance"]["full_corpus_base_objects"]
+          crosswalk = stage3["provenance"]["xml_payload_crosswalk_stats"]
+          checks = {
+              "new_full_geometry_profiles": idx.get("image_profile_full_geometry"),
+              "export_unique_images": export.get("unique_images"),
+              "stage3_unique_images": base.get("unique_images"),
+              "old_full_geometry_profiles": len(old_full),
+              "added_full_geometry_images": len(added),
+              "removed_full_geometry_images": len(removed),
+              "target_image_present": base.get("target_image_present"),
+              "target_image_rows": base.get("target_image_rows"),
+              "lst_bytes_verified": stage3["provenance"].get("lst_bytes_verified"),
+              "lst_bytes_mismatch": stage3["provenance"].get("lst_bytes_mismatch"),
+              "candidate_components": base.get("candidate_components"),
+              "crosswalk_all_rows_target_proof_false": crosswalk.get("all_rows_is_target_proof_false"),
+          }
+          print(json.dumps({"checks": checks, "added_details": added_details, "removed": removed}, indent=2))
+
+          assert idx.get("image_profile_full_geometry") == export.get("unique_images")
+          assert export.get("unique_images") == base.get("unique_images")
+          assert len(old_full) == 541, f"expected prior baseline 541, got {len(old_full)}"
+          assert len(new_full) == 542, f"expected current full geometry 542, got {len(new_full)}"
+          assert len(added) == 1 and not removed, f"unexpected full-geometry delta: +{len(added)} -{len(removed)}"
+          assert base.get("target_image_present") is True
+          assert base.get("target_image_rows") == 291
+          assert stage3["provenance"].get("lst_bytes_verified") == 291
+          assert stage3["provenance"].get("lst_bytes_mismatch") == 0
+          assert base.get("candidate_components") == 49
+          assert crosswalk.get("all_rows_is_target_proof_false") is True
+
+          target_sha = run.get("pinned_target", {}).get("decoded_rom_sha256", "")
+          target_id = "ROMIMG:" + target_sha[:16] if target_sha else ""
+          assert target_id in new_full, f"pinned target image {target_id} missing from full geometry set"
+
+          audit = [
+              "# WO90312 — Nissan ROM family full-geometry delta audit V1",
+              "",
+              "**Source run:** [49478190655](https://github.com/ihatealladvertising/EL19A-/actions/runs/49478190655)",
+              f"**Source commit:** `{base_commit}`",
+              "",
+              "## Reconciled image population",
+              "",
+              f"- Prior pinned full-geometry image profiles: **{len(old_full)}**.",
+              f"- New full-geometry image profiles: **{len(new_full)}**.",
+              f"- Added image profiles: **{len(added)}**; removed: **{len(removed)}**.",
+              f"- Full-geometry export unique images: **{export.get('unique_images')}**.",
+              f"- Stage 3 full-corpus unique images: **{base.get('unique_images')}**.",
+              f"- Pinned EL19A target present: **{base.get('target_image_present')}**, rows: **{base.get('target_image_rows')}**.",
+              "",
+              "The earlier 541 assertion was stale: the completed scan contains the previous 541 full-geometry image profiles plus one additional image profile. The additional image is listed below; its source path is preserved from the new index and the current extraction-pin map when available.",
+              "",
+              "## Added image",
+              "",
+          ]
+          for item in added_details:
+              audit.extend([
+                  f"- Image: `{item['image_id']}`",
+                  f"  - Decoded SHA-256: `{item['decoded_rom_sha256']}`",
+                  f"  - Source paths: {item['source_paths']}",
+                  f"  - Scan datasets: {item['scan_datasets']}",
+                  f"  - Extracted pin: `{json.dumps(item['extracted_pin'], sort_keys=True) if item['extracted_pin'] else 'not present in current extraction pin map'}`",
+              ])
+          audit.extend([
+              "",
+              "## Stage 3 integrity",
+              "",
+              f"- LST table bytes verified: {stage3['provenance'].get('lst_bytes_verified')}; mismatches: {stage3['provenance'].get('lst_bytes_mismatch')}.",
+              f"- Candidate components: {base.get('candidate_components')}.",
+              f"- All XML crosswalk rows retain `is_target_proof=False`: {crosswalk.get('all_rows_is_target_proof_false')}.",
+              "- No physical semantics, engineering units, or target-proof claims were promoted by this finalization.",
+              "",
+              "The full scan artifact was generated before this finalization workflow; this workflow validates and publishes that artifact without repeating the 541-image scan.",
+          ])
+          (Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX")).mkdir(parents=True, exist_ok=True)
+          (Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90312_FULL_GEOMETRY_DELTA_AUDIT_V1.md")).write_text("\n".join(audit) + "\n")
+
+          gate = Path("CONTROL/INTEGRATION_STATUS.md").read_text()
+          match = re.search(r"\*\*Integration gate:\*\*\s*(LOCKED|UNLOCKED)", gate)
+          if not match or match.group(1) != "UNLOCKED":
+              print("Integration gate is not unlocked; artifact validated but not committed.")
+              raise SystemExit(0)
+
+          subprocess.run(["cp", "-a", str(index_dir) + "/.", "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/"], check=True)
+          for suffix in (".json", ".md", ".tsv"):
+              src = root / f"STAGE3_EL19A_UNIFIED_LEADS{suffix}"
+              if src.exists():
+                  subprocess.run(["cp", str(src), "EVIDENCE/"], check=True)
+
+          subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=True)
+          subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
+          subprocess.run(["git", "add", "EVIDENCE/NISSAN_ROM_FAMILY_INDEX", "EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.json", "EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.md", "EVIDENCE/STAGE3_EL19A_UNIFIED_LEADS.tsv"], check=True)
+          changed = subprocess.run(["git", "diff", "--cached", "--quiet"])
+          if changed.returncode == 0:
+              print("No durable evidence changes to commit.")
+          else:
+              subprocess.run(["git", "commit", "-m", "Publish validated Nissan ROM family and Stage 3 rerun"], check=True)
+              subprocess.run(["git", "push", "origin", "HEAD:main"], check=True)
+          PY
+
+      - name: Retain finalization report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nissan-rom-family-index-finalization
+          path: |
+            EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90312_FULL_GEOMETRY_DELTA_AUDIT_V1.md
+          if-no-files-found: warn
