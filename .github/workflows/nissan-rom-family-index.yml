@@ -1,4 +1,5 @@
 name: Nissan ROM Master Index & Structural Families
+# 2026-12-15 reproducibility rerun: refresh the full 541-image family scan from current repository inputs.
 
 on:
   workflow_dispatch:
