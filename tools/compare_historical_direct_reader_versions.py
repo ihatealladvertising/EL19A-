@@ -33,6 +33,16 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def load_module_named(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Unable to load module {name}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
 def load_module(path: Path, ref: str):
     name = f"romtool.processors.sh705x_direct_hist_{ref[:8]}"
     spec = importlib.util.spec_from_file_location(name, path)
@@ -65,16 +75,27 @@ def main(argv=None) -> int:
             row = {"label": label, "commit": ref}
             try:
                 source = subprocess.check_output(["git", "show", f"{ref}:{SOURCE_PATH}"])
+                sh705x_source = subprocess.check_output(["git", "show", f"{ref}:lib/romtool/processors/sh705x.py"])
                 source_path = temp_root / f"sh705x_direct_{ref[:8]}.py"
+                sh705x_path = temp_root / f"sh705x_{ref[:8]}.py"
                 source_path.write_bytes(source)
-                module = load_module(source_path, ref)
-                result = module.discover_direct_rom_reads(
-                    rom,
-                    code_start=code_start,
-                    data_low=data_low,
-                    data_high=data_high,
-                    helper_addresses=helpers.keys(),
-                )
+                sh705x_path.write_bytes(sh705x_source)
+                original_sh705x = sys.modules.get("romtool.processors.sh705x")
+                historical_sh705x = load_module_named("romtool.processors.sh705x", sh705x_path)
+                try:
+                    module = load_module(source_path, ref)
+                    result = module.discover_direct_rom_reads(
+                        rom,
+                        code_start=code_start,
+                        data_low=data_low,
+                        data_high=data_high,
+                        helper_addresses=helpers.keys(),
+                    )
+                finally:
+                    if original_sh705x is not None:
+                        sys.modules["romtool.processors.sh705x"] = original_sh705x
+                    else:
+                        sys.modules.pop("romtool.processors.sh705x", None)
                 candidates = result.get("candidates", [])
                 bases = [c.get("object_base") for c in candidates if isinstance(c.get("object_base"), int)]
                 candidate_ids = [
@@ -85,6 +106,7 @@ def main(argv=None) -> int:
                 ]
                 row.update({
                     "source_sha256": sha256(source),
+                    "sh705x_dependency_sha256": sha256(sh705x_source),
                     "candidate_rows": len(candidates),
                     "unique_object_bases": len(set(bases)),
                     "duplicate_base_rows": len(bases) - len(set(bases)),
