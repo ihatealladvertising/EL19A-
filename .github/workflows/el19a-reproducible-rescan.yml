@@ -186,7 +186,7 @@ jobs:
               },
               "historical_direct_reader_versions":{
                   "current_candidate_rows":history.get("current_provider",{}).get("candidate_rows"),
-                  "versions":[{"label":x.get("label"),"commit":x.get("commit"),"candidate_rows":x.get("candidate_rows"),"unique_object_bases":x.get("unique_object_bases"),"error":x.get("error")} for x in history.get("historical_versions",[])],
+                  "versions":[{"label":x.get("label"),"commit":x.get("commit"),"candidate_rows":x.get("candidate_rows"),"unique_object_bases":x.get("unique_object_bases"),"candidate_id_overlap_with_current":x.get("candidate_id_overlap_with_current"),"current_only_candidate_count":len(x.get("current_only_candidate_ids",[])),"historical_only_candidate_count":len(x.get("historical_only_candidate_ids",[])),"error":x.get("error")} for x in history.get("historical_versions",[])],
               },
               "outputs":outputs,
           }
