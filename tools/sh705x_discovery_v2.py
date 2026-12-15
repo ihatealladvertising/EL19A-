@@ -34,7 +34,6 @@ TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-from nissan_sh705x_workbench import load_any_rom  # noqa: E402
 from sh7058_cross_rom_scanner import (  # noqa: E402
     HelperSpec,
     _address_hex,
@@ -907,6 +906,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--enhanced-window", type=int, default=0, help="If >0, run opt-in extract_calls_enhanced(window_bytes=N) comparison")
     ap.add_argument("--include-scalars", action="store_true", help="Include separate discover_cal_scalars() provider output")
     args = ap.parse_args(argv)
+
+    # Lazy import avoids the workbench/discovery circular dependency.
+    from nissan_sh705x_workbench import load_any_rom
 
     rom_path = Path(args.rom)
     rom = load_any_rom(rom_path)
