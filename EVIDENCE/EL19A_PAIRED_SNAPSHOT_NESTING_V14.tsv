@@ -1,0 +1,6 @@
+routine_or_vector	address	register_or_mask	value	meaning	condition_or_order	confidence
+sub_259C4 via sub_246EC	0x0246FC	IPRC FFFFED04	0xF7F8	ATU02 ICI0A priority = 8	INT_TRAPA62 -> sub_24D98 -> sub_246EC setup executed	high
+sub_259C4 via sub_246EC	0x0246FC	IPRD FFFFED06	0xFF8A	ATU12 IMI1E priority = 10	same setup path	high
+INT_ATU02_ICI0A	0x026816-0x026880	SR IMASK	0x8	helper call at 0x0268E0 runs at level 8	r12 overwritten with sign-extended 0xFF0F at 0x026816	high
+INT_ATU12_IMI1AE	0x027692-0x027698	SR IMASK	0xA	helper call at 0x0276A8 runs at level 10	explicit restore before helper	high
+Nesting implication	—	priority 10 vs 8	ATU12 can preempt ATU02	shared sub_2088C is re-entrant in one direction after setup	actual occurrence depends on event timing	high for eligibility

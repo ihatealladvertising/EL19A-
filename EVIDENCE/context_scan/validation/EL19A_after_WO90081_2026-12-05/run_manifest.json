@@ -1,0 +1,577 @@
+{
+  "artifacts": [
+    {
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\EVIDENCE\\context_scan\\validation\\EL19A_after_WO90081_2026-12-05\\catalogue.json",
+      "sha256": "f3bd883de2cc36f41e7e4868914555cd6a2389a0ed9db442aec26a7b2e8ae33a",
+      "size_bytes": 3339825
+    },
+    {
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\EVIDENCE\\context_scan\\validation\\EL19A_after_WO90081_2026-12-05\\evidence_dossier.json",
+      "sha256": "e6ce948acd6be410f90648b37ce7092b475f37c6131f394b536c242aa25686d5",
+      "size_bytes": 4177067
+    },
+    {
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\EVIDENCE\\context_scan\\validation\\EL19A_after_WO90081_2026-12-05\\run_logs.json",
+      "sha256": "c95217773a4b3613c6b52c5b382aadfc4f3657b140da512232c0e86628fb2c45",
+      "size_bytes": 293
+    },
+    {
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\EVIDENCE\\context_scan\\validation\\EL19A_after_WO90081_2026-12-05\\scan_export.json",
+      "sha256": "fecd90cb518d74e365db5393261bd54e49c4c310c88c1997f4f1a73c5ab61a1f",
+      "size_bytes": 2922792
+    }
+  ],
+  "command_line": [
+    "context_aware_scantool.py",
+    "--rom",
+    "VERSA f501.bin",
+    "--out-dir",
+    "EVIDENCE/context_scan/validation/EL19A_after_WO90081_2026-12-05",
+    "--profile",
+    "SH7058",
+    "--index-listing",
+    "out/wo90063/el19a.lst",
+    "--expected-index-rom-md5",
+    "46991697c502052752a2cabcb84c9e27",
+    "--expected-index-listing-sha256",
+    "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+    "--access-index-dir",
+    "INDEX",
+    "--diagnostic-index-dir",
+    "INDEX"
+  ],
+  "deterministic_id": "435b62509e5992321b47555fca72aa28e188cb38b7b77b88835069622c3842ca",
+  "errors": [],
+  "exit_status": 0,
+  "logs": {
+    "run_logs.json": "c95217773a4b3613c6b52c5b382aadfc4f3657b140da512232c0e86628fb2c45"
+  },
+  "manifest_policy": {
+    "all_artifacts_except_this_manifest_are_hash_pinned": true,
+    "deterministic": true,
+    "manifest_self_hash": "omitted to avoid recursive hashing",
+    "timestamps_included": false
+  },
+  "python_version": "3.12.10",
+  "run_status": "success",
+  "schema": "context-aware-sh705x-run-manifest-v1",
+  "sources": [
+    {
+      "availability_state": "available",
+      "evidence_class": "heuristic",
+      "expected_sha256": null,
+      "observed_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "path": "VERSA f501.bin",
+      "reason": "",
+      "required": true,
+      "size_bytes": null,
+      "source_id": "access_index:VERSA f501.bin"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "heuristic",
+      "expected_sha256": null,
+      "observed_sha256": "71df434faf1c039ebda89d54f730922d116cd0613aa89c80ba95f5a97ddfa01d",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\INDEX\\catalog_179_consumer_summary.tsv",
+      "reason": "",
+      "required": false,
+      "size_bytes": 39416,
+      "source_id": "access_index:catalog_179_consumer_summary.tsv"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "heuristic",
+      "expected_sha256": null,
+      "observed_sha256": "71df434faf1c039ebda89d54f730922d116cd0613aa89c80ba95f5a97ddfa01d",
+      "path": "catalog_179_consumer_summary.tsv",
+      "reason": "",
+      "required": true,
+      "size_bytes": null,
+      "source_id": "access_index:catalog_179_consumer_summary.tsv"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "heuristic",
+      "expected_sha256": null,
+      "observed_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "path": "el19a.lst",
+      "reason": "",
+      "required": true,
+      "size_bytes": null,
+      "source_id": "access_index:el19a.lst"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "heuristic",
+      "expected_sha256": null,
+      "observed_sha256": "03c656895e569a3588412276e50607ee416f87555e83be2c4e0e495b2bf4d468",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\INDEX\\function_gbr_map.tsv",
+      "reason": "",
+      "required": false,
+      "size_bytes": 64529,
+      "source_id": "access_index:function_gbr_map.tsv"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "heuristic",
+      "expected_sha256": null,
+      "observed_sha256": "03c656895e569a3588412276e50607ee416f87555e83be2c4e0e495b2bf4d468",
+      "path": "function_gbr_map.tsv",
+      "reason": "",
+      "required": true,
+      "size_bytes": null,
+      "source_id": "access_index:function_gbr_map.tsv"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "heuristic",
+      "expected_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "observed_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\out\\wo90063\\el19a.lst",
+      "reason": "",
+      "required": false,
+      "size_bytes": 27045080,
+      "source_id": "access_index:listing"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "heuristic",
+      "expected_sha256": null,
+      "observed_sha256": "f44be1cfb6c7c42083b95db48722ec71aadf6fa7061ab7a0e1aa1629b2220c3f",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\INDEX\\wo65115_validation.tsv",
+      "reason": "",
+      "required": false,
+      "size_bytes": 948,
+      "source_id": "access_index:wo65115_validation.tsv"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "heuristic",
+      "expected_sha256": null,
+      "observed_sha256": "f44be1cfb6c7c42083b95db48722ec71aadf6fa7061ab7a0e1aa1629b2220c3f",
+      "path": "wo65115_validation.tsv",
+      "reason": "",
+      "required": true,
+      "size_bytes": null,
+      "source_id": "access_index:wo65115_validation.tsv"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "heuristic",
+      "expected_sha256": null,
+      "observed_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "path": "VERSA f501.bin",
+      "reason": "",
+      "required": true,
+      "size_bytes": null,
+      "source_id": "diagnostic_index:VERSA f501.bin"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "heuristic",
+      "expected_sha256": null,
+      "observed_sha256": "fdc7d2eec25a461a74069d75aa66495da135dd98a7a113e188e2da17bfe13c39",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\INDEX\\consult_mode22_pid_map.tsv",
+      "reason": "",
+      "required": false,
+      "size_bytes": 22198,
+      "source_id": "diagnostic_index:consult_mode22_pid_map.tsv"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "heuristic",
+      "expected_sha256": null,
+      "observed_sha256": "fdc7d2eec25a461a74069d75aa66495da135dd98a7a113e188e2da17bfe13c39",
+      "path": "consult_mode22_pid_map.tsv",
+      "reason": "",
+      "required": true,
+      "size_bytes": null,
+      "source_id": "diagnostic_index:consult_mode22_pid_map.tsv"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "heuristic",
+      "expected_sha256": null,
+      "observed_sha256": "f19a819ea484c9aef40df8dcaf52e31b65c64d178f20c251c89587a3cfe6de72",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\INDEX\\dtc_198_and_writers.tsv",
+      "reason": "",
+      "required": false,
+      "size_bytes": 112812,
+      "source_id": "diagnostic_index:dtc_198_and_writers.tsv"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "heuristic",
+      "expected_sha256": null,
+      "observed_sha256": "f19a819ea484c9aef40df8dcaf52e31b65c64d178f20c251c89587a3cfe6de72",
+      "path": "dtc_198_and_writers.tsv",
+      "reason": "",
+      "required": true,
+      "size_bytes": null,
+      "source_id": "diagnostic_index:dtc_198_and_writers.tsv"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "heuristic",
+      "expected_sha256": null,
+      "observed_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "path": "el19a.lst",
+      "reason": "",
+      "required": true,
+      "size_bytes": null,
+      "source_id": "diagnostic_index:el19a.lst"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "heuristic",
+      "expected_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "observed_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\out\\wo90063\\el19a.lst",
+      "reason": "",
+      "required": false,
+      "size_bytes": 27045080,
+      "source_id": "diagnostic_index:listing"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "heuristic",
+      "expected_sha256": null,
+      "observed_sha256": "79f587a189d0589a09e4909153179c46761ef91ff18d1ce9765fc7b3ec42f7ca",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\INDEX\\obd_mode01_pid_map.tsv",
+      "reason": "",
+      "required": false,
+      "size_bytes": 8075,
+      "source_id": "diagnostic_index:obd_mode01_pid_map.tsv"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "heuristic",
+      "expected_sha256": null,
+      "observed_sha256": "79f587a189d0589a09e4909153179c46761ef91ff18d1ce9765fc7b3ec42f7ca",
+      "path": "obd_mode01_pid_map.tsv",
+      "reason": "",
+      "required": true,
+      "size_bytes": null,
+      "source_id": "diagnostic_index:obd_mode01_pid_map.tsv"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "heuristic",
+      "expected_sha256": null,
+      "observed_sha256": "5c8586df9920564998d42f97dfb551d2c39527c77b947b6f41491f5b93fac5bf",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\INDEX\\sh7058_mmio_census.tsv",
+      "reason": "",
+      "required": false,
+      "size_bytes": 32621,
+      "source_id": "diagnostic_index:sh7058_mmio_census.tsv"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "heuristic",
+      "expected_sha256": null,
+      "observed_sha256": "5c8586df9920564998d42f97dfb551d2c39527c77b947b6f41491f5b93fac5bf",
+      "path": "sh7058_mmio_census.tsv",
+      "reason": "",
+      "required": true,
+      "size_bytes": null,
+      "source_id": "diagnostic_index:sh7058_mmio_census.tsv"
+    },
+    {
+      "availability_state": "available",
+      "decoded_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "decoded_size_bytes": 1048576,
+      "evidence_class": "target",
+      "expected_sha256": null,
+      "observed_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\VERSA f501.bin",
+      "reason": "",
+      "required": true,
+      "size_bytes": 1048576,
+      "source_id": "target-rom"
+    }
+  ],
+  "stages": {
+    "access_index": {
+      "reason": "payload loaded from hash-validated sources",
+      "source_count": 5,
+      "status": "available"
+    },
+    "catalogue": {
+      "axis_count": 148,
+      "candidate_count": 293,
+      "implicit_grid_count": 11,
+      "observation_count": 377,
+      "status": "completed"
+    },
+    "cross_rom": {
+      "reason": "No explicit --compare-rom inputs supplied",
+      "status": "not_requested"
+    },
+    "diagnostic_index": {
+      "reason": "payload loaded from hash-validated sources",
+      "source_count": 6,
+      "status": "available"
+    },
+    "masterrom": {
+      "status": "not_requested"
+    },
+    "reader_trace": {
+      "status": "not_requested"
+    },
+    "reference_index": {
+      "reason": "No reference index, A2L, XML or donor ROM inputs supplied",
+      "status": "not_requested"
+    },
+    "scan": {
+      "call_count": 377,
+      "helper_count": 34,
+      "required": true,
+      "resolved_call_count": 369,
+      "status": "completed",
+      "unresolved_call_count": 8
+    },
+    "target_decode": {
+      "required": true,
+      "status": "completed"
+    },
+    "target_metadata": {
+      "required": false,
+      "status": "completed"
+    },
+    "tool_source_integrity": {
+      "required": true,
+      "source_count": 18,
+      "status": "completed"
+    },
+    "variant_metadata": {
+      "status": "not_requested"
+    }
+  },
+  "target": {
+    "address_space": "file_offset",
+    "container_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "container_size_bytes": 1048576,
+    "decoded_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "decoded_rom_size_bytes": 1048576,
+    "fid": "8CMCKRN5",
+    "fid_cpu": "SH705822N",
+    "fid_offset": 80536,
+    "input_path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\VERSA f501.bin",
+    "loader_id": "LOADER80",
+    "loader_offset": 20404,
+    "metadata": {
+      "bootblock_ff": false,
+      "fid": "8CMCKRN5",
+      "fid_addr": 80536,
+      "fid_cpu": "SH705822N",
+      "ivt_unique": 7,
+      "loader": "LOADER80",
+      "loader_addr": 20404,
+      "ramf_ptrs": 16
+    },
+    "processor_profile": "SH7058"
+  },
+  "tool_sources": [
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "bcd6b397bbf30dbc3e18dc91f29f5f8a5c118d1946beddf814b38886160332b7",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\lib\\romtool\\application_context.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 53342,
+      "source_id": "tool:application_context.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "39dc4cae41c26574fdc9370fad107a1678f02072ebd8362a4b97eb6cc3bd3f59",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\lib\\romtool\\context_scan.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 20286,
+      "source_id": "tool:context_scan.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "9bf9d802ca636e87f5cca24ed7006225ee3a362a34c76d98588baee0eaa73a1e",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\lib\\romtool\\cross_rom_axis_reader.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 63965,
+      "source_id": "tool:cross_rom_axis_reader.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "f30dac4fff2be5fa58eb30db84a89daa760fbb7f5943256e1b48f69d98d52faf",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\lib\\romtool\\evidence\\access_index_provider.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 4192,
+      "source_id": "tool:access_index_provider.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "d6d38057f1ca5f0017980d22730ef72d857f862849b2820fe27259f6eb6c29c3",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\lib\\romtool\\evidence\\diagnostic_provider.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 4131,
+      "source_id": "tool:diagnostic_provider.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "6a9700d3c80a16d19551a3d76e7832e222812ee63552015b71dd44f866afa434",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\lib\\romtool\\evidence\\provider.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 8428,
+      "source_id": "tool:provider.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "62c801f0a65b59ca08ecb76912ae8f3e88b160302b642907c3186c8a502269cf",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\lib\\romtool\\evidence\\reader_trace_provider.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 3190,
+      "source_id": "tool:reader_trace_provider.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "f386780eb6192e1aa3916e0016e170d33d6f2a918c0ec241c7861d57e52676a7",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\lib\\romtool\\evidence\\variant_provider.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 3223,
+      "source_id": "tool:variant_provider.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "ddf099680cc6c50324593514d293a46a730b00ac19af4bee1e662d0c116b4387",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\lib\\romtool\\processors\\__init__.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 843,
+      "source_id": "tool:__init__.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "6b05716b19e7ee35aa294dca75c6b7eb36b00a5395239f47bfcb0c26ccbcf256",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\lib\\romtool\\processors\\sh705x.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 109416,
+      "source_id": "tool:sh705x.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "517476660455743dafbfa638393d52ef3e0d2e00314295bced7ecee973d2463e",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\lib\\romtool\\profiles\\__init__.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 962,
+      "source_id": "tool:__init__.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "cb8ebadafab885f3679c30b9a3725d88cdf8dbd817fb10ebda9251d34c71fefe",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\lib\\romtool\\profiles\\nissan_sh705x.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 16421,
+      "source_id": "tool:nissan_sh705x.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "0c8d49d6f28855f6efbdfd2433f756339df5b97549944e3f3f6650012af48559",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\tools\\context_aware_scantool.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 47447,
+      "source_id": "tool:context_aware_scantool.py",
+      "tool_version": "0.1.0"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "07fff1a00ce9129f28dcfb228a68b912ebee2e0154140e06468e3293882b9b11",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\tools\\osiris_rom_inspector.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 27748,
+      "source_id": "tool:osiris_rom_inspector.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "229bacaf37f2868f5a341f4b9b8745c00f501382bd8d82b6c1f33b34ddaacf03",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\tools\\romraider_ref_index.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 92263,
+      "source_id": "tool:romraider_ref_index.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "566e40e613c99aaf28e6b4178dddd636ae29e60925c7d44ee09428d4384397d6",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\tools\\sh7058_cross_rom_scanner.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 31010,
+      "source_id": "tool:sh7058_cross_rom_scanner.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "4da752a7c002169e75607e74105ec14b1a7308f2e92c777d318bc568b6d669eb",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\tools\\sh705x_discovery_v2.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 42007,
+      "source_id": "tool:sh705x_discovery_v2.py"
+    },
+    {
+      "availability_state": "available",
+      "evidence_class": "tooling",
+      "expected_sha256": null,
+      "observed_sha256": "5de50ac54d07f31c8dde0a4d05ed6cd484772b062b65aff63094144b8957d884",
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\tools\\sh705x_rom_loader.py",
+      "reason": "",
+      "required": true,
+      "size_bytes": 19572,
+      "source_id": "tool:sh705x_rom_loader.py"
+    }
+  ],
+  "warnings": [],
+  "working_directory": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-"
+}

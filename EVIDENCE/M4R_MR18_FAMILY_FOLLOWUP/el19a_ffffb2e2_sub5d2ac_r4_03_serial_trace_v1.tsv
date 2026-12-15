@@ -1,0 +1,362 @@
+section	seq	pc	bytes	kind	text	key	note
+callsite	1	0x00064B5C	4F 22	CODE	sts.l   pr, @-r15	callsite	sub_64B5C prologue
+callsite	2	0x00064B5E	4F 13	CODE	stc.l   gbr, @-r15		
+callsite	3	0x00064B60	90 32	CODE	mov.w   word_64BC8, r0 ; h'FFFFB2E0	callsite	load GBR base 0xFFFFB2E0
+callsite	4	0x00064B62	40 1E	CODE	ldc     r0, gbr	callsite	GBR = 0xFFFFB2E0
+callsite	5	0x00064B64	D2 1A	CODE	mov.l   off_64BD0, r2 ; h'22986		
+callsite	6	0x00064B66	42 0B	CODE	jsr     @r2 ; sub_22986	callsite	call guard1 sub_22986(0x67)
+callsite	7	0x00064B68	E4 67	CODE	mov     #h'67, r4 ; 'g'	callsite	guard1 selector 0x67 (delay slot)
+callsite	8	0x00064B6A	20 08	CODE	tst     r0, r0	callsite	guard1 return test
+callsite	9	0x00064B6C	8B 19	CODE	bf      loc_64BA2	callsite	guard1 nonzero -> ROM fallback
+callsite	10	0x00064B6E	96 2C	CODE	mov.w   word_64BCA, r6 ; h'FFFFB5E6		
+callsite	11	0x00064B70	84 63	CODE	mov.b   @(3,r6), r0	callsite	read U8[0xFFFFB5E9]
+callsite	12	0x00064B72	C8 40	CODE	tst     #h'40, r0	callsite	guard2 test bit6
+callsite	13	0x00064B74	8B 15	CODE	bf      loc_64BA2	callsite	guard2 set -> ROM fallback
+callsite	14	0x00064B76	05 12	CODE	stc     gbr, r5	callsite	R5 = GBR
+callsite	15	0x00064B78	D2 16	CODE	mov.l   off_64BD4, r2 ; h'5D2AC	callsite	load sub_5D2AC address
+callsite	16	0x00064B7A	75 02	CODE	add     #2, r5	callsite	R5 = GBR + 2 = 0xFFFFB2E2
+callsite	17	0x00064B7C	42 0B	CODE	jsr     @r2 ; sub_5D2AC	callsite	CALL sub_5D2AC
+callsite	18	0x00064B7E	E4 03	CODE	mov     #3, r4	callsite	R4 = 0x03 (delay slot)
+callsite	19	0x00064B80	D2 14	CODE	mov.l   off_64BD4, r2 ; h'5D2AC		
+callsite	20	0x00064B82	E4 7B	CODE	mov     #h'7B, r4 ; '{'		
+callsite	21	0x00064B84	05 12	CODE	stc     gbr, r5		
+callsite	22	0x00064B86	42 0B	CODE	jsr     @r2 ; sub_5D2AC		
+callsite	23	0x00064B88	75 40	CODE	add     #h'40, r5 ; '@'		
+callsite	24	0x00064B8A	D2 12	CODE	mov.l   off_64BD4, r2 ; h'5D2AC		
+callsite	25	0x00064B8C	E4 04	CODE	mov     #4, r4		
+callsite	26	0x00064B8E	05 12	CODE	stc     gbr, r5		
+callsite	27	0x00064B90	42 0B	CODE	jsr     @r2 ; sub_5D2AC		
+callsite	28	0x00064B92	75 04	CODE	add     #4, r5		
+callsite	29	0x00064B94	D2 0F	CODE	mov.l   off_64BD4, r2 ; h'5D2AC		
+callsite	30	0x00064B96	E4 7C	CODE	mov     #h'7C, r4 ; '|'		
+callsite	31	0x00064B98	05 12	CODE	stc     gbr, r5		
+callsite	32	0x00064B9A	42 0B	CODE	jsr     @r2 ; sub_5D2AC		
+callsite	33	0x00064B9C	75 42	CODE	add     #h'42, r5 ; 'B'		
+callsite	34	0x00064B9E	A0 0B	CODE	bra     loc_64BB8		
+callsite	35	0x00064BA0	00 09	CODE	nop		
+callsite	36	0x00064BA2	D2 0D	CODE	mov.l   off_64BD8, r2 ; h'9190		
+callsite	37	0x00064BA4	66 21	CODE	mov.w   @r2, r6		
+callsite	38	0x00064BA6	62 67	CODE	not     r6, r2		
+callsite	39	0x00064BA8	60 63	CODE	mov     r6, r0		
+callsite	40	0x00064BAA	C1 01	CODE	mov.w   r0, @(2,gbr)		
+callsite	41	0x00064BAC	60 23	CODE	mov     r2, r0		
+callsite	42	0x00064BAE	C1 20	CODE	mov.w   r0, @(h'40,gbr)		
+callsite	43	0x00064BB0	60 63	CODE	mov     r6, r0		
+callsite	44	0x00064BB2	C1 02	CODE	mov.w   r0, @(4,gbr)		
+callsite	45	0x00064BB4	60 23	CODE	mov     r2, r0		
+callsite	46	0x00064BB6	C1 21	CODE	mov.w   r0, @(h'42,gbr)		
+callsite	47	0x00064BB8	96 08	CODE	mov.w   word_64BCC, r6 ; h'FFFFB5FE		
+callsite	48	0x00064BBA	84 62	CODE	mov.b   @(2,r6), r0		
+callsite	49	0x00064BBC	CB 10	CODE	or      #h'10, r0		
+callsite	50	0x00064BBE	80 62	CODE	mov.b   r0, @(2,r6)		
+callsite	51	0x00064BC0	4F 17	CODE	ldc.l   @r15+, gbr		
+callsite	52	0x00064BC2	4F 26	CODE	lds.l   @r15+, pr		
+callsite	53	0x00064BC4	00 0B	CODE	rts		
+callsite	54	0x00064BC6	00 09	CODE	nop		
+helper	1	0x0005D2AC	2F 86	CODE	mov.l   r8, @-r15	helper	prologue: save R8-R14
+helper	2	0x0005D2AE	2F 96	CODE	mov.l   r9, @-r15		
+helper	3	0x0005D2B0	2F A6	CODE	mov.l   r10, @-r15		
+helper	4	0x0005D2B2	2F B6	CODE	mov.l   r11, @-r15		
+helper	5	0x0005D2B4	2F C6	CODE	mov.l   r12, @-r15	helper	save R12 loop counter register
+helper	6	0x0005D2B6	2F D6	CODE	mov.l   r13, @-r15		
+helper	7	0x0005D2B8	2F E6	CODE	mov.l   r14, @-r15		
+helper	8	0x0005D2BA	4F 22	CODE	sts.l   pr, @-r15	helper	save PR
+helper	9	0x0005D2BC	7F EC	CODE	add     #unk_FFFFFFEC, r15	helper	allocate 20-byte local frame
+helper	10	0x0005D2BE	62 4C	CODE	extu.b  r4, r2	helper	R2 = (R4 & 0xFF)
+helper	11	0x0005D2C0	85 F4	CODE	mov.w   @(8,r15), r0	helper	read word [R15+8] (dead: R11 overwritten before use)
+helper	12	0x0005D2C2	42 00	CODE	shll    r2	helper	R2 = (R4 & 0xFF) * 2 = 6 for R4=3
+helper	13	0x0005D2C4	2F 52	CODE	mov.l   r5, @r15	helper	SAVE CALLER POINTER R5 -> [R15+0]
+helper	14	0x0005D2C6	1F 21	CODE	mov.l   r2, @(4,r15)	helper	save selector base 6 -> [R15+4]
+helper	15	0x0005D2C8	6B 03	CODE	mov     r0, r11	helper	R11 = dead entry word
+helper	16	0x0005D2CA	99 93	CODE	mov.w   word_5D3F4, r9 ; PCIOR_W	helper	R9 = 0xFFFFF73A (PCIOR_W)
+helper	17	0x0005D2CC	EC 00	CODE	mov     #IVECT1, r12	helper	R12 = 0 (iteration counter)
+helper	18	0x0005D2CE	9E 92	CODE	mov.w   word_5D3F6, r14 ; SCI_SMR2_B	helper	R14 = 0xFFFFF010 (SCI_SMR2_B)
+helper	19	0x0005D2D0	ED DF	CODE	mov     #unk_FFFFFFDF, r13	helper	R13 = 0xFFFFFFDF
+helper	20	0x0005D2D2	9A 91	CODE	mov.w   word_5D3F8, r10 ; h'FFFFFF0F	helper	R10 = 0xFFFFFF0F (SR mask)
+helper	21	0x0005D2D4	98 91	CODE	mov.w   word_5D3FA, r8 ; h'FFFFFF7F	helper	R8 = 0xFFFFFF7F
+helper	22	0x0005D2D6	B2 62	CODE	bsr     sub_5D79E	helper	call SCI2 init sub_5D79E
+helper	23	0x0005D2D8	00 09	CODE	nop		
+helper	24	0x0005D2DA	00 02	CODE	stc     sr, r0		
+helper	25	0x0005D2DC	40 09	CODE	shlr2   r0		
+helper	26	0x0005D2DE	40 09	CODE	shlr2   r0		
+helper	27	0x0005D2E0	C9 0F	CODE	and     #h'F, r0		
+helper	28	0x0005D2E2	62 03	CODE	mov     r0, r2		
+helper	29	0x0005D2E4	00 02	CODE	stc     sr, r0		
+helper	30	0x0005D2E6	20 A9	CODE	and     r10, r0		
+helper	31	0x0005D2E8	CB F0	CODE	or      #h'F0, r0		
+helper	32	0x0005D2EA	40 0E	CODE	ldc     r0, sr		
+helper	33	0x0005D2EC	85 92	CODE	mov.w   @(4,r9), r0		
+helper	34	0x0005D2EE	E3 EF	CODE	mov     #unk_FFFFFFEF, r3		
+helper	35	0x0005D2F0	60 0D	CODE	extu.w  r0, r0		
+helper	36	0x0005D2F2	20 39	CODE	and     r3, r0		
+helper	37	0x0005D2F4	81 92	CODE	mov.w   r0, @(4,r9)		
+helper	38	0x0005D2F6	60 23	CODE	mov     r2, r0		
+helper	39	0x0005D2F8	C9 0F	CODE	and     #h'F, r0		
+helper	40	0x0005D2FA	40 08	CODE	shll2   r0		
+helper	41	0x0005D2FC	40 08	CODE	shll2   r0		
+helper	42	0x0005D2FE	02 02	CODE	stc     sr, r2		
+helper	43	0x0005D300	22 A9	CODE	and     r10, r2		
+helper	44	0x0005D302	22 0B	CODE	or      r0, r2		
+helper	45	0x0005D304	42 0E	CODE	ldc     r2, sr		
+helper	46	0x0005D306	84 E4	CODE	mov.b   @(4,r14), r0	helper	wait SSR2.TDRE (bit7)
+helper	47	0x0005D308	C8 80	CODE	tst     #h'80, r0		
+helper	48	0x0005D30A	89 FC	CODE	bt      loc_5D306		
+helper	49	0x0005D30C	84 E4	CODE	mov.b   @(4,r14), r0		
+helper	50	0x0005D30E	C8 80	CODE	tst     #h'80, r0		
+helper	51	0x0005D310	89 05	CODE	bt      loc_5D31E		
+helper	52	0x0005D312	E0 03	CODE	mov     #3, r0	helper	R0 = 0x03 (wire command)
+helper	53	0x0005D314	80 E3	CODE	mov.b   r0, @(3,r14)	helper	TDR2 = 0x03
+helper	54	0x0005D316	84 E4	CODE	mov.b   @(4,r14), r0		
+helper	55	0x0005D318	60 0C	CODE	extu.b  r0, r0		
+helper	56	0x0005D31A	20 89	CODE	and     r8, r0		
+helper	57	0x0005D31C	80 E4	CODE	mov.b   r0, @(4,r14)	helper	clear SSR2.TDRE
+helper	58	0x0005D31E	84 E4	CODE	mov.b   @(4,r14), r0		
+helper	59	0x0005D320	C8 20	CODE	tst     #h'20, r0		
+helper	60	0x0005D322	89 03	CODE	bt      loc_5D32C		
+helper	61	0x0005D324	84 E4	CODE	mov.b   @(4,r14), r0		
+helper	62	0x0005D326	60 0C	CODE	extu.b  r0, r0		
+helper	63	0x0005D328	20 D9	CODE	and     r13, r0		
+helper	64	0x0005D32A	80 E4	CODE	mov.b   r0, @(4,r14)		
+helper	65	0x0005D32C	84 E4	CODE	mov.b   @(4,r14), r0	helper	wait SSR2.RDRF (bit6)
+helper	66	0x0005D32E	C8 40	CODE	tst     #h'40, r0		
+helper	67	0x0005D330	89 F5	CODE	bt      loc_5D31E		
+helper	68	0x0005D332	84 E4	CODE	mov.b   @(4,r14), r0		
+helper	69	0x0005D334	E7 BF	CODE	mov     #unk_FFFFFFBF, r7		
+helper	70	0x0005D336	6C CC	CODE	extu.b  r12, r12		
+helper	71	0x0005D338	60 0C	CODE	extu.b  r0, r0		
+helper	72	0x0005D33A	2C C8	CODE	tst     r12, r12	helper	iteration test: R12 == 0 ?
+helper	73	0x0005D33C	20 79	CODE	and     r7, r0		
+helper	74	0x0005D33E	8F 02	CODE	bf/s    loc_5D346		
+helper	75	0x0005D340	80 E4	CODE	mov.b   r0, @(4,r14)		
+helper	76	0x0005D342	A0 01	CODE	bra     loc_5D348		
+helper	77	0x0005D344	5B F1	CODE	mov.l   @(4,r15), r11	helper	iteration 0: R11 = 6 (delay slot)
+helper	78	0x0005D346	7B 01	CODE	add     #1, r11	helper	iteration 1: R11 = 7
+helper	79	0x0005D348	84 E4	CODE	mov.b   @(4,r14), r0	helper	wait SSR2.TDRE
+helper	80	0x0005D34A	C8 80	CODE	tst     #h'80, r0		
+helper	81	0x0005D34C	89 FC	CODE	bt      loc_5D348		
+helper	82	0x0005D34E	84 E4	CODE	mov.b   @(4,r14), r0		
+helper	83	0x0005D350	C8 80	CODE	tst     #h'80, r0		
+helper	84	0x0005D352	89 07	CODE	bt      loc_5D364		
+helper	85	0x0005D354	6B BD	CODE	extu.w  r11, r11	helper	R11 = zero-extended selector
+helper	86	0x0005D356	60 B3	CODE	mov     r11, r0		
+helper	87	0x0005D358	40 19	CODE	shlr8   r0	helper	R0 = selector >> 8
+helper	88	0x0005D35A	80 E3	CODE	mov.b   r0, @(3,r14)	helper	TDR2 = selector high byte (0x00)
+helper	89	0x0005D35C	84 E4	CODE	mov.b   @(4,r14), r0		
+helper	90	0x0005D35E	60 0C	CODE	extu.b  r0, r0		
+helper	91	0x0005D360	20 89	CODE	and     r8, r0		
+helper	92	0x0005D362	80 E4	CODE	mov.b   r0, @(4,r14)	helper	clear SSR2.TDRE
+helper	93	0x0005D364	84 E4	CODE	mov.b   @(4,r14), r0		
+helper	94	0x0005D366	C8 20	CODE	tst     #h'20, r0		
+helper	95	0x0005D368	89 03	CODE	bt      loc_5D372		
+helper	96	0x0005D36A	84 E4	CODE	mov.b   @(4,r14), r0		
+helper	97	0x0005D36C	60 0C	CODE	extu.b  r0, r0		
+helper	98	0x0005D36E	20 D9	CODE	and     r13, r0		
+helper	99	0x0005D370	80 E4	CODE	mov.b   r0, @(4,r14)		
+helper	100	0x0005D372	84 E4	CODE	mov.b   @(4,r14), r0		
+helper	101	0x0005D374	C8 40	CODE	tst     #h'40, r0		
+helper	102	0x0005D376	89 F5	CODE	bt      loc_5D364		
+helper	103	0x0005D378	84 E4	CODE	mov.b   @(4,r14), r0		
+helper	104	0x0005D37A	60 0C	CODE	extu.b  r0, r0		
+helper	105	0x0005D37C	20 79	CODE	and     r7, r0		
+helper	106	0x0005D37E	80 E4	CODE	mov.b   r0, @(4,r14)		
+helper	107	0x0005D380	84 E4	CODE	mov.b   @(4,r14), r0	helper	wait SSR2.TDRE
+helper	108	0x0005D382	C8 80	CODE	tst     #h'80, r0		
+helper	109	0x0005D384	89 FC	CODE	bt      loc_5D380		
+helper	110	0x0005D386	84 E4	CODE	mov.b   @(4,r14), r0		
+helper	111	0x0005D388	C8 80	CODE	tst     #h'80, r0		
+helper	112	0x0005D38A	89 05	CODE	bt      loc_5D398		
+helper	113	0x0005D38C	60 B3	CODE	mov     r11, r0	helper	R0 = selector low byte
+helper	114	0x0005D38E	80 E3	CODE	mov.b   r0, @(3,r14)	helper	TDR2 = selector low byte (0x06 / 0x07)
+helper	115	0x0005D390	84 E4	CODE	mov.b   @(4,r14), r0		
+helper	116	0x0005D392	60 0C	CODE	extu.b  r0, r0		
+helper	117	0x0005D394	20 89	CODE	and     r8, r0		
+helper	118	0x0005D396	80 E4	CODE	mov.b   r0, @(4,r14)	helper	clear SSR2.TDRE
+helper	119	0x0005D398	84 E4	CODE	mov.b   @(4,r14), r0		
+helper	120	0x0005D39A	C8 20	CODE	tst     #h'20, r0		
+helper	121	0x0005D39C	89 03	CODE	bt      loc_5D3A6		
+helper	122	0x0005D39E	84 E4	CODE	mov.b   @(4,r14), r0		
+helper	123	0x0005D3A0	60 0C	CODE	extu.b  r0, r0		
+helper	124	0x0005D3A2	20 D9	CODE	and     r13, r0		
+helper	125	0x0005D3A4	80 E4	CODE	mov.b   r0, @(4,r14)		
+helper	126	0x0005D3A6	84 E4	CODE	mov.b   @(4,r14), r0		
+helper	127	0x0005D3A8	C8 40	CODE	tst     #h'40, r0		
+helper	128	0x0005D3AA	89 F5	CODE	bt      loc_5D398		
+helper	129	0x0005D3AC	84 E4	CODE	mov.b   @(4,r14), r0		
+helper	130	0x0005D3AE	60 0C	CODE	extu.b  r0, r0		
+helper	131	0x0005D3B0	20 79	CODE	and     r7, r0		
+helper	132	0x0005D3B2	80 E4	CODE	mov.b   r0, @(4,r14)		
+helper	133	0x0005D3B4	84 E4	CODE	mov.b   @(4,r14), r0	helper	wait SSR2.TDRE
+helper	134	0x0005D3B6	C8 80	CODE	tst     #h'80, r0		
+helper	135	0x0005D3B8	89 FC	CODE	bt      loc_5D3B4		
+helper	136	0x0005D3BA	84 E4	CODE	mov.b   @(4,r14), r0		
+helper	137	0x0005D3BC	C8 80	CODE	tst     #h'80, r0		
+helper	138	0x0005D3BE	89 05	CODE	bt      loc_5D3CC		
+helper	139	0x0005D3C0	E0 FF	CODE	mov     #h'FFFFFFFF, r0	helper	R0 = 0xFF
+helper	140	0x0005D3C2	80 E3	CODE	mov.b   r0, @(3,r14)	helper	TDR2 = 0xFF
+helper	141	0x0005D3C4	84 E4	CODE	mov.b   @(4,r14), r0		
+helper	142	0x0005D3C6	60 0C	CODE	extu.b  r0, r0		
+helper	143	0x0005D3C8	20 89	CODE	and     r8, r0		
+helper	144	0x0005D3CA	80 E4	CODE	mov.b   r0, @(4,r14)	helper	clear SSR2.TDRE
+helper	145	0x0005D3CC	84 E4	CODE	mov.b   @(4,r14), r0	helper	wait SSR2.RDRF
+helper	146	0x0005D3CE	C8 20	CODE	tst     #h'20, r0		
+helper	147	0x0005D3D0	89 03	CODE	bt      loc_5D3DA		
+helper	148	0x0005D3D2	84 E4	CODE	mov.b   @(4,r14), r0		
+helper	149	0x0005D3D4	60 0C	CODE	extu.b  r0, r0		
+helper	150	0x0005D3D6	20 D9	CODE	and     r13, r0		
+helper	151	0x0005D3D8	80 E4	CODE	mov.b   r0, @(4,r14)		
+helper	152	0x0005D3DA	84 E4	CODE	mov.b   @(4,r14), r0		
+helper	153	0x0005D3DC	C8 40	CODE	tst     #h'40, r0		
+helper	154	0x0005D3DE	89 F5	CODE	bt      loc_5D3CC		
+helper	155	0x0005D3E0	84 E4	CODE	mov.b   @(4,r14), r0	helper	re-check SSR2.RDRF
+helper	156	0x0005D3E2	C8 40	CODE	tst     #h'40, r0		
+helper	157	0x0005D3E4	89 15	CODE	bt      loc_5D412	helper	RDRF clear -> skip store
+helper	158	0x0005D3E6	2C C8	CODE	tst     r12, r12	helper	iteration test: R12 != 0 ?
+helper	159	0x0005D3E8	8B 08	CODE	bf      loc_5D3FC	helper	iteration 1 -> store path
+helper	160	0x0005D3EA	84 E5	CODE	mov.b   @(5,r14), r0	helper	read RDR2 (first data byte)
+helper	161	0x0005D3EC	60 0C	CODE	extu.b  r0, r0		
+helper	162	0x0005D3EE	40 18	CODE	shll8   r0	helper	high byte << 8
+helper	163	0x0005D3F0	A0 0B	CODE	bra     loc_5D40A	helper	skip store on iteration 0
+helper	164	0x0005D3F2	81 F6	CODE	mov.w   r0, @(h'C,r15)	helper	save high byte -> [R15+12]
+helper	165	0x0005D3F4	F7 3A	DATA	.data.w h'F73A		
+helper	166	0x0005D3F6	F0 10	DATA	.data.w h'F010		
+helper	167	0x0005D3F8	FF 0F	DATA	.data.w h'FF0F		
+helper	168	0x0005D3FA	FF 7F	DATA	.data.w h'FF7F		
+helper	169	0x0005D3FC	85 F6	CODE	mov.w   @(h'C,r15), r0	helper	load saved high byte
+helper	170	0x0005D3FE	61 F2	CODE	mov.l   @r15, r1	helper	R1 = caller pointer 0xFFFFB2E2
+helper	171	0x0005D400	66 03	CODE	mov     r0, r6	helper	R6 = high byte
+helper	172	0x0005D402	84 E5	CODE	mov.b   @(5,r14), r0	helper	read RDR2 (second data byte)
+helper	173	0x0005D404	62 0C	CODE	extu.b  r0, r2	helper	zero-extend low byte
+helper	174	0x0005D406	26 2B	CODE	or      r2, r6	helper	R6 = high | low
+helper	175	0x0005D408	21 61	CODE	mov.w   r6, @r1	helper	STORE UWORD R6 -> @R1 = 0xFFFFB2E2
+helper	176	0x0005D40A	84 E4	CODE	mov.b   @(4,r14), r0	helper	clear SSR2.RDRF
+helper	177	0x0005D40C	60 0C	CODE	extu.b  r0, r0		
+helper	178	0x0005D40E	20 79	CODE	and     r7, r0		
+helper	179	0x0005D410	80 E4	CODE	mov.b   r0, @(4,r14)		
+helper	180	0x0005D412	00 02	CODE	stc     sr, r0		
+helper	181	0x0005D414	40 09	CODE	shlr2   r0		
+helper	182	0x0005D416	40 09	CODE	shlr2   r0		
+helper	183	0x0005D418	C9 0F	CODE	and     #h'F, r0		
+helper	184	0x0005D41A	66 03	CODE	mov     r0, r6		
+helper	185	0x0005D41C	1F 04	CODE	mov.l   r0, @(h'10,r15)		
+helper	186	0x0005D41E	00 02	CODE	stc     sr, r0		
+helper	187	0x0005D420	20 A9	CODE	and     r10, r0		
+helper	188	0x0005D422	CB F0	CODE	or      #h'F0, r0		
+helper	189	0x0005D424	40 0E	CODE	ldc     r0, sr		
+helper	190	0x0005D426	85 92	CODE	mov.w   @(4,r9), r0		
+helper	191	0x0005D428	CB 10	CODE	or      #h'10, r0		
+helper	192	0x0005D42A	81 92	CODE	mov.w   r0, @(4,r9)		
+helper	193	0x0005D42C	60 63	CODE	mov     r6, r0		
+helper	194	0x0005D42E	C9 0F	CODE	and     #h'F, r0		
+helper	195	0x0005D430	40 08	CODE	shll2   r0		
+helper	196	0x0005D432	40 08	CODE	shll2   r0		
+helper	197	0x0005D434	02 02	CODE	stc     sr, r2		
+helper	198	0x0005D436	22 A9	CODE	and     r10, r2		
+helper	199	0x0005D438	22 0B	CODE	or      r0, r2		
+helper	200	0x0005D43A	42 0E	CODE	ldc     r2, sr		
+helper	201	0x0005D43C	B1 F4	CODE	bsr     sub_5D828	helper	call SCI2 finish sub_5D828
+helper	202	0x0005D43E	7C 01	CODE	add     #1, r12	helper	R12++ (delay slot)
+helper	203	0x0005D440	6C CC	CODE	extu.b  r12, r12		
+helper	204	0x0005D442	E3 02	CODE	mov     #2, r3		
+helper	205	0x0005D444	3C 33	CODE	cmp/ge  r3, r12	helper	R12 >= 2 ?
+helper	206	0x0005D446	89 01	CODE	bt      loc_5D44C		
+helper	207	0x0005D448	AF 45	CODE	bra     loc_5D2D6	helper	loop for second selector
+helper	208	0x0005D44A	00 09	CODE	nop		
+helper	209	0x0005D44C	7F 14	CODE	add     #h'14, r15		
+helper	210	0x0005D44E	4F 26	CODE	lds.l   @r15+, pr		
+helper	211	0x0005D450	6E F6	CODE	mov.l   @r15+, r14		
+helper	212	0x0005D452	6D F6	CODE	mov.l   @r15+, r13		
+helper	213	0x0005D454	6C F6	CODE	mov.l   @r15+, r12		
+helper	214	0x0005D456	6B F6	CODE	mov.l   @r15+, r11		
+helper	215	0x0005D458	6A F6	CODE	mov.l   @r15+, r10		
+helper	216	0x0005D45A	69 F6	CODE	mov.l   @r15+, r9		
+helper	217	0x0005D45C	00 0B	CODE	rts	helper	return
+helper	218	0x0005D45E	68 F6	CODE	mov.l   @r15+, r8		
+sci2_init	1	0x0005D79E	4F 13	CODE	stc.l   gbr, @-r15		
+sci2_init	2	0x0005D7A0	D0 2F	CODE	mov.l   off_5D860, r0 ; h'FFFF2F00		
+sci2_init	3	0x0005D7A2	40 1E	CODE	ldc     r0, gbr		
+sci2_init	4	0x0005D7A4	7F FC	CODE	add     #unk_FFFFFFFC, r15		
+sci2_init	5	0x0005D7A6	00 02	CODE	stc     sr, r0		
+sci2_init	6	0x0005D7A8	40 09	CODE	shlr2   r0		
+sci2_init	7	0x0005D7AA	40 09	CODE	shlr2   r0		
+sci2_init	8	0x0005D7AC	C9 0F	CODE	and     #h'F, r0		
+sci2_init	9	0x0005D7AE	65 03	CODE	mov     r0, r5		
+sci2_init	10	0x0005D7B0	00 02	CODE	stc     sr, r0		
+sci2_init	11	0x0005D7B2	96 4E	CODE	mov.w   word_5D852, r6 ; h'FFFFFF0F		
+sci2_init	12	0x0005D7B4	20 69	CODE	and     r6, r0		
+sci2_init	13	0x0005D7B6	CB F0	CODE	or      #h'F0, r0		
+sci2_init	14	0x0005D7B8	40 0E	CODE	ldc     r0, sr		
+sci2_init	15	0x0005D7BA	96 4B	CODE	mov.w   word_5D854, r6 ; PBIOR_W		
+sci2_init	16	0x0005D7BC	D1 28	CODE	mov.l   off_5D860, r1 ; h'FFFF2F00		
+sci2_init	17	0x0005D7BE	85 63	CODE	mov.w   @(6,r6), r0		
+sci2_init	18	0x0005D7C0	97 49	CODE	mov.w   word_5D856, r7 ; SCI_SMR2_B		
+sci2_init	19	0x0005D7C2	62 03	CODE	mov     r0, r2		
+sci2_init	20	0x0005D7C4	90 48	CODE	mov.w   word_5D858, r0 ; h'332		
+sci2_init	21	0x0005D7C6	94 48	CODE	mov.w   word_5D85A, r4 ; h'7FFF		
+sci2_init	22	0x0005D7C8	01 25	CODE	mov.w   r2, @(r0,r1)		
+sci2_init	23	0x0005D7CA	84 71	CODE	mov.b   @(1,r7), r0		
+sci2_init	24	0x0005D7CC	60 0C	CODE	extu.b  r0, r0		
+sci2_init	25	0x0005D7CE	C1 57	CODE	mov.w   r0, @((word_FFFF2FAE - h'FFFF2F00),gbr)		
+sci2_init	26	0x0005D7D0	84 76	CODE	mov.b   @(6,r7), r0		
+sci2_init	27	0x0005D7D2	62 0C	CODE	extu.b  r0, r2		
+sci2_init	28	0x0005D7D4	90 42	CODE	mov.w   word_5D85C, r0 ; h'3C4		
+sci2_init	29	0x0005D7D6	01 25	CODE	mov.w   r2, @(r0,r1)		
+sci2_init	30	0x0005D7D8	E0 00	CODE	mov     #IVECT1, r0		
+sci2_init	31	0x0005D7DA	80 72	CODE	mov.b   r0, @(2,r7)		
+sci2_init	32	0x0005D7DC	E0 80	CODE	mov     #unk_FFFFFF80, r0		
+sci2_init	33	0x0005D7DE	27 00	CODE	mov.b   r0, @r7		
+sci2_init	34	0x0005D7E0	70 7A	CODE	add     #h'7A, r0 ; 'z'		
+sci2_init	35	0x0005D7E2	80 76	CODE	mov.b   r0, @(6,r7)		
+sci2_init	36	0x0005D7E4	90 38	CODE	mov.w   word_5D858, r0 ; h'332		
+sci2_init	37	0x0005D7E6	00 1D	CODE	mov.w   @(r0,r1), r0		
+sci2_init	38	0x0005D7E8	20 49	CODE	and     r4, r0		
+sci2_init	39	0x0005D7EA	81 63	CODE	mov.w   r0, @(6,r6)		
+sci2_init	40	0x0005D7EC	E0 01	CODE	mov     #1, r0		
+sci2_init	41	0x0005D7EE	80 71	CODE	mov.b   r0, @(1,r7)		
+sci2_init	42	0x0005D7F0	E6 00	CODE	mov     #IVECT1, r6		
+sci2_init	43	0x0005D7F2	E4 07	CODE	mov     #7, r4		
+sci2_init	44	0x0005D7F4	76 01	CODE	add     #1, r6		
+sci2_init	45	0x0005D7F6	66 6C	CODE	extu.b  r6, r6		
+sci2_init	46	0x0005D7F8	36 43	CODE	cmp/ge  r4, r6		
+sci2_init	47	0x0005D7FA	8B FB	CODE	bf      loc_5D7F4		
+sci2_init	48	0x0005D7FC	84 74	CODE	mov.b   @(4,r7), r0		
+sci2_init	49	0x0005D7FE	E4 C7	CODE	mov     #unk_FFFFFFC7, r4		
+sci2_init	50	0x0005D800	2F 00	CODE	mov.b   r0, @r15		
+sci2_init	51	0x0005D802	84 74	CODE	mov.b   @(4,r7), r0		
+sci2_init	52	0x0005D804	60 0C	CODE	extu.b  r0, r0		
+sci2_init	53	0x0005D806	20 49	CODE	and     r4, r0		
+sci2_init	54	0x0005D808	80 74	CODE	mov.b   r0, @(4,r7)		
+sci2_init	55	0x0005D80A	84 72	CODE	mov.b   @(2,r7), r0		
+sci2_init	56	0x0005D80C	CB 30	CODE	or      #h'30, r0		
+sci2_init	57	0x0005D80E	80 72	CODE	mov.b   r0, @(2,r7)		
+sci2_init	58	0x0005D810	60 53	CODE	mov     r5, r0		
+sci2_init	59	0x0005D812	C9 0F	CODE	and     #h'F, r0		
+sci2_init	60	0x0005D814	40 08	CODE	shll2   r0		
+sci2_init	61	0x0005D816	40 08	CODE	shll2   r0		
+sci2_init	62	0x0005D818	02 02	CODE	stc     sr, r2		
+sci2_init	63	0x0005D81A	96 1A	CODE	mov.w   word_5D852, r6 ; h'FFFFFF0F		
+sci2_init	64	0x0005D81C	22 69	CODE	and     r6, r2		
+sci2_init	65	0x0005D81E	22 0B	CODE	or      r0, r2		
+sci2_init	66	0x0005D820	42 0E	CODE	ldc     r2, sr		
+sci2_init	67	0x0005D822	7F 04	CODE	add     #4, r15		
+sci2_init	68	0x0005D824	00 0B	CODE	rts		
+sci2_init	69	0x0005D826	4F 17	CODE	ldc.l   @r15+, gbr		
+sci2_finish	1	0x0005D828	4F 13	CODE	stc.l   gbr, @-r15		
+sci2_finish	2	0x0005D82A	D0 0D	CODE	mov.l   off_5D860, r0 ; h'FFFF2F00		
+sci2_finish	3	0x0005D82C	40 1E	CODE	ldc     r0, gbr		
+sci2_finish	4	0x0005D82E	95 12	CODE	mov.w   word_5D856, r5 ; SCI_SMR2_B		
+sci2_finish	5	0x0005D830	E4 CF	CODE	mov     #unk_FFFFFFCF, r4		
+sci2_finish	6	0x0005D832	92 0F	CODE	mov.w   word_5D854, r2 ; PBIOR_W		
+sci2_finish	7	0x0005D834	84 52	CODE	mov.b   @(2,r5), r0		
+sci2_finish	8	0x0005D836	60 0C	CODE	extu.b  r0, r0		
+sci2_finish	9	0x0005D838	20 49	CODE	and     r4, r0		
+sci2_finish	10	0x0005D83A	D4 09	CODE	mov.l   off_5D860, r4 ; h'FFFF2F00		
+sci2_finish	11	0x0005D83C	80 52	CODE	mov.b   r0, @(2,r5)		
+sci2_finish	12	0x0005D83E	90 0B	CODE	mov.w   word_5D858, r0 ; h'332		
+sci2_finish	13	0x0005D840	00 4D	CODE	mov.w   @(r0,r4), r0		
+sci2_finish	14	0x0005D842	81 23	CODE	mov.w   r0, @(6,r2)		
+sci2_finish	15	0x0005D844	C5 57	CODE	mov.w   @((word_FFFF2FAE - h'FFFF2F00),gbr), r0		
+sci2_finish	16	0x0005D846	80 51	CODE	mov.b   r0, @(1,r5)		
+sci2_finish	17	0x0005D848	90 08	CODE	mov.w   word_5D85C, r0 ; h'3C4		
+sci2_finish	18	0x0005D84A	00 4D	CODE	mov.w   @(r0,r4), r0		
+sci2_finish	19	0x0005D84C	80 56	CODE	mov.b   r0, @(6,r5)		
+sci2_finish	20	0x0005D84E	00 0B	CODE	rts		

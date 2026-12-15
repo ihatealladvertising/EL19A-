@@ -1,0 +1,103 @@
+# EL19A Project State
+
+**Historical snapshot:** 2026-11-16 (V55; superseded by V58 on 2026-11-21). See the current-state synchronization block below.  
+**Repository:** private `ihatealladvertising/EL19A-`  
+**Operational control:** current live assignment and lifecycle authority is each structured root-level `CONTROL/WO<ID>.md` record, interpreted under `CONTROL/WORKER_PROTOCOL.md`. The protected `CONTROL/active_work_orders.md` is a legacy FIFO snapshot, not a live authority. This project-state file contains historical snapshots; refresh `main` and the individual WOs before making current status claims. Former OneDrive Control Notebook is a historical archive and remains unchanged.
+**Migration:** V55 XLSX is present on GitHub `main` at `WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V55_WO64830_BFamilyClosure_2026-11-15.xlsx`; Git blob SHA `83a065db94c0945d352aac86f2d55353c547cebd`, upload commit `b9793eee8d09f25c8315175a1ce4af1bc01900f6` (2026-11-16T02:19:47Z). V54 is its predecessor; V53 remains retained with an `OLD_` prefix.
+
+## Current programme directive — 2026-11-29
+
+This strategic directive supersedes the 2026-11-26 tool-first/byproduct hierarchy while leaving the historical technical snapshots below intact.
+
+- **Co-equal deliverables:** (1) a usable, progressively more tuneable EL19A / MR18DE MT RomRaider definition and (2) the reusable, deterministic, read-only SH705x ROM engineering toolkit.
+- **Definition is reachable now:** it must advance from existing validated ROM evidence, Findings/Reconciliations, catalogues, XML baselines, scanner/workbench capabilities, donor indexes and bounded manual analysis. It must not wait for the generic toolkit to be fully implemented.
+- **Structural inclusion vs semantic proof:** target-backed address, storage, byte order, exact extent and geometry can justify an honestly labelled raw/provisional entry. Unknown physical axes/conversions use raw scaling and explicit sample-index/raw-query axes; no invented RPM/load/temperature labels or donor semantics.
+- **Practical tuneability:** requires defensible operating-region/cell selection and a measurable relationship to an observable response, established by target-side query evidence or repeatable empirical correlation. Complete knowledge of the entire ECU strategy or MBT calculation is not a universal prerequisite.
+- **Selective investigation:** prioritize axis/scalar/reader/consumer tracing when it unlocks a high-value object, resolves a release blocker or establishes a practical tuning relationship. Full physical-axis completion for every object is not a prerequisite for a useful definition.
+- **Scope discipline:** preserve current WO ownership and lifecycle; do not use historical FIFO snapshots as assignments. Keep explicitly deferred future-version families (including 1D tables, DTC/CID and immobilizer isolation) outside the current release unless the user changes scope. The tool and definition tracks support each other but neither blocks the other.
+
+### 2026-12-05 Finite-Space & SH7058-Consensus Override (`CONTROL/DEFINITION_PROGRESS_POLICY.md` §9 & §9.5)
+
+- **End the `Raw_*`-only / `target_verified_count=0` stalemate:** Preserve `EL19A_release1_conservative_v10..v17.xml` and `EL19A_best_guess_provisional_full_definition.xml` as immutable historical baselines, and promote **same-architecture SH7058 consensus** (`23710-EE310`, `23710-8W83B`, `23710-EL13A`, `CF48D`, V6/Juke A2Ls, `STAGE3_EL19A_UNIFIED_LEADS`) under `[SH7058-CONSENSUS]` / `[P]` rather than stripping tunable names, `COMPU_METHOD` scalings, and axes back to raw bytes.
+- **2026-12-06/09 Two-Tier `dec5-shift` Execution (`v7.xml` → `v19.xml`):** Keep **Tier A** (`WO90146`–`WO90219`, local-agent per-surface `RECORD_ONLY` traces across the `86` dynamic raw surfaces) running continuously, while **Tier B** (`WO90220`–`WO90234`, `v8`–`v19`) maintains the working `dec5-shift` RomRaider definition (`CALIBRATIONS/EL19A_SH7058_tunable_v19.xml` + `v19_reader_source.json`: `356` tables, `365` axes [`275` raw including `117` `[CONST]`, `90` physical], `xml-audit` `errors=0, swapped=0, unresolved=0, duplicate_axis_name=0, valid=True`) separately from strict target-proof `EL19A_release1_conservative_v17.xml`.
+- **2026-12-07/09 Closeout, Action A–C & V16–V19 Axis Completion (`V13`–`V19`, `WO90094`, `WO90228`, `WO90232`–`WO90234`):** Normalized `WO90199` (`COMPLETE` → `CLOSED`) and synced `WO90146`/`WO90148`/`WO90149` to `CLOSED`; closed `WO90094` by resolving `GBR = 0xFFFF33DC`; `WO90228` Checkpoint V14 closed the **Hard Rev Limiter** (`0x095D6`/`0x095DE` → `sub_28794 DCNT8A..D`); V15 reconciled all 12 swapped 3D maps and promoted 33 axes; V16 promoted `0x0F0B2` (`25 RPM/LSB`, V22 lower-side polarity); V17 refined `0x0A452` Y (`NTC_Temperature_C_RawMinus50`); V18 (`EVIDENCE/EL19A_V18_ACTION_A_TO_C_AND_AXIS_CONSOLIDATION_V1.md`) closed Action C `sub_3470C` RPM lineage (`U8[FFFF85A8]=12.5 RPM/LSB`, `U8[FFFF85A9]=25 RPM/LSB`, `U8[FFFF85A4]=50 RPM/LSB` at `0x34798`), Action A PID `0x10`/`0x04` MAF/load formulas, Action B spark/timer sink paths, and `+22` physical axes; and V19 (`EVIDENCE/EL19A_V19_RPM_AXIS_BATCH_V1.md`) adds `+12` target-verified RPM axes (`0x0A652`/`0x0AC12`/`0x0AB62`/`0x0AB72`/`0x0F4C2` `x50`, `0x0F3D6`/`0x0F3DE` `x25` reconciling `WO65181`, and static RPM grids on `0x0E840`/`0x0E4CC`/`0x0E974`/`0x0F082`/`0x108B4`), leaving `158` active (non-`[CONST]`) raw axes remaining.
+- **Propagate `sub_20DCE` snapshot bank mirrors:** Model `0x021F3C` (`FFFF8534->84D4`, 96B) and `0x021FFC` (`FFFF85C4->859C`, 40B; `FFFF84A4->849A`) plus reader shift multipliers (`×1`, `×4`, `×16`) in tooling and XMLs to unlock RPM, Load, and Temp axes in batch.
+- **Ban cross-arch M4R shape collisions, eliminate non-tunable noise & halt off-goal protocol deep dives:** Prohibit M4R Pearson shape-only transfers (`id_knks_thd_add`), quarantine `[CONST/FLAT]` tables (`109` in `v7`), diff `EL19A` (MT) vs `8W83B` (AT) / `EL13A` (CVT), prioritize sink-first Fuel/Ignition/VTC/ETC closeouts ahead of internal 1-bit flags or documented dead ends (`EVIDENCE/outside_investigation_blocker_hints.md`), and forbid starting `WO90092`-style cold-start reset/ATU-interrupt/SCI-protocol deep dives unless a tuning map's axis is directly blocked by them.
+
+## EL19A Axis Completion — current dedicated workstream (2026-11-29)
+
+The user has directed a dedicated Axis Completion workstream, independent of generic SH705x tool development. The governing plan is `CONTROL/EL19A_AXIS_COMPLETION_PLAN.md`. Coordinator-owned WOs are registered outside Worker 1/2/3 lanes:
+- WO70078 READY — all target map X/Y axes, exact target-ROM payloads, orientations and sharing.
+- WO70079 WAITING ON WO70078 — unresolved map reader/query domains and target-supported physical conversions.
+- WO70080 WAITING ON WO70079 — exact deferred 185 one-axis curve roster and structural/axis reconciliation.
+- WO70081 WAITING ON WO70080 — reader/query and supported physical-domain completion for those 185 curves.
+
+Two Library copies of `VERSA f501.bin` were read and compared on 2026-11-29. Both are 1,048,576 bytes, byte-identical, MD5 `46991697c502052752a2cabcb84c9e27`, SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`. This enables fresh axis-payload verification. The four WOs are independent of SH705x implementation and leave every worker FIFO unchanged. Donor Nissan definitions are targeted cross-checks only; unresolved physical axes remain raw rather than guessed.
+
+## Historical synchronization snapshot — 2026-11-22 (not live lifecycle authority)
+
+This section supersedes the older V55 operational-status statements below. The historical V55 checkpoint is retained; it is not the current workbook or lifecycle state.
+
+- **Authority at that historical snapshot:** `CONTROL/active_work_orders.md` was then treated as the operational register; that model has since been superseded by the flat-pool protocol and per-WO lifecycle metadata.
+- **Current Master Workbook:** `WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V58_WO65114_ThinReferenceCloseout_2026-11-21.xlsx`; 1,355,957 bytes; 149 sheets; Git blob SHA `58f0599c45fc7ee032d55110d186d7a846a02234`.
+- **Lifecycle snapshot at that time:** WO65151 was ACTIVE — CLAIMED; 27 work orders were reserved/unclaimed; no open pull requests were reported. These counts and statuses are historical only; consult current per-WO metadata, not this snapshot.
+- **Latest technical integration:** WO65180, WO65181 and WO65182 are CLOSED — BOUNDED COMPLETE, merged through PRs #40, #41 and #42 respectively.
+  - WO65180: both `0x0B756/0x0B7D6` query producers and first accumulator consumers are resolved; physical units remain unresolved.
+  - WO65181: F3D6/F3DE shared query lineage resolves to `min(UWORD[FFFF8596] >> 7, 255)`; first downstream 32-point UWORD calculation paths are identified; timer timebase/physical units and actuator endpoint remain unresolved.
+  - WO65182: ADC2 channel arguments `0x1B/0x1F` resolve to MCU inputs AN27/AN31; actual board AVref and physical coolant/IAT channel assignments remain unresolved. The nominal-5-V scale comparison is corrected: 19.53125 mV per staged `>>2` count and 156.25 mV per 8-count step; exact 160 mV requires AVref 5.12 V, not established on the ECU.
+- **New reservations:** WO65183–WO65185 cover the QDSPT threshold/mode gate, the 0x0A342/0x0A382 query-selector/output path, and the separate 52.34% screenshot scalar feasibility frontier. WO65186–WO65188 cover the F3D6 dynamic clamp bounds, the shared F3D6/F3DE table-path gate FFFF99E7.bit3, and the selected difference-event 0x4E handler continuation. All six were RESERVED — NOT STARTED and unclaimed at that historical snapshot. The other reservations listed at that time are preserved in the archived register history. No technical results are claimed for those specifications.
+
+- **Artifact boundary:** these integrations changed only the assigned CONTROL reports and coordinator evidence notes. No new workbook, XML/A2L, ROM/LST, calibration catalogue, indexes, scripts or tools were edited.
+- The old OneDrive Control Notebook remains historical only. Do not use this document's legacy snapshots to infer live WO lifecycle; reread the live register.
+
+## Target identity
+- 2008 Nissan Versa / Sentra C11X, manual transmission
+- ROM: `VERSA f501.bin`, 1 MiB
+- MD5: `46991697c502052752a2cabcb84c9e27`
+- SHA256: `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`
+- CPU: Renesas SH7058 / SH705822N, SH-2 big-endian
+- FID: `8CMCKRN5`
+- IDA ROM base: `0x00000000`
+
+## Engineering archive
+**Historical workbook snapshot:** V55 — [`EL19A_Master_Reverse_Engineering_Workbook_V55_WO64830_BFamilyClosure_2026-11-15.xlsx`](WORKBOOK/EL19A_Master_Reverse_Engineering_Workbook_V55_WO64830_BFamilyClosure_2026-11-15.xlsx). Git blob SHA `83a065db94c0945d352aac86f2d55353c547cebd`; upload commit `b9793eee8d09f25c8315175a1ce4af1bc01900f6`. V54 is predecessor.
+
+**V55 identity:** 1,357,719 bytes; local MD5 `960e88a4cb4bd3372e038db507b1ab61`; local SHA-256 `8fba20dfde97ce0f1daa71905e9ca8333c847b79a3d1f67706f25310f7d69887`. GitHub binary presence/commit is confirmed; raw XLSX byte read-back/hash recomputation was not available in the connector.
+- Previous OneDrive source item: `F6DEFBD470240AE6!s67636be33e09417eabca44b75955d417` (raw V54 source previously read-back verified).
+- GitHub blob SHA: `20a304effc7656596e1bd19c65b623140ec511d2` (matches the previously verified V54 bytes exactly).
+- Size: 1350922 bytes; 144 sheets
+- MD5: `49491a933e31f11bce0b859d8b4c376e`
+- SHA-256: `b566fe7f19066caa16928788da83442d1d217e296454dbc6d59808f97897c244`
+- Exact raw read-back was materialized and compared byte-for-byte with the final local export: MATCH.
+- Additive successor from V53; V53 predecessor remains unchanged.
+- V54 adds five sheets: WO64827 E974 Gate Trace; WO64828 E974 Input Audit; WO64829 E974 Feedback Trace; E974 Integrated Checkpoint; V54 Checkpoint. It also updates Session Control, WO Continuity Ledger, Batch Checkpoint Manifest and Project Index.
+- V54 integrates WO64827–WO64829 technical closeouts; WO64825 remains PARTIAL. No XML edits, calibration promotions, or donor scale transfers.
+- V54 XLSX remains in GitHub as the predecessor. V55 is the current master; V53 is retained as `WORKBOOK/OLD_EL19A_Master_Reverse_Engineering_Workbook_V53_WO64817CP16_PAIR01_2026-11-15.xlsx`.
+- V55 additive checkpoint adds WO64830 closure and Timer-11 pin-mux supplement; it is committed and is the current GitHub master. Summary: `WORKBOOK/V55_WO64830_INTEGRATION_SUMMARY_2026-11-15.md`.
+
+## Operational state — GitHub control authority
+1. V53 checkpoint and its exact Control Notebook reciprocal save remain a historical snapshot: WO64817 PARTIAL/PAUSED at CP16; WO64819 ACTIVE (PAIR-01); WO64820/WO64821 QUEUED; WO64816/WO64818 PARTIAL/PAUSED; WO64795 proposed/not issued.
+2. Later Library Notebook paste (2026-11-15 17:55) recorded WO64822 ACTIVE and WO64819 paused at CP18; this was a separate snapshot and must not be silently merged.
+3. GitHub control records now record WO64827, WO64828, WO64829 and WO64830 as TECHNICAL SCOPE COMPLETE. V54 incorporates WO64827–WO64829; local V55 adds WO64830. WO64825 remains PARTIAL.
+4. Historical control decision (2026-11-15): the user designated GitHub `CONTROL/active_work_orders.md` as the operational authority at that time, and the file was updated/read back. That FIFO model was later superseded by the flat-pool protocol and per-WO metadata; the retained file is now legacy compatibility material. The former OneDrive Control Notebook remains historical only.
+5. WO64829's remaining callback conversion/gating work is a concrete next lead only, **not issued as a new WO**.
+
+The GitHub register now records WO64832–WO64838 as technical scopes complete; no active work order remains. WO64835/64836 confirmed F062/E0CE's exact mTRPAMB/mLPAMB fingerprint but rejected live pressure semantics because HCAN1 MB12 is initialized inactive (MBC=111) and the query resolves to zero. WO64837 confirmed the exact F39E/E124 mTTVBHOS/mLVBHOS fingerprint, with target squared-difference query and internal correction output; physical meaning/units remain provisional. WO64838 confirmed exact F426/mTTXNEL raw payload, but FFFF84B8 source/temperature axis remains unproven and both known consumers are internal status/qualification paths. WO64839 confirmed E424 exact 16/16 mTA5N raw fingerprint; target uses the value in a four-UBYTE normalized product feeding FFFF12B0/FFFF1D1A, but no RPM mapping is proven. WO64840 confirmed F2B2 exact 16/16 mTTNKAS raw fingerprint; historical WO64840 stated its query byte FFFF85A8 shared `>>7` with FFFF85A9, which is superseded by Action C (`EVIDENCE/EL19A_V18_ACTION_A_TO_C_AND_AXIS_CONSOLIDATION_V1.md`): `sub_34680@0x346CA` computes `U8[FFFF85D0] -> U8[FFFF85A8] = min(U16[FFFF8596]>>6, 255) = 12.5 RPM/LSB` whereas `sub_346E0@0x346F8` computes `U8[FFFF85D1] -> U8[FFFF85A9] = min(U16[FFFF8596]>>7, 255) = 25 RPM/LSB`; target `/64` product contributes to accumulated internal UWORD FFFF12F0. RPM/post-start semantics remain unproven. WO64825 remains PARTIAL; deferred legacy entries WO64275/64276/64435 are not silently resumed. Older V53 and Library snapshots remain preserved as historical records, not current lifecycle state.
+
+## Technical authority and evidence
+- V55 workbook is the current authoritative engineering archive; V54 and V53 are retained as historical predecessors. No active work order. The user-authorized three-WO batch WO64847–WO64849 is complete. A0E2 contributes to FFFF1D3B and downstream internal correction paths; physical ignition endpoint and screenshot 52.34% scalar remain unproven. WO64842 is closed with HOS semantics/units unresolved.
+- Candidate inventory: V7 / 122 unique `storageaddress` placements; screenshot-scope broader inventory is 175 (122 + 53). The full 175 membership is not freshly audited.
+- See V55 sheets (plus unchanged V54 predecessor sheets): `Session Control`, `WO Continuity Ledger`, `Batch Checkpoint Manifest`, `V54 Checkpoint`, `Theory Handoff 2026-11-15`, `Project2 1D Crosswalk`, `EL19A 1D Lookup Candidates`, `P2 Candidate Register`, `P2 Handoff Log`, `Candidate Evidence Ledger`.
+- All semantic candidate names remain provisional unless target reader, lookup mechanics and downstream use establish them. Do not transfer donor scaling/units.
+
+## Operating constraints
+- Minimum chat, tool calls and analysis overhead.
+- Prefer local PowerShell/Python for bulk extraction; assistant interprets/adjudicates.
+- Preserve original ROMs, LSTs, XMLs, scripts, workbooks and predecessor versions unchanged.
+- No XML or workbook edits unless specifically requested.
+- Do not upload, overwrite, move, delete, or regenerate project files without explicit authorization.
+- Historical lifecycle note: lifecycle states remain distinct; never claim ledger/workbook/read-back integration without actual evidence. The former `active_work_orders.md` authority statement in this snapshot is superseded; use current individual WO metadata and `CONTROL/WORKER_PROTOCOL.md`.
+- Do not resume cancelled WO64819 CP18 unless explicitly requested; the latest chat-level WO64824 context is separate.
+
+## Migration boundary
+Historical V55 checkpoint: GitHub contains the V55 Master Workbook binary and text control records / CSV supplement. V54 and V53 are retained as historical predecessors. V55 presence and Git blob/commit identity were verified; its local content hashes are recorded in the integration summary. The former OneDrive Control Notebook is superseded and intentionally unchanged. The old `active_work_orders.md` authority statement in this checkpoint is historical and no longer governs live work.

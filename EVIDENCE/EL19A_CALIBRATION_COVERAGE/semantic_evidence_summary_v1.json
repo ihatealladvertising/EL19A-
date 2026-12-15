@@ -1,0 +1,163 @@
+{
+  "schema": "el19a-semantic-evidence-join-v1",
+  "wo": "WO70106",
+  "working_set": {
+    "objects": 2006,
+    "source": "EVIDENCE/EL19A_CALIBRATION_COVERAGE/register_absent_reconciliation_v1.tsv",
+    "disposition_class": "CALIBRATION_CANDIDATE_PROMOTABLE"
+  },
+  "inputs": {
+    "wo70104_reconciliation": {
+      "path": "EVIDENCE/EL19A_CALIBRATION_COVERAGE/register_absent_reconciliation_v1.tsv",
+      "sha256": "bb3d2d96030c051130a3f28e58e1de6708c6ccfad036f48f53c3ccc5a652bb5c",
+      "present": true
+    },
+    "scalar_candidate_wo70091": {
+      "path": "EVIDENCE/EL19A_SCALAR_ARRAY_COMPLETION/scalar_candidate_reconciliation_v1.tsv",
+      "sha256": "277eff20a7984c58207cf7cb6755a70a393a2eee4bc6edcebb44222bc58e181d",
+      "present": true
+    },
+    "domain_disposition": {
+      "path": "EVIDENCE/EL19A_DOMAIN_DISPOSITION/domain_disposition_register_v1.tsv",
+      "sha256": "1e0fe454329eeb05b89a1499cc154c51ccec1d2fda1e0ce5b48438b56579e9e9",
+      "present": true
+    },
+    "donor_crosswalk_wo70094": {
+      "path": "EVIDENCE/EL19A_DONOR_CROSSWALK/donor_symbol_candidate_crosswalk_v1.tsv",
+      "sha256": "1970c777b185b689fd3173b275a1a776d777dad2f36c0705549987ab92cd7b75",
+      "present": true
+    },
+    "a2l_function_anchors": {
+      "path": "EVIDENCE/A2L_FUNCTION_ANCHORS/a2l_function_anchors_v1_donor_target_crosswalk.tsv",
+      "sha256": "2aa00473e8602f2ee1d0a47b77dd69f024934e5d6af9c3e3c449695241d2a448",
+      "present": true
+    },
+    "variant_banks_wo70093": {
+      "path": "EVIDENCE/EL19A_VARIANT_BANKS/variant_payload_relationships_v1.tsv",
+      "sha256": "9aa800f96de5f219bbe0d51f56b0a801e80d6e7d0c03947c0ec44a85cc6cb3f2",
+      "present": true
+    },
+    "indirect_access_wo70092": {
+      "path": "EVIDENCE/EL19A_INDIRECT_ACCESS/computed_indirect_access_register_v1.tsv",
+      "sha256": "7194a4b3bf95405d27896c79e81c035ede78a8b4188086d5cb7b794bbd88b7ef",
+      "present": true
+    },
+    "curve_reader": {
+      "path": "EVIDENCE/EL19A_AXIS_COMPLETION/curve_reader_query_register_v1.tsv",
+      "sha256": "582dd7f7b5a5b4a4b0eca44300ad54efe2ee9777368973d5f1a8b143fed5d178",
+      "present": true
+    },
+    "map_axis": {
+      "path": "EVIDENCE/EL19A_AXIS_COMPLETION/map_axis_register_v1.tsv",
+      "sha256": "16b65230418c9e468793b33387d17b881d1e5c5dd983467ea6996300c1dbc39e",
+      "present": true
+    },
+    "tool": {
+      "path": "tools/el19a_semantic_evidence_join.py",
+      "sha256": "675398f11503a64b9a0738258d2cd965baf07c5ff950934fca2de73e96449247",
+      "present": true
+    }
+  },
+  "evidence_class_totals": {
+    "FINDINGS_ANCHORED": 59,
+    "READER_REFERENCED": 53,
+    "STRUCTURAL_ONLY": 1894
+  },
+  "evidence_flag_totals": {
+    "A2L_ALIGNMENT_ROWS_PRESENT": 1350,
+    "DOMAIN_CALIBRATION_CANDIDATE": 46,
+    "DOMAIN_NO_LITERAL_POINTER_LOAD": 8,
+    "DONOR_CROSSWALK_PRESENT": 4,
+    "FINDINGS_ANCHORED": 59,
+    "LITERAL_POINTER_READ": 57,
+    "SCALAR_CALIBRATION_CANDIDATE": 46,
+    "SCALAR_PRIOR_WO65090_CROSSWALK": 16
+  },
+  "source_coverage": {
+    "findings_record_or_index": 59,
+    "domain_disposition": 65,
+    "domain_calibration_candidate": 46,
+    "domain_literal_pointer_read": 57,
+    "domain_no_literal_pointer_load": 8,
+    "scalar_calibration_candidate": 62,
+    "donor_crosswalk": 4,
+    "a2l_function_anchor_crosswalk": 0,
+    "a2l_alignment_rows_undocumented": 1350,
+    "variant_payload_relationship": 4,
+    "indirect_access_observation": 0,
+    "curve_or_map_axis_reader": 0,
+    "any_literal_reader_reference": 2006,
+    "deref_pc_recorded": 2003
+  },
+  "reconciliation_of_wo70091_wo70094": {
+    "statement": "WO70091, WO70092, WO70093 and WO70094 are CLOSED with published outputs; their coverage of the 2,006-candidate backlog is measured here rather than assumed. Only WO70091's scalar register reaches the backlog materially.",
+    "WO70091_scalar_extent_and_candidate_register": {
+      "path": "EVIDENCE/EL19A_SCALAR_ARRAY_COMPLETION/scalar_candidate_reconciliation_v1.tsv",
+      "candidates_covered": 2006,
+      "calibration_candidate_or_crosswalk": 62,
+      "note": "Every candidate carries a provider reference PC and all but three a dereference PC, but the provider reference is a candidate reference, not a resolved literal pointer load."
+    },
+    "WO70092_indirect_access": {
+      "path": "EVIDENCE/EL19A_INDIRECT_ACCESS/computed_indirect_access_register_v1.tsv",
+      "candidates_covered": 0,
+      "note": "No computed/indirect access observation links to a backlog candidate."
+    },
+    "WO70093_variant_banks": {
+      "path": "EVIDENCE/EL19A_VARIANT_BANKS/variant_payload_relationships_v1.tsv",
+      "candidates_covered": 4,
+      "note": "Variant-bank relationships name already-registered objects, not backlog candidates."
+    },
+    "WO70094_donor_crosswalk": {
+      "path": "EVIDENCE/EL19A_DONOR_CROSSWALK/donor_symbol_candidate_crosswalk_v1.tsv",
+      "candidates_covered": 4,
+      "note": "Four candidate addresses carry donor rows; donor rows are hypotheses, not target evidence."
+    }
+  },
+  "trace_worklist": {
+    "tasks": 2006,
+    "distinct_deref_pcs": 2003,
+    "distinct_ref_pcs": 4100,
+    "objects_without_deref_pc": 3,
+    "pc_batching_leverage": "none: every recorded dereference PC belongs to exactly one candidate, so the backlog needs one bounded trace per object rather than a batched pass",
+    "tasks_by_discriminator": {
+      "RESOLVE_REFERENCE_AT": 3,
+      "TRACE_DEREF_INSTRUCTION_QUERY_SOURCE_AND_CONSUMER": 1995,
+      "TRACE_PROVIDER_REFERENCE_TO_LITERAL_OR_INDIRECT_PATH": 8
+    },
+    "tasks_by_code_page_top10": {
+      "0x00029": 57,
+      "0x00074": 42,
+      "0x000a0": 40,
+      "0x000c0": 37,
+      "0x0003f": 36,
+      "0x00041": 36,
+      "0x00052": 36,
+      "0x00057": 35,
+      "0x0004c": 34,
+      "0x00045": 33
+    }
+  },
+  "cross_source_conflicts": {
+    "provider_reference_without_literal_pointer_load": 8,
+    "note": "These objects have a scalar-provider reference PC while the domain register records no literal pointer load resolving to the address. The reference is therefore unresolved as a reader path; neither source is overridden here."
+  },
+  "assertions": {
+    "working_set_matches_wo70104": true,
+    "one_row_per_candidate": true,
+    "class_totals_sum": true
+  },
+  "undocumented_input_column": {
+    "column": "A2L_alignment_rows",
+    "path": "EVIDENCE/EL19A_SCALAR_ARRAY_COMPLETION/scalar_candidate_reconciliation_v1.tsv",
+    "objects_nonzero": 1350,
+    "note": "No repository document defines this column. It is preserved per row and counted here, but it is not treated as donor or target semantic evidence and does not raise any object's evidence class."
+  },
+  "boundaries": [
+    "No candidate is promoted and no target-evidence rule is relaxed.",
+    "FINDINGS_ANCHORED means a Findings record or the index names the address; it does not re-assert that record's evidence grade, which is unchanged.",
+    "A donor crosswalk row, an A2L alignment row or a donor symbol match is a hypothesis, never target-side semantic evidence.",
+    "READER_REFERENCED records that a published reference exists; it does not establish query source, index bound, consumer or physical identity.",
+    "The reader-trace exporter (WO70099) is not implemented; the earlier correction removed only its false downstream dependency. No production trace batch exists, so the worklist here is an input to that capability, not a substitute for it.",
+    "The 1D scalar/limiter sweep over 0x7800-0x9B00 (WO65090) is complete and is not repeated."
+  ]
+}

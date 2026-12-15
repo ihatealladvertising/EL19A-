@@ -1,0 +1,16 @@
+ID	KIND	PC	OPCODE_BYTES	SOURCE_OR_BASE	EXPRESSION_OR_OPERATION	DESTINATION	WIDTH_BITS	CONDITION_OR_ROLE	STATUS
+E01	gbr_setup	0x64BE8-0x64BEA	90 60 40 1E	word_64CAC=0x9916	GBR=0xFFFF9916	GBR	32	save/restore wrapper outside helper	PROVEN_ROM_BYTES
+E02	pointer_input	0x64BEC	D6 30	off_64CB0=0xFFFF2CAC	load base pointer	R6	32	source of first UWORD input	PROVEN_ROM_BYTES
+E03	pointer_input	0x64BEE	95 5E	word_64CAE=0xFFFFB2E0	load base pointer	R5	32	source of second SWORD input	PROVEN_ROM_BYTES
+E04	input_read	0x64BF0	85 61	U16[0xFFFF2CAC+2]	read UWORD 0xFFFF2CAE; MOV.W sign extension is immediately removed	R0 then R2	16	first arithmetic operand	PROVEN_ROM_BYTES
+E05	zero_extend	0x64BF2	62 0D	MOV.W result from 0x64BF0	R2=U16[0xFFFF2CAE]	R2	16	explicit EXTU.W establishes unsigned operand	PROVEN_ROM_BYTES
+E06	arithmetic	0x64BF4	42 00	R2	R2=2*U16[0xFFFF2CAE]	R2	32	SHLL doubles the zero-extended operand	PROVEN_ROM_BYTES
+E07	companion_store	0x64BF8	C1 11	GBR=FFFF9916; encoded displacement 0x11	GBR+2*0x11=FFFF9938; store low 16 bits of doubled term	FFFF9938	16	companion output	PROVEN_ROM_BYTES
+E08	input_read	0x64BFA	85 52	U16/S16[0xFFFFB2E0+4]	read word at 0xFFFFB2E4	R0	16	MOV.W sign-extends; no EXTU.W before SUB	PROVEN_ROM_BYTES
+E09	arithmetic	0x64BFC-0x64BFE	32 08 60 23	R2; sign-extended R0	R2=2*U16[FFFF2CAE]-S16[FFFFB2E4]; copy to R0	R0	32	32-bit subtraction before UWORD store	PROVEN_ROM_BYTES
+E10	target_store	0x64C00	C1 10	GBR=FFFF9916; encoded displacement 0x10	GBR+2*0x10=FFFF9936; store low 16 bits	FFFF9936	16	immediate producer output	PROVEN_ROM_BYTES
+E11	return	0x64C02-0x64C04	00 0B 4F 17	saved GBR	RTS then restore GBR	caller	n/a	no persistent GBR change	PROVEN_ROM_BYTES
+E12	call_context	0x64BDE-0x64BE4	B0 02 00 09 A0 10 4F 26	loc_64BDC	BSR sub_64BE6; then branch to loc_64C06 with PR restore in delay slot	sub_64BE6	n/a	no guard in wrapper before the helper call	PROVEN_STATIC_REFERENCE
+E13	dispatch_pointer	0x217C4	00 06 4B DC	pointer-table word	pointer value is 0x00064BDC	loc_64BDC	32	dispatch origin/cadence not traced	PROVEN_ROM_BYTES
+E14	consumer	0x65036	C5 6F	U16[FFFF9936]	later signed cmp/pz; negative result replaced with 0xFFFF	R2	16	consumer-side normalization only	PROVEN_CONTROL_FLOW
+E15	unresolved	n/a	n/a	FFFF2CAE and FFFFB2E4 producer trees; dispatch cadence; other possible writers	upstream semantics not expanded	n/a	n/a	bounded stop point	OPEN_BOUNDARY

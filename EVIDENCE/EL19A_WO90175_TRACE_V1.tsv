@@ -1,0 +1,2 @@
+work_order	trace_root	table_ea	dim1	dim2	elem_type	kind	caller_func_ea	call_pc	helper	func_byte_size	target_code_verified	gbr_base	post_write_ram	post_write_pc	post_write_width	pre_read_ram	pre_read_pc	table_hex
+WO90175	0X0EDF0	0x0EDF0	16	1	uint8	2D_IMPL	0x3C59E	0x3C776	0x22E10	0	0xFFFF1054	0xFFFF138C	0x3C780	1	0xFFFF84B8	0x3C76E	6464636362616160525044383838383c

@@ -1,0 +1,5 @@
+original_path	archived_path	git_blob_sha1	size_bytes
+CONTROL/70100.md	CONTROL/ARCHIVE/2026-12-05/legacy-sidecars/70100.md	00947f157577550195b212228fb5a9eb785a7738	3171
+CONTROL/70101.md	CONTROL/ARCHIVE/2026-12-05/legacy-sidecars/70101.md	f0b7ed110e4a6abe9e366a941ead218e6ea40abe	3008
+CONTROL/70103.md	CONTROL/ARCHIVE/2026-12-05/legacy-sidecars/70103.md	a13d35a56125819f7d48e183c141af26d5d5af4d	3554
+CONTROL/active_work_orders_compaction_2026-11-25.md	CONTROL/ARCHIVE/2026-12-05/legacy-sidecars/active_work_orders_compaction_2026-11-25.md	af9dcf85dbfbf27187fa52823d41e57b23a8c0ca	2602

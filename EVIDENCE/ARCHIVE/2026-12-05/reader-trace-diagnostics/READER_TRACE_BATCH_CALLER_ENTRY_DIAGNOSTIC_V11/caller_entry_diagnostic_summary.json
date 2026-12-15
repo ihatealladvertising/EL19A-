@@ -1,0 +1,58 @@
+{
+  "boundary": [
+    "CFG state is counted only when the shared processor backend reaches the exact canonical call PC from its inferred caller entry.",
+    "Linear flow rows are joined only by exact target EA plus call PC; duplicate matches are preserved.",
+    "Linear query/destination RAM references are single-pass corroboration, not path-sensitive proof or target calibration semantics.",
+    "No donor names, units, axes, conversions or physical semantics are promoted."
+  ],
+  "counts": {
+    "call_pcs_decoded_without_state": 0,
+    "call_pcs_not_decoded_from_entry": 128,
+    "call_site_state_rows": 554,
+    "call_site_states_reached_from_entry": 249,
+    "call_site_states_with_other_unresolved_path": 0,
+    "candidate_call_site_state_rows_after_unresolved_callee_return": 206,
+    "candidate_call_site_states_after_unresolved_callee_return": 91,
+    "canonical_call_records": 377,
+    "catalogue_targets_with_linear_calls": 168,
+    "destination_rows": 155,
+    "exact_call_site_states": 158,
+    "exact_linear_match_rows": 183,
+    "functions_with_unknown_transitions": 158,
+    "functions_with_unsupported_transitions": 0,
+    "linear_source_call_rows": 234,
+    "prior_v2_index_join_rows": 377,
+    "query_input_rows": 92,
+    "ram_reader_addresses": 6096,
+    "ram_writer_addresses": 7050,
+    "records_with_caller_function": 377,
+    "records_with_destinations": 135,
+    "records_with_exact_linear_match": 183,
+    "records_with_query_inputs": 83,
+    "tainted_destination_rows": 144,
+    "target_eas_in_canonical_export": 291,
+    "total_cfg_blocks_by_function": 8142,
+    "total_cfg_instructions_by_function": 41599,
+    "unique_caller_functions": 188
+  },
+  "input_pins": {
+    "catalogue_sha256": "022042cf53d014a1dc71cf08632fa46d2161ac37574ede2f5f63f497a8327c70",
+    "listing_archive_sha256": "8f88f711a585afd56d0541f56c4bc6bb0a4c57a0d58016258fde5c2f1916cc42",
+    "listing_member_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+    "production_export_sha256": "6f5b36e93e847e0e70ee78195c0f6aaf4c3de6571b35459a153386cf5f1bec12",
+    "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "outputs": {
+    "caller_entry_diagnostic_summary.json": "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V11/caller_entry_diagnostic_summary.json",
+    "caller_entry_diagnostic_summary.json_sha256": "2effe3e46005b380f3880eca2a75e96be759b24714009df1b5a7dca4daab4ee6",
+    "caller_function_cfg_diagnostics.tsv": "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V11/caller_function_cfg_diagnostics.tsv",
+    "caller_function_cfg_diagnostics.tsv_sha256": "6dfe5f697586ee061ae718104ab3cbe20176ae61a37d36a9016f6237a7b88577",
+    "linear_static_flow_matches.tsv": "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V11/linear_static_flow_matches.tsv",
+    "linear_static_flow_matches.tsv_sha256": "71e342a73bd27a4ff4541bafaa0eb1e65d2764ce0898a8f2ab314ab614a4672f",
+    "per_call_caller_entry_diagnostics.tsv": "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V11/per_call_caller_entry_diagnostics.tsv",
+    "per_call_caller_entry_diagnostics.tsv_sha256": "449af5e1413fd2749d42227723cae8edcceb03f7b0c761596b9d5bcf9a518b09"
+  },
+  "schema": "reader-trace-caller-entry-diagnostic-v1",
+  "status": "PASS",
+  "work_order": "WO70130"
+}

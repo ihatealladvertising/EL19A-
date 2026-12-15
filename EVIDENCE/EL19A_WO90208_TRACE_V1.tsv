@@ -1,0 +1,1 @@
+WO90208	0x10ECA	0x0007006C	sub_22F80 lookup (r4=0x10ECA, paired 0x105DC)	query UWORD FFFF854A (r13+0x16)	sink @r15 temp / blended into FFFF2922-2924	CONFIRMED

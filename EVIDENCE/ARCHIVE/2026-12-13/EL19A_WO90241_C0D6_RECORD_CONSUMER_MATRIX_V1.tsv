@@ -1,0 +1,28 @@
+sink_value	consumer_pc	consumer_function	branch_gate	intermediate_ram	producer_pc	producer_function	arithmetic_compare	rom_source_addr	rom_source_type	rom_extent	indirect_access_form	classification	evidence	stop_boundary
+FFFF251C	—	—	—	—	0xA9518	sub_A94B8	mov.l r6, @(0x3CC, r5=FFFF2150)	0xC0D6	UWORD table (breakpoint+data, 4B/entry)	~512 bytes	table-driven interpolation via sub_22D30	sub_A95BA	variant-specific	WO90234 V4 §3.1; sub_A95BA @0xA95D0-0xA95E2	producer chain complete; no consumers
+FFFF251C	0xA94C4	sub_A94B8	reads FFFF9F40 for division	FFFF9F40	0xA949C	sub_A938E	mov.l r11, @r6 (r6=FFFF9F40)	0xC0D6	UWORD table	~512 bytes	table-driven interpolation	sub_A95BA	variant-specific	WO90234 V4 §3.4; sub_A938E @0xA949C	feedback write; read by sub_A94B8 only
+FFFF251C	0xA952C	sub_A94B8	reads FFFF9F40 for division	FFFF9F40	0xA949C	sub_A938E	mov.l r11, @r6	0xC0D6	UWORD table	~512 bytes	table-driven interpolation	sub_A95BA	variant-specific	WO90234 V4 §3.4; sub_A938E @0xA949C	feedback write; read by sub_A94B8 only
+FFFF251C	0xA94C4	sub_A94B8	reads FFFF9F44 for division	FFFF9F44	0xA952E	sub_A94B8	mov.l r6, @r5 (r5=FFFF9F44)	0xC0D6	UWORD table	~512 bytes	table-driven interpolation	sub_A95BA	variant-specific	WO90234 V4 §3.5; sub_A94B8 @0xA952E	self-feedback; read by sub_A94B8 only
+FFFF2518	0xA92C8	sub_A9266	copies UBYTE to FFFF9F3E	FFFF9F3E	0xA952A	sub_A94B8	mov.b r2, @(0x3C8, r5=FFFF2150)	0xC0D6	UWORD table	~512 bytes	table-driven interpolation	sub_A95BA	variant-specific	WO90234 V4 §3.2; sub_A94B8 @0xA952A	only copy; no other readers
+FFFF2518	—	—	—	—	0xA952A	sub_A94B8	mov.b r2, @(0x3C8, r5)	0xC0D6	UWORD table	~512 bytes	table-driven interpolation	sub_A95BA	variant-specific	WO90234 V4 §3.2; sub_A94B8 @0xA952A	producer chain complete; only copy consumer
+FFFF9F3E	—	—	—	—	0xA92C8	sub_A9266	mov.b r0, @(2, r11=FFFF9F3C)	0xC0D6	UWORD table	~512 bytes	table-driven interpolation	sub_A95BA	variant-specific	WO90234 V4 §3.3; sub_A9266 @0xA92C8	written once; no readers of any kind
+FFFF9F40	0xA94C4	sub_A94B8	reads for division input	—	0xA949C	sub_A938E	mov.l r11, @r6 (r6=FFFF9F40)	0xC0D6	UWORD table	~512 bytes	table-driven interpolation	sub_A95BA	variant-specific	WO90234 V4 §3.4; sub_A938E @0xA949C	direct read; no aliases
+FFFF9F40	0xA952C	sub_A94B8	reads for division input	—	0xA949C	sub_A938E	mov.l r11, @r6	0xC0D6	UWORD table	~512 bytes	table-driven interpolation	sub_A95BA	variant-specific	WO90234 V4 §3.4; sub_A938E @0xA949C	direct read; no aliases
+FFFF9F44	0xA94C4	sub_A94B8	self-feedback read	—	0xA952E	sub_A94B8	mov.l r6, @r5 (r5=FFFF9F44)	0xC0D6	UWORD table	~512 bytes	table-driven interpolation	sub_A95BA	variant-specific	WO90234 V4 §3.5; sub_A94B8 @0xA952E	self-feedback; no external readers
+FFFF9F44	—	—	—	—	0xA952E	sub_A94B8	mov.l r6, @r5	0xC0D6	UWORD table	~512 bytes	table-driven interpolation	sub_A95BA	variant-specific	WO90234 V4 §3.5; sub_A94B8 @0xA952E	producer chain complete; self-read only
+0xC0D6 table	0xA95D0	sub_A95BA	jsr @r2 → sub_22D30	—	—	—	—	0xC0D6	UWORD table	~512 bytes	table-driven interpolation	sub_A95BA	variant-specific	sub_A95BA @0xA95D0-0xA95E2; sub_22D30 @0x22D30	root ROM source; only user in this chain
+0xD456 table	0x66E26	unknown	jsr @r14 → sub_22D30	—	—	—	—	0xD456	UWORD table	—	shared helper (sub_22D30)	unknown	shared	0x66E26; sub_22D30 @0x22D30	shared interpolation helper
+0xD656 table	0x66E3C	unknown	jsr @r14 → sub_22D30	—	—	—	—	0xD656	UWORD table	—	shared helper (sub_22D30)	unknown	shared	0x66E3C; sub_22D30 @0x22D30	shared interpolation helper
+0xC956 table	0x6BB24	unknown	jsr @r12 → sub_22D30	—	—	—	—	0xC956	UWORD table	—	shared helper (sub_22D30)	unknown	shared	0x6BB24; sub_22D30 @0x22D30	shared interpolation helper
+0xC956 table	0x6BB40	unknown	jsr @r12 → sub_22D30	—	—	—	—	0xC956	UWORD table	—	shared helper (sub_22D30)	unknown	shared	0x6BB40; sub_22D30 @0x22D30	shared interpolation helper
+0xBB56 table	0x703D0	unknown	jsr @r2 → sub_22D30	—	—	—	—	0xBB56	UWORD table	—	shared helper (sub_22D30)	unknown	shared	0x703D0; sub_22D30 @0x22D30	shared interpolation helper
+0xB956 table	0x96A08	unknown	jsr @r2 → sub_22D30	—	—	—	—	0xB956	UWORD table	—	shared helper (sub_22D30)	unknown	shared	0x96A08; sub_22D30 @0x22D30	shared interpolation helper
+sub_21AC0	0xA93DC	sub_A938E	jsr @r12	—	—	—	—	0x21AC0	UDWORD division	code	shared helper	many	shared	WO90234 V4; sub_A938E @0xA93DC	shared arithmetic
+sub_21AC0	0xA9410	sub_A938E	jsr @r12	—	—	—	—	0x21AC0	UDWORD division	code	shared helper	many	shared	sub_A938E @0xA9410	shared arithmetic
+sub_21AC0	0xA944C	sub_A938E	jsr @r12	—	—	—	—	0x21AC0	UDWORD division	code	shared helper	many	shared	sub_A938E @0xA944C	shared arithmetic
+sub_21AC0	0xA951C	sub_A94B8	jsr @r2	—	—	—	—	0x21AC0	UDWORD division	code	shared helper	many	shared	sub_A94B8 @0xA951C	shared arithmetic
+sub_21BE4	0xA9592	sub_A9580	jsr @r6	—	—	—	—	0x21BE4	UDWORD mul/div	code	shared helper	many	shared	sub_A9580 @0xA9592	shared arithmetic
+sub_21BE4	0xA95A6	sub_A9580	jsr @r6	—	—	—	—	0x21BE4	UDWORD mul/div	code	shared helper	many	shared	sub_A9580 @0xA95A6	shared arithmetic
+sub_21BE4	0xA951C	sub_A94B8	jsr @r2	—	—	—	—	0x21BE4	UDWORD mul/div	code	shared helper	many	shared	sub_A94B8 @0xA951C	shared arithmetic
+0x4C4B40	0xA93A6	sub_A938E	mov.l dword_A94D8, r6	—	—	—	—	0x4C4B40	constant (UDWORD)	4 bytes	constant	unknown	constant	sub_A938E @0xA93A6	constant bound
+0xFFB3B4C0	0xA93B4	sub_A938E	mov.l dword_A94DC, r6	—	—	—	—	0xFFB3B4C0	constant (UDWORD)	4 bytes	constant	unknown	constant	sub_A938E @0xA93B4	constant bound

@@ -1,0 +1,628 @@
+{
+  "date": "2026-12-04",
+  "determinism": {
+    "compared_runs": [
+      "minimal_a",
+      "minimal_b"
+    ],
+    "conclusion": "Content-deterministic, not byte-identical across different --out-dir values. Byte-identical only for run_logs.json.",
+    "dossier_non_path_differences": [
+      "artifacts[0].sha256 (catalogue hash differs because catalogue embeds the out-dir path)",
+      "artifacts[2].sha256 (scan_export hash differs because scan_export embeds the out-dir path)",
+      "deterministic_id (derived from path-bearing content)"
+    ],
+    "other_files_differ_only_by_embedded_out_dir_and_derived_hashes": true,
+    "run_logs_json_byte_identical": true,
+    "scan_export_json_identical_after_out_dir_normalization": true
+  },
+  "execution_head": "314ae9815ca9b63966f256c4a3fa6de43f5e521c",
+  "limitations": [
+    "Required-tool-source integrity guard is unreachable in a real filesystem run for any listed source that is imported at module load: removing it raises an uncaught ImportError before main() writes a manifest. The guard is reachable only after import (as in the regression test). Smallest correction would be to wrap the module-level imports or resolve/validate sources before importing dependent modules.",
+    "WO target_scope path EVIDENCE/VERSA f501.bin does not exist; the pinned ROM is tracked at repo root as VERSA f501.bin with matching bytes/hashes."
+  ],
+  "pinned_inputs": {
+    "masterrom_context": {
+      "expected_sha256": "63fd3ab1610df0db89637484e44f60a67f3fa6d6616ff0ebd3aaa0aff26d7a93",
+      "match": true,
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_masterrom_application_context.json.gz",
+      "sha256": "63fd3ab1610df0db89637484e44f60a67f3fa6d6616ff0ebd3aaa0aff26d7a93",
+      "size_bytes": 6018455
+    },
+    "stage16_listing": {
+      "expected_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "match": true,
+      "sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "size_bytes": 27045080,
+      "source": "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip member EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS(1).lst"
+    },
+    "target_rom": {
+      "actual_tracked_path": "VERSA f501.bin",
+      "expected_md5": "46991697c502052752a2cabcb84c9e27",
+      "expected_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "match": true,
+      "md5": "46991697c502052752a2cabcb84c9e27",
+      "path_note": "WO target_scope used an EVIDENCE/ prefix; the tracked asset lives at the repo root. Bytes/hashes match the pin exactly.",
+      "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "size_bytes": 1048576,
+      "wo_declared_path": "EVIDENCE/VERSA f501.bin"
+    }
+  },
+  "python_version": "3.12.10",
+  "regression": {
+    "missing_required_tool_source": {
+      "command": "python -m unittest -v tests.test_context_aware_scantool.ContextAwareScanCliTests.test_missing_required_tool_source_marks_run_as_failure",
+      "exit_status": 0,
+      "manifest_run_status": "failure",
+      "note": "Real on-disk removal was also attempted by temporarily moving tools/osiris_rom_inspector.py; it aborts at import (ModuleNotFoundError) before main() can write a manifest, because that module is imported indirectly by sh705x_rom_loader. The guard itself is exercised by the patched-constant regression test, which yields the expected failure manifest.",
+      "result": "ok",
+      "tool_source_integrity_status": "failed"
+    }
+  },
+  "runs": {
+    "indexed": {
+      "artifacts": {
+        "catalogue.json": {
+          "sha256": "ee53a71d0ac06dd7b0a6c13bf95dc6c41d7c8fb1f7e8f00086c89c528fddca72",
+          "size_bytes": 3327680
+        },
+        "evidence_dossier.json": {
+          "sha256": "5a9f66c549916e18bebae30a4e04ea48543867c7a9c408f8802022126697dc96",
+          "size_bytes": 4151100
+        },
+        "run_logs.json": {
+          "sha256": "c95217773a4b3613c6b52c5b382aadfc4f3657b140da512232c0e86628fb2c45",
+          "size_bytes": 293
+        },
+        "run_manifest.json": {
+          "sha256": "4c8b1be6127530313b72c3364178a63a2e00c0a63476eca494709496f650e4d6",
+          "size_bytes": 22289
+        },
+        "scan_export.json": {
+          "sha256": "751493c6777e40f8a204f6f23ec13a6f33e170054d22ebeba8ace4e46801a258",
+          "size_bytes": 2914186
+        }
+      },
+      "command": "python tools/context_aware_scantool.py --rom \"VERSA f501.bin\" --out-dir <out>\\indexed --profile SH7058 --access-index-dir INDEX --diagnostic-index-dir INDEX --index-listing <listing> --expected-index-rom-md5 46991697c502052752a2cabcb84c9e27 --expected-index-listing-sha256 148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+      "exit_status": 0,
+      "providers": {
+        "sh705x.access_index": {
+          "availability_state": "available",
+          "payload_row_counts": {
+            "catalog_179_consumer_summary.tsv": 185,
+            "function_gbr_map.tsv": 1218,
+            "wo65115_validation.tsv": 10
+          },
+          "reason": "payload loaded from hash-validated sources"
+        },
+        "sh705x.diagnostic_index": {
+          "availability_state": "available",
+          "payload_row_counts": {
+            "consult_mode22_pid_map.tsv": 259,
+            "dtc_198_and_writers.tsv": 936,
+            "obd_mode01_pid_map.tsv": 70,
+            "sh7058_mmio_census.tsv": 283
+          },
+          "reason": "payload loaded from hash-validated sources"
+        },
+        "sh705x.reader_trace": {
+          "availability_state": "not_requested",
+          "payload_row_counts": {},
+          "reason": "No optional source paths supplied"
+        },
+        "sh705x.variant_metadata": {
+          "availability_state": "not_requested",
+          "payload_row_counts": {},
+          "reason": "No optional source paths supplied"
+        }
+      },
+      "summary": {
+        "all_artifacts_match": true,
+        "artifact_reconciliation": [
+          {
+            "actual_sha256": "ee53a71d0ac06dd7b0a6c13bf95dc6c41d7c8fb1f7e8f00086c89c528fddca72",
+            "actual_size": 3327680,
+            "file": "catalogue.json",
+            "match": true,
+            "pinned_sha256": "ee53a71d0ac06dd7b0a6c13bf95dc6c41d7c8fb1f7e8f00086c89c528fddca72",
+            "pinned_size": 3327680
+          },
+          {
+            "actual_sha256": "5a9f66c549916e18bebae30a4e04ea48543867c7a9c408f8802022126697dc96",
+            "actual_size": 4151100,
+            "file": "evidence_dossier.json",
+            "match": true,
+            "pinned_sha256": "5a9f66c549916e18bebae30a4e04ea48543867c7a9c408f8802022126697dc96",
+            "pinned_size": 4151100
+          },
+          {
+            "actual_sha256": "c95217773a4b3613c6b52c5b382aadfc4f3657b140da512232c0e86628fb2c45",
+            "actual_size": 293,
+            "file": "run_logs.json",
+            "match": true,
+            "pinned_sha256": "c95217773a4b3613c6b52c5b382aadfc4f3657b140da512232c0e86628fb2c45",
+            "pinned_size": 293
+          },
+          {
+            "actual_sha256": "751493c6777e40f8a204f6f23ec13a6f33e170054d22ebeba8ace4e46801a258",
+            "actual_size": 2914186,
+            "file": "scan_export.json",
+            "match": true,
+            "pinned_sha256": "751493c6777e40f8a204f6f23ec13a6f33e170054d22ebeba8ace4e46801a258",
+            "pinned_size": 2914186
+          }
+        ],
+        "deterministic_id": "88878f8e7cbe643a9b51b3347dd124b82b53163843079f36941d97474979b0ac",
+        "errors": [],
+        "exit_status": 0,
+        "run_status": "success",
+        "stages": {
+          "access_index": {
+            "reason": "payload loaded from hash-validated sources",
+            "source_count": 5,
+            "status": "available"
+          },
+          "catalogue": {
+            "axis_count": 146,
+            "candidate_count": 291,
+            "implicit_grid_count": 11,
+            "observation_count": 377,
+            "status": "completed"
+          },
+          "cross_rom": {
+            "reason": "No explicit --compare-rom inputs supplied",
+            "status": "not_requested"
+          },
+          "diagnostic_index": {
+            "reason": "payload loaded from hash-validated sources",
+            "source_count": 6,
+            "status": "available"
+          },
+          "masterrom": {
+            "status": "not_requested"
+          },
+          "reader_trace": {
+            "status": "not_requested"
+          },
+          "reference_index": {
+            "reason": "No reference index, A2L, XML or donor ROM inputs supplied",
+            "status": "not_requested"
+          },
+          "scan": {
+            "call_count": 377,
+            "helper_count": 34,
+            "required": true,
+            "resolved_call_count": 362,
+            "status": "completed",
+            "unresolved_call_count": 15
+          },
+          "target_decode": {
+            "required": true,
+            "status": "completed"
+          },
+          "target_metadata": {
+            "required": false,
+            "status": "completed"
+          },
+          "tool_source_integrity": {
+            "required": true,
+            "source_count": 18,
+            "status": "completed"
+          },
+          "variant_metadata": {
+            "status": "not_requested"
+          }
+        },
+        "warnings": []
+      }
+    },
+    "masterrom": {
+      "artifacts": {
+        "catalogue.json": {
+          "sha256": "ddb899f39e4ff982c66b91faa25cdf5d0d73494837cb46cad8dfaf5001bb8c71",
+          "size_bytes": 3327442
+        },
+        "evidence_dossier.json": {
+          "sha256": "14731242e24967a39d396932003abbb5ef7bceefd7afe9c98f34127c4c0d0c01",
+          "size_bytes": 4207267
+        },
+        "run_logs.json": {
+          "sha256": "6159a711340551693a412d3b2efe8fcb8bb7ef4cec595275e7c08d28a9af9f85",
+          "size_bytes": 231
+        },
+        "run_manifest.json": {
+          "sha256": "aa699485a6b6593419edf2dcbd14509b25cec6246ced460b13cfb3fde607f6ac",
+          "size_bytes": 13806
+        },
+        "scan_export.json": {
+          "sha256": "1ca8fcd7579d534de1932752edd30556c9f84028f596671fc173d3470af79a02",
+          "size_bytes": 2913960
+        }
+      },
+      "command": "python tools/context_aware_scantool.py --rom \"VERSA f501.bin\" --out-dir <out>\\masterrom --profile SH7058 --masterrom-context EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_masterrom_application_context.json.gz --expected-masterrom-sha256 63fd3ab1610df0db89637484e44f60a67f3fa6d6616ff0ebd3aaa0aff26d7a93",
+      "exit_status": 0,
+      "masterrom_image_context": {
+        "application_disposition": "RESOLVED_UNIQUE_APPLICATION",
+        "candidate_application_ids": [
+          "masterrom:EL19A"
+        ],
+        "candidate_master_rom_ids": [
+          "EL19A"
+        ],
+        "context_sha256": "d751d162fa67a555c61edbea7d7fabde5365247f3e7b73e78d902c0733d0bb5d",
+        "context_source_observed_sha256": "63fd3ab1610df0db89637484e44f60a67f3fa6d6616ff0ebd3aaa0aff26d7a93",
+        "resolution_status": "EXACT_DECODED_SHA256_MATCH"
+      },
+      "summary": {
+        "all_artifacts_match": true,
+        "artifact_reconciliation": [
+          {
+            "actual_sha256": "ddb899f39e4ff982c66b91faa25cdf5d0d73494837cb46cad8dfaf5001bb8c71",
+            "actual_size": 3327442,
+            "file": "catalogue.json",
+            "match": true,
+            "pinned_sha256": "ddb899f39e4ff982c66b91faa25cdf5d0d73494837cb46cad8dfaf5001bb8c71",
+            "pinned_size": 3327442
+          },
+          {
+            "actual_sha256": "14731242e24967a39d396932003abbb5ef7bceefd7afe9c98f34127c4c0d0c01",
+            "actual_size": 4207267,
+            "file": "evidence_dossier.json",
+            "match": true,
+            "pinned_sha256": "14731242e24967a39d396932003abbb5ef7bceefd7afe9c98f34127c4c0d0c01",
+            "pinned_size": 4207267
+          },
+          {
+            "actual_sha256": "6159a711340551693a412d3b2efe8fcb8bb7ef4cec595275e7c08d28a9af9f85",
+            "actual_size": 231,
+            "file": "run_logs.json",
+            "match": true,
+            "pinned_sha256": "6159a711340551693a412d3b2efe8fcb8bb7ef4cec595275e7c08d28a9af9f85",
+            "pinned_size": 231
+          },
+          {
+            "actual_sha256": "1ca8fcd7579d534de1932752edd30556c9f84028f596671fc173d3470af79a02",
+            "actual_size": 2913960,
+            "file": "scan_export.json",
+            "match": true,
+            "pinned_sha256": "1ca8fcd7579d534de1932752edd30556c9f84028f596671fc173d3470af79a02",
+            "pinned_size": 2913960
+          }
+        ],
+        "deterministic_id": "dbdd370e8c9bdc89208dd7de484f1c98452a7c4c8bd8af57725db25e73b3f655",
+        "errors": [],
+        "exit_status": 0,
+        "run_status": "success",
+        "stages": {
+          "access_index": {
+            "status": "not_requested"
+          },
+          "catalogue": {
+            "axis_count": 146,
+            "candidate_count": 291,
+            "implicit_grid_count": 11,
+            "observation_count": 377,
+            "status": "completed"
+          },
+          "cross_rom": {
+            "reason": "No explicit --compare-rom inputs supplied",
+            "status": "not_requested"
+          },
+          "diagnostic_index": {
+            "status": "not_requested"
+          },
+          "masterrom": {
+            "candidate_application_count": 1,
+            "resolution_status": "EXACT_DECODED_SHA256_MATCH",
+            "status": "completed"
+          },
+          "masterrom_load": {
+            "required": false,
+            "status": "completed"
+          },
+          "reader_trace": {
+            "status": "not_requested"
+          },
+          "reference_index": {
+            "reason": "No reference index, A2L, XML or donor ROM inputs supplied",
+            "status": "not_requested"
+          },
+          "scan": {
+            "call_count": 377,
+            "helper_count": 34,
+            "required": true,
+            "resolved_call_count": 362,
+            "status": "completed",
+            "unresolved_call_count": 15
+          },
+          "target_decode": {
+            "required": true,
+            "status": "completed"
+          },
+          "target_metadata": {
+            "required": false,
+            "status": "completed"
+          },
+          "tool_source_integrity": {
+            "required": true,
+            "source_count": 18,
+            "status": "completed"
+          },
+          "variant_metadata": {
+            "status": "not_requested"
+          }
+        },
+        "warnings": []
+      }
+    },
+    "minimal_a": {
+      "artifacts": {
+        "catalogue.json": {
+          "sha256": "703d8db10d94d4229b00ef1a7ea484d7c8a43f987311edd138e7291d51534dab",
+          "size_bytes": 3327207
+        },
+        "evidence_dossier.json": {
+          "sha256": "0830246ebdf78549cd085369d291cd7f8dd081057f53769f477930ff294fb18d",
+          "size_bytes": 4132786
+        },
+        "run_logs.json": {
+          "sha256": "fef5c3d3da8f7aefea3448d96aabcf29735bc5e919c9f647a102cc0a76f462c2",
+          "size_bytes": 169
+        },
+        "run_manifest.json": {
+          "sha256": "110a42ae038ae2197ebca80200f6375e7f9c392ae4e94d6d4bba68e6b5be8ff6",
+          "size_bytes": 12835
+        },
+        "scan_export.json": {
+          "sha256": "ac1ad9d3639ea8d5a7611e076dbefd223b704cf82207ba2e394633c3d8436401",
+          "size_bytes": 2913733
+        }
+      },
+      "command": "python tools/context_aware_scantool.py --rom \"VERSA f501.bin\" --out-dir <out>\\minimal_a --profile SH7058",
+      "counts": {
+        "axes": 146,
+        "candidates": 291,
+        "implicit_grids": 11,
+        "observations": 377,
+        "resolved_calls": 362,
+        "unresolved_calls": 15
+      },
+      "exit_status": 0,
+      "summary": {
+        "all_artifacts_match": true,
+        "artifact_reconciliation": [
+          {
+            "actual_sha256": "703d8db10d94d4229b00ef1a7ea484d7c8a43f987311edd138e7291d51534dab",
+            "actual_size": 3327207,
+            "file": "catalogue.json",
+            "match": true,
+            "pinned_sha256": "703d8db10d94d4229b00ef1a7ea484d7c8a43f987311edd138e7291d51534dab",
+            "pinned_size": 3327207
+          },
+          {
+            "actual_sha256": "0830246ebdf78549cd085369d291cd7f8dd081057f53769f477930ff294fb18d",
+            "actual_size": 4132786,
+            "file": "evidence_dossier.json",
+            "match": true,
+            "pinned_sha256": "0830246ebdf78549cd085369d291cd7f8dd081057f53769f477930ff294fb18d",
+            "pinned_size": 4132786
+          },
+          {
+            "actual_sha256": "fef5c3d3da8f7aefea3448d96aabcf29735bc5e919c9f647a102cc0a76f462c2",
+            "actual_size": 169,
+            "file": "run_logs.json",
+            "match": true,
+            "pinned_sha256": "fef5c3d3da8f7aefea3448d96aabcf29735bc5e919c9f647a102cc0a76f462c2",
+            "pinned_size": 169
+          },
+          {
+            "actual_sha256": "ac1ad9d3639ea8d5a7611e076dbefd223b704cf82207ba2e394633c3d8436401",
+            "actual_size": 2913733,
+            "file": "scan_export.json",
+            "match": true,
+            "pinned_sha256": "ac1ad9d3639ea8d5a7611e076dbefd223b704cf82207ba2e394633c3d8436401",
+            "pinned_size": 2913733
+          }
+        ],
+        "deterministic_id": "fe34389bfd1cb2ff937016018f9acbbe0c8d7e1c8ccb2428d027307490edc63e",
+        "errors": [],
+        "exit_status": 0,
+        "run_status": "success",
+        "stages": {
+          "access_index": {
+            "status": "not_requested"
+          },
+          "catalogue": {
+            "axis_count": 146,
+            "candidate_count": 291,
+            "implicit_grid_count": 11,
+            "observation_count": 377,
+            "status": "completed"
+          },
+          "cross_rom": {
+            "reason": "No explicit --compare-rom inputs supplied",
+            "status": "not_requested"
+          },
+          "diagnostic_index": {
+            "status": "not_requested"
+          },
+          "masterrom": {
+            "status": "not_requested"
+          },
+          "reader_trace": {
+            "status": "not_requested"
+          },
+          "reference_index": {
+            "reason": "No reference index, A2L, XML or donor ROM inputs supplied",
+            "status": "not_requested"
+          },
+          "scan": {
+            "call_count": 377,
+            "helper_count": 34,
+            "required": true,
+            "resolved_call_count": 362,
+            "status": "completed",
+            "unresolved_call_count": 15
+          },
+          "target_decode": {
+            "required": true,
+            "status": "completed"
+          },
+          "target_metadata": {
+            "required": false,
+            "status": "completed"
+          },
+          "tool_source_integrity": {
+            "required": true,
+            "source_count": 18,
+            "status": "completed"
+          },
+          "variant_metadata": {
+            "status": "not_requested"
+          }
+        },
+        "warnings": []
+      },
+      "target_decoded_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+    },
+    "minimal_b": {
+      "artifacts": {
+        "catalogue.json": {
+          "sha256": "54312c86cb447b3592264e13ab60b6d169e83658fac9dd89e3a2d2465ecd21a3",
+          "size_bytes": 3327207
+        },
+        "evidence_dossier.json": {
+          "sha256": "f0c1c28a45867a24939a469970985bdaf6533003ea40875f473d1d4edf8ddaf0",
+          "size_bytes": 4132786
+        },
+        "run_logs.json": {
+          "sha256": "fef5c3d3da8f7aefea3448d96aabcf29735bc5e919c9f647a102cc0a76f462c2",
+          "size_bytes": 169
+        },
+        "run_manifest.json": {
+          "sha256": "619675533f4b9612cbf1ff27e8596ec5fb722883787938313e23b5a69e264d9f",
+          "size_bytes": 12835
+        },
+        "scan_export.json": {
+          "sha256": "94ddd1d2722fdb05fda78200018531dec8208afe69fa8da4ef1870326d72b716",
+          "size_bytes": 2913733
+        }
+      },
+      "command": "python tools/context_aware_scantool.py --rom \"VERSA f501.bin\" --out-dir <out>\\minimal_b --profile SH7058",
+      "counts": {
+        "axes": 146,
+        "candidates": 291,
+        "implicit_grids": 11,
+        "observations": 377,
+        "resolved_calls": 362,
+        "unresolved_calls": 15
+      },
+      "exit_status": 0,
+      "summary": {
+        "all_artifacts_match": true,
+        "artifact_reconciliation": [
+          {
+            "actual_sha256": "54312c86cb447b3592264e13ab60b6d169e83658fac9dd89e3a2d2465ecd21a3",
+            "actual_size": 3327207,
+            "file": "catalogue.json",
+            "match": true,
+            "pinned_sha256": "54312c86cb447b3592264e13ab60b6d169e83658fac9dd89e3a2d2465ecd21a3",
+            "pinned_size": 3327207
+          },
+          {
+            "actual_sha256": "f0c1c28a45867a24939a469970985bdaf6533003ea40875f473d1d4edf8ddaf0",
+            "actual_size": 4132786,
+            "file": "evidence_dossier.json",
+            "match": true,
+            "pinned_sha256": "f0c1c28a45867a24939a469970985bdaf6533003ea40875f473d1d4edf8ddaf0",
+            "pinned_size": 4132786
+          },
+          {
+            "actual_sha256": "fef5c3d3da8f7aefea3448d96aabcf29735bc5e919c9f647a102cc0a76f462c2",
+            "actual_size": 169,
+            "file": "run_logs.json",
+            "match": true,
+            "pinned_sha256": "fef5c3d3da8f7aefea3448d96aabcf29735bc5e919c9f647a102cc0a76f462c2",
+            "pinned_size": 169
+          },
+          {
+            "actual_sha256": "94ddd1d2722fdb05fda78200018531dec8208afe69fa8da4ef1870326d72b716",
+            "actual_size": 2913733,
+            "file": "scan_export.json",
+            "match": true,
+            "pinned_sha256": "94ddd1d2722fdb05fda78200018531dec8208afe69fa8da4ef1870326d72b716",
+            "pinned_size": 2913733
+          }
+        ],
+        "deterministic_id": "c09de792d6b49ab89c1de49e5e03e20502d5950c9f322a2571a020bd305981ec",
+        "errors": [],
+        "exit_status": 0,
+        "run_status": "success",
+        "stages": {
+          "access_index": {
+            "status": "not_requested"
+          },
+          "catalogue": {
+            "axis_count": 146,
+            "candidate_count": 291,
+            "implicit_grid_count": 11,
+            "observation_count": 377,
+            "status": "completed"
+          },
+          "cross_rom": {
+            "reason": "No explicit --compare-rom inputs supplied",
+            "status": "not_requested"
+          },
+          "diagnostic_index": {
+            "status": "not_requested"
+          },
+          "masterrom": {
+            "status": "not_requested"
+          },
+          "reader_trace": {
+            "status": "not_requested"
+          },
+          "reference_index": {
+            "reason": "No reference index, A2L, XML or donor ROM inputs supplied",
+            "status": "not_requested"
+          },
+          "scan": {
+            "call_count": 377,
+            "helper_count": 34,
+            "required": true,
+            "resolved_call_count": 362,
+            "status": "completed",
+            "unresolved_call_count": 15
+          },
+          "target_decode": {
+            "required": true,
+            "status": "completed"
+          },
+          "target_metadata": {
+            "required": false,
+            "status": "completed"
+          },
+          "tool_source_integrity": {
+            "required": true,
+            "source_count": 18,
+            "status": "completed"
+          },
+          "variant_metadata": {
+            "status": "not_requested"
+          }
+        },
+        "warnings": []
+      },
+      "target_decoded_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+    }
+  },
+  "title": "Run the context-aware scanner fa\u00e7ade against pinned EL19A inputs and optional evidence",
+  "unit_tests": {
+    "command": "python -m unittest -v tests.test_context_aware_scantool tests.test_context_scan",
+    "exit_status": 0,
+    "result": "OK",
+    "tests_run": 17
+  },
+  "wo_id": "WO90067",
+  "worker": "aistudio-sh705x-worker2-wo90067",
+  "working_directory": "C:\\Users\\Vivian\\AppData\\Local\\Temp\\opencode\\EL19A-publish-377-recon"
+}

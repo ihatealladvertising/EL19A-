@@ -1,0 +1,20 @@
+ID	KIND	PC	OPCODE_BYTES	SOURCE_OR_BASE	EXPRESSION_OR_OPERATION	DESTINATION	WIDTH_BITS	CONDITION_OR_ROLE	STATUS
+E01	routine_setup	0x64B60-0x64B62	90 32 40 1E	word_64BC8=FFFFB2E0	GBR=FFFFB2E0	GBR	32	base for fallback and paired fields	PROVEN_ROM_BYTES
+E02	selector_call	0x64B66-0x64B68	42 0B E4 67	sub_22986; delay slot	call with R4=0x67	R0 return	8	first fallback guard	PROVEN_CONTROL_FLOW
+E03	selector_index	0x2298E-0x22996	66 13 62 03 42 00 32 0C 36 2C	R4=0x67; R1=FFFFA074	R1+3*R4=FFFFA1A9	R6	32	helper computes indexed byte base	PROVEN_ROM_BYTES
+E04	guard_read	0x22998	84 61	U8[FFFFA1A9+1]	read U8[FFFFA1AA]	R0	8	bit 7 is tested	PROVEN_ROM_BYTES
+E05	guard_boolean	0x2299A-0x229A2	C8 80 00 29 CA 01 62 0C	U8[FFFFA1AA].bit7	TST/MOVT/XOR1 => return 1 iff bit7 set	R2 then R0	8	sub_22986(0x67) Boolean	PROVEN_CONTROL_FLOW
+E06	first_fallback_branch	0x64B6A-0x64B6C	20 08 8B 19	R0 from sub_22986	TST R0,R0; BF fallback when R0!=0	loc_64BA2	n/a	fallback if FFFFA1AA.bit7 set	PROVEN_CONTROL_FLOW
+E07	second_guard_read	0x64B6E-0x64B72	96 2C 84 63 C8 40	R6=FFFFB5E6; offset 3	read U8[FFFFB5E9]; test mask 0x40	R0/T	8/1	second guard only if first guard false	PROVEN_ROM_BYTES
+E08	second_fallback_branch	0x64B74	8B 15	T from TST #0x40	BF fallback when bit6 is set (T=0)	loc_64BA2	n/a	polarity checked; work-order correction recorded	PROVEN_CONTROL_FLOW
+E09	fallback_constant_pointer	0x64BA2-0x64BA4	D2 0D	off_64BD8=0x00009190	load pointer to ROM UWORD	R2	32	fallback source	PROVEN_ROM_BYTES
+E10	fallback_constant_read	0x64BA4	66 21	U16[ROM 0x9190]	MOV.W @R2,R6; target bytes 00 C8 => 0x00C8	R6	16	fallback constant	PROVEN_ROM_BYTES
+E11	complement	0x64BA6	62 67	R6=0x00C8	NOT R6,R2; low16=0xFF37	R2	32	paired complement	PROVEN_ROM_BYTES
+E12	target_writer	0x64BAA	C1 01	GBR=FFFFB2E0; disp 2	store R6=0x00C8	FFFFB2E2	16	fallback direct store	PROVEN_ROM_BYTES
+E13	companion_writer	0x64BAE	C1 20	GBR=FFFFB2E0; disp 0x40	store R2 low16=0xFF37	FFFFB320	16	complement companion	PROVEN_ROM_BYTES
+E14	companion_writer	0x64BB2	C1 02	GBR=FFFFB2E0; disp 4	store R6=0x00C8	FFFFB2E4	16	second source word also used by parent formula	PROVEN_ROM_BYTES
+E15	companion_writer	0x64BB6	C1 21	GBR=FFFFB2E0; disp 0x42	store R2 low16=0xFF37	FFFFB322	16	second complement companion	PROVEN_ROM_BYTES
+E16	alternate_serial_path	0x64B7C-0x64B9A	42 0B etc.	four sub_5D2AC calls	first R5=FFFFB2E2,R4=3; then other three paired pointers/commands	R5 output pointers	16	entered only when both tested bits are clear	PARTIALLY_TRACED
+E17	indirect_store	0x5D408	21 61	R1 recovered from saved R5 pointer	MOV.W R6,@R1	caller-supplied destination	16	conditional; first call can point to FFFFB2E2; payload not resolved	OPEN_BOUNDARY
+E18	callers	0x24216;0x2890A	42 0B	loc_241FC; sub_288B4	two observed direct references; first qualified by sub_24226 result	sub_64B5C	n/a	no runtime cadence inferred	PROVEN_STATIC_REFERENCE
+E19	other_direct_writers	0x64EE2;0x64F84;0x656C2;0x656DC	C1 01	sub_64E18; sub_65604	four separate direct alternatives for same UWORD	FFFFB2E2	16	not traced in this bounded increment	OPEN_BOUNDARY

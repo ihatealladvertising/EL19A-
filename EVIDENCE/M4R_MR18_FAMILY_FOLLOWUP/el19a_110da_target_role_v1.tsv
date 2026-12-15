@@ -1,0 +1,73 @@
+event	pc	source	destination_or_effect	type	detail	status
+query	0x091110	U8[FFFF84BE]=U8[FFFF84BB+3]	R4	U8	passed into sub_91510	verified
+stack_mode	0x09108C/0x091096	U8[FFFF1CD1]	caller SP+3, arg0	U8	callee reads at 0x091522; must equal 1	verified
+stack_enable	0x0910A0/0x0910A8	low byte U8[FFFF85DB] of UWORD[FFFF85DA]	caller SP+6, arg4	U8	callee reads at 0x09152C; must equal 0 for lookup	verified
+R5_gate	0x09111A	U32[FFFF97D0]	R5	U32	nonzero required	verified
+R7_gate	0x0910F2/0x0910F6	U32[FFFF97C8]	R7	U32	nonzero required; this overwrites earlier R7 input from FFFF1992	verified
+local_gate	0x091526-0x09152A	U8[FFFF971C].bit7	lookup branch	flag	must be clear	verified
+comparator_produce	0x0917D0/0x0917DA	U32[FFFF9728]	U32[FFFF976C]	U32	sub_915A4 reads source and stores via pointer arg+C	verified
+comparator_init	0x091A8E	constant zero	U32[FFFF9728]	U32	sub_91A4A reset initialization; no other direct store located	verified_initializer
+lookup	0x09154A	U8[FFFF84BE], axis 0x0FC40, curve 0x110DA	UWORD R0	sub_22F54	conditional lookup	verified
+scale	0x09154E-0x091554	lookup UWORD	lookup*64	U32	zero extend + 3 shift-left-two instructions	verified
+compare	0x091556	U32[FFFF976C]	R8 >= lookup*64	boolean	sets local flag+6 if true, flag+7 if false	verified
+out_ptr	0x0910EA/0x0910FE	local FFFF9716/FFFF9717	FFFF97C2/FFFF97C3	U8	out args +8/+C	verified
+out_ptr	0x09110A/0x091114	local FFFF9710/FFFF9718	FFFF9768/FFFF97C4	U32/U8	out args +10/+14	verified
+first_consumer	0x091120-0x091122	FFFF97C2	FFFF97A4	U8	read output flag+6 and copy	verified
+first_consumer	0x091124-0x091126	FFFF97C3	FFFF97AD	U8	read output flag+7 and copy	verified
+first_consumer	0x091128-0x09112A	FFFF9768	FFFF33A8	U32	read comparator echo and copy to object field	verified
+first_consumer	0x09112C-0x091130	FFFF97C4	FFFF97AE	U8	read local status+8 and copy	verified
+alternate_lookup	0x0911BC-0x0911D8	branch-state R7; query FFFF84BE	0x10A74/0x0FB32 -> GBR+0x40	UWORD*255	R7 recomputed after first call; independent alternative branch	verified
+comparator_read	0x0917D0	U32[FFFF9728] (GBR+0 under GBR=FFFF9728)	R0/R6	U32	sub_915A4 reads comparator state value	verified
+comparator_copy	0x0917D6-0x0917DA	R6 and arg+0xC pointer FFFF976C	U32[FFFF976C]	U32	copy of current comparator state to caller-supplied output pointer	verified
+comparator_echo	0x0917EA	R0 unchanged from 0x0917D0	U32[FFFF9728]	U32	write same loaded value back to same source field; self-preserving echo, not producer	verified
+comparator_reset	0x091A8E	constant 0	U32[FFFF9728]	U32	sub_91A4A reset initializer	verified
+comparator_source_boundary	whole pinned LST	FFFF9728	no independent direct writer/base-user found	U32	computed/aliased runtime updates are not excluded	unresolved
+mode_gate_copy	0x021234	U8[FFFF1D3B]	U8[FFFF1CD1]	U8	post-loop sub_20DCE copies 0x6A bytes FFFF1D12->FFFF1CA8; +0x29 maps source to mode arg	verified_copy_writer; source producer unresolved
+mode_source_read	0x044E94	U8[FFFF1D3B]	sub_44E74 arithmetic	U8	combined with U8[FFFF1D13]/U8[FFFF1D1A] for bounded output	verified_read
+mode_source_read	0x059F50	U8[FFFF1D3B]	sub_59Fxx state path	U8	third direct read site in the larger state routine	verified_read; upstream writer unresolved
+mode_source_read	0x05B21E	U8[FFFF1D3B]	R13 then subtract U8[FFFF1D4C]	U8/signed intermediate	sub_5B1F4 clamps the difference before table/interpolation output	verified_read
+enable_gate_read	0x034AB6/0x034B2E	UWORD[FFFF85DA]	threshold compare <=0x18	UWORD	GBR=FFFF8534 +0xA6	verified_read
+enable_gate_read	0x035120/0x035156/0x035186	UWORD[FFFF85DA]	sub_35100 state threshold paths	UWORD	GBR=FFFF85C4 +0x16	verified_read
+enable_gate_writer_search	all direct GBR-relative word stores	FFFF85DA	no direct store under GBR=FFFF8534 or FFFF85C4	UWORD	exact direct store scan; computed/bulk update not excluded	bounded negative
+state_gate_read	0x0910F2	U32[FFFF97C8]	R7 threshold-table selector gate	U32	GBR=FFFF9714+0xB4; nonzero required	verified_read
+state_gate_read	0x09111A	U32[FFFF97D0]	R5 enable/availability gate	U32	GBR=FFFF9714+0xBC; nonzero required	verified_read
+state_gate_writer_search	all direct GBR-relative long stores	FFFF97C8/FFFF97D0	no store under GBR=FFFF9714 offsets +0xB4/+0xBC	U32	other bases only; computed/bulk update not excluded	bounded negative
+eligibility_gate_call	0x090FDC	sub_90EA4 -> sub_91802	call	R4=FFFF84BE query; R5=FFFF84C1 current NTC; R6=FFFF852A; R7=UWORD[FFFF1CD8] in delay slot	verified
+eligibility_gate_pointer	0x090FA6-0x090FB0	GBR=FFFF9714 + 0xBC	caller stack +0x28 = FFFF97D0	U32*	third output pointer passed to sub_91802	verified
+eligibility_gate_init	0x0919CC	constant 0	R2	U32	default result false	verified
+eligibility_gate_true	0x091A0C	predicate path	R2=1	U32	sole true-setting instruction after state/range checks	verified
+eligibility_gate_store	0x091A14-0x091A18	R2 result	U32[FFFF97D0]	U32	output pointer read from caller arg+0x28 then store	verified_writer
+eligibility_gate_stack_input	0x090F7E	U8[FFFF974D]	caller SP+3 / arg+0	U8	input flag to sub_91802	verified
+eligibility_gate_stack_input	0x090F82	U8[FFFF9798]	caller SP+7 / arg+4	U8	selects 86BD..86C0 vs 897E..897F thresholds	verified
+eligibility_gate_stack_input	0x090F86	U8[FFFF9797]	caller SP+0xB / arg+8	U8	copied into callee local+0x3F	verified
+eligibility_gate_stack_input	0x090F8C	U8[FFFF9796]	caller SP+0xF / arg+0xC	U8	copied into callee local+0x37	verified
+eligibility_gate_stack_input	0x090F9A	U8[FFFF9799]	caller SP+0x13 / arg+0x10	U8	copied into callee local+0x3B	verified
+eligibility_gate_stack_input	0x090FA8	U8[FFFF979A]	caller SP+0x17 / arg+0x14	U8	copied into callee local+0x3F	verified
+eligibility_gate_thresholds	0x091850-0x091876	U8[FFFF86BD..FFFF86C0] or U8[FFFF897E..FFFF897F]	R6 composite range status	U8	threshold branch chosen by caller arg+4 byte FFFF9798	verified_range_checks
+eligibility_gate_internal_flags	0x0918E6-0x091A08	FFFF974F; FFFF9751; FFFF8424; stack flags	R2 final eligibility	U8	multiple state predicates before R2 can become one	verified_composite
+selector_direct_store_audit	all offset A0 stores	GBR-specific A0 destinations	FFFF97C8	U32	all six stores resolve to unrelated addresses	no_direct_writer_found
+eligibility_call	0x090FDC	sub_90EA4 -> sub_91802	call	R4=FFFF84BE; R5=FFFF84C1; R6=FFFF852A; R7=UWORD[FFFF1CD8] in delay slot	verified
+eligibility_pointer	0x090FA6-0x090FB0	GBR=FFFF9714 + 0xBC	caller SP+0x28 = FFFF97D0	U32*	passed as 3rd sub_91802 output pointer	verified
+eligibility_default	0x0919CC	constant 0	R2	U32	predicate false by default	verified
+eligibility_true	0x091A0C	composite threshold/state path	R2=1	U32	only true-setting instruction in sub_91802	verified
+eligibility_store	0x091A14-0x091A18	R2	U32[FFFF97D0]	U32	callee loads caller output pointer and writes boolean	verified
+eligibility_threshold_choice	0x091850-0x091876	U8[FFFF9798]	threshold source selection	U8	nonzero -> FFFF86BD..C0; zero -> FFFF897E..7F	verified
+eligibility_inputs	0x090F7E-0x090FA8	FFFF974D/9798/9797/9796/9799/979A	caller stack args +0..+0x14	U8	state/status bytes consumed in sub_91802 predicate	verified
+selector_store_audit	0x0519CA	sub_513AC GBR=FFFF897C +0xB4	FFFF8A30	U32	direct B4 store not FFFF97C8	verified_nonmatch
+selector_store_audit	0x056FE0	loc_56B3C GBR=FFFF8B64 +0xB4	FFFF8C18	U32	direct B4 store not FFFF97C8	verified_nonmatch
+selector_store_audit	0x06231E	sub_5FA70 GBR=FFFF8E54 +0xB4	FFFF8F08	U32	direct B4 store not FFFF97C8	verified_nonmatch
+selector_store_audit	0x0917D4	sub_915A4 GBR=FFFF9728 +0xB4	FFFF97DC	U32	direct B4 store not FFFF97C8	verified_nonmatch
+availability_pointer_audit	0x056DBE	loc_56B3C GBR=FFFF8B64 +0xBC	FFFF8C20	U32	direct BC store not FFFF97D0; separate pointer writer sub_91802	verified_nonmatch
+availability_pointer_audit	0x06131A/0x061364/0x061F2A/0x062350	sub_5FA70 GBR=FFFF8E54 +0xBC	FFFF8F10	U32	direct BC stores not FFFF97D0	verified_nonmatch
+availability_pointer_audit	0x091732	sub_915A4 GBR=FFFF9728 +0xBC	FFFF97E4	U32	direct BC store not FFFF97D0	verified_nonmatch
+threshold_true	0x091556/0x09155E	U32[FFFF976C] >= UWORD(lookup(FFFF84BE))*64	local flag FFFF9716 (+6) then caller FFFF97A4	U8	cmp/hs true path; local +6 set to 1	verified
+threshold_false	0x091556/0x091560	U32[FFFF976C] < UWORD(lookup(FFFF84BE))*64	local flag FFFF9717 (+7) then caller FFFF97AD	U8	cmp/hs false path; local +7 set to 1	verified
+status_true_bit	0x091452-0x09145E	FFFF97A4	FFFF9A16 bit 0x04	U8	set when flag +6 nonzero; clear otherwise	verified_first_consumer
+status_false_bit	0x09148E-0x09149A	FFFF97AD	FFFF9A16 bit 0x02	U8	set when flag +7 nonzero; clear otherwise	verified_first_consumer
+status_snapshot	0x0210D8-0x0210E2	FFFF9A16..FFFF9A17	FFFF9A14..FFFF9A15	2 bytes	two-byte status snapshot	verified
+status_clear	0x091AE2-0x091AEA	FFFF9A16 and FFFF9A14	both bytes AND 0xF9	U8	clears threshold bits 0x02 and 0x04 in live and snapshot bytes	sub_91AD0 lifecycle clear
+status_clear_high	0x091AF0-0x091AFA	FFFF9A16 and FFFF9A14	both bytes AND 0x3F	U8	clears bits 0x40 and 0x80 in both bytes	sub_91AD0 lifecycle clear
+status_whole_byte	0x070C5A	FFFF9A16	R0 then modifies bit0 and writes back	U8	sub_70C4C calls sub_90EA4 then reads full status byte	verified_consumer
+adjacent_status	0x09149E-0x0914B4	FFFF97AE	FFFF360D bit 0x10	U8	local +8 status flag controls bit 4 of hardware/status byte	verified
+status_other_bit	0x075E60	FFFF9A14	bit 0x01 test	U8	copied byte consumer; does not test 0x02/0x04 threshold bits	verified_nonmatching_bit
+status_other_bit	0x08B184	FFFF9A14	bit 0x08 test	U8	copied byte consumer; does not test 0x02/0x04 threshold bits	verified_nonmatching_bit

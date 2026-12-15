@@ -1,0 +1,2 @@
+WO90186	0x0F6D2	0x00059008	sub_22F80 lookup	sink FFFF8D94 (index r7<=4, query r12)	CONFIRMED
+WO90186	0x0F6D2	0x00059008	sub_22F80 lookup	status write FFFFB665/FFFFB660 (conditional)	CONFIRMED/branch-dependent

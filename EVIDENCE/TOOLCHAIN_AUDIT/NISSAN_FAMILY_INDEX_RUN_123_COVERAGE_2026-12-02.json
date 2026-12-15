@@ -1,0 +1,137 @@
+{
+  "schema": "nissan-rom-family-index-run-coverage-audit-v1",
+  "workflow_run": {
+    "run_id": 46934893995,
+    "run_number": 123,
+    "name": "Nissan ROM Master Index & Structural Families",
+    "workflow_path": ".github/workflows/nissan-rom-family-index.yml",
+    "conclusion": "success",
+    "created_at": "2026-12-02T17:52:25Z",
+    "head_commit": "f90f4f3a24d50e94855ea000f5c621ab5effd400",
+    "url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/46934893995"
+  },
+  "artifact": {
+    "id": 15634993208,
+    "name": "nissan-rom-family-index-stage3",
+    "bytes": 64630758,
+    "sha256": "24494f7dd3b4bd5d04ac6e5049c5db21cd84bdff188171925cf556a46ffc42d9",
+    "entries": 352,
+    "uncompressed_bytes": 510066891,
+    "manifest": "NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index_manifest.json"
+  },
+  "execution": {
+    "base_commit": "f90f4f3a24d50e94855ea000f5c621ab5effd400",
+    "python_version": "3.11.18",
+    "command": [
+      "tools/run_nissan_rom_family_index.py",
+      "--scan-dir",
+      "EVIDENCE/rr roms",
+      "--out-dir",
+      "EVIDENCE/NISSAN_ROM_FAMILY_INDEX"
+    ],
+    "runner": "tools/run_nissan_rom_family_index.py",
+    "scanner": "tools/sh7058_cross_rom_scanner.py"
+  },
+  "workbench_scan_inventory": {
+    "total_rows": 177,
+    "by_status": {
+      "SCAN_OK": 146,
+      "SKIPPED_UNSUPPORTED": 25,
+      "DECODED_IMAGE_DUPLICATE": 4,
+      "EXACT_CONTAINER_DUPLICATE": 2
+    },
+    "unique_decoded_roms_successfully_scanned": 146,
+    "duplicate_decoded_image_files": 4,
+    "duplicate_container_files": 2,
+    "unsupported_files": 25,
+    "catalogue_files": 146
+  },
+  "aggregated_profiles": {
+    "unique_decoded_images": 11294,
+    "full_geometry_profiles": 541,
+    "summary_only_profiles": 10753,
+    "full_geometry_provenance": {
+      "base_table_set_434;direct_dat_431;historical_mass_scan": 431,
+      "base_table_set_434": 3,
+      "rr_roms_workbench;workbench_structural_catalogue": 107
+    },
+    "summary_only_provenance": {
+      "historical_mass_scan": 10714,
+      "rr_roms_workbench;workbench_structural_catalogue": 39
+    }
+  },
+  "derived_outputs": {
+    "full_geometry_table_objects": {
+      "rows": 155276,
+      "bytes": 2252640,
+      "sha256": "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623",
+      "unique_images": 541
+    },
+    "xml_table_payload_crosswalk": {
+      "rows": 431940,
+      "bytes": 25512965,
+      "sha256": "071161397ee70478dbfa8f0e89b0153f54c2a9371abadab7fc88f897c346cdbf"
+    },
+    "family_relationship_edges": 62801,
+    "candidate_components": 49,
+    "component_images": 485,
+    "identifier_links": 939,
+    "master_rom_groups": 2161,
+    "master_rom_ids": 3691,
+    "vehicle_catalog_rows": 2161,
+    "historical_mass_scan": {
+      "scanned_rows": 12176,
+      "load_rejected_rows": 2490,
+      "unique_decoded_images": 11145
+    },
+    "source_scan_records": 15274,
+    "original_file_inventory_rows": 16584,
+    "original_file_inventory_rows_with_sha256": 13142
+  },
+  "integrity": {
+    "manifest_outputs_declared": 46,
+    "manifest_outputs_checked": 46,
+    "outputs_verified_by_sha256_and_size": 46,
+    "output_mismatches": 0,
+    "artifact_zip_digest_matches_github": true
+  },
+  "source_pins": {
+    "family_index": {
+      "git_blob": "f09ea91e8c3eef87e14c8f6c07212c147cdb2d0c",
+      "sha256": "7a1f30e2180f138d252d0029d7ab66bb77b56cd7d5fc55ea62bb2daaed546df4",
+      "bytes": 110758
+    },
+    "runner": {
+      "git_blob": "78838c74469d264badfd8a84fb452c348ca5f36c",
+      "sha256": "f44f0e34d0a92dc82509d2c4a430d3df37f03aae1e598e37ee1af776d8ddb547",
+      "bytes": 27141
+    },
+    "loader": {
+      "git_blob": "04b272ae3fd0a315b4d6e646cbf16f6f342eb4ac",
+      "sha256": "0e7a2ffe6a17af30215994ae64e6fddc1408aa550d820042db843b4ef70e8e46",
+      "bytes": 19103
+    },
+    "romraider_ref_index": {
+      "git_blob": "98c0c96dab35be4b2edbf886527c9a36cfc89760",
+      "sha256": "700a5aa40961d6e12034ac8a7c5159c60115f5818fd304c18afbadc519595479",
+      "bytes": 85993
+    },
+    "scanner": {
+      "git_blob": "4242d4792b0b721d54cc3bc795d54865de5f8669",
+      "sha256": "9cafbc13a4390c8c41b6c0faecfdb0f3bf45c56f81fd0bcfc34bbf6dbbc62bc7",
+      "bytes": 29175
+    },
+    "workbench": {
+      "git_blob": "b400199eeb3e9cc1a5a52a84a2a2efc0bb32f952",
+      "sha256": "92812a07bb69823593932b4b85888c0a83701de6d2f74f07d2e36cd688f6e02b",
+      "bytes": 105264
+    }
+  },
+  "interpretation_limits": [
+    "541 full-geometry images is a merged profile count, not 541 new scans in this Actions run.",
+    "This run newly processed 146 unique decoded images from 177 entries in EVIDENCE/rr roms; 25 unsupported items were skipped, while duplicate rows were not rescanned as new images.",
+    "The 434 non-workbench full-geometry profiles came from the pre-existing base-table/DAT/historical data set (431 mixed provenance + 3 base-table-only).",
+    "The 10,753 summary-only profiles do not contain full geometry; 10,714 are sourced from historical_mass_scan and 39 from the workbench catalogue.",
+    "Family relationships and XML crosswalk matches are candidate/evidence records, not semantic or calibration equivalence claims."
+  ]
+}

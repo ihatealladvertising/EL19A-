@@ -1,0 +1,222 @@
+{
+  "boundaries": [
+    "No runtime execution or device emulation was performed; the transmit/receive sequence is a static reconstruction.",
+    "The external device protocol, device identity, physical meaning, units and scheduling cadence are not inferred.",
+    "Only the first call (R4=0x03, R5=0xFFFFB2E2) is traced; the other three calls are out of scope.",
+    "No EEPROM parameter map or calibration equivalence is claimed."
+  ],
+  "byte_validation": {
+    "all_mismatch_count": 0,
+    "callsite": {
+      "emitted_bytes": 108,
+      "end_exclusive": "0x00064BC8",
+      "listing_bytes_sha256": "c04335168043757e565da3a2a485450e09d2f9d6ac11af053535d1ac6d512d05",
+      "listing_entry_count": 54,
+      "mismatch_count": 0,
+      "mismatch_pcs": [],
+      "rom_bytes": 108,
+      "rom_bytes_sha256": "c04335168043757e565da3a2a485450e09d2f9d6ac11af053535d1ac6d512d05",
+      "start": "0x00064B5C"
+    },
+    "helper": {
+      "emitted_bytes": 436,
+      "end_exclusive": "0x0005D460",
+      "listing_bytes_sha256": "909cfbd4bb343cac045cd963eb751d03c0e0e0df83b5f023ab630f5758d494f5",
+      "listing_entry_count": 218,
+      "mismatch_count": 0,
+      "mismatch_pcs": [],
+      "rom_bytes": 436,
+      "rom_bytes_sha256": "909cfbd4bb343cac045cd963eb751d03c0e0e0df83b5f023ab630f5758d494f5",
+      "start": "0x0005D2AC"
+    },
+    "sci2_finish": {
+      "emitted_bytes": 40,
+      "end_exclusive": "0x0005D850",
+      "listing_bytes_sha256": "e323edd64673a33bfc77c7ec784325e7d255d27d18db87dabc26976f28903f43",
+      "listing_entry_count": 20,
+      "mismatch_count": 0,
+      "mismatch_pcs": [],
+      "rom_bytes": 40,
+      "rom_bytes_sha256": "e323edd64673a33bfc77c7ec784325e7d255d27d18db87dabc26976f28903f43",
+      "start": "0x0005D828"
+    },
+    "sci2_init": {
+      "emitted_bytes": 138,
+      "end_exclusive": "0x0005D828",
+      "listing_bytes_sha256": "e8eb65844e7bfc1009afee5551f00510c259af6c46b70c288e900e60f5d09ccd",
+      "listing_entry_count": 69,
+      "mismatch_count": 0,
+      "mismatch_pcs": [],
+      "rom_bytes": 138,
+      "rom_bytes_sha256": "e8eb65844e7bfc1009afee5551f00510c259af6c46b70c288e900e60f5d09ccd",
+      "start": "0x0005D79E"
+    }
+  },
+  "callsite": {
+    "call_pc": "0x00064B7C",
+    "callee": "sub_5D2AC",
+    "delay_slot_pc": "0x00064B7E",
+    "function": "sub_64B5C",
+    "gbr": "0xFFFFB2E0",
+    "gbr_source_pc": "0x00064B60",
+    "guard1": {
+      "call": "sub_22986",
+      "fallback_when": "return != 0 (U8[0xFFFFA1AA].bit7 set)",
+      "pc": "0x00064B66",
+      "selector_r4": "0x67",
+      "serial_path_when": "return == 0 (U8[0xFFFFA1AA].bit7 clear)"
+    },
+    "guard2": {
+      "fallback_when": "bit6 set",
+      "pc": "0x00064B72",
+      "read": "U8[0xFFFFB5E9]",
+      "serial_path_when": "bit6 clear"
+    },
+    "r4": "0x03",
+    "r5": "0xFFFFB2E2",
+    "r5_derivation": "GBR + 2 at 0x64B7A",
+    "serial_path_predicate": "sub_22986(0x67) == 0 AND U8[0xFFFFB5E9].bit6 == 0"
+  },
+  "disposition": "RECORD_ONLY",
+  "evidence_pins": {
+    "corrected_xref": "EVIDENCE/WO65803_ram_byte_bit_xref_corrected.tsv",
+    "parent_fallback_json": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/el19a_ffffb2e2_sub64b5c_fallback_trace_v1.json",
+    "parent_fallback_report": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/EL19A_FFFFB2E2_SUB64B5C_FALLBACK_TRACE_V1.md"
+  },
+  "executor": "aistudio-sh705x-worker2",
+  "helper": {
+    "command_specific_vs_global": {
+      "command_specific": "R4 only selects the 16-bit selector (R4*2 and R4*2+1); for R4=0x03 the selectors are 6 and 7. The wire command byte 0x03 is a hard-coded literal, not derived from R4.",
+      "helper_global": "SCI2 init/finish, SR mask save/restore, TDRE/RDRF polling, and the two-iteration loop are independent of R4."
+    },
+    "constants": {
+      "r10": {
+        "value": "0xFFFFFF0F"
+      },
+      "r13": {
+        "value": "0xFFFFFFDF"
+      },
+      "r14": {
+        "listing_name": "SCI_SMR2_B",
+        "value": "0xFFFFF010"
+      },
+      "r7": {
+        "set_at": "0x0005D334",
+        "value": "0xFFFFFFBF"
+      },
+      "r8": {
+        "value": "0xFFFFFF7F"
+      },
+      "r9": {
+        "listing_name": "PCIOR_W",
+        "value": "0xFFFFF73A"
+      }
+    },
+    "end_exclusive": "0x0005D460",
+    "entry": "0x0005D2AC",
+    "frame": {
+      "local_bytes": 20,
+      "local_layout": {
+        "r15+0": "saved caller pointer R5 = 0xFFFFB2E2",
+        "r15+12": "saved first received data byte (high byte)",
+        "r15+16": "saved SR fragment written at 0x5D41C",
+        "r15+4": "saved selector base (R4 & 0xFF) << 1 = 6",
+        "r15+8": "word read at entry; R11 overwritten before use (dead read)"
+      },
+      "saved_registers": [
+        "r8",
+        "r9",
+        "r10",
+        "r11",
+        "r12",
+        "r13",
+        "r14",
+        "pr"
+      ]
+    },
+    "loop": {
+      "counter_increment_pc": "0x0005D43E",
+      "counter_init": 0,
+      "counter_register": "r12",
+      "exit_test_pc": "0x0005D444",
+      "iterations": 2,
+      "loop_back_pc": "0x0005D448",
+      "selector_iteration_0": 6,
+      "selector_iteration_1": 7
+    },
+    "no_write_alternatives": [
+      "either callsite guard selects the ROM fallback at 0x64BA2, so sub_5D2AC is not called",
+      "the 0x5D3E0 RDRF re-check observes bit6 clear, branching to 0x5D412 before the store",
+      "iteration 0 never stores by design; only the saved high byte is retained",
+      "the receive waits are blocking with no timeout, so a missing response hangs rather than returning a no-write result"
+    ],
+    "receive_path": {
+      "iteration_0": "reads RDR2 (0xFFFFF015), shifts left 8, saves high byte at [R15+12]; no store",
+      "iteration_1": "loads saved high byte, reads RDR2, ORs low byte, stores UWORD at 0x5D408",
+      "value_expression": "(RDR2_selector_6 << 8) | RDR2_selector_7",
+      "value_source": "SCI2 receive data register 0xFFFFF015 (external serial response); no ROM table or arithmetic transform"
+    },
+    "sci2_registers": {
+      "base": "0xFFFFF010",
+      "rdr2": "0xFFFFF015 (base+5)",
+      "scr2": "0xFFFFF012 (base+2)",
+      "ssr2": "0xFFFFF014 (base+4)",
+      "tdr2": "0xFFFFF013 (base+3)"
+    },
+    "store_bytes": "21 61",
+    "store_endianness": "big-endian SH-2 (high byte -> 0xFFFFB2E2, low byte -> 0xFFFFB2E3)",
+    "store_instruction": "mov.w r6, @r1",
+    "store_pc": "0x0005D408",
+    "store_width_bits": 16,
+    "transmit_frame_per_iteration": [
+      {
+        "order": 1,
+        "pc": "0x0005D314",
+        "role": "wire command",
+        "value": "0x03"
+      },
+      {
+        "order": 2,
+        "pc": "0x0005D35A",
+        "role": "selector high byte",
+        "value": "selector >> 8 = 0x00"
+      },
+      {
+        "order": 3,
+        "pc": "0x0005D38E",
+        "role": "selector low byte",
+        "value": "selector & 0xFF"
+      },
+      {
+        "order": 4,
+        "pc": "0x0005D3C2",
+        "role": "terminator/dummy",
+        "value": "0xFF"
+      }
+    ],
+    "write_predicates": [
+      "callsite serial path taken: sub_22986(0x67) == 0 AND U8[0xFFFFB5E9].bit6 == 0",
+      "iteration 0 receive completes: SSR2.RDRF (bit6) observed set and high byte saved",
+      "iteration 1 receive completes: SSR2.RDRF (bit6) observed set at the 0x5D3E0 re-check",
+      "loop reaches iteration 1 (fixed by the two-iteration loop)"
+    ]
+  },
+  "listing": {
+    "bytes": 27045080,
+    "md5": "99635224d16ab7705445e27bf233e549",
+    "path": "EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst",
+    "sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+    "sha256_matches_pin": true,
+    "source": "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip"
+  },
+  "schema": "el19a-ffffb2e2-sub5d2ac-r4-03-serial-trace-v1",
+  "target": {
+    "ram_address": "0xFFFFB2E2",
+    "rom_bytes": 1048576,
+    "rom_md5": "46991697c502052752a2cabcb84c9e27",
+    "rom_path": "VERSA f501.bin",
+    "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "trace_date": "2026-12-04",
+  "wo_id": "WO90047"
+}

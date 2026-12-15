@@ -1,0 +1,1405 @@
+{
+  "schema": "sh705x-tunable-v16-reader-source-v1",
+  "target_rom_artifact": "VERSA f501.bin",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "source_reader_source": {
+    "path": "CALIBRATIONS/EL19A_SH7058_tunable_v15_reader_source.json",
+    "sha256": "6492d15fd991636c9aab3a1746d4d49472b11d7036df2ba8c94ed30422d423de",
+    "note": "Additive V16 derivative; V15 reader source and V1-V15 XML baselines remain unchanged."
+  },
+  "axis_order_semantics": "Normalized consistently to RomRaider XML order: axis1_address and axis_order[0] mean RomRaider X (column step, SH-2 R6); axis2_address and axis_order[1] mean RomRaider Y (row stride, SH-2 R5).",
+  "inherited_helper_convention": "All Nissan SH7058 3D_AXIS helpers (0x22B44..0x230E8) index table[R5_row * dimX + R6_col], so X(col)=R6 and Y(row)=R5.",
+  "normalized_observations": [
+    {
+      "address": "0x0C756",
+      "X": "0x0FCDC",
+      "Y": "0x0FCBC",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x0CD56",
+      "X": "0x0FEC0",
+      "Y": "0x0E2C9",
+      "basis": "WO90091 direct target helper/indexing trace: R5=Y 0x0E2C9; R6=X 0x0FEC0"
+    },
+    {
+      "address": "0x0D456",
+      "X": "0x1133A",
+      "Y": "0x0F6F2",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x0B756",
+      "X": "0x0FD3C",
+      "Y": "0x0FCFC",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x0B956",
+      "X": "0x0FDAC",
+      "Y": "0x10994",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x0C3D6",
+      "X": "0x0FE10",
+      "Y": "0x0FE20",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x0C956",
+      "X": "0x0FCDC",
+      "Y": "0x0FCBC",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x0D656",
+      "X": "0x1133A",
+      "Y": "0x0F6F2",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x119C4",
+      "X": "0x129AE",
+      "Y": "0x1298E",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x11BC4",
+      "X": "0x129AE",
+      "Y": "0x1298E",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x11FC4",
+      "X": "0x129EE",
+      "Y": "0x128AE",
+      "basis": "WO90091 direct target helper/indexing trace: R5=Y 0x128AE; R6=X 0x129EE"
+    },
+    {
+      "address": "0x121C4",
+      "X": "0x12E18",
+      "Y": "0x128DE",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x123C4",
+      "X": "0x12E18",
+      "Y": "0x128DE",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    },
+    {
+      "address": "0x0A342",
+      "X": "0x0DFFA",
+      "Y": "0x0DFF2",
+      "basis": "WO90228/V15 direct target opcode proof (VERSA f501.bin): helper indexes table[R5_row * dimX + R6_col], correcting pre-V15 V2-crosswalk X/Y inversion so X=R6 and Y=R5."
+    }
+  ],
+  "observations": [
+    {
+      "address": "0x10F8A",
+      "reader_id": "sh7058_2d_sub_22FAC",
+      "call_pc": "0x648D8",
+      "helper_hex": "0x22FAC",
+      "axis1_address": "0x0F712"
+    },
+    {
+      "address": "0x0F062",
+      "reader_id": "sh7058_2d_sub_22F28",
+      "call_pc": "0xAAAF0",
+      "helper_hex": "0x22F28",
+      "axis1_address": "0x0E0CE"
+    },
+    {
+      "address": "0x0AB22",
+      "reader_id": "sh7058_3d_sub_22C38",
+      "call_pc": "0x4E2B8",
+      "helper_hex": "0x22C38",
+      "axis1_address": "0x0E022",
+      "axis2_address": "0x0E24D",
+      "axis_order": [
+        "0x0E022",
+        "0x0E24D"
+      ]
+    },
+    {
+      "address": "0x0D856",
+      "reader_id": "sh7058_3d_sub_22CF8",
+      "call_pc": "0x6B1DE",
+      "helper_hex": "0x22CF8",
+      "axis1_address": "0x104AC",
+      "axis2_address": "0x104BC",
+      "axis_order": [
+        "0x104AC",
+        "0x104BC"
+      ]
+    },
+    {
+      "address": "0x0E904",
+      "reader_id": "sh7058_2d_sub_22FD8",
+      "call_pc": "0x87C4E",
+      "helper_hex": "0x22FD8",
+      "axis1_address": "0x0FA62"
+    },
+    {
+      "address": "0x0E914",
+      "reader_id": "sh7058_2d_sub_22FD8",
+      "call_pc": "0x8822C",
+      "helper_hex": "0x22FD8",
+      "axis1_address": "0x0FA82"
+    },
+    {
+      "address": "0x0E9AC",
+      "reader_id": "sh7058_2d_sub_22F28",
+      "call_pc": "0x56006",
+      "helper_hex": "0x22F28",
+      "axis1_address": "0x0F51E"
+    },
+    {
+      "address": "0x0F692",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x58F4E",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x1128A"
+    },
+    {
+      "address": "0x102FC",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x3A07E",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x112CA"
+    },
+    {
+      "address": "0x10A34",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x6F674",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x109B4"
+    },
+    {
+      "address": "0x10CC2",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x6F6FE",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x109B4"
+    },
+    {
+      "address": "0x12A4E",
+      "reader_id": "sh7058_2d_sub_23170",
+      "call_pc": "0x6F92A",
+      "helper_hex": "0x23170",
+      "axis1_address": "0x12C3E"
+    },
+    {
+      "address": "0x12D18",
+      "reader_id": "sh7058_2d_sub_23170",
+      "call_pc": "0x6F914",
+      "helper_hex": "0x23170",
+      "axis1_address": "0x12C3E"
+    },
+    {
+      "address": "0x0A092",
+      "reader_id": "sh7058_3d_sub_22C00",
+      "call_pc": "0x6F46A",
+      "helper_hex": "0x22C00",
+      "axis1_address": "0x0DF21",
+      "axis2_address": "0x0DF2D",
+      "axis_order": [
+        "0x0DF21",
+        "0x0DF2D"
+      ]
+    },
+    {
+      "address": "0x0ADF2",
+      "reader_id": "sh7058_3d_sub_22C00",
+      "call_pc": "0xAE910",
+      "helper_hex": "0x22C00",
+      "axis1_address": "0x0F4CA",
+      "axis2_address": "0x0F4AE",
+      "axis_order": [
+        "0x0F4CA",
+        "0x0F4AE"
+      ]
+    },
+    {
+      "address": "0x0BB56",
+      "reader_id": "sh7058_3d_sub_22D30",
+      "call_pc": "0x703D0",
+      "helper_hex": "0x22D30",
+      "axis1_address": "0x0F912",
+      "axis2_address": "0x0F8F2",
+      "axis_order": [
+        "0x0F912",
+        "0x0F8F2"
+      ]
+    },
+    {
+      "address": "0x0C2D6",
+      "reader_id": "sh7058_3d_sub_22CF8",
+      "call_pc": "0x6FC82",
+      "helper_hex": "0x22CF8",
+      "axis1_address": "0x0FE00",
+      "axis2_address": "0x0FDF0",
+      "axis_order": [
+        "0x0FE00",
+        "0x0FDF0"
+      ]
+    },
+    {
+      "address": "0x11744",
+      "reader_id": "sh7058_3d_sub_230B0",
+      "call_pc": "0x70522",
+      "helper_hex": "0x230B0",
+      "axis1_address": "0x1295E",
+      "axis2_address": "0x1293E",
+      "axis_order": [
+        "0x1295E",
+        "0x1293E"
+      ]
+    },
+    {
+      "address": "0x11944",
+      "reader_id": "sh7058_3d_sub_23078",
+      "call_pc": "0x6F966",
+      "helper_hex": "0x23078",
+      "axis1_address": "0x129CE",
+      "axis2_address": "0x129DE",
+      "axis_order": [
+        "0x129CE",
+        "0x129DE"
+      ]
+    },
+    {
+      "address": "0x0C756",
+      "reader_id": "sh7058_3d_sub_22D30",
+      "call_pc": "0x6BB24",
+      "helper_hex": "0x22D30",
+      "axis1_address": "0x0FCDC",
+      "axis2_address": "0x0FCBC",
+      "axis_order": [
+        "0x0FCDC",
+        "0x0FCBC"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x0CD56",
+      "reader_id": "sh7058_3d_sub_22D68",
+      "call_pc": "0x66150",
+      "helper_hex": "0x22D68",
+      "axis1_address": "0x0FEC0",
+      "axis2_address": "0x0E2C9",
+      "axis_order": [
+        "0x0FEC0",
+        "0x0E2C9"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "WO90091 direct target helper/indexing trace: R5=Y 0x0E2C9; R6=X 0x0FEC0"
+    },
+    {
+      "address": "0x0D456",
+      "reader_id": "sh7058_3d_sub_22D30",
+      "call_pc": "0x66E26",
+      "helper_hex": "0x22D30",
+      "axis1_address": "0x1133A",
+      "axis2_address": "0x0F6F2",
+      "axis_order": [
+        "0x1133A",
+        "0x0F6F2"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x0F3D6",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x65848",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F3C6"
+    },
+    {
+      "address": "0x0F3DE",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x68238",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F3CE"
+    },
+    {
+      "address": "0x0B7D6",
+      "reader_id": "sh7058_3d_sub_22CF8",
+      "call_pc": "0x39FF4",
+      "helper_hex": "0x22CF8",
+      "axis1_address": "0x0FD3C",
+      "axis2_address": "0x0FCFC",
+      "axis_order": [
+        "0x0FD3C",
+        "0x0FCFC"
+      ]
+    },
+    {
+      "address": "0x0E934",
+      "reader_id": "sh7058_2d_sub_22F28",
+      "call_pc": "0x3A1AA",
+      "helper_hex": "0x22F28",
+      "axis1_address": "0x0E082"
+    },
+    {
+      "address": "0x0E520",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x6137A",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E032"
+    },
+    {
+      "address": "0x0E9C4",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x40F96",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E8DC"
+    },
+    {
+      "address": "0x0EBC0",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0xA960A",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E11C"
+    },
+    {
+      "address": "0x0EBD8",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x4DB0C",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E092"
+    },
+    {
+      "address": "0x0EC08",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0xA3D82",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F0CE"
+    },
+    {
+      "address": "0x0EC30",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0xA3E56",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F0D6"
+    },
+    {
+      "address": "0x0EEDE",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x626A2",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E04A"
+    },
+    {
+      "address": "0x0F21E",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0xA3AF8",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0EBB8"
+    },
+    {
+      "address": "0x0F2A6",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x36CE8",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E108"
+    },
+    {
+      "address": "0x0F39E",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x36C84",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E124"
+    },
+    {
+      "address": "0x0F4C2",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x46538",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F49E"
+    },
+    {
+      "address": "0x0F8BE",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x63F3E",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0F9C2"
+    },
+    {
+      "address": "0x0FC90",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x969EE",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x111EA"
+    },
+    {
+      "address": "0x0FEC0",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x69166",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x0CD56"
+    },
+    {
+      "address": "0x1003E",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x91618",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0FBA8"
+    },
+    {
+      "address": "0x1007E",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x90A70",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x112AA"
+    },
+    {
+      "address": "0x1008E",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x90CCA",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x112BA"
+    },
+    {
+      "address": "0x10206",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x6F778",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x109B4"
+    },
+    {
+      "address": "0x10286",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x66E60",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x1072C"
+    },
+    {
+      "address": "0x1031C",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x60C7C",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x0F962"
+    },
+    {
+      "address": "0x1040C",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0xA3AE0",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x1046C"
+    },
+    {
+      "address": "0x104EC",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x703EE",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0F932"
+    },
+    {
+      "address": "0x105FC",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x393E4",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x0FA42"
+    },
+    {
+      "address": "0x1061C",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x623AA",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x0F982"
+    },
+    {
+      "address": "0x10954",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x6FC18",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x0F912"
+    },
+    {
+      "address": "0x10984",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x90F4C",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0FBC8"
+    },
+    {
+      "address": "0x10A54",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x56D34",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0FB22"
+    },
+    {
+      "address": "0x10A64",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x56D48",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0FB22"
+    },
+    {
+      "address": "0x10AF4",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x8E112",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x0FC10"
+    },
+    {
+      "address": "0x10B14",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x8E17C",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x0FC10"
+    },
+    {
+      "address": "0x10B34",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x8CC28",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0FC30"
+    },
+    {
+      "address": "0x10B44",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x8CC5C",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0FC30"
+    },
+    {
+      "address": "0x10BC8",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x6C05A",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x10BD8"
+    },
+    {
+      "address": "0x10BE8",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0xA3E6C",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x0FB68"
+    },
+    {
+      "address": "0x10D6A",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x6C24E",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x10BB8"
+    },
+    {
+      "address": "0x10EAA",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x7007C",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x105DC"
+    },
+    {
+      "address": "0x10ECA",
+      "reader_id": "sh7058_2d_sub_22F80",
+      "call_pc": "0x7006C",
+      "helper_hex": "0x22F80",
+      "axis1_address": "0x105DC"
+    },
+    {
+      "address": "0x10EEA",
+      "reader_id": "sh7058_2d_sub_22FAC",
+      "call_pc": "0x68F46",
+      "helper_hex": "0x22FAC",
+      "axis1_address": "0x1100A"
+    },
+    {
+      "address": "0x10F2A",
+      "reader_id": "sh7058_2d_sub_22FAC",
+      "call_pc": "0x68F54",
+      "helper_hex": "0x22FAC",
+      "axis1_address": "0x1104A"
+    },
+    {
+      "address": "0x10F6A",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x591E4",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x112EA"
+    },
+    {
+      "address": "0x1100A",
+      "reader_id": "sh7058_2d_sub_22FAC",
+      "call_pc": "0x68AA8",
+      "helper_hex": "0x22FAC",
+      "axis1_address": "0x10EEA"
+    },
+    {
+      "address": "0x1104A",
+      "reader_id": "sh7058_2d_sub_22FAC",
+      "call_pc": "0x68ACA",
+      "helper_hex": "0x22FAC",
+      "axis1_address": "0x10F2A"
+    },
+    {
+      "address": "0x110DA",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x9154A",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0FC40"
+    },
+    {
+      "address": "0x128FE",
+      "reader_id": "sh7058_2d_sub_2319C",
+      "call_pc": "0x68D58",
+      "helper_hex": "0x2319C",
+      "axis1_address": "0x12D58"
+    },
+    {
+      "address": "0x12B0E",
+      "reader_id": "sh7058_2d_sub_23144",
+      "call_pc": "0x70540",
+      "helper_hex": "0x23144",
+      "axis1_address": "0x1297E"
+    },
+    {
+      "address": "0x12B5E",
+      "reader_id": "sh7058_2d_sub_23170",
+      "call_pc": "0x701AC",
+      "helper_hex": "0x23170",
+      "axis1_address": "0x12B7E"
+    },
+    {
+      "address": "0x12C7E",
+      "reader_id": "sh7058_2d_sub_2319C",
+      "call_pc": "0x68BF6",
+      "helper_hex": "0x2319C",
+      "axis1_address": "0x12B9E"
+    },
+    {
+      "address": "0x12CBE",
+      "reader_id": "sh7058_2d_sub_2319C",
+      "call_pc": "0x68BD4",
+      "helper_hex": "0x2319C",
+      "axis1_address": "0x12BDE"
+    },
+    {
+      "address": "0x12D58",
+      "reader_id": "sh7058_2d_sub_2319C",
+      "call_pc": "0x6810A",
+      "helper_hex": "0x2319C",
+      "axis1_address": "0x128FE"
+    },
+    {
+      "address": "0x14EE2",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x55546",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x14EDA"
+    },
+    {
+      "address": "0x14FDC",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x5FC0C",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x14FCC"
+    },
+    {
+      "address": "0x14FFC",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x5FD18",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x14FEC"
+    },
+    {
+      "address": "0x0B422",
+      "reader_id": "sh7058_direct_idx_0x96C0E",
+      "call_pc": "0x96C44",
+      "axis1_address": "0x0FD9C"
+    },
+    {
+      "address": "0x0B4A2",
+      "reader_id": "sh7058_direct_idx_0x96C0E",
+      "call_pc": "0x96C44",
+      "axis1_address": "0x0FD9C"
+    },
+    {
+      "address": "0x0B522",
+      "reader_id": "sh7058_direct_idx_0x96C0E",
+      "call_pc": "0x96C44",
+      "axis1_address": "0x0FD9C"
+    },
+    {
+      "address": "0x0B5A2",
+      "reader_id": "sh7058_direct_idx_0x96C0E",
+      "call_pc": "0x96C44",
+      "axis1_address": "0x0FD9C"
+    },
+    {
+      "address": "0x0AF72",
+      "reader_id": "sh7058_3d_sub_22C00",
+      "call_pc": "0xAE928",
+      "helper_hex": "0x22C00",
+      "axis1_address": "0x0F50A",
+      "axis2_address": "0x0F49E",
+      "axis_order": [
+        "0x0F50A",
+        "0x0F49E"
+      ]
+    },
+    {
+      "address": "0x0B622",
+      "reader_id": "sh7058_3d_sub_22CF8",
+      "call_pc": "0x6992C",
+      "helper_hex": "0x22CF8",
+      "axis1_address": "0x0F7E2",
+      "axis2_address": "0x0F7D2",
+      "axis_order": [
+        "0x0F7E2",
+        "0x0F7D2"
+      ]
+    },
+    {
+      "address": "0x0B756",
+      "reader_id": "sh7058_3d_sub_22CF8",
+      "call_pc": "0x39FE2",
+      "helper_hex": "0x22CF8",
+      "axis1_address": "0x0FD3C",
+      "axis2_address": "0x0FCFC",
+      "axis_order": [
+        "0x0FD3C",
+        "0x0FCFC"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x0B956",
+      "reader_id": "sh7058_3d_sub_22D30",
+      "call_pc": "0x96A08",
+      "helper_hex": "0x22D30",
+      "axis1_address": "0x0FDAC",
+      "axis2_address": "0x10994",
+      "axis_order": [
+        "0x0FDAC",
+        "0x10994"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x0C0D6",
+      "reader_id": "sh7058_3d_sub_22D30",
+      "call_pc": "0xA95D2",
+      "helper_hex": "0x22D30",
+      "axis1_address": "0x0FBF0",
+      "axis2_address": "0x0FB02",
+      "axis_order": [
+        "0x0FBF0",
+        "0x0FB02"
+      ]
+    },
+    {
+      "address": "0x0C3D6",
+      "reader_id": "sh7058_3d_sub_22CF8",
+      "call_pc": "0x6F6DC",
+      "helper_hex": "0x22CF8",
+      "axis1_address": "0x0FE10",
+      "axis2_address": "0x0FE20",
+      "axis_order": [
+        "0x0FE10",
+        "0x0FE20"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x0C956",
+      "reader_id": "sh7058_3d_sub_22D30",
+      "call_pc": "0x6BB40",
+      "helper_hex": "0x22D30",
+      "axis1_address": "0x0FCDC",
+      "axis2_address": "0x0FCBC",
+      "axis_order": [
+        "0x0FCDC",
+        "0x0FCBC"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x0D656",
+      "reader_id": "sh7058_3d_sub_22D30",
+      "call_pc": "0x66E3C",
+      "helper_hex": "0x22D30",
+      "axis1_address": "0x1133A",
+      "axis2_address": "0x0F6F2",
+      "axis_order": [
+        "0x1133A",
+        "0x0F6F2"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x119C4",
+      "reader_id": "sh7058_3d_sub_230B0",
+      "call_pc": "0x69CC4",
+      "helper_hex": "0x230B0",
+      "axis1_address": "0x129AE",
+      "axis2_address": "0x1298E",
+      "axis_order": [
+        "0x129AE",
+        "0x1298E"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x11BC4",
+      "reader_id": "sh7058_3d_sub_230B0",
+      "call_pc": "0x69CA8",
+      "helper_hex": "0x230B0",
+      "axis1_address": "0x129AE",
+      "axis2_address": "0x1298E",
+      "axis_order": [
+        "0x129AE",
+        "0x1298E"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x11FC4",
+      "reader_id": "sh7058_3d_sub_230E8",
+      "call_pc": "0x6978E",
+      "helper_hex": "0x230E8",
+      "axis1_address": "0x129EE",
+      "axis2_address": "0x128AE",
+      "axis_order": [
+        "0x129EE",
+        "0x128AE"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "WO90091 direct target helper/indexing trace: R5=Y 0x128AE; R6=X 0x129EE"
+    },
+    {
+      "address": "0x121C4",
+      "reader_id": "sh7058_3d_sub_230B0",
+      "call_pc": "0x67DCA",
+      "helper_hex": "0x230B0",
+      "axis1_address": "0x12E18",
+      "axis2_address": "0x128DE",
+      "axis_order": [
+        "0x12E18",
+        "0x128DE"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x123C4",
+      "reader_id": "sh7058_3d_sub_230B0",
+      "call_pc": "0x67DE8",
+      "helper_hex": "0x230B0",
+      "axis1_address": "0x12E18",
+      "axis2_address": "0x128DE",
+      "axis_order": [
+        "0x12E18",
+        "0x128DE"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x0A342",
+      "reader_id": "sh7058_3d_sub_22C38",
+      "call_pc": "0x37BF8",
+      "helper_hex": "0x22C38",
+      "axis1_address": "0x0DFFA",
+      "axis2_address": "0x0DFF2",
+      "axis_order": [
+        "0x0DFFA",
+        "0x0DFF2"
+      ],
+      "axis_order_semantics": "ROMRAIDER_X_THEN_Y",
+      "axis_order_basis": "EL19A V2 map × dimension × reader crosswalk; target-side axis linkage normalized to RomRaider X/Y"
+    },
+    {
+      "address": "0x0A382",
+      "reader_id": "sh7058_3d_sub_22C38",
+      "call_pc": "0x37BF8",
+      "helper_hex": "0x22C38",
+      "axis1_address": "0x0DFFA",
+      "axis2_address": "0x0DFF2",
+      "axis_order": [
+        "0x0DFFA",
+        "0x0DFF2"
+      ]
+    },
+    {
+      "address": "0x0F712",
+      "reader_id": "sh7058_2d_sub_22FAC",
+      "call_pc": "0x68964",
+      "helper_hex": "0x22FAC",
+      "axis1_address": "0x10F8A"
+    },
+    {
+      "address": "0x0AB62",
+      "reader_id": "sh7058_3d_sub_22B7C",
+      "call_pc": "0x6E6FE",
+      "helper_hex": "0x22B7C",
+      "axis1_address": "0x0F552",
+      "axis2_address": "0x0F54E",
+      "axis_order": [
+        "0x0F552",
+        "0x0F54E"
+      ]
+    },
+    {
+      "address": "0x0AB72",
+      "reader_id": "sh7058_3d_sub_22B7C",
+      "call_pc": "0x6E6B8",
+      "helper_hex": "0x22B7C",
+      "axis1_address": "0x0F552",
+      "axis2_address": "0x0F54E",
+      "axis_order": [
+        "0x0F552",
+        "0x0F54E"
+      ]
+    },
+    {
+      "address": "0x0A552",
+      "reader_id": "sh7058_3d_sub_22C78",
+      "call_pc": "0x29194",
+      "helper_hex": "0x22C78",
+      "axis1_address": "0x0E339",
+      "axis2_address": "0x0E291",
+      "axis_order": [
+        "0x0E339",
+        "0x0E291"
+      ]
+    },
+    {
+      "address": "0x10C08",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x58910",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x1131A"
+    },
+    {
+      "address": "0x10D02",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x58946",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x1132A"
+    },
+    {
+      "address": "0x10E8A",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x4E0C4",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0FAA2"
+    },
+    {
+      "address": "0x0AC62",
+      "reader_id": "sh7058_3d_sub_22C00",
+      "call_pc": "0x96300",
+      "helper_hex": "0x22C00",
+      "axis1_address": "0x0F22E",
+      "axis2_address": "0x0F226",
+      "axis_order": [
+        "0x0F22E",
+        "0x0F226"
+      ]
+    },
+    {
+      "address": "0x0ACA2",
+      "reader_id": "sh7058_3d_sub_22C00",
+      "call_pc": "0xAC4CE",
+      "helper_hex": "0x22C00",
+      "axis1_address": "0x0F22E",
+      "axis2_address": "0x0F226",
+      "axis_order": [
+        "0x0F22E",
+        "0x0F226"
+      ]
+    },
+    {
+      "address": "0x0ACE2",
+      "reader_id": "sh7058_3d_sub_22C00",
+      "call_pc": "0x9632E",
+      "helper_hex": "0x22C00",
+      "axis1_address": "0x0F22E",
+      "axis2_address": "0x0F226",
+      "axis_order": [
+        "0x0F22E",
+        "0x0F226"
+      ]
+    },
+    {
+      "address": "0x0AD22",
+      "reader_id": "sh7058_3d_sub_22C00",
+      "call_pc": "0xAC4FC",
+      "helper_hex": "0x22C00",
+      "axis1_address": "0x0F22E",
+      "axis2_address": "0x0F226",
+      "axis_order": [
+        "0x0F22E",
+        "0x0F226"
+      ]
+    },
+    {
+      "address": "0x0A652",
+      "reader_id": "sh7058_3d_sub_22B44",
+      "call_pc": "0x4DB7C",
+      "helper_hex": "0x22B44",
+      "axis1_address": "0x0E0A2",
+      "axis2_address": "0x0E2A1",
+      "axis_order": [
+        "0x0E0A2",
+        "0x0E2A1"
+      ]
+    },
+    {
+      "address": "0x0AC12",
+      "reader_id": "sh7058_3d_sub_22B44",
+      "call_pc": "0x4B60E",
+      "helper_hex": "0x22B44",
+      "axis1_address": "0x0E0A2",
+      "axis2_address": "0x0E2A1",
+      "axis_order": [
+        "0x0E0A2",
+        "0x0E2A1"
+      ]
+    },
+    {
+      "address": "0x09F7E",
+      "reader_id": "sh7058_3d_sub_22B44",
+      "call_pc": "0x6F59A",
+      "helper_hex": "0x22B44",
+      "axis1_address": "0x0DE82",
+      "axis2_address": "0x0DE7E",
+      "axis_order": [
+        "0x0DE82",
+        "0x0DE7E"
+      ]
+    },
+    {
+      "address": "0x0A0E2",
+      "reader_id": "sh7058_3d_sub_22B44",
+      "call_pc": "0x43F02",
+      "helper_hex": "0x22B44",
+      "axis1_address": "0x0E002",
+      "axis2_address": "0x0E006",
+      "axis_order": [
+        "0x0E002",
+        "0x0E006"
+      ]
+    },
+    {
+      "address": "0x0A272",
+      "reader_id": "sh7058_3d_sub_22BC0",
+      "call_pc": "0x37CEA",
+      "helper_hex": "0x22BC0",
+      "axis1_address": "0x0E002",
+      "axis2_address": "0x0E006",
+      "axis_order": [
+        "0x0E002",
+        "0x0E006"
+      ]
+    },
+    {
+      "address": "0x0A3C2",
+      "reader_id": "sh7058_3d_sub_22B44",
+      "call_pc": "0x6F37C",
+      "helper_hex": "0x22B44",
+      "axis1_address": "0x0DF29",
+      "axis2_address": "0x0DF35",
+      "axis_order": [
+        "0x0DF29",
+        "0x0DF35"
+      ]
+    },
+    {
+      "address": "0x0AFC2",
+      "reader_id": "sh7058_3d_sub_22B44",
+      "call_pc": "0x6D7DE",
+      "helper_hex": "0x22B44",
+      "axis1_address": "0x0E3EF",
+      "axis2_address": "0x0E3F3",
+      "axis_order": [
+        "0x0E3EF",
+        "0x0E3F3"
+      ]
+    },
+    {
+      "address": "0x0AFF2",
+      "reader_id": "sh7058_3d_sub_22B44",
+      "call_pc": "0x5B3C0",
+      "helper_hex": "0x22B44",
+      "axis1_address": "0x0E5C8",
+      "axis2_address": "0x0E5CC",
+      "axis_order": [
+        "0x0E5C8",
+        "0x0E5CC"
+      ]
+    },
+    {
+      "address": "0x0DE6E",
+      "reader_id": "sh7058_2d_sub_22F28",
+      "call_pc": "0x5B26A",
+      "helper_hex": "0x22F28",
+      "axis1_address": "0x0E2ED"
+    },
+    {
+      "address": "0x0E2ED",
+      "reader_id": "sh7058_2d_sub_22F28",
+      "call_pc": "0x5AB5A",
+      "helper_hex": "0x22F28",
+      "axis1_address": "0x0DE6E"
+    },
+    {
+      "address": "0x0E5C0",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x6F318",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0DFB0"
+    },
+    {
+      "address": "0x0E668",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x5FB80",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E03A"
+    },
+    {
+      "address": "0x0E7B8",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x4845C",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E27D"
+    },
+    {
+      "address": "0x0E8C0",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x58414",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F53E"
+    },
+    {
+      "address": "0x0E94C",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x58422",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F546"
+    },
+    {
+      "address": "0x0EA5C",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0xAEE94",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E12C"
+    },
+    {
+      "address": "0x0EAD8",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x5C33E",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0DF39"
+    },
+    {
+      "address": "0x0EB78",
+      "reader_id": "sh7058_2d_sub_22F28",
+      "call_pc": "0x5FBB4",
+      "helper_hex": "0x22F28",
+      "axis1_address": "0x1500C"
+    },
+    {
+      "address": "0x0EC38",
+      "reader_id": "sh7058_2d_sub_22F28",
+      "call_pc": "0xA4982",
+      "helper_hex": "0x22F28",
+      "axis1_address": "0x0E0A6"
+    },
+    {
+      "address": "0x0EE9E",
+      "reader_id": "sh7058_2d_sub_22F28",
+      "call_pc": "0x9CBC6",
+      "helper_hex": "0x22F28",
+      "axis1_address": "0x0EEAE"
+    },
+    {
+      "address": "0x0F004",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x41526",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F00C"
+    },
+    {
+      "address": "0x0F014",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x4846A",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E285"
+    },
+    {
+      "address": "0x0F0AA",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x588DE",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F556"
+    },
+    {
+      "address": "0x0F0C2",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x40AE4",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E3B3"
+    },
+    {
+      "address": "0x0F0F6",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x588EC",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F55E"
+    },
+    {
+      "address": "0x0F176",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x5AE88",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0F186"
+    },
+    {
+      "address": "0x0F276",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x40B60",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E2C1"
+    },
+    {
+      "address": "0x0F326",
+      "reader_id": "sh7058_2d_sub_22EFC",
+      "call_pc": "0x40B88",
+      "helper_hex": "0x22EFC",
+      "axis1_address": "0x0E2C1"
+    },
+    {
+      "address": "0x0B012",
+      "reader_id": "sh7058_3d_sub_22DA8",
+      "call_pc": "0x77CC8",
+      "helper_hex": "0x22DA8",
+      "axis1_address": "0x0E0E2",
+      "axis2_address": "0x0E0BE",
+      "axis_order": [
+        "0x0E0E2",
+        "0x0E0BE"
+      ]
+    },
+    {
+      "address": "0x0B112",
+      "reader_id": "sh7058_3d_sub_22DA8",
+      "call_pc": "0x77CE2",
+      "helper_hex": "0x22DA8",
+      "axis1_address": "0x0E0E2",
+      "axis2_address": "0x0E0BE",
+      "axis_order": [
+        "0x0E0E2",
+        "0x0E0BE"
+      ]
+    },
+    {
+      "address": "0x0B212",
+      "reader_id": "sh7058_3d_sub_22DA8",
+      "call_pc": "0x77CAA",
+      "helper_hex": "0x22DA8",
+      "axis1_address": "0x0E0E2",
+      "axis2_address": "0x0E0BE",
+      "axis_order": [
+        "0x0E0E2",
+        "0x0E0BE"
+      ]
+    },
+    {
+      "address": "0x09B2E",
+      "reader_id": "sh7058_3d_sub_22CB8",
+      "call_pc": "0x473C0",
+      "helper_hex": "0x22CB8",
+      "axis1_address": "0x0E4AC",
+      "axis2_address": "0x0E4BC",
+      "axis_order": [
+        "0x0E4AC",
+        "0x0E4BC"
+      ]
+    },
+    {
+      "address": "0x09C2E",
+      "reader_id": "sh7058_3d_sub_22CB8",
+      "call_pc": "0x42BB2",
+      "helper_hex": "0x22CB8",
+      "axis1_address": "0x0E4AC",
+      "axis2_address": "0x0E4BC",
+      "axis_order": [
+        "0x0E4AC",
+        "0x0E4BC"
+      ]
+    },
+    {
+      "address": "0x09DAE",
+      "reader_id": "sh7058_3d_sub_22CB8",
+      "call_pc": "0x42BC8",
+      "helper_hex": "0x22CB8",
+      "axis1_address": "0x0E4AC",
+      "axis2_address": "0x0E4BC",
+      "axis_order": [
+        "0x0E4AC",
+        "0x0E4BC"
+      ]
+    },
+    {
+      "address": "0x0A452",
+      "reader_id": "sh7058_3d_sub_22C00",
+      "call_pc": "0xAEE4C",
+      "helper_hex": "0x22C00",
+      "axis1_address": "0x0F57E",
+      "axis2_address": "0x0F576",
+      "axis_order": [
+        "0x0F57E",
+        "0x0F576"
+      ]
+    },
+    {
+      "address": "0x0F952",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x6BD24",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x0F942"
+    },
+    {
+      "address": "0x1074C",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x58470",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x112FA"
+    },
+    {
+      "address": "0x1075C",
+      "reader_id": "sh7058_2d_sub_22F54",
+      "call_pc": "0x584B8",
+      "helper_hex": "0x22F54",
+      "axis1_address": "0x1130A"
+    },
+    {
+      "address": "0x0F0B2",
+      "reader_id": "sh7058_2d_sub_22DF8",
+      "call_pc": "0x4960E",
+      "helper_hex": "0x22DF8",
+      "query_register": "U8[0xFFFF8531]",
+      "query_transform": "clamp(query, 0..63) << 2",
+      "result_register": "UBYTE result shifted left one before U16 threshold store",
+      "threshold_register": "U16[0xFFFF1054+0x41E] = U16[0xFFFF1472]",
+      "engine_speed_register": "U16[0xFFFF85B2] (12.5 RPM/LSB)",
+      "caller_function": "sub_49558",
+      "state_register": "U8[0xFFFF1E12].bit3 (GBR=0xFFFF1D98)",
+      "semantic_boundary": "VSS-indexed engine-speed threshold/state; terminal actuator not established"
+    }
+  ]
+}

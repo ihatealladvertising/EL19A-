@@ -1,0 +1,2343 @@
+{
+  "schema": "nissan-multiyear-evolution-cohort-v1",
+  "work_order": "WO70124",
+  "generated": "2026-12-02",
+  "description": "Provenance-clean multi-year calibration evolution cohort. No matcher run; no chronology/causation claim.",
+  "selection_rules": {
+    "full_geometry_required": true,
+    "exact_links_required": true,
+    "min_distinct_normalized_years": 2,
+    "preferred_distinct_normalized_years": 3,
+    "min_distinct_hashes_per_year_where_available": 2,
+    "year_normalization": "single raw year string per image; multi-format/multi-source conflicts preserved as UNRESOLVED_CONFLICTING_SOURCES, never coerced",
+    "model_engine_grain": "cohort key is (model, engine_code); images with multiple model links may appear in multiple cohorts"
+  },
+  "primary_cohort": {
+    "cohort_id": "G35_VQ35DE_FULLGEOM_V1",
+    "model": "G35",
+    "engine_code": "VQ35DE",
+    "make": "Nissan/Infiniti",
+    "platform_note": "Infiniti G35 (V35) VQ35DE; full-geometry decoded images only.",
+    "selection_rationale": "Only full-geometry cohort with three distinct exact normalized model years (2003,2004,2006) among VQ35DE-family images. Nine distinct decoded ROM hashes, two transmissions (AT/MT), exact UPREV_ROM_CODE plus NISSAN_FID links, and independent XML/A2L source documents. Meets preferred three-year bar; 2003 has two distinct ROM revisions, 2004/2006 have one each.",
+    "distinct_normalized_years": 3,
+    "normalized_years": [
+      "2003",
+      "2004",
+      "2006"
+    ],
+    "distinct_decoded_rom_hashes": 9,
+    "transmissions": [
+      "AT",
+      "MT"
+    ],
+    "image_count": 9,
+    "independent_xml_documents": [
+      {
+        "doc_id": "xml:CE806.xml#b3309cd867e4",
+        "doc_name": "CE806.xml",
+        "tables_in_index": 85,
+        "crosswalk_rows": 4424
+      },
+      {
+        "doc_id": "xml:CE810.xml#20f1bb11f9d5",
+        "doc_name": "CE810.xml",
+        "tables_in_index": 84,
+        "crosswalk_rows": 2131
+      },
+      {
+        "doc_id": "xml:CE811.xml#f235152aab77",
+        "doc_name": "CE811.xml",
+        "tables_in_index": 92,
+        "crosswalk_rows": 9313
+      },
+      {
+        "doc_id": "xml:CF000.xml#edd31ab302e0",
+        "doc_name": "CF000.xml",
+        "tables_in_index": 87,
+        "crosswalk_rows": 20796
+      },
+      {
+        "doc_id": "xml:CF42C.xml#64d329af5ba0",
+        "doc_name": "CF42C.xml",
+        "tables_in_index": 105,
+        "crosswalk_rows": 31011
+      }
+    ],
+    "images": [
+      {
+        "image_id": "ROMIMG:26865ee224e10202",
+        "decoded_rom_sha256": "26865ee224e1020290b3d932432ab6808566d6c93f1eb59b0a50e17afd3fda47",
+        "rom_size_bytes": 1048576,
+        "cpu_tags": [
+          "SH705521N",
+          "SH705821N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 234,
+        "table_count": 234,
+        "unique_geometry_signatures": 27,
+        "raw_model_values": [
+          "350Z",
+          "G35",
+          "G35/V35"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "04",
+          "2004"
+        ],
+        "raw_transmission_values": [
+          "AT",
+          "MT"
+        ],
+        "normalized_model_year": null,
+        "normalized_year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH",
+          "EXACT_CATALOGUE_CODE_VIA_ECUID",
+          "EXACT_IN_ECU_FID_INVENTORY"
+        ],
+        "identifier_namespaces": [
+          "NISSAN_FID",
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "AC40A",
+          "CE811"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1,
+          "EXACT_IN_ECU_FID_INVENTORY": 1,
+          "EXACT_CATALOGUE_CODE_VIA_ECUID": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/CE811 (Z350 2006 5ZVS8N02 SH7058).bin.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "AC401",
+            "normalized_identifier": "AC401",
+            "link_basis": "exact_ecuid_to_catalogue_code_via_fid_inventory",
+            "link_status": "EXACT_CATALOGUE_CODE_VIA_ECUID",
+            "match_confidence": "EXACT_ECUID_CROSSWALK",
+            "master_rom_id": "AC40A",
+            "is_master_rom": "NO",
+            "model": "G35",
+            "make": "Infiniti",
+            "vehicle_year_raw": "2004",
+            "engine_code": "VQ35DE",
+            "transmission": "AT",
+            "source_line": "873",
+            "source_paths": [
+              "EVIDENCE/rr roms/CE811 (Z350 2006 5ZVS8N02 SH7058).bin.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 3
+      },
+      {
+        "image_id": "ROMIMG:3960782cfeedffae",
+        "decoded_rom_sha256": "3960782cfeedffaeb1af293bac512a589d37e67df6df670d3594bc312a29dc7d",
+        "rom_size_bytes": 1048576,
+        "cpu_tags": [
+          "SH705521N",
+          "SH705821N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 269,
+        "table_count": 269,
+        "unique_geometry_signatures": 28,
+        "raw_model_values": [
+          "350Z",
+          "G35"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "05",
+          "2005"
+        ],
+        "raw_transmission_values": [
+          "AT",
+          "MT"
+        ],
+        "normalized_model_year": null,
+        "normalized_year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH",
+          "EXACT_CATALOGUE_CODE_VIA_ECUID",
+          "EXACT_IN_ECU_FID_INVENTORY"
+        ],
+        "identifier_namespaces": [
+          "NISSAN_FID",
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "AC80A",
+          "CF000"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1,
+          "EXACT_IN_ECU_FID_INVENTORY": 1,
+          "EXACT_CATALOGUE_CODE_VIA_ECUID": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/AC800.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "AC800",
+            "normalized_identifier": "AC800",
+            "link_basis": "exact_filename_token",
+            "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+            "match_confidence": "HIGH_FOR_CODE_TOKEN",
+            "master_rom_id": "AC80A",
+            "is_master_rom": "NO",
+            "model": "G35",
+            "make": "Infiniti",
+            "vehicle_year_raw": "2005",
+            "engine_code": "VQ35DE",
+            "transmission": "AT",
+            "source_line": "883",
+            "source_paths": [
+              "EVIDENCE/rr roms/AC800.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 3
+      },
+      {
+        "image_id": "ROMIMG:5192f1440b64891b",
+        "decoded_rom_sha256": "5192f1440b64891b06a366460d81aa17c83e87c2f0d1ca073c76bf6886a6c4ac",
+        "rom_size_bytes": 1048576,
+        "cpu_tags": [
+          "SH705521N",
+          "SH705821N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 269,
+        "table_count": 269,
+        "unique_geometry_signatures": 28,
+        "raw_model_values": [
+          "350Z",
+          "G35"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "05",
+          "2005"
+        ],
+        "raw_transmission_values": [
+          "AT",
+          "MT"
+        ],
+        "normalized_model_year": null,
+        "normalized_year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH",
+          "EXACT_CATALOGUE_CODE_VIA_ECUID",
+          "EXACT_IN_ECU_FID_INVENTORY"
+        ],
+        "identifier_namespaces": [
+          "NISSAN_FID",
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "AC71A",
+          "CF000"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1,
+          "EXACT_IN_ECU_FID_INVENTORY": 1,
+          "EXACT_CATALOGUE_CODE_VIA_ECUID": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/G35-2005-Sedan-AT-23710-AC700.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "AC700",
+            "normalized_identifier": "AC700",
+            "link_basis": "exact_filename_token+ecu_part_number_23710_prefix",
+            "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+            "match_confidence": "HIGH_FOR_CODE_TOKEN",
+            "master_rom_id": "AC71A",
+            "is_master_rom": "NO",
+            "model": "G35",
+            "make": "Infiniti",
+            "vehicle_year_raw": "2005",
+            "engine_code": "VQ35DE",
+            "transmission": "AT",
+            "source_line": "882",
+            "source_paths": [
+              "EVIDENCE/rr roms/G35-2005-Sedan-AT-23710-AC700.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 3
+      },
+      {
+        "image_id": "ROMIMG:5de214416c9fabd9",
+        "decoded_rom_sha256": "5de214416c9fabd9e4ec337a31607a6c7d56290db6de7a900b2f1548d1afa3f0",
+        "rom_size_bytes": 1048576,
+        "cpu_tags": [
+          "SH705823N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 275,
+        "table_count": 275,
+        "unique_geometry_signatures": 29,
+        "raw_model_values": [
+          "G35"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "2006"
+        ],
+        "raw_transmission_values": [
+          "MT"
+        ],
+        "normalized_model_year": "2006",
+        "normalized_year_status": "NORMALIZED_FOUR_DIGIT",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH"
+        ],
+        "identifier_namespaces": [
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "CM37A"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/cm37a.bin.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CM37A",
+            "normalized_identifier": "CM37A",
+            "link_basis": "exact_filename_token",
+            "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+            "match_confidence": "HIGH_FOR_CODE_TOKEN",
+            "master_rom_id": "CM37A",
+            "is_master_rom": "YES",
+            "model": "G35",
+            "make": "Infiniti",
+            "vehicle_year_raw": "2006",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "905",
+            "source_paths": [
+              "EVIDENCE/rr roms/cm37a.bin.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 1
+      },
+      {
+        "image_id": "ROMIMG:6c1fd6d397e2fc5e",
+        "decoded_rom_sha256": "6c1fd6d397e2fc5e472920c827a4d18c04defe2476aec97b8cf3296c232d05b2",
+        "rom_size_bytes": 524288,
+        "cpu_tags": [
+          "SH705513N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 221,
+        "table_count": 221,
+        "unique_geometry_signatures": 24,
+        "raw_model_values": [
+          "G35"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "2003"
+        ],
+        "raw_transmission_values": [
+          "AT"
+        ],
+        "normalized_model_year": "2003",
+        "normalized_year_status": "NORMALIZED_FOUR_DIGIT",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH"
+        ],
+        "identifier_namespaces": [
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "AM607"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/AM605.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "AM605",
+            "normalized_identifier": "AM605",
+            "link_basis": "exact_filename_token",
+            "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+            "match_confidence": "HIGH_FOR_CODE_TOKEN",
+            "master_rom_id": "AM607",
+            "is_master_rom": "NO",
+            "model": "G35",
+            "make": "Infiniti",
+            "vehicle_year_raw": "2003",
+            "engine_code": "VQ35DE",
+            "transmission": "AT",
+            "source_line": "859",
+            "source_paths": [
+              "EVIDENCE/rr roms/AM605.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 1
+      },
+      {
+        "image_id": "ROMIMG:6fb9352aedd317be",
+        "decoded_rom_sha256": "6fb9352aedd317bef18a58ce470bf2f486500339f3c8191f01c3d4ac4c6a04a0",
+        "rom_size_bytes": 1048576,
+        "cpu_tags": [
+          "SH705521N",
+          "SH705821N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 234,
+        "table_count": 234,
+        "unique_geometry_signatures": 27,
+        "raw_model_values": [
+          "350Z",
+          "G35",
+          "G35/V35"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "04",
+          "2004"
+        ],
+        "raw_transmission_values": [
+          "MT"
+        ],
+        "normalized_model_year": null,
+        "normalized_year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH",
+          "EXACT_CATALOGUE_CODE_VIA_ECUID",
+          "EXACT_IN_ECU_FID_INVENTORY"
+        ],
+        "identifier_namespaces": [
+          "NISSAN_FID",
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "AC406",
+          "CE811"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1,
+          "EXACT_IN_ECU_FID_INVENTORY": 1,
+          "EXACT_CATALOGUE_CODE_VIA_ECUID": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/CE810.bin.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "AC405",
+            "normalized_identifier": "AC405",
+            "link_basis": "exact_ecuid_to_catalogue_code_via_fid_inventory",
+            "link_status": "EXACT_CATALOGUE_CODE_VIA_ECUID",
+            "match_confidence": "EXACT_ECUID_CROSSWALK",
+            "master_rom_id": "AC406",
+            "is_master_rom": "NO",
+            "model": "G35",
+            "make": "Infiniti",
+            "vehicle_year_raw": "2004",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "877",
+            "source_paths": [
+              "EVIDENCE/rr roms/CE810.bin.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 3
+      },
+      {
+        "image_id": "ROMIMG:7d73a8d939ee5c7d",
+        "decoded_rom_sha256": "7d73a8d939ee5c7d6e77d07ce46cd16f3f478eeb02b94ac5af41d53eee9d75b9",
+        "rom_size_bytes": 524288,
+        "cpu_tags": [
+          "SH705513N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 186,
+        "table_count": 186,
+        "unique_geometry_signatures": 24,
+        "raw_model_values": [
+          "G35"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "2003"
+        ],
+        "raw_transmission_values": [
+          "AT"
+        ],
+        "normalized_model_year": "2003",
+        "normalized_year_status": "NORMALIZED_FOUR_DIGIT",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH"
+        ],
+        "identifier_namespaces": [
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "AM905"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/23710-AM905.bin.zip",
+          "EVIDENCE/rr roms/AM905_7055_20190313.bin.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "AM905",
+            "normalized_identifier": "AM905",
+            "link_basis": "exact_filename_token+ecu_part_number_23710_prefix",
+            "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+            "match_confidence": "HIGH_FOR_CODE_TOKEN",
+            "master_rom_id": "AM905",
+            "is_master_rom": "YES",
+            "model": "G35",
+            "make": "Infiniti",
+            "vehicle_year_raw": "2003",
+            "engine_code": "VQ35DE",
+            "transmission": "AT",
+            "source_line": "860",
+            "source_paths": [
+              "EVIDENCE/rr roms/23710-AM905.bin.zip",
+              "EVIDENCE/rr roms/AM905_7055_20190313.bin.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 1
+      },
+      {
+        "image_id": "ROMIMG:d52a9d7d0c5e1451",
+        "decoded_rom_sha256": "d52a9d7d0c5e145189e2897842cb13d0a08f75ea1601b421944e95b80da14eef",
+        "rom_size_bytes": 524288,
+        "cpu_tags": [
+          "SH705513N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 190,
+        "table_count": 190,
+        "unique_geometry_signatures": 24,
+        "raw_model_values": [
+          "G35"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "2004"
+        ],
+        "raw_transmission_values": [
+          "AT"
+        ],
+        "normalized_model_year": "2004",
+        "normalized_year_status": "NORMALIZED_FOUR_DIGIT",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH"
+        ],
+        "identifier_namespaces": [
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "AM91A"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/23710-AM91A.bin.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "AM91A",
+            "normalized_identifier": "AM91A",
+            "link_basis": "exact_filename_token+ecu_part_number_23710_prefix",
+            "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+            "match_confidence": "HIGH_FOR_CODE_TOKEN",
+            "master_rom_id": "AM91A",
+            "is_master_rom": "YES",
+            "model": "G35",
+            "make": "Infiniti",
+            "vehicle_year_raw": "2004",
+            "engine_code": "VQ35DE",
+            "transmission": "AT",
+            "source_line": "875",
+            "source_paths": [
+              "EVIDENCE/rr roms/23710-AM91A.bin.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 1
+      },
+      {
+        "image_id": "ROMIMG:da8d1f39e2b1c929",
+        "decoded_rom_sha256": "da8d1f39e2b1c929c3628ef7dc409a4271849c07fbf8d676239e8ba2b9c98716",
+        "rom_size_bytes": 1048576,
+        "cpu_tags": [
+          "SH705521N",
+          "SH705821N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 234,
+        "table_count": 234,
+        "unique_geometry_signatures": 27,
+        "raw_model_values": [
+          "G35",
+          "G35/V35"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "04",
+          "2004"
+        ],
+        "raw_transmission_values": [
+          "AT",
+          "MT"
+        ],
+        "normalized_model_year": null,
+        "normalized_year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH",
+          "EXACT_CATALOGUE_CODE_VIA_ECUID",
+          "EXACT_IN_ECU_FID_INVENTORY"
+        ],
+        "identifier_namespaces": [
+          "NISSAN_FID",
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "AC406",
+          "AC40A"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1,
+          "EXACT_IN_ECU_FID_INVENTORY": 1,
+          "EXACT_CATALOGUE_CODE_VIA_ECUID": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/AC406 - 04' G35 MT.bin.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "AC406",
+            "normalized_identifier": "AC406",
+            "link_basis": "exact_filename_token",
+            "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+            "match_confidence": "HIGH_FOR_CODE_TOKEN",
+            "master_rom_id": "AC406",
+            "is_master_rom": "YES",
+            "model": "G35",
+            "make": "Infiniti",
+            "vehicle_year_raw": "2004",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "877",
+            "source_paths": [
+              "EVIDENCE/rr roms/AC406 - 04' G35 MT.bin.zip"
+            ]
+          },
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "AC401",
+            "normalized_identifier": "AC401",
+            "link_basis": "exact_ecuid_to_catalogue_code_via_fid_inventory",
+            "link_status": "EXACT_CATALOGUE_CODE_VIA_ECUID",
+            "match_confidence": "EXACT_ECUID_CROSSWALK",
+            "master_rom_id": "AC40A",
+            "is_master_rom": "NO",
+            "model": "G35",
+            "make": "Infiniti",
+            "vehicle_year_raw": "2004",
+            "engine_code": "VQ35DE",
+            "transmission": "AT",
+            "source_line": "873",
+            "source_paths": [
+              "EVIDENCE/rr roms/AC406 - 04' G35 MT.bin.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 3
+      }
+    ]
+  },
+  "fallback_cohort": {
+    "cohort_id": "350Z_VQ35DE_FULLGEOM_V1",
+    "model": "350Z",
+    "engine_code": "VQ35DE",
+    "make": "Nissan",
+    "platform_note": "Nissan 350Z (Z33) VQ35DE; full-geometry decoded images only.",
+    "selection_rationale": "Broader full-geometry cohort (19 distinct decoded ROM hashes) on same VQ35DE engine, independent XML/A2L source documents, raw years spanning 2003-2008. Only two clean normalized years (2003,2006); remaining images carry format-conflicting raw year strings (e.g. 03/2003) preserved as unresolved conflicts. Used as fallback/cross-check to extend year coverage once year metadata reconciled.",
+    "distinct_normalized_years": 2,
+    "normalized_years": [
+      "2003",
+      "2006"
+    ],
+    "distinct_decoded_rom_hashes": 19,
+    "transmissions": [
+      "AT",
+      "MT"
+    ],
+    "image_count": 19,
+    "independent_xml_documents": [
+      {
+        "doc_id": "xml:CD102.xml#4c69bbb6ce2c",
+        "doc_name": "CD102.xml",
+        "tables_in_index": 79,
+        "crosswalk_rows": 6387
+      },
+      {
+        "doc_id": "xml:CD415.xml#50d4c841bb26",
+        "doc_name": "CD415.xml",
+        "tables_in_index": 70,
+        "crosswalk_rows": 3125
+      },
+      {
+        "doc_id": "xml:CD416.xml#20f3e8325dd4",
+        "doc_name": "CD416.xml",
+        "tables_in_index": 31,
+        "crosswalk_rows": 459
+      },
+      {
+        "doc_id": "xml:CD515.xml#fbbcdae6d629",
+        "doc_name": "CD515.xml",
+        "tables_in_index": 79,
+        "crosswalk_rows": 6387
+      },
+      {
+        "doc_id": "xml:CE405.xml#3dd1e7bcffc5",
+        "doc_name": "CE405.xml",
+        "tables_in_index": 92,
+        "crosswalk_rows": 4924
+      },
+      {
+        "doc_id": "xml:CE406.xml#03617acee7b8",
+        "doc_name": "CE406.xml",
+        "tables_in_index": 6,
+        "crosswalk_rows": 14
+      },
+      {
+        "doc_id": "xml:CE806.xml#b3309cd867e4",
+        "doc_name": "CE806.xml",
+        "tables_in_index": 85,
+        "crosswalk_rows": 4424
+      },
+      {
+        "doc_id": "xml:CE810.xml#20f1bb11f9d5",
+        "doc_name": "CE810.xml",
+        "tables_in_index": 84,
+        "crosswalk_rows": 2131
+      },
+      {
+        "doc_id": "xml:CE811.xml#f235152aab77",
+        "doc_name": "CE811.xml",
+        "tables_in_index": 92,
+        "crosswalk_rows": 9313
+      },
+      {
+        "doc_id": "xml:CF000.xml#edd31ab302e0",
+        "doc_name": "CF000.xml",
+        "tables_in_index": 87,
+        "crosswalk_rows": 20796
+      },
+      {
+        "doc_id": "xml:CF065.xml#2f8d619586ca",
+        "doc_name": "CF065.xml",
+        "tables_in_index": 143,
+        "crosswalk_rows": 12474
+      },
+      {
+        "doc_id": "xml:CF115.xml#4c95614d5300",
+        "doc_name": "CF115.xml",
+        "tables_in_index": 146,
+        "crosswalk_rows": 13700
+      },
+      {
+        "doc_id": "xml:CF41E.xml#800472fcab98",
+        "doc_name": "CF41E.xml",
+        "tables_in_index": 38,
+        "crosswalk_rows": 620
+      },
+      {
+        "doc_id": "xml:CF43D.xml#28783b0ccf4a",
+        "doc_name": "CF43D.xml",
+        "tables_in_index": 163,
+        "crosswalk_rows": 17476
+      },
+      {
+        "doc_id": "xml:CF48D.xml#7797437d5f86",
+        "doc_name": "CF48D.xml",
+        "tables_in_index": 197,
+        "crosswalk_rows": 74008
+      }
+    ],
+    "images": [
+      {
+        "image_id": "ROMIMG:0061b850cf2ab838",
+        "decoded_rom_sha256": "0061b850cf2ab83832413a60a58e494fd6feb0b5dc49ac3e8ff569270d044b12",
+        "rom_size_bytes": 524288,
+        "cpu_tags": [
+          "SH705513N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 221,
+        "table_count": 221,
+        "unique_geometry_signatures": 24,
+        "raw_model_values": [
+          "350Z",
+          "350Z Z33"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "03",
+          "2003"
+        ],
+        "raw_transmission_values": [
+          "MT"
+        ],
+        "normalized_model_year": null,
+        "normalized_year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH",
+          "EXACT_CATALOGUE_CODE_VIA_ECUID",
+          "EXACT_IN_ECU_FID_INVENTORY"
+        ],
+        "identifier_namespaces": [
+          "NISSAN_FID",
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "CD003"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1,
+          "EXACT_IN_ECU_FID_INVENTORY": 1,
+          "EXACT_CATALOGUE_CODE_VIA_ECUID": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/cd002.bin.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CD002",
+            "normalized_identifier": "CD002",
+            "link_basis": "exact_filename_token",
+            "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+            "match_confidence": "HIGH_FOR_CODE_TOKEN",
+            "master_rom_id": "CD003",
+            "is_master_rom": "NO",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2003",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "10",
+            "source_paths": [
+              "EVIDENCE/rr roms/cd002.bin.zip"
+            ]
+          },
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CD002",
+            "normalized_identifier": "CD002",
+            "link_basis": "exact_ecuid_to_catalogue_code_via_fid_inventory",
+            "link_status": "EXACT_CATALOGUE_CODE_VIA_ECUID",
+            "match_confidence": "EXACT_ECUID_CROSSWALK",
+            "master_rom_id": "CD003",
+            "is_master_rom": "NO",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2003",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "10",
+            "source_paths": [
+              "EVIDENCE/rr roms/cd002.bin.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 3
+      },
+      {
+        "image_id": "ROMIMG:1358453e47a188c2",
+        "decoded_rom_sha256": "1358453e47a188c20d5a8a1cdd38a1947dcec4db77a5fc04682c397426f2850f",
+        "rom_size_bytes": 1048576,
+        "cpu_tags": [
+          "SH705513N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 221,
+        "table_count": 221,
+        "unique_geometry_signatures": 24,
+        "raw_model_values": [
+          "350Z"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "2003"
+        ],
+        "raw_transmission_values": [
+          "MT"
+        ],
+        "normalized_model_year": "2003",
+        "normalized_year_status": "NORMALIZED_FOUR_DIGIT",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH"
+        ],
+        "identifier_namespaces": [
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "CD003"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/CD000.bin.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CD000",
+            "normalized_identifier": "CD000",
+            "link_basis": "exact_filename_token",
+            "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+            "match_confidence": "HIGH_FOR_CODE_TOKEN",
+            "master_rom_id": "CD003",
+            "is_master_rom": "NO",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2003",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "10",
+            "source_paths": [
+              "EVIDENCE/rr roms/CD000.bin.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 1
+      },
+      {
+        "image_id": "ROMIMG:1667f59a28fa64b9",
+        "decoded_rom_sha256": "1667f59a28fa64b9289c9aa095ebda427df5b95ea767adc727f99e76af4e3a81",
+        "rom_size_bytes": 524288,
+        "cpu_tags": [
+          "SH705513N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 221,
+        "table_count": 221,
+        "unique_geometry_signatures": 24,
+        "raw_model_values": [
+          "350Z"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "2003"
+        ],
+        "raw_transmission_values": [
+          "MT"
+        ],
+        "normalized_model_year": "2003",
+        "normalized_year_status": "NORMALIZED_FOUR_DIGIT",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH"
+        ],
+        "identifier_namespaces": [
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "CD003"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/CD001.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CD001",
+            "normalized_identifier": "CD001",
+            "link_basis": "exact_filename_token",
+            "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+            "match_confidence": "HIGH_FOR_CODE_TOKEN",
+            "master_rom_id": "CD003",
+            "is_master_rom": "NO",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2003",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "10",
+            "source_paths": [
+              "EVIDENCE/rr roms/CD001.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 1
+      },
+      {
+        "image_id": "ROMIMG:260abb7297896ae5",
+        "decoded_rom_sha256": "260abb7297896ae582b27abba8ce9a33c9a51d4eabe844a454643316d10ac789",
+        "rom_size_bytes": 524288,
+        "cpu_tags": [
+          "SH705513N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 201,
+        "table_count": 201,
+        "unique_geometry_signatures": 24,
+        "raw_model_values": [
+          "350Z"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "2003"
+        ],
+        "raw_transmission_values": [
+          "MT"
+        ],
+        "normalized_model_year": "2003",
+        "normalized_year_status": "NORMALIZED_FOUR_DIGIT",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH"
+        ],
+        "identifier_namespaces": [
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "CD406"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/23710-CD406.bin.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CD406",
+            "normalized_identifier": "CD406",
+            "link_basis": "exact_filename_token+ecu_part_number_23710_prefix",
+            "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+            "match_confidence": "HIGH_FOR_CODE_TOKEN",
+            "master_rom_id": "CD406",
+            "is_master_rom": "YES",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2003",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "13",
+            "source_paths": [
+              "EVIDENCE/rr roms/23710-CD406.bin.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 1
+      },
+      {
+        "image_id": "ROMIMG:26865ee224e10202",
+        "decoded_rom_sha256": "26865ee224e1020290b3d932432ab6808566d6c93f1eb59b0a50e17afd3fda47",
+        "rom_size_bytes": 1048576,
+        "cpu_tags": [
+          "SH705521N",
+          "SH705821N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 234,
+        "table_count": 234,
+        "unique_geometry_signatures": 27,
+        "raw_model_values": [
+          "350Z",
+          "G35",
+          "G35/V35"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "04",
+          "2004"
+        ],
+        "raw_transmission_values": [
+          "AT",
+          "MT"
+        ],
+        "normalized_model_year": null,
+        "normalized_year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH",
+          "EXACT_CATALOGUE_CODE_VIA_ECUID",
+          "EXACT_IN_ECU_FID_INVENTORY"
+        ],
+        "identifier_namespaces": [
+          "NISSAN_FID",
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "AC40A",
+          "CE811"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1,
+          "EXACT_IN_ECU_FID_INVENTORY": 1,
+          "EXACT_CATALOGUE_CODE_VIA_ECUID": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/CE811 (Z350 2006 5ZVS8N02 SH7058).bin.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CE811",
+            "normalized_identifier": "CE811",
+            "link_basis": "exact_filename_token",
+            "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+            "match_confidence": "HIGH_FOR_CODE_TOKEN",
+            "master_rom_id": "CE811",
+            "is_master_rom": "YES",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2004",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "36",
+            "source_paths": [
+              "EVIDENCE/rr roms/CE811 (Z350 2006 5ZVS8N02 SH7058).bin.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 3
+      },
+      {
+        "image_id": "ROMIMG:345c01d9ef891f17",
+        "decoded_rom_sha256": "345c01d9ef891f171343c373c60a1455300c0d1b34e5b48046721d80dcc45307",
+        "rom_size_bytes": 524288,
+        "cpu_tags": [
+          "SH705513N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 221,
+        "table_count": 221,
+        "unique_geometry_signatures": 24,
+        "raw_model_values": [
+          "350Z"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "2003"
+        ],
+        "raw_transmission_values": [
+          "MT"
+        ],
+        "normalized_model_year": "2003",
+        "normalized_year_status": "NORMALIZED_FOUR_DIGIT",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH"
+        ],
+        "identifier_namespaces": [
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "CD008"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/cd006.bin.zip",
+          "EVIDENCE/rr roms/cd006_dump.bin.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CD006",
+            "normalized_identifier": "CD006",
+            "link_basis": "exact_filename_token",
+            "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+            "match_confidence": "HIGH_FOR_CODE_TOKEN",
+            "master_rom_id": "CD008",
+            "is_master_rom": "NO",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2003",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "11",
+            "source_paths": [
+              "EVIDENCE/rr roms/cd006.bin.zip",
+              "EVIDENCE/rr roms/cd006_dump.bin.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 1
+      },
+      {
+        "image_id": "ROMIMG:3960782cfeedffae",
+        "decoded_rom_sha256": "3960782cfeedffaeb1af293bac512a589d37e67df6df670d3594bc312a29dc7d",
+        "rom_size_bytes": 1048576,
+        "cpu_tags": [
+          "SH705521N",
+          "SH705821N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 269,
+        "table_count": 269,
+        "unique_geometry_signatures": 28,
+        "raw_model_values": [
+          "350Z",
+          "G35"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "05",
+          "2005"
+        ],
+        "raw_transmission_values": [
+          "AT",
+          "MT"
+        ],
+        "normalized_model_year": null,
+        "normalized_year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH",
+          "EXACT_CATALOGUE_CODE_VIA_ECUID",
+          "EXACT_IN_ECU_FID_INVENTORY"
+        ],
+        "identifier_namespaces": [
+          "NISSAN_FID",
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "AC80A",
+          "CF000"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1,
+          "EXACT_IN_ECU_FID_INVENTORY": 1,
+          "EXACT_CATALOGUE_CODE_VIA_ECUID": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/AC800.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "NISSAN_FID",
+            "identifier": "5ZVSUNH",
+            "normalized_identifier": "5ZVSUNH",
+            "link_basis": "exact_fid_or_ecuid",
+            "link_status": "EXACT_IN_ECU_FID_INVENTORY",
+            "match_confidence": "EXACT_IDENTIFIER",
+            "master_rom_id": "",
+            "is_master_rom": "",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "05",
+            "engine_code": "VQ35DE",
+            "transmission": "",
+            "source_line": "2340",
+            "source_paths": [
+              "EVIDENCE/rr roms/AC800.zip"
+            ]
+          },
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CF000",
+            "normalized_identifier": "CF000",
+            "link_basis": "exact_ecuid_to_catalogue_code_via_fid_inventory",
+            "link_status": "EXACT_CATALOGUE_CODE_VIA_ECUID",
+            "match_confidence": "EXACT_ECUID_CROSSWALK",
+            "master_rom_id": "CF000",
+            "is_master_rom": "YES",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2005",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "47",
+            "source_paths": [
+              "EVIDENCE/rr roms/AC800.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 3
+      },
+      {
+        "image_id": "ROMIMG:4a05815be4c0a8d3",
+        "decoded_rom_sha256": "4a05815be4c0a8d30780dd5d7828972fa319dd6c96d13a8a70d10e7ef1078a2a",
+        "rom_size_bytes": 1048576,
+        "cpu_tags": [
+          "SH705823N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 286,
+        "table_count": 286,
+        "unique_geometry_signatures": 29,
+        "raw_model_values": [
+          "350Z"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "2006"
+        ],
+        "raw_transmission_values": [
+          "MT"
+        ],
+        "normalized_model_year": "2006",
+        "normalized_year_status": "NORMALIZED_FOUR_DIGIT",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH"
+        ],
+        "identifier_namespaces": [
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "CF43A"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/cf43a.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CF43A",
+            "normalized_identifier": "CF43A",
+            "link_basis": "exact_filename_token",
+            "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+            "match_confidence": "HIGH_FOR_CODE_TOKEN",
+            "master_rom_id": "CF43A",
+            "is_master_rom": "YES",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2006",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "73",
+            "source_paths": [
+              "EVIDENCE/rr roms/cf43a.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 1
+      },
+      {
+        "image_id": "ROMIMG:5192f1440b64891b",
+        "decoded_rom_sha256": "5192f1440b64891b06a366460d81aa17c83e87c2f0d1ca073c76bf6886a6c4ac",
+        "rom_size_bytes": 1048576,
+        "cpu_tags": [
+          "SH705521N",
+          "SH705821N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 269,
+        "table_count": 269,
+        "unique_geometry_signatures": 28,
+        "raw_model_values": [
+          "350Z",
+          "G35"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "05",
+          "2005"
+        ],
+        "raw_transmission_values": [
+          "AT",
+          "MT"
+        ],
+        "normalized_model_year": null,
+        "normalized_year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH",
+          "EXACT_CATALOGUE_CODE_VIA_ECUID",
+          "EXACT_IN_ECU_FID_INVENTORY"
+        ],
+        "identifier_namespaces": [
+          "NISSAN_FID",
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "AC71A",
+          "CF000"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1,
+          "EXACT_IN_ECU_FID_INVENTORY": 1,
+          "EXACT_CATALOGUE_CODE_VIA_ECUID": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/G35-2005-Sedan-AT-23710-AC700.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "NISSAN_FID",
+            "identifier": "5ZVSUNH",
+            "normalized_identifier": "5ZVSUNH",
+            "link_basis": "exact_fid_or_ecuid",
+            "link_status": "EXACT_IN_ECU_FID_INVENTORY",
+            "match_confidence": "EXACT_IDENTIFIER",
+            "master_rom_id": "",
+            "is_master_rom": "",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "05",
+            "engine_code": "VQ35DE",
+            "transmission": "",
+            "source_line": "2340",
+            "source_paths": [
+              "EVIDENCE/rr roms/G35-2005-Sedan-AT-23710-AC700.zip"
+            ]
+          },
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CF000",
+            "normalized_identifier": "CF000",
+            "link_basis": "exact_ecuid_to_catalogue_code_via_fid_inventory",
+            "link_status": "EXACT_CATALOGUE_CODE_VIA_ECUID",
+            "match_confidence": "EXACT_ECUID_CROSSWALK",
+            "master_rom_id": "CF000",
+            "is_master_rom": "YES",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2005",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "47",
+            "source_paths": [
+              "EVIDENCE/rr roms/G35-2005-Sedan-AT-23710-AC700.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 3
+      },
+      {
+        "image_id": "ROMIMG:5a3378fa39171352",
+        "decoded_rom_sha256": "5a3378fa3917135243578b1c0df6dc2527382856e10265b87c7b44a66efe6b32",
+        "rom_size_bytes": 524288,
+        "cpu_tags": [
+          "SH705513N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 186,
+        "table_count": 186,
+        "unique_geometry_signatures": 24,
+        "raw_model_values": [
+          "350Z"
+        ],
+        "raw_engine_values": [
+          "VQ35DE",
+          "VQ35DE?"
+        ],
+        "raw_year_values": [
+          "03",
+          "2003",
+          "?"
+        ],
+        "raw_transmission_values": [
+          "AT",
+          "MT"
+        ],
+        "normalized_model_year": null,
+        "normalized_year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH",
+          "EXACT_CATALOGUE_CODE_VIA_ECUID",
+          "EXACT_IN_ECU_FID_INVENTORY"
+        ],
+        "identifier_namespaces": [
+          "NISSAN_FID",
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "CD405",
+          "CD415"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1,
+          "EXACT_IN_ECU_FID_INVENTORY": 2,
+          "EXACT_CATALOGUE_CODE_VIA_ECUID": 2
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/350Z CD405.bin.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CD405",
+            "normalized_identifier": "CD405",
+            "link_basis": "exact_filename_token",
+            "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+            "match_confidence": "HIGH_FOR_CODE_TOKEN",
+            "master_rom_id": "CD405",
+            "is_master_rom": "YES",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2003",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "12",
+            "source_paths": [
+              "EVIDENCE/rr roms/350Z CD405.bin.zip"
+            ]
+          },
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CD405",
+            "normalized_identifier": "CD405",
+            "link_basis": "exact_ecuid_to_catalogue_code_via_fid_inventory",
+            "link_status": "EXACT_CATALOGUE_CODE_VIA_ECUID",
+            "match_confidence": "EXACT_ECUID_CROSSWALK",
+            "master_rom_id": "CD405",
+            "is_master_rom": "YES",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2003",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "12",
+            "source_paths": [
+              "EVIDENCE/rr roms/350Z CD405.bin.zip"
+            ]
+          },
+          {
+            "identifier_namespace": "NISSAN_FID",
+            "identifier": "2WLGHD10",
+            "normalized_identifier": "2WLGHD10",
+            "link_basis": "exact_fid_or_ecuid",
+            "link_status": "EXACT_IN_ECU_FID_INVENTORY",
+            "match_confidence": "EXACT_IDENTIFIER",
+            "master_rom_id": "",
+            "is_master_rom": "",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "03",
+            "engine_code": "VQ35DE",
+            "transmission": "",
+            "source_line": "2333",
+            "source_paths": [
+              "EVIDENCE/rr roms/350Z CD405.bin.zip"
+            ]
+          },
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CD415",
+            "normalized_identifier": "CD415",
+            "link_basis": "exact_ecuid_to_catalogue_code_via_fid_inventory",
+            "link_status": "EXACT_CATALOGUE_CODE_VIA_ECUID",
+            "match_confidence": "EXACT_ECUID_CROSSWALK",
+            "master_rom_id": "CD415",
+            "is_master_rom": "YES",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2003",
+            "engine_code": "VQ35DE",
+            "transmission": "AT",
+            "source_line": "4",
+            "source_paths": [
+              "EVIDENCE/rr roms/350Z CD405.bin.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 5
+      },
+      {
+        "image_id": "ROMIMG:5d2f108d126ea73c",
+        "decoded_rom_sha256": "5d2f108d126ea73c6562cd3aacd6527f074cf996bba08248e6b66fdcf71c2fdc",
+        "rom_size_bytes": 1048576,
+        "cpu_tags": [
+          "SH705823N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 286,
+        "table_count": 286,
+        "unique_geometry_signatures": 29,
+        "raw_model_values": [
+          "350Z",
+          "G35"
+        ],
+        "raw_engine_values": [
+          "VQ35DE",
+          "VQ35RevUp"
+        ],
+        "raw_year_values": [
+          "06",
+          "2006"
+        ],
+        "raw_transmission_values": [
+          "MT"
+        ],
+        "normalized_model_year": null,
+        "normalized_year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_VIA_ECUID",
+          "EXACT_IN_ECU_FID_INVENTORY"
+        ],
+        "identifier_namespaces": [
+          "NISSAN_FID",
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "CF43D",
+          "CM31C"
+        ],
+        "link_status_counts": {
+          "EXACT_IN_ECU_FID_INVENTORY": 2,
+          "EXACT_CATALOGUE_CODE_VIA_ECUID": 2
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/1CM31C-20160617-121232.bin.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "NISSAN_FID",
+            "identifier": "6GI5VN6",
+            "normalized_identifier": "6GI5VN6",
+            "link_basis": "exact_fid_or_ecuid",
+            "link_status": "EXACT_IN_ECU_FID_INVENTORY",
+            "match_confidence": "EXACT_IDENTIFIER",
+            "master_rom_id": "",
+            "is_master_rom": "",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "06",
+            "engine_code": "VQ35DE",
+            "transmission": "",
+            "source_line": "2354",
+            "source_paths": [
+              "EVIDENCE/rr roms/1CM31C-20160617-121232.bin.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 4
+      },
+      {
+        "image_id": "ROMIMG:62b6c3f26b06686b",
+        "decoded_rom_sha256": "62b6c3f26b06686b0a89f124dd6b45f02e05da933ed73584e56e78590cedaae0",
+        "rom_size_bytes": 1048576,
+        "cpu_tags": [
+          "SH705823N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 286,
+        "table_count": 286,
+        "unique_geometry_signatures": 29,
+        "raw_model_values": [
+          "350Z",
+          "G35"
+        ],
+        "raw_engine_values": [
+          "VQ35DE",
+          "VQ35RevUp"
+        ],
+        "raw_year_values": [
+          "06",
+          "2006"
+        ],
+        "raw_transmission_values": [
+          "MT"
+        ],
+        "normalized_model_year": null,
+        "normalized_year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_VIA_ECUID",
+          "EXACT_IN_ECU_FID_INVENTORY"
+        ],
+        "identifier_namespaces": [
+          "NISSAN_FID",
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "CF43D",
+          "CM31C"
+        ],
+        "link_status_counts": {
+          "EXACT_IN_ECU_FID_INVENTORY": 2,
+          "EXACT_CATALOGUE_CODE_VIA_ECUID": 2
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/2006_350Z_1CF43D_1.bin.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "NISSAN_FID",
+            "identifier": "6GI5VN6",
+            "normalized_identifier": "6GI5VN6",
+            "link_basis": "exact_fid_or_ecuid",
+            "link_status": "EXACT_IN_ECU_FID_INVENTORY",
+            "match_confidence": "EXACT_IDENTIFIER",
+            "master_rom_id": "",
+            "is_master_rom": "",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "06",
+            "engine_code": "VQ35DE",
+            "transmission": "",
+            "source_line": "2354",
+            "source_paths": [
+              "EVIDENCE/rr roms/2006_350Z_1CF43D_1.bin.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 4
+      },
+      {
+        "image_id": "ROMIMG:6fb9352aedd317be",
+        "decoded_rom_sha256": "6fb9352aedd317bef18a58ce470bf2f486500339f3c8191f01c3d4ac4c6a04a0",
+        "rom_size_bytes": 1048576,
+        "cpu_tags": [
+          "SH705521N",
+          "SH705821N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 234,
+        "table_count": 234,
+        "unique_geometry_signatures": 27,
+        "raw_model_values": [
+          "350Z",
+          "G35",
+          "G35/V35"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "04",
+          "2004"
+        ],
+        "raw_transmission_values": [
+          "MT"
+        ],
+        "normalized_model_year": null,
+        "normalized_year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH",
+          "EXACT_CATALOGUE_CODE_VIA_ECUID",
+          "EXACT_IN_ECU_FID_INVENTORY"
+        ],
+        "identifier_namespaces": [
+          "NISSAN_FID",
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "AC406",
+          "CE811"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1,
+          "EXACT_IN_ECU_FID_INVENTORY": 1,
+          "EXACT_CATALOGUE_CODE_VIA_ECUID": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/CE810.bin.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CE810",
+            "normalized_identifier": "CE810",
+            "link_basis": "exact_filename_token",
+            "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+            "match_confidence": "HIGH_FOR_CODE_TOKEN",
+            "master_rom_id": "CE811",
+            "is_master_rom": "NO",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2004",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "36",
+            "source_paths": [
+              "EVIDENCE/rr roms/CE810.bin.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 3
+      },
+      {
+        "image_id": "ROMIMG:73a287867434c450",
+        "decoded_rom_sha256": "73a287867434c4504de747e83f283b563dddd7fbd1f1328acc1342ba75b5c732",
+        "rom_size_bytes": 524288,
+        "cpu_tags": [
+          "SH705513N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 221,
+        "table_count": 221,
+        "unique_geometry_signatures": 24,
+        "raw_model_values": [
+          "350Z"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "2003"
+        ],
+        "raw_transmission_values": [
+          "MT"
+        ],
+        "normalized_model_year": "2003",
+        "normalized_year_status": "NORMALIZED_FOUR_DIGIT",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH"
+        ],
+        "identifier_namespaces": [
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "CD008"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/28.03.21 CD008 Stock.bin"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CD008",
+            "normalized_identifier": "CD008",
+            "link_basis": "exact_filename_token",
+            "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+            "match_confidence": "HIGH_FOR_CODE_TOKEN",
+            "master_rom_id": "CD008",
+            "is_master_rom": "YES",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2003",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "11",
+            "source_paths": [
+              "EVIDENCE/rr roms/28.03.21 CD008 Stock.bin"
+            ]
+          }
+        ],
+        "n_exact_links": 1
+      },
+      {
+        "image_id": "ROMIMG:c3bb35ee6bf1d4e3",
+        "decoded_rom_sha256": "c3bb35ee6bf1d4e3fbeb75f257277024cc2da0303d328016d80e8c643b07abb0",
+        "rom_size_bytes": 1048576,
+        "cpu_tags": [
+          "SH705521N",
+          "SH705821N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 269,
+        "table_count": 269,
+        "unique_geometry_signatures": 28,
+        "raw_model_values": [
+          "350Z"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "05",
+          "2004",
+          "2005"
+        ],
+        "raw_transmission_values": [
+          "AT",
+          "MT"
+        ],
+        "normalized_model_year": null,
+        "normalized_year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH",
+          "EXACT_CATALOGUE_CODE_VIA_ECUID",
+          "EXACT_IN_ECU_FID_INVENTORY"
+        ],
+        "identifier_namespaces": [
+          "NISSAN_FID",
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "CF020",
+          "CF065"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1,
+          "EXACT_IN_ECU_FID_INVENTORY": 1,
+          "EXACT_CATALOGUE_CODE_VIA_ECUID": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/CF020 Stock.bin"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CF020",
+            "normalized_identifier": "CF020",
+            "link_basis": "exact_filename_token",
+            "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+            "match_confidence": "HIGH_FOR_CODE_TOKEN",
+            "master_rom_id": "CF020",
+            "is_master_rom": "YES",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2004",
+            "engine_code": "VQ35DE",
+            "transmission": "AT",
+            "source_line": "29",
+            "source_paths": [
+              "EVIDENCE/rr roms/CF020 Stock.bin"
+            ]
+          },
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CF065",
+            "normalized_identifier": "CF065",
+            "link_basis": "exact_ecuid_to_catalogue_code_via_fid_inventory",
+            "link_status": "EXACT_CATALOGUE_CODE_VIA_ECUID",
+            "match_confidence": "EXACT_ECUID_CROSSWALK",
+            "master_rom_id": "CF065",
+            "is_master_rom": "YES",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2005",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "51",
+            "source_paths": [
+              "EVIDENCE/rr roms/CF020 Stock.bin"
+            ]
+          }
+        ],
+        "n_exact_links": 3
+      },
+      {
+        "image_id": "ROMIMG:c4337bcd3ffc4e6e",
+        "decoded_rom_sha256": "c4337bcd3ffc4e6e7c988279da5a816c001b66cb1aca7497cf109e23efdca862",
+        "rom_size_bytes": 524288,
+        "cpu_tags": [
+          "SH705513N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 221,
+        "table_count": 221,
+        "unique_geometry_signatures": 24,
+        "raw_model_values": [
+          "350Z",
+          "350Z Z33"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "03",
+          "2003"
+        ],
+        "raw_transmission_values": [
+          "MT"
+        ],
+        "normalized_model_year": null,
+        "normalized_year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_VIA_ECUID",
+          "EXACT_IN_ECU_FID_INVENTORY"
+        ],
+        "identifier_namespaces": [
+          "NISSAN_FID",
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "CD003"
+        ],
+        "link_status_counts": {
+          "EXACT_IN_ECU_FID_INVENTORY": 1,
+          "EXACT_CATALOGUE_CODE_VIA_ECUID": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/1CD007.bin.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CD002",
+            "normalized_identifier": "CD002",
+            "link_basis": "exact_ecuid_to_catalogue_code_via_fid_inventory",
+            "link_status": "EXACT_CATALOGUE_CODE_VIA_ECUID",
+            "match_confidence": "EXACT_ECUID_CROSSWALK",
+            "master_rom_id": "CD003",
+            "is_master_rom": "NO",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2003",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "10",
+            "source_paths": [
+              "EVIDENCE/rr roms/1CD007.bin.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 2
+      },
+      {
+        "image_id": "ROMIMG:ddd74f6bcb982979",
+        "decoded_rom_sha256": "ddd74f6bcb982979d698fbd14aa11a04654f0a968fca6c2588da44013c4f865a",
+        "rom_size_bytes": 1048576,
+        "cpu_tags": [
+          "SH705521N",
+          "SH705821N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 269,
+        "table_count": 269,
+        "unique_geometry_signatures": 28,
+        "raw_model_values": [
+          "350Z"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "05",
+          "2005"
+        ],
+        "raw_transmission_values": [
+          "MT"
+        ],
+        "normalized_model_year": null,
+        "normalized_year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_VIA_ECUID",
+          "EXACT_IN_ECU_FID_INVENTORY"
+        ],
+        "identifier_namespaces": [
+          "NISSAN_FID",
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "CF000"
+        ],
+        "link_status_counts": {
+          "EXACT_IN_ECU_FID_INVENTORY": 1,
+          "EXACT_CATALOGUE_CODE_VIA_ECUID": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/2005_350Z_1CF000.bin.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "NISSAN_FID",
+            "identifier": "5ZVSUNH",
+            "normalized_identifier": "5ZVSUNH",
+            "link_basis": "exact_fid_or_ecuid",
+            "link_status": "EXACT_IN_ECU_FID_INVENTORY",
+            "match_confidence": "EXACT_IDENTIFIER",
+            "master_rom_id": "",
+            "is_master_rom": "",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "05",
+            "engine_code": "VQ35DE",
+            "transmission": "",
+            "source_line": "2340",
+            "source_paths": [
+              "EVIDENCE/rr roms/2005_350Z_1CF000.bin.zip"
+            ]
+          },
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CF000",
+            "normalized_identifier": "CF000",
+            "link_basis": "exact_ecuid_to_catalogue_code_via_fid_inventory",
+            "link_status": "EXACT_CATALOGUE_CODE_VIA_ECUID",
+            "match_confidence": "EXACT_ECUID_CROSSWALK",
+            "master_rom_id": "CF000",
+            "is_master_rom": "YES",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2005",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "47",
+            "source_paths": [
+              "EVIDENCE/rr roms/2005_350Z_1CF000.bin.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 2
+      },
+      {
+        "image_id": "ROMIMG:e9d3382d4222d985",
+        "decoded_rom_sha256": "e9d3382d4222d9850e0213f016c711cd093029ca29321016a685be3d0e3b975e",
+        "rom_size_bytes": 1048576,
+        "cpu_tags": [
+          "SH705521N",
+          "SH705821N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 269,
+        "table_count": 269,
+        "unique_geometry_signatures": 28,
+        "raw_model_values": [
+          "350Z"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "05",
+          "2005"
+        ],
+        "raw_transmission_values": [
+          "MT"
+        ],
+        "normalized_model_year": null,
+        "normalized_year_status": "UNRESOLVED_CONFLICTING_SOURCES",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH",
+          "EXACT_CATALOGUE_CODE_VIA_ECUID",
+          "EXACT_IN_ECU_FID_INVENTORY"
+        ],
+        "identifier_namespaces": [
+          "NISSAN_FID",
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "CF000",
+          "CF100"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1,
+          "EXACT_IN_ECU_FID_INVENTORY": 1,
+          "EXACT_CATALOGUE_CODE_VIA_ECUID": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/CF100.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CF100",
+            "normalized_identifier": "CF100",
+            "link_basis": "exact_filename_token",
+            "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+            "match_confidence": "HIGH_FOR_CODE_TOKEN",
+            "master_rom_id": "CF100",
+            "is_master_rom": "YES",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2005",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "52",
+            "source_paths": [
+              "EVIDENCE/rr roms/CF100.zip"
+            ]
+          },
+          {
+            "identifier_namespace": "NISSAN_FID",
+            "identifier": "5ZVSUNH",
+            "normalized_identifier": "5ZVSUNH",
+            "link_basis": "exact_fid_or_ecuid",
+            "link_status": "EXACT_IN_ECU_FID_INVENTORY",
+            "match_confidence": "EXACT_IDENTIFIER",
+            "master_rom_id": "",
+            "is_master_rom": "",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "05",
+            "engine_code": "VQ35DE",
+            "transmission": "",
+            "source_line": "2340",
+            "source_paths": [
+              "EVIDENCE/rr roms/CF100.zip"
+            ]
+          },
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CF000",
+            "normalized_identifier": "CF000",
+            "link_basis": "exact_ecuid_to_catalogue_code_via_fid_inventory",
+            "link_status": "EXACT_CATALOGUE_CODE_VIA_ECUID",
+            "match_confidence": "EXACT_ECUID_CROSSWALK",
+            "master_rom_id": "CF000",
+            "is_master_rom": "YES",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2005",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "47",
+            "source_paths": [
+              "EVIDENCE/rr roms/CF100.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 3
+      },
+      {
+        "image_id": "ROMIMG:f77485d3ecc9dbfd",
+        "decoded_rom_sha256": "f77485d3ecc9dbfded8190450efa71d7235632245b0832d9b3040cf9b4c7ffe5",
+        "rom_size_bytes": 524288,
+        "cpu_tags": [
+          "SH705513N"
+        ],
+        "profile_basis": "FULL_GEOMETRY",
+        "structural_observation_count": 230,
+        "table_count": 230,
+        "unique_geometry_signatures": 26,
+        "raw_model_values": [
+          "350Z"
+        ],
+        "raw_engine_values": [
+          "VQ35DE"
+        ],
+        "raw_year_values": [
+          "2003"
+        ],
+        "raw_transmission_values": [
+          "MT"
+        ],
+        "normalized_model_year": "2003",
+        "normalized_year_status": "NORMALIZED_FOUR_DIGIT",
+        "metadata_basis": [
+          "EXACT_CATALOGUE_CODE_MATCH"
+        ],
+        "identifier_namespaces": [
+          "UPREV_ROM_CODE"
+        ],
+        "master_rom_ids": [
+          "CD700"
+        ],
+        "link_status_counts": {
+          "EXACT_CATALOGUE_CODE_MATCH": 1
+        },
+        "source_paths": [
+          "EVIDENCE/rr roms/350z_cd700_2003.bin.zip"
+        ],
+        "exact_source_rows": [
+          {
+            "identifier_namespace": "UPREV_ROM_CODE",
+            "identifier": "CD700",
+            "normalized_identifier": "CD700",
+            "link_basis": "exact_filename_token",
+            "link_status": "EXACT_CATALOGUE_CODE_MATCH",
+            "match_confidence": "HIGH_FOR_CODE_TOKEN",
+            "master_rom_id": "CD700",
+            "is_master_rom": "YES",
+            "model": "350Z",
+            "make": "Nissan",
+            "vehicle_year_raw": "2003",
+            "engine_code": "VQ35DE",
+            "transmission": "MT",
+            "source_line": "15",
+            "source_paths": [
+              "EVIDENCE/rr roms/350z_cd700_2003.bin.zip"
+            ]
+          }
+        ],
+        "n_exact_links": 1
+      }
+    ]
+  },
+  "excluded_cohorts": [
+    {
+      "model": "Sentra",
+      "engine_code": "QR25DE",
+      "reason": "Only 4 full-geometry images; 3 clean normalized years but no independent XML/A2L source documents (0 independent docs)."
+    },
+    {
+      "model": "Maxima",
+      "engine_code": "VQ35DE",
+      "reason": "5 full-geometry images, 2 clean normalized years (2004,2006); only 1 independent XML doc."
+    },
+    {
+      "model": "Armada",
+      "engine_code": "VK56DE",
+      "reason": "2 full-geometry images, 2 clean years; too few images."
+    },
+    {
+      "model": "G37",
+      "engine_code": "VQ37VHR",
+      "reason": "VQ37VHR is a different engine family; not selected for this VQ35DE evolution cohort."
+    },
+    {
+      "model": "350Z+G35 merged",
+      "engine_code": "VQ35DE",
+      "reason": "Rejected: models distinct (coupe vs sedan); merging violates no-model-alias-merge rule. Kept as separate cohorts."
+    }
+  ],
+  "notes": {
+    "no_chronology_claim": "Normalized years are attributed source metadata, not proven production chronology. No causation or evolution ordering claimed.",
+    "no_matcher_run": "No table matcher run over the 541 full-geometry images. Only selected cohort image IDs provided for downstream matcher use.",
+    "year_conflicts": "Images with multiple raw year strings (e.g. 03 and 2003) flagged UNRESOLVED_CONFLICTING_SOURCES and excluded from normalized-year counts; raw values preserved.",
+    "source_independence": "Independent XML/A2L documents listed per cohort are those whose linked_rom_ids reference a container basename of a selected image. Near-duplicate/copied/inherited docs excluded."
+  }
+}

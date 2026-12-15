@@ -1,0 +1,423 @@
+{
+  "schema": "wo70136-cohort-aggregates-v1",
+  "work_order": "WO70136",
+  "generated": "2026-12-03",
+  "supersedes": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/PROFILED_DONOR_VERSA_MATCHES_2026-12-02.json#cohort_evaluation (historical record preserved; NOT overwritten)",
+  "target_rom_decoded_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "total_unmapped_targets": 167,
+  "source_tsv": {
+    "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/PROFILED_DONOR_VERSA_MATCHES_2026-12-02.tsv",
+    "sha256": "bd7dd23c357f5f83034e632935ed522440a3dbfab5ed870e76a6b66bab7f2d91",
+    "data_rows": 2431
+  },
+  "count_semantics": {
+    "exact_table_and_axes": "one row per donor table with exact payload + compatible geometry + identical axes",
+    "exact_table_incomplete_axes": "one row per donor table with exact payload + compatible geometry but changed/unavailable axis evidence",
+    "geometry_or_representation_conflict": "one row per donor table with payload or geometry conflict",
+    "distinct_unmapped_targets": "distinct target_address_hex covered by any row for the member(s); union across members",
+    "additivity": "exact + incomplete + geometry + no_match = target_rows; distinct targets is NOT additive"
+  },
+  "checkpoints": [
+    {
+      "cohort": "EE310",
+      "expected_exact_table_and_axes": 105,
+      "expected_exact_table_incomplete_axes": 6,
+      "expected_distinct_unmapped_targets": 91,
+      "computed_exact_table_and_axes": 105,
+      "computed_exact_table_incomplete_axes": 6,
+      "computed_distinct_unmapped_targets": 91,
+      "status": "REPRODUCED"
+    },
+    {
+      "cohort": "EM62B",
+      "expected_exact_table_and_axes": 41,
+      "expected_exact_table_incomplete_axes": 6,
+      "expected_distinct_unmapped_targets": 37,
+      "computed_exact_table_and_axes": 41,
+      "computed_exact_table_incomplete_axes": 6,
+      "computed_distinct_unmapped_targets": 37,
+      "status": "REPRODUCED"
+    },
+    {
+      "cohort": "Qashqai",
+      "expected_exact_table_and_axes": 74,
+      "expected_exact_table_incomplete_axes": 10,
+      "expected_distinct_unmapped_targets": 67,
+      "computed_exact_table_and_axes": 74,
+      "computed_exact_table_incomplete_axes": 10,
+      "computed_distinct_unmapped_targets": 67,
+      "status": "REPRODUCED"
+    },
+    {
+      "cohort": "CF48D",
+      "expected_exact_table_and_axes": 37,
+      "expected_exact_table_incomplete_axes": 3,
+      "expected_distinct_unmapped_targets": 32,
+      "computed_exact_table_and_axes": 37,
+      "computed_exact_table_incomplete_axes": 3,
+      "computed_distinct_unmapped_targets": 32,
+      "status": "REPRODUCED"
+    },
+    {
+      "cohort": "Juke",
+      "expected_exact_table_and_axes": 57,
+      "expected_exact_table_incomplete_axes": 6,
+      "expected_distinct_unmapped_targets": 39,
+      "computed_exact_table_and_axes": 57,
+      "computed_exact_table_incomplete_axes": 6,
+      "computed_distinct_unmapped_targets": 39,
+      "status": "REPRODUCED"
+    },
+    {
+      "cohort": "2JCSXKDF",
+      "expected_exact_table_and_axes": 156,
+      "expected_exact_table_incomplete_axes": 10,
+      "expected_distinct_unmapped_targets": 65,
+      "computed_exact_table_and_axes": 156,
+      "computed_exact_table_incomplete_axes": 10,
+      "computed_distinct_unmapped_targets": 65,
+      "status": "REPRODUCED"
+    }
+  ],
+  "cohorts": [
+    {
+      "cohort": "EE310",
+      "cohort_label": "23710-EE310 / 4CMC2LPDA",
+      "member_set_definition": "single full-SHA member 680be19d... (TSV donor_part_number 23710-EE310-07-C11-MR18DE-MT)",
+      "member_count": 1,
+      "members": [
+        {
+          "donor_decoded_sha256": "680be19d3483c0d6b338ee7c2f7f9ee176f75469a1393721c74142ab4daa110f",
+          "donor_short_sha12": "680be19d3483",
+          "donor_part_number": "23710-EE310-07-C11-MR18DE-MT",
+          "donor_fid": "",
+          "donor_cpu": "",
+          "donor_application": "",
+          "donor_source_path": "",
+          "exact_table_and_axes": 105,
+          "exact_table_incomplete_axes": 6,
+          "geometry_or_representation_conflict": 0,
+          "no_match": 0,
+          "distinct_unmapped_targets": 91,
+          "target_rows": 111
+        }
+      ],
+      "aggregate": {
+        "exact_table_and_axes": 105,
+        "exact_table_incomplete_axes": 6,
+        "geometry_or_representation_conflict": 0,
+        "no_match": 0,
+        "distinct_unmapped_targets": 91,
+        "target_rows": 111
+      },
+      "previous_published_values": {
+        "exact_table_and_axes": 0,
+        "exact_table_incomplete_axes": 0,
+        "geometry_or_representation_conflict": 0,
+        "code_shape_match_count": 0,
+        "distinct_unmapped_targets": 0
+      },
+      "correction_delta": {
+        "exact_table_and_axes": 105,
+        "exact_table_incomplete_axes": 6,
+        "geometry_or_representation_conflict": 0,
+        "distinct_unmapped_targets": 91
+      },
+      "checkpoint": {
+        "expected_exact_table_and_axes": 105,
+        "expected_exact_table_incomplete_axes": 6,
+        "expected_distinct_unmapped_targets": 91,
+        "computed_exact_table_and_axes": 105,
+        "computed_exact_table_incomplete_axes": 6,
+        "computed_distinct_unmapped_targets": 91,
+        "status": "REPRODUCED"
+      },
+      "count_semantics": "exact/incomplete/geometry/no_match are row counts over the donor's matched target rows; distinct_unmapped_targets is the union of target_address_hex across all member rows and is not the sum of member distinct counts. The three columns are not additive."
+    },
+    {
+      "cohort": "EM62B",
+      "cohort_label": "EM62B / 1CMC7QPD401",
+      "member_set_definition": "single full-SHA member 67af622b... (TSV donor_part_number unknown_EM62B_SH7055)",
+      "member_count": 1,
+      "members": [
+        {
+          "donor_decoded_sha256": "67af622b358cbac25f9c8a4fd5fbcb9a04b37c98fe110dfe8f111450f2636495",
+          "donor_short_sha12": "67af622b358c",
+          "donor_part_number": "unknown_EM62B_SH7055",
+          "donor_fid": "",
+          "donor_cpu": "",
+          "donor_application": "",
+          "donor_source_path": "",
+          "exact_table_and_axes": 41,
+          "exact_table_incomplete_axes": 6,
+          "geometry_or_representation_conflict": 0,
+          "no_match": 0,
+          "distinct_unmapped_targets": 37,
+          "target_rows": 47
+        }
+      ],
+      "aggregate": {
+        "exact_table_and_axes": 41,
+        "exact_table_incomplete_axes": 6,
+        "geometry_or_representation_conflict": 0,
+        "no_match": 0,
+        "distinct_unmapped_targets": 37,
+        "target_rows": 47
+      },
+      "previous_published_values": {
+        "exact_table_and_axes": 0,
+        "exact_table_incomplete_axes": 0,
+        "geometry_or_representation_conflict": 0,
+        "code_shape_match_count": 0,
+        "distinct_unmapped_targets": 0
+      },
+      "correction_delta": {
+        "exact_table_and_axes": 41,
+        "exact_table_incomplete_axes": 6,
+        "geometry_or_representation_conflict": 0,
+        "distinct_unmapped_targets": 37
+      },
+      "checkpoint": {
+        "expected_exact_table_and_axes": 41,
+        "expected_exact_table_incomplete_axes": 6,
+        "expected_distinct_unmapped_targets": 37,
+        "computed_exact_table_and_axes": 41,
+        "computed_exact_table_incomplete_axes": 6,
+        "computed_distinct_unmapped_targets": 37,
+        "status": "REPRODUCED"
+      },
+      "count_semantics": "exact/incomplete/geometry/no_match are row counts over the donor's matched target rows; distinct_unmapped_targets is the union of target_address_hex across all member rows and is not the sum of member distinct counts. The three columns are not additive."
+    },
+    {
+      "cohort": "Qashqai",
+      "cohort_label": "Qashqai / 1TRKH1HN6",
+      "member_set_definition": "single full-SHA member 6c807348... (TSV donor_part_number Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR)",
+      "member_count": 1,
+      "members": [
+        {
+          "donor_decoded_sha256": "6c8073482993f55cb9821b94be08b95cd8d2a53243db79c018ced6b61f8448d2",
+          "donor_short_sha12": "6c8073482993",
+          "donor_part_number": "Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR",
+          "donor_fid": "",
+          "donor_cpu": "",
+          "donor_application": "",
+          "donor_source_path": "",
+          "exact_table_and_axes": 74,
+          "exact_table_incomplete_axes": 10,
+          "geometry_or_representation_conflict": 4,
+          "no_match": 0,
+          "distinct_unmapped_targets": 67,
+          "target_rows": 88
+        }
+      ],
+      "aggregate": {
+        "exact_table_and_axes": 74,
+        "exact_table_incomplete_axes": 10,
+        "geometry_or_representation_conflict": 4,
+        "no_match": 0,
+        "distinct_unmapped_targets": 67,
+        "target_rows": 88
+      },
+      "previous_published_values": {
+        "exact_table_and_axes": 0,
+        "exact_table_incomplete_axes": 0,
+        "geometry_or_representation_conflict": 0,
+        "code_shape_match_count": 0,
+        "distinct_unmapped_targets": 0
+      },
+      "correction_delta": {
+        "exact_table_and_axes": 74,
+        "exact_table_incomplete_axes": 10,
+        "geometry_or_representation_conflict": 4,
+        "distinct_unmapped_targets": 67
+      },
+      "checkpoint": {
+        "expected_exact_table_and_axes": 74,
+        "expected_exact_table_incomplete_axes": 10,
+        "expected_distinct_unmapped_targets": 67,
+        "computed_exact_table_and_axes": 74,
+        "computed_exact_table_incomplete_axes": 10,
+        "computed_distinct_unmapped_targets": 67,
+        "status": "REPRODUCED"
+      },
+      "count_semantics": "exact/incomplete/geometry/no_match are row counts over the donor's matched target rows; distinct_unmapped_targets is the union of target_address_hex across all member rows and is not the sum of member distinct counts. The three columns are not additive."
+    },
+    {
+      "cohort": "CF48D",
+      "cohort_label": "CF48D / 6ZV5UN11",
+      "member_set_definition": "single full-SHA member fceae3e6... (TSV donor_part_number CF48D)",
+      "member_count": 1,
+      "members": [
+        {
+          "donor_decoded_sha256": "fceae3e61f6517b1eb287c4938984498bfa5164688c3985d98baeeaaf52b04f1",
+          "donor_short_sha12": "fceae3e61f65",
+          "donor_part_number": "CF48D",
+          "donor_fid": "",
+          "donor_cpu": "",
+          "donor_application": "",
+          "donor_source_path": "",
+          "exact_table_and_axes": 37,
+          "exact_table_incomplete_axes": 3,
+          "geometry_or_representation_conflict": 0,
+          "no_match": 0,
+          "distinct_unmapped_targets": 32,
+          "target_rows": 40
+        }
+      ],
+      "aggregate": {
+        "exact_table_and_axes": 37,
+        "exact_table_incomplete_axes": 3,
+        "geometry_or_representation_conflict": 0,
+        "no_match": 0,
+        "distinct_unmapped_targets": 32,
+        "target_rows": 40
+      },
+      "previous_published_values": {
+        "exact_table_and_axes": 0,
+        "exact_table_incomplete_axes": 0,
+        "geometry_or_representation_conflict": 0,
+        "code_shape_match_count": 0,
+        "distinct_unmapped_targets": 0
+      },
+      "correction_delta": {
+        "exact_table_and_axes": 37,
+        "exact_table_incomplete_axes": 3,
+        "geometry_or_representation_conflict": 0,
+        "distinct_unmapped_targets": 32
+      },
+      "checkpoint": {
+        "expected_exact_table_and_axes": 37,
+        "expected_exact_table_incomplete_axes": 3,
+        "expected_distinct_unmapped_targets": 32,
+        "computed_exact_table_and_axes": 37,
+        "computed_exact_table_incomplete_axes": 3,
+        "computed_distinct_unmapped_targets": 32,
+        "status": "REPRODUCED"
+      },
+      "count_semantics": "exact/incomplete/geometry/no_match are row counts over the donor's matched target rows; distinct_unmapped_targets is the union of target_address_hex across all member rows and is not the sum of member distinct counts. The three columns are not additive."
+    },
+    {
+      "cohort": "Juke",
+      "cohort_label": "Juke / 0KHDCFDZ7",
+      "member_set_definition": "single full-SHA member 4bcde3a7... (TSV donor_part_number DKP_Nissan_Juke_Nissmo_RS_1.6_DIG-T__R4_1TV1B__Original)",
+      "member_count": 1,
+      "members": [
+        {
+          "donor_decoded_sha256": "4bcde3a7cab646917509beea312aa15eedfb23a59e1e5c43526eae9b0fa3fba0",
+          "donor_short_sha12": "4bcde3a7cab6",
+          "donor_part_number": "DKP_Nissan_Juke_Nissmo_RS_1.6_DIG-T__R4_1TV1B__Original",
+          "donor_fid": "",
+          "donor_cpu": "",
+          "donor_application": "",
+          "donor_source_path": "",
+          "exact_table_and_axes": 57,
+          "exact_table_incomplete_axes": 6,
+          "geometry_or_representation_conflict": 4,
+          "no_match": 0,
+          "distinct_unmapped_targets": 39,
+          "target_rows": 67
+        }
+      ],
+      "aggregate": {
+        "exact_table_and_axes": 57,
+        "exact_table_incomplete_axes": 6,
+        "geometry_or_representation_conflict": 4,
+        "no_match": 0,
+        "distinct_unmapped_targets": 39,
+        "target_rows": 67
+      },
+      "previous_published_values": {
+        "exact_table_and_axes": 0,
+        "exact_table_incomplete_axes": 0,
+        "geometry_or_representation_conflict": 0,
+        "code_shape_match_count": 0,
+        "distinct_unmapped_targets": 0
+      },
+      "correction_delta": {
+        "exact_table_and_axes": 57,
+        "exact_table_incomplete_axes": 6,
+        "geometry_or_representation_conflict": 4,
+        "distinct_unmapped_targets": 39
+      },
+      "checkpoint": {
+        "expected_exact_table_and_axes": 57,
+        "expected_exact_table_incomplete_axes": 6,
+        "expected_distinct_unmapped_targets": 39,
+        "computed_exact_table_and_axes": 57,
+        "computed_exact_table_incomplete_axes": 6,
+        "computed_distinct_unmapped_targets": 39,
+        "status": "REPRODUCED"
+      },
+      "count_semantics": "exact/incomplete/geometry/no_match are row counts over the donor's matched target rows; distinct_unmapped_targets is the union of target_address_hex across all member rows and is not the sum of member distinct counts. The three columns are not additive."
+    },
+    {
+      "cohort": "2JCSXKDF",
+      "cohort_label": "2JCSXKDF combined (237101FB1D, 237101FB2D)",
+      "member_set_definition": "combined defined member set = the two 2JCSXKDF FID donors 237101FB1D + 237101FB2D; computed from the member set, not by summing unrelated cohort rows",
+      "member_count": 2,
+      "members": [
+        {
+          "donor_decoded_sha256": "017ce6492800fa39c043fb98045e4e0fb24ba437845f0435b9bbc29c33d88dc0",
+          "donor_short_sha12": "017ce6492800",
+          "donor_part_number": "237101FB1D",
+          "donor_fid": "2JCSXKDF",
+          "donor_cpu": "SH705828N",
+          "donor_application": "",
+          "donor_source_path": "237101FB1D.dat;base_table_set:DAT:017ce6492800fa39",
+          "exact_table_and_axes": 78,
+          "exact_table_incomplete_axes": 5,
+          "geometry_or_representation_conflict": 1,
+          "no_match": 0,
+          "distinct_unmapped_targets": 65,
+          "target_rows": 84
+        },
+        {
+          "donor_decoded_sha256": "6bba39f09de218e8f419aa727c32f1d8d6d3bf3b8cf9223437b4dff8739d4f6d",
+          "donor_short_sha12": "6bba39f09de2",
+          "donor_part_number": "237101FB2D",
+          "donor_fid": "2JCSXKDF",
+          "donor_cpu": "SH705828N",
+          "donor_application": "",
+          "donor_source_path": "237101FB2D.dat;base_table_set:DAT:6bba39f09de218e8",
+          "exact_table_and_axes": 78,
+          "exact_table_incomplete_axes": 5,
+          "geometry_or_representation_conflict": 1,
+          "no_match": 0,
+          "distinct_unmapped_targets": 65,
+          "target_rows": 84
+        }
+      ],
+      "aggregate": {
+        "exact_table_and_axes": 156,
+        "exact_table_incomplete_axes": 10,
+        "geometry_or_representation_conflict": 2,
+        "no_match": 0,
+        "distinct_unmapped_targets": 65,
+        "target_rows": 168
+      },
+      "previous_published_values": {
+        "exact_table_and_axes": 0,
+        "exact_table_incomplete_axes": 0,
+        "geometry_or_representation_conflict": 0,
+        "code_shape_match_count": 0,
+        "distinct_unmapped_targets": 0
+      },
+      "correction_delta": {
+        "exact_table_and_axes": 156,
+        "exact_table_incomplete_axes": 10,
+        "geometry_or_representation_conflict": 2,
+        "distinct_unmapped_targets": 65
+      },
+      "checkpoint": {
+        "expected_exact_table_and_axes": 156,
+        "expected_exact_table_incomplete_axes": 10,
+        "expected_distinct_unmapped_targets": 65,
+        "computed_exact_table_and_axes": 156,
+        "computed_exact_table_incomplete_axes": 10,
+        "computed_distinct_unmapped_targets": 65,
+        "status": "REPRODUCED"
+      },
+      "count_semantics": "exact/incomplete/geometry/no_match are row counts over the donor's matched target rows; distinct_unmapped_targets is the union of target_address_hex across all member rows and is not the sum of member distinct counts. The three columns are not additive."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "observation_id": "UO05",
+  "call_pc": "0x4734C",
+  "helper_ea": "0x22CB8",
+  "helper_kind": "3D_AXIS",
+  "call_form": "indirect_jsr",
+  "routine": "loc_472DC",
+  "chain_variant": "3-read",
+  "reachable_in_pinned_build": true,
+  "pointer_setup": {
+    "r14_source": "pool_slot_0x475AC_value_0x9B2E_overridden_by_selector_to_0x9C2E",
+    "selector_gate": "FFFF1D7D_bit7=1_r4_default=0x9DAE_r4_override=0x9C2E",
+    "second_query": "constant_0xFF",
+    "axis_provenance": "GBR=0x0E4AC_absolute_literal_at_0x472EE-0x472F0",
+    "r5_axis": "GBR+0x10=0x0E4BC"
+  },
+  "bounded_path": [
+    {"pc": "0x47300", "op": "mov.b @(0,gbr),r0", "operand": "FFFF1D7D"},
+    {"pc": "0x47302", "op": "tst #h'80,r0", "branch": "bf loc_47308 else r14=0x9C2E"},
+    {"pc": "0x4731E", "op": "cmp/gt r7,r5", "branch": "bt loc_4738E else C>0x78"},
+    {"pc": "0x47324", "op": "r2=0x9C2E", "note": "C>0x78 branch"},
+    {"pc": "0x47326", "op": "tst r6,r6", "branch": "bt/s loc_47370 bit5=0"},
+    {"pc": "0x4732E", "op": "tst.b #2,@(r0,gbr)", "operand": "ROM_0x8CD1_bit1"},
+    {"pc": "0x47330", "op": "bt loc_47370", "branch": "bit1=0"},
+    {"pc": "0x47332", "op": "3-read_chain_entry", "target": "0x9C2E"},
+    {"pc": "0x47342", "op": "add #h'10,r5", "note": "r5=0x0E4BC_Y_axis"},
+    {"pc": "0x47344", "op": "stc gbr,r6", "note": "r6=0x0E4AC_X_axis"},
+    {"pc": "0x4734A", "op": "mov.w @(0x16,r11),r7", "operand": "UWORD_0xFFFF85B2"},
+    {"pc": "0x4734C", "op": "jsr @r12", "helper": "0x22CB8", "map_pointer": "r14=0x9C2E"}
+  ],
+  "resolution": {
+    "classification": "resolved_ROM_table",
+    "linked_candidate": "0x09C2E",
+    "extent_hex": "0x200",
+    "consumer": "sub_22CB8_first_result_stored_at_0xFFFF1324_byte",
+    "stop_reason": "none_resolved_at_bounded_path_terminal"
+  },
+  "evidence_anchor": "CONTROL/WO70084.md:117,134,164; EVIDENCE/EL19A_IGNITION_FAMILY/map_pointer_selector_register_v1.tsv",
+  "hash_pinned_rom": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+}

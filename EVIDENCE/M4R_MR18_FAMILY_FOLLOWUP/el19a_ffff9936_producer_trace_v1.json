@@ -1,0 +1,170 @@
+{
+  "schema": "el19a.ram_producer_trace",
+  "schema_version": "1.0.0",
+  "trace_id": "EL19A_FFFF9936_PRODUCER_TRACE_V1",
+  "status": "COMPLETE_RECORD_ONLY",
+  "trace_date": "2026-12-04",
+  "target": {
+    "address": "0xFFFF9936",
+    "width_bits": 16,
+    "access_type": "UWORD",
+    "formula": "U16((2*U16[0xFFFF2CAE]) - S16[0xFFFFB2E4])",
+    "physical_meaning": null,
+    "units": null
+  },
+  "companion_output": {
+    "address": "0xFFFF9938",
+    "width_bits": 16,
+    "formula": "U16(2*U16[0xFFFF2CAE])",
+    "store_pc": "0x00064BF8"
+  },
+  "source_pins": {
+    "repository": "ihatealladvertising/EL19A-",
+    "ref": "main",
+    "target_rom": {
+      "path": "VERSA f501.bin",
+      "size_bytes": 1048576,
+      "md5": "46991697c502052752a2cabcb84c9e27",
+      "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+    },
+    "annotated_listing": {
+      "filename": "EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst",
+      "size_bytes": 27045080,
+      "md5": "99635224d16ab7705445e27bf233e549",
+      "sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549"
+    },
+    "validation": {
+      "compared_rom_interval_start": "0x00064BDC",
+      "compared_rom_interval_end_exclusive": "0x00064C06",
+      "listing_emitted_byte_mismatches": 0,
+      "rom_and_listing_independently_materialized": true
+    },
+    "parent_trace": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/EL19A_FFFF10FC_PRODUCER_TRACE_V1.md"
+  },
+  "helper": {
+    "name": "sub_64BE6",
+    "entry_pc": "0x00064BE6",
+    "saves_and_restores_gbr": true,
+    "base_register_setup": {
+      "pc_load": "0x00064BE8",
+      "opcode_bytes": "90 60",
+      "loaded_word": "0x9916",
+      "pc_set": "0x00064BEA",
+      "opcode_bytes_set": "40 1E",
+      "effective_gbr": "0xFFFF9916"
+    },
+    "input_operands": [
+      {
+        "address": "0xFFFF2CAE",
+        "base_register": "R6=0xFFFF2CAC",
+        "displacement_bytes": 2,
+        "load_pc": "0x00064BF0",
+        "opcode_bytes": "85 61",
+        "load_semantics": "MOV.W sign-extends, immediately followed by EXTU.W",
+        "normalized_type": "U16",
+        "use": "multiply by two"
+      },
+      {
+        "address": "0xFFFFB2E4",
+        "base_register": "R5=0xFFFFB2E0",
+        "displacement_bytes": 4,
+        "load_pc": "0x00064BFA",
+        "opcode_bytes": "85 52",
+        "load_semantics": "MOV.W sign-extends; no subsequent zero-extension before subtraction",
+        "normalized_type": "S16",
+        "use": "subtracted from doubled U16 operand"
+      }
+    ],
+    "arithmetic_edges": [
+      {
+        "pc": "0x00064BF2",
+        "opcode_bytes": "62 0D",
+        "operation": "extu.w R0,R2",
+        "result": "R2=U16[FFFF2CAE]"
+      },
+      {
+        "pc": "0x00064BF4",
+        "opcode_bytes": "42 00",
+        "operation": "shll R2",
+        "result": "R2=2*U16[FFFF2CAE]"
+      },
+      {
+        "pc": "0x00064BFC",
+        "opcode_bytes": "32 08",
+        "operation": "sub R0,R2",
+        "result": "R2=2*U16[FFFF2CAE]-S16[FFFFB2E4]"
+      }
+    ],
+    "stores": [
+      {
+        "pc": "0x00064BF8",
+        "opcode_bytes": "C1 11",
+        "encoded_gbr_displacement": 17,
+        "effective_byte_offset": 34,
+        "effective_address": "0xFFFF9938",
+        "width_bits": 16,
+        "stored_value": "low16(2*U16[FFFF2CAE])"
+      },
+      {
+        "pc": "0x00064C00",
+        "opcode_bytes": "C1 10",
+        "encoded_gbr_displacement": 16,
+        "effective_byte_offset": 32,
+        "effective_address": "0xFFFF9936",
+        "width_bits": 16,
+        "stored_value": "low16(2*U16[FFFF2CAE]-S16[FFFFB2E4])"
+      }
+    ],
+    "local_control_flow": {
+      "conditional_branches": false,
+      "saturation_or_clamp": false,
+      "return_pc": "0x00064C02",
+      "gbr_restore_pc": "0x00064C04"
+    }
+  },
+  "caller": {
+    "entry": "loc_64BDC",
+    "entry_pc": "0x00064BDC",
+    "pointer_table_entry_pc": "0x000217C4",
+    "pointer_table_bytes": "00 06 4B DC",
+    "pointer_table_value": "0x00064BDC",
+    "direct_bsr_pc": "0x00064BDE",
+    "direct_bsr_opcode": "B0 02",
+    "post_call_nop_pc": "0x00064BE0",
+    "post_call_branch_pc": "0x00064BE2",
+    "post_call_branch_target": "loc_64C06",
+    "schedule_or_cadence_proven": false,
+    "helper_call_site_count_found_in_listing": 1
+  },
+  "consumer_context": {
+    "routine": "sub_6502C",
+    "read_address": "0xFFFF9936",
+    "read_pc": "0x00065036",
+    "consumer_treats_as_signed_for_candidate_normalization": true,
+    "negative_value_replacement": "0xFFFF",
+    "note": "This is a later consumer-side test; it does not change the producer equation."
+  },
+  "boundaries": {
+    "unresolved": [
+      "upstream producers and refresh timing for FFFF2CAE",
+      "upstream producers and refresh timing for FFFFB2E4",
+      "dispatcher/runtime cadence for loc_64BDC",
+      "other possible writers to FFFF9936 outside the bounded helper",
+      "physical meaning and units of FFFF2CAE, FFFFB2E4, FFFF9936 and FFFF9938"
+    ],
+    "global_writer_uniqueness_claimed": false,
+    "physical_semantics_assigned": false,
+    "calibration_change_proposed": false
+  },
+  "change_control": {
+    "additive_evidence_only": true,
+    "rom_modified": false,
+    "listing_modified": false,
+    "calibration_xml_modified": false,
+    "workbook_modified": false,
+    "donor_a2l_modified": false,
+    "shared_query_crosswalk_modified": false,
+    "findings_modified": false,
+    "work_order": "CONTROL/WO90041.md"
+  }
+}

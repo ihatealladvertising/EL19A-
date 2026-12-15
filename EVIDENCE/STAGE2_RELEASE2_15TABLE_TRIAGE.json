@@ -1,0 +1,1842 @@
+{
+  "counts": {
+    "by_release2_disposition": {
+      "DEFER_CONSTANT_INDEX_STUB": 1,
+      "HOLD_STRUCTURAL_CONFLICT_BANK0": 1,
+      "READY_RELEASE2_LINKED_PAIR": 2,
+      "READY_RELEASE2_RAW_PROVISIONAL": 6,
+      "READY_RELEASE2_TWIN_OR_COMPANION": 5
+    },
+    "by_triage_bucket": {
+      "ACTIVE_CURVE_EXPLICIT_AXIS": 2,
+      "ACTIVE_CURVE_IMPLICIT_AXIS": 4,
+      "CONSTANT_INDEX_STUB_DEFER": 1,
+      "INDEXED_BANK_HOLD_REVIEW": 1,
+      "LINKED_RECIPROCAL_PAIR": 2,
+      "TWIN_OR_COMPANION_OF_RELEASE1": 5
+    },
+    "direct_pool_literal_count": 11,
+    "in_release1_conservative_xml": 0,
+    "in_wo65325_provisional_tiered_xml": 1,
+    "offset_or_indexed_count": 4,
+    "tables_total": 15
+  },
+  "pinned_sources": {
+    "address_register_json": "EVIDENCE/EL19A_CALIBRATION_ADDRESS_REGISTER/EL19A_CALIBRATION_ADDRESS_REGISTER_v1.json",
+    "local_sh705x_donor_roms": [
+      "GTR_1JF51A",
+      "Juke_1TV1B"
+    ],
+    "lst_archive": {
+      "archive_path": "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip",
+      "archive_sha256": "8f88f711a585afd56d0541f56c4bc6bb0a4c57a0d58016258fde5c2f1916cc42",
+      "member_bytes": "27045080",
+      "member_name": "EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS(1).lst",
+      "member_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549"
+    },
+    "m4r746_cross_arch": {
+      "a2l_path": "EVIDENCE/renault new/m4r/RD9A0200_INV.A2L",
+      "available": true,
+      "cal_populated_bytes": 118728,
+      "curve_vectors": 34,
+      "s19_path": "EVIDENCE/renault new/m4r/D9A0201653_DOSMOT.S19",
+      "shape_entries": 428
+    },
+    "stage1_xml_corpus": {
+      "available": true,
+      "docs_ok": 312,
+      "docs_total": 312,
+      "tables_total": 6876
+    }
+  },
+  "schema": "el19a-stage2-15table-triage-v1",
+  "source_wo_context": "Stage 2 \u2014 WO66032 closeout & FND-000027/REC-000028 15-table Release-2 triage",
+  "tables": [
+    {
+      "address": "0x0DAB6",
+      "cross_arch_donor": {
+        "evidence_class": "cross_arch_donor",
+        "is_target_proof": false,
+        "m4r746_exact_shape_hits": [],
+        "m4r746_pearson_ge_0_98": [],
+        "sh705x_compatible": false
+      },
+      "donor": {
+        "ambiguity_flag": "NONE",
+        "evidence_class": "donor",
+        "fnd27_conservation": {
+          "outside_c11": null,
+          "summary": "Matched in FND-000027 donor corpus (WO70026)"
+        },
+        "gtr_1jf51a_exact_byte_offsets": [],
+        "gtr_1jf51a_wo70017_symbols": [],
+        "is_target_proof": false,
+        "juke_1tv1b_exact_byte_offsets": [],
+        "juke_1tv1b_wo70017_symbols": [],
+        "stage1_xml_crosswalk_sha_hits": []
+      },
+      "release2_disposition": "HOLD_STRUCTURAL_CONFLICT_BANK0",
+      "target_proof": {
+        "address": "0x0DAB6",
+        "address_numeric": 55990,
+        "address_space": "rom_ea",
+        "axis_addr_hex": "",
+        "axis_kind": "implicit_16pt_scaled_u16",
+        "base_pointer_addr_hex": "0x0DAD6",
+        "base_pool_literals": [
+          {
+            "asm": ".data.l off_DAD6",
+            "pool_pc": "0x43660"
+          }
+        ],
+        "byte_length": 32,
+        "byte_order": "BIG_ENDIAN",
+        "call_pcs": [
+          "0x434FE"
+        ],
+        "caller_function": "sub_434C4",
+        "derived_offset_expr": "0x0DAD6 - 0x20 + 32*UBYTE[0xFFFF85C4] (bank index 0 -> 0x0DAB6)",
+        "dim1": 16,
+        "dim2": 1,
+        "direct_pool_literals": [],
+        "distinct_values": 10,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "evidence_class": "target_proof",
+        "fnd_refs": [],
+        "gbr_base": "0xFFFF85C4",
+        "gbr_note": "word_43522 = 0xFFFF85C4 (sign-extended SH-2 RAM address, not ROM 0x85C4)",
+        "helper_addr": "0x22E7C",
+        "is_constant_step_ramp": false,
+        "is_target_proof": true,
+        "local_inventory_presence": {
+          "best_guess_xml": false,
+          "catalog_179_consumer_summary": false,
+          "discovered_tables_catalog_185": false,
+          "etc_dashpot_fragment_xml": false,
+          "release1_conservative_xml": false,
+          "release1_scope_matrix_r1": false,
+          "wo65325_provisional_tiered_xml": false
+        },
+        "normalized_shape_key": "16x1:0fc8a9d7d0fd523f0c807364",
+        "payload_hex": "7db67ef28025810381cb8288836f841f84de8512851285128512851285128512",
+        "payload_sha256": "7f8fa86afee605c58c0b9f28320044314d2cd14fffe107bc2b2c338d18f64ff6",
+        "pointer_provenance": "indexed_base_offset_from_0x0DAD6",
+        "query_expr": "min(0xFFFF, max(0, U16[0xFFFF85DA] - 0x20) << 4)",
+        "raw_values": [
+          32182,
+          32498,
+          32805,
+          33027,
+          33227,
+          33416,
+          33647,
+          33823,
+          34014,
+          34066,
+          34066,
+          34066,
+          34066,
+          34066,
+          34066,
+          34066
+        ],
+        "rec_refs": [],
+        "register_structural_disposition": "HOLD_STRUCTURAL_CONFLICT",
+        "release1_companion_hex": "0x0DAD6",
+        "release1_relation": "Bank 0 immediately preceding Release-1 0x0DAD6 (Bank 1, +0x20); register v1 flags HOLD_STRUCTURAL_CONFLICT",
+        "sink_expr": "U16[0xFFFF1990 + 0x13E + 2*UBYTE[0xFFFF85C4]] (= U16[0xFFFF1ACE + ...])",
+        "target_notes": "Keep HOLD for bank-index vs 0x0DAD6 boundary review before auto-promoting into Release 2."
+      },
+      "triage_bucket": "INDEXED_BANK_HOLD_REVIEW"
+    },
+    {
+      "address": "0x0DE6E",
+      "cross_arch_donor": {
+        "evidence_class": "cross_arch_donor",
+        "is_target_proof": false,
+        "m4r746_exact_shape_hits": [],
+        "m4r746_pearson_ge_0_98": [],
+        "sh705x_compatible": false
+      },
+      "donor": {
+        "ambiguity_flag": "AMBIGUOUS_CONSTANT_STEP_RAMP",
+        "evidence_class": "donor",
+        "fnd27_conservation": {
+          "outside_c11": true,
+          "summary": "Conserved in all 7 named families (EL13A 0x0DE6E, 8W83B 0x0DE52, EE310 0x09328, EL58B 0x0AAEE, E1B 0x09242, E1JD81D 0x097FA, Qashqai 0x0ED3A, Juke/Tiida 0x11569)"
+        },
+        "gtr_1jf51a_exact_byte_offsets": [
+          "0x0E436"
+        ],
+        "gtr_1jf51a_wo70017_symbols": [
+          {
+            "address_hex": "0x0E436",
+            "dimensions": "2x1",
+            "donor_rom": "V6",
+            "function_group": "KF7-313C.1[36]",
+            "object_kind": "CURVE",
+            "object_name": "mRO2R3DT",
+            "value_conversion": "COMP_0023",
+            "value_units": "mV"
+          }
+        ],
+        "is_target_proof": false,
+        "juke_1tv1b_exact_byte_offsets": [
+          "0x11569"
+        ],
+        "juke_1tv1b_wo70017_symbols": [
+          {
+            "address_hex": "0x11569",
+            "dimensions": "16",
+            "donor_rom": "Juke",
+            "function_group": "",
+            "object_kind": "AXIS_PTS",
+            "object_name": "mADVPIAT",
+            "value_conversion": "COMP_0017",
+            "value_units": "deg"
+          }
+        ],
+        "stage1_xml_crosswalk_sha_hits": []
+      },
+      "release2_disposition": "READY_RELEASE2_LINKED_PAIR",
+      "target_proof": {
+        "address": "0x0DE6E",
+        "address_numeric": 56942,
+        "address_space": "rom_ea",
+        "axis_addr_hex": "0x0E2ED",
+        "axis_kind": "reciprocal_explicit_u8_16pt",
+        "base_pointer_addr_hex": "0x0DE6E",
+        "base_pool_literals": [
+          {
+            "asm": ".data.l dword_DE6C+2",
+            "pool_pc": "0x5AD34"
+          },
+          {
+            "asm": ".data.l dword_DE6C+2",
+            "pool_pc": "0x5B41C"
+          },
+          {
+            "asm": ".data.l dword_DE6C+2",
+            "pool_pc": "0x5C204"
+          },
+          {
+            "asm": ".data.l dword_DE6C+2",
+            "pool_pc": "0x5C4EC"
+          }
+        ],
+        "byte_length": 16,
+        "byte_order": "NOT_APPLICABLE_ONE_BYTE",
+        "call_pcs": [
+          "0x5B26A"
+        ],
+        "caller_function": "sub_5B1D0+",
+        "derived_offset_expr": "",
+        "dim1": 16,
+        "dim2": 1,
+        "direct_pool_literals": [
+          {
+            "asm": ".data.l dword_DE6C+2",
+            "pool_pc": "0x5AD34"
+          },
+          {
+            "asm": ".data.l dword_DE6C+2",
+            "pool_pc": "0x5B41C"
+          },
+          {
+            "asm": ".data.l dword_DE6C+2",
+            "pool_pc": "0x5C204"
+          },
+          {
+            "asm": ".data.l dword_DE6C+2",
+            "pool_pc": "0x5C4EC"
+          }
+        ],
+        "distinct_values": 16,
+        "element_type": "uint8",
+        "element_width_bytes": 1,
+        "evidence_class": "target_proof",
+        "fnd_refs": [
+          "FND-000022",
+          "FND-000027"
+        ],
+        "gbr_base": "0xFFFF1054",
+        "gbr_note": "",
+        "helper_addr": "0x22F28",
+        "is_constant_step_ramp": true,
+        "is_target_proof": true,
+        "local_inventory_presence": {
+          "best_guess_xml": false,
+          "catalog_179_consumer_summary": false,
+          "discovered_tables_catalog_185": false,
+          "etc_dashpot_fragment_xml": false,
+          "release1_conservative_xml": false,
+          "release1_scope_matrix_r1": false,
+          "wo65325_provisional_tiered_xml": false
+        },
+        "normalized_shape_key": "16x1:be45cb2605bf36bebde68484",
+        "payload_hex": "000306090c0f1215181b1e2124272a2d",
+        "payload_sha256": "98f28cfc9c16bec516d78bda18a2589c7e12bade9564e334acee395712085f46",
+        "pointer_provenance": "direct_pool_literal",
+        "query_expr": "see FND-000022/REC-000025 reciprocal pair mechanics at 0x05B23A/0x05B26A",
+        "raw_values": [
+          0,
+          3,
+          6,
+          9,
+          12,
+          15,
+          18,
+          21,
+          24,
+          27,
+          30,
+          33,
+          36,
+          39,
+          42,
+          45
+        ],
+        "rec_refs": [
+          "REC-000025",
+          "REC-000028"
+        ],
+        "register_structural_disposition": "READY_RAW_PROVISIONAL",
+        "release1_companion_hex": "0x0E2ED",
+        "release1_relation": "Reciprocal edit-coupled vector pair with 0x0E2ED (FND-000022 / REC-000025); mark [LINKED]",
+        "sink_expr": "paired reciprocal output with 0x0E2ED",
+        "target_notes": "Constant-step +3 ramp [0,3,6..45]; matches multiple unrelated donor scalars/curves by raw bytes."
+      },
+      "triage_bucket": "LINKED_RECIPROCAL_PAIR"
+    },
+    {
+      "address": "0x0E2ED",
+      "cross_arch_donor": {
+        "evidence_class": "cross_arch_donor",
+        "is_target_proof": false,
+        "m4r746_exact_shape_hits": [],
+        "m4r746_pearson_ge_0_98": [],
+        "sh705x_compatible": false
+      },
+      "donor": {
+        "ambiguity_flag": "NONE",
+        "evidence_class": "donor",
+        "fnd27_conservation": {
+          "outside_c11": true,
+          "summary": "Conserved in 6/7 non-C11 families (EL13A 0x0E2ED, 8W83B 0x0E2D1, EE310 0x0959D, EL58B 0x0AD51, E1B 0x094DF, E1JD81D 0x09A6F, Qashqai 0x0F191)"
+        },
+        "gtr_1jf51a_exact_byte_offsets": [],
+        "gtr_1jf51a_wo70017_symbols": [],
+        "is_target_proof": false,
+        "juke_1tv1b_exact_byte_offsets": [],
+        "juke_1tv1b_wo70017_symbols": [],
+        "stage1_xml_crosswalk_sha_hits": []
+      },
+      "release2_disposition": "READY_RELEASE2_LINKED_PAIR",
+      "target_proof": {
+        "address": "0x0E2ED",
+        "address_numeric": 58093,
+        "address_space": "rom_ea",
+        "axis_addr_hex": "0x0DE6E",
+        "axis_kind": "reciprocal_explicit_u8_16pt",
+        "base_pointer_addr_hex": "0x0E2ED",
+        "base_pool_literals": [
+          {
+            "asm": ".data.l dword_E2E0+h'D",
+            "pool_pc": "0x5AD30"
+          },
+          {
+            "asm": ".data.l dword_E2E0+h'D",
+            "pool_pc": "0x5B418"
+          },
+          {
+            "asm": ".data.l dword_E2E0+h'D",
+            "pool_pc": "0x5C200"
+          },
+          {
+            "asm": ".data.l dword_E2E0+h'D",
+            "pool_pc": "0x5C4E8"
+          }
+        ],
+        "byte_length": 16,
+        "byte_order": "NOT_APPLICABLE_ONE_BYTE",
+        "call_pcs": [
+          "0x5AB5A",
+          "0x5ABFA",
+          "0x5B240",
+          "0x5C01E",
+          "0x5C3F0"
+        ],
+        "caller_function": "sub_5AB00..sub_5C300",
+        "derived_offset_expr": "",
+        "dim1": 16,
+        "dim2": 1,
+        "direct_pool_literals": [
+          {
+            "asm": ".data.l dword_E2E0+h'D",
+            "pool_pc": "0x5AD30"
+          },
+          {
+            "asm": ".data.l dword_E2E0+h'D",
+            "pool_pc": "0x5B418"
+          },
+          {
+            "asm": ".data.l dword_E2E0+h'D",
+            "pool_pc": "0x5C200"
+          },
+          {
+            "asm": ".data.l dword_E2E0+h'D",
+            "pool_pc": "0x5C4E8"
+          }
+        ],
+        "distinct_values": 15,
+        "element_type": "uint8",
+        "element_width_bytes": 1,
+        "evidence_class": "target_proof",
+        "fnd_refs": [
+          "FND-000022",
+          "FND-000027"
+        ],
+        "gbr_base": "0xFFFF1054",
+        "gbr_note": "",
+        "helper_addr": "0x22F28",
+        "is_constant_step_ramp": false,
+        "is_target_proof": true,
+        "local_inventory_presence": {
+          "best_guess_xml": false,
+          "catalog_179_consumer_summary": false,
+          "discovered_tables_catalog_185": false,
+          "etc_dashpot_fragment_xml": false,
+          "release1_conservative_xml": false,
+          "release1_scope_matrix_r1": false,
+          "wo65325_provisional_tiered_xml": false
+        },
+        "normalized_shape_key": "16x1:9efaefdd018d3f029b52ac6e",
+        "payload_hex": "0001050c15212f40536a829ebcdcffff",
+        "payload_sha256": "2540c0fb42f36d6cde2a724fde4d5eaa535775a760a42b90ce5801f480d528af",
+        "pointer_provenance": "direct_pool_literal",
+        "query_expr": "reciprocal partner of 0x0DE6E at 0x5B240 plus four additional 0x5AB5A..0x5C3F0 sites",
+        "raw_values": [
+          0,
+          1,
+          5,
+          12,
+          21,
+          33,
+          47,
+          64,
+          83,
+          106,
+          130,
+          158,
+          188,
+          220,
+          255,
+          255
+        ],
+        "rec_refs": [
+          "REC-000025",
+          "REC-000028"
+        ],
+        "register_structural_disposition": "READY_RAW_PROVISIONAL",
+        "release1_companion_hex": "0x0DE6E",
+        "release1_relation": "Reciprocal edit-coupled vector pair with 0x0DE6E (FND-000022 / REC-000025); mark [LINKED]",
+        "sink_expr": "paired reciprocal output with 0x0DE6E (REC-000025 limits outside 0x5AB5A to target verification)",
+        "target_notes": "Also referenced as axis for 0x0DE6E; FND-000027 notes non-trivial cross-family conservation in 6/7 families."
+      },
+      "triage_bucket": "LINKED_RECIPROCAL_PAIR"
+    },
+    {
+      "address": "0x0E434",
+      "cross_arch_donor": {
+        "evidence_class": "cross_arch_donor",
+        "is_target_proof": false,
+        "m4r746_exact_shape_hits": [],
+        "m4r746_pearson_ge_0_98": [],
+        "sh705x_compatible": false
+      },
+      "donor": {
+        "ambiguity_flag": "NONE",
+        "evidence_class": "donor",
+        "fnd27_conservation": {
+          "outside_c11": null,
+          "summary": "Matched in FND-000027 donor corpus (WO70026)"
+        },
+        "gtr_1jf51a_exact_byte_offsets": [],
+        "gtr_1jf51a_wo70017_symbols": [],
+        "is_target_proof": false,
+        "juke_1tv1b_exact_byte_offsets": [],
+        "juke_1tv1b_wo70017_symbols": [],
+        "stage1_xml_crosswalk_sha_hits": []
+      },
+      "release2_disposition": "READY_RELEASE2_RAW_PROVISIONAL",
+      "target_proof": {
+        "address": "0x0E434",
+        "address_numeric": 58420,
+        "address_space": "rom_ea",
+        "axis_addr_hex": "",
+        "axis_kind": "implicit_8pt_u8",
+        "base_pointer_addr_hex": "0x0E434",
+        "base_pool_literals": [
+          {
+            "asm": ".data.l dword_E434",
+            "pool_pc": "0x44B24"
+          }
+        ],
+        "byte_length": 8,
+        "byte_order": "NOT_APPLICABLE_ONE_BYTE",
+        "call_pcs": [
+          "0x449F2"
+        ],
+        "caller_function": "sub_449C2",
+        "derived_offset_expr": "",
+        "dim1": 8,
+        "dim2": 1,
+        "direct_pool_literals": [
+          {
+            "asm": ".data.l dword_E434",
+            "pool_pc": "0x44B24"
+          }
+        ],
+        "distinct_values": 5,
+        "element_type": "uint8",
+        "element_width_bytes": 1,
+        "evidence_class": "target_proof",
+        "fnd_refs": [
+          "FND-000027"
+        ],
+        "gbr_base": "0xFFFF1054",
+        "gbr_note": "",
+        "helper_addr": "0x22DF8",
+        "is_constant_step_ramp": false,
+        "is_target_proof": true,
+        "local_inventory_presence": {
+          "best_guess_xml": false,
+          "catalog_179_consumer_summary": false,
+          "discovered_tables_catalog_185": false,
+          "etc_dashpot_fragment_xml": false,
+          "release1_conservative_xml": false,
+          "release1_scope_matrix_r1": false,
+          "wo65325_provisional_tiered_xml": false
+        },
+        "normalized_shape_key": "8x1:2f4dc7d13d8898aeda6418aa",
+        "payload_hex": "00040f0901000000",
+        "payload_sha256": "2f4dc7d13d8898aeda6418aa5449ffdfac978f6dc7d9df534bfb9efddfcd9ddb",
+        "pointer_provenance": "direct_pool_literal",
+        "query_expr": "min(255, U16[0xFFFF8494] >> 7)",
+        "raw_values": [
+          0,
+          4,
+          15,
+          9,
+          1,
+          0,
+          0,
+          0
+        ],
+        "rec_refs": [
+          "REC-000028"
+        ],
+        "register_structural_disposition": "READY_RAW_PROVISIONAL",
+        "release1_companion_hex": "0x0E424",
+        "release1_relation": "Precedes +8 branch partner 0x0E43C (call 0x44A0E) and sits after Release-1 0x0E424 inside sub_449C2",
+        "sink_expr": "UBYTE[0xFFFF1054 + 0x0A] (= UBYTE[0xFFFF105E])",
+        "target_notes": "Active sub_22DF8 curve in sub_449C2 with distinct sink UBYTE[0xFFFF105E]."
+      },
+      "triage_bucket": "ACTIVE_CURVE_IMPLICIT_AXIS"
+    },
+    {
+      "address": "0x0E590",
+      "cross_arch_donor": {
+        "evidence_class": "cross_arch_donor",
+        "is_target_proof": false,
+        "m4r746_exact_shape_hits": [],
+        "m4r746_pearson_ge_0_98": [],
+        "sh705x_compatible": false
+      },
+      "donor": {
+        "ambiguity_flag": "NONE",
+        "evidence_class": "donor",
+        "fnd27_conservation": {
+          "outside_c11": null,
+          "summary": "Matched in FND-000027 donor corpus (WO70026)"
+        },
+        "gtr_1jf51a_exact_byte_offsets": [],
+        "gtr_1jf51a_wo70017_symbols": [],
+        "is_target_proof": false,
+        "juke_1tv1b_exact_byte_offsets": [],
+        "juke_1tv1b_wo70017_symbols": [],
+        "stage1_xml_crosswalk_sha_hits": []
+      },
+      "release2_disposition": "READY_RELEASE2_RAW_PROVISIONAL",
+      "target_proof": {
+        "address": "0x0E590",
+        "address_numeric": 58768,
+        "address_space": "rom_ea",
+        "axis_addr_hex": "",
+        "axis_kind": "implicit_8pt_u8",
+        "base_pointer_addr_hex": "0x0E590",
+        "base_pool_literals": [
+          {
+            "asm": ".data.l dword_E590",
+            "pool_pc": "0x45090"
+          }
+        ],
+        "byte_length": 8,
+        "byte_order": "NOT_APPLICABLE_ONE_BYTE",
+        "call_pcs": [
+          "0x44FEE"
+        ],
+        "caller_function": "sub_44FDA",
+        "derived_offset_expr": "",
+        "dim1": 8,
+        "dim2": 1,
+        "direct_pool_literals": [
+          {
+            "asm": ".data.l dword_E590",
+            "pool_pc": "0x45090"
+          }
+        ],
+        "distinct_values": 3,
+        "element_type": "uint8",
+        "element_width_bytes": 1,
+        "evidence_class": "target_proof",
+        "fnd_refs": [
+          "FND-000018",
+          "FND-000027"
+        ],
+        "gbr_base": "0xFFFF84B4",
+        "gbr_note": "",
+        "helper_addr": "0x22DF8",
+        "is_constant_step_ramp": false,
+        "is_target_proof": true,
+        "local_inventory_presence": {
+          "best_guess_xml": false,
+          "catalog_179_consumer_summary": false,
+          "discovered_tables_catalog_185": false,
+          "etc_dashpot_fragment_xml": false,
+          "release1_conservative_xml": false,
+          "release1_scope_matrix_r1": false,
+          "wo65325_provisional_tiered_xml": false
+        },
+        "normalized_shape_key": "8x1:a64c0d41d8640740885499f8",
+        "payload_hex": "0f0f0f0f0f0a0000",
+        "payload_sha256": "a64c0d41d8640740885499f8f76ab4a5634260571e42ea0cdf6fef53f4039148",
+        "pointer_provenance": "direct_pool_literal",
+        "query_expr": "UBYTE[0xFFFF84B4 + 0x04] (= UBYTE[0xFFFF84B8], rescaled NTC coolant temp)",
+        "raw_values": [
+          15,
+          15,
+          15,
+          15,
+          15,
+          10,
+          0,
+          0
+        ],
+        "rec_refs": [
+          "REC-000028"
+        ],
+        "register_structural_disposition": "READY_RAW_PROVISIONAL",
+        "release1_companion_hex": "0x1063C",
+        "release1_relation": "Co-factor inside sub_44FDA multiplying 0x1063C / 0x1064C result",
+        "sink_expr": "stack slot @r15 -> product at 0x450DE..0x45102 with min(0x1063C, 0x1064C) * U16[0xFFFF12F2], clamped 0..0x7F",
+        "target_notes": "Confirmed coolant-keyed UBYTE curve in sub_44FDA feeding bounded factor product."
+      },
+      "triage_bucket": "ACTIVE_CURVE_IMPLICIT_AXIS"
+    },
+    {
+      "address": "0x0E8B0",
+      "cross_arch_donor": {
+        "evidence_class": "cross_arch_donor",
+        "is_target_proof": false,
+        "m4r746_exact_shape_hits": [],
+        "m4r746_pearson_ge_0_98": [
+          {
+            "address_hex": "0xA0024568",
+            "desc": "Interpolation table for voltage battery compensation",
+            "name": "ip_pwm_cor",
+            "pearson_r": 0.992,
+            "unit": "%"
+          },
+          {
+            "address_hex": "0xA0034890",
+            "desc": "Initial power value of idle speed regulator integral correction table in start state",
+            "name": "Ctp_tco_ini_i_sta",
+            "pearson_r": 0.9815,
+            "unit": "Nm"
+          }
+        ],
+        "sh705x_compatible": false
+      },
+      "donor": {
+        "ambiguity_flag": "NONE",
+        "evidence_class": "donor",
+        "fnd27_conservation": {
+          "outside_c11": null,
+          "summary": "Matched in FND-000027 donor corpus (WO70026)"
+        },
+        "gtr_1jf51a_exact_byte_offsets": [],
+        "gtr_1jf51a_wo70017_symbols": [],
+        "is_target_proof": false,
+        "juke_1tv1b_exact_byte_offsets": [],
+        "juke_1tv1b_wo70017_symbols": [],
+        "stage1_xml_crosswalk_sha_hits": []
+      },
+      "release2_disposition": "READY_RELEASE2_RAW_PROVISIONAL",
+      "target_proof": {
+        "address": "0x0E8B0",
+        "address_numeric": 59568,
+        "address_space": "rom_ea",
+        "axis_addr_hex": "",
+        "axis_kind": "implicit_8pt_u8",
+        "base_pointer_addr_hex": "0x0E8A8",
+        "base_pool_literals": [
+          {
+            "asm": ".data.l dword_E878+h'30",
+            "pool_pc": "0x4A764"
+          }
+        ],
+        "byte_length": 8,
+        "byte_order": "NOT_APPLICABLE_ONE_BYTE",
+        "call_pcs": [
+          "0x4A5A0"
+        ],
+        "caller_function": "sub_4A580",
+        "derived_offset_expr": "0x0E8A8 + 8 (pool literal 0x4A764 -> 0x0E8A8, add #8 before sub_22DF8)",
+        "dim1": 8,
+        "dim2": 1,
+        "direct_pool_literals": [],
+        "distinct_values": 7,
+        "element_type": "uint8",
+        "element_width_bytes": 1,
+        "evidence_class": "target_proof",
+        "fnd_refs": [
+          "FND-000027"
+        ],
+        "gbr_base": "0xFFFF84B4",
+        "gbr_note": "sub_4A580 sets GBR for query read UBYTE[0xFFFF84B8]",
+        "helper_addr": "0x22DF8",
+        "is_constant_step_ramp": false,
+        "is_target_proof": true,
+        "local_inventory_presence": {
+          "best_guess_xml": false,
+          "catalog_179_consumer_summary": false,
+          "discovered_tables_catalog_185": false,
+          "etc_dashpot_fragment_xml": false,
+          "release1_conservative_xml": false,
+          "release1_scope_matrix_r1": false,
+          "wo65325_provisional_tiered_xml": false
+        },
+        "normalized_shape_key": "8x1:823cb53bcd9f072c8183f12b",
+        "payload_hex": "78645041372d2828",
+        "payload_sha256": "d867007d12678af0147083cbbc44af3826bc233ba4b933ca26c3724c0962e8c2",
+        "pointer_provenance": "offset_from_base_pool_literal",
+        "query_expr": "UBYTE[0xFFFF84B4 + 0x04] (= UBYTE[0xFFFF84B8], rescaled NTC coolant temp)",
+        "raw_values": [
+          120,
+          100,
+          80,
+          65,
+          55,
+          45,
+          40,
+          40
+        ],
+        "rec_refs": [
+          "REC-000028"
+        ],
+        "register_structural_disposition": "READY_RAW_PROVISIONAL",
+        "release1_companion_hex": "0x0E8A8",
+        "release1_relation": "Implicit +8 companion table immediately following Release-1 0x0E8A8 inside sub_4A580",
+        "sink_expr": "blended via sub_22448 into UBYTE[0xFFFF1054 + 0x1FD] (= UBYTE[0xFFFF1251]); interacts with 0xE888 -> 0xFFFF124A",
+        "target_notes": "Strict monotonic curve [120,100,80,65,55,45,40,40]; cross-arch M4R Pearson lead is non-authoritative."
+      },
+      "triage_bucket": "ACTIVE_CURVE_IMPLICIT_AXIS"
+    },
+    {
+      "address": "0x0EB78",
+      "cross_arch_donor": {
+        "evidence_class": "cross_arch_donor",
+        "is_target_proof": false,
+        "m4r746_exact_shape_hits": [],
+        "m4r746_pearson_ge_0_98": [],
+        "sh705x_compatible": false
+      },
+      "donor": {
+        "ambiguity_flag": "NONE",
+        "evidence_class": "donor",
+        "fnd27_conservation": {
+          "outside_c11": null,
+          "summary": "Matched in FND-000027 donor corpus (WO70026)"
+        },
+        "gtr_1jf51a_exact_byte_offsets": [],
+        "gtr_1jf51a_wo70017_symbols": [],
+        "is_target_proof": false,
+        "juke_1tv1b_exact_byte_offsets": [],
+        "juke_1tv1b_wo70017_symbols": [],
+        "stage1_xml_crosswalk_sha_hits": []
+      },
+      "release2_disposition": "READY_RELEASE2_RAW_PROVISIONAL",
+      "target_proof": {
+        "address": "0x0EB78",
+        "address_numeric": 60280,
+        "address_space": "rom_ea",
+        "axis_addr_hex": "0x1500C",
+        "axis_kind": "explicit_u8_16pt",
+        "base_pointer_addr_hex": "0x0EB78",
+        "base_pool_literals": [
+          {
+            "asm": ".data.l dword_EB68+h'10",
+            "pool_pc": "0x5FCD4"
+          }
+        ],
+        "byte_length": 16,
+        "byte_order": "NOT_APPLICABLE_ONE_BYTE",
+        "call_pcs": [
+          "0x5FBB4"
+        ],
+        "caller_function": "sub_5FA86",
+        "derived_offset_expr": "",
+        "dim1": 16,
+        "dim2": 1,
+        "direct_pool_literals": [
+          {
+            "asm": ".data.l dword_EB68+h'10",
+            "pool_pc": "0x5FCD4"
+          }
+        ],
+        "distinct_values": 10,
+        "element_type": "uint8",
+        "element_width_bytes": 1,
+        "evidence_class": "target_proof",
+        "fnd_refs": [
+          "FND-000027"
+        ],
+        "gbr_base": "0xFFFF8E54",
+        "gbr_note": "",
+        "helper_addr": "0x22F28",
+        "is_constant_step_ramp": false,
+        "is_target_proof": true,
+        "local_inventory_presence": {
+          "best_guess_xml": false,
+          "catalog_179_consumer_summary": false,
+          "discovered_tables_catalog_185": false,
+          "etc_dashpot_fragment_xml": false,
+          "release1_conservative_xml": false,
+          "release1_scope_matrix_r1": false,
+          "wo65325_provisional_tiered_xml": false
+        },
+        "normalized_shape_key": "16x1:1baf2dedd46fe28bc3ddf7bb",
+        "payload_hex": "101010101011121315171a2235fefefe",
+        "payload_sha256": "469b533690d51dac67e9203cfd8f54da77ab75ab11e82ed93016333a22b86ce2",
+        "pointer_provenance": "direct_pool_literal",
+        "query_expr": "UBYTE[0xFFFF84D4 + 0x46] (= UBYTE[0xFFFF851A])",
+        "raw_values": [
+          16,
+          16,
+          16,
+          16,
+          16,
+          17,
+          18,
+          19,
+          21,
+          23,
+          26,
+          34,
+          53,
+          254,
+          254,
+          254
+        ],
+        "rec_refs": [
+          "REC-000028"
+        ],
+        "register_structural_disposition": "READY_RAW_PROVISIONAL",
+        "release1_companion_hex": "",
+        "release1_relation": "Standalone explicit-axis curve in sub_5FA86 using explicit 16pt axis 0x1500C",
+        "sink_expr": "UBYTE[0xFFFF90F0]",
+        "target_notes": "Complete reader + explicit axis 0x1500C verified on target."
+      },
+      "triage_bucket": "ACTIVE_CURVE_EXPLICIT_AXIS"
+    },
+    {
+      "address": "0x0F536",
+      "cross_arch_donor": {
+        "evidence_class": "cross_arch_donor",
+        "is_target_proof": false,
+        "m4r746_exact_shape_hits": [],
+        "m4r746_pearson_ge_0_98": [
+          {
+            "address_hex": "0xA0034684",
+            "desc": "Delay to exit of start state to condition state directly (function coolant temperature)",
+            "name": "Ctp_is_out_sta_dly",
+            "pearson_r": 0.9837,
+            "unit": "s"
+          }
+        ],
+        "sh705x_compatible": false
+      },
+      "donor": {
+        "ambiguity_flag": "NONE",
+        "evidence_class": "donor",
+        "fnd27_conservation": {
+          "outside_c11": true,
+          "summary": "Exact 8x1 UBYTE match at CF48D 0x0C374 (FND-000027 \u00a76 / REC-000028)"
+        },
+        "gtr_1jf51a_exact_byte_offsets": [],
+        "gtr_1jf51a_wo70017_symbols": [],
+        "is_target_proof": false,
+        "juke_1tv1b_exact_byte_offsets": [],
+        "juke_1tv1b_wo70017_symbols": [],
+        "stage1_xml_crosswalk_sha_hits": []
+      },
+      "release2_disposition": "READY_RELEASE2_TWIN_OR_COMPANION",
+      "target_proof": {
+        "address": "0x0F536",
+        "address_numeric": 62774,
+        "address_space": "rom_ea",
+        "axis_addr_hex": "",
+        "axis_kind": "implicit_8pt_u8",
+        "base_pointer_addr_hex": "0x0F52E",
+        "base_pool_literals": [
+          {
+            "asm": ".data.l dword_F518+h'16",
+            "pool_pc": "0x97654"
+          }
+        ],
+        "byte_length": 8,
+        "byte_order": "NOT_APPLICABLE_ONE_BYTE",
+        "call_pcs": [
+          "0x97436"
+        ],
+        "caller_function": "sub_973FC",
+        "derived_offset_expr": "0x0F52E + 8 (pool literal 0x97654 -> 0x0F52E, add #8 on conditional branch)",
+        "dim1": 8,
+        "dim2": 1,
+        "direct_pool_literals": [],
+        "distinct_values": 5,
+        "element_type": "uint8",
+        "element_width_bytes": 1,
+        "evidence_class": "target_proof",
+        "fnd_refs": [
+          "FND-000027"
+        ],
+        "gbr_base": "0xFFFF2150",
+        "gbr_note": "",
+        "helper_addr": "0x22DF8",
+        "is_constant_step_ramp": false,
+        "is_target_proof": true,
+        "local_inventory_presence": {
+          "best_guess_xml": false,
+          "catalog_179_consumer_summary": false,
+          "discovered_tables_catalog_185": false,
+          "etc_dashpot_fragment_xml": false,
+          "release1_conservative_xml": false,
+          "release1_scope_matrix_r1": false,
+          "wo65325_provisional_tiered_xml": false
+        },
+        "normalized_shape_key": "8x1:85aac997d8cb75b62f71ee91",
+        "payload_hex": "ff372c200c0c0c0c",
+        "payload_sha256": "ffe11d6d9aa05e24d64a4c4c54000ef950330f606096a71eebf0f7095ffc63b4",
+        "pointer_provenance": "offset_from_base_pool_literal",
+        "query_expr": "selected when UBYTE[0xFFFF9860 - 0x70 (= 0xFFFF97F0)] < UBYTE[0x08F08 (= 0)] (stock ROM skips bt branch unless 0x08F08 > 0)",
+        "raw_values": [
+          255,
+          55,
+          44,
+          32,
+          12,
+          12,
+          12,
+          12
+        ],
+        "rec_refs": [
+          "REC-000028"
+        ],
+        "register_structural_disposition": "READY_RAW_PROVISIONAL",
+        "release1_companion_hex": "0x0F52E",
+        "release1_relation": "Conditional +8 branch twin paired with Release-1 0x0F52E at 0x97436",
+        "sink_expr": "UBYTE[0xFFFF2150 + 0xAA5] (= UBYTE[0xFFFF2BF5])",
+        "target_notes": "Pinned FND-000027 / WO70026 confirms exact 8x1 UBYTE payload match at CF48D 0x0C374."
+      },
+      "triage_bucket": "TWIN_OR_COMPANION_OF_RELEASE1"
+    },
+    {
+      "address": "0x10266",
+      "cross_arch_donor": {
+        "evidence_class": "cross_arch_donor",
+        "is_target_proof": false,
+        "m4r746_exact_shape_hits": [],
+        "m4r746_pearson_ge_0_98": [],
+        "sh705x_compatible": false
+      },
+      "donor": {
+        "ambiguity_flag": "NONE",
+        "evidence_class": "donor",
+        "fnd27_conservation": {
+          "outside_c11": null,
+          "summary": "Matched in FND-000027 donor corpus (WO70026)"
+        },
+        "gtr_1jf51a_exact_byte_offsets": [],
+        "gtr_1jf51a_wo70017_symbols": [],
+        "is_target_proof": false,
+        "juke_1tv1b_exact_byte_offsets": [],
+        "juke_1tv1b_wo70017_symbols": [],
+        "stage1_xml_crosswalk_sha_hits": []
+      },
+      "release2_disposition": "READY_RELEASE2_TWIN_OR_COMPANION",
+      "target_proof": {
+        "address": "0x10266",
+        "address_numeric": 66150,
+        "address_space": "rom_ea",
+        "axis_addr_hex": "",
+        "axis_kind": "implicit_16pt_scaled_u16",
+        "base_pointer_addr_hex": "0x10266",
+        "base_pool_literals": [
+          {
+            "asm": ".data.l dword_101A4+h'C2",
+            "pool_pc": "0x66EB0"
+          }
+        ],
+        "byte_length": 32,
+        "byte_order": "BIG_ENDIAN",
+        "call_pcs": [
+          "0x66D0E"
+        ],
+        "caller_function": "sub_66CE6",
+        "derived_offset_expr": "",
+        "dim1": 16,
+        "dim2": 1,
+        "direct_pool_literals": [
+          {
+            "asm": ".data.l dword_101A4+h'C2",
+            "pool_pc": "0x66EB0"
+          }
+        ],
+        "distinct_values": 15,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "evidence_class": "target_proof",
+        "fnd_refs": [
+          "FND-000027"
+        ],
+        "gbr_base": "0xFFFF1054",
+        "gbr_note": "sub_66CE6 sets GBR = 0xFFFF1054",
+        "helper_addr": "0x22E7C",
+        "is_constant_step_ramp": false,
+        "is_target_proof": true,
+        "local_inventory_presence": {
+          "best_guess_xml": false,
+          "catalog_179_consumer_summary": false,
+          "discovered_tables_catalog_185": false,
+          "etc_dashpot_fragment_xml": false,
+          "release1_conservative_xml": false,
+          "release1_scope_matrix_r1": false,
+          "wo65325_provisional_tiered_xml": false
+        },
+        "normalized_shape_key": "16x1:26e22a70c612ae3b71bee045",
+        "payload_hex": "000000330066009900cc00ff01320165019801cb01fe02310264029702fd02fd",
+        "payload_sha256": "6007ed017cdf30d4c51a1adf3bf60d532e8455403d673ead8fd43b5a0ef019e5",
+        "pointer_provenance": "direct_pool_literal",
+        "query_expr": "min(0xFFFF, U16[0xFFFF1000] * 0x51)",
+        "raw_values": [
+          0,
+          51,
+          102,
+          153,
+          204,
+          255,
+          306,
+          357,
+          408,
+          459,
+          510,
+          561,
+          612,
+          663,
+          765,
+          765
+        ],
+        "rec_refs": [
+          "REC-000028"
+        ],
+        "register_structural_disposition": "READY_RAW_PROVISIONAL",
+        "release1_companion_hex": "0x10D42",
+        "release1_relation": "Bound pair partner called at 0x66D0E right before byte-identical companion Release-1 0x10D42 at 0x66D18",
+        "sink_expr": "paired [lo, hi] bounds with Release-1 0x10D42 -> FFFF1054+0xA2 (0xFFFF10F6) / +0x432 (0xFFFF1486) interpolated over U16[0xFFFF929C..0xFFFF929E]",
+        "target_notes": "Release 1 included 0x10D42 while omitting its paired bound 0x10266 in the same sub_66CE6 block."
+      },
+      "triage_bucket": "TWIN_OR_COMPANION_OF_RELEASE1"
+    },
+    {
+      "address": "0x102FC",
+      "cross_arch_donor": {
+        "evidence_class": "cross_arch_donor",
+        "is_target_proof": false,
+        "m4r746_exact_shape_hits": [],
+        "m4r746_pearson_ge_0_98": [],
+        "sh705x_compatible": false
+      },
+      "donor": {
+        "ambiguity_flag": "NONE",
+        "evidence_class": "donor",
+        "fnd27_conservation": {
+          "outside_c11": null,
+          "summary": "Matched in FND-000027 donor corpus (WO70026)"
+        },
+        "gtr_1jf51a_exact_byte_offsets": [],
+        "gtr_1jf51a_wo70017_symbols": [],
+        "is_target_proof": false,
+        "juke_1tv1b_exact_byte_offsets": [],
+        "juke_1tv1b_wo70017_symbols": [],
+        "stage1_xml_crosswalk_sha_hits": []
+      },
+      "release2_disposition": "READY_RELEASE2_RAW_PROVISIONAL",
+      "target_proof": {
+        "address": "0x102FC",
+        "address_numeric": 66300,
+        "address_space": "rom_ea",
+        "axis_addr_hex": "0x112CA",
+        "axis_kind": "explicit_u16_16pt",
+        "base_pointer_addr_hex": "0x102FC",
+        "base_pool_literals": [
+          {
+            "asm": ".data.l dword_102E4+h'18",
+            "pool_pc": "0x3A228"
+          }
+        ],
+        "byte_length": 32,
+        "byte_order": "BIG_ENDIAN",
+        "call_pcs": [
+          "0x3A07E",
+          "0x3A090"
+        ],
+        "caller_function": "sub_39FC8",
+        "derived_offset_expr": "",
+        "dim1": 16,
+        "dim2": 1,
+        "direct_pool_literals": [
+          {
+            "asm": ".data.l dword_102E4+h'18",
+            "pool_pc": "0x3A228"
+          }
+        ],
+        "distinct_values": 16,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "evidence_class": "target_proof",
+        "fnd_refs": [
+          "FND-000027"
+        ],
+        "gbr_base": "0xFFFF86D4",
+        "gbr_note": "",
+        "helper_addr": "0x22F80",
+        "is_constant_step_ramp": false,
+        "is_target_proof": true,
+        "local_inventory_presence": {
+          "best_guess_xml": false,
+          "catalog_179_consumer_summary": false,
+          "discovered_tables_catalog_185": false,
+          "etc_dashpot_fragment_xml": false,
+          "release1_conservative_xml": false,
+          "release1_scope_matrix_r1": false,
+          "wo65325_provisional_tiered_xml": false
+        },
+        "normalized_shape_key": "16x1:a659454d93707b38aeee31a5",
+        "payload_hex": "138819501a7e1c361c881cdb1d321d901fa921be23a227103a984e2055f07530",
+        "payload_sha256": "3c3faf663b1c66c043ac1f79c6bf28c57e913f895bbecd007066cb6042dc8774",
+        "pointer_provenance": "direct_pool_literal",
+        "query_expr": "two calls reading U16[0xFFFF86D4 + 0x14 (= 0xFFFF86E8)] and U16[0xFFFF86D4 + 0x16 (= 0xFFFF86EA)]",
+        "raw_values": [
+          5000,
+          6480,
+          6782,
+          7222,
+          7304,
+          7387,
+          7474,
+          7568,
+          8105,
+          8638,
+          9122,
+          10000,
+          15000,
+          20000,
+          22000,
+          30000
+        ],
+        "rec_refs": [
+          "REC-000028"
+        ],
+        "register_structural_disposition": "READY_RAW_PROVISIONAL",
+        "release1_companion_hex": "0x0E934",
+        "release1_relation": "Verified active sub_22F80 curve with explicit axis 0x112CA; fills WO65813/WO65825 undocumented-WO65288-reader gap",
+        "sink_expr": "ULONG[0xFFFF86D4] and ULONG[0xFFFF86D8], summed at 0x3A0DA+ inside same routine as 0x0E934 / FND-000007 context",
+        "target_notes": "Closes the WO65288 reader-documentation gap noted in WO65813/WO65825; physical meaning still unpromoted."
+      },
+      "triage_bucket": "ACTIVE_CURVE_EXPLICIT_AXIS"
+    },
+    {
+      "address": "0x1064C",
+      "cross_arch_donor": {
+        "evidence_class": "cross_arch_donor",
+        "is_target_proof": false,
+        "m4r746_exact_shape_hits": [],
+        "m4r746_pearson_ge_0_98": [],
+        "sh705x_compatible": false
+      },
+      "donor": {
+        "ambiguity_flag": "NONE",
+        "evidence_class": "donor",
+        "fnd27_conservation": {
+          "outside_c11": null,
+          "summary": "Matched in FND-000027 donor corpus (WO70026)"
+        },
+        "gtr_1jf51a_exact_byte_offsets": [],
+        "gtr_1jf51a_wo70017_symbols": [],
+        "is_target_proof": false,
+        "juke_1tv1b_exact_byte_offsets": [],
+        "juke_1tv1b_wo70017_symbols": [],
+        "stage1_xml_crosswalk_sha_hits": []
+      },
+      "release2_disposition": "READY_RELEASE2_RAW_PROVISIONAL",
+      "target_proof": {
+        "address": "0x1064C",
+        "address_numeric": 67148,
+        "address_space": "rom_ea",
+        "axis_addr_hex": "",
+        "axis_kind": "implicit_16pt_scaled_u16",
+        "base_pointer_addr_hex": "0x1063C",
+        "base_pool_literals": [
+          {
+            "asm": ".data.l dword_105AC+h'90",
+            "pool_pc": "0x45268"
+          }
+        ],
+        "byte_length": 32,
+        "byte_order": "BIG_ENDIAN",
+        "call_pcs": [
+          "0x450C8"
+        ],
+        "caller_function": "sub_44FDA",
+        "derived_offset_expr": "0x1063C + 0x10 (pool literal 0x45268 -> 0x1063C, add #0x10 on call at 0x450C8)",
+        "dim1": 16,
+        "dim2": 1,
+        "direct_pool_literals": [],
+        "distinct_values": 4,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "evidence_class": "target_proof",
+        "fnd_refs": [
+          "FND-000027"
+        ],
+        "gbr_base": "0xFFFF84B4",
+        "gbr_note": "",
+        "helper_addr": "0x22E7C",
+        "is_constant_step_ramp": false,
+        "is_target_proof": true,
+        "local_inventory_presence": {
+          "best_guess_xml": false,
+          "catalog_179_consumer_summary": false,
+          "discovered_tables_catalog_185": false,
+          "etc_dashpot_fragment_xml": false,
+          "release1_conservative_xml": false,
+          "release1_scope_matrix_r1": false,
+          "wo65325_provisional_tiered_xml": false
+        },
+        "normalized_shape_key": "16x1:17b19368e6b71a97d260040c",
+        "payload_hex": "0000007200e40100010001000100010001000100010001000100010001000100",
+        "payload_sha256": "aac4bfddc7cf168ca00cb2b895ce704b83db9806d73622dbc9613a13536b7343",
+        "pointer_provenance": "offset_from_base_pool_literal",
+        "query_expr": "min(0xFFFF, U16[0xFFFF84B4 + 0x44 (= 0xFFFF84F8)] << 8)",
+        "raw_values": [
+          0,
+          114,
+          228,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256,
+          256
+        ],
+        "rec_refs": [
+          "REC-000028"
+        ],
+        "register_structural_disposition": "READY_RAW_PROVISIONAL",
+        "release1_companion_hex": "0x1063C",
+        "release1_relation": "Co-called min-pair partner at +0x10 off Release-1 0x1063C inside sub_44FDA alongside 0x0E590",
+        "sink_expr": "min(result_0x1064C, var_from_0x1063C) * @r15_from_0x0E590 * U16[0xFFFF12F2], clamped 0..0x7F at 0x45102",
+        "target_notes": "Companion +0x10 curve paired with Release-1 0x1063C and Stage-2 0x0E590 in the same min/product chain."
+      },
+      "triage_bucket": "ACTIVE_CURVE_IMPLICIT_AXIS"
+    },
+    {
+      "address": "0x10CC2",
+      "cross_arch_donor": {
+        "evidence_class": "cross_arch_donor",
+        "is_target_proof": false,
+        "m4r746_exact_shape_hits": [],
+        "m4r746_pearson_ge_0_98": [],
+        "sh705x_compatible": false
+      },
+      "donor": {
+        "ambiguity_flag": "NONE",
+        "evidence_class": "donor",
+        "fnd27_conservation": {
+          "outside_c11": true,
+          "summary": "Exact 16x1 UWORD match at EL58B raw 0x0CE98 / EL59B 0x0BE6A and Juke06 raw 0x16454 / Juke08 0x13DDA; differs in EL13A/8W83B/8W94B"
+        },
+        "gtr_1jf51a_exact_byte_offsets": [],
+        "gtr_1jf51a_wo70017_symbols": [],
+        "is_target_proof": false,
+        "juke_1tv1b_exact_byte_offsets": [
+          "0x13DDA",
+          "0x14F30",
+          "0x16454",
+          "0x166CE"
+        ],
+        "juke_1tv1b_wo70017_symbols": [
+          {
+            "address_hex": "0x13DDA",
+            "dimensions": "16x1",
+            "donor_rom": "Juke",
+            "function_group": "",
+            "object_kind": "CURVE",
+            "object_name": "mTBASPDL1",
+            "value_conversion": "COMP_0032_S",
+            "value_units": "%"
+          },
+          {
+            "address_hex": "0x14F30",
+            "dimensions": "16x1",
+            "donor_rom": "Juke",
+            "function_group": "",
+            "object_kind": "CURVE",
+            "object_name": "mTSNWPDL1",
+            "value_conversion": "COMP_0032_S",
+            "value_units": "%"
+          },
+          {
+            "address_hex": "0x16454",
+            "dimensions": "16x1",
+            "donor_rom": "Juke",
+            "function_group": "",
+            "object_kind": "CURVE",
+            "object_name": "mTBASP1_S",
+            "value_conversion": "COMP_0032_S",
+            "value_units": "%"
+          },
+          {
+            "address_hex": "0x166CE",
+            "dimensions": "16x1",
+            "donor_rom": "Juke",
+            "function_group": "",
+            "object_kind": "CURVE",
+            "object_name": "mTSNWP1_S",
+            "value_conversion": "COMP_0032_S",
+            "value_units": "%"
+          }
+        ],
+        "stage1_xml_crosswalk_sha_hits": []
+      },
+      "release2_disposition": "READY_RELEASE2_TWIN_OR_COMPANION",
+      "target_proof": {
+        "address": "0x10CC2",
+        "address_numeric": 68802,
+        "address_space": "rom_ea",
+        "axis_addr_hex": "0x109B4",
+        "axis_kind": "explicit_u16_16pt",
+        "base_pointer_addr_hex": "0x10CC2",
+        "base_pool_literals": [
+          {
+            "asm": ".data.l dword_10C9C+h'26",
+            "pool_pc": "0x6F764"
+          }
+        ],
+        "byte_length": 32,
+        "byte_order": "BIG_ENDIAN",
+        "call_pcs": [
+          "0x6F6FE"
+        ],
+        "caller_function": "sub_6F6CC",
+        "derived_offset_expr": "",
+        "dim1": 16,
+        "dim2": 1,
+        "direct_pool_literals": [
+          {
+            "asm": ".data.l dword_10C9C+h'26",
+            "pool_pc": "0x6F764"
+          }
+        ],
+        "distinct_values": 14,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "evidence_class": "target_proof",
+        "fnd_refs": [
+          "FND-000027"
+        ],
+        "gbr_base": "0xFFFF2150",
+        "gbr_note": "",
+        "helper_addr": "0x22F80",
+        "is_constant_step_ramp": false,
+        "is_target_proof": true,
+        "local_inventory_presence": {
+          "best_guess_xml": false,
+          "catalog_179_consumer_summary": false,
+          "discovered_tables_catalog_185": false,
+          "etc_dashpot_fragment_xml": false,
+          "release1_conservative_xml": false,
+          "release1_scope_matrix_r1": false,
+          "wo65325_provisional_tiered_xml": true
+        },
+        "normalized_shape_key": "16x1:e7ee8e2e99ef604773b6c016",
+        "payload_hex": "0000002a005a009400d401180150018801c001f80230026802a0034803480348",
+        "payload_sha256": "98ee09bf98ce887b3639ae1a308baa28bcf5548cb73357408bfd5d537cab66db",
+        "pointer_provenance": "direct_pool_literal",
+        "query_expr": "gated by UBYTE[0xFFFF1D99 + 0x7A (= 0xFFFF1E13)].bit3 == 1; queries U16[0xFFFF9860 + 0x18 (= 0xFFFF9878)]",
+        "raw_values": [
+          0,
+          42,
+          90,
+          148,
+          212,
+          280,
+          336,
+          392,
+          448,
+          504,
+          560,
+          616,
+          672,
+          840,
+          840,
+          840
+        ],
+        "rec_refs": [
+          "REC-000028"
+        ],
+        "register_structural_disposition": "READY_RAW_PROVISIONAL",
+        "release1_companion_hex": "0x10CE2",
+        "release1_relation": "First 16pt curve (+0x20 partner of Release-1 0x10CE2) on explicit axis 0x109B4; byte-identical to Release-1 0x10206; present in EL19A_WO65325_provisional_tiered_v1.xml",
+        "sink_expr": "U16[0xFFFF2150 + 0x9FE] (= U16[0xFFFF2B4E])",
+        "target_notes": "Corrects legacy diff-block mislabeling ('Axis_0x10CC2'): code confirms data table via sub_22F80 on axis 0x109B4."
+      },
+      "triage_bucket": "TWIN_OR_COMPANION_OF_RELEASE1"
+    },
+    {
+      "address": "0x12A4E",
+      "cross_arch_donor": {
+        "evidence_class": "cross_arch_donor",
+        "is_target_proof": false,
+        "m4r746_exact_shape_hits": [],
+        "m4r746_pearson_ge_0_98": [],
+        "sh705x_compatible": false
+      },
+      "donor": {
+        "ambiguity_flag": "NONE",
+        "evidence_class": "donor",
+        "fnd27_conservation": {
+          "outside_c11": true,
+          "summary": "Byte-identical trio to 0x10CC2 (EL58B/EL59B/Juke06/Juke08 exact payload)"
+        },
+        "gtr_1jf51a_exact_byte_offsets": [],
+        "gtr_1jf51a_wo70017_symbols": [],
+        "is_target_proof": false,
+        "juke_1tv1b_exact_byte_offsets": [
+          "0x13DDA",
+          "0x14F30",
+          "0x16454",
+          "0x166CE"
+        ],
+        "juke_1tv1b_wo70017_symbols": [
+          {
+            "address_hex": "0x13DDA",
+            "dimensions": "16x1",
+            "donor_rom": "Juke",
+            "function_group": "",
+            "object_kind": "CURVE",
+            "object_name": "mTBASPDL1",
+            "value_conversion": "COMP_0032_S",
+            "value_units": "%"
+          },
+          {
+            "address_hex": "0x14F30",
+            "dimensions": "16x1",
+            "donor_rom": "Juke",
+            "function_group": "",
+            "object_kind": "CURVE",
+            "object_name": "mTSNWPDL1",
+            "value_conversion": "COMP_0032_S",
+            "value_units": "%"
+          },
+          {
+            "address_hex": "0x16454",
+            "dimensions": "16x1",
+            "donor_rom": "Juke",
+            "function_group": "",
+            "object_kind": "CURVE",
+            "object_name": "mTBASP1_S",
+            "value_conversion": "COMP_0032_S",
+            "value_units": "%"
+          },
+          {
+            "address_hex": "0x166CE",
+            "dimensions": "16x1",
+            "donor_rom": "Juke",
+            "function_group": "",
+            "object_kind": "CURVE",
+            "object_name": "mTSNWP1_S",
+            "value_conversion": "COMP_0032_S",
+            "value_units": "%"
+          }
+        ],
+        "stage1_xml_crosswalk_sha_hits": []
+      },
+      "release2_disposition": "READY_RELEASE2_TWIN_OR_COMPANION",
+      "target_proof": {
+        "address": "0x12A4E",
+        "address_numeric": 76366,
+        "address_space": "rom_ea",
+        "axis_addr_hex": "0x12C3E",
+        "axis_kind": "explicit_u16_16pt",
+        "base_pointer_addr_hex": "0x12A4E",
+        "base_pool_literals": [
+          {
+            "asm": ".data.l dword_12A40+h'E",
+            "pool_pc": "0x6FAA4"
+          }
+        ],
+        "byte_length": 32,
+        "byte_order": "BIG_ENDIAN",
+        "call_pcs": [
+          "0x6F92A"
+        ],
+        "caller_function": "sub_6F8C0",
+        "derived_offset_expr": "",
+        "dim1": 16,
+        "dim2": 1,
+        "direct_pool_literals": [
+          {
+            "asm": ".data.l dword_12A40+h'E",
+            "pool_pc": "0x6FAA4"
+          }
+        ],
+        "distinct_values": 14,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "evidence_class": "target_proof",
+        "fnd_refs": [
+          "FND-000027"
+        ],
+        "gbr_base": "0xFFFF2150",
+        "gbr_note": "",
+        "helper_addr": "0x23170",
+        "is_constant_step_ramp": false,
+        "is_target_proof": true,
+        "local_inventory_presence": {
+          "best_guess_xml": false,
+          "catalog_179_consumer_summary": false,
+          "discovered_tables_catalog_185": false,
+          "etc_dashpot_fragment_xml": false,
+          "release1_conservative_xml": false,
+          "release1_scope_matrix_r1": false,
+          "wo65325_provisional_tiered_xml": false
+        },
+        "normalized_shape_key": "16x1:e7ee8e2e99ef604773b6c016",
+        "payload_hex": "0000002a005a009400d401180150018801c001f80230026802a0034803480348",
+        "payload_sha256": "98ee09bf98ce887b3639ae1a308baa28bcf5548cb73357408bfd5d537cab66db",
+        "pointer_provenance": "direct_pool_literal",
+        "query_expr": "selected when UBYTE[0xFFFF1E13].bit3 == 0 (vs 0x12D18 when bit3 == 1)",
+        "raw_values": [
+          0,
+          42,
+          90,
+          148,
+          212,
+          280,
+          336,
+          392,
+          448,
+          504,
+          560,
+          616,
+          672,
+          840,
+          840,
+          840
+        ],
+        "rec_refs": [
+          "REC-000028"
+        ],
+        "register_structural_disposition": "READY_RAW_PROVISIONAL",
+        "release1_companion_hex": "0x12A6E",
+        "release1_relation": "First 16pt curve (+0x20 partner of Release-1 0x12A6E) on explicit axis 0x12C3E; byte-identical variant trio with 0x10CC2/0x12D18",
+        "sink_expr": "interpolated pair partner with Release-1 0x12A6E",
+        "target_notes": "Shares identical 32B payload SHA 98ee09bf... with 0x10CC2 and 0x12D18 (REC-000028)."
+      },
+      "triage_bucket": "TWIN_OR_COMPANION_OF_RELEASE1"
+    },
+    {
+      "address": "0x12D18",
+      "cross_arch_donor": {
+        "evidence_class": "cross_arch_donor",
+        "is_target_proof": false,
+        "m4r746_exact_shape_hits": [],
+        "m4r746_pearson_ge_0_98": [],
+        "sh705x_compatible": false
+      },
+      "donor": {
+        "ambiguity_flag": "NONE",
+        "evidence_class": "donor",
+        "fnd27_conservation": {
+          "outside_c11": true,
+          "summary": "Byte-identical trio to 0x10CC2 (EL58B/EL59B/Juke06/Juke08 exact payload)"
+        },
+        "gtr_1jf51a_exact_byte_offsets": [],
+        "gtr_1jf51a_wo70017_symbols": [],
+        "is_target_proof": false,
+        "juke_1tv1b_exact_byte_offsets": [
+          "0x13DDA",
+          "0x14F30",
+          "0x16454",
+          "0x166CE"
+        ],
+        "juke_1tv1b_wo70017_symbols": [
+          {
+            "address_hex": "0x13DDA",
+            "dimensions": "16x1",
+            "donor_rom": "Juke",
+            "function_group": "",
+            "object_kind": "CURVE",
+            "object_name": "mTBASPDL1",
+            "value_conversion": "COMP_0032_S",
+            "value_units": "%"
+          },
+          {
+            "address_hex": "0x14F30",
+            "dimensions": "16x1",
+            "donor_rom": "Juke",
+            "function_group": "",
+            "object_kind": "CURVE",
+            "object_name": "mTSNWPDL1",
+            "value_conversion": "COMP_0032_S",
+            "value_units": "%"
+          },
+          {
+            "address_hex": "0x16454",
+            "dimensions": "16x1",
+            "donor_rom": "Juke",
+            "function_group": "",
+            "object_kind": "CURVE",
+            "object_name": "mTBASP1_S",
+            "value_conversion": "COMP_0032_S",
+            "value_units": "%"
+          },
+          {
+            "address_hex": "0x166CE",
+            "dimensions": "16x1",
+            "donor_rom": "Juke",
+            "function_group": "",
+            "object_kind": "CURVE",
+            "object_name": "mTSNWP1_S",
+            "value_conversion": "COMP_0032_S",
+            "value_units": "%"
+          }
+        ],
+        "stage1_xml_crosswalk_sha_hits": []
+      },
+      "release2_disposition": "READY_RELEASE2_TWIN_OR_COMPANION",
+      "target_proof": {
+        "address": "0x12D18",
+        "address_numeric": 77080,
+        "address_space": "rom_ea",
+        "axis_addr_hex": "0x12C3E",
+        "axis_kind": "explicit_u16_16pt",
+        "base_pointer_addr_hex": "0x12D18",
+        "base_pool_literals": [
+          {
+            "asm": ".data.l dword_12A40+h'2D8",
+            "pool_pc": "0x6FA94"
+          }
+        ],
+        "byte_length": 32,
+        "byte_order": "BIG_ENDIAN",
+        "call_pcs": [
+          "0x6F914"
+        ],
+        "caller_function": "sub_6F8C0",
+        "derived_offset_expr": "",
+        "dim1": 16,
+        "dim2": 1,
+        "direct_pool_literals": [
+          {
+            "asm": ".data.l dword_12A40+h'2D8",
+            "pool_pc": "0x6FA94"
+          }
+        ],
+        "distinct_values": 14,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "evidence_class": "target_proof",
+        "fnd_refs": [
+          "FND-000027"
+        ],
+        "gbr_base": "0xFFFF2150",
+        "gbr_note": "",
+        "helper_addr": "0x23170",
+        "is_constant_step_ramp": false,
+        "is_target_proof": true,
+        "local_inventory_presence": {
+          "best_guess_xml": false,
+          "catalog_179_consumer_summary": false,
+          "discovered_tables_catalog_185": false,
+          "etc_dashpot_fragment_xml": false,
+          "release1_conservative_xml": false,
+          "release1_scope_matrix_r1": false,
+          "wo65325_provisional_tiered_xml": false
+        },
+        "normalized_shape_key": "16x1:e7ee8e2e99ef604773b6c016",
+        "payload_hex": "0000002a005a009400d401180150018801c001f80230026802a0034803480348",
+        "payload_sha256": "98ee09bf98ce887b3639ae1a308baa28bcf5548cb73357408bfd5d537cab66db",
+        "pointer_provenance": "direct_pool_literal",
+        "query_expr": "selected when UBYTE[0xFFFF1E13].bit3 == 1 (vs 0x12A4E when bit3 == 0)",
+        "raw_values": [
+          0,
+          42,
+          90,
+          148,
+          212,
+          280,
+          336,
+          392,
+          448,
+          504,
+          560,
+          616,
+          672,
+          840,
+          840,
+          840
+        ],
+        "rec_refs": [
+          "REC-000028"
+        ],
+        "register_structural_disposition": "READY_RAW_PROVISIONAL",
+        "release1_companion_hex": "0x12D38",
+        "release1_relation": "First 16pt curve (+0x20 partner of Release-1 0x12D38) on explicit axis 0x12C3E; byte-identical variant trio with 0x10CC2/0x12A4E",
+        "sink_expr": "interpolated pair partner with Release-1 0x12D38",
+        "target_notes": "Corrects legacy diff-block mislabeling ('Axis_0x12D18'): code confirms data table via sub_23170 on axis 0x12C3E."
+      },
+      "triage_bucket": "TWIN_OR_COMPANION_OF_RELEASE1"
+    },
+    {
+      "address": "0x10FFA",
+      "cross_arch_donor": {
+        "evidence_class": "cross_arch_donor",
+        "is_target_proof": false,
+        "m4r746_exact_shape_hits": [],
+        "m4r746_pearson_ge_0_98": [],
+        "sh705x_compatible": false
+      },
+      "donor": {
+        "ambiguity_flag": "NONE",
+        "evidence_class": "donor",
+        "fnd27_conservation": {
+          "outside_c11": null,
+          "summary": "Matched in FND-000027 donor corpus (WO70026)"
+        },
+        "gtr_1jf51a_exact_byte_offsets": [],
+        "gtr_1jf51a_wo70017_symbols": [],
+        "is_target_proof": false,
+        "juke_1tv1b_exact_byte_offsets": [],
+        "juke_1tv1b_wo70017_symbols": [],
+        "stage1_xml_crosswalk_sha_hits": []
+      },
+      "release2_disposition": "DEFER_CONSTANT_INDEX_STUB",
+      "target_proof": {
+        "address": "0x10FFA",
+        "address_numeric": 69626,
+        "address_space": "rom_ea",
+        "axis_addr_hex": "",
+        "axis_kind": "constant_hardcoded_zero_index",
+        "base_pointer_addr_hex": "0x10FFA",
+        "base_pool_literals": [
+          {
+            "asm": ".data.l dword_10FEC+h'E",
+            "pool_pc": "0xA8BA0"
+          }
+        ],
+        "byte_length": 16,
+        "byte_order": "BIG_ENDIAN",
+        "call_pcs": [
+          "0xA8A36"
+        ],
+        "caller_function": "sub_A8A00",
+        "derived_offset_expr": "",
+        "dim1": 8,
+        "dim2": 1,
+        "direct_pool_literals": [
+          {
+            "asm": ".data.l dword_10FEC+h'E",
+            "pool_pc": "0xA8BA0"
+          }
+        ],
+        "distinct_values": 2,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "evidence_class": "target_proof",
+        "fnd_refs": [
+          "FND-000027"
+        ],
+        "gbr_base": "0xFFFF2150",
+        "gbr_note": "",
+        "helper_addr": "0x22E60",
+        "is_constant_step_ramp": false,
+        "is_target_proof": true,
+        "local_inventory_presence": {
+          "best_guess_xml": false,
+          "catalog_179_consumer_summary": false,
+          "discovered_tables_catalog_185": false,
+          "etc_dashpot_fragment_xml": false,
+          "release1_conservative_xml": false,
+          "release1_scope_matrix_r1": false,
+          "wo65325_provisional_tiered_xml": false
+        },
+        "normalized_shape_key": null,
+        "payload_hex": "ffff7102710271027102710271027102",
+        "payload_sha256": "e00336bc69fb532933d4f7e86e3140adb993a3c687764f1cde3329950cea9798",
+        "pointer_provenance": "direct_pool_literal",
+        "query_expr": "hardcoded mov #0, r0 -> r5 = 0 at 0xA8A26; always selects element[0] = 0xFFFF",
+        "raw_values": [
+          65535,
+          28930,
+          28930,
+          28930,
+          28930,
+          28930,
+          28930,
+          28930
+        ],
+        "rec_refs": [
+          "REC-000028"
+        ],
+        "register_structural_disposition": "READY_RAW_PROVISIONAL",
+        "release1_companion_hex": "",
+        "release1_relation": "Inactive constant-index stub ([65535, 28930*7]); defer from active Release 2 curve promotion",
+        "sink_expr": "U16[0xFFFF2150 + 0x9FC] (= U16[0xFFFF2B4C]), compared vs U16[0xFFFF14A0]",
+        "target_notes": "Retain as DEFER_CONSTANT_INDEX_STUB so Release 2 does not misrepresent an always-index-0 constant read as a live curve."
+      },
+      "triage_bucket": "CONSTANT_INDEX_STUB_DEFER"
+    }
+  ]
+}

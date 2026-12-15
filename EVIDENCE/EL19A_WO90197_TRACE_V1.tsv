@@ -1,0 +1,97 @@
+path_id	pc	unit	operand_or_target	condition	observed_action	status
+P00	0x01064C	ROM	0X1064C extent 0x01064C-0x01066B	always	16 x uint16 BE, sha256 aac4bfddc7cf168ca00cb2b895ce704b83db9806d73622dbc9613a13536b7343	CONFIRMED
+P01	0x01064C	ROM	data[0]=0x0000	always	first cell, non-decreasing row start	CONFIRMED
+P02	0x01064E	ROM	data[1]=0x0072	always	second cell, interpolation partner of cell 0	CONFIRMED
+P03	0x010650	ROM	data[2]=0x00E4	always	third cell	CONFIRMED
+P04	0x010652	ROM	data[3..15]=0x0100	always	13-entry flat plateau to 0x01066A	CONFIRMED
+P05	0x01066C	ROM	next row starts 0xA67F	always	root boundary exact; not merged	CONFIRMED
+P06	0x01063C	ROM	separate 8-entry row 0x0100 x8	always	read by first helper only; separate root, not merged	CONFIRMED
+P07	0x044FDA	CODE	sub_44FDA entry	always	mov.l r14,@-r15; no register args on entry	CONFIRMED
+P08	0x044FDC	CODE	sts.l pr,@-r15	always	resolver func_ea is the prologue of sub_44FDA	CONFIRMED
+P09	0x044FE2	CODE	word_4506C = 0xFFFF84B4	always	gbr base for all gbr reads of this routine	CONFIRMED
+P10	0x044FE4	CODE	ldc r0,gbr	always	gbr=0xFFFF84B4, never reloaded before 0x045112	CONFIRMED
+P11	0x044FE8	CODE	mov.b @(4,gbr) -> 0xFFFF84B8	always	index byte staged to r5/r2, spilled at 0x044FFE	CONFIRMED
+P12	0x044FF2	CODE	off_45098 = 0x8EA0 -> ROM 0x008EA0=0x23	always	gate A comparator constant	CONFIRMED
+P13	0x044FF6	CODE	mov.b @(3,gbr) -> 0xFFFF84B7	always	gate A subject byte	CONFIRMED
+P14	0x044FFA	CODE	cmp/hi r6,r0	byte[0xFFFF84B7] > 0x23	bf/s not taken, goes to 0x045000, root never read	CONFIRMED
+P15	0x044FFC	CODE	bf/s loc_4504A	byte[0xFFFF84B7] <= 0x23	taken; delay slot 0x044FFE stores index byte to stack	CONFIRMED
+P16	0x04504A	CODE	off_4509C = 0x8413 -> ROM 0x008413=0x10	always	gate B comparator constant	CONFIRMED
+P17	0x045050	CODE	extu.w r0,r5 (r0=word[0xFFFF84F8])	always	gate B subject as unsigned word	CONFIRMED
+P18	0x045054	CODE	cmp/ge r6,r5	always	sets T when word[0xFFFF84F8] >= 0x10	CONFIRMED
+P19	0x045056	CODE	bf loc_450A0	word[0xFFFF84F8] < ROM[0x8413]=0x10	enters root block	CONFIRMED
+P20	0x045058	CODE	(branch not taken from 0x045056)	word[0xFFFF84F8] >= 0x10	uses word 0xFFFF1054+0x29E and mul.l at 0x045062; root not read	CONFIRMED
+P21	0x0450A0	CODE	mov.b @(4,gbr) -> 0xFFFF84B8	entered from 0x045056	fresh read of index byte for first helper	CONFIRMED
+P22	0x0450A2	CODE	off_45268 = 0x1063C	entered	r14=0x01063C data pointer	CONFIRMED
+P23	0x0450A8	CODE	shll8 r5	entered	R5 = extu.b(byte[0xFFFF84B8])<<8, max 0x0FF00	CONFIRMED
+P24	0x0450AC	CODE	jsr @r6 sub_22E60 (r4=0x1063C)	entered	8-point grid, step 0x2000, gate 0xE000	CONFIRMED
+P25	0x0450B0	CODE	mov.w r0,@(4,r15)	entered	first-helper result staged on stack	CONFIRMED
+P26	0x022E64	CODE	cmp/hs 0xE000,r5	R5=byte<<8 < 0xE000	bt not taken for v<0xE0; grid tail-jump to loc_234E8	CONFIRMED
+P27	0x022E70	CODE	mov.w @(0x0E,r4),r0	R5 >= 0xE000	last-of-8 short path; unreachable for accepted v (max 0x0F00)	CONFIRMED
+P28	0x022E82	CODE	cmp/hs 0xF000,r5	root helper gate	bt not taken: max R5 = word[0xFFFF84F8]<<8 = 0x0F00	CONFIRMED
+P29	0x022E86	CODE	jmp @r6 loc_234EC	R5 < 0xF000	12 shift pairs, entry index = q>>12	CONFIRMED
+P30	0x022E8C	CODE	mov.w @(0x1E,r4),r0	R5 >= 0xF000 last of 16	dead at this callsite (gate B bounds query to 0x0F00)	DEAD
+P31	0x0450B2	CODE	mov #0xFFFF,r5	entered	upper clamp seed for query build	CONFIRMED
+P32	0x0450B4	CODE	mov.w @(0x44,gbr) -> 0xFFFF84F8	entered	resolver pre-read confirmed; RAM read not a pointer	CONFIRMED
+P33	0x0450BA	CODE	shll8 r2	entered	query = word[0xFFFF84F8]<<8	CONFIRMED
+P34	0x0450BE	CODE	bt loc_450C2	always false for word < 0x0100	r5 = r2 = min(0xFFFF, word<<8)	CONFIRMED
+P35	0x0450C4	CODE	add #0x10,r14	entered	R4 = 0x01063C + 0x10 = 0x01064C	CONFIRMED
+P36	0x0450C8	CODE	jsr @r6 sub_22E7C (r4=0x01064C, r5=v<<8)	entered	resolver call 0x450C8 confirmed instruction-exact	CONFIRMED
+P37	0x0450CA	CODE	mov r14,r4 delay slot	entered	R4 committed after jsr; root pointer 0x01064C	CONFIRMED
+P38	0x0450CC	CODE	extu.w r0,r5	always	root result as unsigned word	CONFIRMED
+P39	0x0450D0	CODE	extu.w r0,r6	always	first-helper result as unsigned word	CONFIRMED
+P40	0x0450D2	CODE	cmp/gt r6,r5	always	sets T when root result > first-helper result	CONFIRMED
+P41	0x0450D6	CODE	mov r5,r6	T set	R6 = max(root, first-helper)	CONFIRMED
+P42	0x0450D8	CODE	off_45274 = 0xFFFF1054	always	r7 base for scale read and result store	CONFIRMED
+P43	0x0450DC	CODE	mov.w word_451B6,r0 = 0x29E	always	offset constant, not an address	CONFIRMED
+P44	0x0450E0	CODE	mov.w @(r0,r7),r4 -> 0xFFFF12F2	always	scale word W read	CONFIRMED
+P45	0x0450DE	CODE	mov.b @r15,r2	always	index byte reloaded as multiplier	CONFIRMED
+P46	0x0450E6	CODE	mul.l r2,r5	always	W * index, low 32 bits via macl	CONFIRMED
+P47	0x0450EA	CODE	shlr8 r2	always	(W*index)>>8	CONFIRMED
+P48	0x0450EC	CODE	mul.l r2,r6	always	((W*index)>>8) * max_term	CONFIRMED
+P49	0x0450EE	CODE	sts macl,r6	always	product restart point shared with 0x045062 branch	CONFIRMED
+P50	0x0450F4	CODE	shlr2 x3 (0x0450F4-0x0450F8)	always	cumulative >>6	CONFIRMED
+P51	0x0450FA	CODE	shlr r6	always	total >>15 relative to 0x0450EE	CONFIRMED
+P52	0x0450FC	CODE	cmp/hi #0x7F,r6	always	sets T when value > 0x7F	CONFIRMED
+P53	0x045102	CODE	mov #0x7F,r2	T set	saturation to 0x7F	CONFIRMED
+P54	0x045106	CODE	mov.b r2,@(0x469,r7) -> 0xFFFF14BD	entered	sole result store of this root's value	CONFIRMED
+P55	0x045108	CODE	add #8,r15 / stack restore	entered	epilogue; gbr/macl/pr restored to caller values	CONFIRMED
+P56	0x045114	CODE	sub_45114 entry (consumer)	always	called from sub_46744 at 0x046866	CONFIRMED
+P57	0x045134	CODE	mov.b @(0x1F,r6) -> 0xFFFF101F	r6=0xFFFF1000	value 1 or 2 selects offset 0x468 branch	CONFIRMED
+P58	0x04514E	CODE	mov.w word_451B8,r0 = 0x469	byte[0xFFFF99F0]&0x40 set, or byte[0xFFFF860B]&8 set	reads 0xFFFF14BD	CONFIRMED
+P59	0x045156	CODE	word_451BE = 0x468	other branch	reads 0xFFFF14BC instead of the root result	CONFIRMED
+P60	0x04515A	CODE	mov.b r0,@(0x3A,gbr) gbr=0xFFFF1D12	always	store to 0xFFFF1D4C	CONFIRMED
+P61	0x05AB24	CODE	mov.b @(0x3A,gbr) -> 0xFFFF1D4C	always	second-order consumer 1 reads previous/result cell	CONFIRMED
+P62	0x05AB2A	CODE	sub r0,r13 (0xFFFF1D3B - 0xFFFF1D4C)	always	signed delta, clamped to 0x00-0xFF	CONFIRMED
+P63	0x05AB5A	CODE	jsr sub_22F28 (0xE2ED/0xDE6E, delta)	always	interpolation stage fed by the delta	CONFIRMED
+P64	0x05B222	CODE	mov.b @(0x3A,gbr) -> 0xFFFF1D4C	always	second-order consumer 2, same delta construction at 0x05B224	CONFIRMED
+P65	0x05B240	CODE	jsr sub_22F28 (0xE2ED/0xDE6E, delta)	always	parallel consumer path	CONFIRMED
+P66	0x044F28	CODE	mov.w word_44F54,r5 = 0xFFFF84B4	sub_44F04 entered	struct base for gate byte read	CONFIRMED
+P67	0x044F2C	CODE	mov.b @(3,r5) -> 0xFFFF84B7	sub_44F04 entered	same gate byte read by the scale producer	CONFIRMED
+P68	0x044F42	CODE	mov.w @r6,r2 with r6=0x94F0	byte[0xFFFF84B7] > byte[0xFFFFAE3B]-5 and byte[0xFFFFA3A8] >= byte[0x8ABC]	ROM word 0x0094F0 = 0x5555 used as W	CONFIRMED
+P69	0x044F56	CODE	mov.w word_45064,r2 = 0xFFFF8000	other branch	W default constant 0x8000	CONFIRMED
+P70	0x044F5E	CODE	mov.w r2,@(0x29E,r6) r6=0xFFFF1054	always	W writer 1 -> 0xFFFF12F2	CONFIRMED
+P71	0x044FCC	CODE	mov.w r6,@(0x29E,r3)	r6 clamped min path	W writer 2 -> 0xFFFF12F2	CONFIRMED
+P72	0x025E06	CODE	mov.w r2,@(0x29E,r9)	other routines	additional shared writer of 0xFFFF12F2	CONFIRMED
+P73	0x0271FE	CODE	mov.w r2,@(0x29E,r10)	other routine	additional shared writer of 0xFFFF12F2	CONFIRMED
+P74	0x046860	CODE	jsr @r3 ; sub_44FDA	dispatcher tick in sub_46744	sole callsite of the root (caller coordinate)	CONFIRMED
+P75	0x05C470	CODE	sub_5C470 body 0x05C470-0x05C582	resolver claims writer of 0xFFFF84B8	no store to 0xFFFF84B8 exists in body; writes only 0xFFFF1054+0x4FA/0x50A/0x4F0 and 0xFFFF1D12+0x3C	BOUNDED_NEGATIVE
+P76	0x020ECC	CODE	jsr @r11 sub_2245C, mov #7,r0	7-byte copy into 0xFFFF84Bx block	resolver pairs dst 0xFFFF84B4 src 0xFFFF84BB; target offsets r14+0x1A / r14+0x27 with r14 abs unknown	PROVISIONAL
+P77	0xFFFF84B8	RAM	index byte	always	37 reader functions; no confirmed target writer	UNRESOLVED
+P78	0xFFFF84BF	RAM	alias source of 0xFFFF84B8 (resolver-only)	always	no symbolic reference anywhere in listing (.res.b)	UNRESOLVED
+P79	0xFFFF84B7	RAM	gate byte	always	33 reader functions; no writer; meaning unknown	UNRESOLVED
+P80	0xFFFF84F8	RAM	gate + query word	always	exactly 2 readers (0x04504C, 0x0450B4); no writer in resolver census or symbolic search	UNRESOLVED
+P81	0xFFFF8558	RAM	resolver alias intermediate for 0xFFFF84F8	always	appears nowhere in target code as label or operand	UNRESOLVED
+P82	0xFFFF85DA	RAM	resolver alias root for 0xFFFF84F8	always	appears nowhere in target code as label or operand	UNRESOLVED
+P83	0xFFFF12F2	RAM	scale word W	always	multi-writer shared cell; live writer at dispatch tick unproven	UNRESOLVED
+P84	0xFFFF14BD	RAM	result byte	always	single writer 0x045106, single direct reader 0x045150	CONFIRMED
+P85	0xFFFF14BC	RAM	alternate selected byte	other branch of sub_45114	read at 0x045156, written outside this trace	BOUNDED_NEGATIVE
+P86	0xFFFF1D4C	RAM	consumer cell	always	writer 0x04515A, readers 0x05AB24 and 0x05B222	CONFIRMED
+P87	0x0094F0	ROM	u16 0x5555	conditional	loaded as W on the 0x94F0 branch	CONFIRMED
+P88	0x008413	ROM	byte 0x10	always	gate B constant; bounds accepted query to 0..15	CONFIRMED
+P89	0x008EA0	ROM	byte 0x23	always	gate A constant, unsigned compare limit	CONFIRMED
+P90	geometry	ANALYSIS	root is 1D value row with implicit 16-point grid	always	resolver 2D_IMPL label retained as its own classification only	CONFIRMED
+P91	numeric	ANALYSIS	root lookup = 114*v/16 (v=0..15)	accepted range	0,7,14,21,28,35,42,49,57,64,71,78,85,92,99,106	CONFIRMED
+P92	numeric	ANALYSIS	first-helper term = 0x0100 constant	accepted range	constant row makes R6=256; root never wins the max	CONFIRMED
+P93	numeric	ANALYSIS	out = min(0x7F, ((W*v)>>8)>>7)	accepted range	with W=0x8000 out = v; clamp active for W*v/32768 > 0x7F	CONFIRMED
+P94	semantics	ANALYSIS	physical unit / channel / OBD PID for any cell	always	resolver PID 0x0C join is_target_proof=false and alias chain unproven; not adopted	UNRESOLVED
+P95	semantics	ANALYSIS	store-to-read ordering 0x045106 vs 0x045150	always	static order across routines of one dispatch block not proven	UNRESOLVED

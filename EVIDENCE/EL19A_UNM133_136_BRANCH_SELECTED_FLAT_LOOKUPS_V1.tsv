@@ -1,0 +1,5 @@
+table_id	address	count	storage	target_values	pointer_literal	reader_routine	common_helper_call	selector_family	selector_value	query_source	query_transform	result_ram	first_consumer	output
+UNM_133	0x0F1AA	8	UBYTE	00×8	0x5B194	sub_5ADE8	0x5AFDA	FFFF99FE.bit0=1	FFFF84CA=1	U16[FFFF33EC]	clamp_0_255(floor(x*0x2D0E/0x8000)-32)	FFFF2A58 UBYTE	0x5B054	0x00
+UNM_134	0x0F1B2	8	UBYTE	1A×8	0x5B198	sub_5ADE8	0x5AFDA	FFFF99FE.bit0=1	FFFF84CA=2 or3	U16[FFFF33EC]	clamp_0_255(floor(x*0x2D0E/0x8000)-32)	FFFF2A58 UBYTE	0x5B054	0x1A
+UNM_135	0x0F1BA	8	UBYTE	00×8	0x5B18C	sub_5ADE8	0x5AFDA	FFFF99FE.bit0=0	FFFF84CA=1	U16[FFFF33EC]	clamp_0_255(floor(x*0x2D0E/0x8000)-32)	FFFF2A58 UBYTE	0x5B054	0x00
+UNM_136	0x0F1C2	8	UBYTE	1A×8	0x5B190	sub_5ADE8	0x5AFDA	FFFF99FE.bit0=0	FFFF84CA=2 or3	U16[FFFF33EC]	clamp_0_255(floor(x*0x2D0E/0x8000)-32)	FFFF2A58 UBYTE	0x5B054	0x1A

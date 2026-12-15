@@ -1,0 +1,30 @@
+{
+  "counts": {
+    "catalogue_rows": 185,
+    "scanner_bases_in_catalogue": 141,
+    "scanner_bases_in_scope_matrix": 176,
+    "scanner_bases_in_xml": 176,
+    "scanner_bases_missing_catalogue": 152,
+    "scanner_bases_missing_xml": 117,
+    "scanner_call_records": 377,
+    "scanner_resolved_calls": 369,
+    "scanner_unique_bases": 293,
+    "scanner_unresolved_calls": 8,
+    "scope_matrix_rows": 261,
+    "xml_addresses_missing_scanner": 78,
+    "xml_top_level_tables": 254
+  },
+  "method_limits": [
+    "R4/R5/R6 and instruction windows are bounded linear-window static candidates, not a path-sensitive emulator.",
+    "Caller-start candidates are heuristic.",
+    "Payload equality does not establish semantic identity or donor portability."
+  ],
+  "pinned_commit": "290a3d08741e12d27214c8dbd99c0df4d2be93d2",
+  "schema": "wo70006-machine-reconciliation-summary-v1",
+  "target_rom": {
+    "md5": "46991697c502052752a2cabcb84c9e27",
+    "path": "VERSA f501.bin",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "size_bytes": 1048576
+  }
+}

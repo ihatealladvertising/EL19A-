@@ -1,0 +1,2 @@
+function	pc	gbr_base	space	src_reg	func_gbr_load_count	instruction
+sub_403D8	0x4042C	0xFFFF847C	RAM	r8	1	ldc r8, gbr

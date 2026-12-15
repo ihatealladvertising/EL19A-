@@ -1,0 +1,78 @@
+{
+  "schema": "m4r-el19a-relational-rank-v1",
+  "status": "RESEARCH_ONLY_NO_TARGET_SEMANTIC_TRANSFER",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "tool": "tools/rank_m4r_el19a_relational_candidates.py",
+  "method": {
+    "candidate_grain": "one target address x one source-scoped donor CHARACTERISTIC declaration",
+    "own_axis_rule": "only the exact characteristic's own AXIS_PTS_REF is resolved source-locally and joined by donor AXIS_PTS symbol_id to the crosswalk for that target axis",
+    "score_components": {
+      "value_shape": 25,
+      "own_axis": 30,
+      "donor_relationship_coherence": 15,
+      "dual_variant_concordance": 5,
+      "target_mapping": 10
+    },
+    "target_conversion_agreement": "UNKNOWN unless explicit target conversion evidence can be cross-checked",
+    "target_function_agreement": "UNKNOWN unless explicit target-to-donor FUNCTION mapping exists",
+    "variant_treatment": "M4R-746 and M4R-712 are correlated related variants, not independent confirmations",
+    "tier_order": [
+      "T1_EXACT_OWN_AXIS_VALUE_AND_DONOR_RELATIONSHIP_COHERENCE_TARGET_MAPPING_OPEN",
+      "T2_OWN_AXIS_AND_VALUE_LEAD",
+      "T2_OWN_AXIS_AND_VALUE_LEAD_WITH_DONOR_CONFLICT",
+      "T3_OWN_AXIS_ONLY_LEAD",
+      "T4_VALUE_SHAPE_ONLY",
+      "T5_WEAK_OR_UNRESOLVED"
+    ],
+    "shape_only_ceiling": "value-shape-only cannot exceed T4; own-axis mismatch/missing does not borrow a global axis match",
+    "score_not_semantic_probability": true
+  },
+  "inputs": {
+    "relational_jsonl_gz": {
+      "path": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_v1.jsonl.gz",
+      "sha256": "4f3c0c6825b606039f38a665d22ad3208d7c1cd7379e3c29065c0b59c8c5f85e"
+    },
+    "target_join_tsv_gz": {
+      "path": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_target_join_v1.tsv.gz",
+      "sha256": "df955d9669190c4fc292968d237cd5ac55f3052cc1c5705e5570f775476b9073"
+    },
+    "axis_crosswalk_tsv_gz": {
+      "path": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/el19a_m4r_axis_crosswalk_v1.tsv.gz",
+      "sha256": "1a1b65873bef28862ec66c600e986e1e9bc839fa099cecdc47f8f7377f32e421"
+    }
+  },
+  "counts": {
+    "relational_records": 36797,
+    "characteristics": 12405,
+    "axis_pts": 574,
+    "measurements": 19084,
+    "function_records": 1476,
+    "target_join_rows": 11207,
+    "axis_crosswalk_rows": 33866,
+    "ranked_rows": 11207
+  },
+  "tier_counts": {
+    "T2_OWN_AXIS_AND_VALUE_LEAD_WITH_DONOR_CONFLICT": 2,
+    "T3_OWN_AXIS_ONLY_LEAD": 2,
+    "T4_VALUE_SHAPE_ONLY": 217,
+    "T5_WEAK_OR_UNRESOLVED": 10986
+  },
+  "outputs": {
+    "rank_tsv_gz": {
+      "path": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_relational_rank_v1.tsv.gz",
+      "rows": 11207,
+      "bytes": 397606,
+      "sha256": "52fe5b91bb05aa7e25b702550efc4b35a12fe16da2823b98594ded7c033aef62"
+    },
+    "report_md": {
+      "path": "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/M4R_EL19A_RELATIONAL_RANK_V1.md",
+      "bytes": 6224,
+      "sha256": "180ff4ba6d4bc4b005b136b7679944dfb8477b201e6c0e0306bc45df624b105e"
+    }
+  },
+  "validation": {
+    "input_headers_parsed": true,
+    "ranked_rows_equal_join_rows": true,
+    "target_semantic_transfer_all_false": true
+  }
+}

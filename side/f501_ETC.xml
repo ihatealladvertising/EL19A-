@@ -1,0 +1,117 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<roms>
+	<rom>
+		<romid>
+			<xmlid>EL19A_ETC</xmlid>
+			<internalidaddress>0x13A98</internalidaddress>
+			<internalidstring>8CMCKRN5</internalidstring>
+			<ecuid>1EL19A</ecuid>
+			<year>2008</year>
+			<market>USDM</market>
+			<make>Nissan</make>
+			<model>Versa / Sentra</model>
+			<submodel>C11X</submodel>
+			<transmission>MT</transmission>
+			<memmodel>SH7058</memmodel>
+			<endian>Big</endian>
+			<flashmethod>Nisprog</flashmethod>
+			<filesize>1024kb</filesize>
+		</romid>
+		<scaling name="Airflow_LitersPerMin" units="liter/min" expression="x*2" to_byte="x/2" format="0" fineincrement="2" coarseincrement="10" storagetype="uint8" endian="big" />
+		<scaling name="RPM_Static" units="RPM" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="100" storagetype="uint16" endian="big" />
+		<scaling name="Percent_ThrottleReduction" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.00" fineincrement="0.78125" coarseincrement="7.8125" storagetype="uint8" endian="big" />
+		<scaling name="Temp_Coolant_Min" units="Celsius" expression="x-50" to_byte="x+50" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+		<scaling name="TVO_Degrees_Ref" units="Degrees" expression="x*0.3575" to_byte="x/0.3575" format="0.0000" fineincrement="0.3575" coarseincrement="3.575" storagetype="uint8" endian="big" />
+		<scaling name="Raw_UBYTE" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+		<scaling name="Raw_UWORD" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint16" endian="big" />
+		<scaling name="Axis_Raw" units="raw" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+		<scaling name="Axis_RPM_x50" units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50" coarseincrement="200" storagetype="uint8" endian="big" />
+		<scaling name="Axis_Pct_x0p390625" units="%" expression="x*0.390625" to_byte="x/0.390625" format="0.0" fineincrement="0.39" coarseincrement="3.9" storagetype="uint8" endian="big" />
+		<scaling name="Axis_Pct_x0p78125" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.0" fineincrement="0.78" coarseincrement="7.8" storagetype="uint8" endian="big" />
+		<scaling name="Data_Pct_x0p78125" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.0" fineincrement="0.78" coarseincrement="7.8" storagetype="uint8" endian="big" />
+		<scaling name="Query_Raw" units="raw query" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="16" storagetype="uint16" endian="big" />
+		<scaling name="Percent_UWORD_100_256" units="%" expression="x*0.390625" to_byte="x/0.390625" format="0.00" fineincrement="0.390625" coarseincrement="3.90625" storagetype="uint16" endian="big" />
+		<!-- VERIFIED entries. Categories nested per the stated hierarchy: Electronic Throttle Control > Dashpot / Throttle Control Decel / Limiters > Degree Based. -->
+		<table name="QDSPT Basic Value Table (Drive) - mTDSHPTD" category="Electronic Throttle Control//Dashpot" storageaddress="0xE678" type="2D" scaling="Airflow_LitersPerMin" storagetype="uint8" endian="big" sizey="16">
+			<scaling name="Airflow_LitersPerMin" units="liter/min" expression="x*2" to_byte="x/2" format="0" fineincrement="2" coarseincrement="10" storagetype="uint8" endian="big" />
+			<table name="RPM" type="Static Y Axis" scaling="RPM_Static" storagetype="uint16" endian="big" sizey="16">
+				<scaling name="RPM_Static" units="RPM" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="100" storagetype="uint16" endian="big" />
+				<data>0</data>
+				<data>400</data>
+				<data>800</data>
+				<data>1200</data>
+				<data>1600</data>
+				<data>2000</data>
+				<data>2400</data>
+				<data>2800</data>
+				<data>3200</data>
+				<data>3600</data>
+				<data>4000</data>
+				<data>4400</data>
+				<data>4800</data>
+				<data>5200</data>
+				<data>5600</data>
+				<data>6000</data>
+			</table>
+		</table>
+		<table name="QDSPT Basic Value Table (Neutral) - mTDSHPTN" category="Electronic Throttle Control//Dashpot" storageaddress="0xE688" type="2D" scaling="Airflow_LitersPerMin" storagetype="uint8" endian="big" sizey="16">
+			<scaling name="Airflow_LitersPerMin" units="liter/min" expression="x*2" to_byte="x/2" format="0" fineincrement="2" coarseincrement="10" storagetype="uint8" endian="big" />
+			<table name="RPM" type="Static Y Axis" scaling="RPM_Static" storagetype="uint16" endian="big" sizey="16">
+				<scaling name="RPM_Static" units="RPM" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="100" storagetype="uint16" endian="big" />
+				<data>0</data>
+				<data>400</data>
+				<data>800</data>
+				<data>1200</data>
+				<data>1600</data>
+				<data>2000</data>
+				<data>2400</data>
+				<data>2800</data>
+				<data>3200</data>
+				<data>3600</data>
+				<data>4000</data>
+				<data>4400</data>
+				<data>4800</data>
+				<data>5200</data>
+				<data>5600</data>
+				<data>6000</data>
+			</table>
+		</table>
+		<table name="QDSPT Reduction Rate (Drive) - mDDSHPTD" category="Electronic Throttle Control//Throttle Control Decel" storageaddress="0x848A" type="1D" scaling="Percent_ThrottleReduction" storagetype="uint8" endian="big">
+			<scaling name="Percent_ThrottleReduction" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.00" fineincrement="0.78125" coarseincrement="7.8125" storagetype="uint8" endian="big" />
+		</table>
+		<table name="QDSPT Reduction Rate (Neutral) - mDDSHPTN" category="Electronic Throttle Control//Throttle Control Decel" storageaddress="0x848B" type="1D" scaling="Percent_ThrottleReduction" storagetype="uint8" endian="big">
+			<scaling name="Percent_ThrottleReduction" units="%" expression="x*0.78125" to_byte="x/0.78125" format="0.00" fineincrement="0.78125" coarseincrement="7.8125" storagetype="uint8" endian="big" />
+		</table>
+		<table name="DSPT Prohibition Coolant Temperature - mDSHCUT" category="Electronic Throttle Control//Throttle Control Decel" storageaddress="0x8550" type="1D" scaling="Temp_Coolant_Min" storagetype="uint8" endian="big">
+			<scaling name="Temp_Coolant_Min" units="Celsius" expression="x-50" to_byte="x+50" format="0" fineincrement="1" coarseincrement="5" storagetype="uint8" endian="big" />
+		</table>
+		<table name="TVO Upper Limit Main - mTTVOULM" category="Electronic Throttle Control//Limiters//Degree Based" storageaddress="0xF3D6" type="2D" scaling="TVO_Degrees_Ref" storagetype="uint8" endian="big" sizey="8">
+			<scaling name="TVO_Degrees_Ref" units="Degrees" expression="x*0.3575" to_byte="x/0.3575" format="0.0000" fineincrement="0.3575" coarseincrement="3.575" storagetype="uint8" endian="big" />
+			<table name="Engine Speed (RPM) - mTTVONBP" type="Y Axis" scaling="RPM_Static" storagetype="uint16" endian="big" sizey="8">
+				<scaling name="RPM_Static" units="RPM" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="100" storagetype="uint16" endian="big" />
+				<data>0</data>
+				<data>25</data>
+				<data>50</data>
+				<data>700</data>
+				<data>2200</data>
+				<data>2600</data>
+				<data>2800</data>
+				<data>3200</data>
+			</table>
+		</table>
+		<table name="TVO Upper Limit Secondary - mTTVOULMS" category="Electronic Throttle Control//Limiters//Degree Based" storageaddress="0xF3DE" type="2D" scaling="TVO_Degrees_Ref" storagetype="uint8" endian="big" sizey="8">
+			<scaling name="TVO_Degrees_Ref" units="Degrees" expression="x*0.3575" to_byte="x/0.3575" format="0.0000" fineincrement="0.3575" coarseincrement="3.575" storagetype="uint8" endian="big" />
+			<table name="Engine Speed (RPM) - mTTVONBPS" type="Y Axis" scaling="RPM_Static" storagetype="uint16" endian="big" sizey="8">
+				<scaling name="RPM_Static" units="RPM" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="100" storagetype="uint16" endian="big" />
+				<data>0</data>
+				<data>25</data>
+				<data>50</data>
+				<data>700</data>
+				<data>2200</data>
+				<data>2600</data>
+				<data>2800</data>
+				<data>3200</data>
+			</table>
+		</table>
+	</rom>
+</roms>

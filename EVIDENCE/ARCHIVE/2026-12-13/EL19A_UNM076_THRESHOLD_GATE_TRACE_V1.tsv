@@ -1,0 +1,2 @@
+item	address_or_pc	verified_value	interpretation	status
+UNM_076	0x09372–0x09373	U16_BE target=0x0140; donor=0xFFFE	Actual read sub_46744@0x46942; pointer literal off_46B80@0x46B80 loaded at 0x4693E. Caller loc_467CE@0x467D0. Strict U16[FFFF85AC] > threshold gate; first conditional write GBR+0x4A=FFFF1F07 at 0x46990	CONFIRMED

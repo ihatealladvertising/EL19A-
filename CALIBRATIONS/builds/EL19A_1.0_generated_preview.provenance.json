@@ -1,0 +1,4992 @@
+{
+  "code_twin_matches": [],
+  "ecuid": "8CMCKRN5",
+  "emitted_tables": [
+    {
+      "address": 39726,
+      "address_hex": "0x09B2E",
+      "axes_origin": [],
+      "byte_length": 256,
+      "crossref_confidence": "none",
+      "end_exclusive": 39982,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x09B2E_3D_AXIS_uint8_16x16"
+    },
+    {
+      "address": 39982,
+      "address_hex": "0x09C2E",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 256,
+      "crossref_confidence": "none",
+      "end_exclusive": 40238,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x09C2E_3D_AXIS_uint8_16x16"
+    },
+    {
+      "address": 40830,
+      "address_hex": "0x09F7E",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 40846,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x09F7E_3D_AXIS_uint8_4x4"
+    },
+    {
+      "address": 41106,
+      "address_hex": "0x0A092",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 41170,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0A092_3D_AXIS_uint8_8x8"
+    },
+    {
+      "address": 41186,
+      "address_hex": "0x0A0E2",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 41202,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0A0E2_3D_AXIS_uint8_4x4 [SHARED_AXIS]"
+    },
+    {
+      "address": 41202,
+      "address_hex": "0x0A0F2",
+      "axes_origin": [
+        "computed_implicit_grid_stub",
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 41266,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0A0F2_3D_IMPL_uint8_8x8"
+    },
+    {
+      "address": 41586,
+      "address_hex": "0x0A272",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 41602,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0A272_3D_AXIS_uint8_4x4 [SHARED_AXIS]"
+    },
+    {
+      "address": 41794,
+      "address_hex": "0x0A342",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 41858,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0A342_3D_AXIS_uint8_8x8"
+    },
+    {
+      "address": 41922,
+      "address_hex": "0x0A3C2",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 41938,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0A3C2_3D_AXIS_uint8_4x4"
+    },
+    {
+      "address": 42002,
+      "address_hex": "0x0A412",
+      "axes_origin": [
+        "computed_implicit_grid_stub",
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 42066,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0A412_3D_IMPL_uint8_8x8"
+    },
+    {
+      "address": 42066,
+      "address_hex": "0x0A452",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 42130,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0A452_3D_AXIS_uint8_8x8"
+    },
+    {
+      "address": 42322,
+      "address_hex": "0x0A552",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 256,
+      "crossref_confidence": "none",
+      "end_exclusive": 42578,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0A552_3D_AXIS_uint8_16x16"
+    },
+    {
+      "address": 42578,
+      "address_hex": "0x0A652",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 42594,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0A652_3D_AXIS_uint8_4x4 [SHARED_AXIS]"
+    },
+    {
+      "address": 43170,
+      "address_hex": "0x0A8A2",
+      "axes_origin": [
+        "computed_implicit_grid_stub",
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 43234,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0A8A2_3D_IMPL_uint8_8x8"
+    },
+    {
+      "address": 43810,
+      "address_hex": "0x0AB22",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 43874,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0AB22_3D_AXIS_uint8_8x8"
+    },
+    {
+      "address": 43874,
+      "address_hex": "0x0AB62",
+      "axes_origin": [],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 43890,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0AB62_3D_AXIS_uint8_4x4"
+    },
+    {
+      "address": 43890,
+      "address_hex": "0x0AB72",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 43906,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0AB72_3D_AXIS_uint8_4x4"
+    },
+    {
+      "address": 44050,
+      "address_hex": "0x0AC12",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 44066,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0AC12_3D_AXIS_uint8_4x4 [SHARED_AXIS]"
+    },
+    {
+      "address": 44130,
+      "address_hex": "0x0AC62",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 44194,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0AC62_3D_AXIS_uint8_8x8 [SHARED_AXIS]"
+    },
+    {
+      "address": 44194,
+      "address_hex": "0x0ACA2",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 44258,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0ACA2_3D_AXIS_uint8_8x8 [SHARED_AXIS]"
+    },
+    {
+      "address": 44258,
+      "address_hex": "0x0ACE2",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 44322,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0ACE2_3D_AXIS_uint8_8x8 [SHARED_AXIS]"
+    },
+    {
+      "address": 44322,
+      "address_hex": "0x0AD22",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 44386,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0AD22_3D_AXIS_uint8_8x8 [SHARED_AXIS]"
+    },
+    {
+      "address": 44530,
+      "address_hex": "0x0ADF2",
+      "axes_origin": [],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 44594,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0ADF2_3D_AXIS_uint8_8x8"
+    },
+    {
+      "address": 44994,
+      "address_hex": "0x0AFC2",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 45010,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0AFC2_3D_AXIS_uint8_4x4"
+    },
+    {
+      "address": 45042,
+      "address_hex": "0x0AFF2",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 45058,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0AFF2_3D_AXIS_uint8_4x4"
+    },
+    {
+      "address": 45074,
+      "address_hex": "0x0B012",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 256,
+      "crossref_confidence": "none",
+      "end_exclusive": 45330,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0B012_3D_AXIS_uint8_16x16 [SHARED_AXIS]"
+    },
+    {
+      "address": 45330,
+      "address_hex": "0x0B112",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 256,
+      "crossref_confidence": "none",
+      "end_exclusive": 45586,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0B112_3D_AXIS_uint8_16x16 [SHARED_AXIS]"
+    },
+    {
+      "address": 45586,
+      "address_hex": "0x0B212",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 256,
+      "crossref_confidence": "none",
+      "end_exclusive": 45842,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0B212_3D_AXIS_uint8_16x16 [SHARED_AXIS]"
+    },
+    {
+      "address": 46626,
+      "address_hex": "0x0B622",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 128,
+      "crossref_confidence": "none",
+      "end_exclusive": 46754,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0B622_3D_AXIS_uint16_8x8"
+    },
+    {
+      "address": 46934,
+      "address_hex": "0x0B756",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 128,
+      "crossref_confidence": "none",
+      "end_exclusive": 47062,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0B756_3D_AXIS_uint16_8x8"
+    },
+    {
+      "address": 47446,
+      "address_hex": "0x0B956",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 512,
+      "crossref_confidence": "none",
+      "end_exclusive": 47958,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0B956_3D_AXIS_uint16_16x16"
+    },
+    {
+      "address": 47958,
+      "address_hex": "0x0BB56",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 512,
+      "crossref_confidence": "none",
+      "end_exclusive": 48470,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0BB56_3D_AXIS_uint16_16x16 [SHARED_AXIS]"
+    },
+    {
+      "address": 49366,
+      "address_hex": "0x0C0D6",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 512,
+      "crossref_confidence": "none",
+      "end_exclusive": 49878,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0C0D6_3D_AXIS_uint16_16x16"
+    },
+    {
+      "address": 49878,
+      "address_hex": "0x0C2D6",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 128,
+      "crossref_confidence": "none",
+      "end_exclusive": 50006,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0C2D6_3D_AXIS_uint16_8x8"
+    },
+    {
+      "address": 50134,
+      "address_hex": "0x0C3D6",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 128,
+      "crossref_confidence": "none",
+      "end_exclusive": 50262,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0C3D6_3D_AXIS_uint16_8x8"
+    },
+    {
+      "address": 51030,
+      "address_hex": "0x0C756",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 512,
+      "crossref_confidence": "none",
+      "end_exclusive": 51542,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0C756_3D_AXIS_uint16_16x16"
+    },
+    {
+      "address": 52566,
+      "address_hex": "0x0CD56",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 512,
+      "crossref_confidence": "none",
+      "end_exclusive": 53078,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0CD56_3D_AXIS_uint16_16x16"
+    },
+    {
+      "address": 54358,
+      "address_hex": "0x0D456",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 512,
+      "crossref_confidence": "none",
+      "end_exclusive": 54870,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0D456_3D_AXIS_uint16_16x16"
+    },
+    {
+      "address": 55382,
+      "address_hex": "0x0D856",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 128,
+      "crossref_confidence": "none",
+      "end_exclusive": 55510,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0D856_3D_AXIS_uint16_8x8"
+    },
+    {
+      "address": 55510,
+      "address_hex": "0x0D8D6",
+      "axes_origin": [
+        "computed_implicit_grid_stub",
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 512,
+      "crossref_confidence": "none",
+      "end_exclusive": 56022,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0D8D6_3D_IMPL_uint16_16x16"
+    },
+    {
+      "address": 55990,
+      "address_hex": "0x0DAB6",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 56022,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0DAB6_2D_IMPL_uint16_16x1"
+    },
+    {
+      "address": 56942,
+      "address_hex": "0x0DE6E",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 56958,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0DE6E_2D_AXIS_uint8_16x1"
+    },
+    {
+      "address": 57810,
+      "address_hex": "0x0E1D2",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 57818,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E1D2_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 58093,
+      "address_hex": "0x0E2ED",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 58109,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E2ED_2D_AXIS_uint8_16x1"
+    },
+    {
+      "address": 58404,
+      "address_hex": "0x0E424",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 58420,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E424_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 58420,
+      "address_hex": "0x0E434",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 58428,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E434_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 58428,
+      "address_hex": "0x0E43C",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 58444,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E43C_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 58444,
+      "address_hex": "0x0E44C",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 58460,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E44C_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 58460,
+      "address_hex": "0x0E45C",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 58476,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E45C_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 58476,
+      "address_hex": "0x0E46C",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 58492,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E46C_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 58492,
+      "address_hex": "0x0E47C",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 58508,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E47C_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 58572,
+      "address_hex": "0x0E4CC",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 58580,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E4CC_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 58580,
+      "address_hex": "0x0E4D4",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 4,
+      "crossref_confidence": "none",
+      "end_exclusive": 58584,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E4D4_2D_IMPL_uint8_4x1"
+    },
+    {
+      "address": 58656,
+      "address_hex": "0x0E520",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 58664,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E520_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 58696,
+      "address_hex": "0x0E548",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 58712,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E548_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 58752,
+      "address_hex": "0x0E580",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 58760,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E580_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 58768,
+      "address_hex": "0x0E590",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 58776,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E590_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 58816,
+      "address_hex": "0x0E5C0",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 58824,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E5C0_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 58856,
+      "address_hex": "0x0E5E8",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 58864,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E5E8_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 58916,
+      "address_hex": "0x0E624",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 58932,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E624_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 58932,
+      "address_hex": "0x0E634",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 58940,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E634_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 58956,
+      "address_hex": "0x0E64C",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 58964,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E64C_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 58964,
+      "address_hex": "0x0E654",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 4,
+      "crossref_confidence": "none",
+      "end_exclusive": 58968,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E654_2D_IMPL_uint8_4x1"
+    },
+    {
+      "address": 58968,
+      "address_hex": "0x0E658",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 58976,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E658_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 58984,
+      "address_hex": "0x0E668",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 58992,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E668_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 59000,
+      "address_hex": "0x0E678",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 59016,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E678_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 59016,
+      "address_hex": "0x0E688",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 59032,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E688_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 59128,
+      "address_hex": "0x0E6F8",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59136,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E6F8_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59136,
+      "address_hex": "0x0E700",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59144,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E700_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59144,
+      "address_hex": "0x0E708",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59152,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E708_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59184,
+      "address_hex": "0x0E730",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 59200,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E730_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 59208,
+      "address_hex": "0x0E748",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59216,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E748_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59272,
+      "address_hex": "0x0E788",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 59288,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E788_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 59320,
+      "address_hex": "0x0E7B8",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59328,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E7B8_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 59344,
+      "address_hex": "0x0E7D0",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59352,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E7D0_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59352,
+      "address_hex": "0x0E7D8",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59360,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E7D8_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59360,
+      "address_hex": "0x0E7E0",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59368,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E7E0_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59392,
+      "address_hex": "0x0E800",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 59408,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E800_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 59408,
+      "address_hex": "0x0E810",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 59424,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E810_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 59432,
+      "address_hex": "0x0E828",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59440,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E828_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59440,
+      "address_hex": "0x0E830",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59448,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E830_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59448,
+      "address_hex": "0x0E838",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59456,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E838_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59456,
+      "address_hex": "0x0E840",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59464,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E840_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59472,
+      "address_hex": "0x0E850",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59480,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E850_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59544,
+      "address_hex": "0x0E898",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59552,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E898_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59568,
+      "address_hex": "0x0E8B0",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59576,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E8B0_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59584,
+      "address_hex": "0x0E8C0",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59592,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E8C0_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 59652,
+      "address_hex": "0x0E904",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 59668,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E904_2D_AXIS_uint8_16x1"
+    },
+    {
+      "address": 59668,
+      "address_hex": "0x0E914",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 59684,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E914_2D_AXIS_uint8_16x1"
+    },
+    {
+      "address": 59684,
+      "address_hex": "0x0E924",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 59700,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E924_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 59700,
+      "address_hex": "0x0E934",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 59716,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E934_2D_AXIS_uint8_16x1"
+    },
+    {
+      "address": 59724,
+      "address_hex": "0x0E94C",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59732,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E94C_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 59732,
+      "address_hex": "0x0E954",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 59748,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E954_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 59764,
+      "address_hex": "0x0E974",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 59780,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E974_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 59780,
+      "address_hex": "0x0E984",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59788,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E984_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59788,
+      "address_hex": "0x0E98C",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59796,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E98C_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59820,
+      "address_hex": "0x0E9AC",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 59836,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E9AC_2D_AXIS_uint8_16x1"
+    },
+    {
+      "address": 59836,
+      "address_hex": "0x0E9BC",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59844,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E9BC_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59844,
+      "address_hex": "0x0E9C4",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59852,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E9C4_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 59868,
+      "address_hex": "0x0E9DC",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59876,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E9DC_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59876,
+      "address_hex": "0x0E9E4",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59884,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E9E4_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59884,
+      "address_hex": "0x0E9EC",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59892,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E9EC_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59900,
+      "address_hex": "0x0E9FC",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 59916,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0E9FC_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 59916,
+      "address_hex": "0x0EA0C",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59924,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EA0C_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59924,
+      "address_hex": "0x0EA14",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59932,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EA14_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59948,
+      "address_hex": "0x0EA2C",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 59964,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EA2C_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 59980,
+      "address_hex": "0x0EA4C",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59988,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EA4C_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59988,
+      "address_hex": "0x0EA54",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 59996,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EA54_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 59996,
+      "address_hex": "0x0EA5C",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 60004,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EA5C_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 60048,
+      "address_hex": "0x0EA90",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 60056,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EA90_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 60056,
+      "address_hex": "0x0EA98",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 60064,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EA98_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 60064,
+      "address_hex": "0x0EAA0",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 60072,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EAA0_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 60088,
+      "address_hex": "0x0EAB8",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 60104,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EAB8_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 60104,
+      "address_hex": "0x0EAC8",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 60120,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EAC8_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 60120,
+      "address_hex": "0x0EAD8",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 60128,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EAD8_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 60208,
+      "address_hex": "0x0EB30",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 60224,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EB30_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 60280,
+      "address_hex": "0x0EB78",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 60296,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EB78_2D_AXIS_uint8_16x1"
+    },
+    {
+      "address": 60328,
+      "address_hex": "0x0EBA8",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 4,
+      "crossref_confidence": "none",
+      "end_exclusive": 60332,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EBA8_2D_IMPL_uint8_4x1"
+    },
+    {
+      "address": 60332,
+      "address_hex": "0x0EBAC",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 4,
+      "crossref_confidence": "none",
+      "end_exclusive": 60336,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EBAC_2D_IMPL_uint8_4x1"
+    },
+    {
+      "address": 60336,
+      "address_hex": "0x0EBB0",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 60344,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EBB0_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 60352,
+      "address_hex": "0x0EBC0",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 60360,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EBC0_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 60360,
+      "address_hex": "0x0EBC8",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 60368,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EBC8_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 60376,
+      "address_hex": "0x0EBD8",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 60384,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EBD8_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 60424,
+      "address_hex": "0x0EC08",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 60432,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EC08_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 60464,
+      "address_hex": "0x0EC30",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 60472,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EC30_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 60472,
+      "address_hex": "0x0EC38",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 60488,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EC38_2D_AXIS_uint8_16x1"
+    },
+    {
+      "address": 60654,
+      "address_hex": "0x0ECEE",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 60670,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0ECEE_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 60724,
+      "address_hex": "0x0ED34",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 60732,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0ED34_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 60732,
+      "address_hex": "0x0ED3C",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 60740,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0ED3C_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 60772,
+      "address_hex": "0x0ED64",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 60788,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0ED64_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 60812,
+      "address_hex": "0x0ED8C",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 60828,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0ED8C_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 60904,
+      "address_hex": "0x0EDE8",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 60912,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EDE8_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 60912,
+      "address_hex": "0x0EDF0",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 60928,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EDF0_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 60936,
+      "address_hex": "0x0EE08",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 60952,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EE08_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 60968,
+      "address_hex": "0x0EE28",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 60984,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EE28_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 61000,
+      "address_hex": "0x0EE48",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 61016,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EE48_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 61032,
+      "address_hex": "0x0EE68",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 61048,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EE68_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 61078,
+      "address_hex": "0x0EE96",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61086,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EE96_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 61086,
+      "address_hex": "0x0EE9E",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 61102,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EE9E_2D_AXIS_uint8_16x1"
+    },
+    {
+      "address": 61150,
+      "address_hex": "0x0EEDE",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61158,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EEDE_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 61300,
+      "address_hex": "0x0EF74",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 61316,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EF74_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 61316,
+      "address_hex": "0x0EF84",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 61332,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EF84_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 61332,
+      "address_hex": "0x0EF94",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61340,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EF94_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 61340,
+      "address_hex": "0x0EF9C",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61348,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EF9C_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 61348,
+      "address_hex": "0x0EFA4",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 61364,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EFA4_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 61380,
+      "address_hex": "0x0EFC4",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 4,
+      "crossref_confidence": "none",
+      "end_exclusive": 61384,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EFC4_2D_IMPL_uint8_4x1"
+    },
+    {
+      "address": 61404,
+      "address_hex": "0x0EFDC",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61412,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EFDC_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 61412,
+      "address_hex": "0x0EFE4",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61420,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EFE4_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 61420,
+      "address_hex": "0x0EFEC",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61428,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EFEC_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 61436,
+      "address_hex": "0x0EFFC",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61444,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0EFFC_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 61444,
+      "address_hex": "0x0F004",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61452,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F004_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 61460,
+      "address_hex": "0x0F014",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61468,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F014_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 61468,
+      "address_hex": "0x0F01C",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 61484,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F01C_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 61538,
+      "address_hex": "0x0F062",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 61554,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F062_2D_AXIS_uint8_16x1"
+    },
+    {
+      "address": 61554,
+      "address_hex": "0x0F072",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 61570,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F072_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 61570,
+      "address_hex": "0x0F082",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 61586,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F082_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 61610,
+      "address_hex": "0x0F0AA",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61618,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F0AA_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 61618,
+      "address_hex": "0x0F0B2",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61626,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F0B2_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 61626,
+      "address_hex": "0x0F0BA",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61634,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F0BA_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 61634,
+      "address_hex": "0x0F0C2",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61642,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F0C2_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 61662,
+      "address_hex": "0x0F0DE",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61670,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F0DE_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 61670,
+      "address_hex": "0x0F0E6",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61678,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F0E6_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 61686,
+      "address_hex": "0x0F0F6",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61694,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F0F6_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 61694,
+      "address_hex": "0x0F0FE",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61702,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F0FE_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 61710,
+      "address_hex": "0x0F10E",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 61726,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F10E_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 61726,
+      "address_hex": "0x0F11E",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61734,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F11E_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 61742,
+      "address_hex": "0x0F12E",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61750,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F12E_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 61750,
+      "address_hex": "0x0F136",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61758,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F136_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 61758,
+      "address_hex": "0x0F13E",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61766,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F13E_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 61766,
+      "address_hex": "0x0F146",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61774,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F146_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 61814,
+      "address_hex": "0x0F176",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61822,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F176_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 61982,
+      "address_hex": "0x0F21E",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 61990,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F21E_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 62038,
+      "address_hex": "0x0F256",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 62054,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F256_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 62070,
+      "address_hex": "0x0F276",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 62078,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F276_2D_AXIS_uint8_8x1 [SHARED_AXIS]"
+    },
+    {
+      "address": 62102,
+      "address_hex": "0x0F296",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 62118,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F296_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 62118,
+      "address_hex": "0x0F2A6",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 62126,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F2A6_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 62146,
+      "address_hex": "0x0F2C2",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 62154,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F2C2_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 62170,
+      "address_hex": "0x0F2DA",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 62186,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F2DA_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 62246,
+      "address_hex": "0x0F326",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 62254,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F326_2D_AXIS_uint8_8x1 [SHARED_AXIS]"
+    },
+    {
+      "address": 62270,
+      "address_hex": "0x0F33E",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 62286,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F33E_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 62350,
+      "address_hex": "0x0F38E",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 62366,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F38E_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 62366,
+      "address_hex": "0x0F39E",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 62374,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F39E_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 62374,
+      "address_hex": "0x0F3A6",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 62390,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F3A6_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 62422,
+      "address_hex": "0x0F3D6",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 62430,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F3D6_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 62430,
+      "address_hex": "0x0F3DE",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 62438,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F3DE_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 62446,
+      "address_hex": "0x0F3EE",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 62462,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F3EE_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 62470,
+      "address_hex": "0x0F406",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 62502,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F406_2D_IMPL_uint8_32x1"
+    },
+    {
+      "address": 62502,
+      "address_hex": "0x0F426",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 62518,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F426_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 62542,
+      "address_hex": "0x0F44E",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 62558,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F44E_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 62558,
+      "address_hex": "0x0F45E",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 62574,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F45E_2D_IMPL_uint8_16x1"
+    },
+    {
+      "address": 62606,
+      "address_hex": "0x0F48E",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 62614,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F48E_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 62654,
+      "address_hex": "0x0F4BE",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 4,
+      "crossref_confidence": "none",
+      "end_exclusive": 62658,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F4BE_2D_IMPL_uint8_4x1"
+    },
+    {
+      "address": 62658,
+      "address_hex": "0x0F4C2",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 62666,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F4C2_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 62674,
+      "address_hex": "0x0F4D2",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 62682,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F4D2_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 62774,
+      "address_hex": "0x0F536",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 62782,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F536_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 62822,
+      "address_hex": "0x0F566",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 62830,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F566_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 62830,
+      "address_hex": "0x0F56E",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 62838,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F56E_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 63122,
+      "address_hex": "0x0F692",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 63154,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F692_2D_AXIS_uint16_16x1"
+    },
+    {
+      "address": 63186,
+      "address_hex": "0x0F6D2",
+      "axes_origin": [],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 63218,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F6D2_2D_AXIS_uint16_16x1"
+    },
+    {
+      "address": 63250,
+      "address_hex": "0x0F712",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 63314,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F712_2D_AXIS_uint16_32x1"
+    },
+    {
+      "address": 63678,
+      "address_hex": "0x0F8BE",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 63694,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F8BE_2D_AXIS_uint16_8x1"
+    },
+    {
+      "address": 63826,
+      "address_hex": "0x0F952",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 63842,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0F952_2D_AXIS_uint16_8x1"
+    },
+    {
+      "address": 64656,
+      "address_hex": "0x0FC90",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 64672,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0FC90_2D_AXIS_uint16_8x1"
+    },
+    {
+      "address": 65216,
+      "address_hex": "0x0FEC0",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 65248,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0FEC0_2D_AXIS_uint16_16x1"
+    },
+    {
+      "address": 65248,
+      "address_hex": "0x0FEE0",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 128,
+      "crossref_confidence": "none",
+      "end_exclusive": 65376,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0FEE0_2D_IMPL_uint16_64x1"
+    },
+    {
+      "address": 65392,
+      "address_hex": "0x0FF70",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 65408,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x0FF70_2D_IMPL_uint16_8x1"
+    },
+    {
+      "address": 65598,
+      "address_hex": "0x1003E",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 65614,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x1003E_2D_AXIS_uint16_8x1"
+    },
+    {
+      "address": 65662,
+      "address_hex": "0x1007E",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 65678,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x1007E_2D_AXIS_uint16_8x1"
+    },
+    {
+      "address": 65678,
+      "address_hex": "0x1008E",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 65694,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x1008E_2D_AXIS_uint16_8x1"
+    },
+    {
+      "address": 65726,
+      "address_hex": "0x100BE",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 65758,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x100BE_2D_IMPL_uint16_16x1"
+    },
+    {
+      "address": 65758,
+      "address_hex": "0x100DE",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 65790,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x100DE_2D_IMPL_uint16_16x1"
+    },
+    {
+      "address": 65862,
+      "address_hex": "0x10146",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 65878,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10146_2D_IMPL_uint16_8x1"
+    },
+    {
+      "address": 65926,
+      "address_hex": "0x10186",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 65958,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10186_2D_IMPL_uint16_16x1"
+    },
+    {
+      "address": 66054,
+      "address_hex": "0x10206",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 66086,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10206_2D_AXIS_uint16_16x1 [SHARED_AXIS]"
+    },
+    {
+      "address": 66150,
+      "address_hex": "0x10266",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 66182,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10266_2D_IMPL_uint16_16x1"
+    },
+    {
+      "address": 66182,
+      "address_hex": "0x10286",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 66214,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10286_2D_AXIS_uint16_16x1"
+    },
+    {
+      "address": 66278,
+      "address_hex": "0x102E6",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 66294,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x102E6_2D_IMPL_uint16_8x1"
+    },
+    {
+      "address": 66300,
+      "address_hex": "0x102FC",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 66332,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x102FC_2D_AXIS_uint16_16x1"
+    },
+    {
+      "address": 66332,
+      "address_hex": "0x1031C",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 66364,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x1031C_2D_AXIS_uint16_16x1"
+    },
+    {
+      "address": 66364,
+      "address_hex": "0x1033C",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 66396,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x1033C_2D_IMPL_uint16_16x1"
+    },
+    {
+      "address": 66428,
+      "address_hex": "0x1037C",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 66436,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x1037C_2D_IMPL_uint16_4x1"
+    },
+    {
+      "address": 66476,
+      "address_hex": "0x103AC",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 66492,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x103AC_2D_IMPL_uint16_8x1"
+    },
+    {
+      "address": 66572,
+      "address_hex": "0x1040C",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 66588,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x1040C_2D_AXIS_uint16_8x1"
+    },
+    {
+      "address": 66796,
+      "address_hex": "0x104EC",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 66812,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x104EC_2D_AXIS_uint16_8x1"
+    },
+    {
+      "address": 67068,
+      "address_hex": "0x105FC",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 67100,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x105FC_2D_AXIS_uint16_16x1"
+    },
+    {
+      "address": 67100,
+      "address_hex": "0x1061C",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 67132,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x1061C_2D_AXIS_uint16_16x1"
+    },
+    {
+      "address": 67132,
+      "address_hex": "0x1063C",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 67148,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x1063C_2D_IMPL_uint16_8x1"
+    },
+    {
+      "address": 67148,
+      "address_hex": "0x1064C",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 67180,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x1064C_2D_IMPL_uint16_16x1"
+    },
+    {
+      "address": 67404,
+      "address_hex": "0x1074C",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 67420,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x1074C_2D_AXIS_uint16_8x1"
+    },
+    {
+      "address": 67420,
+      "address_hex": "0x1075C",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 67436,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x1075C_2D_AXIS_uint16_8x1"
+    },
+    {
+      "address": 67764,
+      "address_hex": "0x108B4",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 67796,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x108B4_2D_IMPL_uint16_16x1"
+    },
+    {
+      "address": 67924,
+      "address_hex": "0x10954",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 67956,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10954_2D_AXIS_uint16_16x1 [SHARED_AXIS]"
+    },
+    {
+      "address": 67956,
+      "address_hex": "0x10974",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 67972,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10974_2D_IMPL_uint16_8x1"
+    },
+    {
+      "address": 67972,
+      "address_hex": "0x10984",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 67988,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10984_2D_AXIS_uint16_8x1"
+    },
+    {
+      "address": 68148,
+      "address_hex": "0x10A34",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 68180,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10A34_2D_AXIS_uint16_16x1 [SHARED_AXIS]"
+    },
+    {
+      "address": 68180,
+      "address_hex": "0x10A54",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 68196,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10A54_2D_AXIS_uint16_8x1 [SHARED_AXIS]"
+    },
+    {
+      "address": 68196,
+      "address_hex": "0x10A64",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 68212,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10A64_2D_AXIS_uint16_8x1 [SHARED_AXIS]"
+    },
+    {
+      "address": 68228,
+      "address_hex": "0x10A84",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 68260,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10A84_2D_IMPL_uint16_16x1"
+    },
+    {
+      "address": 68292,
+      "address_hex": "0x10AC4",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 68324,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10AC4_2D_IMPL_uint16_16x1"
+    },
+    {
+      "address": 68324,
+      "address_hex": "0x10AE4",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 68340,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10AE4_2D_IMPL_uint16_8x1"
+    },
+    {
+      "address": 68340,
+      "address_hex": "0x10AF4",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 68372,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10AF4_2D_AXIS_uint16_16x1 [SHARED_AXIS]"
+    },
+    {
+      "address": 68372,
+      "address_hex": "0x10B14",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 68404,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10B14_2D_AXIS_uint16_16x1 [SHARED_AXIS]"
+    },
+    {
+      "address": 68404,
+      "address_hex": "0x10B34",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 68420,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10B34_2D_AXIS_uint16_8x1 [SHARED_AXIS]"
+    },
+    {
+      "address": 68420,
+      "address_hex": "0x10B44",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 68436,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10B44_2D_AXIS_uint16_8x1 [SHARED_AXIS]"
+    },
+    {
+      "address": 68452,
+      "address_hex": "0x10B64",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 68484,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10B64_2D_IMPL_uint16_16x1"
+    },
+    {
+      "address": 68552,
+      "address_hex": "0x10BC8",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 68568,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10BC8_2D_AXIS_uint16_8x1"
+    },
+    {
+      "address": 68584,
+      "address_hex": "0x10BE8",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 68616,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10BE8_2D_AXIS_uint16_16x1"
+    },
+    {
+      "address": 68616,
+      "address_hex": "0x10C08",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 68632,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10C08_2D_AXIS_uint16_8x1"
+    },
+    {
+      "address": 68658,
+      "address_hex": "0x10C32",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 68674,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10C32_2D_IMPL_uint16_8x1"
+    },
+    {
+      "address": 68802,
+      "address_hex": "0x10CC2",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 68834,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10CC2_2D_AXIS_uint16_16x1 [SHARED_AXIS]"
+    },
+    {
+      "address": 68866,
+      "address_hex": "0x10D02",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 68882,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10D02_2D_AXIS_uint16_8x1"
+    },
+    {
+      "address": 68882,
+      "address_hex": "0x10D12",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 68890,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10D12_2D_IMPL_uint16_4x1"
+    },
+    {
+      "address": 68930,
+      "address_hex": "0x10D42",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 68962,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10D42_2D_IMPL_uint16_16x1"
+    },
+    {
+      "address": 68970,
+      "address_hex": "0x10D6A",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 68986,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10D6A_2D_AXIS_uint16_8x1"
+    },
+    {
+      "address": 69226,
+      "address_hex": "0x10E6A",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 69242,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10E6A_2D_IMPL_uint16_8x1"
+    },
+    {
+      "address": 69258,
+      "address_hex": "0x10E8A",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 69274,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10E8A_2D_AXIS_uint16_8x1"
+    },
+    {
+      "address": 69290,
+      "address_hex": "0x10EAA",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 69322,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10EAA_2D_AXIS_uint16_16x1 [SHARED_AXIS]"
+    },
+    {
+      "address": 69322,
+      "address_hex": "0x10ECA",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 69354,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10ECA_2D_AXIS_uint16_16x1 [SHARED_AXIS]"
+    },
+    {
+      "address": 69354,
+      "address_hex": "0x10EEA",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 69418,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10EEA_2D_AXIS_uint16_32x1"
+    },
+    {
+      "address": 69418,
+      "address_hex": "0x10F2A",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 69482,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10F2A_2D_AXIS_uint16_32x1"
+    },
+    {
+      "address": 69482,
+      "address_hex": "0x10F6A",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 69498,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10F6A_2D_AXIS_uint16_8x1"
+    },
+    {
+      "address": 69514,
+      "address_hex": "0x10F8A",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 69578,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10F8A_2D_AXIS_uint16_32x1"
+    },
+    {
+      "address": 69610,
+      "address_hex": "0x10FEA",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 69626,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10FEA_2D_IMPL_uint16_8x1"
+    },
+    {
+      "address": 69626,
+      "address_hex": "0x10FFA",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 69642,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x10FFA_2D_IMPL_uint16_8x1"
+    },
+    {
+      "address": 69642,
+      "address_hex": "0x1100A",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 69706,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x1100A_2D_AXIS_uint16_32x1"
+    },
+    {
+      "address": 69706,
+      "address_hex": "0x1104A",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 69770,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x1104A_2D_AXIS_uint16_32x1"
+    },
+    {
+      "address": 69770,
+      "address_hex": "0x1108A",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 69786,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x1108A_2D_IMPL_uint16_8x1"
+    },
+    {
+      "address": 69786,
+      "address_hex": "0x1109A",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 69818,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x1109A_2D_IMPL_uint16_16x1"
+    },
+    {
+      "address": 69850,
+      "address_hex": "0x110DA",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 69866,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x110DA_2D_AXIS_uint16_8x1"
+    },
+    {
+      "address": 71492,
+      "address_hex": "0x11744",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 512,
+      "crossref_confidence": "none",
+      "end_exclusive": 72004,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x11744_3D_AXIS_uint16_16x16"
+    },
+    {
+      "address": 72004,
+      "address_hex": "0x11944",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 128,
+      "crossref_confidence": "none",
+      "end_exclusive": 72132,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x11944_3D_AXIS_uint16_8x8"
+    },
+    {
+      "address": 72644,
+      "address_hex": "0x11BC4",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 512,
+      "crossref_confidence": "none",
+      "end_exclusive": 73156,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x11BC4_3D_AXIS_uint16_16x16"
+    },
+    {
+      "address": 73668,
+      "address_hex": "0x11FC4",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 512,
+      "crossref_confidence": "none",
+      "end_exclusive": 74180,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x11FC4_3D_AXIS_uint16_16x16"
+    },
+    {
+      "address": 74180,
+      "address_hex": "0x121C4",
+      "axes_origin": [
+        "explicit_rom_axis",
+        "explicit_rom_axis"
+      ],
+      "byte_length": 512,
+      "crossref_confidence": "none",
+      "end_exclusive": 74692,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x121C4_3D_AXIS_uint16_16x16"
+    },
+    {
+      "address": 76030,
+      "address_hex": "0x128FE",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 76094,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x128FE_2D_AXIS_uint16_32x1"
+    },
+    {
+      "address": 76302,
+      "address_hex": "0x12A0E",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 76334,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x12A0E_2D_IMPL_uint16_16x1"
+    },
+    {
+      "address": 76334,
+      "address_hex": "0x12A2E",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 76366,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x12A2E_2D_IMPL_uint16_16x1"
+    },
+    {
+      "address": 76366,
+      "address_hex": "0x12A4E",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 76398,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x12A4E_2D_AXIS_uint16_16x1 [SHARED_AXIS]"
+    },
+    {
+      "address": 76558,
+      "address_hex": "0x12B0E",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 76574,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x12B0E_2D_AXIS_uint16_8x1"
+    },
+    {
+      "address": 76638,
+      "address_hex": "0x12B5E",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 76670,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x12B5E_2D_AXIS_uint16_16x1"
+    },
+    {
+      "address": 76926,
+      "address_hex": "0x12C7E",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 76990,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x12C7E_2D_AXIS_uint16_32x1"
+    },
+    {
+      "address": 76990,
+      "address_hex": "0x12CBE",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 77054,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x12CBE_2D_AXIS_uint16_32x1"
+    },
+    {
+      "address": 77080,
+      "address_hex": "0x12D18",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 77112,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x12D18_2D_AXIS_uint16_16x1 [SHARED_AXIS]"
+    },
+    {
+      "address": 77144,
+      "address_hex": "0x12D58",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 64,
+      "crossref_confidence": "none",
+      "end_exclusive": 77208,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "multi_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x12D58_2D_AXIS_uint16_32x1"
+    },
+    {
+      "address": 77208,
+      "address_hex": "0x12D98",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 32,
+      "crossref_confidence": "none",
+      "end_exclusive": 77240,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x12D98_2D_IMPL_uint16_16x1"
+    },
+    {
+      "address": 85730,
+      "address_hex": "0x14EE2",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 85738,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x14EE2_2D_AXIS_uint8_8x1"
+    },
+    {
+      "address": 85980,
+      "address_hex": "0x14FDC",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 85996,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x14FDC_2D_AXIS_uint16_8x1"
+    },
+    {
+      "address": 86012,
+      "address_hex": "0x14FFC",
+      "axes_origin": [
+        "explicit_rom_axis"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 86028,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x14FFC_2D_AXIS_uint16_8x1"
+    },
+    {
+      "address": 86044,
+      "address_hex": "0x1501C",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 16,
+      "crossref_confidence": "none",
+      "end_exclusive": 86060,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UWORD",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x1501C_2D_IMPL_uint16_8x1"
+    },
+    {
+      "address": 87248,
+      "address_hex": "0x154D0",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 87256,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x154D0_2D_IMPL_uint8_8x1"
+    },
+    {
+      "address": 87256,
+      "address_hex": "0x154D8",
+      "axes_origin": [
+        "computed_implicit_grid_stub"
+      ],
+      "byte_length": 8,
+      "crossref_confidence": "none",
+      "end_exclusive": 87264,
+      "export_eligibility": "eligible_raw_only",
+      "name_source": "raw_placeholder",
+      "runtime_confidence": "helper_call_backed",
+      "scaling": "Raw_UBYTE",
+      "semantic_confidence": "unknown_raw_only",
+      "structural_confidence": "verified_in_bounds",
+      "xml_name": "RAW_0x154D8_2D_IMPL_uint8_8x1"
+    }
+  ],
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "preview_only": true,
+  "schema": "sh705x-evidence-resolution-v1",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "xmlid": "PREVIEW_8CMCKRN5_bfe037e8"
+}

@@ -1,0 +1,2 @@
+table_id	address	count	storage	el19a_bytes	el13a_bytes	reader	call_pc	helper	query_source	query_transform	result_ram	result_store_pc	first_consumer	final_sink	effect	confidence
+UNM_121	0x0EE48	16	UBYTE	00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00	00 00 00 00 00 05 09 0E 15 15 15 15 15 15 15 15	sub_40790	0x40A26	sub_22E10	U8[FFFF1C71]	min(255,2*q)	FFFF1422 UWORD	0x40A32	sub_40790@0x40B02	FFFF147C UWORD at 0x40B2C; FFFF147A at 0x40C16	zero result => zero product and FFFF147C=0; final FFFF147A=clamp_s16(0-U16[FFFF1626])	HIGH mechanics; physical meaning unresolved

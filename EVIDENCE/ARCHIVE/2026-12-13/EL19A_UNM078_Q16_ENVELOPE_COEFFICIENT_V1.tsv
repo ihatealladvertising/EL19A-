@@ -1,0 +1,2 @@
+item	address_or_pc	verified_value	interpretation	status
+UNM_078	0x093EC–0x093ED	UWORD_BE target=0x2000; donor=0x9999	Actual read sub_C1F78@0xC2210; pointer literal off_C2300@0xC2300 loaded at 0xC220C. Q16 coefficient in source+floor(source*coefficient/65536); first sink U16[FFFF35E2]@0xC2228; later FFFF8540@0xC2318	CONFIRMED

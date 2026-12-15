@@ -1,0 +1,3 @@
+address	prior_xml_status	new_title	axes_and_queries	consumer_path	payload_status	evidence
+0x0B756	Included as generic Engine Operating Correction Map	[P] Variable Additive Accumulator Lookup Surface (0B756)	X axis 0x0FCFC / U16[FFFF85B2]; Y axis 0x0FD3C / U16[FFFF8494]	U16 result staged FFFF86E2; additive accumulator; bounded output FFFF3456	Variable UWORD payload around 0x8000	FND-000007; FND-000036; REC-000038
+0x0B7D6	Absent from v7 XML	[P] Constant Additive Accumulator Lookup Surface (0B7D6; all cells 0x8000)	X axis 0x0FCFC / U16[FFFF85B2]; Y axis 0x0FD3C / U16[FFFF8494]	U16 result staged FFFF86E0; separate additive accumulator; bounded output FFFF3458	All 64 target cells are 0x8000	FND-000007; FND-000036; REC-000038; WO65137; WO65180

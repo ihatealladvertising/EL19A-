@@ -1,0 +1,698 @@
+{
+  "disposition_counts": {
+    "CONTRADICTED": 0,
+    "DONOR_ONLY": 1,
+    "MATCH_TARGET_ARITHMETIC": 0,
+    "PARTIAL_MATCH_MISSING_FACTOR": 2,
+    "UNAVAILABLE": 106
+  },
+  "exact_link_records": 108,
+  "formula_check_disagreements": [],
+  "formula_checks": [
+    {
+      "agrees": true,
+      "compu_method": "COMP_0045",
+      "donor_family": "V6",
+      "donor_symbol": "mKHTMAP",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*128",
+      "verified_normal_form": "x*(128/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0230_S",
+      "donor_family": "V6",
+      "donor_symbol": "mMDUMP",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*511.999",
+      "verified_normal_form": "x*(100000000/195313)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0008",
+      "donor_family": "V6",
+      "donor_symbol": "mCNGDLY",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*0.01",
+      "verified_normal_form": "x*(1/100)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0483_S",
+      "donor_family": "V6",
+      "donor_symbol": "mMABFSFT",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*500+32768",
+      "verified_normal_form": "x*(500/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0425",
+      "donor_family": "V6",
+      "donor_symbol": "mMDSFACSL",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*2.55",
+      "verified_normal_form": "x*(500000000/196078431)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0045",
+      "donor_family": "V6",
+      "donor_symbol": "mKHTMAP",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*128",
+      "verified_normal_form": "x*(128/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0230_S",
+      "donor_family": "V6",
+      "donor_symbol": "mMDUMP",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*511.999",
+      "verified_normal_form": "x*(100000000/195313)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0008",
+      "donor_family": "V6",
+      "donor_symbol": "mCNGDLY",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*0.01",
+      "verified_normal_form": "x*(1/100)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0483_S",
+      "donor_family": "V6",
+      "donor_symbol": "mMABFSFT",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*500+32768",
+      "verified_normal_form": "x*(500/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0008",
+      "donor_family": "V6",
+      "donor_symbol": "mCNGDLY",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*0.01",
+      "verified_normal_form": "x*(1/100)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0483_S",
+      "donor_family": "V6",
+      "donor_symbol": "mMABFSFT",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*500+32768",
+      "verified_normal_form": "x*(500/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0045",
+      "donor_family": "V6",
+      "donor_symbol": "mKHTMAP",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*128",
+      "verified_normal_form": "x*(128/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0230_S",
+      "donor_family": "V6",
+      "donor_symbol": "mMDUMP",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*511.999",
+      "verified_normal_form": "x*(100000000/195313)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0045",
+      "donor_family": "V6",
+      "donor_symbol": "mKHTMAP",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*128",
+      "verified_normal_form": "x*(128/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0230_S",
+      "donor_family": "V6",
+      "donor_symbol": "mMDUMP",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*511.999",
+      "verified_normal_form": "x*(100000000/195313)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0271",
+      "donor_family": "V6",
+      "donor_symbol": "mTEHOSMAP",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*327.68",
+      "verified_normal_form": "x*(500000000/1525879)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0004",
+      "donor_family": "V6",
+      "donor_symbol": "mDOID",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*1",
+      "verified_normal_form": "x*(1/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0068",
+      "donor_family": "V6",
+      "donor_symbol": "mGSTPI1",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*1",
+      "verified_normal_form": "x*(1/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0017",
+      "donor_family": "V6",
+      "donor_symbol": "mTAVCD1",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*1",
+      "verified_normal_form": "x*(1/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0017",
+      "donor_family": "V6",
+      "donor_symbol": "mTADVC1",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*1",
+      "verified_normal_form": "x*(1/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0435",
+      "donor_family": "V6",
+      "donor_symbol": "mTAFMRCGH",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*32",
+      "verified_normal_form": "x*(32/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0068",
+      "donor_family": "V6",
+      "donor_symbol": "mM6TID4",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*1",
+      "verified_normal_form": "x*(1/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0057_S",
+      "donor_family": "V6",
+      "donor_symbol": "mTDWLNE",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*0.5",
+      "verified_normal_form": "x*(1/2)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0319_S",
+      "donor_family": "V6",
+      "donor_symbol": "mTDWLVB",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*640",
+      "verified_normal_form": "x*(640/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0149",
+      "donor_family": "V6",
+      "donor_symbol": "mTFLTSP",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*2048",
+      "verified_normal_form": "x*(500000000/244141)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0014",
+      "donor_family": "V6",
+      "donor_symbol": "mTFPON",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*0.1",
+      "verified_normal_form": "x*(1/10)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0009",
+      "donor_family": "V6",
+      "donor_symbol": "mTFLFA",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*1.28",
+      "verified_normal_form": "x*(32/25)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0045",
+      "donor_family": "V6",
+      "donor_symbol": "mTHOSNTP",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*128",
+      "verified_normal_form": "x*(128/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0045",
+      "donor_family": "V6",
+      "donor_symbol": "mTHOSRCV",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*128",
+      "verified_normal_form": "x*(128/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0044",
+      "donor_family": "V6",
+      "donor_symbol": "mTHOSTF",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*128",
+      "verified_normal_form": "x*(128/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0045",
+      "donor_family": "V6",
+      "donor_symbol": "mTHPAMB",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*128",
+      "verified_normal_form": "x*(128/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0044",
+      "donor_family": "V6",
+      "donor_symbol": "mTHSTF2",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*128",
+      "verified_normal_form": "x*(128/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0323",
+      "donor_family": "V6",
+      "donor_symbol": "mTINWFT",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*0.8+160",
+      "verified_normal_form": "x*(4/5)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0009",
+      "donor_family": "V6",
+      "donor_symbol": "mTISCTA",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*1.28",
+      "verified_normal_form": "x*(32/25)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0045",
+      "donor_family": "V6",
+      "donor_symbol": "mTKHTTW1",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*128",
+      "verified_normal_form": "x*(128/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0045",
+      "donor_family": "V6",
+      "donor_symbol": "mTPAMBHK",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*128",
+      "verified_normal_form": "x*(128/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0034",
+      "donor_family": "V6",
+      "donor_symbol": "mTPDNSLIM",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*4",
+      "verified_normal_form": "x*(4/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0044",
+      "donor_family": "V6",
+      "donor_symbol": "mTRPAMB",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*128",
+      "verified_normal_form": "x*(128/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0008",
+      "donor_family": "Juke",
+      "donor_symbol": "mTSTNGTM",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*0.01",
+      "verified_normal_form": "x*(1/100)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0045",
+      "donor_family": "V6",
+      "donor_symbol": "mTTAMBHK",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*128",
+      "verified_normal_form": "x*(128/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0009",
+      "donor_family": "V6",
+      "donor_symbol": "mTTHVSR",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*1.28",
+      "verified_normal_form": "x*(32/25)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0021",
+      "donor_family": "V6",
+      "donor_symbol": "mTTMHOS",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*2.56",
+      "verified_normal_form": "x*(64/25)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0017",
+      "donor_family": "V6",
+      "donor_symbol": "mTAVCD1",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*1",
+      "verified_normal_form": "x*(1/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0021",
+      "donor_family": "V6",
+      "donor_symbol": "mTTVBHOS",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*2.56",
+      "verified_normal_form": "x*(64/25)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0035",
+      "donor_family": "V6",
+      "donor_symbol": "mTTWN",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*1+50",
+      "verified_normal_form": "x*(1/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0006",
+      "donor_family": "V6",
+      "donor_symbol": "mTTXNEL",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*0.08",
+      "verified_normal_form": "x*(2/25)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0123_S",
+      "donor_family": "V6",
+      "donor_symbol": "mHADFD",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*1+32768",
+      "verified_normal_form": "x*(1/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0456",
+      "donor_family": "V6",
+      "donor_symbol": "mTHAOSC",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*32768",
+      "verified_normal_form": "x*(1250000000/38147)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0456",
+      "donor_family": "V6",
+      "donor_symbol": "mTHROSC",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*32768",
+      "verified_normal_form": "x*(1250000000/38147)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0524_S",
+      "donor_family": "V6",
+      "donor_symbol": "mTRNDFP",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*1+32768",
+      "verified_normal_form": "x*(1/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0456",
+      "donor_family": "V6",
+      "donor_symbol": "mTHAOSC",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*32768",
+      "verified_normal_form": "x*(1250000000/38147)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0456",
+      "donor_family": "V6",
+      "donor_symbol": "mTHROSC",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*32768",
+      "verified_normal_form": "x*(1250000000/38147)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0524_S",
+      "donor_family": "V6",
+      "donor_symbol": "mTRNDFP",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*1+32768",
+      "verified_normal_form": "x*(1/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0294_S",
+      "donor_family": "V6",
+      "donor_symbol": "mTKTETX",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*65536",
+      "verified_normal_form": "x*(2500000000/38147)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0410",
+      "donor_family": "V6",
+      "donor_symbol": "mTQH0LMT",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*655.36",
+      "verified_normal_form": "x*(25000000/38147)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0050",
+      "donor_family": "V6",
+      "donor_symbol": "mTROUTE",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*12.8",
+      "verified_normal_form": "x*(64/5)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0290",
+      "donor_family": "V6",
+      "donor_symbol": "mTSTPTRN",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*65536",
+      "verified_normal_form": "x*(2500000000/38147)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0410",
+      "donor_family": "V6",
+      "donor_symbol": "mTTALPHA",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*655.36",
+      "verified_normal_form": "x*(25000000/38147)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0130",
+      "donor_family": "V6",
+      "donor_symbol": "mTTGTVO",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*36.3636",
+      "verified_normal_form": "x*(400/11)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0130",
+      "donor_family": "V6",
+      "donor_symbol": "mTTGTVO_S",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*36.3636",
+      "verified_normal_form": "x*(400/11)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0146",
+      "donor_family": "V6",
+      "donor_symbol": "mTQH0ST_S",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*655.36",
+      "verified_normal_form": "x*(1000000000/1525879)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0146",
+      "donor_family": "V6",
+      "donor_symbol": "mTTQH0ST",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*655.36",
+      "verified_normal_form": "x*(1000000000/1525879)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0146",
+      "donor_family": "V6",
+      "donor_symbol": "mTQH0SH_S",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*655.36",
+      "verified_normal_form": "x*(1000000000/1525879)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0146",
+      "donor_family": "V6",
+      "donor_symbol": "mTTQH0STH",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*655.36",
+      "verified_normal_form": "x*(1000000000/1525879)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0196",
+      "donor_family": "V6",
+      "donor_symbol": "mTTRQPIG",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*10",
+      "verified_normal_form": "x*(10/1)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0146",
+      "donor_family": "V6",
+      "donor_symbol": "mTQH0SH_S",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*655.36",
+      "verified_normal_form": "x*(1000000000/1525879)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0146",
+      "donor_family": "V6",
+      "donor_symbol": "mTTQH0STH",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*655.36",
+      "verified_normal_form": "x*(1000000000/1525879)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0146",
+      "donor_family": "V6",
+      "donor_symbol": "mTQH0ST_S",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*655.36",
+      "verified_normal_form": "x*(1000000000/1525879)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0146",
+      "donor_family": "V6",
+      "donor_symbol": "mTTQH0ST",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*655.36",
+      "verified_normal_form": "x*(1000000000/1525879)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0130",
+      "donor_family": "V6",
+      "donor_symbol": "mTTGTVO",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*36.3636",
+      "verified_normal_form": "x*(400/11)"
+    },
+    {
+      "agrees": true,
+      "compu_method": "COMP_0130",
+      "donor_family": "V6",
+      "donor_symbol": "mTTGTVO_S",
+      "parser_coeffs_match_index": true,
+      "parser_linear_formula": "x*36.3636",
+      "verified_normal_form": "x*(400/11)"
+    }
+  ],
+  "hypothesis_records": 1,
+  "input_hashes": {
+    "crosswalk": {
+      "path": "EVIDENCE/A2L_FUNCTION_ANCHORS/a2l_function_anchors_v1_donor_target_crosswalk.tsv",
+      "sha256": "4e9ad5035e0f1e3f1fe4d07588194d7f50d166bb5424d032e3e5fa5040dbf8ea"
+    },
+    "donor_a2l_sources": {
+      "Juke": {
+        "path": "EVIDENCE/RFCC_2XHK19BDF1.a2l",
+        "sha256": "0ad173da11676ef6504bfde507f4c172c45ca3adda1d466a6b13dd61ee5a5d9d"
+      },
+      "V6": {
+        "path": "EVIDENCE/side project/64811000p2_m.a2l",
+        "sha256": "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88"
+      }
+    },
+    "reference_index": {
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/workbench/rr_roms_reference_index.json",
+      "sha256": "56d1e468d8ec5da065d9af5dcf057c7f01fcc5c1b814133e478f31fb32ff6ceb"
+    },
+    "traces": [
+      {
+        "path": "EVIDENCE/READER_TRACE_V0_2/EL19A_F501_0F10E.reader_trace.v0_2.json",
+        "sha256": "cf9e0351dc52487a4d856e1cc30a061fce71bf7acc12daf2d0e13bc42356c594"
+      },
+      {
+        "path": "EVIDENCE/READER_TRACE_V0_2/EL19A_F501_10F8A.reader_trace.v0_2.json",
+        "sha256": "17e8f9444f8e351080520d0f2e14b2de28ae527bbc596d627a73538ee55b0527"
+      }
+    ]
+  },
+  "notes": [
+    "Only explicit on-path arithmetic is compared; absent transforms are not treated as proof of identity.",
+    "Donor COMPU_METHOD values are output/display conversions and are never promoted to target physical semantics.",
+    "WO70101 anchors are payload-identity links only; hypothesis links are reported as DONOR_ONLY."
+  ],
+  "output_hashes": {
+    "compu_method_target_verification_v2.jsonl": "2b10639c161e462c5e49779c8a2837250887bbedbcb9f80cef9e66af6ffee460",
+    "compu_method_target_verification_v2.tsv": "fe4deff7887e47195c8588b40b0f4d6e414ae94f6231bf2883ea096f33b5505c"
+  },
+  "record_count": 109,
+  "schema": "compu-method-target-verification-v1",
+  "targets_with_arithmetic": [
+    "0x0F10E",
+    "0x10F8A"
+  ]
+}

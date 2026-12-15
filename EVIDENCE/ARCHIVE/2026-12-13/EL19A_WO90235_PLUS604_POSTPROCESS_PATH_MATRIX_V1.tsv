@@ -1,0 +1,28 @@
+path_id	sink_ram	sink_type	consumer_pc	consumer_name	gate_condition	intermediate_ram	producer_pc	producer_arithmetic	rom_source	rom_type	access_form	classification	evidence_confidence	stop_boundary
+P01	FFFF1054+0x5EE	UWORD	0x66180	sub_660F2	none	+0x4A6	0x661A0	sub_22494/sub_21BE4 on +0x5EE; +0x4B8, +0xCD56, +0xE2C9, +0xFEC0	0x0CD56, 0x0E2C9, 0x0FEC0	map data, constant, constant	direct lookup, immediate, immediate	variant-specific (CD56), constant, constant	HIGH	bounded at +0x4A6
+P02	FFFF1054+0x5EE	UWORD	0x661C6	sub_661B0	none	+0x4A8 (U32), +0x4AC (UBYTE)	0x661C2/+0x4A8 store, 0x661D4/+0x4AC store	+0x4A8 = sign-ext(+0x5EE)×256; +0x4AC = sign(+0x5EE)?0xF0:0x0F	(none)	(none)	internal arithmetic	HIGH	bounded at +0x4A8/+0x4AC
+P03	FFFF1054+0x5EE	UWORD	0x66BDC/0x66BDE	loc_66BB8	FFFF1D99+0x54.bit7	FFFF1D12+0x5E, FFFF1054+0x5E8	0x66BEC/0x66BF2	select min(+0x5EE, +0x5E6) vs alternate	(none)	(none)	gated blend	HIGH	bounded at FFFF1D12+0x5E / FFFF1054+0x5E8
+P04	FFFF1054+0x5EE	UWORD	0xC0632	sub_C0608	FFFF1D99+0x40.b4, FFFF861A+5.b7, FFFF861A+5.b1	GBR+0x7B, GBR+0x8B	0xC064C+	compare +0x5EE vs FFFF2150+0x30E; +0x5EC vs FFFF1D12+0x5E	(none)	(none)	GBR qualification flags	HIGH	bounded at GBR+0x7B/+0x8B
+P05	+0x4A8 (U32)	U32	0x6666C	sub_6664A	FFFF1D99+0x54.b7	+0x4C0	0x666AC/0x666D4/0x666DA	+0x4A8×+0x230 + +0x317×+0x4AC w/ sign handling (sub_22180/220C0)	0x0230, 0x0317, 0x022180, 0x0220C0	vector/table, vector/table, helper, helper	indexed, indexed, jsr, jsr	shared, shared, shared, shared	HIGH	bounded at +0x4C0
+P06	+0x4AC (UBYTE)	UBYTE	0x666DC	sub_6664A	FFFF1D99+0x54.b7	+0x704 (copy), +0x705, +0x706	0x666E2, 0x6684E, 0x66860	+0x704 = +0x4AC; +0x705 = cmp(+0x4AE, +0x704); +0x706 = 0xF0/0x0F	(none)	(none)	status bytes	HIGH	bounded at +0x704/+0x705/+0x706
+P07	+0x4B0 (U32)	U32	0x666E4	sub_6664A	FFFF1D99+0x54.b7	+0x4C4	0x6676C/0x66772	+0x4B0×+0x22E + +0x316×(+0x4B0>>16) w/ sign handling	0x022E, 0x0316, 0x022180, 0x0220C0	vector/table, vector/table, helper, helper	indexed, indexed, jsr, jsr	shared, shared, shared, shared	HIGH	bounded at +0x4C4
+P08	+0x4C0, +0x4C4	U32	0x6678A	sub_6664A	FFFF1D99+0x54.b7	+0x4D4	0x6679A/0x667AA/0x667D6	bounded combine: if +0x4AC==0xF0: +0x4C0+<r7>; else compare/cap	(none)	(none)	saturation arithmetic	HIGH	bounded at +0x4D4
+P09	+0x4B4 (U32)	U32	0x667DC	sub_6664A	FFFF1D99+0x54.b7	+0x4C8	0x66842	+0x4B4×+0x22C + +0x315×byte w/ sign handling	0x022C, 0x0315, 0x022180, 0x0220C0	vector/table, vector/table, helper, helper	indexed, indexed, jsr, jsr	shared, shared, shared, shared	HIGH	bounded at +0x4C8
+P10	+0x4AE (UBYTE)	UBYTE	0x66844	sub_6664A	FFFF1D99+0x54.b7	+0x706	0x6685E/0x6686C	cmp +0x4AE vs +0x704 → 0xF0/0x0F	(none)	(none)	status byte	HIGH	bounded at +0x706
+P11	FFFF1D12+0x5E	UWORD	(none found)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	BOUNDED_NEGATIVE	no direct reader in exact-offset sweep
+P12	FFFF1054+0x5E8	UWORD	(none found)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	BOUNDED_NEGATIVE	no direct reader in exact-offset sweep
+P13	GBR+0x7B	UBYTE	0xC0658	sub_C0608	(gate)	(none)	0xC0668/0xC0672	AND/OR with 0xEF/0x10 on flag	(none)	(none)	qualification flag	HIGH	bounded at GBR+0x7B
+P14	GBR+0x8B	UBYTE	0xC0664	sub_C0608	(gate)	(none)	0xC0678/0xC0682	AND/OR with 0xF7/0x08 on flag	(none)	(none)	qualification flag	HIGH	bounded at GBR+0x8B
+P15	+0x4C0	U32	(none found)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	BOUNDED_NEGATIVE	allocation only
+P16	+0x4C4	U32	(none found)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	BOUNDED_NEGATIVE	allocation only
+P17	+0x4D4	U32	(none found)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	BOUNDED_NEGATIVE	allocation only
+P18	+0x4C8	U32	(none found)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	BOUNDED_NEGATIVE	allocation only
+P19	+0x704	UBYTE	(none found)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	BOUNDED_NEGATIVE	allocation only
+P20	+0x705	UBYTE	(none found)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	BOUNDED_NEGATIVE	allocation only
+P21	+0x706	UBYTE	(none found)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	BOUNDED_NEGATIVE	allocation only
+P22	+0x709	UBYTE	(none found)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	BOUNDED_NEGATIVE	allocation only
+P23	+0x70A	UBYTE	(none found)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	BOUNDED_NEGATIVE	allocation only
+P24	FFFF1054+0x5F0	UWORD	(none found)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	(none)	BOUNDED_NEGATIVE	only store at 0x67460; other h'5F0 hits resolve to FFFF2150 base
+P25	0x0C756	UWORD 16×16	0x?????	sub_230E8 (upstream)	(none)	+0x51C	—	lookup	0x0C756	map data	direct lookup	variant-specific	HIGH	upstream of this trace
+P26	0x0C956	UWORD 16×16	0x?????	sub_230E8 (upstream)	(none)	+0x51E	—	lookup	0x0C956	map data	direct lookup	variant-specific	HIGH	upstream of this trace
+P27	0x0CD56	UWORD 16×16	0x66148	sub_660F2	(none)	+0x4A6	0x661A0	sub_22D68	0x0CD56	map data	direct lookup	shared (signed-offset per WO90231)	HIGH	consumed in sub_660F2

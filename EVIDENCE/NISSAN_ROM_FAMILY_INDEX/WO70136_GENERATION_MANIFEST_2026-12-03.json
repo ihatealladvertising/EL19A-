@@ -1,0 +1,220 @@
+{
+  "schema": "wo70136-generation-manifest-v1",
+  "work_order": "WO70136",
+  "generated": "2026-12-03",
+  "staging_directory": "E:\\Nissan Consult\\_staging_profiles",
+  "staging_accessible": true,
+  "versa_target_decoded_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "target_population_167": 167,
+  "source_inventory": {
+    "entries": 78,
+    "total_bytes": 811020034,
+    "roles": {
+      "compare_json": 36,
+      "log": 1,
+      "manifest": 3,
+      "path_resolution_map": 1,
+      "profile_json": 37
+    },
+    "compare_files": 36,
+    "profile_files": 37,
+    "distinct_compare_donor_shas": 36,
+    "distinct_profile_shas": 36,
+    "duplicate_profiles": [
+      {
+        "file": "profile_1bc0c841_16Y303_20160613_180125.json",
+        "duplicate_of": "profile_16Y303.json"
+      }
+    ],
+    "duplicate_compares": []
+  },
+  "axis_records": {
+    "total_axis_vector_matches": 3612,
+    "classification_counts": {
+      "axis_only": 2077,
+      "exact_table_and_axes": 1526,
+      "incomplete_axis": 9
+    },
+    "published_status_counts": {
+      "missing_from_published_tsv": 1131,
+      "out_of_target_population": 1147,
+      "partially_represented": 77,
+      "represented_in_published_tsv": 1257
+    },
+    "axis_only_records": 2077,
+    "axis_only_missing_or_partial": 1167,
+    "axis_only_out_of_population": 831,
+    "axis_only_represented": 79,
+    "incomplete_axis_relationships": 609,
+    "shared_axis_qa_rows": 4221,
+    "duplicates_excluded": 0,
+    "duplicate_records": [],
+    "consumer_target_memberships": 4021,
+    "memberships_in_167_population": 2773,
+    "published_target_level_count_sum": 1418
+  },
+  "cohort_aggregates": {
+    "source_tsv_sha256": "bd7dd23c357f5f83034e632935ed522440a3dbfab5ed870e76a6b66bab7f2d91",
+    "checkpoints": [
+      {
+        "cohort": "EE310",
+        "expected_exact_table_and_axes": 105,
+        "expected_exact_table_incomplete_axes": 6,
+        "expected_distinct_unmapped_targets": 91,
+        "computed_exact_table_and_axes": 105,
+        "computed_exact_table_incomplete_axes": 6,
+        "computed_distinct_unmapped_targets": 91,
+        "status": "REPRODUCED"
+      },
+      {
+        "cohort": "EM62B",
+        "expected_exact_table_and_axes": 41,
+        "expected_exact_table_incomplete_axes": 6,
+        "expected_distinct_unmapped_targets": 37,
+        "computed_exact_table_and_axes": 41,
+        "computed_exact_table_incomplete_axes": 6,
+        "computed_distinct_unmapped_targets": 37,
+        "status": "REPRODUCED"
+      },
+      {
+        "cohort": "Qashqai",
+        "expected_exact_table_and_axes": 74,
+        "expected_exact_table_incomplete_axes": 10,
+        "expected_distinct_unmapped_targets": 67,
+        "computed_exact_table_and_axes": 74,
+        "computed_exact_table_incomplete_axes": 10,
+        "computed_distinct_unmapped_targets": 67,
+        "status": "REPRODUCED"
+      },
+      {
+        "cohort": "CF48D",
+        "expected_exact_table_and_axes": 37,
+        "expected_exact_table_incomplete_axes": 3,
+        "expected_distinct_unmapped_targets": 32,
+        "computed_exact_table_and_axes": 37,
+        "computed_exact_table_incomplete_axes": 3,
+        "computed_distinct_unmapped_targets": 32,
+        "status": "REPRODUCED"
+      },
+      {
+        "cohort": "Juke",
+        "expected_exact_table_and_axes": 57,
+        "expected_exact_table_incomplete_axes": 6,
+        "expected_distinct_unmapped_targets": 39,
+        "computed_exact_table_and_axes": 57,
+        "computed_exact_table_incomplete_axes": 6,
+        "computed_distinct_unmapped_targets": 39,
+        "status": "REPRODUCED"
+      },
+      {
+        "cohort": "2JCSXKDF",
+        "expected_exact_table_and_axes": 156,
+        "expected_exact_table_incomplete_axes": 10,
+        "expected_distinct_unmapped_targets": 65,
+        "computed_exact_table_and_axes": 156,
+        "computed_exact_table_incomplete_axes": 10,
+        "computed_distinct_unmapped_targets": 65,
+        "status": "REPRODUCED"
+      }
+    ],
+    "all_reproduced": true
+  },
+  "reconciliation": {
+    "groups": 2216,
+    "exact_matches": 849,
+    "missing_from_published_tsv": 693,
+    "out_of_target_population": 674,
+    "mismatches": 0
+  },
+  "related_work_orders": {
+    "WO90027": {
+      "artifact": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/PROFILED_DONOR_VERSA_MATCHES_2026-12-03_QA_V1.json",
+      "relationship": "WO90027 corrected the named-cohort aggregates from the published TSV and left shared_axes_only at PENDING_ORIGINAL_COMPARE_PROFILE_RECORDS. WO70136 independently reproduces the same six checkpoints and resolves that pending item from the original staging JSONs.",
+      "shared_axes_only_status_in_WO90027": "PENDING_ORIGINAL_COMPARE_PROFILE_RECORDS"
+    }
+  },
+  "unresolved": [
+    "Donor and target calibration-object names/symbols are absent from the binary staging profiles.",
+    "Axis/table conversion (COMPU method) is absent from the binary staging profiles; no physical conversion is inferred.",
+    "The published 2026-12-02 target-level shared-axis counts cannot be regenerated from a committed generator (no generator is in the repository); this WO reconciles them from the staging axis vectors instead.",
+    "1,147 axis records have no consumer target inside the 167-target unmapped population; they are preserved as out-of-population evidence."
+  ],
+  "outputs": [
+    {
+      "key": "source_inventory",
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO70136_SOURCE_INVENTORY_2026-12-03.tsv",
+      "sha256": "ed2bb4b6481b894ba0bced4f7e951ca445b646a240784e544b09ac1a3f7fdd01",
+      "bytes": 24425,
+      "rows": 78
+    },
+    {
+      "key": "axis_only",
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO70136_AXIS_ONLY_RECORDS_2026-12-03.tsv",
+      "sha256": "7afa8003c7228bcfb0a123efebefcbc616b4187bdb2da113b14734815f09b694",
+      "bytes": 4062191,
+      "rows": 2077
+    },
+    {
+      "key": "shared_axis_qa",
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO70136_SHARED_AXIS_QA_2026-12-03.tsv",
+      "sha256": "e2ba42ce7541b1e91f06aa2d023d5c40ba59953603daba01ef779398e3790a7c",
+      "bytes": 7928743,
+      "rows": 4221
+    },
+    {
+      "key": "reconciliation",
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO70136_SHARED_AXIS_COUNT_RECONCILIATION_2026-12-03.tsv",
+      "sha256": "c0c8df73ef072991d05d78985a676586e8f6154f20d25fff93bb485cb1276669",
+      "bytes": 394996,
+      "rows": 2216
+    },
+    {
+      "key": "cohort_target_rows",
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO70136_COHORT_TARGET_ROWS_2026-12-03.tsv",
+      "sha256": "58274ee4e66201d67ee9e3685f275529bdf03669e79aa673cb98e3422d77a49e",
+      "bytes": 161190,
+      "rows": 521
+    },
+    {
+      "key": "membership",
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO70136_DONOR_SHA_COHORT_MEMBERSHIP_2026-12-03.tsv",
+      "sha256": "a46028584268d133b1d9e40395284b5f2f2d201a99e3039a71f562ba11845652",
+      "bytes": 3868,
+      "rows": 7
+    },
+    {
+      "key": "aggregates_json",
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO70136_COHORT_AGGREGATES_CORRECTED_2026-12-03.json",
+      "sha256": "77c5fb95754439d8275299a0aa5f3142cd99b604180f5c7b7ef88ec0cd94ff4c",
+      "bytes": 17305,
+      "rows": null
+    },
+    {
+      "key": "aggregates_md",
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO70136_COHORT_AGGREGATES_CORRECTED_2026-12-03.md",
+      "sha256": "cbf36ab30b6a85aa66cad8ba93785ee17de7c7ad2a72b327dd2d5bfa172861b1",
+      "bytes": 4361,
+      "rows": null
+    },
+    {
+      "key": "report",
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO70136_RECONCILIATION_REPORT_2026-12-03.md",
+      "sha256": "7b9da49598071b615a796940cc990e0102725eb147669f7490d2c3b4496fa1d2",
+      "bytes": 6353,
+      "rows": null
+    }
+  ],
+  "validation": {
+    "all_cohorts_reproduced": true,
+    "axis_only_missing_count": 1167,
+    "axis_only_out_of_population_count": 831,
+    "axis_only_represented_count": 79,
+    "reconciliation_exact_matches": 849,
+    "reconciliation_missing": 693,
+    "reconciliation_out_of_population": 674,
+    "reconciliation_mismatches": 0,
+    "duplicate_axis_records": 0
+  },
+  "semantic_equivalence_asserted": false,
+  "is_target_proof": false
+}

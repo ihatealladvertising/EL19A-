@@ -1,0 +1,19 @@
+ID	KIND	PC	OPCODE_BYTES	SOURCE_OR_BASE	EXPRESSION_OR_OPERATION	DESTINATION	WIDTH_BITS	CONDITION_OR_ROLE	STATUS
+E01	pointer_table	0x21768	00 02 52 E4	ROM table word	pointer value 0x000252E4	loc_252E4	32	table entry; runtime dispatch not resolved	PROVEN_ROM_BYTES
+E02	helper_call	0x2537A-0x2537C	4E 0B E4 07	R14=sub_2AA64	JSR helper; delay slot sets R4=7	sub_2AA64	n/a	selector argument 7	PROVEN_CONTROL_FLOW
+E03	selector_normalize	0x2AA82	65 4C	R4=7	R5=EXTU.B(R4)=7	R5	8	helper selector	PROVEN_ROM_BYTES
+E04	selector_branch	0x2AA84-0x2AA88	E1 0B 35 17 89 07	R5=7; compare constant 0x0B	7>0x0B is false; take low selector group	control path	n/a	selector-7 path	PROVEN_CONTROL_FLOW
+E05	peripheral_base	0x2AA8A-0x2AA98	EA F8 4A 18 6C A3 6E A3 7C 19 A0 0D 7E 18	immediate -8; shifts/adds	R10=FFFFF800; R12=FFFFF819; R14=FFFFF818	R10,R12,R14	32	0x18 add to R14 is BRA delay slot	PROVEN_CONTROL_FLOW
+E06	control_write	0x2AAD0-0x2AAEA	62 C0 E3 DF 97 30 64 2C 24 39 2C 40 2E D0 62 E0 64 2C 24 79 2E 40 60 C0 CB 20 2C 00	U8[FFFFF819], selector R13=7, status U8[FFFFF818]	clear/configure bit fields, write selector, then set control bit5	FFFFF819/FFFFF818	8	hardware register meaning not assigned	PROVEN_CONTROL_FLOW
+E07	status_poll	0x2AAEC-0x2AAF0	60 E0 C8 80 89 FC	U8[FFFFF818].bit7	loop while bit7==0; continue when bit7 becomes 1	control path	1	wait condition; no timing/cadence inference	PROVEN_CONTROL_FLOW
+E08	control_finish	0x2AAF2-0x2AB1E	62 E0 64 73 E3 DF 62 2C 22 79 2E 20 62 C0 67 2C 27 39 2C 70 2E B0 60 C0 CB 20 2C 00 E0 0F 26 09 46 08 46 08 02 02 74 90 22 49 22 6B 42 0E	status/control bytes; saved SR bits	clear/restore register fields and restore interrupt mask state	control registers/SR	n/a	preserve as observed sequence only	PROVEN_CONTROL_FLOW
+E09	selector_address_index	0x2AB20-0x2AB22	60 5C 40 00	R5=7; R10=FFFFF800	R0=EXTU.B(R5)<<1=0x0E	R0	32	word-index byte offset	PROVEN_ROM_BYTES
+E10	peripheral_word_read	0x2AB24	02 AD	R10=FFFFF800; R0=0x0E	MOV.W @(R0,R10),R2; effective address FFFFF80E	R2	16	raw peripheral sample	PROVEN_ROM_BYTES
+E11	helper_return_normalize	0x2AB26-0x2AB30	60 2D 6E F6 6D F6 6C F6 6B F6 00 0B	R2=read from FFFFF80E	R0=EXTU.W(R2); restore registers; RTS	R0	16	helper returns U16[FFFFF80E]	PROVEN_ROM_BYTES
+E12	caller_return_normalize	0x2537E	62 0D	R0=helper UWORD	R2=EXTU.W(R0)	R2	16	explicit UWORD normalization	PROVEN_ROM_BYTES
+E13	destination_base	0x25380	D5 5A	off_254EC=FFFF2CAC	Load target pointer	R5	32	base for direct UWORD store	PROVEN_ROM_BYTES
+E14	scale	0x25382-0x25386	42 09 42 09 42 09	R2=U16[FFFFF80E]	three SHLR2: R2=U16[FFFFF80E]>>6	R2	16	logical division by 64	PROVEN_ROM_BYTES
+E15	target_store	0x25388	25 21	R5=FFFF2CAC; R2=sample>>6	MOV.W R2,@R5	FFFF2CAC	16	one direct exact-address xref row	PROVEN_ROM_BYTES
+E16	xref_owner_discrepancy	xref PC 0x25388	2e777133...	corrected xref owner INT_TRAPA62; LST code label loc_252E4	keep owner-label mismatch explicit; effective address/operation match	metadata	n/a	do not promote either label to an unverified boundary	RECONCILED_WITH_CAVEAT
+E17	adjacent_word_distinction	0x20A3C	81 61	base FFFF2CA8 plus raw disp 1	effective address FFFF2CAA, not FFFF2CAC	FFFF2CAA	16	separate adjacent field	PROVEN_XREF_AND_OPCODE
+E18	unresolved	n/a	n/a	peripheral identity, physical meaning/units, pointer-table cadence, other possible writers	stop at address FFFFF80E	n/a	n/a	no sensor identity or uniqueness claim	OPEN_BOUNDARY

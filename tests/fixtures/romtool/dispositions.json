@@ -1,0 +1,29 @@
+{
+  "dispositions": {
+    "F01": "REGRESSION_LOCK",
+    "F02": "REGRESSION_LOCK",
+    "F03": "REGRESSION_LOCK",
+    "F04": "REGRESSION_LOCK",
+    "F05": "REGRESSION_LOCK",
+    "F06": "REGRESSION_LOCK",
+    "F07": "REGRESSION_LOCK",
+    "F08": "REGRESSION_LOCK",
+    "F09": "AMBIGUOUS_DEFERRED",
+    "F10": "AMBIGUOUS_DEFERRED",
+    "F11": "REGRESSION_LOCK",
+    "F12": "REGRESSION_LOCK",
+    "F13": "REGRESSION_LOCK",
+    "F14": "AMBIGUOUS_DEFERRED",
+    "F15": "REGRESSION_LOCK",
+    "F16": "AMBIGUOUS_DEFERRED",
+    "F17": "AMBIGUOUS_DEFERRED",
+    "F18": "REGRESSION_LOCK",
+    "F19": "AMBIGUOUS_DEFERRED",
+    "F20": "AMBIGUOUS_DEFERRED"
+  },
+  "notes": {
+    "AMBIGUOUS_DEFERRED": "Direct assertion pins current named-source behavior; the desired invariant remains unresolved or requires a production change outside WO70067.",
+    "REGRESSION_LOCK": "Direct assertion locks an invariant already implemented at the WO70067 execution base."
+  },
+  "schema": "wo70067-fixture-dispositions-v1"
+}

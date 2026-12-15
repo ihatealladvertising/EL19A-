@@ -1,0 +1,2 @@
+WO90185	0x0F536	0x00097436	sub_22DF8 lookup	sink FFFF2BF5 (branch r6>=r2 selects 0x0F52E)	CONFIRMED
+WO90185	0x0F536	0x00097436	sub_22DF8 lookup	sink FFFF2BF5 (else branch selects 0x0F536)	CONFIRMED

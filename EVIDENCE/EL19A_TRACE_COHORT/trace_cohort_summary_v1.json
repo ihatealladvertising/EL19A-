@@ -1,0 +1,26 @@
+{
+  "addresses_with_deref_pc": 109,
+  "addresses_without_deref_pc": 3,
+  "cohort_size": 112,
+  "discriminator_counts": {
+    "RESOLVE_REFERENCE_AT": 3,
+    "TRACE_DEREF_INSTRUCTION_QUERY_SOURCE_AND_CONSUMER": 101,
+    "TRACE_PROVIDER_REFERENCE_TO_LITERAL_OR_INDIRECT_PATH": 8
+  },
+  "findings_anchored": 59,
+  "findings_records_distinct": 18,
+  "reader_referenced": 53,
+  "rules": {
+    "donor_never_target_proof": true,
+    "no_promotion": true,
+    "target_evidence_required": true
+  },
+  "sources": {
+    "register_absent": "EVIDENCE\\EL19A_CALIBRATION_COVERAGE\\register_absent_reconciliation_v1.tsv",
+    "scalar_reconciliation": "EVIDENCE\\EL19A_SCALAR_ARRAY_COMPLETION\\scalar_candidate_reconciliation_v1.tsv",
+    "semantic_join": "EVIDENCE\\EL19A_CALIBRATION_COVERAGE\\semantic_evidence_join_v1.tsv"
+  },
+  "trace_status_counts": {
+    "NOT_STARTED": 112
+  }
+}

@@ -1,0 +1,87 @@
+path_id	pc	unit	operand_or_target	condition	observed_action	status
+P00	0x0108B4	ROM	0X108B4 extent 0x0108B4-0x0108D3	always	16 x uint16 BE, sha256 b8b53b31f1bde481f28ad768a54bc8d88008c98f2738156dc2717a4bec26472d	CONFIRMED
+P01	0x0108B4	ROM	cells 0..5 = 0x1900	always	six-entry constant block	CONFIRMED
+P02	0x0108C0	ROM	cells 6..15 = 0x1E46	always	ten-entry constant block; single step at 5->6	CONFIRMED
+P03	0x0108D4	ROM	next row starts 0x01CA	always	root boundary exact at 0x0108D4	CONFIRMED
+P04	0x0108B2	ROM	preceding row tail 0x0064	always	root boundary exact at 0x0108B4	CONFIRMED
+P05	0x05B5AC	CODE	sub_5B5AC entry	always	mov.l r8,@-r15; no register arguments	CONFIRMED
+P06	0x05B5B8	CODE	sts.l pr,@-r15	always	resolver caller 0x5B5B8 is the prologue, not a function	CONFIRMED
+P07	0x05B5BC	CODE	word_5B6BA = 0xFFFF859C	always	struct base for the query byte	CONFIRMED
+P08	0x05B5BE	CODE	off_5B6F4 = 0x108B4 -> r4	always	sole data pointer literal; no axis pointer	CONFIRMED
+P09	0x05B5C0	CODE	mov.b @(0x0D,r6) -> 0xFFFF85A9	always	resolver pre-read confirmed; RAM read not a pointer	CONFIRMED
+P10	0x05B5C4	CODE	extu.b r0,r5	always	query byte zero-extended	CONFIRMED
+P11	0x05B5C8	CODE	shll8 r5	always	query = byte<<8, max 0xFF00	CONFIRMED
+P12	0x05B5C6	CODE	off_5B6D0 = 0xFFFF1054 -> r12	always	base for 0x2CA/0x5CC/0x5CE/0x608/0x49A offsets	CONFIRMED
+P13	0x05B5CA	CODE	off_5B6FC = 0xFFFF1D12 -> r8	always	base for 0x3C/0x42 words	CONFIRMED
+P14	0x05B5CC	CODE	word_5B6BC = 0x7FFF -> r10	always	clamp constant for the filter input sum	CONFIRMED
+P15	0x05B5CE	CODE	jsr @r2 sub_22E7C (r4=0x108B4)	always	resolver call 0x5B5CE confirmed instruction-exact	CONFIRMED
+P16	0x05B5D0	CODE	extu.w r5,r5 delay slot	always	query committed after jsr	CONFIRMED
+P17	0x022E80	CODE	cmp/hs 0xF000,r5	R5 = byte<<8 <= 0xFF00	bt not taken; grid entry index = byte>>4	CONFIRMED
+P18	0x022E86	CODE	jmp @r6 loc_234EC	R5 < 0xF000	word path 0x023524/0x023528 then sub_231C8	CONFIRMED
+P19	0x022E8C	CODE	mov.w @(0x1E,r4),r0	R5 >= 0xF000	last-cell path unreachable for an 8-bit query	DEAD
+P20	0x05B5D2	CODE	extu.w r0,r2	always	table result as unsigned word = coefficient a	CONFIRMED
+P21	0x05B5D4	CODE	word_5B6BE = 0x2CA	always	catalog dest cell offset	CONFIRMED
+P22	0x05B5D6	CODE	mov.w r2,@(0x2CA,r12) -> 0xFFFF131E	always	store 1 of 2 to the shared cell	CONFIRMED
+P23	0x05B5D8	CODE	mov #0x3C,r0 + mov.w @(r0,r8) -> 0xFFFF1D4E	always	filter input term 2	CONFIRMED
+P24	0x05B5DC	CODE	mov #0x42,r0 + mov.w @(r0,r8) -> 0xFFFF1D54	always	filter input term 3	CONFIRMED
+P25	0x05B5E6	CODE	mov.w @(0x5EC,r12) -> 0xFFFF1640	always	filter input term 1	CONFIRMED
+P26	0x05B5E8	CODE	add r5,r4 / add r6,r4	always	x = word[0xFFFF1640] + word[0xFFFF1D4E] + word[0xFFFF1D54]	CONFIRMED
+P27	0x05B5EC	CODE	cmp/gt r10,r4 ; 0x05B5F0 mov r10,r4	x > 0x7FFF	clamp x to 0x7FFF	CONFIRMED
+P28	0x05B5F2	CODE	exts.w r4,r4	always	signed 16-bit target	CONFIRMED
+P29	0x05B5F6	CODE	mul.l r2,r4	always	a * x ; coefficient consumed in register, not from memory	CONFIRMED
+P30	0x05B5FE	CODE	shll16 r2 (from #1) ; sub r5,r2	always	0x10000 - a	CONFIRMED
+P31	0x05B604	CODE	mul.l r2,r7 (r7 = state)	always	(0x10000-a) * y_prev	CONFIRMED
+P32	0x05B608	CODE	add r2,r6 ; swap.w r6,r2 ; exts.w	always	y = (a*x + (0x10000-a)*y_prev)>>16	CONFIRMED
+P33	0x05B60E	CODE	exts.w r2,r13	always	signed new state	CONFIRMED
+P34	0x05B610	CODE	cmp/ge r4,r13	y_new >= x	bt/s taken, delay slot still stores	CONFIRMED
+P35	0x05B614	CODE	mov.w r13,@(0x5CC,r12) -> 0xFFFF1620	always (delay slot)	state := y_new unconditionally	CONFIRMED
+P36	0x05B616	CODE	cmp/eq r7,r13 ; bf loc_5B61E	y_new == y_prev and y_new < x	falls through to increment	CONFIRMED
+P37	0x05B61C	CODE	mov.w r13,@(0x5CC,r12)	anti-stall branch	state := y_new + 1 (minimum one-LSB rise)	CONFIRMED
+P38	0x05B624	CODE	mov.b @(0x86,r11) -> 0xFFFF1E1F	always	ring re-seed status byte	CONFIRMED
+P39	0x05B62E	CODE	word_5B6C4 = 0x608 ; loop r5=0..9	byte[0xFFFF1E1F] & 0x20 set	writes y_new into 10 words from 0xFFFF165C	CONFIRMED
+P40	0x05B64E	CODE	mov.b r7,@(0x86,r11)	re-seed path	re-arms bit 0x20 at 0xFFFF1E1F	CONFIRMED
+P41	0x05B650	CODE	off_5B704 = 0x8E16 -> ROM byte	always	sample-delay selector	CONFIRMED
+P42	0x05B65A	CODE	mov r13,r6 (selector 0)	byte[0x008E16] == 0	sample = current y_new	CONFIRMED
+P43	0x05B670	CODE	mov.w @(2*i + 0xFFFF165C)	byte[0x008E16] != 0	i = min(9, byte-1) delayed sample from ring	CONFIRMED
+P44	0x05B686	CODE	mov.w r6,@(0x5CE,r12) -> 0xFFFF1622	always	selected sample published	CONFIRMED
+P45	0x05B68A	CODE	ring shift loop 0x05B68A-0x05B6A4	r4 from 9 down to 1	each element moves one slot up in 0xFFFF165C..0xFFFF166E	CONFIRMED
+P46	0x05B6AA	CODE	mov.w r13,@(0x608,r12)	after shift	newest sample at 0xFFFF165C	CONFIRMED
+P47	0x05B6AC	CODE	mov.b @0x8405 ; tst #0x20	always	output-source selector	CONFIRMED
+P48	0x05B6B8	CODE	mov.w @(0x500,r12) -> 0xFFFF1554	byte[0x008405] & 0x20 set	alternate output word	CONFIRMED
+P49	0x05B70E	CODE	mov.w @(0x5CE,r12) -> 0xFFFF1622	else branch	primary output word	CONFIRMED
+P50	0x05B714	CODE	mov.w r7,@(0xA5C,r2) r2=0xFFFF2150 -> 0xFFFF2BAC	always	published output word	CONFIRMED
+P51	0x05B71A	CODE	cmp/eq r10,r4 (r4=word[0xFFFF1054+0x5F2])	equals 0x7FFF	bypass: r2 = 0xFF without the scaling multiply	CONFIRMED
+P52	0x05B73C	CODE	jsr sub_21AC0 (r7 * (word[0xFFFF1D4E]+word[0xFFFF1D54]+word[0xFFFF1054+0x5F2]))	otherwise	scaled signed product	CONFIRMED
+P53	0x05B75C	CODE	mov.w word_5B83A = 0x49A ; mov.b r2,@(r0,r12)	always	byte 0xFFFF14EE published (clamped signed byte)	CONFIRMED
+P54	0x046998	CODE	mov.w r2,@(0x31E,r6) r6=0xFFFF1054	always	store 2 of 2 to 0xFFFF131E, source word[0xFFFF859C+0x10]	CONFIRMED
+P55	0x046A50	CODE	mov.w @(0x31E,r5) -> 0xFFFF131E	always	reader in sub_46744	CONFIRMED
+P56	0x046B02	CODE	mov.w @(0x31E,r4) -> 0xFFFF131E	always	reader in sub_46744	CONFIRMED
+P57	0x046B06	CODE	sub r4,r2	always	delta = word[0xFFFF859C+0x10] - word[0xFFFF131E]	CONFIRMED
+P58	0x046B34	CODE	mov.w @(0x31E,r3) -> 0xFFFF131E	always	third reader in sub_46744	CONFIRMED
+P59	0x09E60E	CODE	mov.w @(0x2CA,r13) r13=0xFFFF2150	always	offset collision -> 0xFFFF241A, NOT the root cell	BOUNDED_NEGATIVE
+P60	0x09E75C	CODE	mov.w @(0x2CA,r13) r13=0xFFFF2150	always	offset collision -> 0xFFFF241A, NOT the root cell	BOUNDED_NEGATIVE
+P61	0x08FA40	CODE	mov.w @(0x5CC,r2) r2=0xFFFF2150	always	offset collision -> 0xFFFF271C	BOUNDED_NEGATIVE
+P62	0x096264	CODE	mov.w @(0x608,r6) r6=0xFFFF2150	always	offset collision -> 0xFFFF2758	BOUNDED_NEGATIVE
+P63	0x09654A	CODE	mov.w @(0x608,r5) r5=0xFFFF2150	always	offset collision -> 0xFFFF2758	BOUNDED_NEGATIVE
+P64	0x05BE5E	CODE	bsr sub_5B5AC	inside sub_5BD7C loc_5BE56	sole caller; gbr set to 0x008CCC at 0x05BE5A	CONFIRMED
+P65	0x021980	CODE	task pointer table contains loc_5BE56	always	root evaluated from a scheduled task entry list	CONFIRMED
+P66	0xFFFF85A9	RAM	query byte (0xFFFF859C+0x0D)	always	79 reader functions; no writer in resolver census or LST offset-store search	UNRESOLVED
+P67	0xFFFF85D1	RAM	resolver alias target for 0xFFFF85A9	always	written by sub_344FA as byte of word state 0xFFFF85C6/0xFFFF85C8; no copy to 0xFFFF85A9 exists	BOUNDED_NEGATIVE
+P68	0xFFFF859C	RAM	struct base of the query field	always	6 resolver functions use it as gbr base; none writes offset 0x0D	UNRESOLVED
+P69	0xFFFF1640	RAM	filter input term 1	always	read at 0x05B5E6; no writer in bounded search	UNRESOLVED
+P70	0xFFFF1D4E	RAM	filter input term 2 (0xFFFF1D12+0x3C)	always	read at 0x05B5DA; writer not established	UNRESOLVED
+P71	0xFFFF1D54	RAM	filter input term 3 (0xFFFF1D12+0x42)	always	read at 0x05B5E0; writer not established	UNRESOLVED
+P72	0xFFFF1620	RAM	filter state (0xFFFF1054+0x5CC)	always	read 0x05B5FC, written 0x05B614/0x05B61C, no other base uses this offset	CONFIRMED
+P73	0xFFFF1622	RAM	selected sample (0xFFFF1054+0x5CE)	always	written 0x05B686, read 0x05B70C	CONFIRMED
+P74	0xFFFF165C	RAM	10-word history ring (0xFFFF1054+0x608)	always	rotated and seeded inside the routine only	CONFIRMED
+P75	0xFFFF2BAC	RAM	published output word (0xFFFF2150+0xA5C)	always	written 0x05B714; no reader found for this base/offset	BOUNDED_NEGATIVE
+P76	0xFFFF14EE	RAM	published output byte (0xFFFF1054+0x49A)	always	written 0x05B75E; other h'49A sites use different bases	BOUNDED_NEGATIVE
+P77	0xFFFF1554	RAM	alternate output word (0xFFFF1054+0x500)	byte[0x008405] & 0x20 set	read 0x05B6B8 as output source	UNRESOLVED
+P78	0x008E16	ROM	sample-delay selector byte	always	0 = current sample, n = ring index min(9,n-1)	CONFIRMED
+P79	0x008405	ROM	output-source selector byte	always	bit 0x20 chooses 0xFFFF1554 over 0xFFFF1622	CONFIRMED
+P80	numeric	ANALYSIS	coefficient a from byte[0xFFFF85A9]	0x00-0x4F	0x1900	CONFIRMED
+P81	numeric	ANALYSIS	coefficient a	0x50-0x5F	0x1900 + 0x546*(b&0xF)*256/4096 = 0x1900..0x1DF1	CONFIRMED
+P82	numeric	ANALYSIS	coefficient a	0x60-0xFF	0x1E46	CONFIRMED
+P83	numeric	ANALYSIS	y = (a*x + (0x10000-a)*y_prev)>>16	always	first-order recursive filter, two-state coefficient	CONFIRMED
+P84	semantics	ANALYSIS	physical unit / name for the row or the coefficient	always	no target-side support; resolver 2D_IMPL kept as classification only	UNRESOLVED
+P85	semantics	ANALYSIS	ordering of the two 0xFFFF131E writers	always	static order across sub_5BD7C task and sub_46744 block not proven	UNRESOLVED

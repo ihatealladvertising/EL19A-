@@ -1,0 +1,1 @@
+WO90215	0x12B5E	0x000701AC	sub_23170 lookup (r4=0x12B5E, paired 0x12B7E; alias of 0x10ECA/0x105DC)	query UWORD FFFF84EA (FFFF84D4+0x16)	sink r13 extu.w + blended into FFFF2922-2924	CONFIRMED

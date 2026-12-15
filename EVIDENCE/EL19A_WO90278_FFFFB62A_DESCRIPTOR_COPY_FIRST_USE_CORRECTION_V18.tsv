@@ -1,0 +1,19 @@
+record_id	pc_or_range	function	operation	width	source_or_base	destination_or_target	value_or_extent	ordering_or_limit	evidence_status
+R01	0x25066	INT_TRAPA62	call sub_24EA8	call	code	sub_24EA8	-	Occurs before 0x2508A call to sub_24D98 and before 0x2508E IMASK lowering	VERIFIED
+R02	0x13B20	ROM descriptor	load destination start	U32	ROM 0x13B20	copy destination start	FFFFB61C	WO65055 descriptor tuple	VERIFIED_REUSED
+R03	0x13B24	ROM descriptor	load destination end-exclusive	U32	ROM 0x13B24	copy destination end	FFFFBA64	Copy span 0x448 bytes / 274 longwords	VERIFIED_REUSED
+R04	0x13B28	ROM descriptor	load source start	U32	ROM 0x13B28	copy source start	0x00016CD0	WO65055 descriptor tuple	VERIFIED_REUSED
+R05	0x24F08-0x24F22	sub_24EA8	copy BE32 longwords	U32	ROM R5 starting 0x16CD0	RAM R6 starting FFFFB61C	advance source and destination by 4 until FFFFBA64	Computed destination register; absent as one fixed EA in direct-EA xref	VERIFIED_REUSED
+R06	0x16CD0-0x16CF3	pinned VERSA f501.bin	raw source-byte inspection	36 bytes	ROM	-	all 36 bytes = 00	Git blob 3c0b1a261a13801ecd703ba05f8f4e88d8bb4267; pinned ROM SHA-256 bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a	VERIFIED
+R07	0x16CDE-0x16CDF	pinned VERSA f501.bin	read source UWORD	U16	ROM 0x16CDE	copy offset +0x0E	0x0000 (bytes 00 00)	Offset mapping: 0x16CDE-0x16CD0 = 0x0E	VERIFIED
+R08	0x24F16-0x24F22	sub_24EA8	copy source word through containing longword	U32 store	ROM 0x16CDC-0x16CDF	RAM 0xFFFFB628-0xFFFFB62B	FFFFB62A..B = 00 00	Target UWORD occupies bytes +0x0E..+0x0F of copied dword at destination +0x0C	VERIFIED
+R09	0x2508A	INT_TRAPA62	call sub_24D98	call	code	 sub_24D98 -> sub_246EC	-	After descriptor-copy call at 0x25066	VERIFIED_REUSED
+R10	0x259DE / sub_259C4	Path B priority setup	write IPRF	U16	ROM word 0x259FE = 0x6FFF	FFFFED0A	ATU31 priority 6	Setup occurs in sub_24D98 -> sub_246EC before wait unmask	VERIFIED_REUSED
+R11	0x2508E-0x25094	INT_TRAPA62	lower SR IMASK	SR update	immediate mask	SR	IMASK cleared before wait poll	First eligible ATU31 invocation is after R05-R08 seed copy	VERIFIED_REUSED
+R12	0x20444	INT_ATU31_IMI3A	read first-use counter	U16	FFFFB61C + 0x0E	FFFFB62A	first observed value 0x0000 absent intervening writer	ISR access from WO90278 V6	VERIFIED_RECONCILED
+R13	0x2044C	INT_ATU31_IMI3A	write incremented counter	U16	prior counter + 1	FFFFB62A	first invocation: 0x0001	Threshold comparison uses incremented value	VERIFIED_REUSED
+R14	0x20484-0x20488	INT_ATU31_IMI3A	compare incremented counter	U16	counter	0x000A	first handshake on 10th invocation from zero	No elapsed-time/cadence inference	VERIFIED_RECONCILED
+R15	0x20492	INT_ATU31_IMI3A	post-threshold reset store	U16	IVECT1 per V6 trace	FFFFB62A	existing reset operation retained	Exact later value/reset semantics remain as established in V6; not needed for first-use seed	VERIFIED_REUSED
+R16	0x43964 / 0x43B30-0x43B4A	DMAC2 setup/rearm	program destination	U32 pointer expression	base FFFF885C + 0x80*U8[FFFF1A6C]	FFFF885C or FFFF88DC	0x80-byte ping-pong banks	Known destination does not overlap FFFFB61C..FFFFBA63	VERIFIED_NONOVERLAP
+R17	V18 direct DMAC scan	DMAC0-3 register map audit	search literal SAR/DAR/DMATCR/CHCR accesses	-	FFFFECC0-FFFFECFC	-	No direct literal code references found	Computed/table-driven aliases and other engines not excluded	BOUNDED_NEGATIVE
+R18	sub_2C634	conditional command zero-fill	bulk zero-fill	U32	start FFFF8478	end-exclusive FFFFB614	Does not cover FFFFB61C / FFFFB62A	Separate from sub_24EA8 descriptor copy	VERIFIED_NONOVERLAP

@@ -1,0 +1,177 @@
+name: WO70130 V33 Exact sub_77608 Jump-Target Listing Evidence
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/reader-trace-wo70130-v33-sub77608.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wo70130-v33-sub77608-listing-main
+  cancel-in-progress: false
+
+jobs:
+  export-sub77608-evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Extract full sub_77608 body and exact jump-site windows
+        run: |
+          set -euo pipefail
+          python3 -m py_compile tools/reader_trace_listing_source.py
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from tools.reader_trace_listing_source import (
+              extract_verified_member,
+              parse_listing_records,
+              extract_helper_and_call_windows,
+          )
+
+          archive = Path("EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip")
+          payload, source = extract_verified_member(archive)
+          records = parse_listing_records(payload)
+          windows = extract_helper_and_call_windows(
+              records,
+              helper_functions=("sub_77608",),
+              call_sites=(0x7762C,),
+              call_context_bytes=0x20,
+          )
+
+          helper = windows["helper_functions"]["sub_77608"]
+          instructions = helper["instructions"]
+          by_pc = {int(row["pc"]): row for row in instructions}
+          jump = by_pc.get(0x7762C)
+          if helper["start_pc"] != 0x77608:
+              raise SystemExit(f"unexpected sub_77608 start: {helper['start_pc']:#x}")
+          if jump is None:
+              raise SystemExit("pinned listing lacks CODE record at 0x7762C")
+          if jump["bytes_hex"].upper() != "43 2B":
+              raise SystemExit(f"0x7762C bytes mismatch: {jump['bytes_hex']!r}")
+          if "jmp" not in jump["assembly"].lower() or "@r3" not in jump["assembly"].lower().replace(" ", ""):
+              raise SystemExit(f"0x7762C is not the expected JMP @R3: {jump['assembly']!r}")
+
+          target_rows = [
+              row for row in instructions
+              if row.get("label") == "loc_792FC"
+          ]
+          if not target_rows:
+              raise SystemExit("loc_792FC label not found within sub_77608's pinned listing body")
+
+          def context(center_pc, before=0x10, after=0x20):
+              return [
+                  dict(row) for row in instructions
+                  if center_pc - before <= int(row["pc"]) <= center_pc + after
+              ]
+
+          target_pc = min(int(row["pc"]) for row in target_rows)
+          branch_window = context(0x7762C, before=0x18, after=0x10)
+          target_window = context(target_pc, before=0x10, after=0x30)
+          report = {
+              "schema": "wo70130-sub77608-indirect-jump-listing-evidence-v0.1",
+              "source": source,
+              "listing_record_count": len(records),
+              "function": {
+                  "symbol": "sub_77608",
+                  "start_pc": helper["start_pc"],
+                  "end_pc": helper["end_pc"],
+                  "instruction_count": helper["instruction_count"],
+                  "instructions": instructions,
+              },
+              "jump_site": {
+                  "pc": 0x7762C,
+                  "instruction": dict(jump),
+                  "expected_bytes_hex": "43 2B",
+                  "branch_context": branch_window,
+              },
+              "reported_target_label": {
+                  "label": "loc_792FC",
+                  "first_code_pc": target_pc,
+                  "label_records": [dict(row) for row in target_rows],
+                  "target_context": target_window,
+              },
+              "selection": {
+                  "helper_functions": ["sub_77608"],
+                  "call_sites": ["0x7762C"],
+                  "call_context_bytes": "0x20",
+                  "instruction_decoder_used": False,
+                  "target_label_found_inside_same_IDA_function": True,
+              },
+              "interpretation_boundary": (
+                  "This artifact establishes the exact pinned listing bytes, instructions, "
+                  "label and enclosing function context. It does not by itself establish "
+                  "the register value reaching JMP @R3 on every CFG path; that must be "
+                  "reconciled from the instructions and branch path before registering "
+                  "a path-sensitive indirect target."
+              ),
+          }
+
+          out = Path("EVIDENCE/READER_TRACE_V0_1/WO70130_V33_sub77608_jump_listing_windows.json")
+          out.parent.mkdir(parents=True, exist_ok=True)
+          out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          print(json.dumps({
+              "archive_sha256": source["archive_sha256"],
+              "member_sha256": source["member_sha256"],
+              "function_instruction_count": helper["instruction_count"],
+              "function_start": f"0x{helper['start_pc']:X}",
+              "function_end": f"0x{helper['end_pc']:X}",
+              "jump_pc": f"0x{jump['pc']:X}",
+              "jump_bytes": jump["bytes_hex"],
+              "jump_assembly": jump["assembly"],
+              "target_label": "loc_792FC",
+              "target_pc": f"0x{target_pc:X}",
+              "output": out.as_posix(),
+          }, indent=2))
+          PY
+
+      - name: Upload exact jump-site evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-wo70130-v33-sub77608-jump-listing
+          path: EVIDENCE/READER_TRACE_V0_1/WO70130_V33_sub77608_jump_listing_windows.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish immutable listing evidence
+        if: success()
+        run: |
+          set -euo pipefail
+          latest_gate_state="$(awk '/^\*\*State:\*\*/ { print; exit }' CONTROL/INTEGRATION_STATUS.md)"
+          if [ "$latest_gate_state" != "**State:** UNLOCKED" ]; then
+            echo "Integration gate is not UNLOCKED; V33 listing evidence remains as a workflow artifact."
+            exit 0
+          fi
+          git fetch origin main
+          git reset --hard origin/main
+          git add -- EVIDENCE/READER_TRACE_V0_1/WO70130_V33_sub77608_jump_listing_windows.json
+          if git diff --cached --quiet; then
+            echo "V33 listing evidence already matches main."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+actions@users.noreply.github.com"
+          git commit -m "WO70130 V33: publish pinned sub_77608 jump-target listing evidence [skip ci]"
+          git push origin HEAD:main
+
+      - name: Print extraction summary
+        if: always()
+        run: |
+          if [ -f EVIDENCE/READER_TRACE_V0_1/WO70130_V33_sub77608_jump_listing_windows.json ]; then
+            python3 -c 'import json; from pathlib import Path; j=json.loads(Path("EVIDENCE/READER_TRACE_V0_1/WO70130_V33_sub77608_jump_listing_windows.json").read_text()); print(json.dumps({"function":j["function"]["symbol"],"instruction_count":j["function"]["instruction_count"],"jump_site":j["jump_site"]["instruction"],"target":j["reported_target_label"]},indent=2))'
+          else
+            echo "No V33 sub_77608 listing evidence was produced."
+          fi

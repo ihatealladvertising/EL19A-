@@ -1,0 +1,5 @@
+artifact_id	artifact	zip_bytes	zip_sha256	rom_count	candidate_rows	outputs_verified
+15637375231	reader-trace-pinned-stage16-windows	8397	15285b11d65510a107af8edd9f2be9d65af2e3d3955763bd3c3397939ccdff63	0	0	1/1
+15636557867	mr18-table-cohort	353986	77067660aa474edccf4bd5705068e9e5024413342e6f42f3b53c3c71e9f73bc3	3	3100	3/3
+15637144869	g35-vq35de-clean-year-table-candidates	357465	b8b8a10cc532d0f9ea1267bee5a8e165e92695988e2734e19db17e7abfe2353	4	3320	2/2
+15636307920	masterrom-application-context	33071106	5dc896e6d8e611198631fdb86b8af75bfcab91e079aa5716b94f5e7fb4239fd2	11294	0	4/4

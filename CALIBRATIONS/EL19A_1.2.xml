@@ -1,0 +1,687 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<roms>
+	<rom>
+		<romid>
+			<xmlid>EL19A_1_0_UsableTuning</xmlid>
+			<internalidaddress>0x13A98</internalidaddress>
+			<internalidstring>8CMCKRN5</internalidstring>
+			<ecuid>1EL19A</ecuid>
+			<year>2008</year>
+			<market>USDM</market>
+			<make>Nissan</make>
+			<model>Versa</model>
+			<submodel>MT</submodel>
+			<memmodel>SH7058</memmodel>
+			<endian>Big</endian>
+			<flashmethod>Nisprog</flashmethod>
+			<filesize>1024kb</filesize>
+		</romid>
+		<scaling name="Raw_UBYTE" units="raw count" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="16" storagetype="uint8" endian="big" />
+		<scaling name="Raw_UWORD" units="raw count" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="256" storagetype="uint16" endian="big" />
+		<scaling name="Raw_SWORD" units="raw signed count" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="256" storagetype="int16" endian="big" />
+		<scaling name="Raw_SBYTE" units="raw signed count" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="16" storagetype="int8" endian="big" />
+		<scaling name="QDSPT_Airflow_UserDisplay" units="L/min (user display only)" expression="x*2" to_byte="x/2" format="0" fineincrement="2" coarseincrement="10" storagetype="uint8" endian="big" />
+		<scaling name="RPM_UserDisplay" units="RPM (user display only)" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="100" storagetype="uint16" endian="big" />
+		<scaling name="Percent_Reduction_UserDisplay" units="% (user display only)" expression="x*0.78125" to_byte="x/0.78125" format="0.00" fineincrement="0.78125" coarseincrement="7.8125" storagetype="uint8" endian="big" />
+		<scaling name="Axis_Raw" units="raw axis count / sample index" expression="x" to_byte="x" format="0" fineincrement="1" coarseincrement="16" storagetype="uint8" endian="big" />
+		<!-- EL19A 1.0: target-backed maps, the complete seven-object ETC dashpot/limiter set, and raw scalars. Other one-axis curves, DTC/CID databases and immobilizer isolation are deferred. -->
+		<!-- EL19A 1.2 | 0x00009B2E | raw/provisional | FND-000003; FND-000030; REC-000032; cross-ROM family correspondence MED-HIGH, physical semantics UNRESOLVED -->
+
+		<table name="[P] Candidate Ignition Map Family (9B2E)" category="Ignition Timing//Candidate Family" storageaddress="0x09B2E" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="16" sizey="16">
+			<table name="X Axis Raw @ 0x0E4AC" type="X Axis" storageaddress="0x0E4AC" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="16" />
+			<table name="Y Axis Raw @ 0x0E4BC" type="Y Axis" storageaddress="0x0E4BC" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16" />
+		</table>
+		<!-- EL19A 1.2 | 0x00009C2E | raw/provisional | FND-000003; FND-000030; REC-000032; cross-ROM family correspondence MED-HIGH, physical semantics UNRESOLVED -->
+
+		<table name="[P] Candidate Ignition Map Family (9C2E)" category="Ignition Timing//Candidate Family" storageaddress="0x09C2E" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="16" sizey="16">
+			<table name="X Axis Raw @ 0x0E4AC" type="X Axis" storageaddress="0x0E4AC" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="16" />
+			<table name="Y Axis Raw @ 0x0E4BC" type="Y Axis" storageaddress="0x0E4BC" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16" />
+		</table>
+		<!-- EL19A 1.2 | 0x00009DAE | raw/provisional | FND-000003; FND-000030; REC-000032; cross-ROM family correspondence MED-HIGH, physical semantics UNRESOLVED -->
+
+		<table name="[P] Candidate Ignition Map Family (9DAE)" category="Ignition Timing//Candidate Family" storageaddress="0x09DAE" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="16" sizey="16">
+			<table name="X Axis Raw @ 0x0E4AC" type="X Axis" storageaddress="0x0E4AC" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="16" />
+			<table name="Y Axis Raw @ 0x0E4BC" type="Y Axis" storageaddress="0x0E4BC" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16" />
+		</table>
+		<!-- EL19A 1.0 | 0x00009F7E | raw/provisional | WO70031 target structural candidate; raw F501 image rechecked | physical units unresolved -->
+		<table name="[P] Raw 4x4 uint8 Map (0x09F7E)" category="Unassigned//Raw Maps" storageaddress="0x09F7E" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="4" sizey="4">
+			<table name="X Sample Index 0..3 (physical query unresolved)" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="4">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+			</table>
+			<table name="Y Sample Index 0..3 (physical query unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="4">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+			</table>
+		</table>
+		<!-- EL19A 1.0 | 0x0000A092 | raw/provisional | WO70031 target structural candidate; raw F501 image rechecked | physical units unresolved -->
+		<table name="[P] Raw 8x8 uint8 Map (0x0A092)" category="Unassigned//Raw Maps" storageaddress="0x0A092" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" sizey="8">
+			<table name="X Sample Index 0..7 (physical query unresolved)" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="8">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+			</table>
+			<table name="Y Sample Index 0..7 (physical query unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+			</table>
+		</table>
+		<!-- EL19A 1.0 | 0x0000A0E2 | raw/provisional | FND-000009; REC-000009 | physical units unresolved -->
+		<table name="[P] Accelerator Pedal to Throttle Target Map [S] (A0E2)" category="Electronic Throttle Control//Accelerator Pedal//Main" storageaddress="0x0A0E2" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="4" sizey="4">
+			<table name="X Axis Raw @ 0x0E002" type="X Axis" storageaddress="0x0E002" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="4" />
+			<table name="Y Axis Raw @ 0x0E006" type="Y Axis" storageaddress="0x0E006" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="4" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000A0F2 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Engine Operating Correction Map (0A0F2)" category="Engine Control//Corrections" storageaddress="0x0A0F2" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" sizey="8">
+			<table name="X Sample Index 0..7 (physical query unresolved)" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="8">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+			</table>
+			<table name="Y Sample Index 0..7 (physical query unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+			</table>
+		</table>
+		<!-- EL19A 1.0 | 0x0000A272 | raw/provisional | FND-000009; REC-000009 | physical units unresolved -->
+		<table name="[P] Accelerator Pedal to Throttle Target Map B [S] (A272)" category="Electronic Throttle Control//Accelerator Pedal//Main" storageaddress="0x0A272" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="4" sizey="4">
+			<table name="X Axis Raw @ 0x0E002" type="X Axis" storageaddress="0x0E002" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="4" />
+			<table name="Y Axis Raw @ 0x0E006" type="Y Axis" storageaddress="0x0E006" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="4" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000A342 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Temperature Compensation Table (0A342)" category="Engine Temperature//Corrections" storageaddress="0x0A342" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" sizey="8">
+			<table name="X Axis Raw @ 0x0DFF2" type="X Axis" storageaddress="0x0DFF2" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" />
+			<table name="Y Axis Raw @ 0x0DFFA" type="Y Axis" storageaddress="0x0DFFA" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000A3C2 | raw/provisional | WO70031 target structural candidate; raw F501 image rechecked | physical units unresolved -->
+		<table name="[P] Raw 4x4 uint8 Map (0x0A3C2)" category="Unassigned//Raw Maps" storageaddress="0x0A3C2" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="4" sizey="4">
+			<table name="X Sample Index 0..3 (physical query unresolved)" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="4">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+			</table>
+			<table name="Y Sample Index 0..3 (physical query unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="4">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+			</table>
+		</table>
+		<!-- EL19A 1.0 | 0x0000A412 | raw/provisional | WO70031 target structural candidate; raw F501 image rechecked | physical units unresolved -->
+		<table name="[P] Raw 8x8 uint8 Map (0x0A412)" category="Unassigned//Raw Maps" storageaddress="0x0A412" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" sizey="8">
+			<table name="X Sample Index 0..7 (physical query unresolved)" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="8">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+			</table>
+			<table name="Y Sample Index 0..7 (physical query unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+			</table>
+		</table>
+		<!-- EL19A 1.0 | 0x0000A452 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Idle Ignition Advance Map [S] (A452)" category="Ignition Timing//Candidate Family" storageaddress="0x0A452" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" sizey="8">
+			<table name="X Axis Raw @ 0x0F57E" type="X Axis" storageaddress="0x0F57E" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" />
+			<table name="Y Axis Raw @ 0x0F576" type="Y Axis" storageaddress="0x0F576" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000A552 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Fuel Compensation Map (16x16) [S] (A552)" category="Fuel Delivery//Main" storageaddress="0x0A552" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="16" sizey="16">
+			<table name="X Axis Raw @ 0x0E339" type="X Axis" storageaddress="0x0E339" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="16" />
+			<table name="Y Axis Raw @ 0x0E291" type="Y Axis" storageaddress="0x0E291" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000A652 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Idle Speed Correction Map 2 [S] (A652)" category="Idle Speed Control//PID Control//Main" storageaddress="0x0A652" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="4" sizey="4">
+			<table name="X Axis Raw @ 0x0E0A2" type="X Axis" storageaddress="0x0E0A2" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="4" />
+			<table name="Y Axis Raw @ 0x0E2A1" type="Y Axis" storageaddress="0x0E2A1" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="4" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000A8A2 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Intake-Air Temperature Compensation Map (0A8A2)" category="Airflow//Corrections" storageaddress="0x0A8A2" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" sizey="8">
+			<table name="X Sample Index 0..7 (physical query unresolved)" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="8">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+			</table>
+			<table name="Y Sample Index 0..7 (physical query unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+			</table>
+		</table>
+		<!-- EL19A 1.0 | 0x0000AB22 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Operating Correction Map [S] (AB22)" category="Unassigned" storageaddress="0x0AB22" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" sizey="8">
+			<table name="X Axis Raw @ 0x0E022" type="X Axis" storageaddress="0x0E022" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" />
+			<table name="Y Axis Raw @ 0x0E24D" type="Y Axis" storageaddress="0x0E24D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000AB62 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Fuel Cut Timing Map 2 [S] (AB62)" category="Fuel Delivery//Fuel Cut//Main" storageaddress="0x0AB62" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="4" sizey="4">
+			<table name="X Axis Raw @ 0x0F552" type="X Axis" storageaddress="0x0F552" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="4" />
+			<table name="Y Axis Raw @ 0x0F54E" type="Y Axis" storageaddress="0x0F54E" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="4" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000AB72 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Fuel Cut Timing Map 1 [S] (AB72)" category="Fuel Delivery//Fuel Cut//Main" storageaddress="0x0AB72" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="4" sizey="4">
+			<table name="X Axis Raw @ 0x0F552" type="X Axis" storageaddress="0x0F552" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="4" />
+			<table name="Y Axis Raw @ 0x0F54E" type="Y Axis" storageaddress="0x0F54E" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="4" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000AC12 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Idle Speed Correction Map 1 [S] (AC12)" category="Idle Speed Control//PID Control//Main" storageaddress="0x0AC12" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="4" sizey="4">
+			<table name="X Axis Raw @ 0x0E0A2" type="X Axis" storageaddress="0x0E0A2" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="4" />
+			<table name="Y Axis Raw @ 0x0E2A1" type="Y Axis" storageaddress="0x0E2A1" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="4" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000AC62 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Fuel Compensation Map (Transient Throttle) 1A [S] (AC62)" category="Fuel Delivery//Transient Correction" storageaddress="0x0AC62" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" sizey="8">
+			<table name="X Axis Raw @ 0x0F22E" type="X Axis" storageaddress="0x0F22E" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" />
+			<table name="Y Axis Raw @ 0x0F226" type="Y Axis" storageaddress="0x0F226" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000ACA2 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Fuel Compensation Map (Transient Throttle) 1B [S] (ACA2)" category="Fuel Delivery//Transient Correction" storageaddress="0x0ACA2" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" sizey="8">
+			<table name="X Axis Raw @ 0x0F22E" type="X Axis" storageaddress="0x0F22E" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" />
+			<table name="Y Axis Raw @ 0x0F226" type="Y Axis" storageaddress="0x0F226" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000ACE2 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Fuel Compensation Map (Transient Throttle) 2A [S] (ACE2)" category="Fuel Delivery//Transient Correction" storageaddress="0x0ACE2" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" sizey="8">
+			<table name="X Axis Raw @ 0x0F22E" type="X Axis" storageaddress="0x0F22E" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" />
+			<table name="Y Axis Raw @ 0x0F226" type="Y Axis" storageaddress="0x0F226" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000AD22 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Fuel Compensation Map (Transient Throttle) 2B [S] (AD22)" category="Fuel Delivery//Transient Correction" storageaddress="0x0AD22" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" sizey="8">
+			<table name="X Axis Raw @ 0x0F22E" type="X Axis" storageaddress="0x0F22E" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" />
+			<table name="Y Axis Raw @ 0x0F226" type="Y Axis" storageaddress="0x0F226" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000ADF2 | raw/provisional | WO70031 target structural candidate; raw F501 image rechecked | physical units unresolved -->
+		<table name="[P] Raw 8x8 uint8 Map (0x0ADF2)" category="Unassigned//Raw Maps" storageaddress="0x0ADF2" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" sizey="8">
+			<table name="X Sample Index 0..7 (physical query unresolved)" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="8">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+			</table>
+			<table name="Y Sample Index 0..7 (physical query unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+			</table>
+		</table>
+		<!-- EL19A 1.0 | 0x0000AF72 | raw/provisional | FND-000017; REC-000019 | physical units unresolved -->
+		<table name="[P] Engine Operating Correction Map (0AF72)" category="Engine Control//Maps" storageaddress="0x0AF72" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" sizey="8">
+			<table name="X Axis Raw @ 0x0F49E" type="X Axis" storageaddress="0x0F49E" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="8" />
+			<table name="Y Axis Raw @ 0x0F50A" type="Y Axis" storageaddress="0x0F50A" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000AFC2 | raw/provisional | WO70031 target structural candidate; raw F501 image rechecked | physical units unresolved -->
+		<table name="[P] Raw 4x4 uint8 Map (0x0AFC2)" category="Unassigned//Raw Maps" storageaddress="0x0AFC2" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="4" sizey="4">
+			<table name="X Sample Index 0..3 (physical query unresolved)" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="4">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+			</table>
+			<table name="Y Sample Index 0..3 (physical query unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="4">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+			</table>
+		</table>
+		<!-- EL19A 1.0 | 0x0000AFF2 | raw/provisional | FND-000028 | physical units unresolved -->
+		<table name="[P] Raw 4x4 UBYTE Map (0AFF2)" category="Unassigned//Raw Maps" storageaddress="0x0AFF2" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="4" sizey="4">
+			<table name="X Axis Raw @ 0x0E5C8" type="X Axis" storageaddress="0x0E5C8" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="4" />
+			<table name="Y Axis Raw @ 0x0E5CC" type="Y Axis" storageaddress="0x0E5CC" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="4" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000B002 | raw/provisional | FND-000028 | physical units unresolved -->
+		<table name="[P] Inline Indexed 4x4 UBYTE Map (0B002)" category="Unassigned//Raw Maps" storageaddress="0x0B002" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="4" sizey="4">
+			<table name="X Sample Index 0..3 (physical query unresolved)" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="4">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+			</table>
+			<table name="Y Sample Index 1..4 (physical query unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="4">
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+			</table>
+		</table>
+		<!-- EL19A 1.0 | 0x0000B012 | raw/provisional | FND-000025; REC-000027 | physical units unresolved -->
+		<table name="[P] Knock Slice Map 1 [S] (B012)" category="Ignition Timing//Knock Control//Thresholds" storageaddress="0x0B012" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="16" sizey="16">
+			<table name="X Axis Raw @ 0x0E0E2" type="X Axis" storageaddress="0x0E0E2" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="16" />
+			<table name="Y Axis Raw @ 0x0E0BE" type="Y Axis" storageaddress="0x0E0BE" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000B112 | raw/provisional | FND-000025; REC-000027 | physical units unresolved -->
+		<table name="[P] Knock Slice Map 2 [S] (B112)" category="Ignition Timing//Knock Control//Thresholds" storageaddress="0x0B112" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="16" sizey="16">
+			<table name="X Axis Raw @ 0x0E0E2" type="X Axis" storageaddress="0x0E0E2" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="16" />
+			<table name="Y Axis Raw @ 0x0E0BE" type="Y Axis" storageaddress="0x0E0BE" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000B212 | raw/provisional | FND-000025; REC-000027 | physical units unresolved -->
+		<table name="[P] Knock Slice Map 3 [S] (B212)" category="Ignition Timing//Knock Control//Thresholds" storageaddress="0x0B212" type="3D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="16" sizey="16">
+			<table name="X Axis Raw @ 0x0E0E2" type="X Axis" storageaddress="0x0E0E2" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="16" />
+			<table name="Y Axis Raw @ 0x0E0BE" type="Y Axis" storageaddress="0x0E0BE" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="16" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000B422 | raw/provisional | FND-000017; REC-000019 | physical units unresolved -->
+		<table name="[P] Raw 8x8 int16 Map (0x0B422)" category="Unassigned//Raw Maps" storageaddress="0x0B422" type="3D" scaling="Raw_SWORD" storagetype="int16" endian="big" sizex="8" sizey="8">
+			<table name="X Sample Index 0..7 (physical query unresolved)" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="8">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+			</table>
+			<table name="Y Sample Index 0..7 (physical query unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+			</table>
+		</table>
+		<!-- EL19A 1.0 | 0x0000B4A2 | raw/provisional | FND-000017; REC-000019 | physical units unresolved -->
+		<table name="[P] Raw 8x8 int16 Map (0x0B4A2)" category="Unassigned//Raw Maps" storageaddress="0x0B4A2" type="3D" scaling="Raw_SWORD" storagetype="int16" endian="big" sizex="8" sizey="8">
+			<table name="X Sample Index 0..7 (physical query unresolved)" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="8">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+			</table>
+			<table name="Y Sample Index 0..7 (physical query unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+			</table>
+		</table>
+		<!-- EL19A 1.0 | 0x0000B522 | raw/provisional | FND-000017; REC-000019 | physical units unresolved -->
+		<table name="[P] Raw 8x8 int16 Map (0x0B522)" category="Unassigned//Raw Maps" storageaddress="0x0B522" type="3D" scaling="Raw_SWORD" storagetype="int16" endian="big" sizex="8" sizey="8">
+			<table name="X Sample Index 0..7 (physical query unresolved)" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="8">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+			</table>
+			<table name="Y Sample Index 0..7 (physical query unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+			</table>
+		</table>
+		<!-- EL19A 1.0 | 0x0000B5A2 | raw/provisional | FND-000017; REC-000019 | physical units unresolved -->
+		<table name="[P] Raw 8x8 int16 Map (0x0B5A2)" category="Unassigned//Raw Maps" storageaddress="0x0B5A2" type="3D" scaling="Raw_SWORD" storagetype="int16" endian="big" sizex="8" sizey="8">
+			<table name="X Sample Index 0..7 (physical query unresolved)" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="8">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+			</table>
+			<table name="Y Sample Index 0..7 (physical query unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+			</table>
+		</table>
+		<!-- EL19A 1.0 | 0x0000B622 | raw/provisional | FND-000017; REC-000019 | physical units unresolved -->
+		<table name="[P] Engine Operating Correction Map (0B622)" category="Engine Control//Maps" storageaddress="0x0B622" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8" sizey="8">
+			<table name="X Axis Raw @ 0x0F7D2" type="X Axis" storageaddress="0x0F7D2" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8" />
+			<table name="Y Axis Raw @ 0x0F7E2" type="Y Axis" storageaddress="0x0F7E2" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000B756 | raw/provisional | FND-000007; REC-000007 | physical units unresolved -->
+		<table name="[P] Engine Operating Correction Map (0B756)" category="Engine Control//Maps" storageaddress="0x0B756" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8" sizey="8">
+			<table name="X Axis Raw @ 0x0FCFC" type="X Axis" storageaddress="0x0FCFC" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8" />
+			<table name="Y Axis Raw @ 0x0FD3C" type="Y Axis" storageaddress="0x0FD3C" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000B7D6 | raw/provisional | FND-000007; REC-000007 | physical units unresolved -->
+		<table name="[P] Raw 8x8 uint16 Map (0x0B7D6)" category="Unassigned//Raw Maps" storageaddress="0x0B7D6" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8" sizey="8">
+			<table name="X Axis Raw @ 0x0FCFC" type="X Axis" storageaddress="0x0FCFC" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8" />
+			<table name="Y Axis Raw @ 0x0FD3C" type="Y Axis" storageaddress="0x0FD3C" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000B956 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Engine Operating Correction Map (0B956)" category="Engine Control//Maps" storageaddress="0x0B956" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" sizey="16">
+			<table name="X Axis Raw @ 0x10994" type="X Axis" storageaddress="0x10994" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" />
+			<table name="Y Axis Raw @ 0x0FDAC" type="Y Axis" storageaddress="0x0FDAC" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000BB56 | raw/provisional | WO70031 target structural candidate; raw F501 image rechecked | physical units unresolved -->
+		<table name="[P] Raw 16x16 uint16 Map (0x0BB56)" category="Unassigned//Raw Maps" storageaddress="0x0BB56" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" sizey="16">
+			<table name="X Sample Index 0..15 (physical query unresolved)" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="16">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+				<data>8</data>
+				<data>9</data>
+				<data>10</data>
+				<data>11</data>
+				<data>12</data>
+				<data>13</data>
+				<data>14</data>
+				<data>15</data>
+			</table>
+			<table name="Y Sample Index 0..15 (physical query unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+				<data>8</data>
+				<data>9</data>
+				<data>10</data>
+				<data>11</data>
+				<data>12</data>
+				<data>13</data>
+				<data>14</data>
+				<data>15</data>
+			</table>
+		</table>
+		<!-- EL19A 1.0 | 0x0000C0D6 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Engine Operating Correction Map (0C0D6)" category="Engine Control//Maps" storageaddress="0x0C0D6" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" sizey="16">
+			<table name="X Axis Raw @ 0x0FB02" type="X Axis" storageaddress="0x0FB02" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" />
+			<table name="Y Axis Raw @ 0x0FBF0" type="Y Axis" storageaddress="0x0FBF0" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000C2D6 | raw/provisional | FND-000024; REC-000026 | physical units unresolved -->
+		<table name="[P] Raw 8x8 uint16 Map (0x0C2D6)" category="Unassigned//Raw Maps" storageaddress="0x0C2D6" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8" sizey="8">
+			<table name="X Axis Raw @ 0x0FE00" type="X Axis" storageaddress="0x0FE00" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8" />
+			<table name="Y Axis Raw @ 0x0FDF0" type="Y Axis" storageaddress="0x0FDF0" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000C3D6 | raw/provisional | FND-000017; REC-000019 | physical units unresolved -->
+		<table name="[P] Engine Operating Correction Map (0C3D6)" category="Engine Control//Maps" storageaddress="0x0C3D6" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8" sizey="8">
+			<table name="X Axis Raw @ 0x0FE20" type="X Axis" storageaddress="0x0FE20" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8" />
+			<table name="Y Axis Raw @ 0x0FE10" type="Y Axis" storageaddress="0x0FE10" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000C756 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Throttle / Pedal Control Correction Table (0C756)" category="Electronic Throttle Control//Corrections" storageaddress="0x0C756" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" sizey="16">
+			<table name="X Axis Raw @ 0x0FCBC" type="X Axis" storageaddress="0x0FCBC" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" />
+			<table name="Y Axis Raw @ 0x0FCDC" type="Y Axis" storageaddress="0x0FCDC" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000CD56 | raw/provisional | FND-000017; REC-000019; REC-000021 | physical units unresolved -->
+		<table name="[P] [LINKED] Throttle / Pedal Control Correction Table (0CD56)" category="Electronic Throttle Control//Corrections" storageaddress="0x0CD56" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" sizey="16">
+			<table name="X Axis Raw @ 0x0E2C9" type="X Axis" storageaddress="0x0E2C9" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="16" />
+			<table name="Y Axis Raw @ 0x0FEC0" type="Y Axis" storageaddress="0x0FEC0" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000D456 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Throttle / Pedal Control Correction Table (0D456)" category="Electronic Throttle Control//Corrections" storageaddress="0x0D456" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" sizey="16">
+			<table name="X Axis Raw @ 0x0F6F2" type="X Axis" storageaddress="0x0F6F2" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" />
+			<table name="Y Axis Raw @ 0x1133A" type="Y Axis" storageaddress="0x1133A" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16" />
+		</table>
+		<!-- EL19A 1.0 | 0x0000D656 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Raw 16x16 uint16 Map (0x0D656)" category="Unassigned//Raw Maps" storageaddress="0x0D656" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" sizey="16">
+			<table name="X Sample Index 0..15 (physical query unresolved)" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="16">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+				<data>8</data>
+				<data>9</data>
+				<data>10</data>
+				<data>11</data>
+				<data>12</data>
+				<data>13</data>
+				<data>14</data>
+				<data>15</data>
+			</table>
+			<table name="Y Sample Index 0..15 (physical query unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+				<data>8</data>
+				<data>9</data>
+				<data>10</data>
+				<data>11</data>
+				<data>12</data>
+				<data>13</data>
+				<data>14</data>
+				<data>15</data>
+			</table>
+		</table>
+		<!-- EL19A 1.0 | 0x0000D856 | raw/provisional | FND-000024; REC-000026 | physical units unresolved -->
+		<table name="[P] Raw 8x8 uint16 Map (0x0D856)" category="Unassigned//Raw Maps" storageaddress="0x0D856" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8" sizey="8">
+			<table name="X Axis Raw @ 0x104AC" type="X Axis" storageaddress="0x104AC" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8" />
+			<table name="Y Axis Raw @ 0x104BC" type="Y Axis" storageaddress="0x104BC" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="8" />
+		</table>
+		<!-- EL19A 1.0 | 0x00011744 | raw/provisional | WO70031 target structural candidate; raw F501 image rechecked | physical units unresolved -->
+		<table name="[P] Raw 16x16 uint16 Map (0x11744)" category="Unassigned//Raw Maps" storageaddress="0x11744" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" sizey="16">
+			<table name="X Sample Index 0..15 (physical query unresolved)" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="16">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+				<data>8</data>
+				<data>9</data>
+				<data>10</data>
+				<data>11</data>
+				<data>12</data>
+				<data>13</data>
+				<data>14</data>
+				<data>15</data>
+			</table>
+			<table name="Y Sample Index 0..15 (physical query unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="16">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+				<data>8</data>
+				<data>9</data>
+				<data>10</data>
+				<data>11</data>
+				<data>12</data>
+				<data>13</data>
+				<data>14</data>
+				<data>15</data>
+			</table>
+		</table>
+		<!-- EL19A 1.0 | 0x00011944 | raw/provisional | WO70031 target structural candidate; raw F501 image rechecked | physical units unresolved -->
+		<table name="[P] Raw 8x8 uint16 Map (0x11944)" category="Unassigned//Raw Maps" storageaddress="0x11944" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="8" sizey="8">
+			<table name="X Sample Index 0..7 (physical query unresolved)" type="Static X Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizex="8">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+			</table>
+			<table name="Y Sample Index 0..7 (physical query unresolved)" type="Static Y Axis" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8">
+				<data>0</data>
+				<data>1</data>
+				<data>2</data>
+				<data>3</data>
+				<data>4</data>
+				<data>5</data>
+				<data>6</data>
+				<data>7</data>
+			</table>
+		</table>
+		<!-- EL19A 1.0 | 0x00011BC4 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Engine Operating Correction Map (11BC4)" category="Engine Control//Maps" storageaddress="0x11BC4" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" sizey="16">
+			<table name="X Axis Raw @ 0x1298E" type="X Axis" storageaddress="0x1298E" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" />
+			<table name="Y Axis Raw @ 0x129AE" type="Y Axis" storageaddress="0x129AE" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16" />
+		</table>
+		<!-- EL19A 1.0 | 0x00011FC4 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Engine Operating Correction Map (11FC4)" category="Engine Control//Maps" storageaddress="0x11FC4" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" sizey="16">
+			<table name="X Axis Raw @ 0x128AE" type="X Axis" storageaddress="0x128AE" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="16" />
+			<table name="Y Axis Raw @ 0x129EE" type="Y Axis" storageaddress="0x129EE" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16" />
+		</table>
+		<!-- EL19A 1.0 | 0x000121C4 | raw/provisional | WO70031 target structural candidate | physical units unresolved -->
+		<table name="[P] Engine Operating Correction Map (121C4)" category="Engine Control//Maps" storageaddress="0x121C4" type="3D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" sizey="16">
+			<table name="X Axis Raw @ 0x128DE" type="X Axis" storageaddress="0x128DE" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="16" />
+			<table name="Y Axis Raw @ 0x12E18" type="Y Axis" storageaddress="0x12E18" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizey="16" />
+		</table>
+
+		<!-- ETC owner-directed 1.0 scope: the four one-axis schedules from f501_ETC.xml are included.
+		     Display-only scales and A2L titles do not assert unproven EL19A physical semantics. -->
+		<!-- E678/E688: FND-000001 / REC-000001. RPM and raw*2 are user-finalized display conventions only. -->
+		<table name="mTDSHPTD — QDSPT Basic Value Table (Drive) [user display]" category="Electronic Throttle Control//Dashpot" storageaddress="0x0E678" type="2D" scaling="QDSPT_Airflow_UserDisplay" storagetype="uint8" endian="big" sizey="16">
+			<table name="Engine Speed (RPM; user display)" type="Static Y Axis" scaling="RPM_UserDisplay" storagetype="uint16" endian="big" sizey="16">
+				<data>0</data><data>400</data><data>800</data><data>1200</data>
+				<data>1600</data><data>2000</data><data>2400</data><data>2800</data>
+				<data>3200</data><data>3600</data><data>4000</data><data>4400</data>
+				<data>4800</data><data>5200</data><data>5600</data><data>6000</data>
+			</table>
+		</table>
+		<table name="mTDSHPTN — QDSPT Basic Value Table (Neutral) [user display]" category="Electronic Throttle Control//Dashpot" storageaddress="0x0E688" type="2D" scaling="QDSPT_Airflow_UserDisplay" storagetype="uint8" endian="big" sizey="16">
+			<table name="Engine Speed (RPM; user display)" type="Static Y Axis" scaling="RPM_UserDisplay" storagetype="uint16" endian="big" sizey="16">
+				<data>0</data><data>400</data><data>800</data><data>1200</data>
+				<data>1600</data><data>2000</data><data>2400</data><data>2800</data>
+				<data>3200</data><data>3600</data><data>4000</data><data>4400</data>
+				<data>4800</data><data>5200</data><data>5600</data><data>6000</data>
+			</table>
+		</table>
+		<!-- F3D6/F3DE: FND-000002 / REC-000002. Target ROM axes are retained raw; no donor degree/RPM conversion. -->
+		<table name="mTTVOULM — TVO Upper Limit Main [A2L candidate; raw]" category="Electronic Throttle Control//Limiters//TVO" storageaddress="0x0F3D6" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
+			<table name="TVO Query Axis Raw @ 0x0F3C6" type="Y Axis" storageaddress="0x0F3C6" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8" />
+		</table>
+		<table name="mTTVOULMS — TVO Upper Limit Secondary [A2L candidate; raw]" category="Electronic Throttle Control//Limiters//TVO" storageaddress="0x0F3DE" type="2D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizey="8">
+			<table name="TVO Query Axis Raw @ 0x0F3CE" type="Y Axis" storageaddress="0x0F3CE" scaling="Axis_Raw" storagetype="uint8" endian="big" sizey="8" />
+		</table>
+
+		<!-- EL19A 1.0 | 0x00008231 | raw scalar | F501 bytes reverified | raw 00 -->
+		<table name="[P] Integrator Lower Limit A [S] (8231)" category="Electronic Throttle Control//Main" storageaddress="0x08231" type="1D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="1" sizey="1" />
+		<!-- EL19A 1.0 | 0x000082E0 | raw scalar | F501 bytes reverified | raw FE -->
+		<table name="[P] Gate Threshold B [S] (82E0)" category="Electronic Throttle Control//Main" storageaddress="0x082E0" type="1D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="1" sizey="1" />
+		<!-- EL19A 1.0 | 0x000082E1 | raw scalar | F501 bytes reverified | raw 02 -->
+		<table name="[P] Set Threshold B [S] (82E1)" category="Electronic Throttle Control//Main" storageaddress="0x082E1" type="1D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="1" sizey="1" />
+		<!-- EL19A 1.0 | 0x00008367 | raw scalar | F501 bytes reverified | raw 08 -->
+		<table name="[P] Input Filter Coefficient k/128 [S] (8367)" category="Unassigned//Scalars" storageaddress="0x08367" type="1D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="1" sizey="1" />
+		<!-- EL19A 1.0 | 0x000083B8 | raw scalar | F501 bytes reverified | raw 14 -->
+		<table name="[P] Unknown Threshold 83B8 [S] (83B8)" category="Unassigned//Scalars" storageaddress="0x083B8" type="1D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="1" sizey="1" />
+		<!-- EL19A 1.0 | 0x0000841D | raw scalar | F501 bytes reverified | raw 70 -->
+		<table name="[P] Actuator Command Base [S] (841D)" category="Electronic Throttle Control//Main" storageaddress="0x0841D" type="1D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="1" sizey="1" />
+		<!-- EL19A 1.0 | 0x00008435 | raw scalar | F501 bytes reverified | raw 16 -->
+		<table name="[P] Actuator Command Offset Minus [S] (8435)" category="Electronic Throttle Control//Main" storageaddress="0x08435" type="1D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="1" sizey="1" />
+		<!-- EL19A 1.0 | 0x00008485 | raw scalar | F501 bytes reverified | raw 0A -->
+		<table name="[P] Init-Copied Scalar to FFFF36C1 [S] (8485)" category="Unassigned//Scalars" storageaddress="0x08485" type="1D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="1" sizey="1" />
+		<!-- EL19A 1.0 | 0x0000848A | raw scalar | PENDING_WO70050 | raw 43 -->
+		<table name="mDDSHPTD — QDSPT Reduction Rate (Drive) [A2L candidate; display %; WO70050 pending]" category="Electronic Throttle Control//Throttle Control Decel" storageaddress="0x0848A" type="1D" scaling="Percent_Reduction_UserDisplay" storagetype="uint8" endian="big" sizex="1" sizey="1" />
+		<!-- EL19A 1.0 | 0x0000848B | raw scalar | PENDING_WO70050 | raw 43 -->
+		<table name="mDDSHPTN — QDSPT Reduction Rate (Neutral) [A2L candidate; display %; WO70050 pending]" category="Electronic Throttle Control//Throttle Control Decel" storageaddress="0x0848B" type="1D" scaling="Percent_Reduction_UserDisplay" storagetype="uint8" endian="big" sizex="1" sizey="1" />
+		<!-- EL19A 1.0 | 0x00008550 | raw scalar | PENDING_WO70050 | raw 0A -->
+		<table name="mDSHCUT — DSPT Prohibition Coolant Temperature [A2L candidate; raw; WO70050 pending]" category="Electronic Throttle Control//Throttle Control Decel" storageaddress="0x08550" type="1D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="1" sizey="1" />
+		<!-- EL19A 1.0 | 0x000085E0 | raw scalar | F501 bytes reverified | raw 6E -->
+		<table name="[P] Input Threshold vs FFFF84B5 [S] (85E0)" category="Unassigned//Scalars" storageaddress="0x085E0" type="1D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="1" sizey="1" />
+		<!-- EL19A 1.0 | 0x00008808 | raw scalar | F501 bytes reverified | raw FE -->
+		<table name="[P] Gate Threshold A [S] (8808)" category="Electronic Throttle Control//Main" storageaddress="0x08808" type="1D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="1" sizey="1" />
+		<!-- EL19A 1.0 | 0x00008809 | raw scalar | F501 bytes reverified | raw 02 -->
+		<table name="[P] Set Threshold A [S] (8809)" category="Electronic Throttle Control//Main" storageaddress="0x08809" type="1D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="1" sizey="1" />
+		<!-- EL19A 1.0 | 0x0000892D | raw scalar | F501 bytes reverified | raw 52 -->
+		<table name="[P] Input Qualifier Minimum [S] (892D)" category="Unassigned//Scalars" storageaddress="0x0892D" type="1D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="1" sizey="1" />
+		<!-- EL19A 1.0 | 0x00008A9B | raw scalar | F501 bytes reverified | raw B4 -->
+		<table name="[P] Actuator Command Active Limit [S] (8A9B)" category="Electronic Throttle Control//Main" storageaddress="0x08A9B" type="1D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="1" sizey="1" />
+		<!-- EL19A 1.0 | 0x00008B22 | raw scalar | F501 bytes reverified | raw 30 -->
+		<table name="[P] Input Valid Lower Bound x128 [S] (8B22)" category="Unassigned//Scalars" storageaddress="0x08B22" type="1D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="1" sizey="1" />
+		<!-- EL19A 1.0 | 0x00008E5B | raw scalar | F501 bytes reverified | raw 0A -->
+		<table name="[P] Actuator Command Offset Plus [S] (8E5B)" category="Electronic Throttle Control//Main" storageaddress="0x08E5B" type="1D" scaling="Raw_UBYTE" storagetype="uint8" endian="big" sizex="1" sizey="1" />
+		<!-- EL19A 1.0 | 0x0000924E | raw scalar | F501 bytes reverified | raw 00FF -->
+		<table name="[P] QDSPT Enable Factor (raw UWORD binary; 0x0924E)" category="Electronic Throttle Control//Dashpot" storageaddress="0x0924E" type="1D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="1" sizey="1" />
+		<!-- EL19A 1.0 | 0x000092C4 | raw scalar | F501 bytes reverified | raw 0000 -->
+		<table name="[P] QDSPT APO Compensation Threshold [S] (92C4)" category="Electronic Throttle Control//Dashpot" storageaddress="0x092C4" type="1D" scaling="Raw_UWORD" storagetype="uint16" endian="big" sizex="1" sizey="1" />
+	</rom>
+</roms>

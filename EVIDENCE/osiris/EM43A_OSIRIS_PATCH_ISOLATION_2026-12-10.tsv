@@ -1,0 +1,167 @@
+idx	start	end	len	cluster	classification	tuned_bytes	stock_bytes
+0	006500	0065FF	256	A-low	0x6500 table (256B, stock FF)	32 32 32 32 32 32 32 32 32 32 32 32 32 32 32 32 ... 28 28 28 28 28 28 28 28 28 28 28 28 28 28 28 28	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+1	007100	0072CF	464	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	3c 3c 3c 3c 3c 3c 39 37 34 31 2f 2c 2a 28 26 22 ... 05 0a 0f 14 19 1e 23 28 2d 32 37 3c 41 46 4b 50	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+2	0072E0	0072EF	16	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+3	0073C0	0074DB	284	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	d1 67 d3 69 d4 69 63 31 64 41 34 36 8b 7b d3 62 ... 4f 26 6e f6 6d f6 6c f6 6b f6 69 f6 00 0b 68 f6	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+4	007518	007521	10	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	00 00 72 c0 00 00 65 00 00 0b	ff ff ff ff ff ff ff ff ff ff
+5	007523	00753B	25	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	fd 00 00 72 00 00 00 72 20 00 00 72 40 00 00 72 60 00 00 72 80 00 00 72 a0	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+6	00753E	00753F	2	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	98 00	ff ff
+7	007542	007543	2	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	84 bd	ff ff
+8	007546	007553	14	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	18 e1 00 00 72 c0 00 00 72 e0 00 02 6a 50	ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+9	007556	007557	2	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	10 f8	ff ff
+10	00755A	00755B	2	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	60 40	ff ff
+11	00755E	00755F	2	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	60 48	ff ff
+12	007562	007563	2	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	19 16	ff ff
+13	007566	007567	2	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	67 ae	ff ff
+14	00756A	00756B	2	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	60 5e	ff ff
+15	00756E	00756F	2	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	85 d6	ff ff
+16	007572	007573	2	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	84 96	ff ff
+17	007576	007579	4	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	85 ae 00 0b	ff ff ff ff
+18	00757B	00757D	3	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	90 00 0b	ff ff ff
+19	00757F	00757F	1	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	a0	ff
+20	007582	00763D	188	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	60 60 00 02 67 6c d0 e1 60 00 88 70 89 50 d0 c9 ... 60 0d 21 01 4f 16 4f 26 6e f6 6d f6 00 0b 6c f6	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+21	007660	007721	194	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	d0 a3 60 00 c8 02 8b 50 d0 93 60 00 d1 93 61 10 ... 6e f6 6d f6 6c f6 6b f6 6a f6 69 f6 00 0b 68 f6	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+22	00779E	00787B	222	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	d0 57 60 01 60 0d e1 f2 61 1c 31 06 8b 5c d0 42 ... 4f 26 6e f6 6d f6 6c f6 6b f6 6a f6 00 0b 69 f6	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+23	0078BA	0078BD	4	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	84 bd 00 0b	ff ff ff ff
+24	0078BF	0078C1	3	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	f2 00 0b	ff ff ff
+25	0078C3	0078C3	1	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	f3	ff
+26	0078C6	0078C9	4	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	18 60 00 0b	ff ff ff ff
+27	0078CB	0078CD	3	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	f4 00 0b	ff ff ff
+28	0078CF	0078CF	1	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	f7	ff
+29	0078D2	0078D5	4	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	12 f0 00 0b	ff ff ff ff
+30	0078D7	0078D9	3	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	f8 00 0b	ff ff ff
+31	0078DB	0078DD	3	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	fa 00 0b	ff ff ff
+32	0078DF	0078DF	1	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	f0	ff
+33	0078E2	0078E5	4	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	12 f1 00 0b	ff ff ff ff
+34	0078E7	0078E7	1	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	fe	ff
+35	0078EA	0078EB	2	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	18 60	ff ff
+36	0078EE	0078EF	2	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	16 68	ff ff
+37	0078F2	0078F3	2	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	21 99	ff ff
+38	0078F6	0078F7	2	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	60 48	ff ff
+39	0078FA	0078FB	2	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	60 4c	ff ff
+40	0078FE	0078FF	2	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	85 5a	ff ff
+41	007902	007903	2	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	97 98	ff ff
+42	00790A	00790B	2	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	60 40	ff ff
+43	00790E	00790F	2	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	60 44	ff ff
+44	007912	007915	4	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	97 43 00 0b	ff ff ff ff
+45	007917	007919	3	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	e0 00 0b	ff ff ff
+46	00791B	00791D	3	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	e2 00 0b	ff ff ff
+47	00791F	007921	3	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	e3 00 0b	ff ff ff
+48	007923	007923	1	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	e4	ff
+49	007926	007929	4	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	85 d6 00 0b	ff ff ff ff
+50	00792B	00792D	3	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	e6 00 0b	ff ff ff
+51	00792F	00792F	1	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	e8	ff
+52	007960	007961	2	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	00 0b	ff ff
+53	007963	007965	3	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	c0 00 0b	ff ff ff
+54	007967	007969	3	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	c2 00 0b	ff ff ff
+55	00796B	00796D	3	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	c3 00 0b	ff ff ff
+56	00796F	007971	3	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	c4 00 0b	ff ff ff
+57	007973	007973	1	A-low	0x7100-0x7973 tables/ptr-tables/dead-logic blocks (stock FF)	c6	ff
+58	009964	009967	4	B-stockcode	Nissan checksum pair word	de 29 d4 99	3e bf 08 f7
+59	00996C	00996F	4	B-stockcode	Nissan checksum pair word	a8 e2 cb bd	c5 ac 89 9f
+60	028881	028883	3	B-stockcode	Payload retarget (OEM table entry -> patch code)	0b e4 24	08 1b dc
+61	02CE80	02CE83	4	B-stockcode	RAM retarget slot 02CE80 stock 0000A49A -> tuned FFFF66A0	ff ff 66 a0	00 00 a4 9a
+62	02CEF0	02CEF3	4	B-stockcode	RAM retarget slot 02CEF0 stock 00009692 -> tuned FFFF67A4	ff ff 67 a4	00 00 96 92
+63	02FF51	02FF53	3	B-stockcode	Payload retarget (OEM table entry -> patch code)	0b e4 8e	03 42 14
+64	033647	033647	1	B-stockcode	Other stock-code edit (see MD B4)	03	01
+65	03364F	03364F	1	B-stockcode	Other stock-code edit (see MD B4)	04	02
+66	03A654	03A657	4	B-stockcode	RAM retarget slot 03A654 stock 0000FB0C -> tuned FFFF6160	ff ff 61 60	00 00 fb 0c
+67	03B0B4	03B0B7	4	B-stockcode	RAM retarget slot 03B0B4 stock 00009486 -> tuned FFFF67A2	ff ff 67 a2	00 00 94 86
+68	03B544	03B547	4	B-stockcode	RAM retarget slot 03B544 stock 00009784 -> tuned FFFF67A0	ff ff 67 a0	00 00 97 84
+69	03B7E8	03B7EB	4	B-stockcode	RAM retarget slot 03B7E8 stock 0000A49A -> tuned FFFF66A0	ff ff 66 a0	00 00 a4 9a
+70	040350	040353	4	B-stockcode	RAM retarget slot 040350 stock 0000EAA0 -> tuned FFFF67B0	ff ff 67 b0	00 00 ea a0
+71	04AE28	04AE2B	4	B-stockcode	RAM retarget slot 04AE28 stock 00009724 -> tuned FFFF67A6	ff ff 67 a6	00 00 97 24
+72	04AF74	04AF77	4	B-stockcode	RAM retarget slot 04AF74 stock 0000ECF0 -> tuned FFFF67A8	ff ff 67 a8	00 00 ec f0
+73	04B36C	04B371	6	B-stockcode	Other stock-code edit (see MD B4)	e0 00 00 0b 00 09	4f 13 d0 2b 40 1e
+74	04B45C	04B45F	4	B-stockcode	RAM retarget slot 04B45C stock 00009568 -> tuned FFFF6040	ff ff 60 40	00 00 95 68
+75	050628	05062B	4	B-stockcode	RAM retarget slot 050628 stock 00009724 -> tuned FFFF67A6	ff ff 67 a6	00 00 97 24
+76	051620	051623	4	B-stockcode	RAM retarget slot 051620 stock 0000AA6A -> tuned FFFF6260	ff ff 62 60	00 00 aa 6a
+77	052D18	052D1B	4	B-stockcode	RAM retarget slot 052D18 stock 00009724 -> tuned FFFF67A6	ff ff 67 a6	00 00 97 24
+78	059F1C	059F1F	4	B-stockcode	RAM retarget slot 059F1C stock 00009486 -> tuned FFFF67A2	ff ff 67 a2	00 00 94 86
+79	05F608	05F60B	4	B-stockcode	RAM retarget slot 05F608 stock 00009784 -> tuned FFFF67A0	ff ff 67 a0	00 00 97 84
+80	05F614	05F617	4	B-stockcode	RAM retarget slot 05F614 stock 0000D61E -> tuned FFFF64A0	ff ff 64 a0	00 00 d6 1e
+81	062E54	062E57	4	B-stockcode	RAM retarget slot 062E54 stock 00009724 -> tuned FFFF67A6	ff ff 67 a6	00 00 97 24
+82	068ADC	068ADF	4	B-stockcode	RAM retarget slot 068ADC stock 0000CA9E -> tuned FFFF62A0	ff ff 62 a0	00 00 ca 9e
+83	06B328	06B32B	4	B-stockcode	RAM retarget slot 06B328 stock 00009784 -> tuned FFFF67A0	ff ff 67 a0	00 00 97 84
+84	06B480	06B483	4	B-stockcode	RAM retarget slot 06B480 stock 00009784 -> tuned FFFF67A0	ff ff 67 a0	00 00 97 84
+85	06BA68	06BA6B	4	B-stockcode	RAM retarget slot 06BA68 stock 0000CA9E -> tuned FFFF62A0	ff ff 62 a0	00 00 ca 9e
+86	06BCF0	06BCF3	4	B-stockcode	RAM retarget slot 06BCF0 stock 00011BC4 -> tuned FFFF62A0	ff ff 62 a0	00 01 1b c4
+87	06BE98	06BE9B	4	B-stockcode	RAM retarget slot 06BE98 stock 0000CA9E -> tuned FFFF62A0	ff ff 62 a0	00 00 ca 9e
+88	06BFA0	06BFA3	4	B-stockcode	RAM retarget slot 06BFA0 stock 00011BC4 -> tuned FFFF62A0	ff ff 62 a0	00 01 1b c4
+89	06CC9C	06CC9F	4	B-stockcode	RAM retarget slot 06CC9C stock 00011BC4 -> tuned FFFF62A0	ff ff 62 a0	00 01 1b c4
+90	06CF0C	06CF0F	4	B-stockcode	RAM retarget slot 06CF0C stock 00011BC4 -> tuned FFFF62A0	ff ff 62 a0	00 01 1b c4
+91	06D00C	06D00F	4	B-stockcode	RAM retarget slot 06D00C stock 00011BC4 -> tuned FFFF62A0	ff ff 62 a0	00 01 1b c4
+92	06DB68	06DB6B	4	B-stockcode	RAM retarget slot 06DB68 stock 0000CA9E -> tuned FFFF62A0	ff ff 62 a0	00 00 ca 9e
+93	06DB7C	06DB7F	4	B-stockcode	RAM retarget slot 06DB7C stock 0000D59E -> tuned FFFF67C0	ff ff 67 c0	00 00 d5 9e
+94	06DDEC	06DDEF	4	B-stockcode	RAM retarget slot 06DDEC stock 000096D8 -> tuned FFFF6050	ff ff 60 50	00 00 96 d8
+95	06E078	06E07B	4	B-stockcode	RAM retarget slot 06E078 stock 0000CA9E -> tuned FFFF62A0	ff ff 62 a0	00 00 ca 9e
+96	06F500	06F503	4	B-stockcode	RAM retarget slot 06F500 stock 0000CA9E -> tuned FFFF62A0	ff ff 62 a0	00 00 ca 9e
+97	0700EC	0700EF	4	B-stockcode	RAM retarget slot 0700EC stock 00009692 -> tuned FFFF67A4	ff ff 67 a4	00 00 96 92
+98	072508	07250B	4	B-stockcode	RAM retarget slot 072508 stock 0000CA9E -> tuned FFFF62A0	ff ff 62 a0	00 00 ca 9e
+99	0726E8	0726EB	4	B-stockcode	RAM retarget slot 0726E8 stock 00011BC4 -> tuned FFFF62A0	ff ff 62 a0	00 01 1b c4
+100	0B70C9	0B70C9	1	B-stockcode	Other stock-code edit (see MD B4)	83	81
+101	0B717D	0B717D	1	B-stockcode	Other stock-code edit (see MD B4)	84	82
+102	0BAA85	0BAA87	3	B-stockcode	Payload retarget (OEM table entry -> patch code)	0b e5 dc	08 37 5e
+103	0BE3F0	0BE43F	80	C-tail	Patch banner/code/literals/signature record (stock FF)	4d 4b 2d 55 6c 74 72 61 20 52 4f 4d 20 50 61 74 ... 00 6c cb 01 62 03 e0 b1 60 0c 06 24 a0 02 00 09	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+104	0BE442	0BE483	66	C-tail	Patch banner/code/literals/signature record (stock FF)	32 a9 d5 0f 54 51 d6 0f 36 40 89 0d 15 61 e6 00 ... 00 09 00 09 00 09 00 09 00 09 00 09 00 0c 00 00	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+105	0BE486	0BE4D3	78	C-tail	Patch banner/code/literals/signature record (stock FF)	60 00 aa 55 55 aa 02 00 60 53 88 11 8b 1a d2 0f ... a0 01 00 09 e5 11 d2 01 42 2b 00 09 00 03 42 14	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+106	0BE4D6	0BE50A	53	C-tail	Patch banner/code/literals/signature record (stock FF)	80 00 2f e6 4f 22 4f 13 d0 7a 40 1e c4 00 e3 e1 ... 0d 35 0c 60 43 ee 20 61 50 02 14 72 01 75 01 7e	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+107	0BE50C	0BE556	75	C-tail	Patch banner/code/literals/signature record (stock FF)	2e e8 8b f8 d2 17 42 0b e5 22 4f 17 4f 26 00 0b ... 00 35 0c 60 43 ee 20 61 50 02 14 72 01 75 01 7e	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+108	0BE558	0BE5B6	95	C-tail	Patch banner/code/literals/signature record (stock FF)	2e e8 8b f8 d2 04 42 0b e5 22 4f 17 4f 26 00 0b ... 15 8b 08 6e 03 72 0a 61 20 25 10 72 01 75 01 7e	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+109	0BE5B8	0BE5CF	24	C-tail	Patch banner/code/literals/signature record (stock FF)	2e e8 8b f8 d2 05 42 0b e5 02 4f 17 4f 26 00 0b 6e f6 00 09 00 09 00 09	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+110	0BE5D2	0BE5D7	6	C-tail	Patch banner/code/literals/signature record (stock FF)	80 00 00 02 f0 1e	ff ff ff ff ff ff
+111	0BE5DA	0BE5F2	25	C-tail	Patch banner/code/literals/signature record (stock FF)	80 06 d2 21 42 0b 00 09 d2 21 42 0b 00 09 d2 1d 60 21 60 0d 20 08 89 0a 70	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+112	0BE5F4	0BE65F	108	C-tail	Patch banner/code/literals/signature record (stock FF)	22 01 c8 20 d2 1c 60 20 8b 02 c9 fb a0 01 00 09 ... 00 0b c9 02 00 09 00 09 00 09 00 09 00 09 00 09	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+113	0BE662	0BE66B	10	C-tail	Patch banner/code/literals/signature record (stock FF)	60 00 00 08 37 5e 00 0b ac 52	ff ff ff ff ff ff ff ff ff ff
+114	0BE66E	0BE66F	2	C-tail	Patch banner/code/literals/signature record (stock FF)	34 02	ff ff
+115	0BE672	0BE694	35	C-tail	Patch banner/code/literals/signature record (stock FF)	21 99 2f 56 2f 66 d2 10 84 23 c9 0f 53 23 43 08 ... 0b 12 33 20 08 89 12 e5 05 30 56 89 0f 80 28 70	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+116	0BE696	0BE6BB	38	C-tail	Patch banner/code/literals/signature record (stock FF)	93 19 23 0e 00 1a d3 08 33 0c d5 08 96 13 46 09 ... 75 04 46 10 8b f9 66 f6 65 f6 00 0b 00 09 00 09	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+117	0BE6BE	0BE6C3	6	C-tail	Patch banner/code/literals/signature record (stock FF)	60 00 00 0c 00 00	ff ff ff ff ff ff
+118	0BE6C6	0BE6C7	2	C-tail	Patch banner/code/literals/signature record (stock FF)	60 40	ff ff
+119	0BE6CA	0BE6D7	14	C-tail	Patch banner/code/literals/signature record (stock FF)	81 05 08 00 00 09 55 50 52 56 00 00 00 02	ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+120	0BE6DB	0BE6DC	2	C-tail	Patch banner/code/literals/signature record (stock FF)	01 04	ff ff
+121	0BE6EB	0BE70F	37	C-tail	Patch banner/code/literals/signature record (stock FF)	a1 4f 53 52 53 00 00 e1 bc 00 00 e1 cc 00 00 dd ... 00 00 e0 49 00 00 df a1 00 00 fa ec 00 00 df d9	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+122	0BFF90	0BFFB0	33	C-tail	Tail ramp/record block (stock FF)	08 10 18 20 28 30 38 40 48 50 58 60 68 70 78 80 ... 10 18 20 28 30 38 40 48 50 58 60 68 70 78 80 74	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+123	0BFFB2	0BFFB3	2	C-tail	Tail ramp/record block (stock FF)	00 a0	ff ff
+124	0BFFC0	0BFFC7	8	C-tail	Tail ramp/record block (stock FF)	01 22 9a 16 01 90 00 f0	ff ff ff ff ff ff ff ff
+125	0BFFE0	0BFFE9	10	C-tail	Tail ramp/record block (stock FF)	01 22 9a 16 02 58 00 f0 00 04	ff ff ff ff ff ff ff ff ff ff
+126	0BFFF0	0BFFF0	1	C-tail	Tail ramp/record block (stock FF)	16	ff
+127	0BFFF2	0BFFF5	4	C-tail	Tail ramp/record block (stock FF)	6e 9b 02 f8	ff ff ff ff
+128	0BFFF7	0BFFFB	5	C-tail	Tail ramp/record block (stock FF)	1e 01 00 01 00	ff ff ff ff ff
+129	0BFFFD	0BFFFE	2	C-tail	Tail ramp/record block (stock FF)	fa ad	ff ff
+130	0C0000	0C0005	6	C-tail	Appended calibration page copy (stock FF)	02 0c 01 70 01 70	ff ff ff ff ff ff
+131	0C0007	0C000D	7	C-tail	Appended calibration page copy (stock FF)	fe 01 f4 01 70 01 70	ff ff ff ff ff ff ff
+132	0C000F	0C0013	5	C-tail	Appended calibration page copy (stock FF)	fe 00 0a 00 32	ff ff ff ff ff
+133	0C0015	0C019F	395	C-tail	Appended calibration page copy (stock FF)	fe 00 00 38 a4 07 d0 00 32 00 a0 3c 3c 3c 3c 3c ... a6 13 af c5 b9 df c4 66 cf 5b da c2 e6 9f f2 f3	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+134	0C0220	0C054A	811	C-tail	Appended calibration page copy (stock FF)	80 80 80 80 80 80 80 95 80 80 80 80 80 80 80 99 ... e7 85 e7 85 e7 7e a6 7f a5 80 8f 81 5c 82 35 82	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+135	0C054C	0C076B	544	C-tail	Appended calibration page copy (stock FF)	83 ce 84 8b 85 43 85 fa 85 fa 85 fa 85 fa 85 fa ... 82 82 82 82 78 c2 6c f3 20 00 00 ac 80 80 80 80	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+136	0C076E	0C076E	1	C-tail	Appended calibration page copy (stock FF)	74	ff
+137	0C0770	0C0805	150	C-tail	Appended calibration page copy (stock FF)	64 64 63 63 62 61 61 60 52 50 44 38 38 38 38 3c ... 80 00 80 00 80 00 80 00 80 00 02 0c 01 70 01 70	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+138	0C0807	0C080D	7	C-tail	Appended calibration page copy (stock FF)	fe 01 f4 01 70 01 70	ff ff ff ff ff ff ff
+139	0C080F	0C0813	5	C-tail	Appended calibration page copy (stock FF)	fe 00 0a 00 32	ff ff ff ff ff
+140	0C0815	0C099F	395	C-tail	Appended calibration page copy (stock FF)	fe 00 00 38 a4 07 d0 00 32 00 a0 3c 3c 3c 3c 3c ... a6 13 af c5 b9 df c4 66 cf 5b da c2 e6 9f f2 f3	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+141	0C0A20	0C0D4A	811	C-tail	Appended calibration page copy (stock FF)	80 80 80 80 80 80 80 95 80 80 80 80 80 80 80 99 ... e7 85 e7 85 e7 7e a6 7f a5 80 8f 81 5c 82 35 82	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+142	0C0D4C	0C0F6B	544	C-tail	Appended calibration page copy (stock FF)	83 ce 84 8b 85 43 85 fa 85 fa 85 fa 85 fa 85 fa ... 82 82 82 82 78 c2 6c f3 20 00 00 ac 80 80 80 80	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+143	0C0F6E	0C0F6E	1	C-tail	Appended calibration page copy (stock FF)	74	ff
+144	0C0F70	0C1005	150	C-tail	Appended calibration page copy (stock FF)	64 64 63 63 62 61 61 60 52 50 44 38 38 38 38 3c ... 80 00 80 00 80 00 80 00 80 00 02 0c 01 70 01 70	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+145	0C1007	0C100D	7	C-tail	Appended calibration page copy (stock FF)	fe 01 f4 01 70 01 70	ff ff ff ff ff ff ff
+146	0C100F	0C1013	5	C-tail	Appended calibration page copy (stock FF)	fe 00 0a 00 32	ff ff ff ff ff
+147	0C1015	0C119F	395	C-tail	Appended calibration page copy (stock FF)	fe 00 00 38 a4 07 d0 00 32 00 a0 3c 3c 3c 3c 3c ... a6 13 af c5 b9 df c4 66 cf 5b da c2 e6 9f f2 f3	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+148	0C1220	0C154A	811	C-tail	Appended calibration page copy (stock FF)	80 80 80 80 80 80 80 95 80 80 80 80 80 80 80 99 ... e7 85 e7 85 e7 7e a6 7f a5 80 8f 81 5c 82 35 82	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+149	0C154C	0C176B	544	C-tail	Appended calibration page copy (stock FF)	83 ce 84 8b 85 43 85 fa 85 fa 85 fa 85 fa 85 fa ... 82 82 82 82 78 c2 6c f3 20 00 00 ac 80 80 80 80	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+150	0C176E	0C176E	1	C-tail	Appended calibration page copy (stock FF)	74	ff
+151	0C1770	0C1805	150	C-tail	Appended calibration page copy (stock FF)	64 64 63 63 62 61 61 60 52 50 44 38 38 38 38 3c ... 80 00 80 00 80 00 80 00 80 00 02 0c 01 70 01 70	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+152	0C1807	0C180D	7	C-tail	Appended calibration page copy (stock FF)	fe 01 f4 01 70 01 70	ff ff ff ff ff ff ff
+153	0C180F	0C1813	5	C-tail	Appended calibration page copy (stock FF)	fe 00 0a 00 32	ff ff ff ff ff
+154	0C1815	0C199F	395	C-tail	Appended calibration page copy (stock FF)	fe 00 00 38 a4 07 d0 00 32 00 a0 3c 3c 3c 3c 3c ... a6 13 af c5 b9 df c4 66 cf 5b da c2 e6 9f f2 f3	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+155	0C1A20	0C1D4A	811	C-tail	Appended calibration page copy (stock FF)	80 80 80 80 80 80 80 95 80 80 80 80 80 80 80 99 ... e7 85 e7 85 e7 7e a6 7f a5 80 8f 81 5c 82 35 82	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+156	0C1D4C	0C1F6B	544	C-tail	Appended calibration page copy (stock FF)	83 ce 84 8b 85 43 85 fa 85 fa 85 fa 85 fa 85 fa ... 82 82 82 82 78 c2 6c f3 20 00 00 ac 80 80 80 80	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+157	0C1F6E	0C1F6E	1	C-tail	Appended calibration page copy (stock FF)	74	ff
+158	0C1F70	0C2005	150	C-tail	Appended calibration page copy (stock FF)	64 64 63 63 62 61 61 60 52 50 44 38 38 38 38 3c ... 80 00 80 00 80 00 80 00 80 00 02 0c 01 70 01 70	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+159	0C2007	0C200D	7	C-tail	Appended calibration page copy (stock FF)	fe 01 f4 01 70 01 70	ff ff ff ff ff ff ff
+160	0C200F	0C2013	5	C-tail	Appended calibration page copy (stock FF)	fe 00 0a 00 32	ff ff ff ff ff
+161	0C2015	0C219F	395	C-tail	Appended calibration page copy (stock FF)	fe 00 00 38 a4 07 d0 00 32 00 a0 3c 3c 3c 3c 3c ... a6 13 af c5 b9 df c4 66 cf 5b da c2 e6 9f f2 f3	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+162	0C2220	0C254A	811	C-tail	Appended calibration page copy (stock FF)	80 80 80 80 80 80 80 95 80 80 80 80 80 80 80 99 ... e7 85 e7 85 e7 7e a6 7f a5 80 8f 81 5c 82 35 82	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+163	0C254C	0C276B	544	C-tail	Appended calibration page copy (stock FF)	83 ce 84 8b 85 43 85 fa 85 fa 85 fa 85 fa 85 fa ... 82 82 82 82 78 c2 6c f3 20 00 00 ac 80 80 80 80	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...
+164	0C276E	0C276E	1	C-tail	Appended calibration page copy (stock FF)	74	ff
+165	0C2770	0C27FF	144	C-tail	Appended calibration page copy (stock FF)	64 64 63 63 62 61 61 60 52 50 44 38 38 38 38 3c ... 80 00 80 00 80 00 80 00 80 00 80 00 80 00 80 00	ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ...

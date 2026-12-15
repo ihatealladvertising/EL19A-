@@ -1,0 +1,3597 @@
+{
+  "work_order": "WO70126",
+  "generated": "2026-12-02",
+  "git_commit": "5c3ff3b0cc544d1920b2a8442d12a424d1cade46",
+  "tools": [
+    {
+      "tool": "sh705x_rom_loader.py",
+      "source_path": "tools/sh705x_rom_loader.py",
+      "git_commit": "5c3ff3b0cc544d1920b2a8442d12a424d1cade46",
+      "git_blob_sha": "04b272ae3fd0a315b4d6e646cbf16f6f342eb4ac",
+      "file_sha256": "5de50ac54d07f31c8dde0a4d05ed6cd484772b062b65aff63094144b8957d884",
+      "file_bytes": 19572,
+      "has_main_guard": false,
+      "cli_kind": "callable-only (no __main__ guard)",
+      "argparse_argument_count": 0,
+      "arguments": [],
+      "imports": [
+        "osiris_rom_inspector.decrypt_osiris_rom",
+        "osiris_rom_inspector.is_osiris_rom",
+        "pathlib.Path",
+        "re",
+        "struct",
+        "tools.osiris_rom_inspector.decrypt_osiris_rom",
+        "tools.osiris_rom_inspector.is_osiris_rom",
+        "typing.List",
+        "typing.Optional",
+        "typing.Tuple",
+        "zipfile"
+      ],
+      "subprocess_calls": [],
+      "env_vars": [],
+      "platform_specific_deps": [],
+      "uses___file__": false,
+      "path_anchor": "unknown",
+      "direct_open_calls": [],
+      "uncertainty": "Paths constructed dynamically or I/O delegated to imported functions are marked <dynamic>; full dataflow not traced. open() list is syntactic and may include non-file opens."
+    },
+    {
+      "tool": "sh7058_cross_rom_scanner.py",
+      "source_path": "tools/sh7058_cross_rom_scanner.py",
+      "git_commit": "5c3ff3b0cc544d1920b2a8442d12a424d1cade46",
+      "git_blob_sha": "4242d4792b0b721d54cc3bc795d54865de5f8669",
+      "file_sha256": "b2f72d039be94ab79755e227fd3da6aa22d810940f7c0cb43d44da1e02eb3f15",
+      "file_bytes": 29739,
+      "has_main_guard": true,
+      "cli_kind": "argparse",
+      "argparse_argument_count": 6,
+      "arguments": [
+        {
+          "option_strings": [
+            "--el19a"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'VERSA f501.bin'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--xml"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'CALIBRATIONS/EL19A_release1_conservative.xml'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--cf48d-xml"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/CF48D.xml'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--siblings"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "['EVIDENCE/23710-EL13A-08-C11-MR18DE-CVT.bin', 'EVIDENCE/23710-8W83B-08-C11-MR18DE-AT.bin', 'EVIDENCE/23710-EE310-07-C11-MR18DE-MT.bin', 'EVIDENCE/unknown_EM62B_SH7055.bin.zip', 'EVIDENCE/CF48D.bin', 'EVIDENCE/Nissan Tiida_C12W_3DD9A_705828N.bin', 'EVIDENCE/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip']",
+          "choices": null,
+          "nargs": "'*'",
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--json-out"
+          ],
+          "dest": null,
+          "type": "Path",
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Write a combined JSON export with all helpers, calls, unresolved calls, table groups and ROM hashes'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--tsv-dir"
+          ],
+          "dest": null,
+          "type": "Path",
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Write per-ROM calls/tables/helpers TSV companions into this directory'",
+          "metavar": null
+        }
+      ],
+      "imports": [
+        "argparse",
+        "collections.Counter",
+        "collections.defaultdict",
+        "csv",
+        "hashlib",
+        "json",
+        "lib.romtool.processors.sh705x.HelperSpec",
+        "lib.romtool.processors.sh705x.extract_helper_calls",
+        "lib.romtool.processors.sh705x.resolve_pc_relative_pool",
+        "lib.romtool.processors.sh705x.s12",
+        "lib.romtool.processors.sh705x.s16",
+        "lib.romtool.processors.sh705x.s8",
+        "lib.romtool.processors.sh705x.u16",
+        "lib.romtool.processors.sh705x.u32",
+        "lib.romtool.profiles.nissan_sh705x.build_call_context",
+        "lib.romtool.profiles.nissan_sh705x.classify_search_sub",
+        "lib.romtool.profiles.nissan_sh705x.discover_helpers",
+        "lib.romtool.profiles.nissan_sh705x.infer_layout",
+        "lib.romtool.profiles.nissan_sh705x.make_helper_call_policy",
+        "pathlib.Path",
+        "sys",
+        "typing.Dict",
+        "typing.List",
+        "typing.Optional",
+        "xml.etree.ElementTree",
+        "zipfile"
+      ],
+      "subprocess_calls": [],
+      "env_vars": [],
+      "platform_specific_deps": [],
+      "uses___file__": true,
+      "path_anchor": "script directory (__file__-relative) or derived",
+      "direct_open_calls": [],
+      "uncertainty": "Paths constructed dynamically or I/O delegated to imported functions are marked <dynamic>; full dataflow not traced. open() list is syntactic and may include non-file opens."
+    },
+    {
+      "tool": "sh705x_discovery_v2.py",
+      "source_path": "tools/sh705x_discovery_v2.py",
+      "git_commit": "5c3ff3b0cc544d1920b2a8442d12a424d1cade46",
+      "git_blob_sha": "99d066591b1dd320065f778af6b509a3941f79c6",
+      "file_sha256": "4da752a7c002169e75607e74105ec14b1a7308f2e92c777d318bc568b6d669eb",
+      "file_bytes": 42007,
+      "has_main_guard": true,
+      "cli_kind": "argparse",
+      "argparse_argument_count": 7,
+      "arguments": [
+        {
+          "option_strings": [
+            "rom"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Path to target ROM (.bin/.zip/.s19/.hex/.dat)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--out"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": "True",
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Output catalogue JSON path (written atomically)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--manifest"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional output run-manifest JSON path'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--profile"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'SH7058'",
+          "choices": null,
+          "nargs": null,
+          "help": "'Processor profile label (default: SH7058)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--address-space"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'rom_ea'",
+          "choices": "VALID_ADDRESS_SPACES",
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--enhanced-window"
+          ],
+          "dest": null,
+          "type": "int",
+          "action": null,
+          "required": null,
+          "default": "0",
+          "choices": null,
+          "nargs": null,
+          "help": "'If >0, run opt-in extract_calls_enhanced(window_bytes=N) comparison'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--include-scalars"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'store_true'",
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Include separate discover_cal_scalars() provider output'",
+          "metavar": null
+        }
+      ],
+      "imports": [
+        "argparse",
+        "collections.defaultdict",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib.Path",
+        "sh7058_cross_rom_scanner.HelperSpec",
+        "sh7058_cross_rom_scanner._address_hex",
+        "sh7058_cross_rom_scanner._export_span",
+        "sh7058_cross_rom_scanner.build_scan_export",
+        "sh7058_cross_rom_scanner.discover_helpers",
+        "sh7058_cross_rom_scanner.extract_calls",
+        "sh7058_cross_rom_scanner.infer_layout",
+        "sh7058_cross_rom_scanner.resolve_pc_pool",
+        "sh7058_cross_rom_scanner.s8",
+        "sh7058_cross_rom_scanner.u16",
+        "sh7058_cross_rom_scanner.u32",
+        "sh705x_rom_loader.load_any_rom",
+        "struct",
+        "sys",
+        "tempfile",
+        "typing.Any",
+        "typing.Dict",
+        "typing.List",
+        "typing.Optional",
+        "typing.Set",
+        "typing.Tuple"
+      ],
+      "subprocess_calls": [],
+      "env_vars": [],
+      "platform_specific_deps": [],
+      "uses___file__": true,
+      "path_anchor": "script directory (__file__-relative) or derived",
+      "direct_open_calls": [],
+      "uncertainty": "Paths constructed dynamically or I/O delegated to imported functions are marked <dynamic>; full dataflow not traced. open() list is syntactic and may include non-file opens."
+    },
+    {
+      "tool": "nissan_sh705x_workbench.py",
+      "source_path": "tools/nissan_sh705x_workbench.py",
+      "git_commit": "5c3ff3b0cc544d1920b2a8442d12a424d1cade46",
+      "git_blob_sha": "b400199eeb3e9cc1a5a52a84a2a2efc0bb32f952",
+      "file_sha256": "fcc09c1ab5dc729614dc89901bc6654b59345e9d90cc65a272a6d768d2828ee9",
+      "file_bytes": 107534,
+      "has_main_guard": true,
+      "cli_kind": "argparse with subcommands",
+      "argparse_argument_count": 127,
+      "arguments": [
+        {
+          "option_strings": [
+            "rom"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--tsv"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional output TSV path'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--json"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional output JSON path'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--catalogue"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional Milestone 2 lossless per-address catalogue JSON path'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--manifest"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional Milestone 2 run-manifest JSON path'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--enhanced-window"
+          ],
+          "dest": null,
+          "type": "int",
+          "action": null,
+          "required": null,
+          "default": "0",
+          "choices": null,
+          "nargs": null,
+          "help": "'Opt-in enhanced call extraction window (bytes)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--include-scalars"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'store_true'",
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Include separate scalar calibration candidate discovery'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--address-map"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional JSON address-alias map (RAM mirror -> ROM backing)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "rom_a"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "rom_b"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--xml"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'CALIBRATIONS/EL19A_release1_conservative.xml'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--raw-limit"
+          ],
+          "dest": null,
+          "type": "int",
+          "action": null,
+          "required": null,
+          "default": "40",
+          "choices": null,
+          "nargs": null,
+          "help": "'Max non-table raw diff clusters to display (0 = all)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--json-out"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional structured diff JSON output path'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--address-map-a"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional JSON address-alias map for ROM A'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--address-map-b"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional JSON address-alias map for ROM B'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "action"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": "['build', 'query']",
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--out"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Output reference index JSON path (build)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--index"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Input reference index JSON path (query)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--a2l"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "[]",
+          "choices": null,
+          "nargs": "'*'",
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--tsv"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "[]",
+          "choices": null,
+          "nargs": "'*'",
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--xml"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "[]",
+          "choices": null,
+          "nargs": "'*'",
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--rom"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "[]",
+          "choices": null,
+          "nargs": "'*'",
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--ems3110-pair"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "[]",
+          "choices": null,
+          "nargs": "'*'",
+          "help": "'Optional A2L:CAL pair(s) (colon-separated) for isolated cross-architecture shape bucket'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--addr"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Target hex address to query'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--ecuid"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Target ECU ID to query'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "action"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": "['build', 'query']",
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--rom-id-crosswalk"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/NISSAN_ROM_ID_CROSSWALK_2026-11-27.tsv'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--vehicle-catalog"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/NISSAN_ROM_VEHICLE_CATALOG_2026-11-27.tsv'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--ecu-fid-catalog"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/NISSAN_ECU_FID_CATALOG_2026-11-27.tsv'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--scan-inventory"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--catalogue-dir"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--dat-scan-index"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/NISSAN_DAT_DETAILED_SCAN_INDEX_2026-11-27.tsv'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--base-table-objects"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_TABLE_OBJECTS_2026-11-27.tsv.gz'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--reference-index"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--out-dir"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/NISSAN_ROM_FAMILY_INDEX'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--index"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--rom-code"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--fid"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--sha256"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--rom"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Target ROM path (.bin/.zip/.s19/.hex/.dat)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--catalogue"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Precomputed Milestone 2 per-address catalogue JSON'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--ref-index"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional Milestone 3 reference index JSON'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--out-dir"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": "True",
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Output directory (never CALIBRATIONS/)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--stem"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": "True",
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Output filename stem'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--enhanced-window"
+          ],
+          "dest": null,
+          "type": "int",
+          "action": null,
+          "required": null,
+          "default": "0",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--include-scalars"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'store_true'",
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--allow-provisional-donor-names"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'store_true'",
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--skip-trivial"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'store_true'",
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--no-strict"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'store_true'",
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--index-dir"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional hash-validated prebuilt EL19A INDEX directory'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--expected-el19a-sha256"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "EL19A_PINNED_SHA256",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--xml"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": "True",
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'RomRaider definition XML to audit'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--rom"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional target ROM (.bin/.zip/.s19/.hex/.dat) for payload checks'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--reader-source"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional reader-observation JSON pinned by target ROM SHA-256'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--known-bad"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional known-bad address JSON pinned by target ROM SHA-256'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--swapxy"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'auto'",
+          "choices": "['auto', 'keep', 'swap']",
+          "nargs": null,
+          "help": "'Reported axis-orientation override; never rewrites the source XML'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--json-out"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional deterministic audit JSON output path'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--rom"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": "True",
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Target ROM path (.bin/.zip/.s19/.hex/.dat)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--alignment"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": "True",
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Scalar-alignment TSV with EL19A address/value columns'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--xml-fragment"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional XML fragment; labels/scaling are retained as hypotheses'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--catalogue"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional scan catalogue JSON for exact-address/width cross-checks'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--out-prefix"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": "True",
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Output prefix for JSON and TSV audit files'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "osiris_file"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Path to .OsirisROM file'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--donor"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional flat donor .bin/.s19/.hex file to diff against ROMData'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--decrypt-out"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional path to write verified plaintext flat SH705x .bin'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--json"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'store_true'",
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Print full JSON report to stdout'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--json-out"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional atomic JSON output path'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "tuned_rom"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Tuned .OsirisROM / .zip!member / .bin'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--stock"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional stock donor ROM for diffing hook & RAM relocations'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--out-dir"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional output directory for binary artifacts and manifest'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--json"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'store_true'",
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--json-out"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional atomic JSON output path'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "target_rom"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Target .bin/.zip/.dat/.s19/.hex MR18 ROM'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--out-rom"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Output path for patched SH7058 ROM .bin'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--ram-base"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Override free RAM buffer base hex (e.g. 0xFFFF6800)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--transport"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'sci1'",
+          "choices": "list(UPREV_VALID_TRANSPORTS)",
+          "nargs": null,
+          "help": "'Live tuning I/O transport: sci1 (KWP 0xA1), can (OBD2 ISO-TP 0xA2), or both'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--sid"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'0xA1'",
+          "choices": null,
+          "nargs": null,
+          "help": "'KWP2000 SCI1 SID byte (default 0xA1)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--can-sid"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'0xA2'",
+          "choices": null,
+          "nargs": null,
+          "help": "'OBD2 CAN ISO-TP SID byte (default 0xA2)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--table"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'append'",
+          "required": null,
+          "default": "[]",
+          "choices": null,
+          "nargs": null,
+          "help": "'Explicit 0xADDR[:LEN] table(s) to shadow'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--donor-tuned"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional tuned UpRev donor ROM for slot extraction'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--donor-stock"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional stock donor ROM paired with --donor-tuned'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--probe-only"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'store_true'",
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Only run compatibility & mapping probe'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--json"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'store_true'",
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--json-out"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional atomic JSON output path'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "address"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'ADDRESS: file:/off:/rom:/ea:/ram: prefixed, or bare hex'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--domain"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'auto'",
+          "choices": "['auto', 'file_offset', 'rom_ea', 'ram_ea']",
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--rom"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional target ROM image'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--expected-rom-sha256"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "EL19A_PINNED_SHA256",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--register"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Canonical address register JSON'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--crosswalk"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Address source crosswalk TSV'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--reader-trace-dir"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Pinned reader-trace directory'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--xml"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": "'*'",
+          "help": "'Target XML definitions'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--ref-index"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional donor reference index'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--index-dir"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional hash-validated EL19A INDEX directory'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--repo-root"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'.'",
+          "choices": null,
+          "nargs": null,
+          "help": "'Repository root for default paths'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--json-out"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional deterministic JSON output path'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--jsonl"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'store_true'",
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'One JSON line per section/row'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--tsv"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'store_true'",
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Derived TSV review view'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--pretty"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'store_true'",
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Indented JSON on stdout'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--audit-tsv"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/EL19A_scalar_alignment_audit_2026-11-27.tsv'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--alignment-tsv"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/EL19A_scalar_alignment_v2.tsv'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--acceptance-tsv"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/WO70060_scalar_alignment_acceptance.tsv'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--family-manifest"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index_manifest.json'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--family-index"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index.json'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--xml-fragment"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/EL19A_scalars_A2L_aligned_v2_fragment.xml'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--out-prefix"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Write the JSON and derived TSV next to this prefix'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--json-out"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional canonical JSON path'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--index-dir"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional hash-validated prebuilt EL19A INDEX directory'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--expected-el19a-sha256"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "EL19A_PINNED_SHA256",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--xml"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'CALIBRATIONS/EL19A_release1_conservative.xml'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--catalog"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'CALIBRATIONS/discovered_tables_catalog.csv'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--matrix"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'CALIBRATIONS/RELEASE1_SCOPE_MATRIX_R1.csv'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--el13a"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/23710-EL13A-08-C11-MR18DE-CVT.bin'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--w83b"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/23710-8W83B-08-C11-MR18DE-AT.bin'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--ee310"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/23710-EE310-07-C11-MR18DE-MT.bin'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--v6-hex"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/side project/64810223F121200000.hex'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--v6-a2l"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/side project/64811000p2_m.a2l'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--juke-s19"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--juke-a2l"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--el19a"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/VERSA f501.bin'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--tsv"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional enriched TSV export path'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--matrix-r1"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional additional scope matrix CSV for dual-matrix reconciliation'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--extra-xml"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "[]",
+          "choices": null,
+          "nargs": "'*'",
+          "help": "'Optional extra XML definitions to reconcile'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--candidate-csv"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional candidate_register.csv path'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--reconcile-json"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional atomic multi-source reconciliation JSON path'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "target"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Hex address of table (0x0FEE0), function (0x6B168), or RAM (0xFFFF85DA)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--rom"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/VERSA f501.bin'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        }
+      ],
+      "imports": [
+        "argparse",
+        "bisect",
+        "collections.Counter",
+        "collections.defaultdict",
+        "csv",
+        "gzip",
+        "hashlib",
+        "json",
+        "nissan_rom_family_index.main",
+        "nissan_sh705x_dossier.build_from_args",
+        "nissan_sh705x_dossier.emit",
+        "osiris_rom_inspector.inspect_osiris_file",
+        "pathlib.Path",
+        "re",
+        "romraider_ref_index.build_reference_index",
+        "romraider_ref_index.match_target_against_index",
+        "romraider_ref_index.parse_a2l_relational",
+        "romraider_ref_index.parse_ems3110_pair_spec",
+        "romraider_scalar_alignment.audit_scalar_alignment",
+        "romraider_scalar_alignment.build_multi_donor_report",
+        "romraider_scalar_alignment.write_audit_outputs",
+        "romraider_scalar_alignment.write_multi_donor_outputs",
+        "romraider_xml_export.audit_romraider_xml",
+        "romraider_xml_export.resolve_candidate_evidence",
+        "romraider_xml_export.write_preview_bundle",
+        "sh7058_cross_rom_scanner.build_scan_export",
+        "sh7058_cross_rom_scanner.discover_helpers",
+        "sh7058_cross_rom_scanner.extract_calls",
+        "sh7058_cross_rom_scanner.load_xml_tables",
+        "sh705x_discovery_v2.atomic_write_json",
+        "sh705x_discovery_v2.build_run_manifest",
+        "sh705x_discovery_v2.compare_call_extractions",
+        "sh705x_discovery_v2.discover_cal_scalars",
+        "sh705x_discovery_v2.extract_calls_enhanced",
+        "sh705x_discovery_v2.extract_implicit_grids",
+        "sh705x_discovery_v2.to_per_address_catalogue",
+        "sh705x_rom_loader._check_nonflat_container",
+        "sh705x_rom_loader._load_dat_percent6",
+        "sh705x_rom_loader._rol16",
+        "sh705x_rom_loader.decrypt_consult_dat_word",
+        "sh705x_rom_loader.extract_winols_sh705x_rom",
+        "sh705x_rom_loader.load_any_rom",
+        "sh705x_rom_loader.load_dat_bytes",
+        "sh705x_rom_loader.load_hex_bytes",
+        "sh705x_rom_loader.load_s19_bytes",
+        "sh705x_rom_loader.parse_nissan_metadata",
+        "struct",
+        "sys",
+        "typing.Dict",
+        "typing.List",
+        "typing.Optional",
+        "typing.Tuple",
+        "uprev_live_sci_port.UPREV_VALID_TRANSPORTS",
+        "uprev_live_sci_port.extract_uprev_patch_bundle",
+        "uprev_live_sci_port.port_live_sci_to_rom",
+        "uprev_live_sci_port.probe_mr18_port_target",
+        "zipfile"
+      ],
+      "subprocess_calls": [],
+      "env_vars": [],
+      "platform_specific_deps": [],
+      "uses___file__": true,
+      "path_anchor": "script directory (__file__-relative) or derived",
+      "direct_open_calls": [],
+      "uncertainty": "Paths constructed dynamically or I/O delegated to imported functions are marked <dynamic>; full dataflow not traced. open() list is syntactic and may include non-file opens."
+    },
+    {
+      "tool": "nissan_sh705x_dossier.py",
+      "source_path": "tools/nissan_sh705x_dossier.py",
+      "git_commit": "5c3ff3b0cc544d1920b2a8442d12a424d1cade46",
+      "git_blob_sha": "99ba0eb11466ae8c0da5bd5e21710072bc5173f1",
+      "file_sha256": "897a86fc2eb981dc60cd1555fec963c5e743faa4b903e178a0e05bb0bd7398f6",
+      "file_bytes": 56328,
+      "has_main_guard": true,
+      "cli_kind": "argparse",
+      "argparse_argument_count": 15,
+      "arguments": [
+        {
+          "option_strings": [
+            "address"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'ADDRESS: file:/off:/rom:/ea:/ram: prefixed, or bare hex'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--domain"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'auto'",
+          "choices": "['auto', 'file_offset', 'rom_ea', 'ram_ea']",
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--rom"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Target ROM image (default EVIDENCE/VERSA f501.bin)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--expected-rom-sha256"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "EL19A_PINNED_SHA256",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--register"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Canonical address register JSON'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--crosswalk"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Address source crosswalk TSV'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--reader-trace-dir"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Pinned reader-trace directory'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--xml"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": "'*'",
+          "help": "'Target XML definitions'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--ref-index"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional donor reference index'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--index-dir"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional hash-validated EL19A INDEX directory'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--root"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'.'",
+          "choices": null,
+          "nargs": null,
+          "help": "'Repository root for default paths'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--json-out"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Write output to this path instead of stdout'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--jsonl"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'store_true'",
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'One JSON line per section/row'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--tsv"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'store_true'",
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Derived TSV review view (header carries spec_id)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--pretty"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'store_true'",
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Indented JSON on stdout'",
+          "metavar": null
+        }
+      ],
+      "imports": [
+        "argparse",
+        "gzip",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "platform",
+        "re",
+        "sys",
+        "typing.Any",
+        "typing.Dict",
+        "typing.Iterable",
+        "typing.List",
+        "typing.Optional",
+        "typing.Tuple",
+        "xml.etree.ElementTree"
+      ],
+      "subprocess_calls": [],
+      "env_vars": [],
+      "platform_specific_deps": [],
+      "uses___file__": true,
+      "path_anchor": "script directory (__file__-relative) or derived",
+      "direct_open_calls": [],
+      "uncertainty": "Paths constructed dynamically or I/O delegated to imported functions are marked <dynamic>; full dataflow not traced. open() list is syntactic and may include non-file opens."
+    },
+    {
+      "tool": "nissan_rom_family_index.py",
+      "source_path": "tools/nissan_rom_family_index.py",
+      "git_commit": "5c3ff3b0cc544d1920b2a8442d12a424d1cade46",
+      "git_blob_sha": "f09ea91e8c3eef87e14c8f6c07212c147cdb2d0c",
+      "file_sha256": "c763cbefdc4c2749091f972e9bea89416f3fc713663bc43845c4372704ed54a8",
+      "file_bytes": 112337,
+      "has_main_guard": true,
+      "cli_kind": "argparse with subcommands",
+      "argparse_argument_count": 19,
+      "arguments": [
+        {
+          "option_strings": [
+            "--rom-id-crosswalk"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": "True",
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--vehicle-catalog"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--ecu-fid-catalog"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--scan-inventory"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--catalogue-dir"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--dat-scan-index"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--base-table-objects"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--mass-scan-results"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/mass dat scan/scan_results.tsv'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--mass-file-inventory"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/mass dat scan/file_inventory.tsv'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--reference-index"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--target-register"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--target-decoded-sha256"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "''",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--out-dir"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": "True",
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--index"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": "True",
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--rom-code"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--fid"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--sha256"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--image-spec"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": "True",
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'JSON file: {\"images\": [{\"path\", \"role\", \"cohort_label\", \"expected_sha256\"}]}'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--out-dir"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": "True",
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        }
+      ],
+      "imports": [
+        "__future__.annotations",
+        "argparse",
+        "collections",
+        "csv",
+        "gzip",
+        "hashlib",
+        "io",
+        "itertools",
+        "json",
+        "lib.romtool.profiles.nissan_sh705x.discover_helpers",
+        "math",
+        "os",
+        "pathlib.Path",
+        "re",
+        "sh705x_rom_loader.load_any_rom",
+        "sh705x_rom_loader.parse_nissan_metadata",
+        "sh705x_semantic_context.extract_binary_function_contexts",
+        "statistics",
+        "sys",
+        "typing.Any",
+        "typing.Dict",
+        "typing.Iterable",
+        "typing.List",
+        "typing.Optional",
+        "typing.Sequence",
+        "typing.Tuple"
+      ],
+      "subprocess_calls": [],
+      "env_vars": [],
+      "platform_specific_deps": [],
+      "uses___file__": true,
+      "path_anchor": "script directory (__file__-relative) or derived",
+      "direct_open_calls": [],
+      "uncertainty": "Paths constructed dynamically or I/O delegated to imported functions are marked <dynamic>; full dataflow not traced. open() list is syntactic and may include non-file opens."
+    },
+    {
+      "tool": "run_nissan_rom_family_index.py",
+      "source_path": "tools/run_nissan_rom_family_index.py",
+      "git_commit": "5c3ff3b0cc544d1920b2a8442d12a424d1cade46",
+      "git_blob_sha": "78838c74469d264badfd8a84fb452c348ca5f36c",
+      "file_sha256": "167d4b0bf38aef07a42790ad5c811d48fdfa05248d5908a603d5aeaa2d5f90b8",
+      "file_bytes": 27644,
+      "has_main_guard": true,
+      "cli_kind": "argparse",
+      "argparse_argument_count": 17,
+      "arguments": [
+        {
+          "option_strings": [
+            "--scan-dir"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/rr roms'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--out-dir"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/NISSAN_ROM_FAMILY_INDEX'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--rom-id-crosswalk"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/NISSAN_ROM_ID_CROSSWALK_2026-11-27.tsv'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--vehicle-catalog"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/NISSAN_ROM_VEHICLE_CATALOG_2026-11-27.tsv'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--ecu-fid-catalog"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/NISSAN_ECU_FID_CATALOG_2026-11-27.tsv'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--dat-scan-index"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/NISSAN_DAT_DETAILED_SCAN_INDEX_2026-11-27.tsv'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--base-table-objects"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_TABLE_OBJECTS_2026-11-27.tsv.gz'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--mass-scan-results"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/mass dat scan/scan_results.tsv'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--mass-file-inventory"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/mass dat scan/file_inventory.tsv'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--reference-index"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "None",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--target-register"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "DEFAULT_TARGET_REGISTER",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--target-decoded-sha256"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "PINNED_EL19A_DECODED_SHA256",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--extra-xml"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "DEFAULT_EXTRA_XML",
+          "choices": null,
+          "nargs": "'*'",
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--extra-rom"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "DEFAULT_EXTRA_ROMS",
+          "choices": null,
+          "nargs": "'*'",
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--a2l"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "DEFAULT_A2L",
+          "choices": null,
+          "nargs": "'*'",
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--wo70017-tsv"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'CONTROL/WO70017_DONOR_METADATA.tsv'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--ems3110-pair"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "DEFAULT_EMS3110_PAIRS",
+          "choices": null,
+          "nargs": "'*'",
+          "help": null,
+          "metavar": null
+        }
+      ],
+      "imports": [
+        "__future__.annotations",
+        "argparse",
+        "csv",
+        "hashlib",
+        "json",
+        "nissan_rom_family_index",
+        "nissan_sh705x_workbench",
+        "pathlib.Path",
+        "platform",
+        "romraider_ref_index.main",
+        "sh705x_rom_loader.container_spec_exists",
+        "sh705x_rom_loader.load_ems3110_cal_bytes",
+        "sh705x_rom_loader.read_container_bytes",
+        "subprocess",
+        "sys"
+      ],
+      "subprocess_calls": [
+        "subprocess.check_output(['git', *args])"
+      ],
+      "env_vars": [],
+      "platform_specific_deps": [],
+      "uses___file__": true,
+      "path_anchor": "script directory (__file__-relative) or derived",
+      "direct_open_calls": [],
+      "uncertainty": "Paths constructed dynamically or I/O delegated to imported functions are marked <dynamic>; full dataflow not traced. open() list is syntactic and may include non-file opens."
+    },
+    {
+      "tool": "romraider_ref_index.py",
+      "source_path": "tools/romraider_ref_index.py",
+      "git_commit": "5c3ff3b0cc544d1920b2a8442d12a424d1cade46",
+      "git_blob_sha": "98c0c96dab35be4b2edbf886527c9a36cfc89760",
+      "file_sha256": "a4f111a5f81c4d66fd4d7ae82fa61d204c890f4eafd003210c09a5bbc9bddf45",
+      "file_bytes": 88022,
+      "has_main_guard": true,
+      "cli_kind": "argparse with subcommands",
+      "argparse_argument_count": 10,
+      "arguments": [
+        {
+          "option_strings": [
+            "--out"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": "True",
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Output index JSON path'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--compact"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'store_true'",
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Write the size-bounded publishable projection (full data remains available to the caller)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--a2l"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'append'",
+          "required": null,
+          "default": "[]",
+          "choices": null,
+          "nargs": null,
+          "help": "'A2L donor file path (repeatable)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--xml"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'append'",
+          "required": null,
+          "default": "[]",
+          "choices": null,
+          "nargs": null,
+          "help": "'RomRaider XML file, directory, or .zip (repeatable)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--rom"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'append'",
+          "required": null,
+          "default": "[]",
+          "choices": null,
+          "nargs": null,
+          "help": "'Donor ROM file (.bin/.s19/.hex/.dat/.ols/.zip, repeatable)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--wo70017-tsv"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional CONTROL/WO70017_DONOR_METADATA.tsv path'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--ems3110-pair"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'append'",
+          "required": null,
+          "default": "[]",
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional A2L:CAL pair (colon-separated) for cross-architecture normalized shape bucket'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--index"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": "True",
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Built reference index JSON path'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--addr"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Hex address to query (e.g. 0x09000)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--ecuid"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'ECUID string to query'",
+          "metavar": null
+        }
+      ],
+      "imports": [
+        "argparse",
+        "collections",
+        "collections.defaultdict",
+        "csv",
+        "fractions.Fraction",
+        "hashlib",
+        "io",
+        "json",
+        "pathlib.Path",
+        "re",
+        "sh7058_cross_rom_scanner._address_hex",
+        "sh7058_cross_rom_scanner.discover_helpers",
+        "sh7058_cross_rom_scanner.extract_calls",
+        "sh7058_cross_rom_scanner.infer_layout",
+        "sh705x_discovery_v2.DATA_MODEL_VERSION",
+        "sh705x_discovery_v2.atomic_write_json",
+        "sh705x_rom_loader.container_spec_exists",
+        "sh705x_rom_loader.load_any_rom",
+        "sh705x_rom_loader.load_ems3110_cal_bytes",
+        "sh705x_rom_loader.parse_nissan_metadata",
+        "sh705x_rom_loader.read_container_bytes",
+        "struct",
+        "sys",
+        "typing.Any",
+        "typing.Dict",
+        "typing.Iterable",
+        "typing.List",
+        "typing.Optional",
+        "typing.Tuple",
+        "xml.etree.ElementTree",
+        "zipfile"
+      ],
+      "subprocess_calls": [],
+      "env_vars": [],
+      "platform_specific_deps": [],
+      "uses___file__": true,
+      "path_anchor": "script directory (__file__-relative) or derived",
+      "direct_open_calls": [],
+      "uncertainty": "Paths constructed dynamically or I/O delegated to imported functions are marked <dynamic>; full dataflow not traced. open() list is syntactic and may include non-file opens."
+    },
+    {
+      "tool": "romraider_xml_export.py",
+      "source_path": "tools/romraider_xml_export.py",
+      "git_commit": "5c3ff3b0cc544d1920b2a8442d12a424d1cade46",
+      "git_blob_sha": "980d2b8d208869d1fc62f180e8976480081d286d",
+      "file_sha256": "b1ec6e44f9ca4d831dcf5f5f9e6c82c8fb45d45631fe4ca7afbb129e400c7dc6",
+      "file_bytes": 72390,
+      "has_main_guard": true,
+      "cli_kind": "argparse",
+      "argparse_argument_count": 14,
+      "arguments": [
+        {
+          "option_strings": [
+            "--xml"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": "True",
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'RomRaider definition XML to audit (never modified)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--rom"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional target ROM (.bin/.zip/.s19/.hex/.dat) for payload checks'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--reader-source"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional JSON reader-observation source pinned by target ROM SHA-256'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--known-bad"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional JSON known-bad address configuration pinned by target ROM SHA-256'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--swapxy"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'auto'",
+          "choices": "['auto', 'keep', 'swap']",
+          "nargs": null,
+          "help": "'Reported axis orientation override; never rewrites the source XML'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--json-out"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Write deterministic audit JSON here instead of stdout'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--catalogue"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Milestone 2 per-address catalogue JSON path'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--rom"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional target ROM (.bin/.zip/.s19/.hex/.dat) to scan directly or enrich <romid>'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--ref-index"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Optional Milestone 3 reference index JSON path'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--out-dir"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": "True",
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Output directory (never CALIBRATIONS/)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--stem"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": "True",
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Filename stem for preview bundle'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--allow-provisional-donor-names"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'store_true'",
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Include [PROVISIONAL] donor table names (still keeps Raw scaling)'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--skip-trivial"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'store_true'",
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Move <=2-distinct-byte constant blobs to unresolved report'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--no-strict"
+          ],
+          "dest": null,
+          "type": null,
+          "action": "'store_true'",
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Write preview bundle even if validation reports errors'",
+          "metavar": null
+        }
+      ],
+      "imports": [
+        "argparse",
+        "collections.defaultdict",
+        "hashlib",
+        "json",
+        "nissan_sh705x_workbench.load_any_rom",
+        "nissan_sh705x_workbench.parse_nissan_metadata",
+        "pathlib.Path",
+        "romraider_ref_index.match_target_against_index",
+        "sh7058_cross_rom_scanner._address_hex",
+        "sh7058_cross_rom_scanner.build_scan_export",
+        "sh7058_cross_rom_scanner.discover_helpers",
+        "sh7058_cross_rom_scanner.extract_calls",
+        "sh705x_discovery_v2.DATA_MODEL_VERSION",
+        "sh705x_discovery_v2.atomic_write_json",
+        "sh705x_discovery_v2.atomic_write_text",
+        "sh705x_discovery_v2.extract_implicit_grids",
+        "sh705x_discovery_v2.to_per_address_catalogue",
+        "struct",
+        "sys",
+        "typing.Any",
+        "typing.Dict",
+        "typing.List",
+        "typing.Optional",
+        "typing.Tuple",
+        "xml.etree.ElementTree"
+      ],
+      "subprocess_calls": [],
+      "env_vars": [],
+      "platform_specific_deps": [],
+      "uses___file__": true,
+      "path_anchor": "script directory (__file__-relative) or derived",
+      "direct_open_calls": [],
+      "uncertainty": "Paths constructed dynamically or I/O delegated to imported functions are marked <dynamic>; full dataflow not traced. open() list is syntactic and may include non-file opens."
+    },
+    {
+      "tool": "romraider_scalar_alignment.py",
+      "source_path": "tools/romraider_scalar_alignment.py",
+      "git_commit": "5c3ff3b0cc544d1920b2a8442d12a424d1cade46",
+      "git_blob_sha": "180662699472808b355113a1e2d550af8faa6d9e",
+      "file_sha256": "8b61dc27ac454f95c63afa989a1f8320d30b600f1d44a65bb1bcccfa8672a195",
+      "file_bytes": 39579,
+      "has_main_guard": true,
+      "cli_kind": "argparse",
+      "argparse_argument_count": 8,
+      "arguments": [
+        {
+          "option_strings": [
+            "--audit-tsv"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/EL19A_scalar_alignment_audit_2026-11-27.tsv'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--alignment-tsv"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/EL19A_scalar_alignment_v2.tsv'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--acceptance-tsv"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/WO70060_scalar_alignment_acceptance.tsv'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--family-manifest"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index_manifest.json'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--family-index"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index.json'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--xml-fragment"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": "'EVIDENCE/EL19A_scalars_A2L_aligned_v2_fragment.xml'",
+          "choices": null,
+          "nargs": null,
+          "help": null,
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--out-prefix"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Write JSON and TSV next to this prefix'",
+          "metavar": null
+        },
+        {
+          "option_strings": [
+            "--json-out"
+          ],
+          "dest": null,
+          "type": null,
+          "action": null,
+          "required": null,
+          "default": null,
+          "choices": null,
+          "nargs": null,
+          "help": "'Write canonical JSON to this path'",
+          "metavar": null
+        }
+      ],
+      "imports": [
+        "__future__.annotations",
+        "argparse",
+        "collections.Counter",
+        "collections.defaultdict",
+        "csv",
+        "hashlib",
+        "json",
+        "pathlib.Path",
+        "sys",
+        "typing.Dict",
+        "typing.List",
+        "typing.Optional",
+        "xml.etree.ElementTree"
+      ],
+      "subprocess_calls": [],
+      "env_vars": [],
+      "platform_specific_deps": [],
+      "uses___file__": false,
+      "path_anchor": "unknown",
+      "direct_open_calls": [],
+      "uncertainty": "Paths constructed dynamically or I/O delegated to imported functions are marked <dynamic>; full dataflow not traced. open() list is syntactic and may include non-file opens."
+    }
+  ]
+}

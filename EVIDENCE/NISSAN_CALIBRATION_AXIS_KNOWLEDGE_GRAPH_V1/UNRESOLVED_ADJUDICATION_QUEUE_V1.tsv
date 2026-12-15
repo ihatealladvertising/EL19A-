@@ -1,0 +1,91 @@
+priority_tier	wo_id	table_addr	v22_type	storagetype	dims	is_raw_axis_root	el19a_el13a_differs	query_resolved_flag	sink_resolved_flag	cfg_call_count	cfg_routines	direct_discovery_method	mr20_exact_cfg_table_roms	v22_name
+TIER1_EL13A_DIFF_RAW_AXIS_ROOT	WO90271	0x0AFF2	3D	uint8	4x4	true	true	true	true	1	sub_5B336			RAW_0x0AFF2_3D_AXIS_uint8_4x4 [EL13A-DIFF]
+TIER1_EL13A_DIFF_RAW_AXIS_ROOT	WO90271	0x0C0D6	3D	uint16	16x16	true	true	true	false	1	sub_A95BA			RAW_0x0C0D6_3D_AXIS_uint16_16x16 [EL13A-DIFF]
+TIER1_EL13A_DIFF_RAW_AXIS_ROOT	WO90271	0x0F0C2	2D	uint8	1x8	true	true	true	false	1	sub_40790			RAW_0x0F0C2_2D_AXIS_uint8_8x1 [EL13A-DIFF]
+TIER1_EL13A_DIFF_RAW_AXIS_ROOT	WO90271	0x0F276	2D	uint8	1x8	true	true	true	true	1	sub_40790			RAW_0x0F276_2D_AXIS_uint8_8x1 [EL13A-DIFF]
+TIER1_EL13A_DIFF_RAW_AXIS_ROOT	WO90271	0x0F326	2D	uint8	1x8	true	true	true	true	1	sub_40790			RAW_0x0F326_2D_AXIS_uint8_8x1 [EL13A-DIFF]
+TIER1_EL13A_DIFF_RAW_AXIS_ROOT	WO90271	0x10286	2D	uint16	1x16	true	true	true	true	1	sub_66DF6			Q0.16 Blend Weight (Unitless; SH7058 Target) (0x10286)
+TIER1_EL13A_DIFF_RAW_AXIS_ROOT	WO90271	0x10BC8	2D	uint16	1x8	true	true	true	true	2	sub_6BFE4;sub_BF814			RAW_0x10BC8_2D_DATA_UWORD_8x1 [SH7058-TARGET; EFFECTIVE-ZERO; RAW-ONLY]
+TIER1_EL13A_DIFF_RAW_AXIS_ROOT	WO90271	0x121C4	3D	uint16	16x16	true	true	true	true	1	sub_67D94			Weighted Correction Surface A Mirror [SH7058-CONSENSUS] (0x121C4)
+TIER1_EL13A_DIFF_RAW_AXIS_ROOT	WO90271	0x123C4	3D	uint16	16x16	true	true	true	true	1	sub_67D94			Weighted Correction Surface B Mirror [SH7058-CONSENSUS] (0x123C4)
+TIER1_EL13A_DIFF_RAW_AXIS_ROOT	WO90273	0x0B012	3D	uint8	16x16	true	true	true	true	1	sub_77608			Knock Slice Map 1 (16x16) [SH7058-TARGET] (0B012)
+TIER1_EL13A_DIFF_RAW_AXIS_ROOT	WO90273	0x0B112	3D	uint8	16x16	true	true	true	true	1	sub_77608			Knock Slice Map 2 (16x16) [SH7058-TARGET] (0B112)
+TIER1_EL13A_DIFF_RAW_AXIS_ROOT	WO90273	0x0B212	3D	uint8	16x16	true	true	true	true	1	sub_77608			Knock Slice Map 3 (16x16) [SH7058-TARGET] (0B212)
+TIER1_EL13A_DIFF_RAW_AXIS_ROOT	WO90273	0x0B756	3D	uint16	8x8	true	true	true	true	1	sub_39FB8			Accumulator Correction Surface [SH7058-CONSENSUS] (0x0B756)
+TIER1_EL13A_DIFF_RAW_AXIS_ROOT	WO90275	0x0D456	3D	uint16	16x16	true	true	true	true	1	sub_66DF6			Weighted Correction Surface A [SH7058-CONSENSUS] (0x0D456)
+TIER1_EL13A_DIFF_RAW_AXIS_ROOT	WO90275	0x0D656	3D	uint16	16x16	true	true	true	true	1	sub_66DF6			Weighted Correction Surface B [SH7058-CONSENSUS] (0x0D656)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x091EE	2D	uint16	1x2	false	true	false	false	0		exact_pc_rel_pool		[P] Raw UWORD Sample Vector (0x091EE)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x0928A	2D	uint16	1x3	false	true	false	false	0		exact_pc_rel_pool		Three Counter Threshold Values (3x1) [SH7058-TARGET] (0x0928A)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x09372	1D	uint16	1x1	false	true	false	false	0		exact_pc_rel_pool		U16[FFFF85AC] Gate Threshold [SH7058-TARGET] (0x09372)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x09392	2D	uint16	1x7	false	true	false	false	0		exact_pc_rel_pool		[P] Raw UWORD Sample Vector (0x09392)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x093EC	1D	uint16	1x1	false	true	false	false	0		exact_pc_rel_pool		Proportional Envelope Margin Coefficient (Q16) [SH7058-TARGET] (0x093EC)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x09534	1D	uint16	1x1	false	true	false	false	0		exact_pc_rel_pool		Shared Scaling Coefficient (Raw; Multiple Consumers) [SH7058-TARGET] (0x09534)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x095A6	1D	uint16	1x1	false	true	false	false	0		exact_pc_rel_pool		[P] Raw UWORD Scalar (0x095A6)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x095B4	1D	uint16	1x1	false	true	false	false	0		exact_pc_rel_pool		[P] Raw UWORD Scalar (0x095B4)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x09660	2D	uint16	1x2	false	true	false	false	0		exact_pc_rel_pool		[P] Raw UWORD Sample Vector (0x09660)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x0971A	1D	uint16	1x1	false	true	false	false	0		exact_pc_rel_pool		[P] Raw UWORD Scalar (0x0971A)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x0EA14	2D	uint8	1x8	false	true	false	false	1	sub_45AB6			RAW_0x0EA14_2D_IMPL_uint8_8x1 [EL13A-DIFF]
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x0EDE8	2D	uint8	1x8	false	true	false	false	1	sub_3C590			RAW_0x0EDE8_2D_IMPL_uint8_8x1 [EL13A-DIFF]
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x0F1CA	2D	uint8	1x8	false	true	false	false	0		exact_pc_rel_pool		[P] Raw UBYTE Step Vector (0x0F1CA)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x0F1D2	2D	uint8	1x8	false	true	false	false	0		exact_pc_rel_pool		[P] Raw UBYTE Step Vector (0x0F1D2)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x0F1DA	2D	uint8	1x8	false	true	false	false	0		exact_pc_rel_pool		[P] Raw UBYTE Step Vector (0x0F1DA)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x0F1E2	2D	uint8	1x8	false	true	false	false	0		exact_pc_rel_pool		[P] Raw UBYTE Step Vector (0x0F1E2)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x0F1EA	2D	uint8	1x8	false	true	false	false	0		exact_pc_rel_pool		[P] Raw UBYTE Step Vector (0x0F1EA)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x0F1F2	2D	uint8	1x8	false	true	false	false	0		displaced_from_0x0F1EA+0x8		[P] Raw UBYTE Step Vector (0x0F1F2)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x0F316	2D	uint8	1x8	false	true	false	false	0		exact_pc_rel_pool		[P] Raw UBYTE Direct-Index Vector (0x0F316)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x0F322	2D	uint8	1x4	false	true	false	false	0		exact_pc_rel_pool		[P] Raw UBYTE Direct-Index Vector (0x0F322)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x10BAE	2D	uint16	1x8	false	true	false	false	0		exact_pc_rel_pool		RAW_0x10BAE_2D_DIRECT_INDEX_UWORD_8x1 [SH7058-TARGET] - Q15-style coefficient vector (selector U8[FFFF84AE]; physical role unresolved)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x10BD8	2D	uint16	1x8	false	true	false	false	0		exact_pc_rel_pool		RAW_0x10BD8_2D_QUERY_AXIS_PAYLOAD_UWORD_8x1 [SH7058-TARGET; MONOTONIC BREAKPOINT VECTOR; RAW-ONLY]
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x11714	2D	uint16	1x2	false	true	false	false	0		exact_pc_rel_pool		[P] Raw UWORD Sample Vector (0x11714)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90271	0x11722	1D	uint16	1x1	false	true	false	false	0		exact_pc_rel_pool		[P] Raw UWORD Scalar (0x11722)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90272	0x0ED64	2D	uint8	1x16	false	true	false	false	1	sub_488BA			Coolant-Temperature Strict Plausibility Threshold Curve [SH7058-TARGET] (0x0ED64)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90275	0x0848A	1D	uint8	1x1	false	true	false	false	0		exact_pc_rel_pool		QDSPT Reduction Rate (Drive) - mDDSHPTD [SH7058-TARGET] (0x0848A)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90275	0x0848B	1D	uint8	1x1	false	true	false	false	0		exact_pc_rel_pool		QDSPT Reduction Rate (Neutral) - mDDSHPTN [SH7058-TARGET] (0x0848B)
+TIER2_EL13A_DIFF_UNRESOLVED_QUERY	WO90275	0x08570	1D	uint8	1x1	false	true	false	false	0		exact_pc_rel_pool		Vehicle Speed Threshold Scalar (2 km/h/LSB; U8[FFFF8531]) [SH7058-TARGET] (0x08570)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90271	0x08367	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		Input Filter Coefficient k/128 [SH7058-CONSENSUS] (0x08367)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90271	0x083A4	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		Unknown Count or Flag [SH7058-CONSENSUS] (0x083A4)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90271	0x083B8	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		Unknown Threshold 83B8 [SH7058-CONSENSUS] (0x083B8)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90271	0x08485	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		Init-Copied Scalar to FFFF36C1 [SH7058-CONSENSUS] (0x08485)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90271	0x085E0	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		Input Threshold vs FFFF84B5 [SH7058-CONSENSUS] (0x085E0)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90271	0x08620	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		Unknown Threshold 8620 [SH7058-CONSENSUS] (0x08620)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90271	0x0892D	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		Input Qualifier Minimum [SH7058-CONSENSUS] (0x0892D)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90271	0x08B22	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		Input Valid Lower Bound x128 [SH7058-CONSENSUS] (0x08B22)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90271	0x08B98	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		Raw Threshold Scalar vs U8[FFFF84F0] (0x08B98/0x08B99) [SH7058-TARGET] (0x08B98)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90271	0x097AE	1D	uint16	1x1	false	false	false	false	0		exact_pc_rel_pool		Two-Channel Saturation Ceiling (Raw UWORD) [SH7058-TARGET] (0x097AE)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90271	0x097B2	1D	uint16	1x1	false	false	false	false	0		exact_pc_rel_pool		Internal Counter-Pair Gate Threshold (Raw UWORD) [SH7058-TARGET] (0x097B2)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90271	0x097F6	2D	uint16	1x3	false	false	false	false	0		exact_pc_rel_pool		Timer-Capture Interval Threshold Ladder (3x1, Raw Counts) [SH7058-TARGET] (0x097F6)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90271	0x0E700	2D	uint8	1x8	false	false	false	false	1	sub_45160		3HN8A;4ME6B;9AH3E;9SA1A;BB13D;Qashqai	RAW_0x0E700_2D_IMPL_uint8_8x1 [RAW]
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90271	0x0E7D0	2D	uint8	1x8	false	false	false	false	1	sub_37EE8		3HN8A;4ME6B;9AH3E;9SA1A;BB13D;Qashqai	[P] [SH7058-CONSENSUS] mTFLTSP — TWF Change Time Constant Candidate Curve (8×1) (0x0E7D0)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90271	0x0EC08	2D	uint8	1x8	true	false	false	false	1	sub_A3CFE		4ME6B	RAW_0x0EC08_2D_AXIS_uint8_8x1 [M4R-QUARANTINED:Ctp_owe_toil]
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90271	0x0EF9C	2D	uint8	1x8	false	false	false	false	1	sub_A8736			RAW_0x0EF9C_2D_IMPL_uint8_8x1 [RAW]
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90271	0x0EFDC	2D	uint8	1x8	false	false	false	false	1	sub_3E67C			RAW_0x0EFDC_2D_IMPL_uint8_8x1 [M4R-QUARANTINED:Ctp_ajs_etc_coup_clos]
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90271	0x0F8BE	2D	uint16	1x8	true	false	false	false	1	sub_62194		9AH3E;9SA1A	RAW_0x0F8BE_2D_AXIS_uint16_8x1 [RAW]
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90271	0x1008E	2D	uint16	1x8	true	false	false	false	2	sub_90594		3HN8A;BB13D;Qashqai	RAW_0x1008E_2D_AXIS_uint16_8x1 [RAW]
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90271	0x10B14	2D	uint16	1x16	true	false	false	false	2	sub_8D510			RAW_0x10B14_2D_AXIS_uint16_16x1 [M4R-QUARANTINED:Ctp_tco_dec_sta_fim]
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90272	0x08550	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		DSPT Prohibition Coolant Temperature - mDSHCUT [SH7058-TARGET] (0x08550)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90272	0x0A8A2	3D	uint8	8x8	false	false	false	false	1	sub_4AD54		9SA1A;BB13D;Qashqai	Intake-Air Temperature Compensation Map [SH7058-CONSENSUS] (0x0A8A2)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90272	0x0F02C	2D	uint8	1x4	false	false	false	false	0		exact_pc_rel_pool		Coolant Plausibility Curve Lower-Floor by Bin [P] (0x0F02C)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90273	0x08E1E	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		Hard Rev Limiter Entry Delay Scalar [SH7058-TARGET] (0x08E1E)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90273	0x093DA	2D	uint16	1x4	false	false	false	false	0		exact_pc_rel_pool		Fueling Pulsewidth Piecewise Shaping Parameters (4x1 UWORD) [SH7058-TARGET] (0x093DA)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90273	0x095D6	1D	uint16	1x1	false	false	false	false	0		exact_pc_rel_pool		Hard Rev Limiter Entry RPM (Normal Mode) [SH7058-TARGET] (0x095D6)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90273	0x095DC	1D	uint16	1x1	false	false	false	false	0		displaced_from_0x095D6+0x6		Hard Rev Limiter Entry RPM (Alternate Gate FFFF1D7C.bit5) [SH7058-TARGET] (0x095DC)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90273	0x095DE	1D	uint16	1x1	false	false	false	false	0		displaced_from_0x095D6+0x8		Hard Rev Limiter Recovery RPM (Normal Mode) [SH7058-TARGET] (0x095DE)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90273	0x095E4	1D	uint16	1x1	false	false	false	false	0		displaced_from_0x095D6+0xE		Hard Rev Limiter Recovery RPM (Alternate Gate FFFF1D7C.bit5) [SH7058-TARGET] (0x095E4)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90274	0x0841D	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		OBD 0x0E Ignition Timing Baseline Constant (112 - FFFF85CB) [SH7058-TARGET] (0841D)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90274	0x08435	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		Ignition Timing Conditional Retard Offset [SH7058-TARGET] (0x08435)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90274	0x086F1	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		Ignition Timing Conditional Output Ceiling [SH7058-TARGET] (0x086F1)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90274	0x08A9B	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		Ignition Coil ATU Output Modulo Bound [SH7058-TARGET] (0x08A9B)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90274	0x08E5B	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		Ignition Timing Conditional Advance Offset [SH7058-TARGET] (0x08E5B)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90275	0x08231	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		Integrator Lower Limit A [SH7058-CONSENSUS] (0x08231)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90275	0x082E0	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		Gate Threshold B [SH7058-CONSENSUS] (0x082E0)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90275	0x082E1	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		Set Threshold B [SH7058-CONSENSUS] (0x082E1)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90275	0x08438	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		MAF Flow Rate Multiplier Scalar (PID 0x10 / U16[FFFF84A8]) [SH7058-TARGET] (0x08438)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90275	0x08808	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		Gate Threshold A [SH7058-CONSENSUS] (0x08808)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90275	0x08809	1D	uint8	1x1	false	false	false	false	0		exact_pc_rel_pool		Set Threshold A [SH7058-CONSENSUS] (0x08809)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90275	0x0924E	1D	uint16	1x1	false	false	false	false	0		exact_pc_rel_pool		QDSPT Enable Factor [SH7058-CONSENSUS] (0x0924E)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90275	0x092C4	1D	uint16	1x1	false	false	false	false	0		exact_pc_rel_pool		QDSPT APO Compensation Threshold [SH7058-CONSENSUS] (0x092C4)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90275	0x0E904	2D	uint8	1x16	true	false	false	false	1	sub_86D9C		4ME6B;9AH3E;9SA1A;BB13D;Qashqai	Barometric Pressure Correction Curve [SH7058-CONSENSUS] (0x0E904)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90275	0x0E914	2D	uint8	1x16	true	false	false	false	1	sub_86D9C		4ME6B;9AH3E;9SA1A;BB13D;Qashqai	Pressure-Dependent Operating Correction Curve [SH7058-CONSENSUS] (0x0E914)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90275	0x10954	2D	uint16	1x16	true	false	false	false	1	sub_6FBF6		3HN8A;9AH3E;BB13D;Qashqai	RAW_0x10954_2D_AXIS_uint16_16x1 [RAW]
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90275	0x12B9E	2D	uint16	1x32	false	false	false	false	1	sub_694CA		3HN8A;4ME6B;9AH3E;9SA1A;BB13D;Qashqai	[SH7058-CONSENSUS / P] mTTGADNVH_S — Mirror High-Flow Throttle Potential per Rev (0x12B9E)
+TIER3_UNRESOLVED_QUERY_NONCONST	WO90275	0x12BDE	2D	uint16	1x32	false	false	false	false	1	sub_694CA		3HN8A;4ME6B;9AH3E;9SA1A;BB13D;Qashqai	[SH7058-CONSENSUS / P] mTTGADNV_S — Mirror Throttle Flow Potential per Rev (0x12BDE)

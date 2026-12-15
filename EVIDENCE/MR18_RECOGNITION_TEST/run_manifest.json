@@ -1,0 +1,151 @@
+{
+  "candidate_pair_rows": 3100,
+  "cohort_images_with_rows": [
+    "ROMIMG:50acb08f0e913a04",
+    "ROMIMG:b515a81f80bb3299",
+    "ROMIMG:bfe037e8e6c389e2"
+  ],
+  "cohort_images_without_rows": [
+    "ROMIMG:680be19d3483c0d6"
+  ],
+  "exact_payload_geometry_matches": 1792,
+  "exact_payload_representation_conflicts": 1263,
+  "images_with_multiple_rom_hashes": [],
+  "input": {
+    "expected_sha256": "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623",
+    "path": "EVIDENCE\\NISSAN_ROM_FAMILY_INDEX\\nissan_rom_full_geometry_table_objects.tsv.gz",
+    "sha256": "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623",
+    "source_schema": "nissan-rom-full-geometry-table-objects-v1"
+  },
+  "input_rows_selected": 872,
+  "outputs": {
+    "rom_pair_candidate_summary.tsv": {
+      "rows": 3,
+      "sha256": "21139e03cbcc69b7ade48e334105cd85b758dcf3df4778a07f0b2943642e213c"
+    },
+    "table_candidate_pairs.tsv": {
+      "rows": 3100,
+      "sha256": "02701e3fc77d5236d25eeb2dbb140334167f1d30a52c43fc18a707aebb712616"
+    }
+  },
+  "payload_information_audit": {
+    "at_least_one_uniform_endpoint_candidate_rows": 2344,
+    "both_endpoints_nonuniform_candidate_rows": 756,
+    "both_endpoints_uniform_candidate_rows": 2332,
+    "by_match_basis": {
+      "exact_payload_and_geometry": {
+        "at_least_one_uniform_endpoint_candidate_rows": 1065,
+        "both_endpoints_nonuniform_candidate_rows": 727,
+        "both_endpoints_uniform_candidate_rows": 1065,
+        "candidate_pair_rows": 1792,
+        "endpoint_count": 3584,
+        "nonuniform_payload_endpoint_count": 1454,
+        "unchecked_payload_endpoint_count": 0,
+        "uniform_byte_value_endpoint_counts": {
+          "00": 1728,
+          "02": 2,
+          "05": 8,
+          "06": 16,
+          "0f": 6,
+          "14": 6,
+          "16": 6,
+          "1b": 2,
+          "1e": 6,
+          "26": 6,
+          "2c": 6,
+          "32": 6,
+          "40": 24,
+          "64": 24,
+          "80": 132,
+          "8c": 6,
+          "9a": 6,
+          "c8": 6,
+          "f6": 6,
+          "fe": 6,
+          "ff": 122
+        },
+        "uniform_payload_endpoint_count": 2130,
+        "unique_payload_extent_keys": 213
+      },
+      "exact_payload_representation_conflict": {
+        "at_least_one_uniform_endpoint_candidate_rows": 1263,
+        "both_endpoints_nonuniform_candidate_rows": 0,
+        "both_endpoints_uniform_candidate_rows": 1263,
+        "candidate_pair_rows": 1263,
+        "endpoint_count": 2526,
+        "nonuniform_payload_endpoint_count": 0,
+        "unchecked_payload_endpoint_count": 0,
+        "uniform_byte_value_endpoint_counts": {
+          "00": 2258,
+          "80": 96,
+          "ff": 172
+        },
+        "uniform_payload_endpoint_count": 2526,
+        "unique_payload_extent_keys": 6
+      },
+      "same_address_same_geometry_payload_changed": {
+        "at_least_one_uniform_endpoint_candidate_rows": 16,
+        "both_endpoints_nonuniform_candidate_rows": 29,
+        "both_endpoints_uniform_candidate_rows": 4,
+        "candidate_pair_rows": 45,
+        "endpoint_count": 90,
+        "nonuniform_payload_endpoint_count": 70,
+        "unchecked_payload_endpoint_count": 0,
+        "uniform_byte_value_endpoint_counts": {
+          "00": 13,
+          "02": 1,
+          "05": 2,
+          "06": 1,
+          "1b": 1,
+          "4d": 1,
+          "ff": 1
+        },
+        "uniform_payload_endpoint_count": 20,
+        "unique_payload_extent_keys": 62
+      }
+    },
+    "candidate_pair_rows": 3100,
+    "endpoint_count": 6200,
+    "nonuniform_payload_endpoint_count": 1524,
+    "note": "Uniformity is exact SHA-256 equality with a repeated single-byte payload at the recorded extent. Candidate rows are retained; flags do not assert calibration equivalence.",
+    "unchecked_payload_endpoint_count": 0,
+    "uniform_byte_value_endpoint_counts": {
+      "00": 3999,
+      "02": 3,
+      "05": 10,
+      "06": 17,
+      "0f": 6,
+      "14": 6,
+      "16": 6,
+      "1b": 3,
+      "1e": 6,
+      "26": 6,
+      "2c": 6,
+      "32": 6,
+      "40": 24,
+      "4d": 1,
+      "64": 24,
+      "80": 228,
+      "8c": 6,
+      "9a": 6,
+      "c8": 6,
+      "f6": 6,
+      "fe": 6,
+      "ff": 295
+    },
+    "uniform_payload_endpoint_count": 4676,
+    "unique_payload_extent_keys": 234
+  },
+  "requested_image_ids": [
+    "ROMIMG:50acb08f0e913a04",
+    "ROMIMG:680be19d3483c0d6",
+    "ROMIMG:b515a81f80bb3299",
+    "ROMIMG:bfe037e8e6c389e2"
+  ],
+  "rom_pairs_with_candidates": 3,
+  "same_address_geometry_payload_changes": 45,
+  "schema": "nissan-calibration-table-candidate-pairs-v1",
+  "selection": "explicit image_id cohort",
+  "semantic_equivalence_asserted": false,
+  "unique_images_selected": 3
+}

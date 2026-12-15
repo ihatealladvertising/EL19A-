@@ -1,0 +1,1309 @@
+#!/usr/bin/env python3
+"""Single-run façade over existing SH705x scan and evidence components.
+
+The command is read-only with respect to input ROMs and calibration XML. It
+writes a separate output package containing the canonical per-address
+catalogue, an explainable whole-run dossier, and a source-pinned run manifest.
+No sibling ROMs or optional evidence sources are discovered implicitly.
+"""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import gzip
+import hashlib
+import io
+import json
+import os
+import sys
+import tempfile
+import traceback
+from pathlib import Path
+from typing import Any, Mapping, Optional, Sequence
+
+ROOT = Path(__file__).resolve().parents[1]
+TOOLS = ROOT / "tools"
+for candidate in (str(ROOT), str(TOOLS)):
+    if candidate not in sys.path:
+        sys.path.insert(0, candidate)
+
+_DEPENDENCY_IMPORT_ERROR: Optional[dict[str, str]] = None
+try:
+    from nissan_sh705x_address_aliases import apply_address_aliases, validate_address_alias_map  # noqa: E402
+    from sh7058_cross_rom_scanner import (  # noqa: E402
+        build_scan_export,
+        discover_helpers,
+        extract_calls,
+    )
+    from sh705x_discovery_v2 import (  # noqa: E402
+        extract_implicit_grids,
+        to_per_address_catalogue,
+    )
+    from sh705x_rom_loader import load_any_rom, parse_nissan_metadata  # noqa: E402
+    from romraider_ref_index import build_reference_index, match_target_against_index  # noqa: E402
+    from lib.romtool.application_context import resolve_image_application_context  # noqa: E402
+    from lib.romtool.context_scan import (  # noqa: E402
+        atomic_write_gzip_json,
+        atomic_write_json,
+        build_run_dossier,
+        build_run_manifest,
+        sha256_file,
+        source_record,
+        stable_identity_sha256,
+    )
+    from lib.romtool.cross_rom_axis_reader import (  # noqa: E402
+        compare_rom_profiles,
+        profile_rom_tables_and_readers,
+    )
+    from lib.romtool.evidence.reader_trace_provider import ReaderTraceProvider  # noqa: E402
+    from lib.romtool.evidence.variant_provider import VariantProvider  # noqa: E402
+    from lib.romtool.evidence.direct_reader_audit_provider import (  # noqa: E402
+        TARGET_DECODED_ROM_SHA256 as DIRECT_READER_TARGET_ROM_SHA256,
+        load_direct_reader_audit,
+    )
+    from lib.romtool.evidence.access_index_provider import AccessIndexProvider  # noqa: E402
+    from lib.romtool.evidence.diagnostic_provider import DiagnosticProvider  # noqa: E402
+    from lib.romtool.processors.sh705x_direct import discover_direct_rom_reads  # noqa: E402
+except Exception as exc:
+    # Keep the CLI importable so main() can write a failure manifest if a
+    # required module or one of its transitive imports is missing.
+    _DEPENDENCY_IMPORT_ERROR = {"type": type(exc).__name__, "message": str(exc)}
+
+TOOL_NAME = "context_aware_scantool.py"
+TOOL_VERSION = "0.1.0"
+
+
+def _json_load(path: Path) -> Any:
+    opener = gzip.open if path.suffix.lower() == ".gz" else open
+    with opener(path, "rt", encoding="utf-8") as stream:
+        return json.load(stream)
+
+
+def _hash_specs(values: Sequence[str]) -> dict[str, str]:
+    result: dict[str, str] = {}
+    for raw in values:
+        if "=" not in raw:
+            raise ValueError("expected NAME=SHA256, got {!r}".format(raw))
+        name, digest = raw.split("=", 1)
+        name = Path(name).name.strip()
+        digest = digest.strip().lower()
+        if not name or len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest):
+            raise ValueError("invalid NAME=SHA256 value {!r}".format(raw))
+        result[name] = digest
+    return result
+
+
+def _sha256_file_local(path: str | Path) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _source_record_local(
+    source_id: str,
+    path: str | Path,
+    *,
+    evidence_class: str,
+    required: bool = False,
+) -> dict[str, Any]:
+    source_path = Path(path)
+    exists = source_path.is_file()
+    observed = _sha256_file_local(source_path) if exists else ""
+    reason = "" if exists else ("required_source_missing" if required else "optional_source_not_present")
+    return {
+        "source_id": str(source_id),
+        "path": str(source_path),
+        "availability_state": "available" if exists else "unavailable",
+        "required": bool(required),
+        "evidence_class": str(evidence_class),
+        "expected_sha256": None,
+        "observed_sha256": observed or None,
+        "size_bytes": source_path.stat().st_size if exists else None,
+        "reason": reason,
+    }
+
+
+def _atomic_write_json_local(path: str | Path, value: Any) -> dict[str, Any]:
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    payload = (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
+    fd, temp_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp", dir=str(target.parent))
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp_name, target)
+    except Exception:
+        try:
+            os.unlink(temp_name)
+        except OSError:
+            pass
+        raise
+    return {"path": str(target), "sha256": hashlib.sha256(payload).hexdigest(), "size_bytes": len(payload)}
+
+
+def _portable_artifact_rows(
+    artifacts: Sequence[Mapping[str, Any]],
+    out_dir: str | Path,
+) -> list[dict[str, Any]]:
+    """Store run-output artifact paths relative to the run directory."""
+    root = Path(out_dir).resolve()
+    portable: list[dict[str, Any]] = []
+    for source in artifacts:
+        row = dict(source)
+        raw_path = row.get("path")
+        if raw_path:
+            try:
+                row["path"] = Path(str(raw_path)).resolve().relative_to(root).as_posix()
+            except (OSError, ValueError, RuntimeError):
+                # External input paths remain as recorded.
+                pass
+        portable.append(row)
+    return portable
+
+
+def _write_preflight_failure(
+    out_dir: Path,
+    command_line: Sequence[str],
+    target_path: Path,
+    args: Any,
+    tool_sources: Sequence[Mapping[str, Any]],
+    stages: Mapping[str, Mapping[str, Any]],
+    errors: Sequence[str],
+) -> int:
+    target_exists = target_path.is_file()
+    logs = {
+        str(name) + ".stderr": str(value.get("reason") or "")
+        for name, value in stages.items()
+        if value.get("status") == "failed"
+    }
+    log_artifact = _atomic_write_json_local(out_dir / "run_logs.json", logs)
+    target = {
+        "input_path": str(target_path),
+        "container_sha256": _sha256_file_local(target_path) if target_exists else None,
+        "container_size_bytes": target_path.stat().st_size if target_exists else None,
+        "decoded_rom_sha256": None,
+        "decoded_rom_size_bytes": None,
+        "processor_profile": args.profile,
+        "address_space": args.address_space,
+    }
+    manifest = {
+        "schema": "context-aware-sh705x-run-manifest-v1",
+        "python_version": sys.version.split()[0],
+        "working_directory": os.getcwd(),
+        "command_line": [TOOL_NAME] + [str(value) for value in command_line],
+        "exit_status": 1,
+        "run_status": "failure",
+        "target": target,
+        "tool_sources": sorted([dict(row) for row in tool_sources], key=lambda row: str(row.get("path") or "")),
+        "sources": [],
+        "stages": {str(k): dict(v) for k, v in sorted(stages.items())},
+        "artifacts": _portable_artifact_rows([log_artifact], out_dir),
+        "logs": {"run_logs.json": log_artifact["sha256"]},
+        "warnings": [],
+        "errors": sorted({str(value) for value in errors}),
+        "manifest_policy": {
+            "deterministic": True,
+            "timestamps_included": False,
+            "manifest_self_hash": "omitted to avoid recursive hashing",
+            "all_artifacts_except_this_manifest_are_hash_pinned": True,
+        },
+    }
+    manifest["deterministic_id"] = stable_identity_sha256(manifest)
+    manifest_result = _atomic_write_json_local(out_dir / "run_manifest.json", manifest)
+    print(json.dumps({
+        "run_status": "failure",
+        "exit_status": 1,
+        "manifest": manifest_result,
+        "tool_source_count": len(tool_sources),
+    }, indent=2, sort_keys=True))
+    return 1
+
+
+def _stage(
+    name: str,
+    action,
+    stages: dict[str, dict[str, Any]],
+    logs: dict[str, str],
+    *,
+    required: bool,
+    errors: list[str],
+    warnings: list[str],
+):
+    stdout, stderr = io.StringIO(), io.StringIO()
+    try:
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            value = action()
+        stages[name] = {**stages.get(name, {}), "status": "completed", "required": required}
+        logs[name + ".stdout"] = stdout.getvalue()
+        logs[name + ".stderr"] = stderr.getvalue()
+        return value
+    except Exception as exc:  # stage errors are captured into the run manifest
+        message = "{}: {}".format(type(exc).__name__, exc)
+        stages[name] = {**stages.get(name, {}), "status": "failed", "required": required, "reason": message}
+        logs[name + ".stdout"] = stdout.getvalue()
+        logs[name + ".stderr"] = stderr.getvalue() + traceback.format_exc()
+        if required:
+            errors.append("{}: {}".format(name, message))
+        else:
+            warnings.append("{}: {}".format(name, message))
+        return None
+
+
+def _not_requested(provider_id: str, evidence_class: str, reason: str) -> dict[str, Any]:
+    return {
+        "provider_id": provider_id,
+        "schema_version": "sh705x-evidence-provider-v1",
+        "availability_state": "not_requested",
+        "reason": reason,
+        "evidence_class": evidence_class,
+        "source_paths": [],
+        "source_hashes": {},
+        "payload": {},
+        "payload_reference": None,
+    }
+
+
+def _add_source(
+    sources: list[dict[str, Any]],
+    seen: set[tuple[str, str]],
+    source_id: str,
+    path: Path,
+    evidence_class: str,
+    *,
+    required: bool = False,
+    expected_sha256: str = "",
+) -> dict[str, Any]:
+    row = source_record(
+        source_id,
+        path,
+        evidence_class=evidence_class,
+        required=required,
+        expected_sha256=expected_sha256,
+    )
+    key = (source_id, str(path))
+    if key not in seen:
+        sources.append(row)
+        seen.add(key)
+    return row
+
+
+def _positive_int(raw: str) -> int:
+    value = int(raw)
+    if value <= 0:
+        raise argparse.ArgumentTypeError("value must be positive")
+    return value
+
+
+def _address_arg(raw: str) -> int:
+    try:
+        value = int(raw, 0)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("address must be an integer or 0x-prefixed hexadecimal value") from exc
+    if value < 0:
+        raise argparse.ArgumentTypeError("address must be nonnegative")
+    return value
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog=TOOL_NAME,
+        description="Read-only SH705x structural scan with optional hash-pinned evidence joins.",
+    )
+    parser.add_argument("--rom", required=True, help="Target BIN/ZIP/S19/HEX/DAT/OLS/OsirisROM input")
+    parser.add_argument("--out-dir", required=True, help="New output directory for this run")
+    parser.add_argument(
+        "--profile", default="UNKNOWN", choices=("UNKNOWN", "SH7055", "SH7058"),
+        help="Explicit processor profile; UNKNOWN is not inferred as SH7058.",
+    )
+    parser.add_argument(
+        "--address-space", default="file_offset",
+        choices=("file_offset",),
+        help="Scanner candidates are decoded-image offsets; ROM-EA translation is not yet implemented.",
+    )
+    parser.add_argument("--a2l", action="append", default=[], help="Optional A2L reference source (repeatable)")
+    parser.add_argument("--xml-source", action="append", default=[], help="Optional XML reference source (repeatable)")
+    parser.add_argument("--donor-rom", action="append", default=[], help="Optional donor ROM reference source (repeatable)")
+    parser.add_argument("--reference-index", help="Optional prebuilt relational reference index (.json or .json.gz)")
+    parser.add_argument("--expected-reference-sha256", help="Required SHA-256 pin when --reference-index is used")
+    parser.add_argument("--expected-reference-source-hash", action="append", default=[],
+                        help="Optional source pin NAME=SHA256 for an A2L/XML/donor-ROM file")
+    parser.add_argument("--masterrom-context", help="Optional MasterROM context JSON or deterministic .json.gz")
+    parser.add_argument("--expected-masterrom-sha256", help="Required SHA-256 pin when --masterrom-context is supplied")
+    parser.add_argument("--reader-source", action="append", default=[],
+                        help="Optional reader trace JSON/TSV source (repeatable)")
+    parser.add_argument(
+        "--include-pinned-direct-reader-audit",
+        action="store_true",
+        help="Import the existing hash-pinned WO70090 EL19A listing audit as separate evidence; does not run a new reader scan or inject candidates.",
+    )
+    parser.add_argument("--expected-reader-hash", action="append", default=[],
+                        help="Optional reader source pin NAME=SHA256 (repeatable)")
+    parser.add_argument("--variant-source", action="append", default=[],
+                        help="Optional variant/cross-ROM JSON/TSV source (repeatable)")
+    parser.add_argument("--access-index-dir", help="Optional EL19A static access-index directory; validates exact raw ROM MD5 and listing SHA-256")
+    parser.add_argument("--diagnostic-index-dir", help="Optional EL19A diagnostic-index directory; validates exact raw ROM MD5 and listing SHA-256")
+    parser.add_argument("--index-listing", help="Annotated listing required by the EL19A access/diagnostic providers")
+    parser.add_argument("--expected-index-rom-md5", help="Required 32-hex raw ROM MD5 for EL19A access/diagnostic providers")
+    parser.add_argument("--expected-index-listing-sha256", help="Required 64-hex listing SHA-256 for EL19A access/diagnostic providers")
+    parser.add_argument("--expected-variant-hash", action="append", default=[],
+                        help="Optional variant source pin NAME=SHA256 (repeatable)")
+    parser.add_argument(
+        "--direct-reader-scan",
+        action="store_true",
+        help="Opt in to a bounded direct-ROM-read scan on a non-EL19A target; requires explicit code start and decoded-image data window. Results stay in a separate inventory, not calibration candidates or axes.",
+    )
+    parser.add_argument("--direct-reader-code-start", type=_address_arg,
+                        help="Explicit decoded-image code start for --direct-reader-scan")
+    parser.add_argument("--direct-reader-data-low", type=_address_arg,
+                        help="Inclusive decoded-image data-window start for --direct-reader-scan")
+    parser.add_argument("--direct-reader-data-high", type=_address_arg,
+                        help="Exclusive decoded-image data-window end for --direct-reader-scan")
+    parser.add_argument("--compare-rom", action="append", default=[],
+                        help="Explicit ROM to profile and compare to the target (repeatable)")
+    parser.add_argument("--address-map", help="Optional explicit, decoded-ROM-hash-pinned target address alias map")
+    parser.add_argument("--compare-address-map", action="append", default=[],
+                        help="Optional hash-pinned address alias map for the corresponding --compare-rom (one entry per comparison image)")
+    parser.add_argument("--helper-call-flow-mode", choices=("bounded", "cfg"), default="bounded",
+                        help="Helper-call argument analysis: unchanged bounded baseline or opt-in path-sensitive CFG")
+    parser.add_argument("--crossrom-window", type=_positive_int, default=128,
+                        help="Enhanced helper-call register window for explicitly requested ROM profiles")
+    parser.add_argument("--crossrom-cfg", action="store_true",
+                        help="Enable bounded CFG for explicitly requested cross-ROM profiles (more expensive)")
+    parser.add_argument("--include-uniform-crossrom", action="store_true",
+                        help="Include uniform-byte payloads in explicit cross-ROM comparisons")
+    parser.add_argument("--root", default=str(ROOT), help="Repository root for resolving relative inputs")
+    return parser
+
+
+def _resolve(root: Path, raw: str) -> Path:
+    path = Path(raw)
+    return path if path.is_absolute() else root / path
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    parser = _parser()
+    args = parser.parse_args(list(argv) if argv is not None else None)
+    if args.compare_address_map and len(args.compare_address_map) != len(args.compare_rom):
+        parser.error("supply exactly one --compare-address-map for each --compare-rom")
+    if args.compare_address_map and not args.compare_rom:
+        parser.error("--compare-address-map requires --compare-rom")
+    command_line = list(argv if argv is not None else sys.argv[1:])
+    root = Path(args.root).resolve()
+    out_dir = _resolve(root, args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    target_path = _resolve(root, args.rom)
+    stages: dict[str, dict[str, Any]] = {}
+    logs: dict[str, str] = {}
+    sources: list[dict[str, Any]] = []
+    source_keys: set[tuple[str, str]] = set()
+    tool_sources: list[dict[str, Any]] = []
+    artifacts: list[dict[str, Any]] = []
+    warnings: list[str] = []
+    errors: list[str] = []
+    exit_status = 0
+    raw_container_sha = _sha256_file_local(target_path) if target_path.is_file() else ""
+    raw_container_size = target_path.stat().st_size if target_path.is_file() else None
+
+    tool_paths = [
+        Path(__file__),
+        TOOLS / "sh7058_cross_rom_scanner.py",
+        TOOLS / "osiris_rom_inspector.py",
+        TOOLS / "sh705x_discovery_v2.py",
+        TOOLS / "sh705x_rom_loader.py",
+        TOOLS / "romraider_ref_index.py",
+        ROOT / "lib/romtool/context_scan.py",
+        ROOT / "lib/romtool/processors/__init__.py",
+        ROOT / "lib/romtool/processors/sh705x.py",
+        ROOT / "lib/romtool/profiles/__init__.py",
+        ROOT / "lib/romtool/profiles/nissan_sh705x.py",
+        ROOT / "lib/romtool/application_context.py",
+        ROOT / "lib/romtool/cross_rom_axis_reader.py",
+        ROOT / "lib/romtool/processors/sh705x_cfg.py",
+        ROOT / "lib/romtool/processors/sh705x_direct.py",
+        ROOT / "lib/romtool/evidence/provider.py",
+        ROOT / "lib/romtool/evidence/reader_trace_provider.py",
+        ROOT / "lib/romtool/evidence/variant_provider.py",
+        ROOT / "lib/romtool/evidence/direct_reader_audit_provider.py",
+        ROOT / "lib/romtool/evidence/access_index_provider.py",
+        ROOT / "lib/romtool/evidence/diagnostic_provider.py",
+    ]
+    # Pin this shared resolver only for opt-in alias-aware runs so no-map source
+    # manifests retain their existing tool list and identities.
+    if args.address_map or args.compare_address_map:
+        tool_paths.append(TOOLS / "nissan_sh705x_address_aliases.py")
+    for tool_path in tool_paths:
+        tool_row = _source_record_local(
+            "tool:" + tool_path.name,
+            tool_path,
+            evidence_class="tooling",
+            required=True,
+        )
+        if tool_path == Path(__file__):
+            tool_row["tool_version"] = TOOL_VERSION
+        tool_sources.append(tool_row)
+
+    unavailable_tool_sources = [
+        row for row in tool_sources
+        if row.get("required") and row.get("availability_state") != "available"
+    ]
+    if unavailable_tool_sources:
+        reason = "; ".join(
+            "{}: {}".format(row.get("path"), row.get("reason") or row.get("availability_state"))
+            for row in unavailable_tool_sources
+        )
+        stages["tool_source_integrity"] = {
+            "status": "failed",
+            "required": True,
+            "unavailable_count": len(unavailable_tool_sources),
+            "reason": reason,
+        }
+        errors.append("required tool source integrity failure: " + reason)
+    else:
+        stages["tool_source_integrity"] = {
+            "status": "completed",
+            "required": True,
+            "source_count": len(tool_sources),
+        }
+
+    if _DEPENDENCY_IMPORT_ERROR is not None:
+        import_reason = "{}: {}".format(
+            _DEPENDENCY_IMPORT_ERROR.get("type", "ImportError"),
+            _DEPENDENCY_IMPORT_ERROR.get("message", "required dependency import failed"),
+        )
+        stages["dependency_import"] = {
+            "status": "failed",
+            "required": True,
+            "reason": import_reason,
+        }
+        errors.append("required dependency import failure: " + import_reason)
+
+    if errors:
+        return _write_preflight_failure(
+            out_dir, command_line, target_path, args, tool_sources, stages, errors
+        )
+
+    target_rom = _stage(
+        "target_decode",
+        lambda: load_any_rom(target_path),
+        stages,
+        logs,
+        required=True,
+        errors=errors,
+        warnings=warnings,
+    )
+    target: dict[str, Any] = {
+        "input_path": str(target_path),
+        "container_sha256": raw_container_sha or None,
+        "container_size_bytes": raw_container_size,
+        "decoded_rom_sha256": None,
+        "decoded_rom_size_bytes": None,
+        "processor_profile": args.profile,
+        "address_space": args.address_space,
+    }
+    catalogue: dict[str, Any] = {"schema": "sh705x-per-address-catalogue-v1", "candidates": [], "observations": [], "axes": []}
+    reference_matches = None
+    masterrom_resolution = None
+    cross_comparison = None
+    provider_results: list[dict[str, Any]] = []
+    direct_reader_audit: Optional[dict[str, Any]] = None
+    direct_reader_discovery: Optional[dict[str, Any]] = None
+    target_alias_map: Optional[dict[str, Any]] = None
+    target_alias_details: Optional[dict[str, Any]] = None
+
+    if target_rom is not None:
+        decoded_sha = hashlib.sha256(target_rom).hexdigest()
+        target_metadata = _stage(
+            "target_metadata",
+            lambda: parse_nissan_metadata(target_rom),
+            stages,
+            logs,
+            required=False,
+            errors=errors,
+            warnings=warnings,
+        ) or {}
+        target.update({
+            "decoded_rom_sha256": decoded_sha,
+            "decoded_rom_size_bytes": len(target_rom),
+            "fid": target_metadata.get("fid"),
+            "fid_cpu": target_metadata.get("fid_cpu"),
+            "loader_id": target_metadata.get("loader"),
+            "loader_offset": target_metadata.get("loader_addr"),
+            "fid_offset": target_metadata.get("fid_addr"),
+            "metadata": target_metadata,
+        })
+        sources.append({
+            "source_id": "target-rom",
+            "path": str(target_path),
+            "availability_state": "available",
+            "required": True,
+            "evidence_class": "target",
+            "expected_sha256": None,
+            "observed_sha256": raw_container_sha,
+            "decoded_sha256": decoded_sha,
+            "size_bytes": raw_container_size,
+            "decoded_size_bytes": len(target_rom),
+            "reason": "",
+        })
+
+        def _scan():
+            nonlocal direct_reader_discovery, target_alias_map, target_alias_details
+            helpers = discover_helpers(target_rom)
+            cfg_coverage = [] if args.helper_call_flow_mode == "cfg" else None
+            calls = extract_calls(
+                target_rom, helpers, flow_mode=args.helper_call_flow_mode,
+                cfg_coverage_out=cfg_coverage,
+            )
+            alias_stats = None
+            if args.address_map:
+                map_path = _resolve(root, args.address_map)
+                map_source = _add_source(
+                    sources, source_keys, "target-address-alias-map", map_path,
+                    "catalogue", required=True,
+                )
+                if map_source.get("availability_state") != "available":
+                    stages["address_aliases"] = {
+                        "status": "failed",
+                        "reason": map_source.get("reason") or "map source unavailable",
+                        "path": str(map_path),
+                    }
+                    raise ValueError("target address alias map unavailable: {}".format(map_source.get("reason")))
+                raw_map = _json_load(map_path)
+                ok, alias_errors, normalized = validate_address_alias_map(
+                    raw_map, decoded_sha, len(target_rom)
+                )
+                if not ok:
+                    stages["address_aliases"] = {
+                        "status": "failed",
+                        "reason": "; ".join(alias_errors),
+                        "map_path": str(map_path),
+                        "observed_sha256": map_source.get("observed_sha256"),
+                    }
+                    raise ValueError("target address alias map validation failed: " + "; ".join(alias_errors))
+                target_alias_map = normalized
+                target_alias_details = {
+                    "path": str(map_path),
+                    "file_sha256": map_source.get("observed_sha256"),
+                    "file_size_bytes": map_source.get("size_bytes"),
+                    "schema": normalized["schema"],
+                    "alias_map_id": normalized["alias_id"],
+                    "target_rom_sha256": normalized["target_rom_sha256"],
+                    "alias_count": len(normalized["aliases"]),
+                }
+                alias_stats = apply_address_aliases(calls, target_alias_map, target_rom)
+                target["address_alias_map"] = dict(target_alias_details)
+                stages["address_aliases"] = {
+                    "status": "completed",
+                    **target_alias_details,
+                    **alias_stats,
+                }
+            scan_doc = build_scan_export(
+                str(target_path), target_rom, helpers, calls,
+                cfg_coverage=cfg_coverage,
+            )
+            if target_alias_map is not None and target_alias_details is not None:
+                scan_doc["address_alias_resolution"] = {
+                    "map": dict(target_alias_details),
+                    "stats": dict(alias_stats or {}),
+                    "semantic_equivalence_asserted": False,
+                    "is_target_proof": False,
+                }
+                artifacts.append(atomic_write_json(
+                    out_dir / "address_alias_resolution.json",
+                    scan_doc["address_alias_resolution"],
+                ))
+
+            if args.direct_reader_scan:
+                bounds = (
+                    args.direct_reader_code_start,
+                    args.direct_reader_data_low,
+                    args.direct_reader_data_high,
+                )
+                if any(value is None for value in bounds):
+                    reason = "--direct-reader-scan requires --direct-reader-code-start, --direct-reader-data-low, and --direct-reader-data-high"
+                    stages["direct_reader_scan"] = {"status": "unavailable", "reason": reason}
+                    warnings.append("direct_reader_scan: " + reason)
+                elif decoded_sha.lower() == DIRECT_READER_TARGET_ROM_SHA256:
+                    reason = "live direct-reader scan is blocked for the pinned EL19A target while WO90258 owns the active sink-first target-reader discovery; use the existing pinned audit import instead"
+                    stages["direct_reader_scan"] = {"status": "unavailable", "reason": reason}
+                    warnings.append("direct_reader_scan: " + reason)
+                else:
+                    direct_reader_discovery = _stage(
+                        "direct_reader_scan",
+                        lambda: discover_direct_rom_reads(
+                            target_rom,
+                            code_start=args.direct_reader_code_start,
+                            data_low=args.direct_reader_data_low,
+                            data_high=args.direct_reader_data_high,
+                            helper_addresses=helpers.keys(),
+                            evidence_ref="ev:context-aware-scantool:direct-reader:" + decoded_sha,
+                            data_window_basis=(
+                                "explicit user-supplied decoded-image interval "
+                                "[0x{:X},0x{:X}); no physical semantics inferred"
+                            ).format(args.direct_reader_data_low, args.direct_reader_data_high),
+                        ),
+                        stages,
+                        logs,
+                        required=False,
+                        errors=errors,
+                        warnings=warnings,
+                    )
+                    if direct_reader_discovery is not None:
+                        direct_path = out_dir / "direct_reader_discovery.json"
+                        artifacts.append(atomic_write_json(direct_path, direct_reader_discovery))
+                        stages["direct_reader_scan"].update({
+                            "candidate_count": len(direct_reader_discovery.get("candidates") or []),
+                            "observation_count": len(direct_reader_discovery.get("observations") or []),
+                            "coverage": dict(direct_reader_discovery.get("coverage") or {}),
+                        })
+            else:
+                stages["direct_reader_scan"] = {
+                    "status": "not_requested",
+                    "reason": "No explicit direct-reader scan window supplied",
+                }
+
+            scan_path = out_dir / "scan_export.json"
+            artifacts.append(atomic_write_json(scan_path, scan_doc))
+            stages["scan"] = {
+                "status": "completed",
+                "helper_count": len(helpers),
+                "helper_call_flow_mode": args.helper_call_flow_mode,
+                "call_count": len(scan_doc.get("calls") or []),
+                "resolved_call_count": (scan_doc.get("summary") or {}).get("resolved_call_count", 0),
+                "unresolved_call_count": (scan_doc.get("summary") or {}).get("unresolved_call_count", 0),
+                "cfg_function_count": (scan_doc.get("cfg_coverage") or {}).get("function_count"),
+                "cfg_function_counts_by_status": (scan_doc.get("cfg_coverage") or {}).get("function_counts_by_status"),
+                "cfg_termination_counts": (scan_doc.get("cfg_coverage") or {}).get("termination_counts"),
+            }
+            cat = to_per_address_catalogue(
+                scan_doc,
+                address_space=args.address_space,
+                processor_profile=args.profile,
+                direct_reader_discovery=direct_reader_discovery,
+            )
+            cat["implicit_grids"] = extract_implicit_grids(target_rom, helpers)
+            cat["target_identity"] = dict(target)
+            cat_path = out_dir / "catalogue.json"
+            artifacts.append(atomic_write_json(cat_path, cat))
+            stages["catalogue"] = {
+                "status": "completed",
+                "candidate_count": len(cat.get("candidates") or []),
+                "observation_count": len(cat.get("observations") or []),
+                "axis_count": len(cat.get("axes") or []),
+                "implicit_grid_count": len(cat.get("implicit_grids") or {}),
+                "direct_reader_candidate_count": len(cat.get("direct_reader_candidates") or []),
+                "direct_reader_observation_count": len(cat.get("direct_reader_observations") or []),
+            }
+            return cat
+
+        catalogue = _stage(
+            "scan",
+            _scan,
+            stages,
+            logs,
+            required=True,
+            errors=errors,
+            warnings=warnings,
+        ) or catalogue
+        if stages.get("scan", {}).get("status") == "failed":
+            exit_status = 1
+    else:
+        stages["scan"] = {"status": "skipped", "required": True, "reason": "target_decode_failed"}
+        stages["catalogue"] = {"status": "skipped", "reason": "target_decode_failed"}
+        stages["direct_reader_scan"] = {"status": "skipped", "reason": "target_decode_failed"}
+
+    # Optional relational reference index: load a pinned index or build only from
+    # explicitly supplied reference inputs. Missing sources never become empty success.
+    try:
+        reference_expected = str(args.expected_reference_sha256 or "").strip().lower()
+        reference_hash_pins = _hash_specs(args.expected_reference_source_hash)
+    except ValueError as exc:
+        reference_hash_pins = {}
+        warnings.append("reference_hash_options: {}".format(exc))
+        stages["reference_index"] = {"status": "unavailable", "reason": str(exc)}
+    else:
+        reference_file = _resolve(root, args.reference_index) if args.reference_index else None
+        reference_inputs = list(args.a2l) + list(args.xml_source) + list(args.donor_rom)
+        if target_rom is None and (reference_file or reference_inputs):
+            stages["reference_index"] = {
+                "status": "unavailable",
+                "reason": "target ROM decode failed; reference matching was not attempted",
+            }
+            warnings.append(stages["reference_index"]["reason"])
+        elif reference_file and reference_inputs:
+            stages["reference_index"] = {
+                "status": "unavailable",
+                "reason": "Choose --reference-index or explicit --a2l/--xml-source/--donor-rom inputs, not both",
+            }
+            warnings.append(stages["reference_index"]["reason"])
+        elif reference_file:
+            row = _add_source(
+                sources, source_keys, "reference-index", reference_file, "donor",
+                expected_sha256=reference_expected,
+            )
+            if not reference_expected:
+                row["availability_state"] = "unavailable"
+                row["reason"] = "expected_reference_sha256_required"
+                stages["reference_index"] = {
+                    "status": "unavailable",
+                    "reason": "expected_reference_sha256_required",
+                }
+                warnings.append("reference_index: expected_reference_sha256_required")
+            elif row["availability_state"] != "available":
+                stages["reference_index"] = {"status": "unavailable", "reason": row["reason"]}
+                warnings.append("reference_index: " + row["reason"])
+            else:
+                def _load_ref():
+                    return _json_load(reference_file)
+                ref_index = _stage("reference_index_load", _load_ref, stages, logs,
+                                   required=False, errors=errors, warnings=warnings)
+                if ref_index is not None:
+                    reference_matches = _stage(
+                        "reference_match",
+                        lambda: match_target_against_index(catalogue, ref_index, target_rom=target_rom),
+                        stages, logs, required=False, errors=errors, warnings=warnings,
+                    )
+                    if reference_matches is not None:
+                        artifacts.append(atomic_write_json(out_dir / "reference_matches.json", reference_matches))
+                        stages["reference_index"] = {
+                            "status": "completed",
+                            "source": row,
+                            "candidate_count": len(reference_matches.get("candidates") or {}),
+                        }
+        elif reference_inputs:
+            input_paths = [("a2l", args.a2l), ("xml", args.xml_source), ("donor_rom", args.donor_rom)]
+            for family, values in input_paths:
+                for index, raw in enumerate(values):
+                    p = _resolve(root, raw)
+                    pin = reference_hash_pins.get(p.name, "")
+                    row = _add_source(
+                        sources, source_keys, "reference:{}:{}".format(family, index), p, "donor",
+                        expected_sha256=pin,
+                    )
+                    if row["availability_state"] != "available":
+                        stages["reference_index"] = {"status": "unavailable", "reason": row["reason"]}
+                        warnings.append("reference source {}: {}".format(p, row["reason"]))
+            if stages.get("reference_index", {}).get("status") != "unavailable":
+                def _build_ref():
+                    idx = build_reference_index(
+                        a2l_paths=[_resolve(root, p) for p in args.a2l],
+                        xml_inputs=[_resolve(root, p) for p in args.xml_source],
+                        rom_paths=[_resolve(root, p) for p in args.donor_rom],
+                    )
+                    artifacts.append(atomic_write_gzip_json(out_dir / "reference_index.json.gz", idx))
+                    return idx
+                ref_index = _stage("reference_index_build", _build_ref, stages, logs,
+                                   required=False, errors=errors, warnings=warnings)
+                if ref_index is not None:
+                    reference_matches = _stage(
+                        "reference_match",
+                        lambda: match_target_against_index(catalogue, ref_index, target_rom=target_rom),
+                        stages, logs, required=False, errors=errors, warnings=warnings,
+                    )
+                    if reference_matches is not None:
+                        artifacts.append(atomic_write_json(out_dir / "reference_matches.json", reference_matches))
+                        stages["reference_index"] = {
+                            "status": "completed",
+                            "a2l_source_count": len(args.a2l),
+                            "xml_source_count": len(args.xml_source),
+                            "donor_rom_count": len(args.donor_rom),
+                            "candidate_count": len(reference_matches.get("candidates") or {}),
+                        }
+        else:
+            stages["reference_index"] = {
+                "status": "not_requested",
+                "reason": "No reference index, A2L, XML or donor ROM inputs supplied",
+            }
+
+    # MasterROM application context is joined only by decoded target SHA-256.
+    if args.masterrom_context:
+        master_path = _resolve(root, args.masterrom_context)
+        master_source = _add_source(
+            sources, source_keys, "masterrom-application-context", master_path, "catalogue",
+            expected_sha256=str(args.expected_masterrom_sha256 or ""),
+        )
+        if not str(args.expected_masterrom_sha256 or "").strip():
+            master_source["availability_state"] = "unavailable"
+            master_source["reason"] = "expected_masterrom_sha256_required"
+        if master_source["availability_state"] != "available":
+            masterrom_resolution = {
+                "resolution_status": "MASTERROM_CONTEXT_UNAVAILABLE",
+                "reason": master_source["reason"],
+                "context_source": master_source,
+                "evidence_class": "catalogue",
+            }
+            stages["masterrom"] = {"status": "unavailable", "reason": master_source["reason"]}
+            warnings.append("masterrom: " + master_source["reason"])
+        elif target_rom is None:
+            masterrom_resolution = {
+                "resolution_status": "MASTERROM_CONTEXT_UNAVAILABLE",
+                "reason": "target ROM decode failed; exact SHA-256 join was not attempted",
+                "context_source": master_source,
+                "evidence_class": "catalogue",
+            }
+            stages["masterrom"] = {"status": "unavailable", "reason": masterrom_resolution["reason"]}
+        else:
+            def _load_master():
+                return _json_load(master_path)
+            context = _stage("masterrom_load", _load_master, stages, logs,
+                             required=False, errors=errors, warnings=warnings)
+            if context is None:
+                masterrom_resolution = {
+                    "resolution_status": "MASTERROM_CONTEXT_UNAVAILABLE",
+                    "reason": stages.get("masterrom_load", {}).get("reason", "context_load_failed"),
+                    "context_source": master_source,
+                    "evidence_class": "catalogue",
+                }
+                stages["masterrom"] = {"status": "unavailable", "reason": masterrom_resolution["reason"]}
+            else:
+                masterrom_resolution = resolve_image_application_context(
+                    context,
+                    decoded_rom_sha256=str(target.get("decoded_rom_sha256") or ""),
+                )
+                masterrom_resolution["evidence_class"] = "catalogue"
+                masterrom_resolution["context_source"] = master_source
+                stages["masterrom"] = {
+                    "status": "completed",
+                    "resolution_status": masterrom_resolution.get("resolution_status"),
+                    "candidate_application_count": len(masterrom_resolution.get("candidate_application_ids") or []),
+                }
+    else:
+        masterrom_resolution = {
+            "resolution_status": "NOT_REQUESTED",
+            "reason": "No --masterrom-context source supplied",
+            "evidence_class": "catalogue",
+        }
+        stages["masterrom"] = {"status": "not_requested"}
+
+    # Typed reader/variant providers are deliberately opt-in.
+    for provider_id, raw_paths, hash_args, cls in (
+        ("reader_trace", args.reader_source, args.expected_reader_hash, ReaderTraceProvider),
+        ("variant_metadata", args.variant_source, args.expected_variant_hash, VariantProvider),
+    ):
+        if not raw_paths:
+            provider_results.append(_not_requested(
+                "sh705x." + provider_id,
+                "heuristic" if provider_id == "reader_trace" else "cross_arch",
+                "No optional source paths supplied",
+            ))
+            stages[provider_id] = {"status": "not_requested"}
+            continue
+        try:
+            pins = _hash_specs(hash_args)
+            paths = [_resolve(root, p) for p in raw_paths]
+            for index, p in enumerate(paths):
+                _add_source(sources, source_keys, provider_id + ":" + str(index), p,
+                            "heuristic" if provider_id == "reader_trace" else "cross_arch",
+                            expected_sha256=pins.get(p.name, ""))
+            if provider_id == "variant_metadata":
+                provider = cls(
+                    paths,
+                    expected_hashes=pins,
+                    target_sha256=str(target.get("decoded_rom_sha256") or ""),
+                )
+            else:
+                provider = cls(paths, expected_hashes=pins)
+            result = provider.fetch().to_dict()
+            provider_results.append(result)
+            stages[provider_id] = {
+                "status": result["availability_state"],
+                "reason": result["reason"],
+                "source_count": len(result.get("source_paths") or []),
+            }
+            if result["availability_state"] == "unavailable":
+                warnings.append(provider_id + ": " + result["reason"])
+        except Exception as exc:
+            message = "{}: {}".format(type(exc).__name__, exc)
+            provider_results.append({
+                "provider_id": "sh705x." + provider_id,
+                "schema_version": "sh705x-evidence-provider-v1",
+                "availability_state": "unavailable",
+                "reason": message,
+                "evidence_class": "heuristic" if provider_id == "reader_trace" else "cross_arch",
+                "source_paths": list(raw_paths),
+                "source_hashes": {},
+                "payload": {},
+            })
+            stages[provider_id] = {"status": "unavailable", "reason": message}
+            warnings.append(provider_id + ": " + message)
+
+    # The archived WO70090 register is imported only by explicit request.
+    # It is listing-derived evidence (not a new direct-reader census) and stays
+    # separate from live helper candidates and axes.
+    if args.include_pinned_direct_reader_audit:
+        audit_root = _resolve(root, "EVIDENCE/EL19A_DIRECT_INDEX_STRUCTURES")
+        object_register = audit_root / "direct_index_object_register_v1.tsv"
+        access_paths = audit_root / "direct_index_access_paths_v1.tsv"
+        _add_source(
+            sources, source_keys, "direct-reader-audit:object-register",
+            object_register, "heuristic", required=False,
+        )
+        _add_source(
+            sources, source_keys, "direct-reader-audit:access-paths",
+            access_paths, "heuristic", required=False,
+        )
+        try:
+            direct_reader_audit = load_direct_reader_audit(
+                object_register,
+                access_paths,
+                expected_object_blob_sha1="1b14867232f4479c3318b7f923ed117eed1513de",
+                expected_paths_blob_sha1="b1ccf6e2cb6b2f2fe0ac746bae00678474777cd8",
+                expected_target_decoded_rom_sha256=str(target.get("decoded_rom_sha256") or ""),
+            )
+            stages["direct_reader_audit"] = {
+                "status": direct_reader_audit.get("status", "available"),
+                "object_count": direct_reader_audit.get("object_count", len(direct_reader_audit.get("objects") or [])),
+                "reader_path_count": direct_reader_audit.get("reader_path_count", len(direct_reader_audit.get("reader_paths") or [])),
+                "promotion_performed": False,
+            }
+        except Exception as exc:
+            reason = "{}: {}".format(type(exc).__name__, exc)
+            direct_reader_audit = {
+                "schema": "sh705x-audited-direct-reader-evidence-v1",
+                "status": "unavailable",
+                "reason": reason,
+                "objects": [],
+                "reader_paths": [],
+                "regression_examples": [],
+                "promotion_performed": False,
+                "is_target_proof": False,
+            }
+            stages["direct_reader_audit"] = {"status": "unavailable", "reason": reason}
+            warnings.append("direct_reader_audit: " + reason)
+    else:
+        stages["direct_reader_audit"] = {
+            "status": "not_requested",
+            "reason": "Use --include-pinned-direct-reader-audit to import the closed WO70090 Stage-16 listing fixture; no live direct-reader scan is run by this option.",
+        }
+
+    # EL19A-specific access/diagnostic indexes are only attached by explicit
+    # request and only after validating both raw-ROM and annotated-listing pins.
+    for provider_id, raw_index_dir, provider_cls in (
+        ("access_index", args.access_index_dir, AccessIndexProvider),
+        ("diagnostic_index", args.diagnostic_index_dir, DiagnosticProvider),
+    ):
+        if not raw_index_dir:
+            provider_results.append(_not_requested(
+                "sh705x." + provider_id,
+                "heuristic",
+                "No explicit --{} supplied".format(
+                    "access-index-dir" if provider_id == "access_index" else "diagnostic-index-dir"
+                ),
+            ))
+            stages[provider_id] = {"status": "not_requested"}
+            continue
+
+        missing_pins = []
+        if not args.index_listing:
+            missing_pins.append("--index-listing")
+        if not args.expected_index_rom_md5:
+            missing_pins.append("--expected-index-rom-md5")
+        if not args.expected_index_listing_sha256:
+            missing_pins.append("--expected-index-listing-sha256")
+        if missing_pins:
+            reason = "required provider inputs/pins missing: " + ", ".join(missing_pins)
+            provider_results.append({
+                "provider_id": "sh705x." + provider_id,
+                "schema_version": "sh705x-evidence-provider-v1",
+                "availability_state": "unavailable",
+                "reason": reason,
+                "evidence_class": "heuristic",
+                "source_paths": [str(_resolve(root, raw_index_dir))],
+                "source_hashes": {},
+                "payload": {},
+                "payload_reference": None,
+            })
+            stages[provider_id] = {"status": "unavailable", "reason": reason}
+            warnings.append(provider_id + ": " + reason)
+            continue
+        if target_path.suffix.lower() not in {".bin", ".rom"}:
+            reason = "EL19A access/diagnostic providers require the original raw ROM file, not a container"
+            provider_results.append({
+                "provider_id": "sh705x." + provider_id,
+                "schema_version": "sh705x-evidence-provider-v1",
+                "availability_state": "unavailable",
+                "reason": reason,
+                "evidence_class": "heuristic",
+                "source_paths": [str(target_path), str(_resolve(root, args.index_listing))],
+                "source_hashes": {},
+                "payload": {},
+                "payload_reference": None,
+            })
+            stages[provider_id] = {"status": "unavailable", "reason": reason}
+            warnings.append(provider_id + ": " + reason)
+            continue
+        if target_rom is None:
+            reason = "target ROM decode failed; EL19A access/diagnostic provider not run"
+            provider_results.append({
+                "provider_id": "sh705x." + provider_id,
+                "schema_version": "sh705x-evidence-provider-v1",
+                "availability_state": "unavailable",
+                "reason": reason,
+                "evidence_class": "heuristic",
+                "source_paths": [str(target_path), str(_resolve(root, args.index_listing))],
+                "source_hashes": {},
+                "payload": {},
+                "payload_reference": None,
+            })
+            stages[provider_id] = {"status": "unavailable", "reason": reason}
+            warnings.append(provider_id + ": " + reason)
+            continue
+
+        provider_rom_md5 = str(args.expected_index_rom_md5).strip().lower()
+        provider_listing_sha = str(args.expected_index_listing_sha256).strip().lower()
+        if len(provider_rom_md5) != 32 or any(ch not in "0123456789abcdef" for ch in provider_rom_md5):
+            reason = "expected-index-rom-md5 must be a 32-character hexadecimal MD5"
+            provider_results.append({
+                "provider_id": "sh705x." + provider_id, "schema_version": "sh705x-evidence-provider-v1",
+                "availability_state": "unavailable", "reason": reason, "evidence_class": "heuristic",
+                "source_paths": [], "source_hashes": {}, "payload": {}, "payload_reference": None,
+            })
+            stages[provider_id] = {"status": "unavailable", "reason": reason}
+            warnings.append(provider_id + ": " + reason)
+            continue
+        if len(provider_listing_sha) != 64 or any(ch not in "0123456789abcdef" for ch in provider_listing_sha):
+            reason = "expected-index-listing-sha256 must be a 64-character hexadecimal SHA-256"
+            provider_results.append({
+                "provider_id": "sh705x." + provider_id, "schema_version": "sh705x-evidence-provider-v1",
+                "availability_state": "unavailable", "reason": reason, "evidence_class": "heuristic",
+                "source_paths": [], "source_hashes": {}, "payload": {}, "payload_reference": None,
+            })
+            stages[provider_id] = {"status": "unavailable", "reason": reason}
+            warnings.append(provider_id + ": " + reason)
+            continue
+
+        listing_path = _resolve(root, args.index_listing)
+        index_dir = _resolve(root, raw_index_dir)
+        _add_source(
+            sources, source_keys, provider_id + ":listing", listing_path, "heuristic",
+            expected_sha256=provider_listing_sha,
+        )
+        for index_name in (
+            ("wo65115_validation.tsv", "function_gbr_map.tsv", "catalog_179_consumer_summary.tsv")
+            if provider_id == "access_index"
+            else ("obd_mode01_pid_map.tsv", "consult_mode22_pid_map.tsv", "dtc_198_and_writers.tsv", "sh7058_mmio_census.tsv")
+        ):
+            _add_source(sources, source_keys, provider_id + ":" + index_name,
+                        index_dir / index_name, "heuristic")
+        provider = provider_cls(
+            target_path,
+            listing_path,
+            index_dir=index_dir,
+            expected_rom_md5=provider_rom_md5,
+            expected_listing_sha256=provider_listing_sha,
+        )
+        result = _stage(
+            provider_id,
+            lambda provider=provider: provider.fetch().to_dict(),
+            stages,
+            logs,
+            required=False,
+            errors=errors,
+            warnings=warnings,
+        )
+        if result is None:
+            result = {
+                "provider_id": "sh705x." + provider_id,
+                "schema_version": "sh705x-evidence-provider-v1",
+                "availability_state": "unavailable",
+                "reason": stages[provider_id].get("reason", "provider execution failed"),
+                "evidence_class": "heuristic",
+                "source_paths": [str(target_path), str(listing_path), str(index_dir)],
+                "source_hashes": {},
+                "payload": {},
+                "payload_reference": None,
+            }
+        provider_results.append(result)
+        stages[provider_id] = {
+            "status": result.get("availability_state", "unavailable"),
+            "reason": result.get("reason", ""),
+            "source_count": len(result.get("source_paths") or []),
+        }
+        if result.get("availability_state") == "unavailable":
+            warnings.append(provider_id + ": " + str(result.get("reason") or "unavailable"))
+        for source_path, digest in (result.get("source_hashes") or {}).items():
+            sources.append({
+                "source_id": provider_id + ":" + source_path,
+                "path": source_path,
+                "availability_state": "available",
+                "required": True,
+                "evidence_class": "heuristic",
+                "expected_sha256": None,
+                "observed_sha256": digest,
+                "size_bytes": None,
+                "reason": "",
+            })
+
+    # Cross-ROM profiling executes only for explicit --compare-rom arguments.
+    if args.compare_rom and target_rom is not None:
+        def _cross_compare():
+            profiles = [profile_rom_tables_and_readers(
+                target_rom,
+                rom_label=str(target_path),
+                raw_container_sha256=raw_container_sha,
+                enhanced_window=args.crossrom_window,
+                index_dir=None,
+                enable_cfg=bool(args.crossrom_cfg),
+                address_alias_map=target_alias_map,
+            )]
+            compare_sources = []
+            for index, raw in enumerate(args.compare_rom):
+                compare_path = _resolve(root, raw)
+                row = _add_source(sources, source_keys, "comparison-rom:{}".format(index),
+                                  compare_path, "cross_arch", required=True)
+                if row["availability_state"] != "available":
+                    raise ValueError("comparison ROM unavailable: {}: {}".format(compare_path, row["reason"]))
+                compare_container_sha = row["observed_sha256"]
+                compare_rom = load_any_rom(compare_path)
+                compare_alias_map = None
+                compare_alias_details = None
+                if index < len(args.compare_address_map):
+                    compare_map_path = _resolve(root, args.compare_address_map[index])
+                    compare_map_source = _add_source(
+                        sources, source_keys,
+                        "comparison-address-alias-map:{}".format(index),
+                        compare_map_path, "catalogue", required=True,
+                    )
+                    if compare_map_source.get("availability_state") != "available":
+                        raise ValueError("comparison address alias map unavailable: {}".format(compare_map_source.get("reason")))
+                    raw_compare_map = _json_load(compare_map_path)
+                    compare_decoded_sha = hashlib.sha256(compare_rom).hexdigest()
+                    ok, compare_alias_errors, normalized_compare_map = validate_address_alias_map(
+                        raw_compare_map, compare_decoded_sha, len(compare_rom)
+                    )
+                    if not ok:
+                        raise ValueError(
+                            "comparison address alias map validation failed for {}: {}".format(
+                                compare_map_path, "; ".join(compare_alias_errors)
+                            )
+                        )
+                    compare_alias_map = normalized_compare_map
+                    compare_alias_details = {
+                        "path": str(compare_map_path),
+                        "file_sha256": compare_map_source.get("observed_sha256"),
+                        "file_size_bytes": compare_map_source.get("size_bytes"),
+                        "schema": compare_alias_map["schema"],
+                        "alias_map_id": compare_alias_map["alias_id"],
+                        "target_rom_sha256": compare_alias_map["target_rom_sha256"],
+                        "alias_count": len(compare_alias_map["aliases"]),
+                    }
+                profiles.append(profile_rom_tables_and_readers(
+                    compare_rom,
+                    rom_label=str(compare_path),
+                    raw_container_sha256=compare_container_sha,
+                    enhanced_window=args.crossrom_window,
+                    index_dir=None,
+                    enable_cfg=bool(args.crossrom_cfg),
+                    address_alias_map=compare_alias_map,
+                ))
+                compare_source_details = {
+                    "path": str(compare_path),
+                    "container_sha256": compare_container_sha,
+                    "decoded_sha256": hashlib.sha256(compare_rom).hexdigest(),
+                    "decoded_size_bytes": len(compare_rom),
+                }
+                if compare_alias_details is not None:
+                    compare_source_details["address_alias_map"] = compare_alias_details
+                compare_sources.append(compare_source_details)
+            comparison = compare_rom_profiles(
+                profiles,
+                include_uniform=bool(args.include_uniform_crossrom),
+            )
+            artifacts.append(atomic_write_json(out_dir / "cross_rom_profiles.json", profiles))
+            artifacts.append(atomic_write_json(out_dir / "cross_rom_comparison.json", comparison))
+            return {"profiles": profiles, "comparison": comparison, "sources": compare_sources}
+
+        comparison_bundle = _stage(
+            "cross_rom",
+            _cross_compare,
+            stages,
+            logs,
+            required=bool(args.address_map or args.compare_address_map),
+            errors=errors,
+            warnings=warnings,
+        )
+        if comparison_bundle is None and (args.address_map or args.compare_address_map):
+            exit_status = 1
+        if comparison_bundle is not None:
+            cross_comparison = comparison_bundle["comparison"]
+            stages["cross_rom"]["comparison_pair_count"] = len(cross_comparison.get("pairwise_comparisons") or [])
+        else:
+            cross_comparison = {
+                "status": "unavailable",
+                "reason": stages.get("cross_rom", {}).get("reason", "cross-ROM profiling failed"),
+                "semantic_equivalence_asserted": False,
+                "is_target_proof": False,
+            }
+    elif args.compare_rom:
+        stages["cross_rom"] = {"status": "unavailable", "reason": "target ROM decode failed; comparison was not attempted"}
+        cross_comparison = {
+            "status": "unavailable",
+            "reason": "target ROM decode failed; comparison was not attempted",
+            "semantic_equivalence_asserted": False,
+            "is_target_proof": False,
+        }
+    else:
+        stages["cross_rom"] = {
+            "status": "not_requested",
+            "reason": "No explicit --compare-rom inputs supplied",
+        }
+        cross_comparison = {
+            "status": "not_requested",
+            "reason": "No explicit --compare-rom inputs supplied",
+            "semantic_equivalence_asserted": False,
+            "is_target_proof": False,
+        }
+
+    # Preserve log output as an artifact, then compose the whole-run dossier.
+    log_artifact = atomic_write_json(out_dir / "run_logs.json", logs)
+    artifacts.append(log_artifact)
+    dossier = build_run_dossier(
+        target=target,
+        catalogue=catalogue,
+        stages=stages,
+        sources=sources,
+        reference_matches=reference_matches,
+        masterrom_resolution=masterrom_resolution,
+        cross_rom_comparison=cross_comparison,
+        provider_results=provider_results,
+        direct_reader_audit=direct_reader_audit,
+        artifacts=_portable_artifact_rows(artifacts, out_dir),
+        warnings=warnings,
+        errors=errors,
+    )
+    dossier_artifact = atomic_write_json(out_dir / "evidence_dossier.json", dossier)
+    artifacts.append(dossier_artifact)
+
+    if errors or any(stage.get("required") and stage.get("status") == "failed" for stage in stages.values()):
+        exit_status = 1
+    manifest = build_run_manifest(
+        target=target,
+        tool_sources=tool_sources,
+        sources=sources,
+        stages=stages,
+        artifacts=_portable_artifact_rows(artifacts, out_dir),
+        command_line=[TOOL_NAME] + command_line,
+        working_directory=os.getcwd(),
+        exit_status=exit_status,
+        logs={"run_logs.json": log_artifact["sha256"]},
+        warnings=warnings,
+        errors=errors,
+    )
+    manifest_result = atomic_write_json(out_dir / "run_manifest.json", manifest)
+    print(json.dumps({
+        "run_status": manifest["run_status"],
+        "exit_status": exit_status,
+        "target_decoded_sha256": target.get("decoded_rom_sha256"),
+        "candidate_count": dossier["summary"]["candidate_count"],
+        "observation_count": dossier["summary"]["observation_count"],
+        "dossier": dossier_artifact,
+        "manifest": manifest_result,
+    }, indent=2, sort_keys=True))
+    return exit_status
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

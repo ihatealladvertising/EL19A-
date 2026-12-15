@@ -1,0 +1,139 @@
+{
+  "schema": "m4r-el19a-110da-query-provenance-v1",
+  "status": "IMMEDIATE_QUERY_SOURCE_ESTABLISHED_UPSTREAM_WRITER_AND_PHYSICAL_DOMAIN_UNRESOLVED",
+  "target": {
+    "rom": "VERSA f501.bin",
+    "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "curve_address": "0x110DA",
+    "axis_address": "0x0FC40",
+    "axis_raw_uword_be": [
+      50,
+      55,
+      60,
+      65,
+      70,
+      75,
+      80,
+      90
+    ]
+  },
+  "query_dataflow": [
+    {
+      "pc": "0x0910C0",
+      "function": "sub_90EA4",
+      "instruction": "mov.w word_91180,r10",
+      "effect": "R10 = FFFF84BB"
+    },
+    {
+      "pc": "0x091110",
+      "function": "sub_90EA4",
+      "instruction": "mov.b @(3,r10),r0",
+      "effect": "R0 = UBYTE[FFFF84BE]"
+    },
+    {
+      "pc": "0x091118",
+      "function": "sub_90EA4",
+      "instruction": "mov r0,r4",
+      "effect": "R4 = UBYTE[FFFF84BE]"
+    },
+    {
+      "pc": "0x09111C",
+      "function": "sub_90EA4",
+      "instruction": "bsr sub_91510",
+      "effect": "passes the query byte into sub_91510 in R4"
+    },
+    {
+      "pc": "0x09153C-0x091540",
+      "function": "sub_91510",
+      "effect": "R9 is zero-extended and compared with 1; only the R9==1 branch reaches the 0x110DA lookup"
+    },
+    {
+      "pc": "0x091542",
+      "function": "sub_91510",
+      "instruction": "extu.b r4,r6",
+      "effect": "R6 = zero_extend(UBYTE[FFFF84BE])"
+    },
+    {
+      "pc": "0x091544",
+      "function": "sub_91510",
+      "instruction": "mov.l off_916AC,r4",
+      "effect": "R4 = 0x110DA"
+    },
+    {
+      "pc": "0x091546",
+      "function": "sub_91510",
+      "instruction": "mov.l off_916B0,r5",
+      "effect": "R5 = 0x0FC40"
+    },
+    {
+      "pc": "0x09154A",
+      "function": "sub_91510",
+      "instruction": "jsr @r2 ; sub_22F54",
+      "effect": "calls sub_22F54(table=0x110DA, axis=0x0FC40, query=R6)"
+    }
+  ],
+  "exact_query": "R6 = zero_extend(U8[FFFF84BB + 3]) = zero_extend(U8[FFFF84BE])",
+  "additional_xref_reads": [
+    {
+      "pc": "0x02900C",
+      "function": "sub_28C36",
+      "access": "read byte",
+      "expression": "U8[FFFF84BE]"
+    },
+    {
+      "pc": "0x0295B6",
+      "function": "sub_28C36",
+      "access": "read byte",
+      "expression": "U8[FFFF84BE]"
+    },
+    {
+      "pc": "0x038FBA",
+      "function": "sub_38F62",
+      "access": "read byte",
+      "expression": "U8[FFFF84BE]"
+    },
+    {
+      "pc": "0x07C1C4",
+      "function": "sub_7C136",
+      "access": "read byte",
+      "expression": "U8[FFFF84BE]"
+    }
+  ],
+  "writer_status": {
+    "indexed_direct_writes_at_ffff84be": 0,
+    "index_rows_are_reads_only": true,
+    "limitations": [
+      "WO65118 states computed pointers, pointer tables, block-copy and movca.l transport are not modeled.",
+      "The WO65118 index omits the independently verified listing read at 0x091110, so its coverage must not be treated as exhaustive.",
+      "Zero indexed direct writes is not proof that no indirect, copied, initialized, or external producer exists."
+    ],
+    "disposition": "UPSTREAM_WRITER_UNRESOLVED"
+  },
+  "physical_semantics": {
+    "voltage_hypothesis": "UNCONFIRMED",
+    "coolant_temperature_hypothesis": "UNCONFIRMED",
+    "sensor_origin": "UNRESOLVED",
+    "physical_units": "UNRESOLVED",
+    "target_semantic_promotion": "NONE"
+  },
+  "donor_comparison": {
+    "m4r_symbol": "Ctp_sta_off_ofs",
+    "m4r_axis_symbol": "Ctb_sta_tco",
+    "relationship": "M4R MR20DE/MR18DE family donor candidate",
+    "disposition": "DONOR_SEMANTIC_CANDIDATE_ONLY; no EL19A coolant-axis, RPM-scaling, or symbol promotion"
+  },
+  "sources": {
+    "pinned_listing": "EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst",
+    "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+    "ram_xref": "EVIDENCE/WO65118_ram_byte_bit_xref.tsv",
+    "ram_xref_sha1": "cd1f176c6f6ffb33aef531c22b75ee67bfd4e6a4",
+    "related_reports": [
+      "CONTROL/WO64902.md",
+      "CONTROL/WO65056.md",
+      "CONTROL/WO65173.md",
+      "CONTROL/WO65245.md",
+      "CONTROL/WO65263.md"
+    ]
+  },
+  "safety_boundary": "No XML, target scaling, target labels, or semantic assignments changed."
+}

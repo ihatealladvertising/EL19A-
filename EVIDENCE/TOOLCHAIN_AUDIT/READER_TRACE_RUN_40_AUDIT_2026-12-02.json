@@ -1,0 +1,206 @@
+{
+  "schema": "reader-trace-production-run-audit-v1",
+  "run": {
+    "id": 46788215826,
+    "number": 40,
+    "name": "Reader Trace Production Static-Flow Export (0F10E + 10F8A)",
+    "url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/46788215826",
+    "workflow_path": ".github/workflows/reader-trace-static-flow-production.yml",
+    "event": "push",
+    "branch": "main",
+    "head_sha": "376b981da617c825435ddfdf35b9a18ff789775e",
+    "checkout_commit_from_job_log": "b8a594ea514ff44cadb5342986c68b1eac6e22ed",
+    "conclusion": "success",
+    "job_id": 143143611802,
+    "artifact_id": 15559254700,
+    "artifact_name": "el19a-production-static-flow-0f10e-10f8a",
+    "artifact_zip_bytes": 15786,
+    "artifact_zip_sha256": "57e9bcb0f99c031475916429fe3e85cd626acfe7439a4a1754270c7cdabe40db"
+  },
+  "environment": {
+    "runner": "ubuntu-latest",
+    "python": "3.11",
+    "tool": "tools/export_reader_trace_static_flow.py",
+    "tracker": "tools/build_static_indices.py",
+    "adapter": "tools/reader_trace_static_flow_adapter.py"
+  },
+  "input": {
+    "rom_path": "VERSA f501.bin",
+    "rom_bytes": 1048576,
+    "rom_md5": "46991697c502052752a2cabcb84c9e27",
+    "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "listing_archive": "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip",
+    "listing_archive_sha256": "8f88f711a585afd56d0541f56c4bc6bb0a4c57a0d58016258fde5c2f1916cc42",
+    "listing_member": "EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS(1).lst",
+    "listing_member_bytes": 27045080,
+    "listing_member_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+    "catalogue": "CALIBRATIONS/discovered_tables_catalog.csv",
+    "catalogue_bytes": 38180,
+    "catalogue_sha256": "022042cf53d014a1dc71cf08632fa46d2161ac37574ede2f5f63f497a8327c70"
+  },
+  "outputs": {
+    "archive_members": 6,
+    "targets": [
+      {
+        "target": "0x0F10E",
+        "target_ea": 61710,
+        "target_payload_sha256": "366fa16acec8b8645e5fa4c3462601f7060e369b2a0bc7cc030f74b113003605",
+        "target_byte_extent": 16,
+        "dimensions": [
+          16,
+          1
+        ],
+        "storage_type": "uint8",
+        "status": "PASS",
+        "per_call_rows": 1,
+        "matching_call_count": 1,
+        "selected_call_pc": "0x85B2E",
+        "helper": "sub_22E10",
+        "query_origin": "r5<-FFFF84B8",
+        "write_destinations": [
+          "0xFFFF29F6",
+          "0xFFFF37AE"
+        ],
+        "graph_nodes": 30,
+        "graph_edges": 31,
+        "unresolved_boundaries": 5,
+        "warning_count": 1,
+        "warning": "implicit-grid endpoint conflict: reported 224, derived 240; retain unresolved",
+        "catalogue_target_row_present": false,
+        "tracker_seed": "explicit_address_only_seed_from_WO70043; no geometry or semantic metadata fabricated",
+        "graph_status": "source_reported_complete_through_first_consumer",
+        "independent_listing_redecode": false,
+        "semantic_promotion": false,
+        "provisional_name": "Cranking Fuel Value vs Coolant",
+        "donor_hypothesis": "mTSTNGTM",
+        "physical_identity": "unresolved"
+      },
+      {
+        "target": "0x10F8A",
+        "target_ea": 69514,
+        "target_payload_sha256": "55319d90b8e00136a477ced1c9d40b5d9a46ca983c941f38178cea4761dfed1b",
+        "target_byte_extent": 64,
+        "dimensions": [
+          32,
+          1
+        ],
+        "storage_type": "uint16",
+        "status": "PASS",
+        "per_call_rows": 5,
+        "matching_call_count": 1,
+        "selected_call_pc": "0x648D8",
+        "helper": "sub_22FAC",
+        "query_inputs_at_selected_call": [],
+        "selected_call_destinations": [
+          "0xFFFF170C"
+        ],
+        "graph_nodes": 20,
+        "graph_edges": 19,
+        "unresolved_boundaries": 2,
+        "resolved_boundaries": 1,
+        "warning_count": 0,
+        "catalogue_target_row_present": true,
+        "call_site_validation": true,
+        "listing_rom_byte_concordant": true,
+        "independent_listing_redecode": false,
+        "semantic_promotion": false,
+        "provisional_name": "32-point UWORD bidirectional transfer pair",
+        "donor_hypothesis": "EE310 exact payload twin at 0x0A912; byte identity only",
+        "physical_identity": "unresolved"
+      }
+    ],
+    "manifests": [
+      {
+        "target": "0x0F10E",
+        "path": "EVIDENCE/READER_TRACE_V0_1/EL19A_F501_0F10E_static_flow_manifest.json",
+        "bytes": 3355,
+        "sha256": "dd14032436da9de5d8bfcdc853de2bd912d24b64dfe1977fecd1ac0d89365af4"
+      },
+      {
+        "target": "0x10F8A",
+        "path": "EVIDENCE/READER_TRACE_V0_1/EL19A_F501_10F8A_static_flow_manifest.json",
+        "bytes": 3085,
+        "sha256": "6f32443550ba55908b0467264fcf0793b5d67ede22dba619d6fdee98f038b679"
+      }
+    ],
+    "per_call": [
+      {
+        "target": "0x0F10E",
+        "path": "EVIDENCE/READER_TRACE_V0_1/EL19A_F501_0F10E_static_flow_calls.json",
+        "bytes": 1045,
+        "sha256": "d50e2cc991f326fb987ac720d15953bbd85692826ac1225c3134d261f37ca463"
+      },
+      {
+        "target": "0x10F8A",
+        "path": "EVIDENCE/READER_TRACE_V0_1/EL19A_F501_10F8A_static_flow_calls.json",
+        "bytes": 2242,
+        "sha256": "10ec51a93ba5ab6892cf4373cf5e0c42959e34e32da62a48e528b9a16630e76c"
+      }
+    ],
+    "enriched_graphs": [
+      {
+        "target": "0x0F10E",
+        "path": "EVIDENCE/READER_TRACE_V0_1/EL19A_F501_0F10E.reader_trace.production_enriched.json",
+        "bytes": 31505,
+        "sha256": "ba2d59170bd80cfe90b5fa7ea630d56b6c584959e72f9f117cb71a6ecfdd7d92",
+        "nodes": 30,
+        "edges": 31
+      },
+      {
+        "target": "0x10F8A",
+        "path": "EVIDENCE/READER_TRACE_V0_1/EL19A_F501_10F8A.reader_trace.production_enriched.json",
+        "bytes": 24575,
+        "sha256": "605dcbd34b127bc9c1c23384f77f9b9a717cf0420d0ae556083d7f0384fc3e6f",
+        "nodes": 20,
+        "edges": 19
+      }
+    ]
+  },
+  "run_disposition": {
+    "outputs_uploaded_as_artifact": true,
+    "workflow_reported_unchanged_outputs_no_publication_commit": true,
+    "all_six_expected_files_present_on_main": true,
+    "remote_readback": [
+      {
+        "path": "EVIDENCE/READER_TRACE_V0_1/EL19A_F501_0F10E_static_flow_calls.json",
+        "git_blob_sha1": "d430f1002f6748647920549d6fe940112ca46ffa",
+        "chars": 1045
+      },
+      {
+        "path": "EVIDENCE/READER_TRACE_V0_1/EL19A_F501_0F10E_static_flow_manifest.json",
+        "git_blob_sha1": "6716495cf744d2de7cd014d97177db3ab11063ea",
+        "chars": 3355
+      },
+      {
+        "path": "EVIDENCE/READER_TRACE_V0_1/EL19A_F501_0F10E.reader_trace.production_enriched.json",
+        "git_blob_sha1": "8a9e7c1683d61ca0ab2559578631d9d71ecb8f8a",
+        "chars": 31505
+      },
+      {
+        "path": "EVIDENCE/READER_TRACE_V0_1/EL19A_F501_10F8A_static_flow_calls.json",
+        "git_blob_sha1": "d5377d1610a3b2e3453cc306f68f766c180d1917",
+        "chars": 2242
+      },
+      {
+        "path": "EVIDENCE/READER_TRACE_V0_1/EL19A_F501_10F8A_static_flow_manifest.json",
+        "git_blob_sha1": "c9d4f66f8fe8cf0868f5107fd4601322fe80d8fa",
+        "chars": 3085
+      },
+      {
+        "path": "EVIDENCE/READER_TRACE_V0_1/EL19A_F501_10F8A.reader_trace.production_enriched.json",
+        "git_blob_sha1": "16cff444bc3bace3b2bfc478e6bf0e0ed965ebf3",
+        "chars": 24575
+      }
+    ]
+  },
+  "analysis_boundaries": [
+    "The exporter reuses tools/build_static_indices.py static tracker; no independent instruction decode was performed.",
+    "0x0F10E call is linked from earlier closed WO70013 evidence; this production pass did not independently re-decode the Stage-16 LST call site.",
+    "0x0F10E endpoint wording conflict (224 vs arithmetic 240) remains explicitly unresolved; it is not safe to promote the implicit-grid endpoint.",
+    "0x0F10E catalogue row is absent; the workflow seeds the explicit address only and does not fabricate geometry/semantics.",
+    "0x10F8A call-site PC 0x648D8 has exact listing CODE row and ROM-byte-concordance validation, but the broader source says independent redecode=false.",
+    "0x10F8A selected call q_inputs is empty; other matching per-call rows have q_inputs and destinations. Preserve per-call variation.",
+    "Both graphs retain unresolved physical-function/unit boundaries; semantic promotion false.",
+    "This run covers one 1MiB VERSA ROM and two explicit target addresses only; no donor ROM or full corpus execution."
+  ]
+}

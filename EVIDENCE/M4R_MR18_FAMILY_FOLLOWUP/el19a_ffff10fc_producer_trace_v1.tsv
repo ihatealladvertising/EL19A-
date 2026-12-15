@@ -1,0 +1,25 @@
+ID	KIND	PC	OPCODE_BYTES	SOURCE_OR_BASE	EXPRESSION_OR_OPERATION	DESTINATION	WIDTH_BITS	CONDITION_OR_ROLE	STATUS
+E01	effective_address	0x65088-0x6508E	D1 34 E0 A8 E2 00 60 0C	R1=FFFF1054; R0=0xA8	R1+R0=FFFF10FC	effective address	16	base/index setup for exceptional writer	PROVEN_ROM_BYTES
+E02	read	0x650D2	0D 1D	U16[FFFF1054+0xA8]	read previous state	R13 / S	16	zero-extended at 0x650D6	PROVEN_ROM_BYTES
+E03	input	0x65036	C5 6F	U16[FFFF9858+0xDE]	read FFFF9936	R2	16	signed cmp/pz; negative replaced with 0xFFFF	PROVEN_ROM_BYTES
+E04	input	0x65040	C5 6D	U16[FFFF9858+0xDA]	read FFFF9932	R0 then R5	16	signed cmp/pz; negative replaced with 0xFFFF	PROVEN_ROM_BYTES
+E05	selector	0x65052-0x65076	84 E1 C9 40 20 08 8D 0C 66 03 65 5D 60 23 C8 80 8D 03 67 53 60 43 C1 68 65 43 60 E0 C8 01 89 00 64 73	U8[FFFF1E64]; U8[FFFF1E63]	when 1E64.bit6 set: bit7 chooses R5 source; 1E63.bit0 chooses R4 source; saved original R5 in R7	R4,R5	16	bit6 clear skips replacements; common min follows	PROVEN_CONTROL_FLOW
+E06	arithmetic	0x65076-0x6507C	65 5D 35 47 8B 00 65 43	R4,R5	C=min_u16(R5,R4)	candidate C	16	both operands were normalized from 9932/9936	PROVEN_CONTROL_FLOW
+E07	candidate_override	0x65094-0x650A4	96 50 60 60 C8 08 8B 03 96 4D 60 60 C8 80 89 00 E5 00	U8[FFFF860D]; U8[FFFF8602]	C=0xFFFF if 860D.bit3 OR 8602.bit7	candidate C	16	8602.bit7 tested only if 860D.bit3 clear	PROVEN_CONTROL_FLOW
+E08	special_sentinel_condition	0x6507E-0x65092	26 68 8B 08 84 E9 C8 80 8B 05 D1 34 E0 A8 E2 00 60 0C A0 4B 01 25	U8[FFFF1E64].bit6; U8[FFFF1E6C].bit7	if bit6==0 AND 1E6C.bit7==0 then write 0xFFFF and branch to final output	U16[FFFF10FC]	16	store at 65092 is branch delay-slot instruction	PROVEN_CONTROL_FLOW
+E09	hold_gate	0x650A6-0x650AC	96 49 60 60 C8 80 89 34	U8[FFFF864A].bit7	if bit7==0 branch to post-update read without a write	S'=S	16	if set then update path continues	PROVEN_CONTROL_FLOW
+E10	threshold_default	0x650AE-0x650B0	D6 2C 6E 61	U16[ROM 0x91A8]	T=0x0088 (136)	R14 / T	16	default threshold	PROVEN_ROM_BYTES
+E11	threshold_alternate	0x650B2-0x650CA	D6 2C 84 63 C8 10 8B 06 84 65 C8 80 8F 03 62 03 60 23 C8 40 89 01 D6 27 6E 61	U8[FFFF3617].bit4; U8[FFFF3619].bit7/.bit6; U16[ROM 0x91AA]	T=0x002D (45) if any selector bit is set	R14 / T	16	otherwise retain 0x0088	PROVEN_CONTROL_FLOW_AND_ROM_BYTES
+E12	comparison	0x650D4-0x650E2	65 5D 6D DD 35 D3 8B 11 D6 23 84 67 C8 08 8B 0D	candidate C; S; U8[FFFF362F].bit3	increase iff C>=S AND 362F.bit3==0; otherwise decrease	path selector	16	both words zero-extended before comparison	PROVEN_CONTROL_FLOW
+E13	increase_step	0x650E4-0x650EA	D6 22 62 D3 6E ED	ROM[0x8464]	U8[0x8464]=0x04	R7 / delta	8	growth increment	PROVEN_ROM_BYTES
+E14	increase_arithmetic	0x650EC-0x650FE	67 60 67 7C 32 7C 32 E7 89 01 3D 7C 6E D3 E0 A8 60 0C A0 0C 01 E5	S; delta; T	S'=min_u16(S+4,T)	R14 -> U16[FFFF10FC]	16	write at 650FE is delay slot of branch at 650FC	PROVEN_CONTROL_FLOW
+E15	decrease_step	0x65100-0x65104	D3 1B 84 31 64 0C	ROM[0x8465]	U8[0x8465]=0x04	R4 / delta	8	decrement step	PROVEN_ROM_BYTES
+E16	decrease_arithmetic	0x65106-0x65116	3D 43 89 01 A0 02 E6 00 3D 48 66 D3 E0 A8 60 0C 01 65	S; delta	S'=(S>=4 ? S-4 : 0xFFFF)	R6 -> U16[FFFF10FC]	16	underflow produces sentinel, not zero	PROVEN_CONTROL_FLOW
+E17	writer	0x65092	01 25	R2=0xFFFF	U16[FFFF10FC]=0xFFFF	FFFF10FC	16	exceptional sentinel branch	PROVEN_ROM_BYTES
+E18	writer	0x650FE	01 E5	R14	U16[FFFF10FC]=R14	FFFF10FC	16	growth-to-threshold branch	PROVEN_ROM_BYTES
+E19	writer	0x65116	01 65	R6	U16[FFFF10FC]=R6	FFFF10FC	16	decrease/underflow branch	PROVEN_ROM_BYTES
+E20	post_update_read	0x6511E	04 1D	U16[FFFF1054+0xA8]	read post-update/held S'	R4	16	zero-extended at 0x65122	PROVEN_ROM_BYTES
+E21	consumer_min	0x65120-0x6512C	65 5D 64 4D 35 47 8B 00 65 43 60 53 C1 00	candidate C; post-update S'	C_out=min_u16(C,S'); store at FFFF9858	FFFF9858	16	exceptional branch bypasses min after setting state to FFFF	PROVEN_CONTROL_FLOW
+E22	call_context	0x64CDA	B1 A7	loc_64CC4 (pointer-table entry at 0x217C8)	direct BSR sub_6502C; preceded by sub_64CEE/sub_64E18; followed by sub_65174/sub_652FE/sub_65376	sub_6502C	n/a	cadence/scheduling not proven	PROVEN_STATIC_REFERENCE
+E23	corrected_false_lead	0xAEE86	09 65	R9=FFFF1054; R0=0x6A8	effective address is FFFF16FC, not FFFF10FC	FFFF16FC	16	local readback at 0xAEF3C opcode 02 9D	PROVEN_ROM_BYTES
+E24	unresolved	n/a	n/a	initial/reset state; upstream 9932/9936 and flag producers; possible writers outside sub_6502C	not expanded by this bounded trace	n/a	n/a	no global uniqueness or physical semantics claim	OPEN_BOUNDARY

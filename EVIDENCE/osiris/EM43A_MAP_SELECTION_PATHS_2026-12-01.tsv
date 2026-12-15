@@ -1,0 +1,17 @@
+Path ID	Category	Address/Range	Type	Description	Reachability	Page References	References To
+PAGE_REF_001	page_reference	0xBE480	code_literal	Page 0 base (0x0C0000) literal in patch code	reachable	0x0C0000	—
+PAGE_REF_002	page_reference	0xBE6C0	code_literal	Page 0 base (0x0C0000) literal in patch code	reachable	0x0C0000	—
+PAGE_REF_003	page_reference	0x0C0800	—	Page 1 base — zero references	unreachable	none	none
+PAGE_REF_004	page_reference	0x0C1000	—	Page 2 base — zero references	unreachable	none	none
+PAGE_REF_005	page_reference	0x0C1800	—	Page 3 base — zero references	unreachable	none	none
+PAGE_REF_006	page_reference	0x0C2000	—	Page 4 base — zero references	unreachable	none	none
+STRIDE_001	stride_value	0x092B0	data_table	0x00000800 occurrence in data table	not_code	n/a	n/a
+STRIDE_002	stride_value	0x0FAEC	data_table	0x00000800 occurrence in data table	not_code	n/a	n/a
+STRIDE_003	stride_value	0x125E4	data_table	0x00000800 occurrence in data table	not_code	n/a	n/a
+INIT_COPY_001	init_path	0x0BE424	code	Init hook copies page 0 (0x800 bytes) flash 0x0C0000 → RAM 0xFFFF6040	reachable	0x0C0000	0xFFFF6040
+VALIDATION_BLOCK_001	candidate_selector	0x007586–0x00763E	code	Validation routine reading config bytes/words, conditional writes	unreachable	none	0x78B8, 0x78BC, 0x78C0, 0x78FC, 0x7900, 0x796C, 0x78F0, 0x7970, 0x7924, 0x7960, 0x78FC, 0x7908, 0x78F4, 0x790C
+VALIDATION_BLOCK_002	candidate_selector	0x007660–0x007722	code	Near-identical validation routine	unreachable	none	0x78B8, 0x78BC, 0x78C0, 0x78FC, 0x7900, 0x7920, 0x7910, 0x7928, 0x7924, 0x7914
+VALIDATION_BLOCK_003	candidate_selector	0x00779E–0x00787C	code	Third validation routine	unreachable	none	0x78F0, 0x7960, 0x78FC, 0x7900, 0x7910, 0x78FC, 0x7908, 0x78F4, 0x790C, 0x7924, 0x792C, 0x78F0, 0x7914, 0x7970, 0x7968, 0x78D0, 0x78E8, 0x7964
+CONFIG_GATE_001	configuration	0x0BE6E4	byte	Static byte in UPRV/OSRS signature record, value 0xFF	not_runtime_flag	n/a	n/a
+CONFIG_GATE_002	configuration	0x0BE6E8	word	Compared with zero-extended RAM byte; branch never taken as stored	not_runtime_gate	n/a	n/a
+FUNC_PTR_TABLE_001	function_pointer	0x2F0C8–0x2F0D4	table	Entries 0x2FB48, 0x2FB6E, 0x2FC04, 0x2FCA4 — none point to page-selection code	not_page_selection	n/a	n/a

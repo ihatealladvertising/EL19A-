@@ -1,0 +1,52 @@
+{
+  "schema": "a2l-function-anchors-v1.1-normalized",
+  "normalization": {
+    "duplicate_anchor_rows_removed": 29,
+    "duplicate_bracket_rows_removed": 58,
+    "duplicate_policy": "Collapse only byte-identical repeated family/group anchor records and byte-identical bracket records keyed by family, group, symbol, address and source A2L hash. A conflicting duplicate aborts. Crosswalk rows are preserved unchanged.",
+    "likely_cause": "The v1 CLI processes every repeated --family value independently. All CF48D records are present twice, while V6 records are not duplicated. The original invocation log is unavailable, so repeated CF48D selection is likely but not proven."
+  },
+  "families": [
+    "CF48D",
+    "V6"
+  ],
+  "anchor_count": 185,
+  "anchor_count_by_family": {
+    "CF48D": 29,
+    "V6": 156
+  },
+  "bracket_row_count": 2502,
+  "bracket_row_count_by_family": {
+    "V6": 2444,
+    "CF48D": 58
+  },
+  "total_symbols": 2502,
+  "nearest_group_correct_count": 263,
+  "nearest_group_accuracy": 0.105116,
+  "name_order_fraction_mean": 0.811091,
+  "insertion_consistent_mean": 0.750243,
+  "heldout_name_order_mean": 0.893016,
+  "crosswalk_rows": 108,
+  "crosswalk_basis_counts": {
+    "EXACT_PAYLOAD_SAME_GEOMETRY_ROM_ONLY": 26,
+    "EXACT_PAYLOAD_SAME_GEOMETRY_SYMBOL": 4,
+    "EXACT_PAYLOAD_SAME_GEOMETRY_TYPED_DONOR_V6": 48,
+    "EXACT_CONSTANT_PAYLOAD_V6_FALSE_FRIEND": 6,
+    "GEOMETRY_ONLY_CONSTANT_FALSE_FRIEND": 24
+  },
+  "source_v1_blob_sha1": {
+    "anchors_jsonl": "26619d4f52348499e55f78170f14739d91d3a706",
+    "brackets_tsv": "36342ab9cd50663207412b750707cbf4b75d469d",
+    "crosswalk_tsv": "a01ea26757ea12e29debaf430a87c45a254ac469",
+    "summary_json": "a3e37fbb04b65a63ee24aeb6aed592094b37fab6"
+  },
+  "input_hashes": {
+    "donor_crosswalk": "1970c777b185b689fd3173b275a1a776d777dad2f36c0705549987ab92cd7b75",
+    "donor_metadata": "6cf3552a51a8dd19c74de65e51dab5928a9786461a14badde9b800f71289220b"
+  },
+  "output_hashes": {
+    "anchors_jsonl": "c4bdb2ae36537c84ec5366a021d7429d51e31a2f24ac17251a4e834223124a1a",
+    "brackets_tsv": "c32ea0272da17fc9b2852a6140edf71503a2a5ad79e670c834a3739fe75da090",
+    "crosswalk_tsv": "2aa00473e8602f2ee1d0a47b77dd69f024934e5d6af9c3e3c449695241d2a448"
+  }
+}

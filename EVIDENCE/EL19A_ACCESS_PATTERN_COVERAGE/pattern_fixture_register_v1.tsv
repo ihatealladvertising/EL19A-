@@ -1,0 +1,29 @@
+fixture_id	pattern_id	polarity	instruction_data_setup	expected_result	invariant
+FX001	AP005	POSITIVE	PC-relative mov.l pool literal to UBYTE at 0x829A-like base, followed by direct compare	scalar provider emits one one-byte candidate with exact EA and compare PC	no donor name or unit is attached
+FX002	AP005	NEGATIVE	same pool literal value appears only in a descriptor pointer assignment with no dereference	no scalar candidate emitted for the descriptor pointer	literal equality alone never creates a calibration object
+FX003	AP006	POSITIVE	16-byte UBYTE pool; row clamp 1..4, column clamp 0..3; mov.b @(r0,r5) at base-4	4x4 extent recovered with one-based rows and zero-based columns	extent comes from index math, not helper geometry
+FX004	AP006	NEGATIVE	row selector 0 and column selector 4 with the same pool	both selectors clamp to in-range elements and no out-of-range read is reported	no synthetic address outside the 16-byte extent
+FX005	AP007	POSITIVE	four contiguous 128-byte signed-word banks; indexed expression r13<<4+2*r4 with 0..7 indices	four separate bank extents and signed payloads retained	shared staging word does not merge banks
+FX006	AP007	NEGATIVE	index 8 or a missing row producer in the same synthetic function	extent recovery fails with explicit unresolved query and no promoted table	no implicit wrap-around to the next bank
+FX007	AP008	POSITIVE	loop with seven UWORD elements, stride 2 and explicit trip count 7	exact 14-byte extent and element width recovered	extent equals trip count times stride
+FX008	AP008	NEGATIVE	loop with computed trip count supplied only by an earlier call	provider emits unresolved loop boundary and no extent	no guessed trip count
+FX009	AP009	POSITIVE	two paired 5x9 byte matrices with distinct payloads and shared selector	both matrices retained as separate objects with a pairing hypothesis	pairing does not merge addresses
+FX010	AP009	NEGATIVE	identical payload in the two matrices with no shared reader	no pairing claim beyond byte equality	payload identity is not structural identity
+FX011	AP010	POSITIVE	11 four-byte slots with sentinels 05 00 00 00 and 01 08 4A 20	44-byte descriptor extent with three disabled slots preserved	disabled slots are not calibration values
+FX012	AP010	NEGATIVE	one slot pointer equal to a valid calibration base	pointer remains typed as descriptor data, not a scalar calibration	no low-bit or value-only promotion
+FX013	AP011	POSITIVE	two branch paths loading distinct pool bases before an indirect call	both bases retained as alternatives tied to their branch PCs	no single winner chosen without dominance evidence
+FX014	AP011	NEGATIVE	computed base derived from RAM FFFF1054 only	no ROM candidate emitted; observation stays unresolved	RAM value never normalized into ROM space
+FX015	AP012	POSITIVE	stack spill of a query byte, call, then reload and GBR-relative table access	query origin is the stack slot with explicit spill PC	taint chain names each instruction
+FX016	AP012	NEGATIVE	first RAM write after the call is unrelated to the result register	store tagged near/heuristic and not taint-proven	proximity is not causality
+FX017	AP013	POSITIVE	ROM byte table copied into a RAM staging block by a bounded loop	ROM source extent and RAM sink domain both recorded	file offset, rom_ea and ram_ea never conflated
+FX018	AP013	NEGATIVE	RAM-only table with no ROM source	no ROM calibration object emitted	RAM staging is not a second ROM placement
+FX019	AP018	POSITIVE	query shifted right 8 then multiplied by 16 with a terminal clamp	transform kinds recorded in order with pinned parameters	donor conversion never fills a parameter
+FX020	AP018	NEGATIVE	unrelated RAM store inside the post-call TTL window	store excluded from result destinations	TTL-window proximity alone is insufficient
+FX021	AP019	POSITIVE	three selector rows with static 0..3 bin index and distinct mode gates	rows classified selector/configuration with index axes	no physical measurement axis asserted
+FX022	AP019	NEGATIVE	four-byte constant row with no selector consumer	row remains unresolved, not a selector	shape resemblance is not selector proof
+FX023	AP020	POSITIVE	fixed-stride record block with header and 16-byte records	record extent and stride recovered and typed diagnostic/monitor	record bytes are not calibration table bytes
+FX024	AP020	NEGATIVE	calibration table with the same stride but a reader-backed lookup call	classified calibration, not diagnostic record	reader evidence overrides stride resemblance
+FX025	AP021	POSITIVE	one-byte scalar with exact scanner span and direct compare	candidate retained in unresolved export with a defined XML representation path	raw scaling only until semantics established
+FX026	AP021	NEGATIVE	A2L-only four-byte row with no exact target span	no scalar object emitted	donor declaration cannot create target extent
+FX027	AP004	POSITIVE	exact target_ea, call_pc and helper_ea agree for a pinned call	observation attached to that one candidate	no fan-out to other calls at the same address
+FX028	AP004	NEGATIVE	call carries r4=FFFF1054 and no target EA	call stays unresolved and no out-of-bounds candidate is created	RAM domain is never treated as ROM space

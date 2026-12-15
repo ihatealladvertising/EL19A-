@@ -1,0 +1,3 @@
+map_address	dimension	query_ram	query_producer	transform_or_lineage	physical_domain	status	evidence
+0x0A342	X	U8[FFFF8534+0x46] = FFFF857A	loc_3719C -> sub_371B2/sub_371DC/sub_3720E/sub_3723C	branch-selected FFFF1860, U16 FFFF8546, optional U16 FFFF1054+0x68; use ROM 0x10A84 or 0x10AA4 via sub_22E7C/sub_231C8; high byte stored FFFF857A; delta stored FFFF8548	UNRESOLVED; do not infer RPM/Load/airflow/etc	TARGET_PRODUCER_TRACED_RAW_QUERY	LST 0x3719C-0x372BA; 0x217E8 routine table
+0x0A552	X	U8[FFFF8534+0x46] = FFFF857A	loc_3719C -> sub_371B2/sub_371DC/sub_3720E/sub_3723C	same shared stateful query producer as 0x0A342	UNRESOLVED; do not infer RPM/Load/airflow/etc	TARGET_PRODUCER_TRACED_RAW_QUERY	LST 0x29194; 0x37CD0; 0x3719C-0x372BA

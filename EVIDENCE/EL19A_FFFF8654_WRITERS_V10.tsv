@@ -1,0 +1,3 @@
+pc	routine	effective_address	width	value	mechanism	ordering	confidence
+0x027F2	sub_275C (called by sub_2AA4)	0xFFFF8500 + 4*index	longword	0x0000264C	indexed loop, index 0..0xE7 inclusive; index 0x55 maps to FFFF8654	Poweron_Reset -> sub_2AA4 -> sub_275C; before sub_2982 TSTR1 start	high
+0x025804+RTS-delay-slot	sub_25804	0xFFFF8654	longword	current U32[FFFF14E0]	address loaded via word_2584A; refreshes on non-early-return branches; suppressed when FFFF1E64+1.bit0 set	after each eligible invocation; first invocation ordering unresolved	high

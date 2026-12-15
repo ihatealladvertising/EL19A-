@@ -1,0 +1,2 @@
+pc_hex	ram_ea_hex	width	mode	transform_kind	transform_op	pc_dest	note
+0x55538	0xFFFF85B2	w	gbr	load	word	0x55538	GBR-relative word read from throttle RAM cell

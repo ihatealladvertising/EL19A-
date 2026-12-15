@@ -1,0 +1,11 @@
+=== SCAN: /tmp/wo90276_b2gyb192/237104ME3E.dat ===
+Size: 1,048,576 B (active end 0x100000) | MD5: 60c4249f6001d737ebc3ed7629ceba8b | SHA256: 83307bfa95e467dd...
+Reset PC: 0xFFFFFFFF | SP: 0xFFFFFFFF (bootblock 0x00000-0x081FF 0xFF-padded / .dat) | CPU: ['SH705828N'] | FIDs: ['14ME3E00', '00014ME3', '5P5P5P5P', '2XHK1Q4D']
+Nissan Struct: FID=2XHK1Q4DP@0x17D2C (SH705828N) | RAMF_ptrs=16
+Checksums: cal16@0x08200=OK(0xF527/0xF527) | main16@0x20000=OK(0x61C8/0x61C8)
+Helpers: 38 ({'3D_IMPL': 2, '3D_AXIS': 18, '2D_IMPL': 9, '2D_AXIS': 9})
+Call sites: 649 total, 642 resolved -> 511 unique tables (14 dual-used as axis, 12 reciprocal-pair endpoints)
+Wrote TSV inventory -> /home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237104ME3E.tables.tsv
+Wrote JSON summary -> /home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237104ME3E.scan.json
+Wrote lossless catalogue (511 candidates) -> /home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237104ME3E.catalogue.json
+Wrote run manifest -> /home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237104ME3E.manifest.json

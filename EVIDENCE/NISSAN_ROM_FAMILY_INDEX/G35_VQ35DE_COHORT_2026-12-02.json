@@ -1,0 +1,10 @@
+{
+  "schema": "nissan-mr18-lineage-cohort-normalized-v1",
+  "date": "2026-12-02",
+  "image_ids": [
+    "ROMIMG:5de214416c9fabd9",
+    "ROMIMG:6c1fd6d397e2fc5e",
+    "ROMIMG:7d73a8d939ee5c7d",
+    "ROMIMG:d52a9d7d0c5e1451"
+  ]
+}

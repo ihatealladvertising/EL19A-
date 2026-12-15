@@ -1,0 +1,2 @@
+target	expected_rule	actual_hits	status	concordance	sample_hits
+0x388AC	exact == 1	1	PASS	141/141	0x4042C(sub_403D8:read)

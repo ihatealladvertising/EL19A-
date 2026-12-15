@@ -1,0 +1,246 @@
+{
+  "schema": "el19a.ram_state_provenance",
+  "schema_version": "1.0.0",
+  "trace_id": "EL19A_FFFF10FC_PRODUCER_TRACE_V1",
+  "status": "COMPLETE_RECORD_ONLY",
+  "trace_date": "2026-12-04",
+  "target": {
+    "address": "0xFFFF10FC",
+    "width_bits": 16,
+    "access_type": "UWORD",
+    "update_model": "retained_state_with_conditional_increment_decrement_and_sentinel",
+    "physical_meaning": null,
+    "units": null
+  },
+  "source_pins": {
+    "repository": "ihatealladvertising/EL19A-",
+    "source_ref": "main",
+    "target_rom": {
+      "path": "VERSA f501.bin",
+      "size_bytes": 1048576,
+      "md5": "46991697c502052752a2cabcb84c9e27",
+      "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+    },
+    "annotated_listing": {
+      "filename": "EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst",
+      "size_bytes": 27045080,
+      "md5": "99635224d16ab7705445e27bf233e549",
+      "sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549"
+    },
+    "validation": {
+      "rom_and_listing_independently_materialized": true,
+      "compare_address_start": "0x0006502C",
+      "compare_address_end_exclusive": "0x0006513E",
+      "listing_emitted_byte_mismatches": 0,
+      "raw_rom_bytes_checked": true
+    },
+    "prior_false_lead": {
+      "work_order": "CONTROL/WO65341.md",
+      "section": "3.3",
+      "blob_sha": "8c24442fbc4048305242ffd8e272f0499a396630",
+      "incorrect_claimed_target": "0xFFFF10FC",
+      "corrected_effective_address": "0xFFFF16FC",
+      "writer_pc": "0x000AEE86",
+      "readback_pc": "0x000AEF3C",
+      "base_register": "R9=0xFFFF1054",
+      "index_register": "R0=0x000006A8",
+      "correction": "0xFFFF1054 + 0x6A8 = 0xFFFF16FC; local readback at 0xAEF3C confirms same effective address"
+    }
+  },
+  "routine": {
+    "name": "sub_6502C",
+    "entry_pc": "0x0006502C",
+    "base_register": "GBR=0xFFFF9858",
+    "direct_callsite": {
+      "pc": "0x00064CDA",
+      "opcode_bytes": "B1 A7",
+      "enclosing_entry": "loc_64CC4",
+      "pointer_table_entry_pc": "0x000217C8",
+      "pointer_table_value": "0x00064CC4",
+      "preceding_calls": [
+        "sub_64CEE",
+        "sub_64E18"
+      ],
+      "following_calls": [
+        "sub_65174",
+        "sub_652FE",
+        "sub_65376"
+      ],
+      "schedule_or_cadence_proven": false
+    }
+  },
+  "effective_address": {
+    "base_register": "R1=0xFFFF1054",
+    "index_register": "R0=0x000000A8",
+    "calculation": "0xFFFF1054 + 0x000000A8 = 0xFFFF10FC",
+    "indexed_word_access_is_unscaled": true,
+    "read_sites": [
+      {
+        "pc": "0x000650D2",
+        "opcode_bytes": "0D 1D",
+        "operation": "mov.w @(R0,R1),R13",
+        "role": "old_state"
+      },
+      {
+        "pc": "0x0006511E",
+        "opcode_bytes": "04 1D",
+        "operation": "mov.w @(R0,R1),R4",
+        "role": "post_update_state"
+      }
+    ],
+    "writer_sites": [
+      {
+        "pc": "0x00065092",
+        "opcode_bytes": "01 25",
+        "operation": "mov.w R2,@(R0,R1)",
+        "width_bits": 16,
+        "value": "0xFFFF",
+        "path": "exceptional_sentinel",
+        "branch_delay_slot_of": "0x00065090"
+      },
+      {
+        "pc": "0x000650FE",
+        "opcode_bytes": "01 E5",
+        "operation": "mov.w R14,@(R0,R1)",
+        "width_bits": 16,
+        "value": "R14",
+        "path": "increase_to_threshold",
+        "branch_delay_slot_of": "0x000650FC"
+      },
+      {
+        "pc": "0x00065116",
+        "opcode_bytes": "01 65",
+        "operation": "mov.w R6,@(R0,R1)",
+        "width_bits": 16,
+        "value": "R6",
+        "path": "decrease_or_underflow"
+      }
+    ]
+  },
+  "candidate_inputs": {
+    "base": "GBR=0xFFFF9858",
+    "words": [
+      {
+        "address": "0xFFFF9936",
+        "read_pc": "0x00065036",
+        "gbr_offset": "0xDE",
+        "raw_signed_test": "cmp/pz",
+        "negative_replacement": "0xFFFF",
+        "initial_register": "R2"
+      },
+      {
+        "address": "0xFFFF9932",
+        "read_pc": "0x00065040",
+        "gbr_offset": "0xDA",
+        "raw_signed_test": "cmp/pz",
+        "negative_replacement": "0xFFFF",
+        "initial_register": "R5"
+      }
+    ],
+    "selector": {
+      "condition": "U8[0xFFFF1E64].bit6 == 1",
+      "saved_initial_9932_register": "R7",
+      "rule_a": "if U8[0xFFFF1E64].bit7 == 1 then R5=normalized(FFFF9936); otherwise R5 remains normalized(FFFF9932)",
+      "rule_b": "if U8[0xFFFF1E63].bit0 == 1 then R4=normalized(FFFF9932); otherwise R4 remains normalized(FFFF9936)",
+      "common_candidate": "C=min_u16(R5,R4)",
+      "if_bit6_clear": "no selector replacement; C=min_u16(normalized(FFFF9932),normalized(FFFF9936))"
+    },
+    "force_candidate_sentinel": {
+      "condition": "U8[0xFFFF860D].bit3 == 1 OR U8[0xFFFF8602].bit7 == 1",
+      "evaluation_note": "FFFF8602.bit7 is tested only when FFFF860D.bit3 is clear",
+      "result": "C=0xFFFF"
+    },
+    "intermediate_candidate_store": "U16[0xFFFF9928]"
+  },
+  "state_logic": {
+    "state_variable": "S=U16[0xFFFF10FC]",
+    "exceptional_sentinel": {
+      "condition": "U8[0xFFFF1E64].bit6 == 0 AND U8[0xFFFF1E6C].bit7 == 0",
+      "writer_pc": "0x00065092",
+      "value": "0xFFFF",
+      "bypasses_post_update_read_and_min": true
+    },
+    "update_gate": {
+      "address": "0xFFFF864A",
+      "bit": 7,
+      "clear": "hold previous S; branch to 0x65118 without a write",
+      "set": "enter threshold and increase/decrease selection"
+    },
+    "thresholds": {
+      "default": {
+        "rom_address": "0x000091A8",
+        "raw_u16": "0x0088",
+        "decimal": 136
+      },
+      "alternate": {
+        "rom_address": "0x000091AA",
+        "raw_u16": "0x002D",
+        "decimal": 45,
+        "selected_if_any": [
+          "U8[0xFFFF3617].bit4 == 1",
+          "U8[0xFFFF3619].bit7 == 1",
+          "U8[0xFFFF3619].bit6 == 1"
+        ]
+      }
+    },
+    "comparison": {
+      "candidate": "C",
+      "previous_state": "S",
+      "unsigned": true,
+      "pc": "0x000650D8",
+      "increase_only_when": "C >= S AND U8[0xFFFF362F].bit3 == 0",
+      "decrease_when": "C < S OR U8[0xFFFF362F].bit3 == 1"
+    },
+    "increase": {
+      "step_rom_address": "0x00008464",
+      "step_raw_u8": "0x04",
+      "equation": "S'=min_u16(S+4,T)",
+      "writer_pc": "0x000650FE",
+      "opcode_bytes": "01 E5"
+    },
+    "decrease": {
+      "step_rom_address": "0x00008465",
+      "step_raw_u8": "0x04",
+      "equation": "S'=(S>=4 ? S-4 : 0xFFFF)",
+      "writer_pc": "0x00065116",
+      "opcode_bytes": "01 65",
+      "underflow_is_zero": false
+    },
+    "hold": {
+      "condition": "U8[0xFFFF864A].bit7 == 0",
+      "equation": "S'=S",
+      "explicit_store": false
+    }
+  },
+  "consumer": {
+    "post_update_read_pc": "0x0006511E",
+    "output_pc": "0x0006512C",
+    "output_address": "0xFFFF9858",
+    "equation": "C_out=min_u16(C,U16[0xFFFF10FC])",
+    "exceptional_path_note": "The sentinel branch writes 0xFFFF then bypasses the explicit min; min(C,0xFFFF) would leave C unchanged."
+  },
+  "boundaries": {
+    "unresolved": [
+      "upstream producers and refresh logic for FFFF9932 and FFFF9936",
+      "upstream producers and timing of status bytes used by the selector/update logic",
+      "initial/reset value of FFFF10FC",
+      "possible writers outside sub_6502C",
+      "physical meaning, units and control-system semantics of FFFF10FC and ROM thresholds",
+      "runtime cadence and scheduling of loc_64CC4"
+    ],
+    "global_writer_uniqueness_claimed": false,
+    "donor_or_calibration_semantics_assigned": false
+  },
+  "change_control": {
+    "report_only": true,
+    "findings_change": false,
+    "rom_modified": false,
+    "listing_modified": false,
+    "calibration_xml_modified": false,
+    "calibration_inventory_modified": false,
+    "workbook_modified": false,
+    "donor_a2l_modified": false,
+    "shared_query_crosswalk_modified": false,
+    "work_order": "CONTROL/WO90040.md"
+  }
+}

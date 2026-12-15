@@ -1,0 +1,7 @@
+map_address	reader_pc	helper	query_source	axis_vectors_or_inputs	first_result_or_slot	later_consumer_path	disposition
+0x11FC4	0x6978E	prior V16 reader helper	prior call context	prior vector/query pair	FFFF1054+0x732	sub_6A0D4; +0xB4C / +0x710 / +0x718 state path	SEPARATE_READER_A; RAW_UWORD
+0x11FC4	0x6A6F2	sub_230E8	U16[FFFF1860+0x10C]	0x128AE / 0x129EE	FFFF1054+0x73C	sub_704D0 -> FFFF2150+0xB2E; sub_82D82 -> FFFF2150+0x2D4 / sub_71F74 gate	SEPARATE_READER_B; RAW_UWORD; DO_NOT_INHERIT_CD56
+0x0C756 / 0x0C956	0x6BB24 / 0x6BB40	sub_22D30	shared FFFF84D4-based query	context vectors 0x0FCBC / 0x0FCDC	FFFF1054+0x51C / +0x51E	sub_6BB9C -> +0x516; sub_6A9E8 / sub_6A8C0 / sub_6B036 / sub_6B058 -> +0x524/+0x526/+0x604	STATE_BLEND_FOLLOWTHROUGH
+0x119C4 / 0x11BC4	0x69CC4 / 0x69CA8	sub_230B0	prior caller query contract	vectors 0x1298E / 0x129AE	FFFF1054+0x716 / +0x714	sub_69D1C -> +0x70E; sub_6A282 -> +0x71A	STATE_BLEND_FOLLOWTHROUGH
+0x121C4 / 0x123C4	0x67DCA / 0x67DE8	sub_230B0	prior caller query contract	vectors 0x12E18 / 0x128DE	FFFF1054+0x6DE / +0x6E0	blend with +0x538 -> FFFF1028; sub_41194 -> FFFF2150+0x5F2; sub_411FC -> FFFF10CA; sub_4122C -> FFFF1860+0x48/+0x4A	STATE_CHAIN_FOLLOWTHROUGH
+0x0B012 / 0x0B112 / 0x0B212	0x77CC8 / 0x77CE2 / 0x77CAA	sub_22DA8	highbyte(U16 FFFF8494) / U8 FFFF85A4	X=0x0E0E2 / Y=0x0E0BE	FFFF2871 alternatives / FFFF2870 separate	B-family coefficient and qualification chains	NO_PHYSICAL_SPARK_SINK
