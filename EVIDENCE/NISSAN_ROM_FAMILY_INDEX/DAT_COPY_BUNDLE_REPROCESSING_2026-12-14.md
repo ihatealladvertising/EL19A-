@@ -2,12 +2,12 @@
 
 - Archive: dat - Copy.zip; bytes 15876909; SHA-256 11499e5e823f77bca2c5b92dc71c627197fe753868f7ebdb112bc6d5d6d075f0; Git blob 2fbeb2935a7b0fc82fa4ce887fb8ddd623dd4b75.
 - Members: 19; raw ZIP integrity: testzip() passed; all raw-member CRC32/SHA-256 checks passed. Current decoded outputs were compared against the existing index; mismatches: 17.
-- Scanner revision: base commit b138458bd23ab0e6382e6a5bef8996bc56aaab54; source pins {"tools/nissan_sh705x_workbench.py": "c1369f6f1a3ad3ac87fd17f6d3764270f11fa055167fafb2f732e283e2cd9d84", "tools/sh7058_cross_rom_scanner.py": "40d4c8ecae964a794eda958a63d7a85dddda4a0e24096c1c1f95bafb299f5b39", "tools/sh705x_rom_loader.py": "70497b9607e476e3b3d7978bc0a56468311e6336cee2607393d2ea9b34a64d4c"}.
+- Scanner revision: base commit 11f528127197d5ee979516a41b48779024ea28e2; source pins {"tools/nissan_sh705x_workbench.py": "c1369f6f1a3ad3ac87fd17f6d3764270f11fa055167fafb2f732e283e2cd9d84", "tools/sh7058_cross_rom_scanner.py": "40d4c8ecae964a794eda958a63d7a85dddda4a0e24096c1c1f95bafb299f5b39", "tools/sh705x_rom_loader.py": "70497b9607e476e3b3d7978bc0a56468311e6336cee2607393d2ea9b34a64d4c"}.
 - New scans: 17/18; exact BB69B reuse: 1; unsupported format members 1; scanner/decode failures 0.
 
 ## Member results
 
-| Member | Decoded bytes | Legacy hash | Current hash | Identity vs legacy | Legacy image ID | Current image ID | Scan status | CPU | FID tags | Helpers | Calls | Resolved | Tables |
+| Member | Decoded bytes | Index hash | Current hash | Identity | Indexed ID | Candidate ID | Status | CPU | FID | Helpers | Calls | Resolved | Tables |
 |---|---:|---|---|---|---|---|---|---|---|---:|---:|---:|---:|
 | 237101FK7C.dat | 1048576 | 4bc9906cbd02 | 0fe6450df899 | MISMATCH | ROMIMG:4bc9906cbd02d4b0 | ROMIMG:0fe6450df899e27b | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["11FK7C00", "00011FK7", "01222UD9", "1TRKHLTN"] | 37 | 610 | 604 | 485 |
 | 237109AH0E.dat | 1048576 | 9b23e08c4dbb | 3379326c7845 | MISMATCH | ROMIMG:9b23e08c4dbb4ef3 | ROMIMG:3379326c7845f7b7 | SCANNED_DECODED_HASH_MISMATCH | ["SH705828N"] | ["19AH0E00", "00019AH0", "2TRKHB4N"] | 37 | 611 | 605 | 484 |
@@ -31,13 +31,17 @@
 
 ## Application provenance — 237101FK7C
 
-The application association is not inferred from binary bytes or the 23710 filename suffix. The original identifier link maps legacy image ROMIMG:4bc9906cbd02d4b0 to UPREV code 1FK7C by ecu_part_number_23710_prefix, with status EXACT_CATALOGUE_CODE_VIA_ECU_PART_NUMBER and confidence HIGH_FOR_ECU_PART_NUMBER. The master-code index maps 1FK7C to Cube / Nissan / 2009 / MR18DE / AT at source line 570 of EVIDENCE/master rom table/uprev ecus.txt. After the current decoder produced a distinct hash, an additive link was added for current image ROMIMG:0fe6450df899e27b with the same link basis and confidence. The original image and link remain intact; the new association is explicitly tied to the same raw member identity.
+The application association is not inferred from binary bytes or the 23710 filename suffix. The original link maps legacy image ROMIMG:4bc9906cbd02d4b0 to UPREV code 1FK7C by ecu_part_number_23710_prefix, with status EXACT_CATALOGUE_CODE_VIA_ECU_PART_NUMBER and confidence HIGH_FOR_ECU_PART_NUMBER. The master-code index maps 1FK7C to Cube / Nissan / 2009 / MR18DE / AT at source line 570 of EVIDENCE/master rom table/uprev ecus.txt. The additive index delta adds the same link basis and confidence for current image ROMIMG:0fe6450df899e27b; the legacy image and link remain intact.
 
 ## Decoded identity mismatches
 
-A mismatch means the raw archive member still matches its container SHA-256, but the current loader output differs from the decoded SHA/size inherited from the existing image index. This is explained by decoder chronology: the source index was last built on 2026-12-02 (commit ec94e59ae476), while the modern per-file-key Hitachi ECM-CAN decoder was added and validated on 2026-12-11 (commits 088c94eb0558, 9ceb6e97a9fc and 6c41021f4ad3). The 2026-12-11 decoder changes post-date the source-index hashes, which the 2026-12-12 identity ledger inherited rather than recomputing. Both hashes are preserved. The 17 current-decoder hashes are distinct from the legacy decoded hashes and have been added as 17 new image IDs; 18 current scan-source records, 17 structural profiles and 3 identifier links were added. No legacy image/source row or link was overwritten. Current hashes for 9AH3E and 9SA1A also match the decoded identities already used by the MR18/MR20 linked CFG context (c10df3d2… and e17fe464…).
+A mismatch means the raw archive member still matches its container SHA-256, but the current loader output differs from the decoded SHA/size inherited from the existing image index. This is explained by decoder chronology: the source index was last built on 2026-12-02 (commit ec94e59ae476), while the modern per-file-key Hitachi ECM-CAN decoder was added and validated on 2026-12-11 (commits 088c94eb0558, 9ceb6e97a9fc and 6c41021f4ad3). The 2026-12-11 decoder changes post-date the source-index hashes, which the 2026-12-12 identity ledger inherited rather than recomputing. Both hashes are preserved. The separate additive index delta adds 17 current image IDs, 18 scan-source rows, 17 structural profiles and 3 identifier links; no legacy row is overwritten. Current hashes for 9AH3E and 9SA1A also match the decoded identities already used by the MR18/MR20 linked CFG context (c10df3d2… and e17fe464…).
 
-## Reset/vector probe limitation\n\nThe current workbench fingerprint reads the generic reset PC/SP from file offsets 0 and 4; its IVT-diversity helper also begins at offset 0. All 17 new scans therefore report `0xFFFFFFFF` / `0xFFFFFFFF` for that generic probe. This is **not** an SH7058 IVT2 check: the pinned EL19A SH7058 IVT2 is at `0x20004`. Treat the offset-zero result as a scanner limitation, not evidence that these images are non-bootable. No bootability claim is made.\n\n## BB69B disposition
+## Reset/vector probe limitation
+
+The current workbench fingerprint reads generic reset PC/SP from file offsets 0 and 4; its IVT-diversity helper also begins at offset 0. All 17 new scans report 0xFFFFFFFF / 0xFFFFFFFF for that generic probe. This is not an SH7058 IVT2 check: the pinned EL19A SH7058 IVT2 is at 0x20004. Treat the offset-zero result as a scanner limitation, not evidence that these images are non-bootable. No bootability claim is made.
+
+## BB69B disposition
 
 The archive member decoded SHA-256 exactly matches the existing detailed-positive image ROMIMG:360244b087c0b980 (524,288 bytes; SH705519N; FID 1CMC7QPD44; 34 helpers; 341 call sites; 337 resolved; 277 tables). It was reused without rescanning.
 
@@ -53,9 +57,7 @@ The archive member decoded SHA-256 exactly matches the existing detailed-positiv
 
 ## Outputs and residuals
 
-- TSV: EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.tsv SHA-256 0bce23961e6c01b169cbf1b8d280365e67c5adb608c4dde433a0bbc507f8f354.
-- JSON: EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.json SHA-256 615487209e40c61557386cef286a86ebe385a04c3870ede2a961750483dd17b3.
+- TSV: EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.tsv SHA-256 5206c1fb64d952eebf70090c8d7355a0078d97fb8b774065eecbef220a236ec6.
+- JSON: EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.json SHA-256 decd3769af195368b09da814005e836fc5b924807d6cb925224169ce17038dbb.
 - Per-image JSON, TSV, catalogue, manifest and stdout files are retained under WO90276_RAW_SCANS_2026-12-14/.
-- Additive index update: 17 current image IDs, 18 scan-source records, 17 structural profiles and 3 identifier links. Readback report: `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_INDEX_UPDATE_2026-12-14.md`; exact row delta: `EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_INDEX_DELTA_2026-12-14.json`.
-- Existing image/source rows and identifier links remain intact. No wholesale family-index rebuild was performed; the family JSON snapshot and compressed consolidated full-geometry table-object export remain at their prior snapshot, while the per-image JSON/TSV/catalogue outputs retain the detailed geometry for this batch.
-- BB45D remains an unsupported fixed-stride frame stream with no decoded image ID.
+- The scanner runner does not overwrite legacy index rows. The separate additive index update is recorded in EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_INDEX_UPDATE_2026-12-14.md; BB45D remains an unsupported fixed-stride raw frame stream with no decoded image ID.

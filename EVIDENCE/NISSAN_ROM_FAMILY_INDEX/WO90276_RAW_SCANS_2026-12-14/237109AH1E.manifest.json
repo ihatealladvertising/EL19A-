@@ -2,7 +2,7 @@
   "command_line": [
     "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
     "scan",
-    "/tmp/wo90276_b2gyb192/237109AH1E.dat",
+    "/tmp/wo90276_tztpcpxm/237109AH1E.dat",
     "--tsv",
     "/home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109AH1E.tables.tsv",
     "--json",
@@ -18,7 +18,7 @@
     "container_size_bytes": 1118483,
     "decoded_rom_sha256": "9ccbd0671562e7096057b551bbacfb3621062ae7e901c69ecf8ad5f8767ab35f",
     "decoded_rom_size_bytes": 1048576,
-    "path": "/tmp/wo90276_b2gyb192/237109AH1E.dat"
+    "path": "/tmp/wo90276_tztpcpxm/237109AH1E.dat"
   },
   "logs": [],
   "output_schema_version": "sh705x-datamodel-v1.0.0",
@@ -26,8 +26,8 @@
     {
       "exists": true,
       "path": "/home/runner/work/EL19A-/EL19A-/EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_RAW_SCANS_2026-12-14/237109AH1E.catalogue.json",
-      "sha256": "49686cc1bff312cea21767f871f74337aa940bba9ba1fbdd15524b0a68b0f7d0",
-      "size_bytes": 6033687
+      "sha256": "f20954582c6bfdadd5ac1378ba0e093780d48b3e13f62b3efbf3f5f66d7bd9ea",
+      "size_bytes": 5545405
     }
   ],
   "schema": "sh705x-run-manifest-v1",
