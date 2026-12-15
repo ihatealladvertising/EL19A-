@@ -56,8 +56,10 @@ jobs:
           ])
           old_rows = rows_from_bytes(old_bytes)
           new_rows = rows_from_bytes(index_path.read_bytes())
-          old_full = {r["image_id"] for r in old_rows if r.get("profile_basis") == "FULL_GEOMETRY"}
-          new_full = {r["image_id"] for r in new_rows if r.get("profile_basis") == "FULL_GEOMETRY"}
+          old_full_rows = {r["image_id"]: r for r in old_rows if r.get("profile_basis") == "FULL_GEOMETRY"}
+          new_full_rows = {r["image_id"]: r for r in new_rows if r.get("profile_basis") == "FULL_GEOMETRY"}
+          old_full = set(old_full_rows)
+          new_full = set(new_full_rows)
           added = sorted(new_full - old_full)
           removed = sorted(old_full - new_full)
           new_by_id = {r["image_id"]: r for r in new_rows}
@@ -74,6 +76,16 @@ jobs:
                   "scan_datasets": row.get("scan_datasets", ""),
                   "extracted_pin": pin or None,
               })
+          removed_details = [old_full_rows[image_id] for image_id in removed]
+          removed_dat = [r for r in removed_details if "dat - Copy.zip::" in r.get("source_paths", "")]
+          removed_ee310 = [r for r in removed_details if r.get("source_paths") == "EVIDENCE/23710-EE310-07-C11-MR18DE-MT.bin"]
+          dat_manifest = json.loads((index_dir / "DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.json").read_text())
+          observed_dat_hashes = {
+              m.get("decoded_sha256_observed") for m in dat_manifest.get("members", [])
+              if m.get("decoded_sha256_observed") and m.get("decoded_sha256_expected")
+              and m.get("decoded_sha256_observed") != m.get("decoded_sha256_expected")
+          }
+          removed_dat_hashes = {r.get("decoded_rom_sha256") for r in removed_dat}
 
           idx = run["index_summary"]
           export = idx["full_geometry_table_objects"]
@@ -86,6 +98,9 @@ jobs:
               "old_full_geometry_profiles": len(old_full),
               "added_full_geometry_images": len(added),
               "removed_full_geometry_images": len(removed),
+              "removed_dat_identity_mismatch_images": len(removed_dat),
+              "removed_ee310_partial_image_rows": len(removed_ee310),
+              "removed_dat_hashes_match_rerun_observed": removed_dat_hashes == observed_dat_hashes,
               "target_image_present": base.get("target_image_present"),
               "target_image_rows": base.get("target_image_rows"),
               "lst_bytes_verified": stage3["provenance"].get("lst_bytes_verified"),
@@ -97,9 +112,13 @@ jobs:
 
           assert idx.get("image_profile_full_geometry") == export.get("unique_images")
           assert export.get("unique_images") == base.get("unique_images")
-          assert len(old_full) == 541, f"expected prior baseline 541, got {len(old_full)}"
-          assert len(new_full) == 542, f"expected current full geometry 542, got {len(new_full)}"
-          assert len(added) == 1 and not removed, f"unexpected full-geometry delta: +{len(added)} -{len(removed)}"
+          assert len(old_full) == 559, f"expected prior indexed full geometry 559, got {len(old_full)}"
+          assert len(new_full) == 542, f"expected current verified full geometry 542, got {len(new_full)}"
+          assert len(added) == 1 and len(removed) == 18, f"unexpected full-geometry delta: +{len(added)} -{len(removed)}"
+          assert len(removed_dat) == 17, f"expected 17 DAT identity-mismatch exclusions, got {len(removed_dat)}"
+          assert len(removed_ee310) == 1, f"expected one EE310 partial-image exclusion, got {len(removed_ee310)}"
+          assert removed_dat_hashes == observed_dat_hashes, "removed DAT image hashes do not match the 17 rerun observed decoded hashes"
+          assert all(m.get("decoded_sha256_observed") != m.get("decoded_sha256_expected") for m in dat_manifest.get("members", []) if m.get("decoded_sha256_observed") and m.get("decoded_sha256_expected") and m.get("decoded_sha256_observed") in removed_dat_hashes)
           assert base.get("target_image_present") is True
           assert base.get("target_image_rows") == 291
           assert stage3["provenance"].get("lst_bytes_verified") == 291
@@ -119,14 +138,15 @@ jobs:
               "",
               "## Reconciled image population",
               "",
-              f"- Prior pinned full-geometry image profiles: **{len(old_full)}**.",
-              f"- New full-geometry image profiles: **{len(new_full)}**.",
-              f"- Added image profiles: **{len(added)}**; removed: **{len(removed)}**.",
+              f"- Prior indexed full-geometry image profiles: **{len(old_full)}**.",
+              f"- Current verified full-geometry image profiles: **{len(new_full)}**.",
+              f"- Added image profiles: **{len(added)}**; excluded from the verified index: **{len(removed)}**.",
+              f"- Of the exclusions, **{len(removed_dat)}** are the 17 DAT-derived images with decoded-hash identity mismatches; **{len(removed_ee310)}** is the 512 KiB EE310 image.",
               f"- Full-geometry export unique images: **{export.get('unique_images')}**.",
               f"- Stage 3 full-corpus unique images: **{base.get('unique_images')}**.",
               f"- Pinned EL19A target present: **{base.get('target_image_present')}**, rows: **{base.get('target_image_rows')}**.",
               "",
-              "The earlier 541 assertion was stale: the completed scan contains the previous 541 full-geometry image profiles plus one additional image profile. The additional image is listed below; its source path is preserved from the new index and the current extraction-pin map when available.",
+              "The former fixed 541 assertion was stale. The previous 559-profile index included 17 DAT-derived images whose observed decoded hashes do not match the historical source-index expected hashes, plus one 512 KiB EE310 image. The new verified family index excludes those 18 identities, while preserving their raw scan evidence separately. It also adds one new Q1_JA93A image, yielding 542 verified full-geometry profiles.",
               "",
               "## Added image",
               "",
@@ -140,6 +160,15 @@ jobs:
                   f"  - Extracted pin: `{json.dumps(item['extracted_pin'], sort_keys=True) if item['extracted_pin'] else 'not present in current extraction pin map'}`",
               ])
           audit.extend([
+              "",
+              "## Excluded prior profiles",
+              "",
+          ])
+          for row in removed_details:
+              audit.append(f"- `{row['image_id']}` — `{row.get('source_paths','')}` — decoded SHA-256 `{row.get('decoded_rom_sha256','')}`.")
+          audit.extend([
+              "",
+              "The 17 DAT profiles' decoded SHA-256 values match the current rerun's observed decoded hashes, but not the historical expected hashes. They remain available in the WO90276 raw scan package and are excluded only from the verified family-index population.",
               "",
               "## Stage 3 integrity",
               "",
