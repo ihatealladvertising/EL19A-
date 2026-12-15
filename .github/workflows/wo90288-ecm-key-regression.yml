@@ -27,6 +27,8 @@ jobs:
         run: |
           git diff --exit-code -- tools/sh705x_rom_loader.py
           sha256sum tools/sh705x_rom_loader.py
+      - name: Syntax-check regression harness
+        run: python -m py_compile tools/validate_wo90288_ecm_key_regression.py
       - name: Run baseline-versus-in-memory-patch regression
         env:
           WO90288_OUTPUT_DIR: ${{ runner.temp }}/wo90288-regression
