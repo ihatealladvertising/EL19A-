@@ -384,3 +384,12 @@ No new reader/helper trace was performed in this discriminator pass. The purpose
 4. Keep the other four donor characteristics (`mMGRTQLIM`, `mTBFILFAP`, `mTDGEAR`, `mTPAGBDR`) quarantined until their query domains and dimensionality align with specific EL19A roots.
 
 The exact-axis comparison and source-local parser integration are complete. WO90316 remains open only for bounded target-side validation of the candidate shortlist; no donor semantics or XML changes are authorized.
+
+### Downstream constraint on the idle-speed hypotheses
+
+The `FFFF10CC` chain does not terminate at a proven idle-speed or actuator output. Existing evidence shows:
+- `FFFF10CC` is read as one of the query inputs to the bidirectional 32-point `0x10F8A` / `0x0F712` lookup family (WO65300, WO65089, WO70014).
+- The broader `0x0F712/0x10F8A` work identifies software-level transfer/normalization and subsequent RAM-state calculations; it does not establish an air-mass engineering unit or a terminal fuel/actuator endpoint (WO65098, WO65316, WO65813).
+- `FFFF1632` is a separate output with no direct same-base consumer in the bounded WO90244 scan. Do not use it as corroboration for the 0x100BE/0x100DE donor meanings.
+
+Therefore the ECT and RPM query matches above are input-domain correspondences only. They do not yet validate the donor idle-speed function descriptions. The target-side evidence actually cautions against assuming that these tables are conventional idle-speed setpoint maps. Keep both hypotheses provisional and do not promote either name or scaling.
