@@ -80,12 +80,12 @@ jobs:
 
       - name: Reconcile regenerated scalars against the pinned V22 root/axis inventory
         run: |
-          python tools/reconcile_scalar_candidates_v22.py \\
-            --catalogue out/el19a-repro/target/catalogue.json \\
-            --inventory EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv \\
-            --rom "VERSA f501.bin" \\
-            --xml CALIBRATIONS/EL19A_SH7058_tunable_v22.xml \\
-            --out-tsv out/el19a-repro/target/scalar_v22_reconciliation.tsv \\
+          python tools/reconcile_scalar_candidates_v22.py \
+            --catalogue out/el19a-repro/target/catalogue.json \
+            --inventory EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv \
+            --rom "VERSA f501.bin" \
+            --xml CALIBRATIONS/EL19A_SH7058_tunable_v22.xml \
+            --out-tsv out/el19a-repro/target/scalar_v22_reconciliation.tsv \
             --out-json out/el19a-repro/target/scalar_v22_reconciliation.json
 
       - name: Re-run complete target CFG and direct-ROM-reader sweep
