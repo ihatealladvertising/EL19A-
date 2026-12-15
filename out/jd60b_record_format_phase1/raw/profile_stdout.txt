@@ -1,0 +1,36 @@
+records 21303 60-byte records 21289
+{
+ "records_total": 21303,
+ "records_60_byte": 21289,
+ "invariant_positions": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  8
+ ],
+ "constant_header_bytes": "b815f13482",
+ "payload_positions": 55,
+ "payload_entropy_min": -0.0,
+ "payload_entropy_max": 7.9932,
+ "payload_entropy_mean": 5.7026,
+ "payload_positions_below_1_bit": [
+  8
+ ],
+ "payload_positions_above_7_bits": [
+  6,
+  57,
+  58,
+  59
+ ],
+ "max_abs_corr_adjacent": 0.4293,
+ "repeated_byte_pairs_in_header": [],
+ "length_byte_histogram": [
+  {
+   "value": "0xB8",
+   "count": 21289
+  }
+ ]
+}
+header bytes: a1 15 00 4a 44

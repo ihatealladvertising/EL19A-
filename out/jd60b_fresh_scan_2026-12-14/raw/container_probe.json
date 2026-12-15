@@ -1,0 +1,2206 @@
+{
+  "around_1273915": [
+    {
+      "ascii": "..... . .......H",
+      "hex": "07 d0 05 dc 03 20 03 20 03 e8 03 e8 03 b6 0d 48",
+      "offset": 1273851
+    },
+    {
+      "ascii": "................",
+      "hex": "00 00 07 d0 00 dc 05 dc 05 dc 0c 80 04 a6 03 00",
+      "offset": 1273867
+    },
+    {
+      "ascii": "............q.h.",
+      "hex": "00 00 03 e8 00 00 03 e8 ff f8 fe 0c 71 e7 68 b8",
+      "offset": 1273883
+    },
+    {
+      "ascii": "..4....0....@...",
+      "hex": "15 f1 34 82 86 be 9d 30 fd 00 03 10 40 00 01 11",
+      "offset": 1273899
+    },
+    {
+      "ascii": "4BEJD50026013JD5",
+      "hex": "34 42 45 4a 44 35 30 30 32 36 30 31 33 4a 44 35",
+      "offset": 1273915
+    },
+    {
+      "ascii": "9C...(.....JD60B",
+      "hex": "39 43 04 02 0a 28 08 08 00 00 01 4a 44 36 30 42",
+      "offset": 1273931
+    },
+    {
+      "ascii": "........I<....4.",
+      "hex": "00 01 f4 00 c1 00 00 00 49 3c ba b8 15 f1 34 82",
+      "offset": 1273947
+    },
+    {
+      "ascii": "...0..d.P.......",
+      "hex": "86 be cd 30 01 00 64 e4 50 06 06 80 00 fc 01 fc",
+      "offset": 1273963
+    },
+    {
+      "ascii": ".....'.....49...",
+      "hex": "01 ff ff ff ff 27 10 d8 f0 00 00 34 39 19 9a e6",
+      "offset": 1273979
+    },
+    {
+      "ascii": "fp.....&f....33.",
+      "hex": "66 70 a4 00 00 00 00 26 66 00 00 00 00 33 33 cc",
+      "offset": 1273995
+    },
+    {
+      "ascii": "......J...4....0",
+      "hex": "cd 0c cd 05 dd b5 4a b8 15 f1 34 82 86 be fd 30",
+      "offset": 1274011
+    },
+    {
+      "ascii": ".........d<.....",
+      "hex": "00 01 f4 00 08 01 f4 00 03 64 3c 00 00 00 00 00",
+      "offset": 1274027
+    }
+  ],
+  "around_1276149": [
+    {
+      "ascii": "................",
+      "hex": "00 0f 00 00 00 b2 00 00 0f ff 00 00 00 7f 00 00",
+      "offset": 1276085
+    },
+    {
+      "ascii": "..............2.",
+      "hex": "7f 00 00 07 00 00 00 03 00 00 00 02 00 00 32 b5",
+      "offset": 1276101
+    },
+    {
+      "ascii": "....4....0......",
+      "hex": "ed b8 15 f1 34 82 86 c5 8e 30 00 89 00 00 fb ff",
+      "offset": 1276117
+    },
+    {
+      "ascii": "...........23701",
+      "hex": "00 00 00 02 00 00 00 89 00 00 b3 32 33 37 30 31",
+      "offset": 1276133
+    },
+    {
+      "ascii": "JD60B...........",
+      "hex": "4a 44 36 30 42 00 00 00 00 00 00 01 01 00 00 00",
+      "offset": 1276149
+    },
+    {
+      "ascii": "...........z....",
+      "hex": "01 01 01 00 00 00 00 00 00 00 c1 7a b1 b8 15 f1",
+      "offset": 1276165
+    },
+    {
+      "ascii": "4....0..........",
+      "hex": "34 82 86 c5 be 30 00 01 00 00 01 00 01 01 00 01",
+      "offset": 1276181
+    },
+    {
+      "ascii": "................",
+      "hex": "00 00 00 01 00 00 00 00 01 00 00 01 00 01 00 01",
+      "offset": 1276197
+    },
+    {
+      "ascii": "................",
+      "hex": "01 01 01 01 01 01 01 01 01 01 01 01 01 01 00 00",
+      "offset": 1276213
+    },
+    {
+      "ascii": "......].1...4...",
+      "hex": "00 01 00 01 00 00 5d 0d 31 b8 15 f1 34 82 86 c5",
+      "offset": 1276229
+    },
+    {
+      "ascii": ".0..............",
+      "hex": "ee 30 00 01 01 01 00 00 00 00 00 00 00 00 00 01",
+      "offset": 1276245
+    },
+    {
+      "ascii": "................",
+      "hex": "01 00 00 01 01 01 00 00 00 01 01 01 01 01 00 01",
+      "offset": 1276261
+    }
+  ],
+  "block_count_4k": 312,
+  "blocks": [
+    {
+      "entropy_bits_per_byte": 6.283,
+      "ff_fraction": 0.011,
+      "offset": 0,
+      "zero_fraction": 0.13
+    },
+    {
+      "entropy_bits_per_byte": 6.18,
+      "ff_fraction": 0.03,
+      "offset": 4096,
+      "zero_fraction": 0.156
+    },
+    {
+      "entropy_bits_per_byte": 6.266,
+      "ff_fraction": 0.006,
+      "offset": 8192,
+      "zero_fraction": 0.177
+    },
+    {
+      "entropy_bits_per_byte": 6.343,
+      "ff_fraction": 0.008,
+      "offset": 12288,
+      "zero_fraction": 0.162
+    },
+    {
+      "entropy_bits_per_byte": 6.289,
+      "ff_fraction": 0.012,
+      "offset": 16384,
+      "zero_fraction": 0.17
+    },
+    {
+      "entropy_bits_per_byte": 6.284,
+      "ff_fraction": 0.015,
+      "offset": 20480,
+      "zero_fraction": 0.173
+    },
+    {
+      "entropy_bits_per_byte": 6.284,
+      "ff_fraction": 0.018,
+      "offset": 24576,
+      "zero_fraction": 0.158
+    },
+    {
+      "entropy_bits_per_byte": 6.324,
+      "ff_fraction": 0.005,
+      "offset": 28672,
+      "zero_fraction": 0.154
+    },
+    {
+      "entropy_bits_per_byte": 6.208,
+      "ff_fraction": 0.01,
+      "offset": 32768,
+      "zero_fraction": 0.17
+    },
+    {
+      "entropy_bits_per_byte": 6.461,
+      "ff_fraction": 0.009,
+      "offset": 36864,
+      "zero_fraction": 0.147
+    },
+    {
+      "entropy_bits_per_byte": 6.304,
+      "ff_fraction": 0.01,
+      "offset": 40960,
+      "zero_fraction": 0.155
+    },
+    {
+      "entropy_bits_per_byte": 6.198,
+      "ff_fraction": 0.02,
+      "offset": 45056,
+      "zero_fraction": 0.171
+    },
+    {
+      "entropy_bits_per_byte": 6.374,
+      "ff_fraction": 0.01,
+      "offset": 49152,
+      "zero_fraction": 0.143
+    },
+    {
+      "entropy_bits_per_byte": 6.281,
+      "ff_fraction": 0.018,
+      "offset": 53248,
+      "zero_fraction": 0.17
+    },
+    {
+      "entropy_bits_per_byte": 6.229,
+      "ff_fraction": 0.015,
+      "offset": 57344,
+      "zero_fraction": 0.166
+    },
+    {
+      "entropy_bits_per_byte": 6.393,
+      "ff_fraction": 0.017,
+      "offset": 61440,
+      "zero_fraction": 0.155
+    },
+    {
+      "entropy_bits_per_byte": 6.228,
+      "ff_fraction": 0.021,
+      "offset": 65536,
+      "zero_fraction": 0.165
+    },
+    {
+      "entropy_bits_per_byte": 6.427,
+      "ff_fraction": 0.011,
+      "offset": 69632,
+      "zero_fraction": 0.146
+    },
+    {
+      "entropy_bits_per_byte": 6.487,
+      "ff_fraction": 0.012,
+      "offset": 73728,
+      "zero_fraction": 0.145
+    },
+    {
+      "entropy_bits_per_byte": 6.3,
+      "ff_fraction": 0.016,
+      "offset": 77824,
+      "zero_fraction": 0.157
+    },
+    {
+      "entropy_bits_per_byte": 6.466,
+      "ff_fraction": 0.011,
+      "offset": 81920,
+      "zero_fraction": 0.132
+    },
+    {
+      "entropy_bits_per_byte": 6.509,
+      "ff_fraction": 0.007,
+      "offset": 86016,
+      "zero_fraction": 0.14
+    },
+    {
+      "entropy_bits_per_byte": 6.476,
+      "ff_fraction": 0.01,
+      "offset": 90112,
+      "zero_fraction": 0.15
+    },
+    {
+      "entropy_bits_per_byte": 6.227,
+      "ff_fraction": 0.026,
+      "offset": 94208,
+      "zero_fraction": 0.174
+    },
+    {
+      "entropy_bits_per_byte": 6.207,
+      "ff_fraction": 0.024,
+      "offset": 98304,
+      "zero_fraction": 0.168
+    },
+    {
+      "entropy_bits_per_byte": 6.411,
+      "ff_fraction": 0.008,
+      "offset": 102400,
+      "zero_fraction": 0.15
+    },
+    {
+      "entropy_bits_per_byte": 6.4,
+      "ff_fraction": 0.01,
+      "offset": 106496,
+      "zero_fraction": 0.147
+    },
+    {
+      "entropy_bits_per_byte": 6.114,
+      "ff_fraction": 0.02,
+      "offset": 110592,
+      "zero_fraction": 0.167
+    },
+    {
+      "entropy_bits_per_byte": 6.453,
+      "ff_fraction": 0.008,
+      "offset": 114688,
+      "zero_fraction": 0.136
+    },
+    {
+      "entropy_bits_per_byte": 6.413,
+      "ff_fraction": 0.014,
+      "offset": 118784,
+      "zero_fraction": 0.155
+    },
+    {
+      "entropy_bits_per_byte": 6.412,
+      "ff_fraction": 0.015,
+      "offset": 122880,
+      "zero_fraction": 0.155
+    },
+    {
+      "entropy_bits_per_byte": 6.362,
+      "ff_fraction": 0.021,
+      "offset": 126976,
+      "zero_fraction": 0.176
+    },
+    {
+      "entropy_bits_per_byte": 6.352,
+      "ff_fraction": 0.01,
+      "offset": 131072,
+      "zero_fraction": 0.179
+    },
+    {
+      "entropy_bits_per_byte": 6.567,
+      "ff_fraction": 0.012,
+      "offset": 135168,
+      "zero_fraction": 0.144
+    },
+    {
+      "entropy_bits_per_byte": 6.743,
+      "ff_fraction": 0.025,
+      "offset": 139264,
+      "zero_fraction": 0.104
+    },
+    {
+      "entropy_bits_per_byte": 6.386,
+      "ff_fraction": 0.018,
+      "offset": 143360,
+      "zero_fraction": 0.163
+    },
+    {
+      "entropy_bits_per_byte": 6.47,
+      "ff_fraction": 0.025,
+      "offset": 147456,
+      "zero_fraction": 0.156
+    },
+    {
+      "entropy_bits_per_byte": 6.374,
+      "ff_fraction": 0.011,
+      "offset": 151552,
+      "zero_fraction": 0.145
+    },
+    {
+      "entropy_bits_per_byte": 6.534,
+      "ff_fraction": 0.013,
+      "offset": 155648,
+      "zero_fraction": 0.145
+    },
+    {
+      "entropy_bits_per_byte": 6.364,
+      "ff_fraction": 0.013,
+      "offset": 159744,
+      "zero_fraction": 0.157
+    },
+    {
+      "entropy_bits_per_byte": 6.316,
+      "ff_fraction": 0.027,
+      "offset": 163840,
+      "zero_fraction": 0.159
+    },
+    {
+      "entropy_bits_per_byte": 6.212,
+      "ff_fraction": 0.015,
+      "offset": 167936,
+      "zero_fraction": 0.159
+    },
+    {
+      "entropy_bits_per_byte": 6.218,
+      "ff_fraction": 0.015,
+      "offset": 172032,
+      "zero_fraction": 0.167
+    },
+    {
+      "entropy_bits_per_byte": 6.33,
+      "ff_fraction": 0.019,
+      "offset": 176128,
+      "zero_fraction": 0.171
+    },
+    {
+      "entropy_bits_per_byte": 5.64,
+      "ff_fraction": 0.01,
+      "offset": 180224,
+      "zero_fraction": 0.248
+    },
+    {
+      "entropy_bits_per_byte": 5.498,
+      "ff_fraction": 0.012,
+      "offset": 184320,
+      "zero_fraction": 0.278
+    },
+    {
+      "entropy_bits_per_byte": 5.994,
+      "ff_fraction": 0.015,
+      "offset": 188416,
+      "zero_fraction": 0.21
+    },
+    {
+      "entropy_bits_per_byte": 6.586,
+      "ff_fraction": 0.009,
+      "offset": 192512,
+      "zero_fraction": 0.126
+    },
+    {
+      "entropy_bits_per_byte": 6.407,
+      "ff_fraction": 0.008,
+      "offset": 196608,
+      "zero_fraction": 0.165
+    },
+    {
+      "entropy_bits_per_byte": 6.564,
+      "ff_fraction": 0.017,
+      "offset": 200704,
+      "zero_fraction": 0.13
+    },
+    {
+      "entropy_bits_per_byte": 6.569,
+      "ff_fraction": 0.01,
+      "offset": 204800,
+      "zero_fraction": 0.128
+    },
+    {
+      "entropy_bits_per_byte": 6.539,
+      "ff_fraction": 0.013,
+      "offset": 208896,
+      "zero_fraction": 0.147
+    },
+    {
+      "entropy_bits_per_byte": 6.389,
+      "ff_fraction": 0.011,
+      "offset": 212992,
+      "zero_fraction": 0.16
+    },
+    {
+      "entropy_bits_per_byte": 6.417,
+      "ff_fraction": 0.02,
+      "offset": 217088,
+      "zero_fraction": 0.141
+    },
+    {
+      "entropy_bits_per_byte": 6.312,
+      "ff_fraction": 0.016,
+      "offset": 221184,
+      "zero_fraction": 0.148
+    },
+    {
+      "entropy_bits_per_byte": 6.46,
+      "ff_fraction": 0.015,
+      "offset": 225280,
+      "zero_fraction": 0.12
+    },
+    {
+      "entropy_bits_per_byte": 6.28,
+      "ff_fraction": 0.011,
+      "offset": 229376,
+      "zero_fraction": 0.166
+    },
+    {
+      "entropy_bits_per_byte": 6.499,
+      "ff_fraction": 0.017,
+      "offset": 233472,
+      "zero_fraction": 0.128
+    },
+    {
+      "entropy_bits_per_byte": 6.38,
+      "ff_fraction": 0.013,
+      "offset": 237568,
+      "zero_fraction": 0.152
+    },
+    {
+      "entropy_bits_per_byte": 6.439,
+      "ff_fraction": 0.009,
+      "offset": 241664,
+      "zero_fraction": 0.147
+    },
+    {
+      "entropy_bits_per_byte": 6.444,
+      "ff_fraction": 0.018,
+      "offset": 245760,
+      "zero_fraction": 0.134
+    },
+    {
+      "entropy_bits_per_byte": 6.433,
+      "ff_fraction": 0.016,
+      "offset": 249856,
+      "zero_fraction": 0.121
+    },
+    {
+      "entropy_bits_per_byte": 6.45,
+      "ff_fraction": 0.006,
+      "offset": 253952,
+      "zero_fraction": 0.14
+    },
+    {
+      "entropy_bits_per_byte": 6.687,
+      "ff_fraction": 0.011,
+      "offset": 258048,
+      "zero_fraction": 0.105
+    },
+    {
+      "entropy_bits_per_byte": 6.556,
+      "ff_fraction": 0.008,
+      "offset": 262144,
+      "zero_fraction": 0.119
+    },
+    {
+      "entropy_bits_per_byte": 6.287,
+      "ff_fraction": 0.012,
+      "offset": 266240,
+      "zero_fraction": 0.142
+    },
+    {
+      "entropy_bits_per_byte": 6.624,
+      "ff_fraction": 0.017,
+      "offset": 270336,
+      "zero_fraction": 0.125
+    },
+    {
+      "entropy_bits_per_byte": 6.607,
+      "ff_fraction": 0.015,
+      "offset": 274432,
+      "zero_fraction": 0.126
+    },
+    {
+      "entropy_bits_per_byte": 6.558,
+      "ff_fraction": 0.018,
+      "offset": 278528,
+      "zero_fraction": 0.132
+    },
+    {
+      "entropy_bits_per_byte": 6.424,
+      "ff_fraction": 0.016,
+      "offset": 282624,
+      "zero_fraction": 0.141
+    },
+    {
+      "entropy_bits_per_byte": 6.298,
+      "ff_fraction": 0.012,
+      "offset": 286720,
+      "zero_fraction": 0.167
+    },
+    {
+      "entropy_bits_per_byte": 6.363,
+      "ff_fraction": 0.021,
+      "offset": 290816,
+      "zero_fraction": 0.157
+    },
+    {
+      "entropy_bits_per_byte": 5.994,
+      "ff_fraction": 0.031,
+      "offset": 294912,
+      "zero_fraction": 0.236
+    },
+    {
+      "entropy_bits_per_byte": 6.202,
+      "ff_fraction": 0.011,
+      "offset": 299008,
+      "zero_fraction": 0.187
+    },
+    {
+      "entropy_bits_per_byte": 6.346,
+      "ff_fraction": 0.011,
+      "offset": 303104,
+      "zero_fraction": 0.167
+    },
+    {
+      "entropy_bits_per_byte": 6.285,
+      "ff_fraction": 0.008,
+      "offset": 307200,
+      "zero_fraction": 0.17
+    },
+    {
+      "entropy_bits_per_byte": 6.276,
+      "ff_fraction": 0.005,
+      "offset": 311296,
+      "zero_fraction": 0.167
+    },
+    {
+      "entropy_bits_per_byte": 6.223,
+      "ff_fraction": 0.013,
+      "offset": 315392,
+      "zero_fraction": 0.182
+    },
+    {
+      "entropy_bits_per_byte": 6.329,
+      "ff_fraction": 0.011,
+      "offset": 319488,
+      "zero_fraction": 0.156
+    },
+    {
+      "entropy_bits_per_byte": 6.282,
+      "ff_fraction": 0.009,
+      "offset": 323584,
+      "zero_fraction": 0.135
+    },
+    {
+      "entropy_bits_per_byte": 5.767,
+      "ff_fraction": 0.036,
+      "offset": 327680,
+      "zero_fraction": 0.268
+    },
+    {
+      "entropy_bits_per_byte": 2.742,
+      "ff_fraction": 0.0,
+      "offset": 331776,
+      "zero_fraction": 0.681
+    },
+    {
+      "entropy_bits_per_byte": 2.525,
+      "ff_fraction": 0.001,
+      "offset": 335872,
+      "zero_fraction": 0.718
+    },
+    {
+      "entropy_bits_per_byte": 2.497,
+      "ff_fraction": 0.0,
+      "offset": 339968,
+      "zero_fraction": 0.718
+    },
+    {
+      "entropy_bits_per_byte": 4.508,
+      "ff_fraction": 0.003,
+      "offset": 344064,
+      "zero_fraction": 0.478
+    },
+    {
+      "entropy_bits_per_byte": 5.761,
+      "ff_fraction": 0.0,
+      "offset": 348160,
+      "zero_fraction": 0.211
+    },
+    {
+      "entropy_bits_per_byte": 5.12,
+      "ff_fraction": 0.0,
+      "offset": 352256,
+      "zero_fraction": 0.338
+    },
+    {
+      "entropy_bits_per_byte": 5.678,
+      "ff_fraction": 0.001,
+      "offset": 356352,
+      "zero_fraction": 0.253
+    },
+    {
+      "entropy_bits_per_byte": 4.805,
+      "ff_fraction": 0.031,
+      "offset": 360448,
+      "zero_fraction": 0.409
+    },
+    {
+      "entropy_bits_per_byte": 5.945,
+      "ff_fraction": 0.138,
+      "offset": 364544,
+      "zero_fraction": 0.17
+    },
+    {
+      "entropy_bits_per_byte": 4.499,
+      "ff_fraction": 0.111,
+      "offset": 368640,
+      "zero_fraction": 0.419
+    },
+    {
+      "entropy_bits_per_byte": 4.914,
+      "ff_fraction": 0.003,
+      "offset": 372736,
+      "zero_fraction": 0.413
+    },
+    {
+      "entropy_bits_per_byte": 5.9,
+      "ff_fraction": 0.021,
+      "offset": 376832,
+      "zero_fraction": 0.254
+    },
+    {
+      "entropy_bits_per_byte": 6.391,
+      "ff_fraction": 0.02,
+      "offset": 380928,
+      "zero_fraction": 0.137
+    },
+    {
+      "entropy_bits_per_byte": 6.251,
+      "ff_fraction": 0.012,
+      "offset": 385024,
+      "zero_fraction": 0.192
+    },
+    {
+      "entropy_bits_per_byte": 5.672,
+      "ff_fraction": 0.042,
+      "offset": 389120,
+      "zero_fraction": 0.246
+    },
+    {
+      "entropy_bits_per_byte": 6.247,
+      "ff_fraction": 0.02,
+      "offset": 393216,
+      "zero_fraction": 0.138
+    },
+    {
+      "entropy_bits_per_byte": 6.236,
+      "ff_fraction": 0.02,
+      "offset": 397312,
+      "zero_fraction": 0.153
+    },
+    {
+      "entropy_bits_per_byte": 6.3,
+      "ff_fraction": 0.016,
+      "offset": 401408,
+      "zero_fraction": 0.132
+    },
+    {
+      "entropy_bits_per_byte": 6.329,
+      "ff_fraction": 0.014,
+      "offset": 405504,
+      "zero_fraction": 0.117
+    },
+    {
+      "entropy_bits_per_byte": 6.299,
+      "ff_fraction": 0.012,
+      "offset": 409600,
+      "zero_fraction": 0.12
+    },
+    {
+      "entropy_bits_per_byte": 6.296,
+      "ff_fraction": 0.009,
+      "offset": 413696,
+      "zero_fraction": 0.125
+    },
+    {
+      "entropy_bits_per_byte": 6.479,
+      "ff_fraction": 0.015,
+      "offset": 417792,
+      "zero_fraction": 0.112
+    },
+    {
+      "entropy_bits_per_byte": 6.34,
+      "ff_fraction": 0.009,
+      "offset": 421888,
+      "zero_fraction": 0.145
+    },
+    {
+      "entropy_bits_per_byte": 6.386,
+      "ff_fraction": 0.013,
+      "offset": 425984,
+      "zero_fraction": 0.132
+    },
+    {
+      "entropy_bits_per_byte": 5.381,
+      "ff_fraction": 0.001,
+      "offset": 430080,
+      "zero_fraction": 0.257
+    },
+    {
+      "entropy_bits_per_byte": 5.664,
+      "ff_fraction": 0.007,
+      "offset": 434176,
+      "zero_fraction": 0.299
+    },
+    {
+      "entropy_bits_per_byte": 6.066,
+      "ff_fraction": 0.005,
+      "offset": 438272,
+      "zero_fraction": 0.182
+    },
+    {
+      "entropy_bits_per_byte": 6.363,
+      "ff_fraction": 0.008,
+      "offset": 442368,
+      "zero_fraction": 0.15
+    },
+    {
+      "entropy_bits_per_byte": 6.028,
+      "ff_fraction": 0.005,
+      "offset": 446464,
+      "zero_fraction": 0.151
+    },
+    {
+      "entropy_bits_per_byte": 6.327,
+      "ff_fraction": 0.019,
+      "offset": 450560,
+      "zero_fraction": 0.141
+    },
+    {
+      "entropy_bits_per_byte": 6.328,
+      "ff_fraction": 0.012,
+      "offset": 454656,
+      "zero_fraction": 0.094
+    },
+    {
+      "entropy_bits_per_byte": 6.606,
+      "ff_fraction": 0.012,
+      "offset": 458752,
+      "zero_fraction": 0.061
+    },
+    {
+      "entropy_bits_per_byte": 6.281,
+      "ff_fraction": 0.015,
+      "offset": 462848,
+      "zero_fraction": 0.133
+    },
+    {
+      "entropy_bits_per_byte": 6.109,
+      "ff_fraction": 0.008,
+      "offset": 466944,
+      "zero_fraction": 0.139
+    },
+    {
+      "entropy_bits_per_byte": 6.105,
+      "ff_fraction": 0.006,
+      "offset": 471040,
+      "zero_fraction": 0.154
+    },
+    {
+      "entropy_bits_per_byte": 6.305,
+      "ff_fraction": 0.012,
+      "offset": 475136,
+      "zero_fraction": 0.169
+    },
+    {
+      "entropy_bits_per_byte": 6.319,
+      "ff_fraction": 0.01,
+      "offset": 479232,
+      "zero_fraction": 0.154
+    },
+    {
+      "entropy_bits_per_byte": 6.335,
+      "ff_fraction": 0.008,
+      "offset": 483328,
+      "zero_fraction": 0.159
+    },
+    {
+      "entropy_bits_per_byte": 6.336,
+      "ff_fraction": 0.007,
+      "offset": 487424,
+      "zero_fraction": 0.151
+    },
+    {
+      "entropy_bits_per_byte": 6.252,
+      "ff_fraction": 0.005,
+      "offset": 491520,
+      "zero_fraction": 0.163
+    },
+    {
+      "entropy_bits_per_byte": 6.415,
+      "ff_fraction": 0.01,
+      "offset": 495616,
+      "zero_fraction": 0.155
+    },
+    {
+      "entropy_bits_per_byte": 6.483,
+      "ff_fraction": 0.018,
+      "offset": 499712,
+      "zero_fraction": 0.144
+    },
+    {
+      "entropy_bits_per_byte": 6.654,
+      "ff_fraction": 0.018,
+      "offset": 503808,
+      "zero_fraction": 0.117
+    },
+    {
+      "entropy_bits_per_byte": 6.293,
+      "ff_fraction": 0.009,
+      "offset": 507904,
+      "zero_fraction": 0.164
+    },
+    {
+      "entropy_bits_per_byte": 6.418,
+      "ff_fraction": 0.012,
+      "offset": 512000,
+      "zero_fraction": 0.141
+    },
+    {
+      "entropy_bits_per_byte": 6.138,
+      "ff_fraction": 0.009,
+      "offset": 516096,
+      "zero_fraction": 0.165
+    },
+    {
+      "entropy_bits_per_byte": 6.471,
+      "ff_fraction": 0.01,
+      "offset": 520192,
+      "zero_fraction": 0.122
+    },
+    {
+      "entropy_bits_per_byte": 6.438,
+      "ff_fraction": 0.015,
+      "offset": 524288,
+      "zero_fraction": 0.15
+    },
+    {
+      "entropy_bits_per_byte": 6.096,
+      "ff_fraction": 0.016,
+      "offset": 528384,
+      "zero_fraction": 0.191
+    },
+    {
+      "entropy_bits_per_byte": 6.096,
+      "ff_fraction": 0.015,
+      "offset": 532480,
+      "zero_fraction": 0.202
+    },
+    {
+      "entropy_bits_per_byte": 6.12,
+      "ff_fraction": 0.01,
+      "offset": 536576,
+      "zero_fraction": 0.195
+    },
+    {
+      "entropy_bits_per_byte": 6.475,
+      "ff_fraction": 0.02,
+      "offset": 540672,
+      "zero_fraction": 0.145
+    },
+    {
+      "entropy_bits_per_byte": 6.278,
+      "ff_fraction": 0.005,
+      "offset": 544768,
+      "zero_fraction": 0.159
+    },
+    {
+      "entropy_bits_per_byte": 6.352,
+      "ff_fraction": 0.018,
+      "offset": 548864,
+      "zero_fraction": 0.134
+    },
+    {
+      "entropy_bits_per_byte": 6.164,
+      "ff_fraction": 0.011,
+      "offset": 552960,
+      "zero_fraction": 0.154
+    },
+    {
+      "entropy_bits_per_byte": 6.332,
+      "ff_fraction": 0.015,
+      "offset": 557056,
+      "zero_fraction": 0.154
+    },
+    {
+      "entropy_bits_per_byte": 6.59,
+      "ff_fraction": 0.01,
+      "offset": 561152,
+      "zero_fraction": 0.129
+    },
+    {
+      "entropy_bits_per_byte": 6.538,
+      "ff_fraction": 0.011,
+      "offset": 565248,
+      "zero_fraction": 0.153
+    },
+    {
+      "entropy_bits_per_byte": 6.275,
+      "ff_fraction": 0.014,
+      "offset": 569344,
+      "zero_fraction": 0.149
+    },
+    {
+      "entropy_bits_per_byte": 6.593,
+      "ff_fraction": 0.016,
+      "offset": 573440,
+      "zero_fraction": 0.134
+    },
+    {
+      "entropy_bits_per_byte": 6.384,
+      "ff_fraction": 0.014,
+      "offset": 577536,
+      "zero_fraction": 0.162
+    },
+    {
+      "entropy_bits_per_byte": 6.602,
+      "ff_fraction": 0.021,
+      "offset": 581632,
+      "zero_fraction": 0.136
+    },
+    {
+      "entropy_bits_per_byte": 6.43,
+      "ff_fraction": 0.012,
+      "offset": 585728,
+      "zero_fraction": 0.135
+    },
+    {
+      "entropy_bits_per_byte": 6.215,
+      "ff_fraction": 0.012,
+      "offset": 589824,
+      "zero_fraction": 0.163
+    },
+    {
+      "entropy_bits_per_byte": 6.243,
+      "ff_fraction": 0.02,
+      "offset": 593920,
+      "zero_fraction": 0.179
+    },
+    {
+      "entropy_bits_per_byte": 6.332,
+      "ff_fraction": 0.017,
+      "offset": 598016,
+      "zero_fraction": 0.154
+    },
+    {
+      "entropy_bits_per_byte": 6.463,
+      "ff_fraction": 0.007,
+      "offset": 602112,
+      "zero_fraction": 0.143
+    },
+    {
+      "entropy_bits_per_byte": 6.457,
+      "ff_fraction": 0.022,
+      "offset": 606208,
+      "zero_fraction": 0.152
+    },
+    {
+      "entropy_bits_per_byte": 6.392,
+      "ff_fraction": 0.018,
+      "offset": 610304,
+      "zero_fraction": 0.153
+    },
+    {
+      "entropy_bits_per_byte": 6.359,
+      "ff_fraction": 0.025,
+      "offset": 614400,
+      "zero_fraction": 0.163
+    },
+    {
+      "entropy_bits_per_byte": 6.387,
+      "ff_fraction": 0.01,
+      "offset": 618496,
+      "zero_fraction": 0.156
+    },
+    {
+      "entropy_bits_per_byte": 6.67,
+      "ff_fraction": 0.033,
+      "offset": 622592,
+      "zero_fraction": 0.126
+    },
+    {
+      "entropy_bits_per_byte": 6.478,
+      "ff_fraction": 0.018,
+      "offset": 626688,
+      "zero_fraction": 0.136
+    },
+    {
+      "entropy_bits_per_byte": 6.52,
+      "ff_fraction": 0.024,
+      "offset": 630784,
+      "zero_fraction": 0.094
+    },
+    {
+      "entropy_bits_per_byte": 6.479,
+      "ff_fraction": 0.016,
+      "offset": 634880,
+      "zero_fraction": 0.135
+    },
+    {
+      "entropy_bits_per_byte": 6.534,
+      "ff_fraction": 0.015,
+      "offset": 638976,
+      "zero_fraction": 0.136
+    },
+    {
+      "entropy_bits_per_byte": 5.987,
+      "ff_fraction": 0.003,
+      "offset": 643072,
+      "zero_fraction": 0.18
+    },
+    {
+      "entropy_bits_per_byte": 6.562,
+      "ff_fraction": 0.016,
+      "offset": 647168,
+      "zero_fraction": 0.131
+    },
+    {
+      "entropy_bits_per_byte": 6.53,
+      "ff_fraction": 0.017,
+      "offset": 651264,
+      "zero_fraction": 0.138
+    },
+    {
+      "entropy_bits_per_byte": 6.486,
+      "ff_fraction": 0.014,
+      "offset": 655360,
+      "zero_fraction": 0.141
+    },
+    {
+      "entropy_bits_per_byte": 6.531,
+      "ff_fraction": 0.011,
+      "offset": 659456,
+      "zero_fraction": 0.138
+    },
+    {
+      "entropy_bits_per_byte": 6.575,
+      "ff_fraction": 0.015,
+      "offset": 663552,
+      "zero_fraction": 0.148
+    },
+    {
+      "entropy_bits_per_byte": 6.316,
+      "ff_fraction": 0.019,
+      "offset": 667648,
+      "zero_fraction": 0.171
+    },
+    {
+      "entropy_bits_per_byte": 6.498,
+      "ff_fraction": 0.017,
+      "offset": 671744,
+      "zero_fraction": 0.146
+    },
+    {
+      "entropy_bits_per_byte": 6.34,
+      "ff_fraction": 0.011,
+      "offset": 675840,
+      "zero_fraction": 0.175
+    },
+    {
+      "entropy_bits_per_byte": 6.275,
+      "ff_fraction": 0.011,
+      "offset": 679936,
+      "zero_fraction": 0.176
+    },
+    {
+      "entropy_bits_per_byte": 6.193,
+      "ff_fraction": 0.01,
+      "offset": 684032,
+      "zero_fraction": 0.174
+    },
+    {
+      "entropy_bits_per_byte": 6.248,
+      "ff_fraction": 0.025,
+      "offset": 688128,
+      "zero_fraction": 0.167
+    },
+    {
+      "entropy_bits_per_byte": 6.085,
+      "ff_fraction": 0.031,
+      "offset": 692224,
+      "zero_fraction": 0.181
+    },
+    {
+      "entropy_bits_per_byte": 6.282,
+      "ff_fraction": 0.012,
+      "offset": 696320,
+      "zero_fraction": 0.166
+    },
+    {
+      "entropy_bits_per_byte": 6.528,
+      "ff_fraction": 0.011,
+      "offset": 700416,
+      "zero_fraction": 0.138
+    },
+    {
+      "entropy_bits_per_byte": 6.44,
+      "ff_fraction": 0.02,
+      "offset": 704512,
+      "zero_fraction": 0.135
+    },
+    {
+      "entropy_bits_per_byte": 6.276,
+      "ff_fraction": 0.01,
+      "offset": 708608,
+      "zero_fraction": 0.162
+    },
+    {
+      "entropy_bits_per_byte": 6.405,
+      "ff_fraction": 0.015,
+      "offset": 712704,
+      "zero_fraction": 0.153
+    },
+    {
+      "entropy_bits_per_byte": 6.211,
+      "ff_fraction": 0.007,
+      "offset": 716800,
+      "zero_fraction": 0.179
+    },
+    {
+      "entropy_bits_per_byte": 6.471,
+      "ff_fraction": 0.01,
+      "offset": 720896,
+      "zero_fraction": 0.146
+    },
+    {
+      "entropy_bits_per_byte": 6.526,
+      "ff_fraction": 0.012,
+      "offset": 724992,
+      "zero_fraction": 0.161
+    },
+    {
+      "entropy_bits_per_byte": 6.479,
+      "ff_fraction": 0.011,
+      "offset": 729088,
+      "zero_fraction": 0.126
+    },
+    {
+      "entropy_bits_per_byte": 6.487,
+      "ff_fraction": 0.019,
+      "offset": 733184,
+      "zero_fraction": 0.135
+    },
+    {
+      "entropy_bits_per_byte": 6.501,
+      "ff_fraction": 0.009,
+      "offset": 737280,
+      "zero_fraction": 0.146
+    },
+    {
+      "entropy_bits_per_byte": 6.433,
+      "ff_fraction": 0.011,
+      "offset": 741376,
+      "zero_fraction": 0.161
+    },
+    {
+      "entropy_bits_per_byte": 6.41,
+      "ff_fraction": 0.013,
+      "offset": 745472,
+      "zero_fraction": 0.159
+    },
+    {
+      "entropy_bits_per_byte": 6.469,
+      "ff_fraction": 0.012,
+      "offset": 749568,
+      "zero_fraction": 0.151
+    },
+    {
+      "entropy_bits_per_byte": 6.443,
+      "ff_fraction": 0.012,
+      "offset": 753664,
+      "zero_fraction": 0.156
+    },
+    {
+      "entropy_bits_per_byte": 6.328,
+      "ff_fraction": 0.018,
+      "offset": 757760,
+      "zero_fraction": 0.171
+    },
+    {
+      "entropy_bits_per_byte": 6.51,
+      "ff_fraction": 0.012,
+      "offset": 761856,
+      "zero_fraction": 0.142
+    },
+    {
+      "entropy_bits_per_byte": 5.696,
+      "ff_fraction": 0.006,
+      "offset": 765952,
+      "zero_fraction": 0.159
+    },
+    {
+      "entropy_bits_per_byte": 6.41,
+      "ff_fraction": 0.011,
+      "offset": 770048,
+      "zero_fraction": 0.16
+    },
+    {
+      "entropy_bits_per_byte": 6.49,
+      "ff_fraction": 0.013,
+      "offset": 774144,
+      "zero_fraction": 0.153
+    },
+    {
+      "entropy_bits_per_byte": 5.841,
+      "ff_fraction": 0.002,
+      "offset": 778240,
+      "zero_fraction": 0.191
+    },
+    {
+      "entropy_bits_per_byte": 6.118,
+      "ff_fraction": 0.001,
+      "offset": 782336,
+      "zero_fraction": 0.173
+    },
+    {
+      "entropy_bits_per_byte": 6.223,
+      "ff_fraction": 0.011,
+      "offset": 786432,
+      "zero_fraction": 0.198
+    },
+    {
+      "entropy_bits_per_byte": 6.372,
+      "ff_fraction": 0.022,
+      "offset": 790528,
+      "zero_fraction": 0.171
+    },
+    {
+      "entropy_bits_per_byte": 6.307,
+      "ff_fraction": 0.017,
+      "offset": 794624,
+      "zero_fraction": 0.155
+    },
+    {
+      "entropy_bits_per_byte": 6.465,
+      "ff_fraction": 0.02,
+      "offset": 798720,
+      "zero_fraction": 0.156
+    },
+    {
+      "entropy_bits_per_byte": 6.778,
+      "ff_fraction": 0.01,
+      "offset": 802816,
+      "zero_fraction": 0.126
+    },
+    {
+      "entropy_bits_per_byte": 6.356,
+      "ff_fraction": 0.018,
+      "offset": 806912,
+      "zero_fraction": 0.168
+    },
+    {
+      "entropy_bits_per_byte": 6.115,
+      "ff_fraction": 0.02,
+      "offset": 811008,
+      "zero_fraction": 0.176
+    },
+    {
+      "entropy_bits_per_byte": 6.363,
+      "ff_fraction": 0.02,
+      "offset": 815104,
+      "zero_fraction": 0.148
+    },
+    {
+      "entropy_bits_per_byte": 6.216,
+      "ff_fraction": 0.006,
+      "offset": 819200,
+      "zero_fraction": 0.168
+    },
+    {
+      "entropy_bits_per_byte": 6.362,
+      "ff_fraction": 0.013,
+      "offset": 823296,
+      "zero_fraction": 0.165
+    },
+    {
+      "entropy_bits_per_byte": 6.227,
+      "ff_fraction": 0.006,
+      "offset": 827392,
+      "zero_fraction": 0.171
+    },
+    {
+      "entropy_bits_per_byte": 6.174,
+      "ff_fraction": 0.006,
+      "offset": 831488,
+      "zero_fraction": 0.176
+    },
+    {
+      "entropy_bits_per_byte": 6.343,
+      "ff_fraction": 0.011,
+      "offset": 835584,
+      "zero_fraction": 0.153
+    },
+    {
+      "entropy_bits_per_byte": 6.388,
+      "ff_fraction": 0.017,
+      "offset": 839680,
+      "zero_fraction": 0.157
+    },
+    {
+      "entropy_bits_per_byte": 6.381,
+      "ff_fraction": 0.008,
+      "offset": 843776,
+      "zero_fraction": 0.168
+    },
+    {
+      "entropy_bits_per_byte": 6.433,
+      "ff_fraction": 0.015,
+      "offset": 847872,
+      "zero_fraction": 0.159
+    },
+    {
+      "entropy_bits_per_byte": 6.404,
+      "ff_fraction": 0.014,
+      "offset": 851968,
+      "zero_fraction": 0.158
+    },
+    {
+      "entropy_bits_per_byte": 6.481,
+      "ff_fraction": 0.009,
+      "offset": 856064,
+      "zero_fraction": 0.15
+    },
+    {
+      "entropy_bits_per_byte": 6.494,
+      "ff_fraction": 0.022,
+      "offset": 860160,
+      "zero_fraction": 0.14
+    },
+    {
+      "entropy_bits_per_byte": 6.417,
+      "ff_fraction": 0.013,
+      "offset": 864256,
+      "zero_fraction": 0.157
+    },
+    {
+      "entropy_bits_per_byte": 6.197,
+      "ff_fraction": 0.011,
+      "offset": 868352,
+      "zero_fraction": 0.174
+    },
+    {
+      "entropy_bits_per_byte": 5.864,
+      "ff_fraction": 0.008,
+      "offset": 872448,
+      "zero_fraction": 0.194
+    },
+    {
+      "entropy_bits_per_byte": 6.041,
+      "ff_fraction": 0.008,
+      "offset": 876544,
+      "zero_fraction": 0.205
+    },
+    {
+      "entropy_bits_per_byte": 6.361,
+      "ff_fraction": 0.013,
+      "offset": 880640,
+      "zero_fraction": 0.167
+    },
+    {
+      "entropy_bits_per_byte": 6.391,
+      "ff_fraction": 0.008,
+      "offset": 884736,
+      "zero_fraction": 0.164
+    },
+    {
+      "entropy_bits_per_byte": 6.423,
+      "ff_fraction": 0.013,
+      "offset": 888832,
+      "zero_fraction": 0.161
+    },
+    {
+      "entropy_bits_per_byte": 6.36,
+      "ff_fraction": 0.011,
+      "offset": 892928,
+      "zero_fraction": 0.177
+    },
+    {
+      "entropy_bits_per_byte": 6.377,
+      "ff_fraction": 0.012,
+      "offset": 897024,
+      "zero_fraction": 0.162
+    },
+    {
+      "entropy_bits_per_byte": 6.486,
+      "ff_fraction": 0.013,
+      "offset": 901120,
+      "zero_fraction": 0.165
+    },
+    {
+      "entropy_bits_per_byte": 6.599,
+      "ff_fraction": 0.016,
+      "offset": 905216,
+      "zero_fraction": 0.139
+    },
+    {
+      "entropy_bits_per_byte": 6.354,
+      "ff_fraction": 0.011,
+      "offset": 909312,
+      "zero_fraction": 0.159
+    },
+    {
+      "entropy_bits_per_byte": 5.954,
+      "ff_fraction": 0.004,
+      "offset": 913408,
+      "zero_fraction": 0.173
+    },
+    {
+      "entropy_bits_per_byte": 5.652,
+      "ff_fraction": 0.001,
+      "offset": 917504,
+      "zero_fraction": 0.167
+    },
+    {
+      "entropy_bits_per_byte": 5.772,
+      "ff_fraction": 0.002,
+      "offset": 921600,
+      "zero_fraction": 0.18
+    },
+    {
+      "entropy_bits_per_byte": 5.838,
+      "ff_fraction": 0.001,
+      "offset": 925696,
+      "zero_fraction": 0.168
+    },
+    {
+      "entropy_bits_per_byte": 6.48,
+      "ff_fraction": 0.026,
+      "offset": 929792,
+      "zero_fraction": 0.154
+    },
+    {
+      "entropy_bits_per_byte": 6.415,
+      "ff_fraction": 0.021,
+      "offset": 933888,
+      "zero_fraction": 0.16
+    },
+    {
+      "entropy_bits_per_byte": 6.322,
+      "ff_fraction": 0.011,
+      "offset": 937984,
+      "zero_fraction": 0.179
+    },
+    {
+      "entropy_bits_per_byte": 6.441,
+      "ff_fraction": 0.022,
+      "offset": 942080,
+      "zero_fraction": 0.156
+    },
+    {
+      "entropy_bits_per_byte": 6.47,
+      "ff_fraction": 0.014,
+      "offset": 946176,
+      "zero_fraction": 0.142
+    },
+    {
+      "entropy_bits_per_byte": 6.107,
+      "ff_fraction": 0.011,
+      "offset": 950272,
+      "zero_fraction": 0.188
+    },
+    {
+      "entropy_bits_per_byte": 6.194,
+      "ff_fraction": 0.006,
+      "offset": 954368,
+      "zero_fraction": 0.169
+    },
+    {
+      "entropy_bits_per_byte": 6.03,
+      "ff_fraction": 0.007,
+      "offset": 958464,
+      "zero_fraction": 0.168
+    },
+    {
+      "entropy_bits_per_byte": 6.394,
+      "ff_fraction": 0.02,
+      "offset": 962560,
+      "zero_fraction": 0.156
+    },
+    {
+      "entropy_bits_per_byte": 6.413,
+      "ff_fraction": 0.003,
+      "offset": 966656,
+      "zero_fraction": 0.139
+    },
+    {
+      "entropy_bits_per_byte": 5.693,
+      "ff_fraction": 0.007,
+      "offset": 970752,
+      "zero_fraction": 0.176
+    },
+    {
+      "entropy_bits_per_byte": 6.132,
+      "ff_fraction": 0.003,
+      "offset": 974848,
+      "zero_fraction": 0.174
+    },
+    {
+      "entropy_bits_per_byte": 6.464,
+      "ff_fraction": 0.018,
+      "offset": 978944,
+      "zero_fraction": 0.142
+    },
+    {
+      "entropy_bits_per_byte": 6.072,
+      "ff_fraction": 0.017,
+      "offset": 983040,
+      "zero_fraction": 0.192
+    },
+    {
+      "entropy_bits_per_byte": 6.255,
+      "ff_fraction": 0.017,
+      "offset": 987136,
+      "zero_fraction": 0.173
+    },
+    {
+      "entropy_bits_per_byte": 6.409,
+      "ff_fraction": 0.018,
+      "offset": 991232,
+      "zero_fraction": 0.167
+    },
+    {
+      "entropy_bits_per_byte": 6.135,
+      "ff_fraction": 0.016,
+      "offset": 995328,
+      "zero_fraction": 0.187
+    },
+    {
+      "entropy_bits_per_byte": 6.215,
+      "ff_fraction": 0.025,
+      "offset": 999424,
+      "zero_fraction": 0.188
+    },
+    {
+      "entropy_bits_per_byte": 6.185,
+      "ff_fraction": 0.025,
+      "offset": 1003520,
+      "zero_fraction": 0.186
+    },
+    {
+      "entropy_bits_per_byte": 6.337,
+      "ff_fraction": 0.027,
+      "offset": 1007616,
+      "zero_fraction": 0.161
+    },
+    {
+      "entropy_bits_per_byte": 6.324,
+      "ff_fraction": 0.012,
+      "offset": 1011712,
+      "zero_fraction": 0.165
+    },
+    {
+      "entropy_bits_per_byte": 6.471,
+      "ff_fraction": 0.02,
+      "offset": 1015808,
+      "zero_fraction": 0.146
+    },
+    {
+      "entropy_bits_per_byte": 6.579,
+      "ff_fraction": 0.01,
+      "offset": 1019904,
+      "zero_fraction": 0.123
+    },
+    {
+      "entropy_bits_per_byte": 6.247,
+      "ff_fraction": 0.03,
+      "offset": 1024000,
+      "zero_fraction": 0.184
+    },
+    {
+      "entropy_bits_per_byte": 6.425,
+      "ff_fraction": 0.015,
+      "offset": 1028096,
+      "zero_fraction": 0.139
+    },
+    {
+      "entropy_bits_per_byte": 6.364,
+      "ff_fraction": 0.01,
+      "offset": 1032192,
+      "zero_fraction": 0.151
+    },
+    {
+      "entropy_bits_per_byte": 5.961,
+      "ff_fraction": 0.001,
+      "offset": 1036288,
+      "zero_fraction": 0.146
+    },
+    {
+      "entropy_bits_per_byte": 5.5,
+      "ff_fraction": 0.0,
+      "offset": 1040384,
+      "zero_fraction": 0.135
+    },
+    {
+      "entropy_bits_per_byte": 5.982,
+      "ff_fraction": 0.001,
+      "offset": 1044480,
+      "zero_fraction": 0.143
+    },
+    {
+      "entropy_bits_per_byte": 6.182,
+      "ff_fraction": 0.011,
+      "offset": 1048576,
+      "zero_fraction": 0.165
+    },
+    {
+      "entropy_bits_per_byte": 3.824,
+      "ff_fraction": 0.011,
+      "offset": 1052672,
+      "zero_fraction": 0.565
+    },
+    {
+      "entropy_bits_per_byte": 4.195,
+      "ff_fraction": 0.0,
+      "offset": 1056768,
+      "zero_fraction": 0.486
+    },
+    {
+      "entropy_bits_per_byte": 4.572,
+      "ff_fraction": 0.008,
+      "offset": 1060864,
+      "zero_fraction": 0.458
+    },
+    {
+      "entropy_bits_per_byte": 6.211,
+      "ff_fraction": 0.01,
+      "offset": 1064960,
+      "zero_fraction": 0.173
+    },
+    {
+      "entropy_bits_per_byte": 5.968,
+      "ff_fraction": 0.008,
+      "offset": 1069056,
+      "zero_fraction": 0.193
+    },
+    {
+      "entropy_bits_per_byte": 6.813,
+      "ff_fraction": 0.004,
+      "offset": 1073152,
+      "zero_fraction": 0.123
+    },
+    {
+      "entropy_bits_per_byte": 7.103,
+      "ff_fraction": 0.007,
+      "offset": 1077248,
+      "zero_fraction": 0.066
+    },
+    {
+      "entropy_bits_per_byte": 5.797,
+      "ff_fraction": 0.009,
+      "offset": 1081344,
+      "zero_fraction": 0.262
+    },
+    {
+      "entropy_bits_per_byte": 6.912,
+      "ff_fraction": 0.001,
+      "offset": 1085440,
+      "zero_fraction": 0.111
+    },
+    {
+      "entropy_bits_per_byte": 7.108,
+      "ff_fraction": 0.001,
+      "offset": 1089536,
+      "zero_fraction": 0.001
+    },
+    {
+      "entropy_bits_per_byte": 5.289,
+      "ff_fraction": 0.001,
+      "offset": 1093632,
+      "zero_fraction": 0.129
+    },
+    {
+      "entropy_bits_per_byte": 3.406,
+      "ff_fraction": 0.0,
+      "offset": 1097728,
+      "zero_fraction": 0.464
+    },
+    {
+      "entropy_bits_per_byte": 6.53,
+      "ff_fraction": 0.002,
+      "offset": 1101824,
+      "zero_fraction": 0.168
+    },
+    {
+      "entropy_bits_per_byte": 6.417,
+      "ff_fraction": 0.002,
+      "offset": 1105920,
+      "zero_fraction": 0.097
+    },
+    {
+      "entropy_bits_per_byte": 5.998,
+      "ff_fraction": 0.0,
+      "offset": 1110016,
+      "zero_fraction": 0.054
+    },
+    {
+      "entropy_bits_per_byte": 6.503,
+      "ff_fraction": 0.002,
+      "offset": 1114112,
+      "zero_fraction": 0.104
+    },
+    {
+      "entropy_bits_per_byte": 5.815,
+      "ff_fraction": 0.002,
+      "offset": 1118208,
+      "zero_fraction": 0.141
+    },
+    {
+      "entropy_bits_per_byte": 6.612,
+      "ff_fraction": 0.001,
+      "offset": 1122304,
+      "zero_fraction": 0.083
+    },
+    {
+      "entropy_bits_per_byte": 5.674,
+      "ff_fraction": 0.007,
+      "offset": 1126400,
+      "zero_fraction": 0.137
+    },
+    {
+      "entropy_bits_per_byte": 5.191,
+      "ff_fraction": 0.006,
+      "offset": 1130496,
+      "zero_fraction": 0.272
+    },
+    {
+      "entropy_bits_per_byte": 4.271,
+      "ff_fraction": 0.002,
+      "offset": 1134592,
+      "zero_fraction": 0.377
+    },
+    {
+      "entropy_bits_per_byte": 2.302,
+      "ff_fraction": 0.0,
+      "offset": 1138688,
+      "zero_fraction": 0.674
+    },
+    {
+      "entropy_bits_per_byte": 3.907,
+      "ff_fraction": 0.038,
+      "offset": 1142784,
+      "zero_fraction": 0.483
+    },
+    {
+      "entropy_bits_per_byte": 5.276,
+      "ff_fraction": 0.012,
+      "offset": 1146880,
+      "zero_fraction": 0.213
+    },
+    {
+      "entropy_bits_per_byte": 5.537,
+      "ff_fraction": 0.001,
+      "offset": 1150976,
+      "zero_fraction": 0.34
+    },
+    {
+      "entropy_bits_per_byte": 6.462,
+      "ff_fraction": 0.001,
+      "offset": 1155072,
+      "zero_fraction": 0.055
+    },
+    {
+      "entropy_bits_per_byte": 5.428,
+      "ff_fraction": 0.002,
+      "offset": 1159168,
+      "zero_fraction": 0.178
+    },
+    {
+      "entropy_bits_per_byte": 6.365,
+      "ff_fraction": 0.008,
+      "offset": 1163264,
+      "zero_fraction": 0.0
+    },
+    {
+      "entropy_bits_per_byte": 5.042,
+      "ff_fraction": 0.003,
+      "offset": 1167360,
+      "zero_fraction": 0.319
+    },
+    {
+      "entropy_bits_per_byte": 2.676,
+      "ff_fraction": 0.0,
+      "offset": 1171456,
+      "zero_fraction": 0.636
+    },
+    {
+      "entropy_bits_per_byte": 2.722,
+      "ff_fraction": 0.0,
+      "offset": 1175552,
+      "zero_fraction": 0.614
+    },
+    {
+      "entropy_bits_per_byte": 2.99,
+      "ff_fraction": 0.0,
+      "offset": 1179648,
+      "zero_fraction": 0.644
+    },
+    {
+      "entropy_bits_per_byte": 4.272,
+      "ff_fraction": 0.0,
+      "offset": 1183744,
+      "zero_fraction": 0.357
+    },
+    {
+      "entropy_bits_per_byte": 3.885,
+      "ff_fraction": 0.0,
+      "offset": 1187840,
+      "zero_fraction": 0.427
+    },
+    {
+      "entropy_bits_per_byte": 2.601,
+      "ff_fraction": 0.003,
+      "offset": 1191936,
+      "zero_fraction": 0.688
+    },
+    {
+      "entropy_bits_per_byte": 6.19,
+      "ff_fraction": 0.004,
+      "offset": 1196032,
+      "zero_fraction": 0.178
+    },
+    {
+      "entropy_bits_per_byte": 4.863,
+      "ff_fraction": 0.006,
+      "offset": 1200128,
+      "zero_fraction": 0.023
+    },
+    {
+      "entropy_bits_per_byte": 5.674,
+      "ff_fraction": 0.0,
+      "offset": 1204224,
+      "zero_fraction": 0.032
+    },
+    {
+      "entropy_bits_per_byte": 5.605,
+      "ff_fraction": 0.0,
+      "offset": 1208320,
+      "zero_fraction": 0.013
+    },
+    {
+      "entropy_bits_per_byte": 5.488,
+      "ff_fraction": 0.002,
+      "offset": 1212416,
+      "zero_fraction": 0.181
+    },
+    {
+      "entropy_bits_per_byte": 5.464,
+      "ff_fraction": 0.0,
+      "offset": 1216512,
+      "zero_fraction": 0.126
+    },
+    {
+      "entropy_bits_per_byte": 5.1,
+      "ff_fraction": 0.0,
+      "offset": 1220608,
+      "zero_fraction": 0.197
+    },
+    {
+      "entropy_bits_per_byte": 2.59,
+      "ff_fraction": 0.0,
+      "offset": 1224704,
+      "zero_fraction": 0.676
+    },
+    {
+      "entropy_bits_per_byte": 2.138,
+      "ff_fraction": 0.0,
+      "offset": 1228800,
+      "zero_fraction": 0.734
+    },
+    {
+      "entropy_bits_per_byte": 2.269,
+      "ff_fraction": 0.0,
+      "offset": 1232896,
+      "zero_fraction": 0.713
+    },
+    {
+      "entropy_bits_per_byte": 5.096,
+      "ff_fraction": 0.003,
+      "offset": 1236992,
+      "zero_fraction": 0.204
+    },
+    {
+      "entropy_bits_per_byte": 6.154,
+      "ff_fraction": 0.001,
+      "offset": 1241088,
+      "zero_fraction": 0.057
+    },
+    {
+      "entropy_bits_per_byte": 2.582,
+      "ff_fraction": 0.0,
+      "offset": 1245184,
+      "zero_fraction": 0.675
+    },
+    {
+      "entropy_bits_per_byte": 5.065,
+      "ff_fraction": 0.0,
+      "offset": 1249280,
+      "zero_fraction": 0.283
+    },
+    {
+      "entropy_bits_per_byte": 5.402,
+      "ff_fraction": 0.001,
+      "offset": 1253376,
+      "zero_fraction": 0.049
+    },
+    {
+      "entropy_bits_per_byte": 6.653,
+      "ff_fraction": 0.005,
+      "offset": 1257472,
+      "zero_fraction": 0.109
+    },
+    {
+      "entropy_bits_per_byte": 5.752,
+      "ff_fraction": 0.052,
+      "offset": 1261568,
+      "zero_fraction": 0.128
+    },
+    {
+      "entropy_bits_per_byte": 6.164,
+      "ff_fraction": 0.0,
+      "offset": 1265664,
+      "zero_fraction": 0.104
+    },
+    {
+      "entropy_bits_per_byte": 5.473,
+      "ff_fraction": 0.021,
+      "offset": 1269760,
+      "zero_fraction": 0.231
+    },
+    {
+      "entropy_bits_per_byte": 5.221,
+      "ff_fraction": 0.014,
+      "offset": 1273856,
+      "zero_fraction": 0.38
+    }
+  ],
+  "entropy_max": 7.108,
+  "entropy_mean": 6.029,
+  "entropy_min": 2.138,
+  "head_0x00_0x80": [
+    {
+      "ascii": "...JD60B.4BEJD50",
+      "hex": "a1 15 00 4a 44 36 30 42 11 34 42 45 4a 44 35 30",
+      "offset": 0
+    },
+    {
+      "ascii": "0...P.@....26013",
+      "hex": "30 00 c1 e4 50 10 40 00 00 00 00 32 36 30 31 33",
+      "offset": 16
+    },
+    {
+      "ascii": "........4.H..0HH",
+      "hex": "82 00 00 00 9e b8 15 f1 34 82 48 00 00 30 48 48",
+      "offset": 32
+    },
+    {
+      "ascii": "..`...HXTj`...HT",
+      "hex": "00 02 60 00 00 00 48 58 54 6a 60 00 00 00 48 54",
+      "offset": 48
+    },
+    {
+      "ascii": "..`...HH..`...HH",
+      "hex": "a6 fa 60 00 00 00 48 48 00 1a 60 00 00 00 48 48",
+      "offset": 64
+    },
+    {
+      "ascii": ".\"`...HL.n`...t.",
+      "hex": "00 22 60 00 00 00 48 4c b7 6e 60 00 00 00 74 8d",
+      "offset": 80
+    },
+    {
+      "ascii": "n...4.H.00HT..`.",
+      "hex": "6e b8 15 f1 34 82 48 00 30 30 48 54 a7 d6 60 00",
+      "offset": 96
+    },
+    {
+      "ascii": "..HT..`...HT.\"`.",
+      "hex": "00 00 48 54 a8 b2 60 00 00 00 48 54 ac 22 60 00",
+      "offset": 112
+    }
+  ],
+  "longest_ff_run": {
+    "length": 36,
+    "start": 378238
+  },
+  "longest_zero_run": {
+    "length": 49,
+    "start": 1151711
+  },
+  "magic_hits": {
+    "7z": [],
+    "bzip2_BZh": [],
+    "gzip_1f8b": [
+      262190,
+      760383
+    ],
+    "lzma_5d0000": [
+      631,
+      22767,
+      22855,
+      23091,
+      23147,
+      128663,
+      130571,
+      130879,
+      131659,
+      216563
+    ],
+    "xz_fd377a": [],
+    "zip_PK": [],
+    "zlib_789c": [
+      733727,
+      902669
+    ],
+    "zlib_78da": [],
+    "zstd_28b52ffd": []
+  },
+  "self_size_field_hits": {
+    "be32": [],
+    "be32_minus_header": [],
+    "le32": [],
+    "le32_minus_header": []
+  },
+  "sha256": "c3157a90658d04e7ca21210155a9dc99b9879a8e53b1fe716b431ceb2b272c14",
+  "size_bytes": 1277906,
+  "strings_last_0x2000": [
+    {
+      "offset": 1270432,
+      "text": "|#(#(#(#(#("
+    },
+    {
+      "offset": 1273915,
+      "text": "4BEJD50026013JD59C"
+    },
+    {
+      "offset": 1274112,
+      "text": "ff#(ff"
+    },
+    {
+      "offset": 1275207,
+      "text": "777---"
+    },
+    {
+      "offset": 1275266,
+      "text": "dZ9<7Z"
+    },
+    {
+      "offset": 1276144,
+      "text": "23701JD60B"
+    },
+    {
+      "offset": 1277125,
+      "text": "*m+_,V-P.O"
+    },
+    {
+      "offset": 1277146,
+      "text": "0/Q0W1a2o3"
+    }
+  ],
+  "tail_last_0x100": [
+    {
+      "ascii": "................",
+      "hex": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+      "offset": 1277650
+    },
+    {
+      "ascii": "...............4",
+      "hex": "00 00 00 00 00 00 00 00 00 fd b7 a8 b8 15 f1 34",
+      "offset": 1277666
+    },
+    {
+      "ascii": "...00...........",
+      "hex": "82 87 c9 30 30 00 00 00 00 00 00 00 00 00 00 00",
+      "offset": 1277682
+    },
+    {
+      "ascii": "................",
+      "hex": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+      "offset": 1277698
+    },
+    {
+      "ascii": "................",
+      "hex": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+      "offset": 1277714
+    },
+    {
+      "ascii": ".......k...4...`",
+      "hex": "00 00 00 00 00 a6 a1 6b b8 15 f1 34 82 87 c9 60",
+      "offset": 1277730
+    },
+    {
+      "ascii": "0...............",
+      "hex": "30 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+      "offset": 1277746
+    },
+    {
+      "ascii": "................",
+      "hex": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+      "offset": 1277762
+    },
+    {
+      "ascii": "................",
+      "hex": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+      "offset": 1277778
+    },
+    {
+      "ascii": ".K.:...4....0...",
+      "hex": "00 4b 9b 3a b8 15 f1 34 82 87 c9 90 30 00 00 00",
+      "offset": 1277794
+    },
+    {
+      "ascii": "................",
+      "hex": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+      "offset": 1277810
+    },
+    {
+      "ascii": "................",
+      "hex": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+      "offset": 1277826
+    },
+    {
+      "ascii": ".............|..",
+      "hex": "00 00 00 00 00 00 00 00 00 00 00 00 00 7c d4 d4",
+      "offset": 1277842
+    },
+    {
+      "ascii": "...4....$.......",
+      "hex": "ac 15 f1 34 82 87 c9 c0 24 00 00 00 00 00 00 00",
+      "offset": 1277858
+    },
+    {
+      "ascii": "................",
+      "hex": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+      "offset": 1277874
+    },
+    {
+      "ascii": ".............;..",
+      "hex": "00 00 00 00 00 00 00 ff ff ff ff ff ff 3b f9 ca",
+      "offset": 1277890
+    }
+  ]
+}

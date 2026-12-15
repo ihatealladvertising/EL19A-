@@ -1,0 +1,43 @@
+=== 23701JD60B.bin (SHA256 c3157a90658d) ===
+Auto-discovered helpers: 0 (2D_IMPL=0, 2D_AXIS=0, 3D_IMPL=0, 3D_AXIS=0)
+Call sites to lookup helpers: 0 total, 0 with resolved ROM table pointer (0 unique table addrs)
+Overlap with Release 1 XML (254 tables): 0 in XML, 0 caller-backed tables NOT in Release 1 XML
+Scanner vs XML geometry/type disagreements on matched tables: 0
+
+=== Sibling: 23710-EL13A-08-C11-MR18DE-CVT.bin (SHA256 50acb08f0e91) ===
+  Auto-discovered helpers: 34 (2D_IMPL=9, 2D_AXIS=9, 3D_IMPL=2, 3D_AXIS=14)
+  Helper call sites: 377 total, 369 with resolved table ptr (293 unique tables)
+  EL19A cross-match: 0 same-addr+kind, 0 exact-payload match (0 non-trivial)
+
+=== Sibling: 23710-8W83B-08-C11-MR18DE-AT.bin (SHA256 b515a81f80bb) ===
+  Auto-discovered helpers: 34 (2D_IMPL=9, 2D_AXIS=9, 3D_IMPL=2, 3D_AXIS=14)
+  Helper call sites: 376 total, 367 with resolved table ptr (292 unique tables)
+  EL19A cross-match: 0 same-addr+kind, 0 exact-payload match (0 non-trivial)
+
+=== Sibling: 23710-EE310-07-C11-MR18DE-MT.bin (SHA256 680be19d3483) ===
+  Auto-discovered helpers: 37 (2D_IMPL=10, 2D_AXIS=8, 3D_IMPL=3, 3D_AXIS=16)
+  Helper call sites: 325 total, 310 with resolved table ptr (251 unique tables)
+  EL19A cross-match: 0 same-addr+kind, 0 exact-payload match (0 non-trivial)
+
+=== Sibling: unknown_EM62B_SH7055.bin.zip (SHA256 67af622b358c) ===
+  Auto-discovered helpers: 34 (2D_IMPL=9, 2D_AXIS=8, 3D_IMPL=2, 3D_AXIS=15)
+  Helper call sites: 338 total, 334 with resolved table ptr (274 unique tables)
+  EL19A cross-match: 0 same-addr+kind, 0 exact-payload match (0 non-trivial)
+
+=== Sibling: CF48D.bin (SHA256 fceae3e61f65) ===
+  Auto-discovered helpers: 34 (2D_IMPL=10, 2D_AXIS=8, 3D_IMPL=2, 3D_AXIS=14)
+  Helper call sites: 375 total, 362 with resolved table ptr (281 unique tables)
+  EL19A cross-match: 0 same-addr+kind, 0 exact-payload match (0 non-trivial)
+  CF48D.xml (194 tables) check: 57 matched (57 base-inherited dims), 224 caller-backed outside XML, 0 explicit geometry diffs
+
+=== Sibling: Nissan Tiida_C12W_3DD9A_705828N.bin (SHA256 28119daaca1a) ===
+  Auto-discovered helpers: 37 (2D_IMPL=9, 2D_AXIS=8, 3D_IMPL=2, 3D_AXIS=18)
+  Helper call sites: 753 total, 732 with resolved table ptr (584 unique tables)
+  EL19A cross-match: 0 same-addr+kind, 0 exact-payload match (0 non-trivial)
+
+=== Sibling: Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip (SHA256 6c8073482993) ===
+  Auto-discovered helpers: 37 (2D_IMPL=9, 2D_AXIS=9, 3D_IMPL=2, 3D_AXIS=17)
+  Helper call sites: 603 total, 597 with resolved table ptr (483 unique tables)
+  EL19A cross-match: 0 same-addr+kind, 0 exact-payload match (0 non-trivial)
+Machine-readable JSON written: out\jd60b_fresh_scan_2026-12-14\raw\scanner_batch.json
+Per-ROM TSV exports written under: out\jd60b_fresh_scan_2026-12-14\raw\tsv

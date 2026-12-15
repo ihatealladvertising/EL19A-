@@ -1,0 +1,8 @@
+# reconstruction: r3_words52
+# arch: sh2_be
+# stream offset: 553514 (0x8722A)
+# source record at sample start: (10647, 638782)
+# source record at sample end: (10657, 639373)
+# bytes: stream[553514:554026]
+#
+0008722A  b1e0              bsr        0x875ee

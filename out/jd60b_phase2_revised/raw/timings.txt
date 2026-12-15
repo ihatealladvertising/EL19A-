@@ -1,0 +1,14 @@
+p2_strings	exit=0	seconds=0
+p2_ascending	exit=0	seconds=1
+p2_reconstruct	exit=0	seconds=3
+p2_payload_tail	exit=0	seconds=1
+p2_arch	exit=0	seconds=59
+p2_disasm	exit=0	seconds=3
+p2_crossfile	exit=0	seconds=1
+p2_bb45d_overlap	exit=0	seconds=11
+p2_summarize	exit=0	seconds=1
+p2_addr_model	exit=0	seconds=2
+p2_codemap	exit=0	seconds=0
+p2_absolute_refs	exit=0	seconds=1
+p2_addr24	exit=0	seconds=0
+p2_image24	exit=0	seconds=7

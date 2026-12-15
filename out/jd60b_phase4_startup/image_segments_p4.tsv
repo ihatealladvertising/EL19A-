@@ -1,0 +1,61 @@
+segment	start	end	length	records	first_record	last_record	region_class	valid_source_blocks	code_like_blocks	code_like_pct	refs_from_valid_code	valid_branch_targets	all_block_branch_targets	note
+1	0x480000	0x4B9E10	237072	4939	1	4939	int_flash_window	4354	4354	88.2	49	9265	11207	code/data inside the 0x400000-0x5FFFFF internal-block window
+2	0x4B9E11	0x4BB1C1	5040	105	4940	5044	int_flash_window	0	2	1.9	0	7	11	code/data inside the 0x400000-0x5FFFFF internal-block window
+3	0x4BB1C2	0x4BB4C2	768	16	5045	5060	int_flash_window	0	0	0.0	1	3	4	code/data inside the 0x400000-0x5FFFFF internal-block window
+4	0x4BB4C3	0x4BB8B3	1008	21	5061	5081	int_flash_window	0	0	0.0	8	0	0	code/data inside the 0x400000-0x5FFFFF internal-block window
+5	0x4BB8B4	0x4C0B34	21120	440	5082	5521	int_flash_window	366	366	83.2	19	908	1140	code/data inside the 0x400000-0x5FFFFF internal-block window
+6	0x4C0B36	0x4C0B96	96	2	5522	5523	int_flash_window	0	0	0.0	0	0	0	code/data inside the 0x400000-0x5FFFFF internal-block window
+7	0x4C0B9A	0x4C0BFA	96	2	5524	5525	int_flash_window	0	0	0.0	0	0	0	code/data inside the 0x400000-0x5FFFFF internal-block window
+8	0x4C0BFE	0x4C0C5E	96	2	5526	5527	int_flash_window	0	0	0.0	0	0	0	code/data inside the 0x400000-0x5FFFFF internal-block window
+9	0x4C0C62	0x4C76E2	27264	568	5528	6095	int_flash_window	0	41	7.2	751	0	77	code/data inside the 0x400000-0x5FFFFF internal-block window
+10	0x4C76E4	0x4C7FE4	2304	48	6096	6143	int_flash_window	2	2	4.2	0	0	1	code/data inside the 0x400000-0x5FFFFF internal-block window
+11	0x4C7FE5	0x4C8135	336	7	6144	6150	int_flash_window	0	0	0.0	0	0	0	code/data inside the 0x400000-0x5FFFFF internal-block window
+12	0x4C8136	0x4C8226	240	5	6151	6155	int_flash_window	0	0	0.0	0	0	0	code/data inside the 0x400000-0x5FFFFF internal-block window
+13	0x4C8228	0x4C9E18	7152	149	6156	6304	int_flash_window	2	2	1.3	69	0	2	code/data inside the 0x400000-0x5FFFFF internal-block window
+14	0x4C9E24	0x4CCB24	11520	240	6305	6544	int_flash_window	145	145	60.4	31	289	320	code/data inside the 0x400000-0x5FFFFF internal-block window
+15	0x4CCB31	0x4CCB51	32	1	6545	6545	int_flash_window	0	0	0.0	0	0	0	code/data inside the 0x400000-0x5FFFFF internal-block window
+16	0x500004	0x5000D6	210	5	6546	6550	int_flash_window	0	0	0.0	0	0	0	code/data inside the 0x400000-0x5FFFFF internal-block window
+17	0x5001B0	0x500240	144	3	6551	6553	int_flash_window	0	0	0.0	11	0	0	code/data inside the 0x400000-0x5FFFFF internal-block window
+18	0x500600	0x500690	144	3	6554	6556	int_flash_window	0	0	0.0	0	0	0	code/data inside the 0x400000-0x5FFFFF internal-block window
+19	0x501500	0x54C48C	307084	6398	6557	12954	int_flash_window	5444	5444	85.1	190	12291	15255	code/data inside the 0x400000-0x5FFFFF internal-block window
+20	0x580000	0x5B0D20	199968	4166	12955	17120	int_flash_window	3274	3274	78.6	3	7671	10735	code/data inside the 0x400000-0x5FFFFF internal-block window
+21	0x5B0D21	0x5B17D1	2736	57	17121	17177	int_flash_window	0	2	3.5	4	6	12	code/data inside the 0x400000-0x5FFFFF internal-block window
+22	0x5B17D4	0x5B5EA4	18128	378	17178	17555	int_flash_window	199	199	52.6	11	314	696	code/data inside the 0x400000-0x5FFFFF internal-block window
+23	0x840000	0x840060	96	2	17556	17557	ext_840000	0	0	0.0	9	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+24	0x840104	0x840134	48	1	17558	17558	ext_840000	0	0	0.0	0	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+25	0x840240	0x842B80	10560	220	17559	17778	ext_840000	0	0	0.0	93	0	2	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+26	0x842B81	0x843C61	4320	90	17779	17868	ext_840000	0	2	2.2	15	0	2	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+27	0x843C64	0x843D54	240	5	17869	17873	ext_840000	0	0	0.0	7	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+28	0x843D55	0x844B95	3648	76	17874	17949	ext_840000	0	0	0.0	17	0	8	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+29	0x844B9C	0x845E8C	4848	101	17950	18050	ext_840000	0	17	16.8	1	0	7	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+30	0x845E95	0x845EBF	42	1	18051	18051	ext_840000	0	0	0.0	0	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+31	0x845F0E	0x84A40E	17664	368	18052	18419	ext_840000	0	75	20.4	100	0	50	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+32	0x84A410	0x84A5C0	432	9	18420	18428	ext_840000	0	0	0.0	9	0	2	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+33	0x84A5C1	0x84E994	17363	362	18429	18790	ext_840000	0	1	0.3	317	0	44	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+34	0x84EA8C	0x84F192	1798	38	18791	18828	ext_840000	0	4	10.5	0	0	5	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+35	0x84F28C	0x84F9AC	1824	38	18829	18866	ext_840000	0	27	71.1	16	0	1	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+36	0x84F9C0	0x84F9F0	48	1	18867	18867	ext_840000	0	0	0.0	3	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+37	0x84F9FC	0x85212C	10032	209	18868	19076	ext_840000	0	26	12.4	54	0	4	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+38	0x852130	0x8521C0	144	3	19077	19079	ext_840000	0	0	0.0	2	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+39	0x85226A	0x852522	696	15	19080	19094	ext_840000	0	0	0.0	2	0	1	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+40	0x8525A3	0x852813	624	13	19095	19107	ext_840000	0	0	0.0	4	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+41	0x8528B0	0x852F70	1728	36	19108	19143	ext_840000	0	7	19.4	15	0	8	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+42	0x853156	0x853182	44	1	19144	19144	ext_840000	0	0	0.0	1	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+43	0x85336A	0x85C7D0	37990	792	19145	19936	ext_840000	0	118	14.9	39	0	48	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+44	0x85C88C	0x85D45C	3024	63	19937	19999	ext_840000	0	12	19.0	27	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+45	0x85D45E	0x8697FF	50081	1044	20000	21043	ext_840000	0	144	13.8	33	0	17	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+46	0x869844	0x869D84	1344	28	21044	21071	ext_840000	0	28	100.0	0	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+47	0x869F28	0x869FFD	213	5	21072	21076	ext_840000	0	4	80.0	1	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+48	0x86A068	0x86A098	48	1	21077	21077	ext_840000	0	0	0.0	0	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+49	0x86A0A8	0x86A0D8	48	1	21078	21078	ext_840000	0	0	0.0	0	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+50	0x86A0E8	0x86A118	48	1	21079	21079	ext_840000	0	0	0.0	0	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+51	0x86A128	0x86A158	48	1	21080	21080	ext_840000	0	0	0.0	0	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+52	0x86A168	0x86A198	48	1	21081	21081	ext_840000	0	0	0.0	0	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+53	0x86A1A8	0x86A1D8	48	1	21082	21082	ext_840000	0	0	0.0	0	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+54	0x86A1E8	0x86B778	5520	115	21083	21197	ext_840000	0	32	27.8	29	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+55	0x86B779	0x86B7A9	48	1	21198	21198	ext_840000	0	0	0.0	0	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+56	0x86B7AB	0x86BB9B	1008	21	21199	21219	ext_840000	0	0	0.0	17	0	2	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+57	0x86BB9C	0x86BE9C	768	16	21220	21235	ext_840000	0	0	0.0	4	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+58	0x86BE9D	0x86C3DD	1344	28	21236	21263	ext_840000	0	0	0.0	28	0	3	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+59	0x86C3DE	0x86C97E	1440	30	21264	21293	ext_840000	0	1	3.3	9	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8
+60	0x87C840	0x87C9E4	420	9	21294	21302	ext_840000	0	0	0.0	0	0	0	data segment: no branch from valid code targets it; referenced by lis/addi pointers and r2=0x8484C4; copied to 0x00A40000-0x00A7FFFF at 0x585284-0x5852B8

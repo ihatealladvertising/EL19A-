@@ -1,0 +1,16 @@
+reconstruction r7_field_and_payload58  1234762 bytes
+
+PPC phase 0
+  instructions 308690  capstone rejected 38.7324 %
+  opcode 0 25.5943 %  common-opcode 46.2487 %  distinct 64
+  idioms {'stwu_r1': 632, 'mflr_r0': 588, 'stw_r0': 640, 'addi_r1': 627, 'blr': 1086, 'prologue_stwu_then_mflr': 497, 'epilogue_addi_r1_then_blr': 497}
+  per 1000 {'stwu_r1': 2.047, 'mflr_r0': 1.905, 'stw_r0': 2.073, 'addi_r1': 2.031, 'blr': 3.518, 'prologue_stwu_then_mflr': 1.61, 'epilogue_addi_r1_then_blr': 1.61}
+  branch stats {'direct': 24940, 'inside': 21041, 'inside_aligned4': 21041, 'inside_not_opcode0': 17467, 'indirect': 2396}
+  code-like 256-byte windows {'windows': 4823, 'code_like': 81, 'code_like_pct': 1.6795}; thirds [0.0, 0.3734, 4.6049]
+  code-like 20-bucket profile (%): [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.8299, 1.2448, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.8299, 9.1286, 8.7137, 11.2033]
+
+SH-2 phase 0
+  instructions 617381  capstone rejected 25.0677 %
+  idioms {'sts_l_pr': 1, 'lds_l_pr': 0, 'rts': 83, 'nop': 314, 'prologue_sts_then_add_r15': 0, 'epilogue_lds_then_rts': 0}
+  per 1000 {'sts_l_pr': 0.002, 'lds_l_pr': 0.0, 'rts': 0.134, 'nop': 0.509, 'prologue_sts_then_add_r15': 0.0, 'epilogue_lds_then_rts': 0.0}
+  branch stats {'direct': 51403, 'inside': 51382, 'inside_aligned2': 51382, 'inside_aligned4': 25661, 'indirect': 165}

@@ -1,0 +1,1615 @@
+{
+ "capstone_version": "5.0.7",
+ "ppc_common_opcodes": [
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47
+ ],
+ "bins": {
+  "r1_payload54": {
+   "stream": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\out\\jd60b_phase2_revised\\reconstructed\\r1_payload54.bin",
+   "size": 1149606,
+   "ppc_phase0": {
+    "arch": "ppc32_be",
+    "phase": 0,
+    "bytes": 1149604,
+    "instructions": 287401,
+    "capstone_decoded": 178364,
+    "capstone_rejected_pct": 37.939,
+    "opcode0_pct": 27.4902,
+    "common_opcode_pct": 49.6745,
+    "distinct_opcodes": 64,
+    "top_opcodes": {
+     "0": 79007,
+     "14": 17675,
+     "31": 13673,
+     "16": 12502,
+     "18": 12438,
+     "32": 9282,
+     "34": 8937,
+     "11": 8789
+    },
+    "idioms": {
+     "stwu_r1": 632,
+     "mflr_r0": 588,
+     "stw_r0": 640,
+     "addi_r1": 627,
+     "blr": 1086,
+     "prologue_stwu_then_mflr": 497,
+     "epilogue_addi_r1_then_blr": 497
+    },
+    "idioms_per_1000": {
+     "stwu_r1": 2.199,
+     "mflr_r0": 2.046,
+     "stw_r0": 2.227,
+     "addi_r1": 2.182,
+     "blr": 3.779,
+     "prologue_stwu_then_mflr": 1.729,
+     "epilogue_addi_r1_then_blr": 1.729
+    },
+    "branch_kinds": {
+     "b": 8953,
+     "bc": 11734,
+     "bl": 3485,
+     "bcl": 768,
+     "bclr": 1204,
+     "other19": 1178,
+     "bcctr": 14
+    },
+    "branch_stats": {
+     "direct": 24940,
+     "inside": 20920,
+     "inside_aligned4": 20920,
+     "inside_not_opcode0": 16557,
+     "indirect": 2396
+    },
+    "branch_inside_pct": 83.8813,
+    "branch_target_aligned4_pct": 83.8813,
+    "branch_target_not_opcode0_pct": 66.3873
+   },
+   "sh2_phase0": {
+    "arch": "sh2_be",
+    "phase": 0,
+    "bytes": 1149606,
+    "instructions": 574803,
+    "capstone_decoded": 420040,
+    "capstone_rejected_pct": 26.9245,
+    "idioms": {
+     "sts_l_pr": 1,
+     "lds_l_pr": 0,
+     "rts": 83,
+     "nop": 314,
+     "prologue_sts_then_add_r15": 0,
+     "epilogue_lds_then_rts": 0
+    },
+    "idioms_per_1000": {
+     "sts_l_pr": 0.002,
+     "lds_l_pr": 0.0,
+     "rts": 0.144,
+     "nop": 0.546,
+     "prologue_sts_then_add_r15": 0.0,
+     "epilogue_lds_then_rts": 0.0
+    },
+    "branch_kinds": {
+     "bra": 18905,
+     "bsr": 18167,
+     "bt_bf": 14331,
+     "jsr": 50,
+     "rts": 83,
+     "jmp": 32
+    },
+    "branch_stats": {
+     "direct": 51403,
+     "inside": 51381,
+     "inside_aligned2": 51381,
+     "inside_aligned4": 25660,
+     "indirect": 165
+    },
+    "branch_inside_pct": 99.9572,
+    "branch_target_aligned2_pct": 99.9572,
+    "branch_target_aligned4_pct": 49.9193
+   },
+   "code_like_windows_ppc": {
+    "windows": 4490,
+    "code_like": 95,
+    "code_like_pct": 2.1158
+   },
+   "ppc_phase_sweep": [
+    {
+     "arch": "ppc32_be",
+     "phase": 1,
+     "bytes": 1149604,
+     "instructions": 287401,
+     "capstone_decoded": 190277,
+     "capstone_rejected_pct": 33.7939,
+     "opcode0_pct": 20.1415,
+     "common_opcode_pct": 32.8958,
+     "distinct_opcodes": 64,
+     "top_opcodes": {
+      "0": 57887,
+      "32": 19893,
+      "12": 12800,
+      "35": 11366,
+      "3": 11229,
+      "2": 10933,
+      "63": 7932,
+      "24": 6609
+     },
+     "idioms": {
+      "stwu_r1": 9,
+      "mflr_r0": 10,
+      "stw_r0": 34,
+      "addi_r1": 12,
+      "blr": 13,
+      "prologue_stwu_then_mflr": 6,
+      "epilogue_addi_r1_then_blr": 7
+     },
+     "idioms_per_1000": {
+      "stwu_r1": 0.031,
+      "mflr_r0": 0.035,
+      "stw_r0": 0.118,
+      "addi_r1": 0.042,
+      "blr": 0.045,
+      "prologue_stwu_then_mflr": 0.021,
+      "epilogue_addi_r1_then_blr": 0.024
+     },
+     "branch_kinds": {
+      "b": 1457,
+      "other19": 3280,
+      "bc": 2216,
+      "bl": 1284,
+      "bcl": 1203,
+      "bclr": 15,
+      "bcctr": 2
+     },
+     "branch_stats": {
+      "direct": 6160,
+      "inside": 3273,
+      "inside_not_opcode0": 2557,
+      "indirect": 3297,
+      "inside_aligned4": 469
+     },
+     "branch_inside_pct": 53.1331,
+     "branch_target_aligned4_pct": 7.6136,
+     "branch_target_not_opcode0_pct": 41.5097
+    },
+    {
+     "arch": "ppc32_be",
+     "phase": 2,
+     "bytes": 1149604,
+     "instructions": 287401,
+     "capstone_decoded": 177484,
+     "capstone_rejected_pct": 38.2452,
+     "opcode0_pct": 27.5758,
+     "common_opcode_pct": 49.607,
+     "distinct_opcodes": 64,
+     "top_opcodes": {
+      "0": 79253,
+      "14": 17417,
+      "31": 13775,
+      "16": 12995,
+      "18": 12415,
+      "32": 9631,
+      "34": 8923,
+      "11": 8840
+     },
+     "idioms": {
+      "stwu_r1": 632,
+      "mflr_r0": 602,
+      "stw_r0": 659,
+      "addi_r1": 630,
+      "blr": 1039,
+      "prologue_stwu_then_mflr": 511,
+      "epilogue_addi_r1_then_blr": 500
+     },
+     "idioms_per_1000": {
+      "stwu_r1": 2.199,
+      "mflr_r0": 2.095,
+      "stw_r0": 2.293,
+      "addi_r1": 2.192,
+      "blr": 3.615,
+      "prologue_stwu_then_mflr": 1.778,
+      "epilogue_addi_r1_then_blr": 1.74
+     },
+     "branch_kinds": {
+      "b": 8936,
+      "other19": 1316,
+      "bl": 3479,
+      "bc": 11940,
+      "bclr": 1142,
+      "bcl": 1055,
+      "bcctr": 16
+     },
+     "branch_stats": {
+      "direct": 25410,
+      "inside": 21400,
+      "inside_not_opcode0": 16924,
+      "indirect": 2474,
+      "inside_aligned4": 760
+     },
+     "branch_inside_pct": 84.2188,
+     "branch_target_aligned4_pct": 2.9909,
+     "branch_target_not_opcode0_pct": 66.6037
+    },
+    {
+     "arch": "ppc32_be",
+     "phase": 3,
+     "bytes": 1149600,
+     "instructions": 287400,
+     "capstone_decoded": 190062,
+     "capstone_rejected_pct": 33.8685,
+     "opcode0_pct": 20.0254,
+     "common_opcode_pct": 33.0059,
+     "distinct_opcodes": 64,
+     "top_opcodes": {
+      "0": 57553,
+      "32": 19698,
+      "12": 12763,
+      "35": 11639,
+      "3": 11404,
+      "2": 10894,
+      "63": 8060,
+      "24": 6589
+     },
+     "idioms": {
+      "stwu_r1": 14,
+      "mflr_r0": 9,
+      "stw_r0": 33,
+      "addi_r1": 11,
+      "blr": 21,
+      "prologue_stwu_then_mflr": 6,
+      "epilogue_addi_r1_then_blr": 11
+     },
+     "idioms_per_1000": {
+      "stwu_r1": 0.049,
+      "mflr_r0": 0.031,
+      "stw_r0": 0.115,
+      "addi_r1": 0.038,
+      "blr": 0.073,
+      "prologue_stwu_then_mflr": 0.021,
+      "epilogue_addi_r1_then_blr": 0.038
+     },
+     "branch_kinds": {
+      "b": 1365,
+      "bc": 2313,
+      "bl": 1272,
+      "other19": 3261,
+      "bcl": 1168,
+      "bclr": 30,
+      "bcctr": 2
+     },
+     "branch_stats": {
+      "direct": 6118,
+      "inside": 3277,
+      "inside_not_opcode0": 2589,
+      "indirect": 3293,
+      "inside_aligned4": 462
+     },
+     "branch_inside_pct": 53.5633,
+     "branch_target_aligned4_pct": 7.5515,
+     "branch_target_not_opcode0_pct": 42.3178
+    }
+   ],
+   "thirds_code_like_ppc": [
+    0.0,
+    0.869,
+    5.0134
+   ],
+   "code_like_20_buckets_pct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    3.125,
+    1.7857,
+    0.8929,
+    0.0,
+    0.0,
+    0.4464,
+    0.0,
+    0.4464,
+    0.4464,
+    0.8929,
+    10.7143,
+    10.2679,
+    13.3929
+   ]
+  },
+  "r2_no_address50": {
+   "stream": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\out\\jd60b_phase2_revised\\reconstructed\\r2_no_address50.bin",
+   "size": 1064450,
+   "ppc_phase0": {
+    "arch": "ppc32_be",
+    "phase": 0,
+    "bytes": 1064448,
+    "instructions": 266112,
+    "capstone_decoded": 161442,
+    "capstone_rejected_pct": 39.3331,
+    "opcode0_pct": 29.5672,
+    "common_opcode_pct": 48.0662,
+    "distinct_opcodes": 64,
+    "top_opcodes": {
+     "0": 78682,
+     "14": 17666,
+     "31": 13569,
+     "16": 12178,
+     "18": 9649,
+     "32": 8959,
+     "34": 8877,
+     "11": 8774
+    },
+    "idioms": {
+     "stwu_r1": 632,
+     "mflr_r0": 588,
+     "stw_r0": 640,
+     "addi_r1": 627,
+     "blr": 1086,
+     "prologue_stwu_then_mflr": 497,
+     "epilogue_addi_r1_then_blr": 497
+    },
+    "idioms_per_1000": {
+     "stwu_r1": 2.375,
+     "mflr_r0": 2.21,
+     "stw_r0": 2.405,
+     "addi_r1": 2.356,
+     "blr": 4.081,
+     "prologue_stwu_then_mflr": 1.868,
+     "epilogue_addi_r1_then_blr": 1.868
+    },
+    "branch_kinds": {
+     "b": 6181,
+     "bc": 11567,
+     "bl": 3468,
+     "bcl": 611,
+     "bclr": 1208,
+     "other19": 616,
+     "bcctr": 15
+    },
+    "branch_stats": {
+     "direct": 21827,
+     "inside": 20456,
+     "inside_aligned4": 20456,
+     "inside_not_opcode0": 15333,
+     "indirect": 1839
+    },
+    "branch_inside_pct": 93.7188,
+    "branch_target_aligned4_pct": 93.7188,
+    "branch_target_not_opcode0_pct": 70.2479
+   },
+   "sh2_phase0": {
+    "arch": "sh2_be",
+    "phase": 0,
+    "bytes": 1064450,
+    "instructions": 532225,
+    "capstone_decoded": 387246,
+    "capstone_rejected_pct": 27.2402,
+    "idioms": {
+     "sts_l_pr": 1,
+     "lds_l_pr": 0,
+     "rts": 83,
+     "nop": 314,
+     "prologue_sts_then_add_r15": 0,
+     "epilogue_lds_then_rts": 0
+    },
+    "idioms_per_1000": {
+     "sts_l_pr": 0.002,
+     "lds_l_pr": 0.0,
+     "rts": 0.156,
+     "nop": 0.59,
+     "prologue_sts_then_add_r15": 0.0,
+     "epilogue_lds_then_rts": 0.0
+    },
+    "branch_kinds": {
+     "bra": 17577,
+     "bsr": 16836,
+     "bt_bf": 14328,
+     "jsr": 23,
+     "rts": 83,
+     "jmp": 6
+    },
+    "branch_stats": {
+     "direct": 48741,
+     "inside": 48718,
+     "inside_aligned2": 48718,
+     "inside_aligned4": 24329,
+     "indirect": 112
+    },
+    "branch_inside_pct": 99.9528,
+    "branch_target_aligned2_pct": 99.9528,
+    "branch_target_aligned4_pct": 49.9149
+   },
+   "code_like_windows_ppc": {
+    "windows": 4158,
+    "code_like": 88,
+    "code_like_pct": 2.1164
+   },
+   "thirds_code_like_ppc": [
+    0.1443,
+    1.0101,
+    5.1948
+   ],
+   "code_like_20_buckets_pct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    3.3816,
+    1.9324,
+    0.4831,
+    0.0,
+    0.0,
+    0.0,
+    0.4831,
+    0.4831,
+    0.0,
+    0.9662,
+    9.6618,
+    10.1449,
+    11.5385
+   ]
+  },
+  "r3_words52": {
+   "stream": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\out\\jd60b_phase2_revised\\reconstructed\\r3_words52.bin",
+   "size": 1107028,
+   "ppc_phase0": {
+    "arch": "ppc32_be",
+    "phase": 0,
+    "bytes": 1107028,
+    "instructions": 276757,
+    "capstone_decoded": 234677,
+    "capstone_rejected_pct": 15.2047,
+    "opcode0_pct": 9.2699,
+    "common_opcode_pct": 75.6541,
+    "distinct_opcodes": 64,
+    "top_opcodes": {
+     "14": 33448,
+     "0": 25655,
+     "31": 24908,
+     "18": 23254,
+     "16": 22455,
+     "11": 16515,
+     "21": 14269,
+     "34": 14239
+    },
+    "idioms": {
+     "stwu_r1": 1260,
+     "mflr_r0": 1189,
+     "stw_r0": 1287,
+     "addi_r1": 1255,
+     "blr": 2122,
+     "prologue_stwu_then_mflr": 1007,
+     "epilogue_addi_r1_then_blr": 996
+    },
+    "idioms_per_1000": {
+     "stwu_r1": 4.553,
+     "mflr_r0": 4.296,
+     "stw_r0": 4.65,
+     "addi_r1": 4.535,
+     "blr": 7.667,
+     "prologue_stwu_then_mflr": 3.639,
+     "epilogue_addi_r1_then_blr": 3.599
+    },
+    "branch_kinds": {
+     "b": 17070,
+     "bl": 6184,
+     "bc": 22127,
+     "bclr": 2341,
+     "other19": 1631,
+     "bcctr": 30,
+     "bcl": 328
+    },
+    "branch_stats": {
+     "direct": 45709,
+     "inside": 39193,
+     "inside_aligned4": 39193,
+     "inside_not_opcode0": 38998,
+     "indirect": 4002
+    },
+    "branch_inside_pct": 85.7446,
+    "branch_target_aligned4_pct": 85.7446,
+    "branch_target_not_opcode0_pct": 85.318
+   },
+   "sh2_phase0": {
+    "arch": "sh2_be",
+    "phase": 0,
+    "bytes": 1107028,
+    "instructions": 553514,
+    "capstone_decoded": 402397,
+    "capstone_rejected_pct": 27.3014,
+    "idioms": {
+     "sts_l_pr": 0,
+     "lds_l_pr": 0,
+     "rts": 83,
+     "nop": 314,
+     "prologue_sts_then_add_r15": 0,
+     "epilogue_lds_then_rts": 0
+    },
+    "idioms_per_1000": {
+     "sts_l_pr": 0.0,
+     "lds_l_pr": 0.0,
+     "rts": 0.15,
+     "nop": 0.567,
+     "prologue_sts_then_add_r15": 0.0,
+     "epilogue_lds_then_rts": 0.0
+    },
+    "branch_kinds": {
+     "bra": 17630,
+     "bsr": 16789,
+     "bt_bf": 14015,
+     "jsr": 43,
+     "rts": 83,
+     "jmp": 30
+    },
+    "branch_stats": {
+     "direct": 48434,
+     "inside": 48414,
+     "inside_aligned2": 48414,
+     "inside_aligned4": 9488,
+     "indirect": 156
+    },
+    "branch_inside_pct": 99.9587,
+    "branch_target_aligned2_pct": 99.9587,
+    "branch_target_aligned4_pct": 19.5895
+   },
+   "code_like_windows_ppc": {
+    "windows": 4324,
+    "code_like": 3159,
+    "code_like_pct": 73.0574
+   },
+   "ppc_phase_sweep": [
+    {
+     "arch": "ppc32_be",
+     "phase": 1,
+     "bytes": 1107024,
+     "instructions": 276756,
+     "capstone_decoded": 195372,
+     "capstone_rejected_pct": 29.4064,
+     "opcode0_pct": 15.509,
+     "common_opcode_pct": 40.2763,
+     "distinct_opcodes": 64,
+     "top_opcodes": {
+      "0": 42922,
+      "32": 35748,
+      "35": 21168,
+      "24": 11593,
+      "3": 11161,
+      "2": 9709,
+      "27": 8184,
+      "56": 6195
+     },
+     "idioms": {
+      "stwu_r1": 4,
+      "mflr_r0": 4,
+      "stw_r0": 27,
+      "addi_r1": 4,
+      "blr": 3,
+      "prologue_stwu_then_mflr": 0,
+      "epilogue_addi_r1_then_blr": 3
+     },
+     "idioms_per_1000": {
+      "stwu_r1": 0.014,
+      "mflr_r0": 0.014,
+      "stw_r0": 0.098,
+      "addi_r1": 0.014,
+      "blr": 0.011,
+      "prologue_stwu_then_mflr": 0.0,
+      "epilogue_addi_r1_then_blr": 0.011
+     },
+     "branch_kinds": {
+      "b": 1403,
+      "other19": 3290,
+      "bl": 2119,
+      "bcl": 1656,
+      "bc": 1298,
+      "bclr": 7,
+      "bcctr": 1
+     },
+     "branch_stats": {
+      "direct": 6476,
+      "inside": 2885,
+      "inside_not_opcode0": 2524,
+      "indirect": 3298,
+      "inside_aligned4": 503
+     },
+     "branch_inside_pct": 44.5491,
+     "branch_target_aligned4_pct": 7.7671,
+     "branch_target_not_opcode0_pct": 38.9747
+    },
+    {
+     "arch": "ppc32_be",
+     "phase": 2,
+     "bytes": 1107024,
+     "instructions": 276756,
+     "capstone_decoded": 104828,
+     "capstone_rejected_pct": 62.1226,
+     "opcode0_pct": 47.7879,
+     "common_opcode_pct": 24.2091,
+     "distinct_opcodes": 64,
+     "top_opcodes": {
+      "0": 132256,
+      "1": 11848,
+      "63": 7133,
+      "32": 6982,
+      "4": 5281,
+      "36": 4779,
+      "38": 4315,
+      "35": 4149
+     },
+     "idioms": {
+      "stwu_r1": 4,
+      "mflr_r0": 1,
+      "stw_r0": 11,
+      "addi_r1": 2,
+      "blr": 3,
+      "prologue_stwu_then_mflr": 1,
+      "epilogue_addi_r1_then_blr": 1
+     },
+     "idioms_per_1000": {
+      "stwu_r1": 0.014,
+      "mflr_r0": 0.004,
+      "stw_r0": 0.04,
+      "addi_r1": 0.007,
+      "blr": 0.011,
+      "prologue_stwu_then_mflr": 0.004,
+      "epilogue_addi_r1_then_blr": 0.004
+     },
+     "branch_kinds": {
+      "bcl": 1341,
+      "b": 629,
+      "bl": 602,
+      "bc": 1399,
+      "other19": 545,
+      "bclr": 5
+     },
+     "branch_stats": {
+      "direct": 3971,
+      "inside": 2756,
+      "inside_aligned4": 884,
+      "inside_not_opcode0": 1945,
+      "indirect": 550
+     },
+     "branch_inside_pct": 69.4032,
+     "branch_target_aligned4_pct": 22.2614,
+     "branch_target_not_opcode0_pct": 48.9801
+    },
+    {
+     "arch": "ppc32_be",
+     "phase": 3,
+     "bytes": 1107024,
+     "instructions": 276756,
+     "capstone_decoded": 168922,
+     "capstone_rejected_pct": 38.9636,
+     "opcode0_pct": 26.0945,
+     "common_opcode_pct": 24.9223,
+     "distinct_opcodes": 64,
+     "top_opcodes": {
+      "0": 72218,
+      "12": 24133,
+      "2": 11774,
+      "3": 11129,
+      "5": 9993,
+      "63": 9602,
+      "15": 8942,
+      "33": 8198
+     },
+     "idioms": {
+      "stwu_r1": 18,
+      "mflr_r0": 15,
+      "stw_r0": 40,
+      "addi_r1": 18,
+      "blr": 31,
+      "prologue_stwu_then_mflr": 12,
+      "epilogue_addi_r1_then_blr": 15
+     },
+     "idioms_per_1000": {
+      "stwu_r1": 0.065,
+      "mflr_r0": 0.054,
+      "stw_r0": 0.145,
+      "addi_r1": 0.065,
+      "blr": 0.112,
+      "prologue_stwu_then_mflr": 0.043,
+      "epilogue_addi_r1_then_blr": 0.054
+     },
+     "branch_kinds": {
+      "bc": 3055,
+      "other19": 2884,
+      "b": 1178,
+      "bcl": 557,
+      "bl": 352,
+      "bcctr": 3,
+      "bclr": 35
+     },
+     "branch_stats": {
+      "direct": 5142,
+      "inside": 3387,
+      "inside_not_opcode0": 2703,
+      "indirect": 2922,
+      "inside_aligned4": 287
+     },
+     "branch_inside_pct": 65.8693,
+     "branch_target_aligned4_pct": 5.5815,
+     "branch_target_not_opcode0_pct": 52.5671
+    }
+   ],
+   "thirds_code_like_ppc": [
+    82.7203,
+    92.4358,
+    43.3033
+   ],
+   "code_like_20_buckets_pct": [
+    95.3704,
+    99.0741,
+    97.2222,
+    97.6852,
+    82.4074,
+    24.0741,
+    78.7037,
+    93.5185,
+    94.4444,
+    97.6852,
+    93.0556,
+    98.6111,
+    89.8148,
+    90.2778,
+    75.463,
+    90.2778,
+    26.3889,
+    9.2593,
+    11.1111,
+    14.3519
+   ]
+  },
+  "r4_no_const_byte53": {
+   "stream": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\out\\jd60b_phase2_revised\\reconstructed\\r4_no_const_byte53.bin",
+   "size": 1128317,
+   "ppc_phase0": {
+    "arch": "ppc32_be",
+    "phase": 0,
+    "bytes": 1128316,
+    "instructions": 282079,
+    "capstone_decoded": 178987,
+    "capstone_rejected_pct": 36.5472,
+    "opcode0_pct": 24.2531,
+    "common_opcode_pct": 42.2169,
+    "distinct_opcodes": 64,
+    "top_opcodes": {
+     "0": 68413,
+     "32": 14777,
+     "14": 9822,
+     "31": 8663,
+     "16": 8249,
+     "18": 7634,
+     "35": 7046,
+     "3": 6368
+    },
+    "idioms": {
+     "stwu_r1": 332,
+     "mflr_r0": 307,
+     "stw_r0": 347,
+     "addi_r1": 321,
+     "blr": 528,
+     "prologue_stwu_then_mflr": 260,
+     "epilogue_addi_r1_then_blr": 266
+    },
+    "idioms_per_1000": {
+     "stwu_r1": 1.177,
+     "mflr_r0": 1.088,
+     "stw_r0": 1.23,
+     "addi_r1": 1.138,
+     "blr": 1.872,
+     "prologue_stwu_then_mflr": 0.922,
+     "epilogue_addi_r1_then_blr": 0.943
+    },
+    "branch_kinds": {
+     "b": 4505,
+     "other19": 2315,
+     "bl": 3129,
+     "bclr": 580,
+     "bc": 7207,
+     "bcl": 1042,
+     "bcctr": 11
+    },
+    "branch_stats": {
+     "direct": 15883,
+     "inside": 12338,
+     "inside_aligned4": 12338,
+     "inside_not_opcode0": 10090,
+     "indirect": 2906
+    },
+    "branch_inside_pct": 77.6805,
+    "branch_target_aligned4_pct": 77.6805,
+    "branch_target_not_opcode0_pct": 63.527
+   },
+   "sh2_phase0": {
+    "arch": "sh2_be",
+    "phase": 0,
+    "bytes": 1128316,
+    "instructions": 564158,
+    "capstone_decoded": 382257,
+    "capstone_rejected_pct": 32.2429,
+    "idioms": {
+     "sts_l_pr": 2,
+     "lds_l_pr": 0,
+     "rts": 74,
+     "nop": 184,
+     "prologue_sts_then_add_r15": 0,
+     "epilogue_lds_then_rts": 0
+    },
+    "idioms_per_1000": {
+     "sts_l_pr": 0.004,
+     "lds_l_pr": 0.0,
+     "rts": 0.131,
+     "nop": 0.326,
+     "prologue_sts_then_add_r15": 0.0,
+     "epilogue_lds_then_rts": 0.0
+    },
+    "branch_kinds": {
+     "bt_bf": 15452,
+     "bra": 21196,
+     "bsr": 14631,
+     "jsr": 33,
+     "rts": 74,
+     "jmp": 23
+    },
+    "branch_stats": {
+     "direct": 51279,
+     "inside": 51260,
+     "inside_aligned2": 51260,
+     "inside_aligned4": 25574,
+     "indirect": 130
+    },
+    "branch_inside_pct": 99.9629,
+    "branch_target_aligned2_pct": 99.9629,
+    "branch_target_aligned4_pct": 49.8723
+   },
+   "code_like_windows_ppc": {
+    "windows": 4407,
+    "code_like": 2,
+    "code_like_pct": 0.0454
+   },
+   "thirds_code_like_ppc": [
+    0.0,
+    0.0,
+    0.2723
+   ],
+   "code_like_20_buckets_pct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.4545,
+    0.4545,
+    1.8182
+   ]
+  },
+  "r5_all_records": {
+   "stream": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\out\\jd60b_phase2_revised\\reconstructed\\r5_all_records.bin",
+   "size": 1150088,
+   "ppc_phase0": {
+    "arch": "ppc32_be",
+    "phase": 0,
+    "bytes": 1150088,
+    "instructions": 287522,
+    "capstone_decoded": 186324,
+    "capstone_rejected_pct": 35.1966,
+    "opcode0_pct": 19.9442,
+    "common_opcode_pct": 33.2656,
+    "distinct_opcodes": 64,
+    "top_opcodes": {
+     "0": 57344,
+     "32": 21187,
+     "35": 11597,
+     "3": 11377,
+     "12": 11372,
+     "2": 11026,
+     "5": 8140,
+     "63": 7771
+    },
+    "idioms": {
+     "stwu_r1": 9,
+     "mflr_r0": 10,
+     "stw_r0": 21,
+     "addi_r1": 12,
+     "blr": 13,
+     "prologue_stwu_then_mflr": 6,
+     "epilogue_addi_r1_then_blr": 7
+    },
+    "idioms_per_1000": {
+     "stwu_r1": 0.031,
+     "mflr_r0": 0.035,
+     "stw_r0": 0.073,
+     "addi_r1": 0.042,
+     "blr": 0.045,
+     "prologue_stwu_then_mflr": 0.021,
+     "epilogue_addi_r1_then_blr": 0.024
+    },
+    "branch_kinds": {
+     "b": 1324,
+     "other19": 3248,
+     "bc": 2152,
+     "bl": 1273,
+     "bcl": 1093,
+     "bclr": 16,
+     "bcctr": 2
+    },
+    "branch_stats": {
+     "direct": 5842,
+     "inside": 3095,
+     "inside_aligned4": 3095,
+     "inside_not_opcode0": 2482,
+     "indirect": 3266
+    },
+    "branch_inside_pct": 52.9784,
+    "branch_target_aligned4_pct": 52.9784,
+    "branch_target_not_opcode0_pct": 42.4855
+   },
+   "sh2_phase0": {
+    "arch": "sh2_be",
+    "phase": 0,
+    "bytes": 1150088,
+    "instructions": 575044,
+    "capstone_decoded": 362365,
+    "capstone_rejected_pct": 36.9848,
+    "idioms": {
+     "sts_l_pr": 1,
+     "lds_l_pr": 0,
+     "rts": 50,
+     "nop": 67,
+     "prologue_sts_then_add_r15": 0,
+     "epilogue_lds_then_rts": 0
+    },
+    "idioms_per_1000": {
+     "sts_l_pr": 0.002,
+     "lds_l_pr": 0.0,
+     "rts": 0.087,
+     "nop": 0.117,
+     "prologue_sts_then_add_r15": 0.0,
+     "epilogue_lds_then_rts": 0.0
+    },
+    "branch_kinds": {
+     "bt_bf": 16687,
+     "bsr": 10698,
+     "bra": 21325,
+     "rts": 50,
+     "jsr": 16,
+     "jmp": 12
+    },
+    "branch_stats": {
+     "direct": 48710,
+     "inside": 48687,
+     "inside_aligned2": 48687,
+     "inside_aligned4": 24256,
+     "indirect": 78
+    },
+    "branch_inside_pct": 99.9528,
+    "branch_target_aligned2_pct": 99.9528,
+    "branch_target_aligned4_pct": 49.7968
+   },
+   "code_like_windows_ppc": {
+    "windows": 4492,
+    "code_like": 101,
+    "code_like_pct": 2.2484
+   },
+   "thirds_code_like_ppc": [
+    0.0668,
+    0.0668,
+    6.6132
+   ],
+   "code_like_20_buckets_pct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.4464,
+    0.0,
+    0.0,
+    0.4464,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    7.5893,
+    15.1786,
+    10.2679,
+    10.2679
+   ]
+  },
+  "r6_no_addr_no_tail48": {
+   "stream": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\out\\jd60b_phase2_revised\\reconstructed\\r6_no_addr_no_tail48.bin",
+   "size": 1021872,
+   "ppc_phase0": {
+    "arch": "ppc32_be",
+    "phase": 0,
+    "bytes": 1021872,
+    "instructions": 255468,
+    "capstone_decoded": 219070,
+    "capstone_rejected_pct": 14.2476,
+    "opcode0_pct": 10.0424,
+    "common_opcode_pct": 73.6253,
+    "distinct_opcodes": 64,
+    "top_opcodes": {
+     "14": 33448,
+     "0": 25655,
+     "31": 24908,
+     "16": 22455,
+     "18": 17792,
+     "11": 16515,
+     "34": 14239,
+     "21": 13222
+    },
+    "idioms": {
+     "stwu_r1": 1260,
+     "mflr_r0": 1189,
+     "stw_r0": 1287,
+     "addi_r1": 1255,
+     "blr": 2122,
+     "prologue_stwu_then_mflr": 1108,
+     "epilogue_addi_r1_then_blr": 1093
+    },
+    "idioms_per_1000": {
+     "stwu_r1": 4.932,
+     "mflr_r0": 4.654,
+     "stw_r0": 5.038,
+     "addi_r1": 4.913,
+     "blr": 8.306,
+     "prologue_stwu_then_mflr": 4.337,
+     "epilogue_addi_r1_then_blr": 4.278
+    },
+    "branch_kinds": {
+     "b": 11608,
+     "bl": 6184,
+     "bc": 22127,
+     "bclr": 2341,
+     "other19": 549,
+     "bcctr": 30,
+     "bcl": 328
+    },
+    "branch_stats": {
+     "direct": 40247,
+     "inside": 38950,
+     "inside_aligned4": 38950,
+     "inside_not_opcode0": 38854,
+     "indirect": 2920
+    },
+    "branch_inside_pct": 96.7774,
+    "branch_target_aligned4_pct": 96.7774,
+    "branch_target_not_opcode0_pct": 96.5389
+   },
+   "sh2_phase0": {
+    "arch": "sh2_be",
+    "phase": 0,
+    "bytes": 1021872,
+    "instructions": 510936,
+    "capstone_decoded": 369603,
+    "capstone_rejected_pct": 27.6616,
+    "idioms": {
+     "sts_l_pr": 0,
+     "lds_l_pr": 0,
+     "rts": 83,
+     "nop": 314,
+     "prologue_sts_then_add_r15": 0,
+     "epilogue_lds_then_rts": 0
+    },
+    "idioms_per_1000": {
+     "sts_l_pr": 0.0,
+     "lds_l_pr": 0.0,
+     "rts": 0.162,
+     "nop": 0.615,
+     "prologue_sts_then_add_r15": 0.0,
+     "epilogue_lds_then_rts": 0.0
+    },
+    "branch_kinds": {
+     "bra": 16302,
+     "bsr": 15458,
+     "bt_bf": 14012,
+     "jsr": 16,
+     "rts": 83,
+     "jmp": 4
+    },
+    "branch_stats": {
+     "direct": 45772,
+     "inside": 45749,
+     "inside_aligned2": 45749,
+     "inside_aligned4": 9488,
+     "indirect": 103
+    },
+    "branch_inside_pct": 99.9498,
+    "branch_target_aligned2_pct": 99.9498,
+    "branch_target_aligned4_pct": 20.7288
+   },
+   "code_like_windows_ppc": {
+    "windows": 3991,
+    "code_like": 2845,
+    "code_like_pct": 71.2854
+   },
+   "ppc_phase_sweep": [
+    {
+     "arch": "ppc32_be",
+     "phase": 1,
+     "bytes": 1021868,
+     "instructions": 255467,
+     "capstone_decoded": 179009,
+     "capstone_rejected_pct": 29.9287,
+     "opcode0_pct": 16.6679,
+     "common_opcode_pct": 39.9535,
+     "distinct_opcodes": 64,
+     "top_opcodes": {
+      "0": 42581,
+      "32": 35407,
+      "35": 20827,
+      "24": 11249,
+      "3": 10818,
+      "2": 9367,
+      "27": 7840,
+      "56": 5919
+     },
+     "idioms": {
+      "stwu_r1": 4,
+      "mflr_r0": 4,
+      "stw_r0": 27,
+      "addi_r1": 4,
+      "blr": 4,
+      "prologue_stwu_then_mflr": 0,
+      "epilogue_addi_r1_then_blr": 4
+     },
+     "idioms_per_1000": {
+      "stwu_r1": 0.016,
+      "mflr_r0": 0.016,
+      "stw_r0": 0.106,
+      "addi_r1": 0.016,
+      "blr": 0.016,
+      "prologue_stwu_then_mflr": 0.0,
+      "epilogue_addi_r1_then_blr": 0.016
+     },
+     "branch_kinds": {
+      "b": 1169,
+      "other19": 2929,
+      "bl": 1986,
+      "bcl": 1570,
+      "bc": 1024,
+      "bclr": 8,
+      "bcctr": 1
+     },
+     "branch_stats": {
+      "direct": 5749,
+      "inside": 2529,
+      "inside_not_opcode0": 2210,
+      "indirect": 2938,
+      "inside_aligned4": 427
+     },
+     "branch_inside_pct": 43.9903,
+     "branch_target_aligned4_pct": 7.4274,
+     "branch_target_not_opcode0_pct": 38.4415
+    },
+    {
+     "arch": "ppc32_be",
+     "phase": 2,
+     "bytes": 1021868,
+     "instructions": 255467,
+     "capstone_decoded": 87418,
+     "capstone_rejected_pct": 65.7811,
+     "opcode0_pct": 51.353,
+     "common_opcode_pct": 22.9818,
+     "distinct_opcodes": 64,
+     "top_opcodes": {
+      "0": 131190,
+      "1": 11768,
+      "63": 7010,
+      "32": 5919,
+      "38": 4246,
+      "4": 4218,
+      "35": 4026,
+      "37": 3769
+     },
+     "idioms": {
+      "stwu_r1": 4,
+      "mflr_r0": 1,
+      "stw_r0": 11,
+      "addi_r1": 2,
+      "blr": 4,
+      "prologue_stwu_then_mflr": 1,
+      "epilogue_addi_r1_then_blr": 2
+     },
+     "idioms_per_1000": {
+      "stwu_r1": 0.016,
+      "mflr_r0": 0.004,
+      "stw_r0": 0.043,
+      "addi_r1": 0.008,
+      "blr": 0.016,
+      "prologue_stwu_then_mflr": 0.004,
+      "epilogue_addi_r1_then_blr": 0.008
+     },
+     "branch_kinds": {
+      "bcl": 852,
+      "b": 570,
+      "bl": 593,
+      "bc": 824,
+      "other19": 422,
+      "bclr": 6
+     },
+     "branch_stats": {
+      "direct": 2839,
+      "inside": 1755,
+      "inside_aligned4": 597,
+      "inside_not_opcode0": 1283,
+      "indirect": 428
+     },
+     "branch_inside_pct": 61.8175,
+     "branch_target_aligned4_pct": 21.0285,
+     "branch_target_not_opcode0_pct": 45.192
+    },
+    {
+     "arch": "ppc32_be",
+     "phase": 3,
+     "bytes": 1021868,
+     "instructions": 255467,
+     "capstone_decoded": 148987,
+     "capstone_rejected_pct": 41.6805,
+     "opcode0_pct": 28.269,
+     "common_opcode_pct": 26.9992,
+     "distinct_opcodes": 64,
+     "top_opcodes": {
+      "0": 72218,
+      "2": 11774,
+      "3": 11129,
+      "5": 9993,
+      "63": 9602,
+      "15": 8942,
+      "33": 8198,
+      "4": 6956
+     },
+     "idioms": {
+      "stwu_r1": 20,
+      "mflr_r0": 16,
+      "stw_r0": 41,
+      "addi_r1": 20,
+      "blr": 35,
+      "prologue_stwu_then_mflr": 14,
+      "epilogue_addi_r1_then_blr": 18
+     },
+     "idioms_per_1000": {
+      "stwu_r1": 0.078,
+      "mflr_r0": 0.063,
+      "stw_r0": 0.16,
+      "addi_r1": 0.078,
+      "blr": 0.137,
+      "prologue_stwu_then_mflr": 0.055,
+      "epilogue_addi_r1_then_blr": 0.07
+     },
+     "branch_kinds": {
+      "bc": 3027,
+      "other19": 2882,
+      "b": 1164,
+      "bcl": 585,
+      "bl": 366,
+      "bclr": 38,
+      "bcctr": 2
+     },
+     "branch_stats": {
+      "direct": 5142,
+      "inside": 3366,
+      "inside_not_opcode0": 2570,
+      "indirect": 2922,
+      "inside_aligned4": 311
+     },
+     "branch_inside_pct": 65.4609,
+     "branch_target_aligned4_pct": 6.0482,
+     "branch_target_not_opcode0_pct": 49.9806
+    }
+   ],
+   "thirds_code_like_ppc": [
+    82.0301,
+    91.4286,
+    42.8571
+   ],
+   "code_like_20_buckets_pct": [
+    93.9698,
+    98.995,
+    95.4774,
+    96.4824,
+    82.4121,
+    24.1206,
+    77.3869,
+    92.4623,
+    93.4673,
+    97.9899,
+    88.9447,
+    96.9849,
+    87.4372,
+    86.4322,
+    74.3719,
+    89.4472,
+    24.6231,
+    9.0452,
+    13.0653,
+    10.5528
+   ]
+  },
+  "r7_field_and_payload58": {
+   "stream": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\out\\jd60b_phase2_revised\\reconstructed\\r7_field_and_payload58.bin",
+   "size": 1234762,
+   "ppc_phase0": {
+    "arch": "ppc32_be",
+    "phase": 0,
+    "bytes": 1234760,
+    "instructions": 308690,
+    "capstone_decoded": 189127,
+    "capstone_rejected_pct": 38.7324,
+    "opcode0_pct": 25.5943,
+    "common_opcode_pct": 46.2487,
+    "distinct_opcodes": 64,
+    "top_opcodes": {
+     "0": 79007,
+     "14": 17675,
+     "5": 14180,
+     "31": 13673,
+     "16": 12502,
+     "18": 12438,
+     "13": 11478,
+     "32": 9282
+    },
+    "idioms": {
+     "stwu_r1": 632,
+     "mflr_r0": 588,
+     "stw_r0": 640,
+     "addi_r1": 627,
+     "blr": 1086,
+     "prologue_stwu_then_mflr": 497,
+     "epilogue_addi_r1_then_blr": 497
+    },
+    "idioms_per_1000": {
+     "stwu_r1": 2.047,
+     "mflr_r0": 1.905,
+     "stw_r0": 2.073,
+     "addi_r1": 2.031,
+     "blr": 3.518,
+     "prologue_stwu_then_mflr": 1.61,
+     "epilogue_addi_r1_then_blr": 1.61
+    },
+    "branch_kinds": {
+     "b": 8856,
+     "bc": 11668,
+     "bl": 3582,
+     "bcl": 834,
+     "bclr": 1204,
+     "other19": 1178,
+     "bcctr": 14
+    },
+    "branch_stats": {
+     "direct": 24940,
+     "inside": 21041,
+     "inside_aligned4": 21041,
+     "inside_not_opcode0": 17467,
+     "indirect": 2396
+    },
+    "branch_inside_pct": 84.3665,
+    "branch_target_aligned4_pct": 84.3665,
+    "branch_target_not_opcode0_pct": 70.0361
+   },
+   "sh2_phase0": {
+    "arch": "sh2_be",
+    "phase": 0,
+    "bytes": 1234762,
+    "instructions": 617381,
+    "capstone_decoded": 462618,
+    "capstone_rejected_pct": 25.0677,
+    "idioms": {
+     "sts_l_pr": 1,
+     "lds_l_pr": 0,
+     "rts": 83,
+     "nop": 314,
+     "prologue_sts_then_add_r15": 0,
+     "epilogue_lds_then_rts": 0
+    },
+    "idioms_per_1000": {
+     "sts_l_pr": 0.002,
+     "lds_l_pr": 0.0,
+     "rts": 0.134,
+     "nop": 0.509,
+     "prologue_sts_then_add_r15": 0.0,
+     "epilogue_lds_then_rts": 0.0
+    },
+    "branch_kinds": {
+     "bra": 18905,
+     "bsr": 18167,
+     "bt_bf": 14331,
+     "jsr": 50,
+     "rts": 83,
+     "jmp": 32
+    },
+    "branch_stats": {
+     "direct": 51403,
+     "inside": 51382,
+     "inside_aligned2": 51382,
+     "inside_aligned4": 25661,
+     "indirect": 165
+    },
+    "branch_inside_pct": 99.9591,
+    "branch_target_aligned2_pct": 99.9591,
+    "branch_target_aligned4_pct": 49.9212
+   },
+   "code_like_windows_ppc": {
+    "windows": 4823,
+    "code_like": 81,
+    "code_like_pct": 1.6795
+   },
+   "thirds_code_like_ppc": [
+    0.0,
+    0.3734,
+    4.6049
+   ],
+   "code_like_20_buckets_pct": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.8299,
+    1.2448,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.8299,
+    9.1286,
+    8.7137,
+    11.2033
+   ]
+  },
+  "control_shuffled_words": {
+   "note": "same bytes and word count as r1, random word order",
+   "ppc_phase0": {
+    "arch": "ppc32_be",
+    "phase": 0,
+    "bytes": 1149604,
+    "instructions": 287401,
+    "capstone_decoded": 178364,
+    "capstone_rejected_pct": 37.939,
+    "opcode0_pct": 27.4902,
+    "common_opcode_pct": 49.6745,
+    "distinct_opcodes": 64,
+    "top_opcodes": {
+     "0": 79007,
+     "14": 17675,
+     "31": 13673,
+     "16": 12502,
+     "18": 12438,
+     "32": 9282,
+     "34": 8937,
+     "11": 8789
+    },
+    "idioms": {
+     "stwu_r1": 632,
+     "mflr_r0": 588,
+     "stw_r0": 640,
+     "addi_r1": 627,
+     "blr": 1086,
+     "prologue_stwu_then_mflr": 4,
+     "epilogue_addi_r1_then_blr": 4
+    },
+    "idioms_per_1000": {
+     "stwu_r1": 2.199,
+     "mflr_r0": 2.046,
+     "stw_r0": 2.227,
+     "addi_r1": 2.182,
+     "blr": 3.779,
+     "prologue_stwu_then_mflr": 0.014,
+     "epilogue_addi_r1_then_blr": 0.014
+    },
+    "branch_kinds": {
+     "bc": 11734,
+     "b": 8953,
+     "other19": 1178,
+     "bclr": 1204,
+     "bcl": 768,
+     "bl": 3485,
+     "bcctr": 14
+    },
+    "branch_stats": {
+     "direct": 24940,
+     "inside": 20371,
+     "inside_aligned4": 20371,
+     "inside_not_opcode0": 14777,
+     "indirect": 2396
+    },
+    "branch_inside_pct": 81.68,
+    "branch_target_aligned4_pct": 81.68,
+    "branch_target_not_opcode0_pct": 59.2502
+   },
+   "sh2_phase0": {
+    "arch": "sh2_be",
+    "phase": 0,
+    "bytes": 1149604,
+    "instructions": 574802,
+    "capstone_decoded": 420039,
+    "capstone_rejected_pct": 26.9246,
+    "idioms": {
+     "sts_l_pr": 1,
+     "lds_l_pr": 0,
+     "rts": 83,
+     "nop": 314,
+     "prologue_sts_then_add_r15": 0,
+     "epilogue_lds_then_rts": 0
+    },
+    "idioms_per_1000": {
+     "sts_l_pr": 0.002,
+     "lds_l_pr": 0.0,
+     "rts": 0.144,
+     "nop": 0.546,
+     "prologue_sts_then_add_r15": 0.0,
+     "epilogue_lds_then_rts": 0.0
+    },
+    "branch_kinds": {
+     "bra": 18905,
+     "bt_bf": 14331,
+     "bsr": 18167,
+     "jmp": 32,
+     "jsr": 50,
+     "rts": 83
+    },
+    "branch_stats": {
+     "direct": 51403,
+     "inside": 51351,
+     "inside_aligned2": 51351,
+     "inside_aligned4": 25639,
+     "indirect": 165
+    },
+    "branch_inside_pct": 99.8988,
+    "branch_target_aligned2_pct": 99.8988,
+    "branch_target_aligned4_pct": 49.8784
+   }
+  }
+ }
+}

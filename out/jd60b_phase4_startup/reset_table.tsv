@@ -1,0 +1,33 @@
+slot	offset	address	exc_vector	word0	word1	op	aa	kind	target	target_record	target_valid_source	target_first_instr	word1_note	source
+0	0x000	0x480000	reserved (0xFFF0 0000)	0x48480002	0x60000000	18	1	self					nop	Table 4-1
+1	0x008	0x480008	System Reset / NMI (0xFFF0 0100)	0x4858546A	0x60000000	18	1	target	0x585468	13405	False	li r0, 0	nop	Table 4-1
+2	0x010	0x480010	Machine Check (0xFFF0 0200)	0x4854A6FA	0x60000000	18	1	target	0x54A6F8	12796	True	stwu r1, -0x50(r1)	nop	Table 4-1
+3	0x018	0x480018	Reserved (0xFFF0 0300)	0x4848001A	0x60000000	18	1	self					nop	Table 4-1
+4	0x020	0x480020	Reserved (0xFFF0 0400)	0x48480022	0x60000000	18	1	self					nop	Table 4-1
+5	0x028	0x480028	External Interrupt (0xFFF0 0500)	0x484CB76E	0x60000000	18	1	target	0x4CB76C	6439	True	stwu r1, -0x60(r1)	nop	Table 4-1
+6	0x030	0x480030	Alignment (0xFFF0 0600)	0x4854A7D6	0x60000000	18	1	target	0x54A7D4	12801	True	stwu r1, -0x50(r1)	nop	Table 4-1
+7	0x038	0x480038	Program (0xFFF0 0700)	0x4854A8B2	0x60000000	18	1	target	0x54A8B0	12806	True	stwu r1, -0x50(r1)	nop	Table 4-1
+8	0x040	0x480040	Floating-Point Unavailable (0xFFF0 0800)	0x4854AC22	0x60000000	18	1	target	0x54AC20	12824	True	stwu r1, -0x50(r1)	nop	Table 4-1
+9	0x048	0x480048	Decrementer (0xFFF0 0900)	0x484B68AA	0x60000000	18	1	target	0x4B68A8	4655	True	stwu r1, -0x80(r1)	nop	Table 4-1
+10	0x050	0x480050	Reserved (0xFFF0 0A00)	0x48480052	0x60000000	18	1	self					nop	Table 4-1
+11	0x058	0x480058	Reserved (0xFFF0 0B00)	0x4848005A	0x60000000	18	1	self					nop	Table 4-1
+12	0x060	0x480060	System Call (0xFFF0 0C00)	0x4854ADDA	0x60000000	18	1	target	0x54ADD8	12833	True	stwu r1, -0x50(r1)	nop	Table 4-1
+13	0x068	0x480068	Trace (0xFFF0 0D00)	0x4854A2AE	0x60000000	18	1	target	0x54A2AC	12773	True	stwu r1, -0x50(r1)	nop	Table 4-1
+14	0x070	0x480070	Floating-Point Assist (0xFFF0 0E00)	0x4854ACFE	0x60000000	18	1	target	0x54ACFC	12828	True	stwu r1, -0x50(r1)	nop	Table 4-1
+15	0x078	0x480078	Reserved (0xFFF0 0F00)	0x4848007A	0x60000000	18	1	self					nop	Table 4-1
+16	0x080	0x480080	Implementation-Dependent Software Emulation (0xFFF0 1000)	0x4854A98E	0x60000000	18	1	target	0x54A98C	12810	True	stwu r1, -0x50(r1)	nop	Table 4-1
+17	0x088	0x480088	Reserved (0xFFF0 1100)	0x4848008A	0x60000000	18	1	self					nop	Table 4-1
+18	0x090	0x480090	Reserved (0xFFF0 1200)	0x48480092	0x60000000	18	1	self					nop	Table 4-1
+19	0x098	0x480098	Instruction Storage Protection Error (0xFFF0 1300)	0x4854AA6A	0x60000000	18	1	target	0x54AA68	12815	True	stwu r1, -0x50(r1)	nop	Table 4-1
+20	0x0A0	0x4800A0	Data Storage Protection Error (0xFFF0 1400)	0x4854AB46	0x60000000	18	1	target	0x54AB44	12819	True	stwu r1, -0x50(r1)	nop	Table 4-1
+21	0x0A8	0x4800A8	reserved / unused slot	0x484800AA	0x60000000	18	1	self					nop	Table 4-1
+22	0x0B0	0x4800B0	reserved / unused slot	0x484800B2	0x60000000	18	1	self					nop	Table 4-1
+23	0x0B8	0x4800B8	System Reset with compression enabled (MPC562/MPC564 only)	0x484800BA	0x60000000	18	1	self					nop	Table 4-1
+24	0x0C0	0x4800C0	reserved / unused slot	0x484800C2	0x60000000	18	1	self					nop	Table 4-1
+25	0x0C8	0x4800C8	reserved / unused slot	0x484800CA	0x60000000	18	1	self					nop	Table 4-1
+26	0x0D0	0x4800D0	reserved / unused slot	0x484800D2	0x60000000	18	1	self					nop	Table 4-1
+27	0x0D8	0x4800D8	reserved / unused slot	0x484800DA	0x60000000	18	1	self					nop	Table 4-1
+28	0x0E0	0x4800E0	Data Breakpoint (0xFFF0 1C00)	0x4854A38A	0x60000000	18	1	target	0x54A388	12778	True	stwu r1, -0x50(r1)	nop	Table 4-1
+29	0x0E8	0x4800E8	Instruction Breakpoint (0xFFF0 1D00)	0x4854A466	0x60000000	18	1	target	0x54A464	12783	True	stwu r1, -0x50(r1)	nop	Table 4-1
+30	0x0F0	0x4800F0	Maskable External Breakpoint (0xFFF0 1E00)	0x4854A542	0x60000000	18	1	target	0x54A540	12787	True	stwu r1, -0x50(r1)	nop	Table 4-1
+31	0x0F8	0x4800F8	Non-Maskable External Breakpoint (0xFFF0 1F00)	0x4854A61E	0x00000000	18	1	target	0x54A61C	12792	True	stwu r1, -0x50(r1)	other	Table 4-1

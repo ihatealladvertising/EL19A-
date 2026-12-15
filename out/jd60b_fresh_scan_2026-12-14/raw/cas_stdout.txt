@@ -1,0 +1,17 @@
+{
+  "candidate_count": 0,
+  "dossier": {
+    "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\out\\jd60b_fresh_scan_2026-12-14\\cas_run\\evidence_dossier.json",
+    "sha256": "dcb144abe517cf846170760b4f3b56e2073566a738814c54a1ea5390a4974165",
+    "size_bytes": 6894
+  },
+  "exit_status": 0,
+  "manifest": {
+    "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\out\\jd60b_fresh_scan_2026-12-14\\cas_run\\run_manifest.json",
+    "sha256": "e42933b7db5237724a12048b4a2f4bf38a1fcd1b9545d41d11bc6f0ace4c0e7a",
+    "size_bytes": 14253
+  },
+  "observation_count": 0,
+  "run_status": "success",
+  "target_decoded_sha256": "c3157a90658d04e7ca21210155a9dc99b9879a8e53b1fe716b431ceb2b272c14"
+}

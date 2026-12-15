@@ -1,0 +1,316 @@
+{
+ "input": {
+  "path": "E:\\Nissan Consult\\ReproProgramming\\23701JD60B.bin",
+  "size": 1277906,
+  "sha256": "c3157a90658d04e7ca21210155a9dc99b9879a8e53b1fe716b431ceb2b272c14",
+  "md5": "c9998f6d39ca1e40ec9e76209d0986b4"
+ },
+ "record_count": 21303,
+ "rows_with_value": 21289,
+ "tests": {
+  "value_range_hex": [
+   "0x48000030",
+   "0x87C99030"
+  ],
+  "value_span_bytes_hex": "0x3FC99000",
+  "value_span_bytes_dec": 1070174208,
+  "file_size_bytes": 1277906,
+  "span_over_file_size": 837.4436,
+  "T1_absolute_file_offset": {
+   "test": "all values < file size",
+   "matches": 0,
+   "records": 21289,
+   "result": "REJECTED"
+  },
+  "T2_page_number_4k": {
+   "test": "value is a 4 KiB page number (value & 0xFFF == 0)",
+   "matches": 0,
+   "records": 21289,
+   "value_and_0xFFF_histogram": {
+    "0x30": 15787,
+    "0xE30": 1443,
+    "0x430": 1143,
+    "0xA30": 807,
+    "0x130": 613,
+    "0x230": 584,
+    "0xC30": 464,
+    "0x830": 274,
+    "0x530": 83,
+    "0x330": 34,
+    "0xD30": 28,
+    "0xB30": 21,
+    "0x630": 7,
+    "0x930": 1
+   },
+   "result": "REJECTED: the low 12 bits are constant 0x030, not 0x000"
+  },
+  "T3_byte_address_16_aligned": {
+   "test": "value is a byte address that is 16-byte aligned",
+   "matches_mod16_zero": 21289,
+   "matches_low_byte_0x30": 21289,
+   "records": 21289,
+   "result": "values are 16-byte aligned with a constant 0x30 low byte"
+  },
+  "T4_region_size": {
+   "test": "value is a size (must not rise monotonically)",
+   "steps_positive": 21302,
+   "steps_zero": 0,
+   "steps_negative": 0,
+   "steps_total": 21302,
+   "result": "REJECTED as a size: 100 %% of steps are positive"
+  },
+  "T5_fixed_stride": {
+   "step_histogram": {
+    "0x3000": 21232,
+    "0x3100": 14,
+    "0x3200": 6,
+    "0x4000": 6,
+    "0x3400": 4,
+    "0x3C00": 2,
+    "0x3300": 2,
+    "0x2FE6": 2,
+    "0x11CFBE1F": 1,
+    "0x3CF0": 1,
+    "0x334D310": 1,
+    "0x2FE2": 1
+   },
+   "step_equals_0x3000": 21232,
+   "steps_total": 21302,
+   "pct_exact_0x3000": 99.6714,
+   "all_steps_multiple_of_0x100": 21276,
+   "all_steps_multiple_of_0x1000": 21240,
+   "result": "SUPPORTED: fixed 12 KiB stride dominates"
+  },
+  "T6_arithmetic_progression": {
+   "exact_0x3000_progression_from_record1": 4939,
+   "records": 21289,
+   "pct": 23.1998,
+   "residual_histogram": {
+    "0x2000": 6403,
+    "0x0": 5179,
+    "0x1000": 4205,
+    "0x2E00": 1411,
+    "0x1A00": 791,
+    "0x1200": 568,
+    "0x100": 556,
+    "0x400": 445
+   },
+   "result": "REJECTED as one single progression: most records are not v0 + k*0x3000"
+  },
+  "T7_12k_window_coverage": {
+   "distinct_windows_spanned": 87092,
+   "records": 21289,
+   "records_per_window_pct": 24.4443,
+   "window_index_gap_histogram": {
+    "1": 21264,
+    "2": 4,
+    "3": 2,
+    "4": 4,
+    "5": 2,
+    "6": 2,
+    "7": 2,
+    "10": 1,
+    "21": 1,
+    "22": 1,
+    "78": 1,
+    "1360": 1
+   },
+   "result": "records sample about one window in twelve"
+  },
+  "T8_window_index_vs_record_index": {
+   "pearson": 0.83718,
+   "first_window_index": 98304,
+   "last_window_index": 185395,
+   "result": "record order and window index are the same order"
+  },
+  "T9_high16_segments": {
+   "distinct_high16": 4006,
+   "high16_range": [
+    "0x4800",
+    "0x87C9"
+   ],
+   "result": "high 16 bits span 0x4800-0x87C9; that is 0x3FC9 units of 64 KiB"
+  },
+  "T10_low_byte_constant": {
+   "low_byte_0x30": 21289,
+   "records": 21289,
+   "payload_length_records": {
+    "54": 21289
+   },
+   "note": "0x30 = 48 decimal; payload is 54 bytes. No tested relation.",
+   "result": "constant byte, cannot encode a per-record length"
+  },
+  "T11_step_is_three_4k_pages": {
+   "step": "0x3000",
+   "step_dec": 12288,
+   "pages_of_4k": 3,
+   "pages_of_2k": 6,
+   "pages_of_1k": 12,
+   "result": "0x3000 is exactly 3 x 4096 bytes"
+  },
+  "T12_span_vs_payload_bytes": {
+   "payload_bytes_total": 1149606,
+   "span_bytes": 1070174208,
+   "pct_of_span_covered_by_payload": 0.1074,
+   "result": "the payloads are 0.44 % of the span, so they are not the data of the span"
+  }
+ },
+ "short_and_identifier_records": [
+  {
+   "record_index": 0,
+   "file_offset": 0,
+   "record_length": 37,
+   "record_class": "record0_identifier",
+   "first_word_hex": "0x36304211",
+   "increment_hex": ""
+  },
+  {
+   "record_index": 6545,
+   "file_offset": 392677,
+   "record_length": 44,
+   "record_class": "short_record",
+   "first_word_hex": "0x4CCB3120",
+   "increment_hex": "0x3CF0"
+  },
+  {
+   "record_index": 6550,
+   "file_offset": 392961,
+   "record_length": 30,
+   "record_class": "short_record",
+   "first_word_hex": "0x5000C412",
+   "increment_hex": "0x2FE2"
+  },
+  {
+   "record_index": 12954,
+   "file_offset": 777171,
+   "record_length": 40,
+   "record_class": "short_record",
+   "first_word_hex": "0x54C4701C",
+   "increment_hex": "0x2FEC"
+  },
+  {
+   "record_index": 17555,
+   "file_offset": 1053211,
+   "record_length": 44,
+   "record_class": "short_record",
+   "first_word_hex": "0x5B5E8420",
+   "increment_hex": "0x2FF0"
+  },
+  {
+   "record_index": 18051,
+   "file_offset": 1082955,
+   "record_length": 54,
+   "record_class": "short_record",
+   "first_word_hex": "0x845E952A",
+   "increment_hex": "0x38FA"
+  },
+  {
+   "record_index": 18790,
+   "file_offset": 1127289,
+   "record_length": 47,
+   "record_class": "short_record",
+   "first_word_hex": "0x84E97123",
+   "increment_hex": "0x2FF3"
+  },
+  {
+   "record_index": 18828,
+   "file_offset": 1129556,
+   "record_length": 34,
+   "record_class": "short_record",
+   "first_word_hex": "0x84F17C16",
+   "increment_hex": "0x2FE6"
+  },
+  {
+   "record_index": 19094,
+   "file_offset": 1145490,
+   "record_length": 36,
+   "record_class": "short_record",
+   "first_word_hex": "0x85250A18",
+   "increment_hex": "0x2FE8"
+  },
+  {
+   "record_index": 19144,
+   "file_offset": 1148466,
+   "record_length": 56,
+   "record_class": "short_record",
+   "first_word_hex": "0x8531562C",
+   "increment_hex": "0x215FC"
+  },
+  {
+   "record_index": 19936,
+   "file_offset": 1195982,
+   "record_length": 34,
+   "record_class": "short_record",
+   "first_word_hex": "0x85C7BA16",
+   "increment_hex": "0x2FE6"
+  },
+  {
+   "record_index": 21043,
+   "file_offset": 1262376,
+   "record_length": 29,
+   "record_class": "short_record",
+   "first_word_hex": "0x8697EE11",
+   "increment_hex": "0x2FE1"
+  },
+  {
+   "record_index": 21076,
+   "file_offset": 1264325,
+   "record_length": 33,
+   "record_class": "short_record",
+   "first_word_hex": "0x869FE815",
+   "increment_hex": "0x2FE5"
+  },
+  {
+   "record_index": 21302,
+   "file_offset": 1277858,
+   "record_length": 48,
+   "record_class": "short_record",
+   "first_word_hex": "0x87C9C024",
+   "increment_hex": "0x2FF4"
+  }
+ ],
+ "step_histogram_full": {
+  "0x3000": 21232,
+  "0x3100": 14,
+  "0x3200": 6,
+  "0x4000": 6,
+  "0x3400": 4,
+  "0x3C00": 2,
+  "0x3300": 2,
+  "0x2FE6": 2,
+  "0x11CFBE1F": 1,
+  "0x3CF0": 1,
+  "0x334D310": 1,
+  "0x2FE2": 1,
+  "0xEC1E": 1,
+  "0x3F000": 1,
+  "0xEA000": 1,
+  "0x2FEC": 1,
+  "0x33B9014": 1,
+  "0x2FF0": 1,
+  "0x28A17C10": 1,
+  "0xD400": 1,
+  "0x13C00": 1,
+  "0x3700": 1,
+  "0x38FA": 1,
+  "0x7906": 1,
+  "0x2FF3": 1,
+  "0x11B0D": 1,
+  "0x1101A": 1,
+  "0x4400": 1,
+  "0xDA00": 1,
+  "0x2FE8": 1,
+  "0x9918": 1,
+  "0xCD00": 1,
+  "0x215FC": 1,
+  "0x21404": 1,
+  "0xD21A": 1,
+  "0x2FE1": 1,
+  "0x561F": 1,
+  "0x1D400": 1,
+  "0x2FE5": 1,
+  "0x801B": 1,
+  "0xFEF200": 1,
+  "0x2FF4": 1
+ }
+}

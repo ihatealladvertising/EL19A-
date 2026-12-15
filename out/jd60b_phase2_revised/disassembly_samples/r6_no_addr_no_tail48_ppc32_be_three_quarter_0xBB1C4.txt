@@ -1,0 +1,135 @@
+# reconstruction: r6_no_addr_no_tail48
+# arch: ppc32_be
+# stream offset: 766404 (0xBB1C4)
+# source record at sample start: (15970, 958156)
+# source record at sample end: (15981, 958799)
+# bytes: stream[766404:766916]
+#
+000BB1C4  41820010          beq        0xbb1d4
+000BB1C8  898d977f          lbz        r12, -0x6881(r13)
+000BB1CC  2c0c0000          cmpwi      r12, 0
+000BB1D0  41820018          beq        0xbb1e8
+000BB1D4  2c080000          cmpwi      r8, 0
+000BB1D8  41820018          beq        0xbb1f0
+000BB1DC  898d9781          lbz        r12, -0x687f(r13)
+000BB1E0  2c0c0000          cmpwi      r12, 0
+000BB1E4  4082000c          bne        0xbb1f0
+000BB1E8  38800001          li         r4, 1
+000BB1EC  988d96ec          stb        r4, -0x6914(r13)
+000BB1F0  98cd9775          stb        r6, -0x688b(r13)
+000BB1F4  98ad9777          stb        r5, -0x6889(r13)
+000BB1F8  98ed977f          stb        r7, -0x6881(r13)
+000BB1FC  990d9781          stb        r8, -0x687f(r13)
+000BB200  898d96eb          lbz        r12, -0x6915(r13)
+000BB204  998d96f4          stb        r12, -0x690c(r13)
+000BB208  896d96ec          lbz        r11, -0x6914(r13)
+000BB20C  996d96f5          stb        r11, -0x690b(r13)
+000BB210  894d96d2          lbz        r10, -0x692e(r13)
+000BB214  2c0a0001          cmpwi      r10, 1
+000BB218  408201cc          bne        0xbb3e4
+000BB21C  898d978a          lbz        r12, -0x6876(r13)
+000BB220  2c0c0000          cmpwi      r12, 0
+000BB224  4082001c          bne        0xbb240
+000BB228  38a00001          li         r5, 1
+000BB22C  98ad96fa          stb        r5, -0x6906(r13)
+000BB230  38c00000          li         r6, 0
+000BB234  98cd9786          stb        r6, -0x687a(r13)
+000BB238  98cd976f          stb        r6, -0x6891(r13)
+000BB23C  98ad978a          stb        r5, -0x6876(r13)
+000BB240  898d96d5          lbz        r12, -0x692b(r13)
+000BB244  2c0c0004          cmpwi      r12, 4
+000BB248  40820014          bne        0xbb25c
+000BB24C  2c090000          cmpwi      r9, 0
+000BB250  4082000c          bne        0xbb25c
+000BB254  39200001          li         r9, 1
+000BB258  48000008          b          0xbb260
+000BB25C  39200000          li         r9, 0
+000BB260  3c600087          lis        r3, 0x87
+000BB264  8863c0df          lbz        r3, -0x3f21(r3)
+000BB268  38ad9726          addi       r5, r13, -0x68da
+000BB26C  38cd9784          addi       r6, r13, -0x687c
+000BB270  38ed974d          addi       r7, r13, -0x68b3
+000BB274  38890000          addi       r4, r9, 0
+000BB278  4bf00a41          bl         0xfffffffffffbbcb8
+000BB27C  890d96e7          lbz        r8, -0x6919(r13)
+000BB280  88ad9784          lbz        r5, -0x687c(r13)
+000BB284  88cd96d5          lbz        r6, -0x692b(r13)
+000BB288  39250000          addi       r9, r5, 0
+000BB28C  2c060004          cmpwi      r6, 4
+000BB290  40820010          bne        0xbb2a0
+000BB294  898d974a          lbz        r12, -0x68b6(r13)
+000BB298  2c0c0004          cmpwi      r12, 4
+000BB29C  40820018          bne        0xbb2b4
+000BB2A0  2c080000          cmpwi      r8, 0
+000BB2A4  41820020          beq        0xbb2c4
+000BB2A8  898d976f          lbz        r12, -0x6891(r13)
+000BB2AC  2c0c0000          cmpwi      r12, 0
+000BB2B0  4082000c          bne        0xbb2bc
+000BB2B4  38e00001          li         r7, 1
+000BB2B8  48000044          b          0xbb2fc
+000BB2BC  2c080000          cmpwi      r8, 0
+000BB2C0  40820010          bne        0xbb2d0
+000BB2C4  898d976f          lbz        r12, -0x6891(r13)
+000BB2C8  2c0c0000          cmpwi      r12, 0
+000BB2CC  4082002c          bne        0xbb2f8
+000BB2D0  2c090000          cmpwi      r9, 0
+000BB2D4  41820010          beq        0xbb2e4
+000BB2D8  898d9785          lbz        r12, -0x687b(r13)
+000BB2DC  2c0c0000          cmpwi      r12, 0
+000BB2E0  41820018          beq        0xbb2f8
+000BB2E4  2c060001          cmpwi      r6, 1
+000BB2E8  40820018          bne        0xbb300
+000BB2EC  898d974a          lbz        r12, -0x68b6(r13)
+000BB2F0  2c0c0001          cmpwi      r12, 1
+000BB2F4  4182000c          beq        0xbb300
+000BB2F8  38e00000          li         r7, 0
+000BB2FC  98ed9786          stb        r7, -0x687a(r13)
+000BB300  898d9786          lbz        r12, -0x687a(r13)
+000BB304  2c0c0000          cmpwi      r12, 0
+000BB308  4182000c          beq        0xbb314
+000BB30C  38e00008          li         r7, 8
+000BB310  48000008          b          0xbb318
+000BB314  38e00001          li         r7, 1
+000BB318  98ed96f8          stb        r7, -0x6908(r13)
+000BB31C  2c080000          cmpwi      r8, 0
+000BB320  41820014          beq        0xbb334
+000BB324  2c060004          cmpwi      r6, 4
+000BB328  4082000c          bne        0xbb334
+000BB32C  38e00001          li         r7, 1
+000BB330  48000008          b          0xbb338
+000BB334  38e00000          li         r7, 0
+000BB338  98ed9778          stb        r7, -0x6888(r13)
+000BB33C  2c080000          cmpwi      r8, 0
+000BB340  40820014          bne        0xbb354
+000BB344  2c060004          cmpwi      r6, 4
+000BB348  4182000c          beq        0xbb354
+000BB34C  39000001          li         r8, 1
+000BB350  48000008          b          0xbb358
+000BB354  39000000          li         r8, 0
+000BB358  990d9782          stb        r8, -0x687e(r13)
+000BB35C  2c070000          cmpwi      r7, 0
+000BB360  41820018          beq        0xbb378
+000BB364  898d9779          lbz        r12, -0x6887(r13)
+000BB368  2c0c0000          cmpwi      r12, 0
+000BB36C  4082000c          bne        0xbb378
+000BB370  38a00008          li         r5, 8
+000BB374  48000030          b          0xbb3a4
+000BB378  2c050000          cmpwi      r5, 0
+000BB37C  41820010          beq        0xbb38c
+000BB380  898d9785          lbz        r12, -0x687b(r13)
+000BB384  2c0c0000          cmpwi      r12, 0
+000BB388  41820018          beq        0xbb3a0
+000BB38C  2c080000          cmpwi      r8, 0
+000BB390  41820018          beq        0xbb3a8
+000BB394  898d9783          lbz        r12, -0x687d(r13)
+000BB398  2c0c0000          cmpwi      r12, 0
+000BB39C  4082000c          bne        0xbb3a8
+000BB3A0  38a00001          li         r5, 1
+000BB3A4  98ad96fa          stb        r5, -0x6906(r13)
+000BB3A8  98ed9779          stb        r7, -0x6887(r13)
+000BB3AC  990d9783          stb        r8, -0x687d(r13)
+000BB3B0  2c060000          cmpwi      r6, 0
+000BB3B4  4182000c          beq        0xbb3c0
+000BB3B8  2c0600ff          cmpwi      r6, 0xff
+000BB3BC  40820010          bne        0xbb3cc
+000BB3C0  38c00000          li         r6, 0

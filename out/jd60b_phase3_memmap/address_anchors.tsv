@@ -1,0 +1,21 @@
+anchor	value	kind	source_document	source_revision	source_section	source_url
+IMMR[ISB]=000 internal block base	0x00000000	fixed option	MPC555/MPC556 User's Manual	Rev. 15 October 2000 (MPC555UM)	Section 6.13.1.2 Table 6-11	https://www.nxp.com/docs/en/data-sheet/MPC555UM.pdf
+IMMR[ISB]=001 internal block base	0x00400000	fixed option	MPC555/MPC556 User's Manual	Rev. 15 October 2000 (MPC555UM)	Section 6.13.1.2 Table 6-11	https://www.nxp.com/docs/en/data-sheet/MPC555UM.pdf
+IMMR[ISB]=010 internal block base	0x00800000	fixed option	MPC555/MPC556 User's Manual	Rev. 15 October 2000 (MPC555UM)	Section 6.13.1.2 Table 6-11	https://www.nxp.com/docs/en/data-sheet/MPC555UM.pdf
+IMMR[ISB]=011 internal block base	0x00C00000	fixed option	MPC555/MPC556 User's Manual	Rev. 15 October 2000 (MPC555UM)	Section 6.13.1.2 Table 6-11	https://www.nxp.com/docs/en/data-sheet/MPC555UM.pdf
+IMMR[ISB]=100 internal block base	0x01000000	fixed option	MPC555/MPC556 User's Manual	Rev. 15 October 2000 (MPC555UM)	Section 6.13.1.2 Table 6-11	https://www.nxp.com/docs/en/data-sheet/MPC555UM.pdf
+IMMR[ISB]=101 internal block base	0x01400000	fixed option	MPC555/MPC556 User's Manual	Rev. 15 October 2000 (MPC555UM)	Section 6.13.1.2 Table 6-11	https://www.nxp.com/docs/en/data-sheet/MPC555UM.pdf
+IMMR[ISB]=110 internal block base	0x01800000	fixed option	MPC555/MPC556 User's Manual	Rev. 15 October 2000 (MPC555UM)	Section 6.13.1.2 Table 6-11	https://www.nxp.com/docs/en/data-sheet/MPC555UM.pdf
+IMMR[ISB]=111 internal block base	0x01C00000	fixed option	MPC555/MPC556 User's Manual	Rev. 15 October 2000 (MPC555UM)	Section 6.13.1.2 Table 6-11	https://www.nxp.com/docs/en/data-sheet/MPC555UM.pdf
+Exception vector base, MSR[IP]=0	0x00000000	fixed	MPC555/MPC556 User's Manual	Rev. 15 October 2000 (MPC555UM)	Table 6-11 MSR bit 25	https://www.nxp.com/docs/en/data-sheet/MPC555UM.pdf
+Exception vector base, MSR[IP]=1	0xFFF00000	fixed	MPC555/MPC556 User's Manual	Rev. 15 October 2000 (MPC555UM)	Table 6-11 MSR bit 25	https://www.nxp.com/docs/en/data-sheet/MPC555UM.pdf
+Memory controller base register BR0	0x002FC100	register	MPC561/MPC563 Reference Manual	Rev. 1.2 (08/2005) (MPC561RM)	Section 10.9 Table 10-6	https://www.nxp.com/docs/en/data-sheet/MPC561RM.pdf
+Memory controller option register OR0	0x002FC104	register	MPC561/MPC563 Reference Manual	Rev. 1.2 (08/2005) (MPC561RM)	Section 10.9 Table 10-6	https://www.nxp.com/docs/en/data-sheet/MPC561RM.pdf
+Memory controller base register BR1	0x002FC108	register	MPC561/MPC563 Reference Manual	Rev. 1.2 (08/2005) (MPC561RM)	Section 10.9 Table 10-6	https://www.nxp.com/docs/en/data-sheet/MPC561RM.pdf
+Memory controller option register OR1	0x002FC10C	register	MPC561/MPC563 Reference Manual	Rev. 1.2 (08/2005) (MPC561RM)	Section 10.9 Table 10-6	https://www.nxp.com/docs/en/data-sheet/MPC561RM.pdf
+Memory controller base register BR2	0x002FC110	register	MPC561/MPC563 Reference Manual	Rev. 1.2 (08/2005) (MPC561RM)	Section 10.9 Table 10-6	https://www.nxp.com/docs/en/data-sheet/MPC561RM.pdf
+Memory controller option register OR2	0x002FC114	register	MPC561/MPC563 Reference Manual	Rev. 1.2 (08/2005) (MPC561RM)	Section 10.9 Table 10-6	https://www.nxp.com/docs/en/data-sheet/MPC561RM.pdf
+Memory controller base register BR3	0x002FC118	register	MPC561/MPC563 Reference Manual	Rev. 1.2 (08/2005) (MPC561RM)	Section 10.9 Table 10-6	https://www.nxp.com/docs/en/data-sheet/MPC561RM.pdf
+Memory controller option register OR3	0x002FC11C	register	MPC561/MPC563 Reference Manual	Rev. 1.2 (08/2005) (MPC561RM)	Section 10.9 Table 10-6	https://www.nxp.com/docs/en/data-sheet/MPC561RM.pdf
+Dual-mapping base register DMBR	0x002FC140	register	MPC561/MPC563 Reference Manual	Rev. 1.2 (08/2005) (MPC561RM)	Section 10.9 Table 10-6	https://www.nxp.com/docs/en/data-sheet/MPC561RM.pdf
+Dual-mapping option register DMOR	0x002FC144	register	MPC561/MPC563 Reference Manual	Rev. 1.2 (08/2005) (MPC561RM)	Section 10.9 Table 10-6	https://www.nxp.com/docs/en/data-sheet/MPC561RM.pdf

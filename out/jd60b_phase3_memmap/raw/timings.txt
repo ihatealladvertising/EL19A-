@@ -1,0 +1,4 @@
+p3_blocks	exit=0	seconds=0
+p3_refs	exit=0	seconds=1
+p3_branches	exit=0	seconds=1
+p3_summarize	exit=0	seconds=0

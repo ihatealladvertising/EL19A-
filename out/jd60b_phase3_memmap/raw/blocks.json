@@ -1,0 +1,547 @@
+{
+ "blocks": 21302,
+ "min_A_hex": "0x00480000",
+ "max_A_hex": "0x0087C9C0",
+ "max_end_hex": "0x0087C9E4",
+ "span_bytes": 4180452,
+ "internal_base_hex": "0x00400000",
+ "blocks_inside_internal_block": 17555,
+ "blocks_outside_internal_block": 3747,
+ "blocks_outside_internal_block_pct": 17.5899,
+ "segment_count": 60,
+ "segments": [
+  {
+   "start_hex": "0x00480000",
+   "end_hex": "0x004B9E0F",
+   "length": 237072,
+   "blocks": 4939,
+   "first_record": 1,
+   "last_record": 4939
+  },
+  {
+   "start_hex": "0x004B9E11",
+   "end_hex": "0x004BB1C0",
+   "length": 5040,
+   "blocks": 105,
+   "first_record": 4940,
+   "last_record": 5044
+  },
+  {
+   "start_hex": "0x004BB1C2",
+   "end_hex": "0x004BB4C1",
+   "length": 768,
+   "blocks": 16,
+   "first_record": 5045,
+   "last_record": 5060
+  },
+  {
+   "start_hex": "0x004BB4C3",
+   "end_hex": "0x004BB8B2",
+   "length": 1008,
+   "blocks": 21,
+   "first_record": 5061,
+   "last_record": 5081
+  },
+  {
+   "start_hex": "0x004BB8B4",
+   "end_hex": "0x004C0B33",
+   "length": 21120,
+   "blocks": 440,
+   "first_record": 5082,
+   "last_record": 5521
+  },
+  {
+   "start_hex": "0x004C0B36",
+   "end_hex": "0x004C0B95",
+   "length": 96,
+   "blocks": 2,
+   "first_record": 5522,
+   "last_record": 5523
+  },
+  {
+   "start_hex": "0x004C0B9A",
+   "end_hex": "0x004C0BF9",
+   "length": 96,
+   "blocks": 2,
+   "first_record": 5524,
+   "last_record": 5525
+  },
+  {
+   "start_hex": "0x004C0BFE",
+   "end_hex": "0x004C0C5D",
+   "length": 96,
+   "blocks": 2,
+   "first_record": 5526,
+   "last_record": 5527
+  },
+  {
+   "start_hex": "0x004C0C62",
+   "end_hex": "0x004C76E1",
+   "length": 27264,
+   "blocks": 568,
+   "first_record": 5528,
+   "last_record": 6095
+  },
+  {
+   "start_hex": "0x004C76E4",
+   "end_hex": "0x004C7FE3",
+   "length": 2304,
+   "blocks": 48,
+   "first_record": 6096,
+   "last_record": 6143
+  },
+  {
+   "start_hex": "0x004C7FE5",
+   "end_hex": "0x004C8134",
+   "length": 336,
+   "blocks": 7,
+   "first_record": 6144,
+   "last_record": 6150
+  },
+  {
+   "start_hex": "0x004C8136",
+   "end_hex": "0x004C8225",
+   "length": 240,
+   "blocks": 5,
+   "first_record": 6151,
+   "last_record": 6155
+  },
+  {
+   "start_hex": "0x004C8228",
+   "end_hex": "0x004C9E17",
+   "length": 7152,
+   "blocks": 149,
+   "first_record": 6156,
+   "last_record": 6304
+  },
+  {
+   "start_hex": "0x004C9E24",
+   "end_hex": "0x004CCB23",
+   "length": 11520,
+   "blocks": 240,
+   "first_record": 6305,
+   "last_record": 6544
+  },
+  {
+   "start_hex": "0x004CCB31",
+   "end_hex": "0x004CCB50",
+   "length": 32,
+   "blocks": 1,
+   "first_record": 6545,
+   "last_record": 6545
+  },
+  {
+   "start_hex": "0x00500004",
+   "end_hex": "0x005000D5",
+   "length": 210,
+   "blocks": 5,
+   "first_record": 6546,
+   "last_record": 6550
+  },
+  {
+   "start_hex": "0x005001B0",
+   "end_hex": "0x0050023F",
+   "length": 144,
+   "blocks": 3,
+   "first_record": 6551,
+   "last_record": 6553
+  },
+  {
+   "start_hex": "0x00500600",
+   "end_hex": "0x0050068F",
+   "length": 144,
+   "blocks": 3,
+   "first_record": 6554,
+   "last_record": 6556
+  },
+  {
+   "start_hex": "0x00501500",
+   "end_hex": "0x0054C48B",
+   "length": 307084,
+   "blocks": 6398,
+   "first_record": 6557,
+   "last_record": 12954
+  },
+  {
+   "start_hex": "0x00580000",
+   "end_hex": "0x005B0D1F",
+   "length": 199968,
+   "blocks": 4166,
+   "first_record": 12955,
+   "last_record": 17120
+  },
+  {
+   "start_hex": "0x005B0D21",
+   "end_hex": "0x005B17D0",
+   "length": 2736,
+   "blocks": 57,
+   "first_record": 17121,
+   "last_record": 17177
+  },
+  {
+   "start_hex": "0x005B17D4",
+   "end_hex": "0x005B5EA3",
+   "length": 18128,
+   "blocks": 378,
+   "first_record": 17178,
+   "last_record": 17555
+  },
+  {
+   "start_hex": "0x00840000",
+   "end_hex": "0x0084005F",
+   "length": 96,
+   "blocks": 2,
+   "first_record": 17556,
+   "last_record": 17557
+  },
+  {
+   "start_hex": "0x00840104",
+   "end_hex": "0x00840133",
+   "length": 48,
+   "blocks": 1,
+   "first_record": 17558,
+   "last_record": 17558
+  },
+  {
+   "start_hex": "0x00840240",
+   "end_hex": "0x00842B7F",
+   "length": 10560,
+   "blocks": 220,
+   "first_record": 17559,
+   "last_record": 17778
+  },
+  {
+   "start_hex": "0x00842B81",
+   "end_hex": "0x00843C60",
+   "length": 4320,
+   "blocks": 90,
+   "first_record": 17779,
+   "last_record": 17868
+  },
+  {
+   "start_hex": "0x00843C64",
+   "end_hex": "0x00843D53",
+   "length": 240,
+   "blocks": 5,
+   "first_record": 17869,
+   "last_record": 17873
+  },
+  {
+   "start_hex": "0x00843D55",
+   "end_hex": "0x00844B94",
+   "length": 3648,
+   "blocks": 76,
+   "first_record": 17874,
+   "last_record": 17949
+  },
+  {
+   "start_hex": "0x00844B9C",
+   "end_hex": "0x00845E8B",
+   "length": 4848,
+   "blocks": 101,
+   "first_record": 17950,
+   "last_record": 18050
+  },
+  {
+   "start_hex": "0x00845E95",
+   "end_hex": "0x00845EBE",
+   "length": 42,
+   "blocks": 1,
+   "first_record": 18051,
+   "last_record": 18051
+  },
+  {
+   "start_hex": "0x00845F0E",
+   "end_hex": "0x0084A40D",
+   "length": 17664,
+   "blocks": 368,
+   "first_record": 18052,
+   "last_record": 18419
+  },
+  {
+   "start_hex": "0x0084A410",
+   "end_hex": "0x0084A5BF",
+   "length": 432,
+   "blocks": 9,
+   "first_record": 18420,
+   "last_record": 18428
+  },
+  {
+   "start_hex": "0x0084A5C1",
+   "end_hex": "0x0084E993",
+   "length": 17363,
+   "blocks": 362,
+   "first_record": 18429,
+   "last_record": 18790
+  },
+  {
+   "start_hex": "0x0084EA8C",
+   "end_hex": "0x0084F191",
+   "length": 1798,
+   "blocks": 38,
+   "first_record": 18791,
+   "last_record": 18828
+  },
+  {
+   "start_hex": "0x0084F28C",
+   "end_hex": "0x0084F9AB",
+   "length": 1824,
+   "blocks": 38,
+   "first_record": 18829,
+   "last_record": 18866
+  },
+  {
+   "start_hex": "0x0084F9C0",
+   "end_hex": "0x0084F9EF",
+   "length": 48,
+   "blocks": 1,
+   "first_record": 18867,
+   "last_record": 18867
+  },
+  {
+   "start_hex": "0x0084F9FC",
+   "end_hex": "0x0085212B",
+   "length": 10032,
+   "blocks": 209,
+   "first_record": 18868,
+   "last_record": 19076
+  },
+  {
+   "start_hex": "0x00852130",
+   "end_hex": "0x008521BF",
+   "length": 144,
+   "blocks": 3,
+   "first_record": 19077,
+   "last_record": 19079
+  },
+  {
+   "start_hex": "0x0085226A",
+   "end_hex": "0x00852521",
+   "length": 696,
+   "blocks": 15,
+   "first_record": 19080,
+   "last_record": 19094
+  },
+  {
+   "start_hex": "0x008525A3",
+   "end_hex": "0x00852812",
+   "length": 624,
+   "blocks": 13,
+   "first_record": 19095,
+   "last_record": 19107
+  },
+  {
+   "start_hex": "0x008528B0",
+   "end_hex": "0x00852F6F",
+   "length": 1728,
+   "blocks": 36,
+   "first_record": 19108,
+   "last_record": 19143
+  },
+  {
+   "start_hex": "0x00853156",
+   "end_hex": "0x00853181",
+   "length": 44,
+   "blocks": 1,
+   "first_record": 19144,
+   "last_record": 19144
+  },
+  {
+   "start_hex": "0x0085336A",
+   "end_hex": "0x0085C7CF",
+   "length": 37990,
+   "blocks": 792,
+   "first_record": 19145,
+   "last_record": 19936
+  },
+  {
+   "start_hex": "0x0085C88C",
+   "end_hex": "0x0085D45B",
+   "length": 3024,
+   "blocks": 63,
+   "first_record": 19937,
+   "last_record": 19999
+  },
+  {
+   "start_hex": "0x0085D45E",
+   "end_hex": "0x008697FE",
+   "length": 50081,
+   "blocks": 1044,
+   "first_record": 20000,
+   "last_record": 21043
+  },
+  {
+   "start_hex": "0x00869844",
+   "end_hex": "0x00869D83",
+   "length": 1344,
+   "blocks": 28,
+   "first_record": 21044,
+   "last_record": 21071
+  },
+  {
+   "start_hex": "0x00869F28",
+   "end_hex": "0x00869FFC",
+   "length": 213,
+   "blocks": 5,
+   "first_record": 21072,
+   "last_record": 21076
+  },
+  {
+   "start_hex": "0x0086A068",
+   "end_hex": "0x0086A097",
+   "length": 48,
+   "blocks": 1,
+   "first_record": 21077,
+   "last_record": 21077
+  },
+  {
+   "start_hex": "0x0086A0A8",
+   "end_hex": "0x0086A0D7",
+   "length": 48,
+   "blocks": 1,
+   "first_record": 21078,
+   "last_record": 21078
+  },
+  {
+   "start_hex": "0x0086A0E8",
+   "end_hex": "0x0086A117",
+   "length": 48,
+   "blocks": 1,
+   "first_record": 21079,
+   "last_record": 21079
+  },
+  {
+   "start_hex": "0x0086A128",
+   "end_hex": "0x0086A157",
+   "length": 48,
+   "blocks": 1,
+   "first_record": 21080,
+   "last_record": 21080
+  },
+  {
+   "start_hex": "0x0086A168",
+   "end_hex": "0x0086A197",
+   "length": 48,
+   "blocks": 1,
+   "first_record": 21081,
+   "last_record": 21081
+  },
+  {
+   "start_hex": "0x0086A1A8",
+   "end_hex": "0x0086A1D7",
+   "length": 48,
+   "blocks": 1,
+   "first_record": 21082,
+   "last_record": 21082
+  },
+  {
+   "start_hex": "0x0086A1E8",
+   "end_hex": "0x0086B777",
+   "length": 5520,
+   "blocks": 115,
+   "first_record": 21083,
+   "last_record": 21197
+  },
+  {
+   "start_hex": "0x0086B779",
+   "end_hex": "0x0086B7A8",
+   "length": 48,
+   "blocks": 1,
+   "first_record": 21198,
+   "last_record": 21198
+  },
+  {
+   "start_hex": "0x0086B7AB",
+   "end_hex": "0x0086BB9A",
+   "length": 1008,
+   "blocks": 21,
+   "first_record": 21199,
+   "last_record": 21219
+  },
+  {
+   "start_hex": "0x0086BB9C",
+   "end_hex": "0x0086BE9B",
+   "length": 768,
+   "blocks": 16,
+   "first_record": 21220,
+   "last_record": 21235
+  },
+  {
+   "start_hex": "0x0086BE9D",
+   "end_hex": "0x0086C3DC",
+   "length": 1344,
+   "blocks": 28,
+   "first_record": 21236,
+   "last_record": 21263
+  },
+  {
+   "start_hex": "0x0086C3DE",
+   "end_hex": "0x0086C97D",
+   "length": 1440,
+   "blocks": 30,
+   "first_record": 21264,
+   "last_record": 21293
+  },
+  {
+   "start_hex": "0x0087C840",
+   "end_hex": "0x0087C9E3",
+   "length": 420,
+   "blocks": 9,
+   "first_record": 21294,
+   "last_record": 21302
+  }
+ ],
+ "blocks_by_region": [
+  {
+   "variant": "MPC555",
+   "region": "Reserved for flash (pre-allocated)",
+   "kind": "reserved",
+   "implemented": "no",
+   "offset_start": "0x070000",
+   "offset_end": "0x2F7FFF",
+   "blocks": 17555,
+   "bytes_covered": 842558
+  },
+  {
+   "variant": "MPC555",
+   "region": "OUTSIDE internal 4-Mbyte block",
+   "kind": "external (chip-select or other)",
+   "implemented": "unknown",
+   "offset_start": "",
+   "offset_end": "",
+   "blocks": 3747,
+   "bytes_covered": 179687
+  },
+  {
+   "variant": "MPC561/MPC562",
+   "region": "Reserved for flash (pre-allocated)",
+   "kind": "reserved",
+   "implemented": "no",
+   "offset_start": "0x080000",
+   "offset_end": "0x2F7FFF",
+   "blocks": 17555,
+   "bytes_covered": 842558
+  },
+  {
+   "variant": "MPC561/MPC562",
+   "region": "OUTSIDE internal 4-Mbyte block",
+   "kind": "external (chip-select or other)",
+   "implemented": "unknown",
+   "offset_start": "",
+   "offset_end": "",
+   "blocks": 3747,
+   "bytes_covered": 179687
+  }
+ ],
+ "zone_blocks": {
+  "code_zone": 17555,
+  "data_zone": 3747
+ },
+ "zone_bytes": {
+  "code_zone": 842558,
+  "data_zone": 179687
+ },
+ "first_block_hex": "0x00480000",
+ "first_block_offset_from_internal_base_hex": "0x00080000",
+ "note": "classification uses IMMR[ISB]=001 base 0x00400000; offset columns of memory_map_normalized.tsv are the manual addresses with ISB=000"
+}

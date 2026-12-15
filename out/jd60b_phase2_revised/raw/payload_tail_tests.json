@@ -1,0 +1,101 @@
+{
+ "crc16_ccitt_init_0xFFFF_over_payload[0:52]": {
+  "matches": 0,
+  "records": 21289,
+  "pct": 0.0
+ },
+ "crc16_ccitt_init_0xFFFF_over_payload[4:52]": {
+  "matches": 0,
+  "records": 21289,
+  "pct": 0.0
+ },
+ "crc16_ccitt_init_0xFFFF_over_payload[0:52]+field": {
+  "matches": 0,
+  "records": 21289,
+  "pct": 0.0
+ },
+ "crc16_ccitt_init_0x0000_over_payload[0:52]": {
+  "matches": 0,
+  "records": 21289,
+  "pct": 0.0
+ },
+ "crc16_ccitt_init_0x0000_over_payload[4:52]": {
+  "matches": 0,
+  "records": 21289,
+  "pct": 0.0
+ },
+ "crc16_ccitt_init_0x0000_over_payload[0:52]+field": {
+  "matches": 1,
+  "records": 21289,
+  "pct": 0.0047
+ },
+ "sum16_big_endian_over_payload[0:52]": {
+  "matches": 2,
+  "records": 21289,
+  "pct": 0.0094
+ },
+ "sum16_big_endian_over_payload[4:52]": {
+  "matches": 0,
+  "records": 21289,
+  "pct": 0.0
+ },
+ "sum16_big_endian_over_payload[0:52]+field": {
+  "matches": 2,
+  "records": 21289,
+  "pct": 0.0094
+ },
+ "low_byte_0x30": {
+  "records_with_0x30_at_payload3": 21289,
+  "records": 21289,
+  "payload_length_values": {
+   "54": 21289
+  },
+  "note": "0x30 = 48 = 52 - 4; the byte is constant, so it cannot select a length or a type"
+ },
+ "first_word_properties": {
+  "distinct": 21289,
+  "min_hex": "0x48000030",
+  "max_hex": "0x87C99030",
+  "low_byte_values": {
+   "48": 21289
+  },
+  "low_16_values": {
+   "12336": 991,
+   "48": 990,
+   "24624": 990,
+   "36912": 989
+  },
+  "high_16_values_distinct": 4006,
+  "mod_0x1000_values": {
+   "48": 15787,
+   "304": 613,
+   "560": 584,
+   "816": 34,
+   "1072": 1143,
+   "1584": 7,
+   "2608": 807,
+   "3632": 1443,
+   "1328": 83,
+   "2096": 274,
+   "3120": 464,
+   "2352": 1,
+   "2864": 21,
+   "3376": 28
+  }
+ },
+ "body_48_byte_values": {
+  "distinct_16bit_words": 30771,
+  "top_16bit_words": {
+   "0x0000": 63404,
+   "0x4800": 12075,
+   "0x000C": 9466,
+   "0x0008": 8342,
+   "0x8000": 8004,
+   "0x4182": 7908,
+   "0x0001": 7461,
+   "0x2C0C": 7034
+  },
+  "zero_words": 63404,
+  "ffff_words": 3209
+ }
+}

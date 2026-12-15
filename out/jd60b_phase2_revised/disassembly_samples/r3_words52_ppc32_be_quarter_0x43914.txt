@@ -1,0 +1,135 @@
+# reconstruction: r3_words52
+# arch: ppc32_be
+# stream offset: 276756 (0x43914)
+# source record at sample start: (5323, 319374)
+# source record at sample end: (5333, 319965)
+# bytes: stream[276756:277268]
+#
+00043914  80610008          lwz        r3, 8(r1)
+00043918  80010014          lwz        r0, 0x14(r1)
+0004391C  83e1000c          lwz        r31, 0xc(r1)
+00043920  7c0803a6          mtlr       r0
+00043924  38210010          addi       r1, r1, 0x10
+00043928  4e800020          blr        
+0004392C  3d800051          lis        r12, 0x51
+00043930  1d630014          mulli      r11, r3, 0x14
+00043934  398c88b4          addi       r12, r12, -0x774c
+00043938  7d8c582e          lwzx       r12, r12, r11
+0004393C  4be61430          b          0xffffffffffea4d6c
+00043940  898c0003          lbz        r12, 3(r12)
+00043944  2c0c0000          cmpwi      r12, 0
+00043948  408200a0          bne        0x439e8
+0004394C  38a0000a          li         r5, 0xa
+00043950  88cdd1fa          lbz        r6, -0x2e06(r13)
+00043954  2c060000          cmpwi      r6, 0
+00043958  40810058          ble        0x439b0
+0004395C  38e00000          li         r7, 0
+00043960  388dd1dc          addi       r4, r13, -0x2e24
+00043964  7d873a14          add        r12, r7, r7
+00043968  7d84622e          lhzx       r12, r4, r12
+0004396C  7c0c1840          cmplw      r12, r3
+00043970  4be64430          b          0xffffffffffea7da0
+00043974  40820034          bne        0x439a8
+00043978  398dd1f0          addi       r12, r13, -0x2e10
+0004397C  7d8c38ae          lbzx       r12, r12, r7
+00043980  2c0c00ff          cmpwi      r12, 0xff
+00043984  40800018          bge        0x4399c
+00043988  398dd1f0          addi       r12, r13, -0x2e10
+0004398C  7cac3a14          add        r5, r12, r7
+00043990  89650000          lbz        r11, 0(r5)
+00043994  396b0001          addi       r11, r11, 1
+00043998  99650000          stb        r11, 0(r5)
+0004399C  38a70000          addi       r5, r7, 0
+000439A0  38e60000          addi       r7, r6, 0
+000439A4  4be67430          b          0xffffffffffeaadd4
+000439A8  48000008          b          0x439b0
+000439AC  38e70001          addi       r7, r7, 1
+000439B0  7c063800          cmpw       r6, r7
+000439B4  4181ffb8          bgt        0x4396c
+000439B8  54ac063e          clrlwi     r12, r5, 0x18
+000439BC  2c0c000a          cmpwi      r12, 0xa
+000439C0  40820030          bne        0x439f0
+000439C4  2c06000a          cmpwi      r6, 0xa
+000439C8  40800028          bge        0x439f0
+000439CC  398dd1dc          addi       r12, r13, -0x2e24
+000439D0  7d663214          add        r11, r6, r6
+000439D4  7d8c5a14          add        r12, r12, r11
+000439D8  4be6a430          b          0xffffffffffeade08
+000439DC  b06c0000          sth        r3, 0(r12)
+000439E0  394dd1f0          addi       r10, r13, -0x2e10
+000439E4  39200001          li         r9, 1
+000439E8  7d2a31ae          stbx       r9, r10, r6
+000439EC  39660001          addi       r11, r6, 1
+000439F0  996dd1fa          stb        r11, -0x2e06(r13)
+000439F4  4e800020          blr        
+000439F8  38600000          li         r3, 0
+000439FC  4e800020          blr        
+00043A00  3d000000          lis        r8, 0
+00043A04  6108ffff          ori        r8, r8, 0xffff
+00043A08  548b043e          clrlwi     r11, r4, 0x10
+00043A0C  4be6d430          b          0xffffffffffeb0e3c
+00043A10  2c0b0000          cmpwi      r11, 0
+00043A14  41820050          beq        0x43a64
+00043A18  38c00000          li         r6, 0
+00043A1C  3ce00051          lis        r7, 0x51
+00043A20  38e79ad8          addi       r7, r7, -0x6528
+00043A24  3863ffe0          addi       r3, r3, -0x20
+00043A28  7c844214          add        r4, r4, r8
+00043A2C  98a30021          stb        r5, 0x21(r3)
+00043A30  38a50001          addi       r5, r5, 1
+00043A34  9cc30020          stbu       r6, 0x20(r3)
+00043A38  39270000          addi       r9, r7, 0
+00043A3C  9123001c          stw        r9, 0x1c(r3)
+00043A40  4be70430          b          0xffffffffffeb3e70
+00043A44  91230018          stw        r9, 0x18(r3)
+00043A48  91230014          stw        r9, 0x14(r3)
+00043A4C  91230010          stw        r9, 0x10(r3)
+00043A50  9123000c          stw        r9, 0xc(r3)
+00043A54  91230008          stw        r9, 8(r3)
+00043A58  91230004          stw        r9, 4(r3)
+00043A5C  548a043e          clrlwi     r10, r4, 0x10
+00043A60  2c0a0000          cmpwi      r10, 0
+00043A64  4082ffc8          bne        0x43a2c
+00043A68  4e800020          blr        
+00043A6C  38a00000          li         r5, 0
+00043A70  a1640004          lhz        r11, 4(r4)
+00043A74  4be73430          b          0xffffffffffeb6ea4
+00043A78  2c0b0000          cmpwi      r11, 0
+00043A7C  41820048          beq        0x43ac4
+00043A80  80e40000          lwz        r7, 0(r4)
+00043A84  a0c40004          lhz        r6, 4(r4)
+00043A88  2c060000          cmpwi      r6, 0
+00043A8C  41820028          beq        0x43ab4
+00043A90  38e7ffff          addi       r7, r7, -1
+00043A94  3863ffff          addi       r3, r3, -1
+00043A98  8d870001          lbzu       r12, 1(r7)
+00043A9C  9d830001          stbu       r12, 1(r3)
+00043AA0  38a50001          addi       r5, r5, 1
+00043AA4  38c6ffff          addi       r6, r6, -1
+00043AA8  4be76430          b          0xffffffffffeb9ed8
+00043AAC  2c060000          cmpwi      r6, 0
+00043AB0  4082ffec          bne        0x43a9c
+00043AB4  38630001          addi       r3, r3, 1
+00043AB8  38840008          addi       r4, r4, 8
+00043ABC  a1840004          lhz        r12, 4(r4)
+00043AC0  2c0c0000          cmpwi      r12, 0
+00043AC4  4082ffc0          bne        0x43a84
+00043AC8  54a3063e          clrlwi     r3, r5, 0x18
+00043ACC  4e800020          blr        
+00043AD0  2c050000          cmpwi      r5, 0
+00043AD4  40820014          bne        0x43ae8
+00043AD8  39000008          li         r8, 8
+00043ADC  4be79430          b          0xffffffffffebcf0c
+00043AE0  3ca00051          lis        r5, 0x51
+00043AE4  38a59b64          addi       r5, r5, -0x649c
+00043AE8  48000010          b          0x43af8
+00043AEC  39000005          li         r8, 5
+00043AF0  3ca00051          lis        r5, 0x51
+00043AF4  38a59b28          addi       r5, r5, -0x64d8
+00043AF8  3ce00000          lis        r7, 0
+00043AFC  60e7ffbc          ori        r7, r7, 0xffbc
+00043B00  2c080000          cmpwi      r8, 0
+00043B04  41820058          beq        0x43b5c
+00043B08  3cc00000          lis        r6, 0
+00043B0C  60c6ffff          ori        r6, r6, 0xffff
+00043B10  4be7c430          b          0xffffffffffebff40

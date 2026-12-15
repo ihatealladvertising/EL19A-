@@ -1,0 +1,50 @@
+{
+  "calls": [],
+  "helpers": [],
+  "input": {
+    "container_sha256": "c3157a90658d04e7ca21210155a9dc99b9879a8e53b1fe716b431ceb2b272c14",
+    "container_size_bytes": 1277906,
+    "decoded_rom_sha256": "c3157a90658d04e7ca21210155a9dc99b9879a8e53b1fe716b431ceb2b272c14",
+    "decoded_rom_size_bytes": 1277906,
+    "path": "E:\\Nissan Consult\\ReproProgramming\\23701JD60B.bin",
+    "selected_archive_member": null
+  },
+  "layout": {
+    "calibration_end_exclusive": 131072,
+    "calibration_end_exclusive_hex": "0x20000",
+    "calibration_start": 16384,
+    "calibration_start_hex": "0x04000",
+    "code_start": 131072,
+    "code_start_hex": "0x20000",
+    "inference_method": "infer_layout_heuristic"
+  },
+  "schema": "sh7058-cross-rom-scan-v1",
+  "summary": {
+    "call_count": 0,
+    "call_counts_by_kind": {},
+    "helper_count": 0,
+    "helper_counts_by_kind": {},
+    "resolved_call_count": 0,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {},
+    "unique_resolved_table_bases": 0,
+    "unresolved_call_count": 0
+  },
+  "tables": [],
+  "tool": {
+    "command_line": [
+      "tools/context_aware_scantool.py",
+      "--rom",
+      "E:/Nissan Consult/ReproProgramming/23701JD60B.bin",
+      "--out-dir",
+      "out/jd60b_fresh_scan_2026-12-14/cas_run",
+      "--profile",
+      "UNKNOWN"
+    ],
+    "name": "sh7058_cross_rom_scanner.py",
+    "python_version": "3.12.10",
+    "source_sha256": "1b4545178aa66739dc82e59d32aeb0fdb923b3b0c644e36027a91e40da530087"
+  },
+  "xml_comparison": null
+}

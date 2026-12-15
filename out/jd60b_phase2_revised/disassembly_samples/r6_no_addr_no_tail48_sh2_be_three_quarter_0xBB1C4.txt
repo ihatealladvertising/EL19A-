@@ -1,0 +1,7 @@
+# reconstruction: r6_no_addr_no_tail48
+# arch: sh2_be
+# stream offset: 766404 (0xBB1C4)
+# source record at sample start: (15970, 958156)
+# source record at sample end: (15981, 958799)
+# bytes: stream[766404:766916]
+#

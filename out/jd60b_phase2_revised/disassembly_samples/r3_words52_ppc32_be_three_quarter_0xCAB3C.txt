@@ -1,0 +1,11 @@
+# reconstruction: r3_words52
+# arch: ppc32_be
+# stream offset: 830268 (0xCAB3C)
+# source record at sample start: (15970, 958152)
+# source record at sample end: (15980, 958743)
+# bytes: stream[830268:830780]
+#
+000CAB3C  2c070000          cmpwi      r7, 0
+000CAB40  41820010          beq        0xcab50
+000CAB44  898d977f          lbz        r12, -0x6881(r13)
+000CAB48  2c0c0000          cmpwi      r12, 0

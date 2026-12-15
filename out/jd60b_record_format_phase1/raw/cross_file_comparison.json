@@ -1,0 +1,895 @@
+{
+ "archive": "dat - Copy.zip",
+ "archive_sha256": "11499e5e823f77bca2c5b92dc71c627197fe753868f7ebdb112bc6d5d6d075f0",
+ "dat_files_examined": 19,
+ "files_with_walk_over_90pct": 0,
+ "files_with_60_byte_records": 0,
+ "files_with_tag_15f13482": 0,
+ "files_with_same_first_record_field": 0,
+ "files_with_token_JD60B": 0,
+ "first_record_field_values": {
+  "23701JD60B.bin (reference input)": "15004a44",
+  "23710BB69B.dat": "15003030",
+  "237101FK7C.dat": "15003030",
+  "237104ME3E.dat": "15003030",
+  "237104ME7C.dat": "15003030",
+  "237109AH0E.dat": "15003030"
+ },
+ "rows": [
+  {
+   "size_bytes": 1277906,
+   "sha256": "c3157a90658d04e7ca21210155a9dc99b9879a8e53b1fe716b431ceb2b272c14",
+   "md5": "c9998f6d39ca1e40ec9e76209d0986b4",
+   "records_validated": 21303,
+   "bytes_validated": 1277906,
+   "pct_file_covered": 100.0,
+   "walk_complete": true,
+   "stopped_at": null,
+   "records_len_60": 21289,
+   "distinct_lengths": 13,
+   "length_histogram_top": [
+    {
+     "len": 60,
+     "count": 21289
+    },
+    {
+     "len": 44,
+     "count": 2
+    },
+    {
+     "len": 34,
+     "count": 2
+    },
+    {
+     "len": 37,
+     "count": 1
+    },
+    {
+     "len": 30,
+     "count": 1
+    }
+   ],
+   "header_fields": {
+    "15f13482": 21302,
+    "15004a44": 1
+   },
+   "tag_15f13482_count": 21302,
+   "zero_bytes": 240799,
+   "ff_bytes": 16046,
+   "tokens": {
+    "JD60B": 3,
+    "4BEJD500": 2
+   },
+   "first_record_field_hex": "15004a44",
+   "first_5_bytes_hex": "a115004a44",
+   "first_record_payload_ascii": "60B.4BEJD500...P.@....26013.....",
+   "file": "23701JD60B.bin (reference input)",
+   "abs_path_in_zip": "",
+   "structural_similarity_score": 12,
+   "similarity_reasons": "length+checksum walk over 100.0% of file; 21289 records of length 60; JD60B header field present 21302 times; same 5-byte file start; 21303 record(s) at the file start obey the same length rule and sum checksum"
+  },
+  {
+   "size_bytes": 540947,
+   "sha256": "83496d31b80191a89d69a6d2c83f11b1587608060fd54efbdb75bdb245dc94fb",
+   "md5": "539d7cf67058740097ef9c4dbbf1c464",
+   "records_validated": 3,
+   "bytes_validated": 67,
+   "pct_file_covered": 0.012,
+   "walk_complete": false,
+   "stopped_at": {
+    "reason": "checksum mismatch",
+    "offset": 67
+   },
+   "records_len_60": 0,
+   "distinct_lengths": 2,
+   "length_histogram_top": [
+    {
+     "len": 15,
+     "count": 2
+    },
+    {
+     "len": 37,
+     "count": 1
+    }
+   ],
+   "header_fields": {
+    "15003030": 1,
+    "15003142": 1,
+    "1500314a": 1
+   },
+   "tag_15f13482_count": 0,
+   "zero_bytes": 4060,
+   "ff_bytes": 1894,
+   "tokens": {
+    "JD60B": 0,
+    "4BEJD500": 0
+   },
+   "first_record_field_hex": "15003030",
+   "first_5_bytes_hex": "a115003030",
+   "first_record_payload_ascii": "0000A..1CMC7QPD44 .............K",
+   "file": "23710BB69B.dat",
+   "abs_path_in_zip": "23710BB69B.dat",
+   "structural_similarity_score": 2,
+   "similarity_reasons": "3 record(s) at the file start obey the same length rule and sum checksum"
+  },
+  {
+   "size_bytes": 1118483,
+   "sha256": "fdcb7c42555d9072e5d319eb2c99e06211b4bae0ca8cf457e4c4d0df020d197a",
+   "md5": "fab0a4ba2ab4935b7aad9f431258e035",
+   "records_validated": 3,
+   "bytes_validated": 67,
+   "pct_file_covered": 0.006,
+   "walk_complete": false,
+   "stopped_at": {
+    "reason": "checksum mismatch",
+    "offset": 67
+   },
+   "records_len_60": 0,
+   "distinct_lengths": 2,
+   "length_histogram_top": [
+    {
+     "len": 15,
+     "count": 2
+    },
+    {
+     "len": 37,
+     "count": 1
+    }
+   ],
+   "header_fields": {
+    "15003131": 2,
+    "15003030": 1
+   },
+   "tag_15f13482_count": 0,
+   "zero_bytes": 7756,
+   "ff_bytes": 3220,
+   "tokens": {
+    "JD60B": 0,
+    "4BEJD500": 0
+   },
+   "first_record_field_hex": "15003030",
+   "first_5_bytes_hex": "a115003030",
+   "first_record_payload_ascii": "0000A..1TRKHLTNA  .............|",
+   "file": "237101FK7C.dat",
+   "abs_path_in_zip": "237101FK7C.dat",
+   "structural_similarity_score": 2,
+   "similarity_reasons": "3 record(s) at the file start obey the same length rule and sum checksum"
+  },
+  {
+   "size_bytes": 1118483,
+   "sha256": "e21d68abb699f4e117a0dc1c282a98865d89176c100dedfabdff637ae2e7ab4e",
+   "md5": "5af48b0cd77f1ce9ef8e3c71d7055211",
+   "records_validated": 3,
+   "bytes_validated": 67,
+   "pct_file_covered": 0.006,
+   "walk_complete": false,
+   "stopped_at": {
+    "reason": "checksum mismatch",
+    "offset": 67
+   },
+   "records_len_60": 0,
+   "distinct_lengths": 2,
+   "length_histogram_top": [
+    {
+     "len": 15,
+     "count": 2
+    },
+    {
+     "len": 37,
+     "count": 1
+    }
+   ],
+   "header_fields": {
+    "15003030": 1,
+    "15003134": 1,
+    "15003131": 1
+   },
+   "tag_15f13482_count": 0,
+   "zero_bytes": 7540,
+   "ff_bytes": 3309,
+   "tokens": {
+    "JD60B": 0,
+    "4BEJD500": 0
+   },
+   "first_record_field_hex": "15003030",
+   "first_5_bytes_hex": "a115003030",
+   "first_record_payload_ascii": "0000A..2XHK1Q4DP  .............J",
+   "file": "237104ME3E.dat",
+   "abs_path_in_zip": "237104ME3E.dat",
+   "structural_similarity_score": 2,
+   "similarity_reasons": "3 record(s) at the file start obey the same length rule and sum checksum"
+  },
+  {
+   "size_bytes": 1118483,
+   "sha256": "ee4c2c3680dd5b4136c1f93525fd47dce0122f92532d3563d066f68954bb94f9",
+   "md5": "0e47d18faba39290e3c130ea5fc01c15",
+   "records_validated": 3,
+   "bytes_validated": 67,
+   "pct_file_covered": 0.006,
+   "walk_complete": false,
+   "stopped_at": {
+    "reason": "checksum mismatch",
+    "offset": 67
+   },
+   "records_len_60": 0,
+   "distinct_lengths": 2,
+   "length_histogram_top": [
+    {
+     "len": 15,
+     "count": 2
+    },
+    {
+     "len": 37,
+     "count": 1
+    }
+   ],
+   "header_fields": {
+    "15003030": 1,
+    "15003134": 1,
+    "15003131": 1
+   },
+   "tag_15f13482_count": 0,
+   "zero_bytes": 7537,
+   "ff_bytes": 3340,
+   "tokens": {
+    "JD60B": 0,
+    "4BEJD500": 0
+   },
+   "first_record_field_hex": "15003030",
+   "first_5_bytes_hex": "a115003030",
+   "first_record_payload_ascii": "0000A..2XHK1Q4DP  .............J",
+   "file": "237104ME7C.dat",
+   "abs_path_in_zip": "237104ME7C.dat",
+   "structural_similarity_score": 2,
+   "similarity_reasons": "3 record(s) at the file start obey the same length rule and sum checksum"
+  },
+  {
+   "size_bytes": 1118483,
+   "sha256": "78127e4af483efba14f5c755d4f0068cff8ef728988ce7120c27c984ba8a87a1",
+   "md5": "99259981f7947e1b21678aa61c884ba2",
+   "records_validated": 3,
+   "bytes_validated": 67,
+   "pct_file_covered": 0.006,
+   "walk_complete": false,
+   "stopped_at": {
+    "reason": "checksum mismatch",
+    "offset": 67
+   },
+   "records_len_60": 0,
+   "distinct_lengths": 2,
+   "length_histogram_top": [
+    {
+     "len": 15,
+     "count": 2
+    },
+    {
+     "len": 37,
+     "count": 1
+    }
+   ],
+   "header_fields": {
+    "15003139": 2,
+    "15003030": 1
+   },
+   "tag_15f13482_count": 0,
+   "zero_bytes": 7867,
+   "ff_bytes": 3193,
+   "tokens": {
+    "JD60B": 0,
+    "4BEJD500": 0
+   },
+   "first_record_field_hex": "15003030",
+   "first_5_bytes_hex": "a115003030",
+   "first_record_payload_ascii": "0000A..2TRKHB4N6  .............H",
+   "file": "237109AH0E.dat",
+   "abs_path_in_zip": "237109AH0E.dat",
+   "structural_similarity_score": 2,
+   "similarity_reasons": "3 record(s) at the file start obey the same length rule and sum checksum"
+  },
+  {
+   "size_bytes": 1118483,
+   "sha256": "767e2e0e6cfb1e39078f2333b1135bfa6adfa3cc41f7564cd33bb314e5247f35",
+   "md5": "6c416ab0f458305a53bd8d4536e13edf",
+   "records_validated": 3,
+   "bytes_validated": 67,
+   "pct_file_covered": 0.006,
+   "walk_complete": false,
+   "stopped_at": {
+    "reason": "checksum mismatch",
+    "offset": 67
+   },
+   "records_len_60": 0,
+   "distinct_lengths": 2,
+   "length_histogram_top": [
+    {
+     "len": 15,
+     "count": 2
+    },
+    {
+     "len": 37,
+     "count": 1
+    }
+   ],
+   "header_fields": {
+    "15003139": 2,
+    "15003030": 1
+   },
+   "tag_15f13482_count": 0,
+   "zero_bytes": 7880,
+   "ff_bytes": 3202,
+   "tokens": {
+    "JD60B": 0,
+    "4BEJD500": 0
+   },
+   "first_record_field_hex": "15003030",
+   "first_5_bytes_hex": "a115003030",
+   "first_record_payload_ascii": "0000A..2TRKHB4N6  .............H",
+   "file": "237109AH1E.dat",
+   "abs_path_in_zip": "237109AH1E.dat",
+   "structural_similarity_score": 2,
+   "similarity_reasons": "3 record(s) at the file start obey the same length rule and sum checksum"
+  },
+  {
+   "size_bytes": 1118483,
+   "sha256": "1605e282d75e3e950ce79bd1403a07b7a09a944f7f9bdd36a466130003bf531c",
+   "md5": "f2d9e8a44880848d79ec77649cc27947",
+   "records_validated": 3,
+   "bytes_validated": 67,
+   "pct_file_covered": 0.006,
+   "walk_complete": false,
+   "stopped_at": {
+    "reason": "checksum mismatch",
+    "offset": 67
+   },
+   "records_len_60": 0,
+   "distinct_lengths": 2,
+   "length_histogram_top": [
+    {
+     "len": 15,
+     "count": 2
+    },
+    {
+     "len": 37,
+     "count": 1
+    }
+   ],
+   "header_fields": {
+    "15003139": 2,
+    "15003030": 1
+   },
+   "tag_15f13482_count": 0,
+   "zero_bytes": 7880,
+   "ff_bytes": 3201,
+   "tokens": {
+    "JD60B": 0,
+    "4BEJD500": 0
+   },
+   "first_record_field_hex": "15003030",
+   "first_5_bytes_hex": "a115003030",
+   "first_record_payload_ascii": "0000A..2TRKHB4N6  .............H",
+   "file": "237109AH2E.dat",
+   "abs_path_in_zip": "237109AH2E.dat",
+   "structural_similarity_score": 2,
+   "similarity_reasons": "3 record(s) at the file start obey the same length rule and sum checksum"
+  },
+  {
+   "size_bytes": 1118483,
+   "sha256": "869a583772bbf0da42b07a8edd6b7a5907713ca3e1a20f23ad1e09a9e0ff41fd",
+   "md5": "9256345da06519c674c3d9a2b1227bc8",
+   "records_validated": 3,
+   "bytes_validated": 67,
+   "pct_file_covered": 0.006,
+   "walk_complete": false,
+   "stopped_at": {
+    "reason": "checksum mismatch",
+    "offset": 67
+   },
+   "records_len_60": 0,
+   "distinct_lengths": 2,
+   "length_histogram_top": [
+    {
+     "len": 15,
+     "count": 2
+    },
+    {
+     "len": 37,
+     "count": 1
+    }
+   ],
+   "header_fields": {
+    "15003139": 2,
+    "15003030": 1
+   },
+   "tag_15f13482_count": 0,
+   "zero_bytes": 7883,
+   "ff_bytes": 3201,
+   "tokens": {
+    "JD60B": 0,
+    "4BEJD500": 0
+   },
+   "first_record_field_hex": "15003030",
+   "first_5_bytes_hex": "a115003030",
+   "first_record_payload_ascii": "0000A..2TRKHB4N6  .............H",
+   "file": "237109AH3E.dat",
+   "abs_path_in_zip": "237109AH3E.dat",
+   "structural_similarity_score": 2,
+   "similarity_reasons": "3 record(s) at the file start obey the same length rule and sum checksum"
+  },
+  {
+   "size_bytes": 1118483,
+   "sha256": "30a9a90e938d66a1f402ad02f8bbc84f50e03e0416258b120aa194a47480eae3",
+   "md5": "f96ecf428e4fbe7e493c569ad150a838",
+   "records_validated": 3,
+   "bytes_validated": 67,
+   "pct_file_covered": 0.006,
+   "walk_complete": false,
+   "stopped_at": {
+    "reason": "checksum mismatch",
+    "offset": 67
+   },
+   "records_len_60": 0,
+   "distinct_lengths": 2,
+   "length_histogram_top": [
+    {
+     "len": 15,
+     "count": 2
+    },
+    {
+     "len": 37,
+     "count": 1
+    }
+   ],
+   "header_fields": {
+    "15003030": 1,
+    "15003139": 1,
+    "15003133": 1
+   },
+   "tag_15f13482_count": 0,
+   "zero_bytes": 7369,
+   "ff_bytes": 3651,
+   "tokens": {
+    "JD60B": 0,
+    "4BEJD500": 0
+   },
+   "first_record_field_hex": "15003030",
+   "first_5_bytes_hex": "a115003030",
+   "first_record_payload_ascii": "0000A..5X11MUNN0  .............@",
+   "file": "237109SA0A.dat",
+   "abs_path_in_zip": "237109SA0A.dat",
+   "structural_similarity_score": 2,
+   "similarity_reasons": "3 record(s) at the file start obey the same length rule and sum checksum"
+  },
+  {
+   "size_bytes": 1118483,
+   "sha256": "f13d53fb189bcbceea24fb13113e5b5c758dd7ee9459c60fab103493f1fc9b92",
+   "md5": "5e4edd3cbdf90ad6516d8d6272e05d39",
+   "records_validated": 3,
+   "bytes_validated": 67,
+   "pct_file_covered": 0.006,
+   "walk_complete": false,
+   "stopped_at": {
+    "reason": "checksum mismatch",
+    "offset": 67
+   },
+   "records_len_60": 0,
+   "distinct_lengths": 2,
+   "length_histogram_top": [
+    {
+     "len": 15,
+     "count": 2
+    },
+    {
+     "len": 37,
+     "count": 1
+    }
+   ],
+   "header_fields": {
+    "15003030": 1,
+    "15003139": 1,
+    "15003133": 1
+   },
+   "tag_15f13482_count": 0,
+   "zero_bytes": 7475,
+   "ff_bytes": 3559,
+   "tokens": {
+    "JD60B": 0,
+    "4BEJD500": 0
+   },
+   "first_record_field_hex": "15003030",
+   "first_5_bytes_hex": "a115003030",
+   "first_record_payload_ascii": "0000A..5X11MUNN01 .............Q",
+   "file": "237109SA0B.dat",
+   "abs_path_in_zip": "237109SA0B.dat",
+   "structural_similarity_score": 2,
+   "similarity_reasons": "3 record(s) at the file start obey the same length rule and sum checksum"
+  },
+  {
+   "size_bytes": 1118483,
+   "sha256": "ed5db56b936c52f852f745cd46434890bd0bbf27bfdf649a407a22b9a6a957e9",
+   "md5": "3108ea5abfb5968a178d494d5f31a505",
+   "records_validated": 3,
+   "bytes_validated": 67,
+   "pct_file_covered": 0.006,
+   "walk_complete": false,
+   "stopped_at": {
+    "reason": "checksum mismatch",
+    "offset": 67
+   },
+   "records_len_60": 0,
+   "distinct_lengths": 2,
+   "length_histogram_top": [
+    {
+     "len": 15,
+     "count": 2
+    },
+    {
+     "len": 37,
+     "count": 1
+    }
+   ],
+   "header_fields": {
+    "15003030": 1,
+    "15003139": 1,
+    "15003133": 1
+   },
+   "tag_15f13482_count": 0,
+   "zero_bytes": 7369,
+   "ff_bytes": 3650,
+   "tokens": {
+    "JD60B": 0,
+    "4BEJD500": 0
+   },
+   "first_record_field_hex": "15003030",
+   "first_5_bytes_hex": "a115003030",
+   "first_record_payload_ascii": "0000A..5X11MUNN0  .............@",
+   "file": "237109SA1A.dat",
+   "abs_path_in_zip": "237109SA1A.dat",
+   "structural_similarity_score": 2,
+   "similarity_reasons": "3 record(s) at the file start obey the same length rule and sum checksum"
+  },
+  {
+   "size_bytes": 1118483,
+   "sha256": "7c3200d0d100d79cfb08f008777dc48b96c0e2c6abef00a47fca0282385bda0a",
+   "md5": "6e8e7f501fb698eacad773c14e763a03",
+   "records_validated": 3,
+   "bytes_validated": 67,
+   "pct_file_covered": 0.006,
+   "walk_complete": false,
+   "stopped_at": {
+    "reason": "checksum mismatch",
+    "offset": 67
+   },
+   "records_len_60": 0,
+   "distinct_lengths": 2,
+   "length_histogram_top": [
+    {
+     "len": 15,
+     "count": 2
+    },
+    {
+     "len": 37,
+     "count": 1
+    }
+   ],
+   "header_fields": {
+    "15003030": 1,
+    "15003139": 1,
+    "15003133": 1
+   },
+   "tag_15f13482_count": 0,
+   "zero_bytes": 7474,
+   "ff_bytes": 3558,
+   "tokens": {
+    "JD60B": 0,
+    "4BEJD500": 0
+   },
+   "first_record_field_hex": "15003030",
+   "first_5_bytes_hex": "a115003030",
+   "first_record_payload_ascii": "0000A..5X11MUNN01 .............Q",
+   "file": "237109SA1B.dat",
+   "abs_path_in_zip": "237109SA1B.dat",
+   "structural_similarity_score": 2,
+   "similarity_reasons": "3 record(s) at the file start obey the same length rule and sum checksum"
+  },
+  {
+   "size_bytes": 1118483,
+   "sha256": "980839044e873bfd1f5b29fce33310f0a34b35a34bff428d4ca08933ca9a4143",
+   "md5": "8b65c8005658a75b8614beeed05d193d",
+   "records_validated": 3,
+   "bytes_validated": 67,
+   "pct_file_covered": 0.006,
+   "walk_complete": false,
+   "stopped_at": {
+    "reason": "checksum mismatch",
+    "offset": 67
+   },
+   "records_len_60": 0,
+   "distinct_lengths": 2,
+   "length_histogram_top": [
+    {
+     "len": 15,
+     "count": 2
+    },
+    {
+     "len": 37,
+     "count": 1
+    }
+   ],
+   "header_fields": {
+    "15003030": 1,
+    "15003142": 1,
+    "15003131": 1
+   },
+   "tag_15f13482_count": 0,
+   "zero_bytes": 7450,
+   "ff_bytes": 3142,
+   "tokens": {
+    "JD60B": 0,
+    "4BEJD500": 0
+   },
+   "first_record_field_hex": "15003030",
+   "first_5_bytes_hex": "a115003030",
+   "first_record_payload_ascii": "0000A..2XHK1M3DL  .............A",
+   "file": "23710BB01E.dat",
+   "abs_path_in_zip": "23710BB01E.dat",
+   "structural_similarity_score": 2,
+   "similarity_reasons": "3 record(s) at the file start obey the same length rule and sum checksum"
+  },
+  {
+   "size_bytes": 1118483,
+   "sha256": "af6f16224b47265cbbf3f9326397611dca2420d666b4bf20e7c70371dac430d6",
+   "md5": "00f6155fa157faa97e567a8c7eb22036",
+   "records_validated": 3,
+   "bytes_validated": 67,
+   "pct_file_covered": 0.006,
+   "walk_complete": false,
+   "stopped_at": {
+    "reason": "checksum mismatch",
+    "offset": 67
+   },
+   "records_len_60": 0,
+   "distinct_lengths": 2,
+   "length_histogram_top": [
+    {
+     "len": 15,
+     "count": 2
+    },
+    {
+     "len": 37,
+     "count": 1
+    }
+   ],
+   "header_fields": {
+    "15003142": 2,
+    "15003030": 1
+   },
+   "tag_15f13482_count": 0,
+   "zero_bytes": 7858,
+   "ff_bytes": 3168,
+   "tokens": {
+    "JD60B": 0,
+    "4BEJD500": 0
+   },
+   "first_record_field_hex": "15003030",
+   "first_5_bytes_hex": "a115003030",
+   "first_record_payload_ascii": "0000A..2TRKHB4N6  .............H",
+   "file": "23710BB14E.dat",
+   "abs_path_in_zip": "23710BB14E.dat",
+   "structural_similarity_score": 2,
+   "similarity_reasons": "3 record(s) at the file start obey the same length rule and sum checksum"
+  },
+  {
+   "size_bytes": 1118483,
+   "sha256": "adf35e9e519baa58cd89743ece7b9a74db0dce49e8ae2655563253c38d7ed677",
+   "md5": "a2abf8740f1cb7692c1a210542391741",
+   "records_validated": 3,
+   "bytes_validated": 67,
+   "pct_file_covered": 0.006,
+   "walk_complete": false,
+   "stopped_at": {
+    "reason": "checksum mismatch",
+    "offset": 67
+   },
+   "records_len_60": 0,
+   "distinct_lengths": 2,
+   "length_histogram_top": [
+    {
+     "len": 15,
+     "count": 2
+    },
+    {
+     "len": 37,
+     "count": 1
+    }
+   ],
+   "header_fields": {
+    "15003142": 2,
+    "15003030": 1
+   },
+   "tag_15f13482_count": 0,
+   "zero_bytes": 7872,
+   "ff_bytes": 3272,
+   "tokens": {
+    "JD60B": 0,
+    "4BEJD500": 0
+   },
+   "first_record_field_hex": "15003030",
+   "first_5_bytes_hex": "a115003030",
+   "first_record_payload_ascii": "0000A..2TRKHB4N611.............j",
+   "file": "23710BB27E.dat",
+   "abs_path_in_zip": "23710BB27E.dat",
+   "structural_similarity_score": 2,
+   "similarity_reasons": "3 record(s) at the file start obey the same length rule and sum checksum"
+  },
+  {
+   "size_bytes": 1118483,
+   "sha256": "b14aeba268134ad84a7be493ee4a990a529b7c219eec9327a0047b218ac84415",
+   "md5": "44621fe178ea6cf49b7d7bd91fc621d6",
+   "records_validated": 3,
+   "bytes_validated": 67,
+   "pct_file_covered": 0.006,
+   "walk_complete": false,
+   "stopped_at": {
+    "reason": "checksum mismatch",
+    "offset": 67
+   },
+   "records_len_60": 0,
+   "distinct_lengths": 2,
+   "length_histogram_top": [
+    {
+     "len": 15,
+     "count": 2
+    },
+    {
+     "len": 37,
+     "count": 1
+    }
+   ],
+   "header_fields": {
+    "15003030": 1,
+    "15003142": 1,
+    "15003131": 1
+   },
+   "tag_15f13482_count": 0,
+   "zero_bytes": 7543,
+   "ff_bytes": 3624,
+   "tokens": {
+    "JD60B": 0,
+    "4BEJD500": 0
+   },
+   "first_record_field_hex": "15003030",
+   "first_5_bytes_hex": "a115003030",
+   "first_record_payload_ascii": "0000A..2XHK19BDF1 .............G",
+   "file": "23710BB88A.dat",
+   "abs_path_in_zip": "23710BB88A.dat",
+   "structural_similarity_score": 2,
+   "similarity_reasons": "3 record(s) at the file start obey the same length rule and sum checksum"
+  },
+  {
+   "size_bytes": 1118483,
+   "sha256": "592ded520b24f42fb2f10ed04f48654531c505a344bea06a9b2440ce3ac64b92",
+   "md5": "a0bd0c4bd18c1ffe78f22157766e1821",
+   "records_validated": 3,
+   "bytes_validated": 67,
+   "pct_file_covered": 0.006,
+   "walk_complete": false,
+   "stopped_at": {
+    "reason": "checksum mismatch",
+    "offset": 67
+   },
+   "records_len_60": 0,
+   "distinct_lengths": 2,
+   "length_histogram_top": [
+    {
+     "len": 15,
+     "count": 2
+    },
+    {
+     "len": 37,
+     "count": 1
+    }
+   ],
+   "header_fields": {
+    "15003030": 1,
+    "15003142": 1,
+    "15003131": 1
+   },
+   "tag_15f13482_count": 0,
+   "zero_bytes": 7548,
+   "ff_bytes": 3626,
+   "tokens": {
+    "JD60B": 0,
+    "4BEJD500": 0
+   },
+   "first_record_field_hex": "15003030",
+   "first_5_bytes_hex": "a115003030",
+   "first_record_payload_ascii": "0000A..2XHK19BDF1 .............G",
+   "file": "23710BB93D.dat",
+   "abs_path_in_zip": "23710BB93D.dat",
+   "structural_similarity_score": 2,
+   "similarity_reasons": "3 record(s) at the file start obey the same length rule and sum checksum"
+  },
+  {
+   "size_bytes": 1118483,
+   "sha256": "687e9677e4fe07025251c0f35a6d94cabbecd79ea25f3e9a86a2302102dd94a8",
+   "md5": "a01bc08e3c117b324f55e0998379eaa1",
+   "records_validated": 3,
+   "bytes_validated": 67,
+   "pct_file_covered": 0.006,
+   "walk_complete": false,
+   "stopped_at": {
+    "reason": "checksum mismatch",
+    "offset": 67
+   },
+   "records_len_60": 0,
+   "distinct_lengths": 2,
+   "length_histogram_top": [
+    {
+     "len": 15,
+     "count": 2
+    },
+    {
+     "len": 37,
+     "count": 1
+    }
+   ],
+   "header_fields": {
+    "15003030": 1,
+    "15003142": 1,
+    "15003131": 1
+   },
+   "tag_15f13482_count": 0,
+   "zero_bytes": 7548,
+   "ff_bytes": 3626,
+   "tokens": {
+    "JD60B": 0,
+    "4BEJD500": 0
+   },
+   "first_record_field_hex": "15003030",
+   "first_5_bytes_hex": "a115003030",
+   "first_record_payload_ascii": "0000A..2XHK19BDF1 .............G",
+   "file": "23710BB97D.dat",
+   "abs_path_in_zip": "23710BB97D.dat",
+   "structural_similarity_score": 2,
+   "similarity_reasons": "3 record(s) at the file start obey the same length rule and sum checksum"
+  },
+  {
+   "size_bytes": 1819547,
+   "sha256": "0573cc3ccfdc1113112d17d6621fe8eba7dc673303bf019893ac6155c6923576",
+   "md5": "f0d8f57026b89f3ff543a947da6e3676",
+   "records_validated": 1,
+   "bytes_validated": 37,
+   "pct_file_covered": 0.002,
+   "walk_complete": false,
+   "stopped_at": {
+    "reason": "checksum mismatch",
+    "offset": 37
+   },
+   "records_len_60": 0,
+   "distinct_lengths": 1,
+   "length_histogram_top": [
+    {
+     "len": 37,
+     "count": 1
+    }
+   ],
+   "header_fields": {
+    "15004242": 1
+   },
+   "tag_15f13482_count": 0,
+   "zero_bytes": 369838,
+   "ff_bytes": 27928,
+   "tokens": {
+    "JD60B": 0,
+    "4BEJD500": 0
+   },
+   "first_record_field_hex": "15004242",
+   "first_5_bytes_hex": "a115004242",
+   "first_record_payload_ascii": "45D&037........[.z@q..BB57A....I",
+   "file": "23710BB45D.dat",
+   "abs_path_in_zip": "23710BB45D.dat",
+   "structural_similarity_score": 2,
+   "similarity_reasons": "1 record(s) at the file start obey the same length rule and sum checksum"
+  }
+ ]
+}

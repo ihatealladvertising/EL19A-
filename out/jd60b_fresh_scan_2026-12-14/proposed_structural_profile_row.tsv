@@ -1,0 +1,2 @@
+image_id	decoded_rom_sha256	profile_basis	rom_size_bytes	cpu_tags	nissan_fid_values	structural_observation_count	unique_geometry_signatures	strict_signature_count	payload_hash_count	table_kind_counts_json	helper_count	call_count	resolved_calls	table_count	nontrivial_table_count	candidate_component_id	scan_datasets	source_paths
+ROMIMG:c3157a90658d04e7	c3157a90658d04e7ca21210155a9dc99b9879a8e53b1fe716b431ceb2b272c14	SUMMARY_ONLY	1277906			0	0	0	0	{}	0	0	0	0			jd60b_fresh_scan_2026-12-14	23701JD60B.bin

@@ -1,0 +1,230 @@
+{
+ "H1_length_byte": {
+  "rules": {
+   "(b0 & 0x3F) + 4": {
+    "matches": 21303,
+    "records": 21303
+   },
+   "(b0 & 0x7F) + 4": {
+    "matches": 21303,
+    "records": 21303
+   },
+   "b0 - 0x80 + 4": {
+    "matches": 21303,
+    "records": 21303
+   },
+   "(b0 & 0x3F) + 3": {
+    "matches": 0,
+    "records": 21303
+   },
+   "b0": {
+    "matches": 0,
+    "records": 21303
+   }
+  },
+  "bits_7_6_values": {
+   "0x2": 21303
+  },
+  "high_bit_set_pct": 100.0,
+  "length_range": [
+   29,
+   60
+  ],
+  "payload_len_rule": "(b0 & 0x3F) - 2",
+  "payload_len_check": {
+   "matches": 21303,
+   "records": 21303
+  }
+ },
+ "H2_header_field": {
+  "values": {
+   "15f13482": 21302,
+   "15004a44": 1
+  },
+  "byte1_always_0x15": true,
+  "byte2_values": {
+   "0xF1": 21302,
+   "0x00": 1
+  },
+  "occurrences_of_15f13482_in_whole_file": 21302,
+  "occurrences_at_record_headers": 21302,
+  "record0_field_hex": "15004a44",
+  "record0_field_ascii": "JD"
+ },
+ "H3_payload_alignment": {
+  "unshifted_baseline_pct_common": 42.735,
+  "candidates": {
+   "payload_start_+3": {
+    "words": 83994,
+    "pct_opcode_common_set": 18.5644,
+    "pct_opcode_0": 48.6511,
+    "pct_opcode_63": 2.599,
+    "count_4e800020": 3,
+    "count_9421ffxx": 2
+   },
+   "payload_start_+4": {
+    "words": 77995,
+    "pct_opcode_common_set": 31.1212,
+    "pct_opcode_0": 23.4387,
+    "pct_opcode_63": 3.2848,
+    "count_4e800020": 16,
+    "count_9421ffxx": 10
+   },
+   "payload_start_+5": {
+    "words": 77994,
+    "pct_opcode_common_set": 84.2885,
+    "pct_opcode_0": 4.6722,
+    "pct_opcode_63": 0.1269,
+    "count_4e800020": 622,
+    "count_9421ffxx": 451
+   },
+   "payload_start_+6": {
+    "words": 77994,
+    "pct_opcode_common_set": 42.1481,
+    "pct_opcode_0": 12.7138,
+    "pct_opcode_63": 2.2297,
+    "count_4e800020": 3,
+    "count_9421ffxx": 4
+   },
+   "payload_start_+7": {
+    "words": 77994,
+    "pct_opcode_common_set": 19.9913,
+    "pct_opcode_0": 52.3938,
+    "pct_opcode_63": 2.7989,
+    "count_4e800020": 3,
+    "count_9421ffxx": 2
+   }
+  },
+  "blr_pattern": {
+   "hex": "4e800020",
+   "occurrences_in_file": 2162,
+   "mod4_histogram": {
+    "2": 667,
+    "1": 16,
+    "0": 1461,
+    "3": 18
+   }
+  }
+ },
+ "H4_checksum": {
+  "sum8_over_record_minus_last": {
+   "matches": 21303,
+   "records": 21303,
+   "pct": 100.0
+  },
+  "sum8_skipping_length_byte": {
+   "matches": 0,
+   "records": 21303,
+   "pct": 0.0
+  },
+  "xor8_over_record_minus_last": {
+   "matches": 152,
+   "records": 21303,
+   "pct": 0.7135
+  },
+  "crc32_last4": {
+   "matches": 0,
+   "records": 21303,
+   "pct": 0.0
+  },
+  "crc16_ccitt_last2": {
+   "matches": 0,
+   "records": 21303,
+   "pct": 0.0
+  }
+ },
+ "H5_counters": {
+  "pct_consecutive_records_where_byte_equals_prev_plus_1": [
+   0.07,
+   18.67,
+   0.0,
+   0.0,
+   1.48,
+   1.28,
+   0.73,
+   0.97,
+   1.9,
+   1.12,
+   0.92,
+   0.95,
+   1.5,
+   1.05,
+   1.02,
+   0.98,
+   1.77,
+   1.5,
+   0.9,
+   0.87,
+   1.6,
+   1.15,
+   0.77,
+   1.0,
+   1.53,
+   1.37,
+   0.73,
+   1.12,
+   1.38,
+   0.95,
+   0.92,
+   1.13,
+   1.53,
+   1.1,
+   0.85,
+   1.03,
+   1.63,
+   1.18,
+   0.8,
+   1.22,
+   1.5,
+   1.25,
+   0.78,
+   1.03,
+   1.55,
+   1.55,
+   0.9,
+   0.97,
+   1.73,
+   1.42,
+   0.97,
+   1.0,
+   0.38,
+   0.53
+  ],
+  "max_single_byte_pct": 18.67,
+  "min_single_byte_pct": 0.0,
+  "random_baseline_pct": 0.391,
+  "first_payload_word_be_increasing_pct": 18.7365
+ },
+ "H6_payload_periodicity": {
+  "period_1": 10.2673,
+  "period_2": 11.6069,
+  "period_4": 19.1191,
+  "period_8": 20.0526
+ },
+ "H7_stream": {
+  "payload_bytes_total": 1150088,
+  "payload_len_histogram": {
+   "54": 21289,
+   "38": 2,
+   "28": 2,
+   "31": 1,
+   "24": 1,
+   "34": 1,
+   "48": 1,
+   "41": 1,
+   "30": 1,
+   "50": 1,
+   "23": 1,
+   "27": 1,
+   "42": 1
+  },
+  "stream_len_mod_4": 0,
+  "stream_sha256": "daff065b3f91410ad26df159b5dafed1408cc32fcf169398f085ebc2a7eb27aa",
+  "payloads_identical_to_previous": 0,
+  "unique_payloads": 21303,
+  "payload_zero_bytes": 240711,
+  "payload_ff_bytes": 15977,
+  "records_with_all_zero_payload": 0,
+  "records_with_all_ff_payload": 0
+ }
+}

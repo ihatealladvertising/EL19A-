@@ -1,0 +1,8 @@
+item	code	meaning	label
+memory test 0x00A40000	0x54B37C-0x54B38C: lis r3,0xA4; bl 0x541E1C; if result!=0	tests memory at 0x00A40000 (function 0x541E1C writes patterns 0xAAAA,0x5555,0x0000,0xFFFF,0xA55A and reads them back)	CONFIRMED
+mode 1	0x54B390-0x54B3AC: BR2=0x00A60823; OR2=0xFFFE0440	memory present at 0x00A40000: configure CS2 128 KB at 0x00A60000 (mode byte SDA -0x6C(r13)=1)	CONFIRMED
+memory test 0x00E40000	0x54B3B8-0x54B3C8: lis r3,0xE4; bl 0x541E1C	if 0x00A40000 fails, tests memory at 0x00E40000 (mode byte=2)	CONFIRMED
+mode 2 copy	0x585284-0x5852B8 (called from 0x54B3F0 via 0x58525C)	copies 0x00840000-0x0087FFFF to 0x00A40000-0x00A7FFFF (256 Kbytes, word loop)	CONFIRMED
+mode 2 remap	0x5852BC-0x5852EC and 0x54B400-0x54B41C	clears OR1/OR2 AM[10] (A21), sets OR0 AM[8] (A23); aliases the 0x0084xxxx window to the 0xA4xxxx/0xA6xxxx RAM banks	SUPPORTED
+mode 2 flag write	0x54B420-0x54B428: lis r12,0x88; li r11,0; sth r11,-0x37c0(r12)	writes halfword 0 to 0x0087C840, an address inside the 0x840000-0x87C9E4 data block list (visible end of the 0x840000 window)	CONFIRMED
+pointer switch	0x4C0314: returns 0x00A40000 if SDA -0x7644(r13)=0 else 0x00840000; 0x4C0280/0x4C02F4 set the flag and OR0 AM[8]	software chooses between the 0xA40000 and 0x840000 window names for the same data	SUPPORTED

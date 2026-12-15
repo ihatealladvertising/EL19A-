@@ -1,0 +1,855 @@
+{
+ "source": "r6 stream, Phase 2 rule",
+ "references": 2341,
+ "unique_targets": 1678,
+ "refs_from_valid_source_blocks": 2094,
+ "source_block_classes": {
+  "aligned4_code_like_code_zone": 2094,
+  "other": 247
+ },
+ "categories": {
+  "internal block, in a covered block (code/data)": 1147,
+  "internal block, not in a covered block (peripheral/control/RAM map addresses)": 269,
+  "above internal block, in a covered block (0x840000-0x87C9E4)": 852,
+  "above internal block, 24-bit, not in a covered block": 27,
+  "outside 24-bit": 46
+ },
+ "internal_block_base_hex": "0x00400000",
+ "internal_block_refs": 1416,
+ "internal_block_refs_from_valid_sources": 1276,
+ "internal_block_refs_outside_covered": 269,
+ "internal_block_refs_outside_covered_valid": 241,
+ "map_variant_differing_unique_targets": 39,
+ "map_variant_differing_unique_targets_list": [
+  {
+   "target_hex": "0x00702000",
+   "count": 5,
+   "offset": "0x302000",
+   "mpc555": "DPTRAM (6 KB) (yes)",
+   "mpc561": "DPTRAM (8 KB) (yes)"
+  },
+  {
+   "target_hex": "0x00704800",
+   "count": 1,
+   "offset": "0x304800",
+   "mpc555": "QADC_A (yes)",
+   "mpc561": "QADC64E_A (yes)"
+  },
+  {
+   "target_hex": "0x00705000",
+   "count": 4,
+   "offset": "0x305000",
+   "mpc555": "QSMCM (4 KB) (yes)",
+   "mpc561": "QSMCM (yes)"
+  },
+  {
+   "target_hex": "0x00705140",
+   "count": 2,
+   "offset": "0x305140",
+   "mpc555": "QSMCM (4 KB) (yes)",
+   "mpc561": "QSMCM (yes)"
+  },
+  {
+   "target_hex": "0x00705180",
+   "count": 2,
+   "offset": "0x305180",
+   "mpc555": "QSMCM (4 KB) (yes)",
+   "mpc561": "QSMCM (yes)"
+  },
+  {
+   "target_hex": "0x00705AEE",
+   "count": 2,
+   "offset": "0x305AEE",
+   "mpc555": "QSMCM (4 KB) (yes)",
+   "mpc561": "Reserved (no)"
+  },
+  {
+   "target_hex": "0x00705C5E",
+   "count": 13,
+   "offset": "0x305C5E",
+   "mpc555": "QSMCM (4 KB) (yes)",
+   "mpc561": "PPM (100 bytes) (yes)"
+  },
+  {
+   "target_hex": "0x00705D38",
+   "count": 1,
+   "offset": "0x305D38",
+   "mpc555": "QSMCM (4 KB) (yes)",
+   "mpc561": "Reserved (no)"
+  },
+  {
+   "target_hex": "0x00706000",
+   "count": 54,
+   "offset": "0x306000",
+   "mpc555": "MIOS1 (4 KB) (yes)",
+   "mpc561": "MIOS14 (4 KB) (yes)"
+  },
+  {
+   "target_hex": "0x00706006",
+   "count": 10,
+   "offset": "0x306006",
+   "mpc555": "MIOS1 (4 KB) (yes)",
+   "mpc561": "MIOS14 (4 KB) (yes)"
+  },
+  {
+   "target_hex": "0x00706058",
+   "count": 3,
+   "offset": "0x306058",
+   "mpc555": "MIOS1 (4 KB) (yes)",
+   "mpc561": "MIOS14 (4 KB) (yes)"
+  },
+  {
+   "target_hex": "0x0070605C",
+   "count": 10,
+   "offset": "0x30605C",
+   "mpc555": "MIOS1 (4 KB) (yes)",
+   "mpc561": "MIOS14 (4 KB) (yes)"
+  },
+  {
+   "target_hex": "0x0070606C",
+   "count": 2,
+   "offset": "0x30606C",
+   "mpc555": "MIOS1 (4 KB) (yes)",
+   "mpc561": "MIOS14 (4 KB) (yes)"
+  },
+  {
+   "target_hex": "0x00706074",
+   "count": 2,
+   "offset": "0x306074",
+   "mpc555": "MIOS1 (4 KB) (yes)",
+   "mpc561": "MIOS14 (4 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007060DC",
+   "count": 2,
+   "offset": "0x3060DC",
+   "mpc555": "MIOS1 (4 KB) (yes)",
+   "mpc561": "MIOS14 (4 KB) (yes)"
+  },
+  {
+   "target_hex": "0x00706C00",
+   "count": 2,
+   "offset": "0x306C00",
+   "mpc555": "MIOS1 (4 KB) (yes)",
+   "mpc561": "MIOS14 (4 KB) (yes)"
+  },
+  {
+   "target_hex": "0x00706C04",
+   "count": 2,
+   "offset": "0x306C04",
+   "mpc555": "MIOS1 (4 KB) (yes)",
+   "mpc561": "MIOS14 (4 KB) (yes)"
+  },
+  {
+   "target_hex": "0x00706C40",
+   "count": 2,
+   "offset": "0x306C40",
+   "mpc555": "MIOS1 (4 KB) (yes)",
+   "mpc561": "MIOS14 (4 KB) (yes)"
+  },
+  {
+   "target_hex": "0x00706C44",
+   "count": 1,
+   "offset": "0x306C44",
+   "mpc555": "MIOS1 (4 KB) (yes)",
+   "mpc561": "MIOS14 (4 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007B4EA0",
+   "count": 4,
+   "offset": "0x3B4EA0",
+   "mpc555": "Reserved for SIU / L-bus (no)",
+   "mpc561": "Reserved (L-bus memory, 464 KB) (no)"
+  },
+  {
+   "target_hex": "0x007F8800",
+   "count": 1,
+   "offset": "0x3F8800",
+   "mpc555": "Reserved (no)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007F8940",
+   "count": 1,
+   "offset": "0x3F8940",
+   "mpc555": "Reserved (no)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007F8A20",
+   "count": 1,
+   "offset": "0x3F8A20",
+   "mpc555": "Reserved (no)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007F8B40",
+   "count": 3,
+   "offset": "0x3F8B40",
+   "mpc555": "Reserved (no)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007F8BB8",
+   "count": 1,
+   "offset": "0x3F8BB8",
+   "mpc555": "Reserved (no)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007FD6D0",
+   "count": 3,
+   "offset": "0x3FD6D0",
+   "mpc555": "SRAM_B (16 KB) (yes)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007FD750",
+   "count": 5,
+   "offset": "0x3FD750",
+   "mpc555": "SRAM_B (16 KB) (yes)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007FD754",
+   "count": 1,
+   "offset": "0x3FD754",
+   "mpc555": "SRAM_B (16 KB) (yes)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007FD760",
+   "count": 1,
+   "offset": "0x3FD760",
+   "mpc555": "SRAM_B (16 KB) (yes)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007FD774",
+   "count": 2,
+   "offset": "0x3FD774",
+   "mpc555": "SRAM_B (16 KB) (yes)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007FD780",
+   "count": 1,
+   "offset": "0x3FD780",
+   "mpc555": "SRAM_B (16 KB) (yes)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007FD78C",
+   "count": 4,
+   "offset": "0x3FD78C",
+   "mpc555": "SRAM_B (16 KB) (yes)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007FD78D",
+   "count": 5,
+   "offset": "0x3FD78D",
+   "mpc555": "SRAM_B (16 KB) (yes)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007FD78E",
+   "count": 8,
+   "offset": "0x3FD78E",
+   "mpc555": "SRAM_B (16 KB) (yes)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007FD790",
+   "count": 2,
+   "offset": "0x3FD790",
+   "mpc555": "SRAM_B (16 KB) (yes)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007FD794",
+   "count": 1,
+   "offset": "0x3FD794",
+   "mpc555": "SRAM_B (16 KB) (yes)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007FD796",
+   "count": 1,
+   "offset": "0x3FD796",
+   "mpc555": "SRAM_B (16 KB) (yes)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007FD830",
+   "count": 1,
+   "offset": "0x3FD830",
+   "mpc555": "SRAM_B (16 KB) (yes)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007FFB00",
+   "count": 1,
+   "offset": "0x3FFB00",
+   "mpc555": "SRAM_B (16 KB) (yes)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  }
+ ],
+ "implementation_difference_refs": [
+  {
+   "target_hex": "0x00705AEE",
+   "count": 2,
+   "valid_src": 1,
+   "offset": "0x305AEE",
+   "mpc555": "QSMCM (4 KB) (yes)",
+   "mpc561": "Reserved (no)"
+  },
+  {
+   "target_hex": "0x00705D38",
+   "count": 1,
+   "valid_src": 1,
+   "offset": "0x305D38",
+   "mpc555": "QSMCM (4 KB) (yes)",
+   "mpc561": "Reserved (no)"
+  },
+  {
+   "target_hex": "0x007F8800",
+   "count": 1,
+   "valid_src": 1,
+   "offset": "0x3F8800",
+   "mpc555": "Reserved (no)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007F8940",
+   "count": 1,
+   "valid_src": 1,
+   "offset": "0x3F8940",
+   "mpc555": "Reserved (no)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007F8A20",
+   "count": 1,
+   "valid_src": 1,
+   "offset": "0x3F8A20",
+   "mpc555": "Reserved (no)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007F8B40",
+   "count": 3,
+   "valid_src": 3,
+   "offset": "0x3F8B40",
+   "mpc555": "Reserved (no)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  },
+  {
+   "target_hex": "0x007F8BB8",
+   "count": 1,
+   "valid_src": 1,
+   "offset": "0x3F8BB8",
+   "mpc555": "Reserved (no)",
+   "mpc561": "CALRAM (32 KB) (yes)"
+  }
+ ],
+ "internal_not_covered_by_region": [
+  {
+   "region_pair": "MIOS1 (4 KB) [yes]  ||  MIOS14 (4 KB) [yes]",
+   "refs": 90,
+   "valid_src": 84,
+   "unique_targets": 11
+  },
+  {
+   "region_pair": "USIU control registers [yes]  ||  USIU control registers [yes]",
+   "refs": 63,
+   "valid_src": 56,
+   "unique_targets": 4
+  },
+  {
+   "region_pair": "SRAM_B (16 KB) [yes]  ||  CALRAM (32 KB) [yes]",
+   "refs": 36,
+   "valid_src": 29,
+   "unique_targets": 14
+  },
+  {
+   "region_pair": "TPU3_A [yes]  ||  TPU3_A [yes]",
+   "refs": 32,
+   "valid_src": 31,
+   "unique_targets": 2
+  },
+  {
+   "region_pair": "QSMCM (4 KB) [yes]  ||  PPM (100 bytes) [yes]",
+   "refs": 13,
+   "valid_src": 12,
+   "unique_targets": 1
+  },
+  {
+   "region_pair": "QSMCM (4 KB) [yes]  ||  QSMCM [yes]",
+   "refs": 8,
+   "valid_src": 7,
+   "unique_targets": 3
+  },
+  {
+   "region_pair": "Reserved [no]  ||  CALRAM (32 KB) [yes]",
+   "refs": 7,
+   "valid_src": 7,
+   "unique_targets": 5
+  },
+  {
+   "region_pair": "DPTRAM (6 KB) [yes]  ||  DPTRAM (8 KB) [yes]",
+   "refs": 5,
+   "valid_src": 5,
+   "unique_targets": 1
+  },
+  {
+   "region_pair": "Reserved for SIU / L-bus [no]  ||  Reserved (L-bus memory, 464 KB) [no]",
+   "refs": 4,
+   "valid_src": 0,
+   "unique_targets": 1
+  },
+  {
+   "region_pair": "QSMCM (4 KB) [yes]  ||  Reserved [no]",
+   "refs": 3,
+   "valid_src": 2,
+   "unique_targets": 2
+  },
+  {
+   "region_pair": "Reserved for flash (pre-allocated) [no]  ||  Reserved for flash (pre-allocated) [no]",
+   "refs": 3,
+   "valid_src": 3,
+   "unique_targets": 2
+  },
+  {
+   "region_pair": "TouCAN_A [yes]  ||  TouCAN_A [yes]",
+   "refs": 2,
+   "valid_src": 2,
+   "unique_targets": 2
+  },
+  {
+   "region_pair": "DPTRAM control (32 bytes) [yes]  ||  DPTRAM control (32 bytes) [yes]",
+   "refs": 1,
+   "valid_src": 1,
+   "unique_targets": 1
+  },
+  {
+   "region_pair": "TPU3_B [yes]  ||  TPU3_B [yes]",
+   "refs": 1,
+   "valid_src": 1,
+   "unique_targets": 1
+  },
+  {
+   "region_pair": "QADC_A [yes]  ||  QADC64E_A [yes]",
+   "refs": 1,
+   "valid_src": 1,
+   "unique_targets": 1
+  }
+ ],
+ "base_sweep": [
+  {
+   "base_hex": "0x00000000",
+   "variant": "MPC555",
+   "refs_in_block": 8,
+   "refs_in_implemented_region": 3,
+   "refs_in_control_peripheral_ram": 0
+  },
+  {
+   "base_hex": "0x00000000",
+   "variant": "MPC561/MPC562",
+   "refs_in_block": 8,
+   "refs_in_implemented_region": 0,
+   "refs_in_control_peripheral_ram": 0
+  },
+  {
+   "base_hex": "0x00400000",
+   "variant": "MPC555",
+   "refs_in_block": 1416,
+   "refs_in_implemented_region": 255,
+   "refs_in_control_peripheral_ram": 255
+  },
+  {
+   "base_hex": "0x00400000",
+   "variant": "MPC561/MPC562",
+   "refs_in_block": 1416,
+   "refs_in_implemented_region": 259,
+   "refs_in_control_peripheral_ram": 259
+  },
+  {
+   "base_hex": "0x00800000",
+   "variant": "MPC555",
+   "refs_in_block": 869,
+   "refs_in_implemented_region": 858,
+   "refs_in_control_peripheral_ram": 0
+  },
+  {
+   "base_hex": "0x00800000",
+   "variant": "MPC561/MPC562",
+   "refs_in_block": 869,
+   "refs_in_implemented_region": 0,
+   "refs_in_control_peripheral_ram": 0
+  },
+  {
+   "base_hex": "0x00C00000",
+   "variant": "MPC555",
+   "refs_in_block": 2,
+   "refs_in_implemented_region": 0,
+   "refs_in_control_peripheral_ram": 0
+  },
+  {
+   "base_hex": "0x00C00000",
+   "variant": "MPC561/MPC562",
+   "refs_in_block": 2,
+   "refs_in_implemented_region": 0,
+   "refs_in_control_peripheral_ram": 0
+  },
+  {
+   "base_hex": "0x01000000",
+   "variant": "MPC555",
+   "refs_in_block": 3,
+   "refs_in_implemented_region": 1,
+   "refs_in_control_peripheral_ram": 0
+  },
+  {
+   "base_hex": "0x01000000",
+   "variant": "MPC561/MPC562",
+   "refs_in_block": 3,
+   "refs_in_implemented_region": 0,
+   "refs_in_control_peripheral_ram": 0
+  },
+  {
+   "base_hex": "0x01400000",
+   "variant": "MPC555",
+   "refs_in_block": 4,
+   "refs_in_implemented_region": 0,
+   "refs_in_control_peripheral_ram": 0
+  },
+  {
+   "base_hex": "0x01400000",
+   "variant": "MPC561/MPC562",
+   "refs_in_block": 4,
+   "refs_in_implemented_region": 0,
+   "refs_in_control_peripheral_ram": 0
+  },
+  {
+   "base_hex": "0x01800000",
+   "variant": "MPC555",
+   "refs_in_block": 4,
+   "refs_in_implemented_region": 0,
+   "refs_in_control_peripheral_ram": 0
+  },
+  {
+   "base_hex": "0x01800000",
+   "variant": "MPC561/MPC562",
+   "refs_in_block": 4,
+   "refs_in_implemented_region": 0,
+   "refs_in_control_peripheral_ram": 0
+  },
+  {
+   "base_hex": "0x01C00000",
+   "variant": "MPC555",
+   "refs_in_block": 3,
+   "refs_in_implemented_region": 0,
+   "refs_in_control_peripheral_ram": 0
+  },
+  {
+   "base_hex": "0x01C00000",
+   "variant": "MPC561/MPC562",
+   "refs_in_block": 3,
+   "refs_in_implemented_region": 0,
+   "refs_in_control_peripheral_ram": 0
+  }
+ ],
+ "above_internal_block_noncovered_refs": {
+  "0x00800050": 1,
+  "0x00815484": 1,
+  "0x00827380": 1,
+  "0x00840064": 2,
+  "0x0084F9AC": 1,
+  "0x0087D080": 3,
+  "0x0087FFC4": 1,
+  "0x00880000": 1,
+  "0x009D4928": 1,
+  "0x009D4E80": 1,
+  "0x00A40000": 4,
+  "0x00CD4EB0": 1,
+  "0x00F54A7C": 1
+ },
+ "outside_24bit_refs": [
+  {
+   "target_hex": "0x01029600",
+   "kind": "b_abs",
+   "src_record": 17786,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0x011B4918",
+   "kind": "b_abs",
+   "src_record": 17972,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0x013E4C48",
+   "kind": "b_abs",
+   "src_record": 17745,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0x01515348",
+   "kind": "b_abs",
+   "src_record": 18081,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0x01535D64",
+   "kind": "b_abs",
+   "src_record": 20885,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0x015B4958",
+   "kind": "b_abs",
+   "src_record": 6211,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0x01680050",
+   "kind": "b_abs",
+   "src_record": 5929,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0x018A533C",
+   "kind": "b_abs",
+   "src_record": 19311,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0x01994998",
+   "kind": "b_abs",
+   "src_record": 17964,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0x019A4998",
+   "kind": "b_abs",
+   "src_record": 17953,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0x01A40050",
+   "kind": "b_abs",
+   "src_record": 5930,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0x01CF4C24",
+   "kind": "b_abs",
+   "src_record": 18842,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0x01D249D0",
+   "kind": "b_abs",
+   "src_record": 19973,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0x01E85058",
+   "kind": "b_abs",
+   "src_record": 19230,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFE0A52B4",
+   "kind": "b_abs",
+   "src_record": 19322,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFE148BBC",
+   "kind": "b_abs",
+   "src_record": 5050,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFE175058",
+   "kind": "b_abs",
+   "src_record": 19227,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFE394B18",
+   "kind": "b_abs",
+   "src_record": 18001,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFE394B18",
+   "kind": "b_abs",
+   "src_record": 18033,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFE394DF0",
+   "kind": "b_abs",
+   "src_record": 19321,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFE3B4B18",
+   "kind": "b_abs",
+   "src_record": 18012,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFE3E4A3C",
+   "kind": "b_abs",
+   "src_record": 17975,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFE5F6564",
+   "kind": "b_abs",
+   "src_record": 17656,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFE5F6564",
+   "kind": "b_abs",
+   "src_record": 17666,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFE664B34",
+   "kind": "b_abs",
+   "src_record": 19278,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFE934B94",
+   "kind": "b_abs",
+   "src_record": 17823,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFEBF5144",
+   "kind": "b_abs",
+   "src_record": 17995,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFEBF5144",
+   "kind": "b_abs",
+   "src_record": 17995,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFEFA1488",
+   "kind": "b_abs",
+   "src_record": 5041,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFF09C4F8",
+   "kind": "b_abs",
+   "src_record": 21198,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFF3955A4",
+   "kind": "b_abs",
+   "src_record": 19277,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFF4A4D2C",
+   "kind": "b_abs",
+   "src_record": 18843,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFF4D5554",
+   "kind": "b_abs",
+   "src_record": 18081,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFF647884",
+   "kind": "b_abs",
+   "src_record": 18582,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFF647884",
+   "kind": "b_abs",
+   "src_record": 18589,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFF647884",
+   "kind": "b_abs",
+   "src_record": 18590,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFF724C80",
+   "kind": "b_abs",
+   "src_record": 18023,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFF840A80",
+   "kind": "b_abs",
+   "src_record": 17834,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFF8D4D2C",
+   "kind": "b_abs",
+   "src_record": 18839,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFF975144",
+   "kind": "b_abs",
+   "src_record": 17956,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFF9B539C",
+   "kind": "b_abs",
+   "src_record": 17820,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFFD1548C",
+   "kind": "b_abs",
+   "src_record": 19328,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFFD1548C",
+   "kind": "b_abs",
+   "src_record": 19329,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFFFC4D58",
+   "kind": "b_abs",
+   "src_record": 21283,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFFFD1F38",
+   "kind": "b_abs",
+   "src_record": 18012,
+   "src_valid": false
+  },
+  {
+   "target_hex": "0xFFFD2664",
+   "kind": "b_abs",
+   "src_record": 18023,
+   "src_valid": false
+  }
+ ]
+}

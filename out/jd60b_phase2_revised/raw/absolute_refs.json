@@ -1,0 +1,128 @@
+{
+ "stream": "r6_no_addr_no_tail48",
+ "words": 255468,
+ "lis_with_nonzero_imm": 8450,
+ "lis_plus_addi_pairs": 2249,
+ "absolute_branches_AA": 92,
+ "references": 2341,
+ "min_hex": "0x-1F5AD4C",
+ "max_hex": "0x01E85058",
+ "inside_v_range": 0,
+ "inside_v_range_pct": 0.0,
+ "inside_16mib_0x00ffffff": 2295,
+ "inside_16mib_pct": 98.035,
+ "top_byte_histogram": {
+  "0x00": 2295,
+  "0xFF": 17,
+  "0xFE": 15,
+  "0x01": 14
+ },
+ "top16_matches_a_v_top16": 0,
+ "v_range_hex": [
+  "0x48000030",
+  "0x87C99030"
+ ],
+ "sample_refs": [
+  {
+   "stream_offset": 0,
+   "addr_hex": "0x00480000",
+   "kind": "b_abs"
+  },
+  {
+   "stream_offset": 8,
+   "addr_hex": "0x00585468",
+   "kind": "b_abs"
+  },
+  {
+   "stream_offset": 16,
+   "addr_hex": "0x0054A6F8",
+   "kind": "b_abs"
+  },
+  {
+   "stream_offset": 24,
+   "addr_hex": "0x00480018",
+   "kind": "b_abs"
+  },
+  {
+   "stream_offset": 32,
+   "addr_hex": "0x00480020",
+   "kind": "b_abs"
+  },
+  {
+   "stream_offset": 40,
+   "addr_hex": "0x004CB76C",
+   "kind": "b_abs"
+  },
+  {
+   "stream_offset": 48,
+   "addr_hex": "0x0054A7D4",
+   "kind": "b_abs"
+  },
+  {
+   "stream_offset": 56,
+   "addr_hex": "0x0054A8B0",
+   "kind": "b_abs"
+  },
+  {
+   "stream_offset": 64,
+   "addr_hex": "0x0054AC20",
+   "kind": "b_abs"
+  },
+  {
+   "stream_offset": 72,
+   "addr_hex": "0x004B68A8",
+   "kind": "b_abs"
+  },
+  {
+   "stream_offset": 80,
+   "addr_hex": "0x00480050",
+   "kind": "b_abs"
+  },
+  {
+   "stream_offset": 88,
+   "addr_hex": "0x00480058",
+   "kind": "b_abs"
+  },
+  {
+   "stream_offset": 96,
+   "addr_hex": "0x0054ADD8",
+   "kind": "b_abs"
+  },
+  {
+   "stream_offset": 104,
+   "addr_hex": "0x0054A2AC",
+   "kind": "b_abs"
+  },
+  {
+   "stream_offset": 112,
+   "addr_hex": "0x0054ACFC",
+   "kind": "b_abs"
+  },
+  {
+   "stream_offset": 120,
+   "addr_hex": "0x00480078",
+   "kind": "b_abs"
+  },
+  {
+   "stream_offset": 128,
+   "addr_hex": "0x0054A98C",
+   "kind": "b_abs"
+  },
+  {
+   "stream_offset": 136,
+   "addr_hex": "0x00480088",
+   "kind": "b_abs"
+  },
+  {
+   "stream_offset": 144,
+   "addr_hex": "0x00480090",
+   "kind": "b_abs"
+  },
+  {
+   "stream_offset": 152,
+   "addr_hex": "0x0054AA68",
+   "kind": "b_abs"
+  }
+ ],
+ "note": "references are absolute addresses computed from the instruction immediates"
+}

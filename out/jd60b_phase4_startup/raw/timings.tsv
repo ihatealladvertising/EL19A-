@@ -1,0 +1,7 @@
+script	status	seconds
+p4_startup	0	0.73
+p4_chipselect	0	5.79
+p4_segments	0	5.62
+p4_package	0	1.18
+p4_validate	0	1.27
+p4_summarize	0	0.33

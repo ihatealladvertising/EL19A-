@@ -1,0 +1,12 @@
+# reconstruction: r1_payload54
+# arch: ppc32_be
+# stream offset: 862204 (0xD27FC)
+# source record at sample start: (15970, 958156)
+# source record at sample end: (15980, 958727)
+# bytes: stream[862204:862716]
+#
+000D27FC  41820010          beq        0xd280c
+000D2800  898d977f          lbz        r12, -0x6881(r13)
+000D2804  2c0c0000          cmpwi      r12, 0
+000D2808  c8c25a35          lfd        f6, 0x5a35(r2)
+000D280C  80304182          lwz        r1, 0x4182(r16)

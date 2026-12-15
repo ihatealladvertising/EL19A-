@@ -1,0 +1,16 @@
+region_pair	refs	valid_src	unique_targets
+MIOS1 (4 KB) [yes]  ||  MIOS14 (4 KB) [yes]	90	84	11
+USIU control registers [yes]  ||  USIU control registers [yes]	63	56	4
+SRAM_B (16 KB) [yes]  ||  CALRAM (32 KB) [yes]	36	29	14
+TPU3_A [yes]  ||  TPU3_A [yes]	32	31	2
+QSMCM (4 KB) [yes]  ||  PPM (100 bytes) [yes]	13	12	1
+QSMCM (4 KB) [yes]  ||  QSMCM [yes]	8	7	3
+Reserved [no]  ||  CALRAM (32 KB) [yes]	7	7	5
+DPTRAM (6 KB) [yes]  ||  DPTRAM (8 KB) [yes]	5	5	1
+Reserved for SIU / L-bus [no]  ||  Reserved (L-bus memory, 464 KB) [no]	4	0	1
+QSMCM (4 KB) [yes]  ||  Reserved [no]	3	2	2
+Reserved for flash (pre-allocated) [no]  ||  Reserved for flash (pre-allocated) [no]	3	3	2
+TouCAN_A [yes]  ||  TouCAN_A [yes]	2	2	2
+DPTRAM control (32 bytes) [yes]  ||  DPTRAM control (32 bytes) [yes]	1	1	1
+TPU3_B [yes]  ||  TPU3_B [yes]	1	1	1
+QADC_A [yes]  ||  QADC64E_A [yes]	1	1	1

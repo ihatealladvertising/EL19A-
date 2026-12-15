@@ -1,0 +1,7 @@
+r3_words52 ppc32_be {'direct': 45709, 'inside': 39193, 'aligned': 39193, 'target_mapped': 39193, 'outside': 6516}
+r3_words52 sh2_be {'direct': 48434, 'inside': 48414, 'aligned': 48414, 'target_mapped': 48414, 'outside': 20}
+r6_no_addr_no_tail48 ppc32_be {'direct': 40247, 'outside': 1297, 'inside': 38950, 'aligned': 38950, 'target_mapped': 38950}
+r6_no_addr_no_tail48 sh2_be {'direct': 45772, 'inside': 45749, 'aligned': 45749, 'target_mapped': 45749, 'outside': 23}
+r1_payload54 ppc32_be {'direct': 24940, 'inside': 20920, 'aligned': 20920, 'target_mapped': 20920, 'outside': 4020}
+r1_payload54 sh2_be {'direct': 51403, 'inside': 51381, 'aligned': 51381, 'target_mapped': 51381, 'outside': 22}
+branch rows 570

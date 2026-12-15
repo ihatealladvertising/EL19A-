@@ -1,0 +1,5 @@
+variant	region	kind	implemented	offset_start	offset_end	blocks	bytes_covered
+MPC555	Reserved for flash (pre-allocated)	reserved	no	0x070000	0x2F7FFF	17555	842558
+MPC555	OUTSIDE internal 4-Mbyte block	external (chip-select or other)	unknown			3747	179687
+MPC561/MPC562	Reserved for flash (pre-allocated)	reserved	no	0x080000	0x2F7FFF	17555	842558
+MPC561/MPC562	OUTSIDE internal 4-Mbyte block	external (chip-select or other)	unknown			3747	179687

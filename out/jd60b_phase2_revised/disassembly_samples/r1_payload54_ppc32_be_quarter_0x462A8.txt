@@ -1,0 +1,18 @@
+# reconstruction: r1_payload54
+# arch: ppc32_be
+# stream offset: 287400 (0x462A8)
+# source record at sample start: (5323, 319374)
+# source record at sample end: (5332, 319939)
+# bytes: stream[287400:287912]
+#
+000462A8  80610008          lwz        r3, 8(r1)
+000462AC  80010014          lwz        r0, 0x14(r1)
+000462B0  83e1000c          lwz        r31, 0xc(r1)
+000462B4  7c0803a6          mtlr       r0
+000462B8  38210010          addi       r1, r1, 0x10
+000462BC  4e800020          blr        
+000462C0  3d800051          lis        r12, 0x51
+000462C4  1d630014          mulli      r11, r3, 0x14
+000462C8  398c88b4          addi       r12, r12, -0x774c
+000462CC  7d8c582e          lwzx       r12, r12, r11
+000462D0  e86a4be6          lwa        r3, 0x4be4(r10)

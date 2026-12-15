@@ -1,0 +1,9 @@
+# reconstruction: r6_no_addr_no_tail48
+# arch: sh2_be
+# stream offset: 255468 (0x3E5EC)
+# source record at sample start: (5323, 319378)
+# source record at sample end: (5333, 320009)
+# bytes: stream[255468:255980]
+#
+0003E5EC  8001              mov.b      r0,@(1,r0)
+0003E5EE  0014              mov.b      r1,@(r0,r0)

@@ -1,0 +1,212 @@
+{
+  "artifacts": [
+    {
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\out\\jd60b_fresh_scan_2026-12-14\\cas_run\\catalogue.json",
+      "sha256": "f6bef469fcce5a3f14b0434eb39bd2bcf07273c08c80fbbcb667c5f4c2d82e30",
+      "size_bytes": 3111
+    },
+    {
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\out\\jd60b_fresh_scan_2026-12-14\\cas_run\\run_logs.json",
+      "sha256": "fef5c3d3da8f7aefea3448d96aabcf29735bc5e919c9f647a102cc0a76f462c2",
+      "size_bytes": 169
+    },
+    {
+      "path": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-\\out\\jd60b_fresh_scan_2026-12-14\\cas_run\\scan_export.json",
+      "sha256": "5f88876022c131588a4d3cdcde6e5f253c8c7caf17b596d7e5d0451c8f766329",
+      "size_bytes": 1568
+    }
+  ],
+  "candidate_evidence": [],
+  "conflicts": [],
+  "cross_rom_comparison": {
+    "is_target_proof": false,
+    "reason": "No explicit --compare-rom inputs supplied",
+    "semantic_equivalence_asserted": false,
+    "status": "not_requested"
+  },
+  "deterministic_id": "0eb0e91952de891ece9d82fda9b4e4c77687611bebe0ef21a25b9cadc7941fa3",
+  "errors": [],
+  "evidence_policy": {
+    "aggregate_confidence_score": "not produced",
+    "candidate_structure_source": "target ROM scan",
+    "cross_rom_comparison": "comparison evidence only; semantic_equivalence_asserted=False",
+    "donor_and_a2l_xml_matches": "hypotheses only; is_target_proof=False",
+    "masterrom_context": "exact decoded-ROM image identity; catalogue application metadata only",
+    "missing_optional_inputs": "explicit unavailable or not-requested state, never treated as zero matches"
+  },
+  "masterrom_image_context": {
+    "evidence_class": "catalogue",
+    "reason": "No --masterrom-context source supplied",
+    "resolution_status": "NOT_REQUESTED"
+  },
+  "output_schema_version": "1.0.0",
+  "providers": [
+    {
+      "availability_state": "not_requested",
+      "evidence_class": "heuristic",
+      "payload": {},
+      "payload_reference": null,
+      "provider_id": "sh705x.access_index",
+      "reason": "No explicit --access-index-dir supplied",
+      "schema_version": "sh705x-evidence-provider-v1",
+      "source_hashes": {},
+      "source_paths": []
+    },
+    {
+      "availability_state": "not_requested",
+      "evidence_class": "heuristic",
+      "payload": {},
+      "payload_reference": null,
+      "provider_id": "sh705x.diagnostic_index",
+      "reason": "No explicit --diagnostic-index-dir supplied",
+      "schema_version": "sh705x-evidence-provider-v1",
+      "source_hashes": {},
+      "source_paths": []
+    },
+    {
+      "availability_state": "not_requested",
+      "evidence_class": "heuristic",
+      "payload": {},
+      "payload_reference": null,
+      "provider_id": "sh705x.reader_trace",
+      "reason": "No optional source paths supplied",
+      "schema_version": "sh705x-evidence-provider-v1",
+      "source_hashes": {},
+      "source_paths": []
+    },
+    {
+      "availability_state": "not_requested",
+      "evidence_class": "cross_arch",
+      "payload": {},
+      "payload_reference": null,
+      "provider_id": "sh705x.variant_metadata",
+      "reason": "No optional source paths supplied",
+      "schema_version": "sh705x-evidence-provider-v1",
+      "source_hashes": {},
+      "source_paths": []
+    }
+  ],
+  "reference_index_summary": {
+    "candidate_count": 0,
+    "code_twin_match_count": 0,
+    "evidence_class": "donor",
+    "is_target_proof": false,
+    "schema": null,
+    "target_fid": null,
+    "target_rom_sha256": null
+  },
+  "schema": "context-aware-sh705x-run-dossier-v1",
+  "sources": [
+    {
+      "availability_state": "available",
+      "decoded_sha256": "c3157a90658d04e7ca21210155a9dc99b9879a8e53b1fe716b431ceb2b272c14",
+      "decoded_size_bytes": 1277906,
+      "evidence_class": "target",
+      "expected_sha256": null,
+      "observed_sha256": "c3157a90658d04e7ca21210155a9dc99b9879a8e53b1fe716b431ceb2b272c14",
+      "path": "E:\\Nissan Consult\\ReproProgramming\\23701JD60B.bin",
+      "reason": "",
+      "required": true,
+      "size_bytes": 1277906,
+      "source_id": "target-rom"
+    }
+  ],
+  "stages": {
+    "access_index": {
+      "status": "not_requested"
+    },
+    "catalogue": {
+      "axis_count": 0,
+      "candidate_count": 0,
+      "implicit_grid_count": 0,
+      "observation_count": 0,
+      "status": "completed"
+    },
+    "cross_rom": {
+      "reason": "No explicit --compare-rom inputs supplied",
+      "status": "not_requested"
+    },
+    "diagnostic_index": {
+      "status": "not_requested"
+    },
+    "masterrom": {
+      "status": "not_requested"
+    },
+    "reader_trace": {
+      "status": "not_requested"
+    },
+    "reference_index": {
+      "reason": "No reference index, A2L, XML or donor ROM inputs supplied",
+      "status": "not_requested"
+    },
+    "scan": {
+      "call_count": 0,
+      "cfg_function_count": null,
+      "cfg_function_counts_by_status": null,
+      "cfg_termination_counts": null,
+      "helper_call_flow_mode": "bounded",
+      "helper_count": 0,
+      "required": true,
+      "resolved_call_count": 0,
+      "status": "completed",
+      "unresolved_call_count": 0
+    },
+    "target_decode": {
+      "required": true,
+      "status": "completed"
+    },
+    "target_metadata": {
+      "required": false,
+      "status": "completed"
+    },
+    "tool_source_integrity": {
+      "required": true,
+      "source_count": 19,
+      "status": "completed"
+    },
+    "variant_metadata": {
+      "status": "not_requested"
+    }
+  },
+  "summary": {
+    "axis_count": 0,
+    "candidate_count": 0,
+    "geometry_or_axis_conflict_count": 0,
+    "observation_count": 0,
+    "provider_count": 4,
+    "provider_unavailable_count": 0,
+    "reference_candidate_count": 0,
+    "reference_candidate_hit_count": 0,
+    "reference_conflict_count": 0,
+    "resolved_observation_count": 0,
+    "stage_count": 12,
+    "stage_failed_count": 0,
+    "unresolved_observation_count": 0
+  },
+  "target": {
+    "address_space": "file_offset",
+    "container_sha256": "c3157a90658d04e7ca21210155a9dc99b9879a8e53b1fe716b431ceb2b272c14",
+    "container_size_bytes": 1277906,
+    "decoded_rom_sha256": "c3157a90658d04e7ca21210155a9dc99b9879a8e53b1fe716b431ceb2b272c14",
+    "decoded_rom_size_bytes": 1277906,
+    "fid": null,
+    "fid_cpu": null,
+    "fid_offset": null,
+    "input_path": "E:\\Nissan Consult\\ReproProgramming\\23701JD60B.bin",
+    "loader_id": null,
+    "loader_offset": null,
+    "metadata": {
+      "bootblock_ff": false,
+      "fid": null,
+      "fid_addr": null,
+      "fid_cpu": null,
+      "ivt_unique": 52,
+      "loader": null,
+      "loader_addr": null,
+      "ramf_ptrs": 0
+    },
+    "processor_profile": "UNKNOWN"
+  },
+  "unresolved_observations": [],
+  "warnings": []
+}

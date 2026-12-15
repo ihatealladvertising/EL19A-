@@ -1,0 +1,5 @@
+date: 2026-12-15T02:37:23Z
+python: Python 3.12.10
+capstone: 5.0.7
+platform: Windows-10-10.0.19045-SP0
+cwd: /c/Users/Vivian/.config/freebuff-desktop/local-projects/929ab334-1870-4c22-8820-70001e724e35/EL19A-

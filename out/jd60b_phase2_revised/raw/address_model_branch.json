@@ -1,0 +1,77 @@
+{
+ "M1_code_at_v": {
+  "total": 40247,
+  "hit": 14985,
+  "hit_pct": 37.2326,
+  "hit_aligned4_pct": 37.2326
+ },
+ "M2_code_ends_at_v": {
+  "total": 40247,
+  "hit": 14985,
+  "hit_pct": 37.2326,
+  "hit_aligned4_pct": 37.2326
+ },
+ "M3_code_at_v_plus_4": {
+  "total": 40247,
+  "hit": 14985,
+  "hit_pct": 37.2326,
+  "hit_aligned4_pct": 37.2326
+ },
+ "M4_inside_any_12k_window": {
+  "total": 40247,
+  "hit": 40151,
+  "hit_pct": 99.7615,
+  "note": "a target inside any 0x3000 window of any record value; the windows are sparse in the 1.07 GB span"
+ },
+ "controls": {
+  "chance_if_displacement_unrelated_pct": 0.3906,
+  "shift_targets_by_0x10_pct": 18.9679,
+  "shift_targets_by_0x100_pct": 0.159,
+  "shift_targets_by_0x1000_pct": 0.0646,
+  "shift_targets_by_0x2000_pct": 0.251,
+  "shuffled_displacements_pct": 37.3022,
+  "hit_pct_by_stream_third": [
+   {
+    "third": 0,
+    "total": 13725,
+    "hit": 4774,
+    "hit_pct": 34.7832
+   },
+   {
+    "third": 1,
+    "total": 16601,
+    "hit": 6107,
+    "hit_pct": 36.7869
+   },
+   {
+    "third": 2,
+    "total": 9921,
+    "hit": 4104,
+    "hit_pct": 41.3668
+   }
+  ]
+ },
+ "long_range_branch_test": {
+  "abs_disp_gt_0x1000": {
+   "branches": 6292,
+   "real_hits": 21,
+   "real_hit_pct": 0.3338,
+   "shuffled_control_hit_pct": 0.3369,
+   "chance_pct": 0.3906
+  },
+  "abs_disp_gt_0x3000": {
+   "branches": 5771,
+   "real_hits": 19,
+   "real_hit_pct": 0.3292,
+   "shuffled_control_hit_pct": 0.3708,
+   "chance_pct": 0.3906
+  },
+  "abs_disp_gt_0x10000": {
+   "branches": 4719,
+   "real_hits": 17,
+   "real_hit_pct": 0.3602,
+   "shuffled_control_hit_pct": 0.4153,
+   "chance_pct": 0.3906
+  }
+ }
+}

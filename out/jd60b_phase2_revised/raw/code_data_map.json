@@ -1,0 +1,700 @@
+{
+ "rows": [
+  {
+   "record_start": 1,
+   "record_end": 250,
+   "records": 250,
+   "code_like_records": 217,
+   "code_like_pct": 86.8,
+   "mean_word_hits": 10.852
+  },
+  {
+   "record_start": 251,
+   "record_end": 500,
+   "records": 250,
+   "code_like_records": 216,
+   "code_like_pct": 86.4,
+   "mean_word_hits": 10.568
+  },
+  {
+   "record_start": 501,
+   "record_end": 750,
+   "records": 250,
+   "code_like_records": 209,
+   "code_like_pct": 83.6,
+   "mean_word_hits": 10.56
+  },
+  {
+   "record_start": 751,
+   "record_end": 1000,
+   "records": 250,
+   "code_like_records": 216,
+   "code_like_pct": 86.4,
+   "mean_word_hits": 10.48
+  },
+  {
+   "record_start": 1001,
+   "record_end": 1250,
+   "records": 250,
+   "code_like_records": 226,
+   "code_like_pct": 90.4,
+   "mean_word_hits": 10.664
+  },
+  {
+   "record_start": 1251,
+   "record_end": 1500,
+   "records": 250,
+   "code_like_records": 213,
+   "code_like_pct": 85.2,
+   "mean_word_hits": 10.932
+  },
+  {
+   "record_start": 1501,
+   "record_end": 1750,
+   "records": 250,
+   "code_like_records": 222,
+   "code_like_pct": 88.8,
+   "mean_word_hits": 10.608
+  },
+  {
+   "record_start": 1751,
+   "record_end": 2000,
+   "records": 250,
+   "code_like_records": 213,
+   "code_like_pct": 85.2,
+   "mean_word_hits": 10.704
+  },
+  {
+   "record_start": 2001,
+   "record_end": 2250,
+   "records": 250,
+   "code_like_records": 226,
+   "code_like_pct": 90.4,
+   "mean_word_hits": 10.94
+  },
+  {
+   "record_start": 2251,
+   "record_end": 2500,
+   "records": 250,
+   "code_like_records": 232,
+   "code_like_pct": 92.8,
+   "mean_word_hits": 10.904
+  },
+  {
+   "record_start": 2501,
+   "record_end": 2750,
+   "records": 250,
+   "code_like_records": 218,
+   "code_like_pct": 87.2,
+   "mean_word_hits": 10.712
+  },
+  {
+   "record_start": 2751,
+   "record_end": 3000,
+   "records": 250,
+   "code_like_records": 204,
+   "code_like_pct": 81.6,
+   "mean_word_hits": 10.476
+  },
+  {
+   "record_start": 3001,
+   "record_end": 3250,
+   "records": 250,
+   "code_like_records": 200,
+   "code_like_pct": 80.0,
+   "mean_word_hits": 10.432
+  },
+  {
+   "record_start": 3251,
+   "record_end": 3500,
+   "records": 250,
+   "code_like_records": 238,
+   "code_like_pct": 95.2,
+   "mean_word_hits": 11.052
+  },
+  {
+   "record_start": 3501,
+   "record_end": 3750,
+   "records": 250,
+   "code_like_records": 220,
+   "code_like_pct": 88.0,
+   "mean_word_hits": 10.756
+  },
+  {
+   "record_start": 3751,
+   "record_end": 4000,
+   "records": 250,
+   "code_like_records": 237,
+   "code_like_pct": 94.8,
+   "mean_word_hits": 11.044
+  },
+  {
+   "record_start": 4001,
+   "record_end": 4250,
+   "records": 250,
+   "code_like_records": 223,
+   "code_like_pct": 89.2,
+   "mean_word_hits": 10.872
+  },
+  {
+   "record_start": 4251,
+   "record_end": 4500,
+   "records": 250,
+   "code_like_records": 242,
+   "code_like_pct": 96.8,
+   "mean_word_hits": 11.196
+  },
+  {
+   "record_start": 4501,
+   "record_end": 4750,
+   "records": 250,
+   "code_like_records": 228,
+   "code_like_pct": 91.2,
+   "mean_word_hits": 10.96
+  },
+  {
+   "record_start": 4751,
+   "record_end": 5000,
+   "records": 250,
+   "code_like_records": 156,
+   "code_like_pct": 62.4,
+   "mean_word_hits": 8.944
+  },
+  {
+   "record_start": 5001,
+   "record_end": 5250,
+   "records": 250,
+   "code_like_records": 155,
+   "code_like_pct": 62.0,
+   "mean_word_hits": 8.648
+  },
+  {
+   "record_start": 5251,
+   "record_end": 5500,
+   "records": 250,
+   "code_like_records": 207,
+   "code_like_pct": 82.8,
+   "mean_word_hits": 10.512
+  },
+  {
+   "record_start": 5501,
+   "record_end": 5750,
+   "records": 250,
+   "code_like_records": 20,
+   "code_like_pct": 8.0,
+   "mean_word_hits": 1.444
+  },
+  {
+   "record_start": 5751,
+   "record_end": 6000,
+   "records": 250,
+   "code_like_records": 22,
+   "code_like_pct": 8.8,
+   "mean_word_hits": 4.7
+  },
+  {
+   "record_start": 6001,
+   "record_end": 6250,
+   "records": 250,
+   "code_like_records": 7,
+   "code_like_pct": 2.8,
+   "mean_word_hits": 2.176
+  },
+  {
+   "record_start": 6251,
+   "record_end": 6500,
+   "records": 250,
+   "code_like_records": 145,
+   "code_like_pct": 58.0,
+   "mean_word_hits": 6.98
+  },
+  {
+   "record_start": 6501,
+   "record_end": 6752,
+   "records": 250,
+   "code_like_records": 173,
+   "code_like_pct": 69.2,
+   "mean_word_hits": 8.628
+  },
+  {
+   "record_start": 6753,
+   "record_end": 7002,
+   "records": 250,
+   "code_like_records": 236,
+   "code_like_pct": 94.4,
+   "mean_word_hits": 10.964
+  },
+  {
+   "record_start": 7003,
+   "record_end": 7252,
+   "records": 250,
+   "code_like_records": 151,
+   "code_like_pct": 60.4,
+   "mean_word_hits": 7.412
+  },
+  {
+   "record_start": 7253,
+   "record_end": 7502,
+   "records": 250,
+   "code_like_records": 180,
+   "code_like_pct": 72.0,
+   "mean_word_hits": 9.636
+  },
+  {
+   "record_start": 7503,
+   "record_end": 7752,
+   "records": 250,
+   "code_like_records": 228,
+   "code_like_pct": 91.2,
+   "mean_word_hits": 11.076
+  },
+  {
+   "record_start": 7753,
+   "record_end": 8002,
+   "records": 250,
+   "code_like_records": 213,
+   "code_like_pct": 85.2,
+   "mean_word_hits": 10.736
+  },
+  {
+   "record_start": 8003,
+   "record_end": 8252,
+   "records": 250,
+   "code_like_records": 197,
+   "code_like_pct": 78.8,
+   "mean_word_hits": 10.66
+  },
+  {
+   "record_start": 8253,
+   "record_end": 8502,
+   "records": 250,
+   "code_like_records": 213,
+   "code_like_pct": 85.2,
+   "mean_word_hits": 10.748
+  },
+  {
+   "record_start": 8503,
+   "record_end": 8752,
+   "records": 250,
+   "code_like_records": 212,
+   "code_like_pct": 84.8,
+   "mean_word_hits": 10.548
+  },
+  {
+   "record_start": 8753,
+   "record_end": 9002,
+   "records": 250,
+   "code_like_records": 213,
+   "code_like_pct": 85.2,
+   "mean_word_hits": 10.856
+  },
+  {
+   "record_start": 9003,
+   "record_end": 9252,
+   "records": 250,
+   "code_like_records": 209,
+   "code_like_pct": 83.6,
+   "mean_word_hits": 10.808
+  },
+  {
+   "record_start": 9253,
+   "record_end": 9502,
+   "records": 250,
+   "code_like_records": 220,
+   "code_like_pct": 88.0,
+   "mean_word_hits": 10.944
+  },
+  {
+   "record_start": 9503,
+   "record_end": 9752,
+   "records": 250,
+   "code_like_records": 217,
+   "code_like_pct": 86.8,
+   "mean_word_hits": 10.728
+  },
+  {
+   "record_start": 9753,
+   "record_end": 10002,
+   "records": 250,
+   "code_like_records": 209,
+   "code_like_pct": 83.6,
+   "mean_word_hits": 10.604
+  },
+  {
+   "record_start": 10003,
+   "record_end": 10252,
+   "records": 250,
+   "code_like_records": 211,
+   "code_like_pct": 84.4,
+   "mean_word_hits": 10.724
+  },
+  {
+   "record_start": 10253,
+   "record_end": 10502,
+   "records": 250,
+   "code_like_records": 217,
+   "code_like_pct": 86.8,
+   "mean_word_hits": 10.844
+  },
+  {
+   "record_start": 10503,
+   "record_end": 10752,
+   "records": 250,
+   "code_like_records": 233,
+   "code_like_pct": 93.2,
+   "mean_word_hits": 11.156
+  },
+  {
+   "record_start": 10753,
+   "record_end": 11002,
+   "records": 250,
+   "code_like_records": 213,
+   "code_like_pct": 85.2,
+   "mean_word_hits": 10.724
+  },
+  {
+   "record_start": 11003,
+   "record_end": 11252,
+   "records": 250,
+   "code_like_records": 219,
+   "code_like_pct": 87.6,
+   "mean_word_hits": 10.936
+  },
+  {
+   "record_start": 11253,
+   "record_end": 11502,
+   "records": 250,
+   "code_like_records": 194,
+   "code_like_pct": 77.6,
+   "mean_word_hits": 10.492
+  },
+  {
+   "record_start": 11503,
+   "record_end": 11752,
+   "records": 250,
+   "code_like_records": 197,
+   "code_like_pct": 78.8,
+   "mean_word_hits": 10.452
+  },
+  {
+   "record_start": 11753,
+   "record_end": 12002,
+   "records": 250,
+   "code_like_records": 222,
+   "code_like_pct": 88.8,
+   "mean_word_hits": 10.84
+  },
+  {
+   "record_start": 12003,
+   "record_end": 12252,
+   "records": 250,
+   "code_like_records": 227,
+   "code_like_pct": 90.8,
+   "mean_word_hits": 10.952
+  },
+  {
+   "record_start": 12253,
+   "record_end": 12502,
+   "records": 250,
+   "code_like_records": 229,
+   "code_like_pct": 91.6,
+   "mean_word_hits": 11.052
+  },
+  {
+   "record_start": 12503,
+   "record_end": 12752,
+   "records": 250,
+   "code_like_records": 222,
+   "code_like_pct": 88.8,
+   "mean_word_hits": 10.84
+  },
+  {
+   "record_start": 12753,
+   "record_end": 13003,
+   "records": 250,
+   "code_like_records": 238,
+   "code_like_pct": 95.2,
+   "mean_word_hits": 11.34
+  },
+  {
+   "record_start": 13004,
+   "record_end": 13253,
+   "records": 250,
+   "code_like_records": 217,
+   "code_like_pct": 86.8,
+   "mean_word_hits": 10.548
+  },
+  {
+   "record_start": 13254,
+   "record_end": 13503,
+   "records": 250,
+   "code_like_records": 194,
+   "code_like_pct": 77.6,
+   "mean_word_hits": 10.076
+  },
+  {
+   "record_start": 13504,
+   "record_end": 13753,
+   "records": 250,
+   "code_like_records": 205,
+   "code_like_pct": 82.0,
+   "mean_word_hits": 10.416
+  },
+  {
+   "record_start": 13754,
+   "record_end": 14003,
+   "records": 250,
+   "code_like_records": 186,
+   "code_like_pct": 74.4,
+   "mean_word_hits": 10.308
+  },
+  {
+   "record_start": 14004,
+   "record_end": 14253,
+   "records": 250,
+   "code_like_records": 200,
+   "code_like_pct": 80.0,
+   "mean_word_hits": 10.476
+  },
+  {
+   "record_start": 14254,
+   "record_end": 14503,
+   "records": 250,
+   "code_like_records": 209,
+   "code_like_pct": 83.6,
+   "mean_word_hits": 10.692
+  },
+  {
+   "record_start": 14504,
+   "record_end": 14753,
+   "records": 250,
+   "code_like_records": 175,
+   "code_like_pct": 70.0,
+   "mean_word_hits": 10.072
+  },
+  {
+   "record_start": 14754,
+   "record_end": 15003,
+   "records": 250,
+   "code_like_records": 210,
+   "code_like_pct": 84.0,
+   "mean_word_hits": 10.616
+  },
+  {
+   "record_start": 15004,
+   "record_end": 15253,
+   "records": 250,
+   "code_like_records": 217,
+   "code_like_pct": 86.8,
+   "mean_word_hits": 10.848
+  },
+  {
+   "record_start": 15254,
+   "record_end": 15503,
+   "records": 250,
+   "code_like_records": 61,
+   "code_like_pct": 24.4,
+   "mean_word_hits": 9.204
+  },
+  {
+   "record_start": 15504,
+   "record_end": 15753,
+   "records": 250,
+   "code_like_records": 225,
+   "code_like_pct": 90.0,
+   "mean_word_hits": 10.792
+  },
+  {
+   "record_start": 15754,
+   "record_end": 16003,
+   "records": 250,
+   "code_like_records": 190,
+   "code_like_pct": 76.0,
+   "mean_word_hits": 10.324
+  },
+  {
+   "record_start": 16004,
+   "record_end": 16253,
+   "records": 250,
+   "code_like_records": 194,
+   "code_like_pct": 77.6,
+   "mean_word_hits": 10.216
+  },
+  {
+   "record_start": 16254,
+   "record_end": 16503,
+   "records": 250,
+   "code_like_records": 185,
+   "code_like_pct": 74.0,
+   "mean_word_hits": 10.388
+  },
+  {
+   "record_start": 16504,
+   "record_end": 16753,
+   "records": 250,
+   "code_like_records": 220,
+   "code_like_pct": 88.0,
+   "mean_word_hits": 10.788
+  },
+  {
+   "record_start": 16754,
+   "record_end": 17003,
+   "records": 250,
+   "code_like_records": 231,
+   "code_like_pct": 92.4,
+   "mean_word_hits": 10.676
+  },
+  {
+   "record_start": 17004,
+   "record_end": 17253,
+   "records": 250,
+   "code_like_records": 182,
+   "code_like_pct": 72.8,
+   "mean_word_hits": 9.74
+  },
+  {
+   "record_start": 17254,
+   "record_end": 17503,
+   "records": 250,
+   "code_like_records": 76,
+   "code_like_pct": 30.4,
+   "mean_word_hits": 8.788
+  },
+  {
+   "record_start": 17504,
+   "record_end": 17754,
+   "records": 250,
+   "code_like_records": 48,
+   "code_like_pct": 19.2,
+   "mean_word_hits": 2.868
+  },
+  {
+   "record_start": 17755,
+   "record_end": 18004,
+   "records": 250,
+   "code_like_records": 11,
+   "code_like_pct": 4.4,
+   "mean_word_hits": 3.94
+  },
+  {
+   "record_start": 18005,
+   "record_end": 18255,
+   "records": 250,
+   "code_like_records": 20,
+   "code_like_pct": 8.0,
+   "mean_word_hits": 3.52
+  },
+  {
+   "record_start": 18256,
+   "record_end": 18505,
+   "records": 250,
+   "code_like_records": 63,
+   "code_like_pct": 25.2,
+   "mean_word_hits": 4.996
+  },
+  {
+   "record_start": 18506,
+   "record_end": 18755,
+   "records": 250,
+   "code_like_records": 0,
+   "code_like_pct": 0.0,
+   "mean_word_hits": 4.42
+  },
+  {
+   "record_start": 18756,
+   "record_end": 19007,
+   "records": 250,
+   "code_like_records": 58,
+   "code_like_pct": 23.2,
+   "mean_word_hits": 3.908
+  },
+  {
+   "record_start": 19008,
+   "record_end": 19259,
+   "records": 250,
+   "code_like_records": 25,
+   "code_like_pct": 10.0,
+   "mean_word_hits": 1.924
+  },
+  {
+   "record_start": 19260,
+   "record_end": 19509,
+   "records": 250,
+   "code_like_records": 57,
+   "code_like_pct": 22.8,
+   "mean_word_hits": 3.88
+  },
+  {
+   "record_start": 19510,
+   "record_end": 19759,
+   "records": 250,
+   "code_like_records": 24,
+   "code_like_pct": 9.6,
+   "mean_word_hits": 1.28
+  },
+  {
+   "record_start": 19760,
+   "record_end": 20010,
+   "records": 250,
+   "code_like_records": 39,
+   "code_like_pct": 15.6,
+   "mean_word_hits": 2.288
+  },
+  {
+   "record_start": 20011,
+   "record_end": 20260,
+   "records": 250,
+   "code_like_records": 27,
+   "code_like_pct": 10.8,
+   "mean_word_hits": 1.344
+  },
+  {
+   "record_start": 20261,
+   "record_end": 20510,
+   "records": 250,
+   "code_like_records": 34,
+   "code_like_pct": 13.6,
+   "mean_word_hits": 1.664
+  },
+  {
+   "record_start": 20511,
+   "record_end": 20760,
+   "records": 250,
+   "code_like_records": 44,
+   "code_like_pct": 17.6,
+   "mean_word_hits": 2.272
+  },
+  {
+   "record_start": 20761,
+   "record_end": 21010,
+   "records": 250,
+   "code_like_records": 26,
+   "code_like_pct": 10.4,
+   "mean_word_hits": 1.952
+  },
+  {
+   "record_start": 21011,
+   "record_end": 21262,
+   "records": 250,
+   "code_like_records": 69,
+   "code_like_pct": 27.6,
+   "mean_word_hits": 4.14
+  },
+  {
+   "record_start": 21263,
+   "record_end": 21301,
+   "records": 39,
+   "code_like_records": 1,
+   "code_like_pct": 2.5641,
+   "mean_word_hits": 1.128
+  }
+ ],
+ "summary": {
+  "block_size_records": 250,
+  "blocks": 86,
+  "code_like_blocks_ge_70pct": 60,
+  "data_like_blocks_lt_30pct": 20,
+  "mid_blocks": 6,
+  "first_record_with_code_like_below_50_in_last_quarter": null
+ }
+}

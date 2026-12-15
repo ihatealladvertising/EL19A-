@@ -1,0 +1,26 @@
+{
+ "archive": "dat - Copy.zip",
+ "archive_sha256": "11499e5e823f77bca2c5b92dc71c627197fe753868f7ebdb112bc6d5d6d075f0",
+ "dat_files_examined": 19,
+ "files_with_walk_over_90pct": 0,
+ "files_with_60_byte_records": 0,
+ "files_with_tag_15f13482": 0,
+ "files_with_same_first_record_field": 0,
+ "files_with_token_JD60B": 0,
+ "first_record_field_values": {
+  "23701JD60B.bin (reference input)": "15004a44",
+  "23710BB69B.dat": "15003030",
+  "237101FK7C.dat": "15003030",
+  "237104ME3E.dat": "15003030",
+  "237104ME7C.dat": "15003030",
+  "237109AH0E.dat": "15003030"
+ }
+}
+23701JD60B.bin (reference input)   size=1277906   walk=100.00% recs60=21289 tag=21302 score=12 
+23710BB69B.dat                     size=540947    walk=0.01% recs60=0     tag=0   score=2 checksum mismatch
+237101FK7C.dat                     size=1118483   walk=0.01% recs60=0     tag=0   score=2 checksum mismatch
+237104ME3E.dat                     size=1118483   walk=0.01% recs60=0     tag=0   score=2 checksum mismatch
+237104ME7C.dat                     size=1118483   walk=0.01% recs60=0     tag=0   score=2 checksum mismatch
+237109AH0E.dat                     size=1118483   walk=0.01% recs60=0     tag=0   score=2 checksum mismatch
+237109AH1E.dat                     size=1118483   walk=0.01% recs60=0     tag=0   score=2 checksum mismatch
+237109AH2E.dat                     size=1118483   walk=0.01% recs60=0     tag=0   score=2 checksum mismatch

@@ -1,0 +1,144 @@
+{
+ "field_split_test": {
+  "records": 21303,
+  "byte3_equals_len_minus_12": 21302,
+  "byte3_equals_len_minus_12_pct": 99.9953,
+  "exception": [
+   0
+  ],
+  "payload_len_equals_L_plus_6": 21302,
+  "tail_length_histogram": {
+   "10": 1,
+   "2": 21302
+  },
+  "next_A_equals_A_plus_L": 21242,
+  "next_A_equals_A_plus_L_pct": 99.7183,
+  "step_residual_histogram": {
+   "0": 21242,
+   "1": 14,
+   "2": 6,
+   "16": 6,
+   "4": 4,
+   "12": 2,
+   "3": 2,
+   "1167277": 1,
+   "13": 1,
+   "210099": 1,
+   "218": 1,
+   "960": 1
+  }
+ },
+ "image": {
+  "min_A_hex": "0x480000",
+  "max_end_hex": "0x87C9E4",
+  "span_bytes": 4180452,
+  "covered_bytes": 1022245,
+  "coverage_pct": 24.453,
+  "overlapping_bytes": 0,
+  "gap_count": 59,
+  "gap_bytes": 3158207,
+  "gap_bytes_pct": 75.547,
+  "largest_gaps": [
+   [
+    "0x5B5EA4",
+    2662748
+   ],
+   [
+    "0x54C48C",
+    211828
+   ],
+   [
+    "0x4CCB51",
+    210099
+   ],
+   [
+    "0x86C97E",
+    65218
+   ],
+   [
+    "0x500690",
+    3696
+   ],
+   [
+    "0x500240",
+    960
+   ],
+   [
+    "0x853182",
+    488
+   ],
+   [
+    "0x852F70",
+    486
+   ],
+   [
+    "0x869D84",
+    420
+   ],
+   [
+    "0x840134",
+    268
+   ]
+  ]
+ },
+ "phase_scores_on_covered_words": {
+  "phase_0": {
+   "words": 255535,
+   "common_opcode_pct": 73.6412,
+   "stwu_r1": 1284,
+   "blr": 2168,
+   "prologue_pairs": 1123,
+   "epilogue_pairs": 1119,
+   "prologue_pairs_all_image": 1124
+  },
+  "phase_1": {
+   "words": 255511,
+   "common_opcode_pct": 40.6096,
+   "stwu_r1": 0,
+   "blr": 0,
+   "prologue_pairs": 0,
+   "epilogue_pairs": 0,
+   "prologue_pairs_all_image": 0
+  },
+  "phase_2": {
+   "words": 255514,
+   "common_opcode_pct": 23.5631,
+   "stwu_r1": 3,
+   "blr": 0,
+   "prologue_pairs": 0,
+   "epilogue_pairs": 0,
+   "prologue_pairs_all_image": 0
+  },
+  "phase_3": {
+   "words": 255505,
+   "common_opcode_pct": 25.7189,
+   "stwu_r1": 0,
+   "blr": 0,
+   "prologue_pairs": 0,
+   "epilogue_pairs": 0,
+   "prologue_pairs_all_image": 0
+  }
+ },
+ "sh2_sts_prologue_pairs": 0,
+ "sh2_lds_rts_epilogue_pairs": 0,
+ "blocks": {
+  "total": 21302,
+  "A_mod4_zero": 17674,
+  "A_misaligned": 3628,
+  "code_like_blocks": 14329,
+  "code_like_misaligned": 386
+ },
+ "branches_in_image_space": {
+  "total": 40248,
+  "inside_image_span": 39713,
+  "in_block": 39664,
+  "in_block_aligned4": 39407,
+  "outside_span": 535,
+  "in_gap": 49,
+  "control_shuffled_displacements_in_block_pct": 91.8431,
+  "control_shuffled_displacements_in_block": 36965,
+  "real_in_block_pct": 98.549,
+  "coverage_pct": 24.453
+ },
+ "record0_note": "record 0 (37-byte identifier) is not a block: its byte 3 is ASCII, it is excluded from the image and the block counts"
+}

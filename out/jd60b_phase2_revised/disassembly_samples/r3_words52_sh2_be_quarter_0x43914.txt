@@ -1,0 +1,11 @@
+# reconstruction: r3_words52
+# arch: sh2_be
+# stream offset: 276756 (0x43914)
+# source record at sample start: (5323, 319374)
+# source record at sample end: (5333, 319965)
+# bytes: stream[276756:277268]
+#
+00043914  8061              mov.b      r0,@(1,r6)
+00043916  0008              clrt       
+00043918  8001              mov.b      r0,@(1,r0)
+0004391A  0014              mov.b      r1,@(r0,r0)

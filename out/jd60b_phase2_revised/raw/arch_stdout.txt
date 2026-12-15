@@ -1,0 +1,16 @@
+r1_payload54             ppc32_be  rej=  37.939 op0=27.4902 comm=49.6745 pro= 497 epi= 497 br=83.8813
+r1_payload54             sh2_be    rej= 26.9245 op0=        comm=        pro=   0 epi=   0 br=99.9572
+r2_no_address50          ppc32_be  rej= 39.3331 op0=29.5672 comm=48.0662 pro= 497 epi= 497 br=93.7188
+r2_no_address50          sh2_be    rej= 27.2402 op0=        comm=        pro=   0 epi=   0 br=99.9528
+r3_words52               ppc32_be  rej= 15.2047 op0= 9.2699 comm=75.6541 pro=1007 epi= 996 br=85.7446
+r3_words52               sh2_be    rej= 27.3014 op0=        comm=        pro=   0 epi=   0 br=99.9587
+r4_no_const_byte53       ppc32_be  rej= 36.5472 op0=24.2531 comm=42.2169 pro= 260 epi= 266 br=77.6805
+r4_no_const_byte53       sh2_be    rej= 32.2429 op0=        comm=        pro=   0 epi=   0 br=99.9629
+r5_all_records           ppc32_be  rej= 35.1966 op0=19.9442 comm=33.2656 pro=   6 epi=   7 br=52.9784
+r5_all_records           sh2_be    rej= 36.9848 op0=        comm=        pro=   0 epi=   0 br=99.9528
+r6_no_addr_no_tail48     ppc32_be  rej= 14.2476 op0=10.0424 comm=73.6253 pro=1108 epi=1093 br=96.7774
+r6_no_addr_no_tail48     sh2_be    rej= 27.6616 op0=        comm=        pro=   0 epi=   0 br=99.9498
+r7_field_and_payload58   ppc32_be  rej= 38.7324 op0=25.5943 comm=46.2487 pro= 497 epi= 497 br=84.3665
+r7_field_and_payload58   sh2_be    rej= 25.0677 op0=        comm=        pro=   0 epi=   0 br=99.9591
+control_shuffled_words   ppc32_be  rej=  37.939 op0=27.4902 comm=49.6745 pro=   4 epi=   4 br= 81.68
+control_shuffled_words   sh2_be    rej= 26.9246 op0=        comm=        pro=   0 epi=   0 br=99.8988

@@ -1,0 +1,160 @@
+{
+ "baseline_checks": {
+  "blocks_match_phase2": true,
+  "refs_match_phase2": true,
+  "branches_match_phase2": true,
+  "outside_match_phase2": true,
+  "gap_match_phase2": true,
+  "in_block_match_phase2": true
+ },
+ "blocks": {
+  "blocks": 21302,
+  "min_A": "0x00480000",
+  "max_end": "0x0087C9E4",
+  "span_bytes": 4180452,
+  "segments": 60,
+  "inside_internal_block": 17555,
+  "outside_internal_block": 3747,
+  "first_block_offset_from_base": "0x00080000"
+ },
+ "refs": {
+  "references": 2341,
+  "unique": 1678,
+  "from_valid_sources": 2094,
+  "categories": {
+   "internal block, in a covered block (code/data)": 1147,
+   "internal block, not in a covered block (peripheral/control/RAM map addresses)": 269,
+   "above internal block, in a covered block (0x840000-0x87C9E4)": 852,
+   "above internal block, 24-bit, not in a covered block": 27,
+   "outside 24-bit": 46
+  },
+  "internal_block_refs": 1416,
+  "internal_block_refs_valid": 1276,
+  "internal_not_covered": 269,
+  "internal_not_covered_valid": 241,
+  "variant_diff_targets": 39,
+  "impl_diff": [
+   {
+    "target_hex": "0x00705AEE",
+    "count": 2,
+    "valid_src": 1,
+    "offset": "0x305AEE",
+    "mpc555": "QSMCM (4 KB) (yes)",
+    "mpc561": "Reserved (no)"
+   },
+   {
+    "target_hex": "0x00705D38",
+    "count": 1,
+    "valid_src": 1,
+    "offset": "0x305D38",
+    "mpc555": "QSMCM (4 KB) (yes)",
+    "mpc561": "Reserved (no)"
+   },
+   {
+    "target_hex": "0x007F8800",
+    "count": 1,
+    "valid_src": 1,
+    "offset": "0x3F8800",
+    "mpc555": "Reserved (no)",
+    "mpc561": "CALRAM (32 KB) (yes)"
+   },
+   {
+    "target_hex": "0x007F8940",
+    "count": 1,
+    "valid_src": 1,
+    "offset": "0x3F8940",
+    "mpc555": "Reserved (no)",
+    "mpc561": "CALRAM (32 KB) (yes)"
+   },
+   {
+    "target_hex": "0x007F8A20",
+    "count": 1,
+    "valid_src": 1,
+    "offset": "0x3F8A20",
+    "mpc555": "Reserved (no)",
+    "mpc561": "CALRAM (32 KB) (yes)"
+   },
+   {
+    "target_hex": "0x007F8B40",
+    "count": 3,
+    "valid_src": 3,
+    "offset": "0x3F8B40",
+    "mpc555": "Reserved (no)",
+    "mpc561": "CALRAM (32 KB) (yes)"
+   },
+   {
+    "target_hex": "0x007F8BB8",
+    "count": 1,
+    "valid_src": 1,
+    "offset": "0x3F8BB8",
+    "mpc555": "Reserved (no)",
+    "mpc561": "CALRAM (32 KB) (yes)"
+   }
+  ]
+ },
+ "branches": {
+  "total": 40248,
+  "status": {
+   "in_block": 39664,
+   "outside": 535,
+   "gap": 49
+  },
+  "by_source_class": {
+   "valid_source(aligned4+code_like+code_zone)": {
+    "total": 30758,
+    "in_block": 30754,
+    "gap": 2,
+    "outside": 2
+   },
+   "invalid_source(other)": {
+    "total": 9490,
+    "in_block": 8910,
+    "gap": 47,
+    "outside": 533
+   }
+  },
+  "valid_unresolved": 4,
+  "valid_unresolved_list": [
+   {
+    "status": "outside",
+    "target_hex": "0x01D8E238",
+    "source_block_A": "0x5858E0",
+    "source_record": 13429,
+    "here_hex": "0x5858F8",
+    "cursor_op": 18,
+    "instruction": "0x49808941",
+    "target_class": "outside 24-bit (sign-extended 32-bit)"
+   },
+   {
+    "status": "outside",
+    "target_hex": "0xFF58E4BC",
+    "source_block_A": "0x5858E0",
+    "source_record": 13429,
+    "here_hex": "0x5858FC",
+    "cursor_op": 18,
+    "instruction": "0x4B008BC1",
+    "target_class": "outside 24-bit (sign-extended 32-bit)"
+   },
+   {
+    "status": "gap",
+    "target_hex": "0x0057DC68",
+    "source_block_A": "0x585910",
+    "source_record": 13430,
+    "here_hex": "0x585928",
+    "cursor_op": 16,
+    "instruction": "0x43808341",
+    "target_class": "inside image span (gap)"
+   },
+   {
+    "status": "gap",
+    "target_hex": "0x0057DAEC",
+    "source_block_A": "0x585910",
+    "source_record": 13430,
+    "here_hex": "0x58592C",
+    "cursor_op": 16,
+    "instruction": "0x410081C1",
+    "target_class": "inside image span (gap)"
+   }
+  ]
+ }
+}

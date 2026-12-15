@@ -1,0 +1,85 @@
+records 21303 tiling_ok True
+H1 {'(b0 & 0x3F) + 4': 21303, '(b0 & 0x7F) + 4': 21303, 'b0 - 0x80 + 4': 21303, '(b0 & 0x3F) + 3': 0, 'b0': 0} of 21303
+H3 alignment: {'payload_start_+3': 18.5644, 'payload_start_+4': 31.1212, 'payload_start_+5': 84.2885, 'payload_start_+6': 42.1481, 'payload_start_+7': 19.9913} baseline 42.735
+H4: {'sum8_over_record_minus_last': 100.0, 'sum8_skipping_length_byte': 0.0, 'xor8_over_record_minus_last': 0.7135, 'crc32_last4': 0.0, 'crc16_ccitt_last2': 0.0}
+H7 1150088 21303
+{
+ "H1_length_byte": {
+  "rules": {
+   "(b0 & 0x3F) + 4": {
+    "matches": 21303,
+    "records": 21303
+   },
+   "(b0 & 0x7F) + 4": {
+    "matches": 21303,
+    "records": 21303
+   },
+   "b0 - 0x80 + 4": {
+    "matches": 21303,
+    "records": 21303
+   },
+   "(b0 & 0x3F) + 3": {
+    "matches": 0,
+    "records": 21303
+   },
+   "b0": {
+    "matches": 0,
+    "records": 21303
+   }
+  },
+  "bits_7_6_values": {
+   "0x2": 21303
+  },
+  "high_bit_set_pct": 100.0,
+  "length_range": [
+   29,
+   60
+  ],
+  "payload_len_rule": "(b0 & 0x3F) - 2",
+  "payload_len_check": {
+   "matches": 21303,
+   "records": 21303
+  }
+ },
+ "H2_header_field": {
+  "values": {
+   "15f13482": 21302,
+   "15004a44": 1
+  },
+  "byte1_always_0x15": true,
+  "byte2_values": {
+   "0xF1": 21302,
+   "0x00": 1
+  },
+  "occurrences_of_15f13482_in_whole_file": 21302,
+  "occurrences_at_record_headers": 21302,
+  "record0_field_hex": "15004a44",
+  "record0_field_ascii": "JD"
+ },
+ "H7_stream": {
+  "payload_bytes_total": 1150088,
+  "payload_len_histogram": {
+   "54": 21289,
+   "38": 2,
+   "28": 2,
+   "31": 1,
+   "24": 1,
+   "34": 1,
+   "48": 1,
+   "41": 1,
+   "30": 1,
+   "50": 1,
+   "23": 1,
+   "27": 1,
+   "42": 1
+  },
+  "stream_len_mod_4": 0,
+  "stream_sha256": "daff065b3f91410ad26df159b5dafed1408cc32fcf169398f085ebc2a7eb27aa",
+  "payloads_identical_to_previous": 0,
+  "unique_payloads": 21303,
+  "payload_zero_bytes": 240711,
+  "payload_ff_bytes": 15977,
+  "records_with_all_zero_payload": 0,
+  "records_with_all_ff_payload": 0
+ }
+}

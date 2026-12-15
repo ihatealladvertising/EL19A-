@@ -1,0 +1,8 @@
+# reconstruction: r3_words52
+# arch: sh2_be
+# stream offset: 0 (0x0)
+# source record at sample start: (1, 42)
+# source record at sample end: (10, 625)
+# bytes: stream[0:512]
+#
+00000000  4800              shll       r8

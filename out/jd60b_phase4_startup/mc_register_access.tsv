@@ -1,0 +1,43 @@
+instr_addr	source	instruction	target_addr	target_offset	target_register	kind	store_value	block_addr	record	valid_source
+0x4C029C	const-prop	lwz r11, 0x104(r3)	0x6FC104	0x2FC104	OR0	read		0x4C0294	5476	True
+0x4C02A4	const-prop	stw r11, 0x104(r3)	0x6FC104	0x2FC104	OR0	write		0x4C0294	5476	True
+0x4C02CC	const-prop	lwz r11, 0x104(r3)	0x6FC104	0x2FC104	OR0	read		0x4C02C4	5477	True
+0x4C02D4	const-prop	stw r11, 0x104(r3)	0x6FC104	0x2FC104	OR0	write		0x4C02C4	5477	True
+0x4C02FC	const-prop	lwz r11, 0x104(r3)	0x6FC104	0x2FC104	OR0	read		0x4C02F4	5478	True
+0x4C0304	const-prop	stw r11, 0x104(r3)	0x6FC104	0x2FC104	OR0	write		0x4C02F4	5478	True
+0x54B3A0	const-prop	stw r11, 0x110(r3)	0x6FC110	0x2FC110	BR2	write	0x00A60823	0x54B390	12864	True
+0x54B3AC	const-prop	stw r10, 0x114(r3)	0x6FC114	0x2FC114	OR2	write	0xFFFE0440	0x54B390	12864	True
+0x54B408	const-prop	lwz r11, 0x114(r3)	0x6FC114	0x2FC114	OR2	read		0x54B3F0	12866	True
+0x54B410	const-prop	stw r11, 0x114(r3)	0x6FC114	0x2FC114	OR2	write		0x54B3F0	12866	True
+0x54B414	const-prop	lwz r10, 0x104(r3)	0x6FC104	0x2FC104	OR0	read		0x54B3F0	12866	True
+0x54B41C	const-prop	stw r10, 0x104(r3)	0x6FC104	0x2FC104	OR0	write		0x54B3F0	12866	True
+0x5852CC	const-prop	lwz r10, 0x10c(r4)	0x6FC10C	0x2FC10C	OR1	read		0x5852B0	13396	True
+0x5852D4	const-prop	stw r10, 0x10c(r4)	0x6FC10C	0x2FC10C	OR1	write		0x5852B0	13396	True
+0x5852D8	const-prop	lwz r12, 0x114(r4)	0x6FC114	0x2FC114	OR2	read		0x5852B0	13396	True
+0x5852E0	const-prop	stw r12, 0x114(r4)	0x6FC114	0x2FC114	OR2	write		0x5852E0	13397	True
+0x5852E4	const-prop	lwz r11, 0x104(r4)	0x6FC104	0x2FC104	OR0	read		0x5852E0	13397	True
+0x5852EC	const-prop	stw r11, 0x104(r4)	0x6FC104	0x2FC104	OR0	write		0x5852E0	13397	True
+0x585F1C	const-prop	lwz r11, 0x104(r30)	0x6FC104	0x2FC104	OR0	read		0x585F10	13462	True
+0x585F24	const-prop	stw r11, 0x104(r30)	0x6FC104	0x2FC104	OR0	write		0x585F10	13462	True
+0x586078	const-prop	lwz r10, 0x104(r3)	0x6FC104	0x2FC104	OR0	read		0x586060	13469	True
+0x586080	const-prop	stw r10, 0x104(r3)	0x6FC104	0x2FC104	OR0	write		0x586060	13469	True
+0x5B22FC	sda-indirect	lwz r10, 0(r31)	0x6FC108	0x2FC108	BR1	read		0x5B22E4	17237	True
+0x5B2304	sda-indirect	stw r10, 0(r31)	0x6FC108	0x2FC108	BR1	write		0x5B22E4	17237	True
+0x5B230C	sda-indirect	lwz r11, 0(r31)	0x6FC110	0x2FC110	BR2	read		0x5B22E4	17237	True
+0x5B2314	sda-indirect	stw r11, 0(r31)	0x6FC110	0x2FC110	BR2	write		0x5B2314	17238	True
+0x5B231C	sda-indirect	lwz r12, 0(r31)	0x6FC118	0x2FC118	BR3	read		0x5B2314	17238	True
+0x5B2324	sda-indirect	stw r12, 0(r31)	0x6FC118	0x2FC118	BR3	write		0x5B2314	17238	True
+0x5B232C	sda-indirect	lwz r10, 0(r3)	0x6FC100	0x2FC100	BR0	read		0x5B2314	17238	True
+0x5B2334	sda-indirect	stw r10, 0(r3)	0x6FC100	0x2FC100	BR0	write		0x5B2314	17238	True
+0x5B233C	sda-indirect	lwz r11, 0(r31)	0x6FC104	0x2FC104	OR0	read		0x5B2314	17238	True
+0x5B2344	sda-indirect	stw r11, 0(r31)	0x6FC104	0x2FC104	OR0	write		0x5B2344	17239	True
+0x5B2348	sda-indirect	lwz r10, 0(r31)	0x6FC104	0x2FC104	OR0	read		0x5B2344	17239	True
+0x5B235C	sda-indirect	stw r10, 0(r31)	0x6FC104	0x2FC104	OR0	write		0x5B2344	17239	True
+0x5B2360	sda-indirect	lwz r11, 0(r3)	0x6FC100	0x2FC100	BR0	read		0x5B2344	17239	True
+0x5B2368	sda-indirect	stw r11, 0(r3)	0x6FC100	0x2FC100	BR0	write		0x5B2344	17239	True
+0x5B236C	sda-indirect	lwz r12, 0(r4)	0x6FC000	0x2FC000	SIUMCR	read		0x5B2344	17239	True
+0x5B2374	sda-indirect	stw r12, 0(r4)	0x6FC000	0x2FC000	SIUMCR	write		0x5B2374	17240	True
+0x5B238C	sda-indirect	lwz r10, 0(r31)	0x6FC100	0x2FC100	BR0	read		0x5B2374	17240	True
+0x5B2394	sda-indirect	stw r10, 0(r31)	0x6FC100	0x2FC100	BR0	write		0x5B2374	17240	True
+0x5B2398	sda-indirect	lwz r12, 0(r4)	0x6FC000	0x2FC000	SIUMCR	read		0x5B2374	17240	True
+0x5B23A0	sda-indirect	stw r12, 0(r4)	0x6FC000	0x2FC000	SIUMCR	write		0x5B2374	17240	True

@@ -1,0 +1,5 @@
+parse_records 1 s
+profile_positions 1 s
+cluster_records 0 s
+candidate_fields 3 s
+cross_file_compare 1 s

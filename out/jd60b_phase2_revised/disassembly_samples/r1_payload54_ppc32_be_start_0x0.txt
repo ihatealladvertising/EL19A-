@@ -1,0 +1,23 @@
+# reconstruction: r1_payload54
+# arch: ppc32_be
+# stream offset: 0 (0x0)
+# source record at sample start: (1, 42)
+# source record at sample end: (10, 607)
+# bytes: stream[0:512]
+#
+00000000  48000030          b          0x30
+00000004  48480002          ba         0x480000
+00000008  60000000          nop        
+0000000C  4858546a          ba         0x585468
+00000010  60000000          nop        
+00000014  4854a6fa          ba         0x54a6f8
+00000018  60000000          nop        
+0000001C  4848001a          ba         0x480018
+00000020  60000000          nop        
+00000024  48480022          ba         0x480020
+00000028  60000000          nop        
+0000002C  484cb76e          ba         0x4cb76c
+00000030  60000000          nop        
+00000034  748d4800          andis.     r13, r4, 0x4800
+00000038  30304854          addic      r1, r16, 0x4854
+0000003C  a7d66000          lhzu       r30, 0x6000(r22)

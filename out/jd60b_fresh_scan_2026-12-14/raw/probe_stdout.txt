@@ -1,0 +1,83 @@
+{
+  "size_bytes": 1277906,
+  "sha256": "c3157a90658d04e7ca21210155a9dc99b9879a8e53b1fe716b431ceb2b272c14",
+  "md5": "c9998f6d39ca1e40ec9e76209d0986b4",
+  "first_16_words_be": [
+    "0xA115004A",
+    "0x44363042",
+    "0x11344245",
+    "0x4A443530",
+    "0x3000C1E4",
+    "0x50104000",
+    "0x00000032",
+    "0x36303133",
+    "0x82000000",
+    "0x9EB815F1",
+    "0x34824800",
+    "0x00304848",
+    "0x00026000",
+    "0x00004858",
+    "0x546A6000",
+    "0x00004854"
+  ],
+  "ff_run_count": 11891,
+  "ff_bytes_total": 16046,
+  "first_non_ff_offset": 0,
+  "last_non_ff_offset": 1277905,
+  "vector0_reset_pc": "0xA115004A",
+  "vector1_reset_sp": "0x44363042",
+  "vectors_in_file_range": 83,
+  "vectors_in_ram_range": 0,
+  "vectors_erased": 0,
+  "size_hex": "0x137FD2",
+  "size_mod_1024": 978,
+  "size_mod_4096": 4050,
+  "zero_bytes_total": 240799,
+  "distinct_byte_values": 256
+}
+token_hits: {
+  "4BEJD500": {
+    "count": 2,
+    "offsets": [
+      9,
+      1273915
+    ]
+  },
+  "JD60B": {
+    "count": 3,
+    "offsets": [
+      3,
+      1273942,
+      1276149
+    ]
+  },
+  "DATABASE": {
+    "count": 0,
+    "offsets": []
+  },
+  "SH70[0-9A-Z]{2,6}": {
+    "count": 0,
+    "offsets": []
+  },
+  "LOADER[0-9A-Z]{2,6}": {
+    "count": 0,
+    "offsets": []
+  }
+}
+ff_runs_ge_4k: []
+strings_first_0x2000: [
+  {
+    "offset": 9,
+    "text": "4BEJD500"
+  },
+  {
+    "offset": 6474,
+    "text": "}FR.}eRx8"
+  }
+]
+strings_around_4BEJD500: [
+  {
+    "offset": 9,
+    "text": "4BEJD500"
+  }
+]
