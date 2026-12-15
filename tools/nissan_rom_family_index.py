@@ -88,11 +88,17 @@ def write_full_geometry_objects(
     placements and geometry variants remain separate. Gzip metadata is fixed
     so identical input observations produce byte-identical output.
     """
-    components = component_by_image or {}
+    components = {str(k).strip(): v for k, v in (component_by_image or {}).items()}
+    normalized_observations = []
+    for iid, profile, row in observations:
+        image_id = str(iid or "").strip()
+        if not image_id:
+            raise ValueError("FULL_GEOMETRY observation has an empty image_id")
+        normalized_observations.append((image_id, profile, row))
     ordered = sorted(
-        observations,
+        normalized_observations,
         key=lambda item: (
-            str(item[0]),
+            item[0],
             parse_int(item[2].get('address')) if parse_int(item[2].get('address')) is not None else -1,
             parse_int(item[2].get('byte_length')) if parse_int(item[2].get('byte_length')) is not None else -1,
             str(item[2].get('kind') or ''),
@@ -113,20 +119,21 @@ def write_full_geometry_objects(
     writer.writeheader()
     image_ids = set()
     for iid, profile, row in ordered:
-        image_ids.add(str(iid))
+        image_id = str(iid).strip()
+        image_ids.add(image_id)
         paths = sorted(str(p) for p in (profile.get('source_paths') or []) if p)
         source_file = str(row.get('source_path') or (paths[0] if paths else ''))
         fids = sorted(str(x).strip().upper() for x in (profile.get('fid_values') or []) if str(x).strip())
         cpus = sorted(str(x).strip() for x in (profile.get('cpu_tags') or []) if str(x).strip())
         writer.writerow({
-            'image_id': str(iid),
+            'image_id': image_id,
             'rom_sha256': str(profile.get('decoded_rom_sha256') or '').lower(),
             'primary_fid': str(row.get('primary_fid') or (fids[0] if fids else '')).strip().upper(),
             'cpu': str(row.get('cpu') or ';'.join(cpus)),
             'rom_size_bytes': row.get('rom_size') or profile.get('rom_size_bytes') or '',
             'source_file': source_file,
             'source_paths': ';'.join(paths),
-            'candidate_component_id': components.get(str(iid), ''),
+            'candidate_component_id': components.get(image_id, ''),
             'address': row.get('address', ''),
             'end_exclusive': row.get('end_exclusive', ''),
             'extent_bytes': row.get('byte_length', ''),
