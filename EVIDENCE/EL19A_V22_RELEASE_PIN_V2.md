@@ -10,7 +10,7 @@
 | V22 XML | `CALIBRATIONS/EL19A_SH7058_tunable_v22.xml` | 373,537 | `82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553` | `d7c58fb9d93cca479a307d8d269cdb73afec94c0` |
 | V22 release manifest | `CALIBRATIONS/EL19A_SH7058_tunable_v22_manifest.json` | 4,045 | `d6655c8344ac820fc8859de0777b0f3164b135868cf9f350511ce50ecfb089f4` | `3fa1786277aa7d4fe8b9a204c4b822c4ca754460` |
 | V22 reader source | `CALIBRATIONS/EL19A_SH7058_tunable_v22_reader_source.json` | 114,613 | `e307fa1e9b1d9997243ce1d86255099ec4e01ce88baf497a7211eebe0a572728` | `ecfc9b7087fa32e960e316689b440b63a6b3a075` |
-| Root/axis inventory | `EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv` | 164,153 | `00ff3d83df6c96040ddf5dff5db5f4a667e41db9c3a7af94448bbef72ec89b6f` | See GitHub file history |
+| Root/axis inventory | `EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv` | 163,505 | `33c5cd1a27dace7e1013024801c396ca353b66c6e4e7c33725031fef7eb5852d` | See GitHub file history |
 
 SHA-256 values above were computed over the exact UTF-8 repository file contents. Git blob SHA-1 values are separate Git object identifiers and must not be labelled SHA-256. The earlier Phase-A report claiming the V22 artifacts were missing is superseded and incorrect.
 
