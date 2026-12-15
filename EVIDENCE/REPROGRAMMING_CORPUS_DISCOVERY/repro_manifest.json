@@ -1215,5 +1215,50 @@
       "CM80A, ZH96E, ZH98E and ZK03C per-code XML files are absent from this public tree snapshot."
     ],
     "boundary": "Third-party definition metadata only. Preserve contradictions; no OEM identity claim, no CF48D firmware-equivalence promotion, and no calibration semantic transfer."
+  },
+  "nissan_infiniti_family_context": {
+    "date": "2026-12-15",
+    "scope": "Bounded public-catalogue context for VQ35DE 350Z/G35 and VK56DE Armada/QX56 application families; not a broad EPC crawl.",
+    "counts": {
+      "rows": 8,
+      "family_groups": 2,
+      "vehicles": [
+        "Nissan 350Z",
+        "Infiniti G35",
+        "Nissan Armada",
+        "Infiniti QX56"
+      ]
+    },
+    "output": {
+      "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_nissan_infiniti_family_context.tsv",
+      "commit_sha": "d636eea926639ee48e4edd26f4b0563a48af49e7"
+    },
+    "findings": [
+      "2006-2007 350Z catalogue lists 23710-CF48D with CF40A/CF40D service supersessions and application notes distinguishing transmission/date/base model.",
+      "2006 G35 catalogues list separate VQ35DE ECM branches including CM30C sedan 2WD AT, CM32C 4WD, and CM40C coupe AT; other transmission/body branches also exist.",
+      "2005 Armada catalogue lists VK56DE ECM branches including ZC020 and ZC060 for 4WD applications, plus distinct ZH-series branches.",
+      "2004 QX56 catalogue lists VK56DE ECM ZC070 and ZC065 as separate branches; ZC070 supersedes to ZC07A."
+    ],
+    "sources": [
+      "https://parts.nissanusa.com/parts/nissan-engine-control-module-ecm-23710cf48d",
+      "https://parts.infinitiusa.com/v-2006-infiniti-g35--base--3-5l-v6-gas/electrical--powertrain-control?assembly=1",
+      "https://www.infinitipartsdeal.com/parts-list/2006-infiniti-g35-coupe/engine_electrical/engine_control_module.html",
+      "https://www.nissanpartsdeal.com/parts-list/2005-nissan-armada/engine_electrical/engine_control_module.html",
+      "https://www.infinitipartsdeal.com/oem-2004-infiniti-qx56-engine_control_module.html"
+    ],
+    "boundary": "Engine-family context and catalogue fitment only. ECM P/N branches remain distinct; no firmware identity, interchangeability, or calibration transfer is inferred. No ROM/DAT decode was performed."
+  },
+  "mr20_comparison_workflow": {
+    "run_id": 49620856615,
+    "status": "completed",
+    "conclusion": "success",
+    "job": "Decode, fingerprint, diff and build function crosswalk",
+    "steps": {
+      "Run crosswalk regression tests": "success",
+      "Decode and compare the five DATs, EL19A and 1TRKH1HN6": "success",
+      "Validate complete five-DAT input population": "success",
+      "Upload comparison evidence": "success"
+    },
+    "verified_on": "2026-12-15"
   }
 }
