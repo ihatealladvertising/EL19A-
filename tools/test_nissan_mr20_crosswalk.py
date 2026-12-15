@@ -214,9 +214,9 @@ class ModernHitachiEcmCanTests(unittest.TestCase):
         part = b"11FB1D00000"
         true_key = 0x124DCA1B
         false_key = 0x4580CA1B
-        true_sample = b"\\x00\\x00\\xFF\\xFF" + part + b"12345678901"
+        true_sample = b"\x00\x00\xFF\xFF" + part + b"12345678901"
         prefix_collision = (
-            b"\\x00\\x00\\xFF\\xFF" + b"11FB1E0003" + b"11FB1D1" + b"12345"
+            b"\x00\x00\xFF\xFF" + b"11FB1E0003" + b"11FB1D1" + b"12345"
         )
         self.assertEqual(len(true_sample), 26)
         self.assertEqual(len(prefix_collision), 26)
@@ -224,7 +224,7 @@ class ModernHitachiEcmCanTests(unittest.TestCase):
         self.assertNotIn(part, prefix_collision)
 
         frames = [
-            {"address": index * 4, "payload": b"\\x00\\x00\\x00\\x00"}
+            {"address": index * 4, "payload": b"\x00\x00\x00\x00"}
             for index in range(32)
         ]
 
@@ -248,7 +248,7 @@ class ModernHitachiEcmCanTests(unittest.TestCase):
         legacy_scores = {}
         for key, sample in ((true_key, true_sample), (false_key, prefix_collision)):
             score = 100 if part[:6] in sample else 0
-            score += 20 if sample[2:4] == b"\\xFF\\xFF" else 0
+            score += 20 if sample[2:4] == b"\xFF\xFF" else 0
             score += sum(1 for value in sample[4:26] if 0x30 <= value <= 0x5A)
             legacy_scores[key] = score
         self.assertEqual(legacy_scores, {true_key: 142, false_key: 142})
