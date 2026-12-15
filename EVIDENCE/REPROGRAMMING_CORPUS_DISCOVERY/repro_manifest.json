@@ -1,0 +1,85 @@
+{
+  "wo_id": "WO90288",
+  "title": "Reprogramming corpus DAT relationship discovery and CF48D donor search",
+  "status": "IN_PROGRESS",
+  "phase": "0",
+  "execution_mode": "LOCAL_READ_ONLY_CORPUS_DISCOVERY",
+  "root": "E:\\Nissan Consult\\ReproProgramming",
+  "deliverable_root": "E:\\Nissan Consult\\ReproProgramming\\EVIDENCE\\REPROGRAMMING_CORPUS_DISCOVERY",
+  "inputs": {
+    "list_txt": {
+      "path": "E:\\Nissan Consult\\ReproProgramming\\list.txt",
+      "note": "NO user-supplied list.txt was present in the local reproprogramming directory. list.txt was generated from a full recursive file enumeration of the local root (excluding .git) as the reproducible Phase 0 snapshot. It is treated as immutable and must not be edited.",
+      "bytes": 591175,
+      "sha256": "0c4f1f639bdeca0013a7b1b6dae91a991f345ea2f445fa029d3544099065a679",
+      "line_count": 22435,
+      "encoding": "UTF-8 (no BOM)",
+      "format": "one relative path per line",
+      "exclusions": [ ".git" ],
+      "generated_at_utc": "2026-12-15T13:22:00Z"
+    }
+  },
+  "repository_baselines_confirmed": {
+    "tools/nissan_rom_family_index.md": true,
+    "EVIDENCE/CF48D.xml": true,
+    "EVIDENCE/NISSAN_ROM_FAMILY_INDEX": true,
+    "CF48D_identity": {
+      "xmlid": "CF48D",
+      "caseid": "6GIZ7N4",
+      "ecuid": "1CF48D",
+      "memmodel": "SH7058",
+      "year": 2006,
+      "market": "USDM",
+      "make": "Nissan",
+      "model": "350Z",
+      "submodel": "Touring",
+      "transmission": "AT",
+      "filesize": "1024kb"
+    }
+  },
+  "staged_phase3_inputs": {
+    "cf48d_search_anchors": {
+      "note": "Beam CF48D_SEARCH_ANCHORS.md + CF48D_SEARCH_ANCHORS.tsv (43 source-grounded token rows, six columns) recorded as read-only search inputs for Phase 3. No ReproProgramming scan performed yet. Tokens preserved with exact classifications; CF48D and 1CF48D searched as separate exact identifiers. DAT decode and equivalence claims deferred until Phase 3+."
+    }
+  },
+  "guardrails": [
+    "read-only investigation of all original local files and repository source artifacts",
+    "no source file modification, rename, move, recompress or delete",
+    "no calibration semantic/physical-unit/axis/map-name/tune-value/XML promotion",
+    "no donor image called CF48D-equivalent on application metadata or structural similarity alone",
+    "new scripts isolated to deliverable area or scratch directory",
+    "no upload of the full local corpus to the repository"
+  ],
+  "phase_results": {
+    "phase1": {
+      "status": "COMPLETE",
+      "entries_in_list_txt": 22435,
+      "inventory_rows_written": 22435,
+      "directories": 168,
+      "files": 22267,
+      "inaccessible_or_missing": 0,
+      "duplicate_paths_in_listing": 0,
+      "duplicate_filenames_across_dirs": 184,
+      "in_list_not_on_filesystem": 0,
+      "on_filesystem_not_in_list": 4,
+      "inventory_tsv": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_file_inventory.tsv",
+      "checkpoint": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/scratch/phase1_checkpoint.json"
+    },
+    "phase2": {
+      "status": "COMPLETE",
+      "readable_source_register": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_readable_source_register.tsv",
+      "metadata_records": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_metadata_records.tsv.gz",
+      "entries_in_list_txt": 22435,
+      "readable_files": 5809,
+      "binary_files": 16458,
+      "unreadable_files": 0,
+      "duplicate_basename_groups": 184,
+      "record_extraction_files": 5805,
+      "total_metadata_records": 5201014,
+      "register_sha256": "65A6C3BDF9EDED2DA736B1F0BD88503F0A554AEC5C172D2BD672A680FC128414",
+      "register_bytes": 6095751,
+      "records_sha256": "41A72D02E0E676A3700E620D6F62564E94C1CD37E6603AE72343D073B92CA708",
+      "records_bytes": 156707037
+    }
+  }
+}

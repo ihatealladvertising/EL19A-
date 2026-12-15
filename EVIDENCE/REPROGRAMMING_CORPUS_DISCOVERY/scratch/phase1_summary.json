@@ -1,0 +1,21 @@
+{
+ "wo_id": "WO90288",
+ "phase": 1,
+ "list_txt_path": "E:\\Nissan Consult\\ReproProgramming\\list.txt",
+ "list_txt_note": "generated snapshot; no user-supplied list.txt was present",
+ "list_txt_bytes": 591175,
+ "list_txt_sha256": "0c4f1f639bdeca0013a7b1b6dae91a991f345ea2f445fa029d3544099065a679",
+ "list_txt_line_count": 22435,
+ "entries_in_list_txt": 22435,
+ "actual_filesystem_entries": 22439,
+ "inventory_rows_written": 22435,
+ "directories": 168,
+ "files": 22267,
+ "inaccessible_or_missing": 0,
+ "duplicate_paths_in_listing": 0,
+ "duplicate_filenames_across_dirs": 184,
+ "in_list_not_on_filesystem": 0,
+ "on_filesystem_not_in_list": 4,
+ "inventory_tsv": "E:\\Nissan Consult\\ReproProgramming\\EVIDENCE\\REPROGRAMMING_CORPUS_DISCOVERY\\repro_file_inventory.tsv",
+ "checkpoint": "E:\\Nissan Consult\\ReproProgramming\\EVIDENCE\\REPROGRAMMING_CORPUS_DISCOVERY\\scratch\\phase1_checkpoint.json"
+}

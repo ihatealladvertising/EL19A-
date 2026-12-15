@@ -1,0 +1,15 @@
+{
+ "wo_id": "WO90288",
+ "phase": 2,
+ "entries_in_list_txt": 22435,
+ "readable_files": 5809,
+ "binary_files": 16458,
+ "unreadable_files": 0,
+ "duplicate_basename_groups": 184,
+ "record_extraction_files": 5805,
+ "total_metadata_records": 5201014,
+ "register_tsv": "E:\\Nissan Consult\\ReproProgramming\\EVIDENCE\\REPROGRAMMING_CORPUS_DISCOVERY\\repro_readable_source_register.tsv",
+ "records_gz": "E:\\Nissan Consult\\ReproProgramming\\EVIDENCE\\REPROGRAMMING_CORPUS_DISCOVERY\\repro_metadata_records.tsv.gz",
+ "max_read_bytes": 200000000,
+ "record_extract_max_bytes": 50000000
+}
