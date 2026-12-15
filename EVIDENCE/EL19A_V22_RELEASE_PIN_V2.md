@@ -59,14 +59,13 @@ Added:
 
 The fixture uses producer-shaped fields `base`, `base_hex`, `address`, `address_hex`, and `address_space`. It exercises a known root match, axis-only match, absent address, same numeric address in an incompatible address space, and rejection of the obsolete `target_hex`-only schema. Address-space mismatch is never silently coerced into a match.
 
-Five equivalent fixture cases were executed in the analysis harness and passed. The committed repository test file is the reproducible regression test; it still needs to be run in the repository's normal test environment.
+The isolated repository CI workflow `.github/workflows/v22-regression-tests.yml` completed successfully in run [49467772496](https://github.com/ihatealladvertising/EL19A-/actions/runs/49467772496). It regenerated the 758-row inventory and byte-compared it successfully with the committed TSV, then ran both committed test modules: 7 tests passed (2 inventory tests and 5 direct-read join tests).
 
 ## Remaining blockers
 
 1. Original 2,066-candidate source: `UNRECOVERABLE_MISSING_ARTIFACT`; no reconstruction or substitution permitted.
-2. Run the committed regression test in the repository test environment and record its actual result.
-3. Produce the separately scoped available-2,739 reconciliation summary if required by the workstream; do not label it as the 2,066 reconciliation.
-4. Create the required 100-row V2 triage findings artifact if still required by the acceptance checklist.
-5. Convert the four root-level generator scripts to portable CLI tools under `tools/` or formally waive that requirement.
+2. Original 2,066-candidate source remains `UNRECOVERABLE_MISSING_ARTIFACT`; the available 2,739-candidate reconciliation is separate and cannot satisfy it.
+3. The corrected 100-row V2 triage artifacts now exist: `EVIDENCE/EL19A_DIRECT_READ_TRIAGE_SLICE_01_V2.tsv` and `EVIDENCE/EL19A_DIRECT_READ_TRIAGE_SLICE_01_V2_FINDINGS.md`.
+4. Convert the four root-level generator scripts to portable CLI tools under `tools/` or formally waive that requirement. The new inventory/join utilities are portable; this does not satisfy the legacy-script requirement.
 
 No V22 XML, target ROM, V23 calibration output, or WO90278 evidence was modified.
