@@ -312,6 +312,7 @@ class AtomicOutputAndManifestCliTests(unittest.TestCase):
                     "--manifest", str(man_p),
                     "--enhanced-window", "128",
                     "--include-scalars",
+                    "--address-space", "file_offset",
                 ])
             self.assertEqual(rc, 0)
             cat = json.loads(out_p.read_text(encoding="utf-8"))
@@ -319,6 +320,7 @@ class AtomicOutputAndManifestCliTests(unittest.TestCase):
             self.assertEqual(cat["schema"], d2.SCHEMA_CATALOGUE_V1)
             self.assertEqual(len(cat["candidates"]), 1)
             self.assertIn("scalar_candidates", cat)
+            self.assertEqual(cat["scalar_candidates"][0]["address_space"], "file_offset")
             self.assertIn("enhanced_call_comparison", cat)
             self.assertEqual(man["outputs"][0]["sha256"], hashlib.sha256(out_p.read_bytes()).hexdigest())
             self.assertEqual(man["input"]["decoded_rom_sha256"], hashlib.sha256(rom).hexdigest())
