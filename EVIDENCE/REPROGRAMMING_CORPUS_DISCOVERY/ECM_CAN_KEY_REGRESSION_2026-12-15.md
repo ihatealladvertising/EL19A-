@@ -56,8 +56,8 @@ Regression harness publication:
 After the regression gate passed:
 
 - ba9ce0f42f4566d27f36502c994b055b87a211f3 — changed only the scorer condition in tools/sh705x_rom_loader.py from checking part_bytes[:6] in sample to checking part_bytes in sample.
-- b851c345d05ebbd5393e5dcb17d7c7e57b34a161 — added a synthetic collision regression test to tools/test_nissan_mr20_crosswalk.py. It verifies that the legacy six-byte-prefix rule ties the true and false candidates at 142, the full 11-byte rule selects the true candidate, and a no-full-part tie remains ambiguous at score 42.
-- The MR20 cross-generation workflow's crosswalk regression-test step passed on the updated test commit (b851c345…, run 49620856615). The subsequent five-DAT comparison step was still running at this checkpoint.
+- 7dfd28d46a993c0cd3007f9c59bc24a313961bf7 — added a synthetic collision regression test to tools/test_nissan_mr20_crosswalk.py. It verifies that the legacy six-byte-prefix rule ties the true and false candidates at 142, the full 11-byte rule selects the true candidate, and a no-full-part tie remains ambiguous at score 42.
+- The first test run exposed a fixture-only escaping error (the expected 26-byte sample was 38 bytes); b851c345d05ebbd5393e5dcb17d7c7e57b34a161 corrected the byte literals. The MR20 cross-generation workflow's crosswalk regression-test step then passed on the corrected test commit (run 49620856615). The subsequent five-DAT comparison step was still running at this checkpoint.
 - No ROM, LST, A2L, calibration XML, calibration data, or family-index dataset was modified. The Phase 3–5 corpus outputs remain unchanged.
 
 ## 4. Work-order boundary
