@@ -131,7 +131,7 @@ jobs:
           assert target_id in new_full, f"pinned target image {target_id} missing from full geometry set"
 
           audit = [
-              "# WO90312 — Nissan ROM family full-geometry delta audit V1",
+              "# Nissan ROM Family Index — Full Geometry Delta Audit V1",
               "",
               "**Source run:** [49478190655](https://github.com/ihatealladvertising/EL19A-/actions/runs/49478190655)",
               f"**Source commit:** `{base_commit}`",
@@ -180,7 +180,7 @@ jobs:
               "The full scan artifact was generated before this finalization workflow; this workflow validates and publishes that artifact without repeating the 541-image scan.",
           ])
           (Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX")).mkdir(parents=True, exist_ok=True)
-          (Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90312_FULL_GEOMETRY_DELTA_AUDIT_V1.md")).write_text("\n".join(audit) + "\n")
+          (Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/NISSAN_ROM_FAMILY_INDEX_FULL_GEOMETRY_DELTA_AUDIT_V1.md")).write_text("\n".join(audit) + "\n")
 
           gate = Path("CONTROL/INTEGRATION_STATUS.md").read_text()
           match = re.search(r"\*\*Integration gate:\*\*\s*(LOCKED|UNLOCKED)", gate)
@@ -211,5 +211,5 @@ jobs:
         with:
           name: nissan-rom-family-index-finalization
           path: |
-            EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90312_FULL_GEOMETRY_DELTA_AUDIT_V1.md
+            EVIDENCE/NISSAN_ROM_FAMILY_INDEX/NISSAN_ROM_FAMILY_INDEX_FULL_GEOMETRY_DELTA_AUDIT_V1.md
           if-no-files-found: warn
