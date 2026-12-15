@@ -1259,6 +1259,24 @@
       "Validate complete five-DAT input population": "success",
       "Upload comparison evidence": "success"
     },
-    "verified_on": "2026-12-15"
+    "verified_on": "2026-12-15",
+    "artifact": {
+      "id": 16918896511,
+      "name": "mr20-firmware-comparison-b851c345d05ebbd5393e5dcb17d7c7e57b34a161.zip",
+      "sha256": "edb8983b0512b719462deed344b7e822adca049fa75e93ca0b06d85dd7c4641e",
+      "bytes": 35827702,
+      "files": 32,
+      "url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/49620856615/artifacts/16918896511"
+    },
+    "summary": {
+      "images_scanned": 9,
+      "pairwise_comparisons": 36,
+      "bb13d_9ah3e_difference_runs": 4069,
+      "exact_table_payload_geometry_matches": 4338,
+      "structural_function_profile_candidates": 5208,
+      "donor_definition_xml_leads": 2,
+      "complete_five_dat_set": true,
+      "six_function_crosswalk_present": true
+    }
   }
 }
