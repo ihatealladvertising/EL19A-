@@ -63,3 +63,37 @@ After the regression gate passed:
 ## 4. Work-order boundary
 
 WO90288 remains **OPEN**. This follow-up does not start the previously deferred DAT basename/container-SHA reconciliation, the 19 external EPC/catalogue lookups, external loader/reset acquisition, or any broad corpus rerun. The 129 SH7058 donor candidates and 19 child-code XML definitions remain structural/definition leads only. No CF48D equivalence or semantic promotion is made.
+
+
+## 5. Final MR20 / EL19A cross-generation comparison result
+
+The previously running comparison completed successfully on 2026-12-15. GitHub Actions run 49620856615 (run #133), head commit b851c345d05ebbd5393e5dcb17d7c7e57b34a161, conclusion **success**. All 13 unit tests passed, including the full-part-number collision regression. The end-to-end comparison then completed with:
+
+- Five of five expected DAT images decoded; complete five-DAT input population asserted true.
+- Nine firmware images scanned in total; 36 pairwise comparisons.
+- 4,069 BB13D/9AH3E difference runs.
+- 4,338 exact table-payload-plus-geometry matches.
+- 5,208 structural function-profile candidates.
+- Two donor definition XML leads.
+- Six-function crosswalk present and validated.
+
+Image census reported by the workflow:
+
+| Image | Size | CPU | FID | Helpers | Calls | Tables |
+|---|---:|---|---|---:|---:|---:|
+| BB13D | 1 MiB | SH705828N | 2TRKHB4N6 | 37 | 611 | 484 |
+| 9AH3E | 1 MiB | SH705828N | 2TRKHB4N6 | 37 | 611 | 484 |
+| 4ME6B | 1 MiB | SH705828N | 2XHK1Q4DP | 38 | 649 | 511 |
+| 9SA1A | 1 MiB | SH705828N | 5X11MUNN0 | 38 | 651 | 521 |
+| 3HN8A | 1 MiB | SH705828N | 4XH5EYFT3 | 37 | 599 | 480 |
+| EL19A | 1 MiB | SH705822N | 8CMCKRN5 | 34 | 377 | 293 |
+| 1TRKH1HN6 | 2 MiB | SH705828N | 1TRKH1HN6 | 37 | 603 | 483 |
+| 14ME6B_20180703 | 1 MiB | SH705828N | 2XHK1Q4DP | 38 | 649 | 511 |
+| 14ME6B_20180802 | 1 MiB | SH705828N | 2XHK1Q4DP | 38 | 649 | 511 |
+
+Artifact: ID 16918896511, 32 files, 35,827,702 bytes; uploaded ZIP SHA-256 edb8983b0512b719462deed344b7e822adca049fa75e93ca0b06d85dd7c4641e. The workflow's successful final steps verified the five-DAT population and six-function crosswalk before uploading the comparison evidence.
+
+Interpretation boundary: the 4,338 payload/geometry matches and 5,208 structural profiles are candidate/match counts produced by the comparison tooling, not proof that all candidates are homologous functions or that any cross-generation calibration semantics transfer. The two XML leads remain leads, not approved definition imports.
+
+Workflow: https://github.com/ihatealladvertising/EL19A-/actions/runs/49620856615
+Artifact: https://github.com/ihatealladvertising/EL19A-/actions/runs/49620856615/artifacts/16918896511
