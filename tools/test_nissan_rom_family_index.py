@@ -562,6 +562,40 @@ class FullGeometryObjectExportTests(unittest.TestCase):
             self.assertIn("payload_sha256", rows[0])
 
 
+    def test_full_geometry_export_normalizes_image_id_whitespace(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            sha = "a" * 64
+            profile = {
+                "decoded_rom_sha256": sha,
+                "fid_values": ["8CMCKRN5"],
+                "cpu_tags": ["SH7058"],
+                "rom_size_bytes": 1048576,
+                "source_paths": ["target.bin"],
+            }
+            row = {
+                "address": 0x1000, "end_exclusive": 0x1004, "byte_length": 4,
+                "kind": "3D_AXIS", "element_type": "uint8",
+                "element_width_bytes": 1, "byte_order": "byte",
+                "dim1": 4, "dim2": 1, "payload_sha256": "c" * 64,
+                "source": "target_register", "source_path": "target.bin",
+            }
+            observations = [
+                ("ROMIMG:" + sha[:16], profile, row),
+                (" ROMIMG:" + sha[:16] + " ", profile, dict(row, address=0x1100)),
+            ]
+            out = root / "normalized.tsv.gz"
+            summary = idx.write_full_geometry_objects(
+                out, observations, {" ROMIMG:" + sha[:16] + ": ": "CANDIDATE_FAMILY:T"}
+            )
+            self.assertEqual(summary["unique_images"], 1)
+            with gzip.open(out, "rt", encoding="utf-8", newline="") as stream:
+                rows = list(csv.DictReader(stream, delimiter="\\t"))
+            self.assertEqual({r["image_id"] for r in rows}, {"ROMIMG:" + sha[:16]})
+            self.assertTrue(all(r["candidate_component_id"] == "CANDIDATE_FAMILY:T" for r in rows))
+
+
+
 def _lineage_profile(role="lineage_candidate", cohort="SYNTH", functions=None,
                      helper_sigs=None, opcode=None, branch=None, call_degree=None):
     functions = functions or []
