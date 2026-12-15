@@ -1,4 +1,4 @@
-# JD80–JD87 MR20DE non-ASCD application-variant comparison (WO90293)
+# JD80–JD87 MR20DE non-ASCD application-variant comparison (WO90313)
 
 **Date:** 2026-12-15  
 **Scope:** Read-only decode, identity verification, and full-image byte/factor comparison of all eight SH705520N images.  
@@ -98,7 +98,7 @@ The dominant MT/CVT class accounts for 3,039 of 3,095 differing bytes (98.19%). 
 
 ## 6. Recommended next operation
 
-Run matched A1/A2 cross-cohort comparisons (JD60↔JD80, JD61↔JD81, ... JD67↔JD87) to isolate the ASCD-present versus ASCD-absent delta while holding transmission, drivetrain, and VDC constant. First compare full images and verify exact decoded hashes; then classify differences into data, identifiers, checksums, and any code changes. This is the highest-value follow-on because the two cohorts have the same FID/CPU and exactly matching within-cohort factor-difference matrices.
+Run matched A1/A2 cross-cohort comparisons (JD60↔JD80, JD61↔JD81, ... JD67↔JD87) to isolate the ASCD-present versus ASCD-absent delta while holding MT/CVT, drivetrain, and VDC constant. First compare full images and verify exact decoded hashes; then classify differences into data, identifiers, checksums, and any code changes. This is the highest-value follow-on because the two cohorts have the same FID/CPU and exactly matching within-cohort factor-difference matrices.
 
 ## Sources and artifacts
 
