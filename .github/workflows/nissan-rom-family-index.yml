@@ -22,7 +22,6 @@ on:
       - "tools/el19a_release2_triage.py"
       - "tools/test_el19a_release2_triage.py"
       - "tools/nissan_rom_family_index.md"
-      - ".github/workflows/nissan-rom-family-index.yml"
       - "EVIDENCE/rr roms/**"
       - "EVIDENCE/CF48D.xml"
       - "EVIDENCE/NissanDefinitions-master.zip"
