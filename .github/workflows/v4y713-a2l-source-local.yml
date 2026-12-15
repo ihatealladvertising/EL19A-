@@ -65,13 +65,13 @@ jobs:
           assert m["counts"]["m4r_description_candidates"] >= 0
           with gzip.open(out / "v4y713_axis_descriptor_catalogue_v1.tsv.gz", "rt", encoding="utf-8", newline="") as stream:
               import csv
-              axes = list(csv.DictReader(stream, delimiter="\t"))
+              axes = list(csv.DictReader(stream, delimiter=chr(9)))
           fixed = [x for x in axes if x["axis_attribute"] == "FIX_AXIS"]
           assert len(fixed) == 327
           assert all(x["fixed_axis_mode"] == "FIX_AXIS_PAR_DIST" for x in fixed)
           assert all(x["fixed_axis_count_matches_max_points"] == "True" for x in fixed)
           with gzip.open(out / "v4y713_m4r_el19a_target_candidate_bridge_v1.tsv.gz", "rt", encoding="utf-8", newline="") as stream:
-              bridge = list(csv.DictReader(stream, delimiter="\t"))
+              bridge = list(csv.DictReader(stream, delimiter=chr(9)))
           assert bridge and all(x["is_target_proof"] == "False" for x in bridge)
           for name, meta in m["outputs"].items():
               raw = (out / name).read_bytes()
@@ -81,6 +81,7 @@ jobs:
           print(json.dumps(m["counts"], indent=2, sort_keys=True))
           PY
       - name: Upload complete V4Y713 source-local evidence
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: v4y713-fcc-a2l-source-local
