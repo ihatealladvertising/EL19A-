@@ -70,11 +70,13 @@ class SweepNissanRenaultCorpusTest(unittest.TestCase):
             output_by_name[lead_name]["sha256"],
             hashlib.sha256(lead_path.read_bytes()).hexdigest(),
         )
-    def test_541rom_320xml_and_1tv1b_transitive_joins(self) -> None:
+    def test_541rom_baseline_plus_q1ja93a_320xml_and_1tv1b_transitive_joins(self) -> None:
         m = self.summary["meta_541"]
-        self.assertEqual(m["total_541_rows"], 155559)
-        self.assertEqual(m["external_fids_541"], 115)
-        self.assertEqual(m["external_sh7058_fids_541"], 51)
+        # The refreshed full-geometry index retains the 541-profile baseline
+        # and adds Q1_JA93A (FID 7TRKEEJNU2), contributing 329 table rows.
+        self.assertEqual(m["total_541_rows"], 155888)
+        self.assertEqual(m["external_fids_541"], 116)
+        self.assertEqual(m["external_sh7058_fids_541"], 52)
         self.assertGreaterEqual(m["total_xml_docs_scanned"], 320)
         self.assertEqual(m["linked_external_xml_docs"], 75)
         self.assertEqual(m["external_xml_labeled_hash_keys"], 206)
