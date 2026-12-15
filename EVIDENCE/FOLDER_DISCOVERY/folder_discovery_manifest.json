@@ -1,0 +1,98 @@
+{
+  "scan_root": "E:\\renault nissan",
+  "scan_timestamp_utc": "2026-12-15T18:47:48.126142+00:00",
+  "repository": "https://github.com/ihatealladvertising/EL19A-.git",
+  "repository_branch": "main",
+  "repository_commit": "4353628f986dfdf709edac30953f7b1c314c4987",
+  "repository_tracked_files": 5734,
+  "mounted_drives": [
+    {
+      "DeviceID": "C:",
+      "DriveType": 3,
+      "VolumeName": "",
+      "Size": 1022976987136,
+      "FreeSpace": 105314148352,
+      "ProviderName": null
+    },
+    {
+      "DeviceID": "E:",
+      "DriveType": 3,
+      "VolumeName": "New Volume",
+      "Size": 2000396742656,
+      "FreeSpace": 35355312128,
+      "ProviderName": null
+    }
+  ],
+  "mounted_drives_note": "No removable or network drive was mounted; only fixed local drives were available.",
+  "local_files_scanned": 149,
+  "local_directories_with_technical_material": 57,
+  "local_archive_files_inspected": 37,
+  "repository_archive_files_inspected": 227,
+  "archive_member_rows_total": 1210,
+  "archive_member_rows_repo": 995,
+  "archive_member_rows_local": 215,
+  "local_file_comparison_counts": {
+    "NEW_FILE": 137,
+    "EXACT_REPOSITORY_DUPLICATE": 12
+  },
+  "folder_class_counts": {
+    "FOLDER_CONTAINS_NEW_ROM_OR_EVIDENCE": 55,
+    "FOLDER_CONTAINS_REPOSITORY_FILES": 2
+  },
+  "missed_class_counts": {
+    "MIXED_KNOWN_AND_NEW": 2,
+    "MISSED_FOLDER_NEVER_SEEN": 50,
+    "REPRESENTED_BY_EXISTING_FILES": 2,
+    "MISSED_FAMILY_KNOWN_TEXT_ONLY": 3
+  },
+  "relationship_type_counts": {
+    "exact_duplicate": 2,
+    "firmware_format_companion": 12,
+    "calibration_definition_companion": 95,
+    "related_ecu_family": 15
+  },
+  "priority_rows": 340,
+  "scan_errors": [],
+  "exclusions_and_limits": [
+    "Only the user-provided root E:\\renault nissan was scanned in this pass.",
+    "No removable or network drive was mounted.",
+    "RAR/7z member extraction used Windows tar; unsupported filters were marked incomplete, not silently accepted.",
+    "Member hashing capped at 100 MB; nested archive inspection capped at 40 MB and depth 2.",
+    ".bz2/.xz containers recorded but not decompressed.",
+    "No source files copied or modified; no ROMs, A2Ls, archives, or IDA databases committed."
+  ],
+  "output_files": {
+    "archive_member_inventory.tsv": {
+      "size_bytes": 476430,
+      "sha256": "3be12c71444912ea66ab1898c5b1897d17eacb59ab0520306f25b1bd1bb6627c"
+    },
+    "FOLDER_DISCOVERY_REPORT.md": {
+      "size_bytes": 8352,
+      "sha256": "c7da32d963fcea8ff3e52b434a5adfb76fcbad66bc90c26892873016c47c01cb"
+    },
+    "folder_inventory.tsv": {
+      "size_bytes": 12233,
+      "sha256": "07bcbab9ae053c9a35cad114acaada7923c9a46317d93ce389d070bb6e6972d8"
+    },
+    "missed_folder_report.tsv": {
+      "size_bytes": 12233,
+      "sha256": "07bcbab9ae053c9a35cad114acaada7923c9a46317d93ce389d070bb6e6972d8"
+    },
+    "priority_shortlist.tsv": {
+      "size_bytes": 18381,
+      "sha256": "5478238631844a06490864bc45e659710024f1bf4fbf3465167e8c8339f9dd9a"
+    },
+    "relationship_candidates.tsv": {
+      "size_bytes": 42134,
+      "sha256": "d2e92fc76686b0a5fe4254881c5bdcf9b590041b3e3b5e3c1714b72f2f84f117"
+    },
+    "repository_file_baseline_live.tsv": {
+      "size_bytes": 1277265,
+      "sha256": "e704124934e5bb4a1afdd8f126f4c50ff6b73b13a98199b21eb5f9ab8c170b6d"
+    },
+    "rom_identity_index.tsv": {
+      "size_bytes": 174197,
+      "sha256": "5e942c78c6c18e61c6b7d29e6b917de2c149a107d485e72f66ad7f0be54b0d21"
+    }
+  }
+}
