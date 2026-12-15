@@ -24,6 +24,7 @@ SOURCE_KEY = "V4Y713-FCC"
 SOURCE_PATH = "upload/4y713/64601000_m3.a2l"
 M4R_JSONL = "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_v1.jsonl.gz"
 M4R_TARGET_JOIN = "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_target_join_v1.tsv.gz"
+M4R_AXIS_CATALOGUE = "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_axis_catalogue_v1.tsv.gz"
 EXPECTED_GIT_BLOB = "10c31082eb13e9582fd80f4a34f3ea39c6b49efb"
 
 
@@ -194,7 +195,7 @@ def load_m4r_symbols(path: Path) -> list[dict]:
     return rows
 
 
-def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, out_dir: Path) -> dict:
+def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, m4r_axis_path: Path, out_dir: Path) -> dict:
     raw = a2l_path.read_bytes()
     source_sha = sha256(raw)
     blob_sha = git_blob_sha1(raw)
@@ -362,6 +363,72 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, out_dir: Path) -> d
     tsv_gzip(rpm_path, rpm_axes, axis_fields)
     tsv_gzip(coolant_path, coolant_axes, axis_fields)
 
+    m4r_axis_rows = []
+    with gzip.open(m4r_axis_path, "rt", encoding="utf-8", newline="") as stream:
+        m4r_axis_rows = list(csv.DictReader(stream, delimiter=chr(9)))
+    def norm_unit(unit):
+        u = (unit or "").strip().lower()
+        if u in ("℃", "°c", "degc"):
+            return "celsius"
+        if u in ("rpm", "r/min"):
+            return "rpm"
+        return re.sub(r"\\s+", "", u)
+    exact_axis_rows = []
+    fixed_with_values = [x for x in axis_catalogue if x.get("axis_attribute") == "FIX_AXIS" and x.get("fixed_axis_physical_values")]
+    for vaxis in fixed_with_values:
+        vvalues = json.loads(vaxis["fixed_axis_physical_values"])
+        vunit = norm_unit(vaxis.get("unit"))
+        vcount = int(vaxis.get("max_points") or 0)
+        if not vunit or not vvalues:
+            continue
+        for maxis in m4r_axis_rows:
+            if norm_unit(maxis.get("conversion_unit")) != vunit:
+                continue
+            if int(maxis.get("max_points") or 0) != vcount:
+                continue
+            try:
+                mvalues = json.loads(maxis.get("physical_values") or "null")
+            except json.JSONDecodeError:
+                continue
+            if not mvalues or len(mvalues) != len(vvalues):
+                continue
+            if all(abs(float(a) - float(b)) <= 1e-6 for a, b in zip(vvalues, mvalues)):
+                exact_axis_rows.append({
+                    "v4y713_characteristic": vaxis["characteristic_name"],
+                    "v4y713_characteristic_address": vaxis["characteristic_address"],
+                    "v4y713_axis_index": vaxis["axis_index"],
+                    "v4y713_axis_unit": vaxis["unit"],
+                    "v4y713_axis_compu_method": vaxis["compu_method"],
+                    "v4y713_axis_raw_values": vaxis["fixed_axis_raw_values"],
+                    "v4y713_axis_physical_values": vaxis["fixed_axis_physical_values"],
+                    "v4y713_axis_formula": vaxis["raw_to_physical_formula"],
+                    "v4y713_axis_input_quantity": vaxis["input_quantity"],
+                    "m4r_source": maxis.get("source_key"),
+                    "m4r_axis_name": maxis.get("axis_name"),
+                    "m4r_axis_description": maxis.get("axis_description"),
+                    "m4r_axis_address": maxis.get("axis_address"),
+                    "m4r_axis_unit": maxis.get("conversion_unit"),
+                    "m4r_axis_compu_method": maxis.get("conversion_method"),
+                    "m4r_axis_input_quantity": maxis.get("input_quantity"),
+                    "m4r_axis_physical_values": maxis.get("physical_values"),
+                    "m4r_characteristic_references": maxis.get("characteristic_references"),
+                    "m4r_input_measurement_match_status": maxis.get("input_measurement_match_status"),
+                    "m4r_conversion_disposition": maxis.get("conversion_disposition"),
+                    "match_class": "EXACT_PHYSICAL_VECTOR_AND_UNIT_AND_POINT_COUNT",
+                    "m4r_variant_independence": "M4R-746_AND_M4R-712_ARE_CORRELATED_VARIANTS",
+                    "is_target_proof": False,
+                })
+    exact_axis_path = out_dir / "v4y713_m4r_exact_physical_axis_crosswalk_v1.tsv.gz"
+    exact_axis_fields = ["v4y713_characteristic", "v4y713_characteristic_address", "v4y713_axis_index",
+                         "v4y713_axis_unit", "v4y713_axis_compu_method", "v4y713_axis_raw_values",
+                         "v4y713_axis_physical_values", "v4y713_axis_formula", "v4y713_axis_input_quantity",
+                         "m4r_source", "m4r_axis_name", "m4r_axis_description", "m4r_axis_address",
+                         "m4r_axis_unit", "m4r_axis_compu_method", "m4r_axis_input_quantity",
+                         "m4r_axis_physical_values", "m4r_characteristic_references",
+                         "m4r_input_measurement_match_status", "m4r_conversion_disposition",
+                         "match_class", "m4r_variant_independence", "is_target_proof"]
+    tsv_gzip(exact_axis_path, exact_axis_rows, exact_axis_fields)
+
     m4r_target_rows = []
     with gzip.open(m4r_join_path, "rt", encoding="utf-8", newline="") as stream:
         m4r_target_rows = list(csv.DictReader(stream, delimiter="\t"))
@@ -432,7 +499,7 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, out_dir: Path) -> d
             "fixed_axis_rpm_vectors": len(rpm_axes),
             "fixed_axis_coolant_temperature_vectors": len(coolant_axes),
             "fixed_axis_vectors_point_count_mismatch": sum(x.get("fixed_axis_count_matches_max_points") is False for x in axis_catalogue),
-            "m4r_target_join_rows_reused": len(m4r_target_rows),
+            "m4r_axis_catalogue_rows_reused": len(m4r_axis_rows),\n            "v4y713_m4r_exact_physical_axis_matches": len(exact_axis_rows),\n            "v4y713_m4r_exact_physical_axis_v4y713_symbols": len({x["v4y713_characteristic"] for x in exact_axis_rows}),\n            "v4y713_m4r_exact_physical_axis_m4r_axis_names": len({x["m4r_axis_name"] for x in exact_axis_rows}),\n            "m4r_target_join_rows_reused": len(m4r_target_rows),
             "transitive_m4r_el19a_bridge_rows": len(bridge_rows),
             "transitive_bridge_v4y713_symbols": len({x["v4y713_name"] for x in bridge_rows}),
             "transitive_bridge_el19a_addresses": len({x["el19a_target_address"] for x in bridge_rows}),
@@ -457,7 +524,7 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, out_dir: Path) -> d
         },
         "outputs": {}
     }
-    for p in (rel_path, exact_path, desc_path, axis_path, rpm_path, coolant_path, bridge_path):
+    for p in (rel_path, exact_path, desc_path, axis_path, rpm_path, coolant_path, exact_axis_path, bridge_path):
         b = p.read_bytes()
         manifest["outputs"][p.name] = {"bytes": len(b), "sha256": sha256(b)}
     manifest_path = out_dir / "v4y713_a2l_manifest_v1.json"
@@ -470,9 +537,10 @@ def main() -> None:
     ap.add_argument("--a2l", type=Path, default=Path(SOURCE_PATH))
     ap.add_argument("--m4r-jsonl", type=Path, default=Path(M4R_JSONL))
     ap.add_argument("--m4r-target-join", type=Path, default=Path(M4R_TARGET_JOIN))
+    ap.add_argument("--m4r-axis-catalogue", type=Path, default=Path(M4R_AXIS_CATALOGUE))
     ap.add_argument("--out-dir", type=Path, default=Path("EVIDENCE/V4Y713_DONOR_INGEST"))
     args = ap.parse_args()
-    result = run(args.a2l, args.m4r_jsonl, args.m4r_target_join, args.out_dir)
+    result = run(args.a2l, args.m4r_jsonl, args.m4r_target_join, args.m4r_axis_catalogue, args.out_dir)
     print(json.dumps(result, indent=2, sort_keys=True))
 
 
