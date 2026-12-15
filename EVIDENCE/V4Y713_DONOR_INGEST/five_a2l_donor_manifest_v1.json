@@ -1,0 +1,152 @@
+{
+  "schema": "nissan-five-a2l-donor-corpus-v1",
+  "generated_date": "2026-12-15",
+  "target": {
+    "name": "EL19A",
+    "rom": "VERSA f501.bin",
+    "fid": "8CMCKRN5",
+    "rule": "All donor evidence remains is_target_proof=false; no semantic transfer is authorized without target-side reader/writer and bounds corroboration."
+  },
+  "logical_source_count": 5,
+  "sources": [
+    {
+      "source_key": "M4R-746",
+      "path": "EVIDENCE/renault new/m4r/RD9A0200_INV.A2L",
+      "identity": {
+        "sha256": "bc75cb58146b52508ddad08726b5007975713df193877a338553af391ce3833d",
+        "project": "RD8",
+        "asap2_version": "1.41",
+        "processor_identity": null
+      },
+      "family_role": "MR20DE/M4R-family functional reference",
+      "compatibility_partition": "CROSS_ARCH_DONOR",
+      "sh705x_compatible": false,
+      "independence_group": "M4R-RD8-RELATED-VARIANTS",
+      "existing_relational_evidence": [
+        "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_v1.jsonl.gz",
+        "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_axis_catalogue_v1.tsv.gz",
+        "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/EL19A_M4R_AXIS_CROSSWALK_V1.md"
+      ],
+      "calibration_association": "Existing M4R-746 calibration is already incorporated in the source-scoped relational and axis exports."
+    },
+    {
+      "source_key": "M4R-712",
+      "path": "EVIDENCE/renault new/m4r/m4r_2/RD96C000_INV.A2L",
+      "identity": {
+        "sha256": "46d3b72236c23df8b49da74d399d0c75e52abb7f9c4ae57e66d4073262dedb8c",
+        "project": "RD8",
+        "asap2_version": "1.41",
+        "processor_identity": null
+      },
+      "family_role": "Related MR20DE/M4R-family functional reference variant",
+      "compatibility_partition": "CROSS_ARCH_DONOR",
+      "sh705x_compatible": false,
+      "independence_group": "M4R-RD8-RELATED-VARIANTS",
+      "existing_relational_evidence": [
+        "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_v1.jsonl.gz",
+        "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_axis_catalogue_v1.tsv.gz",
+        "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/EL19A_M4R_AXIS_CROSSWALK_V1.md"
+      ],
+      "calibration_association": "Existing M4R-712 calibration is already incorporated in the source-scoped relational and axis exports."
+    },
+    {
+      "source_key": "JUKE-RFCC",
+      "path": "EVIDENCE/RFCC_2XHK19BDF1.a2l",
+      "identity": {
+        "git_blob_sha1": "b99e142f781c9e6d7982a439609172a069a9a2d8",
+        "declared_version": "0KHDCFDZ7",
+        "processor_identity": "SH7058RFCC NO EXTERNAL ROM"
+      },
+      "family_role": "Nissan-native SH7058RFCC structural and functional donor",
+      "compatibility_partition": "SH7058RFCC",
+      "sh705x_compatible": true,
+      "not_interchangeable_with": ["SH7058FCC"],
+      "existing_relational_evidence": [
+        "EVIDENCE/JUKE_9APCTDEM06_A2L_CALIBRATION_PAYLOADS_2026-11-27.tsv",
+        "EVIDENCE/JUKE_9APCTDEM06_A2L_SCALARS_AND_AXES_2026-11-27.tsv"
+      ],
+      "ols_embedded_rom_sha256": "4bcde3a7cab646917509beea312aa15eedfb23a59e1e5c43526eae9b0fa3fba0",
+      "calibration_association": "Historical Juke OLS embedded ROM identity matches the already analyzed Juke donor payload; do not repeat extraction without a specific missing relation."
+    },
+    {
+      "source_key": "V6-RFCC",
+      "path": "EVIDENCE/64811000p2_m.a2l",
+      "identity": {
+        "git_blob_sha1": "017f82c337667ead4780eb24316eae5420d88d54",
+        "declared_version": "7V4YHZEB2",
+        "processor_identity": "SH7058RFCC NO EXTERNAL ROM"
+      },
+      "family_role": "Nissan-native SH7058RFCC structural and functional donor",
+      "compatibility_partition": "SH7058RFCC",
+      "sh705x_compatible": true,
+      "not_interchangeable_with": ["SH7058FCC"],
+      "existing_relational_evidence": [
+        "EVIDENCE/SH7058_CONTEXT_GRAPH_STAGE4_V6_A2L_SOURCE_LOCAL_V1.md",
+        "EVIDENCE/V6_FIRST_CLASS_DONOR_2026-11-27/"
+      ],
+      "upload_aliases": [
+        {
+          "path": "upload/4y713/64811000p2_m.a2l",
+          "disposition": "EXACT_DUPLICATE_NOT_A_SIXTH_SOURCE"
+        }
+      ],
+      "calibration_association": {
+        "version": "7V4YHZEB2",
+        "images": [
+          "upload/4y713/64810223F121200000.s19",
+          "upload/4y713/64810223F121200000.hex",
+          "upload/4y713/BM64810223F12120_PT4.s19",
+          "upload/4y713/BM64810223F12120_PT53.s19"
+        ],
+        "hex_representation": "Exact partial-address representation of S19 over 0x000400-0x0FFFFF; S19 alone supplies 0x000000-0x0003FF.",
+        "not_paired_with": "V4Y713-FCC"
+      }
+    },
+    {
+      "source_key": "V4Y713-FCC",
+      "path": "upload/4y713/64601000_m3.a2l",
+      "identity": {
+        "sha256": "47adaa711dc1404bb868243f3367f78f82b2fc48e13e43d316294cdcabc3118b",
+        "git_blob_sha1": "10c31082eb13e9582fd80f4a34f3ea39c6b49efb",
+        "project": "TK_X91_EUR_VC",
+        "declared_version": "7V4Y9VE9",
+        "processor_identity": "SH7058FCC NO EXTERNAL ROM",
+        "byte_order": "MSB_FIRST"
+      },
+      "family_role": "New Nissan SH7058FCC sibling donor",
+      "compatibility_partition": "SH7058FCC",
+      "sh705x_compatible": true,
+      "not_interchangeable_with": ["SH7058RFCC"],
+      "source_local_relational_evidence": [
+        "EVIDENCE/V4Y713_DONOR_INGEST/v4y713_a2l_manifest_v1.json",
+        "EVIDENCE/V4Y713_DONOR_INGEST/v4y713_a2l_relational_v1.jsonl.gz",
+        "EVIDENCE/V4Y713_DONOR_INGEST/v4y713_axis_descriptor_catalogue_v1.tsv.gz",
+        "EVIDENCE/V4Y713_DONOR_INGEST/v4y713_rpm_fixed_axis_catalogue_v1.tsv.gz",
+        "EVIDENCE/V4Y713_DONOR_INGEST/v4y713_coolant_fixed_axis_catalogue_v1.tsv.gz",
+        "EVIDENCE/V4Y713_DONOR_INGEST/v4y713_m4r_exact_physical_axis_crosswalk_v1.tsv.gz",
+        "EVIDENCE/V4Y713_DONOR_INGEST/v4y713_m4r_description_candidates_v1.tsv.gz",
+        "EVIDENCE/V4Y713_DONOR_INGEST/v4y713_m4r_el19a_target_candidate_bridge_v1.tsv.gz"
+      ],
+      "calibration_pairing_status": "UNPAIRED",
+      "target_pairing_status": "UNPAIRED"
+    }
+  ],
+  "compatibility_rules": [
+    "M4R-746 and M4R-712 are related variants and count as one correlated functional donor family, not independent confirmations.",
+    "JUKE-RFCC and V6-RFCC are SH7058RFCC sources and are not interchangeable with SH7058FCC.",
+    "V4Y713-FCC is SH7058FCC and remains separate from the RFCC group despite common Nissan symbol vocabulary.",
+    "M4R sources remain cross-architecture donors with sh705x_compatible=false.",
+    "Exact names, descriptions, conversion methods, vector shapes, and physical axis matches are candidate evidence only; EL19A target-side code remains authoritative."
+  ],
+  "s19_hex_association": {
+    "embedded_version": "7V4YHZEB2",
+    "matches_source_key": "V6-RFCC",
+    "does_not_match_source_key": "V4Y713-FCC",
+    "v4y713_version": "7V4Y9VE9"
+  },
+  "evidence_boundary": {
+    "all_donors_is_target_proof": false,
+    "no_el19a_xml_semantic_promotion": true,
+    "source_files_read_only": true
+  }
+}
