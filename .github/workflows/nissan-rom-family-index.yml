@@ -13,6 +13,7 @@ on:
       - "tools/nissan_sh705x_workbench.py"
       - "tools/romraider_ref_index.py"
       - "tools/sh705x_rom_loader.py"
+      - "tools/sh705x_discovery_v2.py"
       - "tools/sh7058_cross_rom_scanner.py"
       - "tools/test_nissan_rom_family_index.py"
       - "tools/test_romraider_ref_index.py"
