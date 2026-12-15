@@ -34,7 +34,7 @@ TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-from sh705x_rom_loader import load_any_rom  # noqa: E402
+from nissan_sh705x_workbench import load_any_rom  # noqa: E402
 from sh7058_cross_rom_scanner import (  # noqa: E402
     HelperSpec,
     _address_hex,
@@ -117,8 +117,6 @@ def to_per_address_catalogue(
     processor_profile: str = "SH7058",
     donor_leads: Optional[List[dict]] = None,
     optional_indices: Optional[Dict[str, Optional[dict]]] = None,
-    direct_reader_discovery: Optional[dict] = None,
-    audited_direct_reader_evidence: Optional[dict] = None,
 ) -> dict:
     """
     Transform `sh7058_cross_rom_scanner.build_scan_export()` output into a lossless,
@@ -129,9 +127,6 @@ def to_per_address_catalogue(
     - Preserves overlapping non-identical spans separately.
     - Keeps `address_space` explicit (`file_offset` | `rom_ea` | `ram_ea`).
     - Strictly segregates donor leads from target facts.
-    - Keeps direct-reader candidates separate while linking shared address starts and
-      explicitly verified extent overlaps in a unified address/object index.
-    - Rejects direct-reader scans or audited evidence pinned to another decoded ROM.
     """
     if address_space not in VALID_ADDRESS_SPACES:
         raise ValueError(f"Unsupported address_space {address_space!r}; expected one of {VALID_ADDRESS_SPACES}")
@@ -171,22 +166,12 @@ def to_per_address_catalogue(
                 "sha256": asha,
                 "consumer_tables": [],
             }
-        if variant.get("address_alias"):
-            axis_registry[key]["address_alias"] = dict(variant["address_alias"])
         return axis_registry[key]["axis_id"]
 
     for call in sorted_raw_calls:
         tbl = call.get("table")
-        call_id_suffix = call.get("call_event_id") or _address_hex(call["call_pc"])
         obs = {
-            "call_id": f"call:{artifact_id}#{call_id_suffix}",
-            "call_event_id": call.get("call_event_id"),
-            "call_event_source": call.get("call_event_source"),
-            "cfg_function_start": call.get("cfg_function_start"),
-            "cfg_branch_path": list(call.get("cfg_branch_path", [])),
-            "cfg_argument_state": dict(call.get("cfg_argument_state", {})),
-            "cfg_truncation_status": call.get("cfg_truncation_status"),
-            "cfg_states_explored": call.get("cfg_states_explored"),
+            "call_id": f"call:{artifact_id}#0x{call['call_pc']:05X}",
             "call_pc": call["call_pc"],
             "call_pc_hex": call.get("call_pc_hex") or _address_hex(call["call_pc"]),
             "call_form": call.get("call_form"),
@@ -219,8 +204,6 @@ def to_per_address_catalogue(
             "argument_evidence_limits": list(call.get("argument_evidence_limits", [])),
             "instruction_context": call.get("instruction_context"),
         }
-        if call.get("address_aliases"):
-            obs["address_aliases"] = dict(call["address_aliases"])
         observations.append(obs)
         if tbl is not None:
             calls_by_table[tbl].append(obs)
@@ -274,7 +257,7 @@ def to_per_address_catalogue(
                     spans.append(ts)
 
         cand_id = f"cand:{artifact_id}#{processor_profile}:{address_space}:0x{base:05X}"
-        candidate_row = {
+        candidates.append({
             "candidate_id": cand_id,
             "identity_key": {
                 "decoded_rom_sha256": decoded_sha,
@@ -285,6 +268,8 @@ def to_per_address_catalogue(
             "artifact_id": artifact_id,
             "base": base,
             "base_hex": _address_hex(base),
+            "address": base,
+            "address_hex": _address_hex(base),
             "address_space": address_space,
             "ea": base if address_space == "rom_ea" else None,
             "file_offset": base if address_space == "file_offset" else None,
@@ -302,10 +287,7 @@ def to_per_address_catalogue(
             "resolution_statuses": sorted({o["resolution_status"] for o in obs_for_base if o.get("resolution_status")}),
             "evidence_class": "target",
             "donor_hypotheses_count": 0,  # kept separate in `leads[]`
-        }
-        if tbl_row.get("address_aliases"):
-            candidate_row["address_aliases"] = list(tbl_row["address_aliases"])
-        candidates.append(candidate_row)
+        })
 
     # Normalize shared axes list deterministically
     axes_list: List[dict] = []
@@ -348,189 +330,6 @@ def to_per_address_catalogue(
     for c in candidates:
         c["donor_hypotheses_count"] = lead_counts.get(c["base"], 0)
 
-
-    # Direct-reader observations remain a distinct discovery class. The catalogue
-    # address space is a coordinate label for this decoded image; live direct-read
-    # candidates do not become calibrated objects or acquire proven extents here.
-    direct_reader_candidates: List[dict] = []
-    direct_reader_observations: List[dict] = []
-    direct_reader_coverage = None
-    if direct_reader_discovery is not None:
-        direct_sha = str(direct_reader_discovery.get("decoded_rom_sha256") or "")
-        if decoded_sha and direct_sha != decoded_sha:
-            raise ValueError("direct-reader discovery decoded ROM SHA-256 does not match helper scan input")
-        direct_reader_coverage = dict(direct_reader_discovery.get("coverage") or {})
-        for row in sorted(
-            direct_reader_discovery.get("candidates") or [],
-            key=lambda item: (
-                item.get("object_base") if isinstance(item.get("object_base"), int) else -1,
-                item.get("element_width_bytes") or 0,
-                item.get("candidate_id") or "",
-            ),
-        ):
-            item = dict(row)
-            item["candidate_kind"] = "DIRECT_ROM_READ"
-            item["catalogue_address_space"] = address_space
-            item["address_space_basis"] = (
-                "decoded image coordinate only; ROM-EA/file-offset normalization "
-                "is a separate per-ROM layout claim"
-            )
-            item["decoded_rom_sha256"] = decoded_sha
-            item["is_target_proof"] = False
-            direct_reader_candidates.append(item)
-        for row in direct_reader_discovery.get("observations") or []:
-            item = dict(row)
-            item["catalogue_address_space"] = address_space
-            item["decoded_rom_sha256"] = decoded_sha
-            item["is_target_proof"] = False
-            direct_reader_observations.append(item)
-
-    audited_reader_evidence = None
-    audited_reader_objects: List[dict] = []
-    audited_reader_paths: List[dict] = []
-    if audited_direct_reader_evidence is not None:
-        target_identity = audited_direct_reader_evidence.get("target_identity") or {}
-        if str(target_identity.get("decoded_rom_sha256") or "") != decoded_sha:
-            raise ValueError(
-                "audited direct-reader evidence target SHA-256 does not match helper scan input"
-            )
-        audited_reader_objects = [
-            dict(row) for row in audited_direct_reader_evidence.get("objects") or []
-        ]
-        audited_reader_paths = [
-            dict(row) for row in audited_direct_reader_evidence.get("reader_paths") or []
-        ]
-        audited_reader_evidence = {
-            "schema": audited_direct_reader_evidence.get("schema"),
-            "status": audited_direct_reader_evidence.get("status"),
-            "target_identity": dict(target_identity),
-            "sources": dict(audited_direct_reader_evidence.get("sources") or {}),
-            "object_count": len(audited_reader_objects),
-            "reader_path_count": len(audited_reader_paths),
-            "regression_examples": [
-                dict(row) for row in audited_direct_reader_evidence.get("regression_examples") or []
-            ],
-            "promotion_performed": False,
-        }
-
-    # Unified address index: same numeric start is a relationship, never an
-    # instruction to merge separate helper/direct/audited object records.
-    address_rows: Dict[int, dict] = {}
-
-    def _address_row(base: int) -> dict:
-        if base not in address_rows:
-            address_rows[base] = {
-                "address_id": f"addr:{artifact_id}#{address_space}:0x{base:05X}",
-                "address": base,
-                "address_hex": _address_hex(base),
-                "address_space": address_space,
-                "decoded_rom_sha256": decoded_sha,
-                "helper_candidate_ids": [],
-                "direct_reader_candidate_ids": [],
-                "audited_direct_reader_object_ids": [],
-            }
-        return address_rows[base]
-
-    extent_rows: List[dict] = []
-    for candidate in candidates:
-        base = candidate.get("base")
-        if isinstance(base, int):
-            _address_row(base)["helper_candidate_ids"].append(candidate["candidate_id"])
-        for span_index, span in enumerate(candidate.get("spans") or []):
-            start, end = span.get("start"), span.get("end_exclusive")
-            if isinstance(start, int) and isinstance(end, int) and end > start:
-                extent_rows.append({
-                    "object_ref": candidate["candidate_id"],
-                    "source_kind": "HELPER_LOOKUP_SPAN",
-                    "start": start,
-                    "end_exclusive": end,
-                    "extent_basis": span.get("status") or "helper_scan_span",
-                })
-
-    for candidate in direct_reader_candidates:
-        base = candidate.get("object_base")
-        if isinstance(base, int):
-            _address_row(base)["direct_reader_candidate_ids"].append(
-                candidate.get("candidate_id") or candidate.get("observation_id")
-            )
-        # A minimum span seen across reader PCs is not an object extent.
-        if isinstance(candidate.get("extent_bytes"), int) and candidate["extent_bytes"] > 0 and isinstance(base, int):
-            extent_rows.append({
-                "object_ref": candidate.get("candidate_id"),
-                "source_kind": "DIRECT_ROM_READ_EXPLICIT_EXTENT",
-                "start": base,
-                "end_exclusive": base + candidate["extent_bytes"],
-                "extent_basis": candidate.get("extent_status") or "explicit_direct_reader_extent",
-            })
-
-    for item in audited_reader_objects:
-        base = item.get("address_value")
-        end = item.get("end_exclusive_value")
-        if isinstance(base, int):
-            _address_row(base)["audited_direct_reader_object_ids"].append(item.get("object_id"))
-        if isinstance(base, int) and isinstance(end, int) and end > base:
-            extent_rows.append({
-                "object_ref": item.get("object_id"),
-                "source_kind": "AUDITED_DIRECT_ROM_OBJECT",
-                "start": base,
-                "end_exclusive": end,
-                "extent_basis": "WO70090 listing-derived register extent; not re-decoded in this run",
-            })
-
-    overlap_relations: List[dict] = []
-    ordered_extents = sorted(
-        extent_rows,
-        key=lambda row: (row["start"], row["end_exclusive"], row["source_kind"], str(row["object_ref"])),
-    )
-    for index, left in enumerate(ordered_extents):
-        for right in ordered_extents[index + 1:]:
-            if right["start"] >= left["end_exclusive"]:
-                break
-            if left["object_ref"] == right["object_ref"]:
-                continue
-            overlap_start = max(left["start"], right["start"])
-            overlap_end = min(left["end_exclusive"], right["end_exclusive"])
-            if overlap_end > overlap_start:
-                overlap_relations.append({
-                    "relation": "OVERLAPPING_EXTENTS",
-                    "left_object_ref": left["object_ref"],
-                    "right_object_ref": right["object_ref"],
-                    "overlap_start": overlap_start,
-                    "overlap_end_exclusive": overlap_end,
-                    "overlap_bytes": overlap_end - overlap_start,
-                    "left_source_kind": left["source_kind"],
-                    "right_source_kind": right["source_kind"],
-                    "left_extent_basis": left["extent_basis"],
-                    "right_extent_basis": right["extent_basis"],
-                    "merge_performed": False,
-                })
-
-    unified_address_index: List[dict] = []
-    for base, row in sorted(address_rows.items()):
-        for key in (
-            "helper_candidate_ids",
-            "direct_reader_candidate_ids",
-            "audited_direct_reader_object_ids",
-        ):
-            row[key] = sorted({value for value in row[key] if value is not None})
-        row["same_start_relation"] = (
-            "SAME_DECODED_IMAGE_START_DISTINCT_OBJECTS"
-            if sum(len(row[key]) for key in (
-                "helper_candidate_ids",
-                "direct_reader_candidate_ids",
-                "audited_direct_reader_object_ids",
-            )) > 1
-            else None
-        )
-        row["identity_asserted"] = False
-        unified_address_index.append(row)
-
-    direct_reader_coverage = None if direct_reader_coverage is None else {
-        **direct_reader_coverage,
-        "scan_class": "DIRECT_ROM_READ",
-        "helper_candidates_are_separate": True,
-    }
-
     xml_cmp = scan_document.get("xml_comparison")
     source_reconciliation = None if xml_cmp is None else {
         "sources": {
@@ -563,15 +362,6 @@ def to_per_address_catalogue(
         "candidates": candidates,
         "observations": observations,
         "axes": axes_list,
-        "direct_reader_candidates": direct_reader_candidates,
-        "direct_reader_observations": direct_reader_observations,
-        "direct_reader_coverage": direct_reader_coverage,
-        "audited_direct_reader_evidence": audited_reader_evidence,
-        "audited_direct_reader_objects": audited_reader_objects,
-        "audited_direct_reader_paths": audited_reader_paths,
-        "unified_address_index": unified_address_index,
-        "extent_records": ordered_extents,
-        "overlap_relations": overlap_relations,
         "leads": typed_leads,
         "source_reconciliation": source_reconciliation,
     }
