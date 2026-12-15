@@ -8,6 +8,7 @@ from tools.el19a_cfg_context_and_direct_sweep import (
     classify_sh7058_peripheral,
     extract_ram_tokens,
     scan_rom_peripherals,
+    reconcile_v22_direct_surfaces,
     trace_routine_context,
 )
 
@@ -103,6 +104,59 @@ class EL19ACfgContextAndDirectSweepTests(unittest.TestCase):
         self.assertIn("FFFF85A4", hit["query2_ram"])
         self.assertIn("FFFF85FB", hit["branch_gates"])
         self.assertIn("0xFFFF8600", hit["post_call_stores"])
+
+    def test_direct_surface_reconciliation_ignores_unresolved_events(self):
+        rom = b"\\xFF" * 0x300
+        v22_tables = {
+            0x40: {
+                "type": "1D",
+                "category": "Test",
+                "name": "synthetic direct-read surface",
+                "storagetype": "uint8",
+            }
+        }
+        direct_scan = {
+            "candidates": [
+                {"object_base": 0x40, "discovery_class": "DIRECT_POINTER_READ"}
+            ],
+            "observations": [
+                {
+                    "discovery_class": "DIRECT_ROM_READ_UNRESOLVED",
+                    "event": {"effective_data_ea": 0x40, "instruction_pc": 0x222},
+                },
+                {
+                    "discovery_class": "DIRECT_POINTER_READ",
+                    "effective_ea": 0x40,
+                    "reader_pc": 0x200,
+                    "pointer_provenance_status": "ROM_POINTER_REGISTER_ORIGIN_PRESENT",
+                    "target_read_instruction_observed": True,
+                },
+            ],
+        }
+        rows = reconcile_v22_direct_surfaces(
+            rom, v22_tables, set(), code_start=0x100, direct_scan_result=direct_scan
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["evidence_status"], "DIRECT_READ_MATCHED")
+        self.assertIn("DIRECT_POINTER_READ", rows[0]["discovery_method"])
+        self.assertIn("direct_cfg_effective_ea", rows[0]["discovery_method"])
+        self.assertEqual(rows[0]["sample_pcs"], "0x00200")
+        self.assertNotIn("0x00222", rows[0]["sample_pcs"])
+
+        unresolved_only = {
+            "candidates": [],
+            "observations": [
+                {
+                    "discovery_class": "DIRECT_ROM_READ_UNRESOLVED",
+                    "event": {"effective_data_ea": 0x40, "instruction_pc": 0x222},
+                }
+            ],
+        }
+        unresolved_rows = reconcile_v22_direct_surfaces(
+            rom, v22_tables, set(), code_start=0x100, direct_scan_result=unresolved_only
+        )
+        self.assertEqual(unresolved_rows[0]["evidence_status"], "UNRESOLVED")
+        self.assertEqual(unresolved_rows[0]["ref_count"], "0")
 
     def test_peripheral_classification_and_scan(self):
         self.assertEqual(classify_sh7058_peripheral(0xFFFFF840), "ADC")
