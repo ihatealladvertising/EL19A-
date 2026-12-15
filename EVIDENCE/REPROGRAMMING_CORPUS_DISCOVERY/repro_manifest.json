@@ -1133,5 +1133,48 @@
       "commit_sha": "9e2c526f99ef29c0d04bf44d1ee5d8d6139de713"
     },
     "boundary": "Metadata-only identity reconciliation. No DAT payloads were re-decoded; existing decoded hashes and loader rejection outcomes were retained. Original unresolved-reference rows were not edited."
+  },
+  "child_code_public_catalogue_lookup": {
+    "date": "2026-12-15",
+    "scope": "First-pass public catalogue lookup of the 19 potential/confirmed CF48D child-code labels; not a VIN-specific FAST/EPC extract.",
+    "counts": {
+      "total_child_codes": 19,
+      "public_23710_series_part_number_candidates": 14,
+      "no_verified_ecm_part_number": 5,
+      "unresolved_codes": [
+        "CF41B",
+        "CF49A",
+        "CF50A",
+        "ZH96E",
+        "ZH98E"
+      ],
+      "unresolved_application_conflicts": [
+        "CM80A"
+      ],
+      "supersession_chains": [
+        "23710-CF40A -> 23710-CF48D",
+        "23710-CF41A / 23710-CF41D -> 23710-CF41E",
+        "23710-CF44B / 23710-CF44C -> 23710-CF44D",
+        "23710-ZK03C -> 23710-ZK03A"
+      ]
+    },
+    "output": {
+      "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_child_code_public_catalogue_lookup.tsv",
+      "rows": 19,
+      "git_blob_sha": "c44179e5d95b2ea66d1b180f1805f64dacdbd71d",
+      "commit_sha": "5402931cd72e00700a9896c54699d31b40446cfd"
+    },
+    "report": {
+      "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_investigation_report.md",
+      "commit_sha": "55935695f3a16c2c4018aeca964664862fba495e"
+    },
+    "method": "Search public Nissan/Infiniti parts catalogues and community ECU crosswalks by exact child-code suffix and 23710-<suffix>. Preserve source class and conflicting application claims; do not infer part number where no exact result was located.",
+    "limitations": [
+      "No VIN-specific Nissan FAST/EPC lookup performed; Nissan TechInfo states a 17-character VIN is required for exact ECU part information, applicability, build-date ranges and FAST-file data.",
+      "CM80A has conflicting FX45/VK45DE versus FX35/VQ35DE application descriptions for the same 23710-CM80A / 1CM80A / 6ZV5WN62 identifiers.",
+      "CF41B, CF49A, CF50A, ZH96E and ZH98E have no verified 23710-series ECM part number in this pass.",
+      "A part-number or service-supersession relationship does not establish binary identity, firmware equivalence, or transferable calibration semantics."
+    ],
+    "next_action": "Obtain donor VINs or readable ECU labels for unresolved codes and CM80A, then query Nissan/Infiniti TechInfo / FAST for exact software P/N, ECU TYPE-ID, application and build-date evidence."
   }
 }
