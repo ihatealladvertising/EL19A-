@@ -1,0 +1,2 @@
+priority	local_id	classification	abs_path	filename	extension	size_bytes	sha256	relevance	relevance_reason	match_detail	matched_repo_paths	recommended_disposition	reason
+P3	L001407	NEW_FILE	C:\Users\Vivian\Desktop\New folder\nissutils-master\tests\testrom.bin	testrom.bin	.bin	220	4cb2789d7c6b96f4057b2b98fe789a0bfa7a2d81e8e6866dd8406210d85a6d31	LOW	binary-ext	no sha256/name match in repo files or repo archive members		ADD_AFTER_REVIEW	Firmware/binary candidate (.bin); binary-ext

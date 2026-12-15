@@ -1,0 +1,96 @@
+{
+  "scan_root": "C:\\Users\\Vivian\\Desktop\\New folder",
+  "scan_root_note": "Requested X:\\ was not present; scanned user-provided root instead.",
+  "scan_timestamp_utc": "2026-12-15T17:28:16.396964+00:00",
+  "repository": "https://github.com/ihatealladvertising/EL19A-.git",
+  "repository_branch": "main",
+  "repository_commit": "5802b6da7f7a9672454e1a7402534399d7ba0d44",
+  "repository_tracked_files": 5730,
+  "local_files_scanned": 1724,
+  "local_dirs_scanned": 66,
+  "local_relevance_counts": {
+    "IGNORE": 483,
+    "LOW": 1024,
+    "HIGH": 53,
+    "MEDIUM": 164
+  },
+  "local_hashed_count": 1689,
+  "local_hash_skipped_count": 35,
+  "comparison_counts": {
+    "NEW_FILE": 1042,
+    "EXACT_REPOSITORY_DUPLICATE": 303,
+    "NEW_VERSION_OR_VARIANT": 14,
+    "ARCHIVE_MEMBER_ALREADY_PRESENT": 330,
+    "UNCERTAIN": 35
+  },
+  "archives_inspected": 160,
+  "archive_member_rows": 1440,
+  "archive_member_rows_repo": 926,
+  "archive_member_rows_local": 514,
+  "new_file_candidates": 1056,
+  "new_firmware_candidates": 1,
+  "new_definition_candidates": 38,
+  "new_reverse_engineering_candidates": 102,
+  "uncertain_matches": 35,
+  "high_value_new_file_count": 1056,
+  "scan_errors": [],
+  "exclusions_and_limits": [
+    "Requested scan root X:\\ was not present; scanned user-provided root instead.",
+    "SHA-256 hashing skipped for .vmdk VM disk images (very large, low direct ECU relevance).",
+    "Files >512MB were not streamed-hashed by policy; none observed except .vmdk images in this corpus.",
+    "Archive inspection used Python zipfile; non-ZIP formats recorded as NOT_INSPECTED.",
+    "Archive member hashing limited to members <=100MB; larger members recorded with skipped_hash_large_member.",
+    "No files were copied into the repository; only discovery evidence outputs were created.",
+    "No ROM/XML/A2L/LST/definition files were modified."
+  ],
+  "output_files": {
+    "LOCAL_CORPUS_DISCOVERY_REPORT.md": {
+      "size_bytes": 11287,
+      "sha256": "4e4cefe9417adae9f3a9acc247c3c8aa43abebab25f9564a52c976c5dd711a38"
+    },
+    "archive_member_inventory.tsv": {
+      "size_bytes": 511907,
+      "sha256": "d5939b70dcb442ebd19564e1895b18c623fe16cb85237e2befe64540d680ebd5"
+    },
+    "duplicate_and_variant_matches.tsv": {
+      "size_bytes": 270143,
+      "sha256": "9ad89b47c3fb42d8ec7d9a45856f4df0601f834246f3b822c2bb23fb8c6fa794"
+    },
+    "full_comparison.tsv": {
+      "size_bytes": 632367,
+      "sha256": "5d2bdd74f8ac8141934c2d20ccd3d6e8b6865ba6e3b1247b879bb6585cec7935"
+    },
+    "high_value_definition_candidates.tsv": {
+      "size_bytes": 14279,
+      "sha256": "2c8774f75689c7f36e2552a16de4bc8d98ae27d45fb5f069e1ce2d2cdfa55287"
+    },
+    "high_value_firmware_candidates.tsv": {
+      "size_bytes": 484,
+      "sha256": "a3d0deb204dbeba0aef90f6176badc1ca80f0bc98eff90565a5f8e9868b7ec06"
+    },
+    "high_value_reverse_engineering_candidates.tsv": {
+      "size_bytes": 32908,
+      "sha256": "86fb4c2fd6d985a36b3ac28bcfa892a7cf7a0a4023dac24bb54d401b7e3889bf"
+    },
+    "local_technical_file_inventory.tsv": {
+      "size_bytes": 577346,
+      "sha256": "22fdf6cb4af46f0a9a9aa2b3894c25793dcfbc041e7f02c8191c2717abfb57a1"
+    },
+    "new_file_candidates.tsv": {
+      "size_bytes": 356838,
+      "sha256": "5ca43230754b07ce2e129b1b2178b955ab6e689bfcd4d246950ed48314ed6a1e"
+    },
+    "repository_file_baseline.tsv": {
+      "size_bytes": 1281970,
+      "sha256": "532bc33b1b6fba50f06e37ab025e125d33a032fdfdeb9e56cca4586da920d23f"
+    },
+    "scan_errors.json": {
+      "size_bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "uncertain_matches.tsv": {
+      "size_bytes": 10996,
+      "sha256": "bbee807af312db210503dfaaa1a71e2448017a1a364f364a73a417b559c0fd11"
+    }
+  }
+}
