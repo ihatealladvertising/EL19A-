@@ -23,6 +23,7 @@ from romraider_ref_index import parse_a2l_bytes_relational, _iter_a2l_blocks, _s
 SOURCE_KEY = "V4Y713-FCC"
 SOURCE_PATH = "upload/4y713/64601000_m3.a2l"
 M4R_JSONL = "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_v1.jsonl.gz"
+M4R_TARGET_JOIN = "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_target_join_v1.tsv.gz"
 EXPECTED_GIT_BLOB = "10c31082eb13e9582fd80f4a34f3ea39c6b49efb"
 
 
@@ -301,11 +302,61 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, out_dir: Path) -> d
     rel_path = out_dir / "v4y713_a2l_relational_v1.jsonl.gz"
     exact_path = out_dir / "v4y713_m4r_exact_name_crosswalk_v1.tsv.gz"
     desc_path = out_dir / "v4y713_m4r_description_candidates_v1.tsv.gz"
+    axis_path = out_dir / "v4y713_axis_descriptor_catalogue_v1.tsv.gz"
+    bridge_path = out_dir / "v4y713_m4r_el19a_target_candidate_bridge_v1.tsv.gz"
     jsonl_gzip(rel_path, rows)
     exact_fields = ["v4y713_kind", "v4y713_name", "v4y713_address", "m4r_source", "m4r_name", "m4r_address", "match_class", "is_target_proof"]
     desc_fields = ["v4y713_name", "v4y713_description", "v4y713_address", "v4y713_char_type", "v4y713_axis_count", "v4y713_axis_inputs", "m4r_source", "m4r_name", "m4r_description", "m4r_address", "m4r_char_type", "m4r_axis_count", "m4r_axis_inputs", "description_similarity", "match_class", "is_target_proof"]
     tsv_gzip(exact_path, exact_rows, exact_fields)
     tsv_gzip(desc_path, desc_rows, desc_fields)
+    axis_fields = ["characteristic_name", "characteristic_address", "axis_index", "axis_attribute",
+                   "input_quantity", "compu_method", "unit", "max_points", "axis_pts_ref",
+                   "fixed_axis_mode", "fixed_axis_parameters_raw", "fixed_axis_raw_values",
+                   "fixed_axis_value_count", "fixed_axis_count_matches_max_points", "is_target_proof"]
+    tsv_gzip(axis_path, axis_catalogue, axis_fields)
+
+    m4r_target_rows = []
+    with gzip.open(m4r_join_path, "rt", encoding="utf-8", newline="") as stream:
+        m4r_target_rows = list(csv.DictReader(stream, delimiter="\\t"))
+    target_by_symbol = defaultdict(list)
+    for row in m4r_target_rows:
+        target_by_symbol[(row.get("donor_source"), row.get("donor_symbol"))].append(row)
+    bridge_rows = []
+    for candidate in desc_rows:
+        score = float(candidate["description_similarity"])
+        if score < 0.85:
+            continue
+        for target in target_by_symbol.get((candidate["m4r_source"], candidate["m4r_name"]), []):
+            bridge_rows.append({
+                "v4y713_name": candidate["v4y713_name"],
+                "v4y713_description": candidate["v4y713_description"],
+                "v4y713_address": candidate["v4y713_address"],
+                "description_similarity": score,
+                "m4r_source": candidate["m4r_source"],
+                "m4r_symbol": candidate["m4r_name"],
+                "m4r_address": candidate["m4r_address"],
+                "el19a_target_address": target.get("target_address"),
+                "el19a_target_axis_address": target.get("target_axis_address"),
+                "el19a_target_element_type": target.get("target_element_type"),
+                "el19a_target_element_count": target.get("target_element_count"),
+                "el19a_target_width_bytes": target.get("target_width_bytes"),
+                "m4r_target_match_class": target.get("match_class"),
+                "el19a_query_call_pc": target.get("target_query_call_pc"),
+                "el19a_query_caller": target.get("target_query_caller"),
+                "el19a_query_operand": target.get("target_query_operand"),
+                "el19a_physical_domain_status": target.get("target_physical_domain_status"),
+                "el19a_semantic_completion_status": target.get("target_semantic_completion_status"),
+                "is_target_proof": False,
+                "disposition": "TRANSITIVE_DONOR_DESCRIPTION_AND_EXISTING_TARGET_GEOMETRY_LEAD_ONLY",
+            })
+    bridge_fields = ["v4y713_name", "v4y713_description", "v4y713_address", "description_similarity",
+                     "m4r_source", "m4r_symbol", "m4r_address", "el19a_target_address",
+                     "el19a_target_axis_address", "el19a_target_element_type",
+                     "el19a_target_element_count", "el19a_target_width_bytes",
+                     "m4r_target_match_class", "el19a_query_call_pc", "el19a_query_caller",
+                     "el19a_query_operand", "el19a_physical_domain_status",
+                     "el19a_semantic_completion_status", "is_target_proof", "disposition"]
+    tsv_gzip(bridge_path, bridge_rows, bridge_fields)
 
     axis_edges = [r for r in rows if r.get("record_type") == "characteristic_axis_edge"]
     manifest = {
@@ -326,6 +377,15 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, out_dir: Path) -> d
             "duplicate_addresses": len(parsed.get("duplicate_addresses", {})),
             "characteristic_axis_edges": len(axis_edges),
             "characteristic_axis_refs_resolved": sum(x.get("resolution_status") == "RESOLVED" for x in axis_edges),
+            "axis_descriptors_total": len(axis_catalogue),
+            "fixed_axis_descriptors": sum(x.get("axis_attribute") == "FIX_AXIS" for x in axis_catalogue),
+            "fixed_axis_vectors_decoded": sum(bool(x.get("fixed_axis_mode")) for x in axis_catalogue),
+            "fixed_axis_vectors_point_count_mismatch": sum(x.get("fixed_axis_count_matches_max_points") is False for x in axis_catalogue),
+            "m4r_target_join_rows_reused": len(m4r_target_rows),
+            "transitive_m4r_el19a_bridge_rows": len(bridge_rows),
+            "transitive_bridge_v4y713_symbols": len({x["v4y713_name"] for x in bridge_rows}),
+            "transitive_bridge_el19a_addresses": len({x["el19a_target_address"] for x in bridge_rows}),
+            "transitive_bridge_similarity_floor": 0.85,
             "m4r_symbols_compared": len(m4r), "m4r_exact_kind_name_matches": len(exact_rows),
             "m4r_description_candidates": len(desc_rows),
         },
@@ -344,7 +404,7 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, out_dir: Path) -> d
         },
         "outputs": {}
     }
-    for p in (rel_path, exact_path, desc_path):
+    for p in (rel_path, exact_path, desc_path, axis_path, bridge_path):
         b = p.read_bytes()
         manifest["outputs"][p.name] = {"bytes": len(b), "sha256": sha256(b)}
     manifest_path = out_dir / "v4y713_a2l_manifest_v1.json"
@@ -356,9 +416,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--a2l", type=Path, default=Path(SOURCE_PATH))
     ap.add_argument("--m4r-jsonl", type=Path, default=Path(M4R_JSONL))
+    ap.add_argument("--m4r-target-join", type=Path, default=Path(M4R_TARGET_JOIN))
     ap.add_argument("--out-dir", type=Path, default=Path("EVIDENCE/V4Y713_DONOR_INGEST"))
     args = ap.parse_args()
-    result = run(args.a2l, args.m4r_jsonl, args.out_dir)
+    result = run(args.a2l, args.m4r_jsonl, args.m4r_target_join, args.out_dir)
     print(json.dumps(result, indent=2, sort_keys=True))
 
 
