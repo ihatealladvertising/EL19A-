@@ -224,8 +224,6 @@ def main(argv: list[str] | None = None) -> int:
         },
     }
     args.out_json.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    manifest["outputs"]["json"] = {"path": str(args.out_json), "sha256": sha256_file(args.out_json), "size_bytes": args.out_json.stat().st_size}
-    # Rewrite once so the manifest contains its own output hash without circularity.
     args.out_json.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2, sort_keys=True))
     return 0
