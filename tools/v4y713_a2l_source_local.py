@@ -178,6 +178,7 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, out_dir: Path) -> d
     layouts = record_layout_declarations(raw)
     layout_counts = Counter(row.get("name", "") for row in layouts if row.get("name"))
     symbols = parsed.get("symbols", [])
+    axis_catalogue = enrich_fixed_axis_descriptors(raw, symbols)
     symbol_counts = Counter(s.get("record_kind", "UNKNOWN") for s in symbols)
     rows = [{
         "record_type": "source",
