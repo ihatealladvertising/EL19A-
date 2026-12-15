@@ -60,7 +60,9 @@
       "family_role": "Nissan-native SH7058RFCC structural and functional donor",
       "compatibility_partition": "SH7058RFCC",
       "sh705x_compatible": true,
-      "not_interchangeable_with": ["SH7058FCC"],
+      "not_interchangeable_with": [
+        "SH7058FCC"
+      ],
       "existing_relational_evidence": [
         "EVIDENCE/JUKE_9APCTDEM06_A2L_CALIBRATION_PAYLOADS_2026-11-27.tsv",
         "EVIDENCE/JUKE_9APCTDEM06_A2L_SCALARS_AND_AXES_2026-11-27.tsv"
@@ -79,7 +81,9 @@
       "family_role": "Nissan-native SH7058RFCC structural and functional donor",
       "compatibility_partition": "SH7058RFCC",
       "sh705x_compatible": true,
-      "not_interchangeable_with": ["SH7058FCC"],
+      "not_interchangeable_with": [
+        "SH7058FCC"
+      ],
       "existing_relational_evidence": [
         "EVIDENCE/SH7058_CONTEXT_GRAPH_STAGE4_V6_A2L_SOURCE_LOCAL_V1.md",
         "EVIDENCE/V6_FIRST_CLASS_DONOR_2026-11-27/"
@@ -116,7 +120,9 @@
       "family_role": "New Nissan SH7058FCC sibling donor",
       "compatibility_partition": "SH7058FCC",
       "sh705x_compatible": true,
-      "not_interchangeable_with": ["SH7058RFCC"],
+      "not_interchangeable_with": [
+        "SH7058RFCC"
+      ],
       "source_local_relational_evidence": [
         "EVIDENCE/V4Y713_DONOR_INGEST/v4y713_a2l_manifest_v1.json",
         "EVIDENCE/V4Y713_DONOR_INGEST/v4y713_a2l_relational_v1.jsonl.gz",
@@ -148,5 +154,33 @@
     "all_donors_is_target_proof": false,
     "no_el19a_xml_semantic_promotion": true,
     "source_files_read_only": true
+  },
+  "engine_family_context": {
+    "overlay_report": "EVIDENCE/ENGINE_FAMILY_CONTEXT/ENGINE_FAMILY_CONTEXT_OVERLAY_V1.md",
+    "register": "EVIDENCE/ENGINE_FAMILY_CONTEXT/engine_family_context_v1.tsv",
+    "relationship_groups": [
+      "MR20DE_RENAULT_M4R",
+      "NISSAN_VQ35_RENAULT_V4Y",
+      "VQ35DE_350Z_G35_ECM_BRANCHES",
+      "VK56DE_ARMADA_QX56_ECM_BRANCHES"
+    ],
+    "evidence_class": "ENGINE_FAMILY_OR_CATALOGUE_APPLICATION_CONTEXT_ONLY",
+    "m4r_variants_independent_votes": false,
+    "v6_a2l_sources_merged": false,
+    "ecu_interchangeability_established": false,
+    "firmware_equivalence_established": false,
+    "calibration_transfer_authorized": false,
+    "el19a_target_proof": false,
+    "notes": [
+      "M4R-746 and M4R-712 are correlated variants and remain one functional donor family.",
+      "V6-RFCC 7V4YHZEB2 / SH7058RFCC and V4Y713-FCC 7V4Y9VE9 / SH7058FCC remain separate source identities.",
+      "The S19/HEX/PT4/PT53 set remains associated with V6-RFCC, not V4Y713-FCC.",
+      "350Z/G35 and Armada/QX56 ECM part-number branches remain distinct despite shared engine-family context."
+    ],
+    "sources": [
+      "https://www.nissan-global.com/EN/DOCUMENT/PDF/ALLIANCE/HANDBOOK/2005/arriance_hb2005_03.pdf",
+      "https://www.nissan-global.com/EN/DOCUMENT/PDF/ALLIANCE/HANDBOOK/2008/AllianceFigureAndFacts2008.pdf",
+      "https://www.user-manual.renault.com/sites/renault/files/Vel_Satis_-_739-6_ENG.pdf"
+    ]
   }
 }
