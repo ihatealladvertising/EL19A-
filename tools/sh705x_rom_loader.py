@@ -344,7 +344,7 @@ def _recover_hitachi_ecm_can_key(frames: list[dict], part_numbers: list[str]) ->
         score = 0
         for part in part_numbers:
             part_bytes = part.encode("ascii", errors="ignore")
-            if len(part_bytes) >= 6 and part_bytes[:6] in sample:
+            if len(part_bytes) >= 6 and part_bytes in sample:
                 score += 100
         if len(sample) >= 4 and sample[2:4] == b"\xFF\xFF":
             score += 20
