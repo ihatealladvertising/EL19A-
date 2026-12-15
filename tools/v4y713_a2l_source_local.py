@@ -215,7 +215,16 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, out_dir: Path) -> d
                      **decl, "source_sha256": source_sha, "evidence_class": "donor",
                      "is_target_proof": False})
 
-    axis_by_name = {s.get("name"): s for s in symbols if s.get("record_kind") == "AXIS_PTS"}\n    for symbol in symbols:\n        if symbol.get("record_kind") == "CHARACTERISTIC":\n            for axis in symbol.get("axes") or []:\n                if axis.get("fixed_axis_mode"):\n                    rows.append({"record_type": "fixed_axis_vector", "source_key": SOURCE_KEY,\n                                 "characteristic_name": symbol.get("name"),\n                                 "characteristic_address": symbol.get("address_hex"),\n                                 "axis_descriptor": axis, "evidence_class": "donor",\n                                 "is_target_proof": False})
+    axis_by_name = {s.get("name"): s for s in symbols if s.get("record_kind") == "AXIS_PTS"}
+    for symbol in symbols:
+        if symbol.get("record_kind") == "CHARACTERISTIC":
+            for axis in symbol.get("axes") or []:
+                if axis.get("fixed_axis_mode"):
+                    rows.append({"record_type": "fixed_axis_vector", "source_key": SOURCE_KEY,
+                                 "characteristic_name": symbol.get("name"),
+                                 "characteristic_address": symbol.get("address_hex"),
+                                 "axis_descriptor": axis, "evidence_class": "donor",
+                                 "is_target_proof": False})
     for char in (s for s in symbols if s.get("record_kind") == "CHARACTERISTIC"):
         for axis_index, axis in enumerate(char.get("axes") or []):
             axis_name = axis.get("axis_pts_ref")
