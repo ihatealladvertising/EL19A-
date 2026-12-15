@@ -586,11 +586,11 @@ class FullGeometryObjectExportTests(unittest.TestCase):
             ]
             out = root / "normalized.tsv.gz"
             summary = idx.write_full_geometry_objects(
-                out, observations, {" ROMIMG:" + sha[:16] + ": ": "CANDIDATE_FAMILY:T"}
+                out, observations, {" ROMIMG:" + sha[:16] + " ": "CANDIDATE_FAMILY:T"}
             )
             self.assertEqual(summary["unique_images"], 1)
             with gzip.open(out, "rt", encoding="utf-8", newline="") as stream:
-                rows = list(csv.DictReader(stream, delimiter="\\t"))
+                rows = list(csv.DictReader(stream, delimiter="\t"))
             self.assertEqual({r["image_id"] for r in rows}, {"ROMIMG:" + sha[:16]})
             self.assertTrue(all(r["candidate_component_id"] == "CANDIDATE_FAMILY:T" for r in rows))
 
