@@ -8,6 +8,7 @@ on:
       - ".github/workflows/v4y713-a2l-source-local.yml"
       - "upload/4y713/64601000_m3.a2l"
       - "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_v1.jsonl.gz"
+      - "CONTROL/WO90316.md"
   workflow_dispatch:
 
 permissions:
