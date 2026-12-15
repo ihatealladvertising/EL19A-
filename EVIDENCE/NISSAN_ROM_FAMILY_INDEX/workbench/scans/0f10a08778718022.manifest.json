@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "10327454d19d5bff2e9c62d783e477cbc2f8b8966c868d36f8fde71f995ecd56",
+    "container_size_bytes": 601215,
+    "decoded_rom_sha256": "0f10a08778718022fe51d2d7909e29c1e6c1d93368921352cc3dfade141582bc",
+    "decoded_rom_size_bytes": 1048576,
+    "path": "EVIDENCE/rr roms/2010 GTR_JF33B_8SMF9TDE_SH705822N_Stock.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "0f10a08778718022.catalogue.json",
+      "sha256": "4d22baa4ec0879cc010fc969f4469622ff3c7169ef30e218f89250f88cb09d49",
+      "size_bytes": 4558582
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 501,
+    "call_counts_by_kind": {
+      "2D_AXIS": 223,
+      "2D_IMPL": 186,
+      "3D_AXIS": 89,
+      "3D_IMPL": 3
+    },
+    "helper_count": 37,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 9,
+      "2D_IMPL": 9,
+      "3D_AXIS": 17,
+      "3D_IMPL": 2
+    },
+    "resolved_call_count": 482,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 501
+    },
+    "unique_resolved_table_bases": 381,
+    "unresolved_call_count": 19
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

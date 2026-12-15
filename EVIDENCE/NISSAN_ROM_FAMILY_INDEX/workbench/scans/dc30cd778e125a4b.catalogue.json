@@ -1,0 +1,59 @@
+{
+  "axes": [],
+  "candidates": [],
+  "deterministic_id": "165c8c051400de4713e0451b60f6d3b31f01d7304fdb97dc3dce844c9b3d64c3",
+  "helpers": [],
+  "implicit_grids": {},
+  "leads": [],
+  "manifest": {
+    "address_space": "rom_ea",
+    "input": {
+      "container_sha256": "c8b1e12da13323378e9810b7c197c66eac66fa8c6505f4a4c329322380264551",
+      "container_size_bytes": 287172,
+      "decoded_rom_sha256": "dc30cd778e125a4bf3527de1527a1263ba9df550616d1d454f70f7bb63f4eb87",
+      "decoded_rom_size_bytes": 524287,
+      "path": "EVIDENCE/rr roms/02 Patrol GU TB48DE VC266.bin.zip",
+      "selected_archive_member": "02 Patrol GU TB48DE VC266.bin"
+    },
+    "layout": {
+      "calibration_end_exclusive": 131072,
+      "calibration_end_exclusive_hex": "0x20000",
+      "calibration_start": 16384,
+      "calibration_start_hex": "0x04000",
+      "code_start": 131072,
+      "code_start_hex": "0x20000",
+      "inference_method": "infer_layout_heuristic"
+    },
+    "optional_indices": {},
+    "processor_profile": "SH7058",
+    "scanner_schema": "sh7058-cross-rom-scan-v1",
+    "summary": {
+      "call_count": 0,
+      "call_counts_by_kind": {},
+      "helper_count": 0,
+      "helper_counts_by_kind": {},
+      "resolved_call_count": 0,
+      "resolved_calls_with_unverified_extent": 0,
+      "tables_with_geometry_conflicts": 0,
+      "transfer_counts_by_form": {},
+      "unique_resolved_table_bases": 0,
+      "unresolved_call_count": 0
+    },
+    "tool": {
+      "command_line": [
+        "tools/run_nissan_rom_family_index.py",
+        "--scan-dir",
+        "EVIDENCE/rr roms",
+        "--out-dir",
+        "EVIDENCE/NISSAN_ROM_FAMILY_INDEX"
+      ],
+      "name": "sh7058_cross_rom_scanner.py",
+      "python_version": "3.11.18",
+      "source_sha256": "40d4c8ecae964a794eda958a63d7a85dddda4a0e24096c1c1f95bafb299f5b39"
+    }
+  },
+  "observations": [],
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "schema": "sh705x-per-address-catalogue-v1",
+  "source_reconciliation": null
+}

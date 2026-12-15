@@ -1,0 +1,42 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "f0f49ce3a617a156a1f7fd7477f35b5bb4bfae81e4faad1a2d41fcd3f6c93751",
+    "container_size_bytes": 339365,
+    "decoded_rom_sha256": "240386fe3cfc4608918a7a48c68f3cea3c6d863be93bd347041f184ba4b2dda0",
+    "decoded_rom_size_bytes": 524288,
+    "path": "EVIDENCE/rr roms/02maxiama23710_5Y713.bin.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "240386fe3cfc4608.catalogue.json",
+      "sha256": "6f8825680b585731bdb0b54e0ef1b24c25594292a68550f54be6ede9d269d45f",
+      "size_bytes": 47968
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 5,
+    "call_counts_by_kind": {
+      "2D_AXIS": 5
+    },
+    "helper_count": 1,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 1
+    },
+    "resolved_call_count": 5,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 5
+    },
+    "unique_resolved_table_bases": 4,
+    "unresolved_call_count": 0
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

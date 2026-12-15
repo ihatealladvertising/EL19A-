@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "9243a9ed74c50fed5cf6c5c57fa9631f17fa5a0fe1572f285bc9ba9ef0c69c8c",
+    "container_size_bytes": 581790,
+    "decoded_rom_sha256": "306fdd6a66218e55a969d7c95e55c25e5eaefd777a1fb912f1904627e8882f6a",
+    "decoded_rom_size_bytes": 524288,
+    "path": "EVIDENCE/rr roms/Nissan_Note_E11_2012Y_1.6L_HR16DE_AT_23710-BH32A_SH705520N_PCMFlash.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "306fdd6a66218e55.catalogue.json",
+      "sha256": "fd4de840f84a444a35a820ef51cf385560a616015029df882d156d313393050c",
+      "size_bytes": 3054551
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 340,
+    "call_counts_by_kind": {
+      "2D_AXIS": 84,
+      "2D_IMPL": 189,
+      "3D_AXIS": 62,
+      "3D_IMPL": 5
+    },
+    "helper_count": 36,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 8,
+      "2D_IMPL": 9,
+      "3D_AXIS": 16,
+      "3D_IMPL": 3
+    },
+    "resolved_call_count": 327,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 340
+    },
+    "unique_resolved_table_bases": 263,
+    "unresolved_call_count": 13
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

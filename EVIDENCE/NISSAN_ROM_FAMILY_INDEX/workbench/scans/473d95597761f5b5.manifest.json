@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "473d95597761f5b5afc86ed186c3d170b1e98a0ec32e3cb161d603280fd8bd32",
+    "container_size_bytes": 393216,
+    "decoded_rom_sha256": "473d95597761f5b5afc86ed186c3d170b1e98a0ec32e3cb161d603280fd8bd32",
+    "decoded_rom_size_bytes": 393216,
+    "path": "EVIDENCE/rr roms/Micra K12 CR12 MEC32 AY301 2005.bin"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "473d95597761f5b5.catalogue.json",
+      "sha256": "68f022591afea6b9a62006eb819351192e8cd7e05c73562a676ec0633371f030",
+      "size_bytes": 2038886
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 233,
+    "call_counts_by_kind": {
+      "2D_AXIS": 38,
+      "2D_IMPL": 151,
+      "3D_AXIS": 41,
+      "3D_IMPL": 3
+    },
+    "helper_count": 31,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 7,
+      "2D_IMPL": 9,
+      "3D_AXIS": 13,
+      "3D_IMPL": 2
+    },
+    "resolved_call_count": 227,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 233
+    },
+    "unique_resolved_table_bases": 192,
+    "unresolved_call_count": 6
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

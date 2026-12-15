@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "ef344d1ec78b41acdb3c2ea040b3192f5473144ffa359f736cc775898e513eba",
+    "container_size_bytes": 503302,
+    "decoded_rom_sha256": "b515a81f80bb32993b3ccf7376792f612fc19fec2421ac462a3eceb89ef23606",
+    "decoded_rom_size_bytes": 1048576,
+    "path": "EVIDENCE/rr roms/23710-8W83B-08-C11-MR18DE-AT(2).zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "b515a81f80bb3299.catalogue.json",
+      "sha256": "09c45bec0568eb74da3e7c9a0001d093df846b0a21968845ae12586e9573b5ec",
+      "size_bytes": 3364014
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 376,
+    "call_counts_by_kind": {
+      "2D_AXIS": 132,
+      "2D_IMPL": 181,
+      "3D_AXIS": 59,
+      "3D_IMPL": 4
+    },
+    "helper_count": 34,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 9,
+      "2D_IMPL": 9,
+      "3D_AXIS": 14,
+      "3D_IMPL": 2
+    },
+    "resolved_call_count": 367,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 376
+    },
+    "unique_resolved_table_bases": 292,
+    "unresolved_call_count": 9
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

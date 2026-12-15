@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "d90569522361e0465fa6f72b9450116df9699ca085d5d7e58697c988c9cee104",
+    "container_size_bytes": 471000,
+    "decoded_rom_sha256": "57df8bf084f6774446ff5cdf1d7598795a87df677c96c65dab41315269134759",
+    "decoded_rom_size_bytes": 1048576,
+    "path": "EVIDENCE/rr roms/2006 Nissan 350Z Base 6MT.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "57df8bf084f67744.catalogue.json",
+      "sha256": "b5ca45d41dad7bef7a227a6f9715a9562edbf09727fce1870df14d4e170a2439",
+      "size_bytes": 3363084
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 382,
+    "call_counts_by_kind": {
+      "2D_AXIS": 123,
+      "2D_IMPL": 195,
+      "3D_AXIS": 60,
+      "3D_IMPL": 4
+    },
+    "helper_count": 34,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 8,
+      "2D_IMPL": 10,
+      "3D_AXIS": 14,
+      "3D_IMPL": 2
+    },
+    "resolved_call_count": 369,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 382
+    },
+    "unique_resolved_table_bases": 289,
+    "unresolved_call_count": 13
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

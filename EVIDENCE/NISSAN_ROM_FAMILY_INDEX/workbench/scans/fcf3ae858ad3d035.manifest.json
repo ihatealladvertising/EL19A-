@@ -1,0 +1,36 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "fb2cf8fda3d0b49342fc5ff88c796d241d47994cdc4f5d4edf856df3109deddc",
+    "container_size_bytes": 3122637,
+    "decoded_rom_sha256": "fcf3ae858ad3d0358f6198989e633057a35177dedb449a55ca6067827b7ebab3",
+    "decoded_rom_size_bytes": 3072054,
+    "path": "EVIDENCE/rr roms/2006 Altima 25 Auto.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "fcf3ae858ad3d035.catalogue.json",
+      "sha256": "bb776383df013a84f6de73d13702acd7dbdd819dd4af9a72c65798fe391db063",
+      "size_bytes": 1991
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 0,
+    "call_counts_by_kind": {},
+    "helper_count": 0,
+    "helper_counts_by_kind": {},
+    "resolved_call_count": 0,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {},
+    "unique_resolved_table_bases": 0,
+    "unresolved_call_count": 0
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "514c106a701694f7f3125a3cda8b5c6b58db7aa3ff57f8809267d0c3e7908f7c",
+    "container_size_bytes": 338957,
+    "decoded_rom_sha256": "77928e1473188c0eb1aa72b3ad0a07e375233114f2ee7edde424b93a15a3937d",
+    "decoded_rom_size_bytes": 524288,
+    "path": "EVIDENCE/rr roms/02altima35_23710-8J164.bin.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "77928e1473188c0e.catalogue.json",
+      "sha256": "92714d5e4caa08c939d9e65a48ccf093dedf1969f5cc99ea44490ff2f60c4015",
+      "size_bytes": 48022
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 5,
+    "call_counts_by_kind": {
+      "2D_AXIS": 5
+    },
+    "helper_count": 1,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 1
+    },
+    "resolved_call_count": 5,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 5
+    },
+    "unique_resolved_table_bases": 4,
+    "unresolved_call_count": 0
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "69ad0cc64da2e676697a92736a1bffd4f95f2ecdd55f1e017001428beb2f3add",
+    "container_size_bytes": 470639,
+    "decoded_rom_sha256": "62b6c3f26b06686b0a89f124dd6b45f02e05da933ed73584e56e78590cedaae0",
+    "decoded_rom_size_bytes": 1048576,
+    "path": "EVIDENCE/rr roms/2006_350Z_1CF43D_1.bin.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "62b6c3f26b06686b.catalogue.json",
+      "sha256": "a6ca803b03fa03ff477747c60c749a65a7938cca4cd4c8463888ff0af1034bde",
+      "size_bytes": 3358264
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 382,
+    "call_counts_by_kind": {
+      "2D_AXIS": 123,
+      "2D_IMPL": 195,
+      "3D_AXIS": 60,
+      "3D_IMPL": 4
+    },
+    "helper_count": 34,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 8,
+      "2D_IMPL": 10,
+      "3D_AXIS": 14,
+      "3D_IMPL": 2
+    },
+    "resolved_call_count": 369,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 382
+    },
+    "unique_resolved_table_bases": 289,
+    "unresolved_call_count": 13
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

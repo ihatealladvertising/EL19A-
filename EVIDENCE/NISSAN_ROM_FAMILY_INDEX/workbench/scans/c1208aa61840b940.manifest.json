@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "8c2b2493e2259224015e43f5cdeac01878c730823623ec524649cd667d34e610",
+    "container_size_bytes": 483903,
+    "decoded_rom_sha256": "c1208aa61840b940c6ce6470fc213b04bf4e94598855df9fba52eedff668115c",
+    "decoded_rom_size_bytes": 1048576,
+    "path": "EVIDENCE/rr roms/07 murano sl fwd-1CC25B-20250807-195612.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "c1208aa61840b940.catalogue.json",
+      "sha256": "6d46892a258547b4f83541643bb7e3f0a69e95c4783e30ba22187ef17bef69c2",
+      "size_bytes": 3549986
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 398,
+    "call_counts_by_kind": {
+      "2D_AXIS": 130,
+      "2D_IMPL": 196,
+      "3D_AXIS": 68,
+      "3D_IMPL": 4
+    },
+    "helper_count": 34,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 8,
+      "2D_IMPL": 10,
+      "3D_AXIS": 14,
+      "3D_IMPL": 2
+    },
+    "resolved_call_count": 385,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 398
+    },
+    "unique_resolved_table_bases": 307,
+    "unresolved_call_count": 13
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

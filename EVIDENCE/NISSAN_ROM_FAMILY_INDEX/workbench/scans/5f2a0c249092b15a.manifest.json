@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "ad229ab57666d546d7201ad5276849da0eb944401a613d3782628c55c71a777e",
+    "container_size_bytes": 306561,
+    "decoded_rom_sha256": "5f2a0c249092b15a212bf54b452c6d625dd1fb004db94bc789bf3a19540ff09e",
+    "decoded_rom_size_bytes": 524288,
+    "path": "EVIDENCE/rr roms/EQ87A.bin.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "5f2a0c249092b15a.catalogue.json",
+      "sha256": "f4265eb42d0c245f1bcdb1420df900c3c04fcbf022deaa267bf4de10a0ecb988",
+      "size_bytes": 2253091
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 261,
+    "call_counts_by_kind": {
+      "2D_AXIS": 52,
+      "2D_IMPL": 166,
+      "3D_AXIS": 39,
+      "3D_IMPL": 4
+    },
+    "helper_count": 32,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 7,
+      "2D_IMPL": 10,
+      "3D_AXIS": 13,
+      "3D_IMPL": 2
+    },
+    "resolved_call_count": 256,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 261
+    },
+    "unique_resolved_table_bases": 215,
+    "unresolved_call_count": 5
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

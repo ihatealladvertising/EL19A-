@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "8338b757da146c926021ca7f2e5e9cb58b2f62a4b8eb31588425b303386b42a4",
+    "container_size_bytes": 773594,
+    "decoded_rom_sha256": "97f7032b9d17973fbe7bdf73ddfc2056cf672ca64a509130e0ca8a9af3a3a322",
+    "decoded_rom_size_bytes": 1048576,
+    "path": "EVIDENCE/rr roms/Nissan_Juke_1.6L_MT_94hp_2014Y_11KE6C_2XHK19BDF1_PCMFlash.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "97f7032b9d17973f.catalogue.json",
+      "sha256": "504493283ea661dfaf298f4743503aac30c185f0654994637dd502998e001a0b",
+      "size_bytes": 5938689
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 638,
+    "call_counts_by_kind": {
+      "2D_AXIS": 283,
+      "2D_IMPL": 212,
+      "3D_AXIS": 138,
+      "3D_IMPL": 5
+    },
+    "helper_count": 38,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 9,
+      "2D_IMPL": 9,
+      "3D_AXIS": 18,
+      "3D_IMPL": 2
+    },
+    "resolved_call_count": 632,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 1,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 638
+    },
+    "unique_resolved_table_bases": 503,
+    "unresolved_call_count": 6
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

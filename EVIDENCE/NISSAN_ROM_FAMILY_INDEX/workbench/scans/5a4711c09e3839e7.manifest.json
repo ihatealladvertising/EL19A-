@@ -1,0 +1,42 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "21bc335fddb6005f80a8e496415437935a5322b79ac7775f541906d1608b122e",
+    "container_size_bytes": 338551,
+    "decoded_rom_sha256": "5a4711c09e3839e7fadd31cc891ba24f524828cb43b372af7a8bbd878d9e9ea5",
+    "decoded_rom_size_bytes": 524288,
+    "path": "EVIDENCE/rr roms/8J160 2002 nissan altima.bin.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "5a4711c09e3839e7.catalogue.json",
+      "sha256": "d591f2fc19d7d7fd4633302f9b9ed4899e6d50f241c9523aa1b727b1718110ff",
+      "size_bytes": 48076
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 5,
+    "call_counts_by_kind": {
+      "2D_AXIS": 5
+    },
+    "helper_count": 1,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 1
+    },
+    "resolved_call_count": 5,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 5
+    },
+    "unique_resolved_table_bases": 4,
+    "unresolved_call_count": 0
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "73b7356bfc0406ee3161655748d9f375fb0a4bf60c24631610f66c868a70c69a",
+    "container_size_bytes": 524288,
+    "decoded_rom_sha256": "73b7356bfc0406ee3161655748d9f375fb0a4bf60c24631610f66c868a70c69a",
+    "decoded_rom_size_bytes": 524288,
+    "path": "EVIDENCE/rr roms/Nissan_Primera_2005_QR20DE_103kW_CVT_1BA060_705513N.bin"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "73b7356bfc0406ee.catalogue.json",
+      "sha256": "0279425343834e0abba15bb8d2ae81ebb6035efa5d2626f918d24ed2166502a3",
+      "size_bytes": 2265130
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 258,
+    "call_counts_by_kind": {
+      "2D_AXIS": 52,
+      "2D_IMPL": 164,
+      "3D_AXIS": 38,
+      "3D_IMPL": 4
+    },
+    "helper_count": 32,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 7,
+      "2D_IMPL": 10,
+      "3D_AXIS": 13,
+      "3D_IMPL": 2
+    },
+    "resolved_call_count": 253,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 258
+    },
+    "unique_resolved_table_bases": 213,
+    "unresolved_call_count": 5
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

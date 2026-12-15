@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "76cc2ee9d71f49546ddce8f64d87eb573b48afd50705fee142f740dcafa02388",
+    "container_size_bytes": 318525,
+    "decoded_rom_sha256": "9128a059cff67a95a7ec11290dbc7ebd64636b15cd3465c5fd81fce020c415c0",
+    "decoded_rom_size_bytes": 524288,
+    "path": "EVIDENCE/rr roms/2003 Nissan Sentra XE auto QG18DE.bin.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "9128a059cff67a95.catalogue.json",
+      "sha256": "84441ed7d138db40f1078f0da08cc50e64ab301c29234fd07258336233d56d58",
+      "size_bytes": 2248853
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 256,
+    "call_counts_by_kind": {
+      "2D_AXIS": 47,
+      "2D_IMPL": 166,
+      "3D_AXIS": 39,
+      "3D_IMPL": 4
+    },
+    "helper_count": 32,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 7,
+      "2D_IMPL": 10,
+      "3D_AXIS": 13,
+      "3D_IMPL": 2
+    },
+    "resolved_call_count": 249,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 256
+    },
+    "unique_resolved_table_bases": 207,
+    "unresolved_call_count": 7
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

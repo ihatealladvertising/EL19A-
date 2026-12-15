@@ -99339,16 +99339,6 @@
           "source_path": "EVIDENCE/renault new/ren.zip!DKP_Nissan_Juke_Nissmo_RS_1.6_DIG-T__R4_1TV1B__Original.ols"
         }
       ],
-      "40c41e2b8438b084939b9507f487c8e4dc9f7ad8db0bc3e97061ce4640da7589": [
-        {
-          "code_end_exclusive": 1048576,
-          "code_start": 131072,
-          "decoded_rom_sha256": "b5c2052c81f03e8a859603a31daf9a5f49025e13a3d6bdf57b60b53b66fd7677",
-          "fid": null,
-          "rom_id": "rom:E1JA01C.zip#b5c2052c81f0",
-          "source_path": "EVIDENCE/rr roms/E1JA01C.zip"
-        }
-      ],
       "40f5a74e7996a40a19a727c4e3af1ff7398bed0553a3ee83a0ed9ba73e5fa251": [
         {
           "code_end_exclusive": 524288,
@@ -99377,16 +99367,6 @@
           "fid": "1TKE8Z5N56",
           "rom_id": "rom:6Y310_1TKE8Z5N56_SH705507N.bin.zip#3f5c51fdbd0e",
           "source_path": "EVIDENCE/rr roms/6Y310_1TKE8Z5N56_SH705507N.bin.zip"
-        }
-      ],
-      "4a2ee3b3142f8c2b686a5898b7708c094390c8a58ab73804751c1d172c5d5a89": [
-        {
-          "code_end_exclusive": 1048576,
-          "code_start": 131072,
-          "decoded_rom_sha256": "95c063aa74395c6e0e7f2337ff20f6098d2cc82fd159d9b675d7de4ebd5f0c1c",
-          "fid": null,
-          "rom_id": "rom:E1JB00E.zip#95c063aa7439",
-          "source_path": "EVIDENCE/rr roms/E1JB00E.zip"
         }
       ],
       "4ba62d5c4dbaa4bdc87a21a7a0d5d5c601a670233a4099e717097d951ca006d8": [
@@ -100009,6 +99989,16 @@
           "source_path": "EVIDENCE/rr roms/Nissan GTR R351JF51A 8SMF9TDE Original.zip"
         }
       ],
+      "baf95f5928e29a7b81a2a160c77af363d49503261cfb1ba55f225349049acb18": [
+        {
+          "code_end_exclusive": 1048576,
+          "code_start": 131072,
+          "decoded_rom_sha256": "b3276637f0fa79ae528eec55fda78a62bf5f72c79146461a4b50023195bef77a",
+          "fid": "7TRKEEJNU2",
+          "rom_id": "rom:Q1_JA93A.zip#b3276637f0fa",
+          "source_path": "EVIDENCE/rr roms/Q1_JA93A.zip"
+        }
+      ],
       "bcf57cb903e1385c03706561c1fdc4ad340e9f70a307c4eafe2ce33a8e4e9e0b": [
         {
           "code_end_exclusive": 524288,
@@ -100323,16 +100313,6 @@
           "fid": "0KHD95DZ3",
           "rom_id": "rom:unknown_1KN0B_SH7058.bin.zip#f3853f157e37",
           "source_path": "EVIDENCE/rr roms/unknown_1KN0B_SH7058.bin.zip"
-        }
-      ],
-      "f59057a75e9cadaf1e6c3123b1d771e8e419ecc8d54416376fc7edec6de6b0a5": [
-        {
-          "code_end_exclusive": 1048576,
-          "code_start": 131072,
-          "decoded_rom_sha256": "16368a2e9b879e1bbc17052360a3a3f1d85bf10759c0eec025d13653edc741cf",
-          "fid": null,
-          "rom_id": "rom:Q1_JA93A.zip#16368a2e9b87",
-          "source_path": "EVIDENCE/rr roms/Q1_JA93A.zip"
         }
       ],
       "f6481498696a7d8d346fce6cdc1cd8851ea99f76b0a73f245fe9d6272c17c86a": [
@@ -150639,7 +150619,7 @@
   },
   "omitted_lookup_counts": {
     "a2l_by_addr": 48747,
-    "payload_index": 3922,
+    "payload_index": 4040,
     "xml_by_addr": 3905,
     "xml_by_ecuid": 244,
     "xml_payload_by_ecuid": 125,
@@ -152337,38 +152317,6 @@
         "table_count": 281
       },
       {
-        "code_region_sha256": "40c41e2b8438b084939b9507f487c8e4dc9f7ad8db0bc3e97061ce4640da7589",
-        "container_sha256": "c857cf56d1831be1d60dcfc7a3599abb0a184883a10772d3037da0bd5a0592e6",
-        "decoded_rom_sha256": "b5c2052c81f03e8a859603a31daf9a5f49025e13a3d6bdf57b60b53b66fd7677",
-        "fid": null,
-        "layout": {
-          "boundary_method": "infer_layout_plus_active_end_and_nissan_meta",
-          "cal_hi": 131072,
-          "cal_lo": 16384,
-          "code_end_exclusive": 1048576,
-          "code_start": 131072
-        },
-        "path": "EVIDENCE/rr roms/E1JA01C.zip",
-        "rom_id": "rom:E1JA01C.zip#b5c2052c81f0",
-        "table_count": 0
-      },
-      {
-        "code_region_sha256": "4a2ee3b3142f8c2b686a5898b7708c094390c8a58ab73804751c1d172c5d5a89",
-        "container_sha256": "9d27e27993850142129db92e13bc02ceb9ccf4de824939ea6fd400456c0e3093",
-        "decoded_rom_sha256": "95c063aa74395c6e0e7f2337ff20f6098d2cc82fd159d9b675d7de4ebd5f0c1c",
-        "fid": null,
-        "layout": {
-          "boundary_method": "infer_layout_plus_active_end_and_nissan_meta",
-          "cal_hi": 131072,
-          "cal_lo": 16384,
-          "code_end_exclusive": 1048576,
-          "code_start": 131072
-        },
-        "path": "EVIDENCE/rr roms/E1JB00E.zip",
-        "rom_id": "rom:E1JB00E.zip#95c063aa7439",
-        "table_count": 0
-      },
-      {
         "code_region_sha256": "a63574509df09e4a9463b59650cdab90b60a32a781b42b54a0a65e3b6142271e",
         "container_sha256": "fc587d6b24d17d064880cff018745df09c982ccbce141bee76ae41714b3515fa",
         "decoded_rom_sha256": "1649169b2eace1589c5fa6f36c203101f4d35414dd6e2d0e9cfc823d655a2464",
@@ -152625,10 +152573,10 @@
         "table_count": 191
       },
       {
-        "code_region_sha256": "f59057a75e9cadaf1e6c3123b1d771e8e419ecc8d54416376fc7edec6de6b0a5",
+        "code_region_sha256": "baf95f5928e29a7b81a2a160c77af363d49503261cfb1ba55f225349049acb18",
         "container_sha256": "557fb544fb58b87e548d211ddd606b5aa757b9b68883752546186955302390cc",
-        "decoded_rom_sha256": "16368a2e9b879e1bbc17052360a3a3f1d85bf10759c0eec025d13653edc741cf",
-        "fid": null,
+        "decoded_rom_sha256": "b3276637f0fa79ae528eec55fda78a62bf5f72c79146461a4b50023195bef77a",
+        "fid": "7TRKEEJNU2",
         "layout": {
           "boundary_method": "infer_layout_plus_active_end_and_nissan_meta",
           "cal_hi": 131072,
@@ -152637,8 +152585,8 @@
           "code_start": 131072
         },
         "path": "EVIDENCE/rr roms/Q1_JA93A.zip",
-        "rom_id": "rom:Q1_JA93A.zip#16368a2e9b87",
-        "table_count": 0
+        "rom_id": "rom:Q1_JA93A.zip#b3276637f0fa",
+        "table_count": 329
       },
       {
         "code_region_sha256": "1c230b66a2e89eeafbbfe33ed31edcd3e9593041bc7783bd56f64e5605a5fc72",
@@ -894579,7 +894527,7 @@
       ]
     },
     "identity_binding": {
-      "decoded_roms_with_fid": 140,
+      "decoded_roms_with_fid": 141,
       "docs_by_match_basis": {
         "ABSENT_XML_ECUID": 4,
         "EXACT_XML_CASEID_EQUALS_DECODED_ROM_FID": 135,
@@ -894589,7 +894537,7 @@
       "docs_linked_exact_fid": 234,
       "docs_total": 319,
       "docs_unlinked_xml_identity": 85,
-      "exact_fid_groups": 103,
+      "exact_fid_groups": 104,
       "linked_candidate_images": 428,
       "schema": "sh705x-xml-identity-binding-v1"
     },

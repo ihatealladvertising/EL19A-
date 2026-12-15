@@ -1,0 +1,36 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "6bda1c26388673374ac22186b9569f3fce3c33e422ed40cb0f508446901d53b3",
+    "container_size_bytes": 298775,
+    "decoded_rom_sha256": "0d0ff5b8f588bfb95215f673e6942d7f83cac3920b89495393a407d873d5bb00",
+    "decoded_rom_size_bytes": 524288,
+    "path": "EVIDENCE/rr roms/vq25dd.bin.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "0d0ff5b8f588bfb9.catalogue.json",
+      "sha256": "e3f7a23d6f226ece3eba46e76585143b33173c7b8e314d13ef63d74fb1ad7bff",
+      "size_bytes": 1955
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 0,
+    "call_counts_by_kind": {},
+    "helper_count": 0,
+    "helper_counts_by_kind": {},
+    "resolved_call_count": 0,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {},
+    "unique_resolved_table_bases": 0,
+    "unresolved_call_count": 0
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

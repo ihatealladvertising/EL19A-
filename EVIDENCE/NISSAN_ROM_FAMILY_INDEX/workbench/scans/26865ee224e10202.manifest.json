@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "85b78833d96f9b93508c3de29842445aaa7ba05917bbe915619508eec7aac871",
+    "container_size_bytes": 402216,
+    "decoded_rom_sha256": "26865ee224e1020290b3d932432ab6808566d6c93f1eb59b0a50e17afd3fda47",
+    "decoded_rom_size_bytes": 1048576,
+    "path": "EVIDENCE/rr roms/CE811 (Z350 2006 5ZVS8N02 SH7058).bin.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "26865ee224e10202.catalogue.json",
+      "sha256": "c314c4750cfd04e7309b0d93053bce7ff13b3f48d85524d3c3884b0a2102d262",
+      "size_bytes": 2719123
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 306,
+    "call_counts_by_kind": {
+      "2D_AXIS": 94,
+      "2D_IMPL": 163,
+      "3D_AXIS": 45,
+      "3D_IMPL": 4
+    },
+    "helper_count": 34,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 8,
+      "2D_IMPL": 10,
+      "3D_AXIS": 14,
+      "3D_IMPL": 2
+    },
+    "resolved_call_count": 295,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 306
+    },
+    "unique_resolved_table_bases": 237,
+    "unresolved_call_count": 11
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

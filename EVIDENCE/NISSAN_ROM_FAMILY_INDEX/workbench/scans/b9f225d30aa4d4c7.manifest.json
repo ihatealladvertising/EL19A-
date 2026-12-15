@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "95bcc31504e4e82f137508f36c978eea08e75f76910423ae10ba7b5c12694ac6",
+    "container_size_bytes": 409987,
+    "decoded_rom_sha256": "b9f225d30aa4d4c70e5c1c95ead9f05916ab1836342d117073f8ee4c36814df5",
+    "decoded_rom_size_bytes": 1048576,
+    "path": "EVIDENCE/rr roms/Sentra_QG18DE_16Z68A.bin.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "b9f225d30aa4d4c7.catalogue.json",
+      "sha256": "51be8d067e5c0009b69b89c5c67a3fc3d80b1195c7be4ce007fe5255c196329a",
+      "size_bytes": 2876548
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 327,
+    "call_counts_by_kind": {
+      "2D_AXIS": 104,
+      "2D_IMPL": 174,
+      "3D_AXIS": 45,
+      "3D_IMPL": 4
+    },
+    "helper_count": 33,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 8,
+      "2D_IMPL": 10,
+      "3D_AXIS": 13,
+      "3D_IMPL": 2
+    },
+    "resolved_call_count": 316,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 327
+    },
+    "unique_resolved_table_bases": 259,
+    "unresolved_call_count": 11
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

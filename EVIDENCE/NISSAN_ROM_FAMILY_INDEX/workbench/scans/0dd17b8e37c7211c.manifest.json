@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "0dd17b8e37c7211cade24b4f758f3e970c8e2b6d88a7c35fbfa5221cf86968cb",
+    "container_size_bytes": 1048576,
+    "decoded_rom_sha256": "0dd17b8e37c7211cade24b4f758f3e970c8e2b6d88a7c35fbfa5221cf86968cb",
+    "decoded_rom_size_bytes": 1048576,
+    "path": "EVIDENCE/rr roms/FIRST ALTIMA DUMP 1ZD89B-20240813-143342.bin"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "0dd17b8e37c7211c.catalogue.json",
+      "sha256": "97b9e96c813ff77b008f5eacd10802935b9504191f0bdae49ef2e6f59553e240",
+      "size_bytes": 3016488
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 341,
+    "call_counts_by_kind": {
+      "2D_AXIS": 110,
+      "2D_IMPL": 182,
+      "3D_AXIS": 45,
+      "3D_IMPL": 4
+    },
+    "helper_count": 33,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 8,
+      "2D_IMPL": 10,
+      "3D_AXIS": 13,
+      "3D_IMPL": 2
+    },
+    "resolved_call_count": 330,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 341
+    },
+    "unique_resolved_table_bases": 269,
+    "unresolved_call_count": 11
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

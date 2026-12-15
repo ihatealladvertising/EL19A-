@@ -1,0 +1,36 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "c2dce6e60e718960ed2cf84ede1e3e84d610c7ad6479153d85bb7f1194ef78be",
+    "container_size_bytes": 57715,
+    "decoded_rom_sha256": "ed57230d69c474ae5d6710c1569671a20619cfb177bcafa4d1f86709bee9c92a",
+    "decoded_rom_size_bytes": 2097152,
+    "path": "EVIDENCE/rr roms/14CE1A_F4KH1DQGNV1-20201114-110908.bin.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "ed57230d69c474ae.catalogue.json",
+      "sha256": "da2aa60266922cefe7fd5ed3c4848dad457fb8fd0494fef79c3a6247dc9c0e33",
+      "size_bytes": 2011
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 0,
+    "call_counts_by_kind": {},
+    "helper_count": 0,
+    "helper_counts_by_kind": {},
+    "resolved_call_count": 0,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {},
+    "unique_resolved_table_bases": 0,
+    "unresolved_call_count": 0
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

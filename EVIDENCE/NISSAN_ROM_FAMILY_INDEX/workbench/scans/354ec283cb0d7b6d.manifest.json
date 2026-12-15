@@ -1,0 +1,42 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "74d0d3dd0c2f6151dceaa90d920b911152fe9ee94556e3a4f706afc959c05da5",
+    "container_size_bytes": 339394,
+    "decoded_rom_sha256": "354ec283cb0d7b6df13e5a909545d5ee371a97e62f4a03d4fc92cb2dde66df6c",
+    "decoded_rom_size_bytes": 524288,
+    "path": "EVIDENCE/rr roms/15Y724-20160628-134949_auto_ecu.bin.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "354ec283cb0d7b6d.catalogue.json",
+      "sha256": "5c6bc3e61b9568dc5bb054817619918774b8cbb9262b78d604d2c5480437bd90",
+      "size_bytes": 48265
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 5,
+    "call_counts_by_kind": {
+      "2D_AXIS": 5
+    },
+    "helper_count": 1,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 1
+    },
+    "resolved_call_count": 5,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 5
+    },
+    "unique_resolved_table_bases": 4,
+    "unresolved_call_count": 0
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

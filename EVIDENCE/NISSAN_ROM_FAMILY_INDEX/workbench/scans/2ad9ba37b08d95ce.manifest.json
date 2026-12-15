@@ -1,0 +1,46 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "44acc5a38842fff3c222eda36b1a5b73a9c9c32b647ff89e14f921e32e6d7c3e",
+    "container_size_bytes": 116019,
+    "decoded_rom_sha256": "2ad9ba37b08d95ce511ffd7548ec9f0252465e72ab08e78b0ce6d21f6083bde7",
+    "decoded_rom_size_bytes": 524288,
+    "path": "EVIDENCE/rr roms/Nissan Patrol 2004 GU3 TB48DE MT Australia VC264.bin.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "2ad9ba37b08d95ce.catalogue.json",
+      "sha256": "ef0158e1c68f583e3cfd6da0ccafae0a5d9d0703b388d21f36656ef4d9d80927",
+      "size_bytes": 718403
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 112,
+    "call_counts_by_kind": {
+      "2D_IMPL": 91,
+      "3D_AXIS": 18,
+      "3D_IMPL": 3
+    },
+    "helper_count": 20,
+    "helper_counts_by_kind": {
+      "2D_IMPL": 8,
+      "3D_AXIS": 10,
+      "3D_IMPL": 2
+    },
+    "resolved_call_count": 0,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 112
+    },
+    "unique_resolved_table_bases": 0,
+    "unresolved_call_count": 112
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

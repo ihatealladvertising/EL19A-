@@ -348,13 +348,13 @@
       "available": true,
       "candidate_components": 49,
       "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz",
-      "rows_indexed": 155559,
-      "sha256": "d1fa12f0fe05bcd25e5b8c316ad2fee464fd3b948282b8cd7633e4011ea3ceb1",
+      "rows_indexed": 155888,
+      "sha256": "e05f305eb94450c3a3be684b8513d896a1edc0c35da49eb9c577b631e15d6941",
       "target_component_id": "",
       "target_image_present": true,
       "target_image_rows": 291,
       "unique_components": 49,
-      "unique_images": 541
+      "unique_images": 542
     },
     "local_donor_roms": [
       {
@@ -390,25 +390,25 @@
       "all_rows_is_target_proof_false": true,
       "available": true,
       "classifications": {
-        "EXACT_PAYLOAD_AND_GEOMETRY_MATCH": 240607,
-        "EXACT_PAYLOAD_GEOMETRY_OR_REPRESENTATION_CONFLICT": 161540,
+        "EXACT_PAYLOAD_AND_GEOMETRY_MATCH": 242456,
+        "EXACT_PAYLOAD_GEOMETRY_OR_REPRESENTATION_CONFLICT": 162992,
         "NO_EXACT_SCAN_PAYLOAD_MATCH": 4417,
-        "SAME_ADDRESS_ONLY_WEAK": 22843,
+        "SAME_ADDRESS_ONLY_WEAK": 22919,
         "UNLINKED_XML_IDENTITY": 2976,
         "UNSUPPORTED_OR_INCOMPLETE_XML_TABLE": 790
       },
       "exact_identity_linked_documents": 0,
-      "extracted_rows": 429407,
+      "extracted_rows": 432784,
       "extraction_dispositions": {
-        "EXTRACTED": 429407,
+        "EXTRACTED": 432784,
         "MISSING_GEOMETRY_OR_ADDRESS": 22,
         "UNLINKED_XML_IDENTITY": 2976,
         "UNSUPPORTED_STORAGE_TYPE": 768
       },
-      "family_index_full_geometry_sha256": "d1fa12f0fe05bcd25e5b8c316ad2fee464fd3b948282b8cd7633e4011ea3ceb1",
-      "family_index_xml_crosswalk_sha256": "6390a5a415ff1eda54e6ee51de606cfcdb934c2fe685983c0eb2a1cae11d921e",
+      "family_index_full_geometry_sha256": "e05f305eb94450c3a3be684b8513d896a1edc0c35da49eb9c577b631e15d6941",
+      "family_index_xml_crosswalk_sha256": "982767ff187a6a9bff9c1dcd1ef30378f38e49936424a319fec03b1196b4ff38",
       "family_run_summary_path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/run_summary.json",
-      "family_run_summary_sha256": "6fd0a3413829999f0607edec0e1cbee64aa9524145ff9d1a968ae925c87429c1",
+      "family_run_summary_sha256": "e02c4b1732041b6be71a56569c9b4a00acc04f6f61d1fa1213118b38b2195f37",
       "linked_decoded_images": 0,
       "local_direct_extracted_rows": 0,
       "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz",
@@ -424,8 +424,8 @@
       "reference_index_unlinked_xml_documents": 85,
       "reference_index_xml_documents": 319,
       "reference_index_xml_payload_records": 11496,
-      "rows_total": 433173,
-      "sha256": "6390a5a415ff1eda54e6ee51de606cfcdb934c2fe685983c0eb2a1cae11d921e",
+      "rows_total": 436550,
+      "sha256": "982767ff187a6a9bff9c1dcd1ef30378f38e49936424a319fec03b1196b4ff38",
       "table_bearing_decoded_images": 56,
       "table_bearing_exact_identity_linked_documents": 101,
       "table_bearing_xml_documents": 155,
@@ -840,9 +840,9 @@
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:8e9cb8bdc062"
         ],
-        "base541_exact_fids": 45,
-        "base541_exact_images": 60,
-        "base541_standalone_images": 26,
+        "base541_exact_fids": 46,
+        "base541_exact_images": 61,
+        "base541_standalone_images": 27,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -1421,9 +1421,9 @@
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:8e9cb8bdc062"
         ],
-        "base541_exact_fids": 45,
-        "base541_exact_images": 60,
-        "base541_standalone_images": 26,
+        "base541_exact_fids": 46,
+        "base541_exact_images": 61,
+        "base541_standalone_images": 27,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -2516,9 +2516,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 67,
-        "base541_exact_images": 92,
-        "base541_standalone_images": 40,
+        "base541_exact_fids": 68,
+        "base541_exact_images": 93,
+        "base541_standalone_images": 41,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -3024,9 +3024,9 @@
           "CANDIDATE_FAMILY:a5ac4ee929af",
           "CANDIDATE_FAMILY:e9dfcc6f164a"
         ],
-        "base541_exact_fids": 19,
-        "base541_exact_images": 25,
-        "base541_standalone_images": 11,
+        "base541_exact_fids": 20,
+        "base541_exact_images": 26,
+        "base541_standalone_images": 12,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -6834,9 +6834,9 @@
           "CANDIDATE_FAMILY:e9dfcc6f164a",
           "CANDIDATE_FAMILY:f968aa77008c"
         ],
-        "base541_exact_fids": 32,
-        "base541_exact_images": 38,
-        "base541_standalone_images": 24,
+        "base541_exact_fids": 33,
+        "base541_exact_images": 39,
+        "base541_standalone_images": 25,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -7308,9 +7308,9 @@
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
-        "base541_exact_fids": 43,
-        "base541_exact_images": 58,
-        "base541_standalone_images": 27,
+        "base541_exact_fids": 44,
+        "base541_exact_images": 59,
+        "base541_standalone_images": 28,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -7665,9 +7665,9 @@
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
-        "base541_exact_fids": 16,
-        "base541_exact_images": 20,
-        "base541_standalone_images": 12,
+        "base541_exact_fids": 17,
+        "base541_exact_images": 21,
+        "base541_standalone_images": 13,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -7994,9 +7994,9 @@
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
-        "base541_exact_fids": 16,
-        "base541_exact_images": 20,
-        "base541_standalone_images": 12,
+        "base541_exact_fids": 17,
+        "base541_exact_images": 21,
+        "base541_standalone_images": 13,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -9467,6 +9467,468 @@
         "A3_ORDER_BRACKET"
       ],
       "active_axes_count": 2,
+      "address": 66476,
+      "address_hex": "0x103AC",
+      "axis1_conservation": {
+        "base541_component_count": 1,
+        "base541_components_sample": [
+          "CANDIDATE_FAMILY:e9dfcc6f164a"
+        ],
+        "base541_exact_fids": 5,
+        "base541_exact_images": 6,
+        "base541_standalone_images": 4,
+        "base541_target_exact_present": true,
+        "component_siblings_conserved": 0,
+        "crosswalk_exact_families": [],
+        "gtr_1jf51a_addrs": [],
+        "gtr_1jf51a_exact_hits": 0,
+        "juke_1tv1b_addrs": [],
+        "juke_1tv1b_exact_hits": 0,
+        "register_exact_donor_roms": 0,
+        "register_exact_v6_addrs": 0,
+        "v6_a2l_exact_symbols": []
+      },
+      "axis2_expanded_xml": {
+        "leads": [],
+        "pinned_exact_crosswalk_hits": 0,
+        "pinned_exact_names": [],
+        "same_address_geometry_hits": 0
+      },
+      "axis3_wo70046_bracket": {
+        "anchors": {
+          "lower": {
+            "anchor_basis": "WO65324_EXACT_NONCONST",
+            "donor_addr": 56474,
+            "donor_addr_hex": "0x0DC9A",
+            "el19a_addr": 62502,
+            "el19a_addr_hex": "0x0F426",
+            "symbol": "mTTXNEL"
+          },
+          "upper": {
+            "anchor_basis": "WO65324_EXACT_NONCONST",
+            "donor_addr": 62142,
+            "donor_addr_hex": "0x0F2BE",
+            "el19a_addr": 69354,
+            "el19a_addr_hex": "0x10EEA",
+            "symbol": "mTTGADNV"
+          }
+        },
+        "candidate_count": 8,
+        "candidates": [
+          {
+            "alpha_bracket_consistent": false,
+            "dim_compat": "EXACT_DIM",
+            "dims": "8x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0DCCA",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "CURVE",
+            "name": "mTVTBASE",
+            "unit": "%",
+            "v6_addr_hex": "0x0DCCA",
+            "wo70046_run_id": ""
+          },
+          {
+            "alpha_bracket_consistent": false,
+            "dim_compat": "EXACT_DIM",
+            "dims": "8x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0DCD2",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "CURVE",
+            "name": "mTVTBASEL",
+            "unit": "%",
+            "v6_addr_hex": "0x0DCD2",
+            "wo70046_run_id": ""
+          },
+          {
+            "alpha_bracket_consistent": false,
+            "dim_compat": "EXACT_DIM",
+            "dims": "8x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0DD1E",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "CURVE",
+            "name": "mTVTCTRM",
+            "unit": "deg",
+            "v6_addr_hex": "0x0DD1E",
+            "wo70046_run_id": ""
+          },
+          {
+            "alpha_bracket_consistent": false,
+            "dim_compat": "EXACT_DIM",
+            "dims": "8x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0DDBE",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "CURVE",
+            "name": "mTWTKOU",
+            "unit": "s",
+            "v6_addr_hex": "0x0DDBE",
+            "wo70046_run_id": ""
+          },
+          {
+            "alpha_bracket_consistent": false,
+            "dim_compat": "EXACT_DIM",
+            "dims": "8x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0DDC6",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "CURVE",
+            "name": "mTWTTEI",
+            "unit": "s",
+            "v6_addr_hex": "0x0DDC6",
+            "wo70046_run_id": ""
+          },
+          {
+            "alpha_bracket_consistent": false,
+            "dim_compat": "EXACT_DIM",
+            "dims": "8x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0DDCE",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "AXIS_PTS",
+            "name": "mTXHATMP",
+            "unit": "\u2103",
+            "v6_addr_hex": "0x0DDCE",
+            "wo70046_run_id": ""
+          },
+          {
+            "alpha_bracket_consistent": false,
+            "dim_compat": "EXACT_DIM",
+            "dims": "8x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0DDD6",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "AXIS_PTS",
+            "name": "mTXHRTMP",
+            "unit": "\u2103",
+            "v6_addr_hex": "0x0DDD6",
+            "wo70046_run_id": ""
+          },
+          {
+            "alpha_bracket_consistent": false,
+            "dim_compat": "EXACT_DIM",
+            "dims": "8x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0DDE6",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "AXIS_PTS",
+            "name": "mTXSATMP",
+            "unit": "\u2103",
+            "v6_addr_hex": "0x0DDE6",
+            "wo70046_run_id": ""
+          }
+        ],
+        "juke": {
+          "anchors": {
+            "lower": {
+              "anchor_basis": "WO65324_EXACT_NONCONST",
+              "donor_addr": 76426,
+              "donor_addr_hex": "0x12A8A",
+              "el19a_addr": 62502,
+              "el19a_addr_hex": "0x0F426",
+              "symbol": "mTTXNEL"
+            },
+            "upper": {
+              "anchor_basis": "WO65324_EXACT_NONCONST",
+              "donor_addr": 86320,
+              "donor_addr_hex": "0x15130",
+              "el19a_addr": 69354,
+              "el19a_addr_hex": "0x10EEA",
+              "symbol": "mTTGADNV"
+            }
+          },
+          "candidate_count": 0,
+          "candidates": [],
+          "span_bytes": 9894,
+          "status": "WIDE_BRACKET"
+        },
+        "status": "TIGHT_MONOTONIC_BRACKET",
+        "v6_span_bytes": 5668
+      },
+      "axis4_m4r_cross_arch": {
+        "leads": [],
+        "pearson_hit_count": 0,
+        "shape_hit_count": 0
+      },
+      "byte_length": 16,
+      "call_count": 1,
+      "composite_stage3_score": 26.0,
+      "constant": false,
+      "distinct_byte_values": 2,
+      "element_type": "uint16",
+      "evidence_class": "stage3_multi_axis_lead_index",
+      "evidence_dimensions": {
+        "call_site_state": {
+          "basis": "target_rom_static_flow",
+          "call_pcs": [
+            "0x4DCC6"
+          ],
+          "call_row_count": 1,
+          "canonical_match_classifications": [
+            "EXPORT_PC_ABSENT_FROM_INVENTORY"
+          ],
+          "detail": "Call site resolved to a candidate calibration pointer; CFG path-specific state unavailable, so call-site state is partial.",
+          "evidence_refs": [
+            "RTB-000282"
+          ],
+          "evidence_scope": "target_rom",
+          "helper_kinds": [
+            "2D_IMPL"
+          ],
+          "helper_symbols": [
+            "sub_22E60"
+          ],
+          "path_state_proven": false,
+          "path_state_statuses": [
+            "UNAVAILABLE_CFG_PATH_SPECIFIC_STATE"
+          ],
+          "resolution_statuses": [
+            "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds"
+          ],
+          "status": "PARTIAL",
+          "target_load_pcs": [
+            "0x4DCC0"
+          ],
+          "target_registers": [
+            "2"
+          ],
+          "unresolved_boundaries": [
+            "call PC absent from 84-PC inventory",
+            "catalog summary missing for table address"
+          ]
+        },
+        "consumer_path": {
+          "basis": "no consumer trace for target address",
+          "detail": "No first-consumer path is recorded for this address.",
+          "evidence_refs": [],
+          "evidence_scope": "",
+          "status": "UNAVAILABLE"
+        },
+        "exact_donor_identity": {
+          "basis": "donor_cross_architecture_identity",
+          "detail": "No exact donor identity record joins this address.",
+          "donor_identities": [],
+          "donor_only_rows": 0,
+          "donor_rows": [],
+          "evidence_refs": [],
+          "evidence_scope": "donor_cross_architecture",
+          "is_target_proof": false,
+          "payload_only_rows": 0,
+          "status": "UNAVAILABLE"
+        },
+        "one_d_gate_input": {
+          "address": 66476,
+          "address_hex": "0x103AC",
+          "address_space": "rom_ea",
+          "checks": {
+            "address": {
+              "basis": "",
+              "detail": "address_space=rom_ea; address=0x103AC",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "PROVEN"
+            },
+            "axis_lookup_convention": {
+              "basis": "no reader-trace axis/lookup model",
+              "detail": "Axis and lookup convention are not reconstructed for this address.",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "UNAVAILABLE"
+            },
+            "consumer": {
+              "basis": "no consumer trace for target address",
+              "consumer_refs": [],
+              "detail": "No first-consumer path is recorded for this address.",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "UNAVAILABLE"
+            },
+            "count": {
+              "basis": "",
+              "count": 8,
+              "detail": "dim1=8; dim2=1; count=8; element_count=8",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "PROVEN"
+            },
+            "extent": {
+              "basis": "",
+              "byte_length": 16,
+              "detail": "byte_length=16; expected=16; end_exclusive=0x103BC",
+              "end_exclusive": 66492,
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "PROVEN"
+            },
+            "reader_mechanics": {
+              "basis": "no reader-trace helper contract",
+              "detail": "Reader mechanics are not reconstructed for this address.",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "UNAVAILABLE"
+            },
+            "storage_type": {
+              "basis": "",
+              "detail": "element_type=uint16; width=2; structural_status=TARGET_EXTENT_GEOMETRY_PAYLOAD_VERIFIED",
+              "element_type": "uint16",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "PROVEN",
+              "structural_status": "TARGET_EXTENT_GEOMETRY_PAYLOAD_VERIFIED",
+              "width": 2
+            }
+          },
+          "count": 8,
+          "dim1": 8,
+          "dim2": 1,
+          "dimension_statuses": {
+            "call_site_state": "PARTIAL",
+            "consumer_path": "UNAVAILABLE",
+            "exact_donor_identity": "UNAVAILABLE",
+            "target_transform_agreement": "UNAVAILABLE",
+            "typed_ram_access": "PARTIAL"
+          },
+          "element_type": "uint16",
+          "end_exclusive": 66492,
+          "export_eligibility_status": "RAW_PROVISIONAL_ELIGIBLE",
+          "extent_bytes": 16,
+          "failed_checks": [
+            "axis_lookup_convention",
+            "reader_mechanics",
+            "consumer"
+          ],
+          "hold_status": "HOLD_MISSING_AXIS_LOOKUP_CONVENTION",
+          "is_one_dimensional": true,
+          "is_scalar": false,
+          "schema": "el19a-stage3-evidence-dimensions-v1",
+          "structural_status": "TARGET_EXTENT_GEOMETRY_PAYLOAD_VERIFIED",
+          "target_semantics": {
+            "axis_label": {
+              "detail": "No target-verified physical axis label.",
+              "status": "UNAVAILABLE"
+            },
+            "conversion": {
+              "detail": "Target conversion requires proven target arithmetic.",
+              "status": "UNAVAILABLE"
+            },
+            "donor_semantics_used": false,
+            "name": {
+              "detail": "No target-verified EL19A name.",
+              "status": "UNAVAILABLE"
+            },
+            "policy": "raw/generic naming and Raw_* scalings only unless each semantic field is target-verified",
+            "semantic_xml_allowed": false,
+            "units": {
+              "detail": "No target-verified units.",
+              "status": "UNAVAILABLE"
+            }
+          },
+          "width": 2
+        },
+        "target_transform_agreement": {
+          "basis": "donor_compu_method_vs_target_arithmetic",
+          "detail": "No target-transform agreement evidence joins this address.",
+          "evidence_refs": [],
+          "evidence_scope": "donor_plus_target_arithmetic",
+          "is_target_proof": false,
+          "parser_normal_form_discrepancy": [],
+          "rows": [],
+          "status": "UNAVAILABLE"
+        },
+        "typed_ram_access": {
+          "basis": "callsite_register_window",
+          "detail": "Typed pointer/query registers exist but at least one RAM read has unknown width or the query source is only partially reconstructed.",
+          "evidence_refs": [],
+          "evidence_scope": "target_rom",
+          "query_inputs_present": false,
+          "register_query_inputs": [],
+          "status": "PARTIAL",
+          "typed_call_argument_registers": {
+            "r4": {
+              "hex": "0x103AC",
+              "value": 66476
+            },
+            "r6": {
+              "hex": "0x-7B4C",
+              "value": -31564
+            }
+          },
+          "typed_ram_read_count": 0,
+          "typed_ram_reads": []
+        }
+      },
+      "geometry": "8x1",
+      "helper_kinds": "2D_IMPL",
+      "integrated_confidence": {
+        "component_weights": {
+          "call_site_state": {
+            "partial": 7.0,
+            "proven": 18.0
+          },
+          "consumer_path": {
+            "partial": 8.0,
+            "proven": 22.0
+          },
+          "exact_donor_identity": {
+            "partial": 4.0,
+            "proven": 12.0
+          },
+          "target_transform_agreement": {
+            "partial": 6.0,
+            "proven": 18.0
+          },
+          "typed_ram_access": {
+            "partial": 6.0,
+            "proven": 16.0
+          }
+        },
+        "conflicts": [],
+        "donor_evidence_is_target_proof": false,
+        "failed_one_d_checks": [
+          "axis_lookup_convention",
+          "reader_mechanics",
+          "consumer"
+        ],
+        "hold_status": "HOLD_MISSING_AXIS_LOOKUP_CONVENTION",
+        "is_target_proof": false,
+        "note": "Additive evidence layer; composite_stage3_score is unchanged.",
+        "partial_dimension_count": 2,
+        "preview_eligible_1d": false,
+        "proven_dimension_count": 0,
+        "score": 13.0,
+        "score_is_additive": true
+      },
+      "is_target_proof": false,
+      "payload_match_key": "5f608939870eea4f3845c8a6af1fb70466ea1368ae5d12d00fdbed4c5f1754bf:16",
+      "payload_sha256": "5f608939870eea4f3845c8a6af1fb70466ea1368ae5d12d00fdbed4c5f1754bf",
+      "priority_tier": "T2A_MISSING_R1_SINGLE_AXIS",
+      "score_breakdown": {
+        "axis1_conservation": 18.0,
+        "axis2_xml": 0.0,
+        "axis3_order_bracket": 8.0,
+        "axis4_m4r_shape": 0.0
+      },
+      "semantic_status": "SEMANTIC_UNRESOLVED",
+      "stage2_status": "UNMAPPED_IN_R1_NONCONST",
+      "xml_release1_name": "",
+      "xml_release1_presence": false
+    },
+    {
+      "active_axes": [
+        "A1_CONSERVATION",
+        "A3_ORDER_BRACKET"
+      ],
+      "active_axes_count": 2,
       "address": 69626,
       "address_hex": "0x10FFA",
       "axis1_conservation": {
@@ -10484,9 +10946,9 @@
       "axis1_conservation": {
         "base541_component_count": 0,
         "base541_components_sample": [],
-        "base541_exact_fids": 8,
-        "base541_exact_images": 8,
-        "base541_standalone_images": 8,
+        "base541_exact_fids": 9,
+        "base541_exact_images": 9,
+        "base541_standalone_images": 9,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -10927,468 +11389,6 @@
       "is_target_proof": false,
       "payload_match_key": "3c3faf663b1c66c043ac1f79c6bf28c57e913f895bbecd007066cb6042dc8774:32",
       "payload_sha256": "3c3faf663b1c66c043ac1f79c6bf28c57e913f895bbecd007066cb6042dc8774",
-      "priority_tier": "T2A_MISSING_R1_SINGLE_AXIS",
-      "score_breakdown": {
-        "axis1_conservation": 15.0,
-        "axis2_xml": 0.0,
-        "axis3_order_bracket": 8.0,
-        "axis4_m4r_shape": 0.0
-      },
-      "semantic_status": "SEMANTIC_UNRESOLVED",
-      "stage2_status": "UNMAPPED_IN_R1_NONCONST",
-      "xml_release1_name": "",
-      "xml_release1_presence": false
-    },
-    {
-      "active_axes": [
-        "A1_CONSERVATION",
-        "A3_ORDER_BRACKET"
-      ],
-      "active_axes_count": 2,
-      "address": 66476,
-      "address_hex": "0x103AC",
-      "axis1_conservation": {
-        "base541_component_count": 1,
-        "base541_components_sample": [
-          "CANDIDATE_FAMILY:e9dfcc6f164a"
-        ],
-        "base541_exact_fids": 4,
-        "base541_exact_images": 5,
-        "base541_standalone_images": 3,
-        "base541_target_exact_present": true,
-        "component_siblings_conserved": 0,
-        "crosswalk_exact_families": [],
-        "gtr_1jf51a_addrs": [],
-        "gtr_1jf51a_exact_hits": 0,
-        "juke_1tv1b_addrs": [],
-        "juke_1tv1b_exact_hits": 0,
-        "register_exact_donor_roms": 0,
-        "register_exact_v6_addrs": 0,
-        "v6_a2l_exact_symbols": []
-      },
-      "axis2_expanded_xml": {
-        "leads": [],
-        "pinned_exact_crosswalk_hits": 0,
-        "pinned_exact_names": [],
-        "same_address_geometry_hits": 0
-      },
-      "axis3_wo70046_bracket": {
-        "anchors": {
-          "lower": {
-            "anchor_basis": "WO65324_EXACT_NONCONST",
-            "donor_addr": 56474,
-            "donor_addr_hex": "0x0DC9A",
-            "el19a_addr": 62502,
-            "el19a_addr_hex": "0x0F426",
-            "symbol": "mTTXNEL"
-          },
-          "upper": {
-            "anchor_basis": "WO65324_EXACT_NONCONST",
-            "donor_addr": 62142,
-            "donor_addr_hex": "0x0F2BE",
-            "el19a_addr": 69354,
-            "el19a_addr_hex": "0x10EEA",
-            "symbol": "mTTGADNV"
-          }
-        },
-        "candidate_count": 8,
-        "candidates": [
-          {
-            "alpha_bracket_consistent": false,
-            "dim_compat": "EXACT_DIM",
-            "dims": "8x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0DCCA",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "CURVE",
-            "name": "mTVTBASE",
-            "unit": "%",
-            "v6_addr_hex": "0x0DCCA",
-            "wo70046_run_id": ""
-          },
-          {
-            "alpha_bracket_consistent": false,
-            "dim_compat": "EXACT_DIM",
-            "dims": "8x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0DCD2",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "CURVE",
-            "name": "mTVTBASEL",
-            "unit": "%",
-            "v6_addr_hex": "0x0DCD2",
-            "wo70046_run_id": ""
-          },
-          {
-            "alpha_bracket_consistent": false,
-            "dim_compat": "EXACT_DIM",
-            "dims": "8x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0DD1E",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "CURVE",
-            "name": "mTVTCTRM",
-            "unit": "deg",
-            "v6_addr_hex": "0x0DD1E",
-            "wo70046_run_id": ""
-          },
-          {
-            "alpha_bracket_consistent": false,
-            "dim_compat": "EXACT_DIM",
-            "dims": "8x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0DDBE",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "CURVE",
-            "name": "mTWTKOU",
-            "unit": "s",
-            "v6_addr_hex": "0x0DDBE",
-            "wo70046_run_id": ""
-          },
-          {
-            "alpha_bracket_consistent": false,
-            "dim_compat": "EXACT_DIM",
-            "dims": "8x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0DDC6",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "CURVE",
-            "name": "mTWTTEI",
-            "unit": "s",
-            "v6_addr_hex": "0x0DDC6",
-            "wo70046_run_id": ""
-          },
-          {
-            "alpha_bracket_consistent": false,
-            "dim_compat": "EXACT_DIM",
-            "dims": "8x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0DDCE",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "AXIS_PTS",
-            "name": "mTXHATMP",
-            "unit": "\u2103",
-            "v6_addr_hex": "0x0DDCE",
-            "wo70046_run_id": ""
-          },
-          {
-            "alpha_bracket_consistent": false,
-            "dim_compat": "EXACT_DIM",
-            "dims": "8x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0DDD6",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "AXIS_PTS",
-            "name": "mTXHRTMP",
-            "unit": "\u2103",
-            "v6_addr_hex": "0x0DDD6",
-            "wo70046_run_id": ""
-          },
-          {
-            "alpha_bracket_consistent": false,
-            "dim_compat": "EXACT_DIM",
-            "dims": "8x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0DDE6",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "AXIS_PTS",
-            "name": "mTXSATMP",
-            "unit": "\u2103",
-            "v6_addr_hex": "0x0DDE6",
-            "wo70046_run_id": ""
-          }
-        ],
-        "juke": {
-          "anchors": {
-            "lower": {
-              "anchor_basis": "WO65324_EXACT_NONCONST",
-              "donor_addr": 76426,
-              "donor_addr_hex": "0x12A8A",
-              "el19a_addr": 62502,
-              "el19a_addr_hex": "0x0F426",
-              "symbol": "mTTXNEL"
-            },
-            "upper": {
-              "anchor_basis": "WO65324_EXACT_NONCONST",
-              "donor_addr": 86320,
-              "donor_addr_hex": "0x15130",
-              "el19a_addr": 69354,
-              "el19a_addr_hex": "0x10EEA",
-              "symbol": "mTTGADNV"
-            }
-          },
-          "candidate_count": 0,
-          "candidates": [],
-          "span_bytes": 9894,
-          "status": "WIDE_BRACKET"
-        },
-        "status": "TIGHT_MONOTONIC_BRACKET",
-        "v6_span_bytes": 5668
-      },
-      "axis4_m4r_cross_arch": {
-        "leads": [],
-        "pearson_hit_count": 0,
-        "shape_hit_count": 0
-      },
-      "byte_length": 16,
-      "call_count": 1,
-      "composite_stage3_score": 23.0,
-      "constant": false,
-      "distinct_byte_values": 2,
-      "element_type": "uint16",
-      "evidence_class": "stage3_multi_axis_lead_index",
-      "evidence_dimensions": {
-        "call_site_state": {
-          "basis": "target_rom_static_flow",
-          "call_pcs": [
-            "0x4DCC6"
-          ],
-          "call_row_count": 1,
-          "canonical_match_classifications": [
-            "EXPORT_PC_ABSENT_FROM_INVENTORY"
-          ],
-          "detail": "Call site resolved to a candidate calibration pointer; CFG path-specific state unavailable, so call-site state is partial.",
-          "evidence_refs": [
-            "RTB-000282"
-          ],
-          "evidence_scope": "target_rom",
-          "helper_kinds": [
-            "2D_IMPL"
-          ],
-          "helper_symbols": [
-            "sub_22E60"
-          ],
-          "path_state_proven": false,
-          "path_state_statuses": [
-            "UNAVAILABLE_CFG_PATH_SPECIFIC_STATE"
-          ],
-          "resolution_statuses": [
-            "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds"
-          ],
-          "status": "PARTIAL",
-          "target_load_pcs": [
-            "0x4DCC0"
-          ],
-          "target_registers": [
-            "2"
-          ],
-          "unresolved_boundaries": [
-            "call PC absent from 84-PC inventory",
-            "catalog summary missing for table address"
-          ]
-        },
-        "consumer_path": {
-          "basis": "no consumer trace for target address",
-          "detail": "No first-consumer path is recorded for this address.",
-          "evidence_refs": [],
-          "evidence_scope": "",
-          "status": "UNAVAILABLE"
-        },
-        "exact_donor_identity": {
-          "basis": "donor_cross_architecture_identity",
-          "detail": "No exact donor identity record joins this address.",
-          "donor_identities": [],
-          "donor_only_rows": 0,
-          "donor_rows": [],
-          "evidence_refs": [],
-          "evidence_scope": "donor_cross_architecture",
-          "is_target_proof": false,
-          "payload_only_rows": 0,
-          "status": "UNAVAILABLE"
-        },
-        "one_d_gate_input": {
-          "address": 66476,
-          "address_hex": "0x103AC",
-          "address_space": "rom_ea",
-          "checks": {
-            "address": {
-              "basis": "",
-              "detail": "address_space=rom_ea; address=0x103AC",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "PROVEN"
-            },
-            "axis_lookup_convention": {
-              "basis": "no reader-trace axis/lookup model",
-              "detail": "Axis and lookup convention are not reconstructed for this address.",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "UNAVAILABLE"
-            },
-            "consumer": {
-              "basis": "no consumer trace for target address",
-              "consumer_refs": [],
-              "detail": "No first-consumer path is recorded for this address.",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "UNAVAILABLE"
-            },
-            "count": {
-              "basis": "",
-              "count": 8,
-              "detail": "dim1=8; dim2=1; count=8; element_count=8",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "PROVEN"
-            },
-            "extent": {
-              "basis": "",
-              "byte_length": 16,
-              "detail": "byte_length=16; expected=16; end_exclusive=0x103BC",
-              "end_exclusive": 66492,
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "PROVEN"
-            },
-            "reader_mechanics": {
-              "basis": "no reader-trace helper contract",
-              "detail": "Reader mechanics are not reconstructed for this address.",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "UNAVAILABLE"
-            },
-            "storage_type": {
-              "basis": "",
-              "detail": "element_type=uint16; width=2; structural_status=TARGET_EXTENT_GEOMETRY_PAYLOAD_VERIFIED",
-              "element_type": "uint16",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "PROVEN",
-              "structural_status": "TARGET_EXTENT_GEOMETRY_PAYLOAD_VERIFIED",
-              "width": 2
-            }
-          },
-          "count": 8,
-          "dim1": 8,
-          "dim2": 1,
-          "dimension_statuses": {
-            "call_site_state": "PARTIAL",
-            "consumer_path": "UNAVAILABLE",
-            "exact_donor_identity": "UNAVAILABLE",
-            "target_transform_agreement": "UNAVAILABLE",
-            "typed_ram_access": "PARTIAL"
-          },
-          "element_type": "uint16",
-          "end_exclusive": 66492,
-          "export_eligibility_status": "RAW_PROVISIONAL_ELIGIBLE",
-          "extent_bytes": 16,
-          "failed_checks": [
-            "axis_lookup_convention",
-            "reader_mechanics",
-            "consumer"
-          ],
-          "hold_status": "HOLD_MISSING_AXIS_LOOKUP_CONVENTION",
-          "is_one_dimensional": true,
-          "is_scalar": false,
-          "schema": "el19a-stage3-evidence-dimensions-v1",
-          "structural_status": "TARGET_EXTENT_GEOMETRY_PAYLOAD_VERIFIED",
-          "target_semantics": {
-            "axis_label": {
-              "detail": "No target-verified physical axis label.",
-              "status": "UNAVAILABLE"
-            },
-            "conversion": {
-              "detail": "Target conversion requires proven target arithmetic.",
-              "status": "UNAVAILABLE"
-            },
-            "donor_semantics_used": false,
-            "name": {
-              "detail": "No target-verified EL19A name.",
-              "status": "UNAVAILABLE"
-            },
-            "policy": "raw/generic naming and Raw_* scalings only unless each semantic field is target-verified",
-            "semantic_xml_allowed": false,
-            "units": {
-              "detail": "No target-verified units.",
-              "status": "UNAVAILABLE"
-            }
-          },
-          "width": 2
-        },
-        "target_transform_agreement": {
-          "basis": "donor_compu_method_vs_target_arithmetic",
-          "detail": "No target-transform agreement evidence joins this address.",
-          "evidence_refs": [],
-          "evidence_scope": "donor_plus_target_arithmetic",
-          "is_target_proof": false,
-          "parser_normal_form_discrepancy": [],
-          "rows": [],
-          "status": "UNAVAILABLE"
-        },
-        "typed_ram_access": {
-          "basis": "callsite_register_window",
-          "detail": "Typed pointer/query registers exist but at least one RAM read has unknown width or the query source is only partially reconstructed.",
-          "evidence_refs": [],
-          "evidence_scope": "target_rom",
-          "query_inputs_present": false,
-          "register_query_inputs": [],
-          "status": "PARTIAL",
-          "typed_call_argument_registers": {
-            "r4": {
-              "hex": "0x103AC",
-              "value": 66476
-            },
-            "r6": {
-              "hex": "0x-7B4C",
-              "value": -31564
-            }
-          },
-          "typed_ram_read_count": 0,
-          "typed_ram_reads": []
-        }
-      },
-      "geometry": "8x1",
-      "helper_kinds": "2D_IMPL",
-      "integrated_confidence": {
-        "component_weights": {
-          "call_site_state": {
-            "partial": 7.0,
-            "proven": 18.0
-          },
-          "consumer_path": {
-            "partial": 8.0,
-            "proven": 22.0
-          },
-          "exact_donor_identity": {
-            "partial": 4.0,
-            "proven": 12.0
-          },
-          "target_transform_agreement": {
-            "partial": 6.0,
-            "proven": 18.0
-          },
-          "typed_ram_access": {
-            "partial": 6.0,
-            "proven": 16.0
-          }
-        },
-        "conflicts": [],
-        "donor_evidence_is_target_proof": false,
-        "failed_one_d_checks": [
-          "axis_lookup_convention",
-          "reader_mechanics",
-          "consumer"
-        ],
-        "hold_status": "HOLD_MISSING_AXIS_LOOKUP_CONVENTION",
-        "is_target_proof": false,
-        "note": "Additive evidence layer; composite_stage3_score is unchanged.",
-        "partial_dimension_count": 2,
-        "preview_eligible_1d": false,
-        "proven_dimension_count": 0,
-        "score": 13.0,
-        "score_is_additive": true
-      },
-      "is_target_proof": false,
-      "payload_match_key": "5f608939870eea4f3845c8a6af1fb70466ea1368ae5d12d00fdbed4c5f1754bf:16",
-      "payload_sha256": "5f608939870eea4f3845c8a6af1fb70466ea1368ae5d12d00fdbed4c5f1754bf",
       "priority_tier": "T2A_MISSING_R1_SINGLE_AXIS",
       "score_breakdown": {
         "axis1_conservation": 15.0,
@@ -11867,6 +11867,462 @@
       "priority_tier": "T2A_MISSING_R1_SINGLE_AXIS",
       "score_breakdown": {
         "axis1_conservation": 15.0,
+        "axis2_xml": 0.0,
+        "axis3_order_bracket": 8.0,
+        "axis4_m4r_shape": 0.0
+      },
+      "semantic_status": "SEMANTIC_UNRESOLVED",
+      "stage2_status": "UNMAPPED_IN_R1_NONCONST",
+      "xml_release1_name": "",
+      "xml_release1_presence": false
+    },
+    {
+      "active_axes": [
+        "A1_CONSERVATION",
+        "A3_ORDER_BRACKET"
+      ],
+      "active_axes_count": 2,
+      "address": 66428,
+      "address_hex": "0x1037C",
+      "axis1_conservation": {
+        "base541_component_count": 0,
+        "base541_components_sample": [],
+        "base541_exact_fids": 4,
+        "base541_exact_images": 4,
+        "base541_standalone_images": 4,
+        "base541_target_exact_present": true,
+        "component_siblings_conserved": 0,
+        "crosswalk_exact_families": [],
+        "gtr_1jf51a_addrs": [],
+        "gtr_1jf51a_exact_hits": 0,
+        "juke_1tv1b_addrs": [],
+        "juke_1tv1b_exact_hits": 0,
+        "register_exact_donor_roms": 0,
+        "register_exact_v6_addrs": 0,
+        "v6_a2l_exact_symbols": []
+      },
+      "axis2_expanded_xml": {
+        "leads": [],
+        "pinned_exact_crosswalk_hits": 0,
+        "pinned_exact_names": [],
+        "same_address_geometry_hits": 0
+      },
+      "axis3_wo70046_bracket": {
+        "anchors": {
+          "lower": {
+            "anchor_basis": "WO65324_EXACT_NONCONST",
+            "donor_addr": 56474,
+            "donor_addr_hex": "0x0DC9A",
+            "el19a_addr": 62502,
+            "el19a_addr_hex": "0x0F426",
+            "symbol": "mTTXNEL"
+          },
+          "upper": {
+            "anchor_basis": "WO65324_EXACT_NONCONST",
+            "donor_addr": 62142,
+            "donor_addr_hex": "0x0F2BE",
+            "el19a_addr": 69354,
+            "el19a_addr_hex": "0x10EEA",
+            "symbol": "mTTGADNV"
+          }
+        },
+        "candidate_count": 8,
+        "candidates": [
+          {
+            "alpha_bracket_consistent": false,
+            "dim_compat": "EXACT_DIM",
+            "dims": "4x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0DD0A",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "CURVE",
+            "name": "mTVTCNK",
+            "unit": "deg",
+            "v6_addr_hex": "0x0DD0A",
+            "wo70046_run_id": ""
+          },
+          {
+            "alpha_bracket_consistent": false,
+            "dim_compat": "EXACT_DIM",
+            "dims": "4x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0DDA2",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "AXIS_PTS",
+            "name": "mTVTRHITI",
+            "unit": "%",
+            "v6_addr_hex": "0x0DDA2",
+            "wo70046_run_id": ""
+          },
+          {
+            "alpha_bracket_consistent": false,
+            "dim_compat": "EXACT_DIM",
+            "dims": "4x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0DDAA",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "AXIS_PTS",
+            "name": "mTVTRHNI",
+            "unit": "rpm",
+            "v6_addr_hex": "0x0DDAA",
+            "wo70046_run_id": ""
+          },
+          {
+            "alpha_bracket_consistent": false,
+            "dim_compat": "EXACT_DIM",
+            "dims": "4x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0DDDE",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "AXIS_PTS",
+            "name": "mTXRN",
+            "unit": "rpm",
+            "v6_addr_hex": "0x0DDDE",
+            "wo70046_run_id": ""
+          },
+          {
+            "alpha_bracket_consistent": false,
+            "dim_compat": "EXACT_DIM",
+            "dims": "4x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0DDE2",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "AXIS_PTS",
+            "name": "mTXRTV",
+            "unit": "deg",
+            "v6_addr_hex": "0x0DDE2",
+            "wo70046_run_id": ""
+          },
+          {
+            "alpha_bracket_consistent": false,
+            "dim_compat": "EXACT_DIM",
+            "dims": "4x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0E80A",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "CURVE",
+            "name": "mTCREM",
+            "unit": "count",
+            "v6_addr_hex": "0x0E80A",
+            "wo70046_run_id": ""
+          },
+          {
+            "alpha_bracket_consistent": false,
+            "dim_compat": "EXACT_DIM",
+            "dims": "4x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0E812",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "CURVE",
+            "name": "mTCRTIA",
+            "unit": "count",
+            "v6_addr_hex": "0x0E812",
+            "wo70046_run_id": ""
+          },
+          {
+            "alpha_bracket_consistent": false,
+            "dim_compat": "EXACT_DIM",
+            "dims": "4x1",
+            "donor": "V6",
+            "donor_addr_hex": "0x0EA9A",
+            "evidence_class": "donor",
+            "is_target_proof": false,
+            "kind": "CURVE",
+            "name": "mTISBCP",
+            "unit": "L/min",
+            "v6_addr_hex": "0x0EA9A",
+            "wo70046_run_id": ""
+          }
+        ],
+        "juke": {
+          "anchors": {
+            "lower": {
+              "anchor_basis": "WO65324_EXACT_NONCONST",
+              "donor_addr": 76426,
+              "donor_addr_hex": "0x12A8A",
+              "el19a_addr": 62502,
+              "el19a_addr_hex": "0x0F426",
+              "symbol": "mTTXNEL"
+            },
+            "upper": {
+              "anchor_basis": "WO65324_EXACT_NONCONST",
+              "donor_addr": 86320,
+              "donor_addr_hex": "0x15130",
+              "el19a_addr": 69354,
+              "el19a_addr_hex": "0x10EEA",
+              "symbol": "mTTGADNV"
+            }
+          },
+          "candidate_count": 0,
+          "candidates": [],
+          "span_bytes": 9894,
+          "status": "WIDE_BRACKET"
+        },
+        "status": "TIGHT_MONOTONIC_BRACKET",
+        "v6_span_bytes": 5668
+      },
+      "axis4_m4r_cross_arch": {
+        "leads": [],
+        "pearson_hit_count": 0,
+        "shape_hit_count": 0
+      },
+      "byte_length": 8,
+      "call_count": 1,
+      "composite_stage3_score": 20.0,
+      "constant": false,
+      "distinct_byte_values": 2,
+      "element_type": "uint16",
+      "evidence_class": "stage3_multi_axis_lead_index",
+      "evidence_dimensions": {
+        "call_site_state": {
+          "basis": "target_rom_static_flow",
+          "call_pcs": [
+            "0x7804C"
+          ],
+          "call_row_count": 1,
+          "canonical_match_classifications": [
+            "EXPORT_PC_ABSENT_FROM_INVENTORY"
+          ],
+          "detail": "Call site resolved to a candidate calibration pointer; CFG path-specific state unavailable, so call-site state is partial.",
+          "evidence_refs": [
+            "RTB-000281"
+          ],
+          "evidence_scope": "target_rom",
+          "helper_kinds": [
+            "2D_IMPL"
+          ],
+          "helper_symbols": [
+            "sub_22E44"
+          ],
+          "path_state_proven": false,
+          "path_state_statuses": [
+            "UNAVAILABLE_CFG_PATH_SPECIFIC_STATE"
+          ],
+          "resolution_statuses": [
+            "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds"
+          ],
+          "status": "PARTIAL",
+          "target_load_pcs": [
+            "0x7804A"
+          ],
+          "target_registers": [
+            "13"
+          ],
+          "unresolved_boundaries": [
+            "call PC absent from 84-PC inventory",
+            "catalog summary missing for table address"
+          ]
+        },
+        "consumer_path": {
+          "basis": "no consumer trace for target address",
+          "detail": "No first-consumer path is recorded for this address.",
+          "evidence_refs": [],
+          "evidence_scope": "",
+          "status": "UNAVAILABLE"
+        },
+        "exact_donor_identity": {
+          "basis": "donor_cross_architecture_identity",
+          "detail": "No exact donor identity record joins this address.",
+          "donor_identities": [],
+          "donor_only_rows": 0,
+          "donor_rows": [],
+          "evidence_refs": [],
+          "evidence_scope": "donor_cross_architecture",
+          "is_target_proof": false,
+          "payload_only_rows": 0,
+          "status": "UNAVAILABLE"
+        },
+        "one_d_gate_input": {
+          "address": 66428,
+          "address_hex": "0x1037C",
+          "address_space": "rom_ea",
+          "checks": {
+            "address": {
+              "basis": "",
+              "detail": "address_space=rom_ea; address=0x1037C",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "PROVEN"
+            },
+            "axis_lookup_convention": {
+              "basis": "no reader-trace axis/lookup model",
+              "detail": "Axis and lookup convention are not reconstructed for this address.",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "UNAVAILABLE"
+            },
+            "consumer": {
+              "basis": "no consumer trace for target address",
+              "consumer_refs": [],
+              "detail": "No first-consumer path is recorded for this address.",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "UNAVAILABLE"
+            },
+            "count": {
+              "basis": "",
+              "count": 4,
+              "detail": "dim1=4; dim2=1; count=4; element_count=4",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "PROVEN"
+            },
+            "extent": {
+              "basis": "",
+              "byte_length": 8,
+              "detail": "byte_length=8; expected=8; end_exclusive=0x10384",
+              "end_exclusive": 66436,
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "PROVEN"
+            },
+            "reader_mechanics": {
+              "basis": "no reader-trace helper contract",
+              "detail": "Reader mechanics are not reconstructed for this address.",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "UNAVAILABLE"
+            },
+            "storage_type": {
+              "basis": "",
+              "detail": "element_type=uint16; width=2; structural_status=TARGET_EXTENT_GEOMETRY_PAYLOAD_VERIFIED",
+              "element_type": "uint16",
+              "evidence_refs": [],
+              "evidence_scope": "",
+              "status": "PROVEN",
+              "structural_status": "TARGET_EXTENT_GEOMETRY_PAYLOAD_VERIFIED",
+              "width": 2
+            }
+          },
+          "count": 4,
+          "dim1": 4,
+          "dim2": 1,
+          "dimension_statuses": {
+            "call_site_state": "PARTIAL",
+            "consumer_path": "UNAVAILABLE",
+            "exact_donor_identity": "UNAVAILABLE",
+            "target_transform_agreement": "UNAVAILABLE",
+            "typed_ram_access": "PARTIAL"
+          },
+          "element_type": "uint16",
+          "end_exclusive": 66436,
+          "export_eligibility_status": "RAW_PROVISIONAL_ELIGIBLE",
+          "extent_bytes": 8,
+          "failed_checks": [
+            "axis_lookup_convention",
+            "reader_mechanics",
+            "consumer"
+          ],
+          "hold_status": "HOLD_MISSING_AXIS_LOOKUP_CONVENTION",
+          "is_one_dimensional": true,
+          "is_scalar": false,
+          "schema": "el19a-stage3-evidence-dimensions-v1",
+          "structural_status": "TARGET_EXTENT_GEOMETRY_PAYLOAD_VERIFIED",
+          "target_semantics": {
+            "axis_label": {
+              "detail": "No target-verified physical axis label.",
+              "status": "UNAVAILABLE"
+            },
+            "conversion": {
+              "detail": "Target conversion requires proven target arithmetic.",
+              "status": "UNAVAILABLE"
+            },
+            "donor_semantics_used": false,
+            "name": {
+              "detail": "No target-verified EL19A name.",
+              "status": "UNAVAILABLE"
+            },
+            "policy": "raw/generic naming and Raw_* scalings only unless each semantic field is target-verified",
+            "semantic_xml_allowed": false,
+            "units": {
+              "detail": "No target-verified units.",
+              "status": "UNAVAILABLE"
+            }
+          },
+          "width": 2
+        },
+        "target_transform_agreement": {
+          "basis": "donor_compu_method_vs_target_arithmetic",
+          "detail": "No target-transform agreement evidence joins this address.",
+          "evidence_refs": [],
+          "evidence_scope": "donor_plus_target_arithmetic",
+          "is_target_proof": false,
+          "parser_normal_form_discrepancy": [],
+          "rows": [],
+          "status": "UNAVAILABLE"
+        },
+        "typed_ram_access": {
+          "basis": "callsite_register_window",
+          "detail": "Typed pointer/query registers exist but at least one RAM read has unknown width or the query source is only partially reconstructed.",
+          "evidence_refs": [],
+          "evidence_scope": "target_rom",
+          "query_inputs_present": false,
+          "register_query_inputs": [],
+          "status": "PARTIAL",
+          "typed_call_argument_registers": {
+            "r4": {
+              "hex": "0x1037C",
+              "value": 66428
+            }
+          },
+          "typed_ram_read_count": 0,
+          "typed_ram_reads": []
+        }
+      },
+      "geometry": "4x1",
+      "helper_kinds": "2D_IMPL",
+      "integrated_confidence": {
+        "component_weights": {
+          "call_site_state": {
+            "partial": 7.0,
+            "proven": 18.0
+          },
+          "consumer_path": {
+            "partial": 8.0,
+            "proven": 22.0
+          },
+          "exact_donor_identity": {
+            "partial": 4.0,
+            "proven": 12.0
+          },
+          "target_transform_agreement": {
+            "partial": 6.0,
+            "proven": 18.0
+          },
+          "typed_ram_access": {
+            "partial": 6.0,
+            "proven": 16.0
+          }
+        },
+        "conflicts": [],
+        "donor_evidence_is_target_proof": false,
+        "failed_one_d_checks": [
+          "axis_lookup_convention",
+          "reader_mechanics",
+          "consumer"
+        ],
+        "hold_status": "HOLD_MISSING_AXIS_LOOKUP_CONVENTION",
+        "is_target_proof": false,
+        "note": "Additive evidence layer; composite_stage3_score is unchanged.",
+        "partial_dimension_count": 2,
+        "preview_eligible_1d": false,
+        "proven_dimension_count": 0,
+        "score": 13.0,
+        "score_is_additive": true
+      },
+      "is_target_proof": false,
+      "payload_match_key": "2de791a5ba9f964a32addd8bf8ffebedbf31e726472cedfbfb1ab3705f735f21:8",
+      "payload_sha256": "2de791a5ba9f964a32addd8bf8ffebedbf31e726472cedfbfb1ab3705f735f21",
+      "priority_tier": "T2A_MISSING_R1_SINGLE_AXIS",
+      "score_breakdown": {
+        "axis1_conservation": 12.0,
         "axis2_xml": 0.0,
         "axis3_order_bracket": 8.0,
         "axis4_m4r_shape": 0.0
@@ -12657,462 +13113,6 @@
         "axis1_conservation": 18.0,
         "axis2_xml": 0.0,
         "axis3_order_bracket": 0.0,
-        "axis4_m4r_shape": 0.0
-      },
-      "semantic_status": "SEMANTIC_UNRESOLVED",
-      "stage2_status": "UNMAPPED_IN_R1_NONCONST",
-      "xml_release1_name": "",
-      "xml_release1_presence": false
-    },
-    {
-      "active_axes": [
-        "A1_CONSERVATION",
-        "A3_ORDER_BRACKET"
-      ],
-      "active_axes_count": 2,
-      "address": 66428,
-      "address_hex": "0x1037C",
-      "axis1_conservation": {
-        "base541_component_count": 0,
-        "base541_components_sample": [],
-        "base541_exact_fids": 3,
-        "base541_exact_images": 3,
-        "base541_standalone_images": 3,
-        "base541_target_exact_present": true,
-        "component_siblings_conserved": 0,
-        "crosswalk_exact_families": [],
-        "gtr_1jf51a_addrs": [],
-        "gtr_1jf51a_exact_hits": 0,
-        "juke_1tv1b_addrs": [],
-        "juke_1tv1b_exact_hits": 0,
-        "register_exact_donor_roms": 0,
-        "register_exact_v6_addrs": 0,
-        "v6_a2l_exact_symbols": []
-      },
-      "axis2_expanded_xml": {
-        "leads": [],
-        "pinned_exact_crosswalk_hits": 0,
-        "pinned_exact_names": [],
-        "same_address_geometry_hits": 0
-      },
-      "axis3_wo70046_bracket": {
-        "anchors": {
-          "lower": {
-            "anchor_basis": "WO65324_EXACT_NONCONST",
-            "donor_addr": 56474,
-            "donor_addr_hex": "0x0DC9A",
-            "el19a_addr": 62502,
-            "el19a_addr_hex": "0x0F426",
-            "symbol": "mTTXNEL"
-          },
-          "upper": {
-            "anchor_basis": "WO65324_EXACT_NONCONST",
-            "donor_addr": 62142,
-            "donor_addr_hex": "0x0F2BE",
-            "el19a_addr": 69354,
-            "el19a_addr_hex": "0x10EEA",
-            "symbol": "mTTGADNV"
-          }
-        },
-        "candidate_count": 8,
-        "candidates": [
-          {
-            "alpha_bracket_consistent": false,
-            "dim_compat": "EXACT_DIM",
-            "dims": "4x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0DD0A",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "CURVE",
-            "name": "mTVTCNK",
-            "unit": "deg",
-            "v6_addr_hex": "0x0DD0A",
-            "wo70046_run_id": ""
-          },
-          {
-            "alpha_bracket_consistent": false,
-            "dim_compat": "EXACT_DIM",
-            "dims": "4x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0DDA2",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "AXIS_PTS",
-            "name": "mTVTRHITI",
-            "unit": "%",
-            "v6_addr_hex": "0x0DDA2",
-            "wo70046_run_id": ""
-          },
-          {
-            "alpha_bracket_consistent": false,
-            "dim_compat": "EXACT_DIM",
-            "dims": "4x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0DDAA",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "AXIS_PTS",
-            "name": "mTVTRHNI",
-            "unit": "rpm",
-            "v6_addr_hex": "0x0DDAA",
-            "wo70046_run_id": ""
-          },
-          {
-            "alpha_bracket_consistent": false,
-            "dim_compat": "EXACT_DIM",
-            "dims": "4x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0DDDE",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "AXIS_PTS",
-            "name": "mTXRN",
-            "unit": "rpm",
-            "v6_addr_hex": "0x0DDDE",
-            "wo70046_run_id": ""
-          },
-          {
-            "alpha_bracket_consistent": false,
-            "dim_compat": "EXACT_DIM",
-            "dims": "4x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0DDE2",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "AXIS_PTS",
-            "name": "mTXRTV",
-            "unit": "deg",
-            "v6_addr_hex": "0x0DDE2",
-            "wo70046_run_id": ""
-          },
-          {
-            "alpha_bracket_consistent": false,
-            "dim_compat": "EXACT_DIM",
-            "dims": "4x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0E80A",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "CURVE",
-            "name": "mTCREM",
-            "unit": "count",
-            "v6_addr_hex": "0x0E80A",
-            "wo70046_run_id": ""
-          },
-          {
-            "alpha_bracket_consistent": false,
-            "dim_compat": "EXACT_DIM",
-            "dims": "4x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0E812",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "CURVE",
-            "name": "mTCRTIA",
-            "unit": "count",
-            "v6_addr_hex": "0x0E812",
-            "wo70046_run_id": ""
-          },
-          {
-            "alpha_bracket_consistent": false,
-            "dim_compat": "EXACT_DIM",
-            "dims": "4x1",
-            "donor": "V6",
-            "donor_addr_hex": "0x0EA9A",
-            "evidence_class": "donor",
-            "is_target_proof": false,
-            "kind": "CURVE",
-            "name": "mTISBCP",
-            "unit": "L/min",
-            "v6_addr_hex": "0x0EA9A",
-            "wo70046_run_id": ""
-          }
-        ],
-        "juke": {
-          "anchors": {
-            "lower": {
-              "anchor_basis": "WO65324_EXACT_NONCONST",
-              "donor_addr": 76426,
-              "donor_addr_hex": "0x12A8A",
-              "el19a_addr": 62502,
-              "el19a_addr_hex": "0x0F426",
-              "symbol": "mTTXNEL"
-            },
-            "upper": {
-              "anchor_basis": "WO65324_EXACT_NONCONST",
-              "donor_addr": 86320,
-              "donor_addr_hex": "0x15130",
-              "el19a_addr": 69354,
-              "el19a_addr_hex": "0x10EEA",
-              "symbol": "mTTGADNV"
-            }
-          },
-          "candidate_count": 0,
-          "candidates": [],
-          "span_bytes": 9894,
-          "status": "WIDE_BRACKET"
-        },
-        "status": "TIGHT_MONOTONIC_BRACKET",
-        "v6_span_bytes": 5668
-      },
-      "axis4_m4r_cross_arch": {
-        "leads": [],
-        "pearson_hit_count": 0,
-        "shape_hit_count": 0
-      },
-      "byte_length": 8,
-      "call_count": 1,
-      "composite_stage3_score": 17.0,
-      "constant": false,
-      "distinct_byte_values": 2,
-      "element_type": "uint16",
-      "evidence_class": "stage3_multi_axis_lead_index",
-      "evidence_dimensions": {
-        "call_site_state": {
-          "basis": "target_rom_static_flow",
-          "call_pcs": [
-            "0x7804C"
-          ],
-          "call_row_count": 1,
-          "canonical_match_classifications": [
-            "EXPORT_PC_ABSENT_FROM_INVENTORY"
-          ],
-          "detail": "Call site resolved to a candidate calibration pointer; CFG path-specific state unavailable, so call-site state is partial.",
-          "evidence_refs": [
-            "RTB-000281"
-          ],
-          "evidence_scope": "target_rom",
-          "helper_kinds": [
-            "2D_IMPL"
-          ],
-          "helper_symbols": [
-            "sub_22E44"
-          ],
-          "path_state_proven": false,
-          "path_state_statuses": [
-            "UNAVAILABLE_CFG_PATH_SPECIFIC_STATE"
-          ],
-          "resolution_statuses": [
-            "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds"
-          ],
-          "status": "PARTIAL",
-          "target_load_pcs": [
-            "0x7804A"
-          ],
-          "target_registers": [
-            "13"
-          ],
-          "unresolved_boundaries": [
-            "call PC absent from 84-PC inventory",
-            "catalog summary missing for table address"
-          ]
-        },
-        "consumer_path": {
-          "basis": "no consumer trace for target address",
-          "detail": "No first-consumer path is recorded for this address.",
-          "evidence_refs": [],
-          "evidence_scope": "",
-          "status": "UNAVAILABLE"
-        },
-        "exact_donor_identity": {
-          "basis": "donor_cross_architecture_identity",
-          "detail": "No exact donor identity record joins this address.",
-          "donor_identities": [],
-          "donor_only_rows": 0,
-          "donor_rows": [],
-          "evidence_refs": [],
-          "evidence_scope": "donor_cross_architecture",
-          "is_target_proof": false,
-          "payload_only_rows": 0,
-          "status": "UNAVAILABLE"
-        },
-        "one_d_gate_input": {
-          "address": 66428,
-          "address_hex": "0x1037C",
-          "address_space": "rom_ea",
-          "checks": {
-            "address": {
-              "basis": "",
-              "detail": "address_space=rom_ea; address=0x1037C",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "PROVEN"
-            },
-            "axis_lookup_convention": {
-              "basis": "no reader-trace axis/lookup model",
-              "detail": "Axis and lookup convention are not reconstructed for this address.",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "UNAVAILABLE"
-            },
-            "consumer": {
-              "basis": "no consumer trace for target address",
-              "consumer_refs": [],
-              "detail": "No first-consumer path is recorded for this address.",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "UNAVAILABLE"
-            },
-            "count": {
-              "basis": "",
-              "count": 4,
-              "detail": "dim1=4; dim2=1; count=4; element_count=4",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "PROVEN"
-            },
-            "extent": {
-              "basis": "",
-              "byte_length": 8,
-              "detail": "byte_length=8; expected=8; end_exclusive=0x10384",
-              "end_exclusive": 66436,
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "PROVEN"
-            },
-            "reader_mechanics": {
-              "basis": "no reader-trace helper contract",
-              "detail": "Reader mechanics are not reconstructed for this address.",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "UNAVAILABLE"
-            },
-            "storage_type": {
-              "basis": "",
-              "detail": "element_type=uint16; width=2; structural_status=TARGET_EXTENT_GEOMETRY_PAYLOAD_VERIFIED",
-              "element_type": "uint16",
-              "evidence_refs": [],
-              "evidence_scope": "",
-              "status": "PROVEN",
-              "structural_status": "TARGET_EXTENT_GEOMETRY_PAYLOAD_VERIFIED",
-              "width": 2
-            }
-          },
-          "count": 4,
-          "dim1": 4,
-          "dim2": 1,
-          "dimension_statuses": {
-            "call_site_state": "PARTIAL",
-            "consumer_path": "UNAVAILABLE",
-            "exact_donor_identity": "UNAVAILABLE",
-            "target_transform_agreement": "UNAVAILABLE",
-            "typed_ram_access": "PARTIAL"
-          },
-          "element_type": "uint16",
-          "end_exclusive": 66436,
-          "export_eligibility_status": "RAW_PROVISIONAL_ELIGIBLE",
-          "extent_bytes": 8,
-          "failed_checks": [
-            "axis_lookup_convention",
-            "reader_mechanics",
-            "consumer"
-          ],
-          "hold_status": "HOLD_MISSING_AXIS_LOOKUP_CONVENTION",
-          "is_one_dimensional": true,
-          "is_scalar": false,
-          "schema": "el19a-stage3-evidence-dimensions-v1",
-          "structural_status": "TARGET_EXTENT_GEOMETRY_PAYLOAD_VERIFIED",
-          "target_semantics": {
-            "axis_label": {
-              "detail": "No target-verified physical axis label.",
-              "status": "UNAVAILABLE"
-            },
-            "conversion": {
-              "detail": "Target conversion requires proven target arithmetic.",
-              "status": "UNAVAILABLE"
-            },
-            "donor_semantics_used": false,
-            "name": {
-              "detail": "No target-verified EL19A name.",
-              "status": "UNAVAILABLE"
-            },
-            "policy": "raw/generic naming and Raw_* scalings only unless each semantic field is target-verified",
-            "semantic_xml_allowed": false,
-            "units": {
-              "detail": "No target-verified units.",
-              "status": "UNAVAILABLE"
-            }
-          },
-          "width": 2
-        },
-        "target_transform_agreement": {
-          "basis": "donor_compu_method_vs_target_arithmetic",
-          "detail": "No target-transform agreement evidence joins this address.",
-          "evidence_refs": [],
-          "evidence_scope": "donor_plus_target_arithmetic",
-          "is_target_proof": false,
-          "parser_normal_form_discrepancy": [],
-          "rows": [],
-          "status": "UNAVAILABLE"
-        },
-        "typed_ram_access": {
-          "basis": "callsite_register_window",
-          "detail": "Typed pointer/query registers exist but at least one RAM read has unknown width or the query source is only partially reconstructed.",
-          "evidence_refs": [],
-          "evidence_scope": "target_rom",
-          "query_inputs_present": false,
-          "register_query_inputs": [],
-          "status": "PARTIAL",
-          "typed_call_argument_registers": {
-            "r4": {
-              "hex": "0x1037C",
-              "value": 66428
-            }
-          },
-          "typed_ram_read_count": 0,
-          "typed_ram_reads": []
-        }
-      },
-      "geometry": "4x1",
-      "helper_kinds": "2D_IMPL",
-      "integrated_confidence": {
-        "component_weights": {
-          "call_site_state": {
-            "partial": 7.0,
-            "proven": 18.0
-          },
-          "consumer_path": {
-            "partial": 8.0,
-            "proven": 22.0
-          },
-          "exact_donor_identity": {
-            "partial": 4.0,
-            "proven": 12.0
-          },
-          "target_transform_agreement": {
-            "partial": 6.0,
-            "proven": 18.0
-          },
-          "typed_ram_access": {
-            "partial": 6.0,
-            "proven": 16.0
-          }
-        },
-        "conflicts": [],
-        "donor_evidence_is_target_proof": false,
-        "failed_one_d_checks": [
-          "axis_lookup_convention",
-          "reader_mechanics",
-          "consumer"
-        ],
-        "hold_status": "HOLD_MISSING_AXIS_LOOKUP_CONVENTION",
-        "is_target_proof": false,
-        "note": "Additive evidence layer; composite_stage3_score is unchanged.",
-        "partial_dimension_count": 2,
-        "preview_eligible_1d": false,
-        "proven_dimension_count": 0,
-        "score": 13.0,
-        "score_is_additive": true
-      },
-      "is_target_proof": false,
-      "payload_match_key": "2de791a5ba9f964a32addd8bf8ffebedbf31e726472cedfbfb1ab3705f735f21:8",
-      "payload_sha256": "2de791a5ba9f964a32addd8bf8ffebedbf31e726472cedfbfb1ab3705f735f21",
-      "priority_tier": "T2A_MISSING_R1_SINGLE_AXIS",
-      "score_breakdown": {
-        "axis1_conservation": 9.0,
-        "axis2_xml": 0.0,
-        "axis3_order_bracket": 8.0,
         "axis4_m4r_shape": 0.0
       },
       "semantic_status": "SEMANTIC_UNRESOLVED",
@@ -14253,9 +14253,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 65,
-        "base541_exact_images": 90,
-        "base541_standalone_images": 38,
+        "base541_exact_fids": 66,
+        "base541_exact_images": 91,
+        "base541_standalone_images": 39,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -14710,9 +14710,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -15184,9 +15184,9 @@
           "CANDIDATE_FAMILY:a5ac4ee929af",
           "CANDIDATE_FAMILY:e9dfcc6f164a"
         ],
-        "base541_exact_fids": 28,
-        "base541_exact_images": 33,
-        "base541_standalone_images": 23,
+        "base541_exact_fids": 29,
+        "base541_exact_images": 34,
+        "base541_standalone_images": 24,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -15680,9 +15680,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 69,
-        "base541_exact_images": 94,
-        "base541_standalone_images": 42,
+        "base541_exact_fids": 70,
+        "base541_exact_images": 95,
+        "base541_standalone_images": 43,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -16131,9 +16131,9 @@
           "CANDIDATE_FAMILY:51248fb6bb0c",
           "CANDIDATE_FAMILY:547a90b0966a"
         ],
-        "base541_exact_fids": 54,
-        "base541_exact_images": 76,
-        "base541_standalone_images": 31,
+        "base541_exact_fids": 55,
+        "base541_exact_images": 77,
+        "base541_standalone_images": 32,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -16586,9 +16586,9 @@
           "CANDIDATE_FAMILY:51248fb6bb0c",
           "CANDIDATE_FAMILY:547a90b0966a"
         ],
-        "base541_exact_fids": 63,
-        "base541_exact_images": 87,
-        "base541_standalone_images": 37,
+        "base541_exact_fids": 64,
+        "base541_exact_images": 88,
+        "base541_standalone_images": 38,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -17044,9 +17044,9 @@
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:8e9cb8bdc062"
         ],
-        "base541_exact_fids": 49,
-        "base541_exact_images": 65,
-        "base541_standalone_images": 31,
+        "base541_exact_fids": 50,
+        "base541_exact_images": 66,
+        "base541_standalone_images": 32,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -17467,9 +17467,9 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc"
         ],
-        "base541_exact_fids": 77,
-        "base541_exact_images": 109,
-        "base541_standalone_images": 54,
+        "base541_exact_fids": 78,
+        "base541_exact_images": 110,
+        "base541_standalone_images": 55,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -17969,9 +17969,9 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc"
         ],
-        "base541_exact_fids": 77,
-        "base541_exact_images": 109,
-        "base541_standalone_images": 54,
+        "base541_exact_fids": 78,
+        "base541_exact_images": 110,
+        "base541_standalone_images": 55,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -18461,9 +18461,9 @@
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
-        "base541_exact_fids": 16,
-        "base541_exact_images": 20,
-        "base541_standalone_images": 12,
+        "base541_exact_fids": 17,
+        "base541_exact_images": 21,
+        "base541_standalone_images": 13,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -19109,9 +19109,9 @@
           "CANDIDATE_FAMILY:51248fb6bb0c",
           "CANDIDATE_FAMILY:547a90b0966a"
         ],
-        "base541_exact_fids": 58,
-        "base541_exact_images": 81,
-        "base541_standalone_images": 33,
+        "base541_exact_fids": 59,
+        "base541_exact_images": 82,
+        "base541_standalone_images": 34,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -19561,9 +19561,9 @@
           "CANDIDATE_FAMILY:e7d3e67ebc1b",
           "CANDIDATE_FAMILY:e9dfcc6f164a"
         ],
-        "base541_exact_fids": 33,
-        "base541_exact_images": 42,
-        "base541_standalone_images": 23,
+        "base541_exact_fids": 34,
+        "base541_exact_images": 43,
+        "base541_standalone_images": 24,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -20203,9 +20203,9 @@
           "CANDIDATE_FAMILY:8e9cb8bdc062",
           "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
-        "base541_exact_fids": 33,
-        "base541_exact_images": 46,
-        "base541_standalone_images": 20,
+        "base541_exact_fids": 34,
+        "base541_exact_images": 47,
+        "base541_standalone_images": 21,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -20873,9 +20873,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 60,
-        "base541_exact_images": 85,
-        "base541_standalone_images": 33,
+        "base541_exact_fids": 61,
+        "base541_exact_images": 86,
+        "base541_standalone_images": 34,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -21550,9 +21550,9 @@
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:8e9cb8bdc062"
         ],
-        "base541_exact_fids": 43,
-        "base541_exact_images": 60,
-        "base541_standalone_images": 24,
+        "base541_exact_fids": 44,
+        "base541_exact_images": 61,
+        "base541_standalone_images": 25,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -22168,9 +22168,9 @@
           "CANDIDATE_FAMILY:51248fb6bb0c",
           "CANDIDATE_FAMILY:547a90b0966a"
         ],
-        "base541_exact_fids": 48,
-        "base541_exact_images": 67,
-        "base541_standalone_images": 27,
+        "base541_exact_fids": 49,
+        "base541_exact_images": 68,
+        "base541_standalone_images": 28,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -22794,9 +22794,9 @@
           "CANDIDATE_FAMILY:8e9cb8bdc062",
           "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
-        "base541_exact_fids": 33,
-        "base541_exact_images": 46,
-        "base541_standalone_images": 20,
+        "base541_exact_fids": 34,
+        "base541_exact_images": 47,
+        "base541_standalone_images": 21,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -23449,9 +23449,9 @@
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
-        "base541_exact_fids": 30,
-        "base541_exact_images": 43,
-        "base541_standalone_images": 17,
+        "base541_exact_fids": 31,
+        "base541_exact_images": 44,
+        "base541_standalone_images": 18,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -24109,9 +24109,9 @@
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:b9507841da7c"
         ],
-        "base541_exact_fids": 35,
-        "base541_exact_images": 49,
-        "base541_standalone_images": 19,
+        "base541_exact_fids": 36,
+        "base541_exact_images": 50,
+        "base541_standalone_images": 20,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -24617,9 +24617,9 @@
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
-        "base541_exact_fids": 16,
-        "base541_exact_images": 20,
-        "base541_standalone_images": 12,
+        "base541_exact_fids": 17,
+        "base541_exact_images": 21,
+        "base541_standalone_images": 13,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -25253,9 +25253,9 @@
           "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:8e9cb8bdc062"
         ],
-        "base541_exact_fids": 43,
-        "base541_exact_images": 60,
-        "base541_standalone_images": 24,
+        "base541_exact_fids": 44,
+        "base541_exact_images": 61,
+        "base541_standalone_images": 25,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -25849,9 +25849,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 50,
-        "base541_exact_images": 71,
-        "base541_standalone_images": 28,
+        "base541_exact_fids": 51,
+        "base541_exact_images": 72,
+        "base541_standalone_images": 29,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -26399,9 +26399,9 @@
           "CANDIDATE_FAMILY:a5ac4ee929af",
           "CANDIDATE_FAMILY:b9507841da7c"
         ],
-        "base541_exact_fids": 39,
-        "base541_exact_images": 51,
-        "base541_standalone_images": 24,
+        "base541_exact_fids": 40,
+        "base541_exact_images": 52,
+        "base541_standalone_images": 25,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -26923,9 +26923,9 @@
           "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:8e9cb8bdc062"
         ],
-        "base541_exact_fids": 21,
-        "base541_exact_images": 30,
-        "base541_standalone_images": 12,
+        "base541_exact_fids": 22,
+        "base541_exact_images": 31,
+        "base541_standalone_images": 13,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -27572,9 +27572,9 @@
           "CANDIDATE_FAMILY:a5ac4ee929af",
           "CANDIDATE_FAMILY:e9dfcc6f164a"
         ],
-        "base541_exact_fids": 18,
-        "base541_exact_images": 23,
-        "base541_standalone_images": 13,
+        "base541_exact_fids": 19,
+        "base541_exact_images": 24,
+        "base541_standalone_images": 14,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -28707,9 +28707,9 @@
           "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:8e9cb8bdc062"
         ],
-        "base541_exact_fids": 34,
-        "base541_exact_images": 53,
-        "base541_standalone_images": 15,
+        "base541_exact_fids": 35,
+        "base541_exact_images": 54,
+        "base541_standalone_images": 16,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -29252,9 +29252,9 @@
           "CANDIDATE_FAMILY:a5ac4ee929af",
           "CANDIDATE_FAMILY:e9dfcc6f164a"
         ],
-        "base541_exact_fids": 18,
-        "base541_exact_images": 23,
-        "base541_standalone_images": 13,
+        "base541_exact_fids": 19,
+        "base541_exact_images": 24,
+        "base541_standalone_images": 14,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -33706,9 +33706,9 @@
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:e9dfcc6f164a"
         ],
-        "base541_exact_fids": 9,
-        "base541_exact_images": 11,
-        "base541_standalone_images": 6,
+        "base541_exact_fids": 10,
+        "base541_exact_images": 12,
+        "base541_standalone_images": 7,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -40668,9 +40668,9 @@
         "base541_components_sample": [
           "CANDIDATE_FAMILY:e7d3e67ebc1b"
         ],
-        "base541_exact_fids": 7,
-        "base541_exact_images": 9,
-        "base541_standalone_images": 6,
+        "base541_exact_fids": 8,
+        "base541_exact_images": 10,
+        "base541_standalone_images": 7,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -41778,9 +41778,9 @@
         "base541_components_sample": [
           "CANDIDATE_FAMILY:e7d3e67ebc1b"
         ],
-        "base541_exact_fids": 7,
-        "base541_exact_images": 9,
-        "base541_standalone_images": 6,
+        "base541_exact_fids": 8,
+        "base541_exact_images": 10,
+        "base541_standalone_images": 7,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -50936,9 +50936,9 @@
           "CANDIDATE_FAMILY:547a90b0966a",
           "CANDIDATE_FAMILY:6e2f01c3d811"
         ],
-        "base541_exact_fids": 21,
-        "base541_exact_images": 29,
-        "base541_standalone_images": 10,
+        "base541_exact_fids": 22,
+        "base541_exact_images": 30,
+        "base541_standalone_images": 11,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -54049,9 +54049,9 @@
           "CANDIDATE_FAMILY:e7d3e67ebc1b",
           "CANDIDATE_FAMILY:e9dfcc6f164a"
         ],
-        "base541_exact_fids": 11,
-        "base541_exact_images": 14,
-        "base541_standalone_images": 9,
+        "base541_exact_fids": 12,
+        "base541_exact_images": 15,
+        "base541_standalone_images": 10,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -54507,9 +54507,9 @@
           "CANDIDATE_FAMILY:e7d3e67ebc1b",
           "CANDIDATE_FAMILY:e9dfcc6f164a"
         ],
-        "base541_exact_fids": 9,
-        "base541_exact_images": 12,
-        "base541_standalone_images": 7,
+        "base541_exact_fids": 10,
+        "base541_exact_images": 13,
+        "base541_standalone_images": 8,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -57766,9 +57766,9 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc"
         ],
-        "base541_exact_fids": 77,
-        "base541_exact_images": 109,
-        "base541_standalone_images": 54,
+        "base541_exact_fids": 78,
+        "base541_exact_images": 110,
+        "base541_standalone_images": 55,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -58227,9 +58227,9 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc"
         ],
-        "base541_exact_fids": 77,
-        "base541_exact_images": 109,
-        "base541_standalone_images": 54,
+        "base541_exact_fids": 78,
+        "base541_exact_images": 110,
+        "base541_standalone_images": 55,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -58695,9 +58695,9 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc"
         ],
-        "base541_exact_fids": 75,
-        "base541_exact_images": 107,
-        "base541_standalone_images": 52,
+        "base541_exact_fids": 76,
+        "base541_exact_images": 108,
+        "base541_standalone_images": 53,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -62454,9 +62454,9 @@
           "CANDIDATE_FAMILY:e7d3e67ebc1b",
           "CANDIDATE_FAMILY:e9dfcc6f164a"
         ],
-        "base541_exact_fids": 16,
-        "base541_exact_images": 22,
-        "base541_standalone_images": 11,
+        "base541_exact_fids": 17,
+        "base541_exact_images": 23,
+        "base541_standalone_images": 12,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -62789,9 +62789,9 @@
           "CANDIDATE_FAMILY:e7d3e67ebc1b",
           "CANDIDATE_FAMILY:e9dfcc6f164a"
         ],
-        "base541_exact_fids": 16,
-        "base541_exact_images": 22,
-        "base541_standalone_images": 11,
+        "base541_exact_fids": 17,
+        "base541_exact_images": 23,
+        "base541_standalone_images": 12,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -79939,9 +79939,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -80416,9 +80416,9 @@
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:8e9cb8bdc062"
         ],
-        "base541_exact_fids": 49,
-        "base541_exact_images": 65,
-        "base541_standalone_images": 31,
+        "base541_exact_fids": 50,
+        "base541_exact_images": 66,
+        "base541_standalone_images": 32,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -80839,9 +80839,9 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc"
         ],
-        "base541_exact_fids": 75,
-        "base541_exact_images": 107,
-        "base541_standalone_images": 52,
+        "base541_exact_fids": 76,
+        "base541_exact_images": 108,
+        "base541_standalone_images": 53,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -82073,9 +82073,9 @@
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
-        "base541_exact_fids": 14,
-        "base541_exact_images": 17,
-        "base541_standalone_images": 11,
+        "base541_exact_fids": 15,
+        "base541_exact_images": 18,
+        "base541_standalone_images": 12,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -82729,9 +82729,9 @@
           "CANDIDATE_FAMILY:4260a5a7415f",
           "CANDIDATE_FAMILY:4e8a921754bc"
         ],
-        "base541_exact_fids": 75,
-        "base541_exact_images": 103,
-        "base541_standalone_images": 48,
+        "base541_exact_fids": 76,
+        "base541_exact_images": 104,
+        "base541_standalone_images": 49,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -83922,9 +83922,9 @@
           "CANDIDATE_FAMILY:a5ac4ee929af",
           "CANDIDATE_FAMILY:c4db4d1d4d33"
         ],
-        "base541_exact_fids": 47,
-        "base541_exact_images": 59,
-        "base541_standalone_images": 32,
+        "base541_exact_fids": 48,
+        "base541_exact_images": 60,
+        "base541_standalone_images": 33,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -84288,9 +84288,9 @@
           "CANDIDATE_FAMILY:e7d3e67ebc1b",
           "CANDIDATE_FAMILY:e9dfcc6f164a"
         ],
-        "base541_exact_fids": 24,
-        "base541_exact_images": 30,
-        "base541_standalone_images": 19,
+        "base541_exact_fids": 25,
+        "base541_exact_images": 31,
+        "base541_standalone_images": 20,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [
@@ -85516,9 +85516,9 @@
           "CANDIDATE_FAMILY:8e9cb8bdc062",
           "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
-        "base541_exact_fids": 33,
-        "base541_exact_images": 47,
-        "base541_standalone_images": 19,
+        "base541_exact_fids": 34,
+        "base541_exact_images": 48,
+        "base541_standalone_images": 20,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -98564,9 +98564,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -99326,9 +99326,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -101109,9 +101109,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -101538,9 +101538,9 @@
           "CANDIDATE_FAMILY:51248fb6bb0c",
           "CANDIDATE_FAMILY:547a90b0966a"
         ],
-        "base541_exact_fids": 50,
-        "base541_exact_images": 66,
-        "base541_standalone_images": 28,
+        "base541_exact_fids": 51,
+        "base541_exact_images": 67,
+        "base541_standalone_images": 29,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -101995,9 +101995,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -102836,9 +102836,9 @@
           "CANDIDATE_FAMILY:51248fb6bb0c",
           "CANDIDATE_FAMILY:547a90b0966a"
         ],
-        "base541_exact_fids": 54,
-        "base541_exact_images": 76,
-        "base541_standalone_images": 29,
+        "base541_exact_fids": 55,
+        "base541_exact_images": 77,
+        "base541_standalone_images": 30,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -103260,9 +103260,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -104322,9 +104322,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -104784,9 +104784,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -105154,9 +105154,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -105490,9 +105490,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -105834,9 +105834,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -106174,9 +106174,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -106516,9 +106516,9 @@
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:8e9cb8bdc062"
         ],
-        "base541_exact_fids": 43,
-        "base541_exact_images": 59,
-        "base541_standalone_images": 23,
+        "base541_exact_fids": 44,
+        "base541_exact_images": 60,
+        "base541_standalone_images": 24,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -106858,9 +106858,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -107203,9 +107203,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -107546,9 +107546,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -108252,9 +108252,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -108591,9 +108591,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 69,
-        "base541_exact_images": 94,
-        "base541_standalone_images": 42,
+        "base541_exact_fids": 70,
+        "base541_exact_images": 95,
+        "base541_standalone_images": 43,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -108928,9 +108928,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -109266,9 +109266,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -109609,9 +109609,9 @@
           "CANDIDATE_FAMILY:8e9cb8bdc062",
           "CANDIDATE_FAMILY:a5ac4ee929af"
         ],
-        "base541_exact_fids": 42,
-        "base541_exact_images": 58,
-        "base541_standalone_images": 25,
+        "base541_exact_fids": 43,
+        "base541_exact_images": 59,
+        "base541_standalone_images": 26,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -109931,9 +109931,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -110276,9 +110276,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -110937,9 +110937,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -111310,9 +111310,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -111959,9 +111959,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -112300,9 +112300,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -112645,9 +112645,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -112977,9 +112977,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -113320,9 +113320,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -113660,9 +113660,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -114004,9 +114004,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -114347,9 +114347,9 @@
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:8e9cb8bdc062"
         ],
-        "base541_exact_fids": 41,
-        "base541_exact_images": 56,
-        "base541_standalone_images": 24,
+        "base541_exact_fids": 42,
+        "base541_exact_images": 57,
+        "base541_standalone_images": 25,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -114670,9 +114670,9 @@
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:8e9cb8bdc062"
         ],
-        "base541_exact_fids": 41,
-        "base541_exact_images": 56,
-        "base541_standalone_images": 24,
+        "base541_exact_fids": 42,
+        "base541_exact_images": 57,
+        "base541_standalone_images": 25,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -114995,9 +114995,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -115648,9 +115648,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -115987,9 +115987,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -116332,9 +116332,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -116668,9 +116668,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -117012,9 +117012,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -117353,9 +117353,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -117697,9 +117697,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -118351,9 +118351,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 69,
-        "base541_exact_images": 94,
-        "base541_standalone_images": 42,
+        "base541_exact_fids": 70,
+        "base541_exact_images": 95,
+        "base541_standalone_images": 43,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -119005,9 +119005,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 69,
-        "base541_exact_images": 94,
-        "base541_standalone_images": 42,
+        "base541_exact_fids": 70,
+        "base541_exact_images": 95,
+        "base541_standalone_images": 43,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -119340,9 +119340,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -119681,9 +119681,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -120022,9 +120022,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -120367,9 +120367,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -120708,9 +120708,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -121044,9 +121044,9 @@
           "CANDIDATE_FAMILY:e7d3e67ebc1b",
           "CANDIDATE_FAMILY:e9dfcc6f164a"
         ],
-        "base541_exact_fids": 21,
-        "base541_exact_images": 28,
-        "base541_standalone_images": 13,
+        "base541_exact_fids": 22,
+        "base541_exact_images": 29,
+        "base541_standalone_images": 14,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -121371,9 +121371,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -121712,9 +121712,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -122053,9 +122053,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -122715,9 +122715,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -123058,9 +123058,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -123388,9 +123388,9 @@
           "CANDIDATE_FAMILY:8e9cb8bdc062",
           "CANDIDATE_FAMILY:e9dfcc6f164a"
         ],
-        "base541_exact_fids": 24,
-        "base541_exact_images": 35,
-        "base541_standalone_images": 13,
+        "base541_exact_fids": 25,
+        "base541_exact_images": 36,
+        "base541_standalone_images": 14,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -123713,9 +123713,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -124081,9 +124081,9 @@
         "base541_components_sample": [
           "CANDIDATE_FAMILY:e7d3e67ebc1b"
         ],
-        "base541_exact_fids": 8,
-        "base541_exact_images": 10,
-        "base541_standalone_images": 7,
+        "base541_exact_fids": 9,
+        "base541_exact_images": 11,
+        "base541_standalone_images": 8,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -124401,9 +124401,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -124734,9 +124734,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -125376,9 +125376,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -126039,9 +126039,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -126378,9 +126378,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -126717,9 +126717,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -127046,9 +127046,9 @@
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:8e9cb8bdc062"
         ],
-        "base541_exact_fids": 51,
-        "base541_exact_images": 65,
-        "base541_standalone_images": 35,
+        "base541_exact_fids": 52,
+        "base541_exact_images": 66,
+        "base541_standalone_images": 36,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -127374,9 +127374,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -127711,9 +127711,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -128040,9 +128040,9 @@
           "CANDIDATE_FAMILY:6e2f01c3d811",
           "CANDIDATE_FAMILY:8e9cb8bdc062"
         ],
-        "base541_exact_fids": 51,
-        "base541_exact_images": 65,
-        "base541_standalone_images": 35,
+        "base541_exact_fids": 52,
+        "base541_exact_images": 66,
+        "base541_standalone_images": 36,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -128377,9 +128377,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -128718,9 +128718,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -129063,9 +129063,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],
@@ -129404,9 +129404,9 @@
           "CANDIDATE_FAMILY:4e8a921754bc",
           "CANDIDATE_FAMILY:51248fb6bb0c"
         ],
-        "base541_exact_fids": 70,
-        "base541_exact_images": 95,
-        "base541_standalone_images": 43,
+        "base541_exact_fids": 71,
+        "base541_exact_images": 96,
+        "base541_standalone_images": 44,
         "base541_target_exact_present": true,
         "component_siblings_conserved": 0,
         "crosswalk_exact_families": [],

@@ -1,0 +1,1686 @@
+{
+  "axes": [
+    {
+      "address": 34648,
+      "address_hex": "0x08758",
+      "address_space": "rom_ea",
+      "artifact_id": "rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e",
+      "axis_id": "axis:rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e#rom_ea:0x08758:uint16:32",
+      "axis_type": "uint16",
+      "consumer_tables": [
+        35202
+      ],
+      "count": 32,
+      "end_exclusive": 34712,
+      "end_exclusive_hex": "0x08798",
+      "sha256": "d7b496474dca2cbac446085f7d989a26f05a89e0711b06e547ddfd09ca3261e8",
+      "shared_count": 1
+    },
+    {
+      "address": 34936,
+      "address_hex": "0x08878",
+      "address_space": "rom_ea",
+      "artifact_id": "rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e",
+      "axis_id": "axis:rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e#rom_ea:0x08878:uint16:32",
+      "axis_type": "uint16",
+      "consumer_tables": [
+        35064
+      ],
+      "count": 32,
+      "end_exclusive": 35000,
+      "end_exclusive_hex": "0x088B8",
+      "sha256": "f13ca487bdc730b9ffc52b792f59d32b56441f8608cd7074562d70c7b6c7cbe2",
+      "shared_count": 1
+    },
+    {
+      "address": 35000,
+      "address_hex": "0x088B8",
+      "address_space": "rom_ea",
+      "artifact_id": "rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e",
+      "axis_id": "axis:rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e#rom_ea:0x088B8:uint16:32",
+      "axis_type": "uint16",
+      "consumer_tables": [
+        35128
+      ],
+      "count": 32,
+      "end_exclusive": 35064,
+      "end_exclusive_hex": "0x088F8",
+      "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
+      "shared_count": 1
+    },
+    {
+      "address": 35202,
+      "address_hex": "0x08982",
+      "address_space": "rom_ea",
+      "artifact_id": "rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e",
+      "axis_id": "axis:rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e#rom_ea:0x08982:uint16:32",
+      "axis_type": "uint16",
+      "consumer_tables": [
+        34648
+      ],
+      "count": 32,
+      "end_exclusive": 35266,
+      "end_exclusive_hex": "0x089C2",
+      "sha256": "55319d90b8e00136a477ced1c9d40b5d9a46ca983c941f38178cea4761dfed1b",
+      "shared_count": 1
+    }
+  ],
+  "candidates": [
+    {
+      "address": 34648,
+      "address_hex": "0x08758",
+      "address_space": "rom_ea",
+      "artifact_id": "rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e",
+      "axis1_conflict": false,
+      "axis1_variants": [
+        {
+          "address": 35202,
+          "count": 32,
+          "end_exclusive": 35266,
+          "sha256": "55319d90b8e00136a477ced1c9d40b5d9a46ca983c941f38178cea4761dfed1b",
+          "type": "uint16"
+        }
+      ],
+      "axis2_conflict": false,
+      "axis2_variants": [],
+      "axis_links": [
+        {
+          "axis_id": "axis:rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e#rom_ea:0x08982:uint16:32",
+          "role": "axis1"
+        }
+      ],
+      "base": 34648,
+      "base_hex": "0x08758",
+      "call_pcs": [
+        250350
+      ],
+      "candidate_id": "cand:rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e#SH7058:rom_ea:0x08758",
+      "donor_hypotheses_count": 0,
+      "ea": 34648,
+      "evidence_class": "target",
+      "file_offset": null,
+      "geometry_conflict": false,
+      "geometry_variants": [
+        {
+          "byte_length": 64,
+          "dim1": 32,
+          "dim2": 1,
+          "distinct_byte_values": 47,
+          "element_type": "uint16",
+          "element_width_bytes": 2,
+          "end_exclusive": 34712,
+          "end_exclusive_hex": "0x08798",
+          "helper_kind": "2D_AXIS",
+          "in_bounds": true,
+          "payload_sha256": "d7b496474dca2cbac446085f7d989a26f05a89e0711b06e547ddfd09ca3261e8"
+        }
+      ],
+      "helper_addresses": [
+        16392
+      ],
+      "helper_kinds": [
+        "2D_AXIS"
+      ],
+      "identity_key": {
+        "address_space": "rom_ea",
+        "base_address": 34648,
+        "decoded_rom_sha256": "77928e1473188c0eb1aa72b3ad0a07e375233114f2ee7edde424b93a15a3937d",
+        "processor_profile": "SH7058"
+      },
+      "resolution_statuses": [
+        "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds"
+      ],
+      "spans": [
+        {
+          "byte_length": 64,
+          "count": 32,
+          "distinct_byte_values": 47,
+          "element_type": "uint16",
+          "element_width_bytes": 2,
+          "end_exclusive": 34712,
+          "end_exclusive_hex": "0x08798",
+          "in_bounds": true,
+          "sha256": "d7b496474dca2cbac446085f7d989a26f05a89e0711b06e547ddfd09ca3261e8",
+          "start": 34648,
+          "start_hex": "0x08758",
+          "status": "in_bounds"
+        }
+      ]
+    },
+    {
+      "address": 35064,
+      "address_hex": "0x088F8",
+      "address_space": "rom_ea",
+      "artifact_id": "rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e",
+      "axis1_conflict": false,
+      "axis1_variants": [
+        {
+          "address": 34936,
+          "count": 32,
+          "end_exclusive": 35000,
+          "sha256": "f13ca487bdc730b9ffc52b792f59d32b56441f8608cd7074562d70c7b6c7cbe2",
+          "type": "uint16"
+        }
+      ],
+      "axis2_conflict": false,
+      "axis2_variants": [],
+      "axis_links": [
+        {
+          "axis_id": "axis:rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e#rom_ea:0x08878:uint16:32",
+          "role": "axis1"
+        }
+      ],
+      "base": 35064,
+      "base_hex": "0x088F8",
+      "call_pcs": [
+        247342
+      ],
+      "candidate_id": "cand:rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e#SH7058:rom_ea:0x088F8",
+      "donor_hypotheses_count": 0,
+      "ea": 35064,
+      "evidence_class": "target",
+      "file_offset": null,
+      "geometry_conflict": false,
+      "geometry_variants": [
+        {
+          "byte_length": 64,
+          "dim1": 32,
+          "dim2": 1,
+          "distinct_byte_values": 12,
+          "element_type": "uint16",
+          "element_width_bytes": 2,
+          "end_exclusive": 35128,
+          "end_exclusive_hex": "0x08938",
+          "helper_kind": "2D_AXIS",
+          "in_bounds": true,
+          "payload_sha256": "0d27489a9b3e7c3a1f809778d2b1ac914751dbbe2005e9d09a2a7dc818e15563"
+        }
+      ],
+      "helper_addresses": [
+        16392
+      ],
+      "helper_kinds": [
+        "2D_AXIS"
+      ],
+      "identity_key": {
+        "address_space": "rom_ea",
+        "base_address": 35064,
+        "decoded_rom_sha256": "77928e1473188c0eb1aa72b3ad0a07e375233114f2ee7edde424b93a15a3937d",
+        "processor_profile": "SH7058"
+      },
+      "resolution_statuses": [
+        "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds"
+      ],
+      "spans": [
+        {
+          "byte_length": 64,
+          "count": 32,
+          "distinct_byte_values": 12,
+          "element_type": "uint16",
+          "element_width_bytes": 2,
+          "end_exclusive": 35128,
+          "end_exclusive_hex": "0x08938",
+          "in_bounds": true,
+          "sha256": "0d27489a9b3e7c3a1f809778d2b1ac914751dbbe2005e9d09a2a7dc818e15563",
+          "start": 35064,
+          "start_hex": "0x088F8",
+          "status": "in_bounds"
+        }
+      ]
+    },
+    {
+      "address": 35128,
+      "address_hex": "0x08938",
+      "address_space": "rom_ea",
+      "artifact_id": "rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e",
+      "axis1_conflict": false,
+      "axis1_variants": [
+        {
+          "address": 35000,
+          "count": 32,
+          "end_exclusive": 35064,
+          "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
+          "type": "uint16"
+        }
+      ],
+      "axis2_conflict": false,
+      "axis2_variants": [],
+      "axis_links": [
+        {
+          "axis_id": "axis:rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e#rom_ea:0x088B8:uint16:32",
+          "role": "axis1"
+        }
+      ],
+      "base": 35128,
+      "base_hex": "0x08938",
+      "call_pcs": [
+        247314
+      ],
+      "candidate_id": "cand:rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e#SH7058:rom_ea:0x08938",
+      "donor_hypotheses_count": 0,
+      "ea": 35128,
+      "evidence_class": "target",
+      "file_offset": null,
+      "geometry_conflict": false,
+      "geometry_variants": [
+        {
+          "byte_length": 64,
+          "dim1": 32,
+          "dim2": 1,
+          "distinct_byte_values": 32,
+          "element_type": "uint16",
+          "element_width_bytes": 2,
+          "end_exclusive": 35192,
+          "end_exclusive_hex": "0x08978",
+          "helper_kind": "2D_AXIS",
+          "in_bounds": true,
+          "payload_sha256": "52a1842db29a8c540df754c3a793c3a714ba343c762c95dac1aa0118c8c1595e"
+        }
+      ],
+      "helper_addresses": [
+        16392
+      ],
+      "helper_kinds": [
+        "2D_AXIS"
+      ],
+      "identity_key": {
+        "address_space": "rom_ea",
+        "base_address": 35128,
+        "decoded_rom_sha256": "77928e1473188c0eb1aa72b3ad0a07e375233114f2ee7edde424b93a15a3937d",
+        "processor_profile": "SH7058"
+      },
+      "resolution_statuses": [
+        "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds"
+      ],
+      "spans": [
+        {
+          "byte_length": 64,
+          "count": 32,
+          "distinct_byte_values": 32,
+          "element_type": "uint16",
+          "element_width_bytes": 2,
+          "end_exclusive": 35192,
+          "end_exclusive_hex": "0x08978",
+          "in_bounds": true,
+          "sha256": "52a1842db29a8c540df754c3a793c3a714ba343c762c95dac1aa0118c8c1595e",
+          "start": 35128,
+          "start_hex": "0x08938",
+          "status": "in_bounds"
+        }
+      ]
+    },
+    {
+      "address": 35202,
+      "address_hex": "0x08982",
+      "address_space": "rom_ea",
+      "artifact_id": "rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e",
+      "axis1_conflict": false,
+      "axis1_variants": [
+        {
+          "address": 34648,
+          "count": 32,
+          "end_exclusive": 34712,
+          "sha256": "d7b496474dca2cbac446085f7d989a26f05a89e0711b06e547ddfd09ca3261e8",
+          "type": "uint16"
+        }
+      ],
+      "axis2_conflict": false,
+      "axis2_variants": [],
+      "axis_links": [
+        {
+          "axis_id": "axis:rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e#rom_ea:0x08758:uint16:32",
+          "role": "axis1"
+        }
+      ],
+      "base": 35202,
+      "base_hex": "0x08982",
+      "call_pcs": [
+        244926,
+        245048
+      ],
+      "candidate_id": "cand:rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e#SH7058:rom_ea:0x08982",
+      "donor_hypotheses_count": 0,
+      "ea": 35202,
+      "evidence_class": "target",
+      "file_offset": null,
+      "geometry_conflict": false,
+      "geometry_variants": [
+        {
+          "byte_length": 64,
+          "dim1": 32,
+          "dim2": 1,
+          "distinct_byte_values": 38,
+          "element_type": "uint16",
+          "element_width_bytes": 2,
+          "end_exclusive": 35266,
+          "end_exclusive_hex": "0x089C2",
+          "helper_kind": "2D_AXIS",
+          "in_bounds": true,
+          "payload_sha256": "55319d90b8e00136a477ced1c9d40b5d9a46ca983c941f38178cea4761dfed1b"
+        }
+      ],
+      "helper_addresses": [
+        16392
+      ],
+      "helper_kinds": [
+        "2D_AXIS"
+      ],
+      "identity_key": {
+        "address_space": "rom_ea",
+        "base_address": 35202,
+        "decoded_rom_sha256": "77928e1473188c0eb1aa72b3ad0a07e375233114f2ee7edde424b93a15a3937d",
+        "processor_profile": "SH7058"
+      },
+      "resolution_statuses": [
+        "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds"
+      ],
+      "spans": [
+        {
+          "byte_length": 64,
+          "count": 32,
+          "distinct_byte_values": 38,
+          "element_type": "uint16",
+          "element_width_bytes": 2,
+          "end_exclusive": 35266,
+          "end_exclusive_hex": "0x089C2",
+          "in_bounds": true,
+          "sha256": "55319d90b8e00136a477ced1c9d40b5d9a46ca983c941f38178cea4761dfed1b",
+          "start": 35202,
+          "start_hex": "0x08982",
+          "status": "in_bounds"
+        }
+      ]
+    }
+  ],
+  "deterministic_id": "6e1aa0dec9b36663b379c2ba65f48402447f5e17a25372d8c4ece39a3c6d237f",
+  "helpers": [
+    {
+      "address": 16392,
+      "address_hex": "0x04008",
+      "axis1_type": "uint16",
+      "axis2_type": "",
+      "dim1": 32,
+      "dim2": 1,
+      "element_type": "uint16",
+      "kind": "2D_AXIS",
+      "sub_search1": 17500,
+      "sub_search1_hex": "0x0445C",
+      "sub_search2": 0,
+      "sub_search2_hex": "0x00000"
+    }
+  ],
+  "implicit_grids": {},
+  "leads": [],
+  "manifest": {
+    "address_space": "rom_ea",
+    "input": {
+      "container_sha256": "514c106a701694f7f3125a3cda8b5c6b58db7aa3ff57f8809267d0c3e7908f7c",
+      "container_size_bytes": 338957,
+      "decoded_rom_sha256": "77928e1473188c0eb1aa72b3ad0a07e375233114f2ee7edde424b93a15a3937d",
+      "decoded_rom_size_bytes": 524288,
+      "path": "EVIDENCE/rr roms/02altima35_23710-8J164.bin.zip",
+      "selected_archive_member": "02altima35_23710-8J164.bin"
+    },
+    "layout": {
+      "calibration_end_exclusive": 81920,
+      "calibration_end_exclusive_hex": "0x14000",
+      "calibration_start": 16904,
+      "calibration_start_hex": "0x04208",
+      "code_start": 16904,
+      "code_start_hex": "0x04208",
+      "inference_method": "infer_layout_heuristic"
+    },
+    "optional_indices": {},
+    "processor_profile": "SH7058",
+    "scanner_schema": "sh7058-cross-rom-scan-v1",
+    "summary": {
+      "call_count": 5,
+      "call_counts_by_kind": {
+        "2D_AXIS": 5
+      },
+      "helper_count": 1,
+      "helper_counts_by_kind": {
+        "2D_AXIS": 1
+      },
+      "resolved_call_count": 5,
+      "resolved_calls_with_unverified_extent": 0,
+      "tables_with_geometry_conflicts": 0,
+      "transfer_counts_by_form": {
+        "indirect_jsr": 5
+      },
+      "unique_resolved_table_bases": 4,
+      "unresolved_call_count": 0
+    },
+    "tool": {
+      "command_line": [
+        "tools/run_nissan_rom_family_index.py",
+        "--scan-dir",
+        "EVIDENCE/rr roms",
+        "--out-dir",
+        "EVIDENCE/NISSAN_ROM_FAMILY_INDEX"
+      ],
+      "name": "sh7058_cross_rom_scanner.py",
+      "python_version": "3.11.18",
+      "source_sha256": "40d4c8ecae964a794eda958a63d7a85dddda4a0e24096c1c1f95bafb299f5b39"
+    }
+  },
+  "observations": [
+    {
+      "address_space": "rom_ea",
+      "argument_evidence_limits": [
+        "register values are static-window candidates, not full control-flow/data-flow proofs",
+        "instruction words are supplied for independent caller-side review",
+        "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+        "query register/source, signedness and downstream consumer are not inferred by this export"
+      ],
+      "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+      "axis1": 34648,
+      "axis1_span": {
+        "byte_length": 64,
+        "count": 32,
+        "distinct_byte_values": 47,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "end_exclusive": 34712,
+        "end_exclusive_hex": "0x08798",
+        "in_bounds": true,
+        "sha256": "d7b496474dca2cbac446085f7d989a26f05a89e0711b06e547ddfd09ca3261e8",
+        "start": 34648,
+        "start_hex": "0x08758",
+        "status": "in_bounds"
+      },
+      "axis1_type": "uint16",
+      "axis2": null,
+      "axis2_span": null,
+      "axis2_type": "",
+      "base": 35202,
+      "base_hex": "0x08982",
+      "call_form": "indirect_jsr",
+      "call_id": "call:rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e#0x3BCBE",
+      "call_instruction": 16907,
+      "call_pc": 244926,
+      "call_pc_hex": "0x3BCBE",
+      "caller_start_candidate": 244916,
+      "delay_slot": 26161,
+      "dim1": 32,
+      "dim2": 1,
+      "element_type": "uint16",
+      "element_width_bytes": 2,
+      "helper": 16392,
+      "helper_hex": "0x04008",
+      "helper_kind": "2D_AXIS",
+      "instruction_context": {
+        "caller_boundary_method": "nearest_0x4F22_within_0x800_bytes_heuristic",
+        "caller_start_candidate": 244916,
+        "caller_start_candidate_hex": "0x3BCB4",
+        "instruction_words": [
+          {
+            "pc": 244896,
+            "pc_hex": "0x3BCA0",
+            "word": 45028,
+            "word_hex": "0xAFE4"
+          },
+          {
+            "pc": 244898,
+            "pc_hex": "0x3BCA2",
+            "word": 9,
+            "word_hex": "0x0009"
+          },
+          {
+            "pc": 244900,
+            "pc_hex": "0x3BCA4",
+            "word": 34560,
+            "word_hex": "0x8700"
+          },
+          {
+            "pc": 244902,
+            "pc_hex": "0x3BCA6",
+            "word": 33977,
+            "word_hex": "0x84B9"
+          },
+          {
+            "pc": 244904,
+            "pc_hex": "0x3BCA8",
+            "word": 16328,
+            "word_hex": "0x3FC8"
+          },
+          {
+            "pc": 244906,
+            "pc_hex": "0x3BCAA",
+            "word": 2276,
+            "word_hex": "0x08E4"
+          },
+          {
+            "pc": 244908,
+            "pc_hex": "0x3BCAC",
+            "word": 2288,
+            "word_hex": "0x08F0"
+          },
+          {
+            "pc": 244910,
+            "pc_hex": "0x3BCAE",
+            "word": 65535,
+            "word_hex": "0xFFFF"
+          },
+          {
+            "pc": 244912,
+            "pc_hex": "0x3BCB0",
+            "word": 0,
+            "word_hex": "0x0000"
+          },
+          {
+            "pc": 244914,
+            "pc_hex": "0x3BCB2",
+            "word": 34808,
+            "word_hex": "0x87F8"
+          },
+          {
+            "pc": 244916,
+            "pc_hex": "0x3BCB4",
+            "word": 20258,
+            "word_hex": "0x4F22"
+          },
+          {
+            "pc": 244918,
+            "pc_hex": "0x3BCB6",
+            "word": 37730,
+            "word_hex": "0x9362"
+          },
+          {
+            "pc": 244920,
+            "pc_hex": "0x3BCB8",
+            "word": 54583,
+            "word_hex": "0xD537"
+          },
+          {
+            "pc": 244922,
+            "pc_hex": "0x3BCBA",
+            "word": 54328,
+            "word_hex": "0xD438"
+          },
+          {
+            "pc": 244924,
+            "pc_hex": "0x3BCBC",
+            "word": 37472,
+            "word_hex": "0x9260"
+          },
+          {
+            "pc": 244926,
+            "pc_hex": "0x3BCBE",
+            "word": 16907,
+            "word_hex": "0x420B"
+          },
+          {
+            "pc": 244928,
+            "pc_hex": "0x3BCC0",
+            "word": 26161,
+            "word_hex": "0x6631"
+          }
+        ],
+        "window_end_exclusive": 244930,
+        "window_end_exclusive_hex": "0x3BCC2",
+        "window_start": 244896,
+        "window_start_hex": "0x3BCA0"
+      },
+      "raw_registers": {
+        "r4": {
+          "hex": "0x08982",
+          "value": 35202
+        },
+        "r5": {
+          "hex": "0x08758",
+          "value": 34648
+        },
+        "r6": {
+          "hex": null,
+          "value": null
+        }
+      },
+      "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+      "table_span": {
+        "byte_length": 64,
+        "count": 32,
+        "distinct_byte_values": 38,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "end_exclusive": 35266,
+        "end_exclusive_hex": "0x089C2",
+        "in_bounds": true,
+        "sha256": "55319d90b8e00136a477ced1c9d40b5d9a46ca983c941f38178cea4761dfed1b",
+        "start": 35202,
+        "start_hex": "0x08982",
+        "status": "in_bounds"
+      },
+      "target_load_pc": 244924,
+      "target_register": 2,
+      "target_register_moves": []
+    },
+    {
+      "address_space": "rom_ea",
+      "argument_evidence_limits": [
+        "register values are static-window candidates, not full control-flow/data-flow proofs",
+        "instruction words are supplied for independent caller-side review",
+        "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+        "query register/source, signedness and downstream consumer are not inferred by this export"
+      ],
+      "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+      "axis1": 34648,
+      "axis1_span": {
+        "byte_length": 64,
+        "count": 32,
+        "distinct_byte_values": 47,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "end_exclusive": 34712,
+        "end_exclusive_hex": "0x08798",
+        "in_bounds": true,
+        "sha256": "d7b496474dca2cbac446085f7d989a26f05a89e0711b06e547ddfd09ca3261e8",
+        "start": 34648,
+        "start_hex": "0x08758",
+        "status": "in_bounds"
+      },
+      "axis1_type": "uint16",
+      "axis2": null,
+      "axis2_span": null,
+      "axis2_type": "",
+      "base": 35202,
+      "base_hex": "0x08982",
+      "call_form": "indirect_jsr",
+      "call_id": "call:rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e#0x3BD38",
+      "call_instruction": 17163,
+      "call_pc": 245048,
+      "call_pc_hex": "0x3BD38",
+      "caller_start_candidate": 244942,
+      "delay_slot": 26145,
+      "dim1": 32,
+      "dim2": 1,
+      "element_type": "uint16",
+      "element_width_bytes": 2,
+      "helper": 16392,
+      "helper_hex": "0x04008",
+      "helper_kind": "2D_AXIS",
+      "instruction_context": {
+        "caller_boundary_method": "nearest_0x4F22_within_0x800_bytes_heuristic",
+        "caller_start_candidate": 244942,
+        "caller_start_candidate_hex": "0x3BCCE",
+        "instruction_words": [
+          {
+            "pc": 244992,
+            "pc_hex": "0x3BD00",
+            "word": 25683,
+            "word_hex": "0x6453"
+          },
+          {
+            "pc": 244994,
+            "pc_hex": "0x3BD02",
+            "word": 26065,
+            "word_hex": "0x65D1"
+          },
+          {
+            "pc": 244996,
+            "pc_hex": "0x3BD04",
+            "word": 25949,
+            "word_hex": "0x655D"
+          },
+          {
+            "pc": 244998,
+            "pc_hex": "0x3BD06",
+            "word": 29992,
+            "word_hex": "0x7528"
+          },
+          {
+            "pc": 245000,
+            "pc_hex": "0x3BD08",
+            "word": 17672,
+            "word_hex": "0x4508"
+          },
+          {
+            "pc": 245002,
+            "pc_hex": "0x3BD0A",
+            "word": 13798,
+            "word_hex": "0x35E6"
+          },
+          {
+            "pc": 245004,
+            "pc_hex": "0x3BD0C",
+            "word": 35585,
+            "word_hex": "0x8B01"
+          },
+          {
+            "pc": 245006,
+            "pc_hex": "0x3BD0E",
+            "word": 40966,
+            "word_hex": "0xA006"
+          },
+          {
+            "pc": 245008,
+            "pc_hex": "0x3BD10",
+            "word": 25827,
+            "word_hex": "0x64E3"
+          },
+          {
+            "pc": 245010,
+            "pc_hex": "0x3BD12",
+            "word": 40964,
+            "word_hex": "0xA004"
+          },
+          {
+            "pc": 245012,
+            "pc_hex": "0x3BD14",
+            "word": 25683,
+            "word_hex": "0x6453"
+          },
+          {
+            "pc": 245014,
+            "pc_hex": "0x3BD16",
+            "word": 37689,
+            "word_hex": "0x9339"
+          },
+          {
+            "pc": 245016,
+            "pc_hex": "0x3BD18",
+            "word": 25648,
+            "word_hex": "0x6430"
+          },
+          {
+            "pc": 245018,
+            "pc_hex": "0x3BD1A",
+            "word": 25676,
+            "word_hex": "0x644C"
+          },
+          {
+            "pc": 245020,
+            "pc_hex": "0x3BD1C",
+            "word": 17416,
+            "word_hex": "0x4408"
+          },
+          {
+            "pc": 245022,
+            "pc_hex": "0x3BD1E",
+            "word": 38198,
+            "word_hex": "0x9536"
+          },
+          {
+            "pc": 245024,
+            "pc_hex": "0x3BD20",
+            "word": 24659,
+            "word_hex": "0x6053"
+          },
+          {
+            "pc": 245026,
+            "pc_hex": "0x3BD22",
+            "word": 24576,
+            "word_hex": "0x6000"
+          },
+          {
+            "pc": 245028,
+            "pc_hex": "0x3BD24",
+            "word": 51202,
+            "word_hex": "0xC802"
+          },
+          {
+            "pc": 245030,
+            "pc_hex": "0x3BD26",
+            "word": 35587,
+            "word_hex": "0x8B03"
+          },
+          {
+            "pc": 245032,
+            "pc_hex": "0x3BD28",
+            "word": 24659,
+            "word_hex": "0x6053"
+          },
+          {
+            "pc": 245034,
+            "pc_hex": "0x3BD2A",
+            "word": 33797,
+            "word_hex": "0x8405"
+          },
+          {
+            "pc": 245036,
+            "pc_hex": "0x3BD2C",
+            "word": 51328,
+            "word_hex": "0xC880"
+          },
+          {
+            "pc": 245038,
+            "pc_hex": "0x3BD2E",
+            "word": 35099,
+            "word_hex": "0x891B"
+          },
+          {
+            "pc": 245040,
+            "pc_hex": "0x3BD30",
+            "word": 37422,
+            "word_hex": "0x922E"
+          },
+          {
+            "pc": 245042,
+            "pc_hex": "0x3BD32",
+            "word": 54553,
+            "word_hex": "0xD519"
+          },
+          {
+            "pc": 245044,
+            "pc_hex": "0x3BD34",
+            "word": 54297,
+            "word_hex": "0xD419"
+          },
+          {
+            "pc": 245046,
+            "pc_hex": "0x3BD36",
+            "word": 37667,
+            "word_hex": "0x9323"
+          },
+          {
+            "pc": 245048,
+            "pc_hex": "0x3BD38",
+            "word": 17163,
+            "word_hex": "0x430B"
+          },
+          {
+            "pc": 245050,
+            "pc_hex": "0x3BD3A",
+            "word": 26145,
+            "word_hex": "0x6621"
+          }
+        ],
+        "window_end_exclusive": 245052,
+        "window_end_exclusive_hex": "0x3BD3C",
+        "window_start": 244992,
+        "window_start_hex": "0x3BD00"
+      },
+      "raw_registers": {
+        "r4": {
+          "hex": "0x08982",
+          "value": 35202
+        },
+        "r5": {
+          "hex": "0x08758",
+          "value": 34648
+        },
+        "r6": {
+          "hex": null,
+          "value": null
+        }
+      },
+      "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+      "table_span": {
+        "byte_length": 64,
+        "count": 32,
+        "distinct_byte_values": 38,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "end_exclusive": 35266,
+        "end_exclusive_hex": "0x089C2",
+        "in_bounds": true,
+        "sha256": "55319d90b8e00136a477ced1c9d40b5d9a46ca983c941f38178cea4761dfed1b",
+        "start": 35202,
+        "start_hex": "0x08982",
+        "status": "in_bounds"
+      },
+      "target_load_pc": 245046,
+      "target_register": 3,
+      "target_register_moves": []
+    },
+    {
+      "address_space": "rom_ea",
+      "argument_evidence_limits": [
+        "register values are static-window candidates, not full control-flow/data-flow proofs",
+        "instruction words are supplied for independent caller-side review",
+        "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+        "query register/source, signedness and downstream consumer are not inferred by this export"
+      ],
+      "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+      "axis1": 35000,
+      "axis1_span": {
+        "byte_length": 64,
+        "count": 32,
+        "distinct_byte_values": 61,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "end_exclusive": 35064,
+        "end_exclusive_hex": "0x088F8",
+        "in_bounds": true,
+        "sha256": "1d234d4a0a359ae8e55e49b730c264f22f62f94a326ae461c9fe0bec90672ccc",
+        "start": 35000,
+        "start_hex": "0x088B8",
+        "status": "in_bounds"
+      },
+      "axis1_type": "uint16",
+      "axis2": null,
+      "axis2_span": null,
+      "axis2_type": "",
+      "base": 35128,
+      "base_hex": "0x08938",
+      "call_form": "indirect_jsr",
+      "call_id": "call:rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e#0x3C612",
+      "call_instruction": 17163,
+      "call_pc": 247314,
+      "call_pc_hex": "0x3C612",
+      "caller_start_candidate": 247278,
+      "delay_slot": 9,
+      "dim1": 32,
+      "dim2": 1,
+      "element_type": "uint16",
+      "element_width_bytes": 2,
+      "helper": 16392,
+      "helper_hex": "0x04008",
+      "helper_kind": "2D_AXIS",
+      "instruction_context": {
+        "caller_boundary_method": "nearest_0x4F22_within_0x800_bytes_heuristic",
+        "caller_start_candidate": 247278,
+        "caller_start_candidate_hex": "0x3C5EE",
+        "instruction_words": [
+          {
+            "pc": 247274,
+            "pc_hex": "0x3C5EA",
+            "word": 57406,
+            "word_hex": "0xE03E"
+          },
+          {
+            "pc": 247276,
+            "pc_hex": "0x3C5EC",
+            "word": 12262,
+            "word_hex": "0x2FE6"
+          },
+          {
+            "pc": 247278,
+            "pc_hex": "0x3C5EE",
+            "word": 20258,
+            "word_hex": "0x4F22"
+          },
+          {
+            "pc": 247280,
+            "pc_hex": "0x3C5F0",
+            "word": 54585,
+            "word_hex": "0xD539"
+          },
+          {
+            "pc": 247282,
+            "pc_hex": "0x3C5F2",
+            "word": 40545,
+            "word_hex": "0x9E61"
+          },
+          {
+            "pc": 247284,
+            "pc_hex": "0x3C5F4",
+            "word": 54329,
+            "word_hex": "0xD439"
+          },
+          {
+            "pc": 247286,
+            "pc_hex": "0x3C5F6",
+            "word": 845,
+            "word_hex": "0x034D"
+          },
+          {
+            "pc": 247288,
+            "pc_hex": "0x3C5F8",
+            "word": 36962,
+            "word_hex": "0x9062"
+          },
+          {
+            "pc": 247290,
+            "pc_hex": "0x3C5FA",
+            "word": 25405,
+            "word_hex": "0x633D"
+          },
+          {
+            "pc": 247292,
+            "pc_hex": "0x3C5FC",
+            "word": 750,
+            "word_hex": "0x02EE"
+          },
+          {
+            "pc": 247294,
+            "pc_hex": "0x3C5FE",
+            "word": 12854,
+            "word_hex": "0x3236"
+          },
+          {
+            "pc": 247296,
+            "pc_hex": "0x3C600",
+            "word": 35083,
+            "word_hex": "0x890B"
+          },
+          {
+            "pc": 247298,
+            "pc_hex": "0x3C602",
+            "word": 1774,
+            "word_hex": "0x06EE"
+          },
+          {
+            "pc": 247300,
+            "pc_hex": "0x3C604",
+            "word": 13910,
+            "word_hex": "0x3656"
+          },
+          {
+            "pc": 247302,
+            "pc_hex": "0x3C606",
+            "word": 35072,
+            "word_hex": "0x8900"
+          },
+          {
+            "pc": 247304,
+            "pc_hex": "0x3C608",
+            "word": 25955,
+            "word_hex": "0x6563"
+          },
+          {
+            "pc": 247306,
+            "pc_hex": "0x3C60A",
+            "word": 26195,
+            "word_hex": "0x6653"
+          },
+          {
+            "pc": 247308,
+            "pc_hex": "0x3C60C",
+            "word": 37721,
+            "word_hex": "0x9359"
+          },
+          {
+            "pc": 247310,
+            "pc_hex": "0x3C60E",
+            "word": 25923,
+            "word_hex": "0x6543"
+          },
+          {
+            "pc": 247312,
+            "pc_hex": "0x3C610",
+            "word": 54323,
+            "word_hex": "0xD433"
+          },
+          {
+            "pc": 247314,
+            "pc_hex": "0x3C612",
+            "word": 17163,
+            "word_hex": "0x430B"
+          },
+          {
+            "pc": 247316,
+            "pc_hex": "0x3C614",
+            "word": 9,
+            "word_hex": "0x0009"
+          }
+        ],
+        "window_end_exclusive": 247318,
+        "window_end_exclusive_hex": "0x3C616",
+        "window_start": 247274,
+        "window_start_hex": "0x3C5EA"
+      },
+      "raw_registers": {
+        "r4": {
+          "hex": "0x08938",
+          "value": 35128
+        },
+        "r5": {
+          "hex": "0x088B8",
+          "value": 35000
+        },
+        "r6": {
+          "hex": null,
+          "value": null
+        }
+      },
+      "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+      "table_span": {
+        "byte_length": 64,
+        "count": 32,
+        "distinct_byte_values": 32,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "end_exclusive": 35192,
+        "end_exclusive_hex": "0x08978",
+        "in_bounds": true,
+        "sha256": "52a1842db29a8c540df754c3a793c3a714ba343c762c95dac1aa0118c8c1595e",
+        "start": 35128,
+        "start_hex": "0x08938",
+        "status": "in_bounds"
+      },
+      "target_load_pc": 247308,
+      "target_register": 3,
+      "target_register_moves": []
+    },
+    {
+      "address_space": "rom_ea",
+      "argument_evidence_limits": [
+        "register values are static-window candidates, not full control-flow/data-flow proofs",
+        "instruction words are supplied for independent caller-side review",
+        "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+        "query register/source, signedness and downstream consumer are not inferred by this export"
+      ],
+      "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+      "axis1": 34936,
+      "axis1_span": {
+        "byte_length": 64,
+        "count": 32,
+        "distinct_byte_values": 50,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "end_exclusive": 35000,
+        "end_exclusive_hex": "0x088B8",
+        "in_bounds": true,
+        "sha256": "f13ca487bdc730b9ffc52b792f59d32b56441f8608cd7074562d70c7b6c7cbe2",
+        "start": 34936,
+        "start_hex": "0x08878",
+        "status": "in_bounds"
+      },
+      "axis1_type": "uint16",
+      "axis2": null,
+      "axis2_span": null,
+      "axis2_type": "",
+      "base": 35064,
+      "base_hex": "0x088F8",
+      "call_form": "indirect_jsr",
+      "call_id": "call:rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e#0x3C62E",
+      "call_instruction": 17163,
+      "call_pc": 247342,
+      "call_pc_hex": "0x3C62E",
+      "caller_start_candidate": 247278,
+      "delay_slot": 9,
+      "dim1": 32,
+      "dim2": 1,
+      "element_type": "uint16",
+      "element_width_bytes": 2,
+      "helper": 16392,
+      "helper_hex": "0x04008",
+      "helper_kind": "2D_AXIS",
+      "instruction_context": {
+        "caller_boundary_method": "nearest_0x4F22_within_0x800_bytes_heuristic",
+        "caller_start_candidate": 247278,
+        "caller_start_candidate_hex": "0x3C5EE",
+        "instruction_words": [
+          {
+            "pc": 247286,
+            "pc_hex": "0x3C5F6",
+            "word": 845,
+            "word_hex": "0x034D"
+          },
+          {
+            "pc": 247288,
+            "pc_hex": "0x3C5F8",
+            "word": 36962,
+            "word_hex": "0x9062"
+          },
+          {
+            "pc": 247290,
+            "pc_hex": "0x3C5FA",
+            "word": 25405,
+            "word_hex": "0x633D"
+          },
+          {
+            "pc": 247292,
+            "pc_hex": "0x3C5FC",
+            "word": 750,
+            "word_hex": "0x02EE"
+          },
+          {
+            "pc": 247294,
+            "pc_hex": "0x3C5FE",
+            "word": 12854,
+            "word_hex": "0x3236"
+          },
+          {
+            "pc": 247296,
+            "pc_hex": "0x3C600",
+            "word": 35083,
+            "word_hex": "0x890B"
+          },
+          {
+            "pc": 247298,
+            "pc_hex": "0x3C602",
+            "word": 1774,
+            "word_hex": "0x06EE"
+          },
+          {
+            "pc": 247300,
+            "pc_hex": "0x3C604",
+            "word": 13910,
+            "word_hex": "0x3656"
+          },
+          {
+            "pc": 247302,
+            "pc_hex": "0x3C606",
+            "word": 35072,
+            "word_hex": "0x8900"
+          },
+          {
+            "pc": 247304,
+            "pc_hex": "0x3C608",
+            "word": 25955,
+            "word_hex": "0x6563"
+          },
+          {
+            "pc": 247306,
+            "pc_hex": "0x3C60A",
+            "word": 26195,
+            "word_hex": "0x6653"
+          },
+          {
+            "pc": 247308,
+            "pc_hex": "0x3C60C",
+            "word": 37721,
+            "word_hex": "0x9359"
+          },
+          {
+            "pc": 247310,
+            "pc_hex": "0x3C60E",
+            "word": 25923,
+            "word_hex": "0x6543"
+          },
+          {
+            "pc": 247312,
+            "pc_hex": "0x3C610",
+            "word": 54323,
+            "word_hex": "0xD433"
+          },
+          {
+            "pc": 247314,
+            "pc_hex": "0x3C612",
+            "word": 17163,
+            "word_hex": "0x430B"
+          },
+          {
+            "pc": 247316,
+            "pc_hex": "0x3C614",
+            "word": 9,
+            "word_hex": "0x0009"
+          },
+          {
+            "pc": 247318,
+            "pc_hex": "0x3C616",
+            "word": 40972,
+            "word_hex": "0xA00C"
+          },
+          {
+            "pc": 247320,
+            "pc_hex": "0x3C618",
+            "word": 9,
+            "word_hex": "0x0009"
+          },
+          {
+            "pc": 247322,
+            "pc_hex": "0x3C61A",
+            "word": 1262,
+            "word_hex": "0x04EE"
+          },
+          {
+            "pc": 247324,
+            "pc_hex": "0x3C61C",
+            "word": 17417,
+            "word_hex": "0x4409"
+          },
+          {
+            "pc": 247326,
+            "pc_hex": "0x3C61E",
+            "word": 17417,
+            "word_hex": "0x4409"
+          },
+          {
+            "pc": 247328,
+            "pc_hex": "0x3C620",
+            "word": 13398,
+            "word_hex": "0x3456"
+          },
+          {
+            "pc": 247330,
+            "pc_hex": "0x3C622",
+            "word": 35584,
+            "word_hex": "0x8B00"
+          },
+          {
+            "pc": 247332,
+            "pc_hex": "0x3C624",
+            "word": 25683,
+            "word_hex": "0x6453"
+          },
+          {
+            "pc": 247334,
+            "pc_hex": "0x3C626",
+            "word": 26179,
+            "word_hex": "0x6643"
+          },
+          {
+            "pc": 247336,
+            "pc_hex": "0x3C628",
+            "word": 54574,
+            "word_hex": "0xD52E"
+          },
+          {
+            "pc": 247338,
+            "pc_hex": "0x3C62A",
+            "word": 54319,
+            "word_hex": "0xD42F"
+          },
+          {
+            "pc": 247340,
+            "pc_hex": "0x3C62C",
+            "word": 37705,
+            "word_hex": "0x9349"
+          },
+          {
+            "pc": 247342,
+            "pc_hex": "0x3C62E",
+            "word": 17163,
+            "word_hex": "0x430B"
+          },
+          {
+            "pc": 247344,
+            "pc_hex": "0x3C630",
+            "word": 9,
+            "word_hex": "0x0009"
+          }
+        ],
+        "window_end_exclusive": 247346,
+        "window_end_exclusive_hex": "0x3C632",
+        "window_start": 247286,
+        "window_start_hex": "0x3C5F6"
+      },
+      "raw_registers": {
+        "r4": {
+          "hex": "0x088F8",
+          "value": 35064
+        },
+        "r5": {
+          "hex": "0x08878",
+          "value": 34936
+        },
+        "r6": {
+          "hex": null,
+          "value": null
+        }
+      },
+      "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+      "table_span": {
+        "byte_length": 64,
+        "count": 32,
+        "distinct_byte_values": 12,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "end_exclusive": 35128,
+        "end_exclusive_hex": "0x08938",
+        "in_bounds": true,
+        "sha256": "0d27489a9b3e7c3a1f809778d2b1ac914751dbbe2005e9d09a2a7dc818e15563",
+        "start": 35064,
+        "start_hex": "0x088F8",
+        "status": "in_bounds"
+      },
+      "target_load_pc": 247340,
+      "target_register": 3,
+      "target_register_moves": []
+    },
+    {
+      "address_space": "rom_ea",
+      "argument_evidence_limits": [
+        "register values are static-window candidates, not full control-flow/data-flow proofs",
+        "instruction words are supplied for independent caller-side review",
+        "caller_start_candidate is a nearest-prologue heuristic, not a proven function boundary",
+        "query register/source, signedness and downstream consumer are not inferred by this export"
+      ],
+      "argument_evidence_method": "bounded_linear_register_window_56_bytes_plus_call_delay_slot",
+      "axis1": 35202,
+      "axis1_span": {
+        "byte_length": 64,
+        "count": 32,
+        "distinct_byte_values": 38,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "end_exclusive": 35266,
+        "end_exclusive_hex": "0x089C2",
+        "in_bounds": true,
+        "sha256": "55319d90b8e00136a477ced1c9d40b5d9a46ca983c941f38178cea4761dfed1b",
+        "start": 35202,
+        "start_hex": "0x08982",
+        "status": "in_bounds"
+      },
+      "axis1_type": "uint16",
+      "axis2": null,
+      "axis2_span": null,
+      "axis2_type": "",
+      "base": 34648,
+      "base_hex": "0x08758",
+      "call_form": "indirect_jsr",
+      "call_id": "call:rom:02altima35_23710-8J164.bin.zip#77928e1473188c0e#0x3D1EE",
+      "call_instruction": 19467,
+      "call_pc": 250350,
+      "call_pc_hex": "0x3D1EE",
+      "caller_start_candidate": 250322,
+      "delay_slot": 9,
+      "dim1": 32,
+      "dim2": 1,
+      "element_type": "uint16",
+      "element_width_bytes": 2,
+      "helper": 16392,
+      "helper_hex": "0x04008",
+      "helper_kind": "2D_AXIS",
+      "instruction_context": {
+        "caller_boundary_method": "nearest_0x4F22_within_0x800_bytes_heuristic",
+        "caller_start_candidate": 250322,
+        "caller_start_candidate_hex": "0x3D1D2",
+        "instruction_words": [
+          {
+            "pc": 250294,
+            "pc_hex": "0x3D1B6",
+            "word": 32206,
+            "word_hex": "0x7DCE"
+          },
+          {
+            "pc": 250296,
+            "pc_hex": "0x3D1B8",
+            "word": 32046,
+            "word_hex": "0x7D2E"
+          },
+          {
+            "pc": 250298,
+            "pc_hex": "0x3D1BA",
+            "word": 32270,
+            "word_hex": "0x7E0E"
+          },
+          {
+            "pc": 250300,
+            "pc_hex": "0x3D1BC",
+            "word": 30840,
+            "word_hex": "0x7878"
+          },
+          {
+            "pc": 250302,
+            "pc_hex": "0x3D1BE",
+            "word": 27962,
+            "word_hex": "0x6D3A"
+          },
+          {
+            "pc": 250304,
+            "pc_hex": "0x3D1C0",
+            "word": 25484,
+            "word_hex": "0x638C"
+          },
+          {
+            "pc": 250306,
+            "pc_hex": "0x3D1C2",
+            "word": 15500,
+            "word_hex": "0x3C8C"
+          },
+          {
+            "pc": 250308,
+            "pc_hex": "0x3D1C4",
+            "word": 32768,
+            "word_hex": "0x8000"
+          },
+          {
+            "pc": 250310,
+            "pc_hex": "0x3D1C6",
+            "word": 1734,
+            "word_hex": "0x06C6"
+          },
+          {
+            "pc": 250312,
+            "pc_hex": "0x3D1C8",
+            "word": 0,
+            "word_hex": "0x0000"
+          },
+          {
+            "pc": 250314,
+            "pc_hex": "0x3D1CA",
+            "word": 65535,
+            "word_hex": "0xFFFF"
+          },
+          {
+            "pc": 250316,
+            "pc_hex": "0x3D1CC",
+            "word": 12262,
+            "word_hex": "0x2FE6"
+          },
+          {
+            "pc": 250318,
+            "pc_hex": "0x3D1CE",
+            "word": 12246,
+            "word_hex": "0x2FD6"
+          },
+          {
+            "pc": 250320,
+            "pc_hex": "0x3D1D0",
+            "word": 12230,
+            "word_hex": "0x2FC6"
+          },
+          {
+            "pc": 250322,
+            "pc_hex": "0x3D1D2",
+            "word": 20258,
+            "word_hex": "0x4F22"
+          },
+          {
+            "pc": 250324,
+            "pc_hex": "0x3D1D4",
+            "word": 37714,
+            "word_hex": "0x9352"
+          },
+          {
+            "pc": 250326,
+            "pc_hex": "0x3D1D6",
+            "word": 25649,
+            "word_hex": "0x6431"
+          },
+          {
+            "pc": 250328,
+            "pc_hex": "0x3D1D8",
+            "word": 56622,
+            "word_hex": "0xDD2E"
+          },
+          {
+            "pc": 250330,
+            "pc_hex": "0x3D1DA",
+            "word": 25677,
+            "word_hex": "0x644D"
+          },
+          {
+            "pc": 250332,
+            "pc_hex": "0x3D1DC",
+            "word": 17416,
+            "word_hex": "0x4408"
+          },
+          {
+            "pc": 250334,
+            "pc_hex": "0x3D1DE",
+            "word": 13526,
+            "word_hex": "0x34D6"
+          },
+          {
+            "pc": 250336,
+            "pc_hex": "0x3D1E0",
+            "word": 35584,
+            "word_hex": "0x8B00"
+          },
+          {
+            "pc": 250338,
+            "pc_hex": "0x3D1E2",
+            "word": 25811,
+            "word_hex": "0x64D3"
+          },
+          {
+            "pc": 250340,
+            "pc_hex": "0x3D1E4",
+            "word": 40011,
+            "word_hex": "0x9C4B"
+          },
+          {
+            "pc": 250342,
+            "pc_hex": "0x3D1E6",
+            "word": 26179,
+            "word_hex": "0x6643"
+          },
+          {
+            "pc": 250344,
+            "pc_hex": "0x3D1E8",
+            "word": 54571,
+            "word_hex": "0xD52B"
+          },
+          {
+            "pc": 250346,
+            "pc_hex": "0x3D1EA",
+            "word": 40521,
+            "word_hex": "0x9E49"
+          },
+          {
+            "pc": 250348,
+            "pc_hex": "0x3D1EC",
+            "word": 54315,
+            "word_hex": "0xD42B"
+          },
+          {
+            "pc": 250350,
+            "pc_hex": "0x3D1EE",
+            "word": 19467,
+            "word_hex": "0x4C0B"
+          },
+          {
+            "pc": 250352,
+            "pc_hex": "0x3D1F0",
+            "word": 9,
+            "word_hex": "0x0009"
+          }
+        ],
+        "window_end_exclusive": 250354,
+        "window_end_exclusive_hex": "0x3D1F2",
+        "window_start": 250294,
+        "window_start_hex": "0x3D1B6"
+      },
+      "raw_registers": {
+        "r4": {
+          "hex": "0x08758",
+          "value": 34648
+        },
+        "r5": {
+          "hex": "0x08982",
+          "value": 35202
+        },
+        "r6": {
+          "hex": "0x0FFFF",
+          "value": 65535
+        }
+      },
+      "resolution_status": "candidate_r4_pointer_inside_inferred_calibration_window_and_extent_in_bounds",
+      "table_span": {
+        "byte_length": 64,
+        "count": 32,
+        "distinct_byte_values": 47,
+        "element_type": "uint16",
+        "element_width_bytes": 2,
+        "end_exclusive": 34712,
+        "end_exclusive_hex": "0x08798",
+        "in_bounds": true,
+        "sha256": "d7b496474dca2cbac446085f7d989a26f05a89e0711b06e547ddfd09ca3261e8",
+        "start": 34648,
+        "start_hex": "0x08758",
+        "status": "in_bounds"
+      },
+      "target_load_pc": 250340,
+      "target_register": 12,
+      "target_register_moves": []
+    }
+  ],
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "schema": "sh705x-per-address-catalogue-v1",
+  "source_reconciliation": null
+}

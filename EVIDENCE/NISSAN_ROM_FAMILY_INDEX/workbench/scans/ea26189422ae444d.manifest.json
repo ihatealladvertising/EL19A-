@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "ea26189422ae444de251f73c101491a03bf49a03bdb70418bf913ece8032c8de",
+    "container_size_bytes": 1048576,
+    "decoded_rom_sha256": "ea26189422ae444de251f73c101491a03bf49a03bdb70418bf913ece8032c8de",
+    "decoded_rom_size_bytes": 1048576,
+    "path": "EVIDENCE/rr roms/9GC4B.bin"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "ea26189422ae444d.catalogue.json",
+      "sha256": "04e466e120afd5d8dfd7da2bb4496d33e3effd0811b878861fb5ec615e185da2",
+      "size_bytes": 4908724
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 548,
+    "call_counts_by_kind": {
+      "2D_AXIS": 251,
+      "2D_IMPL": 205,
+      "3D_AXIS": 80,
+      "3D_IMPL": 12
+    },
+    "helper_count": 36,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 9,
+      "2D_IMPL": 9,
+      "3D_AXIS": 15,
+      "3D_IMPL": 3
+    },
+    "resolved_call_count": 534,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 548
+    },
+    "unique_resolved_table_bases": 433,
+    "unresolved_call_count": 14
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

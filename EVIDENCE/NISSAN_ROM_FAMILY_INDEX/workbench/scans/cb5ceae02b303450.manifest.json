@@ -1,0 +1,36 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "226bdf36477e582dd10ab14d874e1fad855dd3086fefcec31c4bdad8705a786d",
+    "container_size_bytes": 824723,
+    "decoded_rom_sha256": "cb5ceae02b3034508c09ccfaf51dfedf434af481286c86fdb4c06d5ff2e1534d",
+    "decoded_rom_size_bytes": 1572864,
+    "path": "EVIDENCE/rr roms/1YZ5A_QX70.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "cb5ceae02b303450.catalogue.json",
+      "sha256": "c2c9c72f37dccf0ec3ebfa6c739672dc64568cbfbbd073a2635ae89344772f24",
+      "size_bytes": 1961
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 0,
+    "call_counts_by_kind": {},
+    "helper_count": 0,
+    "helper_counts_by_kind": {},
+    "resolved_call_count": 0,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {},
+    "unique_resolved_table_bases": 0,
+    "unresolved_call_count": 0
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

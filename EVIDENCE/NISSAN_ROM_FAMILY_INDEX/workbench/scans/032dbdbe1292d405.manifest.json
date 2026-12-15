@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "032dbdbe1292d40556b309a11481a12629a60b390e822cc485251ccd313d007a",
+    "container_size_bytes": 524288,
+    "decoded_rom_sha256": "032dbdbe1292d40556b309a11481a12629a60b390e822cc485251ccd313d007a",
+    "decoded_rom_size_bytes": 524288,
+    "path": "EVIDENCE/rr roms/03 Frontier D22 KA24DE USDM Calif 1Q4MDR.bin"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "032dbdbe1292d405.catalogue.json",
+      "sha256": "cd3bcbee8a934385b7f1193b741f36c08d2de1e7240d4199d52b5f369e958585",
+      "size_bytes": 1246008
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 193,
+    "call_counts_by_kind": {
+      "2D_AXIS": 14,
+      "2D_IMPL": 158,
+      "3D_AXIS": 19,
+      "3D_IMPL": 2
+    },
+    "helper_count": 21,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 4,
+      "2D_IMPL": 9,
+      "3D_AXIS": 7,
+      "3D_IMPL": 1
+    },
+    "resolved_call_count": 0,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 193
+    },
+    "unique_resolved_table_bases": 0,
+    "unresolved_call_count": 193
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

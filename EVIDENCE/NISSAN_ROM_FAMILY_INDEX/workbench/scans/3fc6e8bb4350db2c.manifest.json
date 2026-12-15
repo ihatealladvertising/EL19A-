@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "0850b7380b144f39704d7a6ef6cb8a640d4107d7bcfff0a312296042befef403",
+    "container_size_bytes": 579277,
+    "decoded_rom_sha256": "3fc6e8bb4350db2c85e70ce26db94eb866d92757a6d34e2b1dc5b8b02698ca3d",
+    "decoded_rom_size_bytes": 1048576,
+    "path": "EVIDENCE/rr roms/EV52D_8MFK36N15_ Stock.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "3fc6e8bb4350db2c.catalogue.json",
+      "sha256": "544667296933768320af602b29d93f26fa2ba3527432c710d1ac2f39751aaf99",
+      "size_bytes": 4237185
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 471,
+    "call_counts_by_kind": {
+      "2D_AXIS": 202,
+      "2D_IMPL": 180,
+      "3D_AXIS": 84,
+      "3D_IMPL": 5
+    },
+    "helper_count": 37,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 9,
+      "2D_IMPL": 9,
+      "3D_AXIS": 17,
+      "3D_IMPL": 2
+    },
+    "resolved_call_count": 455,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 471
+    },
+    "unique_resolved_table_bases": 352,
+    "unresolved_call_count": 16
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

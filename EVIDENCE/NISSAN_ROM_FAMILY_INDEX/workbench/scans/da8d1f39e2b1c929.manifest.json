@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "3a435c2efd7d648aa22fd0911a77857f247c395c27f9953235b6cb0fd424ed3d",
+    "container_size_bytes": 402249,
+    "decoded_rom_sha256": "da8d1f39e2b1c929c3628ef7dc409a4271849c07fbf8d676239e8ba2b9c98716",
+    "decoded_rom_size_bytes": 1048576,
+    "path": "EVIDENCE/rr roms/AC406 - 04' G35 MT.bin.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "da8d1f39e2b1c929.catalogue.json",
+      "sha256": "1e8805d9469a075a7f47150e470e5786e5ce08797cd1e3eec9748a315d6718c8",
+      "size_bytes": 2702656
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 306,
+    "call_counts_by_kind": {
+      "2D_AXIS": 94,
+      "2D_IMPL": 163,
+      "3D_AXIS": 45,
+      "3D_IMPL": 4
+    },
+    "helper_count": 34,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 8,
+      "2D_IMPL": 10,
+      "3D_AXIS": 14,
+      "3D_IMPL": 2
+    },
+    "resolved_call_count": 295,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 306
+    },
+    "unique_resolved_table_bases": 237,
+    "unresolved_call_count": 11
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

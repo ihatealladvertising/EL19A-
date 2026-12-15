@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "8fd61f61efbd79e613dea55364eaaef44bcbc8bbf9f71e81d176c09df7477710",
+    "container_size_bytes": 442941,
+    "decoded_rom_sha256": "5192f1440b64891b06a366460d81aa17c83e87c2f0d1ca073c76bf6886a6c4ac",
+    "decoded_rom_size_bytes": 1048576,
+    "path": "EVIDENCE/rr roms/G35-2005-Sedan-AT-23710-AC700.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "5192f1440b64891b.catalogue.json",
+      "sha256": "745bd2253ef6814acd95241940d310118d2cdd14338b0f0242534725c8ce675c",
+      "size_bytes": 3193001
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 364,
+    "call_counts_by_kind": {
+      "2D_AXIS": 113,
+      "2D_IMPL": 192,
+      "3D_AXIS": 55,
+      "3D_IMPL": 4
+    },
+    "helper_count": 34,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 8,
+      "2D_IMPL": 10,
+      "3D_AXIS": 14,
+      "3D_IMPL": 2
+    },
+    "resolved_call_count": 350,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 364
+    },
+    "unique_resolved_table_bases": 272,
+    "unresolved_call_count": 14
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

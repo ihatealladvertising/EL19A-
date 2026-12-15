@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "0df8de3e79038a35bc09653aacfab0349137b1b6fd1a40f37bd1735cee371d4f",
+    "container_size_bytes": 298962,
+    "decoded_rom_sha256": "16d2e8980ad70ab22b3c06454fc736dbff510b600be11f81d03f48a3f96bff1c",
+    "decoded_rom_size_bytes": 524288,
+    "path": "EVIDENCE/rr roms/primera p12 1.8 23710-ba116.bin.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "16d2e8980ad70ab2.catalogue.json",
+      "sha256": "412158d33aa6a7691015da792d19c6f758d25456599eb53a05899faf5b22bcda",
+      "size_bytes": 2201835
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 254,
+    "call_counts_by_kind": {
+      "2D_AXIS": 48,
+      "2D_IMPL": 164,
+      "3D_AXIS": 38,
+      "3D_IMPL": 4
+    },
+    "helper_count": 32,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 7,
+      "2D_IMPL": 10,
+      "3D_AXIS": 13,
+      "3D_IMPL": 2
+    },
+    "resolved_call_count": 247,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 254
+    },
+    "unique_resolved_table_bases": 207,
+    "unresolved_call_count": 7
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

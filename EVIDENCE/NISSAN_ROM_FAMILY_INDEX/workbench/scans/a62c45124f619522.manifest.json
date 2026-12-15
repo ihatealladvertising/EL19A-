@@ -1,0 +1,36 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "502ff96c3bf38100e8d31fbe7443c3f40fa4beabf129d1fed21a7b99cb6edc2d",
+    "container_size_bytes": 302041,
+    "decoded_rom_sha256": "a62c45124f619522dfeafe7febe5df11f26378926fd0ed6301fdff105fee2ece",
+    "decoded_rom_size_bytes": 524288,
+    "path": "EVIDENCE/rr roms/2001 Nissan Skyline V35 VQ25DD ECU-AL500.bin.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "a62c45124f619522.catalogue.json",
+      "sha256": "24f9ef76044ee7b049768b9bfb6f91431ba6f4cb8d97243a04b21db4e2f7e444",
+      "size_bytes": 2023
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 0,
+    "call_counts_by_kind": {},
+    "helper_count": 0,
+    "helper_counts_by_kind": {},
+    "resolved_call_count": 0,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {},
+    "unique_resolved_table_bases": 0,
+    "unresolved_call_count": 0
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "a3f4cdeca5f386b27b08aa9ce065a352d2c61eea8aaa0ef2cbcd7304babace49",
+    "container_size_bytes": 817547,
+    "decoded_rom_sha256": "c6b72109653523fc7e7195b7fac7fd84c2e6f6f729f682ad4c7dfdd5f271f6f2",
+    "decoded_rom_size_bytes": 1572864,
+    "path": "EVIDENCE/rr roms/Stock.bin 1A37D 2010 370Z Nismo.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "c6b72109653523fc.catalogue.json",
+      "sha256": "c92fbd7ba2a259efd918f137a475cfbfb2927b5fc2c728076420f4f318bb852d",
+      "size_bytes": 1982
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 0,
+    "call_counts_by_kind": {},
+    "helper_count": 0,
+    "helper_counts_by_kind": {},
+    "resolved_call_count": 0,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {},
+    "unique_resolved_table_bases": 0,
+    "unresolved_call_count": 0
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

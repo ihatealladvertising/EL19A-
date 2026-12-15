@@ -1,0 +1,59 @@
+{
+  "axes": [],
+  "candidates": [],
+  "deterministic_id": "7c3dd48d2c22510e8e280985e1dc85c4786911d3f42796ba02fe52d85f0ec3d8",
+  "helpers": [],
+  "implicit_grids": {},
+  "leads": [],
+  "manifest": {
+    "address_space": "rom_ea",
+    "input": {
+      "container_sha256": "c60438f1944a1b64192f346d21b3246c172f35cdacd9ae2bc7cfe4b54cd84561",
+      "container_size_bytes": 815328,
+      "decoded_rom_sha256": "2798dbeafaa2042190ce6827a492c24b5c288e810e677e0048c69049143216e2",
+      "decoded_rom_size_bytes": 1572864,
+      "path": "EVIDENCE/rr roms/7AT_37VHR_ JDM Skyline.zip",
+      "selected_archive_member": "1NH3A Stock.bin"
+    },
+    "layout": {
+      "calibration_end_exclusive": 131072,
+      "calibration_end_exclusive_hex": "0x20000",
+      "calibration_start": 16384,
+      "calibration_start_hex": "0x04000",
+      "code_start": 131072,
+      "code_start_hex": "0x20000",
+      "inference_method": "infer_layout_heuristic"
+    },
+    "optional_indices": {},
+    "processor_profile": "SH7058",
+    "scanner_schema": "sh7058-cross-rom-scan-v1",
+    "summary": {
+      "call_count": 0,
+      "call_counts_by_kind": {},
+      "helper_count": 0,
+      "helper_counts_by_kind": {},
+      "resolved_call_count": 0,
+      "resolved_calls_with_unverified_extent": 0,
+      "tables_with_geometry_conflicts": 0,
+      "transfer_counts_by_form": {},
+      "unique_resolved_table_bases": 0,
+      "unresolved_call_count": 0
+    },
+    "tool": {
+      "command_line": [
+        "tools/run_nissan_rom_family_index.py",
+        "--scan-dir",
+        "EVIDENCE/rr roms",
+        "--out-dir",
+        "EVIDENCE/NISSAN_ROM_FAMILY_INDEX"
+      ],
+      "name": "sh7058_cross_rom_scanner.py",
+      "python_version": "3.11.18",
+      "source_sha256": "40d4c8ecae964a794eda958a63d7a85dddda4a0e24096c1c1f95bafb299f5b39"
+    }
+  },
+  "observations": [],
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "schema": "sh705x-per-address-catalogue-v1",
+  "source_reconciliation": null
+}

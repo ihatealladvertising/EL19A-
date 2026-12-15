@@ -1,0 +1,36 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "c60438f1944a1b64192f346d21b3246c172f35cdacd9ae2bc7cfe4b54cd84561",
+    "container_size_bytes": 815328,
+    "decoded_rom_sha256": "2798dbeafaa2042190ce6827a492c24b5c288e810e677e0048c69049143216e2",
+    "decoded_rom_size_bytes": 1572864,
+    "path": "EVIDENCE/rr roms/7AT_37VHR_ JDM Skyline.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "2798dbeafaa20421.catalogue.json",
+      "sha256": "ed0e346cd0504b5d386b483c128fefccc44cd909fe601de072aa9a185a4405c1",
+      "size_bytes": 1973
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 0,
+    "call_counts_by_kind": {},
+    "helper_count": 0,
+    "helper_counts_by_kind": {},
+    "resolved_call_count": 0,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {},
+    "unique_resolved_table_bases": 0,
+    "unresolved_call_count": 0
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

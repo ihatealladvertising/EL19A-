@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "90a8ab7e1901c5f627614779131e472a9a772ef385680a18878b4a0d891e34ce",
+    "container_size_bytes": 297526,
+    "decoded_rom_sha256": "0aa9fccadafef646be26f9ebbb30a0e7b56e7a1246e3c829580905a2f2fa1521",
+    "decoded_rom_size_bytes": 524288,
+    "path": "EVIDENCE/rr roms/Primera_P12_MEC32_550_C1_3820.bin.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "0aa9fccadafef646.catalogue.json",
+      "sha256": "d0fb457c45106f33d75eee7c4cf1280a09c0aec63bee8abc5922058451853c5e",
+      "size_bytes": 2017060
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 232,
+    "call_counts_by_kind": {
+      "2D_AXIS": 35,
+      "2D_IMPL": 156,
+      "3D_AXIS": 37,
+      "3D_IMPL": 4
+    },
+    "helper_count": 32,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 7,
+      "2D_IMPL": 10,
+      "3D_AXIS": 13,
+      "3D_IMPL": 2
+    },
+    "resolved_call_count": 227,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 232
+    },
+    "unique_resolved_table_bases": 191,
+    "unresolved_call_count": 5
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

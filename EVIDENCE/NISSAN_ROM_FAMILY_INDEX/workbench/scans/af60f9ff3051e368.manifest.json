@@ -1,0 +1,36 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "af60f9ff3051e3681ab70248c31a39d5b7e85e902f00a421312037b2a8d30f9d",
+    "container_size_bytes": 524288,
+    "decoded_rom_sha256": "af60f9ff3051e3681ab70248c31a39d5b7e85e902f00a421312037b2a8d30f9d",
+    "decoded_rom_size_bytes": 524288,
+    "path": "EVIDENCE/rr roms/SH705507N_23710-AS700_1AS700.BIN.bin"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "af60f9ff3051e368.catalogue.json",
+      "sha256": "dc52f69c78502f003064e2a4728dfc5cbf2e9563c1e06e0712af59bacf89f4ae",
+      "size_bytes": 1969
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 0,
+    "call_counts_by_kind": {},
+    "helper_count": 0,
+    "helper_counts_by_kind": {},
+    "resolved_call_count": 0,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {},
+    "unique_resolved_table_bases": 0,
+    "unresolved_call_count": 0
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

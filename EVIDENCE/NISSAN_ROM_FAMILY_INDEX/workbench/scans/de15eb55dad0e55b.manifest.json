@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "3e22d48afece61496343149224f44ea2c7d7ab4727e316bf2387bb12aef26499",
+    "container_size_bytes": 333141,
+    "decoded_rom_sha256": "de15eb55dad0e55b41e9638499c609a95b44bcb8e3ced8c89703c113fc8e0117",
+    "decoded_rom_size_bytes": 524288,
+    "path": "EVIDENCE/rr roms/sentra_8U92A.bin(1).zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "de15eb55dad0e55b.catalogue.json",
+      "sha256": "4533d1680e383a7b28362666be3539de7d2ac45b2ab3c1e0f43fd75563784481",
+      "size_bytes": 2331300
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 269,
+    "call_counts_by_kind": {
+      "2D_AXIS": 56,
+      "2D_IMPL": 172,
+      "3D_AXIS": 37,
+      "3D_IMPL": 4
+    },
+    "helper_count": 32,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 7,
+      "2D_IMPL": 10,
+      "3D_AXIS": 13,
+      "3D_IMPL": 2
+    },
+    "resolved_call_count": 262,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 269
+    },
+    "unique_resolved_table_bases": 215,
+    "unresolved_call_count": 7
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

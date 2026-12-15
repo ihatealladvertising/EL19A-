@@ -1,5 +1,5 @@
 {
-  "base_commit": "a6aeb23995aa17c77d83dd49e51f4cdc6061b84f",
+  "base_commit": "c8d58ae1ce8ec0244576b6b39ebdd99c404c3102",
   "ems3110_decoded_images": {
     "EVIDENCE/renault new/m4r.zip!m4r712/D96C002553_B_ED_BMS.ULP": {
       "a2l_source_path": "EVIDENCE/renault new/m4r.zip!m4r712/RD96C000_INV.A2L",
@@ -432,19 +432,6 @@
       "decoded_rom_sha256": "1358453e47a188c20d5a8a1cdd38a1947dcec4db77a5fc04682c397426f2850f",
       "fid": "3GIGGN02",
       "source_path": "EVIDENCE/rr roms/CD000.bin.zip"
-    },
-    "16368a2e9b879e1bbc17052360a3a3f1d85bf10759c0eec025d13653edc741cf": {
-      "container_file": {
-        "bytes": 700269,
-        "exists": true,
-        "git_blob_sha256": "a1ae98e8a83144b8c3bc026f214251bb1f0209a3",
-        "path": "EVIDENCE/rr roms/Q1_JA93A.zip",
-        "sha256": "557fb544fb58b87e548d211ddd606b5aa757b9b68883752546186955302390cc"
-      },
-      "container_sha256": "557fb544fb58b87e548d211ddd606b5aa757b9b68883752546186955302390cc",
-      "decoded_rom_sha256": "16368a2e9b879e1bbc17052360a3a3f1d85bf10759c0eec025d13653edc741cf",
-      "fid": "",
-      "source_path": "EVIDENCE/rr roms/Q1_JA93A.zip"
     },
     "1649169b2eace1589c5fa6f36c203101f4d35414dd6e2d0e9cfc823d655a2464": {
       "container_file": {
@@ -1366,19 +1353,6 @@
       "fid": "4ZVA9D6",
       "source_path": "EVIDENCE/rr roms/4ZVA9D6_19W73B_SH705520N_A56-Z70.bin.zip"
     },
-    "95c063aa74395c6e0e7f2337ff20f6098d2cc82fd159d9b675d7de4ebd5f0c1c": {
-      "container_file": {
-        "bytes": 732171,
-        "exists": true,
-        "git_blob_sha256": "d0ff400469572038f6a465dcefe19805dfccf0d5",
-        "path": "EVIDENCE/rr roms/E1JB00E.zip",
-        "sha256": "9d27e27993850142129db92e13bc02ceb9ccf4de824939ea6fd400456c0e3093"
-      },
-      "container_sha256": "9d27e27993850142129db92e13bc02ceb9ccf4de824939ea6fd400456c0e3093",
-      "decoded_rom_sha256": "95c063aa74395c6e0e7f2337ff20f6098d2cc82fd159d9b675d7de4ebd5f0c1c",
-      "fid": "",
-      "source_path": "EVIDENCE/rr roms/E1JB00E.zip"
-    },
     "97dff2f85f7c9a77ddf17d858ac9702d5ca56141e71b90d4829654b358caf522": {
       "container_file": {
         "bytes": 524288,
@@ -1561,6 +1535,19 @@
       "fid": "5TTVBN6",
       "source_path": "EVIDENCE/rr roms/5TTVBN6_1CC020_SH705821N.bin.zip"
     },
+    "b3276637f0fa79ae528eec55fda78a62bf5f72c79146461a4b50023195bef77a": {
+      "container_file": {
+        "bytes": 700269,
+        "exists": true,
+        "git_blob_sha256": "a1ae98e8a83144b8c3bc026f214251bb1f0209a3",
+        "path": "EVIDENCE/rr roms/Q1_JA93A.zip",
+        "sha256": "557fb544fb58b87e548d211ddd606b5aa757b9b68883752546186955302390cc"
+      },
+      "container_sha256": "557fb544fb58b87e548d211ddd606b5aa757b9b68883752546186955302390cc",
+      "decoded_rom_sha256": "b3276637f0fa79ae528eec55fda78a62bf5f72c79146461a4b50023195bef77a",
+      "fid": "7TRKEEJNU2",
+      "source_path": "EVIDENCE/rr roms/Q1_JA93A.zip"
+    },
     "b4a088c1f23ad7d9175131bcd354a76de29ae1897a7e0688d33ed571efe50caf": {
       "container_file": {
         "bytes": 631479,
@@ -1586,19 +1573,6 @@
       "decoded_rom_sha256": "b515a81f80bb32993b3ccf7376792f612fc19fec2421ac462a3eceb89ef23606",
       "fid": "8CMCDVN3",
       "source_path": "EVIDENCE/rr roms/23710-8W83B-08-C11-MR18DE-AT(2).zip"
-    },
-    "b5c2052c81f03e8a859603a31daf9a5f49025e13a3d6bdf57b60b53b66fd7677": {
-      "container_file": {
-        "bytes": 689398,
-        "exists": true,
-        "git_blob_sha256": "ed7410cc32fd2300dd36658e4de86f55d747bba0",
-        "path": "EVIDENCE/rr roms/E1JA01C.zip",
-        "sha256": "c857cf56d1831be1d60dcfc7a3599abb0a184883a10772d3037da0bd5a0592e6"
-      },
-      "container_sha256": "c857cf56d1831be1d60dcfc7a3599abb0a184883a10772d3037da0bd5a0592e6",
-      "decoded_rom_sha256": "b5c2052c81f03e8a859603a31daf9a5f49025e13a3d6bdf57b60b53b66fd7677",
-      "fid": "",
-      "source_path": "EVIDENCE/rr roms/E1JA01C.zip"
     },
     "b75ad113a14af591514e9dc555067660faec1f5b7321649b666441f891a1a460": {
       "container_file": {
@@ -2210,11 +2184,11 @@
       "sha256": "eaa5ff414069f511580e5b2caa28a5c07c59a04e72ecd6b00e81c8d5f3f4c09d"
     },
     "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/workbench/rr_roms_reference_index.json": {
-      "bytes": 55122946,
+      "bytes": 55120770,
       "exists": true,
-      "git_blob_sha256": "73865dadbcd6660298f74127430ad0c4ed87d060",
+      "git_blob_sha256": "b72eb8894cdd4269e6b5a58806572eaf52379c62",
       "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/workbench/rr_roms_reference_index.json",
-      "sha256": "267c5957b22856702944b48dca1488cff2b4815593676280f375dd8c74436743"
+      "sha256": "a7b19496f69b6d12388b8d7dc3103c09f096c2142a79fb52bc9ab4e2790c9623"
     },
     "EVIDENCE/NISSAN_ROM_ID_CROSSWALK_2026-11-27.tsv": {
       "bytes": 802808,
@@ -2339,6 +2313,30 @@
     "APPLICATION_AWARE_EVOLUTION_INPUTS_2026-12-02.md": {
       "bytes": 3511,
       "sha256": "e92ba659aade4ba7691692e0437e0b7b30e758339dbced6ef2eb5aff56efd47b"
+    },
+    "DAT_COPY_BUNDLE_IDENTITY_RECONCILIATION_2026-12-11.md": {
+      "bytes": 5867,
+      "sha256": "ba694e199871a9792e8318fb9bbca40e4bdce5b3e291b2e061890460e2b863d1"
+    },
+    "DAT_COPY_BUNDLE_IDENTITY_RECONCILIATION_2026-12-11.tsv": {
+      "bytes": 6143,
+      "sha256": "93639fdec5cfa06ad7b48194291896d2d47fcbd69f6872103130952c2e7090ff"
+    },
+    "DAT_COPY_BUNDLE_INDEX_DELTA_2026-12-14.json": {
+      "bytes": 64080,
+      "sha256": "3816d9756809be24342591754ad650de5ba1e9951c60a712d34d22eadd8ae23f"
+    },
+    "DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.json": {
+      "bytes": 135387,
+      "sha256": "decd3769af195368b09da814005e836fc5b924807d6cb925224169ce17038dbb"
+    },
+    "DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.md": {
+      "bytes": 9778,
+      "sha256": "6f0c6429c25af7ccef0a492fdad80de990a56b6b313f02522d0848bbdfd49389"
+    },
+    "DAT_COPY_BUNDLE_REPROCESSING_2026-12-14.tsv": {
+      "bytes": 39216,
+      "sha256": "5206c1fb64d952eebf70090c8d7355a0078d97fb8b774065eecbef220a236ec6"
     },
     "EL19A_148_DONOR_AUDIT_REPORT.md": {
       "bytes": 10979,
@@ -2564,6 +2562,62 @@
       "bytes": 24425,
       "sha256": "ed2bb4b6481b894ba0bced4f7e951ca445b646a240784e544b09ac1a3f7fdd01"
     },
+    "WO90276_INDEX_DELTA_PART1_2026-12-14.json": {
+      "bytes": 18184,
+      "sha256": "b405255f2f8dad725ab460093487aaecce6645a6772d087b95316dda735fbaa4"
+    },
+    "WO90276_INDEX_DELTA_PART2_2026-12-14.json": {
+      "bytes": 16907,
+      "sha256": "0e43f561ef1adb79431c9810770abefc1ff780074f39174aaa5b1404905a7788"
+    },
+    "WO90276_INDEX_DELTA_PART3_2026-12-14.json": {
+      "bytes": 17486,
+      "sha256": "8ba1dcc1a02cab7ad3b892a350e08de65e14a2db89f33740df8bd9120e3e8115"
+    },
+    "WO90276_INDEX_DELTA_PART4_2026-12-14.json": {
+      "bytes": 8449,
+      "sha256": "ab65a71aebd7ebbcd91abae7d51434154a3f3f153960cf493e9250befb3ef966"
+    },
+    "WO90276_INDEX_UPDATE_2026-12-14.md": {
+      "bytes": 2114,
+      "sha256": "b5202839e8657a4fa656701812870898aa77ea02152c78b05a23f3d5bdab67e4"
+    },
+    "WO90277_23701_MR18_MR20_SHORTLIST_2026-12-14.md": {
+      "bytes": 9547,
+      "sha256": "bae7ef1bb18db3d23bdd9fe52dcf86bc7d879ad5f9ac41bc2c383f82516ecd1e"
+    },
+    "WO90277_EE310_INDEX_DELTA_2026-12-14.json": {
+      "bytes": 4612,
+      "sha256": "ded038879a165b5998e657dd505f90f5ca690733e25d6e888451afd84460c8e6"
+    },
+    "WO90277_EE310_INDEX_UPDATE_2026-12-14.md": {
+      "bytes": 1995,
+      "sha256": "1a48a952501fa5831e6ab087d9e583e1daac9b5254c748291ebd55e79eab6a25"
+    },
+    "WO90277_LOADER_REJECTION_RECONCILIATION_2026-12-14.json": {
+      "bytes": 3773,
+      "sha256": "0b5e5ab536d785de5d911c2e095a32b02a72c453adff0a22b93a9a92ab73523c"
+    },
+    "WO90277_LOADER_REJECTION_RECONCILIATION_2026-12-14.md": {
+      "bytes": 2376,
+      "sha256": "8267cc793b0076f24489a6373484cb960fe97f9d0d06d21d6df490d183391380"
+    },
+    "WO90277_LOADER_REJECTION_RECONCILIATION_V2_2026-12-14.json": {
+      "bytes": 2954,
+      "sha256": "fcb55a208147e98d19f3e9e48fd4333e867e1fc7a07a3a1c49cb575d5a686b16"
+    },
+    "WO90277_LOADER_REJECTION_RECONCILIATION_V2_2026-12-14.md": {
+      "bytes": 2619,
+      "sha256": "4f3f2e327f2b7dd4ae47993e84326bc315e04c1a34d9ced8aaef9ac9c62485fa"
+    },
+    "WO90277_LOADER_REJECTION_ROW_LEDGER_2026-12-14.tsv": {
+      "bytes": 1013289,
+      "sha256": "3d7e91a084611b868de5a41871fc0094002d286404e28909f9c9a69b61ebb4f9"
+    },
+    "WO90277_LOADER_REJECTION_ROW_LEDGER_V2_2026-12-14.tsv": {
+      "bytes": 1014315,
+      "sha256": "4f06fe99c5df543aaaa309582dcb5d2d9ba06c36ff10d59c78bae14668f8baf4"
+    },
     "XML_DOCUMENT_SOURCE_INDEPENDENCE_2026-12-02.md": {
       "bytes": 9112,
       "sha256": "6710dc779d88bf336ef2a04aca4f40ca0a44412d0ab4fbe998b5f132f64c5907"
@@ -2625,48 +2679,56 @@
       "sha256": "55538e2f4e946c796473d4821e28c1a90c728fc812f74e9a9dcfb38dfbe825f5"
     },
     "nissan_rom_family_index.json": {
-      "bytes": 55546699,
-      "sha256": "cce63ceb894743f613d7bf68a83f4b97cc7951dd1d29e5e16809510c8a53f20a"
+      "bytes": 55558777,
+      "sha256": "8dd244262435592f4240194d3cdbe364a4a793806a05bd9de0ff41db95d7d595"
     },
     "nissan_rom_family_relationships.tsv": {
-      "bytes": 19495113,
-      "sha256": "601b437e44372da9ebdce11e18704a6624de1cd6cff40b356442a5f0d0449ba5"
+      "bytes": 19521674,
+      "sha256": "aa93ea78904a8c5a97c6b82bc3f12940d84c38e3a0a5e31b6e0175877b91c7f1"
     },
     "nissan_rom_full_geometry_table_objects.tsv.gz": {
-      "bytes": 2265115,
-      "sha256": "d1fa12f0fe05bcd25e5b8c316ad2fee464fd3b948282b8cd7633e4011ea3ceb1"
+      "bytes": 2278085,
+      "sha256": "e05f305eb94450c3a3be684b8513d896a1edc0c35da49eb9c577b631e15d6941"
+    },
+    "nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.manifest.json": {
+      "bytes": 2670,
+      "sha256": "3265e56f4274ccad6185d217d7b0e4643bbf825c8efc491853653f07f32bba7e"
+    },
+    "nissan_rom_full_geometry_table_objects_calibration_snapshot_2026-12-02.tsv.gz": {
+      "bytes": 2252640,
+      "sha256": "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623"
     },
     "nissan_rom_generation_summary.tsv": {
       "bytes": 4210,
       "sha256": "66170ca71ad28f68e1393a3d1b3776ddafe721c416194fa891d99396df0e9a51"
     },
     "nissan_rom_identifier_links.tsv": {
-      "bytes": 192675,
-      "sha256": "dce40961dab057e9a11d30e6965f0910ec192e3995eee85ccdae659c89c2c68e"
+      "bytes": 192062,
+      "sha256": "6b0178967a30d52be1bf409628156e00543e03708c825a13c4ac9b75c09157a7"
     },
     "nissan_rom_image_index.tsv": {
-      "bytes": 2102336,
-      "sha256": "ec92ca12687dc8196b49f1fe10f95a84fe046d7ca8613838500bc3a236f115f3"
+      "bytes": 2097884,
+      "sha256": "310cc0f6a9bf623e0ec57ca851b622c17512e8a5062fdc347ab151559beaea70"
     },
     "nissan_rom_scan_sources.tsv": {
-      "bytes": 5614155,
-      "sha256": "a3be5c40862e73ca49bd253dbb4537fb280f68a07ccc43c2942703a319b728ea"
+      "bytes": 5605771,
+      "sha256": "52d60ce95840bbf383086d243405b0b5b9d2bbb96481e8793c00f1b6b889f22b"
     },
     "nissan_rom_structural_profiles.tsv": {
-      "bytes": 2080192,
-      "sha256": "b79f40bdde2835adb1963437e5e5ce34c9299bd1f833e9bc54fcdec30c121aaf"
+      "bytes": 2075014,
+      "sha256": "d16042a7a3b0ea9e172d6541edc407e866372f1f07e6891f83cb77534ef2520e"
     },
     "nissan_xml_table_payload_crosswalk.tsv": {
       "bytes": 6447397,
       "sha256": "c76a31190ab6830c30e173cc73b0824497a4b8580bdfaf7624ddf2cb5227f637"
     },
     "nissan_xml_table_payload_crosswalk.tsv.gz": {
-      "bytes": 25590353,
-      "sha256": "6390a5a415ff1eda54e6ee51de606cfcdb934c2fe685983c0eb2a1cae11d921e"
+      "bytes": 25765012,
+      "sha256": "982767ff187a6a9bff9c1dcd1ef30378f38e49936424a319fec03b1196b4ff38"
     },
     "run_summary.json": {
-      "bytes": 210662,
-      "sha256": "6fd0a3413829999f0607edec0e1cbee64aa9524145ff9d1a968ae925c87429c1"
+      "bytes": 211448,
+      "sha256": "e02c4b1732041b6be71a56569c9b4a00acc04f6f61d1fa1213118b38b2195f37"
     },
     "xml_document_source_independence_2026-12-02.json": {
       "bytes": 419521,
@@ -3810,26 +3872,6 @@
           "EVIDENCE/rr roms/CM30Bstock_rom.bin"
         ]
       },
-      "EVIDENCE/rr roms/E1JA01C.zip": {
-        "bytes": 689398,
-        "exists": true,
-        "git_blob_sha256": "ed7410cc32fd2300dd36658e4de86f55d747bba0",
-        "path": "EVIDENCE/rr roms/E1JA01C.zip",
-        "sha256": "c857cf56d1831be1d60dcfc7a3599abb0a184883a10772d3037da0bd5a0592e6",
-        "specimens": [
-          "EVIDENCE/rr roms/E1JA01C.zip"
-        ]
-      },
-      "EVIDENCE/rr roms/E1JB00E.zip": {
-        "bytes": 732171,
-        "exists": true,
-        "git_blob_sha256": "d0ff400469572038f6a465dcefe19805dfccf0d5",
-        "path": "EVIDENCE/rr roms/E1JB00E.zip",
-        "sha256": "9d27e27993850142129db92e13bc02ceb9ccf4de824939ea6fd400456c0e3093",
-        "specimens": [
-          "EVIDENCE/rr roms/E1JB00E.zip"
-        ]
-      },
       "EVIDENCE/rr roms/EQ870.bin.zip": {
         "bytes": 306560,
         "exists": true,
@@ -4444,16 +4486,16 @@
     "direct_dat_detailed_rows": 431,
     "ecu_fid_inventory_rows": 43,
     "exact_ecuid_to_catalogue_code_links": 17,
-    "family_relationship_edges": 62788,
+    "family_relationship_edges": 62842,
     "full_geometry_table_objects": {
-      "bytes": 2265115,
+      "bytes": 2278085,
       "compression": "gzip_mtime_0_fixed_filename",
       "ordering": "image_id,address,extent,kind,element_type,dimensions,payload_sha256",
       "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz",
-      "rows": 155559,
+      "rows": 155888,
       "schema": "nissan-rom-full-geometry-table-objects-v1",
-      "sha256": "d1fa12f0fe05bcd25e5b8c316ad2fee464fd3b948282b8cd7633e4011ea3ceb1",
-      "unique_images": 541
+      "sha256": "e05f305eb94450c3a3be684b8513d896a1edc0c35da49eb9c577b631e15d6941",
+      "unique_images": 542
     },
     "historical_mass_scan_detailed_positive_match_rows": 431,
     "historical_mass_scan_exact_file_sha_match_result_rows": 11744,
@@ -4468,9 +4510,9 @@
     "historical_mass_scan_unique_input_hashes": 13698,
     "historical_mass_scan_unmatched_file_sha_result_rows": 2922,
     "historical_mass_scan_unmatched_input_sha256_groups": 2026,
-    "identifier_links": 942,
-    "image_profile_full_geometry": 559,
-    "image_profile_summary_only": 10753,
+    "identifier_links": 939,
+    "image_profile_full_geometry": 542,
+    "image_profile_summary_only": 10750,
     "inputs": {
       "EVIDENCE/NISSAN_BASE_TABLE_SET_2026-11-27/NISSAN_BASE_TABLE_OBJECTS_2026-11-27.tsv.gz": {
         "bytes": 2373909,
@@ -4485,12 +4527,12 @@
         "sha256": "eaa5ff414069f511580e5b2caa28a5c07c59a04e72ecd6b00e81c8d5f3f4c09d"
       },
       "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/workbench/rr_roms_reference_index.json": {
-        "bytes": 55122946,
-        "sha256": "267c5957b22856702944b48dca1488cff2b4815593676280f375dd8c74436743"
+        "bytes": 55120770,
+        "sha256": "a7b19496f69b6d12388b8d7dc3103c09f096c2142a79fb52bc9ab4e2790c9623"
       },
       "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/workbench/scan_inventory.tsv": {
-        "bytes": 51850,
-        "sha256": "678f297484acb07d72db479ea2e5885a635ce00ed785578896665ddc5e26fd57"
+        "bytes": 51737,
+        "sha256": "2c3975f027ebd078133b80082b5bfe3712d6ef34759d5231710332d35297f463"
       },
       "EVIDENCE/NISSAN_ROM_ID_CROSSWALK_2026-11-27.tsv": {
         "bytes": 802808,
@@ -4516,12 +4558,12 @@
     "master_rom_code_rows": 3691,
     "master_rom_groups": 2161,
     "master_rom_ids": 3691,
-    "metadata_normalization_distinct_images": 11294,
+    "metadata_normalization_distinct_images": 11292,
     "metadata_normalization_images_with_engine_code": 856,
     "metadata_normalization_images_with_model": 856,
     "metadata_normalization_images_with_normalized_year": 819,
     "metadata_normalization_images_year_conflicting_sources": 17,
-    "metadata_normalization_images_year_missing": 10438,
+    "metadata_normalization_images_year_missing": 10436,
     "metadata_normalization_images_year_two_digit_normalized": 9,
     "metadata_normalization_images_year_unresolved": 20,
     "metadata_normalization_join_basis_counts": {
@@ -4530,10 +4572,10 @@
       "EXACT_CATALOGUE_CODE_VIA_ECU_PART_NUMBER": 771,
       "EXACT_IN_ECU_FID_INVENTORY": 46
     },
-    "metadata_normalization_relationship_edges_with_engine_code_a": 2999,
-    "metadata_normalization_relationship_edges_with_engine_code_b": 2169,
-    "metadata_normalization_relationship_edges_with_model_year_a": 772,
-    "metadata_normalization_relationship_edges_with_model_year_b": 956,
+    "metadata_normalization_relationship_edges_with_engine_code_a": 3013,
+    "metadata_normalization_relationship_edges_with_engine_code_b": 2179,
+    "metadata_normalization_relationship_edges_with_model_year_a": 778,
+    "metadata_normalization_relationship_edges_with_model_year_b": 961,
     "original_file_inventory_class_counts": {
       "7Z_PACKAGE": 80,
       "ANCILLARY_OR_UNSUPPORTED": 3442,
@@ -4546,22 +4588,22 @@
     "profile_schema": "nissan-rom-structural-profile-v1",
     "relationship_policy": "exact code-region hashes and strict address+geometry overlap can form candidate components; address-ignored shape similarity, payload reuse, same-FID and master-ROM-group links remain separate leads and never imply semantic identity",
     "scan_inventory_rows": 177,
-    "scanner_catalogue_files": 146,
+    "scanner_catalogue_files": 144,
     "schema": "nissan-rom-family-index-v1",
-    "source_scan_records": 15293,
-    "unique_decoded_images": 11312,
+    "source_scan_records": 15274,
+    "unique_decoded_images": 11292,
     "vehicle_catalog_rows": 2161,
     "xml_crosswalk_schema": "nissan-xml-table-payload-crosswalk-v1",
     "xml_table_payload_crosswalk_export": {
-      "bytes": 25590353,
+      "bytes": 25765012,
       "compression": "gzip_mtime_0_fixed_filename_level_1",
       "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_xml_table_payload_crosswalk.tsv.gz",
-      "sha256": "6390a5a415ff1eda54e6ee51de606cfcdb934c2fe685983c0eb2a1cae11d921e",
+      "sha256": "982767ff187a6a9bff9c1dcd1ef30378f38e49936424a319fec03b1196b4ff38",
       "uncompressed_tsv": true
     },
-    "xml_table_payload_crosswalk_rows": 433173,
+    "xml_table_payload_crosswalk_rows": 436550,
     "xml_table_payload_crosswalk_summary": {
-      "decoded_roms_with_fid": 140,
+      "decoded_roms_with_fid": 141,
       "docs_by_match_basis": {
         "ABSENT_XML_ECUID": 4,
         "EXACT_XML_CASEID_EQUALS_DECODED_ROM_FID": 135,
@@ -4571,74 +4613,48 @@
       "docs_linked_exact_fid": 234,
       "docs_total": 319,
       "docs_unlinked_xml_identity": 85,
-      "exact_payload_lookup_keys": 4015,
-      "exact_payload_placement_rows": 27252,
-      "full_geometry_observation_rows_indexed": 155559,
+      "exact_payload_lookup_keys": 4133,
+      "exact_payload_placement_rows": 27581,
+      "full_geometry_observation_rows_indexed": 155888,
       "linked_candidate_images": 428,
       "pinned_target_counterpart_rows": 3956,
       "rows_by_classification": {
-        "EXACT_PAYLOAD_AND_GEOMETRY_MATCH": 240607,
-        "EXACT_PAYLOAD_GEOMETRY_OR_REPRESENTATION_CONFLICT": 161540,
+        "EXACT_PAYLOAD_AND_GEOMETRY_MATCH": 242456,
+        "EXACT_PAYLOAD_GEOMETRY_OR_REPRESENTATION_CONFLICT": 162992,
         "NO_EXACT_SCAN_PAYLOAD_MATCH": 4417,
-        "SAME_ADDRESS_ONLY_WEAK": 22843,
+        "SAME_ADDRESS_ONLY_WEAK": 22919,
         "UNLINKED_XML_IDENTITY": 2976,
         "UNSUPPORTED_OR_INCOMPLETE_XML_TABLE": 790
       },
       "rows_by_extraction_disposition": {
-        "EXTRACTED": 429407,
+        "EXTRACTED": 432784,
         "MISSING_GEOMETRY_OR_ADDRESS": 22,
         "UNLINKED_XML_IDENTITY": 2976,
         "UNSUPPORTED_STORAGE_TYPE": 768
       },
-      "rows_total": 433173,
+      "rows_total": 436550,
       "schema": "nissan-xml-table-payload-crosswalk-v1",
       "table_bearing_decoded_images": 56,
       "table_bearing_docs": 155,
       "table_bearing_exact_fid_docs": 101,
       "target_identity_basis": "configured_pinned_decoded_rom_sha256",
       "xml_payload_records": 11496
-    },
-    "wo90276_additive_index_delta": {
-      "applied": true,
-      "created_utc": "2026-12-14",
-      "image_rows_added": 17,
-      "scan_source_rows_added": 18,
-      "structural_profile_rows_added": 17,
-      "identifier_links_added": 3,
-      "current_counts": {
-        "unique_decoded_images": 11311,
-        "image_profile_full_geometry": 558,
-        "source_scan_records": 15292,
-        "identifier_links": 942
-      },
-      "historical_rows_overwritten": 0,
-      "old_rows_retained": true,
-      "bb69b_reused": "ROMIMG:360244b087c0b980",
-      "bb45d_disposition": "UNSUPPORTED_HITACHI_ECM_CAN_FIXED_77_BYTE_RECORD_STREAM; NO_DECODED_IMAGE_ID",
-      "delta_path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/DAT_COPY_BUNDLE_INDEX_DELTA_2026-12-14.json",
-      "delta_blob_sha1": "f3f50cc56c277734dae1dc32570801309fcb3952",
-      "update_report_path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/WO90276_INDEX_UPDATE_2026-12-14.md",
-      "update_report_blob_sha1": "1be6e0591d37228c7f82441ba341060518f4e7b8",
-      "metadata_normalization_recomputed": false,
-      "family_json_rebuilt": false,
-      "full_geometry_table_objects_export_rebuilt": false,
-      "note": "The 2026-12-02 metadata-normalization snapshot and consolidated full-geometry object export remain unchanged. The 17 per-image detailed scan catalogues are retained under WO90276_RAW_SCANS_2026-12-14."
     }
   },
   "tool_sources": {
     "family_index": {
-      "bytes": 110758,
+      "bytes": 111130,
       "exists": true,
-      "git_blob_sha256": "f09ea91e8c3eef87e14c8f6c07212c147cdb2d0c",
+      "git_blob_sha256": "41296d7dc6541e626f2d945467c20044c5f715f1",
       "path": "/home/runner/work/EL19A-/EL19A-/tools/nissan_rom_family_index.py",
-      "sha256": "7a1f30e2180f138d252d0029d7ab66bb77b56cd7d5fc55ea62bb2daaed546df4"
+      "sha256": "538c8e04ca5c2f3a74ab2a2043405a5b17c6051b51d831528ac052e720cb198c"
     },
     "loader": {
-      "bytes": 19103,
+      "bytes": 31294,
       "exists": true,
-      "git_blob_sha256": "04b272ae3fd0a315b4d6e646cbf16f6f342eb4ac",
+      "git_blob_sha256": "88dc59c53ceff3303140e87d9345da48ef30fd40",
       "path": "/home/runner/work/EL19A-/EL19A-/tools/sh705x_rom_loader.py",
-      "sha256": "0e7a2ffe6a17af30215994ae64e6fddc1408aa550d820042db843b4ef70e8e46"
+      "sha256": "70497b9607e476e3b3d7978bc0a56468311e6336cee2607393d2ea9b34a64d4c"
     },
     "romraider_ref_index": {
       "bytes": 90156,
@@ -4655,41 +4671,18 @@
       "sha256": "f44f0e34d0a92dc82509d2c4a430d3df37f03aae1e598e37ee1af776d8ddb547"
     },
     "scanner": {
-      "bytes": 30423,
+      "bytes": 35364,
       "exists": true,
-      "git_blob_sha256": "31844d372bace61b1b5afb8f56cd681bf7d6e187",
+      "git_blob_sha256": "361026d706b647db44a00d814c7c99f621d5cd35",
       "path": "/home/runner/work/EL19A-/EL19A-/tools/sh7058_cross_rom_scanner.py",
-      "sha256": "188c9b94fff759b9d2b4e6318af777d176a006cb33e82150984ecdb921dd8566"
+      "sha256": "40d4c8ecae964a794eda958a63d7a85dddda4a0e24096c1c1f95bafb299f5b39"
     },
     "workbench": {
-      "bytes": 105264,
+      "bytes": 95530,
       "exists": true,
-      "git_blob_sha256": "b400199eeb3e9cc1a5a52a84a2a2efc0bb32f952",
+      "git_blob_sha256": "f25ef6fadcb70cb165c796909447c9ec50695114",
       "path": "/home/runner/work/EL19A-/EL19A-/tools/nissan_sh705x_workbench.py",
-      "sha256": "92812a07bb69823593932b4b85888c0a83701de6d2f74f07d2e36cd688f6e02b"
+      "sha256": "c1369f6f1a3ad3ac87fd17f6d3764270f11fa055167fafb2f732e283e2cd9d84"
     }
-  },
-  "wo90277_ee310_additive_index_delta": {
-    "applied": true,
-    "created_utc": "2026-12-14",
-    "image_id": "ROMIMG:680be19d3483c0d6",
-    "decoded_rom_sha256": "680be19d3483c0d6b338ee7c2f7f9ee176f75469a1393721c74142ab4daa110f",
-    "source_blob_sha1": "07b4b22db12339fe392cf3fb3d5f0480ab9df303",
-    "image_rows_added": 1,
-    "scan_source_rows_added": 1,
-    "structural_profile_rows_added": 1,
-    "identifier_links_added": 0,
-    "current_counts": {
-      "unique_decoded_images": 11312,
-      "image_profile_full_geometry": 559,
-      "source_scan_records": 15293,
-      "identifier_links": 942
-    },
-    "historical_rows_overwritten": 0,
-    "old_rows_retained": true,
-    "metadata_normalization_recomputed": false,
-    "family_json_rebuilt": false,
-    "full_geometry_table_objects_export_rebuilt": false,
-    "note": "One structural-only cross-ROM scan identity. CPU/FID/application fields remain unassigned; no identifier link is added."
   }
 }

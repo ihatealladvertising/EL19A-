@@ -1,0 +1,36 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "e55b17eef447c1c68da0770cf472fb2b281c18cd323a89e7400449594d6cfc95",
+    "container_size_bytes": 331936,
+    "decoded_rom_sha256": "041748cd716fe505e879426cc9a8b0c28e6e0149d20ce557921b729eeb9ee38a",
+    "decoded_rom_size_bytes": 524288,
+    "path": "EVIDENCE/rr roms/8H760.bin.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "041748cd716fe505.catalogue.json",
+      "sha256": "2dc9d754c4833ab9eab6deac54b4c848f0e49c7dcd122107a486ae30f40ad270",
+      "size_bytes": 1953
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 0,
+    "call_counts_by_kind": {},
+    "helper_count": 0,
+    "helper_counts_by_kind": {},
+    "resolved_call_count": 0,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {},
+    "unique_resolved_table_bases": 0,
+    "unresolved_call_count": 0
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}

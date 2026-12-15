@@ -1,0 +1,59 @@
+{
+  "axes": [],
+  "candidates": [],
+  "deterministic_id": "83642b30a10c8548fb6e0442dcc4b19c14ba04f74fc4f7f5cafa737a07563a01",
+  "helpers": [],
+  "implicit_grids": {},
+  "leads": [],
+  "manifest": {
+    "address_space": "rom_ea",
+    "input": {
+      "container_sha256": "8b78e3929d9fa3fc8a6f23ae8bc33a701df75ae61760d537cedde2db06290a7c",
+      "container_size_bytes": 76587,
+      "decoded_rom_sha256": "b86b9ff4ca611633043701f890208f683a36df711d798d95e613ca21b89522f5",
+      "decoded_rom_size_bytes": 2097152,
+      "path": "EVIDENCE/rr roms/14HF2A_F5FZ5TZHNR1.zip",
+      "selected_archive_member": "14HF2A_F5FZ5TZHNR1-20250712-213440.bin"
+    },
+    "layout": {
+      "calibration_end_exclusive": 131072,
+      "calibration_end_exclusive_hex": "0x20000",
+      "calibration_start": 16384,
+      "calibration_start_hex": "0x04000",
+      "code_start": 131072,
+      "code_start_hex": "0x20000",
+      "inference_method": "infer_layout_heuristic"
+    },
+    "optional_indices": {},
+    "processor_profile": "SH7058",
+    "scanner_schema": "sh7058-cross-rom-scan-v1",
+    "summary": {
+      "call_count": 0,
+      "call_counts_by_kind": {},
+      "helper_count": 0,
+      "helper_counts_by_kind": {},
+      "resolved_call_count": 0,
+      "resolved_calls_with_unverified_extent": 0,
+      "tables_with_geometry_conflicts": 0,
+      "transfer_counts_by_form": {},
+      "unique_resolved_table_bases": 0,
+      "unresolved_call_count": 0
+    },
+    "tool": {
+      "command_line": [
+        "tools/run_nissan_rom_family_index.py",
+        "--scan-dir",
+        "EVIDENCE/rr roms",
+        "--out-dir",
+        "EVIDENCE/NISSAN_ROM_FAMILY_INDEX"
+      ],
+      "name": "sh7058_cross_rom_scanner.py",
+      "python_version": "3.11.18",
+      "source_sha256": "40d4c8ecae964a794eda958a63d7a85dddda4a0e24096c1c1f95bafb299f5b39"
+    }
+  },
+  "observations": [],
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "schema": "sh705x-per-address-catalogue-v1",
+  "source_reconciliation": null
+}

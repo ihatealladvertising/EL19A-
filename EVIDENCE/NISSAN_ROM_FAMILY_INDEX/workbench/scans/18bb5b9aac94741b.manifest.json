@@ -1,0 +1,48 @@
+{
+  "exit_status": 0,
+  "input": {
+    "container_sha256": "3a45970cf143a327684f58fdf82ea5c7d14b7ee9f1ea60811995db2bc8cb76b7",
+    "container_size_bytes": 593799,
+    "decoded_rom_sha256": "18bb5b9aac94741b380da08c26e854b6b49ac853aeea2f0c28a358836659d6f1",
+    "decoded_rom_size_bytes": 1048576,
+    "path": "EVIDENCE/rr roms/Nissan GTR R351JF51A 8SMF9TDE Original.zip"
+  },
+  "output_schema_version": "sh705x-datamodel-v1.0.0",
+  "outputs": [
+    {
+      "exists": true,
+      "path": "18bb5b9aac94741b.catalogue.json",
+      "sha256": "204b93ae5beba016190016bdb0701aea06ccbd1fe0c9538e2831c50085df551e",
+      "size_bytes": 4556538
+    }
+  ],
+  "schema": "sh705x-run-manifest-v1",
+  "summary": {
+    "call_count": 501,
+    "call_counts_by_kind": {
+      "2D_AXIS": 223,
+      "2D_IMPL": 186,
+      "3D_AXIS": 89,
+      "3D_IMPL": 3
+    },
+    "helper_count": 37,
+    "helper_counts_by_kind": {
+      "2D_AXIS": 9,
+      "2D_IMPL": 9,
+      "3D_AXIS": 17,
+      "3D_IMPL": 2
+    },
+    "resolved_call_count": 482,
+    "resolved_calls_with_unverified_extent": 0,
+    "tables_with_geometry_conflicts": 0,
+    "transfer_counts_by_form": {
+      "indirect_jsr": 501
+    },
+    "unique_resolved_table_bases": 381,
+    "unresolved_call_count": 19
+  },
+  "tool": {
+    "name": "nissan_sh705x_workbench.py",
+    "source_path": "tools/nissan_sh705x_workbench.py"
+  }
+}
