@@ -1,0 +1,61 @@
+{
+  "wo_id": "WO90311",
+  "phase": "A",
+  "status": "PARTIAL_BLOCKED",
+  "timestamp": "2026-12-15T02:55:00Z",
+  "target_rom": {
+    "path": "C:\\EL19A-\\versa_f501.bin",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "md5": "46991697c502052752a2cabcb84c9e27",
+    "size_bytes": 1048576,
+    "verified": true
+  },
+  "v22_xml": {
+    "expected_path": "CALIBRATIONS/EL19A_SH7058_tunable_v22.xml",
+    "found": false,
+    "searched_paths": [
+      "C:\\EL19A-\\CALIBRATIONS\\EL19A_SH7058_tunable_v22.xml",
+      "C:\\EL19A-\\out\\EL19A_SH7058_tunable_v22.xml",
+      "C:\\EL19A-\\EVIDENCE\\EL19A_SH7058_tunable_v22.xml"
+    ],
+    "sha256": null,
+    "size_bytes": null
+  },
+  "v22_manifest": {
+    "expected_path": "CALIBRATIONS/EL19A_SH7058_tunable_v22_manifest.md",
+    "found": false,
+    "searched_paths": [
+      "C:\\EL19A-\\CALIBRATIONS\\*manifest*"
+    ]
+  },
+  "v22_reader_source": {
+    "found": false,
+    "searched_paths": [
+      "C:\\EL19A-\\CALIBRATIONS\\*reader*",
+      "C:\\EL19A-\\EVIDENCE\\*reader*"
+    ]
+  },
+  "available_xml_files": [
+    {
+      "name": "EL19A_release1_conservative.xml",
+      "path": "C:\\EL19A-\\CALIBRATIONS\\EL19A_release1_conservative.xml",
+      "tables": 254,
+      "note": "Release 1 successor, NOT V22"
+    },
+    {
+      "name": "EL19A_best_guess_provisional_full_definition.xml",
+      "path": "C:\\EL19A-\\CALIBRATIONS\\EL19A_best_guess_provisional_full_definition.xml",
+      "tables": 549,
+      "note": "Selected baseline for Release 1 build"
+    },
+    {
+      "name": "EL19A_WO65325_provisional_tiered_v1.xml",
+      "path": "C:\\EL19A-\\CALIBRATIONS\\EL19A_WO65325_provisional_tiered_v1.xml",
+      "tables": "unknown",
+      "note": "Provisional tiered v1"
+    }
+  ],
+  "blocked_phases": ["B", "C", "D", "E"],
+  "blocked_reason": "Actual V22 XML (EL19A_SH7058_tunable_v22.xml) and companion manifest/reader-source files not present in workspace. WO90311 stop rules 1 and 3 prohibit substitution of Release 1 or any other XML.",
+  "next_action": "Locate actual V22 release artifacts in project release storage and make available to workspace."
+}
