@@ -259,3 +259,65 @@ It records four context groups without merging ECU identities:
 4. VK56DE Armada/QX56 catalogue branches: ZC020/ZC060 versus ZC070/ZC065 remain distinct; ZC070 is QX56-supported, not Armada-confirmed.
 
 This is application and family context only. It does not establish ECU interchangeability, firmware equivalence, calibration transfer, or EL19A target semantics. All donor evidence remains `is_target_proof=false`; no ROM, LST, A2L source, calibration image, or EL19A XML was modified.
+
+
+## 9. Five-source comparative layer — 2026-12-15
+
+The existing Juke and V6 source-local inventories are now incorporated into the V4Y713 comparison outputs. This closes the five-source comparison integration step without repeating Juke ROM extraction, V6 calibration inventory, or either M4R export.
+
+### Source inventory coverage
+
+| Logical source | Source-local coverage reused | Comparison boundary |
+|---|---|---|
+| M4R-746 | Part of the 32,063-record combined M4R relational export; source-local axes, conversions, MEASUREMENT links, FUNCTION edges and target joins | Cross-architecture functional donor; correlated with M4R-712 |
+| M4R-712 | Same combined relational export; 5,601 CHARACTERISTIC, 8,981 MEASUREMENT and 257 AXIS_PTS declarations in its own source | Related M4R variant, not an independent vote |
+| JUKE-RFCC | 20,041 parsed symbols (7,260 CHARACTERISTIC, 12,365 MEASUREMENT, 416 AXIS_PTS); existing 6,748-row scalar/axis inventory and 7,676-row payload inventory | SH7058RFCC donor; calibration payload inventory reused |
+| V6-RFCC | 21,635 source-local A2L symbol nodes, 564 AXIS_DESCR, 849 COMPU_METHOD, 366 FUNCTION and eight indexed RECORD_LAYOUT declarations | SH7058RFCC donor; own companion HEX association retained; no EL19A pairing |
+| V4Y713-FCC | 21,718 parsed symbols (4,995 CHARACTERISTIC, 16,572 MEASUREMENT, 151 AXIS_PTS), 542 axis descriptors, 853 COMPU_METHOD and 360 FUNCTION | SH7058FCC donor; calibration and target pairing remain UNPAIRED |
+
+The Juke payload inventory records 7,676 complete-extent rows. Its separate scalar/axis export contains 6,748 rows: 6,332 VALUE rows and 416 AXIS_PTS rows. These are inventory denominators, not replacements for the full Juke A2L declaration census.
+
+### Exact-name and declaration-level comparisons
+
+| Pair | Shared CHARACTERISTIC names | Shared MEASUREMENT names | Additional measured overlap |
+|---|---:|---:|---|
+| V4Y713 / V6 | 4,392 | 16,201 | 148 shared AXIS_PTS names; 325 shared FUNCTION names |
+| V4Y713 / Juke | 2,815 | 6,628 | — |
+| V6 / Juke | 2,541 | 6,737 | — |
+| M4R-746 / M4R-712 | 5,475 | 8,810 | Correlated variants |
+| V4Y713 / either M4R | 0 | 0 | No exact symbol-name bridge |
+| Juke / either M4R | 0 | 0 | No exact symbol-name bridge |
+
+For V4Y713/V6, normalized COMPU_METHOD signatures were compared by coefficient tuple, unit and conversion type (not by COMPU_METHOD identifier): 787 signatures are shared from 790 distinct V6 signatures and 795 distinct V4Y713 signatures. This is conversion-structure overlap only; it does not erase FCC/RFCC partitioning or establish firmware/calibration equivalence.
+
+### Exact physical fixed-axis crosswalks
+
+The generated V4Y713 manifest and compressed crosswalk outputs record:
+
+| V4Y713 comparison source | Exact vector/unit/point-count pair rows | V4Y713 characteristics represented | Donor fixed-axis descriptors |
+|---|---:|---:|---:|
+| V6-RFCC | 5,266 | 315 | 336 |
+| JUKE-RFCC | 5,651 | 277 | 402 |
+| M4R-746 / M4R-712 combined correlated corpus | 20 | 8 | 574 axis-catalogue rows searched |
+
+These are pair rows, not independent confirmations or counts of distinct calibrations. Repeated donor vectors can match multiple V4Y713 characteristics. The matches establish only exact physical-vector, unit and point-count correspondence. They do not establish characteristic function, storage identity, calibration equivalence or EL19A meaning.
+
+V4Y713 has 327 FIX_AXIS descriptors, all decoded with point-count agreement and supported inverse affine RAT_FUNC conversion; 56 are RPM axes and 98 are coolant-temperature axes. Its 215 COM_AXIS descriptors resolve to declared AXIS_PTS symbols, but no matching V4Y713 calibration image is available to extract those external axis payloads.
+
+### RECORD_LAYOUT parser boundary retained
+
+- V4Y713: eight raw RECORD_LAYOUT declarations; seven indexed. `REC_AXIS_UWORD` remains raw-retained and unindexed in this source-local canonical parse.
+- V6: eight declarations are indexed by the V6 source-local adapter, including `REC_AXIS_UWORD`.
+- Juke: the existing scalar/axis inventory contains 224 rows using `REC_AXIS_UWORD`; this does not by itself assert a canonical graph-index result.
+
+The V6 adapter's successful local handling is a concrete implementation reference for the remaining V4Y713 parser-gap work. The shared canonical parser and unrelated source outputs were not modified in this comparison step.
+
+### Pairing and promotion safeguards
+
+- V6 A2L/HEX pairing remains its own donor-image association; V6-to-EL19A remains UNPAIRED.
+- Juke remains its own RFCC donor source.
+- V4Y713 remains SH7058FCC, version 7V4Y9VE9, with no matching calibration image and no EL19A pairing.
+- M4R-746/-712 remain one correlated cross-architecture functional-reference group.
+- All comparison rows remain donor evidence with `is_target_proof=false`. No EL19A XML, symbol, unit, scaling, axis or semantic promotion occurred.
+
+**Disposition:** the five-source comparative-layer integration is complete. The `REC_AXIS_UWORD` parser gap and target-side validation of the 74-address V4Y713 transitive shortlist remain open.
