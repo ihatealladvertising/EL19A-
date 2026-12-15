@@ -74,16 +74,16 @@ def inverse_rat_func(method: dict | None) -> dict | None:
 
 
 def enrich_fixed_axis_descriptors(raw: bytes, symbols: list[dict], compu_methods: dict) -> list[dict]:
-    """Decode inline FIX_AXIS_PAR_DIST/PAR/PAR_LIST vectors missed by the shared parser."""
+    """Decode inline fixed-axis vectors and apply the inverse affine RAT_FUNC when supported."""
     text = raw.decode("cp932", errors="replace")
     chars = list(_iter_a2l_blocks(text, "CHARACTERISTIC"))
     by_index = {}
     for symbol in symbols:
         if symbol.get("record_kind") != "CHARACTERISTIC":
             continue
-        m = re.search(r":CHARACTERISTIC:(\d+):", str(symbol.get("symbol_id", "")))
-        if m:
-            by_index[int(m.group(1))] = symbol
+        match = re.search(r":CHARACTERISTIC:(\d+):", str(symbol.get("symbol_id", "")))
+        if match:
+            by_index[int(match.group(1))] = symbol
     catalogue = []
     number = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
     for char_index, block in enumerate(chars):
@@ -97,25 +97,32 @@ def enrich_fixed_axis_descriptors(raw: bytes, symbols: list[dict], compu_methods
                 continue
             axis = axes[axis_index]
             mode, params, values = None, [], []
-            m = re.search(r"\bFIX_AXIS_PAR_DIST\s+(" + number + r")\s+(" + number + r")\s+(\d+)", axis_block)
-            if m:
+            match = re.search(r"\bFIX_AXIS_PAR_DIST\s+(" + number + r")\s+(" + number + r")\s+(\d+)", axis_block)
+            if match:
                 mode = "FIX_AXIS_PAR_DIST"
-                params = [m.group(1), m.group(2), m.group(3)]
-                start, step, count = map(float, params)
-                values = [format(start + i * step, ".12g") for i in range(int(count))]
+                params = [match.group(1), match.group(2), match.group(3)]
+                start_value, step, count = map(float, params)
+                values = [format(start_value + i * step, ".12g") for i in range(int(count))]
             else:
-                m = re.search(r"\bFIX_AXIS_PAR\s+(" + number + r")\s+(" + number + r")\s+(\d+)", axis_block)
-                if m:
+                match = re.search(r"\bFIX_AXIS_PAR\s+(" + number + r")\s+(" + number + r")\s+(\d+)", axis_block)
+                if match:
                     mode = "FIX_AXIS_PAR"
-                    params = [m.group(1), m.group(2), m.group(3)]
-                    start, step, count = map(float, params)
-                    values = [format(start + i * step, ".12g") for i in range(int(count))]
+                    params = [match.group(1), match.group(2), match.group(3)]
+                    start_value, step, count = map(float, params)
+                    values = [format(start_value + i * step, ".12g") for i in range(int(count))]
                 else:
-                    m = re.search(r"\bFIX_AXIS_PAR_LIST\s+((?:" + number + r"\s*)+)", axis_block)
-                    if m:
+                    match = re.search(r"\bFIX_AXIS_PAR_LIST\s+((?:" + number + r"\s*)+)", axis_block)
+                    if match:
                         mode = "FIX_AXIS_PAR_LIST"
-                        values = re.findall(number, m.group(1))
+                        values = re.findall(number, match.group(1))
                         params = list(values)
+
+            method = compu_methods.get(axis.get("compu_method") or "")
+            inverse = inverse_rat_func(method)
+            physical_values = None
+            if values and inverse and inverse.get("raw_to_physical_formula"):
+                physical_values = [float(value) * inverse["scale"] + inverse["offset"] for value in values]
+
             if mode:
                 axis["fixed_axis_mode"] = mode
                 axis["fixed_axis_parameters_raw"] = params
@@ -124,7 +131,10 @@ def enrich_fixed_axis_descriptors(raw: bytes, symbols: list[dict], compu_methods
                 axis["fixed_axis_count_matches_max_points"] = (
                     len(values) == axis.get("max_points") if axis.get("max_points") is not None else None
                 )
-                axis["fixed_axis_values_semantics"] = "A2L_FIXED_AXIS_INTERNAL_VALUES; INVERTED_RAT_FUNC_APPLIED_WHEN_AFFINE"\n                axis["fixed_axis_physical_values"] = physical_values\n                axis["fixed_axis_conversion"] = inverse
+                axis["fixed_axis_values_semantics"] = "A2L_FIXED_AXIS_INTERNAL_VALUES; INVERSE_AFFINE_RAT_FUNC_APPLIED_WHEN_SUPPORTED"
+                axis["fixed_axis_physical_values"] = physical_values
+                axis["fixed_axis_conversion"] = inverse
+
             catalogue.append({
                 "characteristic_name": symbol.get("name"),
                 "characteristic_address": symbol.get("address_hex"),
@@ -138,12 +148,16 @@ def enrich_fixed_axis_descriptors(raw: bytes, symbols: list[dict], compu_methods
                 "fixed_axis_mode": mode or "",
                 "fixed_axis_parameters_raw": json.dumps(params),
                 "fixed_axis_raw_values": json.dumps(values),
+                "fixed_axis_physical_values": json.dumps(physical_values) if physical_values is not None else "",
+                "raw_to_physical_formula": (inverse or {}).get("raw_to_physical_formula") or "",
+                "raw_to_physical_scale": (inverse or {}).get("scale"),
+                "raw_to_physical_offset": (inverse or {}).get("offset"),
+                "conversion_unit": (inverse or {}).get("unit") or axis.get("unit") or "",
                 "fixed_axis_value_count": len(values),
                 "fixed_axis_count_matches_max_points": axis.get("fixed_axis_count_matches_max_points"),
                 "is_target_proof": False,
             })
     return catalogue
-
 
 
 
