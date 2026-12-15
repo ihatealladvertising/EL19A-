@@ -911,7 +911,7 @@ def run_sweep(
     if direct_scan_res is not None:
         direct_json = out_dir / "EL19A_DIRECT_ROM_READ_DISCOVERY_V1.json"
         direct_json.write_text(
-            json.dumps(direct_scan_res, indent=2, sort_keys=True) + "\\n",
+            json.dumps(direct_scan_res, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
 
