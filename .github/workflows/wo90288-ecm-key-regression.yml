@@ -1,0 +1,39 @@
+name: WO90288 ECM-CAN key regression
+
+on:
+  push:
+    branches:
+      - wo90288-ecm-key-regression
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout isolated regression branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Confirm production loader is unchanged
+        run: |
+          git diff --exit-code -- tools/sh705x_rom_loader.py
+          sha256sum tools/sh705x_rom_loader.py
+      - name: Run baseline-versus-in-memory-patch regression
+        env:
+          WO90288_OUTPUT_DIR: ${{ runner.temp }}/wo90288-regression
+        run: |
+          mkdir -p "$WO90288_OUTPUT_DIR"
+          python tools/validate_wo90288_ecm_key_regression.py
+      - name: Upload regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wo90288-ecm-key-regression
+          path: ${{ runner.temp }}/wo90288-regression/
+          if-no-files-found: warn
