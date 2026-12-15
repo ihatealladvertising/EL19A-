@@ -1,0 +1,10 @@
+pc_hex	opcode	operation	address_effect	classification
+0x2A590	0x9B25	MOV.W @(PC),R11	R11=0xFFFFBBAD	literal load
+0x2A592	0x6D03	MOV R0,R13	R13=R0	register copy
+0x2A594	0x60B0	MOV.B @R11,R0	R0=BYTE[0xFFFFBBAD]	direct read
+0x2A596	0xC920	AND #0x20,R0	isolate bit5	bit test
+0x2A598	0x2008	TST R0,R0	T=1 if bit5 clear	condition
+0x2A59A	0x8D03	BT/S 0x2A5A4	branch if bit5 clear; delay slot 0x2A59C	control flow
+0x2A59E	0xE2B2	MOV #0xB2,R2	R2=0xB2 on bit5-set path	conditional value
+0x2A5A0	0x602C	EXTU.B R2,R0	R0=0xB2 on bit5-set path	conditional value
+0x2A5A8	0x8B05	MOV.B R0,@(5,R11)	BYTE[0xFFFFBBB2]=0 or 0xB2	confirmed adjacent write
