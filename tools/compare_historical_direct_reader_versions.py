@@ -77,12 +77,30 @@ def main(argv=None) -> int:
                 )
                 candidates = result.get("candidates", [])
                 bases = [c.get("object_base") for c in candidates if isinstance(c.get("object_base"), int)]
+                candidate_ids = [
+                    str(candidate.get("candidate_id") or (
+                        f"{candidate.get('object_base')}:{candidate.get('element_width_bytes')}:{candidate.get('discovery_class')}"
+                    ))
+                    for candidate in candidates
+                ]
                 row.update({
                     "source_sha256": sha256(source),
                     "candidate_rows": len(candidates),
                     "unique_object_bases": len(set(bases)),
                     "duplicate_base_rows": len(bases) - len(set(bases)),
                     "class_counts": dict(sorted(collections.Counter(c.get("discovery_class", "") for c in candidates).items())),
+                    "candidate_ids": sorted(candidate_ids),
+                    "candidate_details": [
+                        {
+                            "candidate_id": str(candidate.get("candidate_id") or ""),
+                            "object_base": candidate.get("object_base"),
+                            "element_width_bytes": candidate.get("element_width_bytes"),
+                            "discovery_class": candidate.get("discovery_class"),
+                            "reader_sites": candidate.get("reader_sites"),
+                            "observed_offsets": candidate.get("observed_offsets"),
+                        }
+                        for candidate in candidates
+                    ],
                     "coverage": result.get("coverage", {}),
                     "error": None,
                 })
@@ -90,6 +108,20 @@ def main(argv=None) -> int:
                 row.update({"error": f"{type(exc).__name__}: {exc}"})
             results.append(row)
 
+    current_ids = sorted(
+        str(candidate.get("candidate_id") or (
+            f"{candidate.get('object_base')}:{candidate.get('element_width_bytes')}:{candidate.get('discovery_class')}"
+        ))
+        for candidate in current_candidates
+    )
+    current_id_set = set(current_ids)
+    for historical in results:
+        if historical.get("error"):
+            continue
+        historical_ids = set(historical.get("candidate_ids", []))
+        historical["candidate_id_overlap_with_current"] = len(current_id_set & historical_ids)
+        historical["current_only_candidate_ids"] = sorted(current_id_set - historical_ids)
+        historical["historical_only_candidate_ids"] = sorted(historical_ids - current_id_set)
     report = {
         "schema": "el19a-historical-direct-reader-count-comparison-v1",
         "target_rom": {"path": str(args.rom), "size_bytes": len(rom), "sha256": sha256(rom)},
@@ -98,6 +130,7 @@ def main(argv=None) -> int:
             "candidate_rows": len(current_candidates),
             "unique_object_bases": len(set(current_bases)),
             "duplicate_base_rows": len(current_bases) - len(set(current_bases)),
+            "candidate_ids": current_ids,
             "coverage": current.get("coverage", {}),
         },
         "historical_wo90296_objective_count": 2066,
