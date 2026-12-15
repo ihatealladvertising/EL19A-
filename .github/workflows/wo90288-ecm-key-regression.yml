@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - wo90288-ecm-key-regression
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
