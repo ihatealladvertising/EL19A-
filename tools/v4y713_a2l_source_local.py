@@ -372,7 +372,7 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, m4r_axis_path: Path
             return "celsius"
         if u in ("rpm", "r/min"):
             return "rpm"
-        return re.sub(r"\\s+", "", u)
+        return u.replace(" ", "")
     exact_axis_rows = []
     fixed_with_values = [x for x in axis_catalogue if x.get("axis_attribute") == "FIX_AXIS" and x.get("fixed_axis_physical_values")]
     for vaxis in fixed_with_values:
