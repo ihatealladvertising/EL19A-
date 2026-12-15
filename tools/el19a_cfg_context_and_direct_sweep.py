@@ -714,9 +714,17 @@ def reconcile_v22_direct_surfaces(
             if isinstance(base, int):
                 direct_cands_by_base[base] = cand
         for obs in direct_scan_result.get("observations", []):
-            ev = obs.get("event") or {}
-            ea = ev.get("effective_data_ea")
-            pc = ev.get("instruction_pc")
+            # Resolved observations carry effective_ea/reader_pc at top level.
+            # Unresolved observations carry only an event payload; do not turn
+            # those unproven effective addresses into direct-read matches.
+            if obs.get("discovery_class") == "DIRECT_ROM_READ_UNRESOLVED":
+                continue
+            if obs.get("pointer_provenance_status") != "ROM_POINTER_REGISTER_ORIGIN_PRESENT":
+                continue
+            if obs.get("target_read_instruction_observed") is not True:
+                continue
+            ea = obs.get("effective_ea")
+            pc = obs.get("reader_pc")
             if isinstance(ea, int) and isinstance(pc, int):
                 direct_ea_reads[ea].append(pc)
 
@@ -899,6 +907,14 @@ def run_sweep(
         w.writeheader()
         w.writerows(call_rows)
 
+    direct_json = None
+    if direct_scan_res is not None:
+        direct_json = out_dir / "EL19A_DIRECT_ROM_READ_DISCOVERY_V1.json"
+        direct_json.write_text(
+            json.dumps(direct_scan_res, indent=2, sort_keys=True) + "\\n",
+            encoding="utf-8",
+        )
+
     dp_tsv = out_dir / "EL19A_DIRECT_READER_AND_PERIPHERAL_SWEEP_V1.tsv"
     all_dp = direct_rows + periph_rows
     with dp_tsv.open("w", encoding="utf-8", newline="") as f:
@@ -985,11 +1001,13 @@ def run_sweep(
         "## 2. Direct-ROM-Reader & V22 Non-Helper Reconciliation",
         f"- **Full `sh705x_direct` CFG scan executed:** `{include_direct_reads}`"
         + (
-            f" (`{direct_cov.get('candidate_count', 0)}` direct candidates, "
-            f"`{direct_cov.get('resolved_observation_count', 0)}` resolved / "
-            f"`{direct_cov.get('unresolved_observation_count', 0)}` unresolved observations across "
-            f"`{direct_cov.get('routine_scanned_count', 0)}` routines, "
-            f"`{direct_cov.get('routine_omitted_by_budget', 0)}` omitted)."
+            f" (`{direct_cov.get('direct_rom_read_candidate_count', 0)}` direct candidates, "
+            f"`{direct_cov.get('direct_rom_read_observation_count', 0)}` resolved read observations, "
+            f"`{direct_cov.get('unresolved_base_or_provenance_count', 0)}` unresolved base/provenance events, "
+            f"`{direct_cov.get('literal_pointer_seed_count', 0)}` pointer seeds, "
+            f"`{direct_cov.get('routine_scanned_count', 0)}` routines scanned, "
+            f"`{direct_cov.get('routine_omitted_by_budget', 0)}` omitted). "
+            f"Raw provider output: `{direct_json.name if direct_json else 'not emitted'}`."
             if include_direct_reads else ""
         ),
         f"- **V22 1D scalars matched via direct/displaced ROM reads:** **`{scalar_matched} / {len(scalar_rows)}`** (`{100.0 * scalar_matched / max(1, len(scalar_rows)):.1f}%`).",
@@ -1021,7 +1039,13 @@ def run_sweep(
         "nonhelper_2d3d_matched": nonhelper_2d3d_matched,
         "nonhelper_2d3d_total": len(nonhelper_2d3d),
         "peripheral_register_count": len(periph_rows),
-        "direct_candidate_count": direct_cov.get("candidate_count") if direct_scan_res else None,
+        "direct_candidate_count": direct_cov.get("direct_rom_read_candidate_count") if direct_scan_res else None,
+        "direct_observation_count": direct_cov.get("direct_rom_read_observation_count") if direct_scan_res else None,
+        "direct_unresolved_base_or_provenance_count": direct_cov.get("unresolved_base_or_provenance_count") if direct_scan_res else None,
+        "direct_pointer_seed_count": direct_cov.get("literal_pointer_seed_count") if direct_scan_res else None,
+        "direct_routine_candidate_count": direct_cov.get("routine_candidate_count") if direct_scan_res else None,
+        "direct_routine_scanned_count": direct_cov.get("routine_scanned_count") if direct_scan_res else None,
+        "direct_scan_json_sha256": sha256_file(direct_json) if direct_json else None,
         "ctx_tsv_sha256": sha256_file(ctx_tsv),
         "dp_tsv_sha256": sha256_file(dp_tsv),
         "md_sha256": sha256_file(md_path),
