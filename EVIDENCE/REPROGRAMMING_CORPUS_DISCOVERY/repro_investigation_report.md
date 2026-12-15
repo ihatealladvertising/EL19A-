@@ -175,3 +175,41 @@ Scratch intermediates (`phase345_token_counts.json`, `phase345_identity_hit_reco
 - Next: (1) independent CF48D XML↔binary overlay on `REF-001` using the committed scan TSVs (§6 anchors); (2) obtain the CF48D `23710-*` part number from an external Nissan catalogue/EPC source, then resolve `23710-<suffix>.dat` by J4/J1; (3) if a candidate DAT surfaces, decode under J1/J2 and require hash + FID + internal-ID + std-checksum agreement before declaring identity; (4) resolve the `6GIZ7N4` FID collision provenance in `EVIDENCE/rr roms/`; (5) determine the XML alt-checksum algorithm from a second SH7058 sample with known-good alt values.
 
 **WO90288 remains OPEN.**
+
+
+## 8. Follow-up — reconcile DAT basename/container-SHA ambiguity (2026-12-15)
+
+**Disposition: all 49 distinct DAT basenames resolved by metadata joins; no new decoding performed.** This follow-up addresses only the 36 `conflicting_container_sha_for_basename_in_historical_index` rows and 29 `ambiguous_basename_multiple_inventory_paths` rows in the original unresolved register. The original `repro_unresolved_references.tsv` is preserved unchanged; this section and the separate reconciliation TSV provide the resolution overlay.
+
+### Method and results
+
+The join used the existing full-corpus file inventory and `nissan_rom_scan_sources.tsv`:
+
+1. Match each unresolved basename case-insensitively to inventory `rel_path` basename and historical scan `filename`.
+2. Normalize the optional leading `dat:` namespace prefix in `container_sha256`; do not alter the hexadecimal digest.
+3. Require exactly one normalized historical container SHA-256 and exactly one inventory SHA-256, with exact equality.
+4. For multiple inventory paths, require all path records to carry the same SHA-256 and byte size.
+
+| Original unresolved flag | Count | Resolution |
+|---|---:|---|
+| Conflicting historical container SHA | 36 | All 36 reduce to one digest after removing the optional `dat:` prefix; each equals the inventory SHA-256. No genuine two-image conflict remains. |
+| Multiple inventory paths | 29 | All 29 have two path records with identical SHA-256 and byte size; these are duplicate content identities with preserved path provenance. |
+| Both flags | 16 | Counted in both categories above, but only once in the unique basename total. |
+| **Distinct basenames** | **49** | **49/49 resolved; zero mismatches or unresolved cases in this bounded set.** |
+
+Resolution classes in the new 49-row TSV: 20 prefix-normalization only; 13 duplicate-path identity only; 16 both conditions. Forty-two subjects already have decoded-image SHA-256 values in the historical scan source; seven have existing loader-rejection dispositions. These records were reused as-is. **No DAT was decoded again.**
+
+### Reproducible examples
+
+- `237101FB1D.DAT`: inventory SHA-256 `0ec7218cebf83d4a5377ffdf799ff19019ea0073df4bb5337e34b901dbedf260`. The `direct_dat_431` row stores `dat:0ec721...`; the `historical_mass_scan` row stores `0ec721...`. After namespace normalization, both equal the inventory digest. Existing decoded image SHA-256 is `017ce6492800fa39c043fb98045e4e0fb24ba437845f0435b9bbc29c33d88dc0`.
+- `237108W94B.dat`: inventory contains both `237108W94B.dat` and `EVIDENCE\\237108W94B.dat`, each 540,947 bytes and SHA-256 `906e7465d949d8480eaf19d2dafdf6a4d5e756abcb5572e3585fb9c0eb62ff9e`. These are two recorded paths for identical bytes, not competing content. Existing decoded image SHA-256 is `5783e52caf76fb89739034338efa9a75b9f6ce2ddaf820fe747ab1195e25de88`.
+
+The seven historical loader rejections remain explicit and untouched: `310364EM1C.dat`, `310364EP1B.dat`, `8201032726.dat`, `D9_BR60B.dat`, `D9_BR61B.dat`, `D9_JD08B.dat`, and `D9_JD09C.dat`. The existing scan records classify the six 310364/D9 files as TCM or transmission-side content and 8201032726 as a partial KWP calibration; none was reinterpreted as an SH705x ECU ROM.
+
+### Published outputs
+
+- `repro_dat_identity_reconciliation.tsv` — 49 rows, preserving unresolved IDs/types, all inventory paths and record IDs, inventory SHA/size, historical SHA forms, decoded-image hashes, scan statuses, and disposition.
+- `scratch/resolve_dat_identity_reconciliation.py` — deterministic metadata-only regeneration script; it asserts exactly 49 rows and refuses to pass any non-matching case.
+- `repro_manifest.json` — follow-up reconciliation inputs, method, counts, output and script Git blob identities recorded under `follow_up_reconciliation`.
+
+**Scope boundary:** this resolves basename/container-hash bookkeeping only. It does not start the separate 19 EPC/catalogue lookups, acquire loader/reset evidence, change any prior decode or scan result, or alter the CF48D negative finding. No ROM, DAT, LST, A2L, XML, calibration data, or family-index source was modified.
