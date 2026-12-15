@@ -1,0 +1,106 @@
+{
+  "compatibility": {
+    "JUKE-RFCC": {
+      "compatible_with_V4Y713": false,
+      "processor": "SH7058RFCC",
+      "role": "Nissan-native RFCC reference"
+    },
+    "M4R-712": {
+      "role": "correlated MR20DE-family cross-architecture functional donor",
+      "sh705x_compatible": false
+    },
+    "M4R-746": {
+      "role": "MR20DE-family cross-architecture functional donor",
+      "sh705x_compatible": false
+    },
+    "V4Y713-FCC": {
+      "processor": "SH7058FCC",
+      "role": "new Nissan sibling donor"
+    },
+    "V6-RFCC": {
+      "compatible_with_V4Y713": false,
+      "processor": "SH7058RFCC",
+      "role": "Nissan-native RFCC reference"
+    }
+  },
+  "counts": {
+    "axis_descriptors_total": 542,
+    "characteristic_axis_edges": 542,
+    "characteristic_axis_refs_resolved": 215,
+    "compu_methods": 853,
+    "compu_tables": 0,
+    "duplicate_addresses": 1416,
+    "fixed_axis_descriptors": 327,
+    "fixed_axis_vectors_decoded": 327,
+    "fixed_axis_vectors_point_count_mismatch": 0,
+    "functions": 360,
+    "groups": 0,
+    "m4r_description_candidates": 7026,
+    "m4r_exact_kind_name_matches": 0,
+    "m4r_symbols_compared": 32063,
+    "m4r_target_join_rows_reused": 11207,
+    "parser_symbols": 21718,
+    "record_layout_declarations_raw": 8,
+    "record_layout_duplicate_names": {},
+    "record_layout_raw_names_not_indexed": [
+      "REC_AXIS_UWORD"
+    ],
+    "record_layout_unique_names": 7,
+    "symbols_by_kind": {
+      "AXIS_PTS": 151,
+      "CHARACTERISTIC": 4995,
+      "MEASUREMENT": 16572
+    },
+    "transitive_bridge_el19a_addresses": 74,
+    "transitive_bridge_similarity_floor": 0.85,
+    "transitive_bridge_v4y713_symbols": 6,
+    "transitive_m4r_el19a_bridge_rows": 478
+  },
+  "interpretation_boundary": {
+    "description_matches_are_candidates_only": true,
+    "evidence_class": "donor",
+    "is_target_proof": false,
+    "no_matching_V4Y713_calibration_image_supplied": true,
+    "no_semantic_or_calibration_transfer_authorized": true
+  },
+  "outputs": {
+    "v4y713_a2l_relational_v1.jsonl.gz": {
+      "bytes": 821653,
+      "sha256": "bca02dc887fb4401b0a3b419c2e4b5b0151fd9b481f3be45cba95de462d776f7"
+    },
+    "v4y713_axis_descriptor_catalogue_v1.tsv.gz": {
+      "bytes": 6758,
+      "sha256": "b464e192ece332ad90e186212ff08b978a16a90f6932a941ba9b25ae54849bc3"
+    },
+    "v4y713_m4r_description_candidates_v1.tsv.gz": {
+      "bytes": 181782,
+      "sha256": "7e3a04381d6d8e1a8a3e58b452eae82fe85b33b35dd3a9f72daacf7db37fc52b"
+    },
+    "v4y713_m4r_el19a_target_candidate_bridge_v1.tsv.gz": {
+      "bytes": 4262,
+      "sha256": "9d826a7612fc1fdaa3cba339c93d0df0c4e6708656ea60a196e6c9073b9a2008"
+    },
+    "v4y713_m4r_exact_name_crosswalk_v1.tsv.gz": {
+      "bytes": 91,
+      "sha256": "dd254380379b9c090bfd211656c15ab5000ff999d0ecfb01d9b1cb572ebcc800"
+    }
+  },
+  "parser": {
+    "function": "parse_a2l_bytes_relational",
+    "path": "tools/romraider_ref_index.py",
+    "source_sha256": "29204ed5c1c91e35eff1a16815c4c5b1269af8f583fda6bd87410c485bbf41f1"
+  },
+  "schema": "v4y713-fcc-a2l-relational-ingest-v1",
+  "source": {
+    "byte_order": "MSB_FIRST",
+    "calibration_pairing_status": "UNPAIRED",
+    "git_blob_sha1": "10c31082eb13e9582fd80f4a34f3ea39c6b49efb",
+    "path": "upload/4y713/64601000_m3.a2l",
+    "processor_identity": "SH7058FCC NO EXTERNAL ROM",
+    "project": "TK_X91_EUR_VC",
+    "sha256": "47adaa711dc1404bb868243f3367f78f82b2fc48e13e43d316294cdcabc3118b",
+    "source_key": "V4Y713-FCC",
+    "target_pairing_status": "UNPAIRED",
+    "version": "7V4Y9VE9"
+  }
+}
