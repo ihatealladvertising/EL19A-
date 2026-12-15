@@ -32,6 +32,11 @@ Bounded work orders derived from Gemini's December 14 scantool-to-definition-bui
 | [WO90308](WO90308.md) | Add focused V23 builder safety and determinism tests |
 | [WO90309](WO90309.md) | Generate V23 staging preview from audited evidence |
 | [WO90310](WO90310.md) | Independently audit V23 preview and release invariants |
+| [WO90311](WO90311.md) | Correct V22 baseline pin and re-run affected reconciliations (P0 gate) |
+
+## Mandatory corrective gate — WO90311
+
+**Do not start or consume V22-relative conclusions from WO90300, WO90301, WO90303, WO90304, WO90305, or WO90306 until WO90311 is CLOSED.** WO90311 must pin the actual released V22 bytes and regenerate the affected comparison outputs. A missing actual V22 input is a blocker, not permission to substitute Release 1 or a fresh preview. WO90307–WO90310 remain transitively blocked through WO90306/WO90309 until the corrected inputs are available. Historical V1 evidence remains preserved but must not be treated as authoritative V22 comparison data.
 
 ## Dependency outline
 - Baseline: WO90295.
