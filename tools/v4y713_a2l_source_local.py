@@ -371,6 +371,7 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, out_dir: Path) -> d
             "parser_symbols": len(symbols), "symbols_by_kind": dict(sorted(symbol_counts.items())),
             "compu_methods": len(parsed.get("compu_methods", {})), "compu_tables": len(parsed.get("compu_tabs", {})),
             "record_layout_unique_names": len(parsed.get("record_layouts", {})),
+            "record_layout_raw_names_not_indexed": sorted({x.get("name") for x in layouts if x.get("name")} - set(parsed.get("record_layouts", {})),
             "record_layout_declarations_raw": len(layouts),
             "record_layout_duplicate_names": {k: v for k, v in sorted(layout_counts.items()) if v > 1},
             "functions": len(parsed.get("functions", {})), "groups": len(parsed.get("groups", {})),
@@ -425,7 +426,6 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--a2l", type=Path, default=Path(SOURCE_PATH))
     ap.add_argument("--m4r-jsonl", type=Path, default=Path(M4R_JSONL))
-    ap.add_argument("--m4r-target-join", type=Path, default=Path(M4R_TARGET_JOIN))
     ap.add_argument("--m4r-target-join", type=Path, default=Path(M4R_TARGET_JOIN))
     ap.add_argument("--out-dir", type=Path, default=Path("EVIDENCE/V4Y713_DONOR_INGEST"))
     args = ap.parse_args()
