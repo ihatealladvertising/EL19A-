@@ -46,3 +46,16 @@ This is a valid related scanner artifact, but it contains no `scalar_candidates`
 Also inspected the artifact listing for `calibration-intelligence-wo90015`, ID `16627189570`; its archive contains a calibration-intelligence bundle plus graph nodes/edges, not the missing direct-read candidate population.
 
 Disposition: preserve these artifacts as related target-matched evidence. The original 2,066 source/schema and the 2,739 enhanced scalar-candidate catalogue remain unrecovered; no substitution is authorized.
+
+
+## Superseding regeneration and portable-generator disposition — 2026-12-15
+
+The earlier missing-`out/` statements remain historically accurate for those exact paths, but they no longer mean that the current scan/reconciliation pipeline cannot be reproduced:
+
+- Fresh target regeneration run [49482457234](https://github.com/ihatealladvertising/EL19A-/actions/runs/49482457234) produced a new pinned `catalogue.json`, a 1,074-row `EL19A_CFG_1074_CONTEXT_SWEEP_V1.tsv`, 2,739 scalar candidates, and the separate 2,072-row direct-reader population. Its artifact and hashes are recorded in `EVIDENCE/EL19A_WO90311_DIRECT_READER_REGENERATION_V1.md`.
+- The old `out/catalogue_v22_enhanced.json` and `out/scan_v22_enhanced.json` historical paths were not recovered; fresh outputs are not represented as byte-identical copies of those old files.
+- The four root-level scripts are now mapped to supported portable CLI replacements under `tools/`. See `EVIDENCE/EL19A_WO90311_PORTABLE_GENERATOR_MIGRATION_V1.md`.
+- Scanner CI run [49487349691](https://github.com/ihatealladvertising/EL19A-/actions/runs/49487349691), step **Run portable V22 generator CLI regressions**, passed compilation, CLI `--help` smoke checks, and seven focused test modules.
+- The old Phase E byte-only quarantine heuristic remains withdrawn. Its supported replacement is the width-aware `tools/v22_cfg_candidate_screen.py`; no `CANDIDATE_TABLE` or `CANDIDATE_AXIS` semantics are inferred.
+
+**Updated disposition:** the portable-generator requirement is satisfied. The exact historical 2,066-row direct-reader output/configuration remains unrecovered and unreproduced; the fresh 2,072-row direct-reader baseline is available and must remain a separate population from the 2,739 scalar candidates. The missing old `out/` files are historical-source gaps, not blockers to using the current portable scan pipeline.
