@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from v4y713_a2l_source_local import normalize_record_layouts, record_layout_declarations
 
 
-SYNTHETIC_A2L = "\\n".join([
+SYNTHETIC_A2L = "\n".join([
     "/begin RECORD_LAYOUT REC_AXIS_UBYTE",
     "  AXIS_PTS_X 1 UBYTE INDEX_INCR DIRECT",
     "/end  RECORD_LAYOUT",
@@ -44,7 +44,7 @@ class V4Y713RecordLayoutTests(unittest.TestCase):
         self.assertEqual(layouts["REC_UWORD_C"]["fnc_index_mode"], "COLUMN_DIR")
 
     def test_raw_declaration_occurrences_remain_separate(self):
-        raw = SYNTHETIC_A2L + "\\n" + "/begin RECORD_LAYOUT REC_AXIS_UWORD\\n  AXIS_PTS_X 1 UWORD INDEX_INCR DIRECT\\n/end  RECORD_LAYOUT"
+        raw = SYNTHETIC_A2L + "\n" + "/begin RECORD_LAYOUT REC_AXIS_UWORD\n  AXIS_PTS_X 1 UWORD INDEX_INCR DIRECT\n/end  RECORD_LAYOUT"
         rows = record_layout_declarations(raw.encode("cp932"))
         layouts = normalize_record_layouts(rows)
         self.assertEqual(len(rows), 4)
