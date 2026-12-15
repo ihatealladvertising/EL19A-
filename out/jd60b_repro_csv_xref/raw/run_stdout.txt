@@ -1,0 +1,77 @@
+{
+  "generated_utc": "2026-12-15T13:12:41Z",
+  "repro_dir": "E:\\Nissan Consult\\ReproProgramming",
+  "repo": {
+    "master_codes": 3691,
+    "master_groups": 2161,
+    "inventory_files": 16584,
+    "scan_source_filenames": 14356,
+    "structural_profiles": 11292
+  },
+  "repro": {
+    "files": 16582,
+    "csv_files": 362,
+    "dat_files": 11740,
+    "dat_plus_dats": 11740
+  },
+  "csv": {
+    "data_rows": 71408,
+    "col_shape_histogram": {
+      "6": 68007,
+      "9": 3389,
+      "11": 12
+    },
+    "parse_errors": []
+  },
+  "master_xref": {
+    "rows_with_hit": 5808,
+    "distinct_codes_hit": 1432,
+    "csv_files_with_hit": 17
+  },
+  "dat_xref": {
+    "distinct_dat_referenced": 8958,
+    "on_disk": 8958,
+    "in_repo_inventory": 8958,
+    "in_scan_sources": 8958,
+    "scanned_in_repo": 6981,
+    "with_profile": 6981
+  },
+  "j10_mr20": {
+    "focus_csvs": [
+      "REPR_1_ECM_J10+2_MR20_Final.csv",
+      "REPR_1_ECM_J10_MR20_Final.csv",
+      "REPR_1_ECM_J10_MR20_IPDM_Final.csv"
+    ],
+    "focus_rows": 280,
+    "focus_target_codes": 52,
+    "focus_source_codes": 104,
+    "focus_dats": 52,
+    "related_rows": 800,
+    "related_csvs": {
+      "BLNK_1_J10_J10+2__M9R_ALL.csv": 262,
+      "REPR_1_ECM_J10_MR20_Final.csv": 152,
+      "REPR_1_J10+2_M9R_Final.csv": 83,
+      "REPR_1_J10_M9R_Final.csv": 83,
+      "REPR_1_ECM_J10+2_MR20_Final.csv": 64,
+      "REPR_1_ECM_J10_MR20_IPDM_Final.csv": 64,
+      "REPR_1_ECM_J10_M9R_EUR_Final.csv": 56,
+      "REPR_1_ECM_J10_HR16_Final.csv": 32,
+      "BLNK_1_J10_K9K.csv": 2,
+      "REPR_1_ECM_J10+2_K9K_Final.csv": 1,
+      "REPR_1_ECM_J10_K9K_Final.csv": 1
+    },
+    "mr20_rows": 272,
+    "mr20_dats": 48,
+    "mr20_dats_in_master_list": 1
+  },
+  "master_mr20": {
+    "rows": 37,
+    "distinct_codes": 37,
+    "master_ids": 20,
+    "codes_seen_in_repro": 9
+  },
+  "target_codes": {
+    "distinct": 7816,
+    "in_master_index": 733
+  }
+}
