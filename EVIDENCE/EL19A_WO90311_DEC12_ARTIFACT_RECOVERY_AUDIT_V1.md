@@ -70,3 +70,12 @@ A follow-up read of `CONTROL/WO90296.md` and `EVIDENCE/EL19A_V23_BASELINE_PIN_V1
 - The 2,066 figure also appears in the WO90295 planning narrative and later WO90311 requirements, but the reviewed records do not establish its producer, exact source path, schema, or row identity.
 
 Accordingly, do not state as an established historical fact that a separate 2,066-row dataset existed and was lost. The defensible status is: **2,066-row source identity/provenance not established; no such source artifact located in the inspected workspace or recovered December 12 artifact.** The existing formal `UNRECOVERABLE_MISSING_ARTIFACT` label is retained as the current acceptance disposition for the required input, but it must be understood as an unavailable/unverified required input—not proof that a distinct 2,066-row file once existed. The 2,739 scalar population remains the only measured direct-read scalar population identified in the reviewed records and cannot be relabelled as 2,066.
+
+
+## Superseding operational result — fresh direct-reader regeneration
+
+The historical 2,066-row artifact/config remains unrecovered, but a fresh direct-reader population has now been regenerated from the pinned VERSA ROM. See `EVIDENCE/EL19A_WO90311_DIRECT_READER_REGENERATION_V1.md`.
+
+This confirms that the direct-reader provider is a distinct population from the 2,739 scalar candidates recorded in WO90296's executed work. The new direct-reader baseline is 2,072 candidates / 2,070 unique bases. Five historical provider snapshots and eleven CFG budget profiles were replayed; none reproduces 2,066 (the closest tested profile is 2,064). The exact historical 2,066 count therefore remains unverified, but the absence of that old derived output is no longer an operational blocker.
+
+Do not substitute the 2,739 scalar population for the direct-reader population. Preserve 2,072 as the current reproducible direct-reader baseline and 2,066 as an unreproduced historical count claim.
