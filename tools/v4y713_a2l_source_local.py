@@ -67,11 +67,11 @@ def enrich_fixed_axis_descriptors(raw: bytes, symbols: list[dict]) -> list[dict]
     for symbol in symbols:
         if symbol.get("record_kind") != "CHARACTERISTIC":
             continue
-        m = re.search(r":CHARACTERISTIC:(\\d+):", str(symbol.get("symbol_id", "")))
+        m = re.search(r":CHARACTERISTIC:(\d+):", str(symbol.get("symbol_id", "")))
         if m:
             by_index[int(m.group(1))] = symbol
     catalogue = []
-    number = r"[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?"
+    number = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
     for char_index, block in enumerate(chars):
         symbol = by_index.get(char_index)
         if symbol is None:
@@ -83,21 +83,21 @@ def enrich_fixed_axis_descriptors(raw: bytes, symbols: list[dict]) -> list[dict]
                 continue
             axis = axes[axis_index]
             mode, params, values = None, [], []
-            m = re.search(r"\\bFIX_AXIS_PAR_DIST\\s+(" + number + r")\\s+(" + number + r")\\s+(\\d+)", axis_block)
+            m = re.search(r"\bFIX_AXIS_PAR_DIST\s+(" + number + r")\s+(" + number + r")\s+(\d+)", axis_block)
             if m:
                 mode = "FIX_AXIS_PAR_DIST"
                 params = [m.group(1), m.group(2), m.group(3)]
                 start, step, count = map(float, params)
                 values = [format(start + i * step, ".12g") for i in range(int(count))]
             else:
-                m = re.search(r"\\bFIX_AXIS_PAR\\s+(" + number + r")\\s+(" + number + r")\\s+(\\d+)", axis_block)
+                m = re.search(r"\bFIX_AXIS_PAR\s+(" + number + r")\s+(" + number + r")\s+(\d+)", axis_block)
                 if m:
                     mode = "FIX_AXIS_PAR"
                     params = [m.group(1), m.group(2), m.group(3)]
                     start, step, count = map(float, params)
                     values = [format(start + i * step, ".12g") for i in range(int(count))]
                 else:
-                    m = re.search(r"\\bFIX_AXIS_PAR_LIST\\s+((?:" + number + r"\\s*)+)", axis_block)
+                    m = re.search(r"\bFIX_AXIS_PAR_LIST\s+((?:" + number + r"\s*)+)", axis_block)
                     if m:
                         mode = "FIX_AXIS_PAR_LIST"
                         values = re.findall(number, m.group(1))
@@ -386,6 +386,15 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, out_dir: Path) -> d
             "transitive_bridge_v4y713_symbols": len({x["v4y713_name"] for x in bridge_rows}),
             "transitive_bridge_el19a_addresses": len({x["el19a_target_address"] for x in bridge_rows}),
             "transitive_bridge_similarity_floor": 0.85,
+            "axis_descriptors_total": len(axis_catalogue),
+            "fixed_axis_descriptors": sum(x.get("axis_attribute") == "FIX_AXIS" for x in axis_catalogue),
+            "fixed_axis_vectors_decoded": sum(bool(x.get("fixed_axis_mode")) for x in axis_catalogue),
+            "fixed_axis_vectors_point_count_mismatch": sum(x.get("fixed_axis_count_matches_max_points") is False for x in axis_catalogue),
+            "m4r_target_join_rows_reused": len(m4r_target_rows),
+            "transitive_m4r_el19a_bridge_rows": len(bridge_rows),
+            "transitive_bridge_v4y713_symbols": len({x["v4y713_name"] for x in bridge_rows}),
+            "transitive_bridge_el19a_addresses": len({x["el19a_target_address"] for x in bridge_rows}),
+            "transitive_bridge_similarity_floor": 0.85,
             "m4r_symbols_compared": len(m4r), "m4r_exact_kind_name_matches": len(exact_rows),
             "m4r_description_candidates": len(desc_rows),
         },
@@ -416,6 +425,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--a2l", type=Path, default=Path(SOURCE_PATH))
     ap.add_argument("--m4r-jsonl", type=Path, default=Path(M4R_JSONL))
+    ap.add_argument("--m4r-target-join", type=Path, default=Path(M4R_TARGET_JOIN))
     ap.add_argument("--m4r-target-join", type=Path, default=Path(M4R_TARGET_JOIN))
     ap.add_argument("--out-dir", type=Path, default=Path("EVIDENCE/V4Y713_DONOR_INGEST"))
     args = ap.parse_args()
