@@ -25,6 +25,10 @@ SOURCE_PATH = "upload/4y713/64601000_m3.a2l"
 M4R_JSONL = "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_v1.jsonl.gz"
 M4R_TARGET_JOIN = "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_target_join_v1.tsv.gz"
 M4R_AXIS_CATALOGUE = "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_axis_catalogue_v1.tsv.gz"
+V6_A2L = "EVIDENCE/64811000p2_m.a2l"
+JUKE_A2L = "EVIDENCE/RFCC_2XHK19BDF1.a2l"
+V6_GRAPH_NODES = "tmp/v6-a2l-source-local/v6_a2l_source_local_nodes.jsonl"
+V6_GRAPH_MANIFEST = "tmp/v6-a2l-source-local/v6_a2l_source_local_manifest.json"
 EXPECTED_GIT_BLOB = "10c31082eb13e9582fd80f4a34f3ea39c6b49efb"
 
 
@@ -162,6 +166,75 @@ def enrich_fixed_axis_descriptors(raw: bytes, symbols: list[dict], compu_methods
 
 
 
+
+def load_v6_source_local_graph(nodes_path: Path, manifest_path: Path) -> tuple[list[dict], dict, dict]:
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    symbols, methods, source_nodes = [], {}, []
+    with nodes_path.open("r", encoding="utf-8") as stream:
+        for line in stream:
+            node = json.loads(line)
+            kind = node.get("node_type")
+            if kind == "A2L_SOURCE":
+                source_nodes.append(node)
+            elif kind == "A2L_SYMBOL":
+                symbols.append(node.get("symbol") or {})
+            elif kind == "COMPU_METHOD":
+                record = node.get("record") or {}
+                if record.get("name"):
+                    methods[record["name"]] = record
+    if len(source_nodes) != 1:
+        raise RuntimeError(f"Expected one V6 A2L source node, found {len(source_nodes)}")
+    return symbols, methods, {"manifest": manifest, "source_node": source_nodes[0]}
+
+
+def exact_physical_axis_matches(v4y_axes: list[dict], donor_axes: list[dict], donor_key: str) -> list[dict]:
+    def unit_key(value):
+        unit = (value or "").strip().lower()
+        if unit in ("℃", "°c", "degc"):
+            return "celsius"
+        if unit in ("rpm", "r/min"):
+            return "rpm"
+        return unit.replace(" ", "")
+    matches = []
+    for va in v4y_axes:
+        if va.get("axis_attribute") != "FIX_AXIS" or not va.get("fixed_axis_physical_values"):
+            continue
+        vvalues = json.loads(va["fixed_axis_physical_values"])
+        vunit = unit_key(va.get("unit"))
+        vcount = int(va.get("max_points") or 0)
+        if not vunit or not vvalues:
+            continue
+        for da in donor_axes:
+            if da.get("axis_attribute") != "FIX_AXIS" or not da.get("fixed_axis_physical_values"):
+                continue
+            if unit_key(da.get("unit")) != vunit or int(da.get("max_points") or 0) != vcount:
+                continue
+            dvalues = json.loads(da["fixed_axis_physical_values"])
+            if len(dvalues) != len(vvalues) or not all(abs(float(a)-float(b)) <= 1e-6 for a,b in zip(vvalues,dvalues)):
+                continue
+            matches.append({
+                "v4y713_characteristic": va["characteristic_name"],
+                "v4y713_characteristic_address": va["characteristic_address"],
+                "v4y713_axis_index": va["axis_index"],
+                "v4y713_axis_unit": va["unit"],
+                "v4y713_axis_raw_values": va["fixed_axis_raw_values"],
+                "v4y713_axis_physical_values": va["fixed_axis_physical_values"],
+                "v4y713_axis_formula": va["raw_to_physical_formula"],
+                "donor_source": donor_key,
+                "donor_characteristic": da["characteristic_name"],
+                "donor_characteristic_address": da["characteristic_address"],
+                "donor_axis_index": da["axis_index"],
+                "donor_axis_unit": da["unit"],
+                "donor_axis_compu_method": da["compu_method"],
+                "donor_axis_raw_values": da["fixed_axis_raw_values"],
+                "donor_axis_physical_values": da["fixed_axis_physical_values"],
+                "donor_axis_formula": da["raw_to_physical_formula"],
+                "match_class": "EXACT_PHYSICAL_VECTOR_AND_UNIT_AND_POINT_COUNT",
+                "is_target_proof": False,
+            })
+    return matches
+
+
 def jsonl_gzip(path: Path, rows: list[dict]) -> None:
     buf = io.StringIO()
     for row in rows:
@@ -195,7 +268,7 @@ def load_m4r_symbols(path: Path) -> list[dict]:
     return rows
 
 
-def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, m4r_axis_path: Path, out_dir: Path) -> dict:
+def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, m4r_axis_path: Path, v6_nodes_path: Path, v6_manifest_path: Path, v6_a2l_path: Path, juke_a2l_path: Path, out_dir: Path) -> dict:
     raw = a2l_path.read_bytes()
     source_sha = sha256(raw)
     blob_sha = git_blob_sha1(raw)
@@ -429,6 +502,33 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, m4r_axis_path: Path
                          "match_class", "m4r_variant_independence", "is_target_proof"]
     tsv_gzip(exact_axis_path, exact_axis_rows, exact_axis_fields)
 
+    v6_raw = v6_a2l_path.read_bytes()
+    if sha256(v6_raw) != "6c1248fb0acf5e80a77ff470cf8e14cda97260b291a556f330967748a7b30a88":
+        raise RuntimeError("V6 A2L SHA-256 mismatch")
+    v6_symbols, v6_methods, v6_graph_meta = load_v6_source_local_graph(v6_nodes_path, v6_manifest_path)
+    if v6_graph_meta["source_node"].get("source_sha256") != sha256(v6_raw):
+        raise RuntimeError("V6 graph artifact source SHA does not match pinned V6 A2L")
+    v6_axis_catalogue = enrich_fixed_axis_descriptors(v6_raw, v6_symbols, v6_methods)
+
+    juke_raw = juke_a2l_path.read_bytes()
+    juke_blob = git_blob_sha1(juke_raw)
+    if juke_blob != "b99e142f781c9e6d7982a439609172a069a9a2d8":
+        raise RuntimeError(f"Juke A2L Git blob mismatch: {juke_blob}")
+    juke_parsed = parse_a2l_bytes_relational(juke_raw, source_path="EVIDENCE/RFCC_2XHK19BDF1.a2l")
+    juke_axis_catalogue = enrich_fixed_axis_descriptors(juke_raw, juke_parsed.get("symbols", []), juke_parsed.get("compu_methods", {}))
+    v6_exact_axes = exact_physical_axis_matches(axis_catalogue, v6_axis_catalogue, "V6-RFCC")
+    juke_exact_axes = exact_physical_axis_matches(axis_catalogue, juke_axis_catalogue, "JUKE-RFCC")
+    v6_axis_path = out_dir / "v4y713_v6_exact_physical_axis_crosswalk_v1.tsv.gz"
+    juke_axis_path = out_dir / "v4y713_juke_exact_physical_axis_crosswalk_v1.tsv.gz"
+    cross_fields = ["v4y713_characteristic", "v4y713_characteristic_address", "v4y713_axis_index",
+                    "v4y713_axis_unit", "v4y713_axis_raw_values", "v4y713_axis_physical_values",
+                    "v4y713_axis_formula", "donor_source", "donor_characteristic",
+                    "donor_characteristic_address", "donor_axis_index", "donor_axis_unit",
+                    "donor_axis_compu_method", "donor_axis_raw_values", "donor_axis_physical_values",
+                    "donor_axis_formula", "match_class", "is_target_proof"]
+    tsv_gzip(v6_axis_path, v6_exact_axes, cross_fields)
+    tsv_gzip(juke_axis_path, juke_exact_axes, cross_fields)
+
     m4r_target_rows = []
     with gzip.open(m4r_join_path, "rt", encoding="utf-8", newline="") as stream:
         m4r_target_rows = list(csv.DictReader(stream, delimiter="\t"))
@@ -499,6 +599,14 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, m4r_axis_path: Path
             "fixed_axis_rpm_vectors": len(rpm_axes),
             "fixed_axis_coolant_temperature_vectors": len(coolant_axes),
             "fixed_axis_vectors_point_count_mismatch": sum(x.get("fixed_axis_count_matches_max_points") is False for x in axis_catalogue),
+            "v6_graph_symbols_reused": len(v6_symbols),
+            "v6_fixed_axis_descriptors": sum(x.get("axis_attribute") == "FIX_AXIS" for x in v6_axis_catalogue),
+            "v6_exact_physical_axis_matches": len(v6_exact_axes),
+            "v6_exact_physical_axis_v4y713_symbols": len({x["v4y713_characteristic"] for x in v6_exact_axes}),
+            "juke_parser_symbols": len(juke_parsed.get("symbols", [])),
+            "juke_fixed_axis_descriptors": sum(x.get("axis_attribute") == "FIX_AXIS" for x in juke_axis_catalogue),
+            "juke_exact_physical_axis_matches": len(juke_exact_axes),
+            "juke_exact_physical_axis_v4y713_symbols": len({x["v4y713_characteristic"] for x in juke_exact_axes}),
             "m4r_axis_catalogue_rows_reused": len(m4r_axis_rows),
             "v4y713_m4r_exact_physical_axis_matches": len(exact_axis_rows),
             "v4y713_m4r_exact_physical_axis_v4y713_symbols": len({x["v4y713_characteristic"] for x in exact_axis_rows}),
@@ -528,7 +636,7 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, m4r_axis_path: Path
         },
         "outputs": {}
     }
-    for p in (rel_path, exact_path, desc_path, axis_path, rpm_path, coolant_path, exact_axis_path, bridge_path):
+    for p in (rel_path, exact_path, desc_path, axis_path, rpm_path, coolant_path, exact_axis_path, v6_axis_path, juke_axis_path, bridge_path):
         b = p.read_bytes()
         manifest["outputs"][p.name] = {"bytes": len(b), "sha256": sha256(b)}
     manifest_path = out_dir / "v4y713_a2l_manifest_v1.json"
@@ -542,9 +650,13 @@ def main() -> None:
     ap.add_argument("--m4r-jsonl", type=Path, default=Path(M4R_JSONL))
     ap.add_argument("--m4r-target-join", type=Path, default=Path(M4R_TARGET_JOIN))
     ap.add_argument("--m4r-axis-catalogue", type=Path, default=Path(M4R_AXIS_CATALOGUE))
+    ap.add_argument("--v6-graph-nodes", type=Path, default=Path(V6_GRAPH_NODES))
+    ap.add_argument("--v6-graph-manifest", type=Path, default=Path(V6_GRAPH_MANIFEST))
+    ap.add_argument("--v6-a2l", type=Path, default=Path(V6_A2L))
+    ap.add_argument("--juke-a2l", type=Path, default=Path(JUKE_A2L))
     ap.add_argument("--out-dir", type=Path, default=Path("EVIDENCE/V4Y713_DONOR_INGEST"))
     args = ap.parse_args()
-    result = run(args.a2l, args.m4r_jsonl, args.m4r_target_join, args.m4r_axis_catalogue, args.out_dir)
+    result = run(args.a2l, args.m4r_jsonl, args.m4r_target_join, args.m4r_axis_catalogue, args.v6_graph_nodes, args.v6_graph_manifest, args.v6_a2l, args.juke_a2l, args.out_dir)
     print(json.dumps(result, indent=2, sort_keys=True))
 
 
