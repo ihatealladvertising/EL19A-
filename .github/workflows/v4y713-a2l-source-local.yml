@@ -58,6 +58,9 @@ jobs:
           assert m["counts"]["axis_descriptors_total"] == 542
           assert m["counts"]["fixed_axis_descriptors"] == 327
           assert m["counts"]["fixed_axis_vectors_decoded"] == 327
+          assert m["counts"]["fixed_axis_vectors_with_inverse_affine_conversion"] == 327
+          assert m["counts"]["fixed_axis_rpm_vectors"] == 56
+          assert m["counts"]["fixed_axis_coolant_temperature_vectors"] == 98
           assert m["counts"]["fixed_axis_vectors_point_count_mismatch"] == 0
           assert m["counts"]["m4r_target_join_rows_reused"] == 11207
           assert m["counts"]["transitive_m4r_el19a_bridge_rows"] > 0
@@ -70,6 +73,16 @@ jobs:
           assert len(fixed) == 327
           assert all(x["fixed_axis_mode"] == "FIX_AXIS_PAR_DIST" for x in fixed)
           assert all(x["fixed_axis_count_matches_max_points"] == "True" for x in fixed)
+          assert all(x["raw_to_physical_formula"] for x in fixed)
+          rpm = list(csv.DictReader(gzip.open(out / "v4y713_rpm_fixed_axis_catalogue_v1.tsv.gz", "rt", encoding="utf-8", newline=""), delimiter=chr(9)))
+          coolant = list(csv.DictReader(gzip.open(out / "v4y713_coolant_fixed_axis_catalogue_v1.tsv.gz", "rt", encoding="utf-8", newline=""), delimiter=chr(9)))
+          assert len(rpm) == 56 and len(coolant) == 98
+          by_name = {x["characteristic_name"]: x for x in coolant}
+          tpagbd = json.loads(by_name["mTPAGBD"]["fixed_axis_physical_values"])
+          assert tpagbd == [float(x) for x in range(-40, 111, 10)], tpagbd
+          by_rpm_name = {x["characteristic_name"]: x for x in rpm}
+          teng = json.loads(by_rpm_name["mTENGMAP"]["fixed_axis_physical_values"])
+          assert teng == [float(x) for x in range(400, 6401, 400)], teng
           with gzip.open(out / "v4y713_m4r_el19a_target_candidate_bridge_v1.tsv.gz", "rt", encoding="utf-8", newline="") as stream:
               bridge = list(csv.DictReader(stream, delimiter=chr(9)))
           assert bridge and all(x["is_target_proof"] == "False" for x in bridge)
