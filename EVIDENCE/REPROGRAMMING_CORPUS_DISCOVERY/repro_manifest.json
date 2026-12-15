@@ -1176,5 +1176,44 @@
       "A part-number or service-supersession relationship does not establish binary identity, firmware equivalence, or transferable calibration semantics."
     ],
     "next_action": "Obtain donor VINs or readable ECU labels for unresolved codes and CM80A, then query Nissan/Infiniti TechInfo / FAST for exact software P/N, ECU TYPE-ID, application and build-date evidence."
+  },
+  "child_code_xml_metadata_crosscheck": {
+    "date": "2026-12-15",
+    "source_repository": "https://github.com/Pytrex/NissanDefinitions",
+    "source_branch": "master",
+    "source_tree_entries": 210,
+    "source_tree_truncated": false,
+    "counts": {
+      "child_codes": 19,
+      "per_code_xml_found": 15,
+      "per_code_xml_absent": 4,
+      "absent_codes": [
+        "CM80A",
+        "ZH96E",
+        "ZH98E",
+        "ZK03C"
+      ]
+    },
+    "output": {
+      "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_child_code_xml_metadata_crosscheck.tsv",
+      "rows": 19,
+      "git_blob_sha": "5dd48139df1fab148cfebc57541f0e3bfab6842b",
+      "commit_sha": "339037cb2de1eb3cfdf6e3fe83c5b865032e5124"
+    },
+    "report": {
+      "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_investigation_report.md",
+      "commit_sha": "40606348656d9c0498b8af55465c369ff7a4f262"
+    },
+    "findings": [
+      "CF41A/CF41B/CF41D/CF41E XMLs declare 2006 JDM 350Z Base MT and use CF41E as rom base for A/B/D.",
+      "CF44B/CF44C use CF44D as rom base; both and CF44D declare 2006 USDM 350Z AT.",
+      "CF49A XML says Unknown(JDM?) 350Z AT, while an external ROM configuration list says RevUp MT.",
+      "CF50A XML says USDM 350Z AT, while external ROM list says China RevUp MT.",
+      "CM30C/CM32C are in G35 directories and parts catalogues, but internal XML romid says USDM Nissan 350Z AT and rom base CF48D.",
+      "CM40C XML says Infiniti G35 Sport AT with caseid 6ZV2RN10, distinct from CF48D caseid 6GIZ7N4.",
+      "ZC070 XML says 2006 JDM Nissan QX56 MT, while external catalogue/ROM list says 2005 Armada VK56DE.",
+      "CM80A, ZH96E, ZH98E and ZK03C per-code XML files are absent from this public tree snapshot."
+    ],
+    "boundary": "Third-party definition metadata only. Preserve contradictions; no OEM identity claim, no CF48D firmware-equivalence promotion, and no calibration semantic transfer."
   }
 }
