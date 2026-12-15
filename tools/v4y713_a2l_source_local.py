@@ -74,9 +74,9 @@ def normalize_record_layouts(rows: list[dict]) -> dict[str, dict]:
         if not tokens:
             continue
         name = tokens[0]
-        fnc_m = re.search(r"\\bFNC_VALUES\\s+\\d+\\s+(\\S+)\\s+(\\S+)", block)
-        ax_x_m = re.search(r"\\bAXIS_PTS_X\\s+\\d+\\s+(\\S+)\\s+(\\S+)", block)
-        ax_y_m = re.search(r"\\bAXIS_PTS_Y\\s+\\d+\\s+(\\S+)\\s+(\\S+)", block)
+        fnc_m = re.search(r"\bFNC_VALUES\s+\d+\s+(\S+)\s+(\S+)", block)
+        ax_x_m = re.search(r"\bAXIS_PTS_X\s+\d+\s+(\S+)\s+(\S+)", block)
+        ax_y_m = re.search(r"\bAXIS_PTS_Y\s+\d+\s+(\S+)\s+(\S+)", block)
         layouts[name] = {
             "name": name,
             "fnc_datatype": fnc_m.group(1) if fnc_m else None,
