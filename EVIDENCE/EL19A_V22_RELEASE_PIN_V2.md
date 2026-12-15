@@ -80,3 +80,10 @@ Using the pinned ROM SHA-256, big-endian U16, and CFG helper-described dimension
 - `0x0DAB6`: 32 bytes, 18 distinct bytes, 10 distinct U16 elements.
 
 The helper shapes are not independently verified object extents. Both rows remain `candidate_table_status=NOT_ESTABLISHED` and `semantic_disposition=UNRESOLVED`; no V23 promotion is made. Isolated CI run [49469216968](https://github.com/ihatealladvertising/EL19A-/actions/runs/49469216968) regenerated and byte-compared the screen and passed all 10 focused tests.
+
+
+## CFG role/count arithmetic audit
+
+`tools/v22_cfg_role_audit.py` reproduces the role and reconciliation counts in `EVIDENCE/EL19A_CFG_V22_ROLE_AUDIT_V2.json` and `EVIDENCE/EL19A_CFG_V22_ROLE_AUDIT_V2.md`. The preserved sweep has 589 observations, 291 unique table addresses, 116 axis1 addresses, 31 axis2 addresses, 146 unique axis addresses, and 425 combined unique addresses. Thirteen addresses appear in multiple observation roles. The disjoint reconciliation partition is 289 ROOT_MATCH + 134 AXIS_MATCH + 1 ROOT_ABSENT + 1 HOLD = 425. V22 root/axis membership overlaps at 17 addresses (292 roots + 148 axes - 17 = 423 represented).
+
+Isolated run [49470063215](https://github.com/ihatealladvertising/EL19A-/actions/runs/49470063215) passed all deterministic inventory, role-audit, and width-aware screening comparisons and all 13 focused tests.
