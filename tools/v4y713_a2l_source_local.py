@@ -176,15 +176,35 @@ def run(a2l_path: Path, m4r_path: Path, out_dir: Path) -> dict:
     # records and keep the top three matches per source symbol for manual review.
     desc_rows = []
     m4r_chars = m4r_by_kind.get("CHARACTERISTIC", [])
+    m4r_desc_tokens = []
+    token_index = defaultdict(set)
+    for donor_index, donor in enumerate(m4r_chars):
+        toks = set(norm_desc(donor.get("desc")).split())
+        m4r_desc_tokens.append(toks)
+        for token in toks:
+            if len(token) >= 3:
+                token_index[token].add(donor_index)
     for symbol in (s for s in symbols if s.get("record_kind") == "CHARACTERISTIC"):
         q = norm_desc(symbol.get("desc"))
-        if len(q) < 8:
+        q_tokens = set(q.split())
+        if len(q) < 8 or not q_tokens:
             continue
+        candidate_ids = set()
+        for token in q_tokens:
+            if len(token) >= 3:
+                candidate_ids.update(token_index.get(token, ()))
+        shortlist = []
+        for donor_index in candidate_ids:
+            d_tokens = m4r_desc_tokens[donor_index]
+            union = q_tokens | d_tokens
+            jaccard = len(q_tokens & d_tokens) / len(union) if union else 0.0
+            if jaccard >= 0.12:
+                shortlist.append((jaccard, donor_index))
+        shortlist.sort(key=lambda x: (-x[0], m4r_chars[x[1]].get("source_key", ""), m4r_chars[x[1]].get("name", "")))
         scored = []
-        for donor in m4r_chars:
+        for _jaccard, donor_index in shortlist[:80]:
+            donor = m4r_chars[donor_index]
             d = norm_desc(donor.get("desc"))
-            if len(d) < 8:
-                continue
             score = difflib.SequenceMatcher(None, q, d, autojunk=False).ratio()
             if score >= 0.48:
                 scored.append((score, donor))
