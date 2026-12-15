@@ -1,0 +1,13 @@
+{
+  "schema": "EL19A_DIRECT_READ_V22_RECONCILIATION_V1",
+  "total_scalar_candidates": 2739,
+  "classification_counts": {
+    "represented_root": 75,
+    "represented_child_axis": 1,
+    "alias_overlap": 2,
+    "not_represented": 2661
+  },
+  "v22_xml_tables": 254,
+  "v22_xml_axes": 104,
+  "notes": "Field mismatch fixed: main candidates now have address/address_hex aliases. Scalar candidates use address/address_hex natively. Reconciliation uses address field consistently."
+}
