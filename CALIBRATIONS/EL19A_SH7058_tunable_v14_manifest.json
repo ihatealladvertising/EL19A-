@@ -1,0 +1,156 @@
+{
+  "schema": "el19a-tunable-release-manifest-v1",
+  "version": "V14",
+  "status": "VALIDATED_XML_EXPORTER_AND_REGISTRY",
+  "created_date": "2026-12-07",
+  "policy_profile": "dec5-shift",
+  "work_orders": ["WO90228"],
+  "parent_work_order": "WO90043",
+  "target": {
+    "ecu": "EL19A",
+    "engine": "MR18DE",
+    "processor": "SH7058",
+    "fid": "8CMCKRN5",
+    "rom_path": "VERSA f501.bin",
+    "rom_size_bytes": 1048576,
+    "endian": "big",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "source": {
+    "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v13.xml",
+    "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v13_manifest.md",
+    "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v13_manifest.json",
+    "xmlid": "EL19A_8CMCKRN5_SH7058_TUNABLE_V13"
+  },
+  "output": {
+    "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v14.xml",
+    "xml_sha256": "86f9670d6f716050ab5a96eab66c3bf84ad31910660bda40dcf5e020a1960a3b",
+    "xmlid": "EL19A_8CMCKRN5_SH7058_TUNABLE_V14",
+    "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v14_manifest.md",
+    "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v14_manifest.json"
+  },
+  "policy": {
+    "path": "CONTROL/DEFINITION_PROGRESS_POLICY.md",
+    "profile": "dec5-shift",
+    "strict_conservative_counterpart": "CALIBRATIONS/EL19A_release1_conservative_v17.xml",
+    "rules": [
+      "Promote target-verified rev-cut, ignition PID-0E/ATU, AN27 ECT, PID-0F IAT, PID-04 load, and fueling shaping paths as [SH7058-TARGET].",
+      "Correct V9/V13 errata (0x08B98 injector-cut mislabel; 0x08435/0x08E5B/0x08A9B ETC mis-filings) directly from target disassembly.",
+      "Preserve existing immutable V1..V13 XMLs and strict conservative release XMLs untouched."
+    ]
+  },
+  "structural_counts": {
+    "calibration_roots": 356,
+    "axes": 365,
+    "inline_scaling_elements": 721,
+    "raw_scaled_roots": 330,
+    "non_raw_scaled_roots": 26
+  },
+  "change_set": {
+    "roots_added": 7,
+    "roots_removed": 0,
+    "roots_updated": 7,
+    "axes_added": 1,
+    "axes_removed": 0,
+    "axis_scalings_upgraded": 0,
+    "inline_scalings_added": 8,
+    "root_cell_scalings_changed": 0,
+    "existing_v13_roots_preserved": true,
+    "target_calibration_bytes_changed": false,
+    "protected_baselines_changed": false
+  },
+  "reclassified_and_updated_roots": [
+    {
+      "address": "0x08B98",
+      "change": "V9 erratum fix: withdrew Injector-Cut Routine Control Scalar [SH7058-TARGET] title and Fuel Delivery//Fuel Cut//Control Thresholds category; reclassified to Unassigned//Scalars as Raw Threshold Scalar vs U8[FFFF84F0]."
+    },
+    {
+      "address": "0x08435",
+      "change": "Reclassified from Electronic Throttle Control//Main to Ignition Timing//Advance & Output Limits as Ignition Timing Conditional Retard Offset [SH7058-TARGET] (sub_470CC 0x4713E, 0x4AB06)."
+    },
+    {
+      "address": "0x08E5B",
+      "change": "Reclassified from Electronic Throttle Control//Main to Ignition Timing//Advance & Output Limits as Ignition Timing Conditional Advance Offset [SH7058-TARGET] (sub_470CC 0x4710E; V6 mTRCADV)."
+    },
+    {
+      "address": "0x08A9B",
+      "change": "Reclassified from Electronic Throttle Control//Main to Ignition Timing//Advance & Output Limits as Ignition Coil ATU Output Modulo Bound [SH7058-TARGET] (sub_27720 0x27754 -> ATUII 0xFFFFF5C0)."
+    },
+    {
+      "address": "0x0841D",
+      "change": "Updated description with full sub_470CC -> U8[FFFF85CB] -> sub_27720 (0xFFFFF5C0) and CAN/K-line PID 0x0E target proof."
+    },
+    {
+      "address": "0x0F406",
+      "change": "Upgraded from [SH7058-CONSENSUS] unresolved sensor role to [SH7058-TARGET] NTC Temperature Linearization Curve (ECT AN27 & IAT PID 0x0F; x-50 degC) via 0x28B20 -> 0x75C8E -> 0x21248 -> PID 0x05 and 0x38D5E -> PID 0x0F."
+    },
+    {
+      "address": "0x1033C",
+      "change": "Upgraded from RAW_0x1033C_2D_IMPL_uint16_16x1 to Calculated Engine Load (PID 0x04) Normalization Curve vs RPM Proxy [SH7058-TARGET] in Engine Control//Load & OBD Scaling (0x75BF8 -> 0x21248 -> 0xB8EE4 PID 0x04)."
+    }
+  ],
+  "added_objects": [
+    {
+      "address": "0x095D6",
+      "storage": "UWORD",
+      "raw_value": 524,
+      "physical_value": "6550.0 RPM",
+      "name": "Hard Rev Limiter Entry RPM (Normal Mode) [SH7058-TARGET] (0x095D6)",
+      "scaling": "RPM_x12_5"
+    },
+    {
+      "address": "0x095DE",
+      "storage": "UWORD",
+      "raw_value": 500,
+      "physical_value": "6250.0 RPM",
+      "name": "Hard Rev Limiter Recovery RPM (Normal Mode) [SH7058-TARGET] (0x095DE)",
+      "scaling": "RPM_x12_5"
+    },
+    {
+      "address": "0x095DC",
+      "storage": "UWORD",
+      "raw_value": 65534,
+      "name": "Hard Rev Limiter Entry RPM (Alternate Gate FFFF1D7C.bit5) [SH7058-TARGET] (0x095DC)",
+      "scaling": "RPM_x12_5"
+    },
+    {
+      "address": "0x095E4",
+      "storage": "UWORD",
+      "raw_value": 65534,
+      "name": "Hard Rev Limiter Recovery RPM (Alternate Gate FFFF1D7C.bit5) [SH7058-TARGET] (0x095E4)",
+      "scaling": "RPM_x12_5"
+    },
+    {
+      "address": "0x08E1E",
+      "storage": "UBYTE",
+      "raw_value": 0,
+      "name": "Hard Rev Limiter Entry Delay Scalar [SH7058-TARGET] (0x08E1E)",
+      "scaling": "Raw_UBYTE"
+    },
+    {
+      "address": "0x086F1",
+      "storage": "UBYTE",
+      "raw_value": 88,
+      "name": "Ignition Timing Conditional Output Ceiling [SH7058-TARGET] (0x086F1)",
+      "scaling": "Raw_UBYTE"
+    },
+    {
+      "address": "0x093DA",
+      "storage": "UWORD[4]",
+      "raw_values": [13844, 11150, 3962, 7494],
+      "name": "Fueling Pulsewidth Piecewise Shaping Parameters (4x1 UWORD) [SH7058-TARGET] (0x093DA)",
+      "scaling": "Raw_UWORD"
+    }
+  ],
+  "validation": {
+    "v14_xml_audit": {
+      "tables": 356,
+      "axes": 365,
+      "errors": 0,
+      "swapped": 0,
+      "warnings": 159,
+      "unavailable": 0,
+      "valid": true
+    }
+  }
+}

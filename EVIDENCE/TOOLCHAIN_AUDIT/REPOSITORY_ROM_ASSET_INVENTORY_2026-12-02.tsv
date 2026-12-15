@@ -1,0 +1,294 @@
+path	extension	role	size_bytes	git_blob_sha	duplicate_blob_paths
+CALIBRATIONS/builds/EL19A_1.0_generated_preview.xml	xml	XML definition or reference	157124	ea08ef11627126916c83b21eba05c0c398f096cf	
+CALIBRATIONS/EL19A_1.0.xml	xml	XML definition or reference	49809	cd84845a8c8faab360cdd5ea84e8e5a9d43345db	CALIBRATIONS/EL19A_1.0.xml | CALIBRATIONS/EL19A_1.1.xml
+CALIBRATIONS/EL19A_1.1.xml	xml	XML definition or reference	49809	cd84845a8c8faab360cdd5ea84e8e5a9d43345db	CALIBRATIONS/EL19A_1.0.xml | CALIBRATIONS/EL19A_1.1.xml
+CALIBRATIONS/EL19A_1.2.xml	xml	XML definition or reference	49920	9190e03cf4941c7f61bc540f61100c49b3358e32	
+CALIBRATIONS/EL19A_1.3.xml	xml	XML definition or reference	62358	05bd7f1d2bad297e56d88d6554b125989e74e8f9	
+CALIBRATIONS/EL19A_best_guess_provisional_full_definition.xml	xml	XML definition or reference	140079	77b00f4ea3046050dbd791644752e5c01857b75f	
+CALIBRATIONS/EL19A_release1_conservative.xml	xml	XML definition or reference	152994	d4b7f4568bcabe23aea49e3b0f7676ac6612d275	
+CALIBRATIONS/EL19A_WO65325_provisional_tiered_v1.xml	xml	XML definition or reference	32597	819e02b3f1b5155723f08b3cf79cacfdd6348ef7	
+CALIBRATIONS/f501_ETC.xml	xml	XML definition or reference	8199	31ebc3523acb0092ac165522ed69b10677940dd2	CALIBRATIONS/f501_ETC.xml | side/f501_ETC.xml
+EVIDENCE/23710-8W83B-08-C11-MR18DE-AT.bin	bin	binary ROM candidate (identity requires verification)	1048576	0390faa5996d1f598ade0a0155c3f8809e5acdd7	
+EVIDENCE/23710-EE310-07-C11-MR18DE-MT.bin	bin	binary ROM candidate (identity requires verification)	524288	07b4b22db12339fe392cf3fb3d5f0480ab9df303	
+EVIDENCE/23710-EL13A-08-C11-MR18DE-CVT.bin	bin	binary ROM candidate (identity requires verification)	1048576	279766b72a73dfdc6623f50de7da584aede6ff7c	
+EVIDENCE/237103ZM1E.dat	dat	Nissan DAT container/candidate (decode identity unverified)	2236861	22f5638ed234e5e16de67b25cf0c8880b2f317d2	
+EVIDENCE/237103ZM2E.dat	dat	Nissan DAT container/candidate (decode identity unverified)	2236861	ac4de6782be478affc0d9fa7f2eee5546c7754a8	
+EVIDENCE/237103ZM3A.dat	dat	Nissan DAT container/candidate (decode identity unverified)	2236861	0f903618947c5e86496d46c41d9162e4cd8c68ae	
+EVIDENCE/237103ZM4A.dat	dat	Nissan DAT container/candidate (decode identity unverified)	2236861	7e1b79bc58371dbc03886e768a1af9b171384fdc	
+EVIDENCE/237108W94B.dat	dat	Nissan DAT container/candidate (decode identity unverified)	540947	5edd6952721340dd97474b9dff11d30c62515f5d	
+EVIDENCE/237108W95B.dat	dat	Nissan DAT container/candidate (decode identity unverified)	540947	d079b118b6c95617cfcb16ee813886fa11c1664f	
+EVIDENCE/23710EL58B.dat	dat	Nissan DAT container/candidate (decode identity unverified)	540947	79bc1362b0e3c0ebb8bc58311d626f1149ee0bce	
+EVIDENCE/23710EL59B.dat	dat	Nissan DAT container/candidate (decode identity unverified)	540947	bd4ba97ca54b207d932731938a7aae7492435e34	
+EVIDENCE/23710EM60B.dat	dat	Nissan DAT container/candidate (decode identity unverified)	540947	3a3cdbbaab7914212bccedd69bcb5b6936dc9e31	
+EVIDENCE/23710EM61B.dat	dat	Nissan DAT container/candidate (decode identity unverified)	540947	1a6933f8429aaf3b05876a11dfb7c00b7ea702d1	
+EVIDENCE/23710EM62B.dat	dat	Nissan DAT container/candidate (decode identity unverified)	540947	a5740d2955740841caf773393be5fc63e10a94d3	
+EVIDENCE/23710EM63B.dat	dat	Nissan DAT container/candidate (decode identity unverified)	540947	f600b83420e6d000fbf579b87f8e77201577627d	
+EVIDENCE/23710EM64A.dat	dat	Nissan DAT container/candidate (decode identity unverified)	540947	6732268d474303a60651a2b33bcfba15cb6d6893	
+EVIDENCE/23710EM65A.dat	dat	Nissan DAT container/candidate (decode identity unverified)	540947	ff8a6a4cc3661451f158b4574e3b1e56df3f0923	
+EVIDENCE/23710EM66A.dat	dat	Nissan DAT container/candidate (decode identity unverified)	540947	cd8ca189fdbe920e4c89c481c6364b9831ea23b0	
+EVIDENCE/23710EM67A.dat	dat	Nissan DAT container/candidate (decode identity unverified)	540947	9ca7e89a3eadd877660241b7a8afd4c1283d41f6	
+EVIDENCE/310364EM1C.dat	dat	Nissan DAT container/candidate (decode identity unverified)	1397629	340e812c8ca12d2735b3c7907c61f6709665c360	
+EVIDENCE/310364EP1B.dat	dat	Nissan DAT container/candidate (decode identity unverified)	1397629	eb46754e2c9cc163773b8f25aa3ebda6a4b788ef	
+EVIDENCE/64810223F121200000.hex	hex	firmware/hex image candidate	2520958	db81a94ee93efe2331c0ac5be02d5f8f89ee4b0d	EVIDENCE/64810223F121200000.hex | EVIDENCE/side project/64810223F121200000.hex
+EVIDENCE/64811000p2_m.a2l	a2l	A2L reference	5513192	017f82c337667ead4780eb24316eae5420d88d54	EVIDENCE/64811000p2_m.a2l | EVIDENCE/side project/64811000p2_m.a2l
+EVIDENCE/8201032726.dat	dat	Nissan DAT container/candidate (decode identity unverified)	223798	2f4dcabc4cb3bb9c5d48e76ff6e70749c6685c34	
+EVIDENCE/CF48D.bin	bin	binary ROM candidate (identity requires verification)	1048576	8f6a3e3753fc9e2063823d8e306713bf2b2824f4	
+EVIDENCE/CF48D.bin.lst	lst	disassembly/listing reference	23750632	40672084a4d235306c287179cde440b792415715	
+EVIDENCE/CF48D.xml	xml	XML definition or reference	17805	adfa8e74939596807a53894f5874f87fe8435ed7	EVIDENCE/CF48D.xml | public/assets/aistudio/CF48D_7797437d.xml
+EVIDENCE/D9_BR60B.dat	dat	Nissan DAT container/candidate (decode identity unverified)	540349	41d609d99fb779a50727b643b1e0e0a76d902e53	
+EVIDENCE/D9_BR61B.dat	dat	Nissan DAT container/candidate (decode identity unverified)	540349	0d4f7f19b665fb62b117eb1750318ea3ddce8c13	
+EVIDENCE/D9_JD08B.dat	dat	Nissan DAT container/candidate (decode identity unverified)	540349	da1516a4b945fd0c1c3bec302f17c4d108bc8409	
+EVIDENCE/D9_JD09C.dat	dat	Nissan DAT container/candidate (decode identity unverified)	540349	a63fcbb2c378ca10bebbfb4f643cba88b77d2320	
+EVIDENCE/e1bc11b.dat	dat	Nissan DAT container/candidate (decode identity unverified)	485548	57278b292212001fe899038fccac100e19035ca1	
+EVIDENCE/e1bc12b.dat	dat	Nissan DAT container/candidate (decode identity unverified)	645526	7cf6cd75e5fcdad583d2fdfa6939ebc9d50b55b6	
+EVIDENCE/E1BR20E.dat	dat	Nissan DAT container/candidate (decode identity unverified)	645965	8d6a61676412732bb429981f56120f061c7f89dd	
+EVIDENCE/E1BR50E.dat	dat	Nissan DAT container/candidate (decode identity unverified)	645965	4c557425acf0f7f3ec529dca1e8ea90fdbabcf41	
+EVIDENCE/E1BT40A.dat	dat	Nissan DAT container/candidate (decode identity unverified)	645965	a413f6a32aaa79f67b4406771773052d4a4643fe	
+EVIDENCE/E1JD81D.dat	dat	Nissan DAT container/candidate (decode identity unverified)	645965	f79cd2d73060ab1679ba65176dd9ac57fb17e4f5	
+EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip	zip	archive/container (members not resolved)	3037145	d07ae7727a23b6781cfcae7babcbd448f8429d20	
+EVIDENCE/EL19A_ETC_Dashpot_Limiters_fragment-2.xml	xml	XML definition or reference	5245	9365125b1fc368fbc2d28979bb407c97778dd5c3	
+EVIDENCE/EL19A_scalars_A2L_aligned_fragment.xml	xml	XML definition or reference	605833	c200a2c5c2caf461250749666f8cc75482bf4308	
+EVIDENCE/EL19A_scalars_A2L_aligned_v2_fragment.xml	xml	XML definition or reference	354933	0470fdf4aa7be2022843c345013c9a84918d185f	
+EVIDENCE/EL19A_XML_PREVIEW/EL19A_1D_preview.xml	xml	XML definition or reference	1281	c17a6c3644964c427cfa0a2f6ca1d1b722096b9f	
+EVIDENCE/EM43A Back To Stock.OsirisROM	osirisrom	OsirisROM container	1048838	b489343cc3243bfd75473c02c6dda02baffa908d	EVIDENCE/EM43A Back To Stock.OsirisROM | EVIDENCE/osiris/EM43A Back To Stock.OsirisROM
+EVIDENCE/EM43A.bin	bin	binary ROM candidate (identity requires verification)	1048576	557697f122cc4171d6bf428286fb64208f600f17	EVIDENCE/EM43A.bin | EVIDENCE/osiris/EM43A Back To Stock.OsirisROM.romdata.bin
+EVIDENCE/EM43A.OsirisROM	osirisrom	OsirisROM container	1049801	bda7012c88c7e01f51e300762ba0fbb64c8f640a	EVIDENCE/EM43A.OsirisROM | EVIDENCE/osiris/EM43A.OsirisROM
+EVIDENCE/mr18bin.zip	zip	archive/container (members not resolved)	3964411	b027e2d36b5307d269539e0a9917d50b3a36bbcd	
+EVIDENCE/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols	ols	OLS project/reference	1164171	bdfe0234412aef0448978fbf6f6e447847e6d5fd	EVIDENCE/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols | EVIDENCE/renault new/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols | Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols
+EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19	s19	firmware/hex image candidate	3006464	ba9d1637676021f661b5ed6ef6581d354509ec10	EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19 | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19 | EVIDENCE/side project/9APCTDEM06.s19
+EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM07.s19	s19	firmware/hex image candidate	3006464	b309cb81be976a48230da55853e024585408854b	EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM07.s19 | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM07.s19 | EVIDENCE/side project/9APCTDEM07.s19
+EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM08.s19	s19	firmware/hex image candidate	3006464	ad959246c3248937c9ca42923f01e45f4b05e585	EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM08.s19 | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM08.s19 | EVIDENCE/side project/9APCTDEM08.s19
+EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19	s19	firmware/hex image candidate	3006464	ba9d1637676021f661b5ed6ef6581d354509ec10	EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19 | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19 | EVIDENCE/side project/9APCTDEM06.s19
+EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM07.s19	s19	firmware/hex image candidate	3006464	b309cb81be976a48230da55853e024585408854b	EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM07.s19 | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM07.s19 | EVIDENCE/side project/9APCTDEM07.s19
+EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM08.s19	s19	firmware/hex image candidate	3006464	ad959246c3248937c9ca42923f01e45f4b05e585	EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM08.s19 | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM08.s19 | EVIDENCE/side project/9APCTDEM08.s19
+EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l	a2l	A2L reference	3762808	b99e142f781c9e6d7982a439609172a069a9a2d8	EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l | EVIDENCE/RFCC_2XHK19BDF1.a2l | EVIDENCE/renault new/RFCC_2XHK19BDF1.a2l | EVIDENCE/side project/RFCC_2XHK19BDF1.a2l
+EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l	a2l	A2L reference	3762808	b99e142f781c9e6d7982a439609172a069a9a2d8	EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l | EVIDENCE/RFCC_2XHK19BDF1.a2l | EVIDENCE/renault new/RFCC_2XHK19BDF1.a2l | EVIDENCE/side project/RFCC_2XHK19BDF1.a2l
+EVIDENCE/Nissan Tiida_C12W_3DD9A_705828N.bin	bin	binary ROM candidate (identity requires verification)	1048576	bbfa0b68d7646f9cf81b252f53101fe6d494cf61	
+EVIDENCE/Nissan Tiida_C12W_3DD9A_705828N.zip	zip	archive/container (members not resolved)	643388	d045585ebab3c2a10705e1c30c3ad1bd66e79477	
+EVIDENCE/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip	zip	archive/container (members not resolved)	643447	733fb8147c17a735b295e6287d62e3049c7363bc	
+EVIDENCE/NissanDefinitions-master.zip	zip	archive/container (members not resolved)	196965	ce0ac07bc56a4cf8ed8699b38ca03d5e6377a25a	EVIDENCE/NissanDefinitions-master.zip | EVIDENCE/side project/NissanDefinitions-master.zip
+EVIDENCE/NissanDefs-master.zip	zip	archive/container (members not resolved)	36737	f4b006b0b6169a4caf92257e47f2ebc6e9a1c20b	EVIDENCE/NissanDefs-master.zip | EVIDENCE/side project/NissanDefs-master.zip
+EVIDENCE/NissanDefs-master(1).zip	zip	archive/container (members not resolved)	90292	4b2340cdc4070ef7e7532e673c8d0f431e5dce87	EVIDENCE/NissanDefs-master(1).zip | EVIDENCE/side project/NissanDefs-master(1).zip
+EVIDENCE/osiris/EM43A Back To Stock.OsirisROM	osirisrom	OsirisROM container	1048838	b489343cc3243bfd75473c02c6dda02baffa908d	EVIDENCE/EM43A Back To Stock.OsirisROM | EVIDENCE/osiris/EM43A Back To Stock.OsirisROM
+EVIDENCE/osiris/EM43A Back To Stock.OsirisROM.romdata.bin	bin	binary ROM candidate (identity requires verification)	1048576	557697f122cc4171d6bf428286fb64208f600f17	EVIDENCE/EM43A.bin | EVIDENCE/osiris/EM43A Back To Stock.OsirisROM.romdata.bin
+EVIDENCE/osiris/EM43A.OsirisROM	osirisrom	OsirisROM container	1049801	bda7012c88c7e01f51e300762ba0fbb64c8f640a	EVIDENCE/EM43A.OsirisROM | EVIDENCE/osiris/EM43A.OsirisROM
+EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin	bin	binary ROM candidate (identity requires verification)	1048576	75051a0fa45645724556e20c3447e4fca1b65720	
+EVIDENCE/osiris/UPREV_EM43A_patch_review_package.zip	zip	archive/container (members not resolved)	20268	c59af22f6af8d7287d6f0cb77562b557540fb8c4	
+EVIDENCE/r4r42r24r2.bin	bin	binary ROM candidate (identity requires verification)	524288	e5be9a0f5a286776f0803da27c2595ac7cad4ae8	
+EVIDENCE/Renault 3.5 V6 SH7058 4.09.ols.zip	zip	archive/container (members not resolved)	1188253	750d85868fc92e37e17b8fabccdc29d9171a9369	
+EVIDENCE/renault new/m4r.zip	zip	archive/container (members not resolved)	2240441	c5f4d9adcec431c29ed55bf3c6a6f49d512e223d	
+EVIDENCE/renault new/m4r/D9A0201653_DOSMOT.hex	hex	firmware/hex image candidate	298192	6af5dbaa0a817328cc4d0551e1a97417ea8c3b65	
+EVIDENCE/renault new/m4r/D9A0201653_DOSMOT.S19	s19	firmware/hex image candidate	309806	682c420bb87c3038799be2910cf43fdeeab957e7	
+EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_2.hex	hex	firmware/hex image candidate	298192	5877899e0446107fa7bae1a4837bb5ab4ea72ec0	
+EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_2.S19	s19	firmware/hex image candidate	309806	7ec066fe4670b161f7bc79170386dc4d9543c817	
+EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_BMS_carti_RR.hex	hex	firmware/hex image candidate	298192	dd9fa2593b0b247fd6855fad99db7ba2c449475d	
+EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_BMS_carti_RR.s19	s19	firmware/hex image candidate	309806	c95d2a8f7b20e113ee52d138912a1817272e51bd	
+EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_BMS.s19	s19	firmware/hex image candidate	309806	7c239b5c0e6e0b0b7815a6ba0ab5ca1da8ef9bbd	
+EVIDENCE/renault new/m4r/m4r_2/RD96C000_INV.A2L	a2l	A2L reference	8477586	320f1a81f4f18dbe93032cd5d085a783471fd8f9	
+EVIDENCE/renault new/m4r/RD9A0200_INV.A2L	a2l	A2L reference	9982988	447b3b8725652fe30e028d97167a7738e257b850	
+EVIDENCE/renault new/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols	ols	OLS project/reference	1164171	bdfe0234412aef0448978fbf6f6e447847e6d5fd	EVIDENCE/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols | EVIDENCE/renault new/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols | Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols
+EVIDENCE/renault new/p_659_r19e1.a2l	a2l	A2L reference	15441465	a9e589cf49e0fb36956d4fef6b6444b460bee08b	EVIDENCE/renault new/p_659_r19e1.a2l | p_659_r19e1.a2l
+EVIDENCE/renault new/ren.zip	zip	archive/container (members not resolved)	3121550	def7e9946beac0321b8e3cbb3c20eba3c76954e5	
+EVIDENCE/renault new/Renault_Megane_III_1.2__16V_TCe_EMS3155_237108770R__(Original).ols	ols	OLS project/reference	12075967	0a12f983ebf18cde12b6f70b62a960bea92e24a5	
+EVIDENCE/renault new/Renault_Megane_III_2.0__16V_TCe_EMS3155_RD9A2B2000000__(191kw_260cv).ols	ols	OLS project/reference	5153274	86de58725571062c8c1cbae77e36b20d6c6da044	
+EVIDENCE/renault new/Renault_Megane_III_RS_250_EMS3110_RD9A197000000__(Original).ols	ols	OLS project/reference	4639358	d25b158860e211a4803add46cf0c7fb3618aebba	
+EVIDENCE/renault new/RFCC_2XHK19BDF1.a2l	a2l	A2L reference	3762808	b99e142f781c9e6d7982a439609172a069a9a2d8	EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l | EVIDENCE/RFCC_2XHK19BDF1.a2l | EVIDENCE/renault new/RFCC_2XHK19BDF1.a2l | EVIDENCE/side project/RFCC_2XHK19BDF1.a2l
+EVIDENCE/renault new/RS1941_C1_84rc.hex	hex	firmware/hex image candidate	3706379	e0e5228c3f8b4745e38044eaf2b4207c7f8dba2d	
+EVIDENCE/renault new/SID310_Renault Megane III - RFE54000).ols	ols	OLS project/reference	18737461	5fa2a97a9cc60f4ffef592c13761cd5a08d23e9f	
+EVIDENCE/RFCC_2XHK19BDF1.a2l	a2l	A2L reference	3762808	b99e142f781c9e6d7982a439609172a069a9a2d8	EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l | EVIDENCE/RFCC_2XHK19BDF1.a2l | EVIDENCE/renault new/RFCC_2XHK19BDF1.a2l | EVIDENCE/side project/RFCC_2XHK19BDF1.a2l
+EVIDENCE/rr roms/02 Patrol GU TB48DE VC266.bin.zip	zip	archive/container (members not resolved)	287172	26328a8191d6b25b7493e4b407c26b5d3fdf181a	
+EVIDENCE/rr roms/02altima35_23710-8J164.bin.zip	zip	archive/container (members not resolved)	338957	a48a47bca23bcfb71a0b3c5f81ffe1b954c0d68b	
+EVIDENCE/rr roms/02maxiama23710_5Y713.bin.zip	zip	archive/container (members not resolved)	339365	e8afbd051e90b80576f15623566858f0c80269cf	
+EVIDENCE/rr roms/03 Frontier D22 KA24DE USDM Calif 1Q4MDR.bin	bin	binary ROM candidate (identity requires verification)	524288	9f315fcc63d3cc82d3a4abb6f051dec4c33935fd	
+EVIDENCE/rr roms/04_g35x_AC31C.bin.zip	zip	archive/container (members not resolved)	402544	c61474ca517ff919ea880957030b9bee68ee0627	
+EVIDENCE/rr roms/06maxima_zk01B.bin.zip	zip	archive/container (members not resolved)	452733	eabca5f17ea0024d1521f3017cb9b2198cf84073	
+EVIDENCE/rr roms/07 murano sl fwd-1CC25B-20250807-195612.zip	zip	archive/container (members not resolved)	483903	46ba9b873ad7304f3f277e5fa143dddb2b3524ff	
+EVIDENCE/rr roms/14CE1A_F4KH1DQGNV1-20201114-110908.bin.zip	zip	archive/container (members not resolved)	57715	991bb684a36bd814aa3268fc5774a14651cdccd8	
+EVIDENCE/rr roms/14EF2A_F4KH1DQGNV1-stok_2.0CVT4WD.bin.zip	zip	archive/container (members not resolved)	58017	021034aa1cbba0d8b1fd638ba8194d5d521e71e6	
+EVIDENCE/rr roms/14HF2A_F5FZ5TZHNR1.zip	zip	archive/container (members not resolved)	76587	1eb3f259eaf5be9e57592e1922dd29b842884e0a	
+EVIDENCE/rr roms/14ME6B_2XHK19BDF1-20180703-184814.bin.zip	zip	archive/container (members not resolved)	642620	84c90aab1883e32197c1f558a0083811b82800f0	
+EVIDENCE/rr roms/14ME6B_2XHK19BDF1-20180802-181458.bin.zip	zip	archive/container (members not resolved)	642620	f9353243485402a734759098506525e3b5305263	
+EVIDENCE/rr roms/15W510read.bin.zip	zip	archive/container (members not resolved)	257728	21603e8e30ab80f82c74ba0f668d686d596f3f89	
+EVIDENCE/rr roms/15Y006-20160703-144414.bin.zip	zip	archive/container (members not resolved)	254054	bc42cded27d9f0b1e3533ad51de3246acf2c05cc	
+EVIDENCE/rr roms/15Y702-20161008-082016-a56-t67.bin.zip	zip	archive/container (members not resolved)	338973	457a93fe7068e98e4a1c4a7aeaf6bf1acc4e5d59	
+EVIDENCE/rr roms/15Y724-20160628-134949_auto_ecu.bin.zip	zip	archive/container (members not resolved)	339394	08082f2c295da35da842c42694d1e481940cb971	
+EVIDENCE/rr roms/16Y300-20160930-153848.bin.zip	zip	archive/container (members not resolved)	342897	a5e03b71cde4852930c7f7e0a1a1afa8ffd2c067	
+EVIDENCE/rr roms/18n881stock file sh7051.zip	zip	archive/container (members not resolved)	119018	e87ee27b23402c23fdc333148e5dfc6c04fb410a	
+EVIDENCE/rr roms/197412.zip	zip	archive/container (members not resolved)	291888	084d48043ff748d1ace1e83bddb2f8bbf9daaac5	
+EVIDENCE/rr roms/19GC4B_stock.zip	zip	archive/container (members not resolved)	632213	9f2a15e35229f65907ad0790826ae2555db10fff	
+EVIDENCE/rr roms/19J074-20161202-145055.bin.zip	zip	archive/container (members not resolved)	343357	086d8b83695dfb24bfafc6bc0e24ae179bd27c96	
+EVIDENCE/rr roms/1A16A_Stock.zip	zip	archive/container (members not resolved)	638884	cf777a1317b684d264c6b0cf2bcfb58566a0d1a8	
+EVIDENCE/rr roms/1AU40B.bin.zip	zip	archive/container (members not resolved)	242088	e01c9517a59adfdac359a0e38b4ce774b64484ef	
+EVIDENCE/rr roms/1CC02A-20180728-160303.bin.zip	zip	archive/container (members not resolved)	431920	9c3f04465781855d0cc005423ce3508d6947a542	EVIDENCE/rr roms/1CC02A-20180728-160303.bin(1).zip | EVIDENCE/rr roms/1CC02A-20180728-160303.bin.zip
+EVIDENCE/rr roms/1CC02A-20180728-160303.bin(1).zip	zip	archive/container (members not resolved)	431920	9c3f04465781855d0cc005423ce3508d6947a542	EVIDENCE/rr roms/1CC02A-20180728-160303.bin(1).zip | EVIDENCE/rr roms/1CC02A-20180728-160303.bin.zip
+EVIDENCE/rr roms/1CD007.bin.zip	zip	archive/container (members not resolved)	337481	cb06b8de2f32044692d328806b062f6a04ae9bc1	
+EVIDENCE/rr roms/1cd700.bin.zip	zip	archive/container (members not resolved)	363241	09b7c39f75fa1d9006511116323fee0874163e1a	
+EVIDENCE/rr roms/1CF40D.bin.zip	zip	archive/container (members not resolved)	456469	7060f71bb11494611b5857eabf55388d7902edc6	
+EVIDENCE/rr roms/1CM31C-20160617-121232.bin.zip	zip	archive/container (members not resolved)	470618	6e43652ea9c19607ae9b60b22d924861e71b2955	
+EVIDENCE/rr roms/1EG03E_0-100000_8J5UrKo.bin.zip	zip	archive/container (members not resolved)	446735	56dba39420b1361ce7f31a7513e4d3870c5791c1	
+EVIDENCE/rr roms/1JK59A_2FZ35YN21-20220709-192521.zip	zip	archive/container (members not resolved)	825287	4ef7390fa1137dfe95b4f138baba932dc1f5dd64	
+EVIDENCE/rr roms/1JL00C.zip	zip	archive/container (members not resolved)	663151	b9d1864ea6b9231ac4d3cf9ae6b2c261549ada97	
+EVIDENCE/rr roms/1JL04A.zip	zip	archive/container (members not resolved)	661202	d8faf87b80fd9dcc7531feb94d2e790ca96f9bfa	
+EVIDENCE/rr roms/1YZ5A_QX70.zip	zip	archive/container (members not resolved)	824723	8dcdedf4f534f9a6546ea9c962989f2f031593fb	
+EVIDENCE/rr roms/2001 Nissan Skyline V35 VQ25DD ECU-AL500.bin.zip	zip	archive/container (members not resolved)	302041	eb9479b5c55038df20b87ad7fca223f57b95f6b7	
+EVIDENCE/rr roms/2002infinitiG20SPORTstockrom.bin	bin	binary ROM candidate (identity requires verification)	524288	a0e7e442d3d65947cf71db38671344a704fff105	EVIDENCE/rr roms/2002infinitiG20SPORTstockrom(1).bin | EVIDENCE/rr roms/2002infinitiG20SPORTstockrom.bin
+EVIDENCE/rr roms/2002infinitiG20SPORTstockrom(1).bin	bin	binary ROM candidate (identity requires verification)	524288	a0e7e442d3d65947cf71db38671344a704fff105	EVIDENCE/rr roms/2002infinitiG20SPORTstockrom(1).bin | EVIDENCE/rr roms/2002infinitiG20SPORTstockrom.bin
+EVIDENCE/rr roms/2003 Nissan Sentra XE auto QG18DE.bin.zip	zip	archive/container (members not resolved)	318525	7f7411414f1bce59abbbe8c157bb7fc9ec07e747	
+EVIDENCE/rr roms/2004_specv_8U906.bin.zip	zip	archive/container (members not resolved)	326131	76509577fe60eb4cf8a363c140ecfc14990633d1	
+EVIDENCE/rr roms/2005_350Z_1CF000.bin.zip	zip	archive/container (members not resolved)	442580	1c9afa02628d17c0fbb48d69875be157766229df	
+EVIDENCE/rr roms/2006 Altima 25 Auto.zip	zip	archive/container (members not resolved)	3122637	257def978b5d5693af8ace7ad844ed8e6cd13713	
+EVIDENCE/rr roms/2006 Nissan 350Z Base 6MT.zip	zip	archive/container (members not resolved)	471000	80d7abf445810330b9fd52de55cef43ac8185b9f	
+EVIDENCE/rr roms/2006_350Z_1CF43D_1.bin.zip	zip	archive/container (members not resolved)	470639	28a55e09a6e69d7ddfde1d52522edcff31fc54ce	
+EVIDENCE/rr roms/2010 GTR_JF33B_8SMF9TDE_SH705822N_Stock.zip	zip	archive/container (members not resolved)	601215	b175ccca12ecc1f906e0aaf9d21fa9dc58a3ede8	
+EVIDENCE/rr roms/2020651123.bin.zip	zip	archive/container (members not resolved)	611333	e12b23229b297cafd3a5ab33be37a77b0498250d	
+EVIDENCE/rr roms/23110-43730-07-B10-QG18DE-AT.zip	zip	archive/container (members not resolved)	301212	89441aedd8bcf7fb90b894afab6e854d62b3757a	
+EVIDENCE/rr roms/23710-5W565-03-R50-VQ35DE-AT.zip	zip	archive/container (members not resolved)	336396	692a5a08fa9dfa5c089e7960f12ae061add43004	
+EVIDENCE/rr roms/23710-6W560-03-R50-VQ35DE-AT.zip	zip	archive/container (members not resolved)	336397	39ec3e2aac01f06aefbd6e1d418c57cf4adc09a0	
+EVIDENCE/rr roms/23710-7Y001.bin.zip	zip	archive/container (members not resolved)	359433	105466b6c53535bf220b65f543ce230df4fd4ee4	
+EVIDENCE/rr roms/23710-8W83B-08-C11-MR18DE-AT(2).zip	zip	archive/container (members not resolved)	503302	c1586a33728a8cbd2135a5411c6c32e6a8e7bb41	
+EVIDENCE/rr roms/23710-AG900.zip	zip	archive/container (members not resolved)	262308	c66deb5856f1f55db7efbc816c9c77e2c79c70a6	
+EVIDENCE/rr roms/23710-AG920.zip	zip	archive/container (members not resolved)	262308	d80f2e63c00d5e4c9e4b189cf09119851e1ca7a4	
+EVIDENCE/rr roms/23710-AJ401.zip	zip	archive/container (members not resolved)	262308	5471b7837e9393d25dfee0d3b44dd57b9e59b13e	
+EVIDENCE/rr roms/23710-AJ411.zip	zip	archive/container (members not resolved)	262308	c517f522f5cb8fe9d636bbc3efe8cb938ae25c6c	
+EVIDENCE/rr roms/23710-AM905.bin.zip	zip	archive/container (members not resolved)	275892	2aff76b4d1d0b53a7540c92e10f167d1decf28b6	
+EVIDENCE/rr roms/23710-AM91A.bin.zip	zip	archive/container (members not resolved)	278063	daba0c4177b71d207608afb0fbe842038db5f235	
+EVIDENCE/rr roms/23710-CD406.bin.zip	zip	archive/container (members not resolved)	290423	a90a5ea370571bf9b9553f9410dd236190684f75	
+EVIDENCE/rr roms/23710-EL13A-08-C11-MR18DE-CVT(2).zip	zip	archive/container (members not resolved)	505305	ab6dc38c75b0d28ef0a74cc13cbb30d46e719f87	
+EVIDENCE/rr roms/23710-WL60B.bin	bin	binary ROM candidate (identity requires verification)	524288	d318a9a2a0d3928fb23d7d3992a72c1a5426c3a2	
+EVIDENCE/rr roms/23710-ZK03A.bin.zip	zip	archive/container (members not resolved)	452587	e36cd2cc98c51f61f9b0491885c4f18aec923455	
+EVIDENCE/rr roms/28.03.21 CD008 Stock.bin	bin	binary ROM candidate (identity requires verification)	524288	ca3285788a3f26d9e2752bb56b923700f8841aa4	
+EVIDENCE/rr roms/350Z CD405.bin.zip	zip	archive/container (members not resolved)	275042	8f4064ff8ba966473e1bd0977fe891cc196c65a2	
+EVIDENCE/rr roms/350z_cd700_2003.bin.zip	zip	archive/container (members not resolved)	363259	6ce7368dd447a4b9dbf9a4cf4208c38664409aa2	
+EVIDENCE/rr roms/3ZVH2D1_19Y410_SH705513N_A56-U18.bin.zip	zip	archive/container (members not resolved)	276731	6ec322dc15c88e4ce3ce878f368d09a9081df0dd	
+EVIDENCE/rr roms/3ZVH2D1_9Y510_SH705513N_A56-U20.zip	zip	archive/container (members not resolved)	277750	04fcf1b3e04e2ebcd9f2e9f68f507cd09ef8946f	
+EVIDENCE/rr roms/3ZVNSD3_19W400_SH705513N_A56-X75.bin.zip	zip	archive/container (members not resolved)	291431	2d9ebaa35c2c9c892765937b907732cd83aeeeae	
+EVIDENCE/rr roms/4ZVA9D6_19W73B_SH705520N_A56-Z70.bin.zip	zip	archive/container (members not resolved)	294651	624d262d320d353e8b35d99c9ba04c61d919bb6f	
+EVIDENCE/rr roms/5TT9WN9_1CC00B_SH705821N.bin.zip	zip	archive/container (members not resolved)	433360	b87b1823283bf2352ef5c040dc80663eedf90df6	
+EVIDENCE/rr roms/5TTJANA_1CC06A_SH705821N.bin.zip	zip	archive/container (members not resolved)	433522	23bbc74a7360c76b77a120e07c789e8c1beace4b	
+EVIDENCE/rr roms/5TTVBN6_1CC00A_SH705821N.bin.zip	zip	archive/container (members not resolved)	431492	7ff4cf4c9772df576c106b4272bc4f20684c45d1	
+EVIDENCE/rr roms/5TTVBN6_1CC020_SH705821N.bin.zip	zip	archive/container (members not resolved)	431580	5baa6c80ed8fa7855e8764f06bc77f2ee36b700b	
+EVIDENCE/rr roms/5w502.zip	zip	archive/container (members not resolved)	259016	ac4cdf47e89f81bafe3235b6a6e848df1f1420b7	
+EVIDENCE/rr roms/5y700.bin.zip	zip	archive/container (members not resolved)	338500	db85c3db33ccc432d25a25f389b6100a2e6ba243	
+EVIDENCE/rr roms/6J107_RomRaider.xml	xml	XML definition or reference	219876	d3ecafdd217bd57cb280993472dc3c3b067afe99	
+EVIDENCE/rr roms/6J109_RomRaider-1.xml	xml	XML definition or reference	219136	e8aa2789ca981942720bfb94e14801524979d697	EVIDENCE/rr roms/6J109_RomRaider-1.xml | EVIDENCE/rr roms/6J109_RomRaider.xml
+EVIDENCE/rr roms/6J109_RomRaider.xml	xml	XML definition or reference	219136	e8aa2789ca981942720bfb94e14801524979d697	EVIDENCE/rr roms/6J109_RomRaider-1.xml | EVIDENCE/rr roms/6J109_RomRaider.xml
+EVIDENCE/rr roms/6W570.bin.zip	zip	archive/container (members not resolved)	335464	d091281ab317b6e2859354871718234be7fef0e5	
+EVIDENCE/rr roms/6Y310_1TKE8Z5N56_SH705507N.bin.zip	zip	archive/container (members not resolved)	343328	f144aed744b4f42da15c5f66e139001fe40952ce	
+EVIDENCE/rr roms/6Y324.xml	xml	XML definition or reference	601	b8f5df21d62e7c0e2a27ecaf40bc21b142d1fcfe	
+EVIDENCE/rr roms/7AT_37VHR_ JDM Skyline.zip	zip	archive/container (members not resolved)	815328	64da69de6b8568d6b8e62bb20e7c715f020afb5a	
+EVIDENCE/rr roms/7y006.bin	bin	binary ROM candidate (identity requires verification)	524288	92d44c3aacb7e610ce262fa5f7cf6bab6836a776	
+EVIDENCE/rr roms/8H760.bin.zip	zip	archive/container (members not resolved)	331936	11e1cc044d5943cb762c0b622bc41400522f048d	
+EVIDENCE/rr roms/8H762.bin.zip	zip	archive/container (members not resolved)	339136	5ae62cead1c26e2c986d009da5ebc18104c2a473	
+EVIDENCE/rr roms/8J160 2002 nissan altima.bin.zip	zip	archive/container (members not resolved)	338551	ee9a9347d7047ab6f64e43752a7478c7d87444a1	
+EVIDENCE/rr roms/8u023.bin.bin.zip	zip	archive/container (members not resolved)	337605	b149c5f2fe55674b6cff4b607e27342e763e8d88	
+EVIDENCE/rr roms/8U07B_Specv_Original.bin.zip	zip	archive/container (members not resolved)	341907	bc6410cdfd7b0651ffeba46f355e15477782ba0c	
+EVIDENCE/rr roms/8U52B.bin.zip	zip	archive/container (members not resolved)	341889	e4b4719abe26d38a985d4daead485a39d55fc42f	
+EVIDENCE/rr roms/8y106.bin.zip	zip	archive/container (members not resolved)	364267	f548a5c959b6b7422cb4b6fca32cc71e37e7a0fb	
+EVIDENCE/rr roms/9GC4B.bin	bin	binary ROM candidate (identity requires verification)	1048576	e5802b919055f4b8fc72210bd1e82d589a7babd0	
+EVIDENCE/rr roms/9j00b.bin.zip	zip	archive/container (members not resolved)	341874	8693f5dbf958e4fbde92b51fcbedfeb937a0c74d	
+EVIDENCE/rr roms/9J00B.bin(1).zip	zip	archive/container (members not resolved)	341874	cba99bbdb8f8a2d24d2a1c6de2e3185718fb6d5d	
+EVIDENCE/rr roms/9J00B.xml	xml	XML definition or reference	12549	655ea0fdfbc6d1c711ac5e3f517137f293af7a98	
+EVIDENCE/rr roms/AC406 - 04' G35 MT.bin.zip	zip	archive/container (members not resolved)	402249	b8ac28d91c9ff45115bba22eb993bb647af7f087	
+EVIDENCE/rr roms/AC800.zip	zip	archive/container (members not resolved)	443249	008fd939b7ce9b06c36da8cc3eee1159f7986217	
+EVIDENCE/rr roms/AM605.zip	zip	archive/container (members not resolved)	337276	cf91406013ee5320ccd4ac230d341a7ae5690266	
+EVIDENCE/rr roms/AM905_7055_20190313.bin.zip	zip	archive/container (members not resolved)	275908	dd7e8d6085f819ccae393229a783685d89d02e4c	
+EVIDENCE/rr roms/as7058.bin.zip	zip	archive/container (members not resolved)	544786	f04c91150f951b4acf6b5174b77bb64a0f0f43ce	
+EVIDENCE/rr roms/AT30A_F50.bin	bin	binary ROM candidate (identity requires verification)	524288	337b97d60c075cd79af072967258731aea807335	
+EVIDENCE/rr roms/BASEmODELstockrom.bin	bin	binary ROM candidate (identity requires verification)	524288	9d27f786f4c4bbdd8240e6055278a45d469f3f05	
+EVIDENCE/rr roms/CD000.bin.zip	zip	archive/container (members not resolved)	671409	539f49b0c13b984dd0fbf2413358b64dac3bf3b1	
+EVIDENCE/rr roms/CD001.zip	zip	archive/container (members not resolved)	337983	fd2f86abb9eedf003b047d86920c75b21950259b	
+EVIDENCE/rr roms/cd002.bin.zip	zip	archive/container (members not resolved)	337479	943c796b49000b6d9144b65e573373a2462bf4ae	
+EVIDENCE/rr roms/cd006_dump.bin.zip	zip	archive/container (members not resolved)	337382	512265d9697c49962a7d20a525128f820e72156f	
+EVIDENCE/rr roms/cd006.bin.zip	zip	archive/container (members not resolved)	337372	e528f429a67ee954f1a58beaae04267f070616f1	
+EVIDENCE/rr roms/CE810.bin.zip	zip	archive/container (members not resolved)	402028	25490bf3c3662facfde0b6efa3d4cb73e0113cc5	
+EVIDENCE/rr roms/CE811 (Z350 2006 5ZVS8N02 SH7058).bin.zip	zip	archive/container (members not resolved)	402216	2e6c7e8c4546aa316de3b387fd84949e5df9e3ec	
+EVIDENCE/rr roms/CF020 Stock.bin	bin	binary ROM candidate (identity requires verification)	1048576	a07b994fa43b37685b184258fa5562be7b21efe1	
+EVIDENCE/rr roms/CF100.zip	zip	archive/container (members not resolved)	442891	b23e1fd1e3335fd74b67112783c77ddf251f2e2f	
+EVIDENCE/rr roms/CF40E.bin.zip	zip	archive/container (members not resolved)	470559	6e934374047d679bd5df2593a39571cb19089e83	
+EVIDENCE/rr roms/cf43a.zip	zip	archive/container (members not resolved)	462309	f0a7d7b27939ed811028408f42430d906668ecf8	
+EVIDENCE/rr roms/CF49A-1.xml	xml	XML definition or reference	12906	266fcd935a911d0e608a57446ec76ea9a1c41125	EVIDENCE/rr roms/CF49A-1.xml | EVIDENCE/rr roms/CF49A.xml
+EVIDENCE/rr roms/CF49A.xml	xml	XML definition or reference	12906	266fcd935a911d0e608a57446ec76ea9a1c41125	EVIDENCE/rr roms/CF49A-1.xml | EVIDENCE/rr roms/CF49A.xml
+EVIDENCE/rr roms/CM30Bstock_rom.bin	bin	binary ROM candidate (identity requires verification)	1048576	912887d468e7a4da74b585e2d3ab0cd93c2888dd	
+EVIDENCE/rr roms/cm37a.bin.zip	zip	archive/container (members not resolved)	452242	33b59d992e665e785a03203d88c7694ebfe36dce	
+EVIDENCE/rr roms/E1JA01C.zip	zip	archive/container (members not resolved)	689398	ed7410cc32fd2300dd36658e4de86f55d747bba0	
+EVIDENCE/rr roms/E1JB00E.zip	zip	archive/container (members not resolved)	732171	d0ff400469572038f6a465dcefe19805dfccf0d5	
+EVIDENCE/rr roms/EQ870.bin.zip	zip	archive/container (members not resolved)	306560	9fe9bfcc080746fd92ab53736d829734b7654a39	
+EVIDENCE/rr roms/EQ87A.bin.zip	zip	archive/container (members not resolved)	306561	96fc6127cb4a5bfbf5824215c59b79d71ef2466e	
+EVIDENCE/rr roms/EV52D_8MFK36N15_ Stock.zip	zip	archive/container (members not resolved)	579277	48b2de3f05f93ee7f17074e0d18baaf2486590f2	
+EVIDENCE/rr roms/FIRST ALTIMA DUMP 1ZD89B-20240813-143342.bin	bin	binary ROM candidate (identity requires verification)	1048576	493e658af56ce3e493e88ca3ce769b4b9f17fb1f	
+EVIDENCE/rr roms/G35-2005-Sedan-AT-23710-AC700.zip	zip	archive/container (members not resolved)	442941	fa9a9e14029291b90c2009653c3296872ba94434	
+EVIDENCE/rr roms/g35.bin.zip	zip	archive/container (members not resolved)	337424	ee6895c01556ac6bf564bcf12f7d4ab858499681	
+EVIDENCE/rr roms/HR16DE_1EC80A_SH7055.bin.zip	zip	archive/container (members not resolved)	359009	30cb68a8ea743eebeabd50325ac8087533f8b7d9	
+EVIDENCE/rr roms/HR16DE_1EC82A_SH7055.bin.zip	zip	archive/container (members not resolved)	359004	253808dec71058dccd098c8cd6b77fbf37d2eb2e	
+EVIDENCE/rr roms/JK78C.bin	bin	binary ROM candidate (identity requires verification)	1048576	1413b503299c8fc4337f758beab9b9fc08237014	
+EVIDENCE/rr roms/M5113Nismo.bin	bin	binary ROM candidate (identity requires verification)	524288	1534b9c4910ab37f8b98ca2dfa81b9aecd4b76cf	
+EVIDENCE/rr roms/Micra K12 CR12 MEC32 AY301 2005.bin	bin	binary ROM candidate (identity requires verification)	393216	f1f0bf4ae04befdeb7667aacc04d6e20f6f74927	
+EVIDENCE/rr roms/my_2004_v35_vq35de_6mt_2017318748.bin.zip	zip	archive/container (members not resolved)	275839	48d84c89940e64bdb427aa2ede2003fb937024d0	
+EVIDENCE/rr roms/my_rom 7055_35.bin	bin	binary ROM candidate (identity requires verification)	524288	09bd541e8182c0966042373ae7ed0c6150b1514a	
+EVIDENCE/rr roms/my_rom_2Y110_read_w_2sidkey.bin	bin	binary ROM candidate (identity requires verification)	262114	0bb62e9502f0ff1a9617caaad33e3f75c21a10c9	
+EVIDENCE/rr roms/Nissan GTR R351JF51A 8SMF9TDE Original.zip	zip	archive/container (members not resolved)	593799	8bda535b2162c4782dbbd5f6c2d97971f5b90120	
+EVIDENCE/rr roms/Nissan Patrol 2004 GU3 TB48DE MT Australia VC264.bin.zip	zip	archive/container (members not resolved)	116019	cd4cf938ce8b6b7ff01134851594f3741992b7d3	
+EVIDENCE/rr roms/Nissan_Juke_1.6L_MT_94hp_2014Y_11KE6C_2XHK19BDF1_PCMFlash.zip	zip	archive/container (members not resolved)	773594	ec68b656d89064bb66bee7986452c0181357a29c	
+EVIDENCE/rr roms/Nissan_Note_E11_2012Y_1.6L_HR16DE_AT_23710-BH32A_SH705520N_PCMFlash.zip	zip	archive/container (members not resolved)	581790	52df83b20e4445eefcc9e2645b92fd85770561ee	
+EVIDENCE/rr roms/Nissan_Primera_2005_QR20DE_103kW_CVT_1BA060_705513N.bin	bin	binary ROM candidate (identity requires verification)	524288	7de30dc26f6e65787d61c5246e6bfe1442e38600	
+EVIDENCE/rr roms/primera p12 1.8 23710-ba116.bin.zip	zip	archive/container (members not resolved)	298962	3ef5f0acd3d1168d56babbdec8cacbb02d869caa	
+EVIDENCE/rr roms/Primera_P12_MEC32_550_C1_3820.bin.zip	zip	archive/container (members not resolved)	297526	897830d7b52e0ea05b527d7ef20e0f8e1b4d040b	
+EVIDENCE/rr roms/Q1_JA93A.zip	zip	archive/container (members not resolved)	700269	a1ae98e8a83144b8c3bc026f214251bb1f0209a3	
+EVIDENCE/rr roms/sentra_8U92A.bin(1).zip	zip	archive/container (members not resolved)	333141	c577a3bfadde10d3bc91f7760d7a22da7d496713	
+EVIDENCE/rr roms/Sentra_QG18DE_16Z68A.bin.zip	zip	archive/container (members not resolved)	409987	1f7f6666211ecd11077d7a8d38ffde89f599c917	
+EVIDENCE/rr roms/SH705507N_23710-AS700_1AS700.BIN.bin	bin	binary ROM candidate (identity requires verification)	524288	e81a423da5e769d1ea571e89c6a6b1349ccac66c	
+EVIDENCE/rr roms/Stock.bin 1A37D 2010 370Z Nismo.zip	zip	archive/container (members not resolved)	817547	e032bcf2556d05e3692f7a8ed14399eb34aa4b7a	
+EVIDENCE/rr roms/stockecu11.bin.zip	zip	archive/container (members not resolved)	263741	6fefb1854760a487d78b43ad37bd6345bf9d8488	
+EVIDENCE/rr roms/testrr.bin.zip	zip	archive/container (members not resolved)	237433	9206ea718b56005699fd0abd6ae219b3f8029a59	
+EVIDENCE/rr roms/unknown_1KA6A_SH7058.bin.zip	zip	archive/container (members not resolved)	644089	538867fc44daf1b7507132e6d4b664f409cc32c8	
+EVIDENCE/rr roms/unknown_1KE9C_SH7058.bin.zip	zip	archive/container (members not resolved)	631479	2fd05390fcd1ec09b074d4091a86e5f7b146c165	
+EVIDENCE/rr roms/unknown_1KN0B_SH7058.bin.zip	zip	archive/container (members not resolved)	658552	443308e073bf38d00f425e5a9e993ab7f26bcc98	
+EVIDENCE/rr roms/unknown_BN915_SH7055_LOADER10.bin.zip	zip	archive/container (members not resolved)	293902	9ac1e62a5b2ec44e67ac9bc6f08d296d68e9dca0	
+EVIDENCE/rr roms/VC269.bin.zip	zip	archive/container (members not resolved)	287227	53a51839cf483393ac27ce72ca12c40cf46d855d	
+EVIDENCE/rr roms/vq25dd-stagea.zip	zip	archive/container (members not resolved)	295781	d1b4fc4f228839abe3ac349c196c23d8954b7953	
+EVIDENCE/rr roms/vq25dd.bin.zip	zip	archive/container (members not resolved)	298775	689c645c73d6b81284502cb32228d59342e1126e	
+EVIDENCE/rr roms/vq30det23710_CR861.bin.zip	zip	archive/container (members not resolved)	230937	6fcf086bce89a8972f8cd21ceb0c46dcf04bbacb	
+EVIDENCE/rr roms/WE85C_Nissan03AD_AT_QG18DE.bin.zip	zip	archive/container (members not resolved)	249359	95da37fa6e8b9f61e74baadca383a4b226d5c481	
+EVIDENCE/rr roms/X-Trail Man 05.bin.zip	zip	archive/container (members not resolved)	306276	fca60d5aa02168b1a8f065169009c25484fc7f90	
+EVIDENCE/rr roms/XTrail_T30.bin.zip	zip	archive/container (members not resolved)	166917	218f315d57c383e9328550d24514074b09002f2b	
+EVIDENCE/rr roms/z34_2017_stock_ROM.bin.zip	zip	archive/container (members not resolved)	953059	af37f0775f3b626634522d45af21fe3bf3d44e2b	
+EVIDENCE/rr roms/zb010.zip	zip	archive/container (members not resolved)	389076	412db32546140a0e621cac617b3e00bf1d62978a	
+EVIDENCE/rr roms/ZC060.zip	zip	archive/container (members not resolved)	414550	c38cf17ccd0c9035b159894ed6a5834483acb7fa	
+EVIDENCE/rr roms/ZJ05B.bin.zip	zip	archive/container (members not resolved)	455534	07e0e0f0c4e2010df1236cc16380197b918e175c	
+EVIDENCE/sentra revhang/NoRevHang_Sentra_8U92A.bin	bin	binary ROM candidate (identity requires verification)	524288	9635802247655a8c518aedb90aa6291c8587e8ad	
+EVIDENCE/sentra revhang/sentra_8U92A.bin	bin	binary ROM candidate (identity requires verification)	524288	a6b191068c8de0e0faed9762bc905dd82b66d665	
+EVIDENCE/side project/64810223F121200000.hex	hex	firmware/hex image candidate	2520958	db81a94ee93efe2331c0ac5be02d5f8f89ee4b0d	EVIDENCE/64810223F121200000.hex | EVIDENCE/side project/64810223F121200000.hex
+EVIDENCE/side project/64811000p2_m.a2l	a2l	A2L reference	5513192	017f82c337667ead4780eb24316eae5420d88d54	EVIDENCE/64811000p2_m.a2l | EVIDENCE/side project/64811000p2_m.a2l
+EVIDENCE/side project/9APCTDEM06.s19	s19	firmware/hex image candidate	3006464	ba9d1637676021f661b5ed6ef6581d354509ec10	EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19 | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19 | EVIDENCE/side project/9APCTDEM06.s19
+EVIDENCE/side project/9APCTDEM07.s19	s19	firmware/hex image candidate	3006464	b309cb81be976a48230da55853e024585408854b	EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM07.s19 | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM07.s19 | EVIDENCE/side project/9APCTDEM07.s19
+EVIDENCE/side project/9APCTDEM08.s19	s19	firmware/hex image candidate	3006464	ad959246c3248937c9ca42923f01e45f4b05e585	EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM08.s19 | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM08.s19 | EVIDENCE/side project/9APCTDEM08.s19
+EVIDENCE/side project/NissanDefinitions-master.zip	zip	archive/container (members not resolved)	196965	ce0ac07bc56a4cf8ed8699b38ca03d5e6377a25a	EVIDENCE/NissanDefinitions-master.zip | EVIDENCE/side project/NissanDefinitions-master.zip
+EVIDENCE/side project/NissanDefs-master.zip	zip	archive/container (members not resolved)	36737	f4b006b0b6169a4caf92257e47f2ebc6e9a1c20b	EVIDENCE/NissanDefs-master.zip | EVIDENCE/side project/NissanDefs-master.zip
+EVIDENCE/side project/NissanDefs-master(1).zip	zip	archive/container (members not resolved)	90292	4b2340cdc4070ef7e7532e673c8d0f431e5dce87	EVIDENCE/NissanDefs-master(1).zip | EVIDENCE/side project/NissanDefs-master(1).zip
+EVIDENCE/side project/RFCC_2XHK19BDF1.a2l	a2l	A2L reference	3762808	b99e142f781c9e6d7982a439609172a069a9a2d8	EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l | EVIDENCE/RFCC_2XHK19BDF1.a2l | EVIDENCE/renault new/RFCC_2XHK19BDF1.a2l | EVIDENCE/side project/RFCC_2XHK19BDF1.a2l
+EVIDENCE/unknown_EM62B_SH7055.bin	bin	binary ROM candidate (identity requires verification)	524288	f6e595fd6b2ddf640c21a88d999ddf03c46b7937	
+EVIDENCE/unknown_EM62B_SH7055.bin.zip	zip	archive/container (members not resolved)	356656	c5ec8e79237c097a294f9f5b71526719e31ca3c9	
+EVIDENCE/url.bin	bin	binary ROM candidate (identity requires verification)	685214	84995d3ae4225fb1475950547c38bfee0683da7e	
+EVIDENCE/WO65324_2026-11-27_delta114_preview_xml.xml	xml	XML definition or reference	62620	81404df5811b71adc312656c5d5da8fe3338e3a5	
+EVIDENCE/WO65324_2026-11-27_preview_xml.xml	xml	XML definition or reference	154902	b225c731e9e6dc3bbee4b719257d7f1921e22f74	
+Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols	ols	OLS project/reference	1164171	bdfe0234412aef0448978fbf6f6e447847e6d5fd	EVIDENCE/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols | EVIDENCE/renault new/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols | Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols
+p_659_r19e1.a2l	a2l	A2L reference	15441465	a9e589cf49e0fb36956d4fef6b6444b460bee08b	EVIDENCE/renault new/p_659_r19e1.a2l | p_659_r19e1.a2l
+public/assets/aistudio/CF48D_7797437d.xml	xml	XML definition or reference	17805	adfa8e74939596807a53894f5874f87fe8435ed7	EVIDENCE/CF48D.xml | public/assets/aistudio/CF48D_7797437d.xml
+public/assets/aistudio/EL19A_ignition_decoded_fragment_33ea8e67.xml	xml	XML definition or reference	4112	b18be88305f4ed3522cbe638fd79717d8b9afef0	
+public/assets/aistudio/EL19A_merged_definition_v3_08a300db.xml	xml	XML definition or reference	50783	80e9592e42a68faa21454887ace2c32555273499	
+side/f501_ETC.xml	xml	XML definition or reference	8199	31ebc3523acb0092ac165522ed69b10677940dd2	CALIBRATIONS/f501_ETC.xml | side/f501_ETC.xml
+tests/fixtures/romtool/evidence/valid_listing.lst	lst	disassembly/listing reference	97	654a8424b2dd6fb9c7bddda58b4237cdb3023cca	
+tests/fixtures/romtool/evidence/valid_rom.bin	bin	binary ROM candidate (identity requires verification)	35	a46f9bfbede04c28de16c166c5ea0fbaee3fb5e8	
+tests/fixtures/romtool/manifest_container.bin	bin	binary ROM candidate (identity requires verification)	12	104140ae0749a1642bf68cb870dbb45aa37f51ed	
+tests/fixtures/romtool/manifest_decoded.bin	bin	binary ROM candidate (identity requires verification)	9	4805d940bfd3f368cab9ee341e82bbc0302c3777	
+tests/fixtures/romtool/nonflat_osiris.bin	bin	binary ROM candidate (identity requires verification)	63	745f17f18b3ee69549e94dd96d2c97152ab52252	
+tests/fixtures/romtool/nonflat_winols.ols	ols	OLS project/reference	43	0a6e2ced6b4a03f69e93faeb41548079cd075032	
+tests/fixtures/romtool/span_image.bin	bin	binary ROM candidate (identity requires verification)	72	5c1b2965d25f53c4dd1c4e7f30411aba2c2dfb4c	
+tests/fixtures/romtool/synthetic_dat_percent6.dat	dat	Nissan DAT container/candidate (decode identity unverified)	30	f6236d6ef8d9ed01a679ef5e5e1388fe24e5b34a	
+tests/fixtures/romtool/synthetic_hex.hex	hex	firmware/hex image candidate	36	bbe7a69676e7555acc4e1bc25680dfd7cf84f4c5	
+tests/fixtures/romtool/synthetic_s19.s19	s19	firmware/hex image candidate	42	a202b0818573604a0504233952403451836f39ca	
+tests/fixtures/romtool/synthetic_zip_member.zip	zip	archive/container (members not resolved)	152	f2b3297736b84e950b6d3e2de24d34a03b07fcc7	
+tests/fixtures/romtool/truncated_dat_percent6.dat	dat	Nissan DAT container/candidate (decode identity unverified)	11	8282439dba8328d589e910e459a3e5da757af5a5	
+tests/fixtures/romtool/truncated_hex.hex	hex	firmware/hex image candidate	14	be50ade45c0722809ed9a787090b90f3364b45d0	
+tests/fixtures/romtool/truncated_s19.s19	s19	firmware/hex image candidate	17	d5c4dec1b76ec4e14e0df8c91a13615121db22cf	
+VERSA f501.bin	bin	binary ROM candidate (identity requires verification)	1048576	3c0b1a261a13801ecd703ba05f8f4e88d8bb4267	

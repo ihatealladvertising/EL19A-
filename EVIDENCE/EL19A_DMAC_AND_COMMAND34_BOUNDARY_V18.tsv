@@ -1,0 +1,8 @@
+item	address_or_pc	observation	conclusion	boundary
+DMAC DMAOR	0xFFFFECB0	register map only; no code reference found	no direct literal DMAOR access	computed aliases remain open
+DMAC channel registers	0xFFFFECC0-0xFFFFECFF	SAR/DAR/DMATCR/CHCR declarations only	no direct literal channel-register access	computed aliases remain open
+word_7699C	0x00076912 / literal 0xFEC0	value loaded as sub_21AC0 divisor argument; sub_21AC0 is software division and does not dereference r2	not a DMAC pointer	context inspected
+sub_2B6F0	0x0002B6F6-0x0002B6F8	when r6=5 calls sub_2C220	state-machine entry into command dispatch	upstream callers/transport unresolved
+sub_2C220	0x0002C220-0x0002C246	reads FFFF8003; command byte 0x34 branches to sub_2C574	0x34 is protocol/message dispatch value	external sender unresolved
+sub_2C546	0x0002C546-0x0002C548	calls sub_30B2C for selected state 4 and command/type 0x34	sub_31070 IPR-clear path tied to 0x34 state handling	coexistence with TRAPA62 capture loop unresolved
+sub_2C90A	0x0002C90A-0x0002C910	second command dispatcher also calls sub_2C574 on 0x34	additional dispatch route	upstream transport unresolved

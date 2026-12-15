@@ -1,0 +1,1 @@
+WO101	0x0B5A2 (signed-word surface)	sub_969C2	0x96C36 (ptr load) / 0x96C44 (read)	UWORD[0x0B5A2+index]	index from caller/sub_22F54 (unresolved)	sink U16[FFFF289E] (FFFF2150+0x74E)	CONFIRMED

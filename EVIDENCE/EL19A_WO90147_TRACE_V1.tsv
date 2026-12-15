@@ -1,0 +1,6 @@
+path_id	call_pc	caller_pc	helper_pc	kind	query_ram	query_width	axis_rom	axis_width	transforms	result_ram	result_width	branch_taken	bounded_negative	notes
+WO90147_path1	0x9BF48	0x9BFB0	0x9BF8C	threshold_compare	0xFFFF2150+0x97D	b	0x083B8	b	load_threshold;cmp_hs	0xFFFF2150+0x97D	b	threshold_not_exceeded	false	Threshold 0x14 >= current value; early return at 0x9BF50
+WO90147_path2	0x9BF48	0x9BFB0	0x9BF8C	threshold_compare	0xFFFF2150+0x97D	b	0x083B8	b	load_threshold;cmp_hs;sat_clamp;or_flag;shift_store	0xFFFF2150+0x97D;0xFFFF3629;0xFFFF2150+0x52D	b	b	threshold_exceeded	true	Threshold 0x14 < current; saturates, sets 0xFFFF3629 bit1, shifts 0xFFFF84F4>>8 to 0xFFFF2150+0x52D
+WO90147_path3	0x9BF16	0x9BFB0	0x9BF8C	flag_gate	0xFFFF1054+0x2A1	b	—	—	eq_0x80	0xFFFF2150+0x97D	b	early_return	true	0xFFFF1054+0x2A1 == 0x80; writes IVECT1(1); no threshold read
+WO90147_path4	0x9BF22	0x9BFB0	0x9BF8C	flag_gate	0xFFFF864A	b	—	—	tst_80;init_ff_inc_clamp	0xFFFF2150+0x97D	b	threshold_path	true	0xFFFF864A bit7 clear; initializes to 0xFF, increments, clamps; then falls to threshold compare
+WO90147_path5	0x9BF28	0x9BFB0	0x9BF8C	flag_gate	0xFFFF864A	b	—	—	tst_80	—	—	threshold_path	false	0xFFFF864A bit7 set; skips init, goes directly to threshold compare at loc_9BF44

@@ -1,0 +1,202 @@
+{
+  "schema": "el19a_ffff9728_comparator_state_v1",
+  "date": "2026-12-04",
+  "status": "BOUNDED_NEGATIVE_NO_POST_RESET_RUNTIME_UPDATE_PROVEN",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+  "target": {
+    "address": "FFFF9728",
+    "width": "U32",
+    "byte_range": [
+      "FFFF9728",
+      "FFFF972B"
+    ],
+    "ram_object": "undefined/reserved"
+  },
+  "rom_ram_symbol_collision": {
+    "rom_offset": "0x09728",
+    "rom_value": "0x02000000",
+    "rom_pointer_literal_pc": "0x05CAA8",
+    "rom_pointer_value": "0x0000972A",
+    "ram_address": "FFFF9728",
+    "relation": "unrelated address spaces"
+  },
+  "writers": [
+    {
+      "type": "bulk_zero_fill",
+      "function": "sub_24EA8",
+      "caller_pc": "0x025066",
+      "start": "FFFF8478",
+      "end_exclusive": "FFFF9840",
+      "fill_value": 0,
+      "fill_instruction_pc": "0x024EBA",
+      "fill_store_loop": [
+        "0x024EBC",
+        "0x024EC4"
+      ],
+      "target_offset_from_start": "0x12B0",
+      "target_index_dwords": 1196,
+      "includes_target": true
+    },
+    {
+      "type": "direct_zero_reset",
+      "function": "sub_91A4A",
+      "call_path": [
+        "INT_TRAPA62 0x02506A -> sub_24E42",
+        "sub_24E42 -> loc_29500",
+        "loc_29500 0x0297DE -> sub_7434C",
+        "sub_7434C 0x0747D6 -> sub_91A4A"
+      ],
+      "store_pc": "0x091A8E",
+      "GBR": "FFFF9710",
+      "effective_address": "FFFF9728",
+      "value": 0,
+      "order": "after sub_24EA8 fill and before sub_24F42 and callback sweep"
+    },
+    {
+      "type": "same_value_self_echo",
+      "function": "sub_915A4",
+      "GBR": "FFFF9728",
+      "read_pc": "0x0917D0",
+      "read_register": "R0",
+      "output_copy_pc": "0x0917DA",
+      "output_address": "FFFF976C",
+      "self_write_pc": "0x0917EA",
+      "self_write_value": "unchanged R0",
+      "independent_producer": false
+    }
+  ],
+  "interrupt_order": [
+    {
+      "pc": "0x025066",
+      "operation": "call sub_24EA8 broad zero fill"
+    },
+    {
+      "pc": "0x02506A",
+      "operation": "call sub_24E42"
+    },
+    {
+      "pc": "0x0297DE",
+      "operation": "loc_29500 calls sub_7434C"
+    },
+    {
+      "pc": "0x0747D6",
+      "operation": "sub_7434C calls sub_91A4A"
+    },
+    {
+      "pc": "0x091A8E",
+      "operation": "direct word reset to zero"
+    },
+    {
+      "pc": "0x02506E",
+      "operation": "call sub_24F42 -> loc_28C5A"
+    },
+    {
+      "pc": "0x0250A8",
+      "operation": "call sub_20DCE callback sweep"
+    }
+  ],
+  "copy_helper_audit": [
+    {
+      "helper": "sub_2245C",
+      "call_count": 91,
+      "contract": "R0 length, R2 source, R1 destination; byte copy",
+      "coverage": "all 91 static CODE jsr sites inventoried; ISR state ranges, stack buffers and sub_8A3A0 GBR=FFFFA074 groups resolved"
+    },
+    {
+      "helper": "sub_21FFC",
+      "call_count": 4,
+      "copies": [
+        {
+          "pc": "0x020AAA",
+          "source": "FFFF2CEC",
+          "destination": "FFFF2D0C",
+          "length": 32
+        },
+        {
+          "pc": "0x020B98",
+          "source": "FFFF180C",
+          "destination": "FFFF181C",
+          "length": 16
+        },
+        {
+          "pc": "0x020F08",
+          "source": "FFFF85C4",
+          "destination": "FFFF859C",
+          "length": 40
+        },
+        {
+          "pc": "0x020F70",
+          "source": "FFFFA34C",
+          "destination": "FFFFA324",
+          "length": 40
+        }
+      ]
+    },
+    {
+      "helper": "copy_longwords_by_size",
+      "call_count": 1,
+      "pc": "0x020EF0",
+      "source": "FFFF8534",
+      "destination": "FFFF84D4",
+      "length": 96
+    },
+    {
+      "helper": "sub_22008",
+      "call_count": 1,
+      "pc": "0x020F5A",
+      "source": "FFFF2118",
+      "destination": "FFFF2134",
+      "length": 28
+    },
+    {
+      "helper": "sub_24EA8",
+      "call_count": 3,
+      "call_pcs": [
+        "0x024D86",
+        "0x024E58",
+        "0x025066"
+      ],
+      "operations": [
+        {
+          "type": "zero_fill",
+          "destination": "FFFF8478..FFFF983F",
+          "value": 0
+        },
+        {
+          "type": "zero_fill",
+          "destination": "FFFF1000..FFFF2117",
+          "value": 0
+        },
+        {
+          "type": "descriptor_copy",
+          "source": "ROM 0x16CD0",
+          "destination": "FFFFB61C..FFFFBA63",
+          "length": 1096
+        }
+      ]
+    }
+  ],
+  "comparator_consumer": {
+    "function": "sub_915A4",
+    "GBR": "FFFF9728",
+    "read_pc": "0x0917D0",
+    "copy_pc": "0x0917DA",
+    "copy_destination": "FFFF976C",
+    "self_echo_pc": "0x0917EA",
+    "caller_call_pc": "0x0910CA",
+    "comparison_pc": "0x091556",
+    "comparison": "U32[FFFF976C] >= UWORD(lookup(FFFF84BE))*64"
+  },
+  "conclusion": {
+    "direct_nonzero_writer_proven": false,
+    "post_reset_update_proven": false,
+    "static_copy_destination_overlap_after_reset": false,
+    "known_reset_value": 0,
+    "runtime_constant_zero_claimed": false,
+    "boundary": "Computed/aliased pointer store or opaque post-reset callee side effect not exposed by exact-address or audited copy-callsite references remains possible.",
+    "physical_domain": null
+  },
+  "donor_semantics_transferred": false,
+  "xml_changed": false
+}

@@ -1,0 +1,88 @@
+{
+  "work_order": "WO70125",
+  "generated": "2026-12-02",
+  "git": {
+    "head_commit": "77faef0981bee23d980e7fa25f1db2ddfb65f7a3",
+    "audit_plan_pinned_commit": "e75b333af3c8829469df39f5f88964f57cfba70c",
+    "head_matches_pinned": false,
+    "worktree_clean": false,
+    "uncommitted_entry_count": 36,
+    "branch": "main"
+  },
+  "os": {
+    "caption": "Microsoft Windows 10 Pro",
+    "version": "10.0.19045",
+    "build_number": "19045",
+    "architecture": "64-bit",
+    "uname_machine": "x86_64"
+  },
+  "shell": "Git Bash (bash) on Windows",
+  "tools": {
+    "git": "2.56.0.windows.2",
+    "python": {
+      "available": true,
+      "version": "3.12.10",
+      "executable": "C:\\Users\\Vivian\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "python3_stub": "not available (Microsoft Store execution alias; 'Python was not found')"
+    },
+    "pip": {
+      "available": true,
+      "version": "25.0.1",
+      "path": "C:\\Users\\Vivian\\AppData\\Local\\Programs\\Python\\Python312\\Scripts\\pip"
+    },
+    "powershell": "available (Windows PowerShell 5.1 / pwsh not separately checked)",
+    "7zip": {
+      "available": false,
+      "note": "7z/7za not found on PATH"
+    },
+    "unzip": {
+      "available": true,
+      "path": "/usr/bin/unzip (Git Bash)"
+    },
+    "ida": {
+      "ida_7_3": {
+        "path": "C:\\Program Files\\IDA 7.3",
+        "executables": ["ida.exe", "ida64.exe", "idat.exe", "idat64.exe"],
+        "sh3_processor_module": "C:\\Program Files\\IDA 7.3\\procs\\sh3.dll (present)",
+        "launches_headless": true,
+        "headless_probe": "idat.exe printed 'Thank you for using IDA. Have a nice day!' and exited within 10s"
+      },
+      "ida_freeware_7_7": {
+        "path": "C:\\Program Files\\IDA Freeware 7.7",
+        "sh3_processor_module": "not found (no sh3* files)",
+        "note": "No SH3/SH705x processor module"
+      },
+      "hexrays_ida_pro": {
+        "installed": false,
+        "note": "Only proccache lists under %APPDATA%\\Hex-Rays\\IDA Pro; no separate IDA Pro install"
+      }
+    }
+  },
+  "python_packages": {
+    "available": ["numpy", "pandas", "capstone", "PIL", "openpyxl"],
+    "missing": ["scipy", "lxml", "pyelftools", "pydantic", "rich", "tqdm", "yaml", "requests", "bs4", "xlsxwriter", "zstandard", "lz4"],
+    "stdlib_only_tools": "tools relying only on stdlib (json, csv, hashlib, ast, argparse, etc.) run without optional deps"
+  },
+  "paths": {
+    "repo_root": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35",
+    "el19a_subdir": "C:\\Users\\Vivian\\.config\\freebuff-desktop\\local-projects\\929ab334-1870-4c22-8820-70001e724e35\\EL19A-",
+    "nissan_consult": "E:\\Nissan Consult (exists; 202 top-level entries)",
+    "staging_profiles": "E:\\Nissan Consult\\_staging_profiles (78 files: 77 .json + 1 .log)",
+    "repro_programming": "E:\\Nissan Consult\\ReproProgramming (16583 files)",
+    "repo_tools_dir_count": 77,
+    "repo_lib_romtool_count": 12,
+    "repo_tests_count": 18,
+    "workflows_count": 5
+  },
+  "repo_file_extensions_top": {
+    "md": 2045, "tsv": 255, "json": 167, "zip": 149, "py": 141, "gz": 46, "pyc": 45, "PNG": 44, "bin": 38, "txt": 37, "dat": 31, "xml": 27, "pdf": 23, "csv": 21, "s19": 13, "jsonl": 13, "rar": 11, "tsx": 9, "a2l": 9, "png": 8, "ols": 8, "jpg": 8, "hex": 8, "yml": 5, "xlsx": 5
+  },
+  "workflows": [
+    "nissan-rom-family-index.yml",
+    "reader-trace-static-flow-production.yml",
+    "sh7058-cross-rom-exports.yml",
+    "sh7058-scanner-tests.yml",
+    "wo-ownership.yml"
+  ],
+  "classification_note": "CI workflows run on ubuntu-latest with Python 3.11 per audit plan. Local Python is 3.12.10; optional deps (scipy, lxml, etc.) absent locally but may be available in CI. IDA/SH3 is Windows-local only."
+}

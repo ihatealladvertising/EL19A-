@@ -1,0 +1,571 @@
+{
+  "schema": "el19a_scalar_consumer_trace_v1",
+  "date": "2026-12-04",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+  "status": "BOUNDED_TARGET_CONSUMER_TRACES_COMPLETE_PHYSICAL_DOMAINS_UNRESOLVED",
+  "candidates": [
+    {
+      "id": "SC-2680",
+      "address": "0x14ED4",
+      "width": "UWORD",
+      "raw_decimal": 25600,
+      "raw_hex": "0x6400",
+      "reader_pc": "0x056438",
+      "function": "sub_562D4",
+      "gate": {
+        "pc": "0x056432",
+        "condition": "low byte of stack-passed arg at @(0x40,r15) == 0xFF"
+      },
+      "dataflow": [
+        {
+          "pc": "0x056436",
+          "operation": "load address 0x14ED4 into R6"
+        },
+        {
+          "pc": "0x056438",
+          "operation": "load UWORD [R6] into R0"
+        },
+        {
+          "pc": "0x05643A",
+          "operation": "stage R0 at FFFF8B04 (GBR-relative local)"
+        },
+        {
+          "pc": "0x05643C",
+          "operation": "branch to 0x056494"
+        },
+        {
+          "pc": "0x05643E",
+          "operation": "delay slot loads UWORD [0x14ED6]"
+        },
+        {
+          "pc": "0x056496",
+          "operation": "load first staged UWORD from FFFF8B04"
+        },
+        {
+          "pc": "0x05649E",
+          "operation": "load second staged UWORD from FFFF8B06"
+        },
+        {
+          "pc": "0x0564A0",
+          "operation": "write first UWORD through caller-supplied output pointer"
+        },
+        {
+          "pc": "0x0564A2",
+          "operation": "write second UWORD at output pointer +2"
+        },
+        {
+          "pc": "0x055802-0x055810",
+          "operation": "caller computes GBR+0x72=FFFF8AA6 and places pointer in output argument stack slot"
+        },
+        {
+          "pc": "0x055820",
+          "operation": "sub_55518 calls sub_562D4"
+        },
+        {
+          "pc": "0x0564A0",
+          "operation": "callee writes first output UWORD to FFFF8AA6"
+        },
+        {
+          "pc": "0x0564A2",
+          "operation": "callee writes second output UWORD to FFFF8AA8"
+        },
+        {
+          "pc": "0x055C8A",
+          "operation": "caller reads first output UWORD back to local stack offset 0x50"
+        },
+        {
+          "pc": "0x055C92",
+          "operation": "caller reads second output UWORD back to local stack offset 0x52"
+        }
+      ],
+      "role": "first member of a conditional two-word fallback pair feeding a two-channel, range-limited working pair",
+      "downstream": "The conditional fallback pair populates GBR+0/+2. The same caller caps each member using UWORD[0x9184], floors each using UWORD[0x9182], writes final values to GBR+0x68/+0x6A and records per-member changed flags at GBR+0x97/+0x98. Downstream uses and physical domain remain open.",
+      "m4r_numeric_hits": [
+        "Cxx_max_n_tco_toil_dft (both sources; donor x*4)",
+        "Cxx_max_n_gear_dft (M4R-712; donor x*4)"
+      ],
+      "target_unit_or_domain": null,
+      "semantics_promoted": false,
+      "caller": {
+        "function": "sub_55518",
+        "call_pc": "0x055820",
+        "caller_gbr": "FFFF8A34",
+        "output_pointer_expression": "GBR+0x72",
+        "output_pointer": "FFFF8AA6",
+        "stack_argument_slot": "caller SP+0x1C (the callee's incoming argument at entry SP+0x1C after its prologue)",
+        "outputs": [
+          "FFFF8AA6",
+          "FFFF8AA8"
+        ],
+        "first_readers": [
+          {
+            "pc": "0x055C8A",
+            "operation": "read UWORD [GBR+0x72] (FFFF8AA6)",
+            "destination": "local stack offset 0x50"
+          },
+          {
+            "pc": "0x055C92",
+            "operation": "read UWORD [GBR+0x74] (FFFF8AA8)",
+            "destination": "local stack offset 0x52"
+          }
+        ],
+        "next_edge": "Trace use of stack locals 0x50/0x52 in remainder of sub_55518",
+        "two_entry_use": {
+          "loop": {
+            "start_pc": "0x055D00",
+            "end_pc": "0x055DC8",
+            "index_register": "R7",
+            "initial_index": 0,
+            "exclusive_bound": 2,
+            "bound_register": "R11"
+          },
+          "branch_conditions": {
+            "entry_status_byte": "U8[SP+0x38+R7] == 1",
+            "guard_1": "U8[SP+0x40+R7] == 0",
+            "guard_2": "U8[SP+0x48+R7] == 0",
+            "guard_3": "U8[SP+0x64+R7] == 0",
+            "gbr_flag": "U8[GBR+0xB4] == 0",
+            "guard_4": "U8[SP+0x4C+R7] == 0",
+            "selecting_flag": "U8[SP+0x54+R7] != 0"
+          },
+          "source_load_pc": "0x055D78",
+          "source_expression": "UWORD[SP+0x50 + 2*R7]",
+          "destination_store_pc": "0x055DB2",
+          "destination_expression": "UWORD[GBR + 2*R7]",
+          "semantics": "conditional selection of one of two fallback words into a two-element GBR working pair; alternate branches read other arrays/buffers",
+          "physical_domain": null
+        },
+        "first_consumers_of_working_pair": [
+          {
+            "pc": "0x055DD8",
+            "read": "UWORD[GBR+0]",
+            "limit_read_pc": "0x055DDA",
+            "limit": "UWORD[0x9184]",
+            "operation": "upper-cap via min(current_pair[0], bound_at_0x9184)",
+            "store_pc": "0x055DE6",
+            "destination": "GBR+0x64"
+          },
+          {
+            "pc": "0x055DE8",
+            "read": "UWORD[GBR+2]",
+            "limit": "UWORD[0x9184]",
+            "operation": "upper-cap via min(current_pair[1], bound_at_0x9184)",
+            "store_pc": "0x055E08",
+            "destination": "GBR+0x66"
+          },
+          {
+            "pc": "0x055E0C",
+            "read": "UWORD[GBR+0x64]",
+            "limit_read_pc": "0x055E0E",
+            "limit": "UWORD[0x9182]",
+            "operation": "floor via max(current_capped_pair[0], bound_at_0x9182)",
+            "store_pc": "0x055E20",
+            "destination": "GBR+0x68"
+          },
+          {
+            "pc": "0x055E22",
+            "read": "UWORD[GBR+0x66]",
+            "limit": "UWORD[0x9182]",
+            "operation": "floor via max(current_capped_pair[1], bound_at_0x9182)",
+            "store_pc": "0x055E2C",
+            "destination": "GBR+0x6A"
+          }
+        ],
+        "change_flags": [
+          {
+            "pc_range": "0x055E32-0x055E3C",
+            "final_value": "GBR+0x68",
+            "original_value": "GBR+0",
+            "flag_destination": "GBR+0x97",
+            "meaning": "1 when final first member differs from original first member"
+          },
+          {
+            "pc_range": "0x055E3E-0x055E4C",
+            "final_value": "GBR+0x6A",
+            "original_value": "GBR+2",
+            "flag_destination": "GBR+0x98",
+            "meaning": "1 when final second member differs from original second member"
+          }
+        ],
+        "physical_domain": null
+      },
+      "default_pair_context": {
+        "initializer_function": "sub_56AAA",
+        "initializer_gbr": "FFFF8A38",
+        "pair_pointer_pc": "0x056AB6",
+        "pair_base": "FFFF8A34",
+        "stores": [
+          {
+            "pc": "0x056AC6",
+            "address": "FFFF8A34",
+            "value": "0x6400"
+          },
+          {
+            "pc": "0x056AC8",
+            "address": "FFFF8A36",
+            "value": "0x6400"
+          }
+        ],
+        "relation": "The first initializer word equals raw 0x14ED4 (0x6400). This is numeric/default correspondence only; target physical domain remains unknown."
+      },
+      "final_outputs": {
+        "output_pair": [
+          {
+            "pc": "0x055E20",
+            "gbr_offset": "0x68",
+            "address": "FFFF8A9C",
+            "operation": "max(min(selected_pair[0], UWORD[0x9184]), UWORD[0x9182])"
+          },
+          {
+            "pc": "0x055E2C",
+            "gbr_offset": "0x6A",
+            "address": "FFFF8A9E",
+            "operation": "max(min(selected_pair[1], UWORD[0x9184]), UWORD[0x9182])"
+          }
+        ],
+        "changed_flags": [
+          {
+            "pc": "0x055E3C",
+            "gbr_offset": "0x97",
+            "address": "FFFF8ACB",
+            "meaning": "1 iff FFFF8A9C differs from original UWORD[FFFF8A34]"
+          },
+          {
+            "pc": "0x055E4C",
+            "gbr_offset": "0x98",
+            "address": "FFFF8ACC",
+            "meaning": "1 iff FFFF8A9E differs from original UWORD[FFFF8A36]"
+          }
+        ],
+        "caller_gbr": "FFFF8A34",
+        "static_reference_boundary": "Only sub_55518 is proven to set GBR=FFFF8A34. The final fields and flags have internal reads for comparison, but no independent consumer at those exact absolute addresses was found in the bounded static xref. Other uses of identical GBR offsets execute with different bases.",
+        "physical_domain": null
+      },
+      "next_edge": "No independent consumer of FFFF8A9C/FFFF8A9E/FFFF8ACB/FFFF8ACC proven by the pinned direct/static reference search; preserve this endpoint as unresolved physical-domain boundary."
+    },
+    {
+      "id": "SC-2684",
+      "address": "0x14EF4",
+      "width": "UWORD",
+      "raw_decimal": 25000,
+      "raw_hex": "0x61A8",
+      "reader_pc": "0x057BEA",
+      "function": "loc_56B3C (handler reached via pointer-table entry 0x2195C -> 0x56B38 -> 0x56B3C)",
+      "dataflow": [
+        {
+          "pc": "0x057BE2",
+          "operation": "load 0x14EF4 base address into R12"
+        },
+        {
+          "pc": "0x057BEA",
+          "operation": "load UWORD [R12] into R6"
+        },
+        {
+          "pc": "0x057C02",
+          "operation": "signed compare of first computed intermediate R13 against R6"
+        },
+        {
+          "pc": "0x057C1C",
+          "operation": "select R6 as upper clamp when R13 exceeds limit"
+        },
+        {
+          "pc": "0x057C0E-0x057C12",
+          "operation": "load 0x14EF8 and apply lower clamp otherwise"
+        },
+        {
+          "pc": "0x057C20",
+          "operation": "load adjacent upper bound UWORD [0x14EF6] for second computed value R14"
+        },
+        {
+          "pc": "0x057C2A-0x057C2E",
+          "operation": "load adjacent lower bound [0x14EFA] and clamp second value"
+        },
+        {
+          "pc": "0x057C1E",
+          "operation": "store first-channel upper/lower-clamped selection into FFFF8BCA (GBR+0x66)"
+        },
+        {
+          "pc": "0x057C3E",
+          "operation": "store second-channel upper/lower-clamped selection into FFFF8BCC (GBR+0x68)"
+        },
+        {
+          "pc": "0x057E20",
+          "operation": "store later handler output R13 to FFFF8B70 (GBR+0x0C), after intervening calculations"
+        },
+        {
+          "pc": "0x057E24",
+          "operation": "store later handler output R14 to FFFF8B72 (GBR+0x0E), after intervening calculations"
+        }
+      ],
+      "role": "per-channel upper clamp input used in signed ratio calculations; ratio results are bounded using 0x917E then 0x9180 and written as a UWORD pair into FFFF2118/211A, whose mirrored FFFF2134/2136 pair is compared by the handler to set per-channel state bytes",
+      "paired_limits": {
+        "upper_first": "0x14EF4",
+        "lower_first": "0x14EF8",
+        "upper_second": "0x14EF6",
+        "lower_second": "0x14EFA"
+      },
+      "output_words": [
+        "FFFF8B70",
+        "FFFF8B72"
+      ],
+      "m4r_numeric_hits": [
+        "Cxx_l_v_lamb_thd (both sources; donor mV x*1)",
+        "Cxx_h_thd_tra_acel_ok (M4R-746; donor m/s^2)"
+      ],
+      "target_unit_or_domain": null,
+      "semantics_promoted": false,
+      "entry": {
+        "dispatcher_function": "sub_20DCE",
+        "dispatcher_interrupt": "INT_TRAPA62",
+        "interrupt_call_pc": "0x0250A8",
+        "dispatch_setup_pc": "0x02120C",
+        "pointer_table_base": "0x2187C",
+        "callback_count": 122,
+        "loop": {
+          "load_call_pc": "0x021210-0x021212",
+          "pointer_increment_pc": "0x021214",
+          "decrement_and_branch_pc": "0x021216-0x021218",
+          "entry_address": "0x2195C",
+          "zero_based_index": 56,
+          "one_based_index": 57
+        },
+        "pointer_value": "0x00056B38",
+        "stub": "loc_56B38",
+        "handler_entry": "loc_56B3C",
+        "handler_gbr": "FFFF8B64",
+        "chain": "INT_TRAPA62 -> sub_20DCE -> callback_table[56] -> loc_56B38 -> loc_56B3C"
+      },
+      "initializer_separation": {
+        "caller": "sub_2A024",
+        "reset_call_pc": "0x02A034",
+        "reset_function": "sub_57E62",
+        "initializer_call_pc": "0x02A03A",
+        "initializer": "sub_56AAA",
+        "initializer_gbr": "FFFF8A38",
+        "initializer_return_pc": "0x056B24",
+        "gbr_restore_delay_slot": "0x056B26",
+        "distinction": "sub_56AAA initializes separate FFFF8A38 state and returns; the independent loc_56B3C calculation handler is reached as callback 56 of sub_20DCE."
+      },
+      "downstream_readers": [
+        {
+          "pc": "0x041086",
+          "function": "sub_40F18",
+          "address": "FFFF8B70",
+          "byte": "high byte of big-endian UWORD at FFFF8B70",
+          "operation": "zero extend and shift left two at 0x041090; combine with other terms; final bounded UWORD stored at FFFF1014 at 0x041102"
+        },
+        {
+          "pc": "0x0C14EE",
+          "function": "handler at 0x0C14C4",
+          "address": "FFFF8B71",
+          "byte": "low byte of big-endian UWORD at FFFF8B70",
+          "operation": "zero extend, subtract 0x10 and sign extend; supplied as argument to generic helper sub_22A8C at 0x0C14F8"
+        },
+        {
+          "pc": "0x04C84A",
+          "function": "handler at 0x04C7FC",
+          "address": "FFFF8B73",
+          "byte": "low byte of big-endian UWORD at FFFF8B72",
+          "operation": "zero extend, shift left two and compare against UWORD[FFFF1D44] at 0x04C852"
+        },
+        {
+          "pc": "0x04CED2",
+          "function": "sub_4CEB8",
+          "address": "FFFF8B72",
+          "byte": "high byte of big-endian UWORD at FFFF8B72",
+          "operation": "zero extend and compare against UWORD[FFFF2BD6] at 0x04CED8; branch to 0x04CF02 otherwise"
+        }
+      ],
+      "clamp_results": [
+        {
+          "pc": "0x057C1E",
+          "gbr_offset": "0x66",
+          "absolute": "FFFF8BCA",
+          "channel": 1,
+          "source": "signed first intermediate R13 clamped between UWORD[0x14EF4] upper and UWORD[0x14EF8] lower"
+        },
+        {
+          "pc": "0x057C3E",
+          "gbr_offset": "0x68",
+          "absolute": "FFFF8BCC",
+          "channel": 2,
+          "source": "signed second intermediate R14 clamped between UWORD[0x14EF6] upper and UWORD[0x14EFA] lower"
+        }
+      ],
+      "ratio_path": [
+        {
+          "channel": 1,
+          "divisor": "UWORD[FFFF8BCA]",
+          "zero_divisor_value": "0xFFFF",
+          "numerator": "UWORD[SP+0x70] * 0x6400",
+          "multiply_pc": "0x057C54",
+          "call_pc": "0x057C56",
+          "helper": "sub_21AC0",
+          "register_contract": {
+            "R0": "selected clamp value (divisor)",
+            "R1": "MUL.L product (numerator), passed from MACL in JSR delay slot"
+          },
+          "helper_operation": "signed R1/R0 division; quotient returned in R0",
+          "result_gbr_offset": "0x6E",
+          "result_address": "FFFF8BD2",
+          "stage_pc": "0x057C66"
+        },
+        {
+          "channel": 2,
+          "divisor": "UWORD[FFFF8BCC]",
+          "zero_divisor_value": "0xFFFF",
+          "numerator": "UWORD[SP+0x74] * 0x6400",
+          "multiply_pc": "0x057C74",
+          "call_pc": "0x057C76",
+          "helper": "sub_21AC0",
+          "register_contract": {
+            "R0": "selected clamp value (divisor)",
+            "R1": "MUL.L product (numerator), passed from MACL in JSR delay slot"
+          },
+          "helper_operation": "signed R1/R0 division; quotient returned in R0",
+          "result_gbr_offset": "0x70",
+          "result_address": "FFFF8BD4",
+          "stage_pc": "0x057CA8"
+        }
+      ],
+      "ratio_output_caps": [
+        {
+          "channel": 1,
+          "first_stage": {
+            "limit": "UWORD[0x917E]",
+            "operation": "min(quotient, UWORD[0x917E])",
+            "result": "FFFF8BD6",
+            "pc": "0x057CAA-0x057CBA"
+          },
+          "second_stage": {
+            "limit": "UWORD[0x9180]",
+            "operation": "max(staged_value, UWORD[0x9180])",
+            "destination": "FFFF2118",
+            "pc": "0x057CD0-0x057CDE"
+          }
+        },
+        {
+          "channel": 2,
+          "first_stage": {
+            "limit": "UWORD[0x917E]",
+            "operation": "min(quotient, UWORD[0x917E])",
+            "result": "FFFF8BD8",
+            "pc": "0x057CBC-0x057CCA"
+          },
+          "second_stage": {
+            "limit": "UWORD[0x9180]",
+            "operation": "max(staged_value, UWORD[0x9180])",
+            "destination": "FFFF211A",
+            "pc": "0x057CE0-0x057CEC"
+          }
+        }
+      ],
+      "output_pair": [
+        {
+          "pc": "0x057CDC",
+          "pc_delay_slot": "0x057CDE",
+          "destination": "FFFF2118",
+          "value": "max(min(channel1_quotient, UWORD[0x917E]), UWORD[0x9180])"
+        },
+        {
+          "pc": "0x057CEC",
+          "destination": "FFFF211A",
+          "value": "max(min(channel2_quotient, UWORD[0x917E]), UWORD[0x9180])"
+        }
+      ],
+      "output_block_handoff": {
+        "call_pc": "0x020F5A",
+        "caller": "block-copy caller around 0x020F54",
+        "helper": "sub_22008",
+        "source_register": "R2=FFFF2118",
+        "destination_register": "R1=FFFF2134",
+        "byte_count_register": "R0=0x1C (set in JSR delay slot at 0x020F5C)",
+        "operation": "copy 28 bytes FFFF2118..FFFF2133 to FFFF2134..FFFF214F",
+        "first_four_bytes": "UWORD pair FFFF2118/FFFF211A is copied to FFFF2134/FFFF2136",
+        "semantics": "snapshot/block copy; helper does not interpret the ratio pair",
+        "ordering": {
+          "copy_call_pc": "0x020F5A",
+          "size_delay_slot_pc": "0x020F5C",
+          "size_bytes": 28,
+          "source": "FFFF2118",
+          "destination": "FFFF2134",
+          "callback_loop_start_pc": "0x02120E",
+          "callback_pointer_table": "0x2187C",
+          "callback_count": 122,
+          "target_callback_index": 56,
+          "target_callback_slot": "0x2195C",
+          "target_callback_value": "0x00056B38",
+          "target_handler": "loc_56B3C",
+          "order": "The block snapshot is copied before the 122-entry callback sweep. The callback-56 handler therefore compares the pre-sweep FFFF2134/2136 pair with its current ratio result."
+        },
+        "dataflow_interpretation": "Two corresponding 28-byte block buffers; their first UWORD pair are compared against 0x917E/0x9180 and combined with handler state to produce flags +0xB0/+0xB1. Do not assert exact cycle order."
+      },
+      "state_comparisons": [
+        {
+          "channel": 1,
+          "prior_or_receiving_word": "UWORD[FFFF2134]",
+          "reads": [
+            {
+              "pc": "0x057AFE",
+              "compare": "UWORD[0x917E]"
+            },
+            {
+              "pc": "0x057B1A",
+              "compare": "UWORD[0x9180]",
+              "condition": "alternate branch"
+            }
+          ],
+          "combined_inputs": [
+            "GBR+0x2C sign/state value",
+            "GBR+0xB4 flag"
+          ],
+          "status_output": {
+            "pc": "0x057B2C",
+            "address": "FFFF8C14",
+            "gbr_offset": "0xB0",
+            "value_source": "R11",
+            "first_consumer": {
+              "pc": "0x057B78",
+              "address": "FFFF8C14",
+              "operation": "read GBR+0xB0 and compare >=1 at 0x057B7C; selects zero or GBR+0x2C into GBR+0x24 at 0x057B90",
+              "status": "same_handler_consumer_verified"
+            }
+          }
+        },
+        {
+          "channel": 2,
+          "prior_or_receiving_word": "UWORD[FFFF2136]",
+          "reads": [
+            {
+              "pc": "0x057B44",
+              "compare": "UWORD[0x917E]"
+            },
+            {
+              "pc": "0x057B60",
+              "compare": "UWORD[0x9180]",
+              "condition": "alternate branch"
+            }
+          ],
+          "combined_inputs": [
+            "GBR+0xB8 flag",
+            "R10 sign/state value"
+          ],
+          "status_output": {
+            "pc": "0x057B76",
+            "address": "FFFF8C15",
+            "gbr_offset": "0xB1",
+            "value_source": "R12",
+            "first_consumer": {
+              "status": "not_found_under_GBR_FFFF8B64",
+              "evidence": "No GBR+0xB1 load exists in loc_56B3C. Other absolute-code occurrences of mov.b @(h'B1,gbr) use different GBR bases. sub_57E62 does not initialize offset +0xB1.",
+              "physical_domain": null
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "next_step": "No further bounded target consumer was proven for FFFF8A9C/A/E change fields or FFFF8C15. Preserve domains as unresolved; any further investigation should be a separate task for physical-domain attribution or alternate input provenance.",
+  "donor_semantics_transferred": false
+}

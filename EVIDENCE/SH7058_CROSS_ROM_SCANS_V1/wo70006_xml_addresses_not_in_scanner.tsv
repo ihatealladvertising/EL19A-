@@ -1,0 +1,79 @@
+address	xml_name	geometry	storage_type
+0x08231	[P] Integrator Lower Limit A [S] (8231)	1D	uint8
+0x082E0	[P] Gate Threshold B [S] (82E0)	1D	uint8
+0x082E1	[P] Set Threshold B [S] (82E1)	1D	uint8
+0x08367	[P] Input Filter Coefficient k/128 [S] (8367)	1D	uint8
+0x083A4	[P] Unknown Count or Flag [S] (83A4)	1D	uint8
+0x083B8	[P] Unknown Threshold 83B8 [S] (83B8)	1D	uint8
+0x0841D	[P] Actuator Command Base [S] (841D)	1D	uint8
+0x08435	[P] Actuator Command Offset Minus [S] (8435)	1D	uint8
+0x08485	[P] Init-Copied Scalar to FFFF36C1 [S] (8485)	1D	uint8
+0x0848A	[P] Throttle Reduction Rate | VERSA_EL19A_8CMCKRN5_SH705822N_Stock.bin	1D	uint8
+0x0848B	[P] Throttle Reduction Rate (Neutral) | VERSA_EL19A_8CMCKRN5_SH705822N_Stock.bin	1D	uint8
+0x08550	[P] Coolant Temp Min for Rev Hang | VERSA_EL19A_8CMCKRN5_SH705822N_Stock.bin	1D	uint8
+0x085E0	[P] Input Threshold vs FFFF84B5 [S] (85E0)	1D	uint8
+0x08620	[P] Unknown Threshold 8620 [S] (8620)	1D	uint8
+0x08808	[P] Gate Threshold A [S] (8808)	1D	uint8
+0x08809	[P] Set Threshold A [S] (8809)	1D	uint8
+0x0892D	[P] Input Qualifier Minimum [S] (892D)	1D	uint8
+0x08A9B	[P] Actuator Command Active Limit [S] (8A9B)	1D	uint8
+0x08B22	[P] Input Valid Lower Bound x128 [S] (8B22)	1D	uint8
+0x08E5B	[P] Actuator Command Offset Plus [S] (8E5B)	1D	uint8
+0x08EA0	[P] Engine Operating Correction Curve (08EA0)	2D	uint8
+0x0924E	[P] QDSPT Enable Factor (924E)	1D	uint16
+0x092C4	[P] QDSPT APO Compensation Threshold [S] (92C4)	1D	uint16
+0x09DAE	[P] High Detonation Ignition Timing Map (16x16) [S] (9DAE)	3D	uint8
+0x0AF72	[P] Engine Operating Correction Map (0AF72)	3D	uint8
+0x0B422	[P] Temperature Compensation Table (0B422)	3D	int16
+0x0B4A2	[P] Temperature Compensation Table (0B4A2)	3D	int16
+0x0B522	[P] Temperature Compensation Table (0B522)	3D	int16
+0x0B5A2	[P] Temperature Compensation Table (0B5A2)	3D	int16
+0x0C956	[P] Engine Operating Correction Map (0C956)	3D	uint16
+0x0D656	[P] Engine Operating Correction Map (0D656)	3D	uint16
+0x0DAD6	[P] Engine Operating Correction Curve (0DAD6)	2D	uint16
+0x0DE5E	[P] Coolant-Temperature Compensation Curve (0DE5E)	2D	int8
+0x0E4E4	[P] Engine Operating Correction Curve (0E4E4)	2D	uint8
+0x0E4EC	[P] Engine Operating Correction Curve (0E4EC)	2D	uint8
+0x0E510	[P] Operating Correction Rising Curve [S] (E510)	2D	uint8
+0x0E63C	[P] Engine Operating Correction Curve (0E63C)	2D	uint8
+0x0E878	[P] Engine Operating Correction Curve (0E878)	2D	uint8
+0x0E880	[P] Engine Operating Correction Curve (0E880)	2D	uint8
+0x0E888	[P] Engine Operating Correction Curve (0E888)	2D	uint8
+0x0EA3C	[P] Decay Curve B [S] (EA3C)	2D	uint8
+0x0EB40	[P] Operating Correction Falling Curve [S] (EB40)	2D	uint8
+0x0EBE8	[P] Engine Operating Correction Curve (0EBE8)	2D	uint8
+0x0ECCE	[P] Idle Coolant Compensation Curve Rise [S] (ECCE)	2D	uint8
+0x0ECDE	[P] Idle Coolant Compensation Curve Slow Rise [S] (ECDE)	2D	uint8
+0x0ECFE	[P] Idle Coolant Compensation Curve Fall B [S] (ECFE)	2D	uint8
+0x0ED0E	[P] Idle Coolant Compensation Curve Fall C [S] (ED0E)	2D	uint8
+0x0ED1E	[P] Idle Coolant Compensation Curve Fall D [S] (ED1E)	2D	uint8
+0x0ED44	[P] Engine Operating Correction Curve (0ED44)	2D	uint8
+0x0ED4C	[P] Engine Operating Correction Curve (0ED4C)	2D	uint8
+0x0ED9C	[P] Engine Operating Region Selector (0ED9C)	2D	uint8
+0x0EDA0	[P] Fuel Cut JECS [S] (EDA0)	2D	uint8
+0x0EDC8	[P] Operating Limit Clamp Curve 1 [S] (EDC8)	2D	uint8
+0x0EDD8	[P] Operating Limit Clamp Curve 2 [S] (EDD8)	2D	uint8
+0x0F092	[P] Engine Operating Correction Curve (0F092)	2D	uint8
+0x0F2AE	[P] Engine Operating Window Selector (0F2AE)	2D	uint8
+0x0F2B2	[P] After-Start Correction vs Rotations [S] mTTNKAS (F2B2)	2D	uint8
+0x0F2F2	[P] Engine Operating Correction Curve (0F2F2)	2D	uint8
+0x0F34E	[P] Idle Decay Rate Curve 2 [S] (F34E)	2D	uint8
+0x0F35E	[P] Idle Decay Rate Curve 3 [S] (F35E)	2D	uint8
+0x0F36E	[P] Idle Decay Rate Curve 4 [S] (F36E)	2D	uint8
+0x0F3E6	[P] Engine Operating Correction Curve (0F3E6)	2D	uint8
+0x0F3FE	[P] Engine Operating Correction Curve (0F3FE)	2D	uint8
+0x0F52E	[P] Engine Operating Correction Curve (0F52E)	2D	uint8
+0x0F6B2	[P] Engine Operating Correction Curve (0F6B2)	2D	uint16
+0x0F7F2	[P] Engine Operating Correction Curve (0F7F2)	2D	uint16
+0x10226	[P] Engine Operating Correction Curve (10226)	2D	uint16
+0x107CC	[P] Engine Operating Region Gain (107CC)	2D	uint16
+0x10CE2	[P] Engine Operating Correction Curve (10CE2)	2D	uint16
+0x10D1A	[P] Low-Branch Operating Gain (10D1A)	2D	uint16
+0x10F7A	[P] Engine Operating Correction Curve (10F7A)	2D	uint16
+0x119C4	[P] Engine Operating Correction Map (119C4)	3D	uint16
+0x123C4	[P] Engine Operating Correction Map (123C4)	3D	uint16
+0x12A6E	[P] Engine Operating Correction Curve (12A6E)	2D	uint16
+0x12B3E	[P] Engine Operating Correction Curve (12B3E)	2D	uint16
+0x12B9E	[P] Engine Operating Correction Curve (12B9E)	2D	uint16
+0x12BDE	[P] Engine Operating Correction Curve (12BDE)	2D	uint16
+0x12D38	[P] Engine Operating Correction Curve (12D38)	2D	uint16

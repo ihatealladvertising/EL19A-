@@ -1,0 +1,50 @@
+{
+  "schema": "reader-trace-v35-helper-effect-manifest-v1",
+  "work_order": "WO70135",
+  "provenance": {
+    "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "listing_archive_sha256": "8f88f711a585afd56d0541f56c4bc6bb0a4c57a0d58016258fde5c2f1916cc42",
+    "listing_member_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549"
+  },
+  "outputs": {
+    "EVIDENCE/READER_TRACE_V0_1/WO70135_sub_2251A_helper_effect.json": "56ab40f3eb49015f9e6735e817cc988f7617f109ff649d35ae67d4ad1c1d6001",
+    "EVIDENCE/READER_TRACE_V0_1/WO70135_sub_22DA8_helper_effect.json": "3f1065270cf4b302d06c01c9d66d7af6dff3d4e9cd7cc13f038d7925c8c93a8b"
+  },
+  "windows": {
+    "sub_2251A": {
+      "instruction_count": 55,
+      "first_pc": "0x2251A",
+      "last_pc": "0x22586",
+      "all_bytes_match_rom": true,
+      "listing_sha256_of_window": "3f8e396032a34d96fba060acedb13ee69ce17d620c5fcba6028f2318e71d82ca"
+    },
+    "sub_224EC": {
+      "instruction_count": 23,
+      "first_pc": "0x224EC",
+      "last_pc": "0x22518",
+      "all_bytes_match_rom": true,
+      "listing_sha256_of_window": "e6185064bf4a8cfb9d8df085ac0cfcd4eea636b7e783c6e8377789fa361c2e53"
+    },
+    "sub_22DA8": {
+      "instruction_count": 24,
+      "first_pc": "0x22DA8",
+      "last_pc": "0x22DD6",
+      "all_bytes_match_rom": true,
+      "listing_sha256_of_window": "59eb6dd72d7c75074f294e410ce793dd9954f2a53cebb238c0b00decc9a30773"
+    },
+    "loc_2332C": {
+      "instruction_count": 76,
+      "first_pc": "0x2332C",
+      "last_pc": "0x233C2",
+      "all_bytes_match_rom": true,
+      "listing_sha256_of_window": "a470ee97a0af1a42504be2f1a1161cecb4bd370ee324c0237fa4f60a1f167f46"
+    },
+    "sub_233CC": {
+      "instruction_count": 30,
+      "first_pc": "0x233CC",
+      "last_pc": "0x23406",
+      "all_bytes_match_rom": true,
+      "listing_sha256_of_window": "60f3210c6d0626bc12c8da49c8bcc1e2c983f6f7a44d57ba708194df2e78c0e5"
+    }
+  }
+}

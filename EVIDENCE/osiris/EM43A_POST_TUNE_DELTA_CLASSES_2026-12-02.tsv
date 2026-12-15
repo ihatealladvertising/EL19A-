@@ -1,0 +1,2 @@
+comparison_id	baseline_stage	candidate_stage	baseline_sha256	candidate_sha256	address_domain	address	byte_length	geometry	element_type	baseline_payload_sha256	candidate_payload_sha256	delta_class	mirror_or_source_relation	evidence_status	notes
+NONE	RESIDENT_EXTENSION_BASELINE_CANDIDATE	NO_POST_TUNE_READBACK_AVAILABLE	a5df3efd5425442362184664be3daeb107d66509bd4b6a3019d0127270b361ca	N/A	N/A	N/A	0	N/A	N/A	N/A	N/A	NO_POST_TUNE_READBACK_AVAILABLE	N/A	NO_POST_TUNE_READBACK_AVAILABLE	No distinct post-tune/live/committed EM43A artifact located in searched scope.

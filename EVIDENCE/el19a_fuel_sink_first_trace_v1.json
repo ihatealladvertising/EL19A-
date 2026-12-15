@@ -1,0 +1,35 @@
+{
+  "wo_id": "WO90041",
+  "owner": "buffy-20261205-wo90041",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "obd_pid_0x44_sink": {
+    "handler_range": "0x000B9B14..0x000B9B68",
+    "formula": "result = clamp((U16[FFFF1C7A] * U16[FFFF1C9A]) / 0x0E5B, 0, 0xFFFF)",
+    "output_packing": "two response bytes, high then low",
+    "status": "handler arithmetic proven; input feeders unresolved"
+  },
+  "target_fuel_compensation_map_0xA552": {
+    "geometry": "16x16 UBYTE",
+    "reader": "sub_22C78",
+    "axes": {"X": "0x0E339 (raw)", "Y": "0x0E291 (x4)"},
+    "callers": ["0x29188", "0x37CC6"],
+    "neutral_point": "128 = 1.000 lambda",
+    "status": "classified as fuel-compensation multiplier; VVT hypothesis unproven"
+  },
+  "surface_0xC0D6": {
+    "geometry": "16x16 UWORD",
+    "axes": {"Y": "0x0FB02", "X": "0x0FBF0"},
+    "values_range": "143..1600",
+    "el13a_byte_diffs": 150,
+    "status": "located; callers and query cells unresolved"
+  },
+  "unresolved": [
+    "Feeders of FFFF1C7A/FFFF1C9A in OBD 0x44 product",
+    "Justification of divide-by-0x0E5B",
+    "Callers/output sink of 0x0C0D6",
+    "Physical axes and consumers of paired UWORD curves (0x10206/0x10CC2/0x10286/0x10BC8/0x12A4E/0x12D18/0x0ED64)",
+    "Injector latency / K-multiplier scalars and scalings",
+    "Whether 0x0A552 is fuel compensation vs another multiplier"
+  ],
+  "disposition": "RECORD_ONLY"
+}

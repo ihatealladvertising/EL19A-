@@ -1,0 +1,110 @@
+{
+  "fixtures": [
+    {
+      "bytes": 997,
+      "path": "dispositions.json",
+      "sha256": "c06f27b8e530f96d77fa51ef69ac4a33d69978a7df1fef3317af2c96961c171c"
+    },
+    {
+      "bytes": 12,
+      "path": "manifest_container.bin",
+      "sha256": "7494749e22db1359a43113b75808c8bc79913a56bf360a0a32dde1a472e2cefd"
+    },
+    {
+      "bytes": 9,
+      "path": "manifest_decoded.bin",
+      "sha256": "6e2597a7bbf8b1130a2a69a6bebd4b74471144b96b19756f3505ed358c45134b"
+    },
+    {
+      "bytes": 16,
+      "path": "manifest_output_a.json",
+      "sha256": "18fe23e230a112b5fceef38402b0e7c87b60f7d832cbc13720aaf2b5abde14ff"
+    },
+    {
+      "bytes": 16,
+      "path": "manifest_output_b.json",
+      "sha256": "161b67a1972419e0325a75abe5d6c381800df6ce5f64e955a288e6a66f7f03e9"
+    },
+    {
+      "bytes": 74,
+      "path": "manifest_tool.py",
+      "sha256": "11a0aa7c2e3933336c24cd3e4d4435ab342bd918b4aa7f13789cb7a53da3be64"
+    },
+    {
+      "bytes": 11,
+      "path": "nonflat.jpg",
+      "sha256": "23e5c96c789570b1a740a7463526bb846d97506642e12a6a5e6b9b3b7a90cd5f"
+    },
+    {
+      "bytes": 21,
+      "path": "nonflat.pdf",
+      "sha256": "4108cd3bdf2c4f9d619d1eb5bfcf5452f74f636c0f9b6f93bf07751d29166c34"
+    },
+    {
+      "bytes": 32,
+      "path": "nonflat.png",
+      "sha256": "827588b9e8ca0992da266dd4748f5bb4979a630bd3819556c0d0154fddece021"
+    },
+    {
+      "bytes": 63,
+      "path": "nonflat_osiris.bin",
+      "sha256": "23cc1f22ed45b973ab6e6da53ea955add67aac8f91414918f0d9e61a0307d66a"
+    },
+    {
+      "bytes": 43,
+      "path": "nonflat_winols.ols",
+      "sha256": "9a7450cbac354bda7f5f6d6dcfeb6d1b3589cf8d0264d791e6cb6fd62f9db347"
+    },
+    {
+      "bytes": 573,
+      "path": "README.md",
+      "sha256": "eff1616d6c3eaf7db40ae9ec9bb688834564f51dfdcc5076488c81e4226eaad0"
+    },
+    {
+      "bytes": 72,
+      "path": "span_image.bin",
+      "sha256": "3b445f46f08c7ee793aec017065dee806192c67234c8db8b4173b712b4e73bcf"
+    },
+    {
+      "bytes": 30,
+      "path": "synthetic_dat_percent6.dat",
+      "sha256": "22b0c7f3075fb97c02469085393ca38480ff66f0fc94669a289badb9c6070ace"
+    },
+    {
+      "bytes": 36,
+      "path": "synthetic_hex.hex",
+      "sha256": "71d75a5ad365a6cfb21fdeaeda7a2ddcf5088ce635ee93d931b0d48b50462fb7"
+    },
+    {
+      "bytes": 68701,
+      "path": "synthetic_inputs.json",
+      "sha256": "d6e2cdb0b3cc233457dfab7c9cdeed6b2241ac6c77d35332640be2e7b1de504c"
+    },
+    {
+      "bytes": 42,
+      "path": "synthetic_s19.s19",
+      "sha256": "6e45c824e3159c102a3d2408b0a4b2c8958cfc70335796369c667984c03af1c4"
+    },
+    {
+      "bytes": 152,
+      "path": "synthetic_zip_member.zip",
+      "sha256": "954c46a29c432f0106dcd2b2559a9fe916af589186105d683909ae7646511158"
+    },
+    {
+      "bytes": 11,
+      "path": "truncated_dat_percent6.dat",
+      "sha256": "ba5b6e9edc262f1e8dc1868c405753e209b4fcb6c6262ffcd4a4dbebfd5cdccc"
+    },
+    {
+      "bytes": 14,
+      "path": "truncated_hex.hex",
+      "sha256": "f56e9b8bb27b330f44d8bd622b05c88fafa8d1db528ac0ff2e5b7c3112f54311"
+    },
+    {
+      "bytes": 17,
+      "path": "truncated_s19.s19",
+      "sha256": "2a41e724e8458a059c89d30358be132e82e26dbfea80c3e2ff70c7cef4b877b9"
+    }
+  ],
+  "schema": "wo70067-fixture-manifest-v1"
+}

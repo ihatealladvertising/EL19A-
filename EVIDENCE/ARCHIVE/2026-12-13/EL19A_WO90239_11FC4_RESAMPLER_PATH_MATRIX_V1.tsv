@@ -1,0 +1,33 @@
+Sink_Value	Consumer_PC	Consumer_Function	Branch_Gate	Intermediate_RAM	Producer_PC	Producer_Function	Arithmetic_Compare	ROM_Source_Address	ROM_Source_Type	ROM_Source_Extent	Indirect_Shared_Access	Classification	Evidence_Stop_Boundary
+FFFF1054+0x728	0x694B4	sub_69496	fallback (Gate1=0)	FFFF1054+0x72C	0x6947A	sub_692B8	min(+0x72C, +0x3B0)	0x11FC4..0x11FDD	U16 table	16 words	Direct indexed (r9/r8)	Variant-specific	Resampler iteration bound at FFFF196C
+FFFF1054+0x728	0x694AE	sub_69496	Gate1=1 & Gate2=1	FFFF1054+0x5BC	0x6967C	sub_695FC	sub_22D68 result	—	—	—	—	Shared	Writer external to cluster (sub_695FC)
+FFFF1054+0x728	0x694B4	sub_69496	fallback	FFFF1054+0x3B0	—	external	—	—	—	—	Shared	Writer not in cluster; external producer
+FFFF1054+0x728	0x69506	sub_694CA	Path B (flag clear)	—	0x694C8	sub_69496	—	—	—	—	—	—	Internal chain
+FFFF1054+0x6D0	0x694EE	sub_694CA	Path A (flag set)	—	0x694E4	sub_2319C	—	0x128FE, 0x12D58	U32 params	2 dwords	PC-relative (off_69550/54)	Variant-specific	sub_2319C internals not traced
+FFFF1054+0x6D0	0x695C8	sub_694CA	Path B (flag clear)	clamped result	0x69576/0x69580	sub_2319C	clamp via sub_22FAC	0x1100A, 0x10F2A, 0x1104A	U32 bounds	3 dwords	PC-relative (off_69560/54/D4)	Shared	Clamp bounds shared with WO90238
+FFFF1054+0x6FC	0x69576	sub_694CA	Path B, 728 >= thresh	—	0x69518	sub_2319C	—	0x12BDE, 0x12C7E	U32 params	2 dwords	PC-relative (off_69560/5C)	Variant-specific	sub_2319C internals not traced
+FFFF1054+0x6CE	0x69580	sub_694CA	Path B, 728 < thresh	—	0x69564	sub_2319C	—	0x12B9E, 0x12C7E	U32 params	2 dwords	PC-relative (off_695E8/EC)	Variant-specific	sub_2319C internals not traced
+FFFF1054+0x72C	0x694B4	sub_69496	fallback	—	0x6947A	sub_692B8	interpolation	0x11FC4..0x11FDD	U16 table	16 words	Direct indexed (r9/r8)	Variant-specific	Resampler bound FFFF196C
+FFFF1054+0x72C	0x694B4	sub_69496	fallback	—	0x6941C/0x69436	sub_21BE4	interpolation	—	—	—	—	Shared	sub_21BE4 internals not traced
+FFFF1054+0x72C	0x694B4	sub_69496	fallback	—	0x69624/0x69674	sub_22FAC	interpolation	—	—	—	—	Shared	sub_22FAC internals not traced
+FFFF1054+0x5BC	0x694AE	sub_69496	Gate1=1 & Gate2=1	—	0x6967C	sub_695FC	sub_22D68	—	—	—	—	—	External writer (sub_695FC)
+FFFF1054+0x3B0	0x694BA	sub_69496	fallback	—	—	external	—	—	—	—	—	Shared	External producer
+FFFF1054+0x6C	0x6960A	sub_695FC	—	—	—	external	—	0xFFFF10C0	U16	1 word	GBR-relative	Shared	External producer
+0x11FC4 table	0x69342/0x69360/0x6938A	sub_692B8	16-entry loop	—	—	—	0x11FC4..0x11FDD	U16	16 words	Direct indexed	Variant-specific	Primary resampling input
+FFFF196C	0x692D8	sub_692B8	bound check	—	—	external	—	0xFFFF1860+0x10C	U16	1 word	GBR-relative	Shared	Iteration bound
+FFF1E71	0x6949A	sub_69496	Gate1	—	—	external	—	0xFFFF1E6E+3	U8	1 byte	Absolute	Shared	System state flag
+FFF1DD9	0x694A4	sub_69496	Gate2	—	—	external	—	0xFFFF1D99+0x40	U8	1 byte	Absolute	Shared	System state flag
+FFF1E36	0x694D6	sub_694CA	state flag	—	—	external	—	0xFFFF1D99+0x9D	U8	1 byte	Absolute	Shared	Persistence flag
+0x128FE	0x694DC	sub_694CA	Path A param	—	—	ROM	0x128FE	U32	1 dword	PC-relative	Variant-specific	sub_2319C param
+0x12D58	0x694DE	sub_694CA	Path A param	—	—	ROM	0x12D58	U32	1 dword	PC-relative	Variant-specific	sub_2319C param
+0x12BDE	0x69516	sub_694CA	Path B ge param	—	—	ROM	0x12BDE	U32	1 dword	PC-relative	Variant-specific	sub_2319C param
+0x12C7E	0x69504/0x695EC	sub_694CA	Path B shared param	—	—	ROM	0x12C7E	U32	1 dword	PC-relative	Variant-specific	sub_2319C param
+0x12B9E	0x69560	sub_694CA	Path B lt param	—	—	ROM	0x12B9E	U32	1 dword	PC-relative	Variant-specific	sub_2319C param
+0x1100A	0x69516/0x69564	sub_694CA	clamp lower	—	—	ROM	0x1100A	U32	1 dword	PC-relative	Shared	Also used by WO90238
+0x10F2A	0x69504/0x695D8	sub_694CA	clamp shared	—	—	ROM	0x10F2A	U32	1 dword	PC-relative	Shared	Also used by WO90238
+0x1104A	0x6956E	sub_694CA	clamp upper	—	—	ROM	0x1104A	U32	1 dword	PC-relative	Shared	Also used by WO90238
+FFF1860	0x693D6/0x693DC	sub_692B8	sub_21BE4 index	—	—	external	—	0xFFFF1860	U16	1 word	Absolute	Shared	Table base
+FFF189E	0x6950A	sub_694CA	threshold	—	—	external	—	0xFFFF1860+0x3E	U16	1 word	GBR-relative	Shared	Compare threshold
+FFF18A3	0x693AA	sub_692B8	index calc	—	—	external	—	0xFFFF1860+0x43	U8	1 byte	GBR-relative	Shared	Index calc
+FFF10C0	0x6960A	sub_695FC	input	—	—	external	—	0xFFFF10C0	U16	1 word	GBR-relative	Shared	Input to alternate path
+0x1289C+12	0x69470	sub_692B8	sub_23170 param	—	—	ROM	0x128AE	U32	1 dword	PC-relative	Variant-specific	sub_23170 param

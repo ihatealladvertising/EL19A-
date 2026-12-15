@@ -1,0 +1,641 @@
+name: EL19A Tunable V8-V22 Validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v*.xml"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v*_manifest.*"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v15_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v16_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v17_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v18_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v19_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v20_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v21_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v22_reader_source.json"
+      - "EVIDENCE/EL19A_WO90228_*.md"
+      - "CONTROL/WO902*.md"
+      - "EVIDENCE/EL19A_WO90*_TRACE_V1.md"
+      - "EVIDENCE/EL19A_V15_*.md"
+      - "EVIDENCE/EL19A_V18_*.md"
+      - "EVIDENCE/EL19A_V19_*.md"
+      - "tools/nissan_sh705x_workbench.py"
+      - "tools/romraider_xml_export.py"
+      - "tools/test_romraider_xml_export.py"
+      - "tools/wo_registry.py"
+      - "tools/test_wo_registry.py"
+      - ".github/workflows/el19a-tunable-validation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v*.xml"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v*_manifest.*"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v15_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v16_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v17_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v18_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v19_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v20_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v21_reader_source.json"
+      - "CALIBRATIONS/EL19A_SH7058_tunable_v22_reader_source.json"
+      - "EVIDENCE/EL19A_WO90228_*.md"
+      - "CONTROL/WO902*.md"
+      - "EVIDENCE/EL19A_WO90*_TRACE_V1.md"
+      - "EVIDENCE/EL19A_V15_*.md"
+      - "EVIDENCE/EL19A_V18_*.md"
+      - "EVIDENCE/EL19A_V19_*.md"
+      - "tools/nissan_sh705x_workbench.py"
+      - "tools/romraider_xml_export.py"
+      - "tools/test_romraider_xml_export.py"
+      - "tools/wo_registry.py"
+      - "tools/test_wo_registry.py"
+      - ".github/workflows/el19a-tunable-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  tunable-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Extract and verify exact pinned EL19A ROM image
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import os
+          from pathlib import Path
+
+          source = Path("VERSA f501.bin").read_bytes()
+          if len(source) == 1_048_578:
+              candidate = source[:1_048_576]
+          elif len(source) == 1_048_576:
+              candidate = source
+          else:
+              raise SystemExit(f"Unexpected EL19A source length: {len(source)} bytes")
+          digest = hashlib.sha256(candidate).hexdigest()
+          expected = "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+          if digest != expected:
+              raise SystemExit(f"EL19A target hash mismatch: {digest}")
+          target = Path(os.environ["RUNNER_TEMP"]) / "VERSA_f501_pinned.bin"
+          target.write_bytes(candidate)
+          print(f"target_bytes={len(candidate)} sha256={digest}")
+          PY
+      - name: Audit V8 XML against pinned EL19A target and reader map
+        run: >
+          python3 tools/nissan_sh705x_workbench.py xml-audit
+          --xml CALIBRATIONS/EL19A_SH7058_tunable_v8.xml
+          --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin"
+          --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json
+          --json-out "$RUNNER_TEMP/el19a-v8-xml-audit.json"
+      - name: Enforce errors=0, swapped=0, valid=True
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          audit_path = Path(os.environ["RUNNER_TEMP"]) / "el19a-v8-xml-audit.json"
+          doc = json.loads(audit_path.read_text(encoding="utf-8"))
+          summary = doc["summary"]
+          swapped = summary.get("orientation_counts", {}).get("swapped", 0)
+          errors = summary["error_count"]
+          valid = doc["valid"]
+          print(f"errors={errors} swapped={swapped} valid={valid}")
+          if swapped:
+              rows = [
+                  {
+                      "name": row["name"],
+                      "address": row["address_hex"],
+                      "axes": [
+                          {
+                              "name": axis["name"],
+                              "type": axis["axis_type"],
+                              "address": axis["address_hex"],
+                              "role": axis["role"]
+                          }
+                          for axis in row["axes"]
+                      ],
+                      "orientation_basis": row["orientation_basis"]
+                  }
+                  for row in doc["tables"] if row["orientation"] == "swapped"
+              ]
+              print("SWAPPED_TABLE_DETAILS=" + json.dumps(rows, sort_keys=True))
+          assert errors == 0, f"XML audit reported {errors} errors"
+          assert swapped == 0, f"XML audit reported {swapped} swapped objects"
+          assert valid is True, "XML audit did not report valid=True"
+          PY
+      - name: Upload V8 XML audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v8-xml-audit
+          path: ${{ runner.temp }}/el19a-v8-xml-audit.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Audit V9 XML against pinned EL19A target and inherited reader map
+        run: >
+          python3 tools/nissan_sh705x_workbench.py xml-audit
+          --xml CALIBRATIONS/EL19A_SH7058_tunable_v9.xml
+          --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin"
+          --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json
+          --json-out "$RUNNER_TEMP/el19a-v9-xml-audit.json"
+      - name: Enforce V9 errors=0, swapped=0, valid=True
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          audit_path = Path(os.environ["RUNNER_TEMP"]) / "el19a-v9-xml-audit.json"
+          doc = json.loads(audit_path.read_text(encoding="utf-8"))
+          summary = doc["summary"]
+          swapped = summary.get("orientation_counts", {}).get("swapped", 0)
+          errors = summary["error_count"]
+          valid = doc["valid"]
+          print(f"v9_errors={errors} v9_swapped={swapped} v9_valid={valid}")
+          assert errors == 0, f"V9 XML audit reported {errors} errors"
+          assert swapped == 0, f"V9 XML audit reported {swapped} swapped objects"
+          assert valid is True, "V9 XML audit did not report valid=True"
+          PY
+      - name: Upload V9 XML audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v9-xml-audit
+          path: ${{ runner.temp }}/el19a-v9-xml-audit.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Audit V10 XML against pinned EL19A target and inherited reader map
+        run: >
+          python3 tools/nissan_sh705x_workbench.py xml-audit
+          --xml CALIBRATIONS/EL19A_SH7058_tunable_v10.xml
+          --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin"
+          --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json
+          --json-out "$RUNNER_TEMP/el19a-v10-xml-audit.json"
+      - name: Enforce V10 errors=0, swapped=0, valid=True
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          audit_path = Path(os.environ["RUNNER_TEMP"]) / "el19a-v10-xml-audit.json"
+          doc = json.loads(audit_path.read_text(encoding="utf-8"))
+          summary = doc["summary"]
+          swapped = summary.get("orientation_counts", {}).get("swapped", 0)
+          errors = summary["error_count"]
+          valid = doc["valid"]
+          print(f"v10_errors={errors} v10_swapped={swapped} v10_valid={valid}")
+          assert errors == 0, f"V10 XML audit reported {errors} errors"
+          assert swapped == 0, f"V10 XML audit reported {swapped} swapped objects"
+          assert valid is True, "V10 XML audit did not report valid=True"
+          PY
+      - name: Upload V10 XML audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v10-xml-audit
+          path: ${{ runner.temp }}/el19a-v10-xml-audit.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Audit V11 XML against pinned EL19A target and inherited reader map
+        run: >
+          python3 tools/nissan_sh705x_workbench.py xml-audit
+          --xml CALIBRATIONS/EL19A_SH7058_tunable_v11.xml
+          --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin"
+          --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json
+          --json-out "$RUNNER_TEMP/el19a-v11-xml-audit.json"
+      - name: Enforce V11 errors=0, swapped=0, valid=True
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          audit_path = Path(os.environ["RUNNER_TEMP"]) / "el19a-v11-xml-audit.json"
+          doc = json.loads(audit_path.read_text(encoding="utf-8"))
+          summary = doc["summary"]
+          swapped = summary.get("orientation_counts", {}).get("swapped", 0)
+          errors = summary["error_count"]
+          valid = doc["valid"]
+          print(f"v11_errors={errors} v11_swapped={swapped} v11_valid={valid}")
+          assert errors == 0, f"V11 XML audit reported {errors} errors"
+          assert swapped == 0, f"V11 XML audit reported {swapped} swapped objects"
+          assert valid is True, "V11 XML audit did not report valid=True"
+          PY
+      - name: Upload V11 XML audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v11-xml-audit
+          path: ${{ runner.temp }}/el19a-v11-xml-audit.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Audit V12 XML against pinned EL19A target and inherited reader map
+        run: >
+          python3 tools/nissan_sh705x_workbench.py xml-audit
+          --xml CALIBRATIONS/EL19A_SH7058_tunable_v12.xml
+          --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin"
+          --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json
+          --json-out "$RUNNER_TEMP/el19a-v12-xml-audit.json"
+      - name: Enforce V12 errors=0, swapped=0, valid=True
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          audit_path = Path(os.environ["RUNNER_TEMP"]) / "el19a-v12-xml-audit.json"
+          doc = json.loads(audit_path.read_text(encoding="utf-8"))
+          summary = doc["summary"]
+          swapped = summary.get("orientation_counts", {}).get("swapped", 0)
+          errors = summary["error_count"]
+          valid = doc["valid"]
+          print(f"v12_errors={errors} v12_swapped={swapped} v12_valid={valid}")
+          assert errors == 0, f"V12 XML audit reported {errors} errors"
+          assert swapped == 0, f"V12 XML audit reported {swapped} swapped objects"
+          assert valid is True, "V12 XML audit did not report valid=True"
+          PY
+      - name: Upload V12 XML audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v12-xml-audit
+          path: ${{ runner.temp }}/el19a-v12-xml-audit.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Audit V13 XML against pinned EL19A target and inherited reader map
+        run: >
+          python3 tools/nissan_sh705x_workbench.py xml-audit
+          --xml CALIBRATIONS/EL19A_SH7058_tunable_v13.xml
+          --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin"
+          --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json
+          --json-out "$RUNNER_TEMP/el19a-v13-xml-audit.json"
+      - name: Enforce V13 errors=0, swapped=0, valid=True
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          audit_path = Path(os.environ["RUNNER_TEMP"]) / "el19a-v13-xml-audit.json"
+          doc = json.loads(audit_path.read_text(encoding="utf-8"))
+          summary = doc["summary"]
+          swapped = summary.get("orientation_counts", {}).get("swapped", 0)
+          errors = summary["error_count"]
+          valid = doc["valid"]
+          print(f"v13_errors={errors} v13_swapped={swapped} v13_valid={valid}")
+          assert errors == 0, f"V13 XML audit reported {errors} errors"
+          assert swapped == 0, f"V13 XML audit reported {swapped} swapped objects"
+          assert valid is True, "V13 XML audit did not report valid=True"
+          PY
+      - name: Upload V13 XML audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v13-xml-audit
+          path: ${{ runner.temp }}/el19a-v13-xml-audit.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Audit V14 XML against pinned EL19A target and inherited reader map
+        run: >
+          python3 tools/nissan_sh705x_workbench.py xml-audit
+          --xml CALIBRATIONS/EL19A_SH7058_tunable_v14.xml
+          --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin"
+          --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v8_reader_source.json
+          --json-out "$RUNNER_TEMP/el19a-v14-xml-audit.json"
+      - name: Enforce V14 errors=0, swapped=0, valid=True
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          audit_path = Path(os.environ["RUNNER_TEMP"]) / "el19a-v14-xml-audit.json"
+          doc = json.loads(audit_path.read_text(encoding="utf-8"))
+          summary = doc["summary"]
+          swapped = summary.get("orientation_counts", {}).get("swapped", 0)
+          errors = summary["error_count"]
+          valid = doc["valid"]
+          print(f"v14_errors={errors} v14_swapped={swapped} v14_valid={valid}")
+          assert errors == 0, f"V14 XML audit reported {errors} errors"
+          assert swapped == 0, f"V14 XML audit reported {swapped} swapped objects"
+          assert valid is True, "V14 XML audit did not report valid=True"
+          PY
+      - name: Upload V14 XML audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v14-xml-audit
+          path: ${{ runner.temp }}/el19a-v14-xml-audit.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Audit V15 XML against pinned EL19A target and normalized V15 reader map
+        run: >
+          python3 tools/nissan_sh705x_workbench.py xml-audit
+          --xml CALIBRATIONS/EL19A_SH7058_tunable_v15.xml
+          --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin"
+          --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v15_reader_source.json
+          --json-out "$RUNNER_TEMP/el19a-v15-xml-audit.json"
+      - name: Enforce V15 errors=0, swapped=0, valid=True
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          audit_path = Path(os.environ["RUNNER_TEMP"]) / "el19a-v15-xml-audit.json"
+          doc = json.loads(audit_path.read_text(encoding="utf-8"))
+          summary = doc["summary"]
+          swapped = summary.get("orientation_counts", {}).get("swapped", 0)
+          errors = summary["error_count"]
+          valid = doc["valid"]
+          print(f"v15_errors={errors} v15_swapped={swapped} v15_valid={valid}")
+          assert errors == 0, f"V15 XML audit reported {errors} errors"
+          assert swapped == 0, f"V15 XML audit reported {swapped} swapped objects"
+          assert valid is True, "V15 XML audit did not report valid=True"
+          PY
+      - name: Upload V15 XML audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v15-xml-audit
+          path: ${{ runner.temp }}/el19a-v15-xml-audit.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Audit V16 XML against pinned EL19A target and normalized V16 reader map
+        run: >
+          python3 tools/nissan_sh705x_workbench.py xml-audit
+          --xml CALIBRATIONS/EL19A_SH7058_tunable_v16.xml
+          --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin"
+          --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v16_reader_source.json
+          --json-out "$RUNNER_TEMP/el19a-v16-xml-audit.json"
+      - name: Enforce V16 errors=0, swapped=0, valid=True
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          audit_path = Path(os.environ["RUNNER_TEMP"]) / "el19a-v16-xml-audit.json"
+          doc = json.loads(audit_path.read_text(encoding="utf-8"))
+          summary = doc["summary"]
+          swapped = summary.get("orientation_counts", {}).get("swapped", 0)
+          errors = summary["error_count"]
+          valid = doc["valid"]
+          print(f"v16_errors={errors} v16_swapped={swapped} v16_valid={valid}")
+          assert errors == 0, f"V16 XML audit reported {errors} errors"
+          assert swapped == 0, f"V16 XML audit reported {swapped} swapped objects"
+          assert valid is True, "V16 XML audit did not report valid=True"
+          PY
+      - name: Upload V16 XML audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v16-xml-audit
+          path: ${{ runner.temp }}/el19a-v16-xml-audit.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Audit V17 XML against pinned EL19A target and normalized V17 reader map
+        run: >
+          python3 tools/nissan_sh705x_workbench.py xml-audit
+          --xml CALIBRATIONS/EL19A_SH7058_tunable_v17.xml
+          --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin"
+          --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v17_reader_source.json
+          --json-out "$RUNNER_TEMP/el19a-v17-xml-audit.json"
+      - name: Enforce V17 errors=0, swapped=0, valid=True
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          audit_path = Path(os.environ["RUNNER_TEMP"]) / "el19a-v17-xml-audit.json"
+          doc = json.loads(audit_path.read_text(encoding="utf-8"))
+          summary = doc["summary"]
+          swapped = summary.get("orientation_counts", {}).get("swapped", 0)
+          errors = summary["error_count"]
+          valid = doc["valid"]
+          print(f"v17_errors={errors} v17_swapped={swapped} v17_valid={valid}")
+          assert errors == 0, f"V17 XML audit reported {errors} errors"
+          assert swapped == 0, f"V17 XML audit reported {swapped} swapped objects"
+          assert valid is True, "V17 XML audit did not report valid=True"
+          PY
+      - name: Upload V17 XML audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v17-xml-audit
+          path: ${{ runner.temp }}/el19a-v17-xml-audit.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Audit V18 XML against pinned EL19A target and normalized V18 reader map
+        run: >
+          python3 tools/nissan_sh705x_workbench.py xml-audit
+          --xml CALIBRATIONS/EL19A_SH7058_tunable_v18.xml
+          --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin"
+          --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v18_reader_source.json
+          --json-out "$RUNNER_TEMP/el19a-v18-xml-audit.json"
+      - name: Enforce V18 errors=0, swapped=0, unresolved=0, duplicate_axis_name=0, valid=True
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          audit_path = Path(os.environ["RUNNER_TEMP"]) / "el19a-v18-xml-audit.json"
+          doc = json.loads(audit_path.read_text(encoding="utf-8"))
+          summary = doc["summary"]
+          orient = summary.get("orientation_counts", {})
+          swapped = orient.get("swapped", 0)
+          unresolved = orient.get("unresolved", 0)
+          errors = summary["error_count"]
+          dup_axis = sum(1 for w in doc.get("warnings", []) if w.get("code") == "duplicate_axis_name")
+          valid = doc["valid"]
+          print(f"v18_errors={errors} v18_swapped={swapped} v18_unresolved={unresolved} v18_dup_axis={dup_axis} v18_valid={valid}")
+          assert errors == 0, f"V18 XML audit reported {errors} errors"
+          assert swapped == 0, f"V18 XML audit reported {swapped} swapped objects"
+          assert unresolved == 0, f"V18 XML audit reported {unresolved} unresolved objects"
+          assert dup_axis == 0, f"V18 XML audit reported {dup_axis} duplicate_axis_name warnings"
+          assert valid is True, "V18 XML audit did not report valid=True"
+          PY
+      - name: Upload V18 XML audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v18-xml-audit
+          path: ${{ runner.temp }}/el19a-v18-xml-audit.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Audit V19 XML against pinned EL19A target and normalized V19 reader map
+        run: >
+          python3 tools/nissan_sh705x_workbench.py xml-audit
+          --xml CALIBRATIONS/EL19A_SH7058_tunable_v19.xml
+          --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin"
+          --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v19_reader_source.json
+          --json-out "$RUNNER_TEMP/el19a-v19-xml-audit.json"
+      - name: Enforce V19 errors=0, swapped=0, unresolved=0, duplicate_axis_name=0, valid=True
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          audit_path = Path(os.environ["RUNNER_TEMP"]) / "el19a-v19-xml-audit.json"
+          doc = json.loads(audit_path.read_text(encoding="utf-8"))
+          summary = doc["summary"]
+          orient = summary.get("orientation_counts", {})
+          swapped = orient.get("swapped", 0)
+          unresolved = orient.get("unresolved", 0)
+          errors = summary["error_count"]
+          dup_axis = sum(1 for w in doc.get("warnings", []) if w.get("code") == "duplicate_axis_name")
+          valid = doc["valid"]
+          print(f"v19_errors={errors} v19_swapped={swapped} v19_unresolved={unresolved} v19_dup_axis={dup_axis} v19_valid={valid}")
+          assert errors == 0, f"V19 XML audit reported {errors} errors"
+          assert swapped == 0, f"V19 XML audit reported {swapped} swapped objects"
+          assert unresolved == 0, f"V19 XML audit reported {unresolved} unresolved objects"
+          assert dup_axis == 0, f"V19 XML audit reported {dup_axis} duplicate_axis_name warnings"
+          assert valid is True, "V19 XML audit did not report valid=True"
+          PY
+      - name: Upload V19 XML audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v19-xml-audit
+          path: ${{ runner.temp }}/el19a-v19-xml-audit.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Audit V20 XML against pinned EL19A target and normalized V20 reader map
+        run: >
+          python3 tools/nissan_sh705x_workbench.py xml-audit
+          --xml CALIBRATIONS/EL19A_SH7058_tunable_v20.xml
+          --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin"
+          --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v20_reader_source.json
+          --json-out "$RUNNER_TEMP/el19a-v20-xml-audit.json"
+      - name: Enforce V20 errors=0, swapped=0, unresolved=0, duplicate_axis_name=0, valid=True
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          audit_path = Path(os.environ["RUNNER_TEMP"]) / "el19a-v20-xml-audit.json"
+          doc = json.loads(audit_path.read_text(encoding="utf-8"))
+          summary = doc["summary"]
+          orient = summary.get("orientation_counts", {})
+          swapped = orient.get("swapped", 0)
+          unresolved = orient.get("unresolved", 0)
+          errors = summary["error_count"]
+          dup_axis = sum(1 for warning in doc.get("warnings", []) if warning.get("code") == "duplicate_axis_name")
+          valid = doc["valid"]
+          print(f"v20_errors={errors} v20_swapped={swapped} v20_unresolved={unresolved} v20_dup_axis={dup_axis} v20_valid={valid}")
+          assert errors == 0, f"V20 XML audit reported {errors} errors"
+          assert swapped == 0, f"V20 XML audit reported {swapped} swapped objects"
+          assert unresolved == 0, f"V20 XML audit reported {unresolved} unresolved objects"
+          assert dup_axis == 0, f"V20 XML audit reported {dup_axis} duplicate_axis_name warnings"
+          assert valid is True, "V20 XML audit did not report valid=True"
+          PY
+      - name: Upload V20 XML audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v20-xml-audit
+          path: ${{ runner.temp }}/el19a-v20-xml-audit.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Audit V21 XML against pinned EL19A target and normalized V21 reader map
+        run: >
+          python3 tools/nissan_sh705x_workbench.py xml-audit
+          --xml CALIBRATIONS/EL19A_SH7058_tunable_v21.xml
+          --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin"
+          --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v21_reader_source.json
+          --json-out "$RUNNER_TEMP/el19a-v21-xml-audit.json"
+      - name: Enforce V21 errors=0, swapped=0, unresolved=0, duplicate_axis_name=0, valid=True
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          audit_path = Path(os.environ["RUNNER_TEMP"]) / "el19a-v21-xml-audit.json"
+          doc = json.loads(audit_path.read_text(encoding="utf-8"))
+          summary = doc["summary"]
+          orient = summary.get("orientation_counts", {})
+          swapped = orient.get("swapped", 0)
+          unresolved = orient.get("unresolved", 0)
+          errors = summary["error_count"]
+          dup_axis = sum(1 for warning in doc.get("warnings", []) if warning.get("code") == "duplicate_axis_name")
+          valid = doc["valid"]
+          print(f"v21_errors={errors} v21_swapped={swapped} v21_unresolved={unresolved} v21_dup_axis={dup_axis} v21_valid={valid}")
+          assert errors == 0, f"V21 XML audit reported {errors} errors"
+          assert swapped == 0, f"V21 XML audit reported {swapped} swapped objects"
+          assert unresolved == 0, f"V21 XML audit reported {unresolved} unresolved objects"
+          assert dup_axis == 0, f"V21 XML audit reported {dup_axis} duplicate_axis_name warnings"
+          assert valid is True, "V21 XML audit did not report valid=True"
+          PY
+      - name: Upload V21 XML audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v21-xml-audit
+          path: ${{ runner.temp }}/el19a-v21-xml-audit.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Audit V22 XML against pinned EL19A target and normalized V22 reader map
+        run: >
+          python3 tools/nissan_sh705x_workbench.py xml-audit
+          --xml CALIBRATIONS/EL19A_SH7058_tunable_v22.xml
+          --rom "$RUNNER_TEMP/VERSA_f501_pinned.bin"
+          --reader-source CALIBRATIONS/EL19A_SH7058_tunable_v22_reader_source.json
+          --json-out "$RUNNER_TEMP/el19a-v22-xml-audit.json"
+      - name: Enforce V22 errors=0, swapped=0, unresolved=0, duplicate_axis_name=0, valid=True
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          audit_path = Path(os.environ["RUNNER_TEMP"]) / "el19a-v22-xml-audit.json"
+          doc = json.loads(audit_path.read_text(encoding="utf-8"))
+          summary = doc["summary"]
+          orient = summary.get("orientation_counts", {})
+          swapped = orient.get("swapped", 0)
+          unresolved = orient.get("unresolved", 0)
+          errors = summary["error_count"]
+          dup_axis = sum(1 for warning in doc.get("warnings", []) if warning.get("code") == "duplicate_axis_name")
+          valid = doc["valid"]
+          count = summary["table_count"]
+          axes = summary["axis_count"]
+          print(f"v22_tables={count} v22_axes={axes} v22_errors={errors} v22_swapped={swapped} v22_unresolved={unresolved} v22_dup_axis={dup_axis} v22_valid={valid}")
+          assert count == 374, f"V22 XML has {count} tables; expected 374"
+          assert axes == 384, f"V22 XML has {axes} axes; expected 384"
+          assert errors == 0, f"V22 XML audit reported {errors} errors"
+          assert swapped == 0, f"V22 XML audit reported {swapped} swapped objects"
+          assert unresolved == 0, f"V22 XML audit reported {unresolved} unresolved objects"
+          assert dup_axis == 0, f"V22 XML audit reported {dup_axis} duplicate_axis_name warnings"
+          assert valid is True, "V22 XML audit did not report valid=True"
+          PY
+      - name: Upload V22 XML audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-v22-xml-audit
+          path: ${{ runner.temp }}/el19a-v22-xml-audit.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Run RomRaider XML exporter regression tests
+        run: python3 -m unittest tools/test_romraider_xml_export.py
+      - name: Validate work-order registry
+        run: python3 tools/wo_registry.py validate

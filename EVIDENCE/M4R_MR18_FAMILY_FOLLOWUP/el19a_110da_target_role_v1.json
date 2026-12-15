@@ -1,0 +1,680 @@
+{
+  "schema": "el19a_110da_target_role_v1",
+  "status": "TARGET_THRESHOLD_AND_STATUS_BIT_OUTPUT_ESTABLISHED_UPSTREAM_DOMAIN_BOUNDARIES_REMAIN",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "listing_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549",
+  "axis": {
+    "address": "0x0FC40",
+    "type": "UWORD",
+    "endian": "big",
+    "count": 8,
+    "values": [
+      50,
+      55,
+      60,
+      65,
+      70,
+      75,
+      80,
+      90
+    ],
+    "bytes": "00320037003c00410046004b0050005a",
+    "sha256": "b02a86a5872b9e82654b2bd80317494a9001c90939046d8354bc77cc73da9ea5",
+    "conditional_mapping": "WO65056 raw-minus-50°C implies 0..40°C only on active AN27/F406 source path; no unconditional engineering unit."
+  },
+  "curve": {
+    "address": "0x110DA",
+    "type": "UWORD",
+    "endian": "big",
+    "count": 8,
+    "values": [
+      2212,
+      2589,
+      2949,
+      3293,
+      3561,
+      3783,
+      4014,
+      4506
+    ],
+    "bytes": "08a40a1d0b850cdd0de90ec70fae119a",
+    "sha256": "8b3d321053eefdba63c843cf80a97a172c0555bc805283b437ee762db6405898"
+  },
+  "query_source": {
+    "address": "FFFF84BE",
+    "writer": "loc_353EC callback #22, PC 0x03544E",
+    "current": "FFFF84C1 from AN27/channel 0x1B NTC 0xF406",
+    "hold": "FFFF84C5 prior callback snapshot",
+    "alternate": "FFFF9B20+0 when FFFF9BC0.bit0 clear",
+    "alternate_source_upstream": "unresolved"
+  },
+  "interpolation": {
+    "helper": "sub_22F54",
+    "axis_search": "sub_2340C",
+    "fraction": "floor((query-lower_axis)*65536/(upper_axis-lower_axis)) via unsigned DIV1 helper sub_23700",
+    "interpolation": "lower_curve+floor((upper_curve-lower_curve)*fraction/65536) via sub_231C8",
+    "rounding": "truncate/no rounding",
+    "endpoints": "exact and out-of-range queries hold endpoint values"
+  },
+  "runtime": {
+    "caller": "sub_90EA4",
+    "query_read": {
+      "pc": "0x091110",
+      "address": "FFFF84BE",
+      "source": "U8[FFFF84BB+3]",
+      "register": "R4"
+    },
+    "subroutine": "sub_91510",
+    "call_pc": "0x09111C",
+    "lookup_call_pc": "0x09154A",
+    "curve": "0x110DA",
+    "axis": "0x0FC40",
+    "query_register": "R6",
+    "result_type": "UWORD R0",
+    "scale_factor": 64,
+    "scale_pcs": [
+      "0x09154E",
+      "0x091550",
+      "0x091552",
+      "0x091554"
+    ],
+    "compare_pc": "0x091556",
+    "comparison": "U32[FFFF976C] >= UWORD(lookup(FFFF84BE))*64",
+    "comparator": {
+      "address": "FFFF976C",
+      "load_pc": "0x0910CE",
+      "source_address": "FFFF9728",
+      "producer_function": "sub_915A4",
+      "pointer_argument_setup_pc": "0x09106A-0x091070",
+      "pointer_argument": "caller SP+0xC = FFFF976C",
+      "source_read_pc": "0x0917D0",
+      "source_store_through_pointer_pc": "0x0917DA",
+      "source_initializer": "sub_91A4A stores zero to FFFF9728 at 0x091A8E",
+      "other_direct_writers_found": false,
+      "dynamic_or_aliased_updates": "unresolved",
+      "value_copy_to_R6_pc": "0x0917D2",
+      "caller_pointer_stack_arg": "+0xC",
+      "pointer_loaded_pc": "0x0917D6",
+      "output_copy_pc": "0x0917DA",
+      "output_copy_target": "U32[FFFF976C]",
+      "same_value_writeback_pc": "0x0917EA",
+      "same_value_writeback_target": "U32[FFFF9728]",
+      "same_value_writeback": true,
+      "direct_base_setup": {
+        "function": "sub_915A4",
+        "pc_range": [
+          "0x0915B6",
+          "0x0915B8"
+        ],
+        "GBR": "FFFF9728"
+      },
+      "callsites": [
+        "0x0910CA"
+      ],
+      "reset_write": {
+        "function": "sub_91A4A",
+        "pc": "0x091A8E",
+        "value": 0
+      },
+      "other_direct_stores_found": false,
+      "computed_or_aliased_updates": "not excluded"
+    },
+    "register_inputs": {
+      "R5": {
+        "address": "FFFF97D0",
+        "source": "U32[GBR+0xBC]",
+        "load_pc": "0x09111A",
+        "condition": "nonzero"
+      },
+      "R7": {
+        "address": "FFFF97C8",
+        "source": "U32[GBR+0xB4]",
+        "load_pc": "0x0910F2",
+        "copy_pc": "0x0910F6",
+        "condition": "nonzero",
+        "note": "U8[FFFF1992] is earlier an input to sub_915A4 but is not this gate register; R7 is overwritten with FFFF97C8."
+      }
+    },
+    "stack_inputs": {
+      "arg0": {
+        "source": "U8[FFFF1CD1]",
+        "source_load_pc": "0x09108C",
+        "source_base": "R11=FFFF1CA8 + 0x29",
+        "stack_store_pc": "0x091096",
+        "stack_slot": "SP+3, least-significant byte of longword at SP+0",
+        "callee_load_pc": "0x091522",
+        "condition": "equals 1"
+      },
+      "arg4": {
+        "source": "U8[FFFF85DB], low byte of UWORD[FFFF85DA]",
+        "word_load_pc": "0x0910A0",
+        "stack_store_pc": "0x0910A8",
+        "stack_slot": "SP+6, least-significant byte of longword at SP+4",
+        "callee_load_pc": "0x09152C",
+        "zero_extend_pc": "0x09152E",
+        "condition": "equals 0"
+      }
+    },
+    "local_guard": {
+      "address": "FFFF971C",
+      "test_pc": "0x091526-0x09152A",
+      "condition": "bit7 clear"
+    },
+    "branch_contract": {
+      "arg4_nonzero": "branches to 0x09156C, clears local flag bytes +6/+7, skips lookup",
+      "R5_zero_or_R7_zero": "skips lookup and preserves local result fields on the common copy-out path",
+      "arg0_not_1": "skips lookup but sets local +8 status and copies R8 to local +0",
+      "local_bit7_set": "sets/retains bit7 and skips lookup",
+      "lookup": "only when arg4==0, R5!=0, R7!=0, arg0==1 and local FFFF971C.bit7==0"
+    },
+    "local_effects": {
+      "on_lookup_true": {
+        "local_U8_FFFF9716": 1,
+        "meaning": "U32[FFFF976C] >= threshold"
+      },
+      "on_lookup_false": {
+        "local_U8_FFFF9717": 1,
+        "meaning": "U32[FFFF976C] < threshold"
+      },
+      "common_lookup": {
+        "local_U8_FFFF9718": 1,
+        "local_U32_FFFF9710": "R8 comparator operand"
+      },
+      "skip_paths": "field refresh differs by branch; arg4 nonzero clears +6/+7, arg0 not 1 sets +8/+0, other early gates may preserve prior values",
+      "reset_initializer": "sub_91A4A initializes local +0/+6/+7/+8 fields to zero"
+    },
+    "output_pointers": [
+      {
+        "callee_arg": "+8",
+        "caller_store_pc": "0x0910EA",
+        "address": "FFFF97C2",
+        "callee_local": "FFFF9716 (+6)",
+        "first_consumer_pc": "0x091120",
+        "next_store_pc": "0x091122",
+        "next_destination": "FFFF97A4"
+      },
+      {
+        "callee_arg": "+0xC",
+        "caller_store_pc": "0x0910FE",
+        "address": "FFFF97C3",
+        "callee_local": "FFFF9717 (+7)",
+        "first_consumer_pc": "0x091124",
+        "next_store_pc": "0x091126",
+        "next_destination": "FFFF97AD"
+      },
+      {
+        "callee_arg": "+0x10",
+        "caller_store_pc": "0x09110A",
+        "address": "FFFF9768",
+        "callee_local": "FFFF9710 (+0)",
+        "first_consumer_pc": "0x091128",
+        "next_store_pc": "0x09112A",
+        "next_destination": "FFFF33A8 (FFFF3370+0x38)"
+      },
+      {
+        "callee_arg": "+0x14",
+        "caller_store_pc": "0x091114",
+        "address": "FFFF97C4",
+        "callee_local": "FFFF9718 (+8)",
+        "first_consumer_pc": "0x09112C",
+        "next_store_pc": "0x091130",
+        "next_destination": "FFFF97AE"
+      }
+    ],
+    "mode_gate_source": {
+      "caller": "sub_90EA4",
+      "source": "U8[FFFF1D3B]",
+      "destination": "U8[FFFF1CD1]",
+      "stack_arg": "+0 low byte",
+      "source_copy": {
+        "function": "sub_20DCE",
+        "trigger": "INT_TRAPA62",
+        "after_callback_loop": true,
+        "copy_setup_pc": "0x021224-0x021232",
+        "length_bytes": 106,
+        "source": "FFFF1D12",
+        "destination": "FFFF1CA8",
+        "call_pc": "0x021234",
+        "helper": "sub_2245C",
+        "helper_pointer_loaded_pc": "0x020E18",
+        "source_field_offset": "0x29",
+        "destination_field_offset": "0x29",
+        "result": "U8[FFFF1CD1] = U8[FFFF1D3B]"
+      },
+      "source_field_direct_reads": [
+        "0x044E94",
+        "0x059F50",
+        "0x05B21E"
+      ],
+      "source_field_direct_writers_found": false,
+      "known_use_sites": [
+        {
+          "function": "sub_44E74",
+          "pc": "0x044E94",
+          "effect": "contributes with FFFF1D13/1D1A to bounded byte output at FFFF1E73"
+        },
+        {
+          "function": "sub_5B1F4",
+          "pc": "0x05B21E",
+          "effect": "subtracts FFFF1D4C then clamps and feeds table/interpolation path"
+        }
+      ],
+      "upstream_producer_or_domain": "unresolved"
+    },
+    "enable_gate_source": {
+      "word": "UWORD[FFFF85DA]",
+      "low_byte": "U8[FFFF85DB]",
+      "required_value": 0,
+      "readers": [
+        {
+          "pc": "0x034AB6",
+          "GBR": "FFFF8534",
+          "offset": "0xA6",
+          "context": "sub_34A90 family compares word <=0x18"
+        },
+        {
+          "pc": "0x034B2E",
+          "GBR": "FFFF8534",
+          "offset": "0xA6",
+          "context": "conditional secondary branch also compares word <=0x18"
+        },
+        {
+          "pc": "0x035120",
+          "GBR": "FFFF85C4",
+          "offset": "0x16",
+          "context": "sub_35100 threshold/flag calculation"
+        },
+        {
+          "pc": "0x035156",
+          "GBR": "FFFF85C4",
+          "offset": "0x16",
+          "context": "sub_35100 second threshold calculation"
+        },
+        {
+          "pc": "0x035186",
+          "GBR": "FFFF85C4",
+          "offset": "0x16",
+          "context": "sub_35100 alternate threshold calculation"
+        }
+      ],
+      "direct_writer_search": {
+        "checked_stores": [
+          "mov.w rN,@(h'16,gbr)",
+          "mov.w rN,@(h'A6,gbr)",
+          "exact FFFF85DA literal stores"
+        ],
+        "stores_with_target_GBR_found": 0,
+        "unrelated_GBR_bases": [
+          "FFFF8000",
+          "FFFF1798",
+          "FFFF8E54",
+          "FFFF2D2C",
+          "FFFFB4A8",
+          "FFFF9350",
+          "FFFF3B88",
+          "FFFFA058",
+          "FFFFB2C4",
+          "FFFF2F00",
+          "FFFF8B64"
+        ],
+        "computed_or_bulk_update": "not excluded"
+      },
+      "upstream_producer_or_domain": "unresolved"
+    },
+    "state_gates": {
+      "selector": {
+        "address": "FFFF97C8",
+        "width": "U32",
+        "read_pc": "0x0910F2",
+        "GBR": "FFFF9714",
+        "offset": "0xB4",
+        "required": "nonzero"
+      },
+      "comparator_availability": {
+        "address": "FFFF97D0",
+        "width": "U32",
+        "read_pc": "0x09111A",
+        "GBR": "FFFF9714",
+        "offset": "0xBC",
+        "required": "nonzero"
+      },
+      "direct_writer_search": {
+        "checked_stores": [
+          "mov.l rN,@(h'B4,gbr)",
+          "mov.l rN,@(h'BC,gbr)"
+        ],
+        "stores_with_GBR_FFFF9714_found": 0,
+        "unrelated_GBR_bases": [
+          "FFFF897C",
+          "FFFF8B64",
+          "FFFF8D5C",
+          "FFFF8E54",
+          "FFFF9728",
+          "FFFF2150"
+        ],
+        "computed_or_bulk_update": "not excluded"
+      },
+      "upstream_producer_or_domain": "unresolved"
+    },
+    "threshold_status_bits": {
+      "status_byte": "FFFF9A16",
+      "status_record_snapshot": {
+        "source": "FFFF9A16..FFFF9A17",
+        "destination": "FFFF9A14..FFFF9A15",
+        "copy_pcs": [
+          "0x0210D8",
+          "0x0210DA",
+          "0x0210DC",
+          "0x0210E2"
+        ],
+        "width_bytes": 2
+      },
+      "true_condition": {
+        "comparison": "U32[FFFF976C] >= UWORD(lookup(FFFF84BE))*64",
+        "subroutine_flag": "FFFF97A4 (callee local +6)",
+        "status_mask": "0x04",
+        "status_bit": 2,
+        "update_pcs": [
+          "0x091452",
+          "0x09145A",
+          "0x09145C",
+          "0x09145E"
+        ],
+        "behavior": "set bit 0x04 when flag nonzero; clear bit when zero"
+      },
+      "false_condition": {
+        "comparison": "U32[FFFF976C] < UWORD(lookup(FFFF84BE))*64",
+        "subroutine_flag": "FFFF97AD (callee local +7)",
+        "status_mask": "0x02",
+        "status_bit": 1,
+        "update_pcs": [
+          "0x09148E",
+          "0x091496",
+          "0x091498",
+          "0x09149A"
+        ],
+        "behavior": "set bit 0x02 when flag nonzero; clear bit when zero"
+      },
+      "adjacent_status": {
+        "valid_flag": "FFFF97AE (callee local +8)",
+        "destination": "FFFF360D",
+        "mask": "0x10",
+        "update_pcs": [
+          "0x09149E",
+          "0x0914AA",
+          "0x0914B4"
+        ]
+      },
+      "first_lifecycle_consumers": [
+        {
+          "function": "sub_91AD0",
+          "pc_range": [
+            "0x091AE2",
+            "0x091AFA"
+          ],
+          "addresses": [
+            "FFFF9A16",
+            "FFFF9A14"
+          ],
+          "operation": "AND #0xF9 clears masks 0x02/0x04 in both bytes"
+        },
+        {
+          "function": "sub_91AD0",
+          "pc_range": [
+            "0x091AF0",
+            "0x091AFA"
+          ],
+          "addresses": [
+            "FFFF9A16",
+            "FFFF9A14"
+          ],
+          "operation": "AND #0x3F clears masks 0x40/0x80 in both bytes"
+        },
+        {
+          "function": "sub_70C4C",
+          "pc": "0x070C5A",
+          "address": "FFFF9A16",
+          "operation": "reads whole byte after sub_90EA4; subsequent logic modifies bit0 while preserving remaining bits"
+        },
+        {
+          "function": "sub_210xx status snapshot",
+          "pc_range": [
+            "0x0210D8",
+            "0x0210E2"
+          ],
+          "source": "FFFF9A16..FFFF9A17",
+          "destination": "FFFF9A14..FFFF9A15",
+          "operation": "two-byte state snapshot"
+        },
+        {
+          "function": "sub_75E7C caller block",
+          "pc": "0x075E60",
+          "address": "FFFF9A14",
+          "operation": "tests bit0 (not threshold bits)"
+        },
+        {
+          "function": "sub_8B16A",
+          "pc": "0x08B184",
+          "address": "FFFF9A14",
+          "operation": "tests bit3 (not threshold bits)"
+        }
+      ],
+      "semantic_name": null,
+      "interpretation": "The table comparison produces a mutually exclusive threshold outcome in status bits 0x04/0x02 of FFFF9A16; ECU feature-level names are not proven."
+    }
+  },
+  "alternate_branch": {
+    "branch_control": "After sub_91510, sub_90EA4 recomputes R7 using U32[FFFF97D0], query byte R6, U8[FFFF974C], U32[FFFF9720], UWORD[FFFF9738], and U32[FFFF9724]. At 0x0911BC, R7==0 selects this separate curve; nonzero skips it.",
+    "curve": "0x10A74",
+    "axis": "0x0FB32",
+    "query": "U8[FFFF84BE]",
+    "call_pc": "0x0911C6",
+    "output_transform": "255*lookup_result",
+    "output": "GBR+0x40"
+  },
+  "samples": [
+    {
+      "q": 50,
+      "v": 2212,
+      "s": 141568
+    },
+    {
+      "q": 52,
+      "v": 2362,
+      "s": 151168
+    },
+    {
+      "q": 55,
+      "v": 2589,
+      "s": 165696
+    },
+    {
+      "q": 60,
+      "v": 2949,
+      "s": 188736
+    },
+    {
+      "q": 65,
+      "v": 3293,
+      "s": 210752
+    },
+    {
+      "q": 70,
+      "v": 3561,
+      "s": 227904
+    },
+    {
+      "q": 75,
+      "v": 3783,
+      "s": 242112
+    },
+    {
+      "q": 80,
+      "v": 4014,
+      "s": 256896
+    },
+    {
+      "q": 85,
+      "v": 4260,
+      "s": 272640
+    },
+    {
+      "q": 90,
+      "v": 4506,
+      "s": 288384
+    }
+  ],
+  "unresolved": [
+    "U32[FFFF9728] is reset to zero at 0x091A8E. sub_915A4 reads it at 0x0917D0, copies it to caller pointer FFFF976C at 0x0917DA, and self-writes the same value at 0x0917EA. No independent direct writer/base user found; computed/aliased runtime update remains the terminal source boundary.",
+    "The later independent consumers of FFFF97A4, FFFF97AD, FFFF97AE and FFFF33A8 remain open.",
+    "Upstream producer and physical meaning of alternate input FFFF9B20+0 remain open.",
+    "Engineering unit/domain of 0x110DA result remains unknown.",
+    "Mode byte U8[FFFF1CD1] is filled by a post-callback 0x6A-byte copy from U8[FFFF1D3B], but the source field has no direct store among its three exact load xrefs; computed/aliased upstream producer/domain remains unresolved.",
+    "Enable gate UWORD[FFFF85DA] is read at five sites; direct GBR-relative stores do not target that absolute address. Computed/aliased or bulk initialization source remains unresolved.",
+    "U32[FFFF97C8] is read as a nonzero selector by sub_90EA4; a direct store audit of all offset-0xA0 GBR writes found no store resolving to FFFF97C8. Computed pointer or block-copy producer remains open.",
+    "U32[FFFF97D0] is now proven to be written by sub_91802 as a composite 0/1 eligibility predicate; its wider application-specific meaning is unknown.",
+    "U32[FFFF97C8] is read as a nonzero selector at 0x0910F2. Direct GBR+0xB4 stores were enumerated; none has GBR=FFFF9714. Computed-pointer/block-copy producer remains unresolved.",
+    "U32[FFFF97C8] nonzero selector source remains unresolved after direct GBR+0xB4 store audit; computed-pointer/block-copy updates are not excluded.",
+    "U32[FFFF9728] comparator state is reset to zero, read/copied/self-echoed by sub_915A4; no independent direct writer found, but computed/aliased updates are not excluded.",
+    "The threshold outcome bits are mapped to FFFF9A16 masks 0x04/0x02 and their clear/snapshot lifecycle; application-specific semantic names and vehicle-level meaning remain unknown.",
+    "The 0x110DA curve result has no target-proven physical output unit. The current AN27/F406 query axis mapping is conditional; alternate input FFFF9B20+0 remains unresolved."
+  ],
+  "donor_semantics_transferred": false,
+  "xml_changed": false,
+  "caller_corrected": true,
+  "eligibility_gate_ffff97d0": {
+    "status": "WRITER_RESOLVED_COMPOSITE_BOOLEAN",
+    "caller_function": "sub_90EA4",
+    "callee": "sub_91802",
+    "call_pc": "0x090FDC",
+    "pointer_setup_pc": "0x090FA6-0x090FB0",
+    "pointer_stack_slot": "caller SP+0x28",
+    "pointer_address": "FFFF97D0",
+    "callee_pointer_read_pc": "0x091A14",
+    "store_pc": "0x091A18",
+    "result_register": "R2",
+    "default_zero_pc": "0x0919CC",
+    "true_set_pc": "0x091A0C",
+    "inputs": {
+      "R4": "U8[FFFF84BE] query",
+      "R5": "U8[FFFF84C1] current AN27/F406 byte",
+      "R6": "U8[FFFF852A] auxiliary",
+      "R7": "UWORD[FFFF1CD8] loaded in caller delay slot 0x090FDE",
+      "stack_bytes": [
+        {
+          "caller_argument": "+0",
+          "address": "FFFF974D"
+        },
+        {
+          "caller_argument": "+4",
+          "address": "FFFF9798",
+          "role": "selects threshold bank"
+        },
+        {
+          "caller_argument": "+8",
+          "address": "FFFF9797"
+        },
+        {
+          "caller_argument": "+0xC",
+          "address": "FFFF9796"
+        },
+        {
+          "caller_argument": "+0x10",
+          "address": "FFFF9799"
+        },
+        {
+          "caller_argument": "+0x14",
+          "address": "FFFF979A"
+        }
+      ],
+      "state_bytes_and_thresholds": [
+        "FFFF974F",
+        "FFFF9751",
+        "FFFF8424",
+        "FFFF86BD..FFFF86C0",
+        "FFFF897E..FFFF897F"
+      ]
+    },
+    "threshold_selection": {
+      "when": "U8[FFFF9798] != 0",
+      "source": "U8[FFFF86BD..FFFF86C0]"
+    },
+    "alternate_threshold_selection": {
+      "when": "U8[FFFF9798] == 0",
+      "source": "U8[FFFF897E..FFFF897F]"
+    },
+    "interpretation": "Composite 0/1 availability/eligibility predicate for the 0x110DA caller. Broader ECU subsystem meaning is not established."
+  },
+  "selector_ffff97c8": {
+    "read_pc": "0x0910F2",
+    "reader_function": "sub_90EA4",
+    "address_formula": "GBR=FFFF9714 + 0xB4",
+    "required": "nonzero",
+    "exact_address_writer": "not found among direct GBR+0xB4 stores or exact literal xrefs",
+    "direct_offset_b4_store_audit": [
+      {
+        "pc": "0x0519CA",
+        "function": "sub_513AC",
+        "gbr": "FFFF897C",
+        "effective_destination": "FFFF8A30"
+      },
+      {
+        "pc": "0x056FE0",
+        "function": "loc_56B3C handler",
+        "gbr": "FFFF8B64",
+        "effective_destination": "FFFF8C18"
+      },
+      {
+        "pc": "0x06231E",
+        "function": "sub_5FA70",
+        "gbr": "FFFF8E54",
+        "effective_destination": "FFFF8F08"
+      },
+      {
+        "pc": "0x0917D4",
+        "function": "sub_915A4",
+        "gbr": "FFFF9728",
+        "effective_destination": "FFFF97DC"
+      }
+    ],
+    "direct_offset_bc_store_audit": [
+      {
+        "pc": "0x056DBE",
+        "function": "loc_56B3C handler",
+        "gbr": "FFFF8B64",
+        "effective_destination": "FFFF8C20"
+      },
+      {
+        "pc": "0x06131A",
+        "function": "sub_5FA70",
+        "gbr": "FFFF8E54",
+        "effective_destination": "FFFF8F10"
+      },
+      {
+        "pc": "0x061364",
+        "function": "sub_5FA70",
+        "gbr": "FFFF8E54",
+        "effective_destination": "FFFF8F10"
+      },
+      {
+        "pc": "0x061F2A",
+        "function": "sub_5FA70",
+        "gbr": "FFFF8E54",
+        "effective_destination": "FFFF8F10"
+      },
+      {
+        "pc": "0x062350",
+        "function": "sub_5FA70",
+        "gbr": "FFFF8E54",
+        "effective_destination": "FFFF8F10"
+      },
+      {
+        "pc": "0x091732",
+        "function": "sub_915A4",
+        "gbr": "FFFF9728",
+        "effective_destination": "FFFF97E4"
+      }
+    ],
+    "conclusion": "None of these stores targets FFFF97C8. Computed pointer or block-copy producer remains unresolved."
+  }
+}

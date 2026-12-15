@@ -1,0 +1,834 @@
+{
+  "schema": "osiris-ts-donor-differential-v1",
+  "inputs": {
+    "stock_container_sha256": "08edbbe5a00939e50db745380c0dba86a58bc0ba8dc9c626efa78f7dc0efc4a9",
+    "tuned_container_sha256": "651ef3357032807c484b23fdbaab47a868cfc23462b5794093b0c457b5a0b7d5",
+    "EL13A_sha256": "50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a",
+    "8W83B_sha256": "b515a81f80bb32993b3ccf7376792f612fc19fec2421ac462a3eceb89ef23606",
+    "f501_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "extraction": {
+    "payload_offset": "0x74",
+    "stock_payload_sha256": "86fb284f2781c533143db8349a6db57062c5cdc139de26a467fc13266cb867dc",
+    "tuned_payload_sha256": "9bdff33392153ed923853f65c00ba8272e2692931c475cf13ed24a79096ac77d",
+    "window_start": "0x09000",
+    "window_end_exclusive": "0x12000",
+    "window_bytes": 36864,
+    "stock_romdata_trailer": "cf32b820",
+    "tuned_romdata_trailer": "0dde2779"
+  },
+  "summary": {
+    "TS_same_bytes": 125,
+    "TS_different_bytes": 36739,
+    "TS_different_percent": 99.6609,
+    "nonzero_T_XOR_S_contiguous_spans": 126,
+    "spans_at_least_16_bytes": 104,
+    "spans_longer_than_32_bytes": 100,
+    "byte_periodic_spans_period_1_to_32": {},
+    "aligned_32bit_word_count": 9216,
+    "unique_T_minus_S_mod_2_32_words": 9211,
+    "top_T_minus_S_mod_2_32_words": [
+      {
+        "word": "0xAFDCDE82",
+        "count": 2
+      },
+      {
+        "word": "0xAFE4E07E",
+        "count": 2
+      },
+      {
+        "word": "0x9024A082",
+        "count": 2
+      },
+      {
+        "word": "0x501D607E",
+        "count": 2
+      },
+      {
+        "word": "0x5070D1E8",
+        "count": 2
+      }
+    ],
+    "unique_T_minus_S_mod_256_bytes": 256
+  },
+  "per_page": [
+    {
+      "page": "0x09000",
+      "same_TS_bytes": 10,
+      "three_donor_consensus_bytes": 719,
+      "top_T_XOR_S_words": [
+        {
+          "word": "0x336DB82A",
+          "count": 9
+        },
+        {
+          "word": "0xE43C25B5",
+          "count": 8
+        },
+        {
+          "word": "0x44B64D19",
+          "count": 6
+        },
+        {
+          "word": "0xEC1D0AAC",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "page": "0x0A000",
+      "same_TS_bytes": 16,
+      "three_donor_consensus_bytes": 2247,
+      "top_T_XOR_S_words": [
+        {
+          "word": "0x5B9B9F56",
+          "count": 17
+        },
+        {
+          "word": "0x2B744FF8",
+          "count": 15
+        },
+        {
+          "word": "0x8CCA02C9",
+          "count": 15
+        },
+        {
+          "word": "0xB0256182",
+          "count": 14
+        },
+        {
+          "word": "0x6774FC1D",
+          "count": 14
+        }
+      ]
+    },
+    {
+      "page": "0x0B000",
+      "same_TS_bytes": 13,
+      "three_donor_consensus_bytes": 1858,
+      "top_T_XOR_S_words": [
+        {
+          "word": "0x53933218",
+          "count": 11
+        },
+        {
+          "word": "0x6488FC19",
+          "count": 10
+        },
+        {
+          "word": "0x8CCA02C9",
+          "count": 7
+        },
+        {
+          "word": "0xB7DD3721",
+          "count": 7
+        }
+      ]
+    },
+    {
+      "page": "0x0C000",
+      "same_TS_bytes": 11,
+      "three_donor_consensus_bytes": 1156,
+      "top_T_XOR_S_words": [
+        {
+          "word": "0xF8B2AA6A",
+          "count": 11
+        },
+        {
+          "word": "0x2FE337F5",
+          "count": 10
+        },
+        {
+          "word": "0x47564925",
+          "count": 9
+        },
+        {
+          "word": "0x29E3EB0B",
+          "count": 7
+        }
+      ]
+    },
+    {
+      "page": "0x0D000",
+      "same_TS_bytes": 6,
+      "three_donor_consensus_bytes": 1825,
+      "top_T_XOR_S_words": [
+        {
+          "word": "0x6774FC1D",
+          "count": 13
+        },
+        {
+          "word": "0xB0256182",
+          "count": 13
+        },
+        {
+          "word": "0x43521F82",
+          "count": 10
+        },
+        {
+          "word": "0x8ACADE37",
+          "count": 10
+        }
+      ]
+    },
+    {
+      "page": "0x0E000",
+      "same_TS_bytes": 17,
+      "three_donor_consensus_bytes": 780,
+      "top_T_XOR_S_words": [
+        {
+          "word": "0x6774FC1D",
+          "count": 17
+        },
+        {
+          "word": "0xB0256182",
+          "count": 17
+        },
+        {
+          "word": "0x8CCA02C9",
+          "count": 12
+        },
+        {
+          "word": "0xC7FA5542",
+          "count": 11
+        }
+      ]
+    },
+    {
+      "page": "0x0F000",
+      "same_TS_bytes": 15,
+      "three_donor_consensus_bytes": 922,
+      "top_T_XOR_S_words": [
+        {
+          "word": "0xD042BECA",
+          "count": 8
+        },
+        {
+          "word": "0x33F4ED50",
+          "count": 8
+        },
+        {
+          "word": "0x0F320C4C",
+          "count": 7
+        },
+        {
+          "word": "0xE4A570CF",
+          "count": 7
+        }
+      ]
+    },
+    {
+      "page": "0x10000",
+      "same_TS_bytes": 14,
+      "three_donor_consensus_bytes": 781,
+      "top_T_XOR_S_words": [
+        {
+          "word": "0xD042BECA",
+          "count": 6
+        },
+        {
+          "word": "0x9D7235BF",
+          "count": 5
+        },
+        {
+          "word": "0xD446E86D",
+          "count": 5
+        },
+        {
+          "word": "0xA182A99B",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "page": "0x11000",
+      "same_TS_bytes": 23,
+      "three_donor_consensus_bytes": 1635,
+      "top_T_XOR_S_words": [
+        {
+          "word": "0x8936DE33",
+          "count": 13
+        },
+        {
+          "word": "0x6488FC19",
+          "count": 13
+        },
+        {
+          "word": "0xB3D96186",
+          "count": 13
+        },
+        {
+          "word": "0x6370AABA",
+          "count": 11
+        }
+      ]
+    }
+  ],
+  "page_0A000": {
+    "aligned_words": 1024,
+    "unique_TS_XOR_words": 557,
+    "unique_TS_MINUS_words": 1024,
+    "top_TS_XOR_words": [
+      {
+        "word": "0x5B9B9F56",
+        "count": 17
+      },
+      {
+        "word": "0x2B744FF8",
+        "count": 15
+      },
+      {
+        "word": "0x8CCA02C9",
+        "count": 15
+      },
+      {
+        "word": "0xB0256182",
+        "count": 14
+      },
+      {
+        "word": "0x6774FC1D",
+        "count": 14
+      }
+    ],
+    "donor_differences": {
+      "EL13A_XOR_8W83B": [
+        [
+          "0x00000000",
+          518
+        ],
+        [
+          "0x80808080",
+          28
+        ],
+        [
+          "0x00008080",
+          8
+        ],
+        [
+          "0x333F3F00",
+          8
+        ],
+        [
+          "0x80800000",
+          7
+        ]
+      ],
+      "EL13A_XOR_f501": [
+        [
+          "0x00000000",
+          1020
+        ],
+        [
+          "0x00000403",
+          1
+        ],
+        [
+          "0x03030603",
+          1
+        ],
+        [
+          "0x04050603",
+          1
+        ],
+        [
+          "0x06050503",
+          1
+        ]
+      ],
+      "EL13A_MINUS_8W83B": [
+        [
+          "0x00000000",
+          518
+        ],
+        [
+          "0x7F7F7F80",
+          19
+        ],
+        [
+          "0xF7F7F7F8",
+          12
+        ],
+        [
+          "0xEFEFEFF0",
+          11
+        ],
+        [
+          "0x80808080",
+          9
+        ]
+      ]
+    },
+    "T_XOR_S_equal_to_any_same_offset_donor_XOR_or_subtraction": 0,
+    "T_XOR_S_equal_to_each_same_offset_donor_XOR_or_subtraction": {
+      "EL13A_XOR_8W83B": 0,
+      "EL13A_XOR_f501": 0,
+      "8W83B_XOR_f501": 0,
+      "EL13A_MINUS_8W83B": 0,
+      "EL13A_MINUS_f501": 0
+    },
+    "T_MINUS_S_equal_to_each_same_offset_donor_XOR_or_subtraction": {
+      "EL13A_XOR_8W83B": 0,
+      "EL13A_XOR_f501": 0,
+      "8W83B_XOR_f501": 0,
+      "EL13A_MINUS_8W83B": 0,
+      "EL13A_MINUS_f501": 0
+    },
+    "T_MINUS_S_equal_to_any_same_offset_donor_XOR_or_subtraction": 0,
+    "arithmetic_test": {
+      "word_size": 4,
+      "byte_order": "big-endian",
+      "operation_definitions": {
+        "T_XOR_S": "T_word XOR S_word",
+        "T_MINUS_S": "(T_word - S_word) mod 2^32"
+      },
+      "donor_streams": [
+        "EL13A_XOR_8W83B",
+        "EL13A_XOR_f501",
+        "8W83B_XOR_f501",
+        "EL13A_MINUS_8W83B",
+        "EL13A_MINUS_f501"
+      ],
+      "test": "Compare each Osiris per-word difference stream with each donor per-word stream at the same offset.",
+      "matches_per_stream": {
+        "T_XOR_S": {
+          "EL13A_XOR_8W83B": 0,
+          "EL13A_XOR_f501": 0,
+          "8W83B_XOR_f501": 0,
+          "EL13A_MINUS_8W83B": 0,
+          "EL13A_MINUS_f501": 0
+        },
+        "T_MINUS_S": {
+          "EL13A_XOR_8W83B": 0,
+          "EL13A_XOR_f501": 0,
+          "8W83B_XOR_f501": 0,
+          "EL13A_MINUS_8W83B": 0,
+          "EL13A_MINUS_f501": 0
+        }
+      }
+    }
+  },
+  "recurring_T_XOR_S_words": {
+    "0x183C6370": {
+      "sliding_occurrences": 7,
+      "aligned_occurrences": 0,
+      "unique_S_words": 7,
+      "unique_T_words": 7,
+      "unique_donor_triples": 6,
+      "donor_three_way_equal_count": 3,
+      "positions": [
+        "0x0AA42",
+        "0x0B7EA",
+        "0x0B842",
+        "0x0DD82",
+        "0x0DEAA",
+        "0x0EA42",
+        "0x0EB76"
+      ],
+      "examples": [
+        {
+          "offset": "0x0AA42",
+          "word_aligned": false,
+          "S": "cfbfa2ff",
+          "T": "d783c18f",
+          "donors": {
+            "EL13A": "00000000",
+            "8W83B": "00000000",
+            "f501": "00000000"
+          }
+        },
+        {
+          "offset": "0x0B7EA",
+          "word_aligned": false,
+          "S": "c691b589",
+          "T": "deadd6f9",
+          "donors": {
+            "EL13A": "80008000",
+            "8W83B": "80008000",
+            "f501": "80008000"
+          }
+        }
+      ]
+    },
+    "0xB3D96186": {
+      "sliding_occurrences": 20,
+      "aligned_occurrences": 20,
+      "unique_S_words": 20,
+      "unique_T_words": 20,
+      "unique_donor_triples": 17,
+      "donor_three_way_equal_count": 5,
+      "positions": [
+        "0x0BB24",
+        "0x0BB2C",
+        "0x0BB30",
+        "0x0BB38",
+        "0x0BB58",
+        "0x0BB64",
+        "0x0BB6C",
+        "0x113F0",
+        "0x113F8",
+        "0x11404",
+        "0x11424",
+        "0x1142C",
+        "0x11430",
+        "0x11438",
+        "0x114C4",
+        "0x114CC",
+        "0x114D0",
+        "0x114F0",
+        "0x114F8",
+        "0x11504"
+      ]
+    },
+    "0x6488FC19": {
+      "sliding_occurrences": 23,
+      "aligned_occurrences": 23,
+      "unique_S_words": 23,
+      "unique_T_words": 23,
+      "unique_donor_triples": 19,
+      "donor_three_way_equal_count": 3,
+      "positions": [
+        "0x0BAA4",
+        "0x0BAAC",
+        "0x0BAB0",
+        "0x0BAB8",
+        "0x0BB0C",
+        "0x0BB10",
+        "0x0BB18",
+        "0x0BB70",
+        "0x0BB78",
+        "0x0BB84",
+        "0x113D8",
+        "0x113E4",
+        "0x113EC",
+        "0x11444",
+        "0x1144C",
+        "0x11450",
+        "0x114A4",
+        "0x114AC",
+        "0x114B0",
+        "0x114B8",
+        "0x1150C",
+        "0x11510",
+        "0x11518"
+      ]
+    },
+    "0x8CCA02C9": {
+      "sliding_occurrences": 51,
+      "aligned_occurrences": 51,
+      "unique_S_words": 51,
+      "unique_T_words": 51,
+      "unique_donor_triples": 33,
+      "donor_three_way_equal_count": 19,
+      "positions": [
+        "0x0A8A4",
+        "0x0A8AC",
+        "0x0A8B0",
+        "0x0A8B8",
+        "0x0A90C",
+        "0x0A910",
+        "0x0A918",
+        "0x0A970",
+        "0x0A978",
+        "0x0A984",
+        "0x0A9D8",
+        "0x0A9E4",
+        "0x0A9EC",
+        "0x0ACB0",
+        "0x0ACB8",
+        "0x0B578",
+        "0x0B5D8",
+        "0x0B5E4",
+        "0x0B8A4",
+        "0x0B8AC",
+        "0x0B8B0",
+        "0x0B8B8",
+        "0x0DBE4",
+        "0x0DD18",
+        "0x0DF0C",
+        "0x0DF10",
+        "0x0DF18",
+        "0x0DF70",
+        "0x0DF78",
+        "0x0DF84",
+        "0x0E044",
+        "0x0E8AC",
+        "0x0E8B0",
+        "0x0E8B8",
+        "0x0E918",
+        "0x0E978",
+        "0x0E9D8",
+        "0x0EBD8",
+        "0x0EBE4",
+        "0x0EBEC",
+        "0x0ECA4",
+        "0x0ECB8",
+        "0x10F78",
+        "0x10F84",
+        "0x10FE4",
+        "0x10FEC",
+        "0x11244",
+        "0x112AC",
+        "0x112B8",
+        "0x11FD8",
+        "0x11FE4"
+      ],
+      "examples": [
+        {
+          "offset": "0x0A90C",
+          "S": "4855369b",
+          "T": "c49f3452",
+          "donors": {
+            "EL13A": "00000000",
+            "8W83B": "00000000",
+            "f501": "00000000"
+          }
+        },
+        {
+          "offset": "0x0A8A4",
+          "S": "08508ff0",
+          "T": "849a8d39",
+          "donors": {
+            "EL13A": "98a0a8b0",
+            "8W83B": "a0a05858",
+            "f501": "98a0a8b0"
+          }
+        }
+      ]
+    },
+    "0xB0256182": {
+      "sliding_occurrences": 46,
+      "aligned_occurrences": 46,
+      "unique_S_words": 46,
+      "unique_T_words": 46,
+      "unique_donor_triples": 32,
+      "donor_three_way_equal_count": 16,
+      "positions": [
+        "0x0A830",
+        "0x0A838",
+        "0x0AD8C",
+        "0x0AD90",
+        "0x0AD98",
+        "0x0ADC4",
+        "0x0ADCC",
+        "0x0ADD0",
+        "0x0AE58",
+        "0x0AE64",
+        "0x0AE6C",
+        "0x0AE8C",
+        "0x0AE90",
+        "0x0AE98",
+        "0x0DA58",
+        "0x0DA64",
+        "0x0DA6C",
+        "0x0DA8C",
+        "0x0DA90",
+        "0x0DA98",
+        "0x0DB24",
+        "0x0DB2C",
+        "0x0DB30",
+        "0x0DB38",
+        "0x0DB58",
+        "0x0DB64",
+        "0x0DB6C",
+        "0x0E0F8",
+        "0x0E18C",
+        "0x0E190",
+        "0x0E198",
+        "0x0E730",
+        "0x0E738",
+        "0x0E758",
+        "0x0E7F0",
+        "0x0E824",
+        "0x0E82C",
+        "0x0E830",
+        "0x0E838",
+        "0x0ED8C",
+        "0x0ED90",
+        "0x0EDC4",
+        "0x0EE58",
+        "0x0EE98",
+        "0x10E8C",
+        "0x10E90"
+      ],
+      "examples": [
+        {
+          "offset": "0x0A830",
+          "S": "86e45798",
+          "T": "36c1361a",
+          "donors": {
+            "EL13A": "fefefefe",
+            "8W83B": "fefefefe",
+            "f501": "fefefefe"
+          }
+        },
+        {
+          "offset": "0x0AD8C",
+          "S": "5024faca",
+          "T": "e0019b48",
+          "donors": {
+            "EL13A": "00000000",
+            "8W83B": "00000000",
+            "f501": "00000000"
+          }
+        },
+        {
+          "offset": "0x0ADC4",
+          "S": "18006cb8",
+          "T": "a8250d3a",
+          "donors": {
+            "EL13A": "8b8b8b6d",
+            "8W83B": "9c9c9c9c",
+            "f501": "8b8b8b6d"
+          }
+        }
+      ]
+    },
+    "0x6774FC1D": {
+      "sliding_occurrences": 45,
+      "aligned_occurrences": 45,
+      "unique_S_words": 45,
+      "unique_T_words": 45,
+      "unique_donor_triples": 29,
+      "donor_three_way_equal_count": 17,
+      "positions": [
+        "0x0A844",
+        "0x0A84C",
+        "0x0A850",
+        "0x0AD84",
+        "0x0ADD8",
+        "0x0ADE4",
+        "0x0ADEC",
+        "0x0AE44",
+        "0x0AE4C",
+        "0x0AE50",
+        "0x0AEA4",
+        "0x0AEAC",
+        "0x0AEB0",
+        "0x0AEB8",
+        "0x0DA44",
+        "0x0DA4C",
+        "0x0DA50",
+        "0x0DAA4",
+        "0x0DAAC",
+        "0x0DAB0",
+        "0x0DAB8",
+        "0x0DB0C",
+        "0x0DB10",
+        "0x0DB18",
+        "0x0DB70",
+        "0x0DB78",
+        "0x0DB84",
+        "0x0E0A4",
+        "0x0E0AC",
+        "0x0E0B0",
+        "0x0E0B8",
+        "0x0E118",
+        "0x0E170",
+        "0x0E178",
+        "0x0E184",
+        "0x0E7E4",
+        "0x0E7EC",
+        "0x0EDD8",
+        "0x0EDE4",
+        "0x0EDEC",
+        "0x0EE44",
+        "0x0EEA4",
+        "0x0EEAC",
+        "0x0EEB0",
+        "0x10EB8"
+      ]
+    },
+    "0xD042BECA": {
+      "sliding_occurrences": 14,
+      "aligned_occurrences": 14,
+      "unique_S_words": 14,
+      "unique_T_words": 14,
+      "unique_donor_triples": 12,
+      "donor_three_way_equal_count": 1,
+      "positions": [
+        "0x0F3F8",
+        "0x0F404",
+        "0x0F424",
+        "0x0F42C",
+        "0x0F4F0",
+        "0x0F4F8",
+        "0x0FA64",
+        "0x0FA6C",
+        "0x101C4",
+        "0x10758",
+        "0x10824",
+        "0x1082C",
+        "0x10830",
+        "0x10838"
+      ]
+    },
+    "0x8936DE33": {
+      "sliding_occurrences": 19,
+      "aligned_occurrences": 19,
+      "unique_S_words": 19,
+      "unique_T_words": 19,
+      "unique_donor_triples": 13,
+      "donor_three_way_equal_count": 9,
+      "positions": [
+        "0x0BB8C",
+        "0x0BB90",
+        "0x0BB98",
+        "0x0BBC4",
+        "0x0BBCC",
+        "0x0BBD0",
+        "0x1138C",
+        "0x11390",
+        "0x11398",
+        "0x113C4",
+        "0x113CC",
+        "0x113D0",
+        "0x11524",
+        "0x1152C",
+        "0x11530",
+        "0x11538",
+        "0x11558",
+        "0x11564",
+        "0x1156C"
+      ]
+    }
+  },
+  "fixed_transition_tests": {
+    "full_window": {
+      "0x00": {
+        "count": 8956,
+        "unique_T_XOR_S_byte_masks": 256
+      },
+      "0x80": {
+        "count": 1073,
+        "unique_T_XOR_S_byte_masks": 248
+      },
+      "0xFF": {
+        "count": 158,
+        "unique_T_XOR_S_byte_masks": 86
+      }
+    },
+    "page_0A000": {
+      "0x00": {
+        "count": 1765,
+        "unique_T_XOR_S_byte_masks": 253
+      },
+      "0x80": {
+        "count": 155,
+        "unique_T_XOR_S_byte_masks": 100
+      },
+      "0xFF": {
+        "count": 0,
+        "unique_T_XOR_S_byte_masks": 0
+      }
+    }
+  },
+  "interpretation": [
+    "Donor consensus is comparative evidence, not verified plaintext for EM43A.",
+    "Each recorded occurrence of a recurring T XOR S word has a different S word and a different T word.",
+    "0x183C6370 occurs seven times only at unaligned byte starts; it is not a 32-bit-aligned word in this window.",
+    "On 0x0A000, T XOR S equals none of the five tested same-offset donor XOR/subtraction words.",
+    "T minus S modulo 2^32 is unique at all 1,024 aligned positions on 0x0A000.",
+    "Consensus donor bytes 0x00, 0x80, and 0xFF map to many distinct T XOR S byte values; this rules out a fixed lookup based only on those donor bytes, but not all possible stateful transforms.",
+    "No target plaintext or decryption transform is identified."
+  ]
+}

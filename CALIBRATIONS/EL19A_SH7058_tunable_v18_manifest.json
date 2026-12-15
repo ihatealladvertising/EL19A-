@@ -1,0 +1,128 @@
+{
+  "schema": "el19a-tunable-release-manifest-v1",
+  "version": "V18",
+  "status": "VALIDATED_XML_EXPORTER_AND_REGISTRY",
+  "created_date": "2026-12-09",
+  "policy_profile": "dec5-shift",
+  "work_orders": [
+    "WO90228",
+    "WO90232",
+    "WO90233",
+    "WO90234"
+  ],
+  "parent_work_order": "WO90043",
+  "target": {
+    "ecu": "EL19A",
+    "engine": "MR18DE",
+    "processor": "SH7058",
+    "fid": "8CMCKRN5",
+    "rom_path": "VERSA f501.bin",
+    "rom_size_bytes": 1048576,
+    "endian": "big",
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+  },
+  "source": {
+    "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v17.xml",
+    "xml_sha256": "a81b091f8724b0bc5f005ad6ac1b3dc6c088d4a694d2665c1d94a060e488aaf7",
+    "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v17_manifest.md",
+    "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v17_manifest.json",
+    "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v17_reader_source.json",
+    "reader_source_sha256": "cdf907b9a54ed6f290c2bdcaea7e4d785cc4f8e780375977133ec66bbdf77921",
+    "xmlid": "EL19A_8CMCKRN5_SH7058_TUNABLE_V17"
+  },
+  "output": {
+    "xml_path": "CALIBRATIONS/EL19A_SH7058_tunable_v18.xml",
+    "xml_sha256": "fa16717d4beb71c4771bae4f1e5e7ace5d084107a9d0488dc065377563e0310b",
+    "xmlid": "EL19A_8CMCKRN5_SH7058_TUNABLE_V18",
+    "reader_source_path": "CALIBRATIONS/EL19A_SH7058_tunable_v18_reader_source.json",
+    "reader_source_sha256": "3ea0da3c203a1f6c996964cbee635a5e18cfdca5e0d0dc09c1fce0bdfbd1d41a",
+    "manifest_markdown_path": "CALIBRATIONS/EL19A_SH7058_tunable_v18_manifest.md",
+    "manifest_json_path": "CALIBRATIONS/EL19A_SH7058_tunable_v18_manifest.json"
+  },
+  "policy": {
+    "path": "CONTROL/DEFINITION_PROGRESS_POLICY.md",
+    "profile": "dec5-shift",
+    "rules": [
+      "Promote axes where direct target SH-2 arithmetic proves the physical domain (U8[FFFF85CC->85A4]=50 RPM/LSB, U8[FFFF85D1->85A9]=25 RPM/LSB, U8[FFFF85D0->85A8]=12.5 RPM/LSB, U8[FFFF84B8]=AN27 ECT degC).",
+      "Resolve reader_source/XML mismatches (0x0ADF2 ROM axes, 0x10BC8->0x10BD8 axis linkage, 0x0F0B2 static-grid separation) to achieve errors=0, swapped=0, unresolved=0, duplicate_axis_name=0.",
+      "Reclassify 0x0ECEE out of the unsupported Idle Coolant Compensation label into Engine Control//Threshold & Zone Comparison Curves (Provisional) matching its 0x77F36 RPM-indexed threshold query.",
+      "Preserve V1-V17 XMLs, prior reader sources, conservative releases, and closed work orders untouched."
+    ]
+  },
+  "structural_counts": {
+    "calibration_roots": 356,
+    "axes": 365,
+    "inline_scaling_elements": 721,
+    "raw_scaled_roots": 329,
+    "non_raw_scaled_roots": 27,
+    "raw_axes": 287,
+    "non_raw_axes": 78,
+    "orientation_consistent": 139,
+    "orientation_swapped": 0,
+    "orientation_unresolved": 0,
+    "audit_warnings": 158,
+    "duplicate_axis_name_warnings": 0,
+    "v17_actual_baseline_note": "Actual V17 XML inspection shows 721 inline scalings and 309 raw / 56 physical axes prior to V18 (+22 axes promoted)."
+  },
+  "change_set": {
+    "roots_added": 0,
+    "roots_removed": 0,
+    "roots_updated": 24,
+    "axes_added": 0,
+    "axes_removed": 0,
+    "axes_promoted_raw_to_physical": 22,
+    "rom_axes_linked_from_static": 3,
+    "categories_or_names_reclassified": 2,
+    "descriptions_updated": 24,
+    "root_cell_scalings_changed": 0,
+    "existing_v17_untouched_roots_preserved": 332,
+    "target_calibration_bytes_changed": false,
+    "protected_baselines_changed": false
+  },
+  "axis_domain_promotions_v18": {
+    "rpm_x50_u8_ffff85a4": [
+      "0x0A0E2 (Y=0x0E006)",
+      "0x0A452 (X=0x0F57E)",
+      "0x0AC62 (X=0x0F22E)",
+      "0x0ACA2 (X=0x0F22E)",
+      "0x0ACE2 (X=0x0F22E)",
+      "0x0AD22 (X=0x0F22E)",
+      "0x0ADF2 (X=0x0F4CA linked from static)",
+      "0x0AFF2 (Y=0x0E5CC; X=0x0E5C8 renamed)",
+      "0x0B012 (Y=0x0E0BE)",
+      "0x0B112 (Y=0x0E0BE)",
+      "0x0B212 (Y=0x0E0BE)"
+    ],
+    "rpm_x25_static_u16": [
+      "0x0A0F2 (Static Y; U8[FFFF85D1])",
+      "0x0E424 (Static Y; U8[FFFF85A9])"
+    ],
+    "rpm_x25_plus400_static_u16": [
+      "0x0E9FC (Static Y; max(0, U8[FFFF85A9]-16))",
+      "0x0ECEE (Static Y; min(max(U8[FFFF85A4]-8,0)<<1,255); reclassified)"
+    ],
+    "rpm_u16_shll8": [
+      "0x100DE (Static Y; U8[FFFF85A9]<<8)",
+      "0x1033C (Static Y; U8[FFFF85A9]<<8)",
+      "0x12A2E (Static Y; U8[FFFF85A9]<<8)"
+    ],
+    "rpm_x12p5_static_u16": [
+      "0x0E848 (Static Y; U8[FFFF85A8])",
+      "0x0E858 (Static Y; U8[FFFF85A8])"
+    ],
+    "an27_ect_degC_x0p625_minus40": [
+      "0x0EDA0 (Static Y; U8[FFFF84B8])",
+      "0x0F10E (Static Y; U8[FFFF84B8])"
+    ],
+    "orientation_and_provenance": [
+      "0x0ADF2 (X=0x0F4CA, Y=0x0F4AE linked to ROM vectors -> consistent)",
+      "0x10BC8 (Y=0x10BD8 linked to dual-role ROM vector -> consistent)",
+      "0x0F0B2 (description updated with WO90228 V22 lower-side polarity; static_grid_observations)"
+    ]
+  },
+  "evidence": [
+    "EVIDENCE/EL19A_V18_ACTION_A_TO_C_AND_AXIS_CONSOLIDATION_V1.md",
+    "EVIDENCE/EL19A_WO90228_0F0B2_CUT_AGGREGATE_PATH_V22.md",
+    "EVIDENCE/EL19A_WO90246_FFFF83FA_RUNTIME_AXIS_V1.md"
+  ]
+}

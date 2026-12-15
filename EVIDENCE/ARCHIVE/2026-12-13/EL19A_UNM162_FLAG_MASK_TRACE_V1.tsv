@@ -1,0 +1,4 @@
+item	address_or_pc	verified_value	interpretation	status
+UNM_162	0x1284E–0x1284F	UBYTE[2]=00 00 (donor FF BF)	sub_ABD58 reads first mask at 0xABD66 and second at 0xABD9C (conditional), then re-reads in per-bit loop; bits map to helper IDs 0x10–0x1D; target zero suppresses these calls	CONFIRMED
+first_mask	0x1284E	U8=0x00	bits 7–0 map to helper IDs 0x10–0x17; per-ID sub_71F74 requires both mask bit and FFFF9869 status bit	CONFIRMED
+second_mask	0x1284F	U8=0x00	bits 7,5,4,3,2,1,0 map to IDs 0x18–0x1D; bit6 not tested in this reader; status byte FFFF986A	CONFIRMED

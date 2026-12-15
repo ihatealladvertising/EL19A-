@@ -1,0 +1,66 @@
+# EL19A query RAM producer trace V2 — FFFF13D8 / FFFF196C
+
+Date: 2026-12-05  
+Target: VERSA f501.bin, FID 8CMCKRN5, SH7058  
+Pinned annotated LST SHA-256: `148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549`
+
+V2 supersedes V1's incomplete FFFF85AC writer inventory. V1 remains historical; no physical-unit claims are introduced.
+
+## 1. Query-word producer: sub_3964C
+
+At 0x3964C, the routine saves GBR, loads FFFF859C at 0x3964E, and sets GBR=FFFF859C at 0x39650.
+
+| PC | Source | Transform | Store |
+|---|---|---|---|
+| 0x39652–0x39664 | UWORD [FFFF859C+0x10] = FFFF85AC | unsigned floor at 0x20 | UWORD [FFFF1054+0x384] = FFFF13D8 |
+| 0x39666–0x39678 | UWORD [FFFF859C+0x26] = FFFF85C2 | unsigned floor at 0x20 | UWORD [FFFF1860+0x10C] = FFFF196C |
+
+Exact effective-address arithmetic:
+- FFFF1054 + 0x384 = **FFFF13D8**.
+- FFFF1860 + 0x10C = **FFFF196C**.
+
+Both outputs are UWORD raw query values with a proven lower clamp of 0x20. This is not evidence of RPM, load, temperature, or another physical unit.
+
+## 2. Invocation path
+
+The callback pointer table starts at 0x2187C; entry at 0x21890 (zero-based entry 5) is `loc_3964C`. `sub_20DCE` is the INT_TRAPA62 state-update routine and invokes 122 callbacks through this table. This proves scheduled callback membership, not exact timebase or ordering relative to all consumers and writers.
+
+## 3. FFFF85AC source and alternate writers
+
+The source UWORD FFFF85AC is not a single-producer snapshot field. At least four distinct write paths are present:
+
+| Path | PC(s) | Write behavior | Conditions / evidence |
+|---|---|---|---|
+| Computed update | sub_69B24, 0x69B6E | Writes helper-derived UWORD to FFFF85AC | GBR=FFFF8534; offset 0x3C is word-scaled to +0x78. ROM byte 0x8CD3.bit7 must be set. Inputs include UWORD[0x9534], U32[FFFF2150+0xAC8] (arithmetically shifted), and sub_21AC0. Result is upper-clamped to UWORD range. |
+| Status clear A | sub_B3864, 0xB389C | Writes 0 to FFFF85AC | GBR=FFFF8534; `word_8570-h'8534` is 0x3C word displacement. Requires 0x8CD3.bit7 set, 0x87C8.bit7 set, and FFFF3616[6].bit2 clear. |
+| Status clear B | sub_B38B2, 0xB38DE | Writes 0 to FFFF85AC | Base FFFF8534 plus word displacement 0x3C. Requires 0x8CD3.bit7 set, 0x87C8.bit7 clear, and FFFF3616[6].bit2 clear. |
+| Snapshot copy | sub_20DCE path | Copies source FFFF85D4 into destination FFFF85AC | Previously documented 40-byte snapshot copy; FFFF85D4 is itself derived from U16[FFFF8596] >> 4. |
+
+The two status-clear helpers are selected by the status dispatcher around 0xB04D2:
+- status word 0x4A60 selects `sub_B38B2` at 0xB0528;
+- status word 0x4A80 selects `sub_B3864` at 0xB0532.
+
+Both clear FFFF85AC to zero. The downstream `sub_3964C` floor then maps a zero source to query value 0x20 if that value is still present when the callback runs.
+
+The direct computed update, two status clears, and snapshot copy establish multiple writers. Their runtime precedence, callback order, and snapshot freshness are not yet fully established. Do not describe FFFF85AC exclusively as timer/counter-derived from the snapshot path.
+
+## 4. FFFF85C2 source remains unresolved
+
+`sub_3964C` reads UWORD FFFF85C2 (GBR FFFF859C + 0x26) and stores its floored value to FFFF196C. No writer or producer/domain for FFFF85C2 is established by this pass. The ROM symbol `dword_85C0+2` in the effective-address expression is an offset anchor; it does not make the RAM source a ROM constant.
+
+FFFF196C also has an earlier 0x20 write at 0x29048 in `sub_28C36`; `sub_3964C` later writes the clamped FFFF85C2 value.
+
+## 5. Index reconciliation and limits
+
+The WO65118 RAM xref marks relevant indexed stores as `index_not_provable`, including 0x29048, 0x39664, and 0x39678. Manual instruction tracing resolves these exact addresses. The xref also exposes the 0x69B6E and 0xB389C FFFF85AC writers, but it omits the second status-clear store at 0xB38DE and the structure-copy path. Therefore the global index is not a complete alternate-writer inventory.
+
+For FFFF13D8, 0x39664 is a proven writer; a complete search of all dynamic/indexed aliases is still outstanding. For FFFF196C, 0x29048 and 0x39678 are proven writers; dynamic aliases remain subject to census.
+
+## 6. v7 integration constraints
+
+- Keep FFFF13D8 and FFFF196C as UWORD raw query values with a lower clamp of 0x20; physical domains remain unresolved.
+- Use only the exact reader-specific helper multiplier. Do not propagate physical units by shared axis address.
+- Preserve map × dimension × reader × exact query operand joins.
+- Mandatory successor-only affected views remain: 0x0A0E2 Y; 0x0AFF2 X/Y; 0x0B012 Y; 0x0B112 Y; 0x0B212 Y.
+- Keep 0x0ADF2's constant surface and static raw axes unchanged.
+- Do not modify v6 or production XML in this work.

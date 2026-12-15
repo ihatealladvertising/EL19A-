@@ -1,0 +1,25 @@
+{
+  "anchor_count": 185,
+  "bracket_row_count": 2502,
+  "crosswalk_rows": 108,
+  "families": [
+    "CF48D",
+    "V6"
+  ],
+  "heldout_name_order_mean": 0.893015,
+  "input_hashes": {
+    "donor_crosswalk": "1970c777b185b689fd3173b275a1a776d777dad2f36c0705549987ab92cd7b75",
+    "donor_metadata": "6cf3552a51a8dd19c74de65e51dab5928a9786461a14badde9b800f71289220b"
+  },
+  "insertion_consistent_mean": 0.750243,
+  "name_order_fraction_mean": 0.811092,
+  "nearest_group_accuracy": 0.105116,
+  "nearest_group_correct_count": 263,
+  "output_hashes": {
+    "anchors_jsonl": "51d167719c1b1912875f4a9a6a0b6aeb53bc34d93ae9b64a2160308cae327292",
+    "brackets_tsv": "57a2b7b52de847ba7ac6d6461c3ae208d9f3eb59200d60d3870fd32f00a52bee",
+    "crosswalk_tsv": "2aa00473e8602f2ee1d0a47b77dd69f024934e5d6af9c3e3c449695241d2a448"
+  },
+  "schema": "a2l-function-anchors-v1",
+  "total_symbols": 2502
+}

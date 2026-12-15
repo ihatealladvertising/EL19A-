@@ -1,0 +1,158 @@
+{
+  "source": {
+    "repo": "ihatealladvertising/EL19A-",
+    "branch": "main",
+    "path": "EVIDENCE/V6_FIRST_CLASS_DONOR_2026-11-27/el19a_current_377_per_call_export.json.gz",
+    "git_blob_sha": "038a9ecfba852c688e2fb19c39ec892d9409c4ff",
+    "compressed_sha256": "6f5b36e93e847e0e70ee78195c0f6aaf4c3de6571b35459a153386cf5f1bec12",
+    "expected_compressed_sha256": "6f5b36e93e847e0e70ee78195c0f6aaf4c3de6571b35459a153386cf5f1bec12",
+    "compressed_sha256_match": true,
+    "compressed_size_bytes": 222982,
+    "decoded_size_bytes": 3345031
+  },
+  "decode": {
+    "gzip_decompress_ok": true,
+    "json_parse_ok": true,
+    "root_type": "dict",
+    "root_keys": [
+      "cross_rom_comparisons",
+      "scans",
+      "schema"
+    ],
+    "schema": "sh7058-cross-rom-batch-v1",
+    "scans_count": 1
+  },
+  "scan0": {
+    "scan_keys": [
+      "calls",
+      "helpers",
+      "input",
+      "layout",
+      "schema",
+      "summary",
+      "tables",
+      "tool",
+      "xml_comparison"
+    ],
+    "call_count": 377,
+    "unique_call_pc_count": 377,
+    "duplicate_call_pc_count": 0,
+    "duplicate_call_pcs": [],
+    "malformed_or_incomplete_count": 0,
+    "malformed_or_incomplete": [],
+    "tables_count": 291,
+    "helpers_count": 34,
+    "summary": {
+      "call_count": 377,
+      "call_counts_by_kind": {
+        "2D_AXIS": 133,
+        "2D_IMPL": 181,
+        "3D_AXIS": 59,
+        "3D_IMPL": 4
+      },
+      "helper_count": 34,
+      "helper_counts_by_kind": {
+        "2D_AXIS": 9,
+        "2D_IMPL": 9,
+        "3D_AXIS": 14,
+        "3D_IMPL": 2
+      },
+      "resolved_call_count": 362,
+      "resolved_calls_with_unverified_extent": 0,
+      "tables_with_geometry_conflicts": 0,
+      "transfer_counts_by_form": {
+        "indirect_jsr": 377
+      },
+      "unique_resolved_table_bases": 291,
+      "unresolved_call_count": 15
+    },
+    "input": {
+      "container_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "container_size_bytes": 1048576,
+      "decoded_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "decoded_rom_size_bytes": 1048576,
+      "path": "EVIDENCE/VERSA f501.bin",
+      "selected_archive_member": null
+    },
+    "layout": {
+      "calibration_end_exclusive": 131072,
+      "calibration_end_exclusive_hex": "0x20000",
+      "calibration_start": 16384,
+      "calibration_start_hex": "0x04000",
+      "code_start": 131072,
+      "code_start_hex": "0x20000",
+      "inference_method": "infer_layout_heuristic"
+    },
+    "tool": {
+      "command_line": [
+        "/tmp/run_v6_first_class_donor.py"
+      ],
+      "name": "sh7058_cross_rom_scanner.py",
+      "python_version": "3.11.18",
+      "source_sha256": "ec0ba0d40a7c4a444b94a123be8426584724453a394ed8e8097f3d123982532d"
+    },
+    "sample_call_fields": [
+      "argument_evidence_limits",
+      "argument_evidence_method",
+      "axis1",
+      "axis1_hex",
+      "axis1_span",
+      "axis1_type",
+      "axis2",
+      "axis2_hex",
+      "axis2_span",
+      "axis2_type",
+      "call_form",
+      "call_instruction",
+      "call_instruction_hex",
+      "call_pc",
+      "call_pc_hex",
+      "caller_start_candidate",
+      "caller_start_candidate_hex",
+      "delay_slot",
+      "delay_slot_hex",
+      "dim1",
+      "dim2",
+      "element_type",
+      "element_width_bytes",
+      "helper",
+      "helper_hex",
+      "helper_kind",
+      "instruction_context",
+      "raw_registers",
+      "resolution_status",
+      "table",
+      "table_hex",
+      "table_span",
+      "target_load_pc",
+      "target_load_pc_hex",
+      "target_register",
+      "target_register_moves"
+    ]
+  },
+  "inventory": {
+    "path": "C:\\Users\\Vivian\\Downloads\\WO70099_sub22e10_84pc_377call_reconciliation.tsv",
+    "row_count": 86,
+    "unique_call_pc_count": 84,
+    "duplicate_call_pc_count": 2,
+    "duplicate_call_pcs": [
+      "0x3C55E",
+      "0x3F3C8"
+    ],
+    "columns": [
+      "inventory_base",
+      "end_exclusive",
+      "extent_bytes",
+      "storage_type",
+      "payload_sha256",
+      "call_pc",
+      "shared_call_pc",
+      "other_dynamic_table_bases_at_call",
+      "instruction",
+      "comparison_377_calls_tsv",
+      "comparison_helper_ea",
+      "pointer_relation_class",
+      "comparison_source"
+    ]
+  }
+}

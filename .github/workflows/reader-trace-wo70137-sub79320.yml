@@ -1,0 +1,135 @@
+name: Reader Trace sub_79320 Helper Effect V36 (WO70137)
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/reader_trace_static_flow_adapter.py"
+      - "tools/test_reader_trace_static_flow_adapter.py"
+      - "tests/test_reader_trace_v02.py"
+      - "tools/extract_helper_effect_window_v36.py"
+      - "tools/compare_reader_trace_v36.py"
+      - "CONTROL/WO70137.md"
+      - "VERSA f501.bin"
+      - "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip"
+      - "EVIDENCE/V6_FIRST_CLASS_DONOR_2026-11-27/el19a_current_377_per_call_export.json.gz"
+      - ".github/workflows/reader-trace-wo70137-sub79320.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/reader_trace_static_flow_adapter.py"
+      - "tools/test_reader_trace_static_flow_adapter.py"
+      - "tests/test_reader_trace_v02.py"
+      - "tools/extract_helper_effect_window_v36.py"
+      - "tools/compare_reader_trace_v36.py"
+      - "CONTROL/WO70137.md"
+      - "VERSA f501.bin"
+      - "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip"
+      - "EVIDENCE/V6_FIRST_CLASS_DONOR_2026-11-27/el19a_current_377_per_call_export.json.gz"
+      - ".github/workflows/reader-trace-wo70137-sub79320.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reader-trace-wo70137-sub79320-main
+  cancel-in-progress: false
+
+jobs:
+  verify-and-diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out proposed or published revision
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile WO70137 code
+        run: |
+          python3 -m py_compile \
+            tools/reader_trace_static_flow_adapter.py \
+            tools/test_reader_trace_static_flow_adapter.py \
+            tests/test_reader_trace_v02.py \
+            tools/extract_helper_effect_window_v36.py \
+            tools/compare_reader_trace_v36.py \
+            tools/diagnose_reader_trace_caller_entry.py
+
+      - name: Run focused helper registration and CFG regressions
+        run: |
+          python3 -m unittest -v \
+            tools.test_reader_trace_static_flow_adapter.StaticFlowAdapterTests.test_sub_79320_exact_rom_helper_register_and_memory_effects \
+            tests.test_reader_trace_v02.ReaderTraceV02AcceptanceTests.test_syn_help_exact_key_registry_and_mismatch_boundaries \
+            tests.test_reader_trace_v02.ReaderTraceV02AcceptanceTests.test_syn_cfg_20_sub_79320_register_effects_reach_second_call \
+            tests.test_reader_trace_v02.ReaderTraceV02AcceptanceTests.test_syn_cfg_21_nested_21ac0_conditional_write_is_absent_after_delay_slot
+
+      - name: Extract exact-ROM sub_79320 effect evidence
+        run: |
+          python3 tools/extract_helper_effect_window_v36.py \
+            --rom "VERSA f501.bin" \
+            --listing-archive "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip" \
+            --output-dir "EVIDENCE/READER_TRACE_V0_1"
+
+      - name: Run isolated V36 caller-entry diagnostic
+        run: |
+          python3 tools/diagnose_reader_trace_caller_entry.py \
+            --rom "VERSA f501.bin" \
+            --listing-archive "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip" \
+            --catalogue "CALIBRATIONS/discovered_tables_catalog.csv" \
+            --production-export "EVIDENCE/V6_FIRST_CLASS_DONOR_2026-11-27/el19a_current_377_per_call_export.json.gz" \
+            --prior-batch "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_V2" \
+            --output-dir "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V36" \
+            --work-order WO70137
+
+      - name: Compare V34, V35C and V36 including all three helper call sites
+        run: |
+          python3 tools/compare_reader_trace_v36.py \
+            --v34 "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V34" \
+            --v35c "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V35C" \
+            --v36 "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V36"
+
+      - name: Upload V36 helper proof and diagnostic
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: el19a-reader-trace-v36-sub79320-wo70137
+          path: |
+            EVIDENCE/READER_TRACE_V0_1/WO70137_sub_79320_helper_effect.json
+            EVIDENCE/READER_TRACE_V0_1/WO70137_sub_79320_helper_effect_manifest.json
+            EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V36/
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Publish V36 evidence after a successful main push
+        if: github.event_name == 'push' && success()
+        run: |
+          set -euo pipefail
+          latest_gate_state="$(awk '/^\*\*State:\*\*/ { print; exit }' CONTROL/INTEGRATION_STATUS.md)"
+          if [ "$latest_gate_state" != "**State:** UNLOCKED" ]; then
+            echo "Integration gate is not UNLOCKED; V36 remains available as a workflow artifact."
+            exit 0
+          fi
+          git fetch origin main
+          checkout_sha="$(git rev-parse HEAD)"
+          remote_sha="$(git rev-parse origin/main)"
+          if [ "$checkout_sha" != "$remote_sha" ]; then
+            echo "main advanced during V36 analysis; refusing stale evidence publication."
+            exit 1
+          fi
+          git add -- \
+            EVIDENCE/READER_TRACE_V0_1/WO70137_sub_79320_helper_effect.json \
+            EVIDENCE/READER_TRACE_V0_1/WO70137_sub_79320_helper_effect_manifest.json \
+            EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V36/
+          if git diff --cached --quiet; then
+            echo "V36 evidence is already published."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "WO70137: publish exact sub_79320 helper proof and V36 diagnostic"
+          git push origin HEAD:main

@@ -1,0 +1,58 @@
+# Evidence library index
+
+Target: Nissan VERSA f501.bin, FID 8CMCKRN5, SH7058 / SH705822N.
+
+This file is the curated entry point for the evidence library. It is intentionally not a duplicate inventory of every historical output. Use the linked authoritative artifacts and their local manifests for current work; use the archive index for superseded snapshots.
+
+## Current EL19A evidence
+
+- [Snapshot alias and query physical-domain map](EL19A_SNAPSHOT_AND_QUERY_DOMAIN_MAP_V1.md) — RAM snapshot aliases, diagnostic/query chains and physical-domain conclusions.
+- [Current ATU-II / timer / PA0-TI0A trace V8](EL19A_QUERY_RAM_PRODUCER_TRACE_V8.md) — latest additive hardware/software refinement.
+- [V7 PA0/TI0A input-path refinement](EL19A_QUERY_RAM_PRODUCER_TRACE_V7.md) — retained because current work-order records cite this specific refinement.
+- [Remaining active calibration surfaces](EL19A_REMAINING_ACTIVE_SURFACES_V1.md) — current sink-first EL19A/EL13A diff triage.
+- [Axis completion evidence](EL19A_AXIS_COMPLETION/) — reader query registers, map/curve axes, vectors and crosswalks; consult the highest numbered register version and its companion manifest.
+- [Access-pattern coverage](EL19A_ACCESS_PATTERN_COVERAGE/) — target-side access classifications and coverage evidence.
+- [Targeted map consumers](EL19A_TARGETED_MAP_CONSUMERS/) — consumer traces and map-specific sink evidence.
+- [Direct-index structures](EL19A_DIRECT_INDEX_STRUCTURES/) — direct-index table geometry and access proofs.
+- [Domain disposition](EL19A_DOMAIN_DISPOSITION/) — physical, fixed-query, raw and unresolved domain classifications.
+- [Donor crosswalk](EL19A_DONOR_CROSSWALK/) — Nissan/MR18 donor comparisons; donor semantics remain quarantined unless independently proven on target.
+- [M4R/MR18 family follow-up](M4R_MR18_FAMILY_FOLLOWUP/) — family analogue evidence and explicit quarantine boundaries.
+- [Canonical 377-call reconciliation](CANONICAL_377_RECONCILIATION/) — production reader-trace reconciliation and per-call provenance.
+- [V6 first-class donor package](V6_FIRST_CLASS_DONOR_2026-11-27/) — pinned V6 donor export and associated evidence.
+
+## Reader-trace working set
+
+Current reader-trace working material remains in the following locations:
+
+- [Path-aware batch](READER_TRACE_BATCH_PATH_AWARE/)
+- [Current batch](READER_TRACE_BATCH/)
+- [V0.1 working evidence and later WO70130–WO70137 helper extracts](READER_TRACE_V0_1/)
+- [V0.2 call-state alternatives](READER_TRACE_V0_2/)
+- [V32 baseline](READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V32/)
+- [V34 baseline](READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V34/)
+- [V35A helper-effect stage](READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V35A/)
+- [V35B helper-effect stage](READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V35B/)
+- [V35C helper-effect stage](READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V35C/)
+- [V36 current helper proof](READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V36/)
+
+Older caller-entry diagnostic snapshots V2–V21 were relocated byte-for-byte to [the dated archive](ARCHIVE/2026-12-05/reader-trace-diagnostics/README.md). V1 remains at its original location as the configured output path of the legacy generator; V22–V36 remain at their original locations because later records or comparison tools still use them.
+
+## Cross-ROM, XML and toolchain evidence
+
+- [Non-EL19A RomRaider XML conventions survey](NON_EL19A_ROMRAIDER_XML_CONVENTIONS_SURVEY_V1.md)
+- [RomRaider XML conventions register](ROMRAIDER_XML_CONVENTIONS_REGISTER_V1.md)
+- [M4R master-tree reproducibility](EL19A_M4R_MASTER_TREE_REPRODUCIBILITY_2026-12-04.md)
+- [Nissan ROM family index](NISSAN_ROM_FAMILY_INDEX/)
+- [Nissan base table set](NISSAN_BASE_TABLE_SET_2026-11-27/)
+- [SH7058 cross-ROM scans](SH7058_CROSS_ROM_SCANS_V1/)
+- [Toolchain audit](TOOLCHAIN_AUDIT/)
+
+## Archive policy
+
+- Archive superseded outputs only after checking current code, workflow and active-document references.
+- Preserve Git blobs byte-for-byte; do not regenerate, normalize, or delete source evidence as part of archival.
+- Keep current authoritative artifacts, pinned inputs, source ROMs, disassemblies, donor files and active comparison baselines in their working locations.
+- Every archive batch must include a dated README and a machine-readable manifest mapping original paths to archived paths and original Git blob SHAs.
+- Git history remains the recovery path; the manifest makes file-level restoration deterministic.
+
+See [ARCHIVE](ARCHIVE/) for dated archival batches.

@@ -1,0 +1,194 @@
+{
+  "schema": "nissan-calibration-table-candidate-audit-v1",
+  "generated": "2026-12-02",
+  "work_order": "WO90013",
+  "workflow": {
+    "name": "SH705x Scanner & Workbench Regression Tests",
+    "run_id": 46903131456,
+    "head_commit": "558d45cec73df10e37f37d8143d16af5e563c5b9",
+    "conclusion": "success",
+    "build_step": "Build bounded G35 VQ35DE clean-year table-candidate pilot",
+    "build_step_conclusion": "success",
+    "upload_step": "Upload G35 VQ35DE clean-year candidate results",
+    "upload_step_conclusion": "success"
+  },
+  "artifact": {
+    "name": "g35-vq35de-clean-year-table-candidates",
+    "id": 15615878324,
+    "bytes": 353147,
+    "archive_sha256": "c82981934e64365b022ad4d2fdfe54b2ff2d831d7ce5fa07006a78e8e2ba7146",
+    "retention_days": 90,
+    "zip_integrity": "passed"
+  },
+  "input": {
+    "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz",
+    "sha256": "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623",
+    "schema": "nissan-rom-full-geometry-table-objects-v1",
+    "source_rows": 155276,
+    "selected_image_ids": [
+      "ROMIMG:5de214416c9fabd9",
+      "ROMIMG:6c1fd6d397e2fc5e",
+      "ROMIMG:7d73a8d939ee5c7d",
+      "ROMIMG:d52a9d7d0c5e1451"
+    ],
+    "selected_images": 4,
+    "selected_observations": 872,
+    "missing_images": []
+  },
+  "outputs": {
+    "run_manifest": {
+      "sha256": "8a7993a9e16dc86f208a2f3c6118278cdd32f9748850f8d922942bfab0a4ae09",
+      "bytes": 1464
+    },
+    "table_candidate_pairs": {
+      "sha256": "7f703fac56f70b73face9e12418afc77d00293671c734fbcee8b30bbfd3185aa",
+      "bytes": 2788041,
+      "rows": 3320
+    },
+    "rom_pair_candidate_summary": {
+      "sha256": "d177dfcebbdd675bbda336d25ca6d2edd1b41b4b6967187c1e49a5abad7664a7",
+      "bytes": 584,
+      "rows": 6
+    }
+  },
+  "candidate_counts": {
+    "unique_pair_rows": 3320,
+    "unique_source_table_observation_ids": 714,
+    "rom_pairs_with_candidates": 6,
+    "maximum_possible_rom_pairs": 6,
+    "exact_payload_and_geometry": 2104,
+    "exact_payload_representation_conflict": 1200,
+    "same_address_same_geometry_payload_changed": 16,
+    "confidence": {
+      "high": 2104,
+      "medium": 1200,
+      "low": 16
+    },
+    "semantic_equivalence_asserted": false
+  },
+  "uniform_constant_byte_audit": {
+    "method": "For each candidate endpoint, calculate SHA-256 for each repeated single-byte payload (byte values 0x00 through 0xFF) at that endpoint's extent_bytes and compare against the source payload_sha256. No payload bytes were inferred from the filename, table kind, or candidate score.",
+    "exact_payload_and_geometry": {
+      "rows": 2104,
+      "uniform_constant_byte_rows": 1393,
+      "nonuniform_rows": 711
+    },
+    "exact_payload_representation_conflict": {
+      "rows": 1200,
+      "uniform_constant_byte_rows": 1200,
+      "nonuniform_rows": 0
+    },
+    "same_address_same_geometry_payload_changed": {
+      "rows": 16,
+      "both_endpoints_nonuniform": 4,
+      "one_uniform_endpoint": 12,
+      "both_uniform_endpoints": 0
+    },
+    "all_candidates": {
+      "rows": 3320,
+      "both_endpoints_nonuniform": 715,
+      "at_least_one_uniform_endpoint": 2605
+    }
+  },
+  "pair_matrix": [
+    {
+      "image_a": "ROMIMG:5de214416c9fabd9",
+      "app_a": "CM37A",
+      "year_a": "2006",
+      "transmission_a": "MT",
+      "image_b": "ROMIMG:6c1fd6d397e2fc5e",
+      "app_b": "AM607",
+      "year_b": "2003",
+      "transmission_b": "AT",
+      "exact_payload_geometry": 318,
+      "representation_conflicts": 270,
+      "changed_payload_same_address_geometry": 0,
+      "total_candidates": 588,
+      "both_nonuniform_candidates": 88
+    },
+    {
+      "image_a": "ROMIMG:5de214416c9fabd9",
+      "app_a": "CM37A",
+      "year_a": "2006",
+      "transmission_a": "MT",
+      "image_b": "ROMIMG:7d73a8d939ee5c7d",
+      "app_b": "AM905",
+      "year_b": "2003",
+      "transmission_b": "AT",
+      "exact_payload_geometry": 312,
+      "representation_conflicts": 279,
+      "changed_payload_same_address_geometry": 0,
+      "total_candidates": 591,
+      "both_nonuniform_candidates": 81
+    },
+    {
+      "image_a": "ROMIMG:5de214416c9fabd9",
+      "app_a": "CM37A",
+      "year_a": "2006",
+      "transmission_a": "MT",
+      "image_b": "ROMIMG:d52a9d7d0c5e1451",
+      "app_b": "AM91A",
+      "year_b": "2004",
+      "transmission_b": "AT",
+      "exact_payload_geometry": 338,
+      "representation_conflicts": 303,
+      "changed_payload_same_address_geometry": 0,
+      "total_candidates": 641,
+      "both_nonuniform_candidates": 81
+    },
+    {
+      "image_a": "ROMIMG:6c1fd6d397e2fc5e",
+      "app_a": "AM607",
+      "year_a": "2003",
+      "transmission_a": "AT",
+      "image_b": "ROMIMG:7d73a8d939ee5c7d",
+      "app_b": "AM905",
+      "year_b": "2003",
+      "transmission_b": "AT",
+      "exact_payload_geometry": 370,
+      "representation_conflicts": 103,
+      "changed_payload_same_address_geometry": 1,
+      "total_candidates": 474,
+      "both_nonuniform_candidates": 151
+    },
+    {
+      "image_a": "ROMIMG:6c1fd6d397e2fc5e",
+      "app_a": "AM607",
+      "year_a": "2003",
+      "transmission_a": "AT",
+      "image_b": "ROMIMG:d52a9d7d0c5e1451",
+      "app_b": "AM91A",
+      "year_b": "2004",
+      "transmission_b": "AT",
+      "exact_payload_geometry": 374,
+      "representation_conflicts": 119,
+      "changed_payload_same_address_geometry": 11,
+      "total_candidates": 504,
+      "both_nonuniform_candidates": 153
+    },
+    {
+      "image_a": "ROMIMG:7d73a8d939ee5c7d",
+      "app_a": "AM905",
+      "year_a": "2003",
+      "transmission_a": "AT",
+      "image_b": "ROMIMG:d52a9d7d0c5e1451",
+      "app_b": "AM91A",
+      "year_b": "2004",
+      "transmission_b": "AT",
+      "exact_payload_geometry": 392,
+      "representation_conflicts": 126,
+      "changed_payload_same_address_geometry": 4,
+      "total_candidates": 522,
+      "both_nonuniform_candidates": 161
+    }
+  ],
+  "limitations": [
+    "Candidate rows are observation-pair hypotheses, not unique calibration objects or semantic matches. 3,320 rows reference 714 distinct source observations; many-to-many fan-out is present.",
+    "2,605 candidate rows have at least one uniform constant-byte endpoint and should not be treated as calibration evidence.",
+    "711 non-uniform exact-payload/compatible-geometry rows and four non-uniform changed-payload rows remain hypotheses requiring target-level interpretation.",
+    "All three comparisons involving the 2006 image are MT versus AT; year and transmission effects are confounded.",
+    "The two MY2003 ROMs map to different MasterROM applications (AM607 and AM905); a same-MasterROM revision history is not present in this subset.",
+    "Axis-storage descriptors are only partially present in candidate rows. This matcher does not validate axis values, conversions, query sources, readers or physical semantics.",
+    "No calibration evolution events or application/year causal conclusions are emitted."
+  ]
+}

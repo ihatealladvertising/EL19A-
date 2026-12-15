@@ -1,0 +1,4 @@
+item	address_or_pc	verified_value	interpretation	status
+UNM_159	0x11714–0x11717	U16_BE[0x0FA7,0x0315]	Actual reads in loc_69DA4 at 0x69E2A/0x69E4E/0x69E5A/0x69F4A/0x69F56/0x69F9A; query U16[FFFF8572] produced by sub_69B24; fallback/bound values reach FFFF1740/FFFF1742/FFFF1744	CONFIRMED
+query_producer	FFFF8570 / FFFF8572	FFFF8570 derived from U32[FFFF2D18] and capped by U16[FFFF8566]; FFFF8572 copied or smoothed using U8[0x8E22]	sub_69B24 called from loc_69C2A; FFFF8CD3.bit7 gates precursor recomputation and FFFF1E4D.bit7 gates smoothing	CONFIRMED
+duplicate_words	0x095A6 / 0x095B4	U16_BE[0x0FA7,0x0315]	Exact target-side duplicate fingerprint of the UNM_159 pair; does not prove shared physical structure	CONFIRMED

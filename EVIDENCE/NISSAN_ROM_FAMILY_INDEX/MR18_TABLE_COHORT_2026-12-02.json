@@ -1,0 +1,272 @@
+{
+  "schema": "nissan-mr18-table-cohort-report-v1",
+  "date": "2026-12-02",
+  "purpose": "Exact decoded-image resolution and bounded table-candidate pilot from existing source exports; no ROM rescan.",
+  "source_pins": {
+    "family_image_index": {
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_image_index.tsv",
+      "git_blob": "81a631684947670c43c3fe76b72969c82c8b2abb",
+      "data_rows": 11294
+    },
+    "identifier_links": {
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_identifier_links.tsv",
+      "git_blob": "6dbe0ec7c94ef5e7d59aae72d0632778febaa7af",
+      "data_rows": 939
+    },
+    "rom_code_index": {
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_master_rom_code_index.tsv",
+      "git_blob": "98e697db830b9b4e3529a84b792a7d80f36a441d",
+      "data_rows": 3691
+    },
+    "master_rom_groups": {
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_master_rom_groups.tsv",
+      "git_blob": "9413aa9f36a83031e55de938c91186e3799e1d9d",
+      "data_rows": 2161
+    },
+    "vehicle_catalog": {
+      "path": "EVIDENCE/NISSAN_ROM_VEHICLE_CATALOG_2026-11-27.tsv",
+      "git_blob": "519153776a7eb23233ccc88c1bcc823b88bc4310",
+      "data_rows": 2161
+    },
+    "ecu_fid_catalog": {
+      "path": "EVIDENCE/NISSAN_ECU_FID_CATALOG_2026-11-27.tsv",
+      "git_blob": "9eb3ae2096df39fd482681f67cb10d5505ced86d",
+      "data_rows": 43
+    },
+    "full_geometry_objects": {
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_full_geometry_table_objects.tsv.gz",
+      "schema": "nissan-rom-full-geometry-table-objects-v1",
+      "sha256": "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623",
+      "rows": 155276,
+      "unique_images": 541
+    },
+    "wo70100_cohort_inputs": {
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/mr18_function_lineage_inputs.json",
+      "sha256": "bb3f2325eb26f9a41c1d482bad3b6a5ac416088b1caf72e586859b91ecacb7bb"
+    }
+  },
+  "cohort": [
+    {
+      "label": "EL19A_MR18DE_MT",
+      "role": "reference_target",
+      "decoded_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+      "image_id": "ROMIMG:bfe037e8e6c389e2",
+      "cpu": "SH705822N",
+      "fid": "8CMCKRN5",
+      "full_geometry_rows": 291,
+      "geometry_signatures": 20,
+      "table_kind_counts": {
+        "2D_AXIS": 94,
+        "2D_IMPL": 152,
+        "3D_AXIS": 41,
+        "3D_IMPL": 4
+      },
+      "geometry_conflict_rows": 0,
+      "axis_conflict_rows": 0,
+      "exact_duplicate_source_rows": 0,
+      "repeated_payload_hash_excess_observations": 86,
+      "image_index_row_count_agrees": true,
+      "disposition": "included"
+    },
+    {
+      "label": "EL13A_MR18DE_CVT",
+      "role": "lineage_candidate",
+      "decoded_rom_sha256": "50acb08f0e913a048d96846b0a87da633e787627b33dfea29110bd8b5d1af54a",
+      "image_id": "ROMIMG:50acb08f0e913a04",
+      "cpu": "SH705822N",
+      "fid": "8CMCKRN5",
+      "full_geometry_rows": 291,
+      "geometry_signatures": 20,
+      "table_kind_counts": {
+        "2D_AXIS": 94,
+        "2D_IMPL": 152,
+        "3D_AXIS": 41,
+        "3D_IMPL": 4
+      },
+      "geometry_conflict_rows": 0,
+      "axis_conflict_rows": 0,
+      "exact_duplicate_source_rows": 0,
+      "repeated_payload_hash_excess_observations": 77,
+      "image_index_row_count_agrees": true,
+      "exact_vehicle_catalogue_join": false,
+      "disposition": "included"
+    },
+    {
+      "label": "8W83B_MR18DE_AT",
+      "role": "lineage_candidate",
+      "decoded_rom_sha256": "b515a81f80bb32993b3ccf7376792f612fc19fec2421ac462a3eceb89ef23606",
+      "image_id": "ROMIMG:b515a81f80bb3299",
+      "cpu": "SH705822N",
+      "fid": "8CMCDVN3",
+      "full_geometry_rows": 290,
+      "geometry_signatures": 20,
+      "table_kind_counts": {
+        "2D_AXIS": 93,
+        "2D_IMPL": 152,
+        "3D_AXIS": 41,
+        "3D_IMPL": 4
+      },
+      "geometry_conflict_rows": 0,
+      "axis_conflict_rows": 0,
+      "exact_duplicate_source_rows": 0,
+      "repeated_payload_hash_excess_observations": 76,
+      "image_index_row_count_agrees": true,
+      "exact_vehicle_catalogue_join": false,
+      "disposition": "included"
+    }
+  ],
+  "excluded_or_separate": [
+    {
+      "label": "EE310_MR18DE_MT_older",
+      "decoded_rom_sha256": "680be19d3483c0d6b338ee7c2f7f9ee176f75469a1393721c74142ab4daa110f",
+      "exact_image_index_matches": 0,
+      "full_geometry_rows": 0,
+      "disposition": "excluded",
+      "reason": "No exact decoded-SHA image-index row. Earlier WO70109/source-map audit likewise records zero family-index hits and no FID/profile."
+    },
+    {
+      "label": "C12W_3DD9A_MR18DE",
+      "decoded_rom_sha256": "28119daaca1a0641e739ed85d74eacc134988dace10bf00a09875196c9186d42",
+      "image_id": "ROMIMG:28119daaca1a0641",
+      "cpu": "SH705828N",
+      "fid": "0KHDCFDZ7",
+      "full_geometry_rows": 581,
+      "exact_catalogue_claim": {
+        "rom_code": "3DD9A",
+        "master_rom_id": "3DD9A",
+        "model": "Tiida",
+        "engine": "MR16DDT",
+        "year_raw": "2013",
+        "transmission": "CVT",
+        "source_line": "1923"
+      },
+      "disposition": "excluded_secondary_architecture",
+      "reason": "Separate SH705828N platform and exact catalogue engine is MR16DDT; WO70100 input label says MR18DE and is therefore retained only as a conflicting contextual label."
+    }
+  ],
+  "metadata_disposition": {
+    "documented_context_basis": "WO70100 pinned function-lineage input manifest and file/image context; not an exact vehicle-catalogue join.",
+    "el19a_conflict": {
+      "image_id": "ROMIMG:bfe037e8e6c389e2",
+      "target_context": "VERSA / EL19A / MR18DE / FID 8CMCKRN5",
+      "exact_rom_code_link": "EL19A",
+      "exact_catalogue_claim": {
+        "model": "Sentra",
+        "engine": "MR20DE",
+        "year_raw": "2008",
+        "transmission": "MT",
+        "master_rom_id": "EL19A",
+        "source_line": "1881"
+      },
+      "disposition": "CONFLICT_PRESERVED_NO_WINNER",
+      "note": "The exact ROM-code catalogue row is not target vehicle identity proof and is not used as EL19A application metadata."
+    },
+    "el13a": {
+      "exact_vehicle_catalogue_join": false,
+      "metadata": "Cohort label/path context only; FID 8CMCKRN5; no exact vehicle/FID catalogue row."
+    },
+    "8w83b": {
+      "exact_vehicle_catalogue_join": false,
+      "metadata": "Cohort label/path context only; FID 8CMCDVN3; no exact vehicle/FID catalogue row."
+    },
+    "year_matrix_readiness": "No valid, consistent exact vehicle/year joins across all three MR18 cohort images; do not assign a common year or produce a model-year evolution conclusion from this pilot."
+  },
+  "matcher": {
+    "source_sha256": "3ae7d3c7414b17ac43953ca7d44e0edfea32bfc8b9bc2c8f60274518c14c6623",
+    "selected_observations": 872,
+    "roms": 3,
+    "rom_pairs": 3,
+    "pair_observation_rows": 3100,
+    "exact_payload_geometry_candidates": 1792,
+    "exact_payload_representation_conflicts": 1263,
+    "same_address_same_geometry_payload_changed": 45,
+    "payload_information_audit": {
+      "exact_payload_geometry": {
+        "uniform_constant_byte_pair_rows": 1065,
+        "nonuniform_pair_rows": 727,
+        "unique_payload_extent_keys": 213
+      },
+      "exact_payload_representation_conflict": {
+        "uniform_constant_byte_pair_rows": 1263,
+        "nonuniform_pair_rows": 0,
+        "unique_payload_extent_keys": 6
+      },
+      "same_address_changed": {
+        "uniform_constant_byte_pair_rows": 4,
+        "nonuniform_pair_rows": 41,
+        "unique_payload_extent_keys": 62
+      }
+    },
+    "per_rom_pair": [
+      {
+        "image_a": "ROMIMG:50acb08f0e913a04",
+        "image_b": "ROMIMG:b515a81f80bb3299",
+        "exact_payload_geometry": 582,
+        "representation_conflict": 365,
+        "same_address_changed": 4,
+        "total": 951
+      },
+      {
+        "image_a": "ROMIMG:50acb08f0e913a04",
+        "image_b": "ROMIMG:bfe037e8e6c389e2",
+        "exact_payload_geometry": 609,
+        "representation_conflict": 449,
+        "same_address_changed": 37,
+        "total": 1095
+      },
+      {
+        "image_a": "ROMIMG:b515a81f80bb3299",
+        "image_b": "ROMIMG:bfe037e8e6c389e2",
+        "exact_payload_geometry": 601,
+        "representation_conflict": 449,
+        "same_address_changed": 4,
+        "total": 1054
+      }
+    ],
+    "source_row_samples": {
+      "basis_count": 3,
+      "all_original_rows_resolved": true,
+      "all_full_source_fields_verified": true
+    },
+    "semantic_equivalence_asserted": false,
+    "interpretation": "These are row-pair candidates, not unique calibrations or proven lineage. All 1,263 exact-payload representation conflicts are uniform constant-byte payloads; the 1,065 uniform exact-geometry rows are also low-information repeats. The 727 nonuniform exact-payload/geometry rows are the useful next review set, not promoted identities."
+  },
+  "generated_artifact": {
+    "workflow_run_id": 46876302776,
+    "workflow_head_commit": "cb6f6266bcabc143799de3ecbedea9ac88b6868c",
+    "workflow_result": "success",
+    "artifact_name": "mr18-table-cohort",
+    "artifact_id": 15599078802,
+    "artifact_zip_sha256": "3d62652042f9b52693cdab8bb9bac84e3f6118415db84914f93bc39d78ea8dd9",
+    "artifact_size_bytes": 349992,
+    "expires_at": "2027-03-02T11:57:27Z",
+    "files": {
+      "MR18_TABLE_COHORT_2026-12-02.json": {
+        "sha256": "fe25d3d61755218f0142c6fe0bc3b80d9af35da28f105b12c90c039e51be4a2d",
+        "bytes": 51325
+      },
+      "table_candidate_pairs.tsv": {
+        "sha256": "9ae92a15a0419191cdc0337572ec9b86bf209756626768f2f1c0e47aa43ec760",
+        "bytes": 2491107,
+        "rows": 3100
+      },
+      "rom_pair_candidate_summary.tsv": {
+        "sha256": "f3531fd382b4533693ba179785b3003e1cffbb238304060f75df314d3c7d5458",
+        "bytes": 382,
+        "rows": 3
+      },
+      "run_summary.json": {
+        "sha256": "16114bc9944e9f735d3c12cf292347d329a5d5307ee5e6e3db11b0fe6d423891",
+        "bytes": 5168
+      }
+    },
+    "artifact_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/46876302776"
+  },
+  "limitations": [
+    "No calibration concept or physical table semantics were assigned.",
+    "Address+geometry and exact payload matches are candidate relationships only.",
+    "Uniform constant-byte payloads materially inflate raw candidate counts.",
+    "No complete engine/year model-year join exists for all three cohort ROMs; metadata/year evolution analysis remains unready.",
+    "The large 2.49 MB pair TSV is retained in the GitHub Actions artifact with 90-day retention, not committed as a permanent repository blob."
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "schema": "el19a.ram_producer_trace",
+  "schema_version": "1.0.0",
+  "trace_id": "EL19A_FFFF2CAC_PRODUCER_TRACE_V1",
+  "status": "COMPLETE_RECORD_ONLY",
+  "trace_date": "2026-12-04",
+  "target": {
+    "address": "0xFFFF2CAC",
+    "width_bits": 16,
+    "access_type": "UWORD",
+    "writer_pc": "0x00025388",
+    "code_entry": "loc_252E4",
+    "formula": "U16(U16[0xFFFFF80E] >> 6)",
+    "result_range": "0x0000..0x03FF",
+    "physical_meaning": null,
+    "units": null
+  },
+  "source_pins": {
+    "repository": "ihatealladvertising/EL19A-",
+    "ref": "main",
+    "target_rom": {
+      "path": "VERSA f501.bin",
+      "size_bytes": 1048576,
+      "md5": "46991697c502052752a2cabcb84c9e27",
+      "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+    },
+    "annotated_listing": {
+      "filename": "EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst",
+      "size_bytes": 27045080,
+      "md5": "99635224d16ab7705445e27bf233e549",
+      "sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549"
+    },
+    "byte_validation": [
+      {
+        "start": "0x00021768",
+        "end_exclusive": "0x0002176C",
+        "bytes_checked": 4,
+        "mismatches": 0
+      },
+      {
+        "start": "0x000252E4",
+        "end_exclusive": "0x000253A2",
+        "bytes_checked": 190,
+        "mismatches": 0
+      },
+      {
+        "start": "0x0002AA64",
+        "end_exclusive": "0x0002AB34",
+        "bytes_checked": 208,
+        "mismatches": 0
+      }
+    ],
+    "corrected_xref": {
+      "path": "EVIDENCE/WO65803_ram_byte_bit_xref_corrected.tsv",
+      "blob": "2e7771338842e6700874ca00bfafea5fe8f1ceee",
+      "writer_pc": "0x00025388",
+      "row_effective_address": "0xFFFF2CAC",
+      "row_owner_label": "INT_TRAPA62",
+      "listing_code_entry": "loc_252E4",
+      "owner_label_discrepancy": "retained; opcode, base register and effective address are independently proven"
+    }
+  },
+  "code_entry": {
+    "name": "loc_252E4",
+    "entry_pc": "0x000252E4",
+    "pointer_table": {
+      "rom_pc": "0x00021768",
+      "bytes": "00 02 52 E4",
+      "value": "0x000252E4"
+    },
+    "direct_named_bsr_found": false,
+    "dispatch_cadence_proven": false
+  },
+  "caller": {
+    "helper_name": "sub_2AA64",
+    "helper_call_pc": "0x0002537A",
+    "call_opcode_bytes": "4E 0B",
+    "argument_delay_slot_pc": "0x0002537C",
+    "argument_delay_slot_bytes": "E4 07",
+    "argument_register": "R4=0x07",
+    "helper_selector_after_extu_b": "R5=0x07",
+    "return_register": "R0",
+    "caller_result_zero_extend_pc": "0x0002537E",
+    "caller_result_zero_extend_opcode": "62 0D",
+    "destination_pointer_load_pc": "0x00025380",
+    "destination_pointer": "R5=0xFFFF2CAC",
+    "shifts": [
+      {
+        "pc": "0x00025382",
+        "opcode_bytes": "42 09",
+        "operation": "SHLR2"
+      },
+      {
+        "pc": "0x00025384",
+        "opcode_bytes": "42 09",
+        "operation": "SHLR2"
+      },
+      {
+        "pc": "0x00025386",
+        "opcode_bytes": "42 09",
+        "operation": "SHLR2"
+      }
+    ],
+    "total_logical_right_shift": 6,
+    "store_pc": "0x00025388",
+    "store_opcode_bytes": "25 21",
+    "store_operation": "MOV.W R2,@R5"
+  },
+  "helper_selector_7_path": {
+    "helper": "sub_2AA64",
+    "entry_pc": "0x0002AA64",
+    "selector_normalization_pc": "0x0002AA82",
+    "selector_compare_pc": "0x0002AA86",
+    "compare_constant": "0x0B",
+    "selector_7_takes_low_group_branch": true,
+    "effective_bases": {
+      "r10": "0xFFFFF800",
+      "r12": "0xFFFFF819",
+      "r14": "0xFFFFF818"
+    },
+    "register_setup": {
+      "r10_load_pc": "0x0002AA8A",
+      "r10_shift_pc": "0x0002AA8E",
+      "r12_add_pc": "0x0002AA94",
+      "r14_add_delay_slot_pc": "0x0002AA98"
+    },
+    "control_sequence": {
+      "start_register": "0xFFFFF819",
+      "status_register": "0xFFFFF818",
+      "selector_written": "0x07",
+      "poll_pc_start": "0x0002AAEC",
+      "poll_condition": "U8[0xFFFFF818].bit7 == 0 loops; bit7 set exits",
+      "exact_physical_control_semantics": null
+    },
+    "final_read": {
+      "selector_load_pc": "0x0002AB20",
+      "selector_value": "0x07",
+      "index_shift_pc": "0x0002AB22",
+      "index_value": "0x0E",
+      "read_pc": "0x0002AB24",
+      "read_opcode_bytes": "02 AD",
+      "effective_address_calculation": "0xFFFFF800 + 0x0E = 0xFFFFF80E",
+      "width_bits": 16,
+      "read_semantics": "MOV.W sign-extends into R2",
+      "zero_extend_pc": "0x0002AB26",
+      "zero_extend_opcode_bytes": "60 2D",
+      "returned_value": "U16[0xFFFFF80E]",
+      "return_pc": "0x0002AB30"
+    }
+  },
+  "expression": {
+    "raw_peripheral_sample": "U16[0xFFFFF80E]",
+    "normalized_helper_return": "U16[0xFFFFF80E]",
+    "scaling": "three SHLR2 instructions",
+    "total_shift_bits": 6,
+    "target_formula": "U16(U16[0xFFFFF80E] >> 6)",
+    "saturation_or_clamp": false
+  },
+  "nearby_but_distinct_writer": {
+    "pc": "0x00020A3C",
+    "effective_address": "0xFFFF2CAA",
+    "note": "not the target word FFFF2CAC; do not merge adjacent addresses"
+  },
+  "boundaries": {
+    "unresolved": [
+      "electrical/function identity of peripheral register FFFFF80E",
+      "physical meaning and units of the returned sample and FFFF2CAC",
+      "runtime dispatcher and cadence for pointer-table entry loc_252E4",
+      "possible other writers outside the reviewed code/xref scope"
+    ],
+    "global_writer_uniqueness_claimed": false,
+    "sensor_identity_assigned": false,
+    "calibration_conversion_assigned": false
+  },
+  "change_control": {
+    "additive_evidence_only": true,
+    "rom_modified": false,
+    "listing_modified": false,
+    "calibration_xml_modified": false,
+    "workbook_modified": false,
+    "donor_a2l_modified": false,
+    "shared_query_crosswalk_modified": false,
+    "findings_modified": false,
+    "work_order": "CONTROL/WO90043.md"
+  }
+}

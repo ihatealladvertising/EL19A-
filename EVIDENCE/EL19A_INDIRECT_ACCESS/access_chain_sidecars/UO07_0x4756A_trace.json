@@ -1,0 +1,38 @@
+{
+  "observation_id": "UO07",
+  "call_pc": "0x4756A",
+  "helper_ea": "0x22CB8",
+  "helper_kind": "3D_AXIS",
+  "call_form": "indirect_jsr",
+  "routine": "loc_4753A_family",
+  "chain_variant": "3-read",
+  "reachable_in_pinned_build": false,
+  "pointer_setup": {
+    "r14_source": "pool_slot_0x47658_value_0x9B2E",
+    "selector_gate": "loc_4753A_family_structurally_excluded",
+    "second_query": "constant_0xFF",
+    "exclusion_reason": "0x8F0A_0x6E_lt_0x8F09_0x78_skip_entire_loc_4753A_family"
+  },
+  "bounded_path": [
+    {"pc": "0x47308", "op": "r12=0x8F09", "operand": "structural_bound_pair"},
+    {"pc": "0x47314", "op": "cmp/ge r7,r4", "branch": "bf/s loc_4731E else 0x4731A bra loc_4753A"},
+    {"pc": "0x4731A", "op": "bra loc_4753A", "note": "0x8F0A>=0x8F09 false_0x6E<0x78"},
+    {"pc": "0x4753A", "op": "loc_4753A_family_entry", "status": "statically_unreachable"},
+    {"pc": "0x47542", "op": "bt/s loc_475B4 bit5=0", "branch": "excluded"},
+    {"pc": "0x4754A", "op": "ROM_0x8CD1_bit1_test", "branch": "excluded"},
+    {"pc": "0x4754C", "op": "bt loc_475B4", "branch": "excluded"},
+    {"pc": "0x4754E", "op": "3-read_chain_entry", "note": "excluded"},
+    {"pc": "0x47562", "op": "add #h'10,r5", "note": "excluded"},
+    {"pc": "0x47568", "op": "mov.w @(0x16,r11),r7", "operand": "excluded"},
+    {"pc": "0x4756A", "op": "jsr @r12", "helper": "0x22CB8", "map_pointer": "r14=0x9B2E", "status": "excluded"}
+  ],
+  "resolution": {
+    "classification": "resolved_ROM_table_but_statically_unreachable",
+    "linked_candidate": "0x09C2E",
+    "extent_hex": "0x200",
+    "consumer": "none_results_discarded_in_this_build",
+    "stop_reason": "structural_bound_pair_excludes_loc_4753A_family_in_pinned_build"
+  },
+  "evidence_anchor": "CONTROL/WO70084.md:128-129,166",
+  "hash_pinned_rom": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+}

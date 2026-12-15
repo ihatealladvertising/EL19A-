@@ -1,0 +1,320 @@
+{
+  "schema": "reader-trace-v35-vs-v34-comparison-v1",
+  "work_order": "WO70135",
+  "directories": {
+    "v32": "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V32",
+    "v34": "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V34",
+    "v35a": "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V35A",
+    "v35b": "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V35B",
+    "v35c": "EVIDENCE/READER_TRACE_BATCH_CALLER_ENTRY_DIAGNOSTIC_V35C"
+  },
+  "summary_sha256": {
+    "v32": null,
+    "v34": null,
+    "v35": null
+  },
+  "v32_unchanged": true,
+  "count_differences": {
+    "candidate_call_site_state_rows_after_unresolved_callee_return": {
+      "v32": 97,
+      "v34": 97,
+      "v35": 87
+    },
+    "candidate_call_site_states_after_unresolved_callee_return": {
+      "v32": 28,
+      "v34": 28,
+      "v35": 24
+    },
+    "exact_call_site_states": {
+      "v32": 247,
+      "v34": 247,
+      "v35": 251
+    },
+    "functions_with_unknown_transitions": {
+      "v32": 52,
+      "v34": 52,
+      "v35": 51
+    },
+    "total_cfg_blocks_by_function": {
+      "v32": 14891,
+      "v34": 14890,
+      "v35": 14890
+    },
+    "total_cfg_instructions_by_function": {
+      "v32": 76414,
+      "v34": 76398,
+      "v35": 76398
+    }
+  },
+  "reader_records": [
+    {
+      "call_pc": "0x77CC8",
+      "record_id": "RTB-000044",
+      "status": {
+        "V34": "reachable_unresolved_callee_return",
+        "V35A": "reachable_unresolved_callee_return",
+        "V35B": "exact_state",
+        "V35C": "exact_state"
+      },
+      "unknown_transition_count": {
+        "V34": "24",
+        "V35A": "23",
+        "V35B": "19",
+        "V35C": "18"
+      },
+      "remaining_blockers_v35c": [
+        {
+          "at_pc": "0x780C0",
+          "reason": "unknown-callee-effects-0x780C0",
+          "required_evidence": "Proven register-effect summary for sub_79320"
+        },
+        {
+          "at_pc": "0x7810E",
+          "reason": "unknown-callee-effects-0x7810E",
+          "required_evidence": "Proven register-effect summary for sub_79320"
+        },
+        {
+          "at_pc": "0x780C0",
+          "reason": "unknown-callee-effects-0x780C0",
+          "required_evidence": "Proven register-effect summary for sub_79320"
+        }
+      ],
+      "remaining_blockers_v34": [
+        {
+          "at_pc": "0x779E8",
+          "reason": "unknown-callee-effects-0x779E8",
+          "required_evidence": "Proven register-effect summary for sub_2251A"
+        },
+        {
+          "at_pc": "0x77CAA",
+          "reason": "unknown-callee-effects-0x77CAA",
+          "required_evidence": "Proven register-effect summary for sub_22DA8"
+        },
+        {
+          "at_pc": "0x77CAA",
+          "reason": "unknown-callee-effects-0x77CAA",
+          "required_evidence": "Proven register-effect summary for sub_22DA8"
+        }
+      ],
+      "exact_only_after_removing": [
+        "sub_22DA8"
+      ]
+    },
+    {
+      "call_pc": "0x77CE2",
+      "record_id": "RTB-000045",
+      "status": {
+        "V34": "reachable_unresolved_callee_return",
+        "V35A": "reachable_unresolved_callee_return",
+        "V35B": "exact_state",
+        "V35C": "exact_state"
+      },
+      "unknown_transition_count": {
+        "V34": "24",
+        "V35A": "23",
+        "V35B": "19",
+        "V35C": "18"
+      },
+      "remaining_blockers_v35c": [
+        {
+          "at_pc": "0x780C0",
+          "reason": "unknown-callee-effects-0x780C0",
+          "required_evidence": "Proven register-effect summary for sub_79320"
+        },
+        {
+          "at_pc": "0x7810E",
+          "reason": "unknown-callee-effects-0x7810E",
+          "required_evidence": "Proven register-effect summary for sub_79320"
+        },
+        {
+          "at_pc": "0x780C0",
+          "reason": "unknown-callee-effects-0x780C0",
+          "required_evidence": "Proven register-effect summary for sub_79320"
+        }
+      ],
+      "remaining_blockers_v34": [
+        {
+          "at_pc": "0x779E8",
+          "reason": "unknown-callee-effects-0x779E8",
+          "required_evidence": "Proven register-effect summary for sub_2251A"
+        },
+        {
+          "at_pc": "0x77CAA",
+          "reason": "unknown-callee-effects-0x77CAA",
+          "required_evidence": "Proven register-effect summary for sub_22DA8"
+        },
+        {
+          "at_pc": "0x77CAA",
+          "reason": "unknown-callee-effects-0x77CAA",
+          "required_evidence": "Proven register-effect summary for sub_22DA8"
+        }
+      ],
+      "exact_only_after_removing": [
+        "sub_22DA8"
+      ]
+    },
+    {
+      "call_pc": "0x78238",
+      "record_id": "RTB-000095",
+      "status": {
+        "V34": "reachable_unresolved_callee_return",
+        "V35A": "reachable_unresolved_callee_return",
+        "V35B": "reachable_unresolved_callee_return",
+        "V35C": "reachable_unresolved_callee_return"
+      },
+      "unknown_transition_count": {
+        "V34": "24",
+        "V35A": "23",
+        "V35B": "19",
+        "V35C": "18"
+      },
+      "remaining_blockers_v35c": [
+        {
+          "at_pc": "0x780C0",
+          "reason": "unknown-callee-effects-0x780C0",
+          "required_evidence": "Proven register-effect summary for sub_79320"
+        },
+        {
+          "at_pc": "0x7810E",
+          "reason": "unknown-callee-effects-0x7810E",
+          "required_evidence": "Proven register-effect summary for sub_79320"
+        },
+        {
+          "at_pc": "0x780C0",
+          "reason": "unknown-callee-effects-0x780C0",
+          "required_evidence": "Proven register-effect summary for sub_79320"
+        }
+      ],
+      "remaining_blockers_v34": [
+        {
+          "at_pc": "0x779E8",
+          "reason": "unknown-callee-effects-0x779E8",
+          "required_evidence": "Proven register-effect summary for sub_2251A"
+        },
+        {
+          "at_pc": "0x77CAA",
+          "reason": "unknown-callee-effects-0x77CAA",
+          "required_evidence": "Proven register-effect summary for sub_22DA8"
+        },
+        {
+          "at_pc": "0x77CAA",
+          "reason": "unknown-callee-effects-0x77CAA",
+          "required_evidence": "Proven register-effect summary for sub_22DA8"
+        }
+      ],
+      "exact_only_after_removing": []
+    },
+    {
+      "call_pc": "0x77F70",
+      "record_id": "RTB-000165",
+      "status": {
+        "V34": "reachable_unresolved_callee_return",
+        "V35A": "reachable_unresolved_callee_return",
+        "V35B": "exact_state",
+        "V35C": "exact_state"
+      },
+      "unknown_transition_count": {
+        "V34": "24",
+        "V35A": "23",
+        "V35B": "19",
+        "V35C": "18"
+      },
+      "remaining_blockers_v35c": [
+        {
+          "at_pc": "0x780C0",
+          "reason": "unknown-callee-effects-0x780C0",
+          "required_evidence": "Proven register-effect summary for sub_79320"
+        },
+        {
+          "at_pc": "0x7810E",
+          "reason": "unknown-callee-effects-0x7810E",
+          "required_evidence": "Proven register-effect summary for sub_79320"
+        },
+        {
+          "at_pc": "0x780C0",
+          "reason": "unknown-callee-effects-0x780C0",
+          "required_evidence": "Proven register-effect summary for sub_79320"
+        }
+      ],
+      "remaining_blockers_v34": [
+        {
+          "at_pc": "0x779E8",
+          "reason": "unknown-callee-effects-0x779E8",
+          "required_evidence": "Proven register-effect summary for sub_2251A"
+        },
+        {
+          "at_pc": "0x77CAA",
+          "reason": "unknown-callee-effects-0x77CAA",
+          "required_evidence": "Proven register-effect summary for sub_22DA8"
+        },
+        {
+          "at_pc": "0x77CAA",
+          "reason": "unknown-callee-effects-0x77CAA",
+          "required_evidence": "Proven register-effect summary for sub_22DA8"
+        }
+      ],
+      "exact_only_after_removing": [
+        "sub_22DA8"
+      ]
+    },
+    {
+      "call_pc": "0x7804C",
+      "record_id": "RTB-000281",
+      "status": {
+        "V34": "reachable_unresolved_callee_return",
+        "V35A": "reachable_unresolved_callee_return",
+        "V35B": "exact_state",
+        "V35C": "exact_state"
+      },
+      "unknown_transition_count": {
+        "V34": "24",
+        "V35A": "23",
+        "V35B": "19",
+        "V35C": "18"
+      },
+      "remaining_blockers_v35c": [
+        {
+          "at_pc": "0x780C0",
+          "reason": "unknown-callee-effects-0x780C0",
+          "required_evidence": "Proven register-effect summary for sub_79320"
+        },
+        {
+          "at_pc": "0x7810E",
+          "reason": "unknown-callee-effects-0x7810E",
+          "required_evidence": "Proven register-effect summary for sub_79320"
+        },
+        {
+          "at_pc": "0x780C0",
+          "reason": "unknown-callee-effects-0x780C0",
+          "required_evidence": "Proven register-effect summary for sub_79320"
+        }
+      ],
+      "remaining_blockers_v34": [
+        {
+          "at_pc": "0x779E8",
+          "reason": "unknown-callee-effects-0x779E8",
+          "required_evidence": "Proven register-effect summary for sub_2251A"
+        },
+        {
+          "at_pc": "0x77CAA",
+          "reason": "unknown-callee-effects-0x77CAA",
+          "required_evidence": "Proven register-effect summary for sub_22DA8"
+        },
+        {
+          "at_pc": "0x77CAA",
+          "reason": "unknown-callee-effects-0x77CAA",
+          "required_evidence": "Proven register-effect summary for sub_22DA8"
+        }
+      ],
+      "exact_only_after_removing": [
+        "sub_22DA8"
+      ]
+    }
+  ],
+  "conclusions": [
+    "Four of five reader records move from reachable-unresolved to exact only when the sub_22DA8 (RP-006) summary is present.",
+    "Removing the sub_2251A summary changes no reader record: it remains proven and integrated, but it is not what unblocks these five PCs.",
+    "0x78238 is still unresolved: its remaining blocker is unknown-callee-effects-0x780C0 / 0x7810E (sub_79320), which has no proven register-effect summary.",
+    "V32 and V34 outputs are untouched; V32 equality is checked separately because the comparison only reads them."
+  ]
+}

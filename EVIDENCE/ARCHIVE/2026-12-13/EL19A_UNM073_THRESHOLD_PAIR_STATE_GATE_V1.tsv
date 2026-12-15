@@ -1,0 +1,2 @@
+item	address_or_pc	verified_value	interpretation	status
+UNM_073	0x091EE–0x091F1	U16_BE[0x091EE]=0x015E; U16_BE[0x091F0]=0x02FC	Actual reads sub_66CDC@0x66FA4 and @0x66FDA; first compare uses U16[r10+0x2A], second uses U16[FFFF1000]; controls FFFF3589.bit7 and output FFFF10EC; exact duplicate of 0x113C4–0x113C7 but separate caller path	CONFIRMED

@@ -1,0 +1,6 @@
+item	address_or_pc	verified_value	interpretation	status
+UNM_155	0x11370 / 0x11384	U8[0x11370]=0xFF; U8[0x11384]=0x00	Reads at 0x67E60/0x67E56; zero multiplier forces division numerator/result zero; FF subtraction then clamps adjustment to zero	CONFIRMED
+UNM_156	0x113C4 / 0x113C6	U16[0x113C4]=0x015E; U16[0x113C6]=0x02FC	Reads at 0x67ED8/0x67F22; first threshold only sees qY=0 and fails; second threshold unreachable in this reader	CONFIRMED
+UNM_161	0x11738–0x11739	U16[0x11738]=0x0000	Read at 0x67E2E; old 0x11739 byte candidate is low byte of UWORD; qY>0 bypasses UNM155/156	CONFIRMED
+RAM outputs	FFFF172C / FFFF172E / FFFF1730	FFFF172C=0; FFFF172E=qY or 0 or clamped(qX-blend); FFFF1730=residual or qX	Path-dependent state values and final mode-gated selection	CONFIRMED
+State flags	FFFF35AC.bit5 / FFFF3589.bit7	Set/clear synchronization	If bits differ, both are cleared; residual reaches FFFF1730 only when bit5 clear and other mode gates allow	CONFIRMED

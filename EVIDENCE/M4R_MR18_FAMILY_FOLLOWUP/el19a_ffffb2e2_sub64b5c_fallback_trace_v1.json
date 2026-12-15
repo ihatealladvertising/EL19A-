@@ -1,0 +1,250 @@
+{
+  "schema": "el19a.ram_producer_trace",
+  "schema_version": "1.0.0",
+  "trace_id": "EL19A_FFFFB2E2_SUB64B5C_FALLBACK_TRACE_V1",
+  "status": "COMPLETE_BOUNDED_BRANCH_RECORD_ONLY",
+  "trace_date": "2026-12-04",
+  "target": {
+    "address": "0xFFFFB2E2",
+    "width_bits": 16,
+    "access_type": "UWORD",
+    "writer_routine": "sub_64B5C",
+    "fallback_writer_pc": "0x00064BAA",
+    "fallback_value": "0x00C8",
+    "fallback_formula": "U16[ROM 0x00009190]",
+    "physical_meaning": null,
+    "units": null
+  },
+  "source_pins": {
+    "repository": "ihatealladvertising/EL19A-",
+    "ref": "main",
+    "target_rom": {
+      "path": "VERSA f501.bin",
+      "size_bytes": 1048576,
+      "md5": "46991697c502052752a2cabcb84c9e27",
+      "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
+    },
+    "annotated_listing": {
+      "filename": "EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_16_ALL_PENDING_ANNOTATIONS.lst",
+      "size_bytes": 27045080,
+      "md5": "99635224d16ab7705445e27bf233e549",
+      "sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549"
+    },
+    "byte_validation": [
+      {
+        "start": "0x00009190",
+        "end_exclusive": "0x00009192",
+        "bytes_checked": 2,
+        "mismatches": 0
+      },
+      {
+        "start": "0x00064B5C",
+        "end_exclusive": "0x00064BC8",
+        "bytes_checked": 108,
+        "mismatches": 0
+      },
+      {
+        "start": "0x00022986",
+        "end_exclusive": "0x000229AA",
+        "bytes_checked": 36,
+        "mismatches": 0
+      },
+      {
+        "start": "0x00024214",
+        "end_exclusive": "0x0002421A",
+        "bytes_checked": 6,
+        "mismatches": 0
+      },
+      {
+        "start": "0x00028908",
+        "end_exclusive": "0x0002890E",
+        "bytes_checked": 6,
+        "mismatches": 0
+      }
+    ],
+    "corrected_ram_xref": {
+      "path": "EVIDENCE/WO65803_ram_byte_bit_xref_corrected.tsv",
+      "blob": "2e7771338842e6700874ca00bfafea5fe8f1ceee",
+      "direct_writer_pcs": [
+        "0x00064BAA",
+        "0x00064EE2",
+        "0x00064F84",
+        "0x000656C2",
+        "0x000656DC"
+      ]
+    }
+  },
+  "routine": {
+    "name": "sub_64B5C",
+    "entry_pc": "0x00064B5C",
+    "gbr": "0xFFFFB2E0",
+    "first_guard": {
+      "call_pc": "0x00064B66",
+      "helper": "sub_22986",
+      "selector_register": "R4=0x67",
+      "selector_setup_delay_slot_pc": "0x00064B68",
+      "helper_return_expression": "U8[0xFFFFA1AA].bit7 ? 1 : 0",
+      "helper_read_address": "0xFFFFA1AA",
+      "fallback_branch_pc": "0x00064B6C",
+      "fallback_when": "helper_return != 0"
+    },
+    "second_guard": {
+      "read_pc": "0x00064B70",
+      "read_address": "0xFFFFB5E9",
+      "mask": "0x40",
+      "test_pc": "0x00064B72",
+      "branch_pc": "0x00064B74",
+      "fallback_when": "U8[0xFFFFB5E9].bit6 == 1"
+    },
+    "combined_fallback_predicate": "U8[0xFFFFA1AA].bit7 == 1 OR U8[0xFFFFB5E9].bit6 == 1",
+    "serial_path_predicate": "U8[0xFFFFA1AA].bit7 == 0 AND U8[0xFFFFB5E9].bit6 == 0"
+  },
+  "helper_sub_22986": {
+    "entry_pc": "0x00022986",
+    "base": "R1=0xFFFFA074",
+    "selector": "R4=0x67",
+    "scaled_index": "3*0x67=0x135",
+    "effective_byte_base": "0xFFFFA074+0x135=0xFFFFA1A9",
+    "read_pc": "0x00022998",
+    "read_address": "0xFFFFA1AA",
+    "test_pc": "0x0002299A",
+    "test_mask": "0x80",
+    "invert_sequence": [
+      "MOVT R0",
+      "XOR #1,R0"
+    ],
+    "return_value": "1 if FFFF A1AA bit7 is set; otherwise 0",
+    "special_minus_one_branch_not_taken_for_selector_0x67": true
+  },
+  "fallback_constant": {
+    "pointer_literal_pc": "0x00064BD8",
+    "pointer_value": "0x00009190",
+    "rom_bytes": "00 C8",
+    "raw_u16": "0x00C8",
+    "decimal": 200
+  },
+  "fallback_writes": [
+    {
+      "pc": "0x00064BAA",
+      "opcode_bytes": "C1 01",
+      "address": "0xFFFFB2E2",
+      "width_bits": 16,
+      "value": "0x00C8"
+    },
+    {
+      "pc": "0x00064BAE",
+      "opcode_bytes": "C1 20",
+      "address": "0xFFFFB320",
+      "width_bits": 16,
+      "value": "0xFF37",
+      "source": "low16(NOT(0x000000C8))"
+    },
+    {
+      "pc": "0x00064BB2",
+      "opcode_bytes": "C1 02",
+      "address": "0xFFFFB2E4",
+      "width_bits": 16,
+      "value": "0x00C8"
+    },
+    {
+      "pc": "0x00064BB6",
+      "opcode_bytes": "C1 21",
+      "address": "0xFFFFB322",
+      "width_bits": 16,
+      "value": "0xFF37",
+      "source": "low16(NOT(0x000000C8))"
+    }
+  ],
+  "alternate_serial_path": {
+    "entered_when": "FFFFA1AA.bit7==0 AND FFFFB5E9.bit6==0",
+    "helper": "sub_5D2AC",
+    "calls": [
+      {
+        "call_pc": "0x00064B7C",
+        "argument_r4": "0x03",
+        "r5_pointer": "0xFFFFB2E2",
+        "r4_delay_slot_pc": "0x00064B7E"
+      },
+      {
+        "call_pc": "0x00064B86",
+        "argument_r4": "0x7B",
+        "r5_pointer_after_delay_slot": "0xFFFFB320",
+        "r5_delay_slot_pc": "0x00064B88"
+      },
+      {
+        "call_pc": "0x00064B90",
+        "argument_r4": "0x04",
+        "r5_pointer_after_delay_slot": "0xFFFFB2E4",
+        "r5_delay_slot_pc": "0x00064B92"
+      },
+      {
+        "call_pc": "0x00064B9A",
+        "argument_r4": "0x7C",
+        "r5_pointer_after_delay_slot": "0xFFFFB322",
+        "r5_delay_slot_pc": "0x00064B9C"
+      }
+    ],
+    "pointer_saved_at_helper_pc": "0x0005D2C4",
+    "conditional_indirect_word_store_pc": "0x0005D408",
+    "store_opcode_bytes": "21 61",
+    "store_operation": "MOV.W R6,@R1",
+    "exact_payload_value_resolved": false,
+    "exact_status_conditions_resolved": false,
+    "note": "The pointer-mediated store is outside the corrected xref's static exact-address enumeration."
+  },
+  "callers": [
+    {
+      "pc": "0x00024216",
+      "enclosing_entry": "loc_241FC",
+      "precondition": "sub_24226 result is nonzero; zero result branches to loc_24220 and skips the later sequence"
+    },
+    {
+      "pc": "0x0002890A",
+      "enclosing_entry": "sub_288B4",
+      "preceding_calls": [
+        "sub_52148",
+        "sub_317C4",
+        "sub_BC3DE"
+      ],
+      "periodic_cadence_proven": false
+    }
+  ],
+  "other_known_direct_writers": [
+    {
+      "routine": "sub_64E18",
+      "pcs": [
+        "0x00064EE2",
+        "0x00064F84"
+      ]
+    },
+    {
+      "routine": "sub_65604",
+      "pcs": [
+        "0x000656C2",
+        "0x000656DC"
+      ]
+    }
+  ],
+  "boundaries": {
+    "unresolved": [
+      "exact value and serial payload construction written by sub_5D2AC through the FFFFB2E2 pointer",
+      "the two other direct writer alternatives in sub_64E18",
+      "the two direct writer alternatives in sub_65604",
+      "other indirect/reset writers outside the reviewed scope",
+      "physical meaning and units of FFFFB2E2"
+    ],
+    "global_writer_uniqueness_claimed": false,
+    "calibration_semantics_assigned": false
+  },
+  "change_control": {
+    "report_only": true,
+    "rom_modified": false,
+    "listing_modified": false,
+    "calibration_xml_modified": false,
+    "workbook_modified": false,
+    "donor_a2l_modified": false,
+    "shared_query_crosswalk_modified": false,
+    "findings_modified": false,
+    "work_order": "CONTROL/WO90044.md"
+  }
+}

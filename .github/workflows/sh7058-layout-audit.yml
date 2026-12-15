@@ -1,0 +1,95 @@
+name: SH705x Per-ROM Layout Evidence Audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sh7058-layout-audit.yml"
+      - "lib/romtool/profiles/sh705x_layout.py"
+      - "lib/romtool/profiles/nissan_sh705x.py"
+      - "lib/romtool/processors/sh705x_direct.py"
+      - "tools/sh705x_layout_audit.py"
+      - "tools/sh705x_rom_loader.py"
+      - "tools/nissan_sh705x_workbench.py"
+      - "tools/sh7058_cross_rom_scanner.py"
+      - "tests/test_sh705x_layout_evidence.py"
+      - "VERSA f501.bin"
+      - "EVIDENCE/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip"
+      - "EVIDENCE/rr roms/14ME6B_2XHK19BDF1-20180703-184814.bin.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  layout-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile and run layout evidence tests
+        run: |
+          python3 -m py_compile \
+            lib/romtool/profiles/sh705x_layout.py \
+            tools/sh705x_layout_audit.py \
+            tests/test_sh705x_layout_evidence.py
+          python3 -m unittest -v tests/test_sh705x_layout_evidence.py
+      - name: Run pinned three-image per-ROM layout audit
+        run: |
+          set -euo pipefail
+          OUT="${RUNNER_TEMP}/sh705x-layout-audit"
+          python3 tools/sh705x_layout_audit.py --repo-root . --out-dir "$OUT"
+          python3 - "$OUT/sh705x_layout_evidence.json" "$OUT/sh705x_layout_run_manifest.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1], "r", encoding="utf-8") as stream:
+              layouts = json.load(stream)
+          with open(sys.argv[2], "r", encoding="utf-8") as stream:
+              manifest = json.load(stream)
+          required = {"EL19A", "Qashqai_1TRKH1HN6", "14ME6B_20180703"}
+          assert set(layouts) == required, sorted(layouts)
+          q = layouts["Qashqai_1TRKH1HN6"]
+          assert q["decoded_image"]["sha256"] == "6c8073482993f55cb9821b94be08b95cd8d2a53243db79c018ced6b61f8448d2"
+          assert q["processor_and_metadata"]["fid"] == "1TRKH1HN6"
+          assert q["processor_and_metadata"]["processor"] == "SH705828N"
+          checks = {row["checksum_kind"]: row for row in q["checksum_coverage"]}
+          assert checks["cal16"]["status"] == "OK"
+          assert checks["cal16"]["coverage_end_exclusive"] == 0x20000
+          user = q["user_supplied_boundaries"]
+          assert any(row.get("end_exclusive") == 0x19260 for row in user)
+          assert q["boundary_resolution"]["single_calibration_boundary_selected"] is False
+          direct = q["direct_reader_reference_evidence"]
+          assert direct["candidate_count"] > 0 and direct["observation_count"] > 0
+          assert direct["coverage"]["routine_omitted_by_budget"] == 0
+          assert any(
+              row["status"] == "UNRESOLVED_CONTAINER_TO_MEMBER_MAPPING"
+              for row in q["address_maps"]
+          )
+          assert any(
+              row["status"] == "IDENTITY_PROVEN_MEMBER_BYTES_EQUAL_DECODED_IMAGE"
+              for row in q["address_maps"]
+          )
+          assert manifest["image_count"] == 3
+          assert all(row["decoded_rom_sha256"] for row in manifest["images"])
+          print(json.dumps({
+              "image_count": manifest["image_count"],
+              "images": manifest["images"],
+              "qashqai_cal16_end_exclusive": checks["cal16"]["coverage_end_exclusive"],
+              "qashqai_user_reference_end_exclusive": user[0]["end_exclusive"],
+              "qashqai_direct_candidate_count": direct["candidate_count"],
+              "qashqai_direct_observation_count": direct["observation_count"],
+              "global_calibration_boundary_selected": False,
+          }, indent=2, sort_keys=True))
+          PY
+      - name: Upload per-ROM layout evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sh705x-per-rom-layout-audit-${{ github.sha }}
+          path: ${{ runner.temp }}/sh705x-layout-audit/
+          if-no-files-found: ignore
+          retention-days: 90

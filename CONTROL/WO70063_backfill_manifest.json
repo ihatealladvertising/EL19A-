@@ -1,0 +1,100 @@
+{
+  "corpus": {
+    "contract_baseline": {
+      "legacy_in_scope": 795,
+      "structured_v4": 41,
+      "total_records": 836
+    },
+    "contract_pinned_tree": "1a08c3181555b1d4c16d533cea7d53121f4cfc57",
+    "control_dir": "CONTROL",
+    "duplicate_wo_id_groups": 0,
+    "legacy_id_max": "WO70038",
+    "legacy_id_min": "WO64828",
+    "legacy_in_scope": 795,
+    "matches_contract_baseline": true,
+    "structured_v4": 41,
+    "total_records": 836
+  },
+  "duplicate_groups": {},
+  "extraction_rule_version": "legacy-wo-audit-v1.0.0",
+  "family_flag_counts": {
+    "append_only_or_correction": 135,
+    "archive_reference": 21,
+    "explicit_transfer": 8,
+    "repeated_field_mentions": 32
+  },
+  "field_dispositions": {
+    "dependency": {
+      "AMBIGUOUS": 9,
+      "CONFLICTING": 0,
+      "EXACT": 1,
+      "MISSING": 374,
+      "NORMALIZED_WITH_RULE": 411
+    },
+    "owner": {
+      "AMBIGUOUS": 149,
+      "CONFLICTING": 6,
+      "EXACT": 411,
+      "MISSING": 224,
+      "NORMALIZED_WITH_RULE": 5
+    },
+    "priority": {
+      "AMBIGUOUS": 111,
+      "CONFLICTING": 0,
+      "EXACT": 249,
+      "MISSING": 147,
+      "NORMALIZED_WITH_RULE": 288
+    },
+    "report_path": {
+      "AMBIGUOUS": 0,
+      "CONFLICTING": 0,
+      "EXACT": 795,
+      "MISSING": 0,
+      "NORMALIZED_WITH_RULE": 0
+    },
+    "scope": {
+      "AMBIGUOUS": 242,
+      "CONFLICTING": 0,
+      "EXACT": 0,
+      "MISSING": 180,
+      "NORMALIZED_WITH_RULE": 373
+    },
+    "status": {
+      "AMBIGUOUS": 0,
+      "CONFLICTING": 5,
+      "EXACT": 0,
+      "MISSING": 0,
+      "NORMALIZED_WITH_RULE": 790
+    },
+    "timestamp": {
+      "AMBIGUOUS": 1,
+      "CONFLICTING": 2,
+      "EXACT": 519,
+      "MISSING": 273,
+      "NORMALIZED_WITH_RULE": 0
+    },
+    "title": {
+      "AMBIGUOUS": 0,
+      "CONFLICTING": 0,
+      "EXACT": 791,
+      "MISSING": 0,
+      "NORMALIZED_WITH_RULE": 4
+    }
+  },
+  "outputs": {
+    "jsonl": "EVIDENCE/WO70063_legacy_wo_metadata_candidates.jsonl",
+    "jsonl_sha256": "e3f1bd7ca97871d1ba5dfc32f72c3f4ce3bada11108c8d63861c469163397a8b",
+    "manifest": "CONTROL/WO70063_backfill_manifest.json",
+    "tsv": "EVIDENCE/WO70063_legacy_wo_metadata_candidates.tsv",
+    "tsv_sha256": "6dd566fe29ce0875de88258e62956c72c4434a6691583db0c80f979fc6d17f3a"
+  },
+  "read_only": true,
+  "record_count": 795,
+  "records_sha256": "e3f1bd7ca97871d1ba5dfc32f72c3f4ce3bada11108c8d63861c469163397a8b",
+  "schema": "sh705x-legacy-wo-sidecar-manifest-v1.0.0",
+  "source_commit": "1b073350f50273ff29ab5a1376a8aafd7d32a05e",
+  "source_commit_resolved_by": "git rev-parse HEAD",
+  "spec": "spec:legacy-wo-metadata-sidecar-v1.0.0",
+  "tool": "tools/wo_legacy_metadata_backfill.py",
+  "work_order": "WO70063"
+}

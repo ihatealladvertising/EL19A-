@@ -1,0 +1,4 @@
+pc_hex	ram_ea_hex	width	mode	transform_kind	transform_op	pc_dest	note
+0x98538	0xFFFF99F0	b	direct	load	byte	0x98538	direct address load
+0x98542	0xFFFF99F2	b	direct	load	byte	0x98542	in branch path
+0x98570	0xFFFF987A	b	gbr	load	byte	0x98570	GBR+0x1A from base 0xFFFF9860

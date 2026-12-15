@@ -1,0 +1,51 @@
+inventory_id	inventory_span	inventory_extent	storage	inventory_shape	actual_target_object	existing_evidence	v8_representation	disposition
+UNM_073	0x091EE–0x091F1	4	UWORD_BE	2x1	Two UWORD_BE thresholds 0x015E/0x02FC; distinct state-gate reader path; payload twin 0x113C4–0x113C7	FND-000072; REC-000074	Absent	RAW_CANDIDATE
+UNM_077	0x09392–0x0939F	14	UWORD_BE	7x1	Five mode targets 0x64AB plus rise step 0x014A and fall step 0x0062; stages through FFFF3492	FND-000076	Absent	RAW_CANDIDATE
+UNM_080	0x095A6–0x095A7	2	UWORD_BE	1D	UWORD 0x0FA7; exact value twin of first word at 0x11714; source-side refs sub_28C36@0x29B10 and sub_6ABAA remain untraced	FND-000062 plus frozen inventory refs	Absent	TRACE_GAP_AND_RAW_CANDIDATE
+UNM_081	0x095B4–0x095B5	2	UWORD_BE	1D	UWORD 0x0315; exact value twin of second word at 0x11714; source-side ref sub_831DC@0x8344C remains untraced	FND-000062 plus frozen inventory ref	Absent	TRACE_GAP_AND_RAW_CANDIDATE
+UNM_082	diff 0x09661–0x09663; object 0x09660–0x09663	3 diff bytes	UWORD_BE	2x1	Full object is two UWORD_BE thresholds, both 0x0038; comparisons against U32[FFFFA6DC]	FND-000079; REC-000081	Absent	RAW_CANDIDATE
+UNM_086	0x0971A–0x0971B	2	UWORD_BE	1D	UWORD 0x2D42; exact value twin of 0x11722; local refs sub_6A9E8/sub_6B0EC/sub_6BFE4 remain untraced	FND-000063 plus frozen inventory refs	Absent	TRACE_GAP_AND_RAW_CANDIDATE
+UNM_102	0x0AFF2–0x0B001	16	UBYTE	4x4	All-zero 4x4 map; child axes 0x0E5CC and 0x0E5C8	FND-000028	Root 0x0AFF2 plus both child axes	V8_ROOT_CONSTANT
+UNM_103	0x0B002–0x0B011	16	UBYTE	4x4	Separate all-zero 4x4 table; inline indexed read at 0x5B3B0	FND-000028; FND-000039	Absent	CONSTANT_CONTROL_QUARANTINE
+UNM_110	0x0E5CE–0x0E5CF	2	UBYTE	2B	Subspan of 4-entry axis 0x0E5CC–0x0E5CF, not a separate table	FND-000028	Covered within child axis 0x0E5CC	V8_AXIS_SUBSPAN
+UNM_111	0x0E5D0–0x0E5D7	8	UBYTE	8x1	Zero UBYTE branch-selected vector; all helper alternatives return zero	FND-000064; FND-000028	Absent	FLAT_CONSTANT_QUARANTINE
+UNM_112	0x0E5D8–0x0E5DF	8	UBYTE	8x1	Zero UBYTE branch-selected vector; all helper alternatives return zero	FND-000064; FND-000028	Absent	FLAT_CONSTANT_QUARANTINE
+UNM_113	0x0E5E0–0x0E5E7	8	UBYTE	8x1	Zero UBYTE branch-selected vector; all helper alternatives return zero	FND-000064; FND-000028	Absent	FLAT_CONSTANT_QUARANTINE
+UNM_114	0x0E5E8–0x0E5EF	8	UBYTE	8x1	Zero UBYTE branch-selected vector	FND-000064; FND-000028	Root 0x0E5E8	V8_ROOT_CONSTANT
+UNM_115	diff 0x0E5F0–0x0E5FA; windows 0x0E5F0–0x0E5F3, 0x0E5F4–0x0E5F7, 0x0E5F8–0x0E5FB	11 diff bytes; 12 bytes in 3 windows	UBYTE	three 4x1 windows	Not an 11-point curve: window payloads are 00x4, FFx4, 00x4; 0x0E5FB separately verified as 00	FND-000048; EVIDENCE/EL19A_UNM115_BYTE_0E5FB_VERIFICATION_V1.md	Absent	DIRECT_INDEX_CONSTANT_WINDOWS
+UNM_116	0x0E658–0x0E65F	8	UBYTE	8x1	Zero vector feeding gated state threshold	FND-000049; REC-000050	Root 0x0E658	V8_ROOT_CONSTANT
+UNM_117	0x0E848–0x0E84F	8	UBYTE	8x1	Target-read vector on raw query FFFF85A8	FND-000045	Root 0x0E848	V8_ROOT_RAW
+UNM_118	0x0E858–0x0E85F	8	UBYTE	8x1	Target-read vector on raw query FFFF85A8	FND-000045	Root 0x0E858	V8_ROOT_RAW
+UNM_119	0x0ED2E–0x0ED33	6	UBYTE	6B	Two 3-byte indexed sentinel records; selected bytes collapse to FFFF15B4=FF and FFFF15B2=00	FND-000050; REC-000051	Absent	NONCALIBRATION_RECORD
+UNM_120	0x0ED8C–0x0ED9B	16	UBYTE	16x1	All-zero 16-point lookup	FND-000051; REC-000052	Root 0x0ED8C	V8_ROOT_CONSTANT
+UNM_121	0x0EE48–0x0EE57	16	UBYTE	16x1	All-zero 16-point lookup	FND-000052; REC-000053	Root 0x0EE48	V8_ROOT_CONSTANT
+UNM_122	0x0F0C2–0x0F0C9	8	UBYTE	8x1	All-zero lookup on explicit raw axis 0x0E3B3	FND-000053; REC-000054	Root 0x0F0C2	V8_ROOT_CONSTANT
+UNM_123	0x0F136–0x0F13D	8	UBYTE	8x1	Zero vector in two-phase state machine	FND-000054; REC-000055	Root 0x0F136	V8_ROOT_CONSTANT
+UNM_124	0x0F13E–0x0F145	8	UBYTE	8x1	Zero vector in two-phase state machine	FND-000054; REC-000055	Root 0x0F13E	V8_ROOT_CONSTANT
+UNM_125	0x0F146–0x0F14D	8	UBYTE	8x1	Zero vector in gated bit-7 state path	FND-000055; REC-000056	Root 0x0F146	V8_ROOT_CONSTANT
+UNM_126	0x0F16E–0x0F175	8	UBYTE	8x1	Flat 0x4D vector in six-vector branch family	FND-000046	Absent	FLAT_CONTROL_QUARANTINE
+UNM_127	0x0F176–0x0F17D	8	UBYTE	8x1	Flat 0x4D vector in six-vector branch family	FND-000046	Root 0x0F176	V8_ROOT_CONSTANT
+UNM_128	0x0F17E–0x0F185	8	UBYTE	8x1	Flat 0x4D vector in six-vector branch family	FND-000046	Absent	FLAT_CONTROL_QUARANTINE
+UNM_129	0x0F186–0x0F18D	8	UBYTE	8x1	Shared raw UBYTE query axis [14,24,34,44,54,64,74,84]	FND-000046; REC-000058	Child Y axis under root 0x0F176	V8_AXIS_CHILD
+UNM_130	0x0F18E–0x0F195	8	UBYTE	8x1	Flat 0x4D vector in alternate branch	FND-000046	Absent	FLAT_CONTROL_QUARANTINE
+UNM_131	0x0F196–0x0F19D	8	UBYTE	8x1	Flat 0x4D vector in alternate branch	FND-000046	Absent	FLAT_CONTROL_QUARANTINE
+UNM_132	0x0F19E–0x0F1A5	8	UBYTE	8x1	Flat 0x4D vector in alternate branch	FND-000046	Absent	FLAT_CONTROL_QUARANTINE
+UNM_133	0x0F1AA–0x0F1B1	8	UBYTE	8x1	Flat zero vector; one alternative in two-valued output family	FND-000056; REC-000057	Absent	FLAT_STATE_CONTROL_QUARANTINE
+UNM_134	0x0F1B2–0x0F1B9	8	UBYTE	8x1	Flat 0x1A vector; one alternative in two-valued output family	FND-000056; REC-000057	Absent	FLAT_STATE_CONTROL_QUARANTINE
+UNM_135	0x0F1BA–0x0F1C1	8	UBYTE	8x1	Flat zero vector; one alternative in two-valued output family	FND-000056; REC-000057	Absent	FLAT_STATE_CONTROL_QUARANTINE
+UNM_136	0x0F1C2–0x0F1C9	8	UBYTE	8x1	Flat 0x1A vector; one alternative in two-valued output family	FND-000056; REC-000057	Absent	FLAT_STATE_CONTROL_QUARANTINE
+UNM_137	0x0F1CA–0x0F1D1	8	UBYTE	8x1	Step vector 00,85,85,85,85,85,85,85; fixed raw query grid 0,32,…,224	FND-000057	Absent	RAW_QUERY_CURVE_CANDIDATE
+UNM_138	0x0F1D2–0x0F1D9	8	UBYTE	8x1	Same step payload; distinct branch-selected object	FND-000057	Absent	RAW_QUERY_CURVE_CANDIDATE
+UNM_139	0x0F1DA–0x0F1E1	8	UBYTE	8x1	Same step payload; distinct branch-selected object	FND-000057	Absent	RAW_QUERY_CURVE_CANDIDATE
+UNM_140	0x0F1E2–0x0F1E9	8	UBYTE	8x1	Same step payload; alternate-family object	FND-000057	Absent	RAW_QUERY_CURVE_CANDIDATE
+UNM_141	0x0F1EA–0x0F1F1	8	UBYTE	8x1	Same step payload; alternate-family object	FND-000057	Absent	RAW_QUERY_CURVE_CANDIDATE
+UNM_142	0x0F1F2–0x0F1F9	8	UBYTE	8x1	Same step payload; alternate-family object	FND-000057	Absent	RAW_QUERY_CURVE_CANDIDATE
+UNM_143	0x0F276–0x0F27D	8	UBYTE	8x1	Zero vector with explicit raw axis 0x0E2C1 and query FFFF85A8	FND-000058; REC-000059	Root 0x0F276	V8_ROOT_CONSTANT
+UNM_144	0x0F316–0x0F31D	8	UBYTE	8x1	Direct-index vector; observed selector domain 0–3, full 8-byte extent retained	FND-000047	Absent	RAW_DIRECT_INDEX_CANDIDATE
+UNM_145	0x0F322–0x0F325	4	UBYTE	4x1	Separate direct-index vector; four reachable entries	FND-000047	Absent	RAW_DIRECT_INDEX_CANDIDATE
+UNM_146	0x0F326–0x0F32D	8	UBYTE	8x1	Zero vector with explicit raw axis 0x0E2C1 and query FFFF85A8	FND-000058; REC-000059	Root 0x0F326	V8_ROOT_CONSTANT
+UNM_149	0x10146–0x10155	16	UWORD_BE	8x1	All-FFFF threshold sentinel vector	FND-000042	Root 0x10146	V8_ROOT_CONSTANT
+UNM_151	diff 0x10BAE–0x10BB7; object 0x10BAE–0x10BBD	10 diff bytes; 16-byte object	UWORD_BE	8x1 actual	Eight-entry direct-index vector; frozen difference span captures only first five words	FND-000043; REC-000046	Root 0x10BAE full 8x1	V8_ROOT_RAW
+UNM_152	diff 0x10BD8–0x10BDB; object 0x10BD8–0x10BE7	4 diff bytes; 16-byte object	UWORD_BE	8x1 actual	Eight-entry raw query-axis payload; not a valid monotonic physical axis	FND-000044; REC-000047	Root 0x10BD8 full 8x1	V8_ROOT_RAW
+UNM_159	0x11714–0x11717	4	UWORD_BE	2x1	Two bound/fallback values 0x0FA7/0x0315; reader path loc_69DA4	FND-000062	Absent	RAW_PAIR_CANDIDATE
+UNM_160	0x11722–0x11723	2	UWORD_BE	1D	UWORD 0x2D42 participates in two target reader paths	FND-000063	Absent	RAW_SCALAR_CANDIDATE

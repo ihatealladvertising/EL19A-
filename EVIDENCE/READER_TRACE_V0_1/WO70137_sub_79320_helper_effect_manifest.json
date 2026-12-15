@@ -1,0 +1,77 @@
+{
+  "schema": "reader-trace-v36-sub79320-evidence-manifest-v1",
+  "work_order": "WO70137",
+  "provenance": {
+    "rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "listing_archive_sha256": "8f88f711a585afd56d0541f56c4bc6bb0a4c57a0d58016258fde5c2f1916cc42",
+    "listing_member_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549"
+  },
+  "outputs": {
+    "EVIDENCE/READER_TRACE_V0_1/WO70137_sub_79320_helper_effect.json": "50b406c593e77876ec0453dc6a9bd18adcfc998a8d84cd44c91b858dad69ebcd"
+  },
+  "windows": {
+    "sub_79320": {
+      "instruction_count": 91,
+      "first_pc": "0x79320",
+      "last_pc": "0x793D4",
+      "all_bytes_match_rom": true,
+      "window_sha256": "f9fbf8fe742c5222a227bd8a815071c107952d686649fc1903cf9ed02777174d"
+    },
+    "sub_21AC0": {
+      "instruction_count": 142,
+      "first_pc": "0x21AC0",
+      "last_pc": "0x21BDA",
+      "all_bytes_match_rom": true,
+      "window_sha256": "6b5e16fd188b351bc1a5da93629997210d741dd4d035fc26fa522b01408fcafb"
+    },
+    "caller_780C0": {
+      "instruction_count": 6,
+      "first_pc": "0x780B8",
+      "last_pc": "0x780C2",
+      "all_bytes_match_rom": true,
+      "window_sha256": "911b1e234655506c519ae94840a18fea0d1db66807a045ef32405f1c13ac9e3d"
+    },
+    "caller_7810E": {
+      "instruction_count": 6,
+      "first_pc": "0x78106",
+      "last_pc": "0x78110",
+      "all_bytes_match_rom": true,
+      "window_sha256": "364e91dc6fed64e57618931047768892ad80947b4e4e400d92b6defef5c5770e"
+    },
+    "caller_78180": {
+      "instruction_count": 6,
+      "first_pc": "0x78178",
+      "last_pc": "0x78182",
+      "all_bytes_match_rom": true,
+      "window_sha256": "45c993939f14d389d778a74fc49369eb5882b5938cb5dacb9ded3186957a96fd"
+    },
+    "literal_pool_78284": {
+      "instruction_count": 1,
+      "first_pc": "0x78284",
+      "last_pc": "0x78284",
+      "all_bytes_match_rom": true,
+      "window_sha256": "b96bc09170ced9d7a1c0e366e96c63bfb8a3542f6e166d13f84fa240aeb6732b"
+    }
+  },
+  "all_window_bytes_match_rom": true,
+  "caller_sites": [
+    {
+      "call_pc": "0x780C0",
+      "target_load_pc": "0x780BE",
+      "delay_slot_pc": "0x780C2",
+      "literal_pool_ea": "0x78284"
+    },
+    {
+      "call_pc": "0x7810E",
+      "target_load_pc": "0x7810C",
+      "delay_slot_pc": "0x78110",
+      "literal_pool_ea": "0x78284"
+    },
+    {
+      "call_pc": "0x78180",
+      "target_load_pc": "0x7817E",
+      "delay_slot_pc": "0x78182",
+      "literal_pool_ea": "0x78284"
+    }
+  ]
+}

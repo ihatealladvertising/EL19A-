@@ -1,0 +1,24 @@
+ID	KIND	PC	OPCODE_BYTES	SOURCE_OR_BASE	EXPRESSION_OR_OPERATION	DESTINATION	WIDTH_BITS	CONDITION_OR_ROLE	STATUS
+E01	routine_entry	0x65604-0x65608	4F 13 90 7A 40 1E	save prior GBR; word_656FE=0xB2E0	load/sign-extend base then LDC R0,GBR	GBR=FFFFB2E0	32	base for all later GBR-relative stores	PROVEN_ROM_BYTES
+E02	state_read	0x65624-0x65628	C5 01 65 0D	GBR=FFFFB2E0; disp 2	MOV.W UWORD[FFFFB2E2]; EXTU.W R0,R5	R5=S=U16[FFFFB2E2]	16	retained current state	PROVEN_ROM_BYTES
+E03	threshold_build	0x65622-0x65626	E4 64 44 08	R4=0x64	SHLL2 => 0x0190	R4=0x0190	32	threshold for target update gate	PROVEN_ROM_BYTES
+E04	threshold_first_check	0x6562A-0x6562C	35 43 89 22	R5=S; R4=0x0190	CMP/GE; BT loc_65674 if S>=0x0190	control flow	1	bypasses earlier FFFFB2E4 neighbour update	PROVEN_ROM_BYTES
+E05	threshold_target_gate	0x65676;0x656B2	35 43 8D 21	R5=S; R4=0x0190	CMP/GE; BT/S loc_656F8 if S>=0x0190	target update block	1	target stores require S<0x0190; delay slot 0x656B4 executes	PROVEN_ROM_BYTES
+E06	selector_pointer	0x65700;0x656B6	B5 FE 96 23	word_65700=FFFFB5FE	MOV.W literal; effective byte base +2	FFFFB600	8	status/selector byte base	PROVEN_ROM_BYTES
+E07	selector_test	0x656B8-0x656BC	84 62 C8 10 89 07	U8[FFFFB600]	TST #0x10; BT loc_656CE when bit4 clear	branch selector	1	bit4 set selects +2; bit4 clear selects +24	PROVEN_CONTROL_FLOW
+E08	plus2_arithmetic	0x656BE-0x656C0	75 02 60 53	R5=S	ADD #2,R5; MOV R5,R0	R0=S+2	16	selector bit4 set	PROVEN_ROM_BYTES
+E09	plus2_target_writer	0x656C2	C1 01	GBR=FFFFB2E0; displacement 2	MOV.W R0,@(2,GBR)	FFFFB2E2	16	S<0x0190 AND U8[FFFFB600].bit4==1	PROVEN_ROM_BYTES
+E10	plus2_companion_read	0x656C4	C5 20	GBR=FFFFB2E0; displacement 0x40	read UWORD FFFFB320	R0=U16[FFFFB320]	16	companion complement source	PROVEN_ROM_BYTES
+E11	plus2_companion_arithmetic	0x656C6-0x656CC	62 07 72 02 A0 14 60 27	R0=old complement	NOT; ADD #2; BRA with NOT in delay slot	R0=low16(NOT(S+2))	16	preserves companion complement invariant	PROVEN_ROM_BYTES
+E12	plus2_companion_writer	0x656F6	C1 20	GBR=FFFFB2E0; displacement 0x40	MOV.W R0,@(0x40,GBR)	FFFFB320	16	companion for +2 target update	PROVEN_ROM_BYTES
+E13	plus24_arithmetic	0x656CE-0x656DA	E6 FF 75 18 66 6D 35 66 8B 00 65 63 60 53	R5=S	ADD #0x18; clamp unsigned to 0xFFFF; MOV R5,R0	R0=min_u16(S+24,0xFFFF)	16	selector bit4 clear	PROVEN_ROM_BYTES
+E14	plus24_target_writer	0x656DC	C1 01	GBR=FFFFB2E0; displacement 2	MOV.W R0,@(2,GBR)	FFFFB2E2	16	S<0x0190 AND U8[FFFFB600].bit4==0	PROVEN_ROM_BYTES
+E15	plus24_companion_read	0x656DE	C5 20	GBR=FFFFB2E0; displacement 0x40	read UWORD FFFFB320	R0=U16[FFFFB320]	16	companion complement source	PROVEN_ROM_BYTES
+E16	plus24_companion_arithmetic	0x656E0-0x656F4	E6 0F 46 28 62 07 62 2D 72 18 22 68 8B 01 A0 01 66 27 60 63	R0=old complement; mask 0x000F0000	NOT; EXTU.W; ADD #0x18; overflow test; NOT when reachable	R0=low16(NOT(S+24))	16	overflow branch unreachable because S<0x0190	PROVEN_CONTROL_FLOW
+E17	plus24_companion_writer	0x656F6	C1 20	GBR=FFFFB2E0; displacement 0x40	MOV.W R0,@(0x40,GBR)	FFFFB320	16	companion for +24 target update	PROVEN_ROM_BYTES
+E18	static_caller	0x297D2-0x297D8	D2 39 42 0B 00 09	off_298B8=0x00065604	MOV.L pointer; JSR @R2; NOP delay slot	sub_65604	n/a	one static reference in sub_28C36; no cadence claim	PROVEN_ROM_BYTES
+E19	static_callee_pointer	0x298B8-0x298BC	00 06 56 04	ROM pointer literal	U32[0x298B8]=0x00065604	sub_65604 entry	32	pointer loaded by callsite 0x297D2	PROVEN_ROM_BYTES
+E20	byte_validation_routine	0x65604-0x656FE	250 bytes	target ROM Git blob 3c0b1a261a13801ecd703ba05f8f4e88d8bb4267	listing vs ROM byte comparison	250 checked; 0 mismatches	n/a	fresh validation	VERIFIED
+E21	byte_validation_caller	0x297D2-0x297D8	6 bytes	target ROM Git blob 3c0b1a261a13801ecd703ba05f8f4e88d8bb4267	listing vs ROM byte comparison	6 checked; 0 mismatches	n/a	fresh validation	VERIFIED
+E22	byte_validation_pointer	0x298B8-0x298BC	4 bytes	target ROM Git blob 3c0b1a261a13801ecd703ba05f8f4e88d8bb4267	listing vs ROM byte comparison	4 checked; 0 mismatches	n/a	fresh validation	VERIFIED
+E23	boundary	n/a	n/a	S producers; selector producer; sub_5D2AC	remain outside WO90046	unresolved edges	n/a	no global alias or cadence claim	OPEN_BOUNDARY

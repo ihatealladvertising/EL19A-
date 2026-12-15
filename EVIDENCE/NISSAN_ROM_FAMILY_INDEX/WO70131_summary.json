@@ -1,0 +1,21 @@
+{
+  "total_targets": 148,
+  "targets_with_exact_structural": 141,
+  "targets_strong_incomplete": 4,
+  "targets_payload_only": 0,
+  "targets_geom_conflict": 3,
+  "cfg_single_path_proven": 100,
+  "cfg_partial": 47,
+  "cfg_conflicting": 1,
+  "cfg_unresolved": 0,
+  "targets_with_matched_index_join": 100,
+  "targets_all5": 95,
+  "high_conf": 95,
+  "med_conf": 49,
+  "low_conf": 4,
+  "disp_promote": 95,
+  "disp_retain": 49,
+  "disp_hold": 4,
+  "distinct_donors": 35,
+  "crosswalk_rows": 2412
+}

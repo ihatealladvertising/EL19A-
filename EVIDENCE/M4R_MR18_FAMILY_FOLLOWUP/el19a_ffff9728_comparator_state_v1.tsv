@@ -1,0 +1,20 @@
+event	pc_or_range	source	destination	type	detail	status
+address_alias	0x09728 / FFFF9728	ROM symbol dword_9728	RAM comparator word FFFF9728	address-space distinction	ROM contains 0x02000000; ROM pointer 0x5CAA8 references 0x0972A; no identity to RAM word	verified_nonalias
+broad_fill_call	0x025066	IVECT1 immediate (E6 00) = 0	FFFF8478..FFFF983F	U32 fill	includes FFFF9728 at offset 0x12B0 (dword index 1196)	verified_writer_zero
+broad_fill_range	0x024EBC-0x024EC4	R6=0	R2 start FFFF8478 to exclusive FFFF9840	U32 loop	stores dword then R2+=4 until end	verified
+direct_reset_call	0x02506A	INT_TRAPA62	sub_24E42 -> loc_29500	call	reset path after sub_24EA8 fill	verified_order
+direct_reset_chain	0x0297DE / 0x0747D6	loc_29500 -> sub_7434C -> sub_91A4A	reset function	call	unconditional on this INT_TRAPA62 path	verified_order
+direct_reset_store	0x091A8E	R0=0	U32[FFFF9728]	U32	GBR=FFFF9710, offset +0x18	verified_writer_zero
+postreset_call	0x02506E	sub_24F42 -> loc_28C5A	returns before sub_20DCE	call	no direct FFFF9728 reference in the path; opaque callees remain possible	partial
+callback_sweep	0x0250A8	sub_20DCE	callback table	call	callback sweep starts after both zero writes	verified_order
+comparator_read	0x0917D0	U32[FFFF9728]	R0	U32	sub_915A4 under GBR=FFFF9728	verified_read
+comparator_copy	0x0917DA	R6 copied from source word	U32[FFFF976C]	U32	caller arg+0xC output pointer	verified_copy
+comparator_echo	0x0917EA	unchanged R0	U32[FFFF9728]	U32	write-back of same loaded value; not independent producer	verified_self_echo
+copy_2245C	91 static CODE jsr sites	R2 -> R1	other RAM and stack ranges	bytes	all calls enumerated; no resolved overlap with target range	bounded_negative
+copy_21FFC	0x020AAA	FFFF2CEC	FFFF2D0C	32 bytes	no overlap	verified_nonmatch
+copy_21FFC	0x020B98	FFFF180C	FFFF181C	16 bytes	no overlap	verified_nonmatch
+copy_21FFC	0x020F08	FFFF85C4	FFFF859C	40 bytes	no overlap	verified_nonmatch
+copy_21FFC	0x020F70	FFFFA34C	FFFFA324	40 bytes	no overlap	verified_nonmatch
+copy_longwords	0x020EF0	FFFF8534	FFFF84D4	96 bytes	no overlap	verified_nonmatch
+copy_22008	0x020F5A	FFFF2118	FFFF2134	28 bytes	no overlap	verified_nonmatch
+sub_24EA8_descriptor_copy	0x024F16-0x024F22	ROM 0x16CD0	FFFFB61C..FFFFBA63	1096 bytes	separate from zero fill; no overlap	verified_nonmatch

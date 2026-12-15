@@ -1,0 +1,76 @@
+PathID	SinkAddress	SinkOffset	SinkName	WriterFunction	WriterAddr	ReaderFunction	ReaderAddr	ROM_Source	ROM_Addr	ROM_Symbol	Notes
+WO90237_001	FFFF2150	0xB2E	b2e_correction	loc_704D0	0x7057A	loc_6CD6C	0x6CD6C	sub_21AC0	0x21AC0	sub_21AC0	Table lookup (×2, different bases)
+WO90237_002	FFFF2150	0xB2E	b2e_correction	loc_704D0	0x7057A	loc_6CD6C	0x6CD6C	sub_21BE4	0x21BE4	sub_21BE4	Table lookup
+WO90237_003	FFFF2150	0xB2E	b2e_correction	loc_704D0	0x7057A	loc_6CD6C	0x6CD6C	sub_230B0	0x230B0	sub_230B0	0x11FC4 reader variant
+WO90237_004	FFFF2150	0xB2E	b2e_correction	loc_704D0	0x7057A	loc_6CD6C	0x6CD6C	sub_23144	0x23144	sub_23144	Table lookup
+WO90237_005	FFFF2150	0xB2E	b2e_correction	loc_704D0	0x7057A	loc_6CD6C	0x6CD6C	dword_11744	0x11744	—	Table base
+WO90237_006	FFFF2150	0xB2E	b2e_correction	loc_704D0	0x7057A	loc_6CD6C	0x6CD6C	dword_1289C+0xA2	0x1289C+0xA2	—	Table base
+WO90237_007	FFFF2150	0xB2E	b2e_correction	loc_704D0	0x7057A	loc_6CD6C	0x6CD6C	dword_1289C+0xC2	0x1289C+0xC2	—	Table base
+WO90237_008	FFFF2150	0xB2E	b2e_correction	loc_704D0	0x7057A	loc_6CD6C	0x6CD6C	dword_1289C+0xE2	0x1289C+0xE2	—	Table base
+WO90237_009	FFFF2150	0xB2E	b2e_correction	loc_704D0	0x7057A	loc_6CD6C	0x6CD6C	dword_12A40+0xCE	0x12A40+0xCE	—	Table base
+WO90237_010	FFFF2150	0xB2E	b2e_correction	loc_704D0	0x7057A	loc_6CD6C	0x6CD6C	byte_FFFF3454+0x1C	0xFFFF3454+0x1C	—	Clamp threshold
+WO90237_011	FFFF2150	0xB2E	b2e_correction	loc_704D0	0x7057A	loc_6CD6C	0x6CD6C	byte_FFFF3454	0xFFFF3454	—	Config table
+WO90237_012	FFFF2150	0xB2E	b2e_correction	loc_704D0	0x7057A	loc_6CD6C	0x6CD6C	byte_FFFF859C+0xA	0xFFFF859C+0xA	—	Flag byte
+WO90237_013	FFFF2150	0xB2E	b2e_correction	loc_704D0	0x7057A	loc_6CD6C	0x6CD6C	FFFF1054+0x53C	0xFFFF1054+0x53C	—	Table base (dword_8404+1)
+WO90237_014	FFFF2150	0xB2E	b2e_correction	loc_704D0	0x7057A	loc_6CD6C	0x6CD6C	FFFF1054+0x53A	0xFFFF1054+0x53A	—	Table base (dword_9522)
+WO90237_015	FFFF2150	0xB2E	b2e_correction	loc_704D0	0x7057A	loc_8B8A4	0x8B8A4	—	—	—	Consumer: combines with +0x30E
+WO90237_016	FFFF2150	0xA2C	a2c_input	(external)	—	loc_6CD6C	0x6CD6C	—	—	—	Input to staging (producer unresolved)
+WO90237_017	FFFF3454	0x1C	clamp_1C	(external)	—	loc_704D0	0x7057A	—	—	—	Clamp threshold (shared)
+WO90237_018	FFFF3454	0x1C	clamp_1C	(external)	—	loc_6CD6C	0x6CD6C	—	—	—	Clamp threshold (shared)
+WO90237_019	FFFF1054	0xA2A	a2a_input	(external)	—	loc_6CD6C	0x6CD6C	—	—	—	Input to staging (producer unresolved)
+WO90237_020	FFFF1054	0x738	std_corr_738	loc_6CD6C	0x6CD6C	Function_8DA92	0x8DAD6	—	—	—	Consumer: reads at 0x8DAD6
+WO90237_021	FFFF1054	0x738	std_corr_738	loc_6CD6C	0x6CD6C	Function_8DA92	0x8DB04	—	—	—	Consumer: reads at 0x8DB04
+WO90237_022	FFFF1054	0x738	std_corr_738	loc_6CD6C	0x6CD6C	Function_8DA92	0x8DB4C	—	—	—	Consumer: reads at 0x8DB4C (main)
+WO90237_023	FFFF1054	0x738	std_corr_738	loc_6CD6C	0x6CD6C	Function_8DA92	0x8DB7A	—	—	—	Consumer: reads at 0x8DB7A
+WO90237_024	FFFF1054	0x738	std_corr_738	loc_6CD6C	0x6CD6C	Function_8FF18	0x8FF10	—	—	—	Consumer: initialization copy
+WO90237_025	FFFF1054	0x70C	std_corr_70C	loc_6CD6C	0x6CD6C	Function_9A352	0x9A3FC	—	—	—	Consumer: byte clamp index
+WO90237_026	FFFF2150	0x30E	plus_30E	sub_703A8	0x703A8	loc_8B8A4	0x8B8A4	sub_22D30	0x22D30	sub_22D30	Table lookup
+WO90237_027	FFFF2150	0x30E	plus_30E	sub_703A8	0x703A8	loc_8B8A4	0x8B8A4	sub_22F54	0x22F54	sub_22F54	Table lookup
+WO90237_028	FFFF2150	0x30E	plus_30E	sub_703A8	0x703A8	loc_8B8A4	0x8B8A4	sub_21BE4	0x21BE4	sub_21BE4	Table lookup
+WO90237_029	FFFF2150	0x30E	plus_30E	sub_703A8	0x703A8	loc_8B8A4	0x8B8A4	dword_B9C0+0x196	0xB9C0+0x196	—	Table base
+WO90237_030	FFFF2150	0x30E	plus_30E	sub_703A8	0x703A8	loc_8B8A4	0x8B8A4	word_F8F2	0xF8F2	—	Table base
+WO90237_031	FFFF2150	0x30E	plus_30E	sub_703A8	0x703A8	loc_8B8A4	0x8B8A4	word_F912	0xF912	—	Table base
+WO90237_032	FFFF2150	0x30E	plus_30E	sub_703A8	0x703A8	loc_8B8A4	0x8B8A4	byte_FFFF3454+0xA	0xFFFF3454+0xA	—	Flag word
+WO90237_033	FFFF2150	0x30E	plus_30E	sub_703A8	0x703A8	loc_8B8A4	0x8B8A4	byte_FFFF3454	0xFFFF3454	—	Config byte (bit 2)
+WO90237_034	FFFF2150	0x30E	plus_30E	sub_703A8	0x703A8	loc_8B8A4	0x8B8A4	byte_FFFF84D4+0x16	0xFFFF84D4+0x16	—	Flag word
+WO90237_035	FFFF2150	0x2C8	plus_2C8	loc_8B8A4	0x8B8A4	—	—	sub_22494	0x22494	sub_22494	Subtraction (B2E - 30E)
+WO90237_036	FFFF2150	0x2C8	plus_2C8	loc_8B8A4	0x8B8A4	—	—	sub_71F74	0x71F74	sub_71F74	Event 0x58 dispatch
+WO90237_037	FFFF2150	0x2C8	plus_2C8	loc_8B8A4	0x8B8A4	—	—	byte_FFFF3628+0x5	0xFFFF3628+0x5	—	Gate flag bit 2
+WO90237_038	FFFF2150	0x2C8	plus_2C8	loc_8B8A4	0x8B8A4	—	—	byte_12844+0x22	0x12844+0x22	—	Gate flag bit 0x20
+WO90237_039	FFFF2150	0x2C8	plus_2C8	loc_8B8A4	0x8B8A4	—	—	byte_FFFF860B	0xFFFF860B	—	Gate flag bit 0x20
+WO90237_040	FFFF2150	0x2C8	plus_2C8	loc_8B8A4	0x8B8A4	—	—	byte_FFFF3614	0xFFFF3614	—	Gate flag bit 0x40
+WO90237_041	Event	0x58	event_58	sub_71F74	0x71F74	—	—	sub_802BE	0x802BE	sub_802BE	Helper
+WO90237_042	Event	0x58	event_58	sub_71F74	0x71F74	—	—	sub_227E4	0x227E4	sub_227E4	Helper
+WO90237_043	Event	0x58	event_58	sub_71F74	0x71F74	—	—	sub_2272E	0x2272E	sub_2272E	Helper
+WO90237_044	Event	0x58	event_58	sub_71F74	0x71F74	—	—	dword_13780	0x13780	—	Table base
+WO90237_045	Event	0x58	event_58	sub_71F74	0x71F74	—	—	byte_FFFF34C1	0xFFFF34C1	—	Config
+WO90237_046	Event	0x58	event_58	sub_71F74	0x71F74	—	—	unk_FFFF38DF	0xFFFF38DF	—	GBR base
+WO90237_047	FFFF2150	0xB38	b38_candidate	(external)	—	loc_704D0	0x7057A	—	—	—	Candidate (WO90238 scope)
+WO90237_048	FFFF2150	0xB2C	b2c_candidate	(external)	—	loc_704D0	0x7057A	—	—	—	Candidate
+WO90237_049	FFFF2150	0xB3C	b3c_candidate	(external)	—	loc_704D0	0x7057A	—	—	—	Candidate (WO90238 scope)
+WO90237_050	FFFF2150	0xB2A	b2a_candidate	(external)	—	loc_704D0	0x7057A	—	—	—	Candidate
+WO90237_051	FFFF2150	0xB32	b32_candidate	(external)	—	loc_704D0	0x7057A	—	—	—	Candidate
+WO90237_052	FFFF2150	0xB30	b30_candidate	(external)	—	loc_704D0	0x7057A	—	—	—	Candidate
+WO90237_053	GBR	0xE8	gbr_E8	Function_8DA92	0x8DA92	—	—	FFFF1054+0x738	0xFFFF1054+0x738	—	Terminal: internal state
+WO90237_054	GBR	0x120	gbr_120	Function_8DA92	0x8DA92	—	—	FFFF1054+0x738	0xFFFF1054+0x738	—	Terminal: internal state
+WO90237_055	GBR	0x122	gbr_122	Function_8DA92	0x8DA92	—	—	FFFF1054+0x738	0xFFFF1054+0x738	—	Terminal: internal state
+WO90237_056	GBR	0x124	gbr_124	Function_8DA92	0x8DA92	—	—	FFFF1054+0x738	0xFFFF1054+0x738	—	Terminal: internal state
+WO90237_057	GBR	0x126	gbr_126	Function_8DA92	0x8DA92	—	—	FFFF1054+0x738	0xFFFF1054+0x738	—	Terminal: internal state
+WO90237_058	GBR	0x364	gbr_364	Function_8DA92	0x8DA92	—	—	FFFF1054+0x738	0xFFFF1054+0x738	—	Terminal: internal state
+WO90237_059	GBR	0x368	gbr_368	Function_8DA92	0x8DA92	—	—	FFFF1054+0x738	0xFFFF1054+0x738	—	Terminal: internal state
+WO90237_060	GBR	0x36C	gbr_36C	Function_8DA92	0x8DA92	—	—	FFFF1054+0x738	0xFFFF1054+0x738	—	Terminal: internal state
+WO90237_061	GBR	0x374	gbr_374	Function_8DA92	0x8DA92	—	—	FFFF1054+0x738	0xFFFF1054+0x738	—	Terminal: internal state
+WO90237_062	GBR	0x11C	gbr_11C	Function_8FF18	0x8FF18	—	—	FFFF1054+0x738	0xFFFF1054+0x738	—	Terminal: internal state
+WO90237_063	GBR	0x11E	gbr_11E	Function_8FF18	0x8FF18	—	—	FFFF1054+0x738	0xFFFF1054+0x738	—	Terminal: internal state
+WO90237_064	GBR	0x118	gbr_118	Function_8FF18	0x8FF18	—	—	FFFF1054+0x738	0xFFFF1054+0x738	—	Terminal: internal state
+WO90237_065	GBR	0x11A	gbr_11A	Function_8FF18	0x8FF18	—	—	FFFF1054+0x738	0xFFFF1054+0x738	—	Terminal: internal state
+WO90237_066	GBR	0x114	gbr_114	Function_8FF18	0x8FF18	—	—	FFFF1054+0x738	0xFFFF1054+0x738	—	Terminal: internal state
+WO90237_067	GBR	0x116	gbr_116	Function_8FF18	0x8FF18	—	—	FFFF1054+0x738	0xFFFF1054+0x738	—	Terminal: internal state
+WO90237_068	GBR	0x110	gbr_110	Function_8FF18	0x8FF18	—	—	FFFF1054+0x738	0xFFFF1054+0x738	—	Terminal: internal state
+WO90237_069	GBR	0x112	gbr_112	Function_8FF18	0x8FF18	—	—	FFFF1054+0x738	0xFFFF1054+0x738	—	Terminal: internal state
+WO90237_070	GBR	0x10C	gbr_10C	Function_8FF18	0x8FF18	—	—	FFFF1054+0x738	0xFFFF1054+0x738	—	Terminal: internal state
+WO90237_071	GBR	0x10E	gbr_10E	Function_8FF18	0x8FF18	—	—	FFFF1054+0x738	0xFFFF1054+0x738	—	Terminal: internal state
+WO90237_072	GBR	0x108	gbr_108	Function_8FF18	0x8FF18	—	—	FFFF1054+0x738	0xFFFF1054+0x738	—	Terminal: internal state
+WO90237_073	GBR	0x10A	gbr_10A	Function_8FF18	0x8FF18	—	—	FFFF1054+0x738	0xFFFF1054+0x738	—	Terminal: internal state
+WO90237_074	FFFF2150	0x534	table_534	Function_9A352	0x9A3FC	—	—	FFFF1054+0x70C	0xFFFF1054+0x70C	—	Terminal: byte clamp
+WO90237_075	FFFF2150	0x535	table_535	Function_9A352	0x9A3FC	—	—	FFFF1054+0x70C	0xFFFF1054+0x70C	—	Terminal: byte clamp

@@ -1,0 +1,2 @@
+wo	root	rom_addr	rom_bytes	read_pc	instruction	pointer_literal	function	stores_or_sinks	classification	notes
+WO90146	0X083A4	0x000083A4	01	0x0007BAD2	mov.b @r5,r2 (extu.b)	off_7BBA0@0x0007BBA0=0x000083A4	loc_7BAC4 (called via loc_70C3C/0x70C44)	FFFF33C2(clear/++),FFFF33C4(clear/++),FFFF33C6(clear/++),FFFF3611(bit3/bit5 set),FFFF3612(bit5 set)	raw_u8_scalar_multiplier_unproven_meaning	Threshold = 200*U8[0x083A4] vs U16[FFFF33C2]; early exit if U8[0x1284A] bit7 set. No lookup helper. Resolver row consistent (proof=false).

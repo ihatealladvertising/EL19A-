@@ -1,0 +1,2560 @@
+{
+  "schema": "repository-rom-and-support-asset-inventory-v1",
+  "repository": "ihatealladvertising/EL19A-",
+  "branch": "main",
+  "audited_commit": "fb6efaa478d514e8c73a1d09bcee75036681c89e",
+  "tree_sha": "fc497630c0aca61bd22d1324e82091445fb39554",
+  "tree_truncated": false,
+  "asset_file_count": 293,
+  "total_asset_bytes": 312211654,
+  "counts_by_extension": {
+    "xml": 27,
+    "bin": 38,
+    "dat": 31,
+    "hex": 8,
+    "a2l": 11,
+    "lst": 2,
+    "zip": 149,
+    "osirisrom": 4,
+    "ols": 8,
+    "s19": 15
+  },
+  "counts_by_top_level_path": {
+    "CALIBRATIONS": 9,
+    "EVIDENCE": 263,
+    "Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols": 1,
+    "p_659_r19e1.a2l": 1,
+    "public": 3,
+    "side": 1,
+    "tests": 14,
+    "VERSA f501.bin": 1
+  },
+  "unique_git_blob_objects": 265,
+  "duplicate_blob_group_count": 21,
+  "paths_in_duplicate_groups": 49,
+  "redundant_duplicate_path_copies": 28,
+  "duplicate_groups": [
+    {
+      "git_blob_sha": "cd84845a8c8faab360cdd5ea84e8e5a9d43345db",
+      "path_count": 2,
+      "paths": [
+        "CALIBRATIONS/EL19A_1.0.xml",
+        "CALIBRATIONS/EL19A_1.1.xml"
+      ]
+    },
+    {
+      "git_blob_sha": "31ebc3523acb0092ac165522ed69b10677940dd2",
+      "path_count": 2,
+      "paths": [
+        "CALIBRATIONS/f501_ETC.xml",
+        "side/f501_ETC.xml"
+      ]
+    },
+    {
+      "git_blob_sha": "db81a94ee93efe2331c0ac5be02d5f8f89ee4b0d",
+      "path_count": 2,
+      "paths": [
+        "EVIDENCE/64810223F121200000.hex",
+        "EVIDENCE/side project/64810223F121200000.hex"
+      ]
+    },
+    {
+      "git_blob_sha": "017f82c337667ead4780eb24316eae5420d88d54",
+      "path_count": 2,
+      "paths": [
+        "EVIDENCE/64811000p2_m.a2l",
+        "EVIDENCE/side project/64811000p2_m.a2l"
+      ]
+    },
+    {
+      "git_blob_sha": "adfa8e74939596807a53894f5874f87fe8435ed7",
+      "path_count": 2,
+      "paths": [
+        "EVIDENCE/CF48D.xml",
+        "public/assets/aistudio/CF48D_7797437d.xml"
+      ]
+    },
+    {
+      "git_blob_sha": "b489343cc3243bfd75473c02c6dda02baffa908d",
+      "path_count": 2,
+      "paths": [
+        "EVIDENCE/EM43A Back To Stock.OsirisROM",
+        "EVIDENCE/osiris/EM43A Back To Stock.OsirisROM"
+      ]
+    },
+    {
+      "git_blob_sha": "bda7012c88c7e01f51e300762ba0fbb64c8f640a",
+      "path_count": 2,
+      "paths": [
+        "EVIDENCE/EM43A.OsirisROM",
+        "EVIDENCE/osiris/EM43A.OsirisROM"
+      ]
+    },
+    {
+      "git_blob_sha": "557697f122cc4171d6bf428286fb64208f600f17",
+      "path_count": 2,
+      "paths": [
+        "EVIDENCE/EM43A.bin",
+        "EVIDENCE/osiris/EM43A Back To Stock.OsirisROM.romdata.bin"
+      ]
+    },
+    {
+      "git_blob_sha": "bdfe0234412aef0448978fbf6f6e447847e6d5fd",
+      "path_count": 3,
+      "paths": [
+        "EVIDENCE/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols",
+        "EVIDENCE/renault new/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols",
+        "Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols"
+      ]
+    },
+    {
+      "git_blob_sha": "ba9d1637676021f661b5ed6ef6581d354509ec10",
+      "path_count": 3,
+      "paths": [
+        "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19",
+        "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19",
+        "EVIDENCE/side project/9APCTDEM06.s19"
+      ]
+    },
+    {
+      "git_blob_sha": "b309cb81be976a48230da55853e024585408854b",
+      "path_count": 3,
+      "paths": [
+        "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM07.s19",
+        "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM07.s19",
+        "EVIDENCE/side project/9APCTDEM07.s19"
+      ]
+    },
+    {
+      "git_blob_sha": "ad959246c3248937c9ca42923f01e45f4b05e585",
+      "path_count": 3,
+      "paths": [
+        "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM08.s19",
+        "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM08.s19",
+        "EVIDENCE/side project/9APCTDEM08.s19"
+      ]
+    },
+    {
+      "git_blob_sha": "b99e142f781c9e6d7982a439609172a069a9a2d8",
+      "path_count": 5,
+      "paths": [
+        "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l",
+        "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l",
+        "EVIDENCE/RFCC_2XHK19BDF1.a2l",
+        "EVIDENCE/renault new/RFCC_2XHK19BDF1.a2l",
+        "EVIDENCE/side project/RFCC_2XHK19BDF1.a2l"
+      ]
+    },
+    {
+      "git_blob_sha": "ce0ac07bc56a4cf8ed8699b38ca03d5e6377a25a",
+      "path_count": 2,
+      "paths": [
+        "EVIDENCE/NissanDefinitions-master.zip",
+        "EVIDENCE/side project/NissanDefinitions-master.zip"
+      ]
+    },
+    {
+      "git_blob_sha": "4b2340cdc4070ef7e7532e673c8d0f431e5dce87",
+      "path_count": 2,
+      "paths": [
+        "EVIDENCE/NissanDefs-master(1).zip",
+        "EVIDENCE/side project/NissanDefs-master(1).zip"
+      ]
+    },
+    {
+      "git_blob_sha": "f4b006b0b6169a4caf92257e47f2ebc6e9a1c20b",
+      "path_count": 2,
+      "paths": [
+        "EVIDENCE/NissanDefs-master.zip",
+        "EVIDENCE/side project/NissanDefs-master.zip"
+      ]
+    },
+    {
+      "git_blob_sha": "a9e589cf49e0fb36956d4fef6b6444b460bee08b",
+      "path_count": 2,
+      "paths": [
+        "EVIDENCE/renault new/p_659_r19e1.a2l",
+        "p_659_r19e1.a2l"
+      ]
+    },
+    {
+      "git_blob_sha": "9c3f04465781855d0cc005423ce3508d6947a542",
+      "path_count": 2,
+      "paths": [
+        "EVIDENCE/rr roms/1CC02A-20180728-160303.bin(1).zip",
+        "EVIDENCE/rr roms/1CC02A-20180728-160303.bin.zip"
+      ]
+    },
+    {
+      "git_blob_sha": "a0e7e442d3d65947cf71db38671344a704fff105",
+      "path_count": 2,
+      "paths": [
+        "EVIDENCE/rr roms/2002infinitiG20SPORTstockrom(1).bin",
+        "EVIDENCE/rr roms/2002infinitiG20SPORTstockrom.bin"
+      ]
+    },
+    {
+      "git_blob_sha": "e8aa2789ca981942720bfb94e14801524979d697",
+      "path_count": 2,
+      "paths": [
+        "EVIDENCE/rr roms/6J109_RomRaider-1.xml",
+        "EVIDENCE/rr roms/6J109_RomRaider.xml"
+      ]
+    },
+    {
+      "git_blob_sha": "266fcd935a911d0e608a57446ec76ea9a1c41125",
+      "path_count": 2,
+      "paths": [
+        "EVIDENCE/rr roms/CF49A-1.xml",
+        "EVIDENCE/rr roms/CF49A.xml"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "path": "CALIBRATIONS/builds/EL19A_1.0_generated_preview.xml",
+      "extension": "xml",
+      "size_bytes": 157124,
+      "git_blob_sha": "ea08ef11627126916c83b21eba05c0c398f096cf",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "CALIBRATIONS/EL19A_1.0.xml",
+      "extension": "xml",
+      "size_bytes": 49809,
+      "git_blob_sha": "cd84845a8c8faab360cdd5ea84e8e5a9d43345db",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": "CALIBRATIONS/EL19A_1.0.xml | CALIBRATIONS/EL19A_1.1.xml"
+    },
+    {
+      "path": "CALIBRATIONS/EL19A_1.1.xml",
+      "extension": "xml",
+      "size_bytes": 49809,
+      "git_blob_sha": "cd84845a8c8faab360cdd5ea84e8e5a9d43345db",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": "CALIBRATIONS/EL19A_1.0.xml | CALIBRATIONS/EL19A_1.1.xml"
+    },
+    {
+      "path": "CALIBRATIONS/EL19A_1.2.xml",
+      "extension": "xml",
+      "size_bytes": 49920,
+      "git_blob_sha": "9190e03cf4941c7f61bc540f61100c49b3358e32",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "CALIBRATIONS/EL19A_1.3.xml",
+      "extension": "xml",
+      "size_bytes": 62358,
+      "git_blob_sha": "05bd7f1d2bad297e56d88d6554b125989e74e8f9",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "CALIBRATIONS/EL19A_best_guess_provisional_full_definition.xml",
+      "extension": "xml",
+      "size_bytes": 140079,
+      "git_blob_sha": "77b00f4ea3046050dbd791644752e5c01857b75f",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "CALIBRATIONS/EL19A_release1_conservative.xml",
+      "extension": "xml",
+      "size_bytes": 152994,
+      "git_blob_sha": "d4b7f4568bcabe23aea49e3b0f7676ac6612d275",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "CALIBRATIONS/EL19A_WO65325_provisional_tiered_v1.xml",
+      "extension": "xml",
+      "size_bytes": 32597,
+      "git_blob_sha": "819e02b3f1b5155723f08b3cf79cacfdd6348ef7",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "CALIBRATIONS/f501_ETC.xml",
+      "extension": "xml",
+      "size_bytes": 8199,
+      "git_blob_sha": "31ebc3523acb0092ac165522ed69b10677940dd2",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": "CALIBRATIONS/f501_ETC.xml | side/f501_ETC.xml"
+    },
+    {
+      "path": "EVIDENCE/23710-8W83B-08-C11-MR18DE-AT.bin",
+      "extension": "bin",
+      "size_bytes": 1048576,
+      "git_blob_sha": "0390faa5996d1f598ade0a0155c3f8809e5acdd7",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/23710-EE310-07-C11-MR18DE-MT.bin",
+      "extension": "bin",
+      "size_bytes": 524288,
+      "git_blob_sha": "07b4b22db12339fe392cf3fb3d5f0480ab9df303",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/23710-EL13A-08-C11-MR18DE-CVT.bin",
+      "extension": "bin",
+      "size_bytes": 1048576,
+      "git_blob_sha": "279766b72a73dfdc6623f50de7da584aede6ff7c",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/237103ZM1E.dat",
+      "extension": "dat",
+      "size_bytes": 2236861,
+      "git_blob_sha": "22f5638ed234e5e16de67b25cf0c8880b2f317d2",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/237103ZM2E.dat",
+      "extension": "dat",
+      "size_bytes": 2236861,
+      "git_blob_sha": "ac4de6782be478affc0d9fa7f2eee5546c7754a8",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/237103ZM3A.dat",
+      "extension": "dat",
+      "size_bytes": 2236861,
+      "git_blob_sha": "0f903618947c5e86496d46c41d9162e4cd8c68ae",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/237103ZM4A.dat",
+      "extension": "dat",
+      "size_bytes": 2236861,
+      "git_blob_sha": "7e1b79bc58371dbc03886e768a1af9b171384fdc",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/237108W94B.dat",
+      "extension": "dat",
+      "size_bytes": 540947,
+      "git_blob_sha": "5edd6952721340dd97474b9dff11d30c62515f5d",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/237108W95B.dat",
+      "extension": "dat",
+      "size_bytes": 540947,
+      "git_blob_sha": "d079b118b6c95617cfcb16ee813886fa11c1664f",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/23710EL58B.dat",
+      "extension": "dat",
+      "size_bytes": 540947,
+      "git_blob_sha": "79bc1362b0e3c0ebb8bc58311d626f1149ee0bce",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/23710EL59B.dat",
+      "extension": "dat",
+      "size_bytes": 540947,
+      "git_blob_sha": "bd4ba97ca54b207d932731938a7aae7492435e34",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/23710EM60B.dat",
+      "extension": "dat",
+      "size_bytes": 540947,
+      "git_blob_sha": "3a3cdbbaab7914212bccedd69bcb5b6936dc9e31",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/23710EM61B.dat",
+      "extension": "dat",
+      "size_bytes": 540947,
+      "git_blob_sha": "1a6933f8429aaf3b05876a11dfb7c00b7ea702d1",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/23710EM62B.dat",
+      "extension": "dat",
+      "size_bytes": 540947,
+      "git_blob_sha": "a5740d2955740841caf773393be5fc63e10a94d3",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/23710EM63B.dat",
+      "extension": "dat",
+      "size_bytes": 540947,
+      "git_blob_sha": "f600b83420e6d000fbf579b87f8e77201577627d",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/23710EM64A.dat",
+      "extension": "dat",
+      "size_bytes": 540947,
+      "git_blob_sha": "6732268d474303a60651a2b33bcfba15cb6d6893",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/23710EM65A.dat",
+      "extension": "dat",
+      "size_bytes": 540947,
+      "git_blob_sha": "ff8a6a4cc3661451f158b4574e3b1e56df3f0923",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/23710EM66A.dat",
+      "extension": "dat",
+      "size_bytes": 540947,
+      "git_blob_sha": "cd8ca189fdbe920e4c89c481c6364b9831ea23b0",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/23710EM67A.dat",
+      "extension": "dat",
+      "size_bytes": 540947,
+      "git_blob_sha": "9ca7e89a3eadd877660241b7a8afd4c1283d41f6",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/310364EM1C.dat",
+      "extension": "dat",
+      "size_bytes": 1397629,
+      "git_blob_sha": "340e812c8ca12d2735b3c7907c61f6709665c360",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/310364EP1B.dat",
+      "extension": "dat",
+      "size_bytes": 1397629,
+      "git_blob_sha": "eb46754e2c9cc163773b8f25aa3ebda6a4b788ef",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/64810223F121200000.hex",
+      "extension": "hex",
+      "size_bytes": 2520958,
+      "git_blob_sha": "db81a94ee93efe2331c0ac5be02d5f8f89ee4b0d",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": "EVIDENCE/64810223F121200000.hex | EVIDENCE/side project/64810223F121200000.hex"
+    },
+    {
+      "path": "EVIDENCE/64811000p2_m.a2l",
+      "extension": "a2l",
+      "size_bytes": 5513192,
+      "git_blob_sha": "017f82c337667ead4780eb24316eae5420d88d54",
+      "role": "A2L reference",
+      "duplicate_blob_paths": "EVIDENCE/64811000p2_m.a2l | EVIDENCE/side project/64811000p2_m.a2l"
+    },
+    {
+      "path": "EVIDENCE/8201032726.dat",
+      "extension": "dat",
+      "size_bytes": 223798,
+      "git_blob_sha": "2f4dcabc4cb3bb9c5d48e76ff6e70749c6685c34",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/CF48D.bin",
+      "extension": "bin",
+      "size_bytes": 1048576,
+      "git_blob_sha": "8f6a3e3753fc9e2063823d8e306713bf2b2824f4",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/CF48D.bin.lst",
+      "extension": "lst",
+      "size_bytes": 23750632,
+      "git_blob_sha": "40672084a4d235306c287179cde440b792415715",
+      "role": "disassembly/listing reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/CF48D.xml",
+      "extension": "xml",
+      "size_bytes": 17805,
+      "git_blob_sha": "adfa8e74939596807a53894f5874f87fe8435ed7",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": "EVIDENCE/CF48D.xml | public/assets/aistudio/CF48D_7797437d.xml"
+    },
+    {
+      "path": "EVIDENCE/D9_BR60B.dat",
+      "extension": "dat",
+      "size_bytes": 540349,
+      "git_blob_sha": "41d609d99fb779a50727b643b1e0e0a76d902e53",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/D9_BR61B.dat",
+      "extension": "dat",
+      "size_bytes": 540349,
+      "git_blob_sha": "0d4f7f19b665fb62b117eb1750318ea3ddce8c13",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/D9_JD08B.dat",
+      "extension": "dat",
+      "size_bytes": 540349,
+      "git_blob_sha": "da1516a4b945fd0c1c3bec302f17c4d108bc8409",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/D9_JD09C.dat",
+      "extension": "dat",
+      "size_bytes": 540349,
+      "git_blob_sha": "a63fcbb2c378ca10bebbfb4f643cba88b77d2320",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/e1bc11b.dat",
+      "extension": "dat",
+      "size_bytes": 485548,
+      "git_blob_sha": "57278b292212001fe899038fccac100e19035ca1",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/e1bc12b.dat",
+      "extension": "dat",
+      "size_bytes": 645526,
+      "git_blob_sha": "7cf6cd75e5fcdad583d2fdfa6939ebc9d50b55b6",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/E1BR20E.dat",
+      "extension": "dat",
+      "size_bytes": 645965,
+      "git_blob_sha": "8d6a61676412732bb429981f56120f061c7f89dd",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/E1BR50E.dat",
+      "extension": "dat",
+      "size_bytes": 645965,
+      "git_blob_sha": "4c557425acf0f7f3ec529dca1e8ea90fdbabcf41",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/E1BT40A.dat",
+      "extension": "dat",
+      "size_bytes": 645965,
+      "git_blob_sha": "a413f6a32aaa79f67b4406771773052d4a4643fe",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/E1JD81D.dat",
+      "extension": "dat",
+      "size_bytes": 645965,
+      "git_blob_sha": "f79cd2d73060ab1679ba65176dd9ac57fb17e4f5",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/EL19A_Complete_Disassembly_ANNOTATED_V3_NEXT6_14_GBR_BASE_RESOLVED.zip",
+      "extension": "zip",
+      "size_bytes": 3037145,
+      "git_blob_sha": "d07ae7727a23b6781cfcae7babcbd448f8429d20",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/EL19A_ETC_Dashpot_Limiters_fragment-2.xml",
+      "extension": "xml",
+      "size_bytes": 5245,
+      "git_blob_sha": "9365125b1fc368fbc2d28979bb407c97778dd5c3",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/EL19A_scalars_A2L_aligned_fragment.xml",
+      "extension": "xml",
+      "size_bytes": 605833,
+      "git_blob_sha": "c200a2c5c2caf461250749666f8cc75482bf4308",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/EL19A_scalars_A2L_aligned_v2_fragment.xml",
+      "extension": "xml",
+      "size_bytes": 354933,
+      "git_blob_sha": "0470fdf4aa7be2022843c345013c9a84918d185f",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/EL19A_XML_PREVIEW/EL19A_1D_preview.xml",
+      "extension": "xml",
+      "size_bytes": 1281,
+      "git_blob_sha": "c17a6c3644964c427cfa0a2f6ca1d1b722096b9f",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/EM43A Back To Stock.OsirisROM",
+      "extension": "osirisrom",
+      "size_bytes": 1048838,
+      "git_blob_sha": "b489343cc3243bfd75473c02c6dda02baffa908d",
+      "role": "OsirisROM container",
+      "duplicate_blob_paths": "EVIDENCE/EM43A Back To Stock.OsirisROM | EVIDENCE/osiris/EM43A Back To Stock.OsirisROM"
+    },
+    {
+      "path": "EVIDENCE/EM43A.bin",
+      "extension": "bin",
+      "size_bytes": 1048576,
+      "git_blob_sha": "557697f122cc4171d6bf428286fb64208f600f17",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": "EVIDENCE/EM43A.bin | EVIDENCE/osiris/EM43A Back To Stock.OsirisROM.romdata.bin"
+    },
+    {
+      "path": "EVIDENCE/EM43A.OsirisROM",
+      "extension": "osirisrom",
+      "size_bytes": 1049801,
+      "git_blob_sha": "bda7012c88c7e01f51e300762ba0fbb64c8f640a",
+      "role": "OsirisROM container",
+      "duplicate_blob_paths": "EVIDENCE/EM43A.OsirisROM | EVIDENCE/osiris/EM43A.OsirisROM"
+    },
+    {
+      "path": "EVIDENCE/mr18bin.zip",
+      "extension": "zip",
+      "size_bytes": 3964411,
+      "git_blob_sha": "b027e2d36b5307d269539e0a9917d50b3a36bbcd",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols",
+      "extension": "ols",
+      "size_bytes": 1164171,
+      "git_blob_sha": "bdfe0234412aef0448978fbf6f6e447847e6d5fd",
+      "role": "OLS project/reference",
+      "duplicate_blob_paths": "EVIDENCE/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols | EVIDENCE/renault new/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols | Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols"
+    },
+    {
+      "path": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19",
+      "extension": "s19",
+      "size_bytes": 3006464,
+      "git_blob_sha": "ba9d1637676021f661b5ed6ef6581d354509ec10",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19 | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19 | EVIDENCE/side project/9APCTDEM06.s19"
+    },
+    {
+      "path": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM07.s19",
+      "extension": "s19",
+      "size_bytes": 3006464,
+      "git_blob_sha": "b309cb81be976a48230da55853e024585408854b",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM07.s19 | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM07.s19 | EVIDENCE/side project/9APCTDEM07.s19"
+    },
+    {
+      "path": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM08.s19",
+      "extension": "s19",
+      "size_bytes": 3006464,
+      "git_blob_sha": "ad959246c3248937c9ca42923f01e45f4b05e585",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM08.s19 | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM08.s19 | EVIDENCE/side project/9APCTDEM08.s19"
+    },
+    {
+      "path": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19",
+      "extension": "s19",
+      "size_bytes": 3006464,
+      "git_blob_sha": "ba9d1637676021f661b5ed6ef6581d354509ec10",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19 | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19 | EVIDENCE/side project/9APCTDEM06.s19"
+    },
+    {
+      "path": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM07.s19",
+      "extension": "s19",
+      "size_bytes": 3006464,
+      "git_blob_sha": "b309cb81be976a48230da55853e024585408854b",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM07.s19 | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM07.s19 | EVIDENCE/side project/9APCTDEM07.s19"
+    },
+    {
+      "path": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM08.s19",
+      "extension": "s19",
+      "size_bytes": 3006464,
+      "git_blob_sha": "ad959246c3248937c9ca42923f01e45f4b05e585",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM08.s19 | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM08.s19 | EVIDENCE/side project/9APCTDEM08.s19"
+    },
+    {
+      "path": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l",
+      "extension": "a2l",
+      "size_bytes": 3762808,
+      "git_blob_sha": "b99e142f781c9e6d7982a439609172a069a9a2d8",
+      "role": "A2L reference",
+      "duplicate_blob_paths": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l | EVIDENCE/RFCC_2XHK19BDF1.a2l | EVIDENCE/renault new/RFCC_2XHK19BDF1.a2l | EVIDENCE/side project/RFCC_2XHK19BDF1.a2l"
+    },
+    {
+      "path": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l",
+      "extension": "a2l",
+      "size_bytes": 3762808,
+      "git_blob_sha": "b99e142f781c9e6d7982a439609172a069a9a2d8",
+      "role": "A2L reference",
+      "duplicate_blob_paths": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l | EVIDENCE/RFCC_2XHK19BDF1.a2l | EVIDENCE/renault new/RFCC_2XHK19BDF1.a2l | EVIDENCE/side project/RFCC_2XHK19BDF1.a2l"
+    },
+    {
+      "path": "EVIDENCE/Nissan Tiida_C12W_3DD9A_705828N.bin",
+      "extension": "bin",
+      "size_bytes": 1048576,
+      "git_blob_sha": "bbfa0b68d7646f9cf81b252f53101fe6d494cf61",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/Nissan Tiida_C12W_3DD9A_705828N.zip",
+      "extension": "zip",
+      "size_bytes": 643388,
+      "git_blob_sha": "d045585ebab3c2a10705e1c30c3ad1bd66e79477",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip",
+      "extension": "zip",
+      "size_bytes": 643447,
+      "git_blob_sha": "733fb8147c17a735b295e6287d62e3049c7363bc",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/NissanDefinitions-master.zip",
+      "extension": "zip",
+      "size_bytes": 196965,
+      "git_blob_sha": "ce0ac07bc56a4cf8ed8699b38ca03d5e6377a25a",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": "EVIDENCE/NissanDefinitions-master.zip | EVIDENCE/side project/NissanDefinitions-master.zip"
+    },
+    {
+      "path": "EVIDENCE/NissanDefs-master.zip",
+      "extension": "zip",
+      "size_bytes": 36737,
+      "git_blob_sha": "f4b006b0b6169a4caf92257e47f2ebc6e9a1c20b",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": "EVIDENCE/NissanDefs-master.zip | EVIDENCE/side project/NissanDefs-master.zip"
+    },
+    {
+      "path": "EVIDENCE/NissanDefs-master(1).zip",
+      "extension": "zip",
+      "size_bytes": 90292,
+      "git_blob_sha": "4b2340cdc4070ef7e7532e673c8d0f431e5dce87",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": "EVIDENCE/NissanDefs-master(1).zip | EVIDENCE/side project/NissanDefs-master(1).zip"
+    },
+    {
+      "path": "EVIDENCE/osiris/EM43A Back To Stock.OsirisROM",
+      "extension": "osirisrom",
+      "size_bytes": 1048838,
+      "git_blob_sha": "b489343cc3243bfd75473c02c6dda02baffa908d",
+      "role": "OsirisROM container",
+      "duplicate_blob_paths": "EVIDENCE/EM43A Back To Stock.OsirisROM | EVIDENCE/osiris/EM43A Back To Stock.OsirisROM"
+    },
+    {
+      "path": "EVIDENCE/osiris/EM43A Back To Stock.OsirisROM.romdata.bin",
+      "extension": "bin",
+      "size_bytes": 1048576,
+      "git_blob_sha": "557697f122cc4171d6bf428286fb64208f600f17",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": "EVIDENCE/EM43A.bin | EVIDENCE/osiris/EM43A Back To Stock.OsirisROM.romdata.bin"
+    },
+    {
+      "path": "EVIDENCE/osiris/EM43A.OsirisROM",
+      "extension": "osirisrom",
+      "size_bytes": 1049801,
+      "git_blob_sha": "bda7012c88c7e01f51e300762ba0fbb64c8f640a",
+      "role": "OsirisROM container",
+      "duplicate_blob_paths": "EVIDENCE/EM43A.OsirisROM | EVIDENCE/osiris/EM43A.OsirisROM"
+    },
+    {
+      "path": "EVIDENCE/osiris/EM43A.OsirisROM.romdata.bin",
+      "extension": "bin",
+      "size_bytes": 1048576,
+      "git_blob_sha": "75051a0fa45645724556e20c3447e4fca1b65720",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/osiris/UPREV_EM43A_patch_review_package.zip",
+      "extension": "zip",
+      "size_bytes": 20268,
+      "git_blob_sha": "c59af22f6af8d7287d6f0cb77562b557540fb8c4",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/r4r42r24r2.bin",
+      "extension": "bin",
+      "size_bytes": 524288,
+      "git_blob_sha": "e5be9a0f5a286776f0803da27c2595ac7cad4ae8",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/Renault 3.5 V6 SH7058 4.09.ols.zip",
+      "extension": "zip",
+      "size_bytes": 1188253,
+      "git_blob_sha": "750d85868fc92e37e17b8fabccdc29d9171a9369",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/renault new/m4r.zip",
+      "extension": "zip",
+      "size_bytes": 2240441,
+      "git_blob_sha": "c5f4d9adcec431c29ed55bf3c6a6f49d512e223d",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/renault new/m4r/D9A0201653_DOSMOT.hex",
+      "extension": "hex",
+      "size_bytes": 298192,
+      "git_blob_sha": "6af5dbaa0a817328cc4d0551e1a97417ea8c3b65",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/renault new/m4r/D9A0201653_DOSMOT.S19",
+      "extension": "s19",
+      "size_bytes": 309806,
+      "git_blob_sha": "682c420bb87c3038799be2910cf43fdeeab957e7",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_2.hex",
+      "extension": "hex",
+      "size_bytes": 298192,
+      "git_blob_sha": "5877899e0446107fa7bae1a4837bb5ab4ea72ec0",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_2.S19",
+      "extension": "s19",
+      "size_bytes": 309806,
+      "git_blob_sha": "7ec066fe4670b161f7bc79170386dc4d9543c817",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_BMS_carti_RR.hex",
+      "extension": "hex",
+      "size_bytes": 298192,
+      "git_blob_sha": "dd9fa2593b0b247fd6855fad99db7ba2c449475d",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_BMS_carti_RR.s19",
+      "extension": "s19",
+      "size_bytes": 309806,
+      "git_blob_sha": "c95d2a8f7b20e113ee52d138912a1817272e51bd",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/renault new/m4r/m4r_2/D96C002553_B_ED_BMS.s19",
+      "extension": "s19",
+      "size_bytes": 309806,
+      "git_blob_sha": "7c239b5c0e6e0b0b7815a6ba0ab5ca1da8ef9bbd",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/renault new/m4r/m4r_2/RD96C000_INV.A2L",
+      "extension": "a2l",
+      "size_bytes": 8477586,
+      "git_blob_sha": "320f1a81f4f18dbe93032cd5d085a783471fd8f9",
+      "role": "A2L reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/renault new/m4r/RD9A0200_INV.A2L",
+      "extension": "a2l",
+      "size_bytes": 9982988,
+      "git_blob_sha": "447b3b8725652fe30e028d97167a7738e257b850",
+      "role": "A2L reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/renault new/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols",
+      "extension": "ols",
+      "size_bytes": 1164171,
+      "git_blob_sha": "bdfe0234412aef0448978fbf6f6e447847e6d5fd",
+      "role": "OLS project/reference",
+      "duplicate_blob_paths": "EVIDENCE/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols | EVIDENCE/renault new/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols | Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols"
+    },
+    {
+      "path": "EVIDENCE/renault new/p_659_r19e1.a2l",
+      "extension": "a2l",
+      "size_bytes": 15441465,
+      "git_blob_sha": "a9e589cf49e0fb36956d4fef6b6444b460bee08b",
+      "role": "A2L reference",
+      "duplicate_blob_paths": "EVIDENCE/renault new/p_659_r19e1.a2l | p_659_r19e1.a2l"
+    },
+    {
+      "path": "EVIDENCE/renault new/ren.zip",
+      "extension": "zip",
+      "size_bytes": 3121550,
+      "git_blob_sha": "def7e9946beac0321b8e3cbb3c20eba3c76954e5",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/renault new/Renault_Megane_III_1.2__16V_TCe_EMS3155_237108770R__(Original).ols",
+      "extension": "ols",
+      "size_bytes": 12075967,
+      "git_blob_sha": "0a12f983ebf18cde12b6f70b62a960bea92e24a5",
+      "role": "OLS project/reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/renault new/Renault_Megane_III_2.0__16V_TCe_EMS3155_RD9A2B2000000__(191kw_260cv).ols",
+      "extension": "ols",
+      "size_bytes": 5153274,
+      "git_blob_sha": "86de58725571062c8c1cbae77e36b20d6c6da044",
+      "role": "OLS project/reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/renault new/Renault_Megane_III_RS_250_EMS3110_RD9A197000000__(Original).ols",
+      "extension": "ols",
+      "size_bytes": 4639358,
+      "git_blob_sha": "d25b158860e211a4803add46cf0c7fb3618aebba",
+      "role": "OLS project/reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/renault new/RFCC_2XHK19BDF1.a2l",
+      "extension": "a2l",
+      "size_bytes": 3762808,
+      "git_blob_sha": "b99e142f781c9e6d7982a439609172a069a9a2d8",
+      "role": "A2L reference",
+      "duplicate_blob_paths": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l | EVIDENCE/RFCC_2XHK19BDF1.a2l | EVIDENCE/renault new/RFCC_2XHK19BDF1.a2l | EVIDENCE/side project/RFCC_2XHK19BDF1.a2l"
+    },
+    {
+      "path": "EVIDENCE/renault new/RS1941_C1_84rc.hex",
+      "extension": "hex",
+      "size_bytes": 3706379,
+      "git_blob_sha": "e0e5228c3f8b4745e38044eaf2b4207c7f8dba2d",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/renault new/SID310_Renault Megane III - RFE54000).ols",
+      "extension": "ols",
+      "size_bytes": 18737461,
+      "git_blob_sha": "5fa2a97a9cc60f4ffef592c13761cd5a08d23e9f",
+      "role": "OLS project/reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/RFCC_2XHK19BDF1.a2l",
+      "extension": "a2l",
+      "size_bytes": 3762808,
+      "git_blob_sha": "b99e142f781c9e6d7982a439609172a069a9a2d8",
+      "role": "A2L reference",
+      "duplicate_blob_paths": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l | EVIDENCE/RFCC_2XHK19BDF1.a2l | EVIDENCE/renault new/RFCC_2XHK19BDF1.a2l | EVIDENCE/side project/RFCC_2XHK19BDF1.a2l"
+    },
+    {
+      "path": "EVIDENCE/rr roms/02 Patrol GU TB48DE VC266.bin.zip",
+      "extension": "zip",
+      "size_bytes": 287172,
+      "git_blob_sha": "26328a8191d6b25b7493e4b407c26b5d3fdf181a",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/02altima35_23710-8J164.bin.zip",
+      "extension": "zip",
+      "size_bytes": 338957,
+      "git_blob_sha": "a48a47bca23bcfb71a0b3c5f81ffe1b954c0d68b",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/02maxiama23710_5Y713.bin.zip",
+      "extension": "zip",
+      "size_bytes": 339365,
+      "git_blob_sha": "e8afbd051e90b80576f15623566858f0c80269cf",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/03 Frontier D22 KA24DE USDM Calif 1Q4MDR.bin",
+      "extension": "bin",
+      "size_bytes": 524288,
+      "git_blob_sha": "9f315fcc63d3cc82d3a4abb6f051dec4c33935fd",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/04_g35x_AC31C.bin.zip",
+      "extension": "zip",
+      "size_bytes": 402544,
+      "git_blob_sha": "c61474ca517ff919ea880957030b9bee68ee0627",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/06maxima_zk01B.bin.zip",
+      "extension": "zip",
+      "size_bytes": 452733,
+      "git_blob_sha": "eabca5f17ea0024d1521f3017cb9b2198cf84073",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/07 murano sl fwd-1CC25B-20250807-195612.zip",
+      "extension": "zip",
+      "size_bytes": 483903,
+      "git_blob_sha": "46ba9b873ad7304f3f277e5fa143dddb2b3524ff",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/14CE1A_F4KH1DQGNV1-20201114-110908.bin.zip",
+      "extension": "zip",
+      "size_bytes": 57715,
+      "git_blob_sha": "991bb684a36bd814aa3268fc5774a14651cdccd8",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/14EF2A_F4KH1DQGNV1-stok_2.0CVT4WD.bin.zip",
+      "extension": "zip",
+      "size_bytes": 58017,
+      "git_blob_sha": "021034aa1cbba0d8b1fd638ba8194d5d521e71e6",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/14HF2A_F5FZ5TZHNR1.zip",
+      "extension": "zip",
+      "size_bytes": 76587,
+      "git_blob_sha": "1eb3f259eaf5be9e57592e1922dd29b842884e0a",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/14ME6B_2XHK19BDF1-20180703-184814.bin.zip",
+      "extension": "zip",
+      "size_bytes": 642620,
+      "git_blob_sha": "84c90aab1883e32197c1f558a0083811b82800f0",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/14ME6B_2XHK19BDF1-20180802-181458.bin.zip",
+      "extension": "zip",
+      "size_bytes": 642620,
+      "git_blob_sha": "f9353243485402a734759098506525e3b5305263",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/15W510read.bin.zip",
+      "extension": "zip",
+      "size_bytes": 257728,
+      "git_blob_sha": "21603e8e30ab80f82c74ba0f668d686d596f3f89",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/15Y006-20160703-144414.bin.zip",
+      "extension": "zip",
+      "size_bytes": 254054,
+      "git_blob_sha": "bc42cded27d9f0b1e3533ad51de3246acf2c05cc",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/15Y702-20161008-082016-a56-t67.bin.zip",
+      "extension": "zip",
+      "size_bytes": 338973,
+      "git_blob_sha": "457a93fe7068e98e4a1c4a7aeaf6bf1acc4e5d59",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/15Y724-20160628-134949_auto_ecu.bin.zip",
+      "extension": "zip",
+      "size_bytes": 339394,
+      "git_blob_sha": "08082f2c295da35da842c42694d1e481940cb971",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/16Y300-20160930-153848.bin.zip",
+      "extension": "zip",
+      "size_bytes": 342897,
+      "git_blob_sha": "a5e03b71cde4852930c7f7e0a1a1afa8ffd2c067",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/18n881stock file sh7051.zip",
+      "extension": "zip",
+      "size_bytes": 119018,
+      "git_blob_sha": "e87ee27b23402c23fdc333148e5dfc6c04fb410a",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/197412.zip",
+      "extension": "zip",
+      "size_bytes": 291888,
+      "git_blob_sha": "084d48043ff748d1ace1e83bddb2f8bbf9daaac5",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/19GC4B_stock.zip",
+      "extension": "zip",
+      "size_bytes": 632213,
+      "git_blob_sha": "9f2a15e35229f65907ad0790826ae2555db10fff",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/19J074-20161202-145055.bin.zip",
+      "extension": "zip",
+      "size_bytes": 343357,
+      "git_blob_sha": "086d8b83695dfb24bfafc6bc0e24ae179bd27c96",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/1A16A_Stock.zip",
+      "extension": "zip",
+      "size_bytes": 638884,
+      "git_blob_sha": "cf777a1317b684d264c6b0cf2bcfb58566a0d1a8",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/1AU40B.bin.zip",
+      "extension": "zip",
+      "size_bytes": 242088,
+      "git_blob_sha": "e01c9517a59adfdac359a0e38b4ce774b64484ef",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/1CC02A-20180728-160303.bin.zip",
+      "extension": "zip",
+      "size_bytes": 431920,
+      "git_blob_sha": "9c3f04465781855d0cc005423ce3508d6947a542",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": "EVIDENCE/rr roms/1CC02A-20180728-160303.bin(1).zip | EVIDENCE/rr roms/1CC02A-20180728-160303.bin.zip"
+    },
+    {
+      "path": "EVIDENCE/rr roms/1CC02A-20180728-160303.bin(1).zip",
+      "extension": "zip",
+      "size_bytes": 431920,
+      "git_blob_sha": "9c3f04465781855d0cc005423ce3508d6947a542",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": "EVIDENCE/rr roms/1CC02A-20180728-160303.bin(1).zip | EVIDENCE/rr roms/1CC02A-20180728-160303.bin.zip"
+    },
+    {
+      "path": "EVIDENCE/rr roms/1CD007.bin.zip",
+      "extension": "zip",
+      "size_bytes": 337481,
+      "git_blob_sha": "cb06b8de2f32044692d328806b062f6a04ae9bc1",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/1cd700.bin.zip",
+      "extension": "zip",
+      "size_bytes": 363241,
+      "git_blob_sha": "09b7c39f75fa1d9006511116323fee0874163e1a",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/1CF40D.bin.zip",
+      "extension": "zip",
+      "size_bytes": 456469,
+      "git_blob_sha": "7060f71bb11494611b5857eabf55388d7902edc6",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/1CM31C-20160617-121232.bin.zip",
+      "extension": "zip",
+      "size_bytes": 470618,
+      "git_blob_sha": "6e43652ea9c19607ae9b60b22d924861e71b2955",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/1EG03E_0-100000_8J5UrKo.bin.zip",
+      "extension": "zip",
+      "size_bytes": 446735,
+      "git_blob_sha": "56dba39420b1361ce7f31a7513e4d3870c5791c1",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/1JK59A_2FZ35YN21-20220709-192521.zip",
+      "extension": "zip",
+      "size_bytes": 825287,
+      "git_blob_sha": "4ef7390fa1137dfe95b4f138baba932dc1f5dd64",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/1JL00C.zip",
+      "extension": "zip",
+      "size_bytes": 663151,
+      "git_blob_sha": "b9d1864ea6b9231ac4d3cf9ae6b2c261549ada97",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/1JL04A.zip",
+      "extension": "zip",
+      "size_bytes": 661202,
+      "git_blob_sha": "d8faf87b80fd9dcc7531feb94d2e790ca96f9bfa",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/1YZ5A_QX70.zip",
+      "extension": "zip",
+      "size_bytes": 824723,
+      "git_blob_sha": "8dcdedf4f534f9a6546ea9c962989f2f031593fb",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/2001 Nissan Skyline V35 VQ25DD ECU-AL500.bin.zip",
+      "extension": "zip",
+      "size_bytes": 302041,
+      "git_blob_sha": "eb9479b5c55038df20b87ad7fca223f57b95f6b7",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/2002infinitiG20SPORTstockrom.bin",
+      "extension": "bin",
+      "size_bytes": 524288,
+      "git_blob_sha": "a0e7e442d3d65947cf71db38671344a704fff105",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": "EVIDENCE/rr roms/2002infinitiG20SPORTstockrom(1).bin | EVIDENCE/rr roms/2002infinitiG20SPORTstockrom.bin"
+    },
+    {
+      "path": "EVIDENCE/rr roms/2002infinitiG20SPORTstockrom(1).bin",
+      "extension": "bin",
+      "size_bytes": 524288,
+      "git_blob_sha": "a0e7e442d3d65947cf71db38671344a704fff105",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": "EVIDENCE/rr roms/2002infinitiG20SPORTstockrom(1).bin | EVIDENCE/rr roms/2002infinitiG20SPORTstockrom.bin"
+    },
+    {
+      "path": "EVIDENCE/rr roms/2003 Nissan Sentra XE auto QG18DE.bin.zip",
+      "extension": "zip",
+      "size_bytes": 318525,
+      "git_blob_sha": "7f7411414f1bce59abbbe8c157bb7fc9ec07e747",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/2004_specv_8U906.bin.zip",
+      "extension": "zip",
+      "size_bytes": 326131,
+      "git_blob_sha": "76509577fe60eb4cf8a363c140ecfc14990633d1",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/2005_350Z_1CF000.bin.zip",
+      "extension": "zip",
+      "size_bytes": 442580,
+      "git_blob_sha": "1c9afa02628d17c0fbb48d69875be157766229df",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/2006 Altima 25 Auto.zip",
+      "extension": "zip",
+      "size_bytes": 3122637,
+      "git_blob_sha": "257def978b5d5693af8ace7ad844ed8e6cd13713",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/2006 Nissan 350Z Base 6MT.zip",
+      "extension": "zip",
+      "size_bytes": 471000,
+      "git_blob_sha": "80d7abf445810330b9fd52de55cef43ac8185b9f",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/2006_350Z_1CF43D_1.bin.zip",
+      "extension": "zip",
+      "size_bytes": 470639,
+      "git_blob_sha": "28a55e09a6e69d7ddfde1d52522edcff31fc54ce",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/2010 GTR_JF33B_8SMF9TDE_SH705822N_Stock.zip",
+      "extension": "zip",
+      "size_bytes": 601215,
+      "git_blob_sha": "b175ccca12ecc1f906e0aaf9d21fa9dc58a3ede8",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/2020651123.bin.zip",
+      "extension": "zip",
+      "size_bytes": 611333,
+      "git_blob_sha": "e12b23229b297cafd3a5ab33be37a77b0498250d",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/23110-43730-07-B10-QG18DE-AT.zip",
+      "extension": "zip",
+      "size_bytes": 301212,
+      "git_blob_sha": "89441aedd8bcf7fb90b894afab6e854d62b3757a",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/23710-5W565-03-R50-VQ35DE-AT.zip",
+      "extension": "zip",
+      "size_bytes": 336396,
+      "git_blob_sha": "692a5a08fa9dfa5c089e7960f12ae061add43004",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/23710-6W560-03-R50-VQ35DE-AT.zip",
+      "extension": "zip",
+      "size_bytes": 336397,
+      "git_blob_sha": "39ec3e2aac01f06aefbd6e1d418c57cf4adc09a0",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/23710-7Y001.bin.zip",
+      "extension": "zip",
+      "size_bytes": 359433,
+      "git_blob_sha": "105466b6c53535bf220b65f543ce230df4fd4ee4",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/23710-8W83B-08-C11-MR18DE-AT(2).zip",
+      "extension": "zip",
+      "size_bytes": 503302,
+      "git_blob_sha": "c1586a33728a8cbd2135a5411c6c32e6a8e7bb41",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/23710-AG900.zip",
+      "extension": "zip",
+      "size_bytes": 262308,
+      "git_blob_sha": "c66deb5856f1f55db7efbc816c9c77e2c79c70a6",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/23710-AG920.zip",
+      "extension": "zip",
+      "size_bytes": 262308,
+      "git_blob_sha": "d80f2e63c00d5e4c9e4b189cf09119851e1ca7a4",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/23710-AJ401.zip",
+      "extension": "zip",
+      "size_bytes": 262308,
+      "git_blob_sha": "5471b7837e9393d25dfee0d3b44dd57b9e59b13e",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/23710-AJ411.zip",
+      "extension": "zip",
+      "size_bytes": 262308,
+      "git_blob_sha": "c517f522f5cb8fe9d636bbc3efe8cb938ae25c6c",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/23710-AM905.bin.zip",
+      "extension": "zip",
+      "size_bytes": 275892,
+      "git_blob_sha": "2aff76b4d1d0b53a7540c92e10f167d1decf28b6",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/23710-AM91A.bin.zip",
+      "extension": "zip",
+      "size_bytes": 278063,
+      "git_blob_sha": "daba0c4177b71d207608afb0fbe842038db5f235",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/23710-CD406.bin.zip",
+      "extension": "zip",
+      "size_bytes": 290423,
+      "git_blob_sha": "a90a5ea370571bf9b9553f9410dd236190684f75",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/23710-EL13A-08-C11-MR18DE-CVT(2).zip",
+      "extension": "zip",
+      "size_bytes": 505305,
+      "git_blob_sha": "ab6dc38c75b0d28ef0a74cc13cbb30d46e719f87",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/23710-WL60B.bin",
+      "extension": "bin",
+      "size_bytes": 524288,
+      "git_blob_sha": "d318a9a2a0d3928fb23d7d3992a72c1a5426c3a2",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/23710-ZK03A.bin.zip",
+      "extension": "zip",
+      "size_bytes": 452587,
+      "git_blob_sha": "e36cd2cc98c51f61f9b0491885c4f18aec923455",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/28.03.21 CD008 Stock.bin",
+      "extension": "bin",
+      "size_bytes": 524288,
+      "git_blob_sha": "ca3285788a3f26d9e2752bb56b923700f8841aa4",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/350Z CD405.bin.zip",
+      "extension": "zip",
+      "size_bytes": 275042,
+      "git_blob_sha": "8f4064ff8ba966473e1bd0977fe891cc196c65a2",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/350z_cd700_2003.bin.zip",
+      "extension": "zip",
+      "size_bytes": 363259,
+      "git_blob_sha": "6ce7368dd447a4b9dbf9a4cf4208c38664409aa2",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/3ZVH2D1_19Y410_SH705513N_A56-U18.bin.zip",
+      "extension": "zip",
+      "size_bytes": 276731,
+      "git_blob_sha": "6ec322dc15c88e4ce3ce878f368d09a9081df0dd",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/3ZVH2D1_9Y510_SH705513N_A56-U20.zip",
+      "extension": "zip",
+      "size_bytes": 277750,
+      "git_blob_sha": "04fcf1b3e04e2ebcd9f2e9f68f507cd09ef8946f",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/3ZVNSD3_19W400_SH705513N_A56-X75.bin.zip",
+      "extension": "zip",
+      "size_bytes": 291431,
+      "git_blob_sha": "2d9ebaa35c2c9c892765937b907732cd83aeeeae",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/4ZVA9D6_19W73B_SH705520N_A56-Z70.bin.zip",
+      "extension": "zip",
+      "size_bytes": 294651,
+      "git_blob_sha": "624d262d320d353e8b35d99c9ba04c61d919bb6f",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/5TT9WN9_1CC00B_SH705821N.bin.zip",
+      "extension": "zip",
+      "size_bytes": 433360,
+      "git_blob_sha": "b87b1823283bf2352ef5c040dc80663eedf90df6",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/5TTJANA_1CC06A_SH705821N.bin.zip",
+      "extension": "zip",
+      "size_bytes": 433522,
+      "git_blob_sha": "23bbc74a7360c76b77a120e07c789e8c1beace4b",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/5TTVBN6_1CC00A_SH705821N.bin.zip",
+      "extension": "zip",
+      "size_bytes": 431492,
+      "git_blob_sha": "7ff4cf4c9772df576c106b4272bc4f20684c45d1",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/5TTVBN6_1CC020_SH705821N.bin.zip",
+      "extension": "zip",
+      "size_bytes": 431580,
+      "git_blob_sha": "5baa6c80ed8fa7855e8764f06bc77f2ee36b700b",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/5w502.zip",
+      "extension": "zip",
+      "size_bytes": 259016,
+      "git_blob_sha": "ac4cdf47e89f81bafe3235b6a6e848df1f1420b7",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/5y700.bin.zip",
+      "extension": "zip",
+      "size_bytes": 338500,
+      "git_blob_sha": "db85c3db33ccc432d25a25f389b6100a2e6ba243",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/6J107_RomRaider.xml",
+      "extension": "xml",
+      "size_bytes": 219876,
+      "git_blob_sha": "d3ecafdd217bd57cb280993472dc3c3b067afe99",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/6J109_RomRaider-1.xml",
+      "extension": "xml",
+      "size_bytes": 219136,
+      "git_blob_sha": "e8aa2789ca981942720bfb94e14801524979d697",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": "EVIDENCE/rr roms/6J109_RomRaider-1.xml | EVIDENCE/rr roms/6J109_RomRaider.xml"
+    },
+    {
+      "path": "EVIDENCE/rr roms/6J109_RomRaider.xml",
+      "extension": "xml",
+      "size_bytes": 219136,
+      "git_blob_sha": "e8aa2789ca981942720bfb94e14801524979d697",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": "EVIDENCE/rr roms/6J109_RomRaider-1.xml | EVIDENCE/rr roms/6J109_RomRaider.xml"
+    },
+    {
+      "path": "EVIDENCE/rr roms/6W570.bin.zip",
+      "extension": "zip",
+      "size_bytes": 335464,
+      "git_blob_sha": "d091281ab317b6e2859354871718234be7fef0e5",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/6Y310_1TKE8Z5N56_SH705507N.bin.zip",
+      "extension": "zip",
+      "size_bytes": 343328,
+      "git_blob_sha": "f144aed744b4f42da15c5f66e139001fe40952ce",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/6Y324.xml",
+      "extension": "xml",
+      "size_bytes": 601,
+      "git_blob_sha": "b8f5df21d62e7c0e2a27ecaf40bc21b142d1fcfe",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/7AT_37VHR_ JDM Skyline.zip",
+      "extension": "zip",
+      "size_bytes": 815328,
+      "git_blob_sha": "64da69de6b8568d6b8e62bb20e7c715f020afb5a",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/7y006.bin",
+      "extension": "bin",
+      "size_bytes": 524288,
+      "git_blob_sha": "92d44c3aacb7e610ce262fa5f7cf6bab6836a776",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/8H760.bin.zip",
+      "extension": "zip",
+      "size_bytes": 331936,
+      "git_blob_sha": "11e1cc044d5943cb762c0b622bc41400522f048d",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/8H762.bin.zip",
+      "extension": "zip",
+      "size_bytes": 339136,
+      "git_blob_sha": "5ae62cead1c26e2c986d009da5ebc18104c2a473",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/8J160 2002 nissan altima.bin.zip",
+      "extension": "zip",
+      "size_bytes": 338551,
+      "git_blob_sha": "ee9a9347d7047ab6f64e43752a7478c7d87444a1",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/8u023.bin.bin.zip",
+      "extension": "zip",
+      "size_bytes": 337605,
+      "git_blob_sha": "b149c5f2fe55674b6cff4b607e27342e763e8d88",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/8U07B_Specv_Original.bin.zip",
+      "extension": "zip",
+      "size_bytes": 341907,
+      "git_blob_sha": "bc6410cdfd7b0651ffeba46f355e15477782ba0c",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/8U52B.bin.zip",
+      "extension": "zip",
+      "size_bytes": 341889,
+      "git_blob_sha": "e4b4719abe26d38a985d4daead485a39d55fc42f",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/8y106.bin.zip",
+      "extension": "zip",
+      "size_bytes": 364267,
+      "git_blob_sha": "f548a5c959b6b7422cb4b6fca32cc71e37e7a0fb",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/9GC4B.bin",
+      "extension": "bin",
+      "size_bytes": 1048576,
+      "git_blob_sha": "e5802b919055f4b8fc72210bd1e82d589a7babd0",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/9j00b.bin.zip",
+      "extension": "zip",
+      "size_bytes": 341874,
+      "git_blob_sha": "8693f5dbf958e4fbde92b51fcbedfeb937a0c74d",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/9J00B.bin(1).zip",
+      "extension": "zip",
+      "size_bytes": 341874,
+      "git_blob_sha": "cba99bbdb8f8a2d24d2a1c6de2e3185718fb6d5d",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/9J00B.xml",
+      "extension": "xml",
+      "size_bytes": 12549,
+      "git_blob_sha": "655ea0fdfbc6d1c711ac5e3f517137f293af7a98",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/AC406 - 04' G35 MT.bin.zip",
+      "extension": "zip",
+      "size_bytes": 402249,
+      "git_blob_sha": "b8ac28d91c9ff45115bba22eb993bb647af7f087",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/AC800.zip",
+      "extension": "zip",
+      "size_bytes": 443249,
+      "git_blob_sha": "008fd939b7ce9b06c36da8cc3eee1159f7986217",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/AM605.zip",
+      "extension": "zip",
+      "size_bytes": 337276,
+      "git_blob_sha": "cf91406013ee5320ccd4ac230d341a7ae5690266",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/AM905_7055_20190313.bin.zip",
+      "extension": "zip",
+      "size_bytes": 275908,
+      "git_blob_sha": "dd7e8d6085f819ccae393229a783685d89d02e4c",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/as7058.bin.zip",
+      "extension": "zip",
+      "size_bytes": 544786,
+      "git_blob_sha": "f04c91150f951b4acf6b5174b77bb64a0f0f43ce",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/AT30A_F50.bin",
+      "extension": "bin",
+      "size_bytes": 524288,
+      "git_blob_sha": "337b97d60c075cd79af072967258731aea807335",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/BASEmODELstockrom.bin",
+      "extension": "bin",
+      "size_bytes": 524288,
+      "git_blob_sha": "9d27f786f4c4bbdd8240e6055278a45d469f3f05",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/CD000.bin.zip",
+      "extension": "zip",
+      "size_bytes": 671409,
+      "git_blob_sha": "539f49b0c13b984dd0fbf2413358b64dac3bf3b1",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/CD001.zip",
+      "extension": "zip",
+      "size_bytes": 337983,
+      "git_blob_sha": "fd2f86abb9eedf003b047d86920c75b21950259b",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/cd002.bin.zip",
+      "extension": "zip",
+      "size_bytes": 337479,
+      "git_blob_sha": "943c796b49000b6d9144b65e573373a2462bf4ae",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/cd006_dump.bin.zip",
+      "extension": "zip",
+      "size_bytes": 337382,
+      "git_blob_sha": "512265d9697c49962a7d20a525128f820e72156f",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/cd006.bin.zip",
+      "extension": "zip",
+      "size_bytes": 337372,
+      "git_blob_sha": "e528f429a67ee954f1a58beaae04267f070616f1",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/CE810.bin.zip",
+      "extension": "zip",
+      "size_bytes": 402028,
+      "git_blob_sha": "25490bf3c3662facfde0b6efa3d4cb73e0113cc5",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/CE811 (Z350 2006 5ZVS8N02 SH7058).bin.zip",
+      "extension": "zip",
+      "size_bytes": 402216,
+      "git_blob_sha": "2e6c7e8c4546aa316de3b387fd84949e5df9e3ec",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/CF020 Stock.bin",
+      "extension": "bin",
+      "size_bytes": 1048576,
+      "git_blob_sha": "a07b994fa43b37685b184258fa5562be7b21efe1",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/CF100.zip",
+      "extension": "zip",
+      "size_bytes": 442891,
+      "git_blob_sha": "b23e1fd1e3335fd74b67112783c77ddf251f2e2f",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/CF40E.bin.zip",
+      "extension": "zip",
+      "size_bytes": 470559,
+      "git_blob_sha": "6e934374047d679bd5df2593a39571cb19089e83",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/cf43a.zip",
+      "extension": "zip",
+      "size_bytes": 462309,
+      "git_blob_sha": "f0a7d7b27939ed811028408f42430d906668ecf8",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/CF49A-1.xml",
+      "extension": "xml",
+      "size_bytes": 12906,
+      "git_blob_sha": "266fcd935a911d0e608a57446ec76ea9a1c41125",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": "EVIDENCE/rr roms/CF49A-1.xml | EVIDENCE/rr roms/CF49A.xml"
+    },
+    {
+      "path": "EVIDENCE/rr roms/CF49A.xml",
+      "extension": "xml",
+      "size_bytes": 12906,
+      "git_blob_sha": "266fcd935a911d0e608a57446ec76ea9a1c41125",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": "EVIDENCE/rr roms/CF49A-1.xml | EVIDENCE/rr roms/CF49A.xml"
+    },
+    {
+      "path": "EVIDENCE/rr roms/CM30Bstock_rom.bin",
+      "extension": "bin",
+      "size_bytes": 1048576,
+      "git_blob_sha": "912887d468e7a4da74b585e2d3ab0cd93c2888dd",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/cm37a.bin.zip",
+      "extension": "zip",
+      "size_bytes": 452242,
+      "git_blob_sha": "33b59d992e665e785a03203d88c7694ebfe36dce",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/E1JA01C.zip",
+      "extension": "zip",
+      "size_bytes": 689398,
+      "git_blob_sha": "ed7410cc32fd2300dd36658e4de86f55d747bba0",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/E1JB00E.zip",
+      "extension": "zip",
+      "size_bytes": 732171,
+      "git_blob_sha": "d0ff400469572038f6a465dcefe19805dfccf0d5",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/EQ870.bin.zip",
+      "extension": "zip",
+      "size_bytes": 306560,
+      "git_blob_sha": "9fe9bfcc080746fd92ab53736d829734b7654a39",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/EQ87A.bin.zip",
+      "extension": "zip",
+      "size_bytes": 306561,
+      "git_blob_sha": "96fc6127cb4a5bfbf5824215c59b79d71ef2466e",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/EV52D_8MFK36N15_ Stock.zip",
+      "extension": "zip",
+      "size_bytes": 579277,
+      "git_blob_sha": "48b2de3f05f93ee7f17074e0d18baaf2486590f2",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/FIRST ALTIMA DUMP 1ZD89B-20240813-143342.bin",
+      "extension": "bin",
+      "size_bytes": 1048576,
+      "git_blob_sha": "493e658af56ce3e493e88ca3ce769b4b9f17fb1f",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/G35-2005-Sedan-AT-23710-AC700.zip",
+      "extension": "zip",
+      "size_bytes": 442941,
+      "git_blob_sha": "fa9a9e14029291b90c2009653c3296872ba94434",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/g35.bin.zip",
+      "extension": "zip",
+      "size_bytes": 337424,
+      "git_blob_sha": "ee6895c01556ac6bf564bcf12f7d4ab858499681",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/HR16DE_1EC80A_SH7055.bin.zip",
+      "extension": "zip",
+      "size_bytes": 359009,
+      "git_blob_sha": "30cb68a8ea743eebeabd50325ac8087533f8b7d9",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/HR16DE_1EC82A_SH7055.bin.zip",
+      "extension": "zip",
+      "size_bytes": 359004,
+      "git_blob_sha": "253808dec71058dccd098c8cd6b77fbf37d2eb2e",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/JK78C.bin",
+      "extension": "bin",
+      "size_bytes": 1048576,
+      "git_blob_sha": "1413b503299c8fc4337f758beab9b9fc08237014",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/M5113Nismo.bin",
+      "extension": "bin",
+      "size_bytes": 524288,
+      "git_blob_sha": "1534b9c4910ab37f8b98ca2dfa81b9aecd4b76cf",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/Micra K12 CR12 MEC32 AY301 2005.bin",
+      "extension": "bin",
+      "size_bytes": 393216,
+      "git_blob_sha": "f1f0bf4ae04befdeb7667aacc04d6e20f6f74927",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/my_2004_v35_vq35de_6mt_2017318748.bin.zip",
+      "extension": "zip",
+      "size_bytes": 275839,
+      "git_blob_sha": "48d84c89940e64bdb427aa2ede2003fb937024d0",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/my_rom 7055_35.bin",
+      "extension": "bin",
+      "size_bytes": 524288,
+      "git_blob_sha": "09bd541e8182c0966042373ae7ed0c6150b1514a",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/my_rom_2Y110_read_w_2sidkey.bin",
+      "extension": "bin",
+      "size_bytes": 262114,
+      "git_blob_sha": "0bb62e9502f0ff1a9617caaad33e3f75c21a10c9",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/Nissan GTR R351JF51A 8SMF9TDE Original.zip",
+      "extension": "zip",
+      "size_bytes": 593799,
+      "git_blob_sha": "8bda535b2162c4782dbbd5f6c2d97971f5b90120",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/Nissan Patrol 2004 GU3 TB48DE MT Australia VC264.bin.zip",
+      "extension": "zip",
+      "size_bytes": 116019,
+      "git_blob_sha": "cd4cf938ce8b6b7ff01134851594f3741992b7d3",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/Nissan_Juke_1.6L_MT_94hp_2014Y_11KE6C_2XHK19BDF1_PCMFlash.zip",
+      "extension": "zip",
+      "size_bytes": 773594,
+      "git_blob_sha": "ec68b656d89064bb66bee7986452c0181357a29c",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/Nissan_Note_E11_2012Y_1.6L_HR16DE_AT_23710-BH32A_SH705520N_PCMFlash.zip",
+      "extension": "zip",
+      "size_bytes": 581790,
+      "git_blob_sha": "52df83b20e4445eefcc9e2645b92fd85770561ee",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/Nissan_Primera_2005_QR20DE_103kW_CVT_1BA060_705513N.bin",
+      "extension": "bin",
+      "size_bytes": 524288,
+      "git_blob_sha": "7de30dc26f6e65787d61c5246e6bfe1442e38600",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/primera p12 1.8 23710-ba116.bin.zip",
+      "extension": "zip",
+      "size_bytes": 298962,
+      "git_blob_sha": "3ef5f0acd3d1168d56babbdec8cacbb02d869caa",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/Primera_P12_MEC32_550_C1_3820.bin.zip",
+      "extension": "zip",
+      "size_bytes": 297526,
+      "git_blob_sha": "897830d7b52e0ea05b527d7ef20e0f8e1b4d040b",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/Q1_JA93A.zip",
+      "extension": "zip",
+      "size_bytes": 700269,
+      "git_blob_sha": "a1ae98e8a83144b8c3bc026f214251bb1f0209a3",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/sentra_8U92A.bin(1).zip",
+      "extension": "zip",
+      "size_bytes": 333141,
+      "git_blob_sha": "c577a3bfadde10d3bc91f7760d7a22da7d496713",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/Sentra_QG18DE_16Z68A.bin.zip",
+      "extension": "zip",
+      "size_bytes": 409987,
+      "git_blob_sha": "1f7f6666211ecd11077d7a8d38ffde89f599c917",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/SH705507N_23710-AS700_1AS700.BIN.bin",
+      "extension": "bin",
+      "size_bytes": 524288,
+      "git_blob_sha": "e81a423da5e769d1ea571e89c6a6b1349ccac66c",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/Stock.bin 1A37D 2010 370Z Nismo.zip",
+      "extension": "zip",
+      "size_bytes": 817547,
+      "git_blob_sha": "e032bcf2556d05e3692f7a8ed14399eb34aa4b7a",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/stockecu11.bin.zip",
+      "extension": "zip",
+      "size_bytes": 263741,
+      "git_blob_sha": "6fefb1854760a487d78b43ad37bd6345bf9d8488",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/testrr.bin.zip",
+      "extension": "zip",
+      "size_bytes": 237433,
+      "git_blob_sha": "9206ea718b56005699fd0abd6ae219b3f8029a59",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/unknown_1KA6A_SH7058.bin.zip",
+      "extension": "zip",
+      "size_bytes": 644089,
+      "git_blob_sha": "538867fc44daf1b7507132e6d4b664f409cc32c8",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/unknown_1KE9C_SH7058.bin.zip",
+      "extension": "zip",
+      "size_bytes": 631479,
+      "git_blob_sha": "2fd05390fcd1ec09b074d4091a86e5f7b146c165",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/unknown_1KN0B_SH7058.bin.zip",
+      "extension": "zip",
+      "size_bytes": 658552,
+      "git_blob_sha": "443308e073bf38d00f425e5a9e993ab7f26bcc98",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/unknown_BN915_SH7055_LOADER10.bin.zip",
+      "extension": "zip",
+      "size_bytes": 293902,
+      "git_blob_sha": "9ac1e62a5b2ec44e67ac9bc6f08d296d68e9dca0",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/VC269.bin.zip",
+      "extension": "zip",
+      "size_bytes": 287227,
+      "git_blob_sha": "53a51839cf483393ac27ce72ca12c40cf46d855d",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/vq25dd-stagea.zip",
+      "extension": "zip",
+      "size_bytes": 295781,
+      "git_blob_sha": "d1b4fc4f228839abe3ac349c196c23d8954b7953",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/vq25dd.bin.zip",
+      "extension": "zip",
+      "size_bytes": 298775,
+      "git_blob_sha": "689c645c73d6b81284502cb32228d59342e1126e",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/vq30det23710_CR861.bin.zip",
+      "extension": "zip",
+      "size_bytes": 230937,
+      "git_blob_sha": "6fcf086bce89a8972f8cd21ceb0c46dcf04bbacb",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/WE85C_Nissan03AD_AT_QG18DE.bin.zip",
+      "extension": "zip",
+      "size_bytes": 249359,
+      "git_blob_sha": "95da37fa6e8b9f61e74baadca383a4b226d5c481",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/X-Trail Man 05.bin.zip",
+      "extension": "zip",
+      "size_bytes": 306276,
+      "git_blob_sha": "fca60d5aa02168b1a8f065169009c25484fc7f90",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/XTrail_T30.bin.zip",
+      "extension": "zip",
+      "size_bytes": 166917,
+      "git_blob_sha": "218f315d57c383e9328550d24514074b09002f2b",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/z34_2017_stock_ROM.bin.zip",
+      "extension": "zip",
+      "size_bytes": 953059,
+      "git_blob_sha": "af37f0775f3b626634522d45af21fe3bf3d44e2b",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/zb010.zip",
+      "extension": "zip",
+      "size_bytes": 389076,
+      "git_blob_sha": "412db32546140a0e621cac617b3e00bf1d62978a",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/ZC060.zip",
+      "extension": "zip",
+      "size_bytes": 414550,
+      "git_blob_sha": "c38cf17ccd0c9035b159894ed6a5834483acb7fa",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/rr roms/ZJ05B.bin.zip",
+      "extension": "zip",
+      "size_bytes": 455534,
+      "git_blob_sha": "07e0e0f0c4e2010df1236cc16380197b918e175c",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/sentra revhang/NoRevHang_Sentra_8U92A.bin",
+      "extension": "bin",
+      "size_bytes": 524288,
+      "git_blob_sha": "9635802247655a8c518aedb90aa6291c8587e8ad",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/sentra revhang/sentra_8U92A.bin",
+      "extension": "bin",
+      "size_bytes": 524288,
+      "git_blob_sha": "a6b191068c8de0e0faed9762bc905dd82b66d665",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/side project/64810223F121200000.hex",
+      "extension": "hex",
+      "size_bytes": 2520958,
+      "git_blob_sha": "db81a94ee93efe2331c0ac5be02d5f8f89ee4b0d",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": "EVIDENCE/64810223F121200000.hex | EVIDENCE/side project/64810223F121200000.hex"
+    },
+    {
+      "path": "EVIDENCE/side project/64811000p2_m.a2l",
+      "extension": "a2l",
+      "size_bytes": 5513192,
+      "git_blob_sha": "017f82c337667ead4780eb24316eae5420d88d54",
+      "role": "A2L reference",
+      "duplicate_blob_paths": "EVIDENCE/64811000p2_m.a2l | EVIDENCE/side project/64811000p2_m.a2l"
+    },
+    {
+      "path": "EVIDENCE/side project/9APCTDEM06.s19",
+      "extension": "s19",
+      "size_bytes": 3006464,
+      "git_blob_sha": "ba9d1637676021f661b5ed6ef6581d354509ec10",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19 | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM06.s19 | EVIDENCE/side project/9APCTDEM06.s19"
+    },
+    {
+      "path": "EVIDENCE/side project/9APCTDEM07.s19",
+      "extension": "s19",
+      "size_bytes": 3006464,
+      "git_blob_sha": "b309cb81be976a48230da55853e024585408854b",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM07.s19 | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM07.s19 | EVIDENCE/side project/9APCTDEM07.s19"
+    },
+    {
+      "path": "EVIDENCE/side project/9APCTDEM08.s19",
+      "extension": "s19",
+      "size_bytes": 3006464,
+      "git_blob_sha": "ad959246c3248937c9ca42923f01e45f4b05e585",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM08.s19 | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/9APCTDEM08.s19 | EVIDENCE/side project/9APCTDEM08.s19"
+    },
+    {
+      "path": "EVIDENCE/side project/NissanDefinitions-master.zip",
+      "extension": "zip",
+      "size_bytes": 196965,
+      "git_blob_sha": "ce0ac07bc56a4cf8ed8699b38ca03d5e6377a25a",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": "EVIDENCE/NissanDefinitions-master.zip | EVIDENCE/side project/NissanDefinitions-master.zip"
+    },
+    {
+      "path": "EVIDENCE/side project/NissanDefs-master.zip",
+      "extension": "zip",
+      "size_bytes": 36737,
+      "git_blob_sha": "f4b006b0b6169a4caf92257e47f2ebc6e9a1c20b",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": "EVIDENCE/NissanDefs-master.zip | EVIDENCE/side project/NissanDefs-master.zip"
+    },
+    {
+      "path": "EVIDENCE/side project/NissanDefs-master(1).zip",
+      "extension": "zip",
+      "size_bytes": 90292,
+      "git_blob_sha": "4b2340cdc4070ef7e7532e673c8d0f431e5dce87",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": "EVIDENCE/NissanDefs-master(1).zip | EVIDENCE/side project/NissanDefs-master(1).zip"
+    },
+    {
+      "path": "EVIDENCE/side project/RFCC_2XHK19BDF1.a2l",
+      "extension": "a2l",
+      "size_bytes": 3762808,
+      "git_blob_sha": "b99e142f781c9e6d7982a439609172a069a9a2d8",
+      "role": "A2L reference",
+      "duplicate_blob_paths": "EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l | EVIDENCE/Nissan Juke 1.6-dig-T S19 (9APCTDEM06)/RFCC_2XHK19BDF1.a2l | EVIDENCE/RFCC_2XHK19BDF1.a2l | EVIDENCE/renault new/RFCC_2XHK19BDF1.a2l | EVIDENCE/side project/RFCC_2XHK19BDF1.a2l"
+    },
+    {
+      "path": "EVIDENCE/unknown_EM62B_SH7055.bin",
+      "extension": "bin",
+      "size_bytes": 524288,
+      "git_blob_sha": "f6e595fd6b2ddf640c21a88d999ddf03c46b7937",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/unknown_EM62B_SH7055.bin.zip",
+      "extension": "zip",
+      "size_bytes": 356656,
+      "git_blob_sha": "c5ec8e79237c097a294f9f5b71526719e31ca3c9",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/url.bin",
+      "extension": "bin",
+      "size_bytes": 685214,
+      "git_blob_sha": "84995d3ae4225fb1475950547c38bfee0683da7e",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/WO65324_2026-11-27_delta114_preview_xml.xml",
+      "extension": "xml",
+      "size_bytes": 62620,
+      "git_blob_sha": "81404df5811b71adc312656c5d5da8fe3338e3a5",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "EVIDENCE/WO65324_2026-11-27_preview_xml.xml",
+      "extension": "xml",
+      "size_bytes": 154902,
+      "git_blob_sha": "b225c731e9e6dc3bbee4b719257d7f1921e22f74",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols",
+      "extension": "ols",
+      "size_bytes": 1164171,
+      "git_blob_sha": "bdfe0234412aef0448978fbf6f6e447847e6d5fd",
+      "role": "OLS project/reference",
+      "duplicate_blob_paths": "EVIDENCE/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols | EVIDENCE/renault new/Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols | Nissan GT-R R35 3.81  V6 BiTurbo DOHC Hitachi  1JF51A SH705822N 7KMOQSUW Original.ols"
+    },
+    {
+      "path": "p_659_r19e1.a2l",
+      "extension": "a2l",
+      "size_bytes": 15441465,
+      "git_blob_sha": "a9e589cf49e0fb36956d4fef6b6444b460bee08b",
+      "role": "A2L reference",
+      "duplicate_blob_paths": "EVIDENCE/renault new/p_659_r19e1.a2l | p_659_r19e1.a2l"
+    },
+    {
+      "path": "public/assets/aistudio/CF48D_7797437d.xml",
+      "extension": "xml",
+      "size_bytes": 17805,
+      "git_blob_sha": "adfa8e74939596807a53894f5874f87fe8435ed7",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": "EVIDENCE/CF48D.xml | public/assets/aistudio/CF48D_7797437d.xml"
+    },
+    {
+      "path": "public/assets/aistudio/EL19A_ignition_decoded_fragment_33ea8e67.xml",
+      "extension": "xml",
+      "size_bytes": 4112,
+      "git_blob_sha": "b18be88305f4ed3522cbe638fd79717d8b9afef0",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "public/assets/aistudio/EL19A_merged_definition_v3_08a300db.xml",
+      "extension": "xml",
+      "size_bytes": 50783,
+      "git_blob_sha": "80e9592e42a68faa21454887ace2c32555273499",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "side/f501_ETC.xml",
+      "extension": "xml",
+      "size_bytes": 8199,
+      "git_blob_sha": "31ebc3523acb0092ac165522ed69b10677940dd2",
+      "role": "XML definition or reference",
+      "duplicate_blob_paths": "CALIBRATIONS/f501_ETC.xml | side/f501_ETC.xml"
+    },
+    {
+      "path": "tests/fixtures/romtool/evidence/valid_listing.lst",
+      "extension": "lst",
+      "size_bytes": 97,
+      "git_blob_sha": "654a8424b2dd6fb9c7bddda58b4237cdb3023cca",
+      "role": "disassembly/listing reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "tests/fixtures/romtool/evidence/valid_rom.bin",
+      "extension": "bin",
+      "size_bytes": 35,
+      "git_blob_sha": "a46f9bfbede04c28de16c166c5ea0fbaee3fb5e8",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "tests/fixtures/romtool/manifest_container.bin",
+      "extension": "bin",
+      "size_bytes": 12,
+      "git_blob_sha": "104140ae0749a1642bf68cb870dbb45aa37f51ed",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "tests/fixtures/romtool/manifest_decoded.bin",
+      "extension": "bin",
+      "size_bytes": 9,
+      "git_blob_sha": "4805d940bfd3f368cab9ee341e82bbc0302c3777",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "tests/fixtures/romtool/nonflat_osiris.bin",
+      "extension": "bin",
+      "size_bytes": 63,
+      "git_blob_sha": "745f17f18b3ee69549e94dd96d2c97152ab52252",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "tests/fixtures/romtool/nonflat_winols.ols",
+      "extension": "ols",
+      "size_bytes": 43,
+      "git_blob_sha": "0a6e2ced6b4a03f69e93faeb41548079cd075032",
+      "role": "OLS project/reference",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "tests/fixtures/romtool/span_image.bin",
+      "extension": "bin",
+      "size_bytes": 72,
+      "git_blob_sha": "5c1b2965d25f53c4dd1c4e7f30411aba2c2dfb4c",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "tests/fixtures/romtool/synthetic_dat_percent6.dat",
+      "extension": "dat",
+      "size_bytes": 30,
+      "git_blob_sha": "f6236d6ef8d9ed01a679ef5e5e1388fe24e5b34a",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "tests/fixtures/romtool/synthetic_hex.hex",
+      "extension": "hex",
+      "size_bytes": 36,
+      "git_blob_sha": "bbe7a69676e7555acc4e1bc25680dfd7cf84f4c5",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "tests/fixtures/romtool/synthetic_s19.s19",
+      "extension": "s19",
+      "size_bytes": 42,
+      "git_blob_sha": "a202b0818573604a0504233952403451836f39ca",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "tests/fixtures/romtool/synthetic_zip_member.zip",
+      "extension": "zip",
+      "size_bytes": 152,
+      "git_blob_sha": "f2b3297736b84e950b6d3e2de24d34a03b07fcc7",
+      "role": "archive/container (members not resolved)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "tests/fixtures/romtool/truncated_dat_percent6.dat",
+      "extension": "dat",
+      "size_bytes": 11,
+      "git_blob_sha": "8282439dba8328d589e910e459a3e5da757af5a5",
+      "role": "Nissan DAT container/candidate (decode identity unverified)",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "tests/fixtures/romtool/truncated_hex.hex",
+      "extension": "hex",
+      "size_bytes": 14,
+      "git_blob_sha": "be50ade45c0722809ed9a787090b90f3364b45d0",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "tests/fixtures/romtool/truncated_s19.s19",
+      "extension": "s19",
+      "size_bytes": 17,
+      "git_blob_sha": "d5c4dec1b76ec4e14e0df8c91a13615121db22cf",
+      "role": "firmware/hex image candidate",
+      "duplicate_blob_paths": ""
+    },
+    {
+      "path": "VERSA f501.bin",
+      "extension": "bin",
+      "size_bytes": 1048576,
+      "git_blob_sha": "3c0b1a261a13801ecd703ba05f8f4e88d8bb4267",
+      "role": "binary ROM candidate (identity requires verification)",
+      "duplicate_blob_paths": ""
+    }
+  ],
+  "limitations": "Git blob SHAs establish exact repository object identity, not decoded ROM SHA-256. Archive contents, DAT decoding, PDX classification and ROM/application identities are not inferred from filename or extension."
+}

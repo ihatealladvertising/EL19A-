@@ -1,0 +1,91 @@
+{
+  "schema": "sh7058-qashqai-direct-reader-pilot-v1",
+  "work_order": "WO90282",
+  "workflow_run_id": 49013526204,
+  "artifact": {
+    "id": 16633553377,
+    "name": "mr20-firmware-comparison-b05f85c3adbd3cc08b528869eae8b02df488f1bf",
+    "sha256": "27a0fd1577091d250a477d42b1bd771401783740c372bcd510d6e1e01c221074",
+    "expires_at": "2027-03-12T19:01:17Z"
+  },
+  "source": {
+    "container_path": "EVIDENCE/Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.zip",
+    "container_sha256": "26199e277156bbc7a4834d32c3125db6f0748a974e71e760c7c8d78341b6bace",
+    "container_size_bytes": 643447,
+    "selected_member": "Nissan_Qashqai_2006_2.0i_140_hp_Hitachi_BEDxxx_MECxxx_OBD_NR.bin",
+    "decoded_rom_sha256": "6c8073482993f55cb9821b94be08b95cd8d2a53243db79c018ced6b61f8448d2",
+    "decoded_rom_size_bytes": 2097152,
+    "fid": "1TRKH1HN6",
+    "cpu": "SH705828N",
+    "active_end": 1048576
+  },
+  "candidate_window": {
+    "start": 33280,
+    "end_exclusive": 103008,
+    "basis": "user-supplied prior binary-inspection boundary; not re-derived by this pilot"
+  },
+  "checksum_coverage": {
+    "start": 33280,
+    "end_exclusive": 131072,
+    "status": "OK",
+    "basis": "existing verifier cal16 record; not treated as calibration-object boundary"
+  },
+  "coverage": {
+    "literal_pointer_seed_count": 7757,
+    "routine_candidate_count": 1776,
+    "routine_scanned_count": 1776,
+    "routine_omitted_by_budget": 0,
+    "max_routines": 2048,
+    "max_blocks_per_routine": 48,
+    "max_instructions_per_block": 48,
+    "cfg_block_count": 47026,
+    "memory_access_event_count": 76688,
+    "direct_rom_read_observation_count": 8221,
+    "direct_rom_read_candidate_count": 1740,
+    "unresolved_base_or_provenance_count": 25326,
+    "unresolved_index_count": 353,
+    "non_rom_memory_event_count": 17609,
+    "outside_candidate_window_pointer_event_count": 12,
+    "unsupported_transition_count": 245,
+    "unknown_transition_count": 4578,
+    "boundary_count": 29344,
+    "merge_count": 10837
+  },
+  "observation_class_counts": {
+    "DIRECT_POINTER_READ": 4523,
+    "DIRECT_DISPLACED_READ": 2970,
+    "DIRECT_INDEXED_READ": 722,
+    "DIRECT_ROM_READ_CANDIDATE": 6
+  },
+  "candidate_class_counts": {
+    "DIRECT_POINTER_READ": 1221,
+    "DIRECT_DISPLACED_READ": 371,
+    "DIRECT_INDEXED_READ": 142,
+    "DIRECT_ROM_READ_CANDIDATE": 6
+  },
+  "catalogues": {
+    "qashqai": {
+      "helper_candidates": 483,
+      "direct_reader_candidates": 1740,
+      "direct_reader_observations": 33547,
+      "unified_address_index": 2212,
+      "overlap_relations": 1
+    },
+    "el19a": {
+      "helper_candidates": 293,
+      "audited_direct_reader_objects": 12,
+      "audited_direct_reader_paths": 11,
+      "unified_address_index": 305,
+      "overlap_relations": 3
+    }
+  },
+  "audited_sources": {
+    "object_register_git_blob_sha1": "1b14867232f4479c3318b7f923ed117eed1513de",
+    "access_paths_git_blob_sha1": "b1ccf6e2cb6b2f2fe0ac746bae00678474777cd8",
+    "el19a_decoded_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+    "stage16_lst_sha256": "148385bbec91f6a491dcaa403962836f709c2f273df9a17ec51f1dea5f7f4549"
+  },
+  "semantic_promotions": false,
+  "raw_xml_rom_lst_findings_workbook_tune_changes": false,
+  "status": "BOUNDED_PILOT_PASSED_NOT_FULL_READER_CENSUS"
+}

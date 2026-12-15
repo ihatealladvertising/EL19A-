@@ -1,0 +1,3 @@
+inventory_id	declared_start	declared_end	declared_bytes	adjacent_read_address	adjacent_read_value	axis_max	query_domain	upper_edge_interpolation	max_product	interpolation_result	declared_extent_change
+UNM_143	0x0F276	0x0F27D	00 00 00 00 00 00 00 00	0x0F27E	00	0x74	U8[FFFF85A8] = 0..255	data[7]=0; data[8]=0; high-word contribution=0	0	0 for all UBYTE queries	NO
+UNM_146	0x0F326	0x0F32D	00 00 00 00 00 00 00 00	0x0F32E	8C	0x74	U8[FFFF85A8] = 0..255	data[7]=0; data[8]=0x8C; raw fraction q	0x8C*0xFF=35700 < 65536	0 for all UBYTE queries	NO

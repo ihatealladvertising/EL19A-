@@ -1,0 +1,47 @@
+{
+  "wo_id": "WO90040",
+  "owner": "buffy-20261205-wo90040",
+  "target_rom_sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
+  "obd_pid_0x0E_sink": {
+    "address_range": "0x000B90E2..0x000B9152",
+    "formula_can_byte": "B = clamp((112 - U8[FFFF85CB]) * 2, -128, +127) + 128",
+    "physical_deg_BTDC": "clamp(112 - U8[FFFF85CB], -64, +63)",
+    "resolution_deg_per_lsb": 1,
+    "constant_112_source": "byte[0x0000841D]",
+    "timing_value_ram": "FFFF85CB (base FFFF85C4 + 7)"
+  },
+  "sub_4410E": {
+    "address": "0x0004410E",
+    "reads": ["FFFF1324", "FFFF1325"],
+    "mask": "0x7F (bit7 = knock-window flag)",
+    "stores": ["FFFF108E", "FFFF1D13"],
+    "correction_term": "U8[FFFF85A5]",
+    "gate": "byte[0x00008CD3] bit1",
+    "knock_delta_forced_zero_when_gate_clear": true
+  },
+  "ignition_maps": {
+    "0x09B2E": {"reader": "sub_22CB8", "axes": "dynamic GBR+0x10 / GBR+0x00", "geometry": "16x16 UBYTE", "el13a_byte_diffs": 38, "status": "alternate operating-mode map, GBR root unresolved"},
+    "0x09C2E": {"reader": "sub_22CB8", "axes": "X=0x0E4AC (load), Y=0x0E4BC (RPM x50)", "geometry": "16x16 UBYTE", "el13a_byte_diffs": 0, "status": "base map, identical payload to 0x09DAE"},
+    "0x09DAE": {"reader": "sub_22CB8", "axes": "X=0x0E4AC (load), Y=0x0E4BC (RPM x50)", "geometry": "16x16 UBYTE", "el13a_byte_diffs": 0, "status": "base map, selected by FFFF1D7D.bit7 alternate path"}
+  },
+  "knock_slices": {
+    "0xB212": {"reader": "sub_22DA8", "axes": "0xE0BE / 0xE0E2", "geometry": "16x16 UBYTE", "role": "base slice, always evaluated, result FFFF2870", "el13a_byte_diffs": 254},
+    "0xB012": {"reader": "sub_22DA8", "axes": "0xE0BE / 0xE0E2", "geometry": "16x16 UBYTE", "role": "selected when GBR+0xFC bit1 set, result FFFF2871", "el13a_byte_diffs": 204},
+    "0xB112": {"reader": "sub_22DA8", "axes": "0xE0BE / 0xE0E2", "geometry": "16x16 UBYTE", "role": "selected when GBR+0xFC bit1 clear, result FFFF2871", "el13a_byte_diffs": 249}
+  },
+  "adjacent_surfaces": {
+    "0x0A0E2": {"reader": "sub_22B44", "axes": "0xE006 / 0xE002", "geometry": "4x4 UBYTE", "result": "FFFF1054+0x6A8 (UWORD)"},
+    "0x0A272": {"reader": "sub_22B44", "axes": "same family as 0xA0E2", "geometry": "4x4 UBYTE", "role": "paired follow-up lookup"},
+    "0x0A452": {"reader": "sub_22C00", "axes": "0xF576 / 0xF57E", "geometry": "8x8 UBYTE"},
+    "0x0AFF2": {"reader": "sub_22B44", "axes": "0xE5CC / 0xE5C8", "geometry": "4x4 UBYTE", "status": "constant in EL19A; all 16 bytes differ vs EL13A (disabled/neutralized)"}
+  },
+  "unresolved": [
+    "Cold/Base/Warm/Octane/MBT assignment of 0x09B2E/0x09C2E/0x09DAE",
+    "Absolute GBR root for 0x09B2E dynamic-axis calls",
+    "Physical domain of 0xE0E2/0xE0BE/0xE002/0xE006/0xE5C8/0xE5CC/0xF576/0xF57E",
+    "Downstream consumer of FFFF2870/71 (knock slice results) to actuator",
+    "Hardware spark-angle timer register identity (PC 0x47686 conflict)",
+    "Whether 0x0AFF2 flat value is a deliberate disable"
+  ],
+  "disposition": "RECONCILE (qualifies earlier 0x902E claim as not a verified ignition map; verified maps are 0x09B2E/0x09C2E/0x09DAE)"
+}
