@@ -7,6 +7,8 @@ on:
       - "tools/v4y713_a2l_source_local.py"
       - ".github/workflows/v4y713-a2l-source-local.yml"
       - "upload/4y713/64601000_m3.a2l"
+      - "EVIDENCE/64811000p2_m.a2l"
+      - "EVIDENCE/RFCC_2XHK19BDF1.a2l"
       - "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_v1.jsonl.gz"
       - "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_target_join_v1.tsv.gz"
       - "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_axis_catalogue_v1.tsv.gz"
@@ -15,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: v4y713-a2l-source-local-main
@@ -33,6 +36,14 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Download existing V6 source-local graph artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: sh7058-stage4-v6-a2l-source-local
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 49029726834
+          path: tmp/v6-a2l-source-local
       - name: Compile canonical parser and V4Y713 adapter; run parser regression tests
         run: |
           python3 -m py_compile tools/romraider_ref_index.py tools/v4y713_a2l_source_local.py
@@ -64,6 +75,10 @@ jobs:
           assert m["counts"]["fixed_axis_coolant_temperature_vectors"] == 98
           assert m["counts"]["fixed_axis_vectors_point_count_mismatch"] == 0
           assert m["counts"]["m4r_axis_catalogue_rows_reused"] == 574
+          assert m["counts"]["v6_graph_symbols_reused"] == 21635
+          assert m["counts"]["v6_fixed_axis_descriptors"] > 0
+          assert m["counts"]["juke_parser_symbols"] > 0
+          assert m["counts"]["juke_fixed_axis_descriptors"] > 0
           assert m["counts"]["v4y713_m4r_exact_physical_axis_matches"] >= 0
           assert m["counts"]["m4r_target_join_rows_reused"] == 11207
           assert m["counts"]["transitive_m4r_el19a_bridge_rows"] > 0
@@ -86,6 +101,13 @@ jobs:
           by_rpm_name = {x["characteristic_name"]: x for x in rpm}
           teng = json.loads(by_rpm_name["mTENGMAP"]["fixed_axis_physical_values"])
           assert teng == [float(x) for x in range(400, 6401, 400)], teng
+          with gzip.open(out / "v4y713_v6_exact_physical_axis_crosswalk_v1.tsv.gz", "rt", encoding="utf-8", newline="") as stream:
+              v6_axes = list(csv.DictReader(stream, delimiter=chr(9)))
+          with gzip.open(out / "v4y713_juke_exact_physical_axis_crosswalk_v1.tsv.gz", "rt", encoding="utf-8", newline="") as stream:
+              juke_axes = list(csv.DictReader(stream, delimiter=chr(9)))
+          assert len(v6_axes) == m["counts"]["v6_exact_physical_axis_matches"]
+          assert len(juke_axes) == m["counts"]["juke_exact_physical_axis_matches"]
+          assert all(x["is_target_proof"] == "False" for x in v6_axes + juke_axes)
           with gzip.open(out / "v4y713_m4r_exact_physical_axis_crosswalk_v1.tsv.gz", "rt", encoding="utf-8", newline="") as stream:
               axis_crosswalk = list(csv.DictReader(stream, delimiter=chr(9)))
           assert len(axis_crosswalk) == m["counts"]["v4y713_m4r_exact_physical_axis_matches"]
@@ -117,6 +139,8 @@ jobs:
             tools/v4y713_a2l_source_local.py \
             .github/workflows/v4y713-a2l-source-local.yml \
             upload/4y713/64601000_m3.a2l \
+            EVIDENCE/64811000p2_m.a2l \
+            EVIDENCE/RFCC_2XHK19BDF1.a2l \
             EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_v1.jsonl.gz \
             EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_target_join_v1.tsv.gz \
             EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_axis_catalogue_v1.tsv.gz; do
