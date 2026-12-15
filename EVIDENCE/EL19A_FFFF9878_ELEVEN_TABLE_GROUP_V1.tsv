@@ -1,0 +1,12 @@
+address	cohort_disposition	v22_geometry	storage	axis	reader_context	selector	immediate_sink	query_evidence	limits
+0x09F7E	NOT_A_MEMBER_DISCREPANCY	3D 4x4	U8_BE	0x0DE7E (4pt)	NO_FFFF9878_READER_ESTABLISHED	UNKNOWN	UNKNOWN	No query path in cited target trace; V22 entry is 4x4 UBYTE	V22 category [System & Non-Tunable] is not runtime non-use proof
+0x10206	CONFIRMED_MEMBER	2D 16x1	U16_BE	0x109B4	 sub_6F69E	FFFF1E13.bit3=0	FFFF2B4E	U16[FFFF9878] UWORD query	physical FFFF9858 source domain/freshness unresolved
+0x10226	CONFIRMED_MEMBER	2D 16x1	U16_BE	0x109B4	sub_6F69E	FFFF1E13.bit3=0	FFFF2B50	U16[FFFF9878] UWORD query	physical FFFF9858 source domain/freshness unresolved
+0x10246	CONFIRMED_MEMBER	2D 16x1	U16_BE	0x109B4	sub_6F69E	selected scale lookup	FFFF29AC	U16[FFFF9878] UWORD query	Q15 multiplier semantics in V22; source domain/freshness unresolved
+0x10CC2	CONFIRMED_MEMBER	2D 16x1	U16_BE	0x109B4	sub_6F69E	FFFF1E13.bit3=1	FFFF2B4E	U16[FFFF9878] UWORD query	physical FFFF9858 source domain/freshness unresolved
+0x10CE2	CONFIRMED_MEMBER	2D 16x1	U16_BE	0x109B4	sub_6F69E	FFFF1E13.bit3=1	FFFF2B50	U16[FFFF9878] UWORD query	physical FFFF9858 source domain/freshness unresolved
+0x12A4E	CONFIRMED_MEMBER	2D 16x1	U16_BE	0x12C3E	sub_6F8EC	FFFF1E13.bit3=0	FFFF2C76	U16[FFFF9878] UWORD query	physical FFFF9858 source domain/freshness unresolved
+0x12A6E	CONFIRMED_MEMBER	2D 16x1	U16_BE	0x12C3E	sub_6F8EC	FFFF1E13.bit3=0	FFFF2C76	U16[FFFF9878] UWORD query	physical FFFF9858 source domain/freshness unresolved
+0x12A8E	CONFIRMED_MEMBER	2D 16x1	U16_BE	0x12C3E	sub_6F8EC	selected scale lookup	FFFF2C8E	U16[FFFF9878] UWORD query	Q15 multiplier semantics in V22; source domain/freshness unresolved
+0x12D18	CONFIRMED_MEMBER	2D 16x1	U16_BE	0x12C3E	sub_6F8EC	FFFF1E13.bit3=1	FFFF2C76	U16[FFFF9878] UWORD query	physical FFFF9858 source domain/freshness unresolved
+0x12D38	CONFIRMED_MEMBER	2D 16x1	U16_BE	0x12C3E	sub_6F8EC	FFFF1E13.bit3=1	FFFF2C76	U16[FFFF9878] UWORD query	physical FFFF9858 source domain/freshness unresolved
