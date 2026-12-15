@@ -231,3 +231,14 @@ Accordingly, this bridge is a navigation shortlist only. It does not identify an
 - [Exact symbol-name crosswalk](V4Y713_DONOR_INGEST/v4y713_m4r_exact_name_crosswalk_v1.tsv.gz)
 
 All generated V4Y713 rows remain `evidence_class=donor` and `is_target_proof=false`. No EL19A XML or target semantics were modified.
+
+
+## 7. Five-source corpus manifest
+
+A machine-readable five-source manifest is now published:
+
+- [Five-A2L donor corpus manifest](V4Y713_DONOR_INGEST/five_a2l_donor_manifest_v1.json)
+
+It records the five logical sources, source identities available from repository evidence, processor/application partitions, the exact V6 upload alias, the V6-version S19/HEX/PT4/PT53 association, and the M4R correlation group. The V6 alias is not counted as a sixth A2L. Missing M4R CPU identity and unavailable Juke/V6 SHA-256 values are left explicitly null/absent rather than inferred.
+
+The corpus manifest is an identity/compatibility register; it does not merge source-local addresses or records across architectures.
