@@ -276,3 +276,30 @@ No per-code XML was found for **CM80A, ZH96E, ZH98E or ZK03C** in this public re
 The XMLs show that the CF48D child-label list spans multiple definition bases and application metadata patterns: CF48D, CF41E, CF49A, CF44D, CF40D and A2L. Some records share the caseid `6GIZ7N4`; CM40C does not. These are useful definition-organization clues, but the XML repository itself contains internal application inconsistencies. **No child has been promoted to CF48D-equivalent firmware, and no calibration semantics have been transferred.**
 
 Output: `repro_child_code_xml_metadata_crosscheck.tsv` (19 rows; 15 XML files found; 4 absent). Public source snapshot: `Pytrex/NissanDefinitions`, branch `master`, tree not truncated; individual XML Git blob SHAs are recorded row by row. No XML source was modified.
+
+
+## 11. Bounded Nissan / Infiniti engine-family and ECM application context (2026-12-15)
+
+This is a deliberately small public-catalogue context overlay prompted by the observed Nissan/Infiniti model-family relationship. It is not an expanded EPC crawl and does not modify any ROM, calibration, definition, or family-index source.
+
+### VQ35DE: 350Z and G35
+
+- Nissan's 2006–2007 350Z catalogue lists ECM `23710-CF48D`, replacing `23710-CF40A` and `23710-CF40D`. Its notes distinguish production date, transmission and base-model applicability. Source: https://parts.nissanusa.com/parts/nissan-engine-control-module-ecm-23710cf48d
+- Infiniti's 2006 G35 powertrain catalogue separately lists `23710-CM30C` for sedan automatic 2WD and `23710-CM31C` for sedan manual without AWD; it also lists `23710-CM41C` for coupe manual. Source: https://parts.infinitiusa.com/v-2006-infiniti-g35--base--3-5l-v6-gas/electrical--powertrain-control?assembly=1
+- The 2006 G35 coupe ECM catalogue identifies the VQ35DE and distinguishes additional applications, including `23710-CM32C` (4WD) and `23710-CM40C` (coupe automatic), with separate supersession chains. Source: https://www.infinitipartsdeal.com/parts-list/2006-infiniti-g35-coupe/engine_electrical/engine_control_module.html
+
+**Interpretation:** G35 is a strong VQ35DE engine-family context donor for understanding 350Z-era Nissan powertrain systems. The ECM part numbers are not the same as CF48D, and the catalogues explicitly split by body, transmission, drivetrain and production date. This supports contextual comparison—not ECM interchangeability, firmware identity, or calibration transfer.
+
+### VK56DE: Armada and QX56
+
+- The 2005 Armada ECM catalogue lists `23710-ZC020` for 4WD SE and `23710-ZC060` for 4WD SE/LE, each with its own supersession. It separately lists ZH-series 2WD/4WD applications. Source: https://www.nissanpartsdeal.com/parts-list/2005-nissan-armada/engine_electrical/engine_control_module.html
+- The 2004 QX56 catalogue identifies `23710-ZC070` for LE 5.6L VK56DE, replaced by `23710-ZC07A`, and separately lists `23710-ZC065` / `23710-ZC06A`. Source: https://www.infinitipartsdeal.com/oem-2004-infiniti-qx56-engine_control_module.html
+
+**Interpretation:** Armada and QX56 are useful VK56DE-era platform-family comparators. The public catalogues show distinct ECM part-number branches; do not transfer ZC070 to Armada or assume matching software. The earlier ZC070 child-code crosswalk should be labelled QX56-supported, not Armada-confirmed.
+
+### Machine-readable overlay and boundaries
+
+- `repro_nissan_infiniti_family_context.tsv` contains eight bounded ECM/application rows, with source class, URL, fitment notes and an explicit `NOT_ESTABLISHED` firmware-equivalence field.
+- Evidence classes are public OEM-branded parts catalogues/catalogue mirrors. These are catalogue-level fitment leads, not VIN-specific FAST extracts. Supersession means service replacement, not binary identity.
+- No additional ROM/DAT decode, firmware comparison, A2L/XML promotion, or calibration-semantic transfer was performed. No CF48D candidate status changed.
+- This pass does not attempt to enumerate all Nissan/Infiniti badge counterparts. It records only the two engine-family pairs relevant to the current CF48D context.
