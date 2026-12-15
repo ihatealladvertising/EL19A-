@@ -1166,11 +1166,11 @@
     },
     "report": {
       "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_investigation_report.md",
-      "commit_sha": "55935695f3a16c2c4018aeca964664862fba495e"
+      "commit_sha": "ffe2221dbfc7ef04f5528cea6cce62d649f2058c"
     },
     "method": "Search public Nissan/Infiniti parts catalogues and community ECU crosswalks by exact child-code suffix and 23710-<suffix>. Preserve source class and conflicting application claims; do not infer part number where no exact result was located.",
     "limitations": [
-      "No VIN-specific Nissan FAST/EPC lookup performed; Nissan TechInfo states a a VIN is used when the current ECM part number cannot be read; the public TechInfo workflow also accepts the current ECU part number and TYPE-ID.",
+      "No VIN-specific Nissan FAST/EPC extract was performed. Nissan TechInfo describes lookup using current ECU part number, ECU TYPE-ID and EPC-linked FAST data; Nissan's reprogramming bulletin says to use the VIN in EPC when the old ECM cannot be accessed and its part number cannot be read.",
       "CM80A has conflicting FX45/VK45DE versus FX35/VQ35DE application descriptions for the same 23710-CM80A / 1CM80A / 6ZV5WN62 identifiers.",
       "CF41B, CF49A, CF50A, ZH96E and ZH98E have no verified 23710-series ECM part number in this pass.",
       "A part-number or service-supersession relationship does not establish binary identity, firmware equivalence, or transferable calibration semantics."
@@ -1202,7 +1202,7 @@
     },
     "report": {
       "path": "EVIDENCE/REPROGRAMMING_CORPUS_DISCOVERY/repro_investigation_report.md",
-      "commit_sha": "40606348656d9c0498b8af55465c369ff7a4f262"
+      "commit_sha": "ffe2221dbfc7ef04f5528cea6cce62d649f2058c"
     },
     "findings": [
       "CF41A/CF41B/CF41D/CF41E XMLs declare 2006 JDM 350Z Base MT and use CF41E as rom base for A/B/D.",
