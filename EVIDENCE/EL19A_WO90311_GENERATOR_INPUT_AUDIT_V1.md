@@ -31,3 +31,18 @@ Run [49470476820](https://github.com/ihatealladvertising/EL19A-/actions/runs/494
 4. The exact old quarantine ROM path `EVIDENCE/VERSA f501.bin` is absent; the replacement uses the byte-pinned root `VERSA f501.bin`.
 
 These are missing-input/provenance blockers, not permission to substitute a similar catalogue, scan, ROM path, or inferred dataset. Preserve the existing V1 outputs as historical evidence. No V22 XML, ROM, V23 output, or WO90278 artifact is changed.
+
+
+## Actions artifact recovery check — 2026-12-15
+
+Inspected non-expired GitHub Actions artifacts from run `48999830448`:
+- Artifact `el19a-corpus-enabled-scan`, ID `16628090069`, archive digest `sha256:f48d4925145f4017c842413efd2ae770800a0c1b7a7731ccc64ab0d491b4ae2c`.
+- Archive contains `catalogue.json`, `scan_export.json`, `evidence_dossier.json`, `run_manifest.json`, and `run_logs.json`.
+- Catalogue schema: `sh705x-per-address-catalogue-v1`; 293 per-address candidates, 147 axes, 377 observations. Scan export has 293 table bases, 377 calls, 369 resolved calls, 8 unresolved calls, and 34 helpers.
+- Target identity matches the pinned VERSA ROM exactly: SHA-256 `bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a`.
+
+This is a valid related scanner artifact, but it contains no `scalar_candidates` array and does not contain either the original 2,066 population or the separate 2,739 population. It also does not reproduce the preserved 589-row CFG sweep (the artifact's scan export has 369 resolved calls). It cannot be substituted for the missing Phase B/D source inputs.
+
+Also inspected the artifact listing for `calibration-intelligence-wo90015`, ID `16627189570`; its archive contains a calibration-intelligence bundle plus graph nodes/edges, not the missing direct-read candidate population.
+
+Disposition: preserve these artifacts as related target-matched evidence. The original 2,066 source/schema and the 2,739 enhanced scalar-candidate catalogue remain unrecovered; no substitution is authorized.
