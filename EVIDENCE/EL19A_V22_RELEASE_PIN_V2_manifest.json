@@ -28,8 +28,8 @@
     },
     "root_axis_inventory": {
       "path": "EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv",
-      "size_bytes": 164153,
-      "sha256": "00ff3d83df6c96040ddf5dff5db5f4a667e41db9c3a7af94448bbef72ec89b6f"
+      "size_bytes": 163505,
+      "sha256": "33c5cd1a27dace7e1013024801c396ca353b66c6e4e7c33725031fef7eb5852d"
     }
   },
   "counts": {
@@ -71,6 +71,9 @@
     "test": "tests/test_v22_direct_read_join.py",
     "fixture_cases": 5,
     "analysis_harness_result": "PASS",
-    "repository_test_run": "PENDING"
+    "repository_test_run": "PASS",
+    "workflow_run_id": 49467772496,
+    "workflow_url": "https://github.com/ihatealladvertising/EL19A-/actions/runs/49467772496",
+    "tests_passed": 7
   }
 }
