@@ -9,6 +9,11 @@ on:
       - "tools/v22_direct_read_join.py"
       - "tests/test_v22_xml_inventory.py"
       - "tests/test_v22_direct_read_join.py"
+      - "tools/v22_cfg_candidate_screen.py"
+      - "tests/test_v22_cfg_candidate_screen.py"
+      - "VERSA f501.bin"
+      - "EVIDENCE/EL19A_CFG_V22_ACTUAL_ADDRESS_RECONCILIATION_V1.tsv"
+      - "EVIDENCE/EL19A_CFG_CANDIDATE_SCREENING_V2.tsv"
       - ".github/workflows/v22-regression-tests.yml"
   pull_request:
     paths:
