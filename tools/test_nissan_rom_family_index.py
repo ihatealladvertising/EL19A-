@@ -1,4 +1,4 @@
-"""Synthetic tests for the Nissan ROM identity/family index; no real ROMs."""
+"""Synthetic tests for the Nissan ROM identity/family index; no real ROMs. Full-geometry profile counts are data-derived, not fixed at the historical 541 baseline."""
 import contextlib
 import csv
 import gzip
