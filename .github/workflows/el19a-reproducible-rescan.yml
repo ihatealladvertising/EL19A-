@@ -8,6 +8,10 @@ on:
       - ".github/workflows/el19a-reproducible-rescan.yml"
       - "tools/el19a_cfg_context_and_direct_sweep.py"
       - "tests/test_el19a_cfg_context_and_direct_sweep.py"
+      - "tests/test_reconcile_scalar_candidates_v22.py"
+      - "tools/reconcile_scalar_candidates_v22.py"
+      - "tests/test_sh705x_discovery_v2.py"
+      - "tools/sh705x_discovery_v2.py"
 
 permissions:
   contents: read
@@ -40,6 +44,7 @@ jobs:
           expected = {
               "VERSA f501.bin": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
               "CALIBRATIONS/EL19A_SH7058_tunable_v22.xml": "82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553",
+              "EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv": "33c5cd1a27dace7e1013024801c396ca353b66c6e4e7c33725031fef7eb5852d",
           }
           for name, digest in expected.items():
               got = hashlib.sha256(Path(name).read_bytes()).hexdigest()
@@ -50,15 +55,17 @@ jobs:
               "EVIDENCE/SH7058_CONTEXT_GRAPH_STAGE4/lookup_callsite_matrix_v2.tsv",
               "tools/sh705x_discovery_v2.py",
               "tools/el19a_cfg_context_and_direct_sweep.py",
+              "tools/reconcile_scalar_candidates_v22.py",
+              "EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv",
               "lib/romtool/processors/sh705x_direct.py",
           ]:
               assert Path(name).is_file(), name
               print("PRESENT", name, hashlib.sha256(Path(name).read_bytes()).hexdigest())
           PY
-          python -m py_compile tools/sh705x_discovery_v2.py tools/el19a_cfg_context_and_direct_sweep.py lib/romtool/processors/sh705x_direct.py
+          python -m py_compile tools/sh705x_discovery_v2.py tools/el19a_cfg_context_and_direct_sweep.py tools/reconcile_scalar_candidates_v22.py lib/romtool/processors/sh705x_direct.py
 
       - name: Run direct-reader reconciliation regression tests
-        run: python -m unittest -v tests.test_el19a_cfg_context_and_direct_sweep
+        run: python -m unittest -v tests.test_el19a_cfg_context_and_direct_sweep tests.test_reconcile_scalar_candidates_v22 tools.test_sh705x_discovery_v2
 
       - name: Rebuild target SH7058 catalogue and scalar population
         run: |
@@ -70,6 +77,16 @@ jobs:
             --address-space file_offset \
             --enhanced-window 128 \
             --include-scalars
+
+      - name: Reconcile regenerated scalars against the pinned V22 root/axis inventory
+        run: |
+          python tools/reconcile_scalar_candidates_v22.py \\
+            --catalogue out/el19a-repro/target/catalogue.json \\
+            --inventory EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv \\
+            --rom "VERSA f501.bin" \\
+            --xml CALIBRATIONS/EL19A_SH7058_tunable_v22.xml \\
+            --out-tsv out/el19a-repro/target/scalar_v22_reconciliation.tsv \\
+            --out-json out/el19a-repro/target/scalar_v22_reconciliation.json
 
       - name: Re-run complete target CFG and direct-ROM-reader sweep
         run: |
@@ -111,6 +128,7 @@ jobs:
               if p.is_file() and p.name != "regeneration_manifest.json":
                   outputs.append({"path":str(p),"size_bytes":p.stat().st_size,"sha256":digest(p)})
           cat=json.loads(Path("out/el19a-repro/target/catalogue.json").read_text())
+          scalar_recon=json.loads(Path("out/el19a-repro/target/scalar_v22_reconciliation.json").read_text())
           manifest={
               "schema":"el19a-reproducible-regeneration-v1",
               "git_commit":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
@@ -124,6 +142,14 @@ jobs:
                   "helpers":len(cat.get("helpers",[])),
                   "observations":len(cat.get("observations",[])),
                   "implicit_grids":len(cat.get("implicit_grids",{})),
+              },
+              "scalar_v22_reconciliation":{
+                  "scalar_candidate_count":scalar_recon.get("scalar_candidate_count"),
+                  "classification_counts":scalar_recon.get("classification_counts"),
+                  "v22_root_count":scalar_recon.get("v22_root_count"),
+                  "v22_axis_addressed_row_count":scalar_recon.get("v22_axis_addressed_row_count"),
+                  "coordinate_label_mismatch_count":scalar_recon.get("coordinate_label_mismatch_count"),
+                  "unresolved_root_extent_count":scalar_recon.get("unresolved_root_extent_count"),
               },
               "outputs":outputs,
           }
