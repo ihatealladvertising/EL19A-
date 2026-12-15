@@ -9,6 +9,7 @@ on:
       - "upload/4y713/64601000_m3.a2l"
       - "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_v1.jsonl.gz"
       - "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_target_join_v1.tsv.gz"
+      - "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_axis_catalogue_v1.tsv.gz"
       - "CONTROL/WO90316.md"
   workflow_dispatch:
 
@@ -62,6 +63,8 @@ jobs:
           assert m["counts"]["fixed_axis_rpm_vectors"] == 56
           assert m["counts"]["fixed_axis_coolant_temperature_vectors"] == 98
           assert m["counts"]["fixed_axis_vectors_point_count_mismatch"] == 0
+          assert m["counts"]["m4r_axis_catalogue_rows_reused"] == 574
+          assert m["counts"]["v4y713_m4r_exact_physical_axis_matches"] >= 0
           assert m["counts"]["m4r_target_join_rows_reused"] == 11207
           assert m["counts"]["transitive_m4r_el19a_bridge_rows"] > 0
           assert m["counts"]["m4r_symbols_compared"] > 30000
@@ -83,6 +86,10 @@ jobs:
           by_rpm_name = {x["characteristic_name"]: x for x in rpm}
           teng = json.loads(by_rpm_name["mTENGMAP"]["fixed_axis_physical_values"])
           assert teng == [float(x) for x in range(400, 6401, 400)], teng
+          with gzip.open(out / "v4y713_m4r_exact_physical_axis_crosswalk_v1.tsv.gz", "rt", encoding="utf-8", newline="") as stream:
+              axis_crosswalk = list(csv.DictReader(stream, delimiter=chr(9)))
+          assert len(axis_crosswalk) == m["counts"]["v4y713_m4r_exact_physical_axis_matches"]
+          assert all(x["is_target_proof"] == "False" for x in axis_crosswalk)
           with gzip.open(out / "v4y713_m4r_el19a_target_candidate_bridge_v1.tsv.gz", "rt", encoding="utf-8", newline="") as stream:
               bridge = list(csv.DictReader(stream, delimiter=chr(9)))
           assert bridge and all(x["is_target_proof"] == "False" for x in bridge)
@@ -111,7 +118,8 @@ jobs:
             .github/workflows/v4y713-a2l-source-local.yml \
             upload/4y713/64601000_m3.a2l \
             EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_v1.jsonl.gz \
-            EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_target_join_v1.tsv.gz; do
+            EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_el19a_target_join_v1.tsv.gz \\
+            EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_axis_catalogue_v1.tsv.gz; do
             if ! git diff --quiet "$GITHUB_SHA" origin/main -- "$input"; then
               echo "Relevant ingestion input changed during run: $input; artifact retained, refusing publication."
               exit 1
