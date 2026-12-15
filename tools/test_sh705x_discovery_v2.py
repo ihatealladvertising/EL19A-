@@ -326,5 +326,84 @@ class AtomicOutputAndManifestCliTests(unittest.TestCase):
             self.assertEqual(man["input"]["decoded_rom_sha256"], hashlib.sha256(rom).hexdigest())
 
 
+    def test_direct_reader_and_audited_evidence_remain_separate_in_unified_catalogue(self):
+        rom = bytearray(0x24000)
+        helpers = {0x20000: HelperSpec(0x20000, "2D_AXIS", "uint16", 4, 1, "uint8", "", 0, 0)}
+        calls = [
+            _make_raw_call(0x20000, 0x22010, 0x09000, 0x09500, 4, 1, 0x09000, 0x09500, elem_type="uint16")
+        ]
+        scan_doc = build_scan_export("synth_direct.bin", bytes(rom), helpers, calls)
+        decoded_sha = scan_doc["input"]["decoded_rom_sha256"]
+        direct = {
+            "decoded_rom_sha256": decoded_sha,
+            "coverage": {"direct_rom_read_candidate_count": 1, "direct_rom_read_observation_count": 1},
+            "candidates": [{
+                "candidate_id": "direct:test:0x09000:u8",
+                "object_base": 0x09000,
+                "object_base_hex": "0x09000",
+                "element_width_bytes": 1,
+                "extent_bytes": None,
+                "extent_status": "NOT_PROVEN",
+                "discovery_class": "DIRECT_POINTER_READ",
+                "reader_sites": [0x22010],
+                "observations": ["direct-observation:test"],
+                "physical_semantics": "UNRESOLVED",
+            }],
+            "observations": [{
+                "observation_id": "direct-observation:test",
+                "object_base": 0x09000,
+                "effective_ea": 0x09000,
+                "reader_pc": 0x22010,
+            }],
+        }
+        audited = {
+            "schema": "audited-direct-reader-test-v1",
+            "status": "PINNED_TEST_FIXTURE",
+            "target_identity": {"decoded_rom_sha256": decoded_sha},
+            "sources": {"fixture": "synthetic"},
+            "objects": [{
+                "object_id": "audited-object:test",
+                "address_value": 0x09004,
+                "end_exclusive_value": 0x09008,
+            }],
+            "reader_paths": [{"path_id": "audited-path:test"}],
+            "regression_examples": [],
+        }
+
+        cat = d2.to_per_address_catalogue(
+            scan_doc,
+            address_space="file_offset",
+            direct_reader_discovery=direct,
+            audited_direct_reader_evidence=audited,
+        )
+        self.assertEqual(cat["candidates"][0]["address"], 0x09000)
+        self.assertEqual(cat["candidates"][0]["address_hex"], "0x09000")
+        self.assertEqual(len(cat["direct_reader_candidates"]), 1)
+        self.assertEqual(cat["direct_reader_candidates"][0]["candidate_kind"], "DIRECT_ROM_READ")
+        self.assertFalse(cat["direct_reader_candidates"][0]["is_target_proof"])
+        self.assertEqual(len(cat["direct_reader_observations"]), 1)
+        self.assertEqual(cat["direct_reader_coverage"]["scan_class"], "DIRECT_ROM_READ")
+        self.assertTrue(cat["direct_reader_coverage"]["helper_candidates_are_separate"])
+        self.assertEqual(cat["audited_direct_reader_evidence"]["object_count"], 1)
+        self.assertEqual(len(cat["audited_direct_reader_objects"]), 1)
+        self.assertEqual(len(cat["audited_direct_reader_paths"]), 1)
+        shared = next(row for row in cat["unified_address_index"] if row["address"] == 0x09000)
+        self.assertEqual(len(shared["helper_candidate_ids"]), 1)
+        self.assertEqual(len(shared["direct_reader_candidate_ids"]), 1)
+        self.assertFalse(shared["identity_asserted"])
+        self.assertTrue(any(row["source_kind"] == "AUDITED_DIRECT_ROM_OBJECT" for row in cat["extent_records"]))
+        self.assertTrue(all(row["merge_performed"] is False for row in cat["overlap_relations"]))
+
+    def test_direct_reader_decoded_rom_identity_must_match_helper_scan(self):
+        rom = bytearray(0x24000)
+        helpers = {0x20000: HelperSpec(0x20000, "2D_AXIS", "uint16", 4, 1, "uint8", "", 0, 0)}
+        scan_doc = build_scan_export("synth_identity.bin", bytes(rom), helpers, [])
+        with self.assertRaisesRegex(ValueError, "decoded ROM SHA-256 does not match"):
+            d2.to_per_address_catalogue(
+                scan_doc,
+                direct_reader_discovery={"decoded_rom_sha256": "f" * 64, "candidates": [], "observations": []},
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
