@@ -17,6 +17,11 @@ on:
       - "tests/test_v22_direct_read_join.py"
       - "tests/test_v22_cfg_candidate_screen.py"
       - "tests/test_v22_cfg_role_audit.py"
+      - "tools/v22_triage_slice.py"
+      - "tests/test_v22_triage_slice.py"
+      - "EVIDENCE/EL19A_DIRECT_READ_TRIAGE_SLICE_01_V1.tsv"
+      - "EVIDENCE/EL19A_DIRECT_READ_TRIAGE_SLICE_02_ACTUAL_V22_V1.tsv"
+      - "EVIDENCE/EL19A_DIRECT_READ_TRIAGE_SLICE_01_V2.tsv"
       - "VERSA f501.bin"
       - ".github/workflows/v22-regression-tests.yml"
   pull_request:
@@ -74,10 +79,18 @@ jobs:
             --expected-rom-sha256 bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a \
             --endian big
           cmp EVIDENCE/EL19A_CFG_CANDIDATE_SCREENING_V2.tsv "${RUNNER_TEMP}/EL19A_CFG_CANDIDATE_SCREENING_V2.tsv"
+      - name: Regenerate corrected 100-row V22 triage slice
+        run: |
+          python3 tools/v22_triage_slice.py \
+            --source EVIDENCE/EL19A_DIRECT_READ_TRIAGE_SLICE_01_V1.tsv \
+            --membership EVIDENCE/EL19A_DIRECT_READ_TRIAGE_SLICE_02_ACTUAL_V22_V1.tsv \
+            --out "${RUNNER_TEMP}/EL19A_DIRECT_READ_TRIAGE_SLICE_01_V2.tsv"
+          cmp EVIDENCE/EL19A_DIRECT_READ_TRIAGE_SLICE_01_V2.tsv "${RUNNER_TEMP}/EL19A_DIRECT_READ_TRIAGE_SLICE_01_V2.tsv"
       - name: Run focused V22 regression tests
         run: |
           python3 -m unittest -v \
             tests/test_v22_xml_inventory.py \
             tests/test_v22_direct_read_join.py \
             tests/test_v22_cfg_candidate_screen.py \
-            tests/test_v22_cfg_role_audit.py
+            tests/test_v22_cfg_role_audit.py \\
+            tests/test_v22_triage_slice.py
