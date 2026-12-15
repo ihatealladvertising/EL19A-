@@ -122,3 +122,7 @@ These gaps are expected: V22 defines tunable calibration tables/axes, not every 
 4. **Update WO90295–WO90299** with supersession notes referencing this actual V22 reconciliation.
 
 **WO90311 Status:** Phase A (pin) ✅, Phases B–E ✅ **COMPLETE**
+
+## Supersession — Phase E correction V2 (2026-12-15)
+
+The Phase E section and conclusion above are historical and **superseded** by `EVIDENCE/EL19A_CFG_CANDIDATE_SCREENING_V2.md`. The original generator counted distinct bytes in a fixed 32-byte window; it did not decode elements by declared width or endianness. Therefore its `CANDIDATE_TABLE` dispositions and recommendation to promote both addresses to V23 are withdrawn. The corrected helper-shaped U16 decode records 149 distinct elements at `0x0D8D6` and 10 at `0x0DAB6`, while explicitly retaining extent uncertainty and `semantic_disposition=UNRESOLVED`. Neither address is promoted by WO90311.
