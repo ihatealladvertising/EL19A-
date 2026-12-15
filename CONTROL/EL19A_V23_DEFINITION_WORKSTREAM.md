@@ -1,0 +1,45 @@
+# EL19A V23 Definition Builder Workstream
+
+Bounded work orders derived from Gemini's December 14 scantool-to-definition-builder plan.
+
+## Operating rules
+- V22 is immutable. V23 outputs remain staging-only until separately reviewed.
+- Follow governing definition policy and the repository evidence hierarchy.
+- Keep the active WO90278 selector/DMA investigation independent and untouched.
+- Direct-read observations are not table definitions.
+- Donor correlations are not EL19A target proof.
+- Do not infer physical semantics or units without target-side evidence.
+- No owner-field or worker-lane machinery is required.
+- Execute one dependency-eligible OPEN order at a time; after closeout, continue to the next eligible order.
+- If a prerequisite finds no valid candidates, record that result; do not manufacture additions.
+
+## Work orders
+| ID | Scope |
+|---|---|
+| [WO90295](WO90295.md) | Pin V22 baseline and establish V23 change boundary |
+| [WO90296](WO90296.md) | Correct direct-ROM candidate field reconciliation |
+| [WO90297](WO90297.md) | Triage one bounded slice of direct-ROM candidates |
+| [WO90298](WO90298.md) | Reconcile CFG helper-backed addresses against V22 |
+| [WO90299](WO90299.md) | Quarantine CFG candidates that are constant or non-tunable |
+| [WO90300](WO90300.md) | Audit V22 CFG query and sink resolution fields |
+| [WO90301](WO90301.md) | Audit named V22 axis and context leads |
+| [WO90302](WO90302.md) | Verify target PID associations for 0x0E800 and 0x0F062 |
+| [WO90303](WO90303.md) | Trace the shared U16 FFFF9878 eleven-table group |
+| [WO90304](WO90304.md) | Audit exact-payload cross-ROM matches as corroboration |
+| [WO90305](WO90305.md) | Quarantine M4R master-tree objects absent from V22 |
+| [WO90306](WO90306.md) | Specify evidence-gated V23 builder contract |
+| [WO90307](WO90307.md) | Implement minimal V23 candidate normalizer and ledger writer |
+| [WO90308](WO90308.md) | Add focused V23 builder safety and determinism tests |
+| [WO90309](WO90309.md) | Generate V23 staging preview from audited evidence |
+| [WO90310](WO90310.md) | Independently audit V23 preview and release invariants |
+
+## Dependency outline
+- Baseline: WO90295.
+- Direct-read reconciliation and one bounded triage slice: WO90296 → WO90297.
+- CFG address reconciliation and quarantine: WO90298 → WO90299.
+- Query/sink audit and named axis/group investigations: WO90300 → WO90301 / WO90303; PID follow-up WO90302.
+- Existing donor evidence audits: WO90304 and WO90305.
+- Builder: WO90306 → WO90307 → WO90308.
+- Staging preview: WO90309; independent audit: WO90310.
+
+**Status:** All listed work orders are OPEN. This is a workstream index, not a replacement for a repository-wide registry.
