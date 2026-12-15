@@ -6,12 +6,14 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
+import sh705x_rom_loader as loader
 from sh705x_rom_loader import _crc16_x25, _hitachi_ecm_encrypt_word, load_hitachi_ecm_can_dat
 
 from nissan_mr20_crosswalk import (
@@ -207,6 +209,63 @@ class ModernHitachiEcmCanTests(unittest.TestCase):
         raw[-1] ^= 0x01
         with self.assertRaisesRegex(ValueError, "CRC-16/XMODEM"):
             load_hitachi_ecm_can_dat(bytes(raw))
+
+    def test_full_part_number_discriminator_breaks_prefix_collision_and_fails_closed(self):
+        part = b"11FB1D00000"
+        true_key = 0x124DCA1B
+        false_key = 0x4580CA1B
+        true_sample = b"\\x00\\x00\\xFF\\xFF" + part + b"12345678901"
+        prefix_collision = (
+            b"\\x00\\x00\\xFF\\xFF" + b"11FB1E0003" + b"11FB1D1" + b"12345"
+        )
+        self.assertEqual(len(true_sample), 26)
+        self.assertEqual(len(prefix_collision), 26)
+        self.assertIn(part[:6], prefix_collision)
+        self.assertNotIn(part, prefix_collision)
+
+        frames = [
+            {"address": index * 4, "payload": b"\\x00\\x00\\x00\\x00"}
+            for index in range(32)
+        ]
+
+        def fake_f2(_word, key_lo):
+            return 0xFFFF if key_lo == 0xCA1B else 0
+
+        def fake_f1(_word, key_hi):
+            return 0xFFFF if key_hi in (0x124D, 0x4580) else 0
+
+        def recover_with_samples(sample_map):
+            def fake_decrypt(_payload, key):
+                return sample_map[key]
+
+            with (
+                patch.object(loader, "_hitachi_ecm_f2", side_effect=fake_f2),
+                patch.object(loader, "_hitachi_ecm_f1", side_effect=fake_f1),
+                patch.object(loader, "_hitachi_ecm_decrypt_bytes", side_effect=fake_decrypt),
+            ):
+                return loader._recover_hitachi_ecm_can_key(frames, [part.decode("ascii")])
+
+        legacy_scores = {}
+        for key, sample in ((true_key, true_sample), (false_key, prefix_collision)):
+            score = 100 if part[:6] in sample else 0
+            score += 20 if sample[2:4] == b"\\xFF\\xFF" else 0
+            score += sum(1 for value in sample[4:26] if 0x30 <= value <= 0x5A)
+            legacy_scores[key] = score
+        self.assertEqual(legacy_scores, {true_key: 142, false_key: 142})
+
+        selected_key, metadata = recover_with_samples({
+            true_key: true_sample,
+            false_key: prefix_collision,
+        })
+        self.assertEqual(selected_key, true_key)
+        self.assertEqual(metadata["key_candidate_count"], 2)
+        self.assertEqual(metadata["selected_header_score"], 142)
+
+        with self.assertRaisesRegex(ValueError, "2 best-scoring keys with score 42"):
+            recover_with_samples({
+                true_key: prefix_collision,
+                false_key: prefix_collision,
+            })
 
 
 if __name__ == "__main__":
