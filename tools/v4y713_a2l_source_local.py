@@ -427,7 +427,10 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, out_dir: Path) -> d
             "characteristic_axis_refs_resolved": sum(x.get("resolution_status") == "RESOLVED" for x in axis_edges),
             "axis_descriptors_total": len(axis_catalogue),
             "fixed_axis_descriptors": sum(x.get("axis_attribute") == "FIX_AXIS" for x in axis_catalogue),
-            "fixed_axis_vectors_decoded": sum(bool(x.get("fixed_axis_mode")) for x in axis_catalogue),\n            "fixed_axis_vectors_with_inverse_affine_conversion": sum(bool(x.get("raw_to_physical_formula")) for x in axis_catalogue),\n            "fixed_axis_rpm_vectors": len(rpm_axes),\n            "fixed_axis_coolant_temperature_vectors": len(coolant_axes),
+            "fixed_axis_vectors_decoded": sum(bool(x.get("fixed_axis_mode")) for x in axis_catalogue),
+            "fixed_axis_vectors_with_inverse_affine_conversion": sum(bool(x.get("raw_to_physical_formula")) for x in axis_catalogue),
+            "fixed_axis_rpm_vectors": len(rpm_axes),
+            "fixed_axis_coolant_temperature_vectors": len(coolant_axes),
             "fixed_axis_vectors_point_count_mismatch": sum(x.get("fixed_axis_count_matches_max_points") is False for x in axis_catalogue),
             "m4r_target_join_rows_reused": len(m4r_target_rows),
             "transitive_m4r_el19a_bridge_rows": len(bridge_rows),
@@ -448,7 +451,9 @@ def run(a2l_path: Path, m4r_path: Path, m4r_join_path: Path, out_dir: Path) -> d
             "evidence_class": "donor", "is_target_proof": False,
             "description_matches_are_candidates_only": True,
             "no_semantic_or_calibration_transfer_authorized": True,
-            "no_matching_V4Y713_calibration_image_supplied": True,\n            "fixed_axis_physical_values_use_inverse_affine_RAT_FUNC": True,\n            "donor_axis_conversions_are_not_EL19A_target_proof": True,
+            "no_matching_V4Y713_calibration_image_supplied": True,
+            "fixed_axis_physical_values_use_inverse_affine_RAT_FUNC": True,
+            "donor_axis_conversions_are_not_EL19A_target_proof": True,
         },
         "outputs": {}
     }
