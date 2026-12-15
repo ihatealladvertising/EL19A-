@@ -57,7 +57,7 @@ def build_inventory(xml_path: Path) -> list[dict[str, str]]:
                 "type": a.get("type", ""),
                 "address": addr,
                 "address_numeric": _hex_number(addr),
-                "address_space": "ROM_FILE_OFFSET" if addr else "STATIC_INLINE",
+                "address_space": "file_offset" if addr else "static_inline",
                 "dimensions": dims,
                 "sizex": a.get("sizex", ""),
                 "sizey": a.get("sizey", ""),
