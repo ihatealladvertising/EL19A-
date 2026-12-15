@@ -13,9 +13,11 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import sys
 import xml.etree.ElementTree as ET
+import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
@@ -42,6 +44,8 @@ DEFAULT_V22_XML = ROOT / "CALIBRATIONS/EL19A_SH7058_tunable_v22.xml"
 DEFAULT_EL19A_CFG_TSV = ROOT / "EVIDENCE/EL19A_CFG_1074_CONTEXT_SWEEP_V1.tsv"
 DEFAULT_EL19A_DP_TSV = ROOT / "EVIDENCE/EL19A_DIRECT_READER_AND_PERIPHERAL_SWEEP_V1.tsv"
 DEFAULT_EM43A_BIN = ROOT / "EVIDENCE/EM43A.bin"
+ARCHIVE_EVIDENCE_ZIP = ROOT / "el19a_evidence_results_2026-12-13.zip"
+ARCHIVE_EL19A_CFG_MEMBER = "EVIDENCE/EL19A_CFG_1074_CONTEXT_SWEEP_V1.tsv"
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -349,6 +353,29 @@ def scan_and_trace_image(
     return summary, linked_rows, matched_v22_table_pairs, matched_v22_axis_pairs
 
 
+def _iter_el19a_cfg_rows(cfg_tsv: Path) -> List[dict]:
+    """Read Stage-1 EL19A CFG context rows, verifying required schema."""
+    with cfg_tsv.open(encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f, delimiter="\t")
+        fields = set(reader.fieldnames or ())
+        if "table_addr" in fields:
+            return list(reader)
+
+    if cfg_tsv.resolve() == DEFAULT_EL19A_CFG_TSV.resolve() and ARCHIVE_EVIDENCE_ZIP.exists():
+        with zipfile.ZipFile(ARCHIVE_EVIDENCE_ZIP) as zf:
+            if ARCHIVE_EL19A_CFG_MEMBER in zf.namelist():
+                raw = zf.read(ARCHIVE_EL19A_CFG_MEMBER).decode("utf-8")
+                z_reader = csv.DictReader(io.StringIO(raw), delimiter="\t")
+                z_fields = set(z_reader.fieldnames or ())
+                if "table_addr" in z_fields:
+                    return list(z_reader)
+
+    raise ValueError(
+        f"EL19A CFG context TSV {cfg_tsv} is missing required 'table_addr' column "
+        f"(found columns: {sorted(fields)})"
+    )
+
+
 def build_el19a_cfg_lookup(cfg_tsv: Path) -> Dict[str, dict]:
     """Aggregate EL19A CFG 1,074-call context by table address."""
     agg: Dict[str, dict] = defaultdict(lambda: {
@@ -364,36 +391,35 @@ def build_el19a_cfg_lookup(cfg_tsv: Path) -> Dict[str, dict]:
         "stores": [],
         "consumers": [],
     })
-    with cfg_tsv.open(encoding="utf-8", newline="") as f:
-        for row in csv.DictReader(f, delimiter="\t"):
-            taddr = row.get("table_addr") or ""
-            if not taddr:
-                continue
-            rec = agg[taddr]
-            ck = (row.get("call_pc", ""), row.get("helper", ""))
-            if ck not in rec["seen_calls"]:
-                rec["seen_calls"].add(ck)
-                rec["call_count"] += 1
-            for field, key in (
-                ("lst_routine", "routines"),
-                ("query1_expr", "q1_exprs"),
-                ("query2_expr", "q2_exprs"),
-                ("query1_ram", "q1_rams"),
-                ("query2_ram", "q2_rams"),
-                ("branch_gates", "gates"),
-                ("post_call_stores", "stores"),
-                ("post_call_consumers", "consumers"),
-            ):
-                val = (row.get(field) or "").strip()
-                if val:
-                    for part in val.split(";"):
-                        part = part.strip()
-                        if part and part not in rec[key]:
-                            rec[key].append(part)
-            for tok in extract_ram_tokens(f"{row.get('query1_ram', '')};{row.get('query2_ram', '')}"):
-                tok_h = f"0x{tok}"
-                if tok_h not in rec["q_rams"]:
-                    rec["q_rams"].append(tok_h)
+    for row in _iter_el19a_cfg_rows(cfg_tsv):
+        taddr = row.get("table_addr") or ""
+        if not taddr:
+            continue
+        rec = agg[taddr]
+        ck = (row.get("call_pc", ""), row.get("helper", ""))
+        if ck not in rec["seen_calls"]:
+            rec["seen_calls"].add(ck)
+            rec["call_count"] += 1
+        for field, key in (
+            ("lst_routine", "routines"),
+            ("query1_expr", "q1_exprs"),
+            ("query2_expr", "q2_exprs"),
+            ("query1_ram", "q1_rams"),
+            ("query2_ram", "q2_rams"),
+            ("branch_gates", "gates"),
+            ("post_call_stores", "stores"),
+            ("post_call_consumers", "consumers"),
+        ):
+            val = (row.get(field) or "").strip()
+            if val:
+                for part in val.split(";"):
+                    part = part.strip()
+                    if part and part not in rec[key]:
+                        rec[key].append(part)
+        for tok in extract_ram_tokens(f"{row.get('query1_ram', '')};{row.get('query2_ram', '')}"):
+            tok_h = f"0x{tok}"
+            if tok_h not in rec["q_rams"]:
+                rec["q_rams"].append(tok_h)
     return agg
 
 

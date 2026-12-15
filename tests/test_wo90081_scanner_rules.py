@@ -9,6 +9,18 @@ def w16(rom, off, val):
     rom[off + 1] = val & 0xFF
 
 
+def _default_policy() -> backend.HelperCallPolicy:
+    return backend.HelperCallPolicy(
+        helper_addresses=frozenset(),
+        calibration_low=0,
+        calibration_high=0x100000,
+        helper_band_low=0,
+        helper_band_high=0,
+        register_window_bytes=56,
+        target_follow_limit=20,
+    )
+
+
 class WO90081ScannerRulesTests(unittest.TestCase):
     def test_gbr_tracking_resolves_stc_gbr(self):
         # dominating constant load into GBR, then stc gbr,r4
@@ -21,7 +33,7 @@ class WO90081ScannerRulesTests(unittest.TestCase):
         w16(rom, 0x14, 0x0412)
         struct.pack_into(">I", rom, 0x18, 0x00012340)
         # call at 0x20
-        st = backend.track_register_window(bytes(rom), 0x20, 0x00, None, 4, 56)
+        st = backend.track_register_window(bytes(rom), 0x20, 0x00, None, 4, _default_policy())
         self.assertEqual(st.get(4), 0x00012340)
         self.assertTrue((st.get(17, 0) & (1 << 4)) == 0)  # not stack-derived
 
@@ -54,7 +66,7 @@ class WO90081ScannerRulesTests(unittest.TestCase):
         # r1 = r15 (stack ptr), then r4 = r1 (mov), call at 0x20
         w16(rom, 0x10, 0x61F3)  # mov r15,r1
         w16(rom, 0x12, 0x6413)  # mov r1,r4
-        st = backend.track_register_window(bytes(rom), 0x20, 0x00, None, 4, 56)
+        st = backend.track_register_window(bytes(rom), 0x20, 0x00, None, 4, _default_policy())
         self.assertIsNone(st.get(4))
         self.assertTrue((st.get(17, 0) & (1 << 4)) != 0)
 

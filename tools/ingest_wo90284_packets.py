@@ -468,8 +468,7 @@ def ingest_wo90284_packets(
                 query_node_by_ram[ram] = nid
 
     # Load immutable repository join tables
-    with v22_join_path.open(encoding="utf-8", newline="") as f:
-        v22_rows = list(csv.DictReader(f, delimiter="\t"))
+    v22_rows, v22_raw_bytes = packet_slicer.load_v22_join_rows(v22_join_path)
     v22_by_addr = {_norm_addr(r["table_addr"]): r for r in v22_rows}
 
     mr20_meta_by_key: Dict[Tuple[str, str, str], dict] = {}
@@ -508,7 +507,7 @@ def ingest_wo90284_packets(
         parsed_packets.sort(key=lambda x: (x["wo_id"], x["packet_num"]))
 
         new_packets = 0
-        v22_blob = _file_git_blob_sha1(v22_join_path)
+        v22_blob = _git_blob_sha1(v22_raw_bytes)
         mr20_blob = _file_git_blob_sha1(mr20_linked_path)
 
         for pkt in parsed_packets:

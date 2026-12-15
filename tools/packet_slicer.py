@@ -10,16 +10,50 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 import sys
+import zipfile
 from collections import defaultdict
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_V22_JOIN = ROOT / "EVIDENCE/EL19A_V22_CFG_QUERY_SINK_JOIN_V1.tsv"
 DEFAULT_MR20_LINKED = ROOT / "EVIDENCE/MR18_MR20_V22_LINKED_CFG_CONTEXT_V1.tsv"
 DEFAULT_OUT_DIR = ROOT / "LOCAL_PACKETS"
+ARCHIVE_EVIDENCE_ZIP = ROOT / "el19a_evidence_results_2026-12-13.zip"
+ARCHIVE_V22_JOIN_MEMBER = "EVIDENCE/EL19A_V22_CFG_QUERY_SINK_JOIN_V1.tsv"
+REQUIRED_V22_JOIN_COLS = frozenset({
+    "table_addr",
+    "v22_category",
+    "el19a_el13a_differs",
+    "query_resolved_flag",
+})
+
+
+def load_v22_join_rows(v22_join_path: Path = DEFAULT_V22_JOIN) -> Tuple[List[dict], bytes]:
+    """Load V22 CFG query/sink join rows, validating schema and recovering archived default if overwritten."""
+    raw_bytes = v22_join_path.read_bytes()
+    reader = csv.DictReader(io.StringIO(raw_bytes.decode("utf-8")), delimiter="\t")
+    fields = set(reader.fieldnames or ())
+    if REQUIRED_V22_JOIN_COLS.issubset(fields):
+        return list(reader), raw_bytes
+
+    if v22_join_path.resolve() == DEFAULT_V22_JOIN.resolve() and ARCHIVE_EVIDENCE_ZIP.exists():
+        with zipfile.ZipFile(ARCHIVE_EVIDENCE_ZIP) as zf:
+            if ARCHIVE_V22_JOIN_MEMBER in zf.namelist():
+                z_raw = zf.read(ARCHIVE_V22_JOIN_MEMBER)
+                z_reader = csv.DictReader(io.StringIO(z_raw.decode("utf-8")), delimiter="\t")
+                z_fields = set(z_reader.fieldnames or ())
+                if REQUIRED_V22_JOIN_COLS.issubset(z_fields):
+                    return list(z_reader), z_raw
+
+    missing = sorted(REQUIRED_V22_JOIN_COLS - fields)
+    raise ValueError(
+        f"V22 CFG join TSV {v22_join_path} is missing required columns {missing} "
+        f"(found columns: {sorted(fields)})"
+    )
 
 
 def classify_wo_loop(row: dict) -> str:
@@ -118,8 +152,7 @@ def build_packets(
     max_bytes: int = 7800,
     wo_filter: Optional[str] = None,
 ) -> dict:
-    with v22_join_path.open(encoding="utf-8", newline="") as f:
-        v22_rows = list(csv.DictReader(f, delimiter="\t"))
+    v22_rows, _ = load_v22_join_rows(v22_join_path)
 
     donor_by_addr = _dedup_donor_map(mr20_linked_path)
 

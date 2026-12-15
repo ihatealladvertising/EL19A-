@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -35,6 +36,13 @@ class TestMr20CfgContextAndV22Bridge(unittest.TestCase):
         self.assertIn("0x0A452", lookup)
         self.assertIn("0xFFFF84BA", lookup["0x0A452"]["q_rams"])
         self.assertIn("0xFFFF85A4", lookup["0x0A452"]["q_rams"])
+
+    def test_el19a_cfg_lookup_rejects_unrecognized_custom_schema(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            bad_tsv = Path(td) / "wrong_schema.tsv"
+            bad_tsv.write_text("addr_type\taddress\taxis1_addr\nTABLE\t0x0A452\t0x0B000\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                bridge.build_el19a_cfg_lookup(bad_tsv)
 
 
 if __name__ == "__main__":

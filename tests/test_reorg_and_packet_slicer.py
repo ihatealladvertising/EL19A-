@@ -58,6 +58,14 @@ class TestReorgAndPacketSlicer(unittest.TestCase):
             self.assertLessEqual(res["max_packet_bytes"], 7800)
             self.assertTrue((out / "INDEX.md").exists())
 
+    def test_packet_slicer_rejects_unrecognized_custom_v22_join_schema(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            bad_tsv = tmp / "wrong_v22_join.tsv"
+            bad_tsv.write_text("table_addr\ttable_hex\tquery_resolved_flag\n0x0A0F2\t0x0A0F2\tTrue\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                packet_slicer.build_packets(v22_join_path=bad_tsv, out_dir=tmp / "packets")
+
 
 if __name__ == "__main__":
     unittest.main()
