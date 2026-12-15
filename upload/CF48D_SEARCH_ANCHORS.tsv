@@ -1,0 +1,44 @@
+token	token_type	exact_or_inferred	source_file	source_location	notes
+CF48D	rom_code	exact	EVIDENCE/CF48D.xml	line 3 <xmlid>CF48D</xmlid> (also line 6 internalidstring, line 7 ecuid 1CF48D)	Master ROM code and XML/internal ID string; also master ROM index row 85 and uprev ecus line 68.
+6GIZ7N4	case_id	exact	EVIDENCE/CF48D.xml	line 4 <caseid>6GIZ7N4</caseid>	Case ID from RomRaider XML.
+2401	internal_id_address	exact	EVIDENCE/CF48D.xml	line 5 <internalidaddress>2401</internalidaddress>	Internal ID address as stored in XML.
+1CF48D	ecu_id	exact	EVIDENCE/CF48D.xml	line 7 <ecuid>1CF48D</ecuid>	ECU ID from RomRaider XML.
+2006	model_year	exact	EVIDENCE/CF48D.xml	line 8 <year>2006</year>	Model year.
+USDM	market	exact	EVIDENCE/CF48D.xml	line 9 <market>USDM</market>	Market descriptor.
+Nissan	make	exact	EVIDENCE/CF48D.xml	line 10 <make>Nissan</make>	Make.
+350Z	model	exact	EVIDENCE/CF48D.xml	line 11 <model>350Z</model>	Model.
+Touring	submodel	exact	EVIDENCE/CF48D.xml	line 12 <submodel>Touring</submodel>	Submodel.
+AT	transmission	exact	EVIDENCE/CF48D.xml	line 13 <transmission>AT</transmission>	Transmission.
+SH7058	cpu_memmodel	exact	EVIDENCE/CF48D.xml	line 14 <memmodel>SH7058</memmodel>	CPU/memory model.
+Big	endian	exact	EVIDENCE/CF48D.xml	line 15 <endian>Big</endian>	Endianness.
+Nisprog	flash_method	exact	EVIDENCE/CF48D.xml	line 16 <flashmethod>Nisprog</flashmethod>	Flash method.
+1024kb	file_size	exact	EVIDENCE/CF48D.xml	line 17 <filesize>1024kb</filesize>	ROM file size as declared.
+Pytrex	author	exact	EVIDENCE/CF48D.xml	line 18 <author>Pytrex</author>	XML author.
+v1.0	xml_version	exact	EVIDENCE/CF48D.xml	line 19 <version>v1.0</version>	XML version.
+CF40A	related_rom_code	exact	EVIDENCE/CF48D.xml	line 21 Potential Children comment; master index row 84; uprev ecus line 68	Master list marks CF40A as non-master updated to CF48D; XML lists it as a potential child.
+CF41A	related_rom_code	exact	EVIDENCE/CF48D.xml	line 21 Potential Children comment	Potential child listed in XML.
+CF41B	related_rom_code	exact	EVIDENCE/CF48D.xml	line 21 Potential Children comment	Potential child listed in XML.
+CF41D	related_rom_code	exact	EVIDENCE/CF48D.xml	line 21 Potential Children comment	Potential child listed in XML.
+CF41E	related_rom_code	exact	EVIDENCE/CF48D.xml	line 21 Potential Children comment	Potential child listed in XML.
+CF42A	related_rom_code	exact	EVIDENCE/CF48D.xml	line 21 Potential Children comment	Potential child listed in XML.
+CF44B	related_rom_code	exact	EVIDENCE/CF48D.xml	line 21 Potential Children comment	Potential child listed in XML.
+CF44C	related_rom_code	exact	EVIDENCE/CF48D.xml	line 21 Potential Children comment	Potential child listed in XML.
+CF49A	related_rom_code	exact	EVIDENCE/CF48D.xml	line 21 Potential Children comment	Potential child listed in XML.
+CM80A	related_rom_code	exact	EVIDENCE/CF48D.xml	line 21 Potential Children comment	Potential child listed in XML.
+ZC070	related_rom_code	exact	EVIDENCE/CF48D.xml	line 21 Potential Children comment	Potential child listed in XML.
+CF44D	related_rom_code	exact	EVIDENCE/CF48D.xml	line 23 Confirmed Children comment	Confirmed child listed in XML.
+CF50A	related_rom_code	exact	EVIDENCE/CF48D.xml	line 23 Confirmed Children comment	Confirmed child listed in XML.
+CM30C	related_rom_code	exact	EVIDENCE/CF48D.xml	line 23 Confirmed Children comment	Confirmed child listed in XML.
+CM32C	related_rom_code	exact	EVIDENCE/CF48D.xml	line 23 Confirmed Children comment	Confirmed child listed in XML.
+CM40C	related_rom_code	exact	EVIDENCE/CF48D.xml	line 23 Confirmed Children comment	Confirmed child listed in XML.
+ZH96E	related_rom_code	exact	EVIDENCE/CF48D.xml	line 23 Confirmed Children comment	Confirmed child listed in XML.
+ZH98E	related_rom_code	exact	EVIDENCE/CF48D.xml	line 23 Confirmed Children comment	Confirmed child listed in XML.
+ZK03C	related_rom_code	exact	EVIDENCE/CF48D.xml	line 23 Confirmed Children comment	Confirmed child listed in XML.
+CF48D.bin	rom_binary_filename	exact	EVIDENCE/CF48D.bin	repository path EVIDENCE/CF48D.bin	Local ROM binary; SHA-256 fceae3e61f6517b1eb287c4938984498bfa5164688c3985d98baeeaaf52b04f1; size 1,048,576 bytes.
+CF48D.xml	rom_xml_filename	exact	EVIDENCE/CF48D.xml	repository path EVIDENCE/CF48D.xml	RomRaider XML definition.
+CF48D.bin.lst	disassembly_filename	exact	EVIDENCE/CF48D.bin.lst	repository path EVIDENCE/CF48D.bin.lst; line 13 File Name field points to CF48D.bin	IDA disassembly listing.
+CF48D_7797437d.xml	aistudio_xml_filename	exact	public/assets/aistudio/CF48D_7797437d.xml	repository path public/assets/aistudio/CF48D_7797437d.xml	AI Studio copy of the same XML.
+fceae3e61f6517b1eb287c4938984498bfa5164688c3985d98baeeaaf52b04f1	sha256	exact	EVIDENCE/CF48D.bin	SHA-256 digest of EVIDENCE/CF48D.bin	Binary hash.
+1048576	binary_size_bytes	exact	EVIDENCE/CF48D.bin	file size from directory listing	Equals 1024kb declared in XML.
+VQ35DE	engine_code	exact	EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_master_rom_code_index.tsv	row 85 (CF48D); vehicle catalog line 68	Engine code from master ROM index.
+CF48D_fceae3e6	scan_artifact_basename	exact	EVIDENCE/SH7058_CROSS_ROM_SCANS_V1/tsv/CF48D_fceae3e6.calls.tsv	filenames CF48D_fceae3e6.calls.tsv, .helpers.tsv, .tables.tsv	Cross-ROM scan artifact name built from ROM code and hash prefix.
