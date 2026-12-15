@@ -244,7 +244,7 @@ The located suffixes are CF40A, CF41A, CF41D, CF41E, CF42A, CF44B, CF44C, CF44D,
 
 ### Why the EPC task is not closed
 
-Nissan TechInfo's ECU lookup states that a 17-character VIN is used to retrieve ECU part information, applicability, build-date ranges and FAST-file data. The public pages located here are catalogue-level evidence and cannot replace that VIN/FAST step. No VIN was supplied for these donor applications, and no authenticated FAST extract was available. Therefore, the five unmatched codes and the CM80A application conflict remain open; even the 14 located part numbers are part-number/application leads, not firmware-equivalence evidence.
+Nissan TechInfo's ECU lookup states that a VIN is used to retrieve ECU part information, applicability, build-date ranges and FAST-file data. The public pages located here are catalogue-level evidence and cannot replace that VIN/FAST step. No VIN was supplied for these donor applications, and no authenticated FAST extract was available. Therefore, the five unmatched codes and the CM80A application conflict remain open; even the 14 located part numbers are part-number/application leads, not firmware-equivalence evidence.
 
 The child-code list in the public CF48D XML and the third-party ROM configuration list are discovery leads. Neither source, nor a shared 23710 suffix, proves firmware equivalence to CF48D. In particular, CM80A and ZC070 point to distinct engine/application families and must remain quarantined from direct CF48D semantics.
 
