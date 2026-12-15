@@ -1,34 +1,34 @@
 {
-  "observation_rows": 589,
-  "unique_table_addresses": 291,
-  "unique_axis1_addresses": 116,
-  "unique_axis2_addresses": 31,
-  "unique_axis_union_addresses": 146,
-  "unique_combined_addresses": 425,
-  "unique_axis_only_addresses": 134,
-  "unique_addresses_with_multiple_observation_roles": 13,
+  "cfg_role_partition": {
+    "axis_only_addresses": 134,
+    "sum": 425,
+    "top_level_addresses": 291
+  },
   "multiple_role_patterns": {
     "axis1+axis2": 1,
     "axis1+table": 11,
     "axis2+table": 1
   },
-  "cfg_role_partition": {
-    "top_level_addresses": 291,
-    "axis_only_addresses": 134,
-    "sum": 425
-  },
+  "observation_rows": 589,
+  "reconciliation_classification_sum": 425,
   "reconciliation_classifications": {
     "AXIS_MATCH": 134,
     "HOLD": 1,
     "ROOT_ABSENT": 1,
     "ROOT_MATCH": 289
   },
-  "reconciliation_classification_sum": 425,
+  "unique_addresses_with_multiple_observation_roles": 13,
+  "unique_axis1_addresses": 116,
+  "unique_axis2_addresses": 31,
+  "unique_axis_only_addresses": 134,
+  "unique_axis_union_addresses": 146,
+  "unique_combined_addresses": 425,
+  "unique_table_addresses": 291,
   "v22_membership": {
-    "root_matches_including_dual_role": 292,
     "axis_matches_including_dual_role": 148,
     "both_root_and_axis": 17,
+    "not_represented_or_hold": 2,
     "represented_union": 423,
-    "not_represented_or_hold": 2
+    "root_matches_including_dual_role": 292
   }
 }
