@@ -38,6 +38,10 @@
     "fixed_axis_vectors_with_inverse_affine_conversion": 327,
     "functions": 360,
     "groups": 0,
+    "juke_exact_physical_axis_matches": 5651,
+    "juke_exact_physical_axis_v4y713_symbols": 277,
+    "juke_fixed_axis_descriptors": 402,
+    "juke_parser_symbols": 20041,
     "m4r_axis_catalogue_rows_reused": 574,
     "m4r_description_candidates": 7026,
     "m4r_exact_kind_name_matches": 0,
@@ -61,7 +65,11 @@
     "transitive_m4r_el19a_bridge_rows": 478,
     "v4y713_m4r_exact_physical_axis_m4r_axis_names": 3,
     "v4y713_m4r_exact_physical_axis_matches": 20,
-    "v4y713_m4r_exact_physical_axis_v4y713_symbols": 8
+    "v4y713_m4r_exact_physical_axis_v4y713_symbols": 8,
+    "v6_exact_physical_axis_matches": 5266,
+    "v6_exact_physical_axis_v4y713_symbols": 315,
+    "v6_fixed_axis_descriptors": 336,
+    "v6_graph_symbols_reused": 21635
   },
   "interpretation_boundary": {
     "description_matches_are_candidates_only": true,
@@ -85,6 +93,10 @@
       "bytes": 1612,
       "sha256": "7d6020c27b084eed802aae1561f6fabbf107d7e413aeeb5978a689f38c5a5759"
     },
+    "v4y713_juke_exact_physical_axis_crosswalk_v1.tsv.gz": {
+      "bytes": 42509,
+      "sha256": "63065366356131e4bf6e1b8a997d22ebbf416b8a0ec9d644b458897b66cfccc7"
+    },
     "v4y713_m4r_description_candidates_v1.tsv.gz": {
       "bytes": 181782,
       "sha256": "7e3a04381d6d8e1a8a3e58b452eae82fe85b33b35dd3a9f72daacf7db37fc52b"
@@ -104,6 +116,10 @@
     "v4y713_rpm_fixed_axis_catalogue_v1.tsv.gz": {
       "bytes": 1347,
       "sha256": "ceee296519ade68a6dbfffa879cc017f456a0983ddb8bc6c8a810d5a68415e04"
+    },
+    "v4y713_v6_exact_physical_axis_crosswalk_v1.tsv.gz": {
+      "bytes": 40106,
+      "sha256": "570276b7bdeb809a00376b64d3f2eaf70b84ea3960d9c0ed8def44dc92d75c17"
     }
   },
   "parser": {
