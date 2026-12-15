@@ -249,3 +249,30 @@ Nissan TechInfo's ECU lookup states that a 17-character VIN is used to retrieve 
 The child-code list in the public CF48D XML and the third-party ROM configuration list are discovery leads. Neither source, nor a shared 23710 suffix, proves firmware equivalence to CF48D. In particular, CM80A and ZC070 point to distinct engine/application families and must remain quarantined from direct CF48D semantics.
 
 **Next bounded action:** obtain source VINs or readable ECU labels for the five unresolved codes and CM80A, then use Nissan/Infiniti TechInfo / FAST to confirm exact 10-digit software P/N, ECU TYPE-ID, applicability and build date. Until then, keep the five rows unresolved and CM80A conflicted. No additional ROM decoding is justified by this catalogue pass alone.
+
+
+## 10. Public child-definition XML metadata cross-check (2026-12-15)
+
+A second pass inspected the public `Pytrex/NissanDefinitions` Git tree (210 entries) and fetched the exact per-code XML files that exist there. **15 of the 19 child-code labels have a per-code XML file; CM80A, ZH96E, ZH98E and ZK03C do not appear in that repository tree.** The 19-row result, including each path and Git blob SHA, is in `repro_child_code_xml_metadata_crosscheck.tsv`.
+
+This is a third-party definition repository, not Nissan OEM documentation. Its internal `romid` fields are recorded as source claims and are not silently reconciled with directory names, parts catalogues, or other ROM lists.
+
+### XML-defined clusters and conflicts
+
+- **CF40A:** XML says 2006 USDM Nissan 350Z Touring AT, SH7058, caseid `6GIZ7N4`, with `rom base="CF48D"`. This agrees with the broad 350Z AT catalogue lead.
+- **CF41A / CF41B / CF41D / CF41E:** XMLs say 2006 JDM Nissan 350Z Base MT, SH7058, caseid `6GIZ7N4`. CF41A/B/D use CF41E as their `rom base`; CF41E is the base/A2L definition. This is a definition-family relationship, not binary equivalence or a 23710 part-number proof.
+- **CF42A:** XML says 2006 JDM Nissan Fairlady Z Base MT, SH7058, caseid `6GIZ7N4`, with `rom base="CF49A"`. This is consistent with the Japanese Fairlady Z catalogue lead.
+- **CF44B / CF44C / CF44D:** XMLs say 2006 USDM Nissan 350Z AT, SH7058, caseid `6GIZ7N4`; CF44B/C use CF44D as their `rom base`.
+- **CF49A:** XML says 2006 Nissan 350Z, market `Unknown(JDM?)`, submodel `Unknown`, transmission AT, caseid `6GIZ7N4`, and `rom base="A2L"`. Its XML comment lists children CF42A, CF43A and CF44A. This conflicts with the separate ROM configuration list's 2006 350Z VQ35RevUp MT description. Keep the market/transmission unresolved; do not choose one source.
+- **CF50A:** XML says 2006 USDM Nissan 350Z AT, caseid `6GIZ7N4`, `rom base="CF48D"`. The separate ROM configuration list describes a 2006 China 350Z VQ35RevUp MT. This is a direct market/transmission conflict; preserve both claims.
+- **CM30C / CM32C:** files are stored under `G35/`, and the public parts catalogue identifies their 23710 numbers as Infiniti G35 ECMs. However, both XMLs' internal `romid` fields say 2006 USDM Nissan 350Z AT, caseid `6GIZ7N4`, with `rom base="CF48D"`. This is an unresolved folder/catalogue-versus-internal-metadata conflict, not permission to relabel the XML or promote a G35 calibration as CF48D-equivalent.
+- **CM40C:** XML says 2006 USDM Infiniti G35 Sport AT, SH7058, caseid `6ZV2RN10`, with `rom base="CF40D"`. The caseid differs from CF48D's `6GIZ7N4`; its G35 parts-catalogue application does not make it a CF48D same-case child.
+- **ZC070:** file is stored under `QX56/`; internal XML says 2006 JDM Nissan QX56 Base MT, SH7058, caseid `6GIZ7N4`, with `rom base="A2L"`. The separate ROM list and aftermarket ECM catalogue instead describe a 2005 Armada VK56DE application. QX56/Armada platform similarity is not an exact application identity; retain the discrepancy.
+
+No per-code XML was found for **CM80A, ZH96E, ZH98E or ZK03C** in this public repository snapshot. The earlier public part-number findings remain as stated in §9, but the missing XMLs and the metadata contradictions reinforce why those part numbers cannot be used as firmware-identity evidence.
+
+### Consequence for CF48D interpretation
+
+The XMLs show that the CF48D child-label list spans multiple definition bases and application metadata patterns: CF48D, CF41E, CF49A, CF44D, CF40D and A2L. Some records share the caseid `6GIZ7N4`; CM40C does not. These are useful definition-organization clues, but the XML repository itself contains internal application inconsistencies. **No child has been promoted to CF48D-equivalent firmware, and no calibration semantics have been transferred.**
+
+Output: `repro_child_code_xml_metadata_crosscheck.tsv` (19 rows; 15 XML files found; 4 absent). Public source snapshot: `Pytrex/NissanDefinitions`, branch `master`, tree not truncated; individual XML Git blob SHAs are recorded row by row. No XML source was modified.
