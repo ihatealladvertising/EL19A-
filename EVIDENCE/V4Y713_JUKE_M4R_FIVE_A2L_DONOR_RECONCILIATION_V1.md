@@ -242,3 +242,20 @@ A machine-readable five-source manifest is now published:
 It records the five logical sources, source identities available from repository evidence, processor/application partitions, the exact V6 upload alias, the V6-version S19/HEX/PT4/PT53 association, and the M4R correlation group. The V6 alias is not counted as a sixth A2L. Missing M4R CPU identity and unavailable Juke/V6 SHA-256 values are left explicitly null/absent rather than inferred.
 
 The corpus manifest is an identity/compatibility register; it does not merge source-local addresses or records across architectures.
+
+
+## 8. Cross-family engine context overlay — 2026-12-15
+
+A compact, separately source-scoped engine-family overlay has been added:
+
+- `EVIDENCE/ENGINE_FAMILY_CONTEXT/ENGINE_FAMILY_CONTEXT_OVERLAY_V1.md`
+- `EVIDENCE/ENGINE_FAMILY_CONTEXT/engine_family_context_v1.tsv`
+
+It records four context groups without merging ECU identities:
+
+1. Nissan MR20DE / Renault M4R family context. Nissan Alliance material identifies MR20DE in common Nissan/Renault applications; later Alliance material lists M4R in Renault Clio/Laguna/RSM SM5 applications. Existing M4R-746/-712 A2Ls remain the primary functional reference pair and one correlated observation group.
+2. Nissan VQ35 / Renault V4Y context. Nissan Alliance material identifies the Nissan VQ35 supplied to Renault Vel Satis/Espace; Renault's official Vel Satis manual identifies its 3.5 V6 engine type as V4Y, 3,498 cc. The two repository A2Ls remain separate: V6-RFCC 7V4YHZEB2 / SH7058RFCC and V4Y713-FCC 7V4Y9VE9 / SH7058FCC.
+3. VQ35DE 350Z/G35 catalogue branches: CF48D versus CM30C/CM32C/CM40C remain distinct.
+4. VK56DE Armada/QX56 catalogue branches: ZC020/ZC060 versus ZC070/ZC065 remain distinct; ZC070 is QX56-supported, not Armada-confirmed.
+
+This is application and family context only. It does not establish ECU interchangeability, firmware equivalence, calibration transfer, or EL19A target semantics. All donor evidence remains `is_target_proof=false`; no ROM, LST, A2L source, calibration image, or EL19A XML was modified.
