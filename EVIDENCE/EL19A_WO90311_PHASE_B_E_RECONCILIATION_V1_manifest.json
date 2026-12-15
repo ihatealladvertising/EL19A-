@@ -1,0 +1,47 @@
+{
+  "schema": "EL19A_WO90311_PHASE_B_E_RECONCILIATION_V1",
+  "phase": "B-E",
+  "status": "COMPLETE",
+  "actual_v22_xml": "CALIBRATIONS/EL19A_SH7058_tunable_v22.xml",
+  "v22_table_count": 374,
+  "v22_axis_count": 384,
+  "v22_inline_scalings": 758,
+  "previous_baseline_xml": "CALIBRATIONS/EL19A_release1_conservative.xml",
+  "previous_baseline_table_count": 254,
+  "previous_baseline_axis_count": 104,
+  "direct_read_reconciliation": {
+    "total_scalar_candidates": 2739,
+    "vs_release1": {"ROOT_MATCH": 75, "AXIS_MATCH": 1, "ALIAS_OVERLAP": 2, "NOT_REPRESENTED": 2661},
+    "vs_actual_v22": {"ROOT_MATCH": 77, "AXIS_MATCH": 1, "ALIAS_OVERLAP": 14, "NOT_REPRESENTED": 2647},
+    "improvement": {"captured": 14, "remaining_unknown": 2647},
+    "evidence_tsv": "EVIDENCE/EL19A_DIRECT_READ_V22_ACTUAL_RECONCILIATION_V1.tsv",
+    "evidence_summary_json": "EVIDENCE/EL19A_DIRECT_READ_V22_ACTUAL_RECONCILIATION_V1_summary.json"
+  },
+  "triage_slice_recheck": {
+    "candidates_tested": 100,
+    "address_range": "0x04000-0x06013",
+    "vs_release1": {"NOT_REPRESENTED": 100},
+    "vs_actual_v22": {"NOT_REPRESENTED": 100},
+    "evidence_tsv": "EVIDENCE/EL19A_DIRECT_READ_TRIAGE_SLICE_02_ACTUAL_V22_V1.tsv"
+  },
+  "cfg_reconciliation": {
+    "unique_addresses": 425,
+    "vs_release1": {"represented": 317, "absent": 59, "axis_only": 61},
+    "vs_actual_v22": {"ROOT_MATCH": 289, "AXIS_MATCH": 134, "ROOT_ABSENT": 1, "HOLD": 1, "absent_total": 2},
+    "coverage_pct": 99.5,
+    "absent_addresses": ["0x0D8D6", "0x0DAB6"],
+    "evidence_context_sweep_tsv": "EVIDENCE/EL19A_CFG_1074_CONTEXT_SWEEP_V2_ACTUAL_V22.tsv",
+    "evidence_reconciliation_tsv": "EVIDENCE/EL19A_CFG_V22_ACTUAL_ADDRESS_RECONCILIATION_V1.tsv"
+  },
+  "quarantine_screening": {
+    "input_count": 2,
+    "vs_release1_count": 159,
+    "dispositions": {"CANDIDATE_TABLE": 2},
+    "candidates": [
+      {"address": 55510, "address_hex": "0x0D8D6", "cfg_class": "HOLD", "disposition": "CANDIDATE_TABLE:15_vals"},
+      {"address": 55990, "address_hex": "0x0DAB6", "cfg_class": "ROOT_ABSENT", "disposition": "CANDIDATE_TABLE:18_vals"}
+    ],
+    "evidence_tsv": "EVIDENCE/EL19A_CFG_CANDIDATE_QUARANTINE_V2_ACTUAL_V22.tsv"
+  },
+  "summary": "Actual V22 XML provides 99.5% CFG coverage (vs 84% with Release 1). Direct-read captures 92/2739 scalars (vs 78). Quarantine reduced from 159 to 2. V23 staging should promote 0x0D8D6 and 0x0DAB6."
+}

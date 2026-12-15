@@ -1,0 +1,13 @@
+{
+  "schema": "EL19A_DIRECT_READ_V22_ACTUAL_RECONCILIATION_V1",
+  "total_scalar_candidates": 2739,
+  "classification_counts": {
+    "NOT_REPRESENTED": 2647,
+    "ROOT_MATCH": 77,
+    "ALIAS_OVERLAP": 14,
+    "AXIS_MATCH": 1
+  },
+  "v22_xml_tables": 374,
+  "v22_xml_axes": 152,
+  "notes": "Reconciliation against actual V22 release XML (EL19A_SH7058_tunable_v22.xml)"
+}
