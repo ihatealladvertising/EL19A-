@@ -213,3 +213,39 @@ The seven historical loader rejections remain explicit and untouched: `310364EM1
 - `repro_manifest.json` — follow-up reconciliation inputs, method, counts, output and script Git blob identities recorded under `follow_up_reconciliation`.
 
 **Scope boundary:** this resolves basename/container-hash bookkeeping only. It does not start the separate 19 EPC/catalogue lookups, acquire loader/reset evidence, change any prior decode or scan result, or alter the CF48D negative finding. No ROM, DAT, LST, A2L, XML, calibration data, or family-index source was modified.
+
+
+## 9. First-pass public catalogue lookup for the 19 CF48D child-code labels (2026-12-15)
+
+**Disposition: 14/19 code labels now have a public 23710-series ECM part-number candidate; five remain without a verified ECM part number. This is not a VIN-specific Nissan FAST/EPC resolution.** The complete row-level lookup matrix is `repro_child_code_public_catalogue_lookup.tsv`.
+
+### Results
+
+| Code group | Result |
+|---|---|
+| 23710-series part number located | 14 of 19 |
+| No ECM part number located in this pass | 5: CF41B, CF49A, CF50A, ZH96E, ZH98E |
+| Application conflict requiring resolution | CM80A |
+| Supersession chains found | CF40A → CF48D; CF41A/CF41D → CF41E; CF44B/CF44C → CF44D; ZK03C → ZK03A |
+
+The located suffixes are CF40A, CF41A, CF41D, CF41E, CF42A, CF44B, CF44C, CF44D, CM30C, CM32C, CM40C, CM80A, ZC070 and ZK03C. Source quality varies by row: several are in Nissan/Infiniti dealer catalogue pages; CF42A is supported by Japanese-market parts listings; CM80A and ZC070 have community/third-party ECU crosswalk evidence rather than a VIN-specific OEM FAST extract. The TSV identifies each source class and preserves the URLs.
+
+### Important application boundaries
+
+- **CF40A / CF41A / CF41D / CF41E / CF44B / CF44C / CF44D:** Nissan 350Z ECM catalogue entries. The catalogue records the supersession chains shown above; those are part-number/service-replacement relationships, not proof of byte-identical ROMs.
+- **CF42A:** the located part is for Nissan Fairlady Z Z33. A Japanese used-part listing identifies a 2006 CBA-Z33, VQ35DE, 6MT example. Do not silently merge this with the US-market 350Z CF48D application.
+- **CM30C / CM32C / CM40C:** Infiniti G35 ECM part numbers with different body/transmission/drive application descriptions in Infiniti parts catalogues. Keep these applications distinct.
+- **CM80A:** 23710-CM80A is present in an ECU crosswalk as ROM ID 1CM80A and FID 6ZV5WN62. The application is conflicting: one forum source calls it a 2006 FX45 4.5AT / VK45DE / SH705823N; another index calls the same identifiers FX35 S50 3.5. This remains an unresolved application conflict, not a selected engine identity.
+- **ZC070:** public sources associate 23710-ZC070 / ROM ID 1ZC070 / FID 5ZHUXNB1 with the 2005 Armada VK56DE application. The exact MCU identity was not independently established in this lookup.
+- **ZK03C:** the public Nissan parts catalogue identifies 23710-ZK03C as superseded by 23710-ZK03A; the successor is listed for 2005–2007 Maxima SE, VQ35DE.
+- **CF41B:** no 23710-series ECM part number was verified. The same suffix appears in unrelated 47660-CF41B ABS-modulator and 24820-CF41B instrument-cluster parts. These are explicit namespace collisions, not ECM matches.
+- **CF49A / CF50A:** the non-OEM Nissan ROM configuration list gives 2006 350Z RevUp / China RevUp application leads, respectively, but this search did not establish a 23710-series ECM part number for either.
+- **ZH96E / ZH98E:** no public 23710-series ECM part number or independent application mapping was located in this pass. Their status remains the XML child labels only.
+
+### Why the EPC task is not closed
+
+Nissan TechInfo's ECU lookup states that a 17-character VIN is used to retrieve ECU part information, applicability, build-date ranges and FAST-file data. The public pages located here are catalogue-level evidence and cannot replace that VIN/FAST step. No VIN was supplied for these donor applications, and no authenticated FAST extract was available. Therefore, the five unmatched codes and the CM80A application conflict remain open; even the 14 located part numbers are part-number/application leads, not firmware-equivalence evidence.
+
+The child-code list in the public CF48D XML and the third-party ROM configuration list are discovery leads. Neither source, nor a shared 23710 suffix, proves firmware equivalence to CF48D. In particular, CM80A and ZC070 point to distinct engine/application families and must remain quarantined from direct CF48D semantics.
+
+**Next bounded action:** obtain source VINs or readable ECU labels for the five unresolved codes and CM80A, then use Nissan/Infiniti TechInfo / FAST to confirm exact 10-digit software P/N, ECU TYPE-ID, applicability and build date. Until then, keep the five rows unresolved and CM80A conflicted. No additional ROM decoding is justified by this catalogue pass alone.
