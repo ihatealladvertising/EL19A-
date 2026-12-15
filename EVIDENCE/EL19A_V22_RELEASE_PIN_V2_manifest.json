@@ -1,61 +1,76 @@
 {
+  "schema": "el19a-v22-release-pin-v2",
   "wo_id": "WO90311",
-  "phase": "A",
-  "status": "PARTIAL_BLOCKED",
-  "timestamp": "2026-12-15T02:55:00Z",
+  "status": "PHASE_A_PIN_AND_INVENTORY_VERIFIED_WO_REMAINS_IN_PROGRESS",
   "target_rom": {
-    "path": "C:\\EL19A-\\versa_f501.bin",
-    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a",
-    "md5": "46991697c502052752a2cabcb84c9e27",
+    "path": "VERSA f501.bin",
     "size_bytes": 1048576,
-    "verified": true
+    "sha256": "bfe037e8e6c389e2a90214047058eb6dc3bcaaaac5b5931bf98a3f5d9f64fd6a"
   },
-  "v22_xml": {
-    "expected_path": "CALIBRATIONS/EL19A_SH7058_tunable_v22.xml",
-    "found": false,
-    "searched_paths": [
-      "C:\\EL19A-\\CALIBRATIONS\\EL19A_SH7058_tunable_v22.xml",
-      "C:\\EL19A-\\out\\EL19A_SH7058_tunable_v22.xml",
-      "C:\\EL19A-\\EVIDENCE\\EL19A_SH7058_tunable_v22.xml"
-    ],
-    "sha256": null,
-    "size_bytes": null
-  },
-  "v22_manifest": {
-    "expected_path": "CALIBRATIONS/EL19A_SH7058_tunable_v22_manifest.md",
-    "found": false,
-    "searched_paths": [
-      "C:\\EL19A-\\CALIBRATIONS\\*manifest*"
-    ]
-  },
-  "v22_reader_source": {
-    "found": false,
-    "searched_paths": [
-      "C:\\EL19A-\\CALIBRATIONS\\*reader*",
-      "C:\\EL19A-\\EVIDENCE\\*reader*"
-    ]
-  },
-  "available_xml_files": [
-    {
-      "name": "EL19A_release1_conservative.xml",
-      "path": "C:\\EL19A-\\CALIBRATIONS\\EL19A_release1_conservative.xml",
-      "tables": 254,
-      "note": "Release 1 successor, NOT V22"
+  "artifacts": {
+    "v22_xml": {
+      "path": "CALIBRATIONS/EL19A_SH7058_tunable_v22.xml",
+      "size_bytes": 373537,
+      "sha256": "82a279cafe45fe5313ae3c14b7bdf275e36f34debb62a1d1d36de4b241f9b553",
+      "git_blob_sha1": "d7c58fb9d93cca479a307d8d269cdb73afec94c0"
     },
-    {
-      "name": "EL19A_best_guess_provisional_full_definition.xml",
-      "path": "C:\\EL19A-\\CALIBRATIONS\\EL19A_best_guess_provisional_full_definition.xml",
-      "tables": 549,
-      "note": "Selected baseline for Release 1 build"
+    "v22_manifest": {
+      "path": "CALIBRATIONS/EL19A_SH7058_tunable_v22_manifest.json",
+      "size_bytes": 4045,
+      "sha256": "d6655c8344ac820fc8859de0777b0f3164b135868cf9f350511ce50ecfb089f4",
+      "git_blob_sha1": "3fa1786277aa7d4fe8b9a204c4b822c4ca754460"
     },
-    {
-      "name": "EL19A_WO65325_provisional_tiered_v1.xml",
-      "path": "C:\\EL19A-\\CALIBRATIONS\\EL19A_WO65325_provisional_tiered_v1.xml",
-      "tables": "unknown",
-      "note": "Provisional tiered v1"
+    "v22_reader_source": {
+      "path": "CALIBRATIONS/EL19A_SH7058_tunable_v22_reader_source.json",
+      "size_bytes": 114613,
+      "sha256": "e307fa1e9b1d9997243ce1d86255099ec4e01ce88baf497a7211eebe0a572728",
+      "git_blob_sha1": "ecfc9b7087fa32e960e316689b440b63a6b3a075"
+    },
+    "root_axis_inventory": {
+      "path": "EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv",
+      "size_bytes": 164153,
+      "sha256": "00ff3d83df6c96040ddf5dff5db5f4a667e41db9c3a7af94448bbef72ec89b6f"
     }
-  ],
-  "blocked_phases": ["B", "C", "D", "E"],
-  "blocked_reason": "Actual V22 XML (EL19A_SH7058_tunable_v22.xml) and companion manifest/reader-source files not present in workspace. WO90311 stop rules 1 and 3 prohibit substitution of Release 1 or any other XML.",
-  "next_action": "Locate actual V22 release artifacts in project release storage and make available to workspace."
+  },
+  "counts": {
+    "roots": 374,
+    "root_types": {
+      "3D": 50,
+      "2D": 284,
+      "1D": 40
+    },
+    "axis_child_elements": 384,
+    "axis_types": {
+      "X Axis": 47,
+      "Y Axis": 156,
+      "Static X Axis": 3,
+      "Static Y Axis": 178
+    },
+    "dynamic_axis_child_elements": 203,
+    "static_axis_child_elements": 181,
+    "total_table_elements": 758
+  },
+  "axis_count_note": {
+    "historical_loader_reported": 152,
+    "current_direct_xml_y_axis_child_elements": 156,
+    "interpretation": "152 is retained as a historical loader metric and is not reproduced by the current pinned XML direct parse; do not conflate it with 203 dynamic axis child elements or 384 total axis child elements."
+  },
+  "missing_inputs": {
+    "original_2066_candidate_dataset": "UNRECOVERABLE_MISSING_ARTIFACT",
+    "available_scalar_candidates": 2739,
+    "substitution_permitted": false
+  },
+  "inventory": {
+    "generator": "tools/v22_xml_inventory.py",
+    "output": "EVIDENCE/EL19A_V22_ROOT_AXIS_INVENTORY_V2.tsv",
+    "rows": 758,
+    "rule": "one row per top-level root and one row per direct child axis element"
+  },
+  "regression": {
+    "module": "tools/v22_direct_read_join.py",
+    "test": "tests/test_v22_direct_read_join.py",
+    "fixture_cases": 5,
+    "analysis_harness_result": "PASS",
+    "repository_test_run": "PENDING"
+  }
 }
