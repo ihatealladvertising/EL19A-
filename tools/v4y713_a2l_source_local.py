@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+"""Source-scoped V4Y713 FCC A2L ingestion and bounded M4R comparison.
+
+Uses the canonical romraider_ref_index parser. No calibration image is paired
+with V4Y713: the uploaded S19 family identifies V6 version 7V4YHZEB2, while
+this A2L identifies 7V4Y9VE9.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import difflib
+import gzip
+import hashlib
+import io
+import json
+import re
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from romraider_ref_index import parse_a2l_bytes_relational
+
+SOURCE_KEY = "V4Y713-FCC"
+SOURCE_PATH = "upload/4y713/64601000_m3.a2l"
+M4R_JSONL = "EVIDENCE/M4R_MR18_FAMILY_FOLLOWUP/m4r_relational_a2l_v1.jsonl.gz"
+EXPECTED_GIT_BLOB = "10c31082eb13e9582fd80f4a34f3ea39c6b49efb"
+
+
+def sha256(raw: bytes) -> str:
+    return hashlib.sha256(raw).hexdigest()
+
+
+def git_blob_sha1(raw: bytes) -> str:
+    return hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest()
+
+
+def record_layout_declarations(raw: bytes) -> list[dict]:
+    text = raw.decode("cp932", errors="replace")
+    begin = re.compile(r"(?m)^[ \t]*/begin[ \t]+RECORD_LAYOUT\b[ \t]*")
+    end = re.compile(r"(?m)^[ \t]*/end[ \t]+RECORD_LAYOUT[ \t\r]*$")
+    rows, cursor = [], 0
+    while True:
+        m = begin.search(text, cursor)
+        if not m:
+            break
+        e = end.search(text, m.end())
+        if not e:
+            rows.append({"declaration_index": len(rows), "raw_block": text[m.end():].strip(), "parse_status": "UNTERMINATED"})
+            break
+        block = text[m.end():e.start()].strip()
+        tokens = block.split()
+        if tokens:
+            rows.append({"declaration_index": len(rows), "name": tokens[0], "raw_block": block, "parse_status": "RAW_RETAINED"})
+        cursor = e.end()
+    return rows
+
+
+def norm_desc(value: str | None) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", (value or "").lower()).strip()
+
+
+def jsonl_gzip(path: Path, rows: list[dict]) -> None:
+    buf = io.StringIO()
+    for row in rows:
+        buf.write(json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("wb") as stream:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=stream, compresslevel=9, mtime=0) as gz:
+            gz.write(buf.getvalue().encode("utf-8"))
+
+
+def tsv_gzip(path: Path, rows: list[dict], fields: list[str]) -> None:
+    buf = io.StringIO(newline="")
+    writer = csv.DictWriter(buf, fieldnames=fields, delimiter="\t", lineterminator="\n", extrasaction="ignore")
+    writer.writeheader()
+    writer.writerows(rows)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("wb") as stream:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=stream, compresslevel=9, mtime=0) as gz:
+            gz.write(buf.getvalue().encode("utf-8"))
+
+
+def load_m4r_symbols(path: Path) -> list[dict]:
+    rows = []
+    with gzip.open(path, "rt", encoding="utf-8") as stream:
+        for line in stream:
+            item = json.loads(line)
+            if item.get("record_type") == "symbol":
+                rec = item.get("record") or {}
+                rec["source_key"] = item.get("source_key", "")
+                rows.append(rec)
+    return rows
+
+
+def run(a2l_path: Path, m4r_path: Path, out_dir: Path) -> dict:
+    raw = a2l_path.read_bytes()
+    source_sha = sha256(raw)
+    blob_sha = git_blob_sha1(raw)
+    if blob_sha != EXPECTED_GIT_BLOB:
+        raise RuntimeError(f"V4Y713 A2L Git blob mismatch: {blob_sha}")
+    parsed = parse_a2l_bytes_relational(raw, source_path=SOURCE_PATH)
+    if parsed.get("source_sha256") != source_sha:
+        raise RuntimeError("Canonical parser source hash mismatch")
+
+    layouts = record_layout_declarations(raw)
+    layout_counts = Counter(row.get("name", "") for row in layouts if row.get("name"))
+    symbols = parsed.get("symbols", [])
+    symbol_counts = Counter(s.get("record_kind", "UNKNOWN") for s in symbols)
+    rows = [{
+        "record_type": "source",
+        "source_key": SOURCE_KEY,
+        "source_path": SOURCE_PATH,
+        "source_sha256": source_sha,
+        "git_blob_sha1": blob_sha,
+        "processor_identity": parsed.get("processor_identity"),
+        "byte_order": parsed.get("byte_order"),
+        "version": "7V4Y9VE9",
+        "project": "TK_X91_EUR_VC",
+        "evidence_class": "donor",
+        "is_target_proof": False,
+        "sh705x_compatible": True,
+    }]
+
+    for symbol in symbols:
+        rec = dict(symbol)
+        rec.update({"source_key": SOURCE_KEY, "evidence_class": "donor",
+                    "is_target_proof": False, "sh705x_compatible": True})
+        rows.append({"record_type": "symbol", "source_key": SOURCE_KEY, "record": rec,
+                     "is_target_proof": False})
+    for collection, kind in [
+        ("compu_methods", "compu_method"), ("compu_tabs", "compu_table"),
+        ("record_layouts", "record_layout"), ("functions", "function"), ("groups", "group")
+    ]:
+        for name, definition in sorted(parsed.get(collection, {}).items()):
+            rows.append({"record_type": kind, "source_key": SOURCE_KEY, "name": name,
+                         "definition": definition, "source_sha256": source_sha,
+                         "evidence_class": "donor", "is_target_proof": False})
+    for decl in layouts:
+        rows.append({"record_type": "record_layout_declaration", "source_key": SOURCE_KEY,
+                     **decl, "source_sha256": source_sha, "evidence_class": "donor",
+                     "is_target_proof": False})
+
+    axis_by_name = {s.get("name"): s for s in symbols if s.get("record_kind") == "AXIS_PTS"}
+    for char in (s for s in symbols if s.get("record_kind") == "CHARACTERISTIC"):
+        for axis_index, axis in enumerate(char.get("axes") or []):
+            axis_name = axis.get("axis_pts_ref")
+            rows.append({
+                "record_type": "characteristic_axis_edge", "source_key": SOURCE_KEY,
+                "characteristic_symbol_id": char.get("symbol_id"),
+                "characteristic_name": char.get("name"),
+                "characteristic_address": char.get("address_hex"),
+                "axis_index": axis_index, "axis_descriptor": axis,
+                "axis_pts_symbol": axis_by_name.get(axis_name),
+                "resolution_status": "RESOLVED" if axis_name in axis_by_name else ("NO_AXIS_PTS_REF" if not axis_name else "UNRESOLVED"),
+                "evidence_class": "donor", "is_target_proof": False,
+            })
+
+    m4r = load_m4r_symbols(m4r_path)
+    m4r_by_kind_name = defaultdict(list)
+    m4r_by_kind = defaultdict(list)
+    for rec in m4r:
+        m4r_by_kind_name[(rec.get("record_kind"), rec.get("name"))].append(rec)
+        m4r_by_kind[rec.get("record_kind")].append(rec)
+
+    exact_rows = []
+    for symbol in symbols:
+        for donor in m4r_by_kind_name.get((symbol.get("record_kind"), symbol.get("name")), []):
+            exact_rows.append({
+                "v4y713_kind": symbol.get("record_kind"), "v4y713_name": symbol.get("name"),
+                "v4y713_address": symbol.get("address_hex"), "m4r_source": donor.get("source_key"),
+                "m4r_name": donor.get("name"), "m4r_address": donor.get("address_hex"),
+                "match_class": "EXACT_KIND_AND_NAME_ONLY", "is_target_proof": False,
+            })
+
+    # Description similarity is a candidate generator only. Restrict to CHARACTERISTIC
+    # records and keep the top three matches per source symbol for manual review.
+    desc_rows = []
+    m4r_chars = m4r_by_kind.get("CHARACTERISTIC", [])
+    for symbol in (s for s in symbols if s.get("record_kind") == "CHARACTERISTIC"):
+        q = norm_desc(symbol.get("desc"))
+        if len(q) < 8:
+            continue
+        scored = []
+        for donor in m4r_chars:
+            d = norm_desc(donor.get("desc"))
+            if len(d) < 8:
+                continue
+            score = difflib.SequenceMatcher(None, q, d, autojunk=False).ratio()
+            if score >= 0.48:
+                scored.append((score, donor))
+        for score, donor in sorted(scored, key=lambda x: (-x[0], x[1].get("source_key", ""), x[1].get("name", "")))[:3]:
+            desc_rows.append({
+                "v4y713_name": symbol.get("name"), "v4y713_description": symbol.get("desc"),
+                "v4y713_address": symbol.get("address_hex"), "v4y713_char_type": symbol.get("char_type"),
+                "v4y713_axis_count": len(symbol.get("axes") or []),
+                "v4y713_axis_inputs": ",".join(str(a.get("input_quantity") or "") for a in (symbol.get("axes") or [])),
+                "m4r_source": donor.get("source_key"), "m4r_name": donor.get("name"),
+                "m4r_description": donor.get("desc"), "m4r_address": donor.get("address_hex"),
+                "m4r_char_type": donor.get("char_type"), "m4r_axis_count": len(donor.get("axes") or []),
+                "m4r_axis_inputs": ",".join(str(a.get("input_quantity") or "") for a in (donor.get("axes") or [])),
+                "description_similarity": round(score, 5),
+                "match_class": "DESCRIPTION_CANDIDATE_NOT_SEMANTIC_EQUIVALENCE",
+                "is_target_proof": False,
+            })
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rel_path = out_dir / "v4y713_a2l_relational_v1.jsonl.gz"
+    exact_path = out_dir / "v4y713_m4r_exact_name_crosswalk_v1.tsv.gz"
+    desc_path = out_dir / "v4y713_m4r_description_candidates_v1.tsv.gz"
+    jsonl_gzip(rel_path, rows)
+    exact_fields = ["v4y713_kind", "v4y713_name", "v4y713_address", "m4r_source", "m4r_name", "m4r_address", "match_class", "is_target_proof"]
+    desc_fields = ["v4y713_name", "v4y713_description", "v4y713_address", "v4y713_char_type", "v4y713_axis_count", "v4y713_axis_inputs", "m4r_source", "m4r_name", "m4r_description", "m4r_address", "m4r_char_type", "m4r_axis_count", "m4r_axis_inputs", "description_similarity", "match_class", "is_target_proof"]
+    tsv_gzip(exact_path, exact_rows, exact_fields)
+    tsv_gzip(desc_path, desc_rows, desc_fields)
+
+    axis_edges = [r for r in rows if r.get("record_type") == "characteristic_axis_edge"]
+    manifest = {
+        "schema": "v4y713-fcc-a2l-relational-ingest-v1",
+        "source": {"source_key": SOURCE_KEY, "path": SOURCE_PATH, "sha256": source_sha,
+                   "git_blob_sha1": blob_sha, "project": "TK_X91_EUR_VC", "version": "7V4Y9VE9",
+                   "processor_identity": parsed.get("processor_identity"), "byte_order": parsed.get("byte_order"),
+                   "target_pairing_status": "UNPAIRED", "calibration_pairing_status": "UNPAIRED"},
+        "parser": {"path": "tools/romraider_ref_index.py", "function": "parse_a2l_bytes_relational",
+                   "source_sha256": sha256(Path("tools/romraider_ref_index.py").read_bytes())},
+        "counts": {
+            "parser_symbols": len(symbols), "symbols_by_kind": dict(sorted(symbol_counts.items())),
+            "compu_methods": len(parsed.get("compu_methods", {})), "compu_tables": len(parsed.get("compu_tabs", {})),
+            "record_layout_unique_names": len(parsed.get("record_layouts", {})),
+            "record_layout_declarations_raw": len(layouts),
+            "record_layout_duplicate_names": {k: v for k, v in sorted(layout_counts.items()) if v > 1},
+            "functions": len(parsed.get("functions", {})), "groups": len(parsed.get("groups", {})),
+            "duplicate_addresses": len(parsed.get("duplicate_addresses", {})),
+            "characteristic_axis_edges": len(axis_edges),
+            "characteristic_axis_refs_resolved": sum(x.get("resolution_status") == "RESOLVED" for x in axis_edges),
+            "m4r_symbols_compared": len(m4r), "m4r_exact_kind_name_matches": len(exact_rows),
+            "m4r_description_candidates": len(desc_rows),
+        },
+        "compatibility": {
+            "V4Y713-FCC": {"processor": "SH7058FCC", "role": "new Nissan sibling donor"},
+            "V6-RFCC": {"processor": "SH7058RFCC", "role": "Nissan-native RFCC reference", "compatible_with_V4Y713": False},
+            "JUKE-RFCC": {"processor": "SH7058RFCC", "role": "Nissan-native RFCC reference", "compatible_with_V4Y713": False},
+            "M4R-746": {"role": "MR20DE-family cross-architecture functional donor", "sh705x_compatible": False},
+            "M4R-712": {"role": "correlated MR20DE-family cross-architecture functional donor", "sh705x_compatible": False},
+        },
+        "interpretation_boundary": {
+            "evidence_class": "donor", "is_target_proof": False,
+            "description_matches_are_candidates_only": True,
+            "no_semantic_or_calibration_transfer_authorized": True,
+            "no_matching_V4Y713_calibration_image_supplied": True,
+        },
+        "outputs": {}
+    }
+    for p in (rel_path, exact_path, desc_path):
+        b = p.read_bytes()
+        manifest["outputs"][p.name] = {"bytes": len(b), "sha256": sha256(b)}
+    manifest_path = out_dir / "v4y713_a2l_manifest_v1.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return manifest
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--a2l", type=Path, default=Path(SOURCE_PATH))
+    ap.add_argument("--m4r-jsonl", type=Path, default=Path(M4R_JSONL))
+    ap.add_argument("--out-dir", type=Path, default=Path("EVIDENCE/V4Y713_DONOR_INGEST"))
+    args = ap.parse_args()
+    result = run(args.a2l, args.m4r_jsonl, args.out_dir)
+    print(json.dumps(result, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
