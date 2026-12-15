@@ -20,6 +20,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "lib"))
 from tools.sh7058_cross_rom_scanner import discover_helpers, infer_layout
+from romtool.processors.sh705x_direct import discover_direct_rom_reads as current_discover_direct_rom_reads
 
 VERSIONS = [
     ("initial_direct_reader", "25c0db71f512d26c983519d9e6118427df5a7d20"),
@@ -146,6 +147,61 @@ def main(argv=None) -> int:
         historical["candidate_id_overlap_with_current"] = len(current_id_set & historical_ids)
         historical["current_only_candidate_ids"] = sorted(current_id_set - historical_ids)
         historical["historical_only_candidate_ids"] = sorted(historical_ids - current_id_set)
+    budget_profiles = [
+        ("legacy_48x48_no_retry_r2048", 48, 48, 48, 2048),
+        ("legacy_48x48_retry384_r2048", 48, 384, 48, 2048),
+        ("legacy_48x48_retry384_r4096", 48, 384, 48, 4096),
+        ("default_96x64_no_retry_r4096", 96, 96, 64, 4096),
+        ("current_96x64_retry384_r4096", 96, 384, 64, 4096),
+    ]
+    budget_results = []
+    for label, initial_blocks, block_cap, instructions, routine_budget in budget_profiles:
+        try:
+            result = current_discover_direct_rom_reads(
+                rom,
+                code_start=code_start,
+                data_low=data_low,
+                data_high=data_high,
+                helper_addresses=helpers.keys(),
+                max_routines=routine_budget,
+                max_blocks_per_routine=initial_blocks,
+                max_blocks_per_routine_cap=block_cap,
+                max_instructions_per_block=instructions,
+            )
+            candidates = result.get("candidates", [])
+            bases = [c.get("object_base") for c in candidates if isinstance(c.get("object_base"), int)]
+            ids = sorted(
+                str(candidate.get("candidate_id") or (
+                    f"{candidate.get('object_base')}:{candidate.get('element_width_bytes')}:{candidate.get('discovery_class')}"
+                ))
+                for candidate in candidates
+            )
+            budget_results.append({
+                "label": label,
+                "max_blocks_per_routine": initial_blocks,
+                "max_blocks_per_routine_cap": block_cap,
+                "max_instructions_per_block": instructions,
+                "max_routines": routine_budget,
+                "candidate_rows": len(candidates),
+                "unique_object_bases": len(set(bases)),
+                "duplicate_base_rows": len(bases) - len(set(bases)),
+                "candidate_id_overlap_with_current": len(current_id_set & set(ids)),
+                "current_only_candidate_count": len(current_id_set - set(ids)),
+                "profile_only_candidate_count": len(set(ids) - current_id_set),
+                "candidate_ids": ids,
+                "coverage": result.get("coverage", {}),
+                "error": None,
+            })
+        except Exception as exc:
+            budget_results.append({
+                "label": label,
+                "max_blocks_per_routine": initial_blocks,
+                "max_blocks_per_routine_cap": block_cap,
+                "max_instructions_per_block": instructions,
+                "max_routines": routine_budget,
+                "error": f"{type(exc).__name__}: {exc}",
+            })
+
     report = {
         "schema": "el19a-historical-direct-reader-count-comparison-v1",
         "target_rom": {"path": str(args.rom), "size_bytes": len(rom), "sha256": sha256(rom)},
@@ -159,7 +215,8 @@ def main(argv=None) -> int:
         },
         "historical_wo90296_objective_count": 2066,
         "historical_versions": results,
-        "interpretation": "A matching historical count is a count-level reproduction only; row identity and provider dependency hashes must still be compared. No candidate semantics or extents are promoted.",
+        "budget_profiles": budget_results,
+        "interpretation": "A matching historical count is a count-level reproduction only; row identity and provider dependency hashes must still be compared. Budget profiles use the current provider and decoder; historical source snapshots use same-commit direct-reader and SH705x decoder modules. No candidate semantics or extents are promoted.",
     }
     args.out_json.parent.mkdir(parents=True, exist_ok=True)
     args.out_json.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -168,6 +225,10 @@ def main(argv=None) -> int:
         "historical": [
             {"label": x["label"], "commit": x["commit"], "candidate_rows": x.get("candidate_rows"), "unique_object_bases": x.get("unique_object_bases"), "error": x.get("error")}
             for x in results
+        ],
+        "budget_profiles": [
+            {"label": x["label"], "candidate_rows": x.get("candidate_rows"), "unique_object_bases": x.get("unique_object_bases"), "candidate_id_overlap_with_current": x.get("candidate_id_overlap_with_current"), "error": x.get("error")}
+            for x in budget_results
         ],
     }, indent=2, sort_keys=True))
     return 0
