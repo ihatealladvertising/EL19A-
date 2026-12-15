@@ -183,9 +183,10 @@ jobs:
           (Path("EVIDENCE/NISSAN_ROM_FAMILY_INDEX/NISSAN_ROM_FAMILY_INDEX_FULL_GEOMETRY_DELTA_AUDIT_V1.md")).write_text("\n".join(audit) + "\n")
 
           gate = Path("CONTROL/INTEGRATION_STATUS.md").read_text()
-          match = re.search(r"\*\*Integration gate:\*\*\s*(LOCKED|UNLOCKED)", gate)
-          if not match or match.group(1) != "UNLOCKED":
-              print("Integration gate is not unlocked; artifact validated but not committed.")
+          state_lines = re.findall(r"^\*\*State:\*\*\s*(LOCKED|UNLOCKED)\s*$", gate, re.MULTILINE)
+          gate_state = state_lines[-1] if state_lines else None
+          if gate_state != "UNLOCKED":
+              print(f"Integration gate state is {gate_state!r}; artifact validated but not committed.")
               raise SystemExit(0)
 
           subprocess.run(["cp", "-a", str(index_dir) + "/.", "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/"], check=True)
