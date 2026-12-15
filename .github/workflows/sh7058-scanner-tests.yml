@@ -116,8 +116,18 @@ on:
       - "tools/test_uprev_live_sci_port.py"
       - "tools/v22_xml_inventory.py"
       - "tools/v22_direct_read_join.py"
+      - "tools/v22_cfg_role_audit.py"
+      - "tools/reconcile_scalar_candidates_v22.py"
+      - "tools/reconcile_direct_reader_candidates_v22.py"
+      - "tools/v22_triage_slice.py"
+      - "tools/v22_cfg_candidate_screen.py"
       - "tests/test_v22_xml_inventory.py"
       - "tests/test_v22_direct_read_join.py"
+      - "tests/test_v22_cfg_role_audit.py"
+      - "tests/test_reconcile_scalar_candidates_v22.py"
+      - "tests/test_reconcile_direct_reader_candidates_v22.py"
+      - "tests/test_v22_triage_slice.py"
+      - "tests/test_v22_cfg_candidate_screen.py"
   pull_request:
     branches: [main]
     paths:
@@ -657,6 +667,34 @@ jobs:
           python3 -m unittest -v
           tests/test_context_scan.py
           tests/test_context_aware_scantool.py
+      - name: Run portable V22 generator CLI regressions
+        run: |
+          python3 -m py_compile \
+            tools/v22_xml_inventory.py \
+            tools/v22_direct_read_join.py \
+            tools/v22_cfg_role_audit.py \
+            tools/reconcile_scalar_candidates_v22.py \
+            tools/reconcile_direct_reader_candidates_v22.py \
+            tools/v22_triage_slice.py \
+            tools/v22_cfg_candidate_screen.py
+          for tool in \
+            tools/v22_xml_inventory.py \
+            tools/v22_cfg_role_audit.py \
+            tools/reconcile_scalar_candidates_v22.py \
+            tools/reconcile_direct_reader_candidates_v22.py \
+            tools/v22_triage_slice.py \
+            tools/v22_cfg_candidate_screen.py; do
+            python3 "$tool" --help >/dev/null
+          done
+          python3 -m unittest -v \
+            tests.test_v22_xml_inventory \
+            tests.test_v22_direct_read_join \
+            tests.test_v22_cfg_role_audit \
+            tests.test_reconcile_scalar_candidates_v22 \
+            tests.test_reconcile_direct_reader_candidates_v22 \
+            tests.test_v22_triage_slice \
+            tests.test_v22_cfg_candidate_screen
+
       - name: Run synthetic regression tests (no real ROMs)
         env:
           READER_TRACE_PINNED_WINDOWS: ${{ runner.temp }}/reader-trace-pinned-listing-windows.json
