@@ -303,3 +303,12 @@ This is a deliberately small public-catalogue context overlay prompted by the ob
 - Evidence classes are public OEM-branded parts catalogues/catalogue mirrors. These are catalogue-level fitment leads, not VIN-specific FAST extracts. Supersession means service replacement, not binary identity.
 - No additional ROM/DAT decode, firmware comparison, A2L/XML promotion, or calibration-semantic transfer was performed. No CF48D candidate status changed.
 - This pass does not attempt to enumerate all Nissan/Infiniti badge counterparts. It records only the two engine-family pairs relevant to the current CF48D context.
+
+
+## 12. MR20 comparison workflow terminal record (2026-12-15)
+
+GitHub Actions run `49620856615` completed successfully. The job passed the crosswalk regression tests, decoded and compared the five-DAT set with EL19A and `1TRKH1HN6`, validated that the five-DAT population was complete, and uploaded the comparison evidence.
+
+Recorded job summary: 9 images scanned; 36 pairwise comparisons; 4,069 BB13D/9AH3E difference runs; 4,338 exact table-payload-plus-geometry matches; 5,208 structural function-profile candidates; 2 donor-definition XML leads. The run log reports the complete five-DAT set and the six-function crosswalk as present. These are comparison outputs/candidate counts, not proof that all profiles are equivalent or that donor calibration semantics transfer.
+
+Artifact: `mr20-firmware-comparison-b851c345d05ebbd5393e5dcb17d7c7e57b34a161.zip`, 35,827,702 bytes, SHA-256 `edb8983b0512b719462deed344b7e822adca049fa75e93ca0b06d85dd7c4641e`, artifact ID `16918896511`. URL: https://github.com/ihatealladvertising/EL19A-/actions/runs/49620856615/artifacts/16918896511
