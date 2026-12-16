@@ -199,6 +199,76 @@ class ExploratoryXmlExportTests(unittest.TestCase):
         self.assertTrue(result["axis_vector_matches"][0]["conflict_retained"])
         self.assertTrue(result["axis_vector_matches"][0]["fi_only_retained"])
 
+    def test_low_information_exact_payload_matches_are_retained_and_downranked_only(self):
+        rom = bytearray(128)
+        rom[0x10:0x20] = bytes(16)
+        rom[0x30:0x40] = bytes(range(16))
+        zero_sha = hashlib.sha256(bytes(rom[0x10:0x20])).hexdigest()
+        varied_sha = hashlib.sha256(bytes(rom[0x30:0x40])).hexdigest()
+        catalogue = {
+            "manifest": {"input": {"decoded_rom_sha256": "a" * 64}},
+            "target_identity": {"processor_profile": "SH7058"},
+            "axes": [],
+            "candidates": [
+                {"base": 0x10, "base_hex": "0x00010", "geometry_variants": [{
+                    "in_bounds": True, "dim1": 16, "dim2": 1, "element_type": "uint8",
+                }]},
+                {"base": 0x30, "base_hex": "0x00030", "geometry_variants": [{
+                    "in_bounds": True, "dim1": 16, "dim2": 1, "element_type": "uint8",
+                }]},
+            ],
+        }
+        kb = {"tables": [
+            {"name": "Zero donor", "source_id": "donor_zero", "dim1": 16, "dim2": 1,
+             "element_type": "uint8", "payload_sha256": zero_sha},
+            {"name": "Varied donor", "source_id": "donor_varied", "dim1": 16, "dim2": 1,
+             "element_type": "uint8", "payload_sha256": varied_sha},
+        ], "axis_vectors": {}}
+        result = build_exploratory_candidate_corpus_matches(catalogue, kb, bytes(rom))
+        exact = result["exact_payload_geometry_matches"]
+        self.assertEqual(len(exact), 2, "information ranking must never filter candidate matches")
+        by_address = {item["target_address_hex"]: item for item in exact}
+        zero = by_address["0x00010"]["target_payload_information"]
+        varied = by_address["0x00030"]["target_payload_information"]
+        self.assertEqual(zero["information_class"], "all_zero")
+        self.assertEqual(zero["distinct_byte_values"], 1)
+        self.assertTrue(zero["low_information_payload"])
+        self.assertEqual(zero["ranking_annotation"], "LOW_INFORMATION_DOWNRANK_ONLY")
+        self.assertEqual(zero["candidate_retention_effect"], "NONE")
+        self.assertEqual(varied["information_class"], "varied")
+        self.assertFalse(varied["low_information_payload"])
+        self.assertEqual(result["summary"]["low_information_exact_payload_hypotheses"], 1)
+        self.assertTrue(result["summary"]["information_ranking_is_annotation_only"])
+        self.assertFalse(result["summary"]["candidate_exclusion_by_information_content"])
+
+    def test_m4r_quarantined_legacy_labels_remain_quarantined_after_xml_import(self):
+        rom = bytearray(16)
+        rom[0:16] = bytes(range(16))
+        payload_sha = hashlib.sha256(bytes(rom)).hexdigest()
+        catalogue = {
+            "manifest": {"input": {"decoded_rom_sha256": "a" * 64}},
+            "target_identity": {"processor_profile": "SH7058"},
+            "axes": [],
+            "candidates": [{"base": 0, "base_hex": "0x00000", "geometry_variants": [{
+                "in_bounds": True, "dim1": 16, "dim2": 1, "element_type": "uint8",
+            }]}],
+        }
+        kb = {"tables": [{
+            "name": "Imported raw M4R lead",
+            "raw_name": "RAW_M4R-QUARANTINED:Ctp_example",
+            "category": "M4R Cross-Arch Quarantined Leads (Raw Only)",
+            "source_id": "el19a_v22_xml",
+            "source_rom_sha256": "a" * 64,
+            "dim1": 16, "dim2": 1, "element_type": "uint8",
+            "payload_sha256": payload_sha,
+        }], "axis_vectors": {}}
+        result = build_exploratory_candidate_corpus_matches(catalogue, kb, bytes(rom))
+        source = result["exact_payload_geometry_matches"][0]["source_occurrences"][0]
+        self.assertTrue(source["quarantined_m4r"])
+        self.assertFalse(source["sh705x_compatible"])
+        self.assertFalse(source["is_target_proof"])
+        self.assertFalse(source["semantic_equivalence_asserted"])
+
     def test_protected_calibrations_directory_remains_blocked(self):
         with self.assertRaisesRegex(ValueError, "CALIBRATIONS"):
             write_exploratory_preview_bundle(

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import math
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -194,6 +195,73 @@ def prepare_exploratory_resolution(
     return display, hypotheses_doc
 
 
+def _payload_information(raw: bytes, values: list) -> dict:
+    """Describe payload variation without changing whether a candidate is retained."""
+    byte_counts: Dict[int, int] = {}
+    for value in raw:
+        byte_counts[value] = byte_counts.get(value, 0) + 1
+    distinct_bytes = len(byte_counts)
+    byte_count = len(raw)
+
+    def entropy(counts: Dict[Any, int], total: int) -> float:
+        if total <= 0:
+            return 0.0
+        value = -sum(
+            (count / total) * math.log2(count / total)
+            for count in counts.values()
+            if count
+        )
+        return round(value, 6)
+
+    element_counts: Dict[Any, int] = {}
+    for value in values or []:
+        try:
+            key = value if isinstance(value, (str, int, float, bool, bytes, tuple)) else repr(value)
+            element_counts[key] = element_counts.get(key, 0) + 1
+        except TypeError:
+            key = repr(value)
+            element_counts[key] = element_counts.get(key, 0) + 1
+
+    all_zero = bool(raw) and all(value == 0x00 for value in raw)
+    all_ff = bool(raw) and all(value == 0xFF for value in raw)
+    byte_uniform = bool(raw) and distinct_bytes == 1
+    low_byte_variety = byte_count >= 16 and distinct_bytes <= 2
+    very_low_byte_variety = byte_count >= 16 and distinct_bytes <= 4
+
+    if all_zero:
+        information_class = "all_zero"
+    elif all_ff:
+        information_class = "all_ff"
+    elif byte_uniform:
+        information_class = "byte_uniform"
+    elif low_byte_variety:
+        information_class = "two_or_fewer_byte_values"
+    elif very_low_byte_variety:
+        information_class = "four_or_fewer_byte_values"
+    else:
+        information_class = "varied"
+
+    low_information = all_zero or all_ff or byte_uniform or low_byte_variety
+    return {
+        "byte_count": byte_count,
+        "distinct_byte_values": distinct_bytes,
+        "byte_entropy_bits": entropy(byte_counts, byte_count),
+        "byte_uniform": byte_uniform,
+        "all_zero": all_zero,
+        "all_ff": all_ff,
+        "element_count": len(values or []),
+        "distinct_element_values": len(element_counts),
+        "element_uniform": bool(values) and len(element_counts) == 1,
+        "element_entropy_bits": entropy(element_counts, len(values or [])),
+        "information_class": information_class,
+        "low_information_payload": low_information,
+        "ranking_annotation": (
+            "LOW_INFORMATION_DOWNRANK_ONLY" if low_information else "NO_LOW_INFORMATION_PENALTY"
+        ),
+        "candidate_retention_effect": "NONE",
+    }
+
+
 def build_exploratory_candidate_corpus_matches(
     catalogue: dict,
     kb: Optional[dict],
@@ -258,7 +326,15 @@ def build_exploratory_candidate_corpus_matches(
         row = {key: copy.deepcopy(donor.get(key)) for key in keys if donor.get(key) is not None}
         source_sha = str(donor.get("source_rom_sha256") or "").lower()
         row["source_is_target_rom"] = bool(target_sha and source_sha == target_sha)
-        if str(row.get("source_id") or "").startswith("m4r_ems3110_"):
+        raw_label = str(row.get("raw_name") or row.get("name") or "")
+        category_label = str(row.get("category") or "")
+        is_m4r_quarantined = (
+            str(row.get("source_id") or "").startswith("m4r_ems3110_")
+            or str(row.get("processor_profile") or "").upper() == "EMS3110"
+            or "M4R-QUARANTINED:" in raw_label
+            or "M4R Cross-Arch Quarantined Leads" in category_label
+        )
+        if is_m4r_quarantined:
             row.update({
                 "evidence_class": "cross_arch_donor",
                 "processor_profile": "EMS3110",
@@ -299,10 +375,12 @@ def build_exploratory_candidate_corpus_matches(
             payload_sha = hashlib.sha256(raw).hexdigest()
             dims = _canon_dims(dim1, dim2)
             geometry_id = f"{candidate.get('base_hex', 'UNKNOWN')}:G{variant_index}"
+            payload_info = _payload_information(raw, values)
             common = {
                 "target_address_hex": candidate.get("base_hex"),
                 "geometry_hypothesis_id": geometry_id,
                 "target_payload_sha256": payload_sha,
+                "target_payload_information": payload_info,
                 "target_geometry": {
                     "dim1": dim1,
                     "dim2": dim2,
@@ -407,8 +485,18 @@ def build_exploratory_candidate_corpus_matches(
         "axis_vector_matches": axis_matches,
         "summary": {
             "exact_payload_geometry_match_hypotheses": len(exact_matches),
+            "low_information_exact_payload_hypotheses": sum(
+                1 for item in exact_matches
+                if (item.get("target_payload_information") or {}).get("low_information_payload")
+            ),
             "shape_only_match_hypotheses": len(shape_matches),
+            "low_information_shape_hypotheses": sum(
+                1 for item in shape_matches
+                if (item.get("target_payload_information") or {}).get("low_information_payload")
+            ),
             "axis_vector_match_hypotheses": len(axis_matches),
+            "information_ranking_is_annotation_only": True,
+            "candidate_exclusion_by_information_content": False,
         },
     }
 

@@ -129,8 +129,12 @@ def run_nissan(root,out,kb,research_kb):
                 "match_summary":run.get("match_summary"),"candidate_count":hyp.get("candidate_count"),
                 "emitted_raw_candidate_count":hyp.get("candidate_emitted_raw_count"),
                 "exact_payload_hypotheses":sm.get("exact_payload_geometry_match_hypotheses",0),
+                "low_information_exact_payload_hypotheses":sm.get("low_information_exact_payload_hypotheses",0),
                 "shape_only_hypotheses":sm.get("shape_only_match_hypotheses",0),
+                "low_information_shape_hypotheses":sm.get("low_information_shape_hypotheses",0),
                 "axis_vector_hypotheses":sm.get("axis_vector_match_hypotheses",0),
+                "information_ranking_is_annotation_only":sm.get("information_ranking_is_annotation_only",True),
+                "candidate_exclusion_by_information_content":sm.get("candidate_exclusion_by_information_content",False),
                 "donor_source_table_records_considered":c.get("source_table_record_count_considered"),
                 "donor_axis_vectors_considered":c.get("source_axis_vector_count_considered"),
                 "elapsed_seconds":run.get("elapsed_seconds")}
