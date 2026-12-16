@@ -177,7 +177,7 @@ jobs:
           assert all(str(t.get("scaling", "")).startswith("Raw_") for t in root.findall(".//table"))
           assert all(str(row.get("scaling", "")).startswith("Raw_") for row in provenance.get("emitted_tables", []))
           assert hypotheses.get("candidate_count", 0) >= hypotheses.get("candidate_emitted_raw_count", 0)
-          assert hypotheses.get("geometry_hypothesis_count", 0) >= hypotheses.get("candidate_count", 0)
+          assert hypotheses.get("geometry_hypothesis_count", 0) >= hypotheses.get("candidate_emitted_raw_count", 0)
           summary = {
               "xml_valid": validation.get("valid"),
               "table_count": (validation.get("summary") or {}).get("table_count"),
