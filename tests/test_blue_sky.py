@@ -134,7 +134,7 @@ class BlueSkyHypothesisTests(unittest.TestCase):
         }
         obs = [
             {
-                "base": 0x1000, "call_pc": 0x100, "call_id": "call-a",
+                "base": 0x1000, "call_pc": 0x100, "call_id": "call-a", "cfg_function_start": 0x500,
                 "helper_kind": "3D_U8", "element_type": "uint8", "dim1": 3, "dim2": 4,
                 "axis1": 0x2000, "axis2": 0x2100, "axis1_type": "uint8", "axis2_type": "uint8",
                 "table_span": {"byte_length": 12, "end_exclusive": 0x100C, "in_bounds": True,
@@ -143,7 +143,7 @@ class BlueSkyHypothesisTests(unittest.TestCase):
                 "axis2_span": {"count": 4, "in_bounds": True},
             },
             {
-                "base": 0x1000, "call_pc": 0x200, "call_id": "call-b",
+                "base": 0x1000, "call_pc": 0x200, "call_id": "call-b", "cfg_function_start": 0x500,
                 "helper_kind": "3D_U8", "element_type": "uint8", "dim1": 2, "dim2": 6,
                 "axis1": 0x2200, "axis2": 0x2100, "axis1_type": "uint8", "axis2_type": "uint8",
                 "table_span": {"byte_length": 12, "end_exclusive": 0x100C, "in_bounds": True,
@@ -152,7 +152,7 @@ class BlueSkyHypothesisTests(unittest.TestCase):
                 "axis2_span": {"count": 6, "in_bounds": True},
             },
             {
-                "base": 0x1100, "call_pc": 0x300, "call_id": "call-low",
+                "base": 0x1100, "call_pc": 0x300, "call_id": "call-low", "cfg_function_start": 0x700,
                 "helper_kind": "2D_U8", "element_type": "uint8", "dim1": 4, "dim2": 1,
                 "table_span": {"byte_length": 4, "end_exclusive": 0x1104, "in_bounds": True,
                                "sha256": sha(low_payload), "distinct_byte_values": 1},
@@ -230,6 +230,75 @@ class BlueSkyHypothesisTests(unittest.TestCase):
         self.assertEqual(ids_a, ids_b)
         self.assertTrue(all(row["is_target_proof"] is False for row in names_a))
         self.assertTrue(all(row["pattern_id"] for row in names_a))
+
+    def test_near_geometry_function_role_is_retained_as_weak_hypothesis(self):
+        rom, kb, catalogue, matches = self._fixture()
+        features = [
+            ["3d_u8", "uint8", "uint8", "uint8"],
+            ["3d_u8", "uint8", "uint8", "uint8"],
+        ]
+        signature = hashlib.sha256(
+            json.dumps(features, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+        ).hexdigest()
+        kb["exemplar_functions"] = [{
+            "source_id": "donor_function",
+            "rom_sha256": "d" * 64,
+            "processor_profile": "SH7058",
+            "aspiration_class": "na",
+            "function_start": 0x900,
+            "signature_sha256": signature,
+            "slots": [
+                {
+                    "slot": 0,
+                    "feature": features[0],
+                    "base": 0x3100,
+                    "dim1": 5,
+                    "dim2": 4,
+                    "element_type": "uint8",
+                    "axis1_type": "uint8",
+                    "axis2_type": "uint8",
+                    "definition": {
+                        "authority": "paired_donor",
+                        "name": "Near Geometry Function Map",
+                        "symbol": "",
+                        "category": "Fuel",
+                        "aspiration_class": "na",
+                        "scaling": {"name": "Donor_Physical", "units": "g/s", "expression": "x*2"},
+                        "axes": [],
+                    },
+                },
+                {
+                    "slot": 1,
+                    "feature": features[1],
+                    "base": 0x3200,
+                    "dim1": 2,
+                    "dim2": 6,
+                    "element_type": "uint8",
+                    "axis1_type": "uint8",
+                    "axis2_type": "uint8",
+                },
+            ],
+        }]
+        report = build_blue_sky_hypothesis_report(catalogue, kb, rom, matches)
+        target = next(row for row in report["candidates"] if row["address_hex"] == "0x01000")
+        first_geometry = target["geometry_hypotheses"][0]
+        near_hits = [
+            row for row in first_geometry["function_role_hypotheses"]
+            if row["name"] == "Near Geometry Function Map"
+        ]
+        self.assertTrue(near_hits)
+        self.assertTrue(near_hits[0]["geometry_status"].startswith("near_geometry:"))
+        self.assertIn("dimension_mismatch", near_hits[0]["geometry_differences"])
+        self.assertFalse(near_hits[0]["scaling_transfer_applied"])
+        self.assertFalse(near_hits[0]["axis_transfer_applied"])
+        self.assertFalse(near_hits[0]["is_target_proof"])
+        label = next(
+            row for row in first_geometry["table_name_hypotheses"]
+            if row.get("name") == "Near Geometry Function Map"
+        )
+        self.assertEqual(label["evidence_tier"], "function_role_near_geometry")
+        self.assertFalse(label["scaling_transfer_applied"])
+        self.assertFalse(label["is_target_proof"])
 
     def test_target_verified_source_authority_is_not_promoted_as_blue_sky_proof(self):
         rom, kb, catalogue, matches = self._fixture()
@@ -348,7 +417,7 @@ class BlueSkyHypothesisTests(unittest.TestCase):
             feedback = json.loads(Path(result["feedback_template_path"]).read_text(encoding="utf-8"))
             self.assertEqual(feedback["schema"], "nissan-sh705x-blue-sky-feedback-v1")
             self.assertGreater(len(feedback["hypothesis_results"]), 0)
-            self.assertTrue(all(row["status"] == "untested" for row in feedback["hypothesis_results"]))
+            self.assertTrue(all(row["status"] == "not_tested" for row in feedback["hypothesis_results"]))
 
             report = json.loads(Path(result["hypotheses_path"]).read_text(encoding="utf-8"))
             self.assertGreaterEqual(report["summary"]["rejected_geometry_hypothesis_count"], 1)
