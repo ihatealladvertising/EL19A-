@@ -2723,6 +2723,7 @@ def match_catalogue_against_kb(
                     or match.get("name_conflict")
                     or len(name_variants) != 1
                     or not name_variants[0]
+                    or not match.get("matching_table_name_variants")
                     or addr_key in axis_resolutions
                 ):
                     continue
