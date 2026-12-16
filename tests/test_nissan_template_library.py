@@ -24,7 +24,7 @@ import romraider_xml_export as rxml
 
 
 class NissanTemplateLibraryTests(unittest.TestCase):
-    def _fixture(self, *, conflict: bool = False):
+    def _fixture(self, *, conflict: bool = False, axis_family_mismatch: bool = False):
         rom = bytearray(b"\xff" * 0x1000)
         rom[0x100:0x104] = bytes([10, 30, 55, 90])
         rom[0x200:0x203] = bytes([0, 1, 2])
@@ -94,7 +94,7 @@ class NissanTemplateLibraryTests(unittest.TestCase):
                 "axis_name": "Raw Index",
                 "axis_storageaddress": "0x00800",
                 "axis_storagetype": "uint8",
-                "table_name": "Fuel Map",
+                "table_name": "Unrelated Donor Family" if axis_family_mismatch else "Fuel Map",
                 "table_category": "Fuel",
                 "xml_doc_id": "doc:source",
                 "xml_source_sha256": "b" * 64,
@@ -164,6 +164,32 @@ class NissanTemplateLibraryTests(unittest.TestCase):
         self.assertEqual(len(library["cooccurrence_pairs"]), 2222)
         self.assertTrue(all(not row["is_target_proof"] for row in library["payload_exemplars"]))
 
+    def test_axis_name_requires_same_matched_table_family(self):
+        rom, catalogue, kb = self._fixture(axis_family_mismatch=True)
+        matched = match_catalogue_against_kb(catalogue, kb, rom_bytes=rom, mode="full")
+        report = matched["template_library_match_report"]
+
+        self.assertEqual(report["summary"]["exact_payload_geometry_match_count"], 1)
+        self.assertEqual(report["summary"]["exact_axis_vector_match_count"], 0)
+        self.assertEqual(report["summary"]["axis_family_context_abstention_count"], 1)
+        self.assertEqual(report["axis_matches"], [])
+        self.assertNotIn("0X00200", matched["axis_resolutions"])
+
+    def test_axis_name_requires_an_exact_target_table_match(self):
+        rom, catalogue, kb = self._fixture()
+        changed_rom = bytearray(rom)
+        changed_rom[0x100:0x104] = bytes([11, 31, 56, 91])
+        matched = match_catalogue_against_kb(
+            catalogue, kb, rom_bytes=bytes(changed_rom), mode="full"
+        )
+        report = matched["template_library_match_report"]
+
+        self.assertEqual(report["summary"]["exact_payload_geometry_match_count"], 0)
+        self.assertEqual(report["summary"]["exact_axis_vector_match_count"], 0)
+        self.assertEqual(report["summary"]["axis_family_context_abstention_count"], 1)
+        self.assertEqual(report["axis_matches"], [])
+        self.assertNotIn("0X00200", matched["axis_resolutions"])
+
     def test_manifest_pin_rejects_modified_library(self):
         source = ROOT / "EVIDENCE" / "NISSAN_TEMPLATE_LIBRARY_V0_1" / "output" / MANIFEST_NAME
         with tempfile.TemporaryDirectory() as tmp:
@@ -219,6 +245,9 @@ class NissanTemplateLibraryTests(unittest.TestCase):
         self.assertEqual(axis_match["target_raw_values"], [0, 1, 2])
         self.assertEqual(axis_match["source_occurrences"][0]["axis_role"], "X AXIS")
         self.assertEqual(axis_match["axis_name_variants"], ["Raw Index"])
+        self.assertEqual(axis_match["target_table_name_variants"], ["Fuel Map"])
+        self.assertEqual(axis_match["source_table_name_variants"], ["Fuel Map"])
+        self.assertEqual(axis_match["matching_table_name_variants"], ["Fuel Map"])
         self.assertTrue(axis_match["provisional_axis_name_added"])
         self.assertFalse(axis_match["transfer_applied"])
 
@@ -288,13 +317,17 @@ class NissanTemplateLibraryTests(unittest.TestCase):
         report = matched["template_library_match_report"]
         self.assertTrue(report["table_matches"][0]["name_conflict"])
         self.assertNotIn("0X00100", matched["provisional_leads"])
+        self.assertEqual(report["axis_matches"], [])
+        self.assertNotIn("0X00200", matched["axis_resolutions"])
 
-        kb["template_library"]["axis_occurrences"].append(dict(
-            kb["template_library"]["axis_occurrences"][0],
+        # Test axis-name conflict independently under a unique, exact table-family match.
+        axis_rom, axis_catalogue, axis_kb = self._fixture()
+        axis_kb["template_library"]["axis_occurrences"].append(dict(
+            axis_kb["template_library"]["axis_occurrences"][0],
             axis_name="Conflicting Axis Name",
         ))
         axis_conflict = match_catalogue_against_kb(
-            catalogue, kb, rom_bytes=rom, mode="full"
+            axis_catalogue, axis_kb, rom_bytes=axis_rom, mode="full"
         )
         axis_match = axis_conflict["template_library_match_report"]["axis_matches"][0]
         self.assertTrue(axis_match["name_conflict"])

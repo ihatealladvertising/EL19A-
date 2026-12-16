@@ -64,9 +64,13 @@ This does not resolve the EL19A subtype placements. It does show why a simple th
 3. Exact static-vector matching is not fuzzy matching and does not establish a universal Nissan axis convention.
 4. Exact-FID linked ROM counts are identity coverage, not proof that a table payload or semantic label is correct. Strict exemplar counts are narrower.
 5. Distinct ROM SHA and XML document counts are not treated as independent donor votes. Shared definitions and near-duplicate ROMs need separate correlation controls before any voting model.
-6. This remains donor-side evidence, not target proof. In full mode, an exact payload + geometry match can provide a provisional table name, and an exact target axis-vector + role match can provide a provisional axis name. Conflicting names abstain. These labels do not establish semantic equivalence.
+6. This remains donor-side evidence, not target proof. In full mode, an exact payload + geometry match can provide a provisional table name. A provisional axis name additionally requires an exact target axis-vector + role match and an independently matched target table from the same donor table-name family. Conflicting names abstain. These labels do not establish semantic equivalence.
 7. Table scaling and axis values, addresses, units, and conversions are not copied from a table-payload match. The source-pinned strict payload records do not supply a complete round-trip table scaling definition; exact axis-vector matches use values read from the target ROM and do not transfer donor breakpoints or addresses. Unresolved fields retain raw scaling.
 8. The distinct `.template_library_matches.json` report preserves source ROM/XML/address provenance, scaling variants, exact axis vectors and co-occurrence context. Co-occurrence remains context only, not a vote.
+
+## Axis-name family gate
+
+A provisional target axis name requires both an exact numeric vector/role match and a table-family join: the target table must independently match the same donor table name by exact payload and geometry. Axis-vector matches associated only with unrelated donor table families, or with no exact target table match, abstain. Conflicting target table names and axis names also abstain.
 
 ## Rebuild
 
