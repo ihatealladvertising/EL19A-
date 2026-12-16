@@ -284,6 +284,9 @@ def auto_define_rom(
             "unresolved_path": bundle["unresolved_path"],
         },
     }
+    if output_type == "exploratory":
+        result["hypotheses_summary"] = bundle.get("hypotheses_summary") or {}
+
     library_report = kb_matches.get("template_library_match_report")
     if library_report is not None:
         library_report_path = target_out / f"{effective_stem}.template_library_matches.json"
@@ -371,6 +374,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             f"valid={res['validation']['valid']} ({res['elapsed_seconds']}s)"
         )
         print(f"XML: {res['outputs']['xml_path']}")
+        if res.get("output_type") == "exploratory":
+            hs = res.get("hypotheses_summary") or {}
+            corpus = hs.get("candidate_corpus_matches") or {}
+            print(
+                "Research-only hypotheses: "
+                f"candidates={hs.get('candidate_count', 0)}, "
+                f"raw_xml={hs.get('candidate_emitted_raw_count', 0)}, "
+                f"geometry={hs.get('geometry_hypothesis_count', 0)}, "
+                f"exact_donor={corpus.get('exact_payload_geometry_match_hypotheses', 0)}, "
+                f"shape_only={corpus.get('shape_only_match_hypotheses', 0)}, "
+                f"axis_vectors={corpus.get('axis_vector_match_hypotheses', 0)}"
+            )
     return 0
 
 
