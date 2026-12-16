@@ -1,0 +1,38 @@
+name: Exploratory XML Output Tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/research_xml_export.py"
+      - "tools/auto_define_rom.py"
+      - "tests/test_research_xml_export.py"
+      - "tests/test_auto_define_rom.py"
+      - ".github/workflows/exploratory-xml-output.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/research_xml_export.py"
+      - "tools/auto_define_rom.py"
+      - "tests/test_research_xml_export.py"
+      - "tests/test_auto_define_rom.py"
+      - ".github/workflows/exploratory-xml-output.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  exploratory-xml-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile exploratory exporter and auto-definer
+        run: |
+          python3 -m py_compile tools/research_xml_export.py tools/auto_define_rom.py tests/test_research_xml_export.py
+      - name: Run exploratory export regressions
+        run: python3 -m unittest -v tests.test_research_xml_export tests.test_auto_define_rom
