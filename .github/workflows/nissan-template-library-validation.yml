@@ -10,8 +10,10 @@ on:
       - "lib/romtool/nissan_template_library.py"
       - "lib/romtool/nissan_kb.py"
       - "tools/auto_define_rom.py"
+      - "tools/research_xml_export.py"
       - "tests/test_nissan_template_library.py"
       - "tests/test_auto_define_rom.py"
+      - "tests/test_research_xml_export.py"
       - "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/**"
       - ".github/workflows/nissan-template-library-validation.yml"
   pull_request:
@@ -20,8 +22,10 @@ on:
       - "lib/romtool/nissan_template_library.py"
       - "lib/romtool/nissan_kb.py"
       - "tools/auto_define_rom.py"
+      - "tools/research_xml_export.py"
       - "tests/test_nissan_template_library.py"
       - "tests/test_auto_define_rom.py"
+      - "tests/test_research_xml_export.py"
       - "EVIDENCE/NISSAN_TEMPLATE_LIBRARY_V0_1/**"
       - ".github/workflows/nissan-template-library-validation.yml"
   workflow_dispatch:
@@ -48,7 +52,9 @@ jobs:
             lib/romtool/nissan_template_library.py \
             lib/romtool/nissan_kb.py \
             tools/auto_define_rom.py \
-            tests/test_nissan_template_library.py
+            tools/research_xml_export.py \
+            tests/test_nissan_template_library.py \
+            tests/test_research_xml_export.py
 
       - name: Run Nissan template-library integration regressions
         run: python tests/test_nissan_template_library.py
@@ -58,6 +64,9 @@ jobs:
 
       - name: Run auto-definer CLI regressions
         run: python tests/test_auto_define_rom.py
+
+      - name: Run exploratory XML output regressions
+        run: python -m unittest -v tests.test_research_xml_export
 
       - name: Regenerate full-mode EL19A preview
         run: |
