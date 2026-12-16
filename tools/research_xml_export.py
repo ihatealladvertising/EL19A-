@@ -268,6 +268,8 @@ def build_exploratory_candidate_corpus_matches(
     exact_matches: List[dict] = []
     shape_matches: List[dict] = []
     for candidate in catalogue.get("candidates") or []:
+        if candidate.get("address_space") not in (None, "rom_ea", "rom_offset"):
+            continue
         try:
             base = int(candidate.get("base"))
         except (TypeError, ValueError):
@@ -344,6 +346,8 @@ def build_exploratory_candidate_corpus_matches(
     axis_matches: List[dict] = []
     axis_vectors = kb.get("axis_vectors") or {}
     for axis in catalogue.get("axes") or []:
+        if axis.get("address_space") not in (None, "rom_ea", "rom_offset"):
+            continue
         try:
             address = int(axis.get("address"))
             count = int(axis.get("count") or 0)
