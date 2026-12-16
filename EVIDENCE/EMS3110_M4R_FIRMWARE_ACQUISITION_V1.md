@@ -72,3 +72,16 @@ Sources:
 ## Boundary
 
 No code-complete M4R-746 image is established yet. The M4R-712 ULP is a promising larger-image candidate but remains unclassified as code versus calibration. The TC1766 identification is currently a family prior, not an instance proof. No M4R-derived function, axis, physical scaling or actuator semantics are promoted to EL19A target truth by this report.
+
+
+## Loader and address-normalization verification (2026-12-16)
+
+The canonical repository loader is `tools/sh705x_rom_loader.py` (Git blob SHA-1 `a1674068831f4020ec6ba07733cdc799dd7157c8`). Its explicit `load_ems3110_cal_bytes()` contract accepts EMS3110 `.s19/.ulp/.hex` calibration **or full-image** dumps whose S-record addresses may be in either:
+- the uncached TriCore flash alias `0xA0000000..0xA00FFFFF`, or
+- direct offsets `0x000000..0x0FFFFF`.
+
+The loader places direct offsets into a 1 MiB image whose logical base is `0xA0000000`. Therefore M4R-712 offsets `0x00020000–0x000FFC00` map to effective image addresses `0xA0020000–0xA00FFC00` under this loader. It records the image hash and populated-byte count; it does **not** classify bytes as instructions, calibration, constants, vectors or RAM data.
+
+The M4R relational exporter `tools/export_m4r_relational_a2l.py` (blob SHA-1 `a4a199fdebd73542ec0fd71cd704716b9806fe15`) calls this loader and guards the decoded M4R-712 image against SHA-256 `c4c8a275f49157de6878ad32dc32ea29d4e6a3f4facb6abc85074026226839f2`. This confirms reproducible decoding under the repository implementation, not code completeness or exact MCU identity.
+
+Implication: the larger M4R-712 ULP remains the highest-priority local image for *code-content classification*. Inspect its decoded logical address window, identify possible reset/interrupt vector structures using verified TC1766 memory architecture only after MCU confirmation, distinguish executable disassembly from calibration data, and assess whether all required program regions are present. A high populated-byte fraction alone cannot close this test.
