@@ -241,6 +241,7 @@ def auto_define_rom(
                 "xml_path": blue_bundle["xml_path"],
                 "hypotheses_path": blue_bundle["hypotheses_path"],
                 "validation_path": blue_bundle["validation_path"],
+                "feedback_template_path": blue_bundle["feedback_template_path"],
                 "manifest_path": blue_bundle["manifest_path"],
             },
         }
