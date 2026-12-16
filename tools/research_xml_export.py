@@ -9,9 +9,16 @@ This module deliberately separates candidate inclusion from calibration authorit
 from __future__ import annotations
 
 import copy
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+TOOLS_DIR = Path(__file__).resolve().parent
+ROOT_DIR = TOOLS_DIR.parent
+for _path in (str(ROOT_DIR), str(TOOLS_DIR)):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
 
 from romraider_xml_export import (
     PROTOCOL_PRE_DEC5_CONSERVATIVE,
@@ -148,7 +155,6 @@ def prepare_exploratory_resolution(
                 "donor_leads": original.get("donor_leads"),
             },
             "xml_semantics_promoted": False,
-            "is_target_proof": False,
         })
 
     # Scalars get raw display entries only. Retain their original match suggestions
@@ -269,10 +275,18 @@ def write_exploratory_preview_bundle(
     unresolved["unresolved_items"] = list(unresolved.get("unresolved_items") or [])
     unresolved["unresolved_count"] = len(unresolved["unresolved_items"])
 
+    match_context = kb_match_context or {}
     hypotheses["kb_match_context"] = {
-        "summary": (kb_match_context or {}).get("summary"),
-        "exemplar_selection": (kb_match_context or {}).get("exemplar_selection"),
-        "template_library_match_report": (kb_match_context or {}).get("template_library_match_report"),
+        "summary": match_context.get("summary"),
+        "exemplar_selection": match_context.get("exemplar_selection"),
+        # Preserve the entire set of matcher proposals, including alternate
+        # donor names and unresolved axis/scalar suggestions, outside the XML.
+        "target_verified_semantics": match_context.get("target_verified_semantics"),
+        "sh7058_consensus": match_context.get("sh7058_consensus"),
+        "provisional_leads": match_context.get("provisional_leads"),
+        "axis_resolutions": match_context.get("axis_resolutions"),
+        "scalar_resolutions": match_context.get("scalar_resolutions"),
+        "template_library_match_report": match_context.get("template_library_match_report"),
     }
 
     if strict and not validation.get("valid"):
