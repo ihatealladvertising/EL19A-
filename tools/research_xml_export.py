@@ -461,6 +461,7 @@ def write_exploratory_preview_bundle(
 
     provenance = copy.deepcopy(provenance)
     provenance["schema"] = "nissan-sh705x-exploratory-provenance-v1"
+    provenance["xmlid"] = f"RESEARCH_ONLY_{provenance.get('xmlid') or stem}"
     provenance["output_type"] = "exploratory_non_tunable"
     provenance["tuning_allowed"] = False
     provenance["flash_eligible"] = False
@@ -471,6 +472,9 @@ def write_exploratory_preview_bundle(
         "Research-only candidate visualization. Do not use for calibration changes, tuning or flashing."
     )
     for record in provenance.get("emitted_tables") or []:
+        if not str(record.get("xml_name") or "").startswith("RESEARCH_ONLY_"):
+            record["xml_name"] = f"RESEARCH_ONLY_{record.get('xml_name') or 'UNNAMED'}"
+        record["category"] = RESEARCH_CATEGORY
         record["output_type"] = "exploratory_non_tunable"
         record["tuning_allowed"] = False
         record["flash_eligible"] = False
@@ -536,6 +540,9 @@ def write_exploratory_preview_bundle(
             "candidate_emitted_raw_count": hypotheses["candidate_emitted_raw_count"],
             "candidate_not_emitted_count": hypotheses["candidate_not_emitted_count"],
             "geometry_hypothesis_count": hypotheses["geometry_hypothesis_count"],
+            "candidate_corpus_matches": (
+                hypotheses.get("candidate_corpus_matches", {}).get("summary") or {}
+            ),
         },
         "output_type": "exploratory_non_tunable",
         "tuning_allowed": False,
