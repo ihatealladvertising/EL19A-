@@ -216,6 +216,7 @@ def auto_define_rom(
             resolution,
             rom_bytes=rom_bytes,
             kb_match_context=kb_matches,
+            kb=kb,
             include_scalars=include_scalars,
             strict=strict,
         )
