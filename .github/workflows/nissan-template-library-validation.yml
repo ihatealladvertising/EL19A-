@@ -166,6 +166,8 @@ jobs:
 
           assert validation.get("valid") is True, validation.get("errors")
           assert provenance.get("output_type") == "exploratory_non_tunable"
+          assert run.get("output_type") == "exploratory"
+          assert run.get("mode") == "full"
           assert provenance.get("tuning_allowed") is False
           assert provenance.get("flash_eligible") is False
           assert hypotheses.get("tuning_allowed") is False
@@ -174,6 +176,7 @@ jobs:
           assert tables, "exploratory export produced no tables"
           assert all(t.get("name", "").startswith("RESEARCH_ONLY_") for t in tables)
           assert all(t.get("category") == "RESEARCH ONLY - NON-TUNABLE - DO NOT USE FOR CALIBRATION" for t in tables)
+          assert {t.get("name") for t in tables} == {row.get("xml_name") for row in provenance.get("emitted_tables", [])}
           assert all(str(t.get("scaling", "")).startswith("Raw_") for t in root.findall(".//table"))
           assert all(str(row.get("scaling", "")).startswith("Raw_") for row in provenance.get("emitted_tables", []))
           assert hypotheses.get("candidate_count", 0) >= hypotheses.get("candidate_emitted_raw_count", 0)
@@ -191,6 +194,8 @@ jobs:
               "candidate_emitted_raw_count": hypotheses.get("candidate_emitted_raw_count"),
               "candidate_not_emitted_count": hypotheses.get("candidate_not_emitted_count"),
               "geometry_hypothesis_count": hypotheses.get("geometry_hypothesis_count"),
+              "candidate_corpus_matches": corpus.get("summary"),
+              "candidate_corpus_sources_considered": corpus.get("source_table_record_count_considered"),
               "tuning_allowed": provenance.get("tuning_allowed"),
               "flash_eligible": provenance.get("flash_eligible"),
               "match_summary": run.get("match_summary"),
