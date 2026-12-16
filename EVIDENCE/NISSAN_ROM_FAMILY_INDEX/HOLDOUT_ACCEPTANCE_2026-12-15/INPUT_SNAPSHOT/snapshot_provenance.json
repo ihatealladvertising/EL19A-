@@ -1,0 +1,39 @@
+{
+  "manifest_output_mismatches": 0,
+  "manifest_outputs_verified": 108,
+  "schema": "nissan-rom-family-index-commit-snapshot-v1",
+  "snapshot_files": [
+    {
+      "bytes": 2097884,
+      "git_blob": "2ec14347b9ff9d83d2d21b82411c1d6d1d4c2df4",
+      "path": "nissan_rom_image_index.tsv",
+      "sha256": "310cc0f6a9bf623e0ec57ca851b622c17512e8a5062fdc347ab151559beaea70"
+    },
+    {
+      "bytes": 2075014,
+      "git_blob": "c94a7bfe2fcf2d98069689a6b205c4ee3cbf7076",
+      "path": "nissan_rom_structural_profiles.tsv",
+      "sha256": "d16042a7a3b0ea9e172d6541edc407e866372f1f07e6891f83cb77534ef2520e"
+    },
+    {
+      "bytes": 15918,
+      "git_blob": "3b882bd4e8911f0090635c827e041bd813089297",
+      "path": "nissan_rom_candidate_components.tsv",
+      "sha256": "55538e2f4e946c796473d4821e28c1a90c728fc812f74e9a9dcfb38dfbe825f5"
+    },
+    {
+      "bytes": 192062,
+      "git_blob": "6dbe0ec7c94ef5e7d59aae72d0632778febaa7af",
+      "path": "nissan_rom_identifier_links.tsv",
+      "sha256": "6b0178967a30d52be1bf409628156e00543e03708c825a13c4ac9b75c09157a7"
+    },
+    {
+      "bytes": 216112,
+      "git_blob": "7a222188eb8c2825ba87258bae34b803933c0903",
+      "path": "nissan_rom_family_index_manifest.json",
+      "sha256": "370cea8c4ed3f11ceb8b0021f1276a37f8970f30536e16ecc8a2630554cd73ef"
+    }
+  ],
+  "source_commit": "1cce36041e1a7dde6a0c2899b7716aa8f9ac8c13",
+  "source_manifest_base_commit": "c8d58ae1ce8ec0244576b6b39ebdd99c404c3102"
+}

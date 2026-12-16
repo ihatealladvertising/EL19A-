@@ -31,6 +31,8 @@ on:
       - "tools/test_romraider_ref_index.py"
       - "tools/romraider_xml_export.py"
       - "tools/test_romraider_xml_export.py"
+      - "tools/build_nissan_exemplar_index.py"
+      - "tools/test_exemplar_templates.py"
       - "tools/romraider_scalar_alignment.py"
       - "tools/test_romraider_scalar_alignment.py"
       - "tools/nissan_rom_family_index.py"
@@ -81,6 +83,7 @@ on:
       - "tests/test_evidence_graph.py"
       - "tests/test_context_scan.py"
       - "tests/test_context_aware_scantool.py"
+      - "tests/test_whole_rom_holdout.py"
       - "tests/test_sh705x_cfg_call_enumeration.py"
       - "tests/test_sh705x_memory_access_events.py"
       - "tests/test_sh705x_direct_rom_reads.py"
@@ -158,6 +161,8 @@ on:
       - "tools/test_romraider_ref_index.py"
       - "tools/romraider_xml_export.py"
       - "tools/test_romraider_xml_export.py"
+      - "tools/build_nissan_exemplar_index.py"
+      - "tools/test_exemplar_templates.py"
       - "tools/romraider_scalar_alignment.py"
       - "tools/test_romraider_scalar_alignment.py"
       - "tools/nissan_rom_family_index.py"
@@ -206,6 +211,7 @@ on:
       - "tests/test_evidence_graph.py"
       - "tests/test_context_scan.py"
       - "tests/test_context_aware_scantool.py"
+      - "tests/test_whole_rom_holdout.py"
       - "tests/test_sh705x_cfg_call_enumeration.py"
       - "tests/test_sh705x_memory_access_events.py"
       - "tests/test_sh705x_direct_rom_reads.py"
@@ -256,6 +262,8 @@ jobs:
           tools/sh7058_cross_rom_scanner.py
           tools/context_aware_scantool.py
           tests/test_context_aware_scantool.py
+          tests/test_whole_rom_holdout.py
+          lib/romtool/holdout_controls.py
           tools/test_sh7058_cross_rom_scanner.py
           tools/sh705x_rom_loader.py
           tools/osiris_rom_inspector.py
@@ -271,6 +279,8 @@ jobs:
           tools/test_romraider_ref_index.py
           tools/romraider_xml_export.py
           tools/test_romraider_xml_export.py
+          tools/build_nissan_exemplar_index.py
+          tools/test_exemplar_templates.py
           tools/romraider_scalar_alignment.py
           tools/test_romraider_scalar_alignment.py
           tools/nissan_rom_family_index.py
@@ -667,6 +677,10 @@ jobs:
           python3 -m unittest -v
           tests/test_context_scan.py
           tests/test_context_aware_scantool.py
+      - name: Run Nissan exemplar-template regression tests
+        run: python3 -m unittest -v tools/test_exemplar_templates.py
+      - name: Run whole-ROM holdout acceptance tests
+        run: python3 -m unittest -v tests/test_whole_rom_holdout.py
       - name: Run portable V22 generator CLI regressions
         run: |
           python3 -m py_compile \

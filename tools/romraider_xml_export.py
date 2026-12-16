@@ -77,6 +77,7 @@ def resolve_candidate_evidence(
     implicit_grids: Optional[Dict[str, dict]] = None,
     target_verified_semantics: Optional[Dict[str, dict]] = None,
     sh7058_consensus: Optional[Dict[str, dict]] = None,
+    exemplar_matches: Optional[dict] = None,
 ) -> dict:
     """
     Resolve per-candidate confidence cleanly across four independent dimensions.
@@ -87,6 +88,10 @@ def resolve_candidate_evidence(
     has_code_twin = bool(code_twins)
     verified_map = {k.upper(): v for k, v in (target_verified_semantics or {}).items()}
     consensus_map = {k.upper(): v for k, v in (sh7058_consensus or {}).items()}
+    exemplar_cands = {
+        str(key).upper(): value
+        for key, value in ((exemplar_matches or {}).get("candidates") or {}).items()
+    }
     impl_grids = implicit_grids or catalogue.get("implicit_grids") or {}
 
     # Build quick lookup from axis_id -> axis metadata and detect shared-axis usage
@@ -124,6 +129,7 @@ def resolve_candidate_evidence(
 
         # 3) Cross-reference confidence (donor / twin matching only)
         xh = xref_cands.get(addr_hex, {})
+        exemplar_match = exemplar_cands.get(addr_key)
         xml_hits = xh.get("xml_address_hits", [])
         a2l_hits = xh.get("a2l_same_address_hits", [])
         pay_hits = xh.get("payload_hits", [])
@@ -142,6 +148,8 @@ def resolve_candidate_evidence(
             crossref_conf = "exact_payload_donor"
         elif xml_hits or a2l_hits:
             crossref_conf = "single_source_donor"
+        elif exemplar_match:
+            crossref_conf = "exemplar_function_match"
         else:
             crossref_conf = "none"
 
@@ -156,11 +164,20 @@ def resolve_candidate_evidence(
             {h.get("name") for h in xml_hits + a2l_hits if h.get("name")}
             | {p.get("table_name") or p.get("name") for p in pay_hits if p.get("table_name") or p.get("name")}
         )
+        exemplar_name = None
+        if exemplar_match and not exemplar_match.get("name_conflict"):
+            exact_matches = [
+                row for row in exemplar_match.get("function_matches", [])
+                if row.get("geometry_status") == "exact_slot_geometry"
+            ]
+            exemplar_name = exemplar_match.get("name_consensus") or exemplar_match.get("name_lead")
+            if not exact_matches:
+                exemplar_name = None
         if verified_entry is not None:
             semantic_conf = "target_verified"
         elif cons_entry is not None and not cons_quarantined:
             semantic_conf = "sh7058_consensus_lead"
-        elif donor_names or nontriv_pay:
+        elif donor_names or nontriv_pay or exemplar_name:
             semantic_conf = "provisional_donor_lead"
         else:
             semantic_conf = "unknown_raw_only"
@@ -238,12 +255,14 @@ def resolve_candidate_evidence(
             "call_pcs": cand.get("call_pcs", []),
             "target_verified": verified_entry,
             "sh7058_consensus": cons_entry,
+            "exemplar_match": exemplar_match,
             "m4r_quarantined": cons_quarantined,
             "donor_leads": {
                 "xml_hits": xml_hits,
                 "a2l_hits": a2l_hits,
                 "payload_hits": pay_hits,
                 "conflicts": x_conflicts,
+                "exemplar_matches": exemplar_match,
             },
         })
 
@@ -440,7 +459,7 @@ def generate_romraider_preview(
         # Strict naming & scaling gate:
         # Target-verified objects may use verified name & verified scaling.
         # Tier D / unknown objects strictly use raw names & Raw_* scaling.
-        # Even if allow_provisional_donor_names=True, donor hypotheses use [PROVISIONAL] tag and STILL keep Raw_* scaling!
+        # Donor and exemplar hypotheses stay provisional and keep Raw_* scaling.
         v_sem = entry.get("target_verified")
         c_sem = entry.get("sh7058_consensus")
         c_quarantined = bool(entry.get("m4r_quarantined") or (c_sem and c_sem.get("quarantined_m4r")))
@@ -477,10 +496,28 @@ def generate_romraider_preview(
                     if p.get("table_name") or p.get("name")
                 ]
             )
+            exemplar_match = entry.get("exemplar_match") or {}
+            exemplar_name = None
+            if not exemplar_match.get("name_conflict"):
+                exemplar_name = exemplar_match.get("name_consensus") or exemplar_match.get("name_lead")
+                if not any(
+                    row.get("geometry_status") == "exact_slot_geometry"
+                    for row in exemplar_match.get("function_matches", [])
+                ):
+                    exemplar_name = None
+            if exemplar_name:
+                cand_names.append(exemplar_name)
             if cand_names and not xh.get("conflicts"):
                 base_name = f"{cand_names[0]} [PROVISIONAL {addr_hex}]"
                 category = "Provisional Donor Leads (Unverified Scaling)"
-                name_source = "provisional_donor_name_with_raw_scaling"
+                name_source = (
+                    "provisional_exemplar_name_with_raw_scaling"
+                    if not any(
+                        h.get("name") == cand_names[0]
+                        for h in xh.get("xml_hits", []) + xh.get("a2l_hits", [])
+                    )
+                    else "provisional_donor_name_with_raw_scaling"
+                )
             else:
                 base_name = f"RAW_{addr_hex}_{geom.get('helper_kind', 'TBL')}_{etype}_{geom.get('dim1')}x{geom.get('dim2')}"
                 category = "Raw Discovered Tables (Conflicting Donor Leads)" if xh.get("conflicts") else "Raw Discovered Tables"
@@ -629,6 +666,7 @@ def generate_romraider_preview(
             "semantic_confidence": entry["semantic_confidence"],
             "export_eligibility": elig,
             "axes_origin": [ax.get("axis_origin") for ax in entry.get("axes", [])],
+            "exemplar_match": entry.get("exemplar_match"),
         })
 
     # Include unresolved call observations & scalar candidates in the unresolved report
@@ -1792,6 +1830,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--rom", help="Optional target ROM (.bin/.zip/.s19/.hex/.dat) to scan directly or enrich <romid>")
     ap.add_argument("--ref-index", help="Optional Milestone 3 reference index JSON path")
     ap.add_argument("--a2l-matches", help="Optional a2l_structural_matcher --json-out JSON path")
+    ap.add_argument("--exemplar-matches", help="Optional context scanner exemplar_matches.json artifact")
     ap.add_argument("--out-dir", required=True, help="Output directory (never CALIBRATIONS/)")
     ap.add_argument("--stem", required=True, help="Filename stem for preview bundle")
     ap.add_argument("--allow-provisional-donor-names", action="store_true", help="Include [PROVISIONAL] donor table names (still keeps Raw scaling)")
@@ -1842,8 +1881,24 @@ def main(argv: Optional[List[str]] = None) -> int:
             entry = cands_map.setdefault(addr_hex, {})
             entry.setdefault("a2l_same_address_hits", []).extend(leads)
 
+    exemplar_matches = None
+    if args.exemplar_matches:
+        exemplar_matches = json.loads(Path(args.exemplar_matches).read_text(encoding="utf-8"))
+        if exemplar_matches.get("schema") != "nissan-exemplar-match-v1":
+            ap.error("--exemplar-matches has an unsupported schema")
+        target_sha = str(
+            ((catalogue.get("manifest") or {}).get("input") or {}).get("decoded_rom_sha256") or ""
+        ).lower()
+        if str(exemplar_matches.get("target_rom_sha256") or "").lower() != target_sha:
+            ap.error("--exemplar-matches target ROM SHA-256 does not match --catalogue")
+
     sh7058_cons = json.loads(Path(args.sh7058_consensus).read_text(encoding="utf-8")) if args.sh7058_consensus else None
-    resolution = resolve_candidate_evidence(catalogue, crossref, sh7058_consensus=sh7058_cons)
+    resolution = resolve_candidate_evidence(
+        catalogue,
+        crossref,
+        sh7058_consensus=sh7058_cons,
+        exemplar_matches=exemplar_matches,
+    )
     result = write_preview_bundle(
         Path(args.out_dir),
         args.stem,

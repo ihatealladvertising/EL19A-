@@ -1,0 +1,65 @@
+{
+  "schema": "nissan-whole-rom-holdout-benchmark-v1",
+  "status": "COMPLETED_WITH_FAILED_NEGATIVE_CONTROL",
+  "executed": true,
+  "source_commit": "1cce36041e1a7dde6a0c2899b7716aa8f9ac8c13",
+  "input_snapshot": "INPUT_SNAPSHOT/",
+  "seed": "nissan-whole-rom-holdout-2026-12-15",
+  "holdout_fraction": 0.25,
+  "corpus": {
+    "images": 11292,
+    "family_groups": 10856,
+    "multi_member_family_groups": 49,
+    "full_geometry_profiles": 542,
+    "summary_only_profiles_excluded": 10750
+  },
+  "split": {
+    "train_images": 8465,
+    "holdout_images": 2827,
+    "train_groups": 8142,
+    "holdout_groups": 2714,
+    "leakage_groups": 0,
+    "leakage_check": "PASS"
+  },
+  "structural_class": {
+    "evaluable_holdout": 139,
+    "seen_class_holdout": 131,
+    "unseen_open_set_classes": 8,
+    "answered": 30,
+    "abstained": 109,
+    "coverage_and_top1_recall_all_evaluable": 0.215827,
+    "top1_accuracy_answered_seen_classes": 1.0,
+    "balanced_accuracy_seen_classes": 0.181962,
+    "majority_baseline_top1_accuracy_all_evaluable": 0.23741,
+    "exact_family_recognition": "NOT_ESTIMABLE_UNDER_WHOLE_FAMILY_HOLDOUT"
+  },
+  "negative_controls": {
+    "control_count": 12,
+    "strict_abstention_controls": 10,
+    "strict_abstention_controls_passed": 10,
+    "strict_abstention_false_promotions": 0,
+    "common_shape_cross_family_pairs": 15,
+    "common_shape_promoted_above_low_confidence": 2,
+    "common_shape_promotion_rate": 0.133333,
+    "common_shape_control": "FAIL",
+    "same_fid_non_identity_control": "PASS",
+    "m4r_cross_architecture_semantic_control": "NOT_MEASURED"
+  },
+  "acquisition_shortlist": {
+    "entries": 132,
+    "unique_images": 132,
+    "sequential_unique_ranks": true,
+    "auto_execute": false,
+    "non_executing": true
+  },
+  "repeat_run": {
+    "five_generated_benchmark_artifacts_byte_identical": true
+  },
+  "synthetic_tests": {
+    "command": "python -m unittest -v tests.test_whole_rom_holdout",
+    "result": "PASS",
+    "tests": 12,
+    "python": "3.12.10"
+  },
+  "scope_limit": "Whole-ROM structural profile classification only; this does not benchmark calibration-table/axis definition coverage or semantic transfer."
+}

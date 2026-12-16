@@ -137,6 +137,7 @@ The GitHub Actions workflow nissan-rom-family-index.yml runs this deterministic 
 - FID reuse can cross vehicle boundaries; FID membership is not treated as family proof.
 - A geometry profile can be incomplete if the scan did not emit detailed candidates. Original scan status and coverage denominator remain visible.
 - XML payload crosswalk rows are donor evidence only. Raw-byte equality, compatible geometry and candidate-family membership do not validate live-vehicle behavior or authorize donor calibration semantics, names, units, axes or XML promotion.
+- `tools/build_nissan_exemplar_index.py` consumes saved workbench catalogues plus exact-FID XML rows as a separate, additive proposal layer. Its function-role matches do not feed candidate components and do not authorize semantic promotion; see `tools/nissan_exemplar_templates.md` for the index, matching rules, and preview workflow.
 - The index is a corpus-navigation and analysis aid. It does not validate live-vehicle behavior or authorize donor calibration semantics or XML promotion.
 
 

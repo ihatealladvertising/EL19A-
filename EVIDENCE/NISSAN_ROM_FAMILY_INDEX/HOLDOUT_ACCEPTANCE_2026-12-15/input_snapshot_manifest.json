@@ -1,0 +1,73 @@
+{
+  "schema": "nissan-whole-rom-holdout-input-gate-v1",
+  "status": "VERIFIED_CANONICAL_SNAPSHOT_BENCHMARK_COMPLETED",
+  "workspace": {
+    "branch": "ihatealladvertising-optimize-el19a",
+    "head": "1cce36041e1a7dde6a0c2899b7716aa8f9ac8c13",
+    "python": "3.12.10",
+    "git": "2.56.1.windows.1"
+  },
+  "family_index_manifest": {
+    "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_family_index_manifest.json",
+    "bytes": 220800,
+    "sha256": "4b283ef734b93a2ac456de2012e907b12f3e7f035e5b0fdc5699911ca59a581b",
+    "base_commit": "c8d58ae1ce8ec0244576b6b39ebdd99c404c3102"
+  },
+  "snapshot_resolution": {
+    "cause": "core.autocrlf=true produced CRLF worktree bytes while the manifest pins canonical LF Git blobs",
+    "canonical_source_commit": "1cce36041e1a7dde6a0c2899b7716aa8f9ac8c13",
+    "snapshot_path": "INPUT_SNAPSHOT/",
+    "manifest_outputs_verified": 108,
+    "manifest_output_mismatches": 0,
+    "method": "Reconstructed the five pinned index inputs from exact Git blobs; original worktree observations below are retained for audit."
+  },
+  "required_exports": [
+    {
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_image_index.tsv",
+      "manifest_bytes": 2097884,
+      "manifest_sha256": "310cc0f6a9bf623e0ec57ca851b622c17512e8a5062fdc347ab151559beaea70",
+      "observed_bytes": 2109177,
+      "observed_sha256": "420825606c85ee110746f5fe6036839f91c56d3eee78af68dd1404fb83faf2b4",
+      "observed_data_rows": 11292,
+      "matches_manifest": false
+    },
+    {
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_structural_profiles.tsv",
+      "manifest_bytes": 2075014,
+      "manifest_sha256": "d16042a7a3b0ea9e172d6541edc407e866372f1f07e6891f83cb77534ef2520e",
+      "observed_bytes": 2086307,
+      "observed_sha256": "630cf21a42e98c97610536913fa24c7fc00311a2124ca8dc8a67271959524ba7",
+      "observed_data_rows": 11292,
+      "matches_manifest": false
+    },
+    {
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_candidate_components.tsv",
+      "manifest_bytes": 15918,
+      "manifest_sha256": "55538e2f4e946c796473d4821e28c1a90c728fc812f74e9a9dcfb38dfbe825f5",
+      "observed_bytes": 15968,
+      "observed_sha256": "415841fd6ff6a47330f0b92e0171e173a7053f0ca4e721d39084e1ba676914cc",
+      "observed_data_rows": 49,
+      "matches_manifest": false
+    },
+    {
+      "path": "EVIDENCE/NISSAN_ROM_FAMILY_INDEX/nissan_rom_identifier_links.tsv",
+      "manifest_bytes": 192062,
+      "manifest_sha256": "6b0178967a30d52be1bf409628156e00543e03708c825a13c4ac9b75c09157a7",
+      "observed_bytes": 193002,
+      "observed_sha256": "928e33a89512aa77577407bbac4209040d1e33bbe24b01dac73b9493af7eec8c",
+      "observed_data_rows": 939,
+      "matches_manifest": false
+    }
+  ],
+  "synthetic_tests": {
+    "command": "python -m unittest -v tests.test_whole_rom_holdout",
+    "result": "PASS",
+    "tests": 12
+  },
+  "production_benchmark": {
+    "executed": true,
+    "command": "python lib/romtool/holdout_controls.py --index-dir EVIDENCE/NISSAN_ROM_FAMILY_INDEX/HOLDOUT_ACCEPTANCE_2026-12-15/INPUT_SNAPSHOT --family-manifest EVIDENCE/NISSAN_ROM_FAMILY_INDEX/HOLDOUT_ACCEPTANCE_2026-12-15/INPUT_SNAPSHOT/nissan_rom_family_index_manifest.json --out-dir EVIDENCE/NISSAN_ROM_FAMILY_INDEX/HOLDOUT_ACCEPTANCE_2026-12-15 --seed nissan-whole-rom-holdout-2026-12-15 --date-tag 2026-12-15",
+    "summary": "benchmark_summary.json",
+    "result": "COMPLETED_WITH_FAILED_NEGATIVE_CONTROL"
+  }
+}

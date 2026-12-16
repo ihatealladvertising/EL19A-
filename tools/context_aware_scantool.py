@@ -51,6 +51,10 @@ try:
         source_record,
         stable_identity_sha256,
     )
+    from lib.romtool.exemplar_templates import (  # noqa: E402
+        load_exemplar_index,
+        match_exemplars,
+    )
     from lib.romtool.cross_rom_axis_reader import (  # noqa: E402
         compare_rom_profiles,
         profile_rom_tables_and_readers,
@@ -364,6 +368,10 @@ def _parser() -> argparse.ArgumentParser:
                         help="Exclusive decoded-image data-window end for --direct-reader-scan")
     parser.add_argument("--compare-rom", action="append", default=[],
                         help="Explicit ROM to profile and compare to the target (repeatable)")
+    parser.add_argument("--exemplar-index",
+                        help="Optional prebuilt cross-ROM function-role exemplar index (.json or .json.gz)")
+    parser.add_argument("--expected-exemplar-index-sha256",
+                        help="Required SHA-256 pin when --exemplar-index is used")
     parser.add_argument("--address-map", help="Optional explicit, decoded-ROM-hash-pinned target address alias map")
     parser.add_argument("--compare-address-map", action="append", default=[],
                         help="Optional hash-pinned address alias map for the corresponding --compare-rom (one entry per comparison image)")
@@ -391,6 +399,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         parser.error("supply exactly one --compare-address-map for each --compare-rom")
     if args.compare_address_map and not args.compare_rom:
         parser.error("--compare-address-map requires --compare-rom")
+    if bool(args.exemplar_index) != bool(args.expected_exemplar_index_sha256):
+        parser.error("--exemplar-index and --expected-exemplar-index-sha256 must be supplied together")
     command_line = list(argv if argv is not None else sys.argv[1:])
     root = Path(args.root).resolve()
     out_dir = _resolve(root, args.out_dir)
@@ -416,6 +426,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         TOOLS / "sh705x_rom_loader.py",
         TOOLS / "romraider_ref_index.py",
         ROOT / "lib/romtool/context_scan.py",
+        ROOT / "lib/romtool/exemplar_templates.py",
         ROOT / "lib/romtool/processors/__init__.py",
         ROOT / "lib/romtool/processors/sh705x.py",
         ROOT / "lib/romtool/profiles/__init__.py",
@@ -1257,6 +1268,55 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "is_target_proof": False,
         }
 
+    exemplar_matches = None
+    exemplar_index_sha256 = None
+    if args.exemplar_index:
+        exemplar_path = _resolve(root, args.exemplar_index)
+        exemplar_source = _add_source(
+            sources,
+            source_keys,
+            "nissan-exemplar-index",
+            exemplar_path,
+            "donor",
+            required=True,
+            expected_sha256=args.expected_exemplar_index_sha256,
+        )
+        if exemplar_source.get("availability_state") != "available":
+            reason = exemplar_source.get("reason") or "exemplar index unavailable"
+            stages["exemplar_matching"] = {
+                "status": "failed",
+                "required": True,
+                "reason": reason,
+            }
+            errors.append("exemplar_matching: " + reason)
+        elif catalogue.get("candidates") or catalogue.get("observations"):
+            exemplar_index_sha256 = exemplar_source.get("observed_sha256")
+            exemplar_matches = _stage(
+                "exemplar_matching",
+                lambda: match_exemplars(catalogue, load_exemplar_index(exemplar_path)),
+                stages,
+                logs,
+                required=True,
+                errors=errors,
+                warnings=warnings,
+            )
+            if exemplar_matches is not None:
+                match_artifact = atomic_write_json(out_dir / "exemplar_matches.json", exemplar_matches)
+                artifacts.append(match_artifact)
+                stages["exemplar_matching"].update({
+                    "index_sha256": exemplar_index_sha256,
+                    "candidate_match_count": exemplar_matches["summary"]["matched_candidate_count"],
+                    "exact_slot_geometry_count": exemplar_matches["summary"]["exact_slot_geometry_count"],
+                    "name_consensus_count": exemplar_matches["summary"]["name_consensus_count"],
+                })
+        else:
+            stages["exemplar_matching"] = {
+                "status": "unavailable",
+                "required": True,
+                "reason": "target catalogue has no candidates or observations",
+            }
+            errors.append("exemplar_matching: target catalogue has no candidates or observations")
+
     # Preserve log output as an artifact, then compose the whole-run dossier.
     log_artifact = atomic_write_json(out_dir / "run_logs.json", logs)
     artifacts.append(log_artifact)
@@ -1274,6 +1334,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         warnings=warnings,
         errors=errors,
     )
+    if exemplar_matches is not None:
+        dossier["exemplar_matching"] = {
+            "schema": exemplar_matches["schema"],
+            "status": "completed",
+            "index_sha256": exemplar_index_sha256,
+            "summary": dict(exemplar_matches.get("summary") or {}),
+            "artifact": "exemplar_matches.json",
+            "target_proof": False,
+            "semantic_equivalence_asserted": False,
+        }
     dossier_artifact = atomic_write_json(out_dir / "evidence_dossier.json", dossier)
     artifacts.append(dossier_artifact)
 

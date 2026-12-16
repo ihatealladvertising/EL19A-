@@ -108,7 +108,8 @@ jobs:
           digest = hashlib.sha256(full_path.read_bytes()).hexdigest()
           assert export["schema"] == "nissan-rom-full-geometry-table-objects-v1", export
           assert export["sha256"] == digest, (export.get("sha256"), digest)
-          assert expected_images >= 541, idx\n          assert export["unique_images"] == expected_images, export
+          assert expected_images >= 541, idx
+          assert export["unique_images"] == expected_images, export
           assert export["rows"] > 0, export
           assert idx["image_profile_full_geometry"] == expected_images, idx
           assert idx["candidate_components"] == 49, idx

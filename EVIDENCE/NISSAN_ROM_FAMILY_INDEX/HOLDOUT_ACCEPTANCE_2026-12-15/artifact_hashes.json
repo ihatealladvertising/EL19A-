@@ -1,0 +1,81 @@
+{
+  "schema": "nissan-holdout-bundle-artifact-hashes-v2",
+  "hash_scope": "All files recursively in this bundle except artifact_hashes.json itself.",
+  "files": [
+    {
+      "path": "ACCEPTANCE_REPORT.md",
+      "size_bytes": 4832,
+      "sha256": "2a2abac7bce04cd09fd54d1f14044e7ffc2578811f1ef6fd33eb9a40ff27c460"
+    },
+    {
+      "path": "benchmark_summary.json",
+      "size_bytes": 2234,
+      "sha256": "67030596034819ca798dbf06c9ef699cb069a4d2f1509b64638408450909802d"
+    },
+    {
+      "path": "failure_register.tsv",
+      "size_bytes": 1581,
+      "sha256": "af135acf3ba95be7a9d8bb13c10c77850cf457f1dbcc0fb24bb787686aa13af3"
+    },
+    {
+      "path": "INPUT_SNAPSHOT/nissan_rom_candidate_components.tsv",
+      "size_bytes": 15918,
+      "sha256": "55538e2f4e946c796473d4821e28c1a90c728fc812f74e9a9dcfb38dfbe825f5"
+    },
+    {
+      "path": "INPUT_SNAPSHOT/nissan_rom_family_index_manifest.json",
+      "size_bytes": 216112,
+      "sha256": "370cea8c4ed3f11ceb8b0021f1276a37f8970f30536e16ecc8a2630554cd73ef"
+    },
+    {
+      "path": "INPUT_SNAPSHOT/nissan_rom_identifier_links.tsv",
+      "size_bytes": 192062,
+      "sha256": "6b0178967a30d52be1bf409628156e00543e03708c825a13c4ac9b75c09157a7"
+    },
+    {
+      "path": "INPUT_SNAPSHOT/nissan_rom_image_index.tsv",
+      "size_bytes": 2097884,
+      "sha256": "310cc0f6a9bf623e0ec57ca851b622c17512e8a5062fdc347ab151559beaea70"
+    },
+    {
+      "path": "INPUT_SNAPSHOT/nissan_rom_structural_profiles.tsv",
+      "size_bytes": 2075014,
+      "sha256": "d16042a7a3b0ea9e172d6541edc407e866372f1f07e6891f83cb77534ef2520e"
+    },
+    {
+      "path": "INPUT_SNAPSHOT/snapshot_provenance.json",
+      "size_bytes": 1457,
+      "sha256": "e21b755201553ce79c91d60051217031eb6f7a5f50ded9708eceac64a09f37b3"
+    },
+    {
+      "path": "input_snapshot_manifest.json",
+      "size_bytes": 3518,
+      "sha256": "b89f20ecabb476edcc1b34b2fb648f39c1cde5850f3ce9fae41ed61886d445c3"
+    },
+    {
+      "path": "WHOLE_ROM_EVIDENCE_ACQUISITION_SHORTLIST_2026-12-15.tsv",
+      "size_bytes": 56475,
+      "sha256": "5439cf3f14ff9b19ba7afb03d9b4c6862fe53ad439adbcfd8ffa8024fd54736b"
+    },
+    {
+      "path": "WHOLE_ROM_HOLDOUT_BENCHMARK_2026-12-15.json",
+      "size_bytes": 107902,
+      "sha256": "a22669007893bc30719b7c3732856d89ec1a9511a748400fc4ecc4c34c679c93"
+    },
+    {
+      "path": "WHOLE_ROM_HOLDOUT_METRICS_2026-12-15.json",
+      "size_bytes": 34070,
+      "sha256": "04f1b8ad69f87c8038f430d26058ef43483f467e1e6720b187cba7bf1991708b"
+    },
+    {
+      "path": "WHOLE_ROM_HOLDOUT_SPLIT_MANIFEST_2026-12-15.json",
+      "size_bytes": 4165684,
+      "sha256": "b59ce69b701f7878733b4d4ee9d4632420c796cf05e8ff36601ada870d3c05d9"
+    },
+    {
+      "path": "WHOLE_ROM_NEGATIVE_CONTROLS_2026-12-15.tsv",
+      "size_bytes": 1882,
+      "sha256": "57e8d812d1bc4b2c84c86dd9720d928a401c94e634ccae135e10919e98182ecd"
+    }
+  ]
+}

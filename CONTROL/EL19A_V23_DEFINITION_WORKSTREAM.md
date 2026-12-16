@@ -34,9 +34,9 @@ Bounded work orders derived from Gemini's December 14 scantool-to-definition-bui
 | [WO90310](WO90310.md) | Independently audit V23 preview and release invariants |
 | [WO90311](WO90311.md) | Correct V22 baseline pin and re-run affected reconciliations (P0 gate) |
 
-## Mandatory corrective gate — WO90311
+## Corrective gate — WO90311 (closed)
 
-**Do not start or consume V22-relative conclusions from WO90300, WO90301, WO90303, WO90304, WO90305, or WO90306 until WO90311 is CLOSED.** WO90311 must pin the actual released V22 bytes and regenerate the affected comparison outputs. A missing actual V22 input is a blocker, not permission to substitute Release 1 or a fresh preview. WO90307–WO90310 remain transitively blocked through WO90306/WO90309 until the corrected inputs are available. Historical V1 evidence remains preserved but must not be treated as authoritative V22 comparison data.
+WO90311 is CLOSED. The actual V22 release is pinned and its corrected reconciliations are published; WO90306–WO90310 are also CLOSED. The earlier gate restriction is historical and no longer blocks the completed builder chain. Preserve its original V1 evidence as historical, not authoritative V22 comparison data.
 
 ## Dependency outline
 - Baseline: WO90295.
@@ -47,4 +47,4 @@ Bounded work orders derived from Gemini's December 14 scantool-to-definition-bui
 - Builder: WO90306 → WO90307 → WO90308.
 - Staging preview: WO90309; independent audit: WO90310.
 
-**Status:** All listed work orders are OPEN. This is a workstream index, not a replacement for a repository-wide registry.
+**Status:** The V23 builder chain (WO90306–WO90311) is CLOSED. Its audited preview preserves 374 roots and 384 child axes, makes nine description/HOLD updates, and adds zero tables; it is not a complete table-definition result. WO90317 is CLOSED after a completed canonical-snapshot benchmark; its identical-vector control failed (2/15 overconfident promotions), and M4R cross-architecture behavior was not measured. WO90318 is CLOSED: the structural-family confidence failure is isolated from the definition bridge, while the pinned EL19A preview produced 10 provisional labels but no target-verified scalings; `mETCSL`/`mTRQREQ` remain with WO90275. WO90319 is IN_PROGRESS for regression/reproducibility reconciliation. WO90321 is the standing project directive. EL19A axis, fuel, and ETC/torque work remains tracked in WO90232, WO90273, and WO90275 (IN_PROGRESS). Individual work-order metadata is authoritative; this index is not a replacement registry.
