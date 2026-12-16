@@ -9,6 +9,7 @@ This module deliberately separates candidate inclusion from calibration authorit
 from __future__ import annotations
 
 import copy
+import hashlib
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -27,6 +28,13 @@ from romraider_xml_export import (
     validate_romraider_xml,
 )
 from sh705x_discovery_v2 import atomic_write_json, atomic_write_text
+from lib.romtool.nissan_kb import (
+    _canon_dims,
+    _decode_bytes,
+    _norm_storage,
+    _normalize_curve_16,
+    _pearson,
+)
 
 SCHEMA_EXPLORATORY_V1 = "nissan-sh705x-exploratory-hypotheses-v1"
 RESEARCH_CATEGORY = "RESEARCH ONLY - NON-TUNABLE - DO NOT USE FOR CALIBRATION"
@@ -186,6 +194,211 @@ def prepare_exploratory_resolution(
     return display, hypotheses_doc
 
 
+def build_exploratory_candidate_corpus_matches(
+    catalogue: dict,
+    kb: Optional[dict],
+    rom_bytes: bytes,
+    *,
+    curve_correlation_floor: float = 0.85,
+    max_curve_matches_per_geometry: int = 20,
+) -> dict:
+    """Collect unfiltered donor/axis hypotheses for the research sidecar.
+
+    Unlike the definition matcher, this deliberately retains exact and shape-only
+    clues from all KB processor/aspiration families, including conflicting names,
+    quarantined symbols and conflicting axis vectors. These rows are hypotheses
+    only; none are passed back into the XML emitter.
+    """
+    if not kb:
+        return {
+            "schema": "nissan-sh705x-exploratory-corpus-matches-v1",
+            "status": "KB_UNAVAILABLE",
+            "exact_payload_geometry_matches": [],
+            "shape_only_matches": [],
+            "axis_vector_matches": [],
+        }
+
+    target_sha = str(
+        (((catalogue.get("manifest") or {}).get("input") or {}).get("decoded_rom_sha256")) or ""
+    ).lower()
+    target_profile = (
+        (catalogue.get("target_identity") or {}).get("processor_profile")
+        or (catalogue.get("target_identity") or {}).get("fid_cpu")
+    )
+
+    tables = list(kb.get("tables") or [])
+    exact_index: Dict[tuple, list] = {}
+    curve_index: Dict[tuple, list] = {}
+    for donor in tables:
+        pay_sha = str(donor.get("payload_sha256") or "").lower()
+        if pay_sha:
+            key = (
+                pay_sha,
+                _canon_dims(donor.get("dim1"), donor.get("dim2")),
+                _norm_storage(donor.get("element_type")),
+            )
+            exact_index.setdefault(key, []).append(donor)
+        curve = donor.get("curve_norm16")
+        if curve:
+            key = (
+                _canon_dims(donor.get("dim1"), donor.get("dim2")),
+                _norm_storage(donor.get("element_type")),
+            )
+            curve_index.setdefault(key, []).append(donor)
+
+    def source_record(donor: dict) -> dict:
+        keys = (
+            "name", "symbol", "category", "description", "table_type",
+            "dim1", "dim2", "element_type", "source_id", "source_kind",
+            "source_rom_sha256", "rom_fid", "processor_profile", "authority",
+            "aspiration_class", "excluded_juke", "address", "address_hex",
+            "payload_sha256", "raw_name",
+        )
+        row = {key: copy.deepcopy(donor.get(key)) for key in keys if donor.get(key) is not None}
+        source_sha = str(donor.get("source_rom_sha256") or "").lower()
+        row["source_is_target_rom"] = bool(target_sha and source_sha == target_sha)
+        if target_profile and donor.get("processor_profile"):
+            row["processor_profile_matches_target_label"] = (
+                str(donor.get("processor_profile")).lower() == str(target_profile).lower()
+            )
+        else:
+            row["processor_profile_matches_target_label"] = None
+        return row
+
+    exact_matches: List[dict] = []
+    shape_matches: List[dict] = []
+    for candidate in catalogue.get("candidates") or []:
+        try:
+            base = int(candidate.get("base"))
+        except (TypeError, ValueError):
+            continue
+        variants = candidate.get("geometry_variants") or []
+        for variant_index, variant in enumerate(variants, start=1):
+            if not variant.get("in_bounds"):
+                continue
+            dim1 = int(variant.get("dim1") or 1)
+            dim2 = int(variant.get("dim2") or 1)
+            count = dim1 * dim2
+            stype = _norm_storage(variant.get("element_type"))
+            decoded = _decode_bytes(rom_bytes, base, count, stype)
+            if decoded is None:
+                continue
+            raw, values = decoded
+            payload_sha = hashlib.sha256(raw).hexdigest()
+            dims = _canon_dims(dim1, dim2)
+            geometry_id = f"{candidate.get('base_hex', 'UNKNOWN')}:G{variant_index}"
+            common = {
+                "target_address_hex": candidate.get("base_hex"),
+                "geometry_hypothesis_id": geometry_id,
+                "target_payload_sha256": payload_sha,
+                "target_geometry": {
+                    "dim1": dim1,
+                    "dim2": dim2,
+                    "element_type": stype,
+                    "byte_length": len(raw),
+                },
+            }
+
+            donors = exact_index.get((payload_sha, dims, stype), [])
+            if donors:
+                source_rows = [source_record(donor) for donor in donors]
+                names = sorted({str(row.get("name")) for row in source_rows if row.get("name")})
+                exact_matches.append({
+                    **common,
+                    "match_basis": "exact_target_payload_sha256_and_canonical_geometry_and_storage",
+                    "source_occurrence_count": len(source_rows),
+                    "name_variants": names,
+                    "name_conflict": len(names) > 1,
+                    "source_occurrences": source_rows,
+                    "semantic_equivalence_asserted": False,
+                    "is_target_proof": False,
+                })
+
+            normalized = _normalize_curve_16(values) if count >= 16 else None
+            if normalized is not None:
+                pool = curve_index.get((dims, stype), [])
+                scored = []
+                for donor in pool:
+                    score = _pearson(normalized, donor.get("curve_norm16") or [])
+                    if score is not None and score >= curve_correlation_floor:
+                        scored.append((float(score), donor))
+                scored.sort(key=lambda pair: (-pair[0], str(pair[1].get("name") or "")))
+                if scored:
+                    shape_matches.append({
+                        **common,
+                        "match_basis": "normalized_curve_shape_only",
+                        "correlation_floor": curve_correlation_floor,
+                        "matches": [
+                            {
+                                "pearson_r": round(score, 6),
+                                "source": source_record(donor),
+                            }
+                            for score, donor in scored[:max_curve_matches_per_geometry]
+                        ],
+                        "match_count_before_cap": len(scored),
+                        "semantic_equivalence_asserted": False,
+                        "is_target_proof": False,
+                        "warning": "Shape-only donor hypothesis; processor, aspiration and symbol conflicts are intentionally retained.",
+                    })
+
+    axis_matches: List[dict] = []
+    axis_vectors = kb.get("axis_vectors") or {}
+    for axis in catalogue.get("axes") or []:
+        try:
+            address = int(axis.get("address"))
+            count = int(axis.get("count") or 0)
+        except (TypeError, ValueError):
+            continue
+        stype = _norm_storage(axis.get("axis_type") or axis.get("storagetype") or "uint8")
+        decoded = _decode_bytes(rom_bytes, address, count, stype)
+        if decoded is None:
+            continue
+        raw, _values = decoded
+        axis_sha = hashlib.sha256(raw).hexdigest()
+        key = f"{axis_sha}:{stype}:{count}"
+        donor_axis = axis_vectors.get(key)
+        if donor_axis:
+            axis_matches.append({
+                "target_axis_address_hex": axis.get("address_hex"),
+                "target_axis_role_hints": [
+                    {
+                        "target_address_hex": candidate.get("base_hex"),
+                        "role": link.get("role"),
+                    }
+                    for candidate in (catalogue.get("candidates") or [])
+                    for link in (candidate.get("axis_links") or [])
+                    if link.get("axis_id") == axis.get("axis_id")
+                ],
+                "target_axis_sha256": axis_sha,
+                "storage_type": stype,
+                "count": count,
+                "match_basis": "exact_axis_vector_payload_width_and_count",
+                "donor_axis_hypothesis": copy.deepcopy(donor_axis),
+                "conflict_retained": bool(donor_axis.get("conflict")),
+                "fi_only_retained": bool(donor_axis.get("fi_only")),
+                "semantic_equivalence_asserted": False,
+                "is_target_proof": False,
+            })
+
+    return {
+        "schema": "nissan-sh705x-exploratory-corpus-matches-v1",
+        "status": "AVAILABLE",
+        "source_table_record_count_considered": len(tables),
+        "source_axis_vector_count_considered": len(axis_vectors),
+        "processor_and_aspiration_filters_applied": False,
+        "conflicting_donor_names_retained": True,
+        "cross_architecture_shape_candidates_retained": True,
+        "exact_payload_geometry_matches": exact_matches,
+        "shape_only_matches": shape_matches,
+        "axis_vector_matches": axis_matches,
+        "summary": {
+            "exact_payload_geometry_match_hypotheses": len(exact_matches),
+            "shape_only_match_hypotheses": len(shape_matches),
+            "axis_vector_match_hypotheses": len(axis_matches),
+        },
+    }
+
+
 def write_exploratory_preview_bundle(
     out_dir: Path | str,
     stem: str,
@@ -194,6 +407,7 @@ def write_exploratory_preview_bundle(
     *,
     rom_bytes: bytes,
     kb_match_context: Optional[dict] = None,
+    kb: Optional[dict] = None,
     include_scalars: bool = True,
     strict: bool = True,
 ) -> dict:
@@ -276,6 +490,11 @@ def write_exploratory_preview_bundle(
     unresolved["unresolved_count"] = len(unresolved["unresolved_items"])
 
     match_context = kb_match_context or {}
+    hypotheses["candidate_corpus_matches"] = build_exploratory_candidate_corpus_matches(
+        catalogue,
+        kb,
+        rom_bytes,
+    )
     hypotheses["kb_match_context"] = {
         "summary": match_context.get("summary"),
         "exemplar_selection": match_context.get("exemplar_selection"),
